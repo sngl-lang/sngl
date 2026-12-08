@@ -88,7 +88,7 @@ func (c *checker) memberOf(decl any, name string) (*ir.Func, bool) {
 func (c *checker) attachMethod(name string, fn *ir.Func) error {
 	sym, found := c.lookupReceiver(name)
 	if !found && fn.Receiver != nil {
-		sym, found = fn.Receiver.Decl.(ir.Symbol)
+		sym, found = fn.Receiver.Decl.In(c.pkg).(ir.Symbol)
 	}
 	if ov := c.installedOverride; found && ov != nil && (sym == c.overriddenBase || sym == ov) {
 		if prev, ok := ov.Methods[fn.Name]; ok {
@@ -137,19 +137,19 @@ func (c *checker) declareMethod(pos ast.Pos, fn *ir.Func) *ir.Func {
 	name := fn.RecvName()
 	// One buildFunc resolved through an import, `http.Response`, is named
 	// by its bare declaration, which this scope does not bind.
-	if r := fn.Receiver; r == nil || r.Decl == nil || r.Kind == ir.TypeInvalid {
+	if r := fn.Receiver; r == nil || r.Decl.In(c.pkg) == nil || r.Kind == ir.TypeInvalid {
 		fn.Receiver = c.receiverType(name)
 	}
 	// An alias's method is held by the declaration it names.
 	if sym, ok := c.scope.Lookup(name); ok {
 		if a, isAlias := sym.(*ir.Alias); isAlias {
-			if fn.Receiver.Kind == ir.TypeInvalid || fn.Receiver.Decl == nil {
+			if fn.Receiver.Kind == ir.TypeInvalid || fn.Receiver.Decl.In(c.pkg) == nil {
 				if a.Type != nil {
 					c.error(pos, "%s is an alias of %s, which is no declaration to hold a method: declare it on the declaration", name, a.Type)
 				}
 				return nil
 			}
-			name = fn.Receiver.Decl.SymName()
+			name = fn.Receiver.Decl.In(c.pkg).SymName()
 		}
 	}
 	err := c.attachMethod(name, fn)
@@ -347,10 +347,10 @@ func (c *checker) receiverType(name string) *ir.Type {
 			sym = c.aliasedDecl(a)
 		}
 	}
-	if t := sym.SymType(); t != nil && t.Decl == sym {
+	if t := sym.SymType(); t != nil && t.Decl.In(c.pkg) == sym {
 		return t
 	}
 	// A name that is no type -- a value, a package -- receives no method,
 	// which attaching reports; the type only carries the name there.
-	return &ir.Type{Kind: ir.TypeInvalid, Decl: sym}
+	return &ir.Type{Kind: ir.TypeInvalid, Decl: ir.RefTo(sym)}
 }

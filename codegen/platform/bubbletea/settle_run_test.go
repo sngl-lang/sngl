@@ -12,7 +12,7 @@ import ui "sngl:ui"
 var ticks = 0
 var posted = 0
 
-ui.window(title="Settle") {
+ui.app(title="Settle") {
     time.timer(interval=1ms, @tick {
         ticks += 1
     })

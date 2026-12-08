@@ -12,7 +12,7 @@ import (
 )
 
 // An imported document is checked by a checker of its own, and it declares no
-// `output` block of its own to resolve a target from -- so whatever the root
+// root of its own to resolve a target from -- so whatever the root document
 // resolved is the only thing it can build for. These are the two ways that
 // went wrong when the nested config did not carry it: the target set widened
 // to every registered target, and `platform` blocks stopped being filtered.

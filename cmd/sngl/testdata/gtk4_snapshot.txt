@@ -13,34 +13,34 @@ exists shots/go_gtk4.png
 cmp shots/c_gtk4.png shots/go_gtk4.png
 
 -- c.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-output {
-    c {
-        gtk4
-    }
-}
-
-ui.window(title="Snapshot") {
-    ui.vbox {
-        ui.text(value="Hello from GTK")
-        ui.button(text="Press")
-        ui.checkbox(label="Check me")
+c.main {
+    gtk4.app {
+        ui.window(title="Snapshot") {
+            ui.vbox {
+                ui.text(value="Hello from GTK")
+                ui.button(text="Press")
+                ui.checkbox(label="Check me")
+            }
+        }
     }
 }
 -- go.sngl --
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-output {
-    go {
-        gtk4
-    }
-}
-
-ui.window(title="Snapshot") {
-    ui.vbox {
-        ui.text(value="Hello from GTK")
-        ui.button(text="Press")
-        ui.checkbox(label="Check me")
+go.main {
+    gtk4.app {
+        ui.window(title="Snapshot") {
+            ui.vbox {
+                ui.text(value="Hello from GTK")
+                ui.button(text="Press")
+                ui.checkbox(label="Check me")
+            }
+        }
     }
 }

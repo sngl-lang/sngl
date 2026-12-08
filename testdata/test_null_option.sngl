@@ -20,5 +20,5 @@ func testAssignNullToOption(t Test, c box) {
     t.assert(c.set == null)
 }
 
-window {
+app {
 }

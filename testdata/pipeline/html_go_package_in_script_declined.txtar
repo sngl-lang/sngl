@@ -1,24 +1,23 @@
-Under `--lang go` html writes a Go server beside the page's script; a
+In a `go.main` html writes a Go server beside the page's script; a
 `#[go.native]` const the page reads lands in the script, which is
 JavaScript, so html declines the Go package rather than import it there.
 
 declines: the page's script names syscall, a Go package
 
 -- main.sngl --
+import html "sngl:platform/html"
 import go "sngl:language/go"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 #[go.native("syscall", "syscall.ImplementsGetwd")]
 const getwd bool
 
 var shown = false
 
-ui.window {
-    ui.button(text="{shown}", @click { shown = getwd })
+go.main {
+    html.server {
+        ui.window {
+            ui.button(text="{shown}", @click { shown = getwd })
+        }
+    }
 }

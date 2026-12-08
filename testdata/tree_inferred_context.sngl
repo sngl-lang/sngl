@@ -6,7 +6,7 @@
 
 import ui "sngl:ui"
 
-context #theme("light")
+component var theme = "light"
 
 component scoped {
     theme("dark") {
@@ -14,6 +14,6 @@ component scoped {
     }
 }
 
-ui.window #home(title="h") {
+ui.app(title="h") {
     scoped()
 }

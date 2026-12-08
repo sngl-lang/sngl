@@ -29,7 +29,7 @@ component greeter ui.node {
     ui.text(value=greeting) // ERROR(check) "greeting is rendered inside an if, so out here it is option[text]"
 }
 
-ui.window {
+ui.app {
     panel(title="t")
     greeter()
 }

@@ -11,7 +11,7 @@
 # ForHead's now -- there is one right answer per IterKind, already written
 # down once -- and this pins all five shapes through that path.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -68,11 +68,11 @@ func testMapEntries(t Test) {
     t.assert(n == 6)
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:a9da2a19013b2b9cfa56a5e2863a9f10
+sha256:857764a713124e511db4c49eb642a665
 {
   "results": [
     {

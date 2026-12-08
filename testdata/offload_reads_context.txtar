@@ -3,18 +3,15 @@ before it goes: the query's fetch is the caller's lambda, which the optimizer
 inlines into the goroutine only after the lowering bound the arguments it
 could see, and on gtk4 and fyne the goroutine read the instance's server
 while a render rewrote it.
+
+targets fyne
+
 -- app.sngl --
 import async "sngl:async"
 import http "sngl:http"
 import . "sngl:ui"
 
-output {
-    go {
-        fyne
-    }
-}
-
-context #server("https://example.com")
+component var server = "https://example.com"
 
 func lookup(key string, life async.Lifetime) async.Result[string] {
     match var r = http.get(url="{server}/{key}", life=life) {
@@ -46,7 +43,7 @@ component page node {
     button(text="Move", @click { where = "https://elsewhere.example" })
 }
 
-window {
+app {
     page
 }
 -- out/go/fyne/model.go --
@@ -368,14 +365,14 @@ func newAskerInstance(__model *Model, __a_key string, __a___ctx_server string) *
 	c.__effects0_torn = false
 	c.__effects0_steps = 0
 	c.__root = container.NewVBox()
-	var __lt11 string
+	var __lt1 string
 	if c.got != nil {
-		__lt11 = (*(c.got))
+		__lt1 = (*(c.got))
 	} else {
-		__lt11 = "…"
+		__lt1 = "…"
 	}
 	c.__n0 = widget.NewLabel("")
-	c.__n0.SetText(__lt11)
+	c.__n0.SetText(__lt1)
 	__snglMountAfterBuild(c.__effects0_settle)
 	c.Root = c.__n0
 	return c
@@ -413,13 +410,13 @@ func (c *AskerInstance) __effect0_mount() {
 			case (r.tag == 0):
 				got__l0 := r.Ok
 				c.got = snglSome(got__l0)
-				var __lt10 string
+				var __lt0 string
 				if c.got != nil {
-					__lt10 = (*(c.got))
+					__lt0 = (*(c.got))
 				} else {
-					__lt10 = "…"
+					__lt0 = "…"
 				}
-				c.__n0.SetText(__lt10)
+				c.__n0.SetText(__lt0)
 				c.failure__inst0 = nil
 			default:
 				got__l1 := r.Failed
@@ -532,4 +529,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:139a282421a3d5cfb1e0166fadbecdec
+pass sha256:aa0f39d9783beb114935b3056c68216e

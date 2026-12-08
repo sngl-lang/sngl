@@ -1,21 +1,9 @@
-// A package declares output once, a native function has no body of its own, a
+// A native function has no body of its own, a
 // method needs a type to hang on, a component's return position names a
 // family, and a const reads only what is declared above it.
 
 import go "sngl:language/go"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
-
-output { // ERROR(check) "output is already declared for this package at"
-    go {
-        html
-    }
-}
 
 #[go.native("strings", "ToUpper")] // ERROR(check) "\"upper\" has a body and names ToUpper, which already exists"
 func upper(s string) string {
@@ -38,6 +26,6 @@ func total() int {
     return a
 }
 
-ui.window {
+ui.app {
     ui.text(value=upper("a"))
 }

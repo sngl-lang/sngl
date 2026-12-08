@@ -19,5 +19,5 @@ var startedAt = $"Started at {t, time, short}"
 var dt datetime
 var stamp = $"Timestamp: {dt, dateTime, medium}"
 
-window {
+app {
 }

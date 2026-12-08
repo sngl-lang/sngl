@@ -190,17 +190,17 @@ func (c *checker) resolveNamedType(t *ast.NamedType) *ir.Type {
 		}
 		if typ := sym.SymType(); typ != nil {
 			if typ.Kind == ir.TypeStruct {
-				if sd, ok := typ.Decl.(*ir.StructDef); ok && len(sd.TypeParams) > 0 {
+				if sd, ok := typ.Decl.In(c.pkg).(*ir.StructDef); ok && len(sd.TypeParams) > 0 {
 					return c.applyStructTypeArgs(t.Pos, typ, sd, t.TypeArgs)
 				}
 			}
 			if typ.Kind == ir.TypeComponent {
-				if comp, ok := typ.Decl.(*ir.Component); ok && len(comp.TypeParams) > 0 {
+				if comp, ok := typ.Decl.In(c.pkg).(*ir.Component); ok && len(comp.TypeParams) > 0 {
 					return c.dataRecord(c.applyComponentTypeArgs(t.Pos, typ, comp, t.TypeArgs))
 				}
 			}
 			if typ.Kind == ir.TypeEnum {
-				if ed, ok := typ.Decl.(*ir.EnumDef); ok && len(ed.TypeParams) > 0 {
+				if ed, ok := typ.Decl.In(c.pkg).(*ir.EnumDef); ok && len(ed.TypeParams) > 0 {
 					return c.applyEnumTypeArgs(t.Pos, typ, ed, t.TypeArgs)
 				}
 			}
@@ -276,7 +276,7 @@ func (c *checker) applyStructTypeArgs(pos ast.Pos, base *ir.Type, sd *ir.StructD
 		params[i].Constraint = c.typeParamConstraint(sd, i)
 	}
 	c.checkWrittenArgs(params, elems, args)
-	return &ir.Type{Kind: ir.TypeStruct, Decl: sd, Elems: elems}
+	return &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(sd), Elems: elems}
 }
 
 // checkWrittenArgs holds each type argument a type was written with to its
@@ -325,7 +325,7 @@ func (c *checker) resolveQualifiedType(t *ast.NamedType) *ir.Type {
 		}
 		typ := tsym.SymType()
 		if typ != nil && typ.Kind == ir.TypeStruct {
-			if sd, ok := typ.Decl.(*ir.StructDef); ok {
+			if sd, ok := typ.Decl.In(c.pkg).(*ir.StructDef); ok {
 				// A #[builtin] generic is the built-in however it was reached.
 				// Unqualified resolution dispatches on the kind a few lines up;
 				// without the same dispatch here, `go.chan[T]` would come back an
@@ -343,7 +343,7 @@ func (c *checker) resolveQualifiedType(t *ast.NamedType) *ir.Type {
 			}
 		}
 		if typ != nil && typ.Kind == ir.TypeEnum {
-			if ed, ok := typ.Decl.(*ir.EnumDef); ok && len(ed.TypeParams) > 0 {
+			if ed, ok := typ.Decl.In(c.pkg).(*ir.EnumDef); ok && len(ed.TypeParams) > 0 {
 				return c.applyEnumTypeArgs(t.Pos, typ, ed, args)
 			}
 		}
@@ -491,7 +491,7 @@ func (c *checker) inheritReceiverConstraints(recv *ir.Type, written []ast.TypePa
 	}
 	var constraint func(i int) *ir.Type
 	var declared []ir.TypeParam
-	switch d := recv.Decl.(type) {
+	switch d := recv.Decl.In(c.pkg).(type) {
 	case *ir.StructDef:
 		declared = d.TypeParams
 		constraint = func(i int) *ir.Type { return c.typeParamConstraint(d, i) }
@@ -523,7 +523,7 @@ func (c *checker) inheritReceiverConstraints(recv *ir.Type, written []ast.TypePa
 				continue
 			}
 			if !writesAny(p.Constraint) && !c.resolveConstraint(p.Constraint, sym.SymType()).Equal(con) {
-				c.error(p.Pos, "%s's %s is already constrained by its declaration, to %s; a method narrows only a parameter constrained to any", recv.Decl.SymName(), p.Name, con)
+				c.error(p.Pos, "%s's %s is already constrained by its declaration, to %s; a method narrows only a parameter constrained to any", recv.Decl.In(c.pkg).SymName(), p.Name, con)
 				continue
 			}
 			sym.Constraint = con
@@ -702,7 +702,7 @@ func (c *checker) applyEnumTypeArgs(pos ast.Pos, base *ir.Type, ed *ir.EnumDef, 
 		elems[i] = c.resolveType(a)
 	}
 	c.checkWrittenArgs(ed.TypeParams, elems, args)
-	return &ir.Type{Kind: ir.TypeEnum, Decl: ed, Elems: elems}
+	return &ir.Type{Kind: ir.TypeEnum, Decl: ir.SymRef(ed), Elems: elems}
 }
 
 // buildUnitDef builds an IR UnitDef from an AST UnitDef,
@@ -941,7 +941,7 @@ func (c *checker) cAliasOf(te ast.TypeExpr, typ *ir.Type) *ir.Alias {
 
 // namedCAlias is the alias nt names where a mark says it crosses to C
 // otherwise than as what it names, or nil. One taking type arguments is
-// sngl:x/c's `held`, the one alias a mark leaves generic (Alias.IsCHeld).
+// sngl:language/c's `held`, the one alias a mark leaves generic (Alias.IsCHeld).
 func (c *checker) namedCAlias(nt *ast.NamedType) *ir.Alias {
 	var a *ir.Alias
 	if nt.Package != "" {
@@ -1046,7 +1046,7 @@ func isComparable(t *ir.Type) bool {
 		// in a follow-up if we want to actually check field types. This
 		// also covers the string-representable structs (color/date/time/
 		// datetime).
-		return t.Decl != nil
+		return t.Decl.Raw != nil
 	case ir.TypeEnum, ir.TypeUnit:
 		return true
 	case ir.TypeTypeParam:
@@ -1082,7 +1082,7 @@ func (c *checker) requireFamily(pos ast.Pos, t *ir.Type) *ir.Type {
 	if t == nil || t.Kind == ir.TypeInvalid {
 		return t
 	}
-	if ir.TypeFamily(t) != nil {
+	if ir.TypeFamily(c.pkg, t) != nil {
 		return t
 	}
 	// A type parameter is a tree the call site names: the wrapper that returns
@@ -1178,10 +1178,10 @@ func (c *checker) dataRecord(typ *ir.Type) *ir.Type {
 	if c.familyPosition > 0 || typ == nil || typ.Kind != ir.TypeComponent {
 		return typ
 	}
-	if f, ok := typ.Decl.(*ir.Component); ok && f.Data && f.Record != nil {
+	if f, ok := typ.Decl.In(c.pkg).(*ir.Component); ok && f.Data && f.Record.In(c.pkg) != nil {
 		// A generic data component's record takes its arguments:
 		// `choice[T]` is `choice__record[T]`.
-		return &ir.Type{Kind: ir.TypeStruct, Decl: f.Record, Elems: typ.Elems}
+		return &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(f.Record.In(c.pkg)), Elems: typ.Elems}
 	}
 	return typ
 }

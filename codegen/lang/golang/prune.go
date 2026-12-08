@@ -19,7 +19,7 @@ func PayloadPruneCandidates(pkg *ir.Package, testArgs map[string][]*ir.Type) []s
 	keep := codegen.TestNamedStructs(pkg)
 	for _, ts := range testArgs {
 		for _, t := range ts {
-			if sd, ok := t.Decl.(*ir.StructDef); ok && sd != nil {
+			if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd != nil {
 				keep[sd.Name] = true
 			}
 		}

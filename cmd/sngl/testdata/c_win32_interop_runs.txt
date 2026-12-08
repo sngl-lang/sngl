@@ -26,22 +26,23 @@
 # into a real list view, whose text the fixture's C reads back. The string
 # is valid for the call, and not read back into the program's struct.
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +7 tests, 0 failures'
-sngl test --platform=win32 --language=c --opt arch=386 app.sngl
+sngl test --target cwin32 --opt arch=386 app.sngl
 stdout 'ok +7 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +7 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt arch=386 app.sngl
+sngl test --platform=win32 --opt arch=386 app.sngl
 stdout 'ok +7 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct app.sngl
+sngl test --platform=win32 --opt cgo=direct app.sngl
 stdout 'ok +7 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct --opt arch=386 app.sngl
+sngl test --platform=win32 --opt cgo=direct --opt arch=386 app.sngl
 stdout 'ok +7 tests, 0 failures'
 
 -- app.sngl --
+import win32 "sngl:platform/win32"
 import api "sngl:platform/win32/api"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -143,7 +144,7 @@ func _proc(h api.HWND, msg api.UINT, w api.WPARAM, l api.LPARAM) api.LRESULT {
     return _defProc(h, msg, w, l)
 }
 
-ui.window(title="interop") {
+ui.app(title="interop") {
     ui.text("interop")
 }
 
@@ -199,6 +200,14 @@ func testAnItemsTextCrossesInItsStruct(t test.Test) {
     t.assert(item.pszText == "second")
     t.assert(_itemText(list, 0) == "café 世")
     t.assert(_itemText(list, 1) == "second")
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="interop") {
+            ui.text("interop")
+        }
+    }
 }
 -- interop.h --
 #include <windows.h>
@@ -312,7 +321,7 @@ const char *interop_item_text(HWND list, int i) {
 }
 
 -- testrun/win32/c/app.sngl/_/1 --
-sha256:b339dcd447d128d58f040e72cab0215b
+sha256:3b55502d656af63de7846d65e0377f68
 {
   "results": [
     {
@@ -346,7 +355,7 @@ sha256:b339dcd447d128d58f040e72cab0215b
   ]
 }
 -- testrun/win32/c/app.sngl/_/2 --
-sha256:9a8506c3cb66ffaa9b0f289ce0c40ab4
+sha256:b3178618c613c9f9dd1ffed81e7a89e9
 {
   "results": [
     {
@@ -380,7 +389,7 @@ sha256:9a8506c3cb66ffaa9b0f289ce0c40ab4
   ]
 }
 -- testrun/win32/go/app.sngl/_/1 --
-sha256:c7f42c8ea26a901c1118270d994c8e45
+sha256:0cf44ad5ccb3770abeb66b935251a62a
 {
   "results": [
     {
@@ -414,7 +423,7 @@ sha256:c7f42c8ea26a901c1118270d994c8e45
   ]
 }
 -- testrun/win32/go/app.sngl/_/2 --
-sha256:1bcbd6433c50c886df92fbd245bd8adf
+sha256:0249d42c5f8d8baddb76b804ca342a21
 {
   "results": [
     {
@@ -448,7 +457,7 @@ sha256:1bcbd6433c50c886df92fbd245bd8adf
   ]
 }
 -- testrun/win32/go/app.sngl/_/3 --
-sha256:031858746c135f683fa20df936e3dcd9
+sha256:beb7d8da0cc532250ce7336372d6a62e
 {
   "results": [
     {
@@ -482,7 +491,7 @@ sha256:031858746c135f683fa20df936e3dcd9
   ]
 }
 -- testrun/win32/go/app.sngl/_/4 --
-sha256:ecf6ee73d6ad18c0bccafdd2cfd202cc
+sha256:74110e5913f09a7b087820206a8b6808
 {
   "results": [
     {

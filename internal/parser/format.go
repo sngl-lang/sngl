@@ -249,7 +249,7 @@ func (f *formatter) formatStmtSeq(stmts []ast.Stmt) {
 		if hasTrailer {
 			i++
 			// A comment on a mark's line belongs to the mark, not to the
-			// declaration below it — `#[options] // ERROR(check) …` names the
+			// declaration below it — `#[go.async] // ERROR(check) …` names the
 			// line the diagnostic lands on.
 			if markLine(s) == c.Pos.Line {
 				f.attrTrailer = c
@@ -323,6 +323,8 @@ func (f *formatter) formatStmt(s ast.Stmt) {
 		f.writeFuncDef(x)
 	case *ast.ComponentDecl:
 		f.writeComponentDecl(x)
+	case *ast.ContextDecl:
+		f.writeContextDecl(x)
 	case *ast.VisualNode:
 		f.writeVisualNode(x)
 	case *ast.IfStmt:
@@ -506,10 +508,6 @@ func (f *formatter) fieldWidths(body []ast.StructBodyItem) []int {
 	}
 	flush(len(body))
 	return out
-}
-
-func (f *formatter) writeStructBodyItem(item ast.StructBodyItem) {
-	f.writeStructBodyItemPadded(item, 0)
 }
 
 func (f *formatter) writeStructBodyItemPadded(item ast.StructBodyItem, width int) {
@@ -905,6 +903,25 @@ func (f *formatter) writeComponentDecl(c *ast.ComponentDecl) {
 	if c.Body.IsDefined() {
 		f.write(" ")
 		f.writeBlock(&c.Body)
+	}
+}
+
+// writeContextDecl prints `component var name [Type] = default` (or `component
+// const …`), the form that declares a context.
+func (f *formatter) writeContextDecl(d *ast.ContextDecl) {
+	if d.Const {
+		f.write("component const ")
+	} else {
+		f.write("component var ")
+	}
+	f.write(d.Name)
+	if d.Type != nil {
+		f.write(" ")
+		f.writeType(d.Type)
+	}
+	if d.Default != nil {
+		f.write(" = ")
+		f.writeExpr(d.Default)
 	}
 }
 

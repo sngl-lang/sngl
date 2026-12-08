@@ -33,8 +33,6 @@ import seq "sngl:seq"
 import test "sngl:test"
 import ui "sngl:ui"
 
-output { go { bubbletea } }
-
 // Renders nothing, as a request does.
 component asker(n int) ui.node {
     var seen = 0
@@ -86,11 +84,11 @@ func testTable(t test.Test, c table) {
     t.snapshot("table")
 }
 
-ui.window {
+ui.app {
     table
 }
 -- testrun/bubbletea/go/app.sngl/table/1 --
-sha256:4ef1d143cb1f71d232f5274702daebcf
+sha256:8f138ec0fe7893af58e6929f9b616e13
 {
   "results": [
     {

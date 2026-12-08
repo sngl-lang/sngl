@@ -21,7 +21,7 @@ component row(label = "", @pick) node {
     button(text=label, @click { seen = seen + 1 pick() })
 }
 
-window {
+app {
     var items list[string] = ["a", "b"]
     var picked = ""
 

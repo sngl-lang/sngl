@@ -108,13 +108,13 @@ func (w *pointsToWalker) walkStmt(s ir.Stmt) {
 		// prop's signature would write it. Nothing needs the color there --
 		// the body is spliced where it is written, and the call through the
 		// prop becomes a call of what the call site handed it.
-		if x.Component != nil {
+		if x.Component.Raw != nil {
 			for _, a := range x.Props {
-				if !exprIsFuncTyped(a.Value) || x.Component.Frozen {
+				if !exprIsFuncTyped(a.Value) || x.Component.Raw.Frozen {
 					w.walkExpr(a.Value)
 					continue
 				}
-				for _, p := range x.Component.Props {
+				for _, p := range x.Component.Raw.Props {
 					if p.Name == a.Name && p.Sym != nil && isFuncType(p.Type) {
 						w.bindRHS(ir.SlotParamKey(p.Sym), a.Value)
 					}
@@ -218,12 +218,12 @@ func (w *pointsToWalker) walkCall(c *ir.Call) {
 	// coloring its parameter would write the library: a call handing one an
 	// async function is refused where it matters (checkAsyncRules), and its
 	// body is never the program's to emit.
-	if c.Func != nil && !c.Func.Frozen {
+	if c.Func.Raw != nil && !c.Func.Raw.Frozen {
 		for i, a := range c.Args {
-			if i >= len(c.Func.Params) {
+			if i >= len(c.Func.Raw.Params) {
 				break
 			}
-			p := c.Func.Params[i]
+			p := c.Func.Raw.Params[i]
 			if !isFuncType(p.Type) {
 				continue
 			}
@@ -242,7 +242,7 @@ func (w *pointsToWalker) walkCall(c *ir.Call) {
 func (w *pointsToWalker) bindRHS(dst ir.PointsToKey, rhs ir.Expr) {
 	switch x := rhs.(type) {
 	case *ir.Ident:
-		switch sym := x.Sym.(type) {
+		switch sym := x.Sym.Raw.(type) {
 		case *ir.Func:
 			*w.out = append(*w.out, constraint{dst: dst, funcs: []*ir.Func{sym}})
 		case *ir.Var:
@@ -255,8 +255,8 @@ func (w *pointsToWalker) bindRHS(dst ir.PointsToKey, rhs ir.Expr) {
 			*w.out = append(*w.out, constraint{dst: dst, funcs: []*ir.Func{x.Func}})
 		}
 	case *ir.Call:
-		if x.Func != nil {
-			*w.out = append(*w.out, constraint{dst: dst, srcs: []ir.PointsToKey{ir.SlotReturnKey(x.Func)}})
+		if x.Func.Raw != nil {
+			*w.out = append(*w.out, constraint{dst: dst, srcs: []ir.PointsToKey{ir.SlotReturnKey(x.Func.Raw)}})
 		}
 	case *ir.Select:
 		if x.Operand != nil {
@@ -299,7 +299,7 @@ func exprIsFuncTyped(e ir.Expr) bool {
 func slotKeyForAssignTarget(t ir.Expr) (ir.PointsToKey, bool) {
 	switch x := t.(type) {
 	case *ir.Ident:
-		switch sym := x.Sym.(type) {
+		switch sym := x.Sym.Raw.(type) {
 		case *ir.Var:
 			return ir.SlotVarKey(sym), true
 		case *ir.Param:

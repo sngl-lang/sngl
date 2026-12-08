@@ -25,10 +25,11 @@ compiled to `state.items = state.items.push("new")`, and JavaScript's push
 answers the new length -- so the list became 4 on the first click and the
 re-render walked a number. It is the bare call now; list_push_is_a_statement
 covers the rule across all three languages.
+
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output { none { html } }
 
 component main node {
     var items list[string] = ["a", "b", "c"]
@@ -38,7 +39,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

@@ -297,15 +297,15 @@ func TestEvalExpr_Literal(t *testing.T) {
 	}
 }
 
-// buildTargetConst is what the checker produces for PLATFORM and LANGUAGE: an
+// buildTargetConst is what the checker produces for the build's platform: an
 // ordinary const carrying the #[builtin] mark that says the compiler supplies
 // its value. The evaluator keys off the mark, not the name, so a plain
-// Ident{Name: "PLATFORM"} is just a name and does not fold.
+// Ident naming it is just a name and does not fold.
 func buildTargetConst(name string, kind ir.BuiltinKind) *ir.Ident {
 	return &ir.Ident{
 		Name: name,
 		Type: ir.TypString,
-		Sym:  &ir.Var{Name: name, Type: ir.TypString, IsConst: true, Builtin: kind},
+		Sym:  ir.SymRef(&ir.Var{Name: name, Type: ir.TypString, IsConst: true, Builtin: kind}),
 	}
 }
 
@@ -317,18 +317,10 @@ func TestEvalExpr_Platform(t *testing.T) {
 	}
 }
 
-func TestEvalExpr_Language(t *testing.T) {
-	ctx := &evalCtx{platform: "html", language: "js", values: map[ir.Symbol]any{}}
-	got, ok := evalExpr(buildTargetConst("LANGUAGE", ir.BuiltinTargetLanguage), ctx)
-	if !ok || got != "js" {
-		t.Errorf("LANGUAGE = (%v, %v), want (js, true)", got, ok)
-	}
-}
-
 func TestEvalExpr_ConstVar(t *testing.T) {
 	v := &ir.Var{Name: "x", IsConst: true, Init: &ir.Literal{Type: ir.TypInt, Value: "42"}}
 	ctx := &evalCtx{values: map[ir.Symbol]any{}}
-	got, ok := evalExpr(&ir.Ident{Name: "x", Type: ir.TypInt, Sym: v}, ctx)
+	got, ok := evalExpr(&ir.Ident{Name: "x", Type: ir.TypInt, Sym: ir.SymRef(v)}, ctx)
 	if !ok || got != 42 {
 		t.Errorf("const x = (%v, %v), want (42, true)", got, ok)
 	}
@@ -337,7 +329,7 @@ func TestEvalExpr_ConstVar(t *testing.T) {
 func TestEvalExpr_NonConstVar(t *testing.T) {
 	v := &ir.Var{Name: "x", IsConst: false, Init: &ir.Literal{Type: ir.TypInt, Value: "42"}}
 	ctx := &evalCtx{values: map[ir.Symbol]any{}}
-	_, ok := evalExpr(&ir.Ident{Name: "x", Type: ir.TypInt, Sym: v}, ctx)
+	_, ok := evalExpr(&ir.Ident{Name: "x", Type: ir.TypInt, Sym: ir.SymRef(v)}, ctx)
 	if ok {
 		t.Error("expected non-const var to not evaluate")
 	}
@@ -470,7 +462,7 @@ func TestIrLiteral(t *testing.T) {
 		{nil, "null", ir.TypeNull},
 	}
 	for _, tc := range tests {
-		lit := irLiteral(tc.val, nil)
+		lit := irLiteral(nil, tc.val, nil)
 		if lit == nil {
 			t.Errorf("irLiteral(%v) returned nil", tc.val)
 			continue

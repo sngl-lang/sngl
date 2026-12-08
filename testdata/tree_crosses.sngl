@@ -25,7 +25,7 @@ component show(slides ...component deck) ui.node {
     }
 }
 
-ui.window(title="Deck") {
+ui.app(title="Deck") {
     show {
         slide(caption="one")
         slide(caption="two")

@@ -48,8 +48,8 @@ func TestWalkIRColorLiterals_FixtureCovers6Colors(t *testing.T) {
 		if c.AST == nil {
 			t.Errorf("color StructLit has nil AST: %+v", c)
 		}
-		if c.Def == nil || c.Def.Name != "color" {
-			t.Errorf("Def = %v, want color", c.Def)
+		if c.Def.In(pkg) == nil || c.Def.In(pkg).Name != "color" {
+			t.Errorf("Def = %v, want color", c.Def.In(pkg))
 		}
 	}
 }

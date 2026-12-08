@@ -1,10 +1,6 @@
 import . "sngl:ui"
 import . "sngl:test"
 
-output {
-    none { html }
-}
-
 // `c.<id>` names the nodes an instance's own body writes, and how many is
 // where the node is written: one where nothing on the way to it is
 // conditional, an option behind an `if`, a list behind a `for`. A node in a
@@ -179,5 +175,5 @@ func testABoundaryWithoutAFallbackLeavesItsContentOne(t Test, c reporting) {
     t.assert(c.caught == "boom")
 }
 
-window {
+app {
 }

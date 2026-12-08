@@ -14,19 +14,19 @@
 
 env SNGL_UPDATE_SNAPSHOTS=1
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 ! cmp app.sngl.snapshots/first.png app.sngl.snapshots/retitled.png
 ! cmp app.sngl.snapshots/retitled.png app.sngl.snapshots/back.png
 ! cmp app.sngl.snapshots/back.png app.sngl.snapshots/row.png
 ! cmp app.sngl.snapshots/first.png app.sngl.snapshots/plain.png
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   2 tests, 0 failures'
 ! cmp app.sngl.snapshots/retitled.png app.sngl.snapshots/back.png
 ! cmp app.sngl.snapshots/back.png app.sngl.snapshots/row.png
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   2 tests, 0 failures'
 ! cmp app.sngl.snapshots/robolectric/first.png app.sngl.snapshots/robolectric/retitled.png
 ! cmp app.sngl.snapshots/robolectric/retitled.png app.sngl.snapshots/robolectric/back.png
@@ -58,7 +58,7 @@ component rows(third string) ui.node {
     }
 }
 
-component app root {
+component app ui.surface {
     var title = "Barred"
     var deep = false
     var third = "row 3"
@@ -73,13 +73,11 @@ component app root {
     }
 }
 
-component plain root {
+component plain ui.surface {
     ui.window(title="Barred") {
         rows(third="row 3")
     }
 }
-
-app()
 
 func testTheWindowIsDrawn(t test.Test, c app) {
     t.snapshot("first")
@@ -95,7 +93,7 @@ func testAWindowWithNoMenu(t test.Test, c plain) {
     t.snapshot("plain")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:c2363f89399dfeb8f9abb6dd59ef106a
+sha256:8d7fc220956aadb58bf129aef571eefe
 {
   "results": [
     {
@@ -111,7 +109,7 @@ sha256:c2363f89399dfeb8f9abb6dd59ef106a
   }
 }
 -- testrun/android/kotlin/app.sngl/plain/1 --
-sha256:2c11af820e9bb23e46f73970301cf464
+sha256:14f20788055a308ca106452e9115dbdc
 {
   "results": [
     {
@@ -153,7 +151,7 @@ sha256:7febe7072b1d1d3e44dba8a74cf6d52f
   }
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:ee721a4bc7c9a8d92f8a9e2e997b71bf
+sha256:34277db68ca48708b32308b280485d06
 {
   "results": [
     {
@@ -169,7 +167,7 @@ sha256:ee721a4bc7c9a8d92f8a9e2e997b71bf
   }
 }
 -- testrun/gtk4/go/app.sngl/plain/1 --
-sha256:4c4067849e7c223a8e115506f1eda511
+sha256:a898ba3c0839ec995ec0e75d88ca6ea5
 {
   "results": [
     {

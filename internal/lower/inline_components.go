@@ -68,7 +68,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	}
 	for _, c := range pkg.Components {
 		if c != main {
-			contextProps(c)
+			contextProps(pkg, c)
 		}
 	}
 	if err := uniqueNodeIDs(pkg); err != nil {
@@ -106,9 +106,9 @@ func unreachedCycles(pkg *ir.Package, main *ir.Component, cycles map[*ir.Compone
 	var queue []ir.Owner
 	visit := func(root any) {
 		_ = ir.Walk(root, func(n ir.Node) error {
-			if inst, ok := n.(*ir.NodeInst); ok && inst.Component != nil && !reached[inst.Component] {
-				reached[inst.Component] = true
-				if o, ok := owned[inst.Component]; ok {
+			if inst, ok := n.(*ir.NodeInst); ok && inst.Component.In(pkg) != nil && !reached[inst.Component.In(pkg)] {
+				reached[inst.Component.In(pkg)] = true
+				if o, ok := owned[inst.Component.In(pkg)]; ok {
 					queue = append(queue, o)
 				}
 			}
@@ -205,7 +205,7 @@ func uniqueNodeIDs(pkg *ir.Package) error {
 	// both into one page regardless.
 	shared := ownerNames(packageOwner(owners))
 	for _, o := range owners {
-		reads := handleIdents(o.Stmts())
+		reads := handleIdents(pkg, o.Stmts())
 		// The owner's own names are taken before any id is. A node id shares
 		// one emitted namespace with the vars, consts and funcs the owner
 		// declares -- html spells a state var `state.label` and a node handle
@@ -326,14 +326,14 @@ func writtenID(n *ir.NodeInst) string {
 // each one; in order, because the duplicate diagnostic points at the first, and
 // a read may come after the copy that makes it ambiguous. Collecting them ahead
 // of the walk that renames is what lets that walk be the only other one.
-func handleIdents(stmts []ir.Stmt) map[*ir.Var][]*ir.Ident {
+func handleIdents(pkg *ir.Package, stmts []ir.Stmt) map[*ir.Var][]*ir.Ident {
 	out := map[*ir.Var][]*ir.Ident{}
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
 		id, ok := e.(*ir.Ident)
 		if !ok {
 			return nil
 		}
-		if v, ok := id.Sym.(*ir.Var); ok && v.NodeHandle {
+		if v, ok := id.Sym.In(pkg).(*ir.Var); ok && v.NodeHandle {
 			out[v] = append(out[v], id)
 		}
 		return nil
@@ -462,11 +462,11 @@ func packageHoist(pkg *ir.Package) hoistTarget {
 // test build rooted at a component called `b.reset()` on `badge` itself
 // (passNoImplicitRecv hands a method its receiver's component), which C
 // writes as no value: test_reach_runs.txt's sitecall on gtk4 C and win32 C.
-func rehomeReceiver(fn *ir.Func, comp *ir.Component) {
+func rehomeReceiver(pkg *ir.Package, fn *ir.Func, comp *ir.Component) {
 	if comp == nil || fn.Receiver == nil {
 		return
 	}
-	from, ok := fn.Receiver.Decl.(*ir.Component)
+	from, ok := fn.Receiver.Decl.In(pkg).(*ir.Component)
 	if !ok || from == comp {
 		return
 	}
@@ -482,7 +482,7 @@ func rehomeReceiver(fn *ir.Func, comp *ir.Component) {
 			params[p] = &cp
 		}
 	}
-	fn.Block = renameIdents(fn.Block, nil, params)
+	fn.Block = renameIdents(pkg, fn.Block, nil, params)
 }
 
 // dropReceiver makes fn an ordinary func rather than a method of a component
@@ -623,12 +623,12 @@ func (st *inlineCompState) refuseCanvasInCycles() error {
 	for _, o := range ir.Owners(st.pkg) {
 		_ = ir.Walk(o.Stmts(), func(node ir.Node) error {
 			n, ok := node.(*ir.NodeInst)
-			if !ok || err != nil || n.Component == nil || !st.cycles[n.Component] {
+			if !ok || err != nil || n.Component.In(st.pkg) == nil || !st.cycles[n.Component.In(st.pkg)] {
 				return nil
 			}
 			for _, s := range ir.SuppliedContent(n) {
 				if at := firstCanvas(s.Body); at != nil {
-					err = ir.Decline("", "%s: a canvas handed to the recursive component %q is drawn once per level, and this target keeps one surface per canvas it can reach from the page -- draw it outside %q", nodePos(at), n.Component.Name, n.Component.Name)
+					err = ir.Decline("", "%s: a canvas handed to the recursive component %q is drawn once per level, and this target keeps one surface per canvas it can reach from the page -- draw it outside %q", nodePos(at), n.Component.In(st.pkg).Name, n.Component.In(st.pkg).Name)
 					return ir.SkipAll
 				}
 			}
@@ -643,7 +643,7 @@ func (st *inlineCompState) refuseCanvasInCycles() error {
 
 // usedVar is the first of c's vars its body or funcs read or write. One nothing
 // names is state nobody observes, and costs the target nothing.
-func usedVar(c *ir.Component) *ir.Var {
+func usedVar(pkg *ir.Package, c *ir.Component) *ir.Var {
 	own := map[*ir.Var]bool{}
 	for _, v := range c.Vars {
 		own[v] = true
@@ -651,7 +651,7 @@ func usedVar(c *ir.Component) *ir.Var {
 	var found *ir.Var
 	visit := func(nd ir.Node) error {
 		if id, ok := nd.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && own[v] && found == nil {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && own[v] && found == nil {
 				found = v
 				return ir.SkipAll
 			}
@@ -684,13 +684,13 @@ func (st *inlineCompState) refuseStateInCycles() error {
 		if c == nil || !st.cycles[c] {
 			continue
 		}
-		if v := usedVar(c); v != nil {
+		if v := usedVar(st.pkg, c); v != nil {
 			return ir.Decline("", "%s: the recursive component %q declares state of its own (%q); this target keeps a component's state only by splicing it where it is written, and a recursion is never spliced -- keep the state in what renders %q and pass it in as props", varPos(v), c.Name, v.Name, c.Name)
 		}
 		// A component that is not spliced renders as a function of the Model,
 		// whose methods are the Model's and cannot read the props the render
 		// function is handed.
-		if fn := propReadingFunc(c); fn != nil {
+		if fn := propReadingFunc(st.pkg, c); fn != nil {
 			pos := compPos(c)
 			if fn.AST != nil {
 				pos = fn.AST.Pos.String()
@@ -708,7 +708,7 @@ func (st *inlineCompState) refuseStateInCycles() error {
 			return ir.Decline("", "%s: the recursive component %q places a timer or effect in its own body; this target keeps a lifetime's handle only by splicing it where it is written, and a recursion is never spliced -- place it in what renders %q", pos, c.Name, c.Name)
 		}
 		if found != nil {
-			return statefulCalleeDecline(found, c)
+			return statefulCalleeDecline(st.pkg, found, c)
 		}
 	}
 	return nil
@@ -725,7 +725,7 @@ func (st *inlineCompState) refuseStatefulCalleesInCycles() error {
 			continue
 		}
 		if found, _ := st.statefulInCycle(c); found != nil {
-			return statefulCalleeDecline(found, c)
+			return statefulCalleeDecline(st.pkg, found, c)
 		}
 	}
 	return nil
@@ -737,16 +737,16 @@ func (st *inlineCompState) refuseStatefulCalleesInCycles() error {
 func (st *inlineCompState) statefulInCycle(c *ir.Component) (found, lifetime *ir.NodeInst) {
 	_ = ir.WalkStmts(c.Stmts, func(s ir.Stmt) error {
 		n, ok := s.(*ir.NodeInst)
-		if !ok || found != nil || n.Component == nil || st.cycles[n.Component] {
+		if !ok || found != nil || n.Component.In(st.pkg) == nil || st.cycles[n.Component.In(st.pkg)] {
 			return nil
 		}
-		if ir.IsTimerPrimitive(n.Component) || isEffectNode(n) {
+		if ir.IsTimerPrimitive(n.Component.In(st.pkg)) || isEffectNode(st.pkg, n) {
 			if lifetime == nil {
 				lifetime = n
 			}
 			return nil
 		}
-		if len(n.Component.Vars) > 0 || holdsLifetime(n.Component.Stmts) {
+		if len(n.Component.In(st.pkg).Vars) > 0 || holdsLifetime(st.pkg, n.Component.In(st.pkg).Stmts) {
 			found = n
 			return ir.SkipAll
 		}
@@ -755,12 +755,12 @@ func (st *inlineCompState) statefulInCycle(c *ir.Component) (found, lifetime *ir
 	return found, lifetime
 }
 
-func statefulCalleeDecline(found *ir.NodeInst, c *ir.Component) error {
-	return ir.Decline("", "%s: %q has state of its own and is written in the recursive component %q; this target keeps a component's state only by splicing it where it is written, and a recursion is never spliced -- keep the state in what renders %q and pass it in as props", nodePos(found), found.Component.Name, c.Name, c.Name)
+func statefulCalleeDecline(pkg *ir.Package, found *ir.NodeInst, c *ir.Component) error {
+	return ir.Decline("", "%s: %q has state of its own and is written in the recursive component %q; this target keeps a component's state only by splicing it where it is written, and a recursion is never spliced -- keep the state in what renders %q and pass it in as props", nodePos(found), found.Component.In(pkg).Name, c.Name, c.Name)
 }
 
 // propReadingFunc is a function c declares that reads one of c's props.
-func propReadingFunc(c *ir.Component) *ir.Func {
+func propReadingFunc(pkg *ir.Package, c *ir.Component) *ir.Func {
 	props := map[ir.Symbol]bool{}
 	for _, p := range c.Props {
 		if p != nil && p.Sym != nil {
@@ -773,7 +773,7 @@ func propReadingFunc(c *ir.Component) *ir.Func {
 		}
 		found := false
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			if id, ok := n.(*ir.Ident); ok && id.Sym != nil && props[id.Sym] {
+			if id, ok := n.(*ir.Ident); ok && id.Sym.In(pkg) != nil && props[id.Sym.In(pkg)] {
 				found = true
 				return ir.SkipAll
 			}
@@ -811,7 +811,7 @@ func findRecursiveCycles(pkg *ir.Package, opts Options) map[*ir.Component]bool {
 	edges := map[*ir.Component]map[*ir.Component]bool{}
 	for _, c := range pkg.Components {
 		edges[c] = map[*ir.Component]bool{}
-		collectCalleeEdges(c, edges[c])
+		collectCalleeEdges(pkg, c, edges[c])
 	}
 	return tarjanCycles(edges)
 }
@@ -821,10 +821,10 @@ func findRecursiveCycles(pkg *ir.Package, opts Options) map[*ir.Component]bool {
 //
 // ir.Walk suits this exactly: it stops at NodeInst.Component, which is the
 // edge being collected rather than a body to follow.
-func collectCalleeEdges(root any, out map[*ir.Component]bool) {
+func collectCalleeEdges(pkg *ir.Package, root any, out map[*ir.Component]bool) {
 	_ = ir.Walk(root, func(n ir.Node) error {
-		if inst, ok := n.(*ir.NodeInst); ok && inst.Component != nil {
-			out[inst.Component] = true
+		if inst, ok := n.(*ir.NodeInst); ok && inst.Component.In(pkg) != nil {
+			out[inst.Component.In(pkg)] = true
 		}
 		return nil
 	})
@@ -908,7 +908,7 @@ func retainComponents(in []*ir.Component, keep map[*ir.Component]bool) []*ir.Com
 // original decl makes a reactive `if` referencing an inlined var resolve to a
 // var no longer in scope, so the dependency is missed and the branch loses
 // reactivity. Mutates exprs in place; caller passes a deep clone.
-func renameIdents(stmts []ir.Stmt, renames map[ir.Symbol]string, symRenames map[ir.Symbol]ir.Symbol) []ir.Stmt {
+func renameIdents(pkg *ir.Package, stmts []ir.Stmt, renames map[ir.Symbol]string, symRenames map[ir.Symbol]ir.Symbol) []ir.Stmt {
 	if len(renames) == 0 && len(symRenames) == 0 {
 		return stmts
 	}
@@ -920,45 +920,45 @@ func renameIdents(stmts []ir.Stmt, renames map[ir.Symbol]string, symRenames map[
 		// names. The clone that was correct went uncalled and the caller got
 		// the one that was not. Returned unchanged so the walk still descends
 		// into the arguments.
-		if call, ok := e.(*ir.Call); ok && call.Func != nil {
-			if newSym, ok2 := symRenames[call.Func]; ok2 {
+		if call, ok := e.(*ir.Call); ok && call.Func.In(pkg) != nil {
+			if newSym, ok2 := symRenames[call.Func.In(pkg)]; ok2 {
 				if fn, ok3 := newSym.(*ir.Func); ok3 {
-					call.Func = fn
+					call.Func = ir.RefTo(fn)
 				}
 			}
 			return e
 		}
 		id, ok := e.(*ir.Ident)
-		if !ok || id.Sym == nil {
+		if !ok || id.Sym.In(pkg) == nil {
 			return e
 		}
-		old := id.Sym
+		old := id.Sym.In(pkg)
 		if newName, ok2 := renames[old]; ok2 {
 			id.Name = newName
 		}
 		if newSym, ok2 := symRenames[old]; ok2 {
-			id.Sym = newSym
+			id.Sym = ir.RefTo(newSym)
 		}
 		return e
 	})
 	return w.stmts(stmts)
 }
 
-func renameInExpr(e ir.Expr, renames map[ir.Symbol]string, symRenames map[ir.Symbol]ir.Symbol) ir.Expr {
+func renameInExpr(pkg *ir.Package, e ir.Expr, renames map[ir.Symbol]string, symRenames map[ir.Symbol]ir.Symbol) ir.Expr {
 	if e == nil {
 		return nil
 	}
 	tmp := []ir.Stmt{&ir.LocalVar{Init: e}}
-	tmp = renameIdents(tmp, renames, symRenames)
+	tmp = renameIdents(pkg, tmp, renames, symRenames)
 	return tmp[0].(*ir.LocalVar).Init
 }
 
-func substituteParamsExpr(e ir.Expr, bindings map[string]ir.Expr) ir.Expr {
+func substituteParamsExpr(pkg *ir.Package, e ir.Expr, bindings map[string]ir.Expr) ir.Expr {
 	if e == nil {
 		return nil
 	}
 	tmp := []ir.Stmt{&ir.LocalVar{Init: e}}
-	tmp = substituteParams(tmp, bindings)
+	tmp = substituteParams(pkg, tmp, bindings)
 	return tmp[0].(*ir.LocalVar).Init
 }
 
@@ -1000,7 +1000,7 @@ func (st *inlineCompState) rendersNothing(comp *ir.Component) bool {
 		}
 		switch n := node.(type) {
 		case *ir.NodeInst:
-			if !isEffectNode(n) {
+			if !isEffectNode(st.pkg, n) {
 				renders = true
 			}
 		case *ir.SlotInst, *ir.ErrorBoundary:
@@ -1037,9 +1037,9 @@ type reactiveCtx struct {
 // state is its own -- its vars, or a lifetime it holds, whose handle and key
 // one splice would share between the copies -- or a library component's it
 // would splice, which nothing builds at run time in its place.
-func (rc reactiveCtx) perCopy(n *ir.NodeInst) bool {
-	c := n.Component
-	return rc.in || rc.repeated && c != nil && (ownsState(n) || holdsLifetime(c.Stmts) || splicesLibraryState(c.Stmts) || callsOwnNode(c))
+func (rc reactiveCtx) perCopy(pkg *ir.Package, n *ir.NodeInst) bool {
+	c := n.Component.In(pkg)
+	return rc.in || rc.repeated && c != nil && (ownsState(pkg, n) || holdsLifetime(pkg, c.Stmts) || splicesLibraryState(pkg, c.Stmts) || callsOwnNode(pkg, c))
 }
 
 // callsOwnNode reports whether c calls a method through the `#id` of a node it
@@ -1048,7 +1048,7 @@ func (rc reactiveCtx) perCopy(n *ir.NodeInst) bool {
 // panel with the sign that asks again beside it, whose state is the query
 // wrapper's and none of the panel's own
 // (cmd/sngl/testdata/handle_call_in_built_block_runs.txt).
-func callsOwnNode(c *ir.Component) bool {
+func callsOwnNode(pkg *ir.Package, c *ir.Component) bool {
 	handles := map[*ir.Var]bool{}
 	ir.WalkView(c.Stmts, func(s ir.Stmt) bool {
 		if n, ok := s.(*ir.NodeInst); ok {
@@ -1065,8 +1065,8 @@ func callsOwnNode(c *ir.Component) bool {
 	}
 	found := false
 	_ = ir.Walk(c, func(n ir.Node) error {
-		if call, ok := n.(*ir.Call); ok && call.Func != nil {
-			if h, _ := handleReceiver(call); h != nil && handles[h] {
+		if call, ok := n.(*ir.Call); ok && call.Func.In(pkg) != nil {
+			if h, _ := handleReceiver(pkg, call); h != nil && handles[h] {
 				found = true
 				return ir.SkipAll
 			}
@@ -1079,11 +1079,11 @@ func callsOwnNode(c *ir.Component) bool {
 // ownsState reports whether n's component keeps state of its own there. A
 // context's var does only where the value n is handed cannot be read twice,
 // since a splice reads a rereadable one in its place.
-func ownsState(n *ir.NodeInst) bool {
-	if n.Component == nil {
+func ownsState(pkg *ir.Package, n *ir.NodeInst) bool {
+	if n.Component.In(pkg) == nil {
 		return false
 	}
-	return slices.ContainsFunc(n.Component.Vars, func(v *ir.Var) bool {
+	return slices.ContainsFunc(n.Component.In(pkg).Vars, func(v *ir.Var) bool {
 		if !v.Provided {
 			return true
 		}
@@ -1091,7 +1091,7 @@ func ownsState(n *ir.NodeInst) bool {
 		if i := slices.IndexFunc(n.Props, func(a ir.Arg) bool { return a.Name == v.Name }); i >= 0 {
 			val = n.Props[i].Value
 		}
-		return !substitutable(v, val)
+		return !substitutable(pkg, v, val)
 	})
 }
 
@@ -1117,7 +1117,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		// stack moves, which is what a reactive `if` does: what it renders is
 		// built per showing, so a component with state there starts again.
 		// Lowered by passNavigation, it already is an `if`.
-		if n.Component != nil && n.Component.Builtin == ir.BuiltinNavPage {
+		if n.Component.In(st.pkg) != nil && n.Component.In(st.pkg).Builtin == ir.BuiltinNavPage {
 			childRC = reactiveCtx{in: true, repeated: rc.repeated, loops: rc.loops, drawn: rc.drawn}
 		} else if n.Record != nil {
 			// A target's own primitive standing for a page, which it writes
@@ -1157,7 +1157,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		// passEffect already reads the enclosing `if` as the bracket's
 		// position. Not under a `for` -- the body is spliced once and its state
 		// hoisted once, so the copies would share one var.
-		if rc.in && !rc.repeated && st.inlinable(n.Component) && st.rendersNothing(n.Component) {
+		if rc.in && !rc.repeated && st.inlinable(n.Component.In(st.pkg)) && st.rendersNothing(n.Component.In(st.pkg)) {
 			varStart := len(*st.hoist.vars)
 			spliced, err := st.expandCall(n)
 			if err != nil {
@@ -1168,12 +1168,12 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 			}
 			return spliced, true, nil
 		}
-		if st.captureOnly != nil && st.captureOnly[n.Component] && rc.perCopy(n) {
+		if st.captureOnly != nil && st.captureOnly[n.Component.In(st.pkg)] && rc.perCopy(st.pkg, n) {
 			where := "inside a reactive if or for"
 			if !rc.in {
 				where = "inside a for and declares state of its own"
 			}
-			return nil, false, fmt.Errorf("%s: %q reads the state of the body it is declared in and is instantiated %s, where each copy needs state of its own -- capture would hand every copy the one cell the owner holds; lift it to a top-level component and pass what it reads as props", nodePos(n), n.Component.Name, where)
+			return nil, false, fmt.Errorf("%s: %q reads the state of the body it is declared in and is instantiated %s, where each copy needs state of its own -- capture would hand every copy the one cell the owner holds; lift it to a top-level component and pass what it reads as props", nodePos(n), n.Component.In(st.pkg).Name, where)
 		}
 		// A target that keeps no state of an instance's own is given the state
 		// where the component is written instead, one cell per copy. Its
@@ -1183,12 +1183,12 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		//
 		// What it renders counts as its own: the splice of a stateful callee
 		// into a declaration built at run time gives it the callee's state.
-		if !st.instanceState && st.captureOnly == nil && n.Component != nil && !st.cycles[n.Component] && st.inlinable(n.Component) && st.keepsState(n.Component, map[*ir.Component]bool{}) {
+		if !st.instanceState && st.captureOnly == nil && n.Component.In(st.pkg) != nil && !st.cycles[n.Component.In(st.pkg)] && st.inlinable(n.Component.In(st.pkg)) && st.keepsState(n.Component.In(st.pkg), map[*ir.Component]bool{}) {
 			return st.expandPerCopy(n, rc)
 		}
 		// Nor does its focus order reach a render function of the Model, so a
 		// component rendering a focus stop is spliced too.
-		if !st.instanceState && st.captureOnly == nil && n.Component != nil && rc.perCopy(n) && !st.cycles[n.Component] && st.inlinable(n.Component) && rendersFocusStop(n.Component, map[*ir.Component]bool{}) {
+		if !st.instanceState && st.captureOnly == nil && n.Component.In(st.pkg) != nil && rc.perCopy(st.pkg, n) && !st.cycles[n.Component.In(st.pkg)] && st.inlinable(n.Component.In(st.pkg)) && rendersFocusStop(st.pkg, n.Component.In(st.pkg), map[*ir.Component]bool{}) {
 			return st.expandPerCopy(n, rc)
 		}
 		// A library declaration with no state of its own is spliced even here:
@@ -1198,7 +1198,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		// -- `ui.window`, whose methods keep passInlinePure off it, composed
 		// under a reactive `if` on bubbletea, where the implicit-state wrapper
 		// around it was spliced per copy.
-		if rc.perCopy(n) && st.captureOnly == nil && n.Component != nil && n.Component.PkgPath() != "" && !ownsState(n) && !holdsLifetime(n.Component.Stmts) && !st.cycles[n.Component] && st.inlinable(n.Component) {
+		if rc.perCopy(st.pkg, n) && st.captureOnly == nil && n.Component.In(st.pkg) != nil && n.Component.In(st.pkg).PkgPath() != "" && !ownsState(st.pkg, n) && !holdsLifetime(st.pkg, n.Component.In(st.pkg).Stmts) && !st.cycles[n.Component.In(st.pkg)] && st.inlinable(n.Component.In(st.pkg)) {
 			spliced, err := st.expandCall(n)
 			if err != nil {
 				return nil, false, err
@@ -1214,37 +1214,37 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		// second mount, so the first schedule can never be stopped. That a
 		// const iterable cannot change says how many copies there are, not
 		// that they may share state.
-		if rc.drawn && st.captureOnly == nil && n.Component != nil && rc.perCopy(n) && !st.cycles[n.Component] && st.inlinable(n.Component) {
+		if rc.drawn && st.captureOnly == nil && n.Component.In(st.pkg) != nil && rc.perCopy(st.pkg, n) && !st.cycles[n.Component.In(st.pkg)] && st.inlinable(n.Component.In(st.pkg)) {
 			return st.expandPerCopy(n, rc)
 		}
-		if st.captureOnly == nil && n.Component != nil && (rc.perCopy(n) || st.cycles[n.Component]) {
+		if st.captureOnly == nil && n.Component.In(st.pkg) != nil && (rc.perCopy(st.pkg, n) || st.cycles[n.Component.In(st.pkg)]) {
 			if err := st.instantiateRuntime(n); err != nil {
 				return nil, false, err
 			}
-			st.keep[n.Component] = true
+			st.keep[n.Component.In(st.pkg)] = true
 			// The one place that knows: this instantiation is built while the
 			// program runs, so the declaration needs a runtime of its own.
-			n.Component.RuntimeInstance = true
-			if st.cycles[n.Component] {
-				st.markCycleRuntime(n.Component)
+			ir.MarkRuntimeInstance(st.pkg, n.Component.In(st.pkg))
+			if st.cycles[n.Component.In(st.pkg)] {
+				st.markCycleRuntime(n.Component.In(st.pkg))
 			}
 			return []ir.Stmt{n}, chCh || anyHandlerCh, nil
 		}
-		if !st.inlinable(n.Component) {
+		if !st.inlinable(n.Component.In(st.pkg)) {
 			// The node survives, so the declaration behind it does too: the
 			// backend will read that body, and the passes after this one have
 			// to have lowered it. Dropping it from pkg.Components here is what
 			// left an imported component's canvas un-lowered. Only what the
 			// list already carries -- a primitive was never on it, and putting
 			// one there would have the package declaring `text` and `button`.
-			if st.captureOnly == nil && n.Component != nil && st.onList[n.Component] {
-				st.keep[n.Component] = true
+			if st.captureOnly == nil && n.Component.In(st.pkg) != nil && st.onList[n.Component.In(st.pkg)] {
+				st.keep[n.Component.In(st.pkg)] = true
 			}
 			return []ir.Stmt{n}, chCh || anyHandlerCh, nil
 		}
 		// Its functions are hoisted out of the loops around it, so a prop
 		// bound to a loop variable reaches them as a parameter.
-		if len(n.Component.Funcs) > 0 {
+		if len(n.Component.In(st.pkg).Funcs) > 0 {
 			return st.expandPerCopy(n, rc)
 		}
 		spliced, err := st.expandCall(n)
@@ -1253,7 +1253,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		}
 		return spliced, true, nil
 	case *ir.If:
-		inner := reactiveCtx{in: rc.in || dependsOnReactiveVar(n.Cond, st.reactive), repeated: rc.repeated, loops: rc.loops, drawn: rc.drawn}
+		inner := reactiveCtx{in: rc.in || dependsOnReactiveVar(st.pkg, n.Cond, st.reactive), repeated: rc.repeated, loops: rc.loops, drawn: rc.drawn}
 		// A record's content, in its container's loop over the records, is
 		// rendered by one iteration of it, so that loop keys none of its
 		// copies -- of a stateful card under a `for` in a tab's panel, the
@@ -1273,10 +1273,10 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		n.Else = els
 		return []ir.Stmt{n}, ch1 || ch2, nil
 	case *ir.Match:
-		inner := reactiveCtx{in: rc.in || dependsOnReactiveVar(n.Subject, st.reactive), repeated: rc.repeated, loops: rc.loops, drawn: rc.drawn}
+		inner := reactiveCtx{in: rc.in || dependsOnReactiveVar(st.pkg, n.Subject, st.reactive), repeated: rc.repeated, loops: rc.loops, drawn: rc.drawn}
 		for _, arm := range n.Arms {
 			for _, p := range arm.Patterns {
-				inner.in = inner.in || dependsOnReactiveVar(p, st.reactive)
+				inner.in = inner.in || dependsOnReactiveVar(st.pkg, p, st.reactive)
 			}
 		}
 		changed := false
@@ -1290,13 +1290,13 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		}
 		return []ir.Stmt{n}, changed, nil
 	case *ir.For:
-		inner := reactiveCtx{in: rc.in || dependsOnReactiveVar(n.Iter, st.reactive), repeated: true, loops: append(slices.Clip(rc.loops), n), drawn: rc.drawn}
+		inner := reactiveCtx{in: rc.in || dependsOnReactiveVar(st.pkg, n.Iter, st.reactive), repeated: true, loops: append(slices.Clip(rc.loops), n), drawn: rc.drawn}
 		body, ch1, err := st.inlineStmtsCtx(n.Body, inner)
 		if err != nil {
 			return nil, false, err
 		}
 		// A schedule per copy is keyed by the copy, like a cell.
-		if !st.instanceState && placesTimer(body) {
+		if !st.instanceState && placesTimer(st.pkg, body) {
 			loopIndex(n, len(rc.loops))
 		}
 		els, ch2, err := st.inlineStmtsCtx(n.Else, inner)
@@ -1421,13 +1421,13 @@ func walkExprIdents(e ir.Expr, visit func(*ir.Ident)) {
 // dependsOnReactiveVar reports whether an expression reads any var
 // from the reactive set. Used to identify *ir.If/*ir.For whose body
 // must be left as a runtime construct rather than statically inlined.
-func dependsOnReactiveVar(e ir.Expr, reactive map[*ir.Var]bool) bool {
+func dependsOnReactiveVar(pkg *ir.Package, e ir.Expr, reactive map[*ir.Var]bool) bool {
 	if e == nil || len(reactive) == 0 {
 		return false
 	}
 	found := false
 	walkExprIdents(e, func(id *ir.Ident) {
-		if v, ok := id.Sym.(*ir.Var); ok && reactive[v] {
+		if v, ok := id.Sym.In(pkg).(*ir.Var); ok && reactive[v] {
 			found = true
 		}
 	})
@@ -1435,14 +1435,14 @@ func dependsOnReactiveVar(e ir.Expr, reactive map[*ir.Var]bool) bool {
 }
 
 func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
-	comp := n.Component
+	comp := n.Component.In(st.pkg)
 	renames := map[ir.Symbol]string{}
 	symRenames := map[ir.Symbol]ir.Symbol{}
 
 	hoist := st.hoist
 	varStart := len(*hoist.vars)
-	provided := providedContextVars(comp, n.Props)
-	typeArgs := spliceTypeArgs(comp, n)
+	provided := providedContextVars(st.pkg, comp, n.Props)
+	typeArgs := spliceTypeArgs(st.pkg, comp, n)
 	for _, v := range comp.Vars {
 		if _, ok := provided[v]; ok {
 			continue
@@ -1481,7 +1481,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 			dropReceiver(clone)
 			st.demoted[clone] = true
 		} else {
-			rehomeReceiver(clone, hoist.comp)
+			rehomeReceiver(st.pkg, clone, hoist.comp)
 		}
 		carryPointsTo(st.pkg, ir.SlotReturnKey(f), ir.SlotReturnKey(clone))
 		*hoist.funcs = append(*hoist.funcs, clone)
@@ -1498,7 +1498,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	// The node a wrapper renders takes the handle the call site's splice gave
 	// the wrapper (Wraps): the wrapper is written per call site, and its node
 	// is the one the call site's component calls through the handle.
-	if inner := wrappedNode(n); inner != nil && inner.Handle != nil && inner.Handle != n.Wraps {
+	if inner := wrappedNode(st.pkg, n); inner != nil && inner.Handle != nil && inner.Handle != n.Wraps {
 		symRenames[inner.Handle] = n.Wraps
 	}
 	// Every handle the body declares is the copy's own, as its state is: the
@@ -1538,7 +1538,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 		for _, v := range comp.Vars {
 			record(v.Name, v)
 		}
-		if inner := wrappedNode(n); inner != nil && inner.Handle != nil {
+		if inner := wrappedNode(st.pkg, n); inner != nil && inner.Handle != nil {
 			for field, cell := range st.handleCells[st.origin(inner.Handle)] {
 				record(field, cell)
 			}
@@ -1548,16 +1548,16 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	// Apply renames to every hoisted block.
 	for i := varStart; i < len(*hoist.vars); i++ {
 		if (*hoist.vars)[i].Init != nil {
-			(*hoist.vars)[i].Init = renameInExpr((*hoist.vars)[i].Init, renames, symRenames)
+			(*hoist.vars)[i].Init = renameInExpr(st.pkg, (*hoist.vars)[i].Init, renames, symRenames)
 		}
 	}
 	for i := funcStart; i < len(*hoist.funcs); i++ {
 		fn := (*hoist.funcs)[i]
-		fn.Block = renameIdents(fn.Block, renames, symRenames)
+		fn.Block = renameIdents(st.pkg, fn.Block, renames, symRenames)
 		fn.Reads = renameVarList(fn.Reads, symRenames)
 		fn.Writes = renameVarList(fn.Writes, symRenames)
 	}
-	body := renameIdents(splicedBody(comp, typeArgs), renames, symRenames)
+	body := renameIdents(st.pkg, splicedBody(comp, typeArgs), renames, symRenames)
 	body = st.spliceLifted(body, varStart, funcStart, symRenames)
 	repointNodeHandles(body, symRenames)
 	st.pointSpliceCalls(comp, symRenames, body, (*hoist.funcs)[funcStart:])
@@ -1575,51 +1575,51 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	// Before the props, as passInlinePure names them: a loop over a data slot
 	// is still a loop over the slot's prop here.
 	pressRecords := NameRecordPresses(st.pkg, body, n)
-	body = dropEmptyLoops(substituteParams(body, bindings))
+	body = dropEmptyLoops(st.pkg, substituteParams(st.pkg, body, bindings))
 
 	// Prop refs may appear in the hoisted callee-scope Vars/Funcs too.
 	for i := varStart; i < len(*hoist.vars); i++ {
 		(*hoist.vars)[i].Init = answerSlotEmptyIn((*hoist.vars)[i].Init, n)
-		(*hoist.vars)[i].Init = substituteParamsExpr((*hoist.vars)[i].Init, bindings)
-		(*hoist.vars)[i].Init = substituteVarsExpr((*hoist.vars)[i].Init, provided)
+		(*hoist.vars)[i].Init = substituteParamsExpr(st.pkg, (*hoist.vars)[i].Init, bindings)
+		(*hoist.vars)[i].Init = substituteVarsExpr(st.pkg, (*hoist.vars)[i].Init, provided)
 	}
-	taken := callsiteNames(n)
+	taken := callsiteNames(st.pkg, n)
 	for i := funcStart; i < len(*hoist.funcs); i++ {
 		fn := (*hoist.funcs)[i]
-		freshenMethodParams(fn, taken, st.names)
+		freshenMethodParams(st.pkg, fn, taken, st.names)
 		// A prop is substituted by name, and a method's parameter of the
 		// prop's name is the method's: select's trigger takes the `value`
 		// it is to choose, and read as the prop it chose the bound one.
 		bindings := unshadowed(fn, bindings)
-		fn.Block = substituteParams(fn.Block, bindings)
-		fn.Reads = withSubstitutedReads(fn.Reads, fn.Block, bindings)
-		fn.Block = substituteVars(fn.Block, provided)
+		fn.Block = substituteParams(st.pkg, fn.Block, bindings)
+		fn.Reads = withSubstitutedReads(st.pkg, fn.Reads, fn.Block, bindings)
+		fn.Block = substituteVars(st.pkg, fn.Block, provided)
 		// A method that read only its component's props was pure, and bound
 		// to the caller's var it reads state: `picked() => chosen != "" ?
 		// chosen : "fig"`, left pure, was folded at the var's first value.
-		if fn.Purity == ir.PurityPure && readsVar(fn.Block) {
+		if fn.Purity == ir.PurityPure && readsVar(st.pkg, fn.Block) {
 			fn.Purity = ir.PurityReadonly
 		}
 	}
 	// After the props, as passInlinePure does: a provided value is the
 	// caller's expression.
-	body = substituteVars(body, provided)
+	body = substituteVars(st.pkg, body, provided)
 	// The caller's handlers land inside the body's own, so a parameter of the
 	// body's sharing a name they read is renamed first (freshenShadowingParams).
-	body = freshenShadowingParams(body, taken, st.names)
+	body = freshenShadowingParams(st.pkg, body, taken, st.names)
 	pressRecords()
 	// Events before slots: an emit in spliced slot content names the caller's
 	// event, and would otherwise be matched against the callee's handlers.
-	body = substituteEvents(body, n.Handlers)
+	body = substituteEvents(st.pkg, body, n.Handlers)
 	// A method fires the instance's events as the body does -- `open` writing
 	// a bound `visible` is an emit of it by now -- so the call site's handlers
 	// answer there too. Left as it was, the clone emitted an event nothing
 	// declared a handler for.
 	for i := funcStart; i < len(*hoist.funcs); i++ {
-		(*hoist.funcs)[i].Block = substituteEvents((*hoist.funcs)[i].Block, n.Handlers)
+		(*hoist.funcs)[i].Block = substituteEvents(st.pkg, (*hoist.funcs)[i].Block, n.Handlers)
 	}
-	body = substituteSlots(body, n)
-	body = calleeReadsInContent(body, calleeProps(comp, bindings), renames, symRenames)
+	body = substituteSlots(st.pkg, body, n)
+	body = calleeReadsInContent(st.pkg, body, calleeProps(comp, bindings), renames, symRenames)
 	// A library body -- a builtin node this target composes, and the
 	// override it renders -- was written in the library, and a diagnostic
 	// about what it became belongs where the program wrote the node.
@@ -1685,11 +1685,11 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 }
 
 // readsVar reports whether block reads a var that is not const.
-func readsVar(block []ir.Stmt) bool {
+func readsVar(pkg *ir.Package, block []ir.Stmt) bool {
 	found := false
 	_ = ir.Walk(block, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && !v.IsConst {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && !v.IsConst {
 				found = true
 				return ir.SkipAll
 			}
@@ -1742,11 +1742,11 @@ func (st *inlineCompState) spliceLifted(body []ir.Stmt, varStart, funcStart int,
 			_ = ir.Walk(s, func(n ir.Node) error {
 				switch x := n.(type) {
 				case *ir.Closure:
-					if x.Func != nil && needsCopy(x.Func) {
+					if x.Func.In(st.pkg) != nil && needsCopy(x.Func.In(st.pkg)) {
 						found = true
 					}
 				case *ir.Call:
-					if _, ok := symRenames[x.Func]; ok && x.Func != nil {
+					if _, ok := symRenames[x.Func.In(st.pkg)]; ok && x.Func.In(st.pkg) != nil {
 						found = true
 					}
 				}
@@ -1771,7 +1771,7 @@ func (st *inlineCompState) spliceLifted(body []ir.Stmt, varStart, funcStart int,
 			params[p] = &cp
 		}
 		maps.Copy(params, symRenames)
-		c.Block = repoint(renameIdents(deepCloneStmts(f.Block), nil, params))
+		c.Block = repoint(renameIdents(st.pkg, deepCloneStmts(f.Block), nil, params))
 		caps := map[ir.Symbol]string{}
 		for sym, name := range st.pkg.LiftedCaptures[f] {
 			if to, ok := symRenames[sym]; ok {
@@ -1784,8 +1784,8 @@ func (st *inlineCompState) spliceLifted(body []ir.Stmt, varStart, funcStart int,
 		return c
 	}
 	w := newExprWalker(func(e ir.Expr) ir.Expr {
-		if c, ok := e.(*ir.Closure); ok && c.Func != nil && needsCopy(c.Func) {
-			c.Func = copyOf(c.Func)
+		if c, ok := e.(*ir.Closure); ok && c.Func.In(st.pkg) != nil && needsCopy(c.Func.In(st.pkg)) {
+			c.Func = ir.RefTo(copyOf(c.Func.In(st.pkg)))
 		}
 		return e
 	})
@@ -1847,14 +1847,14 @@ func (st *inlineCompState) pointSpliceCalls(comp *ir.Component, symRenames map[i
 	point := func(root any) {
 		_ = ir.Walk(root, func(n ir.Node) error {
 			call, ok := n.(*ir.Call)
-			if !ok || call.Func == nil {
+			if !ok || call.Func.In(st.pkg) == nil {
 				return nil
 			}
-			h, asArg := handleReceiver(call)
+			h, asArg := handleReceiver(st.pkg, call)
 			if h == nil {
 				return nil
 			}
-			if c, ok := copies[handleMethod{handle: h, decl: call.Func}]; ok {
+			if c, ok := copies[handleMethod{handle: h, decl: call.Func.In(st.pkg)}]; ok {
 				pointCallAt(call, c, asArg)
 			}
 			return nil
@@ -1895,7 +1895,7 @@ func handlesReadAbroad(pkg *ir.Package) map[*ir.Var]bool {
 	reads := func(root any, own map[*ir.Var]bool) {
 		_ = ir.WalkExprs(root, func(e ir.Expr) error {
 			if id, ok := e.(*ir.Ident); ok {
-				if v, ok := id.Sym.(*ir.Var); ok && v.NodeHandle && !own[v] {
+				if v, ok := id.Sym.In(pkg).(*ir.Var); ok && v.NodeHandle && !own[v] {
 					out[v] = true
 				}
 			}
@@ -1941,14 +1941,14 @@ func repointNodeHandles(body []ir.Stmt, symRenames map[ir.Symbol]ir.Symbol) {
 	})
 }
 
-func calleeReadsInContent(body []ir.Stmt, props map[ir.Symbol]ir.Expr, renames map[ir.Symbol]string, symRenames map[ir.Symbol]ir.Symbol) []ir.Stmt {
-	body = renameIdents(body, renames, symRenames)
+func calleeReadsInContent(pkg *ir.Package, body []ir.Stmt, props map[ir.Symbol]ir.Expr, renames map[ir.Symbol]string, symRenames map[ir.Symbol]ir.Symbol) []ir.Stmt {
+	body = renameIdents(pkg, body, renames, symRenames)
 	if len(props) == 0 {
 		return body
 	}
 	return newExprWalker(func(e ir.Expr) ir.Expr {
-		if id, ok := e.(*ir.Ident); ok && id.Sym != nil {
-			if v, ok := props[id.Sym]; ok {
+		if id, ok := e.(*ir.Ident); ok && id.Sym.In(pkg) != nil {
+			if v, ok := props[id.Sym.In(pkg)]; ok {
 				return deepCloneExpr(v)
 			}
 		}
@@ -1992,8 +1992,8 @@ func cloneVarShallow(v *ir.Var) *ir.Var {
 // comp is the declaration n names; nil otherwise. A generic component's body
 // is spliced at those types: what it declares names them, and left naming T,
 // a backend that copies generics per instantiation erased it.
-func spliceTypeArgs(comp *ir.Component, n *ir.NodeInst) map[string]*ir.Type {
-	if n == nil || n.Component != comp {
+func spliceTypeArgs(pkg *ir.Package, comp *ir.Component, n *ir.NodeInst) map[string]*ir.Type {
+	if n == nil || n.Component.In(pkg) != comp {
 		return nil
 	}
 	return ir.ComponentBindings(n)
@@ -2027,12 +2027,12 @@ func cloneHoistedVar(v *ir.Var, name string, typeArgs map[string]*ir.Type) *ir.V
 // `rest()`'s `chosen` -- and the reactivity pass learns what a call reads
 // from Func.Reads, so a slot over `rest()` re-rendered on nothing the caller
 // wrote (cmd/sngl/testdata/slot_method_reads_prop_runs.txt).
-func withSubstitutedReads(reads []*ir.Var, block []ir.Stmt, bindings map[string]ir.Expr) []*ir.Var {
+func withSubstitutedReads(pkg *ir.Package, reads []*ir.Var, block []ir.Stmt, bindings map[string]ir.Expr) []*ir.Var {
 	brought := map[*ir.Var]bool{}
 	for _, val := range bindings {
 		_ = ir.WalkExprs(val, func(e ir.Expr) error {
 			if id, ok := e.(*ir.Ident); ok {
-				if v, ok := id.Sym.(*ir.Var); ok && !v.NodeHandle {
+				if v, ok := id.Sym.In(pkg).(*ir.Var); ok && !v.NodeHandle {
 					brought[v] = true
 				}
 			}
@@ -2047,7 +2047,7 @@ func withSubstitutedReads(reads []*ir.Var, block []ir.Stmt, bindings map[string]
 		if !ok {
 			return nil
 		}
-		if v, ok := id.Sym.(*ir.Var); ok && brought[v] && !slices.Contains(reads, v) {
+		if v, ok := id.Sym.In(pkg).(*ir.Var); ok && brought[v] && !slices.Contains(reads, v) {
 			reads = append(slices.Clip(reads), v)
 		}
 		return nil
@@ -2086,7 +2086,7 @@ func clearDemotedReceivers(pkg *ir.Package, demoted map[*ir.Func]bool) {
 		return
 	}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if call, ok := n.(*ir.Call); ok && demoted[call.Func] {
+		if call, ok := n.(*ir.Call); ok && demoted[call.Func.In(pkg)] {
 			call.Receiver = nil
 		}
 		return nil
@@ -2116,10 +2116,10 @@ func (st *inlineCompState) expandPerCopy(n *ir.NodeInst, rc reactiveCtx) ([]ir.S
 	}
 	funcs := slices.Clone((*st.hoist.funcs)[funcStart:])
 	if st.effect == nil {
-		st.effect = effectComponent()
+		st.effect = effectComponent(st.pkg)
 	}
 	rec := &loopRecorders{effect: st.effect, pkg: st.pkg, name: func(base string) string { return st.names.next(base, "inst") }}
-	body, err = perCopyCells(nodePos(n), body, vars, funcs, rc.loops, rec)
+	body, err = perCopyCells(st.pkg, nodePos(n), body, vars, funcs, rc.loops, rec)
 	if err == nil {
 		st.recordCells(n, inits, rc.loops)
 	}
@@ -2149,7 +2149,7 @@ func (st *inlineCompState) restartOnEntry(vars []*ir.Var, loops []*ir.For) *ir.N
 		if init == nil {
 			continue
 		}
-		block = append(block, &ir.Assign{Target: &ir.Ident{Name: v.Name, Type: v.Type, Sym: v}, Op: ast.AssignSet, Value: deepCloneExpr(init)})
+		block = append(block, &ir.Assign{Target: &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v)}, Op: ast.AssignSet, Value: deepCloneExpr(init)})
 		if zero != nil {
 			v.Init = zero
 		}
@@ -2158,9 +2158,9 @@ func (st *inlineCompState) restartOnEntry(vars []*ir.Var, loops []*ir.For) *ir.N
 		return nil
 	}
 	if st.effect == nil {
-		st.effect = effectComponent()
+		st.effect = effectComponent(st.pkg)
 	}
-	n := &ir.NodeInst{Name: "effect", Component: st.effect, Enter: true, Handlers: []ir.EventHandler{
+	n := &ir.NodeInst{Name: "effect", Component: ir.RefTo(st.effect), Enter: true, Handlers: []ir.EventHandler{
 		{Name: ir.EffectMount, Func: &ir.Func{Pkg: st.pkg, Block: block}},
 	}}
 	if len(loops) > 0 {
@@ -2176,27 +2176,27 @@ func (st *inlineCompState) keepsState(c *ir.Component, seen map[*ir.Component]bo
 		return false
 	}
 	seen[c] = true
-	if len(c.Vars) > 0 || len(c.Funcs) > 0 || holdsLifetime(c.Stmts) {
+	if len(c.Vars) > 0 || len(c.Funcs) > 0 || holdsLifetime(st.pkg, c.Stmts) {
 		return true
 	}
 	return places(c.Stmts, func(n *ir.NodeInst) bool {
-		return n.Component != nil && !st.cycles[n.Component] && st.inlinable(n.Component) && st.keepsState(n.Component, seen)
+		return n.Component.In(st.pkg) != nil && !st.cycles[n.Component.In(st.pkg)] && st.inlinable(n.Component.In(st.pkg)) && st.keepsState(n.Component.In(st.pkg), seen)
 	})
 }
 
 // rendersFocusStop reports whether c's body, or a component it renders, holds
 // a focusable node.
-func rendersFocusStop(c *ir.Component, seen map[*ir.Component]bool) bool {
+func rendersFocusStop(pkg *ir.Package, c *ir.Component, seen map[*ir.Component]bool) bool {
 	if seen[c] {
 		return false
 	}
 	seen[c] = true
-	if hasFocusableNodes(c.Stmts) {
+	if hasFocusableNodes(pkg, c.Stmts) {
 		return true
 	}
 	found := false
 	ir.WalkView(c.Stmts, func(s ir.Stmt) bool {
-		if inst, ok := s.(*ir.NodeInst); ok && inst.Component != nil && !found && rendersFocusStop(inst.Component, seen) {
+		if inst, ok := s.(*ir.NodeInst); ok && inst.Component.In(pkg) != nil && !found && rendersFocusStop(pkg, inst.Component.In(pkg), seen) {
 			found = true
 		}
 		return !found
@@ -2228,7 +2228,7 @@ func (st *inlineCompState) handleRead(h *ir.Var) bool {
 		st.readHandles = map[*ir.Var]bool{}
 		_ = ir.Walk(st.pkg, func(n ir.Node) error {
 			if id, ok := n.(*ir.Ident); ok {
-				if v, ok := id.Sym.(*ir.Var); ok && v.NodeHandle {
+				if v, ok := id.Sym.In(st.pkg).(*ir.Var); ok && v.NodeHandle {
 					st.readHandles[v] = true
 				}
 			}
@@ -2279,12 +2279,12 @@ func (st *inlineCompState) resolveHandleVarReads() error {
 		if !ok {
 			return n, nil
 		}
-		h, ok := id.Sym.(*ir.Var)
+		h, ok := id.Sym.In(st.pkg).(*ir.Var)
 		if !ok || !h.NodeHandle {
 			return n, nil
 		}
 		if c := st.varAt[h][sel.Field]; c != nil {
-			return &ir.Ident{Name: c.Name, Type: sel.Type, Sym: c, AST: identAt(sel)}, ir.SkipDir
+			return &ir.Ident{Name: c.Name, Type: sel.Type, Sym: ir.SymRef(c), AST: identAt(sel)}, ir.SkipDir
 		}
 		if st.handleCells[st.origin(h)][sel.Field] != nil && bad == nil {
 			bad = fmt.Errorf("%s: `#%s` is built at run time here, so a read of its unbound :%s cannot reach it; bind :%s to a var and read that", exprPos(sel), h.WrittenName(), sel.Field, sel.Field)

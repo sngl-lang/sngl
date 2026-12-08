@@ -10,13 +10,13 @@ sngl check sngl:platform/gtk4
 
 # A program reaches a widget, and a GIR action on it, through the import, in
 # both languages: Go through the platform's wrappers, C directly.
-sngl generate --platform=gtk4 --lang=go --opt gir=builtin --out=out app.sngl
+sngl generate --target gogtk4 --opt gir=builtin --out=out app.sngl
 grep 'cgo\.GtkProgressBarPulse' out/main.go
-sngl generate --platform=gtk4 --lang=c --opt gir=builtin --out=outc app.sngl
+sngl generate --target cgtk4 --opt gir=builtin --out=outc app.sngl
 grep 'gtk_progress_bar_pulse' outc/main.c
 
 # The platform's own widget, and its action, through the wrapper.
-sngl generate --platform=gtk4 --lang=go --out=own own.sngl
+sngl generate --platform=gtk4 --out=own own.sngl
 grep 'cgo\.GtkProgressBarPulse' own/main.go
 
 # A class the platform's wrappers do not cover -- a GtkLevelBar, which a GIR
@@ -24,12 +24,14 @@ grep 'cgo\.GtkProgressBarPulse' own/main.go
 # directly: Go includes the platform's headers, and none of its C, which the
 # wrapper package compiles (golang.CLinks). It was refused for having no
 # wrapper.
-sngl test --platform=gtk4 --language=go --opt gir=Gtk-4.0.gir level.sngl
+sngl test --platform=gtk4 --opt gir=Gtk-4.0.gir level.sngl
 stdout 'ok   1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c --opt gir=Gtk-4.0.gir level.sngl
+sngl test --target cgtk4 --opt gir=Gtk-4.0.gir level.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- level.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import gtk "gir:Gtk-4.0"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -47,8 +49,16 @@ func testLevel(t test.Test, c meter) {
     t.assert(c.level == 0.75)
 }
 
-ui.window {
+ui.app {
     meter
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            meter
+        }
+    }
 }
 -- Gtk-4.0.gir --
 <?xml version="1.0"?>
@@ -1071,25 +1081,42 @@ ui.window {
 </repository>
 
 -- app.sngl --
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import gtk "gir:Gtk-4.0"
 import ui "sngl:ui"
 import time "sngl:time"
 
-ui.window {
-    gtk.GtkProgressBar #bar(fraction=0.0) {}
-    time.timer(interval=100ms, @tick { bar.pulse() })
+component shell ui.surface {
+    ui.window {
+        gtk.GtkProgressBar #bar(fraction=0.0) {}
+        time.timer(interval=100ms, @tick { bar.pulse() })
+    }
+}
+
+go.main #gogtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        shell
+    }
 }
 -- own.sngl --
 import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import time "sngl:time"
 
-ui.window {
+ui.app {
     gtk4.GtkProgressBar #bar(fraction=0.0) {}
     time.timer(interval=100ms, @tick { bar.pulse() })
 }
 -- testrun/gtk4/c/level.sngl/meter/1 --
-sha256:692134e3df6fdd5f2dd9159bb19bb38c
+sha256:6395e533206a27e584185be5349713c8
 {
   "results": [
     {
@@ -1099,7 +1126,7 @@ sha256:692134e3df6fdd5f2dd9159bb19bb38c
   ]
 }
 -- testrun/gtk4/go/level.sngl/meter/1 --
-sha256:8cef84eea0a8614a1d6bb4b2405d3a54
+sha256:303d4e07219cef5d0dfa69a1eea31f3a
 {
   "results": [
     {

@@ -14,32 +14,35 @@ stdout '^ok +3 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import i18n "sngl:i18n"
 import test "sngl:test"
 import ui "sngl:ui"
 
 // A context a provider above the inner instance sets, which puts the instance
 // under a provider as an app's pages are.
-context #shelf("main")
+component var shelf = "main"
 
 component greeting ui.node {
     var count = 1
@@ -70,7 +73,7 @@ component plain ui.node {
     inner #inner
 }
 
-ui.window {
+ui.app {
     greeting()
 }
 
@@ -95,6 +98,22 @@ func testAWordOfAnInstanceInFrench(t test.Test, c plain) {
     t.assert(c.inner.hello.value == "Bonjour")
     t.assert(c.inner.wave.text == "Bonjour")
     t.assert(c.inner.size.value == "0,5")
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            greeting()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            greeting()
+        }
+    }
 }
 -- i18n.manifest.json --
 {
@@ -132,7 +151,7 @@ sha256:893e2ccc12578fdbe6d32bc6be17dd5f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/greeting/1 --
-sha256:d9089768f0e12baae070a32785734f6f
+sha256:0f678775ee99e47e68646ab6d30cf11c
 {
   "results": [
     {
@@ -142,7 +161,7 @@ sha256:d9089768f0e12baae070a32785734f6f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/outer/1 --
-sha256:eedbf1ae232fadbcbf6711a35d6b46c0
+sha256:d2974312c8013f22e89e90d0ff0a6bce
 {
   "results": [
     {
@@ -152,7 +171,7 @@ sha256:eedbf1ae232fadbcbf6711a35d6b46c0
   ]
 }
 -- testrun/bubbletea/go/app.sngl/plain/1 --
-sha256:8e750cf0c16b6800eb764de533bc391b
+sha256:8ff7c3988402eef2636021505a7e5aca
 {
   "results": [
     {
@@ -192,7 +211,7 @@ sha256:c83615ad7e55dfa6c20ce9447fa11b87
   ]
 }
 -- testrun/gtk4/c/app.sngl/greeting/1 --
-sha256:d0d580037afe66116d14ff73f25d1009
+sha256:bb9463e77456cc5cad11b9365aac7a0f
 {
   "results": [
     {
@@ -202,7 +221,7 @@ sha256:d0d580037afe66116d14ff73f25d1009
   ]
 }
 -- testrun/gtk4/c/app.sngl/outer/1 --
-sha256:94fcaa15a2387ad4442aed85179d3c0b
+sha256:b533287b81d3a43960504dddacc279b3
 {
   "results": [
     {
@@ -212,7 +231,7 @@ sha256:94fcaa15a2387ad4442aed85179d3c0b
   ]
 }
 -- testrun/gtk4/c/app.sngl/plain/1 --
-sha256:f3b20a20513c57450a9b2b088fecde7f
+sha256:1b86923a54ff5f0d4e5728b7d0e5ca04
 {
   "results": [
     {
@@ -222,7 +241,7 @@ sha256:f3b20a20513c57450a9b2b088fecde7f
   ]
 }
 -- testrun/gtk4/go/app.sngl/greeting/1 --
-sha256:2ab9b6efc75bb2dd85f5f5a072b36fd8
+sha256:fef1ca0c4f7a0ba76454754f9c97b469
 {
   "results": [
     {
@@ -232,7 +251,7 @@ sha256:2ab9b6efc75bb2dd85f5f5a072b36fd8
   ]
 }
 -- testrun/gtk4/go/app.sngl/outer/1 --
-sha256:deb12e832120aef318e9cdc09a1df3e5
+sha256:33ecec74b554d2fca356ea42c8a17cc7
 {
   "results": [
     {
@@ -242,7 +261,7 @@ sha256:deb12e832120aef318e9cdc09a1df3e5
   ]
 }
 -- testrun/gtk4/go/app.sngl/plain/1 --
-sha256:93e8c18a406a2872bae8ab4628fc9c7a
+sha256:66316ee007dba23779be19b84bbeb14b
 {
   "results": [
     {
@@ -282,7 +301,7 @@ sha256:142b58634c2e003ea67e4f52f1bf7bbb
   ]
 }
 -- testrun/win32/c/app.sngl/greeting/1 --
-sha256:d41c0404c64c575535d946a464971612
+sha256:e484d74071e677a43741d72f74e473a6
 {
   "results": [
     {
@@ -292,7 +311,7 @@ sha256:d41c0404c64c575535d946a464971612
   ]
 }
 -- testrun/win32/c/app.sngl/outer/1 --
-sha256:4406dec2db3db7e5cf96d82ff356e5b5
+sha256:10fd98440face959d64dbb59c15931e5
 {
   "results": [
     {
@@ -302,7 +321,7 @@ sha256:4406dec2db3db7e5cf96d82ff356e5b5
   ]
 }
 -- testrun/win32/c/app.sngl/plain/1 --
-sha256:e8b25af3edb0765a53805712cd32f7ab
+sha256:4a36856c577610c754ff80a7a65fd2c4
 {
   "results": [
     {

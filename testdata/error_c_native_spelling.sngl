@@ -3,7 +3,7 @@
 // language's spelling is refused where it is written, so no declaration can
 // be reached only from Go. A conversion to a C type is a `cast`, which returns
 // the type it names.
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[c.native("*C.cairo_t")] // ERROR(check) "names no type before its pointer"
 struct Context {}

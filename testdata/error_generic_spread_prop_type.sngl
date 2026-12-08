@@ -19,6 +19,6 @@ component main node {
     text(value="page=" + string(page))
 }
 
-window {
+app {
     main
 }

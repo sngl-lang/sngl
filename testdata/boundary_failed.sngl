@@ -87,5 +87,5 @@ func testTheContentSlotMayBePopulatedByName(t Test, c byName) {
     t.snapshot("named-caught")
 }
 
-window {
+app {
 }

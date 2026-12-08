@@ -21,17 +21,17 @@ deny out/none/html/gamma.html `beta body` -- likewise beta's
 deny out/none/html/delta.html `function String` -- delta interpolates nothing, so it gets none of the script helpers the other three registered
 deny out/none/html/delta.html `addEventListener` -- delta declares no handler, so any listener on this page would be another window's
 
+targets html
+
 -- reversed.sngl --
 import . "sngl:ui"
 import nav "sngl:ui/nav"
-
-output { none { html } }
 
 var alphaCount = 0
 var betaCount = 0
 var gammaCount = 0
 
-window(title=pages.current.title) {
+app(title=pages.current.title) {
     nav.stack #pages {
         nav.page #gamma(href="/gamma.html", title="Gamma") {
             text(value="gamma body")

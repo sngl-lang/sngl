@@ -13,13 +13,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
@@ -68,7 +68,7 @@ func testAPaneRemovedWhileAskingAnswersNothing(t test.Test, c page) {
     t.assert(c.loads == gone)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -82,7 +82,7 @@ sha256:a632324c6f4e6ae9b87524c1458782e8
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:3c8cbd3b084054c132a6c0f8239a73af
+sha256:bd0968f77a8dca980ecdd734ad567bf0
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:3c8cbd3b084054c132a6c0f8239a73af
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:5d8e65191655f4ac529f8760ef0a0d42
+sha256:bdb685f17826bba9158befce2a4fe4e3
 {
   "results": [
     {
@@ -102,7 +102,7 @@ sha256:5d8e65191655f4ac529f8760ef0a0d42
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:f32f68cb6148701c80a3157d38d769ca
+sha256:ef78de296facf7bd0a26977be629fe6e
 {
   "results": [
     {

@@ -19,5 +19,5 @@ func testCannotAssignUndefined(t Test, c errs) { // ERROR(test) "undefined"
     nope = 42                                    // ERROR(check) "undefined"
 }
 
-window {
+app {
 }

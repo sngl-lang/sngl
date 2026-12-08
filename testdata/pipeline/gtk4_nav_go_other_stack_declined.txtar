@@ -1,19 +1,15 @@
 A `go` on one stack naming a page of another is declined at the call: the
 page is not one the stack shows.
 
-declines: main.sngl:14:54: left.go names b, which is a page
+declines: main.sngl:8:54: left.go names b, which is a page
+
+targets gtk4
 
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-output {
-    go {
-        gtk4
-    }
-}
-
-ui.window {
+ui.app {
     ui.vbox {
         nav.stack #left {
             nav.page #a(href="/", title="A") {

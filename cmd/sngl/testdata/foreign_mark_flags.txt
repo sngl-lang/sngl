@@ -4,13 +4,13 @@
 
 # const lets the compiler evaluate the call at build time — the result is in
 # the markup and the function is gone.
-sngl generate --lang=none --platform=html --out=pure pure.sngl
+sngl generate --platform=html --out=pure pure.sngl
 grep '<span>5</span>' pure/index.html
 ! grep 'function add' pure/index.html
 
 # Without it the call is left alone: nothing infers purity from a body the call
 # never reaches, so a stub body cannot fold its own answer into the program.
-sngl generate --lang=none --platform=html --out=stub stub.sngl
+sngl generate --platform=html --out=stub stub.sngl
 grep 'function add' stub/index.html
 ! grep '<span>0</span>' stub/index.html
 
@@ -18,7 +18,7 @@ grep 'function add' stub/index.html
 # drives the same lowering: the computed that calls it is lowered to a
 # settled-state field and an async kicker awaits the call. Nothing was imported
 # to say so — the mark is the only source of it.
-sngl generate --lang=none --platform=html --out=async async.sngl
+sngl generate --platform=html --out=async async.sngl
 grep 'async function \$compute_greeting' async/index.html
 grep 'await fetchHello' async/index.html
 
@@ -42,7 +42,7 @@ stderr 'which describes a call'
 # function does.
 # Asserted on Go, because a type name is where the difference shows: the
 # reference resolves to the host's own name and nothing declares a second one.
-sngl generate --lang=go --platform=bubbletea --out=native native.sngl
+sngl generate --platform=bubbletea --out=native native.sngl
 grep 'api\.Entry' native/model.go
 ! grep 'type Entry struct' native/model.go
 
@@ -57,7 +57,7 @@ component main node {
     text(value=string(add(2, 3)))
 }
 
-window {
+app {
     main
 }
 -- stub.sngl --
@@ -71,7 +71,7 @@ component main node {
     text(value=string(add(2, 3)))
 }
 
-window {
+app {
     main
 }
 -- async.sngl --
@@ -87,7 +87,7 @@ component main node {
     text(value=greeting())
 }
 
-window {
+app {
     main
 }
 -- typo.sngl --
@@ -101,7 +101,7 @@ component main node {
     text(value=string(add(2, 3)))
 }
 
-window {
+app {
     main
 }
 -- pureflag.sngl --
@@ -115,7 +115,7 @@ component main node {
     text(value=string(add(2, 3)))
 }
 
-window {
+app {
     main
 }
 -- onstruct.sngl --
@@ -131,7 +131,7 @@ component main node {
     text(value=Entry{title = "x"}.title)
 }
 
-window {
+app {
     main
 }
 -- native.sngl --
@@ -150,6 +150,6 @@ component main node {
     text(value=load().title)
 }
 
-window {
+app {
     main
 }

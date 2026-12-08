@@ -17,7 +17,7 @@ func TestPlatformOverrideDropsDefault(t *testing.T) {
 import . "sngl:ui"
 import "sngl:platform/html"
 component Layout(children ...component) node {
-    if PLATFORM == html.platform {
+    if host == html.platform {
         html.div(class="site") {
             html.hr
             children
@@ -29,7 +29,7 @@ component Layout(children ...component) node {
         }
     }
 }
-window {
+app {
     Layout() { text(value="CHILD") }
 }
 `

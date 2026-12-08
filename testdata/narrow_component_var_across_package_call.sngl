@@ -27,6 +27,6 @@ func testAPackageCallLeavesTheTest(t test.Test, c page) {
     t.assert(failures.length() == 1 && failures[0] == "bulbasaur")
 }
 
-ui.window {
+ui.app {
     page
 }

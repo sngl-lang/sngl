@@ -7,5 +7,5 @@ struct box[T any, T any] { // ERROR(check) "T is already declared in this scope"
     v T
 }
 
-ui.window {
+ui.app {
 }

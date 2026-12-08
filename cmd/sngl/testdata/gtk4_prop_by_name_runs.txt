@@ -4,25 +4,18 @@
 # written by name -- a boolean, a double, a string and an int -- which
 # peek.c reads back off the widget through GObject, in both languages.
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
-import c "sngl:x/c"
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import gtk "gir:Gtk-4.0"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    c {
-        gtk4(gir="Gtk-4.0.gir")
-    }
-    go {
-        gtk4(gir="Gtk-4.0.gir")
-    }
-}
 
 c.link(include="peek.h", pkgConfig=["gtk4"], sources=["peek.c", "peek.h"])
 
@@ -44,8 +37,22 @@ func testSetByName(t test.Test, c bars) {
     t.assert(peekProp(c.bar, "width-request") == "42")
 }
 
-ui.window {
-    bars
+component shell ui.surface {
+    ui.window {
+        bars
+    }
+}
+
+c.main #cgtk4 {
+    gtk4.app(gir="Gtk-4.0.gir") {
+        shell
+    }
+}
+
+go.main #gogtk4 {
+    gtk4.app(gir="Gtk-4.0.gir") {
+        shell
+    }
 }
 -- peek.h --
 #include <gtk/gtk.h>
@@ -1048,7 +1055,7 @@ const char *peek_prop(GtkWidget *w, const char *name) {
 </repository>
 
 -- testrun/gtk4/c/app.sngl/bars/1 --
-sha256:d4ca59bb4a44583080e85c91a2f5b883
+sha256:fe2345f1925fa6e06cafd0873578ba2e
 {
   "results": [
     {
@@ -1058,7 +1065,7 @@ sha256:d4ca59bb4a44583080e85c91a2f5b883
   ]
 }
 -- testrun/gtk4/go/app.sngl/bars/1 --
-sha256:cfdbb7c542450ed3a397b7b13a385e49
+sha256:e8e92380f033fa5739d1d35445e14e18
 {
   "results": [
     {

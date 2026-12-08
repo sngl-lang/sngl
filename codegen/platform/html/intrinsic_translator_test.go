@@ -38,7 +38,7 @@ func newTranslatorForTest(t *testing.T, jc *javascript.JsIRContext) *htmlTransla
 	decl := elementDeclForTest(t)
 	nodes := map[string]*ir.NodeInst{}
 	for _, id := range []string{"__n0", "__n1", "__root", "__entry"} {
-		nodes[id] = &ir.NodeInst{Name: "div", Component: decl}
+		nodes[id] = &ir.NodeInst{Name: "div", Component: ir.RefTo(decl)}
 	}
 	return &htmlTranslator{jc: jc, idTags: map[string]string{}, idToNode: nodes}
 }
@@ -47,7 +47,7 @@ func newTranslatorForTest(t *testing.T, jc *javascript.JsIRContext) *htmlTransla
 // program the way codegen takes it: off the node that resolved to it.
 func elementDeclForTest(t *testing.T) *ir.Component {
 	t.Helper()
-	const src = "import . \"sngl:ui\"\nimport html \"sngl:platform/html\"\n\nwindow(\"t\") {\n    html.div {}\n}\n"
+	const src = "import . \"sngl:ui\"\nimport html \"sngl:platform/html\"\n\napp(title=\"t\") {\n    html.div {}\n}\n"
 	return firstElementDecl(t, checkedPkgForTest(t, src))
 }
 

@@ -16,10 +16,9 @@ argument-free string, no handler -- is generate_android_i18n_app_with_manifest.t
 i18n.manifest.json in the package root is copied verbatim to
 app/src/main/assets/, where the runtime loads it.
 -- app.sngl --
+import android "sngl:platform/android"
 import . "sngl:ui"
 import "sngl:i18n"
-
-output { kotlin { android(main=true, gradle=true) } }
 
 component main node {
     var count int = 1
@@ -31,8 +30,10 @@ component main node {
     })
 }
 
-window {
-    main
+android.app(gradle=true) {
+    window {
+        main
+    }
 }
 -- i18n.manifest.json --
 {"Hello":{"en":"Hello","fr":"Bonjour"}}

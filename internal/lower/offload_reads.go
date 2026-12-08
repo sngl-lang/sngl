@@ -40,7 +40,7 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 		}
 	}
 	shared := func(sym ir.Symbol) bool {
-		if !copiedWhole(sym.SymType()) {
+		if !copiedWhole(pkg, sym.SymType()) {
 			return false
 		}
 		switch s := sym.(type) {
@@ -55,12 +55,12 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 	ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
 		var out []ir.Stmt
 		for _, s := range stmts {
-			work := startWork(s)
+			work := startWork(pkg, s)
 			if work == nil {
 				out = append(out, s)
 				continue
 			}
-			reads, written := offloadedReads(work.Block, shared)
+			reads, written := offloadedReads(pkg, work.Block, shared)
 			copies := map[ir.Symbol]*ir.Var{}
 			for _, sym := range reads {
 				if written[sym] {
@@ -70,13 +70,13 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 				n++
 				v := &ir.Var{Name: name, Type: sym.SymType(), Synthesized: true}
 				out = append(out,
-					&ir.LocalVar{Name: name, Type: sym.SymType(), Init: &ir.Ident{Name: sym.SymName(), Type: sym.SymType(), Sym: sym}, Sym: v},
-					&ir.Assign{Target: &ir.Ident{Name: "_", Type: sym.SymType(), Synthesized: true}, Value: &ir.Ident{Name: name, Type: sym.SymType(), Sym: v, Synthesized: true}},
+					&ir.LocalVar{Name: name, Type: sym.SymType(), Init: &ir.Ident{Name: sym.SymName(), Type: sym.SymType(), Sym: ir.RefTo(sym)}, Sym: v},
+					&ir.Assign{Target: &ir.Ident{Name: "_", Type: sym.SymType(), Synthesized: true}, Value: &ir.Ident{Name: name, Type: sym.SymType(), Sym: ir.SymRef(v), Synthesized: true}},
 				)
 				copies[sym] = v
 			}
 			if len(copies) > 0 {
-				work.Block = readCopies(work.Block, copies)
+				work.Block = readCopies(pkg, work.Block, copies)
 			}
 			out = append(out, s)
 		}
@@ -85,9 +85,9 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 }
 
 // startWork is the function an `async.start` statement runs, or nil.
-func startWork(s ir.Stmt) *ir.Func {
+func startWork(pkg *ir.Package, s ir.Stmt) *ir.Func {
 	cs, ok := s.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func == nil || cs.Call.Func.Intrinsic != AsyncStartIntrinsic || len(cs.Call.Args) != 1 {
+	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || cs.Call.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(cs.Call.Args) != 1 {
 		return nil
 	}
 	lam, ok := cs.Call.Args[0].Value.(*ir.Lambda)
@@ -99,30 +99,30 @@ func startWork(s ir.Stmt) *ir.Func {
 
 // postedBack reports whether n is an `async.do`, whose function runs on the
 // drawing thread.
-func postedBack(n ir.Node) bool {
+func postedBack(pkg *ir.Package, n ir.Node) bool {
 	c, ok := n.(*ir.Call)
-	return ok && c.Func != nil && c.Func.Intrinsic == AsyncDoIntrinsic
+	return ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == AsyncDoIntrinsic
 }
 
 // offloadedReads is the shared cells block reads off the drawing thread, in
 // the order it first reads them, and those it writes.
-func offloadedReads(block []ir.Stmt, shared func(ir.Symbol) bool) ([]ir.Symbol, map[ir.Symbol]bool) {
+func offloadedReads(pkg *ir.Package, block []ir.Stmt, shared func(ir.Symbol) bool) ([]ir.Symbol, map[ir.Symbol]bool) {
 	var reads []ir.Symbol
 	seen := map[ir.Symbol]bool{}
 	written := map[ir.Symbol]bool{}
 	_ = ir.Walk(block, func(n ir.Node) error {
-		if postedBack(n) {
+		if postedBack(pkg, n) {
 			return ir.SkipDir
 		}
 		switch x := n.(type) {
 		case *ir.Assign:
-			if sym := exprRoot(x.Target); sym != nil {
+			if sym := exprRoot(pkg, x.Target); sym != nil {
 				written[sym] = true
 			}
 		case *ir.Ident:
-			if x.Sym != nil && shared(x.Sym) && !seen[x.Sym] {
-				seen[x.Sym] = true
-				reads = append(reads, x.Sym)
+			if x.Sym.In(pkg) != nil && shared(x.Sym.In(pkg)) && !seen[x.Sym.In(pkg)] {
+				seen[x.Sym.In(pkg)] = true
+				reads = append(reads, x.Sym.In(pkg))
 			}
 		}
 		return nil
@@ -134,15 +134,15 @@ func offloadedReads(block []ir.Stmt, shared func(ir.Symbol) bool) ([]ir.Symbol, 
 // what an `async.do` runs on the drawing thread reading the cell. A read is
 // replaced, not renamed: an updater's copy of a prop shares its leaf Idents
 // with the build path, which renamed in place read the work's local.
-func readCopies(block []ir.Stmt, copies map[ir.Symbol]*ir.Var) []ir.Stmt {
+func readCopies(pkg *ir.Package, block []ir.Stmt, copies map[ir.Symbol]*ir.Var) []ir.Stmt {
 	_ = ir.Rewrite(block, func(n ir.Node) (ir.Node, error) {
-		if postedBack(n) {
+		if postedBack(pkg, n) {
 			return n, ir.SkipDir
 		}
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := copies[id.Sym]; ok {
+			if v, ok := copies[id.Sym.In(pkg)]; ok {
 				cp := *id
-				cp.Name, cp.Sym = v.Name, v
+				cp.Name, cp.Sym = v.Name, ir.SymRef(v)
 				return &cp, nil
 			}
 		}
@@ -153,7 +153,7 @@ func readCopies(block []ir.Stmt, copies map[ir.Symbol]*ir.Var) []ir.Stmt {
 
 // copiedWhole reports whether a value of t is copied whole by the
 // assignment a target writes for it.
-func copiedWhole(t *ir.Type) bool {
+func copiedWhole(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil {
 		return false
 	}
@@ -161,9 +161,9 @@ func copiedWhole(t *ir.Type) bool {
 	case ir.TypeString, ir.TypeInt, ir.TypeFloat, ir.TypeBool, ir.TypeUnit:
 		return true
 	case ir.TypeEnum:
-		return ir.PayloadEnum(t) == nil
+		return ir.PayloadEnum(pkg, t) == nil
 	case ir.TypeOption:
-		return len(t.Elems) == 1 && copiedWhole(t.Elems[0])
+		return len(t.Elems) == 1 && copiedWhole(pkg, t.Elems[0])
 	}
 	return false
 }

@@ -10,6 +10,6 @@ component main node {
     Button(text="explicit", ...opts) // ERROR(check) "already provided"
 }
 
-window {
+app {
     main
 }

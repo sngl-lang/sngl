@@ -36,7 +36,7 @@ func verifyMutationsAreStatements(pkg *ir.Package) error {
 				stmtCalls[x.Call] = true
 			}
 		case *ir.Call:
-			if mutatingCallReceiver(x) != nil {
+			if mutatingCallReceiver(pkg, x) != nil {
 				mutating = append(mutating, x)
 			}
 		}
@@ -46,15 +46,15 @@ func verifyMutationsAreStatements(pkg *ir.Package) error {
 	// both as a statement and in an expression visited before that statement.
 	for _, c := range mutating {
 		if !stmtCalls[c] {
-			return fmt.Errorf("%s mutates its receiver and yields nothing, which no target can spell as an expression; write it as a statement of its own", intrinsicName(c))
+			return fmt.Errorf("%s mutates its receiver and yields nothing, which no target can spell as an expression; write it as a statement of its own", intrinsicName(pkg, c))
 		}
 	}
 	return nil
 }
 
-func intrinsicName(c *ir.Call) string {
-	if c == nil || c.Func == nil || c.Func.Intrinsic == "" {
+func intrinsicName(pkg *ir.Package, c *ir.Call) string {
+	if c == nil || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic == "" {
 		return "the call"
 	}
-	return c.Func.Intrinsic
+	return c.Func.In(pkg).Intrinsic
 }

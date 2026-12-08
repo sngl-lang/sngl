@@ -11,7 +11,7 @@ import (
 func UsesSettings(pkg *ir.Package) bool {
 	found := false
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func != nil && strings.HasPrefix(c.Func.Intrinsic, "settings.") {
+		if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil && strings.HasPrefix(c.Func.In(pkg).Intrinsic, "settings.") {
 			found = true
 			return ir.SkipAll
 		}

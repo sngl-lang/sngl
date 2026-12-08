@@ -22,8 +22,6 @@ grep '(?m)^│  second │ *$' app.sngl.snapshots/page.ansi
 import test "sngl:test"
 import ui "sngl:ui"
 
-output { go { bubbletea } }
-
 var hide = true
 var levels = 0
 
@@ -55,11 +53,11 @@ func testPage(t test.Test, c page) {
     t.snapshot("page")
 }
 
-ui.window {
+ui.app {
     page
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:9ae4968120f61177c9765599b726733c
+sha256:707dacca0642d37e36ab5a6d1452cd9d
 {
   "results": [
     {

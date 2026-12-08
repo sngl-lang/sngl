@@ -7,20 +7,13 @@ pixels wide; the lowering that sizes a shape's drawing read the digits too.
 Each now reads the size through NodeInst.CanvasPx, and html's markup writes
 a measurement attribute as its pixels.
 
+targets fyne html
+
 -- app.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-    }
-}
-
-ui.window {
+ui.app {
     draw.canvas(width=2em, height=3em) {
         draw.rect(x=1.0, y=1.0, w=5.0, h=5.0) {}
     }

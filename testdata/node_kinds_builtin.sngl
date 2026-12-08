@@ -16,6 +16,6 @@ component wrapper(children ...component) node {
     }
 }
 
-window {
+app {
     main
 }

@@ -1,6 +1,7 @@
 package lower
 
 import (
+	"slices"
 	"strconv"
 
 	"duckfam.us/sngl/ast"
@@ -130,10 +131,16 @@ func (b *builtinMethods) visit(root any) error {
 	}
 	return ir.Walk(root, func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
-		if !ok || !promotableBuiltinMethod(call.Func) || b.promoted[call.Func] {
+		if !ok {
 			return nil
 		}
-		fn := call.Func
+		// The call may name the checked function -- a body spliced from the
+		// library does -- and what is renamed and listed is the build's.
+		call.Func = ir.RefTo(ir.Of(b.pkg, call.Func.In(b.pkg)))
+		if !promotableBuiltinMethod(b.pkg, call.Func.In(b.pkg)) || b.promoted[call.Func.In(b.pkg)] {
+			return nil
+		}
+		fn := call.Func.In(b.pkg)
 		b.promoted[fn] = true
 		fn.Name = "__" + fn.RecvName() + "_" + fn.Name
 		fn.Receiver = nil
@@ -157,21 +164,24 @@ func (b *builtinMethods) rewrite(e ir.Expr) (ir.Expr, error) {
 	if !ok {
 		return e, nil
 	}
-	if formatted, ok := ir.BoundCall(b.scope, call); ok {
+	// A call made from a name the scope answered -- BoundCall's, below --
+	// names the checked function; the build's is what is inlined or listed.
+	call.Func = ir.RefTo(ir.Of(b.pkg, call.Func.In(b.pkg)))
+	if formatted, ok := ir.BoundCall(b.pkg, b.scope, call); ok {
 		return b.rewrite(formatted)
 	}
 	// An enum's or a unit's format the compiler declared is declared by no
 	// output either, and is the text the target writes for the value.
-	if ir.IsDefaultFormat(call.Func) && len(call.Args) == 1 {
+	if ir.IsDefaultFormat(call.Func.In(b.pkg)) && len(call.Args) == 1 {
 		return &ir.Conversion{Type: call.Type, Operand: call.Args[0].Value}, nil
 	}
-	if promotableBuiltinMethod(call.Func) || b.frozen && inlinableBuiltinMethod(call.Func) {
-		if inlined := inlineSettled(call, 0); inlined != nil {
+	if promotableBuiltinMethod(b.pkg, call.Func.In(b.pkg)) || b.frozen && inlinableBuiltinMethod(b.pkg, call.Func.In(b.pkg)) {
+		if inlined := inlineSettled(b.pkg, call, 0); inlined != nil {
 			return inlined, nil
 		}
 	}
 	if cp := b.instance(call); cp != nil {
-		call.Func = cp
+		call.Func = ir.RefTo(cp)
 		call.ReceiverArg = false
 	}
 	return e, nil
@@ -200,7 +210,7 @@ func genericBuiltinReceiver(fn *ir.Func) *ir.Param {
 // receiver binds, made the first time one is asked for; nil for any other
 // call, and for one whose receiver is still generic.
 func (b *builtinMethods) instance(call *ir.Call) *ir.Func {
-	fn := call.Func
+	fn := call.Func.In(b.pkg)
 	recvParam := genericBuiltinReceiver(fn)
 	if recvParam == nil || len(fn.TypeParams) > 0 ||
 		fn.PkgPath() == "" || fn.Intrinsic != "" || fn.Foreign.Path != "" || len(fn.Block) == 0 ||
@@ -240,9 +250,9 @@ func (b *builtinMethods) packTypes() {
 	ir.RewriteTypes(b.pkg, b.packType)
 	_ = ir.Walk(b.pkg, func(n ir.Node) error {
 		// A literal names its declaration as well as its type.
-		if lit, ok := n.(*ir.StructLit); ok && (lit.Def == nil || lit.Def.Builtin == ir.BuiltinFormatArgs) {
-			if sd := ir.AnonStructDef(lit.Type); sd != nil {
-				lit.Def = sd
+		if lit, ok := n.(*ir.StructLit); ok && (lit.Def.In(b.pkg) == nil || lit.Def.In(b.pkg).Builtin == ir.BuiltinFormatArgs) {
+			if sd := ir.AnonStructDef(b.pkg, lit.Type); sd != nil {
+				lit.Def = ir.RefTo(sd)
 			}
 		}
 		return nil
@@ -263,7 +273,7 @@ func (b *builtinMethods) packType(t *ir.Type) *ir.Type {
 		return out
 	}
 	x := t.Elems[0]
-	fields, ok := ir.FormatArgsFields(b.scope, x)
+	fields, ok := ir.FormatArgsFields(b.pkg, b.scope, x)
 	if !ok || x.HasTypeParam() {
 		return t
 	}
@@ -274,7 +284,7 @@ func (b *builtinMethods) packType(t *ir.Type) *ir.Type {
 		g.DefaultWritten = false
 		fields[i] = &g
 	}
-	out := &ir.Type{Kind: ir.TypeStruct, Decl: &ir.StructDef{Anon: true, Fields: fields}}
+	out := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(&ir.StructDef{Anon: true, Fields: fields})}
 	b.packs[t] = out
 	return out
 }
@@ -285,8 +295,14 @@ func (b *builtinMethods) packType(t *ir.Type) *ir.Type {
 // `_text(n)`, as the optimizer would have made it -- or nil where an argument
 // that is not a path or a literal would be read other than once. A library
 // helper it calls in turn is inlined the same way, or left for passLibFuncs.
-func inlineSettled(call *ir.Call, depth int) ir.Expr {
-	fn := call.Func
+func inlineSettled(pkg *ir.Package, call *ir.Call, depth int) ir.Expr {
+	fn := call.Func.In(pkg)
+	// The body as it was checked, which the conditionals below are settled
+	// in: whether the build has folded its own by now, a helper spliced into
+	// it, is the program's.
+	if fn != nil && !slices.Contains(pkg.Overridden, ir.Symbol(fn)) {
+		fn = ir.Checked(pkg, fn)
+	}
 	if depth > 8 || fn == nil || fn.PkgPath() == "" || fn.Intrinsic != "" || fn.Foreign.Path != "" ||
 		len(fn.TypeParams) > 0 || len(fn.RecvTypeParams) > 0 || fn.RecvParam != nil || len(fn.Block) != 1 {
 		return nil
@@ -300,12 +316,14 @@ func inlineSettled(call *ir.Call, depth int) ir.Expr {
 	args := map[*ir.Param]ir.Expr{}
 	next := 0
 	for _, p := range fn.Params {
+		// Keyed as a read of the parameter resolves it under the build.
+		key := ir.RefTo(p).In(pkg)
 		switch {
 		case next < len(call.Args) && (call.Args[next].Name == "" || call.Args[next].Name == p.Name):
-			args[p] = call.Args[next].Value
+			args[key] = call.Args[next].Value
 			next++
 		case p.Default != nil:
-			args[p] = p.Default
+			args[key] = p.Default
 		default:
 			return nil
 		}
@@ -319,11 +337,11 @@ func inlineSettled(call *ir.Call, depth int) ir.Expr {
 			consts[p] = a
 		}
 	}
-	body := settle(substitute(ir.CloneExprSharingDecls(ret.Value), consts))
+	body := settle(substitute(pkg, ir.CloneExprSharingDecls(ret.Value), consts))
 	reads := map[*ir.Param]int{}
 	_ = ir.WalkExprs(body, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok {
 				reads[p]++
 			}
 		}
@@ -334,9 +352,9 @@ func inlineSettled(call *ir.Call, depth int) ir.Expr {
 			return nil
 		}
 	}
-	return rewriteExpr(substitute(body, args), func(e ir.Expr) (ir.Expr, error) {
-		if c, ok := e.(*ir.Call); ok && c != call && c.Func != nil && !c.Func.IsMethod() {
-			if inlined := inlineSettled(c, depth+1); inlined != nil {
+	return rewriteExpr(substitute(pkg, body, args), func(e ir.Expr) (ir.Expr, error) {
+		if c, ok := e.(*ir.Call); ok && c != call && c.Func.In(pkg) != nil && !c.Func.In(pkg).IsMethod() {
+			if inlined := inlineSettled(pkg, c, depth+1); inlined != nil {
 				return inlined, nil
 			}
 		}
@@ -345,10 +363,10 @@ func inlineSettled(call *ir.Call, depth int) ir.Expr {
 }
 
 // substitute is e with each parameter subs binds read as its argument.
-func substitute(e ir.Expr, subs map[*ir.Param]ir.Expr) ir.Expr {
+func substitute(pkg *ir.Package, e ir.Expr, subs map[*ir.Param]ir.Expr) ir.Expr {
 	return rewriteExpr(e, func(x ir.Expr) (ir.Expr, error) {
 		if id, ok := x.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok && subs[p] != nil {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && subs[p] != nil {
 				return ir.CloneExprSharingDecls(subs[p]), ir.SkipDir
 			}
 		}
@@ -483,17 +501,17 @@ func constValue(e ir.Expr) (any, bool) {
 // promotableBuiltinMethod reports whether fn is a method a library wrote, with
 // a body, for a builtin type that takes no type parameters, in a package this
 // build copied.
-func promotableBuiltinMethod(fn *ir.Func) bool {
-	return fn != nil && !fn.Frozen && inlinableBuiltinMethod(fn)
+func promotableBuiltinMethod(pkg *ir.Package, fn *ir.Func) bool {
+	return fn != nil && !fn.Frozen && inlinableBuiltinMethod(pkg, fn)
 }
 
 // inlinableBuiltinMethod is promotableBuiltinMethod in any package, the
 // library's frozen one included: inlining copies the body and writes none.
-func inlinableBuiltinMethod(fn *ir.Func) bool {
+func inlinableBuiltinMethod(pkg *ir.Package, fn *ir.Func) bool {
 	if fn == nil || fn.PkgPath() == "" || fn.Intrinsic != "" || len(fn.Block) == 0 ||
 		len(fn.RecvTypeParams) > 0 || len(fn.TypeParams) > 0 || fn.RecvParam != nil {
 		return false
 	}
-	sd, ok := fn.RecvDecl().(*ir.StructDef)
+	sd, ok := fn.RecvDecl(pkg).(*ir.StructDef)
 	return ok && (sd.Builtin != "" || sd.Intrinsic != "") && len(sd.TypeParams) == 0
 }

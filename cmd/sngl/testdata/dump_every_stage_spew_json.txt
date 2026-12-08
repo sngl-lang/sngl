@@ -10,17 +10,17 @@ sngl dump --stage parsed --format json main.sngl
 sngl dump --stage checked --format sngl main.sngl
 sngl dump --stage checked --format spew main.sngl
 sngl dump --stage checked --format json main.sngl
-sngl dump --stage optimized --platform html --lang none --format sngl main.sngl
-sngl dump --stage optimized --platform html --lang none --format spew main.sngl
-sngl dump --stage optimized --platform html --lang none --format json main.sngl
-sngl dump --stage lowered --platform html --lang none --format sngl main.sngl
-sngl dump --stage lowered --platform html --lang none --format spew main.sngl
-sngl dump --stage lowered --platform html --lang none --format json main.sngl
-sngl dump --stage analysis --platform html --lang none --format spew main.sngl
-sngl dump --stage analysis --platform html --lang none --format json main.sngl
+sngl dump --stage optimized --platform html --format sngl main.sngl
+sngl dump --stage optimized --platform html --format spew main.sngl
+sngl dump --stage optimized --platform html --format json main.sngl
+sngl dump --stage lowered --platform html --format sngl main.sngl
+sngl dump --stage lowered --platform html --format spew main.sngl
+sngl dump --stage lowered --platform html --format json main.sngl
+sngl dump --stage analysis --platform html --format spew main.sngl
+sngl dump --stage analysis --platform html --format json main.sngl
 sngl dump --stage checked --format json --omit AST,Pos main.sngl
 sngl dump --stage checked --format spew --omit AST,Pos --pointers --depth 3 main.sngl
-sngl dump --stage lowered --platform html --lang none --format json --omit AST,Pos main.sngl
+sngl dump --stage lowered --platform html --format json --omit AST,Pos main.sngl
 sngl dump --stage checked --format json main.sngl
 
 sngl dump --stage parsed --format sngl methods.sngl
@@ -29,17 +29,17 @@ sngl dump --stage parsed --format json methods.sngl
 sngl dump --stage checked --format sngl methods.sngl
 sngl dump --stage checked --format spew methods.sngl
 sngl dump --stage checked --format json methods.sngl
-sngl dump --stage optimized --platform html --lang none --format sngl methods.sngl
-sngl dump --stage optimized --platform html --lang none --format spew methods.sngl
-sngl dump --stage optimized --platform html --lang none --format json methods.sngl
-sngl dump --stage lowered --platform html --lang none --format sngl methods.sngl
-sngl dump --stage lowered --platform html --lang none --format spew methods.sngl
-sngl dump --stage lowered --platform html --lang none --format json methods.sngl
-sngl dump --stage analysis --platform html --lang none --format spew methods.sngl
-sngl dump --stage analysis --platform html --lang none --format json methods.sngl
+sngl dump --stage optimized --platform html --format sngl methods.sngl
+sngl dump --stage optimized --platform html --format spew methods.sngl
+sngl dump --stage optimized --platform html --format json methods.sngl
+sngl dump --stage lowered --platform html --format sngl methods.sngl
+sngl dump --stage lowered --platform html --format spew methods.sngl
+sngl dump --stage lowered --platform html --format json methods.sngl
+sngl dump --stage analysis --platform html --format spew methods.sngl
+sngl dump --stage analysis --platform html --format json methods.sngl
 sngl dump --stage checked --format json --omit AST,Pos methods.sngl
 sngl dump --stage checked --format spew --omit AST,Pos --pointers --depth 3 methods.sngl
-sngl dump --stage lowered --platform html --lang none --format json --omit AST,Pos methods.sngl
+sngl dump --stage lowered --platform html --format json --omit AST,Pos methods.sngl
 sngl dump --stage checked --format json methods.sngl
 
 sngl dump --stage parsed --format sngl proj/app.sngl
@@ -48,17 +48,17 @@ sngl dump --stage parsed --format json proj/app.sngl
 sngl dump --stage checked --format sngl proj/app.sngl
 sngl dump --stage checked --format spew proj/app.sngl
 sngl dump --stage checked --format json proj/app.sngl
-sngl dump --stage optimized --platform html --lang none --format sngl proj/app.sngl
-sngl dump --stage optimized --platform html --lang none --format spew proj/app.sngl
-sngl dump --stage optimized --platform html --lang none --format json proj/app.sngl
-sngl dump --stage lowered --platform html --lang none --format sngl proj/app.sngl
-sngl dump --stage lowered --platform html --lang none --format spew proj/app.sngl
-sngl dump --stage lowered --platform html --lang none --format json proj/app.sngl
-sngl dump --stage analysis --platform html --lang none --format spew proj/app.sngl
-sngl dump --stage analysis --platform html --lang none --format json proj/app.sngl
+sngl dump --stage optimized --platform html --format sngl proj/app.sngl
+sngl dump --stage optimized --platform html --format spew proj/app.sngl
+sngl dump --stage optimized --platform html --format json proj/app.sngl
+sngl dump --stage lowered --platform html --format sngl proj/app.sngl
+sngl dump --stage lowered --platform html --format spew proj/app.sngl
+sngl dump --stage lowered --platform html --format json proj/app.sngl
+sngl dump --stage analysis --platform html --format spew proj/app.sngl
+sngl dump --stage analysis --platform html --format json proj/app.sngl
 sngl dump --stage checked --format json --omit AST,Pos proj/app.sngl
 sngl dump --stage checked --format spew --omit AST,Pos --pointers --depth 3 proj/app.sngl
-sngl dump --stage lowered --platform html --lang none --format json --omit AST,Pos proj/app.sngl
+sngl dump --stage lowered --platform html --format json --omit AST,Pos proj/app.sngl
 sngl dump --stage checked --format json proj/app.sngl
 stdout '"Pkg": "dir:shapes"'
 
@@ -85,12 +85,12 @@ sngl dump --stage checked --format spew ternary.sngl
 # params as its receiver's, but prints by its bare name.
 sngl dump --stage checked --format sngl genericbody.sngl
 stdout 'func bump\('
-sngl dump --stage lowered --platform bubbletea --lang go --format sngl genericbody.sngl
+sngl dump --stage lowered --platform bubbletea --format sngl genericbody.sngl
 stdout 'func bump'
 
 # An async.query under a `for`, whose inlined refresh is such a function (#284).
-sngl dump --stage lowered --after NoInlineComponents --platform bubbletea --lang go --format sngl query.sngl
-sngl dump --stage lowered --platform bubbletea --lang go --format sngl query.sngl
+sngl dump --stage lowered --after NoInlineComponents --platform bubbletea --format sngl query.sngl
+sngl dump --stage lowered --platform bubbletea --format sngl query.sngl
 
 -- query.sngl --
 import async "sngl:async"
@@ -121,7 +121,7 @@ component rows node {
     }
 }
 
-window {
+app {
     rows
 }
 -- main.sngl --
@@ -134,7 +134,7 @@ component main node {
     button(text="{greeting} {n}", @click { n += 1 })
 }
 
-window {
+app {
     main
 }
 -- methods.sngl --
@@ -203,7 +203,7 @@ func testACallbackEmits(t Test, c main) {
     t.assert(c.emitted == 1)
 }
 
-window {
+app {
     main
 }
 -- proj/app.sngl --
@@ -214,14 +214,14 @@ component badge node {
     text(value="mine")
 }
 
-window {
+app {
     badge
     shapes.badge
 }
 -- proj/shapes/s.sngl --
 import ui "sngl:ui"
 
-context[int] #depth(3)
+component var depth int = 3
 
 component badge ui.node {
     ui.text(value="{depth}")
@@ -239,7 +239,7 @@ component counter[T any](value T) node {
     text(value="{n}")
 }
 
-window {
+app {
     counter(value=1)
 }
 -- generic.sngl --
@@ -249,7 +249,7 @@ func unwrap[T any](w struct { v T }) T {
     return w.v
 }
 
-window {
+app {
     text(value="{unwrap({v=2})}")
 }
 -- ternary.sngl --
@@ -280,6 +280,6 @@ func testTernaryDeep(t Test, c main) {
     t.assert(c.deep == "cMax")
 }
 
-window {
+app {
     main
 }

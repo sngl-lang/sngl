@@ -6,16 +6,16 @@ sngl test --platform=none app.sngl
 stdout '8 tests, 0 failures'
 ! stderr .
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '8 tests, 0 failures'
 
 # A target that writes no statement skips the tests, naming why.
@@ -190,7 +190,7 @@ func testComponent(t test.Test, c shelf) {
     t.wait(func() => c.title.value == "Tehanu", 5000)
 }
 
-ui.window {
+ui.app {
     shelf
 }
 -- db/schema.sql --
@@ -241,7 +241,7 @@ DELETE FROM books WHERE id = ?;
 -- name: Logged :many
 SELECT what FROM log WHERE book = ?;
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:1ba2b1c38ab287685a21ac254669f846
+sha256:913411df2cf518d5b7ba922ec57d6c3b
 {
   "results": [
     {
@@ -275,7 +275,7 @@ sha256:1ba2b1c38ab287685a21ac254669f846
   ]
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
-sha256:784218e30d5484b519df2eb20aab7e84
+sha256:80d50dcd770156ddc7fc1e3d1cf6d32b
 {
   "results": [
     {
@@ -285,7 +285,7 @@ sha256:784218e30d5484b519df2eb20aab7e84
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:13b4ac05addbcd1d2a6435187663a917
+sha256:38c434f8badb0a9d79249e6fcb1280bb
 {
   "results": [
     {
@@ -319,7 +319,7 @@ sha256:13b4ac05addbcd1d2a6435187663a917
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shelf/1 --
-sha256:11c9999a535a04d359b115ea0cabbbc6
+sha256:0431eb33038a332fbfb9343a5adae03f
 {
   "results": [
     {
@@ -329,7 +329,7 @@ sha256:11c9999a535a04d359b115ea0cabbbc6
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:c1719cc84844e9313bd267b911218318
+sha256:9efc3f703f9c719d01c552c6dc38c68b
 {
   "results": [
     {
@@ -363,7 +363,7 @@ sha256:c1719cc84844e9313bd267b911218318
   ]
 }
 -- testrun/fyne/go/app.sngl/shelf/1 --
-sha256:4d95193608ef454f94bf7ae0552a4a08
+sha256:dfb777c825514283fba2e6d5a2de597f
 {
   "results": [
     {
@@ -373,7 +373,7 @@ sha256:4d95193608ef454f94bf7ae0552a4a08
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:cdf6d7d6d624bbd16c98b970d6a72d4d
+sha256:4e018cb7b0dd33e8a337191c7df513b2
 {
   "results": [
     {
@@ -407,7 +407,7 @@ sha256:cdf6d7d6d624bbd16c98b970d6a72d4d
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:effd1f2a2c36a155ac7587b185d1a300
+sha256:ef239cd8d55c6c9f8809cf9815066419
 {
   "results": [
     {

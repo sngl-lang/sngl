@@ -45,8 +45,8 @@ func TestHexColorLowersToStructLit(t *testing.T) {
 	if !ok {
 		t.Fatalf("Init = %T %+v, want *ir.StructLit", found.Init, found.Init)
 	}
-	if sl.Def == nil || sl.Def.Name != "color" {
-		t.Errorf("Def = %v, want color struct def", sl.Def)
+	if sl.Def.In(pkg) == nil || sl.Def.In(pkg).Name != "color" {
+		t.Errorf("Def = %v, want color struct def", sl.Def.In(pkg))
 	}
 	if len(sl.Fields) != 4 {
 		t.Fatalf("Fields count = %d, want 4", len(sl.Fields))

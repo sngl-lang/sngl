@@ -1,0 +1,17 @@
+// Constant means what `const(...)` means: a call the compiler can evaluate is
+// allowed, and one it cannot is not.
+import go "sngl:language/go"
+import bubbletea "sngl:platform/bubbletea"
+import . "sngl:ui"
+
+func label() string {
+    return "app"
+}
+
+go.main(name=label()) { // ERROR(check) "prop \"name\" of main is const: label is not const"
+    bubbletea.program {
+        window {
+            text(value="hi")
+        }
+    }
+}

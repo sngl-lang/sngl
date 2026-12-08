@@ -156,7 +156,7 @@ func (w *irLitWalker) expr(e ir.Expr) {
 		w.expr(x.Operand)
 		w.expr(x.Idx)
 	case *ir.StructLit:
-		if x.Def != nil && x.Def.Name == "color" && x.AST != nil {
+		if x.Def.Raw != nil && x.Def.Raw.Name == "color" && x.AST != nil {
 			w.fn(x)
 		}
 		for _, f := range x.Fields {

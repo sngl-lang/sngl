@@ -13,8 +13,8 @@ func TestValidateCatchesUnresolvedIdentAndNilCallType(t *testing.T) {
 		Name: "f",
 		Block: []ir.Stmt{
 			&ir.Assign{
-				Target: &ir.Ident{Name: "x", Sym: nil}, // unresolved
-				Value:  &ir.Call{Func: &ir.Func{Name: "g"}, Type: nil},
+				Target: &ir.Ident{Name: "x", Sym: ir.Ref[ir.Symbol]{} /*nil*/}, // unresolved
+				Value:  &ir.Call{Func: ir.RefTo(&ir.Func{Name: "g"}), Type: nil},
 			},
 		},
 	}
@@ -39,7 +39,7 @@ func TestValidateAcceptsSynthesizedIdentWithSym(t *testing.T) {
 		Name: "f",
 		Block: []ir.Stmt{
 			&ir.Assign{
-				Target: &ir.Ident{Name: "__slot0", Sym: slot, Synthesized: true},
+				Target: &ir.Ident{Name: "__slot0", Sym: ir.SymRef(slot), Synthesized: true},
 				Value:  &ir.Literal{Value: "1"},
 			},
 			// Element refs name a node in the emitted tree, not a

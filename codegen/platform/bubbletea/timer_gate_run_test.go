@@ -16,7 +16,7 @@ var (
     ticks = 0
 )
 
-ui.window(title="Gate") {
+ui.app(title="Gate") {
     ui.text(value="ticks {ticks}")
     if on {
         time.timer(interval=1ms, enabled=ticks < 100, @tick {

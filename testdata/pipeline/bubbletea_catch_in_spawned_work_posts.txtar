@@ -3,16 +3,12 @@ block whose handler is posted back through `async.do`. Only If.Catch reaches
 that handler, so bubbletea's usesPosts missed the post and never declared
 __snglPost, and the generated Go did not compile.
 
+targets bubbletea
+
 -- main.sngl --
 import go "sngl:language/go"
 import time "sngl:time"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 #[go.native("os", "os.Hostname", fails)]
 #[go.async]
@@ -27,6 +23,6 @@ component poller {
     ui.text(name)
 }
 
-ui.window {
+ui.app {
     poller()
 }

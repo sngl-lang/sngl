@@ -180,7 +180,7 @@ func computeColorsFromIR(doc *ast.Document, content string) []ColorInformation {
 			return nil
 		}
 	}
-	pkg = ir.ClonePackageFor(pkg, "", "")
+	pkg = ir.BuildOf(pkg, "", "")
 	if err := optimize.Optimize(pkg, &optimize.Config{}); err != nil {
 		return nil
 	}
@@ -216,7 +216,7 @@ func computeColorsFromIR(doc *ast.Document, content string) []ColorInformation {
 // colorFromIRStructLit reads r/g/b/a int field literals from a color
 // StructLit and returns an LSP Color (channels normalized to 0..1).
 func colorFromIRStructLit(sl *ir.StructLit) (Color, bool) {
-	if sl.Def == nil || sl.Def.Name != "color" {
+	if sl.Def.Raw == nil || sl.Def.Raw.Name != "color" {
 		return Color{}, false
 	}
 	var r, g, b, a int

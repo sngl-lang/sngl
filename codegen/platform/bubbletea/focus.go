@@ -21,8 +21,8 @@ type loopFocus struct {
 	pos    string
 }
 
-func nodeLoopFocus(n *ir.NodeInst) (loopFocus, bool) {
-	and, ok := codegen.NodeProp(n, "__focused").(*ir.Binary)
+func nodeLoopFocus(pkg *ir.Package, n *ir.NodeInst) (loopFocus, bool) {
+	and, ok := codegen.NodeProp(pkg, n, "__focused").(*ir.Binary)
 	if !ok || and.Op != ast.BinAnd {
 		return loopFocus{}, false
 	}
@@ -78,11 +78,11 @@ func eachRenderedNode(stmts []ir.Stmt, fn func(*ir.NodeInst)) {
 	}
 }
 
-func firstLoopFocus(stmts []ir.Stmt) (loopFocus, bool) {
+func firstLoopFocus(pkg *ir.Package, stmts []ir.Stmt) (loopFocus, bool) {
 	var found loopFocus
 	ok := false
 	eachRenderedNode(stmts, func(n *ir.NodeInst) {
-		if lf, has := nodeLoopFocus(n); has && !ok {
+		if lf, has := nodeLoopFocus(pkg, n); has && !ok {
 			found, ok = lf, true
 		}
 	})
@@ -91,8 +91,8 @@ func firstLoopFocus(stmts []ir.Stmt) (loopFocus, bool) {
 
 // nodeKeyHandler is the body of n's handler for the key guard, and whether n
 // handles it: an empty handler handles the key with nothing.
-func nodeKeyHandler(n *ir.NodeInst, guard string) ([]ir.Stmt, bool) {
-	for _, ev := range extractBlueprint(n).Events {
+func nodeKeyHandler(pkg *ir.Package, n *ir.NodeInst, guard string) ([]ir.Stmt, bool) {
+	for _, ev := range extractBlueprint(pkg, n).Events {
 		if teaKeyGuard(ev.Key) != guard {
 			continue
 		}
@@ -103,14 +103,14 @@ func nodeKeyHandler(n *ir.NodeInst, guard string) ([]ir.Stmt, bool) {
 	return nil, false
 }
 
-func handlesKey(n *ir.NodeInst, guard string) bool {
-	_, ok := nodeKeyHandler(n, guard)
+func handlesKey(pkg *ir.Package, n *ir.NodeInst, guard string) bool {
+	_, ok := nodeKeyHandler(pkg, n, guard)
 	return ok
 }
 
 // A nested loop of one slot finds its ordinal already declared.
 func (vc *irViewContext) declareFocusPos(f *ir.For) {
-	lf, ok := firstLoopFocus([]ir.Stmt{f})
+	lf, ok := firstLoopFocus(vc.gc.Ctx.Pkg, []ir.Stmt{f})
 	if !ok || vc.focusPos[lf.pos] {
 		return
 	}
@@ -128,11 +128,11 @@ func (vc *irViewContext) declareLoopCounters(f *ir.For) {
 }
 
 func (vc *irViewContext) countFocusPos(n *ir.NodeInst) {
-	lf, ok := nodeLoopFocus(n)
+	lf, ok := nodeLoopFocus(vc.gc.Ctx.Pkg, n)
 	if !ok {
 		return
 	}
-	if c := focusCounted(n); c != nil {
+	if c := focusCounted(vc.gc.Ctx.Pkg, n); c != nil {
 		vc.line("if %s {", vc.gc.EvalExpr(c))
 		vc.line("\t%s++", lf.pos)
 		vc.line("}")
@@ -144,14 +144,14 @@ func (vc *irViewContext) countFocusPos(n *ir.NodeInst) {
 // focusCounted is the condition passFocusOrder put on a stop a loop renders
 // under which it is one, or nil where it always is: the view numbers it, and
 // Update and a test reach it, only while it holds.
-func focusCounted(n *ir.NodeInst) ir.Expr {
-	return codegen.NodeProp(n, "__focusCounted")
+func focusCounted(pkg *ir.Package, n *ir.NodeInst) ir.Expr {
+	return codegen.NodeProp(pkg, n, "__focusCounted")
 }
 
 // counted writes body where n is a stop of its loop: under its condition, if
 // it has one.
 func (w *viewWalk) counted(n *ir.NodeInst, gc *golang.GoIRContext, body func()) {
-	c := focusCounted(n)
+	c := focusCounted(gc.Ctx.Pkg, n)
 	if c == nil {
 		body()
 		return
@@ -165,13 +165,13 @@ func (w *viewWalk) counted(n *ir.NodeInst, gc *golang.GoIRContext, body func()) 
 
 // emitLoopSlotHandlers' cases are closures so that finding the node the cursor
 // names ends the walk however deep the loops are.
-func emitLoopSlotHandlers(b *strings.Builder, f *ir.For, temps []ir.Stmt, info *irAnalysis, gc *golang.GoIRContext, guard string, invokerSink btInvokerSink) {
-	lf, ok := firstLoopFocus([]ir.Stmt{f})
+func emitLoopSlotHandlers(pkg *ir.Package, b *strings.Builder, f *ir.For, temps []ir.Stmt, info *irAnalysis, gc *golang.GoIRContext, guard string, invokerSink btInvokerSink) {
+	lf, ok := firstLoopFocus(pkg, []ir.Stmt{f})
 	if !ok {
 		return
 	}
 	isLoopFocus := func(n *ir.NodeInst) bool {
-		_, ok := nodeLoopFocus(n)
+		_, ok := nodeLoopFocus(pkg, n)
 		return ok
 	}
 	var keys []string
@@ -180,8 +180,8 @@ func emitLoopSlotHandlers(b *strings.Builder, f *ir.For, temps []ir.Stmt, info *
 		if !isLoopFocus(n) {
 			return
 		}
-		for _, ev := range extractBlueprint(n).Events {
-			if k := teaKeyGuard(ev.Key); k != "" && !seen[k] && handlesKey(n, k) {
+		for _, ev := range extractBlueprint(pkg, n).Events {
+			if k := teaKeyGuard(ev.Key); k != "" && !seen[k] && handlesKey(pkg, n, k) {
 				seen[k] = true
 				keys = append(keys, k)
 			}
@@ -195,8 +195,8 @@ func emitLoopSlotHandlers(b *strings.Builder, f *ir.For, temps []ir.Stmt, info *
 			if !isLoopFocus(n) || id == nil {
 				return
 			}
-			for _, ev := range extractBlueprint(n).Events {
-				if teaKeyGuard(ev.Key) == "" || !handlesKey(n, teaKeyGuard(ev.Key)) {
+			for _, ev := range extractBlueprint(pkg, n).Events {
+				if teaKeyGuard(ev.Key) == "" || !handlesKey(pkg, n, teaKeyGuard(ev.Key)) {
 					continue
 				}
 				invokerSink(btEventInvoker{
@@ -212,7 +212,7 @@ func emitLoopSlotHandlers(b *strings.Builder, f *ir.For, temps []ir.Stmt, info *
 		w := &viewWalk{b: b, indent: 4, wants: isLoopFocus}
 		w.visit = func(w *viewWalk, n *ir.NodeInst, gc *golang.GoIRContext) {
 			w.counted(n, gc, func() {
-				if block, ok := nodeKeyHandler(n, key); ok {
+				if block, ok := nodeKeyHandler(pkg, n, key); ok {
 					w.line("if m.%s == %s {", lf.cursor, lf.pos)
 					var body strings.Builder
 					for _, stmt := range block {
@@ -271,7 +271,7 @@ func loopCopies(f *ir.For, temps []ir.Stmt, lf loopFocus, n, named *ir.NodeInst,
 // through that node: an override writes the control beneath the node a call
 // site named, as a clickable card's focus handle is. Only a pairing a test in
 // the program fires is kept, so nothing else gains an invoker.
-func triggerOwners(stmts []ir.Stmt, triggered map[string]bool) map[*ir.NodeInst]*ir.NodeInst {
+func triggerOwners(pkg *ir.Package, stmts []ir.Stmt, triggered map[string]bool) map[*ir.NodeInst]*ir.NodeInst {
 	out := map[*ir.NodeInst]*ir.NodeInst{}
 	var walk func(stmts []ir.Stmt, owner *ir.NodeInst)
 	walk = func(stmts []ir.Stmt, owner *ir.NodeInst) {
@@ -281,7 +281,7 @@ func triggerOwners(stmts []ir.Stmt, triggered map[string]bool) map[*ir.NodeInst]
 				if programID(n) {
 					inner = n
 				} else if owner != nil {
-					for _, ev := range extractBlueprint(n).Events {
+					for _, ev := range extractBlueprint(pkg, n).Events {
 						if triggered[owner.ID+"."+ev.On] {
 							out[n] = owner
 						}

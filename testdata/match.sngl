@@ -141,6 +141,6 @@ func testFunc(t Test) {
     t.assert(next(pending) == active)
 }
 
-window {
+app {
     panel
 }

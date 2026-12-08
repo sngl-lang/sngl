@@ -20,14 +20,10 @@ made `entry.span` into `entry.spanf`.
 deny out/kotlin/android/MainScreen.kt `label\(it\)` -- a method is called on its receiver, not handed it
 deny out/kotlin/android/MainScreen.kt `spanf` -- the float suffix is a literal's; an expression converts
 
+targets android
+
 -- m.sngl --
 import . "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 struct Item {
     n    int = 0
@@ -41,7 +37,7 @@ struct Item {
     }
 }
 
-window #w {
+app {
     var it = Item{n=3}
 
     hbox {
@@ -373,9 +369,9 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     return m
 }
 
-fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+
+fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
 
@@ -496,4 +492,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:c0f589d4899f9b6175b29ab5cdd2ed41
+pass sha256:5bb1006d7c8216a845dd6833933ace8c

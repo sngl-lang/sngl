@@ -6,7 +6,7 @@
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-ui.window(title="t") {
+ui.app(title="t") {
     draw.canvas(width=10px, height=10px) {
         draw.circle(cx=1, cy=2, r=nope) // ERROR(check) "undefined: nope"
     }

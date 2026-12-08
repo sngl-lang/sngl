@@ -17,7 +17,7 @@ stdout 'app/app_test.sngl: ok'
 sngl test app/
 stdout '2 tests, 0 failures'
 
-sngl generate --platform html --lang none -o out app/
+sngl generate --platform html -o out app/
 grep '"twice: " \+ String\(state\.n__inst0 \* 2\)' out/index.html
 
 # The same directory named as one file is that file alone, which is what a
@@ -48,7 +48,7 @@ component main node {
     text #out(value="twice: {twice(n)}")
 }
 
-window {
+app {
     main
 }
 -- app/helper.sngl --
@@ -77,7 +77,7 @@ func testOne(t Test, c main) {
     t.assert(c.a == 1)
 }
 
-window {
+app {
     main
 }
 -- corpus/two.sngl --
@@ -93,6 +93,6 @@ func testTwo(t Test, c main) {
     t.assert(c.b == 2)
 }
 
-window {
+app {
     main
 }

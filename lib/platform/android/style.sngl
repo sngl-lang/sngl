@@ -3,15 +3,15 @@ import ui "sngl:ui"
 // What a ui.Style becomes on Compose: a Modifier, a TextStyle, a Material
 // button's colors and its shape, each routed by the override to its argument.
 //
-// None of these reads a composable, since under `--lang go` each may stay a
-// function of its own; the theme's text style and a button's default colors
+// None of these reads a composable, so each may stay a function of its own;
+// the theme's text style and a button's default colors
 // are read in the overrides.
 
 // What a child's `flex` is a share of. A vbox or an hbox provides a closure
 // written in its Column's or Row's content, where `weight` is in scope, so it
 // is the parent's share even where the child is a composable of its own,
 // called with the closure. Anywhere else it is screenShare's.
-context #flexShare(screenShare)
+component var flexShare = screenShare
 
 // A Style that writes nothing.
 const blank ui.Style = {}

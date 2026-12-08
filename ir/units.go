@@ -49,12 +49,13 @@ func (u *UnitDef) SuffixByName(name string) *UnitSuffix {
 // which is what lets a value of u be a plain number rather than a record.
 func (u *UnitDef) IsSingleBase() bool { return len(u.Bases()) == 1 }
 
-// UnitDeclOf returns the UnitDef behind a unit-typed t, or nil.
-func UnitDeclOf(t *Type) *UnitDef {
+// UnitDeclOf returns the UnitDef behind a unit-typed t, as v holds it, or
+// nil.
+func UnitDeclOf(v View, t *Type) *UnitDef {
 	if t == nil || t.Kind != TypeUnit {
 		return nil
 	}
-	ud, _ := t.Decl.(*UnitDef)
+	ud, _ := t.Decl.In(v).(*UnitDef)
 	return ud
 }
 
@@ -67,7 +68,7 @@ func UnitMagnitude(lit *Literal) (mag float64, base string, ok bool) {
 	if lit == nil || lit.Type == nil || lit.Type.Kind != TypeUnit || lit.Suffix == "" {
 		return 0, "", false
 	}
-	ud := UnitDeclOf(lit.Type)
+	ud := UnitDeclOf(nil, lit.Type)
 	suf := ud.SuffixByName(lit.Suffix)
 	if suf == nil {
 		return 0, "", false

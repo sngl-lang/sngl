@@ -72,7 +72,7 @@ component anyBox(which string = "") node {
 
 func boxedTypo() => boxSomething // ERROR(check) "undefined: boxSomething"
 
-window {
+app {
     // A wildcard prop is bound under its own name or by a name its pattern
     // covers. Both on one call are two spellings of one map, and the
     // second silently replaced the first.

@@ -26,5 +26,5 @@ component tip(hint option[component]) node { // ERROR(check) "option[…] around
     }
 }
 
-window {
+app {
 }

@@ -76,7 +76,7 @@ func compileAndVerifyWith(t *testing.T, doc *ast.Document, pkg *ir.Package, opts
 func TestComputedNotDoubleEmitted(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     var count = 0
     func doubled() => count * 2
     text(value=string(doubled))
@@ -91,7 +91,7 @@ ui.window {
 	}
 	gen := &Generator{}
 	kotlinLang := codegen.LookupLang("kotlin")
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "android", "kotlin")
 	if err := lower.Lower(pkg, codegen.CapsOrNone(kotlinLang.LanguageIdentifier(), gen.PlatformIdentifier()), lower.Options{Platform: gen.PlatformIdentifier()}); err != nil {
 		t.Fatalf("lower: %v", err)
 	}
@@ -124,8 +124,7 @@ func TestFixtures(t *testing.T) {
 			kotlinLang := codegen.LookupLang("kotlin")
 			for _, root := range testutil.Roots(pkg) {
 				t.Run(root, func(t *testing.T) {
-					rooted, opts := testutil.RootAt(pkg, root)
-					rooted = ir.ClonePackage(rooted)
+					rooted, opts := testutil.RootAt(ir.BuildOf(pkg, "android", "kotlin"), root)
 					if err := lower.Lower(rooted, codegen.CapsOrNone(kotlinLang.LanguageIdentifier(), gen.PlatformIdentifier()), lower.Options{Platform: gen.PlatformIdentifier(), RootComponent: root}); err != nil {
 						t.Fatalf("lower: %v", err)
 					}

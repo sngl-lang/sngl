@@ -5,79 +5,131 @@
 # program wanting several screens on one surface wants a navigator (`sngl:ui/nav`).
 # gtk4 builds the same source, two toplevels.
 
-! sngl generate --lang go --platform bubbletea -o tea two.sngl
-stderr 'two.sngl:9:15: bubbletea shows one window, and this is a second; the first is at two.sngl:5:16'
+! sngl generate --target tui -o tea two.sngl
+stderr 'two.sngl:14:19: bubbletea shows one window, and this is a second; the first is at two.sngl:10:20'
 
-! sngl generate --lang kotlin --platform android -o droid two.sngl
-stderr 'two.sngl:9:15: android shows one window, and this is a second; the first is at two.sngl:5:16'
+! sngl generate --target droid -o droid two.sngl
+stderr 'two.sngl:14:19: android shows one window, and this is a second; the first is at two.sngl:10:20'
 
-! sngl generate --lang go --platform bubbletea -o tea2 branches.sngl
-stderr 'branches.sngl:10:14: bubbletea shows one window, and this is a second; the first is at branches.sngl:6:14'
+! sngl generate --target tui -o tea2 branches.sngl
+stderr 'branches.sngl:13:18: bubbletea shows one window, and this is a second; the first is at branches.sngl:9:18'
 
-! sngl generate --lang go --platform bubbletea -o tea3 loop.sngl
-stderr 'loop.sngl:6:14: bubbletea shows one window, and a `for` makes a copy of this one per element'
+! sngl generate --target tui -o tea3 loop.sngl
+stderr 'loop.sngl:9:18: bubbletea shows one window, and a `for` makes a copy of this one per element'
 
 # A context provider puts nothing in the tree, so a window under one is still
 # a second window.
-! sngl generate --lang go --platform bubbletea -o tea4 provided.sngl
-stderr 'provided.sngl:10:14: bubbletea shows one window, and this is a second; the first is at provided.sngl:5:10'
+! sngl generate --target tui -o tea4 provided.sngl
+stderr 'provided.sngl:13:18: bubbletea shows one window, and this is a second; the first is at provided.sngl:8:14'
 
-sngl generate --lang go --platform gtk4 -o gtk4 two.sngl
-sngl generate --lang go --platform bubbletea -o one one.sngl
+sngl generate --target gogtk4 -o gtk4 two.sngl
+sngl generate --platform bubbletea -o one one.sngl
 
 -- two.sngl --
+import go "sngl:language/go"
+import bubbletea "sngl:platform/bubbletea"
+import android "sngl:platform/android"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
 var n = 0
 
-ui.window #main(title="Main") {
-    ui.text(value="{n}")
-}
+component shell ui.surface {
+    ui.window #main(title="Main") {
+        ui.text(value="{n}")
+    }
 
-ui.window #log(title="Log") {
-    ui.text(value="log")
-}
--- provided.sngl --
-import ui "sngl:ui"
-
-context #theme("light")
-
-ui.window(title="Main") {
-    ui.text(value="main")
-}
-
-theme("dark") {
-    ui.window(title="Log") {
+    ui.window #log(title="Log") {
         ui.text(value="log")
     }
 }
+
+go.main #tui {
+    bubbletea.program {
+        shell
+    }
+}
+
+android.app #droid {
+    shell
+}
+
+go.main #gogtk4 {
+    gtk4.app {
+        shell
+    }
+}
+-- provided.sngl --
+import go "sngl:language/go"
+import bubbletea "sngl:platform/bubbletea"
+import ui "sngl:ui"
+
+component var theme = "light"
+
+component shell ui.surface {
+    ui.window(title="Main") {
+        ui.text(value="main")
+    }
+
+    theme("dark") {
+        ui.window(title="Log") {
+            ui.text(value="log")
+        }
+    }
+}
+
+go.main #tui {
+    bubbletea.program {
+        shell
+    }
+}
 -- branches.sngl --
+import go "sngl:language/go"
+import bubbletea "sngl:platform/bubbletea"
 import ui "sngl:ui"
 
 var wide = false
 
-if wide {
-    ui.window(title="Wide") {
-        ui.text(value="wide")
+component shell ui.surface {
+    if wide {
+        ui.window(title="Wide") {
+            ui.text(value="wide")
+        }
+    } else {
+        ui.window(title="Narrow") {
+            ui.text(value="narrow")
+        }
     }
-} else {
-    ui.window(title="Narrow") {
-        ui.text(value="narrow")
+}
+
+go.main #tui {
+    bubbletea.program {
+        shell
     }
 }
 -- loop.sngl --
+import go "sngl:language/go"
+import bubbletea "sngl:platform/bubbletea"
 import ui "sngl:ui"
 
 var names = ["a", "b"]
 
-for var name = names {
-    ui.window(title=name) {
-        ui.text(value=name)
+component shell ui.surface {
+    for var name = names {
+        ui.window(title=name) {
+            ui.text(value=name)
+        }
+    }
+}
+
+go.main #tui {
+    bubbletea.program {
+        shell
     }
 }
 -- one.sngl --
 import ui "sngl:ui"
 
-ui.window #main(title="Main") {
+ui.app(title="Main") {
     ui.text(value="one")
 }

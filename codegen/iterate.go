@@ -172,13 +172,13 @@ func walkVisual(stmts []ir.Stmt, fn func(*ir.NodeInst, int) bool, depth int) {
 }
 
 // NodeProp returns the value of a named prop on a NodeInst, or nil.
-func NodeProp(n *ir.NodeInst, name string) ir.Expr {
+func NodeProp(pkg *ir.Package, n *ir.NodeInst, name string) ir.Expr {
 	if v := n.Prop(name); v != nil {
 		return v
 	}
 	// A name no prop declares may still have been written at the call site
 	// and collected by a wildcard prop, which binds under its own name.
-	return WildcardProps(n)[name]
+	return WildcardProps(pkg, n)[name]
 }
 
 // WildcardProps is the names a node's wildcard props collected, mapped to the
@@ -187,12 +187,12 @@ func NodeProp(n *ir.NodeInst, name string) ir.Expr {
 // props by the name the author wrote finds them.
 //
 // Returns nil for a node with no wildcard prop, which is nearly all of them.
-func WildcardProps(n *ir.NodeInst) map[string]ir.Expr {
-	if n == nil || n.Component == nil {
+func WildcardProps(pkg *ir.Package, n *ir.NodeInst) map[string]ir.Expr {
+	if n == nil || n.Component.In(pkg) == nil {
 		return nil
 	}
 	var out map[string]ir.Expr
-	for _, dp := range n.Component.Props {
+	for _, dp := range n.Component.In(pkg).Props {
 		if dp.Wildcard == "" {
 			continue
 		}
@@ -241,15 +241,15 @@ type StyleField struct {
 // NodeStyleFields extracts style sub-properties from a NodeInst's "style" prop,
 // preserving source order. Returns nil if there's no style prop or it isn't a
 // struct literal.
-func NodeStyleFields(n *ir.NodeInst) []StyleField {
-	return NodeStyleFieldsOf(n, "style")
+func NodeStyleFields(pkg *ir.Package, n *ir.NodeInst) []StyleField {
+	return NodeStyleFieldsOf(pkg, n, "style")
 }
 
 // NodeStyleFieldsOf is NodeStyleFields over a differently named prop, for a
 // node that takes more than one Style — a declared native widget naming its
 // props after the host's own arguments.
-func NodeStyleFieldsOf(n *ir.NodeInst, prop string) []StyleField {
-	style := NodeProp(n, prop)
+func NodeStyleFieldsOf(pkg *ir.Package, n *ir.NodeInst, prop string) []StyleField {
+	style := NodeProp(pkg, n, prop)
 	if style == nil {
 		return nil
 	}

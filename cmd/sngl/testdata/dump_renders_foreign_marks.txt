@@ -68,6 +68,6 @@ func MultiReturn()
 #[go.native("example.com/todo", "todo.Count")]
 var Count int
 
-window {
+app {
     text(value="{Count}")
 }

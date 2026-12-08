@@ -3,15 +3,12 @@ body from lib/index.ts is emitted next to the entry code, and the call site
 resolves to that local binding rather than to the SNGL alias `__sngl_n_lib`,
 which esbuild is free to inline or rename. The whole bundle sits inside
 esbuild's IIFE wrapper.
+
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import lib "js:./lib"
-
-output {
-    none {
-        html
-    }
-}
 
 component main node {
     var n = 0.0
@@ -19,7 +16,7 @@ component main node {
     text(value=string(n))
 }
 
-window {
+app {
     main
 }
 -- lib/index.ts --

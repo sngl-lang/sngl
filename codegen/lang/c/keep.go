@@ -20,16 +20,16 @@ import (
 // owns reports whether a value of t holds memory a holder keeps: a string's
 // bytes, a list's or a map's elements, a closure's environment, a counted
 // box, or a value holding one of those.
-func owns(t *ir.Type) bool { return ownsSeen(t, map[ir.Symbol]bool{}, true) }
+func owns(pkg *ir.Package, t *ir.Type) bool { return ownsSeen(pkg, t, map[ir.Symbol]bool{}, true) }
 
 // visits reports whether a value of t may hold a counted box, which the
 // collector of cycles visits: one itself, a closure's environment, or a
 // value holding one of those.
-func visits(t *ir.Type) bool { return ownsSeen(t, map[ir.Symbol]bool{}, false) }
+func visits(pkg *ir.Package, t *ir.Type) bool { return ownsSeen(pkg, t, map[ir.Symbol]bool{}, false) }
 
 // ownsSeen is owns, or visits where strs is false, which a string's bytes
 // do not answer.
-func ownsSeen(t *ir.Type, seen map[ir.Symbol]bool, strs bool) bool {
+func ownsSeen(pkg *ir.Package, t *ir.Type, seen map[ir.Symbol]bool, strs bool) bool {
 	t = listed(t)
 	if t == nil {
 		return false
@@ -43,17 +43,17 @@ func ownsSeen(t *ir.Type, seen map[ir.Symbol]bool, strs bool) bool {
 	case ir.TypeFunc:
 		return true
 	case ir.TypeList:
-		return strs || ownsSeen(t.Elems[0], seen, strs)
+		return strs || ownsSeen(pkg, t.Elems[0], seen, strs)
 	case ir.TypeMap:
-		return strs || ownsSeen(t.Elems[0], seen, strs) || ownsSeen(t.Elems[1], seen, strs)
+		return strs || ownsSeen(pkg, t.Elems[0], seen, strs) || ownsSeen(pkg, t.Elems[1], seen, strs)
 	case ir.TypeOption:
-		return len(t.Elems) == 1 && ownsSeen(t.Elems[0], seen, strs)
+		return len(t.Elems) == 1 && ownsSeen(pkg, t.Elems[0], seen, strs)
 	case ir.TypeStruct:
-		sd, ok := t.Decl.(*ir.StructDef)
+		sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 		if ok && sd.Counted {
 			return true
 		}
-		if !ok || sd.RefBox || !isProgramStruct(t) {
+		if !ok || sd.RefBox || !isProgramStruct(pkg, t) {
 			return false
 		}
 		if seen[sd] {
@@ -61,18 +61,18 @@ func ownsSeen(t *ir.Type, seen map[ir.Symbol]bool, strs bool) bool {
 		}
 		seen[sd] = true
 		for _, f := range sd.Fields {
-			if ownsSeen(f.Type, seen, strs) {
+			if ownsSeen(pkg, f.Type, seen, strs) {
 				return true
 			}
 		}
 	case ir.TypeEnum:
-		ed := ir.PayloadEnum(t)
+		ed := ir.PayloadEnum(pkg, t)
 		if ed == nil || seen[ed] {
 			return ed != nil
 		}
 		seen[ed] = true
 		for _, m := range ed.Members {
-			if ownsSeen(ir.MemberPayload(t, m.Name), seen, strs) {
+			if ownsSeen(pkg, ir.MemberPayload(t, m.Name), seen, strs) {
 				return true
 			}
 		}
@@ -84,10 +84,10 @@ func ownsSeen(t *ir.Type, seen map[ir.Symbol]bool, strs bool) bool {
 func (c *Context) Keep(t *ir.Type, v string) string { return c.keep(t, v) }
 
 func (c *Context) keep(t *ir.Type, v string) string {
-	if isCounted(t) {
+	if isCounted(c.Ctx.Pkg, t) {
 		return "((" + c.typeName(t) + ")sngl_counted_retain(" + v + "))"
 	}
-	if !owns(t) || c.isPointer(t) {
+	if !owns(c.Ctx.Pkg, t) || c.isPointer(t) {
 		return v
 	}
 	if textual(t) || t.Kind == ir.TypeString {
@@ -99,10 +99,10 @@ func (c *Context) keep(t *ir.Type, v string) string {
 // drop is the statement giving back what v, a value of t a holder held,
 // kept: nothing where it keeps nothing.
 func (c *Context) drop(t *ir.Type, v string) string {
-	if isCounted(t) {
+	if isCounted(c.Ctx.Pkg, t) {
 		return "sngl_counted_release(" + v + ");"
 	}
-	if !owns(t) || c.isPointer(t) {
+	if !owns(c.Ctx.Pkg, t) || c.isPointer(t) {
 		return ""
 	}
 	if textual(t) || t.Kind == ir.TypeString {
@@ -115,9 +115,9 @@ func (c *Context) drop(t *ir.Type, v string) string {
 // value of t a holder holds, holds: nothing where it can hold none.
 func (c *Context) visit(t *ir.Type, v, fn string) string {
 	switch {
-	case isCounted(t):
+	case isCounted(c.Ctx.Pkg, t):
 		return "if ((" + v + ") != NULL) {\n\t\t" + fn + "(" + v + ");\n\t}"
-	case !visits(t) || c.isPointer(t):
+	case !visits(c.Ctx.Pkg, t) || c.isPointer(t):
 		return ""
 	case listed(t).Kind == ir.TypeFunc:
 		return "sngl_env_visit((" + v + ").env, " + fn + ");"
@@ -154,9 +154,9 @@ func (c *Context) ownHelper(t *ir.Type, op string) string {
 	c.file.protos = append(c.file.protos, sig+";")
 	var b strings.Builder
 	b.WriteString(sig + " {\n")
-	holds := owns
+	holds := func(t *ir.Type) bool { return owns(c.Ctx.Pkg, t) }
 	if op == "visit" {
-		holds = visits
+		holds = func(t *ir.Type) bool { return visits(c.Ctx.Pkg, t) }
 	}
 	each := func(ft *ir.Type, f string) {
 		if !holds(ft) {
@@ -187,7 +187,7 @@ func (c *Context) ownHelper(t *ir.Type, op string) string {
 		switch op {
 		case "keep":
 			body = c.copyBody(t)
-			if shares(t) {
+			if shares(c.Ctx.Pkg, t) {
 				body = "\tif (!" + shareCall(t, "v") + ") {\n" + indent(body) + "\t}\n"
 			}
 		case "drop":
@@ -195,7 +195,7 @@ func (c *Context) ownHelper(t *ir.Type, op string) string {
 			for _, buf := range buffers(t) {
 				body += "\tsngl_drop(v." + buf + ");\n"
 			}
-			if shares(t) {
+			if shares(c.Ctx.Pkg, t) {
 				body = "\tif (!" + letGoCall(t, "v") + ") {\n" + indent(body) + "\t}\n"
 			}
 		default:
@@ -206,9 +206,9 @@ func (c *Context) ownHelper(t *ir.Type, op string) string {
 		b.WriteString("\tif (v.ok) {\n")
 		each(t.Elems[0], "v.value")
 		b.WriteString("\t}\n")
-	case ir.PayloadEnum(t) != nil:
+	case ir.PayloadEnum(c.Ctx.Pkg, t) != nil:
 		b.WriteString("\tswitch (v.tag) {\n")
-		for i, m := range ir.PayloadEnum(t).Members {
+		for i, m := range ir.PayloadEnum(c.Ctx.Pkg, t).Members {
 			if pt := ir.MemberPayload(t, m.Name); holds(pt) {
 				fmt.Fprintf(&b, "\tcase %d:\n", i)
 				each(pt, "v."+Local(m.Name))
@@ -217,7 +217,7 @@ func (c *Context) ownHelper(t *ir.Type, op string) string {
 		}
 		b.WriteString("\t}\n")
 	case t.Kind == ir.TypeStruct:
-		for _, f := range t.Decl.(*ir.StructDef).Fields {
+		for _, f := range t.Decl.In(c.Ctx.Pkg).(*ir.StructDef).Fields {
 			each(f.Type, "v."+Local(f.Name))
 		}
 	}
@@ -242,7 +242,7 @@ func (c *Context) holder(target ir.Expr) bool {
 	for {
 		switch x := target.(type) {
 		case *ir.Ident:
-			v, ok := x.Sym.(*ir.Var)
+			v, ok := x.Sym.In(c.Ctx.Pkg).(*ir.Var)
 			if !ok || c.refs[x.Name] {
 				return false
 			}
@@ -258,7 +258,7 @@ func (c *Context) holder(target ir.Expr) bool {
 			}
 			return false
 		case *ir.Select:
-			if isBox(x.Operand.ExprType()) || x.Field == "value" && x.Operand.ExprType() != nil && x.Operand.ExprType().Kind == ir.TypeRef {
+			if isBox(c.Ctx.Pkg, x.Operand.ExprType()) || x.Field == "value" && x.Operand.ExprType() != nil && x.Operand.ExprType().Kind == ir.TypeRef {
 				return true
 			}
 			target = x.Operand
@@ -289,11 +289,11 @@ func (c *Context) store(t *ir.Type, target, value string) string {
 // dropped, so freed as the turn ends, which a handler still running reads
 // it until.
 func (c *Context) frees(self *ir.Param) []string {
-	sd, ok := self.Type.Decl.(*ir.StructDef)
+	sd, ok := self.Type.Decl.In(c.Ctx.Pkg).(*ir.StructDef)
 	if !ok || !sd.RefBox {
 		return []string{c.fail("giving back %s, which is no box", self.Type)}
 	}
-	ref := &ir.Ident{Name: self.Name, Sym: self, Type: self.Type, Synthesized: true}
+	ref := &ir.Ident{Name: self.Name, Sym: ir.SymRef(self), Type: self.Type, Synthesized: true}
 	var out []string
 	for _, f := range sd.Fields {
 		if d := c.drop(f.Type, c.EvalExpr(&ir.Select{Operand: ref, Field: f.Name, Type: f.Type})); d != "" {
@@ -306,11 +306,11 @@ func (c *Context) frees(self *ir.Param) []string {
 // isCounted reports whether t is a box every holder of it shares, counting
 // its holders (ir.StructDef.Counted): a holder retains it as it keeps it and
 // releases it as it drops it, and the last to let go gives it back.
-func isCounted(t *ir.Type) bool {
+func isCounted(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return false
 	}
-	sd, ok := t.Decl.(*ir.StructDef)
+	sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 	return ok && sd.Counted
 }
 
@@ -318,9 +318,9 @@ func isCounted(t *ir.Type) bool {
 // buffer rather than copying it (sngl_share): one whose elements may hold a
 // counted block is copied, since the collector of cycles would visit it
 // once for each holder.
-func shares(t *ir.Type) bool {
+func shares(pkg *ir.Package, t *ir.Type) bool {
 	t = listed(t)
-	return t != nil && (t.Kind == ir.TypeList || t.Kind == ir.TypeMap) && !visits(t)
+	return t != nil && (t.Kind == ir.TypeList || t.Kind == ir.TypeMap) && !visits(pkg, t)
 }
 
 // buffers is the fields of a list's or a map's value holding its elements.
@@ -353,9 +353,9 @@ func letGoCall(t *ir.Type, v string) string {
 // list or a map of t: nothing where its elements hold nothing.
 func (c *Context) elemsBody(t *ir.Type, op string) string {
 	t = listed(t)
-	holds := owns
+	holds := func(t *ir.Type) bool { return owns(c.Ctx.Pkg, t) }
 	if op == "visit" {
-		holds = visits
+		holds = func(t *ir.Type) bool { return visits(c.Ctx.Pkg, t) }
 	}
 	fields := []string{"v.data[i]"}
 	if t.Kind == ir.TypeMap {
@@ -408,7 +408,7 @@ func (c *Context) copyBody(t *ir.Type) string {
 // in place by: copied first where another holder shares its buffer, so the
 // write is its own. Nothing where t is never shared.
 func (c *Context) unshare(t *ir.Type) string {
-	if !shares(t) {
+	if !shares(c.Ctx.Pkg, t) {
 		return ""
 	}
 	t = listed(t)

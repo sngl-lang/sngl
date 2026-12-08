@@ -12,7 +12,7 @@ component tagged[T any](value T, content ...component) {
     content
 }
 
-ui.window {
+ui.app {
     tagged(value=3) {
         d.circle(cx=1.0, cy=1.0, r=1.0, style={fill=#FF0000}) // ERROR(check) "expected node component in tagged, got circle"
     }

@@ -22,14 +22,10 @@ deny out/none/html/index.html `__prop_` -- a prop cell belongs to a factory's sc
 deny out/none/html/index.html `__renderSlot` -- an unrolled recursion has no reactive slot: its `if` was decided at build time
 deny out/none/html/index.html `__cf_countdown` -- no factory is emitted for a declaration nothing instantiates at run time
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 component countdown(n int) node {
     text(value="[" + string(n) + "]")
@@ -42,7 +38,7 @@ component main node {
     countdown(n=3)
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

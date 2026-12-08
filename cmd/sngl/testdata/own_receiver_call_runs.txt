@@ -7,16 +7,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -45,7 +45,7 @@ func testThroughThis(t Test, c counter) {
     t.assert(c.hits == 3)
 }
 
-ui.window {
+ui.app {
     counter()
 }
 -- testrun/android/kotlin/app.sngl/counter/1 --
@@ -59,7 +59,7 @@ sha256:38c316e75369277c08039a6d7a06ba96
   ]
 }
 -- testrun/bubbletea/go/app.sngl/counter/1 --
-sha256:3d01d6db1979cc7d31ca50bd39b9a295
+sha256:c509c85c8bf23641b10155a73c97ac94
 {
   "results": [
     {
@@ -79,7 +79,7 @@ sha256:d1b6aba7ba7df98fb1fbc4e7956cadcf
   ]
 }
 -- testrun/gtk4/go/app.sngl/counter/1 --
-sha256:8856a7b20d9ffa5f29449335f3c02658
+sha256:04fe7ab2269721fe027176e3c881ac10
 {
   "results": [
     {

@@ -19,7 +19,7 @@ grep 'data-sngl-id="cards" style="gap: 8px; display: grid; grid-template-columns
 grep 'grid-template-columns: repeat\(2, minmax\(0px, 1fr\)\)' app.sngl.snapshots/two.html
 grep 'style="gap:8px;display:flex;width:240px;flex-wrap:wrap" data-sngl-id="types"' app.sngl.snapshots/three.html
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
 # Three columns of a 60-cell box, each a third of it less the gaps; the flow
 # is 30 cells wide, which ` Water ` would pass.
@@ -30,15 +30,15 @@ grep '(?m)^   Water   Electric   Psychic {31}$' app.sngl.snapshots/three.ansi
 grep '(?m)^   Squirtle {20}Pikachu {22}$' app.sngl.snapshots/two.ansi
 grep '(?m)^   Mew {54}$' app.sngl.snapshots/two.ansi
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
 ! cmp app.sngl.snapshots/three.png app.sngl.snapshots/two.png
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 ! cmp app.sngl.snapshots/three.png app.sngl.snapshots/two.png
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 ! cmp app.sngl.snapshots/robolectric/three.png app.sngl.snapshots/robolectric/two.png
 
@@ -83,7 +83,7 @@ func testGrid(t test.Test, c main) {
     t.snapshot("two")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:ba03177f0333a9b168b92011d6d70baf
+sha256:10335177b4cb4286621fd6c45c2e4fab
 {
   "results": [
     {
@@ -97,7 +97,7 @@ sha256:ba03177f0333a9b168b92011d6d70baf
   }
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:d85550ed6a2b0b412b0d68652aa659d2
+sha256:c4e0cf0a0b7940b80048c241b8ee57b0
 {
   "results": [
     {
@@ -111,7 +111,7 @@ sha256:d85550ed6a2b0b412b0d68652aa659d2
   }
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:7b3cf6b3282549c0ec5f5a6055c0eed3
+sha256:ca53d2790fee5c0b2a767c5ad171d6c4
 {
   "results": [
     {
@@ -125,7 +125,7 @@ sha256:7b3cf6b3282549c0ec5f5a6055c0eed3
   }
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:97ad61c6cb2b54b7875f3fcf4be9ab8e
+sha256:7a3758978493134f158e9c855f5788a5
 {
   "results": [
     {

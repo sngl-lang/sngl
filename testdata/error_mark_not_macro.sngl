@@ -23,6 +23,6 @@ func b() => 1
 #[notMark] // ERROR(check) "\"notMark\" is not a macro: it answers int"
 func c() => 1
 
-ui.window {
+ui.app {
     ui.text(value="a")
 }

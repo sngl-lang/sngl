@@ -24,7 +24,7 @@ func (c *checker) checkEffectChanges(pkg *ir.Package) {
 	}
 	for _, o := range ir.Owners(pkg) {
 		_ = ir.Walk(o.Stmts(), func(n ir.Node) error {
-			if inst, isNode := n.(*ir.NodeInst); isNode && inst.Component != nil && inst.Component.Builtin == ir.BuiltinEffect {
+			if inst, isNode := n.(*ir.NodeInst); isNode && inst.Component.In(pkg) != nil && inst.Component.In(pkg).Builtin == ir.BuiltinEffect {
 				c.checkEffectChangeHandlers(inst)
 			}
 			return nil

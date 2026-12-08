@@ -21,7 +21,7 @@ func collectUsedUnits(pkg *ir.Package) []*ir.UnitDef {
 	seen := map[*ir.UnitDef]bool{}
 	var out []*ir.UnitDef
 	add := func(t *ir.Type) {
-		ud := ir.UnitDeclOf(t)
+		ud := ir.UnitDeclOf(pkg, t)
 		if ud == nil || seen[ud] {
 			return
 		}

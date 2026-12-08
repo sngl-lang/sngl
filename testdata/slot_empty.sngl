@@ -54,6 +54,6 @@ func testTheAnswerFollowsTheContent(t Test, c main) {
     t.snapshot("shown")
 }
 
-window {
+app {
     main
 }

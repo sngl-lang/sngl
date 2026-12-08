@@ -10,19 +10,19 @@ import (
 // interpreter links every engine's driver into (sql_drivers.go). handled is
 // false for any other call.
 func (env *Env) evalSQLCall(call *ir.Call) (any, bool, error) {
-	if call == nil || !ir.IsSQL(call.Func) {
+	if call == nil || !ir.IsSQL(call.Func.Raw) {
 		return nil, false, nil
 	}
 	values, err := env.evalCallArgs(call.Args)
 	if err != nil {
 		return nil, true, err
 	}
-	args, err := env.boundArgValues(call.Func, call.Args, values)
+	args, err := env.boundArgValues(call.Func.Raw, call.Args, values)
 	if err != nil {
 		return nil, true, err
 	}
 	arg := func(name string) any {
-		for i, p := range call.Func.Params {
+		for i, p := range call.Func.Raw.Params {
 			if p.Name == name && i < len(args) {
 				return args[i]
 			}
@@ -42,7 +42,7 @@ func (env *Env) evalSQLCall(call *ir.Call) (any, bool, error) {
 	rt := env.boundType(call.Type)
 	ctx := snglasync.Context(heldID(arg("life")))
 	engine := str("engine")
-	if call.Func.Intrinsic == ir.SQLQueryIntrinsic {
+	if call.Func.Raw.Intrinsic == ir.SQLQueryIntrinsic {
 		rows, f := snglsql.Query(ctx, engine, str("source"), str("text"), str("args"), strs("argKinds"), strs("columns"), strs("kinds"))
 		if f != nil {
 			return sqlFailed(rt, f), true, nil

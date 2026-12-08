@@ -1,8 +1,8 @@
 import . "sngl:ui"
 
-context #theme("light")
+component var theme = "light"
 
-window #home(title="Home") {
+app(title="Home") {
     text(value="x", @click {
         theme = "dark" // ERROR(check) "cannot assign to context \"theme\""
     })

@@ -123,9 +123,9 @@ func lowerTestBody(irPkg *ir.Package, fn *ir.Func, methodFields map[string]bool,
 	for _, p := range fn.Params {
 		ctx = ctx.WithLocal(p.Name)
 	}
-	block, fields := codegen.LowerRefNullTests(codegen.LowerInstanceReads(windowOwnReads(fn.Block), irPkg), ctx.MethodFields)
+	block, fields := codegen.LowerRefNullTests(codegen.LowerInstanceReads(windowOwnReads(irPkg, fn.Block), irPkg), ctx.MethodFields)
 	ctx.MethodFields = fields
-	return lowerTestStmts(block, NewIRContext(ctx))
+	return lowerTestStmts(irPkg, block, NewIRContext(ctx))
 }
 
 // windowOwnBindings binds, in the test module, each of the page's funcs named
@@ -154,14 +154,14 @@ func windowOwnBindings(pkg *ir.Package) string {
 // windowOwnReads is stmts with each read of a package const named like a
 // property of the browser's window read off window.__snglOwn, where the page
 // puts it as it boots (ExposeLine).
-func windowOwnReads(stmts []ir.Stmt) []ir.Stmt {
+func windowOwnReads(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	out := ir.CloneStmtsSharingDecls(stmts)
 	_ = ir.Rewrite(out, func(n ir.Node) (ir.Node, error) {
 		id, ok := n.(*ir.Ident)
 		if !ok {
 			return n, nil
 		}
-		if v, ok := id.Sym.(*ir.Var); ok && v.IsConst && WindowOwn[id.Name] {
+		if v, ok := id.Sym.In(pkg).(*ir.Var); ok && v.IsConst && WindowOwn[id.Name] {
 			own := &ir.Ident{Name: "window.__snglOwn", Synthesized: true}
 			return &ir.Select{Type: id.Type, Operand: own, Field: id.Name}, nil
 		}
@@ -170,10 +170,10 @@ func windowOwnReads(stmts []ir.Stmt) []ir.Stmt {
 	return out
 }
 
-func lowerTestStmts(stmts []ir.Stmt, jc *JsIRContext) []string {
+func lowerTestStmts(pkg *ir.Package, stmts []ir.Stmt, jc *JsIRContext) []string {
 	var out []string
 	for _, s := range stmts {
-		out = append(out, lowerTestStmt(s, jc)...)
+		out = append(out, lowerTestStmt(pkg, s, jc)...)
 	}
 	return out
 }
@@ -181,14 +181,14 @@ func lowerTestStmts(stmts []ir.Stmt, jc *JsIRContext) []string {
 // lowerTestStmt keeps a test's own statements -- an assertion, a snapshot, a
 // trigger -- recognized inside an `if`, which is where a trigger on a node
 // that may not be rendered is written.
-func lowerTestStmt(s ir.Stmt, jc *JsIRContext) []string {
+func lowerTestStmt(pkg *ir.Package, s ir.Stmt, jc *JsIRContext) []string {
 	if recv, _, ok := codegen.TestMount(s); ok {
 		return []string{mountLine(recv)}
 	}
-	if line, ok := lowerTestAssert(s, jc); ok {
+	if line, ok := lowerTestAssert(pkg, s, jc); ok {
 		return []string{line}
 	}
-	if line, ok := lowerTestSnapshot(s, jc); ok {
+	if line, ok := lowerTestSnapshot(pkg, s, jc); ok {
 		return []string{line}
 	}
 	if line, ok := lowerTestWait(s, jc); ok {
@@ -197,7 +197,7 @@ func lowerTestStmt(s ir.Stmt, jc *JsIRContext) []string {
 	if line, ok := lowerEventTrigger(s, jc); ok {
 		return []string{line}
 	}
-	if name, ok := testSetContext(s); ok {
+	if name, ok := testSetContext(pkg, s); ok {
 		// The page's state holds a context its body reads, which the mount
 		// reads and a later write moves; passContext passed the value to
 		// every call after it too.
@@ -205,17 +205,17 @@ func lowerTestStmt(s ir.Stmt, jc *JsIRContext) []string {
 		if !codegen.StateFieldNames(jc.Ctx.Pkg)[field] {
 			return []string{fmt.Sprintf("// t.setContext(%s, ...)", name)}
 		}
-		_, val, _ := codegen.TestSetContext(s.(*ir.CallStmt).Call)
-		return []string{fmt.Sprintf("%s.%s = %s;", jc.Ctx.StateReceiver, field, jc.EvalExpr(deferFuncRefs(val)))}
+		_, val, _ := codegen.TestSetContext(pkg, s.(*ir.CallStmt).Call)
+		return []string{fmt.Sprintf("%s.%s = %s;", jc.Ctx.StateReceiver, field, jc.EvalExpr(deferFuncRefs(pkg, val)))}
 	}
 	if n, ok := s.(*ir.If); ok {
 		out := []string{jc.IfHead(n, jc.EvalExpr(n.Cond))}
-		for _, l := range lowerTestStmts(n.Body, jc) {
+		for _, l := range lowerTestStmts(pkg, n.Body, jc) {
 			out = append(out, "\t"+l)
 		}
 		if len(n.Else) > 0 {
 			out = append(out, "} else {")
-			for _, l := range lowerTestStmts(n.Else, jc) {
+			for _, l := range lowerTestStmts(pkg, n.Else, jc) {
 				out = append(out, "\t"+l)
 			}
 		}
@@ -231,7 +231,7 @@ func lowerTestStmt(s ir.Stmt, jc *JsIRContext) []string {
 			body = body.WithLocal(n.Value)
 		}
 		out := []string{jc.ForHead(n, iter)}
-		for _, l := range lowerTestStmts(n.Body, body) {
+		for _, l := range lowerTestStmts(pkg, n.Body, body) {
 			out = append(out, "\t"+l)
 		}
 		return append(out, "}")
@@ -246,12 +246,12 @@ func lowerTestStmt(s ir.Stmt, jc *JsIRContext) []string {
 	return lines
 }
 
-func testSetContext(s ir.Stmt) (string, bool) {
+func testSetContext(pkg *ir.Package, s ir.Stmt) (string, bool) {
 	cs, ok := s.(*ir.CallStmt)
 	if !ok {
 		return "", false
 	}
-	name, _, ok := codegen.TestSetContext(cs.Call)
+	name, _, ok := codegen.TestSetContext(pkg, cs.Call)
 	return name, ok
 }
 
@@ -260,9 +260,9 @@ func testSetContext(s ir.Stmt) (string, bool) {
 // JSON-RPC test report: an assert through assertTrue(b, msg), a must through
 // fatal, which stops the test. Mirrors lowerTestAssert in the Go/Kotlin
 // testlowers.
-func lowerTestAssert(s ir.Stmt, jc *JsIRContext) (string, bool) {
+func lowerTestAssert(pkg *ir.Package, s ir.Stmt, jc *JsIRContext) (string, bool) {
 	cs, ok := s.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func == nil || len(cs.Call.Args) != 2 {
+	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || len(cs.Call.Args) != 2 {
 		return "", false
 	}
 	switch {
@@ -282,9 +282,9 @@ func lowerTestAssert(s ir.Stmt, jc *JsIRContext) (string, bool) {
 // agent dispatcher fires testEnd before the driver sees the
 // snapshotAssert request — test passes trivially, golden is never
 // written.
-func lowerTestSnapshot(s ir.Stmt, jc *JsIRContext) (string, bool) {
+func lowerTestSnapshot(pkg *ir.Package, s ir.Stmt, jc *JsIRContext) (string, bool) {
 	cs, ok := s.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func == nil {
+	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil {
 		return "", false
 	}
 	if !ir.IsTestCall(cs.Call, ir.TestSnapshotID) {
@@ -374,22 +374,22 @@ func mountLine(recv string) string {
 // page's functions are on window only once it has: a lambda looks its
 // function up when the page calls it -- sngl:http's `_closed`, which a test
 // starts with as its answer.
-func deferFuncRefs(e ir.Expr) ir.Expr {
+func deferFuncRefs(pkg *ir.Package, e ir.Expr) ir.Expr {
 	out, _ := ir.RewriteExpr(ir.CloneExprSharingDecls(e), func(n ir.Node) (ir.Node, error) {
 		switch x := n.(type) {
 		case *ir.Call:
 			return n, ir.SkipDir
 		case *ir.Ident:
-			fn, ok := x.Sym.(*ir.Func)
+			fn, ok := x.Sym.In(pkg).(*ir.Func)
 			if !ok || fn.IsMethod() {
 				return n, nil
 			}
 			wrapper := &ir.Func{Return: fn.Return}
-			call := &ir.Call{Type: fn.Return, Func: fn}
+			call := &ir.Call{Type: fn.Return, Func: ir.RefTo(fn)}
 			for i, p := range fn.Params {
 				np := &ir.Param{Name: fmt.Sprintf("__a%d", i), Type: p.Type}
 				wrapper.Params = append(wrapper.Params, np)
-				call.Args = append(call.Args, ir.CallArg{Name: p.Name, Value: &ir.Ident{Name: np.Name, Type: np.Type, Sym: np}})
+				call.Args = append(call.Args, ir.CallArg{Name: p.Name, Value: &ir.Ident{Name: np.Name, Type: np.Type, Sym: ir.SymRef(np)}})
 			}
 			wrapper.Block = []ir.Stmt{&ir.Return{Value: call}}
 			return &ir.Lambda{Type: x.Type, Func: wrapper}, nil

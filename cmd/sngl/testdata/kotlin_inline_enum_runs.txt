@@ -8,10 +8,12 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=android --opt testRunner=robolectric app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -40,8 +42,16 @@ func testInlineEnums(t test.Test, c panel) {
     t.assert(c.modes.value == "dark dark")
 }
 
-ui.window {
+ui.app {
     panel
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            panel
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/panel/1 --
 sha256:fe8303f7ce4472f7bd3c41cbe5ddc2c8
@@ -54,7 +64,7 @@ sha256:fe8303f7ce4472f7bd3c41cbe5ddc2c8
   ]
 }
 -- testrun/gtk4/c/app.sngl/panel/1 --
-sha256:46f72878f84158aea5294ed8f5568c5f
+sha256:05a80c52c15fc092cec3920b61c655ab
 {
   "results": [
     {

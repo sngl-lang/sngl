@@ -41,5 +41,5 @@ func testSiblingSubtests(t Test, c nested) {
     })
 }
 
-window {
+app {
 }

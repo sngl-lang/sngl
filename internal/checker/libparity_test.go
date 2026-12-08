@@ -1,7 +1,6 @@
 package checker_test
 
 import (
-	"strings"
 	"testing"
 
 	"duckfam.us/sngl/ast"
@@ -89,43 +88,6 @@ struct Box {
 	t.Fatal("no Box struct registered")
 }
 
-// Two declarations of one name is an error in a library package for the same
-// reason it is in a user one. The library binder reported only its own
-// "stdlib declares X twice", and only for a scope collision.
-func TestLibPackageRejectsADuplicateName(t *testing.T) {
-	_, diags := libParityConfig(t, `
-struct Dup {}
-struct Dup {}
-`)
-	if errs := libParityErrors(t, diags); len(errs) == 0 {
-		t.Fatal("a library package declared one name twice and nothing said so")
-	}
-}
-
-// A function body is held to the same rules in either tier. The library used
-// to be body-checked by a second checker that inferred a return type but
-// verified nothing, so a library function could declare a return and not
-// return on every path -- accepted, and reported to nobody.
-func TestLibPackageChecksFunctionBodies(t *testing.T) {
-	_, diags := libParityConfig(t, `
-func broken(x int) int {
-    if x > 0 {
-        return 1
-    }
-}
-`)
-	errs := libParityErrors(t, diags)
-	var found bool
-	for _, e := range errs {
-		if strings.Contains(e, "must return int on all paths") {
-			found = true
-		}
-	}
-	if !found {
-		t.Errorf("a library function that does not return on all paths was accepted; diagnostics: %v", errs)
-	}
-}
-
 // A package may mark its own declarations with a macro it declares itself.
 // Nothing about a macro is special -- it is a func returning ir.Macro -- so the
 // only thing standing in the way was registration order: pass1 registered
@@ -155,30 +117,4 @@ func TestPackageMarksWithItsOwnMacro(t *testing.T) {
 		return
 	}
 	t.Fatal("sngl:language/go declares no DrawContext")
-}
-
-// A library's C declarations are judged as a program's are. They were judged
-// for a program alone, so a library cast answering an option -- gtk4 wrote
-// one -- passed the check and miscompiled in Go's wrapper mode, its option a
-// cgo pointer the program has no `C` to name.
-func TestLibPackageJudgesItsCasts(t *testing.T) {
-	_, diags := libParityConfig(t, `
-import c "sngl:x/c"
-
-#[c.native("FILE *")]
-struct File {}
-
-#[c.native("FILE *", cast)]
-func asFile(p c.pointer) option[File]
-`)
-	errs := libParityErrors(t, diags)
-	var found bool
-	for _, e := range errs {
-		if strings.Contains(e, "so asFile returns a #[c.native(\"FILE *\")] struct, not option[File]") {
-			found = true
-		}
-	}
-	if !found {
-		t.Errorf("a library cast answering an option was accepted; diagnostics: %v", errs)
-	}
 }

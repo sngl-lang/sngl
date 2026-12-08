@@ -5,7 +5,7 @@
 // among them. Qualified, each had passed the check and reached a backend as
 // a call of nothing.
 import api "sngl:platform/win32/api"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import ui "sngl:ui"
 
 c.link(include="things.h")

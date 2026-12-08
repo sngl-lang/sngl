@@ -4,6 +4,6 @@ component main node {
     //@ complete("", "var", "const")
 }
 
-window {
+app {
     main
 }

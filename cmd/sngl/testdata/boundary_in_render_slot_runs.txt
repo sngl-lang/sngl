@@ -37,8 +37,6 @@ grep '<span>o1</span><span>content</span><span>o2</span>' direct.sngl.snapshots/
 import . "sngl:ui"
 import . "sngl:test"
 
-output { none { html } }
-
 component Panel(content ...component node) node {
     vbox {
         content
@@ -111,7 +109,7 @@ func testInInstance(t Test, c inInstance) {
     t.snapshot("instance")
 }
 
-window {
+app {
     underIf
     inSlot
     inInstance
@@ -119,8 +117,6 @@ window {
 -- failed.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output { none { html } }
 
 component Field(label string) node {
     var msg = ""
@@ -155,14 +151,12 @@ func testFailed(t Test, c main) {
     t.snapshot("failed")
 }
 
-window {
+app {
     main
 }
 -- direct.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output { none { html } }
 
 component main node {
     var show = true
@@ -201,7 +195,7 @@ func testDirect(t Test, c main) {
     t.snapshot("direct")
 }
 
-window {
+app {
     main
 }
 -- testrun/html/none/app.sngl/inInstance/1 --

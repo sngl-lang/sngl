@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/codegen/lang/golang"
 	"duckfam.us/sngl/ir"
 )
@@ -98,7 +99,7 @@ func TestExpandWidgetTemplate(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			gc := golang.NewIRContext(nil)
+			gc := golang.NewIRContext(codegen.NewExprCtx(nil))
 			got := expandWidgetTemplate(gc, tt.tmpl, litNode(tt.props), tt.field)
 			if got != tt.want {
 				t.Errorf("expandWidgetTemplate(%q) = %q, want %q", tt.tmpl, got, tt.want)
@@ -114,19 +115,19 @@ func TestExpandWidgetTemplateRegistersImport(t *testing.T) {
 		return slices.Contains(gc.Imports(), tuiImportPath)
 	}
 
-	gc := golang.NewIRContext(nil)
+	gc := golang.NewIRContext(codegen.NewExprCtx(nil))
 	expandWidgetTemplate(gc, "textinput.New()", litNode(nil), "f")
 	if hasTUI(gc) {
 		t.Errorf("no-token template should not require tui import")
 	}
 
-	gc = golang.NewIRContext(nil)
+	gc = golang.NewIRContext(codegen.NewExprCtx(nil))
 	expandWidgetTemplate(gc, "${items|listItems}", litNode(map[string]string{"items": "m.xs"}), "f")
 	if !hasTUI(gc) {
 		t.Errorf("converter token should require tui import %q", tuiImportPath)
 	}
 
-	gc = golang.NewIRContext(nil)
+	gc = golang.NewIRContext(codegen.NewExprCtx(nil))
 	expandWidgetTemplate(gc, ".SetWidth(${w})", litNode(nil), "f")
 	if !hasTUI(gc) {
 		t.Errorf("${w} token should require tui import %q", tuiImportPath)

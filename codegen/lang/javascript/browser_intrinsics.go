@@ -14,7 +14,7 @@ import (
 // answer.
 func init() {
 	reg := func(id string, fn func(el string, rest []string) string) {
-		codegen.RegisterIntrinsic(langJS, id, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+		codegen.RegisterIntrinsic(langJS, id, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 			rest := make([]string, len(args)-1)
 			for i, a := range args[1:] {
 				rest[i] = tr(a)
@@ -31,7 +31,7 @@ func init() {
 	reg("browser.style", func(el string, a []string) string {
 		return fmt.Sprintf("getComputedStyle(%s).getPropertyValue(%s)", el, a[0])
 	})
-	codegen.RegisterIntrinsic(langJS, "browser.count", func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langJS, "browser.count", func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return fmt.Sprintf("document.querySelectorAll(%q).length", domSelector(args[0])), nil
 	})
 	reg("browser.markup", func(el string, _ []string) string {

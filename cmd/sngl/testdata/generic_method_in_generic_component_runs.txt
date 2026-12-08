@@ -8,19 +8,19 @@
 sngl test --platform=none app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -54,7 +54,7 @@ func testAMethodOfAGenericStructWritesThroughTheProp(t test.Test, c page) {
     t.assert(tally.counts["a"] == 1)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -68,7 +68,7 @@ sha256:e72d43e5c5b2feeef07dfe91c73b226f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:f6dfbd35b9fa9b7469299b92cef44e21
+sha256:eda7e2a9bc029e8e0b626f8a85811528
 {
   "results": [
     {
@@ -88,7 +88,7 @@ sha256:79c023655f3a30a52ce170571f60ea76
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:05990aaf70fd88ee2c519ba23217ec43
+sha256:0a1b465b0e27200ffcf62eb6fbf80956
 {
   "results": [
     {
@@ -98,7 +98,7 @@ sha256:05990aaf70fd88ee2c519ba23217ec43
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:0b45b05ecd6bb8f1b49ca041038adb10
+sha256:e3510ffdc3125d0975d7c2cd73cc259b
 {
   "results": [
     {

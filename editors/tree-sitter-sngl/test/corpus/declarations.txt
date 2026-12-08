@@ -443,23 +443,6 @@ func list[T].second[html.platform](this list[T]) {
     (statement_block)))
 
 ================
-A context states its type in brackets
-================
-
-context[option[User]] #who(null)
-
----
-
-(source_file
-  (visual_node
-    (identifier)
-    (index_expression
-      (identifier)
-      (identifier))
-    (element_ref)
-    (identifier)))
-
-================
 A mark on a declaration
 ================
 

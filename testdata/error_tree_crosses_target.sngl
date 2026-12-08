@@ -21,6 +21,6 @@ component bare() { // ERROR(check) "component bare: the body names no family, so
     ui.text(value="bare")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     c()
 }

@@ -4,23 +4,14 @@ taking one reads what the function reads: `adapter` takes `where` under the
 provider's value, not the default. The component
 taking the value used to be no reader of the context at all -- only a call
 counted -- so it was handed no value and bound the default.
+
+targets fyne html android
+
 -- app.sngl --
 import . "sngl:test"
 import . "sngl:ui"
 
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-}
-
-context #server("default")
+component var server = "default"
 
 func where(n int) string {
     return "{server} {n}"
@@ -56,7 +47,7 @@ func testValueReadsTheDefault(t Test, c plain) {
     t.assert(c.a.got == "default 1")
 }
 
-window {
+app {
     provided
     plain
 }

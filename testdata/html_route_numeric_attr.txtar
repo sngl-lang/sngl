@@ -6,26 +6,32 @@ the server render had nothing to write and aborted the build.
 Both paths on one program, so a divergence shows here as a difference between
 the two goldens rather than as a pass in one mode and a failure in the other.
 The script fixture this replaces needed two copies of the program to say that,
-one per output block; an archive declares both targets from the one source.
+one per target; an archive declares both targets from the one source.
+
+targets html
 
 -- app.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import . "sngl:ui"
 import "sngl:platform/html"
 
-output {
-    go {
-        html
-    }
-    none {
-        html
-    }
-}
-
-window {
+app {
     var n string = ""
 
     textarea(:value=n, rows=4)
     html.img(src="a.png", width="100", height="50") {}
+}
+
+go.main {
+    html.server {
+        window {
+            var n string = ""
+
+            textarea(:value=n, rows=4)
+            html.img(src="a.png", width="100", height="50") {}
+        }
+    }
 }
 -- out/go/html/server.go --
 package main

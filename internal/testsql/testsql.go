@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	_ "github.com/go-sql-driver/mysql"
@@ -175,12 +176,33 @@ func Stop() {
 			s.db.Close()
 		}
 		if s.cmd != nil && s.cmd.Process != nil {
-			s.cmd.Process.Kill()
-			s.cmd.Wait()
+			s.shutdown()
 		}
 		if s.dir != "" {
 			os.RemoveAll(s.dir)
 		}
 	}
 	servers = map[string]*server{}
+}
+
+// shutdown asks the server to stop, and kills it only when it has not within
+// ten seconds. A killed PostgreSQL leaves its shared memory segments in
+// /dev/shm, which a container holds 64MB of: a run's leak was a megabyte, and
+// when they filled it the next run's initdb failed for no space left on
+// device.
+func (s *server) shutdown() {
+	done := make(chan struct{})
+	go func() {
+		s.cmd.Wait()
+		close(done)
+	}()
+	if s.cmd.Process.Signal(syscall.SIGTERM) == nil {
+		select {
+		case <-done:
+			return
+		case <-time.After(10 * time.Second):
+		}
+	}
+	s.cmd.Process.Kill()
+	<-done
 }

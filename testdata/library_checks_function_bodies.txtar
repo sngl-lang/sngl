@@ -1,0 +1,15 @@
+A function body is held to the same rules in either tier. The library used to
+be body-checked by a second checker that inferred a return type and verified
+nothing, so a library function could declare a return and not return on every
+path.
+
+error broken.sngl:1 "must return int on all paths"
+
+-- app.sngl --
+import stub "sngl:stub"
+-- sngl/stub/broken.sngl --
+func broken(x int) int {
+    if x > 0 {
+        return 1
+    }
+}

@@ -15,7 +15,7 @@ sngl test --platform=none app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -30,18 +30,6 @@ stdout 'PASS'
 -- app.sngl --
 import . "sngl:test"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
 
 enum Mood { happy, sad }
 
@@ -110,7 +98,7 @@ func testLibraryEnumInAField(t Test, c main) {
     t.assert(c.field == "lighter")
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -144,7 +132,7 @@ sha256:7ab18458a80d30047c2267606b8db320
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:e3c1e69cf70364930969e4b9c06b75cc
+sha256:1bd4c97fe9b4c234697e99aab6d0b617
 {
   "results": [
     {

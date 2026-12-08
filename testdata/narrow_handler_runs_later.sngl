@@ -26,6 +26,6 @@ func testAHandlerLeavesTheTest(t test.Test, c page) {
     t.assert(chosen == null && c.name == null)
 }
 
-ui.window {
+ui.app {
     page
 }

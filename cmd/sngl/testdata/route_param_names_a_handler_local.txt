@@ -16,7 +16,7 @@
 # This has to compile, not parse: a redeclaration is valid Go syntax, so
 # `format.Source` accepted it and `sngl generate` exited 0.
 
-sngl generate --lang go --platform html -o out app.sngl
+sngl generate -o out app.sngl
 
 gobuild ./...
 
@@ -38,6 +38,7 @@ package srv
 func Bump(n int) int { return n + 1 }
 
 -- app.sngl --
+import go "sngl:language/go"
 import . "sngl:ui"
 import nav "sngl:ui/nav"
 import "go:paramname/srv"
@@ -50,16 +51,20 @@ struct PageParams {
 
 var hits = 0
 
-window(title=pages.current.title) {
-    nav.stack #pages {
-        nav.page #page(href=`/p/{id}/{s}`, title="t", params=PageParams{}) {
-            component content(v) {
-                html.button(innerText="go", @click { hits = srv.Bump(hits) })
-                html.span(innerText="{v.id}{v.s}{hits}")
+go.main #server {
+    html.server {
+        window(title=pages.current.title) {
+            nav.stack #pages {
+                nav.page #page(href=`/p/{id}/{s}`, title="t", params=PageParams{}) {
+                    component content(v) {
+                        html.button(innerText="go", @click { hits = srv.Bump(hits) })
+                        html.span(innerText="{v.id}{v.s}{hits}")
+                    }
+                }
             }
         }
     }
 }
 -- testrun/gobuild/.../1 --
-sha256:069b17afadd2bcddcb73060568c2fe96
+sha256:d1cf1563dba34789011ffb86e878536d
 {}

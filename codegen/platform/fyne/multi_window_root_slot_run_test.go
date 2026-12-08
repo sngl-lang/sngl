@@ -5,6 +5,8 @@ import "testing"
 // multiWindowRootSlotSrc has two windows, each with a loop at the top of its
 // body between static siblings.
 const multiWindowRootSlotSrc = `
+import go "sngl:language/go"
+import fyne "sngl:platform/fyne"
 import ui "sngl:ui"
 
 component Row(label string) ui.node {
@@ -15,25 +17,33 @@ component Row(label string) ui.node {
 var items = ["a", "b"]
 var notes = ["x"]
 
-ui.window #one(title="One") {
-    ui.text(value="one head")
-    for var it = items {
-        Row(label=it)
+component shell ui.surface {
+    ui.window #one(title="One") {
+        ui.text(value="one head")
+        for var it = items {
+            Row(label=it)
+        }
+        ui.text(value="one foot")
+        ui.button #more(text="more", @click {
+            items.push("c")
+            notes.push("z")
+        })
     }
-    ui.text(value="one foot")
-    ui.button #more(text="more", @click {
-        items.push("c")
-        notes.push("z")
-    })
+
+    ui.window #two(title="Two") {
+        ui.text(value="two head")
+        for var it = notes {
+            ui.text(value=it)
+        }
+        ui.text(value="two foot")
+        ui.button #note(text="note", @click { notes.push("y") })
+    }
 }
 
-ui.window #two(title="Two") {
-    ui.text(value="two head")
-    for var it = notes {
-        ui.text(value=it)
+go.library #lib(package="ui") {
+    fyne.app {
+        shell
     }
-    ui.text(value="two foot")
-    ui.button #note(text="note", @click { notes.push("y") })
 }
 `
 

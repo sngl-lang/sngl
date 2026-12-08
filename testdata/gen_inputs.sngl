@@ -15,6 +15,6 @@ cache.inputs {
     cache.entry(producer="go.deps", params=["/src/app", "example.com/docs"], sha256="2c26b46b68ffc68f")
 }
 
-ui.window #home(title="Home") {
+ui.app(title="Home") {
     ui.text(value="hi")
 }

@@ -26,7 +26,7 @@ import (
 //
 // Keyed by the copy's identity (CopyIdentity), so a list the program reorders
 // keeps each cell with its element; by position where the loop has none.
-func perCopyCells(at string, body []ir.Stmt, vars []*ir.Var, funcs []*ir.Func, loops []*ir.For, rec *loopRecorders) ([]ir.Stmt, error) {
+func perCopyCells(pkg *ir.Package, at string, body []ir.Stmt, vars []*ir.Var, funcs []*ir.Func, loops []*ir.For, rec *loopRecorders) ([]ir.Stmt, error) {
 	cells := map[*ir.Var]ir.Expr{}
 	for _, v := range vars {
 		init := v.Init
@@ -40,28 +40,28 @@ func perCopyCells(at string, body []ir.Stmt, vars []*ir.Var, funcs []*ir.Func, l
 		v.Init = &ir.MapLitIR{Type: v.Type}
 	}
 
-	through := nodeMethods(body)
-	keyed := cellFuncs(funcs, cells, through)
+	through := nodeMethods(rec.pkg, body)
+	keyed := cellFuncs(rec.pkg, funcs, cells, through)
 	temps := new(int)
 	for fn, param := range keyed {
 		if through[fn] != nil {
 			continue
 		}
 		fn.Params = append(fn.Params, param)
-		fn.Block = rewriteCells(fn.Block, cells, keyed, temps, func() ir.Expr { return paramIdent(param) })
+		fn.Block = rewriteCells(rec.pkg, fn.Block, cells, keyed, temps, func() ir.Expr { return paramIdent(param) })
 	}
-	restore, err := keyEffectsByCopy(at, body, cells, keyed, temps, loops, rec)
+	restore, err := keyEffectsByCopy(pkg, at, body, cells, keyed, temps, loops, rec)
 	if err != nil {
 		return nil, err
 	}
 	body = rec.insert(body)
-	body = rewriteCells(body, cells, keyed, temps, func() ir.Expr { return CopyIdentity(loops) })
+	body = rewriteCells(rec.pkg, body, cells, keyed, temps, func() ir.Expr { return CopyIdentity(loops) })
 	restore()
-	passLoopVars(body, funcs, loops)
+	passLoopVars(rec.pkg, body, funcs, loops)
 	seen := map[string]bool{}
-	uniqueCellTemps(body, seen)
+	uniqueCellTemps(rec.pkg, body, seen)
 	for _, fn := range funcs {
-		uniqueCellTemps(fn.Block, seen)
+		uniqueCellTemps(rec.pkg, fn.Block, seen)
 	}
 	return body, nil
 }
@@ -72,7 +72,7 @@ func perCopyCells(at string, body []ir.Stmt, vars []*ir.Var, funcs []*ir.Func, l
 // async.query's `pending = true` and `pending = false`, writing the cell of
 // the wrapper holding its unbound props -- so two copies declared one name,
 // which the fold splicing each `if true` into its list made one scope.
-func uniqueCellTemps(stmts []ir.Stmt, seen map[string]bool) {
+func uniqueCellTemps(pkg *ir.Package, stmts []ir.Stmt, seen map[string]bool) {
 	_ = ir.Walk(stmts, func(nd ir.Node) error {
 		w, ok := nd.(*ir.If)
 		if !ok || len(w.Body) == 0 {
@@ -99,8 +99,8 @@ func uniqueCellTemps(stmts []ir.Stmt, seen map[string]bool) {
 		fresh := &ir.Var{Name: name, Type: old.Type, Synthesized: true}
 		lv.Name, lv.Sym = name, fresh
 		_ = ir.Rewrite(w.Body[1:], func(n ir.Node) (ir.Node, error) {
-			if id, ok := n.(*ir.Ident); ok && id.Sym == ir.Symbol(old) {
-				return &ir.Ident{Name: name, Type: id.Type, Sym: fresh, Synthesized: true}, nil
+			if id, ok := n.(*ir.Ident); ok && id.Sym.In(pkg) == ir.Symbol(old) {
+				return &ir.Ident{Name: name, Type: id.Type, Sym: ir.SymRef(fresh), Synthesized: true}, nil
 			}
 			return n, nil
 		})
@@ -121,7 +121,7 @@ func uniqueCellTemps(stmts []ir.Stmt, seen map[string]bool) {
 // The handlers are rewritten here and held out of the body's rewrite, which
 // would otherwise route the cells it already routed a second time; restore
 // puts them back.
-func keyEffectsByCopy(at string, body []ir.Stmt, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func]*ir.Param, temps *int, loops []*ir.For, rec *loopRecorders) (restore func(), err error) {
+func keyEffectsByCopy(pkg *ir.Package, at string, body []ir.Stmt, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func]*ir.Param, temps *int, loops []*ir.For, rec *loopRecorders) (restore func(), err error) {
 	var held []func()
 	restore = func() {
 		for _, f := range held {
@@ -130,7 +130,7 @@ func keyEffectsByCopy(at string, body []ir.Stmt, cells map[*ir.Var]ir.Expr, keye
 	}
 	_ = ir.WalkStmts(body, func(s ir.Stmt) error {
 		n, ok := s.(*ir.NodeInst)
-		if !ok || !isEffectNode(n) || n.Enter || !handlersTouchCells(n, cells, keyed) && !handlersReadLoops(n, loops) {
+		if !ok || !isEffectNode(pkg, n) || n.Enter || !handlersTouchCells(rec.pkg, n, cells, keyed) && !handlersReadLoops(rec.pkg, n, loops) {
 			return nil
 		}
 		// Keyed by the copy already, by the splice of a component inside this
@@ -144,11 +144,11 @@ func keyEffectsByCopy(at string, body []ir.Stmt, cells map[*ir.Var]ir.Expr, keye
 					continue
 				}
 				local := copyKeyLocal(fn)
-				block := rewriteCells(fn.Block, cells, keyed, temps, func() ir.Expr { return CopyIdentity(loops) })
+				block := rewriteCells(rec.pkg, fn.Block, cells, keyed, temps, func() ir.Expr { return CopyIdentity(loops) })
 				keyOf := func() ir.Expr {
-					return &ir.Ident{Name: local.Name, Type: local.Type, Sym: local, Synthesized: true}
+					return &ir.Ident{Name: local.Name, Type: local.Type, Sym: ir.SymRef(local), Synthesized: true}
 				}
-				block = keyPartsFrom(block, loops, keyOf)
+				block = keyPartsFrom(rec.pkg, block, loops, keyOf)
 				block = rec.bind(n, n.Handlers[i].Name, block, loops, keyOf)
 				fn.Block = nil
 				held = append(held, func() { fn.Block = block })
@@ -172,7 +172,7 @@ func keyEffectsByCopy(at string, body []ir.Stmt, cells map[*ir.Var]ir.Expr, keye
 				{Name: ir.EffectOn, Type: on.ExprType()},
 			}}
 			keyType = pair.SymType()
-			key = &ir.StructLit{Type: keyType, Def: pair, Fields: []ir.FieldInit{
+			key = &ir.StructLit{Type: keyType, Def: ir.RefTo(pair), Fields: []ir.FieldInit{
 				{Name: "copy", Value: key},
 				{Name: ir.EffectOn, Value: on},
 			}}
@@ -197,7 +197,7 @@ func keyEffectsByCopy(at string, body []ir.Stmt, cells map[*ir.Var]ir.Expr, keye
 			local := func(name string, t *ir.Type, init ir.Expr) func() ir.Expr {
 				v := &ir.Var{Name: name, Type: t, Synthesized: true}
 				entry = append(entry, &ir.LocalVar{Name: name, Type: t, Init: init, Sym: v})
-				return func() ir.Expr { return &ir.Ident{Name: name, Type: t, Sym: v, Synthesized: true} }
+				return func() ir.Expr { return &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(v), Synthesized: true} }
 			}
 			var copyInit ir.Expr = paramIdent(param)
 			if on != nil {
@@ -213,12 +213,12 @@ func keyEffectsByCopy(at string, body []ir.Stmt, cells map[*ir.Var]ir.Expr, keye
 				}
 			}
 			h.Func.Params = []*ir.Param{param}
-			block := rewriteCells(h.Func.Block, cells, keyed, temps, func() ir.Expr { return CopyIdentity(loops) })
-			block = keyPartsFrom(block, loops, copyOf)
+			block := rewriteCells(rec.pkg, h.Func.Block, cells, keyed, temps, func() ir.Expr { return CopyIdentity(loops) })
+			block = keyPartsFrom(rec.pkg, block, loops, copyOf)
 			block = rec.bind(n, h.Name, block, loops, copyOf)
 			if was != nil {
 				block = newExprWalker(func(e ir.Expr) ir.Expr {
-					if id, ok := e.(*ir.Ident); ok && id.Sym == ir.Symbol(was) {
+					if id, ok := e.(*ir.Ident); ok && id.Sym.In(rec.pkg) == ir.Symbol(was) {
 						return onOf()
 					}
 					return e
@@ -242,9 +242,9 @@ func keyEffectsByCopy(at string, body []ir.Stmt, cells map[*ir.Var]ir.Expr, keye
 // made by, `rows[i].n`, the copy half adds nothing a write could change, so
 // the write reaches the copy through the cell the `on` half names: read as
 // one opaque struct, a write to one row ran every row's @update.
-func copyPairOn(key ir.Expr) ir.Expr {
+func copyPairOn(pkg *ir.Package, key ir.Expr) ir.Expr {
 	lit, ok := key.(*ir.StructLit)
-	if !ok || lit.Def == nil || !lit.Def.Anon || len(lit.Fields) != 2 || lit.Fields[0].Name != "copy" || lit.Fields[1].Name != ir.EffectOn {
+	if !ok || lit.Def.In(pkg) == nil || !lit.Def.In(pkg).Anon || len(lit.Fields) != 2 || lit.Fields[0].Name != "copy" || lit.Fields[1].Name != ir.EffectOn {
 		return nil
 	}
 	return lit.Fields[1].Value
@@ -281,7 +281,7 @@ func keyedByCopy(n *ir.NodeInst) bool {
 // component's included -- a handler its call site wrote reads that
 // component's cells by the loops around it, which are the outer of these.
 // An index read any other way is the program's, and passEffect says where.
-func keyPartsFrom(block []ir.Stmt, loops []*ir.For, key func() ir.Expr) []ir.Stmt {
+func keyPartsFrom(pkg *ir.Package, block []ir.Stmt, loops []*ir.For, key func() ir.Expr) []ir.Stmt {
 	part := map[*ir.LoopVar]int{}
 	for k, fs := range loops {
 		part[loopIndex(fs, k)] = k
@@ -295,7 +295,7 @@ func keyPartsFrom(block []ir.Stmt, loops []*ir.For, key func() ir.Expr) []ir.Stm
 		if !ok {
 			return nd, nil
 		}
-		lv, ok := id.Sym.(*ir.LoopVar)
+		lv, ok := id.Sym.In(pkg).(*ir.LoopVar)
 		if !ok {
 			return nd, nil
 		}
@@ -309,7 +309,7 @@ func keyPartsFrom(block []ir.Stmt, loops []*ir.For, key func() ir.Expr) []ir.Stm
 		parts := ir.ListOf(ir.TypString)
 		split := &ir.Call{
 			Type: parts,
-			Func: ir.IntrinsicMethod("split", "string.split", ir.TypString, parts),
+			Func: ir.RefTo(ir.IntrinsicMethod("split", "string.split", ir.TypString, parts)),
 			Args: []ir.CallArg{{Value: key()}, {Value: stringLit("/")}},
 		}
 		return &ir.Index{Type: ir.TypString, Operand: split, Idx: intLiteralLit(k)}, nil
@@ -356,15 +356,15 @@ type loopRecord struct {
 // there (loopVarsFrom); an @unmount reads what n's recorder stored.
 func (rec *loopRecorders) bind(n *ir.NodeInst, event string, block []ir.Stmt, loops []*ir.For, key func() ir.Expr) []ir.Stmt {
 	if event != ir.EffectUnmount {
-		return loopVarsFrom(block, loops, key)
+		return loopVarsFrom(rec.pkg, block, loops, key)
 	}
-	if len(loopVarsRead(block, loops)) == 0 {
+	if len(loopVarsRead(rec.pkg, block, loops)) == 0 {
 		return block
 	}
 	r := rec.record(n, loops)
 	locals := map[string]*ir.Var{}
 	var binds []ir.Stmt
-	block = replaceCopyReads(block, loops, func(k string, e ir.Expr) ir.Expr {
+	block = replaceCopyReads(rec.pkg, block, loops, func(k string, e ir.Expr) ir.Expr {
 		v := locals[k]
 		if v == nil {
 			i := slices.Index(r.reads, k)
@@ -374,7 +374,7 @@ func (rec *loopRecorders) bind(n *ir.NodeInst, event string, block []ir.Stmt, lo
 			binds = append(binds, &ir.LocalVar{Name: v.Name, Type: t, Sym: v, Init: &ir.Select{Type: t, Operand: stored, Field: fmt.Sprintf("v%d", i)}})
 			locals[k] = v
 		}
-		return &ir.Ident{Name: v.Name, Type: v.Type, Sym: v, Synthesized: true}
+		return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true}
 	})
 	at := 0
 	for i, st := range block {
@@ -398,7 +398,7 @@ func (rec *loopRecorders) record(n *ir.NodeInst, loops []*ir.For) *loopRecord {
 		if h.Func == nil || h.Name != ir.EffectUnmount {
 			continue
 		}
-		replaceCopyReads(deepCloneStmts(h.Func.Block), loops, func(k string, e ir.Expr) ir.Expr {
+		replaceCopyReads(rec.pkg, deepCloneStmts(h.Func.Block), loops, func(k string, e ir.Expr) ir.Expr {
 			if !slices.Contains(r.reads, k) {
 				name := fmt.Sprintf("v%d", len(r.reads))
 				r.reads = append(r.reads, k)
@@ -412,8 +412,8 @@ func (rec *loopRecorders) record(n *ir.NodeInst, loops []*ir.For) *loopRecord {
 	cellType := ir.MapOf(ir.TypString, r.key)
 	r.cell = &ir.Var{Name: rec.name("__copied"), Type: cellType, Init: &ir.MapLitIR{Type: cellType}, Synthesized: true}
 	param := &ir.Param{Name: "__rendered", Type: r.key}
-	recorder := &ir.NodeInst{Name: n.Name, Component: rec.effect, Props: []ir.Arg{
-		{Name: ir.EffectOn, Value: &ir.StructLit{Type: r.key, Def: def, Fields: inits}},
+	recorder := &ir.NodeInst{Name: n.Name, Component: ir.RefTo(rec.effect), Props: []ir.Arg{
+		{Name: ir.EffectOn, Value: &ir.StructLit{Type: r.key, Def: ir.RefTo(def), Fields: inits}},
 	}, Handlers: []ir.EventHandler{{Name: ir.EffectMount, Func: &ir.Func{Pkg: rec.pkg, Params: []*ir.Param{param}, Block: []ir.Stmt{
 		&ir.Assign{
 			Target: &ir.Index{Type: r.key, Operand: cellIdent(r.cell), Idx: &ir.Select{Type: ir.TypString, Operand: paramIdent(param), Field: "copy"}},
@@ -452,7 +452,7 @@ func (rec *loopRecorders) insert(body []ir.Stmt) []ir.Stmt {
 // variable, with a loop variable somewhere in it -- and puts what with
 // returns in its place. A write's target stays a place: only the reads it
 // indexes by are handed over.
-func replaceCopyReads(block []ir.Stmt, loops []*ir.For, with func(key string, e ir.Expr) ir.Expr) []ir.Stmt {
+func replaceCopyReads(pkg *ir.Package, block []ir.Stmt, loops []*ir.For, with func(key string, e ir.Expr) ir.Expr) []ir.Stmt {
 	vars := map[*ir.LoopVar]bool{}
 	for _, fs := range loops {
 		for _, lv := range []*ir.LoopVar{fs.KeySym, fs.ValueSym} {
@@ -465,7 +465,7 @@ func replaceCopyReads(block []ir.Stmt, loops []*ir.For, with func(key string, e 
 	path = func(e ir.Expr) (key string, ok, viaLoop bool) {
 		switch x := e.(type) {
 		case *ir.Ident:
-			switch sym := x.Sym.(type) {
+			switch sym := x.Sym.In(pkg).(type) {
 			case *ir.LoopVar:
 				return "id(" + identityOf(sym) + ")", true, vars[sym]
 			case *ir.Var:
@@ -519,7 +519,7 @@ func replaceCopyReads(block []ir.Stmt, loops []*ir.For, with func(key string, e 
 			x.Target = place(x.Target)
 			return x, ir.SkipDir
 		case *ir.CallStmt:
-			if x.Call != nil && len(x.Call.Args) > 0 && mutatesReceiver(x.Call.Func) {
+			if x.Call != nil && len(x.Call.Args) > 0 && mutatesReceiver(x.Call.Func.In(pkg)) {
 				x.Call.Args[0].Value = place(x.Call.Args[0].Value)
 				for i := range x.Call.Args[1:] {
 					x.Call.Args[i+1].Value = reads(x.Call.Args[i+1].Value)
@@ -533,11 +533,11 @@ func replaceCopyReads(block []ir.Stmt, loops []*ir.For, with func(key string, e 
 }
 
 // loopVarsRead is each variable of loops block reads, in the loops' order.
-func loopVarsRead(block []ir.Stmt, loops []*ir.For) []*ir.LoopVar {
+func loopVarsRead(pkg *ir.Package, block []ir.Stmt, loops []*ir.For) []*ir.LoopVar {
 	seen := map[*ir.LoopVar]bool{}
 	_ = ir.Walk(block, func(nd ir.Node) error {
 		if id, ok := nd.(*ir.Ident); ok {
-			if lv, ok := id.Sym.(*ir.LoopVar); ok {
+			if lv, ok := id.Sym.In(pkg).(*ir.LoopVar); ok {
 				seen[lv] = true
 			}
 		}
@@ -562,11 +562,11 @@ func loopVarsRead(block []ir.Stmt, loops []*ir.For) []*ir.LoopVar {
 // the index the key holds; an inner loop's iterable reads the outer loops'
 // variables as this binds them. Bound after the local the key is read into,
 // so a mount that waits reads the copy it was handed.
-func loopVarsFrom(block []ir.Stmt, loops []*ir.For, key func() ir.Expr) []ir.Stmt {
+func loopVarsFrom(pkg *ir.Package, block []ir.Stmt, loops []*ir.For, key func() ir.Expr) []ir.Stmt {
 	read := map[*ir.LoopVar]bool{}
 	_ = ir.Walk(block, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if lv, ok := id.Sym.(*ir.LoopVar); ok {
+			if lv, ok := id.Sym.In(pkg).(*ir.LoopVar); ok {
 				read[lv] = true
 			}
 		}
@@ -585,7 +585,7 @@ func loopVarsFrom(block []ir.Stmt, loops []*ir.For, key func() ir.Expr) []ir.Stm
 	for _, fs := range loops[1 : deepest+1] {
 		_ = ir.Walk(fs.Iter, func(n ir.Node) error {
 			if id, ok := n.(*ir.Ident); ok {
-				if lv, ok := id.Sym.(*ir.LoopVar); ok {
+				if lv, ok := id.Sym.In(pkg).(*ir.LoopVar); ok {
 					read[lv] = true
 				}
 			}
@@ -605,14 +605,14 @@ func loopVarsFrom(block []ir.Stmt, loops []*ir.For, key func() ir.Expr) []ir.Stm
 			parts := ir.ListOf(ir.TypString)
 			part = &ir.Index{Type: ir.TypString, Operand: &ir.Call{
 				Type: parts,
-				Func: ir.IntrinsicMethod("split", "string.split", ir.TypString, parts),
+				Func: ir.RefTo(ir.IntrinsicMethod("split", "string.split", ir.TypString, parts)),
 				Args: []ir.CallArg{{Value: key()}, {Value: stringLit(sep)}},
 			}, Idx: intLiteralLit(k)}
 		}
 		scan := &ir.For{
 			Key:      fmt.Sprintf("__copyAt%d", k),
 			KeySym:   &ir.LoopVar{Name: fmt.Sprintf("__copyAt%d", k), Type: fs.KeySym.Type},
-			Iter:     renameInExpr(deepCloneExpr(fs.Iter), renames, symRenames),
+			Iter:     renameInExpr(pkg, deepCloneExpr(fs.Iter), renames, symRenames),
 			ElemType: fs.ElemType,
 			AST:      fs.AST,
 		}
@@ -620,7 +620,7 @@ func loopVarsFrom(block []ir.Stmt, loops []*ir.For, key func() ir.Expr) []ir.Stm
 		bind := func(lv *ir.LoopVar, from *ir.LoopVar) {
 			v := &ir.Var{Name: fmt.Sprintf("%s__at%d", lv.Name, k), Type: lv.Type, Synthesized: true}
 			binds = append(binds, &ir.LocalVar{Name: v.Name, Type: v.Type, Sym: v, Init: ir.ZeroExpr(v.Type)})
-			found = append(found, &ir.Assign{Target: &ir.Ident{Name: v.Name, Type: v.Type, Sym: v, Synthesized: true}, Op: ast.AssignSet, Value: &ir.Ident{Name: from.Name, Type: from.Type, Sym: from, Synthesized: true}})
+			found = append(found, &ir.Assign{Target: &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true}, Op: ast.AssignSet, Value: &ir.Ident{Name: from.Name, Type: from.Type, Sym: ir.SymRef(from), Synthesized: true}})
 			renames[ir.Symbol(lv)] = v.Name
 			symRenames[ir.Symbol(lv)] = v
 		}
@@ -637,14 +637,14 @@ func loopVarsFrom(block []ir.Stmt, loops []*ir.For, key func() ir.Expr) []ir.Stm
 		}
 		// The copy is found by what it is known by: its identity, read off the
 		// scan's own variables, or its index.
-		var at ir.Expr = &ir.Conversion{Type: ir.TypString, Operand: &ir.Ident{Name: scan.Key, Type: scan.KeySym.Type, Sym: scan.KeySym, Synthesized: true}}
+		var at ir.Expr = &ir.Conversion{Type: ir.TypString, Operand: &ir.Ident{Name: scan.Key, Type: scan.KeySym.Type, Sym: ir.SymRef(scan.KeySym), Synthesized: true}}
 		if fs.Identity != nil {
 			own := map[ir.Symbol]string{fs.KeySym: scan.KeySym.Name}
 			ownSyms := map[ir.Symbol]ir.Symbol{fs.KeySym: scan.KeySym}
 			if fs.ValueSym != nil {
 				own[fs.ValueSym], ownSyms[fs.ValueSym] = scan.ValueSym.Name, scan.ValueSym
 			}
-			at = renameInExpr(renameInExpr(deepCloneExpr(fs.Identity), own, ownSyms), renames, symRenames)
+			at = renameInExpr(pkg, renameInExpr(pkg, deepCloneExpr(fs.Identity), own, ownSyms), renames, symRenames)
 		}
 		scan.Body = []ir.Stmt{&ir.If{
 			Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinEq, Left: at, Right: part},
@@ -653,7 +653,7 @@ func loopVarsFrom(block []ir.Stmt, loops []*ir.For, key func() ir.Expr) []ir.Stm
 		scan.IterKind = ir.DeriveIterKind(scan)
 		binds = append(binds, scan)
 	}
-	block = renameIdents(block, renames, symRenames)
+	block = renameIdents(pkg, block, renames, symRenames)
 	// After the local the key is read into, where a splice put one.
 	at := 0
 	for i, st := range block {
@@ -666,7 +666,7 @@ func loopVarsFrom(block []ir.Stmt, loops []*ir.For, key func() ir.Expr) []ir.Stm
 
 // handlersTouchCells reports whether any of n's handlers reads or writes a
 // cell, directly or through a func handed the key.
-func handlersTouchCells(n *ir.NodeInst, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func]*ir.Param) bool {
+func handlersTouchCells(pkg *ir.Package, n *ir.NodeInst, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func]*ir.Param) bool {
 	touches := false
 	for _, h := range n.Handlers {
 		if h.Func == nil {
@@ -675,11 +675,11 @@ func handlersTouchCells(n *ir.NodeInst, cells map[*ir.Var]ir.Expr, keyed map[*ir
 		_ = ir.Walk(h.Func.Block, func(nd ir.Node) error {
 			switch x := nd.(type) {
 			case *ir.Ident:
-				if v, ok := x.Sym.(*ir.Var); ok && cells[v] != nil {
+				if v, ok := x.Sym.In(pkg).(*ir.Var); ok && cells[v] != nil {
 					touches = true
 				}
 			case *ir.Call:
-				if keyed[x.Func] != nil {
+				if keyed[x.Func.In(pkg)] != nil {
 					touches = true
 				}
 			}
@@ -696,9 +696,9 @@ func handlersTouchCells(n *ir.NodeInst, cells map[*ir.Var]ir.Expr, keyed map[*ir
 // loops: a prop bound to one, `kept(name = row.id)` under `for var row`, is
 // substituted into the handler as that variable, which the settle running it
 // does not bind.
-func handlersReadLoops(n *ir.NodeInst, loops []*ir.For) bool {
+func handlersReadLoops(pkg *ir.Package, n *ir.NodeInst, loops []*ir.For) bool {
 	return slices.ContainsFunc(n.Handlers, func(h ir.EventHandler) bool {
-		return h.Func != nil && len(loopVarsRead(h.Func.Block, loops)) > 0
+		return h.Func != nil && len(loopVarsRead(pkg, h.Func.Block, loops)) > 0
 	})
 }
 
@@ -706,7 +706,7 @@ func handlersReadLoops(n *ir.NodeInst, loops []*ir.For) bool {
 // The funcs are hoisted to the owner, outside the loops, while a prop the
 // instance was given -- `row(label = it)` -- was substituted into them as the
 // loop variable it names, which is in scope only where the copy is.
-func passLoopVars(body []ir.Stmt, funcs []*ir.Func, loops []*ir.For) {
+func passLoopVars(pkg *ir.Package, body []ir.Stmt, funcs []*ir.Func, loops []*ir.For) {
 	loopVars := map[*ir.LoopVar]bool{}
 	for _, fs := range loops {
 		for _, lv := range []*ir.LoopVar{fs.KeySym, fs.ValueSym} {
@@ -730,14 +730,14 @@ func passLoopVars(body []ir.Stmt, funcs []*ir.Func, loops []*ir.For) {
 				var need []*ir.LoopVar
 				switch x := nd.(type) {
 				case *ir.Ident:
-					if lv, ok := x.Sym.(*ir.LoopVar); ok && loopVars[lv] {
+					if lv, ok := x.Sym.In(pkg).(*ir.LoopVar); ok && loopVars[lv] {
 						need = []*ir.LoopVar{lv}
 					}
-					if f, ok := x.Sym.(*ir.Func); ok {
+					if f, ok := x.Sym.In(pkg).(*ir.Func); ok {
 						need = reads[f]
 					}
 				case *ir.Call:
-					need = reads[x.Func]
+					need = reads[x.Func.In(pkg)]
 				}
 				for _, lv := range need {
 					if !has(fn, lv) {
@@ -766,21 +766,21 @@ func passLoopVars(body []ir.Stmt, funcs []*ir.Func, loops []*ir.For) {
 			if p := own[lv]; p != nil {
 				return paramIdent(p)
 			}
-			return &ir.Ident{Name: lv.Name, Type: lv.Type, Sym: lv}
+			return &ir.Ident{Name: lv.Name, Type: lv.Type, Sym: ir.SymRef(lv)}
 		}
 		_ = ir.Rewrite(stmts, func(nd ir.Node) (ir.Node, error) {
 			switch x := nd.(type) {
 			case *ir.Ident:
-				if lv, ok := x.Sym.(*ir.LoopVar); ok && own[lv] != nil {
+				if lv, ok := x.Sym.In(pkg).(*ir.LoopVar); ok && own[lv] != nil {
 					return paramIdent(own[lv]), nil
 				}
 				// A func taken as a value is bound to the loop variables
 				// where it is taken, as a call passes them where it is made.
-				if f, ok := x.Sym.(*ir.Func); ok && len(reads[f]) > 0 {
+				if f, ok := x.Sym.In(pkg).(*ir.Func); ok && len(reads[f]) > 0 {
 					return loopBoundValue(x, f, arity[f], reads[f], arg), ir.SkipDir
 				}
 			case *ir.Call:
-				for _, lv := range reads[x.Func] {
+				for _, lv := range reads[x.Func.In(pkg)] {
 					x.Args = append(x.Args, ir.CallArg{Value: arg(lv)})
 				}
 			}
@@ -800,7 +800,7 @@ func passLoopVars(body []ir.Stmt, funcs []*ir.Func, loops []*ir.For) {
 // was given (passLoopVars).
 func loopBoundValue(id *ir.Ident, fn *ir.Func, arity int, lvs []*ir.LoopVar, arg func(*ir.LoopVar) ir.Expr) ir.Expr {
 	wrapper := &ir.Func{Return: fn.Return, Purity: fn.Purity, CanError: fn.CanError, IsAsync: fn.IsAsync}
-	call := &ir.Call{Type: fn.Return, Func: fn}
+	call := &ir.Call{Type: fn.Return, Func: ir.RefTo(fn)}
 	for _, p := range fn.Params[:arity] {
 		if p.Receiver {
 			continue
@@ -828,18 +828,18 @@ func loopBoundValue(id *ir.Ident, fn *ir.Func, arity int, lvs []*ir.LoopVar, arg
 // the key, an openapi adapter's `refresh` under a `for` called its query's
 // with an argument short on bubbletea. A wrapper passImplicitState put in a
 // node's place renders the node, so its methods are the node's.
-func nodeMethods(body []ir.Stmt) map[*ir.Func]*ir.Param {
+func nodeMethods(pkg *ir.Package, body []ir.Stmt) map[*ir.Func]*ir.Param {
 	out := map[*ir.Func]*ir.Param{}
 	_ = ir.Walk(body, func(nd ir.Node) error {
 		n, ok := nd.(*ir.NodeInst)
-		if !ok || n.Component == nil {
+		if !ok || n.Component.In(pkg) == nil {
 			return nil
 		}
-		if inner := wrappedNode(n); inner != nil {
+		if inner := wrappedNode(pkg, n); inner != nil {
 			n = inner
 		}
-		if n.Handle != nil && n.Component != nil {
-			for _, f := range n.Component.Funcs {
+		if n.Handle != nil && n.Component.In(pkg) != nil {
+			for _, f := range n.Component.In(pkg).Funcs {
 				out[f] = &ir.Param{Name: "__copy", Type: ir.TypString}
 			}
 		}
@@ -852,7 +852,7 @@ func nodeMethods(body []ir.Stmt) map[*ir.Func]*ir.Param {
 // another, each with the parameter its key arrives in. Seeded with through,
 // the methods of nodes the body renders (nodeMethods), whose callers are keyed
 // as a cell's are.
-func cellFuncs(funcs []*ir.Func, cells map[*ir.Var]ir.Expr, through map[*ir.Func]*ir.Param) map[*ir.Func]*ir.Param {
+func cellFuncs(pkg *ir.Package, funcs []*ir.Func, cells map[*ir.Var]ir.Expr, through map[*ir.Func]*ir.Param) map[*ir.Func]*ir.Param {
 	out := maps.Clone(through)
 	for changed := true; changed; {
 		changed = false
@@ -864,11 +864,11 @@ func cellFuncs(funcs []*ir.Func, cells map[*ir.Var]ir.Expr, through map[*ir.Func
 			_ = ir.Walk(fn.Block, func(nd ir.Node) error {
 				switch x := nd.(type) {
 				case *ir.Ident:
-					if v, ok := x.Sym.(*ir.Var); ok && cells[v] != nil {
+					if v, ok := x.Sym.In(pkg).(*ir.Var); ok && cells[v] != nil {
 						touches = true
 					}
 				case *ir.Call:
-					if out[x.Func] != nil {
+					if out[x.Func.In(pkg)] != nil {
 						touches = true
 					}
 				}
@@ -884,7 +884,7 @@ func cellFuncs(funcs []*ir.Func, cells map[*ir.Var]ir.Expr, through map[*ir.Func
 }
 
 func paramIdent(p *ir.Param) ir.Expr {
-	return &ir.Ident{Name: p.Name, Type: p.Type, Sym: p, Synthesized: true}
+	return &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p), Synthesized: true}
 }
 
 // CopyKey is the key of the copy the enclosing loops are on: each loop's index,
@@ -895,7 +895,7 @@ func CopyKey(loops []*ir.For) ir.Expr {
 	indices := make([]ir.Expr, len(loops))
 	for i, fs := range loops {
 		idx := loopIndex(fs, i)
-		indices[i] = &ir.Ident{Name: idx.Name, Type: idx.Type, Sym: idx, Synthesized: true}
+		indices[i] = &ir.Ident{Name: idx.Name, Type: idx.Type, Sym: ir.SymRef(idx), Synthesized: true}
 	}
 	return ir.CopyKey(indices)
 }
@@ -937,7 +937,7 @@ func identityPart(fs *ir.For, depth int) ir.Expr {
 		return deepCloneExpr(fs.Identity)
 	}
 	idx := loopIndex(fs, depth)
-	return &ir.Conversion{Type: ir.TypString, Operand: &ir.Ident{Name: idx.Name, Type: idx.Type, Sym: idx, Synthesized: true}}
+	return &ir.Conversion{Type: ir.TypString, Operand: &ir.Ident{Name: idx.Name, Type: idx.Type, Sym: ir.SymRef(idx), Synthesized: true}}
 }
 
 // loopIndex is the loop's index variable, rewriting a single-variable loop
@@ -979,7 +979,7 @@ func stringLit(s string) *ir.Literal {
 }
 
 // rewriteCells routes every use of a cell in stmts through its map.
-func rewriteCells(stmts []ir.Stmt, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func]*ir.Param, temps *int, key func() ir.Expr) []ir.Stmt {
+func rewriteCells(pkg *ir.Package, stmts []ir.Stmt, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func]*ir.Param, temps *int, key func() ir.Expr) []ir.Stmt {
 	var visit func(ir.Node) (ir.Node, error)
 	rewrite := func(stmts []ir.Stmt) []ir.Stmt {
 		_ = ir.Rewrite(stmts, visit)
@@ -988,15 +988,15 @@ func rewriteCells(stmts []ir.Stmt, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func
 	visit = func(nd ir.Node) (ir.Node, error) {
 		switch x := nd.(type) {
 		case *ir.Ident:
-			if v, ok := x.Sym.(*ir.Var); ok && cells[v] != nil {
-				return cellGet(v, rewriteCellExpr(deepCloneExpr(cells[v]), cells, keyed, temps, key), key()), ir.SkipDir
+			if v, ok := x.Sym.In(pkg).(*ir.Var); ok && cells[v] != nil {
+				return cellGet(v, rewriteCellExpr(pkg, deepCloneExpr(cells[v]), cells, keyed, temps, key), key()), ir.SkipDir
 			}
 		case *ir.Call:
-			if p := keyed[x.Func]; p != nil {
+			if p := keyed[x.Func.In(pkg)]; p != nil {
 				x.Args = append(x.Args, ir.CallArg{Value: key()})
 			}
 		case ir.Stmt:
-			v := writtenCell(x, cells)
+			v := writtenCell(pkg, x, cells)
 			if v == nil {
 				return nd, nil
 			}
@@ -1006,16 +1006,16 @@ func rewriteCells(stmts []ir.Stmt, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func
 			// temporary needs a name of its own there.
 			*temps++
 			tmp := &ir.Var{Name: fmt.Sprintf("__cell%d_%s", *temps, v.Name), Type: v.Type.Elems[1], Synthesized: true}
-			retargetCell(x, v, tmp)
+			retargetCell(pkg, x, v, tmp)
 			inner := rewrite([]ir.Stmt{x})
 			block := []ir.Stmt{
-				&ir.LocalVar{Name: tmp.Name, Type: tmp.Type, Init: cellGet(v, rewriteCellExpr(deepCloneExpr(cells[v]), cells, keyed, temps, key), key()), Sym: tmp},
+				&ir.LocalVar{Name: tmp.Name, Type: tmp.Type, Init: cellGet(v, rewriteCellExpr(pkg, deepCloneExpr(cells[v]), cells, keyed, temps, key), key()), Sym: tmp},
 			}
 			block = append(block, inner...)
 			block = append(block, &ir.Assign{
 				Target: &ir.Index{Type: tmp.Type, Operand: cellIdent(v), Idx: key()},
 				Op:     ast.AssignSet,
-				Value:  &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: tmp, Synthesized: true},
+				Value:  &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: ir.SymRef(tmp), Synthesized: true},
 			})
 			return &ir.If{Cond: &ir.Literal{Type: ir.TypBool, Value: "true"}, Body: block}, ir.SkipDir
 		}
@@ -1026,24 +1026,24 @@ func rewriteCells(stmts []ir.Stmt, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func
 
 // rewriteCellExpr is rewriteCells for a lone expression: an initializer, which
 // may read another of the component's vars and is read where its copy is.
-func rewriteCellExpr(e ir.Expr, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func]*ir.Param, temps *int, key func() ir.Expr) ir.Expr {
+func rewriteCellExpr(pkg *ir.Package, e ir.Expr, cells map[*ir.Var]ir.Expr, keyed map[*ir.Func]*ir.Param, temps *int, key func() ir.Expr) ir.Expr {
 	if e == nil {
 		return nil
 	}
 	holder := []ir.Stmt{&ir.Return{Value: e}}
-	holder = rewriteCells(holder, cells, keyed, temps, key)
+	holder = rewriteCells(pkg, holder, cells, keyed, temps, key)
 	return holder[0].(*ir.Return).Value
 }
 
 func cellIdent(v *ir.Var) *ir.Ident {
-	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: v}
+	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v)}
 }
 
 func cellGet(v *ir.Var, init, key ir.Expr) ir.Expr {
 	elem := v.Type.Elems[1]
 	return &ir.Call{
 		Type: elem,
-		Func: ir.IntrinsicMethod("get", "map.get", v.Type, elem),
+		Func: ir.RefTo(ir.IntrinsicMethod("get", "map.get", v.Type, elem)),
 		Args: []ir.CallArg{{Value: cellIdent(v)}, {Value: key}, {Value: init}},
 	}
 }
@@ -1051,7 +1051,7 @@ func cellGet(v *ir.Var, init, key ir.Expr) ir.Expr {
 // writtenCell is the cell a statement writes, if it writes one: the root of an
 // assignment's or a toggle's target, or the receiver of a method that mutates
 // it.
-func writtenCell(s ir.Stmt, cells map[*ir.Var]ir.Expr) *ir.Var {
+func writtenCell(pkg *ir.Package, s ir.Stmt, cells map[*ir.Var]ir.Expr) *ir.Var {
 	var target ir.Expr
 	switch n := s.(type) {
 	case *ir.Assign:
@@ -1059,11 +1059,11 @@ func writtenCell(s ir.Stmt, cells map[*ir.Var]ir.Expr) *ir.Var {
 	case *ir.Toggle:
 		target = n.Target
 	case *ir.CallStmt:
-		if n.Call != nil && len(n.Call.Args) > 0 && mutatesReceiver(n.Call.Func) {
+		if n.Call != nil && len(n.Call.Args) > 0 && mutatesReceiver(n.Call.Func.In(pkg)) {
 			target = n.Call.Args[0].Value
 		}
 	}
-	if v, ok := exprRoot(target).(*ir.Var); ok && cells[v] != nil {
+	if v, ok := exprRoot(pkg, target).(*ir.Var); ok && cells[v] != nil {
 		return v
 	}
 	return nil
@@ -1082,11 +1082,11 @@ func mutatesReceiver(fn *ir.Func) bool {
 
 // exprRoot is the symbol an lvalue is rooted at: `x`, `x.f` and `x[i]` all
 // write x.
-func exprRoot(e ir.Expr) ir.Symbol {
+func exprRoot(pkg *ir.Package, e ir.Expr) ir.Symbol {
 	for {
 		switch x := e.(type) {
 		case *ir.Ident:
-			return x.Sym
+			return x.Sym.In(pkg)
 		case *ir.Select:
 			e = x.Operand
 		case *ir.Index:
@@ -1101,7 +1101,7 @@ func exprRoot(e ir.Expr) ir.Symbol {
 }
 
 // retargetCell points the root of the write s makes at tmp instead of v.
-func retargetCell(s ir.Stmt, v *ir.Var, tmp *ir.Var) {
+func retargetCell(pkg *ir.Package, s ir.Stmt, v *ir.Var, tmp *ir.Var) {
 	var slot *ir.Expr
 	switch n := s.(type) {
 	case *ir.Assign:
@@ -1114,8 +1114,8 @@ func retargetCell(s ir.Stmt, v *ir.Var, tmp *ir.Var) {
 	for slot != nil {
 		switch x := (*slot).(type) {
 		case *ir.Ident:
-			if x.Sym == v {
-				*slot = &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: tmp, Synthesized: true}
+			if x.Sym.In(pkg) == v {
+				*slot = &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: ir.SymRef(tmp), Synthesized: true}
 			}
 			return
 		case *ir.Select:
@@ -1131,8 +1131,8 @@ func retargetCell(s ir.Stmt, v *ir.Var, tmp *ir.Var) {
 // holdsLifetime reports whether stmts place a timer or an effect: something a
 // render function, which is what a component built at run time is without
 // InstanceState, has nowhere to keep.
-func holdsLifetime(stmts []ir.Stmt) bool {
-	return places(stmts, func(n *ir.NodeInst) bool { return ir.IsTimerPrimitive(n.Component) || isEffectNode(n) })
+func holdsLifetime(pkg *ir.Package, stmts []ir.Stmt) bool {
+	return places(stmts, func(n *ir.NodeInst) bool { return ir.IsTimerPrimitive(n.Component.In(pkg)) || isEffectNode(pkg, n) })
 }
 
 // splicesLibraryState reports whether stmts instantiate a library component
@@ -1140,25 +1140,25 @@ func holdsLifetime(stmts []ir.Stmt) bool {
 // a splice of stmts splices with them: gtk4's `remote` in the wrapper
 // passImplicitState writes for it under a `for`, whose picture every copy
 // would otherwise share.
-func splicesLibraryState(stmts []ir.Stmt) bool {
+func splicesLibraryState(pkg *ir.Package, stmts []ir.Stmt) bool {
 	seen := map[*ir.Component]bool{}
 	var holds func(stmts []ir.Stmt) bool
 	holds = func(stmts []ir.Stmt) bool {
 		return places(stmts, func(n *ir.NodeInst) bool {
-			c := n.Component
+			c := n.Component.In(pkg)
 			if c == nil || c.PkgPath() == "" || seen[c] {
 				return false
 			}
 			seen[c] = true
-			return len(c.Vars) > 0 || derivesOwned(c) || holdsLifetime(c.Stmts) || holds(c.Stmts)
+			return len(c.Vars) > 0 || derivesOwned(c) || holdsLifetime(pkg, c.Stmts) || holds(c.Stmts)
 		})
 	}
 	return holds(stmts)
 }
 
 // placesTimer reports whether stmts place a timer primitive.
-func placesTimer(stmts []ir.Stmt) bool {
-	return places(stmts, func(n *ir.NodeInst) bool { return ir.IsTimerPrimitive(n.Component) })
+func placesTimer(pkg *ir.Package, stmts []ir.Stmt) bool {
+	return places(stmts, func(n *ir.NodeInst) bool { return ir.IsTimerPrimitive(n.Component.In(pkg)) })
 }
 
 func places(stmts []ir.Stmt, match func(*ir.NodeInst) bool) bool {

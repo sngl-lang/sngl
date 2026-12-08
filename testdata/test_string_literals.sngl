@@ -34,6 +34,6 @@ func testRawStringNoEscape(t Test, c main) {
     t.assert(c.raw == `no \escapes and no {interpolation}`)
 }
 
-window {
+app {
     main
 }

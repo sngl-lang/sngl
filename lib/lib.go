@@ -5,7 +5,7 @@
 // Nothing enumerates them in Go — add a directory and it exists.
 //
 //	builtin/    ambient built-ins, dot-imported into every file implicitly:
-//	            the marked types, `output`, and the error channel -- `error`,
+//	            the marked types, `host`, and the error channel -- `error`,
 //	            `error.raise` and the `boundary` that catches one
 //	ui/         the components an application is built from, the `node` family
 //	            they belong to, the `window` they are placed on, and the Style

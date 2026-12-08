@@ -1,10 +1,6 @@
 import test "sngl:test"
 import ui "sngl:ui"
 
-output {
-    none { html }
-}
-
 // A node written through an import alias is the same node written bare, so a
 // test reaches its #id the same way.
 func testQualifiedRefIsAddressable(t test.Test, c counter) {
@@ -39,6 +35,6 @@ component pair ui.node {
     }
 }
 
-ui.window {
+ui.app {
     counter()
 }

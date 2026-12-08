@@ -11,14 +11,14 @@ import (
 // __merge_<Struct> writes each field of ov not at its zero over base, and a
 // MergeSet's writes its one field whatever it holds.
 func (c *Context) merge(n *ir.Call, args []string) (string, bool) {
-	fn := n.Func
+	fn := n.Func.In(c.Ctx.Pkg)
 	if !fn.Synthesized || len(fn.Block) > 0 || len(fn.Params) != 2 || len(args) != 2 {
 		return "", false
 	}
 	name := funcName(fn)
 	if strings.HasPrefix(fn.Name, "__merge_") {
 		t := fn.Params[0].Type
-		sd, ok := t.Decl.(*ir.StructDef)
+		sd, ok := t.Decl.In(c.Ctx.Pkg).(*ir.StructDef)
 		if !ok || t.Kind != ir.TypeStruct {
 			return "", false
 		}
@@ -67,11 +67,11 @@ func (c *Context) notZero(t *ir.Type, v string) string {
 	case ir.TypeInt, ir.TypeFloat:
 		return "(" + v + ") != 0"
 	case ir.TypeEnum:
-		if ir.PayloadEnum(t) == nil {
+		if ir.PayloadEnum(c.Ctx.Pkg, t) == nil {
 			return "(" + v + ") != 0"
 		}
 	case ir.TypeUnit:
-		if !multiBase(t) {
+		if !multiBase(c.Ctx.Pkg, t) {
 			return "(" + v + ") != 0"
 		}
 	}

@@ -42,7 +42,7 @@ component counter(label string = "c") ui.node {
 
 var lam = func(a int, b int = 5) => a + b // ERROR(check) "a lambda's parameter \"b\" takes no default"
 
-ui.window {
+ui.app {
     counter #k
     ui.button(text="go", @click {
         k.add(1) // ERROR(check) "the default of \"by\" reads \"step\" of counter"

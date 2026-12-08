@@ -13,7 +13,7 @@
 // sngl:platform/gtk4's own wrappers are written against it.
 //
 // Which introspection data is read is gtk4's `gir` option, from the command
-// line or the program's `output` block: unset, the system locations are
+// line or the program's `gtk4.app`: unset, the system locations are
 // probed and the bundled subset is the fallback; `builtin` is the bundled
 // subset; anything else is a path. What the import wrote is
 // stored, and written again when the option or the file it names changes.

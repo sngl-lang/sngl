@@ -5,15 +5,11 @@ which compared paths, saw one declaration; it compares what was written.
 
 declines: struct "Point" is declared again at main.sngl:
 
+targets bubbletea
+
 -- main.sngl --
 import geo "./geo"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 struct Point {
     label string
@@ -22,7 +18,7 @@ struct Point {
 var here = Point{label="a"}
 var x = 0
 
-ui.window {
+ui.app {
     ui.text(value=here.label)
     ui.button(text="{x}", @click { x = geo.sum(geo.Point{x=x, y=1}) })
 }

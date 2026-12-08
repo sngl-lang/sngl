@@ -31,5 +31,5 @@ func testMapBoolKeyedLookup(t Test, c mapIntKeys) {
     t.assert(c.flags[false] == "no")
 }
 
-window {
+app {
 }

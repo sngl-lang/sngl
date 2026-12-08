@@ -11,5 +11,5 @@ component outer() node {
     }
 }
 
-window {
+app {
 }

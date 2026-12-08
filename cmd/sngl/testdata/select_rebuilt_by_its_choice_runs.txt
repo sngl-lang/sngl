@@ -20,13 +20,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-! sngl test --platform=gtk4 --language=go app.sngl
+! sngl test --platform=gtk4 app.sngl
 stderr 'app.sngl:112:28: the test raises `change` through the target''s override of the event.*#318'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
@@ -125,7 +125,7 @@ component page(name string, form = "", @back(), @open(name string, form string))
     }
 }
 
-context #shelf("none")
+component var shelf = "none"
 
 component main ui.node {
     shelf("local") {
@@ -147,7 +147,7 @@ func testChoosingRebuildsThePanel(t test.Test, c main) {
     t.assert(c.p.rows().length() == 0 && c.p.none != null)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:9ec44a38c85985c7f910ce145f8d336b
+sha256:a8bde901256d92492b5c746896c5402d
 {
   "results": [
     {
@@ -157,7 +157,7 @@ sha256:9ec44a38c85985c7f910ce145f8d336b
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:fa8cd2e2078b46e148e080e7d8aed733
+sha256:68c7b1e59fe968634971957d79ef3e49
 {
   "results": [
     {
@@ -167,7 +167,7 @@ sha256:fa8cd2e2078b46e148e080e7d8aed733
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:4b53fde5b3feeda534a602d3ce17da29
+sha256:75c49657b64ecac100b69cb8984e43e7
 {
   "results": [
     {

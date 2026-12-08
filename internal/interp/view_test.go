@@ -369,11 +369,11 @@ func nodeMaps(nodes []*Node) []map[string]any {
 // unboundTwoWay is the two-way props of inst's component that its call site
 // neither binds nor gives a value.
 func unboundTwoWay(inst *ir.NodeInst) []string {
-	if inst.Component == nil {
+	if inst.Component.Raw == nil {
 		return nil
 	}
 	var out []string
-	for _, p := range inst.Component.Props {
+	for _, p := range inst.Component.Raw.Props {
 		if !p.Bidirectional || inst.Prop(p.Name) != nil {
 			continue
 		}

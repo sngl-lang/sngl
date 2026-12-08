@@ -30,6 +30,6 @@ func testReceiverIsTheFirstParam(t Test, c main) {
     t.assert(int.twice(3) == 6)
 }
 
-window {
+app {
     main
 }

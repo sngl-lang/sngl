@@ -12,7 +12,7 @@ import api "js:./api"
 
 func hello() => api.fetchHello("")
 
-ui.window {
+ui.app {
     ui.text(hello())
 }
 -- app/api.ts --

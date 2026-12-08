@@ -8,13 +8,15 @@
 //  4. go tool mdox fmt --soft-wraps <markdown files>
 //  5. go fix <packages>
 //  6. go vet <packages>
-//  7. go test <packages>, with -coverpkg=<packages> -coverprofile=... under -cover
+//  7. go tool deadcode -test <packages>, which fails on a function nothing
+//     reaches (deadcode.go)
+//  8. go test <packages>, with -coverpkg=<packages> -coverprofile=... under -cover
 //
 // <packages> is ./... less what git ignores (goPackages): the go command
 // reads no .gitignore, so ./... built, vetted and counted the scratch packages
 // under the ignored tmp/.
 //
-// Step 7 runs without coverage unless -cover is given, so a package whose
+// Step 8 runs without coverage unless -cover is given, so a package whose
 // inputs stand still is answered from the build cache. -cover collects
 // cross-package coverage, so packages exercised by integration tests (e.g.
 // codegen/lang/* through codegen/platform/*) are credited for the statements
@@ -39,7 +41,12 @@
 // launches moved. Run unrecorded here, every launch needed every toolchain and
 // a display, which CI does not have.
 //
-// -only lint runs steps 1-6 and -only test step 7.
+// -only lint runs steps 1-7 and -only test step 8.
+//
+// -deadcode=false skips step 7. The tool builds SSA for every package and
+// test variant at once and holds about 5GB however its roots are split -- one
+// root, cmd/sngl, alone takes 5.4GB -- so CI, whose job containers are given
+// less, runs without it and the step is held locally.
 //
 // -update runs none of them. It reruns, under the same headless compositor,
 // the tests of every package that holds recorded runs or goldens -- each
@@ -48,10 +55,10 @@
 // records html, internal/build and internal/lower keep, which a codegen
 // change makes stale as surely as the first two. It also runs the tests of
 // each package keeping a testdata/test_run whose digest moved -- one whose
-// tests link what CI lacks, as the host's GTK -- and writes it again; step 7
+// tests link what CI lacks, as the host's GTK -- and writes it again; step 8
 // leaves such a package out while its digest stands (testrun.go).
 //
-// Usage: go tool verify [-v] [-dry] [-full] [-cover] [-only lint|test] [-update]
+// Usage: go tool verify [-v] [-dry] [-full] [-cover] [-deadcode=false] [-only lint|test] [-update]
 package main
 
 import (
@@ -70,7 +77,7 @@ import (
 	"strconv"
 	"strings"
 
-	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/buildtoken"
 	"duckfam.us/sngl/internal/headless"
 )
 
@@ -128,9 +135,10 @@ func main() {
 	verbose := flag.Bool("v", false, "pass -v to go test")
 	dry := flag.Bool("dry", false, "skip file-mutating steps")
 	full := flag.Bool("full", false, "run the slow/heavy tests too (android fixtures, Robolectric); default skips them")
-	only := flag.String("only", "", "run only the `lint` steps (1-6) or the `test` step (7); both when empty")
+	only := flag.String("only", "", "run only the `lint` steps (1-7) or the `test` step (8); both when empty")
 	update := flag.Bool("update", false, "rerecord every package's recorded runs and goldens instead of verifying")
 	cover := flag.Bool("cover", false, "measure cross-package coverage in the test step, which reruns every package")
+	dead := flag.Bool("deadcode", true, "run the deadcode step (7), which holds about 5GB")
 	flag.Parse()
 
 	log.SetFlags(0)
@@ -158,13 +166,13 @@ func main() {
 		exit(0)
 	}
 	if *only != "test" {
-		lint(*dry, pkgs)
+		lint(*dry, *dead, pkgs)
 	}
 	if *only == "lint" {
 		exit(0)
 	}
 
-	// Step 7: go test with coverage
+	// Step 8: go test
 	// The tests build from the checkout -- `sngl` proxies to ./cmd/sngl, and
 	// a generated module replaces duckfam.us/sngl with it -- so an edit made
 	// while they run is what some of them build. What failed then is the
@@ -228,7 +236,7 @@ func runCheckStep(name string, command string, args ...string) bool {
 	return true
 }
 
-// runTests is step 7, and reports whether it passed.
+// runTests is step 8, and reports whether it passed.
 func runTests(verbose, fmtDocs, full, cover bool, pkgs []string) bool {
 	args := []string{"test"}
 	var profile string
@@ -271,7 +279,7 @@ func runTests(verbose, fmtDocs, full, cover bool, pkgs []string) bool {
 	// with headroom still gets the wide setting (this box picks 8), and a
 	// constrained container gives up some wall time rather than being
 	// OOM-killed, which is how CI failed before SNGL_BUILD_SLOTS existed.
-	args = append(args, "-p="+strconv.Itoa(codegen.BuildTokenSlots()))
+	args = append(args, "-p="+strconv.Itoa(buildtoken.Slots()))
 	if verbose {
 		args = append(args, "-v")
 	}
@@ -656,8 +664,8 @@ func shortPkg(full string) string {
 	return full
 }
 
-// lint is steps 1-6: what checks the source rather than running it.
-func lint(dry bool, pkgs []string) {
+// lint is steps 1-7: what checks the source rather than running it.
+func lint(dry, dead bool, pkgs []string) {
 	// Step 1: go generate (skip in dry mode)
 	if !dry {
 		if !runStep("generate", "go", append([]string{"generate"}, pkgs...)...) {
@@ -716,6 +724,11 @@ func lint(dry bool, pkgs []string) {
 
 	// Step 6: go vet
 	if !runStep("vet", "go", append([]string{"vet"}, pkgs...)...) {
+		exit(1)
+	}
+
+	// Step 7: deadcode
+	if dead && !deadcode(pkgs) {
 		exit(1)
 	}
 }

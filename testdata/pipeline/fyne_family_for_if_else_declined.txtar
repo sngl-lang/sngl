@@ -2,16 +2,12 @@ A `for` among records maps each element to one record. An `if` with an else
 renders one either way, but is read as a spread of a ternary of two lists,
 which nothing flattens yet: lower.DataFamilies declines it.
 
-declines: main.sngl:21:9: a `for` among the records of fruit
+declines: main.sngl:15:9: a `for` among the records of fruit
+
+targets fyne
 
 -- main.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 component fruit(name string) fruit
 
@@ -23,7 +19,7 @@ component basket(fruits ...component fruit) ui.node {
 
 var fruits = ["a", "b"]
 
-ui.window {
+ui.app {
     basket {
         for var f = fruits {
             if f == "a" {

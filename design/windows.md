@@ -1,28 +1,22 @@
-# Root, windows and the output directive
+# Roots, windows and hosts
 
-**`sngl:builtin`'s `root` is the family a package body accepts**, and that is
-the whole of what makes a window top-level — no syntactic rule names the
-construct. So a `node` at the root of a file is the ordinary
-tree-membership error, an `if` or a `for` there still works (neither is a
-node), and a component that names `root` itself renders windows, which reach
-the build when something instantiates it.
+**`sngl:builtin`'s `root` is the family a package body accepts**, and its
+members are what a build writes out: the artifacts (`go.main`, `go.library`,
+`c.main`, `android.app`, `html.site`) and the generic `ui.app`. No syntactic
+rule names the construct. So a `node` or a window at the root of a file is the
+ordinary tree-membership error, and an `if` or a `for` there still works
+(neither is a node).
 
-It is **ambient** because it describes every package rather than widgets. It
-lived in `sngl:ui`, and that forced an exemption: `output` is declared in
-`sngl:builtin`, which cannot import `sngl:ui`, so `familyOptional` let the
-directives — `output` and `cache.inputs` — omit a return position. Both now
-name `root` like `window` does, and `familyOptional` answers only for an
-extension body. Load order is not a problem: `lib/builtin/root.sngl` imports
-`sngl:family` for the mark, which `sngl:builtin` already reached through
-`sngl:build`, and nothing in `sngl:family` needs the ambient scope. `ir.Convert`
-spells it bare, as it spells every ambient name.
+It is **ambient** because it describes every package rather than widgets:
+`lib/builtin/root.sngl` declares it, importing `sngl:family` for the mark, which
+`sngl:builtin` already reached through `sngl:build`, and nothing in
+`sngl:family` needs the ambient scope. `ir.Convert` spells it bare, as it spells
+every ambient name.
 
-What membership does *not* replace is the directives' own rule: each is
-diverted in `registerRootVisualNode` and read once, before anything runs, so
-one written anywhere but the root of a file is still its own error ("output may
-only be written at the root of a file") rather than a family question. A
-component whose family is `root` could otherwise render one, and nothing would
-read it.
+What membership does *not* replace is a directive's own rule: `cache.inputs`
+and `c.link` are diverted in `registerRootVisualNode` and read once, before
+anything runs, so one written anywhere but the root of a file is its own error
+rather than a family question.
 
 **The package body is checked file by file.** `checkPackageBody` gathers
 every file's root statements, and enters each one's own file (`fileOf`) before
@@ -31,7 +25,7 @@ root of one file was undefined because the file sorted after it imported no
 `time` (`cmd/sngl/testdata/package_body_reads_its_own_imports.txt`).
 
 **A window is an ordinary component**. `lib/ui/window.sngl`
-declares `ui.window` with no body and no mark, a member of `root`, and every
+declares `ui.window` with no body and no mark, a member of `ui.surface`, and every
 platform overrides it with a primitive of its own: a Toplevel on gtk4 and
 fyne, a `Screen` on bubbletea and android, html's `Window` and `none`'s.
 Nothing in the compiler names a window -- there is no `ir.Window`,
@@ -87,11 +81,11 @@ ScrollDirection" naming neither), and one nothing else declares is the error
 the props alone, so the type error came first. A handler runs once the node is
 built and reads it (`checkbox #box(@change { seen = box.checked })`), as the
 node's content does (Jonathan's call: not Go's func-literal rule).
-The id names the instance the argument list is building, so `window #h(title = h.title)` asks the title for the title. All three forms of a node
-that carries an id are held to it — a window, an element-ref call
-(`text #t(value = t.value)`), and the `context` declaration, whose id *is* its
-own declaration, so `context #depth(depth)` is the same error rather than an
-`undefined` naming the context on the line declaring it. Outside its own
+The id names the instance the argument list is building, so `window #h(title = h.title)` asks the title for the title. A node that carries an id is held to
+it — a window and an element-ref call (`text #t(value = t.value)`). A context's
+default is held the same way, its name *being* its own declaration, so
+`component var depth = depth` is the same error rather than an `undefined`
+naming the context on the line declaring it. Outside its own
 props an id shadows an outer `foo` as any declaration does, and beside a var
 of the component it is a redeclaration (see design/nodes.md); inside them
 `text #foo(value=foo)` beside a package's `foo` reads the package's.
@@ -171,23 +165,22 @@ and `Init()` needs a period and a body, which the closure an `@mount` hands over
 cannot carry -- and it still reads `CommonAnalysis.Timers`, which still carries
 both.
 
-**A root component is an ordinary component**, and its state reaches a backend
-the way every other component's does: something instantiates it,
+**A surface component is an ordinary component**, and its state reaches a
+backend the way every other component's does: something instantiates it,
 `passNoInlineComponents` splices the body into the body that wrote the
 instantiation, and the splice renames what the component declared per
-instantiation. `component main root { var hits = 0; window … }` with
-`main()` at the root of the file emits `hits__inst0`;
-`testdata/root_component_state.txtar` is that on four targets.
+instantiation. `component main ui.surface { var hits = 0; ui.window … }` with
+`main()` in a host emits `hits__inst0`; `testdata/root_component_state.txtar`
+is that on four targets.
 
-**So a root component nobody instantiates renders nothing**, and that is a rule
-rather than an oversight — the last remnant of the `main`-by-convention harness,
-now gone. A program made of nothing but one is refused by
+**So a surface component nobody instantiates renders nothing**, and that is a
+rule rather than an oversight. A program made of nothing but one is refused by
 `internal/build.Emit`, which asks `ir.Package.IsProgram`: whether the package
-body renders a node, not whether any body does. Asked the other way, a file
-carrying a spare root component built, and fyne and bubbletea then met a
+body holds a root, not whether any body renders. Asked the other way, a file
+carrying a spare component of windows built, and fyne and bubbletea then met a
 window in the middle of a component method and panicked.
 
-The alternative was a lowering pass that scanned `pkg.Components` for the root
+The alternative was a lowering pass that scanned `pkg.Components` for the
 family, lifted the windows out of it and hoisted the vars and funcs
 somewhere they would be emitted — the package, after #215 found that leaving
 them on the emptied shell reached no backend at all. It had to strip the
@@ -198,7 +191,7 @@ route mode skips anything that still carries a receiver
 (`s.Keep__inst0(…)` against a file declaring nothing of the name).
 
 **Several windows each get it, and the platform says what that means.** One
-root component rendering two windows is spliced once, so both read the one
+surface component rendering two windows is spliced once, so both read the one
 cell: a target whose windows are one process shares it — bubbletea, fyne and
 gtk4 each put it in one Model, and html too, the second window being a
 `<dialog>` in the first one's document -- and a target whose pages are
@@ -223,74 +216,49 @@ never declared.
 `testdata/root_component_state_two_windows.txtar` is the fixture, and it is
 where the per-platform table is written down.
 
-**A program renders something at the root of a file**, checked by
-`internal/build.Emit` rather than by the checker: `component c { … }` on its own
-is a perfectly good thing to type-check, and it is only as something to *run*
-that it has nothing to show. The package body is the application's view and
-every node in it is a member of `root`, so a window counts, and so do a root
-component's instance and a generated family's host -- a status bar with no
-window builds (`cmd/sngl/testdata/program_without_window.txt`). Which is why
-**`component main` has lost its harness convention** —
-`CodegenCtx.RootDecl()` now answers only for a harness that has cleared the
-package body on purpose (the test launcher isolating a component), and a `main` in
-an ordinary program is an ordinary component. Nothing else asks for the name
-either, and each place that did was a behavior: `sngl run --lang none` mounted
-a `main` instead of the windows (`BuildProgramEnv` mounts the program now), a
-directory of files each declaring one was read as a corpus of programs rather
-than a package, a library declaring one could not be imported, and route mode
-gave a `window #main` the index's `/` beside the first window's
+**A program writes a root**, checked by `internal/build.Emit` rather than by
+the checker: `component c { … }` on its own is a perfectly good thing to
+type-check, and it is only as something to *run* that it has nothing to show.
+What a root's host holds need not be a window: a surface component's instance
+and a generated family's host count, so a status bar with no window builds
+(`cmd/sngl/testdata/program_without_window.txt`). **`component main` carries
+no convention**: `CodegenCtx.RootDecl()` answers only for a harness that has
+cleared the package body on purpose (the test launcher isolating a component),
+and a `main` in an ordinary program is an ordinary component. Nothing else asks
+for the name either, and each place that did was a behavior: the interpreter
+mounted a `main` instead of the windows (`BuildProgramEnv` mounts the program
+now), a directory of files each declaring one was read as a corpus of programs
+rather than a package, a library declaring one could not be imported, and route
+mode gave a `window #main` the index's `/` beside the first window's
 (`route_window_named_main.txtar`). Route mode and html ask
-`ir.Package.RootDecl()` for a harness root. `output(entry = home)` used to
-choose a window, and went with a window's `href` since
-which destination a build opens at is a stack's question -- the page at `/`,
-or its first.
+`ir.Package.RootDecl()` for a harness root. Which destination a build opens at
+is a stack's question -- the page at `/`, or its first.
 
-Two consequences of a built-in being identified by its mark: a kind classifies
-*one* declaration and does not
-alias two — type identity is per-declaration, so two structs sharing a mark
-would be two incompatible types (the checker rejects a duplicated node mark).
-And `output` is a *directive* kind rather than a node one: it parses as a
-visual node and is marked on a component declaration like `context` is, but the
-compiler reads the tree into `ir.Output` instead of rendering it. The mark is
-what recognizes it — a package declaring its own `component output` gets that
-component and no build directive — and what the mark permits is the root of a
-file, once per package: any file may carry it, a second one anywhere names the
-first, and a `sngl:` library package may not carry one at all
-(`registerOutput`).
+A built-in is identified by its mark, and a kind classifies *one* declaration:
+type identity is per-declaration, so two structs sharing a mark would be two
+incompatible types (the checker rejects a duplicated node mark).
 
-**Its contents are an ordinary component tree**, and the second user of
-`sngl:family`. `output`'s slot takes `build.language` members, a language node's
-takes `build.platform` ones, and a target declares its own node in its own
-package: `sngl:language/go` declares `go`, `sngl:platform/html` declares `html`.
-So the nesting rule is a slot's type, a misspelled target is an unresolved name,
-and a build option is a declared prop with a type and a default — written at the
-level that declares it, `output(name=…)` for the ones every target shares,
-`go(goVersion=…)` for a language's, `html(minify=…)` for a platform's.
-`ir.Output` is the projection a build reads: one per pair, with the three levels
-of props flattened into `Options`.
+**A build's options are props.** An artifact and its host carry their own as
+const props (`go.main(goVersion=…)`, `html.server(listen=…)`), and the record
+a build reads, `ir.Output.Options`, is those written values over the schema
+of four declarations (`outputOptions`): the artifact, the host, the
+language's node (`go.language`) and the platform's (`html.platform`), the
+last two found off their packages by tier and `#[gen.name]`
+(`checker.targetNode`). So an option an artifact does not spell still has its
+declared type and default, and `--opt` is checked against the same record. An
+option no artifact declares is one its target does not take: `maps` is
+`go.main`'s and `html.site`'s, not `c.main`'s. Every value must satisfy
+`ir.IsConst`, the test `const(…)` uses: a root is read once, before the
+program runs, so a `var` read would compile to a snapshot of whatever it held
+first, while a `const func` call is a build-time value and passes. No walk
+says so: the props are `const`, so it is the general const-argument rule (see
+*The const prefix*; `testdata/error_artifact_reactive_option.sngl`).
 
-Three things follow. A target package declares a node named for its tier and
-binds *itself* as a namespace under the package's name so its bodies can write
-`html.div`, and an output block reaches the node off the package, by its
-`#[gen.name]`, rather than through that scope. Resolution inside the directive is by level rather than by scope
-(`checker.targetNode`, keyed on `c.outputDepth`), trying the tier that level
-accepts first and the other second — `none` is both a language and a platform,
-and trying the other tier second is what makes a misplaced target a
-tree-membership error rather than an unresolved name. And every value in the
-tree must satisfy `ir.IsConst`, the test `const(…)` uses: the directive is read
-once, before the program runs, so a `var` read would compile to a snapshot of
-whatever it held first, while a `const func` call is a build-time value
-and passes. No walk says so: `output`, each language node and `cache.inputs`
-declare `const` slots and their members `const` props, so it is the general
-const-argument and const-slot rules (see *The const prefix*). `entry` is the
-exception, naming a declaration rather than holding a value.
-
-**A platform node may declare `@run`, which wraps the process start** --
-`gtk4(@run(args, run) { … })`. A handler is not a value, so the const rule
-does not reach it, and its body is program code: `enterFuncBody` resets
-`outputDepth`, or a call in it resolved as a target at the next level down.
+**A host may declare `@run`, which wraps the process start** --
+`gtk4.app(@run(args, run) { … })`. A handler is not a value, so the const rule
+does not reach it, and its body is program code.
 The event is what says a platform supports it: gtk4, fyne and win32 declare it, and
-on html or android it is an event the node does not declare. The build
+on html or android it is an event the host does not declare. The build
 (`internal/build/run.go`) makes the handler a function of the program's,
 `ir.Package.Run`, so every lowering pass reads it as it reads any other --
 a handler reached only through `ir.Output` is in no body. Each host's `main`
@@ -330,8 +298,8 @@ the platform's (`_rtKeyStop`), which also calls a test's own. A test presses
 a key through `_rtToplevelKey` (`cmd/sngl/testdata/gtk4_test_runs.txt`,
 `keys.sngl`).
 
-**The package body is the application's view, and a window is a component.**
-Every node at the root of the package body is `lower.AppendChild(__app, n)`
+**A build's body is the application's view, and a window is a component.**
+Every node at the root of a build's body (what its host holds) is `lower.AppendChild(__app, n)`
 (`ir.AppParent`, written by passDeclarative), and a render slot there is
 handed the application as its parent; what attaching to it means is each
 platform translator's answer. On fyne `ui.window` is overridden by the
@@ -580,17 +548,84 @@ once, as a function of its owner the handler calls (`propSetter`;
 testdata/record_handler_prop.txtar,
 cmd/sngl/testdata/record_handler_prop_runs.txt).
 
+**An artifact is a node of the package body, and a build's body is what its
+host holds.** `go.main #desktop { gtk4.app { Counter() } }` is checked as
+the component tree it is -- `main` a member of `root` whose slot takes
+`build.program`, `app` a member of that whose slot takes `ui.surface` -- so
+the nesting rules are slot types and nothing names the construct. Which
+target each is built by is its `#[gen.name]`, the mark a target's node
+carries: on a `root` member it names the language, on a `build.program`
+member the platform, and on a root whose slot takes surfaces the platform,
+with `language=` beside it (`android.app`, `html.site`).
+`collectArtifacts` (`internal/checker/output.go`) projects each into an
+`ir.Output`, with `Name` the `#id`, `Node` and
+`Host` the two nodes, and the options record the language's and platform's
+own schemas under the props the two nodes wrote. The artifact stays in
+`pkg.Body`, which is how every walk over the checked package reaches what a
+host holds; `ir.BuildBody` is what a build renders -- the host's children
+for an artifact (`ir.BuildOfOutput`), and the body less every artifact for a
+build naming no root -- and reach starts from the
+same statements, so one artifact's build copies nothing another's renders.
+The build's own copy of an output drops the two nodes. `build.Target.Output`
+carries the choice and `build.SelectTargets` is `--target`.
+
+Three things an artifact made visible. A program imports each platform whose
+host it writes, so a build asks for the C links of its own platform's package
+and no other's (`ir.anotherPlatform`): a win32 build of a program that also
+wrote a `gtk4.app` included `sngl_gtk.h`. A platform's protocol functions
+bind to its build-target node, found by tier (`bindPlatformOp`) rather than
+as the first declaration carrying a target name, which a host declared ahead
+of the node was. And a platform is configured before the check from a host's
+literal options (`hostOptions`), with the language
+of the artifact holding it.
+
+**`ui.app` is a builtin every platform overrides as an artifact, and the
+build takes the artifact apart.** The override's body is the shape a program
+would write -- `go.main(name=name) { app { ui.window(title=title, …) { content } } }` on gtk4 -- so what the platform builds is said in SNGL and read
+off it: `collectApps`, last in the check so every platform's overrides have
+merged, projects the app into one `ir.Output` per platform the check was asked
+for, with the language and platform the override's artifact and host name and
+the options their props carry, each prop that names one of the app's own
+answered with what the app was written with (`appArgs`). A check for no
+platform projects nothing, and `build.Emit` refuses a build with no target by
+naming the platforms. A build of the output has the app itself as its body
+(`ir.BuildBody`); `SpecializeForTarget` swaps the override in and drops the
+artifact and the host from it (`dissolveArtifacts`), leaving the window for a
+backend that knows neither. A command line's pair selects an app's output by
+platform alone (`ResolveTargets`), which is how gtk4 and win32 are built in C.
+The interpreter's override is `none.program` around the window. Each override holds a `var shown` for the window's
+`:visible`: ImplicitState gives an unbound two-way prop a cell only in a
+program's own bodies, and bubbletea's window writes `visible` when it closes
+(`true = false` in the generated Go). `cmd/sngl/testdata/ui_app.txt`.
+
+**A window is a member of `ui.surface`, and `root` takes none.** A window at
+the root of a file, and in a component declared `root`, is the membership
+error any misplaced node is: a host holds the program's surfaces, and a
+component that renders windows is declared `ui.surface`
+(`ir.IsSurfaceFamily`). The interpreter has a root of its own for that,
+`none.program`, artifact and host in one, which its override of `ui.app` holds
+the window in. A fixture that tests components and builds nothing writes no
+root at all: the harness builds each component nothing renders as one
+(`testutil.Roots`).
+
+**A Go artifact with an entry is `go.main`; one another program links is
+`go.library`.** A root the program writes is a program, so it builds with its
+entry and `package main` under `sngl generate` too (`internal/build.emitTarget`
+sets `main` for a written root that is no library, and `executable` only for
+`build` and `run`). `go.library` (`#[gen.name("go", library=true)]`,
+`ir.Output.Library`) names its `package` and has no entry; no host names a
+package. `cmd/sngl/testdata/generate_go_library.txt`.
+
 **A selected platform that cannot be used here is refused before the check**
 (`internal/build.Check`), by the platform's own `Unavailable()` -- gtk4 with
 no introspection data serves no package, so every component it would
 implement would otherwise be reported as one it has no implementation for
 (`cmd/sngl/testdata/gtk4_unavailable.txt`).
 
-Whether a name nothing declares is a *misspelling* is `Config.TargetsComplete`'s
+Whether a target nothing registers is a *misspelling* is `Config.TargetsComplete`'s
 answer, and only a caller holding the whole registry may claim it
 (`internal/build.Check`, the fixture harness). A platform's own test harness
 registers itself while its fixtures name five other targets: that is a build the
 check does not have rather than a name nobody serves, and from a partial
 registry the two are indistinguishable. Everyone else gets a stand-in node with
-the right family and no schema, which is the tolerance `mergedOptions` returning
-nil used to give per lookup.
+the right family and no schema.

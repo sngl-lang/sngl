@@ -38,7 +38,7 @@ type componentInstance struct {
 // A target emitting one generic component copies one all the same where a
 // codec call reaches a type parameter, since the codec reads the type.
 func (st *inlineCompState) instantiateRuntime(n *ir.NodeInst) error {
-	c := n.Component
+	c := n.Component.In(st.pkg)
 	if c == nil || len(c.TypeParams) == 0 || st.genericComponents && len(st.codecs.GenericCodecs(c)) == 0 {
 		return nil
 	}
@@ -47,16 +47,16 @@ func (st *inlineCompState) instantiateRuntime(n *ir.NodeInst) error {
 		return err
 	}
 	if n.Handle != nil {
-		n.Handle.Type = retypeComponent(n.Handle.Type, c, inst)
+		n.Handle.Type = retypeComponent(st.pkg, n.Handle.Type, c, inst)
 	}
-	n.Component = inst
+	n.Component = ir.RefTo(inst)
 	n.Name = inst.Name
 	n.TypeArgs, n.WrittenTypeArgs = nil, nil
 	return nil
 }
 
 func (st *inlineCompState) componentInstance(n *ir.NodeInst) (*ir.Component, error) {
-	c := n.Component
+	c := n.Component.In(st.pkg)
 	b := ir.ComponentBindings(n)
 	var args []*ir.Type
 	var key []string
@@ -86,7 +86,7 @@ func (st *inlineCompState) componentInstance(n *ir.NodeInst) (*ir.Component, err
 		return nil, fmt.Errorf("%s: %q instantiates itself at a type it was not rendered at, or is rendered at more than %d types; this target writes a copy of a generic component per instantiation, and a recursion reaching a deeper type at every level needs one per level -- render it at the type it was given", nodePos(n), c.Name, maxInstances)
 	}
 	inst := ir.InstantiateComponent(c, b)
-	retypeThis(inst, c)
+	retypeThis(st.pkg, inst, c)
 	inst.Name = freshName(st.declNames(), c.Name+"__"+strings.Join(key, "_"))
 	st.compInsts[c] = append(st.compInsts[c], componentInstance{args, inst})
 	at := slices.Index(st.pkg.Components, c)
@@ -108,10 +108,10 @@ func (st *inlineCompState) componentInstance(n *ir.NodeInst) (*ir.Component, err
 		// renders of the cycle are pointed at their copies here.
 		st.cycles[inst] = true
 		st.keep[inst] = true
-		inst.RuntimeInstance = true
+		ir.MarkRuntimeInstance(st.pkg, inst)
 		var err error
 		_ = ir.Walk(inst, func(nd ir.Node) error {
-			if x, ok := nd.(*ir.NodeInst); ok && err == nil && st.cycles[x.Component] {
+			if x, ok := nd.(*ir.NodeInst); ok && err == nil && st.cycles[x.Component.In(st.pkg)] {
 				err = st.instantiateRuntime(x)
 			}
 			return nil
@@ -146,35 +146,35 @@ func (st *inlineCompState) declNames() map[string]bool {
 
 // retypeComponent is t with every component type naming from naming to
 // instead: a handle's type, under whatever list or option its count gave it.
-func retypeComponent(t *ir.Type, from, to *ir.Component) *ir.Type {
+func retypeComponent(pkg *ir.Package, t *ir.Type, from, to *ir.Component) *ir.Type {
 	if t == nil {
 		return nil
 	}
-	if t.Kind == ir.TypeComponent && t.Decl == ir.Symbol(from) {
+	if t.Kind == ir.TypeComponent && t.Decl.In(pkg) == ir.Symbol(from) {
 		cp := *t
-		cp.Decl = to
+		cp.Decl = ir.SymRef(to)
 		cp.Elems = nil
 		return &cp
 	}
-	return t.MapChildren(func(c *ir.Type) *ir.Type { return retypeComponent(c, from, to) })
+	return t.MapChildren(func(c *ir.Type) *ir.Type { return retypeComponent(pkg, c, from, to) })
 }
 
 // retypeThis makes a method of inst, a copy of c, take the copy as its
 // `this`, and a call handing a method the component hand it the copy: the
 // clone shares c's declaration where the body names it, which a target
 // typing the receiver by its record reads as another component.
-func retypeThis(inst, c *ir.Component) {
+func retypeThis(pkg *ir.Package, inst, c *ir.Component) {
 	for _, f := range inst.Funcs {
 		for _, p := range append([]*ir.Param{f.RecvParam}, f.Params...) {
 			if p != nil {
-				p.Type = retypeComponent(p.Type, c, inst)
+				p.Type = retypeComponent(pkg, p.Type, c, inst)
 			}
 		}
 	}
 	_ = ir.Walk(inst, func(n ir.Node) error {
-		if id, ok := n.(*ir.Ident); ok && id.Sym == ir.Symbol(c) {
-			id.Sym = inst
-			id.Type = retypeComponent(id.Type, c, inst)
+		if id, ok := n.(*ir.Ident); ok && id.Sym.In(pkg) == ir.Symbol(c) {
+			id.Sym = ir.SymRef(inst)
+			id.Type = retypeComponent(pkg, id.Type, c, inst)
 		}
 		return nil
 	})
@@ -190,12 +190,12 @@ func retypeThis(inst, c *ir.Component) {
 func (st *inlineCompState) markCycleRuntime(c *ir.Component) {
 	_ = ir.Walk(c, func(nd ir.Node) error {
 		x, ok := nd.(*ir.NodeInst)
-		if !ok || x.Component == nil || !st.cycles[x.Component] || x.Component.RuntimeInstance {
+		if !ok || x.Component.In(st.pkg) == nil || !st.cycles[x.Component.In(st.pkg)] || ir.RuntimeInstance(st.pkg, x.Component.In(st.pkg)) {
 			return nil
 		}
-		x.Component.RuntimeInstance = true
-		st.keep[x.Component] = true
-		st.markCycleRuntime(x.Component)
+		ir.MarkRuntimeInstance(st.pkg, x.Component.In(st.pkg))
+		st.keep[x.Component.In(st.pkg)] = true
+		st.markCycleRuntime(x.Component.In(st.pkg))
 		return nil
 	})
 }

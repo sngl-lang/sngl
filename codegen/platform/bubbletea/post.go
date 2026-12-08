@@ -33,13 +33,13 @@ func init() {
 	// The post outside an off-loop literal, whose closure already holds the
 	// Model the loop owns; inside one, golang's evalPost hands the closure
 	// that Model in place of the snapshot.
-	codegen.RegisterPlatformIntrinsic("bubbletea", lower.AsyncDoIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterPlatformIntrinsic("bubbletea", lower.AsyncDoIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 1 {
 			return "", nil
 		}
 		return golang.PostFunc + "(" + tr(args[0]) + ")", nil
 	})
-	codegen.RegisterPlatformIntrinsic("bubbletea", ir.TestWaitID, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterPlatformIntrinsic("bubbletea", ir.TestWaitID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 3 {
 			return "", nil
 		}
@@ -58,7 +58,7 @@ func usesPosts(pkg *ir.Package) bool {
 	visit = func(node ir.Node) error {
 		switch n := node.(type) {
 		case *ir.Call:
-			if n.Func != nil && (n.Func.Intrinsic == lower.AsyncDoIntrinsic || n.Func.Intrinsic == ir.TestWaitID) {
+			if n.Func.In(pkg) != nil && (n.Func.In(pkg).Intrinsic == lower.AsyncDoIntrinsic || n.Func.In(pkg).Intrinsic == ir.TestWaitID) {
 				found = true
 				return ir.SkipAll
 			}

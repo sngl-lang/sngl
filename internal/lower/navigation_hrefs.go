@@ -37,6 +37,9 @@ var passNavigationHrefs = pass{
 }
 
 type navHrefs struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	nv *navigation
 	// hrefs is each page's, as written.
 	hrefs map[*navPage]string
@@ -50,7 +53,7 @@ func lowerNavigationHrefs(pkg *ir.Package, feats Features, opts Options) error {
 	if nv == nil || err != nil {
 		return err
 	}
-	h := &navHrefs{nv: nv, hrefs: map[*navPage]string{}}
+	h := &navHrefs{pkg: pkg, nv: nv, hrefs: map[*navPage]string{}}
 	// A stack in a surface other than the document is no address: it
 	// navigates in place, and passNavigation lowers it.
 	surfaces, err := findSurfaces(pkg, opts)
@@ -85,7 +88,7 @@ func lowerNavigationHrefs(pkg *ir.Package, feats Features, opts Options) error {
 			return nil
 		}
 		switch {
-		case isNavNode(inst, ir.BuiltinNavLink) && !surfaces.inSurface(inst):
+		case isNavNode(pkg, inst, ir.BuiltinNavLink) && !surfaces.inSurface(inst):
 			werr = h.navLink(inst)
 		}
 		return nil
@@ -102,7 +105,7 @@ func (h *navHrefs) checkPage(pg *navPage) error {
 		// One page per element: the href is the copy's, known once the copy
 		// is, and the document or route written for it is where a pattern is
 		// refused. It takes no params (addPages), so it names no field.
-		if !constInLoop(pg.href(), pg.loops...) {
+		if !constInLoop(h.pkg, pg.href(), pg.loops...) {
 			return ir.Decline("", "%s: page %q's href is not a constant, and a page is served at its href", ir.NodePos(pg.node), name)
 		}
 		return nil
@@ -119,7 +122,7 @@ func (h *navHrefs) checkPage(pg *navPage) error {
 	}
 	h.hrefs[pg] = href
 	holes := ir.HrefPlaceholders(href)
-	sd, _ := pageParamsType(pg.node).Decl.(*ir.StructDef)
+	sd, _ := pageParamsType(pg.node).Decl.In(h.pkg).(*ir.StructDef)
 	for _, hole := range holes {
 		f := structField(sd, hole)
 		if f == nil {
@@ -163,7 +166,7 @@ func refuseStacksUnderReactiveIf(pkg *ir.Package, skip func(*ir.NodeInst) bool) 
 				if skip(n) {
 					continue
 				}
-				if isNavNode(n, ir.BuiltinNavStack) && reactive {
+				if isNavNode(pkg, n, ir.BuiltinNavStack) && reactive {
 					return ir.Decline("", "%s: a nav.stack under an `if` that reads state cannot be decided per document; write the `if` inside a page", ir.NodePos(n))
 				}
 			}
@@ -208,11 +211,11 @@ func (h *navHrefs) pageCell(pg *navPage) {
 		n.Children = append(n.Children, sc.Body...)
 		delete(n.Slots, name)
 	}
-	current := pg.stack.node.Component.MethodByIntrinsic(ir.NavCurrentID)
+	current := pg.stack.node.Component.In(h.pkg).MethodByIntrinsic(ir.NavCurrentID)
 	if current == nil || len(n.Children) == 0 {
 		return
 	}
-	call := &ir.Call{Type: h.nv.recordType(current.Return), Func: current}
+	call := &ir.Call{Type: h.nv.recordType(current.Return), Func: ir.RefTo(current)}
 	if st := pg.stack.node; st.Handle != nil {
 		call.Args = []ir.CallArg{{Value: varIdent(st.Handle)}}
 	}
@@ -241,7 +244,7 @@ func titleByParams(pkg *ir.Package, st *navStack) {
 			titled = append(titled, pg)
 		}
 	}
-	current := st.node.Component.MethodByIntrinsic(ir.NavCurrentID)
+	current := st.node.Component.In(pkg).MethodByIntrinsic(ir.NavCurrentID)
 	if len(titled) == 0 || current == nil || st.node.Handle == nil {
 		return
 	}
@@ -251,10 +254,10 @@ func titleByParams(pkg *ir.Package, st *navStack) {
 			return n, nil
 		}
 		call, ok := sel.Operand.(*ir.Call)
-		if !ok || call.Func != current || len(call.Args) == 0 {
+		if !ok || call.Func.In(pkg) != current || len(call.Args) == 0 {
 			return n, nil
 		}
-		if id, ok := call.Args[0].Value.(*ir.Ident); !ok || id.Sym != ir.Symbol(st.node.Handle) {
+		if id, ok := call.Args[0].Value.(*ir.Ident); !ok || id.Sym.In(pkg) != ir.Symbol(st.node.Handle) {
 			return n, nil
 		}
 		var out ir.Expr = sel
@@ -263,7 +266,7 @@ func titleByParams(pkg *ir.Package, st *navStack) {
 			out = &ir.Ternary{
 				Type: ir.TypString,
 				Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinEq, Left: &ir.Select{Type: ir.TypInt, Operand: ir.CloneExprSharingDecls(call), Field: "id"}, Right: navInt(pg.id)},
-				Then: TitleCall(PageTitleOf(pg.node), &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}),
+				Then: TitleCall(PageTitleOf(pg.node), &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}),
 				Else: out,
 			}
 		}
@@ -276,7 +279,7 @@ func (h *navHrefs) calls(stmts []ir.Stmt) error {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.CallStmt:
-			if n.Call == nil || n.Call.Func == nil || n.Call.Func.Intrinsic != ir.NavGoID {
+			if n.Call == nil || n.Call.Func.In(h.pkg) == nil || n.Call.Func.In(h.pkg).Intrinsic != ir.NavGoID {
 				continue
 			}
 			if st, _ := h.nv.resolve(callArg(n.Call, "", 0)).(*navStack); st != nil && h.surfaces.inSurface(st.node) {
@@ -388,14 +391,14 @@ func pathParseable(t *ir.Type) bool {
 
 // constInLoop reports whether e is a constant once the variables of fs, a loop
 // over a constant, are bound: one value per copy of what the loop writes.
-func constInLoop(e ir.Expr, loops ...*ir.For) bool {
+func constInLoop(pkg *ir.Package, e ir.Expr, loops ...*ir.For) bool {
 	if e == nil {
 		return false
 	}
 	holder := &ir.Return{Value: ir.CloneExprSharingDecls(e)}
 	_ = ir.RewriteExprs(holder, func(x ir.Expr) (ir.Expr, error) {
 		if id, ok := x.(*ir.Ident); ok {
-			if lv, ok := id.Sym.(*ir.LoopVar); ok {
+			if lv, ok := id.Sym.In(pkg).(*ir.LoopVar); ok {
 				for _, fs := range loops {
 					if lv == fs.KeySym || lv == fs.ValueSym {
 						return &ir.Literal{Type: id.Type, Value: "0"}, ir.SkipDir

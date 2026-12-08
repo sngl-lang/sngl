@@ -11,22 +11,24 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import async "sngl:async"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -67,8 +69,16 @@ func testACardInAPanelIsItsCopy(t test.Test, c shelf) {
     t.assert(c.c[0].len.value == "grape 5")
 }
 
-ui.window {
+ui.app {
     shelf()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            shelf()
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
 sha256:a3e4035cc6de212503671384bda6c56b
@@ -81,7 +91,7 @@ sha256:a3e4035cc6de212503671384bda6c56b
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shelf/1 --
-sha256:ecd53c75b77411d673ff8b66685cc789
+sha256:b8ba701227307451617dd0a4afa2c1b2
 {
   "results": [
     {
@@ -91,7 +101,7 @@ sha256:ecd53c75b77411d673ff8b66685cc789
   ]
 }
 -- testrun/fyne/go/app.sngl/shelf/1 --
-sha256:d29066c72a81941b93871eed7cf35ede
+sha256:3ea761bc1b35b1f390413ab2dc6bf94b
 {
   "results": [
     {
@@ -101,7 +111,7 @@ sha256:d29066c72a81941b93871eed7cf35ede
   ]
 }
 -- testrun/gtk4/c/app.sngl/shelf/1 --
-sha256:bdceb9eb5195e717b9637ff235bccb39
+sha256:5bb03b08c079d97f2f60e1c7e99c9713
 {
   "results": [
     {
@@ -111,7 +121,7 @@ sha256:bdceb9eb5195e717b9637ff235bccb39
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:3c46fea0abc8c8ccef4b1593362b5dba
+sha256:6f1c8bbdd5bd8e66e877d3f4200aa15d
 {
   "results": [
     {

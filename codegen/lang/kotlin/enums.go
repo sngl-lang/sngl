@@ -14,11 +14,11 @@ import (
 // class answers member by member. An enum carrying nothing is an enum class,
 // as it always was.
 func init() {
-	codegen.RegisterIntrinsic(langKt, ir.EnumIsIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
-		return "(" + tr(args[0]) + " is " + enumVariant(args[0].ExprType(), enumMemberArg(args)) + ")", nil
+	codegen.RegisterIntrinsic(langKt, ir.EnumIsIntrinsic, func(pkg *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+		return "(" + tr(args[0]) + " is " + enumVariant(pkg, args[0].ExprType(), enumMemberArg(args)) + ")", nil
 	})
-	codegen.RegisterIntrinsic(langKt, ir.EnumPayloadIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
-		return "(" + tr(args[0]) + " as " + enumVariant(args[0].ExprType(), enumMemberArg(args)) + ").value", nil
+	codegen.RegisterIntrinsic(langKt, ir.EnumPayloadIntrinsic, func(pkg *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+		return "(" + tr(args[0]) + " as " + enumVariant(pkg, args[0].ExprType(), enumMemberArg(args)) + ").value", nil
 	})
 }
 
@@ -30,8 +30,8 @@ func enumMemberArg(args []ir.Expr) string {
 }
 
 // enumVariant is the class of t's member called member.
-func enumVariant(t *ir.Type, member string) string {
-	return EnumName(t.Decl) + "." + variantName(member)
+func enumVariant(pkg *ir.Package, t *ir.Type, member string) string {
+	return EnumName(t.Decl.In(pkg)) + "." + variantName(member)
 }
 
 // variantName is a member's class: its name, capitalized as a class's is.
@@ -40,7 +40,7 @@ func variantName(member string) string { return exportName(member) }
 
 // PayloadEnumDecl declares ed, an enum carrying payloads, as a sealed class.
 // Each variant prints as its SNGL member, as an enum class's entry does.
-func PayloadEnumDecl(ed *ir.EnumDef) string {
+func PayloadEnumDecl(pkg *ir.Package, ed *ir.EnumDef) string {
 	var b strings.Builder
 	name := EnumName(ed)
 	variants := map[string]bool{}
@@ -52,7 +52,7 @@ func PayloadEnumDecl(ed *ir.EnumDef) string {
 		if m.Payload == nil {
 			continue
 		}
-		payloads[i] = IRTypeToKt(m.Payload)
+		payloads[i] = IRTypeToKt(pkg, m.Payload)
 		// Inside the sealed class a variant's name is the variant, so a
 		// payload naming a type the same, `loan Loan`, would hold itself.
 		if namesAny(payloads[i], variants) {
@@ -87,20 +87,20 @@ func namesAny(kt string, names map[string]bool) bool {
 }
 
 // enumLitKt is the value a literal or a member Ident of a payload enum builds.
-func enumLitKt(t *ir.Type, member, payload string) string {
+func enumLitKt(pkg *ir.Package, t *ir.Type, member, payload string) string {
 	if payload == "" {
-		return enumVariant(t, member)
+		return enumVariant(pkg, t, member)
 	}
-	return enumVariant(t, member) + "(" + payload + ")"
+	return enumVariant(pkg, t, member) + "(" + payload + ")"
 }
 
 // enumZeroKt is a payload enum's zero: its first member, with its payload's
 // zero.
-func enumZeroKt(t *ir.Type) string {
-	ed := ir.PayloadEnum(t)
+func enumZeroKt(pkg *ir.Package, t *ir.Type) string {
+	ed := ir.PayloadEnum(pkg, t)
 	first := ed.Members[0]
 	if first.Payload == nil {
-		return enumLitKt(t, first.Name, "")
+		return enumLitKt(pkg, t, first.Name, "")
 	}
-	return enumLitKt(t, first.Name, ktZeroFor(ir.MemberPayload(t, first.Name)))
+	return enumLitKt(pkg, t, first.Name, ktZeroFor(pkg, ir.MemberPayload(t, first.Name)))
 }

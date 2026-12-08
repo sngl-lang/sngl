@@ -20,7 +20,7 @@ component widget node {
     text(value="{x}")
 }
 
-window {
+app {
 }
 -- dir/expected.sngl --
 import . "sngl:ui"
@@ -30,7 +30,7 @@ component widget node {
     text(value="{x}")
 }
 
-window {
+app {
 }
 -- messy.sngl --
 import . "sngl:ui"
@@ -38,7 +38,7 @@ import . "sngl:ui"
 component main node {
 }
 
-window {
+app {
     main
 }
 -- expected.sngl --
@@ -47,7 +47,7 @@ import . "sngl:ui"
 component main node {
 }
 
-window {
+app {
     main
 }
 -- empty/.gitkeep --

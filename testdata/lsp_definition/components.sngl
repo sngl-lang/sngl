@@ -9,7 +9,7 @@ component Counter(label string, :count int = 0, @bumped(n int)) ui.node {
     ui.button #inc(text=label, @click { bump() })
 }
 
-ui.window #main(title="t") {
+ui.app(title="t") {
     var total = 0
     Counter(label="a", :count=total, @bumped(n) {})
 }
@@ -24,6 +24,6 @@ ui.window #main(title="t") {
 // DEFINITION(#inc(^text) "ui/form.sngl: ^text"
 // DEFINITION(@^click {) "ui/form.sngl: @^click"
 // DEFINITION(ui.^node {) "ui/tree.sngl: component ^node"
-// DEFINITION(^ui.window) "import ^ui"
+// DEFINITION(^ui.app) "import ^ui"
 // REFERENCES(:^count int) "3:34 5:9 6:16 14:25"
 // REFERENCES(^bumped(n int) "3:50 6:9 14:39"

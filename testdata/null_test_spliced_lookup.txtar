@@ -2,21 +2,12 @@ A component whose body tests what it was handed, spliced under its caller's
 null test of the value it hands it, keeps the read under the test: the
 Pokédex's habitat lookup once read `about.habitat.name` above its
 `if about.habitat != null`, and html threw on a species with none.
+
+targets fyne html android
+
 -- app.sngl --
 import . "sngl:test"
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-}
 
 struct Place {
     name string
@@ -55,7 +46,7 @@ func testANullHabitatAsksNothing(t Test, c page) {
     t.assert(asked.length() == 1 && asked[0] == "habitat/forest")
 }
 
-window {
+app {
     page
 }
 -- out/go/fyne/model.go --
@@ -203,13 +194,13 @@ func (m *Model) __effects0_settle() {
 
 func (m *Model) found_click_handler() {
 	m.about = About{Habitat: snglSome(Place{Name: "forest"})}
-	var __lt13 string
+	var __lt1 string
 	if m.about.Habitat != nil {
-		__lt13 = (*(m.about.Habitat)).Name
+		__lt1 = (*(m.about.Habitat)).Name
 	} else {
-		__lt13 = "Unknown"
+		__lt1 = "Unknown"
 	}
-	m.habitat.SetText(__lt13)
+	m.habitat.SetText(__lt1)
 	m.__effects0_settle()
 }
 
@@ -238,14 +229,14 @@ func (m *Model) SetAbout(v About) {
 
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
-	var __lt12 string
+	var __lt0 string
 	if m.about.Habitat != nil {
-		__lt12 = (*(m.about.Habitat)).Name
+		__lt0 = (*(m.about.Habitat)).Name
 	} else {
-		__lt12 = "Unknown"
+		__lt0 = "Unknown"
 	}
 	m.habitat = widget.NewLabel("")
-	m.habitat.SetText(__lt12)
+	m.habitat.SetText(__lt0)
 	m.found = fynelayout.NewButton("", nil)
 	m.found.SetText("Found")
 	m.found.OnTapped = m.found_click_handler
@@ -546,7 +537,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:018dc1faf58534e3e6822e619e97aa72
+pass sha256:5cffa044cc79771cf2cfa33d43b73a18
 -- run/kotlin/android --
 pass sha256:82d8064a0443483e566e34a9fad6074f
 -- run/none/html --

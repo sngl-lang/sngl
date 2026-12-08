@@ -16,6 +16,6 @@ func testNamedThroughTypedVar(t Test, c main) {
     t.assert(c.callReversed() == 7)
 }
 
-window {
+app {
     main
 }

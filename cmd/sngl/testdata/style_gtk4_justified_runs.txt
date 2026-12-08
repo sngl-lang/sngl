@@ -17,8 +17,6 @@ stdout 'PASS'
 import test "sngl:test"
 import ui "sngl:ui"
 
-output { go { gtk4 } }
-
 component packed ui.node {
     ui.hbox(style={width=300px}) {
         ui.text(value="a")
@@ -63,11 +61,11 @@ func testWeighted(t test.Test, c weighted) {
     t.snapshot("weighted")
 }
 
-ui.window {
+ui.app {
     packed
 }
 -- testrun/gtk4/go/app.sngl/even/1 --
-sha256:01fd1eaf546344c918c0766b64eb3a04
+sha256:fe9f28e325ba57c41b5ba767dcbbf6f6
 {
   "results": [
     {
@@ -80,7 +78,7 @@ sha256:01fd1eaf546344c918c0766b64eb3a04
   }
 }
 -- testrun/gtk4/go/app.sngl/justified/1 --
-sha256:df661101144d8479e9ea39c98172b544
+sha256:74f4623f306d38fc5beda37bd8989b3f
 {
   "results": [
     {
@@ -93,7 +91,7 @@ sha256:df661101144d8479e9ea39c98172b544
   }
 }
 -- testrun/gtk4/go/app.sngl/packed/1 --
-sha256:20917282c4b15b5900d9149e9847ec66
+sha256:206cbe61dd42d3744d012b34fbe76301
 {
   "results": [
     {
@@ -106,7 +104,7 @@ sha256:20917282c4b15b5900d9149e9847ec66
   }
 }
 -- testrun/gtk4/go/app.sngl/weighted/1 --
-sha256:4bcb48ac45b7de8a8222279513193e1f
+sha256:bb08b7ca2b77c010064c5be97e688212
 {
   "results": [
     {

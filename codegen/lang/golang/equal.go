@@ -19,11 +19,11 @@ import (
 
 // goComparesNatively reports whether Go's == between two values of t is
 // SNGL's.
-func goComparesNatively(t *ir.Type) bool {
-	return comparesNatively(t, map[*ir.StructDef]bool{})
+func goComparesNatively(pkg *ir.Package, t *ir.Type) bool {
+	return comparesNatively(pkg, t, map[*ir.StructDef]bool{})
 }
 
-func comparesNatively(t *ir.Type, seen map[*ir.StructDef]bool) bool {
+func comparesNatively(pkg *ir.Package, t *ir.Type, seen map[*ir.StructDef]bool) bool {
 	if t == nil {
 		return true
 	}
@@ -31,7 +31,7 @@ func comparesNatively(t *ir.Type, seen map[*ir.StructDef]bool) bool {
 	case ir.TypeList, ir.TypeOption:
 		return false
 	case ir.TypeStruct:
-		def := ir.CopiedStruct(t)
+		def := ir.CopiedStruct(pkg, t)
 		if def == nil {
 			return true
 		}
@@ -41,8 +41,8 @@ func comparesNatively(t *ir.Type, seen map[*ir.StructDef]bool) bool {
 			return true
 		}
 		seen[def] = true
-		for _, f := range structFieldTypes(t) {
-			if !comparesNatively(f.Type, seen) {
+		for _, f := range structFieldTypes(pkg, t) {
+			if !comparesNatively(pkg, f.Type, seen) {
 				return false
 			}
 		}
@@ -52,8 +52,8 @@ func comparesNatively(t *ir.Type, seen map[*ir.StructDef]bool) bool {
 
 // structFieldTypes is every field of a value of the struct type t, each at
 // the value's type arguments.
-func structFieldTypes(t *ir.Type) []ir.CopiedField {
-	def := ir.CopiedStruct(t)
+func structFieldTypes(pkg *ir.Package, t *ir.Type) []ir.CopiedField {
+	def := ir.CopiedStruct(pkg, t)
 	if def == nil {
 		return nil
 	}
@@ -83,8 +83,8 @@ func structFieldTypes(t *ir.Type) []ir.CopiedField {
 // goEqualBinary is == or != between n's operands where Go's own would not be
 // SNGL's, and false where it would -- a comparison with null included, which
 // is the pointer's.
-func goEqualBinary(n *ir.Binary, left, right string) (string, bool) {
-	eq, ok := (&goEqualer{}).binary(n, left, right)
+func goEqualBinary(pkg *ir.Package, n *ir.Binary, left, right string) (string, bool) {
+	eq, ok := (&goEqualer{pkg: pkg}).binary(n, left, right)
 	if !ok || n.Op == ast.BinEq {
 		return eq, ok
 	}
@@ -94,6 +94,7 @@ func goEqualBinary(n *ir.Binary, left, right string) (string, bool) {
 // goEqualer writes an equality, and records in h, where it is not nil, the
 // helpers what it writes calls.
 type goEqualer struct {
+	pkg   *ir.Package
 	n     int
 	named map[*ir.StructDef]string
 	h     *HelperSet
@@ -113,7 +114,7 @@ func (e *goEqualer) binary(n *ir.Binary, left, right string) (string, bool) {
 		if !optLeft {
 			opt, val, ot = right, left, rt
 		}
-		if len(ot.Elems) != 1 || goComparesNatively(ot.Elems[0]) {
+		if len(ot.Elems) != 1 || goComparesNatively(e.pkg, ot.Elems[0]) {
 			// snglOptEq.
 			return "", false
 		}
@@ -122,7 +123,7 @@ func (e *goEqualer) binary(n *ir.Binary, left, right string) (string, bool) {
 		}
 		return "snglOptHasBy(" + opt + ", " + val + ", " + e.equalFunc(ot.Elems[0]) + ")", true
 	}
-	if goComparesNatively(lt) {
+	if goComparesNatively(e.pkg, lt) {
 		return "", false
 	}
 	return e.equal(lt, left, right), true
@@ -136,13 +137,13 @@ func (e *goEqualer) fresh(prefix string) string {
 // equalFunc is a Go func comparing two values of t.
 func (e *goEqualer) equalFunc(t *ir.Type) string {
 	x, y := e.fresh("_a"), e.fresh("_b")
-	return "func(" + x + ", " + y + " " + IRTypeToGo(t) + ") bool { return " + e.equal(t, x, y) + " }"
+	return "func(" + x + ", " + y + " " + IRTypeToGo(e.pkg, t) + ") bool { return " + e.equal(t, x, y) + " }"
 }
 
 // equal is the expression comparing a and b, two values of t, as SNGL's ==
 // does. Each is evaluated once.
 func (e *goEqualer) equal(t *ir.Type, a, b string) string {
-	if goComparesNatively(t) {
+	if goComparesNatively(e.pkg, t) {
 		return "(" + a + " == " + b + ")"
 	}
 	switch t.Kind {
@@ -152,7 +153,7 @@ func (e *goEqualer) equal(t *ir.Type, a, b string) string {
 		if t.Kind == ir.TypeOption {
 			kind = "Opt"
 		}
-		if goComparesNatively(elem) {
+		if goComparesNatively(e.pkg, elem) {
 			e.need(kind, false)
 			return "sngl" + kind + "Equal(" + a + ", " + b + ")"
 		}
@@ -162,11 +163,11 @@ func (e *goEqualer) equal(t *ir.Type, a, b string) string {
 		if e.named == nil {
 			e.named = map[*ir.StructDef]string{}
 		}
-		def := ir.CopiedStruct(t)
+		def := ir.CopiedStruct(e.pkg, t)
 		if name, ok := e.named[def]; ok {
 			return name + "(" + a + ", " + b + ")"
 		}
-		goT := IRTypeToGo(t)
+		goT := IRTypeToGo(e.pkg, t)
 		if ir.Recursive(t) {
 			name := e.fresh("_eq")
 			e.named[def] = name
@@ -203,7 +204,7 @@ func (e *goEqualer) need(kind string, by bool) {
 // fields is the conjunction comparing each field of x and y, two values of
 // the struct type t.
 func (e *goEqualer) fields(t *ir.Type, x, y string) string {
-	fs := structFieldTypes(t)
+	fs := structFieldTypes(e.pkg, t)
 	if len(fs) == 0 {
 		return "true"
 	}

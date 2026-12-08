@@ -17,8 +17,9 @@ import (
 // shows: a card clicks as its own keydown listener hears an Enter, which a
 // window hearing the keydown as it bubbled up would hear after it.
 const keysApp = `
+import html "sngl:platform/html"
 import ui "sngl:ui"
-component App root {
+component App ui.surface {
     var heard = ""
     var field = ""
     var stopping = false
@@ -37,7 +38,10 @@ component App root {
         }
     }
 }
-App()
+
+html.site {
+    App
+}
 `
 
 // heardIs fails t unless the page's `heard` line reads want.

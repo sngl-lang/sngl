@@ -19,21 +19,20 @@ import (
 // that is the target's option schema and carries its `#[gen]` marks is also
 // its identity, so there is no second one to disagree with it.
 //
-// As a value it is the identity PLATFORM and LANGUAGE are compared against:
+// As a value it is the identity `host` is compared against:
 // its type is sngl:build's `platform` or `language` family (targetValueType), so
-// `PLATFORM == "html"` still does not type-check, and a misspelled target is
+// `host == "html"` does not type-check, and a misspelled target is
 // an unresolved name rather than a branch nobody takes.
 
 // targetValueType is the type a reference to a build-target node has where it
 // is read as a value: the family it is a member of, sngl:build's `platform` or
-// `language`, which PLATFORM and LANGUAGE are declared as. Nil for any other
-// symbol.
+// `language`; `host` is declared as the first. Nil for any other symbol.
 func (c *checker) targetValueType(sym ir.Symbol) *ir.Type {
 	node, _, ok := ir.TargetNode(sym)
-	if !ok || node.Family == nil {
+	if !ok || node.Family.In(c.pkg) == nil {
 		return nil
 	}
-	return node.Family.SymType()
+	return node.Family.In(c.pkg).SymType()
 }
 
 // targetTierMember is the word for a tier: the segment of a target package's
@@ -114,7 +113,7 @@ func (c *checker) targetIdentity(pos ast.Pos, sym ir.Symbol, spelling string) (s
 		c.error(pos, "%s is not a target identity: an override names a target's build node, e.g. html.platform", spelling)
 		return "", ir.BuiltinNone, false
 	}
-	return name, ir.TargetTier(node.Family), true
+	return name, ir.TargetTier(node.Family.In(c.pkg)), true
 }
 
 // collectUserOverrides merges each `component X[target](…) { ... }` a program
@@ -550,7 +549,7 @@ func (c *checker) checkFuncOverrides(pending []pendingFuncOverride) {
 // name no other node of its tier carries, and a target package's node to its
 // package's own name.
 //
-// The name is what the command line, the Go registry and an output block look
+// The name is what the command line and the Go registry look
 // a target up by, so two nodes answering to one would make `--platform html`
 // mean whichever was found first -- and a package's node answering to another
 // package's name is found by nothing, since the lookup goes through the
@@ -602,7 +601,7 @@ func (c *checker) reportTargetNames() {
 	})
 	first := map[string]*ir.Component{}
 	for _, n := range nodes {
-		tierKind, name := ir.TargetTier(n.Family), n.Gen.TargetName
+		tierKind, name := ir.TargetTier(n.Family.In(c.pkg)), n.Gen.TargetName
 		tier := targetTierMember(tierKind)
 		if owner, kind, ok := targetTierName(strings.TrimPrefix(n.PkgPath(), "sngl:")); ok &&
 			kind == tierKind && owner != name {
@@ -697,10 +696,10 @@ func (c *checker) reportMisplacedEmitters(st ir.Stmt, allowed, seen map[*ir.Node
 	{
 		ir.Walk(st, func(n ir.Node) error { //nolint:errcheck // the visit never fails
 			ni, ok := n.(*ir.NodeInst)
-			if !ok || ni.Component == nil || seen[ni] {
+			if !ok || ni.Component.In(c.pkg) == nil || seen[ni] {
 				return nil
 			}
-			kind := ni.Component.Builtin
+			kind := ni.Component.In(c.pkg).Builtin
 			if !kind.IsCommand() && (!kind.IsEmitter() || allowed[ni]) {
 				return nil
 			}
@@ -713,14 +712,14 @@ func (c *checker) reportMisplacedEmitters(st ir.Stmt, allowed, seen map[*ir.Node
 			// one, so it would be read by nobody, and a repository choosing
 			// what `sngl build` runs is what trust exists to stop.
 			if kind.IsCommand() {
-				c.error(at, "gen.%s is written in the body of a target package's build-tree node, where the command reads it, and not in a program", ni.Component.Name)
+				c.error(at, "gen.%s is written in the body of a target package's build-tree node, where the command reads it, and not in a program", ni.Component.In(c.pkg).Name)
 				return nil
 			}
 			what := "a member's override for the target whose family emits"
-			if ni.Component.Builtin == ir.BuiltinGenEmit {
+			if ni.Component.In(c.pkg).Builtin == ir.BuiltinGenEmit {
 				what = "a family's override"
 			}
-			c.error(at, "gen.%s is written as the whole body of %s, where the build reads it", ni.Component.Name, what)
+			c.error(at, "gen.%s is written as the whole body of %s, where the build reads it", ni.Component.In(c.pkg).Name, what)
 			return nil
 		})
 	}
@@ -733,7 +732,7 @@ func soleEmitterNode(body ir.Body, kind ir.BuiltinKind) *ir.NodeInst {
 		return nil
 	}
 	ni, ok := body.Stmts[0].(*ir.NodeInst)
-	if !ok || ni.Component == nil || ni.Component.Builtin != kind {
+	if !ok || ni.Component.Raw == nil || ni.Component.Raw.Builtin != kind {
 		return nil
 	}
 	return ni

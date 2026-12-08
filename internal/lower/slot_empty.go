@@ -57,7 +57,7 @@ func lowerSlotEmptyProps(pkg *ir.Package, _ Features, _ Options) error {
 					fresh[c] = append(fresh[c], asked{se.Slot, p})
 					c.Props = append(c.Props, p)
 				}
-				return &ir.Ident{Name: p.Name, Type: ir.TypBool, Sym: p.Sym}, nil
+				return &ir.Ident{Name: p.Name, Type: ir.TypBool, Sym: ir.SymRef(p.Sym)}, nil
 			})
 		}
 		if len(fresh) == 0 {
@@ -68,7 +68,7 @@ func lowerSlotEmptyProps(pkg *ir.Package, _ Features, _ Options) error {
 			if !ok {
 				return nil
 			}
-			for _, a := range fresh[inst.Component] {
+			for _, a := range fresh[inst.Component.In(pkg)] {
 				decl := a.slot
 				body, _, supplied := ir.SlotBody(&ir.SlotInst{Name: decl.Name, Rest: decl.Rest}, inst)
 				var answer ir.Expr = &ir.Literal{Type: ir.TypBool, Value: "true"}

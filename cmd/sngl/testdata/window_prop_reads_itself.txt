@@ -9,7 +9,7 @@
 # (const_reads_itself.txt).
 ! sngl check selfref.sngl
 stderr 'names the node this argument list declares'
-! sngl generate --lang none --platform html --out out selfref.sngl
+! sngl generate --platform html --out out selfref.sngl
 
 # Mutual reference is refused too, by the checker's cycle rule rather than this
 # one: neither page reads its own id, so what the two name is each other, and
@@ -17,31 +17,22 @@ stderr 'names the node this argument list declares'
 # html used to write two windows of this shape with no <title>, silently, and
 # fyne a name nothing declared.
 ! sngl check mutual.sngl
-stderr 'mutual.sngl:12:43: a cycle: a.title reads b.title, b.title reads a.title'
+stderr 'mutual.sngl:6:43: a cycle: a.title reads b.title, b.title reads a.title'
 
 -- selfref.sngl --
+import html "sngl:platform/html"
 import . "sngl:ui"
 
-output {
-    none {
-        html
+html.site {
+    window #home(title=home.title) {
+        text(value="hi")
     }
-}
-
-window #home(title=home.title) {
-    text(value="hi")
 }
 -- mutual.sngl --
 import . "sngl:ui"
 import nav "sngl:ui/nav"
 
-output {
-    none {
-        html
-    }
-}
-
-window(title=pages.current.title) {
+app(title=pages.current.title) {
     nav.stack #pages {
         nav.page #a(href="/a.html", title=b.title) {
             text(value="a")

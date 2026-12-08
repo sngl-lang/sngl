@@ -30,11 +30,11 @@ func (c *checker) elementRef(comp *ir.Component, id string) (*ir.Component, ir.R
 	// this checker does not hold; an imported package is checked before its
 	// importer, so its IR is complete.
 	if !slices.Contains(c.pkg.Components, comp) {
-		n, k := ir.RefIn(comp.Stmts, func(n *ir.NodeInst) bool { return n.ID == id && n.Component != nil })
+		n, k := ir.RefIn(comp.Stmts, func(n *ir.NodeInst) bool { return n.ID == id && n.Component.In(c.pkg) != nil })
 		if n == nil {
 			return nil, ir.RefNone
 		}
-		return n.Component, k
+		return n.Component.In(c.pkg), k
 	}
 	s := &refSearch{c: c, comp: comp, id: id}
 	restore := c.fileOf(compDeclPos(comp))

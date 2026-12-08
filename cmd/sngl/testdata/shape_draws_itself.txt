@@ -15,7 +15,7 @@
 # and never reach the pass, which is the second half of the claim: a bounded
 # recursion still compiles.
 
-! sngl generate --lang none --platform html --out out .
+! sngl generate --platform html --out out .
 stderr 'nest draws itself'
 stderr 'no depth to stop at'
 
@@ -34,7 +34,7 @@ component nest(n int) draw.shape {
     }
 }
 
-ui.window #w(title="t") {
+ui.app(title="t") {
     draw.canvas(width=10px, height=10px) {
         nest(n=depth)
     }

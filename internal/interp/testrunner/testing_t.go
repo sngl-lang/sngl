@@ -140,19 +140,19 @@ func (tv *testingT) CallMethod(env *interp.Env, method string, args []ir.Expr) (
 		if err != nil {
 			return nil, err
 		}
-		env.SetContext(cr.Ref, val)
+		env.SetContext(cr.Ref.Raw, val)
 		tv.locale = env.Locale // sync locale field if "locale" context was set
 		if tv.contextOverrides == nil {
 			tv.contextOverrides = make(map[*ir.Context]any)
 		}
-		tv.contextOverrides[cr.Ref] = val
+		tv.contextOverrides[cr.Ref.Raw] = val
 		// Re-evaluate any component vars whose init expression is a ContextRead
 		// for this context, so subsequent c.<field> reads see the new value.
 		if tv.compName != "" {
 			comp := interp.FindComponent(tv.pkg, tv.compName)
 			if comp != nil {
 				for _, v := range comp.Vars {
-					if cr2, ok2 := v.Init.(*ir.ContextRead); ok2 && cr2.Ref == cr.Ref {
+					if cr2, ok2 := v.Init.(*ir.ContextRead); ok2 && cr2.Ref.Raw == cr.Ref.Raw {
 						newVal, evalErr := env.Eval(v.Init)
 						if evalErr == nil {
 							env.Set(v, newVal)

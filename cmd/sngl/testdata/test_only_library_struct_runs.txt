@@ -10,16 +10,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -38,7 +38,7 @@ func testATestBuildsALibraryStruct(t test.Test, c page) {
     t.assert(r.fine())
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -52,7 +52,7 @@ sha256:0ad30e05559fda366ceae535625faea0
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:d5b3e2c4aa4dab35847f61f07e930803
+sha256:87c1239a0ac569afa68cf1a125ef7247
 {
   "results": [
     {
@@ -72,7 +72,7 @@ sha256:6f6956ffb8a9dc6a9f130743c55c1b47
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:df9ccb81ea4dd34930afe0853e462423
+sha256:be856a5b4413cbe5df225b9d1b2c00b9
 {
   "results": [
     {

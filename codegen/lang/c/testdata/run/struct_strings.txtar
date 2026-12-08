@@ -7,7 +7,7 @@ wrote is read back. One handed by ref through an integer typedef
 (`#[c.type]`) is handed so too.
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="stdio.h", system=true)
 

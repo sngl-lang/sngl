@@ -13,7 +13,7 @@ component card(top component() ui.node) ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     card {
         component top {
             ui.vbox {

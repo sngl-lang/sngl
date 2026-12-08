@@ -38,7 +38,7 @@ import (
 func TestExprHasAsyncCall_LambdaBody(t *testing.T) {
 	asyncFn := &ir.Func{Name: "fetchHello", IsAsync: true}
 	inner := &ir.Func{
-		Block: []ir.Stmt{&ir.CallStmt{Call: &ir.Call{Func: asyncFn}}},
+		Block: []ir.Stmt{&ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(asyncFn)}}},
 	}
 	lam := &ir.Lambda{Func: inner}
 	if ir.ExprHasAsyncCall(lam) {
@@ -58,9 +58,9 @@ func TestExprHasAsyncCall_LambdaBody(t *testing.T) {
 func TestExprHasAsyncCall_ClosureBody(t *testing.T) {
 	asyncFn := &ir.Func{Name: "fetchHello", IsAsync: true}
 	inner := &ir.Func{
-		Block: []ir.Stmt{&ir.CallStmt{Call: &ir.Call{Func: asyncFn}}},
+		Block: []ir.Stmt{&ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(asyncFn)}}},
 	}
-	cl := &ir.Closure{Func: inner}
+	cl := &ir.Closure{Func: ir.RefTo(inner)}
 	if ir.ExprHasAsyncCall(cl) {
 		t.Fatalf("constructing a Closure is not calling it")
 	}
@@ -68,7 +68,7 @@ func TestExprHasAsyncCall_ClosureBody(t *testing.T) {
 		t.Fatalf("the Closure's own body is what blocks")
 	}
 
-	nilFunc := &ir.Closure{Func: nil}
+	nilFunc := &ir.Closure{Func: ir.Ref[*ir.Func]{} /*nil*/}
 	if ir.ExprHasAsyncCall(nilFunc) {
 		t.Fatalf("Closure with nil Func should report no async")
 	}
@@ -78,12 +78,12 @@ func TestBlockHasAsyncCall_DirectCall(t *testing.T) {
 	asyncFn := &ir.Func{Name: "fetchHello", IsAsync: true}
 	syncFn := &ir.Func{Name: "noop", IsAsync: false}
 
-	block := []ir.Stmt{&ir.CallStmt{Call: &ir.Call{Func: asyncFn}}}
+	block := []ir.Stmt{&ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(asyncFn)}}}
 	if !ir.BlockHasAsyncCall(block) {
 		t.Fatalf("expected async detected")
 	}
 
-	block2 := []ir.Stmt{&ir.CallStmt{Call: &ir.Call{Func: syncFn}}}
+	block2 := []ir.Stmt{&ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(syncFn)}}}
 	if ir.BlockHasAsyncCall(block2) {
 		t.Fatalf("expected no async")
 	}

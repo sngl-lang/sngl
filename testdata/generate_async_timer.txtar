@@ -23,16 +23,12 @@ deny out/none/html/index.html `(?m)^  async function __effect0_mount` -- handing
 
 deny out/none/html/index.html `setInterval\(\(\) =>` -- the callback awaits, so it is an async arrow
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:time"
 import api "js:./api"
-
-output {
-    none {
-        html
-    }
-}
 
 component main node {
     var running = true
@@ -43,7 +39,7 @@ component main node {
     text(value=last)
 }
 
-window {
+app {
     main
 }
 -- api/index.ts --

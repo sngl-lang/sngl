@@ -10,12 +10,12 @@
 # identical body in a click handler always lowered, so the constructs were
 # never the problem.
 
-sngl generate --lang go --platform bubbletea --out tick tick.sngl
+sngl generate --platform bubbletea --out tick tick.sngl
 ! stderr 'reached Go codegen'
 ! stderr 'goroutine 1 \[running\]'
 exists tick/model.go
 
-sngl generate --lang go --platform bubbletea --out click click.sngl
+sngl generate --platform bubbletea --out click click.sngl
 exists click/model.go
 
 # And the schedule is in the tree the dump prints, which is what lets the
@@ -23,18 +23,12 @@ exists click/model.go
 # of its own, into a list the dump did not print for a window at all -- so the
 # stage after the lift showed no timer anywhere. The gate is printed with it:
 # `enabled` is the primitive's own prop, and nothing wrote one here.
-sngl dump --stage lowered --after Effect --lang go --platform bubbletea tick.sngl
+sngl dump --stage lowered --after Effect --platform bubbletea tick.sngl
 stdout 'Timer\(interval=50ms, enabled=true, @tick \{'
 
 -- tick.sngl --
 import ui "sngl:ui"
 import time "sngl:time"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 component ticker ui.node {
     var level = 0.0
@@ -46,17 +40,11 @@ component ticker ui.node {
     ui.text(value="{level}")
 }
 
-ui.window #main(title="tick") {
+ui.app(title="tick") {
     ticker()
 }
 -- click.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 component clicker ui.node {
     var level = 0.0
@@ -68,6 +56,6 @@ component clicker ui.node {
     ui.text(value="{level}")
 }
 
-ui.window #main(title="click") {
+ui.app(title="click") {
     clicker()
 }

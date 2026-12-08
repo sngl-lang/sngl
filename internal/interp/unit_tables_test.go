@@ -14,7 +14,7 @@ func TestUnitLiteralsShareTheirTable(t *testing.T) {
 		{Name: "px", Factor: 1, BaseName: "px"},
 		{Name: "em", Factor: 1, BaseName: "em"},
 	}}
-	typ := &ir.Type{Kind: ir.TypeUnit, Decl: ud}
+	typ := &ir.Type{Kind: ir.TypeUnit, Decl: ir.SymRef(ud)}
 	var tables UnitTables
 	read := func(value, suffix string) unitValue {
 		t.Helper()

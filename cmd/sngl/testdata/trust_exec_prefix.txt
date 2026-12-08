@@ -5,35 +5,35 @@
 env SNGL_GENCACHE=off
 
 # The declared prefix, granted: runs.
-sngl generate --lang=none --platform=html -o out --allow-command='./pc=sh -c' ok.sngl
+sngl generate --platform=html -o out --allow-command='./pc=sh -c' ok.sngl
 grep 'said: ok' out/index.html
 
 # A grant broader than the declared prefix covers it; a narrower one does not.
-sngl generate --lang=none --platform=html -o out --allow-command='./pc=sh' ok.sngl
-! sngl generate --lang=none --platform=html -o out --allow-command='./pc=sh -c echo' ok.sngl
+sngl generate --platform=html -o out --allow-command='./pc=sh' ok.sngl
+! sngl generate --platform=html -o out --allow-command='./pc=sh -c echo' ok.sngl
 stderr 'may not run sh -c ''echo ok'': running it needs --allow-command="\./pc=sh -c"'
 
 # A command that does not begin with what the call declared is the plugin's
 # own error, whatever was granted.
-! sngl generate --lang=none --platform=html -o out --allow-all prefix.sngl
+! sngl generate --platform=html -o out --allow-all prefix.sngl
 stderr 'gen.exec: \[sh -c ''echo no''\] does not begin with its declared prefix \[bash\]'
 
 # A banned flag is refused in every spelling, granted or not.
-! sngl generate --lang=none --platform=html -o out --allow-all ban1.sngl
+! sngl generate --platform=html -o out --allow-all ban1.sngl
 stderr 'gen.exec: argument "-toolexec" is a flag the call bans \(-toolexec\)'
-! sngl generate --lang=none --platform=html -o out --allow-all ban2.sngl
+! sngl generate --platform=html -o out --allow-all ban2.sngl
 stderr 'gen.exec: argument "--toolexec" is a flag the call bans \(-toolexec\)'
-! sngl generate --lang=none --platform=html -o out --allow-all ban3.sngl
+! sngl generate --platform=html -o out --allow-all ban3.sngl
 stderr 'gen.exec: argument "-toolexec=x" is a flag the call bans \(-toolexec\)'
-! sngl generate --lang=none --platform=html -o out --allow-all ban4.sngl
+! sngl generate --platform=html -o out --allow-all ban4.sngl
 stderr 'gen.exec: argument "--toolexec=x" is a flag the call bans \(-toolexec\)'
 
 # A ban written with two dashes bans the one-dash spelling too.
-! sngl generate --lang=none --platform=html -o out --allow-all ban5.sngl
+! sngl generate --platform=html -o out --allow-all ban5.sngl
 stderr 'gen.exec: argument "-overlay" is a flag the call bans \(--overlay\)'
 
 # A flag that merely begins like a banned one is not it.
-sngl generate --lang=none --platform=html -o out --allow-all near.sngl
+sngl generate --platform=html -o out --allow-all near.sngl
 grep 'said: -toolexecutor' out/index.html
 
 -- ok.sngl --
@@ -42,7 +42,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo ok"], ["sh", "-c"], [])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- prefix.sngl --
@@ -51,7 +51,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo no"], ["bash"], [])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- ban1.sngl --
@@ -60,7 +60,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo $0", "-toolexec"], ["sh"], ["-toolexec"])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- ban2.sngl --
@@ -69,7 +69,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo $0", "--toolexec"], ["sh"], ["-toolexec"])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- ban3.sngl --
@@ -78,7 +78,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo $0", "-toolexec=x"], ["sh"], ["-toolexec"])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- ban4.sngl --
@@ -87,7 +87,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo $0", "--toolexec=x"], ["sh"], ["-toolexec"])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- ban5.sngl --
@@ -96,7 +96,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo $0", "-overlay"], ["sh"], ["--overlay"])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- near.sngl --
@@ -105,7 +105,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo $0", "-toolexecutor"], ["sh"], ["-toolexec"])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- pc/pc.sngl --

@@ -13,18 +13,20 @@ claims apart. SetText takes the value unwrapped: the Entry intrinsic declares
 Widget ids are the lowered __nN scheme: textarea __n0, vbox __n1, button __n2.
 
 -- app.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
 import . "sngl:ui"
 
-output {
-    go { fyne(main=true) }
-}
+go.main {
+    fyne.app {
+        window #app(title="t") {
+            var content = "initial value"
 
-window #app(title="t") {
-    var content = "initial value"
-
-    vbox {
-        textarea(:value=content, rows=4)
-        button(text="set", @click { content = "after click" })
+            vbox {
+                textarea(:value=content, rows=4)
+                button(text="set", @click { content = "after click" })
+            }
+        }
     }
 }
 -- out/go/fyne/model.go --
@@ -65,6 +67,11 @@ func (m *Model) commit__inst0(v string) {
 	m.content__r0 = v
 	m.__n0.SetText(m.content__r0)
 	m.edited__inst0 = false
+	m.__after_sngl_platform_fyne_commit__inst0()
+}
+
+func (m *Model) __after_sngl_platform_fyne_commit__inst0() {
+	return
 }
 
 func (m *Model) app__r0_closed_handler() {
@@ -175,4 +182,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:24ef2a2c401704016e86022367488ebb
+pass sha256:eeebdd457436f631894121d03508a658

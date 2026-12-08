@@ -13,11 +13,11 @@ func nothing() => null // ERROR(check) "cannot infer a type from null"
 
 const c = null // ERROR(check) "cannot infer a type from null"
 
-context #who(null) // ERROR(check) "cannot infer a type from null"
+component var who = null // ERROR(check) "cannot infer a type from null"
 
 const nobody option[string] = null
 
-context #someone(nobody)
+component var someone = nobody
 
 component C(label = null) node { // ERROR(check) "cannot infer a type from null"
     var x = null                 // ERROR(check) "cannot infer a type from null"
@@ -36,6 +36,6 @@ component C(label = null) node { // ERROR(check) "cannot infer a type from null"
     text(value="x")
 }
 
-window {
+app {
     C
 }

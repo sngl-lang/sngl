@@ -28,7 +28,7 @@ func init() {
 	// members) or fully qualified (java.lang.Math, auto-imported on the JVM)
 	// and declare no imports; the i18n entry points need the runtime class.
 	regImp := func(id string, imports []string, fn func(a []string) string) {
-		codegen.RegisterIntrinsic(langKt, id, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+		codegen.RegisterIntrinsic(langKt, id, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 			a := make([]string, len(args))
 			for i, e := range args {
 				a[i] = tr(e)
@@ -287,7 +287,7 @@ func init() {
 // rest is a literal list, and the list's own min or max over it and the first
 // otherwise.
 func regVariadicMinMax(id, fn string) {
-	codegen.RegisterIntrinsic(langKt, id, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langKt, id, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if parts, ok := codegen.VariadicArgs(args, tr); ok {
 			return fn + "Of(" + strings.Join(parts, ", ") + ")", nil
 		}

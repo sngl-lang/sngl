@@ -19,41 +19,44 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=none bound.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go bound.sngl
+sngl test --platform=bubbletea bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go bound.sngl
+sngl test --platform=fyne bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go bound.sngl
+sngl test --platform=gtk4 bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c bound.sngl
+sngl test --target cgtk4 bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go bound.sngl
+sngl test --platform=win32 bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c bound.sngl
+sngl test --target cwin32 bound.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin bound.sngl
+sngl test --platform=android bound.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -65,7 +68,7 @@ component reader ui.node {
     }
 }
 
-ui.window {
+ui.app {
     reader()
 }
 
@@ -76,7 +79,26 @@ func testRead(t test.Test, c reader) {
     t.assert(c.out.value == "b1")
     t.assert(c.bar.text == "b1")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            reader()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            reader()
+        }
+    }
+}
 -- bound.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -89,7 +111,7 @@ component form ui.node {
     }
 }
 
-ui.window {
+ui.app {
     form()
 }
 
@@ -97,6 +119,22 @@ func testRead(t test.Test, c form) {
     t.assert(c.out.value == "x")
     c.set.click()
     t.assert(c.out.value == "y")
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            form()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            form()
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/reader/1 --
 sha256:cae2414b85ed18562e532c4c1efbe17d
@@ -119,7 +157,7 @@ sha256:71021449b8983385558f9485439672f8
   ]
 }
 -- testrun/bubbletea/go/app.sngl/reader/1 --
-sha256:e515e52c02aae0053a4d38beb46d5805
+sha256:6e20e8bcd13698576db39ec11ba5ddf5
 {
   "results": [
     {
@@ -129,7 +167,7 @@ sha256:e515e52c02aae0053a4d38beb46d5805
   ]
 }
 -- testrun/bubbletea/go/bound.sngl/form/1 --
-sha256:9d14960e69f9c10b426d6f361eb8e6f6
+sha256:44510ecc0a50457bf89f46b6c10d7382
 {
   "results": [
     {
@@ -159,7 +197,7 @@ sha256:9cb594d65a49adbaf6b346304f236903
   ]
 }
 -- testrun/gtk4/c/app.sngl/reader/1 --
-sha256:dfd3bbe39fac926ce3473880f3e9219d
+sha256:125c85099f5757a1f852ce07fe18acb0
 {
   "results": [
     {
@@ -169,7 +207,7 @@ sha256:dfd3bbe39fac926ce3473880f3e9219d
   ]
 }
 -- testrun/gtk4/c/bound.sngl/form/1 --
-sha256:8db01a5504738a37e477b4b37a13b9c3
+sha256:90572aa155f2724071fcb2218924a491
 {
   "results": [
     {
@@ -179,7 +217,7 @@ sha256:8db01a5504738a37e477b4b37a13b9c3
   ]
 }
 -- testrun/gtk4/go/app.sngl/reader/1 --
-sha256:f7486f3a36649cb6c19a9ecf9f824a4b
+sha256:a14a783cb14d2be8f5a40994e23de376
 {
   "results": [
     {
@@ -189,7 +227,7 @@ sha256:f7486f3a36649cb6c19a9ecf9f824a4b
   ]
 }
 -- testrun/gtk4/go/bound.sngl/form/1 --
-sha256:4dbe8c9c1b377e7bf0389a1e7426ab6d
+sha256:8912d596a7b9729cf28e0e778f6764eb
 {
   "results": [
     {
@@ -219,7 +257,7 @@ sha256:b74caa20eec19cec954462f54e72510f
   ]
 }
 -- testrun/win32/c/app.sngl/reader/1 --
-sha256:edc4e5bca74f5c41400316dcadadeb8a
+sha256:78a70857a7a7bba69984da0e8e8a1219
 {
   "results": [
     {
@@ -229,7 +267,7 @@ sha256:edc4e5bca74f5c41400316dcadadeb8a
   ]
 }
 -- testrun/win32/c/bound.sngl/form/1 --
-sha256:67a72e6580b7d63f99989cc6e0a88b80
+sha256:8f60ed373920911314428bfe7aefe34c
 {
   "results": [
     {
@@ -239,7 +277,7 @@ sha256:67a72e6580b7d63f99989cc6e0a88b80
   ]
 }
 -- testrun/win32/go/app.sngl/reader/1 --
-sha256:5eb71f0ca897bee48fb6d8076186ffb8
+sha256:54d52518e4720fd7ed8b21e3e0ab51d9
 {
   "results": [
     {
@@ -249,7 +287,7 @@ sha256:5eb71f0ca897bee48fb6d8076186ffb8
   ]
 }
 -- testrun/win32/go/bound.sngl/form/1 --
-sha256:525dbf267482177832bfc6d6167f9932
+sha256:af8a86ccc7efa2f7c157d6c4b1a98105
 {
   "results": [
     {

@@ -1,6 +1,9 @@
 A component fixture: the source, the code every target generates from it,
 and the record saying a host toolchain built that and ran whatever tests it
 carries.
+
+targets html
+
 -- component_browser_async.sngl --
 // A handler awaiting an async JavaScript function patches what it wrote once
 // the promise settles, called directly or through a func-typed var holding it.
@@ -40,15 +43,9 @@ func testACallThroughAFuncVarIsAwaited(t Test, c stored) {
     t.assert(browser.text(c.out) == "after")
 }
 
-window {
+app {
     direct
     stored
-}
-
-output {
-    none {
-        html
-    }
 }
 -- api/index.ts --
 export async function fetchHello(): Promise<string> {

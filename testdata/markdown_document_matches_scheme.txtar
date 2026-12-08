@@ -14,19 +14,17 @@ text, whose anchors goldmark numbers.
 deny out/none/html/index.html `[☐☑]` -- a task item is a checkbox on html, through either door
 deny out/none/html/index.html `<span[^>]*style="font-(weight|style)` -- emphasis is <em>/<strong>, not a styled run
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import md "sngl:ui/markup/md"
 import html "sngl:platform/html"
 import doc "md:./guide.md"
 
-output {
-    none { html }
-}
-
 const guide = "# Guide\n\nSome *emphasis*, **strong** and `code`, with a [link](https://example.com).\n\n## Lists\n\n- one\n  - two\n    - three\n- [x] done\n- [ ] todo\n\n1. first\n2. second\n\n> A quotation.\n\n```go\nfunc main() \{\}\n```\n\n---\n\n## Lists\n\nThe second heading of one name.\n"
 
-ui.window(title="doc") {
+ui.app(title="doc") {
     ui.vbox {
         html.div(class="via-scheme") {
             doc.document()

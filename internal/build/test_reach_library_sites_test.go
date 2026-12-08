@@ -81,8 +81,8 @@ func TestTestReachCopiesALibraryComponentPerSite(t *testing.T) {
 	pkg := librarySitesCheck(t, files, "", "")
 	var badge *ir.Component
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if ni, ok := n.(*ir.NodeInst); ok && ni.Component != nil && ni.Component.Name == "badge" {
-			badge = ni.Component
+		if ni, ok := n.(*ir.NodeInst); ok && ni.Component.In(pkg) != nil && ni.Component.In(pkg).Name == "badge" {
+			badge = ni.Component.In(pkg)
 		}
 		return nil
 	})
@@ -93,7 +93,7 @@ func TestTestReachCopiesALibraryComponentPerSite(t *testing.T) {
 	for _, target := range librarySitesTargets[1:] {
 		lang, plat := target[0], target[1]
 		t.Run(plat, func(t *testing.T) {
-			b := ir.ClonePackageFor(pkg, plat, lang)
+			b := ir.BuildOf(pkg, plat, lang)
 			if err := optimize.Optimize(b, &optimize.Config{Platform: plat, Language: lang}); err != nil {
 				t.Fatal(err)
 			}

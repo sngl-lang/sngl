@@ -5,7 +5,7 @@ component main ui.node {
     ui.text(value="ok")
 }
 
-ui.window {
+ui.app {
     main()
     lib.main()
 }

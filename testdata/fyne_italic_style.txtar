@@ -23,16 +23,13 @@ colors as `color.NRGBA{}`, so `image/color` is imported here because it is
 used.
 
 deny out/go/fyne/model.go `Bold: true` -- a run that asked for a slant is not also given a weight
+
+targets fyne
+
 -- doc.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        fyne
-    }
-}
-
-ui.window #home(title="doc") {
+ui.app(title="doc") {
     ui.vbox {
         ui.text(value="slanted", style={fontStyle=ui.FontStyle.italic})
     }
@@ -55,10 +52,10 @@ import (
 type Model struct {
 	visible__inst0 bool
 
-	home      *fynelayout.Toplevel
-	__n0      *fyne.Container
-	__n1      *widget.Label
-	__n1__box *fynelayout.Box
+	__n0      *fynelayout.Toplevel
+	__n1      *fyne.Container
+	__n2      *widget.Label
+	__n2__box *fynelayout.Box
 	__built   bool
 }
 
@@ -69,28 +66,12 @@ func New() *Model {
 	return m
 }
 
-func (m *Model) home_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) home_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
-}
-
-// homeClosed invokes the OnClosed callback on the #home widget; for tests.
-func (m *Model) homeClosed() {
-	if m.home.OnClosed != nil {
-		m.home.OnClosed()
-	}
-}
-
-// homeVisible invokes the OnVisible callback on the #home widget; for tests.
-func (m *Model) homeVisible(visible bool) {
-	if cb := m.home.OnVisible; cb != nil {
-		m.home.OnVisible = nil
-		cb(visible)
-		m.home.OnVisible = cb
-	}
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
 func (m *Model) Visible__inst0() bool {
@@ -104,23 +85,23 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.home.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.home = fynelayout.NewToplevel()
-	m.home.SetTitle("doc")
-	m.home.SetVisible(m.visible__inst0)
-	m.home.OnClosed = m.home_closed_handler
-	m.home.OnVisible = m.home_visible_handler
-	m.__n0 = fynelayout.NewVBox()
-	m.__n1 = widget.NewLabel("")
-	m.__n1__box = fynelayout.NewBox(m.__n1)
-	m.__n1.SetText("slanted")
-	m.__n1__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Italic: true})
-	m.__n0.Add(m.__n1__box)
-	m.home.Add(m.__n0)
-	fynelayout.AppAttach(m.home)
-	return m.home.Container
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("doc")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n1 = fynelayout.NewVBox()
+	m.__n2 = widget.NewLabel("")
+	m.__n2__box = fynelayout.NewBox(m.__n2)
+	m.__n2.SetText("slanted")
+	m.__n2__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{}, Italic: true})
+	m.__n1.Add(m.__n2__box)
+	m.__n0.Add(m.__n1)
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
 func main() {
@@ -131,4 +112,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:7efe5256c65b4d70c3f88cd342e22d1b
+pass sha256:3eb228b9e3a9bbf463ef22ce84b65d68

@@ -148,15 +148,15 @@ func (env *Env) CellOf(sym ir.Symbol) (owner *Env, ok bool) {
 func (env *Env) cellOf(e ir.Expr) (cell, bool) {
 	switch x := e.(type) {
 	case *ir.Ident:
-		owner := env.findVarOwner(x.Sym)
+		owner := env.findVarOwner(x.Sym.Raw)
 		if owner == nil {
 			return cell{}, false
 		}
-		v := owner.vals[x.Sym]
+		v := owner.vals[x.Sym.Raw]
 		if ref, isRef := v.(*listRef); isRef {
 			return ref.cell()
 		}
-		return cell{owner: owner.canonical(), sym: x.Sym, vals: []any{v}}, true
+		return cell{owner: owner.canonical(), sym: x.Sym.Raw, vals: []any{v}}, true
 	case *ir.Select:
 		obj, err := env.Eval(x.Operand)
 		if err != nil {

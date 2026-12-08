@@ -202,17 +202,17 @@ func fynePrimitive(comp *ir.Component) string {
 // to skip: skipping it drops the widget while leaving the AppendChild that
 // names it behind, which is issue #120's shape — output that does not compile,
 // from a build that reported success.
-func specFromProps(tag string, props map[string]ir.Expr) (*fyneSpec, error) {
-	sp, err := decodeSpec(tag, props)
+func specFromProps(pkg *ir.Package, tag string, props map[string]ir.Expr) (*fyneSpec, error) {
+	sp, err := decodeSpec(pkg, tag, props)
 	if sp != nil {
 		sp.Boxed = boxedLook(props)
 	}
 	return sp, err
 }
 
-func decodeSpec(tag string, props map[string]ir.Expr) (*fyneSpec, error) {
+func decodeSpec(pkg *ir.Package, tag string, props map[string]ir.Expr) (*fyneSpec, error) {
 	if markupTags(tag) {
-		return markupSpec(tag, props)
+		return markupSpec(pkg, tag, props)
 	}
 	if tag == toplevelTag {
 		return toplevelSpec(props), nil
@@ -463,14 +463,6 @@ func (s *fyneSpec) ctorArgs(al aliaser) []ir.Expr {
 // without this package holding a table of the ones it knows.
 func rawGoExpr(src string, t *ir.Type) ir.Expr {
 	return &ir.Ident{Name: src, Type: t}
-}
-
-// listElems returns the elements of an IR list literal, or nil.
-func listElems(e ir.Expr) []ir.Expr {
-	if ll, ok := e.(*ir.ListLit); ok {
-		return ll.Elems
-	}
-	return nil
 }
 
 // structField returns the value of a named field in a struct literal, or nil.

@@ -13,16 +13,12 @@ fold on a target that has one; a target with none refuses this program at
 deny * `__cf_` -- each page's blocks are markup it holds
 deny * `_parse` -- the parse is the build's; no script calls it
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 import md "sngl:ui/markup/md"
-
-output {
-    none {
-        html
-    }
-}
 
 struct Doc {
     href string
@@ -31,7 +27,7 @@ struct Doc {
 
 const docs = [Doc{href="/a.html", body="# A\n\nFirst *page*."}, Doc{href="/b.html", body="# B\n\n- second\n- page"}]
 
-ui.window(title=pages.current.title) {
+ui.app(title=pages.current.title) {
     nav.stack #pages {
         for var d = docs {
             nav.page(href=d.href, title=d.href) {

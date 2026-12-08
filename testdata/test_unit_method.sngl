@@ -18,6 +18,6 @@ func testUnitMethodDispatches(t Test, c main) {
     t.assert(c.d == 10mm)
 }
 
-window {
+app {
     main
 }

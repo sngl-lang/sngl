@@ -119,7 +119,7 @@ func TestWindowSharedWalksTheScriptOnce(t *testing.T) {
 	}
 	create := &ir.Func{Name: ir.NodeOpCreateNode, Intrinsic: ir.NodeOpCreateNode}
 	shared := &ir.Func{Name: "shared", Block: []ir.Stmt{
-		&ir.LocalVar{Name: "w", Init: &ir.Call{Func: create, Args: []ir.CallArg{{Value: &ir.Literal{Type: ir.TypString, Value: windowElement}}}}},
+		&ir.LocalVar{Name: "w", Init: &ir.Call{Func: ir.RefTo(create), Args: []ir.CallArg{{Value: &ir.Literal{Type: ir.TypString, Value: windowElement}}}}},
 		writeVisible(),
 	}}
 	pkg := &ir.Package{Funcs: []*ir.Func{shared}}

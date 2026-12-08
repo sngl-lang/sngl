@@ -13,7 +13,7 @@
 # fyne alone: every other target's test driver draws an answer in well under
 # the time this one takes, and so none of them waits behind the last test.
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- app.sngl --
@@ -73,11 +73,11 @@ func testBTheNextTestWaitsForItsOwnAnswerAlone(t test.Test, c page) {
     t.assert(c.answer != null && c.answer == "one")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:29a2437b4a709c711a4ff1f017f562cb
+sha256:b2cc42823cedb29380762f2683e7b7d0
 {
   "results": [
     {

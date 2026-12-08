@@ -6,22 +6,19 @@ value, `{ ["one"]: ... }`.
 
 The aliased spelling, and the ReferenceError it used to emit, is
 generate_plural_key_alias_alias.txtar.
+
+targets html
+
 -- plain.sngl --
 import . "sngl:ui"
 import "sngl:i18n"
-
-output {
-    none {
-        html
-    }
-}
 
 component main node {
     var n int = 2
     text(value=i18n.plural(n, {i18n.one="one item", i18n.other="many items"}))
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

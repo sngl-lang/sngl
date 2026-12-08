@@ -73,8 +73,6 @@ stdout 'ok'
 import . "sngl:ui"
 import . "sngl:test"
 
-output { none { html } }
-
 component Card(children ...component) node {
     var hits = 0
 
@@ -106,7 +104,7 @@ func testChildrenRenderPerCopy(t Test, c main) {
     t.snapshot("cards")
 }
 
-window {
+app {
     main
 }
 -- nosnap.sngl --
@@ -143,14 +141,12 @@ func testChildrenRenderPerCopy(t Test, c main) {
     t.assert(c.mounted == "abc")
 }
 
-window {
+app {
     main
 }
 -- rec.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output { none { html } }
 
 component frame(n int, content ...component node) node {
     var open = true
@@ -181,7 +177,7 @@ func testDeepening(t Test, c main) {
     t.snapshot("levels")
 }
 
-window {
+app {
     main
 }
 -- recnosnap.sngl --
@@ -218,14 +214,12 @@ func testDeepening(t Test, c main) {
     t.assert(c.depth == 4)
 }
 
-window {
+app {
     main
 }
 -- fwd.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output { none { html } }
 
 component Card(children ...component) node {
     var hits = 0
@@ -272,14 +266,12 @@ func testForwarded(t Test, c main) {
     t.snapshot("forwarded")
 }
 
-window {
+app {
     main
 }
 -- recfwd.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output { none { html } }
 
 component frame(n int, content list[component node]) node {
     var open = true
@@ -317,7 +309,7 @@ func testForwardedDown(t Test, c main) {
     t.snapshot("levels")
 }
 
-window {
+app {
     main
 }
 -- nestnosnap.sngl --
@@ -400,7 +392,7 @@ func testNested(t Test, c main) {
     t.assert(c.depth == 4)
 }
 
-window {
+app {
     main
 }
 -- testrun/fyne/go/nestnosnap.sngl/main/1 --
@@ -434,7 +426,7 @@ sha256:00dfe1114f05074a9abe21c38ab5d6be
   ]
 }
 -- testrun/gtk4/go/nestnosnap.sngl/main/1 --
-sha256:b8a9aa21b70695a6ecadc19b5d81a15a
+sha256:c5266416309b3d837df2777adef48d7a
 {
   "results": [
     {
@@ -444,7 +436,7 @@ sha256:b8a9aa21b70695a6ecadc19b5d81a15a
   ]
 }
 -- testrun/gtk4/go/nosnap.sngl/main/1 --
-sha256:6dedbb46d126af5a52db99ef1d879b7e
+sha256:60f55149a39dd368fae9eadd9aaafffa
 {
   "results": [
     {
@@ -454,7 +446,7 @@ sha256:6dedbb46d126af5a52db99ef1d879b7e
   ]
 }
 -- testrun/gtk4/go/recnosnap.sngl/main/1 --
-sha256:77be7da3edefa0d9d5dc5a98bee34fcb
+sha256:e4f825ef5844adc842d44b3a709f9a51
 {
   "results": [
     {

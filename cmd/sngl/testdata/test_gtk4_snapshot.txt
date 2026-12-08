@@ -14,8 +14,6 @@ stdout 'PASS'
 import . "sngl:ui"
 import . "sngl:test"
 
-output { go { gtk4 } }
-
 component greeter node {
     var name = "world"
     text(value=name)
@@ -25,10 +23,10 @@ func testGreeterSnapshot(t Test, c greeter) {
     t.snapshot("initial")
 }
 
-window {
+app {
 }
 -- testrun/gtk4/go/app.sngl/greeter/1 --
-sha256:3e6ec47e3313672ba45cef1415c725ea
+sha256:607fb6c6825678a455e4d28aa44164df
 {
   "results": [
     {
@@ -41,7 +39,7 @@ sha256:3e6ec47e3313672ba45cef1415c725ea
   }
 }
 -- testrun/gtk4/go/app.sngl/greeter/2 --
-sha256:45b272c08fec1807de9a77f6bc4a4c5d
+sha256:f5bc320c2e98176224989573ef0809f4
 {
   "results": [
     {

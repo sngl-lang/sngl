@@ -1,27 +1,27 @@
 A page's href names its params by placeholder; one naming a field the
 params do not have is declined at the page.
 
-declines: main.sngl:16:17: page "__page0"'s href /p/{pkg}/{slug} names {slug}, but
+declines: main.sngl:14:25: page "__page0"'s href /p/{pkg}/{slug} names {slug}, but
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 struct P {
     pkg string
 }
 
-ui.window {
-    nav.stack #pages {
-        nav.page(href=`/p/{pkg}/{slug}`, title="t", params=P{}) {
-            component content(v P) {
-                ui.text(value=v.pkg)
+go.main {
+    html.server {
+        ui.window {
+            nav.stack #pages {
+                nav.page(href=`/p/{pkg}/{slug}`, title="t", params=P{}) {
+                    component content(v P) {
+                        ui.text(value=v.pkg)
+                    }
+                }
             }
         }
     }

@@ -9,35 +9,21 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component main node {
     var items = ["a", "b", "c"]
@@ -73,7 +59,7 @@ func testAfterTheBranchChanges(t Test, c main) {
     t.assert(c.tick[0] != null)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -91,7 +77,7 @@ sha256:42374d6fe563aa25ce231e4c0ffa0cf1
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:4d3f50e3a5e3bb914a5c9df305202061
+sha256:e080932c52b9560d063b6af8a672df2b
 {
   "results": [
     {
@@ -119,7 +105,7 @@ sha256:012e3413b2451d962e3d45704981c7ec
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:e710711489985bc47747819fb4a71e68
+sha256:8020fc5fffbdd643c5c06d3d13395ed9
 {
   "results": [
     {

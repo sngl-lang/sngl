@@ -30,8 +30,6 @@ stdout 'PASS'
 import test "sngl:test"
 import ui "sngl:ui"
 
-output { go { gtk4 } }
-
 component stretched ui.node {
     ui.vbox {
         ui.text(value="a name")
@@ -82,14 +80,12 @@ func testWrapped(t test.Test, c wrapped) {
     t.snapshot("wrapped")
 }
 
-ui.window {
+ui.app {
     stretched
 }
 -- cgo.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-
-output { go { gtk4 } }
 
 component centered ui.node {
     var on = true
@@ -115,11 +111,11 @@ func testPlain(t test.Test, c plain) {
     t.snapshot("plain")
 }
 
-ui.window {
+ui.app {
     centered
 }
 -- testrun/gtk4/go/app.sngl/centered/1 --
-sha256:b76189b6006cbbaac4b26e183775c089
+sha256:a42368e12ed100645b0d84e6833029d0
 {
   "results": [
     {
@@ -132,7 +128,7 @@ sha256:b76189b6006cbbaac4b26e183775c089
   }
 }
 -- testrun/gtk4/go/app.sngl/long/1 --
-sha256:3015b417711c25e5f3885fb5322e0f81
+sha256:7757863ae07ef99ae674a1d44dbb67cb
 {
   "results": [
     {
@@ -145,7 +141,7 @@ sha256:3015b417711c25e5f3885fb5322e0f81
   }
 }
 -- testrun/gtk4/go/app.sngl/stretched/1 --
-sha256:80ddb5f0f103576122afb776b3a7deda
+sha256:bef2a0e5fe70dd223091e4fece903f11
 {
   "results": [
     {
@@ -158,7 +154,7 @@ sha256:80ddb5f0f103576122afb776b3a7deda
   }
 }
 -- testrun/gtk4/go/app.sngl/textCentered/1 --
-sha256:d190793e89b15552f1b8e5dabb41db3e
+sha256:c14c8c54a64c3d7d43434ea6be80d39e
 {
   "results": [
     {
@@ -171,7 +167,7 @@ sha256:d190793e89b15552f1b8e5dabb41db3e
   }
 }
 -- testrun/gtk4/go/app.sngl/wrapped/1 --
-sha256:b558dc96ced55885117533de844c74ca
+sha256:a3f78e2fc309578275862356d6387b55
 {
   "results": [
     {
@@ -184,7 +180,7 @@ sha256:b558dc96ced55885117533de844c74ca
   }
 }
 -- testrun/gtk4/go/cgo.sngl/centered/1 --
-sha256:a9f9ce9b867ee0c3058022e4a7ff3602
+sha256:0ff35fb76d5bc0dd00eb855485db2c54
 {
   "results": [
     {
@@ -197,7 +193,7 @@ sha256:a9f9ce9b867ee0c3058022e4a7ff3602
   }
 }
 -- testrun/gtk4/go/cgo.sngl/plain/1 --
-sha256:3815159a38e1b60462fa0360abbddefb
+sha256:aed98216051065d2a37ecae04be275e3
 {
   "results": [
     {

@@ -12,7 +12,7 @@
 # write the wrapper of query's unbound props rewrote -- once declared one
 # temporary twice.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '5 tests, 0 failures'
 
 -- app.sngl --
@@ -126,14 +126,14 @@ func testUnmountDrops(t Test, c dropped) {
     t.assert(c.answer == null)
 }
 
-window {
+app {
     detail
     dropped
     rows
     quickRows
 }
 -- testrun/bubbletea/go/app.sngl/detail/1 --
-sha256:5ffa6d37ebdf4609c060de8e3411b4dc
+sha256:03d47ae4c14112dfa648eb643b53f9c8
 {
   "results": [
     {
@@ -147,7 +147,7 @@ sha256:5ffa6d37ebdf4609c060de8e3411b4dc
   ]
 }
 -- testrun/bubbletea/go/app.sngl/dropped/1 --
-sha256:7f3abe6486af8512e70d5e3946b8f2a1
+sha256:8a950af7448239004815af0701a7ac15
 {
   "results": [
     {
@@ -157,7 +157,7 @@ sha256:7f3abe6486af8512e70d5e3946b8f2a1
   ]
 }
 -- testrun/bubbletea/go/app.sngl/quickRows/1 --
-sha256:14c016244effcef901b4b6bd0f39d312
+sha256:d8219c1c4595ea343799adcc87e338a7
 {
   "results": [
     {
@@ -167,7 +167,7 @@ sha256:14c016244effcef901b4b6bd0f39d312
   ]
 }
 -- testrun/bubbletea/go/app.sngl/rows/1 --
-sha256:5c87baacc1fd335626a3909d06d531a6
+sha256:4acbe3b23af5461f1823c51e32af852a
 {
   "results": [
     {

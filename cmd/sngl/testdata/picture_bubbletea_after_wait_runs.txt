@@ -8,7 +8,7 @@
 # Confirmed against the codegen before: the snapshot was blank cells.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 grep '▀' app.sngl.snapshots/picture.ansi
@@ -16,8 +16,6 @@ grep '▀' app.sngl.snapshots/picture.ansi
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-
-output { go { bubbletea } }
 
 component picture ui.node {
     ui.image(style={width=64px, height=32px}) {
@@ -30,11 +28,11 @@ func testPicture(t test.Test, c picture) {
     t.snapshot("picture")
 }
 
-ui.window {
+ui.app {
     picture
 }
 -- testrun/bubbletea/go/app.sngl/picture/1 --
-sha256:3589fb28463d37fb3fe5cc14a421eec8
+sha256:b2a1004e30d722681b740cfb40bd52c8
 {
   "results": [
     {

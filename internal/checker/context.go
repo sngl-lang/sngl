@@ -6,137 +6,110 @@ import (
 	"fmt"
 )
 
-// isContextDeclCallStmt reports whether s has the shape `context #id(arg)`:
-// a call carrying an element-ref id whose callee names the declaration marked
-// #[builtin("context")]. The mark rather than the word, so a program that
-// declares its own `context` shadows the form as it would any other name.
-func (c *checker) isContextDeclCallStmt(s *ast.CallStmt) bool {
-	if s.Call.ID == "" {
-		return false
-	}
-	fn := s.Call.Func
-	if ix, ok := fn.(*ast.IndexExpr); ok {
-		fn = ix.Operand
-	}
-	ident, ok := fn.(*ast.IdentExpr)
-	if !ok {
-		return false
-	}
-	sym, found := c.scope.Lookup(ident.Name)
-	if !found {
-		return false
-	}
-	if c.contextComp != nil {
-		return sym == c.contextComp
-	}
-	// The stdlib's own load reaches here before the marks are collected, so
-	// read the mark off the declaration the name resolves to.
-	comp, isComp := sym.(*ir.Component)
-	return isComp && comp.Builtin == ir.BuiltinContext
-}
-
 // buildContextProvider checks `name(value) { children }` where name resolves
 // to an *ir.Context and returns an *ir.ContextProvider.
 func (c *checker) buildContextProvider(vn *ast.VisualNode, ctx *ir.Context) *ir.ContextProvider {
 	args := vn.Args.Args
 	if len(args) != 1 {
 		c.error(vn.Pos, "context provider %q requires exactly one value argument", ctx.Name)
-		return &ir.ContextProvider{AST: vn, Ref: ctx}
+		return &ir.ContextProvider{AST: vn, Ref: ir.RefTo(ctx)}
 	}
 	a, isArg := args[0].(ast.Arg)
 	if !isArg || a.Name != "" {
 		c.error(vn.Pos, "context provider %q argument must be positional", ctx.Name)
-		return &ir.ContextProvider{AST: vn, Ref: ctx}
+		return &ir.ContextProvider{AST: vn, Ref: ir.RefTo(ctx)}
 	}
 	val := c.checkExprAs(a.Value, ctx.Typ, slot{mismatch: func(want, got string) string {
 		return fmt.Sprintf("context %q: value type %v is not assignable to context type %v", ctx.Name, got, want)
 	}})
+	// A compile-time context specializes its subtree on the value, so the value
+	// must be known at build time (registerRootContextDecl says the same of the
+	// default).
+	if ctx.Const && val != nil && !ir.IsConst(val) {
+		at := vn.Pos
+		if p := a.Value.ExprPos(); p != nil {
+			at = *p
+		}
+		c.error(at, "a compile-time context's provider value must be constant: component const %s is set to a non-constant here", ctx.Name)
+	}
 	children := c.checkBlockIR(&vn.Block)
-	return &ir.ContextProvider{AST: vn, Ref: ctx, Value: val, Children: children}
+	return &ir.ContextProvider{AST: vn, Ref: ir.RefTo(ctx), Value: val, Children: children}
 }
 
-func (c *checker) registerRootContextDecl(s *ast.CallStmt) {
-	name := s.Call.ID
-	// Stdlib marks the ones a program did not write: sngl:i18n's `#locale` is
-	// a context the language supplies, and lowering treats it as one.
-	ctx := &ir.Context{AST: s, Name: name, Pkg: c.declPkg(), Stdlib: c.inLibSource()}
+// registerRootContextDecl registers a `component var name = default` (or
+// `component const …`) declaration as an *ir.Context. The default is an
+// initializer expression evaluated once where the context's root or provider
+// is set up — the same semantics as a var initializer, so it need not be a
+// compile-time constant (sngl:i18n's `locale` defaults to the runtime
+// `i18n.defaultLocale()`). Stdlib marks the ones a program did not write.
+func (c *checker) registerRootContextDecl(d *ast.ContextDecl) {
+	name := d.Name
+	ctx := &ir.Context{AST: d, Name: name, Pkg: c.declPkg(), Stdlib: c.inLibSource(), Const: d.Const}
 	if name == "" {
-		c.error(s.Pos, "context decl requires #identifier")
+		c.error(d.Pos, "a context declaration needs a name: component var name = default")
 	} else if _, exists := c.scope.LookupLocal(name); exists {
-		c.error(s.Pos, "duplicate declaration of %q", name)
+		c.error(d.Pos, "duplicate declaration of %q", name)
 	}
-	args := s.Call.Args.Args
-	if len(args) == 0 {
-		c.error(s.Pos, "context decl requires a default value")
+	if d.Default == nil {
+		c.error(d.Pos, "a context needs a default value: component var %s = default", name)
 		c.declPkg().Contexts = append(c.declPkg().Contexts, ctx)
 		return
 	}
-	if len(args) > 1 {
-		c.error(s.Pos, "context decl takes exactly one default value")
-		c.declPkg().Contexts = append(c.declPkg().Contexts, ctx)
-		return
-	}
-	a, isArg := args[0].(ast.Arg)
-	if !isArg || a.Name != "" {
-		c.error(s.Pos, "context default must be positional, not named")
-		c.declPkg().Contexts = append(c.declPkg().Contexts, ctx)
-		return
-	}
-	// The default is an initializer expression, evaluated once when the
-	// context's root/provider is set up — the same semantics as a var
-	// initializer. It need not be a compile-time constant (e.g. the stdlib
-	// `#locale` context defaults to the runtime `i18n.defaultLocale()`).
-	// Declared before its own default is checked, which is what lets the rule
-	// below match by symbol. Bound
-	// after, `context #depth(depth)` was an `undefined` naming the context
-	// being declared on the line declaring it -- and where an outer `depth`
-	// existed it was not even that, the default quietly reading a different
-	// binding.
+	// Declared before its own default is checked, which lets a rule that
+	// matches a context by symbol see it. Bound after, `component var depth =
+	// depth` was an `undefined` naming the context being declared on its own
+	// line -- and where an outer `depth` existed it quietly read that one;
+	// reportSelfReferentialDefault reports the self-read.
 	if name != "" {
-		c.declare(s.Pos, ctx)
+		c.declare(d.Pos, ctx)
 	}
 	// sngl:http's answer is found by its mark (ir.BuiltinHTTPAnswer).
-	c.applyMarks(s, ctx)
+	c.applyMarks(d, ctx)
 	// Checked once every declaration is registered and marked, with the
-	// package's other initializers (checkPendingInits).
-	// `context[option[User]] #who(null)` states the type a default alone
-	// says too little about, and the default is held to it.
-	var written []ast.Expr
-	if ix, ok := s.Call.Func.(*ast.IndexExpr); ok {
-		written = ix.Indices
-	}
-	c.deferInit(s.Pos, func() {
+	// package's other initializers. A type written between the name and `=`
+	// states the type a default alone says too little about (`component var who
+	// option[User] = null`); the default is held to it.
+	c.deferInit(d.Pos, func() {
 		var stated *ir.Type
-		if len(written) > 0 {
-			var params []ir.TypeParam
-			if comp := c.contextComp; comp != nil {
-				params = comp.TypeParams
-			}
-			if _, types := c.bindWritten(s.Pos, "context", written, params); len(types) > 0 {
-				ctx.TypeArgs = types
-				stated = types[0]
+		if d.Type != nil {
+			if stated = c.resolveType(d.Type); stated != nil {
+				ctx.TypeArgs = []*ir.Type{stated}
 			}
 		}
 		var def ir.Expr
 		if stated != nil {
-			def = c.checkExprAs(a.Value, stated, slot{mismatch: func(want, got string) string {
+			def = c.checkExprAs(d.Default, stated, slot{mismatch: func(want, got string) string {
 				return fmt.Sprintf("context %q: default %v is not assignable to context type %v", name, got, want)
 			}})
 		} else {
-			def = c.checkExpr(a.Value)
+			def = c.checkExpr(d.Default)
 		}
-		c.reportSelfReferentialDefault(s.Pos, ctx, def)
+		c.reportSelfReferentialDefault(d.Pos, ctx, def)
+		// A compile-time context's reads fold to its value, so that value is
+		// known at build time: the default, and every provider's value
+		// (buildContextProvider), must be a constant expression.
+		if d.Const && def != nil && !ir.IsConst(def) {
+			at := d.Pos
+			if p := d.Default.ExprPos(); p != nil {
+				at = *p
+			}
+			c.error(at, "a compile-time context's default must be constant: component const %s = <const value>", name)
+		}
 		ctx.Default = def
 		switch {
 		case stated != nil:
 			ctx.Typ = stated
 		case def != nil:
-			ctx.Typ = c.inferredType(def.ExprType(), *a.Value.ExprPos())
+			at := d.Pos
+			if p := d.Default.ExprPos(); p != nil {
+				at = *p
+			}
+			ctx.Typ = c.inferredType(def.ExprType(), at)
 		}
 	})
 	// A context is program-global whichever tier declared it: the one sngl:i18n
-	// declares reaches the program's own codegen, which reads its
-	// Contexts, when the program adopts the library's (adoptLibContexts).
+	// declares reaches the program's own codegen, which reads its Contexts,
+	// when the program adopts the library's (adoptLibContexts).
 	c.declPkg().Contexts = append(c.declPkg().Contexts, ctx)
 }
 
@@ -147,7 +120,7 @@ func (c *checker) reportSelfReferentialDefault(pos ast.Pos, ctx *ir.Context, def
 	reported := false
 	_ = ir.Walk(def, func(n ir.Node) error {
 		r, ok := n.(*ir.ContextRead)
-		if !ok || reported || r.Ref != ctx {
+		if !ok || reported || r.Ref.In(c.pkg) != ctx {
 			return nil
 		}
 		reported = true
@@ -155,7 +128,7 @@ func (c *checker) reportSelfReferentialDefault(pos ast.Pos, ctx *ir.Context, def
 		if r.AST != nil {
 			at = r.AST.Pos
 		}
-		c.error(at, "#%s names the context this argument list declares, so its default cannot read it", ctx.Name)
+		c.error(at, "%s names the context being declared, so its default cannot read it", ctx.Name)
 		return nil
 	})
 }
@@ -170,7 +143,17 @@ func (c *checker) refuseSetContextName(e ir.Expr) {
 		return
 	}
 	arg := call.Args[len(call.Args)-2].Value
-	if _, ok := arg.(*ir.ContextRead); ok {
+	if cr, ok := arg.(*ir.ContextRead); ok {
+		// A compile-time context has no run-time value to set: it folds.
+		if cr.Ref.In(c.pkg) != nil && cr.Ref.In(c.pkg).Const {
+			pos := call.AST.Pos
+			if args := call.AST.Args.Args; len(args) > 0 {
+				if a, ok := args[0].(ast.Arg); ok && a.Value.ExprPos() != nil {
+					pos = *a.Value.ExprPos()
+				}
+			}
+			c.error(pos, "t.setContext cannot set %q: a compile-time context (component const) folds at build time and has no run-time value", cr.Ref.In(c.pkg).Name)
+		}
 		return
 	}
 	pos := call.AST.Pos
@@ -179,7 +162,7 @@ func (c *checker) refuseSetContextName(e ir.Expr) {
 			pos = *a.Value.ExprPos()
 		}
 	}
-	c.error(pos, "t.setContext sets a context: name one declared with `context #name(default)`")
+	c.error(pos, "t.setContext sets a context: name one declared with `component var name = default`")
 }
 
 // adoptLibContexts puts the contexts a library package and what it imports

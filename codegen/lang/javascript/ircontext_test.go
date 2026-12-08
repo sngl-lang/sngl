@@ -57,7 +57,7 @@ func TestJsCall_HtmlPlacementDirectiveIsIdentity(t *testing.T) {
 	jc := NewIRContext(ctx)
 	for _, id := range []string{"html.frontend", "html.backend"} {
 		call := &ir.Call{
-			Func: &ir.Func{Name: id, Intrinsic: id},
+			Func: ir.RefTo(&ir.Func{Name: id, Intrinsic: id}),
 			Args: []ir.CallArg{{Value: &ir.Ident{Name: "x"}}},
 		}
 		got := jc.EvalExpr(call)
@@ -135,7 +135,7 @@ func TestJsLiteral_QuotedScalarTypes(t *testing.T) {
 		"time":     ir.BuiltinTime,
 		"datetime": ir.BuiltinDateTime,
 	} {
-		typ := &ir.Type{Kind: ir.TypeStruct, Decl: &ir.StructDef{Name: name, Builtin: kind}}
+		typ := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(&ir.StructDef{Name: name, Builtin: kind})}
 		lit := &ir.Literal{Type: typ, Value: "val"}
 		got := jc.evalLiteral(lit)
 		if got != `"val"` {
@@ -162,7 +162,7 @@ func jsFuncTypeNoArgs() *ir.Type {
 
 // jsIdentToVar builds an *ir.Ident whose Sym is v.
 func jsIdentToVar(v *ir.Var) *ir.Ident {
-	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: v}
+	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v)}
 }
 
 // TestJsNamespaceCall_CreateComponent mirrors the exact *ir.Call shape produced
@@ -176,9 +176,9 @@ func TestJsNamespaceCall_CreateComponent(t *testing.T) {
 	jc := NewIRContext(ctx)
 	call := &ir.Call{
 		Type: &ir.Type{Kind: ir.TypeComponent},
-		Func: &ir.Func{Name: "CreateComponent", Intrinsic: "CreateComponent"},
+		Func: ir.RefTo(&ir.Func{Name: "CreateComponent", Intrinsic: "CreateComponent"}),
 		Args: []ir.CallArg{
-			{Value: &ir.Ident{Name: "Card", Sym: comp}},
+			{Value: &ir.Ident{Name: "Card", Sym: ir.SymRef(comp)}},
 			{Value: &ir.StructLit{}},
 		},
 	}
@@ -198,9 +198,9 @@ func TestJsNamespaceCall_CreateComponentWithProps(t *testing.T) {
 	jc := NewIRContext(ctx)
 	call := &ir.Call{
 		Type: &ir.Type{Kind: ir.TypeComponent},
-		Func: &ir.Func{Name: "CreateComponent", Intrinsic: "CreateComponent"},
+		Func: ir.RefTo(&ir.Func{Name: "CreateComponent", Intrinsic: "CreateComponent"}),
 		Args: []ir.CallArg{
-			{Value: &ir.Ident{Name: "Badge", Sym: comp}},
+			{Value: &ir.Ident{Name: "Badge", Sym: ir.SymRef(comp)}},
 			{Value: &ir.StructLit{Fields: []ir.FieldInit{
 				{Name: "label", Value: &ir.Literal{Type: ir.TypString, Value: "Clicks"}},
 			}}},
@@ -223,7 +223,7 @@ func TestJsNamespaceCall_UserFuncDispatch(t *testing.T) {
 	ctx := codegen.NewExprCtx(pkg)
 	jc := NewIRContext(ctx)
 	call := &ir.Call{
-		Func:     userFn,
+		Func:     ir.RefTo(userFn),
 		Receiver: &ir.Ident{Name: "ns"},
 		Args: []ir.CallArg{
 			{Value: &ir.Ident{Name: "x", Synthesized: true}},
@@ -244,7 +244,7 @@ func TestJsNamespaceCall_UserFuncDispatchAsyncAwaits(t *testing.T) {
 	ctx := codegen.NewExprCtx(pkg)
 	jc := NewIRContext(ctx)
 	call := &ir.Call{
-		Func:     userFn,
+		Func:     ir.RefTo(userFn),
 		Receiver: &ir.Ident{Name: "ns"},
 	}
 	got := jc.EvalExpr(call)
@@ -259,7 +259,7 @@ func TestJsNamespaceCall_UserFuncDispatchAsyncAwaits(t *testing.T) {
 func TestJsPlainCall_AwaitsAsyncSNGLCallee(t *testing.T) {
 	ctx := codegen.NewExprCtx(&ir.Package{})
 	jc := NewIRContext(ctx)
-	call := &ir.Call{Func: &ir.Func{Name: "loadUser", IsAsync: true}}
+	call := &ir.Call{Func: ir.RefTo(&ir.Func{Name: "loadUser", IsAsync: true})}
 	got := jc.EvalExpr(call)
 	if got != "await loadUser()" {
 		t.Errorf("got %q, want await loadUser()", got)
@@ -269,7 +269,7 @@ func TestJsPlainCall_AwaitsAsyncSNGLCallee(t *testing.T) {
 func TestJsPlainCall_NoAwaitForSyncCallee(t *testing.T) {
 	ctx := codegen.NewExprCtx(&ir.Package{})
 	jc := NewIRContext(ctx)
-	call := &ir.Call{Func: &ir.Func{Name: "noop"}}
+	call := &ir.Call{Func: ir.RefTo(&ir.Func{Name: "noop"})}
 	got := jc.EvalExpr(call)
 	if got != "noop()" {
 		t.Errorf("got %q, want noop()", got)
@@ -280,7 +280,7 @@ func TestJsNamespaceCall_AwaitsAsyncSNGLCallee(t *testing.T) {
 	ctx := codegen.NewExprCtx(&ir.Package{})
 	jc := NewIRContext(ctx)
 	call := &ir.Call{
-		Func:     &ir.Func{Name: "fetch", Receiver: ir.ReceiverNamed("net"), IsAsync: true},
+		Func:     ir.RefTo(&ir.Func{Name: "fetch", Receiver: ir.ReceiverNamed("net"), IsAsync: true}),
 		Receiver: &ir.Ident{Name: "net"},
 	}
 	got := jc.EvalExpr(call)
@@ -293,7 +293,7 @@ func TestJsNamespaceCall_NoAwaitForSyncCallee(t *testing.T) {
 	ctx := codegen.NewExprCtx(&ir.Package{})
 	jc := NewIRContext(ctx)
 	call := &ir.Call{
-		Func:     &ir.Func{Name: "get", Receiver: ir.ReceiverNamed("store")},
+		Func:     ir.RefTo(&ir.Func{Name: "get", Receiver: ir.ReceiverNamed("store")}),
 		Receiver: &ir.Ident{Name: "store"},
 	}
 	got := jc.EvalExpr(call)
@@ -317,7 +317,7 @@ func TestJsCall_FuncvarAsyncSlot_Awaits(t *testing.T) {
 	ctx := codegen.NewExprCtx(pkg)
 	ctx = ctx.WithLocal("handler")
 	jc := NewIRContext(ctx)
-	call := &ir.Call{Func: nil, Callee: jsIdentToVar(v)}
+	call := &ir.Call{Func: ir.Ref[*ir.Func]{} /*nil*/, Callee: jsIdentToVar(v)}
 	got := jc.EvalExpr(call)
 	if got != "await handler()" {
 		t.Errorf("got %q, want await handler()", got)
@@ -339,7 +339,7 @@ func TestJsCall_FuncvarSyncSlot_NoAwait(t *testing.T) {
 	ctx := codegen.NewExprCtx(pkg)
 	ctx = ctx.WithLocal("handler")
 	jc := NewIRContext(ctx)
-	call := &ir.Call{Func: nil, Callee: jsIdentToVar(v)}
+	call := &ir.Call{Func: ir.Ref[*ir.Func]{} /*nil*/, Callee: jsIdentToVar(v)}
 	got := jc.EvalExpr(call)
 	if got != "handler()" {
 		t.Errorf("got %q, want handler()", got)
@@ -359,7 +359,7 @@ func TestJsCall_FuncvarParamSlot_AnyAsync_Awaits(t *testing.T) {
 	ctx := codegen.NewExprCtx(pkg)
 	ctx = ctx.WithLocal("cb")
 	jc := NewIRContext(ctx)
-	call := &ir.Call{Func: nil, Callee: &ir.Ident{Name: "cb", Sym: p}}
+	call := &ir.Call{Func: ir.Ref[*ir.Func]{} /*nil*/, Callee: &ir.Ident{Name: "cb", Sym: ir.SymRef(p)}}
 	got := jc.EvalExpr(call)
 	if got != "await cb()" {
 		t.Errorf("got %q, want await cb()", got)
@@ -372,7 +372,7 @@ func TestJsEmitI18nTr(t *testing.T) {
 	ctx := codegen.NewExprCtx(&ir.Package{})
 	jc := NewIRContext(ctx)
 	call := &ir.Call{
-		Func: &ir.Func{Name: "tr", Receiver: ir.ReceiverNamed("i18n")},
+		Func: ir.RefTo(&ir.Func{Name: "tr", Receiver: ir.ReceiverNamed("i18n")}),
 		Args: []ir.CallArg{
 			{Value: &ir.Literal{Value: "Hello, {name}!", Type: ir.TypString}},
 			{Value: &ir.MapLitIR{}},
@@ -390,7 +390,7 @@ func TestJsEmitI18nPlural(t *testing.T) {
 	ctx := codegen.NewExprCtx(&ir.Package{})
 	jc := NewIRContext(ctx)
 	call := &ir.Call{
-		Func: &ir.Func{Name: "plural", Receiver: ir.ReceiverNamed("i18n")},
+		Func: ir.RefTo(&ir.Func{Name: "plural", Receiver: ir.ReceiverNamed("i18n")}),
 		Args: []ir.CallArg{
 			{Value: &ir.Literal{Value: "3", Type: ir.TypInt}},
 			{Value: &ir.MapLitIR{}},
@@ -407,7 +407,7 @@ func TestJsEmitI18nExactly(t *testing.T) {
 	ctx := codegen.NewExprCtx(&ir.Package{})
 	jc := NewIRContext(ctx)
 	call := &ir.Call{
-		Func:     &ir.Func{Name: "exactly", Receiver: ir.ReceiverNamed("i18n"), Intrinsic: "i18n.exactly"},
+		Func:     ir.RefTo(&ir.Func{Name: "exactly", Receiver: ir.ReceiverNamed("i18n"), Intrinsic: "i18n.exactly"}),
 		Receiver: &ir.Ident{Name: "i18n"},
 		Args: []ir.CallArg{
 			{Value: &ir.Literal{Value: "0", Type: ir.TypInt}},
@@ -497,9 +497,9 @@ func TestUnimplementedIntrinsicPanics(t *testing.T) {
 		name string
 		call *ir.Call
 	}{
-		{"plain call", &ir.Call{Func: &ir.Func{Name: "nope", Intrinsic: "NoBackendHasThis"}}},
+		{"plain call", &ir.Call{Func: ir.RefTo(&ir.Func{Name: "nope", Intrinsic: "NoBackendHasThis"})}},
 		{"method call", &ir.Call{
-			Func: &ir.Func{Name: "nope", Receiver: ir.ReceiverNamed("string"), Intrinsic: "NoBackendHasThis"},
+			Func: ir.RefTo(&ir.Func{Name: "nope", Receiver: ir.ReceiverNamed("string"), Intrinsic: "NoBackendHasThis"}),
 			Args: []ir.CallArg{{Value: &ir.Ident{Name: "s", Type: ir.TypString}}},
 		}},
 	} {
@@ -521,7 +521,7 @@ func TestUnimplementedIntrinsicPanics(t *testing.T) {
 // A select on a predeclared PluralKey constant is identified by its type, so
 // a hand-built one has to carry it.
 func pluralKeyType() *ir.Type {
-	return &ir.Type{Kind: ir.TypeStruct, Decl: &ir.StructDef{Name: "PluralKey"}}
+	return &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(&ir.StructDef{Name: "PluralKey"})}
 }
 
 // pluralKeyRef is a read of one of i18n's predeclared PluralKey constants
@@ -530,7 +530,7 @@ func pluralKeyRef(name string, t *ir.Type) *ir.Ident {
 	return &ir.Ident{
 		Name:      name,
 		Type:      t,
-		Sym:       &ir.Var{Name: name, Type: t, IsConst: true},
+		Sym:       ir.SymRef(&ir.Var{Name: name, Type: t, IsConst: true}),
 		Qualifier: &ir.Namespace{Name: "i18n"},
 	}
 }

@@ -1,0 +1,13 @@
+// A compile-time context folds to its value, so the default must be a constant
+// the build knows. A package var is run-time state, not a constant.
+import ui "sngl:ui"
+
+enum Mode { dev, prod }
+
+var picked = Mode.prod
+
+component const mode = picked // ERROR(check) "default must be constant"
+
+ui.app {
+    ui.text(value="a")
+}

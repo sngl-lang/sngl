@@ -12,16 +12,13 @@ crash -- so this is the archive where the absence is the assertion, and html
 alone is enough to show it.
 
 deny out/none/html/index.html `light` -- the provider's "dark" is what reaches the slot; the context's default never appears
+
+targets html
+
 -- provided.sngl --
 import . "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
-context #theme("light")
+component var theme = "light"
 
 component framed(caption component) node {
     caption {
@@ -39,7 +36,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

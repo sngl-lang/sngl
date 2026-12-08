@@ -22,7 +22,7 @@ func TestInlinePureMovesContentInsertedOnce(t *testing.T) {
 			card := &ir.Component{Name: "card", Stmts: []ir.Stmt{&ir.NodeInst{Name: "div", Children: tc.body}}}
 			child := &ir.NodeInst{Name: "text"}
 			main := &ir.Component{Name: "main", Stmts: []ir.Stmt{
-				&ir.NodeInst{Name: "card", Component: card, Children: []ir.Stmt{child}},
+				&ir.NodeInst{Name: "card", Component: ir.RefTo(card), Children: []ir.Stmt{child}},
 			}}
 			if err := lowerInlinePure(&ir.Package{Components: []*ir.Component{card, main}}, Features{}, Options{}); err != nil {
 				t.Fatal(err)
@@ -64,7 +64,7 @@ func TestInlinePureTakesTheBodyOfASoleInstance(t *testing.T) {
 	t.Run("one call site", func(t *testing.T) {
 		own := text()
 		card := &ir.Component{Name: "card", Stmts: []ir.Stmt{own}}
-		pkg := &ir.Package{Components: []*ir.Component{card}, Body: []ir.Stmt{&ir.NodeInst{Name: "card", Component: card}}}
+		pkg := &ir.Package{Components: []*ir.Component{card}, Body: []ir.Stmt{&ir.NodeInst{Name: "card", Component: ir.RefTo(card)}}}
 		if err := lowerInlinePure(pkg, Features{}, Options{}); err != nil {
 			t.Fatal(err)
 		}
@@ -75,7 +75,7 @@ func TestInlinePureTakesTheBodyOfASoleInstance(t *testing.T) {
 	t.Run("two call sites", func(t *testing.T) {
 		own := text()
 		card := &ir.Component{Name: "card", Stmts: []ir.Stmt{own}}
-		call := func() ir.Stmt { return &ir.NodeInst{Name: "card", Component: card} }
+		call := func() ir.Stmt { return &ir.NodeInst{Name: "card", Component: ir.RefTo(card)} }
 		pkg := &ir.Package{Components: []*ir.Component{card}, Body: []ir.Stmt{call(), call()}}
 		if err := lowerInlinePure(pkg, Features{}, Options{}); err != nil {
 			t.Fatal(err)
@@ -89,12 +89,12 @@ func TestInlinePureTakesTheBodyOfASoleInstance(t *testing.T) {
 	// a component its declaration names once.
 	t.Run("in a body copied before it is walked", func(t *testing.T) {
 		leaf := &ir.Component{Name: "leaf", Stmts: []ir.Stmt{text()}}
-		wrap := &ir.Component{Name: "wrap", Stmts: []ir.Stmt{&ir.NodeInst{Name: "leaf", Component: leaf}}}
-		callWrap := func() ir.Stmt { return &ir.NodeInst{Name: "wrap", Component: wrap} }
+		wrap := &ir.Component{Name: "wrap", Stmts: []ir.Stmt{&ir.NodeInst{Name: "leaf", Component: ir.RefTo(leaf)}}}
+		callWrap := func() ir.Stmt { return &ir.NodeInst{Name: "wrap", Component: ir.RefTo(wrap)} }
 		page := &ir.Component{Name: "page", Stmts: []ir.Stmt{callWrap(), callWrap()}}
 		pkg := &ir.Package{
 			Components: []*ir.Component{page, wrap, leaf},
-			Body:       []ir.Stmt{&ir.NodeInst{Name: "page", Component: page}},
+			Body:       []ir.Stmt{&ir.NodeInst{Name: "page", Component: ir.RefTo(page)}},
 		}
 		if err := lowerInlinePure(pkg, Features{}, Options{}); err != nil {
 			t.Fatal(err)

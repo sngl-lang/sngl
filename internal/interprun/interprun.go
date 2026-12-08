@@ -141,7 +141,7 @@ func Headless(pkg *ir.Package, comp string) (string, error) {
 // opening a Fyne window.
 func Run(pkg *ir.Package, opts Options) error {
 	if opts.Platform != "" && opts.Platform != "fyne" {
-		return fmt.Errorf("--lang none has no worker for platform %q yet; only fyne is interpreted", opts.Platform)
+		return fmt.Errorf("--interpret has no worker for platform %q yet; only fyne is interpreted", opts.Platform)
 	}
 	comp := opts.Component
 	if comp == "" {

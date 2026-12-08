@@ -20,17 +20,13 @@ override, which is a cell of each select.
 deny out/kotlin/android/MainScreen.kt `value = plain.*label` -- `plain` is the field given no placeholder: it passes no label argument at all, not an empty one
 deny out/kotlin/android/MainScreen.kt `"[^"]*" != ""` -- the override's placeholder test is a constant here and folds away; it does not reach the emitted lambda
 
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:time"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-window {
+app {
     var name = ""
     var fruit = ""
     var plain = ""
@@ -103,12 +99,14 @@ fun MainScreen() {
     fun commit__inst0(v: String) {
         value__inst0 = v
         edited__inst0 = false
+        __after_sngl_platform_android_commit__inst0()
     }
 
 
     fun commit__inst1(v: String) {
         value__inst1 = v
         edited__inst1 = false
+        __after_sngl_platform_android_commit__inst1()
     }
 
 
@@ -123,6 +121,7 @@ fun MainScreen() {
         if (((at >= 0) && (listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana"))[at].value != value__inst2))) {
         	value__inst2 = listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana"))[at].value
         }
+        __after_sngl_platform_android_choose__inst0()
     }
 
     if (visible__inst0) {
@@ -204,6 +203,18 @@ fun choiceLabel__string(options: List<Choice__record__string>, value: String): S
     	}
     }
     return ""
+}
+
+fun __after_sngl_platform_android_commit__inst0() {
+    return
+}
+
+fun __after_sngl_platform_android_commit__inst1() {
+    return
+}
+
+fun __after_sngl_platform_android_choose__inst0() {
+    return
 }
 -- out/kotlin/android/SnglChooses.kt --
 package test.sngl.app
@@ -389,4 +400,4 @@ private class SnglCommitOnBlurNode(var commit: SnglCommit) : Modifier.Node(), Fo
     }
 }
 -- run/kotlin/android --
-pass sha256:0ec455b7d66006c484a0b3c9adc9e702
+pass sha256:3b3c0189611912428f0f57533a402fba

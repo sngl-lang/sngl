@@ -210,17 +210,17 @@ func (w *writer) write() (string, error) {
 		w.line("// The database the queries run against: a file's path, or `:memory:` for")
 		w.line("// one held while the program runs. Provide another around the subtree, or")
 		w.line("// the test, that queries.")
-		w.line(`context #source(":memory:")`)
+		w.line(`component var source = ":memory:"`)
 	case "postgresql":
 		w.line("// The database the queries run against, a connection URL,")
 		w.line("// `postgres://user:password@host:5432/name`: provide it around the subtree,")
 		w.line("// or the test, that queries.")
-		w.line(`context #source("")`)
+		w.line(`component var source = ""`)
 	case "mysql":
 		w.line("// The database the queries run against, a DSN,")
 		w.line("// `user:password@tcp(host:3306)/name`: provide it around the subtree, or the")
 		w.line("// test, that queries.")
-		w.line(`context #source("")`)
+		w.line(`component var source = ""`)
 	}
 	w.line("")
 	w.line("// The schema's statements, in the order sqlc reads them: what `create` runs.")

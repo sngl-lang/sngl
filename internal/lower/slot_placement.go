@@ -84,7 +84,7 @@ func (sp *slotPlacement) open() []ir.Stmt {
 	if sp.anchor != nil {
 		keep = append(keep, &ir.CallStmt{Call: &ir.Call{
 			Type: ir.TypVoid,
-			Func: sp.anchorOp,
+			Func: ir.RefTo(sp.anchorOp),
 			Args: []ir.CallArg{{Value: ir.CloneExprSharingDecls(sp.parent)}, {Value: varRef(sp.anchor)}},
 		}})
 	}
@@ -140,7 +140,7 @@ func (st *reactivityState) place(sp *slotPlacement, ref0 *ir.Ident) []ir.Stmt {
 			}},
 			Else: []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 				Type: ir.TypVoid,
-				Func: st.intrinsics[ir.NodeOpInsertBefore],
+				Func: ir.RefTo(st.intrinsics[ir.NodeOpInsertBefore]),
 				Args: []ir.CallArg{
 					{Value: sp.parent},
 					{Value: node()},
@@ -156,7 +156,7 @@ func (st *reactivityState) closeSlotPlacement(sp *slotPlacement) []ir.Stmt {
 	elem := sp.prev.Type.Elems[0]
 	e := &ir.LoopVar{Name: sp.prev.Name + "_e", Type: elem}
 	eRef := func() ir.Expr {
-		return &ir.Ident{Name: e.Name, Type: elem, IsElementRef: true, Sym: e, Synthesized: true}
+		return &ir.Ident{Name: e.Name, Type: elem, IsElementRef: true, Sym: ir.SymRef(e), Synthesized: true}
 	}
 	return []ir.Stmt{&ir.For{
 		Key:      e.Name,
@@ -180,7 +180,7 @@ func (st *reactivityState) closeSlotPlacement(sp *slotPlacement) []ir.Stmt {
 func callListIndexOf(xs, item ir.Expr) *ir.Call {
 	return &ir.Call{
 		Type: ir.TypInt,
-		Func: ir.IntrinsicMethod("indexOf", "list.indexOf", xs.ExprType(), ir.TypInt),
+		Func: ir.RefTo(ir.IntrinsicMethod("indexOf", "list.indexOf", xs.ExprType(), ir.TypInt)),
 		Args: []ir.CallArg{{Value: xs}, {Value: item}},
 	}
 }

@@ -21,6 +21,6 @@ func testMutationThroughMethod(t Test, c main) {
     t.assert(c.out.value == "0")
 }
 
-window {
+app {
     main
 }

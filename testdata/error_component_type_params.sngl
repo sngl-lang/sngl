@@ -29,6 +29,6 @@ component main node {
     bound(:a=n, b="two") // ERROR(check) "cannot use string as int for prop \"b\" on component bound"
 }
 
-window {
+app {
     main
 }

@@ -76,11 +76,11 @@ func composeOverriddenBuiltins(pkg *ir.Package, opts Options, surfaces *surfaceS
 	for _, o := range ir.Owners(pkg) {
 		_ = ir.WalkStmts(o.Stmts(), func(s ir.Stmt) error {
 			inst, ok := s.(*ir.NodeInst)
-			if !ok || (surfaces.inSurface(inst) && isAnyNavNode(inst)) {
+			if !ok || (surfaces.inSurface(inst) && isAnyNavNode(pkg, inst)) {
 				return nil
 			}
-			if cp := composed(inst.Component); cp != nil {
-				inst.Component = cp
+			if cp := composed(inst.Component.In(pkg)); cp != nil {
+				inst.Component = ir.RefTo(cp)
 			}
 			return nil
 		})
@@ -88,11 +88,11 @@ func composeOverriddenBuiltins(pkg *ir.Package, opts Options, surfaces *surfaceS
 }
 
 // isAnyNavNode reports whether n is one of sngl:ui/nav's builtin nodes.
-func isAnyNavNode(n *ir.NodeInst) bool {
-	if n.Component == nil {
+func isAnyNavNode(pkg *ir.Package, n *ir.NodeInst) bool {
+	if n.Component.In(pkg) == nil {
 		return false
 	}
-	switch n.Component.Builtin {
+	switch n.Component.In(pkg).Builtin {
 	case ir.BuiltinNavStack, ir.BuiltinNavPage, ir.BuiltinNavLink:
 		return true
 	}

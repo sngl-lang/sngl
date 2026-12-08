@@ -247,9 +247,9 @@ func (l *DeclaredLang) LanguageIdentifier() string { return l.name }
 func (l *DeclaredLang) Description() string {
 	return l.desc.get("language/" + l.name)
 }
-func (l *DeclaredLang) GenerateIdentifier(name *ir.Ident) string { return name.Name }
-func (l *DeclaredLang) TranslateIRLiteral(ir.Expr) string        { return "" }
-func (l *DeclaredLang) ExportName(name string) string            { return name }
+func (l *DeclaredLang) GenerateIdentifier(name *ir.Ident) string       { return name.Name }
+func (l *DeclaredLang) TranslateIRLiteral(*ir.Package, ir.Expr) string { return "" }
+func (l *DeclaredLang) ExportName(name string) string                  { return name }
 func (l *DeclaredLang) NewFileEmitter(Sink, FileOptions) FileEmitter {
 	return &UnimplementedFileEmitter{Lang: l.name}
 }

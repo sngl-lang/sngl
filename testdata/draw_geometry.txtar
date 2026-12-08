@@ -13,17 +13,13 @@ circle was writing 6.283185307179586 out by hand.
 deny out/none/html/index.html `Math\.(cos|sin)\(` -- a constant angle is resolved at build time, not by the page
 deny out/none/html/index.html `\b(polar|tau)\b` -- a method is never promoted and a lib const is inlined, so either name surviving is a call to something the page does not declare
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 import seq "sngl:seq"
 import math "sngl:math"
-
-output {
-    none {
-        html
-    }
-}
 
 component dial(angle float) ui.node {
     var c = draw.Point{x=50.0, y=50.0}
@@ -47,7 +43,7 @@ component dial(angle float) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     dial(angle=1.0)
 }
 -- out/none/html/index.html --

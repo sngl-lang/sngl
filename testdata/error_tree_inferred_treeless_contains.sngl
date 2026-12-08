@@ -14,6 +14,6 @@ component badge(label string) {
     ui.text(value=label)
 }
 
-ui.window {
+ui.app {
     logger(label="x")
 }

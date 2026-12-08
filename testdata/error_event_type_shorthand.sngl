@@ -8,5 +8,5 @@ component picker(
     @change string, // ERROR(parse) "event \"change\" declares its parameters as a function does: @change(v string)"
 ) node {}
 
-window {
+app {
 }

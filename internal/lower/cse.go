@@ -54,15 +54,20 @@ var passCSE = pass{
 }
 
 func lowerCSE(pkg *ir.Package, _ Features, _ Options) error {
-	st := &cseState{}
+	st := &cseState{pkg: pkg, temps: newDeclCounter(pkg)}
 	for _, block := range imperativeBlocks(pkg) {
+		st.temps.in(block)
 		st.imperative(block)
 	}
 	return nil
 }
 
 type cseState struct {
-	counter int
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
+	// temps numbers the temps, per declaration.
+	temps *declCounter
 }
 
 // imperative rewrites one block in place, recursing into the blocks it holds.
@@ -84,18 +89,17 @@ func (st *cseState) imperative(block *[]ir.Stmt) {
 // hoist returns the temps to declare before s: one per pure call s makes more
 // than once. The occurrences are replaced with reads of the temp.
 func (st *cseState) hoist(s ir.Stmt) []ir.Stmt {
-	groups, ok := repeatedPureCalls(s)
+	groups, ok := repeatedPureCalls(st.pkg, s)
 	if !ok || len(groups) == 0 {
 		return nil
 	}
 	var pre []ir.Stmt
 	for _, g := range groups {
-		name := "__cse" + strconv.Itoa(st.counter)
-		st.counter++
+		name := "__cse" + strconv.Itoa(st.temps.next())
 		typ := g[0].ExprType()
 		sym := &ir.Var{Name: name, Type: typ, Synthesized: true}
 		for _, call := range g {
-			replaceExpr(s, call, &ir.Ident{Name: name, Sym: sym, Type: typ})
+			replaceExpr(s, call, &ir.Ident{Name: name, Sym: ir.SymRef(sym), Type: typ})
 		}
 		pre = append(pre, &ir.LocalVar{Name: name, Type: typ, Init: g[0], Sym: sym})
 	}
@@ -106,16 +110,16 @@ func (st *cseState) hoist(s ir.Stmt) []ir.Stmt {
 // only the groups it makes more than once, in the order they were found.
 // Reports false when s holds a call that may not be moved -- an impure one, or
 // one whose purity is not known.
-func repeatedPureCalls(s ir.Stmt) ([][]*ir.Call, bool) {
+func repeatedPureCalls(pkg *ir.Package, s ir.Stmt) ([][]*ir.Call, bool) {
 	order := []string{}
 	byKey := map[string][]*ir.Call{}
 	pure := true
 	visitStmtCalls(s, func(c *ir.Call) {
-		if !purelyRepeatable(c) {
+		if !purelyRepeatable(pkg, c) {
 			pure = false
 			return
 		}
-		key, ok := exprKey(c)
+		key, ok := exprKey(pkg, c)
 		if !ok {
 			return
 		}
@@ -138,14 +142,14 @@ func repeatedPureCalls(s ir.Stmt) ([][]*ir.Call, bool) {
 
 // purelyRepeatable reports whether a call can be made once and read twice: it
 // computes a value, mutates nothing, and its result is worth a name.
-func purelyRepeatable(c *ir.Call) bool {
-	if c == nil || c.Func == nil || c.Func.Purity != ir.PurityPure {
+func purelyRepeatable(pkg *ir.Package, c *ir.Call) bool {
+	if c == nil || c.Func.In(pkg) == nil || c.Func.In(pkg).Purity != ir.PurityPure {
 		return false
 	}
 	if c.ErrorMode != ir.ErrorNone {
 		return false
 	}
-	if def := ir.LookupIntrinsic(c.Func.Intrinsic); def != nil && def.MutatesReceiver {
+	if def := ir.LookupIntrinsic(c.Func.In(pkg).Intrinsic); def != nil && def.MutatesReceiver {
 		return false
 	}
 	return c.ExprType() != nil && c.ExprType().Kind != ir.TypeVoid
@@ -154,7 +158,7 @@ func purelyRepeatable(c *ir.Call) bool {
 // exprKey is what two expressions computing the same value share. Nil for an
 // expression whose equality this cannot decide, which keeps it out of every
 // group rather than merging it with something else.
-func exprKey(e ir.Expr) (string, bool) {
+func exprKey(pkg *ir.Package, e ir.Expr) (string, bool) {
 	switch x := e.(type) {
 	case *ir.Literal:
 		if x.Type == nil {
@@ -162,40 +166,40 @@ func exprKey(e ir.Expr) (string, bool) {
 		}
 		return "lit(" + x.Type.String() + "," + x.Value + x.Suffix + ")", true
 	case *ir.Ident:
-		if x.Sym == nil {
+		if x.Sym.In(pkg) == nil {
 			return "", false
 		}
 		// The symbol, not the name: two names may be one binding, and one
 		// name in two scopes is two.
-		return "id(" + identityOf(x.Sym) + ")", true
+		return "id(" + identityOf(x.Sym.In(pkg)) + ")", true
 	case *ir.Select:
-		operand, ok := exprKey(x.Operand)
+		operand, ok := exprKey(pkg, x.Operand)
 		if !ok {
 			return "", false
 		}
 		return "sel(" + operand + "." + x.Field + ")", true
 	case *ir.Binary:
-		lhs, lok := exprKey(x.Left)
-		rhs, rok := exprKey(x.Right)
+		lhs, lok := exprKey(pkg, x.Left)
+		rhs, rok := exprKey(pkg, x.Right)
 		if !lok || !rok {
 			return "", false
 		}
 		return "bin(" + x.Op.String() + "," + lhs + "," + rhs + ")", true
 	case *ir.Call:
-		if x.Func == nil {
+		if x.Func.In(pkg) == nil {
 			return "", false
 		}
 		var key strings.Builder
-		key.WriteString("call(" + identityOf(x.Func))
+		key.WriteString("call(" + identityOf(x.Func.In(pkg)))
 		if x.Receiver != nil {
-			recv, ok := exprKey(x.Receiver)
+			recv, ok := exprKey(pkg, x.Receiver)
 			if !ok {
 				return "", false
 			}
 			key.WriteString(",recv=" + recv)
 		}
 		for _, a := range x.Args {
-			arg, ok := exprKey(a.Value)
+			arg, ok := exprKey(pkg, a.Value)
 			if !ok {
 				return "", false
 			}
@@ -203,7 +207,7 @@ func exprKey(e ir.Expr) (string, bool) {
 		}
 		return key.String() + ")", true
 	case *ir.CConvert:
-		operand, ok := exprKey(x.Operand)
+		operand, ok := exprKey(pkg, x.Operand)
 		if !ok {
 			return "", false
 		}

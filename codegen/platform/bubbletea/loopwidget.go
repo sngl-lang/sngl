@@ -71,8 +71,8 @@ func widgetLoops(stmts []ir.Stmt) map[*ir.NodeInst][]*ir.For {
 
 // newLoopWidget is what a widget under loops carries, or nil for one a loop
 // slot's focus does not reach, which there is no copy under the cursor of.
-func newLoopWidget(n *ir.NodeInst, loops []*ir.For, bindProp string) *loopWidget {
-	lf, ok := nodeLoopFocus(n)
+func newLoopWidget(pkg *ir.Package, n *ir.NodeInst, loops []*ir.For, bindProp string) *loopWidget {
+	lf, ok := nodeLoopFocus(pkg, n)
 	if !ok {
 		return nil
 	}
@@ -100,7 +100,7 @@ func newLoopWidget(n *ir.NodeInst, loops []*ir.For, bindProp string) *loopWidget
 			for _, st := range h.Func.Block {
 				if as, ok := st.(*ir.Assign); ok && as.Op == ast.AssignSet {
 					if id, ok := as.Target.(*ir.Ident); ok {
-						if _, isVar := id.Sym.(*ir.Var); isVar {
+						if _, isVar := id.Sym.In(pkg).(*ir.Var); isVar {
 							lw.cell = id
 							break
 						}
@@ -144,7 +144,7 @@ func copyCall(w widgetInfo, gc *golang.GoIRContext) string {
 
 // emitLoopWidgetMethods writes the copy accessor, the copy count, and the
 // focus sync of a widget under a loop.
-func emitLoopWidgetMethods(b *strings.Builder, w widgetInfo, gc *golang.GoIRContext) {
+func emitLoopWidgetMethods(pkg *ir.Package, b *strings.Builder, w widgetInfo, gc *golang.GoIRContext) {
 	val, _, _ := widgetPayloadEvents(w)
 	params := "key string"
 	if copyTakesValue(w) {
@@ -176,7 +176,7 @@ func emitLoopWidgetMethods(b *strings.Builder, w widgetInfo, gc *golang.GoIRCont
 		fmt.Fprintf(b, "// %s focuses the copy of %s the cursor is on and blurs the rest.\n", loopFocusMethod(w), w.fieldName)
 		fmt.Fprintf(b, "func (m *Model) %s() {\n\tfocused := \"\"\n", loopFocusMethod(w))
 		fmt.Fprintf(b, "\tif m.__focusID == %d {\n\t\tfunc() {\n", w.loop.lf.slot)
-		walkSlot(b, w, gc, 3, func(vw *viewWalk, gc *golang.GoIRContext) {
+		walkSlot(pkg, b, w, gc, 3, func(vw *viewWalk, gc *golang.GoIRContext) {
 			vw.line("if m.%s == %s {", w.loop.lf.cursor, w.loop.lf.pos)
 			vw.line("\tfocused = %s", gc.EvalExpr(lower.CopyIdentity(w.loop.loops)))
 			vw.line("\treturn")
@@ -191,9 +191,9 @@ func emitLoopWidgetMethods(b *strings.Builder, w widgetInfo, gc *golang.GoIRCont
 // walkSlot writes a walk of w's loop slot as View renders it, counting its
 // focusable nodes in lf.pos and calling at on w's node with the loop
 // variables bound and lf.pos its ordinal.
-func walkSlot(b *strings.Builder, w widgetInfo, gc *golang.GoIRContext, indent int, at func(vw *viewWalk, gc *golang.GoIRContext)) {
+func walkSlot(pkg *ir.Package, b *strings.Builder, w widgetInfo, gc *golang.GoIRContext, indent int, at func(vw *viewWalk, gc *golang.GoIRContext)) {
 	isLoopFocus := func(n *ir.NodeInst) bool {
-		lf, ok := nodeLoopFocus(n)
+		lf, ok := nodeLoopFocus(pkg, n)
 		return ok && lf.slot == w.loop.lf.slot
 	}
 	vw := &viewWalk{b: b, indent: indent, wants: isLoopFocus}
@@ -247,11 +247,11 @@ func emitCopyHandler(vw *viewWalk, h *ir.EventHandler, value string, info *irAna
 // of w the loop slot's cursor names: the write-back of a value the message
 // changed, then @input, and @change on Enter -- or, in a select, on the
 // cursor moving to another choice.
-func emitLoopWidgetForward(b *strings.Builder, w widgetInfo, info *irAnalysis, gc *golang.GoIRContext, indent string) {
+func emitLoopWidgetForward(pkg *ir.Package, b *strings.Builder, w widgetInfo, info *irAnalysis, gc *golang.GoIRContext, indent string) {
 	val, hasInput, hasChange := widgetPayloadEvents(w)
 	depth := strings.Count(indent, "\t")
 	fmt.Fprintf(b, "%sif m.__focusID == %d {\n%s\tfunc() {\n", indent, w.loop.lf.slot, indent)
-	walkSlot(b, w, gc, depth+2, func(vw *viewWalk, gc *golang.GoIRContext) {
+	walkSlot(pkg, b, w, gc, depth+2, func(vw *viewWalk, gc *golang.GoIRContext) {
 		vw.line("if m.%s == %s {", w.loop.lf.cursor, w.loop.lf.pos)
 		vw.indent++
 		key := gc.EvalExpr(lower.CopyIdentity(w.loop.loops))

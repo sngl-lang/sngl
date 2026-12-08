@@ -110,7 +110,7 @@ component back ui.node {
 
 // The app itself: its window, whose menu chooses the language and the dex, over
 // its stack of pages.
-component shell root {
+component shell ui.surface {
     poke.server(local) {
         artwork(dot) {
             Pokedex #app

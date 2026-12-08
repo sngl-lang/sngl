@@ -26,7 +26,7 @@ func UnitLiteralToCSS(lit *ir.Literal) (string, bool) {
 	// A single-base unit has nothing dimensional to say in CSS -- a duration
 	// is not a length -- so it renders as its bare magnitude and whatever
 	// property it lands on decides.
-	if ud := ir.UnitDeclOf(lit.Type); ud != nil && ud.IsSingleBase() {
+	if ud := ir.UnitDeclOf(nil, lit.Type); ud != nil && ud.IsSingleBase() {
 		return ir.FormatUnitMagnitude(mag), true
 	}
 	return ir.FormatUnitMagnitude(mag) + base, true

@@ -5,21 +5,11 @@ than a `+` chain of their formats. Go and Kotlin hold a real builder; html's
 script, taking passStringBuilders, joins the string with `+=`. The tests run
 on every target, the interpreter included (testdata/format_options.sngl).
 
+targets fyne html android
+
 -- format_builder.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Tag {
     name string = ""
@@ -47,7 +37,7 @@ func testBuilt(t Test, c tags) {
     t.assert(c.out.value == "#sngl and #SNGL,  3")
 }
 
-window {
+app {
     tags()
 }
 -- out/go/fyne/model.go --
@@ -123,13 +113,13 @@ func __fmt0(__v0 Tag, __v1 Tag, __v2 bool, __v3 string) string {
 }
 
 func _fill(text string, width int, pad string) string {
-	var __lt1 string
+	var __lt0 string
 	if (pad == "0") && (string([]rune(text)[0:1]) == "-") {
-		__lt1 = "-"
+		__lt0 = "-"
 	} else {
-		__lt1 = ""
+		__lt0 = ""
 	}
-	sign := __lt1
+	sign := __lt0
 	digits := string([]rune(text)[utf8.RuneCountInString(sign):utf8.RuneCountInString(text)])
 	fill := ""
 	for (pad != "") && (((utf8.RuneCountInString(sign) + utf8.RuneCountInString(fill)) + utf8.RuneCountInString(digits)) < width) {
@@ -438,7 +428,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:4ac718e26811c37f3e827dff7d4e942f
+pass sha256:59519b16a909c05bb3947066cf20b9de
 -- run/kotlin/android --
 pass sha256:6dabd5622b896deca90f995eb7e96691
 -- run/none/html --

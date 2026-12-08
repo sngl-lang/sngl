@@ -98,7 +98,7 @@ func (cc *irComposeContext) renderFlow(n *ir.NodeInst, comp *ir.Component) {
 	body := cc.renderAnnotated(n.Children)
 	args := []string{"text = " + build + " {\n" + body + strings.Repeat("    ", cc.indent) + "}"}
 	args = append(args, "modifier = "+cc.intrinsicModifier(n))
-	if ts := codegen.NodeProp(n, "style"); ts != nil {
+	if ts := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "style"); ts != nil {
 		args = append(args, "style = "+cc.kc.EvalExpr(ts))
 	}
 	cc.line("%s(%s)", cc.kc.Name(ktText), strings.Join(args, ", "))
@@ -127,7 +127,7 @@ func (cc *irComposeContext) renderAnnotated(stmts []ir.Stmt) string {
 func (cc *irComposeContext) renderSpan(stmt ir.Stmt, dec decoration) {
 	switch s := stmt.(type) {
 	case *ir.NodeInst:
-		if _, tag := composeIntrinsic(s); tag != spanTag {
+		if _, tag := composeIntrinsic(cc.kc.Ctx.Pkg, s); tag != spanTag {
 			// A span that is not the primitive: a recursive component in the
 			// family, which nothing substitutes away. There is no composable
 			// to call from inside a builder block, so what it says is lost --
@@ -177,7 +177,7 @@ func (cc *irComposeContext) renderSpan(stmt ir.Stmt, dec decoration) {
 // platform's `link` override asks for is a style like any other.
 func (cc *irComposeContext) renderSpanPrimitive(n *ir.NodeInst, dec decoration) {
 	closes := 0
-	if href := codegen.NodeProp(n, "href"); href != nil {
+	if href := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "href"); href != nil {
 		if h := cc.kc.EvalExpr(href); h != "" && h != `""` {
 			cc.line("%s(%s.Url(%s)) {", cc.kc.Name(ktWithLink), cc.kc.Name(ktLinkAnnotation), h)
 			cc.indent++
@@ -190,7 +190,7 @@ func (cc *irComposeContext) renderSpanPrimitive(n *ir.NodeInst, dec decoration) 
 		cc.indent++
 		closes++
 	}
-	if text := codegen.NodeProp(n, "text"); text != nil {
+	if text := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "text"); text != nil {
 		cc.line("append(%s)", cc.kc.EvalExpr(text))
 	}
 	for _, child := range n.Children {
@@ -234,11 +234,11 @@ func (cc *irComposeContext) renderSpanFor(s *ir.For, dec decoration) {
 // nothing, which is what lets Compose merge the nesting.
 func (cc *irComposeContext) spanStyleExpr(n *ir.NodeInst, dec decoration) (string, decoration) {
 	var parts []string
-	themed := cc.tokenColor(codegen.NodeProp(n, "kind"))
+	themed := cc.tokenColor(codegen.NodeProp(cc.kc.Ctx.Pkg, n, "kind"))
 	// A palette the program set wins over the scheme's role, and the unset
 	// color is the palette saying nothing -- at run time too, where the role
 	// is what `let` falls back to.
-	switch pal := codegen.NodeProp(n, "color"); {
+	switch pal := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "color"); {
 	case pal == nil || codegen.SpanStyleUnsetColor(pal):
 		if themed != "" {
 			parts = append(parts, "color = "+themed)
@@ -253,7 +253,7 @@ func (cc *irComposeContext) spanStyleExpr(n *ir.NodeInst, dec decoration) (strin
 		parts = append(parts, fmt.Sprintf("color = (%s).let { if (it.a == 0.toUByte()) %s else %s(%s) }", cc.kc.EvalExpr(pal), themed, color, channelsInt))
 	}
 	own := decoration{}
-	sl, _ := codegen.NodeProp(n, "spanStyle").(*ir.StructLit)
+	sl, _ := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "spanStyle").(*ir.StructLit)
 	if sl != nil {
 		for _, f := range sl.Fields {
 			switch f.Name {
@@ -393,7 +393,7 @@ func (cc *irComposeContext) tokenColor(kind ir.Expr) string {
 		}
 		return ""
 	}
-	ed, ok := kind.ExprType().Decl.(*ir.EnumDef)
+	ed, ok := kind.ExprType().Decl.In(cc.kc.Ctx.Pkg).(*ir.EnumDef)
 	if !ok || ed == nil {
 		return ""
 	}

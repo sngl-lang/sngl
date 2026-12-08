@@ -6,21 +6,11 @@ functions are not inlined, so each is copied per binding (`render__int`,
 own. The tests run on every target, the interpreter included
 (testdata/generic_constraint_method.sngl).
 
+targets fyne html android
+
 -- generic_constraint_method.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Point {
     x int = 0
@@ -67,7 +57,7 @@ func testShown(t Test, c shown) {
     t.assert(c.points.value == "p: <(1, 2)> <(0, 4)> [(1, 2), (0, 4)]")
 }
 
-window {
+app {
     shown()
 }
 -- out/go/fyne/model.go --
@@ -158,16 +148,16 @@ func _baseText(x int, base int) string {
 		return "0"
 	}
 	out := ""
-	var m__r2 int = func(x int) int {
+	var m__l0 int = func(x int) int {
 		if x < 0 {
 			return -x
 		}
 		return x
 	}(x)
-	for m__r2 > 0 {
-		var d int = (m__r2 % base)
+	for m__l0 > 0 {
+		var d int = (m__l0 % base)
 		out = (string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:(d+1)]) + out)
-		m__r2 = (m__r2 / base)
+		m__l0 = (m__l0 / base)
 	}
 	var __lt0 string
 	if x < 0 {
@@ -527,7 +517,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:f268087a11c8be8e2fed2d4ba5feb023
+pass sha256:cd73dd7c6a2fac3b2d74cdcdad935b37
 -- run/kotlin/android --
 pass sha256:dc25e2cf1cd7d5d9861ce5f06b312656
 -- run/none/html --

@@ -20,5 +20,5 @@ func testFoo(t Test, c counter) {
     t.snapshot("Foo")
 }
 
-window {
+app {
 }

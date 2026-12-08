@@ -10,5 +10,5 @@ func testCountStartsZero(t Test, c counter) {
     t.assert(c.count == 0)
 }
 
-window {
+app {
 }

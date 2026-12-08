@@ -68,9 +68,9 @@ func (c *checker) checkGenericCodecs() {
 			if x.AST == nil {
 				return nil
 			}
-			pos, name = x.AST.Pos, x.Func.Name
+			pos, name = x.AST.Pos, x.Func.In(c.pkg).Name
 		case *ir.NodeInst:
-			pos, name = ir.NodePos(x), x.Component.Name
+			pos, name = ir.NodePos(x), x.Component.In(c.pkg).Name
 		}
 		for _, u := range reach.GenericCodecs(callee) {
 			t := u.Type.Substitute(b)

@@ -21,6 +21,6 @@ func testConstants(t Test, c main) {
     t.assert(c.count == 100)
 }
 
-window {
+app {
     main
 }

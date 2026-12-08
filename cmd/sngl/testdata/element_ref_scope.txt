@@ -11,10 +11,6 @@ stdout '5 tests, 0 failures'
 import . "sngl:ui"
 import . "sngl:test"
 
-output {
-    none { html }
-}
-
 component child node {
     var count = 0
 
@@ -107,6 +103,6 @@ func testAnInstanceBehindAnIfIsAnOption(t Test, c maybe) {
     t.assert(c.kid != null)
 }
 
-window {
+app {
     two()
 }

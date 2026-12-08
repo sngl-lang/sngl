@@ -35,7 +35,7 @@ component App() node {
         chain(n=0)
     }
 }
-window(title="H") { App() }
+app(title="H") { App() }
 `
 	inBrowser(t, src, func(page *rod.Page) {
 		got := page.MustEval("() => window.__snglErr").String()

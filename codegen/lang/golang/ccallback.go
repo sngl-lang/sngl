@@ -41,12 +41,12 @@ func callbackName(sig *ir.FuncSig) string {
 
 // cClosureType is the Go type of a closure taking and answering sig, each C
 // type as C spells it.
-func cClosureType(sig *ir.FuncSig) string {
+func cClosureType(pkg *ir.Package, sig *ir.FuncSig) string {
 	spell := func(t *ir.Type) string {
 		if ct := ir.CTypeOf(t); ct != nil {
 			return CTypeToGo(ct)
 		}
-		return IRTypeToGo(t)
+		return IRTypeToGo(pkg, t)
 	}
 	var ps []string
 	for _, p := range sig.Params {
@@ -97,13 +97,13 @@ func callbackCType(t *ir.Type) *ir.CType {
 // CallbacksSource is the Go file exporting a dispatcher for each of sigs, in
 // package pkgName, its preamble including what links does so a pointer
 // type's C name resolves, and the registry a closure or a value C holds
-// (sngl:x/c's held) is found through. Nil where there is no callback and,
+// (sngl:language/c's held) is found through. Nil where there is no callback and,
 // held false, no held value. cSpelled says the
 // closure a C type crosses into takes it as C spells it: in a wrapper package
 // (sngl tool cgogen), whose own type for it is an alias of that and which
 // cannot name itself, and in a program calling C directly, which spells every
 // C type as cgo does.
-func CallbacksSource(pkgName string, links []*ir.CLink, sigs []*ir.FuncSig, statics []Static, calls ir.CCalls, held, cSpelled bool) []byte {
+func CallbacksSource(pkg *ir.Package, pkgName string, links []*ir.CLink, sigs []*ir.FuncSig, statics []Static, calls ir.CCalls, held, cSpelled bool) []byte {
 	byName := map[string]*ir.FuncSig{}
 	for _, s := range sigs {
 		byName[callbackName(s)] = s
@@ -111,7 +111,7 @@ func CallbacksSource(pkgName string, links []*ir.CLink, sigs []*ir.FuncSig, stat
 	if len(byName) == 0 && !held && len(statics) == 0 {
 		return nil
 	}
-	staticExterns, staticSource, staticImports := staticsSource(statics, calls)
+	staticExterns, staticSource, staticImports := staticsSource(pkg, statics, calls)
 	names := make([]string, 0, len(byName))
 	for n := range byName {
 		names = append(names, n)
@@ -196,15 +196,15 @@ func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease) }
 			case p.Type.Kind == ir.TypeBool:
 				args = append(args, a+" != 0")
 			default:
-				args = append(args, IRTypeToGo(p.Type)+"("+a+")")
+				args = append(args, IRTypeToGo(pkg, p.Type)+"("+a+")")
 			}
 		}
 		params = append(params, "ctx unsafe.Pointer")
 		// A closure released already answers C's zero: a callback C calls
 		// after it let the context go finds nothing, as cbind.Dispatch does.
-		closure := IRTypeToGo(ir.FuncOf(sig.Params, sig.Return))
+		closure := IRTypeToGo(pkg, ir.FuncOf(sig.Params, sig.Return))
 		if cSpelled {
-			closure = cClosureType(sig)
+			closure = cClosureType(pkg, sig)
 		}
 		lookup := "fn, ok := snglClosure(ctx).(" + closure + ")"
 		call := "fn(" + strings.Join(args, ", ") + ")"

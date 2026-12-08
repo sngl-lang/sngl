@@ -4,6 +4,6 @@ component main node {
     text(value="hello", style={nonexistent=5}) // ERROR(check) "unknown field"
 }
 
-window {
+app {
     main
 }

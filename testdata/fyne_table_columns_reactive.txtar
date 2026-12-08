@@ -7,14 +7,11 @@ fynelayout.SetGridColumns is the grid's setter, a function since Fyne gives
 none (a Spec Setter's `fn`), and the click that adds a column calls it.
 
 pkg/go/fynelayout's TestSetGridColumnsLaysOutThatManyToARow lays out with it.
+
+targets fyne
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 component page ui.node {
     var cols = ["a", "b"]
@@ -24,7 +21,7 @@ component page ui.node {
     ui.table(columns=cols, rows=[])
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- out/go/fyne/model.go --

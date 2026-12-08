@@ -38,7 +38,7 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-ui.window(title="Flex") {
+ui.app(title="Flex") {
     ui.stack(style={flex=1}) {
         panel {
             ui.text(value="top")
@@ -68,7 +68,7 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-ui.window(title="Flex") {
+ui.app(title="Flex") {
     ui.stack(style={flex=1}) {
         if details {
             panel {
@@ -91,7 +91,7 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-ui.window(title="Flex") {
+ui.app(title="Flex") {
     ui.stack(style={flex=1}) {
         ui.vbox(style={flex=1}) {
             ui.button(text="{clicks}", @click { clicks += 1 })
@@ -104,7 +104,7 @@ ui.window(title="Flex") {
     }
 }
 -- testrun/android/kotlin/built.sngl/_/1 --
-sha256:2d2e1fca04732970b218cd6a455c1933
+sha256:b905385c60a1a50f579b5b92421e355b
 {
   "results": [
     {
@@ -117,7 +117,7 @@ sha256:2d2e1fca04732970b218cd6a455c1933
   }
 }
 -- testrun/android/kotlin/shown.sngl/_/1 --
-sha256:29a251f9460ffc6c6e5de3d2232d2d92
+sha256:b0537bc1b38ee94a53ace04cd3e94fae
 {
   "results": [
     {
@@ -130,7 +130,7 @@ sha256:29a251f9460ffc6c6e5de3d2232d2d92
   }
 }
 -- testrun/android/kotlin/spliced.sngl/_/1 --
-sha256:928bcd6c38df49cb98effd1256c747b5
+sha256:1f08aeb6949b6a647771ff61e263670d
 {
   "results": [
     {

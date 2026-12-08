@@ -35,7 +35,7 @@ func stampIterKind(pkg *ir.Package, _ Features, _ Options) error {
 	// lifted out of a component the inliner spliced away is in no list of
 	// the package's: a keyed loop's update, written in the handler a
 	// canvas's copy relays its @click through, reached C unstamped.
-	for _, fn := range closureFuncs(pkg) {
+	for _, fn := range closureFuncs(pkg, pkg) {
 		ir.WalkStmts(fn, stamp)
 	}
 	return nil

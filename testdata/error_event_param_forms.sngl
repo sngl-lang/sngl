@@ -21,6 +21,6 @@ component main node {
     picker(@tick(n) {}) // ERROR(check) "@tick binds 1 parameter, but the event passes none"
 }
 
-window {
+app {
     main
 }

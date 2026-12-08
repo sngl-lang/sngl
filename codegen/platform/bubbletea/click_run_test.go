@@ -7,7 +7,7 @@ import "testing"
 const clickRunSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var keys = ["seven", "eight"]
     var pressed = ""
     var checked = false
@@ -135,7 +135,7 @@ func TestClicksPressTheStopUnderThem(t *testing.T) {
 const cardRunSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var names = ["bulbasaur", "ivysaur"]
     var opened = ""
 
@@ -205,7 +205,7 @@ func TestACardsFaceTakesItsClick(t *testing.T) {
 const selectRunSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var tabs = ["moves"]
     var method = "Level"
     var changed = 0
@@ -319,7 +319,7 @@ import ui "sngl:ui"
 
 enum Method { level, machine, egg }
 
-ui.window {
+ui.app {
     var tab = 0
     var method = Method.level
 
@@ -403,7 +403,7 @@ func TestATabbedSelectTakesItsValue(t *testing.T) {
 const pagedFocusRunSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var page = 1
     var pressed = ""
 

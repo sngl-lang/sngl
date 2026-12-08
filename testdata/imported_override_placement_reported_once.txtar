@@ -1,0 +1,19 @@
+An override an import wrote is that import's to answer for: a program reaching
+it through two paths -- `a` directly and again through `b` -- hears about its
+misplaced gen.emit once.
+
+error a/a.sngl:6 "gen.emit is written as the whole body"
+
+-- app.sngl --
+import a "./a"
+import b "./b"
+-- a/a.sngl --
+import gen "sngl:x/gen"
+import go "sngl:language/go"
+import ui "sngl:ui"
+
+component ui.button[go.language] {
+    gen.emit(file="a.txt")
+}
+-- b/b.sngl --
+import a "../a"

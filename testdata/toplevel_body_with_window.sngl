@@ -7,16 +7,18 @@ import . "sngl:ui"
 
 var visits = 0
 
-window #home(title="Home") {
-    vbox {
-        text(value="visits: {visits}")
-        link(href="/about", text="About")
+component shell surface {
+    window #home(title="Home") {
+        vbox {
+            text(value="visits: {visits}")
+            link(href="/about", text="About")
+        }
     }
-}
 
-window #about(title="About") {
-    vbox {
-        text(value="About")
-        link(href="/", text="Home")
+    window #about(title="About") {
+        vbox {
+            text(value="About")
+            link(href="/", text="Home")
+        }
     }
 }

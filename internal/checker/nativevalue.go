@@ -109,7 +109,7 @@ func expectedStructDef(t *ir.Type) *ir.StructDef {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return nil
 	}
-	sd, _ := t.Decl.(*ir.StructDef)
+	sd, _ := t.Decl.Raw.(*ir.StructDef)
 	return sd
 }
 
@@ -117,7 +117,7 @@ func expectedEnumDef(t *ir.Type) *ir.EnumDef {
 	if t == nil || t.Kind != ir.TypeEnum {
 		return nil
 	}
-	ed, _ := t.Decl.(*ir.EnumDef)
+	ed, _ := t.Decl.Raw.(*ir.EnumDef)
 	return ed
 }
 

@@ -459,7 +459,14 @@ EventParams = lparen [ ParamList ] rparen .
 
 # The block is optional, as FuncBodyTail's is. `{}` and no block at all are
 # different declarations, so the formatter must not print one for the other.
-ComponentDecl = kw_component ident [ dot ident ] [ NameBracket ] [ lparen [ ParamList ] rparen ] [ Type ] [ StmtBlock ] .
+#
+# `component var name [Type] = default` and `component const name [Type] =
+# default` declare a context: a binding dynamically scoped over the component
+# tree. Left-factored on kw_component with the component form; kw_var/kw_const
+# and ident are disjoint, so the builder branches on the token after the
+# keyword.
+ComponentDecl = kw_component ( ( kw_var | kw_const ) ident [ Type ] [ assign Expr ]
+                             | ident [ dot ident ] [ NameBracket ] [ lparen [ ParamList ] rparen ] [ Type ] [ StmtBlock ] ) .
 
 # ── Visual nodes + expression statements ──────────────────────────────────────
 #
@@ -635,9 +642,8 @@ StmtPostfixOp =
 
 # A bracket after a name is an index or a list of type arguments, and the
 # checker says which: on a generic declaration -- `first[int](xs)`,
-# `Box[int]{v=1}`, `context[option[User]] #who(null)` -- it instantiates it,
-# and anywhere else it takes one value. What it holds is a type or an
-# expression (IndexElem).
+# `Box[int]{v=1}` -- it instantiates it, and anywhere else it takes one value.
+# What it holds is a type or an expression (IndexElem).
 IndexList = IndexElem { comma IndexElem } .
 
 # A type argument is a type or an expression. An expression already spells a

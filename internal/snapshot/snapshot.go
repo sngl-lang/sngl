@@ -19,7 +19,7 @@ import (
 // Config controls snapshot generation.
 type Config struct {
 	SourceFile string   // path to .sngl file
-	Platforms  []string // e.g. ["html", "bubbletea"]; empty = all from output block
+	Platforms  []string // e.g. ["html", "bubbletea"]; empty = all the source's roots name
 	Width      int      // viewport width (default 1280)
 	Height     int      // viewport height (default 720)
 	OutDir     string   // directory to write PNGs
@@ -238,7 +238,7 @@ func snapshotViaHTML(sourceFile, platform, lang string, width, height int, polic
 type BatchConfig struct {
 	Docs      []DocEntry // documents to snapshot
 	Platforms []string   // platforms to snapshot for
-	// Langs is the language each platform is built in, the output block's;
+	// Langs is the language each platform is built in, its root's;
 	// a platform it does not name is built in the first its generator
 	// supports (LangForPlatform).
 	Langs  map[string]string
@@ -470,7 +470,7 @@ func GenerateBatch(cfg BatchConfig) ([]Result, error) {
 }
 
 // LangForPlatform returns the language a platform is snapshotted in: the
-// first it supports, which is its default where --lang is left out. html's
+// first it supports, which is what `--platform` builds a `ui.app` in. html's
 // is the page with its script, which the gallery's interactive preview is.
 func LangForPlatform(platform string) string {
 	if platform != "html" {
@@ -487,7 +487,7 @@ func LangForPlatform(platform string) string {
 // is: a snapshot runs no test, so the program it draws holds none
 // (build.PrepareTarget).
 func prepare(pkg *ir.Package, platform, lang string) *ir.Package {
-	pkg = ir.ClonePackageFor(pkg, platform, lang)
+	pkg = ir.BuildOf(pkg, platform, lang)
 	// No options, so no option it could refuse.
 	build.PrepareTarget(pkg, build.Target{Platform: platform, Lang: lang})
 	return pkg

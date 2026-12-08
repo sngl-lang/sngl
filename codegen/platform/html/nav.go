@@ -49,13 +49,13 @@ const navPageMarker = "\x00sngl:page\x00"
 // emitNavCurrent is `pages.current` read where no document's fold reached:
 // the page the document was written for, which each publishes. A window holds
 // one stack, so the handle naming it is not needed to say which.
-func emitNavCurrent(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+func emitNavCurrent(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 	return "globalThis." + navPageGlobal, nil
 }
 
 // emitNavGo is `go(stack, to, params)`: passNavigationHrefs has written the
 // page's own params where the call passed none.
-func emitNavGo(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+func emitNavGo(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 	if len(args) < 3 {
 		return "", nil
 	}
@@ -66,7 +66,7 @@ func emitNavGo(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 	return "location.assign(" + href + ")", nil
 }
 
-func emitNavBack(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+func emitNavBack(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 	return "history.back()", nil
 }
 
@@ -75,7 +75,7 @@ func emitNavBack(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 // stands in for where it is missing. It is read once, as the document loads,
 // and kept: the entry a window pushes for its own `@back` would answer for it
 // after.
-func emitNavCanGoBack(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+func emitNavCanGoBack(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 	return "(globalThis." + navCanGoBackGlobal + " ??= (globalThis.navigation ? navigation.canGoBack : history.length > 1))", nil
 }
 
@@ -84,7 +84,7 @@ const navCanGoBackGlobal = "__sngl_canGoBack"
 
 // emitNavHref is `nav.href(to, params)`, the address a link whose params are not
 // known until it is shown follows.
-func emitNavHref(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+func emitNavHref(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 	if len(args) < 2 {
 		return "", nil
 	}

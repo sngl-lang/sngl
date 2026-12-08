@@ -53,10 +53,6 @@ func CompleteChecked(content string, doc *ast.Document, pkg *ir.Package, line, c
 		return StylePropCompletions()
 	case CtxEventHandler:
 		return eventCompletions(content, doc, pkg, line, col)
-	case CtxOutputOpts:
-		return OutputOptsCompletions(content, line)
-	case CtxOutputTarget:
-		return OutputTargetCompletions(content, line)
 	case CtxImportPath:
 		return ImportPathCompletions(content, line)
 	case CtxTypeArgs:
@@ -75,13 +71,9 @@ const (
 	CtxPropList // inside component(|)
 	CtxStyleProp
 	CtxEventHandler
-	CtxOutputOpts
-	CtxOutputTarget
 	CtxImportPath // inside the quotes of an import path
 	CtxTypeArgs   // inside the brackets after a name: `first[|]`
 )
-
-var outputShadowed = regexp.MustCompile(`(?m)^[ \t]*component[ \t]+output\b`)
 
 func CompletionContext(content string, line, col int) CompletionCtx {
 	lines := strings.Split(content, "\n")
@@ -100,17 +92,6 @@ func CompletionContext(content string, line, col int) CompletionCtx {
 			return CtxImportPath
 		}
 		return CtxTopLevel
-	}
-
-	// Output line detection — must be before brace depth check since outputs are top-level
-	if (strings.HasPrefix(l, "output ") || l == "output") && !outputShadowed.MatchString(content) {
-		// Check if cursor is inside parens
-		raw := lines[line-1]
-		prefix := raw[:min(col-1, len(raw))]
-		if strings.Contains(prefix, "(") && !strings.Contains(prefix, ")") {
-			return CtxOutputOpts
-		}
-		return CtxOutputTarget
 	}
 
 	if strings.HasPrefix(l, "@") {
@@ -658,116 +639,6 @@ func propListCompletions(content string, doc *ast.Document, pkg *ir.Package, lin
 	}
 
 	return items
-}
-
-// OutputOptsCompletions returns completion items for output option keys
-// inside the parenthesized options of an output declaration. The candidate set
-// is the props of the three nodes that contribute options: `output` itself, the
-// language node, and the platform node.
-func OutputOptsCompletions(content string, line int) []CompletionItem {
-	lines := strings.Split(content, "\n")
-	if line < 1 || line > len(lines) {
-		return nil
-	}
-	l := strings.TrimSpace(lines[line-1])
-
-	platformName := extractOutputPlatform(l)
-	langName := extractOutputLang(l)
-
-	// Build options are directive surface, not declarations the file imports:
-	// an output block checks with no import at all, so these are read from the
-	// packages that declare the target nodes rather than from whatever the
-	// file has in scope. A node's props are its schema, and props are on the
-	// loaded IR, so each package is loaded rather than only parsed.
-	nodes := []*ir.Component{checker.OutputNode()}
-	if langName != "" {
-		nodes = append(nodes, checker.TargetNode("language/"+langName))
-	}
-	if platformName != "" {
-		nodes = append(nodes, checker.TargetNode("platform/"+platformName))
-	}
-
-	seen := map[string]bool{}
-	var items []CompletionItem
-	for _, comp := range nodes {
-		if comp == nil {
-			continue
-		}
-		for _, prop := range comp.Props {
-			if seen[prop.Name] {
-				continue
-			}
-			seen[prop.Name] = true
-			items = append(items, CompletionItem{
-				Label:      prop.Name,
-				Kind:       CIKProperty,
-				Detail:     prop.Type.String(),
-				InsertText: prop.Name + "=",
-			})
-		}
-	}
-	return items
-}
-
-// extractOutputLang returns the language identifier from an output line,
-// e.g., "output js html(...)" -> "js". Returns "" if not present.
-func extractOutputLang(line string) string {
-	words := strings.Fields(line)
-	if len(words) < 2 {
-		return ""
-	}
-	lang := words[1]
-	// Trim trailing parens or operators
-	if idx := strings.IndexAny(lang, "({"); idx >= 0 {
-		lang = lang[:idx]
-	}
-	return lang
-}
-
-// OutputTargetCompletions returns completion items for lang/platform names
-// on an output declaration line.
-func OutputTargetCompletions(content string, line int) []CompletionItem {
-	lines := strings.Split(content, "\n")
-	if line < 1 || line > len(lines) {
-		return nil
-	}
-	l := strings.TrimSpace(lines[line-1])
-
-	// Count words after "output" to determine position
-	words := strings.Fields(l)
-	// words[0] = "output", words[1] = lang (if present), words[2] = platform (if present)
-	switch len(words) {
-	case 1: // "output" — complete with lang names
-		var items []CompletionItem
-		for _, name := range codegen.Langs() {
-			items = append(items, CompletionItem{Label: name, Kind: CIKKeyword, Detail: "language"})
-		}
-		return items
-	case 2: // "output js" — complete with platforms supporting this lang
-		lang := words[1]
-		var items []CompletionItem
-		for _, name := range codegen.PlatformsForLang(lang) {
-			items = append(items, CompletionItem{Label: name, Kind: CIKKeyword, Detail: "platform"})
-		}
-		return items
-	default:
-		return nil
-	}
-}
-
-// extractOutputPlatform extracts the platform name from an output line.
-// e.g., "output js html(package=...)" -> "html"
-func extractOutputPlatform(line string) string {
-	words := strings.Fields(line)
-	if len(words) < 3 {
-		return ""
-	}
-	// words[2] may have parens: "html(" or "html(package="
-	plat := words[2]
-	if idx := strings.IndexByte(plat, '('); idx >= 0 {
-		plat = plat[:idx]
-	}
-	return plat
 }
 
 // NamespaceCompletions returns completions for "namespace." (e.g., "html.").

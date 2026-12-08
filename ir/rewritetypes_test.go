@@ -16,8 +16,8 @@ func TestRewriteTypesLeavesOtherPackages(t *testing.T) {
 	prog := &Package{
 		Vars: []*Var{own},
 		Body: []Stmt{
-			&CallStmt{Call: &Call{Receiver: &Ident{Name: "lib", Sym: &Namespace{Name: "lib", Pkg: lib}}}},
-			&CallStmt{Call: &Call{Receiver: &Ident{Name: "api", Sym: &Namespace{Name: "api", Pkg: scheme}}}},
+			&CallStmt{Call: &Call{Receiver: &Ident{Name: "lib", Sym: SymRef(&Namespace{Name: "lib", Pkg: lib})}}},
+			&CallStmt{Call: &Call{Receiver: &Ident{Name: "api", Sym: SymRef(&Namespace{Name: "api", Pkg: scheme})}}},
 		},
 	}
 	RewriteTypes(prog, func(t *Type) *Type {

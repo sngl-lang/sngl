@@ -2,12 +2,6 @@ import ui "sngl:ui"
 import nav "sngl:ui/nav"
 import time "sngl:time"
 
-output {
-    none {
-        html(stylesheet="public/style.css")
-    }
-}
-
 import "go:duckfam.us/sngl/docs"
 import "go:duckfam.us/sngl/docs/lookup"
 import "file:public"
@@ -191,7 +185,7 @@ component PlatformCarousel() ui.node {
 }
 
 component PageLayout(title = "", currentHref = "", children ...component) ui.node {
-    if PLATFORM == html.platform {
+    if host == html.platform {
         html.div(class="site") {
             html.div(innerHTML="<input type='checkbox' id='nav-toggle' class='nav-toggle'><label class='nav-hamburger' for='nav-toggle'>&#9776;</label>")
             NavSidebar(currentHref=currentHref)
@@ -227,7 +221,7 @@ component PageLayout(title = "", currentHref = "", children ...component) ui.nod
 }
 
 component PlaygroundContent() ui.node {
-    if PLATFORM == html.platform {
+    if host == html.platform {
         html.link(rel="stylesheet", href=pgAssets.path("playground.css"))
         html.link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/prismjs@1/themes/prism-tomorrow.min.css")
         html.div(class="playground-toolbar") {
@@ -278,7 +272,7 @@ component PlaygroundContent() ui.node {
 }
 
 component TutorialContent() ui.node {
-    if PLATFORM == html.platform {
+    if host == html.platform {
         html.link(rel="stylesheet", href=pgAssets.path("playground.css"))
         html.link(rel="stylesheet", href=pgAssets.path("tutorial.css"))
         html.div(class="tutorial-layout") {
@@ -322,7 +316,7 @@ component TutorialContent() ui.node {
 // The site's pages, one window's stack of them, gathered in a component of the
 // root family so they read as one declaration. Nothing renders it until
 // `site()` at the end of the file.
-component site() root {
+component site() ui.surface {
     ui.window(title=pages.current.title) {
         component favicon {
             ui.file(path=logo)
@@ -421,15 +415,7 @@ component site() root {
             // Platforms reference — capability matrix and per-platform options
             nav.page(href="/platforms/index.html", title="Platforms") {
                 PageLayout(title="Built-in Platforms", currentHref="/platforms/index.html") {
-                    md.document(source="A platform decides what to render. The matrix below shows which optional capabilities each platform implements; each section documents its options, which a program sets as props on the target in its `output` block, or `--opt key=value` sets from the command line.")
-
-                    markup.heading2 { markup.text(value="Global Options") }
-                    md.document(source="Declared by the standard library and set on `output` itself; accepted by every target.")
-                    ui.table(columns=["Name", "Type", "Description"]) {
-                        for var r = optionRows(targets.globalOptions) {
-                            ui.tableRow(cells=r)
-                        }
-                    }
+                    md.document(source="A platform decides what to render. The matrix below shows which optional capabilities each platform implements; each section documents its options, which a program sets as props on its artifact and host, or `--opt key=value` sets from the command line.")
 
                     markup.heading2 { markup.text(value="Capabilities") }
                     ui.table(columns=targets.platformMatrix.columns) {
@@ -455,7 +441,7 @@ component site() root {
             // Languages reference — capability matrix and per-language options
             nav.page(href="/languages/index.html", title="Languages") {
                 PageLayout(title="Built-in Languages", currentHref="/languages/index.html") {
-                    md.document(source="A language decides what code to emit. The matrix below shows which optional capabilities each language implements; each section documents its options, which a program sets as props on the target in its `output` block, or `--opt key=value` sets from the command line.")
+                    md.document(source="A language decides what code to emit. The matrix below shows which optional capabilities each language implements; each section documents its options, which a program sets as props on its artifact and host, or `--opt key=value` sets from the command line.")
 
                     markup.heading2 { markup.text(value="Capabilities") }
                     ui.table(columns=targets.languageMatrix.columns) {
@@ -506,4 +492,6 @@ component site() root {
     }
 }
 
-site()
+html.site(stylesheet="public/style.css") {
+    site
+}

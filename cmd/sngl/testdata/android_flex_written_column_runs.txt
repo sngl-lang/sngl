@@ -24,6 +24,7 @@ stdout 'ok   1 tests, 0 failures'
 cmp page.sngl.snapshots/robolectric/shown.png page_shown.sngl.snapshots/robolectric/shown.png
 
 -- slot.sngl --
+import android "sngl:platform/android"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -33,28 +34,9 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-if details {
-    ui.window(title="Flex") {
-        ui.text(value="top")
-        ui.scroll(style={flex=1}) {
-            ui.text(value="grows")
-        }
-        ui.text(value="bottom")
-    }
-}
--- slot_shown.sngl --
-import test "sngl:test"
-import ui "sngl:ui"
-
-var details = true
-
-func testShown(t test.Test) {
-    t.snapshot("shown")
-}
-
-if details {
-    ui.window(title="Flex") {
-        ui.vbox(style={flex=1}) {
+component shell ui.surface {
+    if details {
+        ui.window(title="Flex") {
             ui.text(value="top")
             ui.scroll(style={flex=1}) {
                 ui.text(value="grows")
@@ -62,6 +44,38 @@ if details {
             ui.text(value="bottom")
         }
     }
+}
+
+android.app #droid {
+    shell
+}
+-- slot_shown.sngl --
+import android "sngl:platform/android"
+import test "sngl:test"
+import ui "sngl:ui"
+
+var details = true
+
+func testShown(t test.Test) {
+    t.snapshot("shown")
+}
+
+component shell ui.surface {
+    if details {
+        ui.window(title="Flex") {
+            ui.vbox(style={flex=1}) {
+                ui.text(value="top")
+                ui.scroll(style={flex=1}) {
+                    ui.text(value="grows")
+                }
+                ui.text(value="bottom")
+            }
+        }
+    }
+}
+
+android.app #droid {
+    shell
 }
 -- page.sngl --
 import nav "sngl:ui/nav"
@@ -72,7 +86,7 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-ui.window(title="Flex") {
+ui.app(title="Flex") {
     nav.stack #pages {
         nav.page #home(href="/", title="Home") {
             ui.text(value="top")
@@ -92,7 +106,7 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-ui.window(title="Flex") {
+ui.app(title="Flex") {
     nav.stack #pages {
         nav.page #home(href="/", title="Home") {
             ui.vbox(style={flex=1}) {
@@ -106,7 +120,7 @@ ui.window(title="Flex") {
     }
 }
 -- testrun/android/kotlin/page.sngl/_/1 --
-sha256:2cbe87fb328421ebfbf92090cc85dabb
+sha256:5fd0f6a0e64fe838e717b625bd8eff12
 {
   "results": [
     {
@@ -119,7 +133,7 @@ sha256:2cbe87fb328421ebfbf92090cc85dabb
   }
 }
 -- testrun/android/kotlin/page_shown.sngl/_/1 --
-sha256:638848d36f736e5b0d769796a8d0541b
+sha256:e2de4ae2d31f5377274147b811ee5834
 {
   "results": [
     {
@@ -132,7 +146,7 @@ sha256:638848d36f736e5b0d769796a8d0541b
   }
 }
 -- testrun/android/kotlin/slot.sngl/_/1 --
-sha256:a3ea7bda7cce9ef4132098e32f3a6794
+sha256:ddcd7f12714093fc6a6f4820db674339
 {
   "results": [
     {
@@ -145,7 +159,7 @@ sha256:a3ea7bda7cce9ef4132098e32f3a6794
   }
 }
 -- testrun/android/kotlin/slot_shown.sngl/_/1 --
-sha256:1a5de9f3019af3e2d357daa311461638
+sha256:26782baeb5bbf5e034c4d879095a9479
 {
   "results": [
     {

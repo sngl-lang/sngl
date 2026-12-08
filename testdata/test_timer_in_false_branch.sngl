@@ -2,10 +2,6 @@ import . "sngl:ui"
 import . "sngl:time"
 import . "sngl:test"
 
-output {
-    none { html }
-}
-
 // The `if` is false, so the timer is not in the tree and must not fire.
 func testTimerInFalseBranchNeverFires(t Test, c main) {
     t.tick()
@@ -27,6 +23,6 @@ component main node {
     text(value=string(n))
 }
 
-window {
+app {
     main
 }

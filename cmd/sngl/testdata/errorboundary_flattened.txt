@@ -10,18 +10,18 @@
 # The raise is caught where the click runs: the handler is a catch block that
 # recovers the payload and runs the boundary's body.
 
-sngl generate --platform=fyne --lang=go --out=fy boundary.sngl
+sngl generate --platform=fyne --out=fy boundary.sngl
 grep 'recover\(\)' fy/model.go
 grep 'm.caught__inst0 = e.Message' fy/model.go
 ! stderr 'panic'
 
-sngl generate --platform=gtk4 --lang=go --out=gt boundary.sngl
+sngl generate --platform=gtk4 --out=gt boundary.sngl
 grep 'recover\(\)' gt/main.go
 grep 'm.caught__inst0 = e.Message' gt/main.go
 
-sngl generate --platform=html --lang=none --out=ht boundary.sngl
-sngl generate --platform=bubbletea --lang=go --out=bt boundary.sngl
-sngl generate --platform=android --lang=kotlin --out=an boundary.sngl
+sngl generate --platform=html --out=ht boundary.sngl
+sngl generate --platform=bubbletea --out=bt boundary.sngl
+sngl generate --platform=android --out=an boundary.sngl
 
 -- boundary.sngl --
 import . "sngl:ui"
@@ -34,6 +34,6 @@ component main node {
     text(value=caught)
 }
 
-window {
+app {
     main
 }

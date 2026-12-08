@@ -7,17 +7,17 @@
 sngl check nowindow.sngl
 stdout 'nowindow.sngl: ok'
 
-! sngl generate --lang=none --platform=html --out=out nowindow.sngl
+! sngl generate --platform=html --out=out nowindow.sngl
 stderr 'a program renders something at the root of a file'
 ! exists out/index.html
 
 # A library package the command line names is exempt: generating one is a
 # request for its declarations, and a library renders nothing by construction.
-sngl generate --lang go --platform gtk4 -o libout sngl:platform/gtk4
+sngl generate --platform gtk4 -o libout sngl:platform/gtk4
 exists libout/main.go
 
 # The same file with a window builds.
-sngl generate --lang=none --platform=html --out=ok window.sngl
+sngl generate --platform=html --out=ok window.sngl
 exists ok/index.html
 
 -- nowindow.sngl --
@@ -33,6 +33,6 @@ component card node {
     text(value="hi")
 }
 
-window {
+app {
     card
 }

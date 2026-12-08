@@ -10,16 +10,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -126,7 +126,7 @@ func testATriggerRaisesTheEventThroughItsOverride(t test.Test, c main) {
     t.assert(c.shown.value == "3")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -140,7 +140,7 @@ sha256:c76c9c7dbcc4ebfccc310dc0ca231f0c
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:10aa92b43a31702c4a960d81a4e4c353
+sha256:bcae6602cfbd7c2b02283e4fba178087
 {
   "results": [
     {
@@ -160,7 +160,7 @@ sha256:7a706d3bd06247dda14201abd1725958
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:ad927b5d122ea0b41fb44a83a5dea0c0
+sha256:107dbb04af449eef983ed1b7018aea91
 {
   "results": [
     {

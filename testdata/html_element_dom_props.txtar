@@ -16,17 +16,13 @@ deny out/none/html/index.html `setAttribute\("hidden"` -- the JS-built path read
 deny out/none/html/index.html `tag="` -- tag names the element that was created; emitting it on that element would be the name twice
 deny out/none/html/index.html `setAttribute\("tag"` -- same on the JS-built path: createElement consumed the prop, nothing is left to set
 
+targets html
+
 -- dom.sngl --
 import . "sngl:ui"
 import "sngl:platform/html"
 
-output {
-    none {
-        html
-    }
-}
-
-window {
+app {
     var shown bool = false
     var locked bool = true
     var rows list[string] = ["a"]

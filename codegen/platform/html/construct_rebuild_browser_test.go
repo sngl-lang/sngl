@@ -43,7 +43,7 @@ component App() node {
     seeded(start=k, more=0)
     text(value="after")
 }
-window(title="H") { App() }
+app(title="H") { App() }
 `
 	inBrowser(t, src, func(page *rod.Page) {
 		if got := page.MustEval("() => window.__snglErr").String(); got != "" {

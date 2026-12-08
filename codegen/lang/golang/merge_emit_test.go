@@ -12,11 +12,11 @@ func TestEmitMergeFuncsGo(t *testing.T) {
 		{Name: "gap", Type: ir.OptionOf(ir.TypInt)},
 		{Name: "color", Type: ir.OptionOf(ir.TypString)},
 		{Name: "flex", Type: ir.TypFloat}, // plain field → type-zero test
-		{Name: "weight", Type: &ir.Type{Kind: ir.TypeEnum, Decl: &ir.EnumDef{Name: "W", Members: []*ir.EnumMember{{Name: "unset"}, {Name: "bold"}}}}},
+		{Name: "weight", Type: &ir.Type{Kind: ir.TypeEnum, Decl: ir.SymRef(&ir.EnumDef{Name: "W", Members: []*ir.EnumMember{{Name: "unset"}, {Name: "bold"}}})}},
 		{Name: "size", Type: multiBaseUnitType()},
 		{Name: "tags", Type: ir.ListOf(ir.TypString)},
 	}}
-	out := EmitMergeFuncs([]*ir.StructDef{sd}, []ir.MergeSet{{Struct: sd, Field: "flex"}})
+	out := EmitMergeFuncs(nil, []*ir.StructDef{sd}, []ir.MergeSet{{Struct: sd, Field: "flex"}})
 	for _, want := range []string{
 		"func __merge_Style(base, ov Style) Style {",
 		"if ov.Gap != nil { base.Gap = ov.Gap }",

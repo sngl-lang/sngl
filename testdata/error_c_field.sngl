@@ -4,7 +4,7 @@
 // function pointer called with the rest. The name is the struct and the
 // member, joined by one dot; the flag goes on a function, never beside
 // `variadic` or `cast`.
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="things.h")
 

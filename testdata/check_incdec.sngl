@@ -7,5 +7,5 @@ component Counter node {
     button(text="-", @click { count-- })
 }
 
-window {
+app {
 }

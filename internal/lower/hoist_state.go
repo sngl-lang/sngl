@@ -54,10 +54,10 @@ func applyHoistState(pkg *ir.Package, _ Features, opts Options) error {
 	// The package's own top level is its state, as a component's is.
 	pkg.Body, pkg.Vars = promoteLocalVarsToVars(pkg.Body, pkg.Vars)
 	po := st.packageOwner()
-	pkg.Body = st.walk(po, pkg.Body, false, true, hostedBy(ir.Published().ApplicationType()))
+	pkg.Body = st.walk(po, pkg.Body, false, true, hostedBy(pkg, ir.Published().ApplicationType()))
 	for _, comp := range pkg.Components {
 		if comp != nil {
-			comp.Stmts = st.walk(st.componentOwner(comp), comp.Stmts, false, true, comp.Family)
+			comp.Stmts = st.walk(st.componentOwner(comp), comp.Stmts, false, true, comp.Family.In(pkg))
 		}
 	}
 	pkg.Components = append(pkg.Components, st.made...)
@@ -72,7 +72,7 @@ func applyHoistState(pkg *ir.Package, _ Features, opts Options) error {
 	}
 	return ir.Rewrite(pkg, func(n ir.Node) (ir.Node, error) {
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok {
 				if name, ok := st.renamed[v]; ok {
 					id.Name = name
 				}
@@ -146,17 +146,17 @@ func (st *blockState) walk(o *stateOwner, stmts []ir.Stmt, dyn, top bool, host *
 		switch n := s.(type) {
 		case *ir.NodeInst:
 			d := dyn
-			if n.Component != nil && n.Component.Builtin == ir.BuiltinNavPage {
+			if n.Component.In(st.pkg) != nil && n.Component.In(st.pkg).Builtin == ir.BuiltinNavPage {
 				// A page is mounted while it shows and gone when it does not.
 				d = true
 			}
 			// A node that takes the family it is placed in names none of its
 			// own, and hosts what its position accepts.
-			n.Children = st.walk(o, n.Children, d, false, orHost(hostedBy(handleType(n)), host))
+			n.Children = st.walk(o, n.Children, d, false, orHost(hostedBy(st.pkg, handleType(st.pkg, n)), host))
 			for _, name := range ir.SlotNames(n.Slots) {
 				// A population renders where the component inserts it, which
 				// may be any number of times.
-				n.Slots[name].Body = st.walk(o, n.Slots[name].Body, true, false, orHost(slotHost(n.Component, name), host))
+				n.Slots[name].Body = st.walk(o, n.Slots[name].Body, true, false, orHost(slotHost(st.pkg, n.Component.In(st.pkg), name), host))
 			}
 		case *ir.If:
 			d := dyn || !ir.IsConst(n.Cond)
@@ -191,7 +191,7 @@ func (st *blockState) walk(o *stateOwner, stmts []ir.Stmt, dyn, top bool, host *
 				// An entry's population renders wherever the population it
 				// was handed inserts the entry -- any number of times, as a
 				// node's population does.
-				n.Slots[name].Body = st.walk(o, n.Slots[name].Body, true, false, orHost(entryHost(n, name), host))
+				n.Slots[name].Body = st.walk(o, n.Slots[name].Body, true, false, orHost(entryHost(st.pkg, n, name), host))
 			}
 		}
 	}
@@ -235,11 +235,11 @@ func (st *blockState) promote(o *stateOwner, stmts []ir.Stmt) []ir.Stmt {
 // a block rendering nothing but nodes that take the family they are placed in
 // -- an effect, a timer -- the family its position accepts, host.
 func (st *blockState) wrap(o *stateOwner, stmts []ir.Stmt, host *ir.Component) ir.Stmt {
-	family := treeOfStmts(stmts)
+	family := treeOfStmts(st.pkg, stmts)
 	if family == nil {
 		family = host
 	}
-	w := &ir.Component{Name: "__block_state" + strconv.Itoa(len(st.made)), Family: family}
+	w := &ir.Component{Name: "__block_state" + strconv.Itoa(len(st.made)), Family: ir.RefTo(family)}
 	st.made = append(st.made, w)
 	w.Stmts, w.Vars = promoteLocalVarsToVars(stmts, nil)
 	for _, v := range w.Vars {
@@ -247,7 +247,7 @@ func (st *blockState) wrap(o *stateOwner, stmts []ir.Stmt, host *ir.Component) i
 	}
 	w.Stmts = st.walk(st.componentOwner(w), w.Stmts, false, true, family)
 
-	site := &ir.NodeInst{Name: w.Name, Component: w}
+	site := &ir.NodeInst{Name: w.Name, Component: ir.RefTo(w)}
 	st.sites[w] = site
 	st.parent[w] = o.comp
 	inside := declaredWithin(w.Stmts)
@@ -277,20 +277,20 @@ func (st *blockState) wrap(o *stateOwner, stmts []ir.Stmt, host *ir.Component) i
 		p := &ir.Param{Name: pn, Type: t}
 		params[sym] = p
 		w.Props = append(w.Props, &ir.Prop{Name: pn, Type: t, Bidirectional: twoWay, Sym: p})
-		arg := &ir.Ident{Name: name, Type: t, Sym: sym}
+		arg := &ir.Ident{Name: name, Type: t, Sym: ir.RefTo(sym)}
 		site.Props = append(site.Props, ir.Arg{Name: pn, Value: arg})
 		if twoWay {
-			site.Bindings = append(site.Bindings, ir.PropBinding{PropName: pn, Target: &ir.Ident{Name: name, Type: t, Sym: sym}})
+			site.Bindings = append(site.Bindings, ir.PropBinding{PropName: pn, Target: &ir.Ident{Name: name, Type: t, Sym: ir.RefTo(sym)}})
 		}
 		return p
 	}
 	_ = ir.RewriteExprs(w, func(e ir.Expr) (ir.Expr, error) {
 		id, ok := e.(*ir.Ident)
-		if !ok || id.Sym == nil || inside[id.Sym] {
+		if !ok || id.Sym.In(st.pkg) == nil || inside[id.Sym.In(st.pkg)] {
 			return e, nil
 		}
 		var p *ir.Param
-		switch s := id.Sym.(type) {
+		switch s := id.Sym.In(st.pkg).(type) {
 		case *ir.LoopVar:
 			p = free(s, s.Name, s.Type, false)
 		case *ir.Param:
@@ -309,7 +309,7 @@ func (st *blockState) wrap(o *stateOwner, stmts []ir.Stmt, host *ir.Component) i
 		if p == nil {
 			return e, nil
 		}
-		return &ir.Ident{AST: id.AST, Name: p.Name, Type: id.Type, Sym: p}, ir.SkipDir
+		return &ir.Ident{AST: id.AST, Name: p.Name, Type: id.Type, Sym: ir.SymRef(p)}, ir.SkipDir
 	})
 	return site
 }
@@ -327,7 +327,7 @@ type blockRead struct {
 type blockReads map[*ir.Select]blockRead
 
 // answer is out with each var a block of comp's view declares read off inst.
-func (r blockReads) answer(out ir.Expr, at *ir.Select, comp *ir.Component, inst ir.Expr, idxs []ir.Expr) ir.Expr {
+func (r blockReads) answer(pkg *ir.Package, out ir.Expr, at *ir.Select, comp *ir.Component, inst ir.Expr, idxs []ir.Expr) ir.Expr {
 	vars := map[ir.Symbol]bool{}
 	ir.WalkView(comp.Stmts, func(s ir.Stmt) bool {
 		if lv, ok := s.(*ir.LocalVar); ok && lv.Sym != nil {
@@ -341,11 +341,11 @@ func (r blockReads) answer(out ir.Expr, at *ir.Select, comp *ir.Component, inst 
 	node, _ := unnarrowedRef(at.Operand).(*ir.Select)
 	return newExprWalker(func(x ir.Expr) ir.Expr {
 		id, ok := x.(*ir.Ident)
-		if !ok || !vars[id.Sym] {
+		if !ok || !vars[id.Sym.In(pkg)] {
 			return x
 		}
 		sel := &ir.Select{Type: id.Type, Operand: ir.CloneExprSharingDecls(inst), Field: id.Name}
-		r[sel] = blockRead{v: id.Sym.(*ir.Var), node: node, idxs: idxs, at: at}
+		r[sel] = blockRead{v: id.Sym.In(pkg).(*ir.Var), node: node, idxs: idxs, at: at}
 		return sel
 	}).expr(out)
 }
@@ -375,7 +375,7 @@ func (st *blockState) placeTestReads(reads blockReads, names renamer) error {
 		}
 		param, isParam := unnarrowed(sel.Operand).(*ir.Ident)
 		refuse := fmt.Errorf("%s: `%s` reads `%s`, state of a block rendered once per copy or branch, which a test reaches only where the block is written in the body of the component the test takes, outside any other such block; assert on what the state is written from", exprPos(r.at), r.at.Field, r.v.Name)
-		if !isParam || r.node == nil || st.parent[home] != componentOf(param) {
+		if !isParam || r.node == nil || st.parent[home] != componentOf(st.pkg, param) {
 			return refuse
 		}
 		_, inner := ir.RefIn(home.Stmts, func(n *ir.NodeInst) bool { return n.ID == r.node.Field })
@@ -410,22 +410,22 @@ func (st *blockState) placeTestReads(reads blockReads, names renamer) error {
 
 // slotHost is the family a population of comp's slot name accepts: the one
 // the slot names, or, where it names none of its own, comp's.
-func slotHost(comp *ir.Component, name string) *ir.Component {
+func slotHost(pkg *ir.Package, comp *ir.Component, name string) *ir.Component {
 	if comp == nil {
 		return nil
 	}
 	for _, s := range comp.Slots {
 		if s.Name == name {
-			return slotDeclHost(s, comp.Family)
+			return slotDeclHost(pkg, s, comp.Family.In(pkg))
 		}
 	}
-	return comp.Family
+	return comp.Family.In(pkg)
 }
 
 // entryHost is the family a population of the entry name, handed to an
 // insertion of in, accepts; nil where the entry names none, which then takes
 // the family of the position the insertion stands in.
-func entryHost(in *ir.SlotInst, name string) *ir.Component {
+func entryHost(pkg *ir.Package, in *ir.SlotInst, name string) *ir.Component {
 	slot := in.Decl
 	if in.Entry != nil {
 		slot = in.Entry
@@ -435,7 +435,7 @@ func entryHost(in *ir.SlotInst, name string) *ir.Component {
 	}
 	for _, e := range slot.Slots {
 		if e.Name == name {
-			return slotDeclHost(e, nil)
+			return slotDeclHost(pkg, e, nil)
 		}
 	}
 	return nil
@@ -449,8 +449,8 @@ func orHost(f, host *ir.Component) *ir.Component {
 	return f
 }
 
-func slotDeclHost(s *ir.SlotDecl, fallback *ir.Component) *ir.Component {
-	if f := ir.TypeFamily(s.Content); f != nil {
+func slotDeclHost(pkg *ir.Package, s *ir.SlotDecl, fallback *ir.Component) *ir.Component {
+	if f := ir.TypeFamily(pkg, s.Content); f != nil {
 		return f
 	}
 	return fallback
@@ -458,11 +458,11 @@ func slotDeclHost(s *ir.SlotDecl, fallback *ir.Component) *ir.Component {
 
 // treeOfStmts is the family the first node a block renders belongs to,
 // which is the one the block's component stands in.
-func treeOfStmts(stmts []ir.Stmt) *ir.Component {
+func treeOfStmts(pkg *ir.Package, stmts []ir.Stmt) *ir.Component {
 	var tree *ir.Component
 	_ = ir.WalkStmts(stmts, func(s ir.Stmt) error {
-		if n, ok := s.(*ir.NodeInst); ok && n.Component != nil && n.Component.Family != nil {
-			tree = n.Component.Family
+		if n, ok := s.(*ir.NodeInst); ok && n.Component.In(pkg) != nil && n.Component.In(pkg).Family.In(pkg) != nil {
+			tree = n.Component.In(pkg).Family.In(pkg)
 			return ir.SkipAll
 		}
 		return nil

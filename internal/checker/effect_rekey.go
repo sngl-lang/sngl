@@ -53,7 +53,7 @@ func (c *checker) checkEffectSelfRekey(pkg *ir.Package) {
 		}
 		_ = ir.Walk(o.Stmts(), func(n ir.Node) error {
 			inst, isNode := n.(*ir.NodeInst)
-			if !isNode || inst.Component == nil || inst.Component.Builtin != ir.BuiltinEffect {
+			if !isNode || inst.Component.In(pkg) == nil || inst.Component.In(pkg).Builtin != ir.BuiltinEffect {
 				return nil
 			}
 			c.reportSelfRekey(pkg, inst, scope, analyzed)
@@ -143,7 +143,7 @@ func (c *checker) varsWritten(fn *ir.Func, scope map[*ir.Var]struct{}, analyzed 
 	}
 	_ = ir.Walk(fn.Block, func(n ir.Node) error {
 		if call, isCall := n.(*ir.Call); isCall {
-			c.varsWritten(call.Func, scope, analyzed, out, seen)
+			c.varsWritten(call.Func.In(c.pkg), scope, analyzed, out, seen)
 		}
 		return nil
 	})
@@ -155,13 +155,13 @@ func (c *checker) varsRead(e ir.Expr, scope map[*ir.Var]struct{}, analyzed map[*
 	_ = ir.Walk(e, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
-			if v, isVar := x.Sym.(*ir.Var); isVar {
+			if v, isVar := x.Sym.In(c.pkg).(*ir.Var); isVar {
 				if _, tracked := scope[v]; tracked {
 					out[v] = true
 				}
 			}
 		case *ir.Call:
-			c.readsOf(x.Func, scope, analyzed, out, seen)
+			c.readsOf(x.Func.In(c.pkg), scope, analyzed, out, seen)
 		}
 		return nil
 	})
@@ -185,7 +185,7 @@ func (c *checker) readsOf(fn *ir.Func, scope map[*ir.Var]struct{}, analyzed map[
 	}
 	_ = ir.Walk(fn.Block, func(n ir.Node) error {
 		if call, isCall := n.(*ir.Call); isCall {
-			c.readsOf(call.Func, scope, analyzed, out, seen)
+			c.readsOf(call.Func.In(c.pkg), scope, analyzed, out, seen)
 		}
 		return nil
 	})

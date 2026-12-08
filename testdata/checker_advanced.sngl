@@ -46,6 +46,6 @@ func testBasic(t Test, c main) {
     t.assert(c.label == "hello")
 }
 
-window {
+app {
     main
 }

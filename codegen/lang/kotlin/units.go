@@ -55,12 +55,12 @@ func EmitUnitDataClasses(units []*ir.UnitDef) string {
 
 // UnitLiteralKt renders a unit literal as its magnitude(s). Reports false
 // when n carries no resolvable unit.
-func UnitLiteralKt(n *ir.Literal) (string, bool) {
+func UnitLiteralKt(pkg *ir.Package, n *ir.Literal) (string, bool) {
 	mag, base, ok := ir.UnitMagnitude(n)
 	if !ok {
 		return "", false
 	}
-	ud := ir.UnitDeclOf(n.Type)
+	ud := ir.UnitDeclOf(pkg, n.Type)
 	if ud.IsSingleBase() {
 		if UnitKtType(ud) == "Long" {
 			return fmt.Sprintf("%sL", ir.FormatUnitMagnitude(mag)), true
@@ -81,11 +81,11 @@ func UnitLiteralKt(n *ir.Literal) (string, bool) {
 // base and may have side effects, and this is an expression position. The
 // magnitudes go through FloatStringFn so a unit's number reads the way a bare
 // float already does here -- Kotlin's own Double.toString writes `3.0`.
-func UnitToStringKt(n *ir.Conversion, operand string) (string, bool) {
+func UnitToStringKt(pkg *ir.Package, n *ir.Conversion, operand string) (string, bool) {
 	if n == nil || n.Operand == nil {
 		return "", false
 	}
-	ud := ir.UnitDeclOf(n.Operand.ExprType())
+	ud := ir.UnitDeclOf(pkg, n.Operand.ExprType())
 	if ud == nil {
 		return "", false
 	}
@@ -108,10 +108,10 @@ func UnitToStringKt(n *ir.Conversion, operand string) (string, bool) {
 
 // multiBaseUnitBinaryKt distributes a binary op over the fields of a
 // multi-base unit operand. Returns ("", false) when neither side is one.
-func multiBaseUnitBinaryKt(n *ir.Binary, left, right string) (string, bool) {
-	ud := ir.UnitDeclOf(n.Left.ExprType())
+func multiBaseUnitBinaryKt(pkg *ir.Package, n *ir.Binary, left, right string) (string, bool) {
+	ud := ir.UnitDeclOf(pkg, n.Left.ExprType())
 	if ud == nil || ud.IsSingleBase() {
-		ud = ir.UnitDeclOf(n.Right.ExprType())
+		ud = ir.UnitDeclOf(pkg, n.Right.ExprType())
 	}
 	if ud == nil || ud.IsSingleBase() {
 		return "", false
@@ -121,8 +121,8 @@ func multiBaseUnitBinaryKt(n *ir.Binary, left, right string) (string, bool) {
 	if n.Type == nil || !n.Type.IsNumericOrUnit() {
 		return "", false
 	}
-	leftIsRec := isMultiBaseUnitKt(n.Left.ExprType())
-	rightIsRec := isMultiBaseUnitKt(n.Right.ExprType())
+	leftIsRec := isMultiBaseUnitKt(pkg, n.Left.ExprType())
+	rightIsRec := isMultiBaseUnitKt(pkg, n.Right.ExprType())
 	op := n.Op.String()
 
 	parts := make([]string, 0, len(ud.Bases()))
@@ -139,8 +139,8 @@ func multiBaseUnitBinaryKt(n *ir.Binary, left, right string) (string, bool) {
 	return fmt.Sprintf("%s(%s)", exportName(ud.Name), strings.Join(parts, ", ")), true
 }
 
-func isMultiBaseUnitKt(t *ir.Type) bool {
-	ud := ir.UnitDeclOf(t)
+func isMultiBaseUnitKt(pkg *ir.Package, t *ir.Type) bool {
+	ud := ir.UnitDeclOf(pkg, t)
 	return ud != nil && !ud.IsSingleBase()
 }
 

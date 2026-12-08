@@ -20,7 +20,7 @@ sngl test --platform=none app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -144,7 +144,7 @@ func testNoRaiseCompletes(t Test, c noRaise) {
     t.assert(c.problem == "none")
 }
 
-window {
+app {
     throughCalls()
     direct()
     perCall()
@@ -152,7 +152,7 @@ window {
     noRaise()
 }
 -- testrun/bubbletea/go/app.sngl/argument/1 --
-sha256:88eee098b7d0d080071216cf0599895a
+sha256:12cc80a1bd8484a9bdf3c92ffc47703d
 {
   "results": [
     {
@@ -162,7 +162,7 @@ sha256:88eee098b7d0d080071216cf0599895a
   ]
 }
 -- testrun/bubbletea/go/app.sngl/direct/1 --
-sha256:f8ddb4c5e6a323fbbf267a84f7a5a12c
+sha256:4a1832df9da1f85dddc0debb31c9d2fb
 {
   "results": [
     {
@@ -172,7 +172,7 @@ sha256:f8ddb4c5e6a323fbbf267a84f7a5a12c
   ]
 }
 -- testrun/bubbletea/go/app.sngl/noRaise/1 --
-sha256:9e50be26e39ce2d93e158be91fc782ac
+sha256:5a1a2d1c67f52876fb859561c54c7773
 {
   "results": [
     {
@@ -182,7 +182,7 @@ sha256:9e50be26e39ce2d93e158be91fc782ac
   ]
 }
 -- testrun/bubbletea/go/app.sngl/perCall/1 --
-sha256:ab91ceb1c025ce4fdb675f3878fb969c
+sha256:5a93b08f5ff1376b3a7e01d25e029060
 {
   "results": [
     {
@@ -192,7 +192,7 @@ sha256:ab91ceb1c025ce4fdb675f3878fb969c
   ]
 }
 -- testrun/bubbletea/go/app.sngl/throughCalls/1 --
-sha256:fe004dc4f835852777f297112ff58737
+sha256:4db781fec90f82475be8783e85350917
 {
   "results": [
     {

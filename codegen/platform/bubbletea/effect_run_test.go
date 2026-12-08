@@ -21,7 +21,7 @@ import sngltest "sngl:test"
 // invokers a program emits only where it holds a test of its own.
 func testDrivenFromGo(t sngltest.Test) {}
 
-window {
+app {
     var (
         n = 0
         log list[string] = []

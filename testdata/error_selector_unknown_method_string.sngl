@@ -9,6 +9,6 @@ component main node {
     text(value=s)
 }
 
-window {
+app {
     main
 }

@@ -24,7 +24,7 @@ struct Listed {
 
 func pair(a int, b int) => a + b
 
-context #theme(Row{title="t", count=0})
+component var theme = Row{title="t", count=0}
 
 component named(r Row, cell component(title string, count int)) node {
     vbox {
@@ -56,6 +56,6 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }

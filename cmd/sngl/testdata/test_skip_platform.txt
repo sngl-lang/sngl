@@ -26,12 +26,6 @@ stdout '=== platform=none'
 import ui "sngl:ui"
 import test "sngl:test"
 
-output {
-    none {
-        html
-    }
-}
-
 component main ui.node {
     ui.text(value="hi")
 }
@@ -40,7 +34,7 @@ func testItRenders(t test.Test, c main) {
     t.assert(true)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -74,7 +68,7 @@ sha256:d987a97b35f3b2e156fd4d3e06ab387a
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:63ae4dfcd676c35cb8a998837c1b2d96
+sha256:6fc786e38a0ee5b3ea64814ee120b5d8
 {
   "results": [
     {
@@ -84,7 +78,7 @@ sha256:63ae4dfcd676c35cb8a998837c1b2d96
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/2 --
-sha256:63ae4dfcd676c35cb8a998837c1b2d96
+sha256:6fc786e38a0ee5b3ea64814ee120b5d8
 {
   "results": [
     {
@@ -94,7 +88,7 @@ sha256:63ae4dfcd676c35cb8a998837c1b2d96
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/3 --
-sha256:63ae4dfcd676c35cb8a998837c1b2d96
+sha256:6fc786e38a0ee5b3ea64814ee120b5d8
 {
   "results": [
     {
@@ -134,7 +128,7 @@ sha256:d077fc6b3946dc6cbdb3312dc862dbbf
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:f93545a17e0068353421a466fddf3528
+sha256:ccc913a1e5e581759312ea68f3493d91
 {
   "results": [
     {
@@ -144,7 +138,7 @@ sha256:f93545a17e0068353421a466fddf3528
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/2 --
-sha256:f93545a17e0068353421a466fddf3528
+sha256:ccc913a1e5e581759312ea68f3493d91
 {
   "results": [
     {
@@ -154,7 +148,7 @@ sha256:f93545a17e0068353421a466fddf3528
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/3 --
-sha256:f93545a17e0068353421a466fddf3528
+sha256:ccc913a1e5e581759312ea68f3493d91
 {
   "results": [
     {
@@ -194,7 +188,7 @@ sha256:b616d3e411a14c73695f394e1da3078c
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:91fdf747757d73ef8d30b7ff4f52d12e
+sha256:63833f8d8017c9fed555722727745298
 {
   "results": [
     {
@@ -204,7 +198,7 @@ sha256:91fdf747757d73ef8d30b7ff4f52d12e
   ]
 }
 -- testrun/win32/go/app.sngl/main/2 --
-sha256:91fdf747757d73ef8d30b7ff4f52d12e
+sha256:63833f8d8017c9fed555722727745298
 {
   "results": [
     {
@@ -214,7 +208,7 @@ sha256:91fdf747757d73ef8d30b7ff4f52d12e
   ]
 }
 -- testrun/win32/go/app.sngl/main/3 --
-sha256:91fdf747757d73ef8d30b7ff4f52d12e
+sha256:63833f8d8017c9fed555722727745298
 {
   "results": [
     {

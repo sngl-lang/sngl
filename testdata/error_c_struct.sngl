@@ -5,7 +5,7 @@
 // A string C answers in a struct is not read back, so no C function answers
 // a struct holding one. A C struct crosses by value, so a callback, which
 // hands C's values over as they are, takes none.
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="calls.h")
 

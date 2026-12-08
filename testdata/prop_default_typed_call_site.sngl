@@ -24,6 +24,6 @@ func testACallSiteTypesItsLiteralsByTheDefaults(t test.Test, c page) {
     t.assert(c.c.pad.size == 3)
 }
 
-ui.window {
+ui.app {
     page()
 }

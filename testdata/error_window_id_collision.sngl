@@ -1,12 +1,14 @@
-// A node's #id at the root of a file is the package's, so two windows writing
-// one are two declarations of one name, reported at the second.
+// Two nodes of one component body may not write one #id: a read of it could
+// not say which it meant.
 
-import . "sngl:ui"
+import ui "sngl:ui"
 
-window #home(title="A") {
-    text(value="A")
-}
+component shell ui.surface {
+    ui.window #home(title="A") {
+        ui.text(value="A")
+    }
 
-window #home(title="B") { // ERROR(check) "duplicate id \"home\""
-    text(value="B")
+    ui.window #home(title="B") { // ERROR(check) "element id \"home\" on component shell: name is already declared as an element id"
+        ui.text(value="B")
+    }
 }

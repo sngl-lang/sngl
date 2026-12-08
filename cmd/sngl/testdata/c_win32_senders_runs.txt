@@ -6,29 +6,23 @@
 # each control then shows its fixture's own C reads off it (peek.c), and
 # what each handler heard the program records.
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +6 tests, 0 failures'
-sngl test --platform=win32 --language=c --opt arch=386 app.sngl
+sngl test --target cwin32 --opt arch=386 app.sngl
 stdout 'ok +6 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +6 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt arch=386 app.sngl
+sngl test --platform=win32 --opt arch=386 app.sngl
 stdout 'ok +6 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct app.sngl
+sngl test --platform=win32 --opt cgo=direct app.sngl
 stdout 'ok +6 tests, 0 failures'
 
 -- app.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 import time "sngl:time"
 import win32 "sngl:platform/win32"
-
-output {
-    c {
-        win32
-    }
-}
 
 c.link(include="peek.h", sources=["peek.c", "peek.h"])
 
@@ -97,8 +91,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="Senders") {
-    main()
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="Senders") {
+            main()
+        }
+    }
 }
 
 func testADropDownIsOfferedAndPicked(t test.Test, c main) {
@@ -231,7 +229,7 @@ int peek_day(HWND any) {
 	return st.wDay;
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:5e73bf6164a0cb0d7499e6434e4c9c63
+sha256:9dd8492ee65f91810f9dadbcc7978ec1
 {
   "results": [
     {
@@ -261,7 +259,7 @@ sha256:5e73bf6164a0cb0d7499e6434e4c9c63
   ]
 }
 -- testrun/win32/c/app.sngl/main/2 --
-sha256:9af13994e6fff7f29ed30e115e6170ab
+sha256:f3e9ede156c91997d2ad573a6b42c382
 {
   "results": [
     {
@@ -291,7 +289,7 @@ sha256:9af13994e6fff7f29ed30e115e6170ab
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:427162786c71c515e651020fb890278d
+sha256:7592323f6350fd62fd6e968be44b96f4
 {
   "results": [
     {
@@ -321,7 +319,7 @@ sha256:427162786c71c515e651020fb890278d
   ]
 }
 -- testrun/win32/go/app.sngl/main/2 --
-sha256:4611d5d8868c5e5e57e77a359d951f5f
+sha256:6b8712373e038c09b030f8d714242672
 {
   "results": [
     {
@@ -351,7 +349,7 @@ sha256:4611d5d8868c5e5e57e77a359d951f5f
   ]
 }
 -- testrun/win32/go/app.sngl/main/3 --
-sha256:f2fc0f38eefcf51f6256c7dd206fce0b
+sha256:3dcafc737991fc978979adb9c6febaad
 {
   "results": [
     {

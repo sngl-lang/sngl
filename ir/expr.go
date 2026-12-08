@@ -16,8 +16,11 @@ type Expr interface {
 
 // Literal is a constant value: int, float, string, bool, null, color, unit.
 type Literal struct {
-	AST  *ast.LiteralExpr
-	Type *Type
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.LiteralExpr
+	Type   *Type
 	// Value is what the literal stands for, not how it was written: a string
 	// carries its decoded content, and AST.Raw the spelling it was decoded
 	// from. A number carries its digits, which are the same either way.
@@ -27,12 +30,15 @@ type Literal struct {
 
 // Ident is a resolved identifier reference.
 type Ident struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen       bool `json:"-"`
 	AST          *ast.IdentExpr
 	Type         *Type
-	Name         string // original identifier name from source
-	Sym          Symbol // resolved: *Var, *Func, *Param, *LoopVar, etc.
-	Member       string // non-empty for bare enum member ("active" → Status.active)
-	IsElementRef bool   // true when from #id syntax (ElementRefExpr)
+	Name         string      // original identifier name from source
+	Sym          Ref[Symbol] // resolved: *Var, *Func, *Param, *LoopVar, etc.
+	Member       string      // non-empty for bare enum member ("active" → Status.active)
+	IsElementRef bool        // true when from #id syntax (ElementRefExpr)
 	// Qualifier is the import a member of another package was named through:
 	// `math.pi` is the Ident of pi qualified by math. A namespace is not a
 	// value, so it is never an operand; SelAST is the select it was written
@@ -50,15 +56,21 @@ type Ident struct {
 
 // Binary is a binary operation.
 type Binary struct {
-	AST   *ast.BinaryExpr // nil for synthetic (desugared interpolation)
-	Type  *Type
-	Op    ast.BinaryOp
-	Left  Expr
-	Right Expr
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool            `json:"-"`
+	AST    *ast.BinaryExpr // nil for synthetic (desugared interpolation)
+	Type   *Type
+	Op     ast.BinaryOp
+	Left   Expr
+	Right  Expr
 }
 
 // Unary is a unary operation.
 type Unary struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.UnaryExpr
 	Type    *Type
 	Op      ast.UnaryOp
@@ -67,11 +79,14 @@ type Unary struct {
 
 // Ternary is a conditional expression: cond ? then : else.
 type Ternary struct {
-	AST  *ast.TernaryExpr
-	Type *Type
-	Cond Expr
-	Then Expr
-	Else Expr
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.TernaryExpr
+	Type   *Type
+	Cond   Expr
+	Then   Expr
+	Else   Expr
 }
 
 // Call is a resolved function or method call.
@@ -85,11 +100,14 @@ type Ternary struct {
 //   - Host call on a value (a node handle, a host package alias a codegen
 //     synthesizes): Receiver set.
 type Call struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen   bool `json:"-"`
 	AST      *ast.CallExpr
-	Type     *Type // return type
-	Func     *Func // resolved function (nil for unresolved/dynamic)
-	Callee   Expr  // callee expression when Func is nil (e.g. func-typed var)
-	Receiver Expr  // non-nil only for component/element-ref/host calls
+	Type     *Type      // return type
+	Func     Ref[*Func] // resolved function (nil for unresolved/dynamic)
+	Callee   Expr       // callee expression when Func is nil (e.g. func-typed var)
+	Receiver Expr       // non-nil only for component/element-ref/host calls
 	// Qualifier is the import the callee was named through, `math.sqrt(x)`.
 	Qualifier *Namespace `json:",omitempty"`
 	Args      []CallArg  // resolved arguments (for type-methods, Args[0] is the receiver)
@@ -136,8 +154,8 @@ func (c *Call) QualifiedName() string {
 	if c == nil || c.Qualifier == nil {
 		return ""
 	}
-	if c.Func != nil {
-		return c.Qualifier.Name + "." + c.Func.Name
+	if c.Func.Raw != nil {
+		return c.Qualifier.Name + "." + c.Func.Raw.Name
 	}
 	if c.AST != nil {
 		if sel, ok := c.AST.Func.(*ast.SelectExpr); ok {
@@ -151,11 +169,12 @@ func (c *Call) QualifiedName() string {
 // where it is named, otherwise the one at its position aligned from the end,
 // since a native in the receiver-first shape is called with the receiver as
 // argument zero, which no parameter declares. Nil where no parameter answers.
-func (c *Call) ParamFor(i int) *Param {
-	if c == nil || c.Func == nil || i < 0 || i >= len(c.Args) {
+// The parameter is one of the callee's as v holds it.
+func (c *Call) ParamFor(v View, i int) *Param {
+	if c == nil || c.Func.In(v) == nil || i < 0 || i >= len(c.Args) {
 		return nil
 	}
-	params := c.Func.Params
+	params := c.Func.In(v).Params
 	if name := c.Args[i].Name; name != "" {
 		for _, p := range params {
 			if p.Name == name {
@@ -250,6 +269,9 @@ type CallArg struct {
 
 // Conversion is a builtin type coercion: int(x), float(x), string(x), bool(x).
 type Conversion struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.CallExpr
 	Type    *Type // target type
 	Operand Expr
@@ -257,6 +279,9 @@ type Conversion struct {
 
 // Select is a resolved field or member access.
 type Select struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.SelectExpr
 	Type    *Type
 	Operand Expr
@@ -355,9 +380,9 @@ func RefIn(stmts []Stmt, match func(*NodeInst) bool) (*NodeInst, RefCount) {
 					return x, k
 				}
 				inner := k
-				if x.Component != nil {
-					if rest := x.Component.RestSlot(); rest != nil {
-						inner = k.InsideSlot(x.Component, rest)
+				if x.Component.Raw != nil {
+					if rest := x.Component.Raw.RestSlot(); rest != nil {
+						inner = k.InsideSlot(x.Component.Raw, rest)
 					}
 				}
 				n, at = walk(x.Children, inner)
@@ -397,6 +422,9 @@ func RefIn(stmts []Stmt, match func(*NodeInst) bool) (*NodeInst, RefCount) {
 
 // Index is a resolved index operation: operand[index].
 type Index struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.IndexExpr
 	Type    *Type
 	Operand Expr
@@ -409,9 +437,12 @@ type Index struct {
 // Field, and one spelling the whole value asks EachField, so nothing reads a
 // field's presence and nothing writes the omitted ones into the IR.
 type StructLit struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
 	AST    *ast.StructExpr
 	Type   *Type
-	Def    *StructDef // resolved struct definition (nil if anonymous/unresolved)
+	Def    Ref[*StructDef] // resolved struct definition (nil if anonymous/unresolved)
 	Fields []FieldInit
 }
 
@@ -432,7 +463,7 @@ func (lit *StructLit) Field(name string) Expr {
 	if !lit.declared() {
 		return nil
 	}
-	d := FieldNamed(lit.Def.Fields, name)
+	d := FieldNamed(lit.Def.Raw.Fields, name)
 	if d == nil {
 		return nil
 	}
@@ -450,7 +481,7 @@ func (lit *StructLit) EachField(fn func(FieldInit)) {
 		}
 		return
 	}
-	for _, d := range lit.Def.Fields {
+	for _, d := range lit.Def.Raw.Fields {
 		if i := slices.IndexFunc(lit.Fields, func(f FieldInit) bool { return f.Name == d.Name }); i >= 0 {
 			fn(lit.Fields[i])
 			continue
@@ -461,7 +492,7 @@ func (lit *StructLit) EachField(fn func(FieldInit)) {
 	}
 	// A field the declaration does not name, which the checker reported.
 	for _, f := range lit.Fields {
-		if FieldNamed(lit.Def.Fields, f.Name) == nil {
+		if FieldNamed(lit.Def.Raw.Fields, f.Name) == nil {
 			fn(f)
 		}
 	}
@@ -477,14 +508,14 @@ func (lit *StructLit) HoldsOmitted(f FieldInit) bool {
 	if f.Spread || !lit.declared() {
 		return false
 	}
-	d := FieldNamed(lit.Def.Fields, f.Name)
+	d := FieldNamed(lit.Def.Raw.Fields, f.Name)
 	return d != nil && d.DefaultFolded() && SameConstant(f.Value, FieldZero(lit.Type, d))
 }
 
 // declared reports whether lit's declaration says what a field it leaves out
 // holds: not a host's own struct, whose host does.
 func (lit *StructLit) declared() bool {
-	return lit.Def != nil && (lit.Def.Foreign.Name == "" || lit.Def.Foreign.Marked)
+	return lit.Def.Raw != nil && (lit.Def.Raw.Foreign.Name == "" || lit.Def.Raw.Foreign.Marked)
 }
 
 // FieldInit is a field in a struct literal. NamePos records the source
@@ -498,9 +529,12 @@ type FieldInit struct {
 
 // ListLit is a resolved list literal.
 type ListLit struct {
-	AST   *ast.ListExpr
-	Type  *Type
-	Elems []Expr
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.ListExpr
+	Type   *Type
+	Elems  []Expr
 }
 
 // MapEntry is one key-value pair in a MapLitIR.
@@ -511,6 +545,9 @@ type MapEntry struct {
 
 // MapLitIR is a resolved map literal.
 type MapLitIR struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.MapLit
 	Type    *Type
 	Entries []MapEntry
@@ -518,6 +555,9 @@ type MapLitIR struct {
 
 // Spread is a spread operation: ...expr.
 type Spread struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	AST     *ast.SpreadExpr
 	Type    *Type
 	Operand Expr
@@ -525,9 +565,12 @@ type Spread struct {
 
 // Lambda is a resolved function literal / closure.
 type Lambda struct {
-	AST  *ast.LambdaExpr
-	Type *Type
-	Func *Func // resolved params, return type, checked body
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.LambdaExpr
+	Type   *Type
+	Func   *Func // resolved params, return type, checked body
 }
 
 // Closure is a lifted lambda: a top-level Func plus a captured-state struct
@@ -535,10 +578,13 @@ type Lambda struct {
 // closure-supporting target languages never sees a Closure (their cap is
 // off); closure-free targets translate Closure into a (state, fn-ref) pair.
 type Closure struct {
-	AST   *ast.LambdaExpr // original lambda position; nil for synthesized handler lifts
-	Type  *Type           // user-visible TypeFunc — without the synthesized leading state param
-	Func  *Func           // lifted top-level Func; first Param is the state struct
-	State *StructLit      // captured-state struct construction at this site
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool            `json:"-"`
+	AST    *ast.LambdaExpr // original lambda position; nil for synthesized handler lifts
+	Type   *Type           // user-visible TypeFunc — without the synthesized leading state param
+	Func   Ref[*Func]      // lifted top-level Func; first Param is the state struct
+	State  *StructLit      // captured-state struct construction at this site
 }
 
 // --- Expr interface implementations ---
@@ -592,22 +638,22 @@ func IsConst(e Expr) bool {
 		if x.Member != "" {
 			return true
 		}
-		if v, ok := x.Sym.(*Var); ok && v.IsConst {
+		if v, ok := x.Sym.Raw.(*Var); ok && v.IsConst {
 			return true
 		}
 		// A build-target node read as a value is its name.
-		if _, _, ok := TargetNode(x.Sym); ok {
+		if _, _, ok := TargetNode(x.Sym.Raw); ok {
 			return true
 		}
-		if _, ok := x.Sym.(*EnumDef); ok {
+		if _, ok := x.Sym.Raw.(*EnumDef); ok {
 			return true
 		}
-		if _, ok := x.Sym.(*StructDef); ok {
+		if _, ok := x.Sym.Raw.(*StructDef); ok {
 			return true
 		}
 		// A const parameter is constant at every call site, so a read of it
 		// is a compile-time value wherever the body is evaluated.
-		if p, ok := x.Sym.(*Param); ok && p.Const {
+		if p, ok := x.Sym.Raw.(*Param); ok && p.Const {
 			return true
 		}
 		return false
@@ -649,7 +695,7 @@ func IsConst(e Expr) bool {
 		// Declared, not inferred: a call is a compile-time value because the
 		// callee says it is one, and a caller may rely on that. Inferred
 		// Purity drives the optimizer and promises nothing.
-		return x.Func != nil && x.Func.Const
+		return x.Func.Raw != nil && x.Func.Raw.Const
 	case *Conversion:
 		return IsConst(x.Operand)
 	case *CConvert:

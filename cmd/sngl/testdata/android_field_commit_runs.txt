@@ -6,10 +6,10 @@
 # a user does. Only android, whose commit is this path; the change trigger
 # every target answers is program_write_fires_no_event_runs.txt's.
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   9 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin keys.sngl
+sngl test --platform=android keys.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- app.sngl --
@@ -129,14 +129,14 @@ func testRemovedWhileEditedFiresNothing(t Test, c main) {
     t.assert(c.changes == 0)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- keys.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var text = ""
     var order = ""
 
@@ -144,8 +144,6 @@ component app root {
         ui.input #line(:value=text, @change(v) { order = order + "c" }, @submit { order = order + "s" })
     }
 }
-
-app()
 
 func testEnterCommitsAndSubmits(t test.Test, c app) {
     c.line.focus()
@@ -156,7 +154,7 @@ func testEnterCommitsAndSubmits(t test.Test, c app) {
     t.assert(c.order == "cs")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:182a6755cb821d2c017f31c635e9d1ad
+sha256:66e4e9e0ecabab5d05492dcbce798462
 {
   "results": [
     {

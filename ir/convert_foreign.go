@@ -72,7 +72,7 @@ func (c *converter) correspondenceAttr(f Foreign, fn *Func) (ast.MacroAttr, bool
 		if fn.IsCCast() {
 			args = append(args, posArg(&ast.IdentExpr{Name: "cast"}))
 		}
-		return c.attr("x/c", "native", args...), true
+		return c.attr("language/c", "native", args...), true
 	}
 	return ast.MacroAttr{}, false
 }

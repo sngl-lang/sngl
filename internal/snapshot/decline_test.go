@@ -26,7 +26,7 @@ struct Get {
 
 var title = "-"
 
-ui.window {
+ui.app {
     ui.button(text=title, @click {
         match var b = grpc.call[Get, Get](server="localhost:50051", method="/shop.Shop/Get", request={id=1}) {
             ok { title = "{b.id}" }

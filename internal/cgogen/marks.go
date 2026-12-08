@@ -12,7 +12,7 @@ import (
 // declaring `c.native`.
 const (
 	goImport = "sngl:language/go"
-	cImport  = "sngl:x/c"
+	cImport  = "sngl:language/c"
 )
 
 // Rewrite is src, a .sngl file, with each of marks (all of them in this
@@ -26,7 +26,7 @@ func Rewrite(src []byte, marks []Mark) ([]byte, error) {
 	if alias == "" {
 		alias = "go"
 	}
-	// sngl:x/c marks its own declarations with the mark unqualified.
+	// sngl:language/c marks its own declarations with the mark unqualified.
 	cMark := "#[native("
 	if c := importAlias(lines, cImport); c != "" {
 		cMark = "#[" + c + ".native("

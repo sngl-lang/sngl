@@ -22,12 +22,11 @@ import (
 	_ "duckfam.us/sngl/codegen/scheme/js"
 )
 
-// renderComponentHTML prepends the output block to src, compiles to HTML bytes,
-// and returns the HTML string. Fails the test on any compile/check/lower/generate error.
+// renderComponentHTML compiles src to HTML bytes and returns the HTML string. Fails the test on any compile/check/lower/generate error.
 func renderComponentHTML(t *testing.T, src string) string {
 	t.Helper()
 
-	fullSrc := "output { none { html() } }\n" + src
+	fullSrc := src
 
 	fsys := fstest.MapFS{}
 
@@ -66,7 +65,7 @@ func renderComponentHTML(t *testing.T, src string) string {
 	// The CLI's pipeline (cmd/sngl/pipeline.go), so a page is what `sngl
 	// generate` emits.
 	optCfg := &optimize.Config{Platform: gen.PlatformIdentifier(), Language: lang.LanguageIdentifier(), Dir: "."}
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, gen.PlatformIdentifier(), lang.LanguageIdentifier())
 	if err := optimize.Optimize(pkg, optCfg); err != nil {
 		t.Fatalf("optimize: %v", err)
 	}

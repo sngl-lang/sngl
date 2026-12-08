@@ -18,7 +18,7 @@ func (g *htmlGen) elementDecl(n *ir.NodeInst) *ir.Component {
 	if n == nil {
 		return nil
 	}
-	return n.Component
+	return n.Component.In(g.pkg)
 }
 
 // tagProp is the prop the matched tag name binds to. It is html's own prop on

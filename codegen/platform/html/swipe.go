@@ -61,7 +61,7 @@ func rendersSwipe(pkg *ir.Package) bool {
 	found := false
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		if ni, ok := n.(*ir.NodeInst); ok && !found {
-			if t, ok := rawElementTag(ni); ok && t == swipeTag {
+			if t, ok := rawElementTag(pkg, ni); ok && t == swipeTag {
 				found = true
 			}
 		}

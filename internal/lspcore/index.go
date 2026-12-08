@@ -800,11 +800,11 @@ func (x *indexer) ident(v *ir.Ident) {
 			x.namespace(id)
 		}
 		if p, ok := x.find(v.SelAST.Pos, v.Name); ok {
-			x.named(p, v.Name, x.norm(v.Sym), kindOf(x.norm(v.Sym)))
+			x.named(p, v.Name, x.norm(v.Sym.In(x.pkg)), kindOf(x.norm(v.Sym.In(x.pkg))))
 		}
 		return
 	}
-	if ed, ok := v.Sym.(*ir.EnumDef); ok && v.Member != "" && v.SelAST != nil {
+	if ed, ok := v.Sym.In(x.pkg).(*ir.EnumDef); ok && v.Member != "" && v.SelAST != nil {
 		x.members(ed)
 		if id, ok := v.SelAST.Operand.(*ast.IdentExpr); ok {
 			x.named(id.Pos, id.Name, ed, KindType)
@@ -817,18 +817,18 @@ func (x *indexer) ident(v *ir.Ident) {
 	if v.AST == nil {
 		return
 	}
-	if v.Sym == nil && v.Member != "" && v.Type != nil {
-		if ed, ok := v.Type.Decl.(*ir.EnumDef); ok {
+	if v.Sym.In(x.pkg) == nil && v.Member != "" && v.Type != nil {
+		if ed, ok := v.Type.Decl.In(x.pkg).(*ir.EnumDef); ok {
 			x.members(ed)
 			x.named(v.AST.Pos, v.AST.Name, memberOf(ed, v.Member), KindEnumMember)
 		}
 		return
 	}
-	switch v.Sym.(type) {
+	switch v.Sym.In(x.pkg).(type) {
 	case *ir.Namespace, nil:
 		return
 	}
-	d := x.norm(v.Sym)
+	d := x.norm(v.Sym.In(x.pkg))
 	x.named(v.AST.Pos, v.AST.Name, d, kindOf(d))
 }
 
@@ -850,18 +850,18 @@ func (x *indexer) calleeName(e ast.Expr, name string) (ast.Pos, *ast.IdentExpr, 
 }
 
 func (x *indexer) call(v *ir.Call) {
-	if v.AST == nil || v.Func == nil {
+	if v.AST == nil || v.Func.In(x.pkg) == nil {
 		return
 	}
 	// An interpolated field's format names no method where it is written,
 	// `"{n, base=16}"`, and its arguments are the ones written all the same.
-	p, qual, named := x.calleeName(v.AST.Func, v.Func.Name)
+	p, qual, named := x.calleeName(v.AST.Func, v.Func.In(x.pkg).Name)
 	if named {
 		if v.Qualifier != nil {
 			x.namespace(qual)
 		}
-		x.named(p, v.Func.Name, v.Func, kindOf(v.Func))
-		x.members(v.Func)
+		x.named(p, v.Func.In(x.pkg).Name, v.Func.In(x.pkg), kindOf(v.Func.In(x.pkg)))
+		x.members(v.Func.In(x.pkg))
 	}
 	for _, a := range v.AST.Args.Args {
 		arg, isArg := a.(ast.Arg)
@@ -878,9 +878,9 @@ func (x *indexer) call(v *ir.Call) {
 // v's callee's, or, where the callee takes the arguments it declares no
 // parameter for as a `_formatArgs`, the formatted type's format's.
 func (x *indexer) argParam(v *ir.Call, name string) *ir.Param {
-	for _, param := range v.Func.Params {
+	for _, param := range v.Func.In(x.pkg).Params {
 		if param.Name == name {
-			x.members(v.Func)
+			x.members(v.Func.In(x.pkg))
 			return param
 		}
 	}
@@ -889,7 +889,7 @@ func (x *indexer) argParam(v *ir.Call, name string) *ir.Param {
 	}
 	for _, a := range v.Args {
 		if t := a.Value.ExprType(); ir.IsFormatArgs(t) {
-			fn, param := ir.FormatArgDecl(x.pkg.Symbols.Root, t, name)
+			fn, param := ir.FormatArgDecl(x.pkg, x.pkg.Symbols.Root, t, name)
 			if param != nil {
 				x.members(fn)
 			}
@@ -927,7 +927,7 @@ func memberDecl(t *ir.Type, name string) (owner, decl any) {
 	if t == nil {
 		return nil, nil
 	}
-	switch d := t.Decl.(type) {
+	switch d := t.Decl.Raw.(type) {
 	case *ir.StructDef:
 		if f := fieldOf(d.Fields, name); f != nil {
 			return d, f
@@ -963,7 +963,7 @@ func (x *indexer) structLit(v *ir.StructLit) {
 	if v.AST == nil {
 		return
 	}
-	if v.Def != nil && !v.Def.Anon && v.AST.Name != "" {
+	if v.Def.In(x.pkg) != nil && !v.Def.In(x.pkg).Anon && v.AST.Name != "" {
 		namePos := v.AST.Pos
 		if v.AST.Package != "" {
 			x.add(v.AST.Pos, v.AST.Package, x.importNamed(v.AST.Pos.File, v.AST.Package), KindNamespace, false)
@@ -973,24 +973,24 @@ func (x *indexer) structLit(v *ir.StructLit) {
 			}
 			namePos = p
 		}
-		x.named(namePos, v.AST.Name, v.Def, KindType)
+		x.named(namePos, v.AST.Name, v.Def.In(x.pkg), KindType)
 	}
-	if v.Def == nil {
+	if v.Def.In(x.pkg) == nil {
 		return
 	}
-	x.members(v.Def)
+	x.members(v.Def.In(x.pkg))
 	for _, f := range v.Fields {
 		if f.Name == "" || !f.NamePos.IsSet() {
 			continue
 		}
-		field := fieldOf(v.Def.Fields, f.Name)
+		field := fieldOf(v.Def.In(x.pkg).Fields, f.Name)
 		id, short := f.Value.(*ir.Ident)
-		if !short || id.AST == nil || id.AST.Pos != f.NamePos || field == nil || id.Sym == nil {
+		if !short || id.AST == nil || id.AST.Pos != f.NamePos || field == nil || id.Sym.In(x.pkg) == nil {
 			x.named(f.NamePos, f.Name, field, KindField)
 			continue
 		}
 		// The value's Ident is at the same position, which a Ref takes once.
-		value := x.norm(id.Sym)
+		value := x.norm(id.Sym.In(x.pkg))
 		x.declSite(field)
 		x.declSite(value)
 		delete(x.seen, f.NamePos)
@@ -1007,7 +1007,7 @@ func (x *indexer) nodeInst(v *ir.NodeInst) {
 	if !ok || vn == nil || v.Site != nil {
 		return
 	}
-	c := v.Component
+	c := v.Component.In(x.pkg)
 	name := v.Name
 	if c != nil {
 		name = c.Name

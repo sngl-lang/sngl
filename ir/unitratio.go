@@ -22,6 +22,6 @@ func isSingleBaseUnitType(t *Type) bool {
 	if t == nil || t.Kind != TypeUnit {
 		return false
 	}
-	ud := UnitDeclOf(t)
+	ud := UnitDeclOf(nil, t)
 	return ud != nil && ud.IsSingleBase()
 }

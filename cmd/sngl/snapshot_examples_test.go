@@ -11,7 +11,7 @@ import (
 // command still exits 0, so the render path is asked here rather than through
 // the CLI.
 func TestStdlibExampleSourcesCheck(t *testing.T) {
-	sources := stdlibExampleSources([]string{"bubbletea"})
+	sources := stdlibExampleSources()
 	if len(sources) == 0 {
 		t.Fatal("no stdlib component carries an example")
 	}
@@ -33,7 +33,7 @@ component _example_label ui.node {
 		t.Fatal(err)
 	}
 	for name, src := range checker.PrefixedExamples(doc) {
-		assertExampleChecks(t, name, exampleSource(src, []string{"bubbletea"}))
+		assertExampleChecks(t, name, src)
 	}
 }
 

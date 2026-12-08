@@ -4,17 +4,17 @@ refuses -- under a handler named `handle0!`, which did not parse. html
 declines the page; a handler's name keeps only what an identifier can hold.
 
 -- main.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 
-output {
-    go {
-        html
-    }
-}
-
-ui.window {
-    nav.stack {
-        nav.page("0!")
+go.main {
+    html.server {
+        ui.window {
+            nav.stack {
+                nav.page("0!")
+            }
+        }
     }
 }

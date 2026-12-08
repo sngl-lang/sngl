@@ -69,7 +69,7 @@ func foreignTypeImports(pkg *ir.Package) []string {
 		for _, e := range t.Elems {
 			add(e)
 		}
-		sd, ok := t.Decl.(*ir.StructDef)
+		sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 		if !ok {
 			return
 		}

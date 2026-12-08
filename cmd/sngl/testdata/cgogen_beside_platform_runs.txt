@@ -11,17 +11,17 @@ env SNGL_HOST_GO_MOD=$WORK/go.mod
 sngl tool cgogen mathx
 exists mathx/cgo/wrappers.go
 
-sngl generate --lang go --platform gtk4 -o out app.sngl
+sngl generate --platform gtk4 -o out app.sngl
 grep '^\s+cgo2 "example.com/app/mathx/cgo"$' out/main.go
 grep 'cgo2\.PairSum\(' out/main.go
 grep 'held__inst0 +cgo2\.Box$' out/main.go
 ! grep 'cgo\.Pair' out/main.go
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt arch=386 app.sngl
+sngl test --platform=win32 --opt arch=386 app.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- mathx/pair.h --
@@ -65,7 +65,7 @@ int pair_box_n(pair_box *b) {
 	return b->n;
 }
 -- mathx/mathx.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="pair.h", sources=["pair.c", "pair.h"])
 
@@ -105,7 +105,7 @@ component main ui.node {
     ui.text(said)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 
@@ -118,7 +118,7 @@ func testItShows(t test.Test, c main) {
     t.assert(c.said == "7 7")
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:e09d614efa5d4c786489ab506f750399
+sha256:234e7fec30ae61321a906645deaf6c34
 {
   "results": [
     {
@@ -128,7 +128,7 @@ sha256:e09d614efa5d4c786489ab506f750399
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:bee06db1d0517538e7f80ffa2352496f
+sha256:8eecede41f5b41d905cd8e776ee5115d
 {
   "results": [
     {
@@ -138,7 +138,7 @@ sha256:bee06db1d0517538e7f80ffa2352496f
   ]
 }
 -- testrun/win32/go/app.sngl/_/1 --
-sha256:5b26e59b11a6c1f6892c0fd74fdd1d9b
+sha256:cf984727626db3516f60ff64c271bf2c
 {
   "results": [
     {
@@ -148,7 +148,7 @@ sha256:5b26e59b11a6c1f6892c0fd74fdd1d9b
   ]
 }
 -- testrun/win32/go/app.sngl/_/2 --
-sha256:7e9fc8a351af49283abaa68d9a08e3bd
+sha256:aa25f0024a22075c2811dc010c019a58
 {
   "results": [
     {
@@ -158,7 +158,7 @@ sha256:7e9fc8a351af49283abaa68d9a08e3bd
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:f7d6d708236919396da90831d14e173e
+sha256:bb5533012350858fd2bb27d26be0bbfa
 {
   "results": [
     {
@@ -168,7 +168,7 @@ sha256:f7d6d708236919396da90831d14e173e
   ]
 }
 -- testrun/win32/go/app.sngl/main/2 --
-sha256:f75ebe658858e7b05401c8093e3a61ec
+sha256:5bb9f3dfa7fbfc345c8e764dee313ee9
 {
   "results": [
     {

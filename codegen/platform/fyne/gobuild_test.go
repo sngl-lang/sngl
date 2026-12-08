@@ -20,7 +20,7 @@ import (
 func generateFyneModelBuilt(t *testing.T, src string) string {
 	t.Helper()
 	pkg := checkForFyne(t, src)
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "fyne", "go")
 	lang := codegen.LookupLang("go")
 	if lang == nil {
 		t.Fatal("go lang not registered")

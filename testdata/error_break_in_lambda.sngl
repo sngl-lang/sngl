@@ -12,5 +12,5 @@ func f() int {
     }
 }
 
-window {
+app {
 }

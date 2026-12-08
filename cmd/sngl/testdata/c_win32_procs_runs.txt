@@ -18,30 +18,25 @@
 # directly.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +9 tests, 0 failures'
 exists app.sngl.snapshots/painted.png
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=c --opt arch=386 app.sngl
+sngl test --target cwin32 --opt arch=386 app.sngl
 stdout 'ok +9 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +9 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt arch=386 app.sngl
+sngl test --platform=win32 --opt arch=386 app.sngl
 stdout 'ok +9 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct app.sngl
+sngl test --platform=win32 --opt cgo=direct app.sngl
 stdout 'ok +9 tests, 0 failures'
 
 -- app.sngl --
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
-
-output {
-    c {
-        win32
-    }
-}
 
 c.link(include="peek.h", sources=["peek.c", "peek.h"])
 
@@ -153,8 +148,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="Procedures") {
-    main()
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="Procedures") {
+            main()
+        }
+    }
 }
 
 func testColorsAreTheBoxes(t test.Test, c main) {
@@ -478,7 +477,7 @@ const char *peek_dpi(HWND any, int dpi, const char *text) {
 	return out;
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:a61445bae0ee8add358a0f3651068041
+sha256:600f6e95d3c361ebd2fc7db487e5f04e
 {
   "results": [
     {
@@ -523,7 +522,7 @@ sha256:a61445bae0ee8add358a0f3651068041
   }
 }
 -- testrun/win32/c/app.sngl/main/2 --
-sha256:0e840f1d1d7643eaaf6588ba7ec3abcb
+sha256:e4bbbc0b4985347204c4a2f2afc28e12
 {
   "results": [
     {
@@ -565,7 +564,7 @@ sha256:0e840f1d1d7643eaaf6588ba7ec3abcb
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:e9ba29781886e9dba839e46f309f0cc7
+sha256:7d41f849ace6ba0a8a6cf0b4248054a7
 {
   "results": [
     {
@@ -607,7 +606,7 @@ sha256:e9ba29781886e9dba839e46f309f0cc7
   ]
 }
 -- testrun/win32/go/app.sngl/main/2 --
-sha256:518e9f66a93d8172187d6eeba4a65421
+sha256:971222d464f158f8a123bea55a829e86
 {
   "results": [
     {
@@ -649,7 +648,7 @@ sha256:518e9f66a93d8172187d6eeba4a65421
   ]
 }
 -- testrun/win32/go/app.sngl/main/3 --
-sha256:8196ee5426380f8d289e388c7edfd92c
+sha256:7f5bb4150f8e0cca418c1cfd0a385d08
 {
   "results": [
     {

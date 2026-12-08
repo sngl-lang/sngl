@@ -187,8 +187,8 @@ component block b.family
 	if !family.IsFamily() {
 		t.Fatalf("block is not a family")
 	}
-	if para.Family != family {
-		t.Errorf("para.Tree = %v, want the block declaration", para.Family)
+	if para.Family.In(pkg) != family {
+		t.Errorf("para.Tree = %v, want the block declaration", para.Family.In(pkg))
 	}
 }
 

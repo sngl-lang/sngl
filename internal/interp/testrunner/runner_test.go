@@ -109,7 +109,7 @@ component main node {
 	counter #l()
 	counter #r()
 }
-ui.window {
+ui.app {
 	main
 }
 func testIsolation(t Test, c main) {

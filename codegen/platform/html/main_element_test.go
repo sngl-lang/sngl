@@ -23,8 +23,7 @@ func TestMainElementNotSwallowedByMainComponent(t *testing.T) {
 	src := `
 import . "sngl:ui"
 import "sngl:platform/html"
-output { none { html() } }
-window(title="Home") {
+app(title="Home") {
     html.div {
         html.main {
             html.p(innerText="BODY CONTENT")
@@ -66,7 +65,7 @@ func generateMainPage(t *testing.T, src string) string {
 		t.Fatalf("check: %v", diags[0])
 	}
 	caps := codegen.CapsOrNone(lang.LanguageIdentifier(), gen.PlatformIdentifier())
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, gen.PlatformIdentifier(), lang.LanguageIdentifier())
 	if err := optimize.Optimize(pkg, &optimize.Config{
 		Platform: gen.PlatformIdentifier(),
 		Language: lang.LanguageIdentifier(),

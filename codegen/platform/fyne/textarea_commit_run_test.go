@@ -8,7 +8,7 @@ import ui "sngl:ui"
 var text = ""
 var changes = 0
 
-ui.window {
+ui.app {
     ui.vbox {
         ui.textarea #notes(:value=text, @change(v) { changes += 1 })
         ui.input #other()

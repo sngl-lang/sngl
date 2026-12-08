@@ -30,7 +30,7 @@ func lowerRefLoop(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg == nil {
 		return nil
 	}
-	st := &refLoopState{}
+	st := &refLoopState{pkg: pkg}
 	for _, c := range pkg.Components {
 		st.stmts(c.Stmts)
 		for _, fn := range c.Funcs {
@@ -49,6 +49,9 @@ func lowerRefLoop(pkg *ir.Package, _ Features, _ Options) error {
 }
 
 type refLoopState struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	idxCounter int
 }
 
@@ -118,7 +121,7 @@ func (st *refLoopState) lowerFor(n *ir.For) {
 	if idxSym == nil {
 		idxSym = &ir.LoopVar{Name: indexName, Type: ir.TypInt}
 	}
-	r := &refLoopRewriter{elemName: elemName, iter: n.Iter, elemType: n.ElemType, idxSym: idxSym}
+	r := &refLoopRewriter{pkg: st.pkg, elemName: elemName, iter: n.Iter, elemType: n.ElemType, idxSym: idxSym}
 	for i := range n.Body {
 		n.Body[i] = r.stmt(n.Body[i])
 	}
@@ -140,6 +143,9 @@ func (st *refLoopState) lowerFor(n *ir.For) {
 // list access. elemName is the element var; iter the list expression; idxSym
 // the index symbol to index by.
 type refLoopRewriter struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	elemName string
 	iter     ir.Expr
 	elemType *ir.Type
@@ -151,7 +157,7 @@ type refLoopRewriter struct {
 func (r *refLoopRewriter) indexAccess() ir.Expr {
 	return &ir.Index{
 		Operand: cloneExpr(r.iter),
-		Idx:     &ir.Ident{Name: r.idxSym.Name, Type: ir.TypInt, Sym: r.idxSym},
+		Idx:     &ir.Ident{Name: r.idxSym.Name, Type: ir.TypInt, Sym: ir.SymRef(r.idxSym)},
 		Type:    r.elemType,
 	}
 }
@@ -163,7 +169,7 @@ func (r *refLoopRewriter) matchesElem(e ir.Expr) bool {
 	if !ok {
 		return false
 	}
-	if _, isLoop := id.Sym.(*ir.LoopVar); !isLoop {
+	if _, isLoop := id.Sym.In(r.pkg).(*ir.LoopVar); !isLoop {
 		return false
 	}
 	return id.Name == r.elemName

@@ -16,6 +16,6 @@ component main ui.node {
     silent(@fired {})
 }
 
-ui.window {
+ui.app {
     main
 }

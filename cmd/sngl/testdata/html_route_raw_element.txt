@@ -6,7 +6,7 @@
 # attribute rather than as the element's text, a style struct was dropped, and
 # a false boolean attribute was emitted as `open="false"` — which is open.
 
-sngl generate --platform=html --lang=go --opt=main=true --out=out app.sngl
+sngl generate --opt=main=true --out=out app.sngl
 exists out/server.go
 
 # The tag prop names the element; it is the tag, and never an attribute.
@@ -42,14 +42,14 @@ package api
 
 func Bump(n int) int { return n + 1 }
 -- app.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import . "sngl:ui"
-
-output { go { html } }
 
 import "go:example.com/route-raw/api"
 import "sngl:platform/html"
 
-component main root {
+component main surface {
     var n int = 0
 
     window #app(title = "t") {
@@ -63,7 +63,11 @@ component main root {
     }
 }
 
-main()
+go.main {
+    html.server {
+        main()
+    }
+}
 -- testrun/gobuild/.../1 --
-sha256:f9967220fea485db5e04b9ca8cf571af
+sha256:bae775a55647ec79e0e04e0b44de8c00
 {}

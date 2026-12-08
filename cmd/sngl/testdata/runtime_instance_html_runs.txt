@@ -27,8 +27,6 @@ grep 'before a</span>.*on a</span>.*after a</span>' order.sngl.snapshots/root.ht
 import . "sngl:ui"
 import . "sngl:test"
 
-output { none { html } }
-
 component Card(label string) node {
     var hits = 0
 
@@ -56,14 +54,12 @@ func testBumped(t Test, c main) {
     t.snapshot("bumped")
 }
 
-window {
+app {
     main
 }
 -- order.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output { none { html } }
 
 component Boxed(label string, on bool) node {
     var n = 0
@@ -119,7 +115,7 @@ func testRoot(t Test, c rootMain) {
     t.snapshot("root")
 }
 
-window {
+app {
     main
     rootMain
 }

@@ -12,11 +12,11 @@ import "duckfam.us/sngl/ir"
 // copied them per instantiation.
 
 // IsCodecCall reports whether c is a call of a codec intrinsic.
-func IsCodecCall(c *ir.Call) bool {
-	if c == nil || c.Func == nil {
+func IsCodecCall(pkg *ir.Package, c *ir.Call) bool {
+	if c == nil || c.Func.In(pkg) == nil {
 		return false
 	}
-	switch c.Func.Intrinsic {
+	switch c.Func.In(pkg).Intrinsic {
 	case ir.JSONDecodeIntrinsic, ir.JSONEncodeIntrinsic, ir.HTTPSendIntrinsic, ir.HTTPGetIntrinsic:
 		return true
 	}
@@ -26,11 +26,11 @@ func IsCodecCall(c *ir.Call) bool {
 // IsLifetimeCall reports whether c calls one of sngl:async's lifetime or
 // queue ids, which each language answers from the runtime its codec calls
 // use.
-func IsLifetimeCall(c *ir.Call) bool {
-	if c == nil || c.Func == nil {
+func IsLifetimeCall(pkg *ir.Package, c *ir.Call) bool {
+	if c == nil || c.Func.In(pkg) == nil {
 		return false
 	}
-	switch c.Func.Intrinsic {
+	switch c.Func.In(pkg).Intrinsic {
 	case "async.begin", "async.end", "async.ended", "async.queueOpen", "async.queueSend", "async.queueClose":
 		return true
 	}
@@ -40,8 +40,8 @@ func IsLifetimeCall(c *ir.Call) bool {
 // LifetimeID is the number of the sngl:async Lifetime an http call is handed,
 // as IR, or nil for a call handed none: a language reads it with its own
 // spelling of the struct's `_id`.
-func LifetimeID(c *ir.Call) ir.Expr {
-	if c == nil || c.Func == nil || (c.Func.Intrinsic != ir.HTTPSendIntrinsic && c.Func.Intrinsic != ir.HTTPGetIntrinsic && !ir.IsGRPC(c.Func)) {
+func LifetimeID(pkg *ir.Package, c *ir.Call) ir.Expr {
+	if c == nil || c.Func.In(pkg) == nil || (c.Func.In(pkg).Intrinsic != ir.HTTPSendIntrinsic && c.Func.In(pkg).Intrinsic != ir.HTTPGetIntrinsic && !ir.IsGRPC(c.Func.In(pkg))) {
 		return nil
 	}
 	life := c.ArgFor("life")
@@ -54,7 +54,7 @@ func LifetimeID(c *ir.Call) ir.Expr {
 // HostValue is a name the emitted code binds itself, as IR: a language
 // renders it as written.
 func HostValue(name string, t *ir.Type) *ir.Ident {
-	return &ir.Ident{Name: name, Type: t, Sym: &Receiver{Name: name, Type: t}, Synthesized: true}
+	return &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(&Receiver{Name: name, Type: t}), Synthesized: true}
 }
 
 // ResultOK is the async.Result of type t holding v.
@@ -64,9 +64,9 @@ func ResultOK(t *ir.Type, v ir.Expr) ir.Expr {
 
 // ResultFailed is the async.Result of type t holding a Failure of kind (a
 // FailureKind member's name) and message, with no code.
-func ResultFailed(t *ir.Type, kind string, message ir.Expr) ir.Expr {
+func ResultFailed(pkg *ir.Package, t *ir.Type, kind string, message ir.Expr) ir.Expr {
 	ft := ir.MemberPayload(t, "failed")
-	f := StructOf(ft, map[string]ir.Expr{
+	f := StructOf(pkg, ft, map[string]ir.Expr{
 		"message": message,
 		"code":    &ir.Literal{Type: ir.TypString, Value: ""},
 	})
@@ -79,8 +79,8 @@ func ResultFailed(t *ir.Type, kind string, message ir.Expr) ir.Expr {
 }
 
 // ResultFailedCode is ResultFailed with the Failure's code.
-func ResultFailedCode(t *ir.Type, kind string, message, code ir.Expr) ir.Expr {
-	r := ResultFailed(t, kind, message).(*ir.StructLit)
+func ResultFailedCode(pkg *ir.Package, t *ir.Type, kind string, message, code ir.Expr) ir.Expr {
+	r := ResultFailed(pkg, t, kind, message).(*ir.StructLit)
 	f := r.Fields[0].Value.(*ir.StructLit)
 	for i := range f.Fields {
 		if f.Fields[i].Name == "code" {
@@ -92,9 +92,9 @@ func ResultFailedCode(t *ir.Type, kind string, message, code ir.Expr) ir.Expr {
 
 // StructOf is a literal of struct type t setting each field from vals, in the
 // order t declares them.
-func StructOf(t *ir.Type, vals map[string]ir.Expr) *ir.StructLit {
-	def, _ := t.Decl.(*ir.StructDef)
-	lit := &ir.StructLit{Type: t, Def: def}
+func StructOf(pkg *ir.Package, t *ir.Type, vals map[string]ir.Expr) *ir.StructLit {
+	def, _ := t.Decl.In(pkg).(*ir.StructDef)
+	lit := &ir.StructLit{Type: t, Def: ir.RefTo(def)}
 	fields, _ := ir.FieldsOf(t)
 	for _, f := range fields {
 		lit.Fields = append(lit.Fields, ir.FieldInit{Name: f.Name, Value: vals[f.Name]})
@@ -114,8 +114,8 @@ func fieldType(t *ir.Type, name string) *ir.Type {
 
 // CodecResponse is the Response a request's Result of type t holds, built
 // from what the runtime handed back.
-func CodecResponse(t *ir.Type, status, headers, body ir.Expr) ir.Expr {
-	return StructOf(ir.MemberPayload(t, "ok"), map[string]ir.Expr{"status": status, "headers": headers, "body": body})
+func CodecResponse(pkg *ir.Package, t *ir.Type, status, headers, body ir.Expr) ir.Expr {
+	return StructOf(pkg, ir.MemberPayload(t, "ok"), map[string]ir.Expr{"status": status, "headers": headers, "body": body})
 }
 
 // ResponseFieldTypes are the types of the Response a Result of type t holds:
@@ -130,7 +130,7 @@ func ResponseFieldTypes(t *ir.Type) (status, headers, body *ir.Type) {
 // target spelled with the query, url. Nil where the hook is null, which is
 // every build that ships: nothing there provides the answer, and it folds to
 // its default (passTestAnswer sets it in a test).
-func HTTPHook(n *ir.Call, url ir.Expr) (hook, req ir.Expr) {
+func HTTPHook(pkg *ir.Package, n *ir.Call, url ir.Expr) (hook, req ir.Expr) {
 	h := n.ArgFor("hook")
 	if h == nil || ir.IsNullLiteral(h) {
 		return nil, nil
@@ -159,7 +159,7 @@ func HTTPHook(n *ir.Call, url ir.Expr) (hook, req ir.Expr) {
 	if body == nil {
 		body = &ir.Literal{Type: ir.TypNull, Value: "null"}
 	}
-	return h, StructOf(rt, map[string]ir.Expr{"method": method, "url": url, "headers": headers, "body": body})
+	return h, StructOf(pkg, rt, map[string]ir.Expr{"method": method, "url": url, "headers": headers, "body": body})
 }
 
 // NoAnswer begins the message a request fails with where its hook answered

@@ -13,9 +13,9 @@ import (
 // The mark only stamps a kind; what a kind then requires is checked here,
 // where the reference is stored, because that is where the requirement comes
 // from — `context` has to be a component precisely because the checker
-// resolves `context #name(default)` against its declaration.
+// resolves `component var name = default` against its declaration.
 //
-// The predeclared constants are the other half: PLATFORM and LANGUAGE are
+// The predeclared constants are the other half: the build's platform is
 // declared with a placeholder value because the real one is not known until a
 // build picks a target, and this is where the compiler supplies it.
 func (c *checker) bindBuiltinRole(kind ir.BuiltinKind, sym ir.Symbol) {
@@ -24,12 +24,14 @@ func (c *checker) bindBuiltinRole(kind ir.BuiltinKind, sym ir.Symbol) {
 	fromSource := c.inLibSource()
 	bound := false
 	switch kind {
-	case ir.BuiltinContext:
-		bound = bindBuiltin(c, &c.contextComp, kind, sym) != nil
 	case ir.BuiltinErrorBoundary:
 		bound = bindBuiltin(c, &c.boundaryComp, kind, sym) != nil
 	case ir.BuiltinFamilyRoot:
 		bound = bindBuiltin(c, &c.rootFamily, kind, sym) != nil
+	case ir.BuiltinFamilySurface:
+		bound = bindBuiltin(c, &c.surfaceFamily, kind, sym) != nil
+	case ir.BuiltinFamilyProgram:
+		bound = bindBuiltin(c, &c.programFamily, kind, sym) != nil
 	case ir.BuiltinApplication:
 		if app := bindBuiltin(c, &c.applicationComp, kind, sym); app != nil {
 			if fromSource {
@@ -63,13 +65,6 @@ func (c *checker) bindBuiltinRole(kind ir.BuiltinKind, sym ir.Symbol) {
 			// No initializer: the value arrives when a build picks a target,
 			// and the optimizer reads it off the mark. The type is the one
 			// written, sngl:build's `platform` family.
-			if fromSource {
-				v.Init = nil
-			}
-			bound = true
-		}
-	case ir.BuiltinTargetLanguage:
-		if v := bindBuiltin(c, &c.languageConst, kind, sym); v != nil {
 			if fromSource {
 				v.Init = nil
 			}

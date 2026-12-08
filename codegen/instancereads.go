@@ -79,7 +79,7 @@ func InstanceReads(pkg *ir.Package) []InstanceRead {
 	fns, _, _ := CollectTestFuncs(pkg)
 	for _, fn := range fns {
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			if r, ok := instanceRead(n, runtime); ok && !seen[InstanceReadMethod(r)] {
+			if r, ok := instanceRead(pkg, n, runtime); ok && !seen[InstanceReadMethod(r)] {
 				seen[InstanceReadMethod(r)] = true
 				out = append(out, r)
 			}
@@ -96,17 +96,17 @@ func InstanceReads(pkg *ir.Package) []InstanceRead {
 func runtimeInstances(pkg *ir.Package) map[string]*ir.Component {
 	out := map[string]*ir.Component{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if ni, ok := n.(*ir.NodeInst); ok && ni.ID != "" && ni.Component != nil && ni.Component.RuntimeInstance {
-			out[ni.ID] = ni.Component
+		if ni, ok := n.(*ir.NodeInst); ok && ni.ID != "" && ni.Component.In(pkg) != nil && ir.RuntimeInstance(pkg, ni.Component.In(pkg)) {
+			out[ni.ID] = ni.Component.In(pkg)
 			return nil
 		}
 		c, ok := n.(*ir.Call)
-		if !ok || !isLowerIntrinsic(c, ir.NodeOpComponentRoot) || len(c.Args) == 0 {
+		if !ok || !isLowerIntrinsic(pkg, c, ir.NodeOpComponentRoot) || len(c.Args) == 0 {
 			return nil
 		}
 		id := IdentBareName(c.Args[0].Value)
 		if t := c.Args[0].Value.ExprType(); id != "" && t != nil && t.Kind == ir.TypeComponent {
-			if comp, ok := t.Decl.(*ir.Component); ok && comp.RuntimeInstance {
+			if comp, ok := t.Decl.In(pkg).(*ir.Component); ok && ir.RuntimeInstance(pkg, comp) {
 				out[id] = comp
 			}
 		}
@@ -117,7 +117,7 @@ func runtimeInstances(pkg *ir.Package) map[string]*ir.Component {
 
 // instanceRead reads n as a member read or call through an instance in
 // runtime.
-func instanceRead(n ir.Node, runtime map[string]*ir.Component) (InstanceRead, bool) {
+func instanceRead(pkg *ir.Package, n ir.Node, runtime map[string]*ir.Component) (InstanceRead, bool) {
 	var operand ir.Expr
 	member := ""
 	var fn *ir.Func
@@ -125,11 +125,11 @@ func instanceRead(n ir.Node, runtime map[string]*ir.Component) (InstanceRead, bo
 	case *ir.Select:
 		operand, member = x.Operand, x.Field
 	case *ir.Call:
-		if x.Func == nil || x.Event != "" {
+		if x.Func.In(pkg) == nil || x.Event != "" {
 			return InstanceRead{}, false
 		}
-		operand, member, fn = x.Receiver, x.Func.Name, x.Func
-		if operand == nil && len(x.Args) > 0 && len(x.Func.Params) > 0 && x.Func.Params[0].Receiver {
+		operand, member, fn = x.Receiver, x.Func.In(pkg).Name, x.Func.In(pkg)
+		if operand == nil && len(x.Args) > 0 && len(x.Func.In(pkg).Params) > 0 && x.Func.In(pkg).Params[0].Receiver {
 			operand = x.Args[0].Value
 		}
 	default:
@@ -190,7 +190,7 @@ func LowerInstanceReads(stmts []ir.Stmt, pkg *ir.Package) []ir.Stmt {
 	out := ir.CloneStmtsSharingDecls(stmts)
 	var visit func(ir.Node) (ir.Node, error)
 	visit = func(n ir.Node) (ir.Node, error) {
-		r, ok := instanceRead(n, runtime)
+		r, ok := instanceRead(pkg, n, runtime)
 		if !ok {
 			return n, nil
 		}
@@ -214,7 +214,7 @@ func LowerInstanceReads(stmts []ir.Stmt, pkg *ir.Package) []ir.Stmt {
 		call := &ir.Call{
 			Type:     r.Type(),
 			Receiver: instanceBase(operand),
-			Func:     &ir.Func{Name: InstanceReadMethod(r), Return: r.Type()},
+			Func:     ir.RefTo(&ir.Func{Name: InstanceReadMethod(r), Return: r.Type()}),
 			Args:     args,
 		}
 		// An argument reads through an instance too: `label(n)` answered for
@@ -245,7 +245,7 @@ func instanceBase(e ir.Expr) ir.Expr {
 
 // SlotCreatedIDs is each id of present whose node a slot render of comp
 // creates.
-func SlotCreatedIDs(comp *ir.Component, present map[string]bool) map[string]bool {
+func SlotCreatedIDs(pkg *ir.Package, comp *ir.Component, present map[string]bool) map[string]bool {
 	out := map[string]bool{}
 	for _, fn := range comp.Funcs {
 		if fn == nil || !fn.Lowered.SlotRender {
@@ -253,7 +253,7 @@ func SlotCreatedIDs(comp *ir.Component, present map[string]bool) map[string]bool
 		}
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
 			if lv, ok := n.(*ir.LocalVar); ok && present[lv.Name] {
-				if c, ok := lv.Init.(*ir.Call); ok && c.Func != nil && c.Func.Intrinsic == ir.NodeOpCreateNode {
+				if c, ok := lv.Init.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == ir.NodeOpCreateNode {
 					out[lv.Name] = true
 				}
 			}
@@ -265,11 +265,11 @@ func SlotCreatedIDs(comp *ir.Component, present map[string]bool) map[string]bool
 
 // CreatedIDs is each id a node op in root creates its node under: what a
 // scope emitted as code holds as locals of its own.
-func CreatedIDs(root any) map[string]bool {
+func CreatedIDs(pkg *ir.Package, root any) map[string]bool {
 	out := map[string]bool{}
 	_ = ir.Walk(root, func(n ir.Node) error {
 		if lv, ok := n.(*ir.LocalVar); ok {
-			if c, ok := lv.Init.(*ir.Call); ok && c.Func != nil && c.Func.Intrinsic == ir.NodeOpCreateNode {
+			if c, ok := lv.Init.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == ir.NodeOpCreateNode {
 				out[lv.Name] = true
 			}
 		}

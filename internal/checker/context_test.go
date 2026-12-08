@@ -122,19 +122,19 @@ func checkSrc(t *testing.T, src string) []ir.Diagnostic {
 func TestContextNonConstDefaultAccepted(t *testing.T) {
 	errs := checkSrc(t, `
 var x = 1
-context #foo(x)
-window #home(title="t") { text(value="") }
+component var foo = x
+app(title="t") { text(value="") }
 `)
 	if len(errs) != 0 {
 		t.Fatalf("expected non-const default to be accepted, got: %v", errs)
 	}
 }
 
-// TestContextNoArgsRejected verifies that `context #foo()` with zero args is rejected.
+// TestContextNoArgsRejected verifies that `component var foo` with zero args is rejected.
 func TestContextNoArgsRejected(t *testing.T) {
 	errs := checkSrc(t, `
-context #foo()
-window #home(title="t") { text(value="") }
+component var foo
+app(title="t") { text(value="") }
 `)
 	if len(errs) == 0 {
 		t.Fatal("expected error for zero-arg context, got none")
@@ -145,9 +145,9 @@ window #home(title="t") { text(value="") }
 // the same name produces a duplicate-declaration error.
 func TestContextDuplicateNameRejected(t *testing.T) {
 	errs := checkSrc(t, `
-context #foo("a")
-context #foo("b")
-window #home(title="t") { text(value="") }
+component var foo = "a"
+component var foo = "b"
+app(title="t") { text(value="") }
 `)
 	if len(errs) == 0 {
 		t.Fatal("expected duplicate-declaration error, got none")
@@ -172,8 +172,8 @@ func TestContextProviderBasic(t *testing.T) {
 	if prov == nil {
 		t.Fatalf("no ContextProvider found in window body; got: %v", stmtTypes(win.Children))
 	}
-	if prov.Ref == nil || prov.Ref.Name != "theme" {
-		t.Errorf("Ref = %+v, want context named \"theme\"", prov.Ref)
+	if prov.Ref.In(pkg) == nil || prov.Ref.In(pkg).Name != "theme" {
+		t.Errorf("Ref = %+v, want context named \"theme\"", prov.Ref.In(pkg))
 	}
 	if prov.Value == nil {
 		t.Errorf("Value is nil")
@@ -216,8 +216,8 @@ func TestContextConsumerBasic(t *testing.T) {
 	if found == nil {
 		t.Fatalf("no ContextRead found in Toolbar.Body")
 	}
-	if found.Ref == nil || found.Ref.Name != "theme" {
-		t.Errorf("Ref = %+v, want context theme", found.Ref)
+	if found.Ref.In(pkg) == nil || found.Ref.In(pkg).Name != "theme" {
+		t.Errorf("Ref = %+v, want context theme", found.Ref.In(pkg))
 	}
 	if found.Typ == nil || found.Typ.Kind != ir.TypeString {
 		t.Errorf("Typ = %v, want string", found.Typ)
@@ -227,8 +227,8 @@ func TestContextConsumerBasic(t *testing.T) {
 // TestContextAssignRejected verifies that assigning to a context name is rejected.
 func TestContextAssignRejected(t *testing.T) {
 	errs := checkSrc(t, `
-context #theme("light")
-window #home(title="t") {
+component var theme = "light"
+app(title="t") {
     text(value="x", @click { theme = "dark" })
 }
 `)
@@ -240,8 +240,8 @@ window #home(title="t") {
 // TestContextVarInitRejected verifies that capturing a context into a local var is rejected.
 func TestContextVarInitRejected(t *testing.T) {
 	errs := checkSrc(t, `
-context #theme("light")
-window #home(title="t") {
+component var theme = "light"
+app(title="t") {
     var t = theme
     text(value=t)
 }

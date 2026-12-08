@@ -3,16 +3,13 @@ page writes a non-reactive text only once it folds to a literal, so an unfolded
 `.length` came out as an empty span.
 
 deny out/none/html/index.html `<span>\s*</span>` -- every text folded to its literal
+
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    none {
-        html()
-    }
-}
-
-ui.window(title="t") {
+ui.app(title="t") {
     const greeting = "héllo"
     const xs = [1, 2, 3]
     ui.vbox {

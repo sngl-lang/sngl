@@ -6,16 +6,12 @@ A child's margin reaches fyne in a box that says nothing else.
 
 deny out/go/fyne/model.go `container\.NewVBox\(\)` -- the column holding a margined child is no Fyne box
 
+targets fyne
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    go {
-        fyne
-    }
-}
-
-ui.window {
+ui.app {
     ui.vbox {
         ui.text(value="inset", style={margin=8px})
         ui.text(value="beside it")

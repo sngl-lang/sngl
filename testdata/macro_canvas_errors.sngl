@@ -7,5 +7,5 @@ import "sngl:ui/draw"
 
 component badShape(x float, @click(at int)) draw.shape {} // ERROR(check) "a member of shape raises no events, so it declares none"
 
-window {
+app {
 }

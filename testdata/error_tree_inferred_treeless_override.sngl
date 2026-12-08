@@ -16,6 +16,6 @@ component logger[html.platform] {
     ui.text(value="ovr") // ERROR(check) "component logger takes the family it is placed in, so it may not contain the node component text"
 }
 
-ui.window {
+ui.app {
     logger()
 }

@@ -35,6 +35,6 @@ component main ui.node {
     outer()
 }
 
-ui.window {
+ui.app {
     main
 }

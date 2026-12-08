@@ -4,29 +4,32 @@
 # win32's Go wait loop into it, or refused its `t.assert`, and Go had no
 # implementation of `t.assert`. A helper's failure fails the test calling it.
 
-! sngl test --platform=win32 --language=c app.sngl
+! sngl test --target cwin32 app.sngl
 stdout '--- PASS: /AHelperPasses'
 stdout '--- FAIL: /AHelperFails'
 stdout '2 tests, 1 failures'
 
-! sngl test --platform=win32 --language=go app.sngl
+! sngl test --platform=win32 app.sngl
 stdout '--- PASS: /AHelperPasses'
 stdout '--- FAIL: /AHelperFails'
 stdout '2 tests, 1 failures'
 
 [!gtk4] skip 'gtk4 needs its development libraries to build'
 
-! sngl test --platform=gtk4 --language=c app.sngl
+! sngl test --target cgtk4 app.sngl
 stdout '--- PASS: /AHelperPasses'
 stdout '--- FAIL: /AHelperFails'
 stdout '2 tests, 1 failures'
 
-! sngl test --platform=gtk4 --language=go app.sngl
+! sngl test --platform=gtk4 app.sngl
 stdout '--- PASS: /AHelperPasses'
 stdout '--- FAIL: /AHelperFails'
 stdout '2 tests, 1 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -64,11 +67,27 @@ func testAHelperFails(t test.Test, c counter) {
     atLeast(t, c.hits, 1)
 }
 
-ui.window {
+ui.app {
     counter
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            counter
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            counter
+        }
+    }
+}
 -- testrun/gtk4/c/app.sngl/counter/1 --
-sha256:585235e3b9ac1af60ef34fd1d3007702
+sha256:9beded14148e6a616aa842001d359995
 {
   "results": [
     {
@@ -90,7 +109,7 @@ sha256:585235e3b9ac1af60ef34fd1d3007702
   ]
 }
 -- testrun/gtk4/go/app.sngl/counter/1 --
-sha256:a9be2ef4a8361b2ab4cebe0a6b9b45d4
+sha256:f3d5c27b7a3cf1a95901dc2029a72db2
 {
   "results": [
     {
@@ -112,7 +131,7 @@ sha256:a9be2ef4a8361b2ab4cebe0a6b9b45d4
   ]
 }
 -- testrun/win32/c/app.sngl/counter/1 --
-sha256:f2205a0cec4be98812a23aff2eb72c2b
+sha256:bfa0f0557326b188d0518a5ced064f43
 {
   "results": [
     {
@@ -134,7 +153,7 @@ sha256:f2205a0cec4be98812a23aff2eb72c2b
   ]
 }
 -- testrun/win32/go/app.sngl/counter/1 --
-sha256:9156084d7261163cb9a23076f95909ba
+sha256:fd7fd40facb739281ee7d2cf573fbcf3
 {
   "results": [
     {

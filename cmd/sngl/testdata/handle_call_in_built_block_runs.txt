@@ -12,16 +12,16 @@ stdout '3 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '3 tests, 0 failures'
 
 # The kept handler's writes of the page's state are raised to the page: a
@@ -36,16 +36,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html relays.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go relays.sngl
+sngl test --platform=bubbletea relays.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go relays.sngl
+sngl test --platform=fyne relays.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go relays.sngl
+sngl test --platform=gtk4 relays.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin relays.sngl
+sngl test --platform=android relays.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -135,7 +135,7 @@ func testABoundSpliceReachesItsNode(t test.Test, c bound) {
     t.wait(func() => c.loads == 2, 2000)
 }
 
-ui.window {
+ui.app {
     branch()
 }
 -- relays.sngl --
@@ -179,7 +179,7 @@ func testReadAfterWrite(t test.Test, c branch) {
     t.assert(c.log == [7])
 }
 
-ui.window {
+ui.app {
     branch()
 }
 -- testrun/android/kotlin/app.sngl/bound/1 --
@@ -223,7 +223,7 @@ sha256:971640dab3d543f187819df6fd77d4f0
   ]
 }
 -- testrun/bubbletea/go/app.sngl/bound/1 --
-sha256:89c0bcab09f51043527f7025c17fb3b8
+sha256:aed549da4a2cb982089493852c8f4117
 {
   "results": [
     {
@@ -233,7 +233,7 @@ sha256:89c0bcab09f51043527f7025c17fb3b8
   ]
 }
 -- testrun/bubbletea/go/app.sngl/branch/1 --
-sha256:b6ccf2f257a386f38fce3a82533482e6
+sha256:b45ecbb00aca750ef7871322e36e9160
 {
   "results": [
     {
@@ -243,7 +243,7 @@ sha256:b6ccf2f257a386f38fce3a82533482e6
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panel/1 --
-sha256:ae2d7d75fedd1b2ace3d4ddedcf24821
+sha256:a579daa03031148cfe9aedb96d0ce45f
 {
   "results": [
     {
@@ -253,7 +253,7 @@ sha256:ae2d7d75fedd1b2ace3d4ddedcf24821
   ]
 }
 -- testrun/bubbletea/go/relays.sngl/branch/1 --
-sha256:120de6b8b27f6a6ffbc772b8683d3d9e
+sha256:2d4426c3390672f22bc17a38a03765bc
 {
   "results": [
     {
@@ -303,7 +303,7 @@ sha256:45f923a51062b0a7083bd0ccec96ee9f
   ]
 }
 -- testrun/gtk4/go/app.sngl/bound/1 --
-sha256:97fc975a2776784315342d2abc989426
+sha256:5a617fc8a4c7a5b00b56f889042d49a3
 {
   "results": [
     {
@@ -313,7 +313,7 @@ sha256:97fc975a2776784315342d2abc989426
   ]
 }
 -- testrun/gtk4/go/app.sngl/branch/1 --
-sha256:5ab130b331aa2ebefdaa7db7bb10cea0
+sha256:319cfd628bea93011cfb1fe03bc27841
 {
   "results": [
     {
@@ -323,7 +323,7 @@ sha256:5ab130b331aa2ebefdaa7db7bb10cea0
   ]
 }
 -- testrun/gtk4/go/app.sngl/panel/1 --
-sha256:b50f91b98d97a3277684b1efd7ef2518
+sha256:6dbfba5afbdaf286b5b4b1660f483a1f
 {
   "results": [
     {
@@ -333,7 +333,7 @@ sha256:b50f91b98d97a3277684b1efd7ef2518
   ]
 }
 -- testrun/gtk4/go/relays.sngl/branch/1 --
-sha256:ec16f116ade0ece517ad3df07fe6c772
+sha256:5487eafa5a3213c317ac0a25d9610e27
 {
   "results": [
     {

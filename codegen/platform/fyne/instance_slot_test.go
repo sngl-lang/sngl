@@ -20,7 +20,7 @@ component card(name = "") node {
     }
 }
 
-window {
+app {
     var items list[string] = ["a", "b"]
     for var it = items {
         card(name=it)

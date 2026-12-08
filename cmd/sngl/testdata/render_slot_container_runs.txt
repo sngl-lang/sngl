@@ -43,7 +43,7 @@ func testFlip(t Test, c main) {
     t.assert(c.on)
 }
 
-window {
+app {
     main
 }
 -- stack.sngl --
@@ -68,7 +68,7 @@ func testMore(t Test, c main) {
     t.assert(c.items.length == 2)
 }
 
-window {
+app {
     main
 }
 -- testrun/fyne/go/scroll.sngl/main/1 --
@@ -82,7 +82,7 @@ sha256:e6dd44ee561ea90f00757dd4aa30d6b5
   ]
 }
 -- testrun/gtk4/go/scroll.sngl/main/1 --
-sha256:7812907052e54f147d55562cd795e302
+sha256:d9cae506b59095e2688185b1082939d7
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:7812907052e54f147d55562cd795e302
   ]
 }
 -- testrun/gtk4/go/stack.sngl/main/1 --
-sha256:cf2cc5ce76cda1032260615f5b62d180
+sha256:41c3bf905d961645f4a97a1b8db9f1a1
 {
   "results": [
     {

@@ -10,16 +10,16 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html focus.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go focus.sngl
+sngl test --platform=bubbletea focus.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go focus.sngl
+sngl test --platform=fyne focus.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go focus.sngl
+sngl test --platform=gtk4 focus.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin focus.sngl
+sngl test --platform=android focus.sngl
 stdout 'ok   2 tests, 0 failures'
 
 sngl test --platform=none built.sngl
@@ -28,16 +28,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html built.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go built.sngl
+sngl test --platform=bubbletea built.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go built.sngl
+sngl test --platform=fyne built.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go built.sngl
+sngl test --platform=gtk4 built.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin built.sngl
+sngl test --platform=android built.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- focus.sngl --
@@ -136,7 +136,7 @@ sha256:20cf0a50c075567d63056b2e656daa30
   ]
 }
 -- testrun/bubbletea/go/focus.sngl/panel/1 --
-sha256:8e1e253a109d23d077b6cf56627fc891
+sha256:e92a8e0eba6c647a79666cae206fed6d
 {
   "results": [
     {
@@ -176,7 +176,7 @@ sha256:c2d2cdbb22af981c383de6017b42dcd8
   ]
 }
 -- testrun/gtk4/go/built.sngl/_/1 --
-sha256:3993392929784fffe8232191f224edb4
+sha256:359e16a05b6b74b8406778cec6d597bf
 {
   "results": [
     {
@@ -186,7 +186,7 @@ sha256:3993392929784fffe8232191f224edb4
   ]
 }
 -- testrun/gtk4/go/focus.sngl/_/1 --
-sha256:3993392929784fffe8232191f224edb4
+sha256:359e16a05b6b74b8406778cec6d597bf
 {
   "results": [
     {
@@ -196,7 +196,7 @@ sha256:3993392929784fffe8232191f224edb4
   ]
 }
 -- testrun/gtk4/go/focus.sngl/panel/1 --
-sha256:73d6a72986c3b0818a8eb16e75888614
+sha256:ef28d1222fa7c4c38acf686b2ce71166
 {
   "results": [
     {

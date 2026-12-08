@@ -182,8 +182,8 @@ func TestSetOptionField(t *testing.T) {
 // as, not as a literal: lib/builtin/bool.sngl says `true = 0 == 0`, because the
 // language has no bool literal to declare it with, and a library const's
 // initializer is never folded — the optimizer walks a program's body and that
-// declaration is not in one. Before this was handled, `html(minify=true)` in an
-// output block failed every build with "option \"minify\": unsupported
+// declaration is not in one. Before this was handled, a `minify=true` written
+// in source failed every build with "option \"minify\": unsupported
 // expression *ir.Binary", while the same value via `--opt minify=true` worked,
 // because the CLI path parses the string itself.
 func TestApplyOptions_BoolConstFromComparison(t *testing.T) {
@@ -201,8 +201,8 @@ func TestApplyOptions_BoolConstFromComparison(t *testing.T) {
 			Right: &ir.Literal{Type: ir.TypInt, Value: "0"}},
 	}
 	opts := &ir.StructLit{Fields: []ir.FieldInit{
-		{Name: "minify", Value: &ir.Ident{Name: "true", Sym: yes}},
-		{Name: "quiet", Value: &ir.Ident{Name: "false", Sym: no}},
+		{Name: "minify", Value: &ir.Ident{Name: "true", Sym: ir.SymRef(yes)}},
+		{Name: "quiet", Value: &ir.Ident{Name: "false", Sym: ir.SymRef(no)}},
 	}}
 	var c cfg
 	if err := ApplyOptions(&c, opts); err != nil {
@@ -241,7 +241,7 @@ func TestOptionFieldResolvesAConstValue(t *testing.T) {
 			Right: &ir.Literal{Type: ir.TypInt, Value: "0"}},
 	}
 	opts := &ir.StructLit{Fields: []ir.FieldInit{
-		{Name: "test", Value: &ir.Ident{Name: "true", Sym: yes}},
+		{Name: "test", Value: &ir.Ident{Name: "true", Sym: ir.SymRef(yes)}},
 	}}
 	if !OptionBool(opts, "test") {
 		t.Error("OptionBool did not see the const value")

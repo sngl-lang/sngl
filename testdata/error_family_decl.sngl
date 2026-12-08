@@ -30,6 +30,6 @@ component block build.family
 
 component para() block {}
 
-ui.window {
+ui.app {
     block() // ERROR(check) "block is a family, which is named in a return position or a slot and never placed in a tree"
 }

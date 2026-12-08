@@ -5,6 +5,6 @@ component main node {
     w.Counter(label="Clicks")
 }
 
-window {
+app {
     main
 }

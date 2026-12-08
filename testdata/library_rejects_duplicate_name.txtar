@@ -1,0 +1,13 @@
+A library package is a package: two declarations of one name are an error in
+a `sngl:` package for the reason they are in a program. The library binder
+reported only its own "stdlib declares X twice", and only for a scope
+collision.
+
+error dup.sngl:3 "\"Dup\" redeclared"
+
+-- app.sngl --
+import stub "sngl:stub"
+-- sngl/stub/dup.sngl --
+struct Dup {}
+
+struct Dup {}

@@ -26,7 +26,7 @@ type capture struct {
 // *Var or *Param not declared inside body's params. Mutability is set when
 // the body contains an Assign whose Target chain bottoms out at the same Sym.
 // Returned slice is in first-occurrence order (stable across runs).
-func analyzeCaptures(body []ir.Stmt, params []*ir.Param) []capture {
+func analyzeCaptures(pkg *ir.Package, body []ir.Stmt, params []*ir.Param) []capture {
 	paramSet := make(map[ir.Symbol]bool, len(params))
 	for _, p := range params {
 		paramSet[p] = true
@@ -85,7 +85,7 @@ func analyzeCaptures(body []ir.Stmt, params []*ir.Param) []capture {
 		case nil:
 			return
 		case *ir.Ident:
-			addRead(x.Sym)
+			addRead(x.Sym.In(pkg))
 		case *ir.Binary:
 			walkExpr(x.Left)
 			walkExpr(x.Right)
@@ -108,8 +108,8 @@ func analyzeCaptures(body []ir.Stmt, params []*ir.Param) []capture {
 			// handle through the closure's state, where the inliner never
 			// looked, and the closure held a node no scope declared.
 			h, asArg := (*ir.Var)(nil), false
-			if x.Func != nil {
-				h, asArg = handleReceiver(x)
+			if x.Func.In(pkg) != nil {
+				h, asArg = handleReceiver(pkg, x)
 			}
 			if h == nil || asArg {
 				walkExpr(x.Receiver)
@@ -175,7 +175,7 @@ func analyzeCaptures(body []ir.Stmt, params []*ir.Param) []capture {
 		for {
 			switch x := e.(type) {
 			case *ir.Ident:
-				return x.Sym
+				return x.Sym.In(pkg)
 			case *ir.Select:
 				e = x.Operand
 			case *ir.Index:
@@ -524,7 +524,7 @@ type scopeFrame struct {
 // + caps StructDef and returns the *ir.Closure that replaces the original
 // lambda expression.
 func (l *lifter) Lift(body []ir.Stmt, params []*ir.Param, ret *ir.Type, src *ast.LambdaExpr) *ir.Closure {
-	caps := analyzeCaptures(body, params)
+	caps := analyzeCaptures(l.pkg, body, params)
 	// A var something else writes is held by reference too: the closure
 	// reads what the write gives it, as a closure does on a language with
 	// closures of its own. A record's prop cell its setter writes is one.
@@ -554,7 +554,7 @@ func (l *lifter) Lift(body []ir.Stmt, params []*ir.Param, ret *ir.Type, src *ast
 	}
 	l.pkg.Structs = append(l.pkg.Structs, capsDef)
 
-	capsType := &ir.Type{Kind: ir.TypeStruct, Decl: capsDef}
+	capsType := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(capsDef)}
 
 	// Synthesize the state Param.
 	stateParam := &ir.Param{Name: "state", Type: capsType}
@@ -578,7 +578,7 @@ func (l *lifter) Lift(body []ir.Stmt, params []*ir.Param, ret *ir.Type, src *ast
 			fieldType = ir.RefOf(c.Sym.SymType())
 		}
 		sel := &ir.Select{
-			Operand: &ir.Ident{Name: "state", Sym: stateParam, Type: capsType},
+			Operand: &ir.Ident{Name: "state", Sym: ir.SymRef(stateParam), Type: capsType},
 			Field:   c.Sym.SymName(),
 			Type:    fieldType,
 		}
@@ -599,7 +599,7 @@ func (l *lifter) Lift(body []ir.Stmt, params []*ir.Param, ret *ir.Type, src *ast
 	l.pkg.Funcs = append(l.pkg.Funcs, lifted)
 
 	// Build the State StructLit at the original lambda position.
-	state := &ir.StructLit{Type: capsType, Def: capsDef}
+	state := &ir.StructLit{Type: capsType, Def: ir.RefTo(capsDef)}
 	for _, c := range caps {
 		var fieldValue ir.Expr
 		// If an enclosing frame already aliases this Sym, re-use its access
@@ -608,7 +608,7 @@ func (l *lifter) Lift(body []ir.Stmt, params []*ir.Param, ret *ir.Type, src *ast
 		if outer := l.outerCaptureAccess(c.Sym); outer != nil {
 			fieldValue = cloneExpr(outer)
 		} else {
-			ident := &ir.Ident{Name: c.Sym.SymName(), Sym: c.Sym, Type: c.Sym.SymType()}
+			ident := &ir.Ident{Name: c.Sym.SymName(), Sym: ir.RefTo(c.Sym), Type: c.Sym.SymType()}
 			if c.Mutable {
 				if v, ok := c.Sym.(*ir.Var); ok {
 					if l.pkg.AddressedVars == nil {
@@ -647,7 +647,7 @@ func (l *lifter) Lift(body []ir.Stmt, params []*ir.Param, ret *ir.Type, src *ast
 	return &ir.Closure{
 		AST:   src,
 		Type:  &ir.Type{Kind: ir.TypeFunc, Sig: userSig},
-		Func:  lifted,
+		Func:  ir.RefTo(lifted),
 		State: state,
 	}
 }
@@ -760,14 +760,14 @@ func (l *lifter) rewriteExpr(e ir.Expr, captureField map[ir.Symbol]ir.Expr, capt
 	case nil:
 		return nil
 	case *ir.Ident:
-		if x.Sym != nil {
-			if access, ok := captureField[x.Sym]; ok {
+		if x.Sym.In(l.pkg) != nil {
+			if access, ok := captureField[x.Sym.In(l.pkg)]; ok {
 				cloned := cloneExpr(access)
-				if captureMutable[x.Sym] {
+				if captureMutable[x.Sym.In(l.pkg)] {
 					cloned = &ir.Unary{
 						Op:      ast.UnaryDeref,
 						Operand: cloned,
-						Type:    x.Sym.SymType(),
+						Type:    x.Sym.In(l.pkg).SymType(),
 					}
 				}
 				return cloned

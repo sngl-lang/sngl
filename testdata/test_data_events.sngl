@@ -22,6 +22,6 @@ func testUpdateReportsTheWrite(t Test, c main) {
     t.assert(c.count == 1)
 }
 
-window {
+app {
     main
 }

@@ -13,7 +13,7 @@ var count = 0
 
 var label = "clicks"
 
-window {
+app {
     vbox {
         text(value="{label}: {count}")
         button #inc(text="+", @click { count = count + 1 })

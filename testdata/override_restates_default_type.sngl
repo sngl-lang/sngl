@@ -26,6 +26,6 @@ func testTheOverrideRestatesTheType(t test.Test, c main) {
     t.assert(c.t.pad.size == 3)
 }
 
-ui.window {
+ui.app {
     main
 }

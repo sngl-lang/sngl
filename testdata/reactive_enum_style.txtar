@@ -27,20 +27,13 @@ deny out/go/bubbletea/model.go `\* m\.n[,}]` -- an int scales a float64 base onl
 deny out/kotlin/android/MainScreen.kt `Measurement\(px = [0-9.]+\)\)\.(dp|sp)` -- a measurement reaches .dp and .sp as its magnitude
 deny out/kotlin/android/MainScreen.kt `\bFontWeight\.[A-Z]+\b` -- a member maps to Compose's own value, never spelled as SNGL's
 
+targets bubbletea android
+
 -- app.sngl --
 import ui "sngl:ui"
 import markup "sngl:ui/markup"
 
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-}
-
-ui.window #home(title="style") {
+ui.app(title="style") {
     var on = false
     var n = 1
 
@@ -222,44 +215,34 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func SpaceOf(m__r0 *Measurement, across bool) int {
-	var __lt3 float64
-	if across {
-		__lt3 = 8.0
-	} else {
-		__lt3 = 16.0
-	}
-	return int(((PxOf(m__r0) / __lt3) + 0.5))
-}
-
 func SeedOf(s Style) SpanStyle {
-	var __lt4 color.NRGBA
+	var __lt0 color.NRGBA
 	if s.Color == nil {
-		__lt4 = color.NRGBA{}
+		__lt0 = color.NRGBA{}
 	} else {
-		__lt4 = (*(s.Color))
+		__lt0 = (*(s.Color))
 	}
-	var __lt5 string
+	var __lt1 string
 	switch s.FontWeight {
 	case "bold", "bolder":
-		__lt5 = "bold"
+		__lt1 = "bold"
 	case "lighter":
-		__lt5 = "lighter"
+		__lt1 = "lighter"
 	case "normal":
-		__lt5 = "normal"
+		__lt1 = "normal"
 	default:
-		__lt5 = "inherit"
+		__lt1 = "inherit"
 	}
-	var __lt6 string
+	var __lt2 string
 	switch s.FontStyle {
 	case "italic", "oblique":
-		__lt6 = "italic"
+		__lt2 = "italic"
 	case "normal":
-		__lt6 = "normal"
+		__lt2 = "normal"
 	default:
-		__lt6 = "inherit"
+		__lt2 = "inherit"
 	}
-	return SpanStyle{Color: __lt4, FontSize: Measurement{Px: 0}, FontWeight: __lt5, FontStyle: __lt6}
+	return SpanStyle{Color: __lt0, FontSize: Measurement{Px: 0}, FontWeight: __lt1, FontStyle: __lt2}
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -285,28 +268,154 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		l = l.Italic(true)
 	}
 	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		l = l.AlignHorizontal(AlignOf(s.TextAlign))
+		var __lt0 lipgloss.Position
+		switch s.TextAlign {
+		case "center":
+			__lt0 = lipgloss.Center
+		case "right":
+			__lt0 = lipgloss.Right
+		default:
+			__lt0 = lipgloss.Left
+		}
+		l = l.AlignHorizontal(__lt0)
 	}
-	var __lt7 bool
+	var __lt2 bool
 	if s.BorderWidth != nil {
-		__lt7 = (PxOf(s.BorderWidth) > 0.0)
+		var __lt1 float64
+		if s.BorderWidth == nil {
+			__lt1 = 0.0
+		} else {
+			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
+		}
+		__lt2 = (__lt1 > 0.0)
 	} else {
-		__lt7 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
+		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
 	}
-	if __lt7 {
-		l = l.Border(BorderOf(s))
+	if __lt2 {
+		var __lt3 lipgloss.Border
+		switch s.BorderStyle {
+		case "double":
+			__lt3 = lipgloss.DoubleBorder()
+		case "dashed", "dotted":
+			__lt3 = tui.DashedBorder()
+		default:
+			var __lt4 lipgloss.Border
+			if s.BorderRadius != nil {
+				__lt4 = lipgloss.RoundedBorder()
+			} else {
+				__lt4 = lipgloss.NormalBorder()
+			}
+			__lt3 = __lt4
+		}
+		l = l.Border(__lt3)
 		if s.BorderColor != nil {
 			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
-	l = l.MarginTop(Side(s.Margin, s.MarginY, s.MarginTop, false))
-	l = l.MarginRight(Side(s.Margin, s.MarginX, s.MarginRight, true))
-	l = l.MarginBottom(Side(s.Margin, s.MarginY, s.MarginBottom, false))
-	l = l.MarginLeft(Side(s.Margin, s.MarginX, s.MarginLeft, true))
-	l = l.PaddingTop(Side(s.Padding, s.PaddingY, s.PaddingTop, false))
-	l = l.PaddingRight(Side(s.Padding, s.PaddingX, s.PaddingRight, true))
-	l = l.PaddingBottom(Side(s.Padding, s.PaddingY, s.PaddingBottom, false))
-	l = l.PaddingLeft(Side(s.Padding, s.PaddingX, s.PaddingLeft, true))
+	var __lt6 *Measurement
+	if s.MarginTop != nil {
+		__lt6 = s.MarginTop
+	} else {
+		var __lt5 *Measurement
+		if s.MarginY != nil {
+			__lt5 = s.MarginY
+		} else {
+			__lt5 = s.Margin
+		}
+		__lt6 = __lt5
+	}
+	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
+	var __lt8 *Measurement
+	if s.MarginRight != nil {
+		__lt8 = s.MarginRight
+	} else {
+		var __lt7 *Measurement
+		if s.MarginX != nil {
+			__lt7 = s.MarginX
+		} else {
+			__lt7 = s.Margin
+		}
+		__lt8 = __lt7
+	}
+	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
+	var __lt10 *Measurement
+	if s.MarginBottom != nil {
+		__lt10 = s.MarginBottom
+	} else {
+		var __lt9 *Measurement
+		if s.MarginY != nil {
+			__lt9 = s.MarginY
+		} else {
+			__lt9 = s.Margin
+		}
+		__lt10 = __lt9
+	}
+	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
+	var __lt12 *Measurement
+	if s.MarginLeft != nil {
+		__lt12 = s.MarginLeft
+	} else {
+		var __lt11 *Measurement
+		if s.MarginX != nil {
+			__lt11 = s.MarginX
+		} else {
+			__lt11 = s.Margin
+		}
+		__lt12 = __lt11
+	}
+	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
+	var __lt14 *Measurement
+	if s.PaddingTop != nil {
+		__lt14 = s.PaddingTop
+	} else {
+		var __lt13 *Measurement
+		if s.PaddingY != nil {
+			__lt13 = s.PaddingY
+		} else {
+			__lt13 = s.Padding
+		}
+		__lt14 = __lt13
+	}
+	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
+	var __lt16 *Measurement
+	if s.PaddingRight != nil {
+		__lt16 = s.PaddingRight
+	} else {
+		var __lt15 *Measurement
+		if s.PaddingX != nil {
+			__lt15 = s.PaddingX
+		} else {
+			__lt15 = s.Padding
+		}
+		__lt16 = __lt15
+	}
+	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
+	var __lt18 *Measurement
+	if s.PaddingBottom != nil {
+		__lt18 = s.PaddingBottom
+	} else {
+		var __lt17 *Measurement
+		if s.PaddingY != nil {
+			__lt17 = s.PaddingY
+		} else {
+			__lt17 = s.Padding
+		}
+		__lt18 = __lt17
+	}
+	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
+	var __lt20 *Measurement
+	if s.PaddingLeft != nil {
+		__lt20 = s.PaddingLeft
+	} else {
+		var __lt19 *Measurement
+		if s.PaddingX != nil {
+			__lt19 = s.PaddingX
+		} else {
+			__lt19 = s.Padding
+		}
+		__lt20 = __lt19
+	}
+	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
 	if s.Width != nil {
 		l = l.Width(CellsOf(s.Width))
 	}
@@ -317,111 +426,75 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		l = l.MaxWidth(CellsOf(s.MaxWidth))
 	}
 	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt8 int
+		var __lt21 int
 		if s.MaxLines == nil {
-			__lt8 = 0
+			__lt21 = 0
 		} else {
-			__lt8 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
+			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
 		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt8))
+		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
 	}
 	return l
 }
 
-func PxOf(m__r1 *Measurement) float64 {
-	var __lt10 float64
-	if m__r1 == nil {
-		__lt10 = 0.0
+func PxOf(m__l0 *Measurement) float64 {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
 	} else {
-		__lt10 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
-	return __lt10
+	return __lt0
 }
 
-func AlignOf(a string) lipgloss.Position {
-	var __lt11 lipgloss.Position
-	switch a {
-	case "center":
-		__lt11 = lipgloss.Center
-	case "right":
-		__lt11 = lipgloss.Right
-	default:
-		__lt11 = lipgloss.Left
-	}
-	return __lt11
-}
-
-func BorderOf(s Style) lipgloss.Border {
-	var __lt12 lipgloss.Border
-	switch s.BorderStyle {
-	case "double":
-		__lt12 = lipgloss.DoubleBorder()
-	case "dashed", "dotted":
-		__lt12 = tui.DashedBorder()
-	default:
-		var __lt13 lipgloss.Border
-		if s.BorderRadius != nil {
-			__lt13 = lipgloss.RoundedBorder()
-		} else {
-			__lt13 = lipgloss.NormalBorder()
-		}
-		__lt12 = __lt13
-	}
-	return __lt12
-}
-
-func Side(all *Measurement, axis *Measurement, own *Measurement, across bool) int {
-	var __lt15 *Measurement
-	if own != nil {
-		__lt15 = own
+func CellsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
 	} else {
-		var __lt14 *Measurement
-		if axis != nil {
-			__lt14 = axis
-		} else {
-			__lt14 = all
-		}
-		__lt15 = __lt14
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
-	return SpaceOf(__lt15, across)
-}
-
-func CellsOf(m__r2 *Measurement) int {
-	var px float64 = PxOf(m__r2)
-	var __lt16 int
+	var px float64 = __lt0
+	var __lt1 int
 	if px <= 0.0 {
-		__lt16 = 0
+		__lt1 = 0
 	} else {
-		__lt16 = max(1, (int(px) / 8))
+		__lt1 = max(1, (int(px) / 8))
 	}
-	return __lt16
+	return __lt1
 }
 
-func RowsOf(m__r3 *Measurement) int {
-	var px float64 = PxOf(m__r3)
-	var __lt17 int
+func RowsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
+	} else {
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
+	}
+	var px float64 = __lt0
+	var __lt1 int
 	if px <= 0.0 {
-		__lt17 = 0
+		__lt1 = 0
 	} else {
-		__lt17 = max(1, (int(px) / 16))
+		__lt1 = max(1, (int(px) / 16))
 	}
-	return __lt17
+	return __lt1
 }
 
-func LineCap(height__r0 int, lines int) int {
-	var __lt19 int
-	if height__r0 == 0 {
-		__lt19 = lines
+func LineCap(height__l0 int, lines int) int {
+	var __lt1 int
+	if height__l0 == 0 {
+		__lt1 = lines
 	} else {
-		var __lt18 int
+		var __lt0 int
 		if lines == 0 {
-			__lt18 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt18 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
-		__lt19 = __lt18
+		__lt1 = __lt0
 	}
-	return __lt19
+	return __lt1
 }
 
 func (m *Model) __focusNext() {
@@ -554,31 +627,31 @@ func (m Model) View() tea.View {
 		content_0 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), content_0Focused), tui.Avail(m.width), content_0Text).Render(content_0Text)
 		content_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, content_0)
 		contentChildren = append(contentChildren, content_0)
-		var __lt20 string
+		var __lt0 string
 		if m.on {
-			__lt20 = "bold"
+			__lt0 = "bold"
 		} else {
-			__lt20 = "normal"
+			__lt0 = "normal"
 		}
 		var content_3 string
 		content_3Text := fmt.Sprint("weight")
-		content_3 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt20, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_3Text).Render(content_3Text)
+		content_3 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: __lt0, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_3Text).Render(content_3Text)
 		contentChildren = append(contentChildren, content_3)
-		var __lt21 string
+		var __lt1 string
 		if m.on {
-			__lt21 = "italic"
+			__lt1 = "italic"
 		} else {
-			__lt21 = "normal"
+			__lt1 = "normal"
 		}
-		var __lt22 string
+		var __lt2 string
 		if m.on {
-			__lt22 = "center"
+			__lt2 = "center"
 		} else {
-			__lt22 = "right"
+			__lt2 = "right"
 		}
 		var content_8 string
 		content_8Text := fmt.Sprint("slant")
-		content_8 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: __lt21, TextAlign: __lt22, WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_8Text).Render(content_8Text)
+		content_8 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: __lt1, TextAlign: __lt2, WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_8Text).Render(content_8Text)
 		contentChildren = append(contentChildren, content_8)
 		var content_9 string
 		content_9Text := fmt.Sprint("still")
@@ -592,144 +665,144 @@ func (m Model) View() tea.View {
 		content_11Text := fmt.Sprint("justified")
 		content_11 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "justify", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_11Text).Render(content_11Text)
 		contentChildren = append(contentChildren, content_11)
-		var __lt24 string
+		var __lt4 string
 		if m.on {
-			__lt24 = "center"
+			__lt4 = "center"
 		} else {
-			var __lt23 string
+			var __lt3 string
 			if m.n > 2 {
-				__lt23 = "left"
+				__lt3 = "left"
 			} else {
-				__lt23 = "right"
+				__lt3 = "right"
 			}
-			__lt24 = __lt23
+			__lt4 = __lt3
 		}
 		var content_14 string
 		content_14Text := fmt.Sprint("nested")
-		content_14 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: __lt24, WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_14Text).Render(content_14Text)
+		content_14 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: __lt4, WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_14Text).Render(content_14Text)
 		contentChildren = append(contentChildren, content_14)
-		var __lt25 Measurement
+		var __lt5 Measurement
 		if m.on {
-			__lt25 = Measurement{Px: 20}
+			__lt5 = Measurement{Px: 20}
 		} else {
-			__lt25 = Measurement{Px: 10}
+			__lt5 = Measurement{Px: 10}
 		}
 		var content_17 string
 		content_17Text := fmt.Sprint("grown")
-		content_17 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(Measurement{Px: __lt25.Px * 2, Em: __lt25.Em * 2, Rem: __lt25.Rem * 2}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_17Text).Render(content_17Text)
+		content_17 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(Measurement{Px: __lt5.Px * 2, Em: __lt5.Em * 2, Rem: __lt5.Rem * 2}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_17Text).Render(content_17Text)
 		contentChildren = append(contentChildren, content_17)
-		var __lt26 Measurement
+		var __lt6 Measurement
 		if m.on {
-			__lt26 = Measurement{Px: 16}
+			__lt6 = Measurement{Px: 16}
 		} else {
-			__lt26 = Measurement{Px: 8}
+			__lt6 = Measurement{Px: 8}
 		}
-		var __lt27 Measurement
+		var __lt7 Measurement
 		if m.on {
-			__lt27 = Measurement{Px: 160}
+			__lt7 = Measurement{Px: 160}
 		} else {
-			__lt27 = Measurement{Px: 80}
+			__lt7 = Measurement{Px: 80}
 		}
-		var __lt28 Measurement
+		var __lt8 Measurement
 		if m.on {
-			__lt28 = Measurement{Px: 20}
+			__lt8 = Measurement{Px: 20}
 		} else {
-			__lt28 = Measurement{Px: 12}
+			__lt8 = Measurement{Px: 12}
 		}
-		var __lt29 float64
+		var __lt9 float64
 		if m.on {
-			__lt29 = 0.5
+			__lt9 = 0.5
 		} else {
-			__lt29 = 1.0
+			__lt9 = 1.0
 		}
-		var __lt30 Measurement
+		var __lt10 Measurement
 		if m.on {
-			__lt30 = Measurement{Px: 1}
+			__lt10 = Measurement{Px: 1}
 		} else {
-			__lt30 = Measurement{Px: 0}
+			__lt10 = Measurement{Px: 0}
 		}
-		var __lt31 color.NRGBA
+		var __lt11 color.NRGBA
 		if m.on {
-			__lt31 = color.NRGBA{R: 255, A: 255}
+			__lt11 = color.NRGBA{R: 255, A: 255}
 		} else {
-			__lt31 = color.NRGBA{G: 255, A: 255}
+			__lt11 = color.NRGBA{G: 255, A: 255}
 		}
 		var content_30 string
 		content_30Text := fmt.Sprint("box")
-		content_30 = tui.Within(BoxLook(Style{Padding: snglSome(__lt26), Width: snglSome(__lt27), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt31), FontSize: snglSome(__lt28), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderWidth: snglSome(__lt30), BorderStyle: "unset", Opacity: snglSome(__lt29), Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_30Text).Render(content_30Text)
+		content_30 = tui.Within(BoxLook(Style{Padding: snglSome(__lt6), Width: snglSome(__lt7), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt11), FontSize: snglSome(__lt8), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderWidth: snglSome(__lt10), BorderStyle: "unset", Opacity: snglSome(__lt9), Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_30Text).Render(content_30Text)
 		contentChildren = append(contentChildren, content_30)
 		var content_31 string
 		content_31Text := fmt.Sprint("scaled")
 		content_31 = tui.Within(BoxLook(Style{PaddingLeft: snglSome(Measurement{Px: Measurement{Px: 8}.Px * float64(m.n), Em: Measurement{Px: 8}.Em * float64(m.n), Rem: Measurement{Px: 8}.Rem * float64(m.n)}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), content_31Text).Render(content_31Text)
 		contentChildren = append(contentChildren, content_31)
-		var __lt32 string
+		var __lt12 string
 		if m.on {
-			__lt32 = "bold"
+			__lt12 = "bold"
 		} else {
-			__lt32 = "normal"
+			__lt12 = "normal"
 		}
-		var __lt33 Measurement
+		var __lt13 Measurement
 		if m.on {
-			__lt33 = Measurement{Px: 20}
+			__lt13 = Measurement{Px: 20}
 		} else {
-			__lt33 = Measurement{Px: 12}
+			__lt13 = Measurement{Px: 12}
 		}
-		var __lt34 string
+		var __lt14 string
 		if m.on {
-			__lt34 = "bold"
+			__lt14 = "bold"
 		} else {
-			__lt34 = "normal"
+			__lt14 = "normal"
 		}
-		var __lt35 Measurement
+		var __lt15 Measurement
 		if m.on {
-			__lt35 = Measurement{Px: 20}
+			__lt15 = Measurement{Px: 20}
 		} else {
-			__lt35 = Measurement{Px: 12}
+			__lt15 = Measurement{Px: 12}
 		}
 		var content_40 string
-		content_40Seed := SeedOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(__lt35), FontWeight: __lt34, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"})
+		content_40Seed := SeedOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(__lt15), FontWeight: __lt14, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"})
 		_ = content_40Seed
 		_ = content_40Seed
 		_ = content_40Seed
 		content_40 = ""
 		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_40Seed.Color, ""))).Bold((content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder")).Italic((content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique")).Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint((content_40Seed.FontWeight == "lighter")).Render(fmt.Sprint("flow "))
-		var __lt36 string
+		var __lt16 string
 		if m.on {
-			__lt36 = "inherit"
+			__lt16 = "inherit"
 		} else {
-			__lt36 = "lighter"
+			__lt16 = "lighter"
 		}
-		var __lt37 string
+		var __lt17 string
 		if m.on {
-			__lt37 = "italic"
+			__lt17 = "italic"
 		} else {
-			__lt37 = "inherit"
+			__lt17 = "inherit"
 		}
-		var __lt38 Measurement
+		var __lt18 Measurement
 		if m.on {
-			__lt38 = Measurement{Px: 18}
+			__lt18 = Measurement{Px: 18}
 		} else {
-			__lt38 = Measurement{Px: 0}
+			__lt18 = Measurement{Px: 0}
 		}
-		_ = __lt38
-		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_40Seed.Color, ""))).Bold((__lt36 == "bold" || __lt36 == "bolder" || __lt36 != "normal" && (content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder"))).Italic((__lt37 == "italic" || __lt37 == "oblique" || __lt37 != "normal" && (content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique"))).Underline((content_40Seed.Underline || m.on)).Strikethrough(content_40Seed.Strike).Faint((__lt36 == "lighter" || __lt36 != "normal" && (content_40Seed.FontWeight == "lighter"))).Render(fmt.Sprint("run"))
+		_ = __lt18
+		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_40Seed.Color, ""))).Bold((__lt16 == "bold" || __lt16 == "bolder" || __lt16 != "normal" && (content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder"))).Italic((__lt17 == "italic" || __lt17 == "oblique" || __lt17 != "normal" && (content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique"))).Underline((content_40Seed.Underline || m.on)).Strikethrough(content_40Seed.Strike).Faint((__lt16 == "lighter" || __lt16 != "normal" && (content_40Seed.FontWeight == "lighter"))).Render(fmt.Sprint("run"))
 		if m.on {
-			var __lt39 string
+			var __lt19 string
 			if m.n > 2 {
-				__lt39 = "italic"
+				__lt19 = "italic"
 			} else {
-				__lt39 = "normal"
+				__lt19 = "normal"
 			}
-			content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_40Seed.Color, ""))).Bold((content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder")).Italic((__lt39 == "italic" || __lt39 == "oblique" || __lt39 != "normal" && (content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique"))).Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint((content_40Seed.FontWeight == "lighter")).Render(fmt.Sprint(" gated"))
+			content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(content_40Seed.Color, ""))).Bold((content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder")).Italic((__lt19 == "italic" || __lt19 == "oblique" || __lt19 != "normal" && (content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique"))).Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint((content_40Seed.FontWeight == "lighter")).Render(fmt.Sprint(" gated"))
 		}
-		var __lt40 color.NRGBA
+		var __lt20 color.NRGBA
 		if m.on {
-			__lt40 = color.NRGBA{}
+			__lt20 = color.NRGBA{}
 		} else {
-			__lt40 = color.NRGBA{R: 255, A: 255}
+			__lt20 = color.NRGBA{R: 255, A: 255}
 		}
-		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(__lt40, snglcolor.Or(content_40Seed.Color, "")))).Bold((content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder")).Italic((content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique")).Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint((content_40Seed.FontWeight == "lighter")).Render(fmt.Sprint(" tinted"))
-		content_40 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(__lt33), FontWeight: __lt32, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_40)
+		content_40 += lipgloss.NewStyle().Foreground(lipgloss.Color(snglcolor.Or(__lt20, snglcolor.Or(content_40Seed.Color, "")))).Bold((content_40Seed.FontWeight == "bold" || content_40Seed.FontWeight == "bolder")).Italic((content_40Seed.FontStyle == "italic" || content_40Seed.FontStyle == "oblique")).Underline(content_40Seed.Underline).Strikethrough(content_40Seed.Strike).Faint((content_40Seed.FontWeight == "lighter")).Render(fmt.Sprint(" tinted"))
+		content_40 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontSize: snglSome(__lt13), FontWeight: __lt12, FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, false).Render(content_40)
 		contentChildren = append(contentChildren, content_40)
 		content = lipgloss.JoinVertical(lipgloss.Left, contentChildren...)
 	}
@@ -1094,9 +1167,9 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     return m
 }
 
-fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+
+fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
 
@@ -1217,6 +1290,6 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/go/bubbletea --
-pass sha256:1e6a8510cd7f5295826ab78526cfe6af
+pass sha256:14c795215a9e4ae92c0fa46f0d78b558
 -- run/kotlin/android --
-pass sha256:dffb002e392be0a1b61c75f07f897f57
+pass sha256:d7dcd5d1c79cad5c70426619ec97aadc

@@ -5,10 +5,11 @@ is followed by inlined DOM patches for both nodes bound to `name` -- the input
 it came from and the text beside it.
 
 deny out/none/html/index.html `myEvent` -- the event parameter is renamed to `e` on the way out, so the source's spelling reaches nothing
+
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output { none { html } }
 
 component main node {
     var name = "Alice"
@@ -16,7 +17,7 @@ component main node {
     text(value=name)
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

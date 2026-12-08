@@ -21,6 +21,7 @@ var markImpls = map[markKey]markImpl{
 	// sngl:builtin's private copies, which keep the package free of imports.
 	{"builtin", "_builtin"}:            markBuiltin,
 	{"builtin", "_intrinsic"}:          markIntrinsic,
+	{"build", "opt"}:                   markBuildOpt,
 	{"family", "crosses"}:              markFamilyCrosses,
 	{"family", "eventless"}:            markFamilyEventless,
 	{"macro", "wildcard"}:              markWildcard,
@@ -29,13 +30,13 @@ var markImpls = map[markKey]markImpl{
 	{"macro", "owned"}:                 markOwned,
 	{"macro", "retains"}:               markRetains,
 	{"macro", "moves"}:                 markMoves,
-	{"x/c", "native"}:                  markCNative,
-	{"x/c", "context"}:                 markCContext,
-	{"x/c", "type"}:                    markCType,
-	{"x/c", "release"}:                 markCRelease,
-	{"x/c", "static"}:                  markCStatic,
-	{"x/c", "outs"}:                    markCOuts,
-	{"x/c", "frees"}:                   markCFrees,
+	{"language/c", "native"}:           markCNative,
+	{"language/c", "context"}:          markCContext,
+	{"language/c", "type"}:             markCType,
+	{"language/c", "release"}:          markCRelease,
+	{"language/c", "static"}:           markCStatic,
+	{"language/c", "outs"}:             markCOuts,
+	{"language/c", "frees"}:            markCFrees,
 	{"macro", "unusable"}:              markUnusable,
 	{"language/kotlin", "native"}:      markKotlinNative,
 	{"language/go", "native"}:          markGoNative,
@@ -472,7 +473,7 @@ func markCAlias(a *ir.Alias, name string, cast bool) error {
 }
 
 // flagCast says a #[c.native] function is a conversion to the C type its name
-// spells, declared as sngl:x/c's NativeFlag.
+// spells, declared as sngl:language/c's NativeFlag.
 const flagCast = "cast"
 
 // flagVariadic says a #[c.native] function takes a variable argument list,
@@ -1108,6 +1109,12 @@ func markGenName(m *mark) error {
 		return fmt.Errorf("#[gen.name(%q)]: already named %q", name, comp.Gen.TargetName)
 	}
 	comp.Gen.TargetName = name
+	comp.Gen.TargetLanguage = m.args.String("language")
+	// `true` is a name the library declares, and a mark's argument is read
+	// as it is written.
+	if id, ok := m.args.Expr("library").(*ast.IdentExpr); ok {
+		comp.Gen.Library = id.Name == "true"
+	}
 	return nil
 }
 
@@ -1352,4 +1359,17 @@ func firstDuplicate(names []string) (string, bool) {
 		seen[n] = true
 	}
 	return "", false
+}
+
+// markBuildOpt implements #[build.opt]: a const whose value the command line
+// may give. What its type must be is asked once the initializer has been
+// checked (checkPendingConstInits), the type being the initializer's where
+// none is written.
+func markBuildOpt(m *mark) error {
+	v, ok := m.sym.(*ir.Var)
+	if !ok || !v.IsConst {
+		return fmt.Errorf("#[build.opt] cannot mark %s; a build option is a const", ast.DeclFormName(m.decl))
+	}
+	v.Option = true
+	return nil
 }

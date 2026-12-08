@@ -68,7 +68,7 @@ func (r *CodecReach) GenericCodecs(decl any) []CodecUse {
 func GenericCallee(n Node) (any, map[string]*Type) {
 	switch x := n.(type) {
 	case *Call:
-		fn := x.Func
+		fn := x.Func.Raw
 		if fn == nil || len(fn.TypeParams)+len(fn.RecvTypeParams) == 0 || fn.Intrinsic != "" || len(fn.Block) == 0 {
 			return nil, nil
 		}
@@ -94,7 +94,7 @@ func GenericCallee(n Node) (any, map[string]*Type) {
 		BindTypeParams(fn.Return, x.Type, b)
 		return fn, b
 	case *NodeInst:
-		c := x.Component
+		c := x.Component.Raw
 		if c == nil || len(c.TypeParams) == 0 || len(x.TypeArgs) != len(c.TypeParams) {
 			return nil, nil
 		}

@@ -33,7 +33,7 @@ func reachesHost(fn *ir.Func, memo map[*ir.Func]bool) bool { return ir.ReachesBu
 func (ctx *evalCtx) produce(fn *ir.Func, args []any) (any, bool) {
 	h := ctx.host
 	ow := h.OwnerFor(fn)
-	req, storable := producerRequest(h.Key(ow), ow, fn, args)
+	req, storable := producerRequest(ctx.pkg, h.Key(ow), ow, fn, args)
 	memoKey := ""
 	if storable {
 		memoKey = "produce\x00" + req.Identity + "\x00" + strings.Join(req.Params, "\x00")
@@ -45,7 +45,7 @@ func (ctx *evalCtx) produce(fn *ir.Func, args []any) (any, bool) {
 			return interp.CloneValue(res.value), true
 		}
 		if data, ok := ctx.evalCache().genStore().Lookup(req); ok {
-			if v, err := decodeStored(data, fn.Return); err == nil {
+			if v, err := decodeStored(ctx.pkg, data, fn.Return); err == nil {
 				ctx.evalCache().store(memoKey, constResult{value: v})
 				return v, true
 			} else {
@@ -86,7 +86,7 @@ func (ctx *evalCtx) produce(fn *ir.Func, args []any) (any, bool) {
 	}
 	if storable {
 		ctx.evalCache().store(memoKey, constResult{value: v})
-		if body, ok := encodeStored(v, fn.Return); ok && outer == nil {
+		if body, ok := encodeStored(ctx.pkg, v, fn.Return); ok && outer == nil {
 			ctx.evalCache().genStore().Put(req, gencache.Output{Inputs: inputs, Body: body})
 		}
 	}
@@ -114,14 +114,14 @@ func (ctx *evalCtx) fail(err error) {
 // came from and the root it ran under),
 // the function, and its arguments, behind the closure digest of the
 // package's code. An argument with no stored form leaves the fold unstored.
-func producerRequest(key []string, ow *buildhost.Owner, fn *ir.Func, args []any) (gencache.Request, bool) {
+func producerRequest(pkg *ir.Package, key []string, ow *buildhost.Owner, fn *ir.Func, args []any) (gencache.Request, bool) {
 	params := append(slices.Clone(key), fn.Name)
 	for i, a := range args {
 		var t *ir.Type
 		if i < len(fn.Params) {
 			t = fn.Params[i].Type
 		}
-		enc, ok := encodeValue(a, t)
+		enc, ok := encodeValue(pkg, a, t)
 		if !ok {
 			return gencache.Request{}, false
 		}
@@ -138,8 +138,8 @@ func producerRequest(key []string, ow *buildhost.Owner, fn *ir.Func, args []any)
 // value's JSON, which the declared return type reads back.
 const storedPrefix = "const value = "
 
-func encodeStored(v any, t *ir.Type) ([]byte, bool) {
-	enc, ok := encodeValue(v, t)
+func encodeStored(pkg *ir.Package, v any, t *ir.Type) ([]byte, bool) {
+	enc, ok := encodeValue(pkg, v, t)
 	if !ok {
 		return nil, false
 	}
@@ -150,7 +150,7 @@ func encodeStored(v any, t *ir.Type) ([]byte, bool) {
 	return []byte(storedPrefix + strconv.Quote(string(b)) + "\n"), true
 }
 
-func decodeStored(data []byte, t *ir.Type) (any, error) {
+func decodeStored(pkg *ir.Package, data []byte, t *ir.Type) (any, error) {
 	line, _, _ := strings.Cut(string(gencache.Body(data)), "\n")
 	lit, ok := strings.CutPrefix(line, storedPrefix)
 	if !ok {
@@ -166,13 +166,13 @@ func decodeStored(data []byte, t *ir.Type) (any, error) {
 	if err := dec.Decode(&j); err != nil {
 		return nil, err
 	}
-	return decodeValue(j, t)
+	return decodeValue(pkg, j, t)
 }
 
 // encodeValue is v as JSON data, read by its type. Only what decodeValue can
 // read back is encoded; anything else -- a stream, a function, a unit -- says
 // no, and the value is computed every build.
-func encodeValue(v any, t *ir.Type) (any, bool) {
+func encodeValue(pkg *ir.Package, v any, t *ir.Type) (any, bool) {
 	if t == nil {
 		return nil, false
 	}
@@ -184,7 +184,7 @@ func encodeValue(v any, t *ir.Type) (any, bool) {
 		if len(t.Elems) == 0 {
 			return nil, false
 		}
-		inner, ok := encodeValue(v, t.Elems[0])
+		inner, ok := encodeValue(pkg, v, t.Elems[0])
 		return []any{inner}, ok
 	case ir.TypeString, ir.TypeEnum:
 		s, ok := v.(string)
@@ -213,7 +213,7 @@ func encodeValue(v any, t *ir.Type) (any, bool) {
 		}
 		out := make([]any, len(xs))
 		for i, x := range xs {
-			if out[i], ok = encodeValue(x, t.Elems[0]); !ok {
+			if out[i], ok = encodeValue(pkg, x, t.Elems[0]); !ok {
 				return nil, false
 			}
 		}
@@ -225,21 +225,21 @@ func encodeValue(v any, t *ir.Type) (any, bool) {
 		}
 		out := make(map[string]any, len(m))
 		for k, x := range m {
-			if out[k], ok = encodeValue(x, t.Elems[1]); !ok {
+			if out[k], ok = encodeValue(pkg, x, t.Elems[1]); !ok {
 				return nil, false
 			}
 		}
 		return out, true
 	case ir.TypeStruct:
 		s, ok := v.(*interp.Struct)
-		def, _ := t.Decl.(*ir.StructDef)
+		def, _ := t.Decl.In(pkg).(*ir.StructDef)
 		if !ok || s == nil || def == nil || len(def.TypeParams) > 0 {
 			return nil, false
 		}
 		out := make(map[string]any, len(def.Fields))
 		for _, f := range def.Fields {
 			fv, _ := s.Get(f.Name)
-			if out[f.Name], ok = encodeValue(fv, f.Type); !ok {
+			if out[f.Name], ok = encodeValue(pkg, fv, f.Type); !ok {
 				return nil, false
 			}
 		}
@@ -248,7 +248,7 @@ func encodeValue(v any, t *ir.Type) (any, bool) {
 	return nil, false
 }
 
-func decodeValue(j any, t *ir.Type) (any, error) {
+func decodeValue(pkg *ir.Package, j any, t *ir.Type) (any, error) {
 	bad := func() (any, error) { return nil, fmt.Errorf("stored %T is not a %s", j, t) }
 	switch t.Kind {
 	case ir.TypeOption:
@@ -259,7 +259,7 @@ func decodeValue(j any, t *ir.Type) (any, error) {
 		if !ok || len(xs) != 1 {
 			return bad()
 		}
-		return decodeValue(xs[0], t.Elems[0])
+		return decodeValue(pkg, xs[0], t.Elems[0])
 	case ir.TypeString, ir.TypeEnum:
 		if s, ok := j.(string); ok {
 			return s, nil
@@ -290,7 +290,7 @@ func decodeValue(j any, t *ir.Type) (any, error) {
 		}
 		out := make([]any, len(xs))
 		for i, x := range xs {
-			v, err := decodeValue(x, t.Elems[0])
+			v, err := decodeValue(pkg, x, t.Elems[0])
 			if err != nil {
 				return nil, err
 			}
@@ -304,7 +304,7 @@ func decodeValue(j any, t *ir.Type) (any, error) {
 		}
 		out := make(map[string]any, len(m))
 		for k, x := range m {
-			v, err := decodeValue(x, t.Elems[1])
+			v, err := decodeValue(pkg, x, t.Elems[1])
 			if err != nil {
 				return nil, err
 			}
@@ -313,7 +313,7 @@ func decodeValue(j any, t *ir.Type) (any, error) {
 		return out, nil
 	case ir.TypeStruct:
 		m, ok := j.(map[string]any)
-		def, _ := t.Decl.(*ir.StructDef)
+		def, _ := t.Decl.In(pkg).(*ir.StructDef)
 		if !ok || def == nil {
 			return bad()
 		}
@@ -323,7 +323,7 @@ func decodeValue(j any, t *ir.Type) (any, error) {
 			if !ok {
 				return nil, fmt.Errorf("stored %s has no field %s", def.Name, f.Name)
 			}
-			v, err := decodeValue(x, f.Type)
+			v, err := decodeValue(pkg, x, f.Type)
 			if err != nil {
 				return nil, err
 			}
@@ -338,7 +338,7 @@ func decodeValue(j any, t *ir.Type) (any, error) {
 // func, a host handle or a generic struct has none. Another producer keying
 // its request by build-time values asks it, so two producers cannot spell one
 // value two ways.
-func EncodeValue(v any, t *ir.Type) (any, bool) { return encodeValue(v, t) }
+func EncodeValue(pkg *ir.Package, v any, t *ir.Type) (any, bool) { return encodeValue(pkg, v, t) }
 
 // hostMemoOrNew is the run's memo of which functions reach the host, or a
 // fresh one for a context built without a run.

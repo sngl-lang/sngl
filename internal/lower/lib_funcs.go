@@ -53,7 +53,7 @@ func lowerLibFuncs(pkg *ir.Package, feats Features, opts Options) error {
 	// written for one.
 	wanted := func(fn *ir.Func) bool {
 		return fn != nil && !have[fn] && (len(fn.Block) > 0 || ir.WroteBody(fn)) &&
-			(!fn.IsMethod() || libStructMethod(fn) || intrinsicMethod(fn)) && fn.Intrinsic == "" && fn.Foreign.Name == "" &&
+			(!fn.IsMethod() || libStructMethod(pkg, fn) || intrinsicMethod(pkg, fn)) && fn.Intrinsic == "" && fn.Foreign.Name == "" &&
 			fn.PkgPath() != ""
 	}
 	// The package, rather than a list of roots assembled here: that list named
@@ -123,7 +123,7 @@ func lowerLibFuncs(pkg *ir.Package, feats Features, opts Options) error {
 				if c == nil {
 					c = fn
 					if fn.Frozen {
-						c = thaw(fn)
+						c = thaw(pkg, fn)
 					}
 					have[fn], have[c] = true, true
 					promoted[key] = c
@@ -141,7 +141,7 @@ func lowerLibFuncs(pkg *ir.Package, feats Features, opts Options) error {
 	// this pass again, which declared a library's var a second time in C.
 	for {
 		push(pkg)
-		promoteFuncs(&roots, push, prepare, wanted, have, promoted, &added)
+		promoteFuncs(pkg, &roots, push, prepare, wanted, have, promoted, &added)
 		pkg.Funcs = append(pkg.Funcs, added...)
 		added = nil
 		if !promoteVars(pkg) {
@@ -185,10 +185,10 @@ func placedProtocols(pkg *ir.Package) []*ir.Func {
 	visit := func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			note(x.Component)
+			note(x.Component.In(pkg))
 		case ir.Expr:
 			if t := x.ExprType(); t != nil {
-				c, _ := t.Decl.(*ir.Component)
+				c, _ := t.Decl.In(pkg).(*ir.Component)
 				note(c)
 			}
 		}
@@ -205,7 +205,7 @@ func placedProtocols(pkg *ir.Package) []*ir.Func {
 			}
 			note(c)
 			if r := c.Protocol.Contents.Return; r != nil {
-				box, _ := r.Decl.(*ir.Component)
+				box, _ := r.Decl.In(tp).(*ir.Component)
 				note(box)
 			}
 		}
@@ -258,9 +258,9 @@ func repointPromoted(pkg *ir.Package, promoted map[string]*ir.Func) {
 		var fn *ir.Func
 		switch x := e.(type) {
 		case *ir.Call:
-			fn = x.Func
+			fn = x.Func.In(pkg)
 		case *ir.Ident:
-			fn, _ = x.Sym.(*ir.Func)
+			fn, _ = x.Sym.In(pkg).(*ir.Func)
 		}
 		if fn == nil || fn.PkgPath() == "" || fn.Name == "" {
 			return nil
@@ -274,19 +274,19 @@ func repointPromoted(pkg *ir.Package, promoted map[string]*ir.Func) {
 
 // libStructMethod reports whether fn is a method a library declares on a
 // struct of its own, rather than on a builtin type or a component.
-func libStructMethod(fn *ir.Func) bool {
-	sd, ok := fn.RecvDecl().(*ir.StructDef)
+func libStructMethod(pkg *ir.Package, fn *ir.Func) bool {
+	sd, ok := fn.RecvDecl(pkg).(*ir.StructDef)
 	return ok && sd.Builtin == "" && sd.Intrinsic == "" && fn.Lowered.HostReceiver == ""
 }
 
 // intrinsicMethod reports whether fn is a method a library declares on an
 // #[intrinsic] component, which is a function of the node.
-func intrinsicMethod(fn *ir.Func) bool {
-	comp, ok := fn.RecvDecl().(*ir.Component)
+func intrinsicMethod(pkg *ir.Package, fn *ir.Func) bool {
+	comp, ok := fn.RecvDecl(pkg).(*ir.Component)
 	return ok && comp.Intrinsic != ""
 }
 
-func promoteFuncs(roots *[]any, push, prepare func(any), wanted func(*ir.Func) bool, have map[*ir.Func]bool, promoted map[string]*ir.Func, added *[]*ir.Func) {
+func promoteFuncs(pkg *ir.Package, roots *[]any, push, prepare func(any), wanted func(*ir.Func) bool, have map[*ir.Func]bool, promoted map[string]*ir.Func, added *[]*ir.Func) {
 	for len(*roots) > 0 {
 		root := (*roots)[0]
 		*roots = (*roots)[1:]
@@ -296,9 +296,9 @@ func promoteFuncs(roots *[]any, push, prepare func(any), wanted func(*ir.Func) b
 			var fn *ir.Func
 			switch x := e.(type) {
 			case *ir.Call:
-				fn = x.Func
+				fn = x.Func.In(pkg)
 			case *ir.Ident:
-				fn, _ = x.Sym.(*ir.Func)
+				fn, _ = x.Sym.In(pkg).(*ir.Func)
 			}
 			// A call of a library function promoted already names the
 			// promoted copy: a thawed copy's call of itself, which names
@@ -323,7 +323,7 @@ func promoteFuncs(roots *[]any, push, prepare func(any), wanted func(*ir.Func) b
 			// program declares.
 			key := libFuncKey(fn)
 			if fn.Frozen {
-				c := thaw(fn)
+				c := thaw(pkg, fn)
 				have[c] = true
 				repoint(e, c)
 				fn = c
@@ -341,9 +341,11 @@ func promoteFuncs(roots *[]any, push, prepare func(any), wanted func(*ir.Func) b
 // thaw is a copy of the frozen fn the build may write: its parameters, its
 // body and the locals the body declares its own (a rename of one wrote the
 // library), every other declaration it names shared.
-func thaw(fn *ir.Func) *ir.Func {
+func thaw(pkg *ir.Package, fn *ir.Func) *ir.Func {
 	c := ir.CopyFunc(fn)
 	c.Frozen = false
+	ir.NoteCopy(pkg, c, fn)
+	ir.NoteReached(pkg, c)
 	return c
 }
 
@@ -351,9 +353,9 @@ func thaw(fn *ir.Func) *ir.Func {
 func repoint(e ir.Expr, fn *ir.Func) {
 	switch x := e.(type) {
 	case *ir.Call:
-		x.Func = fn
+		x.Func = ir.RefTo(fn)
 	case *ir.Ident:
-		x.Sym = fn
+		x.Sym = ir.SymRef(fn)
 	}
 }
 
@@ -362,7 +364,7 @@ func repoint(e ir.Expr, fn *ir.Func) {
 //
 // Both spellings are the one Ident: a bare name lifted by a dot import, and
 // `math.tau` through an alias, which a target package writes by convention.
-func foreignConst(n ir.Node, own map[*ir.Var]bool) ir.Expr {
+func foreignConst(pkg *ir.Package, n ir.Node, own map[*ir.Var]bool) ir.Expr {
 	value := func(sym ir.Symbol) ir.Expr {
 		v, ok := sym.(*ir.Var)
 		if !ok || !v.IsConst || own[v] || v.Init == nil {
@@ -381,7 +383,7 @@ func foreignConst(n ir.Node, own map[*ir.Var]bool) ir.Expr {
 		return v.Init
 	}
 	if e, ok := n.(*ir.Ident); ok {
-		return value(e.Sym)
+		return value(e.Sym.In(pkg))
 	}
 	return nil
 }
@@ -410,7 +412,7 @@ func inlineLibConsts(pkg *ir.Package) {
 	}
 	rewrite := func(root any) {
 		_ = ir.Rewrite(root, func(n ir.Node) (ir.Node, error) {
-			if v := foreignConst(n, own); v != nil {
+			if v := foreignConst(pkg, n, own); v != nil {
 				return v, ir.SkipDir
 			}
 			return n, nil
@@ -450,7 +452,7 @@ func promoteVars(pkg *ir.Package) bool {
 	}
 	_ = ir.WalkExprs(pkg, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && packageVarOf(v, pkg) {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && packageVarOf(v, pkg) {
 				k := libVarKey(v)
 				if d := decl[k]; d == nil || d.Frozen && !v.Frozen && !slices.Contains(pkg.Vars, d) {
 					decl[k] = v
@@ -466,8 +468,8 @@ func promoteVars(pkg *ir.Package) bool {
 	}
 	_ = ir.Rewrite(pkg, func(n ir.Node) (ir.Node, error) {
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && packageVarOf(v, pkg) {
-				id.Sym = decl[libVarKey(v)]
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && packageVarOf(v, pkg) {
+				id.Sym = ir.SymRef(decl[libVarKey(v)])
 				id.Qualifier = nil
 			}
 		}

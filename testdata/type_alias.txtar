@@ -4,21 +4,11 @@ Direction and `Count` int in every target's output, and a method declared on
 an alias is the declaration's. The tests run on every target, the
 interpreter included (testdata/type_alias.sngl).
 
+targets fyne html android
+
 -- type_alias.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Point {
     x int = 0
@@ -66,7 +56,7 @@ func testShown(t Test, c shown) {
     t.assert(c.sum.value == "4" && c.dir.value == "down" && c.twice.value == "8")
 }
 
-window {
+app {
     shown()
 }
 -- out/go/fyne/model.go --
@@ -101,7 +91,7 @@ type Model struct {
 	p     Point
 	b     Box__int
 	d     string
-	c__r1 int
+	c__r0 int
 
 	sum   *widget.Label
 	box   *widget.Label
@@ -127,22 +117,22 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["d"] {
 		m.d = "up"
 	}
-	if !preset["c__r1"] {
-		m.c__r1 = 3
+	if !preset["c__r0"] {
+		m.c__r0 = 3
 	}
 }
 
 func (m *Model) turn_click_handler() {
 	m.d = "down"
-	var __lt13 string
+	var __lt1 string
 	if m.d == "up" {
-		__lt13 = "up"
+		__lt1 = "up"
 	} else {
-		__lt13 = "down"
+		__lt1 = "down"
 	}
-	m.dir.SetText(__lt13)
-	m.c__r1 = (m.c__r1 + 1)
-	m.twice.SetText(fmt.Sprint((m.c__r1 * 2)))
+	m.dir.SetText(__lt1)
+	m.c__r0 = (m.c__r0 + 1)
+	m.twice.SetText(fmt.Sprint((m.c__r0 * 2)))
 	m.p = Point{X: (m.p.X + 1), Y: m.p.Y}
 	m.sum.SetText(fmt.Sprint((m.p.X + m.p.Y)))
 }
@@ -178,12 +168,12 @@ func (m *Model) SetD(v string) {
 	m.d = v
 }
 
-func (m *Model) C__r1() int {
-	return m.c__r1
+func (m *Model) C__r0() int {
+	return m.c__r0
 }
 
-func (m *Model) SetC__r1(v int) {
-	m.c__r1 = v
+func (m *Model) SetC__r0(v int) {
+	m.c__r0 = v
 }
 
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
@@ -192,16 +182,16 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.sum.SetText(fmt.Sprint((m.p.X + m.p.Y)))
 	m.box = widget.NewLabel("")
 	m.box.SetText(fmt.Sprint(m.b.Value))
-	var __lt12 string
+	var __lt0 string
 	if m.d == "up" {
-		__lt12 = "up"
+		__lt0 = "up"
 	} else {
-		__lt12 = "down"
+		__lt0 = "down"
 	}
 	m.dir = widget.NewLabel("")
-	m.dir.SetText(__lt12)
+	m.dir.SetText(__lt0)
 	m.twice = widget.NewLabel("")
-	m.twice.SetText(fmt.Sprint((m.c__r1 * 2)))
+	m.twice.SetText(fmt.Sprint((m.c__r0 * 2)))
 	m.turn = fynelayout.NewButton("", nil)
 	m.turn.SetText("turn")
 	m.turn.OnTapped = m.turn_click_handler
@@ -242,7 +232,7 @@ func TestShown(t *testing.T) {
 	} else {
 		__lt0 = "down"
 	}
-	if !(((__lt0 == "up") && (fmt.Sprint((c.c__r1 * 2)) == "6"))) { t.Errorf("assert failed: %s", "((__lt0 == \"up\") && (fmt.Sprint((c.c__r1 * 2)) == \"6\"))") }
+	if !(((__lt0 == "up") && (fmt.Sprint((c.c__r0 * 2)) == "6"))) { t.Errorf("assert failed: %s", "((__lt0 == \"up\") && (fmt.Sprint((c.c__r0 * 2)) == \"6\"))") }
 	c.turnClick()
 	var __lt1 string
 	if (c.d == "up") {
@@ -250,7 +240,7 @@ func TestShown(t *testing.T) {
 	} else {
 		__lt1 = "down"
 	}
-	if !((((fmt.Sprint((c.p.X + c.p.Y)) == "4") && (__lt1 == "down")) && (fmt.Sprint((c.c__r1 * 2)) == "8"))) { t.Errorf("assert failed: %s", "(((fmt.Sprint((c.p.X + c.p.Y)) == \"4\") && (__lt1 == \"down\")) && (fmt.Sprint((c.c__r1 * 2)) == \"8\"))") }
+	if !((((fmt.Sprint((c.p.X + c.p.Y)) == "4") && (__lt1 == "down")) && (fmt.Sprint((c.c__r0 * 2)) == "8"))) { t.Errorf("assert failed: %s", "(((fmt.Sprint((c.p.X + c.p.Y)) == \"4\") && (__lt1 == \"down\")) && (fmt.Sprint((c.c__r0 * 2)) == \"8\"))") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -462,7 +452,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:373229ce263d3d5d963ea27a0068ec10
+pass sha256:fa4232586377a7e46b8037b40b6d087a
 -- run/kotlin/android --
 pass sha256:5568c65bb010d8802b8f1b8b3fc60c00
 -- run/none/html --

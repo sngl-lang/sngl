@@ -4,7 +4,7 @@
 # generated Go *compiles and runs*; testdata/toplevel_func_reads_state.txtar
 # holds the shape it comes out in.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -38,11 +38,11 @@ func testTopLevelFuncWritesTopLevelVar(t Test, c main) {
     t.assert(c.note == "!")
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:9657dec7e76954d199bc701c0540cd5b
+sha256:c7b30fb4eb8b09297dbeaef7e2843905
 {
   "results": [
     {

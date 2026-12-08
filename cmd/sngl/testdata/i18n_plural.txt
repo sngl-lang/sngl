@@ -7,14 +7,12 @@ stdout 'app.sngl: ok'
 import . "sngl:ui"
 import "sngl:i18n"
 
-output { go { bubbletea } }
-
 component main node {
     var count = 5
     var msg = $"You have {count, plural, one{message} other{messages}}"
     text(value=msg)
 }
 
-window {
+app {
     main
 }

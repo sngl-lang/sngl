@@ -280,7 +280,7 @@ var orderConstraints = []orderConstraint{
 	{"ReleaseTemps", "CSE",
 		"CSE binds a call a statement makes twice, and an allocation made twice is two values each released once, not one value read twice"},
 	{"CMarshal", "NoTernary",
-		"a `bool` argument is written as sngl:x/c's `cbool` body, a ternary, which a target with none needs lowered"},
+		"a `bool` argument is written as sngl:language/c's `cbool` body, a ternary, which a target with none needs lowered"},
 	{"CMarshal", "ConditionalTemps",
 		"the `c.str` a C call's string argument becomes is the allocation an arm is lifted for, and before the conversion there is none to see"},
 	{"NoReactivity", "ConditionalTemps",

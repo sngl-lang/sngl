@@ -13,17 +13,13 @@ and the program's `at` is the model field it always was.
 
 deny out/go/fyne/model.go `case at :=` -- the arm's body reads the program's own `at`, never the parameter, so binding one leaves Go with a variable nothing uses
 
+targets fyne
+
 -- app.sngl --
 import ui "sngl:ui"
 import time "sngl:time"
 
-output {
-    go {
-        fyne
-    }
-}
-
-ui.window(title="t") {
+ui.app(title="t") {
     var at = 0
 
     time.timer(interval=1000ms, enabled=true, @tick { at += 1 })

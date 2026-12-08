@@ -31,7 +31,7 @@ const component handlers(n int) ui.node {
     })
 }
 
-ui.window {
+ui.app {
     reads(n=1)
     calls(n=1)
     own(n=1)

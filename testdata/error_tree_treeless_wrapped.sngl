@@ -12,7 +12,7 @@
 
 import ui "sngl:ui"
 
-context #theme("light")
+component var theme = "light"
 
 component guarded[F any]() F {
     boundary(@error(e) {}) {
@@ -26,7 +26,7 @@ component scoped[F any]() F {
     }
 }
 
-ui.window {
+ui.app {
     guarded()
     scoped()
 }

@@ -28,7 +28,7 @@ targets in parallel) is not a saving.
   and is tuned to one machine besides.
 - **The docs site (`go tool docsgen`) is the stress case**: one html build
   writing ~1200 files, where per-page costs dominate. Its compile step is
-  `sngl generate --allow-eval=go:duckfam.us/sngl/docs --allow-eval=go:duckfam.us/sngl/docs/lookup --platform html --lang none website.sngl` once `internal/playground/assets/sngl.wasm.gz` is
+  `sngl generate --allow-eval=go:duckfam.us/sngl/docs --allow-eval=go:duckfam.us/sngl/docs/lookup website.sngl` once `internal/playground/assets/sngl.wasm.gz` is
   staged.
 - **What another process produces is SNGL, and it is stored.** A step
   whose output the compiler reads but did not write -- the compile-time
@@ -75,9 +75,66 @@ targets in parallel) is not a saving.
   refuses one that is no constant (a function, an owned handle); a key made
   with `%v` printed a struct's strings unquoted, so two different arguments
   shared one answer. A hit hands back a copy.
-- **Cloning is the largest remaining cost.** `build.Emit` clones the checked
-  package for every target, and `ir.ClonePackage` copies by reflection
-  everything reachable, library IR included.
+- **A build copies what its target reaches, once, and no more.** `ir.BuildOf`
+  gives each target a view of the checked package holding its own copy of
+  the declarations `ir.ReachedFrom` holds, bodies included; the rest of the
+  library is read where it stands. It replaced a reflective deep copy per
+  target (`ir.ClonePackageFor`): the passes still write a declaration where
+  it stands, so a build must own what it might write.
+- **Reach is the target's, or a build copies another target's library.** A
+  program's outputs name every target's platform component, and the
+  target's overlay overrides components of packages the program may never
+  import. Reach followed all the outputs, and installing an override
+  asked for its declaration: an html build copied gtk4's library, and every
+  build the navigation, markup and canvas libraries, for the optimizer to
+  drop. A build holds its own output (`target.builds`) and installs no
+  override of what it does not reach. That was over a quarter of the golden
+  suite's time (76s to 54s). It was found by comparing what each build copied with what it held
+  when it ended, which is the measurement to repeat before guessing where a
+  build's time goes.
+- **By size, most of what a build copies it does change.** Four in five of
+  the library declarations a build copies leave lowering as they entered
+  it, but those are the small ones. Weighed by the size of their bodies,
+  what leaves unchanged is 21-27% of the library a gtk4 or win32 build
+  copies, about half for html, android and bubbletea, 71% for fyne, and 37%
+  over the golden suite; a quarter of what is copied belongs to
+  declarations the optimizer then drops. The copy is about a fifth of a
+  build's CPU, so leaving an unread body shared is worth under a tenth of a
+  build. What it would take: a reference in a shared body names the checked
+  declaration, which is why every read of one asks the build (`ir.Ref.In`);
+  and a pass that finds a node in a read-only walk and then rewrites under
+  it (`passLoopIdentity` is the first met) would each have to say which
+  declaration it is about to write. Tried behind a switch with `ir.Rewrite`
+  visiting a shared body read-only and copying it at the first replacement;
+  not pursued for that return.
+- **A reference read under the build is a map lookup** (`Ref.In`, the
+  build's shells by address), about 3% of the golden suite's CPU.
+- **A library declaration lowers the same for every program of a target**,
+  four known exceptions aside (`ISSUES.md`, *A library lowered once*), so a
+  library lowered once per target is there to be built. Five to fifteen in
+  a hundred used to differ between two programs: a component's
+  `RuntimeInstance` and its unused events, whether a callee was inlined, a
+  name moved out of a program's way (`plus__r0`), a counter (`__effect3`),
+  and whether the optimizer had folded the declaration before lowering or
+  after. Each was a fact about the program written on the library's
+  declaration, or a moment the program chose (*A library declaration lowers
+  the same for every program*, `design/stdlib.md`). Folding every target
+  package in every program costs generated code about one part in a hundred
+  over the golden suite: a helper is inlined into a target's function where
+  it used to stay a call in the programs that did not import the platform.
+  A build pays for it too: about three points of what `Emit` allocates in
+  bytes, four of its allocations, and four seconds of the golden suite's
+  sixty.
+- **`ir.RewriteTypes` was a third of what a build allocated**, for the set of
+  pointers it had visited, made afresh on each of half a dozen walks. The set
+  and the per-type plans are kept between walks (`typeRewriters`), a type is
+  looked up once per pointer, and a statement or an expression is not
+  recorded at all: a node is held in one place, and what closes a cycle is a
+  declaration.
+- **What a build asks of a Go type it asks once.** Whether a struct is a
+  node, a declaration, a package; where its `Frozen` mark is; which fields
+  can hold IR: asked per value through `reflect` and shared tables, these
+  were most of the build's own cost (`ir.tinfo`).
 - **A derived function keeps its answer between writes** in the program a
   build writes, on the targets whose reactivity is lowered
   (`internal/lower/memo.go`). Every update reading `rows()` called it, and

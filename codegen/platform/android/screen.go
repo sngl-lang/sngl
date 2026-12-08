@@ -102,13 +102,13 @@ func parenthesized(args string) string {
 // can go back.
 func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 	var body []string
-	if lam, ok := codegen.NodeProp(n, "onBack").(*ir.Lambda); ok && lam.Func != nil {
+	if lam, ok := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "onBack").(*ir.Lambda); ok && lam.Func != nil {
 		for _, stmt := range lam.Func.Block {
 			body = append(body, cc.kc.EvalStmt(stmt)...)
 		}
 	}
 	gated := false
-	if v := cc.screen.Visible(); v != nil {
+	if v := cc.screen.Visible(cc.kc.Ctx.Pkg); v != nil {
 		cc.line("if (%s) {", cc.kc.EvalExpr(v))
 		cc.indent++
 		gated = true
@@ -118,7 +118,7 @@ func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 	for _, l := range body {
 		cc.line("    %s", l)
 	}
-	if shown := cc.screen.Shown(cc.kc.EvalExpr); shown != "" {
+	if shown := cc.screen.Shown(cc.kc.Ctx.Pkg, cc.kc.EvalExpr); shown != "" {
 		cc.line("    if (!(%s)) {", shown)
 		cc.line("        __activity?.finish()")
 		cc.line("    }")
@@ -126,15 +126,15 @@ func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 		cc.line("    __activity?.finish()")
 	}
 	cc.line("}")
-	if screenHearsKeys(n) {
-		lam := codegen.NodeProp(n, "onKey").(*ir.Lambda)
+	if screenHearsKeys(cc.kc.Ctx.Pkg, n) {
+		lam := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "onKey").(*ir.Lambda)
 		escapes := "false"
-		if c := screenCanGoBack(n); c != nil {
+		if c := screenCanGoBack(cc.kc.Ctx.Pkg, n); c != nil {
 			escapes = cc.kc.EvalExpr(c)
 		}
-		cc.line("SnglWindowKeys(passEscape = %s, press = %s, %s)", escapes, screenKeyPress(lam), cc.lambdaArg("onKey", lam, 2))
+		cc.line("SnglWindowKeys(passEscape = %s, press = %s, %s)", escapes, screenKeyPress(cc.ctx.Pkg, lam), cc.lambdaArg("onKey", lam, 2))
 	}
-	if !screenDrawsBar(n) {
+	if !screenDrawsBar(cc.kc.Ctx.Pkg, n) {
 		cc.renderContent(n.Children)
 		if gated {
 			cc.indent--
@@ -143,15 +143,15 @@ func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 		return
 	}
 	title := `""`
-	if t := codegen.NodeProp(n, "title"); t != nil {
+	if t := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "title"); t != nil {
 		title = cc.kc.EvalExpr(t)
 	}
 	can := "false"
-	if c := screenCanGoBack(n); c != nil {
+	if c := screenCanGoBack(cc.kc.Ctx.Pkg, n); c != nil {
 		can = cc.kc.EvalExpr(c)
 	}
 	var up []string
-	if lam, ok := codegen.NodeProp(n, "onUp").(*ir.Lambda); ok && lam.Func != nil {
+	if lam, ok := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "onUp").(*ir.Lambda); ok && lam.Func != nil {
 		for _, stmt := range lam.Func.Block {
 			up = append(up, cc.kc.EvalStmt(stmt)...)
 		}
@@ -218,26 +218,26 @@ func (cc *irComposeContext) screenIcon(n *ir.NodeInst) string {
 
 // screenKeyPress is the lambda SnglWindowKeys builds the program's KeyPress
 // with from the SnglKeyPress it heard, field by field.
-func screenKeyPress(lam *ir.Lambda) string {
+func screenKeyPress(pkg *ir.Package, lam *ir.Lambda) string {
 	var parts []string
 	for _, f := range []string{"key", "ctrl", "alt", "shift", "meta", "editing"} {
 		parts = append(parts, f+" = it."+f)
 	}
-	return "{ " + kotlin.IRTypeToKt(lam.Func.Params[0].Type) + "(" + strings.Join(parts, ", ") + ") }"
+	return "{ " + kotlin.IRTypeToKt(pkg, lam.Func.Params[0].Type) + "(" + strings.Join(parts, ", ") + ") }"
 }
 
 // screenHearsKeys reports whether a Screen's `onKey` does anything: the
 // window's `@key` has a handler. One with none puts nothing in front of the
 // activity's keys.
-func screenHearsKeys(n *ir.NodeInst) bool {
-	lam, ok := codegen.NodeProp(n, "onKey").(*ir.Lambda)
+func screenHearsKeys(pkg *ir.Package, n *ir.NodeInst) bool {
+	lam, ok := codegen.NodeProp(pkg, n, "onKey").(*ir.Lambda)
 	return ok && lam.Func != nil && len(lam.Func.Block) > 0
 }
 
 // screenDrawsBar reports whether a Screen draws its app bar: given a way back
 // that is more than the literal `false` a window's default is, or actions.
-func screenDrawsBar(n *ir.NodeInst) bool {
-	if screenCanGoBack(n) != nil {
+func screenDrawsBar(pkg *ir.Package, n *ir.NodeInst) bool {
+	if screenCanGoBack(pkg, n) != nil {
 		return true
 	}
 	sc := n.Slots["actions"]
@@ -246,8 +246,8 @@ func screenDrawsBar(n *ir.NodeInst) bool {
 
 // screenCanGoBack is a Screen's `canGoBack`, or nil where it is the literal
 // `false`.
-func screenCanGoBack(n *ir.NodeInst) ir.Expr {
-	c := codegen.NodeProp(n, "canGoBack")
+func screenCanGoBack(pkg *ir.Package, n *ir.NodeInst) ir.Expr {
+	c := codegen.NodeProp(pkg, n, "canGoBack")
 	if lit, ok := c.(*ir.Literal); c == nil || ok && lit.Value == "false" {
 		return nil
 	}

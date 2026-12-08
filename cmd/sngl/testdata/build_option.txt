@@ -1,0 +1,83 @@
+# A const marked #[build.opt] takes its value from --opt, checked against its
+# type, and is the declaration's own where the command line gives none. The
+# interpreter and a generated target read the same value.
+
+sngl test app
+stdout 'ok   2 tests'
+
+! sngl test --opt env=prod --opt retries=5 app
+stdout 'testDefaults'
+
+sngl test --opt env=prod --opt retries=5 --run testProd prod
+
+sngl test --platform html --opt env=prod --opt retries=5 --run testProd prod
+
+! sngl generate --platform=html --out=out --opt env=nightly app
+stderr 'nightly is no member of Env: dev, stg or prod'
+
+! sngl generate --platform=html --out=out --opt retries=many app
+stderr 'retries is an int'
+
+sngl test --opt env=stg app
+
+-- app/app.sngl --
+import build "sngl:build"
+
+enum Env { dev, stg, prod }
+
+#[build.opt]
+const env = Env.dev
+
+#[build.opt]
+const retries = 3
+
+const func api() string {
+    if env == Env.prod {
+        return "https://api.example.com"
+    }
+    return "http://localhost:8080"
+}
+-- app/app_test.sngl --
+import test "sngl:test"
+
+func testDefaults(t test.Test) {
+    t.assert(api() == "http://localhost:8080")
+}
+
+func testRetries(t test.Test) {
+    t.assert(retries == 3)
+}
+-- prod/app.sngl --
+import build "sngl:build"
+
+enum Env { dev, stg, prod }
+
+#[build.opt]
+const env = Env.dev
+
+#[build.opt]
+const retries = 3
+
+const func api() string {
+    if env == Env.prod {
+        return "https://api.example.com"
+    }
+    return "http://localhost:8080"
+}
+-- prod/app_test.sngl --
+import test "sngl:test"
+
+func testProd(t test.Test) {
+    t.assert(api() == "https://api.example.com")
+    t.assert(retries == 5)
+}
+-- testrun/html/none/app.sngl/_/1 --
+sha256:f57c00764acf15c668fa8b70f9df2f48
+{
+  "results": [
+    {
+      "Desc": "Prod",
+      "Passed": true
+    }
+  ]
+}

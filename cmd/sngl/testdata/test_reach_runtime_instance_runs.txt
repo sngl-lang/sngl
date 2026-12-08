@@ -12,16 +12,16 @@ stdout 'ok   3 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   3 tests, 0 failures'
 
 sngl test --platform=none sites.sngl
@@ -30,16 +30,16 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html sites.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go sites.sngl
+sngl test --platform=bubbletea sites.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go sites.sngl
+sngl test --platform=fyne sites.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go sites.sngl
+sngl test --platform=gtk4 sites.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin sites.sngl
+sngl test --platform=android sites.sngl
 stdout 'ok   2 tests, 0 failures'
 
 sngl test --platform=html twice.sngl
@@ -135,7 +135,7 @@ func testFiresACopysEvent(t Test, c main) {
     t.assert(c.r[0].taps == 0)
 }
 
-window {
+app {
     main
 }
 -- sites.sngl --
@@ -210,7 +210,7 @@ func testReachesThroughTwoInstances(t Test, c main) {
     t.assert(c.p.fixed.shown.value == "[fixed:1]")
 }
 
-window {
+app {
     main
 }
 -- twice.sngl --
@@ -242,7 +242,7 @@ func testTheSecondLoopsCopy(t Test, c main) {
     t.assert(browser.text(c.b[0].shown) == "[a:0]")
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -278,7 +278,7 @@ sha256:585bea72a50e0057d3dd2d8b58271493
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:5b4703b51a04dcb533468a8b9d0ec671
+sha256:e5d8980094e0938c855afac1bce4df3f
 {
   "results": [
     {
@@ -296,7 +296,7 @@ sha256:5b4703b51a04dcb533468a8b9d0ec671
   ]
 }
 -- testrun/bubbletea/go/sites.sngl/main/1 --
-sha256:a92270400fb4dd4a6fc9d3ef0100f38d
+sha256:a2ffa6066b217fd4d6319bcc13d07bf4
 {
   "results": [
     {
@@ -342,7 +342,7 @@ sha256:5da18135d74d7ba0762ee79197248ae8
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:88dfe2aab56c37b180a8f6b8d47b0f28
+sha256:acf5b6de6f38cf85b6826584392d8786
 {
   "results": [
     {
@@ -360,7 +360,7 @@ sha256:88dfe2aab56c37b180a8f6b8d47b0f28
   ]
 }
 -- testrun/gtk4/go/sites.sngl/main/1 --
-sha256:24c1c21cc186aad96547ca79a4c79245
+sha256:3e77887e6cd0ef34dbbe7fa57e75c143
 {
   "results": [
     {

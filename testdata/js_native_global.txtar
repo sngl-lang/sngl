@@ -12,11 +12,12 @@ which nothing shadows and nothing calls.
 deny out/none/html/index.html `function btoa\(` -- the global already exists; a declaration here would shadow it
 deny out/none/html/index.html `function renamed\(` -- the same declaration under its SNGL name, which nothing calls either
 deny out/none/html/index.html ` renamed\(` -- a call carries the foreign name, never the SNGL one
+
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import js "sngl:language/js"
-
-output { none { html } }
 
 #[js.native("btoa")]
 func btoa(s string) string
@@ -35,7 +36,7 @@ component main node {
     })
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

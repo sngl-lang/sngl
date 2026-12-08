@@ -4,7 +4,7 @@
 # what a target neither overrides gets.
 
 # The platform override, on a build whose language is overridden too.
-sngl generate --platform html --lang go -o out_hg app.sngl
+sngl generate --target server -o out_hg app.sngl
 grep 'html x' out_hg/server.go
 ! grep 'go x' out_hg/server.go
 
@@ -13,13 +13,13 @@ grep 'html x' out_hg/server.go
 gobuild ./out_hg/
 
 # The language override, on a platform that has none.
-sngl generate --platform fyne --lang go -o out_fg app.sngl
+sngl generate --platform fyne -o out_fg app.sngl
 grep 'go x' out_fg/model.go
 ! grep 'default x' out_fg/model.go
 
 # Neither: the declaration's own body.
-sngl generate --platform android --lang kotlin -o out_ak app.sngl
-grep 'default x' out_ak/MainScreen.kt
+sngl generate --platform android -o out_ak app.sngl
+grep 'default x' out_ak/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # Two implementations for one target are two answers to a question with one,
 # on either axis.
@@ -48,8 +48,16 @@ component Badge[html.platform](value) {
     html.span(textContent="html " + value)
 }
 
-window #w(title="t") {
+app(title="t") {
     Badge(value="x")
+}
+
+go.main #server {
+    html.server {
+        window(title="t") {
+            Badge(value="x")
+        }
+    }
 }
 
 -- dup_language.sngl --
@@ -68,9 +76,9 @@ component Badge[go.language](value) {
     text(value="b" + value)
 }
 
-window #w(title="t") {
+app(title="t") {
     Badge(value="x")
 }
 -- testrun/gobuild/out_hg/1 --
-sha256:bc5a5c2d6f7d8cf378bf2b332e5c199a
+sha256:453c66487e9268e2decdc15f969a00be
 {}

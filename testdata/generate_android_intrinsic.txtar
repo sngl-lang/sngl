@@ -17,15 +17,12 @@ The stdlib wrappers reach the same emitter: hbox's android override is written
 in terms of Row and scroll's adds a `then` entry, and both inline to the
 composable, so neither name survives into codegen. stack layers its children, so
 it is a Box and not a Column.
+
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
 import android "sngl:platform/android"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 component main node {
     android.Column(then=[android.modifier.fillMaxSize()]) {
@@ -49,7 +46,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/kotlin/android/MainScreen.kt --

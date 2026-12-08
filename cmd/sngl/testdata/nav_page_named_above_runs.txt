@@ -14,22 +14,24 @@
 sngl test --platform=none app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl generate --platform=html --lang=go --out=html app.sngl
+sngl generate --target server --out=html app.sngl
 exists html/server.go
 
 -- app.sngl --
+import html "sngl:platform/html"
+import go "sngl:language/go"
 import test "sngl:test"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
@@ -88,8 +90,16 @@ func testAPageBelowStartsAtItsParams(t test.Test, c library) {
     t.assert(c.pages.current.title == "Home")
 }
 
-ui.window(title="Library") {
+ui.app(title="Library") {
     library()
+}
+
+go.main #server {
+    html.server {
+        ui.window(title="Library") {
+            library()
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/library/1 --
 sha256:6b272b453b014115c11d28637ef53ca1
@@ -110,7 +120,7 @@ sha256:6b272b453b014115c11d28637ef53ca1
   ]
 }
 -- testrun/bubbletea/go/app.sngl/library/1 --
-sha256:a9c8af9e25ccfd7d0662bfa2608c1b07
+sha256:91465cdf427814bb55f8db42e1732d1e
 {
   "results": [
     {
@@ -146,7 +156,7 @@ sha256:624ccd73244bdf5d697da507e094867a
   ]
 }
 -- testrun/gtk4/go/app.sngl/library/1 --
-sha256:82be4743e86f2a77d3226ae59756dca1
+sha256:8ba084203063748d53b1e7bd418a6a8f
 {
   "results": [
     {

@@ -30,5 +30,5 @@ func testWritingTheInnerVarLeavesTheOuterAlone(t Test, c shadowed) {
     t.assert(packageTotal() == 10)
 }
 
-window {
+app {
 }

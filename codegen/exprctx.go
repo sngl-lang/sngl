@@ -237,7 +237,7 @@ func (ctx *ExprCtx) Resolve(name string) (ir.Symbol, NameKind) {
 	// match binding called `checked` beside http.Response's method -- stays
 	// the local.
 	for _, f := range ctx.Pkg.Funcs {
-		if f.Name == name && !typeMethod(f) {
+		if f.Name == name && !typeMethod(ctx.Pkg, f) {
 			if IsComputed(f) {
 				return f, NameComputed
 			}
@@ -275,8 +275,8 @@ func (ctx *ExprCtx) Resolve(name string) (ir.Symbol, NameKind) {
 }
 
 // typeMethod reports whether f is a method declared on a struct or an enum.
-func typeMethod(f *ir.Func) bool {
-	switch f.RecvDecl().(type) {
+func typeMethod(pkg *ir.Package, f *ir.Func) bool {
+	switch f.RecvDecl(pkg).(type) {
 	case *ir.StructDef, *ir.EnumDef:
 		return true
 	}
@@ -501,13 +501,13 @@ func TestComponentParam(fn *ir.Func) string {
 // value. passContext leaves the context argument as its name, since that
 // argument names a context rather than reading one; unlowered it is still the
 // read.
-func TestSetContext(c *ir.Call) (name string, value ir.Expr, ok bool) {
+func TestSetContext(pkg *ir.Package, c *ir.Call) (name string, value ir.Expr, ok bool) {
 	if !ir.IsTestCall(c, ir.TestSetContextID) || len(c.Args) < 2 {
 		return "", nil, false
 	}
 	switch x := c.Args[len(c.Args)-2].Value.(type) {
 	case *ir.ContextRead:
-		name = x.Ref.Name
+		name = x.Ref.In(pkg).Name
 	case *ir.Literal:
 		name = x.Value
 	default:
@@ -531,7 +531,7 @@ func TestNamedStructs(pkg *ir.Package) map[string]bool {
 		}
 		_ = ir.WalkExprs(fn.Block, func(e ir.Expr) error {
 			if t := e.ExprType(); t != nil {
-				if sd, ok := t.Decl.(*ir.StructDef); ok && sd != nil {
+				if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd != nil {
 					out[sd.Name] = true
 				}
 			}
@@ -605,7 +605,7 @@ func TriggerArgs(pkg *ir.Package) map[string][]*ir.Type {
 			// a window's menu on bubbletea -- is one the test builds.
 			if field, ok := c.Callee.(*ir.Select); ok {
 				if t := field.Operand.ExprType(); t != nil {
-					if sd, ok := t.Decl.(*ir.StructDef); ok && sd.RecordOf != nil {
+					if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.RecordOf.In(pkg) != nil {
 						out["record."+sd.Name] = []*ir.Type{t}
 					}
 				}

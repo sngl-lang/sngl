@@ -19,18 +19,15 @@ had "no body by design", which the `{}` on the declaration below denies.
 
 deny out/none/html/index.html `ctx\.save\(\)` -- a component that renders nothing gets no bracket; the canvas is what survives here, not the shape
 
+targets html
+
 -- main.sngl --
 import . "sngl:ui"
 import "sngl:ui/draw"
 
-output {
-    none {
-        html
-    }
-}
 component blip(x float, y float) draw.shape {}
 
-window(title="t") {
+app(title="t") {
     draw.canvas(width=100px, height=100px) {
         blip(x=1.0, y=2.0)
     }

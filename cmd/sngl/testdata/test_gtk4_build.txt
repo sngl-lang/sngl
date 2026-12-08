@@ -8,23 +8,21 @@
 [!exec:cc] skip 'C compiler required for cgo'
 [!gtk4] skip 'gtk4 development libraries required'
 
-sngl build --platform=gtk4 --lang=go app.sngl -o out
+sngl build --platform=gtk4 app.sngl -o out
 [toolchain] exists out/app
 
 -- app.sngl --
 import . "sngl:ui"
-
-output { go { gtk4 } }
 
 component greeter node {
     var name = "world"
     text(value=name)
 }
 
-window {
+app {
 }
 -- testrun/build/gtk4/go/app.sngl/1 --
-sha256:6c8d42978d790cdd6ed2cad2cb367008
+sha256:579f023e25aa702d23182e2159532575
 {
   "stdout": "app"
 }

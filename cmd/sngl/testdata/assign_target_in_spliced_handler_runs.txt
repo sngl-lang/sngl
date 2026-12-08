@@ -12,13 +12,13 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -50,11 +50,11 @@ func testEachCopyWritesItsOwnKey(t test.Test, c pair) {
     t.assert(written.length() == 2)
 }
 
-ui.window {
+ui.app {
     pair
 }
 -- testrun/bubbletea/go/app.sngl/pair/1 --
-sha256:f49e18637a83808afcf53c1d6f01282b
+sha256:41a4bf0b7a2139f99de6c48866353fba
 {
   "results": [
     {
@@ -74,7 +74,7 @@ sha256:9645d5395c1e49a96cfa7d0d908a76ab
   ]
 }
 -- testrun/gtk4/go/app.sngl/pair/1 --
-sha256:c4189e241e7cd7f3adcbc8d2a414fe61
+sha256:79779d150ef6223e258fde8728ebd0a2
 {
   "results": [
     {

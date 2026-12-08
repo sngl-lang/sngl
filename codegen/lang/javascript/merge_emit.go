@@ -11,7 +11,7 @@ import (
 // A spread writes each field of its operand not at its type's zero, so the
 // helper copies base and overwrites each field ov holds otherwise
 // (mergeWrites).
-func EmitMergeFuncs(structs []*ir.StructDef, sets []ir.MergeSet) string {
+func EmitMergeFuncs(pkg *ir.Package, structs []*ir.StructDef, sets []ir.MergeSet) string {
 	var b strings.Builder
 	t := &Translator{}
 	// A field written after a spread is written whatever it holds.
@@ -23,7 +23,7 @@ func EmitMergeFuncs(structs []*ir.StructDef, sets []ir.MergeSet) string {
 		b.WriteString("  const r = { ...base };\n")
 		for _, f := range sd.Fields {
 			key := jsFieldKey(sd, f.Name)
-			fmt.Fprintf(&b, "  if (%s) r.%s = ov.%s;\n", t.mergeWrites(f.Type, "ov."+key), key, key)
+			fmt.Fprintf(&b, "  if (%s) r.%s = ov.%s;\n", t.mergeWrites(pkg, f.Type, "ov."+key), key, key)
 		}
 		b.WriteString("  return r;\n}\n\n")
 	}
@@ -33,7 +33,7 @@ func EmitMergeFuncs(structs []*ir.StructDef, sets []ir.MergeSet) string {
 // mergeWrites is the condition under which a spread writes v, a field of
 // type ft: v is not ft's zero. An option is null at its zero, and a list or
 // map is empty; anything else is compared with its zero as == compares it.
-func (t *Translator) mergeWrites(ft *ir.Type, v string) string {
+func (t *Translator) mergeWrites(pkg *ir.Package, ft *ir.Type, v string) string {
 	if ft == nil {
 		return v + " != null"
 	}
@@ -49,5 +49,5 @@ func (t *Translator) mergeWrites(ft *ir.Type, v string) string {
 	if zero == nil {
 		return v + " != null"
 	}
-	return v + " != null && !" + jsEqualExpr(ft, v, "("+t.TranslateIRLiteral(zero)+")")
+	return v + " != null && !" + jsEqualExpr(pkg, ft, v, "("+t.TranslateIRLiteral(pkg, zero)+")")
 }

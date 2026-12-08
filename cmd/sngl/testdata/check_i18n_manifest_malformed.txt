@@ -8,18 +8,12 @@ stderr 'i18n.manifest.json: unexpected end of JSON input'
 import i18n "sngl:i18n"
 import ui "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
 component main ui.node {
     var msg = $"hi"
     ui.text(msg)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- i18n.manifest.json --

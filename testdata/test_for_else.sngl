@@ -22,5 +22,5 @@ func testHidesElseWhenListHasItems(t Test, c emptylist) {
     t.assert(c.item[0].value == "hello")
 }
 
-window {
+app {
 }

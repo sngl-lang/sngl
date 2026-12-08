@@ -320,7 +320,7 @@ errors. The pass runs early, well before `passReactivity`, so the `if` reaches
 that pass as an ordinary view conditional and a reactive iterable makes it a
 render slot — which is what re-asks the question when the list changes.
 Leaving the else to the platform emitters was the previous answer and only
-bubbletea implemented it; fyne, gtk4, android and html on `--lang none` each
+bubbletea implemented it; fyne, gtk4, android and html's static site each
 emitted the loop and nothing at all, silently, since the interpreter honors
 `Else` itself and `sngl test` passed everywhere.
 
@@ -612,8 +612,8 @@ declare `matches`; Go and Kotlin `matchValues`, Go's being a switch assigning a
 temp that passTernary writes (`liftMatch`, marked `Match.FromValue` as the if a
 ternary becomes is `If.FromTernary`; `ir.ComputesValue` asks either), and
 JavaScript, which has no switch expression, withholds it; android and
-bubbletea declare `viewMatches`, and html, whose script is JavaScript under
-`--lang none`, takes back `matches` and withdraws the other three. Only Kotlin
+bubbletea declare `viewMatches`, and html, whose script is JavaScript,
+takes back `matches` and withdraws the other three. Only Kotlin
 declares `optionMatches`: its `when` takes `null ->` beside the element's
 values, where Go's switch would compare an option's pointer. Whatever is
 declared, two shapes are the chain on every target: a subject a host's switch
@@ -870,6 +870,37 @@ and `async_query_loop.sngl` for a query per copy of a loop).
 
 ## Contexts
 
+**A context is declared `component var name [Type] = default`** (parsed as
+`ast.ContextDecl`, registered by `registerRootContextDecl`), not by
+instantiating a builtin: the keyword form left-factors on `kw_component` with
+the ordinary component, the builder branching on the `var`/`const` token after
+it (`buildContextDecl`). The provider (`name(value) { … }`) and the read (a
+bare `name`) are unchanged.
+
+**A `component const` is a compile-time context, whose reads fold.** Its
+default and every provider's value must be a constant (`ir.IsConst`, checked by
+`registerRootContextDecl` and `buildContextProvider`), and `t.setContext` may
+not name one -- it has no run-time value (`refuseSetContextName`). `passConstContext`
+(`internal/lower/const_context.go`), which runs before `passContext` and takes
+the const contexts off `pkg.Contexts`, substitutes each read with the active
+value and **specializes** a component or function reached under two distinct
+values once per value, as `passMonomorphize` does per type argument. It walks
+the program twice in one order (`constSpec.order`): the first walk changes
+nothing and finds the distinct tuples each declaration is reached under, keyed
+by `ir.DynScope.Key`; the second lowers a declaration reached under one tuple in
+place, and copies only one reached under two or more, from a copy taken before
+its first lowering, repointing call sites. Copying every reached declaration
+before its first lowering, as the pass first did, copied the whole of every
+platform library that reads `host`, which has one value per build. The
+reachability (`computeReachability`) is the runtime pass's, and what each
+context holds where -- a provider's value, a slot's -- is the scoped walk's, as
+it is the runtime pass's. A read then being a constant, the post-lower optimizer
+folds `if host == gtk4.host` and drops the dead branch; the interpreter, which
+runs no post-lower optimizer, evaluates the substituted comparison to the same
+answer. A const read that outlived the pass is caught by `passContext`'s
+`reportSurvivingReads` (`testdata/context_const_specialize.txtar`,
+`testdata/context_const_method.txtar`, `testdata/context_const.sngl`).
+
 A context is **dynamically scoped**: a read answers the nearest provider the
 *running* code is under, and where none is, the default. That includes a read
 inside a function — `func show() => "{depth}"` called under `depth(5) { … }`
@@ -887,6 +918,18 @@ and is not threaded: the harness calls it with the parameters it declares, and
 `t.setContext` acts as a provider over the statements after it. The optimizer
 does not interpret such a function before the pass (`readsContext`), since its
 interpreter would answer the default; after, the call folds from its argument.
+
+**The scoped walk says what a context holds; the passes do not track it.**
+`ir.WalkScoped` and `ir.RewriteScoped` hand their callback an `ir.DynScope`
+and push it at each binder -- a provider over its children, a component's slot
+over the content written into it, `t.setContext` over what follows it in the
+test -- so `passContext` and `passConstContext` keep no map of their own and
+re-walk no subtree under a new one (`design/architecture.md`, `ir/` under
+*Key Internal Packages*). Reachability asks it too: a read is the scanned body's own unless a
+provider in that body binds its context. The scan it replaced pruned the whole
+subtree under a provider, so `tone("b") { text("{depth}") }` was no reader of
+`depth`, and its read survived the pass
+(`testdata/context_read_under_other_provider.txtar`).
 
 **A function value is bound where it is taken.** `var f = show` and a lambda
 are what the program holds, and a call through one cannot know which function
@@ -912,7 +955,9 @@ no method for the call the effect makes, and the Go targets did not build
 
 **Slot content stands under the providers its component wraps the slot in.**
 The content is the caller's, so the lowering hands it the provider's value as
-the callee wrote it (`collectSlotEnv`) -- a read of the callee's var or prop
+the callee wrote it (the root scope's slot table, `ir.computeSlotEnvs`, which
+the scoped walk binds over the content, rewriting each value under the
+caller's scope, where the callee was entered) -- a read of the callee's var or prop
 in the caller's content. The splice binds those reads as it binds the callee's
 own body, by symbol, after putting the content in the slot
 (`calleeReadsInContent`): it had renamed the var and bound the prop in the
@@ -956,13 +1001,12 @@ mount: a mounted node and an effect keep the values they were mounted under
 `testdata/context_read_in_user_func.txtar` and
 `cmd/sngl/testdata/context_read_in_user_func.txt` are the two halves.
 
-**A context's type is its default's**, and `sngl:builtin` says so:
-`component context[V any, F any](default V) F`. The checker reads the default itself
-(`registerRootContextDecl`) rather than binding the declaration's parameters,
-and holds every provider's value to it. A default whose type says too little
--- `null`, `[]` -- states it in brackets, `context[option[User]] #who(null)`:
-the written argument is the context's type and the default is held to it
-(`ir.Context.TypeArgs`, which `ir.Convert` prints back).
+**A context's type is its default's**: the checker reads the default
+(`registerRootContextDecl`) and holds every provider's value to it. A default
+whose type says too little -- `null`, `[]` -- states it between the name and
+`=`, `component var who option[User] = null`: the written type is the context's
+and the default is held to it (`ir.Context.TypeArgs` holds the written type,
+which `ir.Convert` prints back as the annotation).
 `t.setContext[V any](ctx V, value V)` takes any context and a value of its type,
 and a first argument that is not a context is a positioned error
 (`refuseSetContextName`), where it used to fail only when the test ran

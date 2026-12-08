@@ -16,22 +16,24 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var deep = false
     var saved = 0
 
@@ -55,7 +57,11 @@ func testAPickInAMenuShownLaterRuns(t test.Test, c app) {
     t.assert(c.main.title == "Saves 1")
 }
 
-app()
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- testrun/android/kotlin/app.sngl/app/1 --
 sha256:d55f303b34a74f4250e845711ec039b2
 {
@@ -67,7 +73,7 @@ sha256:d55f303b34a74f4250e845711ec039b2
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:152a8f8d160c6236a972397773383db5
+sha256:315211d8385ea33112886125a72b2edb
 {
   "results": [
     {
@@ -77,7 +83,7 @@ sha256:152a8f8d160c6236a972397773383db5
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:c06bc91bab11295ef239d31d720e9a44
+sha256:ce40967342ab8841ac518fd897d4b894
 {
   "results": [
     {
@@ -87,7 +93,7 @@ sha256:c06bc91bab11295ef239d31d720e9a44
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:955f3eea1470f48ddc2bcf5a0f7acb66
+sha256:4c40b4276fa9a2ed793958c5bbf278d2
 {
   "results": [
     {
@@ -97,7 +103,7 @@ sha256:955f3eea1470f48ddc2bcf5a0f7acb66
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:d73bb6f31ff0316e190942df5cf9a145
+sha256:3b1454e7efdb393b5e5518552fcec2d2
 {
   "results": [
     {

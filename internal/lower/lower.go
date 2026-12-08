@@ -95,6 +95,10 @@ var passes = []pass{
 	passNoListLambdas,
 	passToggle,
 	passUnprovidedContext,
+	// Before passContext: a compile-time context folds and specializes rather
+	// than threading a hidden parameter, and must be taken off pkg.Contexts so
+	// passContext does not also thread it.
+	passConstContext,
 	passContext,
 	passInlinePure,
 	// After InlinePure, which splices a component whose node and caller a
@@ -371,7 +375,7 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 			// by now that node is a CreateComponent call and not an
 			// ir.NodeInst, so the walk finds nothing and the declaration the
 			// factory is emitted from was being deleted out from under it.
-			return addedSet[c] && !still[c] && !c.RuntimeInstance
+			return addedSet[c] && !still[c] && !ir.RuntimeInstance(pkg, c)
 		})
 	}()
 
@@ -401,6 +405,9 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 		if !p.enabled(feats) {
 			continue
 		}
+		// Between passes no declaration the program lists is unread: a pass
+		// reads their bodies where they stand.
+		ir.ResolveLists(pkg)
 		if err := p.apply(pkg, feats, opts); err != nil {
 			// A refusal written where the pass had no target in hand names
 			// the build's.
@@ -515,14 +522,14 @@ func reachableForeignFuncs(pkg *ir.Package) []*ir.Func {
 		newExprWalker(func(e ir.Expr) ir.Expr {
 			switch x := e.(type) {
 			case *ir.Call:
-				visit(x.Func)
+				visit(x.Func.In(pkg))
 			case *ir.StructLit:
-				visit(ir.ReleaseOf(x.Type))
+				visit(ir.ReleaseOf(pkg, x.Type))
 			case *ir.Ident:
 				// Held as a value -- handed to a func-typed prop, stored in a
 				// record -- a function is as much the program's as one it
 				// calls, and nothing else would declare it.
-				if fn, ok := x.Sym.(*ir.Func); ok {
+				if fn, ok := x.Sym.In(pkg).(*ir.Func); ok {
 					visit(fn)
 				}
 			}
@@ -538,7 +545,7 @@ func reachableForeignFuncs(pkg *ir.Package) []*ir.Func {
 		walk(fn.Block)
 		// Lowering releases what the program allocates, so an owned type's
 		// release is called as surely as the function that made the value.
-		visit(ir.ReleaseOf(fn.Return))
+		visit(ir.ReleaseOf(pkg, fn.Return))
 	}
 	for _, c := range pkg.Components {
 		walk(c.Stmts)
@@ -567,7 +574,7 @@ func reachableForeignFuncs(pkg *ir.Package) []*ir.Func {
 // lowers bodies nothing renders. A read counts because passContext rewrites
 // reads only in listed components, and one it missed panicked the emitter; so
 // does a provider, which it splices out of the same bodies.
-func overrideNeedsDeclFor(c *ir.Component, platform string) bool {
+func overrideNeedsDeclFor(pkg *ir.Package, c *ir.Component, platform string) bool {
 	if c == nil || platform == "" || c.PlatformOverrides == nil {
 		return false
 	}
@@ -579,7 +586,7 @@ func overrideNeedsDeclFor(c *ir.Component, platform string) bool {
 		return true
 	}
 	reads := map[*ir.Context]bool{}
-	collectContextReads(ov.Stmts, reads)
+	collectContextReads(pkg, ov.Stmts, reads)
 	return len(reads) > 0 || providesContext(ov.Stmts)
 }
 
@@ -605,7 +612,7 @@ func reachableForeignComponents(pkg *ir.Package, local map[*ir.Component]bool, p
 		// bodiless here. Judged so, it never joined the list, so a node of it
 		// that survived inlining had no declaration for a backend to emit --
 		// html called `__cf_timer(...)`, a factory nothing defined.
-		if len(c.Stmts) == 0 && len(c.Vars) == 0 && len(c.Funcs) == 0 && !overrideNeedsDeclFor(c, platform) {
+		if len(c.Stmts) == 0 && len(c.Vars) == 0 && len(c.Funcs) == 0 && !overrideNeedsDeclFor(pkg, c, platform) {
 			return
 		}
 		seen[c] = true
@@ -635,7 +642,7 @@ func reachableForeignComponents(pkg *ir.Package, local map[*ir.Component]bool, p
 		for _, s := range stmts {
 			switch n := s.(type) {
 			case *ir.NodeInst:
-				visit(n.Component)
+				visit(n.Component.In(pkg))
 				walk(n.Children)
 				for _, h := range n.Handlers {
 					if h.Func != nil {

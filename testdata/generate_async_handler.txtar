@@ -2,15 +2,12 @@
 An @click handler that calls an async native must be wrapped in an async
 function, so the generated addEventListener takes an `async function` and the
 state assignment inside it awaits fetchHello.
+
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import api "js:./api"
-
-output {
-    none {
-        html
-    }
-}
 
 component main node {
     var greeting = ""
@@ -20,7 +17,7 @@ component main node {
     text(value=greeting)
 }
 
-window {
+app {
     main
 }
 -- api/index.ts --

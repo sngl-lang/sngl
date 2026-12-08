@@ -11,22 +11,25 @@ stdout '^ok +2 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import i18n "sngl:i18n"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -54,7 +57,7 @@ component shelf ui.node {
     }
 }
 
-ui.window {
+ui.app {
     shelf()
 }
 
@@ -78,6 +81,22 @@ func testADerivedListFollowsTheLocale(t test.Test, c shelf) {
     c.add.click()
     t.assert(c.hello.value == "Bonjour a!, Bonjour b!")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            shelf()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            shelf()
+        }
+    }
+}
 -- i18n.manifest.json --
 {
   "Hello": {"translations": {"fr": "Bonjour"}}
@@ -97,7 +116,7 @@ sha256:f3bc9d804eccddd601b5eab4be9fe400
   ]
 }
 -- testrun/gtk4/c/app.sngl/shelf/1 --
-sha256:379e401ec159c7671b44d471a1ae9246
+sha256:155115bca3c5dcf88d242547cda1460d
 {
   "results": [
     {
@@ -111,7 +130,7 @@ sha256:379e401ec159c7671b44d471a1ae9246
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:3ea83fc5c6f49a8deced57cc243cfae8
+sha256:879ce24b737619bf393c19c15510b75f
 {
   "results": [
     {
@@ -139,7 +158,7 @@ sha256:0f2d1b0c5c89d7d4f603f65f0e2c87d9
   ]
 }
 -- testrun/win32/c/app.sngl/shelf/1 --
-sha256:3d5e2d2ba546492094d463abb105e32b
+sha256:fc1c191e754463fe7e84a146e826835c
 {
   "results": [
     {
@@ -153,7 +172,7 @@ sha256:3d5e2d2ba546492094d463abb105e32b
   ]
 }
 -- testrun/win32/go/app.sngl/shelf/1 --
-sha256:b3f3503864334f7d5dfc9d619b260e75
+sha256:d90d32c0aeec61916fb71377a897e08c
 {
   "results": [
     {

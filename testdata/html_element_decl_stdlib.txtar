@@ -6,12 +6,13 @@ element declaration named anywhere in the source.
 The other direction -- `sngl:platform/html` imported and its elements written
 by hand, with a boolean attribute bound to state -- is
 html_element_decl_reactive.txtar.
+
+targets html
+
 -- stdlib.sngl --
 import . "sngl:ui"
 
-output { none { html() } }
-
-window("t") {
+app(title="t") {
     vbox {
         text(value="hello")
     }

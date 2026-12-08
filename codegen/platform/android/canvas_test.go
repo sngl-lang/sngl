@@ -26,7 +26,7 @@ func compileCanvasSrc(t *testing.T, src string) string {
 	}
 	gen := &Generator{}
 	kotlinLang := codegen.LookupLang("kotlin")
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "android", "kotlin")
 	if err := lower.Lower(pkg, codegen.CapsOrNone(kotlinLang.LanguageIdentifier(), gen.PlatformIdentifier()), lower.Options{Platform: gen.PlatformIdentifier()}); err != nil {
 		t.Fatalf("lower: %v", err)
 	}
@@ -41,11 +41,7 @@ func compileCanvasSrc(t *testing.T, src string) string {
 const canvasReactiveSrc = `import . "sngl:ui"
 import draw "sngl:ui/draw"
 import ui "sngl:ui"
-output {
-    none { html }
-}
-
-ui.window {
+ui.app {
     var radius = 50.0
 
     func circleStyle() => draw.Style{
@@ -115,7 +111,7 @@ func TestCanvasTextRendersViaNativeCanvas(t *testing.T) {
 	src := `import . "sngl:ui"
 import draw "sngl:ui/draw"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     draw.canvas(width=200px, height=80px) {
         draw.canvasText(x=10.0, y=40.0, content="hi", style=draw.Style{fill=color{r=10, g=20, b=30, a=255}, fontSize=14.0}) {}
     }
@@ -137,7 +133,7 @@ func TestCanvasImageRenders(t *testing.T) {
 	src := `import . "sngl:ui"
 import draw "sngl:ui/draw"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     draw.canvas(width=100px, height=100px) {
         draw.canvasImage(x=5.0, y=5.0, w=40.0, h=40.0) {
             remote(url="/tmp/p.png")
@@ -203,7 +199,7 @@ component main node {
     })
 }
 
-window(title="t") { main() }
+app(title="t") { main() }
 `, false)
 
 	for _, want := range []string{

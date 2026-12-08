@@ -67,7 +67,7 @@ func lowerRecursionDepth(pkg *ir.Package, _ Features, opts Options) error {
 		if !cycles[c] {
 			continue
 		}
-		st := &recursionState{cycles: cycles, depth: depth, self: depth[c], bounded: map[*ir.NodeInst]bool{}}
+		st := &recursionState{pkg: pkg, cycles: cycles, depth: depth, self: depth[c], bounded: map[*ir.NodeInst]bool{}}
 		st.guard(c, nil)
 	}
 	seedEntryDepth(pkg, depth)
@@ -91,7 +91,7 @@ func lowerRecursionDepth(pkg *ir.Package, _ Features, opts Options) error {
 func seedEntryDepth(pkg *ir.Package, depth map[*ir.Component]*ir.Param) {
 	_ = ir.Rewrite(pkg, func(node ir.Node) (ir.Node, error) {
 		n, ok := node.(*ir.NodeInst)
-		if !ok || n.Component == nil || depth[n.Component] == nil {
+		if !ok || n.Component.In(pkg) == nil || depth[n.Component.In(pkg)] == nil {
 			return node, nil
 		}
 		for _, p := range n.Props {
@@ -125,6 +125,9 @@ func addDepthProp(c *ir.Component) *ir.Param {
 }
 
 type recursionState struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	cycles map[*ir.Component]bool
 	depth  map[*ir.Component]*ir.Param
 	// self is the depth parameter of the component whose body is being walked:
@@ -172,7 +175,7 @@ func (st *recursionState) guard(root any, scope []*ir.EventHandler) {
 			st.guard(n.Children, inner)
 			return node, ir.SkipDir
 		case *ir.NodeInst:
-			if st.bounded[n] || st.depth[n.Component] == nil {
+			if st.bounded[n] || st.depth[n.Component.In(st.pkg)] == nil {
 				return node, nil
 			}
 			st.bounded[n] = true
@@ -210,7 +213,7 @@ func (st *recursionState) bound(n *ir.NodeInst, scope []*ir.EventHandler) ir.Stm
 // use: two sites sharing one would have any later pass that rewrites an
 // expression in place rewrite both.
 func (st *recursionState) here() ir.Expr {
-	return &ir.Ident{Name: recursionDepthProp, Type: ir.TypInt, Sym: st.self, Synthesized: true}
+	return &ir.Ident{Name: recursionDepthProp, Type: ir.TypInt, Sym: ir.SymRef(st.self), Synthesized: true}
 }
 
 // raiseStmt is `error.raise(msg, kind)`, resolved against scope.
@@ -230,7 +233,7 @@ func raiseStmt(msg, kind string, scope []*ir.EventHandler) ir.Stmt {
 	}
 	call := &ir.Call{
 		Type: ir.TypVoid,
-		Func: &ir.Func{
+		Func: ir.RefTo(&ir.Func{
 			Name:     "raise",
 			Pkg:      &ir.Package{Path: "sngl:builtin"},
 			Receiver: recv,
@@ -240,7 +243,7 @@ func raiseStmt(msg, kind string, scope []*ir.EventHandler) ir.Stmt {
 			},
 			Intrinsic: "error.raise",
 			Purity:    ir.PurityPure,
-		},
+		}),
 		Args: []ir.CallArg{
 			{Name: "message", Value: &ir.Literal{Type: ir.TypString, Value: msg}},
 			{Name: "kind", Value: &ir.Literal{Type: ir.TypString, Value: kind}},

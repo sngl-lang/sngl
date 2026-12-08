@@ -11,7 +11,7 @@ struct Doc {
 
 var log builder // ERROR(check) "var log holds a builder, which is no state"
 
-context #draft(Doc{}) // ERROR(check) "context draft holds a builder"
+component var draft = Doc{} // ERROR(check) "context draft holds a builder"
 
 component page(seed builder) ui.node { // ERROR(check) "prop seed of page holds a builder"
     var doc Doc                        // ERROR(check) "var doc holds a builder"

@@ -22,5 +22,5 @@ func testComputedFromConst(t Test, c config) {
     t.assert(c.out.value == "70 remaining")
 }
 
-window {
+app {
 }

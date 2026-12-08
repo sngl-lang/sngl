@@ -278,7 +278,7 @@ component main node {
 	}
 	var found bool
 	for _, s := range comp.Stmts {
-		if cs, ok := s.(*ir.CallStmt); ok && cs.Call != nil && cs.Call.Func != nil && cs.Call.Func.Name == "__renderSlot0" {
+		if cs, ok := s.(*ir.CallStmt); ok && cs.Call != nil && cs.Call.Func.In(pkg) != nil && cs.Call.Func.In(pkg).Name == "__renderSlot0" {
 			found = true
 		}
 	}
@@ -341,7 +341,7 @@ component main node {
 				continue
 			}
 			for _, b := range h.Func.Block {
-				if cs, ok := b.(*ir.CallStmt); ok && cs.Call != nil && cs.Call.Func != nil && cs.Call.Func.Name == "__renderSlot0" {
+				if cs, ok := b.(*ir.CallStmt); ok && cs.Call != nil && cs.Call.Func.In(pkg) != nil && cs.Call.Func.In(pkg).Name == "__renderSlot0" {
 					found = true
 				}
 			}
@@ -383,7 +383,7 @@ component main node {
 				continue
 			}
 			for _, b := range h.Func.Block {
-				if cs, ok := b.(*ir.CallStmt); ok && cs.Call != nil && cs.Call.Func != nil && cs.Call.Func.Name == "__renderSlot0" {
+				if cs, ok := b.(*ir.CallStmt); ok && cs.Call != nil && cs.Call.Func.In(pkg) != nil && cs.Call.Func.In(pkg).Name == "__renderSlot0" {
 					found = true
 				}
 			}
@@ -421,7 +421,7 @@ component main node {
 		for _, s := range stmts {
 			switch n := s.(type) {
 			case *ir.CallStmt:
-				if n.Call == nil || n.Call.Func == nil || n.Call.Func.Name != "__renderSlot0" {
+				if n.Call == nil || n.Call.Func.In(pkg) == nil || n.Call.Func.In(pkg).Name != "__renderSlot0" {
 					continue
 				}
 				if len(n.Call.Args) == 0 {
@@ -502,7 +502,7 @@ component main node {
 	var checked bool
 	for _, s := range comp.Stmts {
 		cs, ok := s.(*ir.CallStmt)
-		if !ok || cs.Call == nil || cs.Call.Func == nil || cs.Call.Func.Name != "__renderSlot0" {
+		if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || cs.Call.Func.In(pkg).Name != "__renderSlot0" {
 			continue
 		}
 		if len(cs.Call.Args) != 1 {

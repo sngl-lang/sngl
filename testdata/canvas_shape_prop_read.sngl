@@ -20,7 +20,7 @@
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-ui.window #w(title="t") {
+ui.app(title="t") {
     draw.canvas(width=100px, height=100px) {
         draw.circle #dot(cx=10.0, cy=10.0, r=5.0)
     }

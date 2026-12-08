@@ -10,18 +10,20 @@ sngl test --platform=none app.sngl
 stdout 'ok   6 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   6 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   6 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   6 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   6 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   6 tests, 0 failures'
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok   6 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:test"
 import ui "sngl:ui"
 
@@ -78,8 +80,16 @@ func testChangeTriggerDoesNotSubmit(t Test, c main) {
     t.assert(c.order == "c")
 }
 
-ui.window {
+ui.app {
     main
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            main
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:ad25111c303f76af549e3d6bead9127d
@@ -112,7 +122,7 @@ sha256:ad25111c303f76af549e3d6bead9127d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:e9e07caf70c646b05c6bea91c709e626
+sha256:d99bd91cd07aaf984eb3f26712f275bf
 {
   "results": [
     {
@@ -172,7 +182,7 @@ sha256:f44c7a352d4eb5324f5bb760f73a413b
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:7957108ad3edb428546d3fd66b7fe658
+sha256:d5e80e6233d396d5bb6c295fb0ee879e
 {
   "results": [
     {
@@ -232,7 +242,7 @@ sha256:40fa1da117c32081af85fa259f4fcf9f
   ]
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:e8dfcba1585d2ecd36191ac18202c9af
+sha256:6621d6fbead5947954dcc23c6600c710
 {
   "results": [
     {

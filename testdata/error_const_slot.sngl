@@ -21,7 +21,7 @@ component card(caption string, const children ...component) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     rows(items=["a", "b"]) {
         component row(item) {
             ui.text(value=item)

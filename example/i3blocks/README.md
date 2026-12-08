@@ -5,11 +5,11 @@ Fyne window that pops up when the bar's load block is clicked. It compiles and
 runs:
 
 ```sh
-sngl build --lang go --platform gtk4 --opt name=i3blocks-demo -o ~/bin bar.sngl
+sngl build --target ongtk -o ~/bin bar.sngl
 ```
 
 then, in `~/.config/i3/config`, `bar { status_command ~/bin/i3blocks-demo }`.
-By hand, `go tool sngl run --platform gtk4 ./example/i3blocks -- --window`
+By hand, `go tool sngl run --target ongtk ./example/i3blocks -- --window`
 prints the status lines and opens the window at start.
 
 It lives under `example/` rather than `examples/` because `docsgen` loads every

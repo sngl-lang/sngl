@@ -50,6 +50,8 @@ func testTheShelfIsFoundByItsOtherRoot(t Test, c root) {
     t.assert(c.app.list != null && c.app.list.count != null && c.app.list.count.value == "3")
 }
 
-window {
-    root
+component shell surface {
+    window {
+        root
+    }
 }

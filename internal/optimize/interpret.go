@@ -22,8 +22,8 @@ const maxInterpDepth = 256
 //
 // What the value carries beyond its type — the declaration, and the order its
 // fields were checked in — typ cannot supply at all, and is kept.
-func irFromValue(val any, typ *ir.Type) ir.Expr {
-	if m := enumMemberIdent(val, typ); m != nil {
+func irFromValue(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
+	if m := enumMemberIdent(pkg, val, typ); m != nil {
 		return m
 	}
 	if typ != nil && val != nil {
@@ -31,7 +31,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 		// checker writes as a conversion around the element: Go's option is a
 		// pointer, and the bare value there does not compile.
 		if typ.Kind == ir.TypeOption && len(typ.Elems) == 1 && typ.Elems[0] != nil {
-			if inner := irFromValue(val, typ.Elems[0]); inner != nil {
+			if inner := irFromValue(pkg, val, typ.Elems[0]); inner != nil {
 				return &ir.Conversion{Type: typ, Operand: inner}
 			}
 		}
@@ -44,7 +44,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 		}
 	}
 	if amounts, ok := interp.UnitAmounts(val); ok {
-		return unitValueExpr(amounts, typ)
+		return unitValueExpr(pkg, amounts, typ)
 	}
 	if l, ok := val.(constLambda); ok {
 		return ir.CloneExprSharingDecls(l.lam)
@@ -56,23 +56,23 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 		// A payload enum's value is the literal naming its member, as it is
 		// written: `{ok=2}`, or the member's Ident where it carries nothing.
 		t := typ
-		if ir.PayloadEnum(t) == nil {
+		if ir.PayloadEnum(pkg, t) == nil {
 			t = v.Type
 		}
-		if ir.PayloadEnum(t) == nil {
+		if ir.PayloadEnum(pkg, t) == nil {
 			return nil
 		}
 		pt := ir.MemberPayload(t, v.Member)
 		if pt == nil {
 			return &ir.Ident{Type: t, Name: v.Member, Member: v.Member}
 		}
-		payload := irFromValue(v.Payload, pt)
+		payload := irFromValue(pkg, v.Payload, pt)
 		if payload == nil {
 			return nil
 		}
 		return &ir.StructLit{Type: t, Fields: []ir.FieldInit{{Name: v.Member, Value: payload}}}
 	case bool, int, uint64, float64, string:
-		if lit := irLiteral(v, typ); lit != nil {
+		if lit := irLiteral(pkg, v, typ); lit != nil {
 			return lit
 		}
 		return nil
@@ -85,7 +85,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 			sd, t = nil, typ
 		}
 		if sd == nil {
-			sd = expectedStructDef(typ)
+			sd = expectedStructDef(pkg, typ)
 		}
 		if t == nil {
 			t = typ
@@ -96,7 +96,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 			ft := structFieldType(sd, f.Name)
 			// A payload enum's literal names its member, whose type is the
 			// member's payload: no struct declares it as a field.
-			if ir.PayloadEnum(t) != nil {
+			if ir.PayloadEnum(pkg, t) != nil {
 				ft = ir.MemberPayload(t, f.Name)
 			}
 			for _, d := range declared {
@@ -104,7 +104,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 					ft = d.Type
 				}
 			}
-			fv := irFromValue(f.Value, ft)
+			fv := irFromValue(pkg, f.Value, ft)
 			if fv == nil {
 				// A field no literal writes leaves the struct unwritten too.
 				return nil
@@ -116,7 +116,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 		}
 		// The literal holds what the value sets: a field at what it would
 		// hold left out is left out, as a program writes it.
-		lit := &ir.StructLit{Type: t, Def: sd, Fields: fields}
+		lit := &ir.StructLit{Type: t, Def: ir.RefTo(sd), Fields: fields}
 		lit.Fields = slices.DeleteFunc(lit.Fields, lit.HoldsOmitted)
 		return lit
 	case map[string]any:
@@ -128,7 +128,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 			}
 			entries = append(entries, ir.MapEntry{
 				Key:   &ir.Literal{Type: ir.TypString, Value: k},
-				Value: irFromValue(v[k], valType),
+				Value: irFromValue(pkg, v[k], valType),
 			})
 		}
 		return &ir.MapLitIR{Type: typ, Entries: entries}
@@ -139,7 +139,7 @@ func irFromValue(val any, typ *ir.Type) ir.Expr {
 		}
 		elems := make([]ir.Expr, 0, len(v))
 		for _, e := range v {
-			elems = append(elems, irFromValue(e, elemType))
+			elems = append(elems, irFromValue(pkg, e, elemType))
 		}
 		// A folded sequence lands in an iter[T] position, and a list literal
 		// is not one: an iter[T] is a pull sequence in every backend that
@@ -175,7 +175,7 @@ func interpretFunc(fn *ir.Func, args []any, ctx *evalCtx, depth int) (any, bool)
 	// the runtime environment (host locale, file system state) and must
 	// not be evaluated at compile time even though interp can execute them
 	// against the build host.
-	if bodyUsesNativeCall(fn) {
+	if bodyUsesNativeCall(ctx.pkg, fn) {
 		return nil, false
 	}
 	// A context read answers whatever provider the call runs under, which the
@@ -186,7 +186,7 @@ func interpretFunc(fn *ir.Func, args []any, ctx *evalCtx, depth int) (any, bool)
 	if ctx != nil {
 		memo = ctx.readsCtx
 	}
-	if readsContext(fn, memo) {
+	if readsContext(ctx.pkg, fn, memo) {
 		return nil, false
 	}
 	if depth >= maxInterpDepth {
@@ -204,7 +204,7 @@ func interpretFunc(fn *ir.Func, args []any, ctx *evalCtx, depth int) (any, bool)
 	}
 	for i, a := range args {
 		if s, ok := a.(*interp.Struct); ok {
-			completeStruct(s, expectedStructDef(fn.Params[i].Type), ctx)
+			completeStruct(s, expectedStructDef(ctx.pkg, fn.Params[i].Type), ctx)
 		}
 	}
 	// A body that reads the host is a producer: stored, gated, recorded.
@@ -243,7 +243,7 @@ func interpretFunc(fn *ir.Func, args []any, ctx *evalCtx, depth int) (any, bool)
 // Env-impure intrinsics (i18n.DefaultLocale, file.Pick, file.PickFolder) need
 // no blocklist: the checker propagates their PurityReadonly mark up through
 // stdlib wrappers, and the evalCall purity gate rejects them on that.
-func bodyUsesNativeCall(fn *ir.Func) bool {
+func bodyUsesNativeCall(pkg *ir.Package, fn *ir.Func) bool {
 	var hasNative bool
 	seen := map[*ir.Func]bool{fn: true}
 	var walkExpr func(e ir.Expr)
@@ -257,7 +257,7 @@ func bodyUsesNativeCall(fn *ir.Func) bool {
 			// A host value -- Compose's `Alignment.Top` -- is the target's,
 			// and the interpreter reads it as nil, which folded a const func
 			// returning one to null.
-			if v, ok := x.Sym.(*ir.Var); ok && ir.IsHostValue(v) {
+			if v, ok := x.Sym.In(pkg).(*ir.Var); ok && ir.IsHostValue(v) {
 				hasNative = true
 			}
 		case *ir.Call:
@@ -270,11 +270,11 @@ func bodyUsesNativeCall(fn *ir.Func) bool {
 			// its return type's zero. That is how every constant-colored
 			// Compose shape became `drawRect(color = null, ...)`, which is no
 			// Kotlin that compiles.
-			if x.Func == nil || x.Func.Foreign.Path != "" || isUnfoldableNative(x.Func) {
+			if x.Func.In(pkg) == nil || x.Func.In(pkg).Foreign.Path != "" || isUnfoldableNative(x.Func.In(pkg)) {
 				hasNative = true
 				return
 			}
-			if calleeCallsNative(x.Func, seen) {
+			if calleeCallsNative(pkg, x.Func.In(pkg), seen) {
 				hasNative = true
 				return
 			}
@@ -390,12 +390,12 @@ func bodyUsesNativeCall(fn *ir.Func) bool {
 // memo may be nil. A false answer is recorded for every function the walk
 // visited, since a walk that found nothing explored each of them whole; a true
 // one only for fn, since the walk stopped partway.
-func readsContext(fn *ir.Func, memo map[*ir.Func]bool) bool {
+func readsContext(pkg *ir.Package, fn *ir.Func, memo map[*ir.Func]bool) bool {
 	if v, ok := memo[fn]; ok {
 		return v
 	}
 	seen := map[*ir.Func]bool{}
-	found := readsContextWalk(fn, seen, memo)
+	found := readsContextWalk(pkg, fn, seen, memo)
 	if memo != nil {
 		if found {
 			memo[fn] = true
@@ -408,7 +408,7 @@ func readsContext(fn *ir.Func, memo map[*ir.Func]bool) bool {
 	return found
 }
 
-func readsContextWalk(fn *ir.Func, seen, memo map[*ir.Func]bool) bool {
+func readsContextWalk(pkg *ir.Package, fn *ir.Func, seen, memo map[*ir.Func]bool) bool {
 	if fn == nil || seen[fn] {
 		return false
 	}
@@ -423,11 +423,11 @@ func readsContextWalk(fn *ir.Func, seen, memo map[*ir.Func]bool) bool {
 		case *ir.ContextRead:
 			found = true
 		case *ir.Ident:
-			if f, ok := x.Sym.(*ir.Func); ok {
-				found = readsContextWalk(f, seen, memo)
+			if f, ok := x.Sym.In(pkg).(*ir.Func); ok {
+				found = readsContextWalk(pkg, f, seen, memo)
 			}
 		case *ir.Call:
-			found = readsContextWalk(x.Func, seen, memo)
+			found = readsContextWalk(pkg, x.Func.In(pkg), seen, memo)
 			if h := ir.CatchingHandler(x); !found && h != nil && h != x.ErrorHandler && h.Func != nil {
 				_ = ir.Walk(h.Func.Block, visit)
 			}
@@ -461,12 +461,12 @@ func sortedMapKeys(m map[string]any) []string {
 // for. A member is its name in the value model, so the declaration the
 // position names is what says which member that is. A name that matches none
 // is not a member of this enum and stays the string it is.
-func enumMemberIdent(val any, typ *ir.Type) ir.Expr {
+func enumMemberIdent(pkg *ir.Package, val any, typ *ir.Type) ir.Expr {
 	name, ok := val.(string)
 	if !ok || typ == nil || typ.Kind != ir.TypeEnum {
 		return nil
 	}
-	ed, _ := typ.Decl.(*ir.EnumDef)
+	ed, _ := typ.Decl.In(pkg).(*ir.EnumDef)
 	if ed == nil {
 		return nil
 	}
@@ -479,11 +479,11 @@ func enumMemberIdent(val any, typ *ir.Type) ir.Expr {
 }
 
 // expectedStructDef returns the struct declaration t names, or nil.
-func expectedStructDef(t *ir.Type) *ir.StructDef {
+func expectedStructDef(pkg *ir.Package, t *ir.Type) *ir.StructDef {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return nil
 	}
-	sd, _ := t.Decl.(*ir.StructDef)
+	sd, _ := t.Decl.In(pkg).(*ir.StructDef)
 	return sd
 }
 
@@ -525,8 +525,8 @@ func (ctx *evalCtx) interpEnv() *interp.Env {
 // unitValueExpr spells a unit value back as the sum of a literal per base it
 // carries, in the order the unit declares them: `3px + 2em`. A value carrying
 // none is the zero in the first base. Nil when typ is no unit to spell it in.
-func unitValueExpr(amounts map[string]float64, typ *ir.Type) ir.Expr {
-	ud := ir.UnitDeclOf(typ)
+func unitValueExpr(pkg *ir.Package, amounts map[string]float64, typ *ir.Type) ir.Expr {
+	ud := ir.UnitDeclOf(pkg, typ)
 	if ud == nil {
 		return nil
 	}
@@ -556,7 +556,7 @@ func unitValueExpr(amounts map[string]float64, typ *ir.Type) ir.Expr {
 // calleeCallsNative reports whether f's body, or a body it calls, calls a
 // declared native. A call there with no Func is through a value, which the
 // caller's own walk answers for where the value is written.
-func calleeCallsNative(f *ir.Func, seen map[*ir.Func]bool) bool {
+func calleeCallsNative(pkg *ir.Package, f *ir.Func, seen map[*ir.Func]bool) bool {
 	if seen[f] || !hasWrittenBody(f) {
 		return false
 	}
@@ -564,7 +564,7 @@ func calleeCallsNative(f *ir.Func, seen map[*ir.Func]bool) bool {
 	found := false
 	_ = ir.Walk(f.Block, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && ir.IsHostValue(v) {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && ir.IsHostValue(v) {
 				found = true
 				return ir.SkipAll
 			}
@@ -574,10 +574,10 @@ func calleeCallsNative(f *ir.Func, seen map[*ir.Func]bool) bool {
 			return ir.SkipAll
 		}
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func == nil {
+		if !ok || c.Func.In(pkg) == nil {
 			return nil
 		}
-		if c.Func.Foreign.Path != "" || isUnfoldableNative(c.Func) || calleeCallsNative(c.Func, seen) {
+		if c.Func.In(pkg).Foreign.Path != "" || isUnfoldableNative(c.Func.In(pkg)) || calleeCallsNative(pkg, c.Func.In(pkg), seen) {
 			found = true
 			return ir.SkipAll
 		}

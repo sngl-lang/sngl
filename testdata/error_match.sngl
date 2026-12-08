@@ -61,5 +61,5 @@ func exprInStmt(s Status) {
     }
 }
 
-window {
+app {
 }

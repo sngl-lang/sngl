@@ -21,17 +21,17 @@ import (
 // as attributes. Saying so is the fix; guessing was the bug. Asked of a
 // document once it is folded, which is where the page decides a tag its
 // element computes; the script refuses its own (htmlTranslator.refuse).
-func validateRawElements(body []ir.Stmt) error {
+func validateRawElements(pkg *ir.Package, body []ir.Stmt) error {
 	var bad error
 	ir.WalkStmts(body, func(s ir.Stmt) error {
 		n, ok := s.(*ir.NodeInst)
-		if !ok || n.Component == nil || bad != nil {
+		if !ok || n.Component.In(pkg) == nil || bad != nil {
 			return nil
 		}
-		if !isElement(n.Component) {
+		if !isElement(n.Component.In(pkg)) {
 			return nil
 		}
-		expr := codegen.NodeProp(n, tagProp)
+		expr := codegen.NodeProp(pkg, n, tagProp)
 		if expr == nil {
 			bad = fmt.Errorf("%s: a raw element needs its %q prop to name a tag", nodePos(n), tagProp)
 			return nil
@@ -41,7 +41,7 @@ func validateRawElements(body []ir.Stmt) error {
 				nodePos(n), tagProp)
 			return nil
 		}
-		if attrs := codegen.NodeProp(n, attrsProp); attrs != nil {
+		if attrs := codegen.NodeProp(pkg, n, attrsProp); attrs != nil {
 			if _, ok := attrs.(*ir.MapLitIR); !ok {
 				bad = fmt.Errorf("%s: %q must be a map literal: each attribute is written by name, and these names are not known until it runs",
 					nodePos(n), attrsProp)
@@ -69,14 +69,14 @@ func firstUnrenderedNode(pkg *ir.Package) error {
 		}
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if declines(n.Component) && !ir.IsShapeContainer(n) {
-				bad = codegen.UnimplementedNode(n.Component, n.AST, n.Name, "html")
+			if declines(n.Component.In(pkg)) && !ir.IsShapeContainer(n) {
+				bad = codegen.UnimplementedNode(n.Component.In(pkg), n.AST, n.Name, "html")
 			}
 		case *ir.LocalVar:
 			if n.NodeAST == nil || n.CanvasNode != nil || n.Type == nil || n.Type.Kind != ir.TypeComponent {
 				return nil
 			}
-			comp, _ := n.Type.Decl.(*ir.Component)
+			comp, _ := n.Type.Decl.In(pkg).(*ir.Component)
 			if declines(comp) {
 				bad = codegen.UnimplementedNode(comp, n.NodeAST, n.Name, "html")
 			}

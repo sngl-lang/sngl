@@ -8,22 +8,22 @@ stdout '5 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '5 tests, 0 failures'
 
 -- app.sngl --
@@ -32,6 +32,9 @@ stdout '5 tests, 0 failures'
 // an enum by its member's name, dates as RFC 3339 text, a map of any keys, a
 // type that holds itself -- and a failure naming where the text did not match.
 
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import async "sngl:async"
 import json "sngl:json"
 import time "sngl:time"
@@ -156,8 +159,24 @@ func testInAHandler(t Test, c panel) {
     t.assert(c.result.value == "style 3")
 }
 
-window {
+app {
     panel
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        window {
+            panel
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            panel
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
 sha256:d3137781e3d6109c2c53d9a9a78895b7
@@ -192,7 +211,7 @@ sha256:0006e11f510cff7a3b363535a8666244
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:1778b29dc78f06316280d152638a98a9
+sha256:01d25ec185e558284322b3e4e31acb8e
 {
   "results": [
     {
@@ -214,7 +233,7 @@ sha256:1778b29dc78f06316280d152638a98a9
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panel/1 --
-sha256:d997c06a4f0527b3c78bfb4883c34b6b
+sha256:f294686f6762d1d45967630d62c18572
 {
   "results": [
     {
@@ -224,7 +243,7 @@ sha256:d997c06a4f0527b3c78bfb4883c34b6b
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:5b4dd5882a900d9d3a9c2a2dec7fc090
+sha256:252fafb2e19ee2269012f292dcf7a69e
 {
   "results": [
     {
@@ -256,7 +275,7 @@ sha256:f2ce958f46dd51490644fbf70ea153df
   ]
 }
 -- testrun/gtk4/c/app.sngl/_/1 --
-sha256:6c3bb348da5eaf780810e27d2ee3c66e
+sha256:663cc62acb366e50ebae00fcb730a14d
 {
   "results": [
     {
@@ -278,7 +297,7 @@ sha256:6c3bb348da5eaf780810e27d2ee3c66e
   ]
 }
 -- testrun/gtk4/c/app.sngl/panel/1 --
-sha256:1d5eba819842ee05faa7655d6b7f7e8e
+sha256:db315eea0352678bec2ca013170f76fb
 {
   "results": [
     {
@@ -288,7 +307,7 @@ sha256:1d5eba819842ee05faa7655d6b7f7e8e
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:648f2616fd56dc394e4023dbe6336b0e
+sha256:89d2f3963079735cd430d7b8df7c1b25
 {
   "results": [
     {
@@ -310,7 +329,7 @@ sha256:648f2616fd56dc394e4023dbe6336b0e
   ]
 }
 -- testrun/gtk4/go/app.sngl/panel/1 --
-sha256:a09937cc094d3d8f28f6de7427828d07
+sha256:ba18650d038d840e2cb94db97d9d334b
 {
   "results": [
     {
@@ -352,7 +371,7 @@ sha256:15e7e9b337e424569df004064d23d4d8
   ]
 }
 -- testrun/win32/c/app.sngl/_/1 --
-sha256:6706d15c10362394aabd3a852e306196
+sha256:3c6d854fa1dedf5488824f01a479c82c
 {
   "results": [
     {
@@ -374,7 +393,7 @@ sha256:6706d15c10362394aabd3a852e306196
   ]
 }
 -- testrun/win32/c/app.sngl/panel/1 --
-sha256:a0b5d9f7c91c71a091de658b05ee999c
+sha256:6e3967cb27d1e4e59011f594bcc4a5f9
 {
   "results": [
     {

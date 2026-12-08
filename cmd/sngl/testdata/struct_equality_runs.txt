@@ -13,13 +13,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
@@ -47,7 +47,7 @@ func testStructsCompareByValue(t test.Test, c page) {
     t.assert(tints.get("a", #000000) != #a8a77b)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -61,7 +61,7 @@ sha256:ea2c1c4f6f874de8f7546dfd5c7ffa11
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:85b63b4f31d8aee3eae84a14bd27076d
+sha256:3110d39edba58fee18358d61cc855ccf
 {
   "results": [
     {
@@ -81,7 +81,7 @@ sha256:0060e5a4424cb76277b337447cf81a72
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:5ad15cb71fc4dfe785a5e798e8ce2bf8
+sha256:afeaa38a4a8631f5a78435e79d4afa12
 {
   "results": [
     {

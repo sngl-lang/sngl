@@ -115,7 +115,7 @@ func (rb *renderBuilder) walkStmt(s ir.Stmt) {
 	case *ir.NodeInst:
 		rb.walkNode(n)
 	case *ir.CallStmt:
-		if syn := nodeFromIRCallStmt(n); syn != nil {
+		if syn := nodeFromIRCallStmt(rb.pkg, n); syn != nil {
 			rb.walkNode(syn)
 		}
 	case *ir.SlotInst:
@@ -191,7 +191,7 @@ func (rb *renderBuilder) walkNode(n *ir.NodeInst) {
 	// rather than as a bogus <name> literal, so a user component keeps
 	// rendering instead of emitting invalid markup.
 	tag := "div"
-	if t, ok := rawElementTag(n); ok {
+	if t, ok := rawElementTag(rb.pkg, n); ok {
 		tag = t
 	}
 	rb.writeRaw("<" + tag)
@@ -223,7 +223,7 @@ func (rb *renderBuilder) walkNode(n *ir.NodeInst) {
 			// the pair and the other is skipped.
 			if !wroteStyle {
 				wroteStyle = true
-				if css := nodeInlineCSS(n); css != "" {
+				if css := nodeInlineCSS(rb.pkg, n); css != "" {
 					rb.writeRaw(` style="` + css + `"`)
 				}
 			}
@@ -359,7 +359,7 @@ func (rb *renderBuilder) elementAttrs(n *ir.NodeInst) []*ir.Arg {
 		}
 		out = append(out, p)
 	}
-	extra := codegen.WildcardProps(n)
+	extra := codegen.WildcardProps(rb.pkg, n)
 	for _, name := range slices.Sorted(maps.Keys(extra)) {
 		out = append(out, &ir.Arg{Name: name, Value: extra[name]})
 	}

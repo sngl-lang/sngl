@@ -19,7 +19,7 @@ import ui "sngl:ui"
 
 var count option[int] = null
 
-ui.window(title="K") {
+ui.app(title="K") {
     settings.kept(name="count", default=0, :value=count)
     if count != null {
         ui.text(value="count {count}")

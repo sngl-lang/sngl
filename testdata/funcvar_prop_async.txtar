@@ -6,15 +6,11 @@ instance built at run time, which keeps the prop and calls through it.
 
 deny out/none/html/index.html `[^t] __prop_fetch\(\)` -- a call through a slot an async function flows into waits for it
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import api "js:./api"
-
-output {
-    none {
-        html
-    }
-}
 
 component loader(fetch func() string) node {
     var label = ""
@@ -24,7 +20,7 @@ component loader(fetch func() string) node {
 
 var names = ["a", "b"]
 
-window {
+app {
     for var n = names {
         loader(fetch=api.fetchHello)
     }

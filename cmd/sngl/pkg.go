@@ -131,8 +131,8 @@ func walkMains(units []unit, resolver checker.ImportResolver, dir string) {
 // rule (ir.Package.IsProgram). Answered from the parse rather than the check
 // -- the check is what this command runs on the programs it finds -- so a
 // file's root is read for any node or call written there at all: a window, a
-// root component's instance, a generated family's host, and also a directive
-// such as `output`. That errs toward a program, and the cost of a library read
+// root component's instance, a generated family's host, and also an artifact
+// or a `ui.app`. That errs toward a program, and the cost of a library read
 // as one is a fetch nobody needed; the other way, a program whose root holds
 // no window would have none of its dependencies fetched.
 func mainUnits(units []unit) ([]unit, error) {

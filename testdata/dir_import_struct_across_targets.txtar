@@ -7,6 +7,9 @@ checked `state` to `state__r0` and bubbletea, built after it in the same run,
 emitted `State__r0` where a bubbletea build on its own emits `State`.
 
 deny out/go/bubbletea/model.go `State__r0` -- one target's renames stay in its own build
+
+targets bubbletea html
+
 -- app.sngl --
 import ui "sngl:ui"
 import bubbletea "sngl:platform/bubbletea"
@@ -24,18 +27,9 @@ func label[bubbletea.platform](x) {
     return "{t.n}"
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=label(k))
     ui.button(text="more", @click { k = k + 1 })
-}
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
 }
 -- w/w.sngl --
 struct state {
@@ -166,9 +160,9 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func Label(x int) string {
-	t__r0 := State{N: 3}
-	t__r0.N = (t__r0.N + x)
-	return fmt.Sprint(t__r0.N)
+	t__l0 := State{N: 3}
+	t__l0.N = (t__l0.N + x)
+	return fmt.Sprint(t__l0.N)
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -194,154 +188,154 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		l = l.Italic(true)
 	}
 	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		var __lt2 lipgloss.Position
+		var __lt0 lipgloss.Position
 		switch s.TextAlign {
 		case "center":
-			__lt2 = lipgloss.Center
+			__lt0 = lipgloss.Center
 		case "right":
-			__lt2 = lipgloss.Right
+			__lt0 = lipgloss.Right
 		default:
-			__lt2 = lipgloss.Left
+			__lt0 = lipgloss.Left
 		}
-		l = l.AlignHorizontal(__lt2)
+		l = l.AlignHorizontal(__lt0)
 	}
-	var __lt4 bool
+	var __lt2 bool
 	if s.BorderWidth != nil {
-		var __lt3 float64
+		var __lt1 float64
 		if s.BorderWidth == nil {
-			__lt3 = 0.0
+			__lt1 = 0.0
 		} else {
-			__lt3 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
+			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
 		}
-		__lt4 = (__lt3 > 0.0)
+		__lt2 = (__lt1 > 0.0)
 	} else {
-		__lt4 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
+		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
 	}
-	if __lt4 {
-		var __lt5 lipgloss.Border
+	if __lt2 {
+		var __lt3 lipgloss.Border
 		switch s.BorderStyle {
 		case "double":
-			__lt5 = lipgloss.DoubleBorder()
+			__lt3 = lipgloss.DoubleBorder()
 		case "dashed", "dotted":
-			__lt5 = tui.DashedBorder()
+			__lt3 = tui.DashedBorder()
 		default:
-			var __lt6 lipgloss.Border
+			var __lt4 lipgloss.Border
 			if s.BorderRadius != nil {
-				__lt6 = lipgloss.RoundedBorder()
+				__lt4 = lipgloss.RoundedBorder()
 			} else {
-				__lt6 = lipgloss.NormalBorder()
+				__lt4 = lipgloss.NormalBorder()
 			}
-			__lt5 = __lt6
+			__lt3 = __lt4
 		}
-		l = l.Border(__lt5)
+		l = l.Border(__lt3)
 		if s.BorderColor != nil {
 			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
 		}
 	}
-	var __lt8 *Measurement
+	var __lt6 *Measurement
 	if s.MarginTop != nil {
-		__lt8 = s.MarginTop
+		__lt6 = s.MarginTop
+	} else {
+		var __lt5 *Measurement
+		if s.MarginY != nil {
+			__lt5 = s.MarginY
+		} else {
+			__lt5 = s.Margin
+		}
+		__lt6 = __lt5
+	}
+	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
+	var __lt8 *Measurement
+	if s.MarginRight != nil {
+		__lt8 = s.MarginRight
 	} else {
 		var __lt7 *Measurement
-		if s.MarginY != nil {
-			__lt7 = s.MarginY
+		if s.MarginX != nil {
+			__lt7 = s.MarginX
 		} else {
 			__lt7 = s.Margin
 		}
 		__lt8 = __lt7
 	}
-	l = l.MarginTop(SpaceOf(__lt8, false))
+	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
 	var __lt10 *Measurement
-	if s.MarginRight != nil {
-		__lt10 = s.MarginRight
+	if s.MarginBottom != nil {
+		__lt10 = s.MarginBottom
 	} else {
 		var __lt9 *Measurement
-		if s.MarginX != nil {
-			__lt9 = s.MarginX
+		if s.MarginY != nil {
+			__lt9 = s.MarginY
 		} else {
 			__lt9 = s.Margin
 		}
 		__lt10 = __lt9
 	}
-	l = l.MarginRight(SpaceOf(__lt10, true))
+	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
 	var __lt12 *Measurement
-	if s.MarginBottom != nil {
-		__lt12 = s.MarginBottom
+	if s.MarginLeft != nil {
+		__lt12 = s.MarginLeft
 	} else {
 		var __lt11 *Measurement
-		if s.MarginY != nil {
-			__lt11 = s.MarginY
+		if s.MarginX != nil {
+			__lt11 = s.MarginX
 		} else {
 			__lt11 = s.Margin
 		}
 		__lt12 = __lt11
 	}
-	l = l.MarginBottom(SpaceOf(__lt12, false))
+	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
 	var __lt14 *Measurement
-	if s.MarginLeft != nil {
-		__lt14 = s.MarginLeft
+	if s.PaddingTop != nil {
+		__lt14 = s.PaddingTop
 	} else {
 		var __lt13 *Measurement
-		if s.MarginX != nil {
-			__lt13 = s.MarginX
+		if s.PaddingY != nil {
+			__lt13 = s.PaddingY
 		} else {
-			__lt13 = s.Margin
+			__lt13 = s.Padding
 		}
 		__lt14 = __lt13
 	}
-	l = l.MarginLeft(SpaceOf(__lt14, true))
+	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
 	var __lt16 *Measurement
-	if s.PaddingTop != nil {
-		__lt16 = s.PaddingTop
+	if s.PaddingRight != nil {
+		__lt16 = s.PaddingRight
 	} else {
 		var __lt15 *Measurement
-		if s.PaddingY != nil {
-			__lt15 = s.PaddingY
+		if s.PaddingX != nil {
+			__lt15 = s.PaddingX
 		} else {
 			__lt15 = s.Padding
 		}
 		__lt16 = __lt15
 	}
-	l = l.PaddingTop(SpaceOf(__lt16, false))
+	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
 	var __lt18 *Measurement
-	if s.PaddingRight != nil {
-		__lt18 = s.PaddingRight
+	if s.PaddingBottom != nil {
+		__lt18 = s.PaddingBottom
 	} else {
 		var __lt17 *Measurement
-		if s.PaddingX != nil {
-			__lt17 = s.PaddingX
+		if s.PaddingY != nil {
+			__lt17 = s.PaddingY
 		} else {
 			__lt17 = s.Padding
 		}
 		__lt18 = __lt17
 	}
-	l = l.PaddingRight(SpaceOf(__lt18, true))
+	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
 	var __lt20 *Measurement
-	if s.PaddingBottom != nil {
-		__lt20 = s.PaddingBottom
+	if s.PaddingLeft != nil {
+		__lt20 = s.PaddingLeft
 	} else {
 		var __lt19 *Measurement
-		if s.PaddingY != nil {
-			__lt19 = s.PaddingY
+		if s.PaddingX != nil {
+			__lt19 = s.PaddingX
 		} else {
 			__lt19 = s.Padding
 		}
 		__lt20 = __lt19
 	}
-	l = l.PaddingBottom(SpaceOf(__lt20, false))
-	var __lt22 *Measurement
-	if s.PaddingLeft != nil {
-		__lt22 = s.PaddingLeft
-	} else {
-		var __lt21 *Measurement
-		if s.PaddingX != nil {
-			__lt21 = s.PaddingX
-		} else {
-			__lt21 = s.Padding
-		}
-		__lt22 = __lt21
-	}
-	l = l.PaddingLeft(SpaceOf(__lt22, true))
+	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
 	if s.Width != nil {
 		l = l.Width(CellsOf(s.Width))
 	}
@@ -352,81 +346,75 @@ func BoxLook(s Style, words bool) lipgloss.Style {
 		l = l.MaxWidth(CellsOf(s.MaxWidth))
 	}
 	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt23 int
+		var __lt21 int
 		if s.MaxLines == nil {
-			__lt23 = 0
+			__lt21 = 0
 		} else {
-			__lt23 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
+			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
 		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt23))
+		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
 	}
 	return l
 }
 
-func SpaceOf(m__r0 *Measurement, across bool) int {
-	var __lt24 float64
-	if m__r0 == nil {
-		__lt24 = 0.0
+func PxOf(m__l0 *Measurement) float64 {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
 	} else {
-		__lt24 = ((*(m__r0)).Px + (16.0 * ((*(m__r0)).Em + (*(m__r0)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
-	var __lt25 float64
-	if across {
-		__lt25 = 8.0
-	} else {
-		__lt25 = 16.0
-	}
-	return int(((__lt24 / __lt25) + 0.5))
+	return __lt0
 }
 
-func CellsOf(m__r1 *Measurement) int {
-	var __lt26 float64
-	if m__r1 == nil {
-		__lt26 = 0.0
+func CellsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
 	} else {
-		__lt26 = ((*(m__r1)).Px + (16.0 * ((*(m__r1)).Em + (*(m__r1)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
-	var px float64 = __lt26
-	var __lt27 int
+	var px float64 = __lt0
+	var __lt1 int
 	if px <= 0.0 {
-		__lt27 = 0
+		__lt1 = 0
 	} else {
-		__lt27 = max(1, (int(px) / 8))
+		__lt1 = max(1, (int(px) / 8))
 	}
-	return __lt27
+	return __lt1
 }
 
-func RowsOf(m__r2 *Measurement) int {
-	var __lt28 float64
-	if m__r2 == nil {
-		__lt28 = 0.0
+func RowsOf(m__l0 *Measurement) int {
+	var __lt0 float64
+	if m__l0 == nil {
+		__lt0 = 0.0
 	} else {
-		__lt28 = ((*(m__r2)).Px + (16.0 * ((*(m__r2)).Em + (*(m__r2)).Rem)))
+		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
 	}
-	var px float64 = __lt28
-	var __lt29 int
+	var px float64 = __lt0
+	var __lt1 int
 	if px <= 0.0 {
-		__lt29 = 0
+		__lt1 = 0
 	} else {
-		__lt29 = max(1, (int(px) / 16))
+		__lt1 = max(1, (int(px) / 16))
 	}
-	return __lt29
+	return __lt1
 }
 
-func LineCap(height__r0 int, lines int) int {
-	var __lt31 int
-	if height__r0 == 0 {
-		__lt31 = lines
+func LineCap(height__l0 int, lines int) int {
+	var __lt1 int
+	if height__l0 == 0 {
+		__lt1 = lines
 	} else {
-		var __lt30 int
+		var __lt0 int
 		if lines == 0 {
-			__lt30 = height__r0
+			__lt0 = height__l0
 		} else {
-			__lt30 = min(height__r0, lines)
+			__lt0 = min(height__l0, lines)
 		}
-		__lt31 = __lt30
+		__lt1 = __lt0
 	}
-	return __lt31
+	return __lt1
 }
 
 func (m *Model) __focusNext() {
@@ -593,6 +581,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:3008d3f9e301e2d56bef94eafcce0cb6
+pass sha256:b3e468e02205616e07d539b1166a16fe
 -- run/none/html --
 pass sha256:a9aa352b4c660b34ab8290f194b46544

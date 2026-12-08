@@ -12,15 +12,13 @@ stdout 'app.sngl: ok'
 
 # The blueprint still drives input on bubbletea, and the user's Widget is
 # emitted alongside it.
-sngl generate --platform bubbletea --lang go --out out app.sngl
+sngl generate --platform bubbletea --out out app.sngl
 exists out/model.go
 grep 'textinput' out/model.go
 grep 'user widget' out/model.go
 
 -- app.sngl --
 import . "sngl:ui"
-
-output { none { html } }
 
 component Widget(title string) node {
     text(value=title)
@@ -32,6 +30,6 @@ component main node {
     input(value=name)
 }
 
-window {
+app {
     main
 }

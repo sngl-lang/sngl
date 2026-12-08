@@ -33,12 +33,12 @@ type Config struct {
 	// package is loaded as though the document had written
 	// `import _ "sngl:platform/<it>"`, so its overrides are checked and its
 	// failures are this build's. Empty is not "check nothing": the document's
-	// own `output` blocks name targets too, and an explicit import of one
+	// own roots name targets too, and an explicit import of one
 	// names it as well.
 	Targets []ir.StaticTarget
 	// TargetsComplete says Languages and Platforms are every target that
 	// exists, not a subset this caller happens to have linked. Only a caller
-	// that can say so may claim it, and it is what lets a build directive
+	// that can say so may claim it, and it is what lets a root
 	// naming a target nobody serves be reported as a misspelling rather than
 	// accepted as one this check was not told about -- the answer a partial
 	// registry cannot tell apart.
@@ -339,6 +339,7 @@ func CheckPackage(docs []*ast.Document, cfg *Config) (*ir.Package, []ir.Diagnost
 	// Last, because it needs every lib package loaded and every target's
 	// overrides merged.
 	c.reportBodylessLibComponents()
+	c.collectApps()
 	c.reportTargetNames()
 	c.reportEmitterPlacement()
 	c.reportHandleCallDefaults()
@@ -531,11 +532,11 @@ type checker struct {
 	replaces map[string]string
 
 	// targets is what this check is building for: what the caller named, or --
-	// when it named nothing -- what this document's own `output` blocks
+	// when it named nothing -- what this document's own roots
 	// declare. Resolved once because three things read it and they have to
 	// agree: which target packages load, which `platform` blocks are checked,
 	// and what a nested check inherits. An imported document declares no
-	// `output` of its own, so it can only inherit.
+	// root of its own, so it can only inherit.
 	targets []ir.StaticTarget
 
 	// Current function return type (for return stmt checking).
@@ -590,8 +591,6 @@ type checker struct {
 	// a loop body cannot escape the loop it was written in.
 	loopDepth int
 
-	outputDecl *ast.VisualNode
-
 	// genInputs holds each `cache.inputs` directive written at the root of a
 	// file, recorded in pass1 and checked in pass2 (see genInputs.go).
 	genInputs []*ast.VisualNode
@@ -601,13 +600,6 @@ type checker struct {
 	// they are found: they read vars and instantiate components that pass1 is
 	// still registering.
 	pendingPkgBody []ast.Stmt
-
-	// outputDepth is where in the build directive's tree the checker is: 0
-	// outside it, 1 among the languages `output` hosts, 2 among a language's
-	// platforms. It is what makes a bare `none` the language at one level and
-	// the platform at the other, and the question is asked before the node is
-	// a node, which is earlier than a tree membership test can answer it.
-	outputDepth int
 
 	// synthTargets are the stand-in nodes minted for targets this check has no
 	// registry for, keyed by tier URI so one name is one declaration.
@@ -667,9 +659,6 @@ type checker struct {
 	// so compiler-internal source cannot be captured by user declarations.
 	stdlibScope *ir.Scope
 
-	// contextComp is the declaration `context #name(default)` names. Matching
-	// the mark rather than the word is what lets a program shadow `context`.
-	contextComp *ir.Component
 	// boundaryComp is the #[builtin("errorBoundary")] component. Held for the
 	// payload its @error declares, which is the type every @error handler in
 	// the program defaults its parameter to -- the boundary defines the
@@ -743,8 +732,15 @@ type checker struct {
 
 	// rootFamily is the #[builtin("familyRoot")] tree, sngl:builtin's `root`. The
 	// package body is checked against it, which is the whole of what makes a
-	// window and an output directive top-level: no syntactic rule names them.
+	// an artifact and a `ui.app` top-level: no syntactic rule names them.
 	rootFamily *ir.Component
+	// surfaceFamily is `sngl:ui`'s `surface`, what a host shows, and
+	// programFamily `sngl:build`'s `program`, what an artifact holds.
+	surfaceFamily *ir.Component
+	programFamily *ir.Component
+	// apps are the generic roots the package body holds, projected once the
+	// platforms' overrides are known (collectApps).
+	apps []*ir.NodeInst
 	// applicationComp is sngl:builtin's `_application`, the #[builtin
 	// ("application")] the package body's nodes attach to.
 	applicationComp *ir.Component
@@ -778,7 +774,6 @@ type checker struct {
 	// other name.
 	nullConst     *ir.Var
 	platformConst *ir.Var
-	languageConst *ir.Var
 
 	// Cached platform scopes built from Platform.Package() docs.
 	platformScopeCache map[string]*ir.Scope
@@ -1035,7 +1030,7 @@ func (c *checker) symType(sym ir.Symbol) *ir.Type {
 		return nil
 	}
 	// A build-target node read as a value is the target's identity, which is
-	// what PLATFORM and LANGUAGE are compared against.
+	// what `host` is compared against.
 	if t := c.targetValueType(sym); t != nil {
 		return t
 	}
@@ -1484,10 +1479,10 @@ func (c *checker) enterPackage(docs []*ast.Document) func() {
 	// read in, and `r=nope` on a float prop left `float` expected: the loaded
 	// package's `f.trim().length() > 0` then checked its `0` as a float and
 	// reported a library error in place of the program's.
-	savedExpected, savedReturn, savedOutput := c.expected, c.returnType, c.outputDepth
+	savedExpected, savedReturn := c.expected, c.returnType
 	savedStmtCall := c.stmtCall
 	savedFunc, savedOuter, savedNested := c.currentFunc, c.funcOuterScope, c.nestedScope
-	c.expected, c.returnType, c.outputDepth, c.stmtCall = nil, nil, 0, nil
+	c.expected, c.returnType, c.stmtCall = nil, nil, nil
 	c.currentFunc, c.funcOuterScope, c.nestedScope = nil, nil, nil
 	restoreNarrow := c.clearNarrowings()
 	restoreFile := c.saveFile()
@@ -1509,7 +1504,7 @@ func (c *checker) enterPackage(docs []*ast.Document) func() {
 		c.pendingMarks = savedMarks
 		c.funcDepth, c.loopDepth = savedFuncDepth, savedLoopDepth
 		c.currentComponent = savedComp
-		c.expected, c.returnType, c.outputDepth = savedExpected, savedReturn, savedOutput
+		c.expected, c.returnType = savedExpected, savedReturn
 		c.stmtCall = savedStmtCall
 		c.currentFunc, c.funcOuterScope, c.nestedScope = savedFunc, savedOuter, savedNested
 		restoreNarrow()
@@ -1634,6 +1629,8 @@ func (c *checker) pass1() {
 			switch s := stmt.(type) {
 			case *ast.Import, *ast.EnumDef, *ast.StructDef, *ast.UnitDef, *ast.ComponentDecl:
 				continue // already registered above
+			case *ast.ContextDecl:
+				c.registerRootContextDecl(s)
 			case *ast.ConstDecl:
 				c.registerConstShells(s)
 			case *ast.VarDecl:
@@ -1643,16 +1640,10 @@ func (c *checker) pass1() {
 			case *ast.VisualNode:
 				c.registerRootVisualNode(s)
 			case *ast.CallStmt:
-				// A context declaration is a call statement by syntax and a
-				// declaration by meaning, so it is recognized before anything
-				// else. Everything left is the package's body: `counter()` -- a
+				// Everything here is the package's body: `counter()` -- a
 				// component instantiated with no block -- parses as a call, and is
 				// the composition a top-level body is usually made of.
-				if c.isContextDeclCallStmt(s) {
-					c.registerRootContextDecl(s)
-				} else if vn := c.outputCallStmt(s); vn != nil {
-					c.registerOutput(vn)
-				} else if vn := c.directiveCallStmt(s); vn != nil {
+				if vn := c.directiveCallStmt(s); vn != nil {
 					c.registerRootVisualNode(vn)
 				} else {
 					c.pendingPkgBody = append(c.pendingPkgBody, s)
@@ -1660,9 +1651,9 @@ func (c *checker) pass1() {
 			case *ast.IfStmt, *ast.ForStmt, *ast.MatchStmt:
 				// Part of the package body: an `if` or a `for` is not a node,
 				// it is how the nodes under it got there, and the root tree is
-				// what makes that the shape a program's windows are written in
-				// -- `if PLATFORM == html.platform { window … }`. Held for
-				// pass2 with the rest of the body, which is where a window
+				// what makes that the shape a program's root nodes are written
+				// in -- `if host == html.platform { … }`. Held for
+				// pass2 with the rest of the body, which is where a node
 				// inside one is built. Dropped here, a root-level branch
 				// reached nothing at all and the program rendered none of it.
 				c.pendingPkgBody = append(c.pendingPkgBody, stmt)
@@ -2329,6 +2320,18 @@ func (c *checker) registerUnit(u *ast.UnitDef) {
 	c.bindDeclared(claimed, ud)
 }
 
+// refuseBodyOption reports a const of a body marked `#[build.opt]`: the
+// command line names an option by the package's name for it. Asked once the
+// const's marks have run.
+func (c *checker) refuseBodyOption(pos ast.Pos, v *ir.Var) {
+	c.afterMarks(func() {
+		if v.Option {
+			c.error(pos, "build option %q is declared in a body; an option is a const of the package", v.Name)
+			v.Option = false
+		}
+	})
+}
+
 func (c *checker) registerConsts(decl *ast.ConstDecl) {
 	for _, spec := range decl.Specs {
 		typ := c.resolveType(spec.Type)
@@ -2361,6 +2364,10 @@ func (c *checker) registerConsts(decl *ast.ConstDecl) {
 				Init:    initExpr,
 				IsConst: true,
 			}
+			// A mark means the same thing wherever the declaration sits; one
+			// written on a const of a body used to do nothing and say nothing.
+			c.applyMarks(decl, v)
+			c.refuseBodyOption(spec.Pos, v)
 			c.declPkg().Consts = append(c.declPkg().Consts, v)
 			c.bindVar(decl.Pos, v)
 		}
@@ -2448,6 +2455,9 @@ func literalConstType(e ast.Expr) *ir.Type {
 func (c *checker) checkPendingConstInits() {
 	for _, p := range c.pendingConstInits {
 		if p.spec.Default == nil {
+			if len(p.vars) > 0 && p.vars[0].Option {
+				c.error(p.spec.Pos, "build option %q has no default: write the value a build takes when the command line gives none", p.vars[0].Name)
+			}
 			continue
 		}
 		// A mark that supplied both the type and the value has already said
@@ -2481,6 +2491,11 @@ func (c *checker) checkPendingConstInits() {
 		for _, v := range p.vars {
 			v.Init = initExpr
 			v.Type = finalType
+			if v.Option {
+				if why := ir.OptionUnwritable(c.pkg, finalType); why != "" {
+					c.error(p.spec.Pos, "build option %q is %s, which a command line cannot write: an option is a bool, a number, a string or an enum of plain members", v.Name, why)
+				}
+			}
 		}
 		restore()
 	}
@@ -2703,7 +2718,7 @@ func zeroStructLit(typ *ir.Type, sd *ir.StructDef) ir.Expr {
 	if len(sd.Fields) == 0 || (sd.Foreign.Name != "" && !sd.Foreign.Marked) {
 		return nil
 	}
-	return &ir.StructLit{Type: typ, Def: sd}
+	return &ir.StructLit{Type: typ, Def: ir.RefTo(sd)}
 }
 
 // deferInit holds an initializer's check for checkPendingInits during pass1's
@@ -3452,6 +3467,7 @@ func (c *checker) collectComponentVarDecl(stmt ast.Stmt) []*ir.Var {
 			for _, name := range spec.Names {
 				v := &ir.Var{AST: s, Name: name, Type: typ, IsConst: true}
 				c.applyMarks(s, v)
+				c.refuseBodyOption(spec.Pos, v)
 				out = append(out, v)
 			}
 		}
@@ -3476,8 +3492,6 @@ func (c *checker) collectComponentVarDecl(stmt ast.Stmt) []*ir.Var {
 func (c *checker) registerRootVisualNode(vn *ast.VisualNode) {
 	name := visualNodeTarget(vn)
 	switch kind, _ := c.builtinNode(name); kind {
-	case ir.BuiltinOutput:
-		c.registerOutput(vn)
 	case ir.BuiltinCLink:
 		// A library's is checked in the library's own load
 		// (loadStdlibPackage), its sources read from the library.
@@ -3531,29 +3545,6 @@ func (c *checker) directiveCallStmt(s *ast.CallStmt) *ast.VisualNode {
 		vn.Pos = *p
 	}
 	return vn
-}
-
-func (c *checker) outputCallStmt(s *ast.CallStmt) *ast.VisualNode {
-	id, ok := s.Call.Func.(*ast.IdentExpr)
-	if !ok || s.Call.ID != "" || c.builtinNodeKind(id.Name) != ir.BuiltinOutput {
-		return nil
-	}
-	return &ast.VisualNode{Pos: id.Pos, Target: id, Args: s.Call.Args}
-}
-
-func (c *checker) registerOutput(vn *ast.VisualNode) {
-	switch {
-	case c.inLibSource():
-		c.error(vn.Pos, "%s cannot declare output: the build directive is the program's", c.libPkgName)
-	case !c.cfg.IsMain:
-		c.error(vn.Pos, "output declarations only permitted in the program's own package")
-	case c.outputDecl != nil:
-		c.error(vn.Pos, "output is already declared for this package at %s", c.outputDecl.Pos)
-	default:
-		// Recorded here and checked in pass2: the tree instantiates
-		// declarations a target package carries, which pass1 cannot resolve.
-		c.outputDecl = vn
-	}
 }
 
 // inStmtFile runs f in the file st was written in: the package body gathers
@@ -3649,6 +3640,7 @@ func (c *checker) checkPackageBody() {
 	// what makes a window top-level: no rule names the construct, so a
 	// component whose own family is the root one renders windows
 	// conditionally and an `if` at the root goes on working.
+	c.collectArtifacts(c.pkg.Body)
 	if pos := firstStmtPos(c.pendingPkgBody); c.rootFamily != nil {
 		// No owner: the package body is the one position in a program that is
 		// not inside a component, so a slot insertion cannot be written there.
@@ -3960,7 +3952,6 @@ func (c *checker) pass2() {
 	c.reportBodylessComponents()
 
 	c.checkPackageBody()
-	c.checkOutputTree()
 	c.checkGenInputs()
 	c.checkGenSchemes()
 	c.checkCLinks()
@@ -4181,11 +4172,6 @@ func (c *checker) enterFuncBody() func() {
 	c.funcDepth++
 	savedLoops := c.loopDepth
 	c.loopDepth = 0
-	// A handler written on a build-target node -- `gtk4(@run(args, run) {
-	// … })` -- is program code, not the directive's tree, so a call in it
-	// names a function and not a target at the next level down.
-	savedOutput := c.outputDepth
-	c.outputDepth = 0
 	restoreNarrow := c.clearNarrowings()
 	// A body is a block of its own, and an expression body has none: nothing
 	// in it may be bound ahead of the statement it was written in.
@@ -4193,7 +4179,6 @@ func (c *checker) enterFuncBody() func() {
 	return func() {
 		c.funcDepth--
 		c.loopDepth = savedLoops
-		c.outputDepth = savedOutput
 		restoreNarrow()
 		restorePrelude()
 	}
@@ -4252,7 +4237,7 @@ func (c *checker) checkFuncBody(fn *ir.Func) {
 	// bind `this` for one that names it. Only a written body: resolving the
 	// receiver here would trip the map-key comparability check on an abstract
 	// key type.
-	_, onComponent := fn.RecvDecl().(*ir.Component)
+	_, onComponent := fn.RecvDecl(c.pkg).(*ir.Component)
 	if onComponent && fn.AST != nil && (fn.AST.Body != nil || fn.AST.Block.IsDefined()) && fn.IsMethod() && len(fn.RecvTypeParams) > 0 &&
 		!slices.ContainsFunc(fn.Params, func(p *ir.Param) bool { return p.Name == ir.ReceiverParam }) {
 		// Kept on the declaration as well as in the scope: the body names it,
@@ -4899,7 +4884,7 @@ func (c *checker) checkComponentBody(comp *ir.Component) {
 	// it to checkTreelessBody's rule alone rather than reporting it twice.
 	at := compDeclPos(comp)
 	c.deferFamilyCheck(func() {
-		c.checkFamilyMembership(comp, at, body, comp.Family, "in the body of "+comp.Name)
+		c.checkFamilyMembership(comp, at, body, comp.Family.In(c.pkg), "in the body of "+comp.Name)
 	})
 }
 
@@ -5465,7 +5450,7 @@ func (c *checker) refuseDefaultReadingParams(fn *ir.Func, p *ir.Param, pos ast.P
 		if !ok {
 			return nil
 		}
-		if q, ok := id.Sym.(*ir.Param); ok && (q == fn.RecvParam || slices.Contains(fn.Params, q)) {
+		if q, ok := id.Sym.In(c.pkg).(*ir.Param); ok && (q == fn.RecvParam || slices.Contains(fn.Params, q)) {
 			at := pos
 			if id.AST != nil {
 				at = id.AST.Pos
@@ -5484,13 +5469,13 @@ func (c *checker) refuseDefaultReadingParams(fn *ir.Func, p *ir.Param, pos ast.P
 func (c *checker) reportHandleCallDefaults() {
 	visit := func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
-		if !ok || call.Func == nil || !call.Func.OnComponent() || len(call.Func.Params) == 0 || !call.Func.Params[0].Receiver {
+		if !ok || call.Func.In(c.pkg) == nil || !call.Func.In(c.pkg).OnComponent() || len(call.Func.In(c.pkg).Params) == 0 || !call.Func.In(c.pkg).Params[0].Receiver {
 			return nil
 		}
 		if len(call.Args) == 0 || call.Args[0].Name != "" {
 			return nil
 		}
-		comp := call.Func.RecvDecl().(*ir.Component)
+		comp := call.Func.In(c.pkg).RecvDecl(c.pkg).(*ir.Component)
 		if isOwnReceiver(call.Args[0].Value, comp) {
 			return nil
 		}
@@ -5498,7 +5483,7 @@ func (c *checker) reportHandleCallDefaults() {
 		for _, a := range call.Args[1:] {
 			given[a.Name] = true
 		}
-		for _, p := range call.Func.Params[1:] {
+		for _, p := range call.Func.In(c.pkg).Params[1:] {
 			if given[p.Name] || p.Default == nil {
 				continue
 			}
@@ -5556,7 +5541,7 @@ func readsComponent(e ir.Expr, comp *ir.Component) string {
 	_ = ir.Walk(e, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
-			switch s := x.Sym.(type) {
+			switch s := x.Sym.Raw.(type) {
 			case *ir.Var:
 				if slices.Contains(comp.Vars, s) || handles[s] {
 					what = fmt.Sprintf("%q", x.Name)
@@ -5567,8 +5552,8 @@ func readsComponent(e ir.Expr, comp *ir.Component) string {
 				}
 			}
 		case *ir.Call:
-			if x.Func != nil && x.Func.RecvDecl() == ir.Symbol(comp) {
-				what = fmt.Sprintf("%q", x.Func.Name)
+			if x.Func.Raw != nil && x.Func.Raw.RecvDecl(nil) == ir.Symbol(comp) {
+				what = fmt.Sprintf("%q", x.Func.Raw.Name)
 			}
 		}
 		if what != "" {
@@ -5586,8 +5571,8 @@ func isOwnReceiver(e ir.Expr, comp *ir.Component) bool {
 	if !ok {
 		return false
 	}
-	p, ok := id.Sym.(*ir.Param)
-	return ok && p.Receiver && p.Type != nil && p.Type.Decl == ir.Symbol(comp)
+	p, ok := id.Sym.Raw.(*ir.Param)
+	return ok && p.Receiver && p.Type != nil && p.Type.Decl.Raw == ir.Symbol(comp)
 }
 
 // refuseVarHandlers reports a handler written on a var. `var x = 0 @change {

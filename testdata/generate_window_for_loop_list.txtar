@@ -12,19 +12,16 @@ routes. `it.title` is the loop variable the document binds for its copy.
 `page.title` is a read off the page's own id, which is the copy's record --
 `title=it.title`, folded where `it` is bound.
 
-Under `--lang go` each page is a route with a handler of its own: both loop
+Under a Go server each page is a route with a handler of its own: both loop
 copies of `#page` would be `handlePage`, so the second takes the name its
 path makes, `handleTwoHtml`.
 
 -- site.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import . "sngl:ui"
 import "sngl:platform/html"
 import nav "sngl:ui/nav"
-
-output {
-    none { html }
-    go { html }
-}
 
 struct Item {
     slug  string = ""
@@ -36,19 +33,31 @@ const items list[Item] = [
     {slug="two", title="Two"},
 ]
 
-window(title=pages.current.title) {
-    nav.stack #pages {
-        nav.page #index(href="/index.html", title="Index") {
+component shell surface {
+    window(title=pages.current.title) {
+        nav.stack #pages {
+            nav.page #index(href="/index.html", title="Index") {
+                for var it = items {
+                    html.a(href="/" + it.slug + ".html", innerText=it.title)
+                }
+            }
             for var it = items {
-                html.a(href="/" + it.slug + ".html", innerText=it.title)
+                nav.page #page(href="/" + it.slug + ".html", title=it.title) {
+                    text(value=it.title)
+                    text(value=page.title)
+                }
             }
         }
-        for var it = items {
-            nav.page #page(href="/" + it.slug + ".html", title=it.title) {
-                text(value=it.title)
-                text(value=page.title)
-            }
-        }
+    }
+}
+
+html.site #nonehtml {
+    shell
+}
+
+go.main #gohtml {
+    html.server {
+        shell
     }
 }
 -- out/go/html/server.go --

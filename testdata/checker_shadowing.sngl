@@ -20,6 +20,6 @@ func testParamShadowsConst(t Test, c main) {
     t.assert(c.result == 10)
 }
 
-window {
+app {
     main
 }

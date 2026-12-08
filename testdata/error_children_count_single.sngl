@@ -13,6 +13,6 @@ component main node {
     RequiresOne {} // ERROR(check) "requires exactly one child"
 }
 
-window {
+app {
     main
 }

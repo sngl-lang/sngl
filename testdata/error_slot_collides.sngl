@@ -11,5 +11,5 @@ component collides(header string, header component) node { // ERROR(check) "name
     }
 }
 
-window {
+app {
 }

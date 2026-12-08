@@ -29,7 +29,7 @@
 # with the record -- so a member read off a value arithmetic built is what
 # separates the two models, and the interpreter was on the wrong one.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -117,11 +117,11 @@ func testADurationConvertsToMilliseconds(t Test, c main) {
     t.assert(c.later == 1500)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:1a55927df392968990725728d3220983
+sha256:db2d6ddfa4c1c91ae8a3ffd0912d1224
 {
   "results": [
     {

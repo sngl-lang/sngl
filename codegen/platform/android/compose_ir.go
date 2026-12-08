@@ -61,7 +61,7 @@ func (cc *irComposeContext) line(format string, args ...any) {
 func (cc *irComposeContext) renderStmt(stmt ir.Stmt) {
 	switch s := stmt.(type) {
 	case *ir.NodeInst:
-		if ir.IsTimerPrimitive(s.Component) {
+		if ir.IsTimerPrimitive(s.Component.In(cc.kc.Ctx.Pkg)) {
 			cc.renderTimer(s)
 			return
 		}
@@ -86,7 +86,7 @@ func (cc *irComposeContext) renderStmt(stmt ir.Stmt) {
 		// A local the lowering synthesized -- the counter passIndexedIter puts
 		// beside a loop over a held sequence -- which the loop's body reads;
 		// any other write has no rendering.
-		if counterStmt(s) {
+		if counterStmt(cc.kc.Ctx.Pkg, s) {
 			for _, l := range cc.kc.EvalStmt(s) {
 				cc.line("%s", l)
 			}
@@ -111,7 +111,7 @@ func (cc *irComposeContext) renderStmt(stmt ir.Stmt) {
 func (cc *irComposeContext) renderTimer(n *ir.NodeInst) {
 	// The schedule the primitive describes, its branches left to the
 	// composition; one with no @tick describes none.
-	for _, t := range codegen.CollectTimers([]ir.Stmt{n}) {
+	for _, t := range codegen.CollectTimers(cc.kc.Ctx.Pkg, []ir.Stmt{n}) {
 		cc.renderSchedule(t)
 	}
 }
@@ -235,18 +235,18 @@ func (cc *irComposeContext) renderFor(s *ir.For) {
 }
 
 func (cc *irComposeContext) renderNode(n *ir.NodeInst) {
-	if n.Component != nil {
-		switch n.Component.Builtin {
+	if n.Component.In(cc.kc.Ctx.Pkg) != nil {
+		switch n.Component.In(cc.kc.Ctx.Pkg).Builtin {
 		case ir.BuiltinNavStack:
 			cc.renderNavStack(n)
 			return
 		}
-		if n.Component.Intrinsic == intrinsicNS+"Link" {
+		if n.Component.In(cc.kc.Ctx.Pkg).Intrinsic == intrinsicNS+"Link" {
 			cc.renderNavLink(n)
 			return
 		}
 	}
-	if isEffectNode(n) {
+	if isEffectNode(cc.kc.Ctx.Pkg, n) {
 		cc.renderEffect(n)
 		return
 	}
@@ -254,11 +254,11 @@ func (cc *irComposeContext) renderNode(n *ir.NodeInst) {
 		cc.renderCanvas(n)
 		return
 	}
-	if n.Component != nil && cc.isUserComponent(n.Component) {
+	if n.Component.In(cc.kc.Ctx.Pkg) != nil && cc.isUserComponent(n.Component.In(cc.kc.Ctx.Pkg)) {
 		cc.renderUserComponent(n)
 		return
 	}
-	if comp, composable := composeIntrinsic(n); comp != nil {
+	if comp, composable := composeIntrinsic(cc.kc.Ctx.Pkg, n); comp != nil {
 		// A flow is one Text whose argument is built from the span tree
 		// written inside it, and a span is a piece of that value rather than
 		// a composable -- neither of which the generic emitter can say, since
@@ -275,8 +275,8 @@ func (cc *irComposeContext) renderNode(n *ir.NodeInst) {
 		cc.renderIntrinsic(n, comp, composable)
 		return
 	}
-	if n.Component != nil {
-		if !codegen.DeclinesNode(n.Component) {
+	if n.Component.In(cc.kc.Ctx.Pkg) != nil {
+		if !codegen.DeclinesNode(n.Component.In(cc.kc.Ctx.Pkg)) {
 			// A user component the optimizer eliminated — its body was empty,
 			// so there is no composable to call and nothing to draw. Lowering
 			// drops such a node now, so this is unreachable through a compile;
@@ -287,7 +287,7 @@ func (cc *irComposeContext) renderNode(n *ir.NodeInst) {
 	}
 	// A library declaration with no android override and no body here: another
 	// platform's element, or a component this one never implemented.
-	cc.ctx.Fail(codegen.UnimplementedNode(n.Component, n.AST, n.Name, "android"))
+	cc.ctx.Fail(codegen.UnimplementedNode(n.Component.In(cc.kc.Ctx.Pkg), n.AST, n.Name, "android"))
 }
 
 func (cc *irComposeContext) isUserComponent(comp *ir.Component) bool {
@@ -296,18 +296,18 @@ func (cc *irComposeContext) isUserComponent(comp *ir.Component) bool {
 
 func (cc *irComposeContext) renderUserComponent(n *ir.NodeInst) {
 	var args []string
-	if n.Component != nil {
-		for _, p := range n.Component.Props {
-			propVal := codegen.NodeProp(n, p.Name)
+	if n.Component.In(cc.kc.Ctx.Pkg) != nil {
+		for _, p := range n.Component.In(cc.kc.Ctx.Pkg).Props {
+			propVal := codegen.NodeProp(cc.kc.Ctx.Pkg, n, p.Name)
 			if propVal != nil {
 				args = append(args, p.Name+" = "+cc.kc.EvalExpr(propVal))
 			}
 		}
 	}
-	if n.Component != nil {
+	if n.Component.In(cc.kc.Ctx.Pkg) != nil {
 		args = append(args, cc.populationArgs(n)...)
 		args = append(args, cc.handlerArgs(n)...)
-		if id := userTestTag(n); id != "" && takesTestTag(n.Component) {
+		if id := userTestTag(n); id != "" && takesTestTag(n.Component.In(cc.kc.Ctx.Pkg)) {
 			args = append(args, fmt.Sprintf("%s = %q", testTagParam, id))
 		}
 	}
@@ -429,14 +429,14 @@ func (cc *irComposeContext) testModifiers(n *ir.NodeInst) []string {
 // one number of dp, an em being emDp of them (ir.MeasurementPx), to which
 // the caller appends the unit its argument takes.
 func (cc *irComposeContext) styleValue(e ir.Expr) string {
-	if e != nil && ir.UnitDeclOf(e.ExprType()) != nil {
+	if e != nil && ir.UnitDeclOf(cc.kc.Ctx.Pkg, e.ExprType()) != nil {
 		if px, ok := ir.MeasurementPx(e, emDp); ok {
 			return ir.FormatUnitMagnitude(px)
 		}
 	}
 	val := cc.kc.EvalExpr(e)
 	if e != nil {
-		if ud := ir.UnitDeclOf(e.ExprType()); ud != nil && !ud.IsSingleBase() {
+		if ud := ir.UnitDeclOf(cc.kc.Ctx.Pkg, e.ExprType()); ud != nil && !ud.IsSingleBase() {
 			return codegen.MeasurementSum(ud, "("+val+")", func(b string) string { return b }, ir.FormatUnitMagnitude(emDp))
 		}
 	}
@@ -560,26 +560,26 @@ const nativeScheme = "kotlin"
 // never heard of. A stdlib component whose android override is written in the
 // extension form is inlined into its caller at lower time, so what reaches
 // codegen is the primitive the override named.
-func composeIntrinsic(n *ir.NodeInst) (*ir.Component, string) {
-	if n.Component == nil {
+func composeIntrinsic(pkg *ir.Package, n *ir.NodeInst) (*ir.Component, string) {
+	if n.Component.In(pkg) == nil {
 		return nil, ""
 	}
-	if f := n.Component.Foreign; n.Component.IsNative() && f.Scheme == nativeScheme {
-		return n.Component, f.Name
+	if f := n.Component.In(pkg).Foreign; n.Component.In(pkg).IsNative() && f.Scheme == nativeScheme {
+		return n.Component.In(pkg), f.Name
 	}
-	name, ok := strings.CutPrefix(n.Component.Intrinsic, intrinsicNS)
+	name, ok := strings.CutPrefix(n.Component.In(pkg).Intrinsic, intrinsicNS)
 	if !ok || name == "" {
 		return nil, ""
 	}
-	return n.Component, name
+	return n.Component.In(pkg), name
 }
 
 // isDeclaredDefault reports whether v names the host value a prop's default
 // names.
-func isDeclaredDefault(v, def ir.Expr) bool {
+func isDeclaredDefault(pkg *ir.Package, v, def ir.Expr) bool {
 	a, ok := v.(*ir.Ident)
 	b, ok2 := def.(*ir.Ident)
-	return ok && ok2 && a.Sym != nil && a.Sym == b.Sym
+	return ok && ok2 && a.Sym.In(pkg) != nil && a.Sym.In(pkg) == b.Sym.In(pkg)
 }
 
 // renderIntrinsic emits a declared composable from its declaration:
@@ -610,10 +610,10 @@ func (cc *irComposeContext) renderIntrinsic(n *ir.NodeInst, comp *ir.Component, 
 			}
 			args = append(args, "modifier = "+m)
 		default:
-			v := codegen.NodeProp(n, p.Name)
+			v := codegen.NodeProp(cc.kc.Ctx.Pkg, n, p.Name)
 			// An argument that is the declaration's default -- Compose's own,
 			// a Column's Arrangement.Top -- is left to Compose.
-			if v == nil || isDeclaredDefault(v, p.Default) {
+			if v == nil || isDeclaredDefault(cc.kc.Ctx.Pkg, v, p.Default) {
 				continue
 			}
 			if lam, ok := v.(*ir.Lambda); ok {
@@ -696,7 +696,7 @@ func (cc *irComposeContext) renderNested(stmts []ir.Stmt) string {
 // `modifier` prop, then its `then` values -- Modifiers built from the calls
 // android.sngl declares, where no Style field names one.
 func (cc *irComposeContext) intrinsicModifier(n *ir.NodeInst) string {
-	tail := cc.thenChain(codegen.NodeProp(n, "then"))
+	tail := cc.thenChain(codegen.NodeProp(cc.kc.Ctx.Pkg, n, "then"))
 	if cc.atRoot {
 		// A phone's window is not a rectangle: a status bar sits over the top
 		// of it and a cutout over part of that. Last in the chain, so it
@@ -704,7 +704,7 @@ func (cc *irComposeContext) intrinsicModifier(n *ir.NodeInst) string {
 		// reaches the edges and only what is drawn inside is kept clear.
 		tail += "." + cc.kc.Name(ktSafeDrawingPadding) + "()"
 	}
-	return cc.nodeModifier(n, codegen.NodeProp(n, "modifier"), tail)
+	return cc.nodeModifier(n, codegen.NodeProp(cc.kc.Ctx.Pkg, n, "modifier"), tail)
 }
 
 // thenChain appends a `then` prop's Modifiers to a chain: one `.then(m)` per
@@ -775,7 +775,7 @@ func (cc *irComposeContext) lambdaArg(name string, lam *ir.Lambda, arity int) st
 
 	var params []string
 	for _, p := range lam.Func.Params {
-		if !readsParam(lam.Func.Block, p) {
+		if !readsParam(kc.Ctx.Pkg, lam.Func.Block, p) {
 			params = append(params, "_")
 			continue
 		}
@@ -805,13 +805,13 @@ func (cc *irComposeContext) lambdaArg(name string, lam *ir.Lambda, arity int) st
 func (cc *irComposeContext) anonFuncArg(name string, lam *ir.Lambda, body []string) string {
 	params := make([]string, 0, len(lam.Func.Params))
 	for _, p := range lam.Func.Params {
-		params = append(params, p.Name+": "+kotlin.IRTypeToKt(p.Type))
+		params = append(params, p.Name+": "+kotlin.IRTypeToKt(cc.ctx.Pkg, p.Type))
 	}
 	outer := strings.Repeat("    ", cc.indent)
 	var b strings.Builder
 	ret := "Unit"
 	if lam.Func.Return != nil {
-		ret = kotlin.IRTypeToKt(lam.Func.Return)
+		ret = kotlin.IRTypeToKt(cc.ctx.Pkg, lam.Func.Return)
 	}
 	fmt.Fprintf(&b, "%s = fun(%s): %s {", name, strings.Join(params, ", "), ret)
 	for _, line := range body {
@@ -825,10 +825,10 @@ func (cc *irComposeContext) anonFuncArg(name string, lam *ir.Lambda, body []stri
 // then: what a callback's lambda receives is named for the body's sake, and a
 // name declared over an unused value would shadow whatever else carries it —
 // a call site binding a state var of the same name is exactly that case.
-func readsParam(stmts []ir.Stmt, p *ir.Param) bool {
+func readsParam(pkg *ir.Package, stmts []ir.Stmt, p *ir.Param) bool {
 	found := false
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
-		if id, ok := e.(*ir.Ident); ok && id.Sym == p {
+		if id, ok := e.(*ir.Ident); ok && id.Sym.In(pkg) == p {
 			found = true
 		}
 		return nil
@@ -849,14 +849,14 @@ func (cc *irComposeContext) colorExpr(e ir.Expr) string {
 
 // counterStmt reports whether s declares or steps a local the lowering
 // synthesized.
-func counterStmt(s ir.Stmt) bool {
+func counterStmt(pkg *ir.Package, s ir.Stmt) bool {
 	var sym ir.Symbol
 	switch n := s.(type) {
 	case *ir.LocalVar:
 		sym = n.Sym
 	case *ir.Assign:
 		if id, ok := n.Target.(*ir.Ident); ok {
-			sym = id.Sym
+			sym = id.Sym.In(pkg)
 		}
 	}
 	v, ok := sym.(*ir.Var)

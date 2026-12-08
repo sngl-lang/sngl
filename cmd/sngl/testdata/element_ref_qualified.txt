@@ -24,10 +24,6 @@ stdout 'pair/testSiblingFileChild'
 import test "sngl:test"
 import ui "sngl:ui"
 
-output {
-    none { html }
-}
-
 // A node written through an import alias is the same node written bare, so a
 // test reaches its #id the same way.
 func testQualifiedRefIsAddressable(t test.Test, c counter) {
@@ -62,17 +58,13 @@ component pair ui.node {
     }
 }
 
-ui.window {
+ui.app {
     counter()
 }
 -- child/main.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
 import w "./widgets"
-
-output {
-    none { html }
-}
 
 func testQualifiedChildCall(t test.Test, c pair) {
     t.assert(c.a.core.lbl.value == "a")
@@ -86,7 +78,7 @@ component pair ui.node {
     }
 }
 
-ui.window {
+ui.app {
     pair()
 }
 
@@ -107,10 +99,6 @@ component labeled(label string) u.node {
 import test "sngl:test"
 import ui "sngl:ui"
 
-output {
-    none { html }
-}
-
 func testSiblingFileChild(t test.Test, c pair) {
     t.assert(c.a.lbl.value == "a")
     t.assert(c.b.lbl.value == "b")
@@ -123,7 +111,7 @@ component pair ui.node {
     }
 }
 
-ui.window {
+ui.app {
     pair()
 }
 -- sibling/other.sngl --

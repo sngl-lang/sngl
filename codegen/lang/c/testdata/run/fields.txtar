@@ -5,7 +5,7 @@ function's is; with more, the member is a function pointer, called with the
 rest, a ref among them as a C function's is.
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="stdio.h", system=true)
 

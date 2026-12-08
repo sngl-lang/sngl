@@ -458,7 +458,7 @@ func refLoopsOf(set RefSet, id string) []any {
 	}
 	for name, sc := range set.Via.Slots {
 		var lead []any
-		if comp := set.Via.Component; comp != nil {
+		if comp := set.Via.Component.Raw; comp != nil {
 			for _, slot := range comp.Slots {
 				if slot.Name == name && comp.InsertsOf(slot) == ir.InsertMany {
 					lead = []any{sc}
@@ -493,11 +493,4 @@ func refLoops(stmts []ir.Stmt, id string, outer []any) ([]any, bool) {
 		}
 	}
 	return nil, false
-}
-
-func restOf(n *ir.NodeInst) *ir.SlotDecl {
-	if n.Component == nil {
-		return nil
-	}
-	return n.Component.RestSlot()
 }

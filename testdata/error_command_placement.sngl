@@ -13,6 +13,6 @@ component tools() {
 
 gen.build(@build(dir, out) {}) // ERROR(check) "gen.build is written in the body of a target package's build-tree node"
 
-ui.window {
+ui.app {
     tools()
 }

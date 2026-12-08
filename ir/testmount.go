@@ -37,7 +37,7 @@ func TestSetup(s Stmt, comp *Param, pkg *Package) (TestPreset, bool) {
 		for _, a := range c.Args {
 			switch v := a.Value.(type) {
 			case *ContextRead:
-				name = v.Ref.Name
+				name = v.Ref.In(pkg).Name
 			case *Literal:
 				// passContext leaves the context argument as its name.
 				if v.Type == TypString {
@@ -61,7 +61,7 @@ func TestSetup(s Stmt, comp *Param, pkg *Package) (TestPreset, bool) {
 			return TestPreset{}, false
 		}
 		id, ok := sel.Operand.(*Ident)
-		if !ok || id.Sym != Symbol(comp) || readsSym(x.Value, comp) || readsPackageVar(x.Value, pkg) {
+		if !ok || id.Sym.In(pkg) != Symbol(comp) || readsSym(x.Value, comp) || readsPackageVar(x.Value, pkg) {
 			return TestPreset{}, false
 		}
 		if f := componentField(comp, sel.Field); f != nil {
@@ -77,7 +77,7 @@ func componentField(comp *Param, name string) Symbol {
 	if comp.Type == nil {
 		return nil
 	}
-	c, ok := comp.Type.Decl.(*Component)
+	c, ok := comp.Type.Decl.Raw.(*Component)
 	if !ok {
 		return nil
 	}
@@ -96,7 +96,7 @@ func componentField(comp *Param, name string) Symbol {
 func readsSym(root any, sym Symbol) bool {
 	found := false
 	_ = Walk(root, func(n Node) error {
-		if id, ok := n.(*Ident); ok && id.Sym == sym {
+		if id, ok := n.(*Ident); ok && id.Sym.Raw == sym {
 			found = true
 			return SkipAll
 		}
@@ -116,7 +116,7 @@ func readsPackageVar(root any, pkg *Package) bool {
 	}
 	found := false
 	_ = Walk(root, func(n Node) error {
-		if id, ok := n.(*Ident); ok && vars[id.Sym] {
+		if id, ok := n.(*Ident); ok && vars[id.Sym.In(pkg)] {
 			found = true
 			return SkipAll
 		}

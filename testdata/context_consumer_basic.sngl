@@ -1,12 +1,12 @@
 import . "sngl:ui"
 
-context #theme("light")
+component var theme = "light"
 
 component Toolbar node {
     text(value=theme)
 }
 
-window #home(title="Home") {
+app(title="Home") {
     theme("dark") {
         Toolbar()
     }

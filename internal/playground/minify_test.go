@@ -5,17 +5,12 @@ import (
 	"testing"
 )
 
-const minifySource = `output {
-    none {
-        html(minify=true)
-    }
-}
+const minifySource = `import html "sngl:platform/html"
+import ui "sngl:ui"
 
-component main node {
-    var name = "World"
-
-    vbox(style={gap=12px, padding=16px}) {
-        text(value="Hello, {name}!", style={fontSize=24px, fontWeight=bold})
+html.site(minify=true) {
+    ui.window(title="t") {
+        ui.text(value="Hello")
     }
 }
 `

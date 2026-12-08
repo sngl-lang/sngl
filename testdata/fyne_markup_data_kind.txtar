@@ -7,22 +7,18 @@ and the palette's `SetColor` beside it says nothing while no palette is set,
 so the run took no token's color. The kind is the constructor's expression now,
 `WithToken(r.Kind)`, which the theme answers as it answers a literal one.
 
+targets fyne
+
 -- main.sngl --
 import ui "sngl:ui"
 import markup "sngl:ui/markup"
-
-output {
-    go {
-        fyne
-    }
-}
 
 struct Run {
     kind markup.Token
     text string
 }
 
-ui.window #home(title="t") {
+ui.app(title="t") {
     markup.richText {
         for var r = [Run{kind=markup.Token.keyword, text="func"}, Run{kind=markup.Token.function, text="main"}] {
             markup.token(kind=r.kind) {
@@ -68,10 +64,10 @@ type Palette struct {
 type Model struct {
 	visible__inst0 bool
 
-	home    *fynelayout.Toplevel
-	__n0    *fynetext.Flow
-	__n1    *fynetext.Span
+	__n0    *fynelayout.Toplevel
+	__n1    *fynetext.Flow
 	__n2    *fynetext.Span
+	__n3    *fynetext.Span
 	__built bool
 }
 
@@ -116,28 +112,12 @@ func TokenColor(p Palette, kind string) color.NRGBA {
 	return p.Plain
 }
 
-func (m *Model) home_closed_handler() {
+func (m *Model) __n0_closed_handler() {
 }
 
-func (m *Model) home_visible_handler(__visible bool) {
+func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.home.SetVisible(m.visible__inst0)
-}
-
-// homeClosed invokes the OnClosed callback on the #home widget; for tests.
-func (m *Model) homeClosed() {
-	if m.home.OnClosed != nil {
-		m.home.OnClosed()
-	}
-}
-
-// homeVisible invokes the OnVisible callback on the #home widget; for tests.
-func (m *Model) homeVisible(visible bool) {
-	if cb := m.home.OnVisible; cb != nil {
-		m.home.OnVisible = nil
-		cb(visible)
-		m.home.OnVisible = cb
-	}
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
 func (m *Model) Visible__inst0() bool {
@@ -151,26 +131,26 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.home.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.home = fynelayout.NewToplevel()
-	m.home.SetTitle("t")
-	m.home.SetVisible(m.visible__inst0)
-	m.home.OnClosed = m.home_closed_handler
-	m.home.OnVisible = m.home_visible_handler
-	m.__n0 = fynetext.NewFlow()
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetTitle("t")
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n1 = fynetext.NewFlow()
 	for _, r := range []Run{Run{Kind: "keyword", Text: "func"}, Run{Kind: "function", Text: "main"}} {
-		m.__n1 = fynetext.NewSpan(fynetext.Style().WithToken(r.Kind))
-		m.__n1.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Kind))
-		m.__n2 = fynetext.NewSpan(fynetext.Style())
-		m.__n2.SetText(r.Text)
+		m.__n2 = fynetext.NewSpan(fynetext.Style().WithToken(r.Kind))
+		m.__n2.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Kind))
+		m.__n3 = fynetext.NewSpan(fynetext.Style())
+		m.__n3.SetText(r.Text)
+		m.__n2.Add(m.__n3)
 		m.__n1.Add(m.__n2)
-		m.__n0.Add(m.__n1)
 	}
-	m.home.Add(m.__n0)
-	fynelayout.AppAttach(m.home)
-	return m.home.Container
+	m.__n0.Add(m.__n1)
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
 func main() {
@@ -181,4 +161,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:c458baf8211f8e726d72c015302bb3ad
+pass sha256:f670a0de47185769556a5a6ab4bb2590

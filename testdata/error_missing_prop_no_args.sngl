@@ -2,7 +2,7 @@
 // prop at, and the error was reported with no position at all.
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text   // ERROR(check) "missing required prop \"value\""
     ui.text() // ERROR(check) "missing required prop \"value\""
 }

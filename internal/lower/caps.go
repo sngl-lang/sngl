@@ -139,7 +139,7 @@ type Features struct {
 	// passMonomorphize copies a function: one declaration with T erased holds
 	// a `list[T]` as `[]any`, which `[]int` is not, and cannot spell
 	// `struct { v T }`. A platform holds it apart from its language: html
-	// builds an instance in the page's JavaScript under any --lang.
+	// builds an instance in the page's JavaScript whatever serves the page.
 	GenericComponents bool
 	// Match says the language emits a match statement as its own switch --
 	// Go's `switch`, Kotlin's `when`, JavaScript's `switch` -- in a function,
@@ -225,7 +225,7 @@ type Features struct {
 
 	// Reserved is every name the build's two build-tree nodes reserve by
 	// default -- the language's reservedWords and the platform's
-	// reservedNames props together -- for a build with no output block to
+	// reservedNames props together -- for a build with no output to
 	// read them from: passReservedNames renames a
 	// declaration the program gave one of them. Not a capability, so String
 	// does not list it and no pass is gated on it.

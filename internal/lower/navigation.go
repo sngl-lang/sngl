@@ -82,6 +82,9 @@ type navStack struct {
 }
 
 type navPage struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	node   *ir.NodeInst
 	stack  *navStack
 	id     int
@@ -218,7 +221,7 @@ func lowerNavigationValues(pkg *ir.Package, feats Features, _ Options) error {
 // nav.link naming it that passes none.
 func (nv *navigation) handLoopedParams() {
 	looped := func(e ir.Expr) *navPage {
-		if pg, ok := nv.resolve(e).(*navPage); ok && pg.looped() && !isEmptyStruct(pageParamsType(pg.node)) {
+		if pg, ok := nv.resolve(e).(*navPage); ok && pg.looped() && !isEmptyStruct(pg.pkg, pageParamsType(pg.node)) {
 			return pg
 		}
 		return nil
@@ -226,7 +229,7 @@ func (nv *navigation) handLoopedParams() {
 	_ = ir.Walk(nv.pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.CallStmt:
-			if x.Call == nil || x.Call.Func == nil || x.Call.Func.Intrinsic != ir.NavGoID {
+			if x.Call == nil || x.Call.Func.In(nv.pkg) == nil || x.Call.Func.In(nv.pkg).Intrinsic != ir.NavGoID {
 				return nil
 			}
 			if pg := looped(callArg(x.Call, "to", 1)); pg != nil {
@@ -235,7 +238,7 @@ func (nv *navigation) handLoopedParams() {
 				}
 			}
 		case *ir.NodeInst:
-			if !isNavNode(x, ir.BuiltinNavLink) {
+			if !isNavNode(nv.pkg, x, ir.BuiltinNavLink) {
 				return nil
 			}
 			if pg := looped(x.Prop(ir.NavLinkTo)); pg != nil {
@@ -296,7 +299,7 @@ func lowerNavigation(pkg *ir.Package, feats Features, opts Options) error {
 // holds.
 func (nv *navigation) collect(o ir.Owner, stmts []ir.Stmt, loops int) error {
 	for _, s := range stmts {
-		if n, ok := s.(*ir.NodeInst); ok && isNavNode(n, ir.BuiltinNavStack) {
+		if n, ok := s.(*ir.NodeInst); ok && isNavNode(nv.pkg, n, ir.BuiltinNavStack) {
 			if loops > 0 {
 				return ir.Decline("", "%s: a nav.stack under a `for` would be one stack for every copy; write it in a component the loop renders", ir.NodePos(n))
 			}
@@ -318,8 +321,8 @@ func (nv *navigation) collect(o ir.Owner, stmts []ir.Stmt, loops int) error {
 	return nil
 }
 
-func isNavNode(n *ir.NodeInst, kind ir.BuiltinKind) bool {
-	return n != nil && n.Component != nil && n.Component.Builtin == kind
+func isNavNode(pkg *ir.Package, n *ir.NodeInst, kind ir.BuiltinKind) bool {
+	return n != nil && n.Component.In(pkg) != nil && n.Component.In(pkg).Builtin == kind
 }
 
 func (nv *navigation) addStack(o ir.Owner, n *ir.NodeInst) error {
@@ -341,14 +344,14 @@ func (nv *navigation) addPages(st *navStack, o ir.Owner, stmts []ir.Stmt, loops 
 	for _, s := range stmts {
 		switch p := s.(type) {
 		case *ir.NodeInst:
-			if !isNavNode(p, ir.BuiltinNavPage) {
+			if !isNavNode(nv.pkg, p, ir.BuiltinNavPage) {
 				continue
 			}
 			if st.fam == nil {
 				st.fam = nv.familyOf(p)
 			}
 			fam := st.fam
-			pg := &navPage{node: p, stack: st, id: fam.next, loops: loops, conds: conds}
+			pg := &navPage{pkg: nv.pkg, node: p, stack: st, id: fam.next, loops: loops, conds: conds}
 			if id, ok := recordID(p.Record); ok {
 				pg.id = id
 			}
@@ -380,10 +383,10 @@ func (nv *navigation) addPages(st *navStack, o ir.Owner, stmts []ir.Stmt, loops 
 				}
 			}
 		case *ir.For:
-			if !constInLoops(p.Iter, loops) {
+			if !constInLoops(nv.pkg, p.Iter, loops) {
 				return ir.Decline("", "%s: a stack's pages are fixed when it is built, and this `for` iterates state; iterate a constant", ir.StmtPos(p))
 			}
-			if len(p.Else) > 0 && holdsNavPage(p.Else) {
+			if len(p.Else) > 0 && holdsNavPage(nv.pkg, p.Else) {
 				return ir.Decline("", "%s: a page under a `for`'s else is not supported: write it beside the loop", ir.StmtPos(p))
 			}
 			if err := nv.addPages(st, o, p.Body, append(slices.Clip(loops), p), conds...); err != nil {
@@ -394,10 +397,10 @@ func (nv *navigation) addPages(st *navStack, o ir.Owner, stmts []ir.Stmt, loops 
 	return nil
 }
 
-func holdsNavPage(stmts []ir.Stmt) bool {
+func holdsNavPage(pkg *ir.Package, stmts []ir.Stmt) bool {
 	found := false
 	_ = ir.WalkStmts(stmts, func(s ir.Stmt) error {
-		if n, ok := s.(*ir.NodeInst); ok && isNavNode(n, ir.BuiltinNavPage) {
+		if n, ok := s.(*ir.NodeInst); ok && isNavNode(pkg, n, ir.BuiltinNavPage) {
 			found = true
 			return ir.SkipAll
 		}
@@ -440,7 +443,7 @@ func (pg *navPage) copyIndices() []ir.Expr {
 	var out []ir.Expr
 	for _, fs := range pg.loops {
 		if fs.KeySym != nil {
-			out = append(out, &ir.Ident{Name: fs.KeySym.Name, Type: ir.TypInt, Sym: fs.KeySym})
+			out = append(out, &ir.Ident{Name: fs.KeySym.Name, Type: ir.TypInt, Sym: ir.SymRef(fs.KeySym)})
 		}
 	}
 	return out
@@ -451,7 +454,7 @@ func (pg *navPage) looped() bool { return len(pg.loops) > 0 }
 // href is the page's href, as PropValue answers it: a page that writes none
 // has the declaration's.
 func (pg *navPage) href() ir.Expr {
-	if p := pg.node.Component.PropNamed(ir.NavPageHref); p != nil {
+	if p := pg.node.Component.In(pg.pkg).PropNamed(ir.NavPageHref); p != nil {
 		return pg.node.PropValue(p)
 	}
 	return pg.node.Prop(ir.NavPageHref)
@@ -471,11 +474,11 @@ func copyMatch(c ir.Expr, want []ir.Expr) ir.Expr {
 
 // constInLoops reports whether e is a constant once the variables of the
 // loops around it are bound -- each a loop over a constant.
-func constInLoops(e ir.Expr, loops []*ir.For) bool {
+func constInLoops(pkg *ir.Package, e ir.Expr, loops []*ir.For) bool {
 	if len(loops) == 0 {
 		return ir.IsConst(e)
 	}
-	return constInLoop(e, loops...)
+	return constInLoop(pkg, e, loops...)
 }
 
 func (nv *navigation) index(v any, n *ir.NodeInst, o ir.Owner) {
@@ -492,14 +495,14 @@ func (nv *navigation) index(v any, n *ir.NodeInst, o ir.Owner) {
 // made, when it has run, and otherwise made here.
 func (nv *navigation) familyOf(p *ir.NodeInst) *navFamily {
 	lit, ok := p.Record.(*ir.StructLit)
-	if !ok || lit.Def == nil {
-		return nv.family(p.Component.Family, ir.FamilyArgs(p.Component, pageArgs(p)))
+	if !ok || lit.Def.In(nv.pkg) == nil {
+		return nv.family(p.Component.In(nv.pkg).Family.In(nv.pkg), ir.FamilyArgs(p.Component.In(nv.pkg), pageArgs(nv.pkg, p)))
 	}
-	key := fmt.Sprintf("record:%p", lit.Def)
+	key := fmt.Sprintf("record:%p", lit.Def.In(nv.pkg))
 	if fam := nv.families[key]; fam != nil {
 		return fam
 	}
-	fam := &navFamily{comp: p.Component.Family, record: lit.Def, typ: &ir.Type{Kind: ir.TypeStruct, Decl: lit.Def}, copied: hasField(lit.Def, "copy")}
+	fam := &navFamily{comp: p.Component.In(nv.pkg).Family.In(nv.pkg), record: lit.Def.In(nv.pkg), typ: &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(lit.Def.In(nv.pkg))}, copied: hasField(lit.Def.In(nv.pkg), "copy")}
 	nv.families[key] = fam
 	return fam
 }
@@ -547,7 +550,7 @@ func (nv *navigation) family(f *ir.Component, args []*ir.Type) *navFamily {
 		nv.adoptAnon(cp.Type)
 	}
 	nv.pkg.Structs = append(nv.pkg.Structs, def)
-	fam := &navFamily{comp: f, props: props, record: def, typ: &ir.Type{Kind: ir.TypeStruct, Decl: def}}
+	fam := &navFamily{comp: f, props: props, record: def, typ: &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(def)}}
 	nv.families[key] = fam
 	return fam
 }
@@ -581,8 +584,8 @@ func familyKey(f *ir.Component, args []*ir.Type) string {
 // pageArgs is what a page's call site bound its type parameters to, read off
 // the props each is the type of -- `params` is T and `meta` is M -- and its
 // defaults where nothing was written.
-func pageArgs(n *ir.NodeInst) []*ir.Type {
-	comp := n.Component
+func pageArgs(pkg *ir.Package, n *ir.NodeInst) []*ir.Type {
+	comp := n.Component.In(pkg)
 	out := make([]*ir.Type, len(comp.TypeParams))
 	for i, tp := range comp.TypeParams {
 		out[i] = tp.Default
@@ -637,7 +640,7 @@ func (nv *navigation) declare(st *navStack) {
 		if sc := pg.node.RestPopulation(); sc != nil && len(sc.Params) > 0 {
 			pg.pparam = sc.Params[0]
 		}
-		if isEmptyStruct(pg.ptype) {
+		if isEmptyStruct(pg.pkg, pg.ptype) {
 			pg.empty = pg.start()
 			continue
 		}
@@ -665,7 +668,7 @@ func (nv *navigation) declare(st *navStack) {
 		vars = append(vars, v)
 		st.current = varIdent(v)
 	}
-	entryT := &ir.Type{Kind: ir.TypeStruct, Decl: st.entry}
+	entryT := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(st.entry)}
 	st.history = &ir.Var{Name: nv.fresh(st.name + "__history"), Type: ir.ListOf(entryT), Init: &ir.ListLit{Type: ir.ListOf(entryT)}}
 	vars = append(vars, st.history)
 	st.owner.AddVars(vars...)
@@ -731,14 +734,14 @@ func (nv *navigation) startRecord(st *navStack) ir.Expr {
 		if !pg.looped() && len(pg.conds) == 0 {
 			// The first page written once is the start where none is at "/".
 			nv.pkg.Funcs = append(nv.pkg.Funcs, fn)
-			st.startExpr = &ir.Call{Type: st.fam.typ, Func: fn}
+			st.startExpr = &ir.Call{Type: st.fam.typ, Func: ir.RefTo(fn)}
 			return ir.CloneExprSharingDecls(st.startExpr)
 		}
 	}
-	none := &ir.StructLit{Type: st.fam.typ, Def: st.fam.record, Fields: []ir.FieldInit{{Name: "id", Value: navInt(-1)}}}
+	none := &ir.StructLit{Type: st.fam.typ, Def: ir.RefTo(st.fam.record), Fields: []ir.FieldInit{{Name: "id", Value: navInt(-1)}}}
 	fn.Block = append(fn.Block, &ir.Return{Value: none})
 	nv.pkg.Funcs = append(nv.pkg.Funcs, fn)
-	st.startExpr = &ir.Call{Type: st.fam.typ, Func: fn}
+	st.startExpr = &ir.Call{Type: st.fam.typ, Func: ir.RefTo(fn)}
 	return ir.CloneExprSharingDecls(st.startExpr)
 }
 
@@ -799,14 +802,14 @@ func pageParamsType(n *ir.NodeInst) *ir.Type {
 	return &ir.Type{Kind: ir.TypeStruct}
 }
 
-func isEmptyStruct(t *ir.Type) bool {
+func isEmptyStruct(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return false
 	}
-	if t.Decl == nil {
+	if t.Decl.In(pkg) == nil {
 		return true
 	}
-	f, ok := t.Decl.(ir.Fielded)
+	f, ok := t.Decl.In(pkg).(ir.Fielded)
 	return ok && len(f.FieldList()) == 0
 }
 
@@ -820,7 +823,7 @@ func typeOf(e ir.Expr) *ir.Type {
 // rebase is a cell read the way the handle was reached: `c.pages.current` in
 // a test reads the var through `c`, where the cell is a var of the component
 // `c` is an instance of.
-func rebase(cell, via ir.Expr) ir.Expr {
+func rebase(pkg *ir.Package, cell, via ir.Expr) ir.Expr {
 	sel, ok := via.(*ir.Select)
 	if !ok {
 		return ir.CloneExprSharingDecls(cell)
@@ -829,7 +832,7 @@ func rebase(cell, via ir.Expr) ir.Expr {
 	if !ok {
 		return ir.CloneExprSharingDecls(cell)
 	}
-	v, ok := id.Sym.(*ir.Var)
+	v, ok := id.Sym.In(pkg).(*ir.Var)
 	if !ok {
 		return ir.CloneExprSharingDecls(cell)
 	}
@@ -837,7 +840,7 @@ func rebase(cell, via ir.Expr) ir.Expr {
 }
 
 func varIdent(v *ir.Var) *ir.Ident {
-	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: v}
+	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v)}
 }
 
 // record is a page's value: the family's record holding the page's id and the
@@ -850,7 +853,7 @@ func (nv *navigation) record(pg *navPage) ir.Expr {
 		return ir.CloneExprSharingDecls(pg.node.Record)
 	}
 	fam := pg.stack.fam
-	lit := &ir.StructLit{Type: fam.typ, Def: fam.record}
+	lit := &ir.StructLit{Type: fam.typ, Def: ir.RefTo(fam.record)}
 	lit.Fields = append(lit.Fields, ir.FieldInit{Name: "id", Value: navInt(pg.id)})
 	for _, p := range fam.props {
 		v := pg.node.PropValue(p)
@@ -904,7 +907,7 @@ func PageTitleOf(n *ir.NodeInst) ir.Expr {
 func TitleCall(of, params ir.Expr) ir.Expr {
 	args := []ir.CallArg{{Value: params}}
 	if id, ok := of.(*ir.Ident); ok {
-		if fn, ok := id.Sym.(*ir.Func); ok {
+		if fn, ok := ir.AsRef[*ir.Func](id.Sym); ok {
 			return &ir.Call{Type: ir.TypString, Func: fn, Args: args}
 		}
 	}
@@ -919,7 +922,7 @@ func navInt(n int) *ir.Literal {
 func (nv *navigation) hasLinks() bool {
 	found := false
 	_ = ir.Walk(nv.pkg, func(n ir.Node) error {
-		if inst, ok := n.(*ir.NodeInst); ok && isNavNode(inst, ir.BuiltinNavLink) {
+		if inst, ok := n.(*ir.NodeInst); ok && isNavNode(nv.pkg, inst, ir.BuiltinNavLink) {
 			found = true
 			return ir.SkipAll
 		}
@@ -935,13 +938,13 @@ func (nv *navigation) lowerCalls(stmts []ir.Stmt) ([]ir.Stmt, error) {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.CallStmt:
-			if n.Call != nil && n.Call.Func != nil {
+			if n.Call != nil && n.Call.Func.In(nv.pkg) != nil {
 				if nv.lenient {
 					if _, ok := nv.resolve(callArg(n.Call, "", 0)).(*navStack); !ok {
 						break
 					}
 				}
-				switch n.Call.Func.Intrinsic {
+				switch n.Call.Func.In(nv.pkg).Intrinsic {
 				case ir.NavGoID:
 					repl, err := nv.lowerGo(n)
 					if err != nil {
@@ -993,13 +996,13 @@ func (nv *navigation) lowerCalls(stmts []ir.Stmt) ([]ir.Stmt, error) {
 func (nv *navigation) resolve(e ir.Expr) any {
 	switch x := e.(type) {
 	case *ir.StructLit:
-		if id, ok := recordID(x); ok && x.Def != nil {
-			if pg := nv.byRecord[navRecordKey{x.Def, id}]; pg != nil {
+		if id, ok := recordID(x); ok && x.Def.In(nv.pkg) != nil {
+			if pg := nv.byRecord[navRecordKey{x.Def.In(nv.pkg), id}]; pg != nil {
 				return pg
 			}
 		}
 	case *ir.Ident:
-		if v, ok := x.Sym.(*ir.Var); ok {
+		if v, ok := x.Sym.In(nv.pkg).(*ir.Var); ok {
 			return nv.byHandle[v]
 		}
 	case *ir.Select:
@@ -1007,7 +1010,7 @@ func (nv *navigation) resolve(e ir.Expr) any {
 		if t == nil {
 			return nil
 		}
-		if c, ok := t.Decl.(*ir.Component); ok {
+		if c, ok := t.Decl.In(nv.pkg).(*ir.Component); ok {
 			return nv.byField[navKey{c, x.Field}]
 		}
 	}
@@ -1059,8 +1062,8 @@ func (nv *navigation) lowerGo(n *ir.CallStmt) ([]ir.Stmt, error) {
 // the current page.
 func (nv *navigation) goStmts(pg *navPage, params ir.Expr) []ir.Stmt {
 	st := pg.stack
-	entryT := &ir.Type{Kind: ir.TypeStruct, Decl: st.entry}
-	entry := &ir.StructLit{Type: entryT, Def: st.entry}
+	entryT := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(st.entry)}
+	entry := &ir.StructLit{Type: entryT, Def: ir.RefTo(st.entry)}
 	entry.Fields = append(entry.Fields, ir.FieldInit{Name: "page", Value: ir.CloneExprSharingDecls(st.current)})
 	for _, p := range st.pages {
 		if p.params != nil {
@@ -1093,7 +1096,7 @@ func (nv *navigation) lowerBack(n *ir.CallStmt) ([]ir.Stmt, error) {
 	last := func() ir.Expr {
 		return &ir.Binary{Type: ir.TypInt, Op: ast.BinSub, Left: listLength(hist()), Right: navInt(1)}
 	}
-	entryT := &ir.Type{Kind: ir.TypeStruct, Decl: st.entry}
+	entryT := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(st.entry)}
 	top := func() ir.Expr { return &ir.Index{Type: entryT, Operand: hist(), Idx: last()} }
 	var body []ir.Stmt
 	for _, p := range st.pages {
@@ -1119,7 +1122,7 @@ func listLength(list ir.Expr) ir.Expr {
 
 func callListRemove(list, index ir.Expr, elem *ir.Type) ir.Stmt {
 	fn := ir.IntrinsicMethod("remove", "list.remove", ir.ListOf(elem), nil)
-	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: fn, Args: []ir.CallArg{{Value: list}, {Value: index}}}}
+	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(fn), Args: []ir.CallArg{{Value: list}, {Value: index}}}}
 }
 
 // lowerView replaces each stack with the if-chain over its pages and lowers
@@ -1133,7 +1136,7 @@ func (nv *navigation) lowerView(stmts []ir.Stmt) []ir.Stmt {
 				out = append(out, nv.chain(st)...)
 				continue
 			}
-			if isNavNode(n, ir.BuiltinNavLink) {
+			if isNavNode(nv.pkg, n, ir.BuiltinNavLink) {
 				btn, err := nv.link(n)
 				if err != nil && nv.err == nil {
 					nv.err = err
@@ -1229,7 +1232,7 @@ func (nv *navigation) content(pg *navPage) []ir.Stmt {
 		with = pg.empty
 	}
 	_ = ir.RewriteExprs(body, func(e ir.Expr) (ir.Expr, error) {
-		if id, ok := e.(*ir.Ident); ok && id.Sym == ir.Symbol(pg.pparam) {
+		if id, ok := e.(*ir.Ident); ok && id.Sym.In(nv.pkg) == ir.Symbol(pg.pparam) {
 			return ir.CloneExprSharingDecls(with), ir.SkipDir
 		}
 		return e, nil
@@ -1244,7 +1247,7 @@ func (nv *navigation) content(pg *navPage) []ir.Stmt {
 // copy per node, because which page and stack that is is the node's; the
 // inliner then splices it like any component with a body.
 func (nv *navigation) link(n *ir.NodeInst) (ir.Stmt, error) {
-	decl := n.Component
+	decl := n.Component.In(nv.pkg)
 	pg, ok := nv.resolve(n.Prop(ir.NavLinkTo)).(*navPage)
 	if !ok {
 		return nil, ir.Decline("", "%s: a nav.link names its page through a value; name the page's own #id", ir.NodePos(n))
@@ -1269,7 +1272,7 @@ func (nv *navigation) link(n *ir.NodeInst) (ir.Stmt, error) {
 	rewrite = func(stmts []ir.Stmt) []ir.Stmt {
 		out := stmts[:0:0]
 		for _, s := range stmts {
-			if cs, ok := s.(*ir.CallStmt); ok && cs.Call != nil && cs.Call.Func != nil && cs.Call.Func.Intrinsic == ir.NavFollowID {
+			if cs, ok := s.(*ir.CallStmt); ok && cs.Call != nil && cs.Call.Func.In(nv.pkg) != nil && cs.Call.Func.In(nv.pkg).Intrinsic == ir.NavFollowID {
 				out = append(out, nv.goStmts(pg, params)...)
 				followed = true
 				continue
@@ -1299,7 +1302,7 @@ func (nv *navigation) link(n *ir.NodeInst) (ir.Stmt, error) {
 	cp := *decl
 	cp.Builtin = ""
 	cp.Stmts = body
-	n.Component = &cp
+	n.Component = ir.RefTo(&cp)
 	if n.Handle != nil {
 		n.Handle.Type = cp.SymType()
 	}
@@ -1332,8 +1335,8 @@ func (nv *navigation) valueExpr(n ir.Node) (ir.Node, error) {
 		return same, ir.SkipDir
 	case *ir.Select:
 		if st, ok := nv.resolve(x.Operand).(*navStack); ok {
-			if fn := st.node.Component.MethodByIntrinsic(ir.NavCurrentID); fn != nil && x.Field == fn.Name {
-				return &ir.Call{Type: x.Type, Func: fn, Args: []ir.CallArg{{Value: x.Operand}}}, nil
+			if fn := st.node.Component.In(nv.pkg).MethodByIntrinsic(ir.NavCurrentID); fn != nil && x.Field == fn.Name {
+				return &ir.Call{Type: x.Type, Func: ir.RefTo(fn), Args: []ir.CallArg{{Value: x.Operand}}}, nil
 			}
 		}
 		switch x.Field {
@@ -1358,18 +1361,18 @@ func (nv *navigation) valueExpr(n ir.Node) (ir.Node, error) {
 // `pages.canGoBack()` as whether the history holds an entry.
 func (nv *navigation) structureExpr(n ir.Node) (ir.Node, error) {
 	x, ok := n.(*ir.Call)
-	if !ok || x.Func == nil || len(x.Args) == 0 {
+	if !ok || x.Func.In(nv.pkg) == nil || len(x.Args) == 0 {
 		return n, nil
 	}
 	st, ok := nv.resolve(x.Args[0].Value).(*navStack)
 	if !ok {
 		return n, nil
 	}
-	switch x.Func.Intrinsic {
+	switch x.Func.In(nv.pkg).Intrinsic {
 	case ir.NavCurrentID:
-		return rebase(st.current, x.Args[0].Value), ir.SkipDir
+		return rebase(nv.pkg, st.current, x.Args[0].Value), ir.SkipDir
 	case ir.NavCanGoBackID:
-		hist := rebase(varIdent(st.history), x.Args[0].Value)
+		hist := rebase(nv.pkg, varIdent(st.history), x.Args[0].Value)
 		return &ir.Binary{Type: ir.TypBool, Op: ast.BinGt, Left: listLength(hist), Right: navInt(0)}, ir.SkipDir
 	}
 	return n, nil
@@ -1409,7 +1412,7 @@ func (nv *navigation) copied(e ir.Expr) bool {
 		return pg.stack.fam != nil && pg.stack.fam.copied
 	}
 	if lit, ok := e.(*ir.StructLit); ok {
-		return hasField(lit.Def, "copy")
+		return hasField(lit.Def.In(nv.pkg), "copy")
 	}
 	if fam := nv.navFamilyOf(typeOf(e)); fam != nil {
 		return fam.copied
@@ -1417,7 +1420,7 @@ func (nv *navigation) copied(e ir.Expr) bool {
 	// A record already: `pages.current` once read as the stack's call.
 	if t := typeOf(e); t != nil {
 		for _, fam := range nv.families {
-			if t.Decl == ir.Symbol(fam.record) {
+			if t.Decl.In(nv.pkg) == ir.Symbol(fam.record) {
 				return fam.copied
 			}
 		}
@@ -1451,15 +1454,15 @@ func (nv *navigation) navFamilyOf(t *ir.Type) *navFamily {
 	if t == nil || t.Kind != ir.TypeComponent {
 		return nil
 	}
-	c, _ := t.Decl.(*ir.Component)
+	c, _ := t.Decl.In(nv.pkg).(*ir.Component)
 	if c == nil {
 		return nil
 	}
 	if c.IsFamily() {
 		return nv.families[familyKey(c, familyArgs(c, t.Elems))]
 	}
-	if c.Family != nil && c.Builtin == ir.BuiltinNavPage {
-		return nv.families[familyKey(c.Family, familyArgs(c.Family, ir.FamilyArgs(c, t.Elems)))]
+	if c.Family.In(nv.pkg) != nil && c.Builtin == ir.BuiltinNavPage {
+		return nv.families[familyKey(c.Family.In(nv.pkg), familyArgs(c.Family.In(nv.pkg), ir.FamilyArgs(c, t.Elems)))]
 	}
 	return nil
 }
@@ -1583,7 +1586,7 @@ func spliceComposedPages(pkg *ir.Package) error {
 		for _, s := range stmts {
 			switch n := s.(type) {
 			case *ir.NodeInst:
-				if c := n.Component; composesPages(c) && err == nil {
+				if c := n.Component.In(pkg); composesPages(c) && err == nil {
 					if depth > maxInlinePagesDepth {
 						err = ir.Decline("", "%s: %s renders itself among a stack's pages", ir.NodePos(n), c.Name)
 						return out
@@ -1593,8 +1596,8 @@ func spliceComposedPages(pkg *ir.Package) error {
 						return out
 					}
 					spliced[c] = true
-					body := substituteParams(deepCloneStmts(c.Stmts), pageBindings(c, n))
-					body = substituteSlots(body, n)
+					body := substituteParams(pkg, deepCloneStmts(c.Stmts), pageBindings(c, n))
+					body = substituteSlots(pkg, body, n)
 					out = append(out, pages(body, depth+1)...)
 					continue
 				}
@@ -1613,7 +1616,7 @@ func spliceComposedPages(pkg *ir.Package) error {
 	}
 	stacks = func(stmts []ir.Stmt) {
 		for _, s := range stmts {
-			if n, ok := s.(*ir.NodeInst); ok && isNavNode(n, ir.BuiltinNavStack) {
+			if n, ok := s.(*ir.NodeInst); ok && isNavNode(pkg, n, ir.BuiltinNavStack) {
 				n.Children = pages(n.Children, 0)
 				continue
 			}
@@ -1635,16 +1638,16 @@ func spliceComposedPages(pkg *ir.Package) error {
 	pageFamilies := map[*ir.Component]bool{}
 	used := map[*ir.Component]bool{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if inst, ok := n.(*ir.NodeInst); ok && inst.Component != nil {
-			if isNavNode(inst, ir.BuiltinNavPage) && inst.Component.Family != nil {
-				pageFamilies[inst.Component.Family] = true
+		if inst, ok := n.(*ir.NodeInst); ok && inst.Component.In(pkg) != nil {
+			if isNavNode(pkg, inst, ir.BuiltinNavPage) && inst.Component.In(pkg).Family.In(pkg) != nil {
+				pageFamilies[inst.Component.In(pkg).Family.In(pkg)] = true
 			}
-			used[inst.Component] = true
+			used[inst.Component.In(pkg)] = true
 		}
 		return nil
 	})
 	pkg.Components = slices.DeleteFunc(pkg.Components, func(c *ir.Component) bool {
-		return c != nil && !used[c] && (spliced[c] || composesPages(c) && pageFamilies[c.Family])
+		return c != nil && !used[c] && (spliced[c] || composesPages(c) && pageFamilies[c.Family.In(pkg)])
 	})
 	return nil
 }
@@ -1681,7 +1684,7 @@ func (nv *navigation) adoptAnon(t *ir.Type) {
 	if t == nil {
 		return
 	}
-	if sd, ok := t.Decl.(*ir.StructDef); ok && strings.HasPrefix(sd.Name, "__anon_") && !slices.Contains(nv.pkg.Structs, sd) {
+	if sd, ok := t.Decl.In(nv.pkg).(*ir.StructDef); ok && strings.HasPrefix(sd.Name, "__anon_") && !slices.Contains(nv.pkg.Structs, sd) {
 		nv.pkg.Structs = append(nv.pkg.Structs, sd)
 		for _, f := range sd.Fields {
 			nv.adoptAnon(f.Type)
@@ -1721,7 +1724,7 @@ func (nv *navigation) copiesEqual(a, b ir.Expr) ir.Expr {
 	if want, ok := nv.knownCopy(b); ok {
 		return copyMatch(nv.copyOfExpr(a), want)
 	}
-	return &ir.Call{Type: ir.TypBool, Func: nv.copyEq(), Args: []ir.CallArg{{Value: nv.copyOfExpr(a)}, {Value: nv.copyOfExpr(b)}}}
+	return &ir.Call{Type: ir.TypBool, Func: ir.RefTo(nv.copyEq()), Args: []ir.CallArg{{Value: nv.copyOfExpr(a)}, {Value: nv.copyOfExpr(b)}}}
 }
 
 // copyEq is the package's `__nav_copy_eq(a, b list[int]) bool`, made the
@@ -1735,7 +1738,7 @@ func (nv *navigation) copyEq() *ir.Func {
 	lt := ir.ListOf(ir.TypInt)
 	a := &ir.Param{Name: "a", Type: lt}
 	b := &ir.Param{Name: "b", Type: lt}
-	ref := func(p *ir.Param) ir.Expr { return &ir.Ident{Name: p.Name, Type: p.Type, Sym: p} }
+	ref := func(p *ir.Param) ir.Expr { return &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)} }
 	i := &ir.LoopVar{Name: "i", Type: ir.TypInt}
 	x := &ir.LoopVar{Name: "x", Type: ir.TypInt}
 	no := func() ir.Stmt { return &ir.Return{Value: &ir.Literal{Type: ir.TypBool, Value: "false"}} }
@@ -1743,8 +1746,8 @@ func (nv *navigation) copyEq() *ir.Func {
 		&ir.If{Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinNeq, Left: listLength(ref(a)), Right: listLength(ref(b))}, Body: []ir.Stmt{no()}},
 		&ir.For{Key: "i", Value: "x", KeySym: i, ValueSym: x, Iter: ref(a), ElemType: ir.TypInt, Body: []ir.Stmt{
 			&ir.If{Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinNeq,
-				Left:  &ir.Ident{Name: "x", Type: ir.TypInt, Sym: x},
-				Right: &ir.Index{Type: ir.TypInt, Operand: ref(b), Idx: &ir.Ident{Name: "i", Type: ir.TypInt, Sym: i}}}, Body: []ir.Stmt{no()}},
+				Left:  &ir.Ident{Name: "x", Type: ir.TypInt, Sym: ir.SymRef(x)},
+				Right: &ir.Index{Type: ir.TypInt, Operand: ref(b), Idx: &ir.Ident{Name: "i", Type: ir.TypInt, Sym: ir.SymRef(i)}}}, Body: []ir.Stmt{no()}},
 		}},
 		&ir.Return{Value: &ir.Literal{Type: ir.TypBool, Value: "true"}},
 	}}
@@ -1765,7 +1768,7 @@ func (nv *navigation) loopedStartParams(st *navStack, pg *navPage) (ir.Expr, err
 		holder := &ir.Return{Value: ir.CloneExprSharingDecls(e)}
 		_ = ir.RewriteExprs(holder, func(x ir.Expr) (ir.Expr, error) {
 			if id, ok := x.(*ir.Ident); ok {
-				if v, ok := bound[id.Sym]; ok {
+				if v, ok := bound[id.Sym.In(nv.pkg)]; ok {
 					return ir.CloneExprSharingDecls(v), ir.SkipDir
 				}
 			}
@@ -1798,7 +1801,7 @@ func (nv *navigation) loopedStartParams(st *navStack, pg *navPage) (ir.Expr, err
 		&ir.Return{Value: ir.ZeroExpr(pg.ptype)},
 	}}
 	nv.pkg.Funcs = append(nv.pkg.Funcs, fn)
-	return &ir.Call{Type: pg.ptype, Func: fn}, nil
+	return &ir.Call{Type: pg.ptype, Func: ir.RefTo(fn)}, nil
 }
 
 // signedFuncs is every function whose signature may name a page type: each

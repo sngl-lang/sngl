@@ -68,7 +68,7 @@ func testInitial(t Test, c counter) {
     t.assert(c.n == 3)
 }
 
-window {
+app {
 }
 -- composed.sngl --
 import . "sngl:ui"
@@ -85,7 +85,7 @@ func testInitial(t Test, c counter) {
     t.assert(c.n == 3)
 }
 
-window {
+app {
     counter()
 }
 -- rooted.sngl --
@@ -107,7 +107,7 @@ func testInitial(t Test, c counter) {
     t.assert(c.n == 3)
 }
 
-window {
+app {
     main
 }
 -- two.sngl --
@@ -136,14 +136,14 @@ func testGreeter(t Test, g greeter) {
     t.assert(g.who == "world")
 }
 
-window {
+app {
     vbox {
         counter()
         greeter()
     }
 }
 -- testrun/bubbletea/go/alone.sngl/counter/1 --
-sha256:6eabb5b1cae04aa59c56e35c7f5b8afc
+sha256:7037ae008013dc8f3d2b55c56ab060da
 {
   "results": [
     {
@@ -153,7 +153,7 @@ sha256:6eabb5b1cae04aa59c56e35c7f5b8afc
   ]
 }
 -- testrun/bubbletea/go/composed.sngl/counter/1 --
-sha256:6eabb5b1cae04aa59c56e35c7f5b8afc
+sha256:7037ae008013dc8f3d2b55c56ab060da
 {
   "results": [
     {
@@ -163,7 +163,7 @@ sha256:6eabb5b1cae04aa59c56e35c7f5b8afc
   ]
 }
 -- testrun/bubbletea/go/rooted.sngl/counter/1 --
-sha256:6eabb5b1cae04aa59c56e35c7f5b8afc
+sha256:7037ae008013dc8f3d2b55c56ab060da
 {
   "results": [
     {
@@ -173,7 +173,7 @@ sha256:6eabb5b1cae04aa59c56e35c7f5b8afc
   ]
 }
 -- testrun/bubbletea/go/two.sngl/counter/1 --
-sha256:d96d7e729f6957762d94a152369b9c2f
+sha256:b7c840cfa4322ae516f2b893d9450b3d
 {
   "results": [
     {
@@ -183,7 +183,7 @@ sha256:d96d7e729f6957762d94a152369b9c2f
   ]
 }
 -- testrun/bubbletea/go/two.sngl/greeter/1 --
-sha256:1a220997e8cb18ea3264848e5d59c02a
+sha256:7fea23da76d70db5dd82225a8aab4b77
 {
   "results": [
     {

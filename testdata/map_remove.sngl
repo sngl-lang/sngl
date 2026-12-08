@@ -93,6 +93,6 @@ func testRemoveTheVisitedEntryInALoop(t test.Test) {
     t.assert(sortedKeys(m) == ["a", "c", "e"])
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main
 }

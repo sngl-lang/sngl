@@ -38,5 +38,5 @@ func testScope(t Test, c page) {
     var viaShell = c.shell.head
 }
 
-window {
+app {
 }

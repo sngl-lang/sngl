@@ -4,7 +4,7 @@
 # function reading the directory while it runs -- which nothing records, and
 # which a stored result would therefore replay after the directory changed.
 
-sngl generate --lang=none --platform=html --out=out app.sngl
+sngl generate --platform=html --out=out app.sngl
 grep '(?s)<span>one.png</span>\s*<span>two.png</span>' out/index.html
 ! grep 'notes.txt' out/index.html
 
@@ -14,7 +14,7 @@ import shots "file:shots"
 
 const pngs = shots.names("*.png")
 
-window(title="shots") {
+app(title="shots") {
 	for var n = pngs {
 		text(value=n)
 	}

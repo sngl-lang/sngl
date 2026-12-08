@@ -33,9 +33,6 @@ func (i importDecl) line() string {
 // twice, is one import -- and a genuine conflict is left to reach the checker,
 // where the generated package fails with the diagnostic a program writing two
 // such imports gets.
-//
-// An `output` block is dropped. It names the targets a *build* has, and a
-// document is imported into a program that has named its own.
 func (e *emitter) liveSource(src, where string) ([]importDecl, string) {
 	doc, err := parser.Parse(e.doc.name, []byte(src))
 	if err != nil {
@@ -48,11 +45,6 @@ func (e *emitter) liveSource(src, where string) ([]importDecl, string) {
 		switch s := s.(type) {
 		case *snglast.Import:
 			imports = append(imports, importDecl{alias: s.Alias, path: s.Path})
-		case *snglast.VisualNode:
-			if s.TargetName() == "output" {
-				continue
-			}
-			kept = append(kept, s)
 		default:
 			kept = append(kept, s)
 		}

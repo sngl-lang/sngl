@@ -11,23 +11,23 @@ stdout '2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '2 tests, 0 failures'
 
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
 
-context[string] #greeting("hello")
+component var greeting string = "hello"
 
 component page ui.node {
     ui.text #shown(value=greeting)
@@ -47,7 +47,7 @@ func testASetContextShows(t test.Test, c page) {
     t.assert(c.inner.value == "inner")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -65,7 +65,7 @@ sha256:af7ac0d716a5cc0025fa13e470f873d3
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:8264ca5240699be21dd64f03b3cba6e4
+sha256:8ca137ac50591a1b7d14c35bf327f7d5
 {
   "results": [
     {
@@ -93,7 +93,7 @@ sha256:f09ece01fa461ab7bfbfc6ff485422c4
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:c0939127682e93ba23715ec35b5bc358
+sha256:f1e389a43da40190360f8cf40c92e4dc
 {
   "results": [
     {

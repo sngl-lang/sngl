@@ -20,5 +20,5 @@ component shadowHtml() build.platform
 #[gen.name("bar")]
 component language(platforms ...component build.platform) build.language
 
-ui.window {
+ui.app {
 }

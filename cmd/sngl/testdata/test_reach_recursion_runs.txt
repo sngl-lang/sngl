@@ -13,16 +13,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html recursion.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go recursion.sngl
+sngl test --platform=bubbletea recursion.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go recursion.sngl
+sngl test --platform=fyne recursion.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go recursion.sngl
+sngl test --platform=gtk4 recursion.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin recursion.sngl
+sngl test --platform=android recursion.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none counters.sngl
@@ -31,13 +31,13 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html counters.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go counters.sngl
+sngl test --platform=fyne counters.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go counters.sngl
+sngl test --platform=gtk4 counters.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin counters.sngl
+sngl test --platform=android counters.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none buttons.sngl
@@ -46,16 +46,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html buttons.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go buttons.sngl
+sngl test --platform=fyne buttons.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go buttons.sngl
+sngl test --platform=gtk4 buttons.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin buttons.sngl
+sngl test --platform=android buttons.sngl
 stdout 'ok   1 tests, 0 failures'
 
-! sngl test --platform=bubbletea --language=go counters.sngl
+! sngl test --platform=bubbletea counters.sngl
 stderr 'the recursive component "step" declares state of its own'
 
 -- recursion.sngl --
@@ -110,7 +110,7 @@ func testRecursion(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- counters.sngl --
@@ -165,7 +165,7 @@ func testRecursion(t Test, c main) {
     t.assert(c.last == 9)
 }
 
-window {
+app {
     main
 }
 -- buttons.sngl --
@@ -222,7 +222,7 @@ func testRecursion(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/buttons.sngl/main/1 --
@@ -256,7 +256,7 @@ sha256:33941d19090053dfff19a115984c7619
   ]
 }
 -- testrun/bubbletea/go/recursion.sngl/main/1 --
-sha256:68f7431c2c2d0f26d6bce27c73e0dcee
+sha256:ecde9842a779c2fbf7f0013edc00ed64
 {
   "results": [
     {
@@ -296,7 +296,7 @@ sha256:a148efb712b4cae60de8012e0bc94bbc
   ]
 }
 -- testrun/gtk4/go/buttons.sngl/main/1 --
-sha256:7ddf02a96130b0c4d97653b699c26824
+sha256:0623221f849bd31040e3a3c0a724c673
 {
   "results": [
     {
@@ -306,7 +306,7 @@ sha256:7ddf02a96130b0c4d97653b699c26824
   ]
 }
 -- testrun/gtk4/go/counters.sngl/main/1 --
-sha256:88063c17a7503cf606438d0bedd2944b
+sha256:b9eddfb3ac31cb0beb06879bc598d52b
 {
   "results": [
     {
@@ -316,7 +316,7 @@ sha256:88063c17a7503cf606438d0bedd2944b
   ]
 }
 -- testrun/gtk4/go/recursion.sngl/main/1 --
-sha256:f18a5717bdd875855f0f4c35c29ed082
+sha256:8b34e1c09ebe1b89cb57228f51010633
 {
   "results": [
     {

@@ -23,6 +23,6 @@ func testEnumIndex(t test.Test) {
     t.assert(float(cap) == 2.0)
 }
 
-ui.window {
+ui.app {
     ui.text("{int(cap)}")
 }

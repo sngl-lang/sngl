@@ -14,10 +14,10 @@
 # - a component's growing root grows in the column its instance is in, as
 #   CSS's display: contents places it.
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=c flex.sngl
+sngl test --target cgtk4 flex.sngl
 stdout 'ok +1 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go flex.sngl
+sngl test --platform=gtk4 flex.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A scroll holding more than it shows draws its pictures at their height.
@@ -25,13 +25,15 @@ stdout 'ok +1 tests, 0 failures'
 # picture is nothing, so a scroll whose text alone overflowed it drew no
 # picture at all.
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=c pictures.sngl
+sngl test --target cgtk4 pictures.sngl
 stdout 'ok +1 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go pictures.sngl
+sngl test --platform=gtk4 pictures.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- flex.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -82,14 +84,24 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 
 func testFlex(t test.Test, c main) {
     t.snapshot("flex")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            main()
+        }
+    }
+}
 -- pictures.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import draw "sngl:ui/draw"
 import seq "sngl:seq"
 import test "sngl:test"
@@ -116,11 +128,19 @@ func testPictures(t test.Test, c pictures) {
     t.snapshot("pictures")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     pictures()
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            pictures()
+        }
+    }
+}
 -- testrun/gtk4/c/flex.sngl/main/1 --
-sha256:f92849404aafd6205677cd6a3f81bce1
+sha256:c8eb8255cfb6acdeb6446cc907a11060
 {
   "results": [
     {
@@ -133,7 +153,7 @@ sha256:f92849404aafd6205677cd6a3f81bce1
   }
 }
 -- testrun/gtk4/c/pictures.sngl/pictures/1 --
-sha256:2e0c9bc5693be9700a63394d7da4355b
+sha256:b7c1b0685a4b611363648aced89a0ef3
 {
   "results": [
     {
@@ -146,7 +166,7 @@ sha256:2e0c9bc5693be9700a63394d7da4355b
   }
 }
 -- testrun/gtk4/go/flex.sngl/main/1 --
-sha256:84d7ded51548334a336e4ee9b205016d
+sha256:c9a57c3ffe5ccaa7d9ccaa30ee06548f
 {
   "results": [
     {
@@ -156,7 +176,7 @@ sha256:84d7ded51548334a336e4ee9b205016d
   ]
 }
 -- testrun/gtk4/go/pictures.sngl/pictures/1 --
-sha256:ea5f03a27d878a8d0772eef4a8f6e6c6
+sha256:dc60a6dc41c933f14e38526bacdaa473
 {
   "results": [
     {

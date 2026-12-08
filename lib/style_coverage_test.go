@@ -83,7 +83,7 @@ func styleReads(pkg *ir.Package, platform string, style *ir.StructDef) map[strin
 	read := map[string]bool{}
 	visit := func(e ir.Expr) error {
 		if s, ok := e.(*ir.Select); ok && s.Operand != nil {
-			if sd, ok := s.Operand.ExprType().Decl.(*ir.StructDef); ok && sd.Name == style.Name && sd.PkgPath() == style.PkgPath() {
+			if sd, ok := s.Operand.ExprType().Decl.In(pkg).(*ir.StructDef); ok && sd.Name == style.Name && sd.PkgPath() == style.PkgPath() {
 				read[s.Field] = true
 			}
 		}

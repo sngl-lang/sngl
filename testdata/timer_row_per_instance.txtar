@@ -25,6 +25,9 @@ And `#[construct]` on `interval` is what makes a row rebuildable rather than
 patchable: a running schedule cannot have its period written into it, so a row
 whose period changed is destroyed and built again. It is the missing *setter*
 that says so. The `__prop_interval` cell beside it is not a way to write one in
+
+targets html
+
 -- it is how `__effect0_down` reads the prop at all, the parameter being out of
 scope in a function of the row rather than of its factory call. On the four platforms whose
 timer is still a primitive the mark is never consulted: the node is a schedule
@@ -37,12 +40,6 @@ deny out/none/html/index.html `__set_interval` -- a period is not written into a
 import . "sngl:ui"
 import . "sngl:time"
 
-output {
-    none {
-        html
-    }
-}
-
 component main node {
     var ticks = 0
     var periods list[duration] = [20ms, 500ms]
@@ -54,7 +51,7 @@ component main node {
     text(value="ticks=" + string(ticks))
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

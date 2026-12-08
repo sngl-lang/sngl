@@ -8,6 +8,9 @@ the library declaration, which a call site reaching it with props omitted
 hands only what it wrote, so the declaration's defaults are the composable's.
 
 deny out/kotlin/android/MainScreen.kt `expanded\d` -- the cell is the override's var, not a name the emitter numbers
+
+targets android
+
 -- app.sngl --
 import ui "sngl:ui"
 
@@ -16,7 +19,7 @@ var picks = ["", ""]
 var shown = true
 var one = ""
 
-ui.window {
+ui.app {
     ui.vbox {
         ui.select(:value=one) {
             ui.choice(label="x", value="x")
@@ -33,12 +36,6 @@ ui.window {
             }
         }
         ui.button(text="t", @click { shown = !shown })
-    }
-}
-
-output {
-    kotlin {
-        android
     }
 }
 -- out/kotlin/android/MainScreen.kt --
@@ -312,6 +309,7 @@ fun MainScreen() {
         if (((at >= 0) && (listOf(Choice__record__string(label = "x", value = "x"))[at].value != one))) {
         	one = listOf(Choice__record__string(label = "x", value = "x"))[at].value
         }
+        __after_sngl_platform_android_choose__inst0()
     }
 
     if (visible__inst0) {
@@ -545,9 +543,13 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     return m
 }
 
+fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+
 fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 
-fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+fun __after_sngl_platform_android_choose__inst0() {
+    return
+}
 -- out/kotlin/android/SnglChooses.kt --
 package test.sngl.app
 
@@ -722,4 +724,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:6028b03d1278d009c7da47682d1299c3
+pass sha256:ca73b8bfebc3cdf1d35e3a8bcbbc0b89

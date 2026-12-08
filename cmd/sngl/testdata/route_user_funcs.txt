@@ -14,7 +14,7 @@
 # helper in routeEmittableFuncs, whose filter drops anything still carrying
 # one.
 
-sngl generate --lang go --platform html -o out app.sngl
+sngl generate -o out app.sngl
 
 # The function is there, as a State method, under the name the call uses.
 grep 'State\) Keep__inst0\(n int\) bool' out/server.go
@@ -42,11 +42,12 @@ package srv
 func Bump(n int) int { return n + 1 }
 
 -- app.sngl --
+import go "sngl:language/go"
 import . "sngl:ui"
 import "go:routefuncs/srv"
 import "sngl:platform/html"
 
-component main root {
+component main surface {
     var nums list[int] = [1, 2, 3]
     var total = 0
 
@@ -61,7 +62,11 @@ component main root {
     }
 }
 
-main()
+go.main #server {
+    html.server {
+        main
+    }
+}
 -- testrun/gobuild/.../1 --
-sha256:f33d18b21b5a030d022464b4e0621a12
+sha256:b3b6d07ff59cf32814e8c3ac24516efb
 {}

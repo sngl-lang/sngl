@@ -9,21 +9,11 @@ deny out/go/fyne/model.go `\+= ` -- Go adds to a []byte rather than to a string
 deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `\+= ` -- Kotlin appends to a StringBuilder rather than adding to a string
 deny out/none/html/index.html `StringBuilder|\b[bc](__own)?\.(add|line|string)\(` -- the script holds a builder as a string
 
+targets fyne html android
+
 -- builder.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Page {
     title string
@@ -71,7 +61,7 @@ component main node {
     text(value=shown)
 }
 
-window {
+app {
     main()
 }
 
@@ -156,9 +146,9 @@ func (m *Model) go__r0_click_handler() {
 	b = append(b, "x"...)
 	b = append(b, '\n')
 	b = Heading(b, "T")
-	c__r1 := append([]byte(nil), b...)
-	c__r1 = append(c__r1, "y"...)
-	m.shown = ((((((string(b) + "|") + Touched(c__r1)) + "|") + Lines([]string{(m.shown + "a"), "b"})) + "|") + Pages())
+	c__l0 := append([]byte(nil), b...)
+	c__l0 = append(c__l0, "y"...)
+	m.shown = ((((((string(b) + "|") + Touched(c__l0)) + "|") + Lines([]string{(m.shown + "a"), "b"})) + "|") + Pages())
 	m.__n0.SetText(m.shown)
 }
 
@@ -454,7 +444,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:33a9984013154cf65fa33aef44833b5b
+pass sha256:91c1d7decd3185ac0b85d0a1109f364b
 -- run/kotlin/android --
 pass sha256:04dea1d69c1526d7e358b46a177ba164
 -- run/none/html --

@@ -9,6 +9,6 @@ component main node {
     text(value=over.hex() + under.hex())
 }
 
-window {
+app {
     main
 }

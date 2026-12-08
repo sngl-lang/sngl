@@ -10,14 +10,11 @@ does have a body still renders it.
 
 deny out/kotlin/android/MainScreen.kt `hello` -- the eliminated component's prop reaches nothing; no emitter is left to draw it as text
 deny out/kotlin/android/MainScreen.kt `unknown` -- an empty body emits nothing at all, not a placeholder naming the dropped component
+
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 component blank(value string) node {
 }
@@ -33,7 +30,7 @@ component main node {
     shown(caption="x")
 }
 
-window {
+app {
     main
 }
 -- out/kotlin/android/MainScreen.kt --

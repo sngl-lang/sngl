@@ -1,8 +1,8 @@
-// A C function holds a SNGL value through sngl:x/c's `held`: a parameter
+// A C function holds a SNGL value through sngl:language/c's `held`: a parameter
 // written `c.held[T]` hands C a copy the program keeps until C calls the
 // function its #[c.release] parameter is handed, and a result written
 // `option[c.held[T]]` reads one back, null where C answers NULL.
-import c "sngl:x/c"
+import c "sngl:language/c"
 import macro "sngl:macro"
 
 c.link(include="held.h")

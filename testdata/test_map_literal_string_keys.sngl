@@ -38,5 +38,5 @@ func testMapEmpty(t Test, c mapStringKeys) {
     t.assert(c.empty.length() == 0)
 }
 
-window {
+app {
 }

@@ -39,5 +39,5 @@ func testExpansion(t Test, c page) {
     t.snapshot("page")
 }
 
-window {
+app {
 }

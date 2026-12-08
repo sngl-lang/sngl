@@ -11,16 +11,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -46,7 +46,7 @@ func testTheWriteIsKeyedByTheArgument(t test.Test, c holder) {
     t.assert(names.get("b/x", "") == "B x")
 }
 
-ui.window {
+ui.app {
     holder
 }
 -- testrun/android/kotlin/app.sngl/holder/1 --
@@ -80,7 +80,7 @@ sha256:ce9916b566352273af210addfb7777f0
   ]
 }
 -- testrun/gtk4/go/app.sngl/holder/1 --
-sha256:5eed42f7f10362be1ded819b174d3491
+sha256:71acb559b677ea5337d52ef1d3f96f18
 {
   "results": [
     {

@@ -13,15 +13,11 @@ stdout '^ok   1 tests, 0 failures$'
 ! stdout 'leak'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 import test "sngl:test"
-
-output {
-    c {
-        win32
-    }
-}
 
 component page ui.node {
     var n = 0
@@ -44,6 +40,10 @@ func testCounts(t test.Test, c page) {
     t.assert(c.n == 3)
 }
 
-ui.window(title="t") {
-    page
+c.main {
+    win32.app {
+        ui.window(title="t") {
+            page
+        }
+    }
 }

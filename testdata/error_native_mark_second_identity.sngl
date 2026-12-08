@@ -11,7 +11,7 @@
 import ui "sngl:ui"
 import go "sngl:language/go"
 import js "sngl:language/js"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[go.native("math", "math.Pi")]
 #[js.native("Math.PI")] // ERROR(check) "a second host identity"
@@ -29,12 +29,6 @@ func save(n int)
 #[js.native("restore")] // ERROR(check) "a second host identity"
 func restore(n int)
 
-output {
-    go {
-        bubbletea
-    }
-}
-
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=string(pi + e))
 }

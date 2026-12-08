@@ -15,24 +15,24 @@ stdout '^ok +5 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '^ok +5 tests, 0 failures$'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout '^ok +5 tests, 0 failures$'
 
 # A node made under a boundary is the body's, as one made outside it: a
@@ -47,24 +47,27 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=html card.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go card.sngl
+sngl test --platform=bubbletea card.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go card.sngl
+sngl test --platform=fyne card.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go card.sngl
+sngl test --platform=gtk4 card.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin card.sngl
+sngl test --platform=android card.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=win32 --language=c card.sngl
+sngl test --target cwin32 card.sngl
 stdout '^ok +1 tests, 0 failures$'
-sngl test --platform=win32 --language=go card.sngl
+sngl test --platform=win32 card.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import ui "sngl:ui"
 
@@ -158,10 +161,28 @@ func testTheFallbackStands(t Test, c fallback) {
     t.assert(c.content == null)
 }
 
-ui.window {
+ui.app {
     split
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            split
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            split
+        }
+    }
+}
 -- card.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:test"
 import ui "sngl:ui"
 
@@ -194,8 +215,16 @@ func testAHandlerUpdatesANodeUnderItsBoundary(t Test, c cards) {
     t.assert(c.card[0].shown.value == "a0")
 }
 
-ui.window {
+ui.app {
     cards
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            cards
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/fallback/1 --
 sha256:e42d9e4409c97bc5e74ba416b44a83b6
@@ -246,7 +275,7 @@ sha256:44c4e0750c33047ce2a0ede1c940addc
   ]
 }
 -- testrun/bubbletea/go/app.sngl/fallback/1 --
-sha256:b4115844c3125e16e3f3cf9a3c6c16c6
+sha256:e88cf966a40a7a66aa9ebf4740aef800
 {
   "results": [
     {
@@ -256,7 +285,7 @@ sha256:b4115844c3125e16e3f3cf9a3c6c16c6
   ]
 }
 -- testrun/bubbletea/go/app.sngl/first/1 --
-sha256:d2cda094d617c4701841fded2d4c1263
+sha256:73f671a8c0c201bd1c3c9cc58a08686e
 {
   "results": [
     {
@@ -266,7 +295,7 @@ sha256:d2cda094d617c4701841fded2d4c1263
   ]
 }
 -- testrun/bubbletea/go/app.sngl/split/1 --
-sha256:5f579818877ad42c855ce3c56b8d6e9c
+sha256:6d529b907c960b072e4142edf637ef11
 {
   "results": [
     {
@@ -284,7 +313,7 @@ sha256:5f579818877ad42c855ce3c56b8d6e9c
   ]
 }
 -- testrun/bubbletea/go/card.sngl/cards/1 --
-sha256:e15ccee306111cb1af87c110dd77492a
+sha256:d00639bd26152a7caae120c413d66111
 {
   "results": [
     {
@@ -342,7 +371,7 @@ sha256:df3bf5e5df86767b6321a175e0b69ded
   ]
 }
 -- testrun/gtk4/c/app.sngl/fallback/1 --
-sha256:4ba22663dec7e87d2ceb3733fc09763d
+sha256:b2f89d816d3c5612f8c3262d72ce75c3
 {
   "results": [
     {
@@ -352,7 +381,7 @@ sha256:4ba22663dec7e87d2ceb3733fc09763d
   ]
 }
 -- testrun/gtk4/c/app.sngl/first/1 --
-sha256:51dd87f2cc08bb3a2f8e852f951ff016
+sha256:9efbbd7d6e741931b500595dccc3b009
 {
   "results": [
     {
@@ -362,7 +391,7 @@ sha256:51dd87f2cc08bb3a2f8e852f951ff016
   ]
 }
 -- testrun/gtk4/c/app.sngl/split/1 --
-sha256:d9061d6471fdd4b3173f24e3cb00b97c
+sha256:1f5e215d85487a719cb6c8418d54bad6
 {
   "results": [
     {
@@ -380,7 +409,7 @@ sha256:d9061d6471fdd4b3173f24e3cb00b97c
   ]
 }
 -- testrun/gtk4/go/app.sngl/fallback/1 --
-sha256:3440871610844bc2aecb6d7cadba8a2a
+sha256:f5ddc195b0f612e56086c3b215c9a2d5
 {
   "results": [
     {
@@ -390,7 +419,7 @@ sha256:3440871610844bc2aecb6d7cadba8a2a
   ]
 }
 -- testrun/gtk4/go/app.sngl/first/1 --
-sha256:cd05cfbceccc60b13869b05236f80333
+sha256:6f93dd90ba47c2607078597bc857c472
 {
   "results": [
     {
@@ -400,7 +429,7 @@ sha256:cd05cfbceccc60b13869b05236f80333
   ]
 }
 -- testrun/gtk4/go/app.sngl/split/1 --
-sha256:fc1887ea11aa38308827e7b2a79a6152
+sha256:87c537b52f66df7e76c8e505b9fab7d0
 {
   "results": [
     {
@@ -418,7 +447,7 @@ sha256:fc1887ea11aa38308827e7b2a79a6152
   ]
 }
 -- testrun/gtk4/go/card.sngl/cards/1 --
-sha256:5c04cc7c4d6be917ff5885f4001da407
+sha256:144499f225475ec14523793d2f34e3bd
 {
   "results": [
     {
@@ -476,7 +505,7 @@ sha256:ae040411ddb9ff002efd65b362118905
   ]
 }
 -- testrun/win32/c/app.sngl/fallback/1 --
-sha256:8e0d56ac8a2d6267674a275ace974bd4
+sha256:9c75b3499d8e96112b183fa1bd5b47c1
 {
   "results": [
     {
@@ -486,7 +515,7 @@ sha256:8e0d56ac8a2d6267674a275ace974bd4
   ]
 }
 -- testrun/win32/c/app.sngl/first/1 --
-sha256:f66fc14ccb283b7962e0a7bdc8e8af29
+sha256:9c41e4ea11ab4839bb3f40a178f2455b
 {
   "results": [
     {
@@ -496,7 +525,7 @@ sha256:f66fc14ccb283b7962e0a7bdc8e8af29
   ]
 }
 -- testrun/win32/c/app.sngl/split/1 --
-sha256:f7b779cc99e3a389c4bdaba5cb094de4
+sha256:824701671717f745e7d08a2ca545166e
 {
   "results": [
     {
@@ -514,7 +543,7 @@ sha256:f7b779cc99e3a389c4bdaba5cb094de4
   ]
 }
 -- testrun/win32/c/card.sngl/cards/1 --
-sha256:b7467f415b340842afae6a5c0ccddb0d
+sha256:fdb9dcd1a3f985576735f38d7f0109f7
 {
   "results": [
     {
@@ -524,7 +553,7 @@ sha256:b7467f415b340842afae6a5c0ccddb0d
   ]
 }
 -- testrun/win32/go/app.sngl/fallback/1 --
-sha256:4ce6bc5227b457a95e46643a1613b908
+sha256:39a725fb0ef3ce5f1e8b9cb30782f314
 {
   "results": [
     {
@@ -534,7 +563,7 @@ sha256:4ce6bc5227b457a95e46643a1613b908
   ]
 }
 -- testrun/win32/go/app.sngl/first/1 --
-sha256:3209c7937f61316ce329780c4885a8f6
+sha256:e0154f1543202d28f586f0537be659ee
 {
   "results": [
     {
@@ -544,7 +573,7 @@ sha256:3209c7937f61316ce329780c4885a8f6
   ]
 }
 -- testrun/win32/go/app.sngl/split/1 --
-sha256:b3e7ca1d4968cba3cdb64b48fba2425a
+sha256:bd1e37438f8e82539852471306b7b7aa
 {
   "results": [
     {
@@ -562,7 +591,7 @@ sha256:b3e7ca1d4968cba3cdb64b48fba2425a
   ]
 }
 -- testrun/win32/go/card.sngl/cards/1 --
-sha256:c82b84c6dc3f226f79df6c0fce291848
+sha256:cc95a66f965af33351741cdc3631d1f9
 {
   "results": [
     {

@@ -15,29 +15,31 @@
 # address. android's driver waits for every fetch in flight before a click
 # lands, so there the picture has come before the image moves on.
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go late.sngl
+sngl test --platform=fyne late.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go late.sngl
+sngl test --platform=gtk4 late.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c late.sngl
+sngl test --target cgtk4 late.sngl
 stdout '1 tests, 0 failures'
 
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import . "sngl:ui"
 
@@ -81,10 +83,20 @@ func testRemoteFails(t Test, c pictures) {
     t.assert(c.failed != "")
 }
 
-window {
+app {
     pictures
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        window {
+            pictures
+        }
+    }
+}
 -- late.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import . "sngl:ui"
 
@@ -108,8 +120,16 @@ func testALateFetchLeavesTheImageThatMovedOn(t Test, c overtaken) {
     t.assert(!c.loaded)
 }
 
-window {
+app {
     overtaken
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        window {
+            overtaken
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/moved/1 --
 sha256:b1cf52f317cd9121d1024381b659c9f2
@@ -136,7 +156,7 @@ sha256:f65676d100671a87c59433287ebed6ab
   ]
 }
 -- testrun/fyne/go/app.sngl/moved/1 --
-sha256:1290638f72273232da3fbaa28719c6eb
+sha256:ff68fab178e44bad8d45bebf628214aa
 {
   "results": [
     {
@@ -146,7 +166,7 @@ sha256:1290638f72273232da3fbaa28719c6eb
   ]
 }
 -- testrun/fyne/go/app.sngl/pictures/1 --
-sha256:b2dfde87c0a5e417a8b75a96a6124916
+sha256:55cf176ceb5a70925d9fc61edca5a55b
 {
   "results": [
     {
@@ -160,7 +180,7 @@ sha256:b2dfde87c0a5e417a8b75a96a6124916
   ]
 }
 -- testrun/fyne/go/late.sngl/overtaken/1 --
-sha256:21ad29440b4ed30abaa2630bbc753297
+sha256:a107d27698f612204c2ecc6e0fdc42e1
 {
   "results": [
     {
@@ -170,7 +190,7 @@ sha256:21ad29440b4ed30abaa2630bbc753297
   ]
 }
 -- testrun/gtk4/c/app.sngl/moved/1 --
-sha256:53f30c293d68ee59aa1c020d641dd591
+sha256:8cc1e91b45ef83a17deb08b42af143f7
 {
   "results": [
     {
@@ -180,7 +200,7 @@ sha256:53f30c293d68ee59aa1c020d641dd591
   ]
 }
 -- testrun/gtk4/c/app.sngl/pictures/1 --
-sha256:531d9840a241fd1a54899dbdb559fcd1
+sha256:a6117fe56fba8cbd92f7344f6b45e6ae
 {
   "results": [
     {
@@ -194,7 +214,7 @@ sha256:531d9840a241fd1a54899dbdb559fcd1
   ]
 }
 -- testrun/gtk4/c/late.sngl/overtaken/1 --
-sha256:39a0c8eceaf8773a6bcedbb656e7a18d
+sha256:0f1ba3fdf4bcb664bbd805188af127ab
 {
   "results": [
     {
@@ -204,7 +224,7 @@ sha256:39a0c8eceaf8773a6bcedbb656e7a18d
   ]
 }
 -- testrun/gtk4/go/app.sngl/moved/1 --
-sha256:e320cb4781dd0e20b86c71f55982ed73
+sha256:da0ba25ea6c138bd0e003172c6266137
 {
   "results": [
     {
@@ -214,7 +234,7 @@ sha256:e320cb4781dd0e20b86c71f55982ed73
   ]
 }
 -- testrun/gtk4/go/app.sngl/pictures/1 --
-sha256:f946b5458b02be330dd6200f603d3017
+sha256:9fb295a6903e364cf576d1074c40d321
 {
   "results": [
     {
@@ -228,7 +248,7 @@ sha256:f946b5458b02be330dd6200f603d3017
   ]
 }
 -- testrun/gtk4/go/late.sngl/overtaken/1 --
-sha256:e0b4500ab93d3e0c84c35ccc60e7d96f
+sha256:44698e793a0a2c126bdbeb2b5d3600b6
 {
   "results": [
     {

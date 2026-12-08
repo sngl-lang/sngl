@@ -290,14 +290,20 @@ func trimNewline(b []byte) string {
 // records nothing.
 func parseIntrinsic(_ *buildhost.Recorder, call *ir.Call, args []any) (any, error) {
 	src, _ := args[0].(string)
-	if call == nil || call.Func == nil || call.Func.Return == nil || len(call.Func.Return.Elems) != 1 {
+	// The interpreter runs this at build time, and it reads a reference as
+	// stored, as the interpreter does: no build is in reach of a host call.
+	var ret *ir.Type
+	if call != nil && !call.Func.IsNil() {
+		ret = call.Func.Raw.Return
+	}
+	if ret == nil || len(ret.Elems) != 1 {
 		return nil, errors.New("md.parse: no declared return type")
 	}
 	blocks, err := Parse([]byte(src))
 	if err != nil {
 		return nil, fmt.Errorf("md.parse: %w", err)
 	}
-	tb := newTypes(call.Func.Return.Elems[0])
+	tb := newTypes(ret.Elems[0])
 	if tb == nil {
 		return nil, errors.New("md.parse: the declaration's types are not md._Block, md._Item and md._Run")
 	}
@@ -320,7 +326,7 @@ func newTypes(block *ir.Type) *types {
 }
 
 func fieldType(t *ir.Type, name string) *ir.Type {
-	def, _ := t.Decl.(*ir.StructDef)
+	def, _ := t.Decl.Raw.(*ir.StructDef)
 	if def == nil {
 		return nil
 	}
@@ -333,7 +339,7 @@ func fieldType(t *ir.Type, name string) *ir.Type {
 }
 
 func newStruct(t *ir.Type) *interp.Struct {
-	def, _ := t.Decl.(*ir.StructDef)
+	def, _ := t.Decl.Raw.(*ir.StructDef)
 	return interp.NewStruct(def, t)
 }
 

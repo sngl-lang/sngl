@@ -23,6 +23,6 @@ component main node {
     text(value="steps={steps}, label={label}")
 }
 
-window {
+app {
     main
 }

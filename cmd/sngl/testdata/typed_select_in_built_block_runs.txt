@@ -12,16 +12,16 @@ stdout '2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '2 tests, 0 failures'
 
-! sngl test --platform=gtk4 --language=go app.sngl
+! sngl test --platform=gtk4 app.sngl
 stderr 'app.sngl:49:22: the test raises `change` through the target''s override of the event.*#318'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '2 tests, 0 failures'
 
 -- app.sngl --
@@ -78,11 +78,11 @@ func testATypedSelectInATab(t test.Test, c panel) {
     t.assert(c.pick == 2)
 }
 
-ui.window {
+ui.app {
     branch()
 }
 -- testrun/android/kotlin/app.sngl/branch/1 --
-sha256:2805702385cbc5f2b0369f93805d9379
+sha256:b49f282dae9100043c38681fc80b6d3c
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:2805702385cbc5f2b0369f93805d9379
   ]
 }
 -- testrun/android/kotlin/app.sngl/panel/1 --
-sha256:403616305e479862e95f451edacec00f
+sha256:04c7264f777a7e540846f697ee498cb6
 {
   "results": [
     {
@@ -102,7 +102,7 @@ sha256:403616305e479862e95f451edacec00f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/branch/1 --
-sha256:20f8b2682dba1435a7ec64bac9cc31b9
+sha256:2e52fe733e8c14e7369f98e918d75d2f
 {
   "results": [
     {
@@ -112,7 +112,7 @@ sha256:20f8b2682dba1435a7ec64bac9cc31b9
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panel/1 --
-sha256:046cdff555407fbefaf5a634d1e68750
+sha256:8df4427cd2aa8a6a46a68c837eaad71d
 {
   "results": [
     {
@@ -132,7 +132,7 @@ sha256:442be1484b73844f56521b78a3ebb49e
   ]
 }
 -- testrun/fyne/go/app.sngl/panel/1 --
-sha256:105b0f4f9d0206e341cf445a158e397a
+sha256:510c58c6373a40edf5d6008d048eea16
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:105b0f4f9d0206e341cf445a158e397a
   ]
 }
 -- testrun/gtk4/go/app.sngl/branch/1 --
-sha256:5509f6ffdd170e3c08ed628549120282
+sha256:933cb7d767551f4698f7c898f11ac209
 {
   "results": [
     {
@@ -162,7 +162,7 @@ sha256:70b7a98b1335880de5bb639931cf5ce6
   ]
 }
 -- testrun/html/none/app.sngl/panel/1 --
-sha256:6d4e3c2ccbcfbd8680e4154f4410a70c
+sha256:2a12c685c49b6b5e6a8c1c9536d677c1
 {
   "results": [
     {

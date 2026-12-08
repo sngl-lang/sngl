@@ -271,12 +271,12 @@ func TestPlatformSourcesPassChecker(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.platform, func(t *testing.T) {
-			src := "output {\n    " + tt.lang + " {\n        " + tt.platform + "\n    }\n}\n\ncomponent main node {\n    text(value=\"hi\")\n}\n"
+			src := "component main node {\n    text(value=\"hi\")\n}\n"
 			doc, err := parser.Parse("test.sngl", []byte(withStdSrc(src)))
 			if err != nil {
 				t.Fatalf("parse: %v", err)
 			}
-			cfg := &checker.Config{FS: os.DirFS("."), Dir: ".", IsMain: true, Languages: langs, Platforms: plats}
+			cfg := &checker.Config{FS: os.DirFS("."), Dir: ".", IsMain: true, Languages: langs, Platforms: plats, Targets: []ir.StaticTarget{{Platform: tt.platform, Language: tt.lang}}}
 			if _, diags := checker.Check(doc, cfg); hasErrorDiags(diags) {
 				t.Errorf("checker error: %v", diags)
 			}

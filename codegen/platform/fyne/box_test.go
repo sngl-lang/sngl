@@ -10,8 +10,7 @@ import (
 func TestUnstyledWidgetsAreNotBoxed(t *testing.T) {
 	out := generateFyneModel(t, `
 import . "sngl:ui"
-output { go { fyne } }
-window {
+app {
     hbox {
         button(text="a")
         text(value="b")

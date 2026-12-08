@@ -12,7 +12,7 @@
 # The state has to be a component var. A plain function over a literal list
 # const-folds before lowering, and then proves nothing about the pass.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -57,10 +57,10 @@ func testContinueMeansTheBodyRan(t Test, c box) {
     t.assert(c.note == "2!")
 }
 
-window {
+app {
 }
 -- testrun/bubbletea/go/app.sngl/box/1 --
-sha256:e78515f8a9e6423929f8c395545f8927
+sha256:8f8a57b8b08e035efecadffdc1f1aad9
 {
   "results": [
     {

@@ -15,20 +15,20 @@ sngl test --platform=none app.sngl
 stdout 'ok +3 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +3 tests, 0 failures'
 
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
 
-context #tone("plain")
+component var tone = "plain"
 
 func said(s string) => tone == "plain" ? s : "{s} ({tone})"
 
@@ -84,7 +84,7 @@ func testATestsValueIsUnderNoProvider(t test.Test, c probe) {
     t.assert(c.inside.label.value == "hi (loud)")
 }
 
-ui.window {
+ui.app {
     probe()
 }
 -- testrun/android/kotlin/app.sngl/probe/1 --
@@ -106,7 +106,7 @@ sha256:f3a09ed3b86e0f6a7bcb9c0f9b9ff114
   ]
 }
 -- testrun/bubbletea/go/app.sngl/probe/1 --
-sha256:1bc94dca07ac0411981d43d6b058bc56
+sha256:0b7b16f22e5bc411a7843b06d6f1b5fe
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:3e9ecc9bc60d67a98908ea44a186e118
   ]
 }
 -- testrun/gtk4/go/app.sngl/probe/1 --
-sha256:1cf56882671734bb35b365231edf5926
+sha256:7f7e82995ae19de91f261fafbba06ccc
 {
   "results": [
     {

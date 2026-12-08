@@ -115,7 +115,7 @@ func handleIn(x Expr, id string) *Var {
 	if t == nil || t.Kind != TypeComponent {
 		return nil
 	}
-	comp, ok := t.Decl.(*Component)
+	comp, ok := t.Decl.Raw.(*Component)
 	if !ok {
 		return nil
 	}

@@ -38,12 +38,12 @@ const (
 // in which format. json.decode's is what its result holds, json.encode's its
 // argument, and a request's the query it is handed.
 func CodecCall(c *Call) (*Type, CodecFormat, bool) {
-	if c == nil || c.Func == nil {
+	if c == nil || c.Func.Raw == nil {
 		return nil, 0, false
 	}
-	switch c.Func.Intrinsic {
+	switch c.Func.Raw.Intrinsic {
 	case JSONDecodeIntrinsic:
-		if PayloadEnum(c.Type) == nil {
+		if PayloadEnum(nil, c.Type) == nil {
 			return nil, 0, false
 		}
 		return MemberPayload(c.Type, "ok"), CodecJSON, true
@@ -67,7 +67,7 @@ func (c *Call) ArgFor(name string) Expr {
 		if a.Name == name {
 			return a.Value
 		}
-		if a.Name == "" && c.Func != nil && i < len(c.Func.Params) && c.Func.Params[i].Name == name {
+		if a.Name == "" && c.Func.Raw != nil && i < len(c.Func.Raw.Params) && c.Func.Raw.Params[i].Name == name {
 			return a.Value
 		}
 	}
@@ -190,7 +190,7 @@ func (p *CodecPlan) node(t *Type, format CodecFormat, seen map[string]*Codec) *C
 		if n := seen[key]; n != nil {
 			return n
 		}
-		ed := t.Decl.(*EnumDef)
+		ed := t.Decl.Raw.(*EnumDef)
 		n := &Codec{Kind: CodecEnum, Type: t, Members: ed.Members, ID: len(p.Named)}
 		seen[key] = n
 		p.Named = append(p.Named, n)
@@ -240,7 +240,7 @@ func (p *CodecPlan) node(t *Type, format CodecFormat, seen map[string]*Codec) *C
 // wireName is f's name on the wire, read off the declaration: FieldsOf hands
 // back a fresh field for a generic struct's, which carries no mark.
 func wireName(t *Type, f *StructField, format CodecFormat) string {
-	if sd, ok := t.Decl.(*StructDef); ok {
+	if sd, ok := t.Decl.Raw.(*StructDef); ok {
 		for _, df := range sd.Fields {
 			if df.Name == f.Name {
 				return df.WireName(format)
@@ -250,7 +250,7 @@ func wireName(t *Type, f *StructField, format CodecFormat) string {
 	return f.WireName(format)
 }
 
-func codecKey(t *Type) string { return fmt.Sprintf("%p%s", t.Decl, t) }
+func codecKey(t *Type) string { return fmt.Sprintf("%p%s", t.Decl.Raw, t) }
 
 func codecUnwrap(t *Type) *Type {
 	for t != nil && t.Kind == TypeReadonly && len(t.Elems) == 1 {
@@ -306,7 +306,7 @@ func jsonProblem(t *Type, seen map[string]bool, open bool) string {
 		case IsTimeStruct(t), IsColorStruct(t):
 			return fmt.Sprintf("%s, which has no JSON form yet", t)
 		}
-		sd, ok := t.Decl.(*StructDef)
+		sd, ok := t.Decl.Raw.(*StructDef)
 		if !ok || sd.Builtin != "" || sd.Intrinsic != "" || (sd.Foreign.Name != "" && !sd.Foreign.Marked) {
 			return fmt.Sprintf("%s, a host type with no fields to write", t)
 		}
@@ -338,10 +338,10 @@ func jsonProblem(t *Type, seen map[string]bool, open bool) string {
 }
 
 func enumProblem(t *Type) string {
-	if PayloadEnum(t) != nil {
+	if PayloadEnum(nil, t) != nil {
 		return fmt.Sprintf("%s, an enum whose members carry payloads, which has no JSON form yet", t)
 	}
-	ed, ok := t.Decl.(*EnumDef)
+	ed, ok := t.Decl.Raw.(*EnumDef)
 	if !ok {
 		return fmt.Sprintf("%s, which has no JSON form", t)
 	}
@@ -373,7 +373,7 @@ func queryProblem(t *Type, open bool) string {
 	if t.Kind != TypeStruct {
 		return ""
 	}
-	sd, ok := t.Decl.(*StructDef)
+	sd, ok := t.Decl.Raw.(*StructDef)
 	if !ok || StringReprStruct(t) {
 		return fmt.Sprintf("%s, which is not a struct of parameters", t)
 	}

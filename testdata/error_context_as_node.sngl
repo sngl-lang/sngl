@@ -1,11 +1,12 @@
-// `context` declares a context and is no node: written bare it rendered
-// nothing, and fyne emitted a model reading a node it never declared.
+// `context` is no longer a builtin: the name belongs to sngl:language/c's macro (a C
+// callback's context), so writing it in a tree is refused with a hint to write
+// it as a mark. A context is declared `component var name = default` instead.
 import ui "sngl:ui"
 
-context #depth(0)
+component var depth = 0
 
-ui.window {
-    context    // ERROR(check) "context declares a context"
-    context(1) // ERROR(check) "context declares a context"
+ui.app {
+    context    // ERROR(check) "write it as a mark, not a call"
+    context(1) // ERROR(check) "write it as a mark, not a call"
     ui.text(value="{depth}")
 }

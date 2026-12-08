@@ -14,16 +14,13 @@ resource an application registers, which SNGL has no way to name yet and which
 would not compile if it were spelled as a lookup.
 
 deny out/kotlin/android/MainScreen.kt `style = TextStyle\(\)` -- a Style that sets nothing contributes no argument, rather than an empty one
+
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-window #home(title="fonts") {
+app(title="fonts") {
     vbox {
         text(value="heavy", style={fontWeight=FontWeight.bold})
         text(value="light", style={fontWeight=FontWeight.lighter})
@@ -345,9 +342,9 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     return m
 }
 
-fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+
+fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
 
@@ -468,4 +465,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:5c0069a1431d07692b67a7c17d2d09fa
+pass sha256:2e5e2f24e71a8f2460aca3610bd8b67e

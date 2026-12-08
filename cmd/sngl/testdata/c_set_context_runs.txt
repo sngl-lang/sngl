@@ -5,19 +5,22 @@
 # stdlibContextParam as gtk4 does; without it a provider reached NoRef
 # unlowered and the launcher panicked.
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +3 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +3 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
-context[string] #greeting("hello")
+component var greeting string = "hello"
 
 component page ui.node {
     var said = ""
@@ -30,7 +33,7 @@ component page ui.node {
     }
 }
 
-ui.window {
+ui.app {
     page()
 }
 
@@ -50,8 +53,24 @@ func testTheBuildReadsWhatTheTestSet(t test.Test, c page) {
     t.assert(c.shown.value == "hi")
     t.assert(c.inner.value == "inner")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page()
+        }
+    }
+}
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:688c0074890eb5b167f574ac1c9f9486
+sha256:c56bcbad14a6d74f5013ffe3dd1a7e05
 {
   "results": [
     {
@@ -69,7 +88,7 @@ sha256:688c0074890eb5b167f574ac1c9f9486
   ]
 }
 -- testrun/win32/c/app.sngl/page/1 --
-sha256:b6c8250c252fa34f2c11b4396108e37b
+sha256:b4abc3052ae135e50374c59675bae042
 {
   "results": [
     {
@@ -87,7 +106,7 @@ sha256:b6c8250c252fa34f2c11b4396108e37b
   ]
 }
 -- testrun/win32/go/app.sngl/page/1 --
-sha256:e0b1bb3b36e3d777e1850c3cb9447a8e
+sha256:da0484f2e5d5f502b8cf84de0cb119e4
 {
   "results": [
     {

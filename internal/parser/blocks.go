@@ -124,6 +124,8 @@ func stmtBlocks(s ast.Stmt) (blocks []*ast.StmtBlock, commit func()) {
 		add(&x.Block)
 	case *ast.ComponentDecl:
 		add(&x.Body)
+	case *ast.ContextDecl:
+		walkExpr(x.Default)
 	case *ast.VisualNode:
 		walkArgs(&x.Args)
 		add(&x.Block)

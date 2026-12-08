@@ -303,13 +303,25 @@ module.exports = grammar({
       prec.right(seq(
       optional("const"),
       "component",
-      optional(seq(field("namespace", $.identifier), ".")),
-      field("name", $.identifier),
-      optional($.type_param_list),
-      optional($.override_target),
-      optional(seq("(", optional($._param_list), ")")),
-      optional($.type_identifier),
-      optional($.statement_block)
+      choice(
+        // A context: `component var name [Type] = default`, or `component const
+        // …` for a compile-time one.
+        seq(
+          field("context", choice("var", "const")),
+          field("name", $.identifier),
+          optional($.type_identifier),
+          optional(seq("=", field("default", $._expression)))
+        ),
+        seq(
+          optional(seq(field("namespace", $.identifier), ".")),
+          field("name", $.identifier),
+          optional($.type_param_list),
+          optional($.override_target),
+          optional(seq("(", optional($._param_list), ")")),
+          optional($.type_identifier),
+          optional($.statement_block)
+        )
+      )
     )),
 
     if_node: ($) =>
@@ -569,7 +581,7 @@ module.exports = grammar({
       prec.right(
         seq(
           field("component", choice($.qualified_name, $.identifier)),
-          // A component's type arguments, `context[option[User]] #who(null)`.
+          // A component's type arguments, `tagged[int](v=1)`.
           optional(seq("[", field("type_argument", $._index_element), repeat(seq(",", field("type_argument", $._index_element))), "]")),
           optional(field("element_id", $.element_ref)),
           optional(seq("(", optional($._arg_list), ")")),

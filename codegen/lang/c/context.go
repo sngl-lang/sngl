@@ -107,13 +107,13 @@ func (c *Context) typeName(t *ir.Type) string {
 		case ir.TypeOption:
 			return c.optType(t)
 		case ir.TypeUnit:
-			if ud := unitDef(t); ud != nil {
+			if ud := unitDef(c.Ctx.Pkg, t); ud != nil {
 				return c.unitType(ud)
 			}
 		case ir.TypeMap:
 			return c.mapType(t)
 		case ir.TypeEnum:
-			if ed := ir.PayloadEnum(t); ed != nil {
+			if ed := ir.PayloadEnum(c.Ctx.Pkg, t); ed != nil {
 				return c.enumType(t, ed)
 			}
 		case ir.TypeStruct:
@@ -122,11 +122,11 @@ func (c *Context) typeName(t *ir.Type) string {
 			}
 			// A box is shared by every copy of it, so it is held through a
 			// pointer to the one on the heap.
-			if sd, ok := t.Decl.(*ir.StructDef); ok && sd.RefBox {
+			if sd, ok := t.Decl.In(c.Ctx.Pkg).(*ir.StructDef); ok && sd.RefBox {
 				c.Box(sd)
 				return Decl(&sd.DeclInfo) + " *"
 			}
-			if sd, ok := t.Decl.(*ir.StructDef); ok && isProgramStruct(t) {
+			if sd, ok := t.Decl.In(c.Ctx.Pkg).(*ir.StructDef); ok && isProgramStruct(c.Ctx.Pkg, t) {
 				c.defineStruct(sd)
 				return Decl(&sd.DeclInfo)
 			}
@@ -143,7 +143,7 @@ func (c *Context) typeName(t *ir.Type) string {
 			}
 		}
 	}
-	s, err := cTypeName(t)
+	s, err := cTypeName(c.Ctx.Pkg, t)
 	if d, ok := err.(*ir.TargetDeclined); ok {
 		return c.declined(d)
 	}
@@ -267,7 +267,7 @@ func (c *Context) Ident(n *ir.Ident) string {
 	if c.refs[n.Name] {
 		return "(*" + Local(n.Name) + ")"
 	}
-	switch sym := n.Sym.(type) {
+	switch sym := n.Sym.In(c.Ctx.Pkg).(type) {
 	case *ir.Param, *ir.LoopVar:
 		return Local(n.Name)
 	case *ir.Var:
@@ -311,13 +311,13 @@ func (c *Context) Ident(n *ir.Ident) string {
 		}
 		return c.decline("the component %s as a value outside its own record", n.Name)
 	}
-	if n.Member != "" && ir.PayloadEnum(n.Type) != nil {
+	if n.Member != "" && ir.PayloadEnum(c.Ctx.Pkg, n.Type) != nil {
 		return c.enumLit(n.Type, n.Member, "")
 	}
 	if n.Member != "" {
 		// A member a value is made of after NoEnum ran -- a prop's zero value
 		// a record's constructor fills in -- is the ordinal NoEnum makes one.
-		if ed, ok := n.Type.Decl.(*ir.EnumDef); ok && n.Type.Kind == ir.TypeEnum && ir.PayloadEnum(n.Type) == nil {
+		if ed, ok := n.Type.Decl.In(c.Ctx.Pkg).(*ir.EnumDef); ok && n.Type.Kind == ir.TypeEnum && ir.PayloadEnum(c.Ctx.Pkg, n.Type) == nil {
 			for i, m := range ed.Members {
 				if m.Name == n.Member {
 					return strconv.Itoa(i)
@@ -371,7 +371,7 @@ func (c *Context) Binary(n *ir.Binary, left, right string) string {
 			return "(sngl_string_cmp(" + left + ", " + right + ") " + n.Op.String() + " 0)"
 		}
 	}
-	if lt != nil && (lt.Kind == ir.TypeStruct || lt.Kind == ir.TypeList || ir.PayloadEnum(lt) != nil) && (n.Op == ast.BinEq || n.Op == ast.BinNeq) {
+	if lt != nil && (lt.Kind == ir.TypeStruct || lt.Kind == ir.TypeList || ir.PayloadEnum(c.Ctx.Pkg, lt) != nil) && (n.Op == ast.BinEq || n.Op == ast.BinNeq) {
 		eq := c.equal(lt, left, right)
 		if n.Op == ast.BinNeq {
 			return "!" + eq
@@ -401,7 +401,7 @@ func (c *Context) equal(t *ir.Type, a, b string) string {
 	if textual(t) {
 		return "sngl_string_eq(" + a + ", " + b + ")"
 	}
-	if ed := ir.PayloadEnum(t); ed != nil {
+	if ed := ir.PayloadEnum(c.Ctx.Pkg, t); ed != nil {
 		return c.enumEqual(t, ed, a, b)
 	}
 	switch t.Kind {
@@ -410,10 +410,10 @@ func (c *Context) equal(t *ir.Type, a, b string) string {
 	case ir.TypeStruct:
 		// A box is shared, held by its pointer, and is equal only to
 		// itself: a record, a var a closure writes.
-		if !isProgramStruct(t) || isBox(t) {
+		if !isProgramStruct(c.Ctx.Pkg, t) || isBox(c.Ctx.Pkg, t) {
 			break
 		}
-		sd := t.Decl.(*ir.StructDef)
+		sd := t.Decl.In(c.Ctx.Pkg).(*ir.StructDef)
 		return c.eqHelper(t, a, b, func() string {
 			var parts []string
 			for _, f := range sd.Fields {
@@ -479,7 +479,7 @@ func (c *Context) Select(n *ir.Select, operand string) string {
 	// identifier it did not visit typed as the value: the var says what it
 	// holds.
 	if id, ok := n.Operand.(*ir.Ident); ok {
-		if v, ok := id.Sym.(*ir.Var); ok && v.Type != nil && (t == nil || t.Kind != ir.TypeStruct || isBox(v.Type)) {
+		if v, ok := id.Sym.In(c.Ctx.Pkg).(*ir.Var); ok && v.Type != nil && (t == nil || t.Kind != ir.TypeStruct || isBox(c.Ctx.Pkg, v.Type)) {
 			t = v.Type
 		}
 	}
@@ -497,7 +497,7 @@ func (c *Context) Select(n *ir.Select, operand string) string {
 		// A box, a C pointer, a record a platform holds by pointer.
 		return operand + "->" + Local(n.Field)
 	}
-	if t == nil || (t.Kind != ir.TypeStruct && !multiBase(t)) {
+	if t == nil || (t.Kind != ir.TypeStruct && !multiBase(c.Ctx.Pkg, t)) {
 		return c.fail("selecting %s of %s", n.Field, t)
 	}
 	if entry, ok := c.mapEntry(n.Operand, operand); ok {
@@ -507,11 +507,11 @@ func (c *Context) Select(n *ir.Select, operand string) string {
 }
 
 // isBox reports whether t is a box lower.NoRef made.
-func isBox(t *ir.Type) bool {
+func isBox(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return false
 	}
-	sd, ok := t.Decl.(*ir.StructDef)
+	sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 	return ok && sd.RefBox
 }
 
@@ -526,13 +526,13 @@ func (c *Context) isPointer(t *ir.Type) bool {
 func (c *Context) StructLit(n *ir.StructLit, fields []string) string {
 	// A value a platform holds by pointer, a gtk4 picture: its zero is
 	// none.
-	if len(n.Fields) == 0 && c.isPointer(n.Type) && !isBox(n.Type) {
+	if len(n.Fields) == 0 && c.isPointer(n.Type) && !isBox(c.Ctx.Pkg, n.Type) {
 		return "NULL"
 	}
-	if ir.PayloadEnum(n.Type) != nil && len(n.Fields) == 1 {
+	if ir.PayloadEnum(c.Ctx.Pkg, n.Type) != nil && len(n.Fields) == 1 {
 		return c.enumLit(n.Type, n.Fields[0].Name, fields[0])
 	}
-	if !isProgramStruct(n.Type) {
+	if !isProgramStruct(c.Ctx.Pkg, n.Type) {
 		// A C type SNGL holds opaquely has one literal, its zero: what a
 		// parameter the compiler passes defaults to.
 		if ct := ir.CTypeOf(n.Type); ct != nil && len(n.Fields) == 0 {
@@ -540,7 +540,7 @@ func (c *Context) StructLit(n *ir.StructLit, fields []string) string {
 		}
 		return c.fail("a literal of %s", n.Type)
 	}
-	if sd, ok := n.Type.Decl.(*ir.StructDef); ok && sd.RefBox {
+	if sd, ok := n.Type.Decl.In(c.Ctx.Pkg).(*ir.StructDef); ok && sd.RefBox {
 		name := Decl(&sd.DeclInfo)
 		c.Box(sd)
 		// A box is a holder: what it starts holding is kept.
@@ -567,7 +567,7 @@ func (c *Context) StructLit(n *ir.StructLit, fields []string) string {
 }
 
 func (c *Context) structLit(n *ir.StructLit, fields []string) string {
-	sd := n.Type.Decl.(*ir.StructDef)
+	sd := n.Type.Decl.In(c.Ctx.Pkg).(*ir.StructDef)
 	name := Decl(&sd.DeclInfo)
 	// A literal may be the only place its type is named: an anonymous
 	// struct handed straight to a parameter.
@@ -603,7 +603,7 @@ func (c *Context) Box(sd *ir.StructDef) {
 func (c *Context) boxOps(sd *ir.StructDef) (release, rekeep, visit string) {
 	name := Decl(&sd.DeclInfo)
 	release, rekeep, visit = name+"__release", name+"__rekeep", "NULL"
-	if slices.ContainsFunc(sd.Fields, func(f *ir.StructField) bool { return visits(f.Type) }) {
+	if slices.ContainsFunc(sd.Fields, func(f *ir.StructField) bool { return visits(c.Ctx.Pkg, f.Type) }) {
 		// One holding no box closes no cycle, and has no visit.
 		visit = name + "__visit"
 	}
@@ -661,7 +661,7 @@ func (c *Context) Call(n *ir.Call) string {
 			return out
 		}
 	}
-	if n.Func == nil {
+	if n.Func.In(c.Ctx.Pkg) == nil {
 		if n.Callee == nil {
 			return c.fail("a call of nothing")
 		}
@@ -671,8 +671,8 @@ func (c *Context) Call(n *ir.Call) string {
 		}
 		return c.callValue(c.EvalExpr(n.Callee), args)
 	}
-	if n.Func.IsCCast() && len(n.Args) == 1 {
-		return c.CConvert(ir.NewCConvert(n.Func, n.Args[0].Value))
+	if n.Func.In(c.Ctx.Pkg).IsCCast() && len(n.Args) == 1 {
+		return c.CConvert(ir.NewCConvert(n.Func.In(c.Ctx.Pkg), n.Args[0].Value))
 	}
 	if out, ok := c.listIntrinsic(n); ok {
 		return out
@@ -698,18 +698,18 @@ func (c *Context) Call(n *ir.Call) string {
 	if out, ok := c.optionIntrinsic(n); ok {
 		return out
 	}
-	switch n.Func.Intrinsic {
+	switch n.Func.In(c.Ctx.Pkg).Intrinsic {
 	case lower.AsyncStartIntrinsic, lower.AsyncDoIntrinsic:
 		// C has no thread of its own to start work on: the work runs on the
 		// loop's, once the turn that started it is done, on a stack of its
 		// own (sngl_work_start), and its `do` through what the platform's
 		// runtime defines sngl_post as.
 		if len(n.Args) != 1 {
-			return c.fail("%s of %d arguments", n.Func.Intrinsic, len(n.Args))
+			return c.fail("%s of %d arguments", n.Func.In(c.Ctx.Pkg).Intrinsic, len(n.Args))
 		}
 		fn, ctx := c.Callback(ir.FuncOf(nil, ir.TypVoid).Sig, n.Args[0].Value)
 		post := "sngl_post"
-		if n.Func.Intrinsic == lower.AsyncStartIntrinsic {
+		if n.Func.In(c.Ctx.Pkg).Intrinsic == lower.AsyncStartIntrinsic {
 			post = "sngl_work_start"
 			c.file.works = true
 		}
@@ -718,47 +718,47 @@ func (c *Context) Call(n *ir.Call) string {
 		return "sngl_async_begin()"
 	case "async.end", "async.ended":
 		if len(n.Args) == 1 {
-			return "sngl_" + strings.ReplaceAll(n.Func.Intrinsic, ".", "_") + "(" + c.EvalExpr(n.Args[0].Value) + ")"
+			return "sngl_" + strings.ReplaceAll(n.Func.In(c.Ctx.Pkg).Intrinsic, ".", "_") + "(" + c.EvalExpr(n.Args[0].Value) + ")"
 		}
 	}
-	if n.Func.Intrinsic == "map.remove" && len(n.Args) == 2 {
+	if n.Func.In(c.Ctx.Pkg).Intrinsic == "map.remove" && len(n.Args) == 2 {
 		return c.mapRemove(n)
 	}
-	if strings.HasPrefix(n.Func.Intrinsic, "map.") && len(n.Args) > 0 {
+	if strings.HasPrefix(n.Func.In(c.Ctx.Pkg).Intrinsic, "map.") && len(n.Args) > 0 {
 		if t := n.Args[0].Value.ExprType(); t != nil && t.Kind == ir.TypeMap {
 			return c.mapIntrinsic(n, t, c.EvalExpr(n.Args[0].Value))
 		}
 	}
-	if n.Func.Intrinsic == ir.ValueCopyIntrinsic && len(n.Args) == 1 {
+	if n.Func.In(c.Ctx.Pkg).Intrinsic == ir.ValueCopyIntrinsic && len(n.Args) == 1 {
 		return c.copyValue(n.Args[0].Value.ExprType(), c.EvalExpr(n.Args[0].Value))
 	}
-	if out, _, ok := codegen.EmitIntrinsicCall(langC, c.platform(), n, c.EvalExpr); ok {
+	if out, _, ok := codegen.EmitIntrinsicCall(c.Ctx.Pkg, langC, c.platform(), n, c.EvalExpr); ok {
 		return out
 	}
 	args := make([]string, len(n.Args))
 	for i, a := range n.Args {
 		args[i] = c.EvalExpr(a.Value)
 		// A C function's null is its NULL, a program's the zero of the type.
-		if p := paramFor(n.Func, a, i); p != nil && n.Func.Foreign.Path == "" {
+		if p := paramFor(n.Func.In(c.Ctx.Pkg), a, i); p != nil && n.Func.In(c.Ctx.Pkg).Foreign.Path == "" {
 			args[i] = c.nullAs(p.Type, a.Value, args[i])
 		}
 	}
-	if n.Func.Foreign.Path == ir.CPath && !n.Func.Foreign.Marked {
+	if n.Func.In(c.Ctx.Pkg).Foreign.Path == ir.CPath && !n.Func.In(c.Ctx.Pkg).Foreign.Marked {
 		return c.CCall(n, args)
 	}
 	if out, ok := c.merge(n, args); ok {
 		return out
 	}
-	if n.Func.Foreign.Path != "" && !n.Func.Foreign.Marked {
-		return c.decline("calling %s, which is %s's", n.Func.Name, n.Func.Foreign.Path)
+	if n.Func.In(c.Ctx.Pkg).Foreign.Path != "" && !n.Func.In(c.Ctx.Pkg).Foreign.Marked {
+		return c.decline("calling %s, which is %s's", n.Func.In(c.Ctx.Pkg).Name, n.Func.In(c.Ctx.Pkg).Foreign.Path)
 	}
 	if n.Receiver != nil {
-		return c.fail("calling %s on a component", n.Func.Name)
+		return c.fail("calling %s on a component", n.Func.In(c.Ctx.Pkg).Name)
 	}
-	if n.Func.Intrinsic != "" && len(n.Func.Block) == 0 {
-		return c.declined(codegen.UnemittedIntrinsic(langC, n))
+	if n.Func.In(c.Ctx.Pkg).Intrinsic != "" && len(n.Func.In(c.Ctx.Pkg).Block) == 0 {
+		return c.declined(codegen.UnemittedIntrinsic(c.Ctx.Pkg, langC, n))
 	}
-	return funcName(n.Func) + "(" + strings.Join(args, ", ") + ")"
+	return funcName(n.Func.In(c.Ctx.Pkg)) + "(" + strings.Join(args, ", ") + ")"
 }
 
 func (c *Context) platform() string {
@@ -767,11 +767,6 @@ func (c *Context) platform() string {
 	}
 	return c.Ctx.Platform
 }
-
-// funcName is fn as the program declares it in C: a method of a type its
-// receiver's name and its own.
-// FuncName is what the file calls fn.
-func FuncName(fn *ir.Func) string { return funcName(fn) }
 
 func funcName(fn *ir.Func) string {
 	if fn.IsMethod() {
@@ -822,7 +817,7 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 		case ir.TypeBool:
 			return "sngl_bool_format(" + operand + ")"
 		case ir.TypeUnit:
-			if ud := unitDef(from); ud != nil {
+			if ud := unitDef(c.Ctx.Pkg, from); ud != nil {
 				return c.unitText(ud, operand)
 			}
 		}
@@ -847,7 +842,7 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 			return "(" + c.typeName(to) + ")(" + operand + ")"
 		case ir.TypeUnit:
 			// The magnitude of a single-base unit, which is its double.
-			if !multiBase(from) {
+			if !multiBase(c.Ctx.Pkg, from) {
 				return fromDouble(operand)
 			}
 		}
@@ -859,7 +854,7 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 		// A number as a single-base unit is that many of its base, the
 		// double C holds it as: `var zero duration = 0`
 		// (testdata/unit_duration_name.sngl).
-		if !multiBase(to) && (from.Kind == ir.TypeInt || from.Kind == ir.TypeFloat) {
+		if !multiBase(c.Ctx.Pkg, to) && (from.Kind == ir.TypeInt || from.Kind == ir.TypeFloat) {
 			return "(double)(" + operand + ")"
 		}
 	}
@@ -878,17 +873,17 @@ func (c *Context) AssignText(n *ir.Assign, target, value string) string {
 	}
 	if op == ast.AssignSet {
 		value = c.nullAs(t, n.Value, value)
-		if c.holder(n.Target) && owns(t) {
+		if c.holder(n.Target) && owns(c.Ctx.Pkg, t) {
 			// A holder's keep is a copy already where it shares nothing,
 			// and one sharing a buffer copies it before writing it in place
 			// (unshare), so the value's own copy would be made to be thrown
 			// away.
-			if call, ok := n.Value.(*ir.Call); ok && call.Func != nil && call.Func.Intrinsic == ir.ValueCopyIntrinsic && len(call.Args) == 1 {
+			if call, ok := n.Value.(*ir.Call); ok && call.Func.In(c.Ctx.Pkg) != nil && call.Func.In(c.Ctx.Pkg).Intrinsic == ir.ValueCopyIntrinsic && len(call.Args) == 1 {
 				value = c.nullAs(t, call.Args[0].Value, c.EvalExpr(call.Args[0].Value))
 			}
 			return c.store(t, target, value)
 		}
-		if c.throughRef(n.Target) && owns(t) {
+		if c.throughRef(n.Target) && owns(c.Ctx.Pkg, t) {
 			return c.turnCopy(t, target, value)
 		}
 		return target + " = " + value + ";"
@@ -896,7 +891,7 @@ func (c *Context) AssignText(n *ir.Assign, target, value string) string {
 	if t != nil && (t.Kind == ir.TypeString || t.Kind == ir.TypeInt && (op == ast.AssignDiv || op == ast.AssignMod)) {
 		bin := map[ast.AssignOp]ast.BinaryOp{ast.AssignAdd: ast.BinAdd, ast.AssignDiv: ast.BinDiv, ast.AssignMod: ast.BinMod}[op]
 		value = c.Binary(&ir.Binary{Op: bin, Left: n.Target, Right: n.Value, Type: t}, target, value)
-		if c.holder(n.Target) && owns(t) {
+		if c.holder(n.Target) && owns(c.Ctx.Pkg, t) {
 			return c.store(t, target, value)
 		}
 		return target + " = " + value + ";"
@@ -931,7 +926,7 @@ func (c *Context) ToggleText(_ *ir.Toggle, target string) string {
 
 func (c *Context) CallStmtLines(n *ir.CallStmt) []string {
 	call := n.Call
-	if ir.IsErrorRaiseFunc(call.Func) && len(call.Args) > 0 {
+	if ir.IsErrorRaiseFunc(call.Func.In(c.Ctx.Pkg)) && len(call.Args) > 0 {
 		return c.raise(call)
 	}
 	if h := ir.CatchingHandler(call); h != nil && h.Func != nil {
@@ -944,7 +939,7 @@ func (c *Context) CallStmtLines(n *ir.CallStmt) []string {
 	}
 	// A C function's answer a statement drops: converted back to SNGL's
 	// value, `(f(...) != 0)` for a bool, it is a value C warns is unused.
-	if fn := call.Func; fn != nil && fn.Foreign.Path == ir.CPath && !fn.IsCCast() && fn.Return != nil && fn.Return.Kind != ir.TypeVoid {
+	if fn := call.Func.In(c.Ctx.Pkg); fn != nil && fn.Foreign.Path == ir.CPath && !fn.IsCCast() && fn.Return != nil && fn.Return.Kind != ir.TypeVoid {
 		return []string{"(void)" + c.EvalExpr(call) + ";"}
 	}
 	return []string{c.EvalExpr(call) + ";"}
@@ -1031,7 +1026,7 @@ func zero(t *ir.Type, c *Context) string {
 	case ir.TypeFloat:
 		return "0.0"
 	case ir.TypeUnit:
-		if !multiBase(t) {
+		if !multiBase(c.Ctx.Pkg, t) {
 			return "0.0"
 		}
 	}
@@ -1070,7 +1065,7 @@ func (c *Context) nullAs(t *ir.Type, e ir.Expr, v string) string {
 		if c.ptrOption(t) {
 			return "NULL"
 		}
-		if ir.PayloadEnum(t) != nil {
+		if ir.PayloadEnum(c.Ctx.Pkg, t) != nil {
 			return "((" + c.typeName(t) + "){0})"
 		}
 		switch t.Kind {
@@ -1320,8 +1315,8 @@ func (c *Context) CConvert(x *ir.CConvert) string {
 		// A number made a pointer -- a WM_NOTIFY's LPARAM the NMHDR it
 		// points to -- goes through the integer type its parameter names
 		// first: a SNGL int is 64 bits, wider than a 32-bit pointer.
-		if x.Via != nil && x.Via.CCastFromInt() {
-			return "(" + x.To.String() + ")(" + x.Via.CIntOf() + ")(" + operand + ")"
+		if x.Via.In(c.Ctx.Pkg) != nil && x.Via.In(c.Ctx.Pkg).CCastFromInt() {
+			return "(" + x.To.String() + ")(" + x.Via.In(c.Ctx.Pkg).CIntOf() + ")(" + operand + ")"
 		}
 		return "(" + x.To.String() + ")(" + operand + ")"
 	case ir.CConvertCallback, ir.CConvertContext, ir.CConvertRelease:
@@ -1349,7 +1344,7 @@ func (c *Context) CConvert(x *ir.CConvert) string {
 // the C scalar it is, so the program holds its own struct and C is handed
 // its own.
 func (c *Context) cStruct(t *ir.Type) string {
-	sd := ir.CStructOf(t)
+	sd := ir.CStructOf(c.Ctx.Pkg, t)
 	if sd == nil {
 		return c.fail("crossing a %s as a C struct", t)
 	}
@@ -1370,10 +1365,10 @@ func (c *Context) cStruct(t *ir.Type) string {
 		case f.Type.Kind == ir.TypeString:
 			v = "(char *)" + v + ".ptr"
 		// A handle, or an option of a `*` one, is the pointer it holds.
-		case ir.IsCPointerOption(f.Type) || ir.CTypeOf(f.Type) != nil && ir.CStructOf(f.Type) == nil:
+		case ir.IsCPointerOption(f.Type) || ir.CTypeOf(f.Type) != nil && ir.CStructOf(c.Ctx.Pkg, f.Type) == nil:
 		// A C struct it holds -- NMDATETIMECHANGE's NMHDR and SYSTEMTIME --
 		// is written by its own helper.
-		case ir.CStructOf(f.Type) != nil:
+		case ir.CStructOf(c.Ctx.Pkg, f.Type) != nil:
 			v = c.cStruct(f.Type) + "(" + v + ")"
 		case f.CAlias != nil && f.CAlias.C != nil:
 			v = "(" + f.CAlias.C.String() + ")" + v
@@ -1391,7 +1386,7 @@ func (c *Context) cStruct(t *ir.Type) string {
 // fromCStruct is the helper reading a C struct back as t, the program's
 // struct declaring it: field by field, as cStruct wrote it.
 func (c *Context) fromCStruct(t *ir.Type) string {
-	sd := ir.CStructOf(t)
+	sd := ir.CStructOf(c.Ctx.Pkg, t)
 	if sd == nil {
 		return c.fail("crossing a C struct back as a %s", t)
 	}
@@ -1410,9 +1405,9 @@ func (c *Context) fromCStruct(t *ir.Type) string {
 			v, kept = "o."+Local(f.Name), true
 		// A C struct it holds is read by its own helper, which keeps the
 		// strings of the one the program handed in as this one does.
-		case ir.CStructOf(f.Type) != nil && fromCStructKeeps(f.Type):
+		case ir.CStructOf(c.Ctx.Pkg, f.Type) != nil && fromCStructKeeps(c.Ctx.Pkg, f.Type):
 			v, kept = c.fromCStruct(f.Type)+"("+v+", o."+Local(f.Name)+")", true
-		case ir.CStructOf(f.Type) != nil:
+		case ir.CStructOf(c.Ctx.Pkg, f.Type) != nil:
 			v = c.fromCStruct(f.Type) + "(" + v + ")"
 		default:
 			v = "(" + c.typeName(f.Type) + ")" + v
@@ -1430,10 +1425,10 @@ func (c *Context) fromCStruct(t *ir.Type) string {
 // fromCStructKeeps reports whether fromCStruct's helper for t takes the
 // struct the program handed C beside the one C wrote: a string field of it,
 // or of a C struct it holds, which is not read back from C.
-func fromCStructKeeps(t *ir.Type) bool {
-	sd := ir.CStructOf(t)
+func fromCStructKeeps(pkg *ir.Package, t *ir.Type) bool {
+	sd := ir.CStructOf(pkg, t)
 	return sd != nil && slices.ContainsFunc(sd.Fields, func(f *ir.StructField) bool {
-		return f.Type.Kind == ir.TypeString || fromCStructKeeps(f.Type)
+		return f.Type.Kind == ir.TypeString || fromCStructKeeps(pkg, f.Type)
 	})
 }
 
@@ -1443,7 +1438,7 @@ func fromCStructKeeps(t *ir.Type) bool {
 // `#[c.release]` parameter, kept for good where the parameter is
 // `#[retains]`, and freed after the call otherwise.
 func (c *Context) CCall(n *ir.Call, args []string) string {
-	fn := n.Func
+	fn := n.Func.In(c.Ctx.Pkg)
 	off := len(args) - len(fn.Params)
 	if slices.ContainsFunc(fn.Params, func(p *ir.Param) bool { return p.Type != nil && p.Type.Kind == ir.TypeRef }) {
 		return c.refCall(n, args)
@@ -1538,8 +1533,8 @@ func (c *Context) CCall(n *ir.Call, args []string) string {
 		case ir.TypeStruct:
 			// Read back field by field; one holding a string the checker
 			// refuses, there being no string of the program's to keep.
-			if ir.CStructOf(fn.Return) != nil {
-				if fromCStructKeeps(fn.Return) {
+			if ir.CStructOf(c.Ctx.Pkg, fn.Return) != nil {
+				if fromCStructKeeps(c.Ctx.Pkg, fn.Return) {
 					return c.fail("a C struct holding a string returned by %s", fn.Foreign.Name)
 				}
 				return c.fromCStruct(fn.Return) + "(" + call + ")"
@@ -1595,7 +1590,7 @@ func (c *Context) cStringOut(frees string, option bool) string {
 // a C struct, which crosses into its temp and back field by field; the
 // function takes no callback.
 func (c *Context) refCall(n *ir.Call, args []string) string {
-	fn := n.Func
+	fn := n.Func.In(c.Ctx.Pkg)
 	off := len(args) - len(fn.Params)
 	if off < 0 {
 		return c.fail("calling %s, which takes a ref, with a receiver", fn.Foreign.Name)
@@ -1626,9 +1621,9 @@ func (c *Context) refCall(n *ir.Call, args []string) string {
 				outs = append(outs, fmt.Sprintf("(%s)t%d", c.typeName(elem), i))
 				continue
 			}
-			if sd := ir.CStructOf(elem); sd != nil {
+			if sd := ir.CStructOf(c.Ctx.Pkg, elem); sd != nil {
 				fmt.Fprintf(&body, "\t%s t%d = %s(%s);\n", sd.Foreign.C.String(), i, c.cStruct(elem), a)
-				if fromCStructKeeps(elem) {
+				if fromCStructKeeps(c.Ctx.Pkg, elem) {
 					outs = append(outs, fmt.Sprintf("%s(t%d, %s)", c.fromCStruct(elem), i, a))
 				} else {
 					outs = append(outs, fmt.Sprintf("%s(t%d)", c.fromCStruct(elem), i))
@@ -1661,9 +1656,9 @@ func (c *Context) refCall(n *ir.Call, args []string) string {
 				ct = ir.CTypeOf(t.Elems[0]).String()
 			case t.Kind == ir.TypeOption:
 				ct = "const char *"
-			case ir.CStructOf(t) != nil:
+			case ir.CStructOf(c.Ctx.Pkg, t) != nil:
 				// Crossed already, as lower.CMarshal converts it.
-				ct = ir.CStructOf(t).Foreign.C.String()
+				ct = ir.CStructOf(c.Ctx.Pkg, t).Foreign.C.String()
 			case t.Kind == ir.TypeStruct || t.Kind == ir.TypeString:
 				ct = staticCType(t)
 				// A node is the pointer the platform spells it as.
@@ -1686,7 +1681,7 @@ func (c *Context) refCall(n *ir.Call, args []string) string {
 	case void && len(outs) == 1:
 		fmt.Fprintf(&body, "\t%s;\n\treturn %s;\n", call, outs[0])
 	default:
-		def, _ := n.Type.Decl.(*ir.StructDef)
+		def, _ := n.Type.Decl.In(c.Ctx.Pkg).(*ir.StructDef)
 		if def == nil {
 			return c.fail("calling %s, whose outs lowering gave no record", fn.Foreign.Name)
 		}
@@ -1727,14 +1722,14 @@ func (c *Context) refCall(n *ir.Call, args []string) string {
 }
 
 // staticCallback is the function C is handed for parameter i of fn, a
-// callback it calls with no context (sngl:x/c's #[static]): one the file
+// callback it calls with no context (sngl:language/c's #[static]): one the file
 // defines for the package's function arg names, taking each argument as C
 // passes it and calling that function with the SNGL value it is. Marked
 // #[c.outs], it writes each field of what the function answers through the
 // pointer C handed it for one, where that is not NULL.
 func (c *Context) staticCallback(fn *ir.Func, i int, arg ir.Expr) string {
 	p := fn.Params[i]
-	callee := ir.StaticCallee(arg)
+	callee := ir.StaticCallee(c.Ctx.Pkg, arg)
 	if callee == nil {
 		return c.fail("calling %s, whose static callback %s is handed no function of a package", fn.Foreign.Name, p.Name)
 	}
@@ -1762,7 +1757,7 @@ func (c *Context) staticCallback(fn *ir.Func, i int, arg ir.Expr) string {
 	ret, body := "void", "\t"+call+";\n"
 	switch r := sig.Return; {
 	case p.COuts:
-		sd, _ := r.Decl.(*ir.StructDef)
+		sd, _ := r.Decl.In(c.Ctx.Pkg).(*ir.StructDef)
 		body = "\t" + c.typeName(r) + " r = " + call + ";\n"
 		for k, f := range sd.Fields {
 			o := fmt.Sprintf("o%d", k)
@@ -1824,7 +1819,7 @@ func staticCType(t *ir.Type) string {
 // crossed as (ir.CConvertHeld), once it lets the value go: it drops what the
 // copy kept, which the turn gives back once it ends, and frees the copy.
 func (c *Context) heldRelease(t *ir.Type) string {
-	name := "sngl_held_release_" + typeToken(t)
+	name := "sngl_held_release_" + typeToken(c.Ctx.Pkg, t)
 	tn := c.typeName(t)
 	body := "\tfree(p);\n"
 	if drop := c.drop(t, "(*("+tn+" *)p)"); drop != "" {
@@ -1839,7 +1834,7 @@ func (c *Context) heldRelease(t *ir.Type) string {
 // and the turn reads, or null for NULL.
 func (c *Context) heldRead(opt *ir.Type) string {
 	t := opt.Elems[0]
-	name := "sngl_held_" + typeToken(t)
+	name := "sngl_held_" + typeToken(c.Ctx.Pkg, t)
 	tn, on := c.typeName(t), c.typeName(opt)
 	body := "\t" + on + " o = {0};\n\tif (p != NULL) {\n\t\to.ok = true;\n\t\to.value = *(" + tn + " *)p;\n\t}\n\treturn o;\n"
 	if c.ptrOption(opt) {

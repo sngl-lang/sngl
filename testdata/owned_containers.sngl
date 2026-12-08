@@ -225,7 +225,7 @@ func testAConstantListIsMadeOnce(t test.Test) {
     t.assert(closed.length == 0)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     lists
     maps
     options

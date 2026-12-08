@@ -9,16 +9,16 @@ stdout '4 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '4 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '4 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '4 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '4 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '4 tests, 0 failures'
 
 -- app.sngl --
@@ -126,7 +126,7 @@ func testComponent(t Test, c pad) {
     }
 }
 
-ui.window {
+ui.app {
     pad
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
@@ -158,7 +158,7 @@ sha256:43f1d331a39375d04717244a3f1c1980
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:22d881bf7af7addbf8705e0380289033
+sha256:03825fa00fdcd202f06e6d7593790429
 {
   "results": [
     {
@@ -176,7 +176,7 @@ sha256:22d881bf7af7addbf8705e0380289033
   ]
 }
 -- testrun/bubbletea/go/app.sngl/pad/1 --
-sha256:ff75beddac08f22a388be4fe7af0d6ae
+sha256:5e6176ca0cfce5f5ca6d247649acd5d3
 {
   "results": [
     {
@@ -186,7 +186,7 @@ sha256:ff75beddac08f22a388be4fe7af0d6ae
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:5b0c0cbc4d99fdd4ff54cea42a9d9804
+sha256:e1ec7a0cea9e76757cac7329820e2b1c
 {
   "results": [
     {
@@ -204,7 +204,7 @@ sha256:5b0c0cbc4d99fdd4ff54cea42a9d9804
   ]
 }
 -- testrun/fyne/go/app.sngl/pad/1 --
-sha256:b045e207d1758360bb4e00c654977933
+sha256:7fdfcde354b52e01647bcddf9194fddf
 {
   "results": [
     {
@@ -214,7 +214,7 @@ sha256:b045e207d1758360bb4e00c654977933
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:12f07a69f6cbbb3b63098767d69cdc2f
+sha256:4c66e74b8f8533106e6e17d819c9ee15
 {
   "results": [
     {
@@ -232,7 +232,7 @@ sha256:12f07a69f6cbbb3b63098767d69cdc2f
   ]
 }
 -- testrun/gtk4/go/app.sngl/pad/1 --
-sha256:f77234ce14456ae0f3fc9902b7da1024
+sha256:5f21ee83ac4e420c935082a8e3e7a8f8
 {
   "results": [
     {

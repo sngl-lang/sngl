@@ -14,13 +14,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +4 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +4 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +4 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +4 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +4 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +4 tests, 0 failures'
 
 -- app.sngl --
@@ -113,7 +113,7 @@ sha256:205b8aad9d50b927ccd711df3ffb9a1a
   ]
 }
 -- testrun/bubbletea/go/app.sngl/names/1 --
-sha256:86b5e8f1b4bb0252b7114642189bc306
+sha256:8c5dd362b24a3ec4609df94837186a09
 {
   "results": [
     {
@@ -127,7 +127,7 @@ sha256:86b5e8f1b4bb0252b7114642189bc306
   ]
 }
 -- testrun/bubbletea/go/app.sngl/rows/1 --
-sha256:4de54d20429e703ef4c8379d4cfe3c58
+sha256:4b5255fde8705dc7c731e2f060fd54a0
 {
   "results": [
     {
@@ -169,7 +169,7 @@ sha256:7f74e549566fcd54b540f61417a93131
   ]
 }
 -- testrun/gtk4/go/app.sngl/names/1 --
-sha256:32eb253f10797b8cdf3a43905ae843bd
+sha256:9510a400138c09c07baeba651df0208e
 {
   "results": [
     {
@@ -183,7 +183,7 @@ sha256:32eb253f10797b8cdf3a43905ae843bd
   ]
 }
 -- testrun/gtk4/go/app.sngl/rows/1 --
-sha256:7a6b36dec450d58034ccea350101a41a
+sha256:38ea59e581261a6023d2479709d92387
 {
   "results": [
     {

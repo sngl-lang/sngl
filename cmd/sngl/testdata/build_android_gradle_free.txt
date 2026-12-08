@@ -5,13 +5,13 @@
 
 env PATH=
 env JAVA_HOME=
-sngl build --platform=android --lang=kotlin app.sngl
+sngl build --platform=android app.sngl
 [toolchain] exists app
 
 -- app.sngl --
 import ui "sngl:ui"
 
-ui.window(title="Hello") {
+ui.app(title="Hello") {
     ui.text(value="hello")
 }
 -- testrun/build/android/kotlin/app.sngl/1 --

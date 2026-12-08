@@ -19,7 +19,7 @@ func TestPromotedHandlerTakesTheCallbackParameter(t *testing.T) {
 		out := generateFyneGo(t, `
 import . "sngl:ui"
 var name string = ""
-window {
+app {
     vbox {
         input(:value=name)
     }
@@ -34,7 +34,7 @@ window {
 		out := generateFyneGo(t, `
 import . "sngl:ui"
 var hits int = 0
-window {
+app {
     vbox {
         input(@input { hits = 1 })
     }

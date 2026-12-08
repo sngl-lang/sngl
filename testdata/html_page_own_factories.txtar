@@ -19,11 +19,11 @@ deny out/none/html/three.html `__cf___child[1-9]` -- three.html builds only the 
 deny out/none/html/about.html `__cf___child0\b` -- about.html builds only its own Log
 deny out/none/html/about.html `__renderSlot0\b` -- the loop pages' render slot is not about.html's
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import nav "sngl:ui/nav"
-
-output { none { html } }
 
 struct Page {
     slug  string = ""
@@ -44,7 +44,7 @@ component Log(label = "") node {
     }
 }
 
-window(title=site.current.title) {
+app(title=site.current.title) {
     nav.stack #site {
         for var p = pages {
             nav.page(href="/" + p.slug + ".html", title=p.title) {

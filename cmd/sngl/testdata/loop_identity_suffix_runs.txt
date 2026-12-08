@@ -11,16 +11,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html hash.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go hash.sngl
+sngl test --platform=bubbletea hash.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go hash.sngl
+sngl test --platform=fyne hash.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go hash.sngl
+sngl test --platform=gtk4 hash.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin hash.sngl
+sngl test --platform=android hash.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none tilde.sngl
@@ -29,16 +29,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html tilde.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go tilde.sngl
+sngl test --platform=bubbletea tilde.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go tilde.sngl
+sngl test --platform=fyne tilde.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go tilde.sngl
+sngl test --platform=gtk4 tilde.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin tilde.sngl
+sngl test --platform=android tilde.sngl
 stdout '1 tests, 0 failures'
 -- hash.sngl --
 import test "sngl:test"
@@ -65,7 +65,7 @@ func testCopiesApart(t test.Test, c page) {
     t.assert(c.r[2].b.text == "a#1:0")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- tilde.sngl --
@@ -93,7 +93,7 @@ func testCopiesApart(t test.Test, c page) {
     t.assert(c.r[2].b.text == "a~1:0")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/hash.sngl/page/1 --
@@ -117,7 +117,7 @@ sha256:4aca41af49e18005316466313e6ecd18
   ]
 }
 -- testrun/bubbletea/go/hash.sngl/page/1 --
-sha256:a2461c6217b2b8a345388618fb7c0440
+sha256:c248b8cbf7d908aff1bfdee755146c33
 {
   "results": [
     {
@@ -127,7 +127,7 @@ sha256:a2461c6217b2b8a345388618fb7c0440
   ]
 }
 -- testrun/bubbletea/go/tilde.sngl/page/1 --
-sha256:4e07b1aed9af8e996eae7df2493a4368
+sha256:9eea6f2323e2b1bc513629d8c8ac50ff
 {
   "results": [
     {
@@ -157,7 +157,7 @@ sha256:3d086c323039f40efc46e532ec9260bf
   ]
 }
 -- testrun/gtk4/go/hash.sngl/page/1 --
-sha256:c7de9fb3cdb39aa1624d18d960846a4a
+sha256:7f899142488ad73acc633abf56222d64
 {
   "results": [
     {
@@ -167,7 +167,7 @@ sha256:c7de9fb3cdb39aa1624d18d960846a4a
   ]
 }
 -- testrun/gtk4/go/tilde.sngl/page/1 --
-sha256:2477e04c05dc5b9e30a7841bbd291cf6
+sha256:94bba3d0246510548054d98e05a88215
 {
   "results": [
     {

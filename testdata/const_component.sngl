@@ -8,7 +8,7 @@ const prefix = "#"
 
 const func tag(n int) => prefix + string(n)
 
-context #accent("blue")
+component var accent = "blue"
 
 component counter(start int) ui.node {
     var n = start
@@ -37,7 +37,7 @@ const component list(items list[string], const row component(item string) ui.nod
 
 var count = 0
 
-ui.window {
+ui.app {
     badge(label="new", n=count, items=["a", "b"])
     list(items=["x"]) {
         component row(item) {

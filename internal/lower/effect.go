@@ -74,6 +74,7 @@ type effectState struct {
 	native   bool
 	reactive map[*ir.Var]bool
 	counter  int
+	counters map[*ir.Component]int
 	// effects is every bracket the program placed, in the order it wrote
 	// them. Teardown runs in reverse of it.
 	effects []*loweredEffect
@@ -288,7 +289,7 @@ func (st *effectState) stmts(stmts []ir.Stmt, o *ir.Owner, frames []effectFrame)
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if isEffectNode(n) {
+			if isEffectNode(st.pkg, n) {
 				if err := st.lowerOne(n, o, frames); err != nil {
 					return nil, err
 				}
@@ -372,8 +373,7 @@ func (st *effectState) stmts(stmts []ir.Stmt, o *ir.Owner, frames []effectFrame)
 // has more than one call site -- the settle, and the program's way out -- and
 // inlining would copy the body to each.
 func (st *effectState) lowerOne(n *ir.NodeInst, o *ir.Owner, frames []effectFrame) error {
-	prefix := "__effect" + strconv.Itoa(st.counter)
-	st.counter++
+	prefix := "__effect" + strconv.Itoa(st.number(o.Comp))
 	if n.Enter {
 		if !st.native {
 			st.lowerEnter(n, o, frames, prefix)
@@ -404,7 +404,7 @@ func (st *effectState) lowerOne(n *ir.NodeInst, o *ir.Owner, frames []effectFram
 		return nil
 	}
 	if key != nil {
-		fx.cell = cellOfKey(key, frames)
+		fx.cell = cellOfKey(st.pkg, key, frames)
 	}
 	if err := st.lowerChanges(n, o, fx, key); err != nil {
 		return err
@@ -541,7 +541,7 @@ func (st *effectState) lowerEnter(n *ir.NodeInst, o *ir.Owner, frames []effectFr
 	}
 	freshSym := &ir.Var{Name: prefix + "_fresh", Type: ir.TypBool, Synthesized: true}
 	fresh := func() *ir.Ident {
-		return &ir.Ident{Name: freshSym.Name, Type: ir.TypBool, Sym: freshSym, Synthesized: true}
+		return &ir.Ident{Name: freshSym.Name, Type: ir.TypBool, Sym: ir.SymRef(freshSym), Synthesized: true}
 	}
 	leaf := []ir.Stmt{
 		&ir.LocalVar{Name: freshSym.Name, Type: ir.TypBool, Sym: freshSym, Init: &ir.Literal{Type: ir.TypBool, Value: "true"}},
@@ -549,12 +549,14 @@ func (st *effectState) lowerEnter(n *ir.NodeInst, o *ir.Owner, frames []effectFr
 	if paths != nil {
 		// The copy's own, wherever the last pass held it.
 		atSym := &ir.Var{Name: prefix + "_at", Type: ir.TypInt, Synthesized: true}
-		atRef := func() *ir.Ident { return &ir.Ident{Name: atSym.Name, Type: ir.TypInt, Sym: atSym, Synthesized: true} }
+		atRef := func() *ir.Ident {
+			return &ir.Ident{Name: atSym.Name, Type: ir.TypInt, Sym: ir.SymRef(atSym), Synthesized: true}
+		}
 		leaf = append(leaf,
 			&ir.LocalVar{Name: atSym.Name, Type: ir.TypInt, Sym: atSym, Init: st.pathIndex(fx.liveAt, paths())},
 			&ir.If{
 				Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinGte, Left: atRef(), Right: intLiteralLit(0)},
-				Body: []ir.Stmt{&ir.Assign{Target: fresh(), Op: ast.AssignSet, Value: rebuildDiffers(
+				Body: []ir.Stmt{&ir.Assign{Target: fresh(), Op: ast.AssignSet, Value: rebuildDiffers(st.pkg,
 					&ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: atRef()},
 					push(),
 					fx.elem,
@@ -565,7 +567,7 @@ func (st *effectState) lowerEnter(n *ir.NodeInst, o *ir.Owner, frames []effectFr
 	} else {
 		leaf = append(leaf, &ir.If{
 			Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinLt, Left: at(), Right: callListLength(st.varIdent(fx.live))},
-			Body: []ir.Stmt{&ir.Assign{Target: fresh(), Op: ast.AssignSet, Value: rebuildDiffers(
+			Body: []ir.Stmt{&ir.Assign{Target: fresh(), Op: ast.AssignSet, Value: rebuildDiffers(st.pkg,
 				&ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: at()},
 				push(),
 				fx.elem,
@@ -662,7 +664,7 @@ func (st *effectState) downFunc(prefix string, fx *loweredEffect, key ir.Expr, f
 		idx := &ir.LoopVar{Name: prefix + "_i", Type: ir.TypInt}
 		jSym := &ir.Var{Name: prefix + "_j", Type: ir.TypInt, Synthesized: true}
 		j := func() *ir.Ident {
-			return &ir.Ident{Name: jSym.Name, Type: ir.TypInt, Sym: jSym, Synthesized: true}
+			return &ir.Ident{Name: jSym.Name, Type: ir.TypInt, Sym: ir.SymRef(jSym), Synthesized: true}
 		}
 		run := []ir.Stmt{
 			&ir.Assign{Target: st.varIdent(fx.keyVar), Op: ast.AssignSet, Value: &ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: j()}},
@@ -675,7 +677,7 @@ func (st *effectState) downFunc(prefix string, fx *loweredEffect, key ir.Expr, f
 			Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinGte, Left: j(), Right: callListLength(desired())},
 			Body: run,
 			Else: []ir.Stmt{&ir.If{
-				Cond: rebuildDiffers(
+				Cond: rebuildDiffers(st.pkg,
 					&ir.Index{Type: fx.elem, Operand: desired(), Idx: j()},
 					&ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: j()},
 					fx.elem,
@@ -686,7 +688,9 @@ func (st *effectState) downFunc(prefix string, fx *loweredEffect, key ir.Expr, f
 		if fx.paths != nil {
 			// The copy the live key is the bracket of, wherever it is now.
 			atSym := &ir.Var{Name: prefix + "_at", Type: ir.TypInt, Synthesized: true}
-			atRef := func() *ir.Ident { return &ir.Ident{Name: atSym.Name, Type: ir.TypInt, Sym: atSym, Synthesized: true} }
+			atRef := func() *ir.Ident {
+				return &ir.Ident{Name: atSym.Name, Type: ir.TypInt, Sym: ir.SymRef(atSym), Synthesized: true}
+			}
 			decide = []ir.Stmt{
 				&ir.LocalVar{Name: atSym.Name, Type: ir.TypInt, Sym: atSym, Init: st.pathIndex(
 					fx.pathAt,
@@ -696,7 +700,7 @@ func (st *effectState) downFunc(prefix string, fx *loweredEffect, key ir.Expr, f
 					Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinLt, Left: atRef(), Right: intLiteralLit(0)},
 					Body: run,
 					Else: []ir.Stmt{&ir.If{
-						Cond: rebuildDiffers(
+						Cond: rebuildDiffers(st.pkg,
 							&ir.Index{Type: fx.elem, Operand: desired(), Idx: atRef()},
 							&ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: j()},
 							fx.elem,
@@ -722,7 +726,7 @@ func (st *effectState) downFunc(prefix string, fx *loweredEffect, key ir.Expr, f
 						Left:  callListLength(st.varIdent(fx.live)),
 						Right: intLiteralLit(1),
 					},
-					Right: &ir.Ident{Name: idx.Name, Type: ir.TypInt, Sym: idx, Synthesized: true},
+					Right: &ir.Ident{Name: idx.Name, Type: ir.TypInt, Sym: ir.SymRef(idx), Synthesized: true},
 				}},
 			}, decide...),
 		})
@@ -754,7 +758,7 @@ func (st *effectState) upFunc(prefix string, fx *loweredEffect) *ir.Func {
 		idx := &ir.LoopVar{Name: prefix + "_i", Type: ir.TypInt}
 		elem := &ir.LoopVar{Name: prefix + "_k", Type: fx.elem}
 		elemRef := func() *ir.Ident {
-			return &ir.Ident{Name: elem.Name, Type: fx.elem, Sym: elem, Synthesized: true}
+			return &ir.Ident{Name: elem.Name, Type: fx.elem, Sym: ir.SymRef(elem), Synthesized: true}
 		}
 		run := []ir.Stmt{
 			&ir.Assign{Target: st.varIdent(fx.keyVar), Op: ast.AssignSet, Value: elemRef()},
@@ -764,13 +768,13 @@ func (st *effectState) upFunc(prefix string, fx *loweredEffect) *ir.Func {
 			run = run[1:]
 		}
 		idxRef := func() *ir.Ident {
-			return &ir.Ident{Name: idx.Name, Type: ir.TypInt, Sym: idx, Synthesized: true}
+			return &ir.Ident{Name: idx.Name, Type: ir.TypInt, Sym: ir.SymRef(idx), Synthesized: true}
 		}
 		decide := []ir.Stmt{&ir.If{
 			Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinGte, Left: idxRef(), Right: callListLength(st.varIdent(fx.live))},
 			Body: run,
 			Else: []ir.Stmt{&ir.If{
-				Cond: rebuildDiffers(
+				Cond: rebuildDiffers(st.pkg,
 					&ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: idxRef()},
 					elemRef(),
 					fx.elem,
@@ -781,7 +785,9 @@ func (st *effectState) upFunc(prefix string, fx *loweredEffect) *ir.Func {
 		if fx.paths != nil {
 			// Where the last pass held this key's copy, if it held it.
 			atSym := &ir.Var{Name: prefix + "_at", Type: ir.TypInt, Synthesized: true}
-			atRef := func() *ir.Ident { return &ir.Ident{Name: atSym.Name, Type: ir.TypInt, Sym: atSym, Synthesized: true} }
+			atRef := func() *ir.Ident {
+				return &ir.Ident{Name: atSym.Name, Type: ir.TypInt, Sym: ir.SymRef(atSym), Synthesized: true}
+			}
 			decide = []ir.Stmt{
 				&ir.LocalVar{Name: atSym.Name, Type: ir.TypInt, Sym: atSym, Init: st.pathIndex(
 					fx.liveAt,
@@ -791,7 +797,7 @@ func (st *effectState) upFunc(prefix string, fx *loweredEffect) *ir.Func {
 					Cond: &ir.Binary{Type: ir.TypBool, Op: ast.BinLt, Left: atRef(), Right: intLiteralLit(0)},
 					Body: run,
 					Else: []ir.Stmt{&ir.If{
-						Cond: rebuildDiffers(
+						Cond: rebuildDiffers(st.pkg,
 							&ir.Index{Type: fx.elem, Operand: st.varIdent(fx.live), Idx: atRef()},
 							elemRef(),
 							fx.elem,
@@ -837,7 +843,7 @@ func (st *effectState) tearFunc(prefix string, fx *loweredEffect) *ir.Func {
 					Left:  callListLength(st.varIdent(fx.live)),
 					Right: intLiteralLit(1),
 				},
-				Right: &ir.Ident{Name: idx.Name, Type: ir.TypInt, Sym: idx, Synthesized: true},
+				Right: &ir.Ident{Name: idx.Name, Type: ir.TypInt, Sym: ir.SymRef(idx), Synthesized: true},
 			},
 		}},
 		startOf(fx.unmount),
@@ -994,7 +1000,7 @@ func (st *effectState) positionBlock(prefix string, frames []effectFrame, leaf [
 func (st *effectState) emptyLoopBlock(name string, loop *ir.For, leaf []ir.Stmt) []ir.Stmt {
 	sym := &ir.Var{Name: name, Type: ir.TypBool, Synthesized: true}
 	ref := func() *ir.Ident {
-		return &ir.Ident{Name: name, Type: ir.TypBool, Sym: sym, Synthesized: true}
+		return &ir.Ident{Name: name, Type: ir.TypBool, Sym: ir.SymRef(sym), Synthesized: true}
 	}
 	return []ir.Stmt{
 		&ir.LocalVar{Name: name, Type: ir.TypBool, Sym: sym, Init: &ir.Literal{Type: ir.TypBool, Value: "false"}},
@@ -1057,7 +1063,7 @@ func (st *effectState) reportBlock(prefix string, fx *loweredEffect) []ir.Stmt {
 	}
 	not := func(e ir.Expr) ir.Expr { return &ir.Unary{Type: ir.TypBool, Op: ast.UnaryNot, Operand: e} }
 	seen := &ir.Var{Name: fx.prefix + "_seen", Type: ir.TypBool, Synthesized: true}
-	ref := &ir.Ident{Name: seen.Name, Type: seen.Type, Sym: seen, Synthesized: true}
+	ref := &ir.Ident{Name: seen.Name, Type: seen.Type, Sym: ir.SymRef(seen), Synthesized: true}
 	leaf := []ir.Stmt{
 		&ir.If{
 			Cond: st.varIdent(fx.dirty),
@@ -1105,7 +1111,7 @@ func (st *effectState) keysReportBlock(prefix string, fx *loweredEffect) []ir.St
 	or := func(a, b ir.Expr) ir.Expr { return &ir.Binary{Type: ir.TypBool, Op: ast.BinOr, Left: a, Right: b} }
 	and := func(a, b ir.Expr) ir.Expr { return &ir.Binary{Type: ir.TypBool, Op: ast.BinAnd, Left: a, Right: b} }
 	prev := &ir.Var{Name: fx.prefix + "_prev", Type: keyT, Synthesized: true}
-	owed := or(st.varIdent(fx.dirty), and(st.varIdent(fx.rekey), rebuildDiffers(st.varIdent(prev), st.varIdent(fx.keyVar), keyT)))
+	owed := or(st.varIdent(fx.dirty), and(st.varIdent(fx.rekey), rebuildDiffers(st.pkg, st.varIdent(prev), st.varIdent(fx.keyVar), keyT)))
 	leaf := []ir.Stmt{
 		&ir.Assign{Target: st.varIdent(fx.keyVar), Op: ast.AssignSet, Value: deepCloneExpr(fx.key)},
 		&ir.LocalVar{Name: copyVar.Name, Type: copyVar.Type, Sym: copyVar, Init: CopyIdentity(fx.loops)},
@@ -1145,7 +1151,7 @@ func (st *effectState) loopIterableVars(key ir.Expr, frames []effectFrame) []*ir
 	named := map[*ir.LoopVar]bool{}
 	_ = ir.WalkExprs(key, func(x ir.Expr) error {
 		if id, ok := x.(*ir.Ident); ok {
-			if lv, ok := id.Sym.(*ir.LoopVar); ok {
+			if lv, ok := id.Sym.In(st.pkg).(*ir.LoopVar); ok {
 				named[lv] = true
 			}
 		}
@@ -1203,7 +1209,7 @@ func (st *effectState) checkHandlerScope(n *ir.NodeInst, frames []effectFrame) e
 		for _, s := range h.Func.Block {
 			_ = ir.WalkExprs(s, func(e ir.Expr) error {
 				if id, isIdent := e.(*ir.Ident); isIdent {
-					if lv, isLoop := id.Sym.(*ir.LoopVar); isLoop && found == "" {
+					if lv, isLoop := id.Sym.In(st.pkg).(*ir.LoopVar); isLoop && found == "" {
 						if name, enclosing := loopVars[lv]; enclosing {
 							found = name
 						}
@@ -1257,12 +1263,12 @@ func (st *effectState) handlerFunc(n *ir.NodeInst, event, name string, o *ir.Own
 				sym := &ir.Var{Name: name + "_key", Type: p.Type, Synthesized: true}
 				bind = &ir.LocalVar{Name: sym.Name, Type: p.Type, Sym: sym, Init: st.varIdent(fx.keyVar)}
 				replacement = func() ir.Expr {
-					return &ir.Ident{Name: sym.Name, Type: p.Type, Sym: sym, Synthesized: true}
+					return &ir.Ident{Name: sym.Name, Type: p.Type, Sym: ir.SymRef(sym), Synthesized: true}
 				}
 			}
 			read := false
 			block = newExprWalker(func(e ir.Expr) ir.Expr {
-				if id, isIdent := e.(*ir.Ident); isIdent && id.Sym == ir.Symbol(p) {
+				if id, isIdent := e.(*ir.Ident); isIdent && id.Sym.In(st.pkg) == ir.Symbol(p) {
 					read = true
 					return replacement()
 				}
@@ -1336,7 +1342,7 @@ func (st *effectState) allOwnerFuncs() []*ir.Func {
 			case *ir.Lambda:
 				fn = x.Func
 			case *ir.Closure:
-				fn = x.Func
+				fn = x.Func.In(st.pkg)
 			}
 			if fn != nil && !seen[fn] {
 				seen[fn] = true
@@ -1368,7 +1374,7 @@ func (st *effectState) varIdent(v *ir.Var) *ir.Ident {
 	if v == nil {
 		return nil
 	}
-	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: v, Synthesized: true}
+	return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true}
 }
 
 // positionVars is the state the position reads: the `on` expression's
@@ -1402,7 +1408,7 @@ func (st *effectState) positionVars(key ir.Expr, frames []effectFrame, comp *ir.
 	// settles it, or a click that rendered gtk4's select again left the new
 	// drop-down offered nothing until some write `on` reads; a settle whose
 	// keys did not move does nothing.
-	if readsElementRef(key) {
+	if readsElementRef(st.pkg, key) {
 		vars := st.pkg.Vars
 		if comp != nil {
 			vars = comp.Vars
@@ -1419,14 +1425,14 @@ func (st *effectState) positionVars(key ir.Expr, frames []effectFrame, comp *ir.
 // elementRefsIn is the nodes e reads by their #id -- a node handle a program
 // wrote, or one a lowering synthesized -- each by its handle where it has one
 // and by its id where it has not.
-func elementRefsIn(e ir.Expr) (handles map[*ir.Var]bool, ids map[string]bool) {
+func elementRefsIn(pkg *ir.Package, e ir.Expr) (handles map[*ir.Var]bool, ids map[string]bool) {
 	handles, ids = map[*ir.Var]bool{}, map[string]bool{}
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		id, ok := x.(*ir.Ident)
 		if !ok {
 			return nil
 		}
-		if v, isVar := id.Sym.(*ir.Var); isVar && v.NodeHandle {
+		if v, isVar := id.Sym.In(pkg).(*ir.Var); isVar && v.NodeHandle {
 			handles[v] = true
 		} else if id.IsElementRef {
 			ids[id.Name] = true
@@ -1437,8 +1443,8 @@ func elementRefsIn(e ir.Expr) (handles map[*ir.Var]bool, ids map[string]bool) {
 }
 
 // readsElementRef reports whether e reads a node by its #id.
-func readsElementRef(e ir.Expr) bool {
-	handles, ids := elementRefsIn(e)
+func readsElementRef(pkg *ir.Package, e ir.Expr) bool {
+	handles, ids := elementRefsIn(pkg, e)
 	return len(handles) > 0 || len(ids) > 0
 }
 
@@ -1461,7 +1467,7 @@ func (st *effectState) remountOnBuild(o *ir.Owner, fxs []*loweredEffect) {
 		if fx.live == nil || fx.on == nil {
 			continue
 		}
-		handles, ids := elementRefsIn(fx.on)
+		handles, ids := elementRefsIn(st.pkg, fx.on)
 		if len(handles) == 0 && len(ids) == 0 {
 			continue
 		}
@@ -1524,12 +1530,12 @@ func (st *effectState) reactiveVarsIn(e ir.Expr) []*ir.Var {
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		switch n := x.(type) {
 		case *ir.Ident:
-			if v, isVar := n.Sym.(*ir.Var); isVar {
+			if v, isVar := n.Sym.In(st.pkg).(*ir.Var); isVar {
 				take(v)
 			}
 		case *ir.Call:
 			reads := map[*ir.Var]bool{}
-			gatherFuncReads(n.Func, st.reactive, reads, nil)
+			gatherFuncReads(st.pkg, n.Func.In(st.pkg), st.reactive, reads, nil)
 			for v := range reads {
 				take(v)
 			}
@@ -1580,7 +1586,7 @@ func (st *effectState) finishTeardown() error {
 		for _, fx := range slices.Backward(tears[o]) {
 			body = append(body, callOf(fx.tear))
 		}
-		if o.comp != nil && o.comp.RuntimeInstance {
+		if o.comp != nil && ir.RuntimeInstance(st.pkg, o.comp) {
 			if fn := funcNamed(o.comp.Funcs, TeardownFunc); fn != nil {
 				fn.Block = append(fn.Block, body...)
 				continue
@@ -1622,7 +1628,15 @@ func (st *effectState) buildGroups() {
 		g.fxs = append(g.fxs, fx)
 		fx.group = g
 	}
-	for i, g := range st.groups {
+	program := 0
+	for _, g := range st.groups {
+		// A library component's one group is its own first, as its brackets
+		// are (number).
+		i := 0
+		if !st.ownNumbers(g.comp) {
+			i = program
+			program++
+		}
 		prefix := "__effects" + strconv.Itoa(i)
 		o := &ir.Owner{Comp: g.comp}
 		g.settling = st.flagVar(o, prefix+"_settling")
@@ -1768,7 +1782,7 @@ func (st *effectState) reportProps(g *effectGroup) {
 			if !ok {
 				return nil
 			}
-			p, ok := id.Sym.(*ir.Param)
+			p, ok := id.Sym.In(st.pkg).(*ir.Param)
 			if !ok || !slices.ContainsFunc(g.comp.Props, func(pr *ir.Prop) bool { return pr.Sym == p }) {
 				return nil
 			}
@@ -1802,6 +1816,28 @@ func (st *effectState) setFlag(v *ir.Var, to bool) ir.Stmt {
 	}
 }
 
+// ownNumbers reports whether comp's brackets are numbered within it: a
+// library component built at run time, whose state and functions are the
+// instance's own, so that it lowers the same whatever brackets the program
+// around it holds. The rest share the build's count, their state being the
+// model's.
+func (st *effectState) ownNumbers(comp *ir.Component) bool {
+	return comp != nil && comp.PkgPath() != "" && ir.RuntimeInstance(st.pkg, comp)
+}
+
+// number is the next bracket's number in comp.
+func (st *effectState) number(comp *ir.Component) int {
+	if !st.ownNumbers(comp) {
+		st.counter++
+		return st.counter - 1
+	}
+	if st.counters == nil {
+		st.counters = map[*ir.Component]int{}
+	}
+	st.counters[comp]++
+	return st.counters[comp] - 1
+}
+
 func (st *effectState) groupFor(comp *ir.Component) *effectGroup {
 	for _, g := range st.groups {
 		if g.comp == comp {
@@ -1833,10 +1869,10 @@ func (st *effectState) groupFor(comp *ir.Component) *effectGroup {
 // A call to an ordinary function needs nothing at the call: its body is a
 // block of its own, and settles before it returns.
 func (st *effectState) injectSettles() {
-	if len(st.byVar) == 0 && len(st.dirtyBy) == 0 && len(st.cellBy) == 0 {
-		return
-	}
+	none := len(st.byVar) == 0 && len(st.dirtyBy) == 0 && len(st.cellBy) == 0
 	blocks := allBlocks(st.pkg)
+	owners := newDeclCounter(st.pkg).owner
+	hooks := map[*ir.Func]int{}
 	// A nested `if`/`for` body inside an *imperative* block is not one of
 	// these: allBlocks descends control flow in a view body and adds each
 	// branch, but an imperative block arrives as one pointer. So the walk
@@ -1866,8 +1902,31 @@ func (st *effectState) injectSettles() {
 		if enters[block] {
 			continue
 		}
+		fn, _ := owners[block].(*ir.Func)
+		lib := settlesByHook(fn)
+		if none && !lib {
+			continue
+		}
 		hit := map[*effectGroup]bool{}
 		st.collectSettled(*block, own, hit)
+		if lib {
+			if !st.writesState(*block, own) {
+				continue
+			}
+			hook := st.settleHook(fn, hooks)
+			for _, g := range st.groups {
+				if hit[g] {
+					hook.Block = append(hook.Block, callOf(g.settle))
+				}
+			}
+			if len(hook.Block) == 0 {
+				// A function with no statements reads as one declared without
+				// a body, which no target writes.
+				hook.Block = []ir.Stmt{&ir.Return{}}
+			}
+			*block = st.settleInto(st.markInto(*block, own), own, []*effectGroup{nil}, true, func(*effectGroup) ir.Stmt { return callOf(hook) })
+			continue
+		}
 		if len(hit) == 0 {
 			*block = st.markInto(*block, own)
 			continue
@@ -1887,6 +1946,61 @@ func (st *effectState) injectSettles() {
 		}
 		*block = st.settleInto(st.markInto(*block, own), own, groups, true, func(g *effectGroup) ir.Stmt { return callOf(g.settle) })
 	}
+}
+
+// settlesByHook reports whether fn is a library function, which settles
+// through a hook rather than by calls of its own.
+//
+// Which scopes a write moves is the program's: a library function writing the
+// state a program's effect is keyed or placed on called that program's
+// `__effects0_settle`, and so was lowered differently for two programs of one
+// target. A hook is the same call in every program -- named for the function
+// alone, placed where the settles went -- and its body is what the build
+// writes: the settles, or nothing.
+func settlesByHook(fn *ir.Func) bool {
+	return fn != nil && fn.PkgPath() != "" && fn.Name != "" && !fn.IsTest && !fn.Synthesized && !strings.HasPrefix(fn.Name, "__")
+}
+
+// writesState reports whether a block writes state an effect could be keyed
+// on, whatever this program's effects are keyed on.
+func (st *effectState) writesState(stmts []ir.Stmt, own map[*[]ir.Stmt]bool) bool {
+	for _, s := range stmts {
+		if len(st.writtenVars(s)) > 0 {
+			return true
+		}
+		for _, b := range nestedBodies(s) {
+			if !own[b] && st.writesState(*b, own) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// settleHook is a new hook for one block of fn, numbered within fn: its body,
+// and each lambda's inside it, is a block of its own.
+func (st *effectState) settleHook(fn *ir.Func, n map[*ir.Func]int) *ir.Func {
+	var name strings.Builder
+	name.WriteString("__after_")
+	for _, r := range fn.PkgPath() {
+		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' {
+			name.WriteRune(r)
+		} else {
+			name.WriteByte('_')
+		}
+	}
+	name.WriteByte('_')
+	if recv := fn.RecvName(); recv != "" {
+		name.WriteString(recv + "_")
+	}
+	name.WriteString(fn.Name)
+	if i := n[fn]; i > 0 {
+		name.WriteString("_" + strconv.Itoa(i))
+	}
+	n[fn]++
+	hook := &ir.Func{Name: name.String(), Return: ir.TypVoid, Purity: ir.PurityMutates, Synthesized: true}
+	st.addFunc(&ir.Owner{}, hook)
+	return hook
 }
 
 // markFunc is fx's mark, built on first use.
@@ -2105,7 +2219,7 @@ func (st *effectState) writtenVars(s ir.Stmt) []*ir.Var {
 	add := func(e ir.Expr) {
 		if v, _ := mutatedVar(st.pkg, st.reactive, e); v != nil {
 			out = append(out, v)
-		} else if v := testMemberVar(e); v != nil {
+		} else if v := testMemberVar(st.pkg, e); v != nil {
 			out = append(out, v)
 		}
 	}
@@ -2115,7 +2229,7 @@ func (st *effectState) writtenVars(s ir.Stmt) []*ir.Var {
 	case *ir.Toggle:
 		add(n.Target)
 	case *ir.CallStmt:
-		add(mutatingCallReceiver(n.Call))
+		add(mutatingCallReceiver(st.pkg, n.Call))
 	}
 	return out
 }
@@ -2124,13 +2238,13 @@ func (st *effectState) writtenVars(s ir.Stmt) []*ir.Var {
 // handed -- `c.n = 1`, `c.todos.push(x)` -- or nil. The harness writes the
 // instance's state directly, so the write is the program's as much as one in
 // a handler, and moves the brackets keyed on it.
-func testMemberVar(target ir.Expr) *ir.Var {
+func testMemberVar(pkg *ir.Package, target ir.Expr) *ir.Var {
 	for {
 		switch n := target.(type) {
 		case *ir.Select:
 			if id, isIdent := n.Operand.(*ir.Ident); isIdent {
-				if _, isParam := id.Sym.(*ir.Param); isParam {
-					if comp := componentOf(id); comp != nil {
+				if _, isParam := id.Sym.In(pkg).(*ir.Param); isParam {
+					if comp := componentOf(pkg, id); comp != nil {
 						for _, v := range comp.Vars {
 							if v.Name == n.Field {
 								return v
@@ -2191,7 +2305,7 @@ func cloneStmts(stmts []ir.Stmt) []ir.Stmt {
 func callListPush(dst ir.Expr, v ir.Expr, elem *ir.Type) ir.Stmt {
 	return &ir.CallStmt{Call: &ir.Call{
 		Type: ir.TypVoid,
-		Func: ir.IntrinsicMethod("push", "list.push", ir.ListOf(elem), nil),
+		Func: ir.RefTo(ir.IntrinsicMethod("push", "list.push", ir.ListOf(elem), nil)),
 		Args: []ir.CallArg{{Value: dst}, {Value: v}},
 	}}
 }
@@ -2207,7 +2321,7 @@ func callHandler(fn *ir.Func) []ir.Stmt {
 }
 
 func callOf(fn *ir.Func) ir.Stmt {
-	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: fn}}
+	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(fn)}}
 }
 
 // startOf is a call of one of a bracket's handlers: started, not waited for
@@ -2215,13 +2329,13 @@ func callOf(fn *ir.Func) ir.Stmt {
 // waits on a request must not hold the settle -- every other bracket's mount,
 // the next key's included -- until the answer comes.
 func startOf(fn *ir.Func) ir.Stmt {
-	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: fn, Detached: true}}
+	return &ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(fn), Detached: true}}
 }
 
 // isEffectNode reports whether a node is a lifetime bracket, by the kind its
 // declaration carries.
-func isEffectNode(n *ir.NodeInst) bool {
-	return n != nil && n.Component != nil && n.Component.Builtin == ir.BuiltinEffect
+func isEffectNode(pkg *ir.Package, n *ir.NodeInst) bool {
+	return n != nil && n.Component.In(pkg) != nil && n.Component.In(pkg).Builtin == ir.BuiltinEffect
 }
 
 // effectKeyExpr is the `on` argument, or nil when the call site wrote none.

@@ -30,6 +30,6 @@ func testTwoComponentsIsolated(t Test, c main) {
     t.assert(r.out.value == "100")
 }
 
-window {
+app {
     main
 }

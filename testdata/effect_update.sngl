@@ -380,7 +380,7 @@ func testPerCopyReplace(t Test, c rows) {
     t.assert(c.out.value == "update 1")
 }
 
-window {
+app {
     saver
     changes
     partial

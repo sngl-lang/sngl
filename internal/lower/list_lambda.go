@@ -40,7 +40,7 @@ func lowerListLambdas(pkg *ir.Package, _ Features, _ Options) error {
 	// Const-context exprs (initializers, defaults) get folded by the
 	// optimizer before lower runs; if a filter/map slips through one there is
 	// no statement to hoist before, so it is left for codegen.
-	st := &listLambdaState{}
+	st := &listLambdaState{pkg: pkg}
 	for _, f := range pkg.Funcs {
 		f.Block = st.transformBlock(f.Block)
 	}
@@ -55,6 +55,9 @@ func lowerListLambdas(pkg *ir.Package, _ Features, _ Options) error {
 }
 
 type listLambdaState struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	listCounter int
 	itemCounter int
 	condCounter int
@@ -102,12 +105,12 @@ func (st *listLambdaState) freshList() string {
 func (st *listLambdaState) condRef(t *ir.Type) *ir.Ident {
 	name := "__when" + strconv.Itoa(st.condCounter)
 	st.condCounter++
-	return &ir.Ident{Name: name, Type: t, Sym: &ir.Var{Name: name, Type: t, Synthesized: true}, Synthesized: true}
+	return &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(&ir.Var{Name: name, Type: t, Synthesized: true}), Synthesized: true}
 }
 
 // condDecl declares the temp ref names, starting at init.
 func (st *listLambdaState) condDecl(ref *ir.Ident, init ir.Expr) ir.Stmt {
-	return &ir.LocalVar{Name: ref.Name, Type: ref.Type, Init: init, Sym: ref.Sym.(*ir.Var)}
+	return &ir.LocalVar{Name: ref.Name, Type: ref.Type, Init: init, Sym: ref.Sym.In(st.pkg).(*ir.Var)}
 }
 
 // setCond assigns v to the temp ref names.
@@ -243,7 +246,7 @@ func (st *listLambdaState) transformExpr(e ir.Expr) ([]ir.Stmt, ir.Expr) {
 			x.Args[i].Value = v
 		}
 		// Now check whether THIS Call matches list.filter / list.map.
-		if isListLambdaCall(x) {
+		if isListLambdaCall(st.pkg, x) {
 			liftPre, replacement := st.liftListLambda(x)
 			pre = append(pre, liftPre...)
 			return pre, replacement
@@ -387,13 +390,13 @@ func (st *listLambdaState) transformExpr(e ir.Expr) ([]ir.Stmt, ir.Expr) {
 					x.State.Fields[i].Value = v
 				}
 			}
-			if x.Func != nil {
-				x.Func.Block = st.transformBlock(x.Func.Block)
+			if x.Func.In(st.pkg) != nil {
+				x.Func.In(st.pkg).Block = st.transformBlock(x.Func.In(st.pkg).Block)
 			}
 			return pre, x
 		}
-		if x.Func != nil {
-			x.Func.Block = st.transformBlock(x.Func.Block)
+		if x.Func.In(st.pkg) != nil {
+			x.Func.In(st.pkg).Block = st.transformBlock(x.Func.In(st.pkg).Block)
 		}
 		return nil, x
 	case *ir.Literal, *ir.Ident, *ir.ContextRead, *ir.SlotEmpty:
@@ -408,14 +411,14 @@ func (st *listLambdaState) transformExpr(e ir.Expr) ([]ir.Stmt, ir.Expr) {
 // method call. The checker normalizes these as Func.Receiver == "list"
 // (or "*" for cross-type generic methods) with Args[0] holding the
 // receiver value.
-func isListLambdaCall(n *ir.Call) bool {
-	if n == nil || n.Func == nil {
+func isListLambdaCall(pkg *ir.Package, n *ir.Call) bool {
+	if n == nil || n.Func.In(pkg) == nil {
 		return false
 	}
-	if n.Func.RecvName() != "list" && n.Func.RecvName() != "*" {
+	if n.Func.In(pkg).RecvName() != "list" && n.Func.In(pkg).RecvName() != "*" {
 		return false
 	}
-	if n.Func.Name != "filter" && n.Func.Name != "map" {
+	if n.Func.In(pkg).Name != "filter" && n.Func.In(pkg).Name != "map" {
 		return false
 	}
 	if len(n.Args) < 2 {
@@ -439,7 +442,7 @@ func (st *listLambdaState) liftListLambda(n *ir.Call) ([]ir.Stmt, ir.Expr) {
 	elemT := xs.ExprType().Elems[0]
 
 	var outElemT *ir.Type
-	switch n.Func.Name {
+	switch n.Func.In(st.pkg).Name {
 	case "filter":
 		outElemT = elemT
 	case "map":
@@ -462,7 +465,7 @@ func (st *listLambdaState) liftListLambda(n *ir.Call) ([]ir.Stmt, ir.Expr) {
 
 	// Ident{__item<N>} typed as elemT for use in lambda call + push.
 	itemSym := &ir.LoopVar{Name: itemName, Type: elemT}
-	itemIdent := &ir.Ident{Name: itemName, Type: elemT, Sym: itemSym, Synthesized: true}
+	itemIdent := &ir.Ident{Name: itemName, Type: elemT, Sym: ir.SymRef(itemSym), Synthesized: true}
 
 	// Call to the user's lambda: (f)(item<N>)
 	lambdaCall := &ir.Call{
@@ -475,14 +478,14 @@ func (st *listLambdaState) liftListLambda(n *ir.Call) ([]ir.Stmt, ir.Expr) {
 	// method is called the way a sibling call is, its receiver left to be
 	// supplied.
 	if id, ok := fn.(*ir.Ident); ok {
-		if decl, ok := id.Sym.(*ir.Func); ok {
+		if decl, ok := id.Sym.In(st.pkg).(*ir.Func); ok {
 			params := decl.Params
 			if decl.IsMethod() && len(params) > 0 && params[0].Receiver {
 				params = params[1:]
 			}
 			if (!decl.IsMethod() || len(params) < len(decl.Params)) && len(params) > 0 {
 				lambdaCall.Callee = nil
-				lambdaCall.Func = decl
+				lambdaCall.Func = ir.RefTo(decl)
 				lambdaCall.Args[0].Name = params[0].Name
 			}
 		}
@@ -494,13 +497,13 @@ func (st *listLambdaState) liftListLambda(n *ir.Call) ([]ir.Stmt, ir.Expr) {
 	// renders the intrinsic as the assignment itself and wrapping it in an
 	// Assign double-emitted the `=`.
 	pushFn := ir.IntrinsicMethod("push", "list.push", outListT, nil)
-	tempIdent := &ir.Ident{Name: tempName, Type: outListT, Sym: tempSym, Synthesized: true}
+	tempIdent := &ir.Ident{Name: tempName, Type: outListT, Sym: ir.SymRef(tempSym), Synthesized: true}
 
 	pushStmt := func(pushed ir.Expr) ir.Stmt {
 		return &ir.CallStmt{
 			Call: &ir.Call{
 				Type: ir.TypVoid,
-				Func: pushFn,
+				Func: ir.RefTo(pushFn),
 				Args: []ir.CallArg{
 					{Value: tempIdent},
 					{Value: pushed},
@@ -510,7 +513,7 @@ func (st *listLambdaState) liftListLambda(n *ir.Call) ([]ir.Stmt, ir.Expr) {
 	}
 
 	var loopBody []ir.Stmt
-	switch n.Func.Name {
+	switch n.Func.In(st.pkg).Name {
 	case "filter":
 		// if (f)(item<N>) { __list<N>.push(item<N>) }
 		loopBody = []ir.Stmt{

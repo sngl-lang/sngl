@@ -7,16 +7,12 @@ A uint64 field's default is an unsigned literal.
 
 deny out/kotlin/android/SnglProto.kt `com\.google\.protobuf|io\.grpc|reflect` -- the messages are the program's own classes, written field by field
 
+targets android
+
 -- app.sngl --
 import async "sngl:async"
 import grpc "sngl:grpc"
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 enum Kind {
     #[grpc.value(0)]
@@ -83,7 +79,7 @@ component main ui.node {
     ui.text(value=title)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/kotlin/android/MainScreen.kt --

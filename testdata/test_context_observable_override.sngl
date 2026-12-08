@@ -27,5 +27,5 @@ func testLastWriteWins(t Test, c Counter) {
     t.assert(c.formatted() == "1,234")
 }
 
-ui.window {
+ui.app {
 }

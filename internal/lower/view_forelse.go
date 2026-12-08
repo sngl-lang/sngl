@@ -12,7 +12,7 @@ import (
 //	for var it = items { BODY } else { ELSE }
 //	    =>  if <items is empty> { ELSE } else { for var it = items { BODY } }
 //
-// passForElse's flag is a statement, and a view body on --lang none has
+// passForElse's flag is a statement, and a view body of a static site has
 // nowhere to put one -- so the emptiness is re-asked rather than stored.
 //
 // A condition or headless loop cannot appear here (checkHeadlessFor refuses

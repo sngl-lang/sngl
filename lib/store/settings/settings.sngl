@@ -16,7 +16,7 @@ struct Store {
 }
 
 // The store a setting is loaded from and saved to.
-context #store(Store{})
+component var store = Store{}
 
 // The value stored under `name`, or null where none is, or where the one
 // stored does not read as a T.

@@ -13,22 +13,24 @@ stdout 'ok   3 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   3 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import "sngl:test"
 
@@ -45,7 +47,7 @@ component badge ui.node {
     ui.text #label(value=seen)
 }
 
-component app root {
+component app ui.surface {
     var open = true
     var autosave = false
     var saved = 0
@@ -71,8 +73,6 @@ component app root {
     }
 }
 
-app()
-
 func testAPickedEntryIsChecked(t test.Test, c app) {
     t.assert(c.main.menu[1].children[2].checked && c.main.menu[1].children[0].checked)
     c.main.menu[1].select()
@@ -96,6 +96,12 @@ func testAToggleEntryFollowsItsState(t test.Test, c app) {
     c.main.menu[0].children[1].select()
     t.assert(c.autosave && c.main.menu[0].children[1].checked)
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- testrun/android/kotlin/app.sngl/app/1 --
 sha256:2d5f2c3a45b5315c03b94f524f0ba8c9
 {
@@ -115,7 +121,7 @@ sha256:2d5f2c3a45b5315c03b94f524f0ba8c9
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:444b4ee0d80fa3d962a551c213a64f4e
+sha256:ce6cddf3db78b7f2149fe2227710b15f
 {
   "results": [
     {
@@ -151,7 +157,7 @@ sha256:6562e36993366ddacb6ad913da8fa4cd
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:aa569bc93ff5a8e8d871735f69505ad5
+sha256:582d4b44a1dd1c15948b482f50f073ac
 {
   "results": [
     {
@@ -169,7 +175,7 @@ sha256:aa569bc93ff5a8e8d871735f69505ad5
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:629043d38637b6342dc9d07f1f71e413
+sha256:25fc7e7829a77bfb8bb062a232363de2
 {
   "results": [
     {

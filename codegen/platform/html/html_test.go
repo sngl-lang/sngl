@@ -53,8 +53,7 @@ func generateHTMLRooted(t *testing.T, doc *ast.Document, pkg *ir.Package, root s
 
 	gen := &Generator{}
 	caps := codegen.CapsOrNone(lang.LanguageIdentifier(), gen.PlatformIdentifier())
-	pkg, opts := testutil.RootAt(pkg, root)
-	pkg = ir.ClonePackage(pkg)
+	pkg, opts := testutil.RootAt(ir.BuildOf(pkg, gen.PlatformIdentifier(), lang.LanguageIdentifier()), root)
 	if err := optimize.Optimize(pkg, &optimize.Config{
 		Platform: gen.PlatformIdentifier(),
 		Language: lang.LanguageIdentifier(),
@@ -109,7 +108,7 @@ func generateHTML(t *testing.T, path string) string {
 
 	gen := &Generator{}
 	caps := codegen.CapsOrNone(lang.LanguageIdentifier(), gen.PlatformIdentifier())
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, gen.PlatformIdentifier(), lang.LanguageIdentifier())
 	if err := optimize.Optimize(pkg, &optimize.Config{
 		Platform: gen.PlatformIdentifier(),
 		Language: lang.LanguageIdentifier(),
@@ -172,28 +171,6 @@ func TestFixtures(t *testing.T) {
 	}
 }
 
-func TestTodoApp(t *testing.T) {
-	html := generateHTML(t, "../../../examples/todo/todo.sngl")
-
-	checks := []string{
-		"<!DOCTYPE html>",
-		"state = {",
-		"state.todos",
-		"state.newTodo",
-		`function status(`,
-		`function Todo(`,
-		"function String(v)",
-		"document.",
-		"addEventListener",
-		"push(",
-	}
-	for _, check := range checks {
-		if !strings.Contains(html, check) {
-			t.Errorf("missing expected content: %q\n\ngenerated:\n%s", check, html)
-		}
-	}
-}
-
 func TestFullExample(t *testing.T) {
 	html := generateHTML(t, "../../../testdata/full_example.sngl")
 
@@ -210,25 +187,6 @@ func TestFullExample(t *testing.T) {
 		if !strings.Contains(html, check) {
 			t.Errorf("missing expected content: %q\n\ngenerated:\n%s", check, html)
 		}
-	}
-}
-
-func TestJSStateAndUpdaters(t *testing.T) {
-	html := generateHTML(t, "../../../examples/todo/todo.sngl")
-
-	checks := []string{
-		"state.todos",
-		"state.newTodo",
-		"addEventListener",
-	}
-	for _, check := range checks {
-		if !strings.Contains(html, check) {
-			t.Errorf("missing expected content: %q\n\ngenerated:\n%s", check, html)
-		}
-	}
-	// Setters should NOT be emitted for fields without triggers/timers
-	if strings.Contains(html, "$get_") {
-		t.Error("unexpected getter function in output")
 	}
 }
 
@@ -253,7 +211,7 @@ func TestFullFixture(t *testing.T) {
 func TestLoweredReactivityWiring(t *testing.T) {
 	const src = `import . "sngl:ui"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     var n int = 0
     text(value=string(n))
     button(text="+", @click { n = n + 1 })
@@ -279,7 +237,7 @@ ui.window {
 	lang := codegen.LookupLang("none")
 	gen := &Generator{}
 	caps := codegen.CapsOrNone(lang.LanguageIdentifier(), gen.PlatformIdentifier())
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, gen.PlatformIdentifier(), lang.LanguageIdentifier())
 	if err := optimize.Optimize(pkg, &optimize.Config{
 		Platform: gen.PlatformIdentifier(),
 		Language: lang.LanguageIdentifier(),

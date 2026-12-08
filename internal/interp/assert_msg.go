@@ -234,8 +234,8 @@ func binOpSym(op ast.BinaryOp) string {
 // Receiver-typed dispatch is decided at runtime in assertContains, from the
 // evaluated container.
 func containsCallShape(c *ir.Call) (container, needle ir.Expr, ok bool) {
-	if c.Func != nil && c.Func.Name == "contains" &&
-		(c.Func.RecvName() == "list" || c.Func.RecvName() == "string") &&
+	if c.Func.Raw != nil && c.Func.Raw.Name == "contains" &&
+		(c.Func.Raw.RecvName() == "list" || c.Func.Raw.RecvName() == "string") &&
 		len(c.Args) == 2 {
 		return c.Args[0].Value, c.Args[1].Value, true
 	}

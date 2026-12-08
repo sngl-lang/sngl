@@ -43,6 +43,6 @@ func testEachReleasedInTurn(t test.Test) {
     t.assert(closed == [3, 4, 5])
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="t")
 }

@@ -100,7 +100,7 @@ func (g *htmlGen) pageOwnsFunc(fn *ir.Func) bool {
 // component one shared list and one shared parent, which is the same
 // everything-is-a-singleton mistake the factory exists to fix.
 func (g *htmlGen) isInstanceComponent(c *ir.Component) bool {
-	return c != nil && c != g.rootComp && c.RuntimeInstance
+	return c != nil && c != g.rootComp && ir.RuntimeInstance(g.pkg, c)
 }
 
 // adoptElemDecl recovers the raw-element declaration from a factory's lowered
@@ -136,7 +136,7 @@ func (g *htmlGen) adoptElemDeclIn(stmts []ir.Stmt) {
 		switch n := s.(type) {
 		case *ir.LocalVar:
 			if n.Type != nil && n.Type.Kind == ir.TypeComponent {
-				if c, ok := n.Type.Decl.(*ir.Component); ok && isElement(c) {
+				if c, ok := n.Type.Decl.In(g.pkg).(*ir.Component); ok && isElement(c) {
 					g.elemDecl = c
 				}
 			}
@@ -151,7 +151,7 @@ func (g *htmlGen) adoptElemDeclIn(stmts []ir.Stmt) {
 // factorySlotAnchors is the set of slots in comp whose first render is a
 // statement of the body itself, each of which the factory gives an anchor of
 // its own to re-render into.
-func factorySlotAnchors(comp *ir.Component) map[string]bool {
+func factorySlotAnchors(pkg *ir.Package, comp *ir.Component) map[string]bool {
 	anchored := map[string]bool{}
 	initial := map[*ir.Call]bool{}
 	var scan func(stmts []ir.Stmt)
@@ -162,10 +162,10 @@ func factorySlotAnchors(comp *ir.Component) map[string]bool {
 				continue
 			}
 			cs, ok := s.(*ir.CallStmt)
-			if !ok || cs.Call == nil || cs.Call.Func == nil || len(cs.Call.Args) != 1 {
+			if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || len(cs.Call.Args) != 1 {
 				continue
 			}
-			if n := slotIndexFromRenderFunc(cs.Call.Func.Name); n != "" && componentHasFunc(comp, cs.Call.Func.Name) {
+			if n := slotIndexFromRenderFunc(cs.Call.Func.In(pkg).Name); n != "" && componentHasFunc(comp, cs.Call.Func.In(pkg).Name) {
 				anchored[n] = true
 				initial[cs.Call] = true
 			}
@@ -178,10 +178,10 @@ func factorySlotAnchors(comp *ir.Component) map[string]bool {
 	retarget := func(root any) {
 		_ = walkThroughCatch(root, func(node ir.Node) error {
 			call, ok := node.(*ir.Call)
-			if !ok || call.Func == nil || initial[call] || len(call.Args) != 1 {
+			if !ok || call.Func.In(pkg) == nil || initial[call] || len(call.Args) != 1 {
 				return nil
 			}
-			if n := slotIndexFromRenderFunc(call.Func.Name); anchored[n] {
+			if n := slotIndexFromRenderFunc(call.Func.In(pkg).Name); anchored[n] {
 				// The anchor stands for the container the slot was handed.
 				call.Args[0].Value = &ir.Ident{Name: slotAnchorVar(n), Type: call.Args[0].Value.ExprType(), IsElementRef: true, Synthesized: true}
 			}
@@ -199,12 +199,12 @@ func factorySlotAnchors(comp *ir.Component) map[string]bool {
 
 // anchoredSlotCall reports whether stmt is the initial render of an anchored
 // slot, and the parent it was written against.
-func anchoredSlotCall(stmt ir.Stmt, anchored map[string]bool) (string, ir.Expr, bool) {
+func anchoredSlotCall(pkg *ir.Package, stmt ir.Stmt, anchored map[string]bool) (string, ir.Expr, bool) {
 	cs, ok := stmt.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func == nil || len(cs.Call.Args) != 1 {
+	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || len(cs.Call.Args) != 1 {
 		return "", nil, false
 	}
-	n := slotIndexFromRenderFunc(cs.Call.Func.Name)
+	n := slotIndexFromRenderFunc(cs.Call.Func.In(pkg).Name)
 	if !anchored[n] {
 		return "", nil, false
 	}
@@ -213,7 +213,7 @@ func anchoredSlotCall(stmt ir.Stmt, anchored map[string]bool) (string, ir.Expr, 
 
 func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 	g.adoptElemDecl(comp)
-	anchored := factorySlotAnchors(comp)
+	anchored := factorySlotAnchors(g.pkg, comp)
 	// Props and vars are locals of the call, so every read of one renders as a
 	// bare identifier rather than `state.x` -- which is what makes the closure
 	// the record.
@@ -270,12 +270,12 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 	// What the factory creates is its own, in every function it declares as
 	// well as its body: a setter or a slot renderer naming the factory's `t`
 	// means that one and not an element of the page writing a `#t`.
-	own := codegen.CreatedIDs(comp.Stmts)
-	sources := createdSources(comp.Stmts)
+	own := codegen.CreatedIDs(ctx.Pkg, comp.Stmts)
+	sources := createdSources(ctx.Pkg, comp.Stmts)
 	for _, fn := range comp.Funcs {
 		if fn != nil {
-			maps.Copy(own, codegen.CreatedIDs(fn.Block))
-			maps.Copy(sources, createdSources(fn.Block))
+			maps.Copy(own, codegen.CreatedIDs(ctx.Pkg, fn.Block))
+			maps.Copy(sources, createdSources(ctx.Pkg, fn.Block))
 		}
 	}
 	// Function declarations hoist, so the setters and slot renderers may be
@@ -294,7 +294,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 		walked := &ir.Func{
 			Name:   fn.Name,
 			Params: params,
-			Block:  codegen.WalkLowered(context.Background(), fn.Block, tr),
+			Block:  codegen.WalkLowered(tr.jc.Ctx.Pkg, context.Background(), fn.Block, tr),
 			// The color the call sites read, as html.go's synthesized funcs
 			// keep it: a waiting query's mount in a component built at run
 			// time lost it, an await in a sync function.
@@ -319,8 +319,8 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 		dtr.sources = maps.Clone(sources)
 		drawn := &ir.Func{
 			Name:   cv.Name,
-			Params: []*ir.Param{{Name: "ctx", Type: drawCtxType(cv.Draw)}},
-			Block:  codegen.WalkLowered(context.Background(), cv.Draw, dtr),
+			Params: []*ir.Param{{Name: "ctx", Type: drawCtxType(dtr.jc.Ctx.Pkg, cv.Draw)}},
+			Block:  codegen.WalkLowered(dtr.jc.Ctx.Pkg, context.Background(), cv.Draw, dtr),
 		}
 		for _, line := range jc.EmitFuncDef(drawn) {
 			b.WriteString("\t" + line + "\n")
@@ -330,7 +330,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 	tr := g.newHTMLTranslator(jc)
 	tr.own = maps.Clone(own)
 	tr.sources = maps.Clone(sources)
-	body := codegen.WalkLowered(context.Background(), comp.Stmts, tr)
+	body := codegen.WalkLowered(ctx.Pkg, context.Background(), comp.Stmts, tr)
 	topLevel := make(map[string]bool, len(tr.topLevel))
 	for _, id := range tr.topLevel {
 		topLevel[id] = true
@@ -340,7 +340,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 		if lv, ok := stmt.(*ir.LocalVar); ok && topLevel[lv.Name] {
 			rootOrder = append(rootOrder, lv.Name)
 		}
-		if n, parent, ok := anchoredSlotCall(stmt, anchored); ok {
+		if n, parent, ok := anchoredSlotCall(ctx.Pkg, stmt, anchored); ok {
 			anchor := slotAnchorVar(n)
 			fmt.Fprintf(b, "\tconst %s = document.createElement(\"span\");\n", anchor)
 			fmt.Fprintf(b, "\t%s.style.display = \"contents\";\n", anchor)
@@ -515,13 +515,13 @@ func (g *htmlGen) emitStaticInstances(b *strings.Builder) {
 		fmt.Fprintf(b, "const %s = document.querySelector('[data-sngl-inst=%q]');\n",
 			ir.InstancePlaceName(si.id), si.id)
 		fmt.Fprintf(b, "let %s = %s({%s});\n",
-			si.id, javascript.FactoryName(si.node.Component), strings.Join(fields, ", "))
+			si.id, javascript.FactoryName(si.node.Component.In(g.pkg)), strings.Join(fields, ", "))
 		fmt.Fprintf(b, "%s.appendChild(%s.%s);\n",
 			ir.InstancePlaceName(si.id), si.id, instanceRootField)
 		// Marked as OnComponentRoot marks the root of one a slot builds.
 		if isProgramID(si.id) {
 			fmt.Fprintf(b, "%s.%s.setAttribute(%q, %q);\n", si.id, instanceRootField, instanceMark, si.id)
-			if key := si.node.Prop(ir.CopyProp); key != nil && si.node.Component.KeyedCopy {
+			if key := si.node.Prop(ir.CopyProp); key != nil && si.node.Component.In(g.pkg).KeyedCopy {
 				fmt.Fprintf(b, "%s.%s.setAttribute(%q, %s);\n", si.id, instanceRootField, copyAttr, g.exprToJS(key))
 			}
 		}
@@ -548,7 +548,7 @@ func (g *htmlGen) instancePropJS(v ir.Expr) string {
 		jc = jc.WithLocal(name)
 	}
 	fn := *lam.Func
-	fn.Block = codegen.WalkLowered(context.Background(), lam.Func.Block, g.newHTMLTranslator(jc))
+	fn.Block = codegen.WalkLowered(g.pkg, context.Background(), lam.Func.Block, g.newHTMLTranslator(jc))
 	for _, s := range fn.Block {
 		g.collectLoweredRefs(s)
 	}

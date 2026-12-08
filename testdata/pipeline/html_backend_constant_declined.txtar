@@ -4,15 +4,11 @@ than an ir.Declined.
 
 declines: wrapping a constant expression compiles to a lazy-loaded static file
 
+targets html
+
 -- main.sngl --
 import . "sngl:ui"
 import "sngl:platform/html"
-
-output {
-    none {
-        html
-    }
-}
 
 var v int = html.backend(42)
 
@@ -22,6 +18,6 @@ component App node {
     }
 }
 
-window #main(title="t") {
+app(title="t") {
     App()
 }

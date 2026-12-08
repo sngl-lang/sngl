@@ -6,24 +6,28 @@
 ! sngl generate --platform=html -o out app.sngl
 stderr 'the program calls a gRPC service, which html/none cannot yet: only the Go targets and android can'
 
-! sngl generate --platform=html --lang=go -o out app.sngl
+! sngl generate --target server -o out app.sngl
 stderr 'intrinsic grpc.call has no js implementation'
 
-! sngl generate --platform=gtk4 --lang=c -o out app.sngl
+! sngl generate --target cgtk4 -o out app.sngl
 stderr 'which gtk4/c cannot yet'
 
 sngl generate --platform=bubbletea -o out app.sngl
 
 sngl generate --platform=android -o out app.sngl
-exists out/SnglGrpc.kt out/SnglProto.kt
+exists out/app/src/main/java/test/sngl/app/SnglGrpc.kt out/app/src/main/java/test/sngl/app/SnglProto.kt
 
 ! sngl generate --platform=html -o out2 queue.sngl
 stderr 'the program makes an async.queue, which html/none cannot yet: only the Go targets and android can'
 
-! sngl generate --platform=gtk4 --lang=c -o out2 queue.sngl
+! sngl generate --target cgtk4 -o out2 queue.sngl
 stderr 'makes an async.queue, which gtk4/c cannot yet'
 
 -- app.sngl --
+import html "sngl:platform/html"
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import async "sngl:async"
 import grpc "sngl:grpc"
 import ui "sngl:ui"
@@ -49,10 +53,28 @@ component main ui.node {
     ui.text(value="{n}")
 }
 
-ui.window {
+ui.app {
     main
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
+}
+
+go.main #server {
+    html.server {
+        ui.window {
+            main
+        }
+    }
+}
 -- queue.sngl --
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import async "sngl:async"
 import ui "sngl:ui"
 
@@ -66,6 +88,14 @@ component main ui.node {
     ui.text(value="{sent}")
 }
 
-ui.window {
+ui.app {
     main
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
 }

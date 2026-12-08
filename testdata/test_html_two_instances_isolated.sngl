@@ -16,6 +16,6 @@ func testTwoInstancesIsolated(t Test, c main) {
     t.assert(true)
 }
 
-window {
+app {
     main
 }

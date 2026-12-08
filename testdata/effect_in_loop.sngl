@@ -50,6 +50,6 @@ func testRemovingAnItemUnmountsOnlyIt(t Test, c main) {
     t.assert(c.out.value == "+a,+b,-b")
 }
 
-window {
+app {
     main
 }

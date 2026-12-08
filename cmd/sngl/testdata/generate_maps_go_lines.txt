@@ -11,7 +11,7 @@ mkdir src
 cp app.sngl src/app.sngl
 rm app.sngl
 
-sngl generate --platform=bubbletea --lang=go --opt=main=true --opt=maps=true --out=out src/app.sngl
+sngl generate --platform=bubbletea --opt=main=true --opt=maps=true --out=out src/app.sngl
 exists out/model.go
 
 # Named as reached from out/, where model.go lives.
@@ -24,14 +24,12 @@ exists out/../src/app.sngl
 ! grep '//line /' out/model.go
 
 # Sanity: without maps the directive is absent.
-sngl generate --platform=bubbletea --lang=go --opt=main=true --out=out2 src/app.sngl
+sngl generate --platform=bubbletea --opt=main=true --out=out2 src/app.sngl
 exists out2/model.go
 ! grep '//line ' out2/model.go
 
 -- app.sngl --
 import . "sngl:ui"
-
-output { go { bubbletea } }
 
 component main node {
     var count = 0
@@ -39,6 +37,6 @@ component main node {
     button(text="+", @click { count += 1 })
 }
 
-window {
+app {
     main
 }

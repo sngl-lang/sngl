@@ -22,8 +22,6 @@ import . "sngl:ui"
 import . "sngl:test"
 import md "sngl:ui/markup"
 
-output { none { html } }
-
 component main node {
     var show = true
 
@@ -48,7 +46,7 @@ func testBack(t Test, c main) {
     t.snapshot("back")
 }
 
-window {
+app {
     main
 }
 -- nosnap.sngl --
@@ -79,11 +77,11 @@ func testFlip(t Test, c main) {
     t.assert(!c.show)
 }
 
-window {
+app {
     main
 }
 -- testrun/gtk4/go/nosnap.sngl/main/1 --
-sha256:50c17f29263577aaa65668dd392a3fac
+sha256:035b44ea9726dd64f2a598ad7a1adc51
 {
   "results": [
     {

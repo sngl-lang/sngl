@@ -4,18 +4,14 @@ program rather than emit a page posting to nothing.
 
 declines: has a server-side handler (calls a non-js: import) but the build target
 
+targets html
+
 -- main.sngl --
 import strings "go:strings"
 import ui "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
 var s = "hi"
 
-ui.window {
+ui.app {
     ui.button(text=s, @click { s = strings.ToUpper(s) })
 }

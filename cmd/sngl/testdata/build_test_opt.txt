@@ -1,10 +1,10 @@
 # --opt test=true is accepted by both generate and build (emission deferred).
 
-sngl generate --lang=none --platform=html --out=out --opt test=true app.sngl
+sngl generate --platform=html --out=out --opt test=true app.sngl
 exists out/index.html
 
 [!exec:go] skip 'go toolchain required'
-sngl build --lang=go --platform=bubbletea --opt test=true --opt name=tapp bt.sngl
+sngl build --platform=bubbletea --opt test=true --opt name=tapp bt.sngl
 [toolchain] exists tapp
 
 -- app.sngl --
@@ -14,23 +14,21 @@ component main node {
     text(value="hi")
 }
 
-window {
+app {
     main
 }
 -- bt.sngl --
 import . "sngl:ui"
 
-output { go { bubbletea } }
-
 component main node {
     text(value="hi")
 }
 
-window {
+app {
     main
 }
 -- testrun/build/bubbletea/go/bt.sngl/1 --
-sha256:bac0335ed2df5b84d962d0db50addfe1
+sha256:14e9234959d065d7f2f22fbdd9345044
 {
   "stdout": "tapp"
 }

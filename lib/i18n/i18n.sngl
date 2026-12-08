@@ -10,7 +10,7 @@ func defaultLocale() string { return _defaultLocale() }
 // The active locale. Overridable per-subtree with `i18n.locale("xx-YY") { ... }`
 // and per-test with `t.setContext(i18n.locale, ...)`; the default is the
 // process startup locale.
-context #locale(defaultLocale())
+component var locale = defaultLocale()
 
 // --- Translation entry points ---
 

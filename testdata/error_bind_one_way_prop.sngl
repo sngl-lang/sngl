@@ -20,6 +20,6 @@ component main node {
     OneWay(:count=n) // ERROR(check) "one-way prop"
 }
 
-window {
+app {
     main
 }

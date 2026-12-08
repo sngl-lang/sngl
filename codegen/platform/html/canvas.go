@@ -35,8 +35,8 @@ type canvasSetup struct {
 	image bool
 }
 
-func newCanvasSetup(id string, n *ir.NodeInst, drawing *codegen.Canvas) canvasSetup {
-	return canvasSetup{id: id, node: n, drawName: drawing.Name, draw: drawing.Draw, w: n.CanvasPx("width"), h: n.CanvasPx("height"), scaling: canvasScalingMode(n), image: isImageDrawing(n)}
+func newCanvasSetup(pkg *ir.Package, id string, n *ir.NodeInst, drawing *codegen.Canvas) canvasSetup {
+	return canvasSetup{id: id, node: n, drawName: drawing.Name, draw: drawing.Draw, w: n.CanvasPx("width"), h: n.CanvasPx("height"), scaling: canvasScalingMode(pkg, n), image: isImageDrawing(pkg, n)}
 }
 
 // drawCall is the one way this platform draws a canvas: through the helper,
@@ -52,14 +52,14 @@ func (cs canvasSetup) drawCall() string {
 // into a scope that is emitted as code rather than as markup -- a component
 // factory, or a slot renderer. The element and the draw func are locals of
 // that scope there, so both are named rather than looked up.
-func canvasDrawStmt(m *canvasutil.Meta) ir.Stmt {
+func canvasDrawStmt(pkg *ir.Package, m *canvasutil.Meta) ir.Stmt {
 	num := func(v int) ir.Expr { return &ir.Literal{Type: ir.TypInt, Value: strconv.Itoa(v)} }
-	el := canvasElementRef(m)
-	draw := &ir.Ident{Name: m.DrawName, Type: drawFuncType(m)}
-	if isImageDrawing(m.Node) {
+	el := canvasElementRef(pkg, m)
+	draw := &ir.Ident{Name: m.DrawName, Type: drawFuncType(pkg, m)}
+	if isImageDrawing(pkg, m.Node) {
 		return &ir.CallStmt{Call: &ir.Call{
 			Type: ir.TypVoid,
-			Func: &ir.Func{Name: imageDrawHelper},
+			Func: ir.RefTo(&ir.Func{Name: imageDrawHelper}),
 			Args: []ir.CallArg{
 				{Value: el},
 				{Value: num(m.Width)},
@@ -70,7 +70,7 @@ func canvasDrawStmt(m *canvasutil.Meta) ir.Stmt {
 	}
 	return &ir.CallStmt{Call: &ir.Call{
 		Type: ir.TypVoid,
-		Func: &ir.Func{Name: "_snglCanvasDraw"},
+		Func: ir.RefTo(&ir.Func{Name: "_snglCanvasDraw"}),
 		Args: []ir.CallArg{
 			{Value: el},
 			{Value: num(m.Width)},
@@ -89,12 +89,12 @@ func (g *htmlGen) canvasInitLines(tr *htmlTranslator, jc *javascript.JsIRContext
 	var out []string
 	for _, m := range tr.canvasDraws {
 		g.usesLoweredCanvas = true
-		if isImageDrawing(m.Node) {
+		if isImageDrawing(g.pkg, m.Node) {
 			g.ctx.Helpers[imageDrawHelper] = true
 		}
-		stmts := []ir.Stmt{canvasDrawStmt(m)}
-		if m.Scaling != "" && !isImageDrawing(m.Node) {
-			stmts = append(stmts, canvasWatchStmt(m))
+		stmts := []ir.Stmt{canvasDrawStmt(g.pkg, m)}
+		if m.Scaling != "" && !isImageDrawing(g.pkg, m.Node) {
+			stmts = append(stmts, canvasWatchStmt(g.pkg, m))
 		}
 		for _, s := range stmts {
 			for _, ln := range jc.EvalStmt(s) {
@@ -107,13 +107,13 @@ func (g *htmlGen) canvasInitLines(tr *htmlTranslator, jc *javascript.JsIRContext
 
 // canvasWatchStmt re-runs the draw when the element's box changes, which is
 // what a scaled canvas needs: its backing store is sized from the box.
-func canvasWatchStmt(m *canvasutil.Meta) ir.Stmt {
+func canvasWatchStmt(pkg *ir.Package, m *canvasutil.Meta) ir.Stmt {
 	return &ir.CallStmt{Call: &ir.Call{
 		Type: ir.TypVoid,
-		Func: &ir.Func{Name: "_snglCanvasWatch"},
+		Func: ir.RefTo(&ir.Func{Name: "_snglCanvasWatch"}),
 		Args: []ir.CallArg{
-			{Value: canvasElementRef(m)},
-			{Value: &ir.Lambda{Type: voidFuncType(), Func: &ir.Func{Return: ir.TypVoid, Block: []ir.Stmt{canvasDrawStmt(m)}}}},
+			{Value: canvasElementRef(pkg, m)},
+			{Value: &ir.Lambda{Type: voidFuncType(), Func: &ir.Func{Return: ir.TypVoid, Block: []ir.Stmt{canvasDrawStmt(pkg, m)}}}},
 		},
 	}}
 }
@@ -190,21 +190,21 @@ function _snglCanvasWatch(el,redraw){
 
 // canvasElementRef is the element a canvas, or a drawn image source, is: a
 // `<canvas>`, or the `<img>` the drawing's picture is handed to.
-func canvasElementRef(m *canvasutil.Meta) *ir.Ident {
-	if isImageDrawing(m.Node) {
+func canvasElementRef(pkg *ir.Package, m *canvasutil.Meta) *ir.Ident {
+	if isImageDrawing(pkg, m.Node) {
 		return &ir.Ident{Name: m.ID, Type: ir.NativeNamed("HTMLImageElement")}
 	}
 	return &ir.Ident{Name: m.ID, Type: ir.NativeNamed("HTMLCanvasElement")}
 }
 
 // drawCtxType is the context a canvas's draw func is handed.
-func drawCtxType(draw []ir.Stmt) *ir.Type {
-	return canvasutil.CtxType(draw, ir.NativeNamed("CanvasRenderingContext2D"))
+func drawCtxType(pkg *ir.Package, draw []ir.Stmt) *ir.Type {
+	return canvasutil.CtxType(pkg, draw, ir.NativeNamed("CanvasRenderingContext2D"))
 }
 
 // drawFuncType is a canvas's draw func: it takes the context and paints.
-func drawFuncType(m *canvasutil.Meta) *ir.Type {
-	return &ir.Type{Kind: ir.TypeFunc, Sig: &ir.FuncSig{Params: []*ir.Param{{Name: "ctx", Type: drawCtxType(m.Draw)}}, Return: ir.TypVoid}}
+func drawFuncType(pkg *ir.Package, m *canvasutil.Meta) *ir.Type {
+	return &ir.Type{Kind: ir.TypeFunc, Sig: &ir.FuncSig{Params: []*ir.Param{{Name: "ctx", Type: drawCtxType(pkg, m.Draw)}}, Return: ir.TypVoid}}
 }
 
 // voidFuncType is func(), a callback handed nothing that returns nothing.

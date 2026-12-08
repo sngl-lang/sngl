@@ -20,15 +20,11 @@ nothing about how either is spelled -- the denies below included.
 deny out/none/html/index.html `[^.]\barc\(` -- a bare arc() is a call to a global nobody declared
 deny out/none/html/index.html `arc\(c,` -- the receiver belongs before the dot, not in the arguments
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import js "sngl:language/js"
-
-output {
-    none {
-        html
-    }
-}
 
 #[js.native("CanvasRenderingContext2D")]
 struct Ctx {}
@@ -54,7 +50,7 @@ component main() ui.node {
     })
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- out/none/html/index.html --

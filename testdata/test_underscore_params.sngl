@@ -19,6 +19,6 @@ func testMixedUnderscoreAndNamed(t Test, c main) {
     t.assert(c.offset(10, 5) == 15)
 }
 
-window {
+app {
     main
 }

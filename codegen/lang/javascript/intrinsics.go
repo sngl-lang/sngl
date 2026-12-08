@@ -31,7 +31,7 @@ func init() {
 	// All JS emissions below are language builtins (String/Array methods,
 	// the global Math object), so none declare imports.
 	reg := func(id string, fn func(a []string) string) {
-		codegen.RegisterIntrinsic(langJS, id, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+		codegen.RegisterIntrinsic(langJS, id, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 			a := make([]string, len(args))
 			for i, e := range args {
 				a[i] = tr(e)
@@ -287,7 +287,7 @@ func init() {
 // regVariadicMinMax emits Math.min and Math.max with a literal rest written
 // out, and any other spread into the call.
 func regVariadicMinMax(id, fn string) {
-	codegen.RegisterIntrinsic(langJS, id, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langJS, id, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if parts, ok := codegen.VariadicArgs(args, tr); ok {
 			return fn + "(" + strings.Join(parts, ", ") + ")", nil
 		}

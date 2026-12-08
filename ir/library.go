@@ -69,7 +69,7 @@ func (b *Builtins) RegisterStruct(sd *StructDef) {
 func (b *Builtins) ListOf(elem *Type) *Type {
 	t := &Type{Kind: TypeList, Elems: []*Type{elem}}
 	if sd := b.list.Load(); sd != nil {
-		t.Decl = sd
+		t.Decl = SymRef(sd)
 	}
 	return t
 }
@@ -79,7 +79,7 @@ func (b *Builtins) ListOf(elem *Type) *Type {
 func (b *Builtins) MapOf(k, v *Type) *Type {
 	t := &Type{Kind: TypeMap, Elems: []*Type{k, v}}
 	if sd := b.mapDecl.Load(); sd != nil {
-		t.Decl = sd
+		t.Decl = SymRef(sd)
 	}
 	return t
 }
@@ -94,14 +94,14 @@ func (b *Builtins) RegisterApplication(c *Component) {
 // with no library loaded has no application to name.
 func (b *Builtins) ApplicationType() *Type {
 	if c := b.application.Load(); c != nil {
-		return &Type{Kind: TypeComponent, Decl: c}
+		return &Type{Kind: TypeComponent, Decl: SymRef(c)}
 	}
 	return nil
 }
 
 // RegisterDuration records sngl:time's duration unit.
 func (b *Builtins) RegisterDuration(t *Type) {
-	if d, ok := t.Decl.(*UnitDef); ok {
+	if d, ok := t.Decl.Raw.(*UnitDef); ok {
 		d.mustWrite("registering " + d.Name)
 	}
 	b.duration.Store(t)

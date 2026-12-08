@@ -3,6 +3,8 @@ package fyne
 import "testing"
 
 const windowKeySrc = `
+import go "sngl:language/go"
+import fyne "sngl:platform/fyne"
 import ui "sngl:ui"
 
 var heard = ""
@@ -10,15 +12,23 @@ var stopping = false
 var presses = 0
 var skips = 0
 
-ui.window #main(title="Keys", @key(e, stop) {
-    heard = heard + "[" + e.key + (e.ctrl ? "^" : "") + (e.editing ? ":e" : "") + "]"
-    if stopping || e.key == "x" || e.ctrl {
-        stop()
+component shell ui.surface {
+    ui.window #main(title="Keys", @key(e, stop) {
+        heard = heard + "[" + e.key + (e.ctrl ? "^" : "") + (e.editing ? ":e" : "") + "]"
+        if stopping || e.key == "x" || e.ctrl {
+            stop()
+        }
+    }) {
+        ui.input #field()
+        ui.button #skip(text="skip", focusable=false, @click { skips += 1 })
+        ui.button #next(text="next", @click { presses += 1 })
     }
-}) {
-    ui.input #field()
-    ui.button #skip(text="skip", focusable=false, @click { skips += 1 })
-    ui.button #next(text="next", @click { presses += 1 })
+}
+
+go.library #lib(package="ui") {
+    fyne.app {
+        shell
+    }
 }
 `
 

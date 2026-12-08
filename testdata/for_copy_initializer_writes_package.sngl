@@ -71,6 +71,6 @@ func testEachPopulationOpensOnce(t test.Test, c populated) {
     t.assert(opened == 2)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     rows
 }

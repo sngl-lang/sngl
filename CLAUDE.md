@@ -33,7 +33,7 @@ spec instead.
 - `design/architecture.md` — codegen registry and models, how each platform translates a `ui.Style`, per-platform details, `ir`/`checker`/`optimize`/`lower` packages and the always-on passes, runtime `pkg/` packages, AST
 - `design/stdlib.md` — `lib/` tiers and what each package holds, package docs, library loading/caching/freezing, clones, target nodes and reserved names, `#[builtin]`, marks, scalars, macros, i18n; `sngl:http` and `sngl:json`; `sngl:sql`; `sngl:store/settings` and `sngl:store/secret`
 - `design/families.md` — families, data components and records, generated families (`gen.emit`), family inference and membership, `#[family.crosses]`, boundaries and raises
-- `design/windows.md` — `root`, windows, prop reads through an `#id`, self-reference and declarative cycles, view-block state, root components, `output` and `@run`, how each platform shows windows, unavailable targets
+- `design/windows.md` — `root`, artifacts and hosts, `ui.app`, windows, prop reads through an `#id`, self-reference and declarative cycles, view-block state, surface components, build options and `@run`, how each platform shows windows, unavailable targets
 - `design/slots.md` — slot types and counts, spreads and variadics, rest slots, entries, fallbacks, `.empty`, slots in runtime instances, populations
 - `design/nodes.md` — `#[intrinsic]` and native marks, `go.chan`/`go.select`, element refs and presence, event parameters, handles and prop writes, `#[foreign]`, pure funcs
 - `design/instances.md` — body-scoped declarations, `__instN`, override bodies and helpers, runtime instances, render slots, unbound two-way props, bubbletea state/focus, nested funcs
@@ -61,14 +61,24 @@ paragraph here per change: this file is loaded into every session.
   component a target package declares must be const; an override need not be.
 - **Built-ins are declared, not hardcoded.** The compiler finds a built-in by
   its `#[builtin("kind")]` mark, never by name, so every one is shadowable.
-- **Every phase after the check works on a copy** (`ir.ClonePackage`); the
-  checked package and the library are shared and frozen, and writing one
-  panics.
+- **Every phase after the check works on a build** (`ir.BuildOf`), a view
+  that owns what its target reaches; the checked package and the library are
+  shared and never written. A declaration found by name (a scope lookup) is
+  the checked one: resolve it with `ir.Of` before reading its body or
+  writing it.
+- **A reference to a declaration is an `ir.Ref`, read as `ref.In(pkg)`**
+  under the build's package, or `ref.In(scope)` in a scoped walk's callback.
+  `Type.Decl` is one, and an `ir` helper that returns a declaration takes
+  the view first (`ir.PayloadEnum(pkg, t)`). `ref.Raw` is for the checker,
+  the `ir` package and the interpreter; anywhere else it is counted
+  (`TestRawReferenceReadsOnlyFall`) and the count only falls.
 - **An AST is immutable once parsed.**
 - **A capability not written is not held**: a target that says nothing in
   `#[gen.can]` gets every lowering pass.
 - **A walk over a view asks `ir.ViewBlocks`; a walk over everything is
-  `ir.Walk`.** Never hand-write a switch over statement kinds.
+  `ir.Walk`.** Never hand-write a switch over statement kinds. A walk that
+  needs what a provider, slot or test override binds asks the scoped walk
+  (`ir.WalkScoped`, `ir.RewriteScoped`), never tracks it itself.
 - **Write the qualified form of an import** (`ui.text`, `#[marks.builtin]`);
   dot imports are legal but the repository does not use them.
 - **A nil `*trust.Policy` refuses everything.**
@@ -97,6 +107,11 @@ go tool docsgen                # build docs site to _site/
 purely mechanical reasons — `go fix` rewriting a loop, `mdox fmt` reformatting a
 paragraph — because neither is visible until CI says so. It checks staged files
 only and takes about a second. Install it with `git config core.hooksPath githooks`; `git commit --no-verify` skips it.
+
+`verify` runs `go tool deadcode -test` and fails on a function nothing reaches.
+Delete it, or, when generated code, a `go:` import or another `GOOS` calls it,
+name the package or the function in `internal/cmd/verify/deadcode.go` with how.
+CI skips the step (it needs about 5GB), so run `verify` locally before pushing.
 
 `mdox fmt --check` covers every markdown file `verify` finds, a scratch note at
 the repository root included, so run `go tool mdox fmt --soft-wraps <file>` on
@@ -138,7 +153,7 @@ SNGL is a UI language that compiles to multiple platforms. The pipeline:
   interpreter in `TestRunFixtures`, `SKIP(codegen)` fixtures included.
 - `testdata/*.txtar` — codegen goldens (`go test . -run TestGolden -update`).
   Assert generated code with a golden, and absence with a `deny` line, never a
-  grep.
+  grep. An archive that does not check lists its errors in `error` lines.
 - `cmd/sngl/testdata/*.txt` — CLI script tests, including anything that runs
   generated code.
 - Toolchain, browser and gtk4 runs are recorded, in the goldens, the scripts
@@ -172,8 +187,8 @@ and format runs without error. Assert a compiler property with a golden or a
 ```bash
 sngl dump --stage parsed  [file|dir]                              # after parse + merge
 sngl dump --stage checked [file|dir]                              # after type check
-sngl dump --stage optimized --lang js --platform html [file|dir]  # after optimization
-sngl dump --stage analysis --lang js --platform html [file|dir]   # CommonAnalysis as JSON
+sngl dump --stage optimized --platform html [file|dir]  # after optimization
+sngl dump --stage analysis --target web [file|dir]   # CommonAnalysis as JSON, of the root `#web`
 sngl dump --stage lowered --after none [file|dir]                 # pre-lower IR
 ```
 

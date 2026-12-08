@@ -10,13 +10,13 @@
 #
 # html keeps each level's handler in the level, so the same program builds.
 
-! sngl generate --lang go --platform bubbletea --out out handler.sngl
+! sngl generate --platform bubbletea --out out handler.sngl
 stderr 'handler.sngl:25:59: a focusable node in the "label" content handed to "frame" reads the slot argument "d"'
 
-! sngl generate --lang go --platform bubbletea --out out2 branch.sngl
+! sngl generate --platform bubbletea --out out2 branch.sngl
 stderr 'branch.sngl:25:24: a focusable node in the "label" content handed to "frame" reads the slot argument "d"'
 
-sngl generate --lang go --platform bubbletea --out out3 prop.sngl
+sngl generate --platform bubbletea --out out3 prop.sngl
 sngl generate --platform html --out out4 handler.sngl
 
 # A focusable node in the recursion's own body is further still: Tab and
@@ -24,7 +24,7 @@ sngl generate --platform html --out out4 handler.sngl
 # declared nowhere and the Model did not compile (`undefined: __focusID`).
 # The button is the platform's primitive by then, so the position is the
 # declaration's.
-! sngl generate --lang go --platform bubbletea --out out5 own.sngl
+! sngl generate --platform bubbletea --out out5 own.sngl
 stderr 'own.sngl:5:1: the recursive component "frame" renders a focusable node in its own body'
 sngl generate --platform html --out out6 own.sngl
 
@@ -47,7 +47,7 @@ component frame(n int, label list[component(depth int) node]) node {
 var hits = 0
 var xs = [1, 2]
 
-window {
+app {
     vbox {
         text(value="hits {hits}")
         for var x = xs {
@@ -78,7 +78,7 @@ component frame(n int, label list[component(depth int) node]) node {
 var hits = 0
 var xs = [1, 2]
 
-window {
+app {
     vbox {
         text(value="hits {hits}")
         for var x = xs {
@@ -111,7 +111,7 @@ component frame(n int, label list[component(depth int) node]) node {
 var hits = 0
 var xs = [1, 2]
 
-window {
+app {
     vbox {
         text(value="hits {hits}")
         for var x = xs {
@@ -137,7 +137,7 @@ component frame(n int) node {
     }
 }
 
-window {
+app {
     var depth = 2
 
     vbox {

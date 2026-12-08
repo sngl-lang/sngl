@@ -1,0 +1,37 @@
+# android calls an imported Go package through a gomobile library, which holds
+# the program's funcs that take and return what gomobile binds. A call made
+# anywhere else -- a handler is Kotlin -- has no Go to be written in, and was a
+# bare `ToUpper(s)` in MainScreen.kt that named nothing.
+! sngl generate --platform android -o out handler.sngl
+stderr 'handler.sngl:7:13: ToUpper is go:strings.s, which android calls through a Go library: call it from a func of the program.s'
+! exists out
+
+# A canvas is drawn by Compose, which the library is not.
+! sngl generate --platform android -o out canvas.sngl
+stderr 'a program that imports a Go package has its functions in a Go library: drop the import or the canvas'
+
+-- handler.sngl --
+import strings "go:strings"
+import ui "sngl:ui"
+
+ui.app {
+    var s = "a"
+    ui.button(text=s, @click {
+        s = strings.ToUpper(s)
+    })
+}
+-- canvas.sngl --
+import strings "go:strings"
+import ui "sngl:ui"
+import draw "sngl:ui/draw"
+
+func shout(s string) string {
+    return strings.ToUpper(s)
+}
+
+ui.app {
+    ui.text(value=shout("a"))
+    draw.canvas(width=40px, height=20px) {
+        draw.rect(x=0.0, y=0.0, w=8.0, h=4.0, style=draw.Style{fill=color{r=255}})
+    }
+}

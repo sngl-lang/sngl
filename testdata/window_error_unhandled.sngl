@@ -7,7 +7,7 @@
 import . "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var after = false
 
     ui.window {
@@ -18,7 +18,7 @@ component app root {
     }
 }
 
-component handled root {
+component handled ui.surface {
     var caught = ""
     var after = false
 
@@ -31,10 +31,6 @@ component handled root {
         })
     }
 }
-
-app()
-
-handled()
 
 func testRaiseInWindowIsCaught(t Test, c app) {
     c.go.click()

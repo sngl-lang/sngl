@@ -18,14 +18,11 @@ that is not taken; the vertical one is generate_android_radio_bind_vertical.txta
 
 deny out/kotlin/android/MainScreen.kt `newValue ->` -- the injected callback takes no parameter; the clicked value comes from the loop variable, and a parameter here would not compile against Compose's `() -> Unit`
 deny out/kotlin/android/MainScreen.kt `onClick = \{\}` -- no RadioButton is left with an empty callback, which is what the write-back landing in the other branch looks like
+
+targets android
+
 -- horizontal.sngl --
 import . "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 component main node {
     var pick string = "a"
@@ -36,7 +33,7 @@ component main node {
     text(value=pick)
 }
 
-window {
+app {
     main
 }
 -- out/kotlin/android/MainScreen.kt --
@@ -85,6 +82,7 @@ fun MainScreen() {
         if ((v != pick__inst0)) {
         	pick__inst0 = v
         }
+        __after_sngl_platform_android_pickValue__inst0()
     }
 
     if (visible__inst0) {
@@ -110,5 +108,9 @@ fun MainScreen() {
         }
     }
 }
+
+fun __after_sngl_platform_android_pickValue__inst0() {
+    return
+}
 -- run/kotlin/android --
-pass sha256:ba5d32987df6c0da3e9c8fdd0b710af5
+pass sha256:bd59eb54577c14a311296a3c5f75e0ea

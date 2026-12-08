@@ -20,7 +20,7 @@ import (
 
 // i18nIntrinsic renders a call of sngl:i18n, and reports whether n was one.
 func (c *Context) i18nIntrinsic(n *ir.Call) (string, bool) {
-	id, ok := strings.CutPrefix(n.Func.Intrinsic, "i18n.")
+	id, ok := strings.CutPrefix(n.Func.In(c.Ctx.Pkg).Intrinsic, "i18n.")
 	if !ok {
 		return "", false
 	}
@@ -96,11 +96,11 @@ func (c *Context) i18nStyle(n *ir.Call, name, otherwise string) string {
 	if t := a.ExprType(); t != nil && t.Kind == ir.TypeString {
 		return "(" + c.EvalExpr(a) + ").ptr"
 	}
-	for _, p := range n.Func.Params {
+	for _, p := range n.Func.In(c.Ctx.Pkg).Params {
 		if p.Name != name || p.Type == nil {
 			continue
 		}
-		if ed, ok := p.Type.Decl.(*ir.EnumDef); ok {
+		if ed, ok := p.Type.Decl.In(c.Ctx.Pkg).(*ir.EnumDef); ok {
 			return c.memberNames(ed) + "[" + c.EvalExpr(a) + "]"
 		}
 	}
@@ -123,15 +123,15 @@ func (c *Context) memberNames(ed *ir.EnumDef) string {
 func (c *Context) i18nTemplate(n *ir.Call, op, locale, key, tmpl string) string {
 	a := n.ArgFor("args")
 	if a == nil {
-		return c.fail("i18n.%s without its args", strings.TrimPrefix(n.Func.Intrinsic, "i18n."))
+		return c.fail("i18n.%s without its args", strings.TrimPrefix(n.Func.In(c.Ctx.Pkg).Intrinsic, "i18n."))
 	}
 	t := a.ExprType()
-	sd, _ := t.Decl.(*ir.StructDef)
+	sd, _ := t.Decl.In(c.Ctx.Pkg).(*ir.StructDef)
 	if sd == nil {
 		return c.fail("i18n's arguments of %s", t)
 	}
 	ct := c.typeName(t)
-	name := "sngl_i18n_" + op + "_" + typeToken(t)
+	name := "sngl_i18n_" + op + "_" + typeToken(c.Ctx.Pkg, t)
 	params, call := "sngl_string locale, sngl_string key, sngl_string tmpl, "+ct+" v", "locale, key, tmpl"
 	if op == "format" {
 		params, call = "sngl_string locale, sngl_string tmpl, "+ct+" v", "locale, tmpl"
@@ -184,8 +184,8 @@ func (c *Context) i18nArg(t *ir.Type, v, to, tab string) string {
 		return fmt.Sprintf("%s%s.text = sngl_float_format((double)(%s));\n%s%s.kind = SNGL_I18N_FLOAT;\n%s%s.f = (double)(%s);\n%s%s.i = sngl_float_int((double)(%s));\n", tab, to, v, tab, to, tab, to, v, tab, to, v)
 	case t.Kind == ir.TypeBool:
 		return fmt.Sprintf("%s%s.text = sngl_bool_format(%s);\n", tab, to, v)
-	case t.Kind == ir.TypeEnum && ir.PayloadEnum(t) == nil:
-		if ed, ok := t.Decl.(*ir.EnumDef); ok {
+	case t.Kind == ir.TypeEnum && ir.PayloadEnum(c.Ctx.Pkg, t) == nil:
+		if ed, ok := t.Decl.In(c.Ctx.Pkg).(*ir.EnumDef); ok {
 			return fmt.Sprintf("%s%s.text = sngl_string_copy(%s[%s]);\n", tab, to, c.memberNames(ed), v)
 		}
 	}
@@ -205,7 +205,7 @@ func (c *Context) i18nPlural(n *ir.Call, locale, count string, ordinal bool) str
 		return c.fail("an i18n plural's forms of %s", t)
 	}
 	mt := c.typeName(t)
-	name := "sngl_i18n_plural_" + typeToken(t)
+	name := "sngl_i18n_plural_" + typeToken(c.Ctx.Pkg, t)
 	c.file.helper(name, fmt.Sprintf(`static sngl_string %s(sngl_string locale, int64_t count, %s m, bool ordinal) {
 	int64_t *ns = sngl_alloc(sizeof(int64_t) * (size_t)(m.len + 1));
 	bool *exact = sngl_alloc(sizeof(bool) * (size_t)(m.len + 1));

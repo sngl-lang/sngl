@@ -3,7 +3,7 @@
 // and the lowering panicked with no family to place it in.
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.ui.vbox { // ERROR(check) "ui.ui.vbox names no component"
         ui.text("x")
     }

@@ -61,7 +61,12 @@ func emitFamilies(pkg *ir.Package, t Target, o Options) (map[string][]byte, erro
 		e.reached[comp] = true
 	}
 	for _, comp := range pkg.Components {
-		if comp != nil && ir.IsRootFamily(comp.Family) && !comp.IsFamily() {
+		// A host stands where a root member does: in a component declared
+		// `root`, or in a surface component beside its windows.
+		if comp == nil || comp.IsFamily() {
+			continue
+		}
+		if f := comp.Family.In(pkg); ir.IsRootFamily(f) || ir.IsSurfaceFamily(f) {
 			comp.Stmts = e.stmts(comp.Stmts, comp, nil)
 		}
 	}
@@ -104,7 +109,7 @@ func (e *familyEmission) stmts(stmts []ir.Stmt, owner *ir.Component, conds []con
 			kept = append(kept, st)
 			continue
 		case *ir.NodeInst:
-			if family := emittedFamilyOf(n); family != nil {
+			if family := emittedFamilyOf(e.pkg, n); family != nil {
 				if repl, ok := e.host(n, family, owner, conds); ok && repl != nil {
 					kept = append(kept, repl)
 				}
@@ -134,7 +139,7 @@ type condFrame struct {
 // host answers one host: the statement standing in its place, if any, and
 // whether it was answered (an error is recorded and the host dropped).
 func (e *familyEmission) host(ni *ir.NodeInst, family *ir.Component, owner *ir.Component, conds []condFrame) (ir.Stmt, bool) {
-	emit, err := familyEmitter(ni, family, e.t)
+	emit, err := familyEmitter(e.pkg, ni, family, e.t)
 	if err != nil {
 		e.errs = append(e.errs, err)
 		return nil, false
@@ -162,19 +167,19 @@ func (e *familyEmission) host(ni *ir.NodeInst, family *ir.Component, owner *ir.C
 	// be known then.
 	for _, c := range conds {
 		if c.runtime {
-			e.errs = append(e.errs, posErr(nodePos(ni), "%s writes its file at build time, and a boundary's fallback is rendered only once a raise reaches it", ni.Component.Name))
+			e.errs = append(e.errs, posErr(nodePos(ni), "%s writes its file at build time, and a boundary's fallback is rendered only once a raise reaches it", ni.Component.In(e.pkg).Name))
 			return nil, false
 		}
 		v, err := buildValue(e.env, c.cond, nodePos(ni))
 		if err != nil {
-			e.errs = append(e.errs, posErr(nodePos(ni), "%s writes its file at build time, so the `if` it is written under has to be decided then, and it reads state the program changes as it runs", ni.Component.Name))
+			e.errs = append(e.errs, posErr(nodePos(ni), "%s writes its file at build time, so the `if` it is written under has to be decided then, and it reads state the program changes as it runs", ni.Component.In(e.pkg).Name))
 			return nil, false
 		}
 		if b, _ := v.(bool); b == c.neg {
 			return nil, true
 		}
 	}
-	h, err := walkHost(e.env, ni, family, emit, e.t)
+	h, err := walkHost(e.pkg, e.env, ni, family, emit, e.t)
 	if err != nil {
 		e.errs = append(e.errs, err)
 		return nil, false
@@ -185,7 +190,7 @@ func (e *familyEmission) host(ni *ir.NodeInst, family *ir.Component, owner *ir.C
 	} else {
 		var name string
 		var data []byte
-		name, data, err = runTemplates(e.env, h, e.t)
+		name, data, err = runTemplates(e.pkg, e.env, h, e.t)
 		written[name] = data
 	}
 	if err != nil {
@@ -197,7 +202,7 @@ func (e *familyEmission) host(ni *ir.NodeInst, family *ir.Component, owner *ir.C
 	}
 	for name, data := range written {
 		if _, dup := e.files[name]; dup {
-			e.errs = append(e.errs, posErr(nodePos(ni), "%s writes %s, which another %s in this program already writes", ni.Component.Name, name, ni.Component.Name))
+			e.errs = append(e.errs, posErr(nodePos(ni), "%s writes %s, which another %s in this program already writes", ni.Component.In(e.pkg).Name, name, ni.Component.In(e.pkg).Name))
 			return nil, false
 		}
 		e.files[name] = data
@@ -238,7 +243,7 @@ func (e *familyEmission) memberValues(h *emittedHost, nodes []emittedNode) ([]pl
 	out := make([]plugin.Member, 0, len(nodes))
 	for _, n := range nodes {
 		body, ok := override(n.comp, e.t)
-		node := soleGenNode(body.Body, ir.BuiltinGenNode)
+		node := soleGenNode(e.pkg, body.Body, ir.BuiltinGenNode)
 		if !ok || node == nil {
 			return nil, posErr(n.at, "the %s family emits for %s, and %s says nothing about what it writes: give it an override whose body is a gen.node",
 				h.family.Name, describe(e.t), n.comp.Name)
@@ -261,11 +266,11 @@ func (e *familyEmission) memberValues(h *emittedHost, nodes []emittedNode) ([]pl
 
 // emittedFamilyOf is the family that generates this node, when it is a host
 // of one.
-func emittedFamilyOf(ni *ir.NodeInst) *ir.Component {
+func emittedFamilyOf(pkg *ir.Package, ni *ir.NodeInst) *ir.Component {
 	if ni == nil {
 		return nil
 	}
-	return ir.EmittedFamily(ni.Component)
+	return ir.EmittedFamily(pkg, ni.Component.In(pkg))
 }
 
 // refuseNestedHosts reports a host the walk does not reach: under a `for`, or
@@ -279,8 +284,8 @@ func refuseNestedHosts(pkg *ir.Package) error {
 	var errs []error
 	for _, owner := range ir.Owners(pkg) {
 		ir.Walk(owner.Stmts(), func(n ir.Node) error { //nolint:errcheck // the visit never fails
-			if ni, ok := n.(*ir.NodeInst); ok && emittedFamilyOf(ni) != nil {
-				errs = append(errs, posErr(nodePos(ni), "%s is generated by its family's emitter, which reads it where a root member stands -- at the root of a file, under an `if` there, or in a component whose family is root -- and not under a `for`", ni.Component.Name))
+			if ni, ok := n.(*ir.NodeInst); ok && emittedFamilyOf(pkg, ni) != nil {
+				errs = append(errs, posErr(nodePos(ni), "%s is generated by its family's emitter, which reads it where a root member stands -- at the root of a file, under an `if` there, or in a component whose family is root -- and not under a `for`", ni.Component.In(pkg).Name))
 			}
 			return nil
 		})
@@ -296,36 +301,36 @@ func override(comp *ir.Component, t Target) (ir.Override, bool) {
 
 // soleGenNode is the one statement of an emitter override body, when it is a
 // node of the given kind.
-func soleGenNode(b ir.Body, kind ir.BuiltinKind) *ir.NodeInst {
+func soleGenNode(pkg *ir.Package, b ir.Body, kind ir.BuiltinKind) *ir.NodeInst {
 	if len(b.Stmts) != 1 {
 		return nil
 	}
 	ni, ok := b.Stmts[0].(*ir.NodeInst)
-	if !ok || ni.Component == nil || ni.Component.Builtin != kind {
+	if !ok || ni.Component.In(pkg) == nil || ni.Component.In(pkg).Builtin != kind {
 		return nil
 	}
 	return ni
 }
 
 // familyEmitter is the gen.emit the family's override for t is.
-func familyEmitter(host *ir.NodeInst, family *ir.Component, t Target) (*ir.NodeInst, error) {
+func familyEmitter(pkg *ir.Package, host *ir.NodeInst, family *ir.Component, t Target) (*ir.NodeInst, error) {
 	body, ok := override(family, t)
 	if !ok {
 		return nil, &ir.TargetDeclined{Target: t.Platform, Msg: posErr(nodePos(host), "%s is generated by the %s family's emitter, which has no override for %s",
-			host.Component.Name, family.Name, describe(t)).Error()}
+			host.Component.In(pkg).Name, family.Name, describe(t)).Error()}
 	}
-	emit := soleGenNode(body.Body, ir.BuiltinGenEmit)
+	emit := soleGenNode(pkg, body.Body, ir.BuiltinGenEmit)
 	if emit == nil {
 		return nil, posErr(family.AST.Pos, "the %s family's override for %s is a gen.emit and nothing else", family.Name, describe(t))
 	}
 	return emit, nil
 }
 
-func walkHost(env *interp.Env, host *ir.NodeInst, family *ir.Component, emit *ir.NodeInst, t Target) (*emittedHost, error) {
+func walkHost(pkg *ir.Package, env *interp.Env, host *ir.NodeInst, family *ir.Component, emit *ir.NodeInst, t Target) (*emittedHost, error) {
 	if len(host.Slots) > 0 {
-		return nil, posErr(nodePos(host), "%s's members are written as its children", host.Component.Name)
+		return nil, posErr(nodePos(host), "%s's members are written as its children", host.Component.In(env.Pkg).Name)
 	}
-	w := &walker{env: env, t: t}
+	w := &walker{pkg: pkg, env: env, t: t}
 	members, err := w.walkMembers(host.Children)
 	if err != nil {
 		return nil, err
@@ -337,6 +342,9 @@ func walkHost(env *interp.Env, host *ir.NodeInst, family *ir.Component, emit *ir
 // composed member it is inside was written with, innermost last, which is what
 // an insertion of that member's rest slot walks.
 type walker struct {
+	// pkg is the package being built, which references are read under.
+	pkg *ir.Package
+
 	env   *interp.Env
 	t     Target
 	slots [][]ir.Stmt
@@ -437,7 +445,7 @@ func (w *walker) walkFor(s *ir.For) ([]emittedNode, error) {
 // neither has nothing to write, which is refused rather than left out.
 func (w *walker) walkMember(ni *ir.NodeInst) ([]emittedNode, error) {
 	at := nodePos(ni)
-	comp := ni.Component
+	comp := ni.Component.In(w.pkg)
 	if len(ni.Handlers) > 0 || len(ni.Slots) > 0 {
 		return nil, posErr(at, "%s is written into a file at build time, which has nothing to handle an event or fill a slot", comp.Name)
 	}
@@ -459,7 +467,7 @@ func (w *walker) walkMember(ni *ir.NodeInst) ([]emittedNode, error) {
 		props[p] = v
 	}
 	body, ok := override(comp, w.t)
-	if ok && soleGenNode(body.Body, ir.BuiltinGenNode) != nil {
+	if ok && soleGenNode(w.pkg, body.Body, ir.BuiltinGenNode) != nil {
 		children, err := w.walkMembers(ni.Children)
 		if err != nil {
 			return nil, err
@@ -468,7 +476,7 @@ func (w *walker) walkMember(ni *ir.NodeInst) ([]emittedNode, error) {
 	}
 	if comp.Bodyless {
 		return nil, posErr(at, "the %s family emits for %s, and %s says nothing about what it writes: give it an override whose body is a gen.node, or a body of its own",
-			comp.Family.Name, describe(w.t), comp.Name)
+			comp.Family.In(w.pkg).Name, describe(w.t), comp.Name)
 	}
 	for p, v := range props {
 		w.env.Set(p.Sym, v)
@@ -500,7 +508,7 @@ func buildValue(env *interp.Env, e ir.Expr, at ast.Pos) (any, error) {
 	var state *ir.Ident
 	ir.Walk(e, func(n ir.Node) error { //nolint:errcheck // the visit never fails
 		if id, ok := n.(*ir.Ident); ok && state == nil {
-			if v, ok := id.Sym.(*ir.Var); ok && !v.IsConst {
+			if v, ok := id.Sym.In(env.Pkg).(*ir.Var); ok && !v.IsConst {
 				state = id
 			}
 		}
@@ -522,7 +530,7 @@ func buildValue(env *interp.Env, e ir.Expr, at ast.Pos) (any, error) {
 // runTemplates is the emitter every family has today: the family override's
 // gen.emit brackets what each member's gen.node writes, in the order the walk
 // reached them, with a member's props bound where its templates are read.
-func runTemplates(env *interp.Env, h *emittedHost, t Target) (string, []byte, error) {
+func runTemplates(pkg *ir.Package, env *interp.Env, h *emittedHost, t Target) (string, []byte, error) {
 	file, err := templateArg(env, h.emit, ir.GenEmitFile)
 	if err != nil {
 		return "", nil, err
@@ -540,7 +548,7 @@ func runTemplates(env *interp.Env, h *emittedHost, t Target) (string, []byte, er
 	write = func(nodes []emittedNode) error {
 		for _, n := range nodes {
 			body, ok := override(n.comp, t)
-			node := soleGenNode(body.Body, ir.BuiltinGenNode)
+			node := soleGenNode(pkg, body.Body, ir.BuiltinGenNode)
 			if !ok || node == nil {
 				return posErr(n.at, "the %s family emits for %s, and %s says nothing about what it writes: give it an override whose body is a gen.node",
 					h.family.Name, describe(t), n.comp.Name)
@@ -588,7 +596,7 @@ func templateArg(env *interp.Env, ni *ir.NodeInst, name string) (string, error) 
 func nodeArg(env *interp.Env, ni *ir.NodeInst, name string) (any, error) {
 	e := argNamed(ni.Props, name)
 	if e == nil {
-		for _, p := range ni.Component.Props {
+		for _, p := range ni.Component.In(env.Pkg).Props {
 			if p.Name == name && p.Default != nil {
 				e = p.Default
 			}
@@ -650,10 +658,10 @@ func reachedComponents(pkg *ir.Package) []*ir.Component {
 	var scan func([]ir.Stmt)
 	scan = func(stmts []ir.Stmt) {
 		_ = ir.WalkStmts(stmts, func(s ir.Stmt) error {
-			if n, ok := s.(*ir.NodeInst); ok && n.Component != nil && !seen[n.Component] {
-				seen[n.Component] = true
-				out = append(out, n.Component)
-				scan(n.Component.Stmts)
+			if n, ok := s.(*ir.NodeInst); ok && n.Component.In(pkg) != nil && !seen[n.Component.In(pkg)] {
+				seen[n.Component.In(pkg)] = true
+				out = append(out, n.Component.In(pkg))
+				scan(n.Component.In(pkg).Stmts)
 			}
 			return nil
 		})

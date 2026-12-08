@@ -7,5 +7,5 @@ import "sngl:i18n"
 var n = 5
 var bad = $"{n, plural, frobble{x} other{y}}" // ERROR(check) "invalid plural selector"
 
-window {
+app {
 }

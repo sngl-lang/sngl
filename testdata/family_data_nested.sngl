@@ -61,6 +61,6 @@ func testANestedListFollowsState(t Test, c app) {
     t.assert(c.b.shape.value == "docs(a,b(x,y)),photos(2024,2025),music")
 }
 
-ui.window {
+ui.app {
     app()
 }

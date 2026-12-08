@@ -30,7 +30,7 @@ func testWaitsInsideAnIf(t Test, c ticker) {
     t.assert(c.n >= 3)
 }
 
-ui.window {
+ui.app {
     ticker
 }
 -- testrun/html/none/app.sngl/ticker/1 --

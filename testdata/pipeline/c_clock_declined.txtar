@@ -2,24 +2,32 @@ C holds a datetime as its RFC 3339 text and implements neither the clock nor
 a datetime's arithmetic yet: it declines the program rather than fail
 generating it.
 
-declines: app.sngl:12:28: intrinsic time.now has no c implementation
+declines: app.sngl:8:28: intrinsic time.now has no c implementation
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
 import time "sngl:time"
 import ui "sngl:ui"
-
-output {
-    c {
-        gtk4
-        win32
-    }
-}
 
 component main ui.node {
     var deadline = time.now()
     ui.text(value="{int(time.since(deadline) / 1s)}")
 }
 
-ui.window {
-    main
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            main
+        }
+    }
 }

@@ -15,5 +15,5 @@ func unwrap(b box[int]) => b.v
 
 func size(t T) => t.n
 
-ui.window {
+ui.app {
 }

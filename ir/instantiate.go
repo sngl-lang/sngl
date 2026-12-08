@@ -25,12 +25,12 @@ func InstantiateFunc(fn *Func, bindings map[string]*Type) *Func {
 	_ = Walk(out, func(n Node) error {
 		switch x := n.(type) {
 		case *Call:
-			if x.Func == out {
-				x.Func = fn
+			if x.Func.Raw == out {
+				x.Func = RefTo(fn)
 			}
 		case *Ident:
-			if x.Sym == Symbol(out) {
-				x.Sym = fn
+			if x.Sym.Raw == Symbol(out) {
+				x.Sym = SymRef(fn)
 			}
 		}
 		return nil
@@ -57,12 +57,12 @@ func CopyFunc(fn *Func) *Func {
 	_ = Walk(out, func(n Node) error {
 		switch x := n.(type) {
 		case *Call:
-			if x.Func == out {
-				x.Func = fn
+			if x.Func.Raw == out {
+				x.Func = RefTo(fn)
 			}
 		case *Ident:
-			if x.Sym == Symbol(out) {
-				x.Sym = fn
+			if x.Sym.Raw == Symbol(out) {
+				x.Sym = SymRef(fn)
 			}
 		}
 		return nil
@@ -123,8 +123,8 @@ func InstantiateComponent(c *Component, bindings map[string]*Type) *Component {
 	cl.deepNext = true
 	out := cl.clone(reflect.ValueOf(c)).Interface().(*Component)
 	_ = Walk(out, func(n Node) error {
-		if x, ok := n.(*NodeInst); ok && x.Component == out {
-			x.Component = c
+		if x, ok := n.(*NodeInst); ok && x.Component.Raw == out {
+			x.Component = RefTo(c)
 		}
 		return nil
 	})
@@ -200,11 +200,11 @@ func ownComponentDecls(c *Component) map[uintptr]bool {
 // parameters to, by name; nil for a component that declares none or a node
 // that records no binding for one.
 func ComponentBindings(n *NodeInst) map[string]*Type {
-	if n == nil || n.Component == nil || len(n.Component.TypeParams) == 0 || len(n.TypeArgs) != len(n.Component.TypeParams) {
+	if n == nil || n.Component.Raw == nil || len(n.Component.Raw.TypeParams) == 0 || len(n.TypeArgs) != len(n.Component.Raw.TypeParams) {
 		return nil
 	}
 	b := make(map[string]*Type, len(n.TypeArgs))
-	for i, tp := range n.Component.TypeParams {
+	for i, tp := range n.Component.Raw.TypeParams {
 		if t := n.TypeArgs[i]; t != nil && !t.HasTypeParam() {
 			b[tp.Name] = t
 		}
@@ -257,8 +257,8 @@ func addOwnDecls(own map[uintptr]bool, stmts []Stmt) {
 				addFunc(x.Func)
 			}
 		case *Closure:
-			if x.Func != nil {
-				addFunc(x.Func)
+			if x.Func.Raw != nil {
+				addFunc(x.Func.Raw)
 			}
 		case *NodeInst:
 			for _, h := range x.Handlers {
@@ -289,7 +289,7 @@ func BindTypeParams(pattern, arg *Type, bindings map[string]*Type) {
 		}
 		return
 	}
-	if sd := AnonStructDef(pattern); sd != nil {
+	if sd := AnonStructDef(nil, pattern); sd != nil {
 		if fields, ok := FieldsOf(arg); ok {
 			for _, f := range sd.Fields {
 				if g := FieldNamed(fields, f.Name); g != nil {
@@ -304,8 +304,8 @@ func BindTypeParams(pattern, arg *Type, bindings map[string]*Type) {
 	}
 	// A struct copied at its arguments (monomorphizeStructs) binds as the
 	// instantiation it is a copy of.
-	if sd, ok := arg.Decl.(*StructDef); ok && sd.InstanceOf != nil && Symbol(sd.InstanceOf) == pattern.Decl {
-		arg = &Type{Kind: TypeStruct, Decl: sd.InstanceOf, Elems: sd.InstanceArgs}
+	if sd, ok := arg.Decl.Raw.(*StructDef); ok && sd.InstanceOf != nil && Symbol(sd.InstanceOf) == pattern.Decl.Raw {
+		arg = &Type{Kind: TypeStruct, Decl: SymRef(sd.InstanceOf), Elems: sd.InstanceArgs}
 	}
 	if pattern.Kind == TypeFunc {
 		if pattern.Sig != nil && arg.Sig != nil {

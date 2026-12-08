@@ -8,7 +8,7 @@
 # every assertion in the suite was about text that had been written to disk
 # rather than about code anyone had compiled.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -82,11 +82,11 @@ func testSecondKeepsItsOwnLocal(t Test, c second) {
     t.assert(c.mark == "two")
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/first/1 --
-sha256:fb2f9b8f2f7b9de5f8002f6697fd1a17
+sha256:879f76a47b4a3896951ddf8688c53fdb
 {
   "results": [
     {
@@ -96,7 +96,7 @@ sha256:fb2f9b8f2f7b9de5f8002f6697fd1a17
   ]
 }
 -- testrun/bubbletea/go/app.sngl/second/1 --
-sha256:f6ba8710ca4bfc3b42015123ba4f85b7
+sha256:179cafc21eaf0a0691030d9d3faae8b7
 {
   "results": [
     {

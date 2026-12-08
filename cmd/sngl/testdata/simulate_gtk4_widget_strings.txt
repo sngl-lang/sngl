@@ -13,16 +13,11 @@ stdout '^ok   1 tests, 0 failures$'
 ! stdout 'leak'
 
 -- app.sngl --
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import "sngl:test"
 import go "sngl:language/go"
 import gtk "gir:Gtk-4.0"
-
-output {
-    go {
-        gtk4(gir="builtin")
-    }
-}
 
 component page ui.node {
     var n = 0
@@ -46,6 +41,10 @@ func testCounts(t test.Test, c page) {
     t.assert(c.n == 3)
 }
 
-ui.window(title="t") {
-    page
+go.main {
+    gtk4.app(gir="builtin") {
+        ui.window(title="t") {
+            page
+        }
+    }
 }

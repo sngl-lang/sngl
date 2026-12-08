@@ -3,15 +3,11 @@ at two different call sites. The slot is auto-promoted to Async (g3), so the
 "Run" handler wrapper is emitted async and the call through the var is awaited
 unconditionally rather than decided at runtime.
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import api "js:./api"
-
-output {
-    none {
-        html
-    }
-}
 
 func syncFetch() string {
     return "sync"
@@ -25,7 +21,7 @@ component main node {
     text(value="hi")
 }
 
-window {
+app {
     main
 }
 -- api/index.ts --

@@ -39,14 +39,14 @@ func WriteProgram(fe *FileEmitter, pkg *ir.Package) error {
 		}
 		written[fn] = true
 		fe.Func(fn)
-		strayClosures(fn.Block, write)
+		strayClosures(pkg, fn.Block, write)
 	}
 	for _, fn := range pkg.Funcs {
 		write(fn)
 	}
-	strayClosures(pkg.Body, write)
+	strayClosures(pkg, pkg.Body, write)
 	for _, v := range vars {
-		strayClosures(v.Init, write)
+		strayClosures(pkg, v.Init, write)
 	}
 
 	var b strings.Builder
@@ -75,13 +75,13 @@ func WriteProgram(fe *FileEmitter, pkg *ir.Package) error {
 }
 
 // strayClosures hands write the function of each closure root makes.
-func strayClosures(root any, write func(*ir.Func)) {
+func strayClosures(pkg *ir.Package, root any, write func(*ir.Func)) {
 	if root == nil {
 		return
 	}
 	_ = ir.Walk(root, func(n ir.Node) error {
-		if cl, ok := n.(*ir.Closure); ok && cl.Func != nil {
-			write(cl.Func)
+		if cl, ok := n.(*ir.Closure); ok && cl.Func.In(pkg) != nil {
+			write(cl.Func.In(pkg))
 		}
 		return nil
 	})
@@ -100,7 +100,7 @@ func WriteTests(fe *FileEmitter, pkg *ir.Package, step, reset string) error {
 	ctx := fe.Context()
 	prev, prevTypes := ctx.Native, ctx.Types
 	ctx.Native = func(c *Context, n *ir.Call) (string, bool) {
-		if out, ok := testCall(c, n, step); ok {
+		if out, ok := testCall(pkg, c, n, step); ok {
 			return out, true
 		}
 		if prev != nil {
@@ -122,7 +122,7 @@ func WriteTests(fe *FileEmitter, pkg *ir.Package, step, reset string) error {
 	for _, fn := range pkg.Funcs {
 		if ir.TakesTest(fn) && !Bodiless(fn) {
 			fe.Func(fn)
-			strayClosures(fn.Block, func(cl *ir.Func) { fe.Func(cl) })
+			strayClosures(pkg, fn.Block, func(cl *ir.Func) { fe.Func(cl) })
 		}
 	}
 	teardown := ""
@@ -136,7 +136,7 @@ func WriteTests(fe *FileEmitter, pkg *ir.Package, step, reset string) error {
 	// What the last test's package vars kept goes back before sngl_init
 	// sets them afresh.
 	for _, v := range append(append([]*ir.Var(nil), pkg.Consts...), pkg.Vars...) {
-		if v.Init != nil && owns(v.Type) {
+		if v.Init != nil && owns(pkg, v.Type) {
 			teardown += "\t\t" + ctx.drop(v.Type, Decl(&v.DeclInfo)) + "\n"
 		}
 	}
@@ -155,7 +155,7 @@ func WriteTests(fe *FileEmitter, pkg *ir.Package, step, reset string) error {
 		if !mounts(fn) {
 			b.WriteString("\tsngl_build();\n")
 		}
-		block := SetContexts(fn.Block, func(name string) *ir.Var {
+		block := SetContexts(pkg, fn.Block, func(name string) *ir.Var {
 			for _, v := range pkg.Vars {
 				if v.Name == name {
 					return v
@@ -196,7 +196,7 @@ func mounts(fn *ir.Func) bool {
 
 // testCall is n as the test being written makes it, or false where n is no
 // call only a test makes.
-func testCall(ctx *Context, n *ir.Call, step string) (string, bool) {
+func testCall(pkg *ir.Package, ctx *Context, n *ir.Call, step string) (string, bool) {
 	// The test a call is made through: the test's own, or a helper's
 	// parameter it was handed.
 	t := func() string { return ctx.EvalExpr(n.Args[0].Value) }
@@ -219,7 +219,7 @@ func testCall(ctx *Context, n *ir.Call, step string) (string, bool) {
 	case ir.IsTestCall(n, ir.TestSnapshotID):
 		return "sngl_test_snapshot(" + t() + ", " + ctx.EvalExpr(n.Args[1].Value) + ")", true
 	case ir.IsTestMethodCall(n):
-		ctx.decline("a test's t.%s", n.Func.Name)
+		ctx.decline("a test's t.%s", n.Func.In(pkg).Name)
 		return "(void)0", true
 	}
 	return "", false
@@ -231,7 +231,7 @@ func testCall(ctx *Context, n *ir.Call, step string) (string, bool) {
 // it reads there, and every call the test makes after it passContext has
 // already handed v. A context no var of the program's holds is passed only,
 // so its setContext writes nothing.
-func SetContexts(stmts []ir.Stmt, held func(name string) *ir.Var) []ir.Stmt {
+func SetContexts(pkg *ir.Package, stmts []ir.Stmt, held func(name string) *ir.Var) []ir.Stmt {
 	return ir.RewriteBlocks(stmts, func(block []ir.Stmt) []ir.Stmt {
 		out := block[:0:0]
 		for _, s := range block {
@@ -240,7 +240,7 @@ func SetContexts(stmts []ir.Stmt, held func(name string) *ir.Var) []ir.Stmt {
 				out = append(out, s)
 				continue
 			}
-			name, value, ok := codegen.TestSetContext(cs.Call)
+			name, value, ok := codegen.TestSetContext(pkg, cs.Call)
 			if !ok {
 				out = append(out, s)
 				continue
@@ -249,8 +249,8 @@ func SetContexts(stmts []ir.Stmt, held func(name string) *ir.Var) []ir.Stmt {
 			if v == nil {
 				continue
 			}
-			var target ir.Expr = &ir.Ident{Name: v.Name, Sym: v, Type: v.Type, Synthesized: true}
-			if sd, ok := v.Type.Decl.(*ir.StructDef); ok && v.Type.Kind == ir.TypeStruct && sd.RefBox {
+			var target ir.Expr = &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, Synthesized: true}
+			if sd, ok := v.Type.Decl.In(pkg).(*ir.StructDef); ok && v.Type.Kind == ir.TypeStruct && sd.RefBox {
 				target = &ir.Select{Operand: target, Field: "value", Type: sd.Fields[0].Type}
 			}
 			out = append(out, &ir.Assign{Target: target, Op: ast.AssignSet, Value: value})

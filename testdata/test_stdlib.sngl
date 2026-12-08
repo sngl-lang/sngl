@@ -147,6 +147,6 @@ func testListMethods(t Test, c main) {
     t.assert(![1, 2, 3].contains(5))
 }
 
-window {
+app {
     main
 }

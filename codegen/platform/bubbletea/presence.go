@@ -115,7 +115,7 @@ func presenceWalk(stmts []ir.Stmt, id string, loops []*ir.For, answer func([]*ir
 		case *ir.LocalVar:
 			out = append(out, n, &ir.Assign{
 				Target: &ir.Ident{Name: "_", Type: n.Type, Synthesized: true},
-				Value:  &ir.Ident{Name: n.Name, Type: n.Type, Sym: n.Sym, Synthesized: true},
+				Value:  &ir.Ident{Name: n.Name, Type: n.Type, Sym: ir.SymRef(n.Sym), Synthesized: true},
 			})
 		default:
 			out = append(out, s)

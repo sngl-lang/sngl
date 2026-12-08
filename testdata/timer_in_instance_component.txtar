@@ -23,15 +23,11 @@ is substituted under a `for`.
 deny out/none/html/index.html `__cf_timer` -- the override inlines; no factory is emitted for it
 deny out/none/html/index.html `var handle__` -- the handle is a factory local, not page state
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:time"
-
-output {
-    none {
-        html
-    }
-}
 
 component Car() node {
     var n = 0
@@ -49,7 +45,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

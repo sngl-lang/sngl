@@ -14,10 +14,10 @@ import (
 // absent for a member carrying none. An enum carrying nothing is its member's
 // name, as it always was.
 func init() {
-	codegen.RegisterIntrinsic(langJS, ir.EnumIsIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langJS, ir.EnumIsIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "(" + tr(args[0]) + ".tag === " + strconv.Quote(memberArg(args)) + ")", nil
 	})
-	codegen.RegisterIntrinsic(langJS, ir.EnumPayloadIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langJS, ir.EnumPayloadIntrinsic, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return tr(args[0]) + ".value", nil
 	})
 }
@@ -49,19 +49,19 @@ func enumSelectJS(member, operand string) string {
 // or options of one: the same member and equal payloads, or equal fields,
 // each compared as its type compares, since JavaScript's === is an object's
 // identity -- two colors written alike were unequal.
-func enumEqualJS(n *ir.Binary, left, right string) (string, bool) {
+func enumEqualJS(pkg *ir.Package, n *ir.Binary, left, right string) (string, bool) {
 	lt, rt := n.Left.ExprType(), n.Right.ExprType()
 	t := optionElemJS(lt)
-	if !comparedFieldwiseJS(t) {
+	if !comparedFieldwiseJS(pkg, t) {
 		t = optionElemJS(rt)
 	}
-	if !comparedFieldwiseJS(t) || (n.Op != ast.BinEq && n.Op != ast.BinNeq) {
+	if !comparedFieldwiseJS(pkg, t) || (n.Op != ast.BinEq && n.Op != ast.BinNeq) {
 		return "", false
 	}
 	if lt.Kind == ir.TypeNull || rt.Kind == ir.TypeNull {
 		return "", false
 	}
-	eq := "((a, b) => a == null || b == null ? a === b : " + jsEqualExpr(t, "a", "b") + ")(" + left + ", " + right + ")"
+	eq := "((a, b) => a == null || b == null ? a === b : " + jsEqualExpr(pkg, t, "a", "b") + ")(" + left + ", " + right + ")"
 	if n.Op == ast.BinNeq {
 		return "!" + eq, true
 	}
@@ -70,24 +70,24 @@ func enumEqualJS(n *ir.Binary, left, right string) (string, bool) {
 
 // comparedFieldwiseJS reports whether t's == is more than JavaScript's ===:
 // a payload enum's, a struct's, a list's, or an option's of one of those.
-func comparedFieldwiseJS(t *ir.Type) bool {
+func comparedFieldwiseJS(pkg *ir.Package, t *ir.Type) bool {
 	if t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 {
-		return comparedFieldwiseJS(t.Elems[0])
+		return comparedFieldwiseJS(pkg, t.Elems[0])
 	}
-	return ir.PayloadEnum(t) != nil || structDefJS(t) != nil || (t != nil && t.Kind == ir.TypeList && len(t.Elems) == 1)
+	return ir.PayloadEnum(pkg, t) != nil || structDefJS(pkg, t) != nil || (t != nil && t.Kind == ir.TypeList && len(t.Elems) == 1)
 }
 
 // structDefJS is the struct whose fields a value of t is compared by: a
 // program's or a library's, and `color`, which JavaScript holds as an object
 // of its channels.
-func structDefJS(t *ir.Type) *ir.StructDef {
-	if def := ir.CopiedStruct(t); def != nil {
+func structDefJS(pkg *ir.Package, t *ir.Type) *ir.StructDef {
+	if def := ir.CopiedStruct(pkg, t); def != nil {
 		return def
 	}
 	if t == nil || t.Kind != ir.TypeStruct {
 		return nil
 	}
-	if def, ok := t.Decl.(*ir.StructDef); ok && def.Builtin == "color" {
+	if def, ok := t.Decl.In(pkg).(*ir.StructDef); ok && def.Builtin == "color" {
 		return def
 	}
 	return nil
@@ -105,8 +105,8 @@ func optionElemJS(t *ir.Type) *ir.Type {
 // element by element, an option by what it holds, and anything else the
 // host's ===. a and b are read more than once, so each is a name or a read of
 // one.
-func jsEqualExpr(t *ir.Type, a, b string) string {
-	return (&jsEq{open: map[string]string{}}).equal(t, a, b)
+func jsEqualExpr(pkg *ir.Package, t *ir.Type, a, b string) string {
+	return (&jsEq{pkg: pkg, open: map[string]string{}}).equal(t, a, b)
 }
 
 // jsEq numbers the parameters of the arrows jsEqualExpr writes so that one
@@ -114,6 +114,7 @@ func jsEqualExpr(t *ir.Type, a, b string) string {
 // struct whose fields reach it again, which is called where they do rather
 // than written out without end.
 type jsEq struct {
+	pkg  *ir.Package
 	n    int
 	open map[string]string
 }
@@ -129,12 +130,12 @@ func (e *jsEq) equal(t *ir.Type, a, b string) string {
 		return "(" + a + ".length === " + b + ".length && " + a + ".every((" + x + ", " + i + ") => " +
 			e.equal(t.Elems[0], x, b+"["+i+"]") + "))"
 	}
-	if t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 && comparedFieldwiseJS(t.Elems[0]) {
+	if t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 && comparedFieldwiseJS(e.pkg, t.Elems[0]) {
 		p, q := e.fresh("_p"), e.fresh("_q")
 		return "((" + p + ", " + q + ") => " + p + " == null || " + q + " == null ? " + p + " == " + q + " : " +
 			e.equal(t.Elems[0], p, q) + ")(" + a + ", " + b + ")"
 	}
-	if ed := ir.PayloadEnum(t); ed != nil {
+	if ed := ir.PayloadEnum(e.pkg, t); ed != nil {
 		var arms []string
 		for _, m := range ed.Members {
 			if m.Payload == nil {
@@ -148,15 +149,15 @@ func (e *jsEq) equal(t *ir.Type, a, b string) string {
 		}
 		return "(" + a + ".tag === " + b + ".tag && " + payloads + ")"
 	}
-	if ud := ir.UnitDeclOf(t); ud != nil && !ud.IsSingleBase() {
+	if ud := ir.UnitDeclOf(e.pkg, t); ud != nil && !ud.IsSingleBase() {
 		return multiBaseUnitEqualJS(ud, ast.BinEq, a, b)
 	}
-	if def := structDefJS(t); def != nil {
+	if def := structDefJS(e.pkg, t); def != nil {
 		key := t.String()
 		if name, ok := e.open[key]; ok {
 			return name + "(" + a + ", " + b + ")"
 		}
-		if reachesType(t, key, fieldTypesJS, map[string]bool{}) {
+		if reachesType(t, key, func(t *ir.Type) []*ir.Type { return fieldTypesJS(e.pkg, t) }, map[string]bool{}) {
 			name, x, y := e.fresh("_eq"), e.fresh("_a"), e.fresh("_b")
 			e.open[key] = name
 			body := e.fields(def, t, x, y)
@@ -173,7 +174,7 @@ func (e *jsEq) fields(def *ir.StructDef, t *ir.Type, a, b string) string {
 		return "true"
 	}
 	parts := make([]string, 0, len(def.Fields))
-	for i, ft := range fieldTypesJS(t) {
+	for i, ft := range fieldTypesJS(e.pkg, t) {
 		key := jsFieldKey(def, def.Fields[i].Name)
 		parts = append(parts, e.equal(ft, a+"."+key, b+"."+key))
 	}
@@ -181,23 +182,23 @@ func (e *jsEq) fields(def *ir.StructDef, t *ir.Type, a, b string) string {
 }
 
 // fieldTypesJS is what a value of t holds that jsEqualExpr compares in turn.
-func fieldTypesJS(t *ir.Type) []*ir.Type {
+func fieldTypesJS(pkg *ir.Package, t *ir.Type) []*ir.Type {
 	if t == nil {
 		return nil
 	}
 	switch {
 	case (t.Kind == ir.TypeList || t.Kind == ir.TypeOption) && len(t.Elems) == 1:
 		return t.Elems
-	case ir.PayloadEnum(t) != nil:
+	case ir.PayloadEnum(pkg, t) != nil:
 		var out []*ir.Type
-		for _, m := range ir.PayloadEnum(t).Members {
+		for _, m := range ir.PayloadEnum(pkg, t).Members {
 			if m.Payload != nil {
 				out = append(out, ir.MemberPayload(t, m.Name))
 			}
 		}
 		return out
 	}
-	def := structDefJS(t)
+	def := structDefJS(pkg, t)
 	if def == nil {
 		return nil
 	}

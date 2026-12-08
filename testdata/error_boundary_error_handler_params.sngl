@@ -13,6 +13,6 @@ component main ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main
 }

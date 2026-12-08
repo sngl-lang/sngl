@@ -40,8 +40,8 @@ func init() {
 	dumpCmd.Flags().Bool("pointers", false, "write the address of each object read through a pointer as (addr), the same for a declaration and every reference to it")
 	dumpCmd.Flags().Int("depth", 0, "maximum depth for spew output (default unlimited)")
 	dumpCmd.Flags().StringSlice("omit", nil, "omit struct fields by name (comma-separated, e.g. --omit AST,Pos); Pos or At also drops the position a reference to a declaration carries")
-	dumpCmd.Flags().String("lang", "", "target language")
 	dumpCmd.Flags().String("platform", "", "target platform")
+	dumpCmd.Flags().String("target", "", "the root to dump the build of, by #id")
 	dumpCmd.Flags().StringSlice("opt", nil, "generator options (key=value): what a build with them lowers, and for the codegen stage what it generates")
 	dumpCmd.Flags().String("after", "", "dump IR after named pass (lowered stage only; 'none' = pre-lower state)")
 	dumpCmd.Flags().Bool("list", false, "print resolved feats and pass list, then exit (lowered stage only)")
@@ -109,7 +109,7 @@ func dumpChecked(cmd *cobra.Command, args []string, inp dumpInput) (*ir.Package,
 	if err != nil {
 		return nil, "", err
 	}
-	targets, err := dumpCLITargets(cmd)
+	targets, err := dumpCLITargets(cmd, doc)
 	if err != nil {
 		return nil, "", err
 	}
@@ -168,7 +168,7 @@ func runDump(cmd *cobra.Command, args []string) error {
 		if err != nil {
 			return err
 		}
-		pkg = ir.ClonePackageFor(pkg, target.Platform, target.Lang)
+		pkg = ir.BuildOfOutput(pkg, target.Platform, target.Lang, dumpOutput(pkg, target))
 		if err := dumpPrepare(cmd, pkg, target); err != nil {
 			return err
 		}
@@ -188,7 +188,7 @@ func runDump(cmd *cobra.Command, args []string) error {
 				if err != nil {
 					return err
 				}
-				if err := lower.Lower(pkg, feats, build.LowerOptions(target, plat)); err != nil {
+				if err := lower.Lower(pkg, feats, build.LowerOptions(pkg, target, plat)); err != nil {
 					return err
 				}
 			}
@@ -204,7 +204,7 @@ func runDump(cmd *cobra.Command, args []string) error {
 		if err != nil {
 			return err
 		}
-		pkg = ir.ClonePackageFor(pkg, target.Platform, target.Lang)
+		pkg = ir.BuildOfOutput(pkg, target.Platform, target.Lang, dumpOutput(pkg, target))
 		if err := dumpPrepare(cmd, pkg, target); err != nil {
 			return err
 		}
@@ -224,7 +224,7 @@ func runDump(cmd *cobra.Command, args []string) error {
 				if err != nil {
 					return err
 				}
-				if err := lower.Lower(pkg, feats, build.LowerOptions(target, plat)); err != nil {
+				if err := lower.Lower(pkg, feats, build.LowerOptions(pkg, target, plat)); err != nil {
 					return err
 				}
 			}
@@ -249,7 +249,7 @@ func runDumpLowered(cmd *cobra.Command, args []string, f dumpFormat, inp dumpInp
 	if err != nil {
 		return err
 	}
-	pkg = ir.ClonePackageFor(pkg, target.Platform, target.Lang)
+	pkg = ir.BuildOfOutput(pkg, target.Platform, target.Lang, dumpOutput(pkg, target))
 	if err := dumpPrepare(cmd, pkg, target); err != nil {
 		return err
 	}
@@ -291,7 +291,7 @@ func runDumpLowered(cmd *cobra.Command, args []string, f dumpFormat, inp dumpInp
 
 	stopAfter, _ := cmd.Flags().GetString("after")
 	start = time.Now()
-	opts := build.LowerOptions(target, plat)
+	opts := build.LowerOptions(pkg, target, plat)
 	opts.StopAfter = stopAfter
 	if err := lower.Lower(pkg, feats, opts); err != nil {
 		return err
@@ -311,7 +311,7 @@ func runDumpCodegen(cmd *cobra.Command, args []string, inp dumpInput) error {
 	if err != nil {
 		return err
 	}
-	pkg = ir.ClonePackageFor(pkg, target.Platform, target.Lang)
+	pkg = ir.BuildOfOutput(pkg, target.Platform, target.Lang, dumpOutput(pkg, target))
 	if err := dumpPrepare(cmd, pkg, target); err != nil {
 		return err
 	}
@@ -346,7 +346,7 @@ func runDumpCodegen(cmd *cobra.Command, args []string, inp dumpInput) error {
 		return err
 	}
 	start = time.Now()
-	if err := lower.Lower(pkg, feats, build.LowerOptions(target, plat)); err != nil {
+	if err := lower.Lower(pkg, feats, build.LowerOptions(pkg, target, plat)); err != nil {
 		return err
 	}
 	slog.Info("lower", "dir", dir, "caps", feats.String(), "duration", time.Since(start))
@@ -395,10 +395,18 @@ func runDumpCodegen(cmd *cobra.Command, args []string, inp dumpInput) error {
 
 // A stage dump must check against the same target it then dumps for, or it
 // reports a tree the build would never make.
-func dumpCLITargets(cmd *cobra.Command) ([]ir.StaticTarget, error) {
-	lang, _ := cmd.Flags().GetString("lang")
+func dumpCLITargets(cmd *cobra.Command, doc *ast.Document) ([]ir.StaticTarget, error) {
+	// A root named by its #id is checked for the language and platform it
+	// writes, read from the source since the check is what needs them.
+	if name, _ := cmd.Flags().GetString("target"); name != "" {
+		lang, plat, _, err := build.NamedTarget(doc, name)
+		if err != nil {
+			return nil, err
+		}
+		return build.SelectedTargets(lang, plat), nil
+	}
 	plat, _ := cmd.Flags().GetString("platform")
-	lang, plat, err := build.ResolveLangPlat(lang, plat)
+	lang, plat, err := build.ResolveLangPlat("", plat)
 	if err != nil {
 		// Returning no targets instead checks against every registered one and
 		// dumps a tree for a target the caller never named.
@@ -412,7 +420,7 @@ func dumpCLITargets(cmd *cobra.Command) ([]ir.StaticTarget, error) {
 // harness's root, and the tests a build that runs none drops.
 func dumpPrepare(cmd *cobra.Command, pkg *ir.Package, target build.Target) error {
 	optSlice, _ := cmd.Flags().GetStringSlice("opt")
-	if err := build.ApplyCLIOpts(target.Options, build.ParseCLIOpts(optSlice)); err != nil {
+	if err := build.ApplyCLIOpts(pkg, target.Options, build.ParseCLIOpts(optSlice)); err != nil {
 		return err
 	}
 	build.PrepareTarget(pkg, target)
@@ -420,9 +428,19 @@ func dumpPrepare(cmd *cobra.Command, pkg *ir.Package, target build.Target) error
 }
 
 func dumpResolveTarget(cmd *cobra.Command, pkg *ir.Package) (build.Target, error) {
-	lang, _ := cmd.Flags().GetString("lang")
+	if name, _ := cmd.Flags().GetString("target"); name != "" {
+		all, err := build.ResolveTargets(pkg, "", "", nil)
+		if err != nil {
+			return build.Target{}, err
+		}
+		named, err := build.SelectTargets(all, []string{name})
+		if err != nil {
+			return build.Target{}, err
+		}
+		return named[0], nil
+	}
 	plat, _ := cmd.Flags().GetString("platform")
-	lang, plat, err := build.ResolveLangPlat(lang, plat)
+	lang, plat, err := build.ResolveLangPlat("", plat)
 	if err != nil {
 		return build.Target{}, err
 	}
@@ -431,7 +449,7 @@ func dumpResolveTarget(cmd *cobra.Command, pkg *ir.Package) (build.Target, error
 		return build.Target{}, err
 	}
 	if len(targets) == 0 {
-		return build.Target{}, fmt.Errorf("no output target specified (use --lang/--platform flags or add an output node)")
+		return build.Target{}, fmt.Errorf("no target specified (name a platform with --platform or a root with --target)")
 	}
 	return targets[0], nil
 }
@@ -481,4 +499,13 @@ func dumpCodegenOutput(names []string, files map[string][]byte) error {
 	}
 	fmt.Print(sb.String())
 	return nil
+}
+
+// dumpOutput is the root a dump builds: the one --target named, or the one
+// the program writes for the language and platform.
+func dumpOutput(pkg *ir.Package, target build.Target) *ir.Output {
+	if target.Output != nil {
+		return target.Output
+	}
+	return ir.OutputFor(pkg, target.Platform, target.Lang)
 }

@@ -72,6 +72,6 @@ func testTreeMutation(t Test, c main) {
     t.assert(c.treeDepth(c.root) == 3)
 }
 
-window {
+app {
     main
 }

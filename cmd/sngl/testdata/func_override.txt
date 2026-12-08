@@ -4,17 +4,17 @@
 # On the named target the override is the body; everywhere else the
 # declaration's own body is. The call folds either way -- what changes is which
 # body it folds.
-sngl generate --platform html --lang none -o out_html app.sngl
+sngl generate --platform html -o out_html app.sngl
 grep 'web n=3' out_html/index.html
 ! grep 'tui n=3' out_html/index.html
 
-sngl generate --platform bubbletea --lang go -o out_bt app.sngl
+sngl generate --platform bubbletea -o out_bt app.sngl
 grep 'tui n=3' out_bt/model.go
 ! grep 'web n=3' out_bt/model.go
 
 # A method has a name like anything else, so it is overridden like anything
 # else -- the receiver is part of the name, not a different mechanism.
-sngl generate --platform html --lang none -o out_m method.sngl
+sngl generate --platform html -o out_m method.sngl
 grep 'web 3' out_m/index.html
 ! grep 'tui 3' out_m/index.html
 
@@ -48,7 +48,7 @@ func label[html.platform](n) {
     return "web n=" + string(n)
 }
 
-window #w(title="t") {
+app(title="t") {
     text(value=label(3))
 }
 
@@ -64,7 +64,7 @@ func int.describe[html.platform](n) {
     return "web " + string(n)
 }
 
-window #w(title="t") {
+app(title="t") {
     text(value=int.describe(3))
 }
 
@@ -76,7 +76,7 @@ func label(n int) string { return "base" }
 
 func label[html.platform](n string) { return "x" }
 
-window #w(title="t") {
+app(title="t") {
     text(value=label(1))
 }
 
@@ -88,7 +88,7 @@ func label(n int) string { return "base" }
 
 func label[html.platform] string { return "x" }
 
-window #w(title="t") {
+app(title="t") {
     text(value=label(1))
 }
 
@@ -102,7 +102,7 @@ func label[html.platform] { return "a" }
 
 func label[html.platform] { return "b" }
 
-window #w(title="t") {
+app(title="t") {
     text(value=label(1))
 }
 
@@ -112,6 +112,6 @@ import "sngl:platform/html"
 
 func nope[html.platform] { return "x" }
 
-window #w(title="t") {
+app(title="t") {
     text(value="hi")
 }

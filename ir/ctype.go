@@ -221,7 +221,7 @@ func CTypeOf(t *Type) *CType {
 	if t == nil || t.Kind != TypeStruct {
 		return nil
 	}
-	if sd, ok := t.Decl.(*StructDef); ok && sd.Foreign.Path == CPath {
+	if sd, ok := t.Decl.Raw.(*StructDef); ok && sd.Foreign.Path == CPath {
 		return sd.Foreign.C
 	}
 	return nil
@@ -237,10 +237,10 @@ func IsCPointerOption(t *Type) bool {
 	}
 	elem := t.Elems[0]
 	ct := CTypeOf(elem)
-	if ct == nil || CStructOf(elem) != nil {
+	if ct == nil || CStructOf(nil, elem) != nil {
 		return false
 	}
-	sd, _ := elem.Decl.(*StructDef)
+	sd, _ := elem.Decl.Raw.(*StructDef)
 	return ct.Ptr > 0 || sd.Foreign.CPointer
 }
 
@@ -255,13 +255,13 @@ func (sd *StructDef) IsCStruct() bool {
 	return sd != nil && sd.Foreign.Path == CPath && len(sd.Fields) > 0
 }
 
-// CStructOf is t's declaration where t is a C struct (IsCStruct), nil for
-// anything else.
-func CStructOf(t *Type) *StructDef {
+// CStructOf is t's declaration, as v holds it, where t is a C struct
+// (IsCStruct), nil for anything else.
+func CStructOf(v View, t *Type) *StructDef {
 	if t == nil || t.Kind != TypeStruct {
 		return nil
 	}
-	if sd, ok := t.Decl.(*StructDef); ok && sd.IsCStruct() {
+	if sd, ok := t.Decl.In(v).(*StructDef); ok && sd.IsCStruct() {
 		return sd
 	}
 	return nil
@@ -317,10 +317,13 @@ const (
 
 // CConvert is a value converted to a C type, the conversion a call of a C
 // function makes of its argument. lower.CMarshal writes one for each
-// argument whose parameter's type names a sngl:x/c conversion or a
+// argument whose parameter's type names a sngl:language/c conversion or a
 // `#[c.native]` alias, and for each call of a `#[c.native(…, cast)]` function. A translator renders it as its
 // language converts to C (codegen.CInterop).
 type CConvert struct {
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen  bool `json:"-"`
 	Kind    CConvertKind
 	To      *CType
 	Operand Expr
@@ -331,7 +334,7 @@ type CConvert struct {
 	// Via is the cast declaration the conversion was written through, and
 	// Alias the parameter's alias where there is none. Either is how a dump
 	// prints it back.
-	Via   *Func
+	Via   Ref[*Func]
 	Alias *Alias `json:",omitempty"`
 }
 
@@ -350,7 +353,7 @@ func NewCConvert(cast *Func, operand Expr) *CConvert {
 	case to.Ptr == 0:
 		kind = CConvertNumber
 	}
-	return &CConvert{Kind: kind, To: to, Operand: operand, Type: cast.Return, Via: cast}
+	return &CConvert{Kind: kind, To: to, Operand: operand, Type: cast.Return, Via: RefTo(cast)}
 }
 
 // NewCAliasConvert is operand converted to the C typedef a, as a parameter
@@ -365,10 +368,10 @@ func NewCAliasConvert(a *Alias, operand Expr) *CConvert {
 }
 
 // StaticCallee is the function e names where e is what a callback C calls
-// with no context (sngl:x/c's #[static]) may be handed: a package's
+// with no context (sngl:language/c's #[static]) may be handed: a package's
 // function by name, no method and no lambda. A conversion a pass wrapped the
-// argument in is looked through.
-func StaticCallee(e Expr) *Func {
+// argument in is looked through. The function is the one v holds.
+func StaticCallee(v View, e Expr) *Func {
 	if cv, ok := e.(*CConvert); ok {
 		e = cv.Operand
 	}
@@ -376,7 +379,7 @@ func StaticCallee(e Expr) *Func {
 	if !ok {
 		return nil
 	}
-	fn, ok := id.Sym.(*Func)
+	fn, ok := id.Sym.In(v).(*Func)
 	if !ok || fn.IsMethod() || fn.Foreign.Path != "" {
 		return nil
 	}
@@ -392,7 +395,7 @@ type CStatic struct {
 }
 
 // CalledCStatics is each function pkg hands a C function as a callback it
-// calls with no context (sngl:x/c's #[static]), once, in the order the calls
+// calls with no context (sngl:language/c's #[static]), once, in the order the calls
 // are met: what a translator writes a function of its own for. A call of a
 // function skip answers for is passed over: one a Go wrapper package makes,
 // which exports the callback itself.
@@ -400,18 +403,18 @@ func CalledCStatics(pkg *Package, skip func(*Func) bool) []CStatic {
 	var out []CStatic
 	_ = Walk(pkg, func(n Node) error {
 		c, ok := n.(*Call)
-		if !ok || c.Func == nil || c.Func.Foreign.Path != CPath || skip != nil && skip(c.Func) {
+		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Foreign.Path != CPath || skip != nil && skip(c.Func.In(pkg)) {
 			return nil
 		}
-		off := len(c.Args) - len(c.Func.Params)
+		off := len(c.Args) - len(c.Func.In(pkg).Params)
 		if off < 0 {
 			return nil
 		}
-		for i, p := range c.Func.Params {
+		for i, p := range c.Func.In(pkg).Params {
 			if !p.CStatic {
 				continue
 			}
-			callee := StaticCallee(c.Args[off+i].Value)
+			callee := StaticCallee(pkg, c.Args[off+i].Value)
 			// One handed with a convention is another function C calls.
 			if callee != nil && !slices.ContainsFunc(out, func(s CStatic) bool { return s.Callee == callee && s.Param.CConvention == p.CConvention }) {
 				out = append(out, CStatic{Callee: callee, Param: p})
@@ -432,13 +435,13 @@ func CalledCStatics(pkg *Package, skip func(*Func) bool) []CStatic {
 func CalledCShimmed(pkg *Package) []*Func {
 	var out []*Func
 	_ = Walk(pkg, func(n Node) error {
-		if c, ok := n.(*Call); ok && c.Func != nil && c.Func.Foreign.Path == CPath && c.Func.CShimmed() && !slices.Contains(out, c.Func) {
-			out = append(out, c.Func)
+		if c, ok := n.(*Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Foreign.Path == CPath && c.Func.In(pkg).CShimmed() && !slices.Contains(out, c.Func.In(pkg)) {
+			out = append(out, c.Func.In(pkg))
 		}
 		// A cast is a conversion once lowered, and one making a pointer of a
 		// number is C's to make.
-		if c, ok := n.(*CConvert); ok && c.Via != nil && c.Via.CCastFromInt() && !slices.Contains(out, c.Via) {
-			out = append(out, c.Via)
+		if c, ok := n.(*CConvert); ok && c.Via.In(pkg) != nil && c.Via.In(pkg).CCastFromInt() && !slices.Contains(out, c.Via.In(pkg)) {
+			out = append(out, c.Via.In(pkg))
 		}
 		return nil
 	})
@@ -484,7 +487,7 @@ func (p *Param) CIntPointer() bool {
 	case TypeString:
 		return true
 	case TypeRef:
-		return len(t.Elems) == 1 && CStructOf(t.Elems[0]) != nil
+		return len(t.Elems) == 1 && CStructOf(nil, t.Elems[0]) != nil
 	case TypeOption:
 		if len(t.Elems) != 1 {
 			return false
@@ -493,13 +496,13 @@ func (p *Param) CIntPointer() bool {
 			return true
 		}
 		ct := CTypeOf(t.Elems[0])
-		return ct != nil && ct.Ptr > 0 && !ct.IsVoidPointer() && CStructOf(t.Elems[0]) == nil
+		return ct != nil && ct.Ptr > 0 && !ct.IsVoidPointer() && CStructOf(nil, t.Elems[0]) == nil
 	}
 	ct := CTypeOf(t)
-	if ct == nil || CStructOf(t) != nil || ct.IsVoidPointer() {
+	if ct == nil || CStructOf(nil, t) != nil || ct.IsVoidPointer() {
 		return false
 	}
-	sd, _ := t.Decl.(*StructDef)
+	sd, _ := t.Decl.Raw.(*StructDef)
 	return sd == nil || !sd.Foreign.CPointer
 }
 

@@ -6,13 +6,13 @@
 # walkStmtExprs before passContext has run. Without the provider arm there,
 # every target panics with "walkStmtExprs: unhandled stmt *ir.ContextProvider".
 
-sngl generate --platform bubbletea --lang go --out out app.sngl
+sngl generate --platform bubbletea --out out app.sngl
 exists out/model.go
 
 -- app.sngl --
 import ui "sngl:ui"
 
-context #theme("light")
+component var theme = "light"
 
 component rows(items list[string]) ui.node {
     theme("dark") {
@@ -24,6 +24,6 @@ component rows(items list[string]) ui.node {
     }
 }
 
-ui.window #home(title="t") {
+ui.app(title="t") {
     rows(items=["a", "b"])
 }

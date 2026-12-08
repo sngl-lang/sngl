@@ -57,7 +57,7 @@ func CopyCall(model *ir.Ident, id string, key, w ir.Expr) ir.Stmt {
 	return &ir.CallStmt{Call: &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: model,
-		Func:     &ir.Func{Name: CopyRegistry(id)},
+		Func:     ir.RefTo(&ir.Func{Name: CopyRegistry(id)}),
 		Args:     []ir.CallArg{{Value: key}, {Value: w}},
 	}}
 }
@@ -173,7 +173,7 @@ func (l RootListing) UnlistRemoved(w ir.Expr) []ir.Stmt {
 	out := []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: l.Model,
-		Func:     &ir.Func{Name: UnlistInstance},
+		Func:     ir.RefTo(&ir.Func{Name: UnlistInstance}),
 		Args:     []ir.CallArg{{Value: w}},
 	}}}
 	if l.Rooted != nil {
@@ -187,7 +187,7 @@ func (l RootListing) rootedCall(method string, w ir.Expr) ir.Stmt {
 	return &ir.Assign{Target: rooted, Op: ast.AssignSet, Value: &ir.Call{
 		Type:     rooted.ExprType(),
 		Receiver: l.Model,
-		Func:     &ir.Func{Name: method},
+		Func:     ir.RefTo(&ir.Func{Name: method}),
 		Args:     []ir.CallArg{{Value: l.Rooted()}, {Value: w}},
 	}}
 }

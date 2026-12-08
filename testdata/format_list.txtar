@@ -8,21 +8,11 @@ appendFormat and the enum's, which declares none, as its format's string. The
 tests run on every target, the interpreter included
 (testdata/format_options.sngl).
 
+targets fyne html android
+
 -- format_list.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 enum Hue {
     red
@@ -57,7 +47,7 @@ func testLists(t Test, c lists) {
     t.assert(c.built.value == "10-11-12-255|red/green/green")
 }
 
-window {
+app {
     lists()
 }
 -- out/go/fyne/model.go --
@@ -156,13 +146,13 @@ func __list_appendFormat__list_Hue(this []string, out []byte, sep string, _item 
 
 func __int_appendFormat(x int, out []byte, base int, width int, pad string) []byte {
 	out__own := append([]byte(nil), out...)
-	var __lt2 string
+	var __lt0 string
 	if base == 10 {
-		__lt2 = fmt.Sprint(x)
+		__lt0 = fmt.Sprint(x)
 	} else {
-		__lt2 = _baseText(x, base)
+		__lt0 = _baseText(x, base)
 	}
-	out__own = append(out__own, _padded(__lt2, width, pad)...)
+	out__own = append(out__own, _padded(__lt0, width, pad)...)
 	return out__own
 }
 
@@ -174,24 +164,24 @@ func _baseText(x int, base int) string {
 		return "0"
 	}
 	out := ""
-	var m__r2 int = func(x int) int {
+	var m__l0 int = func(x int) int {
 		if x < 0 {
 			return -x
 		}
 		return x
 	}(x)
-	for m__r2 > 0 {
-		var d int = (m__r2 % base)
+	for m__l0 > 0 {
+		var d int = (m__l0 % base)
 		out = (string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:(d+1)]) + out)
-		m__r2 = (m__r2 / base)
+		m__l0 = (m__l0 / base)
 	}
-	var __lt3 string
+	var __lt0 string
 	if x < 0 {
-		__lt3 = ("-" + out)
+		__lt0 = ("-" + out)
 	} else {
-		__lt3 = out
+		__lt0 = out
 	}
-	return __lt3
+	return __lt0
 }
 
 func _fixedText(x float64, places int) string {
@@ -202,13 +192,13 @@ func _fixedText(x float64, places int) string {
 		i = (i + 1)
 	}
 	var r int = int(math.Round((math.Abs(x) * float64(scale))))
-	var __lt4 string
+	var __lt0 string
 	if (x < 0.0) && (r != 0) {
-		__lt4 = "-"
+		__lt0 = "-"
 	} else {
-		__lt4 = ""
+		__lt0 = ""
 	}
-	sign := __lt4
+	sign := __lt0
 	if places == 0 {
 		return (sign + fmt.Sprint(r))
 	}
@@ -216,23 +206,23 @@ func _fixedText(x float64, places int) string {
 }
 
 func _padded(text string, width int, pad string) string {
-	var __lt5 string
+	var __lt0 string
 	if width == 0 {
-		__lt5 = text
+		__lt0 = text
 	} else {
-		__lt5 = _fill(text, width, pad)
+		__lt0 = _fill(text, width, pad)
 	}
-	return __lt5
+	return __lt0
 }
 
 func _fill(text string, width int, pad string) string {
-	var __lt7 string
+	var __lt0 string
 	if (pad == "0") && (string([]rune(text)[0:1]) == "-") {
-		__lt7 = "-"
+		__lt0 = "-"
 	} else {
-		__lt7 = ""
+		__lt0 = ""
 	}
-	sign := __lt7
+	sign := __lt0
 	digits := string([]rune(text)[utf8.RuneCountInString(sign):utf8.RuneCountInString(text)])
 	fill := ""
 	for (pad != "") && (((utf8.RuneCountInString(sign) + utf8.RuneCountInString(fill)) + utf8.RuneCountInString(digits)) < width) {
@@ -253,13 +243,13 @@ func (m *Model) grow_click_handler() {
 		__out := make([]string, len(m.ys))
 		for __i, __item := range m.ys {
 			__out[__i] = func(x *float64) string {
-				var __lt17 string
+				var __lt0 string
 				if x == nil {
-					__lt17 = "-"
+					__lt0 = "-"
 				} else {
-					__lt17 = _fixedText((*(x)), 2)
+					__lt0 = _fixedText((*(x)), 2)
 				}
-				return __lt17
+				return __lt0
 			}(__item)
 		}
 		return __out
@@ -282,13 +272,13 @@ func (m *Model) grow_click_handler() {
 		__out := make([]string, len(m.ys))
 		for __i, __item := range m.ys {
 			__out[__i] = func(x *float64) string {
-				var __lt17 string
+				var __lt0 string
 				if x == nil {
-					__lt17 = "-"
+					__lt0 = "-"
 				} else {
-					__lt17 = _fixedText((*(x)), 2)
+					__lt0 = _fixedText((*(x)), 2)
 				}
-				return __lt17
+				return __lt0
 			}(__item)
 		}
 		return __out
@@ -346,13 +336,13 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 		__out := make([]string, len(m.ys))
 		for __i, __item := range m.ys {
 			__out[__i] = func(x *float64) string {
-				var __lt17 string
+				var __lt0 string
 				if x == nil {
-					__lt17 = "-"
+					__lt0 = "-"
 				} else {
-					__lt17 = _fixedText((*(x)), 2)
+					__lt0 = _fixedText((*(x)), 2)
 				}
-				return __lt17
+				return __lt0
 			}(__item)
 		}
 		return __out
@@ -550,9 +540,9 @@ fun joined(xs: List<Int>, hs: List<Hue>): String {
     return b.toString()
 }
 
-fun __list_appendFormat__list_int(this__r0: List<Int>, out: StringBuilder, sep: String, _item: __anon_base_width_pad_d16e3f): StringBuilder {
+fun __list_appendFormat__list_int(this__l0: List<Int>, out: StringBuilder, sep: String, _item: __anon_base_width_pad_d16e3f): StringBuilder {
     var out__own = StringBuilder(out)
-    for ((i, x) in this__r0.withIndex()) {
+    for ((i, x) in this__l0.withIndex()) {
     	if ((i > 0)) {
     		out__own.append(sep)
     	}
@@ -561,9 +551,9 @@ fun __list_appendFormat__list_int(this__r0: List<Int>, out: StringBuilder, sep: 
     return out__own
 }
 
-fun __list_appendFormat__list_Hue(this__r1: List<Hue>, out: StringBuilder, sep: String, _item: __anon_e3b0c4): StringBuilder {
+fun __list_appendFormat__list_Hue(this__l0: List<Hue>, out: StringBuilder, sep: String, _item: __anon_e3b0c4): StringBuilder {
     var out__own = StringBuilder(out)
-    for ((i, x) in this__r1.withIndex()) {
+    for ((i, x) in this__l0.withIndex()) {
     	if ((i > 0)) {
     		out__own.append(sep)
     	}
@@ -711,9 +701,9 @@ window.__sngl_boot = () => {
     b = __list_appendFormat__list_Hue(hs, b, "/", {});
     return b;
   }
-  function __list_appendFormat__list_int(this__r0, out, sep, _item) {
+  function __list_appendFormat__list_int(this__l0, out, sep, _item) {
     let out__own = out;
-    for (const [i, x] of this__r0.entries()) {
+    for (const [i, x] of this__l0.entries()) {
       ;
       if (i > 0) {
         ;
@@ -725,9 +715,9 @@ window.__sngl_boot = () => {
     ;
     return out__own;
   }
-  function __list_appendFormat__list_Hue(this__r1, out, sep, _item) {
+  function __list_appendFormat__list_Hue(this__l0, out, sep, _item) {
     let out__own = out;
-    for (const [i, x] of this__r1.entries()) {
+    for (const [i, x] of this__l0.entries()) {
       ;
       if (i > 0) {
         ;
@@ -825,8 +815,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:de56efe038f56d1868bc4be319628839
+pass sha256:40c3b2c2c0aea2f1e6b34c24508ef53a
 -- run/kotlin/android --
-pass sha256:9422efdfc57305b33e7cd1a47eb94e20
+pass sha256:a355008ebac65e2b6a105f05293013c8
 -- run/none/html --
-pass sha256:c9830b8571fa22c37e7c3c78e32bdc76
+pass sha256:06c21d5ed3b2e4573cd7fa5caf103868

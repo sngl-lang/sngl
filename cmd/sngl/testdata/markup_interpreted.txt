@@ -46,8 +46,6 @@ import . "sngl:ui"
 import . "sngl:test"
 import md "sngl:ui/markup"
 
-output { none { none } }
-
 component main node {
     vbox {
         md.paragraph {
@@ -76,6 +74,8 @@ func testTree(t Test, c main) {
     t.snapshot("tree")
 }
 
-window {
-    main
+component shell surface {
+    window {
+        main
+    }
 }

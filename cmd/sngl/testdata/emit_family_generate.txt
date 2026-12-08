@@ -5,34 +5,34 @@
 # recorded, and what it writes is stored behind what it read.
 env SNGL_GENCACHE_DIR=$WORK/store
 
-sngl generate --lang go --platform bubbletea -o out --debug app.sngl
+sngl generate --platform bubbletea -o out --debug app.sngl
 cmp out/blocks.txt want.txt
 ! stderr 'gencache hit" req="sngl.emit'
 
 # Nothing changed: the stored files answer.
-sngl generate --lang go --platform bubbletea -o out --debug app.sngl
+sngl generate --platform bubbletea -o out --debug app.sngl
 cmp out/blocks.txt want.txt
 stderr 'gencache hit" req="sngl.emit'
 
 # A member changed, so what the handler is handed did.
 cp app2.sngl app.sngl
-sngl generate --lang go --platform bubbletea -o out --debug app.sngl
+sngl generate --platform bubbletea -o out --debug app.sngl
 ! stderr 'gencache hit" req="sngl.emit'
 cmp out/blocks.txt want2.txt
 
 # Running a process is the family package's to be granted, not the program's,
 # and what it is handed on stdin is the handler's to write.
-! sngl generate --lang go --platform bubbletea -o outu up.sngl
+! sngl generate --platform bubbletea -o outu up.sngl
 stderr 'may not run tr a-z A-Z: running it needs --allow-command="\./upper=tr"'
-sngl generate --lang go --platform bubbletea -o outu --allow-command='./upper=tr' up.sngl
+sngl generate --platform bubbletea -o outu --allow-command='./upper=tr' up.sngl
 cmp outu/shout.txt wantup.txt
 
 # A raise that leaves the handler is the build's error.
-! sngl generate --lang go --platform bubbletea -o outr raise.sngl
+! sngl generate --platform bubbletea -o outr raise.sngl
 stderr 'gen.emit @generate: nothing to say'
 
 # A handler writes a path inside the output directory.
-! sngl generate --lang go --platform bubbletea -o outr escape.sngl
+! sngl generate --platform bubbletea -o outr escape.sngl
 stderr 'out.file: "../x.txt" is not a path inside the output directory'
 
 -- app.sngl --
@@ -50,7 +50,7 @@ blk.bar {
     }
 }
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 -- app2.sngl --
@@ -68,7 +68,7 @@ blk.bar {
     }
 }
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 -- want.txt --
@@ -128,7 +128,7 @@ upper.shout {
     upper.word(text="there")
 }
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 -- wantup.txt --
@@ -170,7 +170,7 @@ quiet.host {
     quiet.item()
 }
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 -- quiet/quiet.sngl --
@@ -201,7 +201,7 @@ far.host {
     far.item()
 }
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 -- far/far.sngl --

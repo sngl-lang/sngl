@@ -6,7 +6,7 @@
 sngl test --platform=none app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '2 tests, 0 failures'
 
 -- app.sngl --
@@ -47,11 +47,11 @@ func testReturnInALoop(t test.Test, c counter) {
     t.wait(func() => c.count.value == "3", 2000)
 }
 
-ui.window {
+ui.app {
     counter
 }
 -- testrun/bubbletea/go/app.sngl/counter/1 --
-sha256:9d7c758c30e56a6fa2a4bd50cc413ab7
+sha256:bad01fa7354f302d5c9047c9e4999d21
 {
   "results": [
     {

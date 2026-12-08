@@ -4,7 +4,7 @@
 import . "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var typed = ""
 
     ui.window #main(title="Keys", @key(e, stop) {
@@ -16,8 +16,6 @@ component app root {
         ui.text(value=typed)
     }
 }
-
-app()
 
 func testAKeyReachesTheWindow(t Test, c app) {
     var stopped = false

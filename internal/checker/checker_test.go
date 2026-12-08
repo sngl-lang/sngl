@@ -1099,7 +1099,7 @@ component main node {
 	if ni.Name != "greeting" {
 		t.Errorf("NodeInst.Name = %q, want %q", ni.Name, "greeting")
 	}
-	if ni.Component == nil {
+	if ni.Component.In(pkg) == nil {
 		t.Error("NodeInst.Component is nil, want resolved component")
 	}
 
@@ -1120,7 +1120,7 @@ component main node {
 	}
 	if cs.Call == nil {
 		t.Error("CallStmt.Call is nil, want resolved call")
-	} else if cs.Call.Func == nil {
+	} else if cs.Call.Func.In(pkg) == nil {
 		t.Error("CallStmt.Call.Func is nil, want resolved function")
 	}
 

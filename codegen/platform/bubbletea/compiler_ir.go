@@ -19,7 +19,7 @@ type Config struct {
 	// Set by internal/build for a build that becomes a binary.
 	Executable bool
 
-	// Stdlib globals (lib/options.sngl).
+	// The artifact's props.
 	Name        string
 	Icon        string
 	Description string
@@ -150,7 +150,7 @@ func CompileIR(ctx *codegen.CodegenCtx, cfg Config) ([]byte, error) {
 	info := analyzeIR(ctx)
 	body, imports := emitIR(info, ctx, cfg)
 	if info.gc.OffLoop.Used {
-		snap, more := emitSnapshotMethods(info)
+		snap, more := emitSnapshotMethods(ctx.Pkg, info)
 		body += snap
 		imports = append(imports, more...)
 	}
@@ -206,7 +206,7 @@ func CompileIR(ctx *codegen.CodegenCtx, cfg Config) ([]byte, error) {
 // event loop takes of the Model where it is made (golang.OffLoopSnapshots):
 // state of its own, deep enough that no slice or map is shared with the
 // state the loop goes on owning.
-func emitSnapshotMethods(info *irAnalysis) (string, []string) {
+func emitSnapshotMethods(pkg *ir.Package, info *irAnalysis) (string, []string) {
 	var b strings.Builder
 	var imports []string
 	copyOf := codegen.LookupIntrinsic("go", ir.ValueCopyIntrinsic)
@@ -217,7 +217,7 @@ func emitSnapshotMethods(info *irAnalysis) (string, []string) {
 			continue
 		}
 		field := "s." + bind.name
-		code, imps := copyOf([]ir.Expr{&ir.Ident{Name: bind.name, Type: bind.typ}}, func(ir.Expr) string { return field })
+		code, imps := copyOf(pkg, []ir.Expr{&ir.Ident{Name: bind.name, Type: bind.typ}}, func(ir.Expr) string { return field })
 		imports = append(imports, imps...)
 		fmt.Fprintf(&b, "\t%s = %s\n", field, code)
 	}
@@ -332,7 +332,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 		tests:          codegen.BuildsTests(ctx.Pkg),
 	}
 	pkg := ctx.Pkg
-	screen, err := codegen.SoleScreen(viewStmts(ctx), "bubbletea:Screen", "bubbletea", screenPos)
+	screen, err := codegen.SoleScreen(pkg, viewStmts(ctx), "bubbletea:Screen", "bubbletea", screenPos)
 	if err != nil {
 		ctx.Fail(err)
 	}
@@ -349,8 +349,8 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 		// A const is a Model field as well, so `c.<name>` and `m.<name>`
 		// reach it; a top-level one also gets a file-scope `var` for the
 		// free functions, which are not Model methods.
-		goType := golang.BindGoType(ov.Type(), ov.Init())
-		initVal := golang.LowerBindInit(ov.Type(), ov.Init(), gc)
+		goType := golang.BindGoType(pkg, ov.Type(), ov.Init())
+		initVal := golang.LowerBindInit(pkg, ov.Type(), ov.Init(), gc)
 		if strings.HasPrefix(goType, "time.") {
 			gc.RequireImport("time")
 		}
@@ -376,7 +376,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 		}
 		seenFn[f] = true
 		if codegen.IsComputed(f) {
-			goType := golang.FuncReturnGoType(f)
+			goType := golang.FuncReturnGoType(pkg, f)
 			info.computeds = append(info.computeds, irComputed{
 				name:   f.Name,
 				goType: goType,
@@ -386,12 +386,12 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 	}
 
 	for _, o := range ir.Owners(pkg) {
-		for _, t := range codegen.CollectTimers(o.Stmts()) {
+		for _, t := range codegen.CollectTimers(pkg, o.Stmts()) {
 			info.timers = append(info.timers, codegen.LoopTimer{ScheduledTimer: t})
 		}
 	}
 	for _, o := range ir.Owners(pkg) {
-		info.timers = append(info.timers, codegen.CollectLoopTimers(o.Stmts())...)
+		info.timers = append(info.timers, codegen.CollectLoopTimers(pkg, o.Stmts())...)
 	}
 	if len(info.timers) > 0 {
 		gc.RequireImport("time")
@@ -402,10 +402,10 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 	view := viewStmts(ctx)
 	loopsOf, tempsOf := widgetLoops(view), loopTemps(view)
 	codegen.WalkVisualTree(view, func(n *ir.NodeInst, _ int) bool {
-		if btIntrinsic(n) != "Widget" {
+		if btIntrinsic(pkg, n) != "Widget" {
 			return false
 		}
-		bp := extractBlueprint(n)
+		bp := extractBlueprint(pkg, n)
 		if bp.Kind != bpWidget {
 			return false
 		}
@@ -466,7 +466,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 			info.sleepers++
 		}
 		if loops := loopsOf[n]; len(loops) > 0 && len(bp.Binds) > 0 {
-			if lw := newLoopWidget(n, loops, bp.Binds[0].Prop); lw != nil {
+			if lw := newLoopWidget(pkg, n, loops, bp.Binds[0].Prop); lw != nil {
 				lw.temps = tempsOf[loops[0]]
 				wi.loop, wi.focusExpr = lw, ""
 				for i := range wi.binds {
@@ -478,7 +478,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 		return false
 	})
 
-	collectOverlays(view, nil, gc, &info.overlays)
+	collectOverlays(pkg, view, nil, gc, &info.overlays)
 
 	for _, b := range info.binds {
 		if b.name == "__focusID" {
@@ -518,16 +518,16 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 		gc.RequireImport(imp)
 	}
 	b.WriteString(helpers.Emit())
-	b.WriteString(golang.EmitMergeFuncs(ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets))
+	b.WriteString(golang.EmitMergeFuncs(ctx.Pkg, ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets))
 
 	b.WriteString(golang.EmitUnitTypeDecls(info.Units))
-	b.WriteString(golang.EmitEnumTypeDecls(info.Enums))
+	b.WriteString(golang.EmitEnumTypeDecls(ctx.Pkg, info.Enums))
 
 	for _, sd := range info.Structs {
 		fmt.Fprintf(&b, "type %s struct {\n", golang.ExportName(sd.Name))
 		for _, f := range sd.Fields {
-			goType := golang.IRTypeToGo(f.Type)
-			for _, p := range golang.TypeImports(f.Type) {
+			goType := golang.IRTypeToGo(ctx.Pkg, f.Type)
+			for _, p := range golang.TypeImports(ctx.Pkg, f.Type) {
 				gc.RequireImport(p)
 			}
 			fmt.Fprintf(&b, "\t%s %s\n", golang.ExportName(f.Name), goType)
@@ -855,13 +855,13 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 	// ship has none, emits none: the Pokédex shipped twenty-six of them,
 	// some two hundred lines each.
 	if info.tests {
-		emitBtEventInvokers(&b, eventInvokers, codegen.TriggerArgs(ctx.Pkg), usesPosts(ctx.Pkg), info.settles)
+		emitBtEventInvokers(ctx.Pkg, &b, eventInvokers, codegen.TriggerArgs(ctx.Pkg), usesPosts(ctx.Pkg), info.settles)
 	}
-	emitBtDirectInvokers(&b, viewStmts(ctx), eventInvokers, info, gc, codegen.TriggeredEvents(ctx.Pkg))
+	emitBtDirectInvokers(ctx.Pkg, &b, viewStmts(ctx), eventInvokers, info, gc, codegen.TriggeredEvents(ctx.Pkg))
 	presentIDs, keyedPresent := codegen.NullTestedRefs(ctx.Pkg)
 	emitPresenceChecks(&b, ctx.Pkg, viewStmts(ctx), presentIDs, gc)
 	emitKeyedPresenceChecks(&b, viewStmts(ctx), keyedPresent, gc)
-	emitWidgetPayloadHandlers(&b, info, gc)
+	emitWidgetPayloadHandlers(ctx.Pkg, &b, info, gc)
 	emitTimerSyncs(&b, info.timers, gc)
 
 	emitIRView(&b, info, ctx, gc, cfg)
@@ -1068,7 +1068,7 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 	b.WriteString("\tvar cmd tea.Cmd\n")
 	b.WriteString("\t_ = cmd\n")
 	info.keyType = windowKeyType(info, ctx.Pkg)
-	emitScreenKeyFirst(b, info)
+	emitScreenKeyFirst(ctx.Pkg, b, info)
 
 	// Overlay focus capture: while any modal/drawer overlay is open, the
 	// background UI is frozen — its Tab focus-nav, key-activation handlers, and
@@ -1145,7 +1145,7 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 	b.WriteString("\t\tswitch {\n")
 	b.WriteString("\t\tcase msg.Code == 'c' && msg.Mod == tea.ModCtrl:\n")
 	emitScreenClose(b, info, gc)
-	emitScreenBack(b, info, gc, hasOverlays)
+	emitScreenBack(ctx.Pkg, b, info, gc, hasOverlays)
 
 	// Escape closes the topmost open overlay. Overlays are listed in source
 	// order; the last-declared open one is closed first (a simple modal-over-
@@ -1195,9 +1195,9 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 	// handlers inside an Overlay primitive stay unguarded (see
 	// emitIRButtonHandlers) so overlay-content buttons keep working.
 	if invokerSink != nil {
-		info.owners = triggerOwners(viewStmts(ctx), codegen.TriggeredEvents(ctx.Pkg))
+		info.owners = triggerOwners(ctx.Pkg, viewStmts(ctx), codegen.TriggeredEvents(ctx.Pkg))
 	}
-	emitIRButtonHandlers(b, viewStmts(ctx), info, gc, caseGuard, invokerSink)
+	emitIRButtonHandlers(ctx.Pkg, b, viewStmts(ctx), info, gc, caseGuard, invokerSink)
 	emitScrollKeys(b, info)
 
 	b.WriteString("\t\t}\n") // end switch
@@ -1222,7 +1222,7 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 			continue
 		}
 		if w.loop != nil {
-			emitLoopWidgetForward(b, w, info, gc, fwdIndent)
+			emitLoopWidgetForward(ctx.Pkg, b, w, info, gc, fwdIndent)
 			continue
 		}
 		if w.focusExpr != "" {
@@ -1315,8 +1315,8 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 // (non-overlay) handler case so background activation is frozen while an overlay
 // is open. Handlers inside an Overlay primitive get NO guard — overlay-content
 // buttons (e.g. a modal's Close) stay live while the overlay captures input.
-func emitIRButtonHandlers(b *strings.Builder, stmts []ir.Stmt, info *irAnalysis, gc *golang.GoIRContext, bgGuard string, invokerSink btInvokerSink) {
-	emitIRButtonHandlersWalk(b, stmts, loopTemps(stmts), info, gc, bgGuard, false, invokerSink)
+func emitIRButtonHandlers(pkg *ir.Package, b *strings.Builder, stmts []ir.Stmt, info *irAnalysis, gc *golang.GoIRContext, bgGuard string, invokerSink btInvokerSink) {
+	emitIRButtonHandlersWalk(pkg, b, stmts, loopTemps(stmts), info, gc, bgGuard, false, invokerSink)
 }
 
 // btInvokerSink records one (node, event) pair a test can drive. nil where
@@ -1329,14 +1329,14 @@ type btInvokerSink func(inv btEventInvoker)
 // bgGuard is appended to each case unless inOverlay is
 // set (overlay-content handlers stay unguarded so they keep working while the
 // overlay is open).
-func emitIRButtonHandlersWalk(b *strings.Builder, stmts []ir.Stmt, temps map[*ir.For][]ir.Stmt, info *irAnalysis, gc *golang.GoIRContext, bgGuard string, inOverlay bool, invokerSink btInvokerSink) {
+func emitIRButtonHandlersWalk(pkg *ir.Package, b *strings.Builder, stmts []ir.Stmt, temps map[*ir.For][]ir.Stmt, info *irAnalysis, gc *golang.GoIRContext, bgGuard string, inOverlay bool, invokerSink btInvokerSink) {
 	overlayGuard := bgGuard
 	if inOverlay {
 		overlayGuard = ""
 	}
 	overlayGuard += pressGuard(info)
 	emitNodeCase := func(n *ir.NodeInst, keyGuard string, block []ir.Stmt) {
-		slotIdx := nodeFocusSlotIdx(n)
+		slotIdx := nodeFocusSlotIdx(pkg, n)
 		if slotIdx < 0 {
 			return
 		}
@@ -1350,20 +1350,20 @@ func emitIRButtonHandlersWalk(b *strings.Builder, stmts []ir.Stmt, temps map[*ir
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.For:
-			emitLoopSlotHandlers(b, n, temps[n], info, gc, overlayGuard, invokerSink)
+			emitLoopSlotHandlers(pkg, b, n, temps[n], info, gc, overlayGuard, invokerSink)
 		case *ir.If, *ir.Match:
 			for _, blk := range ir.TransparentBlocks(n) {
-				emitIRButtonHandlersWalk(b, *blk, temps, info, gc, bgGuard, inOverlay, invokerSink)
+				emitIRButtonHandlersWalk(pkg, b, *blk, temps, info, gc, bgGuard, inOverlay, invokerSink)
 			}
 		case *ir.ErrorBoundary:
-			emitIRButtonHandlersWalk(b, n.Children, temps, info, gc, bgGuard, inOverlay, invokerSink)
+			emitIRButtonHandlersWalk(pkg, b, n.Children, temps, info, gc, bgGuard, inOverlay, invokerSink)
 		case *ir.NodeInst:
 			// Blueprint-driven activation: an inlined Styled primitive that
 			// carries Event records maps each event name to a key. The user's
 			// handler for that event name was transferred onto the node during
 			// inlining (see inline_pure.go). Emit one Update() case per event,
 			// keyed on the mapped tea.Key* constant.
-			bp := extractBlueprint(n)
+			bp := extractBlueprint(pkg, n)
 			for _, ev := range bp.Events {
 				h := codegen.NodeHandler(n, ev.On)
 				if h == nil || h.Func == nil {
@@ -1375,16 +1375,16 @@ func emitIRButtonHandlersWalk(b *strings.Builder, stmts []ir.Stmt, temps map[*ir
 				}
 				emitNodeCase(n, guard, h.Func.Block)
 				if id := info.triggerID(n); invokerSink != nil && id != nil {
-					if idx := nodeFocusSlotIdx(n); idx >= 0 {
+					if idx := nodeFocusSlotIdx(pkg, n); idx >= 0 {
 						invokerSink(btEventInvoker{IDLabel: id.ID, SnglEvent: ev.On, SlotIdx: idx, KeyExpr: teaKeyMsg(ev.Key)})
 					}
 				}
 			}
 			// Overlay-content handlers stay live while the overlay is open, so
 			// descend into an Overlay primitive with inOverlay set (drops bgGuard).
-			childInOverlay := inOverlay || btIntrinsic(n) == "Overlay"
+			childInOverlay := inOverlay || btIntrinsic(pkg, n) == "Overlay"
 			for _, s := range ir.SuppliedContent(n) {
-				emitIRButtonHandlersWalk(b, s.Body, temps, info, gc, bgGuard, childInOverlay, invokerSink)
+				emitIRButtonHandlersWalk(pkg, b, s.Body, temps, info, gc, bgGuard, childInOverlay, invokerSink)
 			}
 		case *ir.SlotInst:
 			// Slot expansion happens elsewhere; no buttons inside the marker.
@@ -1405,32 +1405,32 @@ func emitIRButtonHandlersWalk(b *strings.Builder, stmts []ir.Stmt, temps map[*ir
 // as the close target so Escape can set it false. The view walk dedupes
 // overlays the same way (one pendingOverlay per Overlay node), so the order and
 // count here match the View's overlay compositing.
-func collectOverlays(stmts []ir.Stmt, gate *ir.If, gc *golang.GoIRContext, out *[]overlayInfo) {
+func collectOverlays(pkg *ir.Package, stmts []ir.Stmt, gate *ir.If, gc *golang.GoIRContext, out *[]overlayInfo) {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.If:
 			// Recurse into the body carrying this If as the enclosing gate, so an
 			// Overlay directly inside picks up `if open` as its open condition.
-			collectOverlays(n.Body, n, gc, out)
-			collectOverlays(n.Else, gate, gc, out)
+			collectOverlays(pkg, n.Body, n, gc, out)
+			collectOverlays(pkg, n.Else, gate, gc, out)
 		case *ir.Match:
 			for i, arm := range n.Arms {
-				collectOverlays(arm.Body, armGate(n, i), gc, out)
+				collectOverlays(pkg, arm.Body, armGate(n, i), gc, out)
 			}
 		case *ir.For:
-			collectLoopOverlays(n, gate, gc, out)
+			collectLoopOverlays(pkg, n, gate, gc, out)
 		case *ir.ErrorBoundary:
-			collectOverlays(n.Children, gate, gc, out)
+			collectOverlays(pkg, n.Children, gate, gc, out)
 		case *ir.NodeInst:
-			if btIntrinsic(n) == "Overlay" {
+			if btIntrinsic(pkg, n) == "Overlay" {
 				oi := overlayInfo{}
 				if gate != nil && gate.Cond != nil {
 					oi.openExpr = gc.EvalExpr(gate.Cond)
-					oi.closeVar = overlayCloseVar(gate.Cond)
+					oi.closeVar = overlayCloseVar(pkg, gate.Cond)
 				}
 				*out = append(*out, oi)
 			}
-			collectOverlays(n.Children, gate, gc, out)
+			collectOverlays(pkg, n.Children, gate, gc, out)
 		}
 	}
 }
@@ -1440,12 +1440,12 @@ func collectOverlays(stmts []ir.Stmt, gate *ir.If, gc *golang.GoIRContext, out *
 // assignable var ident (the `open=showVar` binding); for any compound or
 // non-var condition it returns "" — the overlay still freezes the background and
 // Escape is still consumed, but the open var isn't auto-cleared (see report).
-func overlayCloseVar(cond ir.Expr) string {
+func overlayCloseVar(pkg *ir.Package, cond ir.Expr) string {
 	id, ok := cond.(*ir.Ident)
 	if !ok {
 		return ""
 	}
-	if _, ok := id.Sym.(*ir.Var); ok {
+	if _, ok := id.Sym.In(pkg).(*ir.Var); ok {
 		return id.Name
 	}
 	return ""
@@ -1503,7 +1503,7 @@ func teaKeyMsg(key string) string {
 //
 // A widget Tab passes over takes its key from an invoker as from a click,
 // which says so in pressing, where the model has stops that may not be shown.
-func emitBtEventInvokers(b *strings.Builder, invokers []btEventInvoker, args map[string][]*ir.Type, posts, pressing bool) {
+func emitBtEventInvokers(pkg *ir.Package, b *strings.Builder, invokers []btEventInvoker, args map[string][]*ir.Type, posts, pressing bool) {
 	seen := map[string]bool{}
 	for _, inv := range invokers {
 		name := inv.IDLabel + golang.ExportName(inv.SnglEvent)
@@ -1513,7 +1513,7 @@ func emitBtEventInvokers(b *strings.Builder, invokers []btEventInvoker, args map
 		seen[name] = true
 		params := make([]string, 0, len(args[inv.IDLabel+"."+inv.SnglEvent]))
 		for _, t := range args[inv.IDLabel+"."+inv.SnglEvent] {
-			params = append(params, "_ "+golang.IRTypeToGo(t))
+			params = append(params, "_ "+golang.IRTypeToGo(pkg, t))
 		}
 		if inv.Cursor != "" {
 			emitBtLoopInvokers(b, inv, name, params, posts, pressing)
@@ -1549,7 +1549,7 @@ func invokerUpdate(b *strings.Builder, key string, pressing bool) {
 // node's handler as Update would on the key, which is what the interpreter
 // does with a trigger. A node a loop renders is left alone: which copy's
 // handler to run is the cursor's to say, and only a key moves it.
-func emitBtDirectInvokers(b *strings.Builder, stmts []ir.Stmt, keyed []btEventInvoker, info *irAnalysis, gc *golang.GoIRContext, triggered map[string]bool) {
+func emitBtDirectInvokers(pkg *ir.Package, b *strings.Builder, stmts []ir.Stmt, keyed []btEventInvoker, info *irAnalysis, gc *golang.GoIRContext, triggered map[string]bool) {
 	done := map[string]bool{}
 	for _, inv := range keyed {
 		done[inv.IDLabel+"."+inv.SnglEvent] = true
@@ -1560,7 +1560,7 @@ func emitBtDirectInvokers(b *strings.Builder, stmts []ir.Stmt, keyed []btEventIn
 		}
 		n, ok := s.(*ir.NodeInst)
 		// A window's back is esc, while it can go back.
-		if ok && programID(n) && btIntrinsic(n) == "Screen" && screenGoesBack(n) != nil && triggered[n.ID+".back"] && !done[n.ID+".back"] {
+		if ok && programID(n) && btIntrinsic(pkg, n) == "Screen" && screenGoesBack(pkg, n) != nil && triggered[n.ID+".back"] && !done[n.ID+".back"] {
 			done[n.ID+".back"] = true
 			name := n.ID + "Back"
 			fmt.Fprintf(b, "// %s presses esc, the #%s window's way back; for tests.\n", name, n.ID)
@@ -1573,7 +1573,7 @@ func emitBtDirectInvokers(b *strings.Builder, stmts []ir.Stmt, keyed []btEventIn
 		// A key is pressed, as the terminal would press it: the window's
 		// handler hears the test's own KeyPress, and the key goes on through
 		// Update unless it stopped it, which the test's stop is told of.
-		if ok && programID(n) && btIntrinsic(n) == "Screen" && triggered[n.ID+".key"] && !done[n.ID+".key"] && info.keyType != "" {
+		if ok && programID(n) && btIntrinsic(pkg, n) == "Screen" && triggered[n.ID+".key"] && !done[n.ID+".key"] && info.keyType != "" {
 			done[n.ID+".key"] = true
 			name := n.ID + "Key"
 			gc.RequireImport(tuiImportPath)
@@ -1591,12 +1591,12 @@ func emitBtDirectInvokers(b *strings.Builder, stmts []ir.Stmt, keyed []btEventIn
 			drawAfterUpdate(b)
 			b.WriteString("}\n\n")
 		}
-		if ok && programID(n) && btIntrinsic(n) == "Screen" {
+		if ok && programID(n) && btIntrinsic(pkg, n) == "Screen" {
 			return true
 		}
 		// A layout takes no input, so nothing else answers its events; a
 		// control's are its keys' and its widget's.
-		if !ok || !programID(n) || extractBlueprint(n).Kind != bpLayout {
+		if !ok || !programID(n) || extractBlueprint(pkg, n).Kind != bpLayout {
 			return true
 		}
 		for _, h := range n.Handlers {
@@ -1762,10 +1762,10 @@ func widgetEventMethod(w widgetInfo, event string) string {
 //
 // The payload is bound as a struct holding the one field every text event
 // carries: the event types are declarations nothing else here emits.
-func emitWidgetPayloadHandlers(b *strings.Builder, info *irAnalysis, gc *golang.GoIRContext) {
+func emitWidgetPayloadHandlers(pkg *ir.Package, b *strings.Builder, info *irAnalysis, gc *golang.GoIRContext) {
 	for _, w := range info.widgets {
 		if w.loop != nil {
-			emitLoopWidgetMethods(b, w, gc)
+			emitLoopWidgetMethods(pkg, b, w, gc)
 			emitLoopWidgetInvokers(b, w, info, gc)
 		}
 	}
@@ -1974,7 +1974,7 @@ func modelHasFocusMethods(modelType string) bool {
 // whose __focused expression references a loop-local variable (non-static), it
 // returns "" to indicate the focus expression is not available outside the loop.
 func nodeStaticFocusExpr(n *ir.NodeInst, gc *golang.GoIRContext) string {
-	fp := codegen.NodeProp(n, "__focused")
+	fp := codegen.NodeProp(gc.Ctx.Pkg, n, "__focused")
 	if fp == nil {
 		return ""
 	}
@@ -1990,8 +1990,8 @@ func nodeStaticFocusExpr(n *ir.NodeInst, gc *golang.GoIRContext) string {
 
 // nodeFocusSlotIdx extracts the slot index from a static __focused prop
 // (i.e. __focusID == S) on a NodeInst. Returns -1 if absent or compound.
-func nodeFocusSlotIdx(n *ir.NodeInst) int {
-	fp := codegen.NodeProp(n, "__focused")
+func nodeFocusSlotIdx(pkg *ir.Package, n *ir.NodeInst) int {
+	fp := codegen.NodeProp(pkg, n, "__focused")
 	if fp == nil {
 		return -1
 	}
@@ -2050,27 +2050,6 @@ func extractIRAssignTarget(stmts []ir.Stmt) string {
 	return ""
 }
 
-// loopVarUsed reports whether block references the loop variable named name.
-// The head binds it only then, since Go rejects an unused one.
-func loopVarUsed(block []ir.Stmt, name string, sym ir.Symbol) bool {
-	if name == "" || name == "_" {
-		return false
-	}
-	found := false
-	_ = ir.Walk(block, func(n ir.Node) error {
-		id, ok := n.(*ir.Ident)
-		if !ok {
-			return nil
-		}
-		if (sym != nil && id.Sym == sym) || id.Name == name {
-			found = true
-			return ir.SkipAll
-		}
-		return nil
-	})
-	return found
-}
-
 // emitScreenClose is ctrl+c: the window's close on a terminal, the
 // counterpart of a window manager's. With the window on screen it runs the
 // Screen's `@closed` -- which the override reports as `visible = false` before
@@ -2081,7 +2060,7 @@ func emitScreenClose(b *strings.Builder, info *irAnalysis, gc *golang.GoIRContex
 	sc := info.screen
 	shown := ""
 	if sc != nil {
-		shown = sc.Shown(gc.EvalExpr)
+		shown = sc.Shown(gc.Ctx.Pkg, gc.EvalExpr)
 	}
 	if shown == "" {
 		if sc != nil {
@@ -2101,11 +2080,11 @@ func emitScreenClose(b *strings.Builder, info *irAnalysis, gc *golang.GoIRContex
 
 // emitScreenBack is esc while the window can go back: its `@back`, where it
 // was given a way back (screenGoesBack). An open overlay takes esc first.
-func emitScreenBack(b *strings.Builder, info *irAnalysis, gc *golang.GoIRContext, hasOverlays bool) {
+func emitScreenBack(pkg *ir.Package, b *strings.Builder, info *irAnalysis, gc *golang.GoIRContext, hasOverlays bool) {
 	if info.screen == nil {
 		return
 	}
-	can := screenGoesBack(info.screen.Node)
+	can := screenGoesBack(pkg, info.screen.Node)
 	h := codegen.NodeHandler(info.screen.Node, "back")
 	if can == nil || h == nil || h.Func == nil {
 		return
@@ -2150,11 +2129,11 @@ func windowKeyType(info *irAnalysis, pkg *ir.Package) string {
 		return ""
 	}
 	if ps := h.Func.Params; len(ps) > 0 {
-		return golang.IRTypeToGo(ps[0].Type)
+		return golang.IRTypeToGo(pkg, ps[0].Type)
 	}
 	for k, ts := range codegen.TriggerArgs(pkg) {
 		if strings.HasSuffix(k, ".key") && len(ts) > 0 {
-			return golang.IRTypeToGo(ts[0])
+			return golang.IRTypeToGo(pkg, ts[0])
 		}
 	}
 	return ""
@@ -2164,17 +2143,17 @@ func windowKeyType(info *irAnalysis, pkg *ir.Package) string {
 // sees it: the window's `@key` hears it, and a handler that called stop leaves
 // msg nil, so no case of the switch and no widget it is forwarded to takes it.
 // ctrl+c, the close, is no key the window hears (tui.KeyName).
-func emitScreenKeyFirst(b *strings.Builder, info *irAnalysis) {
+func emitScreenKeyFirst(pkg *ir.Package, b *strings.Builder, info *irAnalysis) {
 	if screenKeyHandler(info) == nil {
 		return
 	}
 	var typing []string
 	for _, w := range info.widgets {
-		if !typingStop(w.node) {
+		if !typingStop(pkg, w.node) {
 			continue
 		}
 		if w.loop != nil {
-			if lf, ok := nodeLoopFocus(w.node); ok {
+			if lf, ok := nodeLoopFocus(pkg, w.node); ok {
 				typing = append(typing, fmt.Sprintf("m.__focusID == %d", lf.slot))
 			}
 		} else if w.focusExpr != "" {
@@ -2205,8 +2184,8 @@ func emitScreenKeyFirst(b *strings.Builder, info *irAnalysis) {
 }
 
 // typingStop says the focus stop n takes what is typed (`Focus.typing`).
-func typingStop(n *ir.NodeInst) bool {
-	sl, ok := codegen.NodeProp(n, "focus").(*ir.StructLit)
+func typingStop(pkg *ir.Package, n *ir.NodeInst) bool {
+	sl, ok := codegen.NodeProp(pkg, n, "focus").(*ir.StructLit)
 	if !ok {
 		return false
 	}

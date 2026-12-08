@@ -12,7 +12,7 @@
 # A script rather than a golden, because the helper's text was never the
 # question: it is one line either way and only running it says which.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -45,11 +45,11 @@ func testEveryLiteralSpellingSurvivesTheHelper(t Test, c main) {
     t.assert(c.shown != "")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:e7e605427f4700938370f2d0a1a76646
+sha256:b055a045a4383aeb8990a2bd67c9cc7d
 {
   "results": [
     {

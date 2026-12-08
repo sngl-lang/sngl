@@ -109,10 +109,10 @@ func narrowKeyOf(e ir.Expr) (narrowKey, bool) {
 			}
 			e = n.Operand
 		case *ir.Ident:
-			switch n.Sym.(type) {
+			switch n.Sym.Raw.(type) {
 			case *ir.Var, *ir.Param, *ir.LoopVar:
 				slices.Reverse(segs)
-				return narrowKey{root: n.Sym, path: strings.Join(segs, ".")}, true
+				return narrowKey{root: n.Sym.Raw, path: strings.Join(segs, ".")}, true
 			}
 			return narrowKey{}, false
 		default:
@@ -423,7 +423,7 @@ func rootSymbolOf(e ir.Expr) ir.Symbol {
 		case *ir.Unary:
 			e = n.Operand
 		case *ir.Ident:
-			return n.Sym
+			return n.Sym.Raw
 		default:
 			return nil
 		}
@@ -473,13 +473,13 @@ func (v *narrowValidator) visit(n ir.Node) error {
 }
 
 func (v *narrowValidator) visitCall(x *ir.Call) {
-	if x.Func == nil {
+	if x.Func.Raw == nil {
 		return
 	}
 	// `l.push(x)` writes through its receiver, which the intrinsic names --
 	// the same fact passReactivity and analyzeEffects both read.
-	if x.Func.Intrinsic != "" && len(x.Args) > 0 {
-		if def, ok := v.c.libs.builtins.IntrinsicByName(x.Func.Intrinsic); ok && def.MutatesReceiver {
+	if x.Func.Raw.Intrinsic != "" && len(x.Args) > 0 {
+		if def, ok := v.c.libs.builtins.IntrinsicByName(x.Func.Raw.Intrinsic); ok && def.MutatesReceiver {
 			if v.invalidatedBy(x.Args[0].Value) {
 				v.report(callPos(x, v.chk.fact.pos), "mutated by a method call in this branch")
 				return
@@ -509,18 +509,18 @@ func (v *narrowValidator) visitCall(x *ir.Call) {
 		if !ok {
 			continue
 		}
-		if f, ok := id.Sym.(*ir.Func); ok && f.Purity >= ir.PurityMutates && (!v.reach.owned[root] || v.reach.reaches(f)) {
+		if f, ok := id.Sym.Raw.(*ir.Func); ok && f.Purity >= ir.PurityMutates && (!v.reach.owned[root] || v.reach.reaches(f)) {
 			v.report(callPos(x, v.chk.fact.pos), "reachable by a mutating call in this branch")
 			return
 		}
 	}
-	if x.Func.Purity < ir.PurityMutates {
+	if x.Func.Raw.Purity < ir.PurityMutates {
 		return
 	}
 	// A component's var is named by that component's own code alone, so a
 	// call reaching none -- `lookupFailed(...)`, a package func writing a
 	// package var -- leaves a test of one standing.
-	if v.reach.owned[root] && x.Event == "" && !v.reach.reaches(x.Func) {
+	if v.reach.owned[root] && x.Event == "" && !v.reach.reaches(x.Func.Raw) {
 		return
 	}
 	v.report(callPos(x, v.chk.fact.pos), "reachable by a mutating call in this branch")
@@ -576,7 +576,7 @@ func (r *componentReach) walk(fn *ir.Func, seen map[*ir.Func]bool) bool {
 		}
 		switch x := n.(type) {
 		case *ir.Call:
-			if x.Event != "" || r.walk(x.Func, seen) {
+			if x.Event != "" || r.walk(x.Func.Raw, seen) {
 				found = true
 			}
 		case *ir.Emit:

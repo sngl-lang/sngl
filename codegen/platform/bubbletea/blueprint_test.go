@@ -56,8 +56,7 @@ func compileBubbletea(t *testing.T, src string) string {
 func TestNewFormTextBindsValue(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
-output { go { bubbletea } }
-ui.window {
+ui.app {
     text(value="HELLO")
 }`
 	out := compileBubbletea(t, src)
@@ -110,7 +109,7 @@ func TestExtractLayout(t *testing.T) {
 			{Name: "join", Value: irEnumMember("horizontal")},
 		},
 	}
-	bp := extractBlueprint(n)
+	bp := extractBlueprint(nil, n)
 	if bp.Kind != bpLayout {
 		t.Fatalf("kind=%v, want bpLayout", bp.Kind)
 	}
@@ -123,7 +122,7 @@ func TestExtractLayout(t *testing.T) {
 		Name:  "Layout",
 		Props: []ir.Arg{{Name: "join", Value: irEnumMember("vertical")}},
 	}
-	if bp := extractBlueprint(nv); bp.Join != joinVertical {
+	if bp := extractBlueprint(nil, nv); bp.Join != joinVertical {
 		t.Fatalf("join=%v, want joinVertical", bp.Join)
 	}
 }
@@ -136,7 +135,7 @@ func TestExtractStyled(t *testing.T) {
 			{Name: "focus", Value: irStruct(map[string]ir.Expr{"enabled": irBool(true)})},
 		},
 	}
-	bp := extractBlueprint(n)
+	bp := extractBlueprint(nil, n)
 	if bp.Kind != bpStyled {
 		t.Fatalf("kind=%v, want bpStyled", bp.Kind)
 	}
@@ -152,7 +151,7 @@ func TestExtractStyled(t *testing.T) {
 		Name:  "Styled",
 		Props: []ir.Arg{{Name: "content", Value: irStr("x")}},
 	}
-	if bp := extractBlueprint(nb); bp.Focus {
+	if bp := extractBlueprint(nil, nb); bp.Focus {
 		t.Fatalf("unexpected focus")
 	}
 }
@@ -182,7 +181,7 @@ func TestExtractWidget(t *testing.T) {
 			}}},
 		},
 	}
-	bp := extractBlueprint(n)
+	bp := extractBlueprint(nil, n)
 	if bp.Kind != bpWidget {
 		t.Fatalf("kind=%v, want bpWidget", bp.Kind)
 	}

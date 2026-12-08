@@ -2,13 +2,13 @@
 # network: a request through sngl:http, or a picture a URL names. Robolectric
 # grants nothing and checks nothing, so a run cannot say it; the manifest does.
 
-sngl generate --platform=android --lang=kotlin --opt=main=true --out=req request.sngl
+sngl generate --platform=android --opt=main=true --out=req request.sngl
 grep 'android.permission.INTERNET' req/app/src/main/AndroidManifest.xml
 
-sngl generate --platform=android --lang=kotlin --opt=main=true --out=img remote.sngl
+sngl generate --platform=android --opt=main=true --out=img remote.sngl
 grep 'android.permission.INTERNET' img/app/src/main/AndroidManifest.xml
 
-sngl generate --platform=android --lang=kotlin --opt=main=true --out=none offline.sngl
+sngl generate --platform=android --opt=main=true --out=none offline.sngl
 ! grep 'android.permission.INTERNET' none/app/src/main/AndroidManifest.xml
 
 -- request.sngl --
@@ -26,13 +26,13 @@ component asker node {
     text(value="{status}")
 }
 
-window {
+app {
     asker
 }
 -- remote.sngl --
 import . "sngl:ui"
 
-window {
+app {
     image {
         remote(url="https://example.com/a.png")
     }
@@ -41,6 +41,6 @@ window {
 import json "sngl:json"
 import . "sngl:ui"
 
-window {
+app {
     text(value=json.encode([1, 2]))
 }

@@ -2,10 +2,14 @@
 //
 // A fixture is one SNGL package and the code every target it declares
 // generates from it. The archive's root-level files are the package; `out/` is
-// the golden. Which targets run is the source's own `output` block, so the
-// fixture reads as a program rather than as a program plus a harness header,
-// and the block's own nesting is why the golden is laid out
+// the golden. Which targets run is the source's own roots, and the platforms
+// the archive's `targets` line names for a `ui.app`; the golden is laid out
 // `out/<lang>/<platform>/`.
+//
+// An archive whose comment carries `error <file>:<line> "<message>"` lines is
+// a program that does not check, and those are the errors it reports
+// (diagnostics.go). Such an archive may declare a library package, the files
+// of `sngl/<path>/` serving `sngl:<path>`.
 //
 // The compile is internal/build's — the same code `sngl generate` runs. This
 // package only arranges files around it.
@@ -83,6 +87,7 @@ package goldentest
 
 import (
 	"bytes"
+	"duckfam.us/sngl/ir"
 	"fmt"
 	"io"
 	"io/fs"
@@ -91,6 +96,7 @@ import (
 	"path"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -98,6 +104,7 @@ import (
 
 	"golang.org/x/tools/txtar"
 
+	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/internal/build"
 	"duckfam.us/sngl/internal/buildhost"
 	"duckfam.us/sngl/internal/parser"
@@ -105,7 +112,7 @@ import (
 	"duckfam.us/sngl/internal/testutil"
 	"duckfam.us/sngl/internal/trust"
 
-	// Register every language and platform, so a fixture's output block can
+	// Register every language and platform, so a fixture's roots can
 	// name any of them, and every import scheme, so a fixture may import a
 	// `go:` or `c:` package the way a program built by the CLI can -- main.go
 	// blank-imports the same package.
@@ -148,8 +155,9 @@ func Run(t *testing.T, glob string, update, force bool) {
 	for _, file := range files {
 		name := strings.TrimSuffix(filepath.Base(file), ".txtar")
 		t.Run(name, func(t *testing.T) {
-			ran++
-			runFixture(t, file, update, force, guard, &walkedPkgs)
+			if runFixture(t, file, update, force, guard, &walkedPkgs) {
+				ran++
+			}
 		})
 	}
 	if ran > 0 && walkedPkgs == 0 {
@@ -162,7 +170,11 @@ func Run(t *testing.T, glob string, update, force bool) {
 
 // No t.Helper: with one, every failure from any of the four checks below
 // reports this function's caller, and which check fired is the useful part.
-func runFixture(t *testing.T, path string, update, force bool, guard *libraryGuard, walkedPkgs *int) {
+//
+// It reports whether it built the fixture, which an archive whose error lines
+// say it does not check is not.
+func runFixture(t *testing.T, path string, update, force bool, guard *libraryGuard, walkedPkgs *int) (built bool) {
+	built = true
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("read: %v", err)
@@ -186,8 +198,30 @@ func runFixture(t *testing.T, path string, update, force bool, guard *libraryGua
 		t.Fatalf("comment: %v", err)
 	}
 	written := parseWritten(string(arc.Comment))
+	platforms, err := ParseTargets(string(arc.Comment))
+	if err != nil {
+		t.Fatalf("comment: %v", err)
+	}
 
 	assertFormatted(t, src)
+
+	errs, err := parseErrors(string(arc.Comment))
+	if err != nil {
+		t.Fatalf("comment: %v", err)
+	}
+	if len(errs) > 0 {
+		if len(golden) > 0 || len(records) > 0 || len(denies) > 0 {
+			t.Fatalf("an archive whose error lines say it does not check has no golden, record or deny line")
+		}
+		checkErrors(t, src, platforms, errs)
+		return false
+	}
+	// A build reads the library through lib/ and the registry, not what the
+	// check was handed, so a package the archive declares under sngl/ would be
+	// checked and then not built.
+	if hasLibSources(src) {
+		t.Fatalf("a library package (sngl/) is for an archive whose error lines say it does not check")
+	}
 
 	// One build, and it is the runnable one -- what the host toolchain is
 	// handed is what the archive shows. It used to be two: a plain build for
@@ -203,7 +237,7 @@ func runFixture(t *testing.T, path string, update, force bool, guard *libraryGua
 	// options on top, so the assertions are compiled and run rather than
 	// merely the program.
 	opts, _ := testutil.TestHarnessBuild(fixtureSource(src))
-	got, boilerplate, walked, err := generate(src, opts, true, "", "", guard, written)
+	got, boilerplate, walked, err := generate(src, opts, true, platforms, guard, written)
 	if err != nil {
 		t.Fatalf("generate: %v", err)
 	}
@@ -235,6 +269,7 @@ func runFixture(t *testing.T, path string, update, force bool, guard *libraryGua
 
 	compare(t, reviewable(got, boilerplate), golden)
 	checkDenies(t, denies, got, boilerplate)
+	return
 }
 
 // split separates the package's source from the golden and from the
@@ -330,16 +365,17 @@ func assertFormatted(t *testing.T, src map[string][]byte) {
 	}
 }
 
-// generate compiles the package for every target its output block names, and
+// generate compiles the package for every target its roots name, and
 // returns the generated files keyed by their golden path.
 //
 // opts and main are the overlay a verification build adds; the golden itself
 // is generated with neither, so what the archive shows is what `sngl generate`
 // writes.
 //
-// lang and plat select one target, as --lang/--platform do; empty builds every
-// target the output block names.
-func generate(src map[string][]byte, opts map[string]string, main bool, lang, plat string, guard *libraryGuard, written []string) (files map[string][]byte, boilerplate map[string]bool, walked int, err error) {
+// platforms are what the archive's `targets` line names: the platforms a
+// `ui.app` in the fixture is built for, as --platform names one. Every
+// explicit root the fixture writes is built as well.
+func generate(src map[string][]byte, opts map[string]string, main bool, platforms []string, guard *libraryGuard, written []string) (files map[string][]byte, boilerplate map[string]bool, walked int, err error) {
 	fsys := fstest.MapFS{}
 	for name, data := range src {
 		fsys[name] = &fstest.MapFile{Data: data}
@@ -354,11 +390,20 @@ func generate(src map[string][]byte, opts map[string]string, main bool, lang, pl
 	resolver.Wrote = func(scheme, uri string, out *buildhost.Output) {
 		wrote[scheme+":"+uri] = out
 	}
+	var targets []ir.StaticTarget
+	for _, plat := range platforms {
+		lang, plat, err := build.ResolveLangPlat("", plat)
+		if err != nil {
+			return nil, nil, 0, fmt.Errorf("targets: %w", err)
+		}
+		targets = append(targets, ir.StaticTarget{Platform: plat, Language: lang})
+	}
 	pkg, err := build.Check(doc, build.CheckConfig{
 		Dir:      ".",
 		FS:       fsys,
 		Resolver: resolver,
 		IsMain:   true,
+		Targets:  targets,
 	})
 	if err != nil {
 		return nil, nil, 0, fmt.Errorf("check: %w", err)
@@ -381,6 +426,9 @@ func generate(src map[string][]byte, opts map[string]string, main bool, lang, pl
 			out[dir+"notes"] = []byte(strings.Join(w.Notes, "\n") + "\n")
 		}
 	}
+	// Marked as what every build shares first, which is how Rewrite knows to
+	// visit it without writing.
+	ir.FreezeShared(pkg)
 	if err := walkDivergence(ownContexts(pkg)); err != nil {
 		return nil, nil, 0, fmt.Errorf("checked IR: %w", err)
 	}
@@ -402,8 +450,6 @@ func generate(src map[string][]byte, opts map[string]string, main bool, lang, pl
 			ProjectFS: fsys,
 			Opts:      opts,
 			Main:      main,
-			Lang:      lang,
-			Platform:  plat,
 			// The fixtures are this repository's own, and evaluating their go:
 			// imports is what a golden of one records.
 			Trust: trust.AllowAll(),
@@ -582,6 +628,30 @@ func reviewable(files map[string][]byte, boilerplate map[string]bool) map[string
 // holds immutable.
 func notIR(v reflect.Value) bool {
 	return v.Type().Elem().PkgPath() == "duckfam.us/sngl/ast"
+}
+
+// ParseTargets reads the `targets <platform>...` line of an archive's
+// comment: the platforms the fixture's `ui.app` is built for. A fixture whose
+// roots are all artifacts needs none, each saying its own.
+func ParseTargets(comment string) ([]string, error) {
+	var out []string
+	for raw := range strings.SplitSeq(comment, "\n") {
+		f := strings.Fields(raw)
+		if len(f) < 2 || f[0] != "targets" {
+			continue
+		}
+		// A line of prose starting with the word is prose: the directive is
+		// one whose every other word is a platform.
+		names := f[1:]
+		if slices.ContainsFunc(names, func(n string) bool { return codegen.LookupPlatform(n) == nil }) {
+			continue
+		}
+		if out != nil {
+			return nil, fmt.Errorf("a second targets line: %q", raw)
+		}
+		out = names
+	}
+	return out, nil
 }
 
 // parseWritten reads the `written <import path>` lines of an archive's
