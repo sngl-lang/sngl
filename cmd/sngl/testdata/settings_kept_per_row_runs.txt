@@ -68,7 +68,7 @@ func testARemountReadsEachRowBack(t test.Test, c app) {
     t.assert(c.rows[1].count == 4)
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:ad72aa098e2483b2d80f852a1f7d4132
+sha256:aa0dea75c078fcec477e54fc4cb2e02a
 {
   "results": [
     {
@@ -86,7 +86,7 @@ sha256:ad72aa098e2483b2d80f852a1f7d4132
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:a3acdb7773f67fef630ecc3bc8f0acd3
+sha256:f254153552dbbb28aa3fd0010a83d1d5
 {
   "results": [
     {
@@ -104,7 +104,7 @@ sha256:a3acdb7773f67fef630ecc3bc8f0acd3
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:dfcba3a905dda7cbcb932135e3f40585
+sha256:85096f8c610a905243f2d5d60e653030
 {
   "results": [
     {
@@ -122,7 +122,7 @@ sha256:dfcba3a905dda7cbcb932135e3f40585
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:edf17a8f33150403dda932cb62762371
+sha256:d538583e843a5f742ed55119c211e636
 {
   "results": [
     {
@@ -140,7 +140,7 @@ sha256:edf17a8f33150403dda932cb62762371
   ]
 }
 -- testrun/html/none/app.sngl/app/1 --
-sha256:8332465d03fb4fd59eea6645b8d6ccb2
+sha256:93a8be4c57974db891f5ff6fc87abf5a
 {
   "results": [
     {
