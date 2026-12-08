@@ -680,7 +680,7 @@ object I18n {
     }
 
     /**
-     * Called from generated Application.onCreate to load assets/i18n.manifest.json.
+     * Called from SnglProcess.start, when the process starts, to load assets/i18n.manifest.json.
      * Replaces any previously created translator with one backed by the manifest.
      */
     @JvmStatic
@@ -1385,6 +1385,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:b62a404bd3c747a2602f891415cb3785
 -- run/kotlin/android --
-pass sha256:413e1b7b841b614c01f7eb90c77979d1
+pass sha256:0b835402a16e89e1d2c858c0b8c153bb
 -- run/none/html --
 pass sha256:6b6fbebffa2cef506915f94268457f5e

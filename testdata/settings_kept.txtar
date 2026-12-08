@@ -3554,9 +3554,9 @@ import android.content.Context
 import android.content.SharedPreferences
 
 // sngl:settings' place: the app's SharedPreferences, "sngl.settings" for the
-// app's own values and "sngl.settings.<scope>" for a scope's. MainActivity
-// opens it; a test runs on an activity of its own and never does, so it keeps
-// its values in the library's memory.
+// app's own values and "sngl.settings.<scope>" for a scope's. SnglProcess
+// opens it when the process starts; a test starts no process and never does,
+// so it keeps its values in the library's memory.
 object SnglSettings {
     private var context: Context? = null
 
@@ -4181,6 +4181,6 @@ pass sha256:92b5f946c4175b8598571fc381304111
 -- run/go/gtk4 --
 pass sha256:7e0cd2082f6feaf446ec39a0a1e6eb31
 -- run/kotlin/android --
-pass sha256:674d3c1e4825267c73cf74f0e9805ab0
+pass sha256:5ddca4f2b84a788b490e9c5845b2e6e3
 -- run/none/html --
 pass sha256:321f514b191b1aac3881f710f897b2da

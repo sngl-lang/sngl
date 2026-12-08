@@ -39,7 +39,7 @@ sha256:30fbedd88495240ee9146ec569d273e2
   }
 }
 -- testrun/android/kotlin/app.sngl/greeter/2 --
-sha256:0494c6e41db341930caade95e058c2a8
+sha256:c05a7d5321b12b5d8a87819f07d7bbcf
 {
   "results": [
     {

@@ -430,7 +430,7 @@ object I18n {
     }
 
     /**
-     * Called from generated Application.onCreate to load assets/i18n.manifest.json.
+     * Called from SnglProcess.start, when the process starts, to load assets/i18n.manifest.json.
      * Replaces any previously created translator with one backed by the manifest.
      */
     @JvmStatic
@@ -574,4 +574,4 @@ fun MainScreen(state: MainScreenState = SnglProcess.state) {
     }
 }
 -- run/kotlin/android --
-pass sha256:37ba7638df1e05762a2ad9c07feefb59
+pass sha256:a18c63266de824b0bb2ffee21a6eb8c8

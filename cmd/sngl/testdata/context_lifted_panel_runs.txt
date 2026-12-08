@@ -52,7 +52,7 @@ func testAPanelReadsTheLocale(t test.Test, c page) {
     t.assert(c.lang != null && c.lang.value == "fr")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:45efd4d664e3a5c44ec1d5ad7609f385
+sha256:30fbd65aa4a81db47c31bd6dc562e46a
 {
   "results": [
     {
