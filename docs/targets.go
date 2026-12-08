@@ -56,11 +56,8 @@ type TargetCatalog struct {
 	// to emit matrix headers without peeking into a row.
 	PlatformCapabilities []string
 	LanguageCapabilities []string
-	// GlobalOptions are options declared by the stdlib's Options struct that
-	// every target accepts (e.g. name, icon, description, version).
-	GlobalOptions []OptionDoc
-	Platforms     []PlatformTarget
-	Languages     []LanguageTarget
+	Platforms            []PlatformTarget
+	Languages            []LanguageTarget
 	// PlatformMatrix and LanguageMatrix are the capability tables as a table
 	// takes them: a name column, then one per capability, "—" where a target
 	// has none.
@@ -98,7 +95,6 @@ func Targets() TargetCatalog {
 	cat := TargetCatalog{
 		PlatformCapabilities: platformCapNames(),
 		LanguageCapabilities: languageCapNames(),
-		GlobalOptions:        sharedOptions(),
 	}
 
 	plats := codegen.Platforms()
@@ -154,14 +150,14 @@ type platformProbe struct {
 	eval func(codegen.PlatformGenerator) string
 }
 
-// hasCommand is whether the platform, built with its first language, holds a
-// command of the given kind: its own node's, or its language's.
+// hasCommand is whether the platform, built with its first language, has a
+// command of the given kind: one of its own artifacts', or its language's.
 func hasCommand(p codegen.PlatformGenerator, kind ir.BuiltinKind) bool {
 	langs := p.SupportedLangs()
 	if len(langs) == 0 {
 		return false
 	}
-	return build.HasCommand(build.Target{Platform: p.PlatformIdentifier(), Lang: langs[0]}, kind)
+	return build.CanCommand(p.PlatformIdentifier(), langs[0], kind)
 }
 
 func check(ok bool) string {
@@ -251,12 +247,6 @@ func languageCapNames() []string {
 // node -- which is what a target that is not registered here looks like.
 func optionsForPackage(uri string) []OptionDoc {
 	return optionsForNode(checker.TargetNode(uri))
-}
-
-// sharedOptions are the props of the builtin `_options`: the ones every
-// build reads, whatever its target.
-func sharedOptions() []OptionDoc {
-	return optionsForNode(checker.OutputNode())
 }
 
 func optionsForNode(comp *ir.Component) []OptionDoc {

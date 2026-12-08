@@ -10,11 +10,9 @@ import math "sngl:math"
 import gen "sngl:x/gen"
 import nav "sngl:ui/nav"
 import family "sngl:family"
-import static "sngl:language/none"
 
 // Serves dir over HTTP at listen, ":0" when empty, printing the address, until
-// the process is stopped. What `sngl run` does with a site. Declared above the
-// node whose command calls it, which is where library source resolves it.
+// the process is stopped. What `sngl run` does with a site.
 #[intrinsic("html.serve", build)]
 func serve(dir string, listen string)
 
@@ -25,7 +23,7 @@ func serve(dir string, listen string)
 //
 // Its `#id` is the name `--target` builds it by.
 #[gen.name("html", language="none")]
-component site(
+const component site(
     // Display name for the app; the document's title where a window gives none.
     const name        string,
     // Path to a favicon (SVG or PNG), relative to the project dir.
@@ -45,7 +43,12 @@ component site(
     // Write a source map inline at the end of the page's script.
     const maps        bool,
     surfaces          ...component ui.surface,
-) root {}
+) root {
+    // A site is served from the directory it was written to.
+    gen.run(@run(dir, args) {
+        serve(dir, listen)
+    })
+}
 
 // The generic root on html: a static site of one document. One a server
 // renders is `html.server` in a binary.
@@ -170,14 +173,6 @@ component platform(
         "requestAnimationFrame",
     ],
 ) build.platform
-
-// A static site is served from the directory it was written to. A server
-// language's build is a program of its own, which its language runs.
-const component platform[static.language](listen) {
-    gen.run(@run(dir, args) {
-        serve(dir, listen)
-    })
-}
 
 // The browser's Event, as an element's handler is handed it. A handler on an
 // element is handed the DOM's own event, and an override reads what it reports

@@ -591,22 +591,6 @@ func TargetNode(uri string) *ir.Component {
 	return comp
 }
 
-// OutputNode is the #[builtin("buildOptions")] component of `sngl:builtin`,
-// whose props are the options every target accepts. Found by its mark, like
-// every other built-in.
-func OutputNode() *ir.Component {
-	pkg := LibPackage("builtin")
-	if pkg == nil {
-		return nil
-	}
-	for _, comp := range pkg.Components {
-		if comp.Builtin == ir.BuiltinBuildOptions {
-			return comp
-		}
-	}
-	return nil
-}
-
 // i18nPkg declares the translation entry points, the locale-aware primitives
 // behind them, and the PluralKey those are keyed by.
 const i18nPkg = "i18n"
@@ -1045,9 +1029,9 @@ func (c *checker) mergeTargetExtensions(pkgName string) {
 
 // addNodeOverride records a target package's override of its own
 // build-directive node for a target of the other tier --
-// `component platform[static.language](listen) { gen.run(…) }` in html -- which
-// is the node's body when building for that pair, so the command it holds wins
-// over the node's own and the other target's (build.findCommand).
+// `component platform[static.language](listen) { … }` -- which is the node's
+// body when building for that pair. No library package writes one since a
+// command became its artifact's (build.findCommand); see ISSUES.md.
 //
 // The target it names is another package's, which the merge's scope does not
 // hold: it is reached through the document's own import of it.

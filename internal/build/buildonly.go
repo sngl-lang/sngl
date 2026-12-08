@@ -42,6 +42,25 @@ func refuseBuildOnlyCalls(pkg *ir.Package, target Target, foldsViews bool) error
 			}
 		}
 	}
+	// A command (`gen.run`, `gen.build`) is the build's own code, which it
+	// runs after writing the program (RunCommand): an artifact's body holds
+	// one, and a platform's override of `ui.app` reaches the artifact.
+	ir.Walk(pkg, func(n ir.Node) error {
+		ni, ok := n.(*ir.NodeInst)
+		if !ok {
+			return nil
+		}
+		if comp := ni.Component.In(pkg); comp == nil || !comp.Builtin.IsCommand() {
+			return nil
+		}
+		ir.Walk(ni, func(n ir.Node) error {
+			if c, ok := n.(*ir.Call); ok {
+				skip[c] = true
+			}
+			return nil
+		})
+		return ir.SkipDir
+	})
 	sites := map[*ir.Call]*ir.NodeInst{}
 	for _, o := range ir.Owners(pkg) {
 		ir.ViewCalls(*o.Body, func(c *ir.Call, site *ir.NodeInst) {

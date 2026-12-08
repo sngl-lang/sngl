@@ -142,9 +142,6 @@ const (
 	// of the package body is attached, and a target answers it with its own.
 	BuiltinApplication BuiltinKind = "application"
 
-	// BuildOptions is the declaration whose props are the options every
-	// build reads; no program writes it.
-	BuiltinBuildOptions BuiltinKind = "buildOptions"
 	// GenInputs is `sngl:x/gen/cache`'s `inputs`: what a generated file was
 	// generated from. It is read rather than rendered, and a library package
 	// may carry it -- a target serves generated
@@ -349,7 +346,7 @@ func AllBuiltinKinds() []BuiltinKind {
 		BuiltinFamilyLanguage, BuiltinFamilyPlatform,
 		BuiltinErrorBoundary, BuiltinContext, BuiltinEffect,
 		BuiltinNavStack, BuiltinNavPage, BuiltinNavLink, BuiltinApplication, BuiltinApp,
-		BuiltinBuildOptions, BuiltinGenInputs, BuiltinGenScheme, BuiltinCLink, BuiltinGenEmit, BuiltinGenNode, BuiltinGenRun, BuiltinGenBuild,
+		BuiltinGenInputs, BuiltinGenScheme, BuiltinCLink, BuiltinGenEmit, BuiltinGenNode, BuiltinGenRun, BuiltinGenBuild,
 		BuiltinCString, BuiltinCInt, BuiltinCDouble, BuiltinCBool, BuiltinCHeld, BuiltinText,
 		BuiltinFormatArgs, BuiltinFormatWith, BuiltinAppendFormatWith,
 		BuiltinHTTPAnswer, BuiltinHTTPClosed,
@@ -360,7 +357,7 @@ func AllBuiltinKinds() []BuiltinKind {
 // Valid reports whether the kind names a built-in (i.e. is not BuiltinNone and
 // not an unrecognized string).
 func (b BuiltinKind) Valid() bool {
-	return b == BuiltinAny || b.IsConstraint() || b == BuiltinBuildOptions || b == BuiltinApplication || b == BuiltinApp || b.IsPrimitive() || b.IsStringRepr() || b.IsUnit() || b.IsGeneric() ||
+	return b == BuiltinAny || b.IsConstraint() || b == BuiltinApplication || b == BuiltinApp || b.IsPrimitive() || b.IsStringRepr() || b.IsUnit() || b.IsGeneric() ||
 		b.IsSlotBound() || b.IsFamilyRole() || b.IsNode() || b.IsDirective() || b.IsEmitter() || b.IsCommand() || b.IsCMarshal() || b.IsConst() || b == BuiltinText || b == BuiltinCHeld ||
 		b == BuiltinFormatArgs || b == BuiltinFormatWith || b == BuiltinAppendFormatWith || b == BuiltinHTTPAnswer || b == BuiltinHTTPClosed
 }

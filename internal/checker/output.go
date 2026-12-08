@@ -116,11 +116,10 @@ func (c *checker) unregisteredTargetNode(name string, depth int) *ir.Component {
 	return comp
 }
 
-// outputOptions is the one options record a build reads, gathered from the
-// three levels that contribute to it: what every build shares (`_options`),
-// what the language accepts, and what the platform accepts. The nearer level
-// wins a name two share, a host's prop over its artifact's, which is the only
-// order a reader would expect.
+// outputOptions is the one options record a build reads, gathered from what
+// the language accepts, what the platform accepts, and the artifact's and the
+// host's own props. The nearer level wins a name two share, a host's prop over
+// its artifact's, which is the only order a reader would expect.
 //
 // schema is declarations whose props are options too, though no node of
 // theirs was written: an artifact's build reads the options its language and
@@ -267,9 +266,10 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 			Name:     node.ID,
 			Lang:     lang,
 			Platform: plat,
-			Options:  outputOptions([]*ir.Component{OutputNode(), langComp, platComp}, nodes...),
+			Options:  outputOptions([]*ir.Component{langComp, platComp}, nodes...),
 			Node:     node,
 			Host:     host,
+			Artifact: comp,
 			Library:  comp.Gen.Library,
 		}
 		for i := range host.Handlers {
@@ -351,8 +351,9 @@ func (c *checker) collectApps() {
 			// app as its window alone, in whichever language was chosen.
 			lang, plat := t.Language, t.Platform
 			var nodes []*ir.NodeInst
+			var ac *ir.Component
 			if artifact != nil {
-				ac := artifact.Component.In(c.pkg)
+				ac = artifact.Component.In(c.pkg)
 				lang, plat = ir.ArtifactTarget(ac), ""
 				nodes = append(nodes, c.appArgs(node, comp, artifact))
 				if slotFamily(ac, ac.RestSlot()) == c.surfaceFamily && c.surfaceFamily != nil {
@@ -374,8 +375,9 @@ func (c *checker) collectApps() {
 				Name:     node.ID,
 				Lang:     lang,
 				Platform: plat,
-				Options:  outputOptions([]*ir.Component{OutputNode(), langComp, platComp}, nodes...),
+				Options:  outputOptions([]*ir.Component{langComp, platComp}, nodes...),
 				Node:     node,
+				Artifact: ac,
 			}
 			if vn, ok := node.AST.(*ast.VisualNode); ok {
 				out.AST = vn

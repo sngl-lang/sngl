@@ -46,7 +46,6 @@ enum _Kind {
     context
     effect
     errorBoundary
-    buildOptions
     familyRoot
     application
     targetPlatform

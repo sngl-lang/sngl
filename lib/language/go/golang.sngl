@@ -190,21 +190,7 @@ component language(
         ...emitted,
     ],
     const platforms     ...component build.platform,
-) build.language {
-    gen.run(@run(dir, args) {
-        var cmd = [buildModule(dir, dir + ".app", goVersion, goModExtra)]
-        for var a = args {
-            cmd.push(a)
-        }
-        var code = gen.shell(cmd=cmd, dir=dir)
-        if code != 0 {
-            error.raise("exit status {code}", "exit")
-        }
-    })
-    gen.build(@build(dir, out) {
-        buildModule(dir, out, goVersion, goModExtra)
-    })
-}
+) build.language
 
 // An executable a Go build writes: a root of a file, holding the host that
 // runs in it.
@@ -215,7 +201,7 @@ component language(
 //
 // Its `#id` is the name `--target` builds it by.
 #[gen.name("go")]
-component main(
+const component main(
     // Display name for the app, and the binary's own.
     const name        string,
     // Path to a launcher icon (SVG or PNG), relative to the project dir.
@@ -235,7 +221,21 @@ component main(
     // How Go calls C.
     const cgo         Cgo = Cgo.wrapper,
     programs          ...component build.program,
-) root {}
+) root {
+    gen.run(@run(dir, args) {
+        var cmd = [buildModule(dir, dir + ".app", goVersion, goModExtra)]
+        for var a = args {
+            cmd.push(a)
+        }
+        var code = gen.shell(cmd=cmd, dir=dir)
+        if code != 0 {
+            error.raise("exit status {code}", "exit")
+        }
+    })
+    gen.build(@build(dir, out) {
+        buildModule(dir, out, goVersion, goModExtra)
+    })
+}
 
 // Go another program links: the package a host's code is written into, with
 // no entry of its own. The program that imports it starts it.

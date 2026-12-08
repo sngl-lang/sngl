@@ -238,16 +238,16 @@ A built-in is identified by its mark, and a kind classifies *one* declaration:
 type identity is per-declaration, so two structs sharing a mark would be two
 incompatible types (the checker rejects a duplicated node mark).
 
-**A build's options are props, read from three declarations.** An artifact
-and its host carry their own as const props (`go.main(goVersion=…)`,
-`html.server(listen=…)`), and the record a build reads, `ir.Output.Options`,
-is those written values over the schema of three declarations
-(`outputOptions`): `sngl:builtin`'s unexported `_options`, whose props every
-build shares (`name`, `icon`, `description`, `version`, `maps`, `test`), the
-language's node (`go.language`) and the platform's (`html.platform`), each
-found off its package by tier and `#[gen.name]` (`checker.targetNode`). So an
-option an artifact does not spell still has its declared type and default,
-and `--opt` is checked against the same record. Every value must satisfy
+**A build's options are props.** An artifact and its host carry their own as
+const props (`go.main(goVersion=…)`, `html.server(listen=…)`), and the record
+a build reads, `ir.Output.Options`, is those written values over the schema
+of four declarations (`outputOptions`): the artifact, the host, the
+language's node (`go.language`) and the platform's (`html.platform`), the
+last two found off their packages by tier and `#[gen.name]`
+(`checker.targetNode`). So an option an artifact does not spell still has its
+declared type and default, and `--opt` is checked against the same record. An
+option no artifact declares is one its target does not take: `maps` is
+`go.main`'s and `html.site`'s, not `c.main`'s. Every value must satisfy
 `ir.IsConst`, the test `const(…)` uses: a root is read once, before the
 program runs, so a `var` read would compile to a snapshot of whatever it held
 first, while a `const func` call is a build-time value and passes. No walk

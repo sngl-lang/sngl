@@ -139,29 +139,25 @@ The tiers, and the split between them is the whole point of the system:
 - **`lib/i18n/` → `sngl:i18n`** — the translation surface `$"..."` lowers to.
 - **`lib/macro/` → `sngl:macro`** — the public mark vocabulary a package writes to describe its own declarations (`foreign`, `wildcard`, `construct`). Only the vocabulary: `sngl:platform/<name>` and `sngl:language/<name>` are not this vocabulary but targets, described below — under `lib/platform/` and `lib/language/` once moved.
 - **`lib/x/gen/` → `sngl:x/gen`** — what a target package says about what it generates: `#[gen.can]` and `#[gen.cannot]` name the SNGL constructs it emits natively, `#[gen.wants]` the lowering passes it asks for. Written on the build-tree node the package already declares (`component go(…) build.language`), and read by `codegen.CapsFor` into `lower.Features` — there is no `Capabilities()` method, because a target that is a command rather than a linked-in package cannot answer one. **A capability not written is not held**: there is no base set to subtract from, so a target that says nothing gets every lowering pass. That is what lets the language grow — a new construct arrives with a lowering pass that converts it away, and every target that has not heard of it keeps working unedited, opting in only when its code generator can do better than the pass -- `navigation` is that shape: every target gets `passNavigation` until it says it renders `sngl:ui/nav` itself. Under the other polarity, silence would mean "I emit this" on every declaration written before the construct existed, so adding one would break every target at once. A plugin answering nothing, or answering a vocabulary older than the compiler asking, is the same argument with a version skew in place of a new construct. A platform overrules a language per capability, which is what lets html take back the `ternary` Go withdrew; naming one both ways on one declaration is an error. `#[gen.protocol(op)]` is what a platform writes on functions rather than the node: how it makes, fills, writes and connects an `#[intrinsic]` component's widget, as SNGL calling the host, so every call is one a pass sees (`design/nodes.md`). `#[gen.entry]` marks a target's bodied function, no method, native or protocol operation (`markGenEntry`), that no SNGL calls and the generated entry does by name -- gtk4's `_main`, the application's loop handed the program's build, and the `_init`, `_hold`, `_present`, `_run`, `_step`, `_reset` and `_capture…` an `@run` handler's entry, a test agent's and a snapshot's call. `passLibFuncs` promotes each of the build's platform's as a root of its own into `ir.Package.Entries` in every build, each entry calling the ones it needs; Go writes each under a name an entry can call (`snglEntryMain`, `golang.EntryName`), and gtk4's Go and C mains call them (`testdata/error_gen_entry.sngl`). An entry runs outside the application's lifetime -- before `sngl_init` sets the program's state, or after teardown -- so ReleaseTemps makes a constant temp in what one reaches where it is used, as it does after an `@run` handler's `run` (`runReach`). Not `sngl:build`, whose audience is the same: that package is the build-target *tree*, and what generating for a target involves is a different subject — `sngl:x/gen/cache`, the inputs a generated file records (see *Performance*), is the second member, and `sngl:x/gen/trust`, the user's grants (see *Trust*), the third. It also holds the host API a build-time function reads the machine through (`host.sngl`), and what a handler writes through (`scheme.sngl`): `out.file(name)` opens one file and hands back a `gen.File` handle whose `add` and `line` write into a buffer the build host owns (`buildhost.Output`), so a file built a line at a time costs its length; each file is written when the handler returns, and a name opened twice is an error at the open (`cmd/sngl/testdata/scheme_errors.txt`). Where a mark may be written is checked in `finishFamilyMarks` rather than in the handler, which measures it against the return position `bindFamily` read, beside the other rules about what a component's marks say of its tree.
-  **`sngl run` and `sngl build` are commands a target writes**, not Go
+  **`sngl run` and `sngl build` are commands an artifact writes**, not Go
   interfaces: a `gen.run(@run(dir, args))` or `gen.build(@build(dir, out))` in
-  the body of its build-tree node (`lib/x/gen/command.sngl`). The platform
-  node's override for the language wins, then the platform node's body, then
-  the language node's (`internal/build/command.go`), so `go run` is written
-  once on `sngl:language/go` and fyne, gtk4 and bubbletea say nothing. html
-  serves the directory only for `none`, in
-  `const component platform[static.language](listen)`, its node's override for
-  that language (`addNodeOverride`): a server language's build is a program,
-  which the language's own command runs -- under a platform body it was served
-  as a file listing (`run_html_go_serves.txt`, `run_html_static_serves.txt`).
-  A target package may override its own node only for a target of the other
-  tier; its body resolves in the package's scope, not the named target's. The
-  handler runs in the interpreter with the node's props bound to the target's
+  the body of the artifact's declaration (`lib/x/gen/command.sngl`), read off
+  `ir.Output.Artifact` (`internal/build/command.go`). So `go run` is written
+  once on `go.main`, whatever host it holds, and `html.site` serves its
+  directory with `html.serve`; `go.library` writes none and cannot be run. A
+  `ui.app`'s artifact is the one its platform's override writes. The handler
+  runs in the interpreter with the artifact's props bound to the target's
   options; `gen.shell` runs a process on the user's terminal, and what only Go
   can do is a build intrinsic the target registers with
   `codegen.RegisterCommand` -- `go.buildModule` (the go.mod written against
   the host checkout, tidy, build), `html.serve`, `android.buildApk` and
-  `android.install`. A target that writes none has no such command. A command
-  written in a program is refused (`error_command_placement.sngl`): nothing
-  would read it, and a repository may not choose what `sngl build` runs. A
-  build node is never rendered, which is why it may have a body and is exempt
-  from the const-component rule.
+  `android.install`. An artifact that writes none has no such command. A
+  command written in a program is refused (`error_command_placement.sngl`):
+  nothing would read it, and a repository may not choose what `sngl build`
+  runs. An artifact is never rendered -- a build renders its host's content
+  -- which is why its body is exempt from inserting its rest slot
+  (`checkSlotInsertions`), and a build does not refuse the build-only calls
+  its commands make (`refuseBuildOnlyCalls`).
   **A release build changes the defaults its target declares, nothing else.**
   `--release` on `build`, `run` and `test` sets `build.Target.Release`, which
   `gen.release()` (`lib/x/gen/command.sngl`) answers; an option whose default

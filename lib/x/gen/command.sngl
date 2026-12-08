@@ -1,23 +1,19 @@
 import marks "sngl:internal/marks"
 
 // What `sngl run` does with a target's output, written in the body of the
-// target's build-tree node:
+// artifact's declaration:
 //
-//     component language(…) build.language {
+//     const component main(…) root {
 //         gen.run(@run(dir, args) {
 //             gen.shell(cmd=[buildModule(dir, dir + ".app")] + args, dir=dir)
 //         })
 //     }
 //
 // `dir` is the directory the build wrote the target's files to, and `args` the
-// command line after `--`. The handler reads the node's props, bound to the
-// options the target was built with.
-//
-// A platform's command wins over its language's, so `go run` is written once
-// on `sngl:language/go` and html says how it serves a site on its own node; an
-// override of the platform's node for one language (`component platform[go.language](…) { gen.run(…) }`)
-// wins over both. A target that writes none cannot be run. A command is the
-// target package's to write: one in a program is refused.
+// command line after `--`. The handler reads the artifact's props, bound to the
+// options the target was built with. An artifact that writes none cannot be
+// run, as `go.library` cannot. A command is the target package's to write:
+// one in a program is refused.
 #[marks.builtin("genRun")]
 component run[F any](@run(dir string, args list[string])) F
 
@@ -35,11 +31,11 @@ component build[F any](@build(dir string, out string)) F
 func shell(cmd list[string], dir string = "") int
 
 // Whether this is a release build: `sngl build --release`, and `run` and
-// `test` with it. A target node's option reads it in its default, so a release
+// `test` with it. An artifact's option reads it in its default, so a release
 // build changes what an option left unset means, while one a program or the
 // command line sets is what it says in either: C's `optimize` defaults to
 // `gen.release() ? Optimization.o2 : Optimization.o0`. It is a constant of the build, as `host`
-// is at the root, and answers where `shell` does and in a target node's option defaults;
+// is at the root, and answers where `shell` does and in an artifact's option defaults;
 // a program's own code cannot ask it, since what a program generates is the
 // same in either build.
 #[marks.intrinsic("gen.release", build)]

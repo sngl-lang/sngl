@@ -363,7 +363,7 @@ type htmlConfig struct {
 	Minify      bool
 	NoCacheBust bool
 
-	// Stdlib globals (lib/options.sngl).
+	// The artifact's props.
 	Name        string
 	Icon        string
 	Description string

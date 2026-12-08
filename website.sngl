@@ -415,15 +415,7 @@ component site() ui.surface {
             // Platforms reference — capability matrix and per-platform options
             nav.page(href="/platforms/index.html", title="Platforms") {
                 PageLayout(title="Built-in Platforms", currentHref="/platforms/index.html") {
-                    md.document(source="A platform decides what to render. The matrix below shows which optional capabilities each platform implements; each section documents its options, which a program sets as props on the target in its `output` block, or `--opt key=value` sets from the command line.")
-
-                    markup.heading2 { markup.text(value="Global Options") }
-                    md.document(source="Declared by the standard library and set on `output` itself; accepted by every target.")
-                    ui.table(columns=["Name", "Type", "Description"]) {
-                        for var r = optionRows(targets.globalOptions) {
-                            ui.tableRow(cells=r)
-                        }
-                    }
+                    md.document(source="A platform decides what to render. The matrix below shows which optional capabilities each platform implements; each section documents its options, which a program sets as props on its artifact and host, or `--opt key=value` sets from the command line.")
 
                     markup.heading2 { markup.text(value="Capabilities") }
                     ui.table(columns=targets.platformMatrix.columns) {
@@ -449,7 +441,7 @@ component site() ui.surface {
             // Languages reference — capability matrix and per-language options
             nav.page(href="/languages/index.html", title="Languages") {
                 PageLayout(title="Built-in Languages", currentHref="/languages/index.html") {
-                    md.document(source="A language decides what code to emit. The matrix below shows which optional capabilities each language implements; each section documents its options, which a program sets as props on the target in its `output` block, or `--opt key=value` sets from the command line.")
+                    md.document(source="A language decides what code to emit. The matrix below shows which optional capabilities each language implements; each section documents its options, which a program sets as props on its artifact and host, or `--opt key=value` sets from the command line.")
 
                     markup.heading2 { markup.text(value="Capabilities") }
                     ui.table(columns=targets.languageMatrix.columns) {

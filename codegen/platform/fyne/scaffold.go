@@ -10,7 +10,7 @@ type Config struct {
 	Executable bool
 	AppName    string // application display name; empty falls back to stdlib Name
 
-	// Stdlib globals (lib/options.sngl).
+	// The artifact's props.
 	Name        string
 	Icon        string
 	Description string

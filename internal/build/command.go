@@ -14,10 +14,11 @@ import (
 )
 
 // A command is what `sngl run` and `sngl build` do with a target's output:
-// a `gen.run` or `gen.build` in the body of the target's build-tree node,
-// whose handler runs in the interpreter with the node's props bound to the
-// options the target was built with. A target that writes none does not have
-// the command -- the capability polarity, applied to the CLI.
+// a `gen.run` or `gen.build` in the body of the artifact's declaration
+// (`go.main`, `html.site`), whose handler runs in the interpreter with the
+// artifact's props bound to the options the target was built with. An
+// artifact that writes none does not have the command -- `go.library` runs
+// nothing -- which is the capability polarity, applied to the CLI.
 
 // command is one handler a target's node holds.
 type command struct {
@@ -26,33 +27,21 @@ type command struct {
 	pkg     *ir.Package
 }
 
-// findCommand is t's command of the given kind: the platform node's override
-// for t's language, else the platform node's body, else the language node's.
+// findCommand is t's command of the given kind, the one its artifact's
+// declaration holds. A target that names no artifact has none.
 func findCommand(t Target, kind ir.BuiltinKind) (*command, error) {
-	plat, err := targetNode("platform/"+t.Platform, ir.BuiltinFamilyPlatform)
-	if err != nil {
-		return nil, err
+	if t.Output == nil || t.Output.Artifact == nil {
+		return nil, nil
 	}
-	lang, err := targetNode("language/"+t.Lang, ir.BuiltinFamilyLanguage)
-	if err != nil {
-		return nil, err
+	return artifactCommand(t.Output.Artifact, kind), nil
+}
+
+// artifactCommand is the command of the given kind comp's body holds, or nil.
+func artifactCommand(comp *ir.Component, kind ir.BuiltinKind) *command {
+	if h := commandIn(comp.Pkg, comp.Stmts, kind); h != nil {
+		return &command{handler: h, node: comp, pkg: comp.Pkg}
 	}
-	if plat.node != nil {
-		if b, ok := plat.node.LanguageOverrides[t.Lang]; ok {
-			if h := commandIn(lang.pkg, b.Stmts, kind); h != nil {
-				return &command{handler: h, node: plat.node, pkg: plat.pkg}, nil
-			}
-		}
-	}
-	for _, n := range []*command{plat, lang} {
-		if n.node == nil {
-			continue
-		}
-		if h := commandIn(n.pkg, n.node.Stmts, kind); h != nil {
-			return &command{handler: h, node: n.node, pkg: n.pkg}, nil
-		}
-	}
-	return nil, nil
+	return nil
 }
 
 func targetNode(uri string, tier ir.BuiltinKind) (*command, error) {
@@ -99,7 +88,7 @@ func RunCommand(t Target, kind ir.BuiltinKind, args ...any) error {
 		what = "build"
 	}
 	if c == nil {
-		return fmt.Errorf("neither platform %q nor language %q says how to %s what it generates", t.Platform, t.Lang, what)
+		return fmt.Errorf("%s does not say how to %s what it generates", artifactName(t), what)
 	}
 	env, err := c.bind(t)
 	if err != nil {
@@ -235,4 +224,32 @@ func shell(args []any) (any, error) {
 		return nil, fmt.Errorf("gen.shell: %w", err)
 	}
 	return 0, nil
+}
+
+// artifactName is what an error says t's artifact is: its declaration's name
+// with its target's, `go.main`, or the platform and language where t names
+// none.
+func artifactName(t Target) string {
+	if t.Output != nil && t.Output.Artifact != nil {
+		return t.Output.Artifact.DisplayName()
+	}
+	return fmt.Sprintf("platform %q with language %q", t.Platform, t.Lang)
+}
+
+// CanCommand reports whether an artifact of the platform's or the
+// language's package holds a command of the given kind: what a target can do,
+// for a page that lists the targets rather than builds a program.
+func CanCommand(platform, lang string, kind ir.BuiltinKind) bool {
+	for _, uri := range []string{"platform/" + platform, "language/" + lang} {
+		pkg, _ := checker.CheckLibPackage(uri)
+		if pkg == nil {
+			continue
+		}
+		for _, comp := range pkg.Components {
+			if ir.ArtifactTarget(comp) != "" && artifactCommand(comp, kind) != nil {
+				return true
+			}
+		}
+	}
+	return false
 }
