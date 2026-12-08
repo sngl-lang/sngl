@@ -1,0 +1,5 @@
+// Recovery can end an enum at its type parameters. The builder read on past
+// the end, and the panic surfaced as "parser panic: index out of range" beside
+// the real errors.
+
+var e enum[T] { a } // ERROR(parse) "unexpected \"]\""

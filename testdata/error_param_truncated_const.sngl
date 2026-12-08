@@ -1,0 +1,5 @@
+// Recovery can end a parameter at its `const`, `:` or `@` marker. The builder
+// read on past the end, and the panic surfaced as "parser panic: index out of
+// range" beside the real errors.
+
+func f(const) {} // ERROR(parse) "unexpected \")\", expected identifier"

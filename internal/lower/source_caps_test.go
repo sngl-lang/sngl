@@ -7,8 +7,6 @@ import (
 	"duckfam.us/sngl/internal/checker"
 	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/ir"
-
-	_ "duckfam.us/sngl/internal/testtargets"
 )
 
 // TestGenVocabularyIsMapped holds the SNGL enums and the Go tables together.

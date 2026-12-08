@@ -1,0 +1,24 @@
+Two packages each implementing one function for one target are two answers,
+however alike their bodies.
+
+error app.sngl:2 "has two implementations"
+
+-- app.sngl --
+import a "./a"
+import b "./b"
+-- base/base.sngl --
+var pings = 0
+
+func ping() {
+    pings += 1
+}
+-- a/a.sngl --
+import base "../base"
+import html "sngl:platform/html"
+
+func base.ping[html.platform]() {}
+-- b/b.sngl --
+import base "../base"
+import html "sngl:platform/html"
+
+func base.ping[html.platform]() {}

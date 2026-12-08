@@ -6,6 +6,11 @@
 // the archive's `targets` line names for a `ui.app`; the golden is laid out
 // `out/<lang>/<platform>/`.
 //
+// An archive whose comment carries `error <file>:<line> "<message>"` lines is
+// a program that does not check, and those are the errors it reports
+// (diagnostics.go). Such an archive may declare a library package, the files
+// of `sngl/<path>/` serving `sngl:<path>`.
+//
 // The compile is internal/build's — the same code `sngl generate` runs. This
 // package only arranges files around it.
 //
@@ -150,8 +155,9 @@ func Run(t *testing.T, glob string, update, force bool) {
 	for _, file := range files {
 		name := strings.TrimSuffix(filepath.Base(file), ".txtar")
 		t.Run(name, func(t *testing.T) {
-			ran++
-			runFixture(t, file, update, force, guard, &walkedPkgs)
+			if runFixture(t, file, update, force, guard, &walkedPkgs) {
+				ran++
+			}
 		})
 	}
 	if ran > 0 && walkedPkgs == 0 {
@@ -164,7 +170,11 @@ func Run(t *testing.T, glob string, update, force bool) {
 
 // No t.Helper: with one, every failure from any of the four checks below
 // reports this function's caller, and which check fired is the useful part.
-func runFixture(t *testing.T, path string, update, force bool, guard *libraryGuard, walkedPkgs *int) {
+//
+// It reports whether it built the fixture, which an archive whose error lines
+// say it does not check is not.
+func runFixture(t *testing.T, path string, update, force bool, guard *libraryGuard, walkedPkgs *int) (built bool) {
+	built = true
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("read: %v", err)
@@ -194,6 +204,24 @@ func runFixture(t *testing.T, path string, update, force bool, guard *libraryGua
 	}
 
 	assertFormatted(t, src)
+
+	errs, err := parseErrors(string(arc.Comment))
+	if err != nil {
+		t.Fatalf("comment: %v", err)
+	}
+	if len(errs) > 0 {
+		if len(golden) > 0 || len(records) > 0 || len(denies) > 0 {
+			t.Fatalf("an archive whose error lines say it does not check has no golden, record or deny line")
+		}
+		checkErrors(t, src, platforms, errs)
+		return false
+	}
+	// A build reads the library through lib/ and the registry, not what the
+	// check was handed, so a package the archive declares under sngl/ would be
+	// checked and then not built.
+	if hasLibSources(src) {
+		t.Fatalf("a library package (sngl/) is for an archive whose error lines say it does not check")
+	}
 
 	// One build, and it is the runnable one -- what the host toolchain is
 	// handed is what the archive shows. It used to be two: a plain build for
@@ -241,6 +269,7 @@ func runFixture(t *testing.T, path string, update, force bool, guard *libraryGua
 
 	compare(t, reviewable(got, boilerplate), golden)
 	checkDenies(t, denies, got, boilerplate)
+	return
 }
 
 // split separates the package's source from the golden and from the

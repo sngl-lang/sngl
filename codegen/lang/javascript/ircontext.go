@@ -751,7 +751,12 @@ func (jc *JsIRContext) evalNativeCall(n *ir.Call) string {
 	if name == "" {
 		name = n.Func.In(jc.Ctx.Pkg).Name
 	}
-	bundled := isBundledNativePkg(jc.Ctx.Pkg, mod)
+	// A #[js.native] naming a module is imported from it, as a js: import is;
+	// called bare, its identifier named a global nothing declares. A plain
+	// #[foreign] is Marked: the program emits the declaration itself, and the
+	// module is only what it corresponds to.
+	fn := n.Func.In(jc.Ctx.Pkg)
+	bundled := isBundledNativePkg(jc.Ctx.Pkg, mod) || (mod != "" && fn.Foreign.Scheme == langJS && !fn.Foreign.Marked)
 	if bundled {
 		jc.registerNativeImport(mod, name)
 	}
