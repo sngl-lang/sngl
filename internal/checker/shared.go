@@ -8,8 +8,12 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// SharedLibrary is one library cache that several checks run against, as
-// every check will once a package is checked once per process.
+// SharedLibrary is a test's own handle on the kind of cache processLibs
+// holds: one library that every check of a target configuration runs against
+// for the life of the process -- each fixture in a test binary, and every
+// check an LSP session makes. A check that writes into it changes what every
+// later one sees, so tests hold one to prove sharing is safe, and look inside
+// it, which the process's own cache does not let them.
 //
 // Only tests use it: the root's TestLibraryShared runs every fixture against
 // one, and this package's own tests one cache's tables. It is exported rather
