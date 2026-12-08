@@ -1,0 +1,23 @@
+# An effect at the root of a file brackets the application of each artifact
+# beside it; it is no root of its own. A program whose only artifact is
+# android's has nothing a platform chosen on the command line builds, root
+# effect or not.
+
+! sngl generate --platform=gtk4 -o out app.sngl
+stderr 'every root of the program is a target of its own'
+
+-- app.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+var log = ""
+
+effect(@mount {
+    log += "started "
+})
+
+android.app #phone {
+    ui.window {
+        ui.text(value=log)
+    }
+}

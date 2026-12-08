@@ -118,7 +118,7 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 	// A pair chosen on the command line builds what is written outside the
 	// program's artifacts, each of which says its own.
 	for _, t := range targets {
-		if !o.Library && (t.Output == nil || t.Output.Node == nil) && pkg.IsProgram() && !ir.Renders(ir.BuildBody(pkg, nil)) {
+		if !o.Library && (t.Output == nil || t.Output.Node == nil) && pkg.IsProgram() && looseRendersNothing(ir.BuildBody(pkg, nil)) {
 			return nil, ir.Decline(t.Lang+"/"+t.Platform, "%s: every root of the program is a target of its own, which --target names; nothing is left for a language and platform chosen on the command line to build", o.Dir)
 		}
 	}
@@ -559,4 +559,16 @@ func refuseGRPC(pkg *ir.Package, target Target) error {
 		}
 	})
 	return err
+}
+
+// looseRendersNothing reports whether what is written outside the program's
+// artifacts renders nothing: a root effect or timer is a lifetime of each
+// artifact beside it, not a root of its own (ir.RendersNothing).
+func looseRendersNothing(body []ir.Stmt) bool {
+	e, ok := ir.RendersNothing(body)
+	if !ok {
+		return false
+	}
+	lit, isLit := e.(*ir.Literal)
+	return isLit && lit.Value == "true"
 }
