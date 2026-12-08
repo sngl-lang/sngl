@@ -135,6 +135,7 @@ func (c *compilation) BuildRenderModel(req *codegen.Request, analysis *codegen.C
 	c.cfg = cfg
 	if c.lang == "go" {
 		c.cfg.GoLib = true
+		c.cfg.goBound = boundGoPackages(req.Pkg)
 	}
 	if nav, _ := collectAndroidNav(c.ctx); nav != nil && len(nav.stacks) > 0 {
 		c.cfg.Nav = true
@@ -214,16 +215,7 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err := src.write(sink, "MainScreen.kt", req.Lang, ktOpts); err != nil {
 			return err
 		}
-		if err := emitShippedComposables(req, sink, "MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := emitCodecFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := emitAssetsFile(req, sink, "MainScreen.kt", cfg.Package, ""); err != nil {
-			return err
-		}
-		if err := emitSettingsFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
+		if err := emitBesideScreen(req, sink, "MainScreen.kt", cfg, "", ktBeside); err != nil {
 			return err
 		}
 		// The host's manifest names it, or the host's own Application starts
@@ -231,27 +223,12 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err := writeOutputFile(sink, codegen.WriterFile("SnglApplication.kt", func(w io.Writer) { writeApplicationKt(w, cfg.Package) })); err != nil {
 			return err
 		}
-		if err := writeKtSources(sink, req.Pkg, cfg.Package, ktBeside); err != nil {
-			return err
-		}
 	} else if cfg.UseGradle() {
 		pkgPath := pkgToPath(cfg.Package)
 		if err := src.write(sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", req.Lang, ktOpts); err != nil {
 			return err
 		}
-		if err := emitShippedComposables(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := emitCodecFile(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := emitAssetsFile(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg.Package, assetsDirFor(true)); err != nil {
-			return err
-		}
-		if err := emitSettingsFile(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := writeKtSources(sink, req.Pkg, cfg.Package, ktGradle); err != nil {
+		if err := emitBesideScreen(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg, assetsDirFor(true), ktGradle); err != nil {
 			return err
 		}
 		testAgentInc := ""
@@ -298,19 +275,7 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err := src.write(sink, "MainScreen.kt", req.Lang, ktOpts); err != nil {
 			return err
 		}
-		if err := emitShippedComposables(req, sink, "MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := emitCodecFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := emitAssetsFile(req, sink, "MainScreen.kt", cfg.Package, assetsDirFor(false)); err != nil {
-			return err
-		}
-		if err := emitSettingsFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := writeKtSources(sink, req.Pkg, cfg.Package, ktFlat); err != nil {
+		if err := emitBesideScreen(req, sink, "MainScreen.kt", cfg, assetsDirFor(false), ktFlat); err != nil {
 			return err
 		}
 		for _, f := range directBuildFiles(cfg, usesI18n, usesAssets(req.Pkg), permissions(req.Pkg), deviceAgent) {
@@ -357,6 +322,25 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	}
 
 	return nil
+}
+
+// emitBesideScreen writes what the platform ships beside MainScreen.kt,
+// whose path is mainScreen: the composables and runtimes the program uses,
+// and the Kotlin files it reaches, placed as layout says.
+func emitBesideScreen(req *codegen.Request, sink codegen.Sink, mainScreen string, cfg Config, assetsDir string, layout ktSourceLayout) error {
+	if err := emitShippedComposables(req, sink, mainScreen, cfg.Package); err != nil {
+		return err
+	}
+	if err := emitCodecFile(req, sink, mainScreen, cfg.Package); err != nil {
+		return err
+	}
+	if err := emitAssetsFile(req, sink, mainScreen, cfg.Package, assetsDir); err != nil {
+		return err
+	}
+	if err := emitSettingsFile(req, sink, mainScreen, cfg.Package); err != nil {
+		return err
+	}
+	return writeKtSources(sink, req.Pkg, cfg.Package, layout)
 }
 
 // emitKotlinTestSources emits the Kotlin test files for an android

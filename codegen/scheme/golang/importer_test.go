@@ -174,3 +174,25 @@ func TestGoImporter_Resolve(t *testing.T) {
 		t.Error("WithIface is usable, though its parameter is an interface")
 	}
 }
+
+// A package is bindable when gomobile bind would accept it: every exported
+// function of types it expresses returns one value and an optional error. A
+// function of types it cannot express it skips, and one it expresses with
+// another shape fails the whole bind -- strings.Cut's three results.
+func TestGoImporter_Bindable(t *testing.T) {
+	for _, tc := range []struct {
+		path, refusal string
+	}{
+		{"duckfam.us/sngl/codegen/scheme/golang/testdata/bindable", ""},
+		{"duckfam.us/sngl/codegen/scheme/golang/testdata/unbindable", "unbindable.Split: second result value must be of type error"},
+		{"strings", "strings.Cut: too many result values"},
+	} {
+		ni, err := (&GoImporter{}).Resolve(tc.path, ".")
+		if err != nil {
+			t.Fatalf("Resolve(%s): %v", tc.path, err)
+		}
+		if ni.BindRefusal != tc.refusal || ni.Bindable() != (tc.refusal == "") {
+			t.Errorf("%s: BindRefusal %q, want %q", tc.path, ni.BindRefusal, tc.refusal)
+		}
+	}
+}

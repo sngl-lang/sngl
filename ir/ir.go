@@ -819,7 +819,14 @@ type NativeImport struct {
 	Enums      []*EnumDef
 	Funcs      []*Func
 	Vars       []*Var
+	// BindRefusal is the first export gomobile bind would fail on, a Go
+	// package's; empty when the package binds, which is what lets Kotlin on
+	// android implement its interfaces.
+	BindRefusal string `json:",omitempty"`
 }
+
+// Bindable reports whether gomobile bind accepts the package.
+func (n *NativeImport) Bindable() bool { return n.BindRefusal == "" }
 
 // NativeDeclRef names a foreign declaration the way an encoded value does:
 // the scheme it was imported under, the package that declares it, and its name

@@ -49,10 +49,16 @@ func (c *compilation) emitGo(req *codegen.Request, sink codegen.Sink) error {
 		if err := src.write(sink, "MainScreen.kt", ktLang, opts); err != nil {
 			return err
 		}
+		if err := emitBesideScreen(req, sink, "MainScreen.kt", cfg, "", ktBeside); err != nil {
+			return err
+		}
 		if err := writeAndroidSourceFile(sink, "golib/golib.go", req.Lang, opts, goSrc); err != nil {
 			return err
 		}
 		if err := writeAndroidFile(sink, "golib/go.mod", goMod); err != nil {
+			return err
+		}
+		if err := writeBindList(sink, cfg); err != nil {
 			return err
 		}
 	} else if cfg.UseGradle() {
@@ -60,10 +66,16 @@ func (c *compilation) emitGo(req *codegen.Request, sink codegen.Sink) error {
 		if err := src.write(sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", ktLang, opts); err != nil {
 			return err
 		}
+		if err := emitBesideScreen(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg, assetsDirFor(true), ktGradle); err != nil {
+			return err
+		}
 		if err := writeAndroidSourceFile(sink, "golib/golib.go", req.Lang, opts, goSrc); err != nil {
 			return err
 		}
 		if err := writeAndroidFile(sink, "golib/go.mod", goMod); err != nil {
+			return err
+		}
+		if err := writeBindList(sink, cfg); err != nil {
 			return err
 		}
 		for _, f := range scaffoldFiles(cfg, false, false, permissions(req.Pkg), false, "", false) {
@@ -82,10 +94,16 @@ func (c *compilation) emitGo(req *codegen.Request, sink codegen.Sink) error {
 		if err := src.write(sink, "MainScreen.kt", ktLang, opts); err != nil {
 			return err
 		}
+		if err := emitBesideScreen(req, sink, "MainScreen.kt", cfg, assetsDirFor(false), ktFlat); err != nil {
+			return err
+		}
 		if err := writeAndroidSourceFile(sink, "golib/golib.go", req.Lang, opts, goSrc); err != nil {
 			return err
 		}
 		if err := writeAndroidFile(sink, "golib/go.mod", goMod); err != nil {
+			return err
+		}
+		if err := writeBindList(sink, cfg); err != nil {
 			return err
 		}
 		for _, f := range directBuildFiles(cfg, false, false, permissions(req.Pkg), false) {
@@ -103,6 +121,15 @@ func (c *compilation) emitGo(req *codegen.Request, sink codegen.Sink) error {
 	}
 
 	return nil
+}
+
+// writeBindList writes golib's bind list, the packages gomobile binds beside
+// it, where there are any.
+func writeBindList(sink codegen.Sink, cfg Config) error {
+	if len(cfg.goBound) == 0 {
+		return nil
+	}
+	return writeAndroidFile(sink, "golib/"+bindListFile, []byte(strings.Join(cfg.goBound, "\n")+"\n"))
 }
 
 // emitGoLibIR generates the Go source for the golib module using IR.

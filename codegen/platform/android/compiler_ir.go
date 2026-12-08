@@ -69,6 +69,9 @@ type Config struct {
 	// assets is whether the program reads pictures out of the app's assets,
 	// which SnglProcess hands SnglAssets the context to read them with.
 	assets bool
+	// goBound are the go: packages gomobile binds beside golib
+	// (boundGoPackages), under goBindPrefix when there are any.
+	goBound []string
 	// i18n is whether the build writes the i18n runtime, which SnglProcess
 	// then loads; a sources-only build leaves it to the host.
 	i18n      bool
@@ -100,13 +103,14 @@ func (c Config) withDefaults() Config {
 // UseGradle reports whether the build goes through Gradle. The gradle option
 // decides where it is set. Unset, a generated project is a Gradle one, which
 // is what Android Studio opens, and a build or run is gradle-free, which
-// needs no JVM; a test and a Go program still use Gradle, since the
-// gradle-free build runs no Robolectric and does not bind a golib.aar.
+// needs no JVM; a test still uses Gradle, since the gradle-free build runs no
+// Robolectric. A program importing Go links the golib.aar gomobile binds
+// either way.
 func (c Config) UseGradle() bool {
 	if c.Gradle != nil {
 		return *c.Gradle
 	}
-	return !c.Executable || c.Test || c.GoLib
+	return !c.Executable || c.Test
 }
 
 // defaultMinSdk is the minSdk used when the option is unset. It is an app-level
@@ -618,7 +622,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			kc.IdentRewrites = map[string]string{}
 		}
 		for fn := range golib {
-			kc.IdentRewrites[fn.Name] = "golib.Golib." + exportName(fn.Name)
+			kc.IdentRewrites[fn.Name] = golibClass(cfg) + "." + javaMethodName(exportName(fn.Name))
 		}
 	}
 
@@ -630,7 +634,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		kc.RequireImport("android.widget.Toast")
 	}
 	if cfg.GoLib && len(kc.IdentRewrites) > 0 {
-		kc.RequireImport("golib.Golib")
+		kc.RequireImport(golibClass(cfg))
 	}
 	// i18n import is registered dynamically by kc.RequireImport during
 	// body rendering whenever an I18n.* call is emitted.
