@@ -250,7 +250,7 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		// this since instrumented tests live in androidTest sourceset
 		// with a different dep set.
 		scaffoldTestMode := robolectricAgent || (testMode && cfg.TestRunner != "device")
-		for _, f := range scaffoldFiles(cfg, usesI18n, usesAssets(req.Pkg), permissions(req.Pkg), deviceAgent, testAgentInc, scaffoldTestMode) {
+		for _, f := range scaffoldFiles(cfg, permissions(req.Pkg), deviceAgent, testAgentInc, scaffoldTestMode) {
 			if err := writeOutputFile(sink, f); err != nil {
 				return err
 			}
@@ -278,7 +278,7 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err := emitBesideScreen(req, sink, "MainScreen.kt", cfg, assetsDirFor(false), ktFlat); err != nil {
 			return err
 		}
-		for _, f := range directBuildFiles(cfg, usesI18n, usesAssets(req.Pkg), permissions(req.Pkg), deviceAgent) {
+		for _, f := range directBuildFiles(cfg, permissions(req.Pkg), deviceAgent) {
 			if err := writeOutputFile(sink, f); err != nil {
 				return err
 			}

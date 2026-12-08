@@ -536,16 +536,22 @@ below). The entry points, and where each calls it:
 - **html**: the page. `pagehide` runs the page's `__snglTeardown`; a crashed
   or discarded tab runs nothing, and nothing more is owed, since the page is
   the application and its host ends both.
-- **android**: the activity. MainScreen's composition is disposed when the
-  activity is destroyed, which disposes every `DisposableEffect` -- each
-  `@unmount` -- and cancels each timer's `LaunchedEffect`. `Teardown` holds
-  only the application-lifetime releases there, since android lowers effects
-  itself, and a `DisposableEffect` remembered ahead of the rest of MainScreen
-  runs it on dispose, after the rest, as Compose forgets in reverse. Before,
-  nothing called it, and an application-lifetime value was never released
-  (`testdata/application_teardown.txtar`). A recreated activity is a new
-  application; nothing more is owed, since a process outliving its activity
-  holds nothing the activity made.
+- **android**: the process. Android starts one for an activity, a service or
+  a worker alike and ends it without notice, so the application is the
+  process: the page's state is a `MainScreenState` the generated
+  `SnglProcess` holds, made when `SnglApplication` starts it, and the root
+  effects mount there (`testdata/android_process_state.txtar`,
+  `android_root_effects.txtar`). Nothing on a device calls `__snglTeardown`,
+  and a root effect's `@unmount` never runs. An activity's composition still
+  brackets what is inside the window: destroying the activity disposes every
+  window `DisposableEffect` -- each `@unmount` -- and cancels each timer's
+  `LaunchedEffect`, and recreating it mounts them again over the state, which
+  persists. A test is an application that ends: its MainScreen remembers a
+  `DisposableEffect` ahead of everything else that runs `Teardown` on dispose,
+  after the rest, as Compose forgets in reverse
+  (`testdata/application_teardown.txtar`). Until the state moved to the
+  process, the activity was the application, and a service started with no
+  activity had no state at all.
 
 A loop exits when the last window closes or when the process is asked to
 stop: gtk4's application (gtk4.sngl's `_appRun`, through rt's

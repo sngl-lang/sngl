@@ -37,7 +37,7 @@ func OwnerMethod(pkg *ir.Package, receiver, method string) (*ir.Func, bool) {
 // package-level var, and everything that reaches one through a call.
 //
 // A target whose package state lives inside one scope -- a Model's fields on
-// bubbletea, fyne and gtk4, a composable's `remember`ed locals on android --
+// bubbletea, fyne and gtk4, MainScreenState's members on android --
 // has to emit these inside that scope. Emitted beside it, the body names
 // something the file does not declare.
 //
