@@ -3487,6 +3487,11 @@ object SnglProcess {
         I18n.init(this.context)
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4013,6 +4018,7 @@ class MainScreenTest {
     @Test fun testOneThenOther() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("add")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.label == \"You have 1 item\")", (c.label == "You have 1 item"))
@@ -4609,7 +4615,7 @@ pass sha256:7cf2c37c2758773aa772ccb2fd288789
 -- run/go/gtk4 --
 pass sha256:c441560aca45a6ff4c6907dd16cd9d45
 -- run/kotlin/android --
-pass sha256:a21e4bb8b46b7b89724933f9487b317d
+pass sha256:91391e06232e5fd939ad11262dad2338
 -- run/none/html --
 pass sha256:6686de2a370163b1e4d30d7bd117aca1
 -- testrun/html/none/component_i18n_plural.sngl/main/1 --

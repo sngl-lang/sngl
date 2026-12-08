@@ -6241,6 +6241,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -6249,7 +6254,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column {
             Button(onClick = {
@@ -6396,6 +6405,7 @@ class MainScreenTest {
     @Test fun testBranchIsTheLifetime() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.log__inst0.joinToString(\",\") == \"in\")", (c.log__inst0.joinToString(",") == "in"))
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toggle")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -6409,6 +6419,7 @@ class MainScreenTest {
     @Test fun testEndingsRunNewestFirst() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.log__inst1.joinToString(\",\") == \"+a,+b,+c\")", (c.log__inst1.joinToString(",") == "+a,+b,+c"))
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("drop")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -6418,6 +6429,7 @@ class MainScreenTest {
     @Test fun testPushMountsTheNewBracket() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("add")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.log__inst1.joinToString(\",\") == \"+a,+b,+c,+d\")", (c.log__inst1.joinToString(",") == "+a,+b,+c,+d"))
@@ -6426,6 +6438,7 @@ class MainScreenTest {
     @Test fun testBothEndBeforeEitherBegins() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.log__inst2.joinToString(\",\") == \"+A,+B\")", (c.log__inst2.joinToString(",") == "+A,+B"))
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("rekey")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -6435,6 +6448,7 @@ class MainScreenTest {
     @Test fun testAFieldWriteRekeys() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("field")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.log__inst3.joinToString(\",\") == \"f+,c+,f-,f+\")", (c.log__inst3.joinToString(",") == "f+,c+,f-,f+"))
@@ -6443,6 +6457,7 @@ class MainScreenTest {
     @Test fun testACalledKeyRekeys() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("called")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.log__inst3.joinToString(\",\") == \"f+,c+,c-,c+\")", (c.log__inst3.joinToString(",") == "f+,c+,c-,c+"))
@@ -6451,6 +6466,7 @@ class MainScreenTest {
     @Test fun testAStructKeyComparesFieldByField() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("same")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.log__inst4.joinToString(\",\") == \"m\")", (c.log__inst4.joinToString(",") == "m"))
@@ -7029,7 +7045,7 @@ pass sha256:5a3c915ece72dfb2fb15ac0f8a39a4f7
 -- run/go/gtk4 --
 pass sha256:58355157b0d842c46e14be0d828e9f00
 -- run/kotlin/android --
-pass sha256:f2cd7665371a02b8295cc6024daae685
+pass sha256:2b7f8e84ac5237cfdab6f67ff7df6470
 -- run/none/html --
 pass sha256:e09ec06079f8e6866b988692dca53a1e
 -- testrun/html/none/component_effect_lifetimes.sngl/branch/1 --

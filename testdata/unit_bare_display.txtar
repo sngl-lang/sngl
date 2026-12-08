@@ -667,6 +667,7 @@ import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -706,15 +707,35 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.state) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column {
             Text(text = ("mix " + ((state.mix__inst0).let { __u -> listOf(Pair(__u.px, "px"), Pair(__u.em, "em"), Pair(__u.rem, "rem")).filter { it.first != 0.0 }.joinToString(" + ") { _snglFloatStr(it.first) + it.second }.ifEmpty { "0px" } })), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -775,6 +796,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:0917b1e504c25206a0c8e59b94535be3
 -- run/kotlin/android --
-pass sha256:728fd4966bce0415a1a7fc2ad64eba73
+pass sha256:afa5bb84148535fe0ee46c3ffb60097a
 -- run/none/html --
 pass sha256:137d13a2b6e571346941e62341caa698

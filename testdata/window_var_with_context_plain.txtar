@@ -3293,6 +3293,7 @@ import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -3322,15 +3323,35 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.state) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Text(text = state.name, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -3463,4 +3484,4 @@ pass sha256:5b838186056f1c5cd924cab34508fe08
 -- run/go/gtk4 --
 pass sha256:65dd16f8aa59396493a815c3eb29b378
 -- run/kotlin/android --
-pass sha256:4f6aff80efc381e1880d910bdc3565e7
+pass sha256:5a9192558189c2f71a97ff73cb33e06f

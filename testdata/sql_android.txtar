@@ -63,6 +63,7 @@ import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -189,15 +190,35 @@ object SnglProcess {
         SnglSql.init(this.context)
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.state) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column {
             DisposableEffect(__anon_key_n_a1dba7(key = "%a%", n = state.refreshes__inst0)) {
@@ -1062,4 +1083,4 @@ object SnglSql {
     }
 }
 -- run/kotlin/android --
-pass sha256:a4e743f75e1e4fd44682fa9008074ff8
+pass sha256:1ca24c3a05a66882bccf669547fc0e7c

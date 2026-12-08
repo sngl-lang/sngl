@@ -4129,6 +4129,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4320,6 +4325,7 @@ class MainScreenTest {
     @Test fun testClickOpens() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("row") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.opened == \"two\")", (c.opened == "two"))
@@ -4534,6 +4540,6 @@ pass sha256:16d4edbfbf427b730980862d2ccbbd00
 -- run/go/gtk4 --
 pass sha256:6cbb5a2d7b7803bda559dfdfa263e479
 -- run/kotlin/android --
-pass sha256:57a696e7f3b367a9a447c6ebd216eaa6
+pass sha256:8f3fd2a0937a601ab8176593909d7b06
 -- run/none/html --
 pass sha256:f0f77ed1aa91e43f2e142e7c0bea1a4f

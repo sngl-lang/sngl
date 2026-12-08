@@ -3937,6 +3937,7 @@ import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -3971,15 +3972,35 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.state) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Frame(n = state.depth, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = 0, label = { d ->
@@ -4415,6 +4436,6 @@ pass sha256:5c2f956b841adc1b9bc9df8185319bc5
 -- run/go/gtk4 --
 pass sha256:a50dda37644769166697cb1e596be7d4
 -- run/kotlin/android --
-pass sha256:e94f5e61363f0e4c604b756efc56a72b
+pass sha256:62027e7ec26c10154ca6270fc1d81bbc
 -- run/none/html --
 pass sha256:5abbfc49a5d909cdc0d3058cbffb7647

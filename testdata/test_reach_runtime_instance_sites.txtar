@@ -6156,6 +6156,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -6439,6 +6444,7 @@ class MainScreenTest {
     @Test fun testEachSiteIsItsOwn() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if (c.show) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hit__reach0")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -6461,6 +6467,7 @@ class MainScreenTest {
     @Test fun testReachesThroughTwoInstances() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if (c.open__inst0) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hit__reach2")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -7207,6 +7214,6 @@ pass sha256:e0c41a192c7bce973251bcc7255da4b5
 -- run/go/gtk4 --
 pass sha256:4e04a3253dde29b0f2521388a9b8c6f4
 -- run/kotlin/android --
-pass sha256:58db44021edd64587f2bf708d6538d74
+pass sha256:9419696489f4eb535b5fd58ce5899fd4
 -- run/none/html --
 pass sha256:965b4987b584a26e599f4c538f709791

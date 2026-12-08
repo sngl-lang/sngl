@@ -3295,6 +3295,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3326,6 +3331,7 @@ class MainScreenTest {
     @Test fun testImplicitCallCompare() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.count == 3)", (c.count == 3))
     }
@@ -3394,7 +3400,7 @@ pass sha256:b867ec0966641308da9e889a4171e1f2
 -- run/go/gtk4 --
 pass sha256:ce3794eebac4b6a60756bd727d0fdba0
 -- run/kotlin/android --
-pass sha256:aa446099568b43d651c1e7d5302c02e4
+pass sha256:492404107d8641ac7dd8c5df07c45846
 -- run/none/html --
 pass sha256:f2bf51740c4c93d92cbc51cd710a77b9
 -- testrun/html/none/component_implicit_call_compare.sngl/main/1 --

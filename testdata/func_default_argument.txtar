@@ -4494,6 +4494,7 @@ import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -4547,15 +4548,35 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.state) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column {
             Text(text = ((((((state.plus(1, 2).toString() + " ") + state.span(1, 1, 5).toString()) + " ") + state.span(2, 1, (state.n + 10)).toString()) + " ") + state.int_bump(state.n, 3).toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -4828,6 +4849,6 @@ pass sha256:a43769ad48c573f48868350fd1fc5423
 -- run/go/gtk4 --
 pass sha256:ff2629d34acdda607c84c532376a26e2
 -- run/kotlin/android --
-pass sha256:0a7230cf7848e78ccf60f1495797e241
+pass sha256:0096dfd60eea2f4264cad5a9dbf7ed83
 -- run/none/html --
 pass sha256:35b0a581ec80e3a23e6cb29eb71dfdff

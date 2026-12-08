@@ -4060,6 +4060,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4144,6 +4149,7 @@ class MainScreenTest {
     @Test fun testHandlerCatches() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("inHandler")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.caught == \"too big/range;\")", (c.caught == "too big/range;"))
@@ -4153,6 +4159,7 @@ class MainScreenTest {
     @Test fun testFuncCatches() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("inFunc")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.caught == \"func:too big;\")", (c.caught == "func:too big;"))
@@ -4162,6 +4169,7 @@ class MainScreenTest {
     @Test fun testRaiseTwoCallsDown() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("deep")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.caught == \"deep:too big;\")", (c.caught == "deep:too big;"))
@@ -4171,6 +4179,7 @@ class MainScreenTest {
     @Test fun testNoRaiseSkipsHandler() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("fine")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.caught == \"\")", (c.caught == ""))
@@ -4337,6 +4346,6 @@ pass sha256:a5a00185499dad5a52c08c0d7079a543
 -- run/go/html --
 pass sha256:f2377d5d68c73a7bf1329c1084725253
 -- run/kotlin/android --
-pass sha256:d0fc95bf86cf61a0ea77df1f68fe0e45
+pass sha256:d72f5c36464de36b2f011b714aaa1994
 -- run/none/html --
 pass sha256:06f4653010778a8ade78df19c2bcb75c

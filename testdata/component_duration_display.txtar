@@ -3373,6 +3373,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3551,6 +3556,7 @@ class MainScreenTest {
     @Test fun testADurationIsANumberOfMilliseconds() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("((((c.short + c.long)).toString() + \"ms\") == \"1100ms\")", ((((c.short + c.long)).toString() + "ms") == "1100ms"))
         org.junit.Assert.assertTrue("((c.short + c.long).toInt().toString() == \"1100\")", ((c.short + c.long).toInt().toString() == "1100"))
@@ -3627,7 +3633,7 @@ pass sha256:c356e21e9e95d315eb726169541728ae
 -- run/go/gtk4 --
 pass sha256:7f51fd6bb8862eabd2451fd426a04ef2
 -- run/kotlin/android --
-pass sha256:95f8ca34212f7b807bc51e34e47a5f47
+pass sha256:aa102a7a77b72fbb1790594feec0a724
 -- run/none/html --
 pass sha256:7ef442777200e3ce6ea4a42b07b0584e
 -- testrun/html/none/component_duration_display.sngl/main/1 --

@@ -4126,6 +4126,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4321,6 +4326,7 @@ class MainScreenTest {
     @Test fun testAlias() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"k\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"k\"))", (composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k")))
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k"))) {
@@ -4338,6 +4344,7 @@ class MainScreenTest {
     @Test fun testHelpers() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k"))) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("k")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4591,6 +4598,6 @@ pass sha256:e2136e155efc9283022fea61d1088866
 -- run/go/gtk4 --
 pass sha256:2cd8f6044c939036e5b41906d50212b0
 -- run/kotlin/android --
-pass sha256:f8fc6ed96c1ed4ecb8597fdc4386e667
+pass sha256:04675f47c0b0bd770f70c7c1c71d63e7
 -- run/none/html --
 pass sha256:b093d4eaa8cb0542eb98d54214bcbad2

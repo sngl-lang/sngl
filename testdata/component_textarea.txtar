@@ -3492,6 +3492,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3607,6 +3612,7 @@ class MainScreenTest {
     @Test fun testTextareaValueMutates() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.text == \"\")", (c.text == ""))
         composeTestRule.runOnUiThread {
@@ -3679,7 +3685,7 @@ pass sha256:9418d6a807227626765f9e831e913c15
 -- run/go/gtk4 --
 pass sha256:d83c252fb3067f99b05539372a4fe8a9
 -- run/kotlin/android --
-pass sha256:c8a112eb7b078011c6d977a3846c92e8
+pass sha256:cca93308b35f56e537d08cfbac1e72b3
 -- run/none/html --
 pass sha256:df5432f42bd8b109b957c1aca95738ad
 -- testrun/html/none/component_textarea.sngl/main/1 --

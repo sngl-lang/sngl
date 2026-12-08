@@ -4002,6 +4002,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4277,6 +4282,7 @@ class MainScreenTest {
     @Test fun testShadow() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and (androidx.compose.ui.test.hasTestTag("box") or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("box")))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.on == true)", (c.on == true))
@@ -4431,6 +4437,6 @@ pass sha256:2b21b939b88d9bc03df379b28f4d99d9
 -- run/go/gtk4 --
 pass sha256:e2618e185577296f8dba22c722632921
 -- run/kotlin/android --
-pass sha256:8add44a9471d7eaa7072cadf18b9f5f6
+pass sha256:054c1ff80bcb197ad4b79854c65a3aa3
 -- run/none/html --
 pass sha256:5bfa7a17d40899bbcbe18263add60390

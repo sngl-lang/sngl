@@ -3492,6 +3492,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3674,6 +3679,7 @@ class MainScreenTest {
     @Test fun testThemeToggles() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.dark == false)", (c.dark == false))
         composeTestRule.runOnUiThread {
@@ -3762,7 +3768,7 @@ pass sha256:2553b2625d35d774ea40080c5d59c47b
 -- run/go/gtk4 --
 pass sha256:803e4b2975c6ad3c60c014341bc47ed7
 -- run/kotlin/android --
-pass sha256:dbe451bc736ac1ba235e0c9e534a42c7
+pass sha256:0710492ef2ac190af42115f8f7bed4e0
 -- run/none/html --
 pass sha256:9ba2e4ef2e1721b4793b6cb9c877e04e
 -- testrun/html/none/component_reactive_ternary_context.sngl/main/1 --

@@ -6239,6 +6239,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -6531,6 +6536,7 @@ class MainScreenTest {
     @Test fun testOneCopyOfANestedLoop() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("cell") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1/0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.log == \"c\")", (c.log == "c"))
@@ -6551,6 +6557,7 @@ class MainScreenTest {
     @Test fun testAfterTheLoopsRenderAgain() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("swap")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("cell") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1/2"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -7210,6 +7217,6 @@ pass sha256:5377422dc1fa781c93a8a0edcb5243cf
 -- run/go/gtk4 --
 pass sha256:dd05cc7b5232cd359a59d46443a93767
 -- run/kotlin/android --
-pass sha256:184e2b61a291200c0b90c48641561152
+pass sha256:476f35e982d68761f78f4a629e1a7e58
 -- run/none/html --
 pass sha256:3d80fb5348b7a26a97aa2a3a83dd6b8a

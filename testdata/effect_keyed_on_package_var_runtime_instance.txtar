@@ -4874,6 +4874,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -5148,6 +5153,7 @@ class MainScreenTest {
     @Test fun testAWriteOutsideReachesTheEffect() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("raise")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.open && ((SnglInstances[\"g\"]!![\"seen\"]!!(listOf()) as Int) == 1))", (c.open && ((SnglInstances["g"]!!["seen"]!!(listOf()) as Int) == 1)))
@@ -5157,6 +5163,7 @@ class MainScreenTest {
     @Test fun testAWriteOutsideRemountsAKeyedEffect() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("raise")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.mounts.map({ x: Int -> x.toString() }).joinToString(\",\") == \"0,0,0,1,1,1\")", (c.mounts.map({ x: Int -> x.toString() }).joinToString(",") == "0,0,0,1,1,1"))
@@ -5510,6 +5517,6 @@ pass sha256:10069b9cf5390c0136a6df498ed9d831
 -- run/go/gtk4 --
 pass sha256:1ceef4f5a672af321f62cf4280211b1f
 -- run/kotlin/android --
-pass sha256:4755cb4211ca73a9cb1603a3cbd9b637
+pass sha256:67326b088dcbf46593be7ab28be6a70a
 -- run/none/html --
 pass sha256:c72af47cd69d5e47cf9c262699337ce8

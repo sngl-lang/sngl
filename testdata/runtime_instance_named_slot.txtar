@@ -5525,6 +5525,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -5795,6 +5800,7 @@ class MainScreenTest {
     @Test fun testEachCopyRendersItsOwnCells() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.mounted == \"1:1 1:11 2:2 2:12 \")", (c.mounted == "1:1 1:11 2:2 2:12 "))
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("add")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -6433,6 +6439,6 @@ pass sha256:0edfea225cb311430e4245b0db1e981b
 -- run/go/gtk4 --
 pass sha256:1de5e3bd730828cf096bf9ae0da5de4d
 -- run/kotlin/android --
-pass sha256:ed9bb7cfb7036282269f094f3536d77a
+pass sha256:f5a36df43e349ae50ff1a4f7785e1f2e
 -- run/none/html --
 pass sha256:7a380c28dd68c4d8631798706645e73f

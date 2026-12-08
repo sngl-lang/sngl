@@ -798,6 +798,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -988,6 +993,7 @@ class MainScreenTest {
     @Test fun testOpensOnEachShow() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.opened == 1)", (c.opened == 1))
         composeTestRule.runOnUiThread {
@@ -1167,6 +1173,6 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:5ae92098c14c7a1de582920837168c5a
 -- run/kotlin/android --
-pass sha256:9cc42c514a0ed6e673c4acba31a4fcf3
+pass sha256:f430189a60c8b88d5ae5c96bef838a4e
 -- run/none/html --
 pass sha256:cf913f0fc13cdf60e2fd4a8842302404

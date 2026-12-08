@@ -526,6 +526,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -648,6 +653,7 @@ class MainScreenTest {
     @Test fun testLists() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString(\"; \") + \" \") + c.ys.map({ x: Double? -> (if ((x == null)) \"-\" else _fixedText(x!!, 2)) }).joinToString(\", \")) + \" \") + c.hs.map({ x: Hue -> x.toString() }).joinToString(\", \")) == \"a; b; c 1.50, - red, green\")", (((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " ") + c.ys.map({ x: Double? -> (if ((x == null)) "-" else _fixedText(x!!, 2)) }).joinToString(", ")) + " ") + c.hs.map({ x: Hue -> x.toString() }).joinToString(", ")) == "a; b; c 1.50, - red, green"))
         org.junit.Assert.assertTrue("(joined(c.xs, c.hs) == \"10-11-12|red/green\")", (joined(c.xs, c.hs) == "10-11-12|red/green"))
@@ -828,6 +834,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:40c3b2c2c0aea2f1e6b34c24508ef53a
 -- run/kotlin/android --
-pass sha256:415ce1f0dfd28907b9f02967b0b56a40
+pass sha256:17442e365131e567e99ef5d4bca3c3d4
 -- run/none/html --
 pass sha256:06c21d5ed3b2e4573cd7fa5caf103868

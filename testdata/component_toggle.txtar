@@ -3374,6 +3374,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3410,6 +3415,7 @@ class MainScreenTest {
     @Test fun testToggleFlips() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.on == false)", (c.on == false))
         composeTestRule.runOnUiThread {
@@ -3493,7 +3499,7 @@ pass sha256:c89f4f5ba88e86c3af1d45b68b690545
 -- run/go/gtk4 --
 pass sha256:1a54e56c64d0944b33787d22cadd9cf7
 -- run/kotlin/android --
-pass sha256:c4f1bf5e216d0b88c2a300ad64a598be
+pass sha256:d0a04891bdc31924d6858d330acd742a
 -- run/none/html --
 pass sha256:d781e0736b59b2351005963c1237ebcb
 -- testrun/html/none/component_toggle.sngl/main/1 --

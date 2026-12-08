@@ -2462,6 +2462,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -2763,6 +2768,7 @@ class MainScreenTest {
     @Test fun testSplicedCopies() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("c.shown", c.shown)
         org.junit.Assert.assertTrue("true", true)
@@ -3726,6 +3732,6 @@ pass sha256:55abc6dec0084b968bedd3d91c7b3708
 -- run/go/fyne --
 pass sha256:7e1467ec69dc3f8a997862034182067b
 -- run/kotlin/android --
-pass sha256:b75066b4f416bb21f7686360f66633b0
+pass sha256:5839483b45dea6bf69f9e3a6d025d8e1
 -- run/none/html --
 pass sha256:7f876d18de043a2f99b707f9e33f24f0

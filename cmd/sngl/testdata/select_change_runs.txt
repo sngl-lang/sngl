@@ -84,7 +84,7 @@ func testChangeReachesThroughAnInstance(t test.Test, c wrapped) {
     t.assert(c.inner.chosen == Fruit.cherry)
 }
 -- testrun/android/kotlin/app.sngl/chooser/1 --
-sha256:fa825e2189a18ee14d8774dfc5bad3cd
+sha256:d945ef83560487f12e5fcfdca576a6e5
 {
   "results": [
     {
@@ -98,7 +98,7 @@ sha256:fa825e2189a18ee14d8774dfc5bad3cd
   ]
 }
 -- testrun/android/kotlin/app.sngl/wrapped/1 --
-sha256:12e8d5ee8c79740eb39fddfc42ed649c
+sha256:5ea815d73b56394cd8c78aedd2cd5d52
 {
   "results": [
     {

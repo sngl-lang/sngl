@@ -192,7 +192,7 @@ func testAPageNotShowingIsNotMounted(t Test, c site) {
     t.assert(c.aboutMounts == 0)
 }
 -- testrun/android/kotlin/app.sngl/site/1 --
-sha256:684f021c79c2834398dfb4f76d109875
+sha256:3c08ebca3e2a8eee0e2774d69c4bbff1
 {
   "results": [
     {

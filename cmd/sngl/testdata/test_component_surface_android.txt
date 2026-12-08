@@ -178,7 +178,7 @@ app {
     comp
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:ab10f50b580b85f9672e1439b19f6796
+sha256:d8f2ec55f35ea70e230e8bfe96384476
 {
   "results": [
     {
@@ -188,7 +188,7 @@ sha256:ab10f50b580b85f9672e1439b19f6796
   ]
 }
 -- testrun/android/kotlin/app.sngl/comp/1 --
-sha256:b9bf685992938f12c28a6d7a14f572f7
+sha256:55f642523d64f06aa241e2541e4a477d
 {
   "results": [
     {

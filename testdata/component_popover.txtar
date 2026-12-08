@@ -3359,6 +3359,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3418,6 +3423,7 @@ class MainScreenTest {
     @Test fun testPopoverOpenToggles() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.visible == false)", (c.visible == false))
         composeTestRule.runOnUiThread {
@@ -3487,7 +3493,7 @@ pass sha256:fb7e368339f222bb73669c4232461c03
 -- run/go/gtk4 --
 pass sha256:a3e8c9e328cf307b8a186ca433da114b
 -- run/kotlin/android --
-pass sha256:f333657dce1d14077090c53a80726160
+pass sha256:607004d25d6723051fee5ad950efdde2
 -- run/none/html --
 pass sha256:6baa7c2934e5d4e1492dccafc236c59d
 -- testrun/html/none/component_popover.sngl/main/1 --

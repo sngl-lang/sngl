@@ -89,6 +89,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -140,6 +145,7 @@ class MainScreenTest {
     @Test fun testCopiedMapAndKeysAreWritable() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("read")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.said == \"2 3 a, b, z 3\")", (c.said == "2 3 a, b, z 3"))
@@ -147,4 +153,4 @@ class MainScreenTest {
 
 }
 -- run/kotlin/android --
-pass sha256:fe4cc2c4ba86e9907696a5e334e32bb3
+pass sha256:cd31cd23f047b3d7f176cd2ae4edc458

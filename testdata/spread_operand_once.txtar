@@ -997,6 +997,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1050,6 +1055,7 @@ class MainScreenTest {
     @Test fun testOperandOnce() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("once")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.got == 101)", (c.got == 101))
@@ -1059,6 +1065,7 @@ class MainScreenTest {
     @Test fun testPathInPlace() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("path")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.got == 7)", (c.got == 7))
@@ -1067,6 +1074,7 @@ class MainScreenTest {
     @Test fun testNestedOnce() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("nested")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.got == 101)", (c.got == 101))
@@ -1175,6 +1183,6 @@ pass sha256:763d70d59134a1d71710575a9dd98183
 -- run/go/fyne --
 pass sha256:89da5eb9246a156aeaa5599e9e9bdb45
 -- run/kotlin/android --
-pass sha256:61f46c6957cc7005f6bffcf4c003f185
+pass sha256:f182c2ba402da345fd040aa726f6b6b4
 -- run/none/html --
 pass sha256:a409334766150b717d962a7b82695dc5

@@ -287,6 +287,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -295,7 +300,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column {
             Button(onClick = {
@@ -341,6 +350,7 @@ class MainScreenTest {
     @Test fun testValueReadsTheProvider() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("ask__reach0")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.got__inst0 == \"mirror 1\")", (c.got__inst0 == "mirror 1"))
@@ -349,6 +359,7 @@ class MainScreenTest {
     @Test fun testValueReadsTheDefault() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("ask__reach1")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.got__inst1 == \"default 1\")", (c.got__inst1 == "default 1"))
@@ -434,6 +445,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:9a7d7392e613aad64342e032db15ab64
 -- run/kotlin/android --
-pass sha256:fc3583ff4984ef1702dd93880b27b55b
+pass sha256:44c23d8eeaa823d75eaab513c5d08e8b
 -- run/none/html --
 pass sha256:f32eb0e3f50bc1a14e1031620a0b2d21

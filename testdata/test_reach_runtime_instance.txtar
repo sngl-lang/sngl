@@ -5627,6 +5627,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -5886,6 +5891,7 @@ class MainScreenTest {
     @Test fun testReachesOneInstance() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if (c.show) {
             org.junit.Assert.assertTrue("!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"done\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"done\"))", !(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("done")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("done")))
@@ -5910,6 +5916,7 @@ class MainScreenTest {
     @Test fun testReachesOneCopy() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if ((1 < c.names.size)) {
             org.junit.Assert.assertTrue("!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"fin\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"1\"))).fetchSemanticsNodes().isNotEmpty()", !composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("fin") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty())
@@ -5930,6 +5937,7 @@ class MainScreenTest {
     @Test fun testFiresACopysEvent() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.__fire_r_tapped__t0(7, 0)
@@ -6468,6 +6476,6 @@ pass sha256:8cc1e52fad46a0645f60fc495c4d512c
 -- run/go/gtk4 --
 pass sha256:53ba01d016ecc3d15079d70bf7cb32f7
 -- run/kotlin/android --
-pass sha256:84b34327632360fe55fa788880bc338b
+pass sha256:9fb3ccf2ef4ed369fdc699e5d0e04a12
 -- run/none/html --
 pass sha256:9824df55ff1d1cbe1fb32bb68007ac8c

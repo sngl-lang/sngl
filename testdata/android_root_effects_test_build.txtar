@@ -2,7 +2,7 @@ A test starts no process, and mounts no root effect: a test build's
 SnglProcess, which a device runner's activity starts, makes the state and
 nothing else -- start-up code is the application's, and a test is not it.
 
-deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `started` -- no root effect mounts in a test build
+deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `mounted at start` -- no root effect mounts in a test build
 targets android
 
 -- app.sngl --
@@ -12,7 +12,7 @@ import ui "sngl:ui"
 var log = "none"
 
 effect(@mount {
-    log = "started"
+    log = "mounted at start"
 })
 
 ui.app {
@@ -73,6 +73,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,7 +86,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Text(text = state.log, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
     }
@@ -117,4 +126,4 @@ class MainScreenTest {
 
 }
 -- run/kotlin/android --
-pass sha256:9c76831f810327ae6b21dbd3bb12d630
+pass sha256:17916d9f0cd719958981d15d817eee8b

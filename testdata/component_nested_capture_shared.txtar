@@ -3747,6 +3747,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3794,6 +3799,7 @@ class MainScreenTest {
     @Test fun testTwoInstantiationsShareOneCapturedVar() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.count == 11)", (c.count == 11))
     }
@@ -3945,7 +3951,7 @@ pass sha256:ae45cc8c2821f1a322d3e00ff5e1f12d
 -- run/go/gtk4 --
 pass sha256:39858b15f5708a424bc8250e83c2ef52
 -- run/kotlin/android --
-pass sha256:7aa51c9efe2469456859d60548136375
+pass sha256:4b8e1ded267ecdd9ed3c5d5170b4bb76
 -- run/none/html --
 pass sha256:a6eafd59488da756123b26a55c3e4e27
 -- testrun/html/none/component_nested_capture_shared.sngl/main/1 --

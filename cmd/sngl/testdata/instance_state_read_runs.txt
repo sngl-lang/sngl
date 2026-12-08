@@ -222,7 +222,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/android/kotlin/cell.sngl/pair/1 --
-sha256:3a914a31811f573e59e2c54c4419a64e
+sha256:d549dd79e92c35299b733aac0f600c95
 {
   "results": [
     {
@@ -232,7 +232,7 @@ sha256:3a914a31811f573e59e2c54c4419a64e
   ]
 }
 -- testrun/android/kotlin/inputs.sngl/field/1 --
-sha256:4b47dacfd7f30dc60ede127c64557d43
+sha256:4c794c063bfb733b0eeb8f383ea3f60b
 {
   "results": [
     {
@@ -242,7 +242,7 @@ sha256:4b47dacfd7f30dc60ede127c64557d43
   ]
 }
 -- testrun/android/kotlin/inputs.sngl/pair/1 --
-sha256:94838c6efb4b52ec1801486d9532991b
+sha256:d398246015dcabf82f37d65a556b91bc
 {
   "results": [
     {
@@ -252,7 +252,7 @@ sha256:94838c6efb4b52ec1801486d9532991b
   ]
 }
 -- testrun/android/kotlin/state.sngl/pair/1 --
-sha256:47ce93d63dd1eb7ceab41c28341e0733
+sha256:581c3883e86b1c932a653729e4742530
 {
   "results": [
     {

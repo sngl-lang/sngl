@@ -3930,6 +3930,11 @@ object SnglProcess {
         SnglAssets.init(this.context)
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4112,6 +4117,7 @@ class MainScreenTest {
     @Test fun testImageSrcMutates() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.src == \"https://example.com/a.png\")", (c.src == "https://example.com/a.png"))
         composeTestRule.runOnUiThread {
@@ -4193,7 +4199,7 @@ pass sha256:bd3413fa77bd9f2ae9743f8ff7a291b8
 -- run/go/gtk4 --
 pass sha256:078306267b712a82a1f2223378667f8c
 -- run/kotlin/android --
-pass sha256:014cb684dd538c2f4e46101702dc9603
+pass sha256:c27729fc357101222e68a5ea351d8005
 -- run/none/html --
 pass sha256:fdb34d4b64732605ec0bab4c3bc16bcc
 -- testrun/html/none/component_image.sngl/main/1 --

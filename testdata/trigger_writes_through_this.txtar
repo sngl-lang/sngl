@@ -3481,6 +3481,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3518,6 +3523,7 @@ class MainScreenTest {
     @Test fun testTheOverrideWritesThroughThis() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.change__trigger__inst0(3)
@@ -3605,6 +3611,6 @@ pass sha256:1e2f2f39cd37beec288b73480945e606
 -- run/go/gtk4 --
 pass sha256:bb538cce495ee3473222506c8c3bf37e
 -- run/kotlin/android --
-pass sha256:6a424bfff0af7f95f7a2f81b13968a55
+pass sha256:e29aea89fd2e7c2486556d947471c1ad
 -- run/none/html --
 pass sha256:2cfb70cbfea6c2505a1ba63386f5f84f

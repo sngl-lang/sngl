@@ -5004,6 +5004,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -5012,7 +5017,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column {
             CompositionLocalProvider(LocalFlexShare provides { w: Float -> Modifier.weight(w).fillMaxWidth() }) {
@@ -5230,6 +5239,7 @@ class MainScreenTest {
     @Test fun testMain() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k"))) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("k")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -5243,6 +5253,7 @@ class MainScreenTest {
     @Test fun testPanel() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k__own0")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k__own0"))) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("k__own0")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -5739,6 +5750,6 @@ pass sha256:28cfda2762dcc677b11e8204b87eb29d
 -- run/go/gtk4 --
 pass sha256:f4ff4dd3b51777dd1d9afc2d57038991
 -- run/kotlin/android --
-pass sha256:b4f5873c767c47990672b4a8ce448ba7
+pass sha256:a10a48f5b5c45a227b7f1f55f0553baf
 -- run/none/html --
 pass sha256:7451c14a3208d2d80a56f2df61164e13

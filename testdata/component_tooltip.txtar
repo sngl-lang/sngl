@@ -3344,6 +3344,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3403,6 +3408,7 @@ class MainScreenTest {
     @Test fun testTooltipTextMutates() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.msg == \"hello\")", (c.msg == "hello"))
         composeTestRule.runOnUiThread {
@@ -3478,7 +3484,7 @@ pass sha256:ad5b0707df5e4be1dc1b6ff6bc26699a
 -- run/go/gtk4 --
 pass sha256:c8e07d08aa8a8b0ec92eada84aeb5157
 -- run/kotlin/android --
-pass sha256:249ab91b79272ffd22f850c8dd7c317d
+pass sha256:29655f6b6bddcc7562339b46c389622b
 -- run/none/html --
 pass sha256:ccccdc6833efaf3a6db7bca6a8efb7b0
 -- testrun/html/none/component_tooltip.sngl/main/1 --

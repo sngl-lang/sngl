@@ -4548,6 +4548,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4618,6 +4623,7 @@ class MainScreenTest {
     @Test fun testDefaultWhereNothingProvides() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.plain == \"d1\")", (c.plain == "d1"))
         org.junit.Assert.assertTrue("true", true)
@@ -4626,6 +4632,7 @@ class MainScreenTest {
     @Test fun testCallsReadTheirCallersProvider() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.under == \"d5\")", (c.under == "d5"))
         org.junit.Assert.assertTrue("(c.inner == \"d9\")", (c.inner == "d9"))
@@ -4639,6 +4646,7 @@ class MainScreenTest {
     @Test fun testAFunctionValueIsBoundWhereItIsTaken() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.taken == \"2:1\")", (c.taken == "2:1"))
     }
@@ -4646,6 +4654,7 @@ class MainScreenTest {
     @Test fun testHandlersReadTheProviderTheyAreWrittenUnder() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("tap")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.clicked == \"d5\")", (c.clicked == "d5"))
@@ -4846,6 +4855,6 @@ pass sha256:d8752afc98bc08cc627174c6c52393a3
 -- run/go/html --
 pass sha256:0a67a24dfdfbd1bd4c4d38fa0df40650
 -- run/kotlin/android --
-pass sha256:4423c6b9e2b6c41a9e84f87bb7f7cd0b
+pass sha256:3aa99cd82baa74af9e2463b71f194864
 -- run/none/html --
 pass sha256:fee5fa5e1e272c016ac791e37d06ebff

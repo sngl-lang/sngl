@@ -83,7 +83,7 @@ func testGrid(t test.Test, c main) {
     t.snapshot("two")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:42fa6e3c7876c00e7b456216e10b6509
+sha256:7520f05bfa1c0cc365fdb21778acb65d
 {
   "results": [
     {

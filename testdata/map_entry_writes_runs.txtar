@@ -5678,6 +5678,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -5746,6 +5751,7 @@ class MainScreenTest {
     @Test fun testEntryWritesLandOnEveryLanguage() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("read")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.said == \"true 2 10 2 2 20|7 true 9|3 4 2\")", (c.said == "true 2 10 2 2 20|7 true 9|3 4 2"))
@@ -5842,6 +5848,6 @@ pass sha256:cbf2802651adc77ce218f5e30d335086
 -- run/go/bubbletea --
 pass sha256:1248975aaf1c0141f09a014afe3602b0
 -- run/kotlin/android --
-pass sha256:9dd8b2618e88d14659274961e59a7d7e
+pass sha256:0b8610a3b0b8505320eb962365ea9a8c
 -- run/none/html --
 pass sha256:1c1d4c74b66ea45a469530c02d523891

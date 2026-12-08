@@ -65,7 +65,7 @@ func testReadsThroughAMethodReadingAContext(t test.Test, c host) {
     t.assert(c.g.noisy[1][0].value == "c!")
 }
 -- testrun/android/kotlin/app.sngl/host/1 --
-sha256:af6b50142e900c4522306c059605e6ec
+sha256:2a705998c1b4a9232afe73543e508c9e
 {
   "results": [
     {

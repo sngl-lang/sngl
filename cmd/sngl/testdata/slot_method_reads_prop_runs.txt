@@ -102,7 +102,7 @@ ui.app {
     pickAgain()
 }
 -- testrun/android/kotlin/app.sngl/pick/1 --
-sha256:bc841cfe93c3b45e407c395c65b83cc0
+sha256:5e38026d38a2ffad8d121186d05857cf
 {
   "results": [
     {
@@ -112,7 +112,7 @@ sha256:bc841cfe93c3b45e407c395c65b83cc0
   ]
 }
 -- testrun/android/kotlin/app.sngl/pickAgain/1 --
-sha256:ca03f113d7ca920b2df099a08c453d8c
+sha256:dc21ab91a5542d437a9760e90518dcb8
 {
   "results": [
     {

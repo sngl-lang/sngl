@@ -427,6 +427,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -489,6 +494,7 @@ class MainScreenTest {
     @Test fun testSameValuesHoldTheLifetime() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.log.joinToString(\",\") == \"+\")", (c.log.joinToString(",") == "+"))
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("same")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -498,6 +504,7 @@ class MainScreenTest {
     @Test fun testPresenceAndValueRekey() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("set")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.log.joinToString(\",\") == \"+,-,+\")", (c.log.joinToString(",") == "+,-,+"))
@@ -680,6 +687,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:3a69039b441c5fe749c32dca099d6af1
 -- run/kotlin/android --
-pass sha256:34ac83bdb894e139cc333d2c598001d4
+pass sha256:e893fe077b93b03186cd8345c832ceab
 -- run/none/html --
 pass sha256:1cb838f4b21fb95eeba447707a8d0f3c

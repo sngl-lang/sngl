@@ -4465,6 +4465,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4478,7 +4483,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column {
             NavHost(navController = pages__nav, startDestination = _page__valueRoute0(), modifier = Modifier.testTag("pages")) {
@@ -4537,6 +4546,7 @@ class MainScreenTest {
     @Test fun testAPageWithNoTitleOfIsItsTitle() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.pages__current.title == \"Home\")", (c.pages__current.title == "Home"))
     }
@@ -4544,6 +4554,7 @@ class MainScreenTest {
     @Test fun testTheTitleIsOfTheParamsShowing() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toFirst")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.pages__current.title == \"Item first\")", (c.pages__current.title == "Item first"))
@@ -4558,6 +4569,7 @@ class MainScreenTest {
     @Test fun testThePageItselfIsItsTitle() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toSecond")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("true", true)
@@ -4571,4 +4583,4 @@ pass sha256:cc92d1559a39dfe4ca349132c6d5aa77
 -- run/go/gtk4 --
 pass sha256:90cd140d5199f1c4f8ddf4e4b5a2cff7
 -- run/kotlin/android --
-pass sha256:ab31659b48cdc9a9b75f32572d91d7d9
+pass sha256:cd662c65e6ce4ba0aec81d055f273d04

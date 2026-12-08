@@ -3702,6 +3702,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3745,6 +3750,7 @@ class MainScreenTest {
         __pre["running"] = false
         val c = MainScreenState(__pre)
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.asked == \"local/b\")", (c.asked == "local/b"))
         org.junit.Assert.assertTrue("(c.mounts == 1)", (c.mounts == 1))
@@ -3755,6 +3761,7 @@ class MainScreenTest {
     @Test fun testAWriteAfterTheMountMovesIt() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.asked == \"real/a\")", (c.asked == "real/a"))
         composeTestRule.runOnUiThread {
@@ -3770,6 +3777,7 @@ class MainScreenTest {
         __pre["name"] = "b"
         val c = MainScreenState(__pre)
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
     }
 
@@ -3883,6 +3891,6 @@ pass sha256:1d1bb6ffc8d8242e816dbebba16f8364
 -- run/go/gtk4 --
 pass sha256:a90ae9d66d9b9d64bb7de976fca12f29
 -- run/kotlin/android --
-pass sha256:e938bbae7cb8f71bc075cd997020b844
+pass sha256:70695c91585d3d7d215a877e504ade79
 -- run/none/html --
 pass sha256:3af30dee55ea00d3ad6dd0da4584b1be

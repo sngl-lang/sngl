@@ -674,6 +674,7 @@ import androidx.compose.runtime.mutableStateOf
 import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.LocalTextStyle
@@ -682,7 +683,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -708,11 +708,16 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.state) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     if (state.details) {
         __window_state0(title = "Load", slotContent = {
             Text(text = state.n.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -734,7 +739,11 @@ fun __window_state0(__start_visible: Boolean = true, title: String, slotContent:
     if (visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column(modifier = Modifier.safeDrawingPadding()) {
             slotContent?.invoke()
@@ -744,4 +753,4 @@ fun __window_state0(__start_visible: Boolean = true, title: String, slotContent:
 -- run/go/bubbletea --
 pass sha256:97737d6c80026eed7b6a4320b17356bb
 -- run/kotlin/android --
-pass sha256:d463b154a180b77554cdd914019149bd
+pass sha256:e6e34b0e448736b49000ff413822bdb2

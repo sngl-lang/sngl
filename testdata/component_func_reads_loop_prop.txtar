@@ -3935,6 +3935,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4139,6 +4144,7 @@ class MainScreenTest {
     @Test fun testRowsRender() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("c.shown", c.shown)
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hide")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4341,7 +4347,7 @@ pass sha256:6569d533ec75cf24627886e8f13f22c9
 -- run/go/gtk4 --
 pass sha256:769c0426240a6ebe2256dc48aae7ec96
 -- run/kotlin/android --
-pass sha256:69d05beb6f27e6a54967acb58d52afc6
+pass sha256:5c53ec7690e73454c70772f2376c9f66
 -- run/none/html --
 pass sha256:853414fe5355ff16a7d1c0cffecaa64d
 -- testrun/html/none/component_func_reads_loop_prop.sngl/main/1 --

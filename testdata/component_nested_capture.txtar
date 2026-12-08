@@ -3649,6 +3649,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3690,6 +3695,7 @@ class MainScreenTest {
     @Test fun testNestedBodyReadsAndWritesTheOwnersVar() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.seen == 2)", (c.seen == 2))
         org.junit.Assert.assertTrue("(c.count == 3)", (c.count == 3))
@@ -3815,7 +3821,7 @@ pass sha256:a23e089255b40eadfbabff4b4c7c0fa0
 -- run/go/gtk4 --
 pass sha256:a484b897f1326363a4d4b49c3a893732
 -- run/kotlin/android --
-pass sha256:7108c49734828402246d08ef4e3e1377
+pass sha256:1f796e5e321cf69dbdf6670d148c1b52
 -- run/none/html --
 pass sha256:debfc900a4527614ada84d5319d2357a
 -- testrun/html/none/component_nested_capture.sngl/main/1 --

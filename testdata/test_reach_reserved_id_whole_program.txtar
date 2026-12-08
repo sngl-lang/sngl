@@ -3606,6 +3606,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3614,7 +3619,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column {
             Button(onClick = {
@@ -3656,6 +3665,7 @@ class MainScreenTest {
     @Test fun testClose() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("close")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.closed__inst0 == 1)", (c.closed__inst0 == 1))
@@ -3664,6 +3674,7 @@ class MainScreenTest {
     @Test fun testOther() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("inc")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.n__inst0 == 1)", (c.n__inst0 == 1))
@@ -3749,6 +3760,6 @@ pass sha256:936a952bfd721b15c164fba5a56ca323
 -- run/go/gtk4 --
 pass sha256:925736a93ec5d6ab9c3d9dbbc3e5263d
 -- run/kotlin/android --
-pass sha256:b1dff55af2e4cb5541c6ed1a35299c15
+pass sha256:a796a38644c6d5432177dc73cc0820b8
 -- run/none/html --
 pass sha256:0fe247f472eac8af2cf3f6a900d2b57a

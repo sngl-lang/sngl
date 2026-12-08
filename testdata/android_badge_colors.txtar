@@ -26,6 +26,7 @@ import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Badge
@@ -254,15 +255,35 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.state) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Badge(modifier = flexed(styleModifier(Style(color = Color(r = 255.toUByte(), g = 255.toUByte(), b = 255.toUByte()), background = Color(r = 122.toUByte(), g = 199.toUByte(), b = 76.toUByte())), false), null, snglFlexShare).safeDrawingPadding(), containerColor = androidx.compose.ui.graphics.Color(red = 122, green = 199, blue = 76, alpha = 255), contentColor = androidx.compose.ui.graphics.Color(red = 255, green = 255, blue = 255, alpha = 255)) {
             Text(text = "Grass", modifier = Modifier)
@@ -349,4 +370,4 @@ val snglFlexShare: (Float) -> Modifier = { w ->
     Modifier.composed { LocalFlexShare.current?.invoke(w) ?: Modifier.fillMaxSize() }
 }
 -- run/kotlin/android --
-pass sha256:179c5ef495932641a60154c0e2bb0886
+pass sha256:454cb8c7b9021aee994c9e5b339b7349

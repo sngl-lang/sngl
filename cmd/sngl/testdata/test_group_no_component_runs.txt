@@ -86,7 +86,7 @@ func testNoComponent(t test.Test) {
     t.assert(double(2) == 4)
 }
 -- testrun/android/kotlin/built.sngl/_/1 --
-sha256:afb860af5381664e1414d7240e69253e
+sha256:dee7ca393c17b554e1921b09decad106
 {
   "results": [
     {
@@ -96,7 +96,7 @@ sha256:afb860af5381664e1414d7240e69253e
   ]
 }
 -- testrun/android/kotlin/focus.sngl/_/1 --
-sha256:afb860af5381664e1414d7240e69253e
+sha256:dee7ca393c17b554e1921b09decad106
 {
   "results": [
     {
@@ -106,7 +106,7 @@ sha256:afb860af5381664e1414d7240e69253e
   ]
 }
 -- testrun/android/kotlin/focus.sngl/panel/1 --
-sha256:305fe6ceb72a65b837d833bddbae0772
+sha256:6af44a6af818ab7bb8fef676b294e1d5
 {
   "results": [
     {

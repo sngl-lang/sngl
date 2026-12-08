@@ -362,6 +362,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -415,6 +420,7 @@ class MainScreenTest {
     @Test fun testTheReadSeesTheWrite() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if (c.on) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("pick")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -628,6 +634,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:1dafe5cf31855d6b3e77a1117131bc6e
 -- run/kotlin/android --
-pass sha256:92b26ce67b056c1d397afd6f90669770
+pass sha256:13c5c5010e519cf4a359fe46a805d79a
 -- run/none/html --
 pass sha256:ef1fcfd38cd60f13e4f0f6292991b963

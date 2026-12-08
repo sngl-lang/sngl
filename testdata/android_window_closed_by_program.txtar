@@ -30,8 +30,8 @@ import androidx.compose.runtime.mutableStateOf
 import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Button
@@ -60,11 +60,16 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.state) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
         if (!(state.shown)) {
             state.shown = true
@@ -79,7 +84,11 @@ fun MainScreen(state: MainScreenState = SnglProcess.state) {
     if (state.shown) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Button(onClick = {
             state.shown = false
@@ -89,4 +98,4 @@ fun MainScreen(state: MainScreenState = SnglProcess.state) {
     }
 }
 -- run/kotlin/android --
-pass sha256:1574a659660f8d50b5cff1da91ff422b
+pass sha256:6b79ad9fd2ab5c296efebb076f8cf9bc

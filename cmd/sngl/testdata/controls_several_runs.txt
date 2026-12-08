@@ -71,7 +71,7 @@ func testASelectInASlotChooses(t test.Test, c form) {
     t.assert(c.extra == "Yes")
 }
 -- testrun/android/kotlin/app.sngl/form/1 --
-sha256:7e84856f0da1b912d8b1c1586489df79
+sha256:31742e0e33b7154f86916eb59421641e
 {
   "results": [
     {

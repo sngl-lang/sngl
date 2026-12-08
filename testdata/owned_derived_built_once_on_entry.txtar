@@ -4719,6 +4719,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4980,6 +4985,7 @@ class MainScreenTest {
     @Test fun testBuiltOnceOnReentry() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hide")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("show")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4991,6 +4997,7 @@ class MainScreenTest {
     @Test fun testRebuiltOnAWriteWhileShown() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("bump")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.opened == 2)", (c.opened == 2))
@@ -5321,6 +5328,6 @@ pass sha256:63082f74fa534f1dcaef82df75722e15
 -- run/go/gtk4 --
 pass sha256:25009eeeaca562ef28ca436e4d4aab75
 -- run/kotlin/android --
-pass sha256:805be3461d6d0d4a8df638828a74d76e
+pass sha256:dd1c59ae2ef385be56f047dd1b56afd9
 -- run/none/html --
 pass sha256:3daf54719706951231e0de0c836f2f49

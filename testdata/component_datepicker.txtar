@@ -3559,6 +3559,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3679,6 +3684,7 @@ class MainScreenTest {
     @Test fun testDatepickerValueMutates() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         var fresh = "0001-01-01"
         composeTestRule.runOnUiThread {
@@ -3752,7 +3758,7 @@ pass sha256:7e016edb83723b14def494ccfd9417d3
 -- run/go/gtk4 --
 pass sha256:0389cf11915e51c6f21c2bcd5f997789
 -- run/kotlin/android --
-pass sha256:c641c4cde92605dfc18d9ebfd49b593e
+pass sha256:171f915c3077caecb802f99141268560
 -- run/none/html --
 pass sha256:4c54f315701fad58c9a52057649b4360
 -- testrun/html/none/component_datepicker.sngl/main/1 --

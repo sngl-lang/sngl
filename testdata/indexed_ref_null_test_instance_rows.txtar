@@ -4853,6 +4853,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -5082,6 +5087,7 @@ class MainScreenTest {
     @Test fun testInstanceCopyPerRow() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(((0 < c.rows.size) && (0 < c.rows[0].size)) && (c.rows[0][0] != c.skip))", (((0 < c.rows.size) && (0 < c.rows[0].size)) && (c.rows[0][0] != c.skip)))
         org.junit.Assert.assertTrue("!(((0 < c.rows.size) && (1 < c.rows[0].size)) && (c.rows[0][1] != c.skip))", !(((0 < c.rows.size) && (1 < c.rows[0].size)) && (c.rows[0][1] != c.skip)))
@@ -5475,6 +5481,6 @@ pass sha256:801bf97486cc23504888f80908e5398d
 -- run/go/gtk4 --
 pass sha256:4c639da39e1ec253f8fec483fe26d48f
 -- run/kotlin/android --
-pass sha256:7859d04d08969a6a708f58b680ab7ba9
+pass sha256:08193378cc62008bc884dff30bed9dce
 -- run/none/html --
 pass sha256:613a389661fc3305095e8eb57f7a9a46

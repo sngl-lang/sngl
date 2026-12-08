@@ -3994,6 +3994,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4091,6 +4096,7 @@ class MainScreenTest {
     @Test fun testWhatARowHoldsIsDestroyedFirst() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.log == \"\")", (c.log == ""))
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("drop")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4491,7 +4497,7 @@ pass sha256:cd4c6e33a54416af2cce586e553c47ab
 -- run/go/gtk4 --
 pass sha256:93f22df05f9a8011d72f98fbb73d3832
 -- run/kotlin/android --
-pass sha256:cc120e724d688e5a516737a9fb249be6
+pass sha256:2fe0b90d1ede3278647bd3c159029366
 -- run/none/html --
 pass sha256:751fe481347347021a6c3f51c4ff9a82
 -- testrun/html/none/component_instance_teardown_nested.sngl/main/1 --

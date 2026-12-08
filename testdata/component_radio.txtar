@@ -1186,6 +1186,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1226,6 +1231,7 @@ class MainScreenTest {
     @Test fun testRadioValueMutates() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.sel == \"medium\")", (c.sel == "medium"))
         composeTestRule.runOnUiThread {
@@ -1466,7 +1472,7 @@ pass sha256:0e3bc9c12717a0ce934c337c01245a9b
 -- run/go/fyne --
 pass sha256:61d16a263b8e4ca92106620f826e6633
 -- run/kotlin/android --
-pass sha256:51b695c00a6bd4149d3a1910f3482435
+pass sha256:34d2bc78dd873927a31b3e84556b0183
 -- run/none/html --
 pass sha256:2e6e7099bb667ed52d55090c46931d41
 -- testrun/html/none/component_radio.sngl/main/1 --

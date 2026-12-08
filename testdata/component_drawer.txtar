@@ -637,6 +637,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -694,6 +699,7 @@ class MainScreenTest {
     @Test fun testDrawerOpenToggles() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.open == false)", (c.open == false))
         composeTestRule.runOnUiThread {
@@ -759,7 +765,7 @@ pass sha256:17a3b627c29a5c1468a5835fad048c1b
 -- run/go/fyne --
 pass sha256:b7d983f9d3d6e98717588fd629552720
 -- run/kotlin/android --
-pass sha256:adeb857316284034abc190450172ebfa
+pass sha256:3b60e555bbfe0b1b7be33d4bc5c154f9
 -- run/none/html --
 pass sha256:9405c3a9ae0f67e51991543697312c21
 -- testrun/html/none/component_drawer.sngl/main/1 --

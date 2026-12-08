@@ -569,6 +569,7 @@ import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -601,15 +602,35 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.state) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.shown)) {
+            state.shown = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.shown) {
+        if (!(state.shown)) {
+            __closing?.finish()
+        }
+    }
     if (state.shown) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column {
             Text(text = (("closed " + state.closes.toString()) + " times"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -624,4 +645,4 @@ fun MainScreen(state: MainScreenState = SnglProcess.state) {
 -- run/go/bubbletea --
 pass sha256:9c8854ae836f6b64c7ce8470624ce81d
 -- run/kotlin/android --
-pass sha256:f6b205abc2a1c2161370b5a38146a030
+pass sha256:1a341fb563da2ad3710752c72c69f667

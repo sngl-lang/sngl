@@ -2967,6 +2967,11 @@ object SnglProcess {
         SnglSettings.init(this.context)
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3599,6 +3604,7 @@ class MainScreenTest {
     @Test fun testStartsAtTheDefaultAndWritesNothing() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.language == \"English\")", (c.language == "English"))
         org.junit.Assert.assertTrue("(c.load__string(\"language\", Store()) == null)", (c.load__string("language", Store()) == null))
@@ -3607,6 +3613,7 @@ class MainScreenTest {
     @Test fun testAChangeOutlivesARemount() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.language = "Deutsch"
@@ -3637,6 +3644,7 @@ class MainScreenTest {
     @Test fun testEachTestStartsWithNone() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.load__string(\"language\", Store()) == null)", (c.load__string("language", Store()) == null))
         org.junit.Assert.assertTrue("(c.language == \"English\")", (c.language == "English"))
@@ -3647,6 +3655,7 @@ class MainScreenTest {
         __pre["shown"] = false
         val c = MainScreenState(__pre)
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.save__int("count", 7, Store())
@@ -3665,6 +3674,7 @@ class MainScreenTest {
         __pre["shown"] = false
         val c = MainScreenState(__pre)
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.save__string("count", "seven", Store())
@@ -3681,6 +3691,7 @@ class MainScreenTest {
     @Test fun testAScopeKeepsItsOwn() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.save__string("language", "Español", Store())
@@ -4181,6 +4192,6 @@ pass sha256:92b5f946c4175b8598571fc381304111
 -- run/go/gtk4 --
 pass sha256:7e0cd2082f6feaf446ec39a0a1e6eb31
 -- run/kotlin/android --
-pass sha256:5ddca4f2b84a788b490e9c5845b2e6e3
+pass sha256:47aa5e44d0191ba52e08836a78cc23c3
 -- run/none/html --
 pass sha256:321f514b191b1aac3881f710f897b2da

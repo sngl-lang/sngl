@@ -4266,6 +4266,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4560,6 +4565,7 @@ class MainScreenTest {
     @Test fun testReachEndLoadsAPage() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         var before = c.shown
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("list")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(Float.MAX_VALUE, Float.MAX_VALUE) }; composeTestRule.waitForIdle()
@@ -4795,6 +4801,6 @@ pass sha256:2d3d61f5fa077db1f852f75c567b66a4
 -- run/go/gtk4 --
 pass sha256:4878e9c9d0d2d270d5f6265388866492
 -- run/kotlin/android --
-pass sha256:4712d797064c45b3c7dd2dd94e578400
+pass sha256:8bfa060da0c31c916b3740ce19a7703a
 -- run/none/html --
 pass sha256:deb3d4c5d744dd1a97bed61f96d57612

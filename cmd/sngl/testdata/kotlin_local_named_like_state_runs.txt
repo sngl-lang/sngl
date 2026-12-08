@@ -46,7 +46,7 @@ func testALocalIsNotThePagesVar(t test.Test, c page) {
     t.assert(c.count == 2)
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:754d48c8e515cdbfc43628ca9486d9f7
+sha256:419f1b5bf7a6879c541c2a55bd6c6f58
 {
   "results": [
     {

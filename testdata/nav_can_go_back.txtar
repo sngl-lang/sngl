@@ -4288,6 +4288,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4301,7 +4306,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         SnglAppBar(title = pages__current.title, canGoBack = (pages__entry != null && pages__nav.previousBackStackEntry != null), upTag = "main__back", onUp = {
             state.backs += 1
@@ -4475,6 +4484,7 @@ class MainScreenTest {
     @Test fun testNotAtTheStart() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("!(c.pages__nav.previousBackStackEntry != null)", !(c.pages__nav.previousBackStackEntry != null))
         org.junit.Assert.assertTrue("!(c.pages__nav.previousBackStackEntry != null)", !(c.pages__nav.previousBackStackEntry != null))
@@ -4483,6 +4493,7 @@ class MainScreenTest {
     @Test fun testAfterAGo() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toAbout")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.pages__nav.previousBackStackEntry != null)", (c.pages__nav.previousBackStackEntry != null))
@@ -4492,6 +4503,7 @@ class MainScreenTest {
     @Test fun testTheWindowsBackReturns() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toAbout")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("main__back").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4508,4 +4520,4 @@ pass sha256:841fcb8dd5b9127e0c1d0dcb903f6fdd
 -- run/go/gtk4 --
 pass sha256:87f3913ed4ef3baee44f0b9a275646b0
 -- run/kotlin/android --
-pass sha256:99cb6e95b95e62fc7815237fa6da171b
+pass sha256:fd7668f47deeef1f0cb507138820b846

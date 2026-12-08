@@ -3562,6 +3562,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3823,6 +3828,7 @@ class MainScreenTest {
     @Test fun testInputValueMutates() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.name == \"World\")", (c.name == "World"))
         composeTestRule.runOnUiThread {
@@ -3942,7 +3948,7 @@ pass sha256:82515dd34321d8cfd6d420229a58cb03
 -- run/go/gtk4 --
 pass sha256:36b15452d58ce65e51a6f477da3a20a1
 -- run/kotlin/android --
-pass sha256:68f60e14c4d1ce61788d92f1b2c5a0ca
+pass sha256:5be3898aea924050667d018d6b9735bf
 -- run/none/html --
 pass sha256:b36b6451ea44397be58d0e4655dd5493
 -- testrun/html/none/component_input.sngl/main/1 --

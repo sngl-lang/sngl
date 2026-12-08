@@ -52,7 +52,7 @@ func testAComponentOptionTakesTheProduct(t test.Test, c main) {
     t.assert(c.total == 21)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:66b7536a779c93868034f429d3546220
+sha256:82cdff23f7ec8e784fc54dd608b450a4
 {
   "results": [
     {

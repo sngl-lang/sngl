@@ -4730,6 +4730,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4738,7 +4743,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column {
             CompositionLocalProvider(LocalFlexShare provides { w: Float -> Modifier.weight(w).fillMaxWidth() }) {
@@ -5049,6 +5058,7 @@ class MainScreenTest {
     @Test fun testReachEndSidewaysLoadsAPage() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         var before = c.shown__inst0
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("list")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(Float.MAX_VALUE, Float.MAX_VALUE) }; composeTestRule.waitForIdle()
@@ -5058,6 +5068,7 @@ class MainScreenTest {
     @Test fun testReachEndEitherWayLoadsAPage() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         var before = c.shown__inst1
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("cells")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(Float.MAX_VALUE, Float.MAX_VALUE) }; composeTestRule.waitForIdle()
@@ -5408,6 +5419,6 @@ pass sha256:34c513962438d82152e8e7edd44d8107
 -- run/go/gtk4 --
 pass sha256:3215585c75d491de13d00ea3713266c8
 -- run/kotlin/android --
-pass sha256:68faaa3d1c42d508a7f37bf8909fcf49
+pass sha256:f40f3364bf2f0fbd206915e899319ffa
 -- run/none/html --
 pass sha256:21d14e8ae3d931fc88e535c0cfe60ffc

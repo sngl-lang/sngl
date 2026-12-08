@@ -3582,6 +3582,7 @@ import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.text.buildAnnotatedString
@@ -3615,15 +3616,35 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.state) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Text(text = buildAnnotatedString {
             withStyle(SpanStyle(fontFamily = FontFamily.Monospace)) {
@@ -3674,6 +3695,6 @@ pass sha256:8df2aca5ebe62b7e37c2e2f57bf5eebe
 -- run/go/gtk4 --
 pass sha256:714f1bace3fc39b51905ea78593937b7
 -- run/kotlin/android --
-pass sha256:61a4ba5450d9d6277b38b2f8ad6648ec
+pass sha256:c2f07669c836ca91ff6c26c5aef1ae63
 -- run/none/html --
 pass sha256:c1eb89b2beb06ae7bd1a87647a2ffd85

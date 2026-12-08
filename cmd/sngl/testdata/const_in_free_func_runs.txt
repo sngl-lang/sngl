@@ -48,7 +48,7 @@ func testRanks(t test.Test, c main) {
     t.assert(rank("kiwi") == 3)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:54ac1b9f219948576d77a3750712a6de
+sha256:fedb6b2d2cb6f8a4f4793ced207be99f
 {
   "results": [
     {

@@ -87,6 +87,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -274,6 +279,7 @@ class MainScreenTest {
     @Test fun testClickBelowTheScreen() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("b") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "29"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.log == \"29\")", (c.log == "29"))
@@ -281,4 +287,4 @@ class MainScreenTest {
 
 }
 -- run/kotlin/android --
-pass sha256:7275236c77a1199e5cd09840d299fd3a
+pass sha256:2cbc6a9061ec5180b9d1f535a40e2f29

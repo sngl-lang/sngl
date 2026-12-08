@@ -5369,6 +5369,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -5377,7 +5382,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column {
             DisposableEffect(Unit) {
@@ -5954,6 +5963,7 @@ class MainScreenTest {
     @Test fun testFunctions() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(written__Kind(Kind.HARDCOVER) == \"\\\"hard-cover\\\"\")", (written__Kind(Kind.HARDCOVER) == "\"hard-cover\""))
         org.junit.Assert.assertTrue("(twice__Book(Book(id = 1, kind = Kind.PAPERBACK)) == \"{\\\"id\\\":1,\\\"kind\\\":\\\"paperback\\\"}{\\\"id\\\":1,\\\"kind\\\":\\\"paperback\\\"}\")", (twice__Book(Book(id = 1, kind = Kind.PAPERBACK)) == "{\"id\":1,\"kind\":\"paperback\"}{\"id\":1,\"kind\":\"paperback\"}"))
@@ -5964,6 +5974,7 @@ class MainScreenTest {
     @Test fun testSpliced() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.book__inst0.id == 7)", (c.book__inst0.id == 7))
         org.junit.Assert.assertTrue("(c.book__inst0.kind == Kind.HARDCOVER)", (c.book__inst0.kind == Kind.HARDCOVER))
@@ -5973,6 +5984,7 @@ class MainScreenTest {
     @Test fun testUnderIf() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.n__inst0 == 4)", (c.n__inst0 == 4))
     }
@@ -6573,6 +6585,6 @@ pass sha256:0d3a2894ade2e8497e4b266e143564c5
 -- run/go/gtk4 --
 pass sha256:48b1ab0a2b552a47065c61e7d3ead3e5
 -- run/kotlin/android --
-pass sha256:05083cdb72676467fa8152ab6584eac6
+pass sha256:af08bf86781f895d0356056bdca15dda
 -- run/none/html --
 pass sha256:b237bb46dd8c8516d2c87dac57beb396

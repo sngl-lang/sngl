@@ -3527,6 +3527,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3572,6 +3577,7 @@ class MainScreenTest {
     @Test fun testIndexWritesReachTheMap() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("put")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.counts.getOrDefault(\"a\", 0) == 7)", (c.counts.getOrDefault("a", 0) == 7))
@@ -3659,7 +3665,7 @@ pass sha256:955d5f240e029f16516e5c59a41a5cd9
 -- run/go/gtk4 --
 pass sha256:2cd99f3b57bf90fa99accdf0c3871534
 -- run/kotlin/android --
-pass sha256:750660cd175f1be3dd82dc12452da317
+pass sha256:b3361f2d2b6ead89a7820ae615f586d7
 -- run/none/html --
 pass sha256:6c759131e81a77412376dc948615b980
 -- testrun/html/none/component_map_index_write.sngl/main/1 --

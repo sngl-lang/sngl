@@ -1607,6 +1607,7 @@ import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
@@ -1699,15 +1700,35 @@ object SnglProcess {
         SnglAssets.init(this.context)
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.state) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Canvas(modifier = Modifier.fillMaxWidth().aspectRatio(200f / 100f)) {
             scale(scale = minOf(size.width / 200f, size.height / 100f), pivot = Offset.Zero) {
@@ -1942,6 +1963,6 @@ pass sha256:0f874bb962af7627824e164d8ce409c5
 -- run/go/gtk4 --
 pass sha256:fd9c06ee09d813c740e64f3449399200
 -- run/kotlin/android --
-pass sha256:d0d3c6689209ab30749e0e2eb0de0ff7
+pass sha256:2244e5b99aa0c82124e366bac3a1c183
 -- run/none/html --
 pass sha256:1601fc51450b1792904af56ede50ba7e

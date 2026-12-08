@@ -4113,6 +4113,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4121,7 +4126,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         SnglAppBar(title = "Sizes", canGoBack = false, upTag = "main__back", onUp = {
         }, icon = null, actions = {
@@ -4293,6 +4302,7 @@ class MainScreenTest {
     @Test fun testPickingAnEntryChecksIt() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(\"Medium\" == c.size)", ("Medium" == c.size))
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("main__menu") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4304,6 +4314,7 @@ class MainScreenTest {
     @Test fun testAnEntryRunsItsHandler() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("main__menu") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("main__menu__children") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0/0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4313,6 +4324,7 @@ class MainScreenTest {
     @Test fun testADisabledEntryIsShownAndNotPicked() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("true", true)
     }
@@ -4473,6 +4485,6 @@ pass sha256:4d9bd36ac571f000505018e382023df3
 -- run/go/gtk4 --
 pass sha256:1bbba272cabf6e05ae6390113498afa1
 -- run/kotlin/android --
-pass sha256:5846104e8ddbecad25f44821f5f31b5a
+pass sha256:9e533cf5968b8311bc1c9f7e161c3026
 -- run/none/html --
 pass sha256:44803f002c23b68c37eff8957328156e

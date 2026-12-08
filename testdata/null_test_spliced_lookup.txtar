@@ -364,6 +364,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -417,6 +422,7 @@ class MainScreenTest {
     @Test fun testANullHabitatAsksNothing() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("((if ((c.about.habitat != null)) c.about.habitat!!.name else \"Unknown\") == \"Unknown\")", ((if ((c.about.habitat != null)) c.about.habitat!!.name else "Unknown") == "Unknown"))
         org.junit.Assert.assertTrue("(c.asked.size == 0)", (c.asked.size == 0))
@@ -550,6 +556,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:5cffa044cc79771cf2cfa33d43b73a18
 -- run/kotlin/android --
-pass sha256:dc230dd17e9d9a4aed317b1fc169605f
+pass sha256:63672d2be07dc9a54782e2bcec17c86c
 -- run/none/html --
 pass sha256:8a75f3004c1161fc018222578998149d

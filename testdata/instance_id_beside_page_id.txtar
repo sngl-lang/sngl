@@ -4296,6 +4296,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4498,6 +4503,7 @@ class MainScreenTest {
     @Test fun testThePageKeepsItsNode() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.outer == \"outer\")", (c.outer == "outer"))
         composeTestRule.runOnUiThread {
@@ -4787,6 +4793,6 @@ pass sha256:dd4f06caf9fd38bd939f9b77c385074b
 -- run/go/gtk4 --
 pass sha256:18e1ed987460da3285426e328c3c4394
 -- run/kotlin/android --
-pass sha256:e3636115fc93c7b05d3ea790eb77664b
+pass sha256:1a1f50f13f0c39dd44e17022774cc74e
 -- run/none/html --
 pass sha256:2898b776c96e9d2572386d5655a923a3

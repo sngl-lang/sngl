@@ -3541,6 +3541,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3549,7 +3554,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Text(text = "p", modifier = Modifier.testTag("t"), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -3706,6 +3715,7 @@ class MainScreenTest {
     @Test fun testProp() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("true", true)
         org.junit.Assert.assertTrue("true", true)
@@ -3714,6 +3724,7 @@ class MainScreenTest {
     @Test fun testDlg() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("close")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.n__inst0 == 1)", (c.n__inst0 == 1))
@@ -3790,6 +3801,6 @@ pass sha256:8e7e92e01086db7223fba8eef56d139a
 -- run/go/gtk4 --
 pass sha256:edcc31ea5f4baf3b939ea2166becf5be
 -- run/kotlin/android --
-pass sha256:ffed1c5af0314f5c67ab0babc6aa25f0
+pass sha256:f797307c26c5b942bab3dbbf1df300ce
 -- run/none/html --
 pass sha256:b7d6151ae812256ad83ae016376fc5c9

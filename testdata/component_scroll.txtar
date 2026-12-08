@@ -3729,6 +3729,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -3962,6 +3967,7 @@ class MainScreenTest {
     @Test fun testAControlInsideAScrollIsPressed() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.taps == 0)", (c.taps == 0))
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("tap")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4081,7 +4087,7 @@ pass sha256:4a409d09e48f6d87f2f29a2d0722b84d
 -- run/go/gtk4 --
 pass sha256:5b14fb4252fd44f757e4955c32f9f32e
 -- run/kotlin/android --
-pass sha256:1abe03a857b9efa8239ce84364b41af7
+pass sha256:dc8aad752757886076bff7c190ca697c
 -- run/none/html --
 pass sha256:e088cf16a3a9332dff8eca4f5b2175a7
 -- testrun/html/none/component_scroll.sngl/main/1 --

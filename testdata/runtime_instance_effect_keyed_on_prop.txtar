@@ -4346,6 +4346,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -4568,6 +4573,7 @@ class MainScreenTest {
     @Test fun testRemount() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.log == \"ax \")", (c.log == "ax "))
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("bump")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4827,6 +4833,6 @@ pass sha256:ac531b88ec3f3df569af18b6dfa44464
 -- run/go/gtk4 --
 pass sha256:32dd5d1c77fa8e605b5c94e2b7e2c6cc
 -- run/kotlin/android --
-pass sha256:00cf3f3a363bb78a55d785750ba83c84
+pass sha256:5cfc07b193efa9029456dada4f3590b1
 -- run/none/html --
 pass sha256:7d429f28c71c16f5a3d4b6abb53be621

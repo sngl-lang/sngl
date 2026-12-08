@@ -5557,6 +5557,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -5565,7 +5570,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Column {
             Text(text = "left-handed", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -5704,6 +5713,7 @@ class MainScreenTest {
     @Test fun testHeadless() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("true", true)
         org.junit.Assert.assertTrue("true", true)
@@ -5713,6 +5723,7 @@ class MainScreenTest {
     @Test fun testBreak() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("true", true)
         org.junit.Assert.assertTrue("true", true)
@@ -5721,6 +5732,7 @@ class MainScreenTest {
     @Test fun testOption() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("true", true)
         org.junit.Assert.assertTrue("true", true)
@@ -5733,6 +5745,7 @@ class MainScreenTest {
     @Test fun testComponent() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.axis__inst0 == \"vertical\")", (c.axis__inst0 == "vertical"))
         org.junit.Assert.assertTrue("(c.maybe__inst0 == null)", (c.maybe__inst0 == null))
@@ -5748,6 +5761,7 @@ class MainScreenTest {
     @Test fun testDial() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"north\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"north\"))", (composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("north")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("north")))
         org.junit.Assert.assertTrue("!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"back\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"back\"))", !(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("back")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("back")))
@@ -6119,6 +6133,6 @@ pass sha256:3b48f9cedda2067a2ec3c3cb61f15565
 -- run/go/gtk4 --
 pass sha256:966304839378b44930501fbe08524e52
 -- run/kotlin/android --
-pass sha256:850e2c3f6d809733a73ba9985f9eba7b
+pass sha256:d9bacc7a1afd374aa78218a8ada1f829
 -- run/none/html --
 pass sha256:a3db614392569d656c16e391061950e0

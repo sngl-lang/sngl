@@ -562,6 +562,11 @@ object SnglProcess {
         this.context = context.applicationContext
         state = MainScreenState()
     }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -570,7 +575,11 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            __activity?.moveTaskToBack(true)
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
+            }
         }
         Text(text = "5", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
     }
@@ -599,6 +608,7 @@ class MainScreenTest {
     @Test fun testParse() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("true", true)
         org.junit.Assert.assertTrue("true", true)
@@ -670,6 +680,6 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:9d4d29f806f7a77787185ed0249aef4a
 -- run/kotlin/android --
-pass sha256:b15117d49bfc49ccc772e2a7884546ef
+pass sha256:a76e72b82b77c0790631a85a8ec0788a
 -- run/none/html --
 pass sha256:59d7c62f732b8e023b0fea4a13097a90
