@@ -510,10 +510,6 @@ func (f *formatter) fieldWidths(body []ast.StructBodyItem) []int {
 	return out
 }
 
-func (f *formatter) writeStructBodyItem(item ast.StructBodyItem) {
-	f.writeStructBodyItemPadded(item, 0)
-}
-
 func (f *formatter) writeStructBodyItemPadded(item ast.StructBodyItem, width int) {
 	if a, ok := item.(ast.Attributed); ok {
 		f.writeAttrs(a.MacroAttrs())

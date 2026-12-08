@@ -896,8 +896,7 @@ func (gc *GoIRContext) MutTargetField(n *ir.Select) string {
 // receiver, which is the name the platform declared it with.
 //
 // A platform declares Model fields verbatim -- a node id, a slot, a canvas
-// context -- which is what codegen.ModelFieldRef means by `m.<name>`, and what
-// an element-ref Ident already renders. ExportName here spelled the same field
+// context -- which is what an element-ref Ident already renders. ExportName here spelled the same field
 // two different ways depending on which path reached it: read through Select,
 // written through MutTargetField. It went unnoticed because ExportName is the
 // identity on the synthesized ids (`__n1`), and broke on the first `#id` a

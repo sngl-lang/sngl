@@ -16,8 +16,7 @@ import (
 //
 // It is a no-op when already inside cage (e.g. under `go tool verify`, or the
 // re-exec'd child) and when cage is absent or cannot start here. In those
-// cases the process continues un-wrapped and GUI tests skip themselves via
-// GUIRenderSkipReason.
+// cases the process continues un-wrapped.
 //
 // When it does re-exec, it runs the child to completion and exits with the
 // child's status — it does not return.
@@ -49,15 +48,6 @@ func MaybeReexecUnderCage() {
 		os.Exit(1)
 	}
 	os.Exit(0)
-}
-
-// GUIRenderSkipReason returns a non-empty skip reason when a test that presents
-// real windows must not run in the current environment.
-func GUIRenderSkipReason() string {
-	if shortMode() {
-		return "GUI test skipped in -short mode"
-	}
-	return headless.SkipReason()
 }
 
 // shortMode reports whether -test.short was requested. TestMain runs before

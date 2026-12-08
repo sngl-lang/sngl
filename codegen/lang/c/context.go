@@ -768,11 +768,6 @@ func (c *Context) platform() string {
 	return c.Ctx.Platform
 }
 
-// funcName is fn as the program declares it in C: a method of a type its
-// receiver's name and its own.
-// FuncName is what the file calls fn.
-func FuncName(fn *ir.Func) string { return funcName(fn) }
-
 func funcName(fn *ir.Func) string {
 	if fn.IsMethod() {
 		name := Method(fn.RecvName(), fn.Name)

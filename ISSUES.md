@@ -220,32 +220,6 @@ A program says what it builds with roots: `ui.app`, or artifacts (`go.main`,
 - Scripts in `cmd/sngl/testdata` that test compilation rather than the CLI
   belong in `testdata/`.
 
-## Unreachable Go
-
-`go run golang.org/x/tools/cmd/deadcode@latest -test ./cmd/... ./internal/... ./codegen/... ./ir/... ./lib/... ./docs/... .`
-reports 732 functions no `main` or test reaches (2026-12-07, linux/amd64).
-Most are not dead:
-
-- **Called by generated code, which the tool cannot see** (669): the gtk4 cgo
-  wrappers (`lib/platform/gtk4/cgo`, 485) and the runtimes under `pkg/go`
-  (`tui` 110, `i18n`, `fynelayout`, `snglgrpc`, `sngljson`, `cbind`, …).
-- **Called from SNGL through a `go:` import or built for another target**:
-  `docs` and `docs/lookup` (the website and the doc browser evaluate them),
-  `internal/playground` (`GOOS=js`), and the public API in `sngl.go`
-  (`FormatTo`, `FormatExpr`, `FormatType`).
-
-Worth reading one by one, about 30: `cmd/sngl` `moveFile`; `codegen`
-`GeneratedInputs`, `ModelFieldRef`; `codegen/lang/c` `FuncName`;
-`codegen/lang/kotlin` `KtIRContext.pkg`; bubbletea's `loopVarUsed` and its
-`internal/asynchook`; fyne's `windowPascal`, `windowBuildFunc`, `listElems`;
-`codegen/scheme/golang`'s `TypeMapper`; `checker.componentOfIdent`;
-`internal/docsite` `Highlight`, `HighlightSNGL`; `internal/interp`
-`VarKey.String`, `restOf`, `SetComponentVar`; `lspcore.AnalyzePackage`;
-`internal/optimize` `walkAllExprs`, `cloneStmt`;
-`formatter.writeStructBodyItem`; `testutil.GUIRenderSkipReason`; `ir.Own`.
-Adding `deadcode` as a `go tool` and a list of the reached-from-elsewhere
-packages would let `verify` hold the count.
-
 ## Left over from the Style series
 
 - Every lowering pass before LibFuncs never sees a library helper's body:

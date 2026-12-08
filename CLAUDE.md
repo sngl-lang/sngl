@@ -108,6 +108,11 @@ purely mechanical reasons — `go fix` rewriting a loop, `mdox fmt` reformatting
 paragraph — because neither is visible until CI says so. It checks staged files
 only and takes about a second. Install it with `git config core.hooksPath githooks`; `git commit --no-verify` skips it.
 
+`verify` runs `go tool deadcode -test` and fails on a function nothing reaches.
+Delete it, or, when generated code, a `go:` import or another `GOOS` calls it,
+name the package or the function in `internal/cmd/verify/deadcode.go` with how.
+CI skips the step (it needs about 5GB), so run `verify` locally before pushing.
+
 `mdox fmt --check` covers every markdown file `verify` finds, a scratch note at
 the repository root included, so run `go tool mdox fmt --soft-wraps <file>` on
 one before committing it.

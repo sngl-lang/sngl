@@ -1,8 +1,6 @@
 package optimize
 
 import (
-	"fmt"
-
 	"duckfam.us/sngl/ir"
 )
 
@@ -96,67 +94,4 @@ func findLoopVar(pkg *ir.Package, fs *ir.For, name string) *ir.LoopVar {
 		return nil
 	})
 	return found
-}
-
-func walkAllExprs(e ir.Expr, visit func(ir.Expr)) {
-	if e == nil {
-		return
-	}
-	visit(e)
-	switch x := e.(type) {
-	case *ir.Binary:
-		walkAllExprs(x.Left, visit)
-		walkAllExprs(x.Right, visit)
-	case *ir.Unary:
-		walkAllExprs(x.Operand, visit)
-	case *ir.Ternary:
-		walkAllExprs(x.Cond, visit)
-		walkAllExprs(x.Then, visit)
-		walkAllExprs(x.Else, visit)
-	case *ir.MatchExpr:
-		walkAllExprs(x.Subject, visit)
-		for _, arm := range x.Arms {
-			for _, p := range arm.Patterns {
-				walkAllExprs(p, visit)
-			}
-			walkAllExprs(arm.Value, visit)
-		}
-	case *ir.Call:
-		walkAllExprs(x.Receiver, visit)
-		for _, a := range x.Args {
-			walkAllExprs(a.Value, visit)
-		}
-	case *ir.Conversion:
-		walkAllExprs(x.Operand, visit)
-	case *ir.CConvert:
-		walkAllExprs(x.Operand, visit)
-	case *ir.Select:
-		walkAllExprs(x.Operand, visit)
-	case *ir.Index:
-		walkAllExprs(x.Operand, visit)
-		walkAllExprs(x.Idx, visit)
-	case *ir.ListLit:
-		for _, el := range x.Elems {
-			walkAllExprs(el, visit)
-		}
-	case *ir.StructLit:
-		for _, f := range x.Fields {
-			walkAllExprs(f.Value, visit)
-		}
-	case *ir.MapLitIR:
-		for _, kv := range x.Entries {
-			walkAllExprs(kv.Key, visit)
-			walkAllExprs(kv.Value, visit)
-		}
-	case *ir.Spread:
-		walkAllExprs(x.Operand, visit)
-	case *ir.Lambda, *ir.Closure:
-		// Lambda/closure bodies are opaque to this walker; for-loop
-		// expansion only inspects expressions at the lexical scope of
-		// the for body, not inside nested lambda bodies.
-	case *ir.Literal, *ir.Ident, *ir.ContextRead, *ir.SlotEmpty:
-		// No subexpressions.
-	default:
-		panic(fmt.Sprintf("walkAllExprs: unhandled expr %T", x))
-	}
 }

@@ -141,8 +141,7 @@ func newFyneTranslator(gc *golang.GoIRContext, specs map[string]*fyneSpec, field
 // fieldRef is a `<recv>.<name>` selector against the struct this emission's
 // scope dispatches through -- the Model in a Model method, the instance record
 // inside a component's ctor. Every node field a translator writes goes through
-// here rather than codegen.ModelFieldRef, which names the Model and only the
-// Model.
+// here.
 func (t *fyneTranslator) fieldRef(name string) ir.Expr {
 	return codegen.RecvFieldRef(t.gc.NodeRecvRef(name), name, t.fieldType(name))
 }
