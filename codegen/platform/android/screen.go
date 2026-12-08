@@ -92,21 +92,16 @@ func parenthesized(args string) string {
 }
 
 // renderScreen draws the window's content while it is visible, and answers
-// the system back at the root as the window's close: `onBack` runs -- the
-// override reports `visible = false` before the window's own `@closed` -- and
-// the activity finishes when the window is off screen after it. A hidden
-// window is not drawn, so its BackHandler is gone and the back finishes the
-// activity as it would with nothing to close. A window with a `@key` handler
-// hears, while it is drawn, each key before anything in it does (keys.kt's
-// SnglWindowKeys), an Escape it leaves going to the system's back while it
-// can go back.
+// the system back at the root by sending the app to the background, as
+// Android 12 and later do for a launcher activity: the window stays open and
+// its `@closed` does not run, since the application -- the process -- goes on,
+// and reopening the app shows what was there. The program closes the window;
+// a hidden one is not drawn, so its BackHandler is gone and the back finishes
+// the activity as it would with nothing to show. A window with a `@key`
+// handler hears, while it is drawn, each key before anything in it does
+// (keys.kt's SnglWindowKeys), an Escape it leaves going to the system's back
+// while it can go back.
 func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
-	var body []string
-	if lam, ok := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "onBack").(*ir.Lambda); ok && lam.Func != nil {
-		for _, stmt := range lam.Func.Block {
-			body = append(body, cc.kc.EvalStmt(stmt)...)
-		}
-	}
 	gated := false
 	if v := cc.screen.Visible(cc.kc.Ctx.Pkg); v != nil {
 		cc.line("if (%s) {", cc.kc.EvalExpr(v))
@@ -115,16 +110,7 @@ func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 	}
 	cc.line("val __activity = %s.current as? %s", cc.kc.Name(ktLocalContext), cc.kc.Name("android.app.Activity"))
 	cc.line("%s {", cc.kc.Name("androidx.activity.compose.BackHandler"))
-	for _, l := range body {
-		cc.line("    %s", l)
-	}
-	if shown := cc.screen.Shown(cc.kc.Ctx.Pkg, cc.kc.EvalExpr); shown != "" {
-		cc.line("    if (!(%s)) {", shown)
-		cc.line("        __activity?.finish()")
-		cc.line("    }")
-	} else {
-		cc.line("    __activity?.finish()")
-	}
+	cc.line("    __activity?.moveTaskToBack(true)")
 	cc.line("}")
 	if screenHearsKeys(cc.kc.Ctx.Pkg, n) {
 		lam := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "onKey").(*ir.Lambda)

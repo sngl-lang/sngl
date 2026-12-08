@@ -409,14 +409,20 @@ under a reactive `if` lands, the implicit-state wrapper being a `remember`ing
 composable there. A second window is refused at the second, one in the other
 branch of an `if` and one under a `for` included; both targets used to take
 `wins[0]` and drop the rest without a word
-(`cmd/sngl/testdata/window_second_refused.txt`). The close is the host's:
-ctrl+c on bubbletea, the system back on android (a `BackHandler` inside the
-Screen). It runs the Screen's `@closed`, which the override answers with
+(`cmd/sngl/testdata/window_second_refused.txt`). On bubbletea the close is
+ctrl+c: it runs the Screen's `@closed`, which the override answers with
 `visible = false` and then the window's own handler, and the program quits
-(`tea.Quit`, `Activity.finish`) when the conditions say the window is off
-screen after it (`Screen.Shown`: the conditions and the Screen's own
-`visible`) -- on android the innermost body's, which is the scope a runtime
-instance's composable can evaluate. `testdata/window_screen.txtar` and
+(`tea.Quit`) when the conditions say the window is off screen after it
+(`Screen.Shown`: the conditions and the Screen's own `visible`). On android
+the system back at the root closes nothing: android's application is the
+process, whose state outlives the activity, so the back sends the app to the
+background (`moveTaskToBack`, as Android 12 and later do for a launcher
+activity) and reopening it shows what was there
+(`testdata/android_back_last_screen.txtar`). Closing the window was the
+default once, and with the state the process's, the `visible = false` it
+wrote outlived the activity and reopened the app onto nothing. The program
+closes the window; a hidden one draws no `BackHandler`, so the back finishes
+the activity. `testdata/window_screen.txtar` and
 `window_under_if_screen.txtar` are the code, and
 `codegen/platform/bubbletea/window_close_run_test.go` drives ctrl+c through
 Update and ticks a hidden window's timer. The fixture harnesses compile every

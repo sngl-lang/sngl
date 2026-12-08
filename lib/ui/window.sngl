@@ -33,7 +33,10 @@ component surface build.family
 // other window is a `<dialog>` in it, shown and hidden as a desktop window is.
 // It is a two-way prop: a window manager's close is the host reporting
 // `visible = false`, the way a checkbox reports a click, and `@closed` fires
-// after it. On bubbletea the close is ctrl+c, and on android the system back.
+// after it. On bubbletea the close is ctrl+c. Android tells of no close
+// either: its application is the process, which outlives the window's
+// activity, so the system back sends the app to the background and the window
+// stays open.
 // So `:visible=shown` writes `shown` back, and a window nothing binds keeps the
 // value in a cell of its own, which `open` and `close` below write. What the
 // tree says decides what exists: a window under `if details` whose `@closed`
