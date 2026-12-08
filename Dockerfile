@@ -1,4 +1,4 @@
-FROM golang:1.27-bookworm
+FROM golang:1.27-trixie
 
 # Everything a golden can be regenerated with.
 #
@@ -42,7 +42,7 @@ FROM golang:1.27-bookworm
 #                 request; gtk4's runtime links it, its cgo included.
 #   libicu-dev    the C target's translations (icu-i18n).
 RUN dpkg --add-architecture i386 && apt-get update && apt-get install -y --no-install-recommends \
-        clang libclang-rt-14-dev \
+        clang libclang-rt-19-dev \
         gcc-mingw-w64-x86-64 gcc-mingw-w64-i686 \
         wine wine64 wine32:i386 \
         chromium fonts-liberation fonts-noto-color-emoji \
