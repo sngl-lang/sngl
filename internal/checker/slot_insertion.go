@@ -21,13 +21,15 @@ import (
 // A signature has no insertion to hold, so the rule is asked of a body only.
 // A library declaration's own `{}` is the same: its render is a platform's
 // primitive or override, which is asked instead, and so is a declaration the
-// compiler or an emitter renders from its marks. A `const` slot holds
+// compiler or an emitter renders from its marks. So is an artifact
+// (`go.main`): a build renders its host's content, never its body, which
+// holds the commands `sngl run` and `sngl build` run. A `const` slot holds
 // build-time data, which nothing renders.
 func (c *checker) checkSlotInsertions(comp *ir.Component) {
 	if comp.AST == nil || !comp.AST.Body.IsDefined() {
 		return
 	}
-	if comp.Builtin != ir.BuiltinNone || comp.Intrinsic != "" || comp.Wildcard != "" {
+	if comp.Builtin != ir.BuiltinNone || comp.Intrinsic != "" || comp.Wildcard != "" || ir.ArtifactTarget(comp) != "" {
 		return
 	}
 	if comp.PkgPath() != "" && len(comp.AST.Body.Stmts) == 0 && !c.overrideAt.IsSet() {

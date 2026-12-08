@@ -14,7 +14,7 @@ import gen "sngl:x/gen"
 //
 // Its `#id` is the name `--target` builds it by.
 #[gen.name("android", language="kotlin")]
-component app(
+const component app(
     // Display name for the app.
     const name          string,
     // Path to a launcher icon (SVG or PNG), relative to the project dir.
@@ -40,7 +40,14 @@ component app(
     // Override the Gradle distribution version.
     const gradleVersion string,
     surfaces            ...component ui.surface,
-) root {}
+) root {
+    gen.run(@run(dir, args) {
+        install(dir)
+    })
+    gen.build(@build(dir, out) {
+        buildApk(dir, out)
+    })
+}
 
 // The generic root on android: the application, showing one window. Its `id`
 // is the package.
@@ -117,14 +124,7 @@ component platform(
         "context",
         "slotContent",
     ],
-) build.platform {
-    gen.run(@run(dir, args) {
-        install(dir)
-    })
-    gen.build(@build(dir, out) {
-        buildApk(dir, out)
-    })
-}
+) build.platform
 
 // Builds the project in dir into a debug APK at out. The options are the
 // node's, as the build had them.

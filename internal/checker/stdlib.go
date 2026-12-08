@@ -1029,9 +1029,9 @@ func (c *checker) mergeTargetExtensions(pkgName string) {
 
 // addNodeOverride records a target package's override of its own
 // build-directive node for a target of the other tier --
-// `component platform[static.language](listen) { gen.run(…) }` in html -- which
-// is the node's body when building for that pair, so the command it holds wins
-// over the node's own and the other target's (build.findCommand).
+// `component platform[static.language](listen) { … }` -- which is the node's
+// body when building for that pair. No library package writes one since a
+// command became its artifact's (build.findCommand); see ISSUES.md.
 //
 // The target it names is another package's, which the merge's scope does not
 // hold: it is reached through the document's own import of it.

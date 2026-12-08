@@ -150,14 +150,14 @@ type platformProbe struct {
 	eval func(codegen.PlatformGenerator) string
 }
 
-// hasCommand is whether the platform, built with its first language, holds a
-// command of the given kind: its own node's, or its language's.
+// hasCommand is whether the platform, built with its first language, has a
+// command of the given kind: one of its own artifacts', or its language's.
 func hasCommand(p codegen.PlatformGenerator, kind ir.BuiltinKind) bool {
 	langs := p.SupportedLangs()
 	if len(langs) == 0 {
 		return false
 	}
-	return build.HasCommand(build.Target{Platform: p.PlatformIdentifier(), Lang: langs[0]}, kind)
+	return build.CanCommand(p.PlatformIdentifier(), langs[0], kind)
 }
 
 func check(ok bool) string {

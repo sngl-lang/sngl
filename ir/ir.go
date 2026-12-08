@@ -1878,6 +1878,12 @@ type Output struct {
 	// build, whose body is that content. A `ui.app`'s has no Host.
 	Node *NodeInst `json:"-"`
 	Host *NodeInst `json:"-"`
+	// Artifact is the artifact's declaration -- `go.main`, `html.site` --
+	// whose body holds the commands `sngl run` and `sngl build` run
+	// (`gen.run`, `gen.build`). A `ui.app`'s is the one its platform's
+	// override writes, and nil where the override writes none: the
+	// interpreter's.
+	Artifact *Component `json:"-"`
 	// Library says the artifact is `#[gen.name(…, library=true)]`: a build
 	// of it has no entry.
 	Library bool `json:",omitempty"`

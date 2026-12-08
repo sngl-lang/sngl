@@ -184,6 +184,12 @@ A program says what it builds with roots: `ui.app`, or artifacts (`go.main`,
   the platform's, and an artifact's props repeat the ones it lets a program
   write. The schema should be the artifact's and the host's own props, and the
   nodes then hold only capabilities and the identity.
+- **A target node's override for the other tier has no reader.**
+  `component platform[static.language](listen) { … }` (`addNodeOverride`)
+  existed so html could serve a static site's directory; that command is
+  `html.site`'s now, as every command is its artifact's, and no library
+  package writes one. It can be removed from the language, or kept for what
+  a node's body may come to hold.
 - **`ui.app`.** `menu` is not forwarded: a slot of `menuItem` data cannot be
   handed on to another component's slot. `id` reaches android's `package` only,
   and `color` is android's hex string, not a `color`. Its content cannot hold

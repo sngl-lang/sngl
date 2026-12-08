@@ -81,7 +81,7 @@ enum Optimization {
 //
 // Its `#id` is the name `--target` builds it by.
 #[gen.name("c")]
-component main(
+const component main(
     // Display name for the app, and the binary's own.
     const name        string,
     // Path to a launcher icon (SVG or PNG), relative to the project dir.
@@ -99,7 +99,21 @@ component main(
     // How hard the compiler optimizes.
     const optimize    Optimization = gen.release() ? Optimization.o2 : Optimization.o0,
     programs          ...component build.program,
-) root {}
+) root {
+    gen.run(@run(dir, args) {
+        var cmd = launch(buildProgram(dir, dir + "/app", cc, std, optimize))
+        for var a = args {
+            cmd.push(a)
+        }
+        var code = gen.shell(cmd=cmd, dir=dir)
+        if code != 0 {
+            error.raise("exit status {code}", "exit")
+        }
+    })
+    gen.build(@build(dir, out) {
+        buildProgram(dir, out, cc, std, optimize)
+    })
+}
 
 // C's options and capabilities: the node a build written in C reads its
 // options from. Its props are the build options every C target accepts.
@@ -136,21 +150,7 @@ component language(
     // keywords and the macros its headers define.
     const reservedWords list[string] = [...keywords, ...macros],
     const platforms     ...component build.platform,
-) build.language {
-    gen.run(@run(dir, args) {
-        var cmd = launch(buildProgram(dir, dir + "/app", cc, std, optimize))
-        for var a = args {
-            cmd.push(a)
-        }
-        var code = gen.shell(cmd=cmd, dir=dir)
-        if code != 0 {
-            error.raise("exit status {code}", "exit")
-        }
-    })
-    gen.build(@build(dir, out) {
-        buildProgram(dir, out, cc, std, optimize)
-    })
-}
+) build.language
 
 // Compiles the program the build wrote to dir into the executable out with
 // cc under std at the optimize level, and returns its path: every .c file

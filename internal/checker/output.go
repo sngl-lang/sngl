@@ -269,6 +269,7 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 			Options:  outputOptions([]*ir.Component{langComp, platComp}, nodes...),
 			Node:     node,
 			Host:     host,
+			Artifact: comp,
 			Library:  comp.Gen.Library,
 		}
 		for i := range host.Handlers {
@@ -350,8 +351,9 @@ func (c *checker) collectApps() {
 			// app as its window alone, in whichever language was chosen.
 			lang, plat := t.Language, t.Platform
 			var nodes []*ir.NodeInst
+			var ac *ir.Component
 			if artifact != nil {
-				ac := artifact.Component.In(c.pkg)
+				ac = artifact.Component.In(c.pkg)
 				lang, plat = ir.ArtifactTarget(ac), ""
 				nodes = append(nodes, c.appArgs(node, comp, artifact))
 				if slotFamily(ac, ac.RestSlot()) == c.surfaceFamily && c.surfaceFamily != nil {
@@ -375,6 +377,7 @@ func (c *checker) collectApps() {
 				Platform: plat,
 				Options:  outputOptions([]*ir.Component{langComp, platComp}, nodes...),
 				Node:     node,
+				Artifact: ac,
 			}
 			if vn, ok := node.AST.(*ast.VisualNode); ok {
 				out.AST = vn
