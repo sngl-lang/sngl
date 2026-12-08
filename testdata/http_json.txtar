@@ -5829,6 +5829,11 @@ fun MainScreen() {
     var asked__inst0 by remember { mutableStateOf(-1) }
     var life__inst0 by remember { mutableStateOf(Lifetime()) }
 
+
+    fun __after_sngl_async_refresh__inst0() {
+        return
+    }
+
     if (visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
@@ -5941,10 +5946,6 @@ fun Response.checked(): SnglResult__Response {
 
 fun Lifetime.end() {
     SnglCodec.end(this._id)
-}
-
-fun __after_sngl_async_refresh__inst0() {
-    return
 }
 -- out/kotlin/android/SnglCodec.kt --
 package test.sngl.app
@@ -6833,6 +6834,6 @@ pass sha256:db72e06795d7c516dc0e36a7de48b5af
 -- run/go/fyne --
 pass sha256:9381e8a06a9c6f7a4a1ec3f393a7dc65
 -- run/kotlin/android --
-pass sha256:a4c0912a135826140b38a8a3bc2111b1
+pass sha256:36f0436f1b6af7b0a389791d35a7734f
 -- run/none/html --
 pass sha256:facbee83df944c125f52097e4326b054

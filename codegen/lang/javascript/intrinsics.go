@@ -40,17 +40,24 @@ func init() {
 		})
 	}
 
-	// --- sngl:settings, in the page's localStorage ---
-	// A test page says to keep them in memory (html's testBootOpen).
-	reg("settings._persistent", func(a []string) string {
-		return `(typeof localStorage !== "undefined" && !globalThis.__snglSettingsInMemory)`
-	})
+	// --- sngl:store/settings, in the page's localStorage ---
+	// A test page keeps them in memory instead: store._ephemeral folds true, so
+	// a test build never reaches these. The localStorage guard is for a page
+	// served where there is none (SSR), which then keeps nothing.
 	reg("settings._read", func(a []string) string {
-		return `(localStorage.getItem("sngl.settings/" + ` + a[0] + ` + "/" + ` + a[1] + `) ?? "")`
+		return `(typeof localStorage !== "undefined" ? (localStorage.getItem("sngl.settings/" + ` + a[0] + ` + "/" + ` + a[1] + `) ?? "") : "")`
 	})
 	reg("settings._write", func(a []string) string {
-		return `localStorage.setItem("sngl.settings/" + ` + a[0] + ` + "/" + ` + a[1] + `, ` + a[2] + `)`
+		return `(typeof localStorage !== "undefined" ? localStorage.setItem("sngl.settings/" + ` + a[0] + ` + "/" + ` + a[1] + `, ` + a[2] + `) : void 0)`
 	})
+
+	// --- sngl:store/secret ---
+	// A browser has no OS keyring, so the store refuses: nothing is kept. A test
+	// build keeps secrets in memory instead (store._ephemeral folds true).
+	reg("secret._available", func(a []string) string { return "false" })
+	reg("secret._load", func(a []string) string { return `""` })
+	reg("secret._save", func(a []string) string { return "void 0" })
+	reg("secret._forget", func(a []string) string { return "void 0" })
 
 	// --- sngl:test ---
 	// A test body is lowered by testlower.go, which answers these first. A

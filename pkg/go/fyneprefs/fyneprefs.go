@@ -1,4 +1,4 @@
-// Package fyneprefs keeps sngl:settings in a fyne app's Preferences, under
+// Package fyneprefs keeps sngl:store/settings in a fyne app's Preferences, under
 // the app's ID: a scope's values are kept under "<scope>/<name>".
 package fyneprefs
 

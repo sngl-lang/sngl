@@ -96,6 +96,11 @@ fun MainScreen() {
     var open__inst0 by remember { mutableStateOf(false) }
 
 
+    fun __after_sngl_platform_android_commit__inst0() {
+        return
+    }
+
+
     fun commit__inst0(v: String) {
         value__inst0 = v
         edited__inst0 = false
@@ -103,10 +108,20 @@ fun MainScreen() {
     }
 
 
+    fun __after_sngl_platform_android_commit__inst1() {
+        return
+    }
+
+
     fun commit__inst1(v: String) {
         value__inst1 = v
         edited__inst1 = false
         __after_sngl_platform_android_commit__inst1()
+    }
+
+
+    fun __after_sngl_platform_android_choose__inst0() {
+        return
     }
 
 
@@ -203,18 +218,6 @@ fun choiceLabel__string(options: List<Choice__record__string>, value: String): S
     	}
     }
     return ""
-}
-
-fun __after_sngl_platform_android_commit__inst0() {
-    return
-}
-
-fun __after_sngl_platform_android_commit__inst1() {
-    return
-}
-
-fun __after_sngl_platform_android_choose__inst0() {
-    return
 }
 -- out/kotlin/android/SnglChooses.kt --
 package test.sngl.app
@@ -400,4 +403,4 @@ private class SnglCommitOnBlurNode(var commit: SnglCommit) : Modifier.Node(), Fo
     }
 }
 -- run/kotlin/android --
-pass sha256:3b3c0189611912428f0f57533a402fba
+pass sha256:b80b162c8cb391929f3985ae2329db0f

@@ -1,6 +1,10 @@
 package codegen
 
-import "duckfam.us/sngl/ir"
+import (
+	"strings"
+
+	"duckfam.us/sngl/ir"
+)
 
 // OwnerMethod resolves a receiver-qualified method call to the func it names,
 // searching every state owner rather than package scope alone.
@@ -62,6 +66,14 @@ func PackageStateFuncs(pkg *ir.Package) map[*ir.Func]bool {
 	touches := map[*ir.Func]bool{}
 	calls := map[*ir.Func][]*ir.Func{}
 	for _, fn := range pkg.Funcs {
+		// A settle hook synthesized after a two-way-binding library call is a
+		// Model method wherever package state lives in one scope: it re-settles
+		// effects there. A library `save`/`load` whose own body folds to touch
+		// no package var is otherwise emitted free, and a free function cannot
+		// reach the hook; counting the hook as state pulls its caller back in.
+		if fn.Synthesized && strings.HasPrefix(fn.Name, "__after_") {
+			touches[fn] = true
+		}
 		var visit func(ir.Node) error
 		visit = func(n ir.Node) error {
 			switch e := n.(type) {

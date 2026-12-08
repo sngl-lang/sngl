@@ -3598,6 +3598,11 @@ fun MainScreen() {
     var edited__inst0 by remember { mutableStateOf(false) }
 
 
+    fun __after_sngl_platform_android_commit__inst0() {
+        return
+    }
+
+
     fun commit__inst0(v: String) {
         value__inst0 = v
         edited__inst0 = false
@@ -3624,10 +3629,6 @@ fun MainScreen() {
             }, onSubmit = {})
         }
     }
-}
-
-fun __after_sngl_platform_android_commit__inst0() {
-    return
 }
 -- out/kotlin/android/SnglTextField.kt --
 package test.sngl.app
@@ -3776,6 +3777,6 @@ pass sha256:6c951b150c48697749096d02bd0e8cba
 -- run/go/gtk4 --
 pass sha256:b32cf409bf7aebbb0b4dd8f5283fc753
 -- run/kotlin/android --
-pass sha256:b287d1e4101a8559193e7d533d1e53d7
+pass sha256:c41c01e25ae9ffc03a86d407e3e29bd9
 -- run/none/html --
 pass sha256:f95ff761fb4e1d1f9e40653370251cdc

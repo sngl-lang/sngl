@@ -329,7 +329,7 @@ service Library {
   rpc Echo(stream GetBookRequest) returns (stream Book);
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:fd6c5026900734ba73271703d2e1a360
+sha256:60fcc481dc03e6a0ab679abd6c8958da
 {
   "results": [
     {
