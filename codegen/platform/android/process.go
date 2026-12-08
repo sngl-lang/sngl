@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"duckfam.us/sngl/codegen/lang/kotlin"
+	"duckfam.us/sngl/ir"
 )
 
 // On android the application is the process: Android starts one for an
@@ -27,6 +28,9 @@ func writeProcessKt(b *strings.Builder, kc *kotlin.KtIRContext, cfg Config, moun
 	b.WriteString("object SnglProcess {\n")
 	fmt.Fprintf(b, "    lateinit var context: %s\n", ctxType)
 	b.WriteString("    lateinit var state: MainScreenState\n\n")
+	if callsNative(kc.Ctx.Pkg, appContextNative) {
+		fmt.Fprintf(b, "    fun appContext(): %s = context\n\n", ctxType)
+	}
 	fmt.Fprintf(b, "    fun start(context: %s) {\n", ctxType)
 	b.WriteString("        if (::state.isInitialized) return\n")
 	b.WriteString("        this.context = context.applicationContext\n")
@@ -61,4 +65,20 @@ func writeApplicationKt(w io.Writer, pkg string) {
 }
 `)
 	e.Close()
+}
+
+// appContextNative is what sngl:platform/android's appContext names: the
+// process's application Context, declared where the program reaches it.
+const appContextNative = "SnglProcess.appContext"
+
+// callsNative reports whether pkg calls the Kotlin native named name.
+func callsNative(pkg *ir.Package, name string) bool {
+	found := false
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Foreign.Scheme == "kotlin" && c.Func.In(pkg).Foreign.Name == name {
+			found = true
+		}
+		return nil
+	})
+	return found
 }

@@ -208,6 +208,17 @@ const func Modifier.fillMaxWidth() Modifier
 #[kt.native("fillMaxHeight", "androidx.compose.foundation.layout.fillMaxHeight", method)]
 const func Modifier.fillMaxHeight() Modifier
 
+// An Android Context: what Kotlin that reaches the platform -- a store, a
+// service, the Keystore -- is handed to do it.
+#[kt.native("android.content.Context")]
+struct Context {}
+
+// The application's Context, which the process holds from the moment it
+// starts: a root effect hands it to start-up code before any activity exists,
+// and it outlives every activity.
+#[kt.native("SnglProcess.appContext")]
+func appContext() Context
+
 #[kt.native("androidx.compose.foundation.ScrollState")]
 struct ScrollState {}
 
