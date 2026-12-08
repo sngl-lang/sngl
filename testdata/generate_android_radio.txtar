@@ -3673,6 +3673,11 @@ fun MainScreen() {
     var value__inst2 by remember { mutableStateOf(pick__inst0) }
 
 
+    fun __after_sngl_platform_android_pickValue__inst0() {
+        return
+    }
+
+
     fun pickValue__inst0(v: String) {
         if ((v != value__inst0)) {
         	value__inst0 = v
@@ -3682,11 +3687,21 @@ fun MainScreen() {
     }
 
 
+    fun __after_sngl_platform_android_pickValue__inst1() {
+        return
+    }
+
+
     fun pickValue__inst1(v: String) {
         if ((v != value__inst1)) {
         	value__inst1 = v
         }
         __after_sngl_platform_android_pickValue__inst1()
+    }
+
+
+    fun __after_sngl_platform_android_pickValue__inst2() {
+        return
     }
 
 
@@ -3794,18 +3809,6 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
 
 fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
-fun __after_sngl_platform_android_pickValue__inst0() {
-    return
-}
-
-fun __after_sngl_platform_android_pickValue__inst1() {
-    return
-}
-
-fun __after_sngl_platform_android_pickValue__inst2() {
-    return
-}
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
 
@@ -3928,4 +3931,4 @@ private class FlexedNode : Modifier.Node() {
 -- run/go/win32 --
 pass sha256:c3de27775bc282f76c1343060986fbb8
 -- run/kotlin/android --
-pass sha256:152625c72214f74044283e1d70da7599
+pass sha256:3bf6750621d7b4a1305265570cd46463

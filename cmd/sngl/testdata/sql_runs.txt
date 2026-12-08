@@ -241,7 +241,7 @@ DELETE FROM books WHERE id = ?;
 -- name: Logged :many
 SELECT what FROM log WHERE book = ?;
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:913411df2cf518d5b7ba922ec57d6c3b
+sha256:968bb640e93f6d7c6d41ca5b7b2b6760
 {
   "results": [
     {

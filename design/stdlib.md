@@ -916,8 +916,8 @@ own T (*HTTP and JSON*).
 runtime gate.** `sngl:internal/store` declares two build-only intrinsics
 (`#[intrinsic(..., build)]`) the optimizer folds and no target emits:
 `store._ephemeral` is true for a test build (`codegen.BuildsTests`) and the
-interpreter and false for a shipped program, and `store._app` is the output's
-name (or `sngl-app`), which a store that names a platform place reaches as a
+interpreter and false for a shipped program, and `store._app` is the
+application's name (or `sngl-app`), which a store that names a platform place reaches as a
 literal. The fold is seeded in `optimize.newCtx` from the build's language and
 platform, so each build's dead-code elimination drops the branch it does not
 take: a shipped program carries no in-memory fallback, and a test carries no
@@ -939,8 +939,8 @@ test starts with none.
 
 **A shipped program's `main` installs the platform's place**, so the folded
 `_read`/`_write` have one to reach: a Go `main` calls `snglsettings.Open` (gtk4,
-win32 and bubbletea a JSON file in `os.UserConfigDir()/<output name>`, fyne its
-Preferences, made with `app.NewWithID(<output name>)`), android's MainActivity
+win32 and bubbletea a JSON file in `os.UserConfigDir()/<app name>`, fyne its
+Preferences, made with `app.NewWithID(<app name>)`), android's MainActivity
 calls `SnglSettings.init`, and a C `main` calls `sngl_settings_open`
 (`clang.OpenSettings`), whose file is Go's: settings.json in the same directory,
 so a program built in either language reads what the other kept. A test build

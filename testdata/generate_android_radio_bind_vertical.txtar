@@ -78,6 +78,11 @@ fun MainScreen() {
     var visible__inst0 by remember { mutableStateOf(true) }
 
 
+    fun __after_sngl_platform_android_pickValue__inst0() {
+        return
+    }
+
+
     fun pickValue__inst0(v: String) {
         if ((v != pick__inst0)) {
         	pick__inst0 = v
@@ -108,9 +113,5 @@ fun MainScreen() {
         }
     }
 }
-
-fun __after_sngl_platform_android_pickValue__inst0() {
-    return
-}
 -- run/kotlin/android --
-pass sha256:62fde07e5eb25f83b408878a19e6a93d
+pass sha256:8a1eafef3b124a850e78cde9754dff70

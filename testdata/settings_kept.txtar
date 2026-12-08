@@ -2,24 +2,12 @@ sngl:store/settings on each target. A test keeps its values in the library's
 memory var, which is program state, so each starts with none: nothing opens
 the platform's place, the program's own entry point being what opens it.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import settings "sngl:store/settings"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 var language option[string] = null
 var count option[int] = null
@@ -69,7 +57,7 @@ func testAValueThatNoLongerReadsIsPassedOver(t test.Test, c app) {
     t.assert(count == 1)
 }
 
-ui.window {
+ui.app(name="Settings") {
     app
 }
 func testAScopeKeepsItsOwn(t test.Test, c app) {
@@ -267,7 +255,7 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 	if text == "" {
 		return nil
 	}
-	__match0 := func() Result__string {
+	__match1 := func() Result__string {
 		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
 			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -275,8 +263,8 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
-		got := __match0.Ok
+	case (__match1.tag == 0):
+		got := __match1.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -286,11 +274,13 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 func (m *Model) save__int(name string, value int, __ctx_store Store) {
 	text := sngljson.Encode[int](value, &sngljson.Codec{Kind: sngljson.Int})
 	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	m.__after_sngl_store_settings_save__int()
 }
 
 func (m *Model) save__string(name string, value string, __ctx_store Store) {
 	text := sngljson.Encode[string](value, &sngljson.Codec{Kind: sngljson.String})
 	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	m.__after_sngl_store_settings_save__string()
 }
 
 func (m *Model) load__int(name string, __ctx_store Store) *int {
@@ -303,7 +293,7 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 	if text == "" {
 		return nil
 	}
-	__match0 := func() Result__int {
+	__match1 := func() Result__int {
 		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
 			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -311,8 +301,8 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
-		var got int = __match0.Ok
+	case (__match1.tag == 0):
+		var got int = __match1.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -327,6 +317,14 @@ func _scope(s Store) string {
 		__lt0 = ""
 	}
 	return __lt0
+}
+
+func (m *Model) __after_sngl_store_settings_save__int() {
+	return
+}
+
+func (m *Model) __after_sngl_store_settings_save__string() {
+	return
 }
 
 func (m *Model) __effect0_enter() {
@@ -346,13 +344,13 @@ func (m *Model) __effect0_enter() {
 
 func (m *Model) __effect1_mount() {
 	got := m.load__string("language", m.__ctx_store)
-	var __lt1 *string
+	var __lt0 *string
 	if got != nil {
-		__lt1 = got
+		__lt0 = got
 	} else {
-		__lt1 = snglSome("English")
+		__lt0 = snglSome("English")
 	}
-	m.held__inst0 = __lt1
+	m.held__inst0 = __lt0
 	m.language = m.held__inst0
 	m.__effect2_dirty = true
 	m.__effects0_settle()
@@ -402,13 +400,13 @@ func (m *Model) __effect3_enter() {
 
 func (m *Model) __effect4_mount() {
 	got := m.load__int("count", m.__ctx_store)
-	var __lt2 *int
+	var __lt1 *int
 	if got != nil {
-		__lt2 = got
+		__lt1 = got
 	} else {
-		__lt2 = snglSome(1)
+		__lt1 = snglSome(1)
 	}
-	m.held__inst1 = __lt2
+	m.held__inst1 = __lt1
 	m.count = m.held__inst1
 	m.__effect5_dirty = true
 	m.__effects0_settle()
@@ -895,7 +893,7 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 	if text == "" {
 		return nil
 	}
-	__match0 := func() Result__string {
+	__match1 := func() Result__string {
 		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
 			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -903,8 +901,8 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
-		got := __match0.Ok
+	case (__match1.tag == 0):
+		got := __match1.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -914,11 +912,13 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 func (m *Model) save__int(name string, value int, __ctx_store Store) {
 	text := sngljson.Encode[int](value, &sngljson.Codec{Kind: sngljson.Int})
 	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	m.__after_sngl_store_settings_save__int()
 }
 
 func (m *Model) save__string(name string, value string, __ctx_store Store) {
 	text := sngljson.Encode[string](value, &sngljson.Codec{Kind: sngljson.String})
 	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	m.__after_sngl_store_settings_save__string()
 }
 
 func (m *Model) load__int(name string, __ctx_store Store) *int {
@@ -931,7 +931,7 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 	if text == "" {
 		return nil
 	}
-	__match0 := func() Result__int {
+	__match1 := func() Result__int {
 		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
 			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -939,8 +939,8 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
-		var got int = __match0.Ok
+	case (__match1.tag == 0):
+		var got int = __match1.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -955,6 +955,14 @@ func _scope(s Store) string {
 		__lt0 = ""
 	}
 	return __lt0
+}
+
+func (m *Model) __after_sngl_store_settings_save__int() {
+	return
+}
+
+func (m *Model) __after_sngl_store_settings_save__string() {
+	return
 }
 
 func (m *Model) __effect4_enter() {
@@ -975,13 +983,13 @@ func (m *Model) __effect4_enter() {
 
 func (m *Model) __effect5_mount() {
 	got := m.load__string("language", m.__ctx_store)
-	var __lt3 *string
+	var __lt0 *string
 	if got != nil {
-		__lt3 = got
+		__lt0 = got
 	} else {
-		__lt3 = snglSome("English")
+		__lt0 = snglSome("English")
 	}
-	m.held__inst0__inst0 = __lt3
+	m.held__inst0__inst0 = __lt0
 	m.language = m.held__inst0__inst0
 	m.__effect6_dirty = true
 	m.__effects1_settle()
@@ -1016,13 +1024,13 @@ func (m *Model) __effect6_update() {
 
 func (m *Model) __effect7_mount() {
 	got := m.load__int("count", m.__ctx_store)
-	var __lt4 *int
+	var __lt1 *int
 	if got != nil {
-		__lt4 = got
+		__lt1 = got
 	} else {
-		__lt4 = snglSome(1)
+		__lt1 = snglSome(1)
 	}
-	m.held__inst1__inst0 = __lt4
+	m.held__inst1__inst0 = __lt1
 	m.count = m.held__inst1__inst0
 	m.__effect8_dirty = true
 	m.__effects1_settle()
@@ -1249,13 +1257,13 @@ func newPrefsInstance(__model *Model, __a___ctx_store Store, __a___on_language *
 
 func (c *PrefsInstance) __effect0_mount() {
 	got := c.__model.load__string("language", c.__prop___ctx_store)
-	var __lt1 *string
+	var __lt0 *string
 	if got != nil {
-		__lt1 = got
+		__lt0 = got
 	} else {
-		__lt1 = snglSome("English")
+		__lt0 = snglSome("English")
 	}
-	c.held__inst0 = __lt1
+	c.held__inst0 = __lt0
 	c.__model.language = c.held__inst0
 	c.__model.__effect6_dirty = true
 	c.__model.__effects1_settle()
@@ -1288,13 +1296,13 @@ func (c *PrefsInstance) __effect1_update() {
 
 func (c *PrefsInstance) __effect2_mount() {
 	got := c.__model.load__int("count", c.__prop___ctx_store)
-	var __lt2 *int
+	var __lt1 *int
 	if got != nil {
-		__lt2 = got
+		__lt1 = got
 	} else {
-		__lt2 = snglSome(1)
+		__lt1 = snglSome(1)
 	}
-	c.held__inst1 = __lt2
+	c.held__inst1 = __lt1
 	c.__model.count = c.held__inst1
 	c.__model.__effect8_dirty = true
 	c.__model.__effects1_settle()
@@ -1389,7 +1397,7 @@ func (c *PrefsInstance) Destroy() {}
 
 func main() {
 	a := app.New()
-	w := a.NewWindow("SNGL App")
+	w := a.NewWindow("Settings")
 	m := New()
 	w.SetContent(m.BuildUI())
 	w.Resize(fyne.NewSize(480, 640))
@@ -1634,7 +1642,7 @@ func Load__string(name string, __ctx_store Store) *string {
 	if text == "" {
 		return nil
 	}
-	__match0 := func() Result__string {
+	__match1 := func() Result__string {
 		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
 			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -1642,8 +1650,8 @@ func Load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
-		got := __match0.Ok
+	case (__match1.tag == 0):
+		got := __match1.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -1653,11 +1661,13 @@ func Load__string(name string, __ctx_store Store) *string {
 func Save__int(name string, value int, __ctx_store Store) {
 	text := sngljson.Encode[int](value, &sngljson.Codec{Kind: sngljson.Int})
 	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	__after_sngl_store_settings_save__int()
 }
 
 func Save__string(name string, value string, __ctx_store Store) {
 	text := sngljson.Encode[string](value, &sngljson.Codec{Kind: sngljson.String})
 	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	__after_sngl_store_settings_save__string()
 }
 
 func Load__int(name string, __ctx_store Store) *int {
@@ -1670,7 +1680,7 @@ func Load__int(name string, __ctx_store Store) *int {
 	if text == "" {
 		return nil
 	}
-	__match0 := func() Result__int {
+	__match1 := func() Result__int {
 		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
 			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -1678,8 +1688,8 @@ func Load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
-		var got int = __match0.Ok
+	case (__match1.tag == 0):
+		var got int = __match1.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -1696,10 +1706,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -1723,6 +1735,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1822,6 +1835,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1891,6 +1905,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1982,8 +1997,8 @@ func _toplevelHidden(box cgo.Widget) {
 	if t != nil {
 		if (*(t)).Visible {
 			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Attached: (*(t)).Attached, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
-			shown__r0 := (*(t)).Shown
-			shown__r0(false)
+			shown := (*(t)).Shown
+			shown(false)
 		}
 	}
 }
@@ -2095,7 +2110,7 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 		display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
 		dir := _iconDir(display)
 		if dir != "" {
-			var count__r0 int = 1
+			var count int = 1
 			icons := func(h any) *_IconsState {
 				if v, ok := h.(_IconsState); ok {
 					return &v
@@ -2103,10 +2118,10 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 				return nil
 			}(cgo.GObjectGetData(display, "sngl-icons"))
 			if icons != nil {
-				count__r0 = ((*(icons)).Count + 1)
+				count = ((*(icons)).Count + 1)
 			}
-			cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count__r0, Dir: dir})
-			name := ((("sngl-icon-" + fmt.Sprint(cgo.Getpid())) + "-") + fmt.Sprint(count__r0))
+			cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: dir})
+			name := ((("sngl-icon-" + fmt.Sprint(cgo.Getpid())) + "-") + fmt.Sprint(count))
 			if cgo.GdkTextureSaveToPng((cgo.Texture)(unsafe.Pointer((*(tex)))), (((dir + "/") + name) + ".png")) {
 				cgo.GtkWindowSetIconName((*(win)), name)
 			}
@@ -2147,13 +2162,13 @@ func _keyName(keyval int, state int) string {
 		return ""
 	}
 	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
-		var __lt1 int
+		var __lt0 int
 		if ((state / 1) % 2) != 0 {
-			__lt1 = int(cgo.GUnicharToupper(int(r)))
+			__lt0 = int(cgo.GUnicharToupper(int(r)))
 		} else {
-			__lt1 = int(cgo.GUnicharTolower(int(r)))
+			__lt0 = int(cgo.GUnicharTolower(int(r)))
 		}
-		r = __lt1
+		r = __lt0
 	}
 	return func(c int) string {
 		if c < 0 || c > utf8.MaxRune {
@@ -2161,6 +2176,27 @@ func _keyName(keyval int, state int) string {
 		}
 		return string(rune(c))
 	}(r)
+}
+
+func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta bool, editing bool, then func()) bool {
+	k := func(h any) *_KeyState {
+		if v, ok := h.(_KeyState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
+	if k == nil {
+		__after_sngl_platform_gtk4__hear()
+		return false
+	}
+	outer := m._heard
+	m._heard = _HeardState{Hearing: true, Key: key, Ctrl: ctrl, Alt: alt, Shift: shift, Meta: meta, Editing: editing, Then: then}
+	run := (*(k)).Run
+	run()
+	stopped := m._heard.Stopped
+	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
+	return stopped
 }
 
 func _windowBack(box cgo.Widget) bool {
@@ -2288,39 +2324,20 @@ func _iconDir(display cgo.Object) string {
 		}
 		return nil
 	}(cgo.GObjectGetData(display, "sngl-icons"))
-	var count__r1 int = 0
+	var count int = 0
 	if icons != nil {
 		if (*(icons)).Dir != "" {
 			return (*(icons)).Dir
 		}
-		count__r1 = (*(icons)).Count
+		count = (*(icons)).Count
 	}
 	dir := cgo.GDirMakeTmp("sngl-icons-XXXXXX", nil)
 	if dir == nil {
 		return ""
 	}
 	cgo.GtkIconThemeAddSearchPath(cgo.GtkIconThemeGetForDisplay(cgo.GdkDisplayGetDefault()), (*(dir)))
-	cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count__r1, Dir: (*(dir))})
+	cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: (*(dir))})
 	return (*(dir))
-}
-
-func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta bool, editing bool, then func()) bool {
-	k := func(h any) *_KeyState {
-		if v, ok := h.(_KeyState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
-	if k == nil {
-		return false
-	}
-	outer := m._heard
-	m._heard = _HeardState{Hearing: true, Key: key, Ctrl: ctrl, Alt: alt, Shift: shift, Meta: meta, Editing: editing, Then: then}
-	run := (*(k)).Run
-	run()
-	stopped := m._heard.Stopped
-	m._heard = outer
-	return stopped
 }
 
 func _backFrom(c *cgo.Widget) *cgo.Widget {
@@ -2372,6 +2389,42 @@ func _menuEntrySelect(w cgo.Widget) {
 	}
 }
 
+func __after_sngl_store_settings_save__int() {
+	return
+}
+
+func __after_sngl_store_settings_save__string() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
 func __effect4_enter() {
 	m.__effect4_desired = []bool{}
 	if m.shown {
@@ -2390,13 +2443,13 @@ func __effect4_enter() {
 
 func __effect5_mount() {
 	got := Load__string("language", m.__ctx_store)
-	var __lt4 *string
+	var __lt0 *string
 	if got != nil {
-		__lt4 = got
+		__lt0 = got
 	} else {
-		__lt4 = snglSome("English")
+		__lt0 = snglSome("English")
 	}
-	m.held__inst0__inst0 = __lt4
+	m.held__inst0__inst0 = __lt0
 	m.language = m.held__inst0__inst0
 	m.__effect6_dirty = true
 	__effects1_settle()
@@ -2431,13 +2484,13 @@ func __effect6_update() {
 
 func __effect7_mount() {
 	got := Load__int("count", m.__ctx_store)
-	var __lt5 *int
+	var __lt1 *int
 	if got != nil {
-		__lt5 = got
+		__lt1 = got
 	} else {
-		__lt5 = snglSome(1)
+		__lt1 = snglSome(1)
 	}
-	m.held__inst1__inst0 = __lt5
+	m.held__inst1__inst0 = __lt1
 	m.count = m.held__inst1__inst0
 	m.__effect8_dirty = true
 	__effects1_settle()
@@ -2725,10 +2778,10 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
         if ((text == "")) {
         	return null
         }
-        var __match0: SnglResult__string = run { val __r = SnglCodec.decode(text, SnglCodec.string()); if (__r.error != null) SnglResult__string.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__string.Ok(__r.value) }
+        var __match1: SnglResult__string = run { val __r = SnglCodec.decode(text, SnglCodec.string()); if (__r.error != null) SnglResult__string.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__string.Ok(__r.value) }
         when {
-        	(__match0 is SnglResult__string.Ok) -> {
-        		var got = (__match0 as SnglResult__string.Ok).value
+        	(__match1 is SnglResult__string.Ok) -> {
+        		var got = (__match1 as SnglResult__string.Ok).value
         		return got
         	}
         	else -> {
@@ -2739,26 +2792,34 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     fun save__int(name: String, value: Int, __ctx_store: Store) {
         var text = SnglCodec.encode(value, SnglCodec.int())
         memory = memory + ((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name) to text)
+        __after_sngl_store_settings_save__int()
     }
     fun save__string(name: String, value: String, __ctx_store: Store) {
         var text = SnglCodec.encode(value, SnglCodec.string())
         memory = memory + ((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name) to text)
+        __after_sngl_store_settings_save__string()
     }
     fun load__int(name: String, __ctx_store: Store): Int? {
         var text = memory.getOrDefault((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name), "")
         if ((text == "")) {
         	return null
         }
-        var __match0: SnglResult__int = run { val __r = SnglCodec.decode(text, SnglCodec.int()); if (__r.error != null) SnglResult__int.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__int.Ok(__r.value) }
+        var __match1: SnglResult__int = run { val __r = SnglCodec.decode(text, SnglCodec.int()); if (__r.error != null) SnglResult__int.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__int.Ok(__r.value) }
         when {
-        	(__match0 is SnglResult__int.Ok) -> {
-        		var got = (__match0 as SnglResult__int.Ok).value
+        	(__match1 is SnglResult__int.Ok) -> {
+        		var got = (__match1 as SnglResult__int.Ok).value
         		return got
         	}
         	else -> {
         		return null
         	}
         }
+    }
+    fun __after_sngl_store_settings_save__int() {
+        return
+    }
+    fun __after_sngl_store_settings_save__string() {
+        return
     }
     fun __effect6_update() {
         if (((__effect6_key != null) && (__effect6_key!! != held__inst0__inst0))) {
@@ -3565,10 +3626,10 @@ window.__sngl_boot = () => {
       return null;
     }
     ;
-    let __match0 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "str" }));
-    if (__match0.tag === "ok") {
+    let __match1 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "str" }));
+    if (__match1.tag === "ok") {
       ;
-      let got = __match0.value;
+      let got = __match1.value;
       return got;
     } else {
       ;
@@ -3579,10 +3640,12 @@ window.__sngl_boot = () => {
   function save__int(name, value, __ctx_store2) {
     let text = _snglJSONEncode(value, { k: "i" });
     state.memory.set((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
+    __after_sngl_store_settings_save__int();
   }
   function save__string(name, value, __ctx_store2) {
     let text = _snglJSONEncode(value, { k: "str" });
     state.memory.set((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
+    __after_sngl_store_settings_save__string();
   }
   function load__int(name, __ctx_store2) {
     let text = state.memory.has((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) ? state.memory.get((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) : "";
@@ -3591,10 +3654,10 @@ window.__sngl_boot = () => {
       return null;
     }
     ;
-    let __match0 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "i" }));
-    if (__match0.tag === "ok") {
+    let __match1 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "i" }));
+    if (__match1.tag === "ok") {
       ;
-      let got = __match0.value;
+      let got = __match1.value;
       return got;
     } else {
       ;
@@ -3652,6 +3715,12 @@ window.__sngl_boot = () => {
   var __effects1_pending = false;
   var __effects1_torn = false;
   var __effects1_steps = 0;
+  function __after_sngl_store_settings_save__int() {
+    return;
+  }
+  function __after_sngl_store_settings_save__string() {
+    return;
+  }
   function __effect4_enter() {
     __effect4_desired = [];
     if (state.shown) {
@@ -3974,12 +4043,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:cf61ba38b01ee372120e1e6ce7316580
+pass sha256:674684edae7aab56104f7bfb74485fb4
 -- run/go/fyne --
-pass sha256:169941f365c5829d9b0b57e2283d0ae8
+pass sha256:f87253492d10f3018b301fb448d04904
 -- run/go/gtk4 --
-pass sha256:a9718c498f8fbc55bb20a0c582cc162e
+pass sha256:7d6721dda2a0818b81d891b2fa7ee663
 -- run/kotlin/android --
-pass sha256:fe8c982166146b9029bbfa3905493aaf
+pass sha256:f2569aa781d291ac7a0bbafd00695f7f
 -- run/none/html --
-pass sha256:0ac752bb76bb9694c3ea79beda4acbfb
+pass sha256:3b1e5e3d608294feae7af6f6bb2998be

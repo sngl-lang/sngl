@@ -9,7 +9,7 @@ import marks "sngl:internal/marks"
 func ephemeral() bool
 
 // What this program's values are kept under in the platform's store: the
-// output's name, or "sngl-app" where it gave none. The build's own evaluator
+// application's name, or "sngl-app" where it gave none. The build's own evaluator
 // answers it as a literal, so a store that keeps its own place reaches it with
 // no runtime state to carry the name.
 #[marks.intrinsic("store._app", build)]

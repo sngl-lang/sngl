@@ -11,21 +11,21 @@
 
 env XDG_CONFIG_HOME=$WORK/config
 
-sngl run --lang go --platform gtk4 app.sngl
+sngl run --platform gtk4 app.sngl
 stdout '^count 0$'
-sngl run --lang go --platform gtk4 app.sngl
+sngl run --platform gtk4 app.sngl
 stdout '^count 1$'
 
-sngl run --lang go --platform fyne app.sngl
+sngl run --platform fyne app.sngl
 stdout '^count 0$'
-sngl run --lang go --platform fyne app.sngl
+sngl run --platform fyne app.sngl
 stdout '^count 1$'
 
 # C keeps them as Go does, in settings.json under $XDG_CONFIG_HOME/KeptC.
 [!gtk4] skip 'gtk4 needs its development libraries to build'
-sngl run --lang c --platform gtk4 c.sngl
+sngl run --target keptc c.sngl
 stdout '^count 0$'
-sngl run --lang c --platform gtk4 c.sngl
+sngl run --target keptc c.sngl
 stdout '^count 1$'
 
 -- app.sngl --
@@ -39,13 +39,6 @@ func print(s string)
 
 #[go.native("os", "os.Exit")]
 func exit(code int)
-
-output(name="Kept") {
-    go {
-        gtk4
-        fyne
-    }
-}
 
 var count option[int] = null
 var ticks = 0
@@ -65,12 +58,13 @@ time.timer(interval=200ms, @tick {
     }
 })
 
-ui.window {
+ui.app(name="Kept") {
     settings.kept(name="count", default=0, :value=count)
     ui.text(value=count != null ? "{count}" : "")
 }
 -- c.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import settings "sngl:store/settings"
 import time "sngl:time"
 import ui "sngl:ui"
@@ -83,13 +77,6 @@ func puts(s string) int
 
 #[c.native("exit")]
 func exit(code int)
-
-output(name="KeptC") {
-    c {
-        gtk4
-        win32
-    }
-}
 
 var count option[int] = null
 var ticks = 0
@@ -109,38 +96,42 @@ time.timer(interval=200ms, @tick {
     }
 })
 
-ui.window {
-    settings.kept(name="count", default=0, :value=count)
-    ui.text(value=count != null ? "{count}" : "")
+c.main #keptc(name="KeptC") {
+    gtk4.app {
+        ui.window {
+            settings.kept(name="count", default=0, :value=count)
+            ui.text(value=count != null ? "{count}" : "")
+        }
+    }
 }
 
 -- testrun/run/fyne/go/app.sngl/1 --
-sha256:65e0ad4e8d03313d62c82a437718c30e
+sha256:fd2a669d197cac51a1e3665415af7a49
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/fyne/go/app.sngl/2 --
-sha256:65e0ad4e8d03313d62c82a437718c30e
+sha256:fd2a669d197cac51a1e3665415af7a49
 {
   "stdout": "count 1\n"
 }
--- testrun/run/gtk4/c/c.sngl/1 --
-sha256:e560919685ea98aa01861c373d972b46
+-- testrun/run/gtk4/c/keptc/c.sngl/1 --
+sha256:5df5b8642f25f577c247112d99be42d4
 {
   "stdout": "count 0\n"
 }
--- testrun/run/gtk4/c/c.sngl/2 --
-sha256:e560919685ea98aa01861c373d972b46
+-- testrun/run/gtk4/c/keptc/c.sngl/2 --
+sha256:5df5b8642f25f577c247112d99be42d4
 {
   "stdout": "count 1\n"
 }
 -- testrun/run/gtk4/go/app.sngl/1 --
-sha256:09d8346481906e0e26fc272eede190b2
+sha256:694453c283da92f4ea87762417217917
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/gtk4/go/app.sngl/2 --
-sha256:09d8346481906e0e26fc272eede190b2
+sha256:694453c283da92f4ea87762417217917
 {
   "stdout": "count 1\n"
 }
