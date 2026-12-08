@@ -858,7 +858,16 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		emitNavStateMembers(ctx.Pkg, &body, mainStacks, classKC)
 		body.WriteString("}\n\n")
 	}
-	writeProcessKt(&body, kc, cfg)
+	// The effects above the window bracket the application, which is the
+	// process: they mount when it starts rather than with an activity's
+	// composition, and a test, which starts no process, mounts none.
+	rootEffects := rootEffectNodes(ctx, view)
+	var mounts strings.Builder
+	rc := &irComposeContext{kc: kc, ctx: ctx, buf: &mounts, indent: 2}
+	for _, n := range rootEffects {
+		rc.renderRootEffect(n)
+	}
+	writeProcessKt(&body, kc, cfg, mounts.String())
 
 	// Main composable
 	fmt.Fprintf(&body, "@OptIn(%s::class)\n", kc.Name(ktExperimentalMaterial3Api))
@@ -922,6 +931,9 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		// is on screen.
 	default:
 		for _, s := range view {
+			if n, ok := s.(*ir.NodeInst); ok && slices.Contains(rootEffects, n) {
+				continue
+			}
 			cc.renderStmt(s)
 		}
 	}

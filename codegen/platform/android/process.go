@@ -22,7 +22,7 @@ const i18nRuntime = "us.duckfam.git.jonathan.sngl.i18n.I18n"
 // writeProcessKt writes the SnglProcess object into MainScreen.kt's body:
 // the runtimes the build wrote, opened with the application's context, then
 // the page's state.
-func writeProcessKt(b *strings.Builder, kc *kotlin.KtIRContext, cfg Config) {
+func writeProcessKt(b *strings.Builder, kc *kotlin.KtIRContext, cfg Config, mounts string) {
 	ctxType := kc.Name("android.content.Context")
 	b.WriteString("object SnglProcess {\n")
 	fmt.Fprintf(b, "    lateinit var context: %s\n", ctxType)
@@ -43,6 +43,7 @@ func writeProcessKt(b *strings.Builder, kc *kotlin.KtIRContext, cfg Config) {
 		b.WriteString("        SnglSql.init(this.context)\n")
 	}
 	b.WriteString("        state = MainScreenState()\n")
+	b.WriteString(mounts)
 	b.WriteString("    }\n")
 	b.WriteString("}\n\n")
 }

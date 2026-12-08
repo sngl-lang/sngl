@@ -1,0 +1,50 @@
+# A root effect brackets the application, which on android is the process,
+# and a test starts none: under Robolectric neither the Application the
+# manifest would name nor a test's MainScreen mounts it, so each test, in one
+# JVM, starts from the initializer. The interpreter agrees.
+
+sngl test app.sngl
+stdout 'ok   2 tests, 0 failures'
+sngl test --platform=android --opt testRunner=robolectric app.sngl
+stdout 'ok   2 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+var log = "none"
+
+effect(@mount {
+    log = "mounted"
+})
+
+component probe ui.node {
+    ui.text(value=log)
+}
+
+ui.app {
+    probe()
+}
+
+func testFirst(t test.Test) {
+    t.assert(log == "none")
+    log = "written"
+}
+
+func testSecond(t test.Test) {
+    t.assert(log == "none")
+}
+-- testrun/android/kotlin/app.sngl/_/1 --
+sha256:19e528564375975de5072e11d1e1b3ae
+{
+  "results": [
+    {
+      "Desc": "First",
+      "Passed": true
+    },
+    {
+      "Desc": "Second",
+      "Passed": true
+    }
+  ]
+}
