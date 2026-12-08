@@ -8,7 +8,8 @@
 //
 // An archive whose comment carries `error <file>:<line> "<message>"` lines is
 // a program that does not check, and those are the errors it reports
-// (diagnostics.go).
+// (diagnostics.go). Such an archive may declare a library package, the files
+// of `sngl/<path>/` serving `sngl:<path>`.
 //
 // The compile is internal/build's — the same code `sngl generate` runs. This
 // package only arranges files around it.
@@ -214,6 +215,12 @@ func runFixture(t *testing.T, path string, update, force bool, guard *libraryGua
 		}
 		checkErrors(t, src, platforms, errs)
 		return false
+	}
+	// A build reads the library through lib/ and the registry, not what the
+	// check was handed, so a package the archive declares under sngl/ would be
+	// checked and then not built.
+	if hasLibSources(src) {
+		t.Fatalf("a library package (sngl/) is for an archive whose error lines say it does not check")
 	}
 
 	// One build, and it is the runnable one -- what the host toolchain is

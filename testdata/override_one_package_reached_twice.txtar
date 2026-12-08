@@ -15,7 +15,11 @@ ui.app(title="x") {
     })
 }
 -- base/base.sngl --
-func ping() {}
+var pings = 0
+
+func ping() {
+    pings += 1
+}
 -- a/a.sngl --
 import base "../base"
 import html "sngl:platform/html"

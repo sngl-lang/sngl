@@ -7,7 +7,11 @@ error app.sngl:2 "has two implementations"
 import a "./a"
 import b "./b"
 -- base/base.sngl --
-func ping() {}
+var pings = 0
+
+func ping() {
+    pings += 1
+}
 -- a/a.sngl --
 import base "../base"
 import html "sngl:platform/html"

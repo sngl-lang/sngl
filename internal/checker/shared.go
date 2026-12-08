@@ -10,8 +10,15 @@ import (
 
 // SharedLibrary is one library cache that several checks run against, as
 // every check will once a package is checked once per process.
+//
+// Only tests use it: the root's TestLibraryShared runs every fixture against
+// one, and this package's own tests one cache's tables. It is exported rather
+// than in an export_test.go so a test outside this package can hold one; an
+// in-package test file makes go test compile every package such a test
+// imports a second time.
 type SharedLibrary struct{ libs *libCache }
 
+// NewSharedLibrary is an empty cache.
 func NewSharedLibrary() *SharedLibrary {
 	return &SharedLibrary{libs: newLibCache()}
 }

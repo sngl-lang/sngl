@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
+	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/checker"
 	"duckfam.us/sngl/internal/parser"
-	"duckfam.us/sngl/internal/testtargets"
 	"duckfam.us/sngl/ir"
 )
 
@@ -22,14 +22,20 @@ func nativeAPI() (*ir.StructDef, *ir.Func, map[string]*ir.NativeImport) {
 	return entry, square, map[string]*ir.NativeImport{"go:api": {ImportPath: "api", Structs: []*ir.StructDef{entry}, Funcs: []*ir.Func{square}}}
 }
 
+// checkNative checks src with native's go: imports and a stub platform,
+// stubA, to override for.
 func checkNative(t *testing.T, src string, native map[string]*ir.NativeImport) (*ir.Package, []ir.Diagnostic) {
 	t.Helper()
 	doc, err := parser.Parse("test.sngl", []byte(src))
 	if err != nil {
 		t.Fatal(err)
 	}
-	langs, plats := testtargets.Targets()
-	return checker.Check(doc, &checker.Config{IsMain: true, Languages: langs, Platforms: plats, Resolver: &importResolver{native: native}})
+	return checker.Check(doc, &checker.Config{
+		IsMain:     true,
+		Resolver:   &importResolver{native: native},
+		Platforms:  []ir.Platform{namedStubPlatform{"stubA"}},
+		LibSources: map[string][]*ast.Document{"platform/stubA": {targetNodeDoc(t, "platform/stubA")}},
+	})
 }
 
 // What a program adds to a go: declaration is the program's, as it is for a
@@ -62,9 +68,9 @@ var n = e.twice()
 func TestNativeFuncOverrideRefused(t *testing.T) {
 	_, square, native := nativeAPI()
 	_, diags := checkNative(t, `import . "go:api"
-import "sngl:platform/html"
+import "sngl:platform/stubA"
 
-func Square[html.platform] {
+func Square[stubA.platform] {
     return x
 }
 

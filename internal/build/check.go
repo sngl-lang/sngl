@@ -53,6 +53,9 @@ type CheckConfig struct {
 	// Errors receives each error the check reports, of which Check returns
 	// the first. Nil drops the rest.
 	Errors func(ir.Diagnostic)
+	// LibSources serve `sngl:<key>` from these documents instead of lib/, as
+	// checker.Config.LibSources does: a library package a fixture declares.
+	LibSources map[string][]*ast.Document
 }
 
 // Check type-checks doc against every registered language and platform.
@@ -99,6 +102,7 @@ func Check(doc *ast.Document, cfg CheckConfig) (*ir.Package, error) {
 		// RegisteredTargets is the whole registry: this binary links every
 		// plugin, so a name outside it is a name nobody serves.
 		TargetsComplete: true,
+		LibSources:      cfg.LibSources,
 	})
 	if pkg != nil {
 		pkg.Origin = &ir.PackageOrigin{Dir: ".", Docs: []*ast.Document{doc}}

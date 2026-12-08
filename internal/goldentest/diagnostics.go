@@ -9,7 +9,9 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/build"
+	"duckfam.us/sngl/internal/parser"
 	"duckfam.us/sngl/ir"
 )
 
@@ -72,12 +74,13 @@ func checkErrors(t *testing.T, src map[string][]byte, platforms []string, want [
 	}
 	var got []ir.Diagnostic
 	_, err = build.Check(doc, build.CheckConfig{
-		Dir:      ".",
-		FS:       fsys,
-		Resolver: build.NewFSResolver(fsys),
-		IsMain:   true,
-		Targets:  targets,
-		Errors:   func(d ir.Diagnostic) { got = append(got, d) },
+		Dir:        ".",
+		FS:         fsys,
+		Resolver:   build.NewFSResolver(fsys),
+		IsMain:     true,
+		Targets:    targets,
+		Errors:     func(d ir.Diagnostic) { got = append(got, d) },
+		LibSources: libSources(t, src),
 	})
 	if err == nil {
 		t.Fatalf("the check passed; the archive's error lines say it fails with %v", want)
@@ -123,4 +126,44 @@ func sameFile(reported, named string) bool {
 		return reported == named
 	}
 	return reported == path.Base(named)
+}
+
+// libPrefix holds the library packages an archive declares: the files of
+// `sngl/<path>/` are `sngl:<path>`, which a program imports as it would one
+// of the repository's own, and they are checked in the library's tier.
+const libPrefix = "sngl/"
+
+// libSources parses each library package the archive declares.
+func libSources(t *testing.T, src map[string][]byte) map[string][]*ast.Document {
+	t.Helper()
+	var out map[string][]*ast.Document
+	for _, name := range sortedKeys(src) {
+		rest, ok := strings.CutPrefix(name, libPrefix)
+		if !ok || !strings.HasSuffix(name, ".sngl") {
+			continue
+		}
+		dir := path.Dir(rest)
+		if dir == "." {
+			t.Fatalf("%s: a library package is a directory under sngl/", name)
+		}
+		doc, err := parser.Parse(path.Base(name), src[name])
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if out == nil {
+			out = map[string][]*ast.Document{}
+		}
+		out[dir] = append(out[dir], doc)
+	}
+	return out
+}
+
+// hasLibSources reports whether the archive declares a library package.
+func hasLibSources(src map[string][]byte) bool {
+	for name := range src {
+		if strings.HasPrefix(name, libPrefix) {
+			return true
+		}
+	}
+	return false
 }

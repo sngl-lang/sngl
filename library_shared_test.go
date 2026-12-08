@@ -1,4 +1,4 @@
-package checker_test
+package sngl_test
 
 import (
 	"fmt"

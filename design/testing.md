@@ -49,6 +49,22 @@ record or `deny` line, and its errors are exactly the ones listed: one not
 listed fails, and a line written twice wants the error twice, which is how
 "reported once" is asserted.
 
+Such an archive may declare a library package: the files of `sngl/<path>/`
+are `sngl:<path>`, checked in the library's tier
+(`library_judges_its_casts.txtar`). Only an archive that does not check may,
+since a build reads the library through lib/ and the registry rather than
+what the check was handed.
+
+**A test outside a package's own tests holds what that package's tests
+cannot import.** A package with an in-package test file gets a copy of every
+package its test binary imports that imports it back, so a checker test
+importing `internal/testtargets` compiled codegen and every platform again
+for checker.test -- five such packages made 18MB of the 120MB deadcode
+loads. A test needing the targets is a fixture, or a Go test in the package
+whose test binary links them already (`internal/build`, `codegen/platform`,
+the root), and a checker test needing a platform registers a stub
+(`namedStubPlatform`).
+
 **Assert on generated code with a golden, not a grep.** A substring assertion
 cannot see the shape of what it matched or the order two statements came out
 in. `passForElse` sets its flag as the loop body's first statement; moving it
