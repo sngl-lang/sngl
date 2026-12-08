@@ -1,4 +1,4 @@
-package ir_test
+package checker_test
 
 import (
 	"fmt"
@@ -18,7 +18,7 @@ import (
 func FuzzConvertRoundTrip(f *testing.F) {
 	// Seed corpus from testdata .sngl files.
 	_, thisFile, _, _ := runtime.Caller(0)
-	testdataDir := filepath.Join(filepath.Dir(thisFile), "..", "testdata")
+	testdataDir := filepath.Join(filepath.Dir(thisFile), "..", "..", "testdata")
 	entries, err := os.ReadDir(testdataDir)
 	if err == nil {
 		for _, e := range entries {

@@ -1,4 +1,4 @@
-package optimize_test
+package build_test
 
 import (
 	"fmt"

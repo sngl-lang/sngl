@@ -148,7 +148,7 @@ SNGL is a UI language that compiles to multiple platforms. The pipeline:
   interpreter in `TestRunFixtures`, `SKIP(codegen)` fixtures included.
 - `testdata/*.txtar` — codegen goldens (`go test . -run TestGolden -update`).
   Assert generated code with a golden, and absence with a `deny` line, never a
-  grep.
+  grep. An archive that does not check lists its errors in `error` lines.
 - `cmd/sngl/testdata/*.txt` — CLI script tests, including anything that runs
   generated code.
 - Toolchain, browser and gtk4 runs are recorded, in the goldens, the scripts

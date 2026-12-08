@@ -37,6 +37,18 @@ import resolves to -- with its notes in `written/<scheme>/notes`. The compile is
 `internal/build`'s — the same code `sngl generate` runs, which is why that
 package exists.
 
+**An archive asserts the errors a check reports with `error` lines** in its
+comment, `error <file>:<line> "<message>"`, matched as a `.sngl` fixture's
+`// ERROR(check)` is, by line and substring; an imported package's file is
+reported by its base name, which the line's path is held to. What a `.sngl`
+fixture cannot say is why it exists: a diagnostic about one package reached
+through another (`imported_override_placement_reported_once.txtar`), or two
+packages' declarations colliding (`override_two_packages_collide.txtar`). An
+archive carrying any is a program that does not check, so it has no `out/`,
+record or `deny` line, and its errors are exactly the ones listed: one not
+listed fails, and a line written twice wants the error twice, which is how
+"reported once" is asserted.
+
 **Assert on generated code with a golden, not a grep.** A substring assertion
 cannot see the shape of what it matched or the order two statements came out
 in. `passForElse` sets its flag as the loop body's first statement; moving it

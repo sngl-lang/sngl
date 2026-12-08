@@ -1,4 +1,4 @@
-package interp_test
+package build_test
 
 import (
 	"testing"

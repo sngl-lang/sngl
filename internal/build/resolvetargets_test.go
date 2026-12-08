@@ -1,9 +1,10 @@
-package build
+package build_test
 
 import (
 	"testing"
 
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/build"
 	"duckfam.us/sngl/ir"
 )
 
@@ -20,7 +21,7 @@ func TestResolveTargets_CLIFlagsPreserveDeclaredOptions(t *testing.T) {
 	}
 	codegen.SetOptionField(pkg.Outputs[0].Options, "stylesheet", "public/style.css")
 
-	targets, err := ResolveTargets(pkg, "none", "html", nil)
+	targets, err := build.ResolveTargets(pkg, "none", "html", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -34,7 +35,7 @@ func TestResolveTargets_CLIFlagsPreserveDeclaredOptions(t *testing.T) {
 
 func TestResolveTargets_CLIFlagsUndeclaredTarget(t *testing.T) {
 	pkg := &ir.Package{} // no output decls
-	targets, err := ResolveTargets(pkg, "go", "bubbletea", nil)
+	targets, err := build.ResolveTargets(pkg, "go", "bubbletea", nil)
 	if err != nil {
 		t.Fatal(err)
 	}

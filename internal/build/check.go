@@ -50,6 +50,9 @@ type CheckConfig struct {
 	ProgramOpts map[string]string
 	// Warn receives each warning the check reports. Nil drops them.
 	Warn func(ir.Diagnostic)
+	// Errors receives each error the check reports, of which Check returns
+	// the first. Nil drops the rest.
+	Errors func(ir.Diagnostic)
 }
 
 // Check type-checks doc against every registered language and platform.
@@ -107,6 +110,13 @@ func Check(doc *ast.Document, cfg CheckConfig) (*ir.Package, error) {
 		for _, d := range diags {
 			if d.Severity == ir.Warning {
 				cfg.Warn(d)
+			}
+		}
+	}
+	if cfg.Errors != nil {
+		for _, d := range diags {
+			if d.Severity == ir.Error {
+				cfg.Errors(d)
 			}
 		}
 	}

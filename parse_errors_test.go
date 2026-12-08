@@ -1,9 +1,8 @@
-package parser_test
+package sngl_test
 
 import (
 	"os"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -11,11 +10,6 @@ import (
 	"duckfam.us/sngl/internal/parser"
 	"duckfam.us/sngl/internal/testutil"
 )
-
-func parseTestdataDir() string {
-	_, thisFile, _, _ := runtime.Caller(0)
-	return filepath.Join(filepath.Dir(thisFile), "..", "..", "testdata")
-}
 
 // TestParseErrorDirectives evaluates every // ERROR(parse) directive in
 // testdata/.
@@ -25,9 +19,13 @@ func parseTestdataDir() string {
 // parse error asserted that the file was skipped. Each directive names a
 // message and sits on the line that should produce it, and both halves are
 // checked here.
+//
+// And whatever a fixture expects, the parser reports it without panicking: a
+// builder reading past the end of a tree recovery cut short surfaced as
+// "parser panic: index out of range" beside the real errors, which a
+// directive's substring still matched.
 func TestParseErrorDirectives(t *testing.T) {
-	dir := parseTestdataDir()
-	matches, err := filepath.Glob(filepath.Join(dir, "*.sngl"))
+	matches, err := filepath.Glob(filepath.Join("testdata", "*.sngl"))
 	if err != nil {
 		t.Fatalf("glob: %v", err)
 	}
@@ -53,6 +51,9 @@ func TestParseErrorDirectives(t *testing.T) {
 				t.Fatalf("parsed without error; %d ERROR(parse) directive(s) expected one", len(want))
 			}
 			got := perr.Error()
+			if strings.Contains(got, "parser panic") {
+				t.Errorf("the parser panicked: %s", got)
+			}
 			for _, d := range want {
 				if !strings.Contains(got, d.Substring) {
 					t.Errorf("line %d: error does not contain %q\n  got: %s", d.Pos(), d.Substring, got)
@@ -74,56 +75,4 @@ func TestParseErrorDirectives(t *testing.T) {
 		t.Fatal("no ERROR(parse) directives found; this test asserts nothing")
 	}
 	t.Logf("evaluated %d fixture(s)", found)
-}
-
-// A malformed parameter list must reach the caller as parse errors and nothing
-// else. buildVisualOrStmt tested for a trailing assign, toggle and increment
-// under one done() guard while each of the three consumed, so an exhausted
-// iterator walked off the tree and the panic surfaced as
-// "parser panic: index out of range" alongside the real errors.
-//
-// An empty entry is what exhausts it: ParamList admits a *trailing* comma, so
-// `@change(,)` -- a comma with no Param before it -- leaves the recovery tree
-// one element short of what the three tests read.
-func TestMalformedParamListDoesNotPanic(t *testing.T) {
-	src := []byte(`import . "sngl:ui"
-
-component main node {
-    var d = ""
-    input(value=d, @change(,) {
-        d = ""
-    })
-}
-`)
-	_, err := parser.Parse("trailing.sngl", src)
-	if err == nil {
-		t.Fatal("parsed without error; a param list with no entry before its comma is not valid")
-	}
-	if strings.Contains(err.Error(), "parser panic") {
-		t.Errorf("builder panicked: %s", err)
-	}
-	if !strings.Contains(err.Error(), `unexpected ")"`) {
-		t.Errorf("expected the ordinary parse error, got: %s", err)
-	}
-}
-
-// Recovery can end a parameter at its `const`, `:` or `@` marker, and an enum
-// at its type parameters. The builder read on past the end of either, and the
-// panic surfaced as "parser panic: index out of range" alongside the real
-// errors.
-func TestTruncatedRecoveryDoesNotPanic(t *testing.T) {
-	for _, src := range []string{
-		"func f(const) {}\n",
-		"func f(e enum[T] { a }) {}\n",
-		"var e enum[T] { a }\n",
-	} {
-		_, err := parser.Parse("truncated.sngl", []byte(src))
-		if err == nil {
-			t.Errorf("%q parsed without error", src)
-			continue
-		}
-		if strings.Contains(err.Error(), "parser panic") {
-			t.Errorf("%q: builder panicked: %s", src, err)
-		}
-	}
 }

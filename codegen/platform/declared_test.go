@@ -1,4 +1,4 @@
-package codegen_test
+package platform_test
 
 import (
 	"strings"

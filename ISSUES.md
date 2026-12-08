@@ -162,6 +162,9 @@ reports.
 - Errors print twice (`Error: X` then `X`).
 - Generated Go exports internal names (`Visible__inst0`, `SetVisible__inst0`,
   `Measurement`).
+- Go: a program declaring its own `unit measurement { … }` beside `sngl:ui`
+  emits two `type Measurement` declarations ("Measurement redeclared in this
+  block"), and ui's fields then read `.Rem` off the program's.
 - html emits `<input type="">`.
 - html: a local named like a var of its component reads the var: `var b = bumped(p)` in a method of a component declaring `b` emits `state2.b` for the
   local. design/plugins.md records the same gap on the Go mutation targets.

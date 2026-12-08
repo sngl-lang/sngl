@@ -1,4 +1,4 @@
-package optimize_test
+package build_test
 
 import (
 	"fmt"
@@ -9,6 +9,7 @@ import (
 
 	"duckfam.us/sngl/internal/build"
 	"duckfam.us/sngl/internal/parser"
+	"duckfam.us/sngl/ir"
 )
 
 // foldBenchSource is a static html page of many styled nodes, each label a
@@ -49,7 +50,7 @@ func BenchmarkFoldStyledPage(b *testing.B) {
 	if err != nil {
 		b.Fatal(err)
 	}
-	pkg, err := build.Check(doc, build.CheckConfig{FS: fsys, IsMain: true})
+	pkg, err := build.Check(doc, build.CheckConfig{FS: fsys, IsMain: true, Targets: []ir.StaticTarget{{Platform: "html", Language: "none"}}})
 	if err != nil {
 		b.Fatal(err)
 	}
