@@ -620,6 +620,14 @@ type CLink struct {
 // CSource is a C file a c.link ships: its name, which is the file's own
 // without the directory it sat in, since a header beside it is included by
 // that name, and what it holds.
+// KtSource is a Kotlin file a declaration carries: its name as the mark
+// wrote it, relative to the package, and its text. The text's `package` line
+// says where a build places it.
+type KtSource struct {
+	Path string
+	Text string `json:"-"`
+}
+
 type CSource struct {
 	Name string
 	// Path is the file as the c.link names it, relative to the file the
@@ -904,6 +912,10 @@ type DeclInfo struct {
 	// native a target's override calls, and collected by that target's build
 	// from every declaration the program reaches.
 	Permissions []string `json:",omitempty"`
+	// KtSources are the Kotlin files `#[kt.source(…)]` says the declaration
+	// is implemented by, read when it was checked: a build that reaches the
+	// declaration compiles them in, and one that does not ships none.
+	KtSources []KtSource `json:",omitempty"`
 	// Foreign is what the declaration corresponds to outside SNGL. The tag is
 	// load-bearing: without it Foreign.Name and Name collide in the encoder
 	// and neither is written.

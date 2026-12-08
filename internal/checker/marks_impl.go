@@ -2,6 +2,7 @@ package checker
 
 import (
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 
@@ -39,6 +40,7 @@ var markImpls = map[markKey]markImpl{
 	{"language/c", "frees"}:            markCFrees,
 	{"macro", "unusable"}:              markUnusable,
 	{"language/kotlin", "native"}:      markKotlinNative,
+	{"language/kotlin", "source"}:      markKotlinSource,
 	{"language/go", "native"}:          markGoNative,
 	{"language/go", "async"}:           markGoAsync,
 	{"language/js", "native"}:          markJSNative,
@@ -297,6 +299,39 @@ func markGoNative(m *mark) error {
 		}
 	default:
 		return fmt.Errorf("#[go.native] cannot mark %s; only a func, a struct, a const or a var names a Go identifier", ast.DeclFormName(m.decl))
+	}
+	return nil
+}
+
+// markKotlinSource implements #[kt.source("path")]: the Kotlin file the
+// declaration is implemented by, read now -- a missing one, or one outside
+// the package, is an error where it is named -- and compiled into a build
+// that reaches the declaration, as #[android.permission] is asked for.
+func markKotlinSource(m *mark) error {
+	name := m.args.String("path")
+	if name == "" {
+		return fmt.Errorf("#[kt.source] requires a path")
+	}
+	if path.Ext(name) != ".kt" {
+		return fmt.Errorf("#[kt.source(%q)]: a Kotlin source is a .kt file", name)
+	}
+	var info *ir.DeclInfo
+	switch d := m.sym.(type) {
+	case *ir.Func:
+		info = &d.DeclInfo
+	case *ir.Component:
+		info = &d.DeclInfo
+	case *ir.StructDef:
+		info = &d.DeclInfo
+	default:
+		return fmt.Errorf("#[kt.source] cannot mark %s; only a function, a component or a struct is reached", ast.DeclFormName(m.decl))
+	}
+	clean, data, err := m.c.readBesideFile(m.attr.Pos, name, "Kotlin source")
+	if err != nil {
+		return fmt.Errorf("#[kt.source(%q)]: %w", name, err)
+	}
+	if !slices.ContainsFunc(info.KtSources, func(s ir.KtSource) bool { return s.Path == clean }) {
+		info.KtSources = append(info.KtSources, ir.KtSource{Path: clean, Text: string(data)})
 	}
 	return nil
 }

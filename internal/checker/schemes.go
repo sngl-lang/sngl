@@ -538,25 +538,37 @@ func (c *checker) readCSource(pos ast.Pos, name string) (ir.CSource, error) {
 		}
 		return ir.CSource{Name: path.Base(full), Path: filepath.ToSlash(rel), Text: string(data)}, nil
 	}
+	if ext := path.Ext(name); ext != ".c" && ext != ".h" {
+		return ir.CSource{}, fmt.Errorf("a source is a C file or a header, .c or .h")
+	}
+	clean, data, err := c.readBesideFile(pos, name, "source")
+	if err != nil {
+		return ir.CSource{}, err
+	}
+	return ir.CSource{Name: path.Base(clean), Path: clean, Text: string(data)}, nil
+}
+
+// readBesideFile reads a file a mark or a directive at pos names, relative to
+// the package -- beside the file naming it, or below it: what a build ships
+// is what the check read, so a name reaching out of the package is refused.
+// what names the file in that refusal.
+func (c *checker) readBesideFile(pos ast.Pos, name, what string) (string, []byte, error) {
 	clean := path.Clean(name)
 	if path.IsAbs(clean) || clean == ".." || strings.HasPrefix(clean, "../") {
-		return ir.CSource{}, fmt.Errorf("a source sits beside the file naming it, or below it")
-	}
-	if ext := path.Ext(clean); ext != ".c" && ext != ".h" {
-		return ir.CSource{}, fmt.Errorf("a source is a C file or a header, .c or .h")
+		return "", nil, fmt.Errorf("a %s sits beside the file naming it, or below it", what)
 	}
 	fsys, full := c.cfg.FS, path.Join(c.cfg.PkgPath, clean)
 	if c.inLibSource() {
 		fsys, full = lib.FS, path.Join(path.Dir(pos.File), clean)
 	}
 	if fsys == nil {
-		return ir.CSource{}, fmt.Errorf("this check reads no files")
+		return "", nil, fmt.Errorf("this check reads no files")
 	}
 	data, err := fs.ReadFile(fsys, full)
 	if err != nil {
-		return ir.CSource{}, err
+		return "", nil, err
 	}
-	return ir.CSource{Name: path.Base(clean), Path: clean, Text: string(data)}, nil
+	return clean, data, nil
 }
 
 // reportUnlinkedCNativeCalls refuses a call of a program's `#[c.native]`
