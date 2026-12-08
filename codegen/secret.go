@@ -12,7 +12,7 @@ import (
 func UsesSecret(pkg *ir.Package) bool {
 	found := false
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func.Raw != nil && strings.HasPrefix(c.Func.Raw.Intrinsic, "secret.") {
+		if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil && strings.HasPrefix(c.Func.In(pkg).Intrinsic, "secret.") {
 			found = true
 			return ir.SkipAll
 		}
