@@ -6,7 +6,7 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// UsesSettings reports whether pkg reaches sngl:settings' store, which the
+// UsesSettings reports whether pkg reaches sngl:store/settings' store, which the
 // program's own entry point then opens on each target.
 func UsesSettings(pkg *ir.Package) bool {
 	found := false

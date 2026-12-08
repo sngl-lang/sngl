@@ -1,0 +1,16 @@
+import marks "sngl:internal/marks"
+
+// Whether a store keeps its values in this run's memory rather than in the
+// platform's own place: true for a test and the interpreter, false for a
+// shipped program. The build's own evaluator answers it, so a store branches on
+// it and each build emits only the one path -- a shipped program never carries
+// the in-memory fallback, and a test never carries the platform call.
+#[marks.intrinsic("store._ephemeral", build)]
+func ephemeral() bool
+
+// What this program's values are kept under in the platform's store: the
+// output's name, or "sngl-app" where it gave none. The build's own evaluator
+// answers it as a literal, so a store that keeps its own place reaches it with
+// no runtime state to carry the name.
+#[marks.intrinsic("store._app", build)]
+func app() string

@@ -1,6 +1,7 @@
 package golang
 
 import (
+	"strconv"
 	"strings"
 
 	"duckfam.us/sngl/codegen"
@@ -280,15 +281,36 @@ func init() {
 		})
 	}
 
-	// --- sngl:settings, over the place the program's main opened ---
+	// --- sngl:store/settings, over the place the program's main opened ---
 	for id, goName := range map[string]string{
-		"settings._persistent": "Persistent", "settings._read": "Read", "settings._write": "Write",
+		"settings._read": "Read", "settings._write": "Write",
 	} {
 		call := "snglsettings." + goName
 		regImp(id, []string{SettingsImportPath}, func(a []string) string {
 			return call + "(" + strings.Join(a, ", ") + ")"
 		})
 	}
+
+	// --- sngl:store/secret, over the OS keyring directly ---
+	//
+	// The service name is store._app folded to a literal, so the keyring call
+	// needs no runtime state and no wrapper package. A test build never reaches
+	// these: store._ephemeral folds its guard away first.
+	keyringImps := []string{KeyringImportPath, "errors"}
+	regImp("secret._available", keyringImps, func(a []string) string {
+		return "func() bool { _, err := keyring.Get(" + a[0] + ", " + strconv.Quote(secretProbeKey) +
+			"); return err == nil || errors.Is(err, keyring.ErrNotFound) }()"
+	})
+	regImp("secret._load", keyringImps, func(a []string) string {
+		return "func() string { v, err := keyring.Get(" + a[0] + ", " + a[1] +
+			"); if err != nil { return \"\" }; return v }()"
+	})
+	regImp("secret._save", []string{KeyringImportPath}, func(a []string) string {
+		return "func() { _ = keyring.Set(" + a[0] + ", " + a[1] + ", " + a[2] + ") }()"
+	})
+	regImp("secret._forget", []string{KeyringImportPath}, func(a []string) string {
+		return "func() { _ = keyring.Delete(" + a[0] + ", " + a[1] + ") }()"
+	})
 
 	// --- html placement directives (GitLab #27) ---
 	// html.frontend(v)/html.backend(v) are identity directives consumed by the

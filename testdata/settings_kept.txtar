@@ -1,9 +1,9 @@
-sngl:settings on each target. A test keeps its values in the library's
+sngl:store/settings on each target. A test keeps its values in the library's
 memory var, which is program state, so each starts with none: nothing opens
 the platform's place, the program's own entry point being what opens it.
 
 -- app.sngl --
-import settings "sngl:settings"
+import settings "sngl:store/settings"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -3478,7 +3478,7 @@ package test.sngl.app
 import android.content.Context
 import android.content.SharedPreferences
 
-// sngl:settings' place: the app's SharedPreferences, "sngl.settings" for the
+// sngl:store/settings' place: the app's SharedPreferences, "sngl.settings" for the
 // app's own values and "sngl.settings.<scope>" for a scope's. MainActivity
 // opens it; a test runs on an activity of its own and never does, so it keeps
 // its values in the library's memory.

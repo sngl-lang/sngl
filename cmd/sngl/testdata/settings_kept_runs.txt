@@ -30,7 +30,7 @@ stdout '^count 1$'
 
 -- app.sngl --
 import go "sngl:language/go"
-import settings "sngl:settings"
+import settings "sngl:store/settings"
 import time "sngl:time"
 import ui "sngl:ui"
 
@@ -71,7 +71,7 @@ ui.window {
 }
 -- c.sngl --
 import c "sngl:x/c"
-import settings "sngl:settings"
+import settings "sngl:store/settings"
 import time "sngl:time"
 import ui "sngl:ui"
 

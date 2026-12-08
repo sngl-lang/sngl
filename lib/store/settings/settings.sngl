@@ -1,5 +1,6 @@
 import json "sngl:json"
 import marks "sngl:internal/marks"
+import build "sngl:internal/store"
 
 // Where a store keeps its values.
 //
@@ -20,7 +21,7 @@ context #store(Store{})
 // The value stored under `name`, or null where none is, or where the one
 // stored does not read as a T.
 func load[T any](name string) option[T] {
-    var text = store.place == Place.memory || !_persistent() ? memory.get(_slot(store, name), "") : _read(_scope(store), name)
+    var text = store.place == Place.memory || build.ephemeral() ? memory.get(_slot(store, name), "") : _read(_scope(store), name)
     if text == "" {
         return null
     }
@@ -33,9 +34,10 @@ func load[T any](name string) option[T] {
 // Stores `value` under `name`.
 func save[T any](name string, value T) {
     var text = json.encode(value)
-    if store.place == Place.memory || !_persistent() {
+    if store.place == Place.memory || build.ephemeral() {
         memory[_slot(store, name)] = text
-    } else {
+    }
+    if store.place != Place.memory && !build.ephemeral() {
         _write(_scope(store), name, text)
     }
 }
@@ -78,11 +80,6 @@ var memory map[string, string] = {}
 func _scope(s Store) => s.scope != null ? s.scope : ""
 
 func _slot(s Store, name string) => "{_scope(s)}/{name}"
-
-// Whether the platform's place is open: the program's own entry point opens
-// it, which a test and the interpreter never run.
-#[marks.intrinsic("settings._persistent", readonly)]
-func _persistent() bool
 
 // The text stored under `name` in `scope`, "" for the app's own, or "" where
 // none is: JSON text is never empty.

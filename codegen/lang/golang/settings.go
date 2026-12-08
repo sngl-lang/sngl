@@ -17,8 +17,10 @@ func SettingsApp(name string) string {
 }
 
 // OpenSettings is the statement at the head of a main that opens place for
-// sngl:settings, or "" where pkg keeps none. Only a main opens one, which a
-// test and the test agent never run, so they keep values in memory.
+// sngl:store/settings, or "" where pkg keeps none. A shipped program's _read and
+// _write reach the place it opens; a test build folds store._ephemeral true and
+// keeps its values in memory, never reaching them, so a test touches no place
+// whether or not its main runs.
 func OpenSettings(pkg *ir.Package, place string) string {
 	if pkg == nil || !codegen.UsesSettings(pkg) {
 		return ""

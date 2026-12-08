@@ -144,11 +144,20 @@ func i18nPluralKeyGoName(snglName string) string {
 // which each i18n spelling registers where it is emitted.
 const SnglI18nImportPath = "duckfam.us/sngl/pkg/go/i18n"
 
-// SettingsImportPath is the runtime sngl:settings is kept through, and
+// SettingsImportPath is the runtime sngl:store/settings is kept through, and
 // FyneSettingsImportPath fyne's place in it.
 const (
 	SettingsImportPath     = "duckfam.us/sngl/pkg/go/snglsettings"
 	FyneSettingsImportPath = "duckfam.us/sngl/pkg/go/fyneprefs"
+)
+
+// KeyringImportPath is the OS keyring sngl:store/secret calls directly, with
+// no wrapper: a shipped program's secret store is keyring.Get/Set/Delete under
+// the output's name, and secretProbeKey is the absent key a probe reads to
+// learn whether the keyring answers (reading an absent key never prompts).
+const (
+	KeyringImportPath = "github.com/zalando/go-keyring"
+	secretProbeKey    = "\x00sngl.secret.probe"
 )
 
 // PackageUsesI18n reports whether any function or component in pkg

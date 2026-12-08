@@ -215,7 +215,8 @@ func generateGo(req *codegen.Request, sink codegen.Sink) error {
 			return fmt.Errorf("win32: %w", err)
 		}
 	}
-	// A main opens the place sngl:settings keeps values; a test never does.
+	// A main opens the place sngl:store/settings keeps values in; a test never
+	// does. sngl:store/secret needs no open -- it calls the keyring directly.
 	open := golang.OpenSettings(pkg, golang.SettingsFile(codegen.OptionString(req.Options, "name")))
 	if open != "" {
 		fe.RequireImport(golang.SettingsImportPath)

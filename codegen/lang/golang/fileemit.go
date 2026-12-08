@@ -220,7 +220,19 @@ func (fe *fileEmitter) renderImports() []byte {
 // → "i18n". Mirrors the implicit aliasing Go uses by default; the
 // emitter only emits an explicit alias when the conventional one
 // collides with another import.
+// knownGoPackageNames gives the package name for import paths whose last
+// component is not it: go-keyring's package is "keyring", and the stripped
+// basename "go" is a keyword besides.
+var knownGoPackageNames = map[string]string{
+	KeyringImportPath: "keyring",
+}
+
 func goAliasFor(p string) string {
+	// A package whose name is not its path's last component, where the derived
+	// alias would be wrong or (go-keyring -> "go") a keyword.
+	if a, ok := knownGoPackageNames[p]; ok {
+		return a
+	}
 	base := path.Base(p)
 	// Semantic-import-versioned modules end in /vN (e.g.
 	// "charm.land/bubbletea/v2"); the Go package name is the parent

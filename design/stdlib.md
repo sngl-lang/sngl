@@ -131,7 +131,8 @@ The tiers, and the split between them is the whole point of the system:
   marks saying which protobuf message a struct is. See **gRPC** below.
 - **`lib/sql/` → `sngl:sql`** — a statement run against a database while the
   program runs, its arguments and its rows as JSON. See **SQL** below.
-- **`lib/settings/` → `sngl:settings`** — values an app keeps from one run to the next: `kept`, which binds a var to a stored value, `load` and `save`, and the `store` context saying where. See **Settings** below.
+- **`lib/store/settings/` → `sngl:store/settings`** — values an app keeps from one run to the next: `kept`, which binds a var to a stored value, `load` and `save`, and the `store` context saying where. See **Settings** below.
+- **`lib/store/secret/` → `sngl:store/secret`** — a named secret kept in the platform's secure store: `save`, `load` and `forget`, `available` saying whether one is reachable, and the `store` context saying where. See **Secret** below.
 - **`lib/dialog/` → `sngl:dialog`** — `Alert` and `File`: host-native modal surfaces. Not components — a component is placed in a tree and rendered, whereas `Alert.confirm` hands control to the host and returns what the user chose.
 - **`lib/test/` → `sngl:test`** — `Test`, the receiver a test function's first parameter carries.
 - **`lib/test/browser/` → `sngl:test/browser`** — what a page shows, read in the browser a test runs in: an element's text, attribute, markup and computed style, how many elements a node renders, and a pixel it paints. Each takes the node a test reaches by its `#id` and is answered by html's JavaScript alone, so a fixture importing it builds for html only -- `sngl:test` stays portable, and a question about the document is asked where only a document answers it.
@@ -641,7 +642,7 @@ every target.
 by anything but a string, two fields written under one name, a query field
 holding a struct (`testdata/error_json.sngl`).
 
-**A generic body may encode its own type parameter**, which `sngl:settings`
+**A generic body may encode its own type parameter**, which `sngl:store/settings`
 needs: `kept[T]` writes its `T`. The body is checked with the parameter open
 (`ir.CodecProblemOpen`), and each call or node binding it is checked at the
 type it binds, through the generics between (`ir.GenericCodecs`,
@@ -850,7 +851,7 @@ naming why (`build.Refused`, `cmd/sngl/testdata/error_sql_target.txt`).
 
 ## Settings
 
-**A setting is an option var a component binds** (`lib/settings/settings.sngl`):
+**A setting is an option var a component binds** (`lib/store/settings/settings.sngl`):
 `settings.kept(name="language", default="English", :value=language)` leaves
 the var null until the store answers, loads the stored value, or `default`
 where none is, on mount, and saves from `@update` only what differs from what
@@ -863,29 +864,86 @@ takes, and the program chooses what to show meanwhile (Jonathan's call). `kept`,
 `save` are SNGL over `sngl:json`, which needed a generic body to encode its
 own T (*HTTP and JSON*).
 
-**Where a value lives is three intrinsics and a var.** `_read`, `_write` and
-`_persistent` are answered per language: Go by `pkg/go/snglsettings`, Kotlin
-by `SnglSettings.kt` beside the screen, JavaScript by `localStorage` under
-`sngl.settings/<scope>/<name>`. The memory store is `memory`, a package var
-of `lib/settings`, which every target holds as the program's own state
+**Whether a store keeps its values in memory is a compile-time fact, not a
+runtime gate.** `sngl:internal/store` declares two build-only intrinsics
+(`#[intrinsic(..., build)]`) the optimizer folds and no target emits:
+`store._ephemeral` is true for a test build (`codegen.BuildsTests`) and the
+interpreter and false for a shipped program, and `store._app` is the output's
+name (or `sngl-app`), which a store that names a platform place reaches as a
+literal. The fold is seeded in `optimize.newCtx` from the build's language and
+platform, so each build's dead-code elimination drops the branch it does not
+take: a shipped program carries no in-memory fallback, and a test carries no
+platform call. This is what used to be a runtime "opened" bit a `main` flipped
+and the library read; moving it to build time is what let the keyring go in
+without a wrapper (below) and settled test-safety without one.
+
+**Where a settings value lives is two intrinsics and a var.** `_read` and
+`_write` are answered per language: Go by `pkg/go/snglsettings`, Kotlin by
+`SnglSettings.kt` beside the screen, JavaScript by `localStorage` under
+`sngl.settings/<scope>/<name>`. The memory store is `memory`, a package var of
+`lib/store/settings`, which every target holds as the program's own state
 (`lower.promoteVars`), and the interpreter at the program's root
 (`importedVarOwner`): it read another package's var from its initializer on
-every access, so a write went nowhere a later read looked.
+every access, so a write went nowhere a later read looked. `load` and `save`
+branch on `store.place == Place.memory || build.ephemeral()`, so a test and the
+interpreter keep values in `memory` and never read `_read`/`_write`, and each
+test starts with none.
 
-**Only the program's own entry point opens the platform's place**, so a
-test never touches the reader's settings and each test starts with none,
-without a flag saying it is one: a Go `main` calls `snglsettings.Open`
-(gtk4, win32 and bubbletea a JSON file in `os.UserConfigDir()/<output name>`, fyne
-its Preferences, made with `app.NewWithID(<output name>)`), android's
-MainActivity calls `SnglSettings.init`, and a Go test, the test agent's
-`main` and a Robolectric test on a plain `ComponentActivity` run none of
-them. html has no entry point of its own, so a test page says
-`__snglSettingsInMemory`. The interpreter opens nothing (see `design/trust.md`).
-A C `main` calls `sngl_settings_open` (`clang.OpenSettings`), whose file is
-Go's: settings.json in the same directory, so a program built in either
-language reads what the other kept. `codegen.UsesSettings` gates each of
-these, so a program keeping no settings emits what it did. `settings_kept.sngl` and `settings_kept.txtar` are the
-memory side, `cmd/sngl/testdata/settings_kept_runs.txt` runs gtk4 and fyne
-twice, `TestSettings_AKeptValueOutlivesAReload` reloads a page in Chromium,
-and `pkg/go/snglsettings`' tests hold the file. Nothing yet relaunches an
-android activity.
+**A shipped program's `main` installs the platform's place**, so the folded
+`_read`/`_write` have one to reach: a Go `main` calls `snglsettings.Open` (gtk4,
+win32 and bubbletea a JSON file in `os.UserConfigDir()/<output name>`, fyne its
+Preferences, made with `app.NewWithID(<output name>)`), android's MainActivity
+calls `SnglSettings.init`, and a C `main` calls `sngl_settings_open`
+(`clang.OpenSettings`), whose file is Go's: settings.json in the same directory,
+so a program built in either language reads what the other kept. A test build
+never reaches these -- `build.ephemeral()` folds its guard away -- so no flag or
+`__snglSettingsInMemory` says it is one. `codegen.UsesSettings` gates the Open
+call, so a program keeping no settings emits what it did. `settings_kept.sngl`
+and `settings_kept.txtar` are the memory side,
+`cmd/sngl/testdata/settings_kept_runs.txt` runs gtk4 and fyne twice,
+`TestSettings_AKeptValueOutlivesAReload` reloads a page in Chromium, and
+`pkg/go/snglsettings`' tests hold the file. Nothing yet relaunches an android
+activity.
+
+## Secret
+
+**A secret is a named value kept in the platform's secure store**
+(`lib/store/secret/secret.sngl`): `secret.save("cog-app-password", pw)`,
+`secret.load[string]("cog-app-password")` and `secret.forget(...)`, with
+`secret.available()` saying whether a store is reachable. The shape is
+`sngl:store/settings`' -- generic over the value `sngl:json` writes, scoped by
+a `store` context -- without `kept`: a secret is read from a handler, not bound
+into view state. A value stored by an older build that no longer reads as the
+asked type is passed over, as a setting's is.
+
+**Where a secret lives is four intrinsics**, `_available`, `_load`, `_save` and
+`_forget`, each taking the service name (`store._app`, folded to a literal) so
+the call needs no runtime state and no wrapper package. Go calls the OS keyring
+directly -- `keyring.Get`/`Set`/`Delete` on `github.com/zalando/go-keyring`
+(macOS Keychain, the freedesktop Secret Service, Windows Credential Manager),
+inlined as a small IIFE with the app name baked in; `goAliasFor` maps the
+import to `keyring`, since its path's last component is the keyword `go`, and
+`keep_test_deps.go` keeps `go mod tidy` from dropping a dependency only emitted
+code names. Kotlin keeps it in `SnglSecret.kt` beside the screen, a value
+encrypted under an AES-256-GCM key held in the AndroidKeyStore with the
+ciphertext in a SharedPreferences file named for the app.
+
+**A test build keeps secrets in the `memory` var instead** (`build.ephemeral()`
+folds true), so a test both reaches a working store -- `available()` is true and
+a save round-trips -- and never touches the real keyring, each run starting with
+none. The interpreter is ephemeral the same way, so `sngl run` and `sngl test`
+keep secrets in memory. This is the one place secret differs from the earlier
+design, which had a secret refuse under test rather than round-trip.
+
+**Where no secure store is available, a shipped build refuses.** A browser has
+no OS keyring, so JavaScript answers `false`/`""`/nothing; a C build has none,
+so the codec folds `_available`/`_load`/`_save`/`_forget` to `false`/`""`/no-op
+comma-expressions. The language layer gates `save`, `load` and `forget` on
+`_available()`, so a refusing store keeps nothing and loads null rather than
+falling back to a file -- the one guarantee a secret store owes that a settings
+store does not. An app checks `available()` and tells the reader where it cannot
+keep one. `codegen.UsesSecret` still gates android's `SnglSecret.kt` emission.
+`secret_roundtrip.sngl` pins the in-memory round-trip on the interpreter and
+`secret_store.txtar` the generated desktop (direct keyring) and html (refuse)
+code. The on-device keyring round-trip -- a real OS keyring, an AndroidKeyStore
+-- is recorded on a host that has one, as the gtk4 and android goldens are.

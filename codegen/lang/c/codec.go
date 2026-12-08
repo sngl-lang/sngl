@@ -26,18 +26,28 @@ func init() {
 }
 
 // codecIntrinsic renders a codec call, http.pathEscape or one of
-// sngl:settings' store intrinsics, and reports whether n was one.
+// sngl:store/settings' store intrinsics, and reports whether n was one.
 func (c *Context) codecIntrinsic(n *ir.Call) (string, bool) {
 	arg := func(i int) string { return c.EvalExpr(n.Args[i].Value) }
 	switch n.Func.Intrinsic {
 	case "http.pathEscape":
 		return "sngl_path_escape(" + arg(0) + ")", true
-	case "settings._persistent":
-		return "sngl_settings_persistent()", true
 	case "settings._read":
 		return "sngl_settings_read(" + arg(0) + ", " + arg(1) + ")", true
 	case "settings._write":
 		return "sngl_settings_write(" + arg(0) + ", " + arg(1) + ", " + arg(2) + ")", true
+	case "secret._available":
+		// A C build reaches no secure store. The arguments of the operations
+		// below are still evaluated, so the app and slot helpers stay reachable
+		// and no secret is kept: load is empty, save and forget do nothing. A
+		// test build keeps secrets in memory instead and never reaches these.
+		return "((void)(" + arg(0) + "), false)", true
+	case "secret._load":
+		return "((void)(" + arg(0) + "), (void)(" + arg(1) + `), SNGL_STR(""))`, true
+	case "secret._save":
+		return "((void)(" + arg(0) + "), (void)(" + arg(1) + "), (void)(" + arg(2) + "))", true
+	case "secret._forget":
+		return "((void)(" + arg(0) + "), (void)(" + arg(1) + "))", true
 	}
 	if !codegen.IsCodecCall(n) {
 		return "", false
@@ -468,7 +478,7 @@ func HTTPRuntime(c *Context, sources map[string][]byte) ([]string, error) {
 }
 
 // OpenSettings is the statement at the head of a main that opens
-// sngl:settings' place for the app called app, or "" where pkg keeps no
+// sngl:store/settings' place for the app called app, or "" where pkg keeps no
 // settings: only a main opens one, which a test agent never runs.
 func OpenSettings(pkg *ir.Package, app string) string {
 	if pkg == nil || !codegen.UsesSettings(pkg) {

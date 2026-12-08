@@ -814,10 +814,11 @@ func renderIRComponentMethod(
 // fyneApp is how a main makes its app: with an ID where it keeps settings,
 // since fyne keeps Preferences under the app's ID, and keeps none without one.
 func fyneApp(cfg Config, pkg *ir.Package) string {
+	made := "\ta := app.New()\n"
 	if open := golang.OpenSettings(pkg, "fyneprefs.Of(a)"); open != "" {
-		return fmt.Sprintf("\ta := app.NewWithID(%q)\n", golang.SettingsApp(cfg.Name)) + open
+		made = fmt.Sprintf("\ta := app.NewWithID(%q)\n", golang.SettingsApp(cfg.Name)) + open
 	}
-	return "\ta := app.New()\n"
+	return made
 }
 
 func emitIRMain(b *strings.Builder, cfg Config, info *irAnalysis, pkg *ir.Package) {

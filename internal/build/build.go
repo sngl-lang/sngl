@@ -150,6 +150,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		Platform:    target.Platform,
 		Language:    target.Lang,
 		Dir:         o.Dir,
+		App:         codegen.OptionString(target.Options, "name"),
 		NoCacheBust: optionBool(target.Options, "noCacheBust"),
 		Cache:       evalCache,
 		Trust:       o.Trust,

@@ -39,10 +39,15 @@ func init() {
 	reg := func(id string, fn func(a []string) string) { regImp(id, nil, fn) }
 
 	// --- string ---
-	// sngl:settings, over SnglSettings beside the screen (android).
-	reg("settings._persistent", func(a []string) string { return "SnglSettings.persistent()" })
+	// sngl:store/settings, over SnglSettings beside the screen (android). A test
+	// build keeps values in memory instead (store._ephemeral folds true).
 	reg("settings._read", func(a []string) string { return "SnglSettings.read(" + a[0] + ", " + a[1] + ")" })
 	reg("settings._write", func(a []string) string { return "SnglSettings.write(" + a[0] + ", " + a[1] + ", " + a[2] + ")" })
+	// sngl:store/secret, over SnglSecret (AndroidKeyStore) beside the screen.
+	reg("secret._available", func(a []string) string { return "SnglSecret.available(" + a[0] + ")" })
+	reg("secret._load", func(a []string) string { return "SnglSecret.load(" + a[0] + ", " + a[1] + ")" })
+	reg("secret._save", func(a []string) string { return "SnglSecret.save(" + a[0] + ", " + a[1] + ", " + a[2] + ")" })
+	reg("secret._forget", func(a []string) string { return "SnglSecret.forget(" + a[0] + ", " + a[1] + ")" })
 	// int.parse and float.parse read the grammar snglparse (Go) and the
 	// interpreter read: toIntOrNull takes any script's digits, and
 	// toDoubleOrNull spaces, hex and a type suffix.

@@ -1,7 +1,7 @@
 import async "sngl:async"
 import i18n "sngl:i18n"
 import poke "openapi:./pokeapi.yml"
-import settings "sngl:settings"
+import settings "sngl:store/settings"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 

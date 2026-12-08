@@ -14,7 +14,7 @@ import (
 // settings in memory instead, so this drives the page itself.
 func TestSettings_AKeptValueOutlivesAReload(t *testing.T) {
 	src := `
-import settings "sngl:settings"
+import settings "sngl:store/settings"
 import ui "sngl:ui"
 
 var count option[int] = null

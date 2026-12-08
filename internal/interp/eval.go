@@ -2069,6 +2069,11 @@ func (env *Env) zeroOf(t *ir.Type) (any, error) {
 }
 
 func (env *Env) evalCallSite(call *ir.Call) (any, error) {
+	if call.Func != nil && call.Func.Intrinsic == "store._ephemeral" {
+		// The interpreter never ships: it keeps a store's values in this run's
+		// memory, as a test build does.
+		return true, nil
+	}
 	if call.Func != nil && call.Func.BuildOnly {
 		return env.callBuildOnly(call)
 	}
