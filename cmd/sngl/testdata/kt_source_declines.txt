@@ -1,0 +1,76 @@
+# A Kotlin file a declaration carries is written where its package says. Two
+# landing on one name decline the build naming both marks, and a sources-only
+# build -- written beside MainScreen.kt, the host's project around it --
+# declines one of a package outside the program's, which it has no place for.
+# One of the program's package, or below it, it writes by that package's path.
+
+! sngl build --platform=android twice.sngl
+stderr '#\[kt.source\("a/greeter.kt"\)\] and #\[kt.source\("b/greeter.kt"\)\] are both written as greeter.kt'
+
+! sngl generate --platform=android --opt main=false --out=out outside.sngl
+stderr 'declares package "us.x.native", which a sources-only build writing package "test.sngl.app" beside MainScreen.kt has no place for'
+
+sngl generate --platform=android --opt main=false --out=below below.sngl
+exists below/native/greeter.kt
+
+-- twice.sngl --
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.source("a/greeter.kt")]
+#[kt.native("us.x.a.Greeter.greet")]
+func greetA() string
+
+#[kt.source("b/greeter.kt")]
+#[kt.native("us.x.b.Greeter.greet")]
+func greetB() string
+
+ui.app {
+    ui.text(value=greetA() + greetB())
+}
+-- a/greeter.kt --
+package us.x.a
+
+object Greeter {
+    fun greet(): String = "a"
+}
+-- b/greeter.kt --
+package us.x.b
+
+object Greeter {
+    fun greet(): String = "b"
+}
+-- outside.sngl --
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.source("native/greeter.kt")]
+#[kt.native("us.x.native.Greeter.greet")]
+func greet() string
+
+ui.app {
+    ui.text(value=greet())
+}
+-- native/greeter.kt --
+package us.x.native
+
+object Greeter {
+    fun greet(): String = "x"
+}
+-- below.sngl --
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.source("inner/greeter.kt")]
+#[kt.native("test.sngl.app.native.Greeter.greet")]
+func greet() string
+
+ui.app {
+    ui.text(value=greet())
+}
+-- inner/greeter.kt --
+package test.sngl.app.native
+
+object Greeter {
+    fun greet(): String = "x"
+}
