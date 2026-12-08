@@ -43,6 +43,11 @@
 //
 // -only lint runs steps 1-7 and -only test step 8.
 //
+// -deadcode=false skips step 7. The tool builds SSA for every package and
+// test variant at once and holds about 5GB however its roots are split -- one
+// root, cmd/sngl, alone takes 5.4GB -- so CI, whose job containers are given
+// less, runs without it and the step is held locally.
+//
 // -update runs none of them. It reruns, under the same headless compositor,
 // the tests of every package that holds recorded runs or goldens -- each
 // declares an `update` flag (recordPackages) -- with -update, which rewrites
@@ -53,7 +58,7 @@
 // tests link what CI lacks, as the host's GTK -- and writes it again; step 8
 // leaves such a package out while its digest stands (testrun.go).
 //
-// Usage: go tool verify [-v] [-dry] [-full] [-cover] [-only lint|test] [-update]
+// Usage: go tool verify [-v] [-dry] [-full] [-cover] [-deadcode=false] [-only lint|test] [-update]
 package main
 
 import (
@@ -133,6 +138,7 @@ func main() {
 	only := flag.String("only", "", "run only the `lint` steps (1-7) or the `test` step (8); both when empty")
 	update := flag.Bool("update", false, "rerecord every package's recorded runs and goldens instead of verifying")
 	cover := flag.Bool("cover", false, "measure cross-package coverage in the test step, which reruns every package")
+	dead := flag.Bool("deadcode", true, "run the deadcode step (7), which holds about 5GB")
 	flag.Parse()
 
 	log.SetFlags(0)
@@ -160,7 +166,7 @@ func main() {
 		exit(0)
 	}
 	if *only != "test" {
-		lint(*dry, pkgs)
+		lint(*dry, *dead, pkgs)
 	}
 	if *only == "lint" {
 		exit(0)
@@ -659,7 +665,7 @@ func shortPkg(full string) string {
 }
 
 // lint is steps 1-7: what checks the source rather than running it.
-func lint(dry bool, pkgs []string) {
+func lint(dry, dead bool, pkgs []string) {
 	// Step 1: go generate (skip in dry mode)
 	if !dry {
 		if !runStep("generate", "go", append([]string{"generate"}, pkgs...)...) {
@@ -722,7 +728,7 @@ func lint(dry bool, pkgs []string) {
 	}
 
 	// Step 7: deadcode
-	if !deadcode(pkgs) {
+	if dead && !deadcode(pkgs) {
 		exit(1)
 	}
 }
