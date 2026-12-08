@@ -72,7 +72,7 @@ ui.app {
     rows()
 }
 -- testrun/android/kotlin/app.sngl/one/1 --
-sha256:4c2483c6da17e636eba13804edd2e55c
+sha256:15ba14dc387660314c69a0722ca9dc68
 {
   "results": [
     {
@@ -82,7 +82,7 @@ sha256:4c2483c6da17e636eba13804edd2e55c
   ]
 }
 -- testrun/android/kotlin/app.sngl/rows/1 --
-sha256:05ca30b4d1666e3b8169ab4e8ad66f66
+sha256:d84b6b7282e35f972219f6da47b22003
 {
   "results": [
     {

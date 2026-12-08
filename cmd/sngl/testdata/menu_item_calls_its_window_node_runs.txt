@@ -91,7 +91,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/shell/1 --
-sha256:e791cf5c37e9dce737ec5b576ca02c9a
+sha256:2deefc02f3bb45795f5318c2336e816c
 {
   "results": [
     {

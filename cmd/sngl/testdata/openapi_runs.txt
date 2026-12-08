@@ -348,7 +348,7 @@ components:
       - name
       - parent_breed
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:9cca97d4f398488484918e9df435fbfa
+sha256:347f4298a7f455358ec65053b77a2273
 {
   "results": [
     {
@@ -366,7 +366,7 @@ sha256:9cca97d4f398488484918e9df435fbfa
   ]
 }
 -- testrun/android/kotlin/app.sngl/pager/1 --
-sha256:4443855e2f418ff2dc9e6a1dadd15254
+sha256:0b82e1e671ba8f45ee3baaee92e4c858
 {
   "results": [
     {
@@ -376,7 +376,7 @@ sha256:4443855e2f418ff2dc9e6a1dadd15254
   ]
 }
 -- testrun/android/kotlin/app.sngl/retrier/1 --
-sha256:8de201c6f74e99277e0f219b79ec29b4
+sha256:1121619485daa9ea05f947cbc5aa3078
 {
   "results": [
     {

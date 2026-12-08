@@ -66,7 +66,7 @@ component shell ui.surface {
     }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:55209aa51123da1a87e95e095150fd72
+sha256:684d4e35d3404c8842bfb18288f5c880
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:55209aa51123da1a87e95e095150fd72
   ]
 }
 -- testrun/android/kotlin/app.sngl/pair/1 --
-sha256:8ec710a061ca48c998e187e566eddbaa
+sha256:53d42f47c0147d7ac51a27c0e62df21f
 {
   "results": [
     {

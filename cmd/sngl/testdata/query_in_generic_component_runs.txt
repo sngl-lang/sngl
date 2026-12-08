@@ -103,7 +103,7 @@ ui.app {
     many()
 }
 -- testrun/android/kotlin/app.sngl/many/1 --
-sha256:e8a29e01ea1ebeadcdc5da3f54011dde
+sha256:5d5f371f1e47f8e1fec00f22726faac9
 {
   "results": [
     {
@@ -113,7 +113,7 @@ sha256:e8a29e01ea1ebeadcdc5da3f54011dde
   ]
 }
 -- testrun/android/kotlin/app.sngl/one/1 --
-sha256:bdcd24995a3375bcb616442191e734d5
+sha256:4ab0948905e9a35298f888381a4ee667
 {
   "results": [
     {

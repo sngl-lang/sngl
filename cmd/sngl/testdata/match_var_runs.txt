@@ -118,7 +118,7 @@ func testView(t Test, c panel) {
     t.assert(c.named != null)
 }
 -- testrun/android/kotlin/app.sngl/panel/1 --
-sha256:9be96ebf9fe7351b12eaa7eff0c76b1e
+sha256:c48c01c778570c6611be4ddbce6279a1
 {
   "results": [
     {

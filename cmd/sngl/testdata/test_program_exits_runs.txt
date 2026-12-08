@@ -51,7 +51,7 @@ func testTheProgramGoesAway(t test.Test, c page) {
     t.assert(depth(1000000000) > 0)
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:ce3110a8872f116d8dcae4522859ef97
+sha256:cb4fd9b315ec58be85c5b24a6ab32f0c
 {
   "results": [
     {

@@ -174,7 +174,7 @@ func testComponent(t Test, c panel) {
     t.assert(c.outcome.value == "failed: odd")
 }
 -- testrun/android/kotlin/app.sngl/panel/1 --
-sha256:7be07c538d7e478ed7fe2bd646dabb1f
+sha256:76a10ff6e04b3a59c0024f5e02547377
 {
   "results": [
     {

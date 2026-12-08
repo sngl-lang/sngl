@@ -130,7 +130,7 @@ ui.app {
     pad
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:cb67512598fedead210fb1419dd9dbdd
+sha256:064d23e4c5fea92a62f6610363f802f9
 {
   "results": [
     {
@@ -148,7 +148,7 @@ sha256:cb67512598fedead210fb1419dd9dbdd
   ]
 }
 -- testrun/android/kotlin/app.sngl/pad/1 --
-sha256:43f1d331a39375d04717244a3f1c1980
+sha256:c130720eb36a136d2053e9a04591132b
 {
   "results": [
     {

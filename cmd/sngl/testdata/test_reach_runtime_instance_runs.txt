@@ -246,7 +246,7 @@ app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:074a73d4fbed4a9b491ca1bdc01a5456
+sha256:6985366fb30f5cd3599aafb41c7dbe0c
 {
   "results": [
     {
@@ -264,7 +264,7 @@ sha256:074a73d4fbed4a9b491ca1bdc01a5456
   ]
 }
 -- testrun/android/kotlin/sites.sngl/main/1 --
-sha256:585bea72a50e0057d3dd2d8b58271493
+sha256:183775ca5d1d5a4e3e2a82f48af5387b
 {
   "results": [
     {

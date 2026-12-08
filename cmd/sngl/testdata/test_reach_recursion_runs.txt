@@ -226,7 +226,7 @@ app {
     main
 }
 -- testrun/android/kotlin/buttons.sngl/main/1 --
-sha256:4f854a6fad81c33331f21fae3733642e
+sha256:95e70354f1ee7b05d5b095be703aeeac
 {
   "results": [
     {
@@ -236,7 +236,7 @@ sha256:4f854a6fad81c33331f21fae3733642e
   ]
 }
 -- testrun/android/kotlin/counters.sngl/main/1 --
-sha256:ea72296bb4cccaee1a960527c1c6e821
+sha256:399dba7863b7ac2756f10a3b27302c8d
 {
   "results": [
     {
@@ -246,7 +246,7 @@ sha256:ea72296bb4cccaee1a960527c1c6e821
   ]
 }
 -- testrun/android/kotlin/recursion.sngl/main/1 --
-sha256:33941d19090053dfff19a115984c7619
+sha256:d06a9871d319a4b96f6b4ae9dde28fcd
 {
   "results": [
     {

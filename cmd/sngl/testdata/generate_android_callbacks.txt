@@ -13,24 +13,24 @@ sngl generate --platform=android --out=out app.sngl
 
 # textarea forwards @input onto onValueChange. The lambda's parameter is the
 # text Compose passed, which is the event's own parameter and which the
-# handler reads. Its `value` is one-way, so the field shows a remembered cell
+# handler reads. Its `value` is one-way, so the field shows a state cell
 # of its own that starts at `notes`, and the callback writes the cell before
 # the handler writes `notes`.
-grep 'var value__inst0 by remember \{ mutableStateOf\(notes\) \}' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'var value__inst0 by mutableStateOf\(notes\)$' out/app/src/main/java/test/sngl/app/MainScreen.kt
 grep 'value__inst0 = v$' out/app/src/main/java/test/sngl/app/MainScreen.kt
 grep 'notes = v$' out/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # toggle puts the Switch before its label. A call site that binds nothing
 # leaves the toggle a cell of its own, which Compose's report writes.
-grep 'var checked__inst0 by remember \{ mutableStateOf\(flag\) \}' out/app/src/main/java/test/sngl/app/MainScreen.kt
-grep 'Switch\(checked = checked__inst0, onCheckedChange = \{ on ->' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'var checked__inst0 by mutableStateOf\(flag\)$' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'Switch\(checked = state\.checked__inst0, onCheckedChange = \{ on ->' out/app/src/main/java/test/sngl/app/MainScreen.kt
 grep 'checked__inst0 = on$' out/app/src/main/java/test/sngl/app/MainScreen.kt
 grep 'Text\(text = "Wifi", modifier = Modifier\)' out/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # A two-way `:checked` binding reaches the same callback: the write-back is the
 # binding's, injected into the lambda because the lambda is what reports the
 # change, and it writes the state Compose reported rather than toggling it.
-grep 'Checkbox\(checked = flag, onCheckedChange = \{' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'Checkbox\(checked = state\.flag, onCheckedChange = \{' out/app/src/main/java/test/sngl/app/MainScreen.kt
 grep 'flag = on$' out/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # modal renders its title, and @close is the Dialog's dismiss callback.
@@ -44,7 +44,7 @@ grep 'Surface\(shape = MaterialTheme\.shapes\.medium\) \{' out/app/src/main/java
 
 # A program can pass its own lambda to an intrinsic directly; the parameter
 # names in the emitted Kotlin are the ones it wrote.
-grep 'Switch\(checked = flag, modifier = Modifier\.safeDrawingPadding\(\), onCheckedChange = \{ v ->' out/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'Switch\(checked = state\.flag, modifier = Modifier\.safeDrawingPadding\(\), onCheckedChange = \{ v ->' out/app/src/main/java/test/sngl/app/MainScreen.kt
 grep 'flag = v' out/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # A func-typed prop on a component of the program's own takes a lambda the same

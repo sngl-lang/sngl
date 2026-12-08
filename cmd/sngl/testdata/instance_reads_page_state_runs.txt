@@ -61,7 +61,7 @@ func testComesBack(t test.Test, c main) {
     t.assert(c.c != null && c.c.shown() == "picked b")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:0a451645e21c13a1b7cc7feef2c4bf6f
+sha256:74a89111633a473c340e3cf1f39af6ec
 {
   "results": [
     {
