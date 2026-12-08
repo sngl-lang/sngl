@@ -4165,10 +4165,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.state) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             for (i in __identified0(state.items)) {
@@ -4674,6 +4671,6 @@ pass sha256:c31f9ab180ee846f8c2d5fcadab4029d
 -- run/go/gtk4 --
 pass sha256:deefdb62382c5d047651a6d0764f5a43
 -- run/kotlin/android --
-pass sha256:a43d16ff329c54024b409d11fe951093
+pass sha256:b9afc5007713820d0c7c15b31adbcff4
 -- run/none/html --
 pass sha256:609ec8f05f257c0de98b438a28f6beff

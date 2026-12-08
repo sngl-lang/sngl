@@ -3623,12 +3623,12 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -3652,38 +3652,48 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var shown__inst0 by mutableStateOf(true)
+    var visible__inst0 by mutableStateOf(true)
+    var checked__inst0 by mutableStateOf(false)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var shown__inst0 by remember { mutableStateOf(true) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var checked__inst0 by remember { mutableStateOf(false) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Row(modifier = Modifier.testTag("bound"), verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = shown__inst0, onCheckedChange = { on ->
-                    shown__inst0 = on
+                Checkbox(checked = state.shown__inst0, onCheckedChange = { on ->
+                    state.shown__inst0 = on
                 })
                 Text(text = "bound", modifier = Modifier)
             }
             Row(modifier = Modifier.testTag("free"), verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = checked__inst0, onCheckedChange = { on ->
-                    checked__inst0 = on
+                Checkbox(checked = state.checked__inst0, onCheckedChange = { on ->
+                    state.checked__inst0 = on
                 })
                 Text(text = "free", modifier = Modifier)
             }
-            Text(text = (if (checked__inst0) "on" else "off"), modifier = Modifier.testTag("seen"), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (if (state.checked__inst0) "on" else "off"), modifier = Modifier.testTag("seen"), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                shown__inst0 = false
-                checked__inst0 = !checked__inst0
+                state.shown__inst0 = false
+                state.checked__inst0 = !state.checked__inst0
             }, modifier = Modifier.testTag("flip"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "flip", modifier = Modifier)
             }
@@ -3878,6 +3888,6 @@ pass sha256:ff8495348813c9418c3d9d39af1fb31d
 -- run/go/gtk4 --
 pass sha256:48c4a614388ab34a2f4b38309dbe6384
 -- run/kotlin/android --
-pass sha256:c5fb6e94f29ba19355caa333b18a0bad
+pass sha256:aed1eb5128995ed9dd4dc22b5e1da358
 -- run/none/html --
 pass sha256:75e81e0dc184e70652c729c092f05706

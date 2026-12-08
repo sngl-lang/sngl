@@ -4178,10 +4178,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.state) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             Row(modifier = Modifier.snglFlexible(true).safeDrawingPadding()) {
@@ -4521,6 +4518,6 @@ pass sha256:f2ebe8a834150f22e6ae7348f23c4597
 -- run/go/gtk4 --
 pass sha256:c20a9cd6cef0f7ac1841c1dde44cfc95
 -- run/kotlin/android --
-pass sha256:e502edb760e94e1dcd9f7b338cd1d6dc
+pass sha256:c0248901e47d777017faa645de206a5b
 -- run/none/html --
 pass sha256:5b7ebfadaa40e579c8db3bfb380f2712

@@ -941,12 +941,12 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -966,67 +966,69 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var count__inst0 by remember { mutableStateOf(0) }
-    var runs__inst0__inst0 by remember { mutableStateOf(0) }
-    var runs__inst1__inst0 by remember { mutableStateOf(0) }
-    var count__inst1 by remember { mutableStateOf(0) }
-    var runs__inst0__inst1 by remember { mutableStateOf(0) }
-    var runs__inst1__inst1 by remember { mutableStateOf(0) }
-    var hits__inst0 by remember { mutableStateOf(0) }
-    var taps__inst0__inst0 by remember { mutableStateOf(0) }
-    var hits__inst1 by remember { mutableStateOf(0) }
-    var taps__inst0__inst1 by remember { mutableStateOf(0) }
-
-
+class MainScreenState {
+    var visible__inst0 by mutableStateOf(true)
+    var count__inst0 by mutableStateOf(0)
+    var runs__inst0__inst0 by mutableStateOf(0)
+    var runs__inst1__inst0 by mutableStateOf(0)
+    var count__inst1 by mutableStateOf(0)
+    var runs__inst0__inst1 by mutableStateOf(0)
+    var runs__inst1__inst1 by mutableStateOf(0)
+    var hits__inst0 by mutableStateOf(0)
+    var taps__inst0__inst0 by mutableStateOf(0)
+    var hits__inst1 by mutableStateOf(0)
+    var taps__inst0__inst1 by mutableStateOf(0)
     fun bump__inst0() {
         count__inst0 = (count__inst0 + 100)
     }
-
-
     fun bump__inst1() {
         count__inst1 = (count__inst1 + 100)
     }
-
-
     fun hit__inst0() {
         hits__inst0 = (hits__inst0 + 1)
     }
-
-
     fun hit__inst1() {
         hits__inst1 = (hits__inst1 + 1)
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Column(modifier = Modifier.snglFlexible(false)) {
                 Column(modifier = Modifier.snglFlexible(false)) {
-                    Text(text = ((("a " + count__inst0.toString()) + " ") + runs__inst0__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                    Text(text = ((("a " + state.count__inst0.toString()) + " ") + state.runs__inst0__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     Button(onClick = {
-                        count__inst0 = (count__inst0 + 1)
-                        runs__inst0__inst0 = (runs__inst0__inst0 + 1)
-                        bump__inst0()
+                        state.count__inst0 = (state.count__inst0 + 1)
+                        state.runs__inst0__inst0 = (state.runs__inst0__inst0 + 1)
+                        state.bump__inst0()
                     }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "+", modifier = Modifier)
                     }
                 }
                 Column(modifier = Modifier.snglFlexible(false)) {
-                    Text(text = ((("a " + count__inst0.toString()) + " ") + runs__inst1__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                    Text(text = ((("a " + state.count__inst0.toString()) + " ") + state.runs__inst1__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     Button(onClick = {
-                        count__inst0 = (count__inst0 + 10)
-                        runs__inst1__inst0 = (runs__inst1__inst0 + 1)
-                        bump__inst0()
+                        state.count__inst0 = (state.count__inst0 + 10)
+                        state.runs__inst1__inst0 = (state.runs__inst1__inst0 + 1)
+                        state.bump__inst0()
                     }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "+", modifier = Modifier)
                     }
@@ -1034,43 +1036,43 @@ fun MainScreen() {
             }
             Column(modifier = Modifier.snglFlexible(false)) {
                 Column(modifier = Modifier.snglFlexible(false)) {
-                    Text(text = ((("b " + count__inst1.toString()) + " ") + runs__inst0__inst1.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                    Text(text = ((("b " + state.count__inst1.toString()) + " ") + state.runs__inst0__inst1.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     Button(onClick = {
-                        count__inst1 = (count__inst1 + 1)
-                        runs__inst0__inst1 = (runs__inst0__inst1 + 1)
-                        bump__inst1()
+                        state.count__inst1 = (state.count__inst1 + 1)
+                        state.runs__inst0__inst1 = (state.runs__inst0__inst1 + 1)
+                        state.bump__inst1()
                     }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "+", modifier = Modifier)
                     }
                 }
                 Column(modifier = Modifier.snglFlexible(false)) {
-                    Text(text = ((("b " + count__inst1.toString()) + " ") + runs__inst1__inst1.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                    Text(text = ((("b " + state.count__inst1.toString()) + " ") + state.runs__inst1__inst1.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     Button(onClick = {
-                        count__inst1 = (count__inst1 + 10)
-                        runs__inst1__inst1 = (runs__inst1__inst1 + 1)
-                        bump__inst1()
+                        state.count__inst1 = (state.count__inst1 + 10)
+                        state.runs__inst1__inst1 = (state.runs__inst1__inst1 + 1)
+                        state.bump__inst1()
                     }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "+", modifier = Modifier)
                     }
                 }
-            }
-            Column(modifier = Modifier.snglFlexible(false)) {
-                Button(onClick = {
-                    hit__inst0()
-                    taps__inst0__inst0 = (taps__inst0__inst0 + 1)
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                    Text(text = "tap", modifier = Modifier)
-                }
-                Text(text = hits__inst0.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             }
             Column(modifier = Modifier.snglFlexible(false)) {
                 Button(onClick = {
-                    hit__inst1()
-                    taps__inst0__inst1 = (taps__inst0__inst1 + 1)
+                    state.hit__inst0()
+                    state.taps__inst0__inst0 = (state.taps__inst0__inst0 + 1)
                 }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "tap", modifier = Modifier)
                 }
-                Text(text = hits__inst1.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                Text(text = state.hits__inst0.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            }
+            Column(modifier = Modifier.snglFlexible(false)) {
+                Button(onClick = {
+                    state.hit__inst1()
+                    state.taps__inst0__inst1 = (state.taps__inst0__inst1 + 1)
+                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    Text(text = "tap", modifier = Modifier)
+                }
+                Text(text = state.hits__inst1.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             }
         }
     }
@@ -1348,6 +1350,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:f09e944dc97c862aa315d0b5b6b94ead
 -- run/kotlin/android --
-pass sha256:8b6c1bb8344066e296f4f19f32684a6e
+pass sha256:e8c4f9c29934377a9a36445bc9afb06a
 -- run/none/html --
 pass sha256:a3d7e109cb2ac242bfdf2f57dc97aae1

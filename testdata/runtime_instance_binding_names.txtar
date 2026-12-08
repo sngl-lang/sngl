@@ -5226,6 +5226,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -5263,10 +5264,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var mark by mutableStateOf(__snglPre(__pre, "mark") { "*" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Frame(result = state.depth, m = "top", __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = 0, part = { m ->
             Text(text = ((("level " + m.toString()) + " ") + state.mark), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -6409,6 +6420,6 @@ pass sha256:0348fc5e263276ffcc5edb42a0edabd8
 -- run/go/gtk4 --
 pass sha256:3077584b859a874a37f1b1fbbf1776cb
 -- run/kotlin/android --
-pass sha256:67132c4912c7ce6aefa51c619de46084
+pass sha256:c05b89b0cddb8b3ea7956211c9e8fa98
 -- run/none/html --
 pass sha256:207a067cece73fbf9d3deef7a94e1c1a

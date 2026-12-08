@@ -3877,13 +3877,13 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -3910,30 +3910,40 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var txt by mutableStateOf("b")
+    val xs = mutableStateListOf(1, 2)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var txt by remember { mutableStateOf("b") }
-    val xs = remember { mutableStateListOf(1, 2) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
-                txt = "c"
+                state.txt = "c"
             }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "flip", modifier = Modifier)
             }
-            for (x in __identified0(xs)) {
+            for (x in __identified0(state.xs)) {
                 key(x.id) {
-                    Show(n = x.elem, __ctx_label = txt, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
+                    Show(n = x.elem, __ctx_label = state.txt, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
                 }
             }
         }
@@ -4277,6 +4287,6 @@ pass sha256:7f1dda6b2fe545e816c9d6806b094203
 -- run/go/gtk4 --
 pass sha256:5f3fab4a8f0225332bf3a1469e3cdf76
 -- run/kotlin/android --
-pass sha256:c004e0ab10592d248a749b29441caa48
+pass sha256:7c6242d6e3fe370de3ad9c7c8a90e6ee
 -- run/none/html --
 pass sha256:146a3a5ae8709c051f3f258df2882238

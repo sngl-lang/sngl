@@ -4475,6 +4475,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4720,17 +4721,24 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var visible__inst0 by mutableStateOf(__snglPre(__pre, "visible__inst0") { true })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             CompositionLocalProvider(LocalFlexShare provides { w: Float -> Modifier.weight(w).fillMaxWidth() }) {
@@ -5400,6 +5408,6 @@ pass sha256:34c513962438d82152e8e7edd44d8107
 -- run/go/gtk4 --
 pass sha256:3215585c75d491de13d00ea3713266c8
 -- run/kotlin/android --
-pass sha256:34bc2fc8bbbb080f72d2631338587696
+pass sha256:68faaa3d1c42d508a7f37bf8909fcf49
 -- run/none/html --
 pass sha256:21d14e8ae3d931fc88e535c0cfe60ffc

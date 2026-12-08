@@ -3873,6 +3873,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3925,10 +3926,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     fun suffix__inst0(s: String, x: __anon_id_elem_c6a818): String = (s + x.elem)
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.shown = false
@@ -4330,7 +4341,7 @@ pass sha256:6569d533ec75cf24627886e8f13f22c9
 -- run/go/gtk4 --
 pass sha256:769c0426240a6ebe2256dc48aae7ec96
 -- run/kotlin/android --
-pass sha256:def9e3220d52cba240831df7c68cefb0
+pass sha256:69d05beb6f27e6a54967acb58d52afc6
 -- run/none/html --
 pass sha256:853414fe5355ff16a7d1c0cffecaa64d
 -- testrun/html/none/component_func_reads_loop_prop.sngl/main/1 --

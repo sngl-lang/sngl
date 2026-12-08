@@ -3587,12 +3587,12 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -3610,25 +3610,35 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var progress__inst0 by mutableStateOf(0.25)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var progress__inst0 by remember { mutableStateOf(0.25) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             LinearProgressIndicator(progress = fun(): Float {
-                return (progress__inst0 / 1.0).toFloat()
+                return (state.progress__inst0 / 1.0).toFloat()
             }, modifier = Modifier)
-            Text(text = _snglFloatStr(progress__inst0), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = _snglFloatStr(state.progress__inst0), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -3887,6 +3897,6 @@ pass sha256:be80dff2ac2f5d0e5f0b711b7da208eb
 -- run/go/gtk4 --
 pass sha256:597e1fd2ad1b2c1c8876e635bf0df1ed
 -- run/kotlin/android --
-pass sha256:07cb1ed97f4a9c906c0f5ba671658cb9
+pass sha256:dd38342bc5bedd14dd86f9a264af3483
 -- run/none/html --
 pass sha256:5fa9e8111f432ba8ffa0a0fb077b5154

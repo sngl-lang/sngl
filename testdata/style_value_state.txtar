@@ -4990,13 +4990,13 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -5233,43 +5233,53 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
+class MainScreenState {
+    var s by mutableStateOf(Style(color = Color(r = 255.toUByte()), fontSize = Measurement(px = 14.0)))
+    var on by mutableStateOf(false)
+    val kept = mutableStateListOf(Style(background = Color(g = 255.toUByte(), b = 255.toUByte())))
+    val rows = mutableStateListOf("a")
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var s by remember { mutableStateOf(Style(color = Color(r = 255.toUByte()), fontSize = Measurement(px = 14.0))) }
-    var on by remember { mutableStateOf(false) }
-    val kept = remember { mutableStateListOf(Style(background = Color(g = 255.toUByte(), b = 255.toUByte()))) }
-    val rows = remember { mutableStateListOf("a") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             CompositionLocalProvider(LocalFlexShare provides { w: Float -> Modifier.weight(w).fillMaxWidth() }) {
                 Button(onClick = {
-                    s = Style(color = Color(b = 255.toUByte()), fontSize = Measurement(px = 20.0), fontWeight = SnglFontWeight.BOLD)
-                    on = !on
+                    state.s = Style(color = Color(b = 255.toUByte()), fontSize = Measurement(px = 20.0), fontWeight = SnglFontWeight.BOLD)
+                    state.on = !state.on
                 }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "swap", modifier = Modifier)
                 }
                 Button(onClick = {
-                    s = s.copy(color = Color(g = 255.toUByte()))
-                    (listOf("a", "b")).let { __v -> rows.clear(); rows.addAll(__v) }
+                    state.s = state.s.copy(color = Color(g = 255.toUByte()))
+                    (listOf("a", "b")).let { __v -> state.rows.clear(); state.rows.addAll(__v) }
                 }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "tint", modifier = Modifier)
                 }
-                Text(text = "styled", modifier = flexed((if ((s == Style())) Modifier else styleModifier(s, true)), s.flex, snglFlexShare).safeDrawingPadding(), style = LocalTextStyle.current.merge((if (!((((((s.color != null) || (s.fontSize != null)) || (s.fontWeight != SnglFontWeight.UNSET)) || (s.fontStyle != SnglFontStyle.UNSET)) || (s.fontFamily != "")) || (s.textAlign != SnglTextAlign.UNSET))) TextStyle.Default else TextStyle(color = (if ((s.color == null)) androidx.compose.ui.graphics.Color.Unspecified else androidx.compose.ui.graphics.Color(red = s.color!!.r.toInt(), green = s.color!!.g.toInt(), blue = s.color!!.b.toInt(), alpha = s.color!!.a.toInt())), fontSize = (if ((s.fontSize == null)) TextUnit.Unspecified else TextUnit((s.fontSize!!.px + (16.0 * (s.fontSize!!.em + s.fontSize!!.rem))).toFloat(), TextUnitType.Sp)), fontWeight = (when (s.fontWeight) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }), fontStyle = (when (s.fontStyle) { SnglFontStyle.UNSET -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }), fontFamily = (when (s.fontFamily) { "" -> null; "monospace" -> FontFamily.Monospace; "serif" -> FontFamily.Serif; "sans-serif" -> FontFamily.SansSerif; "cursive" -> FontFamily.Cursive; else -> FontFamily.Default }), textAlign = (when (s.textAlign) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))), overflow = (if ((s.maxLines == null)) TextOverflow.Clip else TextOverflow.Ellipsis), softWrap = (when (s.whiteSpace) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; SnglWhiteSpace.UNSET, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true }), maxLines = (if ((s.maxLines == null)) Int.MAX_VALUE else s.maxLines!!))
-                Text(text = "picked", modifier = modifierOf((if (on) Style(color = Color(r = 255.toUByte())) else Style(color = Color(b = 255.toUByte()))), snglFlexShare).safeDrawingPadding(), style = LocalTextStyle.current.merge(textStyle((if (on) Style(color = Color(r = 255.toUByte())) else Style(color = Color(b = 255.toUByte()))))))
-                Text(text = "kept", modifier = flexed((if ((kept[0] == Style())) Modifier else styleModifier(kept[0], true)), kept[0].flex, snglFlexShare).safeDrawingPadding(), style = LocalTextStyle.current.merge((if (!((((((kept[0].color != null) || (kept[0].fontSize != null)) || (kept[0].fontWeight != SnglFontWeight.UNSET)) || (kept[0].fontStyle != SnglFontStyle.UNSET)) || (kept[0].fontFamily != "")) || (kept[0].textAlign != SnglTextAlign.UNSET))) TextStyle.Default else TextStyle(color = (if ((kept[0].color == null)) androidx.compose.ui.graphics.Color.Unspecified else androidx.compose.ui.graphics.Color(red = kept[0].color!!.r.toInt(), green = kept[0].color!!.g.toInt(), blue = kept[0].color!!.b.toInt(), alpha = kept[0].color!!.a.toInt())), fontSize = (if ((kept[0].fontSize == null)) TextUnit.Unspecified else TextUnit((kept[0].fontSize!!.px + (16.0 * (kept[0].fontSize!!.em + kept[0].fontSize!!.rem))).toFloat(), TextUnitType.Sp)), fontWeight = (when (kept[0].fontWeight) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }), fontStyle = (when (kept[0].fontStyle) { SnglFontStyle.UNSET -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }), fontFamily = (when (kept[0].fontFamily) { "" -> null; "monospace" -> FontFamily.Monospace; "serif" -> FontFamily.Serif; "sans-serif" -> FontFamily.SansSerif; "cursive" -> FontFamily.Cursive; else -> FontFamily.Default }), textAlign = (when (kept[0].textAlign) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))), overflow = (if ((kept[0].maxLines == null)) TextOverflow.Clip else TextOverflow.Ellipsis), softWrap = (when (kept[0].whiteSpace) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; SnglWhiteSpace.UNSET, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true }), maxLines = (if ((kept[0].maxLines == null)) Int.MAX_VALUE else kept[0].maxLines!!))
-                for (r in __identified0(rows)) {
+                Text(text = "styled", modifier = flexed((if ((state.s == Style())) Modifier else styleModifier(state.s, true)), state.s.flex, snglFlexShare).safeDrawingPadding(), style = LocalTextStyle.current.merge((if (!((((((state.s.color != null) || (state.s.fontSize != null)) || (state.s.fontWeight != SnglFontWeight.UNSET)) || (state.s.fontStyle != SnglFontStyle.UNSET)) || (state.s.fontFamily != "")) || (state.s.textAlign != SnglTextAlign.UNSET))) TextStyle.Default else TextStyle(color = (if ((state.s.color == null)) androidx.compose.ui.graphics.Color.Unspecified else androidx.compose.ui.graphics.Color(red = state.s.color!!.r.toInt(), green = state.s.color!!.g.toInt(), blue = state.s.color!!.b.toInt(), alpha = state.s.color!!.a.toInt())), fontSize = (if ((state.s.fontSize == null)) TextUnit.Unspecified else TextUnit((state.s.fontSize!!.px + (16.0 * (state.s.fontSize!!.em + state.s.fontSize!!.rem))).toFloat(), TextUnitType.Sp)), fontWeight = (when (state.s.fontWeight) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }), fontStyle = (when (state.s.fontStyle) { SnglFontStyle.UNSET -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }), fontFamily = (when (state.s.fontFamily) { "" -> null; "monospace" -> FontFamily.Monospace; "serif" -> FontFamily.Serif; "sans-serif" -> FontFamily.SansSerif; "cursive" -> FontFamily.Cursive; else -> FontFamily.Default }), textAlign = (when (state.s.textAlign) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))), overflow = (if ((state.s.maxLines == null)) TextOverflow.Clip else TextOverflow.Ellipsis), softWrap = (when (state.s.whiteSpace) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; SnglWhiteSpace.UNSET, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true }), maxLines = (if ((state.s.maxLines == null)) Int.MAX_VALUE else state.s.maxLines!!))
+                Text(text = "picked", modifier = modifierOf((if (state.on) Style(color = Color(r = 255.toUByte())) else Style(color = Color(b = 255.toUByte()))), snglFlexShare).safeDrawingPadding(), style = LocalTextStyle.current.merge(textStyle((if (state.on) Style(color = Color(r = 255.toUByte())) else Style(color = Color(b = 255.toUByte()))))))
+                Text(text = "kept", modifier = flexed((if ((state.kept[0] == Style())) Modifier else styleModifier(state.kept[0], true)), state.kept[0].flex, snglFlexShare).safeDrawingPadding(), style = LocalTextStyle.current.merge((if (!((((((state.kept[0].color != null) || (state.kept[0].fontSize != null)) || (state.kept[0].fontWeight != SnglFontWeight.UNSET)) || (state.kept[0].fontStyle != SnglFontStyle.UNSET)) || (state.kept[0].fontFamily != "")) || (state.kept[0].textAlign != SnglTextAlign.UNSET))) TextStyle.Default else TextStyle(color = (if ((state.kept[0].color == null)) androidx.compose.ui.graphics.Color.Unspecified else androidx.compose.ui.graphics.Color(red = state.kept[0].color!!.r.toInt(), green = state.kept[0].color!!.g.toInt(), blue = state.kept[0].color!!.b.toInt(), alpha = state.kept[0].color!!.a.toInt())), fontSize = (if ((state.kept[0].fontSize == null)) TextUnit.Unspecified else TextUnit((state.kept[0].fontSize!!.px + (16.0 * (state.kept[0].fontSize!!.em + state.kept[0].fontSize!!.rem))).toFloat(), TextUnitType.Sp)), fontWeight = (when (state.kept[0].fontWeight) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }), fontStyle = (when (state.kept[0].fontStyle) { SnglFontStyle.UNSET -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }), fontFamily = (when (state.kept[0].fontFamily) { "" -> null; "monospace" -> FontFamily.Monospace; "serif" -> FontFamily.Serif; "sans-serif" -> FontFamily.SansSerif; "cursive" -> FontFamily.Cursive; else -> FontFamily.Default }), textAlign = (when (state.kept[0].textAlign) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))), overflow = (if ((state.kept[0].maxLines == null)) TextOverflow.Clip else TextOverflow.Ellipsis), softWrap = (when (state.kept[0].whiteSpace) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; SnglWhiteSpace.UNSET, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true }), maxLines = (if ((state.kept[0].maxLines == null)) Int.MAX_VALUE else state.kept[0].maxLines!!))
+                for (r in __identified0(state.rows)) {
                     key(r.id) {
-                        Text(text = r.elem, modifier = flexed((if ((s == Style())) Modifier else styleModifier(s, true)), s.flex, snglFlexShare).safeDrawingPadding(), style = LocalTextStyle.current.merge((if (!((((((s.color != null) || (s.fontSize != null)) || (s.fontWeight != SnglFontWeight.UNSET)) || (s.fontStyle != SnglFontStyle.UNSET)) || (s.fontFamily != "")) || (s.textAlign != SnglTextAlign.UNSET))) TextStyle.Default else TextStyle(color = (if ((s.color == null)) androidx.compose.ui.graphics.Color.Unspecified else androidx.compose.ui.graphics.Color(red = s.color!!.r.toInt(), green = s.color!!.g.toInt(), blue = s.color!!.b.toInt(), alpha = s.color!!.a.toInt())), fontSize = (if ((s.fontSize == null)) TextUnit.Unspecified else TextUnit((s.fontSize!!.px + (16.0 * (s.fontSize!!.em + s.fontSize!!.rem))).toFloat(), TextUnitType.Sp)), fontWeight = (when (s.fontWeight) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }), fontStyle = (when (s.fontStyle) { SnglFontStyle.UNSET -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }), fontFamily = (when (s.fontFamily) { "" -> null; "monospace" -> FontFamily.Monospace; "serif" -> FontFamily.Serif; "sans-serif" -> FontFamily.SansSerif; "cursive" -> FontFamily.Cursive; else -> FontFamily.Default }), textAlign = (when (s.textAlign) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))), overflow = (if ((s.maxLines == null)) TextOverflow.Clip else TextOverflow.Ellipsis), softWrap = (when (s.whiteSpace) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; SnglWhiteSpace.UNSET, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true }), maxLines = (if ((s.maxLines == null)) Int.MAX_VALUE else s.maxLines!!))
+                        Text(text = r.elem, modifier = flexed((if ((state.s == Style())) Modifier else styleModifier(state.s, true)), state.s.flex, snglFlexShare).safeDrawingPadding(), style = LocalTextStyle.current.merge((if (!((((((state.s.color != null) || (state.s.fontSize != null)) || (state.s.fontWeight != SnglFontWeight.UNSET)) || (state.s.fontStyle != SnglFontStyle.UNSET)) || (state.s.fontFamily != "")) || (state.s.textAlign != SnglTextAlign.UNSET))) TextStyle.Default else TextStyle(color = (if ((state.s.color == null)) androidx.compose.ui.graphics.Color.Unspecified else androidx.compose.ui.graphics.Color(red = state.s.color!!.r.toInt(), green = state.s.color!!.g.toInt(), blue = state.s.color!!.b.toInt(), alpha = state.s.color!!.a.toInt())), fontSize = (if ((state.s.fontSize == null)) TextUnit.Unspecified else TextUnit((state.s.fontSize!!.px + (16.0 * (state.s.fontSize!!.em + state.s.fontSize!!.rem))).toFloat(), TextUnitType.Sp)), fontWeight = (when (state.s.fontWeight) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }), fontStyle = (when (state.s.fontStyle) { SnglFontStyle.UNSET -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }), fontFamily = (when (state.s.fontFamily) { "" -> null; "monospace" -> FontFamily.Monospace; "serif" -> FontFamily.Serif; "sans-serif" -> FontFamily.SansSerif; "cursive" -> FontFamily.Cursive; else -> FontFamily.Default }), textAlign = (when (state.s.textAlign) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))), overflow = (if ((state.s.maxLines == null)) TextOverflow.Clip else TextOverflow.Ellipsis), softWrap = (when (state.s.whiteSpace) { SnglWhiteSpace.NOWRAP, SnglWhiteSpace.PRE -> false; SnglWhiteSpace.UNSET, SnglWhiteSpace.NORMAL, SnglWhiteSpace.PREWRAP, SnglWhiteSpace.PRELINE -> true }), maxLines = (if ((state.s.maxLines == null)) Int.MAX_VALUE else state.s.maxLines!!))
                     }
                 }
             }
@@ -5756,6 +5766,6 @@ pass sha256:95368e6b5b3f02daec4e1a6944c60520
 -- run/go/gtk4 --
 pass sha256:8a25bef80f4345fc178d1d209f5f1e82
 -- run/kotlin/android --
-pass sha256:8b8f73cab84fabb1596de2645622856a
+pass sha256:e3e284469f82dc81c72404a3db0f1434
 -- run/none/html --
 pass sha256:cd2e8962dac81abacda3ce9797517bd6

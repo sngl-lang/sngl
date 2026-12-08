@@ -3360,12 +3360,12 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -3592,18 +3592,28 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
+class MainScreenState {
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = flexed(styleModifier(Style(gap = Measurement(px = 8.0), alignItems = SnglAlignment.START), true), null, snglFlexShare).snglFlexible(false).safeDrawingPadding(), verticalArrangement = columnSpacing(SnglJustification.UNSET, Dp(8.0f))) {
             Button(onClick = {}, modifier = flexed(styleModifier(Style(minWidth = Measurement(px = 200.0), textAlign = SnglTextAlign.LEFT), false), null, { w: Float -> Modifier.weight(w).snglFlexed() }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
@@ -3824,4 +3834,4 @@ pass sha256:059a42571ef7f9a02277c736ecd1222c
 -- run/go/gtk4 --
 pass sha256:c12d92c93bdc4315998e89de45296794
 -- run/kotlin/android --
-pass sha256:ee61f46e313c59f2e6ca01c6bba2bae1
+pass sha256:734eeb21bc6e661be97bcb658c8d7f3f

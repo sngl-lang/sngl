@@ -78,12 +78,12 @@ ui.app(title="Names") {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -102,6 +102,7 @@ import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.window.Dialog as Dialog_2
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.remember
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -328,33 +329,43 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
+class MainScreenState {
+    var checked by mutableStateOf(false)
+    var shown by mutableStateOf(false)
+    var a by mutableStateOf(Alignment(x = 1))
+    var t by mutableStateOf(TextStyle(size = 2))
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var checked by remember { mutableStateOf(false) }
-    var shown by remember { mutableStateOf(false) }
-    var a by remember { mutableStateOf(Alignment(x = 1)) }
-    var t by remember { mutableStateOf(TextStyle(size = 2)) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         SnglScroll(modifier = Modifier_2.safeDrawingPadding(), direction = "vertical", onReachEnd = {}) {
             Column(modifier = Modifier_2.then(Modifier_2.fillMaxSize())) {
                 Row(modifier = Modifier_2, verticalAlignment = Alignment_2.CenterVertically) {
-                    Checkbox(checked = checked, onCheckedChange = { on ->
-                        checked = on
+                    Checkbox(checked = state.checked, onCheckedChange = { on ->
+                        state.checked = on
                     })
                     Text(text = "check", modifier = Modifier_2)
                 }
                 Text(text = "docs", modifier = Modifier_2, style = LocalTextStyle.current.merge(TextStyle_2.Default), color = MaterialTheme.colorScheme.primary)
-                Text(text = ((a.x.toString() + " ") + t.size.toString()), modifier = Modifier_2, style = LocalTextStyle.current.merge(TextStyle_2.Default))
+                Text(text = ((state.a.x.toString() + " ") + state.t.size.toString()), modifier = Modifier_2, style = LocalTextStyle.current.merge(TextStyle_2.Default))
                 for (l in listOf(__anon_id_elem_c6a818(id = "a", elem = "a"), __anon_id_elem_c6a818(id = "b", elem = "b"))) {
                     key(l.id) {
                         Dialog(__ctx_flexShare = { w: Float -> Modifier_2.weight(w).fillMaxWidth().snglFlexed() }, content = {
@@ -362,7 +373,7 @@ fun MainScreen() {
                         })
                     }
                 }
-                if (shown) {
+                if (state.shown) {
                     Dialog_2(onDismissRequest = {}) {
                         Surface(shape = MaterialTheme.shapes.medium) {
                             Column(modifier = styleModifier(Style(padding = Measurement(px = 16.0)), true)) {
@@ -646,4 +657,4 @@ fun SnglScroll(
     Column(scrolled.onSizeChanged { extent = if (sideways) it.width else it.height }.snglFlexible(false), content = content)
 }
 -- run/kotlin/android --
-pass sha256:9f15434f421fc4249236542a93ae78fa
+pass sha256:4f6bdc278b4e1f52331b99f9a3d9d0d9

@@ -3429,13 +3429,13 @@ func snglPost(fn func())                             { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -3661,18 +3661,14 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var pick__inst0 by remember { mutableStateOf("medium") }
-    var chosen__inst0 by remember { mutableStateOf("") }
-    val more__inst0 = remember { mutableStateListOf("a", "b") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var value__inst0 by remember { mutableStateOf(pick__inst0) }
-    var value__inst1 by remember { mutableStateOf(pick__inst0) }
-    var value__inst2 by remember { mutableStateOf(pick__inst0) }
-
-
+class MainScreenState {
+    var pick__inst0 by mutableStateOf("medium")
+    var chosen__inst0 by mutableStateOf("")
+    val more__inst0 = mutableStateListOf("a", "b")
+    var visible__inst0 by mutableStateOf(true)
+    var value__inst0 by mutableStateOf(pick__inst0)
+    var value__inst1 by mutableStateOf(pick__inst0)
+    var value__inst2 by mutableStateOf(pick__inst0)
     fun pickValue__inst0(v: String) {
         if ((v != value__inst0)) {
         	value__inst0 = v
@@ -3680,37 +3676,45 @@ fun MainScreen() {
         }
         __after_sngl_platform_android_pickValue__inst0()
     }
-
-
     fun pickValue__inst1(v: String) {
         if ((v != value__inst1)) {
         	value__inst1 = v
         }
         __after_sngl_platform_android_pickValue__inst1()
     }
-
-
     fun pickValue__inst2(v: String) {
         if ((v != value__inst2)) {
         	value__inst2 = v
         }
         __after_sngl_platform_android_pickValue__inst2()
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Row(modifier = flexed(styleModifier(Style(padding = Measurement(px = 4.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })) {
                 for (opt in listOf(Choice__record__string(label = "small", value = "small"), Choice__record__string(label = "medium", value = "medium"), Choice__record__string(label = "large", value = "large"))) {
                     Row(modifier = Modifier, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = (value__inst0 == opt.value), onClick = {
-                            pickValue__inst0(opt.value)
+                        RadioButton(selected = (state.value__inst0 == opt.value), onClick = {
+                            state.pickValue__inst0(opt.value)
                         })
                         Text(text = opt.label, modifier = Modifier)
                     }
@@ -3719,18 +3723,18 @@ fun MainScreen() {
             Column(modifier = flexed(styleModifier(Style(padding = Measurement(px = 5.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })) {
                 for (opt in listOf(Choice__record__string(label = "one", value = "one"), Choice__record__string(label = "two", value = "two"))) {
                     Row(modifier = Modifier, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = (value__inst1 == opt.value), onClick = {
-                            pickValue__inst1(opt.value)
+                        RadioButton(selected = (state.value__inst1 == opt.value), onClick = {
+                            state.pickValue__inst1(opt.value)
                         })
                         Text(text = opt.label, modifier = Modifier)
                     }
                 }
             }
             Column(modifier = Modifier) {
-                for (opt in listOf(*more__inst0.map({ m: String -> Choice__record__string(label = m, value = m) }).toTypedArray())) {
+                for (opt in listOf(*state.more__inst0.map({ m: String -> Choice__record__string(label = m, value = m) }).toTypedArray())) {
                     Row(modifier = Modifier, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = (value__inst2 == opt.value), onClick = {
-                            pickValue__inst2(opt.value)
+                        RadioButton(selected = (state.value__inst2 == opt.value), onClick = {
+                            state.pickValue__inst2(opt.value)
                         })
                         Text(text = opt.label, modifier = Modifier)
                     }
@@ -3928,4 +3932,4 @@ private class FlexedNode : Modifier.Node() {
 -- run/go/win32 --
 pass sha256:c3de27775bc282f76c1343060986fbb8
 -- run/kotlin/android --
-pass sha256:152625c72214f74044283e1d70da7599
+pass sha256:6eeacceb0ed5a67581f1b25979ec64f8

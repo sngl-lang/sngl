@@ -596,6 +596,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -831,10 +832,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var open by mutableStateOf(__snglPre(__pre, "open") { false })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.open) {
         Dialog(onDismissRequest = {}) {
             Surface(shape = MaterialTheme.shapes.medium) {
@@ -1026,7 +1037,7 @@ pass sha256:28474c95884d95dcd3d458107eba76da
 -- run/go/fyne --
 pass sha256:ecce21b67c3507190315597fb413800f
 -- run/kotlin/android --
-pass sha256:33af0a6e01c1b8ea1d8818a9d03d1028
+pass sha256:65c002be0e881d6c7c9d79529f687748
 -- run/none/html --
 pass sha256:eefdcbcf6812e735cfb0a27d010ae4dc
 -- testrun/html/none/component_modal.sngl/main/1 --

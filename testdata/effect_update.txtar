@@ -1081,13 +1081,13 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -1116,34 +1116,33 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    val todos__inst0 = remember { mutableStateListOf<Todo>() }
-    var saved__inst0 by remember { mutableStateOf(0) }
-    var n__inst0 by remember { mutableStateOf(0) }
-    val log__inst0 = remember { mutableStateListOf<String>() }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    val __effect0_key = remember { mutableStateListOf<Todo>() }
-    var __effect0_dirty by remember { mutableStateOf(false) }
-    var __effect1_key by remember { mutableStateOf(0) }
-    var __effect1_dirty by remember { mutableStateOf(false) }
-    var __effects0_settling by remember { mutableStateOf(false) }
-    var __effects0_pending by remember { mutableStateOf(false) }
-    var __effects0_torn by remember { mutableStateOf(false) }
-    var __effects0_steps by remember { mutableStateOf(0) }
-
-
+class MainScreenState {
+    val todos__inst0 = mutableStateListOf<Todo>()
+    var saved__inst0 by mutableStateOf(0)
+    var n__inst0 by mutableStateOf(0)
+    val log__inst0 = mutableStateListOf<String>()
+    var visible__inst0 by mutableStateOf(true)
+    val __effect0_key = mutableStateListOf<Todo>()
+    var __effect0_dirty by mutableStateOf(false)
+    var __effect1_key by mutableStateOf(0)
+    var __effect1_dirty by mutableStateOf(false)
+    var __effects0_settling by mutableStateOf(false)
+    var __effects0_pending by mutableStateOf(false)
+    var __effects0_torn by mutableStateOf(false)
+    var __effects0_steps by mutableStateOf(0)
+    fun addTwo__inst0() {
+        todos__inst0.add(Todo(title = "a"))
+        __effect0_dirty = true
+        todos__inst0.add(Todo(title = "b"))
+        __effect0_dirty = true
+        __effects0_settle()
+    }
     fun __effect0_update() {
         saved__inst0 = __effect0_key.size
     }
-
-
     fun __effect1_update() {
         log__inst0.add(("update " + __effect1_key.toString()))
     }
-
-
     fun __effects0_settle() {
         if (!__effects0_torn) {
         	if (__effects0_settling) {
@@ -1173,52 +1172,55 @@ fun MainScreen() {
         	}
         }
     }
+}
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
 
-    fun addTwo__inst0() {
-        todos__inst0.add(Todo(title = "a"))
-        __effect0_dirty = true
-        todos__inst0.add(Todo(title = "b"))
-        __effect0_dirty = true
-        __effects0_settle()
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
     }
+}
 
-    if (visible__inst0) {
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             Button(onClick = {
-                addTwo__inst0()
+                state.addTwo__inst0()
             }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "add", modifier = Modifier)
             }
-            Text(text = saved__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            DisposableEffect(n__inst0) {
-                val __snglEffectKey = n__inst0
+            Text(text = state.saved__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            DisposableEffect(state.n__inst0) {
+                val __snglEffectKey = state.n__inst0
                 run {
                     val k = __snglEffectKey
-                    log__inst0.add(("mount " + k.toString()))
+                    state.log__inst0.add(("mount " + k.toString()))
                 }
                 onDispose {
                     run {
                         val k = __snglEffectKey
-                        log__inst0.add(("unmount " + k.toString()))
+                        state.log__inst0.add(("unmount " + k.toString()))
                     }
                 }
             }
             Button(onClick = {
-                n__inst0 += 1
-                __effect1_dirty = true
-                __effects0_settle()
+                state.n__inst0 += 1
+                state.__effect1_dirty = true
+                state.__effects0_settle()
             }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "bump", modifier = Modifier)
             }
-            Text(text = log__inst0.joinToString(","), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.log__inst0.joinToString(","), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -1385,6 +1387,6 @@ pass sha256:17f99e26c96e888661aaf94658f53e47
 -- run/go/fyne --
 pass sha256:71282a5ba201bca767889e93089d8db8
 -- run/kotlin/android --
-pass sha256:a4b86487e22681e66af95990bba1554f
+pass sha256:9a9b31d0454c1eff2e0135ca28e59995
 -- run/none/html --
 pass sha256:deb3ea7bf3b36d36e3d4597cad4206c3

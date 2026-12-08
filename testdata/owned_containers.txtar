@@ -922,13 +922,13 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -958,125 +958,125 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    val closed = remember { mutableStateListOf<Int>() }
-    val fs__inst0 = remember { mutableStateListOf(File(fd = 1)) }
-    var byName__inst0 by remember { mutableStateOf(mapOf("a" to File(fd = 2))) }
-    var current__inst0 by remember { mutableStateOf<File?>(null) }
-    var e__inst0 by remember { mutableStateOf(Entry(name = "first", f = File(fd = 3))) }
-    var n__inst0 by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
+class MainScreenState {
+    val closed = mutableStateListOf<Int>()
+    val fs__inst0 = mutableStateListOf(File(fd = 1))
+    var byName__inst0 by mutableStateOf(mapOf("a" to File(fd = 2)))
+    var current__inst0 by mutableStateOf<File?>(null)
+    var e__inst0 by mutableStateOf(Entry(name = "first", f = File(fd = 3)))
+    var n__inst0 by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
     fun close(f: File) {
         closed.add(f.fd)
     }
-
-
     fun __release_option_file(__v: File?) {
         if ((__v != null)) {
         	close(__v!!)
         }
     }
-
-
     fun __release_list_file(__v: List<File>) {
         for (__x in __v.reversed()) {
         	close(__x)
         }
     }
-
-
     fun __release_entry(__v: Entry) {
         close(__v.f)
     }
-
-
     fun __release_map_string_file(__v: Map<String, File>) {
         for ((__k, __x) in __v) {
         	close(__x)
         }
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             DisposableEffect(Unit) {
                 onDispose {
-                    __release_entry(e__inst0)
-                    __release_option_file(current__inst0)
-                    __release_map_string_file(byName__inst0)
-                    __release_list_file(fs__inst0)
+                    state.__release_entry(state.e__inst0)
+                    state.__release_option_file(state.current__inst0)
+                    state.__release_map_string_file(state.byName__inst0)
+                    state.__release_list_file(state.fs__inst0)
                 }
             }
             Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
                 Button(onClick = {
-                    fs__inst0.add(File(fd = n__inst0))
+                    state.fs__inst0.add(File(fd = state.n__inst0))
                 }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "push", modifier = Modifier)
                 }
                 Button(onClick = {
                     var __idx0 = 0
-                    var __new1 = File(fd = n__inst0)
-                    var __old2 = fs__inst0[__idx0]
-                    fs__inst0[__idx0] = __new1
-                    close(__old2)
+                    var __new1 = File(fd = state.n__inst0)
+                    var __old2 = state.fs__inst0[__idx0]
+                    state.fs__inst0[__idx0] = __new1
+                    state.close(__old2)
                     var __idx3 = "a"
-                    var __new5 = File(fd = n__inst0)
+                    var __new5 = File(fd = state.n__inst0)
                     var __old4: File? = null
-                    if (byName__inst0.containsKey(__idx3)) {
-                    	__old4 = (byName__inst0[__idx3] ?: File())
+                    if (state.byName__inst0.containsKey(__idx3)) {
+                    	__old4 = (state.byName__inst0[__idx3] ?: File())
                     }
-                    byName__inst0 = byName__inst0 + (__idx3 to __new5)
+                    state.byName__inst0 = state.byName__inst0 + (__idx3 to __new5)
                     if ((__old4 != null)) {
-                    	close(__old4!!)
+                    	state.close(__old4!!)
                     }
-                    var __new6 = File(fd = n__inst0)
-                    var __old7 = e__inst0.f
-                    e__inst0 = e__inst0.copy(f = __new6)
-                    close(__old7)
-                    var __new8: File? = File(fd = n__inst0)
-                    var __old9: File? = current__inst0
-                    current__inst0 = __new8
-                    __release_option_file(__old9)
+                    var __new6 = File(fd = state.n__inst0)
+                    var __old7 = state.e__inst0.f
+                    state.e__inst0 = state.e__inst0.copy(f = __new6)
+                    state.close(__old7)
+                    var __new8: File? = File(fd = state.n__inst0)
+                    var __old9: File? = state.current__inst0
+                    state.current__inst0 = __new8
+                    state.__release_option_file(__old9)
                 }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "replace", modifier = Modifier)
                 }
                 Button(onClick = {
-                    var __idx10 = n__inst0
+                    var __idx10 = state.n__inst0
                     var __old11: File? = null
-                    if (((__idx10 >= 0) && (__idx10 < fs__inst0.size))) {
-                    	__old11 = fs__inst0[__idx10]
+                    if (((__idx10 >= 0) && (__idx10 < state.fs__inst0.size))) {
+                    	__old11 = state.fs__inst0[__idx10]
                     }
-                    run { val __l = fs__inst0; val __i = __idx10; if (__i >= 0 && __i < __l.size) __l.removeAt(__i) }
+                    run { val __l = state.fs__inst0; val __i = __idx10; if (__i >= 0 && __i < __l.size) __l.removeAt(__i) }
                     if ((__old11 != null)) {
-                    	close(__old11!!)
+                    	state.close(__old11!!)
                     }
                 }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "remove", modifier = Modifier)
                 }
                 Button(onClick = {
-                    __release_list_file(fs__inst0)
-                    fs__inst0.clear()
+                    state.__release_list_file(state.fs__inst0)
+                    state.fs__inst0.clear()
                 }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "clear", modifier = Modifier)
                 }
                 Button(onClick = {
-                    var __rel0 = mutableListOf<File>(File(fd = n__inst0), File(fd = 1))
-                    n__inst0 = (__rel0.size + 2)
-                    __release_list_file(__rel0)
+                    var __rel0 = mutableListOf<File>(File(fd = state.n__inst0), File(fd = 1))
+                    state.n__inst0 = (__rel0.size + 2)
+                    state.__release_list_file(__rel0)
                 }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "count", modifier = Modifier)
                 }
-                Text(text = ((((((fs__inst0.size.toString() + " ") + byName__inst0.size.toString()) + " ") + e__inst0.name) + " ") + n__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                Text(text = ((((((state.fs__inst0.size.toString() + " ") + state.byName__inst0.size.toString()) + " ") + state.e__inst0.name) + " ") + state.n__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             }
         }
     }
@@ -1408,6 +1408,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:fa5f78ef95da7905e9bf9bebf8828ed8
 -- run/kotlin/android --
-pass sha256:97dd3f7f2a4732537f28ba38335fa258
+pass sha256:8e2e2898b343bb5a620d16d16ad9da6d
 -- run/none/html --
 pass sha256:a5688afa8b9534b4a5b7544eac98af10

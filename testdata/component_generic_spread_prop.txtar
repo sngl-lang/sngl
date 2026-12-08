@@ -3528,12 +3528,12 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -3555,32 +3555,42 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var page__inst0 by mutableStateOf(3)
+    var a__inst0 by mutableStateOf(PageArgs(on = 1))
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var page__inst0 by remember { mutableStateOf(3) }
-    var a__inst0 by remember { mutableStateOf(PageArgs(on = 1)) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
-            DisposableEffect(a__inst0.on) {
-                val __snglEffectKey = a__inst0.on
+            DisposableEffect(state.a__inst0.on) {
+                val __snglEffectKey = state.a__inst0.on
                 run {
                     val v = __snglEffectKey
-                    page__inst0 = (v + 1)
+                    state.page__inst0 = (v + 1)
                 }
                 onDispose {
                 }
             }
-            Text(text = ("page=" + page__inst0.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("page=" + state.page__inst0.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -3674,6 +3684,6 @@ pass sha256:c0e2d7f92c14b89f911322f530b273ca
 -- run/go/gtk4 --
 pass sha256:ba7fe4c41dac0662944e8ddb81b5faad
 -- run/kotlin/android --
-pass sha256:ffcd454c8e617cd9e6fc30af1f367735
+pass sha256:b6e4e3f6e0d89f85a6a556be9f8714ba
 -- run/none/html --
 pass sha256:11f359a024a07db4e8587b3b3277709f

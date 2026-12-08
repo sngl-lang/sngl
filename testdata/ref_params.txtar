@@ -899,13 +899,13 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -944,16 +944,12 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var st__inst0 by remember { mutableStateOf(Stack(items = listOf<Int>())) }
-    val all__inst0 = remember { mutableStateListOf(Stack(items = listOf<Int>()), Stack(items = listOf<Int>())) }
-    var k__inst0 by remember { mutableStateOf(0) }
-    var out__inst0 by remember { mutableStateOf("") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
+class MainScreenState {
+    var st__inst0 by mutableStateOf(Stack(items = listOf<Int>()))
+    val all__inst0 = mutableStateListOf(Stack(items = listOf<Int>()), Stack(items = listOf<Int>()))
+    var k__inst0 by mutableStateOf(0)
+    var out__inst0 by mutableStateOf("")
+    var visible__inst0 by mutableStateOf(true)
     fun methods__inst0() {
         st__inst0 = st__inst0.add(1)
         st__inst0 = st__inst0.addTwice(2)
@@ -963,8 +959,6 @@ fun MainScreen() {
         var __cse0 = st__inst0.items.size
         out__inst0 = ((((((__cse0.toString() + " ") + st__inst0.pushes.toString()) + " ") + top.toString()) + " ") + __cse0.toString())
     }
-
-
     fun refs__inst0() {
         st__inst0 = fill(st__inst0)
         var n = st__inst0.items.size
@@ -976,14 +970,10 @@ fun MainScreen() {
         }
         out__inst0 = ((((((((st__inst0.items.size.toString() + " ") + n.toString()) + " ") + k__inst0.toString()) + " ") + all__inst0[0].items.size.toString()) + " ") + all__inst0[1].items.size.toString())
     }
-
-
     fun values__inst0() {
         var n = touch(st__inst0)
         out__inst0 = ((st__inst0.items.size.toString() + " ") + n.toString())
     }
-
-
     fun receivers__inst0() {
         var c = Counter(n = 1)
         var copied = c.bumpCopy()
@@ -993,34 +983,46 @@ fun MainScreen() {
         b = b.set__string("b")
         out__inst0 = ((((c.n.toString() + " ") + copied.toString()) + " ") + b.value)
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
-            Text(text = out__inst0, modifier = Modifier.testTag("o").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.out__inst0, modifier = Modifier.testTag("o").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                methods__inst0()
+                state.methods__inst0()
             }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "methods", modifier = Modifier)
             }
             Button(onClick = {
-                refs__inst0()
+                state.refs__inst0()
             }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "refs", modifier = Modifier)
             }
             Button(onClick = {
-                values__inst0()
+                state.values__inst0()
             }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "values", modifier = Modifier)
             }
             Button(onClick = {
-                receivers__inst0()
+                state.receivers__inst0()
             }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "receivers", modifier = Modifier)
             }
@@ -1248,6 +1250,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:640d2e70d950a8552a400e122e066e2e
 -- run/kotlin/android --
-pass sha256:a9dd6ac0eb214f0f38441a0da12d0966
+pass sha256:0fb829090a90f11760e2b4107ef6a5ac
 -- run/none/html --
 pass sha256:037a64e8b445de384b81c6ffe41a1e5d

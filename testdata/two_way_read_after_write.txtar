@@ -320,6 +320,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -352,10 +353,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var on by mutableStateOf(__snglPre(__pre, "on") { true })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.on) {
         Picker(value = state.chosen, onChange = { v ->
             state.heard = v
@@ -617,6 +628,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:1dafe5cf31855d6b3e77a1117131bc6e
 -- run/kotlin/android --
-pass sha256:5083069c61f9aa7c22ac1eebdae46602
+pass sha256:92b26ce67b056c1d397afd6f90669770
 -- run/none/html --
 pass sha256:ef1fcfd38cd60f13e4f0f6292991b963

@@ -4455,13 +4455,13 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -4475,6 +4475,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.remember
 
 data class Item(
     var type: String = "",
@@ -4496,51 +4497,59 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var range by remember { mutableStateOf(1) }
-    var chan by remember { mutableStateOf(2) }
-    var m by remember { mutableStateOf(3) }
-    var cmd by remember { mutableStateOf(4) }
-    var object__r0 by remember { mutableStateOf(5) }
-    var width by remember { mutableStateOf(6) }
-    var it by remember { mutableStateOf(Item(type = "a", `class` = 1)) }
-    var mod by remember { mutableStateOf(Model(n = 1)) }
-    val rows = remember { mutableStateListOf(1, 2) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
+class MainScreenState {
+    var range by mutableStateOf(1)
+    var chan by mutableStateOf(2)
+    var m by mutableStateOf(3)
+    var cmd by mutableStateOf(4)
+    var object__r0 by mutableStateOf(5)
+    var width by mutableStateOf(6)
+    var it by mutableStateOf(Item(type = "a", `class` = 1))
+    var mod by mutableStateOf(Model(n = 1))
+    val rows = mutableStateListOf(1, 2)
+    var visible__inst0 by mutableStateOf(true)
     fun add(state__l0: Int) {
         object__r0 = (object__r0 + state__l0)
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier_2.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
-                range = bump(range, cmd, chan)
-                m = (m + 1)
-                add(1)
-                width = (width + rows.size)
-                it = Item(type = "b", `class` = (it.`class` + 1))
-                mod = Model(n = (mod.n + 1))
+                state.range = bump(state.range, state.cmd, state.chan)
+                state.m = (state.m + 1)
+                state.add(1)
+                state.width = (state.width + state.rows.size)
+                state.it = Item(type = "b", `class` = (state.it.`class` + 1))
+                state.mod = Model(n = (state.mod.n + 1))
             }, modifier = Modifier_2.testTag("go"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = ((((((((((((((((("go " + range.toString()) + " ") + chan.toString()) + " ") + m.toString()) + " ") + cmd.toString()) + " ") + object__r0.toString()) + " ") + width.toString()) + " ") + it.type) + " ") + it.`class`.toString()) + " ") + mod.n.toString()), modifier = Modifier_2)
+                Text(text = ((((((((((((((((("go " + state.range.toString()) + " ") + state.chan.toString()) + " ") + state.m.toString()) + " ") + state.cmd.toString()) + " ") + state.object__r0.toString()) + " ") + state.width.toString()) + " ") + state.it.type) + " ") + state.it.`class`.toString()) + " ") + state.mod.n.toString()), modifier = Modifier_2)
             }
-            for (r in __identified0(rows)) {
+            for (r in __identified0(state.rows)) {
                 key(r.id) {
                     Modifier(label = ("w" + r.elem.toString()), __ctx_flexShare = { w: Float -> Modifier_2.weight(w).fillMaxWidth().snglFlexed() })
                 }
             }
             Button(onClick = {
-                (listOf(*rows.toTypedArray(), 3)).let { __v -> rows.clear(); rows.addAll(__v) }
+                (listOf(*state.rows.toTypedArray(), 3)).let { __v -> state.rows.clear(); state.rows.addAll(__v) }
             }, modifier = Modifier_2, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "more", modifier = Modifier_2)
             }
@@ -4926,6 +4935,6 @@ pass sha256:7d9e9bd93bb45ebc566b7c410e20f603
 -- run/go/gtk4 --
 pass sha256:b4ba8c3d2c10da42ba79c0778ee0ff07
 -- run/kotlin/android --
-pass sha256:fc513681f01cedb0a41834f4b61912e1
+pass sha256:82b84d00bce68a08d344ae40008fb3e2
 -- run/none/html --
 pass sha256:df312f48e60da7e60c0367077b61aa65

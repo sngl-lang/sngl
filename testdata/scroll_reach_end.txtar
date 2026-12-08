@@ -4020,6 +4020,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4256,10 +4257,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var shown by mutableStateOf(__snglPre(__pre, "shown") { 40 })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     SnglScroll(modifier = Modifier.testTag("list").then(styleModifier(Style(flex = 1.0), true).then(state.__ctx_flexShare(1.0f))).safeDrawingPadding(), direction = "vertical", onReachEnd = {
         if ((state.shown < 60)) {
         	state.shown += 10
@@ -4784,6 +4795,6 @@ pass sha256:2d3d61f5fa077db1f852f75c567b66a4
 -- run/go/gtk4 --
 pass sha256:4878e9c9d0d2d270d5f6265388866492
 -- run/kotlin/android --
-pass sha256:9903c3a08f23d011fe917a3095ba6b1e
+pass sha256:4712d797064c45b3c7dd2dd94e578400
 -- run/none/html --
 pass sha256:deb3d4c5d744dd1a97bed61f96d57612

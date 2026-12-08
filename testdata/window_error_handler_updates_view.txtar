@@ -3610,12 +3610,12 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -3640,19 +3640,29 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var caught by mutableStateOf("")
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var caught by remember { mutableStateOf("") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             Button(onClick = {
@@ -3660,7 +3670,7 @@ fun MainScreen() {
                 	risky(5)
                 } catch (__e: SnglRaise) {
                 	val e = __e.event
-                	caught = e.message
+                	state.caught = e.message
                 }
             }, modifier = Modifier.testTag("call").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Call", modifier = Modifier)
@@ -3670,12 +3680,12 @@ fun MainScreen() {
                 	throw SnglRaise(ErrorEvent("direct", ""))
                 } catch (__e: SnglRaise) {
                 	val e = __e.event
-                	caught = e.message
+                	state.caught = e.message
                 }
             }, modifier = Modifier.testTag("direct").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Raise", modifier = Modifier)
             }
-            Text(text = caught, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.caught, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -3769,6 +3779,6 @@ pass sha256:82e1486340496ee82e99ea42abd4529c
 -- run/go/html --
 pass sha256:c97dcdc7f518111192194d2ed80d3c7e
 -- run/kotlin/android --
-pass sha256:62d735f4b6be70c41c8a8aa63aad79f8
+pass sha256:ad9fc0086c69731e314d51c614f66980
 -- run/none/html --
 pass sha256:f875f6c669a8bf464ecb11916209b395

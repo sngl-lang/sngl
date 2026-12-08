@@ -4637,6 +4637,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4687,10 +4688,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var log by mutableStateOf(__snglPre(__pre, "log") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.skip = "b"
@@ -5226,6 +5237,6 @@ pass sha256:0a0a776544a9dbbc15cde234e5e13c69
 -- run/go/gtk4 --
 pass sha256:964a78b9e5f2a15f67fd824611941a94
 -- run/kotlin/android --
-pass sha256:a897c5c3dff5f58ce6216ac711315832
+pass sha256:09e2a30c8d786e6035e9f47831e6034d
 -- run/none/html --
 pass sha256:1ac015ecf2025a6a4d736b5cebf7ae3c

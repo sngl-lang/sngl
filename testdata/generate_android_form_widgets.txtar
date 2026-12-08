@@ -47,12 +47,12 @@ app {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -78,38 +78,30 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var name by remember { mutableStateOf("") }
-    var fruit by remember { mutableStateOf("") }
-    var plain by remember { mutableStateOf("") }
-    var birthday by remember { mutableStateOf<String?>(null) }
-    var value__inst0 by remember { mutableStateOf(name) }
-    var value__inst1 by remember { mutableStateOf(plain) }
-    var value__inst2 by remember { mutableStateOf(fruit) }
-    var value__inst3 by remember { mutableStateOf<String?>(null) }
-    var value__inst4 by remember { mutableStateOf<String?>(birthday) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var edited__inst0 by remember { mutableStateOf(false) }
-    var edited__inst1 by remember { mutableStateOf(false) }
-    var open__inst0 by remember { mutableStateOf(false) }
-
-
+class MainScreenState {
+    var name by mutableStateOf("")
+    var fruit by mutableStateOf("")
+    var plain by mutableStateOf("")
+    var birthday by mutableStateOf<String?>(null)
+    var value__inst0 by mutableStateOf(name)
+    var value__inst1 by mutableStateOf(plain)
+    var value__inst2 by mutableStateOf(fruit)
+    var value__inst3 by mutableStateOf<String?>(null)
+    var value__inst4 by mutableStateOf<String?>(birthday)
+    var visible__inst0 by mutableStateOf(true)
+    var edited__inst0 by mutableStateOf(false)
+    var edited__inst1 by mutableStateOf(false)
+    var open__inst0 by mutableStateOf(false)
     fun commit__inst0(v: String) {
         value__inst0 = v
         edited__inst0 = false
         __after_sngl_platform_android_commit__inst0()
     }
-
-
     fun commit__inst1(v: String) {
         value__inst1 = v
         edited__inst1 = false
         __after_sngl_platform_android_commit__inst1()
     }
-
-
     fun choose__inst0(label: String) {
         open__inst0 = false
         var at = choiceLabeled__string(listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana")), label)
@@ -123,51 +115,63 @@ fun MainScreen() {
         }
         __after_sngl_platform_android_choose__inst0()
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
-            SnglTextField(value = value__inst0, label = "Name", minLines = 1, readOnly = false, commitsOnDone = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
-                value__inst0 = v
-                edited__inst0 = true
-                name = v
+            SnglTextField(value = state.value__inst0, label = "Name", minLines = 1, readOnly = false, commitsOnDone = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
+                state.value__inst0 = v
+                state.edited__inst0 = true
+                state.name = v
             }, onCommit = {
-                if (edited__inst0) {
-                	commit__inst0(value__inst0)
+                if (state.edited__inst0) {
+                	state.commit__inst0(state.value__inst0)
                 }
             }, onSubmit = {})
-            SnglTextField(value = value__inst1, label = "", minLines = 1, readOnly = false, commitsOnDone = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
-                value__inst1 = v
-                edited__inst1 = true
+            SnglTextField(value = state.value__inst1, label = "", minLines = 1, readOnly = false, commitsOnDone = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
+                state.value__inst1 = v
+                state.edited__inst1 = true
             }, onCommit = {
-                if (edited__inst1) {
-                	commit__inst1(value__inst1)
+                if (state.edited__inst1) {
+                	state.commit__inst1(state.value__inst1)
                 }
             }, onSubmit = {})
             Box(modifier = Modifier.snglChooses({ v: String ->
-    choose__inst0(v)
+    state.choose__inst0(v)
 }).safeDrawingPadding()) {
-                OutlinedTextField(value = choiceLabel__string(listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana")), value__inst2), readOnly = true, enabled = true, singleLine = true, modifier = Modifier, onValueChange = {}, label = {
+                OutlinedTextField(value = choiceLabel__string(listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana")), state.value__inst2), readOnly = true, enabled = true, singleLine = true, modifier = Modifier, onValueChange = {}, label = {
                     Text(text = "Pick", modifier = Modifier)
                 }, trailingIcon = {
                     Text(text = "▾", modifier = Modifier)
                 })
                 Box(modifier = Modifier.matchParentSize().clickable(enabled = true, onClick = {  ->
-    open__inst0 = true
+    state.open__inst0 = true
 })) {
                 }
-                DropdownMenu(expanded = open__inst0, onDismissRequest = {
-                    open__inst0 = false
+                DropdownMenu(expanded = state.open__inst0, onDismissRequest = {
+                    state.open__inst0 = false
                 }) {
                     for (opt in listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana"))) {
                         DropdownMenuItem(onClick = {
-                            choose__inst0(opt.label)
+                            state.choose__inst0(opt.label)
                         }, text = {
                             Text(text = opt.label, modifier = Modifier)
                         })
@@ -177,11 +181,11 @@ fun MainScreen() {
             LinearProgressIndicator(progress = fun(): Float {
                 return 0.2f
             }, modifier = Modifier.safeDrawingPadding())
-            SnglDateField(value = value__inst3, label = "Birthday", enabled = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
-                value__inst3 = v
+            SnglDateField(value = state.value__inst3, label = "Birthday", enabled = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
+                state.value__inst3 = v
             })
-            SnglDateField(value = value__inst4, label = "", enabled = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
-                value__inst4 = v
+            SnglDateField(value = state.value__inst4, label = "", enabled = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
+                state.value__inst4 = v
             })
         }
     }
@@ -400,4 +404,4 @@ private class SnglCommitOnBlurNode(var commit: SnglCommit) : Modifier.Node(), Fo
     }
 }
 -- run/kotlin/android --
-pass sha256:3b3c0189611912428f0f57533a402fba
+pass sha256:1a03099f932410f42214289b7ea74cf1

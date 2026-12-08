@@ -627,12 +627,12 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -652,42 +652,52 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var n__inst0 by mutableStateOf(6)
+    var total2__inst0 by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var n__inst0 by remember { mutableStateOf(6) }
-    var total2__inst0 by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             Button(onClick = {
-                for (i in 1 until n__inst0) {
-                	total2__inst0 = (total2__inst0 + i)
+                for (i in 1 until state.n__inst0) {
+                	state.total2__inst0 = (state.total2__inst0 + i)
                 }
-                for (d in (n__inst0 downTo 0 + 1) step 2) {
-                	total2__inst0 = (total2__inst0 + d)
+                for (d in (state.n__inst0 downTo 0 + 1) step 2) {
+                	state.total2__inst0 = (state.total2__inst0 + d)
                 }
-                var held = run { val __a = 0; val __b = n__inst0; val __s = 1; if (__s > 0) (__a until __b step __s) else if (__s < 0) ((__a downTo __b + 1) step -__s) else IntRange.EMPTY }
+                var held = run { val __a = 0; val __b = state.n__inst0; val __s = 1; if (__s > 0) (__a until __b step __s) else if (__s < 0) ((__a downTo __b + 1) step -__s) else IntRange.EMPTY }
                 for (h in held) {
-                	total2__inst0 = (total2__inst0 + h)
+                	state.total2__inst0 = (state.total2__inst0 + h)
                 }
-                for (h2 in 0 until n__inst0) {
-                	total2__inst0 = (total2__inst0 + h2)
+                for (h2 in 0 until state.n__inst0) {
+                	state.total2__inst0 = (state.total2__inst0 + h2)
                 }
                 var ys = mutableListOf<Int>(1, 2, 3)
-                total2__inst0 = (total2__inst0 + total(ys))
+                state.total2__inst0 = (state.total2__inst0 + total(ys))
             }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "sum", modifier = Modifier)
             }
-            Text(text = total2__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.total2__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -782,6 +792,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:2564d050624d0679630f59d44f8700bd
 -- run/kotlin/android --
-pass sha256:4f4db66811c47ba66884948eeadb44e7
+pass sha256:d7c4f84035c329f01f187e7e82f548b8
 -- run/none/html --
 pass sha256:f210dfe1cecc0d909b1679d6b82b97c4

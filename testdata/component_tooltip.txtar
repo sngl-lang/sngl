@@ -3302,6 +3302,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3334,10 +3335,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var msg by mutableStateOf(__snglPre(__pre, "msg") { "hello" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.safeDrawingPadding()) {
         Button(onClick = {}, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "hover", modifier = Modifier)
@@ -3467,7 +3478,7 @@ pass sha256:ad5b0707df5e4be1dc1b6ff6bc26699a
 -- run/go/gtk4 --
 pass sha256:c8e07d08aa8a8b0ec92eada84aeb5157
 -- run/kotlin/android --
-pass sha256:5c05a01ccf93e3b5f677d06719bdb0f7
+pass sha256:249ab91b79272ffd22f850c8dd7c317d
 -- run/none/html --
 pass sha256:ccccdc6833efaf3a6db7bca6a8efb7b0
 -- testrun/html/none/component_tooltip.sngl/main/1 --

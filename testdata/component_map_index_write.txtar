@@ -3483,6 +3483,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3517,10 +3518,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var counts by mutableStateOf(__snglPre(__pre, "counts") { mapOf<String, Int>() })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Text(text = ((state.counts.size.toString() + ":") + state.counts.getOrDefault("a", 0).toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Button(onClick = {
@@ -3648,7 +3659,7 @@ pass sha256:955d5f240e029f16516e5c59a41a5cd9
 -- run/go/gtk4 --
 pass sha256:2cd99f3b57bf90fa99accdf0c3871534
 -- run/kotlin/android --
-pass sha256:43312fc709aabc3884429e4914f01638
+pass sha256:750660cd175f1be3dd82dc12452da317
 -- run/none/html --
 pass sha256:6c759131e81a77412376dc948615b980
 -- testrun/html/none/component_map_index_write.sngl/main/1 --

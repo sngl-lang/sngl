@@ -3729,6 +3729,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3770,10 +3771,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var changed by mutableStateOf(__snglPre(__pre, "changed") { -1 })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.safeDrawingPadding()) {
         TabRow(selectedTabIndex = state.idx) {
             for ((k, t) in listOf(Tab__record(label = "Overview"), Tab__record(label = "Details", __id = 1), Tab__record(label = "Settings", disabled = true, __id = 2)).withIndex()) {
@@ -4518,7 +4529,7 @@ pass sha256:fcc32173caaad7df71c8ad1f754d2bd9
 -- run/go/gtk4 --
 pass sha256:a068c18c436437d1dcd8f9b88d46acd4
 -- run/kotlin/android --
-pass sha256:7dbae4deeee32d2ad9dbc994085a6a66
+pass sha256:928974009cdab5b2e119436ceccc9a89
 -- run/none/html --
 pass sha256:bf3975935454827465bfffd3d9a80318
 -- testrun/html/none/component_tabs.sngl/main/1 --

@@ -4364,6 +4364,7 @@ import androidx.navigation.NavBackStackEntry
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4455,6 +4456,17 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val pages__current: _page__value get() = _page__valueOf(if (::pages__nav.isInitialized) pages__nav.currentBackStackEntry else null) ?: _page__value(href = "/", title = "Home")
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
@@ -4463,14 +4475,10 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     val pages__current = _page__valueOf(pages__entry) ?: _page__value(href = "/", title = "Home")
     state.pages__nav = pages__nav
 
-
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             NavHost(navController = pages__nav, startDestination = _page__valueRoute0(), modifier = Modifier.testTag("pages")) {
@@ -4563,4 +4571,4 @@ pass sha256:cc92d1559a39dfe4ca349132c6d5aa77
 -- run/go/gtk4 --
 pass sha256:90cd140d5199f1c4f8ddf4e4b5a2cff7
 -- run/kotlin/android --
-pass sha256:652ad206fad10e2c9cef43e02b5a0014
+pass sha256:ab31659b48cdc9a9b75f32572d91d7d9

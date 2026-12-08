@@ -3938,6 +3938,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3984,10 +3985,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var log by mutableStateOf(__snglPre(__pre, "log") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Button(onClick = {
             (listOf("a")).let { __v -> state.rows.clear(); state.rows.addAll(__v) }
@@ -4480,7 +4491,7 @@ pass sha256:cd4c6e33a54416af2cce586e553c47ab
 -- run/go/gtk4 --
 pass sha256:93f22df05f9a8011d72f98fbb73d3832
 -- run/kotlin/android --
-pass sha256:48864b6ad9d1802a77bfdbfcf724744d
+pass sha256:cc120e724d688e5a516737a9fb249be6
 -- run/none/html --
 pass sha256:751fe481347347021a6c3f51c4ff9a82
 -- testrun/html/none/component_instance_teardown_nested.sngl/main/1 --

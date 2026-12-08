@@ -3336,6 +3336,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3366,10 +3367,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var on by mutableStateOf(__snglPre(__pre, "on") { false })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Row(modifier = Modifier.safeDrawingPadding(), verticalAlignment = Alignment.CenterVertically) {
         Checkbox(checked = state.on, onCheckedChange = { on__p0 ->
             state.on = on__p0
@@ -3484,7 +3495,7 @@ pass sha256:d01d23ce7ee6d633586812a839ca6a22
 -- run/go/gtk4 --
 pass sha256:96591ab5c8c7068dc97a9897e9fdbe72
 -- run/kotlin/android --
-pass sha256:ac3d279199e71b4ea2a1d27cd5aff984
+pass sha256:1be1eb81764bfad7433b79dd6f8befab
 -- run/none/html --
 pass sha256:a70a1e3e5136f6dfd84e55eea0c00d68
 -- testrun/html/none/component_checkbox.sngl/main/1 --

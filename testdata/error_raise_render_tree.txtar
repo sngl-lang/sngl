@@ -746,12 +746,12 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -775,31 +775,41 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var caught by mutableStateOf("none")
+    var problem__inst0 by mutableStateOf("none")
+    var visible__inst0 by mutableStateOf(true)
+    var after__inst0 by mutableStateOf(false)
+    var after__inst1 by mutableStateOf(false)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var caught by remember { mutableStateOf("none") }
-    var problem__inst0 by remember { mutableStateOf("none") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var after__inst0 by remember { mutableStateOf(false) }
-    var after__inst1 by remember { mutableStateOf(false) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 try {
                 	check("")
-                	after__inst1 = true
+                	state.after__inst1 = true
                 } catch (__e: SnglRaise) {
                 	val e = __e.event
-                	problem__inst0 = ("boundary: " + e.message)
+                	state.problem__inst0 = ("boundary: " + e.message)
                 }
             }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "deep", modifier = Modifier)
@@ -807,16 +817,16 @@ fun MainScreen() {
             Button(onClick = {
                 try {
                 	check("")
-                	after__inst0 = true
+                	state.after__inst0 = true
                 } catch (__e: SnglRaise) {
                 	val e = __e.event
-                	caught = ("window: " + e.message)
+                	state.caught = ("window: " + e.message)
                 }
             }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "beside", modifier = Modifier)
             }
-            Text(text = problem__inst0, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = caught, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.problem__inst0, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.caught, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -1032,6 +1042,6 @@ pass sha256:17867dee33d1cd2349b7e1173c7dde8f
 -- run/go/html --
 pass sha256:6675b112e3e781674f233734b23cd194
 -- run/kotlin/android --
-pass sha256:96bc1e54d5ac125bd45969f183a5248d
+pass sha256:e47d1d6ec0ad046e1b316f60c716d581
 -- run/none/html --
 pass sha256:7327b8a2f35a86e91293c33e2f1bad64

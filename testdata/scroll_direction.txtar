@@ -3834,12 +3834,12 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -4065,18 +4065,28 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
+class MainScreenState {
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = flexed(styleModifier(Style(gap = Measurement(px = 8.0)), true), null, snglFlexShare).snglFlexible(false).safeDrawingPadding(), verticalArrangement = columnSpacing(SnglJustification.UNSET, Dp(8.0f))) {
             SnglScroll(modifier = Modifier.testTag("down").then(flexed(styleModifier(Style(height = Measurement(px = 120.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })), direction = "vertical", onReachEnd = {}) {
@@ -4521,6 +4531,6 @@ pass sha256:fc8a676020276586eb1c862acc1c27ec
 -- run/go/gtk4 --
 pass sha256:8c4e7cf44d50c7cac1981187fbc65629
 -- run/kotlin/android --
-pass sha256:1688c95e796aa93664d56d6d36a75925
+pass sha256:33aaf112693b23e8561e035b99cd4f56
 -- run/none/html --
 pass sha256:e71b4f322e027e92f12b43db08828de7

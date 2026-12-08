@@ -5603,6 +5603,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -5668,10 +5669,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Button(onClick = {
             state.touch(1)
@@ -5831,6 +5842,6 @@ pass sha256:cbf2802651adc77ce218f5e30d335086
 -- run/go/bubbletea --
 pass sha256:1248975aaf1c0141f09a014afe3602b0
 -- run/kotlin/android --
-pass sha256:859dd9bd6cb0f45ee5f23e0d3b8cdb0c
+pass sha256:9dd8b2618e88d14659274961e59a7d7e
 -- run/none/html --
 pass sha256:1c1d4c74b66ea45a469530c02d523891

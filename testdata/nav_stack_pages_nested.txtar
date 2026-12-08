@@ -4821,12 +4821,12 @@ import kotlinx.serialization.Serializable
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.toRoute
 import androidx.navigation.NavBackStackEntry
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.ui.platform.LocalContext
@@ -4926,22 +4926,35 @@ fun _page__valueOf(entry: NavBackStackEntry?): _page__value? {
     }
 }
 
+class MainScreenState {
+    var visible__inst0 by mutableStateOf(true)
+    lateinit var pages__nav: androidx.navigation.NavHostController
+    val pages__current: _page__value get() = _page__valueOf(if (::pages__nav.isInitialized) pages__nav.currentBackStackEntry else null) ?: _page__value(href = "/", title = "b3", copy = listOf(1, 0))
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var visible__inst0 by remember { mutableStateOf(true) }
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
     val pages__nav = rememberNavController()
     val pages__entry by pages__nav.currentBackStackEntryAsState()
     val pages__current = _page__valueOf(pages__entry) ?: _page__value(href = "/", title = "b3", copy = listOf(1, 0))
+    state.pages__nav = pages__nav
 
-
-    if (visible__inst0) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             NavHost(navController = pages__nav, startDestination = _page__valueRoute0(copy = "1.0"), modifier = Modifier.testTag("pages")) {
@@ -5003,4 +5016,4 @@ pass sha256:49c442b0cf63a8321b3de64b79f21c97
 -- run/go/gtk4 --
 pass sha256:23f3b041052d92bec508ce1f2224ea5f
 -- run/kotlin/android --
-pass sha256:809fe68da24f4f90ae5a726a36919015
+pass sha256:c48fe744aa08edd131a2864722ede1dc

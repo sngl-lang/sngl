@@ -984,10 +984,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.state) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             Text(text = (((((((((((((((state.unwrap__int(__anon_v_853006(v = 1)) + 1).toString() + " ") + state.unwrap__string(state.wrap__string("w"))) + " ") + state.Box__int_get__int(state.box).toString()) + " ") + state.box.all[0].v.toString()) + " ") + state.outer.o.v.toString()) + " ") + (state.opt.v == 3).toString()) + " ") + (state.absent.v == null).toString()) + " ") + state.nums.v.size.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -1105,6 +1102,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:8fcb9ec10950fedf066074cf73903e95
 -- run/kotlin/android --
-pass sha256:9a138280f554eb3acb354cfcf38178fa
+pass sha256:112147485d4a1c76fde26388cbaaef73
 -- run/none/html --
 pass sha256:d4a412e9ea12df31f4379bba92ac3951

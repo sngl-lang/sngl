@@ -714,12 +714,12 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -743,29 +743,39 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var problem__inst0 by mutableStateOf("none")
+    var age__inst0 by mutableStateOf(7)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var problem__inst0 by remember { mutableStateOf("none") }
-    var age__inst0 by remember { mutableStateOf(7) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 try {
-                	age__inst0 = parseTwice("")
-                	problem__inst0 = "saved"
+                	state.age__inst0 = parseTwice("")
+                	state.problem__inst0 = "saved"
                 } catch (__e: SnglRaise) {
                 	val e = __e.event
-                	problem__inst0 = e.message
+                	state.problem__inst0 = e.message
                 }
             }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Save", modifier = Modifier)
@@ -775,9 +785,9 @@ fun MainScreen() {
                 	requireAge("")
                 } catch (__err: SnglRaise) {
                 	val e = __err.event
-                	problem__inst0 = ("call: " + e.kind)
+                	state.problem__inst0 = ("call: " + e.kind)
                 }
-                age__inst0 = 0
+                state.age__inst0 = 0
             }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Check", modifier = Modifier)
             }
@@ -788,16 +798,16 @@ fun MainScreen() {
                 		parseTwice(__arg0)
                 	} catch (__err: SnglRaise) {
                 		val e = __err.event
-                		problem__inst0 = "not this one"
+                		state.problem__inst0 = "not this one"
                 	}
                 } catch (__e: SnglRaise) {
                 	val e = __e.event
-                	problem__inst0 = e.message
+                	state.problem__inst0 = e.message
                 }
             }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Argument", modifier = Modifier)
             }
-            Text(text = ((("problem=" + problem__inst0) + " age=") + age__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ((("problem=" + state.problem__inst0) + " age=") + state.age__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -1058,6 +1068,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:02a370607c4c722ad0e5809e2df21c7f
 -- run/kotlin/android --
-pass sha256:d71ad4c2b76de56eb08bdb6a56209727
+pass sha256:85352dcee292f1af4fe4a95327dfad46
 -- run/none/html --
 pass sha256:c52a1b2189d4460a8aea0b84c71d5399

@@ -583,12 +583,12 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -605,31 +605,41 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var d__inst0 by mutableStateOf(500L)
+    var one__inst0 by mutableStateOf(1L)
+    var n__inst0 by mutableStateOf(3)
+    var half__inst0 by mutableStateOf(0.5)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var d__inst0 by remember { mutableStateOf(500L) }
-    var one__inst0 by remember { mutableStateOf(1L) }
-    var n__inst0 by remember { mutableStateOf(3) }
-    var half__inst0 by remember { mutableStateOf(0.5) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
-            Text(text = ("i " + d__inst0.toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("f " + _snglFloatStr(d__inst0.toDouble())), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("sum " + (d__inst0 + 100L).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("secs " + (d__inst0 + 1000L).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("scaled " + (d__inst0 * 2).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("built " + (one__inst0 * n__inst0).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ((("halved " + _snglFloatStr((one__inst0 * half__inst0).toDouble())) + " ") + _snglFloatStr((d__inst0 * 1.5).toDouble())), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("i " + state.d__inst0.toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("f " + _snglFloatStr(state.d__inst0.toDouble())), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("sum " + (state.d__inst0 + 100L).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("secs " + (state.d__inst0 + 1000L).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("scaled " + (state.d__inst0 * 2).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("built " + (state.one__inst0 * state.n__inst0).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ((("halved " + _snglFloatStr((state.one__inst0 * state.half__inst0).toDouble())) + " ") + _snglFloatStr((state.d__inst0 * 1.5).toDouble())), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -691,6 +701,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:233b986c386b2048844db9584e437b30
 -- run/kotlin/android --
-pass sha256:0d4de492ebffa51b1ff53af2966e169a
+pass sha256:99dfa587e6471f6b41726a0bf07d0e5d
 -- run/none/html --
 pass sha256:c0172f14de6b2a71b3dd8035c7bd9b05

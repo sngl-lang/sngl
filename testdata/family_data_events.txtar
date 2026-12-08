@@ -3907,13 +3907,13 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -3944,25 +3944,35 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var count__inst0 by mutableStateOf(0)
+    var picked__inst0 by mutableStateOf(0)
+    val names__inst0 = mutableStateListOf("x", "yy")
+    var caught__inst0 by mutableStateOf("")
+    var after__inst0 by mutableStateOf(false)
+    var visible__inst0 by mutableStateOf(true)
+    var inner__inst0 by mutableStateOf("")
+    var inner__inst1 by mutableStateOf("")
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var count__inst0 by remember { mutableStateOf(0) }
-    var picked__inst0 by remember { mutableStateOf(0) }
-    val names__inst0 = remember { mutableStateListOf("x", "yy") }
-    var caught__inst0 by remember { mutableStateOf("") }
-    var after__inst0 by remember { mutableStateOf(false) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var inner__inst0 by remember { mutableStateOf("") }
-    var inner__inst1 by remember { mutableStateOf("") }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
@@ -3970,13 +3980,13 @@ fun MainScreen() {
                     Button(onClick = {
                         {  ->
     for (a in listOf(Action__record(label = "inc", run = {  ->
-    count__inst0 = (count__inst0 + 1)
+    state.count__inst0 = (state.count__inst0 + 1)
 }, pick = { __unbound0: Int ->
 }), Action__record(label = "none", run = {  ->
 }, pick = { __unbound0: Int ->
-}), *names__inst0.map({ n: String -> Action__record(label = n, run = {  ->
+}), *state.names__inst0.map({ n: String -> Action__record(label = n, run = {  ->
 }, pick = { k: Int ->
-    picked__inst0 = ((picked__inst0 + (k * 10)) + n.length)
+    state.picked__inst0 = ((state.picked__inst0 + (k * 10)) + n.length)
 }) }).toTypedArray())) {
     	a.run()
     	a.pick(a.label.length)
@@ -3985,9 +3995,9 @@ fun MainScreen() {
                     }, modifier = Modifier.testTag("all"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "all", modifier = Modifier)
                     }
-                    Text(text = inner__inst0, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                    Text(text = state.inner__inst0, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
-                Text(text = ((count__inst0.toString() + " ") + picked__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                Text(text = ((state.count__inst0.toString() + " ") + state.picked__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             }
             Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
                 Column(modifier = Modifier.snglFlexible(false)) {
@@ -3996,10 +4006,10 @@ fun MainScreen() {
     for (a in listOf(Action__record(label = "boom", run = {  ->
     try {
     	throw SnglRaise(ErrorEvent("boom", "test"))
-    	after__inst0 = true
+    	state.after__inst0 = true
     } catch (__e: SnglRaise) {
     	val e = __e.event
-    	caught__inst0 = e.message
+    	state.caught__inst0 = e.message
     }
 }, pick = { __unbound0: Int ->
 }))) {
@@ -4010,7 +4020,7 @@ fun MainScreen() {
                     }, modifier = Modifier.testTag("all__1"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = "all", modifier = Modifier)
                     }
-                    Text(text = inner__inst1, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                    Text(text = state.inner__inst1, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
             }
         }
@@ -4238,6 +4248,6 @@ pass sha256:82433ed73fec82617bd6c096b7788861
 -- run/go/gtk4 --
 pass sha256:c725bbf21da89750d8c165dabea1c8d1
 -- run/kotlin/android --
-pass sha256:a4d2fd211cc9f0d8fe3e2b50f47faa45
+pass sha256:1372d425f27c65b5ed7a7742f8d5ec6d
 -- run/none/html --
 pass sha256:37be6b2f07366eb29feb3b22acd130fc

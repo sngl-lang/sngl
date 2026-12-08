@@ -266,6 +266,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -319,10 +320,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var c by mutableStateOf(__snglPre(__pre, "c") { 3 })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Text(text = (state.p.x + state.p.y).toString(), modifier = Modifier.testTag("sum").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Text(text = state.b.value.toString(), modifier = Modifier.testTag("box").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -454,6 +465,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:fa4232586377a7e46b8037b40b6d087a
 -- run/kotlin/android --
-pass sha256:5568c65bb010d8802b8f1b8b3fc60c00
+pass sha256:a7d69447414849efbd880197844a7cb8
 -- run/none/html --
 pass sha256:30f1394055b63c75cdabe2d822936b6a

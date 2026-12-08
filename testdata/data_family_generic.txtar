@@ -726,10 +726,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.state) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         for (o in listOf(*listOf(Method.LEVELUP, Method.MACHINE, Method.EGG).map({ x: Method -> Pick__record__Method(label = x.toString(), value = x) }).toTypedArray())) {
             Button(onClick = {
@@ -790,6 +787,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:b248e74250eed5a50de0f5f98a75de33
 -- run/kotlin/android --
-pass sha256:ff0e53ff8ac1de715ee484082097198c
+pass sha256:ee213c2826f00dc09a1a731625510b7d
 -- run/none/html --
 pass sha256:4faf00c8682f6be61b8e448965644844

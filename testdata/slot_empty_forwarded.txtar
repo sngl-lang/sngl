@@ -2396,13 +2396,13 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -2412,6 +2412,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
@@ -2431,27 +2432,37 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var n__inst0 by mutableStateOf(2)
+    val xs__inst0 = mutableStateListOf(1, 2)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var n__inst0 by remember { mutableStateOf(2) }
-    val xs__inst0 = remember { mutableStateListOf(1, 2) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
-            Tree(d = n__inst0, __depth = 0, __empty_content = false, content = {
+            Tree(d = state.n__inst0, __depth = 0, __empty_content = false, content = {
                 Text(text = "x", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             })
-            Tree(d = n__inst0, __depth = 0, __empty_content = true)
-            for (x in __identified1(xs__inst0)) {
+            Tree(d = state.n__inst0, __depth = 0, __empty_content = true)
+            for (x in __identified1(state.xs__inst0)) {
                 key(x.id) {
                     Outer(__empty_content = true)
                     Outer(__empty_content = false, content = {
@@ -3550,6 +3561,6 @@ pass sha256:0766db02364c6f8cd0d8edf8518ec562
 -- run/go/fyne --
 pass sha256:50994a91f04070ee6d944fec7418dfd5
 -- run/kotlin/android --
-pass sha256:a0c893e9cfb318528ac864f320c5a156
+pass sha256:cef74c9cf9e694892db8582d2f9ecd02
 -- run/none/html --
 pass sha256:c6e720e156ee17933cab6c14892d79c2

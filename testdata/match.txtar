@@ -4193,12 +4193,12 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -4226,40 +4226,44 @@ enum class Status(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var bumps by remember { mutableStateOf(0) }
-    var status__inst0 by remember { mutableStateOf(Status.PENDING) }
-    var rolls__inst0 by remember { mutableStateOf(0) }
-    var last__inst0 by remember { mutableStateOf("") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
+class MainScreenState {
+    var bumps by mutableStateOf(0)
+    var status__inst0 by mutableStateOf(Status.PENDING)
+    var rolls__inst0 by mutableStateOf(0)
+    var last__inst0 by mutableStateOf("")
+    var visible__inst0 by mutableStateOf(true)
     fun bump(s: Status): Status {
         bumps = (bumps + 1)
         return s
     }
-
-
     fun label(s: Status): String = (when (bump(s)) { Status.ACTIVE -> "on"; else -> "off" })
-
-
     fun roll__inst0(): Status {
         rolls__inst0 = (rolls__inst0 + 1)
         return status__inst0
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
-            when (status__inst0) {
+            when (state.status__inst0) {
                 Status.ACTIVE -> {
                     Text(text = "on", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
@@ -4270,25 +4274,25 @@ fun MainScreen() {
                     Text(text = "waiting", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
             }
-            Text(text = (when (status__inst0) { Status.ACTIVE -> "on"; else -> "not on" }), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = (when { (rolls__inst0 > 10) -> "many"; (rolls__inst0 > 0) -> describe(rolls__inst0); else -> "none" }), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (when (state.status__inst0) { Status.ACTIVE -> "on"; else -> "not on" }), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (when { (state.rolls__inst0 > 10) -> "many"; (state.rolls__inst0 > 0) -> describe(state.rolls__inst0); else -> "none" }), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                when (roll__inst0()) {
+                when (state.roll__inst0()) {
                 	Status.ACTIVE -> {
-                		status__inst0 = Status.INACTIVE
+                		state.status__inst0 = Status.INACTIVE
                 	}
                 	Status.INACTIVE -> {
-                		status__inst0 = Status.PENDING
+                		state.status__inst0 = Status.PENDING
                 	}
                 	Status.PENDING -> {
-                		status__inst0 = Status.ACTIVE
+                		state.status__inst0 = Status.ACTIVE
                 	}
                 }
-                last__inst0 = (when (roll__inst0()) { Status.ACTIVE -> label(status__inst0); else -> "rolled" })
+                state.last__inst0 = (when (state.roll__inst0()) { Status.ACTIVE -> state.label(state.status__inst0); else -> "rolled" })
             }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Roll", modifier = Modifier)
             }
-            Text(text = last__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.last__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -4499,6 +4503,6 @@ pass sha256:92c77ddc74a502936b390121732e0d6b
 -- run/go/gtk4 --
 pass sha256:ee7e6f559e82c8f62d1607ac722f43fe
 -- run/kotlin/android --
-pass sha256:3e70fef7309827fd0b084950fc7fe213
+pass sha256:a35a75d94cc0509ad60ed21a5edaf661
 -- run/none/html --
 pass sha256:0434191529fcc3a69d6b0b3117219823

@@ -4052,13 +4052,13 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -4084,41 +4084,51 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    val rows__inst0 = mutableStateListOf<String>()
+    var n__inst0 by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    val rows__inst0 = remember { mutableStateListOf<String>() }
-    var n__inst0 by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
-                (listOf("one", "two")).let { __v -> rows__inst0.clear(); rows__inst0.addAll(__v) }
-                n__inst0 = 2
+                (listOf("one", "two")).let { __v -> state.rows__inst0.clear(); state.rows__inst0.addAll(__v) }
+                state.n__inst0 = 2
             }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "load", modifier = Modifier)
             }
-            if ((__identified0(rows__inst0).size == 0)) {
+            if ((__identified0(state.rows__inst0).size == 0)) {
                 Text(text = "NOTHING YET", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             } else {
-                for (row in __identified0(rows__inst0)) {
+                for (row in __identified0(state.rows__inst0)) {
                     key(row.id) {
                         Text(text = row.elem, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     }
                 }
             }
-            if ((0 >= n__inst0)) {
+            if ((0 >= state.n__inst0)) {
                 Text(text = "NO TICKS", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             } else {
-                for (__x in 0 until n__inst0) {
+                for (__x in 0 until state.n__inst0) {
                     Text(text = "tick", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
             }
@@ -4533,6 +4543,6 @@ pass sha256:6dccbb07f477c54c4f7a91ec5c787e24
 -- run/go/gtk4 --
 pass sha256:3a8d828b1dfd715d87683265bffcfb17
 -- run/kotlin/android --
-pass sha256:02680c4c6116a331c68016a1f36e57ce
+pass sha256:4ba37a90546dc0c61abb7a145f4ac334
 -- run/none/html --
 pass sha256:5995377bccc11da5eb19bf575e0caec3

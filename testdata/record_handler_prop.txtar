@@ -8403,12 +8403,12 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -8439,26 +8439,36 @@ fun _snglSplit(s: String, sep: String): List<String> =
 
 val languages: List<String> = listOf("en", "fr", "de")
 
+class MainScreenState {
+    var language__inst0 by mutableStateOf("en")
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var language__inst0 by remember { mutableStateOf("en") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            Text(text = listOf(*languages.map({ l: String -> MenuItem__record(label = l, checked = (l == language__inst0), children = listOf<MenuItem__record>(), select = {  ->
-    language__inst0 = l
+            Text(text = listOf(*languages.map({ l: String -> MenuItem__record(label = l, checked = (l == state.language__inst0), children = listOf<MenuItem__record>(), select = {  ->
+    state.language__inst0 = l
 }) }).toTypedArray()).map({ it: MenuItem__record -> (if (it.checked) (("[" + it.label) + "]") else it.label) }).joinToString(" "), modifier = Modifier.testTag("summary"), style = LocalTextStyle.current.merge(TextStyle.Default))
-            for (it in listOf(*languages.map({ l: String -> MenuItem__record(label = l, checked = (l == language__inst0), children = listOf<MenuItem__record>(), select = {  ->
-    language__inst0 = l
+            for (it in listOf(*languages.map({ l: String -> MenuItem__record(label = l, checked = (l == state.language__inst0), children = listOf<MenuItem__record>(), select = {  ->
+    state.language__inst0 = l
 }) }).toTypedArray())) {
                 Button(onClick = {
                     it.select()
@@ -8698,6 +8708,6 @@ pass sha256:c31f653c5f2811f140a99ac3211c9fb6
 -- run/go/html --
 pass sha256:5510c033443eae0827f90d3aa3e3e6d0
 -- run/kotlin/android --
-pass sha256:31264b49bb88ada45e43757202c4347f
+pass sha256:1e9fa3ab0aaa604d8b8e1559c5b8588b
 -- run/none/html --
 pass sha256:245a01f38feb87dea6f666b8b579b8c3

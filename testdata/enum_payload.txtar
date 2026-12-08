@@ -4300,12 +4300,12 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -4347,41 +4347,51 @@ sealed class Shape {
     data class Rect(val value: Size) : Shape()
 }
 
+class MainScreenState {
+    var held by mutableStateOf<Shape>(Shape.Empty)
+    var shape__inst0 by mutableStateOf<Shape>(Shape.Empty)
+    var result__inst0 by mutableStateOf<Result__int>(Result__int.Ok(2))
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var held by remember { mutableStateOf<Shape>(Shape.Empty) }
-    var shape__inst0 by remember { mutableStateOf<Shape>(Shape.Empty) }
-    var result__inst0 by remember { mutableStateOf<Result__int>(Result__int.Ok(2)) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
-            Text(text = _snglFloatStr(area(shape__inst0)), modifier = Modifier.testTag("shownArea").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = (when { (result__inst0 is Result__int.Ok) -> ("ok " + (result__inst0 as Result__int.Ok).value.toString()); else -> ("failed: " + (result__inst0 as Result__int.Failed).value.message) }), modifier = Modifier.testTag("outcome").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ((((((_snglFloatStr(area(held)) + " ") + orZero(result__inst0).toString()) + " ") + (when { (shape__inst0 is Shape.Circle) -> "round"; else -> "not round" })) + " ") + (result__inst0 == Result__int.Ok(2)).toString()), modifier = Modifier.testTag("facts").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = (when { (shape__inst0 is Shape.Circle) -> _snglFloatStr((shape__inst0 as Shape.Circle).value); else -> "none" }), modifier = Modifier.testTag("radius").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = _snglFloatStr(area(state.shape__inst0)), modifier = Modifier.testTag("shownArea").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (when { (state.result__inst0 is Result__int.Ok) -> ("ok " + (state.result__inst0 as Result__int.Ok).value.toString()); else -> ("failed: " + (state.result__inst0 as Result__int.Failed).value.message) }), modifier = Modifier.testTag("outcome").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ((((((_snglFloatStr(area(state.held)) + " ") + orZero(state.result__inst0).toString()) + " ") + (when { (state.shape__inst0 is Shape.Circle) -> "round"; else -> "not round" })) + " ") + (state.result__inst0 == Result__int.Ok(2)).toString()), modifier = Modifier.testTag("facts").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (when { (state.shape__inst0 is Shape.Circle) -> _snglFloatStr((state.shape__inst0 as Shape.Circle).value); else -> "none" }), modifier = Modifier.testTag("radius").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             when {
-                (shape__inst0 is Shape.Circle) -> {
-                    Text(text = ("radius " + _snglFloatStr((shape__inst0 as Shape.Circle).value)), modifier = Modifier.testTag("round").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+                (state.shape__inst0 is Shape.Circle) -> {
+                    Text(text = ("radius " + _snglFloatStr((state.shape__inst0 as Shape.Circle).value)), modifier = Modifier.testTag("round").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
                 else -> {
                 }
             }
             Button(onClick = {
-                shape__inst0 = (when { (shape__inst0 is Shape.Empty) -> Shape.Circle(1.0); (shape__inst0 is Shape.Circle) -> Shape.Circle(((shape__inst0 as Shape.Circle).value + 1.0)); else -> Shape.Empty })
+                state.shape__inst0 = (when { (state.shape__inst0 is Shape.Empty) -> Shape.Circle(1.0); (state.shape__inst0 is Shape.Circle) -> Shape.Circle(((state.shape__inst0 as Shape.Circle).value + 1.0)); else -> Shape.Empty })
             }, modifier = Modifier.testTag("grow").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Grow", modifier = Modifier)
             }
             Button(onClick = {
-                result__inst0 = Result__int.Failed(Failure(message = "odd", code = 3))
+                state.result__inst0 = Result__int.Failed(Failure(message = "odd", code = 3))
             }, modifier = Modifier.testTag("odd").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Odd", modifier = Modifier)
             }
@@ -4608,6 +4618,6 @@ pass sha256:abe942d0a9b2c83ab59fb95914632b5e
 -- run/go/gtk4 --
 pass sha256:abc713d06f63e3715f5f2948d1a48482
 -- run/kotlin/android --
-pass sha256:07c971f96ecee13b813de0f3ca3e2bed
+pass sha256:5d56714441f748af5e17b7b1bde9b993
 -- run/none/html --
 pass sha256:4d0c47176e60c91703e7ac73df0d06f8

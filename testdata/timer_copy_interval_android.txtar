@@ -39,13 +39,13 @@ ui.app {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -81,42 +81,52 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var idx__inst0 by mutableStateOf(0)
+    val ticks__inst0 = mutableStateListOf(0, 0)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var idx__inst0 by remember { mutableStateOf(0) }
-    val ticks__inst0 = remember { mutableStateListOf(0, 0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.safeDrawingPadding()) {
-            TabRow(selectedTabIndex = idx__inst0) {
+            TabRow(selectedTabIndex = state.idx__inst0) {
                 for ((k, t) in listOf(Tab__record(label = "One")).withIndex()) {
-                    Tab(modifier = Modifier, selected = (k == idx__inst0), enabled = !t.disabled, onClick = {
-                        idx__inst0 = k
+                    Tab(modifier = Modifier, selected = (k == state.idx__inst0), enabled = !t.disabled, onClick = {
+                        state.idx__inst0 = k
                     }, text = {
                         Text(text = t.label, modifier = Modifier)
                     })
                 }
             }
-            SnglPager(modifier = Modifier.fillMaxWidth().fillMaxHeight(), selected = idx__inst0, disabled = listOf(Tab__record(label = "One")).map({ t: Tab__record -> t.disabled }), onSelect = { chosen ->
-                idx__inst0 = chosen
+            SnglPager(modifier = Modifier.fillMaxWidth().fillMaxHeight(), selected = state.idx__inst0, disabled = listOf(Tab__record(label = "One")).map({ t: Tab__record -> t.disabled }), onSelect = { chosen ->
+                state.idx__inst0 = chosen
             }, page = { p ->
                 Column(modifier = Modifier.fillMaxWidth().snglFlexible(false)) {
                     for ((k, t) in listOf(Tab__record(label = "One")).withIndex()) {
                         if ((k == p)) {
                             if ((t.__id == 0)) {
-                                for ((i, n) in __identified0(ticks__inst0).withIndex()) {
+                                for ((i, n) in __identified0(state.ticks__inst0).withIndex()) {
                                     key(n.id) {
                                         __timer_state0(interval = 20L, enabled = true, onTick = {
-                                            ticks__inst0[i] = (ticks__inst0[i] + 1)
+                                            state.ticks__inst0[i] = (state.ticks__inst0[i] + 1)
                                         })
                                         Text(text = n.elem.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                                     }
@@ -333,4 +343,4 @@ fun SnglPager(
     ) { p -> page(p) }
 }
 -- run/kotlin/android --
-pass sha256:d6a578c36c2e1bd6df7bffa9fbf4ede5
+pass sha256:366c7cc93c51b8fe0e1dafd3a8ce8085

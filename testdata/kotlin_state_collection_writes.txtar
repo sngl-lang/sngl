@@ -35,13 +35,13 @@ app {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -61,28 +61,38 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    val xs = mutableStateListOf(1, 2, 3)
+    var mp by mutableStateOf(mapOf("a" to 1))
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    val xs = remember { mutableStateListOf(1, 2, 3) }
-    var mp by remember { mutableStateOf(mapOf("a" to 1)) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
-            Text(text = ((xs.size.toString() + " ") + mp.size.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ((state.xs.size.toString() + " ") + state.mp.size.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                (listOf(9, 8)).let { __v -> xs.clear(); xs.addAll(__v) }
-                (xs.filter({ x: Int -> (x > 8) })).let { __v -> xs.clear(); xs.addAll(__v) }
-                mp = mp + ("b" to 2)
-                mp = mp + ("a" to (mp["a"] ?: 0) + 5)
+                (listOf(9, 8)).let { __v -> state.xs.clear(); state.xs.addAll(__v) }
+                (state.xs.filter({ x: Int -> (x > 8) })).let { __v -> state.xs.clear(); state.xs.addAll(__v) }
+                state.mp = state.mp + ("b" to 2)
+                state.mp = state.mp + ("a" to (state.mp["a"] ?: 0) + 5)
             }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "go", modifier = Modifier)
             }
@@ -90,4 +100,4 @@ fun MainScreen() {
     }
 }
 -- run/kotlin/android --
-pass sha256:08a8998c239266c85bd25da6339c967e
+pass sha256:04b93593dc08d764a5f8baab54c0fe24

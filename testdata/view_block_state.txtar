@@ -4838,12 +4838,12 @@ import kotlinx.serialization.Serializable
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.toRoute
 import androidx.navigation.NavBackStackEntry
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.ui.platform.LocalContext
@@ -4865,6 +4865,7 @@ import androidx.navigation.compose.NavHost
 import androidx.compose.ui.platform.testTag
 import androidx.navigation.compose.composable
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.remember
 
 class __anon_e3b0c4 {
     override fun equals(other: Any?) = other is __anon_e3b0c4
@@ -4905,47 +4906,60 @@ fun _page__valueOf(entry: NavBackStackEntry?): _page__value? {
     }
 }
 
+class MainScreenState {
+    var visits__inst0 by mutableStateOf(0)
+    var opened__inst0 by mutableStateOf(0)
+    var total__inst0 by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+    lateinit var pages__nav: androidx.navigation.NavHostController
+    val pages__current: _page__value get() = _page__valueOf(if (::pages__nav.isInitialized) pages__nav.currentBackStackEntry else null) ?: _page__value(href = "/", title = "Home")
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var visits__inst0 by remember { mutableStateOf(0) }
-    var opened__inst0 by remember { mutableStateOf(0) }
-    var total__inst0 by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
     val pages__nav = rememberNavController()
     val pages__entry by pages__nav.currentBackStackEntryAsState()
     val pages__current = _page__valueOf(pages__entry) ?: _page__value(href = "/", title = "Home")
+    state.pages__nav = pages__nav
 
-
-    if (visible__inst0) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
-                opened__inst0 += 1
+                state.opened__inst0 += 1
             }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "open", modifier = Modifier)
             }
-            Text(text = ((("opened " + opened__inst0.toString()) + " visits ") + visits__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ((("opened " + state.opened__inst0.toString()) + " visits ") + state.visits__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             for (it in listOf(__anon_id_elem_c6a818(id = "a", elem = "a"), __anon_id_elem_c6a818(id = "b", elem = "b"))) {
                 key(it.id) {
                     Row(modifier = Modifier.snglFlexible(true)) {
-                        __block_state0(it = it.elem, total = total__inst0, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }, onTotal = { __total ->
-                            total__inst0 = __total
+                        __block_state0(it = it.elem, total = state.total__inst0, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxHeight().snglFlexed() }, onTotal = { __total ->
+                            state.total__inst0 = __total
                         })
                     }
                 }
             }
-            Text(text = ("total " + total__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("total " + state.total__inst0.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             NavHost(navController = pages__nav, startDestination = _page__valueRoute0(), modifier = Modifier.testTag("pages")) {
                 composable<_page__valueRoute0> {
-                    __block_state1(visits = visits__inst0, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, onVisits = { __visits ->
-                        visits__inst0 = __visits
+                    __block_state1(visits = state.visits__inst0, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, onVisits = { __visits ->
+                        state.visits__inst0 = __visits
                     })
                 }
                 composable<_page__valueRoute1> {
@@ -5643,6 +5657,6 @@ pass sha256:fdd74a46ec0027d0e7e8e715e2b121a7
 -- run/go/gtk4 --
 pass sha256:9b4caa1eb21b0b014e07380a55e9c7fe
 -- run/kotlin/android --
-pass sha256:82c4bf8a4667e213c2af173aa8462501
+pass sha256:fbdfa88d1ce9b84b8e2afbb89170adcc
 -- run/none/html --
 pass sha256:a20f6e7d79c1664c1b7736157635a550

@@ -132,10 +132,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.state) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             DisposableEffect(Unit) {
@@ -153,4 +150,4 @@ fun MainScreen(state: MainScreenState = SnglProcess.state) {
     }
 }
 -- run/kotlin/android --
-pass sha256:d5d2847c5d3a2d4f72dafea5efe785a6
+pass sha256:c9597ccae070228df38d31f257174844

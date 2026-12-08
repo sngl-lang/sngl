@@ -3296,12 +3296,12 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -3522,18 +3522,28 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
+class MainScreenState {
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Row(modifier = Modifier.snglFlexible(true).safeDrawingPadding()) {
             Text(text = "left", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -3748,6 +3758,6 @@ pass sha256:f1cfa846a04153bf92d43abe2c2798ae
 -- run/go/gtk4 --
 pass sha256:4c1423c13f12496b9ceeab4eb0612676
 -- run/kotlin/android --
-pass sha256:74953700eb243c0d558cd88d8148012d
+pass sha256:75c7d8755995cb052ce57b7167971a1f
 -- run/none/html --
 pass sha256:60a0e40bc83164b0d0cac9d7d71aaaac

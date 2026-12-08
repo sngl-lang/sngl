@@ -16515,12 +16515,12 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -16603,23 +16603,34 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var frame by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        SnglAssets.init(this.context)
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var frame by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             val __tick1 = rememberUpdatedState({
-                frame = (frame + 1)
+                state.frame = (state.frame + 1)
             })
             LaunchedEffect(true) {
                 while (true) {
@@ -16628,7 +16639,7 @@ fun MainScreen() {
                 }
             }
             Canvas(modifier = Modifier.size(40.dp, 40.dp)) {
-                drawCircle(color = androidx.compose.ui.graphics.Color(red = 51, green = 102, blue = 255, alpha = 255), radius = frame.toDouble().toFloat(), center = Offset(20.0.toFloat(), 20.0.toFloat()))
+                drawCircle(color = androidx.compose.ui.graphics.Color(red = 51, green = 102, blue = 255, alpha = 255), radius = state.frame.toDouble().toFloat(), center = Offset(20.0.toFloat(), 20.0.toFloat()))
             }
         }
     }
@@ -17098,6 +17109,6 @@ pass sha256:48444b57eee6dd0538dedd7b05bb5ffc
 -- run/go/win32 --
 pass sha256:c287cb3236b6ddd8ba82497cac0643da
 -- run/kotlin/android --
-pass sha256:c9977a4c2eff73c877b7ded2faaac6b2
+pass sha256:14a101a0ef37544d390e29a6e55715ad
 -- run/none/html --
 pass sha256:83680adbbd56437aec9c51fb38dae394

@@ -196,6 +196,8 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import us.duckfam.git.jonathan.sngl.i18n.I18n
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -207,7 +209,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import us.duckfam.git.jonathan.sngl.i18n.I18n
 
 class Test {
     override fun equals(other: Any?) = other is Test
@@ -230,10 +231,21 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var heard__inst0 by mutableStateOf(__snglPre(__pre, "heard__inst0") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        I18n.init(this.context)
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Button(onClick = {
             state.heard__inst0 = pick(state.mode)
@@ -1364,6 +1376,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:33e01a81ba71406f494b2d4236d51929
 -- run/kotlin/android --
-pass sha256:6360fcba184d7356b0cc97dc598c85ae
+pass sha256:20df45f8d750a9fc03cf176a6e03c41e
 -- run/none/html --
 pass sha256:299e783a6ed4cdaf184a66869efa4374

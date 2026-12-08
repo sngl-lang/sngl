@@ -38,13 +38,13 @@ android.app(minSdk=21) {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -70,30 +70,40 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var count__inst0 by mutableStateOf(0)
+    val seen__inst0 = mutableStateListOf<Int>()
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var count__inst0 by remember { mutableStateOf(0) }
-    val seen__inst0 = remember { mutableStateListOf<Int>() }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            Text(text = (("Pressed " + count__inst0.toString()) + " times"), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (("Pressed " + state.count__inst0.toString()) + " times"), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                count__inst0 = (count__inst0 + 1)
-                seen__inst0.add(count__inst0)
+                state.count__inst0 = (state.count__inst0 + 1)
+                state.seen__inst0.add(state.count__inst0)
             }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Press", modifier = Modifier)
             }
-            for (n in __identified0(seen__inst0)) {
+            for (n in __identified0(state.seen__inst0)) {
                 key(n.id) {
                     Text(text = n.elem.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
@@ -236,4 +246,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:1ed9f66e7aa3f27a452e7e2546ee69b2
+pass sha256:d72ca3cd8c548d5437eb5d983036edad

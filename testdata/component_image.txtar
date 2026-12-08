@@ -3893,6 +3893,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3919,10 +3920,21 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var src by mutableStateOf(__snglPre(__pre, "src") { "https://example.com/a.png" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        SnglAssets.init(this.context)
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     SnglImage(modifier = Modifier.safeDrawingPadding(), onLoad = {}, onError = {}) {
         SnglRemoteImage(url = state.src)
     }
@@ -4181,7 +4193,7 @@ pass sha256:bd3413fa77bd9f2ae9743f8ff7a291b8
 -- run/go/gtk4 --
 pass sha256:078306267b712a82a1f2223378667f8c
 -- run/kotlin/android --
-pass sha256:c17aab8690945f25d9e25193303735e9
+pass sha256:014cb684dd538c2f4e46101702dc9603
 -- run/none/html --
 pass sha256:fdb34d4b64732605ec0bab4c3bc16bcc
 -- testrun/html/none/component_image.sngl/main/1 --

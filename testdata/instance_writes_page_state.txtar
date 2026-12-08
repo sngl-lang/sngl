@@ -4381,10 +4381,10 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -4396,6 +4396,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -4412,32 +4413,43 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-var start by mutableStateOf(0)
+lateinit var state: MainScreenState
 
-var total by mutableStateOf(start)
+class MainScreenState {
+    init { state = this }
+    var start by mutableStateOf(0)
+    var total by mutableStateOf(start)
+    val labels = mutableStateListOf("a", "b")
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    val labels = remember { mutableStateListOf("a", "b") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            for (l in __identified0(labels)) {
+            for (l in __identified0(state.labels)) {
                 key(l.id) {
                     Row(name = l.elem, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
                 }
             }
-            Text(text = total.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ("from " + start.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.total.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("from " + state.start.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -4447,15 +4459,15 @@ fun Row(name: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Modif
     var label by remember { mutableStateOf((name + ":")) }
 
     DisposableEffect(name) {
-        total = (total + 1)
+        state.total = (state.total + 1)
         onDispose {
-            total = (total - 1)
+            state.total = (state.total - 1)
         }
     }
     Button(onClick = {
-        total = (total + 10)
+        state.total = (state.total + 10)
     }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-        Text(text = ((label + " ") + total.toString()), modifier = Modifier)
+        Text(text = ((label + " ") + state.total.toString()), modifier = Modifier)
     }
 }
 
@@ -4880,6 +4892,6 @@ pass sha256:028e8b4f5b40a126d6b61a767d7d71e4
 -- run/go/gtk4 --
 pass sha256:935c81074d87463a586487bb714019e1
 -- run/kotlin/android --
-pass sha256:d7d2ad53e5c06f31d37883d977443c2d
+pass sha256:ea3a5adfcab46da5f9e44149fc427935
 -- run/none/html --
 pass sha256:61d018f28e1ff0f3c864cd0d06006fda

@@ -84,10 +84,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.state) {
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Button(onClick = {
             state.clicks__inst0 += 1
@@ -98,4 +95,4 @@ fun MainScreen(state: MainScreenState = SnglProcess.state) {
     }
 }
 -- run/kotlin/android --
-pass sha256:cf9d167df5b04af92c2a624b2c58f492
+pass sha256:dabdb8d840ee29a9663f016b346ab6eb

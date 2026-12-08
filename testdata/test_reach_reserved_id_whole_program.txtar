@@ -3559,6 +3559,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3596,17 +3597,24 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var visible__inst0 by mutableStateOf(__snglPre(__pre, "visible__inst0") { true })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         Column {
             Button(onClick = {
@@ -3741,6 +3749,6 @@ pass sha256:936a952bfd721b15c164fba5a56ca323
 -- run/go/gtk4 --
 pass sha256:925736a93ec5d6ab9c3d9dbbc3e5263d
 -- run/kotlin/android --
-pass sha256:1a50e4e73decd35ef592049a5042c8dc
+pass sha256:b1dff55af2e4cb5541c6ed1a35299c15
 -- run/none/html --
 pass sha256:0fe247f472eac8af2cf3f6a900d2b57a

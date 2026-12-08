@@ -4055,6 +4055,7 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4103,17 +4104,24 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var visible__inst0 by mutableStateOf(__snglPre(__pre, "visible__inst0") { true })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
-            }
+            __activity?.moveTaskToBack(true)
         }
         SnglAppBar(title = "Sizes", canGoBack = false, upTag = "main__back", onUp = {
         }, icon = null, actions = {
@@ -4465,6 +4473,6 @@ pass sha256:4d9bd36ac571f000505018e382023df3
 -- run/go/gtk4 --
 pass sha256:1bbba272cabf6e05ae6390113498afa1
 -- run/kotlin/android --
-pass sha256:76edb851cd5031100304b9e3af558cfa
+pass sha256:5846104e8ddbecad25f44821f5f31b5a
 -- run/none/html --
 pass sha256:44803f002c23b68c37eff8957328156e

@@ -266,6 +266,7 @@ package test.sngl.app
 
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -306,10 +307,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val ps = if ("ps" in __pre) (__pre["ps"] as List<Point>).toMutableStateList() else mutableStateListOf(Point(x = 1, y = 2))
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Text(text = render__int("n", state.ns), modifier = Modifier.testTag("ints").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Text(text = render__Point("p", state.ps), modifier = Modifier.testTag("points").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -519,6 +530,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:cd73dd7c6a2fac3b2d74cdcdad935b37
 -- run/kotlin/android --
-pass sha256:dc25e2cf1cd7d5d9861ce5f06b312656
+pass sha256:82083c7c38350dcdb10c57a702a88c3a
 -- run/none/html --
 pass sha256:854ba5b8cf3c93f5b849f64722b2d0ae

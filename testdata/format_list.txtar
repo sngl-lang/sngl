@@ -455,6 +455,7 @@ package test.sngl.app
 
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -516,10 +517,20 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val hs = if ("hs" in __pre) (__pre["hs"] as List<Hue>).toMutableStateList() else mutableStateListOf(Hue.RED, Hue.GREEN)
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Text(text = ((((state.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " ") + state.ys.map({ x: Double? -> (if ((x == null)) "-" else _fixedText(x!!, 2)) }).joinToString(", ")) + " ") + state.hs.map({ x: Hue -> x.toString() }).joinToString(", ")), modifier = Modifier.testTag("out").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Text(text = joined(state.xs, state.hs), modifier = Modifier.testTag("built").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -817,6 +828,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:40c3b2c2c0aea2f1e6b34c24508ef53a
 -- run/kotlin/android --
-pass sha256:a355008ebac65e2b6a105f05293013c8
+pass sha256:415ce1f0dfd28907b9f02967b0b56a40
 -- run/none/html --
 pass sha256:06c21d5ed3b2e4573cd7fa5caf103868
