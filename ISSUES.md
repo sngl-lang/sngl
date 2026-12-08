@@ -180,11 +180,10 @@ A program says what it builds with roots: `ui.app`, or artifacts (`go.main`,
 
 - **Names.** A platform's identity is `gtk4.platform`, where the design said
   `gtk4.host`.
-- **Options are still declared in three places.** A build reads the unexported
-  `_options` of `sngl:builtin`, the language's node and the platform's, and an
-  artifact's props repeat the ones it lets a program write. The schema should
-  be the artifact's and the host's own props, and the nodes then hold only
-  capabilities and the identity.
+- **Options are still declared twice.** A build reads the language's node and
+  the platform's, and an artifact's props repeat the ones it lets a program
+  write. The schema should be the artifact's and the host's own props, and the
+  nodes then hold only capabilities and the identity.
 - **`ui.app`.** `menu` is not forwarded: a slot of `menuItem` data cannot be
   handed on to another component's slot. `id` reaches android's `package` only,
   and `color` is android's hex string, not a `color`. Its content cannot hold

@@ -56,11 +56,8 @@ type TargetCatalog struct {
 	// to emit matrix headers without peeking into a row.
 	PlatformCapabilities []string
 	LanguageCapabilities []string
-	// GlobalOptions are options declared by the stdlib's Options struct that
-	// every target accepts (e.g. name, icon, description, version).
-	GlobalOptions []OptionDoc
-	Platforms     []PlatformTarget
-	Languages     []LanguageTarget
+	Platforms            []PlatformTarget
+	Languages            []LanguageTarget
 	// PlatformMatrix and LanguageMatrix are the capability tables as a table
 	// takes them: a name column, then one per capability, "—" where a target
 	// has none.
@@ -98,7 +95,6 @@ func Targets() TargetCatalog {
 	cat := TargetCatalog{
 		PlatformCapabilities: platformCapNames(),
 		LanguageCapabilities: languageCapNames(),
-		GlobalOptions:        sharedOptions(),
 	}
 
 	plats := codegen.Platforms()
@@ -251,12 +247,6 @@ func languageCapNames() []string {
 // node -- which is what a target that is not registered here looks like.
 func optionsForPackage(uri string) []OptionDoc {
 	return optionsForNode(checker.TargetNode(uri))
-}
-
-// sharedOptions are the props of the builtin `_options`: the ones every
-// build reads, whatever its target.
-func sharedOptions() []OptionDoc {
-	return optionsForNode(checker.OutputNode())
 }
 
 func optionsForNode(comp *ir.Component) []OptionDoc {

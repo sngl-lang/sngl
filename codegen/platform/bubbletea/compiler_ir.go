@@ -19,7 +19,7 @@ type Config struct {
 	// Set by internal/build for a build that becomes a binary.
 	Executable bool
 
-	// Stdlib globals (lib/options.sngl).
+	// The artifact's props.
 	Name        string
 	Icon        string
 	Description string

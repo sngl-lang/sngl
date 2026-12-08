@@ -591,22 +591,6 @@ func TargetNode(uri string) *ir.Component {
 	return comp
 }
 
-// OutputNode is the #[builtin("buildOptions")] component of `sngl:builtin`,
-// whose props are the options every target accepts. Found by its mark, like
-// every other built-in.
-func OutputNode() *ir.Component {
-	pkg := LibPackage("builtin")
-	if pkg == nil {
-		return nil
-	}
-	for _, comp := range pkg.Components {
-		if comp.Builtin == ir.BuiltinBuildOptions {
-			return comp
-		}
-	}
-	return nil
-}
-
 // i18nPkg declares the translation entry points, the locale-aware primitives
 // behind them, and the PluralKey those are keyed by.
 const i18nPkg = "i18n"

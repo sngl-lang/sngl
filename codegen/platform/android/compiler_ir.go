@@ -15,7 +15,7 @@ import (
 )
 
 // Config controls code generation. Field names match the SNGL option names
-// in android.sngl and lib/options.sngl (camelCase → PascalCase via
+// in android.sngl (camelCase → PascalCase via
 // codegen.ApplyOptions).
 type Config struct {
 	// Source-declared options (android.sngl).
@@ -40,7 +40,7 @@ type Config struct {
 	Executable bool
 	Test       bool
 
-	// Stdlib globals (lib/options.sngl).
+	// The artifact's props.
 	Name        string
 	Description string
 	Version     string

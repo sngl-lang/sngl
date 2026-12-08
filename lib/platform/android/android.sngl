@@ -23,6 +23,8 @@ component app(
     const description   string,
     // Semantic version string, the manifest's versionName.
     const version       string,
+    // Emit tests beside the application code.
+    const test          bool,
     // Kotlin package / Android application ID.
     const package       string,
     // Theme accent color (hex).

@@ -705,8 +705,8 @@ type Request struct {
 	// os.DirFS(projectDir) from the options struct.
 	ProjectFS fs.FS
 	// Maps enables source-map generation: position tracking on, sourcemap
-	// sidecars emitted via CodeWriter. Sourced from the shared "maps"
-	// build option (lib/builtin/options.sngl).
+	// sidecars emitted via CodeWriter. Sourced from the artifact's "maps"
+	// prop, where it declares one.
 	Maps bool
 	// OutDir is where the generated files will be written. Only source-map
 	// emission reads it; see FileOptions.OutDir.
