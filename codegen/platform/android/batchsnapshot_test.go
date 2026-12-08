@@ -108,8 +108,8 @@ func TestBatchCodegen(t *testing.T) {
 		if !strings.Contains(string(src), want) {
 			t.Errorf("%s: MainScreen missing %q\n--- src:\n%s", p.doc.ID, want, src)
 		}
-		if !strings.Contains(string(src), "fun MainScreen()") {
-			t.Errorf("%s: MainScreen missing fun MainScreen()", p.doc.ID)
+		if !strings.Contains(string(src), "fun MainScreen(") {
+			t.Errorf("%s: MainScreen missing fun MainScreen(", p.doc.ID)
 		}
 	}
 

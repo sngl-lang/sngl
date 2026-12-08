@@ -493,9 +493,10 @@ func (nav *androidNav) stacksIn(stmts []ir.Stmt) []*navStackK {
 }
 
 // emitNavState declares a composable's stacks: the controller, the entry
-// showing, and that entry as its record. In test mode the controller is also
-// handed to the state class, which reads `current` off it for a test.
-func emitNavState(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *kotlin.KtIRContext, testMode bool) {
+// showing, and that entry as its record. MainScreen's controller is also
+// handed to the state class (toState), whose funcs go to a page through it and
+// which reads `current` off it; a component's composable holds its own.
+func emitNavState(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *kotlin.KtIRContext, toState bool) {
 	for _, st := range stacks {
 		fmt.Fprintf(b, "    val %s__nav = %s()\n", st.name, kc.Name(ktNav+"compose.rememberNavController"))
 		stateDelegate(kc)
@@ -506,7 +507,7 @@ func emitNavState(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *
 		if st.start != nil {
 			fmt.Fprintf(b, "    val %s__current = %s(%s__entry) ?: %s\n", st.name, recordFunc(st.start.record.Def.In(pkg)), st.name, st.startValueKt(kc))
 		}
-		if testMode {
+		if toState {
 			fmt.Fprintf(b, "    state.%s__nav = %s__nav\n", st.name, st.name)
 		}
 	}
@@ -515,7 +516,7 @@ func emitNavState(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *
 	}
 }
 
-// emitNavStateMembers is the test-mode state class's half: the controller a
+// emitNavStateMembers is the state class's half: the controller a
 // composition hands it, and `current` read off it. The controller is
 // `lateinit` rather than nullable, since a func of the class that goes to a
 // page calls it as MainScreen's own does

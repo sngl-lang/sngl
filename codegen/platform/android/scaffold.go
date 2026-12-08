@@ -142,8 +142,8 @@ func scaffoldFiles(cfg Config, hasI18n, hasAssets bool, perms []string, bootstra
 	// - gradle/* → root (strip gradle/ prefix for build files)
 	for _, f := range files {
 		switch {
-		case f.Name == "MainActivity.kt":
-			f.Name = "app/src/main/java/" + pkgPath + "/MainActivity.kt"
+		case f.Name == "MainActivity.kt" || f.Name == "SnglApplication.kt":
+			f.Name = "app/src/main/java/" + pkgPath + "/" + f.Name
 		case f.Name == "Theme.kt":
 			f.Name = "app/src/main/java/" + pkgPath + "/ui/theme/Theme.kt"
 		case f.Name == "AndroidManifest.xml":

@@ -203,15 +203,15 @@ app(title="t") { main() }
 `, false)
 
 	for _, want := range []string{
-		"var written = src__inst0.copy()",
-		"var viaLambda = src__inst0.copy()",
-		"var ticked = src__inst0.copy()",
+		"var written = state.src__inst0.copy()",
+		"var viaLambda = state.src__inst0.copy()",
+		"var ticked = state.src__inst0.copy()",
 	} {
 		if !strings.Contains(code, want) {
 			t.Errorf("a written binding must be copied, missing %q\n---\n%s", want, code)
 		}
 	}
-	if !strings.Contains(code, "var readOnly = src__inst0\n") {
+	if !strings.Contains(code, "var readOnly = state.src__inst0\n") {
 		t.Errorf("a binding nothing writes needs no copy\n---\n%s", code)
 	}
 }

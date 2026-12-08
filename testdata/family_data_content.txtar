@@ -7,7 +7,7 @@ container inserts it, reading and writing the caller's state.
 
 `testdata/family_data_content.sngl` is the interpreter's half.
 
-deny * `\.content\b` -- what a record was written with is spliced where the container inserts it, never read off the record
+deny * `\.content([^.\w]|$)` -- what a record was written with is spliced where the container inserts it, never read off the record
 
 targets bubbletea fyne gtk4 html android
 
@@ -4124,12 +4124,12 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -4155,18 +4155,31 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var shown by mutableStateOf(0)
+    var hits by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var shown by remember { mutableStateOf(0) }
-    var hits by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.state) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
+            state.visible__inst0 = false
+            if (!(state.visible__inst0)) {
                 __activity?.finish()
             }
         }
@@ -4174,24 +4187,24 @@ fun MainScreen() {
             Row(modifier = Modifier.snglFlexible(true).safeDrawingPadding()) {
                 for ((k, c) in listOf(Card__record(label = "one"), Card__record(label = "two", __id = 1)).withIndex()) {
                     Button(onClick = {
-                        shown = k
+                        state.shown = k
                     }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                         Text(text = c.label, modifier = Modifier)
                     }
                 }
             }
             for ((k, c) in listOf(Card__record(label = "one"), Card__record(label = "two", __id = 1)).withIndex()) {
-                if ((k == shown)) {
+                if ((k == state.shown)) {
                     if ((c.__id == 0)) {
                         Text(text = "first", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
                     } else {
                         if ((c.__id == 1)) {
                             Button(onClick = {
-                                hits = (hits + 1)
+                                state.hits = (state.hits + 1)
                             }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                                 Text(text = "hit", modifier = Modifier)
                             }
-                            Text(text = hits.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+                            Text(text = state.hits.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
                         }
                     }
                 }
@@ -4508,6 +4521,6 @@ pass sha256:f2ebe8a834150f22e6ae7348f23c4597
 -- run/go/gtk4 --
 pass sha256:c20a9cd6cef0f7ac1841c1dde44cfc95
 -- run/kotlin/android --
-pass sha256:daf5ca92bfb8648aec9c730d0a02e28a
+pass sha256:e502edb760e94e1dcd9f7b338cd1d6dc
 -- run/none/html --
 pass sha256:5b7ebfadaa40e579c8db3bfb380f2712

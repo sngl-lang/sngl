@@ -3,6 +3,7 @@ package android
 import (
 	_ "embed"
 	"fmt"
+	"io"
 	"maps"
 	"strings"
 
@@ -176,6 +177,23 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	// composition. CompileTestIR is the only difference between the
 	// two emit paths.
 	testMode := codegen.OptionBool(req.Options, "test")
+	agentMode := codegen.OptionString(req.Options, "testMode") == "agent"
+	deviceAgent := testMode && agentMode && cfg.TestRunner == "device"
+	robolectricAgent := testMode && agentMode && cfg.TestRunner == "robolectric"
+
+	// Agent-mode (both robolectric and device) needs the full AGP
+	// scaffold so compose dependencies resolve cleanly. Robolectric
+	// runs :app:testDebugUnitTest under JVM; device runs
+	// :app:assembleDebug + adb. Force gradle-scaffold on regardless
+	// of cfg.Main so the launcher has the project layout it expects.
+	effectiveMain := cfg.Main
+	if deviceAgent || robolectricAgent {
+		effectiveMain = true
+	}
+	usesI18n := hasI18nCalls(req.Pkg)
+	// What SnglProcess opens: the runtimes this build writes.
+	cfg.assets = usesAssets(req.Pkg)
+	cfg.i18n = usesI18n && effectiveMain
 	var (
 		src     ktSource
 		members map[string]string
@@ -191,20 +209,6 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	}
 
 	ktOpts := codegen.FileOptions{Source: req.Source, Platform: "android", Maps: req.Maps}
-	usesI18n := hasI18nCalls(req.Pkg)
-	agentMode := codegen.OptionString(req.Options, "testMode") == "agent"
-	deviceAgent := testMode && agentMode && cfg.TestRunner == "device"
-	robolectricAgent := testMode && agentMode && cfg.TestRunner == "robolectric"
-
-	// Agent-mode (both robolectric and device) needs the full AGP
-	// scaffold so compose dependencies resolve cleanly. Robolectric
-	// runs :app:testDebugUnitTest under JVM; device runs
-	// :app:assembleDebug + adb. Force gradle-scaffold on regardless
-	// of cfg.Main so the launcher has the project layout it expects.
-	effectiveMain := cfg.Main
-	if deviceAgent || robolectricAgent {
-		effectiveMain = true
-	}
 
 	if !effectiveMain {
 		if err := src.write(sink, "MainScreen.kt", req.Lang, ktOpts); err != nil {
@@ -220,6 +224,11 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			return err
 		}
 		if err := emitSettingsFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
+			return err
+		}
+		// The host's manifest names it, or the host's own Application starts
+		// SnglProcess: the manifest is the host's in a sources-only build.
+		if err := writeOutputFile(sink, codegen.WriterFile("SnglApplication.kt", func(w io.Writer) { writeApplicationKt(w, cfg.Package) })); err != nil {
 			return err
 		}
 	} else if cfg.UseGradle() {

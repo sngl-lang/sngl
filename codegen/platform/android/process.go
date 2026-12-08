@@ -1,0 +1,63 @@
+package android
+
+import (
+	"fmt"
+	"io"
+	"strings"
+
+	"duckfam.us/sngl/codegen/lang/kotlin"
+)
+
+// On android the application is the process: Android starts one for an
+// activity, a service or a worker alike, and ends it without notice. So the
+// program's state is not MainScreen's -- an activity comes and goes, and a
+// service has none -- but SnglProcess's, made once when the process starts.
+// SnglApplication starts it before anything else in the process runs, and an
+// activity starts it too, which is a no-op past the first, so a host that
+// names an Application of its own still shows the screen.
+
+// i18nRuntime is the class the i18n runtime file declares.
+const i18nRuntime = "us.duckfam.git.jonathan.sngl.i18n.I18n"
+
+// writeProcessKt writes the SnglProcess object into MainScreen.kt's body:
+// the runtimes the build wrote, opened with the application's context, then
+// the page's state.
+func writeProcessKt(b *strings.Builder, kc *kotlin.KtIRContext, cfg Config) {
+	ctxType := kc.Name("android.content.Context")
+	b.WriteString("object SnglProcess {\n")
+	fmt.Fprintf(b, "    lateinit var context: %s\n", ctxType)
+	b.WriteString("    lateinit var state: MainScreenState\n\n")
+	fmt.Fprintf(b, "    fun start(context: %s) {\n", ctxType)
+	b.WriteString("        if (::state.isInitialized) return\n")
+	b.WriteString("        this.context = context.applicationContext\n")
+	if cfg.i18n {
+		fmt.Fprintf(b, "        %s.init(this.context)\n", kc.Name(i18nRuntime))
+	}
+	if cfg.assets {
+		b.WriteString("        SnglAssets.init(this.context)\n")
+	}
+	if cfg.settings {
+		b.WriteString("        SnglSettings.init(this.context)\n")
+	}
+	if cfg.sql {
+		b.WriteString("        SnglSql.init(this.context)\n")
+	}
+	b.WriteString("        state = MainScreenState()\n")
+	b.WriteString("    }\n")
+	b.WriteString("}\n\n")
+}
+
+// writeApplicationKt writes SnglApplication, which the manifest names: it
+// starts the process before any activity, service or worker in it runs.
+func writeApplicationKt(w io.Writer, pkg string) {
+	e := kotlinFile(w, pkg)
+	e.RequireImport("android.app.Application")
+	io.WriteString(e, `class SnglApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        SnglProcess.start(this)
+    }
+}
+`)
+	e.Close()
+}

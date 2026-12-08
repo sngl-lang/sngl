@@ -22,17 +22,17 @@ func TestComputedBlockBodyEmitted(t *testing.T) {
 		{
 			name: "local var",
 			body: `func c() string { var d = n * 2; return "d={d}" }`,
-			want: []string{"derivedStateOf(fun(): String {", "var d = (n * 2)", `return ("d=" + d.toString())`},
+			want: []string{"val c: String get() {", "var d = (n * 2)", `return ("d=" + d.toString())`},
 		},
 		{
 			name: "if with early return",
 			body: `func c() string { if n > 2 { return "big" } return "small" }`,
-			want: []string{"derivedStateOf(fun(): String {", "if ((n > 2))", `return "big"`, `return "small"`},
+			want: []string{"val c: String get() {", "if ((n > 2))", `return "big"`, `return "small"`},
 		},
 		{
 			name: "loop over a reactive list",
 			body: `func c() int { var s = 0; for var x = xs { s = s + x } return s }`,
-			want: []string{"derivedStateOf(fun(): Int {", "var s = 0", "for (x in xs)", "s = (s + x)", "return s"},
+			want: []string{"val c: Int get() {", "var s = 0", "for (x in xs)", "s = (s + x)", "return s"},
 		},
 	}
 	for _, tc := range cases {
@@ -51,7 +51,7 @@ ui.app {
 					t.Errorf("generated Kotlin missing %q:\n%s", want, out)
 				}
 			}
-			if strings.Contains(out, `derivedStateOf { "" }`) {
+			if strings.Contains(out, `get() = ""`) {
 				t.Errorf("computed body was discarded for the type zero:\n%s", out)
 			}
 		})

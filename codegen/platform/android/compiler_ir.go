@@ -60,12 +60,18 @@ type Config struct {
 	// the launcher's default: the theme's primary where it is set, and the
 	// device's own colors where it is not.
 	accent string
-	// settings is whether the program keeps settings, which MainActivity
+	// settings is whether the program keeps settings, which SnglProcess
 	// then opens.
 	settings bool
 	// sql is whether the program runs a sngl:sql statement, which
-	// MainActivity hands SnglSql the context to find its databases with.
-	sql       bool
+	// SnglProcess hands SnglSql the context to find its databases with.
+	sql bool
+	// assets is whether the program reads pictures out of the app's assets,
+	// which SnglProcess hands SnglAssets the context to read them with.
+	assets bool
+	// i18n is whether the build writes the i18n runtime, which SnglProcess
+	// then loads; a sources-only build leaves it to the host.
+	i18n      bool
 	defaulted bool
 }
 
@@ -502,12 +508,8 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// composable does: through the file.
 	stateReaching := codegen.PackageStateFuncs(ctx.Pkg)
 	composedOwn := componentOwnedFuncs(ctx)
-	var atFileLevel map[*ir.Func]bool
-	if !testMode {
-		atFileLevel = composedCallees(ctx)
-	}
 	for fn := range stateReaching {
-		if composedOwn[fn] || atFileLevel[fn] {
+		if composedOwn[fn] {
 			delete(stateReaching, fn)
 			continue
 		}
@@ -539,8 +541,11 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		golib = goLib(ctx.Pkg, ctx.AllFuncs())
 	}
 
+	// The page's state is a MainScreenState in every build: the process holds
+	// one (SnglProcess) and a test makes its own. The funcs that reach it are
+	// the class's members.
 	var stateFuncs []*ir.Func
-	if testMode {
+	{
 		composed := componentOwnedFuncs(ctx)
 		allFuncs := ctx.AllFuncs()
 		for _, fn := range allFuncs {
@@ -575,7 +580,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	}
 
 	var testRewrites map[string]string
-	if testMode {
+	{
 		// Route every reactive var through the hoisted state object
 		// so handler bodies, computed expressions, and view-tree
 		// reads all produce `state.<name>` references.
@@ -778,12 +783,12 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		fmt.Fprintf(&body, "val %s = mutableMapOf<String, Map<String, (List<Any?>) -> Any?>>()\n\n", kotlin.InstanceRegistry)
 	}
 
-	// State hoisting (test mode): emit a MainScreenState class
-	// with the binds as `var x by mutableStateOf(...)`. The
-	// composable takes one as a parameter so tests can hold a
-	// reference for assertions/mutations from outside the
+	// The page's state: a MainScreenState class with the binds as `var x by
+	// mutableStateOf(...)`. The composable takes one as a parameter -- the
+	// process's in an app, so it outlives every activity, and a test's own in a
+	// test, which holds it for assertions and writes from outside the
 	// composition.
-	if testMode {
+	{
 		// A composable other than MainScreen that reads the page's state is
 		// handed no `state`, so the file holds the one the test made, which
 		// each new one replaces. Its reads spell `state.x` as MainScreen's do.
@@ -791,10 +796,14 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		if shared {
 			body.WriteString("lateinit var state: MainScreenState\n\n")
 		}
-		// Made where a test mounts it, from what the test set up ahead of
-		// that: each property it set starts from what it set.
-		body.WriteString("@Suppress(\"UNCHECKED_CAST\")\nprivate fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =\n    if (key in pre) pre[key] as T else init()\n\n")
-		body.WriteString("class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {\n")
+		// A test's is made where the test mounts it, from what the test set up
+		// ahead of that: each property it set starts from what it set.
+		if testMode {
+			body.WriteString("@Suppress(\"UNCHECKED_CAST\")\nprivate fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =\n    if (key in pre) pre[key] as T else init()\n\n")
+			body.WriteString("class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {\n")
+		} else {
+			body.WriteString("class MainScreenState {\n")
+		}
 		if shared {
 			body.WriteString("    init { state = this }\n")
 		}
@@ -815,12 +824,18 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			if bind.initEx != nil {
 				initVal = classKC.EvalExpr(bind.initEx)
 			}
-			if bind.isList {
+			switch {
+			case bind.isList && testMode:
 				elem := listElementTypeKt(bind.ktType)
 				fmt.Fprintf(&body, "    val %s = if (%q in __pre) (__pre[%q] as List<%s>).%s() else %s\n", bind.name, bind.name, bind.name, elem, kc.Name(ktToMutableStateList), listStateInitKt(kc, bind, initVal))
-			} else {
+			case bind.isList:
+				fmt.Fprintf(&body, "    val %s = %s\n", bind.name, listStateInitKt(kc, bind, initVal))
+			case testMode:
 				stateDelegate(kc)
 				fmt.Fprintf(&body, "    var %s by %s%s(__snglPre(__pre, %q) { %s })\n", bind.name, kc.Name(ktMutableStateOf), stateTypeArg(bind, initVal), bind.name, initVal)
+			default:
+				stateDelegate(kc)
+				fmt.Fprintf(&body, "    var %s by %s%s(%s)\n", bind.name, kc.Name(ktMutableStateOf), stateTypeArg(bind, initVal), initVal)
 			}
 		}
 		// Getters, not derivedStateOf: one read outside any composition and
@@ -843,32 +858,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		emitNavStateMembers(ctx.Pkg, &body, mainStacks, classKC)
 		body.WriteString("}\n\n")
 	}
-
-	if !testMode {
-		for _, bind := range info.binds {
-			if !info.shared[bind.name] {
-				continue
-			}
-			initVal := bind.init
-			if bind.initEx != nil {
-				initVal = kc.EvalExpr(bind.initEx)
-			}
-			if bind.isList {
-				fmt.Fprintf(&body, "val %s = %s\n\n", bind.name, listStateInitKt(kc, bind, initVal))
-			} else {
-				stateDelegate(kc)
-				fmt.Fprintf(&body, "var %s by %s%s(%s)\n\n", bind.name, kc.Name(ktMutableStateOf), stateTypeArg(bind, initVal), initVal)
-			}
-		}
-		// A getter, as the test build's: a composable reading it reads the
-		// state it does, and recomposes when that changes.
-		for _, comp := range info.computeds {
-			if atFileLevel[comp.fn] {
-				body.WriteString(computedGetterKt(comp, kc, ""))
-				body.WriteString("\n")
-			}
-		}
-	}
+	writeProcessKt(&body, kc, cfg)
 
 	// Main composable
 	fmt.Fprintf(&body, "@OptIn(%s::class)\n", kc.Name(ktExperimentalMaterial3Api))
@@ -876,85 +866,24 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	if testMode {
 		fmt.Fprintf(&body, "fun MainScreen(state: MainScreenState = %s { MainScreenState() }) {\n", kc.Name(ktRemember))
 	} else {
-		body.WriteString("fun MainScreen() {\n")
+		body.WriteString("fun MainScreen(state: MainScreenState = SnglProcess.state) {\n")
 	}
 
 	if info.NeedsToast {
 		fmt.Fprintf(&body, "    val context = %s.current\n", kc.Name(ktLocalContext))
 	}
 
-	// State declarations (skipped in test mode — state lives on
-	// the hoisted MainScreenState class).
-	if !testMode {
-		for _, bind := range info.binds {
-			if info.shared[bind.name] {
-				continue
-			}
-			initVal := bind.init
-			if bind.initEx != nil {
-				// Non-literal init (e.g. i18n.tr call): evaluate via the full IR context.
-				initVal = kc.EvalExpr(bind.initEx)
-			}
-			if bind.isList {
-				fmt.Fprintf(&body, "    val %s = %s { %s }\n", bind.name, kc.Name(ktRemember), listStateInitKt(kc, bind, initVal))
-			} else {
-				stateDelegate(kc)
-				fmt.Fprintf(&body, "    var %s by %s { %s%s(%s) }\n", bind.name, kc.Name(ktRemember), kc.Name(ktMutableStateOf), stateTypeArg(bind, initVal), initVal)
-			}
-		}
-	}
-
 	// The stacks come before the computeds and funcs that go to a page or read
 	// one's current: Kotlin declares a local where it is written, and a local
 	// fun naming a controller declared below it does not compile.
-	emitNavState(ctx.Pkg, &body, mainStacks, kc, testMode)
+	emitNavState(ctx.Pkg, &body, mainStacks, kc, true)
 
-	// Computed state. In test mode computeds live on MainScreenState (emitted
-	// above) so the test accessor can read them; here they're locals only in
-	// non-test mode.
-	if !testMode {
-		for _, comp := range info.computeds {
-			if atFileLevel[comp.fn] {
-				continue
-			}
-			stateDelegate(kc)
-			fmt.Fprintf(&body, "    val %s by %s { %s }\n", comp.name, kc.Name(ktRemember), computedCalcKt(comp, cfg, kc, "    "))
-		}
-	}
-
-	if len(info.binds) > 0 || len(info.computeds) > 0 {
-		body.WriteString("\n")
-	}
-
-	// The component's own funcs, as local funs closing over the state
-	// declared just above. In test mode they are members of MainScreenState
-	// instead, and the call sites are rewritten to reach them there.
-	if !testMode {
-		for _, fn := range calleesFirst(ctx.Pkg, ctx.AllFuncs()) {
-			if !mainOwnFuncs[fn] || fn.IsTest || codegen.IsComputed(fn) || golib[fn] {
-				continue
-			}
-			if !scoped[fn] {
-				continue
-			}
-			var local strings.Builder
-			emitIRKtFunc(&local, fn, kc)
-			for line := range strings.SplitSeq(strings.TrimRight(local.String(), "\n"), "\n") {
-				if line == "" {
-					body.WriteString("\n")
-					continue
-				}
-				fmt.Fprintf(&body, "    %s\n", line)
-			}
-			body.WriteString("\n")
-		}
-	}
-
-	// The application ends with the composition, when the activity is
-	// destroyed. Remembered first, so it is forgotten last: every @unmount
-	// and timer below has gone when Teardown releases what lives as long as
-	// the application.
-	if td := ctx.Pkg.Teardown; td != nil && !golib[td] {
+	// A test is an application, which ends with the composition the test
+	// mounted. Remembered first, so it is forgotten last: every @unmount and
+	// timer below has gone when Teardown releases what lives as long as the
+	// application. An app's application is the process, which the system
+	// ends without notice, so nothing there calls it.
+	if td := ctx.Pkg.Teardown; testMode && td != nil && !golib[td] {
 		fmt.Fprintf(&body, "    %s(Unit) {\n", kc.Name(ktDisposableEffect))
 		body.WriteString("        onDispose {\n")
 		for _, line := range kc.EvalStmt(&ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(td)}}) {
@@ -1015,7 +944,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		if fn.IsTest || codegen.IsComputed(fn) || golib[fn] {
 			continue
 		}
-		if testMode && stateMembers[fn] {
+		if stateMembers[fn] {
 			continue
 		}
 		// A method on a user type is called as one -- `state.pending()` --
