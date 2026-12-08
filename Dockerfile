@@ -28,7 +28,7 @@ FROM golang:1.27-trixie
 #                 wherever a display exists -- but the only way in a container.
 #   nodejs        compile-time evaluation of a pure `js:` function, and the
 #                 syntax check every html record is.
-#   openjdk-17    the Android toolchain launches on JDK 17-23
+#   openjdk-21    the Android toolchain launches on JDK 17-23
 #                 (internal/androidtc); a default outside that window makes
 #                 every android record unproducible.
 #   clang         the C target is held to every compiler on the host
@@ -52,7 +52,7 @@ RUN dpkg --add-architecture i386 && apt-get update && apt-get install -y --no-in
         libcurl4-openssl-dev libicu-dev \
         cage \
         nodejs \
-        openjdk-17-jdk-headless unzip \
+        openjdk-21-jdk-headless unzip \
     && rm -rf /var/lib/apt/lists/*
 
 # The Android SDK, pinned to what androidtc's `stable` combo names: compileSdk
