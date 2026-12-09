@@ -26,28 +26,15 @@ cmpgen out-qualified/index.html out-dot/index.html
 -- qualified.sngl --
 import ui "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
-ui.window #w(title="t") {
+ui.app(title="t") {
     ui.text #row(value="a")
 
     ui.text(value="reads {row.value}")
 }
-
 -- dot.sngl --
 import . "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
-window #w(title="t") {
+app(title="t") {
     text #row(value="a")
 
     text(value="reads {row.value}")

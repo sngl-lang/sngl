@@ -11,7 +11,7 @@
 # C built for 32-bit Windows.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=win32 --language=c states.sngl
+sngl test --target cwin32 states.sngl
 stdout 'ok +3 tests, 0 failures'
 exists states.sngl.snapshots/set.png
 exists states.sngl.snapshots/flipped.png
@@ -21,14 +21,16 @@ exists states.sngl.snapshots/toggled.png
 ! cmp states.sngl.snapshots/untoggled.png states.sngl.snapshots/toggled.png
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=go states.sngl
+sngl test --platform=win32 states.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct states.sngl
+sngl test --platform=win32 --opt cgo=direct states.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=win32 --language=c --opt arch=386 states.sngl
+sngl test --target cwin32 --opt arch=386 states.sngl
 stdout 'ok +3 tests, 0 failures'
 
 -- states.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -52,7 +54,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="States") {
+ui.app(title="States") {
     main()
 }
 
@@ -81,8 +83,16 @@ func testDraws(t test.Test, c main) {
     t.assert(c.size == 2)
     t.snapshot("flipped")
 }
+
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="States") {
+            main()
+        }
+    }
+}
 -- testrun/win32/c/states.sngl/main/1 --
-sha256:17f7e7fc0eb6fe3605927d6f11030e6b
+sha256:cbfff31b257581fc9bb37f0e2d1f8181
 {
   "results": [
     {
@@ -106,7 +116,7 @@ sha256:17f7e7fc0eb6fe3605927d6f11030e6b
   }
 }
 -- testrun/win32/c/states.sngl/main/2 --
-sha256:b36866b5e85a9bea3db5a3a8dc26c8a6
+sha256:3e1dd723afbf2e233e57a759bd5931cd
 {
   "results": [
     {
@@ -124,7 +134,7 @@ sha256:b36866b5e85a9bea3db5a3a8dc26c8a6
   ]
 }
 -- testrun/win32/go/states.sngl/main/1 --
-sha256:76e31c46900b6317a2ba35b869a37ba5
+sha256:64e78a1e7042f5bb60762d87b16cf167
 {
   "results": [
     {
@@ -142,7 +152,7 @@ sha256:76e31c46900b6317a2ba35b869a37ba5
   ]
 }
 -- testrun/win32/go/states.sngl/main/2 --
-sha256:ef812b4c822ed15e20096b38114fcef0
+sha256:823c933b50219bf576ef8f444675a308
 {
   "results": [
     {

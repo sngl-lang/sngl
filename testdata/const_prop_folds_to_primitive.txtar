@@ -13,15 +13,12 @@ cmd/sngl/testdata/const_arg_unfoldable.txt.
 
 deny out/go/fyne/model.go `NewLabel\(\)` -- the constructor's argument came from the folded list, not from nothing
 deny out/go/fyne/model.go `labelArgs` -- the const list is folded into the Spec, not referenced
+
+targets fyne
+
 -- app.sngl --
 import . "sngl:ui"
 import "sngl:platform/fyne"
-
-output {
-    go {
-        fyne
-    }
-}
 
 const widgetPath = "fyne.io/fyne/v2/widget"
 
@@ -35,7 +32,7 @@ const component Shown(const spec fyne.Spec, text string) node {
 
 var reading = "42"
 
-window {
+app {
     vbox {
         Shown(
             spec = fyne.Spec{

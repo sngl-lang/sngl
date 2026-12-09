@@ -6,7 +6,7 @@ fills, copied and freed once C returns, and the empty string where C stored
 nothing. Unfreed, a string would be a leak the sanitized build reports.
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="stdio.h", system=true)
 

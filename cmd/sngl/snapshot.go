@@ -9,7 +9,6 @@ import (
 	"slices"
 	"strings"
 
-	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/checker"
 	"duckfam.us/sngl/internal/snapshot"
 	"github.com/spf13/cobra"
@@ -21,13 +20,13 @@ var snapshotCmd = &cobra.Command{
 	Long: `Generate screenshots for .sngl files.
 
 Snapshots _example_<name> components and main-package output targets.
-If --platform is omitted, all targets from the output {} block are used.
+If --platform is omitted, every root the program writes is drawn.
 Existing screenshots are skipped unless --force is set.`,
 	RunE: runSnapshot,
 }
 
 func init() {
-	snapshotCmd.Flags().StringSlice("platform", nil, "platforms to snapshot (default: all from output block)")
+	snapshotCmd.Flags().StringSlice("platform", nil, "platforms to snapshot (default: those of the roots the program writes)")
 	snapshotCmd.Flags().String("out", "", "output directory (default: <dir>/snapshots)")
 	snapshotCmd.Flags().Int("width", 800, "viewport width")
 	snapshotCmd.Flags().Int("height", 400, "viewport height")
@@ -105,8 +104,8 @@ func snapshotUnit(u unit, flagPlatforms []string, outOverride string, width, hei
 	}
 	path := u.headline()
 
-	// The output block names each platform's language too, which a platform
-	// the flag names is built in where the block names it.
+	// A root names each platform's language too, which a platform the flag
+	// names is built in where a root names it.
 	platforms := flagPlatforms
 	langs := map[string]string{}
 	pkg, err := checkDoc(doc, u.dir, true, nil)
@@ -151,15 +150,16 @@ func snapshotUnit(u unit, flagPlatforms []string, outOverride string, width, hei
 		}
 
 		tmpFile := filepath.Join(tmpDir, name+".sngl")
-		if err := os.WriteFile(tmpFile, []byte(exampleSource(src, platforms)), 0o644); err != nil {
+		if err := os.WriteFile(tmpFile, []byte(src), 0o644); err != nil {
 			return fmt.Errorf("writing temp file for %s: %w", name, err)
 		}
 		docs = append(docs, snapshot.DocEntry{ID: name, SourceFile: tmpFile})
 	}
 
-	// Without the output {} guard, a unit holding only component definitions
-	// would be added as a main doc and fail to type-check.
-	if len(platforms) > 0 && declaresOutput(doc) {
+	// A unit holding only component definitions builds nothing of its own:
+	// added as a main doc it would fail to type-check. One with a root to
+	// build, an artifact or a `ui.app`, is drawn.
+	if len(platforms) > 0 && pkg != nil && pkg.IsProgram() {
 		basename := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
 		if !u.solo {
 			basename = filepath.Base(u.dir)
@@ -193,20 +193,6 @@ func snapshotUnit(u unit, flagPlatforms []string, outOverride string, width, hei
 		slog.Info("wrote", "path", r.Path)
 	}
 	return nil
-}
-
-// declaresOutput reports whether the document carries an `output` block. A
-// package's is in whichever file wrote it, so this reads the merged document
-// rather than any one file's text.
-func declaresOutput(doc *ast.Document) bool {
-	for _, stmt := range doc.Stmts {
-		if vn, ok := stmt.(*ast.VisualNode); ok {
-			if id, ok := vn.Target.(*ast.IdentExpr); ok && id.Name == "output" {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 func snapshotAllExist(outDir, id string, platforms []string) bool {

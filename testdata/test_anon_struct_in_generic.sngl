@@ -22,6 +22,6 @@ func testTheGenericLiteralCarriesItsValue(t Test, c main) {
     t.assert(c.s.item == "x")
 }
 
-window {
+app {
     main
 }

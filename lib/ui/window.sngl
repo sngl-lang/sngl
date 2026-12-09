@@ -1,3 +1,11 @@
+import build "sngl:build"
+import marks "sngl:internal/marks"
+
+// The family of what a host shows: a window, and a component of the program's
+// that renders windows and holds the state they share.
+#[marks.builtin("familySurface")]
+component surface build.family
+
 // A top-level window — a surface the user sees, which a program creates and
 // destroys with the tree. `title` names it; `favicon` is its icon, any image
 // source: the page's on html, the window's on fyne and gtk4, and nothing on
@@ -6,8 +14,8 @@
 // the window shows, and the window around the stack is the chrome every page
 // shares -- `title="Docs - {pages.current.title}"`.
 //
-// A window is an ordinary component and a member of `root`, which is what lets
-// it stand at the root of a file. It has no body: every platform implements it
+// A window is an ordinary component and a member of `surface`, which is what
+// lets a host show it. It has no body: every platform implements it
 // in its own package, with a primitive of its own -- a toplevel on gtk4 and
 // fyne, the one screen bubbletea and android draw, a document or a `<dialog>`
 // on html -- so a target that renders one and does not is a build failure.
@@ -108,7 +116,7 @@ component window(
     favicon    option[component option[imageSource]],
     menu       component menuItem,
     actions    component windowAction,
-) root
+) surface
 
 // One of a window's `actions`: data, as a `menuItem` is, which each target
 // draws as its icon buttons are drawn -- `icon` shown, `label` its

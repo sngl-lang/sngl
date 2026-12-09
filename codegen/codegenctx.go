@@ -204,7 +204,7 @@ func (ctx *CodegenCtx) collectTimers() []TimerHandler {
 	var timers []TimerHandler
 	var allTimers []ScheduledTimer
 	for _, o := range ir.Owners(ctx.Pkg) {
-		allTimers = append(allTimers, CollectTimers(o.Stmts())...)
+		allTimers = append(allTimers, CollectTimers(ctx.Pkg, o.Stmts())...)
 	}
 	for i, t := range allTimers {
 		mutated := make(map[ir.Symbol]struct{})

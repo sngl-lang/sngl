@@ -1,6 +1,7 @@
 package checker_test
 
 import (
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -11,7 +12,7 @@ import (
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/checker"
 	"duckfam.us/sngl/internal/parser"
-	"duckfam.us/sngl/internal/testtargets"
+
 	"duckfam.us/sngl/ir"
 )
 
@@ -60,14 +61,24 @@ component table(name string) suits.suit {
 // the earlier check does not see them.
 func TestFrozenLibraryTakesANewTarget(t *testing.T) {
 	shared := checker.NewSharedLibrary()
-	langs, plats := testtargets.Targets()
-	var checked []*ir.Package
-	for _, plat := range []string{"html", "bubbletea"} {
-		doc, err := parser.Parse("main.sngl", []byte("import ui \"sngl:ui\"\n\nui.window(title=\"t\") {\n    ui.text(value=\"hi\")\n}\n"))
+	// Two stub platforms, each overriding ui.text, stand in for two real
+	// targets: what is asserted is whose package holds an override.
+	stub := func(name string) []*ast.Document {
+		doc, err := parser.Parse(name+".sngl", fmt.Appendf(nil, "import sngl \"sngl:ui\"\n\nconst component sngl.text[%s.platform](value) {}\n", name))
 		if err != nil {
 			t.Fatal(err)
 		}
-		cfg := &checker.Config{IsMain: true, Languages: langs, Platforms: plats, Targets: []ir.StaticTarget{{Platform: plat}}}
+		return []*ast.Document{doc, targetNodeDoc(t, "platform/"+name)}
+	}
+	plats := []ir.Platform{namedStubPlatform{"stubA"}, namedStubPlatform{"stubB"}}
+	libs := map[string][]*ast.Document{"platform/stubA": stub("stubA"), "platform/stubB": stub("stubB")}
+	var checked []*ir.Package
+	for _, plat := range []string{"stubA", "stubB"} {
+		doc, err := parser.Parse("main.sngl", []byte("import ui \"sngl:ui\"\n\ncomponent main ui.node {\n    ui.text(value=\"hi\")\n}\n"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfg := &checker.Config{IsMain: true, Platforms: plats, LibSources: libs, Targets: []ir.StaticTarget{{Platform: plat}}}
 		shared.Use(cfg)
 		pkg, diags := checker.Check(doc, cfg)
 		if len(diags) > 0 {
@@ -79,38 +90,10 @@ func TestFrozenLibraryTakesANewTarget(t *testing.T) {
 	if len(text.PlatformOverrides) > 0 {
 		t.Errorf("a target package wrote its override onto sngl:ui's text: %v", slices.Sorted(maps.Keys(text.PlatformOverrides)))
 	}
-	for i, want := range [][]string{{"html"}, {"bubbletea", "html"}} {
+	for i, want := range [][]string{{"stubA"}, {"stubA", "stubB"}} {
 		got := slices.Sorted(maps.Keys(checked[i].OverridesOf(text).Platform))
 		if !slices.Equal(got, want) {
 			t.Errorf("check %d sees overrides of text for %v, want %v", i, got, want)
-		}
-	}
-}
-
-// A target package an output block names is loaded while that block is
-// checked, in pass2, though the build is for another target. The package is
-// the one a later check building for it merges, so it is held to every import
-// it bound: loaded with the program's file current, html lost all but the one
-// alias the program's file shared with it, and its overrides no longer
-// resolved `markup.monospace`.
-func TestTargetLoadedByAnOutputBlockKeepsItsImports(t *testing.T) {
-	shared := checker.NewSharedLibrary()
-	langs, plats := testtargets.Targets()
-	for _, run := range []struct {
-		src    string
-		target ir.StaticTarget
-	}{
-		{"import ui \"sngl:ui\"\n\noutput {\n    go { bubbletea }\n    none { html }\n}\n\nui.window(title=\"t\") {\n    ui.text(value=\"hi\")\n}\n", ir.StaticTarget{Platform: "bubbletea", Language: "go"}},
-		{"import ui \"sngl:ui\"\n\nui.window(title=\"t\") {\n    ui.text(value=\"hi\")\n}\n", ir.StaticTarget{Platform: "html", Language: "none"}},
-	} {
-		doc, err := parser.Parse("main.sngl", []byte(run.src))
-		if err != nil {
-			t.Fatal(err)
-		}
-		cfg := &checker.Config{IsMain: true, Languages: langs, Platforms: plats, Targets: []ir.StaticTarget{run.target}}
-		shared.Use(cfg)
-		if _, diags := checker.Check(doc, cfg); len(diags) > 0 {
-			t.Fatalf("%s: %s", run.target.Platform, diags[0].Error())
 		}
 	}
 }
@@ -133,7 +116,7 @@ func uiComponent(t *testing.T, pkg *ir.Package, name string) *ir.Component {
 // A check's library is frozen when the check returns, though no other check
 // shares it: everything after the check reads it through a copy.
 func TestLibraryFrozenWhenItsCheckReturns(t *testing.T) {
-	doc, err := parser.Parse("main.sngl", []byte("import ui \"sngl:ui\"\n\nui.window(title=\"t\") {\n    ui.text(value=\"hi\")\n}\n"))
+	doc, err := parser.Parse("main.sngl", []byte("import ui \"sngl:ui\"\n\nui.app(title=\"t\") {\n    ui.text(value=\"hi\")\n}\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -187,7 +170,7 @@ func TestCheckAfterAPanickingLoadFinishes(t *testing.T) {
 				t.Fatalf("the first check did not panic in its load: %v", r)
 			}
 		}()
-		check("import ui \"sngl:ui\"\n\nui.window(title=\"t\") {\n    ui.text(value=\"hi\")\n}\n")
+		check("import ui \"sngl:ui\"\n\nui.app(title=\"t\") {\n    ui.text(value=\"hi\")\n}\n")
 	}()
 	done := make(chan struct{})
 	go func() {

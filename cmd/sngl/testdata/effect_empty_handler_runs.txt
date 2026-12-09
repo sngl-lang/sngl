@@ -10,13 +10,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
@@ -42,7 +42,7 @@ func testAnEmptyMountBuilds(t test.Test, c page) {
     t.assert(c.count == 3)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -56,7 +56,7 @@ sha256:9750d36b2357393c563465423e7f22fa
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:1cf4c51403f4f850efa31ee6cc9f6ab4
+sha256:79f9f2bb6688f2deed618b242b0b0884
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:b2d9e6e700ed17fa9cb22e662710b707
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:e5dbe17bd1849430ab41069472c2f403
+sha256:a0de38ce1e545dbaae41e2fc1ada2873
 {
   "results": [
     {

@@ -149,11 +149,11 @@ func soleInstances(pkg *ir.Package, caps Features, opts Options) map[*ir.Compone
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch n := n.(type) {
 		case *ir.NodeInst:
-			if n.Component != nil {
-				uses[n.Component]++
+			if n.Component.In(pkg) != nil {
+				uses[n.Component.In(pkg)]++
 			}
 		case *ir.Ident:
-			if c, ok := n.Sym.(*ir.Component); ok {
+			if c, ok := n.Sym.In(pkg).(*ir.Component); ok {
 				uses[c]++
 			}
 		}
@@ -168,7 +168,7 @@ func soleInstances(pkg *ir.Package, caps Features, opts Options) map[*ir.Compone
 			if p.Type == nil {
 				continue
 			}
-			if c, ok := p.Type.Decl.(*ir.Component); ok {
+			if c, ok := p.Type.Decl.In(pkg).(*ir.Component); ok {
 				tested[c] = true
 			}
 		}
@@ -186,7 +186,7 @@ func soleInstances(pkg *ir.Package, caps Features, opts Options) map[*ir.Compone
 // is one node's alone, and that node is not inside a spliced body, which
 // could have been copied before it was walked.
 func (st *inlinePureState) takesBody(comp *ir.Component) bool {
-	return st.spliced == 0 && st.owned[comp] && !comp.RuntimeInstance
+	return st.spliced == 0 && st.owned[comp] && !ir.RuntimeInstance(st.pkg, comp)
 }
 
 // viewReadVars is every var of comp's that its rendered tree reads.
@@ -202,7 +202,7 @@ func (st *inlinePureState) takesBody(comp *ir.Component) bool {
 // classified here counts as a read, so an unfamiliar body costs a substitution
 // rather than a wrong one. A component with funcs is not asked at all, since
 // isPure disqualifies on those already.
-func viewReadVars(comp *ir.Component) map[*ir.Var]bool {
+func viewReadVars(pkg *ir.Package, comp *ir.Component) map[*ir.Var]bool {
 	out := map[*ir.Var]bool{}
 	if comp == nil {
 		return out
@@ -214,7 +214,7 @@ func viewReadVars(comp *ir.Component) map[*ir.Var]bool {
 	read := func(root any) {
 		_ = ir.WalkExprs(root, func(e ir.Expr) error {
 			if id, ok := e.(*ir.Ident); ok {
-				if v, ok := id.Sym.(*ir.Var); ok && own[v] {
+				if v, ok := id.Sym.In(pkg).(*ir.Var); ok && own[v] {
 					out[v] = true
 				}
 			}
@@ -300,14 +300,14 @@ func (st *inlinePureState) isPure(c *ir.Component) bool {
 	}
 	// A lifetime is state as a var is: spliced under a `for`, every copy's
 	// effect shares one key and one handle.
-	if st.loopDepth > 0 && holdsLifetime(c.Stmts) {
+	if st.loopDepth > 0 && holdsLifetime(st.pkg, c.Stmts) {
 		return false
 	}
 	// A library component's state the body would splice is the body's
 	// (splicesLibraryState), and an owned var is a lifetime wherever it
 	// stands: initialized where the owner is built, gtk4's picture was loaded
 	// for a branch not yet shown, reading what the branch guards.
-	if splicesLibraryState(c.Stmts) || slices.ContainsFunc(c.Vars, func(v *ir.Var) bool { return ir.Owned(v.Type) }) {
+	if splicesLibraryState(st.pkg, c.Stmts) || slices.ContainsFunc(c.Vars, func(v *ir.Var) bool { return ir.Owned(v.Type) }) {
 		return false
 	}
 	if len(c.Vars) == 0 {
@@ -332,7 +332,7 @@ func (st *inlinePureState) isPure(c *ir.Component) bool {
 	if !st.overriddenHere(c) || st.loopDepth > 0 {
 		return false
 	}
-	return len(viewReadVars(c)) == 0
+	return len(viewReadVars(st.pkg, c)) == 0
 }
 
 // constSubstitutable reports whether c says it is const and nothing about the
@@ -499,7 +499,7 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 		h.Func.Block = body
 	}
 
-	comp := n.Component
+	comp := n.Component.In(st.pkg)
 	if comp == nil {
 		return []ir.Stmt{n}, nil
 	}
@@ -512,7 +512,7 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 	}
 
 	pure := st.isPure(comp) || st.constSubstitutable(comp)
-	if pure && st.copyInstances && st.loopDepth > 0 && copiable(comp) {
+	if pure && st.copyInstances && st.loopDepth > 0 && copiable(st.pkg, comp) {
 		pure = false
 	}
 	strictApplies := isPlatformStdlibComponent(st.pkg, comp)
@@ -523,7 +523,7 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 		pure = false
 	}
 	if strictApplies && !pure {
-		return nil, fmt.Errorf("platform stdlib wrapper %q must be pure (declares %s) at %s", comp.Name, impurityReason(comp), compPos(comp))
+		return nil, fmt.Errorf("platform stdlib wrapper %q must be pure (declares %s) at %s", comp.Name, impurityReason(st.pkg, comp), compPos(comp))
 	}
 
 	// Renders nothing *and* holds nothing: a component with state or a function
@@ -633,10 +633,10 @@ func compPos(c *ir.Component) string {
 
 // impurityReason returns a short string describing why comp is impure.
 // Caller has already established len(Vars|Funcs|Timers) > 0.
-func impurityReason(comp *ir.Component) string {
+func impurityReason(pkg *ir.Package, comp *ir.Component) string {
 	var parts []string
 	for _, v := range comp.Vars {
-		if viewReadVars(comp)[v] {
+		if viewReadVars(pkg, comp)[v] {
 			parts = append(parts, fmt.Sprintf("var %q, which the rendered tree reads", v.Name))
 			break
 		}
@@ -725,8 +725,8 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 	if len(callsite.Handlers) > 0 {
 		emitted = emittedHandlerNames(comp.Stmts)
 	}
-	provided := providedContextVars(comp, callsite.Props)
-	typeArgs := spliceTypeArgs(comp, callsite)
+	provided := providedContextVars(st.pkg, comp, callsite.Props)
+	typeArgs := spliceTypeArgs(st.pkg, comp, callsite)
 	var own []ir.Stmt
 	symRenames := map[ir.Symbol]ir.Symbol{}
 	if st.takesBody(comp) {
@@ -768,36 +768,36 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 			// Before the props: an argument may carry the caller's own
 			// `.empty`, which asks about the caller's slot.
 			(*st.hoist)[i].Init = answerSlotEmptyIn((*st.hoist)[i].Init, callsite)
-			(*st.hoist)[i].Init = substituteParamsExpr((*st.hoist)[i].Init, bindings)
-			(*st.hoist)[i].Init = substituteVarsExpr((*st.hoist)[i].Init, provided)
-			(*st.hoist)[i].Init = renameInExpr((*st.hoist)[i].Init, renames, symRenames)
+			(*st.hoist)[i].Init = substituteParamsExpr(st.pkg, (*st.hoist)[i].Init, bindings)
+			(*st.hoist)[i].Init = substituteVarsExpr(st.pkg, (*st.hoist)[i].Init, provided)
+			(*st.hoist)[i].Init = renameInExpr(st.pkg, (*st.hoist)[i].Init, renames, symRenames)
 		}
-		body = renameIdents(body, renames, nil)
+		body = renameIdents(st.pkg, body, renames, nil)
 		for _, fn := range triggers {
-			fn.Block = renameIdents(fn.Block, renames, nil)
+			fn.Block = renameIdents(st.pkg, fn.Block, renames, nil)
 		}
 	}
 	for _, fn := range triggers {
-		fn.Block = renameIdents(fn.Block, nil, symRenames)
-		fn.Block = substituteParams(fn.Block, unshadowed(fn, bindings))
-		fn.Block = substituteVars(fn.Block, provided)
-		fn.Block = substituteEventsInFunc(fn, callsite.Handlers)
+		fn.Block = renameIdents(st.pkg, fn.Block, nil, symRenames)
+		fn.Block = substituteParams(st.pkg, fn.Block, unshadowed(fn, bindings))
+		fn.Block = substituteVars(st.pkg, fn.Block, provided)
+		fn.Block = substituteEventsInFunc(st.pkg, fn, callsite.Handlers)
 	}
-	body = renameIdents(body, nil, symRenames)
+	body = renameIdents(st.pkg, body, nil, symRenames)
 
 	// The call site's handlers and slot content are spliced into the body's own
 	// handlers below, so a parameter of the body's sharing a name they read
 	// would shadow it wherever a target spells both by name.
-	body = freshenShadowingParams(body, callsiteNames(callsite), st.names)
+	body = freshenShadowingParams(st.pkg, body, callsiteNames(st.pkg, callsite), st.names)
 
 	pressRecords := NameRecordPresses(st.pkg, body, callsite)
 
 	// Apply param substitution (Ident-with-Param-Sym matching by name).
-	body = dropEmptyLoops(substituteParams(body, bindings))
+	body = dropEmptyLoops(st.pkg, substituteParams(st.pkg, body, bindings))
 	// A provided context value is the caller's expression, so it goes in
 	// after the props: substituted first, a `style` it read became this
 	// component's `style`.
-	body = substituteVars(body, provided)
+	body = substituteVars(st.pkg, body, provided)
 
 	// Apply event-invocation substitution: replace any *ir.Emit whose
 	// Name matches a user-provided event handler with the handler body.
@@ -805,13 +805,13 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 	// site supplied is the caller's own and names none of these events.
 	NamePresses(st.pkg, body, callsite)()
 	pressRecords()
-	body = substituteEvents(body, callsite.Handlers)
+	body = substituteEvents(st.pkg, body, callsite.Handlers)
 
 	// Apply slot substitution: replace each *ir.SlotInst with what the call
 	// site supplied for it -- its ordinary children for the anonymous slot,
 	// the matching `slot name { ... }` block for a named one.
-	body = spliceSlots(body, callsite)
-	body = calleeReadsInContent(body, calleeProps(comp, bindings), nil, symRenames)
+	body = spliceSlots(st.pkg, body, callsite)
+	body = calleeReadsInContent(st.pkg, body, calleeProps(comp, bindings), nil, symRenames)
 
 	// ID preservation: transfer callsite.ID to the first top-level
 	// NodeInst of the substituted body.
@@ -908,13 +908,13 @@ func emittedHandlerNames(stmts []ir.Stmt) map[string]struct{} {
 // A parameter of a function written inside stmts -- a lambda's, a handler's
 // -- is that function's, whatever it is called: `xs.map(func(n int) => n +
 // 1)` in a body whose prop is `n` read the call site's `n`.
-func substituteParams(stmts []ir.Stmt, bindings map[string]ir.Expr) []ir.Stmt {
+func substituteParams(pkg *ir.Package, stmts []ir.Stmt, bindings map[string]ir.Expr) []ir.Stmt {
 	if len(bindings) == 0 {
 		return stmts
 	}
 	inner := innerParams(stmts)
 	prop := func(id *ir.Ident) bool {
-		p, isParam := id.Sym.(*ir.Param)
+		p, isParam := id.Sym.In(pkg).(*ir.Param)
 		return isParam && !inner[p]
 	}
 	w := newExprWalker(func(e ir.Expr) ir.Expr {
@@ -922,7 +922,7 @@ func substituteParams(stmts []ir.Stmt, bindings map[string]ir.Expr) []ir.Stmt {
 			if id, ok := sel.Operand.(*ir.Ident); ok {
 				if prop(id) {
 					if lit, ok := bindings[id.Name].(*ir.StructLit); ok {
-						if v := literalFieldRead(lit, sel.Field); v != nil {
+						if v := literalFieldRead(pkg, lit, sel.Field); v != nil {
 							return deepCloneExpr(v)
 						}
 					}
@@ -972,8 +972,8 @@ func innerParams(stmts []ir.Stmt) map[*ir.Param]bool {
 // literalFieldRead is what lit holds in field name (ir.StructLit.Field),
 // where reading it alone drops nothing with an effect: no spread, and no call
 // but a pure one in the fields not read.
-func literalFieldRead(lit *ir.StructLit, name string) ir.Expr {
-	if lit.Def == nil {
+func literalFieldRead(pkg *ir.Package, lit *ir.StructLit, name string) ir.Expr {
+	if lit.Def.In(pkg) == nil {
 		return nil
 	}
 	for _, f := range lit.Fields {
@@ -985,7 +985,7 @@ func literalFieldRead(lit *ir.StructLit, name string) ir.Expr {
 		}
 		impure := false
 		_ = ir.WalkExprs(f.Value, func(x ir.Expr) error {
-			if c, ok := x.(*ir.Call); ok && (c.Func == nil || c.Func.Purity != ir.PurityPure) {
+			if c, ok := x.(*ir.Call); ok && (c.Func.In(pkg) == nil || c.Func.In(pkg).Purity != ir.PurityPure) {
 				impure = true
 				return ir.SkipAll
 			}
@@ -1001,16 +1001,16 @@ func literalFieldRead(lit *ir.StructLit, name string) ir.Expr {
 // substituteSlots replaces every *ir.SlotInst with what the call site supplied.
 // The inliner binds a scoped slot's arguments by parameter name, since the body
 // it splices has been deep-cloned away from the *ir.Param the populator wrote.
-func substituteSlots(stmts []ir.Stmt, callsite *ir.NodeInst) []ir.Stmt {
-	return substituteSlotsCloning(stmts, callsite, deepCloneStmts)
+func substituteSlots(pkg *ir.Package, stmts []ir.Stmt, callsite *ir.NodeInst) []ir.Stmt {
+	return substituteSlotsCloning(pkg, stmts, callsite, deepCloneStmts)
 }
 
 // spliceSlots is substituteSlots for a call site the splice replaces: content
 // the body inserts once is moved there rather than copied, since nothing holds
 // the call site afterwards.
-func spliceSlots(stmts []ir.Stmt, callsite *ir.NodeInst) []ir.Stmt {
+func spliceSlots(pkg *ir.Package, stmts []ir.Stmt, callsite *ir.NodeInst) []ir.Stmt {
 	movable := movableContent(stmts, callsite)
-	return substituteSlotsCloning(stmts, callsite, func(body []ir.Stmt) []ir.Stmt {
+	return substituteSlotsCloning(pkg, stmts, callsite, func(body []ir.Stmt) []ir.Stmt {
 		if len(body) > 0 && movable[body[0]] {
 			delete(movable, body[0])
 			return body
@@ -1063,7 +1063,7 @@ func answerSlotEmptyIn(e ir.Expr, callsite *ir.NodeInst) ir.Expr {
 	return ir.SlotSplicer{Clone: deepCloneStmts}.AnswerEmptyIn(e, callsite)
 }
 
-func substituteSlotsCloning(stmts []ir.Stmt, callsite *ir.NodeInst, clone func([]ir.Stmt) []ir.Stmt) []ir.Stmt {
+func substituteSlotsCloning(pkg *ir.Package, stmts []ir.Stmt, callsite *ir.NodeInst, clone func([]ir.Stmt) []ir.Stmt) []ir.Stmt {
 	sp := ir.SlotSplicer{
 		Clone: clone,
 		Bind: func(body []ir.Stmt, sc *ir.SlotContent, si *ir.SlotInst) []ir.Stmt {
@@ -1073,7 +1073,7 @@ func substituteSlotsCloning(stmts []ir.Stmt, callsite *ir.NodeInst, clone func([
 					bindings[p.Name] = si.Args[i]
 				}
 			}
-			return substituteParams(body, bindings)
+			return substituteParams(pkg, body, bindings)
 		},
 	}
 	return sp.Substitute(stmts, callsite)
@@ -1081,24 +1081,24 @@ func substituteSlotsCloning(stmts []ir.Stmt, callsite *ir.NodeInst, clone func([
 
 // substituteEvents replaces every *ir.Emit whose Name matches a
 // user-provided event handler with the handler's body.
-func substituteEvents(stmts []ir.Stmt, handlers []ir.EventHandler) []ir.Stmt {
-	return substituteEventsIn(stmts, handlers, nil)
+func substituteEvents(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.EventHandler) []ir.Stmt {
+	return substituteEventsIn(pkg, stmts, handlers, nil)
 }
 
 // substituteEventsInFunc is substituteEvents over a function's body. The
 // function is the scope its emits are raised in, whose locals and parameters
 // a temp is named apart from, but no handler's: a parameter a handler names
 // and the emit passes nothing for is not one this function can take.
-func substituteEventsInFunc(fn *ir.Func, handlers []ir.EventHandler) []ir.Stmt {
-	return substituteEventsUnder(fn.Block, handlers, nil, nil, fn)
+func substituteEventsInFunc(pkg *ir.Package, fn *ir.Func, handlers []ir.EventHandler) []ir.Stmt {
+	return substituteEventsUnder(pkg, fn.Block, handlers, nil, nil, fn)
 }
 
 // SubstituteEvents is substituteEvents for the optimizer, which splices a
 // component's body into its caller as the inliners do and so has to answer
 // the body's emits the same way: each is the call site's handler for that
 // event, or nothing where the call site handled none.
-func SubstituteEvents(stmts []ir.Stmt, handlers []ir.EventHandler) []ir.Stmt {
-	return substituteEvents(stmts, handlers)
+func SubstituteEvents(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.EventHandler) []ir.Stmt {
+	return substituteEvents(pkg, stmts, handlers)
 }
 
 // substituteEventsIn carries the event parameter of the handler whose body is
@@ -1106,8 +1106,8 @@ func SubstituteEvents(stmts []ir.Stmt, handlers []ir.EventHandler) []ir.Stmt {
 // argument for is naming that same event, so its references are bound to the
 // enclosing parameter rather than left pointing at a parameter that is about
 // to be inlined away.
-func substituteEventsIn(stmts []ir.Stmt, handlers []ir.EventHandler, enclosing *ir.Func) []ir.Stmt {
-	return substituteEventsUnder(stmts, handlers, enclosing, nil, enclosing)
+func substituteEventsIn(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.EventHandler, enclosing *ir.Func) []ir.Stmt {
+	return substituteEventsUnder(pkg, stmts, handlers, enclosing, nil, enclosing)
 }
 
 // substituteEventsUnder is substituteEventsIn carrying the override's own
@@ -1115,7 +1115,7 @@ func substituteEventsIn(stmts []ir.Stmt, handlers []ir.EventHandler, enclosing *
 // can record which program-written event it serves. That pairing exists only
 // here: after this pass the override's `click()` emit is gone, replaced by the
 // program's block, and the handler is left named for the host widget's event.
-func substituteEventsUnder(stmts []ir.Stmt, handlers []ir.EventHandler, enclosing *ir.Func, under *ir.EventHandler, scope *ir.Func) []ir.Stmt {
+func substituteEventsUnder(pkg *ir.Package, stmts []ir.Stmt, handlers []ir.EventHandler, enclosing *ir.Func, under *ir.EventHandler, scope *ir.Func) []ir.Stmt {
 	byName := map[string]*ir.EventHandler{}
 	for i := range handlers {
 		h := &handlers[i]
@@ -1137,7 +1137,7 @@ func substituteEventsUnder(stmts []ir.Stmt, handlers []ir.EventHandler, enclosin
 				if scope != nil {
 					maps.Copy(site, declaredNames(scope.Block))
 				}
-				block := freshenHeld(deepCloneStmts(h.Func.Block), site)
+				block := freshenHeld(pkg, deepCloneStmts(h.Func.Block), site)
 				taken := declaredNames(stmts, out, block)
 				if scope != nil {
 					// An inner block's temp would shadow an outer one's, and
@@ -1158,7 +1158,7 @@ func substituteEventsUnder(stmts []ir.Stmt, handlers []ir.EventHandler, enclosin
 						return nil
 					})
 				}
-				out = append(out, bindEventParams(block, h.Func.Params, emit.Args, enclosing, scope, taken)...)
+				out = append(out, bindEventParams(pkg, block, h.Func.Params, emit.Args, enclosing, scope, taken)...)
 				continue
 			}
 			// No matching handler — the caller never subscribed to this
@@ -1169,11 +1169,11 @@ func substituteEventsUnder(stmts []ir.Stmt, handlers []ir.EventHandler, enclosin
 		switch n := s.(type) {
 		case *ir.If, *ir.For, *ir.Match:
 			for _, b := range ir.TransparentBlocks(n) {
-				*b = substituteEventsUnder(*b, handlers, enclosing, under, scope)
+				*b = substituteEventsUnder(pkg, *b, handlers, enclosing, under, scope)
 			}
 		case *ir.NodeInst:
-			n.Children = substituteEventsUnder(n.Children, handlers, enclosing, under, scope)
-			substituteEventsInPopulations(n.Slots, handlers, enclosing, under, scope)
+			n.Children = substituteEventsUnder(pkg, n.Children, handlers, enclosing, under, scope)
+			substituteEventsInPopulations(pkg, n.Slots, handlers, enclosing, under, scope)
 			for i := range n.Handlers {
 				h := &n.Handlers[i]
 				if h.Func == nil {
@@ -1182,23 +1182,23 @@ func substituteEventsUnder(stmts []ir.Stmt, handlers []ir.EventHandler, enclosin
 				// This handler is the override's subscription to its host
 				// widget's event; anything substituted inside it is the
 				// program's, so it is what `under` names.
-				h.Func.Block = substituteEventsUnder(h.Func.Block, handlers, h.Func, h, h.Func)
+				h.Func.Block = substituteEventsUnder(pkg, h.Func.Block, handlers, h.Func, h, h.Func)
 			}
 		case *ir.SlotInst:
-			n.Children = substituteEventsUnder(n.Children, handlers, enclosing, under, scope)
-			substituteEventsInPopulations(n.Slots, handlers, enclosing, under, scope)
+			n.Children = substituteEventsUnder(pkg, n.Children, handlers, enclosing, under, scope)
+			substituteEventsInPopulations(pkg, n.Slots, handlers, enclosing, under, scope)
 		case *ir.ErrorBoundary:
-			n.Children = substituteEventsUnder(n.Children, handlers, enclosing, under, scope)
-			n.Failed = substituteEventsUnder(n.Failed, handlers, enclosing, under, scope)
+			n.Children = substituteEventsUnder(pkg, n.Children, handlers, enclosing, under, scope)
+			n.Failed = substituteEventsUnder(pkg, n.Failed, handlers, enclosing, under, scope)
 			// The boundary's own handler is the override's code as much as its
 			// children are: a window's `boundary(@error(e) { error(e) })`
 			// forwards to the window's @error, and the caller's handler for it
 			// is what runs -- or nothing, where the caller wrote none.
 			if h := n.Handler; h != nil && h.Func != nil {
-				h.Func.Block = substituteEventsUnder(h.Func.Block, handlers, h.Func, under, h.Func)
+				h.Func.Block = substituteEventsUnder(pkg, h.Func.Block, handlers, h.Func, under, h.Func)
 			}
 		case *ir.ContextProvider:
-			n.Children = substituteEventsUnder(n.Children, handlers, enclosing, under, scope)
+			n.Children = substituteEventsUnder(pkg, n.Children, handlers, enclosing, under, scope)
 		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle,
 			*ir.Break, *ir.Continue:
 			// No child statement list of their own; the lambda walk below is
@@ -1215,7 +1215,7 @@ func substituteEventsUnder(stmts []ir.Stmt, handlers []ir.EventHandler, enclosin
 		// enclosing scope of its own block: a parameter a user handler names
 		// but the emit passes no argument for is the one this lambda receives.
 		for _, f := range lambdaBodiesIn(s) {
-			f.Block = substituteEventsUnder(f.Block, handlers, f, under, f)
+			f.Block = substituteEventsUnder(pkg, f.Block, handlers, f, under, f)
 		}
 		out = append(out, s)
 	}
@@ -1225,10 +1225,10 @@ func substituteEventsUnder(stmts []ir.Stmt, handlers []ir.EventHandler, enclosin
 // substituteEventsInPopulations reaches the populations a body writes for a
 // node's or an insertion's slots. They are that body's own code, and the
 // events run before the slots are spliced, so no later walk meets them.
-func substituteEventsInPopulations(slots map[string]*ir.SlotContent, handlers []ir.EventHandler, enclosing *ir.Func, under *ir.EventHandler, scope *ir.Func) {
+func substituteEventsInPopulations(pkg *ir.Package, slots map[string]*ir.SlotContent, handlers []ir.EventHandler, enclosing *ir.Func, under *ir.EventHandler, scope *ir.Func) {
 	for _, sc := range slots {
 		if sc != nil {
-			sc.Body = substituteEventsUnder(sc.Body, handlers, enclosing, under, scope)
+			sc.Body = substituteEventsUnder(pkg, sc.Body, handlers, enclosing, under, scope)
 		}
 	}
 }
@@ -1238,11 +1238,11 @@ func substituteEventsInPopulations(slots map[string]*ir.SlotContent, handlers []
 // the wrapper passed no arg for (the common `@input { @input() }` shape in
 // platform .sngl wrappers) keeps referring to itself, and the backend maps
 // it to its own event variable by declaration.
-func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enclosing, scope *ir.Func, taken map[string]bool) []ir.Stmt {
+func bindEventParams(pkg *ir.Package, stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enclosing, scope *ir.Func, taken map[string]bool) []ir.Stmt {
 	if len(params) == 0 {
 		return stmts
 	}
-	sealed := sealedScalars(scope)
+	sealed := sealedScalars(pkg, scope)
 	// Keyed by the declaration, not its name: a lambda in the handler may
 	// take a parameter of the same name -- `xs.filter(func(e int) => e > 1)`
 	// in an `@input(e)` -- and that one is the lambda's.
@@ -1283,7 +1283,7 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 				}
 				sym := &ir.Var{Name: heldName(base, taken), Type: t, Synthesized: true}
 				held = append(held, heldField{decl: &ir.LocalVar{Name: sym.Name, Type: t, Init: v, Sym: sym}, ref: sym})
-				return &ir.Ident{Name: sym.Name, Type: t, Sym: sym}
+				return &ir.Ident{Name: sym.Name, Type: t, Sym: ir.SymRef(sym)}
 			}
 			// Named apart from the `__e`s and `__v`s the targets write for
 			// themselves (html catches into `__e`).
@@ -1293,7 +1293,7 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 			// so no target has to declare the struct to take one apart; each
 			// field is held as an argument is. One with a spread or an
 			// unnamed field is held whole, and so is one the handler writes.
-			if isLit && (writesParam(stmts, p.Name) || slices.ContainsFunc(lit.Fields, func(f ir.FieldInit) bool { return f.Spread || f.Name == "" || f.Value == nil })) {
+			if isLit && (writesParam(pkg, stmts, p.Name) || slices.ContainsFunc(lit.Fields, func(f ir.FieldInit) bool { return f.Spread || f.Name == "" || f.Value == nil })) {
 				isLit = false
 			}
 			switch {
@@ -1301,7 +1301,7 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 				fields := slices.Clone(lit.Fields)
 				for fi, f := range fields {
 					fv := f.Value
-					if !payloadFieldStable(fv) && !ir.ReadsAlikeBut(fv, sealed) {
+					if !payloadFieldStable(pkg, fv) && !ir.ReadsAlikeBut(fv, sealed) {
 						fv = hold(base+"_"+f.Name, fv, nil)
 					}
 					fields[fi].Value = fv
@@ -1310,12 +1310,12 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 				whole := *lit
 				whole.Fields = fields
 				bindings[p] = &whole
-			case !ir.ReadsAlikeBut(v, sealed) || writesParam(stmts, p.Name):
+			case !ir.ReadsAlikeBut(v, sealed) || writesParam(pkg, stmts, p.Name):
 				bindings[p] = hold(base, v, p.Type)
 			default:
 				bindings[p] = v
 			}
-			if f, ok := soleFieldGiven(p.Type, v); ok {
+			if f, ok := soleFieldGiven(pkg, p.Type, v); ok {
 				payloadValues[field{p, f}] = bindings[p]
 			}
 			continue
@@ -1336,7 +1336,7 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 				enclosing.Params = append(enclosing.Params, p)
 			}
 		}
-		bindings[p] = &ir.Ident{Name: target.Name, Type: target.Type, Sym: target}
+		bindings[p] = &ir.Ident{Name: target.Name, Type: target.Type, Sym: ir.SymRef(target)}
 	}
 	if len(bindings) == 0 {
 		return stmts
@@ -1344,7 +1344,7 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 	walker := newExprWalker(func(e ir.Expr) ir.Expr {
 		if sel, ok := e.(*ir.Select); ok && len(payloadValues) > 0 {
 			if id, ok := sel.Operand.(*ir.Ident); ok {
-				if p, isParam := id.Sym.(*ir.Param); isParam {
+				if p, isParam := id.Sym.In(pkg).(*ir.Param); isParam {
 					if v, ok := payloadValues[field{p, sel.Field}]; ok {
 						return deepCloneExpr(v)
 					}
@@ -1355,7 +1355,7 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 		if !ok {
 			return e
 		}
-		p, isParam := id.Sym.(*ir.Param)
+		p, isParam := id.Sym.In(pkg).(*ir.Param)
 		if !isParam {
 			return e
 		}
@@ -1365,7 +1365,7 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 		return e
 	})
 	out := walker.stmts(stmts)
-	reads, writes := tempUses(out)
+	reads, writes := tempUses(pkg, out)
 	var pre []ir.Stmt
 	for _, h := range held {
 		if reads[h.ref] {
@@ -1392,7 +1392,7 @@ func bindEventParams(stmts []ir.Stmt, params []*ir.Param, args []ir.CallArg, enc
 // and a closure the handler keeps reads its parameter after the raising
 // function wrote the local (`pick(k); k = 99` with
 // `@pick(at) { later = func() => at }`).
-func sealedScalars(enclosing *ir.Func) map[ir.Symbol]bool {
+func sealedScalars(pkg *ir.Package, enclosing *ir.Func) map[ir.Symbol]bool {
 	if enclosing == nil {
 		return nil
 	}
@@ -1405,7 +1405,7 @@ func sealedScalars(enclosing *ir.Func) map[ir.Symbol]bool {
 		case ir.TypeBool, ir.TypeInt, ir.TypeFloat, ir.TypeString, ir.TypeUnit:
 			return true
 		case ir.TypeEnum:
-			return ir.PayloadEnum(t) == nil
+			return ir.PayloadEnum(pkg, t) == nil
 		}
 		return false
 	}
@@ -1416,8 +1416,8 @@ func sealedScalars(enclosing *ir.Func) map[ir.Symbol]bool {
 	}
 	stored := map[ir.Symbol]bool{}
 	store := func(target ir.Expr) {
-		if id, ok := rootIdent(target).(*ir.Ident); ok && id.Sym != nil {
-			stored[id.Sym] = true
+		if id, ok := rootIdent(target).(*ir.Ident); ok && !id.Sym.IsNil() {
+			stored[id.Sym.In(pkg)] = true
 		}
 	}
 	_ = ir.Walk(enclosing.Block, func(n ir.Node) error {
@@ -1455,7 +1455,7 @@ func unreadHeld(decl *ir.LocalVar, written bool) []ir.Stmt {
 	if c, ok := decl.Init.(*ir.Call); ok && !written {
 		return []ir.Stmt{&ir.CallStmt{Call: c}}
 	}
-	ref := &ir.Ident{Name: decl.Sym.Name, Type: decl.Sym.Type, Sym: decl.Sym}
+	ref := &ir.Ident{Name: decl.Sym.Name, Type: decl.Sym.Type, Sym: ir.SymRef(decl.Sym)}
 	return []ir.Stmt{decl, &ir.Assign{Target: ref, Value: deepCloneExpr(ref)}}
 }
 
@@ -1537,7 +1537,7 @@ func nameUses(stmts []ir.Stmt, name string) (read, written bool) {
 
 // writesParam reports whether the handler block stmts assigns its parameter
 // name, or a field or element of it.
-func writesParam(stmts []ir.Stmt, name string) bool {
+func writesParam(pkg *ir.Package, stmts []ir.Stmt, name string) bool {
 	found := false
 	_ = ir.Walk(stmts, func(n ir.Node) error {
 		var target ir.Expr
@@ -1550,7 +1550,7 @@ func writesParam(stmts []ir.Stmt, name string) bool {
 			return nil
 		}
 		if id, ok := rootIdent(target).(*ir.Ident); ok && id.Name == name {
-			if _, isParam := id.Sym.(*ir.Param); isParam {
+			if _, isParam := id.Sym.In(pkg).(*ir.Param); isParam {
 				found = true
 				return ir.SkipAll
 			}
@@ -1576,7 +1576,7 @@ func rootIdent(e ir.Expr) ir.Expr {
 
 // tempUses is each variable stmts reads, and each it only stores to: the
 // target of a plain `=` is a store, everything else a read.
-func tempUses(root any) (reads, writes map[*ir.Var]bool) {
+func tempUses(pkg *ir.Package, root any) (reads, writes map[*ir.Var]bool) {
 	reads, writes = map[*ir.Var]bool{}, map[*ir.Var]bool{}
 	stores := map[*ir.Ident]bool{}
 	_ = ir.Walk(root, func(n ir.Node) error {
@@ -1584,12 +1584,12 @@ func tempUses(root any) (reads, writes map[*ir.Var]bool) {
 		case *ir.Assign:
 			if id, ok := x.Target.(*ir.Ident); ok && x.Op == ast.AssignSet {
 				stores[id] = true
-				if v, ok := id.Sym.(*ir.Var); ok {
+				if v, ok := id.Sym.In(pkg).(*ir.Var); ok {
 					writes[v] = true
 				}
 			}
 		case *ir.Ident:
-			if v, ok := x.Sym.(*ir.Var); ok && !stores[x] {
+			if v, ok := x.Sym.In(pkg).(*ir.Var); ok && !stores[x] {
 				reads[v] = true
 			}
 		}
@@ -1632,7 +1632,7 @@ func heldName(base string, taken map[string]bool) string {
 // declares too: a query's `@load` writing its own `value` and a handler
 // writing its component's `value` each held one `__held_value`, and Go
 // refused the second `:=` (`cmd/sngl/testdata/query_option_answer_runs.txt`).
-func freshenHeld(block []ir.Stmt, site map[string]bool) []ir.Stmt {
+func freshenHeld(pkg *ir.Package, block []ir.Stmt, site map[string]bool) []ir.Stmt {
 	taken := maps.Clone(site)
 	maps.Copy(taken, declaredNames(block))
 	renames := map[ir.Symbol]string{}
@@ -1652,7 +1652,7 @@ func freshenHeld(block []ir.Stmt, site map[string]bool) []ir.Stmt {
 	if len(renames) == 0 {
 		return block
 	}
-	return renameIdents(block, renames, symRenames)
+	return renameIdents(pkg, block, renames, symRenames)
 }
 
 // heldField is an argument or a payload field evaluated once into a temp,
@@ -1666,9 +1666,9 @@ type heldField struct {
 // the handler reads it: what ir.ReadsAlike says is, or the temp injectBind
 // already held it in. A source payload cannot name a synthesized var, so the
 // only one to reach here is that temp.
-func payloadFieldStable(e ir.Expr) bool {
+func payloadFieldStable(pkg *ir.Package, e ir.Expr) bool {
 	if id, ok := e.(*ir.Ident); ok {
-		if sym, ok := id.Sym.(*ir.Var); ok && sym.Synthesized {
+		if sym, ok := id.Sym.In(pkg).(*ir.Var); ok && sym.Synthesized {
 			return true
 		}
 	}
@@ -1681,11 +1681,11 @@ func payloadFieldStable(e ir.Expr) bool {
 // with no event to pass has only the second — so the handler's read of the
 // field resolves to it. Anything else (a payload passed as itself, a payload
 // of more than one field) is left to the ordinary parameter binding.
-func soleFieldGiven(payload *ir.Type, arg ir.Expr) (string, bool) {
+func soleFieldGiven(pkg *ir.Package, payload *ir.Type, arg ir.Expr) (string, bool) {
 	if payload == nil || payload.Kind != ir.TypeStruct || arg == nil {
 		return "", false
 	}
-	sd, ok := payload.Decl.(*ir.StructDef)
+	sd, ok := payload.Decl.In(pkg).(*ir.StructDef)
 	if !ok || len(sd.Fields) != 1 {
 		return "", false
 	}
@@ -2089,7 +2089,7 @@ func deepCloneSlots(slots map[string]*ir.SlotContent) map[string]*ir.SlotContent
 // scope. A name the code declares for itself -- a handler's parameter, a
 // lambda's, a population's, a local -- is its own and shadows nothing, but
 // for a handler's locals, which an emit's arguments are substituted beside.
-func callsiteNames(callsite *ir.NodeInst) map[string]bool {
+func callsiteNames(pkg *ir.Package, callsite *ir.NodeInst) map[string]bool {
 	var roots []any
 	own := map[ir.Symbol]bool{}
 	for _, h := range callsite.Handlers {
@@ -2142,7 +2142,7 @@ func callsiteNames(callsite *ir.NodeInst) map[string]bool {
 	names := map[string]bool{}
 	for _, root := range roots {
 		_ = ir.WalkExprs(root, func(e ir.Expr) error {
-			if id, ok := e.(*ir.Ident); ok && !own[id.Sym] {
+			if id, ok := e.(*ir.Ident); ok && !own[id.Sym.In(pkg)] {
 				names[id.Name] = true
 			}
 			return nil
@@ -2179,7 +2179,7 @@ func callsiteNames(callsite *ir.NodeInst) map[string]bool {
 // `:value=got` the call site bound wrote `got = got` on html, fyne and gtk4
 // once the query was spliced into a component they build at run time
 // (`cmd/sngl/testdata/spliced_local_shadows_runs.txt`).
-func freshenShadowingParams(body []ir.Stmt, taken map[string]bool, names renamer) []ir.Stmt {
+func freshenShadowingParams(pkg *ir.Package, body []ir.Stmt, taken map[string]bool, names renamer) []ir.Stmt {
 	renames := map[ir.Symbol]string{}
 	symRenames := map[ir.Symbol]ir.Symbol{}
 	_ = ir.Walk(body, func(n ir.Node) error {
@@ -2202,7 +2202,7 @@ func freshenShadowingParams(body []ir.Stmt, taken map[string]bool, names renamer
 		}
 		return nil
 	})
-	return renameIdents(body, renames, symRenames)
+	return renameIdents(pkg, body, renames, symRenames)
 }
 
 // freshenParams renames each of fn's parameters whose name is in taken,
@@ -2233,14 +2233,14 @@ func freshenParams(fn *ir.Func, taken map[string]bool, names renamer, renames ma
 // freshenMethodParams is freshenShadowingParams for a method a splice hoists
 // onto its owner, its own parameters included. A trigger keeps its
 // parameters, which name the event's.
-func freshenMethodParams(fn *ir.Func, taken map[string]bool, names renamer) {
+func freshenMethodParams(pkg *ir.Package, fn *ir.Func, taken map[string]bool, names renamer) {
 	if fn.Trigger == "" {
 		renames := map[ir.Symbol]string{}
 		symRenames := map[ir.Symbol]ir.Symbol{}
 		freshenParams(fn, taken, names, renames, symRenames)
-		fn.Block = renameIdents(fn.Block, renames, symRenames)
+		fn.Block = renameIdents(pkg, fn.Block, renames, symRenames)
 	}
-	fn.Block = freshenShadowingParams(fn.Block, taken, names)
+	fn.Block = freshenShadowingParams(pkg, fn.Block, taken, names)
 }
 
 // freshNodeHandles gives each node in a spliced copy of a body a handle of its
@@ -2303,10 +2303,10 @@ func decidedBranch(n *ir.If) ([]ir.Stmt, bool) {
 // whether it holds any -- the bar a window draws for its menu -- asked a
 // question of state the records' handlers write, which reactivity cannot
 // answer without the handler holding itself.
-func dropEmptyLoops(body []ir.Stmt) []ir.Stmt {
+func dropEmptyLoops(pkg *ir.Package, body []ir.Stmt) []ir.Stmt {
 	_ = ir.RewriteExprs(body, func(e ir.Expr) (ir.Expr, error) {
 		c, ok := e.(*ir.Call)
-		if !ok || c.Func == nil || c.Func.Intrinsic != "list.length" || len(c.Args) != 1 {
+		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != "list.length" || len(c.Args) != 1 {
 			return e, nil
 		}
 		l, ok := c.Args[0].Value.(*ir.ListLit)

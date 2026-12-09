@@ -15,5 +15,5 @@ func count() int {
     return n
 }
 
-ui.window {
+ui.app {
 }

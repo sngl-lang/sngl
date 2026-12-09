@@ -54,7 +54,7 @@ func emitJS(t *testing.T, id string, names []string, types []*ir.Type) string {
 	for i, n := range names {
 		args[i] = &ir.Ident{Name: n, Type: types[i]}
 	}
-	code, _ := fn(args, func(e ir.Expr) string { return e.(*ir.Ident).Name })
+	code, _ := fn(nil, args, func(e ir.Expr) string { return e.(*ir.Ident).Name })
 	return code
 }
 

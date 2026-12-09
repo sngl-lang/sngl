@@ -10,19 +10,19 @@
 sngl test --platform=none app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '2 tests, 0 failures'
 
 sngl test --platform=html app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '2 tests, 0 failures'
 
 -- app.sngl --
@@ -30,7 +30,7 @@ import async "sngl:async"
 import test "sngl:test"
 import ui "sngl:ui"
 
-context #suffix("?")
+component var suffix = "?"
 
 func shout(name string, life async.Lifetime) async.Result[string] {
     return {ok=name + suffix}
@@ -67,7 +67,7 @@ func testEachCopyAsksWithItsKey(t test.Test, c rows) {
     t.assert(c.r[1].answer == "key!")
 }
 
-ui.window {
+ui.app {
     one()
     rows()
 }
@@ -92,7 +92,7 @@ sha256:c20115c4972394d110fd7498a42520f2
   ]
 }
 -- testrun/bubbletea/go/app.sngl/one/1 --
-sha256:e1bbb2b87a85b37e8e44fd68856a26c0
+sha256:48c99ab4e38f47ac2922f87b54a2dd97
 {
   "results": [
     {
@@ -102,7 +102,7 @@ sha256:e1bbb2b87a85b37e8e44fd68856a26c0
   ]
 }
 -- testrun/bubbletea/go/app.sngl/rows/1 --
-sha256:d80389d371e5d8e146b66733d84926b5
+sha256:180d10f9b5356ae122ae162b20bef5e2
 {
   "results": [
     {
@@ -112,7 +112,7 @@ sha256:d80389d371e5d8e146b66733d84926b5
   ]
 }
 -- testrun/fyne/go/app.sngl/one/1 --
-sha256:cbde2dc8fcc5a1706343ecde8281e1f8
+sha256:5ed0b411d3b2bbcd6562526f305073ef
 {
   "results": [
     {
@@ -122,7 +122,7 @@ sha256:cbde2dc8fcc5a1706343ecde8281e1f8
   ]
 }
 -- testrun/fyne/go/app.sngl/rows/1 --
-sha256:edd5e860d481715c4e55cfd6de69173f
+sha256:83d76547b0b7aa8b69cb377fd93b1987
 {
   "results": [
     {
@@ -132,7 +132,7 @@ sha256:edd5e860d481715c4e55cfd6de69173f
   ]
 }
 -- testrun/gtk4/go/app.sngl/one/1 --
-sha256:cc3f84c10117405226e92ce962396e58
+sha256:9db8550041236d3173b85ed4b3aef0c9
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:cc3f84c10117405226e92ce962396e58
   ]
 }
 -- testrun/gtk4/go/app.sngl/rows/1 --
-sha256:a68ae4e4b480591d6cb751bf5bb91201
+sha256:a53c067d7b74d3613d4b67f02c30bcf2
 {
   "results": [
     {

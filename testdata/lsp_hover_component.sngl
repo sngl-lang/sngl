@@ -7,6 +7,6 @@ component main node {
     greeter(name="world") //@ hover("greeter", "component greeter")
 }
 
-window {
+app {
     main
 }

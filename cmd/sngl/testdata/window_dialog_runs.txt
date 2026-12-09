@@ -21,29 +21,32 @@ stdout '3 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '3 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout '3 tests, 0 failures'
 
 # bubbletea and android show one window, and refuse the second.
-! sngl test --platform=bubbletea --language=go app.sngl
+! sngl test --platform=bubbletea app.sngl
 stderr 'bubbletea shows one window, and this is a second'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var closes = 0
     var details = false
     var mounts = 0
@@ -103,6 +106,18 @@ func testADialogUnderAnIfComesAndGoes(t Test, c app) {
     c.toggle.click()
     t.assert(c.mounts == 2)
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- testrun/fyne/go/app.sngl/app/1 --
 sha256:0cb37404a76e0de45d8bdd2aa072dc4c
 {
@@ -122,7 +137,7 @@ sha256:0cb37404a76e0de45d8bdd2aa072dc4c
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:057576c264f49ae87abe387435339544
+sha256:580a31b55f1dad77a75b1271ff5d3f3f
 {
   "results": [
     {
@@ -140,7 +155,7 @@ sha256:057576c264f49ae87abe387435339544
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:1389c48be2b06cbbf52af94cac6bca66
+sha256:f1aa9333b7e0fe62ab85b360a2d5dcc1
 {
   "results": [
     {
@@ -176,7 +191,7 @@ sha256:a05107e21c44b4b9b1304c4f1d13b8d8
   ]
 }
 -- testrun/win32/c/app.sngl/app/1 --
-sha256:b8c5cf3326033b5cf96c5f3edd3408bb
+sha256:031ac6283068d2096e15d506a1485292
 {
   "results": [
     {
@@ -194,7 +209,7 @@ sha256:b8c5cf3326033b5cf96c5f3edd3408bb
   ]
 }
 -- testrun/win32/go/app.sngl/app/1 --
-sha256:86552a97781932861013d334687aca18
+sha256:c181afb0bfc4a73e4fd39d0b5d0450ea
 {
   "results": [
     {

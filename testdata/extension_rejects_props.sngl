@@ -83,6 +83,6 @@ component main ui.node {
     ui.text(value=label(1, "px") + caption(1, "px"))
 }
 
-ui.window {
+ui.app {
     main
 }

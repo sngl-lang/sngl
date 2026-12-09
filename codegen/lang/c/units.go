@@ -16,17 +16,17 @@ import (
 // A duration is one of a single base, its milliseconds.
 
 // unitDef is t's unit where C writes it, or nil.
-func unitDef(t *ir.Type) *ir.UnitDef {
+func unitDef(pkg *ir.Package, t *ir.Type) *ir.UnitDef {
 	if t == nil || t.Kind != ir.TypeUnit {
 		return nil
 	}
-	return ir.UnitDeclOf(t)
+	return ir.UnitDeclOf(pkg, t)
 }
 
 // multiBase reports whether t is a unit of several bases, which C holds as a
 // struct.
-func multiBase(t *ir.Type) bool {
-	ud := unitDef(t)
+func multiBase(pkg *ir.Package, t *ir.Type) bool {
+	ud := unitDef(pkg, t)
 	return ud != nil && !ud.IsSingleBase()
 }
 
@@ -48,7 +48,7 @@ func (c *Context) unitType(ud *ir.UnitDef) string {
 
 // unitLiteral is lit, a unit literal, reduced to its base.
 func (c *Context) unitLiteral(lit *ir.Literal) (string, bool) {
-	ud := unitDef(lit.Type)
+	ud := unitDef(c.Ctx.Pkg, lit.Type)
 	if ud == nil {
 		return "", false
 	}
@@ -72,24 +72,24 @@ func (c *Context) unitLiteral(lit *ir.Literal) (string, bool) {
 func (c *Context) unitBinary(n *ir.Binary, left, right string) (string, bool) {
 	lt, rt := n.Left.ExprType(), n.Right.ExprType()
 	switch {
-	case multiBase(lt) && multiBase(rt):
+	case multiBase(c.Ctx.Pkg, lt) && multiBase(c.Ctx.Pkg, rt):
 		switch n.Op {
 		case ast.BinAdd:
-			return c.unitFunc(unitDef(lt), "add") + "(" + left + ", " + right + ")", true
+			return c.unitFunc(unitDef(c.Ctx.Pkg, lt), "add") + "(" + left + ", " + right + ")", true
 		case ast.BinSub:
-			return c.unitFunc(unitDef(lt), "sub") + "(" + left + ", " + right + ")", true
+			return c.unitFunc(unitDef(c.Ctx.Pkg, lt), "sub") + "(" + left + ", " + right + ")", true
 		case ast.BinEq:
-			return c.unitFunc(unitDef(lt), "eq") + "(" + left + ", " + right + ")", true
+			return c.unitFunc(unitDef(c.Ctx.Pkg, lt), "eq") + "(" + left + ", " + right + ")", true
 		case ast.BinNeq:
-			return "!" + c.unitFunc(unitDef(lt), "eq") + "(" + left + ", " + right + ")", true
+			return "!" + c.unitFunc(unitDef(c.Ctx.Pkg, lt), "eq") + "(" + left + ", " + right + ")", true
 		}
-	case multiBase(lt) && n.Op == ast.BinMul:
-		return c.unitFunc(unitDef(lt), "scale") + "(" + left + ", (double)(" + right + "))", true
-	case multiBase(lt) && n.Op == ast.BinDiv:
-		return c.unitFunc(unitDef(lt), "scale") + "(" + left + ", 1.0 / (double)(" + right + "))", true
-	case multiBase(rt) && n.Op == ast.BinMul:
-		return c.unitFunc(unitDef(rt), "scale") + "(" + right + ", (double)(" + left + "))", true
-	case !multiBase(lt) && !multiBase(rt):
+	case multiBase(c.Ctx.Pkg, lt) && n.Op == ast.BinMul:
+		return c.unitFunc(unitDef(c.Ctx.Pkg, lt), "scale") + "(" + left + ", (double)(" + right + "))", true
+	case multiBase(c.Ctx.Pkg, lt) && n.Op == ast.BinDiv:
+		return c.unitFunc(unitDef(c.Ctx.Pkg, lt), "scale") + "(" + left + ", 1.0 / (double)(" + right + "))", true
+	case multiBase(c.Ctx.Pkg, rt) && n.Op == ast.BinMul:
+		return c.unitFunc(unitDef(c.Ctx.Pkg, rt), "scale") + "(" + right + ", (double)(" + left + "))", true
+	case !multiBase(c.Ctx.Pkg, lt) && !multiBase(c.Ctx.Pkg, rt):
 		return "", false
 	}
 	return c.fail("the %s operator on a %s", n.Op, lt), true

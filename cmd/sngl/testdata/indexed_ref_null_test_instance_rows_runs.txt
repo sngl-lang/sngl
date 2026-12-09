@@ -8,35 +8,21 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component badge(label string) node {
     var hits = 0
@@ -72,7 +58,7 @@ func testInstanceCopyPerRow(t Test, c main) {
     t.assert(c.b[1][1] != null)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -86,7 +72,7 @@ sha256:9499699586a4af7abbce044c89795980
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:48b794640fe294c56b5ffcc84c4d54aa
+sha256:d46b8c33a8ced766e80bb8213d5732e0
 {
   "results": [
     {
@@ -106,7 +92,7 @@ sha256:c4963b06d727001d71fa197b0d1f4171
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:b7a960f807aecea683a26fe15890122a
+sha256:4ea1a236c5ce869511d54b6f22038607
 {
   "results": [
     {

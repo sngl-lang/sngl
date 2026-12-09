@@ -50,7 +50,7 @@ blk.bar {
     }
 }
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 -- app2.sngl --
@@ -68,7 +68,7 @@ blk.bar {
     }
 }
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 -- want.txt --
@@ -128,7 +128,7 @@ upper.shout {
     upper.word(text="there")
 }
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 -- wantup.txt --
@@ -170,7 +170,7 @@ quiet.host {
     quiet.item()
 }
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 -- quiet/quiet.sngl --
@@ -201,7 +201,7 @@ far.host {
     far.item()
 }
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 -- far/far.sngl --

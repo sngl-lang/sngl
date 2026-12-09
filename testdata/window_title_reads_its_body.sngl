@@ -5,6 +5,6 @@
 
 import . "sngl:ui"
 
-window #main(title="App - {label.value}") {
+app(title="App - {label.value}") {
     text #label(value="Home")
 }

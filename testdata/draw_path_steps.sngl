@@ -48,6 +48,6 @@ func testTheStepsFollowState(t Test, c art) {
     t.assert(ops(c.p) == "moveTo,lineTo,lineTo,bezierTo,arcTo,close")
 }
 
-ui.window {
+ui.app {
     art()
 }

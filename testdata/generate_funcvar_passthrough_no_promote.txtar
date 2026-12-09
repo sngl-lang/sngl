@@ -3,15 +3,11 @@ passes a sync func, another an async native. The g3 conservative rule is that
 any async candidate in pts(f-param) makes `f()` awaited, so run itself is
 emitted async and each of its call sites awaits it.
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import api "js:./api"
-
-output {
-    none {
-        html
-    }
-}
 
 func syncHello() string {
     return "sync"
@@ -27,7 +23,7 @@ component main node {
     text(value="hi")
 }
 
-window {
+app {
     main
 }
 -- api/index.ts --

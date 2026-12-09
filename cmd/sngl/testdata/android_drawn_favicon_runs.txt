@@ -50,7 +50,7 @@ component buttCap ui.node {
     capped(cap=draw.LineCap.butt)
 }
 
-component app root {
+component app ui.surface {
     var frame = 0
     ui.window(title="Icon", canGoBack=true) {
         ui.button #tick(text="tick", @click {
@@ -61,8 +61,6 @@ component app root {
         }
     }
 }
-
-app()
 
 func testIcon(t test.Test, c app) {
     t.snapshot("icon")
@@ -77,14 +75,8 @@ func testRound(t test.Test, c roundCap) {
 func testButt(t test.Test, c buttCap) {
     t.snapshot("butt")
 }
-
-output {
-    kotlin {
-        android
-    }
-}
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:e618e3098e3ddedb3461eead13a72fc9
+sha256:b337393bca0435b3252851f403a2cc35
 {
   "results": [
     {

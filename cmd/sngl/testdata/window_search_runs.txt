@@ -35,7 +35,7 @@ import ui "sngl:ui"
 import "sngl:test"
 import mobile "sngl:test/mobile"
 
-component app root {
+component app ui.surface {
     var open = false
     var typed = ""
     var asked = ""
@@ -57,8 +57,6 @@ component app root {
         }
     }
 }
-
-app()
 
 func testTheActionOpensTheFieldAndItSearches(t test.Test, c app) {
     t.assert(!c.open)
@@ -100,7 +98,7 @@ func testTheProgramOpensTheFieldAndKeysTypeInIt(t test.Test, c app) {
 import ui "sngl:ui"
 import "sngl:test"
 
-component app root {
+component app ui.surface {
     var open = false
     var typed = ""
     var asked = ""
@@ -121,8 +119,6 @@ component app root {
         }
     }
 }
-
-app()
 
 func testASearchOpensTheLineAndSubmitsIt(t test.Test, c app) {
     t.assert(!c.open)
@@ -161,7 +157,7 @@ func testTheProgramOpensTheLine(t test.Test, c app) {
 import ui "sngl:ui"
 import "sngl:test"
 
-component app root {
+component app ui.surface {
     var open = false
     var typed = ""
     var asked = ""
@@ -179,8 +175,6 @@ component app root {
         }
     }
 }
-
-app()
 
 func testASearchOpensTheFieldAndSubmitsIt(t test.Test, c app) {
     t.assert(!c.open)
@@ -221,7 +215,7 @@ func testTheProgramOpensTheField(t test.Test, c app) {
 import ui "sngl:ui"
 import "sngl:test"
 
-component app root {
+component app ui.surface {
     var open = false
     var typed = ""
     var asked = ""
@@ -235,8 +229,6 @@ component app root {
         ui.text(value=open ? "searching" : "browsing")
     }
 }
-
-app()
 
 func testEnterSubmitsTheField(t test.Test, c app) {
     c.main.search("cats")
@@ -256,7 +248,7 @@ func testEscapeClosesTheField(t test.Test, c app) {
 import ui "sngl:ui"
 import "sngl:test"
 
-component app root {
+component app ui.surface {
     var open = false
     var typed = ""
     var asked = ""
@@ -272,8 +264,6 @@ component app root {
         }
     }
 }
-
-app()
 
 func testASearchOpensTheFieldAndSubmitsIt(t test.Test, c app) {
     t.assert(!c.open)
@@ -299,7 +289,7 @@ func testEscapeClosesTheField(t test.Test, c app) {
 import . "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var open = false
     var typed = ""
     var asked list[string] = []
@@ -310,8 +300,6 @@ component app root {
         ui.text(value=open ? "searching for {typed}" : "browsing")
     }
 }
-
-app()
 
 func testASearchOpensTheFieldAndSubmitsIt(t Test, c app) {
     t.assert(!c.open)
@@ -350,7 +338,7 @@ sha256:5694397619b0e0c6767aa529273625cd
   ]
 }
 -- testrun/bubbletea/go/term.sngl/app/1 --
-sha256:cd0ff5b8402b4a146d571ecd8402248e
+sha256:76896177d4332bb3fb9e917524c4ecb5
 {
   "results": [
     {
@@ -372,7 +360,7 @@ sha256:cd0ff5b8402b4a146d571ecd8402248e
   ]
 }
 -- testrun/fyne/go/fyne.sngl/app/1 --
-sha256:133ab4bf7bd9ad91ea6ac441a11bf04e
+sha256:53648ae19ffda3d9230384f38975ff1b
 {
   "results": [
     {
@@ -386,7 +374,7 @@ sha256:133ab4bf7bd9ad91ea6ac441a11bf04e
   ]
 }
 -- testrun/gtk4/go/gtk.sngl/app/1 --
-sha256:bbad72f351a0a480a6b72f69f7cbd232
+sha256:63e065243a8e356ef7d122ee688ad5ca
 {
   "results": [
     {
@@ -422,7 +410,7 @@ sha256:ea4c9deec3e4f3c349b93f656d8cc5b9
   ]
 }
 -- testrun/win32/c/win32.sngl/app/1 --
-sha256:ed8ae56381522c3898073ec726b1a509
+sha256:3f5195ce59d02878de56654406252314
 {
   "results": [
     {

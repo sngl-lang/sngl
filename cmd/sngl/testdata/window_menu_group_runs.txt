@@ -29,7 +29,7 @@ stdout 'ok   3 tests, 0 failures'
 import ui "sngl:ui"
 import "sngl:test"
 
-component app root {
+component app ui.surface {
     var unread = false
     var editing = false
     var opened = ""
@@ -56,8 +56,6 @@ component app root {
         ui.text #shown(value=opened)
     }
 }
-
-app()
 
 func testAnEntryInAGroupRunsItsHandler(t test.Test, c app) {
     t.assert(c.main.menu[0].children[3].children[1].label == "Settings")
@@ -97,7 +95,7 @@ sha256:84a6ac6869068343d5fd983b12e6a8b6
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:d53eb5fe9ca6389b3e5c488c18b7859f
+sha256:26647c377a2c233ebfc630593cec5ba7
 {
   "results": [
     {
@@ -115,7 +113,7 @@ sha256:d53eb5fe9ca6389b3e5c488c18b7859f
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:b60b4d2f44a3994ffd2253d9c97bee39
+sha256:a5d81aee4ac6269fa2d16074d639f398
 {
   "results": [
     {
@@ -133,7 +131,7 @@ sha256:b60b4d2f44a3994ffd2253d9c97bee39
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:3c4a7af709a6e2c7b20012170a4af9e9
+sha256:6fd2e9f3890bd4c2680b6c1d2c5cf883
 {
   "results": [
     {
@@ -151,7 +149,7 @@ sha256:3c4a7af709a6e2c7b20012170a4af9e9
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:033c2df01a12377ca5a93f62f3244278
+sha256:ce2738296fedb134d91d554d9e56b4a7
 {
   "results": [
     {

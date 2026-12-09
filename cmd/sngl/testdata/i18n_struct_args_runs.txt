@@ -6,19 +6,22 @@
 sngl test --platform none app.sngl
 stdout 'ok   4 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   4 tests, 0 failures'
 
 sngl test --platform html app.sngl
 stdout 'ok   4 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   4 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok   4 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 import "sngl:i18n"
@@ -67,11 +70,27 @@ func testTranslated(t Test, c Greeter) {
     t.assert(c.translated() == "Hi Bo")
 }
 
-window {
+app {
     Greeter
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        window {
+            Greeter
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            Greeter
+        }
+    }
+}
 -- testrun/bubbletea/go/app.sngl/Greeter/1 --
-sha256:0131eca4f110e8479be6b807e792da80
+sha256:529a274b5c7bc4b9ad7b031b0c773b2e
 {
   "results": [
     {
@@ -93,7 +112,7 @@ sha256:0131eca4f110e8479be6b807e792da80
   ]
 }
 -- testrun/gtk4/c/app.sngl/Greeter/1 --
-sha256:2143bf1eebda3868c1f2f68164cd323c
+sha256:96eb48c8d3ddffc9d2932198251c896a
 {
   "results": [
     {
@@ -137,7 +156,7 @@ sha256:c73cf209e52f1910488e29af90694620
   ]
 }
 -- testrun/win32/c/app.sngl/Greeter/1 --
-sha256:933fdeeea293f0fbe5fae23eb5002e59
+sha256:7c1e2d1455e561d0ca3e31ba5bbea412
 {
   "results": [
     {

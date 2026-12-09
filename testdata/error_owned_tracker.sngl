@@ -65,6 +65,6 @@ func testReleasedByHandAtUnmount(t test.Test, c holds) { // ERROR(test) "file re
     t.assert(c.f.fd == 6)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     holds
 }

@@ -1,15 +1,11 @@
 Kotlin's default for a struct's function field answering a payload enum whose
 first member carries a struct: that struct's constructor, since `null` is no
 value of a non-null data class and the field's default did not compile.
+
+targets android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
-
 struct Done {
     rows int = 0
 }
@@ -39,7 +35,7 @@ component main ui.node {
     ui.text(value="{rows}")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/kotlin/android/MainScreen.kt --

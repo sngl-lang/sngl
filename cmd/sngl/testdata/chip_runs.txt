@@ -46,7 +46,7 @@ func testPlainChipClicks(t test.Test, c main) {
     t.assert(c.tags.length() == 2)
 }
 
-ui.window(title="Tags") {
+ui.app(title="Tags") {
     main()
 }
 -- testrun/android/kotlin/app.sngl/main/1 --

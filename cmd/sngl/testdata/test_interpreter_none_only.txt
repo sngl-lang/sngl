@@ -8,9 +8,6 @@ stdout 'ok'
 sngl test --platform none app.sngl
 stdout 'ok'
 
-! sngl test --platform fyne --language none app.sngl
-stderr 'platform "fyne" does not support testing'
-
 -- app.sngl --
 import ui "sngl:ui"
 import test "sngl:test"
@@ -24,6 +21,6 @@ func testCounts(t test.Test, c counter) {
     t.assert(c.n == 0)
 }
 
-ui.window {
+ui.app {
     counter()
 }

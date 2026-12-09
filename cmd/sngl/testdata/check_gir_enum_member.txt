@@ -4,19 +4,15 @@
 # to the build.
 sngl check member.sngl
 ! sngl check quoted.sngl
-stderr 'quoted.sngl:11:28: cannot use string as GtkOrientation for prop "orientation" on component GtkBox'
+stderr 'quoted.sngl:7:28: cannot use string as GtkOrientation for prop "orientation" on component GtkBox'
 ! sngl check unnamed.sngl
-stderr 'unnamed.sngl:11:28: undefined: sideways'
+stderr 'unnamed.sngl:7:28: undefined: sideways'
 
 -- member.sngl --
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
 import gtk "gir:Gtk-4.0"
 import ui "sngl:ui"
-
-output {
-    go {
-        gtk4(gir="builtin")
-    }
-}
 
 component main ui.node {
     gtk.GtkBox(orientation=vertical) {
@@ -24,18 +20,18 @@ component main ui.node {
     }
 }
 
-ui.window(title="Test") {
-    main
-}
--- quoted.sngl --
-import gtk "gir:Gtk-4.0"
-import ui "sngl:ui"
-
-output {
-    go {
-        gtk4(gir="builtin")
+go.main {
+    gtk4.app(gir="builtin") {
+        ui.window(title="Test") {
+            main
+        }
     }
 }
+-- quoted.sngl --
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import gtk "gir:Gtk-4.0"
+import ui "sngl:ui"
 
 component main ui.node {
     gtk.GtkBox(orientation="vertical") {
@@ -43,18 +39,18 @@ component main ui.node {
     }
 }
 
-ui.window(title="Test") {
-    main
-}
--- unnamed.sngl --
-import gtk "gir:Gtk-4.0"
-import ui "sngl:ui"
-
-output {
-    go {
-        gtk4(gir="builtin")
+go.main {
+    gtk4.app(gir="builtin") {
+        ui.window(title="Test") {
+            main
+        }
     }
 }
+-- unnamed.sngl --
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import gtk "gir:Gtk-4.0"
+import ui "sngl:ui"
 
 component main ui.node {
     gtk.GtkBox(orientation=sideways) {
@@ -62,6 +58,10 @@ component main ui.node {
     }
 }
 
-ui.window(title="Test") {
-    main
+go.main {
+    gtk4.app(gir="builtin") {
+        ui.window(title="Test") {
+            main
+        }
+    }
 }

@@ -83,7 +83,7 @@ func withPath(env []string, dir string) []string {
 // prepare makes golib a module gomobile can bind. Its generated go.mod
 // requires the program's module at no version, since a generated file cannot
 // know where the program is; the build can, as every other temporary module
-// sngl builds does (codegen.HostGoModReplaces), so the replace is added here.
+// sngl builds does (codegen.GoModReplaces), so the replace is added here.
 // gomobile binds through golang.org/x/mobile, which the module has to
 // require too, and tidy writes the go.sum the build checks against.
 func prepare(dir string, env []string, replaces []string, version string) error {

@@ -44,6 +44,6 @@ func testASubtestSharesTheEnclosingClock(t Test, c main) {
     })
 }
 
-ui.window {
+ui.app {
     main
 }

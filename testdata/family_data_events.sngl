@@ -53,6 +53,6 @@ func testAHandlerUnderAForReadsItsCopy(t Test, c app) {
     t.assert(c.out.value == "0 22")
 }
 
-ui.window {
+ui.app {
     app()
 }

@@ -33,7 +33,7 @@ func testAHelperFails(t Test, c counter) {
     atLeast(t, c.hits, 1)
 }
 
-ui.window {
+ui.app {
     counter
 }
 -- testrun/html/none/app.sngl/counter/1 --

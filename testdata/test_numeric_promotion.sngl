@@ -41,5 +41,5 @@ func testExplicitCastRoundTrip(t Test, c promo) {
     t.assert(float(c.i) == 3.0)
 }
 
-window {
+app {
 }

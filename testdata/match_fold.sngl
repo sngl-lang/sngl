@@ -35,6 +35,6 @@ func testFolded(t Test, c fold) {
     t.assert(c.headless == 2)
 }
 
-window {
+app {
     fold
 }

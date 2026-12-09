@@ -14,25 +14,28 @@ stdout '^ok +2 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import i18n "sngl:i18n"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -61,7 +64,7 @@ component plain ui.node {
     ui.text #t(value="x")
 }
 
-ui.window {
+ui.app {
     greeting()
 }
 
@@ -72,6 +75,22 @@ func testGreets(t test.Test, c greeting) {
 
 func testPlain(t test.Test, c plain) {
     t.assert(c.t.value == "x")
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            greeting()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            greeting()
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/greeting/1 --
 sha256:31ecfbef752b332742964db0df5197d7
@@ -94,7 +113,7 @@ sha256:57daa82248597dcfe9285d41e977b185
   ]
 }
 -- testrun/bubbletea/go/app.sngl/greeting/1 --
-sha256:c82d7fcafd61a407faa3c53e3df64254
+sha256:eb9eb407a0cf25de96377365c6c56e73
 {
   "results": [
     {
@@ -104,7 +123,7 @@ sha256:c82d7fcafd61a407faa3c53e3df64254
   ]
 }
 -- testrun/bubbletea/go/app.sngl/plain/1 --
-sha256:41a342f78903fcc86776273f738ce71a
+sha256:37f2f95313ed1dc8d844c659ce52333b
 {
   "results": [
     {
@@ -134,7 +153,7 @@ sha256:2f3718d0bbcc8719b6a9184b7f5fe109
   ]
 }
 -- testrun/gtk4/c/app.sngl/greeting/1 --
-sha256:2684f60778870d280cfae7ec32de8ab6
+sha256:8cc9e191360d80380135868e0fe390fd
 {
   "results": [
     {
@@ -144,7 +163,7 @@ sha256:2684f60778870d280cfae7ec32de8ab6
   ]
 }
 -- testrun/gtk4/c/app.sngl/plain/1 --
-sha256:e3ce47662aa6a0728cb793ae53c284d8
+sha256:089e740028925210271dd41cd83d4a4a
 {
   "results": [
     {
@@ -154,7 +173,7 @@ sha256:e3ce47662aa6a0728cb793ae53c284d8
   ]
 }
 -- testrun/gtk4/go/app.sngl/greeting/1 --
-sha256:8cf79b3dc534afc6cf904db966a9bcac
+sha256:fd0288b5ec6f0688b91bd5a2e667171d
 {
   "results": [
     {
@@ -164,7 +183,7 @@ sha256:8cf79b3dc534afc6cf904db966a9bcac
   ]
 }
 -- testrun/gtk4/go/app.sngl/plain/1 --
-sha256:4934bf94c789514ddad089ac62d6f208
+sha256:5532f699dd02532031446500639e51cf
 {
   "results": [
     {
@@ -194,7 +213,7 @@ sha256:284f19086d41de134caaa78af2c0af1b
   ]
 }
 -- testrun/win32/c/app.sngl/greeting/1 --
-sha256:8dda187ed6c716c7010cbf0e82b1439b
+sha256:d2ae2ede2fe23dcd16581127467a267b
 {
   "results": [
     {
@@ -204,7 +223,7 @@ sha256:8dda187ed6c716c7010cbf0e82b1439b
   ]
 }
 -- testrun/win32/c/app.sngl/plain/1 --
-sha256:30550e7159ea749b6d8032d05a8e56ec
+sha256:8b8380e5a7bd305bc4b3bb1f497b9b03
 {
   "results": [
     {

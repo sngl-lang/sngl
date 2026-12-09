@@ -2,7 +2,8 @@ import . "sngl:macro"
 import build "sngl:build"
 import gen "sngl:x/gen"
 
-// The `none` node of a build directive: `output { none { html() } }`.
+// The capabilities of a build that emits no program: html's static site, and
+// the interpreter.
 // The interpreter emits everything: every gated pass is compensation for
 // something a backend cannot do, and there is no backend here.
 #[gen.can(

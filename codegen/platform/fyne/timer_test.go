@@ -23,7 +23,7 @@ func TestTimerEmitsATickerAndASelect(t *testing.T) {
 	src := `
 import . "sngl:ui"
 import . "sngl:time"
-window {
+app {
     var seconds = 0
     var running = false
     timer(interval=1000ms, enabled=running, @tick { seconds += 1 })
@@ -42,7 +42,7 @@ window {
 	// The platform's own capabilities rather than a hand-written pair: the
 	// timer is an effect now, and a Caps literal that forgets NoEffects leaves
 	// the node standing and nothing emits a schedule at all.
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "fyne", "go")
 	if err := lower.Lower(pkg, codegen.CapsOrNone(lang.LanguageIdentifier(), g.PlatformIdentifier()), lower.Options{Platform: "fyne", Language: "go"}); err != nil {
 		t.Fatalf("lower: %v", err)
 	}

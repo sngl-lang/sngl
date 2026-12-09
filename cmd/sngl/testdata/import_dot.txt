@@ -81,9 +81,6 @@ struct Card {
 func Greet(who string) => "hello " + who
 
 func _helper() => "internal"
-
-window {
-}
 -- main.sngl --
 import . "sngl:ui"
 import . "widgets"
@@ -94,7 +91,7 @@ component main node {
     text(value=c.title + g)
 }
 
-window {
+app {
     main
 }
 -- plain.sngl --
@@ -106,7 +103,7 @@ component main node {
     text(value=c.title)
 }
 
-window {
+app {
     main
 }
 -- unexported.sngl --
@@ -118,20 +115,21 @@ component main node {
     text(value=h)
 }
 
-window {
+app {
     main
 }
 -- shadow.sngl --
+import html "sngl:platform/html"
 import . "sngl:ui"
-
-output { none { html } }
 
 import . "widgets"
 
 func Greet(who string) => "MINE " + who
 
-window #w() {
-    text(value=Greet("x"))
+html.site {
+    window #w() {
+        text(value=Greet("x"))
+    }
 }
 -- std.sngl --
 import . "sngl:ui"
@@ -140,7 +138,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- stdbare.sngl --
@@ -150,8 +148,10 @@ component main ui.node {
     ui.text(value="x")
 }
 
-ui.window {
-    main
+component shell ui.surface {
+    ui.window {
+        main
+    }
 }
 -- stdalias.sngl --
 import lib "sngl:ui"
@@ -163,7 +163,7 @@ component main lib.node {
     text()
 }
 
-lib.window {
+lib.app {
     main
 }
 -- stdunimported.sngl --
@@ -173,7 +173,7 @@ component main node {
     sngl.text(value="x")
 }
 
-window {
+app {
     main
 }
 -- localstd.sngl --
@@ -184,16 +184,13 @@ component main node {
     text(value=std.greet())
 }
 
-window {
+app {
     main
 }
 -- std/helper.sngl --
 import . "sngl:ui"
 
 func greet() => "local package named std"
-
-window {
-}
 -- badext.sngl --
 import sngl "sngl:ui"
 
@@ -205,7 +202,7 @@ component main sngl.node {
     text(value="x")
 }
 
-sngl.window {
+sngl.app {
     main
 }
 -- other/lib.sngl --
@@ -213,9 +210,6 @@ import . "sngl:ui"
 
 struct Card {
     subtitle string = ""
-}
-
-window {
 }
 -- ambiguous.sngl --
 import . "sngl:ui"
@@ -227,7 +221,7 @@ component main node {
     text(value=c.title)
 }
 
-window {
+app {
     main
 }
 -- disambiguated.sngl --
@@ -241,7 +235,7 @@ component main node {
     text(value=c.title + d.subtitle)
 }
 
-window {
+app {
     main
 }
 -- stdunknown.sngl --
@@ -252,7 +246,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- extdraw.sngl --
@@ -266,7 +260,7 @@ component d.canvas[html.platform](shapes) {
     #[family.crosses] shapes
 }
 
-s.window {
+s.app {
 }
 -- extdraw_untargeted.sngl --
 import s "sngl:ui"
@@ -276,5 +270,5 @@ component d.canvas {
     s.text(value="styled")
 }
 
-s.window {
+s.app {
 }

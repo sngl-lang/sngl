@@ -39,7 +39,7 @@ func compileSrc(t *testing.T, src string, testMode bool) string {
 	}
 	gen := &Generator{}
 	kotlinLang := codegen.LookupLang("kotlin")
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "android", "kotlin")
 	// A data slot is the records its population renders, as a build reads it
 	// ahead of the lowering; left as the empty default, a radio walked nothing.
 	if err := lower.DataFamilies(pkg, nil, nil); err != nil {
@@ -78,7 +78,7 @@ struct TreeNode {
     left option[TreeNode] = null
     right option[TreeNode] = null
 }
-ui.window {
+ui.app {
     var u = User{}
     var t = TreeNode{}
     vbox { text(value=u.name) text(value=string(t.value)) }
@@ -108,7 +108,7 @@ func TestNullStateTyped(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
 struct User { name string = "" }
-ui.window {
+ui.app {
     var nickname option[string] = null
     var picked option[User] = null
     vbox { text(value="x") }
@@ -128,7 +128,7 @@ ui.window {
 func TestColorToComposeColor(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     vbox {
         text(value="hi", style={color=#216})
     }
@@ -148,7 +148,7 @@ func TestAlertToast(t *testing.T) {
 	src := `import . "sngl:ui"
 import . "sngl:dialog"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     vbox { button(text="go", @click { Alert.toast("done", "success") }) }
 }`
 	out := compileSrc(t, src, false)
@@ -168,7 +168,7 @@ ui.window {
 func TestTestModeStateHoisting(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     var count = 0
     var nick option[string] = null
     func doubled() => count * 2
@@ -199,7 +199,7 @@ func TestSelectRadioDatepickerWidgets(t *testing.T) {
 import . "sngl:time"
 import . "sngl:dialog"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     var fruit = ""
     var size = "medium"
     var dob option[date] = date("2000-01-01")
@@ -250,7 +250,7 @@ ui.window {
 func TestFeedbackIntrinsicsFromDeclarations(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     var idx = 0
     vbox {
         divider

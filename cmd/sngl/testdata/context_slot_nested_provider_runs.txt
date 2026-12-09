@@ -12,16 +12,16 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
 
-context #tone("plain")
+component var tone = "plain"
 
 func shout(s string) => tone == "loud" ? "{s}!" : s
 
@@ -49,7 +49,7 @@ func testTheInnerProviderIsTheTone(t test.Test, c page) {
     t.assert(c.said.value == "hi!")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -63,7 +63,7 @@ sha256:0d5e5165cec1cde6f80d6d71d20ca22b
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:3dbb9a7bb576b6955694a09e09114534
+sha256:6dc32224f2c0ac066149fa1e653e856a
 {
   "results": [
     {

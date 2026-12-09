@@ -30,19 +30,19 @@ stdout 'ok   3 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   3 tests, 0 failures'
 
 sngl test --platform=html shown.sngl
@@ -50,7 +50,7 @@ stdout 'ok   1 tests, 0 failures'
 grep 'role="tabpanel" hidden=""><span style="display: contents;"><span>first panel</span>' shown.sngl.snapshots/second.html
 grep 'role="tabpanel"><span style="display: contents;"><span>second panel</span>' shown.sngl.snapshots/second.html
 
-sngl test --platform=bubbletea --language=go shown.sngl
+sngl test --platform=bubbletea shown.sngl
 stdout 'ok   1 tests, 0 failures'
 grep 'second panel' shown.sngl.snapshots/second.ansi
 ! grep 'first panel' shown.sngl.snapshots/second.ansi
@@ -58,10 +58,12 @@ grep 'second panel' shown.sngl.snapshots/second.ansi
 sngl test --platform=html swipe.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin swipe.sngl
+sngl test --platform=android swipe.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import "sngl:test"
 
@@ -138,8 +140,16 @@ func testEveryPanelMountsWithTheTabs(t test.Test, c panels) {
     t.assert(mounts == 1)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     panels
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            panels
+        }
+    }
 }
 -- shown.sngl --
 import test "sngl:test"
@@ -223,7 +233,7 @@ sha256:26acb63a58347a1403ab32b4f0d73e96
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panels/1 --
-sha256:97626574d1c8738d76b56a16edd4e1ed
+sha256:33668bb1c9a961fbbea99e892eecd760
 {
   "results": [
     {
@@ -241,7 +251,7 @@ sha256:97626574d1c8738d76b56a16edd4e1ed
   ]
 }
 -- testrun/bubbletea/go/shown.sngl/shown/1 --
-sha256:ea3d4b5291b849ff4a80b49f5d201ce4
+sha256:7827e3114f93f8953b56ca2d8032f87e
 {
   "results": [
     {
@@ -272,7 +282,7 @@ sha256:65485fab9c31bf2414bd51df90d6a6d5
   ]
 }
 -- testrun/gtk4/c/app.sngl/panels/1 --
-sha256:bb2320304ec16562bb1473cd2b8bb804
+sha256:d473fd38a630641e51dbbcc7b2b4cf20
 {
   "results": [
     {
@@ -290,7 +300,7 @@ sha256:bb2320304ec16562bb1473cd2b8bb804
   ]
 }
 -- testrun/gtk4/go/app.sngl/panels/1 --
-sha256:35f6bae6d61f573ef49a62ed5f01a299
+sha256:0bac72a6ba1ba36970616fce99d40b2a
 {
   "results": [
     {

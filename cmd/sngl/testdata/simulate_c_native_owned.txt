@@ -29,7 +29,7 @@ stdout '^not ok   9 tests, 3 failures$'
 import macro "sngl:macro"
 import ui "sngl:ui"
 import "sngl:test"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 #[c.native("buf_t *")]
 #[macro.owned(bufFree)]
@@ -142,7 +142,7 @@ func testRetainedArgumentReplaced(t test.Test, c sized) {
     t.assert(c.size == 3)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     shows
 }
 

@@ -9,23 +9,23 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
 
-context #suffix("!")
+component var suffix = "!"
 
 component grid ui.node {
     var cells = ["a", "b"]
@@ -57,7 +57,7 @@ sha256:70345495b9554da14c3a8fa5bd0790bf
   ]
 }
 -- testrun/bubbletea/go/app.sngl/host/1 --
-sha256:64d2a916c58abbe43ae8eb4111b8c9ee
+sha256:77d1fe2e57d02ce15094f6aa505c3fde
 {
   "results": [
     {
@@ -77,7 +77,7 @@ sha256:7a5c758d65f8d99082739b5f95ea39c1
   ]
 }
 -- testrun/gtk4/go/app.sngl/host/1 --
-sha256:f6eee5a97aaa3ddbd5fa08c373c48f8a
+sha256:269c90d48b3070349df8ed4d54dfa62d
 {
   "results": [
     {

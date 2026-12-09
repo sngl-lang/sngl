@@ -8,7 +8,8 @@ import markup "sngl:ui/markup"
 import nav "sngl:ui/nav"
 import gen "sngl:x/gen"
 
-// The `none` node of a build directive: the interpreter as a build target.
+// The interpreter as a build target: its capabilities, and the identity
+// `host` is compared with where it runs a program.
 //
 // The one withdrawal, and it is the interpreter's only one because every other
 // gated pass compensates for something a backend cannot emit -- and there is no
@@ -333,7 +334,7 @@ const component markup.token[platform](kind, content) {
 // through the window's `#id`. Its search field is drawn nowhere either, so a
 // test's search is what the field does: opened, given the text, submitted.
 #[intrinsic("none:Window")]
-component Window(@back(), @key(e ui.KeyPress, stop func()), content ...component ui.node) root
+component Window(@back(), @key(e ui.KeyPress, stop func()), content ...component ui.node) ui.surface
 
 const component ui.window[platform](searching, query, @error, @back, @key, @search, content, actions) {
     Window(@back { back() }, @key(e, stop) { key(e, stop) }) {
@@ -341,6 +342,23 @@ const component ui.window[platform](searching, query, @error, @back, @key, @sear
             ui.iconButton(icon=a.icon, label=a.label, disabled=a.disabled, @click { a.click() })
         }
         boundary(@error(e) { error(e) }) {
+            content
+        }
+    }
+}
+
+// What the interpreter runs: a root of a file, holding the surfaces it shows.
+// It builds nothing, so it is artifact and host in one and has no option.
+//
+//     none.program { Shell() }
+#[gen.name("none", language="none")]
+component program(surfaces ...component ui.surface) root {}
+
+// The generic root on the interpreter: the main window alone.
+component ui.app[platform](title, canGoBack, @error, @back, @key, content) {
+    var visible = true
+    program {
+        ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
             content
         }
     }

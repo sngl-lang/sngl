@@ -23,10 +23,16 @@ func init() {
 func generateIntrinsic(_ *buildhost.Recorder, call *ir.Call, args []any) (any, error) {
 	text, _ := args[0].(string)
 	from, _ := args[1].(string)
-	if call == nil || call.Func == nil || call.Func.Return == nil {
+	// The interpreter runs this at build time, and it reads a reference as
+	// stored, as the interpreter does: no build is in reach of a host call.
+	var ret *ir.Type
+	if call != nil && !call.Func.IsNil() {
+		ret = call.Func.Raw.Return
+	}
+	if ret == nil {
 		return nil, errors.New("openapi.generate: no declared return type")
 	}
-	def, _ := call.Func.Return.Decl.(*ir.StructDef)
+	def, _ := ret.Decl.Raw.(*ir.StructDef)
 	if def == nil {
 		return nil, errors.New("openapi.generate: the declared return type is no struct")
 	}
@@ -42,7 +48,7 @@ func generateIntrinsic(_ *buildhost.Recorder, call *ir.Call, args []any) (any, e
 	for i, n := range spec.Notes {
 		notes[i] = n
 	}
-	pkg := interp.NewStruct(def, call.Func.Return)
+	pkg := interp.NewStruct(def, ret)
 	pkg.Set("file", FileName(from))
 	pkg.Set("source", src)
 	pkg.Set("notes", notes)

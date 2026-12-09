@@ -12,23 +12,28 @@ and under `none`, the static backend that never had it. The path var this all
 sits on is in route_path_param_param.txtar, and html's other withdrawal from
 the Go lowering, list lambdas, in route_path_param_lambda.txtar.
 
+targets html
+
 -- ternary.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import "sngl:platform/html"
 import ui "sngl:ui"
 
-output {
-    go {
-        html
-    }
-    none {
-        html
-    }
-}
-
-ui.window #home(title="t") {
+ui.app(title="t") {
     var active = true
 
     html.a(class=active ? "on" : "off", innerText="x")
+}
+
+go.main {
+    html.server {
+        ui.window #home(title="t") {
+            var active = true
+
+            html.a(class=active ? "on" : "off", innerText="x")
+        }
+    }
 }
 -- out/go/html/server.go --
 package main
@@ -78,15 +83,15 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<a id="__n0" data-sngl-id="__n0">x</a>
+<a id="__n1" data-sngl-id="__n1">x</a>
 
 <script>
 (() => {
   // sngl-entry.js
   var state = { active: true, visible__inst0: true };
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
-    __n0.setAttribute("class", state.active ? "on" : "off");
+    __n1.setAttribute("class", state.active ? "on" : "off");
   }
   __sngl_init();
 })();
@@ -95,4 +100,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/html --
 pass sha256:a7d9b75b15604ecff7d3a90f3cca67ee
 -- run/none/html --
-pass sha256:f0ed7c0406fc6021d818146c760c1f99
+pass sha256:79514d954e6b06d2b9fe1ea09e42d85c

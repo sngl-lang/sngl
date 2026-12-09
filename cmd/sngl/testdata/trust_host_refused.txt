@@ -39,7 +39,7 @@ import pc "./pc"
 
 const v = pc.greet()
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=v)
 }
 -- exec/pc/pc.sngl --
@@ -60,7 +60,7 @@ import pc "./pc"
 
 const v = pc.home()
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=v)
 }
 -- env/pc/pc.sngl --
@@ -80,7 +80,7 @@ import pc "./pc"
 
 const v = pc.first("data.txt")
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=v)
 }
 -- read/outside.sngl --
@@ -89,7 +89,7 @@ import pc "./pc"
 
 const v = pc.first("../secret.txt")
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=v)
 }
 -- read/listing.sngl --
@@ -98,7 +98,7 @@ import pc "./pc"
 
 const v = pc.names("..")
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=v)
 }
 -- read/escape.sngl --
@@ -107,7 +107,7 @@ import pc "./pc"
 
 const v = pc.first("escape.txt")
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=v)
 }
 -- read/data.txt --

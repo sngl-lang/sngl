@@ -110,7 +110,7 @@ func link(f gen.File, include string, system bool, cflags list[string], ldflags 
     if inputs.length() > 0 {
         f.line("import cache \"sngl:x/gen/cache\"")
     }
-    f.line("import c \"sngl:x/c\"")
+    f.line("import c \"sngl:language/c\"")
     f.line()
     if inputs.length() > 0 {
         f.line("cache.inputs \{")

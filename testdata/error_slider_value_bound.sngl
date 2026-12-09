@@ -12,6 +12,6 @@ component main node {
     slider(:value=level) // ERROR(check) "one-way prop"
 }
 
-window {
+app {
     main
 }

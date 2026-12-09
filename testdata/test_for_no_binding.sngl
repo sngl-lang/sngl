@@ -25,5 +25,5 @@ func testBindsNothingButStillRepeats(t Test, c tally) {
     t.assert(c.dash[2].value == "-")
 }
 
-window {
+app {
 }

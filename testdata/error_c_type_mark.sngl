@@ -2,7 +2,7 @@
 // its SNGL type does not say it: the function-pointer typedef C casts a
 // function of its own to, or the integer typedef a pointer is cast to. A
 // function with a body is SNGL's, and a pointer to one is no typedef of it.
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 func bodied(#[c.type("GCallback")] f func()) { // ERROR(check) "#[c.type] cannot mark a parameter of a function with a body"
 }

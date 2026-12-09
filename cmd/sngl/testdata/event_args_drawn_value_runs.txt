@@ -146,20 +146,6 @@ import test "sngl:test"
 import android "sngl:platform/android"
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
-
 struct entry {
     n int
 }
@@ -208,19 +194,13 @@ func testPickSeesTheValueRaised(t test.Test, c main) {
     t.assert(c.fixed == 7)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- moved.sngl --
 import test "sngl:test"
 import android "sngl:platform/android"
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 struct entry {
     n int
@@ -303,25 +283,13 @@ func testSplicedByTheOptimizerToo(t test.Test, c main) {
     t.assert(c.tag == 10)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- nested.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
 import android "sngl:platform/android"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct entry {
     n int
@@ -357,7 +325,7 @@ func testPick(t test.Test, c main) {
     t.assert(got == 10)
 }
 
-ui.window {
+ui.app {
     main
 }
 
@@ -374,16 +342,6 @@ component row[android.platform](n, @pick) {
 -- alias.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-    }
-    none {
-        html
-    }
-}
 
 struct entry {
     n int
@@ -423,18 +381,12 @@ func testRefLoopVar(t test.Test, c main) {
     t.assert(c.got2 == 10)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- twice.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 var counter = 0
 
@@ -463,24 +415,12 @@ func testTwice(t test.Test, c main) {
     t.assert(counter == 2)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- order.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct entry {
     n int
@@ -520,23 +460,12 @@ func testIndexBeforeCall(t test.Test, c main) {
     t.assert(slots[0] == 5)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- assign.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-}
 
 struct entry {
     n int
@@ -560,21 +489,12 @@ func testAssignParam(t test.Test, c main) {
     t.assert(items[0].n == 0)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- closure.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-    }
-    none {
-        html
-    }
-}
 
 var hook = func() {}
 var later = func() int { return 0 }
@@ -623,7 +543,7 @@ func testLaterRead(t test.Test, c main) {
     t.assert(got2 == 1)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- rows.sngl --
@@ -697,7 +617,7 @@ func testARowRaisesTheIndexItWasDrawnWith(t test.Test, c page) {
     t.assert(got2 == 20)
 }
 
-ui.window {
+ui.app {
     page
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -735,7 +655,7 @@ sha256:dc6231cb79dcb25eff2f57635660d346
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:493753e7d44e388ee782f3d6e823746e
+sha256:116774b766951dad4f88eaae13bd1a8e
 {
   "results": [
     {
@@ -745,7 +665,7 @@ sha256:493753e7d44e388ee782f3d6e823746e
   ]
 }
 -- testrun/bubbletea/go/assign.sngl/main/1 --
-sha256:0acaf85fed112c1ba6f0313aef0e9466
+sha256:9339dab05d0f48c98b9816ba6060d196
 {
   "results": [
     {
@@ -755,7 +675,7 @@ sha256:0acaf85fed112c1ba6f0313aef0e9466
   ]
 }
 -- testrun/bubbletea/go/closure.sngl/main/1 --
-sha256:db4fab0ce4c3971b0bf769501e417413
+sha256:0f1d95774af66827ba071165f362f0c6
 {
   "results": [
     {
@@ -769,7 +689,7 @@ sha256:db4fab0ce4c3971b0bf769501e417413
   ]
 }
 -- testrun/bubbletea/go/nested.sngl/main/1 --
-sha256:2d1a0c5f6a1a32c1ad4d9667d7750d01
+sha256:bbccfd4356dc641c4a3d9ee3b0b0245e
 {
   "results": [
     {
@@ -779,7 +699,7 @@ sha256:2d1a0c5f6a1a32c1ad4d9667d7750d01
   ]
 }
 -- testrun/bubbletea/go/order.sngl/main/1 --
-sha256:10dcbfed9957cd358e03aeede752def1
+sha256:c886e0d55dc9229473d08b09cf4987cb
 {
   "results": [
     {
@@ -793,7 +713,7 @@ sha256:10dcbfed9957cd358e03aeede752def1
   ]
 }
 -- testrun/bubbletea/go/rows.sngl/page/1 --
-sha256:9e34bc21153a57f5cfcd3dd6af18f87d
+sha256:11cbfd24c52ecbf67790d71770abf4b2
 {
   "results": [
     {
@@ -807,7 +727,7 @@ sha256:9e34bc21153a57f5cfcd3dd6af18f87d
   ]
 }
 -- testrun/bubbletea/go/twice.sngl/main/1 --
-sha256:888eab54358feb1b61b1f96114e9bf4a
+sha256:df2e4f6419546eb8842f83bd6e468e68
 {
   "results": [
     {
@@ -827,7 +747,7 @@ sha256:ad4a89ebdea9c555507530e371498220
   ]
 }
 -- testrun/fyne/go/rows.sngl/page/1 --
-sha256:b2ee37a9b0d25ddd92811dff1374ff97
+sha256:dd2db3017d8b5a30b6206a9f840f53d3
 {
   "results": [
     {
@@ -851,7 +771,7 @@ sha256:5d94559582ec95a3abcefcb4cea854a3
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:203f4b0f76d97e958a87b1755ede8e86
+sha256:dcf2d0b994cf77c1ab8ea04da74acc30
 {
   "results": [
     {
@@ -861,7 +781,7 @@ sha256:203f4b0f76d97e958a87b1755ede8e86
   ]
 }
 -- testrun/gtk4/go/rows.sngl/page/1 --
-sha256:73daaedfdd45cf866902df55da376957
+sha256:0b4744959562f269c7bc91f707b12e9e
 {
   "results": [
     {
@@ -947,7 +867,7 @@ sha256:60840d4838ad341bd499c7a4cec637ec
   ]
 }
 -- testrun/html/none/rows.sngl/page/1 --
-sha256:dfaffd9b7d5ecfc2dd532eccb3b6fa36
+sha256:184847ba8dd4bf40bb44207932c23917
 {
   "results": [
     {

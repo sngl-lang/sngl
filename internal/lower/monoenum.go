@@ -43,7 +43,7 @@ func (me *monoEnums) rewrite(t *ir.Type) *ir.Type {
 		return t
 	}
 	t = t.MapChildren(me.rewrite)
-	if ed, ok := t.Decl.(*ir.EnumDef); ok && t.Kind == ir.TypeEnum && len(ed.TypeParams) > 0 &&
+	if ed, ok := t.Decl.In(me.pkg).(*ir.EnumDef); ok && t.Kind == ir.TypeEnum && len(ed.TypeParams) > 0 &&
 		len(t.Elems) == len(ed.TypeParams) && !t.HasTypeParam() {
 		return me.instance(ed, t.Elems).SymType()
 	}

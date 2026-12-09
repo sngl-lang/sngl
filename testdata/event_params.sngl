@@ -40,6 +40,6 @@ component main node {
     text(value="{last} at {at}, {count}")
 }
 
-window {
+app {
     main
 }

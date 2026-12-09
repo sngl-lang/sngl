@@ -7,7 +7,7 @@ callee and read back. A cast takes such an integer back to a pointer
 handle, whose member `field` reads, as a WM_NOTIFY's NMHDR is read.
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="stdio.h", system=true)
 

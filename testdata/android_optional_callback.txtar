@@ -2,15 +2,11 @@ A primitive's optional callback: `option[func(bool)]`, which a wrapper hands
 its own event as it would a `func(bool)`, and which a call site may pass
 null. The lambda passed lists the parameter Compose's callback takes.
 
+targets android
+
 -- app.sngl --
 import ui "sngl:ui"
 import kt "sngl:language/kotlin"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 #[kt.native("Checkbox", "androidx.compose.material3.Checkbox")]
 component Box(
@@ -34,7 +30,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="Arity") {
+ui.app(title="Arity") {
     main()
 }
 -- out/kotlin/android/MainScreen.kt --

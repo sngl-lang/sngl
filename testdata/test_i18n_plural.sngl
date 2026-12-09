@@ -37,5 +37,5 @@ func testPluralOther(t Test, c i18nPlural) {
     t.assert(c.ranking == "You finished 21st")
 }
 
-window {
+app {
 }

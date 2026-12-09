@@ -206,7 +206,7 @@ func funcMD(f *FuncDetail) string {
 // `#[...]` mark. Parameters become names only — "..." for the list parameter
 // that stands in for the bare-identifier flags SNGL has no variadic for, and
 // brackets for one with a default, since a mark's arguments are positional.
-// A macro taking none renders as `#[options]`.
+// A macro taking none renders as `#[go.async]`.
 func MarkSignature(name string, f *ast.FuncDef) string {
 	return "#[" + name + markParams(f) + "]"
 }

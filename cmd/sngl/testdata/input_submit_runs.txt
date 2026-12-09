@@ -1,171 +1,272 @@
-# A ui.input's @submit is Enter in the field, on every target a test runs
-# on: a sign-in screen's address submitted with Enter logged in on android
-# alone, since gtk4's activate reported @change and nothing more, and
-# bubbletea's field reported neither. A test's trigger reaches each
-# platform's own path -- gtk4 emits activate, bubbletea presses Enter in the
-# field -- so a target that drops @submit fails here.
+# Enter in a ui.input commits an edit made since the last commit, then
+# submits: @change once per edit, then @submit every time, android's keyboard
+# action on every target. A program's write is no edit, and a test's change
+# trigger commits without submitting, and counts as the commit: android's
+# edit mark was Kotlin's own, which the trigger never cleared, so Enter after
+# it committed again. A test's submit() is the field's Enter.
+# Only android wired @submit; fyne and gtk4 committed on every Enter.
 
 sngl test --platform=none app.sngl
-stdout 'ok   3 tests, 0 failures'
-
-sngl test --platform=bubbletea --language=go app.sngl
-stdout 'ok   3 tests, 0 failures'
-
-sngl test --platform=gtk4 --language=go app.sngl
-stdout 'ok   3 tests, 0 failures'
-
-sngl test --platform=gtk4 --language=c app.sngl
-stdout 'ok   3 tests, 0 failures'
-
-# Enter itself, pressed into the focused field: the commit, then the submit.
-# bubbletea alone: gtk4's test key reaches the window's @key and no widget
-# (sngl_toplevel_key), and the activate above is what its Enter emits.
-
-sngl test --platform=bubbletea --language=go keys.sngl
-stdout 'ok   2 tests, 0 failures'
+stdout 'ok   6 tests, 0 failures'
+sngl test --platform=html app.sngl
+stdout 'ok   6 tests, 0 failures'
+sngl test --platform=bubbletea app.sngl
+stdout 'ok   6 tests, 0 failures'
+sngl test --platform=fyne app.sngl
+stdout 'ok   6 tests, 0 failures'
+sngl test --platform=gtk4 app.sngl
+stdout 'ok   6 tests, 0 failures'
+sngl test --platform=android app.sngl
+stdout 'ok   6 tests, 0 failures'
+sngl test --target cwin32 app.sngl
+stdout 'ok   6 tests, 0 failures'
 
 -- app.sngl --
-import test "sngl:test"
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import . "sngl:test"
 import ui "sngl:ui"
 
 component main ui.node {
-    var server = ""
-    var sent = ""
-    var submitted = 0
+    var text = ""
+    var order = ""
 
     ui.vbox {
-        ui.input #address(:value=server, @submit {
-            sent = server
-            submitted += 1
-        })
-        ui.input #other(@submit { submitted += 10 })
-        for var i = [100] {
-            ui.input #looped(@submit { submitted += i })
-        }
+        ui.input #field(
+            :value = text,
+            @change(v) { order = order + "c" },
+            @submit { order = order + "s" },
+        )
+        ui.button #set(text="set", @click { text = "abc" })
     }
 }
 
-func testSubmitSendsWhatWasTyped(t test.Test, c main) {
-    c.address.input("cog.example.com")
-    c.address.submit()
-    t.assert(c.sent == "cog.example.com")
-    t.assert(c.submitted == 1)
+func testEditThenEnterCommitsThenSubmits(t Test, c main) {
+    c.field.input("xy")
+    c.field.submit()
+    t.assert(c.text == "xy")
+    t.assert(c.order == "cs")
 }
 
-func testSubmitIsTheFieldsOwn(t test.Test, c main) {
-    c.other.submit()
-    t.assert(c.sent == "")
-    t.assert(c.submitted == 10)
+func testEnterAgainUneditedOnlySubmits(t Test, c main) {
+    c.field.input("xy")
+    c.field.submit()
+    c.field.submit()
+    t.assert(c.order == "css")
 }
 
-func testALoopedFieldSubmits(t test.Test, c main) {
-    c.looped[0].submit()
-    t.assert(c.submitted == 100)
+func testEnterUneditedOnlySubmits(t Test, c main) {
+    c.field.submit()
+    t.assert(c.order == "s")
 }
--- keys.sngl --
-import test "sngl:test"
-import ui "sngl:ui"
 
-component app root {
-    var server = ""
-    var heard = ""
-    var keys = 0
+func testProgramWriteThenEnterOnlySubmits(t Test, c main) {
+    c.set.click()
+    c.field.submit()
+    t.assert(c.text == "abc")
+    t.assert(c.order == "s")
+}
 
-    ui.window #main(title="Sign in", @key(e, stop) { keys += 1 }) {
-        ui.vbox {
-            ui.input #address(
-                :value = server,
-                autofocus = true,
-                @change(v) { heard = heard + "[change " + v + "]" },
-                @submit { heard = heard + "[submit " + server + "]" },
-            )
-            for var name = ["a"] {
-                ui.input(@change(v) { heard = heard + "[" + name + " change " + v + "]" }, @submit { heard = heard + "[" + name + " submit]" })
-            }
+func testChangeTriggerClearsTheEdit(t Test, c main) {
+    c.field.input("xy")
+    c.field.change("xy")
+    c.field.submit()
+    t.assert(c.order == "cs")
+}
+
+func testChangeTriggerDoesNotSubmit(t Test, c main) {
+    c.field.change("xy")
+    t.assert(c.text == "xy")
+    t.assert(c.order == "c")
+}
+
+ui.app {
+    main
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            main
         }
     }
 }
-
-app()
-
-func testEnterCommitsThenSubmits(t test.Test, c app) {
-    c.main.key(ui.KeyPress{key="h", editing=true}, func() {})
-    c.main.key(ui.KeyPress{key="Enter", editing=true}, func() {})
-    t.assert(c.server == "h")
-    t.assert(c.heard == "[change h][submit h]")
-    t.assert(c.keys == 2)
-}
-
-func testEnterInALoopedFieldSubmitsIt(t test.Test, c app) {
-    c.main.key(ui.KeyPress{key="Tab"}, func() {})
-    c.main.key(ui.KeyPress{key="x", editing=true}, func() {})
-    c.main.key(ui.KeyPress{key="Enter", editing=true}, func() {})
-    t.assert(c.heard == "[a change x][a submit]")
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:f808c0aedc65c40e082f2e5d7411272a
+{
+  "results": [
+    {
+      "Desc": "ChangeTriggerClearsTheEdit",
+      "Passed": true
+    },
+    {
+      "Desc": "ChangeTriggerDoesNotSubmit",
+      "Passed": true
+    },
+    {
+      "Desc": "EditThenEnterCommitsThenSubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterAgainUneditedOnlySubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterUneditedOnlySubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteThenEnterOnlySubmits",
+      "Passed": true
+    }
+  ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:04b1f2282439390475a75e7a2cc80ad9
+sha256:d99bd91cd07aaf984eb3f26712f275bf
 {
   "results": [
     {
-      "Desc": "ALoopedFieldSubmits",
+      "Desc": "ChangeTriggerClearsTheEdit",
       "Passed": true
     },
     {
-      "Desc": "SubmitIsTheFieldsOwn",
+      "Desc": "ChangeTriggerDoesNotSubmit",
       "Passed": true
     },
     {
-      "Desc": "SubmitSendsWhatWasTyped",
+      "Desc": "EditThenEnterCommitsThenSubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterAgainUneditedOnlySubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterUneditedOnlySubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteThenEnterOnlySubmits",
       "Passed": true
     }
   ]
 }
--- testrun/bubbletea/go/keys.sngl/app/1 --
-sha256:4887348179a4bd8ab0192f00d36790ff
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:f44c7a352d4eb5324f5bb760f73a413b
 {
   "results": [
     {
-      "Desc": "EnterCommitsThenSubmits",
+      "Desc": "ChangeTriggerClearsTheEdit",
       "Passed": true
     },
     {
-      "Desc": "EnterInALoopedFieldSubmitsIt",
-      "Passed": true
-    }
-  ]
-}
--- testrun/gtk4/c/app.sngl/main/1 --
-sha256:4476555beee84f99eee6dd5eda3616ab
-{
-  "results": [
-    {
-      "Desc": "SubmitSendsWhatWasTyped",
+      "Desc": "ChangeTriggerDoesNotSubmit",
       "Passed": true
     },
     {
-      "Desc": "SubmitIsTheFieldsOwn",
+      "Desc": "EditThenEnterCommitsThenSubmits",
       "Passed": true
     },
     {
-      "Desc": "ALoopedFieldSubmits",
+      "Desc": "EnterAgainUneditedOnlySubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterUneditedOnlySubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteThenEnterOnlySubmits",
       "Passed": true
     }
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:4ec0d799b3667c9c33356d5602e585c4
+sha256:28cce670ec3b1b3ebc375d75516be960
 {
   "results": [
     {
-      "Desc": "ALoopedFieldSubmits",
+      "Desc": "ChangeTriggerClearsTheEdit",
       "Passed": true
     },
     {
-      "Desc": "SubmitIsTheFieldsOwn",
+      "Desc": "ChangeTriggerDoesNotSubmit",
       "Passed": true
     },
     {
-      "Desc": "SubmitSendsWhatWasTyped",
+      "Desc": "EditThenEnterCommitsThenSubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterAgainUneditedOnlySubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterUneditedOnlySubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteThenEnterOnlySubmits",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:40fa1da117c32081af85fa259f4fcf9f
+{
+  "results": [
+    {
+      "Desc": "ChangeTriggerClearsTheEdit",
+      "Passed": true
+    },
+    {
+      "Desc": "ChangeTriggerDoesNotSubmit",
+      "Passed": true
+    },
+    {
+      "Desc": "EditThenEnterCommitsThenSubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterAgainUneditedOnlySubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterUneditedOnlySubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteThenEnterOnlySubmits",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/main/1 --
+sha256:c2bd7ec475c62e713804bbc56432f1da
+{
+  "results": [
+    {
+      "Desc": "EditThenEnterCommitsThenSubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterAgainUneditedOnlySubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterUneditedOnlySubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteThenEnterOnlySubmits",
+      "Passed": true
+    },
+    {
+      "Desc": "ChangeTriggerClearsTheEdit",
+      "Passed": true
+    },
+    {
+      "Desc": "ChangeTriggerDoesNotSubmit",
       "Passed": true
     }
   ]

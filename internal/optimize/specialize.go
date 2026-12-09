@@ -60,7 +60,7 @@ func findComponentPkg(root *ir.Package, comp *ir.Component) *ir.Package {
 // inlining, foldStmts on the cloned body unrolls the loop using the bound
 // prop value, and the call site dissolves into ordinary platform NodeInsts.
 func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
-	comp := n.Component
+	comp := n.Component.In(ctx.pkg)
 	if comp == nil {
 		return nil
 	}
@@ -99,7 +99,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// a reactive `if` -- reaches no node's method there; as an instance the
 	// component splices the node into its own body, where the call reaches
 	// it. passNoInlineComponents still splices it wherever it can.
-	if callsNodeMethod(comp.Stmts) {
+	if callsNodeMethod(ctx.pkg, comp.Stmts) {
 		return nil
 	}
 	// A program's body whose handler reads a prop bound to state keeps its
@@ -136,8 +136,8 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// it renders is decided here -- an `if` over what its call site handed it
 	// folds against the member it is about, which nothing after the splice can
 	// do.
-	composes := comp.Family != nil && !ir.IsFamilyValue(comp)
-	if !composes && !bodyHasFoldableParamUse(comp.Stmts, propNames) {
+	composes := comp.Family.In(ctx.pkg) != nil && !ir.IsFamilyValue(comp)
+	if !composes && !bodyHasFoldableParamUse(ctx.pkg, comp.Stmts, propNames) {
 		return nil
 	}
 
@@ -163,7 +163,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 		return nil
 	}
 
-	paramSyms := findParamSyms(comp.Stmts, propNames)
+	paramSyms := findParamSyms(ctx.pkg, comp.Stmts, propNames)
 	if len(paramSyms) == 0 && !composes {
 		return nil
 	}
@@ -250,8 +250,8 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// root component that declares none, against nothing the Go targets
 	// define -- and a handler the call site did write was never run.
 	press := lower.NamePresses(ctx.pkg, cloned, n)
-	cloned = lower.SubstituteEvents(cloned, n.Handlers)
-	cloned = substituteSlots(cloned, site)
+	cloned = lower.SubstituteEvents(bodyPkg, cloned, n.Handlers)
+	cloned = substituteSlots(bodyPkg, cloned, site)
 	// Component-body platform override at inline time: optimize splices the
 	// (cloned) body into the parent tree here, before lower's
 	// passPlatformExtensionBody runs, so the override must be resolved now while
@@ -279,7 +279,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	}
 	maps.Copy(subs, defaultSubs)
 	if len(subs) > 0 {
-		substituteParamsInStmts(cloned, subs)
+		substituteParamsInStmts(bodyPkg, cloned, subs)
 	}
 
 	// The outermost call of a recursive component watches whether its own
@@ -334,10 +334,10 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 // ir.RewriteExprs is the walk that reaches all of them; this one's own switch
 // skipped a fallback, and a prop read there was left naming a parameter of a
 // component that no longer existed. Mutates in place; operates on cloned IR.
-func substituteParamsInStmts(stmts []ir.Stmt, subs map[*ir.Param]ir.Expr) {
+func substituteParamsInStmts(pkg *ir.Package, stmts []ir.Stmt, subs map[*ir.Param]ir.Expr) {
 	_ = ir.RewriteExprs(stmts, func(e ir.Expr) (ir.Expr, error) {
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok {
 				if arg, found := subs[p]; found {
 					return cloneExpr(arg), ir.SkipDir
 				}
@@ -360,16 +360,16 @@ func substituteParamsInStmts(stmts []ir.Stmt, subs map[*ir.Param]ir.Expr) {
 //
 // Anything covered above turns into structurally different output once the
 // param is bound; everything else keeps the unspecialized component shared.
-func bodyHasFoldableParamUse(stmts []ir.Stmt, propNames map[string]bool) bool {
+func bodyHasFoldableParamUse(pkg *ir.Package, stmts []ir.Stmt, propNames map[string]bool) bool {
 	found := false
 	var visitStmts func(stmts []ir.Stmt)
 	var visitExpr func(e ir.Expr)
 	isParamIdent := func(e ir.Expr) bool {
 		id, ok := e.(*ir.Ident)
-		if !ok || id.Sym == nil {
+		if !ok || id.Sym.In(pkg) == nil {
 			return false
 		}
-		p, ok := id.Sym.(*ir.Param)
+		p, ok := id.Sym.In(pkg).(*ir.Param)
 		return ok && propNames[p.Name]
 	}
 	visitExpr = func(e ir.Expr) {
@@ -546,14 +546,14 @@ func bodyHasFoldableParamUse(stmts []ir.Stmt, propNames map[string]bool) bool {
 
 // findParamSyms walks stmts and collects one representative *ir.Param symbol
 // per name that appears as an Ident.Sym. Mirrors findLoopVar.
-func findParamSyms(stmts []ir.Stmt, propNames map[string]bool) map[string]*ir.Param {
+func findParamSyms(pkg *ir.Package, stmts []ir.Stmt, propNames map[string]bool) map[string]*ir.Param {
 	out := make(map[string]*ir.Param)
 	// Every expression the body holds, a fallback's and a handler's included:
 	// a param found nowhere is a param left unsubstituted, naming a component
 	// the splice has removed.
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok && propNames[p.Name] {
+			if p, ok := id.Sym.In(pkg).(*ir.Param); ok && propNames[p.Name] {
 				if _, dup := out[p.Name]; !dup {
 					out[p.Name] = p
 				}
@@ -598,7 +598,7 @@ func siteInCallerScope(n *ir.NodeInst, params map[string]*ir.Param, ctx *evalCtx
 		found := false
 		_ = ir.RewriteExprs(stmts, func(e ir.Expr) (ir.Expr, error) {
 			if id, ok := e.(*ir.Ident); ok {
-				if p, ok := id.Sym.(*ir.Param); ok && rebound[p] {
+				if p, ok := id.Sym.In(ctx.pkg).(*ir.Param); ok && rebound[p] {
 					found = true
 				}
 			}
@@ -622,7 +622,7 @@ func siteInCallerScope(n *ir.NodeInst, params map[string]*ir.Param, ctx *evalCtx
 			if !isIdent {
 				return e, nil
 			}
-			p, isParam := id.Sym.(*ir.Param)
+			p, isParam := id.Sym.In(ctx.pkg).(*ir.Param)
 			if !isParam || !rebound[p] {
 				return e, nil
 			}
@@ -631,7 +631,7 @@ func siteInCallerScope(n *ir.NodeInst, params map[string]*ir.Param, ctx *evalCtx
 				ok = false
 				return e, nil
 			}
-			return irFromValue(val, id.Type), ir.SkipDir
+			return irFromValue(ctx.pkg, val, id.Type), ir.SkipDir
 		})
 		return out
 	}
@@ -649,11 +649,11 @@ func siteInCallerScope(n *ir.NodeInst, params map[string]*ir.Param, ctx *evalCtx
 // substituteSlots replaces *ir.SlotInst nodes in stmts with what the call site
 // supplied. Operates on cloned IR, so mutation is safe, and the clone keeps the
 // populator's *ir.Param, which is what the bindings are keyed by.
-func substituteSlots(stmts []ir.Stmt, callsite *ir.NodeInst) []ir.Stmt {
+func substituteSlots(pkg *ir.Package, stmts []ir.Stmt, callsite *ir.NodeInst) []ir.Stmt {
 	sp := ir.SlotSplicer{
 		Clone: cloneStmts,
 		Bind: func(body []ir.Stmt, sc *ir.SlotContent, si *ir.SlotInst) []ir.Stmt {
-			substituteParamsInStmts(body, slotBindings(sc, si))
+			substituteParamsInStmts(pkg, body, slotBindings(sc, si))
 			return body
 		},
 	}
@@ -687,19 +687,19 @@ func (ctx *evalCtx) reachedThrough() map[*ir.Var]bool {
 // callsNodeMethod reports whether stmts call a method through a node's
 // handle: `ask.refresh()`, written as a call taking the handle as its
 // receiver or its first argument.
-func callsNodeMethod(stmts []ir.Stmt) bool {
+func callsNodeMethod(pkg *ir.Package, stmts []ir.Stmt) bool {
 	found := false
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
 		call, ok := e.(*ir.Call)
-		if !ok || call.Func == nil || found {
+		if !ok || call.Func.In(pkg) == nil || found {
 			return nil
 		}
 		recv := call.Receiver
-		if recv == nil && len(call.Args) > 0 && len(call.Func.Params) > 0 && call.Func.Params[0].Receiver {
+		if recv == nil && len(call.Args) > 0 && len(call.Func.In(pkg).Params) > 0 && call.Func.In(pkg).Params[0].Receiver {
 			recv = call.Args[0].Value
 		}
 		if id, ok := recv.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && v.NodeHandle {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && v.NodeHandle {
 				found = true
 			}
 		}

@@ -78,7 +78,7 @@ func testReturnOutOfLoop(t Test, c main) {
     t.assert(firstNegative([3, 1]) == 0)
 }
 
-window {
+app {
     main
 }
 -- iterate.sngl --
@@ -101,6 +101,6 @@ func testComputedIterator(t Test, c main) {
     t.assert(c.letters().length() == 3)
 }
 
-window {
+app {
     main
 }

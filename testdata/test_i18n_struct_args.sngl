@@ -46,6 +46,6 @@ func testTranslated(t Test, c Greeter) {
     t.assert(c.translated() == "Hi Bo")
 }
 
-window {
+app {
     Greeter
 }

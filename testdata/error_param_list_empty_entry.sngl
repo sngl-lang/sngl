@@ -1,0 +1,13 @@
+// A parameter list admits a trailing comma, so `@change(,)` -- a comma with no
+// parameter before it -- leaves the recovery tree one entry short. The builder
+// read on past its end, and the panic surfaced as "parser panic: index out of
+// range" beside the real errors.
+
+import . "sngl:ui"
+
+component main node {
+    var d = ""
+    input(value=d, @change(,) { // ERROR(parse) "unexpected \",\""
+        d = ""
+    })
+}

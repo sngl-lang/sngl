@@ -29,6 +29,6 @@ func testLabel(t test.Test) {
     t.assert(label(2, "px") == "n=2")
 }
 
-ui.window {
+ui.app {
     main
 }

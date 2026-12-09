@@ -2,7 +2,7 @@
 
 import . "sngl:ui"
 
-window {
+app {
     var a int = 10
     var b int = 3
 

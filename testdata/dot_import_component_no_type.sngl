@@ -38,6 +38,6 @@ func testBothAreMeant(t Test, c page) {
     t.assert(c.names.length() == 2)
 }
 
-window {
+app {
     page
 }

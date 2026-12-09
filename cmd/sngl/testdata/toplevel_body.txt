@@ -45,7 +45,7 @@ import . "sngl:ui"
 
 var n = 0
 
-window {
+app {
     vbox {
         text(value="{n}")
         button #inc(text="+", @click { n = n + 1 })
@@ -58,7 +58,7 @@ import nav "sngl:ui/nav"
 
 var visits = 0
 
-window(title=pages.current.title) {
+app(title=pages.current.title) {
     nav.stack #pages {
         nav.page #root(href="/", title="Home") {
             vbox {
@@ -78,7 +78,7 @@ window(title=pages.current.title) {
 -- compose.sngl --
 import . "sngl:ui"
 
-window {
+app {
     counter()
 }
 

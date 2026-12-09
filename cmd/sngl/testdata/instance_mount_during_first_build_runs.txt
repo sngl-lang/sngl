@@ -8,19 +8,19 @@
 sngl test --platform=none app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -48,7 +48,7 @@ func testEachAnswerCounts(t test.Test, c many) {
     t.assert(c.total == 8)
 }
 
-ui.window {
+ui.app {
     many()
 }
 -- testrun/android/kotlin/app.sngl/many/1 --
@@ -62,7 +62,7 @@ sha256:1185e686f34d6406c9d5929d5cfcee6f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/many/1 --
-sha256:67a2fc1e28f34dda02866e56d94332b6
+sha256:b730104f29729cfb66ed5a9764d30e84
 {
   "results": [
     {
@@ -82,7 +82,7 @@ sha256:626db231d5224a8c1a1c2bef40845ae3
   ]
 }
 -- testrun/gtk4/go/app.sngl/many/1 --
-sha256:fd074efc27ac6a3e4a5c12087d611060
+sha256:a271afa2967504a97c145d71f95e8e33
 {
   "results": [
     {

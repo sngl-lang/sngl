@@ -20,8 +20,6 @@ exists app.sngl.snapshots/plain.png
 import test "sngl:test"
 import ui "sngl:ui"
 
-output { go { gtk4 } }
-
 const look = ui.Style{width=300px, padding=12px, fontSize=24px, fontWeight=bold, color=#ffffff, background=#335599, borderRadius=8px}
 
 component plain ui.node {
@@ -58,11 +56,11 @@ func testFlips(t test.Test, c flips) {
     t.snapshot("after")
 }
 
-ui.window {
+ui.app {
     styled
 }
 -- testrun/gtk4/go/app.sngl/flips/1 --
-sha256:781ad03d5b9a79b92c15523756b202f1
+sha256:79647eb7cfe44906ebfe0a73f5834130
 {
   "results": [
     {
@@ -76,7 +74,7 @@ sha256:781ad03d5b9a79b92c15523756b202f1
   }
 }
 -- testrun/gtk4/go/app.sngl/plain/1 --
-sha256:65c4401facb4170fbc046e6c749e7b47
+sha256:7697d2a67f888e91afa251c430c87304
 {
   "results": [
     {
@@ -89,7 +87,7 @@ sha256:65c4401facb4170fbc046e6c749e7b47
   }
 }
 -- testrun/gtk4/go/app.sngl/styled/1 --
-sha256:13a8263030330b3cdeb0f9a0d21c3318
+sha256:9a223a23ecb6fa0ffb10a16eb75fcd8b
 {
   "results": [
     {

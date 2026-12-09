@@ -6,16 +6,12 @@ released it twice, and the first answer was never released.
 
 deny out/go/fyne/model.go `__old\d+ := [^\n]*\n\s*(?:var __async_arg|go func)` -- the old value is read at the write, after the wait
 
+targets fyne
+
 -- app.sngl --
 import go "sngl:language/go"
 import macro "sngl:macro"
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 #[macro.owned(close)]
 struct file {
@@ -44,7 +40,7 @@ component editor ui.node {
     ui.text(value="{f.fd}")
 }
 
-ui.window {
+ui.app {
     editor()
 }
 -- out/go/fyne/model.go --

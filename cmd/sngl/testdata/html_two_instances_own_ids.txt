@@ -38,6 +38,6 @@ component main node {
     counter()
 }
 
-window {
+app {
     main
 }

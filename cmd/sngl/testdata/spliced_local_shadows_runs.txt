@@ -13,16 +13,16 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
@@ -65,7 +65,7 @@ func testEachCopyAsksForItsOwn(t test.Test, c cards) {
     t.assert(c.c[2].got == 5)
 }
 
-ui.window {
+ui.app {
     cards()
 }
 -- testrun/android/kotlin/app.sngl/cards/1 --
@@ -79,7 +79,7 @@ sha256:72dccf278226d5153c1a0a64ae090881
   ]
 }
 -- testrun/bubbletea/go/app.sngl/cards/1 --
-sha256:45dbb37ffa637d9c38c978d941c58c1b
+sha256:e332580c5ef2856df6596c1499b932ca
 {
   "results": [
     {
@@ -89,7 +89,7 @@ sha256:45dbb37ffa637d9c38c978d941c58c1b
   ]
 }
 -- testrun/fyne/go/app.sngl/cards/1 --
-sha256:e246253290f49a76f19bd3dc564f92f9
+sha256:32dd21e574405f2a29468751636a8a5a
 {
   "results": [
     {
@@ -99,7 +99,7 @@ sha256:e246253290f49a76f19bd3dc564f92f9
   ]
 }
 -- testrun/gtk4/go/app.sngl/cards/1 --
-sha256:066f03506ccadf4dfcd980cf48f4b177
+sha256:c96b49f9105755cf52ad7f0d27ebabc2
 {
   "results": [
     {

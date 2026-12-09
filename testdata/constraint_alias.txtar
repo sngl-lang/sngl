@@ -4,21 +4,11 @@ the alias need the bound type's own method or field, and `Formattable`'s
 format is the int's at an int and Point's at a Point. The tests run on every
 target, the interpreter included (testdata/constraint_alias.sngl).
 
+targets fyne html android
+
 -- constraint_alias.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 struct Formattable = methodsOf[struct {
     const func format() string
@@ -69,7 +59,7 @@ func testShown(t Test, c shown) {
     t.assert(c.key.value == "8")
 }
 
-window {
+app {
     shown()
 }
 -- out/go/fyne/model.go --

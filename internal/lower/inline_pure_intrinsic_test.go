@@ -15,7 +15,7 @@ func TestInlinePure_StrictKeepsIntrinsic(t *testing.T) {
 	platformPkg := &ir.Package{Components: []*ir.Component{intrinsic}}
 	main := &ir.Component{
 		Name:  "main",
-		Stmts: []ir.Stmt{&ir.NodeInst{Name: "Column", Component: intrinsic}},
+		Stmts: []ir.Stmt{&ir.NodeInst{Name: "Column", Component: ir.RefTo(intrinsic)}},
 	}
 	pkg := &ir.Package{
 		Components: []*ir.Component{main},
@@ -29,7 +29,7 @@ func TestInlinePure_StrictKeepsIntrinsic(t *testing.T) {
 		t.Fatalf("main.Body = %d stmts, want the intrinsic left standing", len(main.Stmts))
 	}
 	n, ok := main.Stmts[0].(*ir.NodeInst)
-	if !ok || n.Component != intrinsic {
+	if !ok || n.Component.In(pkg) != intrinsic {
 		t.Fatalf("main.Body[0] = %#v, want the Column node unchanged", main.Stmts[0])
 	}
 

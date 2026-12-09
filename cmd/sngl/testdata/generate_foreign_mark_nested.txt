@@ -32,7 +32,7 @@ component main node {
     text(value=e.title)
 }
 
-window {
+app {
     main
 }
 -- fn.sngl --
@@ -46,6 +46,6 @@ component main node {
     text(value=string(compute(2, 3)))
 }
 
-window {
+app {
     main
 }

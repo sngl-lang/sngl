@@ -83,6 +83,6 @@ func testRoundTrip(t Test) {
     t.assert(hex(255) == "ff" && record(Cell{value=1}) == 1)
 }
 
-window {
+app {
     text(value="x")
 }

@@ -26,14 +26,10 @@ deny out/none/html/index.html `(?m)^  __effects0_settle` -- an instance's effect
 deny out/none/html/index.html `(?m)^  function __snglTeardown\(\) \{[^}]*__effects0` -- the page's teardown destroys the instances it holds; the effect they own is theirs to tear
 deny out/none/html/index.html `settle2` -- a settle name suffixed by the emitter is a collision, and the collision is a declaration the page should not have made
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 component Row(label string) node {
     var log list[string] = []
@@ -49,7 +45,7 @@ component App() node {
     }
 }
 
-window(title="H") {
+app(title="H") {
     App()
 }
 -- out/none/html/index.html --

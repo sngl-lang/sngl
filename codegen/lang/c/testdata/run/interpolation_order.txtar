@@ -5,7 +5,7 @@ second first (gcc did), which a program whose parts each change what the
 next reads would see.
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="stdio.h", system=true)
 

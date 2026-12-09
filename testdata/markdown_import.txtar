@@ -23,17 +23,13 @@ deny out/none/html/index.html `<span>(•|◦|▪|\d+\.)</span>` -- a list is a 
 deny out/none/html/index.html `addEventListener\("change"` -- a task item's checkbox is disabled: a document describes state rather than holding it
 deny * `<span class="sngl-tok-plain"><span></span></span>` -- a line break and the indentation after it are a code sample's text, not the pretty-printer's whitespace
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import doc "md:./guide.md"
 
-output {
-    none {
-        html
-    }
-}
-
-ui.window #home(title="guide") {
+ui.app(title="guide") {
     ui.scroll {
         doc.document
     }

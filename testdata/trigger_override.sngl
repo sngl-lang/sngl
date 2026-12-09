@@ -57,6 +57,6 @@ func testAGenericComponentsTriggerTakesItsType(t test.Test, c main) {
     t.assert(c.words.length() == 1 && c.words[0] == "b")
 }
 
-ui.window {
+ui.app {
     main
 }

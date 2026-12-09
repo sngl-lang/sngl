@@ -11,6 +11,6 @@ component main sngl.node {
     sngl.text(value="hi")
 }
 
-sngl.window {
+sngl.app {
     main
 }

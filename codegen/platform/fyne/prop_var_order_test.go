@@ -12,7 +12,7 @@ component greeter(name = "") node {
     text(value=greeting)
 }
 
-window {
+app {
     var names list[string] = ["ann", "bob"]
     for var n = names {
         greeter(name=n)

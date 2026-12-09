@@ -29,7 +29,7 @@ component main node {
     text(value=good)
 }
 
-window {
+app {
     main
 }
 -- lib/index.ts --

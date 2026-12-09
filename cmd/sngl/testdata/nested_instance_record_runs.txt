@@ -13,16 +13,16 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
@@ -61,7 +61,7 @@ component shelf ui.node {
     }
 }
 
-ui.window {
+ui.app {
     shelf()
 }
 
@@ -84,7 +84,7 @@ sha256:5e0beb8fe962a1d695a9c21f7e56155a
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shelf/1 --
-sha256:c80ee97c57e70aeb87edd694d8049336
+sha256:2a76e50499129453847af8c60edff05e
 {
   "results": [
     {
@@ -104,7 +104,7 @@ sha256:8a59bb7cde147a9f9aab83f466b51b72
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:349f062008e2cc9c3966974ac32a5172
+sha256:e25407e8f82a3dca83104bd757ad09f1
 {
   "results": [
     {

@@ -98,6 +98,6 @@ component main node {
     text #out(value=log.format(","))
 }
 
-window {
+app {
     main
 }

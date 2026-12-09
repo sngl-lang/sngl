@@ -6,7 +6,7 @@
 # Written that way, it is the ordinary tree error: a window's rest slot accepts
 # `node` and a window is a member of the root family.
 ! sngl generate --language=go --platform=fyne --out=out1 direct.sngl
-stderr 'direct.sngl:10:8: expected node component in window, got window'
+stderr 'direct.sngl:8:16: expected node component in window, got window'
 
 ! sngl generate --language=none --platform=html --out=out3 direct.sngl
 stderr 'expected node component in window, got window'
@@ -17,7 +17,7 @@ stderr 'expected node component in window, got window'
 # rather than where it is spliced. passWindowNesting caught it before; a window
 # is an ordinary component now, and membership is the whole of the answer.
 ! sngl generate --language=go --platform=fyne --out=out2 viacomponent.sngl
-stderr 'viacomponent.sngl:10:8: expected node component in the body of inner, got window'
+stderr 'viacomponent.sngl:6:8: expected node component in the body of inner, got window'
 
 # A component that declares a window is fine where the window itself would be,
 # which is the root of a file -- so it names the root family.
@@ -25,28 +25,23 @@ sngl generate --language=go --platform=fyne --out=out4 toplevel.sngl
 exists out4/model.go
 
 -- direct.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
 import . "sngl:ui"
 
-output {
-	go {
-		fyne
-	}
+go.main {
+    fyne.app {
+        window(title = "w") {
+        	window(title = "b") {
+        		text(value = "x")
+        	}
+        }
+    }
 }
-
-window(title = "w") {
-	window(title = "b") {
-		text(value = "x")
-	}
-}
-
 -- viacomponent.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
 import . "sngl:ui"
-
-output {
-	go {
-		fyne
-	}
-}
 
 component inner node {
 	window(title = "b") {
@@ -54,23 +49,26 @@ component inner node {
 	}
 }
 
-window(title = "w") {
-	inner()
+go.main {
+    fyne.app {
+        window(title = "w") {
+        	inner()
+        }
+    }
 }
-
 -- toplevel.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
 import . "sngl:ui"
 
-output {
-	go {
-		fyne
-	}
-}
-
-component inner root {
+component inner surface {
 	window(title = "b") {
 		text(value = "x")
 	}
 }
 
-inner()
+go.main {
+    fyne.app {
+        inner()
+    }
+}

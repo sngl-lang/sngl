@@ -9,16 +9,16 @@ stdout '5 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '5 tests, 0 failures'
 
 -- app.sngl --
@@ -177,7 +177,7 @@ func testATestCallsAMethod(t Test, c box) {
     t.assert(c.st.items.length() == 1)
 }
 
-ui.window {
+ui.app {
     box
 }
 -- testrun/android/kotlin/app.sngl/box/1 --
@@ -207,7 +207,7 @@ sha256:d7434f0541e4fc4ba1477ac1d4d44fd1
   ]
 }
 -- testrun/bubbletea/go/app.sngl/box/1 --
-sha256:cdf2a2dccb67bde45d40a69fdf73f8f6
+sha256:a94e55fc00ae0c3edd602da4e2b3afe9
 {
   "results": [
     {
@@ -233,7 +233,7 @@ sha256:cdf2a2dccb67bde45d40a69fdf73f8f6
   ]
 }
 -- testrun/fyne/go/app.sngl/box/1 --
-sha256:bbab6df37e7d2b33fcdde65b91b4ee8e
+sha256:240c09c645d9503447d16883241b3768
 {
   "results": [
     {
@@ -259,7 +259,7 @@ sha256:bbab6df37e7d2b33fcdde65b91b4ee8e
   ]
 }
 -- testrun/gtk4/go/app.sngl/box/1 --
-sha256:7cedbae27136d93e5f174323179b5fad
+sha256:20e7c248d4a1568cdb91f5a934574d01
 {
   "results": [
     {
@@ -285,7 +285,7 @@ sha256:7cedbae27136d93e5f174323179b5fad
   ]
 }
 -- testrun/html/none/app.sngl/box/1 --
-sha256:027ad1961e2bf7921f52e4af8f1f0794
+sha256:269bad77b893fbddb8d6a0e0d4403a25
 {
   "results": [
     {

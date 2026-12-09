@@ -35,6 +35,6 @@ component main node {
     text(value="{at}")
 }
 
-window {
+app {
     main
 }

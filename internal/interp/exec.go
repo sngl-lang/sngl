@@ -293,7 +293,7 @@ func (env *Env) exec(s ir.Stmt) error {
 	case *ir.ErrorBoundary:
 		return nil
 	case *ir.ContextProvider:
-		restore, err := env.pushContext(n.Ref, n.Value)
+		restore, err := env.pushContext(n.Ref.Raw, n.Value)
 		defer restore()
 		if err != nil {
 			return err
@@ -350,18 +350,18 @@ func (env *Env) execAssign(s *ir.Assign) error {
 	val = copyOf(val, s.Value.ExprType())
 	switch target := s.Target.(type) {
 	case *ir.Ident:
-		owner := env.findVarOwner(target.Sym)
+		owner := env.findVarOwner(target.Sym.Raw)
 		if owner == nil {
 			return fmt.Errorf("cannot assign to undefined variable %q", target.Name)
 		}
-		nv, err := ApplyOp(s.Op, owner.vals[target.Sym], val, target.ExprType())
+		nv, err := ApplyOp(s.Op, owner.vals[target.Sym.Raw], val, target.ExprType())
 		if err != nil {
 			return err
 		}
-		owner.vals[target.Sym] = nv
-		owner.noteAssigned(target.Sym)
+		owner.vals[target.Sym.Raw] = nv
+		owner.noteAssigned(target.Sym.Raw)
 		env.noteWrite(target, writeReplace, 0, nil)
-		return owner.writeBound(target.Sym, nv)
+		return owner.writeBound(target.Sym.Raw, nv)
 	case *ir.Select:
 		obj, err := env.selectTarget(target.Operand)
 		if err != nil {
@@ -457,18 +457,18 @@ func (env *Env) execAssign(s *ir.Assign) error {
 func (env *Env) execToggle(s *ir.Toggle) error {
 	switch target := s.Target.(type) {
 	case *ir.Ident:
-		owner := env.findVarOwner(target.Sym)
+		owner := env.findVarOwner(target.Sym.Raw)
 		if owner == nil {
 			return fmt.Errorf("cannot toggle undefined variable %q", target.Name)
 		}
-		b, ok := owner.vals[target.Sym].(bool)
+		b, ok := owner.vals[target.Sym.Raw].(bool)
 		if !ok {
 			return fmt.Errorf("cannot toggle non-bool variable %q", target.Name)
 		}
-		owner.vals[target.Sym] = !b
-		owner.noteAssigned(target.Sym)
+		owner.vals[target.Sym.Raw] = !b
+		owner.noteAssigned(target.Sym.Raw)
 		env.noteWrite(target, writeReplace, 0, nil)
-		return owner.writeBound(target.Sym, !b)
+		return owner.writeBound(target.Sym.Raw, !b)
 	case *ir.Select:
 		obj, err := env.selectTarget(target.Operand)
 		if err != nil {
@@ -803,7 +803,7 @@ func (env *Env) writeBound(sym ir.Symbol, val any) error {
 		}
 		tmp := &ir.Param{Name: "__bound"}
 		env.parent.Set(tmp, val)
-		err := env.parent.execAssign(&ir.Assign{Target: b.Target, Op: ast.AssignSet, Value: &ir.Ident{Name: tmp.Name, Sym: tmp}})
+		err := env.parent.execAssign(&ir.Assign{Target: b.Target, Op: ast.AssignSet, Value: &ir.Ident{Name: tmp.Name, Sym: ir.SymRef(tmp)}})
 		delete(env.parent.vals, tmp)
 		// The scope the node was mounted from may be a loop iteration's copy
 		// of the caller's, which the write landed in. A handler's emit
@@ -854,11 +854,11 @@ func readThroughHandle(m map[string]any, field string) (any, bool, error) {
 // else stays the handle's.
 func writeThroughHandle(m map[string]any, field string, val any) error {
 	inst, _ := m["__inst"].(*ir.NodeInst)
-	if inst == nil || inst.Component == nil {
+	if inst == nil || inst.Component.Raw == nil {
 		return nil
 	}
 	var prop *ir.Prop
-	for _, p := range inst.Component.Props {
+	for _, p := range inst.Component.Raw.Props {
 		if p.Name == field && p.Bidirectional {
 			prop = p
 		}
@@ -873,7 +873,7 @@ func writeThroughHandle(m map[string]any, field string, val any) error {
 		}
 		tmp := &ir.Param{Name: "__bound"}
 		owner.Set(tmp, val)
-		err := owner.execAssign(&ir.Assign{Target: t, Op: ast.AssignSet, Value: &ir.Ident{Name: tmp.Name, Sym: tmp}})
+		err := owner.execAssign(&ir.Assign{Target: t, Op: ast.AssignSet, Value: &ir.Ident{Name: tmp.Name, Sym: ir.SymRef(tmp)}})
 		delete(owner.vals, tmp)
 		return err
 	}

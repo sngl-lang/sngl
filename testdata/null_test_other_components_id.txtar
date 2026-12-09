@@ -4,18 +4,11 @@ that raises: only the node the test names is the test's. The other
 component's instance stays spliced, so its raise resolves to the boundary
 around it.
 
+targets fyne html
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        fyne
-    }
-    none {
-        html
-    }
-}
 
 component thrower(label string) node {
     func check() {
@@ -56,7 +49,7 @@ func testMain(t Test, c main) {
     t.assert(c.problem == "none")
 }
 
-window {
+app {
     main
 }
 -- out/go/fyne/model.go --

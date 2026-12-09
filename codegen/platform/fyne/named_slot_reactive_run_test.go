@@ -22,7 +22,7 @@ component q(body option[component]) node {
     }
 }
 
-window {
+app {
     q {
         component body {
             text(value="SUPPLIED")
@@ -46,7 +46,7 @@ component q(ready option[component(int)]) node {
     }
 }
 
-window {
+app {
     q {
         component ready(v) {
             text(value="N=" + string(v))

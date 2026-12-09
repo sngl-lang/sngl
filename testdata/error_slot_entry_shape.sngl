@@ -18,6 +18,6 @@ component chooser(options list[string], options ...component pick) ui.node { // 
     ui.text(value="x")
 }
 
-ui.window {
+ui.app {
     ui.text(value="a")
 }

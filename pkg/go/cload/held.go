@@ -13,7 +13,7 @@ import (
 // object.
 const heldBase = 1 << 16
 
-// Hold registers v, a value C holds (sngl:x/c's held), and is the pointer C
+// Hold registers v, a value C holds (sngl:language/c's held), and is the pointer C
 // is handed for it: cbind's index, offset by heldBase. It is no address, and
 // C does nothing with it but hand it back, to Held or to the function
 // Release answers.

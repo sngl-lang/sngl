@@ -1,42 +1,40 @@
-# A platform's `out` names the directory its files go to, under --out, so one
-# program can generate two Go targets without the second's model.go replacing
-# the first's.
+# Two Go artifacts each write a model.go, so one program generates both only
+# into a directory apiece: `--target` names the artifact and `--out` where it
+# goes.
 
-sngl generate --out=gen app.sngl
+sngl generate --target tui --out=gen/tui app.sngl
 stdout 'gen/tui/model.go'
+sngl generate --target gui --out=gen/gui app.sngl
 stdout 'gen/gui/model.go'
-grep '^package tui$' gen/tui/model.go
-grep '^package gui$' gen/gui/model.go
+grep 'charm' gen/tui/model.go
+grep 'fyne.io' gen/gui/model.go
 
-# Without it, both would write the same file: that is an error, not a silent
-# overwrite.
-! sngl generate --out=same same.sngl
-stderr 'fyne/go writes model.go to same, as bubbletea/go does; give one an out='
+# Generated together they would write the same file: that is an error, not a
+# silent overwrite.
+! sngl generate --out=same app.sngl
+stderr 'fyne/go writes model.go to same, as bubbletea/go does; generate each with --target and an --out of its own'
 ! exists same/model.go
 
 -- app.sngl --
+import bubbletea "sngl:platform/bubbletea"
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
 import ui "sngl:ui"
 
-output {
-    go {
-        bubbletea(package="tui", out="tui")
-        fyne(package="gui", out="gui")
+go.main #tui {
+    bubbletea.program {
+        app()
     }
 }
 
-ui.window #app(title="Hi") {
-    ui.text(value="hi")
-}
--- same.sngl --
-import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea(package="tui")
-        fyne(package="gui")
+go.main #gui {
+    fyne.app {
+        app()
     }
 }
 
-ui.window #app(title="Hi") {
-    ui.text(value="hi")
+component app ui.surface {
+    ui.window(title="Hi") {
+        ui.text(value="hi")
+    }
 }

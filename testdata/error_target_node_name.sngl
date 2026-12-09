@@ -11,6 +11,6 @@ component platform() build.platform // ERROR(check) "component platform is a bui
 #[gen.name("widget")] // ERROR(check) "component widget: #[gen.name] names a build target, and belongs on a build-target node"
 component widget() ui.node {}
 
-ui.window {
+ui.app {
     widget()
 }

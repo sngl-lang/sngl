@@ -1,8 +1,6 @@
 package optimize
 
 import (
-	"fmt"
-
 	"duckfam.us/sngl/ir"
 )
 
@@ -50,7 +48,7 @@ func expandForStmt(fs *ir.For, ctx *evalCtx) []ir.Stmt {
 		return []ir.Stmt{}
 	}
 
-	keyVar, valueVar := loopVars(fs)
+	keyVar, valueVar := loopVars(ctx.pkg, fs)
 	result := make([]ir.Stmt, 0, len(items))
 	for i, item := range items {
 		childCtx := bindLoopVars(fs, ctx, keyVar, valueVar, i, item)
@@ -68,13 +66,13 @@ func expandForStmt(fs *ir.For, ctx *evalCtx) []ir.Stmt {
 // loopVars is the symbols a loop binds. The checker records them on the loop;
 // a loop built without them is searched for, which misses a variable read only
 // in a handler.
-func loopVars(fs *ir.For) (key, value *ir.LoopVar) {
+func loopVars(pkg *ir.Package, fs *ir.For) (key, value *ir.LoopVar) {
 	key, value = fs.KeySym, fs.ValueSym
 	if key == nil {
-		key = findLoopVar(fs, fs.Key)
+		key = findLoopVar(pkg, fs, fs.Key)
 	}
 	if value == nil {
-		value = findLoopVar(fs, fs.Value)
+		value = findLoopVar(pkg, fs, fs.Value)
 	}
 	return key, value
 }
@@ -82,81 +80,18 @@ func loopVars(fs *ir.For) (key, value *ir.LoopVar) {
 // findLoopVar searches the for-loop's body for a LoopVar with the given name.
 // The checker creates LoopVar symbols and references them from Ident nodes
 // inside the for body.
-func findLoopVar(fs *ir.For, name string) *ir.LoopVar {
+func findLoopVar(pkg *ir.Package, fs *ir.For, name string) *ir.LoopVar {
 	if name == "" {
 		return nil
 	}
 	var found *ir.LoopVar
 	_ = ir.WalkExprs(fs.Body, func(e ir.Expr) error {
 		if id, ok := e.(*ir.Ident); ok {
-			if lv, ok := id.Sym.(*ir.LoopVar); ok && lv.Name == name {
+			if lv, ok := id.Sym.In(pkg).(*ir.LoopVar); ok && lv.Name == name {
 				found = lv
 			}
 		}
 		return nil
 	})
 	return found
-}
-
-func walkAllExprs(e ir.Expr, visit func(ir.Expr)) {
-	if e == nil {
-		return
-	}
-	visit(e)
-	switch x := e.(type) {
-	case *ir.Binary:
-		walkAllExprs(x.Left, visit)
-		walkAllExprs(x.Right, visit)
-	case *ir.Unary:
-		walkAllExprs(x.Operand, visit)
-	case *ir.Ternary:
-		walkAllExprs(x.Cond, visit)
-		walkAllExprs(x.Then, visit)
-		walkAllExprs(x.Else, visit)
-	case *ir.MatchExpr:
-		walkAllExprs(x.Subject, visit)
-		for _, arm := range x.Arms {
-			for _, p := range arm.Patterns {
-				walkAllExprs(p, visit)
-			}
-			walkAllExprs(arm.Value, visit)
-		}
-	case *ir.Call:
-		walkAllExprs(x.Receiver, visit)
-		for _, a := range x.Args {
-			walkAllExprs(a.Value, visit)
-		}
-	case *ir.Conversion:
-		walkAllExprs(x.Operand, visit)
-	case *ir.CConvert:
-		walkAllExprs(x.Operand, visit)
-	case *ir.Select:
-		walkAllExprs(x.Operand, visit)
-	case *ir.Index:
-		walkAllExprs(x.Operand, visit)
-		walkAllExprs(x.Idx, visit)
-	case *ir.ListLit:
-		for _, el := range x.Elems {
-			walkAllExprs(el, visit)
-		}
-	case *ir.StructLit:
-		for _, f := range x.Fields {
-			walkAllExprs(f.Value, visit)
-		}
-	case *ir.MapLitIR:
-		for _, kv := range x.Entries {
-			walkAllExprs(kv.Key, visit)
-			walkAllExprs(kv.Value, visit)
-		}
-	case *ir.Spread:
-		walkAllExprs(x.Operand, visit)
-	case *ir.Lambda, *ir.Closure:
-		// Lambda/closure bodies are opaque to this walker; for-loop
-		// expansion only inspects expressions at the lexical scope of
-		// the for body, not inside nested lambda bodies.
-	case *ir.Literal, *ir.Ident, *ir.ContextRead, *ir.SlotEmpty:
-		// No subexpressions.
-	default:
-		panic(fmt.Sprintf("walkAllExprs: unhandled expr %T", x))
-	}
 }

@@ -12,6 +12,6 @@ component main node {
     const label = "hi"
 }
 
-window {
+app {
     main
 }

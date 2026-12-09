@@ -10,14 +10,10 @@ touch press fires, and stands in until html synthesizes the gesture.
 deny out/none/html/index.html `addEventListener\("scrollEnd"` -- the DOM event type is scrollend, so a listener under the SNGL spelling never fires
 deny out/none/html/index.html `addEventListener\("longPress"` -- no DOM event is named longPress; contextmenu is what the gesture registers as
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 component main node {
     var n = 0
@@ -27,7 +23,7 @@ component main node {
     button(text="hit", @longPress { n = 0 }, @click { n = n + 1 })
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

@@ -44,7 +44,7 @@ component Gauge(:level int, @change(level int)) node {
     ) {}
 }
 
-window {
+app {
     vbox {
         Gauge(:level=reading)
     }
@@ -114,7 +114,7 @@ func generateFyneGo(t *testing.T, src string) string {
 	if lang == nil {
 		t.Fatal("go lang not registered")
 	}
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "fyne", "go")
 	if err := lower.Lower(pkg, codegen.CapsOrNone(lang.LanguageIdentifier(), g.PlatformIdentifier()), lower.Options{Platform: "fyne", Language: "go"}); err != nil {
 		t.Fatalf("lower: %v", err)
 	}
@@ -135,7 +135,7 @@ func TestFynePrimitiveWithoutASpecIsAnError(t *testing.T) {
 import . "sngl:ui"
 import "sngl:platform/fyne"
 
-window {
+app {
     vbox {
         fyne.Widget(text="no spec") {}
     }
@@ -144,7 +144,7 @@ window {
 	pkg := checkForFyne(t, src)
 	g := &Generator{}
 	lang := codegen.LookupLang("go")
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "fyne", "go")
 	if err := lower.Lower(pkg, codegen.CapsOrNone(lang.LanguageIdentifier(), g.PlatformIdentifier()), lower.Options{Platform: "fyne", Language: "go"}); err != nil {
 		t.Fatalf("lower: %v", err)
 	}
@@ -184,7 +184,7 @@ component Gauge(:level int, @change(level int)) node {
     ) {}
 }
 
-window {
+app {
     vbox {
         Gauge(:level=reading, @change {})
     }
@@ -305,7 +305,7 @@ func generateFyneGoErr(t *testing.T, src string) (string, error) {
 	if lang == nil {
 		t.Fatal("go lang not registered")
 	}
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "fyne", "go")
 	if err := lower.Lower(pkg, codegen.CapsOrNone(lang.LanguageIdentifier(), g.PlatformIdentifier()), lower.Options{Platform: "fyne", Language: "go"}); err != nil {
 		t.Fatalf("lower: %v", err)
 	}

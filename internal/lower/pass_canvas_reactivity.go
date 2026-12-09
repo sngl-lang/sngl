@@ -25,9 +25,9 @@ func lowerCanvasReactivity(pkg *ir.Package, _ Features, _ Options) error {
 	pkgVars := mutableVars(pkg.Vars)
 	for _, comp := range pkg.Components {
 		stateVars := mergeVarSets(pkgVars, mutableVars(comp.Vars))
-		injectCanvasRedraws(comp.Stmts, comp.Vars, stateVars, &comp.Funcs)
+		injectCanvasRedraws(pkg, comp.Stmts, comp.Vars, stateVars, &comp.Funcs)
 	}
-	injectCanvasRedraws(pkg.Body, nil, pkgVars, &pkg.Funcs)
+	injectCanvasRedraws(pkg, pkg.Body, nil, pkgVars, &pkg.Funcs)
 	return nil
 }
 
@@ -58,9 +58,9 @@ func mergeVarSets(a, b map[*ir.Var]bool) map[*ir.Var]bool {
 // injectCanvasRedraws walks the visual tree rooted at stmts, finds canvas
 // NodeInsts (CanvasDraw != nil), and for each one appends a CanvasRedrawStmt
 // to every handler that mutates a var the draw func reads.
-func injectCanvasRedraws(stmts []ir.Stmt, vars []*ir.Var, stateVars map[*ir.Var]bool, funcs *[]*ir.Func) {
+func injectCanvasRedraws(pkg *ir.Package, stmts []ir.Stmt, vars []*ir.Var, stateVars map[*ir.Var]bool, funcs *[]*ir.Func) {
 	var canvases []canvasEntry
-	collectCanvases(stmts, stateVars, &canvases)
+	collectCanvases(pkg, stmts, stateVars, &canvases)
 	// A canvas under a branch or a loop is in its render slot's function by
 	// now, flattened there by passReactivity, and a write anywhere in the
 	// owner changes what it draws as much as one a plain child's does. Only
@@ -70,7 +70,7 @@ func injectCanvasRedraws(stmts []ir.Stmt, vars []*ir.Var, stateVars map[*ir.Var]
 	if funcs != nil {
 		for _, fn := range *funcs {
 			if fn != nil {
-				collectCanvases(fn.Block, stateVars, &canvases)
+				collectCanvases(pkg, fn.Block, stateVars, &canvases)
 			}
 		}
 	}
@@ -80,14 +80,14 @@ func injectCanvasRedraws(stmts []ir.Stmt, vars []*ir.Var, stateVars map[*ir.Var]
 	}
 
 	// Handlers on NodeInsts in the visual tree (e.g. button @click).
-	injectIntoNodeHandlers(stmts, stateVars, canvases)
+	injectIntoNodeHandlers(pkg, stmts, stateVars, canvases)
 
 	// The owner's own funcs, which by now include the bodies passEffect
 	// synthesized. An effect's `@mount` and a timer's `@tick` are not node
 	// handlers and reach none of the walks above, so a canvas driven by one
 	// was redrawn by nobody -- the state advanced and the drawing held still.
 	if funcs != nil {
-		injectIntoFuncs(*funcs, stateVars, canvases)
+		injectIntoFuncs(pkg, *funcs, stateVars, canvases)
 	}
 }
 
@@ -98,34 +98,34 @@ type canvasEntry struct {
 
 // collectCanvases walks stmts recursively and appends each canvas NodeInst
 // with its reactive dep set to out.
-func collectCanvases(stmts []ir.Stmt, stateVars map[*ir.Var]bool, out *[]canvasEntry) {
+func collectCanvases(pkg *ir.Package, stmts []ir.Stmt, stateVars map[*ir.Var]bool, out *[]canvasEntry) {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
 			if ir.IsShapeContainer(n) {
-				deps := canvasStateVars(n, stateVars)
+				deps := canvasStateVars(pkg, n, stateVars)
 				if len(deps) > 0 {
 					*out = append(*out, canvasEntry{canvas: n, deps: deps})
 				}
 				continue
 			}
-			collectCanvases(n.Children, stateVars, out)
+			collectCanvases(pkg, n.Children, stateVars, out)
 		// A canvas is as likely to be one arm of a target test or an entry in
 		// a list as it is to be a plain child.
 		case *ir.If, *ir.For, *ir.Match:
 			for _, b := range ir.TransparentBlocks(n) {
-				collectCanvases(*b, stateVars, out)
+				collectCanvases(pkg, *b, stateVars, out)
 			}
 		// And under a wrapper, which every window's content is: each
 		// override puts it in the boundary its @error is.
 		case *ir.ErrorBoundary:
-			collectCanvases(n.Children, stateVars, out)
-			collectCanvases(n.Failed, stateVars, out)
+			collectCanvases(pkg, n.Children, stateVars, out)
+			collectCanvases(pkg, n.Failed, stateVars, out)
 		case *ir.ContextProvider:
-			collectCanvases(n.Children, stateVars, out)
+			collectCanvases(pkg, n.Children, stateVars, out)
 		case *ir.LocalVar:
-			if paintsThrough(n.CanvasNode) {
-				if deps := canvasStateVars(n.CanvasNode, stateVars); len(deps) > 0 {
+			if paintsThrough(pkg, n.CanvasNode) {
+				if deps := canvasStateVars(pkg, n.CanvasNode, stateVars); len(deps) > 0 {
 					*out = append(*out, canvasEntry{canvas: n.CanvasNode, deps: deps})
 				}
 			}
@@ -141,7 +141,7 @@ func collectCanvases(stmts []ir.Stmt, stateVars map[*ir.Var]bool, out *[]canvasE
 // body as well as the call site's own props: a shape a program declares may
 // read the component's state directly, and a walk of the call sites alone sees
 // only what was passed in.
-func canvasStateVars(canvas *ir.NodeInst, stateVars map[*ir.Var]bool) map[*ir.Var]bool {
+func canvasStateVars(pkg *ir.Package, canvas *ir.NodeInst, stateVars map[*ir.Var]bool) map[*ir.Var]bool {
 	out := make(map[*ir.Var]bool)
 	seen := map[*ir.Component]bool{}
 	var walk func(stmts []ir.Stmt)
@@ -150,7 +150,7 @@ func canvasStateVars(canvas *ir.NodeInst, stateVars map[*ir.Var]bool) map[*ir.Va
 			switch n := s.(type) {
 			case *ir.NodeInst:
 				for _, p := range n.Props {
-					gatherStateVarRefs(p.Value, stateVars, out)
+					gatherStateVarRefs(pkg, p.Value, stateVars, out)
 				}
 				for _, h := range n.Handlers {
 					if h.Func != nil {
@@ -159,9 +159,9 @@ func canvasStateVars(canvas *ir.NodeInst, stateVars map[*ir.Var]bool) map[*ir.Va
 				}
 				// Once per declaration: a shape drawn twenty times reads the
 				// same names, and a shape that renders itself would not stop.
-				if n.Component != nil && len(n.Component.Stmts) > 0 && !seen[n.Component] {
-					seen[n.Component] = true
-					walk(n.Component.Stmts)
+				if n.Component.In(pkg) != nil && len(n.Component.In(pkg).Stmts) > 0 && !seen[n.Component.In(pkg)] {
+					seen[n.Component.In(pkg)] = true
+					walk(n.Component.In(pkg).Stmts)
 				}
 				walk(n.Children)
 			case *ir.CallStmt:
@@ -169,22 +169,22 @@ func canvasStateVars(canvas *ir.NodeInst, stateVars map[*ir.Var]bool) map[*ir.Va
 					continue
 				}
 				for _, arg := range n.Call.Args {
-					gatherStateVarRefs(arg.Value, stateVars, out)
+					gatherStateVarRefs(pkg, arg.Value, stateVars, out)
 				}
 			case *ir.If:
-				gatherStateVarRefs(n.Cond, stateVars, out)
+				gatherStateVarRefs(pkg, n.Cond, stateVars, out)
 				walk(n.Body)
 				walk(n.Else)
 			case *ir.Match:
-				gatherStateVarRefs(n.Subject, stateVars, out)
+				gatherStateVarRefs(pkg, n.Subject, stateVars, out)
 				for _, arm := range n.Arms {
 					for _, p := range arm.Patterns {
-						gatherStateVarRefs(p, stateVars, out)
+						gatherStateVarRefs(pkg, p, stateVars, out)
 					}
 					walk(arm.Body)
 				}
 			case *ir.For:
-				gatherStateVarRefs(n.Iter, stateVars, out)
+				gatherStateVarRefs(pkg, n.Iter, stateVars, out)
 				walk(n.Body)
 				walk(n.Else)
 			case *ir.ErrorBoundary:
@@ -204,52 +204,52 @@ func canvasStateVars(canvas *ir.NodeInst, stateVars map[*ir.Var]bool) map[*ir.Va
 
 // gatherStateVarRefs walks an expression and adds any Ident that resolves to
 // a known state var to out.
-func gatherStateVarRefs(e ir.Expr, stateVars map[*ir.Var]bool, out map[*ir.Var]bool) {
+func gatherStateVarRefs(pkg *ir.Package, e ir.Expr, stateVars map[*ir.Var]bool, out map[*ir.Var]bool) {
 	if e == nil {
 		return
 	}
 	switch x := e.(type) {
 	case *ir.Ident:
-		if v, ok := x.Sym.(*ir.Var); ok && stateVars[v] {
+		if v, ok := x.Sym.In(pkg).(*ir.Var); ok && stateVars[v] {
 			out[v] = true
 		}
 	case *ir.Binary:
-		gatherStateVarRefs(x.Left, stateVars, out)
-		gatherStateVarRefs(x.Right, stateVars, out)
+		gatherStateVarRefs(pkg, x.Left, stateVars, out)
+		gatherStateVarRefs(pkg, x.Right, stateVars, out)
 	case *ir.Unary:
-		gatherStateVarRefs(x.Operand, stateVars, out)
+		gatherStateVarRefs(pkg, x.Operand, stateVars, out)
 	case *ir.Ternary:
-		gatherStateVarRefs(x.Cond, stateVars, out)
-		gatherStateVarRefs(x.Then, stateVars, out)
-		gatherStateVarRefs(x.Else, stateVars, out)
+		gatherStateVarRefs(pkg, x.Cond, stateVars, out)
+		gatherStateVarRefs(pkg, x.Then, stateVars, out)
+		gatherStateVarRefs(pkg, x.Else, stateVars, out)
 	case *ir.MatchExpr:
-		gatherStateVarRefs(x.Subject, stateVars, out)
+		gatherStateVarRefs(pkg, x.Subject, stateVars, out)
 		for _, arm := range x.Arms {
 			for _, p := range arm.Patterns {
-				gatherStateVarRefs(p, stateVars, out)
+				gatherStateVarRefs(pkg, p, stateVars, out)
 			}
-			gatherStateVarRefs(arm.Value, stateVars, out)
+			gatherStateVarRefs(pkg, arm.Value, stateVars, out)
 		}
 	case *ir.Conversion:
-		gatherStateVarRefs(x.Operand, stateVars, out)
+		gatherStateVarRefs(pkg, x.Operand, stateVars, out)
 	case *ir.CConvert:
-		gatherStateVarRefs(x.Operand, stateVars, out)
+		gatherStateVarRefs(pkg, x.Operand, stateVars, out)
 	case *ir.Select:
-		gatherStateVarRefs(x.Operand, stateVars, out)
+		gatherStateVarRefs(pkg, x.Operand, stateVars, out)
 	case *ir.Index:
-		gatherStateVarRefs(x.Operand, stateVars, out)
-		gatherStateVarRefs(x.Idx, stateVars, out)
+		gatherStateVarRefs(pkg, x.Operand, stateVars, out)
+		gatherStateVarRefs(pkg, x.Idx, stateVars, out)
 	case *ir.Call:
 		if x.Receiver != nil {
-			gatherStateVarRefs(x.Receiver, stateVars, out)
+			gatherStateVarRefs(pkg, x.Receiver, stateVars, out)
 		}
 		for _, a := range x.Args {
-			gatherStateVarRefs(a.Value, stateVars, out)
+			gatherStateVarRefs(pkg, a.Value, stateVars, out)
 		}
 		// Follow computed func reads transitively (e.g. circleStyle() that
 		// reads a state var indirectly).
-		if x.Func != nil {
-			for _, v := range x.Func.Reads {
+		if x.Func.In(pkg) != nil {
+			for _, v := range x.Func.In(pkg).Reads {
 				if stateVars[v] {
 					out[v] = true
 				}
@@ -257,20 +257,20 @@ func gatherStateVarRefs(e ir.Expr, stateVars map[*ir.Var]bool, out map[*ir.Var]b
 		}
 	case *ir.StructLit:
 		for _, f := range x.Fields {
-			gatherStateVarRefs(f.Value, stateVars, out)
+			gatherStateVarRefs(pkg, f.Value, stateVars, out)
 		}
 	case *ir.ListLit:
 		for _, el := range x.Elems {
-			gatherStateVarRefs(el, stateVars, out)
+			gatherStateVarRefs(pkg, el, stateVars, out)
 		}
 	case *ir.Spread:
-		gatherStateVarRefs(x.Operand, stateVars, out)
+		gatherStateVarRefs(pkg, x.Operand, stateVars, out)
 	}
 }
 
 // handlerMutatedVars returns the state vars written by a handler func.
 // Uses Func.Writes when set (checker-populated); otherwise walks the block.
-func handlerMutatedVars(fn *ir.Func, stateVars map[*ir.Var]bool) map[*ir.Var]bool {
+func handlerMutatedVars(pkg *ir.Package, fn *ir.Func, stateVars map[*ir.Var]bool) map[*ir.Var]bool {
 	out := make(map[*ir.Var]bool)
 	if len(fn.Writes) > 0 {
 		for _, v := range fn.Writes {
@@ -280,24 +280,24 @@ func handlerMutatedVars(fn *ir.Func, stateVars map[*ir.Var]bool) map[*ir.Var]boo
 		}
 		return out
 	}
-	gatherBlockMutations(fn.Block, stateVars, out)
+	gatherBlockMutations(pkg, fn.Block, stateVars, out)
 	return out
 }
 
 // gatherBlockMutations walks a statement list for direct Assign/Toggle writes
 // to state vars.
-func gatherBlockMutations(stmts []ir.Stmt, stateVars map[*ir.Var]bool, out map[*ir.Var]bool) {
+func gatherBlockMutations(pkg *ir.Package, stmts []ir.Stmt, stateVars map[*ir.Var]bool, out map[*ir.Var]bool) {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.Assign:
 			if id, ok := n.Target.(*ir.Ident); ok {
-				if v, ok2 := id.Sym.(*ir.Var); ok2 && stateVars[v] {
+				if v, ok2 := id.Sym.In(pkg).(*ir.Var); ok2 && stateVars[v] {
 					out[v] = true
 				}
 			}
 		case *ir.Toggle:
 			if id, ok := n.Target.(*ir.Ident); ok {
-				if v, ok2 := id.Sym.(*ir.Var); ok2 && stateVars[v] {
+				if v, ok2 := id.Sym.In(pkg).(*ir.Var); ok2 && stateVars[v] {
 					out[v] = true
 				}
 			}
@@ -307,8 +307,8 @@ func gatherBlockMutations(stmts []ir.Stmt, stateVars map[*ir.Var]bool, out map[*
 			// checker filled in Writes, so theirs is empty and the write has
 			// to be read off the callee -- `@click { press(k) }` mutates
 			// everything `press` does.
-			if n.Call != nil && n.Call.Func != nil {
-				for _, v := range n.Call.Func.Writes {
+			if n.Call != nil && n.Call.Func.In(pkg) != nil {
+				for _, v := range n.Call.Func.In(pkg).Writes {
 					if stateVars[v] {
 						out[v] = true
 					}
@@ -316,7 +316,7 @@ func gatherBlockMutations(stmts []ir.Stmt, stateVars map[*ir.Var]bool, out map[*
 			}
 		case *ir.If, *ir.For, *ir.Match:
 			for _, b := range ir.TransparentBlocks(n) {
-				gatherBlockMutations(*b, stateVars, out)
+				gatherBlockMutations(pkg, *b, stateVars, out)
 			}
 		}
 	}
@@ -327,12 +327,12 @@ func gatherBlockMutations(stmts []ir.Stmt, stateVars map[*ir.Var]bool, out map[*
 // boundary's own @error -- a window's included, which every window override
 // wraps its content in -- since a write there changes what a canvas draws as
 // much as a click does.
-func injectIntoNodeHandlers(stmts []ir.Stmt, stateVars map[*ir.Var]bool, canvases []canvasEntry) {
+func injectIntoNodeHandlers(pkg *ir.Package, stmts []ir.Stmt, stateVars map[*ir.Var]bool, canvases []canvasEntry) {
 	inject := func(fn *ir.Func) {
 		if fn == nil {
 			return
 		}
-		mutated := handlerMutatedVars(fn, stateVars)
+		mutated := handlerMutatedVars(pkg, fn, stateVars)
 		for _, e := range canvases {
 			if varsOverlap(mutated, e.deps) {
 				fn.Block = append(fn.Block, &ir.CanvasRedrawStmt{Canvas: e.canvas})
@@ -357,7 +357,7 @@ func injectIntoNodeHandlers(stmts []ir.Stmt, stateVars map[*ir.Var]bool, canvase
 			}
 		}
 		for _, b := range ir.ViewBlocks(s) {
-			injectIntoNodeHandlers(*b, stateVars, canvases)
+			injectIntoNodeHandlers(pkg, *b, stateVars, canvases)
 		}
 	}
 }
@@ -390,23 +390,23 @@ func varsOverlap(a, b map[*ir.Var]bool) bool {
 // are exactly the ones nothing credits to a caller, so they get one of their
 // own -- which is why the gate is asked once, per owner func, rather than twice
 // with different answers.
-func injectIntoFuncs(funcs []*ir.Func, stateVars map[*ir.Var]bool, canvases []canvasEntry) {
+func injectIntoFuncs(pkg *ir.Package, funcs []*ir.Func, stateVars map[*ir.Var]bool, canvases []canvasEntry) {
 	for _, fn := range funcs {
 		if fn == nil || len(fn.Writes) > 0 {
 			continue
 		}
-		redrawIfWrites(&fn.Block, stateVars, canvases)
+		redrawIfWrites(pkg, &fn.Block, stateVars, canvases)
 		for _, l := range lambdaFuncsIn(fn.Block) {
-			redrawIfWrites(&l.Block, stateVars, canvases)
+			redrawIfWrites(pkg, &l.Block, stateVars, canvases)
 		}
 	}
 }
 
 // redrawIfWrites appends one redraw per canvas whose draw reads a var block
 // writes.
-func redrawIfWrites(block *[]ir.Stmt, stateVars map[*ir.Var]bool, canvases []canvasEntry) {
+func redrawIfWrites(pkg *ir.Package, block *[]ir.Stmt, stateVars map[*ir.Var]bool, canvases []canvasEntry) {
 	mutated := map[*ir.Var]bool{}
-	gatherBlockMutations(*block, stateVars, mutated)
+	gatherBlockMutations(pkg, *block, stateVars, mutated)
 	for _, e := range canvases {
 		if varsOverlap(mutated, e.deps) {
 			*block = append(*block, &ir.CanvasRedrawStmt{Canvas: e.canvas})

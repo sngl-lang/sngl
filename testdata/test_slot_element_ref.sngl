@@ -1,10 +1,6 @@
 import . "sngl:ui"
 import . "sngl:test"
 
-output {
-    none { html }
-}
-
 // Children written bare are the caller's, wherever the callee inserts them, so
 // #body is main's ref. What the callee writes in its own body is the callee's,
 // reached through the instance's id. A population written by name is a
@@ -52,6 +48,6 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }

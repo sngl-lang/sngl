@@ -50,7 +50,7 @@ component main node {
     text(value=g)
 }
 
-window {
+app {
     main
 }
 -- lib/index.ts --

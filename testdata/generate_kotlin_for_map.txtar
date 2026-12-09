@@ -1,9 +1,10 @@
 Kotlin codegen for a for-loop over map[K, V]: the loop's two variables become
 Kotlin's own destructuring form, `for ((k, v) in scores)`.
+
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output { kotlin { android } }
 
 component main node {
     var scores map[string, int] = {alice=10, bob=20}
@@ -16,7 +17,7 @@ component main node {
     text(value=string(total))
 }
 
-window {
+app {
     main
 }
 -- out/kotlin/android/MainScreen.kt --

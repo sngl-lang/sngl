@@ -13,13 +13,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
@@ -46,7 +46,7 @@ component page ui.node {
     }
 }
 
-ui.window {
+ui.app {
     page()
 }
 
@@ -62,7 +62,7 @@ func testAChoiceAfterTheSelectIsBuiltAgain(t test.Test, c page) {
     t.assert(c.kind == "Blue")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:1632344f1bac869e387e3829657a4728
+sha256:423bf146e0bbe4e1c58dc86137936f8f
 {
   "results": [
     {
@@ -72,7 +72,7 @@ sha256:1632344f1bac869e387e3829657a4728
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:b16f5b175dc81798d4c5a83b0dbf6a1a
+sha256:cabd3bfc8371fa18a68fd0491b23b4ef
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:f5059441c926d5eef34247a2600b2e5e
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:132cd4e9266b087893fa1a95aae06dac
+sha256:5426330cf6b8fc9dfd7cdf9b4e29e770
 {
   "results": [
     {

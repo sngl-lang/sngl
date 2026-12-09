@@ -11,16 +11,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html held.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go held.sngl
+sngl test --platform=bubbletea held.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go held.sngl
+sngl test --platform=fyne held.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go held.sngl
+sngl test --platform=gtk4 held.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin held.sngl
+sngl test --platform=android held.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none handed.sngl
@@ -29,16 +29,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html handed.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go handed.sngl
+sngl test --platform=bubbletea handed.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go handed.sngl
+sngl test --platform=fyne handed.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go handed.sngl
+sngl test --platform=gtk4 handed.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin handed.sngl
+sngl test --platform=android handed.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none returned.sngl
@@ -47,16 +47,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html returned.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go returned.sngl
+sngl test --platform=bubbletea returned.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go returned.sngl
+sngl test --platform=fyne returned.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go returned.sngl
+sngl test --platform=gtk4 returned.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin returned.sngl
+sngl test --platform=android returned.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- held.sngl --
@@ -74,7 +74,7 @@ func testA(t test.Test, c page) {
     t.assert(true)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- handed.sngl --
@@ -102,7 +102,7 @@ func testB(t test.Test, c page) {
     t.wait(func() => c.v != null, 5000)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- returned.sngl --
@@ -134,7 +134,7 @@ func testE(t test.Test, c page) {
     t.wait(func() => c.v != null, 5000)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/handed.sngl/page/1 --
@@ -168,7 +168,7 @@ sha256:57d0712707d3ddc60e27c2af1cc4ff03
   ]
 }
 -- testrun/bubbletea/go/handed.sngl/page/1 --
-sha256:6fc787d6ec668981bfc1ea5367d3753d
+sha256:093bf5092ef5af11e182c8e8a44d0985
 {
   "results": [
     {
@@ -178,7 +178,7 @@ sha256:6fc787d6ec668981bfc1ea5367d3753d
   ]
 }
 -- testrun/bubbletea/go/held.sngl/page/1 --
-sha256:ceb5c04143435170d3cde109b4073994
+sha256:fee04e5c81075a6f0c205752942d18be
 {
   "results": [
     {
@@ -188,7 +188,7 @@ sha256:ceb5c04143435170d3cde109b4073994
   ]
 }
 -- testrun/bubbletea/go/returned.sngl/page/1 --
-sha256:cd30f751cd0dbe462ab74cd603205555
+sha256:5ff6d615bcd48b05c39e3dbb2bc6ea12
 {
   "results": [
     {
@@ -228,7 +228,7 @@ sha256:cbc6af91613df930b68f09049474df53
   ]
 }
 -- testrun/gtk4/go/handed.sngl/page/1 --
-sha256:c6fa827c02c1db2ca3658fcf1da79cd6
+sha256:da86d52a2fe61d27ceade7d8ab2691cf
 {
   "results": [
     {
@@ -238,7 +238,7 @@ sha256:c6fa827c02c1db2ca3658fcf1da79cd6
   ]
 }
 -- testrun/gtk4/go/held.sngl/page/1 --
-sha256:bca6f8929b05b3d184e6a17992d7fc45
+sha256:9c85bc209488c200b546013b76af38e5
 {
   "results": [
     {
@@ -248,7 +248,7 @@ sha256:bca6f8929b05b3d184e6a17992d7fc45
   ]
 }
 -- testrun/gtk4/go/returned.sngl/page/1 --
-sha256:647417a0b8d8ce853c0ffb7e020a4108
+sha256:6df94a34dc2618393c677be5fc3c151a
 {
   "results": [
     {

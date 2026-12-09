@@ -10,16 +10,16 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 -- app.sngl --
@@ -59,11 +59,11 @@ func testOneCopyAfterTheLoopRendersAgain(t Test, c main) {
     t.assert(c.log == "c=y")
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:15cf041f7a3c3fd91fffeda72cc7db93
+sha256:b8c3f79de0f8a35b23d623ec29830102
 {
   "results": [
     {
@@ -77,7 +77,7 @@ sha256:15cf041f7a3c3fd91fffeda72cc7db93
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:139bebf7d728b91d9d4b2bc2ad55816f
+sha256:3b4baf428cf5c0653a1827a19fa7f9ec
 {
   "results": [
     {
@@ -91,7 +91,7 @@ sha256:139bebf7d728b91d9d4b2bc2ad55816f
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:a677f152c601c9499e7c8384bbb92bcc
+sha256:cde5ecce29ca372a143052452bd0b5bc
 {
   "results": [
     {
@@ -105,7 +105,7 @@ sha256:a677f152c601c9499e7c8384bbb92bcc
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:5360b9fd7df82715d00743021ef52e9d
+sha256:1f3e97b09b5c697f625005a373e2efe2
 {
   "results": [
     {

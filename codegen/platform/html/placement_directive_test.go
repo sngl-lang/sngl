@@ -22,8 +22,7 @@ func TestHtmlDirectiveSurvivesWithPlatformActive(t *testing.T) {
 	src := `
 import . "sngl:ui"
 import "sngl:platform/html"
-output { js { html } }
-window {
+app {
     var n = 0
     text(value="x {html.frontend(n)}")
     html.div { text(value="raw element still works") }
@@ -46,7 +45,7 @@ window {
 		}
 	}
 	caps := codegen.CapsOrNone(lang.LanguageIdentifier(), gen.PlatformIdentifier())
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, gen.PlatformIdentifier(), lang.LanguageIdentifier())
 	if err := optimize.Optimize(pkg, &optimize.Config{
 		Platform: gen.PlatformIdentifier(),
 		Language: lang.LanguageIdentifier(),
@@ -58,7 +57,7 @@ window {
 	}
 	found := false
 	ir.WalkExprs(pkg, func(e ir.Expr) error {
-		if c, ok := e.(*ir.Call); ok && c.Func != nil && c.Func.Intrinsic == "html.frontend" {
+		if c, ok := e.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == "html.frontend" {
 			found = true
 			return ir.SkipAll
 		}

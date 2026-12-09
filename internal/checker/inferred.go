@@ -93,7 +93,7 @@ func (c *checker) unboundTypeParam(t *ir.Type) string {
 		if declared, isParam := sym.(*ir.TypeParamSym); ok && isParam {
 			// A type built with no reference to its parameter is matched by
 			// name, the only thing it carries.
-			if p.Decl == nil || p.Decl == ir.Symbol(declared) {
+			if p.Decl.In(c.pkg) == nil || p.Decl.In(c.pkg) == ir.Symbol(declared) {
 				return true
 			}
 		}
@@ -132,7 +132,7 @@ func walkTypeParts(t *ir.Type, visit func(*ir.Type) bool) {
 			}
 		}
 		// An anonymous struct is its fields; a declared one was annotated.
-		if sd, ok := t.Decl.(*ir.StructDef); ok && sd.Anon && !seen[sd] {
+		if sd, ok := t.Decl.Raw.(*ir.StructDef); ok && sd.Anon && !seen[sd] {
 			seen[sd] = true
 			for _, f := range sd.Fields {
 				if !walk(f.Type) {

@@ -20,8 +20,6 @@ exists app.sngl.snapshots/plain.png
 import test "sngl:test"
 import ui "sngl:ui"
 
-output { go { fyne } }
-
 component plain ui.node {
     ui.hbox(style={gap=8px, alignItems=start}) {
         ui.text(value="Grass")
@@ -76,7 +74,7 @@ func testFlips(t test.Test, c flips) {
     t.snapshot("after")
 }
 
-ui.window {
+ui.app {
     badged
 }
 -- testrun/fyne/go/app.sngl/badged/1 --
@@ -106,7 +104,7 @@ sha256:202d32dc67bae69c2cf27425e140d2e4
   }
 }
 -- testrun/fyne/go/app.sngl/flips/1 --
-sha256:ba50cffb496ab3cdaeb79afbb4017f84
+sha256:7b380e56808eedb2efa889433dfea603
 {
   "results": [
     {

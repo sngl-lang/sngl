@@ -17,13 +17,13 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none unbound.sngl
@@ -32,13 +32,13 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html unbound.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go unbound.sngl
+sngl test --platform=fyne unbound.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go unbound.sngl
+sngl test --platform=gtk4 unbound.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go unbound.sngl
+sngl test --platform=bubbletea unbound.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -85,7 +85,7 @@ func testEachCopyAsksAgain(t test.Test, c pair) {
     t.assert(asked[6] == "lemon")
 }
 
-ui.window {
+ui.app {
     pair
 }
 -- unbound.sngl --
@@ -130,11 +130,11 @@ func testEachCopyAsksAgain(t test.Test, c pair) {
     t.assert(asked[6] == "lemon")
 }
 
-ui.window {
+ui.app {
     pair
 }
 -- testrun/bubbletea/go/app.sngl/pair/1 --
-sha256:644976b022954322a338ba13b09ba548
+sha256:c189d53f7e76aeffad69cdb88532cdca
 {
   "results": [
     {
@@ -144,7 +144,7 @@ sha256:644976b022954322a338ba13b09ba548
   ]
 }
 -- testrun/bubbletea/go/unbound.sngl/pair/1 --
-sha256:7d2bc4f29027d18afdc97a0d793b33b2
+sha256:1be7bfb21d37ea13bf5291bfebfab3fa
 {
   "results": [
     {
@@ -174,7 +174,7 @@ sha256:6147a232c03b28e9d408e109a849450a
   ]
 }
 -- testrun/gtk4/go/app.sngl/pair/1 --
-sha256:fc89d1b1faf4782a60df445b106c7b2a
+sha256:5ec4932dd1572bc33b2f45ec86b8e95b
 {
   "results": [
     {
@@ -184,7 +184,7 @@ sha256:fc89d1b1faf4782a60df445b106c7b2a
   ]
 }
 -- testrun/gtk4/go/unbound.sngl/pair/1 --
-sha256:f901a9543bc44303c9bfb35dcb6f89cf
+sha256:2580953d7e03b57715d8626923a4c77a
 {
   "results": [
     {

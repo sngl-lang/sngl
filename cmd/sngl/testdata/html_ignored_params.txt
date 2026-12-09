@@ -7,6 +7,8 @@ sngl generate --platform html --language go -o out p.sngl
 exists out/server.go
 
 -- p.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 
 component show(pick func(string, int) int) ui.node {
@@ -24,6 +26,10 @@ component page ui.node {
     }
 }
 
-ui.window {
-    page
+go.main #server {
+    html.server {
+        ui.window {
+            page
+        }
+    }
 }

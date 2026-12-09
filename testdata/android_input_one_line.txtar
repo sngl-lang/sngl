@@ -20,16 +20,12 @@ cmd/sngl/testdata/android_input_enter_submits_runs.txt presses Enter on one.
 
 deny out/kotlin/android/MainScreen.kt `label =` -- a placeholder is the placeholder, never the floating label
 deny out/kotlin/android/MainScreen.kt `OutlinedTextField\(` -- every input is SnglTextField, which commits once per edit
+
+targets android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
-
-ui.window #home(title="sign in") {
+ui.app #home(title="sign in") {
     var server = ""
     var secret = ""
     var query = ""
@@ -88,41 +84,62 @@ fun MainScreen() {
     var phone by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var submitted by remember { mutableStateOf(0) }
+    var edited__inst0 by remember { mutableStateOf(false) }
+    var edited__inst1 by remember { mutableStateOf(false) }
+    var edited__inst2 by remember { mutableStateOf(false) }
+    var edited__inst3 by remember { mutableStateOf(false) }
+    var edited__inst4 by remember { mutableStateOf(false) }
+    var edited__inst5 by remember { mutableStateOf(false) }
+    var edited__inst6 by remember { mutableStateOf(false) }
     var visible__inst0 by remember { mutableStateOf(true) }
 
 
     fun commit__inst0(v: String) {
         server = v
+        edited__inst0 = false
+        __after_sngl_platform_android_commit__inst0()
     }
 
 
     fun commit__inst1(v: String) {
         secret = v
+        edited__inst1 = false
+        __after_sngl_platform_android_commit__inst1()
     }
 
 
     fun commit__inst2(v: String) {
         query = v
+        edited__inst2 = false
+        __after_sngl_platform_android_commit__inst2()
     }
 
 
     fun commit__inst3(v: String) {
         mail = v
+        edited__inst3 = false
+        __after_sngl_platform_android_commit__inst3()
     }
 
 
     fun commit__inst4(v: String) {
         pin = v
+        edited__inst4 = false
+        __after_sngl_platform_android_commit__inst4()
     }
 
 
     fun commit__inst5(v: String) {
         phone = v
+        edited__inst5 = false
+        __after_sngl_platform_android_commit__inst5()
     }
 
 
     fun commit__inst6(v: String) {
         note = v
+        edited__inst6 = false
+        __after_sngl_platform_android_commit__inst6()
     }
 
     if (visible__inst0) {
@@ -139,8 +156,11 @@ fun MainScreen() {
 }), onValueChange = { v ->
                 var t = v
                 server = t
+                edited__inst0 = true
             }, onCommit = {
-                commit__inst0(server)
+                if (edited__inst0) {
+                	commit__inst0(server)
+                }
             }, onSubmit = {
                 submitted += 1
             })
@@ -149,51 +169,97 @@ fun MainScreen() {
 }), onValueChange = { v ->
                 var t = v
                 secret = t
+                edited__inst1 = true
             }, onCommit = {
-                commit__inst1(secret)
+                if (edited__inst1) {
+                	commit__inst1(secret)
+                }
             }, onSubmit = {})
             SnglTextField(value = query, placeholder = "Search", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
                 query = t
+                edited__inst2 = true
             }, onCommit = {
-                commit__inst2(query)
+                if (edited__inst2) {
+                	commit__inst2(query)
+                }
             }, onSubmit = {})
             SnglTextField(value = mail, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
                 mail = t
+                edited__inst3 = true
             }, onCommit = {
-                commit__inst3(mail)
+                if (edited__inst3) {
+                	commit__inst3(mail)
+                }
             }, onSubmit = {})
             SnglTextField(value = pin, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = (if ((v.length > 4)) v.substring(0, 4) else v)
                 pin = t
+                edited__inst4 = true
             }, onCommit = {
-                commit__inst4(pin)
+                if (edited__inst4) {
+                	commit__inst4(pin)
+                }
             }, onSubmit = {})
             SnglTextField(value = phone, placeholder = "", minLines = 1, readOnly = false, enabled = false, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
                 phone = t
+                edited__inst5 = true
             }, onCommit = {
-                commit__inst5(phone)
+                if (edited__inst5) {
+                	commit__inst5(phone)
+                }
             }, onSubmit = {})
             SnglTextField(value = note, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglUnfocusable().snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
                 note = t
+                edited__inst6 = true
             }, onCommit = {
-                commit__inst6(note)
+                if (edited__inst6) {
+                	commit__inst6(note)
+                }
             }, onSubmit = {})
         }
     }
+}
+
+fun __after_sngl_platform_android_commit__inst0() {
+    return
+}
+
+fun __after_sngl_platform_android_commit__inst1() {
+    return
+}
+
+fun __after_sngl_platform_android_commit__inst2() {
+    return
+}
+
+fun __after_sngl_platform_android_commit__inst3() {
+    return
+}
+
+fun __after_sngl_platform_android_commit__inst4() {
+    return
+}
+
+fun __after_sngl_platform_android_commit__inst5() {
+    return
+}
+
+fun __after_sngl_platform_android_commit__inst6() {
+    return
 }
 -- out/kotlin/android/SnglAutofocus.kt --
 package test.sngl.app
@@ -465,4 +531,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:6718d64a7f9dd6a797c505df2ad7d294
+pass sha256:34fd4caf7795e2c342790445f018c67a

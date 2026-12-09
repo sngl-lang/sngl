@@ -38,10 +38,10 @@ func (c *checker) currentRecvType() *ir.Type {
 // `name` that is addressable via `this.<name>`: struct field, enum member,
 // or component var.
 func isFieldOrMember(t *ir.Type, name string) bool {
-	if t == nil || t.Decl == nil {
+	if t == nil || t.Decl.Raw == nil {
 		return false
 	}
-	switch d := t.Decl.(type) {
+	switch d := t.Decl.Raw.(type) {
 	case *ir.StructDef:
 		for _, f := range d.Fields {
 			if f.Name == name {
@@ -67,10 +67,10 @@ func isFieldOrMember(t *ir.Type, name string) bool {
 // recvTypeName returns the declared name of a receiver type (struct, enum, or
 // component). Empty for any other kind.
 func recvTypeName(t *ir.Type) string {
-	if t == nil || t.Decl == nil {
+	if t == nil || t.Decl.Raw == nil {
 		return ""
 	}
-	switch d := t.Decl.(type) {
+	switch d := t.Decl.Raw.(type) {
 	case *ir.StructDef:
 		return d.Name
 	case *ir.EnumDef:
@@ -106,7 +106,7 @@ func (c *checker) elideThis(ident *ast.IdentExpr) *ast.SelectExpr {
 				// through inferIdent's currentComponent path, which yields a
 				// receiver-stripped func ref → Pattern A call (codegen supplies
 				// the per-instance receiver). Struct/enum methods keep `this.method`.
-				if _, isComp := recv.Decl.(*ir.Component); isComp {
+				if _, isComp := recv.Decl.In(c.pkg).(*ir.Component); isComp {
 					return nil
 				}
 				hit = true

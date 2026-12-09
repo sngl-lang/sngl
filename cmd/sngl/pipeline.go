@@ -22,6 +22,8 @@ type pipelineOpts struct {
 	cliLang string
 	cliPlat string
 	cliOpts map[string]string
+	// targets are the artifacts `--target` names.
+	targets []string
 	outDir  string
 	main    bool
 	quiet   bool
@@ -154,6 +156,7 @@ func emitPackage(pkg *ir.Package, name, dir, cliLang, cliPlat string, p pipeline
 		Lang:     cliLang,
 		Platform: cliPlat,
 		Opts:     p.cliOpts,
+		Targets:  p.targets,
 		Main:     p.main,
 		OutDir:   p.outDir,
 		Library:  p.library,
@@ -201,7 +204,7 @@ func emitPackage(pkg *ir.Package, name, dir, cliLang, cliPlat string, p pipeline
 func targetOutDir(t build.Target, p pipelineOpts, n int) string {
 	if p.onTarget != nil {
 		if n > 1 {
-			return filepath.Join(p.outDir, t.Lang+"-"+t.Platform)
+			return filepath.Join(p.outDir, t.Dir())
 		}
 		return p.outDir
 	}
@@ -228,7 +231,7 @@ func checkOverlap(results []build.Result, outs []string) error {
 		for _, name := range names {
 			path := filepath.Join(outs[i], name)
 			if prev, ok := seen[path]; ok {
-				return fmt.Errorf("%s/%s writes %s to %s, as %s/%s does; give one an out=",
+				return fmt.Errorf("%s/%s writes %s to %s, as %s/%s does; generate each with --target and an --out of its own",
 					res.Target.Platform, res.Target.Lang, name, outs[i], prev.Platform, prev.Lang)
 			}
 			seen[path] = res.Target

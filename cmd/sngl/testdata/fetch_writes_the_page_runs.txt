@@ -14,16 +14,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -72,11 +72,11 @@ func testAWaitingWriteLands(t test.Test, c page) {
     t.assert(c.seen == ["k"])
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:0b7c50cc9ddbd89657e66610ecff0db6
+sha256:11f794f94064cf255be44ca8e8a9b12e
 {
   "results": [
     {
@@ -86,7 +86,7 @@ sha256:0b7c50cc9ddbd89657e66610ecff0db6
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:a848bbdbf4bd7e96e5b3f20013d9670b
+sha256:6a35fd96b71c1f743b56f8b1f006c6a7
 {
   "results": [
     {
@@ -96,7 +96,7 @@ sha256:a848bbdbf4bd7e96e5b3f20013d9670b
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:1877b1c11cc904933d2153b6837e77b4
+sha256:d3604969de07f51360a14f86f6b0be81
 {
   "results": [
     {
@@ -106,7 +106,7 @@ sha256:1877b1c11cc904933d2153b6837e77b4
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:4c0929a0c301074fe9aeb864e37fae95
+sha256:e182eac3c77bd2cabe88443b29ba885c
 {
   "results": [
     {
@@ -116,7 +116,7 @@ sha256:4c0929a0c301074fe9aeb864e37fae95
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:89f8bfdfee907e7b190e1f45f1ca0c14
+sha256:0a886d16faee48642eae611b9f7efa93
 {
   "results": [
     {

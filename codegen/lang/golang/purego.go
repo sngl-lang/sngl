@@ -52,10 +52,10 @@ var puregoScalars = map[string]string{
 // puregoType is the Go type a value of t crosses purego as, alias naming the
 // C type a declaration writes for it, or why it cannot cross.
 //
-// A value C holds (sngl:x/c's held) crosses as the uintptr cload.Hold
+// A value C holds (sngl:language/c's held) crosses as the uintptr cload.Hold
 // answers, which is no address, and a release as the C function
 // cload.Release answers: puregoParamType.
-func puregoType(t *ir.Type, alias *ir.Alias) (string, error) {
+func puregoType(pkg *ir.Package, t *ir.Type, alias *ir.Alias) (string, error) {
 	if alias.IsCHeld() {
 		return "uintptr", nil
 	}
@@ -78,10 +78,10 @@ func puregoType(t *ir.Type, alias *ir.Alias) (string, error) {
 	case ir.TypeString:
 		return "string", nil
 	case ir.TypeStruct:
-		if sd, ok := t.Decl.(*ir.StructDef); ok && sd.Foreign.C != nil && !sd.IsCStruct() && sd.Foreign.C.Ptr > 0 {
+		if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.C != nil && !sd.IsCStruct() && sd.Foreign.C.Ptr > 0 {
 			return "unsafe.Pointer", nil
 		}
-		if ir.CStructOf(t) != nil {
+		if ir.CStructOf(pkg, t) != nil {
 			return "", fmt.Errorf("purego crosses no C struct by value (%s)", t)
 		}
 	case ir.TypeRef:
@@ -94,11 +94,11 @@ func puregoType(t *ir.Type, alias *ir.Alias) (string, error) {
 
 // puregoParamType is puregoType for p, a C function's parameter: a release
 // is the uintptr purego's callbacks are.
-func puregoParamType(p *ir.Param) (string, error) {
+func puregoParamType(pkg *ir.Package, p *ir.Param) (string, error) {
 	if p.CRelease {
 		return "uintptr", nil
 	}
-	return puregoType(p.Type, p.CAlias)
+	return puregoType(pkg, p.Type, p.CAlias)
 }
 
 // puregoVar is the func variable a purego build calls fn through.
@@ -113,7 +113,7 @@ func (gc *GoIRContext) puregoCall(fn *ir.Func, args []string) string {
 		if off+i < 0 {
 			continue
 		}
-		g, _ := puregoParamType(p)
+		g, _ := puregoParamType(gc.Ctx.Pkg, p)
 		a := args[off+i]
 		switch {
 		case p.CAlias.IsCHeld():
@@ -155,8 +155,8 @@ func (gc *GoIRContext) puregoCall(fn *ir.Func, args []string) string {
 func puregoSources(pkg *ir.Package, generated map[string][]byte) (map[string][]byte, error) {
 	var fns []*ir.Func
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func != nil && c.Func.Foreign.Path == ir.CPath && !c.Func.IsCCast() && !slices.Contains(fns, c.Func) {
-			fns = append(fns, c.Func)
+		if c, ok := n.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Foreign.Path == ir.CPath && !c.Func.In(pkg).IsCCast() && !slices.Contains(fns, c.Func.In(pkg)) {
+			fns = append(fns, c.Func.In(pkg))
 		}
 		return nil
 	})
@@ -182,7 +182,7 @@ func puregoSources(pkg *ir.Package, generated map[string][]byte) (map[string][]b
 		}
 		var params []string
 		for _, p := range fn.Params {
-			g, err := puregoParamType(p)
+			g, err := puregoParamType(pkg, p)
 			if err != nil {
 				return nil, fmt.Errorf("%s takes %s: %w", fn.Foreign.Name, p.Name, err)
 			}
@@ -191,7 +191,7 @@ func puregoSources(pkg *ir.Package, generated map[string][]byte) (map[string][]b
 		}
 		ret := ""
 		if fn.Return != nil && fn.Return.Kind != ir.TypeVoid {
-			g, err := puregoType(fn.Return, fn.ReturnCAlias)
+			g, err := puregoType(pkg, fn.Return, fn.ReturnCAlias)
 			if err != nil {
 				return nil, fmt.Errorf("%s returns %s: %w", fn.Foreign.Name, fn.Return, err)
 			}

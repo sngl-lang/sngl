@@ -6,32 +6,29 @@ snglFlexShare, since a slot's content is composed where the slot is invoked.
 Before, a `flex` child there read the screen's share, fillMaxSize, and filled
 it. `cmd/sngl/testdata/android_flex_written_column_runs.txt` runs both.
 -- app.sngl --
+import android "sngl:platform/android"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
 var details = true
 
-if details {
-    ui.window(title="Flex") {
-        ui.text(value="top")
-        nav.stack #pages {
-            nav.page #home(href="/", title="Home") {
-                ui.text(value="head")
-                ui.scroll(style={flex=1}) {
-                    ui.text(value="page grows")
+android.app {
+    if details {
+        ui.window(title="Flex") {
+            ui.text(value="top")
+            nav.stack #pages {
+                nav.page #home(href="/", title="Home") {
+                    ui.text(value="head")
+                    ui.scroll(style={flex=1}) {
+                        ui.text(value="page grows")
+                    }
                 }
             }
+            ui.scroll(style={flex=1}) {
+                ui.text(value="window grows")
+            }
+            ui.text(value="bottom")
         }
-        ui.scroll(style={flex=1}) {
-            ui.text(value="window grows")
-        }
-        ui.text(value="bottom")
     }
 }
 -- out/kotlin/android/MainScreen.kt --
@@ -410,9 +407,9 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     return m
 }
 
-fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+
+fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 -- out/kotlin/android/SnglFlexShare.kt --
 package test.sngl.app
 
@@ -613,4 +610,4 @@ fun SnglScroll(
     Column(scrolled.onSizeChanged { extent = if (sideways) it.width else it.height }.snglFlexible(false), content = content)
 }
 -- run/kotlin/android --
-pass sha256:15b2b21392909b87f1353ffa0160dd0e
+pass sha256:e4c47334e0e862b76d4f95cfb2893b71

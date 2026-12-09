@@ -1,10 +1,10 @@
 JS codegen for a `for` over `map[K, V]`: a map is a JS Map, so the handler's
 two-variable loop becomes a destructuring for-of over its entries().
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output { none { html } }
 
 component main node {
     var scores map[string, int] = {alice=10, bob=20}
@@ -17,7 +17,7 @@ component main node {
     text(value=string(total))
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

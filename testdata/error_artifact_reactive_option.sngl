@@ -1,0 +1,15 @@
+// A root's options are read once, before the program runs, so an option that reads
+// state would compile to a snapshot of whatever it held first.
+import go "sngl:language/go"
+import bubbletea "sngl:platform/bubbletea"
+import . "sngl:ui"
+
+var pkgName = "app"
+
+go.main(name=pkgName) { // ERROR(check) "prop \"name\" of main is const: \"pkgName\" is a var"
+    bubbletea.program {
+        window {
+            text(value="hi")
+        }
+    }
+}

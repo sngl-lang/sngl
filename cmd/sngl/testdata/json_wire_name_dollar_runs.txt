@@ -7,13 +7,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
@@ -47,7 +47,7 @@ func testADollarWireName(t test.Test, c page) {
     }
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -61,7 +61,7 @@ sha256:01c204535f9736e502a8c2a2ab51560d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:aa325d2efd6ca3f874d36cd2f3c6981f
+sha256:cef1593611e0350f46f4d8ad6d18a8df
 {
   "results": [
     {
@@ -81,7 +81,7 @@ sha256:5b9bdac7209830c377ded2854502fcad
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:f0212613c712a4a86a811c59ef975e26
+sha256:822aae14d613173fc8723e5ca6aa7826
 {
   "results": [
     {

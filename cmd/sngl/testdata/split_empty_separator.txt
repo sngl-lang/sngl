@@ -16,17 +16,12 @@ stdout '2 tests, 0 failures'
 
 # The Kotlin emitter goes through a helper rather than the built-in.
 sngl generate --platform android --language kotlin -o a app.sngl
-grep '_snglSplit\(' a/MainScreen.kt
-! grep '\.split\(""\)' a/MainScreen.kt
+grep '_snglSplit\(' a/app/src/main/java/test/sngl/app/MainScreen.kt
+! grep '\.split\(""\)' a/app/src/main/java/test/sngl/app/MainScreen.kt
 
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    none { html }
-    go { bubbletea }
-}
 
 func chars(s string) list[string] {
     return string.split(s, "")
@@ -52,11 +47,11 @@ func testOrdinarySeparatorIsUnchanged(t Test) {
     t.assert(chars("").length() == 0)
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:7b9ba2dbe4b8fcedc3296f663683b547
+sha256:ed875932f55d21475e4f628fc4dc9db2
 {
   "results": [
     {

@@ -37,11 +37,12 @@ func lowerCanvasInstances(pkg *ir.Package, _ Features, _ Options) error {
 // handlers are the drawing: they stay in the component, and only the canvas's
 // handlers -- what the program wrote on it -- cross as events.
 func (st *slotChildSynth) synthesizeCanvas(n *ir.NodeInst) *ir.NodeInst {
-	comp := &ir.Component{Name: "__canvas" + strconv.Itoa(st.n), RuntimeInstance: true, Family: nodeFamily(n)}
+	comp := &ir.Component{Name: "__canvas" + strconv.Itoa(st.n), Family: ir.RefTo(nodeFamily(st.pkg, n))}
+	ir.MarkRuntimeInstance(st.pkg, comp)
 	st.n++
-	inst := &ir.NodeInst{AST: n.AST, Component: comp}
+	inst := &ir.NodeInst{AST: n.AST, Component: ir.RefTo(comp)}
 	l := newLift(comp, inst)
-	liftNodeHandlers(n, l, nil, nil)
+	liftNodeHandlers(st.pkg, n, l, nil, nil)
 	st.liftValues(n, l, handlerParams(n, declaredWithin([]ir.Stmt{n})))
 	comp.Stmts = []ir.Stmt{n}
 	st.pkg.Components = append(st.pkg.Components, comp)
@@ -62,7 +63,7 @@ func (st *slotChildSynth) canvasesUnderSlots(stmts []ir.Stmt, under slotKind) {
 	for i, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if ir.IsShapeContainer(n) && (under == slotLoop || under == slotBranch && !paintsThrough(n)) {
+			if ir.IsShapeContainer(n) && (under == slotLoop || under == slotBranch && !paintsThrough(st.pkg, n)) {
 				stmts[i] = st.synthesizeCanvas(n)
 				continue
 			}

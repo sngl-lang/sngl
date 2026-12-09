@@ -11,23 +11,23 @@ stdout '^ok +2 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
 
-context #suffix("!")
+component var suffix = "!"
 
 func shout(s string) => s + suffix
 
@@ -79,7 +79,7 @@ sha256:d259fdc9f1333696e001a8e7c918ab33
   ]
 }
 -- testrun/bubbletea/go/app.sngl/host/1 --
-sha256:5501312145dcece1b7489bba506b4bd0
+sha256:185a4a7e284b146ca88027dbf1ee2a4d
 {
   "results": [
     {
@@ -107,7 +107,7 @@ sha256:cbe9f529c6b59b6fddf6ba9e13ef2eb2
   ]
 }
 -- testrun/gtk4/go/app.sngl/host/1 --
-sha256:53a534a601d320cf2a67302031e1820c
+sha256:4e826caaea224553a979547c41752db7
 {
   "results": [
     {

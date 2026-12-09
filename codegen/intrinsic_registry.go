@@ -8,7 +8,8 @@ import (
 )
 
 // IntrinsicEmitter renders the native call-site invocation for an intrinsic in
-// one target language. args are the call's arguments in positional order — for
+// one target language. pkg is the build's package, which a reference in an
+// argument is read under. args are the call's arguments in positional order — for
 // a type-method intrinsic args[0] is the receiver — exactly as they appear in
 // the IR (whether the call reached codegen as a type-method call or was inlined
 // to a direct intrinsic call). translate renders a sub-expression to native
@@ -24,7 +25,7 @@ import (
 // Returning code == "" declines emission; the caller then falls back to its
 // generic path. This lets a language register only the intrinsics it
 // implements.
-type IntrinsicEmitter func(args []ir.Expr, translate func(ir.Expr) string) (code string, imports []string)
+type IntrinsicEmitter func(pkg *ir.Package, args []ir.Expr, translate func(ir.Expr) string) (code string, imports []string)
 
 var (
 	intrinsicMu       sync.RWMutex
@@ -242,8 +243,8 @@ func RegisterRecordSpeller(lang string, sp RecordSpeller) {
 
 // recordTranslate is translate with the record argument c hands its intrinsic
 // spelled as lang's map, where c hands one and lang spells one.
-func recordTranslate(lang string, c *ir.Call, translate func(ir.Expr) string) func(ir.Expr) string {
-	i := ir.RecordArg(c.Func)
+func recordTranslate(pkg *ir.Package, lang string, c *ir.Call, translate func(ir.Expr) string) func(ir.Expr) string {
+	i := ir.RecordArg(c.Func.In(pkg))
 	if i < 0 || i >= len(c.Args) {
 		return translate
 	}
@@ -285,28 +286,28 @@ func recordTranslate(lang string, c *ir.Call, translate func(ir.Expr) string) fu
 // dispatched by ID — never by method name — and uniformly whether or not the
 // call was inlined. The caller must apply the returned imports through its own
 // import mechanism.
-func EmitIntrinsicCall(lang, platform string, c *ir.Call, translate func(ir.Expr) string) (string, []string, bool) {
-	if c == nil || c.Func == nil || c.Func.Intrinsic == "" {
+func EmitIntrinsicCall(pkg *ir.Package, lang, platform string, c *ir.Call, translate func(ir.Expr) string) (string, []string, bool) {
+	if c == nil || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic == "" {
 		return "", nil, false
 	}
-	e := LookupIntrinsic(lang, c.Func.Intrinsic)
+	e := LookupIntrinsic(lang, c.Func.In(pkg).Intrinsic)
 	if e == nil {
-		e = LookupPlatformIntrinsic(platform+"/"+lang, c.Func.Intrinsic)
+		e = LookupPlatformIntrinsic(platform+"/"+lang, c.Func.In(pkg).Intrinsic)
 	}
 	if e == nil {
-		e = LookupPlatformIntrinsic(platform, c.Func.Intrinsic)
+		e = LookupPlatformIntrinsic(platform, c.Func.In(pkg).Intrinsic)
 	}
 	if e == nil {
 		return "", nil, false
 	}
-	translate = recordTranslate(lang, c, translate)
+	translate = recordTranslate(pkg, lang, c, translate)
 	args := make([]ir.Expr, 0, len(c.Args)+1)
 	// Prepend the receiver only when it's a value operand filling the
 	// intrinsic's first param — i.e. a method-style call like canvas
 	// `ctx.fillRect(x,y,w,h)` (params [ctx,x,y,w,h], explicit args [x,y,w,h]).
 	// A call whose explicit args already fill every param has no receiver
 	// slot to fill.
-	def := ir.LookupIntrinsic(c.Func.Intrinsic)
+	def := ir.LookupIntrinsic(c.Func.In(pkg).Intrinsic)
 	prependReceiver := c.Receiver != nil && (def == nil || len(c.Args) < len(def.Params))
 	if prependReceiver {
 		args = append(args, c.Receiver)
@@ -314,7 +315,7 @@ func EmitIntrinsicCall(lang, platform string, c *ir.Call, translate func(ir.Expr
 	for _, a := range c.Args {
 		args = append(args, a.Value)
 	}
-	if out, imports := e(args, translate); out != "" {
+	if out, imports := e(pkg, args, translate); out != "" {
 		return out, imports, true
 	}
 	return "", nil, false
@@ -324,21 +325,21 @@ func EmitIntrinsicCall(lang, platform string, c *ir.Call, translate func(ir.Expr
 // no emitter for. Call it where a backend is about to emit a generic call, past
 // its name-keyed dispatch. It panics, and Generate recovers the decline, since a
 // translator has no error to return from inside an expression.
-func RequireIntrinsicFallback(lang string, c *ir.Call) {
-	if c == nil || c.Func == nil || c.Func.Intrinsic == "" || len(c.Func.Block) > 0 {
+func RequireIntrinsicFallback(pkg *ir.Package, lang string, c *ir.Call) {
+	if c == nil || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic == "" || len(c.Func.In(pkg).Block) > 0 {
 		return
 	}
-	panic(unemitted{UnemittedIntrinsic(lang, c)})
+	panic(unemitted{UnemittedIntrinsic(pkg, lang, c)})
 }
 
 // UnemittedIntrinsic declines c, a call of an intrinsic with no body that lang
 // has no implementation of.
-func UnemittedIntrinsic(lang string, c *ir.Call) *ir.TargetDeclined {
+func UnemittedIntrinsic(pkg *ir.Package, lang string, c *ir.Call) *ir.TargetDeclined {
 	at := ""
 	if c.AST != nil && c.AST.Pos.IsValid() {
 		at = c.AST.Pos.String() + ": "
 	}
-	return ir.Decline(lang, "%sintrinsic %s has no %s implementation", at, c.Func.Intrinsic, lang)
+	return ir.Decline(lang, "%sintrinsic %s has no %s implementation", at, c.Func.In(pkg).Intrinsic, lang)
 }
 
 type unemitted struct{ err *ir.TargetDeclined }
@@ -401,7 +402,7 @@ func VariadicRest(arg ir.Expr) ir.Expr {
 // `#rrggbb` or `#rrggbbaa`, which is what a color's string is on every target
 // and in the interpreter (cmd/sngl/testdata/color_string_runs.txt). ok is
 // false for a conversion of anything else, or a lang with no color.hex.
-func ColorStringConversion(lang string, n *ir.Conversion, translate func(ir.Expr) string) (code string, imports []string, ok bool) {
+func ColorStringConversion(pkg *ir.Package, lang string, n *ir.Conversion, translate func(ir.Expr) string) (code string, imports []string, ok bool) {
 	if n == nil || n.Type == nil || n.Type.Kind != ir.TypeString || n.Operand == nil || !ir.IsColorStruct(n.Operand.ExprType()) {
 		return "", nil, false
 	}
@@ -409,6 +410,6 @@ func ColorStringConversion(lang string, n *ir.Conversion, translate func(ir.Expr
 	if emit == nil {
 		return "", nil, false
 	}
-	code, imports = emit([]ir.Expr{n.Operand}, translate)
+	code, imports = emit(pkg, []ir.Expr{n.Operand}, translate)
 	return code, imports, code != ""
 }

@@ -9,6 +9,6 @@ component main node {
     slider(value=name) // ERROR(check) "cannot use string as float"
 }
 
-window {
+app {
     main
 }

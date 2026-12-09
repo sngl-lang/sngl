@@ -26,7 +26,7 @@ import "file:public"
 const greeting = lib.Greet("sngl")
 const logo = public.path("logo.txt")
 
-window #app(title="t") {
+app(title="t") {
     text(value=greeting)
     image {
         file(path=logo)

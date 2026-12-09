@@ -16,6 +16,6 @@ func testReactiveExtensionRead(t Test, c root) {
     t.assert(cm.double() == 10)
 }
 
-ui.window {
+ui.app {
     main
 }

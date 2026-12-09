@@ -229,7 +229,7 @@ func namedBy(d poke.PokemonEvolution) list[string] {
 // Where a Pokémon's official artwork is, `{id}` standing for its national
 // number. A test provides one with no `{id}` in it, so every picture is the
 // one its server answers.
-context #artwork(`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{id}.png`)
+component var artwork = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{id}.png`
 
 // The official artwork of the species numbered `id`, as `template` says where
 // it is. A dex entry names its species by URL, whose last segment is the id.

@@ -75,6 +75,6 @@ component main node {
     text(value="hello")
 }
 
-window {
+app {
     main
 }

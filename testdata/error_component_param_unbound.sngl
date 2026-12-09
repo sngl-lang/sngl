@@ -6,7 +6,7 @@ import ui "sngl:ui"
 
 var n = 0
 
-ui.window {
+ui.app {
     ui.select {} // ERROR(check) "cannot infer T of select: nothing here binds it"
     ui.select(:value=n) {}
     ui.select[int] {}

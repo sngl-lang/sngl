@@ -20,6 +20,6 @@ func testPlaceholderDoesNotFold(t Test, c main) {
     t.assert(int.parse("FF", 16) == 255)
 }
 
-window {
+app {
     main
 }

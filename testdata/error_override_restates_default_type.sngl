@@ -16,6 +16,6 @@ component tag[none.platform](pad string) { // ERROR(check) "cannot use string as
     ui.text(value="pad")
 }
 
-ui.window {
+ui.app {
     tag()
 }

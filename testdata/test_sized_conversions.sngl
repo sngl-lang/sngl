@@ -41,5 +41,5 @@ func testDefaultToSized(t Test, c conv) {
     t.assert(int16(c.plain) == 7)
 }
 
-ui.window {
+ui.app {
 }

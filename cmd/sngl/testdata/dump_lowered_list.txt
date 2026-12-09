@@ -84,12 +84,22 @@ stdout ' → Navigation → '
 ! sngl dump --stage lowered --language go --platform bubbletea --after NoBogus main.sngl
 
 -- main.sngl --
+import html "sngl:platform/html"
+import go "sngl:language/go"
 import . "sngl:ui"
 
 component main node {
     text(value="hello")
 }
 
-window {
+app {
     main
+}
+
+go.main #server {
+    html.server {
+        window {
+            main
+        }
+    }
 }

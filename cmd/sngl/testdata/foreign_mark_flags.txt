@@ -57,7 +57,7 @@ component main node {
     text(value=string(add(2, 3)))
 }
 
-window {
+app {
     main
 }
 -- stub.sngl --
@@ -71,7 +71,7 @@ component main node {
     text(value=string(add(2, 3)))
 }
 
-window {
+app {
     main
 }
 -- async.sngl --
@@ -87,7 +87,7 @@ component main node {
     text(value=greeting())
 }
 
-window {
+app {
     main
 }
 -- typo.sngl --
@@ -101,7 +101,7 @@ component main node {
     text(value=string(add(2, 3)))
 }
 
-window {
+app {
     main
 }
 -- pureflag.sngl --
@@ -115,7 +115,7 @@ component main node {
     text(value=string(add(2, 3)))
 }
 
-window {
+app {
     main
 }
 -- onstruct.sngl --
@@ -131,7 +131,7 @@ component main node {
     text(value=Entry{title = "x"}.title)
 }
 
-window {
+app {
     main
 }
 -- native.sngl --
@@ -150,6 +150,6 @@ component main node {
     text(value=load().title)
 }
 
-window {
+app {
     main
 }

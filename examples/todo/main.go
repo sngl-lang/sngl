@@ -11,7 +11,7 @@ import (
 	"duckfam.us/sngl/examples/todo/ui"
 )
 
-//go:generate go tool sngl generate --language go --platform bubbletea --out ui todo.sngl
+//go:generate go tool sngl generate --out ui todo.sngl
 
 func main() {
 	m := ui.New()

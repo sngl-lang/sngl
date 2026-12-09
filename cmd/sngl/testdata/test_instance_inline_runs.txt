@@ -11,35 +11,21 @@ stdout 'ok   5 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   5 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   5 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   5 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   5 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   5 tests, 0 failures'
 
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component badge(label string) node {
     var hits = 0
@@ -118,7 +104,7 @@ func testDefault(t Test, c main) {
     t.assert(c.hits == 5)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -148,7 +134,7 @@ sha256:a185fb114d5db7272378fcdda42f3fa7
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:e618bc3e2f97130797491e46f5793115
+sha256:c54c01323dc7081a6026400cd205de01
 {
   "results": [
     {
@@ -174,7 +160,7 @@ sha256:e618bc3e2f97130797491e46f5793115
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:d5d0c080f3435a0b4f75e8b0da3d41fa
+sha256:3bab946de075f53063749bb36229ab61
 {
   "results": [
     {
@@ -200,7 +186,7 @@ sha256:d5d0c080f3435a0b4f75e8b0da3d41fa
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:2e3347ad1b0fb4376b48d67d33ecebdf
+sha256:a387bc374a5c8cdd0bbbb14fe087c6c8
 {
   "results": [
     {

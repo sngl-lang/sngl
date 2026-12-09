@@ -25,7 +25,7 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-ui.window(title="Tabs") {
+ui.app(title="Tabs") {
     ui.vbox(style={flex=1}) {
         ui.scroll(style={flex=1}) {
             ui.text(value="content")
@@ -48,7 +48,7 @@ func testShown(t test.Test) {
     t.snapshot("shown")
 }
 
-ui.window(title="Tabs") {
+ui.app(title="Tabs") {
     ui.vbox(style={flex=1}) {
         ui.scroll(style={flex=1}) {
             ui.text(value="content")
@@ -64,7 +64,7 @@ ui.window(title="Tabs") {
     }
 }
 -- testrun/android/kotlin/centered.sngl/_/1 --
-sha256:e0c3cb26ce5c6773afd9575696676490
+sha256:b08adfae7bd5e07aa366a4c2af7dbc02
 {
   "results": [
     {
@@ -77,7 +77,7 @@ sha256:e0c3cb26ce5c6773afd9575696676490
   }
 }
 -- testrun/android/kotlin/stretched.sngl/_/1 --
-sha256:53deb886da3ba09558a92426ca3d4a36
+sha256:a126f64d7dba94ac4900e1dda249522e
 {
   "results": [
     {

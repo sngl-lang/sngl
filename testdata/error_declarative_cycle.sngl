@@ -46,7 +46,7 @@ component counter {
 const later int = sooner + 1
 const sooner int = 1
 
-ui.window(title=pages.current.title) {
+ui.app(title=pages.current.title) {
     ui.vbox {
         ui.text #first(value=second.value) // ERROR(check) "a cycle: first.value reads second.value, second.value reads first.value"
         ui.text #second(value=first.value)

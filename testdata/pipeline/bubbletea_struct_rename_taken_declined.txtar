@@ -5,15 +5,11 @@ the local one to be renamed.
 
 declines: sngl:ui/draw declares struct "Style" and so does sngl:ui
 
+targets bubbletea
+
 -- main.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
-
-output {
-    go {
-        bubbletea
-    }
-}
 
 struct Style__draw {
     label string
@@ -21,7 +17,7 @@ struct Style__draw {
 
 var tag = Style__draw{label="r"}
 
-ui.window {
+ui.app {
     draw.canvas(width=100px, height=100px) {
         draw.circle(cx=10.0, cy=10.0, r=5.0)
     }

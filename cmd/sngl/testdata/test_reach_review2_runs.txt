@@ -39,16 +39,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html chain.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go chain.sngl
+sngl test --platform=bubbletea chain.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go chain.sngl
+sngl test --platform=fyne chain.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go chain.sngl
+sngl test --platform=gtk4 chain.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin chain.sngl
+sngl test --platform=android chain.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none unused.sngl
@@ -57,16 +57,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html unused.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go unused.sngl
+sngl test --platform=bubbletea unused.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go unused.sngl
+sngl test --platform=fyne unused.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go unused.sngl
+sngl test --platform=gtk4 unused.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin unused.sngl
+sngl test --platform=android unused.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none ret.sngl
@@ -75,16 +75,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html ret.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go ret.sngl
+sngl test --platform=bubbletea ret.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go ret.sngl
+sngl test --platform=fyne ret.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go ret.sngl
+sngl test --platform=gtk4 ret.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin ret.sngl
+sngl test --platform=android ret.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none same.sngl
@@ -93,16 +93,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html same.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go same.sngl
+sngl test --platform=bubbletea same.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go same.sngl
+sngl test --platform=fyne same.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go same.sngl
+sngl test --platform=gtk4 same.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin same.sngl
+sngl test --platform=android same.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none method.sngl
@@ -111,16 +111,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html method.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go method.sngl
+sngl test --platform=bubbletea method.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go method.sngl
+sngl test --platform=fyne method.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go method.sngl
+sngl test --platform=gtk4 method.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin method.sngl
+sngl test --platform=android method.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none slotrec.sngl
@@ -129,13 +129,13 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html slotrec.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go slotrec.sngl
+sngl test --platform=fyne slotrec.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go slotrec.sngl
+sngl test --platform=gtk4 slotrec.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin slotrec.sngl
+sngl test --platform=android slotrec.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none twoway.sngl
@@ -144,13 +144,13 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html twoway.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go twoway.sngl
+sngl test --platform=fyne twoway.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go twoway.sngl
+sngl test --platform=gtk4 twoway.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin twoway.sngl
+sngl test --platform=android twoway.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none alias.sngl
@@ -159,16 +159,16 @@ stdout 'ok   1 tests, 0 failures'
 ! sngl test --platform=html alias.sngl
 stderr 'alias.sngl:21:14: `v` holds a ref read when it was declared'
 
-! sngl test --platform=bubbletea --language=go alias.sngl
+! sngl test --platform=bubbletea alias.sngl
 stderr 'alias.sngl:21:14: `v` holds a ref read when it was declared'
 
-! sngl test --platform=fyne --language=go alias.sngl
+! sngl test --platform=fyne alias.sngl
 stderr 'alias.sngl:21:14: `v` holds a ref read when it was declared'
 
-! sngl test --platform=gtk4 --language=go alias.sngl
+! sngl test --platform=gtk4 alias.sngl
 stderr 'alias.sngl:21:14: `v` holds a ref read when it was declared'
 
-! sngl test --platform=android --language=kotlin alias.sngl
+! sngl test --platform=android alias.sngl
 stderr 'alias.sngl:21:14: `v` holds a ref read when it was declared'
 
 sngl test --platform=none list.sngl
@@ -177,16 +177,16 @@ stdout 'ok   1 tests, 0 failures'
 ! sngl test --platform=html list.sngl
 stderr 'list.sngl:21:14: `ts` holds a ref read when it was declared'
 
-! sngl test --platform=bubbletea --language=go list.sngl
+! sngl test --platform=bubbletea list.sngl
 stderr 'list.sngl:21:14: `ts` holds a ref read when it was declared'
 
-! sngl test --platform=fyne --language=go list.sngl
+! sngl test --platform=fyne list.sngl
 stderr 'list.sngl:21:14: `ts` holds a ref read when it was declared'
 
-! sngl test --platform=gtk4 --language=go list.sngl
+! sngl test --platform=gtk4 list.sngl
 stderr 'list.sngl:21:14: `ts` holds a ref read when it was declared'
 
-! sngl test --platform=android --language=kotlin list.sngl
+! sngl test --platform=android list.sngl
 stderr 'list.sngl:21:14: `ts` holds a ref read when it was declared'
 
 sngl test --platform=none unused2.sngl
@@ -195,16 +195,16 @@ stdout 'ok   [0-9]+ tests, 0 failures'
 sngl test --platform=html unused2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go unused2.sngl
+sngl test --platform=bubbletea unused2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=fyne --language=go unused2.sngl
+sngl test --platform=fyne unused2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go unused2.sngl
+sngl test --platform=gtk4 unused2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=android --language=kotlin unused2.sngl
+sngl test --platform=android unused2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
 sngl test --platform=none fp.sngl
@@ -213,16 +213,16 @@ stdout 'ok   [0-9]+ tests, 0 failures'
 sngl test --platform=html fp.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go fp.sngl
+sngl test --platform=bubbletea fp.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=fyne --language=go fp.sngl
+sngl test --platform=fyne fp.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go fp.sngl
+sngl test --platform=gtk4 fp.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=android --language=kotlin fp.sngl
+sngl test --platform=android fp.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
 sngl test --platform=none ret2.sngl
@@ -231,16 +231,16 @@ stdout 'ok   [0-9]+ tests, 0 failures'
 sngl test --platform=html ret2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go ret2.sngl
+sngl test --platform=bubbletea ret2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=fyne --language=go ret2.sngl
+sngl test --platform=fyne ret2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go ret2.sngl
+sngl test --platform=gtk4 ret2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=android --language=kotlin ret2.sngl
+sngl test --platform=android ret2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
 sngl test --platform=none lat.sngl
@@ -249,16 +249,16 @@ stdout 'ok   [0-9]+ tests, 0 failures'
 sngl test --platform=html lat.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go lat.sngl
+sngl test --platform=bubbletea lat.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=fyne --language=go lat.sngl
+sngl test --platform=fyne lat.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go lat.sngl
+sngl test --platform=gtk4 lat.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=android --language=kotlin lat.sngl
+sngl test --platform=android lat.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
 sngl test --platform=none method2.sngl
@@ -267,16 +267,16 @@ stdout 'ok   [0-9]+ tests, 0 failures'
 sngl test --platform=html method2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go method2.sngl
+sngl test --platform=bubbletea method2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=fyne --language=go method2.sngl
+sngl test --platform=fyne method2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go method2.sngl
+sngl test --platform=gtk4 method2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=android --language=kotlin method2.sngl
+sngl test --platform=android method2.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
 sngl test --platform=none kret.sngl
@@ -285,16 +285,16 @@ stdout 'ok   [0-9]+ tests, 0 failures'
 sngl test --platform=html kret.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go kret.sngl
+sngl test --platform=bubbletea kret.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=fyne --language=go kret.sngl
+sngl test --platform=fyne kret.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go kret.sngl
+sngl test --platform=gtk4 kret.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=android --language=kotlin kret.sngl
+sngl test --platform=android kret.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
 sngl test --platform=none alias3.sngl
@@ -303,16 +303,16 @@ stdout 'ok   1 tests, 0 failures'
 ! sngl test --platform=html alias3.sngl
 stderr 'alias3.sngl:19:18: `v` holds a ref read when it was declared'
 
-! sngl test --platform=bubbletea --language=go alias3.sngl
+! sngl test --platform=bubbletea alias3.sngl
 stderr 'alias3.sngl:19:18: `v` holds a ref read when it was declared'
 
-! sngl test --platform=fyne --language=go alias3.sngl
+! sngl test --platform=fyne alias3.sngl
 stderr 'alias3.sngl:19:18: `v` holds a ref read when it was declared'
 
-! sngl test --platform=gtk4 --language=go alias3.sngl
+! sngl test --platform=gtk4 alias3.sngl
 stderr 'alias3.sngl:19:18: `v` holds a ref read when it was declared'
 
-! sngl test --platform=android --language=kotlin alias3.sngl
+! sngl test --platform=android alias3.sngl
 stderr 'alias3.sngl:19:18: `v` holds a ref read when it was declared'
 
 sngl test --platform=none unused3.sngl
@@ -321,16 +321,16 @@ stdout 'ok   [0-9]+ tests, 0 failures'
 sngl test --platform=html unused3.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go unused3.sngl
+sngl test --platform=bubbletea unused3.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=fyne --language=go unused3.sngl
+sngl test --platform=fyne unused3.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go unused3.sngl
+sngl test --platform=gtk4 unused3.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
-sngl test --platform=android --language=kotlin --run=Chain unused3.sngl
+sngl test --platform=android --run=Chain unused3.sngl
 stdout 'ok   [0-9]+ tests, 0 failures'
 
 sngl test --platform=none branches.sngl
@@ -339,16 +339,16 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html branches.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go branches.sngl
+sngl test --platform=bubbletea branches.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go branches.sngl
+sngl test --platform=fyne branches.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go branches.sngl
+sngl test --platform=gtk4 branches.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin branches.sngl
+sngl test --platform=android branches.sngl
 stdout 'ok   2 tests, 0 failures'
 
 sngl test --platform=none order.sngl
@@ -357,16 +357,16 @@ stdout 'ok   1 tests, 0 failures'
 ! sngl test --platform=html order.sngl
 stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
 
-! sngl test --platform=bubbletea --language=go order.sngl
+! sngl test --platform=bubbletea order.sngl
 stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
 
-! sngl test --platform=fyne --language=go order.sngl
+! sngl test --platform=fyne order.sngl
 stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
 
-! sngl test --platform=gtk4 --language=go order.sngl
+! sngl test --platform=gtk4 order.sngl
 stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
 
-! sngl test --platform=android --language=kotlin order.sngl
+! sngl test --platform=android order.sngl
 stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
 
 sngl test --platform=none unused4.sngl
@@ -375,13 +375,13 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html unused4.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go unused4.sngl
+sngl test --platform=bubbletea unused4.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go unused4.sngl
+sngl test --platform=fyne unused4.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go unused4.sngl
+sngl test --platform=gtk4 unused4.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none ternary.sngl
@@ -390,13 +390,13 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html ternary.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go ternary.sngl
+sngl test --platform=bubbletea ternary.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go ternary.sngl
+sngl test --platform=fyne ternary.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go ternary.sngl
+sngl test --platform=gtk4 ternary.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none condloop.sngl
@@ -405,16 +405,16 @@ stdout 'ok   1 tests, 0 failures'
 ! sngl test --platform=html condloop.sngl
 stderr 'condloop.sngl:16:18: `v` holds a ref read when it was declared'
 
-! sngl test --platform=bubbletea --language=go condloop.sngl
+! sngl test --platform=bubbletea condloop.sngl
 stderr 'condloop.sngl:16:18: `v` holds a ref read when it was declared'
 
-! sngl test --platform=fyne --language=go condloop.sngl
+! sngl test --platform=fyne condloop.sngl
 stderr 'condloop.sngl:16:18: `v` holds a ref read when it was declared'
 
-! sngl test --platform=gtk4 --language=go condloop.sngl
+! sngl test --platform=gtk4 condloop.sngl
 stderr 'condloop.sngl:16:18: `v` holds a ref read when it was declared'
 
-! sngl test --platform=android --language=kotlin condloop.sngl
+! sngl test --platform=android condloop.sngl
 stderr 'condloop.sngl:16:18: `v` holds a ref read when it was declared'
 
 sngl test --platform=none literal.sngl
@@ -423,16 +423,16 @@ stdout 'ok   1 tests, 0 failures'
 ! sngl test --platform=html literal.sngl
 stderr 'literal.sngl:19:14: `v` holds a ref read when it was declared'
 
-! sngl test --platform=bubbletea --language=go literal.sngl
+! sngl test --platform=bubbletea literal.sngl
 stderr 'literal.sngl:19:14: `v` holds a ref read when it was declared'
 
-! sngl test --platform=fyne --language=go literal.sngl
+! sngl test --platform=fyne literal.sngl
 stderr 'literal.sngl:19:14: `v` holds a ref read when it was declared'
 
-! sngl test --platform=gtk4 --language=go literal.sngl
+! sngl test --platform=gtk4 literal.sngl
 stderr 'literal.sngl:19:14: `v` holds a ref read when it was declared'
 
-! sngl test --platform=android --language=kotlin literal.sngl
+! sngl test --platform=android literal.sngl
 stderr 'literal.sngl:19:14: `v` holds a ref read when it was declared'
 
 sngl test --platform=none headless.sngl
@@ -441,16 +441,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html headless.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go headless.sngl
+sngl test --platform=bubbletea headless.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go headless.sngl
+sngl test --platform=fyne headless.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go headless.sngl
+sngl test --platform=gtk4 headless.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin headless.sngl
+sngl test --platform=android headless.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- chain.sngl --
@@ -484,7 +484,7 @@ func testChain(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- unused.sngl --
@@ -518,7 +518,7 @@ func testChain(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- ret.sngl --
@@ -557,7 +557,7 @@ func testChain(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- same.sngl --
@@ -591,7 +591,7 @@ func testSame(t Test, c main) {
     t.assert(c.t.value == "main")
 }
 
-window {
+app {
     main
 }
 -- method.sngl --
@@ -629,7 +629,7 @@ func testOutOfBlock(t Test, c main) {
     t.assert(c.total == 0)
 }
 
-window {
+app {
     main
 }
 -- slotrec.sngl --
@@ -672,7 +672,7 @@ func testSlot(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- twoway.sngl --
@@ -707,7 +707,7 @@ func testTwoWay(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- alias.sngl --
@@ -734,7 +734,7 @@ func testAlias(t Test, c main) {
     t.assert(v == null)
 }
 
-window {
+app {
     main
 }
 -- list.sngl --
@@ -761,7 +761,7 @@ func testList(t Test, c main) {
     t.assert(ts.length() == 3)
 }
 
-window {
+app {
     main
 }
 -- unused2.sngl --
@@ -801,7 +801,7 @@ func testChain(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- alias3.sngl --
@@ -828,7 +828,7 @@ func testLoop(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- fp.sngl --
@@ -861,7 +861,7 @@ func testArg(t Test, c main) {
     t.assert(c.took)
 }
 
-window {
+app {
     main
 }
 -- ret2.sngl --
@@ -912,7 +912,7 @@ func testChain(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- lat.sngl --
@@ -948,7 +948,7 @@ func testLat(t Test, c main) {
     t.assert(c.last == 3)
 }
 
-window {
+app {
     main
 }
 -- method2.sngl --
@@ -994,7 +994,7 @@ func testC(t Test, c main) {
     t.assert(c.b.twice() == 6)
 }
 
-window {
+app {
     main
 }
 -- kret.sngl --
@@ -1054,7 +1054,7 @@ func testKt(t Test, c main) {
     t.assert(c.n == 4)
 }
 
-window {
+app {
     main
 }
 -- unused3.sngl --
@@ -1102,7 +1102,7 @@ func testDecided(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- branches.sngl --
@@ -1138,7 +1138,7 @@ func testElseLoop(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- order.sngl --
@@ -1163,7 +1163,7 @@ func testOrder(t Test, c main) {
     t.assert(c.show() && v == null)
 }
 
-window {
+app {
     main
 }
 -- unused4.sngl --
@@ -1203,7 +1203,7 @@ func testChain(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
 -- ternary.sngl --
@@ -1229,7 +1229,7 @@ func testTernary(t Test, c main) {
     t.assert(c.pick ? c.show() : v == null)
 }
 
-window {
+app {
     main
 }
 -- condloop.sngl --
@@ -1255,7 +1255,7 @@ func testCond(t Test, c main) {
     t.assert(k == 2)
 }
 
-window {
+app {
     main
 }
 -- literal.sngl --
@@ -1280,7 +1280,7 @@ func testLambda(t Test, c main) {
     t.assert(v == null)
 }
 
-window {
+app {
     main
 }
 -- headless.sngl --
@@ -1304,7 +1304,7 @@ func testLoop(t test.Test, c box) {
     }
 }
 
-ui.window(title="x") {
+ui.app(title="x") {
     box()
 }
 -- testrun/android/kotlin/branches.sngl/main/1 --
@@ -1484,7 +1484,7 @@ sha256:217020e2b211044fb4c166f5fd062440
   ]
 }
 -- testrun/bubbletea/go/branches.sngl/main/1 --
-sha256:95b1f53f09fcc43cb8453d14dbf14081
+sha256:50ec39f91262a6a1639e5d40b29c2d21
 {
   "results": [
     {
@@ -1498,7 +1498,7 @@ sha256:95b1f53f09fcc43cb8453d14dbf14081
   ]
 }
 -- testrun/bubbletea/go/chain.sngl/main/1 --
-sha256:e41d629a85471b13f3ca98f984fa42d5
+sha256:a3da564750f16e0bba90e9338cd9f392
 {
   "results": [
     {
@@ -1508,7 +1508,7 @@ sha256:e41d629a85471b13f3ca98f984fa42d5
   ]
 }
 -- testrun/bubbletea/go/fp.sngl/main/1 --
-sha256:e06c18c37d0b64de59522a0af452022b
+sha256:0a74339db0fcd956b0a08a32240176c7
 {
   "results": [
     {
@@ -1522,7 +1522,7 @@ sha256:e06c18c37d0b64de59522a0af452022b
   ]
 }
 -- testrun/bubbletea/go/headless.sngl/box/1 --
-sha256:b27ab901db43f15b763bd03b714ea39e
+sha256:ad4ff508315cd58d27728b2707b0be05
 {
   "results": [
     {
@@ -1532,7 +1532,7 @@ sha256:b27ab901db43f15b763bd03b714ea39e
   ]
 }
 -- testrun/bubbletea/go/kret.sngl/main/1 --
-sha256:2545c83e91fdce9b2dffa86bd542b465
+sha256:583e5bd4ec70894b449f435f38ca3aaf
 {
   "results": [
     {
@@ -1542,7 +1542,7 @@ sha256:2545c83e91fdce9b2dffa86bd542b465
   ]
 }
 -- testrun/bubbletea/go/lat.sngl/main/1 --
-sha256:b6ba6d7e5171c855347f7e29ad726ff0
+sha256:a5a07366ccc8dfb83aa4db0b1a072f52
 {
   "results": [
     {
@@ -1552,7 +1552,7 @@ sha256:b6ba6d7e5171c855347f7e29ad726ff0
   ]
 }
 -- testrun/bubbletea/go/method.sngl/main/1 --
-sha256:df3a8677278e957991eb3f57f36b1dea
+sha256:2a98ad38a9a3ca8dc7f0e74048751677
 {
   "results": [
     {
@@ -1562,7 +1562,7 @@ sha256:df3a8677278e957991eb3f57f36b1dea
   ]
 }
 -- testrun/bubbletea/go/method2.sngl/main/1 --
-sha256:54759fd67b1adc1d11da5e219820ab11
+sha256:d4c25af5a2839292f343e36157d9085e
 {
   "results": [
     {
@@ -1580,7 +1580,7 @@ sha256:54759fd67b1adc1d11da5e219820ab11
   ]
 }
 -- testrun/bubbletea/go/ret.sngl/main/1 --
-sha256:8d249c6a58f1c0959c0db77bebc773d1
+sha256:6d1a461d2159a49e9a3bf91aefe18889
 {
   "results": [
     {
@@ -1590,7 +1590,7 @@ sha256:8d249c6a58f1c0959c0db77bebc773d1
   ]
 }
 -- testrun/bubbletea/go/ret2.sngl/main/1 --
-sha256:beb95caee4728f8643d87cb5aba633bb
+sha256:5e0e5da34926f37b2e1f058993d26221
 {
   "results": [
     {
@@ -1600,7 +1600,7 @@ sha256:beb95caee4728f8643d87cb5aba633bb
   ]
 }
 -- testrun/bubbletea/go/same.sngl/main/1 --
-sha256:ee649614bd556f442328792e21f9fbc6
+sha256:ba902ba9ad74c01f8a9a13ae9fb13ee8
 {
   "results": [
     {
@@ -1610,7 +1610,7 @@ sha256:ee649614bd556f442328792e21f9fbc6
   ]
 }
 -- testrun/bubbletea/go/ternary.sngl/main/1 --
-sha256:f7636d8fa6680bab75e22f5c5a7224d0
+sha256:e98e79e1ff72ddc425bb9ddfdfbc794a
 {
   "results": [
     {
@@ -1620,7 +1620,7 @@ sha256:f7636d8fa6680bab75e22f5c5a7224d0
   ]
 }
 -- testrun/bubbletea/go/unused.sngl/main/1 --
-sha256:42b481968f98b7ea45ce2c9002213c32
+sha256:d7aed9b13f304eca8bfbbea82d21088c
 {
   "results": [
     {
@@ -1630,7 +1630,7 @@ sha256:42b481968f98b7ea45ce2c9002213c32
   ]
 }
 -- testrun/bubbletea/go/unused2.sngl/main/1 --
-sha256:be388707b4d8a614eff044638171921e
+sha256:ced1cabfe9108afa6128e255b5711bf9
 {
   "results": [
     {
@@ -1640,7 +1640,7 @@ sha256:be388707b4d8a614eff044638171921e
   ]
 }
 -- testrun/bubbletea/go/unused3.sngl/main/1 --
-sha256:0acdcc57f4bf22e06ca2086a7fcb8fb5
+sha256:308a88c87ed0ea1031d26a7830d5ad4c
 {
   "results": [
     {
@@ -1654,7 +1654,7 @@ sha256:0acdcc57f4bf22e06ca2086a7fcb8fb5
   ]
 }
 -- testrun/bubbletea/go/unused4.sngl/main/1 --
-sha256:da7f4c9c932430ed2bfa749e5957befa
+sha256:204d909f743620087909cd0903c93a95
 {
   "results": [
     {
@@ -1864,7 +1864,7 @@ sha256:dc4763d0ebad423c5026994726cd37b1
   ]
 }
 -- testrun/gtk4/go/branches.sngl/main/1 --
-sha256:2f2a2c38b67359e33d0ab23903a992ce
+sha256:e0baeee9786604381afa952ad7e9a096
 {
   "results": [
     {
@@ -1878,7 +1878,7 @@ sha256:2f2a2c38b67359e33d0ab23903a992ce
   ]
 }
 -- testrun/gtk4/go/chain.sngl/main/1 --
-sha256:40293377c7e32d32878fe1ac899b0ee5
+sha256:55b3a5442be61328f9a8e7f1f589a52f
 {
   "results": [
     {
@@ -1888,7 +1888,7 @@ sha256:40293377c7e32d32878fe1ac899b0ee5
   ]
 }
 -- testrun/gtk4/go/fp.sngl/main/1 --
-sha256:1b6c3a9dbf8b0f0bb5b95fa40f8454bf
+sha256:9138e01d51d102e53e89de96b1b003c7
 {
   "results": [
     {
@@ -1902,7 +1902,7 @@ sha256:1b6c3a9dbf8b0f0bb5b95fa40f8454bf
   ]
 }
 -- testrun/gtk4/go/headless.sngl/box/1 --
-sha256:c7568eebcf909ff5a5124976b69223a5
+sha256:4af0b55c7f9cda92edb53fbda6253779
 {
   "results": [
     {
@@ -1912,7 +1912,7 @@ sha256:c7568eebcf909ff5a5124976b69223a5
   ]
 }
 -- testrun/gtk4/go/kret.sngl/main/1 --
-sha256:053ad0240a7c5364627786c350422436
+sha256:decf71c04eed79ff321e64dfe06a4447
 {
   "results": [
     {
@@ -1922,7 +1922,7 @@ sha256:053ad0240a7c5364627786c350422436
   ]
 }
 -- testrun/gtk4/go/lat.sngl/main/1 --
-sha256:7914bcf9889f765283da585ad00fb712
+sha256:9f0996c47c5979dded81083bb8c24d24
 {
   "results": [
     {
@@ -1932,7 +1932,7 @@ sha256:7914bcf9889f765283da585ad00fb712
   ]
 }
 -- testrun/gtk4/go/method.sngl/main/1 --
-sha256:da28413d95e5cbf83df36e25e0e25b14
+sha256:27418b0a8bb024ec2ea8b9f0edba3db3
 {
   "results": [
     {
@@ -1942,7 +1942,7 @@ sha256:da28413d95e5cbf83df36e25e0e25b14
   ]
 }
 -- testrun/gtk4/go/method2.sngl/main/1 --
-sha256:d6240b7751ff103244124e8f5b5f162a
+sha256:498b0e3eadae7bfdcebba772f8ef2dc8
 {
   "results": [
     {
@@ -1960,7 +1960,7 @@ sha256:d6240b7751ff103244124e8f5b5f162a
   ]
 }
 -- testrun/gtk4/go/ret.sngl/main/1 --
-sha256:f39ba8f0684a8ef6efacbf05f6deb5bb
+sha256:c117e594a9466433f0e51751f1488e8f
 {
   "results": [
     {
@@ -1970,7 +1970,7 @@ sha256:f39ba8f0684a8ef6efacbf05f6deb5bb
   ]
 }
 -- testrun/gtk4/go/ret2.sngl/main/1 --
-sha256:32bb4dc54ea4fecfa82671de5b5c0056
+sha256:34d247e68a9bbde84149cabf52a5d566
 {
   "results": [
     {
@@ -1980,7 +1980,7 @@ sha256:32bb4dc54ea4fecfa82671de5b5c0056
   ]
 }
 -- testrun/gtk4/go/same.sngl/main/1 --
-sha256:96591f79af7aed6ced976c5f0b016991
+sha256:2c69035bc000a098277472d09378495c
 {
   "results": [
     {
@@ -1990,7 +1990,7 @@ sha256:96591f79af7aed6ced976c5f0b016991
   ]
 }
 -- testrun/gtk4/go/slotrec.sngl/main/1 --
-sha256:e5f37eaa08f076cddce7e1959f7cf075
+sha256:839841897304aae1e43d681a4ea49809
 {
   "results": [
     {
@@ -2000,7 +2000,7 @@ sha256:e5f37eaa08f076cddce7e1959f7cf075
   ]
 }
 -- testrun/gtk4/go/ternary.sngl/main/1 --
-sha256:d00ba59f46fa1d1b037200a8e4115441
+sha256:ca56a18777216b741603da8839af2295
 {
   "results": [
     {
@@ -2010,7 +2010,7 @@ sha256:d00ba59f46fa1d1b037200a8e4115441
   ]
 }
 -- testrun/gtk4/go/twoway.sngl/main/1 --
-sha256:2511f58fed844bc503374f98b40b9cbe
+sha256:54c853837938bd8af86f4c8db40e80a4
 {
   "results": [
     {
@@ -2020,7 +2020,7 @@ sha256:2511f58fed844bc503374f98b40b9cbe
   ]
 }
 -- testrun/gtk4/go/unused.sngl/main/1 --
-sha256:75139c75c6d3ff9111ef5407ea8356d2
+sha256:48ba1d11ae357d1e0dcf1b272e293f52
 {
   "results": [
     {
@@ -2030,7 +2030,7 @@ sha256:75139c75c6d3ff9111ef5407ea8356d2
   ]
 }
 -- testrun/gtk4/go/unused2.sngl/main/1 --
-sha256:6f8c7e1725b45c4047839d1aa730288a
+sha256:139d03e55dc16c4ab5fd38eb1da3950a
 {
   "results": [
     {
@@ -2040,7 +2040,7 @@ sha256:6f8c7e1725b45c4047839d1aa730288a
   ]
 }
 -- testrun/gtk4/go/unused3.sngl/main/1 --
-sha256:73d45973191dc228bda90175b74ab515
+sha256:9a935cf34f56a73d7d4b2da41d1239a5
 {
   "results": [
     {
@@ -2054,7 +2054,7 @@ sha256:73d45973191dc228bda90175b74ab515
   ]
 }
 -- testrun/gtk4/go/unused4.sngl/main/1 --
-sha256:ebffa411349ae8e1fa310006ca8e8ef4
+sha256:708f4dfbeab5438f241144c3fc6d7b21
 {
   "results": [
     {

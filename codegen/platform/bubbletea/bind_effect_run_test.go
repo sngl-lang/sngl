@@ -5,7 +5,7 @@ import "testing"
 const bindEffectRunSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var name = ""
     var renames = 0
 

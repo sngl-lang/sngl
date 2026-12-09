@@ -1,0 +1,31 @@
+// Pins what may carry `#[build.opt]`: a const of the package, with a default,
+// of a type a command line can write.
+import build "sngl:build"
+import ui "sngl:ui"
+
+enum Env { dev, prod }
+
+enum Shape {
+    circle float
+    square
+}
+
+#[build.opt]
+const env = Env.dev
+
+#[build.opt]
+const retries = 3
+
+#[build.opt]
+const hosts = ["a", "b"] // ERROR(check) "build option \"hosts\" is a list[string], which a command line cannot write"
+
+#[build.opt]
+const shape = Shape.square // ERROR(check) "build option \"shape\" is an enum whose member circle holds a value"
+
+#[build.opt] // ERROR(check) "#[build.opt] cannot mark a var; a build option is a const"
+var port = 8080
+
+component Panel ui.node {
+    #[build.opt]
+    const wide = true // ERROR(check) "build option \"wide\" is declared in a body; an option is a const of the package"
+}

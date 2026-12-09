@@ -6,5 +6,5 @@ func test() {
     var x = add(a=1, 0) // ERROR(check) "positional argument after named"
 }
 
-window {
+app {
 }

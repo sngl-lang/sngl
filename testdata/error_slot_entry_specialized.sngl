@@ -30,7 +30,7 @@ component shapes[T any = d.shape](item component(content component T) node) node
     }
 }
 
-window {
+app {
     var n = 1
 
     each(v=1) {

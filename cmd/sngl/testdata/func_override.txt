@@ -48,7 +48,7 @@ func label[html.platform](n) {
     return "web n=" + string(n)
 }
 
-window #w(title="t") {
+app(title="t") {
     text(value=label(3))
 }
 
@@ -64,7 +64,7 @@ func int.describe[html.platform](n) {
     return "web " + string(n)
 }
 
-window #w(title="t") {
+app(title="t") {
     text(value=int.describe(3))
 }
 
@@ -76,7 +76,7 @@ func label(n int) string { return "base" }
 
 func label[html.platform](n string) { return "x" }
 
-window #w(title="t") {
+app(title="t") {
     text(value=label(1))
 }
 
@@ -88,7 +88,7 @@ func label(n int) string { return "base" }
 
 func label[html.platform] string { return "x" }
 
-window #w(title="t") {
+app(title="t") {
     text(value=label(1))
 }
 
@@ -102,7 +102,7 @@ func label[html.platform] { return "a" }
 
 func label[html.platform] { return "b" }
 
-window #w(title="t") {
+app(title="t") {
     text(value=label(1))
 }
 
@@ -112,6 +112,6 @@ import "sngl:platform/html"
 
 func nope[html.platform] { return "x" }
 
-window #w(title="t") {
+app(title="t") {
     text(value="hi")
 }

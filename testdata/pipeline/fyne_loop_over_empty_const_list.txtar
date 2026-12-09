@@ -4,14 +4,10 @@ kept a struct only where something named its declaration, and an empty
 literal names it only in its own type, so the struct was dropped and every
 Go target named an undeclared type.
 
+targets fyne
+
 -- main.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 const periods list[int] = []
 
@@ -19,7 +15,7 @@ component ticker(d int) {
     ui.text("")
 }
 
-ui.window {
+ui.app {
     for var p = periods {
         ticker(0)
     }

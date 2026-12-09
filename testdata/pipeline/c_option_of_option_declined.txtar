@@ -5,15 +5,11 @@ ir.Declined.
 declines: converting option[int] to option[option[int]]
 
 -- main.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import async "sngl:async"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    c {
-        gtk4
-    }
-}
 
 func fetchOne(k int, life async.Lifetime) async.Result[option[int]] {
     return {ok=k}
@@ -43,6 +39,10 @@ func testHandlerWritesItsOwnValue(t test.Test, c main) {
     t.wait(func() => c.shown.value == "3", 3000)
 }
 
-ui.window {
-    main
+c.main {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
 }

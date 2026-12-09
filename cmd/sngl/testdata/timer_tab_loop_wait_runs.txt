@@ -30,22 +30,24 @@ stdout '^ok +2 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import time "sngl:time"
 import ui "sngl:ui"
@@ -90,8 +92,16 @@ func testAStatefulTimerInATabsLoopTicks(t Test, c main) {
     t.assert(c.s[0].n > 1 && c.s[1].n > 1)
 }
 
-ui.window {
+ui.app {
     main
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:f9689cc4a5b9a9aaa512ae5cecf11568
@@ -108,7 +118,7 @@ sha256:f9689cc4a5b9a9aaa512ae5cecf11568
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:9c7710336572c77c5822ce546a5142f5
+sha256:0ed62e8c950eaabae74144d8da8b3162
 {
   "results": [
     {
@@ -122,7 +132,7 @@ sha256:9c7710336572c77c5822ce546a5142f5
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:e0f38df383e89a4b7201475474093a1c
+sha256:f6cf2e433391becee0ce277f3091ae06
 {
   "results": [
     {
@@ -136,7 +146,7 @@ sha256:e0f38df383e89a4b7201475474093a1c
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:3cd4c4d0a4a2a1dbc4ef35f5fa0ef156
+sha256:1f948f1987da819c1a79b5ac859d5c37
 {
   "results": [
     {
@@ -150,7 +160,7 @@ sha256:3cd4c4d0a4a2a1dbc4ef35f5fa0ef156
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:56686cc789a3cef9ed243a6e10fb1be2
+sha256:eda2502528607a6e7342c3c67162de1b
 {
   "results": [
     {
@@ -164,7 +174,7 @@ sha256:56686cc789a3cef9ed243a6e10fb1be2
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:ce4286f1a6d8e77acf8579ad7b40dd91
+sha256:11ee95233fa7e29ae14ca9426b9993c2
 {
   "results": [
     {

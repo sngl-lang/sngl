@@ -16,16 +16,16 @@ stdout '^ok +2 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 -- app.sngl --
@@ -53,11 +53,11 @@ func testTheCardsClickIsTheCards(t Test, c cardWithButton) {
     t.assert(c.buttonClicks == 0)
 }
 
-ui.window {
+ui.app {
     cardWithButton
 }
 -- testrun/android/kotlin/app.sngl/cardWithButton/1 --
-sha256:26ee7893f3ff814cc27801f794b99c58
+sha256:20bb99f7e1972ea079e95058ae192334
 {
   "results": [
     {
@@ -71,7 +71,7 @@ sha256:26ee7893f3ff814cc27801f794b99c58
   ]
 }
 -- testrun/bubbletea/go/app.sngl/cardWithButton/1 --
-sha256:90d8e1a74fa791263b9a39d1d22f2187
+sha256:5b70f67d2130e7a0f5d3cc09c7801111
 {
   "results": [
     {
@@ -99,7 +99,7 @@ sha256:7e423a9116ca2851d792a023b70f93fe
   ]
 }
 -- testrun/gtk4/go/app.sngl/cardWithButton/1 --
-sha256:f4a35ad64076e5708d5105e90e5714bb
+sha256:5f80729a638aa4310d293e8969dacabb
 {
   "results": [
     {

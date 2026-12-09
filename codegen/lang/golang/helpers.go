@@ -148,7 +148,7 @@ func LiftsToFreeFunc(pkg *ir.Package, fn *ir.Func) bool {
 	if pkg == nil || receiver == "" {
 		return false
 	}
-	if hostDeclared(fn.RecvDecl()) {
+	if hostDeclared(fn.RecvDecl(pkg)) {
 		return true
 	}
 	for _, c := range pkg.Components {
@@ -191,12 +191,12 @@ func hostDeclared(decl ir.Symbol) bool {
 // Translator.TranslateIRLiteral (the LangTranslator literal hook); the main
 // expression path uses GoIRContext.evalLiteral. Unit/temporal literals route
 // through the dedicated Lower*LiteralGo helpers.
-func translateIRLiteral(n *ir.Literal) string {
+func translateIRLiteral(pkg *ir.Package, n *ir.Literal) string {
 	if n == nil {
 		return "nil"
 	}
 	if n.Suffix != "" {
-		if out, ok := LowerUnitLiteralGo(n); ok {
+		if out, ok := LowerUnitLiteralGo(pkg, n); ok {
 			return out
 		}
 		// Non-unit literal that carries a suffix (shouldn't normally
@@ -288,15 +288,15 @@ func ComponentRenderMethod(componentName string) string {
 // instantiates, or nil when call is not one. The declaration is the argument,
 // so a platform emitting the handle can name the record's type without
 // re-deriving which component it belongs to.
-func CreateComponentTarget(call *ir.Call) *ir.Component {
-	if call == nil || call.Func == nil || call.Func.Name != "CreateComponent" || len(call.Args) == 0 {
+func CreateComponentTarget(pkg *ir.Package, call *ir.Call) *ir.Component {
+	if call == nil || call.Func.In(pkg) == nil || call.Func.In(pkg).Name != "CreateComponent" || len(call.Args) == 0 {
 		return nil
 	}
 	id, ok := call.Args[0].Value.(*ir.Ident)
 	if !ok {
 		return nil
 	}
-	comp, _ := id.Sym.(*ir.Component)
+	comp, _ := id.Sym.In(pkg).(*ir.Component)
 	return comp
 }
 
@@ -340,7 +340,7 @@ func PageNodes(pkg *ir.Package, comp *ir.Component) map[string]bool {
 	own := ownerNames(comp.Vars, comp.Stmts, comp.Funcs)
 	out := map[string]bool{}
 	for _, o := range ir.Owners(pkg) {
-		if o.Comp != nil && o.Comp.RuntimeInstance {
+		if o.Comp != nil && ir.RuntimeInstance(pkg, o.Comp) {
 			continue
 		}
 		for name := range ownerNames(o.Vars, o.Stmts(), o.Funcs) {
@@ -467,7 +467,7 @@ func DefersInstanceMounts(pkg *ir.Package) bool {
 		return false
 	}
 	for _, c := range pkg.Components {
-		if c == nil || !c.RuntimeInstance {
+		if c == nil || !ir.RuntimeInstance(pkg, c) {
 			continue
 		}
 		for _, s := range c.Stmts {
@@ -483,7 +483,7 @@ func DefersInstanceMounts(pkg *ir.Package) bool {
 // lowering appends to its body (ir.Package.Mounts).
 func IsFirstSettle(pkg *ir.Package, s ir.Stmt) bool {
 	cs, ok := s.(*ir.CallStmt)
-	return ok && cs.Call != nil && cs.Call.Func != nil && len(cs.Call.Args) == 0 && slices.Contains(pkg.Mounts, cs.Call.Func)
+	return ok && cs.Call != nil && cs.Call.Func.In(pkg) != nil && len(cs.Call.Args) == 0 && slices.Contains(pkg.Mounts, cs.Call.Func.In(pkg))
 }
 
 // DeferredMountLine spells line, a call `c.__effects0_settle()`, as the

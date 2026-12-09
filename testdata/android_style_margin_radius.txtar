@@ -5,14 +5,10 @@ in a Row's or a Column's content, so a spliced child's weight call lands inside
 that lambda, and a component built at run time is handed a closure written
 there, which makes its root a real share of the Row rather than of the screen.
 
+targets android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 var held ui.Style = {margin=8px, borderRadius=4px, padding=2px, flex=1}
 
@@ -29,7 +25,7 @@ component tally(label string) ui.node {
     })
 }
 
-ui.window(title="Style") {
+ui.app(title="Style") {
     ui.vbox(style={margin=12px, borderRadius=6px}) {
         ui.text(value="literal", style={margin=4px, borderRadius=2px, flex=1})
         ui.button(text="held", style=held)
@@ -377,9 +373,9 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     return m
 }
 
-fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+
+fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 -- out/kotlin/android/SnglFlexShare.kt --
 package test.sngl.app
 
@@ -529,4 +525,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:c32f106efb8de215c12e32acc40236c5
+pass sha256:e4762a8eefbbc12cd7fec706c600e5c5

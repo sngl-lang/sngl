@@ -31,9 +31,6 @@ import ui "sngl:ui"
 struct Holder[T any] {
     item T
 }
-
-ui.window {
-}
 -- main.sngl --
 import . "sngl:ui"
 import b "box"
@@ -46,7 +43,7 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }
 -- lit/box/box.sngl --
@@ -54,9 +51,6 @@ import ui "sngl:ui"
 
 struct Holder[T any] {
     item T
-}
-
-ui.window {
 }
 -- lit/main.sngl --
 import . "sngl:ui"
@@ -67,7 +61,7 @@ component main node {
     text(value="{h.item}")
 }
 
-window {
+app {
     main
 }
 -- arity/box/box.sngl --
@@ -75,9 +69,6 @@ import ui "sngl:ui"
 
 struct Plain {
     n int
-}
-
-ui.window {
 }
 -- arity/main.sngl --
 import . "sngl:ui"
@@ -87,5 +78,5 @@ component show(p b.Plain[int]) node {
     text(value="{p.n}")
 }
 
-window {
+app {
 }

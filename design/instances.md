@@ -455,6 +455,22 @@ never ran there either, and an owned derived value kept the first value it
 made (`testdata/owned_derived_built_once_on_entry.txtar`'s
 `testRebuiltOnAWriteWhileShown`).
 
+**Settle hooks.** A function of a library package that writes state does
+not call a program's settle: which effect groups a write reaches is the
+program's, and a call per group in the function's body had `gtk4.commit` read
+differently for every program with an effect. It calls a hook instead,
+`__after_<package>_<function>`, before each return and at its end
+(`injectSettles`, `settleHook`), whether or not the program has an effect, and
+the hook is a function of the build whose body is the settles of the groups
+that function's writes reach, or a bare return: a function with an empty
+block is one with no body, which no target emits. A second block of one
+function -- a lambda's -- takes the name with a count. The hook mutates and
+returns nothing, so the optimizer neither inlines nor drops it. A program's
+own function still calls its settles directly. Not yet the same for every
+program: a flag an `@update` key sets after the one write it reads
+(`markInto`), and the hook of a generic function's instance, whose name
+carries the build's `__instN`.
+
 **A package var an effect is keyed on is a prop of an instance built at run
 time** (`passEffectOutsideKeys`, just before passEffect). The effect lowering
 marks a key's `@update` and settles its scope after each write to what the

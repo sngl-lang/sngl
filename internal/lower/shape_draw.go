@@ -25,14 +25,13 @@ var passShapeDraw = pass{
 // in one program name the same context in their own scopes.
 const canvasCtxName = "ctx"
 
-func lowerShapeDraw(pkg *ir.Package, _ Features, opts Options) error {
+func lowerShapeDraw(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg == nil || !pkg.UsesDrawShapes() {
 		return nil
 	}
 	var failed error
-	names := namesOrOwn(opts.names)
 	for _, o := range ir.Owners(pkg) {
-		walkCanvases(o.Stmts(), names, &failed)
+		walkCanvases(pkg, o.Stmts(), &failed)
 	}
 	return failed
 }
@@ -44,32 +43,32 @@ func lowerShapeDraw(pkg *ir.Package, _ Features, opts Options) error {
 // under it got there rather than a node. Stopping at NodeInsts left such a
 // canvas unspliced and its shapes rendered as widgets. A context override is
 // gone by now: passContext runs first on every target that draws.
-func walkCanvases(stmts []ir.Stmt, names renamer, failed *error) {
+func walkCanvases(pkg *ir.Package, stmts []ir.Stmt, failed *error) {
 	for _, s := range stmts {
 		switch v := s.(type) {
 		case *ir.NodeInst:
 			if ir.IsShapeContainer(v) {
-				spliceCanvas(v, names, failed)
+				spliceCanvas(pkg, v, failed)
 				continue
 			}
-			walkCanvases(v.Children, names, failed)
-			// And its slots: a window's favicon is a drawing in the slot an
-			// override fills, android's Screen's `icon`. Walking children
-			// alone left it unspliced, and the image drew nothing.
+			walkCanvases(pkg, v.Children, failed)
+			// A window's favicon is a drawing in the slot an override fills,
+			// android's Screen `icon`. Walking children alone left it unspliced
+			// and the image drew nothing.
 			for _, name := range ir.SlotNames(v.Slots) {
 				if sc := v.Slots[name]; sc != nil {
-					walkCanvases(sc.Body, names, failed)
+					walkCanvases(pkg, sc.Body, failed)
 				}
 			}
 		case *ir.If, *ir.For, *ir.Match:
 			for _, b := range ir.TransparentBlocks(v) {
-				walkCanvases(*b, names, failed)
+				walkCanvases(pkg, *b, failed)
 			}
 		case *ir.ErrorBoundary:
 			// Children alone: passBoundaryFailed has already rewritten the
 			// pair into a reactive `if` over its flag, so walking Failed would
 			// find the fallback a second time.
-			walkCanvases(v.Children, names, failed)
+			walkCanvases(pkg, v.Children, failed)
 		}
 	}
 }
@@ -84,23 +83,16 @@ func walkCanvases(stmts []ir.Stmt, names renamer, failed *error) {
 // applyStyle and gtk4's paint were shaken away as unreferenced, and a
 // zero-alpha stroke test that should have folded to false emitted a second
 // drawRect on android.
-func spliceCanvas(canvas *ir.NodeInst, names renamer, failed *error) {
+func spliceCanvas(pkg *ir.Package, canvas *ir.NodeInst, failed *error) {
 	var body []ir.Stmt
-	// Every name the drawing reads before a shape is spliced into it: what
-	// the call sites' arguments name -- a component's state, a func a step's
-	// coordinates call -- is in scope wherever the bodies land, so a local of
-	// the same name would shadow it.
-	taken := map[string]bool{}
-	readNames(canvas.Children, declaredIn(canvas.Children), taken)
 	// Typed by the first shape that is handed it: the platform's context,
 	// which its draw payload declares (drawPayloadWith).
-	emitShapes(canvas.Children, &body, drawEnv{
+	emitShapes(pkg, canvas.Children, &body, drawEnv{
 		ctx:      &ir.Param{Name: canvasCtxName},
 		width:    canvas.CanvasPx("width"),
 		height:   canvas.CanvasPx("height"),
 		inFlight: map[*ir.Component]bool{},
-		taken:    taken,
-		names:    names,
+		locals:   &drawLocals{taken: map[string]bool{}, names: renamer{}},
 		failed:   failed,
 	})
 	canvas.Children = body
@@ -120,44 +112,66 @@ type drawEnv struct {
 	// nested call: a copy would forget what its caller was inside, which is the
 	// whole question.
 	inFlight map[*ir.Component]bool
+	// locals is what the drawing's spliced bodies declare, shared by every
+	// copy of drawEnv as inFlight is.
+	locals *drawLocals
 	// failed is the first recursion found. Held here rather than returned,
 	// because the five functions between this and lowerShapeDraw have no error
 	// in their signatures and a drawing is the only thing they can fail at.
 	failed *error
-	// taken is every name the drawing's scope holds so far: what it reads,
-	// and each local a spliced body declared. Shared, as inFlight is, since
-	// every body lands in the one scope however deep the call that spliced
-	// it.
+}
+
+// drawLocals is the names the bodies spliced into one drawing declare, and
+// the renamer giving a later one's local a name of its own. Every shape's
+// drawing is a statement of one paint function, so two paths each declaring
+// `at` declared it twice in one scope, which C and Go refuse
+// (testdata/canvas_shape_locals.txtar).
+type drawLocals struct {
 	taken map[string]bool
-	// names is the lowering's renamer, which numbers a body's local renamed
-	// where it would collide (ownLocals).
 	names renamer
 }
 
-func emitShapes(children []ir.Stmt, body *[]ir.Stmt, env drawEnv) {
+// own is a spliced body, its locals (and its lambdas' parameters) renamed
+// where an earlier body in the drawing declared their names, which it then
+// counts as declared.
+func (env drawEnv) own(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
+	if env.locals == nil {
+		return stmts
+	}
+	stmts = freshenShadowingParams(pkg, stmts, env.locals.taken, env.locals.names)
+	_ = ir.Walk(stmts, func(n ir.Node) error {
+		if v, ok := n.(*ir.LocalVar); ok {
+			env.locals.taken[v.Name] = true
+		}
+		return nil
+	})
+	return stmts
+}
+
+func emitShapes(pkg *ir.Package, children []ir.Stmt, body *[]ir.Stmt, env drawEnv) {
 	for _, s := range children {
 		switch v := s.(type) {
 		case *ir.NodeInst:
-			emitShape(v, body, env)
+			emitShape(pkg, v, body, env)
 		case *ir.If:
 			// The draw function is imperative, so the conditional and the loop
 			// a canvas body was written with survive into it. Skipping them --
 			// which is what reading only NodeInsts did -- silently dropped
 			// every shape a program drew from data.
 			var then, otherwise []ir.Stmt
-			emitShapes(v.Body, &then, env)
-			emitShapes(v.Else, &otherwise, env)
+			emitShapes(pkg, v.Body, &then, env)
+			emitShapes(pkg, v.Else, &otherwise, env)
 			*body = append(*body, &ir.If{AST: v.AST, Cond: v.Cond, Body: then, Else: otherwise})
 		case *ir.Match:
 			*body = append(*body, v.Over(func(_ int, arm []ir.Stmt) []ir.Stmt {
 				var out []ir.Stmt
-				emitShapes(arm, &out, env)
+				emitShapes(pkg, arm, &out, env)
 				return out
 			}))
 		case *ir.For:
 			var loop, empty []ir.Stmt
-			emitShapes(v.Body, &loop, env)
-			emitShapes(v.Else, &empty, env)
+			emitShapes(pkg, v.Body, &loop, env)
+			emitShapes(pkg, v.Else, &empty, env)
 			*body = append(*body, &ir.For{
 				AST:      v.AST,
 				Key:      v.Key,
@@ -176,14 +190,14 @@ func emitShapes(children []ir.Stmt, body *[]ir.Stmt, env drawEnv) {
 			// what the canvas draws, and dropping it here is what made a shape
 			// under one disappear from every target's draw function while its
 			// siblings drew normally.
-			emitShapes(v.Children, body, env)
+			emitShapes(pkg, v.Children, body, env)
 		}
 	}
 }
 
 // emitShape emits save / applyStyle / primitive-draw / recurse / restore for
 // one shape.
-func emitShape(ni *ir.NodeInst, body *[]ir.Stmt, env drawEnv) {
+func emitShape(pkg *ir.Package, ni *ir.NodeInst, body *[]ir.Stmt, env drawEnv) {
 	// A member of no tree is not a shape and paints nothing -- `effect` and
 	// `timer` are placed in a drawing precisely because they render nothing.
 	// Bracketing one emitted a save and a restore with no drawing between them.
@@ -220,14 +234,14 @@ func emitShape(ni *ir.NodeInst, body *[]ir.Stmt, env drawEnv) {
 	// declaration that is a member of a segmented tree is a rendered
 	// primitive, and any handler it declares is the render. The same shape
 	// serves a markup or menu tree with no change here.
-	if ir.IsImageSourceHost(ni.Component) {
-		emitSource(ni, ni.Children, body, env)
+	if ir.IsImageSourceHost(ni.Component.In(pkg)) {
+		emitSource(pkg, ni, ni.Children, body, env)
 		return
 	}
-	if drawn, ok := primitiveDrawBody(ni, env); ok {
+	if drawn, ok := primitiveDrawBody(pkg, ni, env); ok {
 		*body = append(*body, drawn...)
 		if len(ni.Children) > 0 {
-			emitShapes(ni.Children, body, env)
+			emitShapes(pkg, ni.Children, body, env)
 		}
 		return
 	}
@@ -248,23 +262,23 @@ func emitShape(ni *ir.NodeInst, body *[]ir.Stmt, env drawEnv) {
 	// reports. What used to stand here was a switch over the seven stdlib
 	// shape names, which rendered any shape it did not recognize as nothing at
 	// all, silently.
-	if ni.Component != nil && len(ni.Component.Stmts) > 0 {
+	if ni.Component.In(pkg) != nil && len(ni.Component.In(pkg).Stmts) > 0 {
 		// The checker refuses a shape that draws itself
 		// (reportRecursiveShapes); this keeps the expansion finite regardless.
-		if env.inFlight[ni.Component] {
+		if env.inFlight[ni.Component.In(pkg)] {
 			if *env.failed == nil {
 				*env.failed = ir.Decline("", "%s: shape %s draws itself: a drawing is the calls that paint it, so there is no depth to stop at",
-					nodePos(ni), ni.Component.Name)
+					nodePos(ni), ni.Component.In(pkg).Name)
 			}
 			return
 		}
-		env.inFlight[ni.Component] = true
-		emitShapes(shapeBody(ni), body, env)
-		delete(env.inFlight, ni.Component)
+		env.inFlight[ni.Component.In(pkg)] = true
+		emitShapes(pkg, shapeBody(pkg, ni), body, env)
+		delete(env.inFlight, ni.Component.In(pkg))
 	}
 
 	if len(ni.Children) > 0 {
-		emitShapes(ni.Children, body, env)
+		emitShapes(pkg, ni.Children, body, env)
 	}
 }
 
@@ -275,11 +289,11 @@ func emitShape(ni *ir.NodeInst, body *[]ir.Stmt, env drawEnv) {
 // substitution is that name to the draw function's ctx. A primitive with no
 // handler paints nothing and says so by returning true with no statements --
 // which is different from not being a primitive at all.
-func primitiveDrawBody(ni *ir.NodeInst, env drawEnv) ([]ir.Stmt, bool) {
-	if ni.Component == nil || ni.Component.Intrinsic == "" {
+func primitiveDrawBody(pkg *ir.Package, ni *ir.NodeInst, env drawEnv) ([]ir.Stmt, bool) {
+	if ni.Component.In(pkg) == nil || ni.Component.In(pkg).Intrinsic == "" {
 		return nil, false
 	}
-	if !ir.IsShapeFamily(ni.Component.Family) {
+	if !ir.IsShapeFamily(ni.Component.In(pkg).Family.In(pkg)) {
 		return nil, false
 	}
 	var out []ir.Stmt
@@ -294,9 +308,9 @@ func primitiveDrawBody(ni *ir.NodeInst, env drawEnv) ([]ir.Stmt, bool) {
 		// binding reads the parameter's own type rather than counting.
 		bindings := map[string]ir.Expr{}
 		for _, p := range h.Func.Params {
-			bindings[p.Name] = drawPayload(p.Type, env)
+			bindings[p.Name] = drawPayload(pkg, p.Type, env)
 		}
-		out = append(out, env.ownLocals(foldPayloadReads(substituteParams(deepCloneStmts(h.Func.Block), bindings)))...)
+		out = append(out, env.own(pkg, foldPayloadReads(substituteParams(pkg, deepCloneStmts(h.Func.Block), bindings)))...)
 	}
 	return out, true
 }
@@ -306,31 +320,31 @@ func primitiveDrawBody(ni *ir.NodeInst, env drawEnv) ([]ir.Stmt, bool) {
 // picture -- its shapes between the two handlers bracketing them, which are
 // handed the drawing's own size to map onto the box -- so it needs no surface
 // of its own and repaints with the canvas around it.
-func emitSource(host *ir.NodeInst, stmts []ir.Stmt, body *[]ir.Stmt, env drawEnv) {
+func emitSource(pkg *ir.Package, host *ir.NodeInst, stmts []ir.Stmt, body *[]ir.Stmt, env drawEnv) {
 	for _, s := range stmts {
 		switch v := s.(type) {
 		case *ir.If:
 			var then, otherwise []ir.Stmt
-			emitSource(host, v.Body, &then, env)
-			emitSource(host, v.Else, &otherwise, env)
+			emitSource(pkg, host, v.Body, &then, env)
+			emitSource(pkg, host, v.Else, &otherwise, env)
 			*body = append(*body, &ir.If{AST: v.AST, Cond: v.Cond, Body: then, Else: otherwise})
 		case *ir.Match:
 			*body = append(*body, v.Over(func(_ int, arm []ir.Stmt) []ir.Stmt {
 				var out []ir.Stmt
-				emitSource(host, arm, &out, env)
+				emitSource(pkg, host, arm, &out, env)
 				return out
 			}))
 		case *ir.ErrorBoundary:
-			emitSource(host, v.Children, body, env)
+			emitSource(pkg, host, v.Children, body, env)
 		case *ir.NodeInst:
 			if ir.IsShapeContainer(v) {
 				inner := env
 				inner.width, inner.height = v.CanvasPx("width"), v.CanvasPx("height")
-				*body = append(*body, handlerDrawBody(host, ir.DrawSourceEnter, inner, nil)...)
-				emitShapes(v.Children, body, inner)
-				*body = append(*body, handlerDrawBody(host, ir.DrawSourceLeave, inner, nil)...)
+				*body = append(*body, handlerDrawBody(pkg, host, ir.DrawSourceEnter, inner, nil)...)
+				emitShapes(pkg, v.Children, body, inner)
+				*body = append(*body, handlerDrawBody(pkg, host, ir.DrawSourceLeave, inner, nil)...)
 			} else if v.Prop(ir.ImageSourceURL) != nil {
-				*body = append(*body, handlerDrawBody(host, ir.DrawSourceURL, env, v)...)
+				*body = append(*body, handlerDrawBody(pkg, host, ir.DrawSourceURL, env, v)...)
 			}
 		}
 	}
@@ -340,95 +354,18 @@ func emitSource(host *ir.NodeInst, stmts []ir.Stmt, body *[]ir.Stmt, env drawEnv
 // as primitiveDrawBody rebinds one, with src the source node whose props fill
 // the payload's fields of their names: its `url`, and what a target's source
 // carries beside it (gtk4's `picture`).
-func handlerDrawBody(ni *ir.NodeInst, name string, env drawEnv, src *ir.NodeInst) []ir.Stmt {
+func handlerDrawBody(pkg *ir.Package, ni *ir.NodeInst, name string, env drawEnv, src *ir.NodeInst) []ir.Stmt {
 	for _, h := range ni.Handlers {
 		if h.Name != name || h.Func == nil {
 			continue
 		}
 		bindings := map[string]ir.Expr{}
 		for _, p := range h.Func.Params {
-			bindings[p.Name] = drawPayloadWith(p.Type, env, src)
+			bindings[p.Name] = drawPayloadWith(pkg, p.Type, env, src)
 		}
-		return env.ownLocals(foldPayloadReads(substituteParams(deepCloneStmts(h.Func.Block), bindings)))
+		return env.own(pkg, foldPayloadReads(substituteParams(pkg, deepCloneStmts(h.Func.Block), bindings)))
 	}
 	return nil
-}
-
-// ownLocals renames each local a spliced draw body declares whose name the
-// drawing's scope already holds, and records the body's locals as held.
-//
-// Every body is spliced into the one scope a drawing is emitted in, with no
-// block of its own: IR has no bare block statement, and a drawing is a
-// statement list each target emits as its own function or lambda body. Two
-// `draw.path`s in one drawing then declared the path override's `p` and `at`
-// twice -- gtk4's `at := Point{}` was "no new variables on left side of :=",
-// android's a "Conflicting declarations" -- and a path in a `draw.image`
-// painted by a `canvasImage` landed in the same scope. Renamed rather than
-// bracketed, so a drawing of one path is emitted as it was
-// (testdata/draw_two_paths.txtar).
-func (env drawEnv) ownLocals(stmts []ir.Stmt) []ir.Stmt {
-	if env.taken == nil {
-		return stmts
-	}
-	taken := map[string]bool{}
-	for n := range env.taken {
-		taken[n] = true
-	}
-	// What the body reads beyond its own locals -- an argument substituted
-	// in, a func it calls -- is a name its locals must not shadow either.
-	readNames(stmts, declaredIn(stmts), taken)
-	// Locals alone: a lambda's parameter is scoped to the lambda on every
-	// target, so a step's `c` beside the loop's needs no new name.
-	renames := map[ir.Symbol]string{}
-	symRenames := map[ir.Symbol]ir.Symbol{}
-	_ = ir.Walk(stmts, func(n ir.Node) error {
-		v, ok := n.(*ir.LocalVar)
-		if !ok {
-			return nil
-		}
-		if v.Sym != nil && taken[v.Name] {
-			fresh := cloneVarShallow(v.Sym)
-			fresh.Name = env.names.next(v.Name, "l")
-			renames[v.Sym] = fresh.Name
-			symRenames[v.Sym] = fresh
-			v.Name, v.Sym = fresh.Name, fresh
-		}
-		env.taken[v.Name] = true
-		return nil
-	})
-	return renameIdents(stmts, renames, symRenames)
-}
-
-// declaredIn is the locals stmts declare, a handler's in a shape not yet
-// spliced among them: the bodies' own names, which their reads do not make
-// the drawing's.
-func declaredIn(stmts []ir.Stmt) map[ir.Symbol]bool {
-	own := map[ir.Symbol]bool{}
-	_ = ir.Walk(stmts, func(n ir.Node) error {
-		if v, ok := n.(*ir.LocalVar); ok && v.Sym != nil {
-			own[v.Sym] = true
-		}
-		return nil
-	})
-	return own
-}
-
-// readNames adds to names each identifier stmts read that is not one of own,
-// and each func they call.
-func readNames(stmts []ir.Stmt, own map[ir.Symbol]bool, names map[string]bool) {
-	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
-		switch v := e.(type) {
-		case *ir.Ident:
-			if v.Sym == nil || !own[v.Sym] {
-				names[v.Name] = true
-			}
-		case *ir.Call:
-			if v.Func != nil {
-				names[v.Func.Name] = true
-			}
-		}
-		return nil
-	})
 }
 
 // shapeBody is a composed shape's declaration body with the call site's
@@ -437,12 +374,12 @@ func readNames(stmts []ir.Stmt, own map[ir.Symbol]bool, names map[string]bool) {
 //
 // The body is cloned: one declaration is drawn once per call site, and each
 // gets its own arguments.
-func shapeBody(ni *ir.NodeInst) []ir.Stmt {
-	if ni.Component == nil || len(ni.Component.Stmts) == 0 {
+func shapeBody(pkg *ir.Package, ni *ir.NodeInst) []ir.Stmt {
+	if ni.Component.In(pkg) == nil || len(ni.Component.In(pkg).Stmts) == 0 {
 		return nil
 	}
 	bindings := map[string]ir.Expr{}
-	for _, p := range ni.Component.Props {
+	for _, p := range ni.Component.In(pkg).Props {
 		switch {
 		case p.Default != nil:
 			bindings[p.Name] = p.Default
@@ -461,7 +398,7 @@ func shapeBody(ni *ir.NodeInst) []ir.Stmt {
 	for i := range ni.Props {
 		bindings[ni.Props[i].Name] = ni.Props[i].Value
 	}
-	return substituteParams(deepCloneStmts(ni.Component.Stmts), bindings)
+	return substituteParams(pkg, deepCloneStmts(ni.Component.In(pkg).Stmts), bindings)
 }
 
 // drawPayload is what a draw handler's parameter binds to.
@@ -470,18 +407,18 @@ func shapeBody(ni *ir.NodeInst) []ir.Stmt {
 // type is not a dimension gets the context, and `width`/`height` get the
 // canvas's own declared size -- a compile-time property, so they arrive as
 // literals and no platform's draw-function signature has to grow.
-func drawPayload(t *ir.Type, env drawEnv) ir.Expr {
-	return drawPayloadWith(t, env, nil)
+func drawPayload(pkg *ir.Package, t *ir.Type, env drawEnv) ir.Expr {
+	return drawPayloadWith(pkg, t, env, nil)
 }
 
 // drawPayloadWith is drawPayload with each field named as a prop of src
 // holding that prop's value.
-func drawPayloadWith(t *ir.Type, env drawEnv, src *ir.NodeInst) ir.Expr {
-	sd := payloadStruct(t)
+func drawPayloadWith(pkg *ir.Package, t *ir.Type, env drawEnv, src *ir.NodeInst) ir.Expr {
+	sd := payloadStruct(pkg, t)
 	if sd == nil {
 		return ctxExprAs(env.ctx, t)
 	}
-	lit := &ir.StructLit{Type: t, Def: sd}
+	lit := &ir.StructLit{Type: t, Def: ir.RefTo(sd)}
 	for _, f := range sd.Fields {
 		var v ir.Expr
 		switch f.Name {
@@ -498,7 +435,7 @@ func drawPayloadWith(t *ir.Type, env drawEnv, src *ir.NodeInst) ir.Expr {
 			if v == nil {
 				if f.Name == ir.ImageSourceURL {
 					v = &ir.Literal{Type: ir.TypString, Value: ""}
-				} else if ir.ReleaseOf(f.Type) != nil {
+				} else if ir.ReleaseOf(pkg, f.Type) != nil {
 					v = ir.ZeroExpr(f.Type)
 				} else {
 					v = ctxExprAs(env.ctx, f.Type)
@@ -512,11 +449,11 @@ func drawPayloadWith(t *ir.Type, env drawEnv, src *ir.NodeInst) ir.Expr {
 
 // payloadStruct is the struct a payload type names, or nil when the payload is
 // the context itself.
-func payloadStruct(t *ir.Type) *ir.StructDef {
-	if t == nil || t.Decl == nil {
+func payloadStruct(pkg *ir.Package, t *ir.Type) *ir.StructDef {
+	if t == nil || t.Decl.In(pkg) == nil {
 		return nil
 	}
-	sd, ok := t.Decl.(*ir.StructDef)
+	sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 	if !ok || len(sd.Fields) == 0 {
 		return nil
 	}
@@ -558,7 +495,7 @@ func foldPayloadReads(stmts []ir.Stmt) []ir.Stmt {
 
 // ctxExpr returns an Ident for the ctx draw-function parameter.
 func ctxExpr(ctx *ir.Param) *ir.Ident {
-	return &ir.Ident{Name: ctx.Name, Type: ctx.Type, Sym: ctx, Synthesized: true}
+	return &ir.Ident{Name: ctx.Name, Type: ctx.Type, Sym: ir.SymRef(ctx), Synthesized: true}
 }
 
 // ctxExprAs is the context where a payload declares it as t: the platform's

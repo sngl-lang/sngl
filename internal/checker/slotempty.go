@@ -76,7 +76,7 @@ func (c *checker) slotShadowed(name string) bool {
 // whose content the component writes beside the insertion. Deferred, since
 // the component's body may be checked after the call.
 func (c *checker) checkSlotEmptyAnswers(node *ir.NodeInst) {
-	comp := node.Component
+	comp := node.Component.In(c.pkg)
 	if comp == nil {
 		return
 	}
@@ -109,7 +109,7 @@ func (c *checker) checkSlotEmptyAnswers(node *ir.NodeInst) {
 // suppliesEntries is whether node populates a slot of its component that
 // declares component entries.
 func suppliesEntries(node *ir.NodeInst) bool {
-	for _, s := range node.Component.Slots {
+	for _, s := range node.Component.Raw.Slots {
 		if len(s.Slots) > 0 && node.Slots[s.Name] != nil {
 			return true
 		}
@@ -148,8 +148,8 @@ func (c *checker) slotsAskedEmpty(comp *ir.Component) map[*ir.SlotDecl]bool {
 		reached = append(reached, k)
 		for _, body := range c.renderedBodies(k) {
 			ir.WalkView(body, func(s ir.Stmt) bool {
-				if n, ok := s.(*ir.NodeInst); ok && n.Component != nil {
-					reach(n.Component)
+				if n, ok := s.(*ir.NodeInst); ok && n.Component.In(c.pkg) != nil {
+					reach(n.Component.In(c.pkg))
 				}
 				return true
 			})
@@ -182,7 +182,7 @@ func (c *checker) slotsAskedEmpty(comp *ir.Component) map[*ir.SlotDecl]bool {
 				})
 				ir.WalkView(body, func(s ir.Stmt) bool {
 					node, ok := s.(*ir.NodeInst)
-					if !ok || node.Component == nil {
+					if !ok || node.Component.In(c.pkg) == nil {
 						return true
 					}
 					for _, a := range c.answersAsked(node, lookup) {
@@ -219,7 +219,7 @@ func (c *checker) renderedBodies(comp *ir.Component) [][]ir.Stmt {
 func (c *checker) answersAsked(node *ir.NodeInst, lookup func(*ir.Component) map[*ir.SlotDecl]bool) []ir.Expr {
 	asked, entries := c.askedAt(node, lookup)
 	var out []ir.Expr
-	for _, slot := range node.Component.Slots {
+	for _, slot := range node.Component.In(c.pkg).Slots {
 		if !asked[slot] {
 			continue
 		}
@@ -245,13 +245,13 @@ func (c *checker) answersAsked(node *ir.NodeInst, lookup func(*ir.Component) map
 // component's body and its slots answer to node.
 func (c *checker) askedAt(node *ir.NodeInst, lookup func(*ir.Component) map[*ir.SlotDecl]bool) (map[*ir.SlotDecl]bool, []forwardedEntry) {
 	entries := c.forwardedEntries(node, lookup)
-	asked := lookup(node.Component)
+	asked := lookup(node.Component.In(c.pkg))
 	for _, f := range entries {
 		if !f.ok {
 			continue
 		}
 		_ = ir.WalkExprs(f.answer, func(e ir.Expr) error {
-			if se, ok := e.(*ir.SlotEmpty); ok && slices.Contains(node.Component.Slots, se.Slot) && !asked[se.Slot] {
+			if se, ok := e.(*ir.SlotEmpty); ok && slices.Contains(node.Component.In(c.pkg).Slots, se.Slot) && !asked[se.Slot] {
 				asked = maps.Clone(asked)
 				if asked == nil {
 					asked = map[*ir.SlotDecl]bool{}
@@ -279,7 +279,7 @@ type forwardedEntry struct {
 // component's bodies that populates it.
 func (c *checker) forwardedEntries(node *ir.NodeInst, lookup func(*ir.Component) map[*ir.SlotDecl]bool) []forwardedEntry {
 	var out []forwardedEntry
-	for _, slot := range node.Component.Slots {
+	for _, slot := range node.Component.In(c.pkg).Slots {
 		pop := node.Slots[slot.Name]
 		if len(slot.Slots) == 0 || pop == nil {
 			continue
@@ -287,7 +287,7 @@ func (c *checker) forwardedEntries(node *ir.NodeInst, lookup func(*ir.Component)
 		entries := map[*ir.SlotDecl]bool{}
 		ir.WalkView(pop.Body, func(s ir.Stmt) bool {
 			inner, ok := s.(*ir.NodeInst)
-			if !ok || inner.Component == nil {
+			if !ok || inner.Component.In(c.pkg) == nil {
 				return true
 			}
 			for _, a := range c.answersAsked(inner, lookup) {
@@ -304,7 +304,7 @@ func (c *checker) forwardedEntries(node *ir.NodeInst, lookup func(*ir.Component)
 			if !entries[entry] {
 				continue
 			}
-			for _, body := range c.renderedBodies(node.Component) {
+			for _, body := range c.renderedBodies(node.Component.In(c.pkg)) {
 				ir.WalkView(body, func(s ir.Stmt) bool {
 					ins, ok := s.(*ir.SlotInst)
 					if !ok || ins.Decl != slot {

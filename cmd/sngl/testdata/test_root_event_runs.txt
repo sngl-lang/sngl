@@ -9,16 +9,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -39,7 +39,7 @@ func testARootsEventGoesNowhere(t test.Test, c card) {
     t.assert(c.hits == 1)
 }
 
-ui.window {
+ui.app {
     card()
 }
 -- testrun/android/kotlin/app.sngl/card/1 --
@@ -53,7 +53,7 @@ sha256:3604863b70173759818035853d119e10
   ]
 }
 -- testrun/bubbletea/go/app.sngl/card/1 --
-sha256:453727acd2e0918c3a7041c1429377a0
+sha256:435e6716fe92fcf7a9fa1ae6a802bc08
 {
   "results": [
     {
@@ -73,7 +73,7 @@ sha256:caedcf6e2aebe41119722973f1b7dee5
   ]
 }
 -- testrun/gtk4/go/app.sngl/card/1 --
-sha256:ab20878fa7f026d5525b13f0c0ff7b4e
+sha256:0430e8e6e72e0ed734ed392a268eabbd
 {
   "results": [
     {

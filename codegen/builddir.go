@@ -11,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"duckfam.us/sngl/internal/buildtoken"
 )
 
 // buildDirTTL is how long an unused build directory is kept before the
@@ -89,7 +91,7 @@ func tryLockBuildDir(dir string) (release func(), ok bool) {
 		m.Unlock()
 		return nil, false
 	}
-	unlockFile, ok := lockBuildDirFile(dir + ".lock")
+	unlockFile, ok := buildtoken.LockFile(dir + ".lock")
 	if !ok {
 		m.Unlock()
 		return nil, false

@@ -30,18 +30,14 @@ the page's.
 
 deny * `innerHTML` -- a page is a component tree; nothing is handed to a parser at run time
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 import docs "md:./docs/"
 
-output {
-    none {
-        html
-    }
-}
-
-ui.window(title=pages.current.title) {
+ui.app(title=pages.current.title) {
     nav.stack #pages {
         docs.site {
             component layout(page, content) {

@@ -8,46 +8,35 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   1 tests, 0 failures'
 
 # #always is a spliced instance with a function of its own, which a placed
 # target holds by the node it renders, carrying its id (expandCall).
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component plain(label string) node {
     text(value=label)
@@ -164,8 +153,24 @@ func testSplicedCopies(t Test, c main) {
     t.assert(c.one == null)
 }
 
-window {
+app {
     main
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        window {
+            main
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:fe51f913d84f96135b51aacec69e0716
@@ -178,7 +183,7 @@ sha256:fe51f913d84f96135b51aacec69e0716
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:9c371bc74f1f75ca17d5b52100aed23d
+sha256:05032fabc588a5948793a07fd6fce1e1
 {
   "results": [
     {
@@ -198,7 +203,7 @@ sha256:1dc42c1cd09d729d7f29c03bb111754e
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:f9b76b6d402cadb4a9fe4537a3b3b3fb
+sha256:76e45cade87955c8660204bb99a3b62e
 {
   "results": [
     {
@@ -208,7 +213,7 @@ sha256:f9b76b6d402cadb4a9fe4537a3b3b3fb
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:e4c9f96c0e50966c442dd2ee20636178
+sha256:c4c9ee66ce897273cd487b96ad3070b4
 {
   "results": [
     {
@@ -228,7 +233,7 @@ sha256:8ee49b5289150bf127c827941ee93820
   ]
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:81d2cfe06a5544dc70bce99896af81f1
+sha256:ee324a8356b03ecb6b637d84455f71d3
 {
   "results": [
     {
@@ -238,7 +243,7 @@ sha256:81d2cfe06a5544dc70bce99896af81f1
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:a562fe0caae0bcc8338450f3229ab865
+sha256:d792b9711c598336303bd4ebe0f6ad63
 {
   "results": [
     {

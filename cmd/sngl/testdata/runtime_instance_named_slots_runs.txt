@@ -102,7 +102,7 @@ func testCellsRenderPerCopy(t Test, c main) {
     t.snapshot("cells")
 }
 
-window {
+app {
     main
 }
 -- scoped.sngl --
@@ -141,7 +141,7 @@ func testScopedRestPerCopy(t Test, c main) {
     t.assert(c.mounted == "1:10 2:20 3:30 ")
 }
 
-window {
+app {
     main
 }
 -- entry.sngl --
@@ -190,7 +190,7 @@ func testEntryPerCopy(t Test, c main) {
     t.assert(c.contents == "c5 c10 c15 ")
 }
 
-window {
+app {
     main
 }
 -- rec.sngl --
@@ -226,7 +226,7 @@ func testEachLevelShowsItsOwnDepth(t Test, c main) {
     t.snapshot("levels")
 }
 
-window {
+app {
     main
 }
 -- rebind.sngl --
@@ -262,7 +262,7 @@ func testEachLevelComposesItsOwnSlot(t Test, c main) {
     t.snapshot("view")
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -279,7 +279,7 @@ sha256:0ca1f1ecfaa6eb41eb20b8cf15ac6591
   }
 }
 -- testrun/bubbletea/go/rebind.sngl/main/1 --
-sha256:c2ae8d26d4271882267ac5b098002213
+sha256:5cbab73e4d8740e55dbecd6bacbfe05e
 {
   "results": [
     {
@@ -325,7 +325,7 @@ sha256:1780678919d25078c7236eb8edff1e49
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:c54575fad6731e44c3c7e19559bd3486
+sha256:366d4c9381feabb7c6cbe585cffcca06
 {
   "results": [
     {
@@ -338,7 +338,7 @@ sha256:c54575fad6731e44c3c7e19559bd3486
   }
 }
 -- testrun/gtk4/go/entry.sngl/main/1 --
-sha256:b16ab8fda550efd83691cf0fbe4fcdb1
+sha256:fc6aeca10ba30972b63aa383d77ab442
 {
   "results": [
     {
@@ -348,7 +348,7 @@ sha256:b16ab8fda550efd83691cf0fbe4fcdb1
   ]
 }
 -- testrun/gtk4/go/scoped.sngl/main/1 --
-sha256:e0fba0fa2e9fb1cf370aaaa32f0b55a2
+sha256:d709777bfc5744f6d9454befd0597d0d
 {
   "results": [
     {

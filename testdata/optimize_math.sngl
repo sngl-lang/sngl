@@ -30,5 +30,5 @@ func testTrigAndConversions(t Test, c mathfold) {
     t.assert(c.si == 42)
 }
 
-window {
+app {
 }

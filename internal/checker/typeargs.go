@@ -166,9 +166,9 @@ func (c *checker) namesDeclaration(e ast.Expr) (string, bool) {
 // A func that takes nothing and binds nothing is read as its result, `counts`
 // for `counts()`, so a bracket after one indexes that.
 func namesItself(id *ir.Ident) bool {
-	switch sym := id.Sym.(type) {
+	switch sym := id.Sym.Raw.(type) {
 	case *ir.StructDef:
-		return id.Type != nil && id.Type.Decl == sym && len(id.Type.Elems) == 0
+		return id.Type != nil && id.Type.Decl.Raw == sym && len(id.Type.Elems) == 0
 	case *ir.Func:
 		sig := sym.FuncSig()
 		if id.Type != nil && id.Type.Kind == ir.TypeFunc && id.Type.Sig != nil {
@@ -176,7 +176,7 @@ func namesItself(id *ir.Ident) bool {
 		}
 		return len(sig.TypeParams) > 0 || len(sig.Params) > 0
 	}
-	return isGenericCandidate(id.Sym)
+	return isGenericCandidate(id.Sym.Raw)
 }
 
 // isGenericCandidate reports whether sym is a declaration a bracket after its
@@ -199,7 +199,7 @@ func (c *checker) hasMethod(t *ir.Type, name string) bool {
 	if t.Kind == ir.TypeRef && len(t.Elems) > 0 {
 		t = t.Elems[0]
 	}
-	if _, ok := c.memberOf(t.Decl, name); ok {
+	if _, ok := c.memberOf(t.Decl.In(c.pkg), name); ok {
 		return true
 	}
 	if _, ok := c.lookupMethod(t.String(), name); ok {

@@ -54,6 +54,6 @@ func testRefillingTheListUnmountsIt(t Test, c main) {
     t.assert(c.out.value == "+none,-none")
 }
 
-window {
+app {
     main
 }

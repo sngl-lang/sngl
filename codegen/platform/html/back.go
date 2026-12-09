@@ -51,7 +51,7 @@ func rendersTag(pkg *ir.Package, tag string) bool {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			if t, ok := rawElementTag(x); ok && t == tag {
+			if t, ok := rawElementTag(pkg, x); ok && t == backTag {
 				found = true
 			}
 		case *ir.Literal:

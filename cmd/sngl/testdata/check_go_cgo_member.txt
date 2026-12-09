@@ -1,45 +1,45 @@
-# Go's `cgo` option is an enum, sngl:language/go's Cgo, so the output block
+# Go's `cgo` option is an enum, sngl:language/go's Cgo, so the artifact
 # names a member and the check refuses anything else, as it does a C build's
 # optimize level, rather than leaving a typo to the build.
 sngl check direct.sngl
 ! sngl check typo.sngl
-stderr 'typo.sngl:4:12: undefined: irect'
+stderr 'typo.sngl:5:13: undefined: irect'
 ! sngl check quoted.sngl
-stderr 'quoted.sngl:4:12: cannot use string as Cgo for prop "cgo"'
+stderr 'quoted.sngl:5:13: cannot use string as Cgo for prop "cgo"'
 
 -- direct.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
 import ui "sngl:ui"
 
-output {
-    go(cgo=direct) {
-        fyne
+go.main(cgo=direct) {
+    fyne.app {
+        ui.window(title="t") {
+            ui.text(value="t")
+        }
     }
-}
-
-ui.window(title="t") {
-    ui.text(value="t")
 }
 -- typo.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
 import ui "sngl:ui"
 
-output {
-    go(cgo=irect) {
-        fyne
+go.main(cgo=irect) {
+    fyne.app {
+        ui.window(title="t") {
+            ui.text(value="t")
+        }
     }
-}
-
-ui.window(title="t") {
-    ui.text(value="t")
 }
 -- quoted.sngl --
+import fyne "sngl:platform/fyne"
+import go "sngl:language/go"
 import ui "sngl:ui"
 
-output {
-    go(cgo="direct") {
-        fyne
+go.main(cgo="direct") {
+    fyne.app {
+        ui.window(title="t") {
+            ui.text(value="t")
+        }
     }
-}
-
-ui.window(title="t") {
-    ui.text(value="t")
 }

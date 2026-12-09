@@ -12,19 +12,19 @@
 sngl test --platform=none app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -78,7 +78,7 @@ func testASearchAsksForEveryKey(t test.Test, c page) {
     t.assert(answers["one"] == 3 && answers["two"] == 3 && answers["three"] == 5)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -92,7 +92,7 @@ sha256:7023fdfd3e3931529dacc126ebad0504
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:b52f9e31246156a58c4cdb94be53f088
+sha256:76a4afc039d633e951f0de4836bc5cd0
 {
   "results": [
     {
@@ -112,7 +112,7 @@ sha256:ab54083556d9265e13c8ef41772f4e4c
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:34366bc05b6119d2e823e36d1f9c8cc7
+sha256:407c0c50661836ac721eb1d9b8db987a
 {
   "results": [
     {

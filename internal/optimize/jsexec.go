@@ -40,7 +40,7 @@ func renderJSArgs(f *ir.Func, args []any) ([]string, error) {
 	jc := javascript.NewIRContext(codegen.NewExprCtx(nil))
 	out := make([]string, len(args))
 	for i, a := range args {
-		e := irFromValue(a, f.Params[i].Type)
+		e := irFromValue(jc.Ctx.Pkg, a, f.Params[i].Type)
 		if e == nil {
 			return nil, fmt.Errorf("argument %d of %s (%T) has no IR form", i, f.Foreign.Name, a)
 		}

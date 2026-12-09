@@ -35,36 +35,36 @@ var passForeignPrimitive = pass{
 		var bad error
 		ir.WalkStmts(pkg, func(s ir.Stmt) error {
 			n, ok := s.(*ir.NodeInst)
-			if !ok || n.Component == nil || bad != nil {
+			if !ok || n.Component.In(pkg) == nil || bad != nil {
 				return nil
 			}
-			if f := n.Component.Foreign; n.Component.IsNative() {
+			if f := n.Component.In(pkg).Foreign; n.Component.In(pkg).IsNative() {
 				// A host's own widget is the same case from the other side:
 				// only the platform built on that host can call it.
 				if opts.RendersNative == nil || !opts.RendersNative(f.Scheme) {
 					bad = ir.Decline(opts.Platform, "%s: component %q is %s's %s (#[%s.native]) and this build targets %s, which renders no %s widget",
-						ir.NodePos(n), n.Component.Name, f.Scheme, f.Name, f.Scheme, opts.Platform, f.Scheme)
+						ir.NodePos(n), n.Component.In(pkg).Name, f.Scheme, f.Name, f.Scheme, opts.Platform, f.Scheme)
 				}
 				return nil
 			}
-			ns, _, ok := strings.Cut(n.Component.Intrinsic, ":")
+			ns, _, ok := strings.Cut(n.Component.In(pkg).Intrinsic, ":")
 			if !ok {
 				// A component of another platform's package that is no
 				// primitive -- html's wildcard `element`, `html.div` -- is
 				// that platform's all the same.
-				if plat := platformPackage(n.Component.PkgPath()); plat != "" && plat != opts.Platform {
-					bad = ir.UnimplementedNode(n.Component, n.AST, n.Component.Name, opts.Platform)
+				if plat := platformPackage(n.Component.In(pkg).PkgPath()); plat != "" && plat != opts.Platform {
+					bad = ir.UnimplementedNode(n.Component.In(pkg), n.AST, n.Component.In(pkg).Name, opts.Platform)
 				}
 				return nil
 			}
 			if ns == opts.Platform {
 				return nil
 			}
-			if opts.ClaimsIntrinsic != nil && opts.ClaimsIntrinsic(n.Component.Intrinsic) {
+			if opts.ClaimsIntrinsic != nil && opts.ClaimsIntrinsic(n.Component.In(pkg).Intrinsic) {
 				return nil
 			}
 			bad = ir.Decline(opts.Platform, "%s: component %q is %s's platform primitive (#[intrinsic(%q)]) and this build targets %s, which declares no implementation of it",
-				ir.NodePos(n), n.Component.Name, ns, n.Component.Intrinsic, opts.Platform)
+				ir.NodePos(n), n.Component.In(pkg).Name, ns, n.Component.In(pkg).Intrinsic, opts.Platform)
 			return nil
 		})
 		if bad != nil {
@@ -83,10 +83,10 @@ func declineForeignPlatformCalls(pkg *ir.Package, opts Options) error {
 	var bad error
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func == nil {
+		if !ok || c.Func.In(pkg) == nil {
 			return nil
 		}
-		plat := platformPackage(c.Func.PkgPath())
+		plat := platformPackage(c.Func.In(pkg).PkgPath())
 		if plat == "" || plat == opts.Platform {
 			return nil
 		}
@@ -94,7 +94,7 @@ func declineForeignPlatformCalls(pkg *ir.Package, opts Options) error {
 		if c.AST != nil && c.AST.Pos.IsValid() {
 			at = c.AST.Pos.String() + ": "
 		}
-		bad = ir.Decline(opts.Platform, "%s%s is declared by sngl:platform/%s, and this build targets %s", at, c.Func.Name, plat, opts.Platform)
+		bad = ir.Decline(opts.Platform, "%s%s is declared by sngl:platform/%s, and this build targets %s", at, c.Func.In(pkg).Name, plat, opts.Platform)
 		return ir.SkipAll
 	})
 	return bad

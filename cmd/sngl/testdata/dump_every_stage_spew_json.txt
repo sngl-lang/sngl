@@ -89,8 +89,8 @@ sngl dump --stage lowered --platform bubbletea --language go --format sngl gener
 stdout 'func bump'
 
 # An async.query under a `for`, whose inlined refresh is such a function (#284).
-sngl dump --stage lowered --after NoInlineComponents --platform bubbletea --lang go --format sngl query.sngl
-sngl dump --stage lowered --platform bubbletea --lang go --format sngl query.sngl
+sngl dump --stage lowered --after NoInlineComponents --platform bubbletea --format sngl query.sngl
+sngl dump --stage lowered --platform bubbletea --format sngl query.sngl
 
 -- query.sngl --
 import async "sngl:async"
@@ -121,7 +121,7 @@ component rows node {
     }
 }
 
-window {
+app {
     rows
 }
 -- main.sngl --
@@ -134,7 +134,7 @@ component main node {
     button(text="{greeting} {n}", @click { n += 1 })
 }
 
-window {
+app {
     main
 }
 -- methods.sngl --
@@ -203,7 +203,7 @@ func testACallbackEmits(t Test, c main) {
     t.assert(c.emitted == 1)
 }
 
-window {
+app {
     main
 }
 -- proj/app.sngl --
@@ -214,14 +214,14 @@ component badge node {
     text(value="mine")
 }
 
-window {
+app {
     badge
     shapes.badge
 }
 -- proj/shapes/s.sngl --
 import ui "sngl:ui"
 
-context[int] #depth(3)
+component var depth int = 3
 
 component badge ui.node {
     ui.text(value="{depth}")
@@ -239,7 +239,7 @@ component counter[T any](value T) node {
     text(value="{n}")
 }
 
-window {
+app {
     counter(value=1)
 }
 -- generic.sngl --
@@ -249,7 +249,7 @@ func unwrap[T any](w struct { v T }) T {
     return w.v
 }
 
-window {
+app {
     text(value="{unwrap({v=2})}")
 }
 -- ternary.sngl --
@@ -280,6 +280,6 @@ func testTernaryDeep(t Test, c main) {
     t.assert(c.deep == "cMax")
 }
 
-window {
+app {
     main
 }

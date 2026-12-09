@@ -27,16 +27,16 @@ func (t *Translator) GenerateIdentifier(name *ir.Ident) string {
 // TranslateIRLiteral translates an IR literal expression to its JS literal.
 // Handles scalar literals, list literals, and struct literals — anything
 // `codegen.IRIsLiteral` reports true for.
-func (t *Translator) TranslateIRLiteral(e ir.Expr) string {
+func (t *Translator) TranslateIRLiteral(pkg *ir.Package, e ir.Expr) string {
 	switch n := e.(type) {
 	case *ir.Literal:
-		return translateIRLiteral(n)
+		return translateIRLiteral(pkg, n)
 	case *ir.Ident:
 		if n.Member != "" {
-			if ir.PayloadEnum(n.Type) != nil {
+			if ir.PayloadEnum(pkg, n.Type) != nil {
 				return enumLitJS(n.Member, "")
 			}
-			if src, ok := nativeEnumMemberJS(n.Type, n.Member); ok {
+			if src, ok := nativeEnumMemberJS(pkg, n.Type, n.Member); ok {
 				return src
 			}
 			return strconv.Quote(n.Member)
@@ -44,7 +44,7 @@ func (t *Translator) TranslateIRLiteral(e ir.Expr) string {
 	case *ir.ListLit:
 		parts := make([]string, len(n.Elems))
 		for i, el := range n.Elems {
-			parts[i] = t.TranslateIRLiteral(el)
+			parts[i] = t.TranslateIRLiteral(pkg, el)
 		}
 		return "[" + strings.Join(parts, ", ") + "]"
 	case *ir.MapLitIR:
@@ -55,23 +55,23 @@ func (t *Translator) TranslateIRLiteral(e ir.Expr) string {
 				b.WriteString(", ")
 			}
 			b.WriteString("[")
-			b.WriteString(t.TranslateIRLiteral(e.Key))
+			b.WriteString(t.TranslateIRLiteral(pkg, e.Key))
 			b.WriteString(", ")
-			b.WriteString(t.TranslateIRLiteral(e.Value))
+			b.WriteString(t.TranslateIRLiteral(pkg, e.Value))
 			b.WriteString("]")
 		}
 		b.WriteString("])")
 		return b.String()
 	case *ir.StructLit:
 		if member, payload, ok := ir.EnumLitMember(n); ok {
-			return enumLitJS(member, t.TranslateIRLiteral(payload))
+			return enumLitJS(member, t.TranslateIRLiteral(pkg, payload))
 		}
 		parts := make([]string, 0, len(n.Fields))
 		n.EachField(func(f ir.FieldInit) {
 			if f.Spread {
 				panic("javascript: struct spread must be lowered by flatten_struct_spread")
 			}
-			parts = append(parts, f.Name+": "+t.TranslateIRLiteral(f.Value))
+			parts = append(parts, f.Name+": "+t.TranslateIRLiteral(pkg, f.Value))
 		})
 		return "{" + strings.Join(parts, ", ") + "}"
 	}

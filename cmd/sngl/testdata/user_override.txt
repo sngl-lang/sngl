@@ -65,7 +65,7 @@ component Avatar[html.platform](url) {
     html.img(src=url, alt="avatar")
 }
 
-window #w(title="t") {
+app(title="t") {
     Avatar(url="/a.png", size=32)
 }
 
@@ -80,7 +80,7 @@ component Avatar[htlm.platform](url) {
     text(value=url)
 }
 
-window #w(title="t") {
+app(title="t") {
     Avatar(url="/a.png")
 }
 
@@ -96,7 +96,7 @@ component Avatar[html.element](url) {
     text(value=url)
 }
 
-window #w(title="t") {
+app(title="t") {
     Avatar(url="/a.png")
 }
 
@@ -145,7 +145,7 @@ component Avatar[html.platform](url int) {
     text(value="{url}")
 }
 
-window #w(title="t") {
+app(title="t") {
     Avatar(url="/a.png")
 }
 
@@ -161,7 +161,7 @@ component Avatar[html.platform](url, bogus) {
     html.img(src=url)
 }
 
-window #w(title="t") {
+app(title="t") {
     Avatar(url="/a.png")
 }
 
@@ -177,7 +177,7 @@ component Avatar[html.platform](url) {
     html.img(src=url, width=size)
 }
 
-window #w(title="t") {
+app(title="t") {
     Avatar(url="/a.png", size=1)
 }
 
@@ -193,6 +193,6 @@ component Avatar[html.platform] {
     html.img(src=url, alt=string(size))
 }
 
-window #w(title="t") {
+app(title="t") {
     Avatar(url="/a.png", size=1)
 }

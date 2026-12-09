@@ -8,7 +8,7 @@ import (
 
 // boundedSites counts the instantiations of comp that carry the depth bound,
 // and the ones that do not, anywhere under root.
-func boundedSites(root any, comp *ir.Component) (bounded, bare int) {
+func boundedSites(pkg *ir.Package, root any, comp *ir.Component) (bounded, bare int) {
 	inIf := map[*ir.NodeInst]bool{}
 	_ = ir.Walk(root, func(n ir.Node) error {
 		x, ok := n.(*ir.If)
@@ -24,7 +24,7 @@ func boundedSites(root any, comp *ir.Component) (bounded, bare int) {
 	})
 	_ = ir.Walk(root, func(n ir.Node) error {
 		inst, ok := n.(*ir.NodeInst)
-		if !ok || inst.Component != comp {
+		if !ok || inst.Component.In(pkg) != comp {
 			return nil
 		}
 		if inIf[inst] {
@@ -46,10 +46,10 @@ func boundedSites(root any, comp *ir.Component) (bounded, bare int) {
 func TestRecursionDepthBoundsASiteInSlotContent(t *testing.T) {
 	panel := &ir.Component{Name: "panel", Stmts: []ir.Stmt{&ir.SlotInst{Name: "header"}}}
 	endless := &ir.Component{Name: "endless"}
-	site := &ir.NodeInst{Name: "endless", Component: endless}
+	site := &ir.NodeInst{Name: "endless", Component: ir.RefTo(endless)}
 	endless.Stmts = []ir.Stmt{&ir.NodeInst{
 		Name:      "panel",
-		Component: panel,
+		Component: ir.RefTo(panel),
 		Slots:     map[string]*ir.SlotContent{"header": {Body: []ir.Stmt{site}}},
 	}}
 	pkg := &ir.Package{Components: []*ir.Component{panel, endless}}
@@ -57,7 +57,7 @@ func TestRecursionDepthBoundsASiteInSlotContent(t *testing.T) {
 	if err := lowerRecursionDepth(pkg, Features{}, Options{}); err != nil {
 		t.Fatalf("lowerRecursionDepth: %v", err)
 	}
-	bounded, bare := boundedSites(endless, endless)
+	bounded, bare := boundedSites(pkg, endless, endless)
 	if bounded != 1 || bare != 0 {
 		t.Errorf("recursive site in slot content: %d bounded, %d bare; want 1 and 0", bounded, bare)
 	}
@@ -69,13 +69,13 @@ func TestRecursionDepthBoundsASiteInSlotContent(t *testing.T) {
 // wrap it again.
 func TestRecursionDepthBoundsEachSiteOnce(t *testing.T) {
 	self := &ir.Component{Name: "self"}
-	self.Stmts = []ir.Stmt{&ir.NodeInst{Name: "self", Component: self}}
+	self.Stmts = []ir.Stmt{&ir.NodeInst{Name: "self", Component: ir.RefTo(self)}}
 	pkg := &ir.Package{Components: []*ir.Component{self}}
 
 	if err := lowerRecursionDepth(pkg, Features{}, Options{}); err != nil {
 		t.Fatalf("lowerRecursionDepth: %v", err)
 	}
-	bounded, bare := boundedSites(self, self)
+	bounded, bare := boundedSites(pkg, self, self)
 	if bounded != 1 || bare != 0 {
 		t.Errorf("self-recursive site: %d bounded, %d bare; want 1 and 0", bounded, bare)
 	}

@@ -33,6 +33,6 @@ func testHexWithSeparator(t Test, c main) {
     t.assert(c.hexSep == 65535)
 }
 
-window {
+app {
     main
 }

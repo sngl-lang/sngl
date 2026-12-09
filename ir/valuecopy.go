@@ -25,19 +25,19 @@ func HoldsValue(t *Type) bool {
 	case TypeOption, TypeReadonly:
 		return len(t.Elems) > 0 && HoldsValue(t.Elems[0])
 	case TypeStruct:
-		return CopiedStruct(t) != nil || IsBuilder(t)
+		return CopiedStruct(nil, t) != nil || IsBuilder(t)
 	}
 	return false
 }
 
-// CopiedStruct is t's declaration when a copy of t copies its fields: a
-// struct the program or a library declares as data, and not a builtin kind,
-// an intrinsic, a box or a host type.
-func CopiedStruct(t *Type) *StructDef {
+// CopiedStruct is t's declaration, as v holds it, when a copy of t copies its
+// fields: a struct the program or a library declares as data, and not a
+// builtin kind, an intrinsic, a box or a host type.
+func CopiedStruct(v View, t *Type) *StructDef {
 	if t == nil || t.Kind != TypeStruct {
 		return nil
 	}
-	def, ok := t.Decl.(*StructDef)
+	def, ok := t.Decl.In(v).(*StructDef)
 	if !ok || def == nil || def.Builtin != "" || def.Intrinsic != "" {
 		return nil
 	}
@@ -61,7 +61,7 @@ type CopiedField struct {
 // CopiedFields are the fields of a value of t whose own values a copy of it
 // has to copy as well; empty for a struct whose fields are all scalars.
 func CopiedFields(t *Type) []CopiedField {
-	def := CopiedStruct(t)
+	def := CopiedStruct(nil, t)
 	if def == nil {
 		return nil
 	}
@@ -98,7 +98,7 @@ func sharesNothing(t *Type, seen map[*StructDef]bool) bool {
 	if !HoldsValue(t) {
 		return true
 	}
-	def := CopiedStruct(t)
+	def := CopiedStruct(nil, t)
 	if def == nil {
 		return false
 	}
@@ -118,7 +118,7 @@ func sharesNothing(t *Type, seen map[*StructDef]bool) bool {
 // value of its own type, so an emitter writing its copy out by type has to
 // name the copy rather than expand it.
 func Recursive(t *Type) bool {
-	def := CopiedStruct(t)
+	def := CopiedStruct(nil, t)
 	if def == nil {
 		return false
 	}
@@ -138,7 +138,7 @@ func reaches(t *Type, target *StructDef, seen map[*StructDef]bool) bool {
 	case TypeMap:
 		return len(t.Elems) > 1 && reaches(t.Elems[1], target, seen)
 	}
-	def := CopiedStruct(t)
+	def := CopiedStruct(nil, t)
 	if def == nil {
 		return false
 	}
@@ -162,13 +162,13 @@ func ValueCopy(e Expr) *Call {
 	t := e.ExprType()
 	return &Call{
 		Type: t,
-		Func: &Func{
+		Func: RefTo(&Func{
 			Name:      "copy",
 			Intrinsic: ValueCopyIntrinsic,
 			Params:    []*Param{{Name: "v", Type: t}},
 			Return:    t,
 			Purity:    PurityPure,
-		},
+		}),
 		Args: []CallArg{{Value: e}},
 	}
 }
@@ -176,5 +176,5 @@ func ValueCopy(e Expr) *Call {
 // IsValueCopy reports whether e is a call ValueCopy made.
 func IsValueCopy(e Expr) bool {
 	c, ok := e.(*Call)
-	return ok && c.Func != nil && c.Func.Intrinsic == ValueCopyIntrinsic
+	return ok && c.Func.Raw != nil && c.Func.Raw.Intrinsic == ValueCopyIntrinsic
 }

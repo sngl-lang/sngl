@@ -2,17 +2,13 @@ A `#[construct]` prop written from state, on an instance no render owns,
 rebuilds the instance where it stands: fyne cannot put a child back at a
 position, and declines the program rather than fail lowering it.
 
-declines: app.sngl:23:12: #[construct] prop "start" of component seeded is
+declines: app.sngl:17:12: #[construct] prop "start" of component seeded is
+
+targets fyne
 
 -- app.sngl --
 import macro "sngl:macro"
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 component seeded(#[macro.construct] start int, more = 0) ui.node {
     var n = start
@@ -31,6 +27,6 @@ component App() ui.node {
     ui.text(value="after")
 }
 
-ui.window(title="H") {
+ui.app(title="H") {
     App()
 }

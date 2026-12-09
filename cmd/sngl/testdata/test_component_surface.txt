@@ -25,13 +25,13 @@
 sngl test --platform=none app.sngl
 stdout '12 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '12 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '12 tests, 0 failures'
 
-[gtk4] sngl test --platform=gtk4 --language=go app.sngl
+[gtk4] sngl test --platform=gtk4 app.sngl
 [gtk4] stdout '12 tests, 0 failures'
 
 sngl test --platform=html app.sngl
@@ -194,11 +194,11 @@ func testLocals(t Test, c comp) {
     t.assert(sum == 6)
 }
 
-window {
+app {
     comp
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:b08410bc448549531d8f8cc066184368
+sha256:900fbb7aedea58b1da24aaecddaef339
 {
   "results": [
     {
@@ -208,7 +208,7 @@ sha256:b08410bc448549531d8f8cc066184368
   ]
 }
 -- testrun/bubbletea/go/app.sngl/comp/1 --
-sha256:30933208bf7b9a721861ce841aae8d74
+sha256:ece509611e21ab8610ff2c03f76b12da
 {
   "results": [
     {
@@ -318,7 +318,7 @@ sha256:ce445e5485cb60390bbda6aa098cfadf
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:4fc5ae7a7b4bd13ee771b56456e462ba
+sha256:1a433fe4e85dfff962055d25751a857e
 {
   "results": [
     {
@@ -328,7 +328,7 @@ sha256:4fc5ae7a7b4bd13ee771b56456e462ba
   ]
 }
 -- testrun/gtk4/go/app.sngl/comp/1 --
-sha256:314b8c919a1450bb2e264922d1d858f4
+sha256:21fbe0204e23edfc1624c8399e3e1edd
 {
   "results": [
     {

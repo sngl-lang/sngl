@@ -13,14 +13,14 @@ import (
 // `ov.f ?: base.f` is exactly null-skip. Plain fields fall back to an
 // if-expression against the field type's zero (KtFieldZero), which Kotlin's
 // == compares structurally.
-func EmitMergeFuncs(structs []*ir.StructDef, sets []ir.MergeSet) string {
+func EmitMergeFuncs(pkg *ir.Package, structs []*ir.StructDef, sets []ir.MergeSet) string {
 	var b strings.Builder
 	// A field written after a spread is written whatever it holds.
 	for _, set := range sets {
 		name := exportName(set.Struct.Name)
 		ft := "Any?"
 		if d := ir.FieldNamed(set.Struct.Fields, set.Field); d != nil {
-			ft = IRTypeToKt(d.Type)
+			ft = IRTypeToKt(pkg, d.Type)
 		}
 		fmt.Fprintf(&b, "fun %s(base: %s, v: %s): %s = base.copy(%s = v)\n\n", ir.MergeSetName(set), name, ft, name, set.Field)
 	}
@@ -33,7 +33,7 @@ func EmitMergeFuncs(structs []*ir.StructDef, sets []ir.MergeSet) string {
 				fmt.Fprintf(&b, "        %s = ov.%s ?: base.%s,\n", f.Name, f.Name, f.Name)
 			} else {
 				fmt.Fprintf(&b, "        %s = if (ov.%s != %s) ov.%s else base.%s,\n",
-					f.Name, f.Name, KtFieldZero(f.Type), f.Name, f.Name)
+					f.Name, f.Name, KtFieldZero(pkg, f.Type), f.Name, f.Name)
 			}
 		}
 		b.WriteString("    )\n\n")
@@ -45,7 +45,7 @@ func EmitMergeFuncs(structs []*ir.StructDef, sets []ir.MergeSet) string {
 // writes none, and so also what a merge reads as unset. A library struct is
 // not body-checked, so its fields carry no synthesized default the way a
 // program's do, and `Style(color = …)` named every other field.
-func KtFieldZero(t *ir.Type) string {
+func KtFieldZero(pkg *ir.Package, t *ir.Type) string {
 	if t != nil {
 		switch t.Kind {
 		case ir.TypeStruct:
@@ -58,7 +58,7 @@ func KtFieldZero(t *ir.Type) string {
 			if ir.StringReprStruct(t) {
 				return `""`
 			}
-			if sd, ok := t.Decl.(*ir.StructDef); ok && sd.Foreign.Name == "" {
+			if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.Name == "" {
 				return exportName(sd.Name) + "()"
 			}
 			// A struct an import declares -- a `go:` one -- is the bridge's data class,
@@ -66,14 +66,14 @@ func KtFieldZero(t *ir.Type) string {
 			// name its type is written with. With none, a field of one the
 			// compiler declared -- a keyed loop's `{id, elem}` over a list of
 			// them -- defaulted to null, which its type does not hold.
-			if sd, ok := t.Decl.(*ir.StructDef); ok && sd.Foreign.Name != "" && !sd.Foreign.Marked {
+			if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.Name != "" && !sd.Foreign.Marked {
 				return sd.Foreign.Name + "()"
 			}
 		case ir.TypeUnit:
-			if u := ir.UnitDeclOf(t); u != nil && !u.IsSingleBase() {
+			if u := ir.UnitDeclOf(pkg, t); u != nil && !u.IsSingleBase() {
 				return exportName(u.Name) + "()"
 			}
-			if UnitKtType(ir.UnitDeclOf(t)) == "Long" {
+			if UnitKtType(ir.UnitDeclOf(pkg, t)) == "Long" {
 				return "0L"
 			}
 			return "0.0"
@@ -81,5 +81,5 @@ func KtFieldZero(t *ir.Type) string {
 			return "mapOf()"
 		}
 	}
-	return ktZeroFor(t)
+	return ktZeroFor(pkg, t)
 }

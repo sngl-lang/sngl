@@ -112,11 +112,11 @@ func testReshownReadsTheCurrentValue(t Test, c main) {
     t.assert(c.uptime == 1)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:4e109afb0ecc753164eda2362d8a2587
+sha256:82196d34e90495585b3f54e0b2be5402
 {
   "results": [
     {
@@ -143,7 +143,7 @@ sha256:4e109afb0ecc753164eda2362d8a2587
   }
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:df4ffe92b770b31eb39e85c25d9f7d77
+sha256:ea26b2d8726d1b4bfe26317e33a4dccd
 {
   "results": [
     {
@@ -170,7 +170,7 @@ sha256:df4ffe92b770b31eb39e85c25d9f7d77
   }
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:da712fa28a01847eafa5bf9d87d7bbea
+sha256:355de907a175d33db05017f98817aaad
 {
   "results": [
     {
@@ -197,7 +197,7 @@ sha256:da712fa28a01847eafa5bf9d87d7bbea
   }
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:7f74d84a87717bb95978b91c785e2aa7
+sha256:7dd4f04133d81dcc542d9f818353d816
 {
   "results": [
     {

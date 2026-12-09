@@ -11,19 +11,19 @@
 sngl test --platform=none app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '2 tests, 0 failures'
 
 sngl test --platform=html app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '2 tests, 0 failures'
 
 -- app.sngl --
@@ -98,7 +98,7 @@ func testACacheOfQueriesKeepsEachAnswer(t test.Test, c many) {
     t.assert(c.lengths.failures["bad"] == "no")
 }
 
-ui.window {
+ui.app {
     one()
     many()
 }
@@ -113,7 +113,7 @@ sha256:5ec7b5dfda70d7e99b6409b38a6105fb
   ]
 }
 -- testrun/android/kotlin/app.sngl/one/1 --
-sha256:128a02fcf303c54fee21079bf7feb257
+sha256:2b2fa0aa7bdeff8b92e5d9be9bb9db5b
 {
   "results": [
     {
@@ -123,7 +123,7 @@ sha256:128a02fcf303c54fee21079bf7feb257
   ]
 }
 -- testrun/bubbletea/go/app.sngl/many/1 --
-sha256:a59cf58198f77944e32819b73cff040a
+sha256:6ab481b7b49f29c4c41d9b9dae8e5c96
 {
   "results": [
     {
@@ -133,7 +133,7 @@ sha256:a59cf58198f77944e32819b73cff040a
   ]
 }
 -- testrun/bubbletea/go/app.sngl/one/1 --
-sha256:8f26f6cea9a68c6179daf7db105bba88
+sha256:7f5211c6a89d3dd02ee2649ecc58740d
 {
   "results": [
     {
@@ -153,7 +153,7 @@ sha256:a0d26f532f7c406d10e3d0d80b79afe9
   ]
 }
 -- testrun/fyne/go/app.sngl/one/1 --
-sha256:e10040278c28824a178bf67c02db9bae
+sha256:aba885b6af30ada5a14282f6d978f420
 {
   "results": [
     {
@@ -163,7 +163,7 @@ sha256:e10040278c28824a178bf67c02db9bae
   ]
 }
 -- testrun/gtk4/go/app.sngl/many/1 --
-sha256:722828b8f0d7a1670d40d947b559102d
+sha256:1b49c29590c86b9e8edca21237bc44b9
 {
   "results": [
     {
@@ -173,7 +173,7 @@ sha256:722828b8f0d7a1670d40d947b559102d
   ]
 }
 -- testrun/gtk4/go/app.sngl/one/1 --
-sha256:7bdaefadd95e4fb6f5cc91759bdf98f7
+sha256:e60beb44aeee6077347aa29c00fd0736
 {
   "results": [
     {

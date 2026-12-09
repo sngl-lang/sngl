@@ -287,13 +287,15 @@ const component shapes.image[platform](width, height, shapes) {
 // keyboard is its IME action rather than a line break, and the action --
 // Search for a search, Go for an address, Done otherwise -- commits the text
 // and submits it, @change and then @submit, in the order gtk4's activate
-// reports them. The focus leaving commits it too; @change is once per edit,
-// not per keystroke. `type` is the keyboard asked for, and a password is
+// reports them. The focus leaving commits it too; either commits only an edit
+// made since the last commit. `type` is the keyboard asked for, and a password is
 // shown masked. Text longer than `maxLength` is cut to it as it arrives, a
 // paste included, as html's maxlength cuts it.
 const component ui.input[platform](placeholder, readonly, value, disabled, type, maxLength, focusable, autofocus, style, @input, @change, @focus, @blur, @submit) {
+    var edited = false
     func commit(v string) {
         value = v
+        edited = false
         change(v)
     }
     SnglTextField(
@@ -309,9 +311,14 @@ const component ui.input[platform](placeholder, readonly, value, disabled, type,
         onValueChange = func(v) {
             var t = maxLength > 0 && v.length() > maxLength ? v.substring(0, maxLength) : v
             value = t
+            edited = true
             input(t)
         },
-        onCommit = func() { commit(value) },
+        onCommit = func() {
+            if edited {
+                commit(value)
+            }
+        },
         onSubmit = func() { submit() },
     ) {}
 }

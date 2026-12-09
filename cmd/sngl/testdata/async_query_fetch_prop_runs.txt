@@ -13,13 +13,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
@@ -72,7 +72,7 @@ component page ui.node {
     }
 }
 
-ui.window {
+ui.app {
     page()
 }
 
@@ -85,7 +85,7 @@ func testEachBookIsAskedForOnce(t test.Test, c page) {
     t.assert(c.count != null && c.count.value == "2")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:d1bba8ec635cb79e1b71285ec3b0de8d
+sha256:052fb34f03f02d40ee837190c2f18cea
 {
   "results": [
     {
@@ -95,7 +95,7 @@ sha256:d1bba8ec635cb79e1b71285ec3b0de8d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:423af2d5ee6a414517fce950de4fb6ee
+sha256:4d62d06f154c6d9c0990de711cada860
 {
   "results": [
     {
@@ -115,7 +115,7 @@ sha256:45b85b755b7606155c18e89b31784d6e
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:14ae8f16029ce334196ac684701fa947
+sha256:779e1be0a2bc457f25421b60b9d161cf
 {
   "results": [
     {

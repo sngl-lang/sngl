@@ -90,7 +90,7 @@ func (st *slotChildSynth) liftArm(stmts []ir.Stmt) {
 //     handlers reading it staying with the node (handleReaders): gtk4's
 //     slider reads its own in its commit.
 func (st *slotChildSynth) liftable(n *ir.NodeInst) bool {
-	if n == nil || isInstanceNode(n) || !st.armReadsCells([]ir.Stmt{n}) || rendersARaise(n) {
+	if n == nil || isInstanceNode(st.pkg, n) || !st.armReadsCells([]ir.Stmt{n}) || rendersARaise(n) {
 		return false
 	}
 	ok := true
@@ -99,7 +99,7 @@ func (st *slotChildSynth) liftable(n *ir.NodeInst) bool {
 		case *ir.SlotInst, *ir.ContextProvider:
 			ok = false
 		case *ir.NodeInst:
-			if ir.IsShapeContainer(x) || isDrawShape(x) ||
+			if ir.IsShapeContainer(x) || isDrawShape(st.pkg, x) ||
 				(x.Handle != nil && st.readHandles[x.Handle] && !st.ownsHandle(n, x.Handle)) {
 				ok = false
 			}
@@ -118,12 +118,12 @@ func (st *slotChildSynth) liftable(n *ir.NodeInst) bool {
 // calls its override's `pickValue`, which the lift could only hand over as a
 // value, and the C target builds no component's func as one.
 func (st *slotChildSynth) ownsHandle(n *ir.NodeInst, h *ir.Var) bool {
-	if handleReads(n)[h] != st.handleReads[h] {
+	if handleReads(st.pkg, n)[h] != st.handleReads[h] {
 		return false
 	}
 	declared := declaredWithin([]ir.Stmt{n})
-	for fn := range handleReaders(n) {
-		if !relayable(fn, declared) || st.callsOwned(fn) {
+	for fn := range handleReaders(st.pkg, n) {
+		if !relayable(st.pkg, fn, declared) || st.callsOwned(fn) {
 			return false
 		}
 	}
@@ -134,7 +134,7 @@ func (st *slotChildSynth) ownsHandle(n *ir.NodeInst, h *ir.Var) bool {
 func (st *slotChildSynth) callsOwned(fn *ir.Func) bool {
 	found := false
 	_ = ir.Walk(fn.Block, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && c.Func != nil && st.owned[c.Func] {
+		if c, ok := n.(*ir.Call); ok && !c.Func.IsNil() && st.owned[c.Func.In(st.pkg)] {
 			found = true
 			return ir.SkipAll
 		}
@@ -145,11 +145,11 @@ func (st *slotChildSynth) callsOwned(fn *ir.Func) bool {
 
 // handleReaders is the handlers under n whose bodies read a node handle n
 // declares.
-func handleReaders(n *ir.NodeInst) map[*ir.Func]bool {
+func handleReaders(pkg *ir.Package, n *ir.NodeInst) map[*ir.Func]bool {
 	declared := declaredWithin([]ir.Stmt{n})
 	out := map[*ir.Func]bool{}
 	eachHandler(n, func(fn *ir.Func) {
-		for h := range handleReads(fn.Block) {
+		for h := range handleReads(pkg, fn.Block) {
 			if declared[h] {
 				out[fn] = true
 				return
@@ -201,9 +201,9 @@ func (st *slotChildSynth) readsCells(e ir.Expr) bool {
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		switch y := x.(type) {
 		case *ir.Ident:
-			if v, ok := y.Sym.(*ir.Var); ok && st.reactive[v] {
+			if v, ok := y.Sym.In(st.pkg).(*ir.Var); ok && st.reactive[v] {
 				found = true
-			} else if y.Sym != nil && st.cells[y.Sym] {
+			} else if y.Sym.In(st.pkg) != nil && st.cells[y.Sym.In(st.pkg)] {
 				found = true
 			}
 		case *ir.Call:
@@ -226,7 +226,7 @@ func (st *slotChildSynth) readsCells(e ir.Expr) bool {
 func runtimeProps(pkg *ir.Package, root *ir.Component) map[ir.Symbol]bool {
 	out := map[ir.Symbol]bool{}
 	for _, c := range pkg.Components {
-		if c == nil || c == root || !c.RuntimeInstance {
+		if c == nil || c == root || !ir.RuntimeInstance(pkg, c) {
 			continue
 		}
 		for _, p := range c.Props {
@@ -243,7 +243,7 @@ func readNodeHandles(pkg *ir.Package) map[ir.Symbol]bool {
 	out := map[ir.Symbol]bool{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && v.NodeHandle {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && v.NodeHandle {
 				out[v] = true
 			}
 		}

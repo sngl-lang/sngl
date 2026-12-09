@@ -29,7 +29,7 @@ component ticker(period duration = 10ms) node {
     text(value="{period}: {ticks}")
 }
 
-window {
+app {
     var periods list[duration] = [10ms, 20ms]
     for var p = periods {
         ticker(period=p)
@@ -135,7 +135,7 @@ func runEmittedProgram(t *testing.T, src, driver string, goFlags ...string) {
 		}
 	}
 	optCfg := &optimize.Config{Platform: "bubbletea", Language: "go"}
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "bubbletea", "go")
 	if err := optimize.Optimize(pkg, optCfg); err != nil {
 		t.Fatalf("optimize: %v", err)
 	}

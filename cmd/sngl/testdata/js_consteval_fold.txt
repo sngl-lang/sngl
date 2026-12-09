@@ -33,7 +33,7 @@ component main node {
     text(value=string(small))
 }
 
-window {
+app {
     main
 }
 -- lib/index.ts --

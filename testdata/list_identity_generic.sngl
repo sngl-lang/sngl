@@ -85,6 +85,6 @@ func testAKeylessStructIsItsPosition(t test.Test, c page) {
     t.assert(c.p.pb[1].text == "1 0")
 }
 
-ui.window {
+ui.app {
     page
 }

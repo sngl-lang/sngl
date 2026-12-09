@@ -98,7 +98,7 @@ func (st *boundaryFailedState) rewrite(n *ir.ErrorBoundary) {
 		Init: &ir.Literal{Value: "false", Type: ir.TypBool}}
 	st.added = append(st.added, v)
 	read := func() ir.Expr {
-		return &ir.Ident{Name: name, Sym: v, Type: ir.TypBool, Synthesized: true}
+		return &ir.Ident{Name: name, Sym: ir.SymRef(v), Type: ir.TypBool, Synthesized: true}
 	}
 
 	pos := ast.Pos{}

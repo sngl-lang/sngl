@@ -9,9 +9,12 @@ import "duckfam.us/sngl/ast"
 // survives the check is a C function's parameter (Param.CAlias), since an
 // alias `#[c.native]` marks is a C typedef the argument crosses as.
 type Alias struct {
-	Name string
-	Pos  ast.Pos
-	Pkg  *Package `json:"-"`
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen bool `json:"-"`
+	Name   string
+	Pos    ast.Pos
+	Pkg    *Package `json:"-"`
 	// Keyword is the one it is declared with: "struct", "enum" or "unit",
 	// which is the kind of type it names.
 	Keyword string
@@ -37,11 +40,11 @@ type Alias struct {
 	// `#[c.native("UINT")] struct UINT = int`.
 	C *CType `json:",omitempty"`
 	// Builtin is the role a `#[builtin]` mark gives the alias:
-	// BuiltinCHeld, sngl:x/c's `held`, the one an alias takes.
+	// BuiltinCHeld, sngl:language/c's `held`, the one an alias takes.
 	Builtin BuiltinKind `json:",omitempty"`
 }
 
-// IsCHeld reports whether a is sngl:x/c's `held`: a SNGL value a C function
+// IsCHeld reports whether a is sngl:language/c's `held`: a SNGL value a C function
 // holds as a `void *`, which a parameter or result written with it crosses
 // as.
 func (a *Alias) IsCHeld() bool { return a != nil && a.Builtin == BuiltinCHeld }
@@ -79,11 +82,11 @@ func SubstituteConstraint(con *Type, bindings map[string]*Type) *Type {
 	if con == nil || len(bindings) == 0 {
 		return con
 	}
-	methods := ConstraintMethods(con)
+	methods := ConstraintMethods(nil, con)
 	if len(methods) == 0 {
 		return con.Substitute(bindings)
 	}
-	sd := ConstraintStruct(con)
+	sd := ConstraintStruct(nil, con)
 	cp := &StructDef{Pkg: sd.Pkg, Anon: true, Methods: make(map[string]*Func, len(methods))}
 	for name, fn := range methods {
 		f := *fn

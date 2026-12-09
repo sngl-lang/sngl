@@ -67,9 +67,9 @@ type loopIdentityState struct {
 const identifiedPrefix = "__identified"
 
 // identified reports whether fs already walks its records.
-func identified(fs *ir.For) bool {
+func identified(pkg *ir.Package, fs *ir.For) bool {
 	call, ok := fs.Iter.(*ir.Call)
-	return ok && call.Func != nil && strings.HasPrefix(call.Func.Name, identifiedPrefix)
+	return ok && !call.Func.IsNil() && strings.HasPrefix(call.Func.In(pkg).Name, identifiedPrefix)
 }
 
 // bindLoopIdentities is passLoopIdentity for stmts, a generic component's body
@@ -103,7 +103,7 @@ func (st *loopIdentityState) stmts(stmts []ir.Stmt) {
 
 // loop rewrites fs to walk its records, where it is a keyed loop over a list.
 func (st *loopIdentityState) loop(fs *ir.For) {
-	if identified(fs) {
+	if identified(st.pkg, fs) {
 		return
 	}
 	// A loop a generic component wrote over its T asks the library's
@@ -111,11 +111,11 @@ func (st *loopIdentityState) loop(fs *ir.For) {
 	// type (bindLoopIdentities); until then the loop is left as it is. A type
 	// with none answers the same for every element, and the loop is keyed by
 	// position.
-	if call, ok := fs.Identity.(*ir.Call); ok && call.Func != nil && call.Func.Builtin == ir.BuiltinIdentity {
+	if call, ok := fs.Identity.(*ir.Call); ok && !call.Func.IsNil() && call.Func.In(st.pkg).Builtin == ir.BuiltinIdentity {
 		if st.pkg.Symbols == nil {
 			return
 		}
-		id, ok := ir.IdentityCall(st.pkg.Symbols.Root, call)
+		id, ok := ir.IdentityCall(st.pkg, st.pkg.Symbols.Root, call)
 		if !ok {
 			return
 		}
@@ -149,12 +149,12 @@ func (st *loopIdentityState) loop(fs *ir.For) {
 	// The record takes the element's name, which is what an error about the
 	// loop's variable says and what the emitted loop reads: `it.elem`.
 	rec := &ir.LoopVar{Name: elemSym.Name, Type: recT}
-	recRef := func() *ir.Ident { return &ir.Ident{Name: rec.Name, Type: recT, Sym: rec, Synthesized: true} }
+	recRef := func() *ir.Ident { return &ir.Ident{Name: rec.Name, Type: recT, Sym: ir.SymRef(rec), Synthesized: true} }
 	field := func(name string, t *ir.Type) ir.Expr {
 		return &ir.Select{Type: t, Operand: recRef(), Field: name}
 	}
 	readsElem := func(nd ir.Node) (ir.Node, error) {
-		if id, ok := nd.(*ir.Ident); ok && id.Sym == ir.Symbol(elemSym) {
+		if id, ok := nd.(*ir.Ident); ok && id.Sym.In(st.pkg) == ir.Symbol(elemSym) {
 			return field(ir.IdentifiedElem, id.Type), nil
 		}
 		return nd, nil
@@ -162,7 +162,7 @@ func (st *loopIdentityState) loop(fs *ir.For) {
 	_ = ir.Rewrite(fs.Body, readsElem)
 	_ = ir.Rewrite(fs.Else, readsElem)
 
-	fs.Iter = &ir.Call{Type: ir.ListOf(recT), Func: fn, Args: []ir.CallArg{{Value: fs.Iter}}}
+	fs.Iter = &ir.Call{Type: ir.ListOf(recT), Func: ir.RefTo(fn), Args: []ir.CallArg{{Value: fs.Iter}}}
 	fs.ElemType = recT
 	if fs.ValueSym != nil {
 		fs.Value, fs.ValueSym = rec.Name, rec
@@ -206,13 +206,13 @@ func (st *loopIdentityState) identified(fs *ir.For, elemSym *ir.LoopVar, elemT *
 	out := &ir.Var{Name: "__out", Type: outT, Synthesized: true}
 	id := &ir.Var{Name: "__id", Type: ir.TypString, Synthesized: true}
 	count := &ir.Var{Name: "__n", Type: ir.TypInt, Synthesized: true}
-	xRef := func() *ir.Ident { return &ir.Ident{Name: x.Name, Type: elemT, Sym: x, Synthesized: true} }
+	xRef := func() *ir.Ident { return &ir.Ident{Name: x.Name, Type: elemT, Sym: ir.SymRef(x), Synthesized: true} }
 
-	identity := renameInExpr(deepCloneExpr(fs.Identity), map[ir.Symbol]string{elemSym: x.Name}, map[ir.Symbol]ir.Symbol{elemSym: x})
+	identity := renameInExpr(st.pkg, deepCloneExpr(fs.Identity), map[ir.Symbol]string{elemSym: x.Name}, map[ir.Symbol]ir.Symbol{elemSym: x})
 	body := []ir.Stmt{
 		&ir.LocalVar{Name: id.Name, Type: ir.TypString, Sym: id, Init: &ir.Call{
 			Type: ir.TypString,
-			Func: ir.IntrinsicMethod("replace", "string.replace", ir.TypString, ir.TypString),
+			Func: ir.RefTo(ir.IntrinsicMethod("replace", "string.replace", ir.TypString, ir.TypString)),
 			Args: []ir.CallArg{{Value: identity}, {Value: stringLit("#")}, {Value: stringLit("##")}},
 		}},
 		&ir.LocalVar{Name: count.Name, Type: ir.TypInt, Sym: count, Init: callMapGet(varRef(seen), varRef(id), intLiteralLit(0), ir.TypInt)},
@@ -231,7 +231,7 @@ func (st *loopIdentityState) identified(fs *ir.For, elemSym *ir.LoopVar, elemT *
 					Right: &ir.Conversion{Type: ir.TypString, Operand: varRef(count)}},
 			}},
 		},
-		callListPush(varRef(out), &ir.StructLit{Type: recT, Def: def, Fields: []ir.FieldInit{
+		callListPush(varRef(out), &ir.StructLit{Type: recT, Def: ir.RefTo(def), Fields: []ir.FieldInit{
 			{Name: "id", Value: varRef(id)},
 			{Name: ir.IdentifiedElem, Value: xRef()},
 		}}, recT),
@@ -250,7 +250,7 @@ func (st *loopIdentityState) identified(fs *ir.For, elemSym *ir.LoopVar, elemT *
 			&ir.For{
 				Key:      x.Name,
 				KeySym:   x,
-				Iter:     &ir.Ident{Name: xs.Name, Type: listT, Sym: xs, Synthesized: true},
+				Iter:     &ir.Ident{Name: xs.Name, Type: listT, Sym: ir.SymRef(xs), Synthesized: true},
 				ElemType: elemT,
 				Body:     body,
 			},

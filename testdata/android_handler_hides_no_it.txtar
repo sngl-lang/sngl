@@ -5,15 +5,12 @@ parameter `it`, and a program's own `it` -- a loop's element, here -- read in
 the body was the checkbox's Boolean instead, which did not compile.
 
 deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `onChange = \{\n` -- the callback names its parameter
+
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 component main node {
     var items = ["a", "b"]
@@ -34,7 +31,7 @@ func testHandlerReadsTheLoopsIt(t Test, c main) {
     t.assert(c.log == "a!")
 }
 
-window {
+app {
     main
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt --

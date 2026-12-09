@@ -21,19 +21,15 @@ deny out/go/fyne/model.go `(?m)^func \(m \*Model\) bump\(\) \{\n\tm\.frame = \(m
 
 deny out/go/fyne/model.go `(?m)^\tstep := func\(\) \{\n\t\ttotal = \(total \+ 1\)\n\t\tm\.__n1Ctx` -- a lambda inside a declared func is credited to that func's Writes too, so the caller already redraws for it; the checker's effect walk descends into a lambda where gatherBlockMutations does not
 
+targets fyne
+
 -- app.sngl --
 import d "sngl:ui/draw"
 import ui "sngl:ui"
 
-output {
-    go {
-        fyne
-    }
-}
-
 var frame = 0
 
-ui.window(title="t") {
+ui.app(title="t") {
     func bump() {
         // Through a lambda, because `Writes` covers one written inside a func
         // and the redraw must not land on both it and the caller.

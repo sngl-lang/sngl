@@ -45,39 +45,39 @@ type ScheduledTimer struct {
 // A window is not descended into. ir.Owners reports one as an owner in its own
 // right, so every caller reaches a window's body on its own turn, and
 // descending here would collect its schedules a second time.
-func CollectTimers(stmts []ir.Stmt) []ScheduledTimer {
+func CollectTimers(pkg *ir.Package, stmts []ir.Stmt) []ScheduledTimer {
 	var out []ScheduledTimer
-	collectTimers(stmts, nil, nil, &out)
+	collectTimers(pkg, stmts, nil, nil, &out)
 	return out
 }
 
 // collectTimers walks stmts under gates; computed is as collectLoopTimers'.
-func collectTimers(stmts []ir.Stmt, gates []ir.Expr, computed []ir.Stmt, out *[]ScheduledTimer) {
+func collectTimers(pkg *ir.Package, stmts []ir.Stmt, gates []ir.Expr, computed []ir.Stmt, out *[]ScheduledTimer) {
 	for _, s := range stmts {
-		if computes(s) {
+		if computes(pkg, s) {
 			computed = append(computed[:len(computed):len(computed)], s)
 			continue
 		}
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if ir.IsTimerPrimitive(n.Component) {
+			if ir.IsTimerPrimitive(n.Component.In(pkg)) {
 				if t, ok := timerOf(n, gates, computed); ok {
 					*out = append(*out, t)
 				}
 				continue
 			}
-			collectTimers(n.Children, gates, computed, out)
+			collectTimers(pkg, n.Children, gates, computed, out)
 		case *ir.If:
-			collectTimers(n.Body, append(gates[:len(gates):len(gates)], n.Cond), computed, out)
-			collectTimers(n.Else, append(gates[:len(gates):len(gates)], notExpr(n.Cond)), computed, out)
+			collectTimers(pkg, n.Body, append(gates[:len(gates):len(gates)], n.Cond), computed, out)
+			collectTimers(pkg, n.Else, append(gates[:len(gates):len(gates)], notExpr(n.Cond)), computed, out)
 		case *ir.Match:
 			for i, arm := range n.Arms {
-				collectTimers(arm.Body, append(gates[:len(gates):len(gates)], n.Taken(i)), computed, out)
+				collectTimers(pkg, arm.Body, append(gates[:len(gates):len(gates)], n.Taken(i)), computed, out)
 			}
 		case *ir.SlotInst:
-			collectTimers(n.Children, gates, computed, out)
+			collectTimers(pkg, n.Children, gates, computed, out)
 		case *ir.ErrorBoundary:
-			collectTimers(n.Children, gates, computed, out)
+			collectTimers(pkg, n.Children, gates, computed, out)
 		}
 	}
 }
@@ -101,43 +101,43 @@ type LoopTimer struct {
 // that arms its schedules outside the tree and so has to keep one per copy of
 // the loops around it. The gates are the conditions around it, inside the
 // loops and out.
-func CollectLoopTimers(stmts []ir.Stmt) []LoopTimer {
+func CollectLoopTimers(pkg *ir.Package, stmts []ir.Stmt) []LoopTimer {
 	var out []LoopTimer
-	collectLoopTimers(stmts, nil, nil, nil, nil, &out)
+	collectLoopTimers(pkg, stmts, nil, nil, nil, nil, &out)
 	return out
 }
 
 // collectLoopTimers walks stmts under loops (each with its pre) and gates.
 // computed is every statement before this point, in this list and around it,
 // that the view runs to compute a value rather than to render (computes).
-func collectLoopTimers(stmts []ir.Stmt, gates []ir.Expr, loops []*ir.For, pre [][]ir.Stmt, computed []ir.Stmt, out *[]LoopTimer) {
+func collectLoopTimers(pkg *ir.Package, stmts []ir.Stmt, gates []ir.Expr, loops []*ir.For, pre [][]ir.Stmt, computed []ir.Stmt, out *[]LoopTimer) {
 	for _, s := range stmts {
-		if computes(s) {
+		if computes(pkg, s) {
 			computed = append(computed[:len(computed):len(computed)], s)
 			continue
 		}
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if ir.IsTimerPrimitive(n.Component) {
+			if ir.IsTimerPrimitive(n.Component.In(pkg)) {
 				if t, ok := timerOf(n, gates, computed); ok && len(loops) > 0 {
 					*out = append(*out, LoopTimer{ScheduledTimer: t, Loops: loops, Pre: pre})
 				}
 				continue
 			}
-			collectLoopTimers(n.Children, gates, loops, pre, computed, out)
+			collectLoopTimers(pkg, n.Children, gates, loops, pre, computed, out)
 		case *ir.For:
-			collectLoopTimers(n.Body, gates, append(loops[:len(loops):len(loops)], n), append(pre[:len(pre):len(pre)], readAhead(computed, n.Iter)), computed, out)
+			collectLoopTimers(pkg, n.Body, gates, append(loops[:len(loops):len(loops)], n), append(pre[:len(pre):len(pre)], readAhead(computed, n.Iter)), computed, out)
 		case *ir.If:
-			collectLoopTimers(n.Body, append(gates[:len(gates):len(gates)], n.Cond), loops, pre, computed, out)
-			collectLoopTimers(n.Else, append(gates[:len(gates):len(gates)], notExpr(n.Cond)), loops, pre, computed, out)
+			collectLoopTimers(pkg, n.Body, append(gates[:len(gates):len(gates)], n.Cond), loops, pre, computed, out)
+			collectLoopTimers(pkg, n.Else, append(gates[:len(gates):len(gates)], notExpr(n.Cond)), loops, pre, computed, out)
 		case *ir.Match:
 			for i, arm := range n.Arms {
-				collectLoopTimers(arm.Body, append(gates[:len(gates):len(gates)], n.Taken(i)), loops, pre, computed, out)
+				collectLoopTimers(pkg, arm.Body, append(gates[:len(gates):len(gates)], n.Taken(i)), loops, pre, computed, out)
 			}
 		case *ir.SlotInst:
-			collectLoopTimers(n.Children, gates, loops, pre, computed, out)
+			collectLoopTimers(pkg, n.Children, gates, loops, pre, computed, out)
 		case *ir.ErrorBoundary:
-			collectLoopTimers(n.Children, gates, loops, pre, computed, out)
+			collectLoopTimers(pkg, n.Children, gates, loops, pre, computed, out)
 		}
 	}
 }
@@ -145,7 +145,7 @@ func collectLoopTimers(stmts []ir.Stmt, gates []ir.Expr, loops []*ir.For, pre []
 // computes is whether a view runs s to compute a value rather than rendering
 // it: a local's declaration, the value-only if or match NoTernary assigns it
 // from, or a write of a local a lowering synthesized.
-func computes(s ir.Stmt) bool {
+func computes(pkg *ir.Package, s ir.Stmt) bool {
 	switch n := s.(type) {
 	case *ir.LocalVar:
 		return true
@@ -154,7 +154,7 @@ func computes(s ir.Stmt) bool {
 		if !ok {
 			return false
 		}
-		v, ok := id.Sym.(*ir.Var)
+		v, ok := id.Sym.In(pkg).(*ir.Var)
 		return ok && v.Synthesized
 	}
 	return ir.ComputesValue(s)
@@ -269,10 +269,10 @@ func notExpr(e ir.Expr) ir.Expr {
 //
 // The slice is returned unchanged when it holds none, which is every list in
 // every program that never wrote a timer.
-func WithoutSchedules(stmts []ir.Stmt) []ir.Stmt {
+func WithoutSchedules(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	keep := true
 	for _, s := range stmts {
-		if n, ok := s.(*ir.NodeInst); ok && ir.IsTimerPrimitive(n.Component) {
+		if n, ok := s.(*ir.NodeInst); ok && ir.IsTimerPrimitive(n.Component.In(pkg)) {
 			keep = false
 			break
 		}
@@ -282,7 +282,7 @@ func WithoutSchedules(stmts []ir.Stmt) []ir.Stmt {
 	}
 	out := make([]ir.Stmt, 0, len(stmts))
 	for _, s := range stmts {
-		if n, ok := s.(*ir.NodeInst); ok && ir.IsTimerPrimitive(n.Component) {
+		if n, ok := s.(*ir.NodeInst); ok && ir.IsTimerPrimitive(n.Component.In(pkg)) {
 			continue
 		}
 		out = append(out, s)

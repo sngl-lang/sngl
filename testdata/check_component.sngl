@@ -8,5 +8,5 @@ component Counter(label string, :count int, @click) node {
     }
 }
 
-window {
+app {
 }

@@ -26,5 +26,5 @@ func testFloatConstFold(t Test, c floats) {
     t.assert(x == 4.0)
 }
 
-ui.window {
+ui.app {
 }

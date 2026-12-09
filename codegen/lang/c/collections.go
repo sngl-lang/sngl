@@ -39,7 +39,7 @@ func listed(t *ir.Type) *ir.Type {
 func (c *Context) listType(t *ir.Type) string {
 	elem := t.Elems[0]
 	et := c.typeName(elem)
-	name := "sngl_list_" + typeToken(elem)
+	name := "sngl_list_" + typeToken(c.Ctx.Pkg, elem)
 	// Its elements are pointed to, so the element type need only be declared.
 	c.file.define(name, fmt.Sprintf("typedef struct %s {\n\t%s *data;\n\tint64_t len;\n\tint64_t cap;\n} %s;\n", name, et, name))
 	return name
@@ -51,10 +51,10 @@ func (c *Context) optType(t *ir.Type) string {
 	et := c.typeName(elem)
 	// An option of what C holds by pointer -- a widget, a record, a C
 	// object -- is the pointer, NULL where it holds none.
-	if strings.HasSuffix(et, "*") || cHandle(elem) {
+	if strings.HasSuffix(et, "*") || cHandle(c.Ctx.Pkg, elem) {
 		return et
 	}
-	name := "sngl_opt_" + typeToken(elem)
+	name := "sngl_opt_" + typeToken(c.Ctx.Pkg, elem)
 	c.file.define(name, fmt.Sprintf("typedef struct %s {\n\tbool ok;\n\t%s value;\n} %s;\n", name, et, name), et)
 	return name
 }
@@ -62,11 +62,11 @@ func (c *Context) optType(t *ir.Type) string {
 // cHandle reports whether t is a C type its declaration says is a typedef
 // of a pointer (`#[c.native(…, pointer)]`), as GLib's gpointer is: an option
 // of it is the pointer, NULL where it holds none.
-func cHandle(t *ir.Type) bool {
+func cHandle(pkg *ir.Package, t *ir.Type) bool {
 	if t == nil || t.Kind != ir.TypeStruct {
 		return false
 	}
-	sd, ok := t.Decl.(*ir.StructDef)
+	sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 	return ok && sd.Foreign.Path == ir.CPath && sd.Foreign.CPointer
 }
 
@@ -232,11 +232,11 @@ func (c *Context) seqIntrinsic(n *ir.Call) (string, bool) {
 	var start, end, by string
 	arg := func(i int) string { return c.EvalExpr(n.Args[i].Value) }
 	switch {
-	case n.Func.Intrinsic == "seq.count" && len(n.Args) == 1:
+	case n.Func.In(c.Ctx.Pkg).Intrinsic == "seq.count" && len(n.Args) == 1:
 		start, end, by = "0", arg(0), "1"
-	case n.Func.Intrinsic == "seq.range" && len(n.Args) == 2:
+	case n.Func.In(c.Ctx.Pkg).Intrinsic == "seq.range" && len(n.Args) == 2:
 		start, end, by = arg(0), arg(1), "1"
-	case n.Func.Intrinsic == "seq.step" && len(n.Args) == 3:
+	case n.Func.In(c.Ctx.Pkg).Intrinsic == "seq.step" && len(n.Args) == 3:
 		start, end, by = arg(0), arg(1), arg(2)
 	default:
 		return "", false
@@ -260,7 +260,7 @@ func (c *Context) seqIntrinsic(n *ir.Call) (string, bool) {
 // listIntrinsic renders a call of one of sngl:builtin's list methods, the
 // list its first argument.
 func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
-	id := n.Func.Intrinsic
+	id := n.Func.In(c.Ctx.Pkg).Intrinsic
 	if !strings.HasPrefix(id, "list.") || len(n.Args) == 0 {
 		return "", false
 	}
@@ -300,7 +300,7 @@ func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
 		// What a holder's list held, it gives back.
 		if held {
 			drop := ""
-			if owns(t.Elems[0]) {
+			if owns(c.Ctx.Pkg, t.Elems[0]) {
 				drop = "\tfor (int64_t i = 0; i < l->len; i++) {\n\t\t" + c.drop(t.Elems[0], "l->data[i]") + "\n\t}\n"
 			}
 			clear := c.listOp(t, "clear_kept", "void NAME(L *l)", before+drop+"\tl->len = 0;\n"+after)
@@ -310,7 +310,7 @@ func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
 	case "list.remove":
 		suffix, held := c.kept(recv)
 		drop := ""
-		if held && owns(t.Elems[0]) {
+		if held && owns(c.Ctx.Pkg, t.Elems[0]) {
 			drop = "\t" + c.drop(t.Elems[0], "l->data[i]") + "\n"
 		}
 		rm := c.listOp(t, "remove"+suffix, "void NAME(L *l, int64_t i)", `	if (i < 0 || i >= l->len) {
@@ -326,7 +326,7 @@ func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
 		// The holder's copy, kept as the argument was, goes back where the
 		// index is out of range and nothing takes it.
 		drop := ""
-		if held && owns(t.Elems[0]) {
+		if held && owns(c.Ctx.Pkg, t.Elems[0]) {
 			drop = "\t\t" + c.drop(t.Elems[0], "v") + "\n"
 		}
 		ins := c.listOp(t, "insert"+suffix, "void NAME(L *l, int64_t i, T v)", `	if (i < 0 || i > l->len) {
@@ -399,7 +399,7 @@ func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
 		out := ir.ListOf(ft.Sig.Return)
 		ol := c.listType(out)
 		fnT := c.fnType(ft)
-		name := c.listType(t) + "_map_" + typeToken(ft.Sig.Return)
+		name := c.listType(t) + "_map_" + typeToken(c.Ctx.Pkg, ft.Sig.Return)
 		c.file.helper(name, fmt.Sprintf(`static %s %s(%s l, %s f) {
 	%s out = {sngl_alloc(sizeof(%s) * (size_t)(l.len + 1)), l.len, l.len};
 	for (int64_t i = 0; i < l.len; i++) {
@@ -437,7 +437,7 @@ func (c *Context) listIntrinsic(n *ir.Call) (string, bool) {
 `)
 		return sort + "(&(" + xs + ")" + call, true
 	}
-	return c.declined(codegen.UnemittedIntrinsic(langC, n)), true
+	return c.declined(codegen.UnemittedIntrinsic(c.Ctx.Pkg, langC, n)), true
 }
 
 // less is whether a orders before b, two values of the ordered type t.
@@ -482,7 +482,7 @@ func (c *Context) option(n *ir.Conversion) (string, bool) {
 			return c.EvalExpr(n.Operand), true
 		}
 		return "(" + c.EvalExpr(n.Operand) + ").value", true
-	case ir.IsOptionWrap(n) || ordinalWrap(n):
+	case ir.IsOptionWrap(n) || ordinalWrap(c.Ctx.Pkg, n):
 		if c.ptrOption(n.Type) {
 			return c.EvalExpr(n.Operand), true
 		}
@@ -503,12 +503,12 @@ func (c *Context) option(n *ir.Conversion) (string, bool) {
 // ordinalWrap reports whether n wraps an int in an option of an enum: C has
 // no enum type, and NoEnum made the member the int its ordinal is, so
 // `var maybe option[Status] = active` wraps one (c_option_enum_runs.txt).
-func ordinalWrap(n *ir.Conversion) bool {
+func ordinalWrap(pkg *ir.Package, n *ir.Conversion) bool {
 	if n.Type == nil || n.Type.Kind != ir.TypeOption || len(n.Type.Elems) != 1 {
 		return false
 	}
 	from, elem := n.Operand.ExprType(), n.Type.Elems[0]
-	return from != nil && from.Kind == ir.TypeInt && elem != nil && elem.Kind == ir.TypeEnum && ir.PayloadEnum(elem) == nil
+	return from != nil && from.Kind == ir.TypeInt && elem != nil && elem.Kind == ir.TypeEnum && ir.PayloadEnum(pkg, elem) == nil
 }
 
 // optionCompare is a comparison with null, which asks whether an option holds
@@ -586,7 +586,7 @@ func (c *Context) copyValue(t *ir.Type, v string) string {
 	return out;
 `) + "(" + v + ")"
 	case ir.TypeEnum:
-		if ed := ir.PayloadEnum(t); ed != nil {
+		if ed := ir.PayloadEnum(c.Ctx.Pkg, t); ed != nil {
 			return c.enumCopy(t, ed, v)
 		}
 		return v
@@ -599,8 +599,8 @@ func (c *Context) copyValue(t *ir.Type, v string) string {
 		c.file.helper(name, "static "+ot+" "+name+"("+ot+" o) {\n\tif (o.ok) {\n\t\to.value = "+c.copyValue(t.Elems[0], "o.value")+";\n\t}\n\treturn o;\n}\n")
 		return name + "(" + v + ")"
 	case ir.TypeStruct:
-		sd, ok := t.Decl.(*ir.StructDef)
-		if !ok || sd.RefBox || !isProgramStruct(t) {
+		sd, ok := t.Decl.In(c.Ctx.Pkg).(*ir.StructDef)
+		if !ok || sd.RefBox || !isProgramStruct(c.Ctx.Pkg, t) {
 			return v
 		}
 		st := c.typeName(t)
@@ -643,7 +643,7 @@ func (c *Context) copyValue(t *ir.Type, v string) string {
 // mapType names map[k, v]'s C struct, defined in the file.
 func (c *Context) mapType(t *ir.Type) string {
 	kt, vt := c.typeName(t.Elems[0]), c.typeName(t.Elems[1])
-	name := "sngl_map_" + typeToken(t.Elems[0]) + "__" + typeToken(t.Elems[1])
+	name := "sngl_map_" + typeToken(c.Ctx.Pkg, t.Elems[0]) + "__" + typeToken(c.Ctx.Pkg, t.Elems[1])
 	c.file.define(name, fmt.Sprintf("typedef struct %s {\n\t%s *keys;\n\t%s *vals;\n\tint64_t len;\n\tint64_t cap;\n\tuint32_t *idx;\n} %s;\n", name, kt, vt, name))
 	return name
 }
@@ -822,7 +822,7 @@ func (c *Context) hash(t *ir.Type, v string) string {
 	if textual(t) {
 		return str(v)
 	}
-	if ed := ir.PayloadEnum(t); ed != nil {
+	if ed := ir.PayloadEnum(c.Ctx.Pkg, t); ed != nil {
 		return c.hashHelper(t, v, func() string {
 			var arms []string
 			for i, m := range ed.Members {
@@ -837,10 +837,10 @@ func (c *Context) hash(t *ir.Type, v string) string {
 	case ir.TypeString:
 		return str(v)
 	case ir.TypeStruct:
-		if !isProgramStruct(t) || isBox(t) {
+		if !isProgramStruct(c.Ctx.Pkg, t) || isBox(c.Ctx.Pkg, t) {
 			break
 		}
-		sd := t.Decl.(*ir.StructDef)
+		sd := t.Decl.In(c.Ctx.Pkg).(*ir.StructDef)
 		return c.hashHelper(t, v, func() string {
 			var b strings.Builder
 			b.WriteString("\tuint64_t h = 0;\n")
@@ -864,7 +864,7 @@ func (c *Context) hash(t *ir.Type, v string) string {
 	case ir.TypeFloat:
 		return "sngl_mapidx_float(" + v + ")"
 	case ir.TypeUnit:
-		if !multiBase(t) {
+		if !multiBase(c.Ctx.Pkg, t) {
 			return "sngl_mapidx_float(" + v + ")"
 		}
 	case ir.TypeInt, ir.TypeBool:
@@ -984,7 +984,7 @@ func (c *Context) mapEntry(e ir.Expr, operand string) (string, bool) {
 // mapIntrinsic renders a call of one of sngl:builtin's map methods.
 func (c *Context) mapIntrinsic(n *ir.Call, t *ir.Type, m string) string {
 	arg := func(i int) string { return c.EvalExpr(n.Args[i].Value) }
-	switch n.Func.Intrinsic {
+	switch n.Func.In(c.Ctx.Pkg).Intrinsic {
 	case "map.length":
 		return "(" + m + ").len"
 	case "map.contains":
@@ -998,7 +998,7 @@ func (c *Context) mapIntrinsic(n *ir.Call, t *ir.Type, m string) string {
 		return get + "(" + m + ", " + arg(1) + ", " + arg(2) + ")"
 	case "map.keys", "map.values":
 		part, elem := "keys", t.Elems[0]
-		if n.Func.Intrinsic == "map.values" {
+		if n.Func.In(c.Ctx.Pkg).Intrinsic == "map.values" {
 			part, elem = "vals", t.Elems[1]
 		}
 		l := c.listType(ir.ListOf(elem))
@@ -1007,7 +1007,7 @@ func (c *Context) mapIntrinsic(n *ir.Call, t *ir.Type, m string) string {
 		c.file.helper(name, fmt.Sprintf("static %s %s(%s m) {\n\t%s l = {sngl_alloc(sizeof(%s) * (size_t)(m.len + 1)), m.len, m.len};\n\tif (m.len > 0) {\n\t\tmemcpy(l.data, m.%s, sizeof(%s) * (size_t)m.len);\n\t}\n\treturn l;\n}\n", l, name, c.mapType(t), l, et, part, et))
 		return name + "(" + m + ")"
 	}
-	return c.declined(codegen.UnemittedIntrinsic(langC, n))
+	return c.declined(codegen.UnemittedIntrinsic(c.Ctx.Pkg, langC, n))
 }
 
 // mapRemove renders a map's `remove`: the entries but the key's, in their
@@ -1102,14 +1102,14 @@ func (c *Context) stringIntrinsic(n *ir.Call) (string, bool) {
 		"string.trim":      "sngl_string_trim",
 		"string.replace":   "sngl_string_replace",
 	}
-	if n.Func.Intrinsic == "color.hex" && len(n.Args) == 1 {
+	if n.Func.In(c.Ctx.Pkg).Intrinsic == "color.hex" && len(n.Args) == 1 {
 		return c.colorHex(n.Args[0].Value.ExprType(), c.EvalExpr(n.Args[0].Value)), true
 	}
-	if n.Func.Intrinsic == "string.fromCodePoint" && len(n.Args) == 1 {
+	if n.Func.In(c.Ctx.Pkg).Intrinsic == "string.fromCodePoint" && len(n.Args) == 1 {
 		return c.fromCodePoint() + "(" + c.EvalExpr(n.Args[0].Value) + ")", true
 	}
-	fn, ok := runtime[n.Func.Intrinsic]
-	if !ok && n.Func.Intrinsic != "string.split" {
+	fn, ok := runtime[n.Func.In(c.Ctx.Pkg).Intrinsic]
+	if !ok && n.Func.In(c.Ctx.Pkg).Intrinsic != "string.split" {
 		return "", false
 	}
 	// Rendered once it is known to be one: rendering a lambda lifts it.
@@ -1160,7 +1160,7 @@ func (c *Context) stringIntrinsic(n *ir.Call) (string, bool) {
 // answers it: math.h's, and the least or greatest of a value and the rest of
 // the list it is handed, through a function of the list's.
 func (c *Context) numberIntrinsic(n *ir.Call) (string, bool) {
-	id := n.Func.Intrinsic
+	id := n.Func.In(c.Ctx.Pkg).Intrinsic
 	if !strings.HasPrefix(id, "int.") && !strings.HasPrefix(id, "float.") && !strings.HasPrefix(id, "math.") {
 		return "", false
 	}
@@ -1232,12 +1232,12 @@ func (c *Context) numberIntrinsic(n *ir.Call) (string, bool) {
 // optionIntrinsic is n, a call of option[T].or, as C answers it: through a
 // function of the option's type.
 func (c *Context) optionIntrinsic(n *ir.Call) (string, bool) {
-	if n.Func.Intrinsic != "option.or" || len(n.Args) != 2 {
+	if n.Func.In(c.Ctx.Pkg).Intrinsic != "option.or" || len(n.Args) != 2 {
 		return "", false
 	}
 	ot := n.Args[0].Value.ExprType()
 	opt, t := c.typeName(ot), c.typeName(n.Type)
-	name := "sngl_opt_or_" + typeToken(n.Type)
+	name := "sngl_opt_or_" + typeToken(c.Ctx.Pkg, n.Type)
 	if c.ptrOption(ot) {
 		c.file.helper(name, "static "+t+" "+name+"("+opt+" o, "+t+" otherwise) {\n\treturn o != NULL ? o : otherwise;\n}\n")
 	} else {
@@ -1249,7 +1249,7 @@ func (c *Context) optionIntrinsic(n *ir.Call) (string, bool) {
 // ptrOption reports whether t is an option C holds as the pointer it is
 // (optType).
 func (c *Context) ptrOption(t *ir.Type) bool {
-	return t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 && (c.isPointer(t.Elems[0]) || cHandle(t.Elems[0]))
+	return t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 && (c.isPointer(t.Elems[0]) || cHandle(c.Ctx.Pkg, t.Elems[0]))
 }
 
 // keptArg is v, an element pushed into recv, a list of type t, as recv keeps

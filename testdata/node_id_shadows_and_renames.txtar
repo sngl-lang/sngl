@@ -33,16 +33,12 @@ follow and the fixture asserts nothing.
 deny out/none/html/index.html `state\.label\.` -- the element is not the var's cell
 deny out/none/html/index.html `[^_]\btag\.value\b` -- the read follows the renamed node, not the name it was written as
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    none {
-        html {}
-    }
-}
-
-ui.window #w(title="t") {
+ui.app(title="t") {
     var show = true
     var label = "outer"
 
@@ -74,10 +70,10 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n2" data-sngl-id="__n2" style="display:flex;flex-direction:column">
+<div id="__n3" data-sngl-id="__n3" style="display:flex;flex-direction:column">
   <span>outer tag</span>
   <span data-sngl-slot="0" style="display:contents"></span>
-  <span id="__n0" data-sngl-id="__n0">
+  <span id="__n1" data-sngl-id="__n1">
   </span>
 </div>
 
@@ -127,18 +123,18 @@ body { font-family: system-ui, sans-serif; }
               parent.insertBefore(tag__1, __place0_i_ref1);
             }
             __slot0.push(tag__1);
-            let __n1 = document.createElement("span");
-            __n1.textContent = "reads inner";
+            let __n2 = document.createElement("span");
+            __n2.textContent = "reads inner";
             let __place0_i_ref2 = null;
             if (__place0_i < __place0_prev.length) {
               __place0_i_ref2 = __place0_prev[__place0_i];
             }
-            if (__place0_i_ref2 === __n1) {
+            if (__place0_i_ref2 === __n2) {
               __place0_i = __place0_i + 1;
             } else {
-              parent.insertBefore(__n1, __place0_i_ref2);
+              parent.insertBefore(__n2, __place0_i_ref2);
             }
-            __slot0.push(__n1);
+            __slot0.push(__n2);
           }
           for (const __place0_prev_e of __place0_prev) {
             if (__slot0.indexOf(__place0_prev_e) < 0) {
@@ -151,15 +147,15 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   function __sngl_init() {
-    __n0.textContent = state.label;
+    __n1.textContent = state.label;
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:c80d831918b05c010e41a66b1c361a3a
+pass sha256:f0541e66592e4c0ece12e1f9977125bc

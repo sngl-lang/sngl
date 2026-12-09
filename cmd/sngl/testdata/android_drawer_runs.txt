@@ -20,7 +20,7 @@ cmp sheet.sngl.snapshots/robolectric/closed.png plain.sngl.snapshots/robolectric
 import test "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var open = false
     var mounts = 0
     ui.window(title="Sheet") {
@@ -51,7 +51,7 @@ func testOpen(t test.Test, c app) {
 import test "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     ui.window(title="Sheet") {
         ui.vbox {
             ui.button #show(text="Open")
@@ -76,7 +76,7 @@ sha256:ac4fd58468227c6e64abc6877bbcd84f
   }
 }
 -- testrun/android/kotlin/sheet.sngl/app/1 --
-sha256:25bb1231dbe99fa0cd5ea98ec364b6c8
+sha256:0b148a9acf9fcbda3f4a072b9254188c
 {
   "results": [
     {

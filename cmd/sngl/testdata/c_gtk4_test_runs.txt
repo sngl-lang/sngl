@@ -3,7 +3,7 @@
 # the closure GLib holds through its dispatcher, the closure's state the box
 # NoRef made of the component's var.
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A slot renders into a box no class declared the append and remove of:
@@ -12,7 +12,7 @@ stdout 'ok +1 tests, 0 failures'
 # application, SNGL_APP, which the runtime's box calls attach to and detach
 # from it.
 
-sngl test --platform=gtk4 --language=c slots.sngl
+sngl test --target cgtk4 slots.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A timer is a GLib timeout armed with the closure its effect mounts, whose
@@ -21,13 +21,13 @@ stdout 'ok +1 tests, 0 failures'
 # each test tears down the one before, so its timer ticks no later test's
 # state.
 
-sngl test --platform=gtk4 --language=c timer.sngl
+sngl test --target cgtk4 timer.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # A canvas's click is a GtkGestureClick's press, which a test makes through
 # the handler rt keeps on the drawing area (testdata/gtk4_c_canvas.txtar).
 
-sngl test --platform=gtk4 --language=c canvas.sngl
+sngl test --target cgtk4 canvas.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A test's value is written into the widget as a user's edit would: a flip's
@@ -35,7 +35,7 @@ stdout 'ok +1 tests, 0 failures'
 # "changed" blocked before the test fires it. A switch reports through
 # notify::active, which connects like any signal.
 
-sngl test --platform=gtk4 --language=c controls.sngl
+sngl test --target cgtk4 controls.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A scroll's end arriving is no signal: gtk4.sngl reads it off the
@@ -43,7 +43,7 @@ stdout 'ok +1 tests, 0 failures'
 # member's name, which NoEnum writes in place of the ordinal a string of an
 # enum would otherwise format as.
 
-sngl test --platform=gtk4 --language=c scroll.sngl
+sngl test --target cgtk4 scroll.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # A window's @key hears a key a test presses through rt's toplevel, as the
@@ -52,7 +52,7 @@ stdout 'ok +2 tests, 0 failures'
 # lambda C lifts reaches through its address. int.parse and float.parse read
 # the whole of s, and answer none where it is no number.
 
-sngl test --platform=gtk4 --language=c keys.sngl
+sngl test --target cgtk4 keys.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A unit of several bases is a struct of a double per base, which C adds,
@@ -64,14 +64,14 @@ stdout 'ok +1 tests, 0 failures'
 # A struct copied out of a list copies its list after the list's copy is
 # defined, and an option a root's var starts null is the option's zero.
 
-sngl test --platform=gtk4 --language=c units.sngl
+sngl test --target cgtk4 units.sngl
 stdout 'ok +1 tests, 0 failures'
 
-# A program whose output block names no C target is tested in C all the
+# A program with no root naming a C target is tested in C all the
 # same: the test configures gtk4 for the language it runs in, which is what
 # declares the widgets a C program calls.
 
-sngl test --platform=gtk4 --language=c bare.sngl
+sngl test --target cgtk4 bare.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A row a slot population copies keeps its methods, which name the copy as
@@ -79,7 +79,7 @@ stdout 'ok +1 tests, 0 failures'
 # two types; a spread the build cannot read is merged by a helper the file
 # defines; and a scroll a slot holds is the widget its create made.
 
-sngl test --platform=gtk4 --language=c rows.sngl
+sngl test --target cgtk4 rows.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A window's menu is gtk4.sngl's: each entry a hidden box among the
@@ -88,14 +88,14 @@ stdout 'ok +1 tests, 0 failures'
 # way back is a hidden widget the bar's back button presses, as an Escape
 # nothing took does.
 
-sngl test --platform=gtk4 --language=c menus.sngl
+sngl test --target cgtk4 menus.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # A tabs is gtk4.sngl's box of a GtkNotebook, whose page a test chooses as
 # a click does. A test's day is written into the calendar unreported, and
 # its choice selected on the drop-down, which reports it; a date is its text.
 
-sngl test --platform=gtk4 --language=c choose.sngl
+sngl test --target cgtk4 choose.sngl
 stdout 'ok +3 tests, 0 failures'
 
 # A flow is one label whose spans' words are its Pango markup, set again
@@ -104,7 +104,7 @@ stdout 'ok +3 tests, 0 failures'
 # folds returns is the literal naming its member. A widget a branch took away
 # reads null, through the weak pointer rt holds it by.
 
-sngl test --platform=gtk4 --language=c flow.sngl
+sngl test --target cgtk4 flow.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # A callback's strings are made in the arena, which it gives back as it
@@ -112,7 +112,7 @@ stdout 'ok +2 tests, 0 failures'
 # elements, a map's keys and values and a struct's fields with it, and what
 # the holder held before given back as the turn ends.
 
-sngl test --platform=gtk4 --language=c keep.sngl
+sngl test --target cgtk4 keep.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A critical GLib logs fails the test running: a widget misused is a bug GTK
@@ -120,7 +120,7 @@ stdout 'ok +1 tests, 0 failures'
 # time attaches an instance by its root, renders a slot at its top into a
 # box it makes first, and holds its slot's anchor itself.
 
-sngl test --platform=gtk4 --language=c records.sngl
+sngl test --target cgtk4 records.sngl
 stdout 'ok +3 tests, 0 failures'
 
 # A slot in a container of one child renders into a box that is the child; a
@@ -129,7 +129,7 @@ stdout 'ok +3 tests, 0 failures'
 # it: a widget by its weak pointer, a copy by the table of them, which a
 # record's destroy and a widget finalized each leave too.
 
-sngl test --platform=gtk4 --language=c holders.sngl
+sngl test --target cgtk4 holders.sngl
 stdout 'ok +4 tests, 0 failures'
 
 # A snapshot is what the test shows in a window of 800 by 600, as Go's agent
@@ -139,23 +139,25 @@ stdout 'ok +4 tests, 0 failures'
 # agent draws what the C one did.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=gtk4 --language=c snap.sngl
+sngl test --target cgtk4 snap.sngl
 stdout 'ok +2 tests, 0 failures'
 exists snap.sngl.snapshots/zero.png
 exists snap.sngl.snapshots/one.png
 exists snap.sngl.snapshots/whole.png
 ! cmp snap.sngl.snapshots/zero.png snap.sngl.snapshots/one.png
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=go snap.sngl
+sngl test --platform=gtk4 snap.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # async.do runs its work on the loop, after the turn that posted it, through
 # the sngl_post the runtime defines as a GLib idle.
 
-sngl test --platform=gtk4 --language=c async.sngl
+sngl test --target cgtk4 async.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- snap.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -167,7 +169,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="Counter") {
+ui.app(title="Counter") {
     main()
 }
 
@@ -180,16 +182,19 @@ func testDrawsTheComponent(t test.Test, c main) {
 func testDrawsTheWindow(t test.Test) {
     t.snapshot("whole")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="Counter") {
+            main()
+        }
+    }
+}
 -- app.sngl --
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
-
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
 
 component main ui.node {
     var n = 0
@@ -200,8 +205,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
-    main()
+c.main #cgtk4 {
+    gtk4.app(gir="builtin") {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testClickReachesTheClosure(t test.Test, c main) {
@@ -210,15 +219,10 @@ func testClickReachesTheClosure(t test.Test, c main) {
     t.assert(c.n == 2)
 }
 -- slots.sngl --
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
-
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
 
 component card(name = "") ui.node {
     var open = true
@@ -232,13 +236,16 @@ component card(name = "") ui.node {
 
 var details = false
 
-ui.window(title="t") {
-    card(name="a")
-}
-
-if details {
-    ui.window(title="details") {
-        ui.text(value="more")
+c.main #cgtk4 {
+    gtk4.app(gir="builtin") {
+        ui.window(title="t") {
+            card(name="a")
+        }
+        if details {
+            ui.window(title="details") {
+                ui.text(value="more")
+            }
+        }
     }
 }
 
@@ -249,16 +256,11 @@ func testToggleRemovesAndRestoresTheBody(t test.Test, c card) {
     t.assert(c.open)
 }
 -- timer.sngl --
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import time "sngl:time"
 import c "sngl:language/c"
 import test "sngl:test"
-
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
 
 component main ui.node {
     var (
@@ -271,8 +273,12 @@ component main ui.node {
     ui.text(value="{beats}")
 }
 
-ui.window(title="t") {
-    main()
+c.main #cgtk4 {
+    gtk4.app(gir="builtin") {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testTheTimerRunsTheHandler(t test.Test, c main) {
@@ -286,16 +292,11 @@ func testTheGateStopsTheTimer(t test.Test, c main) {
     t.assert(c.beats == 0)
 }
 -- canvas.sngl --
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
 import draw "sngl:ui/draw"
-
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
 
 component dot(r float) ui.node {
     var n = 0
@@ -324,8 +325,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
-    main()
+c.main #cgtk4 {
+    gtk4.app(gir="builtin") {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testClickRedraws(t test.Test, c main) {
@@ -334,15 +339,10 @@ func testClickRedraws(t test.Test, c main) {
     t.assert(c.hits == 2)
 }
 -- controls.sngl --
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
-
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
 
 component main ui.node {
     var on = false
@@ -364,8 +364,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
-    main()
+c.main #cgtk4 {
+    gtk4.app(gir="builtin") {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testValuesReachTheHandlers(t test.Test, c main) {
@@ -378,17 +382,12 @@ func testValuesReachTheHandlers(t test.Test, c main) {
     t.assert(c.name == "bee")
 }
 -- keys.sngl --
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
 
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
-
-component app root {
+component app ui.surface {
     var typed = ""
     var total = 0.0
     var count = 0
@@ -407,7 +406,11 @@ component app root {
     }
 }
 
-app()
+c.main #cgtk4 {
+    gtk4.app(gir="builtin") {
+        app()
+    }
+}
 
 func testKeysReachTheWindow(t test.Test, c app) {
     var stopped = 0
@@ -421,6 +424,8 @@ func testKeysReachTheWindow(t test.Test, c app) {
     t.assert(c.count == 7)
 }
 -- bare.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -431,7 +436,7 @@ component main ui.node {
     })
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 
@@ -439,23 +444,26 @@ func testClicks(t test.Test, c main) {
     c.b.click()
     t.assert(c.n == 1)
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            main()
+        }
+    }
+}
 -- units.sngl --
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
-
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
 
 struct key {
     label string
     tags  list[string] = []
 }
 
-component app root {
+component app ui.surface {
     var span = 1
     var pad ui.measurement = 4px
     var shade color = #15171c
@@ -473,7 +481,11 @@ component app root {
     }
 }
 
-app()
+c.main #cgtk4 {
+    gtk4.app(gir="builtin") {
+        app()
+    }
+}
 
 func testUnitsAndNumbers(t test.Test, c app) {
     c.grow()
@@ -489,6 +501,8 @@ func testUnitsAndNumbers(t test.Test, c app) {
     }
 }
 -- rows.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -510,7 +524,7 @@ component row(label string, foot component(v int) ui.node) ui.node {
     ui.vbox {
         ui.text(value=summary())
         foot(marks)
-        ui.effect(@mount { mark(2) })
+        effect(@mount { mark(2) })
     }
 }
 
@@ -540,7 +554,7 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     main()
 }
 
@@ -549,16 +563,19 @@ func testRows(t test.Test, c main) {
     c.hide.click()
     t.assert(!c.shown)
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            main()
+        }
+    }
+}
 -- scroll.sngl --
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import c "sngl:language/c"
 import test "sngl:test"
-
-output {
-    c {
-        gtk4(gir="builtin")
-    }
-}
 
 component main ui.node {
     var rows = [1, 2, 3]
@@ -579,8 +596,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="t") {
-    main()
+c.main #cgtk4 {
+    gtk4.app(gir="builtin") {
+        ui.window(title="t") {
+            main()
+        }
+    }
 }
 
 func testTheEndAsksForMore(t test.Test, c main) {
@@ -595,13 +616,15 @@ func testADirectionIsItsName(t test.Test, c main) {
     t.assert("{c.way}" == "both")
 }
 -- menus.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 import "sngl:test"
 
 const sizes = ["Small", "Medium", "Large"]
 
-component app root {
+component app ui.surface {
     var size = "Medium"
     var saved = 0
     var backs = 0
@@ -634,8 +657,6 @@ component app root {
     }
 }
 
-app()
-
 func testPickingAnEntryChecksIt(t test.Test, c app) {
     t.assert(c.main.menu[1].children[1].checked)
     c.main.menu[1].children[2].select()
@@ -652,7 +673,15 @@ func testTheWindowsBackReturns(t test.Test, c app) {
     t.assert(c.backs == 1)
     t.assert(c.main.title == "Home")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- choose.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import "sngl:test"
 import time "sngl:time"
@@ -708,10 +737,20 @@ func testAChoiceIsPicked(t test.Test, c strip) {
     t.assert(c.fruit == "Banana")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     strip
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            strip
+        }
+    }
+}
 -- flow.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 import md "sngl:ui/markup"
@@ -794,10 +833,20 @@ func testNullTestsFollowTheBranch(t Test, c main) {
     t.assert(c.label != null)
 }
 
-window {
+app {
     main
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        window {
+            main
+        }
+    }
+}
 -- keep.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import "sngl:test"
 
@@ -832,10 +881,20 @@ func testWhatAHandlerStoresOutlivesIt(t test.Test, c ticker) {
     t.assert(c.entry.name == "e2" && c.entry.tags.format(",") == "a2,b2")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     ticker
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            ticker
+        }
+    }
+}
 -- records.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import "sngl:test"
 
@@ -847,7 +906,7 @@ component counter(tag string, @seen(v string)) ui.node {
 
     ui.vbox {
         ui.text(value="counter {tag} {n}")
-        ui.effect(on="{tag}:{n}", @mount(k) { seen(k) })
+        effect(on="{tag}:{n}", @mount(k) { seen(k) })
     }
 }
 
@@ -951,12 +1010,24 @@ func testAnInstanceBuiltAgain(t test.Test, c page) {
     t.assert(c.failed.value == "outer")
 }
 
-ui.window {
+ui.app {
     population
     rows
     page
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            population
+            rows
+            page
+        }
+    }
+}
 -- holders.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import "sngl:test"
 
@@ -1069,13 +1140,26 @@ func testTheBranchTaken(t test.Test, c dial) {
     t.assert(c.north != null)
 }
 
-ui.window {
+ui.app {
     dial
     framed
     strip
     picks
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            dial
+            framed
+            strip
+            picks
+        }
+    }
+}
 -- async.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import async "sngl:async"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -1102,11 +1186,19 @@ func testWorkRunsOnTheLoop(t test.Test, c main) {
     t.assert(c.log == "posted")
 }
 
-ui.window {
+ui.app {
     main()
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main()
+        }
+    }
+}
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:87de603b20d46262ed656e2d0dc5fc47
+sha256:b687a40c41063af734f1ffe43ceaf0c9
 {
   "results": [
     {
@@ -1116,7 +1208,7 @@ sha256:87de603b20d46262ed656e2d0dc5fc47
   ]
 }
 -- testrun/gtk4/c/async.sngl/main/1 --
-sha256:c6df137ba2e94c94bc6a73496d368f47
+sha256:9bd4394077d097e54e74becdc66d7566
 {
   "results": [
     {
@@ -1126,7 +1218,7 @@ sha256:c6df137ba2e94c94bc6a73496d368f47
   ]
 }
 -- testrun/gtk4/c/bare.sngl/main/1 --
-sha256:73173c40d02f9aebf335f1d01d7f16e3
+sha256:f79fdac2bce92c3af845502814ed2b9c
 {
   "results": [
     {
@@ -1136,7 +1228,7 @@ sha256:73173c40d02f9aebf335f1d01d7f16e3
   ]
 }
 -- testrun/gtk4/c/canvas.sngl/main/1 --
-sha256:c768d7e2c4507e9bf2c439a811b27150
+sha256:d1407c1a4e2070b936b688882472f981
 {
   "results": [
     {
@@ -1146,7 +1238,7 @@ sha256:c768d7e2c4507e9bf2c439a811b27150
   ]
 }
 -- testrun/gtk4/c/choose.sngl/strip/1 --
-sha256:e90d4505c71356301783951d544fc311
+sha256:144354a916c7eca8438c7477dd050acc
 {
   "results": [
     {
@@ -1164,7 +1256,7 @@ sha256:e90d4505c71356301783951d544fc311
   ]
 }
 -- testrun/gtk4/c/controls.sngl/main/1 --
-sha256:1a04896d74f94e74a56fefb90b2986f6
+sha256:276b849adfe544adb9c30f288118de93
 {
   "results": [
     {
@@ -1174,7 +1266,7 @@ sha256:1a04896d74f94e74a56fefb90b2986f6
   ]
 }
 -- testrun/gtk4/c/flow.sngl/main/1 --
-sha256:4c22e3e37d0514deab32072d37147cf7
+sha256:af68e786dba6b118a33f4a71c1e9b7c4
 {
   "results": [
     {
@@ -1188,7 +1280,7 @@ sha256:4c22e3e37d0514deab32072d37147cf7
   ]
 }
 -- testrun/gtk4/c/holders.sngl/dial/1 --
-sha256:1ecb727d1ae70f8b26a93f79b6d4d1de
+sha256:1055e5bfddca9fdb5017b9e8a92069d4
 {
   "results": [
     {
@@ -1198,7 +1290,7 @@ sha256:1ecb727d1ae70f8b26a93f79b6d4d1de
   ]
 }
 -- testrun/gtk4/c/holders.sngl/framed/1 --
-sha256:313892a27e2cffc2499c9ab7309d62dc
+sha256:fd2cb8a221b3db04824415b3338a9275
 {
   "results": [
     {
@@ -1208,7 +1300,7 @@ sha256:313892a27e2cffc2499c9ab7309d62dc
   ]
 }
 -- testrun/gtk4/c/holders.sngl/picks/1 --
-sha256:96c00847563de7306b373a9c0e5cf56b
+sha256:ce341ef5f45b7be6ec874c40d99de6de
 {
   "results": [
     {
@@ -1218,7 +1310,7 @@ sha256:96c00847563de7306b373a9c0e5cf56b
   ]
 }
 -- testrun/gtk4/c/holders.sngl/strip/1 --
-sha256:31a983ad0756319c8d487718e897ddba
+sha256:73778bbbad8ba325057e3cc8d670def0
 {
   "results": [
     {
@@ -1228,7 +1320,7 @@ sha256:31a983ad0756319c8d487718e897ddba
   ]
 }
 -- testrun/gtk4/c/keep.sngl/ticker/1 --
-sha256:9423fe3dee6ecd877b993ab89c257358
+sha256:d50f1c016b83ceaf0a77ff3bbf1680d2
 {
   "results": [
     {
@@ -1238,7 +1330,7 @@ sha256:9423fe3dee6ecd877b993ab89c257358
   ]
 }
 -- testrun/gtk4/c/keys.sngl/app/1 --
-sha256:350ac94f44d3eede918443f5da33c08b
+sha256:586bffae6879cb36ad5dc46ab3dc71eb
 {
   "results": [
     {
@@ -1248,7 +1340,7 @@ sha256:350ac94f44d3eede918443f5da33c08b
   ]
 }
 -- testrun/gtk4/c/menus.sngl/app/1 --
-sha256:d662f1c955e25fddf45b6701f3677152
+sha256:db3260b3d0918fb28baa53a9e80a18da
 {
   "results": [
     {
@@ -1262,7 +1354,7 @@ sha256:d662f1c955e25fddf45b6701f3677152
   ]
 }
 -- testrun/gtk4/c/records.sngl/page/1 --
-sha256:830dac706e4b90d3b77087ccd39d8328
+sha256:bb78213d66c5f8924ab3cf323f3a6b3e
 {
   "results": [
     {
@@ -1272,7 +1364,7 @@ sha256:830dac706e4b90d3b77087ccd39d8328
   ]
 }
 -- testrun/gtk4/c/records.sngl/population/1 --
-sha256:898e6edcdeb4a907824949af777d0b27
+sha256:0e0548567de48d08934dd650d7661a64
 {
   "results": [
     {
@@ -1282,7 +1374,7 @@ sha256:898e6edcdeb4a907824949af777d0b27
   ]
 }
 -- testrun/gtk4/c/records.sngl/rows/1 --
-sha256:a7b1301a9c088ecdc1b3ae4c7c89c0bd
+sha256:e42f67acc93234091e70dff7123df539
 {
   "results": [
     {
@@ -1292,7 +1384,7 @@ sha256:a7b1301a9c088ecdc1b3ae4c7c89c0bd
   ]
 }
 -- testrun/gtk4/c/rows.sngl/main/1 --
-sha256:abd24c524a5d6cf4bc0cfc866343bd79
+sha256:f98c01a95c4e04337c50a1b01b0801ec
 {
   "results": [
     {
@@ -1302,7 +1394,7 @@ sha256:abd24c524a5d6cf4bc0cfc866343bd79
   ]
 }
 -- testrun/gtk4/c/scroll.sngl/main/1 --
-sha256:b1d0e370cbd3dc175ef0b38fe57fb6b4
+sha256:be498c21d7c243aab0368be6263aea97
 {
   "results": [
     {
@@ -1316,7 +1408,7 @@ sha256:b1d0e370cbd3dc175ef0b38fe57fb6b4
   ]
 }
 -- testrun/gtk4/c/slots.sngl/card/1 --
-sha256:2e0aa8106c3ca823a99a187e53a4fca7
+sha256:15334814e5768332f8ce70298b44f708
 {
   "results": [
     {
@@ -1326,7 +1418,7 @@ sha256:2e0aa8106c3ca823a99a187e53a4fca7
   ]
 }
 -- testrun/gtk4/c/snap.sngl/_/1 --
-sha256:3d4e931f2a582e37f015c8ab887455bb
+sha256:e73661de6d84952abe0ae83e3d7278e4
 {
   "results": [
     {
@@ -1339,7 +1431,7 @@ sha256:3d4e931f2a582e37f015c8ab887455bb
   }
 }
 -- testrun/gtk4/c/snap.sngl/main/1 --
-sha256:65caecd7e02ad49d0307721a235b3adf
+sha256:4cb482f8b3bda2f2991c6427d30ca41d
 {
   "results": [
     {
@@ -1353,7 +1445,7 @@ sha256:65caecd7e02ad49d0307721a235b3adf
   }
 }
 -- testrun/gtk4/c/timer.sngl/main/1 --
-sha256:8b2aa8b589638f514c9c3745b72007f3
+sha256:2d7a1c91913f8ca7ff712ed7113a9e2b
 {
   "results": [
     {
@@ -1367,7 +1459,7 @@ sha256:8b2aa8b589638f514c9c3745b72007f3
   ]
 }
 -- testrun/gtk4/c/units.sngl/app/1 --
-sha256:13523a1e27d01ca03a4b8196874316ba
+sha256:64d232157b2c68282b926a272b9eec8f
 {
   "results": [
     {
@@ -1377,7 +1469,7 @@ sha256:13523a1e27d01ca03a4b8196874316ba
   ]
 }
 -- testrun/gtk4/go/snap.sngl/_/1 --
-sha256:1803926a4e922fe3ae5c54e46b0bc4ca
+sha256:fc68afbd7e748219f57938e2f140ac0d
 {
   "results": [
     {
@@ -1387,7 +1479,7 @@ sha256:1803926a4e922fe3ae5c54e46b0bc4ca
   ]
 }
 -- testrun/gtk4/go/snap.sngl/main/1 --
-sha256:c875148e873ac7917e625a5f2e0cbcb1
+sha256:2e8b2a3affe393caffdf76164a4600a5
 {
   "results": [
     {

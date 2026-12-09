@@ -11,7 +11,7 @@ import api "js:./api"
 
 func greet(name string) => api.fetchHello(name)
 
-window #main(title="Main") {
+app(title="Main") {
     text(value=greet("World"))
 }
 

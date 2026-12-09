@@ -35,7 +35,7 @@ stderr 'unknown macro "crosses": package "sngl:i18n" declares none of that name'
 -- no_import.sngl --
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     #[family.crosses]
     ui.text(value="x")
 }
@@ -43,7 +43,7 @@ ui.window {
 import "sngl:family"
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     #[family.crosses]
     ui.text(value="x")
 }
@@ -55,7 +55,7 @@ struct Fake {
     v int
 }
 
-ui.window {
+ui.app {
 }
 -- with_std.sngl --
 import . "sngl:ui"
@@ -67,7 +67,7 @@ component one(content ...component family.one) node {
     }
 }
 
-window {
+app {
     one {
         #[family.crosses]
         text(value="beside a widget")
@@ -77,7 +77,7 @@ window {
 import . "sngl:ui"
 import whatever "sngl:family"
 
-window {
+app {
     #[whatever.crosses]
     text(value="x")
 }
@@ -85,7 +85,7 @@ window {
 import b "sngl:i18n"
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     #[b.crosses]
     ui.text(value="x")
 }

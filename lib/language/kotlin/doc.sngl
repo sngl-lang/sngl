@@ -1,5 +1,5 @@
-// Kotlin language package. Declarations here are visible at every output target
-// that selects --language kotlin.
+// Kotlin language package. Declarations here are visible to every build
+// written in Kotlin, which is android's.
 //
 // The build node carries no props; see the note in
 // lib/language/js/doc.sngl. The Android build knobs — the

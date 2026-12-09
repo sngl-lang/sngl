@@ -87,8 +87,8 @@ func (c *checker) reportImpureViewSpreads() {
 	for _, vs := range c.viewSpreads {
 		var culprit *ir.Func
 		_ = ir.WalkExprs(vs.operand, func(e ir.Expr) error {
-			if call, ok := e.(*ir.Call); ok && call.Func != nil && call.Func.Purity >= ir.PurityMutates && culprit == nil {
-				culprit = call.Func
+			if call, ok := e.(*ir.Call); ok && call.Func.In(c.pkg) != nil && call.Func.In(c.pkg).Purity >= ir.PurityMutates && culprit == nil {
+				culprit = call.Func.In(c.pkg)
 			}
 			return nil
 		})
@@ -104,7 +104,7 @@ func spreadFieldsOf(operand ir.Expr) ([]spreadField, bool) {
 	t := exprType(operand)
 	var sd *ir.StructDef
 	if t != nil && t.Kind == ir.TypeStruct {
-		sd, _ = t.Decl.(*ir.StructDef)
+		sd, _ = t.Decl.Raw.(*ir.StructDef)
 	}
 	// A T a constraint gives fields spreads them: they are all
 	// a generic body knows the value has.

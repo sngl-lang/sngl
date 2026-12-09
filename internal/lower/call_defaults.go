@@ -23,7 +23,7 @@ func lowerCallDefaults(pkg *ir.Package, _ Features, _ Options) error {
 	}
 	return ir.Walk(pkg, func(n ir.Node) error {
 		if c, ok := n.(*ir.Call); ok {
-			fillDefaults(c)
+			fillDefaults(pkg, c)
 		}
 		return nil
 	})
@@ -33,10 +33,10 @@ func lowerCallDefaults(pkg *ir.Package, _ Features, _ Options) error {
 // checker writes them in parameter order, named for their parameters, with a
 // receiver first and unnamed. A component method's receiver is implicit at a
 // call in its own body and is left for passNoImplicitRecv.
-func fillDefaults(c *ir.Call) {
-	fn := c.Func
+func fillDefaults(pkg *ir.Package, c *ir.Call) {
+	fn := c.Func.In(pkg)
 	if fn != nil && fn.Intrinsic != "" && len(fn.Block) == 0 {
-		fillContextDefaults(c)
+		fillContextDefaults(pkg, c)
 		return
 	}
 	if fn == nil || (fn.Foreign.Name != "" && !fn.Foreign.Marked) {
@@ -67,8 +67,8 @@ func fillDefaults(c *ir.Call) {
 // emitter reads the rest by name and answers for an omitted one itself, but
 // a context is read where the call is, which is where passContext finds it.
 // sngl:http's `hook = answer` is one.
-func fillContextDefaults(c *ir.Call) {
-	for _, p := range c.Func.Params {
+func fillContextDefaults(pkg *ir.Package, c *ir.Call) {
+	for _, p := range c.Func.In(pkg).Params {
 		if p.Default == nil || p.Receiver || c.ArgFor(p.Name) != nil || !readsContext(p.Default) {
 			continue
 		}

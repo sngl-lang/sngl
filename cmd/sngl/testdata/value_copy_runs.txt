@@ -13,16 +13,16 @@ stdout '8 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '8 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '8 tests, 0 failures'
 
 -- app.sngl --
@@ -178,7 +178,7 @@ func testParametersArePassedByValue(t Test, c box) {
     t.assert(c.o.value == "1 1 5 2 9 3 2")
 }
 
-ui.window {
+ui.app {
     box
 }
 -- testrun/android/kotlin/app.sngl/box/1 --
@@ -220,7 +220,7 @@ sha256:69b7d50cf28371ba4e7471934077473f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/box/1 --
-sha256:3d2e067fcabe424f6076467397a98f0d
+sha256:ecaf527c15eb31b12dab885949dbd485
 {
   "results": [
     {
@@ -258,7 +258,7 @@ sha256:3d2e067fcabe424f6076467397a98f0d
   ]
 }
 -- testrun/fyne/go/app.sngl/box/1 --
-sha256:60ff340f975d4f47cd99a69296e70ff5
+sha256:cd4dbed850ad8bd5a34fc88acd36bec0
 {
   "results": [
     {
@@ -296,7 +296,7 @@ sha256:60ff340f975d4f47cd99a69296e70ff5
   ]
 }
 -- testrun/gtk4/go/app.sngl/box/1 --
-sha256:c0da717fb6d088cb7b0f4042ec4192cb
+sha256:c3bd4c682bb6f3cb3534621eaa72ccdc
 {
   "results": [
     {

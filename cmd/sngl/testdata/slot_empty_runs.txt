@@ -90,7 +90,7 @@ func testIt(t Test, c main) {
     t.assert(c.loop.asked.value == "full")
 }
 
-window {
+app {
     main
 }
 -- entry.sngl --
@@ -147,7 +147,7 @@ func testIt(t Test, c main) {
     t.assert(c.g.forwarded.asked.value == "full")
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/entry.sngl/main/1 --
@@ -171,7 +171,7 @@ sha256:28a62207e14a399f4438b814a26de66a
   ]
 }
 -- testrun/bubbletea/go/entry.sngl/main/1 --
-sha256:495ccb99579932a16458ef08ce360d93
+sha256:c15938fe78ef1d46721a69e8b3ff2477
 {
   "results": [
     {
@@ -181,7 +181,7 @@ sha256:495ccb99579932a16458ef08ce360d93
   ]
 }
 -- testrun/bubbletea/go/fallback.sngl/main/1 --
-sha256:3befc7f4799483b5398304ff29917d66
+sha256:40532795abfadbeed49ec998ce15fc53
 {
   "results": [
     {
@@ -191,7 +191,7 @@ sha256:3befc7f4799483b5398304ff29917d66
   ]
 }
 -- testrun/fyne/go/entry.sngl/main/1 --
-sha256:4c697df5356f2177d54629cfbec90c21
+sha256:37ab1ff3c710b30f923adc76c6846f98
 {
   "results": [
     {
@@ -201,7 +201,7 @@ sha256:4c697df5356f2177d54629cfbec90c21
   ]
 }
 -- testrun/fyne/go/fallback.sngl/main/1 --
-sha256:91172a46fce6b2d70f89f4608ff5b92f
+sha256:7b26558cc9d2c881fed91629b017032c
 {
   "results": [
     {
@@ -211,7 +211,7 @@ sha256:91172a46fce6b2d70f89f4608ff5b92f
   ]
 }
 -- testrun/gtk4/go/entry.sngl/main/1 --
-sha256:3d9690727e144c0f89a1bbf125a9c529
+sha256:1c79e6fa1847e4397bf272326cbad004
 {
   "results": [
     {
@@ -221,7 +221,7 @@ sha256:3d9690727e144c0f89a1bbf125a9c529
   ]
 }
 -- testrun/gtk4/go/fallback.sngl/main/1 --
-sha256:c3bcda943780fc39dd9b49118fb0a157
+sha256:dbe9cf35d5873038fea83d9bffcfa822
 {
   "results": [
     {

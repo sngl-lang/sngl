@@ -28,5 +28,5 @@ func testMapIndexInAFloatReturn(t Test, c indexed) {
     t.assert(second(c.weights) == 0.0)
 }
 
-window {
+app {
 }

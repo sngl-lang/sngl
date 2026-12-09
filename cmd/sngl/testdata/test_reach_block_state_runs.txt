@@ -15,16 +15,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html once.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go once.sngl
+sngl test --platform=bubbletea once.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go once.sngl
+sngl test --platform=fyne once.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go once.sngl
+sngl test --platform=gtk4 once.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin once.sngl
+sngl test --platform=android once.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none branch.sngl
@@ -33,16 +33,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html branch.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go branch.sngl
+sngl test --platform=bubbletea branch.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go branch.sngl
+sngl test --platform=fyne branch.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go branch.sngl
+sngl test --platform=gtk4 branch.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin branch.sngl
+sngl test --platform=android branch.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none rows.sngl
@@ -51,16 +51,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html rows.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go rows.sngl
+sngl test --platform=bubbletea rows.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go rows.sngl
+sngl test --platform=fyne rows.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go rows.sngl
+sngl test --platform=gtk4 rows.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin rows.sngl
+sngl test --platform=android rows.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none panel.sngl
@@ -69,16 +69,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html panel.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go panel.sngl
+sngl test --platform=bubbletea panel.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go panel.sngl
+sngl test --platform=fyne panel.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go panel.sngl
+sngl test --platform=gtk4 panel.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin panel.sngl
+sngl test --platform=android panel.sngl
 stdout 'ok   1 tests, 0 failures'
 
 ! sngl test --platform=html nested.sngl
@@ -245,7 +245,7 @@ sha256:9fd9c9d06be739bce3f753982e0c44d5
   ]
 }
 -- testrun/bubbletea/go/branch.sngl/branch/1 --
-sha256:4d477df4294de7a7dc3d79f03c267661
+sha256:e2a621dae7deb8762ee0be044f758ff1
 {
   "results": [
     {
@@ -255,7 +255,7 @@ sha256:4d477df4294de7a7dc3d79f03c267661
   ]
 }
 -- testrun/bubbletea/go/once.sngl/outer/1 --
-sha256:ef05a6a400364e1fae77a9d14060e212
+sha256:cea7c88bfb68dc61cec7a6991d46d0f0
 {
   "results": [
     {
@@ -265,7 +265,7 @@ sha256:ef05a6a400364e1fae77a9d14060e212
   ]
 }
 -- testrun/bubbletea/go/panel.sngl/panel/1 --
-sha256:f88f02e1ee7b95241a102c1331b171d0
+sha256:f0af72e530ea9a84be56331551598fbb
 {
   "results": [
     {
@@ -275,7 +275,7 @@ sha256:f88f02e1ee7b95241a102c1331b171d0
   ]
 }
 -- testrun/bubbletea/go/rows.sngl/rows/1 --
-sha256:cec304fe28771284da697b212ad281c0
+sha256:318bef52633e66ce341fad27611e2fbf
 {
   "results": [
     {
@@ -325,7 +325,7 @@ sha256:81d513c08ffd3eaec69b3a05b060d709
   ]
 }
 -- testrun/gtk4/go/branch.sngl/branch/1 --
-sha256:f42f0bf386ffd281a2a372f788965529
+sha256:4470983e08bffcd49d246ab0e32f76f7
 {
   "results": [
     {
@@ -335,7 +335,7 @@ sha256:f42f0bf386ffd281a2a372f788965529
   ]
 }
 -- testrun/gtk4/go/once.sngl/outer/1 --
-sha256:3dae9ac29b4958a8f430ec52b490fcd1
+sha256:33a5a5e75398aa1e4db1c816a84635f8
 {
   "results": [
     {
@@ -345,7 +345,7 @@ sha256:3dae9ac29b4958a8f430ec52b490fcd1
   ]
 }
 -- testrun/gtk4/go/panel.sngl/panel/1 --
-sha256:ed7f921d44626a38808d1122b80f797a
+sha256:9a4edcb8dc089e78747c065f9e7168af
 {
   "results": [
     {
@@ -355,7 +355,7 @@ sha256:ed7f921d44626a38808d1122b80f797a
   ]
 }
 -- testrun/gtk4/go/rows.sngl/rows/1 --
-sha256:53398edbbdfb81067cc279dc918d2324
+sha256:8658f44cec6ac0bde69d5424da0a8020
 {
   "results": [
     {

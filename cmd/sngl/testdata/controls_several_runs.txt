@@ -14,16 +14,16 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 -- app.sngl --
@@ -71,7 +71,7 @@ func testASelectInASlotChooses(t test.Test, c form) {
     t.assert(c.extra == "Yes")
 }
 -- testrun/android/kotlin/app.sngl/form/1 --
-sha256:397cf8b91fbd2e40d3088fd22ed1c6b5
+sha256:b4df52f882a977a5c7f1e4a834708037
 {
   "results": [
     {
@@ -85,7 +85,7 @@ sha256:397cf8b91fbd2e40d3088fd22ed1c6b5
   ]
 }
 -- testrun/bubbletea/go/app.sngl/form/1 --
-sha256:30c9a4c2d8f4044f3664ea16cb25f08c
+sha256:d780fe542138e987849b5c6b46fbf078
 {
   "results": [
     {
@@ -113,7 +113,7 @@ sha256:a075ad2b451776e2645720ba1d0e1ca4
   ]
 }
 -- testrun/gtk4/go/app.sngl/form/1 --
-sha256:6a9df11c3ae84698db381c28c06a87d4
+sha256:7592aff42ba79c76ab6442856b2bf736
 {
   "results": [
     {

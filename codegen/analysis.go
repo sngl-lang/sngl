@@ -137,7 +137,7 @@ func AnalyzeCommonFor(pkg *ir.Package, o AnalyzeOpts) *CommonAnalysis {
 			if key.Kind != ir.SlotField || color != ir.ColorAsync || key.Type == nil {
 				continue
 			}
-			if sd, ok := key.Type.Decl.(*ir.StructDef); ok {
+			if sd, ok := key.Type.Decl.In(pkg).(*ir.StructDef); ok {
 				a.AsyncFields[sd.Name+"."+key.Field] = true
 			}
 		}
@@ -224,7 +224,7 @@ func AnalyzeCommonFor(pkg *ir.Package, o AnalyzeOpts) *CommonAnalysis {
 	// here, so a timer in a body this code never heard of is still collected.
 	var schedules []ScheduledTimer
 	for _, o := range ir.Owners(pkg) {
-		schedules = append(schedules, CollectTimers(o.Stmts())...)
+		schedules = append(schedules, CollectTimers(pkg, o.Stmts())...)
 	}
 	for i, t := range schedules {
 		activeVar := ""

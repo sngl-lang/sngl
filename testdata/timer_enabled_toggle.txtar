@@ -18,15 +18,11 @@ label update; a substring match sees neither.
 deny out/none/html/index.html `\$timer_` -- html schedules through the effect settle, not a per-timer sync wrapper
 deny out/none/html/index.html `setInterval\(.*\b1e3\b` -- the delay reaches setInterval as the effect's key, never inlined at the call
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:time"
-
-output {
-    none {
-        html
-    }
-}
 
 component main node {
     var seconds = 0
@@ -39,7 +35,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

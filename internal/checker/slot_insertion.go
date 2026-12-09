@@ -21,13 +21,15 @@ import (
 // A signature has no insertion to hold, so the rule is asked of a body only.
 // A library declaration's own `{}` is the same: its render is a platform's
 // primitive or override, which is asked instead, and so is a declaration the
-// compiler or an emitter renders from its marks. A `const` slot holds
+// compiler or an emitter renders from its marks. So is an artifact
+// (`go.main`): a build renders its host's content, never its body, which
+// holds the commands `sngl run` and `sngl build` run. A `const` slot holds
 // build-time data, which nothing renders.
 func (c *checker) checkSlotInsertions(comp *ir.Component) {
 	if comp.AST == nil || !comp.AST.Body.IsDefined() {
 		return
 	}
-	if comp.Builtin != ir.BuiltinNone || comp.Intrinsic != "" || comp.Wildcard != "" {
+	if comp.Builtin != ir.BuiltinNone || comp.Intrinsic != "" || comp.Wildcard != "" || ir.ArtifactTarget(comp) != "" {
 		return
 	}
 	if comp.PkgPath() != "" && len(comp.AST.Body.Stmts) == 0 && !c.overrideAt.IsSet() {
@@ -211,15 +213,15 @@ func (w *insertionWalk) stmt(st ir.Stmt, under string) renders {
 	case *ir.NodeInst:
 		// An emitted family's member writes its children between gen.node's open
 		// and close: that node is where the rest slot is inserted.
-		if w.rest && n.Component != nil && n.Component.Builtin == ir.BuiltinGenNode {
+		if w.rest && n.Component.Raw != nil && n.Component.Raw.Builtin == ir.BuiltinGenNode {
 			w.sites = append(w.sites, insertionSite{pos: ir.NodePos(n), under: under})
 			return renders{1, 1}
 		}
 		r := w.stmts(n.Children, under)
 		for _, name := range ir.SlotNames(n.Slots) {
 			var decl *ir.SlotDecl
-			if n.Component != nil {
-				decl = slotNamed(n.Component.Slots, name)
+			if n.Component.Raw != nil {
+				decl = slotNamed(n.Component.Raw.Slots, name)
 			}
 			r = r.then(w.population(decl, n.Slots[name].Body, under))
 		}

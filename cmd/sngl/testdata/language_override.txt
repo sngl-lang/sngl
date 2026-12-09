@@ -19,7 +19,7 @@ grep 'go x' out_fg/model.go
 
 # Neither: the declaration's own body.
 sngl generate --platform android --language kotlin -o out_ak app.sngl
-grep 'default x' out_ak/MainScreen.kt
+grep 'default x' out_ak/app/src/main/java/test/sngl/app/MainScreen.kt
 
 # Two implementations for one target are two answers to a question with one,
 # on either axis.
@@ -48,8 +48,16 @@ component Badge[html.platform](value) {
     html.span(textContent="html " + value)
 }
 
-window #w(title="t") {
+app(title="t") {
     Badge(value="x")
+}
+
+go.main #server {
+    html.server {
+        window(title="t") {
+            Badge(value="x")
+        }
+    }
 }
 
 -- dup_language.sngl --
@@ -68,9 +76,9 @@ component Badge[go.language](value) {
     text(value="b" + value)
 }
 
-window #w(title="t") {
+app(title="t") {
     Badge(value="x")
 }
 -- testrun/gobuild/out_hg/1 --
-sha256:bc5a5c2d6f7d8cf378bf2b332e5c199a
+sha256:f9d3467faeb58d4154df961175d776e1
 {}

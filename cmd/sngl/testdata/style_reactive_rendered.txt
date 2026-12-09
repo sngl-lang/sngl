@@ -38,8 +38,6 @@ grep 'border-width: 2px' app.sngl.snapshots/after.html
 import . "sngl:test"
 import . "sngl:ui"
 
-output { none { html } }
-
 component main node {
     var active = 0
     var tint = #ff0000
@@ -63,7 +61,7 @@ func testStyleFollowsState(t Test, c main) {
     t.snapshot("after")
 }
 
-window {
+app {
     main
 }
 -- testrun/html/none/app.sngl/main/1 --

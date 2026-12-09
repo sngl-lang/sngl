@@ -30,7 +30,7 @@ func Write(spec *Spec, from string) (string, error) {
 	}
 	w.line("// Where %s is: the spec's first server. Provide another to", where)
 	w.line("// point a subtree, or a test, somewhere else.")
-	w.line("context #server(%s)", quote(spec.Server))
+	w.line("component var server = %s", quote(spec.Server))
 	for _, s := range spec.Schemas {
 		w.line("")
 		w.schema(s)

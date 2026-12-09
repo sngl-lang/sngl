@@ -6,16 +6,12 @@ rows of a stats panel uncentered and its lines touching. A bare `0` gap
 arrives converted, `measurement(0)`, and is no space at all, not the fields
 of a literal (`(0).px`), which the calculator's keypad failed to compile on.
 
+targets android
+
 -- m.sngl --
 import ui "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-ui.window {
+ui.app {
     ui.vbox(style={gap=8px, alignItems=center}) {
         ui.hbox(style={gap=4px, alignItems=center}) {
             ui.text(value="HP")
@@ -363,9 +359,9 @@ fun columnSpacing(j: SnglJustification, gap: androidx.compose.ui.unit.Dp): andro
 
 fun rowSpacing(j: SnglJustification, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Horizontal = (when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterHorizontally); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.End); SnglJustification.UNSET, SnglJustification.START -> Arrangement.spacedBy(gap) })
 
-fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+
+fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 -- out/kotlin/android/SnglFlexShare.kt --
 package test.sngl.app
 
@@ -515,4 +511,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:1ca30665cbc38ac6b7c7cb095825af25
+pass sha256:7253288a51acfb62774fd964693de4c6

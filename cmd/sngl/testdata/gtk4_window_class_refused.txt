@@ -12,7 +12,7 @@ stderr 'unknown component "gtk.GtkApplicationWindow"'
 import gtk "gir:Gtk-4.0"
 import ui "sngl:ui"
 
-ui.window(title="Outer") {
+ui.app(title="Outer") {
     gtk.GtkApplicationWindow(title="Inner") {
         gtk.GtkLabel(label="hello") {}
     }

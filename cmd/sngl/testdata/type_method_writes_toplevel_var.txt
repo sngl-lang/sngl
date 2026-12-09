@@ -5,7 +5,7 @@
 # generated Go *compiles and runs*; testdata/type_method_reads_state.txtar
 # holds the shape it comes out in.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -46,11 +46,11 @@ func testTypeMethodWritesTopLevelVar(t Test, c main) {
     t.assert(c.note == "!")
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:069736260a5fc2b2c23f7f9229250bab
+sha256:2721b1a86c3aa1d6d36d08503851bb8e
 {
   "results": [
     {

@@ -148,7 +148,7 @@ func testReleasedInABoundaryHandler(t test.Test, c handlers) {
     t.assert(closed == [0, 12])
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     guarded
     handlers
 }

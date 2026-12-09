@@ -16,30 +16,25 @@
 # and in Go calling C directly.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +9 tests, 0 failures'
 exists app.sngl.snapshots/painted.png
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=c --opt arch=386 app.sngl
+sngl test --target cwin32 --opt arch=386 app.sngl
 stdout 'ok +9 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +9 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt arch=386 app.sngl
+sngl test --platform=win32 --opt arch=386 app.sngl
 stdout 'ok +9 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct app.sngl
+sngl test --platform=win32 --opt cgo=direct app.sngl
 stdout 'ok +9 tests, 0 failures'
 
 -- app.sngl --
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
-
-output {
-    c {
-        win32
-    }
-}
 
 c.link(include="peek.h", sources=["peek.c", "peek.h"])
 
@@ -110,7 +105,7 @@ component main ui.node {
     ui.vbox(style={background=#204060, padding=4px, gap=2px}) {
         ui.text #status(value="ink", style={color=#ff8000})
         ui.text(value="own", style={color=#00ff00, background=#0000ff})
-        ui.input(value=name, @change(v) { submits += 1 })
+        ui.input(value=name, @submit { submits += 1 })
         ui.textarea(value=notes, rows=2, @change(v) { commits += 1 })
         ui.button(text="Paint", style={background=#c03030, color=#ffffff})
         ui.button(text="Plain")
@@ -145,8 +140,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="Procedures") {
-    main()
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="Procedures") {
+            main()
+        }
+    }
 }
 
 func testColorsAreTheBoxes(t test.Test, c main) {
@@ -428,7 +427,7 @@ const char *peek_dpi(HWND any, int dpi, const char *text) {
 	return out;
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:375d6daf20c051d94be7800114174ba6
+sha256:5ce423196003d7e61543c65a3badac2f
 {
   "results": [
     {
@@ -473,7 +472,7 @@ sha256:375d6daf20c051d94be7800114174ba6
   }
 }
 -- testrun/win32/c/app.sngl/main/2 --
-sha256:473219c6241e26f595f00d4d056cc81f
+sha256:297859688fe72ca93e44460404bed4c7
 {
   "results": [
     {
@@ -515,7 +514,7 @@ sha256:473219c6241e26f595f00d4d056cc81f
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:c0f7ee6db4717a6cb7150ffc7a9ecae8
+sha256:41f97dc2af9464f530bb9fd632e1c099
 {
   "results": [
     {
@@ -557,7 +556,7 @@ sha256:c0f7ee6db4717a6cb7150ffc7a9ecae8
   ]
 }
 -- testrun/win32/go/app.sngl/main/2 --
-sha256:c5c7794e74f02312a226c88b4c38153b
+sha256:bf91c9c257788ac9691d951ae40718e5
 {
   "results": [
     {
@@ -599,7 +598,7 @@ sha256:c5c7794e74f02312a226c88b4c38153b
   ]
 }
 -- testrun/win32/go/app.sngl/main/3 --
-sha256:99edfd4582cb26f912abfc408f93bbef
+sha256:750fc8b62b32227340752d133b311f43
 {
   "results": [
     {

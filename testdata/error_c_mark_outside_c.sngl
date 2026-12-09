@@ -3,7 +3,7 @@
 // a c.link is fixed before anything runs, so it is written with literals and
 // names the header it includes.
 
-import c "sngl:x/c"
+import c "sngl:language/c"
 import go "sngl:language/go"
 
 const header = "calls.h"

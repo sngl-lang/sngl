@@ -100,12 +100,12 @@ func collectWASMPackages(pkg *ir.Package, frontend map[nativeFuncKey]bool, fsys 
 			}
 			paramTypes := make([]string, len(f.Params))
 			for i, p := range f.Params {
-				paramTypes[i] = wasmTypeHint(p.Type)
+				paramTypes[i] = wasmTypeHint(pkg, p.Type)
 			}
 			funcs = append(funcs, codegen.WASMFunc{
 				Name:           f.Name,
 				ParamTypes:     paramTypes,
-				ReturnType:     wasmTypeHint(f.Return),
+				ReturnType:     wasmTypeHint(pkg, f.Return),
 				HasErrorReturn: f.HasErrorReturn,
 			})
 		}
@@ -142,7 +142,7 @@ func containsRef(t *ir.Type) bool {
 //     marshals through JSON;
 //   - "" means unrepresentable, and the bridge passes the raw js.Value
 //     through unchanged (matching prior behavior for unknown types).
-func wasmTypeHint(t *ir.Type) string {
+func wasmTypeHint(pkg *ir.Package, t *ir.Type) string {
 	if t == nil {
 		return ""
 	}
@@ -159,16 +159,16 @@ func wasmTypeHint(t *ir.Type) string {
 		if len(t.Elems) != 1 {
 			return ""
 		}
-		elem := wasmTypeHint(t.Elems[0])
+		elem := wasmTypeHint(pkg, t.Elems[0])
 		if elem == "" {
 			return ""
 		}
 		return "[]" + elem
 	case ir.TypeStruct:
-		if t.Decl == nil {
+		if t.Decl.In(pkg) == nil {
 			return ""
 		}
-		return "pkg." + t.Decl.SymName()
+		return "pkg." + t.Decl.In(pkg).SymName()
 	}
 	return ""
 }

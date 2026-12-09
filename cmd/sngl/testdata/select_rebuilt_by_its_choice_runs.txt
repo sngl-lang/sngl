@@ -20,9 +20,9 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
 ! sngl test --platform=gtk4 --language=go app.sngl
 stderr 'app.sngl:119:28: the test raises `change` through the target''s override of the event.*#318'
@@ -132,7 +132,7 @@ component page(name string, form = "", @back(), @open(name string, form string))
     }
 }
 
-context #shelf("none")
+component var shelf = "none"
 
 component main ui.node {
     shelf("local") {
@@ -164,7 +164,7 @@ sha256:2b8bceecc54c272c0bcf97262689d9c4
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:003bec95da0cae60158679133ac25841
+sha256:050aedb442a6cfae71ffb9e11c047eee
 {
   "results": [
     {
@@ -174,7 +174,7 @@ sha256:003bec95da0cae60158679133ac25841
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:cf73cb080396780e378caeafbd8535a3
+sha256:6b29b71e1e7fe5301d363d0f8bcbfa63
 {
   "results": [
     {

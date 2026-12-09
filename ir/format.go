@@ -7,18 +7,16 @@ import "duckfam.us/sngl/ast"
 // declaration's own member, else one by the type's name, else a builtin
 // generic's by its constructor's (`list[int]` asks `list`), else, through an
 // `option` of a struct, the struct's. A type parameter's is its constraint's
-// (ConstraintMethod).
-func ResolveMethod(scope *Scope, receiver *Type, field string) (*Func, *Type, bool) {
+// (ConstraintMethod). The declaration asked is receiver's as v holds it.
+func ResolveMethod(v View, scope *Scope, receiver *Type, field string) (*Func, *Type, bool) {
 	if receiver == nil {
 		return nil, receiver, false
 	}
-	if fn := ConstraintMethod(receiver, field); fn != nil {
+	if fn := ConstraintMethod(v, receiver, field); fn != nil {
 		return fn, receiver, true
 	}
-	if sym, ok := receiver.Decl.(Symbol); ok {
-		if fn, ok := MethodOn(scope, sym, field); ok {
-			return fn, receiver, true
-		}
+	if fn, ok := methodOn(v, scope, receiver.Decl, field); ok {
+		return fn, receiver, true
 	}
 	if fn, ok := LookupMethodIn(scope, receiver.String(), field); ok {
 		return fn, receiver, true
@@ -38,7 +36,7 @@ func ResolveMethod(scope *Scope, receiver *Type, field string) (*Func, *Type, bo
 		}
 	}
 	if field == "format" {
-		if fn := DefaultFormat(receiver); fn != nil {
+		if fn := DefaultFormat(v, receiver); fn != nil {
 			return fn, receiver, true
 		}
 	}
@@ -46,13 +44,25 @@ func ResolveMethod(scope *Scope, receiver *Type, field string) (*Func, *Type, bo
 	// still wins.
 	if receiver.Kind == TypeOption && len(receiver.Elems) == 1 &&
 		receiver.Elems[0] != nil && receiver.Elems[0].Kind == TypeStruct {
-		if sym, ok := receiver.Elems[0].Decl.(Symbol); ok {
-			if fn, ok := MethodOn(scope, sym, field); ok {
-				return fn, receiver.Elems[0], true
-			}
+		if fn, ok := methodOn(v, scope, receiver.Elems[0].Decl, field); ok {
+			return fn, receiver.Elems[0], true
 		}
 	}
 	return nil, receiver, false
+}
+
+// methodOn is MethodOn for the declaration decl names as v holds it. A
+// method another package adds is asked first and by the declaration as
+// stored: scope is the checked package's, shared by every build of it, and
+// keys its additions by the declaration they were added to.
+func methodOn(v View, scope *Scope, decl Ref[Symbol], method string) (*Func, bool) {
+	if decl.IsNil() {
+		return nil, false
+	}
+	if fn, ok := addedMethod(scope, decl.Raw, method); ok {
+		return fn, true
+	}
+	return MethodOn(scope, decl.In(v), method)
 }
 
 // IsFormatArgs reports whether t is a `_formatArgs[X]`, the arguments X's
@@ -61,7 +71,7 @@ func IsFormatArgs(t *Type) bool {
 	if t == nil || t.Kind != TypeStruct || len(t.Elems) != 1 {
 		return false
 	}
-	sd, ok := t.Decl.(*StructDef)
+	sd, ok := t.Decl.Raw.(*StructDef)
 	return ok && sd.Builtin == BuiltinFormatArgs
 }
 
@@ -79,9 +89,10 @@ func FormatArgsParam(params []*Param) int {
 // FormatParams is x's method named method, format or appendFormat, and the
 // parameters a call of it is given by name: those after its receiver -- and
 // after the builder an appendFormat appends to -- at the types x binds. ok is
-// false where x declares no such method.
-func FormatParams(scope *Scope, x *Type, method string) (fn *Func, params []*Param, ok bool) {
-	fn, params, _, ok = MethodParams(scope, x, method)
+// false where x declares no such method. The method is x's as v holds x's
+// declaration.
+func FormatParams(v View, scope *Scope, x *Type, method string) (fn *Func, params []*Param, ok bool) {
+	fn, params, _, ok = MethodParams(v, scope, x, method)
 	if !ok {
 		return nil, nil, false
 	}
@@ -96,9 +107,10 @@ func FormatParams(scope *Scope, x *Type, method string) (fn *Func, params []*Par
 
 // MethodParams is x's method named method, the parameters a call of it is
 // given after its receiver and its result, each at the types x binds. ok is
-// false where x declares no such method.
-func MethodParams(scope *Scope, x *Type, method string) (fn *Func, params []*Param, result *Type, ok bool) {
-	fn, recv, ok := ResolveMethod(scope, x, method)
+// false where x declares no such method. The method is x's as v holds x's
+// declaration.
+func MethodParams(v View, scope *Scope, x *Type, method string) (fn *Func, params []*Param, result *Type, ok bool) {
+	fn, recv, ok := ResolveMethod(v, scope, x, method)
 	if !ok || fn == nil {
 		return nil, nil, nil, false
 	}
@@ -127,10 +139,11 @@ func MethodParams(scope *Scope, x *Type, method string) (fn *Func, params []*Par
 // FormatArgDecl is the parameter a call's argument named name reaches through
 // the `_formatArgs` of type t it is taken by, and the format declaring it: a
 // parameter of X's format, or, through a `_formatArgs` that format declares in
-// turn, one further in. Nil where there is none.
-func FormatArgDecl(scope *Scope, t *Type, name string) (*Func, *Param) {
+// turn, one further in, each as v holds the type declaring the format. Nil
+// where there is none.
+func FormatArgDecl(v View, scope *Scope, t *Type, name string) (*Func, *Param) {
 	for IsFormatArgs(t) {
-		fn, params, ok := FormatParams(scope, t.Elems[0], "format")
+		fn, params, ok := FormatParams(v, scope, t.Elems[0], "format")
 		if !ok {
 			return nil, nil
 		}
@@ -154,9 +167,10 @@ func FormatArgDecl(scope *Scope, t *Type, name string) (*Func, *Param) {
 
 // FormatArgsFields is the fields of `_formatArgs[x]`: one per parameter of
 // x's format after its receiver, at the types x binds, with the default the
-// parameter declares. ok is false where x declares no format.
-func FormatArgsFields(scope *Scope, x *Type) ([]*StructField, bool) {
-	_, params, ok := FormatParams(scope, x, "format")
+// parameter declares. ok is false where x declares no format. The format is
+// x's as v holds x's declaration.
+func FormatArgsFields(v View, scope *Scope, x *Type) ([]*StructField, bool) {
+	_, params, ok := FormatParams(v, scope, x, "format")
 	if !ok {
 		return nil, false
 	}
@@ -174,20 +188,21 @@ func FormatArgsFields(scope *Scope, x *Type) ([]*StructField, bool) {
 // literal, a read of the field otherwise. A type declaring a format and no
 // appendFormat is appended as the string its format writes,
 // `out.add(x.format(…))`. ok is false for any other call, and for one whose
-// type is not yet bound.
-func FormatCall(scope *Scope, call *Call) (Expr, bool) {
-	if call == nil || call.Func == nil {
+// type is not yet bound. The method called is the type's as v holds its
+// declaration.
+func FormatCall(v View, scope *Scope, call *Call) (Expr, bool) {
+	if call == nil || call.Func.Raw == nil {
 		return nil, false
 	}
 	switch {
-	case call.Func.Builtin == BuiltinFormatWith && len(call.Args) == 2:
-		return formatCall(scope, call, "format", call.Args[0].Value, nil, call.Args[1].Value)
-	case call.Func.Builtin == BuiltinAppendFormatWith && len(call.Args) == 3:
+	case call.Func.Raw.Builtin == BuiltinFormatWith && len(call.Args) == 2:
+		return formatCall(v, scope, call, "format", call.Args[0].Value, nil, call.Args[1].Value)
+	case call.Func.Raw.Builtin == BuiltinAppendFormatWith && len(call.Args) == 3:
 		x, out, pack := call.Args[0].Value, call.Args[1].Value, call.Args[2].Value
-		if e, ok := formatCall(scope, call, "appendFormat", x, out, pack); ok {
+		if e, ok := formatCall(v, scope, call, "appendFormat", x, out, pack); ok {
 			return e, true
 		}
-		text, ok := formatCall(scope, &Call{AST: call.AST, Type: TypString}, "format", x, nil, pack)
+		text, ok := formatCall(v, scope, &Call{AST: call.AST, Type: TypString}, "format", x, nil, pack)
 		if !ok {
 			return nil, false
 		}
@@ -196,14 +211,14 @@ func FormatCall(scope *Scope, call *Call) (Expr, bool) {
 			out = &Unary{Type: b.Elems[0], Op: ast.UnaryDeref, Operand: out}
 			b = b.Elems[0]
 		}
-		add, _, ok := ResolveMethod(scope, b, "add")
+		add, _, ok := ResolveMethod(v, scope, b, "add")
 		if !ok || len(add.Params) == 0 {
 			return nil, false
 		}
 		return &Call{
 			AST:         call.AST,
 			Type:        call.Type,
-			Func:        add,
+			Func:        RefTo(add),
 			Args:        []CallArg{{Value: out}, {Name: add.Params[0].Name, Value: text}},
 			ReceiverArg: true,
 		}, true
@@ -214,12 +229,12 @@ func FormatCall(scope *Scope, call *Call) (Expr, bool) {
 // formatCall is the call of x's method, format or appendFormat, that call
 // stands for, appending to out for an appendFormat, with pack's fields for
 // its arguments.
-func formatCall(scope *Scope, call *Call, method string, x, out, pack Expr) (Expr, bool) {
+func formatCall(v View, scope *Scope, call *Call, method string, x, out, pack Expr) (Expr, bool) {
 	t := x.ExprType()
 	if t == nil || t.HasTypeParam() {
 		return nil, false
 	}
-	fn, params, ok := FormatParams(scope, t, method)
+	fn, params, ok := FormatParams(v, scope, t, method)
 	if !ok {
 		return nil, false
 	}
@@ -246,7 +261,7 @@ func formatCall(scope *Scope, call *Call, method string, x, out, pack Expr) (Exp
 		}
 		args = append(args, CallArg{Name: p.Name, Value: v})
 	}
-	e := &Call{AST: call.AST, Type: call.Type, Func: fn, Args: args}
+	e := &Call{AST: call.AST, Type: call.Type, Func: RefTo(fn), Args: args}
 	if fn.RecvParam != nil {
 		e.ReceiverArg = true
 	}
@@ -265,7 +280,7 @@ func NewDefaultFormat(t *Type, pkg *Package) *Func {
 		Receiver: t,
 		Params:   []*Param{x},
 		Return:   TypString,
-		Block:    []Stmt{&Return{Value: &Conversion{Type: TypString, Operand: &Ident{Name: x.Name, Sym: x, Type: t}}}},
+		Block:    []Stmt{&Return{Value: &Conversion{Type: TypString, Operand: &Ident{Name: x.Name, Sym: SymRef(x), Type: t}}}},
 		Purity:   PurityPure,
 		Const:    true,
 	}
@@ -273,12 +288,12 @@ func NewDefaultFormat(t *Type, pkg *Package) *Func {
 
 // DefaultFormat is the format the compiler declared for t (NewDefaultFormat):
 // an enum's none of whose members carries a payload, or a unit's. Nil for any
-// other type.
-func DefaultFormat(t *Type) *Func {
+// other type. It is read off t's declaration as v holds it.
+func DefaultFormat(v View, t *Type) *Func {
 	if t == nil {
 		return nil
 	}
-	switch d := t.Decl.(type) {
+	switch d := t.Decl.In(v).(type) {
 	case *EnumDef:
 		if !d.Carries() && len(t.Elems) == 0 {
 			return d.Format
@@ -292,5 +307,5 @@ func DefaultFormat(t *Type) *Func {
 // IsDefaultFormat reports whether fn is a format the compiler declared for an
 // enum or a unit.
 func IsDefaultFormat(fn *Func) bool {
-	return fn != nil && fn.Receiver != nil && DefaultFormat(fn.Receiver) == fn
+	return fn != nil && fn.Receiver != nil && DefaultFormat(nil, fn.Receiver) == fn
 }

@@ -10,7 +10,7 @@
 sngl test --platform=none app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -35,10 +35,10 @@ func testRewriteRunsOnce(t Test, c editor) {
     t.assert(c.edits == 1)
 }
 
-window {
+app {
 }
 -- testrun/gtk4/go/app.sngl/editor/1 --
-sha256:ab91639f0a8cbddb7f0d068d8a1468a1
+sha256:83ae82f346269fa204ca167dcb98eff8
 {
   "results": [
     {

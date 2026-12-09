@@ -31,7 +31,7 @@ component page ui.node {
     api.listThings2(value2="x", :value=got)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     page
 }
 -- api.yml --

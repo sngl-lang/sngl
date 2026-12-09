@@ -25,5 +25,5 @@ func testMissingMember(t Test, c counter) {
     t.assert(c.nope == 0) // ERROR(check) "no member \"nope\" on component counter"
 }
 
-window {
+app {
 }

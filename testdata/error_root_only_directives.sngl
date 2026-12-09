@@ -1,6 +1,6 @@
 // Pins c.link and gen.scheme written inside a component, where they say
 // nothing about what it renders.
-import c "sngl:x/c"
+import c "sngl:language/c"
 import gen "sngl:x/gen"
 import ui "sngl:ui"
 
@@ -11,6 +11,6 @@ component main ui.node {
     ui.text(value="a")
 }
 
-ui.window {
+ui.app {
     main
 }

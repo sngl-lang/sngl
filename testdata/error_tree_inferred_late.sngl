@@ -16,6 +16,6 @@ component badge(label string) {
     ui.text(value=label)
 }
 
-ui.window {
+ui.app {
     art()
 }

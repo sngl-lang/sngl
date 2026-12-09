@@ -10,39 +10,39 @@
 # or a new one, and let go as it is destroyed (deepfire's `c.p`), and a test
 # reads its state and fires its events through the record.
 
-sngl test --platform=win32 --language=c forward.sngl
+sngl test --target cwin32 forward.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go forward.sngl
-stdout 'ok +1 tests, 0 failures'
-
-sngl test --platform=win32 --language=c deepfire.sngl
-stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go deepfire.sngl
+sngl test --platform=win32 forward.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=win32 --language=c reserved.sngl
+sngl test --target cwin32 deepfire.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go reserved.sngl
-stdout 'ok +1 tests, 0 failures'
-
-sngl test --platform=win32 --language=c context.sngl
-stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go context.sngl
+sngl test --platform=win32 deepfire.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=win32 --language=c panel.sngl
+sngl test --target cwin32 reserved.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go panel.sngl
+sngl test --platform=win32 reserved.sngl
 stdout 'ok +1 tests, 0 failures'
 
-sngl test --platform=win32 --language=c branch.sngl
+sngl test --target cwin32 context.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 context.sngl
+stdout 'ok +1 tests, 0 failures'
+
+sngl test --target cwin32 panel.sngl
+stdout 'ok +1 tests, 0 failures'
+sngl test --platform=win32 panel.sngl
+stdout 'ok +1 tests, 0 failures'
+
+sngl test --target cwin32 branch.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go branch.sngl
+sngl test --platform=win32 branch.sngl
 stdout 'ok +2 tests, 0 failures'
 
-sngl test --platform=win32 --language=c slot.sngl
+sngl test --target cwin32 slot.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go slot.sngl
+sngl test --platform=win32 slot.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A component with state of its own is a record on win32, which keeps it
@@ -51,12 +51,14 @@ stdout 'ok +1 tests, 0 failures'
 # which each copy's root is read with: its state, a node it makes, the
 # event it raises, and null once the loop no longer makes it.
 
-sngl test --platform=win32 --language=c copies.sngl
+sngl test --target cwin32 copies.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go copies.sngl
+sngl test --platform=win32 copies.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- forward.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -91,10 +93,20 @@ func testForward(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
+}
 -- deepfire.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -146,10 +158,20 @@ func testFire(t Test, c main) {
     t.assert(c.q.t.taps == 0)
 }
 
-window {
+app {
     main
 }
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
+}
 -- reserved.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -176,14 +198,24 @@ func testReserved(t Test, c main) {
     }
 }
 
-window {
+app {
     main
 }
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
+}
 -- context.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
-context #mode(true)
+component var mode = true
 
 component blank node {
     text(value="y")
@@ -210,10 +242,20 @@ func testContext(t Test, c main) {
     t.assert(c.p.w == null)
 }
 
-window {
+app {
     main
 }
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
+}
 -- panel.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:test"
 import ui "sngl:ui"
 
@@ -233,7 +275,15 @@ func testPanel(t Test, c panel) {
     }
     t.assert(c.tap != null && c.tap.text == "1")
 }
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {}
+    }
+}
 -- branch.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:test"
 import ui "sngl:ui"
 
@@ -265,23 +315,17 @@ func testGoneWithItsBranch(t Test, c branch) {
     c.flip.click()
     t.assert(c.tap != null && c.tap.text == "0")
 }
--- slot.sngl --
-import . "sngl:ui"
-import . "sngl:test"
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
+c.main #cwin32 {
+    win32.app {
+        ui.window {}
     }
 }
+-- slot.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import . "sngl:ui"
+import . "sngl:test"
 
 component card(content ...component node) node {
     var open = 0
@@ -334,10 +378,20 @@ func testHandlerReadsItsContentsLoop(t Test, c main) {
     t.assert(c.log == "f!3q")
 }
 
-window {
+app {
     main
 }
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
+}
 -- copies.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -391,11 +445,19 @@ func testDrop(t Test, c main) {
     t.assert(c.log == "c1;c{c.r[1].taps};")
 }
 
-window {
+app {
     main
 }
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
+}
 -- testrun/win32/c/branch.sngl/branch/1 --
-sha256:97539fb6021e983abd8862a7cdd37b3f
+sha256:10e7c7efa1220f37d0d368d56737829c
 {
   "results": [
     {
@@ -409,7 +471,7 @@ sha256:97539fb6021e983abd8862a7cdd37b3f
   ]
 }
 -- testrun/win32/c/context.sngl/main/1 --
-sha256:aae0f4d72c2159ae26afb03917f6e41b
+sha256:a65377fb7426c4c313ecdc46613b6aca
 {
   "results": [
     {
@@ -419,7 +481,7 @@ sha256:aae0f4d72c2159ae26afb03917f6e41b
   ]
 }
 -- testrun/win32/c/copies.sngl/main/1 --
-sha256:2994f07037de94a2ffc5c569a6b54d68
+sha256:38935f7b0c345f7fe7e50f631dc25aa1
 {
   "results": [
     {
@@ -433,7 +495,7 @@ sha256:2994f07037de94a2ffc5c569a6b54d68
   ]
 }
 -- testrun/win32/c/deepfire.sngl/main/1 --
-sha256:1ba99869cee6a653ebe395bdf4a95b28
+sha256:30c7f5a081901bb364335ab0665cf8e5
 {
   "results": [
     {
@@ -443,7 +505,7 @@ sha256:1ba99869cee6a653ebe395bdf4a95b28
   ]
 }
 -- testrun/win32/c/forward.sngl/main/1 --
-sha256:6dcf2bb33128947c257012f598ca0aa2
+sha256:5a301ed7981c790ac518c0baa74778fc
 {
   "results": [
     {
@@ -453,7 +515,7 @@ sha256:6dcf2bb33128947c257012f598ca0aa2
   ]
 }
 -- testrun/win32/c/panel.sngl/panel/1 --
-sha256:9dda152d690b1f7624c5d114336f0ad1
+sha256:3b42686407eda9b3fc6b7b448da67058
 {
   "results": [
     {
@@ -463,7 +525,7 @@ sha256:9dda152d690b1f7624c5d114336f0ad1
   ]
 }
 -- testrun/win32/c/reserved.sngl/main/1 --
-sha256:f99fe1e908c171ebd155a68b59fe2e18
+sha256:120f6a9e1ab4ff967a0edce801b265b3
 {
   "results": [
     {
@@ -473,7 +535,7 @@ sha256:f99fe1e908c171ebd155a68b59fe2e18
   ]
 }
 -- testrun/win32/c/slot.sngl/main/1 --
-sha256:e942ffb8ebc35f3cdbe046b28be41a54
+sha256:eb90edd62850e7fb92e5990f1f7d4e1d
 {
   "results": [
     {
@@ -483,7 +545,7 @@ sha256:e942ffb8ebc35f3cdbe046b28be41a54
   ]
 }
 -- testrun/win32/go/branch.sngl/branch/1 --
-sha256:cab716de30b256187ea1f50ea1ede661
+sha256:de2a13faa8f296a2729fecf1f40a36dc
 {
   "results": [
     {
@@ -497,7 +559,7 @@ sha256:cab716de30b256187ea1f50ea1ede661
   ]
 }
 -- testrun/win32/go/context.sngl/main/1 --
-sha256:9b95c5b527256a914887bccafd295691
+sha256:046f699ed2907636cb15a04c4d5f242c
 {
   "results": [
     {
@@ -507,7 +569,7 @@ sha256:9b95c5b527256a914887bccafd295691
   ]
 }
 -- testrun/win32/go/copies.sngl/main/1 --
-sha256:e387ad5f0dcb07b5843a10eeb8b0be41
+sha256:3bf61854f764bf9f26293aaa2f069f21
 {
   "results": [
     {
@@ -521,7 +583,7 @@ sha256:e387ad5f0dcb07b5843a10eeb8b0be41
   ]
 }
 -- testrun/win32/go/deepfire.sngl/main/1 --
-sha256:18862b6caa8d934b5be97d7f0f556587
+sha256:00e50d45af59da317dca118159f6f9ec
 {
   "results": [
     {
@@ -531,7 +593,7 @@ sha256:18862b6caa8d934b5be97d7f0f556587
   ]
 }
 -- testrun/win32/go/forward.sngl/main/1 --
-sha256:8e385ad99287499f9820bf5e8abf9f19
+sha256:77c6c4d3da1b742c54093a88f6d9bfc1
 {
   "results": [
     {
@@ -541,7 +603,7 @@ sha256:8e385ad99287499f9820bf5e8abf9f19
   ]
 }
 -- testrun/win32/go/panel.sngl/panel/1 --
-sha256:90159cb84cdef8a2933dc0ad63d5f049
+sha256:493565635dd0f23026d2ff1b8fc38ba2
 {
   "results": [
     {
@@ -551,7 +613,7 @@ sha256:90159cb84cdef8a2933dc0ad63d5f049
   ]
 }
 -- testrun/win32/go/reserved.sngl/main/1 --
-sha256:9559faf89c1306e749b5b464d8879ea1
+sha256:db35167aac3b53d8c133e1d3ae047f94
 {
   "results": [
     {
@@ -561,7 +623,7 @@ sha256:9559faf89c1306e749b5b464d8879ea1
   ]
 }
 -- testrun/win32/go/slot.sngl/main/1 --
-sha256:17890748b57161f74053af98ace403e8
+sha256:9b12fb241f21c90579f3996783f865c8
 {
   "results": [
     {

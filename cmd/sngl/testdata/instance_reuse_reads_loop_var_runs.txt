@@ -13,13 +13,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
@@ -44,7 +44,7 @@ component page ui.node {
     }
 }
 
-ui.window {
+ui.app {
     page()
 }
 
@@ -66,7 +66,7 @@ sha256:db0c746313ae9e1648e35bd32ba41efd
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:9de86a8ece972ba69fbd31b5fd155309
+sha256:bd19548205c1ae72a879628334a44cde
 {
   "results": [
     {
@@ -86,7 +86,7 @@ sha256:5925f3c5d0061335d88e72fbd1f4b340
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:2c33c6f192d7d307efb193a888662ead
+sha256:cb31d183f527736b0f7e6e4d9bf17b53
 {
   "results": [
     {

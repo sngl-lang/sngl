@@ -12,19 +12,19 @@
 sngl test --platform=none app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -49,7 +49,7 @@ func testAButtonUnderAnIfIsClicked(t test.Test, c page) {
     t.assert(c.clicks == 1)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -63,7 +63,7 @@ sha256:a4b4cca22bfce5af218c8f864b58fe50
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:4930eea2658ceb98f5f7ca3663407616
+sha256:eca1340f468d6db15dc7d7ad8eb45ebc
 {
   "results": [
     {
@@ -83,7 +83,7 @@ sha256:9d113ee73a78a235a313877bfb8a65e1
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:0bb36ceb12b12fc6e7c6df413db0f81f
+sha256:c7ab41ad49919f6b3561d4776ccffa70
 {
   "results": [
     {

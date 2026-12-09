@@ -21,6 +21,6 @@ func testReadsThroughAnIDNamedLikeItsComponent(t test.Test, c main) {
     t.assert(c.card.hits == 1)
 }
 
-ui.window {
+ui.app {
     main()
 }

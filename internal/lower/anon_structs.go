@@ -73,11 +73,11 @@ func lowerAnonStructs(pkg *ir.Package, _ Features, _ Options) error {
 	// A literal names its declaration as well as its type.
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		lit, ok := n.(*ir.StructLit)
-		if !ok || lit.Def == nil || lit.Type == nil || !(ir.IsUninternedAnon(lit.Def) || a.merged[lit.Def] != nil) {
+		if !ok || lit.Def.In(pkg) == nil || lit.Type == nil || !(ir.IsUninternedAnon(lit.Def.In(pkg)) || a.merged[lit.Def.In(pkg)] != nil) {
 			return nil
 		}
-		if sd, ok := lit.Type.Decl.(*ir.StructDef); ok {
-			lit.Def = sd
+		if sd, ok := lit.Type.Decl.In(pkg).(*ir.StructDef); ok {
+			lit.Def = ir.RefTo(sd)
 		}
 		return nil
 	})
@@ -92,7 +92,7 @@ func (a *anonStructs) rewrite(t *ir.Type) *ir.Type {
 		return t
 	}
 	t = t.MapChildren(a.rewrite)
-	sd := ir.AnonStructDef(t)
+	sd := ir.AnonStructDef(a.pkg, t)
 	switch {
 	case sd == nil:
 	case a.merged[sd] != nil:

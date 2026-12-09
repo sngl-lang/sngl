@@ -13,6 +13,9 @@ position.
 
 The handler is the other half. `d` is read by the instance's `n` prop, so the
 click writes it through the setter the instance exports -- `__n1.__set_n(...)`
+
+targets html
+
 -- against the binding the build already made, not through a lookup.
 
 Before renderStaticInstance the static renderer met the node and inlined the
@@ -32,12 +35,6 @@ deny out/none/html/index.html `(?m)^  state\.__prop_` -- a factory's props live 
 -- app.sngl --
 import . "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
 component chain(n int) node {
     text(value="[" + string(n) + "]")
     if n > 0 {
@@ -51,7 +48,7 @@ component App() node {
     chain(n=d)
 }
 
-window(title="H") {
+app(title="H") {
     App()
 }
 -- out/none/html/index.html --

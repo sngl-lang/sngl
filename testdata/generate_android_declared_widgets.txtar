@@ -25,15 +25,12 @@ deny out/kotlin/android/MainScreen.kt `TODO: Image` -- an unimplemented widget d
 deny out/kotlin/android/MainScreen.kt `unknown` -- every component here has a declared android body, so nothing falls through to a placeholder
 deny out/kotlin/android/MainScreen.kt `AssistChip` -- chip is bare text; the override names no Material chip
 deny out/kotlin/android/MainScreen.kt `DropdownMenu` -- the menu-like components are a plain Column, not a Compose menu surface
+
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:dialog"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 component main node {
     var n = 0
@@ -57,7 +54,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/kotlin/android/MainScreen.kt --
@@ -394,9 +391,9 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     return m
 }
 
-fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+
+fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 -- out/kotlin/android/SnglAssets.kt --
 package test.sngl.app
 
@@ -835,4 +832,4 @@ fun SnglLink(text: String, href: String, enabled: Boolean, style: TextStyle, col
     )
 }
 -- run/kotlin/android --
-pass sha256:fff31061313dad54a49dea9fa05e22aa
+pass sha256:323389badeb4492b294785871dca5e42

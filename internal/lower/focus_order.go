@@ -38,24 +38,24 @@ func lowerFocusOrder(pkg *ir.Package, _ Features, _ Options) error {
 		return nil
 	}
 	for _, o := range ir.Owners(pkg) {
-		if err := refuseFocusReadingSlotArgs(o.Stmts()); err != nil {
+		if err := refuseFocusReadingSlotArgs(pkg, o.Stmts()); err != nil {
 			return err
 		}
 	}
 	for _, comp := range pkg.Components {
-		if comp.RuntimeInstance {
-			if err := refuseFocusInRecursion(comp); err != nil {
+		if ir.RuntimeInstance(pkg, comp) {
+			if err := refuseFocusInRecursion(pkg, comp); err != nil {
 				return err
 			}
 		}
-		lowerFocusInOwner(comp.Stmts, &comp.Vars, &comp.Funcs)
+		lowerFocusInOwner(pkg, comp.Stmts, &comp.Vars, &comp.Funcs)
 	}
-	lowerFocusInOwner(pkg.Body, &pkg.Vars, &pkg.Funcs)
+	lowerFocusInOwner(pkg, pkg.Body, &pkg.Vars, &pkg.Funcs)
 	return nil
 }
 
-func lowerFocusInOwner(stmts []ir.Stmt, vars *[]*ir.Var, funcs *[]*ir.Func) {
-	slots := gatherFocusSlots(stmts)
+func lowerFocusInOwner(pkg *ir.Package, stmts []ir.Stmt, vars *[]*ir.Var, funcs *[]*ir.Func) {
+	slots := gatherFocusSlots(pkg, stmts)
 	if len(slots) == 0 {
 		return
 	}
@@ -68,7 +68,7 @@ func lowerFocusInOwner(stmts []ir.Stmt, vars *[]*ir.Var, funcs *[]*ir.Func) {
 	}
 	*vars = append(*vars, focusIDVar)
 	focusIDIdent := func() *ir.Ident {
-		return &ir.Ident{Name: "__focusID", Type: ir.TypInt, Sym: focusIDVar, Synthesized: true}
+		return &ir.Ident{Name: "__focusID", Type: ir.TypInt, Sym: ir.SymRef(focusIDVar), Synthesized: true}
 	}
 
 	for i := range slots {
@@ -83,17 +83,17 @@ func lowerFocusInOwner(stmts []ir.Stmt, vars *[]*ir.Var, funcs *[]*ir.Func) {
 		*vars = append(*vars, cv)
 	}
 
-	injectFocusedProps(stmts, slots, focusIDIdent)
+	injectFocusedProps(pkg, stmts, slots, focusIDIdent)
 
 	for i := range slots {
 		if slots[i].isLoop {
-			fn := buildLoopLenFunc(slots[i])
+			fn := buildLoopLenFunc(pkg, slots[i])
 			slots[i].loop.lenFunc = fn
 			*funcs = append(*funcs, fn)
 		}
 	}
 
-	shown := focusShownExprs(stmts, slots)
+	shown := focusShownExprs(pkg, stmts, slots)
 	if !slices.ContainsFunc(shown, func(e ir.Expr) bool { return e != nil }) {
 		*funcs = append(*funcs,
 			buildFocusNav("__focusNext", slots, focusIDIdent, true),
@@ -140,7 +140,7 @@ func lowerFocusInOwner(stmts []ir.Stmt, vars *[]*ir.Var, funcs *[]*ir.Func) {
 // loop renders a stop. A condition the stop's owner cannot read outside its
 // view -- one naming a loop's variable, a parameter, or a local the view
 // declares -- is left out, so that stop is taken to be drawn.
-func focusShownExprs(stmts []ir.Stmt, slots []focusSlot) []ir.Expr {
+func focusShownExprs(pkg *ir.Package, stmts []ir.Stmt, slots []focusSlot) []ir.Expr {
 	locals := map[*ir.Var]bool{}
 	_ = ir.Walk(stmts, func(n ir.Node) error {
 		if lv, ok := n.(*ir.LocalVar); ok && lv.Sym != nil {
@@ -155,7 +155,7 @@ func focusShownExprs(stmts []ir.Stmt, slots []focusSlot) []ir.Expr {
 			if !isID {
 				return nil
 			}
-			switch sym := id.Sym.(type) {
+			switch sym := id.Sym.In(pkg).(type) {
 			case *ir.LoopVar, *ir.Param:
 				ok = false
 			case *ir.Var:
@@ -176,7 +176,7 @@ func focusShownExprs(stmts []ir.Stmt, slots []focusSlot) []ir.Expr {
 			shown[i] = &ir.Binary{Type: ir.TypBool, Op: ast.BinGt, Left: callLoopLen(s.loop), Right: intLiteralLit(0)}
 			// A loop's copies are one stop to Tab, so Tab passes over the
 			// loop where it passes over every copy, and reaches it otherwise.
-			if tabsPast(slices.Concat(s.loop.forStmt.Body, s.loop.forStmt.Else)) {
+			if tabsPast(pkg, slices.Concat(s.loop.forStmt.Body, s.loop.forStmt.Else)) {
 				shown[i] = &ir.Literal{Type: ir.TypBool, Value: "false"}
 			}
 			loops[s.loop.forStmt] = i
@@ -192,12 +192,12 @@ func focusShownExprs(stmts []ir.Stmt, slots []focusSlot) []ir.Expr {
 				if i, ok := static[n]; ok {
 					own := conds
 					if e := focusEnabledField(n); e != nil {
-						if _, known := foldedBool(e.Value); !known && readable(e.Value) {
+						if _, known := foldedBool(pkg, e.Value); !known && readable(e.Value) {
 							own = append(slices.Clip(conds), e.Value)
 						}
 					}
 					if e := focusTabField(n); e != nil {
-						if on, known := foldedBool(e.Value); known && !on {
+						if on, known := foldedBool(pkg, e.Value); known && !on {
 							own = []ir.Expr{&ir.Literal{Type: ir.TypBool, Value: "false"}}
 						} else if !known && readable(e.Value) {
 							own = append(slices.Clip(own), e.Value)
@@ -208,7 +208,7 @@ func focusShownExprs(stmts []ir.Stmt, slots []focusSlot) []ir.Expr {
 					}
 				}
 				inner := conds
-				if h := fitHidden(n); h != nil && readable(h) {
+				if h := fitHidden(pkg, n); h != nil && readable(h) {
 					inner = append(slices.Clip(conds), notExpr(deepCloneExpr(h)))
 				}
 				for _, b := range suppliedBodies(n) {
@@ -249,7 +249,7 @@ func focusShownExprs(stmts []ir.Stmt, slots []focusSlot) []ir.Expr {
 				if e == nil {
 					continue
 				}
-				if _, known := foldedBool(e.Value); !known {
+				if _, known := foldedBool(pkg, e.Value); !known {
 					e.Value = &ir.Literal{Type: ir.TypBool, Value: "true"}
 				}
 			}
@@ -274,7 +274,7 @@ func andAll(conds []ir.Expr) ir.Expr {
 }
 
 func callFocusFunc(f *ir.Func, t *ir.Type) *ir.Call {
-	return &ir.Call{Type: t, Func: f}
+	return &ir.Call{Type: t, Func: ir.RefTo(f)}
 }
 
 // buildFocusShown builds __focusShown, whether the stop focus is on is drawn.
@@ -308,15 +308,15 @@ func buildFocusSkip(name string, step, shown *ir.Func, stops int) *ir.Func {
 
 // refuseFocusInRecursion: Tab and Update reach only the stops the window
 // renders, and a recursion renders each level from a function of its own.
-func refuseFocusInRecursion(comp *ir.Component) error {
-	slots := gatherFocusSlots(comp.Stmts)
+func refuseFocusInRecursion(pkg *ir.Package, comp *ir.Component) error {
+	slots := gatherFocusSlots(pkg, comp.Stmts)
 	if len(slots) == 0 {
 		return nil
 	}
 	var at *ir.NodeInst
 	if slots[0].isLoop {
 		_ = ir.Walk(slots[0].loop.forStmt.Body, func(node ir.Node) error {
-			if n, ok := node.(*ir.NodeInst); ok && nodeEffectiveFocusable(n) {
+			if n, ok := node.(*ir.NodeInst); ok && nodeEffectiveFocusable(pkg, n) {
 				at = n
 				return ir.SkipAll
 			}
@@ -343,11 +343,11 @@ func suppliedBodies(n *ir.NodeInst) [][]ir.Stmt {
 
 // refuseFocusReadingSlotArgs: content handed to a recursion is one focus stop,
 // whose handler Update runs where it was written, with no slot argument bound.
-func refuseFocusReadingSlotArgs(stmts []ir.Stmt) error {
+func refuseFocusReadingSlotArgs(pkg *ir.Package, stmts []ir.Stmt) error {
 	var err error
 	_ = ir.Walk(stmts, func(node ir.Node) error {
 		n, ok := node.(*ir.NodeInst)
-		if !ok || err != nil || n.Component == nil || !n.Component.RuntimeInstance {
+		if !ok || err != nil || n.Component.In(pkg) == nil || !ir.RuntimeInstance(pkg, n.Component.In(pkg)) {
 			return nil
 		}
 		for _, s := range ir.SuppliedContent(n) {
@@ -358,12 +358,12 @@ func refuseFocusReadingSlotArgs(stmts []ir.Stmt) error {
 			for _, p := range s.Content.Params {
 				params[p] = true
 			}
-			if at, p := focusReadsParam(s.Body, params); at != nil {
+			if at, p := focusReadsParam(pkg, s.Body, params); at != nil {
 				pos := nodePos(at)
 				if p.AST != nil && p.AST.Pos.IsValid() {
 					pos = p.AST.Pos.String()
 				}
-				err = fmt.Errorf("%s: a focusable node in the %q content handed to %q reads the slot argument %q -- %q is a recursion, rendered once per level, and bubbletea gives that content one focus stop and runs its handler where the content was written, where no argument is bound; read the caller's state instead", pos, s.Decl.Name, n.Component.Name, p.Name, n.Component.Name)
+				err = fmt.Errorf("%s: a focusable node in the %q content handed to %q reads the slot argument %q -- %q is a recursion, rendered once per level, and bubbletea gives that content one focus stop and runs its handler where the content was written, where no argument is bound; read the caller's state instead", pos, s.Decl.Name, n.Component.In(pkg).Name, p.Name, n.Component.In(pkg).Name)
 				return ir.SkipAll
 			}
 		}
@@ -374,11 +374,11 @@ func refuseFocusReadingSlotArgs(stmts []ir.Stmt) error {
 
 // focusReadsParam is the first focusable node under stmts whose handler, or
 // an if or for around it, reads one of params, and the name it read.
-func focusReadsParam(stmts []ir.Stmt, params map[ir.Symbol]bool) (*ir.NodeInst, *ir.Ident) {
+func focusReadsParam(pkg *ir.Package, stmts []ir.Stmt, params map[ir.Symbol]bool) (*ir.NodeInst, *ir.Ident) {
 	reads := func(root any) *ir.Ident {
 		var found *ir.Ident
 		_ = ir.Walk(root, func(node ir.Node) error {
-			if id, ok := node.(*ir.Ident); ok && id.Sym != nil && params[id.Sym] {
+			if id, ok := node.(*ir.Ident); ok && id.Sym.In(pkg) != nil && params[id.Sym.In(pkg)] {
 				found = id
 				return ir.SkipAll
 			}
@@ -389,7 +389,7 @@ func focusReadsParam(stmts []ir.Stmt, params map[ir.Symbol]bool) (*ir.NodeInst, 
 	firstFocusable := func(stmts []ir.Stmt) *ir.NodeInst {
 		var found *ir.NodeInst
 		_ = ir.Walk(stmts, func(node ir.Node) error {
-			if n, ok := node.(*ir.NodeInst); ok && nodeEffectiveFocusable(n) {
+			if n, ok := node.(*ir.NodeInst); ok && nodeEffectiveFocusable(pkg, n) {
 				found = n
 				return ir.SkipAll
 			}
@@ -400,7 +400,7 @@ func focusReadsParam(stmts []ir.Stmt, params map[ir.Symbol]bool) (*ir.NodeInst, 
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if nodeEffectiveFocusable(n) {
+			if nodeEffectiveFocusable(pkg, n) {
 				for _, h := range n.Handlers {
 					if h.Func == nil {
 						continue
@@ -411,7 +411,7 @@ func focusReadsParam(stmts []ir.Stmt, params map[ir.Symbol]bool) (*ir.NodeInst, 
 				}
 			}
 			for _, b := range suppliedBodies(n) {
-				if at, p := focusReadsParam(b, params); at != nil {
+				if at, p := focusReadsParam(pkg, b, params); at != nil {
 					return at, p
 				}
 			}
@@ -422,7 +422,7 @@ func focusReadsParam(stmts []ir.Stmt, params map[ir.Symbol]bool) (*ir.NodeInst, 
 				}
 			}
 			for _, b := range [][]ir.Stmt{n.Body, n.Else} {
-				if at, p := focusReadsParam(b, params); at != nil {
+				if at, p := focusReadsParam(pkg, b, params); at != nil {
 					return at, p
 				}
 			}
@@ -435,7 +435,7 @@ func focusReadsParam(stmts []ir.Stmt, params map[ir.Symbol]bool) (*ir.NodeInst, 
 				}
 			}
 			for _, arm := range n.Arms {
-				if at, p := focusReadsParam(arm.Body, params); at != nil {
+				if at, p := focusReadsParam(pkg, arm.Body, params); at != nil {
 					return at, p
 				}
 			}
@@ -446,12 +446,12 @@ func focusReadsParam(stmts []ir.Stmt, params map[ir.Symbol]bool) (*ir.NodeInst, 
 				}
 			}
 			for _, b := range [][]ir.Stmt{n.Body, n.Else} {
-				if at, p := focusReadsParam(b, params); at != nil {
+				if at, p := focusReadsParam(pkg, b, params); at != nil {
 					return at, p
 				}
 			}
 		case *ir.ErrorBoundary:
-			if at, p := focusReadsParam(n.Children, params); at != nil {
+			if at, p := focusReadsParam(pkg, n.Children, params); at != nil {
 				return at, p
 			}
 		}
@@ -461,25 +461,25 @@ func focusReadsParam(stmts []ir.Stmt, params map[ir.Symbol]bool) (*ir.NodeInst, 
 
 // ---- slot gathering ----
 
-func gatherFocusSlots(stmts []ir.Stmt) []focusSlot {
+func gatherFocusSlots(pkg *ir.Package, stmts []ir.Stmt) []focusSlot {
 	var slots []focusSlot
-	walkForSlots(stmts, &slots)
+	walkForSlots(pkg, stmts, &slots)
 	return slots
 }
 
-func walkForSlots(stmts []ir.Stmt, slots *[]focusSlot) {
+func walkForSlots(pkg *ir.Package, stmts []ir.Stmt, slots *[]focusSlot) {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if nodeEffectiveFocusable(n) {
+			if nodeEffectiveFocusable(pkg, n) {
 				idx := len(*slots)
 				*slots = append(*slots, focusSlot{slotIdx: idx, node: n})
 			}
 			for _, b := range suppliedBodies(n) {
-				walkForSlots(b, slots)
+				walkForSlots(pkg, b, slots)
 			}
 		case *ir.For:
-			if hasFocusableNodes(n.Body) || hasFocusableNodes(n.Else) {
+			if hasFocusableNodes(pkg, n.Body) || hasFocusableNodes(pkg, n.Else) {
 				idx := len(*slots)
 				*slots = append(*slots, focusSlot{
 					isLoop:  true,
@@ -489,42 +489,42 @@ func walkForSlots(stmts []ir.Stmt, slots *[]focusSlot) {
 			}
 		case *ir.If, *ir.Match:
 			for _, b := range ir.TransparentBlocks(n) {
-				walkForSlots(*b, slots)
+				walkForSlots(pkg, *b, slots)
 			}
 		case *ir.SlotInst:
-			walkForSlots(n.Children, slots)
+			walkForSlots(pkg, n.Children, slots)
 		case *ir.ErrorBoundary:
-			walkForSlots(n.Children, slots)
+			walkForSlots(pkg, n.Children, slots)
 		}
 	}
 }
 
-func hasFocusableNodes(stmts []ir.Stmt) bool {
+func hasFocusableNodes(pkg *ir.Package, stmts []ir.Stmt) bool {
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if nodeEffectiveFocusable(n) {
+			if nodeEffectiveFocusable(pkg, n) {
 				return true
 			}
-			if slices.ContainsFunc(suppliedBodies(n), hasFocusableNodes) {
+			if slices.ContainsFunc(suppliedBodies(n), func(stmts []ir.Stmt) bool { return hasFocusableNodes(pkg, stmts) }) {
 				return true
 			}
 		case *ir.For:
-			if hasFocusableNodes(n.Body) || hasFocusableNodes(n.Else) {
+			if hasFocusableNodes(pkg, n.Body) || hasFocusableNodes(pkg, n.Else) {
 				return true
 			}
 		case *ir.If, *ir.Match:
 			for _, b := range ir.TransparentBlocks(n) {
-				if hasFocusableNodes(*b) {
+				if hasFocusableNodes(pkg, *b) {
 					return true
 				}
 			}
 		case *ir.SlotInst:
-			if hasFocusableNodes(n.Children) {
+			if hasFocusableNodes(pkg, n.Children) {
 				return true
 			}
 		case *ir.ErrorBoundary:
-			if hasFocusableNodes(n.Children) {
+			if hasFocusableNodes(pkg, n.Children) {
 				return true
 			}
 		}
@@ -534,7 +534,7 @@ func hasFocusableNodes(stmts []ir.Stmt) bool {
 
 // ---- prop injection ----
 
-func injectFocusedProps(stmts []ir.Stmt, slots []focusSlot, focusIDIdent func() *ir.Ident) {
+func injectFocusedProps(pkg *ir.Package, stmts []ir.Stmt, slots []focusSlot, focusIDIdent func() *ir.Ident) {
 	loopSlots := map[*ir.For]*focusSlot{}
 	staticSlots := map[*ir.NodeInst]*focusSlot{}
 	for i := range slots {
@@ -545,7 +545,7 @@ func injectFocusedProps(stmts []ir.Stmt, slots []focusSlot, focusIDIdent func() 
 			staticSlots[s.node] = s
 		}
 	}
-	walkInjectFocused(stmts, focusIDIdent, loopSlots, staticSlots, nil, nil)
+	walkInjectFocused(pkg, stmts, focusIDIdent, loopSlots, staticSlots, nil, nil)
 }
 
 // focusCountedProp is the condition under which a loop slot's stop is one:
@@ -554,7 +554,7 @@ func injectFocusedProps(stmts []ir.Stmt, slots []focusSlot, focusIDIdent func() 
 // while the condition holds; with none it always is.
 const focusCountedProp = "__focusCounted"
 
-func walkInjectFocused(
+func walkInjectFocused(pkg *ir.Package,
 	stmts []ir.Stmt,
 	focusIDIdent func() *ir.Ident,
 	loopSlots map[*ir.For]*focusSlot,
@@ -565,10 +565,10 @@ func walkInjectFocused(
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if inLoop != nil && nodeEffectiveFocusable(n) {
+			if inLoop != nil && nodeEffectiveFocusable(pkg, n) {
 				own := shown
 				if e := focusEnabledField(n); e != nil {
-					if _, known := foldedBool(e.Value); !known {
+					if _, known := foldedBool(pkg, e.Value); !known {
 						own = append(slices.Clip(shown), e.Value)
 					}
 				}
@@ -581,7 +581,7 @@ func walkInjectFocused(
 					Name:  "__focused",
 					Value: focusEqExpr(focusIDIdent(), slot.slotIdx),
 				})
-			} else if inLoop != nil && nodeEffectiveFocusable(n) {
+			} else if inLoop != nil && nodeEffectiveFocusable(pkg, n) {
 				ls := inLoop.loop
 				n.Props = append(n.Props, ir.Arg{
 					Name: "__focused",
@@ -592,18 +592,18 @@ func walkInjectFocused(
 						Right: &ir.Binary{
 							Type:  ir.TypBool,
 							Op:    ast.BinEq,
-							Left:  &ir.Ident{Name: ls.cursorVar.Name, Type: ir.TypInt, Sym: ls.cursorVar, Synthesized: true},
-							Right: &ir.Ident{Name: ls.posVar.Name, Type: ir.TypInt, Sym: ls.posVar, Synthesized: true},
+							Left:  &ir.Ident{Name: ls.cursorVar.Name, Type: ir.TypInt, Sym: ir.SymRef(ls.cursorVar), Synthesized: true},
+							Right: &ir.Ident{Name: ls.posVar.Name, Type: ir.TypInt, Sym: ir.SymRef(ls.posVar), Synthesized: true},
 						},
 					},
 				})
 			}
 			inner := shown
-			if h := fitHidden(n); h != nil && inLoop != nil {
+			if h := fitHidden(pkg, n); h != nil && inLoop != nil {
 				inner = append(slices.Clip(shown), notExpr(h))
 			}
 			for _, b := range suppliedBodies(n) {
-				walkInjectFocused(b, focusIDIdent, loopSlots, staticSlots, inLoop, inner)
+				walkInjectFocused(pkg, b, focusIDIdent, loopSlots, staticSlots, inLoop, inner)
 			}
 
 		case *ir.For:
@@ -611,18 +611,18 @@ func walkInjectFocused(
 			if s, ok := loopSlots[n]; ok {
 				slot, within = s, nil
 			}
-			walkInjectFocused(n.Body, focusIDIdent, loopSlots, staticSlots, slot, within)
-			walkInjectFocused(n.Else, focusIDIdent, loopSlots, staticSlots, slot, within)
+			walkInjectFocused(pkg, n.Body, focusIDIdent, loopSlots, staticSlots, slot, within)
+			walkInjectFocused(pkg, n.Else, focusIDIdent, loopSlots, staticSlots, slot, within)
 
 		case *ir.If, *ir.Match:
 			for _, b := range ir.TransparentBlocks(n) {
-				walkInjectFocused(*b, focusIDIdent, loopSlots, staticSlots, inLoop, shown)
+				walkInjectFocused(pkg, *b, focusIDIdent, loopSlots, staticSlots, inLoop, shown)
 			}
 
 		case *ir.SlotInst:
-			walkInjectFocused(n.Children, focusIDIdent, loopSlots, staticSlots, inLoop, shown)
+			walkInjectFocused(pkg, n.Children, focusIDIdent, loopSlots, staticSlots, inLoop, shown)
 		case *ir.ErrorBoundary:
-			walkInjectFocused(n.Children, focusIDIdent, loopSlots, staticSlots, inLoop, shown)
+			walkInjectFocused(pkg, n.Children, focusIDIdent, loopSlots, staticSlots, inLoop, shown)
 		}
 	}
 }
@@ -638,14 +638,14 @@ func focusEqExpr(left ir.Expr, slotIdx int) *ir.Binary {
 
 // buildLoopLenFunc is the slot's loop with each focusable node replaced by an
 // increment.
-func buildLoopLenFunc(slot focusSlot) *ir.Func {
+func buildLoopLenFunc(pkg *ir.Package, slot focusSlot) *ir.Func {
 	ls := slot.loop
 	sym := &ir.Var{Name: "__focusCount", Type: ir.TypInt, Synthesized: true}
 	ref := func() *ir.Ident {
-		return &ir.Ident{Name: sym.Name, Type: ir.TypInt, Sym: sym, Synthesized: true}
+		return &ir.Ident{Name: sym.Name, Type: ir.TypInt, Sym: ir.SymRef(sym), Synthesized: true}
 	}
 	body := []ir.Stmt{&ir.LocalVar{Name: sym.Name, Type: ir.TypInt, Init: intLiteralLit(0), Sym: sym}}
-	body = append(body, focusCountStmts([]ir.Stmt{ls.forStmt}, ref)...)
+	body = append(body, focusCountStmts(pkg, []ir.Stmt{ls.forStmt}, ref)...)
 	body = append(body, &ir.Return{Value: ref()})
 	return &ir.Func{
 		Name:        fmt.Sprintf("__focusLoop%d_len", slot.slotIdx),
@@ -655,12 +655,12 @@ func buildLoopLenFunc(slot focusSlot) *ir.Func {
 	}
 }
 
-func focusCountStmts(stmts []ir.Stmt, count func() *ir.Ident) []ir.Stmt {
+func focusCountStmts(pkg *ir.Package, stmts []ir.Stmt, count func() *ir.Ident) []ir.Stmt {
 	var out []ir.Stmt
 	for _, s := range stmts {
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			if nodeEffectiveFocusable(n) {
+			if nodeEffectiveFocusable(pkg, n) {
 				var inc ir.Stmt = &ir.Assign{
 					Target: count(),
 					Op:     ast.AssignSet,
@@ -672,10 +672,10 @@ func focusCountStmts(stmts []ir.Stmt, count func() *ir.Ident) []ir.Stmt {
 				out = append(out, inc)
 			}
 			for _, b := range suppliedBodies(n) {
-				out = append(out, focusCountStmts(b, count)...)
+				out = append(out, focusCountStmts(pkg, b, count)...)
 			}
 		case *ir.For:
-			body, els := focusCountStmts(n.Body, count), focusCountStmts(n.Else, count)
+			body, els := focusCountStmts(pkg, n.Body, count), focusCountStmts(pkg, n.Else, count)
 			if len(body) == 0 && len(els) == 0 {
 				continue
 			}
@@ -687,7 +687,7 @@ func focusCountStmts(stmts []ir.Stmt, count func() *ir.Ident) []ir.Stmt {
 			if n.FromTernary {
 				continue
 			}
-			body, els := focusCountStmts(n.Body, count), focusCountStmts(n.Else, count)
+			body, els := focusCountStmts(pkg, n.Body, count), focusCountStmts(pkg, n.Else, count)
 			if len(body) == 0 && len(els) == 0 {
 				continue
 			}
@@ -699,7 +699,7 @@ func focusCountStmts(stmts []ir.Stmt, count func() *ir.Ident) []ir.Stmt {
 			arms := make([][]ir.Stmt, len(n.Arms))
 			counts := false
 			for i, arm := range n.Arms {
-				arms[i] = focusCountStmts(arm.Body, count)
+				arms[i] = focusCountStmts(pkg, arm.Body, count)
 				counts = counts || len(arms[i]) > 0
 			}
 			if !counts {
@@ -709,16 +709,16 @@ func focusCountStmts(stmts []ir.Stmt, count func() *ir.Ident) []ir.Stmt {
 			m.Subject = deepCloneExpr(n.Subject)
 			out = append(out, m)
 		case *ir.ErrorBoundary:
-			out = append(out, focusCountStmts(n.Children, count)...)
+			out = append(out, focusCountStmts(pkg, n.Children, count)...)
 		case *ir.ContextProvider:
-			out = append(out, focusCountStmts(n.Children, count)...)
+			out = append(out, focusCountStmts(pkg, n.Children, count)...)
 		}
 	}
 	return out
 }
 
 func callLoopLen(ls *loopSlotInfo) *ir.Call {
-	return &ir.Call{Type: ir.TypInt, Func: ls.lenFunc}
+	return &ir.Call{Type: ir.TypInt, Func: ir.RefTo(ls.lenFunc)}
 }
 
 // ---- navigation functions ----
@@ -747,7 +747,7 @@ func buildFocusNav(name string, slots []focusSlot, focusIDIdent func() *ir.Ident
 				return &ir.Ident{
 					Name:        ls.cursorVar.Name,
 					Type:        ir.TypInt,
-					Sym:         ls.cursorVar,
+					Sym:         ir.SymRef(ls.cursorVar),
 					Synthesized: true,
 				}
 			}
@@ -761,7 +761,7 @@ func buildFocusNav(name string, slots []focusSlot, focusIDIdent func() *ir.Ident
 				Sym:  lenSym,
 			}
 			lenIdent := func() *ir.Ident {
-				return &ir.Ident{Name: "__focusLen", Type: ir.TypInt, Sym: lenSym, Synthesized: true}
+				return &ir.Ident{Name: "__focusLen", Type: ir.TypInt, Sym: ir.SymRef(lenSym), Synthesized: true}
 			}
 
 			var innerCond ir.Expr
@@ -875,7 +875,7 @@ func stmtsMoveTo(slots []focusSlot, slotIdx int, focusIDIdent func() *ir.Ident, 
 	cursorIdent := &ir.Ident{
 		Name:        ls.cursorVar.Name,
 		Type:        ir.TypInt,
-		Sym:         ls.cursorVar,
+		Sym:         ir.SymRef(ls.cursorVar),
 		Synthesized: true,
 	}
 	if !enterEnd {
@@ -902,7 +902,7 @@ func stmtsMoveTo(slots []focusSlot, slotIdx int, focusIDIdent func() *ir.Ident, 
 			Value: &ir.Binary{
 				Type:  ir.TypInt,
 				Op:    ast.BinSub,
-				Left:  &ir.Ident{Name: "__focusLen", Type: ir.TypInt, Sym: lenSym, Synthesized: true},
+				Left:  &ir.Ident{Name: "__focusLen", Type: ir.TypInt, Sym: ir.SymRef(lenSym), Synthesized: true},
 				Right: intLiteralLit(1),
 			},
 		},
@@ -914,7 +914,7 @@ func stmtsMoveTo(slots []focusSlot, slotIdx int, focusIDIdent func() *ir.Ident, 
 func callListLength(iter ir.Expr) *ir.Call {
 	return &ir.Call{
 		Type: ir.TypInt,
-		Func: ir.IntrinsicMethod("length", "list.length", iter.ExprType(), ir.TypInt),
+		Func: ir.RefTo(ir.IntrinsicMethod("length", "list.length", iter.ExprType(), ir.TypInt)),
 		Args: []ir.CallArg{{Value: iter}},
 	}
 }
@@ -937,7 +937,7 @@ func listElem(e ir.Expr) *ir.Type {
 // nodeEffectiveFocusable returns true when a NodeInst's effective focusable
 // value is true. Checks the explicit prop first; falls back to the component's
 // default for that prop.
-func nodeEffectiveFocusable(n *ir.NodeInst) bool {
+func nodeEffectiveFocusable(pkg *ir.Package, n *ir.NodeInst) bool {
 	// Blueprint primitives (inlined Styled/Widget) declare focusability via a
 	// `focus=Focus{enabled=true}` record rather than a bare `focusable` prop.
 	// One that may be enabled is a stop, which focusShownExprs passes over
@@ -947,7 +947,7 @@ func nodeEffectiveFocusable(n *ir.NodeInst) bool {
 		if e == nil {
 			return false
 		}
-		on, known := foldedBool(e.Value)
+		on, known := foldedBool(pkg, e.Value)
 		return on || !known
 	}
 	for _, p := range n.Props {
@@ -958,10 +958,10 @@ func nodeEffectiveFocusable(n *ir.NodeInst) bool {
 			return true
 		}
 	}
-	if n.Component == nil {
+	if n.Component.In(pkg) == nil {
 		return false
 	}
-	for _, p := range n.Component.Props {
+	for _, p := range n.Component.In(pkg).Props {
 		if p.Name == "focusable" && p.Default != nil {
 			if lit, ok := p.Default.(*ir.Literal); ok {
 				return lit.Value == "true"
@@ -974,12 +974,12 @@ func nodeEffectiveFocusable(n *ir.NodeInst) bool {
 // fitHidden is whether n hides what it holds, as its `fit` record says on
 // bubbletea -- a box displayed none draws none of its children -- or nil
 // where it has none, or the build can read that it does not.
-func fitHidden(n *ir.NodeInst) ir.Expr {
-	e := recordField(n.Prop("fit"), "hidden")
+func fitHidden(pkg *ir.Package, n *ir.NodeInst) ir.Expr {
+	e := recordField(pkg, n.Prop("fit"), "hidden")
 	if e == nil {
 		return nil
 	}
-	if on, known := foldedBool(e); known && !on {
+	if on, known := foldedBool(pkg, e); known && !on {
 		return nil
 	}
 	return deepCloneExpr(e)
@@ -989,12 +989,12 @@ func fitHidden(n *ir.NodeInst) ir.Expr {
 // literal a function returning one returns, its parameters bound to the call's
 // arguments -- a call the optimizer left standing, its argument a ternary. Nil
 // where neither says.
-func recordField(e ir.Expr, name string) ir.Expr {
+func recordField(pkg *ir.Package, e ir.Expr, name string) ir.Expr {
 	switch x := e.(type) {
 	case *ir.StructLit:
 		return x.Field(name)
 	case *ir.Call:
-		f := x.Func
+		f := x.Func.In(pkg)
 		if f == nil || len(f.Block) != 1 || len(x.Args) != len(f.Params) {
 			return nil
 		}
@@ -1018,7 +1018,7 @@ func recordField(e ir.Expr, name string) ir.Expr {
 			}
 			bindings[p] = a.Value
 		}
-		out := substituteParams([]ir.Stmt{&ir.Return{Value: deepCloneExpr(v)}}, bindings)
+		out := substituteParams(pkg, []ir.Stmt{&ir.Return{Value: deepCloneExpr(v)}}, bindings)
 		return out[0].(*ir.Return).Value
 	}
 	return nil
@@ -1055,13 +1055,13 @@ func focusField(n *ir.NodeInst, name string) *ir.FieldInit {
 
 // tabsPast is whether Tab passes over every stop under stmts: each one's
 // `tab` the build reads as false.
-func tabsPast(stmts []ir.Stmt) bool {
+func tabsPast(pkg *ir.Package, stmts []ir.Stmt) bool {
 	stops, past := 0, 0
 	_ = ir.Walk(stmts, func(node ir.Node) error {
-		if n, ok := node.(*ir.NodeInst); ok && nodeEffectiveFocusable(n) {
+		if n, ok := node.(*ir.NodeInst); ok && nodeEffectiveFocusable(pkg, n) {
 			stops++
 			if e := focusTabField(n); e != nil {
-				if on, known := foldedBool(e.Value); known && !on {
+				if on, known := foldedBool(pkg, e.Value); known && !on {
 					past++
 				}
 			}
@@ -1076,7 +1076,7 @@ func tabsPast(stmts []ir.Stmt) bool {
 // or bool literals -- what an override's `style.display != ui.Display.none`
 // is once a Style literal's field is read into it, and on C once passEnum has
 // made the members ints. The optimizer folds the rest, after the lowering.
-func foldedBool(e ir.Expr) (value, known bool) {
+func foldedBool(pkg *ir.Package, e ir.Expr) (value, known bool) {
 	switch x := e.(type) {
 	case *ir.Literal:
 		if x.Type != nil && x.Type.Equal(ir.TypBool) {
@@ -1084,7 +1084,7 @@ func foldedBool(e ir.Expr) (value, known bool) {
 		}
 	case *ir.Unary:
 		if x.Op == ast.UnaryNot {
-			v, ok := foldedBool(x.Operand)
+			v, ok := foldedBool(pkg, x.Operand)
 			return !v, ok
 		}
 	case *ir.Binary:
@@ -1094,8 +1094,8 @@ func foldedBool(e ir.Expr) (value, known bool) {
 		if same, ok := sameLiteral(x.Left, x.Right); ok {
 			return same == (x.Op == ast.BinEq), true
 		}
-		l, lok := enumMember(x.Left)
-		r, rok := enumMember(x.Right)
+		l, lok := enumMember(pkg, x.Left)
+		r, rok := enumMember(pkg, x.Right)
 		if !lok || !rok || !x.Left.ExprType().Equal(x.Right.ExprType()) {
 			return false, false
 		}
@@ -1125,9 +1125,9 @@ func sameLiteral(a, b ir.Expr) (same, known bool) {
 }
 
 // enumMember is the member e names, where e names one of a plain enum.
-func enumMember(e ir.Expr) (string, bool) {
+func enumMember(pkg *ir.Package, e ir.Expr) (string, bool) {
 	id, ok := e.(*ir.Ident)
-	if !ok || id.Member == "" || id.Type == nil || id.Type.Kind != ir.TypeEnum || ir.PayloadEnum(id.Type) != nil {
+	if !ok || id.Member == "" || id.Type == nil || id.Type.Kind != ir.TypeEnum || ir.PayloadEnum(pkg, id.Type) != nil {
 		return "", false
 	}
 	return id.Member, true

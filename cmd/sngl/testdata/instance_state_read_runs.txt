@@ -17,60 +17,63 @@ sngl test --platform=none state.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go state.sngl
+sngl test --platform=bubbletea state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go state.sngl
+sngl test --platform=fyne state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go state.sngl
+sngl test --platform=gtk4 state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c state.sngl
+sngl test --target cgtk4 state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go state.sngl
+sngl test --platform=win32 state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c state.sngl
+sngl test --target cwin32 state.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin state.sngl
+sngl test --platform=android state.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=none cell.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go cell.sngl
+sngl test --platform=bubbletea cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go cell.sngl
+sngl test --platform=fyne cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go cell.sngl
+sngl test --platform=gtk4 cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c cell.sngl
+sngl test --target cgtk4 cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go cell.sngl
+sngl test --platform=win32 cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c cell.sngl
+sngl test --target cwin32 cell.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin cell.sngl
+sngl test --platform=android cell.sngl
 stdout 'ok +1 tests, 0 failures'
 
 sngl test --platform=none inputs.sngl
 stdout 'ok +2 tests, 0 failures'
 sngl test --platform=html inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=bubbletea --language=go inputs.sngl
+sngl test --platform=bubbletea inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=fyne --language=go inputs.sngl
+sngl test --platform=fyne inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=gtk4 --language=go inputs.sngl
+sngl test --platform=gtk4 inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=gtk4 --language=c inputs.sngl
+sngl test --target cgtk4 inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go inputs.sngl
+sngl test --platform=win32 inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=c inputs.sngl
+sngl test --target cwin32 inputs.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=android --language=kotlin inputs.sngl
+sngl test --platform=android inputs.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- state.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -94,7 +97,7 @@ component pair ui.node {
     }
 }
 
-ui.window {
+ui.app {
     pair()
 }
 
@@ -103,7 +106,26 @@ func testOwn(t test.Test, c pair) {
     t.assert(c.one.out.value == "[1]")
     t.assert(c.two.out.value == "[0]")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            pair()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            pair()
+        }
+    }
+}
 -- cell.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -121,7 +143,7 @@ component pair ui.node {
     }
 }
 
-ui.window {
+ui.app {
     pair()
 }
 
@@ -131,7 +153,26 @@ func testEachCopyReadsItsOwnCell(t test.Test, c pair) {
     t.assert(c.one.out.value == "[hi]")
     t.assert(c.two.out.value == "[]")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            pair()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            pair()
+        }
+    }
+}
 -- inputs.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -148,7 +189,7 @@ component pair ui.node {
     }
 }
 
-ui.window {
+ui.app {
     pair()
 }
 
@@ -164,8 +205,24 @@ func testOneInputIsTheTests(t test.Test, c field) {
     c.name.input("a")
     t.assert(c.name.value == "a")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            pair()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            pair()
+        }
+    }
+}
 -- testrun/android/kotlin/cell.sngl/pair/1 --
-sha256:f5fbdc03b4c54130b7d268814de54d41
+sha256:489510f83f0170cdf116aca292b907e6
 {
   "results": [
     {
@@ -175,7 +232,7 @@ sha256:f5fbdc03b4c54130b7d268814de54d41
   ]
 }
 -- testrun/android/kotlin/inputs.sngl/field/1 --
-sha256:7cc756bf5f6fd79b8cffc049599cde48
+sha256:6f59bab169fc245a019c836b90916101
 {
   "results": [
     {
@@ -185,7 +242,7 @@ sha256:7cc756bf5f6fd79b8cffc049599cde48
   ]
 }
 -- testrun/android/kotlin/inputs.sngl/pair/1 --
-sha256:f9b0041f24f563e7ada067c140e4e5fb
+sha256:999f01e29a637bd96e13a077a7580407
 {
   "results": [
     {
@@ -205,7 +262,7 @@ sha256:851e23bfe1109f2115015879ac6ffde1
   ]
 }
 -- testrun/bubbletea/go/cell.sngl/pair/1 --
-sha256:516820c3403263ad0a177402e8422c17
+sha256:edeff8737285c12c85182c6a3877ed7b
 {
   "results": [
     {
@@ -215,7 +272,7 @@ sha256:516820c3403263ad0a177402e8422c17
   ]
 }
 -- testrun/bubbletea/go/inputs.sngl/field/1 --
-sha256:a954aad6510bfa333f8448aa5aa7bf15
+sha256:f61f6ba2603ae09b8f40d507ce097403
 {
   "results": [
     {
@@ -225,7 +282,7 @@ sha256:a954aad6510bfa333f8448aa5aa7bf15
   ]
 }
 -- testrun/bubbletea/go/inputs.sngl/pair/1 --
-sha256:b50ac6a3cd855929d872e3f30f759f85
+sha256:dc87aeb374fb3c4bfbb03cb79575f3c3
 {
   "results": [
     {
@@ -235,7 +292,7 @@ sha256:b50ac6a3cd855929d872e3f30f759f85
   ]
 }
 -- testrun/bubbletea/go/state.sngl/pair/1 --
-sha256:7c30dd7e01ad1b872956a051a41ba6fa
+sha256:3b64d5602891edb6ab4ce946b00f212e
 {
   "results": [
     {
@@ -245,7 +302,7 @@ sha256:7c30dd7e01ad1b872956a051a41ba6fa
   ]
 }
 -- testrun/fyne/go/cell.sngl/pair/1 --
-sha256:7ad7fe9c5e63772a88d4aee442aa437b
+sha256:90e09e35a545d17400fdc1816852cb10
 {
   "results": [
     {
@@ -255,7 +312,7 @@ sha256:7ad7fe9c5e63772a88d4aee442aa437b
   ]
 }
 -- testrun/fyne/go/inputs.sngl/field/1 --
-sha256:6bfcc949ef37a86c96a89ec4376b6ed0
+sha256:7cb9f262a79112a0b0f3ca88a473ed72
 {
   "results": [
     {
@@ -265,7 +322,7 @@ sha256:6bfcc949ef37a86c96a89ec4376b6ed0
   ]
 }
 -- testrun/fyne/go/inputs.sngl/pair/1 --
-sha256:eea4d5801a3477dbd00a8a8fb61beabf
+sha256:62139e790c7d7db6e094ea5c863cb947
 {
   "results": [
     {
@@ -285,7 +342,7 @@ sha256:7f53543e26382d2a2ef8c6535769964e
   ]
 }
 -- testrun/gtk4/c/cell.sngl/pair/1 --
-sha256:93a73f0bf1454de870d8c669854c6b7e
+sha256:776a574b18901b3e314f96e1cb23b48a
 {
   "results": [
     {
@@ -295,7 +352,7 @@ sha256:93a73f0bf1454de870d8c669854c6b7e
   ]
 }
 -- testrun/gtk4/c/inputs.sngl/field/1 --
-sha256:f2b95cbf2356ab7f11915de86afe7e6a
+sha256:b2ddac39363f07b42de4951524208362
 {
   "results": [
     {
@@ -305,7 +362,7 @@ sha256:f2b95cbf2356ab7f11915de86afe7e6a
   ]
 }
 -- testrun/gtk4/c/inputs.sngl/pair/1 --
-sha256:1a97a5ce16439b306cec8f2e043724fc
+sha256:d80ab231b6e707d37890caec700cedbd
 {
   "results": [
     {
@@ -315,7 +372,7 @@ sha256:1a97a5ce16439b306cec8f2e043724fc
   ]
 }
 -- testrun/gtk4/c/state.sngl/pair/1 --
-sha256:460bf7003fe328cbb857d67b5551b0dd
+sha256:79e7074201237cd70eb51420c88363d1
 {
   "results": [
     {
@@ -325,7 +382,7 @@ sha256:460bf7003fe328cbb857d67b5551b0dd
   ]
 }
 -- testrun/gtk4/go/cell.sngl/pair/1 --
-sha256:0207aecb27b88fc8682ef1f93c1facde
+sha256:d5fddf490087aa9d8c6b0095b98dee0c
 {
   "results": [
     {
@@ -335,7 +392,7 @@ sha256:0207aecb27b88fc8682ef1f93c1facde
   ]
 }
 -- testrun/gtk4/go/inputs.sngl/field/1 --
-sha256:20c9fac4f34265675d2b102953500a07
+sha256:2f3db304ce3864933f5dc706dd587045
 {
   "results": [
     {
@@ -345,7 +402,7 @@ sha256:20c9fac4f34265675d2b102953500a07
   ]
 }
 -- testrun/gtk4/go/inputs.sngl/pair/1 --
-sha256:a6801d858f84bb5ee42af7517070f642
+sha256:f683c35d76488674134f3c18c0db127c
 {
   "results": [
     {
@@ -355,7 +412,7 @@ sha256:a6801d858f84bb5ee42af7517070f642
   ]
 }
 -- testrun/gtk4/go/state.sngl/pair/1 --
-sha256:b2e8bd3f0eafa0e86d81d922729d9228
+sha256:a75574d346e2f85b36d523d90566b4d9
 {
   "results": [
     {
@@ -405,7 +462,7 @@ sha256:7ff239ae4b0641c12a1c76f7b46dd23f
   ]
 }
 -- testrun/win32/c/cell.sngl/pair/1 --
-sha256:baaf9bdee663986ab0fe6d9e8081b6a1
+sha256:f1ee3739ea7de0d54662c2f508c30a4e
 {
   "results": [
     {
@@ -415,7 +472,7 @@ sha256:baaf9bdee663986ab0fe6d9e8081b6a1
   ]
 }
 -- testrun/win32/c/inputs.sngl/field/1 --
-sha256:2d91e0ca0f60b48bb69586df3b4ba5fa
+sha256:e310f631060dfc159cfa049b0498155b
 {
   "results": [
     {
@@ -425,7 +482,7 @@ sha256:2d91e0ca0f60b48bb69586df3b4ba5fa
   ]
 }
 -- testrun/win32/c/inputs.sngl/pair/1 --
-sha256:2c4767d2256b39246313461e4df1c15a
+sha256:53008cb7ccfdc54350bdde14e4300b14
 {
   "results": [
     {
@@ -435,7 +492,7 @@ sha256:2c4767d2256b39246313461e4df1c15a
   ]
 }
 -- testrun/win32/c/state.sngl/pair/1 --
-sha256:76a6cbc0af93d156044e82068ca2b98d
+sha256:4f942d9b31f14abc0cc0411627a71f3b
 {
   "results": [
     {
@@ -445,7 +502,7 @@ sha256:76a6cbc0af93d156044e82068ca2b98d
   ]
 }
 -- testrun/win32/go/cell.sngl/pair/1 --
-sha256:d4ef3a49d5fb34ad13c087710a1b0194
+sha256:b965aaa8b57250a2e970da1407cb9f42
 {
   "results": [
     {
@@ -455,7 +512,7 @@ sha256:d4ef3a49d5fb34ad13c087710a1b0194
   ]
 }
 -- testrun/win32/go/inputs.sngl/field/1 --
-sha256:6e1526de14b7c1c853036cd500373d23
+sha256:bc24d5a761b852c1c2057e8f7a3e5b7e
 {
   "results": [
     {
@@ -465,7 +522,7 @@ sha256:6e1526de14b7c1c853036cd500373d23
   ]
 }
 -- testrun/win32/go/inputs.sngl/pair/1 --
-sha256:ecc65c950ccf2104e6d0a0a22338b2fb
+sha256:3b8b4103d1fd90b07570188c29bf79a0
 {
   "results": [
     {
@@ -475,7 +532,7 @@ sha256:ecc65c950ccf2104e6d0a0a22338b2fb
   ]
 }
 -- testrun/win32/go/state.sngl/pair/1 --
-sha256:2b02f24b5f62b1b64156a88c8eb4de34
+sha256:a990ec5170969d90ccc8af562f2132ce
 {
   "results": [
     {

@@ -57,7 +57,7 @@ func (t *Translator) CompileHTTP(req *codegen.HTTPRequest) ([]*codegen.OutputFil
 		routeBody.WriteString(ErrorEventDecl)
 	}
 	writeHandler(&routeBody, req)
-	writeRouteParamTypes(&routeBody, req)
+	writeRouteParamTypes(gc.Ctx.Pkg, &routeBody, req)
 	if hasActions {
 		emitSessionStore(&routeBody, gc)
 	}
@@ -132,22 +132,22 @@ func main() {
 // Deduplicated by declaration: two routes may take the same params struct, and
 // two structs of one name are two declarations the checker has already
 // renamed apart.
-func writeRouteParamTypes(b *bytes.Buffer, req *codegen.HTTPRequest) {
+func writeRouteParamTypes(pkg *ir.Package, b *bytes.Buffer, req *codegen.HTTPRequest) {
 	seen := map[*ir.StructDef]bool{}
 	for _, r := range req.Routes {
 		pv := routeParamsVar(r)
 		if pv == nil {
 			continue
 		}
-		sd, _ := pv.Type.Decl.(*ir.StructDef)
+		sd, _ := pv.Type.Decl.In(req.Pkg).(*ir.StructDef)
 		if sd == nil || seen[sd] {
 			continue
 		}
 		seen[sd] = true
-		fmt.Fprintf(b, "// %s is what route %q takes from the request.\n", IRTypeToGo(pv.Type), r.Path)
-		fmt.Fprintf(b, "type %s struct {\n", IRTypeToGo(pv.Type))
+		fmt.Fprintf(b, "// %s is what route %q takes from the request.\n", IRTypeToGo(pkg, pv.Type), r.Path)
+		fmt.Fprintf(b, "type %s struct {\n", IRTypeToGo(pkg, pv.Type))
 		for _, f := range sd.Fields {
-			fmt.Fprintf(b, "\t%s %s\n", ExportName(f.Name), IRTypeToGo(f.Type))
+			fmt.Fprintf(b, "\t%s %s\n", ExportName(f.Name), IRTypeToGo(pkg, f.Type))
 		}
 		fmt.Fprintln(b, "}")
 		fmt.Fprintln(b)
@@ -254,10 +254,10 @@ func writeRouteHandler(b *bytes.Buffer, req *codegen.HTTPRequest, r codegen.HTTP
 		return
 	}
 
-	loc := newRouteLocals(r)
+	loc := newRouteLocals(req.Pkg, r)
 	gc := newRouteGC(req, r, shared, loc)
 
-	emitState(b, r)
+	emitState(gc.Ctx.Pkg, b, r)
 	writeRouteFuncs(b, req, r, shared, loc)
 	renderFn := emitRenderRoute(b, req, r, gc, loc)
 
@@ -339,10 +339,18 @@ type routeLocals struct {
 	session, state, build string
 }
 
-func newRouteLocals(r codegen.HTTPRoute) routeLocals {
+func newRouteLocals(pkg *ir.Package, r codegen.HTTPRoute) routeLocals {
 	var taken []string
 	if p := routeParamsVar(r); p != nil {
 		taken = append(taken, p.Name)
+	}
+	// A func of the program's is a method of the State, so its receiver is
+	// the state local and stands in one scope with its parameters:
+	// `func (s *State) Shout(s string)` declared s twice.
+	for _, fn := range routeEmittableFuncs(pkg) {
+		for _, p := range fn.Params {
+			taken = append(taken, p.Name)
+		}
 	}
 	reg := names.New(taken...)
 	return routeLocals{
@@ -371,8 +379,8 @@ func writeRouteParamBindings(b *bytes.Buffer, r codegen.HTTPRoute, gc *GoIRConte
 	if pv == nil {
 		return
 	}
-	fmt.Fprintf(b, "\tvar %s %s\n", pv.Name, IRTypeToGo(pv.Type))
-	sd, _ := pv.Type.Decl.(*ir.StructDef)
+	fmt.Fprintf(b, "\tvar %s %s\n", pv.Name, IRTypeToGo(gc.Ctx.Pkg, pv.Type))
+	sd, _ := pv.Type.Decl.In(gc.Ctx.Pkg).(*ir.StructDef)
 	for _, name := range r.Params {
 		field := routeParamField(sd, name)
 		if field == nil {
@@ -380,7 +388,7 @@ func writeRouteParamBindings(b *bytes.Buffer, r codegen.HTTPRoute, gc *GoIRConte
 		}
 		read := fmt.Sprintf("%s.PathValue(%q)", loc.request, name)
 		lhs := pv.Name + "." + ExportName(name)
-		switch IRTypeToGo(field.Type) {
+		switch IRTypeToGo(gc.Ctx.Pkg, field.Type) {
 		case "string":
 			fmt.Fprintf(b, "\t%s = %s\n", lhs, read)
 		case "int":
@@ -454,13 +462,13 @@ func routePathExpr(r codegen.HTTPRoute, gc *GoIRContext) string {
 // field the struct typed as a number has to be spelled back the way the path
 // spelled it. Empty where the struct has no such field.
 func routeParamString(pv *ir.Param, name string, gc *GoIRContext) string {
-	sd, _ := pv.Type.Decl.(*ir.StructDef)
+	sd, _ := pv.Type.Decl.In(gc.Ctx.Pkg).(*ir.StructDef)
 	field := routeParamField(sd, name)
 	if field == nil {
 		return ""
 	}
 	read := pv.Name + "." + ExportName(name)
-	switch IRTypeToGo(field.Type) {
+	switch IRTypeToGo(gc.Ctx.Pkg, field.Type) {
 	case "string":
 		return read
 	case "int":

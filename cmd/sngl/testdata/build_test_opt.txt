@@ -14,23 +14,21 @@ component main node {
     text(value="hi")
 }
 
-window {
+app {
     main
 }
 -- bt.sngl --
 import . "sngl:ui"
 
-output { go { bubbletea } }
-
 component main node {
     text(value="hi")
 }
 
-window {
+app {
     main
 }
 -- testrun/build/bubbletea/go/bt.sngl/1 --
-sha256:bac0335ed2df5b84d962d0db50addfe1
+sha256:14e9234959d065d7f2f22fbdd9345044
 {
   "stdout": "tapp"
 }

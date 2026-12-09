@@ -6,15 +6,12 @@ emitted for it, every node naming it is a call, and the import it names is
 added where no star import of its package already reaches it.
 
 deny out/kotlin/android/MainScreen.kt `fun Selectable\(` -- a native component is the host's, never a declaration of the program's
+
+targets android
+
 -- app.sngl --
 import ui "sngl:ui"
 import kt "sngl:language/kotlin"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 // Text inside it can be selected and copied.
 #[kt.native("SelectionContainer", "androidx.compose.foundation.text.selection.SelectionContainer")]
@@ -22,7 +19,7 @@ component Selectable(
     content ...component ui.node,
 ) ui.node
 
-ui.window(title="Native") {
+ui.app(title="Native") {
     Selectable {
         ui.text(value="copy me")
     }

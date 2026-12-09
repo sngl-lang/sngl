@@ -32,8 +32,9 @@ func lowerTernary(pkg *ir.Package, _ Features, _ Options) error {
 		return nil
 	}
 	pkg.NoTernary = true
-	st := &ternState{}
+	st := &ternState{pkg: pkg}
 	walkPackage(pkg, walkFuncs{
+		decl:  func() { st.counter = 0 },
 		stmts: func(stmts []ir.Stmt) []ir.Stmt { return st.transformBlock(stmts) },
 		// An initializer or a default has no statement list to hoist into,
 		// so a ternary there becomes a func literal called in place
@@ -62,6 +63,9 @@ func lowerTernary(pkg *ir.Package, _ Features, _ Options) error {
 }
 
 type ternState struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	counter int
 	// prefix names the temps, "__lt" where it is empty.
 	prefix string
@@ -82,8 +86,8 @@ func (st *ternState) freshName() string {
 // already run on (ir.Package.NoTernary). Its temps are named from prefix,
 // apart from the ones NoTernary named, which an argument spliced into one of
 // the functions may read.
-func ImmediateTernaries(e ir.Expr, prefix string) ir.Expr {
-	return (&ternState{prefix: prefix}).immediateTernaries(e)
+func ImmediateTernaries(pkg *ir.Package, e ir.Expr, prefix string) ir.Expr {
+	return (&ternState{pkg: pkg, prefix: prefix}).immediateTernaries(e)
 }
 
 func (st *ternState) transformBlock(block []ir.Stmt) []ir.Stmt {
@@ -291,8 +295,8 @@ func (st *ternState) transformExpr(e ir.Expr) ([]ir.Stmt, ir.Expr) {
 				}
 			}
 		}
-		if x.Func != nil {
-			x.Func.Block = st.transformBlock(x.Func.Block)
+		if x.Func.In(st.pkg) != nil {
+			x.Func.In(st.pkg).Block = st.transformBlock(x.Func.In(st.pkg).Block)
 		}
 		return pre, x
 	case *ir.Lambda:
@@ -336,7 +340,7 @@ func (st *ternState) liftTernary(t *ir.Ternary) ([]ir.Stmt, ir.Expr) {
 		Sym:  tmpSym,
 	}
 	tmpIdent := func() *ir.Ident {
-		return &ir.Ident{Name: name, Type: t.Type, Sym: tmpSym, Synthesized: true}
+		return &ir.Ident{Name: name, Type: t.Type, Sym: ir.SymRef(tmpSym), Synthesized: true}
 	}
 	tmpRef := tmpIdent()
 
@@ -374,7 +378,7 @@ func (st *ternState) liftMatch(m *ir.MatchExpr) ([]ir.Stmt, ir.Expr) {
 	}
 	name := st.freshName()
 	sym := &ir.Var{Name: name, Type: m.Type, Synthesized: true}
-	ref := func() *ir.Ident { return &ir.Ident{Name: name, Type: m.Type, Sym: sym, Synthesized: true} }
+	ref := func() *ir.Ident { return &ir.Ident{Name: name, Type: m.Type, Sym: ir.SymRef(sym), Synthesized: true} }
 	stmt := &ir.Match{Subject: m.Subject, Exhaustive: m.Exhaustive, FromValue: true}
 	if m.AST != nil {
 		stmt.AST = &ast.MatchStmt{Pos: m.AST.Pos}

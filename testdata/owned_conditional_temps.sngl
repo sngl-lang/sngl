@@ -148,6 +148,6 @@ func testReleasedWhenALaterTempRaises(t test.Test, c later) {
     t.assert(closed == [9])
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     later
 }

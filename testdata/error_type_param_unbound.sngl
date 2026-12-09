@@ -44,6 +44,6 @@ component C node {
     text(value="{n}")
 }
 
-window {
+app {
     C
 }

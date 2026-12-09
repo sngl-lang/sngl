@@ -1,0 +1,14 @@
+// A compile-time context has no run-time value to set: it folds at build time,
+// so t.setContext cannot name one.
+import ui "sngl:ui"
+import . "sngl:test"
+
+component const theme = "light"
+
+func testSet(t Test) {
+    t.setContext(theme, "dark") // ERROR(check) "compile-time context"
+}
+
+ui.app {
+    ui.text(value="a")
+}

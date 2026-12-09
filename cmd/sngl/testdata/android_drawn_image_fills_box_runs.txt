@@ -53,12 +53,6 @@ func testExact(t test.Test, c exact) {
 func testSmall(t test.Test, c small) {
     t.snapshot("small")
 }
-
-output {
-    kotlin {
-        android
-    }
-}
 -- testrun/android/kotlin/app.sngl/exact/1 --
 sha256:0e7c02ef88f89c154817d0e1cb2700a7
 {

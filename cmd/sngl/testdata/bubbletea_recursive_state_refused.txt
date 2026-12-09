@@ -52,7 +52,7 @@ component frame(n int) node {
     }
 }
 
-window {
+app {
     var depth = 2
 
     frame(n=depth)
@@ -75,7 +75,7 @@ component frame(n int) node {
     }
 }
 
-window {
+app {
     var depth = 2
 
     frame(n=depth)
@@ -100,7 +100,7 @@ component frame(n int) node {
     }
 }
 
-window {
+app {
     var depth = 2
 
     frame(n=depth)
@@ -123,7 +123,7 @@ component tower(n int) node {
     }
 }
 
-window {
+app {
     var depth = 2
 
     tower(n=depth)
@@ -145,7 +145,7 @@ component tower(n int, content list[component node]) node {
     }
 }
 
-window {
+app {
     var depth = 2
 
     tower(n=depth) {

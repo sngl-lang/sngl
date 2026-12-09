@@ -39,7 +39,7 @@ func testShown(t test.Test, c row) {
     t.snapshot("shown")
 }
 
-ui.window {
+ui.app {
     row
 }
 -- shown.sngl --
@@ -59,11 +59,11 @@ func testShown(t test.Test, c row) {
     t.snapshot("shown")
 }
 
-ui.window {
+ui.app {
     row
 }
 -- testrun/bubbletea/go/app.sngl/row/1 --
-sha256:ab4641c4e8f7113e83ab4e48623e0a33
+sha256:0009ce28ea319eafb00ce325828200eb
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:ab4641c4e8f7113e83ab4e48623e0a33
   }
 }
 -- testrun/bubbletea/go/shown.sngl/row/1 --
-sha256:ccd8145e6a61ab19013f7f246fbb5f0c
+sha256:9e9e01ec471ca0ab32175522e974f587
 {
   "results": [
     {

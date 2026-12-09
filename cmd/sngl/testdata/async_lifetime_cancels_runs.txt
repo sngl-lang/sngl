@@ -17,16 +17,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html answered.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go answered.sngl
+sngl test --platform=bubbletea answered.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go answered.sngl
+sngl test --platform=fyne answered.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go answered.sngl
+sngl test --platform=gtk4 answered.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin answered.sngl
+sngl test --platform=android answered.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none ended.sngl
@@ -38,28 +38,28 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html inflight.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go ended.sngl
+sngl test --platform=bubbletea ended.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go inflight.sngl
+sngl test --platform=bubbletea inflight.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go ended.sngl
+sngl test --platform=fyne ended.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go inflight.sngl
+sngl test --platform=fyne inflight.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go ended.sngl
+sngl test --platform=gtk4 ended.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go inflight.sngl
+sngl test --platform=gtk4 inflight.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin ended.sngl
+sngl test --platform=android ended.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin inflight.sngl
+sngl test --platform=android inflight.sngl
 stdout '2 tests, 0 failures'
 
 -- ended.sngl --
@@ -95,7 +95,7 @@ func testAnEndedLifetimeAsksNothing(t test.Test, c ended) {
     t.assert(c.before && c.kind == "cancelled" && !async.forever.ended())
 }
 
-ui.window {
+ui.app {
     ended()
 }
 -- answered.sngl --
@@ -135,7 +135,7 @@ func testAnEndedLifetimeAsksNoAnswer(t test.Test, c ended) {
     t.assert(c.before && c.kind == "cancelled" && !async.forever.ended())
 }
 
-ui.window {
+ui.app {
     ended()
 }
 -- inflight.sngl --
@@ -205,7 +205,7 @@ func testARekeyCancelsTheOldRequest(t test.Test, c keyed) {
     t.assert(c.kinds.contains("a:cancelled") && c.kinds.contains("b:ok"))
 }
 
-ui.window {
+ui.app {
     manual()
 }
 -- testrun/android/kotlin/answered.sngl/ended/1 --
@@ -249,7 +249,7 @@ sha256:fbac530db0bd6bc5b9cf9cb20088aa95
   ]
 }
 -- testrun/bubbletea/go/answered.sngl/ended/1 --
-sha256:d02eccd698326ecdf25508d34e8185aa
+sha256:bcacea8fa7d9a1c21c904cb460813a54
 {
   "results": [
     {
@@ -259,7 +259,7 @@ sha256:d02eccd698326ecdf25508d34e8185aa
   ]
 }
 -- testrun/bubbletea/go/ended.sngl/ended/1 --
-sha256:6edfeb7dc35fdacb156c973c086ac04e
+sha256:6444335b90ddf8683c5d272613d84f29
 {
   "results": [
     {
@@ -329,7 +329,7 @@ sha256:17e5b5f10c03769a03f182f7590a0618
   ]
 }
 -- testrun/gtk4/go/answered.sngl/ended/1 --
-sha256:ad254cb660db28602572a7e48d6baf5d
+sha256:d1c880bcb90f50fac3d0211abcf440cb
 {
   "results": [
     {
@@ -339,7 +339,7 @@ sha256:ad254cb660db28602572a7e48d6baf5d
   ]
 }
 -- testrun/gtk4/go/ended.sngl/ended/1 --
-sha256:cb178a4f327c6706e2a4a24b4eeab77e
+sha256:c6d7eb78b4211588af620fc2cf32286d
 {
   "results": [
     {
@@ -349,7 +349,7 @@ sha256:cb178a4f327c6706e2a4a24b4eeab77e
   ]
 }
 -- testrun/gtk4/go/inflight.sngl/keyed/1 --
-sha256:26979e2a4bd09e0faff526d1a6be656b
+sha256:9400a78ee3c195c19cf79f03898555bd
 {
   "results": [
     {
@@ -359,7 +359,7 @@ sha256:26979e2a4bd09e0faff526d1a6be656b
   ]
 }
 -- testrun/gtk4/go/inflight.sngl/manual/1 --
-sha256:4d3f82698ddea5cee4e9246a32b9d124
+sha256:b84e2cf173f79f977562b9f41e2bfc15
 {
   "results": [
     {

@@ -10,37 +10,25 @@
 # for IR the checker did not see; a program never reaches it now.
 
 ! sngl check selfconst.sngl
-stderr 'selfconst.sngl:9:15: a cycle: a reads a; it needs its own value first, so it has none'
+stderr 'selfconst.sngl:3:15: a cycle: a reads a; it needs its own value first, so it has none'
 
 ! sngl check cycle.sngl
-stderr 'cycle.sngl:9:15: a cycle: a reads b, b reads a; each needs the next one''s value first, so none has one'
+stderr 'cycle.sngl:3:15: a cycle: a reads b, b reads a; each needs the next one''s value first, so none has one'
 
 -- selfconst.sngl --
 import . "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
 const a int = a
 
-window #home(title="t") {
+app(title="t") {
     text(value="{a}")
 }
 -- cycle.sngl --
 import . "sngl:ui"
 
-output {
-    none {
-        html
-    }
-}
-
 const a int = b
 const b int = a
 
-window #home(title="t") {
+app(title="t") {
     text(value="{a}")
 }

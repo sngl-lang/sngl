@@ -20,7 +20,7 @@ import time "sngl:time"
 
 var at = ""
 
-ui.window {
+ui.app {
     ui.button(text=at, @click {
         at = string(time.now() == time.now())
     })
@@ -32,7 +32,7 @@ import time "sngl:time"
 var a time.datetime = "2024-01-15T10:30:00+05:00"
 var b time.datetime = "2024-01-15T10:31:00+05:00"
 
-ui.window {
+ui.app {
     ui.text(value=string(int(time.between(a, b) / 1s)))
 }
 `},
@@ -48,7 +48,7 @@ struct Get {
 
 var title = "-"
 
-ui.window {
+ui.app {
     ui.button(text=title, @click {
         match var b = grpc.call[Get, Get](server="localhost:50051", method="/shop.Shop/Get", request={id=1}) {
             ok { title = "{b.id}" }

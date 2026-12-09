@@ -16,7 +16,7 @@ import ui "sngl:ui"
 import x "run:x"
 import "./pc"
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=x.line)
 }
 -- pc/pc.sngl --

@@ -96,13 +96,13 @@ component main node {
 	}
 }
 
-// Target-conditional elimination -- `PLATFORM == html.platform` keeping one
+// Target-conditional elimination -- `host == html.platform` keeping one
 // branch and dropping the other -- is in cmd/sngl/testdata/target_identity.txt.
 // It needs registered platforms for a target's identity const to exist, and
 // this harness registers none.
 
 // A const-true condition keeps its body. The platform-gated form of this --
-// `PLATFORM == html.platform` -- is in cmd/sngl/testdata/target_identity.txt
+// `host == html.platform` -- is in cmd/sngl/testdata/target_identity.txt
 // instead: this harness registers no platforms, so no target's identity const
 // exists here to compare against.
 func TestOptimize_IfConstTrue(t *testing.T) {
@@ -306,7 +306,7 @@ component main node {
 				if !ok {
 					t.Fatalf("left value is %T, want *ir.StructLit", val)
 				}
-				if inner.Def == nil {
+				if inner.Def.In(pkg) == nil {
 					t.Error("nested struct in an option field lost its Def after folding")
 				}
 			}

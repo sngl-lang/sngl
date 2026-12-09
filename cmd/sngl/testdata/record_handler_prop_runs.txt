@@ -10,27 +10,30 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok   2 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 import "sngl:test"
 
@@ -47,7 +50,7 @@ component picker(items ...component ui.menuItem) ui.node {
     }
 }
 
-component app root {
+component app ui.surface {
     var language = "en"
 
     ui.window(title="Languages") {
@@ -61,8 +64,6 @@ component app root {
     }
 }
 
-app()
-
 func testPickingAnEntryUpdatesTheSummary(t test.Test, c app) {
     t.assert(c.p.summary.value == "[en] fr de")
     c.p.pick[1].click()
@@ -75,6 +76,18 @@ func testAnEntryOfTheUpdatedListUpdatesItAgain(t test.Test, c app) {
     c.p.pick[2].click()
     t.assert(c.language == "de")
     t.assert(c.p.summary.value == "en fr [de]")
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {}
+    }
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
 sha256:23699e93b5c7986a8424d8c27cc81c1d
@@ -91,7 +104,7 @@ sha256:23699e93b5c7986a8424d8c27cc81c1d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:a8cd6e0aaffb693cc7969839b022348d
+sha256:d7cbde421afacf9b1bc2094d5110b517
 {
   "results": [
     {
@@ -105,7 +118,7 @@ sha256:a8cd6e0aaffb693cc7969839b022348d
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:b55372a24364c0d389f31471229c2de1
+sha256:41feb0c79311c67d719eadf75c43e25f
 {
   "results": [
     {
@@ -119,7 +132,7 @@ sha256:b55372a24364c0d389f31471229c2de1
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:d92d28c17c68c539fe22182d077f2db6
+sha256:90c82b222cb3f91b9aaa25cd972eae2a
 {
   "results": [
     {
@@ -133,7 +146,7 @@ sha256:d92d28c17c68c539fe22182d077f2db6
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:27f58770ebe4b7bd2f687ae8aa4ffc34
+sha256:970e8bae3d43fb753c321c23700b85e7
 {
   "results": [
     {
@@ -161,7 +174,7 @@ sha256:c6eabc72c6301d0a8c29eab8182f6efc
   ]
 }
 -- testrun/win32/c/app.sngl/app/1 --
-sha256:0a62755883ea1dd232c822605a668338
+sha256:d50ca85840ba566c2376a7d36aa3e85a
 {
   "results": [
     {
@@ -175,7 +188,7 @@ sha256:0a62755883ea1dd232c822605a668338
   ]
 }
 -- testrun/win32/go/app.sngl/app/1 --
-sha256:0a2a4bdcdbb9c774080611353b1a7b74
+sha256:8f90586e8090862928d079e3c5fde3f2
 {
   "results": [
     {

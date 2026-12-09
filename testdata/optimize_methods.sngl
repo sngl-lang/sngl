@@ -61,5 +61,5 @@ func testFoldedMethods(t Test, c methodfold) {
     t.assert(c.is == 3)
 }
 
-window {
+app {
 }

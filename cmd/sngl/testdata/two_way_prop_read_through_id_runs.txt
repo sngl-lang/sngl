@@ -14,11 +14,11 @@ stdout 'ok +3 tests, 0 failures'
 stdout 'not ok +3 tests, 1 failures'
 sngl test --platform=bubbletea --language=go app.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +3 tests, 0 failures'
 
 -- app.sngl --
@@ -88,7 +88,7 @@ func testAHandlerReadsTheValueReported(t test.Test, c fields) {
     t.assert(c.handled.value == "true bee")
 }
 -- testrun/android/kotlin/app.sngl/fields/1 --
-sha256:6c30135375fbaf7afb249a3b4b6cda2c
+sha256:f3ef180e64c405aa8722e0fb3c841b03
 {
   "results": [
     {
@@ -112,7 +112,7 @@ sha256:15c92c48dba726bfa3c1945b32ca0a01
   ]
 }
 -- testrun/bubbletea/go/app.sngl/fields/1 --
-sha256:b91a4ff9321b1f5b0101ac498a385fa4
+sha256:bb20c45df2de88ff20495d6b7ee77448
 {
   "results": [
     {
@@ -126,7 +126,7 @@ sha256:b91a4ff9321b1f5b0101ac498a385fa4
   ]
 }
 -- testrun/bubbletea/go/app.sngl/groups/1 --
-sha256:7d7a5e3f24a7d19f29d1829158992232
+sha256:b0ae0c5e59157cb3d1e1fac5e67545be
 {
   "results": [
     {
@@ -136,7 +136,7 @@ sha256:7d7a5e3f24a7d19f29d1829158992232
   ]
 }
 -- testrun/fyne/go/app.sngl/fields/1 --
-sha256:0027ac603467f7548691b8bdbdb25e4a
+sha256:f3a800ca8d0a35130cfabaf62898141c
 {
   "results": [
     {
@@ -150,7 +150,7 @@ sha256:0027ac603467f7548691b8bdbdb25e4a
   ]
 }
 -- testrun/fyne/go/app.sngl/groups/1 --
-sha256:f3661fb4281fe159d72376f588204f35
+sha256:26de790fa5f7f1232f3f09dc5f899c7c
 {
   "results": [
     {
@@ -160,7 +160,7 @@ sha256:f3661fb4281fe159d72376f588204f35
   ]
 }
 -- testrun/gtk4/go/app.sngl/fields/1 --
-sha256:eb3b6b4072a2c53b4be3ae348b39ad59
+sha256:a92a1ec7e63d8a8ee4dff851c7b0ae42
 {
   "results": [
     {
@@ -174,7 +174,7 @@ sha256:eb3b6b4072a2c53b4be3ae348b39ad59
   ]
 }
 -- testrun/gtk4/go/app.sngl/groups/1 --
-sha256:acc5fdea4c5ac62fffc2c575c08a5200
+sha256:a24d3c42e9e535afeb19cd15df40488a
 {
   "results": [
     {

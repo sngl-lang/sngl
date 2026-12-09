@@ -53,6 +53,6 @@ func testRecursiveGcdBlockForm(t Test, c main) {
     t.assert(c.gcd(10946, 6765) == 1)
 }
 
-window {
+app {
     main
 }

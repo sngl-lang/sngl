@@ -162,7 +162,7 @@ func (t *htmlTranslator) styleWriteStmts(node, style ir.Expr) []ir.Stmt {
 		return []ir.Stmt{&ir.Assign{
 			Target: &ir.Select{Operand: decl, Field: "cssText", Type: ir.TypString},
 			Op:     ast.AssignSet,
-			Value:  &ir.Call{Type: ir.TypString, Func: &ir.Func{Name: cssTextHelper}, Args: []ir.CallArg{{Value: style}}},
+			Value:  &ir.Call{Type: ir.TypString, Func: ir.RefTo(&ir.Func{Name: cssTextHelper}), Args: []ir.CallArg{{Value: style}}},
 		}}
 	}
 	var out []ir.Stmt
@@ -170,7 +170,7 @@ func (t *htmlTranslator) styleWriteStmts(node, style ir.Expr) []ir.Stmt {
 		out = append(out, &ir.CallStmt{Call: &ir.Call{
 			Type:     ir.TypVoid,
 			Receiver: node,
-			Func:     &ir.Func{Name: "setAttribute"},
+			Func:     ir.RefTo(&ir.Func{Name: "setAttribute"}),
 			Args: []ir.CallArg{
 				{Value: &ir.Literal{Type: ir.TypString, Value: "style"}},
 				{Value: &ir.Literal{Type: ir.TypString, Value: css}},
@@ -183,7 +183,7 @@ func (t *htmlTranslator) styleWriteStmts(node, style ir.Expr) []ir.Stmt {
 			t.jc.Ctx.Helpers[setStylesHelper] = true
 			out = append(out, &ir.CallStmt{Call: &ir.Call{
 				Type: ir.TypVoid,
-				Func: &ir.Func{Name: setStylesHelper},
+				Func: ir.RefTo(&ir.Func{Name: setStylesHelper}),
 				Args: []ir.CallArg{{Value: decl}, {Value: w.group(style)}},
 			}})
 			continue
@@ -192,7 +192,7 @@ func (t *htmlTranslator) styleWriteStmts(node, style ir.Expr) []ir.Stmt {
 		out = append(out, &ir.CallStmt{Call: &ir.Call{
 			Type:     ir.TypVoid,
 			Receiver: decl,
-			Func:     &ir.Func{Name: "setProperty"},
+			Func:     ir.RefTo(&ir.Func{Name: "setProperty"}),
 			Args: []ir.CallArg{
 				{Value: &ir.Literal{Type: ir.TypString, Value: d.property}},
 				{Value: d.value},

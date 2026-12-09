@@ -7,14 +7,14 @@
 # one it stops goes nowhere, and the test's stop is told. Before, the window
 # heard only the keys nothing focused took, and only by name.
 
-sngl test --platform=android --language=kotlin keys.sngl
+sngl test --platform=android keys.sngl
 stdout 'ok   5 tests, 0 failures'
 
 -- keys.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var heard = ""
     var text = ""
     var pressed = 0
@@ -42,8 +42,6 @@ component app root {
         }
     }
 }
-
-app()
 
 func testAKeyIsHeardAndGoesOn(t test.Test, c app) {
     var stopped = false
@@ -92,7 +90,7 @@ func testAStoppedTabMovesNoFocus(t test.Test, c app) {
     t.assert(c.heard == "[editing+Tab][editing+a]")
 }
 -- testrun/android/kotlin/keys.sngl/app/1 --
-sha256:903dafaa1f0a8d39dae2f79c232affab
+sha256:dcb1fc0234695e32bbd2f2c90e2312ef
 {
   "results": [
     {

@@ -78,7 +78,7 @@ func lowerHandleParams(pkg *ir.Package, _ Features, _ Options) error {
 			return &ir.If{Cond: &ir.Literal{Type: ir.TypBool, Value: "true"}, Body: body}, nil
 		case *ir.Call:
 			if st.err == nil && st.handsHandle(x) {
-				st.err = fmt.Errorf("%s: `%s` writes a prop of the node it is handed, so it is inlined where it is called and has no value to give", handleCallPos(x), x.Func.Name)
+				st.err = fmt.Errorf("%s: `%s` writes a prop of the node it is handed, so it is inlined where it is called and has no value to give", handleCallPos(x), x.Func.In(pkg).Name)
 			}
 		}
 		return n, nil
@@ -134,7 +134,7 @@ func (st *handleParams) written(fn *ir.Func) map[*ir.Param]bool {
 		if !ok {
 			return
 		}
-		if p, ok := id.Sym.(*ir.Param); ok {
+		if p, ok := id.Sym.In(st.pkg).(*ir.Param); ok {
 			if out == nil {
 				out = map[*ir.Param]bool{}
 			}
@@ -156,8 +156,8 @@ func (st *handleParams) written(fn *ir.Func) map[*ir.Param]bool {
 
 // bindings is each of fn's parameters paired with what call hands it: the
 // receiver, when the call is made through one, to the first.
-func bindings(call *ir.Call) ([]*ir.Param, []ir.Expr) {
-	fn := call.Func
+func bindings(pkg *ir.Package, call *ir.Call) ([]*ir.Param, []ir.Expr) {
+	fn := call.Func.In(pkg)
 	args := make([]ir.Expr, 0, len(fn.Params))
 	if call.Receiver != nil {
 		args = append(args, call.Receiver)
@@ -174,14 +174,14 @@ func bindings(call *ir.Call) ([]*ir.Param, []ir.Expr) {
 // handsHandle reports whether call hands a node's handle to a parameter its
 // callee writes a prop through.
 func (st *handleParams) handsHandle(call *ir.Call) bool {
-	if call == nil || call.Func == nil || len(call.Func.Block) == 0 || call.Func.Intrinsic != "" || call.Func.Foreign.Name != "" {
+	if call == nil || call.Func.In(st.pkg) == nil || len(call.Func.In(st.pkg).Block) == 0 || call.Func.In(st.pkg).Intrinsic != "" || call.Func.In(st.pkg).Foreign.Name != "" {
 		return false
 	}
-	written := st.written(call.Func)
+	written := st.written(call.Func.In(st.pkg))
 	if len(written) == 0 {
 		return false
 	}
-	params, args := bindings(call)
+	params, args := bindings(st.pkg, call)
 	for i, p := range params {
 		if written[p] && st.handleOf(args[i]) != nil {
 			return true
@@ -198,7 +198,7 @@ func (st *handleParams) handleOf(e ir.Expr) *ir.NodeInst {
 	if !ok {
 		return nil
 	}
-	h, ok := id.Sym.(*ir.Var)
+	h, ok := id.Sym.In(st.pkg).(*ir.Var)
 	if !ok || !h.NodeHandle {
 		return nil
 	}
@@ -212,10 +212,10 @@ func (st *handleParams) testHandle(sel *ir.Select) *ir.NodeInst {
 	if !ok || sel.Ref == ir.RefNone {
 		return nil
 	}
-	if p, ok := id.Sym.(*ir.Param); !ok || !st.tests[p] {
+	if p, ok := id.Sym.In(st.pkg).(*ir.Param); !ok || !st.tests[p] {
 		return nil
 	}
-	comp := componentOf(id)
+	comp := componentOf(st.pkg, id)
 	if comp == nil {
 		return nil
 	}
@@ -229,16 +229,16 @@ func (st *handleParams) testHandle(sel *ir.Select) *ir.NodeInst {
 // boundThrough is target, a var a node's call site binds a prop to, as the
 // code handing the node reaches it: through the test's instance where arg
 // is a test's reach of the node.
-func boundThrough(target, arg ir.Expr) ir.Expr {
+func boundThrough(pkg *ir.Package, target, arg ir.Expr) ir.Expr {
 	sel, ok := arg.(*ir.Select)
 	if !ok {
 		return ir.CloneExprSharingDecls(target)
 	}
-	comp := componentOf(sel.Operand)
+	comp := componentOf(pkg, sel.Operand)
 	if comp == nil {
 		return ir.CloneExprSharingDecls(target)
 	}
-	if out := rebaseOnInstance(ir.CloneExprSharingDecls(target), comp, sel.Operand); out != nil {
+	if out := rebaseOnInstance(pkg, ir.CloneExprSharingDecls(target), comp, sel.Operand); out != nil {
 		return out
 	}
 	return ir.CloneExprSharingDecls(target)
@@ -252,7 +252,7 @@ func (st *handleParams) inline(call *ir.Call) ([]ir.Stmt, bool, error) {
 	if !st.handsHandle(call) {
 		return nil, false, nil
 	}
-	fn := call.Func
+	fn := call.Func.In(st.pkg)
 	var returns bool
 	_ = ir.WalkStmts(fn.Block, func(s ir.Stmt) error {
 		if _, ok := s.(*ir.Return); ok {
@@ -263,7 +263,7 @@ func (st *handleParams) inline(call *ir.Call) ([]ir.Stmt, bool, error) {
 	if returns {
 		return nil, false, fmt.Errorf("%s: `%s` writes a prop of the node it is handed, so it is inlined where it is called, and cannot return from the middle", handleCallPos(call), fn.Name)
 	}
-	params, args := bindings(call)
+	params, args := bindings(st.pkg, call)
 	var out, post []ir.Stmt
 	subst := map[*ir.Param]func() ir.Expr{}
 	nodeOf := map[*ir.Param]*ir.NodeInst{}
@@ -279,7 +279,7 @@ func (st *handleParams) inline(call *ir.Call) ([]ir.Stmt, bool, error) {
 		tmp := &ir.Var{Name: "__arg" + strconv.Itoa(st.temps), Type: p.Type, Init: ir.CloneExprSharingDecls(arg), Synthesized: true}
 		st.temps++
 		out = append(out, &ir.LocalVar{Name: tmp.Name, Type: tmp.Type, Init: tmp.Init, Sym: tmp})
-		subst[p] = func() ir.Expr { return &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: tmp} }
+		subst[p] = func() ir.Expr { return &ir.Ident{Name: tmp.Name, Type: tmp.Type, Sym: ir.SymRef(tmp)} }
 		// The call this inlines would have released an allocation its
 		// parameter borrows after the statement; bound to a local, it is
 		// released after the body, which is the statement now.
@@ -299,12 +299,12 @@ func (st *handleParams) inline(call *ir.Call) ([]ir.Stmt, bool, error) {
 		if !ok {
 			return nil
 		}
-		p, ok := id.Sym.(*ir.Param)
+		p, ok := id.Sym.In(st.pkg).(*ir.Param)
 		if !ok || nodeOf[p] == nil {
 			return nil
 		}
 		if t := nodeOf[p].Binding(sel.Field); t != nil {
-			return boundThrough(t, argOf[p])
+			return boundThrough(st.pkg, t, argOf[p])
 		}
 		return nil
 	}
@@ -313,7 +313,7 @@ func (st *handleParams) inline(call *ir.Call) ([]ir.Stmt, bool, error) {
 			return t, ir.SkipDir
 		}
 		if id, ok := e.(*ir.Ident); ok {
-			if p, ok := id.Sym.(*ir.Param); ok && subst[p] != nil {
+			if p, ok := id.Sym.In(st.pkg).(*ir.Param); ok && subst[p] != nil {
 				return subst[p](), nil
 			}
 		}

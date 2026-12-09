@@ -27,16 +27,16 @@
 sngl test --platform=none app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '5 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '5 tests, 0 failures'
 
 sngl test --platform=android --opt testRunner=robolectric app.sngl
@@ -49,6 +49,8 @@ sngl test --platform=html static.sngl
 stdout '2 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:test"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
@@ -142,6 +144,12 @@ func testAPageNotShowingIsNotMounted(t Test, c site) {
     c.back.click()
     t.assert(c.mounts == 2)
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- static.sngl --
 import . "sngl:test"
 import nav "sngl:ui/nav"
@@ -210,7 +218,7 @@ sha256:525ca81fbce065d4d0f25813ada7ecb6
   ]
 }
 -- testrun/bubbletea/go/app.sngl/site/1 --
-sha256:d1fd2347ef9e52e30a73ec4bfa05e7e5
+sha256:f8e8f0121dab65ba6f49e672a43f2e82
 {
   "results": [
     {
@@ -262,7 +270,7 @@ sha256:e7eaccc7905c9d12560003b61732f3dd
   ]
 }
 -- testrun/gtk4/c/app.sngl/site/1 --
-sha256:2452a7082174aaeb08059eb257436612
+sha256:44f1f829d71f6663acac8f5df02695da
 {
   "results": [
     {
@@ -288,7 +296,7 @@ sha256:2452a7082174aaeb08059eb257436612
   ]
 }
 -- testrun/gtk4/go/app.sngl/site/1 --
-sha256:36ae7dc4bdaff57252459f89112c1cda
+sha256:bbae1df4a4378ca821bf994bb485eaf0
 {
   "results": [
     {

@@ -11,7 +11,7 @@ A function pointer C may be handed NULL for is an option of a pointer at the
 typedef `#[c.type]` names, handed `null`.
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="stdio.h", system=true)
 

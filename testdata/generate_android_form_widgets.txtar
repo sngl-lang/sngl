@@ -20,17 +20,13 @@ override, which is a cell of each select.
 deny out/kotlin/android/MainScreen.kt `value__inst1 = t\n[^\n]*\n\}\), (label|placeholder) =` -- `plain` is the field given no placeholder: it passes no placeholder argument at all, not an empty one
 deny out/kotlin/android/MainScreen.kt `"[^"]*" != ""` -- the override's placeholder test is a constant here and folds away; it does not reach the emitted lambda
 
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:time"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-window {
+app {
     var name = ""
     var fruit = ""
     var plain = ""
@@ -99,16 +95,22 @@ fun MainScreen() {
     var value__inst3 by remember { mutableStateOf<String?>(null) }
     var value__inst4 by remember { mutableStateOf<String?>(birthday) }
     var visible__inst0 by remember { mutableStateOf(true) }
+    var edited__inst0 by remember { mutableStateOf(false) }
+    var edited__inst1 by remember { mutableStateOf(false) }
     var open__inst0 by remember { mutableStateOf(false) }
 
 
     fun commit__inst0(v: String) {
         value__inst0 = v
+        edited__inst0 = false
+        __after_sngl_platform_android_commit__inst0()
     }
 
 
     fun commit__inst1(v: String) {
         value__inst1 = v
+        edited__inst1 = false
+        __after_sngl_platform_android_commit__inst1()
     }
 
 
@@ -124,6 +126,7 @@ fun MainScreen() {
         	var __held_value = listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana"))[at].value
         	value__inst2 = __held_value
         }
+        __after_sngl_platform_android_choose__inst0()
     }
 
     if (visible__inst0) {
@@ -140,17 +143,23 @@ fun MainScreen() {
 }).safeDrawingPadding(), onValueChange = { v ->
                 var t = v
                 value__inst0 = t
+                edited__inst0 = true
                 name = t
             }, onCommit = {
-                commit__inst0(value__inst0)
+                if (edited__inst0) {
+                	commit__inst0(value__inst0)
+                }
             }, onSubmit = {})
             SnglTextField(value = value__inst1, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }).safeDrawingPadding(), onValueChange = { v ->
                 var t = v
                 value__inst1 = t
+                edited__inst1 = true
             }, onCommit = {
-                commit__inst1(value__inst1)
+                if (edited__inst1) {
+                	commit__inst1(value__inst1)
+                }
             }, onSubmit = {})
             Box(modifier = Modifier.snglChooses({ v: String ->
     choose__inst0(v)
@@ -207,6 +216,18 @@ fun choiceLabel__string(options: List<Choice__record__string>, value: String): S
     	}
     }
     return ""
+}
+
+fun __after_sngl_platform_android_commit__inst0() {
+    return
+}
+
+fun __after_sngl_platform_android_commit__inst1() {
+    return
+}
+
+fun __after_sngl_platform_android_choose__inst0() {
+    return
 }
 -- out/kotlin/android/SnglAutofocus.kt --
 package test.sngl.app
@@ -449,4 +470,4 @@ private class SnglCommitOnBlurNode(var commit: SnglCommit) : Modifier.Node(), Fo
     }
 }
 -- run/kotlin/android --
-pass sha256:17b06144c533535e82e38683a795a59b
+pass sha256:572d591a49f2261a857a81b784a9b2ed

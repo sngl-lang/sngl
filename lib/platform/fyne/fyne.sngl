@@ -9,7 +9,33 @@ import go "sngl:language/go"
 import async "sngl:async"
 import gen "sngl:x/gen"
 
-// The `fyne` node of a build directive: `output { go { fyne() } }`.
+// A Fyne application: the host that runs in a Go binary and shows the
+// program's windows.
+//
+//     go.main #desktop { fyne.app { ui.window(title="Hello") { … } } }
+#[gen.name("fyne")]
+component app(
+    // The process start, wrapped: `run` presents the windows and runs the
+    // loop.
+    @run(args list[string], run func()),
+    surfaces ...component ui.surface,
+) build.program {}
+
+// The generic root on fyne: a Go binary running this platform, showing one
+// window.
+component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
+    var visible = true
+    go.main(name=name, icon=icon, description=description, version=version) {
+        app {
+            ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+                content
+            }
+        }
+    }
+}
+
+// fyne's options and capabilities: the node a build of this platform reads
+// its options from, and the identity `host` is compared with.
 // fyne.Do queues onto the goroutine running the driver, which is the one that
 // owns every widget.
 #[gen.can(asyncPost, instanceState)]
@@ -94,7 +120,7 @@ component Toplevel(
     @closed(),
     @key(e ui.KeyPress, stop func()),
     content  ...component ui.node,
-) root
+) ui.surface
 
 // A window's way back, while it can go back: drawn nowhere where it is
 // written, among the window's content, it has the window show a back button
@@ -169,7 +195,20 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
         if searchable {
             ui.hbox(style={gap=4px}) {
                 if searching {
-                    ui.input(type=ui.InputType.search, placeholder=searchHint, :value=query, style={flex=1}, @change(v) { search(v) })
+                    Entry(
+                        text = query,
+                        placeholder = searchHint,
+                        style = {flex=1},
+                        @input(v) {
+                            if v != query {
+                                query = v
+                            }
+                        },
+                        @submit(v) {
+                            query = v
+                            search(v)
+                        },
+                    ) {}
                     ui.button(text="Close", @click { searching = false })
                 } else {
                     ui.spacer()
@@ -350,11 +389,13 @@ component Widget(
     @click(),
     @change(text string),
     @input(text string),
+    @submit(text string),
     @toggle(flag bool),
     @adjust(number int),
     @pick(date option[time.date]),
     // A slider's commit, of the value chosen.
     @slide(amount float),
+    @leave(),
 ) ui.node
 
 #[gen.renders(identity)]
@@ -443,7 +484,15 @@ const component Button(text string = "", focusable bool = true, style ui.Style =
     }
 }
 
-const component Entry(text string = "", placeholder string = "", style ui.Style = ui.Style{}, @input(text string), @change(text string)) ui.node {
+const component Entry(
+    text        string = "",
+    placeholder string = "",
+    style       ui.Style = ui.Style{},
+    @input(text string),
+    @change(text string),
+    @submit(text string),
+    @leave(),
+) ui.node {
     Widget(
         spec = Spec{
             new = Native{path="duckfam.us/sngl/pkg/go/fynelayout", name="NewEntry"},
@@ -454,7 +503,9 @@ const component Entry(text string = "", placeholder string = "", style ui.Style 
             ],
             handlers = [
                 Handler{on="input", field="OnChanged", signature="func(s string)"},
-                Handler{on="change", field="OnSubmitted", signature="func(s string)"},
+                Handler{on="change", field="OnCommit", signature="func(s string)"},
+                Handler{on="submit", field="OnSubmitted", signature="func(s string)"},
+                Handler{on="leave", field="OnFocusLost", signature="func()"},
             ],
         },
         text = text,
@@ -462,6 +513,8 @@ const component Entry(text string = "", placeholder string = "", style ui.Style 
         look = lookOf(style),
         @input { input() },
         @change { change() },
+        @submit { submit() },
+        @leave { leave() },
     ) {}
 }
 
@@ -472,6 +525,7 @@ const component MultiLineEntry(
     style       ui.Style = ui.Style{},
     @input(text string),
     @change(text string),
+    @leave(),
 ) ui.node {
     Widget(
         spec = Spec{
@@ -484,7 +538,8 @@ const component MultiLineEntry(
             ],
             handlers = [
                 Handler{on="input", field="OnChanged", signature="func(s string)"},
-                Handler{on="change", field="OnSubmitted", signature="func(s string)"},
+                Handler{on="change", field="OnCommit", signature="func(s string)"},
+                Handler{on="leave", field="OnFocusLost", signature="func()"},
             ],
         },
         text = text,
@@ -493,6 +548,7 @@ const component MultiLineEntry(
         look = lookOf(style),
         @input { input() },
         @change { change() },
+        @leave { leave() },
     ) {}
 }
 
@@ -1215,7 +1271,17 @@ func ui.select[T].change[platform](value) {
 
 // --- Text entry ---
 
-const component ui.input[platform](placeholder, value, style, @input, @change) {
+// Enter and the focus leaving commit only an edit made since the last commit,
+// and Enter then submits, as android's keyboard action does. SetText reports
+// the program's write as OnChanged, which the guard keeps from marking an
+// edit.
+const component ui.input[platform](placeholder, value, style, @input, @change, @submit) {
+    var edited = false
+    func commit(v string) {
+        value = v
+        edited = false
+        change(v)
+    }
     Entry(
         text = value,
         placeholder = placeholder,
@@ -1223,17 +1289,34 @@ const component ui.input[platform](placeholder, value, style, @input, @change) {
         @input(v) {
             if v != value {
                 value = v
+                edited = true
                 input(v)
             }
         },
-        @change(v) {
-            value = v
-            change(v)
+        @change(v) { commit(v) },
+        @submit(v) {
+            if edited {
+                commit(v)
+            }
+            submit()
+        },
+        @leave {
+            if edited {
+                commit(value)
+            }
         },
     ) {}
 }
 
+// The focus leaving commits only an edit made since the last commit; Enter is
+// a line of the text, as on android.
 const component ui.textarea[platform](placeholder, value, rows, style, @input, @change) {
+    var edited = false
+    func commit(v string) {
+        value = v
+        edited = false
+        change(v)
+    }
     MultiLineEntry(
         text = value,
         placeholder = placeholder,
@@ -1242,12 +1325,15 @@ const component ui.textarea[platform](placeholder, value, rows, style, @input, @
         @input(v) {
             if v != value {
                 value = v
+                edited = true
                 input(v)
             }
         },
-        @change(v) {
-            value = v
-            change(v)
+        @change(v) { commit(v) },
+        @leave {
+            if edited {
+                commit(value)
+            }
         },
     ) {}
 }

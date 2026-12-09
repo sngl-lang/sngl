@@ -152,8 +152,6 @@ func (s *stripper) stripPackage(pkg *Package) {
 	s.stripStmts(pkg.Body)
 	for _, o := range pkg.Outputs {
 		o.AST = nil
-		o.LangComp = nil
-		o.PlatComp = nil
 		if o.Options != nil {
 			s.stripExpr(o.Options)
 		}
@@ -263,7 +261,7 @@ func (s *stripper) stripStmt(st Stmt) {
 	switch st := st.(type) {
 	case *NodeInst:
 		st.AST = nil
-		st.Component = nil // cross-reference
+		st.Component = Ref[*Component]{} /*nil*/ // cross-reference
 		if st.Props == nil {
 			st.Props = []Arg{}
 		}
@@ -345,7 +343,7 @@ func (s *stripper) stripExpr(e Expr) {
 		e.Type = nil
 	case *Ident:
 		e.AST = nil
-		e.Sym = nil // cross-reference
+		e.Sym = Ref[Symbol]{} /*nil*/ // cross-reference
 		e.Type = nil
 	case *Binary:
 		e.AST = nil
@@ -374,8 +372,8 @@ func (s *stripper) stripExpr(e Expr) {
 		}
 	case *Call:
 		e.AST = nil
-		e.Func = nil     // cross-reference
-		e.Receiver = nil // resolution artifact
+		e.Func = Ref[*Func]{} /*nil*/ // cross-reference
+		e.Receiver = nil      // resolution artifact
 		e.Type = nil
 		for i := range e.Args {
 			s.stripExpr(e.Args[i].Value)
@@ -395,7 +393,7 @@ func (s *stripper) stripExpr(e Expr) {
 		s.stripExpr(e.Idx)
 	case *StructLit:
 		e.AST = nil
-		e.Def = nil // cross-reference
+		e.Def = Ref[*StructDef]{} /*nil*/ // cross-reference
 		e.Type = nil
 		for i := range e.Fields {
 			e.Fields[i].NamePos = ast.Pos{}

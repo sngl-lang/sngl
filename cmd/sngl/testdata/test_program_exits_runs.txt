@@ -11,16 +11,16 @@
 stdout 'not ok +2 tests, 1 failures'
 ! sngl test --platform=html app.sngl
 stdout 'not ok +2 tests, 1 failures'
-! sngl test --platform=bubbletea --language=go app.sngl
+! sngl test --platform=bubbletea app.sngl
 stdout 'not ok +2 tests, 1 failures'
 stdout 'the test program exited during TheProgramGoesAway'
-! sngl test --platform=fyne --language=go app.sngl
+! sngl test --platform=fyne app.sngl
 stdout 'not ok +2 tests, 1 failures'
 stdout 'the test program exited during TheProgramGoesAway'
-! sngl test --platform=gtk4 --language=go app.sngl
+! sngl test --platform=gtk4 app.sngl
 stdout 'not ok +2 tests, 1 failures'
 stdout 'the test program exited during TheProgramGoesAway'
-! sngl test --platform=android --language=kotlin app.sngl
+! sngl test --platform=android app.sngl
 stdout 'not ok +2 tests, 1 failures'
 
 -- app.sngl --
@@ -39,7 +39,7 @@ component page ui.node {
     ui.text(value="page")
 }
 
-ui.window {
+ui.app {
     page()
 }
 
@@ -67,7 +67,7 @@ sha256:ce3110a8872f116d8dcae4522859ef97
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:b6850702fc466883a5b148c6eb453fb8
+sha256:d5eb79a9537bdace2b129264e67763f2
 {
   "results": [
     {
@@ -105,7 +105,7 @@ sha256:4173c82d29e6698460de4735f4f6524b
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:35f9a7da8c763b5c0acfe7dfed302f2f
+sha256:29c0f0243686650ba985d0edcb8f83ca
 {
   "results": [
     {

@@ -9,13 +9,13 @@
 
 sngl test --platform=none clash.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c clash.sngl
+sngl test --target cgtk4 clash.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go clash.sngl
+sngl test --platform=gtk4 clash.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c clash.sngl
+sngl test --target cwin32 clash.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go clash.sngl
+sngl test --platform=win32 clash.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=fyne clash.sngl
 stdout 'ok +1 tests, 0 failures'
@@ -27,6 +27,9 @@ sngl test --platform=android --opt testRunner=robolectric clash.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- clash.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
@@ -61,11 +64,27 @@ func testClash(t test.Test, c main) {
     t.assert(c.shown.value == "x 700 true")
 }
 
-ui.window {
+ui.app {
     main
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            main
+        }
+    }
+}
 -- testrun/android/kotlin/clash.sngl/main/1 --
-sha256:ff24d541134c12f59be21345065f966f
+sha256:ed5900af1d1912102a71d659622a7826
 {
   "results": [
     {
@@ -75,7 +94,7 @@ sha256:ff24d541134c12f59be21345065f966f
   ]
 }
 -- testrun/bubbletea/go/clash.sngl/main/1 --
-sha256:fec2f1884d143383a319cbeba1204f4f
+sha256:94a741000e9cddbb4456c6dd59525e8d
 {
   "results": [
     {
@@ -85,7 +104,7 @@ sha256:fec2f1884d143383a319cbeba1204f4f
   ]
 }
 -- testrun/fyne/go/clash.sngl/main/1 --
-sha256:a066543084abc6370627dbd31bed5079
+sha256:ae08738ca234acd1c6e17ddf6e7eea20
 {
   "results": [
     {
@@ -95,7 +114,7 @@ sha256:a066543084abc6370627dbd31bed5079
   ]
 }
 -- testrun/gtk4/c/clash.sngl/main/1 --
-sha256:9f148d9b8b827272f9e40d10c07dd01d
+sha256:b1f6e1b45142d5255bb4900d6ca650f1
 {
   "results": [
     {
@@ -105,7 +124,7 @@ sha256:9f148d9b8b827272f9e40d10c07dd01d
   ]
 }
 -- testrun/gtk4/go/clash.sngl/main/1 --
-sha256:0b3f062a37c672816851381bc561509d
+sha256:762ee5bf3384a8091d8206915a7874c3
 {
   "results": [
     {
@@ -125,7 +144,7 @@ sha256:efe5dedb2b146e2e36e1adec8e3107b9
   ]
 }
 -- testrun/win32/c/clash.sngl/main/1 --
-sha256:8dfae45a5f62d2ff60ed8221f22edf8f
+sha256:36426120f8102c780b6a499f029cc114
 {
   "results": [
     {
@@ -135,7 +154,7 @@ sha256:8dfae45a5f62d2ff60ed8221f22edf8f
   ]
 }
 -- testrun/win32/go/clash.sngl/main/1 --
-sha256:39c5dea56fafee88dae6a74c48cf9ea8
+sha256:bca2bf023ed121c4f85b0681f041fbd9
 {
   "results": [
     {

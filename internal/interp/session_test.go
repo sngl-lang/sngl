@@ -135,7 +135,7 @@ func TestReloadRunsTheInitializerForANewVar(t *testing.T) {
 func TestInvokeRunsUnderTheProviderTheHandlerIsWrittenUnder(t *testing.T) {
 	s := sessionFor(t, `import . "sngl:ui"
 
-context #depth(1)
+component var depth = 1
 
 func show() => "d{depth}"
 

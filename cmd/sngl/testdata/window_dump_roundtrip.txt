@@ -34,15 +34,16 @@ import . "sngl:ui"
 
 var last = ""
 
-window #home(title="Hi", @error(e) {
-    last = e.message
-}) {
-    text(value="hi")
-    component favicon {
-        file(path="f.ico")
+component shell surface {
+    window #home(title="Hi", @error(e) {
+        last = e.message
+    }) {
+        text(value="hi")
+        component favicon {
+            file(path="f.ico")
+        }
     }
 }
-
 -- route.sngl --
 import . "sngl:ui"
 import nav "sngl:ui/nav"
@@ -51,7 +52,7 @@ struct PageParams {
     id string
 }
 
-window(title=pages.current.title) {
+app(title=pages.current.title) {
     nav.stack #pages {
         nav.page #user(href=`/u/{id}`, title="User", params=PageParams{}) {
             component content(v) {

@@ -7,16 +7,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- app.sngl --
@@ -44,7 +44,7 @@ func testEmptyHandlers(t Test, c main) {
     t.assert(c.hits == 1)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -58,7 +58,7 @@ sha256:b569897de79b2ab8b51c5937335923e4
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:2f61f01c2e758b75b4c787973ac44a06
+sha256:b6ce6995b9479a8fb69f30fcdbd35961
 {
   "results": [
     {
@@ -78,7 +78,7 @@ sha256:32be0551eb1953624fd4be7c9a5904d8
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:cc81182cc300b384bccb65d5471d94c3
+sha256:8bc1d86b7346e1f6620df7aa74e10cf4
 {
   "results": [
     {

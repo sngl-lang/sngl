@@ -13,9 +13,9 @@ import (
 // marks on `component go(…) build.language` and `component html(…) build.platform`.
 //
 // By name rather than from an `*ir.Output`, though that record holds the two
-// components already. A target does not always come from an output block:
-// `--language`/`--platform` on the command line selects one with no directive
-// behind it, and `internal/build.Target` is therefore two strings. Loading the
+// components already. A target does not always come from a root: one the
+// command line selects may have none behind it, and `internal/build.Target`
+// therefore names its pair as two strings. Loading the
 // packages is memoized, and the components found here are the same pointers an
 // Output carries.
 func CapsFor(language, platform string) (lower.Features, error) {
@@ -46,7 +46,7 @@ func LanguageReserves(language string) []string {
 
 // TargetOptionType is the type the build-target node of language or of
 // platform declares for the option name, the language's first, or nil where
-// neither declares it. A target the command line selects with no output block
+// neither declares it. A target the command line selects with no root
 // behind it has no options record to carry a schema, and an enum option there
 // is still held to its members (build.ResolveTargets).
 func TargetOptionType(language, platform, name string) *ir.Type {
@@ -64,7 +64,7 @@ func TargetOptionType(language, platform, name string) *ir.Type {
 
 // buildNode finds the component a target package declares for the build tree.
 // Its #[gen.name] is the identifier the plugin registered under, which is how
-// a build directive reaches it; the component itself is named for its tier.
+// a build reaches it; the component itself is named for its tier.
 func buildNode(pkg, name string) (*ir.Component, error) {
 	p := checker.LibPackage(pkg)
 	if p == nil {

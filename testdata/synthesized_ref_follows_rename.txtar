@@ -25,24 +25,20 @@ is left to rename.
 
 deny * `[^.]__ctx_depth[^_]` -- every mention is the instance's `__ctx_depth__inst0`; the unrenamed name is one nothing binds
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import doc "./doc"
 
-output {
-    none {
-        html
-    }
-}
-
-ui.window #home(title="depth") {
+ui.app(title="depth") {
     doc.article
 }
 -- doc/article.sngl --
 import ui "sngl:ui"
 import i18n "sngl:i18n"
 
-context #depth(i18n.defaultLocale())
+component var depth = i18n.defaultLocale()
 
 component article ui.node {
     ui.text(value="depth {depth}")
@@ -61,7 +57,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<span id="__n0" data-sngl-id="__n0">
+<span id="__n1" data-sngl-id="__n1">
 </span>
 
 <script>
@@ -587,13 +583,13 @@ body { font-family: system-ui, sans-serif; }
   })();
   var state = { visible__inst0: true };
   var __ctx_depth__inst0 = i18n.defaultLocale();
-  var __n0 = document.querySelector('[data-sngl-id="__n0"]');
+  var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
-    __n0.textContent = "depth " + __ctx_depth__inst0;
+    __n1.textContent = "depth " + __ctx_depth__inst0;
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:18a5691e83d7588903bf37a0fa29a3cf
+pass sha256:b41be0b230a671215389a6083066a2c8

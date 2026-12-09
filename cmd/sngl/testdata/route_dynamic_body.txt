@@ -49,6 +49,7 @@ func Rows(pkg string) []Row { return []Row{{Name: pkg}} }
 func Bump(n int) int { return n + 1 }
 
 -- app.sngl --
+import go "sngl:language/go"
 import . "sngl:ui"
 import nav "sngl:ui/nav"
 import "go:dynbody/srv"
@@ -58,7 +59,7 @@ struct PageParams {
     pkg string
 }
 
-component main root {
+component main surface {
     var hits = 0
 
     window(title=pages.current.title) {
@@ -77,5 +78,11 @@ component main root {
                 }
             }
         }
+    }
+}
+
+go.main #server {
+    html.server {
+        main
     }
 }

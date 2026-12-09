@@ -3,24 +3,15 @@ context var: `tone(pick(mode))`, where pick reads the environment and so is
 no pure function, was held as a var the splice copied once, and the page
 never showed another value -- the Pokédex's `i18n.locale(offered(language))`
 on html. Only the context's own default, `defaultLocale()` itself, is held.
+
+targets fyne html android
+
 -- app.sngl --
 import i18n "sngl:i18n"
 import . "sngl:test"
 import . "sngl:ui"
 
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-}
-
-context #tone("plain")
+component var tone = "plain"
 
 // Reads the environment where the mode names none, so it is no pure function.
 func pick(mode string) => mode != "" ? mode : i18n.defaultLocale()
@@ -49,7 +40,7 @@ func testTheProviderFollowsItsState(t Test, c page) {
     t.assert(c.s.heard == "loud")
 }
 
-window {
+app {
     page
 }
 -- out/go/fyne/model.go --

@@ -43,7 +43,7 @@ func collectUsedEnums(pkg *ir.Package) []*ir.EnumDef {
 			}
 			add(t.Sig.Return)
 		}
-		ed, ok := t.Decl.(*ir.EnumDef)
+		ed, ok := t.Decl.In(pkg).(*ir.EnumDef)
 		if !ok || t.Kind != ir.TypeEnum || seen[ed] || ed.Foreign.Name != "" {
 			return
 		}
@@ -107,7 +107,7 @@ func collectUsedEnums(pkg *ir.Package) []*ir.EnumDef {
 				return nil
 			}
 		case *ir.StructLit:
-			if x.Def != nil && x.Def.PkgPath() != "" && !declared[x.Def] {
+			if x.Def.In(pkg) != nil && x.Def.In(pkg).PkgPath() != "" && !declared[x.Def.In(pkg)] {
 				return ir.SkipDir
 			}
 		case *ir.LocalVar:

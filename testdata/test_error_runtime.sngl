@@ -49,5 +49,5 @@ func testStackOverflow(t Test, c overflow) { // ERROR(test) "stack overflow"
     t.assert(c.boom(0) == 0)
 }
 
-window {
+app {
 }

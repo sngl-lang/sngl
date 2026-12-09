@@ -20,7 +20,7 @@ func aliasHandleLocals(pkg *ir.Package) {
 		for _, s := range stmts {
 			if lv, ok := s.(*ir.LocalVar); ok && lv.Sym != nil && lv.Type != nil && lv.Type.Kind == ir.TypeComponent {
 				if id, ok := lv.Init.(*ir.Ident); ok {
-					if _, ok := id.Sym.(*ir.Var); ok {
+					if _, ok := id.Sym.In(pkg).(*ir.Var); ok {
 						inits[lv.Sym] = id
 					}
 				}
@@ -45,7 +45,7 @@ func aliasHandleLocals(pkg *ir.Package) {
 			target = x.Target
 		}
 		if id, ok := target.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok {
 				delete(inits, v)
 			}
 		}
@@ -57,7 +57,7 @@ func aliasHandleLocals(pkg *ir.Package) {
 		if !ok || depth > len(inits) {
 			return nil
 		}
-		next := init.(*ir.Ident).Sym.(*ir.Var)
+		next := init.(*ir.Ident).Sym.In(pkg).(*ir.Var)
 		if next.NodeHandle {
 			return init
 		}
@@ -74,7 +74,7 @@ func aliasHandleLocals(pkg *ir.Package) {
 	}
 	_ = ir.Rewrite(pkg, func(n ir.Node) (ir.Node, error) {
 		if id, ok := n.(*ir.Ident); ok {
-			if v, ok := id.Sym.(*ir.Var); ok && aliases[v] != nil {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && aliases[v] != nil {
 				return ir.CloneExprSharingDecls(aliases[v]), ir.SkipDir
 			}
 		}
@@ -119,12 +119,12 @@ func (st *handleParams) handPropsOnce() bool {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
-			if fn, ok := x.Sym.(*ir.Func); ok {
+			if fn, ok := x.Sym.In(pkg).(*ir.Func); ok {
 				asValue[fn] = true
 			}
 		case *ir.Call:
-			if x.Func != nil {
-				calls[x.Func] = append(calls[x.Func], x)
+			if x.Func.In(pkg) != nil {
+				calls[x.Func.In(pkg)] = append(calls[x.Func.In(pkg)], x)
 			}
 		}
 		return nil
@@ -164,7 +164,7 @@ func (st *handleParams) passesProps(fn *ir.Func, calls []*ir.Call) bool {
 			if a.Name != "" && a.Name != fn.Params[i].Name {
 				return false
 			}
-			if nodeParam(fn.Params[i]) != nil && !isPath(a.Value) {
+			if nodeParam(st.pkg, fn.Params[i]) != nil && !isPath(a.Value) {
 				return false
 			}
 		}
@@ -172,11 +172,11 @@ func (st *handleParams) passesProps(fn *ir.Func, calls []*ir.Call) bool {
 	return true
 }
 
-func nodeParam(p *ir.Param) *ir.Component {
+func nodeParam(pkg *ir.Package, p *ir.Param) *ir.Component {
 	if p.Type == nil || p.Type.Kind != ir.TypeComponent {
 		return nil
 	}
-	c, _ := p.Type.Decl.(*ir.Component)
+	c, _ := p.Type.Decl.In(pkg).(*ir.Component)
 	return c
 }
 
@@ -211,11 +211,11 @@ func (st *handleParams) specializePropParams(fn *ir.Func, calls []*ir.Call) bool
 		if !ok || sel.Ref != ir.RefNone {
 			return nil, false
 		}
-		p, ok := id.Sym.(*ir.Param)
+		p, ok := id.Sym.In(st.pkg).(*ir.Param)
 		if !ok || written[p] || !own[p] {
 			return nil, false
 		}
-		comp := nodeParam(p)
+		comp := nodeParam(st.pkg, p)
 		if comp == nil || !slices.ContainsFunc(comp.Props, func(q *ir.Prop) bool { return q.Name == sel.Field }) {
 			return nil, false
 		}
@@ -246,7 +246,7 @@ func (st *handleParams) specializePropParams(fn *ir.Func, calls []*ir.Call) bool
 	recursive := map[*ir.Ident]bool{}
 	for _, c := range calls {
 		for i, a := range c.Args {
-			if id, ok := a.Value.(*ir.Ident); ok && id.Sym == fn.Params[i] {
+			if id, ok := a.Value.(*ir.Ident); ok && id.Sym.In(st.pkg) == fn.Params[i] {
 				recursive[id] = true
 			}
 		}
@@ -259,7 +259,7 @@ func (st *handleParams) specializePropParams(fn *ir.Func, calls []*ir.Call) bool
 			}
 		}
 		if id, ok := n.(*ir.Ident); ok && !recursive[id] {
-			if p, ok := id.Sym.(*ir.Param); ok && reads[p] != nil {
+			if p, ok := id.Sym.In(st.pkg).(*ir.Param); ok && reads[p] != nil {
 				keep[p] = true
 			}
 		}
@@ -300,7 +300,7 @@ func (st *handleParams) specializePropParams(fn *ir.Func, calls []*ir.Call) bool
 		}
 		for _, r := range reads[p] {
 			if r.field == sel.Field {
-				return &ir.Ident{Name: r.param.Name, Type: r.param.Type, Sym: r.param}, ir.SkipDir
+				return &ir.Ident{Name: r.param.Name, Type: r.param.Type, Sym: ir.SymRef(r.param)}, ir.SkipDir
 			}
 		}
 		return n, nil

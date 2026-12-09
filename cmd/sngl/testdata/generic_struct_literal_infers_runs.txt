@@ -10,16 +10,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -46,7 +46,7 @@ func testALiteralBindsItsArguments(t test.Test, c page) {
     t.assert(q.v == "b")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -60,7 +60,7 @@ sha256:885023ed53b83bce5a6df3f6b539ee45
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:c80cfa1606c345cd74ced4bd326839c2
+sha256:f09e9b9f5cb989f0a3477dbfdb3d5a3e
 {
   "results": [
     {
@@ -80,7 +80,7 @@ sha256:80cc46b6e6d463730c96ddc11ac3686b
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:abec5009c1d73cfab7b188e785635893
+sha256:f376a69be9e1bb476978eee06babd44e
 {
   "results": [
     {

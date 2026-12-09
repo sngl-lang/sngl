@@ -43,7 +43,7 @@ component main node {
     button(text="t", @click { lit!! })
 }
 
-window {
+app {
     main
 }
 -- gfx/gfx.sngl --
@@ -69,7 +69,7 @@ func columns() => [0.0, 30.0]
 // The canvas is one arm of a target test, and its shapes come from a loop.
 component Panel(lit = false) node {
     vbox {
-        if PLATFORM == bubbletea.platform {
+        if host == bubbletea.platform {
             text(value="no pixels here")
         } else {
             draw.canvas(width=60px, height=10px) {
@@ -80,7 +80,4 @@ component Panel(lit = false) node {
             }
         }
     }
-}
-
-window {
 }

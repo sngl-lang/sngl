@@ -38,11 +38,11 @@ type scrollInfo struct {
 
 // scrollAxisOf is the axis a Layout scrolls along, false for one that does
 // not.
-func scrollAxisOf(n *ir.NodeInst) (int, bool) {
-	if n == nil || btIntrinsic(n) != "Layout" {
+func scrollAxisOf(pkg *ir.Package, n *ir.NodeInst) (int, bool) {
+	if n == nil || btIntrinsic(pkg, n) != "Layout" {
 		return 0, false
 	}
-	v, ok := ir.LiteralNumber(codegen.NodeProp(n, "scroll"))
+	v, ok := ir.LiteralNumber(codegen.NodeProp(pkg, n, "scroll"))
 	if !ok || v < 0 {
 		return 0, false
 	}
@@ -56,7 +56,7 @@ func collectScrolls(view []ir.Stmt, pkg *ir.Package, info *irAnalysis) {
 	info.scrolls = map[*ir.NodeInst]*scrollInfo{}
 	loops := widgetLoops(view)
 	add := func(n *ir.NodeInst) {
-		if _, ok := scrollAxisOf(n); !ok || info.scrolls[n] != nil {
+		if _, ok := scrollAxisOf(pkg, n); !ok || info.scrolls[n] != nil {
 			return
 		}
 		si := &scrollInfo{idx: len(info.scrolls), loops: loops[n]}
@@ -95,7 +95,7 @@ func (vc *irViewContext) scrollKey(si *scrollInfo) string {
 // clipScroll cuts resultVar, a scroll's whole content, to the viewport its
 // look leaves of the extent w by h it is given.
 func (vc *irViewContext) clipScroll(n *ir.NodeInst, resultVar, style, w, h string) {
-	axis, ok := scrollAxisOf(n)
+	axis, ok := scrollAxisOf(vc.gc.Ctx.Pkg, n)
 	si := vc.scrolls[n]
 	if !ok || si == nil {
 		return

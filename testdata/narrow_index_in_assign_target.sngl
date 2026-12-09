@@ -58,5 +58,5 @@ func testALoopHeadNarrowsATarget(t test.Test) {
     t.assert(nodes[3].hits == 10)
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
 }

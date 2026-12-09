@@ -90,7 +90,11 @@ type walker struct {
 	// hashed apart from its owner to be summed in any order.
 	hashes []*maphash.Hash
 	types  map[reflect.Type]uint64
-	buf    [8]byte
+	// marks is, per struct type, which fields are the marks a shared build
+	// sets on what it shares (Frozen, Swept): they say who may write the
+	// object, and setting one is not a write of it. Nil for a type with none.
+	marks map[reflect.Type][]bool
+	buf   [8]byte
 }
 
 // walk hands each in every object reachable from root, the root at address 0,
@@ -162,7 +166,11 @@ func (w *walker) write(h *maphash.Hash, v reflect.Value, depth int) {
 	case reflect.Struct:
 		// Not v.Fields(): it builds a StructField per field, which was most of
 		// what a walk allocated.
+		marks := w.marksOf(v.Type())
 		for i, n := 0, v.NumField(); i < n; i++ {
+			if marks != nil && marks[i] {
+				continue
+			}
 			w.write(h, v.Field(i), depth)
 		}
 	case reflect.Slice, reflect.Array:
@@ -252,4 +260,25 @@ func describe(v reflect.Value) string {
 	}
 	shallow(v)
 	return b.String()
+}
+
+func (w *walker) marksOf(t reflect.Type) []bool {
+	if m, ok := w.marks[t]; ok {
+		return m
+	}
+	if w.marks == nil {
+		w.marks = map[reflect.Type][]bool{}
+	}
+	var m []bool
+	for i := range t.NumField() {
+		f := t.Field(i)
+		if f.Name == "SweptAt" || f.Type.Kind() == reflect.Bool && (f.Name == "Frozen" || f.Name == "Swept") {
+			if m == nil {
+				m = make([]bool, t.NumField())
+			}
+			m[i] = true
+		}
+	}
+	w.marks[t] = m
+	return m
 }

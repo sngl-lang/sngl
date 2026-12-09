@@ -25,7 +25,7 @@ env SNGL_UPDATE_SNAPSHOTS=1
 sngl test --platform=none app.sngl
 stdout 'ok   4 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   4 tests, 0 failures'
 ! cmp app.sngl.snapshots/first.png app.sngl.snapshots/second.png
 cmp app.sngl.snapshots/second.png app.sngl.snapshots/written.png
@@ -33,18 +33,18 @@ cmp app.sngl.snapshots/second.png app.sngl.snapshots/written.png
 cmp app.sngl.snapshots/without.png app.sngl.snapshots/gone.png
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok   4 tests, 0 failures'
 env SNGL_UPDATE_SNAPSHOTS=1
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   4 tests, 0 failures'
 ! cmp app.sngl.snapshots/first.png app.sngl.snapshots/second.png
 cmp app.sngl.snapshots/second.png app.sngl.snapshots/written.png
 ! cmp app.sngl.snapshots/without.png app.sngl.snapshots/with.png
 cmp app.sngl.snapshots/without.png app.sngl.snapshots/gone.png
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   4 tests, 0 failures'
 grep '(?m)^┏━+┓╭─+╮╭─+╮ *$' app.sngl.snapshots/first.ansi
 grep '(?m)^┃> One ┃│  Two ││.*Off.* │ *$' app.sngl.snapshots/first.ansi
@@ -62,6 +62,8 @@ grep 'One.* +Two +.*Off' app.sngl.snapshots/pills.ansi
 ! grep '[╭│]' app.sngl.snapshots/pills.ansi
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -145,19 +147,19 @@ func testPills(t test.Test, c pills) {
     t.snapshot("pills")
 }
 
-ui.window(title="Tabs") {
+ui.app(title="Tabs") {
     strip
 }
 
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="Tabs") {
+            strip
+        }
     }
 }
 -- testrun/bubbletea/go/app.sngl/grows/1 --
-sha256:baded2a795b1f6e3fe2412504e6db16d
+sha256:0ba6051274d9a710392bdffa329126bb
 {
   "results": [
     {
@@ -172,7 +174,7 @@ sha256:baded2a795b1f6e3fe2412504e6db16d
   }
 }
 -- testrun/bubbletea/go/app.sngl/pills/1 --
-sha256:b58dcd96960ca5515d90cd9a21f4f1f7
+sha256:99d52049fdeaea710d1c192d5fb1f50f
 {
   "results": [
     {
@@ -185,7 +187,7 @@ sha256:b58dcd96960ca5515d90cd9a21f4f1f7
   }
 }
 -- testrun/bubbletea/go/app.sngl/strip/1 --
-sha256:2905695983d7113ed0caf6e79c900565
+sha256:5cc597e8554340e5a33930afb05f126f
 {
   "results": [
     {
@@ -204,7 +206,7 @@ sha256:2905695983d7113ed0caf6e79c900565
   }
 }
 -- testrun/fyne/go/app.sngl/grows/1 --
-sha256:8dcc24688dc3aa5cd34c34e9bb15c041
+sha256:215b4aab54170f92c66c15d9bcbd0b68
 {
   "results": [
     {
@@ -251,7 +253,7 @@ sha256:4f2a0736c3dc8b0e1554ebf3222ca9dc
   }
 }
 -- testrun/gtk4/c/app.sngl/grows/1 --
-sha256:0b44a07ee4bc38a4cb238ada33a02afd
+sha256:7e921081a2a834688772e2c402095b9d
 {
   "results": [
     {
@@ -261,7 +263,7 @@ sha256:0b44a07ee4bc38a4cb238ada33a02afd
   ]
 }
 -- testrun/gtk4/c/app.sngl/pills/1 --
-sha256:2a3908ee4608a1e4079293f85ed74b98
+sha256:84dc7efac129ad24d5398159695d101b
 {
   "results": [
     {
@@ -271,7 +273,7 @@ sha256:2a3908ee4608a1e4079293f85ed74b98
   ]
 }
 -- testrun/gtk4/c/app.sngl/strip/1 --
-sha256:11079a61522d877274724a65cac2f2d2
+sha256:1ba6f7697f19f4976da3982a2f994f70
 {
   "results": [
     {
@@ -285,7 +287,7 @@ sha256:11079a61522d877274724a65cac2f2d2
   ]
 }
 -- testrun/gtk4/go/app.sngl/grows/1 --
-sha256:231f8954ec0ceb31507b4c7a20e0ad40
+sha256:a438a72c6b17818a96cb76603202ad01
 {
   "results": [
     {
@@ -300,7 +302,7 @@ sha256:231f8954ec0ceb31507b4c7a20e0ad40
   }
 }
 -- testrun/gtk4/go/app.sngl/pills/1 --
-sha256:d909b98e5ec71a86e47dc84c7be6a6b0
+sha256:f5414a57ca792f27b0dbf9fb5abb0e84
 {
   "results": [
     {
@@ -313,7 +315,7 @@ sha256:d909b98e5ec71a86e47dc84c7be6a6b0
   }
 }
 -- testrun/gtk4/go/app.sngl/strip/1 --
-sha256:248af7151f9d487cdcff2f9aa748909f
+sha256:eda6c91076805fc587ccf949e20c2f87
 {
   "results": [
     {

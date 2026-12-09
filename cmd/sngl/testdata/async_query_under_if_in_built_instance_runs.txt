@@ -14,19 +14,19 @@
 sngl test --platform=none app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -71,7 +71,7 @@ func testTheSecondQueryAnswers(t test.Test, c page) {
     }
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -85,7 +85,7 @@ sha256:40ab93f07629cd0c50fb2b8e956964ba
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:aaf52694b3bb08fd9b5589522f45319a
+sha256:9fddaaec0ab75b63752d34ed9b4a6008
 {
   "results": [
     {
@@ -95,7 +95,7 @@ sha256:aaf52694b3bb08fd9b5589522f45319a
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:1b9d0fbfc1c2d55a6ab0c3b9d773d505
+sha256:5836960fd5f1fdb7d8d60b037ed46b72
 {
   "results": [
     {
@@ -105,7 +105,7 @@ sha256:1b9d0fbfc1c2d55a6ab0c3b9d773d505
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:3d0a0731adb0cdaca08d1dcd692a7572
+sha256:28fc31eeb871dae83249ecafb708abc5
 {
   "results": [
     {

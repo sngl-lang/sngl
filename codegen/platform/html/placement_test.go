@@ -22,19 +22,19 @@ func pkgWithImport(scheme, importPath string) *ir.Package {
 
 // goCall builds a *ir.Call to a native func originating from the given import.
 func goCall(importPath string) *ir.Call {
-	return &ir.Call{Func: &ir.Func{Path: importPath}}
+	return &ir.Call{Func: ir.RefTo(&ir.Func{Path: importPath})}
 }
 
 // jsCall builds a *ir.Call to a native js: func.
 func jsCall(importPath string) *ir.Call {
-	return &ir.Call{Func: &ir.Func{Path: importPath}}
+	return &ir.Call{Func: ir.RefTo(&ir.Func{Path: importPath})}
 }
 
 // intrinsicCall wraps an argument expression in a call to a func carrying the
 // given intrinsic id (e.g. "html.frontend"/"html.backend").
 func intrinsicCall(id string, arg ir.Expr) *ir.Call {
 	return &ir.Call{
-		Func: &ir.Func{Intrinsic: id},
+		Func: ir.RefTo(&ir.Func{Intrinsic: id}),
 		Args: []ir.CallArg{{Value: arg}},
 	}
 }

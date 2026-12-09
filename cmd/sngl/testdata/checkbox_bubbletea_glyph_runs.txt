@@ -13,9 +13,6 @@ grep '(?m)^  \[ \] *$' app.sngl.snapshots/boxes.ansi
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-
-output { go { bubbletea } }
-
 component boxes ui.node {
     var on = true
     var off = false
@@ -32,7 +29,7 @@ func testBoxes(t test.Test, c boxes) {
     t.snapshot("boxes")
 }
 -- testrun/bubbletea/go/app.sngl/boxes/1 --
-sha256:6c040314239d96b4905dd1c36d3d25e4
+sha256:4ba9ea526da7e9402d04f388787d59f7
 {
   "results": [
     {

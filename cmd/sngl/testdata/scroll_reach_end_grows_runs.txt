@@ -45,7 +45,7 @@ func testAScrollOfALoopAsksUntilItsEndIsGone(t test.Test, c page) {
     t.assert(c.shown >= 4)
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/html/none/app.sngl/page/1 --

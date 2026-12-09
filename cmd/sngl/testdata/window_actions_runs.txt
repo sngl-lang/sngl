@@ -29,7 +29,7 @@ stdout '1 tests, 0 failures'
 import test "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var playing = false
     ui.window #win(title="Item") {
         component actions {
@@ -41,8 +41,6 @@ component app root {
         ui.text #shown(value=playing ? "playing" : "idle")
     }
 }
-
-app()
 
 func testActionsPress(t test.Test, c app) {
     t.assert(c.win.actions[0].label == "Play")
@@ -62,7 +60,7 @@ sha256:46ccbe5ffae0524e01d58c4794952ba8
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:eb734f6b26d3d024fbca58f860981f08
+sha256:4928ee5653b68cd7b216c23b178cd32b
 {
   "results": [
     {
@@ -72,7 +70,7 @@ sha256:eb734f6b26d3d024fbca58f860981f08
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:b817252046a10502340977118d2131ae
+sha256:d18eafe18eafa6a527f24bee603a4856
 {
   "results": [
     {
@@ -82,7 +80,7 @@ sha256:b817252046a10502340977118d2131ae
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:ebebf728656e5e35f754364a84db3664
+sha256:4cb6eedbc2bd96189f7ecac6e2721d6e
 {
   "results": [
     {
@@ -102,7 +100,7 @@ sha256:09ae53e73769a027dd7cfffa14cc530b
   ]
 }
 -- testrun/win32/c/app.sngl/app/1 --
-sha256:674320d8aba48ce91cf2f7ca1367a338
+sha256:6e01aa6cf00779b21c26438bff7f363d
 {
   "results": [
     {

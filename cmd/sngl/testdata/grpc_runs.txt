@@ -6,16 +6,16 @@ sngl test --platform=none app.sngl
 stdout '11 tests, 0 failures'
 ! stderr .
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '11 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '11 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '11 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '11 tests, 0 failures'
 
 
@@ -262,7 +262,7 @@ func testComponent(t test.Test, c shelf) {
     t.wait(func() => c.streamed.value == "Book 4 of 4", 5000)
 }
 
-ui.window {
+ui.app {
     shelf
 }
 -- library.proto --
@@ -329,7 +329,7 @@ service Library {
   rpc Echo(stream GetBookRequest) returns (stream Book);
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:9bd02ee2135b1049beb21277b9a2efc4
+sha256:00bba2bae24d13e4e298490d358b56b9
 {
   "results": [
     {
@@ -385,7 +385,7 @@ sha256:d76a5f8603515393b0b2386097aacbb7
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:cd4159bd9c4d04a1f6179f9701af8125
+sha256:36e7269dded372818fe202f1c9440ea3
 {
   "results": [
     {
@@ -431,7 +431,7 @@ sha256:cd4159bd9c4d04a1f6179f9701af8125
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shelf/1 --
-sha256:a2fbcac7b980884e1adcea903be9b9a0
+sha256:e98b289d731bc3a5cae370275ff3fb1c
 {
   "results": [
     {
@@ -441,7 +441,7 @@ sha256:a2fbcac7b980884e1adcea903be9b9a0
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:968d06546871479e57be4d9fb9514948
+sha256:b6b6b39193c4928f727b212de69c1ee4
 {
   "results": [
     {
@@ -487,7 +487,7 @@ sha256:968d06546871479e57be4d9fb9514948
   ]
 }
 -- testrun/fyne/go/app.sngl/shelf/1 --
-sha256:6687fd6ace03c353bd4d0d11a2f18bab
+sha256:3995034b91092389797a4870d57483e8
 {
   "results": [
     {
@@ -497,7 +497,7 @@ sha256:6687fd6ace03c353bd4d0d11a2f18bab
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:0a4c87cbe0b643995cf9a90cff9c2fae
+sha256:0d945121f34e0804f3932d19832d6f1e
 {
   "results": [
     {
@@ -543,7 +543,7 @@ sha256:0a4c87cbe0b643995cf9a90cff9c2fae
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:a9fafcded5705006002013a22f1ce12d
+sha256:72e057d428b1cdf9ddddd641e643b2f9
 {
   "results": [
     {

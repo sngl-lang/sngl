@@ -18,7 +18,7 @@ import ui "sngl:ui"
 
 var n = 0
 
-ui.window(title="Count {n}") {
+ui.app(title="Count {n}") {
     ui.button(text="inc", @click { n += 1 })
 }
 `

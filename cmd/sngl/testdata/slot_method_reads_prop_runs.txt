@@ -14,16 +14,16 @@ stdout '^ok +2 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +2 tests, 0 failures$'
 
 -- app.sngl --
@@ -97,7 +97,7 @@ func testTheRestFollowsAMethodTheLambdaCalls(t test.Test, c pickAgain) {
     t.assert(c.o.c[0].len.value == "fig 3")
 }
 
-ui.window {
+ui.app {
     pick()
     pickAgain()
 }
@@ -122,7 +122,7 @@ sha256:886827a411ed889f739f4f17e8db6bf5
   ]
 }
 -- testrun/bubbletea/go/app.sngl/pick/1 --
-sha256:09bef1c813ba1fb792cfabe109f41d8f
+sha256:75869992f0df63ed7db97f71333e1a20
 {
   "results": [
     {
@@ -132,7 +132,7 @@ sha256:09bef1c813ba1fb792cfabe109f41d8f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/pickAgain/1 --
-sha256:3bbacfe8fe3d5e4976ecc33312d3f418
+sha256:c0b2bd4a66540057262eaf3a8cf41c16
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:3bbacfe8fe3d5e4976ecc33312d3f418
   ]
 }
 -- testrun/fyne/go/app.sngl/pick/1 --
-sha256:b1c73b1e1de40a15be6e7cc48d3de7a0
+sha256:ae0998c9ba95abcea479ae23df041339
 {
   "results": [
     {
@@ -152,7 +152,7 @@ sha256:b1c73b1e1de40a15be6e7cc48d3de7a0
   ]
 }
 -- testrun/fyne/go/app.sngl/pickAgain/1 --
-sha256:a3a48752372bb5a0ddf64246ca616478
+sha256:5b1218ab657d87c1fdefc0b12d8da76d
 {
   "results": [
     {
@@ -162,7 +162,7 @@ sha256:a3a48752372bb5a0ddf64246ca616478
   ]
 }
 -- testrun/gtk4/go/app.sngl/pick/1 --
-sha256:4d964e1844698df507ea2d9d18d28e2b
+sha256:19dec66163c97af31bdc60622d77a1fc
 {
   "results": [
     {
@@ -172,7 +172,7 @@ sha256:4d964e1844698df507ea2d9d18d28e2b
   ]
 }
 -- testrun/gtk4/go/app.sngl/pickAgain/1 --
-sha256:e22088ad0003da7b12c5d31674edfa56
+sha256:9d93798d95b972ec271264cbcf2164cb
 {
   "results": [
     {

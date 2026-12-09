@@ -9,16 +9,16 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 -- app.sngl --
@@ -60,8 +60,10 @@ func testAnIDNamedLikeAnotherComponent(t test.Test, c pair) {
     t.assert(c.other.got == "b")
 }
 
-ui.window {
-    main()
+component shell ui.surface {
+    ui.window {
+        main()
+    }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:a7298cd2fd02514485bbd92b4bcff7df
@@ -84,7 +86,7 @@ sha256:8ec710a061ca48c998e187e566eddbaa
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:bec856e3f8ded994c04058f13295001f
+sha256:13074ae3ee390403e2393903256e6c5f
 {
   "results": [
     {
@@ -94,7 +96,7 @@ sha256:bec856e3f8ded994c04058f13295001f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/pair/1 --
-sha256:65aa41db50b10360ebe96a67ba333bc2
+sha256:c84b9b6a01c3f0e6c0f6368e9b00918a
 {
   "results": [
     {
@@ -124,7 +126,7 @@ sha256:3b6d07bd9bcae786def059842899791a
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:8b73a40f2d16d38afadf81625c0f488e
+sha256:55fa3b1bda34c6831f60a0bb2d3ced3d
 {
   "results": [
     {
@@ -134,7 +136,7 @@ sha256:8b73a40f2d16d38afadf81625c0f488e
   ]
 }
 -- testrun/gtk4/go/app.sngl/pair/1 --
-sha256:a78d67a5919542346d0d1e6e1dec063b
+sha256:2d83380c1c4a353d5f1d873685fd39e5
 {
   "results": [
     {

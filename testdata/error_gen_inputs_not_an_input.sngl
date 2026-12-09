@@ -7,6 +7,6 @@ cache.inputs {
     ui.text(value="hi") // ERROR(check) "input"
 }
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }

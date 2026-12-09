@@ -66,7 +66,7 @@ func lowerImplicitState(pkg *ir.Package, _ Features, opts Options) error {
 		st.owner = o.Comp
 		var hosted *ir.Component
 		if o.Comp != nil {
-			hosted = o.Comp.Family
+			hosted = o.Comp.Family.In(pkg)
 		}
 		if err := st.stmts(*o.Body, hosted, false, false); err != nil {
 			return err
@@ -90,7 +90,7 @@ func lowerImplicitState(pkg *ir.Package, _ Features, opts Options) error {
 		if !ok {
 			return nil
 		}
-		h := handleThrough(sel.Operand, st.through)
+		h := handleThrough(pkg, sel.Operand, st.through)
 		if h == nil {
 			return nil
 		}
@@ -234,7 +234,7 @@ func deadAtSite(pkg *ir.Package, comp *ir.Component, n *ir.NodeInst, p *ir.Prop)
 			return nil
 		}
 		if t := typeOf(sel.Operand); t != nil {
-			if c, ok := t.Decl.(*ir.Component); ok && c.Name == comp.Name {
+			if c, ok := t.Decl.In(pkg).(*ir.Component); ok && c.Name == comp.Name {
 				read = true
 				return ir.SkipAll
 			}
@@ -247,15 +247,15 @@ func deadAtSite(pkg *ir.Package, comp *ir.Component, n *ir.NodeInst, p *ir.Prop)
 // handleThrough is the node handle e names: the handle itself, or a select of
 // it through an instance of the component that declares it -- a test's
 // `c.box` -- whose read of `c.box.checked` is the same cell's.
-func handleThrough(e ir.Expr, through map[*ir.Component]map[string]*ir.Var) *ir.Var {
+func handleThrough(pkg *ir.Package, e ir.Expr, through map[*ir.Component]map[string]*ir.Var) *ir.Var {
 	switch x := e.(type) {
 	case *ir.Ident:
-		if h, ok := x.Sym.(*ir.Var); ok {
+		if h, ok := x.Sym.In(pkg).(*ir.Var); ok {
 			return h
 		}
 	case *ir.Select:
 		if t := typeOf(x.Operand); t != nil {
-			if c, ok := t.Decl.(*ir.Component); ok {
+			if c, ok := t.Decl.In(pkg).(*ir.Component); ok {
 				return through[c][x.Field]
 			}
 		}
@@ -284,7 +284,7 @@ func (st *implicitState) stmts(stmts []ir.Stmt, hosted *ir.Component, inLoop, in
 	for i, s := range stmts {
 		inner := hosted
 		if n, ok := s.(*ir.NodeInst); ok {
-			inner = hostedBy(handleType(n))
+			inner = hostedBy(st.pkg, handleType(st.pkg, n))
 		}
 		_, isFor := s.(*ir.For)
 		_, isIf := s.(*ir.If)
@@ -311,7 +311,7 @@ func (st *implicitState) stmts(stmts []ir.Stmt, hosted *ir.Component, inLoop, in
 // two-way prop unbound, holds no lifetime under a `for` and derives no owned
 // value under a branch.
 func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBranch bool) (*ir.NodeInst, error) {
-	comp := n.Component
+	comp := n.Component.In(st.pkg)
 	if comp == nil {
 		return nil, nil
 	}
@@ -320,7 +320,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		unbound = slices.DeleteFunc(unbound, func(p *ir.Prop) bool { return !hostReports(comp, p) })
 	}
 	unbound = slices.DeleteFunc(unbound, func(p *ir.Prop) bool { return deadAtSite(st.pkg, comp, n, p) })
-	if len(unbound) == 0 && !(inLoop && len(comp.Vars) == 0 && holdsLifetime(comp.Stmts)) && !(inBranch && len(comp.Vars) == 0 && derivesOwned(comp)) {
+	if len(unbound) == 0 && !(inLoop && len(comp.Vars) == 0 && holdsLifetime(st.pkg, comp.Stmts)) && !(inBranch && len(comp.Vars) == 0 && derivesOwned(comp)) {
 		return nil, nil
 	}
 	rest := comp.RestSlot()
@@ -340,7 +340,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	bound := st.siteBindings(n)
 	w := &ir.Component{
 		Name:   "__" + identSafe(comp.Name) + "_state" + strconv.Itoa(len(st.made)),
-		Family: wrapperFamily(comp, bound, hosted),
+		Family: ir.RefTo(wrapperFamily(st.pkg, comp, bound, hosted)),
 	}
 	var typeArgs []*ir.Type
 	if st.owner != nil && len(st.owner.TypeParams) > 0 && slices.ContainsFunc(n.TypeArgs, func(t *ir.Type) bool { return t != nil && t.HasTypeParam() }) {
@@ -348,7 +348,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		for _, tp := range st.owner.TypeParams {
 			typeArgs = append(typeArgs, &ir.Type{Kind: ir.TypeTypeParam, ParamName: tp.Name})
 		}
-		if w.Family == nil && comp.FamilyParam != nil {
+		if w.Family.In(st.pkg) == nil && comp.FamilyParam != nil {
 			if f := comp.FamilyParam.Substitute(bound); f != nil && f.Kind == ir.TypeTypeParam {
 				w.FamilyParam = f
 			}
@@ -359,7 +359,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	inner := &ir.NodeInst{
 		AST:       n.AST,
 		Name:      n.Name,
-		Component: comp,
+		Component: ir.RefTo(comp),
 		ID:        n.ID,
 		Handle:    n.Handle,
 		// The node is what renders, and the wrapper only holds its cells: a
@@ -380,13 +380,13 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		cell := &ir.Var{
 			Name: p.Name,
 			Type: typ,
-			Init: &ir.Ident{Name: init.Name, Type: typ, Sym: init.Sym},
+			Init: &ir.Ident{Name: init.Name, Type: typ, Sym: ir.SymRef(init.Sym)},
 			Cell: true,
 		}
 		w.Vars = append(w.Vars, cell)
 		cells[p.Name] = cell
-		inner.Props = append(inner.Props, ir.Arg{Name: p.Name, Value: &ir.Ident{Name: cell.Name, Type: cell.Type, Sym: cell}})
-		inner.Bindings = append(inner.Bindings, ir.PropBinding{PropName: p.Name, Target: &ir.Ident{Name: cell.Name, Type: cell.Type, Sym: cell}})
+		inner.Props = append(inner.Props, ir.Arg{Name: p.Name, Value: &ir.Ident{Name: cell.Name, Type: cell.Type, Sym: ir.SymRef(cell)}})
+		inner.Bindings = append(inner.Bindings, ir.PropBinding{PropName: p.Name, Target: &ir.Ident{Name: cell.Name, Type: cell.Type, Sym: ir.SymRef(cell)}})
 	}
 	// A two-way prop the call site did bind is the wrapper's own, bound to
 	// what the call site bound and bound through to the node, as an override
@@ -402,8 +402,8 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		wp.Sym = &ir.Param{Name: wp.Name, Type: typ}
 		w.Props = append(w.Props, wp)
 		through[decl.Name] = true
-		inner.Props = append(inner.Props, ir.Arg{Name: decl.Name, Value: &ir.Ident{Name: wp.Name, Type: typ, Sym: wp.Sym}})
-		inner.Bindings = append(inner.Bindings, ir.PropBinding{PropName: decl.Name, Target: &ir.Ident{Name: wp.Name, Type: typ, Sym: wp.Sym}})
+		inner.Props = append(inner.Props, ir.Arg{Name: decl.Name, Value: &ir.Ident{Name: wp.Name, Type: typ, Sym: ir.SymRef(wp.Sym)}})
+		inner.Bindings = append(inner.Bindings, ir.PropBinding{PropName: decl.Name, Target: &ir.Ident{Name: wp.Name, Type: typ, Sym: ir.SymRef(wp.Sym)}})
 	}
 
 	// What the call site gave every other prop travels in as a prop of the
@@ -436,7 +436,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		p := &ir.Prop{Name: a.Name, Type: decl.Type.Substitute(bound), Construct: decl.Construct}
 		p.Sym = &ir.Param{Name: p.Name, Type: p.Type}
 		w.Props = append(w.Props, p)
-		inner.Props = append(inner.Props, ir.Arg{Name: a.Name, Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: p.Sym}})
+		inner.Props = append(inner.Props, ir.Arg{Name: a.Name, Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p.Sym)}})
 		site = append(site, a)
 	}
 
@@ -455,7 +455,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 			fp := &ir.Param{Name: "__" + decl.Name + strconv.Itoa(j), Type: pt}
 			fwd.Params = append(fwd.Params, &ir.Param{Name: p.Name, Type: pt})
 			relay.Params = append(relay.Params, fp)
-			emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: fp.Name, Type: fp.Type, Sym: fp}})
+			emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: fp.Name, Type: fp.Type, Sym: ir.SymRef(fp)}})
 		}
 		relay.Block = []ir.Stmt{emit}
 		w.Events = append(w.Events, fwd)
@@ -479,7 +479,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 			fwd.Params = append(fwd.Params, &ir.Param{Name: p.Name, Type: p.Type})
 			fp := &ir.Param{Name: "__" + p.Name, Type: p.Type}
 			params = append(params, fp)
-			slot.Args = append(slot.Args, &ir.Ident{Name: fp.Name, Type: fp.Type, Sym: fp})
+			slot.Args = append(slot.Args, &ir.Ident{Name: fp.Name, Type: fp.Type, Sym: ir.SymRef(fp)})
 		}
 		w.Slots = append(w.Slots, fwd)
 		if inner.Slots == nil {
@@ -506,7 +506,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	return &ir.NodeInst{
 		AST:       n.AST,
 		Name:      w.Name,
-		Component: w,
+		Component: ir.RefTo(w),
 		TypeArgs:  typeArgs,
 		Props:     site,
 		Bindings:  n.Bindings,
@@ -524,11 +524,11 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 // ir.ComponentBindings leaves out: bound to the owner's T, the query's own T
 // stood in the cell's type, a parameter no splice binds.
 func (st *implicitState) siteBindings(n *ir.NodeInst) map[string]*ir.Type {
-	if st.owner == nil || len(st.owner.TypeParams) == 0 || len(n.TypeArgs) != len(n.Component.TypeParams) {
+	if st.owner == nil || len(st.owner.TypeParams) == 0 || len(n.TypeArgs) != len(n.Component.In(st.pkg).TypeParams) {
 		return ir.ComponentBindings(n)
 	}
 	b := map[string]*ir.Type{}
-	for i, tp := range n.Component.TypeParams {
+	for i, tp := range n.Component.In(st.pkg).TypeParams {
 		if t := n.TypeArgs[i]; t != nil {
 			b[tp.Name] = t
 		}
@@ -539,11 +539,11 @@ func (st *implicitState) siteBindings(n *ir.NodeInst) map[string]*ir.Type {
 // wrappedNode is the node the wrapper n instantiates renders, nil where n is no
 // wrapper's: the one statement of the wrapper's body, which carries the handle
 // the call site wrote (Wraps).
-func wrappedNode(n *ir.NodeInst) *ir.NodeInst {
-	if n.Wraps == nil || n.Component == nil || len(n.Component.Stmts) != 1 {
+func wrappedNode(pkg *ir.Package, n *ir.NodeInst) *ir.NodeInst {
+	if n.Wraps == nil || n.Component.In(pkg) == nil || len(n.Component.In(pkg).Stmts) != 1 {
 		return nil
 	}
-	inner, _ := n.Component.Stmts[0].(*ir.NodeInst)
+	inner, _ := n.Component.In(pkg).Stmts[0].(*ir.NodeInst)
 	return inner
 }
 
@@ -560,12 +560,12 @@ func cellStartProp(prop string) string { return "__start_" + prop }
 // position it stands in. A wrapper with none is a root no later pass can
 // type once it is built at run time and holds a render slot of its own, as
 // a query under an `if` of a component under another `if` is.
-func wrapperFamily(comp *ir.Component, bound map[string]*ir.Type, hosted *ir.Component) *ir.Component {
-	if comp.Family != nil || comp.FamilyParam == nil {
-		return comp.Family
+func wrapperFamily(pkg *ir.Package, comp *ir.Component, bound map[string]*ir.Type, hosted *ir.Component) *ir.Component {
+	if comp.Family.In(pkg) != nil || comp.FamilyParam == nil {
+		return comp.Family.In(pkg)
 	}
 	if t := comp.FamilyParam.Substitute(bound); t != nil {
-		if f, ok := t.Decl.(*ir.Component); ok {
+		if f, ok := t.Decl.In(pkg).(*ir.Component); ok {
 			return f
 		}
 	}
@@ -634,14 +634,14 @@ func repointHandleCalls(pkg *ir.Package, methods map[*ir.Var]map[*ir.Func][]*ir.
 	repoint := func(root any, funcs *[]*ir.Func) {
 		_ = ir.Rewrite(root, func(n ir.Node) (ir.Node, error) {
 			call, ok := n.(*ir.Call)
-			if !ok || call.Func == nil {
+			if !ok || call.Func.In(pkg) == nil {
 				return n, nil
 			}
-			h, asArg := handleReceiver(call)
+			h, asArg := handleReceiver(pkg, call)
 			if h == nil {
 				return n, nil
 			}
-			clones := methods[h][call.Func]
+			clones := methods[h][call.Func.In(pkg)]
 			if len(clones) > 1 && funcs != nil {
 				var own []*ir.Func
 				for _, c := range clones {
@@ -657,7 +657,7 @@ func repointHandleCalls(pkg *ir.Package, methods map[*ir.Var]map[*ir.Func][]*ir.
 			case len(clones) == 1:
 				pointCallAt(call, clones[0], asArg)
 			case len(clones) > 1 && funcs == nil:
-				ambiguous[call] = fmt.Errorf("%s: `#%s` is rendered more than once, so a call of its %s cannot say which copy it means; give each copy its own id", handleCallPos(call), h.WrittenName(), call.Func.Name)
+				ambiguous[call] = fmt.Errorf("%s: `#%s` is rendered more than once, so a call of its %s cannot say which copy it means; give each copy its own id", handleCallPos(call), h.WrittenName(), call.Func.In(pkg).Name)
 			}
 			return n, nil
 		})
@@ -700,7 +700,7 @@ func refuseAmbiguousHandleCalls(pkg *ir.Package, ambiguous map[*ir.Call]error) e
 
 // pointCallAt makes call, a call through a handle, a call of clone.
 func pointCallAt(call *ir.Call, clone *ir.Func, asArg bool) {
-	call.Func, call.Receiver = clone, nil
+	call.Func, call.Receiver = ir.RefTo(clone), nil
 	if asArg {
 		call.Args = slices.Delete(slices.Clone(call.Args), 0, 1)
 	}
@@ -722,14 +722,14 @@ func refuseUnsplicedHandleCalls(pkg *ir.Package) error {
 	var bad error
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
-		if !ok || call.Func == nil || call.Event != "" || bad != nil {
+		if !ok || call.Func.In(pkg) == nil || call.Event != "" || bad != nil {
 			return nil
 		}
-		fn := call.Func
+		fn := call.Func.In(pkg)
 		if fn.Intrinsic != "" || fn.Foreign.Name != "" || len(fn.Block) == 0 {
 			return nil
 		}
-		if h, _ := handleReceiver(call); h != nil && !intrinsicHandle(h) {
+		if h, _ := handleReceiver(pkg, call); h != nil && !intrinsicHandle(pkg, h) {
 			bad = ir.Decline("", "%s: `%s.%s()` calls a method of the node `#%s`, which this target does not splice where it is written, so there is no one instance's method to call", handleCallPos(call), h.WrittenName(), fn.Name, h.WrittenName())
 		}
 		return nil
@@ -740,26 +740,26 @@ func refuseUnsplicedHandleCalls(pkg *ir.Package) error {
 // intrinsicHandle reports whether h names a node the target makes itself, an
 // #[intrinsic] component, whose method is a function of the node -- a GTK
 // widget's action, `bar.pulse()` -- and not one instance's.
-func intrinsicHandle(h *ir.Var) bool {
+func intrinsicHandle(pkg *ir.Package, h *ir.Var) bool {
 	if h.Type == nil {
 		return false
 	}
-	comp, ok := h.Type.Decl.(*ir.Component)
+	comp, ok := h.Type.Decl.In(pkg).(*ir.Component)
 	return ok && comp.Intrinsic != ""
 }
 
 // handleReceiver is the node handle a method call is made through, and
 // whether it is passed as the call's first argument -- the receiver-as-param
 // form a component method is called in -- rather than as its Receiver.
-func handleReceiver(call *ir.Call) (*ir.Var, bool) {
+func handleReceiver(pkg *ir.Package, call *ir.Call) (*ir.Var, bool) {
 	if id, ok := call.Receiver.(*ir.Ident); ok {
-		if h, ok := id.Sym.(*ir.Var); ok && h.NodeHandle {
+		if h, ok := id.Sym.In(pkg).(*ir.Var); ok && h.NodeHandle {
 			return h, false
 		}
 	}
-	if len(call.Args) > 0 && len(call.Func.Params) > 0 && call.Func.Params[0].Receiver {
+	if len(call.Args) > 0 && len(call.Func.In(pkg).Params) > 0 && call.Func.In(pkg).Params[0].Receiver {
 		if id, ok := call.Args[0].Value.(*ir.Ident); ok {
-			if h, ok := id.Sym.(*ir.Var); ok && h.NodeHandle {
+			if h, ok := id.Sym.In(pkg).(*ir.Var); ok && h.NodeHandle {
 				return h, true
 			}
 		}

@@ -57,7 +57,7 @@ func testOnlyRowsNearTheScreenAreMounted(t test.Test, c page) {
     t.assert(ends == 1)
 }
 
-ui.window {
+ui.app {
     page
 }
 -- inscroll.sngl --
@@ -84,11 +84,11 @@ func testAListInAScrollShowsItsRows(t test.Test, c page) {
     t.assert(c.l.t[2].value == "2 c")
 }
 
-ui.window {
+ui.app {
     page
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:fe3372e694b81abe1bdc05aef9c2c3f1
+sha256:456560a59214cce021ab1e455c4a96f0
 {
   "results": [
     {
@@ -98,7 +98,7 @@ sha256:fe3372e694b81abe1bdc05aef9c2c3f1
   ]
 }
 -- testrun/android/kotlin/inscroll.sngl/page/1 --
-sha256:5a1849c9d3dbcf4750c73c1bd65291bf
+sha256:f38d2f1790f9ce5e0bd47cf7a70d3d4e
 {
   "results": [
     {

@@ -31,7 +31,7 @@ func markupTags(tag string) bool { return tag == "Flow" || tag == "Span" }
 // `args`, OnAppendChild calls `Add`, OnPropAssign finds the setter, and the
 // Model field is typed `goType`. A span is a value with an Add and a SetText,
 // which is all this platform has ever asked a node to be.
-func markupSpec(tag string, props map[string]ir.Expr) (*fyneSpec, error) {
+func markupSpec(pkg *ir.Package, tag string, props map[string]ir.Expr) (*fyneSpec, error) {
 	sp := &fyneSpec{
 		Setters:   map[string]string{},
 		Handlers:  map[string]fyneHandler{},
@@ -53,7 +53,7 @@ func markupSpec(tag string, props map[string]ir.Expr) (*fyneSpec, error) {
 			Type: fyneNative{Path: fynetextPath, Name: "Style"},
 			Raw:  spanStyleChain(props),
 		}
-		if k := props["kind"]; k != nil && enumOrString(k) == "" && !setterAnswers(sp, "kind", k) {
+		if k := props["kind"]; k != nil && enumOrString(k) == "" && !setterAnswers(pkg, sp, "kind", k) {
 			style.Method, style.MethodArg = "WithToken", k
 		}
 		sp.Args = []fyneArg{style}
@@ -61,7 +61,7 @@ func markupSpec(tag string, props map[string]ir.Expr) (*fyneSpec, error) {
 		// computed while the program runs -- a run's styles read from data, as
 		// md.document's are -- arrives through this, field by field.
 		sp.Setters["spanStyle"] = "SetSpanStyle"
-		sp.SetterArgs = map[string]func(ir.Expr) []ir.Expr{"spanStyle": spanStyleArgs}
+		sp.SetterArgs = map[string]func(ir.Expr) []ir.Expr{"spanStyle": func(v ir.Expr) []ir.Expr { return spanStyleArgs(pkg, v) }}
 		// A color absent from props may still be written: harvestSpec leaves
 		// out a write reading a temp hoisted after the create.
 		if c, ok := props["color"]; ok && codegen.SpanStyleKnownColor(c) {
@@ -80,8 +80,8 @@ func markupSpec(tag string, props map[string]ir.Expr) (*fyneSpec, error) {
 // strings Go spells their values with, the two decorations, the size in px
 // and the color. A literal hands over its fields; anything else is read a
 // field at a time.
-func spanStyleArgs(v ir.Expr) []ir.Expr {
-	def, _ := v.ExprType().Decl.(*ir.StructDef)
+func spanStyleArgs(pkg *ir.Package, v ir.Expr) []ir.Expr {
+	def, _ := v.ExprType().Decl.In(pkg).(*ir.StructDef)
 	field := func(name string) ir.Expr {
 		var decl *ir.StructField
 		if def != nil {
@@ -117,17 +117,17 @@ func spanStyleArgs(v ir.Expr) []ir.Expr {
 		field("fontFamily"),
 		field("underline"),
 		field("strike"),
-		sizePx(size),
+		sizePx(pkg, size),
 		field("color"),
 	}
 }
 
 // sizePx is a measurement as the float pixels Fyne takes.
-func sizePx(size ir.Expr) ir.Expr {
+func sizePx(pkg *ir.Package, size ir.Expr) ir.Expr {
 	if px, ok := ir.MeasurementPx(size, emPx); ok {
 		return &ir.Literal{Type: ir.TypFloat, Value: ir.FormatUnitMagnitude(px)}
 	}
-	if ud := ir.UnitDeclOf(size.ExprType()); ud != nil {
+	if ud := ir.UnitDeclOf(pkg, size.ExprType()); ud != nil {
 		return codegen.MeasurementPxExpr(ud, size, emPx)
 	}
 	return size

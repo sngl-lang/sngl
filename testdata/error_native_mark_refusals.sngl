@@ -1,0 +1,35 @@
+// A native mark names an identifier that already exists, whichever language it
+// belongs to, so a body would be emitted by nobody. Both marks once tried to
+// say so themselves and could not -- a mark runs while the declaration is
+// registered, before any body is checked -- so #[go.native] accepted a body
+// and silently dropped it.
+//
+// A Go identifier is always package-qualified, so `go.native` needs the path a
+// JavaScript global goes without; either needs the identifier. A flag says
+// something about a call, which a struct makes none of.
+import go "sngl:language/go"
+import js "sngl:language/js"
+
+#[js.native("btoa")] // ERROR(check) "already exists: the body would be emitted by nobody"
+func encode(s string) string {
+    return s
+}
+
+#[go.native("strings", "ToUpper")] // ERROR(check) "already exists: the body would be emitted by nobody"
+func shout(s string) string {
+    return s
+}
+
+#[go.native("", "ToLower")] // ERROR(check) "a package path is required"
+func quiet(s string) string
+
+#[js.native("")] // ERROR(check) "an identifier is required"
+func nameless(s string) string
+
+#[js.native("Blob", "", async)] // ERROR(check) "describes a call"
+struct blob {}
+
+#[go.async] // ERROR(check) "#[go.async] cannot mark a struct"
+struct box {
+    n int
+}

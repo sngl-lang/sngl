@@ -40,7 +40,7 @@ import ui "sngl:ui"
 import d "data:data.txt"
 import "./pc"
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=d.text)
 }
 -- data.txt --

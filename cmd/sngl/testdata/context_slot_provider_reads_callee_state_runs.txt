@@ -14,20 +14,20 @@ sngl test --platform=none app.sngl
 stdout 'ok +2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
 
-context #tone("plain")
+component var tone = "plain"
 
 func shout(s string) => tone == "loud" ? "{s}!" : s
 
@@ -76,7 +76,7 @@ func testTheWrapsPropIsTheTone(t test.Test, c page) {
     t.assert(c.told.value == "yo")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -94,7 +94,7 @@ sha256:1112191a1652e3d46c31c9fcb0158199
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:48ca67e024a9d48f4b00ef5bf9bf337d
+sha256:e641b8b3ebc7b97eb72a7d0cf85842aa
 {
   "results": [
     {
@@ -122,7 +122,7 @@ sha256:3ea2d7a5f02148b9dd5ba9203dfe8b70
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:ec1ec397d7d9e282fa286cb011364553
+sha256:88e5cf5feff06646ddc5b6676e9540d1
 {
   "results": [
     {

@@ -23,7 +23,7 @@ var (
     later func() = func() {}
 )
 
-ui.window(title="Async") {
+ui.app(title="Async") {
     ui.button(text="read", @click {
         async.start(func() {
             wait()

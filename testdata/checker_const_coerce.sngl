@@ -23,6 +23,6 @@ component main node {
     progress(value=int(50))
 }
 
-window {
+app {
     main
 }

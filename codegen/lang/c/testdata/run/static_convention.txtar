@@ -11,7 +11,7 @@ result written with an alias crosses as its C type: a `long long` whole,
 which a C `int` would cut.
 
 -- app.sngl --
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 c.link(include="stdio.h", system=true)
 

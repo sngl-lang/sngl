@@ -39,7 +39,7 @@ component App() node {
     }
     button(text="add", @click { rows = ["a", "b", "c"] })
 }
-window(title="H") { App() }
+app(title="H") { App() }
 `
 	inBrowser(t, src, func(page *rod.Page) {
 		stamped := page.MustEval(`() => {

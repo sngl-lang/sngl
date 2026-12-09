@@ -12,6 +12,6 @@ stdout 'import ui "sngl:ui"'
 -- app.sngl --
 import "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }

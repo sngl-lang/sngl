@@ -5,14 +5,17 @@
 # the owner, which nothing in the row holds.
 env SNGL_GENCACHE=off
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -52,11 +55,27 @@ func testARowCallsItsOwnersFunc(t test.Test, c app) {
     t.assert(c.s != null && c.s.tags[0][1].t.value == "kiwi!!")
 }
 
-ui.window {
+ui.app {
     app
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            app
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            app
+        }
+    }
+}
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:f906883a6c4f1afba3151b2536348ec7
+sha256:17dbb91a7ffeee38bbcbc9624424eeb5
 {
   "results": [
     {
@@ -66,7 +85,7 @@ sha256:f906883a6c4f1afba3151b2536348ec7
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:3c3486c37eef1946eb9bae52ab6f16f4
+sha256:335563dfb16887b90b9dc12593b91a26
 {
   "results": [
     {
@@ -76,7 +95,7 @@ sha256:3c3486c37eef1946eb9bae52ab6f16f4
   ]
 }
 -- testrun/win32/c/app.sngl/app/1 --
-sha256:ccf4e35c32a9a3b15d93b952d7167d27
+sha256:881fe7b35292762ee1530bc2ef213a41
 {
   "results": [
     {

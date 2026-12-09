@@ -9,13 +9,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +10 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +10 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +10 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +10 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +10 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +10 tests, 0 failures'
 
 -- app.sngl --
@@ -151,7 +151,7 @@ func testEachCopyReadsItsOwnThroughAParam(t test.Test, c held) {
     t.assert(c.r[0].seen.value == "p")
 }
 -- testrun/android/kotlin/app.sngl/held/1 --
-sha256:cdb0f7a0c16b60e1e1ac9538a3e9b01f
+sha256:082ef9c8cf9f6675985f39e29e0199b2
 {
   "results": [
     {
@@ -197,7 +197,7 @@ sha256:cdb0f7a0c16b60e1e1ac9538a3e9b01f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/held/1 --
-sha256:eedd1753dd5a1ed86a72a190c74bf6fc
+sha256:878355fcf45d07523c0a5035069d131c
 {
   "results": [
     {
@@ -243,7 +243,7 @@ sha256:eedd1753dd5a1ed86a72a190c74bf6fc
   ]
 }
 -- testrun/fyne/go/app.sngl/held/1 --
-sha256:463a3bb7207120e86333db2a90c78ff1
+sha256:7533e26ecb874b089d371f6d589e1adf
 {
   "results": [
     {
@@ -289,7 +289,7 @@ sha256:463a3bb7207120e86333db2a90c78ff1
   ]
 }
 -- testrun/gtk4/go/app.sngl/held/1 --
-sha256:b71486fd51328c164ee3182f26057dfd
+sha256:5ab20696b29320a9d5ea0cd12566962f
 {
   "results": [
     {

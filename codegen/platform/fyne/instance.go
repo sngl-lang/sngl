@@ -27,7 +27,7 @@ const instanceReceiver = "c"
 // cell, and a recursion frame overwrote its parent's widget temp. The record is
 // what makes a per-instance cell per-instance, which is the same job html's
 // factory closure does for JS.
-func emitComponentInstance(
+func emitComponentInstance(pkg *ir.Package,
 	b *strings.Builder,
 	cc *codegen.ComponentCtx,
 	gc *golang.GoIRContext,
@@ -76,11 +76,11 @@ func emitComponentInstance(
 		withInstanceCopies(indexed, modelFieldSink).inRecord().
 		withInvokerSink(func(inv fyneEventInvoker) { invokers = append(invokers, inv) })
 	tr.canvasByID, tr.canvasByNode = canvasByID, canvasByNode
-	bodyStmts := codegen.WalkLowered(context.Background(), comp.Stmts, tr)
+	bodyStmts := codegen.WalkLowered(pkg, context.Background(), comp.Stmts, tr)
 
 	var ctorBody strings.Builder
 	for _, v := range comp.Vars {
-		fmt.Fprintf(&ctorBody, "\t%s.%s = %s\n", instanceReceiver, v.Name, instanceVarInit(v, cgc))
+		fmt.Fprintf(&ctorBody, "\t%s.%s = %s\n", instanceReceiver, v.Name, instanceVarInit(pkg, v, cgc))
 	}
 	for _, stmt := range bodyStmts {
 		for _, line := range cgc.EvalStmt(stmt) {
@@ -156,7 +156,7 @@ func emitComponentInstance(
 	// instance goes, so the Model holds it exactly while it is rendered. One a
 	// slot of the record builds is handed over by that render
 	// (withRecordPresent).
-	slotBuilt := codegen.SlotCreatedIDs(comp, presentIDs)
+	slotBuilt := codegen.SlotCreatedIDs(pkg, comp, presentIDs)
 	var release strings.Builder
 	for _, id := range slices.Sorted(maps.Keys(presentIDs)) {
 		if slotBuilt[id] {
@@ -247,7 +247,7 @@ func emitComponentInstance(
 			Name:   name,
 			Params: params,
 			Return: fn.Return,
-			Block:  codegen.WalkLowered(context.Background(), fn.Block, mtr),
+			Block:  codegen.WalkLowered(mtr.gc.Ctx.Pkg, context.Background(), fn.Block, mtr),
 		}
 		for i, line := range igc.EmitFuncDef(emitted) {
 			methods.WriteString(line)
@@ -285,7 +285,7 @@ func emitComponentInstance(
 			Name:   cv.Name,
 			Params: []*ir.Param{{Name: "ctx", Type: canvasCtxType()}},
 			Return: ir.TypVoid,
-			Block:  codegen.WalkLowered(context.Background(), cv.Draw, dtr),
+			Block:  codegen.WalkLowered(dtr.gc.Ctx.Pkg, context.Background(), cv.Draw, dtr),
 		}
 		for _, line := range igc.EmitFuncDef(drawn) {
 			methods.WriteString(line)
@@ -303,7 +303,7 @@ func emitComponentInstance(
 	fmt.Fprintf(b, "\t%s fyne.CanvasObject\n", golang.ComponentRootField)
 	fmt.Fprintf(b, "\t%s *%s\n", golang.InstanceModelField, codegen.ModelTypeName)
 	for _, v := range comp.Vars {
-		goType := instanceVarGoType(v)
+		goType := instanceVarGoType(pkg, v)
 		fmt.Fprintf(b, "\t%s %s\n", v.Name, goType)
 		requireTypeImports(igc, goType)
 		if v.Synthesized && ir.IsSlotVarName(v.Name) {
@@ -323,7 +323,7 @@ func emitComponentInstance(
 
 	params := []string{golang.InstanceModelField + " *" + codegen.ModelTypeName}
 	for _, p := range cc.Props {
-		params = append(params, golang.InstanceCtorParam(p.Name)+" "+golang.IRTypeToGo(p.Type))
+		params = append(params, golang.InstanceCtorParam(p.Name)+" "+golang.IRTypeToGo(pkg, p.Type))
 	}
 	fmt.Fprintf(b, "func %s(%s) *%s {\n", golang.ComponentInstanceCtor(comp.Name), strings.Join(params, ", "), typeName)
 	fmt.Fprintf(b, "\t%s := &%s{}\n", instanceReceiver, typeName)
@@ -411,17 +411,17 @@ func componentDeclaresFunc(comp *ir.Component, name string) bool {
 
 // instanceVarGoType is the Go type a component var takes as a record field --
 // the same three answers the Model makes for its own state.
-func instanceVarGoType(v *ir.Var) string {
+func instanceVarGoType(pkg *ir.Package, v *ir.Var) string {
 	switch {
 	case v.Synthesized && ir.IsSlotVarName(v.Name):
 		return "[]fyne.CanvasObject"
 	case v.Synthesized && v.Name == instanceRootVar:
 		return "*fyne.Container"
 	}
-	return golang.VarGoType(v)
+	return golang.VarGoType(pkg, v)
 }
 
-func instanceVarInit(v *ir.Var, igc *golang.GoIRContext) string {
+func instanceVarInit(pkg *ir.Package, v *ir.Var, igc *golang.GoIRContext) string {
 	switch {
 	case v.Synthesized && ir.IsSlotVarName(v.Name):
 		return "nil"
@@ -429,7 +429,7 @@ func instanceVarInit(v *ir.Var, igc *golang.GoIRContext) string {
 		igc.RequireImport("fyne.io/fyne/v2/container")
 		return "container.NewVBox()"
 	}
-	return golang.LowerVarInit(v, igc)
+	return golang.LowerVarInit(pkg, v, igc)
 }
 
 // instanceRootExpr is the widget the instance renders as: the container its
@@ -466,9 +466,9 @@ const instanceRootVar = "__root"
 
 // isInstanceComponent reports whether a component's body belongs to a record
 // rather than to the Model. What survives inlining and was met at a site the
-// build could not flatten is exactly that -- see ir.Component.RuntimeInstance.
-func isInstanceComponent(comp *ir.Component) bool {
-	return comp != nil && comp.RuntimeInstance
+// build could not flatten is exactly that -- see ir.RuntimeInstance.
+func isInstanceComponent(pkg *ir.Package, comp *ir.Component) bool {
+	return comp != nil && ir.RuntimeInstance(pkg, comp)
 }
 
 // instanceOwnsFunc reports whether fn is a method of some instance record, so
@@ -479,7 +479,7 @@ func instanceOwnsFunc(pkg *ir.Package, fn *ir.Func) bool {
 		return false
 	}
 	for _, comp := range pkg.Components {
-		if !isInstanceComponent(comp) {
+		if !isInstanceComponent(pkg, comp) {
 			continue
 		}
 		if slices.Contains(comp.Funcs, fn) {

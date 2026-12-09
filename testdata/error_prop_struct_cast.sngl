@@ -22,6 +22,6 @@ component main node {
     image(alt="x", fit=ObjectFit.cover)
 }
 
-window {
+app {
     main
 }

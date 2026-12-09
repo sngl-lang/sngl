@@ -20,8 +20,6 @@ import ui "sngl:ui"
 import html "sngl:platform/html"
 import test "sngl:test"
 
-output { none { html } }
-
 component box ui.node {
     var wide = false
     var show = true

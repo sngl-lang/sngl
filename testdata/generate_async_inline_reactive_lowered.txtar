@@ -4,21 +4,18 @@ context, so it is hoisted into a synthetic __hoist_N computed and then lowered
 by NoAsyncReactive into the settled-state field plus async kicker pattern: the
 field __async___hoist_0, and $compute___hoist_0 awaiting the original
 fetchHello call, fired at startup to populate it.
+
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import api "js:./api"
-
-output {
-    none {
-        html
-    }
-}
 
 component main node {
     text(value="got " + api.fetchHello("world"))
 }
 
-window {
+app {
     main
 }
 -- api/index.ts --

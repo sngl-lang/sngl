@@ -36,6 +36,6 @@ component main node {
     text(value="Score: {score}, Steps: {steps}")
 }
 
-window {
+app {
     main
 }

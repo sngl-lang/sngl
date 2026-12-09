@@ -22,6 +22,6 @@ component main ui.node {
     ui.text(value=load(__async_v))
 }
 
-ui.window {
+ui.app {
     main
 }

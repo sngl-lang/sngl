@@ -11,5 +11,5 @@ var formatted = $"Score: {decimal, number, decimal}"
 var sci = 1234567.89
 var scientific = $"Distance: {sci, number, scientific}"
 
-window {
+app {
 }

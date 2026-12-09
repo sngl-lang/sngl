@@ -17,8 +17,6 @@ stdout 'ok'
 import . "sngl:ui"
 import . "sngl:test"
 
-output { go { bubbletea } }
-
 component main node {
     var scores map[string, int] = {alice = 10, bob = 20}
     text(value="x")
@@ -28,11 +26,11 @@ func testHasAlice(t Test, c main) {
     t.assert(c.scores["alice"] == 10)
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:d13be9feb14909c1a2fde9c3e7edc7c5
+sha256:d1f29469d3965d89c6737e289ba25a5f
 {
   "results": [
     {

@@ -39,5 +39,5 @@ func testForElse(t Test, c board) {
     t.snapshot("empty")
 }
 
-window {
+app {
 }

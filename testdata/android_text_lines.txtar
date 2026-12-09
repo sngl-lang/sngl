@@ -9,16 +9,13 @@ call hands null is left out, so a plain text carries no argument for either.
 deny out/kotlin/android/MainScreen.kt `maxLines = null` -- an unset maxLines is left out
 deny out/kotlin/android/MainScreen.kt `softWrap = null` -- an unset whiteSpace is left out
 deny out/kotlin/android/MainScreen.kt `overflow = null` -- no overflow without a maxLines
+
+targets android
+
 -- app.sngl --
 import ui "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-ui.window #home(title="lines") {
+ui.app(title="lines") {
     var wide = false
     ui.vbox {
         ui.text(value="a title long enough to want clamping at two lines", style={maxLines=2})
@@ -336,9 +333,9 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
     return m
 }
 
-fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
+
+fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
 
@@ -464,4 +461,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:05a989186f4aaacb1ed18f82b0f273d0
+pass sha256:17a8e982f4dcca88bdca55495d438916

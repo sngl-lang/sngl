@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -110,5 +111,26 @@ func TestChangedFilesSeesEditsDuringTheRun(t *testing.T) {
 	got := changedFiles(before, after)
 	if want := []string{"added.go", "edited.go", "removed.go"}; !slices.Equal(got, want) {
 		t.Errorf("changedFiles = %q, want %q", got, want)
+	}
+}
+
+// A function in a package reached elsewhere passes, as does one listed by
+// name; any other fails, and a listed one the tool stopped reporting is stale.
+func TestUnreachedLeavesWhatIsReachedElsewhere(t *testing.T) {
+	var found []deadPackage
+	if err := json.Unmarshal([]byte(`[
+		{"Path": "duckfam.us/sngl/pkg/go/tui", "Funcs": [{"Name": "Run"}]},
+		{"Path": "duckfam.us/sngl", "Funcs": [{"Name": "FormatTo"}, {"Name": "FormatExpr"}, {"Name": "FormatType"}]},
+		{"Path": "duckfam.us/sngl/ir", "Funcs": [{"Name": "Own", "Position": {"File": "ir/build.go", "Line": 355}}]},
+		{"Path": "example.com/other", "Funcs": [{"Name": "Elsewhere"}]}
+	]`), &found); err != nil {
+		t.Fatal(err)
+	}
+	dead, stale := unreached(found)
+	if want := []string{"ir/build.go:355: unreachable func: Own"}; !slices.Equal(dead, want) {
+		t.Errorf("dead = %q, want %q", dead, want)
+	}
+	if want := []string{"codegen.GeneratedInputs"}; !slices.Equal(stale, want) {
+		t.Errorf("stale = %q, want %q", stale, want)
 	}
 }

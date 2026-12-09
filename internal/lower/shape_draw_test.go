@@ -17,8 +17,8 @@ func buildCanvasPkg(t *testing.T) (*ir.Package, *ir.NodeInst) {
 	// one. It is a family by being a member of the family of families, which
 	// is a member of itself.
 	families := &ir.Component{Name: "family", Pkg: &ir.Package{Path: "sngl:build"}, Builtin: ir.BuiltinFamilyOfFamilies}
-	families.Family = families
-	shapeTree := &ir.Component{Name: "shape", Pkg: &ir.Package{Path: "sngl:ui/draw"}, Builtin: ir.BuiltinFamilyShape, Family: families}
+	families.Family = ir.RefTo(families)
+	shapeTree := &ir.Component{Name: "shape", Pkg: &ir.Package{Path: "sngl:ui/draw"}, Builtin: ir.BuiltinFamilyShape, Family: ir.RefTo(families)}
 	shapeSlot := func() []*ir.SlotDecl {
 		return []*ir.SlotDecl{{
 			Name:    "shapes",
@@ -35,7 +35,7 @@ func buildCanvasPkg(t *testing.T) (*ir.Package, *ir.NodeInst) {
 	// lowering no longer writes.
 	rectComp := &ir.Component{
 		Name:         "rect",
-		Family:       shapeTree,
+		Family:       ir.RefTo(shapeTree),
 		Intrinsic:    "test:draw",
 		Slots:        shapeSlot(),
 		ChildrenType: childListType,
@@ -59,7 +59,7 @@ func buildCanvasPkg(t *testing.T) (*ir.Package, *ir.NodeInst) {
 
 	rectInst := &ir.NodeInst{
 		Name:      "rect",
-		Component: rectComp,
+		Component: ir.RefTo(rectComp),
 		Props: []ir.Arg{
 			{Name: "x", Value: &ir.Literal{Type: ir.TypFloat, Value: "10"}},
 			{Name: "y", Value: &ir.Literal{Type: ir.TypFloat, Value: "10"}},
@@ -74,14 +74,14 @@ func buildCanvasPkg(t *testing.T) (*ir.Package, *ir.NodeInst) {
 				Params: []*ir.Param{{Name: "e", Type: ir.NativeNamed("DrawContext")}},
 				Block: []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 					Type: ir.TypVoid,
-					Func: &ir.Func{Name: "paintRect"},
+					Func: ir.RefTo(&ir.Func{Name: "paintRect"}),
 				}}},
 			},
 		}},
 	}
 	canvasInst := &ir.NodeInst{
 		Name:      "canvas",
-		Component: canvasComp,
+		Component: ir.RefTo(canvasComp),
 		Props: []ir.Arg{
 			{Name: "width", Value: &ir.Literal{Type: ir.TypFloat, Value: "400"}},
 			{Name: "height", Value: &ir.Literal{Type: ir.TypFloat, Value: "300"}},
@@ -109,7 +109,7 @@ func TestShapeDraw_SkipsProgramsWithoutShapes(t *testing.T) {
 	if err := lower.Lower(pkg, lower.Features{Canvas: true}, lower.Options{}); err != nil {
 		t.Fatalf("lower error: %v", err)
 	}
-	if !onlyShapeNodes(canvasInst.Children) {
+	if !onlyShapeNodes(pkg, canvasInst.Children) {
 		t.Error("passShapeDraw ran on a program that declares no shapes")
 	}
 }
@@ -125,7 +125,7 @@ func TestShapeDraw_RunsWithoutADrawImport(t *testing.T) {
 	if err := lower.Lower(pkg, lower.Features{Canvas: true}, lower.Options{}); err != nil {
 		t.Fatalf("lower error: %v", err)
 	}
-	if onlyShapeNodes(canvasInst.Children) {
+	if onlyShapeNodes(pkg, canvasInst.Children) {
 		t.Error("passShapeDraw skipped a canvas because the package had no draw import")
 	}
 }
@@ -145,7 +145,7 @@ func TestShapeDraw_SplicesTheDrawingInPlace(t *testing.T) {
 		t.Fatal("expected the canvas to keep the statements that paint it")
 	}
 	for i, st := range canvasInst.Children {
-		if n, ok := st.(*ir.NodeInst); ok && ir.IsShapeFamily(n.Component.Family) {
+		if n, ok := st.(*ir.NodeInst); ok && ir.IsShapeFamily(n.Component.In(pkg).Family.In(pkg)) {
 			t.Errorf("children[%d] is still the shape %q, not the drawing", i, n.Name)
 		}
 	}
@@ -160,10 +160,10 @@ func TestShapeDraw_SplicesTheDrawingInPlace(t *testing.T) {
 
 // onlyShapeNodes reports whether stmts are all still un-spliced shapes, which
 // is what an unsearched canvas keeps.
-func onlyShapeNodes(stmts []ir.Stmt) bool {
+func onlyShapeNodes(pkg *ir.Package, stmts []ir.Stmt) bool {
 	for _, st := range stmts {
 		n, ok := st.(*ir.NodeInst)
-		if !ok || !ir.IsShapeFamily(n.Component.Family) {
+		if !ok || !ir.IsShapeFamily(n.Component.In(pkg).Family.In(pkg)) {
 			return false
 		}
 	}

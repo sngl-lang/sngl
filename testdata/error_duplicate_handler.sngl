@@ -7,6 +7,6 @@ component main node {
 func foo() {}
 func bar() {}
 
-window {
+app {
     main
 }

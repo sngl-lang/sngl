@@ -21,7 +21,7 @@ import ui "sngl:ui"
 
 var items list[string] = ["a"]
 
-ui.window(title="State") {
+ui.app(title="State") {
     ui.vbox {
         ui.button(text="more", @click { items.push("b") })
         nav.stack #pages {
@@ -40,7 +40,7 @@ import ui "sngl:ui"
 
 var shown = true
 
-ui.window(title="Cond") {
+ui.app(title="Cond") {
     nav.stack #pages {
         nav.page(href="/", title="Home") {}
         if shown {
@@ -60,7 +60,7 @@ component extras {
     }
 }
 
-ui.window(title="Group") {
+ui.app(title="Group") {
     nav.stack #pages {
         nav.page(href="/", title="Home") {
         }

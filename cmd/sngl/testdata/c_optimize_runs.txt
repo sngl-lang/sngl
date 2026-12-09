@@ -9,75 +9,77 @@
 [!gtk4] skip 'gtk4 needs its development libraries to build'
 [toolchain] [!headless] skip 'running it needs the headless compositor go tool verify provides'
 
-sngl run -v --lang c --platform gtk4 app.sngl
+sngl run -v --target cgtk4 app.sngl
 stdout '^squares 385$'
 [toolchain] stderr 'msg=exec cmd=\S+ args="\[-std=c17 .* -O0 '
 
-sngl run -v --lang c --platform gtk4 --opt optimize=o2 app.sngl
+sngl run -v --target cgtk4 --opt optimize=o2 app.sngl
 stdout '^squares 385$'
 [toolchain] stderr 'msg=exec cmd=\S+ args="\[-std=c17 .* -O2 '
 
-sngl run -v --release --lang c --platform gtk4 app.sngl
+sngl run -v --release --target cgtk4 app.sngl
 stdout '^squares 385$'
 [toolchain] stderr 'msg=exec cmd=\S+ args="\[-std=c17 .* -O2 '
 
 # An option set explicitly wins over the release default.
 
-sngl run -v --release --lang c --platform gtk4 --opt optimize=o0 app.sngl
+sngl run -v --release --target cgtk4 --opt optimize=o0 app.sngl
 stdout '^squares 385$'
 [toolchain] stderr 'msg=exec cmd=\S+ args="\[-std=c17 .* -O0 '
 ! stderr ' -O2 '
 
-sngl build -v --release --lang c --platform gtk4 app.sngl -o out
+sngl build -v --release --target cgtk4 app.sngl -o out
 [toolchain] stderr ' -O2 '
-[toolchain] exists out/app
+[toolchain] exists out/cgtk4
 
 # A library's headers pkg-config names are system headers, which the
 # program's -pedantic -Werror does not judge: under -O2 GLib's G_UNLIKELY
 # expands through __COUNTER__, which clang calls a C2y extension.
 
-[exec:clang] sngl build -v --release --lang c --platform gtk4 --opt cc=clang app.sngl -o clang
+[exec:clang] sngl build -v --release --target cgtk4 --opt cc=clang app.sngl -o clang
 [exec:clang] [toolchain] stderr 'msg=exec cmd=clang .* -O2 .*-isystem /usr/include/glib-2.0'
-[exec:clang] [toolchain] exists clang/app
+[exec:clang] [toolchain] exists clang/cgtk4
 
 # A test builds the program as a run does, and its record is a release
 # build's own.
 
-sngl test --release --platform=gtk4 --language=c app.sngl
+sngl test --release --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
-# The program sets it in its output block by the member's name, as it sets
+# The program sets it on its artifact by the member's name, as it sets
 # any enum, and the checker refuses what is no member.
 
 sngl build -v size.sngl -o size
 [toolchain] stderr 'msg=exec cmd=\S+ args="\[-std=c17 .* -Os '
 [toolchain] exists size/app
 ! sngl check notmember.sngl
-stderr 'notmember.sngl:4:16: cannot use string as Optimization for prop "optimize"'
+stderr 'notmember.sngl:5:17: cannot use string as Optimization for prop "optimize"'
 ! sngl check nosuch.sngl
-stderr 'nosuch.sngl:4:16: undefined: fast'
+stderr 'nosuch.sngl:5:17: undefined: fast'
 
 # The command line names a member too, and one that is none is refused,
 # naming the members, before anything is compiled.
 
-! sngl build --lang c --platform gtk4 --opt optimize=2 app.sngl -o out
+! sngl build --target cgtk4 --opt optimize=2 app.sngl -o out
 stderr '--opt optimize="2": 2 is no member of Optimization: o0, o1, o2, o3, size or debug'
 ! sngl run --opt optimize=fast app.sngl
 stderr '--opt optimize="fast": fast is no member of Optimization: o0, o1, o2, o3, size or debug'
-! sngl test --platform=gtk4 --language=c --opt optimize=fast app.sngl
+! sngl test --target cgtk4 --opt optimize=fast app.sngl
 stderr '--opt optimize="fast": fast is no member of Optimization: o0, o1, o2, o3, size or debug'
 
 # win32's C is MinGW's compile, at the same level.
 
 [!exec:x86_64-w64-mingw32-gcc] stop 'MinGW (x86_64) required'
 
-sngl build -v --release --lang c --platform win32 app.sngl -o win
-stdout 'win/app.exe'
+sngl build -v --release --target cwin32 app.sngl -o win
+stdout 'win/cwin32.exe'
 [toolchain] stderr 'msg=exec cmd=x86_64-w64-mingw32-gcc args="\[-std=c17 .* -O2 '
-[toolchain] exists win/app.exe
+[toolchain] exists win/cwin32.exe
 
 -- app.sngl --
-import c "sngl:x/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
+import c "sngl:language/c"
 import test "sngl:test"
 import time "sngl:time"
 import ui "sngl:ui"
@@ -90,13 +92,6 @@ func puts(s string) int
 
 #[c.native("exit")]
 func exit(code int)
-
-output {
-    c {
-        gtk4
-        win32
-    }
-}
 
 // The sum of the squares up to n, a loop an optimizer may fold.
 func squares(n int) int {
@@ -121,8 +116,22 @@ time.timer(interval=100ms, @tick {
     exit(0)
 })
 
-ui.window {
-    main()
+component shell ui.surface {
+    ui.window {
+        main()
+    }
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        shell
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        shell
+    }
 }
 
 func testSquares(t test.Test, c main) {
@@ -130,63 +139,63 @@ func testSquares(t test.Test, c main) {
     t.assert(c.n == 14)
 }
 -- size.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-output {
-    c(optimize=size) {
-        gtk4
+c.main(optimize=size) {
+    gtk4.app {
+        ui.window {
+            ui.text(value="small")
+        }
     }
-}
-
-ui.window {
-    ui.text(value="small")
 }
 -- nosuch.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-output {
-    c(optimize=fast) {
-        gtk4
+c.main(optimize=fast) {
+    gtk4.app {
+        ui.window {
+            ui.text(value="small")
+        }
     }
-}
-
-ui.window {
-    ui.text(value="small")
 }
 -- notmember.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-output {
-    c(optimize="2") {
-        gtk4
+c.main(optimize="2") {
+    gtk4.app {
+        ui.window {
+            ui.text(value="small")
+        }
     }
 }
-
-ui.window {
-    ui.text(value="small")
-}
--- testrun/build/gtk4/c/app.sngl/1 --
-sha256:37a39f58085e8e122c67aeb6f1c9190b
+-- testrun/build/gtk4/c/cgtk4/app.sngl/1 --
+sha256:85c9b47b4dbca94f7aea8ccd362ac2b4
 {
-  "stdout": "app"
+  "stdout": "cgtk4"
 }
--- testrun/build/gtk4/c/app.sngl/2 --
-sha256:c20da531d2075cb49bb9e2bb0ff4fdd2
+-- testrun/build/gtk4/c/cgtk4/app.sngl/2 --
+sha256:421b976fa416ad8c48184bb24f0f275b
 {
-  "stdout": "app"
+  "stdout": "cgtk4"
 }
 -- testrun/build/gtk4/c/size.sngl/1 --
-sha256:246d4d0f07e3e07551e7776dbdf4ca57
+sha256:de87f1c4f554d2a8c716a1858cc312dd
 {
   "stdout": "app"
 }
--- testrun/build/win32/c/app.sngl/1 --
-sha256:a7c1ebe22e2bb4c1b310bc8e856c7001
+-- testrun/build/win32/c/cwin32/app.sngl/1 --
+sha256:0a908494141aed860ed090c2b9832d7e
 {
-  "stdout": "app.exe"
+  "stdout": "cwin32.exe"
 }
 -- testrun/gtk4/c/app.sngl/main/release/1 --
-sha256:3a94944b135a4216e4551339b3e40d84
+sha256:e5a7ee506367f728033d7d554fcc6d9c
 {
   "results": [
     {
@@ -195,23 +204,23 @@ sha256:3a94944b135a4216e4551339b3e40d84
     }
   ]
 }
--- testrun/run/gtk4/c/app.sngl/1 --
-sha256:4c8f1ff35299701a47959e65ba57e788
+-- testrun/run/gtk4/c/cgtk4/app.sngl/1 --
+sha256:0f28b0868778318dba2c896b43555894
 {
   "stdout": "squares 385\n"
 }
--- testrun/run/gtk4/c/app.sngl/2 --
-sha256:b4cca5ddf7ee3b50d66b23f492b3a8f5
+-- testrun/run/gtk4/c/cgtk4/app.sngl/2 --
+sha256:d414891e57e496297a7094edf105e8e2
 {
   "stdout": "squares 385\n"
 }
--- testrun/run/gtk4/c/app.sngl/3 --
-sha256:37a39f58085e8e122c67aeb6f1c9190b
+-- testrun/run/gtk4/c/cgtk4/app.sngl/3 --
+sha256:85c9b47b4dbca94f7aea8ccd362ac2b4
 {
   "stdout": "squares 385\n"
 }
--- testrun/run/gtk4/c/app.sngl/4 --
-sha256:435d5097daff1b58eba7184aff8eed7c
+-- testrun/run/gtk4/c/cgtk4/app.sngl/4 --
+sha256:7a47b94211790ed2e136cb0ccfb232d8
 {
   "stdout": "squares 385\n"
 }

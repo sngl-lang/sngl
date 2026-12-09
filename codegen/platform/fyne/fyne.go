@@ -39,7 +39,7 @@ func (g *Generator) Generate(req *codegen.Request, sink codegen.Sink) error {
 	// generate, and quietly emitting Go under that flag would produce a build
 	// nobody asked for.
 	if req.Lang != nil && req.Lang.LanguageIdentifier() == "none" {
-		return fmt.Errorf("fyne: --language none is interpreted, not generated; use `sngl run --platform fyne --language none`")
+		return fmt.Errorf("fyne: the interpreter runs a program, it generates none; use `sngl run --interpret --platform fyne`")
 	}
 	// Agent-mode test build: suppress the user's main() loop and force
 	// the package name to "main" so the agent's func main() compiles

@@ -28,5 +28,5 @@ func testSelectFemale(t Test, c i18nSelect) {
     t.assert(c.indicator == "User is available now")
 }
 
-window {
+app {
 }

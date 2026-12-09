@@ -30,6 +30,6 @@ func testShadowedSlotReadsTheBinding(t Test, c main) {
     t.snapshot("rows")
 }
 
-window {
+app {
     main
 }

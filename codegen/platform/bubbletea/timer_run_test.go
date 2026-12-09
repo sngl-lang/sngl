@@ -29,7 +29,7 @@ component beat(label = "") node {
     text(value="{label} {beats}")
 }
 
-window {
+app {
     var (
         seconds = 0
         running = true
@@ -132,7 +132,7 @@ func TestATimerTicksInTheEmittedProgram(t *testing.T) {
 	// compile. A harness that skips it tests a program `sngl generate` never
 	// produces.
 	optCfg := &optimize.Config{Platform: "bubbletea", Language: "go"}
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, "bubbletea", "go")
 	if err := optimize.Optimize(pkg, optCfg); err != nil {
 		t.Fatalf("optimize: %v", err)
 	}

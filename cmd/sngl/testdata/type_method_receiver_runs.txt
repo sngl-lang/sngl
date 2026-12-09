@@ -9,16 +9,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
@@ -81,11 +81,11 @@ func testTypeMethodsReadTheirReceiver(t Test, c main) {
     t.assert(c.flipped == 3)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:d5ee8cf9ee84555b989cafc11f823326
+sha256:a429868a62706cc75f424b26f3972d2f
 {
   "results": [
     {
@@ -95,7 +95,7 @@ sha256:d5ee8cf9ee84555b989cafc11f823326
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:ced491fec3d81e9ea184f9de185c01e7
+sha256:b1ec27700f53af754d1ebb88cee83c0a
 {
   "results": [
     {
@@ -115,7 +115,7 @@ sha256:38ae060aedd9446141682856c04fa7e4
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:fadbd7ef20eccaa2917ad2605bada45c
+sha256:32839b0a4a0d7a2a77ad4484572ac6c2
 {
   "results": [
     {
@@ -125,7 +125,7 @@ sha256:fadbd7ef20eccaa2917ad2605bada45c
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:6735bba1998e25027991a92f4e237868
+sha256:32eaa6e174df40824f38012459d9f882
 {
   "results": [
     {

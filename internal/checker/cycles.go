@@ -162,7 +162,7 @@ func (g *cycleGraph) walkReads(v cycleVertex, root any, vars bool, self []*ir.Va
 			if !ok {
 				return nil
 			}
-			h, ok := id.Sym.(*ir.Var)
+			h, ok := id.Sym.Raw.(*ir.Var)
 			if !ok || g.props[h] == nil {
 				return nil
 			}
@@ -171,7 +171,7 @@ func (g *cycleGraph) walkReads(v cycleVertex, root any, vars bool, self []*ir.Va
 			}
 			return ir.SkipDir
 		case *ir.Ident:
-			switch s := x.Sym.(type) {
+			switch s := x.Sym.Raw.(type) {
 			case *ir.Var:
 				switch {
 				case s.IsConst && s.Init != nil, vars && g.vars[s]:
@@ -183,8 +183,8 @@ func (g *cycleGraph) walkReads(v cycleVertex, root any, vars bool, self []*ir.Va
 				}
 			}
 		case *ir.Call:
-			if x.Func != nil && g.funcs[x.Func] {
-				g.edge(v, cycleVertex{sym: x.Func}, callExprPos(x))
+			if x.Func.Raw != nil && g.funcs[x.Func.Raw] {
+				g.edge(v, cycleVertex{sym: x.Func.Raw}, callExprPos(x))
 			}
 		}
 		return nil

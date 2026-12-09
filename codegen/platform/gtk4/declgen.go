@@ -19,7 +19,7 @@ import (
 const lookPropName = "look"
 
 // widgetHeader is the imports widgetDecls's declarations are written against.
-const widgetHeader = "import marks \"sngl:internal/marks\"\nimport macro \"sngl:macro\"\nimport ui \"sngl:ui\"\nimport gen \"sngl:x/gen\"\nimport go \"sngl:language/go\"\nimport c \"sngl:x/c\"\n"
+const widgetHeader = "import marks \"sngl:internal/marks\"\nimport macro \"sngl:macro\"\nimport ui \"sngl:ui\"\nimport gen \"sngl:x/gen\"\nimport go \"sngl:language/go\"\nimport c \"sngl:language/c\"\n"
 
 // WidgetSource is the platform's own widget declarations: every class of the
 // bundled GIR, made, filled and written through the C functions GTK names,

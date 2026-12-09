@@ -38,7 +38,7 @@ component App() ui.node {
         at = odd ? 0.1 : 0.0
     })
 }
-ui.window(title="S") { App() }
+ui.app(title="S") { App() }
 `
 	inBrowser(t, src, func(page *rod.Page) {
 		r := page.MustElement(`input[type="range"]`)

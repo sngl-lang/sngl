@@ -2,24 +2,12 @@ sngl:settings on each target. A test keeps its values in the library's
 memory var, which is program state, so each starts with none: nothing opens
 the platform's place, the program's own entry point being what opens it.
 
+targets bubbletea fyne gtk4 html android
+
 -- app.sngl --
 import settings "sngl:settings"
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    none {
-        html
-    }
-    kotlin {
-        android
-    }
-}
 
 var language option[string] = null
 var count option[int] = null
@@ -69,7 +57,7 @@ func testAValueThatNoLongerReadsIsPassedOver(t test.Test, c app) {
     t.assert(count == 1)
 }
 
-ui.window {
+ui.app {
     app
 }
 func testAScopeKeepsItsOwn(t test.Test, c app) {
@@ -297,6 +285,7 @@ func (m *Model) save__int(name string, value int, __ctx_store Store) {
 	} else {
 		snglsettings.Write(_scope(__ctx_store), name, text)
 	}
+	m.__after_sngl_settings_save__int()
 }
 
 func (m *Model) save__string(name string, value string, __ctx_store Store) {
@@ -306,21 +295,22 @@ func (m *Model) save__string(name string, value string, __ctx_store Store) {
 	} else {
 		snglsettings.Write(_scope(__ctx_store), name, text)
 	}
+	m.__after_sngl_settings_save__string()
 }
 
 func (m *Model) load__int(name string, __ctx_store Store) *int {
-	var __lt1 string
+	var __lt0 string
 	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		__lt1 = func() string {
+		__lt0 = func() string {
 			if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
 				return __v
 			}
 			return ""
 		}()
 	} else {
-		__lt1 = snglsettings.Read(_scope(__ctx_store), name)
+		__lt0 = snglsettings.Read(_scope(__ctx_store), name)
 	}
-	text := __lt1
+	text := __lt0
 	if text == "" {
 		return nil
 	}
@@ -341,13 +331,21 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 }
 
 func _scope(s Store) string {
-	var __lt2 string
+	var __lt0 string
 	if s.Scope != nil {
-		__lt2 = (*(s.Scope))
+		__lt0 = (*(s.Scope))
 	} else {
-		__lt2 = ""
+		__lt0 = ""
 	}
-	return __lt2
+	return __lt0
+}
+
+func (m *Model) __after_sngl_settings_save__int() {
+	return
+}
+
+func (m *Model) __after_sngl_settings_save__string() {
+	return
 }
 
 func (m *Model) __effect0_enter() {
@@ -367,13 +365,13 @@ func (m *Model) __effect0_enter() {
 
 func (m *Model) __effect1_mount() {
 	got := m.load__string("language", m.__ctx_store)
-	var __lt3 *string
+	var __lt0 *string
 	if got != nil {
-		__lt3 = got
+		__lt0 = got
 	} else {
-		__lt3 = snglSome("English")
+		__lt0 = snglSome("English")
 	}
-	m.held__inst0 = __lt3
+	m.held__inst0 = __lt0
 	__held_value := m.held__inst0
 	m.language = __held_value
 	m.__effect2_dirty = true
@@ -424,13 +422,13 @@ func (m *Model) __effect3_enter() {
 
 func (m *Model) __effect4_mount() {
 	got := m.load__int("count", m.__ctx_store)
-	var __lt4 *int
+	var __lt1 *int
 	if got != nil {
-		__lt4 = got
+		__lt1 = got
 	} else {
-		__lt4 = snglSome(1)
+		__lt1 = snglSome(1)
 	}
-	m.held__inst1 = __lt4
+	m.held__inst1 = __lt1
 	__held_value := m.held__inst1
 	m.count = __held_value
 	m.__effect5_dirty = true
@@ -950,6 +948,7 @@ func (m *Model) save__int(name string, value int, __ctx_store Store) {
 	} else {
 		snglsettings.Write(_scope(__ctx_store), name, text)
 	}
+	m.__after_sngl_settings_save__int()
 }
 
 func (m *Model) save__string(name string, value string, __ctx_store Store) {
@@ -959,21 +958,22 @@ func (m *Model) save__string(name string, value string, __ctx_store Store) {
 	} else {
 		snglsettings.Write(_scope(__ctx_store), name, text)
 	}
+	m.__after_sngl_settings_save__string()
 }
 
 func (m *Model) load__int(name string, __ctx_store Store) *int {
-	var __lt1 string
+	var __lt0 string
 	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		__lt1 = func() string {
+		__lt0 = func() string {
 			if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
 				return __v
 			}
 			return ""
 		}()
 	} else {
-		__lt1 = snglsettings.Read(_scope(__ctx_store), name)
+		__lt0 = snglsettings.Read(_scope(__ctx_store), name)
 	}
-	text := __lt1
+	text := __lt0
 	if text == "" {
 		return nil
 	}
@@ -994,13 +994,21 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 }
 
 func _scope(s Store) string {
-	var __lt2 string
+	var __lt0 string
 	if s.Scope != nil {
-		__lt2 = (*(s.Scope))
+		__lt0 = (*(s.Scope))
 	} else {
-		__lt2 = ""
+		__lt0 = ""
 	}
-	return __lt2
+	return __lt0
+}
+
+func (m *Model) __after_sngl_settings_save__int() {
+	return
+}
+
+func (m *Model) __after_sngl_settings_save__string() {
+	return
 }
 
 func (m *Model) __effect4_enter() {
@@ -1021,13 +1029,13 @@ func (m *Model) __effect4_enter() {
 
 func (m *Model) __effect5_mount() {
 	got := m.load__string("language", m.__ctx_store)
-	var __lt5 *string
+	var __lt0 *string
 	if got != nil {
-		__lt5 = got
+		__lt0 = got
 	} else {
-		__lt5 = snglSome("English")
+		__lt0 = snglSome("English")
 	}
-	m.held__inst0__inst0 = __lt5
+	m.held__inst0__inst0 = __lt0
 	__held_value := m.held__inst0__inst0
 	m.language = __held_value
 	m.__effect6_dirty = true
@@ -1063,13 +1071,13 @@ func (m *Model) __effect6_update() {
 
 func (m *Model) __effect7_mount() {
 	got := m.load__int("count", m.__ctx_store)
-	var __lt6 *int
+	var __lt1 *int
 	if got != nil {
-		__lt6 = got
+		__lt1 = got
 	} else {
-		__lt6 = snglSome(1)
+		__lt1 = snglSome(1)
 	}
-	m.held__inst1__inst0 = __lt6
+	m.held__inst1__inst0 = __lt1
 	__held_value := m.held__inst1__inst0
 	m.count = __held_value
 	m.__effect8_dirty = true
@@ -1297,13 +1305,13 @@ func newPrefsInstance(__model *Model, __a___ctx_store Store, __a___on_language *
 
 func (c *PrefsInstance) __effect0_mount() {
 	got := c.__model.load__string("language", c.__prop___ctx_store)
-	var __lt3 *string
+	var __lt0 *string
 	if got != nil {
-		__lt3 = got
+		__lt0 = got
 	} else {
-		__lt3 = snglSome("English")
+		__lt0 = snglSome("English")
 	}
-	c.held__inst0 = __lt3
+	c.held__inst0 = __lt0
 	__held_value := c.held__inst0
 	c.__model.language = __held_value
 	c.__model.__effect6_dirty = true
@@ -1337,13 +1345,13 @@ func (c *PrefsInstance) __effect1_update() {
 
 func (c *PrefsInstance) __effect2_mount() {
 	got := c.__model.load__int("count", c.__prop___ctx_store)
-	var __lt4 *int
+	var __lt1 *int
 	if got != nil {
-		__lt4 = got
+		__lt1 = got
 	} else {
-		__lt4 = snglSome(1)
+		__lt1 = snglSome(1)
 	}
-	c.held__inst1 = __lt4
+	c.held__inst1 = __lt1
 	__held_value := c.held__inst1
 	c.__model.count = __held_value
 	c.__model.__effect8_dirty = true
@@ -1716,6 +1724,7 @@ func Save__int(name string, value int, __ctx_store Store) {
 	} else {
 		snglsettings.Write(_scope(__ctx_store), name, text)
 	}
+	__after_sngl_settings_save__int()
 }
 
 func Save__string(name string, value string, __ctx_store Store) {
@@ -1725,21 +1734,22 @@ func Save__string(name string, value string, __ctx_store Store) {
 	} else {
 		snglsettings.Write(_scope(__ctx_store), name, text)
 	}
+	__after_sngl_settings_save__string()
 }
 
 func Load__int(name string, __ctx_store Store) *int {
-	var __lt1 string
+	var __lt0 string
 	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		__lt1 = func() string {
+		__lt0 = func() string {
 			if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
 				return __v
 			}
 			return ""
 		}()
 	} else {
-		__lt1 = snglsettings.Read(_scope(__ctx_store), name)
+		__lt0 = snglsettings.Read(_scope(__ctx_store), name)
 	}
-	text := __lt1
+	text := __lt0
 	if text == "" {
 		return nil
 	}
@@ -1769,10 +1779,12 @@ func _init() {
 
 func _hold() {
 	m._holding = true
+	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
+	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -1796,6 +1808,7 @@ func _reset() {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1895,6 +1908,7 @@ func _toplevelDetach(box cgo.Widget) {
 			}
 		}
 	}
+	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
@@ -1935,13 +1949,13 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 }
 
 func _scope(s Store) string {
-	var __lt2 string
+	var __lt0 string
 	if s.Scope != nil {
-		__lt2 = (*(s.Scope))
+		__lt0 = (*(s.Scope))
 	} else {
-		__lt2 = ""
+		__lt0 = ""
 	}
-	return __lt2
+	return __lt0
 }
 
 func _rtSignalConnect(w cgo.Widget, signal string, fn func()) {
@@ -1964,6 +1978,7 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
+	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -2030,13 +2045,13 @@ func _menuApply(box cgo.Widget) {
 		if button != nil {
 			menu := cgo.GMenuNew()
 			group := cgo.GSimpleActionGroupNew()
-			var __lt3 *cgo.Widget
+			var __lt0 *cgo.Widget
 			if _leavesFrom(cgo.GtkWidgetGetFirstChild(box)) == 1 {
-				__lt3 = _firstLeafFrom(cgo.GtkWidgetGetFirstChild(box))
+				__lt0 = _firstLeafFrom(cgo.GtkWidgetGetFirstChild(box))
 			} else {
-				__lt3 = nil
+				__lt0 = nil
 			}
-			only := __lt3
+			only := __lt0
 			if (only != nil) && (_entriesFrom(cgo.GtkWidgetGetFirstChild((*(only)))) > 0) {
 				_menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(only)))), menu, group, 0, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(only)))))
 			} else {
@@ -2067,8 +2082,8 @@ func _toplevelHidden(box cgo.Widget) {
 	if t != nil {
 		if (*(t)).Visible {
 			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Attached: (*(t)).Attached, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
-			shown__r0 := (*(t)).Shown
-			shown__r0(false)
+			shown := (*(t)).Shown
+			shown(false)
 		}
 	}
 }
@@ -2159,13 +2174,13 @@ func _leavesFrom(c *cgo.Widget) int {
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
 		if e != nil {
-			var __lt4 int
+			var __lt0 int
 			if (*(e)).Group {
-				__lt4 = _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+				__lt0 = _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c))))
 			} else {
-				__lt4 = 1
+				__lt0 = 1
 			}
-			return (rest + __lt4)
+			return (rest + __lt0)
 		}
 		return rest
 	}
@@ -2304,7 +2319,7 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 		display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
 		dir := _iconDir(display)
 		if dir != "" {
-			var count__r0 int = 1
+			var count int = 1
 			icons := func(h any) *_IconsState {
 				if v, ok := h.(_IconsState); ok {
 					return &v
@@ -2312,10 +2327,10 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 				return nil
 			}(cgo.GObjectGetData(display, "sngl-icons"))
 			if icons != nil {
-				count__r0 = ((*(icons)).Count + 1)
+				count = ((*(icons)).Count + 1)
 			}
-			cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count__r0, Dir: dir})
-			name := ((("sngl-icon-" + fmt.Sprint(cgo.Getpid())) + "-") + fmt.Sprint(count__r0))
+			cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: dir})
+			name := ((("sngl-icon-" + fmt.Sprint(cgo.Getpid())) + "-") + fmt.Sprint(count))
 			if cgo.GdkTextureSaveToPng((cgo.Texture)(unsafe.Pointer((*(tex)))), (((dir + "/") + name) + ".png")) {
 				cgo.GtkWindowSetIconName((*(win)), name)
 			}
@@ -2356,13 +2371,13 @@ func _keyName(keyval int, state int) string {
 		return ""
 	}
 	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
-		var __lt5 int
+		var __lt0 int
 		if ((state / 1) % 2) != 0 {
-			__lt5 = int(cgo.GUnicharToupper(int(r)))
+			__lt0 = int(cgo.GUnicharToupper(int(r)))
 		} else {
-			__lt5 = int(cgo.GUnicharTolower(int(r)))
+			__lt0 = int(cgo.GUnicharTolower(int(r)))
 		}
-		r = __lt5
+		r = __lt0
 	}
 	return func(c int) string {
 		if c < 0 || c > utf8.MaxRune {
@@ -2370,6 +2385,27 @@ func _keyName(keyval int, state int) string {
 		}
 		return string(rune(c))
 	}(r)
+}
+
+func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta bool, editing bool, then func()) bool {
+	k := func(h any) *_KeyState {
+		if v, ok := h.(_KeyState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
+	if k == nil {
+		__after_sngl_platform_gtk4__hear()
+		return false
+	}
+	outer := m._heard
+	m._heard = _HeardState{Hearing: true, Key: key, Ctrl: ctrl, Alt: alt, Shift: shift, Meta: meta, Editing: editing, Then: then}
+	run := (*(k)).Run
+	run()
+	stopped := m._heard.Stopped
+	m._heard = outer
+	__after_sngl_platform_gtk4__hear()
+	return stopped
 }
 
 func _windowBack(box cgo.Widget) bool {
@@ -2473,39 +2509,20 @@ func _iconDir(display cgo.Object) string {
 		}
 		return nil
 	}(cgo.GObjectGetData(display, "sngl-icons"))
-	var count__r1 int = 0
+	var count int = 0
 	if icons != nil {
 		if (*(icons)).Dir != "" {
 			return (*(icons)).Dir
 		}
-		count__r1 = (*(icons)).Count
+		count = (*(icons)).Count
 	}
 	dir := cgo.GDirMakeTmp("sngl-icons-XXXXXX", nil)
 	if dir == nil {
 		return ""
 	}
 	cgo.GtkIconThemeAddSearchPath(cgo.GtkIconThemeGetForDisplay(cgo.GdkDisplayGetDefault()), (*(dir)))
-	cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count__r1, Dir: (*(dir))})
+	cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: (*(dir))})
 	return (*(dir))
-}
-
-func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta bool, editing bool, then func()) bool {
-	k := func(h any) *_KeyState {
-		if v, ok := h.(_KeyState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
-	if k == nil {
-		return false
-	}
-	outer := m._heard
-	m._heard = _HeardState{Hearing: true, Key: key, Ctrl: ctrl, Alt: alt, Shift: shift, Meta: meta, Editing: editing, Then: then}
-	run := (*(k)).Run
-	run()
-	stopped := m._heard.Stopped
-	m._heard = outer
-	return stopped
 }
 
 func _backFrom(c *cgo.Widget) *cgo.Widget {
@@ -2557,6 +2574,42 @@ func _menuEntrySelect(w cgo.Widget) {
 	}
 }
 
+func __after_sngl_settings_save__int() {
+	return
+}
+
+func __after_sngl_settings_save__string() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hold() {
+	return
+}
+
+func __after_sngl_platform_gtk4__present() {
+	return
+}
+
+func __after_sngl_platform_gtk4__reset() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelDetach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__appActivated() {
+	return
+}
+
+func __after_sngl_platform_gtk4__toplevelAttach() {
+	return
+}
+
+func __after_sngl_platform_gtk4__hear() {
+	return
+}
+
 func __effect4_enter() {
 	m.__effect4_desired = []bool{}
 	if m.shown {
@@ -2575,13 +2628,13 @@ func __effect4_enter() {
 
 func __effect5_mount() {
 	got := Load__string("language", m.__ctx_store)
-	var __lt8 *string
+	var __lt0 *string
 	if got != nil {
-		__lt8 = got
+		__lt0 = got
 	} else {
-		__lt8 = snglSome("English")
+		__lt0 = snglSome("English")
 	}
-	m.held__inst0__inst0 = __lt8
+	m.held__inst0__inst0 = __lt0
 	__held_value := m.held__inst0__inst0
 	m.language = __held_value
 	m.__effect6_dirty = true
@@ -2617,13 +2670,13 @@ func __effect6_update() {
 
 func __effect7_mount() {
 	got := Load__int("count", m.__ctx_store)
-	var __lt9 *int
+	var __lt1 *int
 	if got != nil {
-		__lt9 = got
+		__lt1 = got
 	} else {
-		__lt9 = snglSome(1)
+		__lt1 = snglSome(1)
 	}
-	m.held__inst1__inst0 = __lt9
+	m.held__inst1__inst0 = __lt1
 	__held_value := m.held__inst1__inst0
 	m.count = __held_value
 	m.__effect8_dirty = true
@@ -2931,6 +2984,7 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
         } else {
         	SnglSettings.write((if ((__ctx_store.scope != null)) __ctx_store.scope!! else ""), name, text)
         }
+        __after_sngl_settings_save__int()
     }
     fun save__string(name: String, value: String, __ctx_store: Store) {
         var text = SnglCodec.encode(value, SnglCodec.string())
@@ -2939,6 +2993,7 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
         } else {
         	SnglSettings.write((if ((__ctx_store.scope != null)) __ctx_store.scope!! else ""), name, text)
         }
+        __after_sngl_settings_save__string()
     }
     fun load__int(name: String, __ctx_store: Store): Int? {
         var text = (if (((__ctx_store.place == SnglPlace.MEMORY) || !SnglSettings.persistent())) memory.getOrDefault((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name), "") else SnglSettings.read((if ((__ctx_store.scope != null)) __ctx_store.scope!! else ""), name))
@@ -3153,6 +3208,14 @@ fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?
         onDispose {
         }
     }
+}
+
+fun __after_sngl_settings_save__int() {
+    return
+}
+
+fun __after_sngl_settings_save__string() {
+    return
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglCodec.kt --
 package test.sngl.app
@@ -3815,6 +3878,7 @@ window.__sngl_boot = () => {
       localStorage.setItem("sngl.settings/" + (__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
     }
     ;
+    __after_sngl_settings_save__int();
   }
   function save__string(name, value, __ctx_store2) {
     let text = _snglJSONEncode(value, { k: "str" });
@@ -3826,6 +3890,7 @@ window.__sngl_boot = () => {
       localStorage.setItem("sngl.settings/" + (__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
     }
     ;
+    __after_sngl_settings_save__string();
   }
   function load__int(name, __ctx_store2) {
     let text = __ctx_store2.place === "memory" || !(typeof localStorage !== "undefined" && !globalThis.__snglSettingsInMemory) ? state.memory.has((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) ? state.memory.get((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) : "" : localStorage.getItem("sngl.settings/" + (__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) ?? "";
@@ -3897,6 +3962,12 @@ window.__sngl_boot = () => {
   var __effects1_pending = false;
   var __effects1_torn = false;
   var __effects1_steps = 0;
+  function __after_sngl_settings_save__int() {
+    return;
+  }
+  function __after_sngl_settings_save__string() {
+    return;
+  }
   function __effect4_enter() {
     __effect4_desired = [];
     if (state.shown) {
@@ -4219,12 +4290,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:968df320d4c66e3a81ebd3c194049fa2
+pass sha256:614bedbf4cfb91298b7210a94f62fe6d
 -- run/go/fyne --
-pass sha256:668f1e19ed0873a32a693be0449bb18c
+pass sha256:72889e56e404b8a108935668c628180b
 -- run/go/gtk4 --
-pass sha256:bd14c3060195d28129af4799d44d8f04
+pass sha256:7cc88dab884395742f53ada2082a21de
 -- run/kotlin/android --
-pass sha256:bbaed7780e1f1e0dea20dc73b1d3de57
+pass sha256:4b81ab6c6ea9a09fc881777faca044be
 -- run/none/html --
-pass sha256:ac80c9640e41f09bae0c515c696cc187
+pass sha256:871b6cf9b7f029c8956987373590bf6f

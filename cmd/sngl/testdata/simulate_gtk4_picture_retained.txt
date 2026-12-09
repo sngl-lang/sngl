@@ -49,6 +49,6 @@ func testHolds(t test.Test, c page) {
     t.assert(c.url == "a.png")
 }
 
-ui.window(title="t") {
+ui.app(title="t") {
     page
 }

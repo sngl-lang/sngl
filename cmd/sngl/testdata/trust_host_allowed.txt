@@ -67,7 +67,7 @@ import pc "./pc"
 
 const v = pc.run()
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="ran: [{v}]")
 }
 -- app/pc/pc.sngl --

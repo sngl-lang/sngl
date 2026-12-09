@@ -17,15 +17,11 @@ deny out/none/html/index.html `title: "Home"` -- the page does not carry its own
 deny out/none/html/about.html `title: "Home"` -- the page does not carry its own copy of the list
 deny out/none/html/help.html `assets/consts|__snglShared` -- a page whose reads all folded loads nothing
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import nav "sngl:ui/nav"
-
-output {
-    none {
-        html
-    }
-}
 
 struct Entry {
     title string
@@ -34,7 +30,7 @@ struct Entry {
 
 const entries = [Entry{title="Home", href="/"}, Entry{title="About", href="/about.html"}, Entry{title="Help", href="/help.html"}]
 
-window(title=pages.current.title) {
+app(title=pages.current.title) {
     var pick = 0
     var shown = 2
 

@@ -48,7 +48,7 @@ component both ui.node {
     page(name="bb")
 }
 
-ui.window {
+ui.app {
     both
 }
 
@@ -73,11 +73,13 @@ component page(name string) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     page(name="a")
 }
 
 -- twice.sngl --
+import html "sngl:platform/html"
+import go "sngl:language/go"
 import async "sngl:async"
 import ui "sngl:ui"
 
@@ -98,8 +100,16 @@ component both ui.node {
     asked(on="bb", :value=m)
 }
 
-ui.window {
+ui.app {
     both
+}
+
+go.main #server {
+    html.server {
+        ui.window {
+            both
+        }
+    }
 }
 
 -- named.sngl --
@@ -123,6 +133,6 @@ component both ui.node {
     asked #second(on="bb", :value=m)
 }
 
-ui.window {
+ui.app {
     both
 }

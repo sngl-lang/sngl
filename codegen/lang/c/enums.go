@@ -34,7 +34,7 @@ func (c *Context) enumType(t *ir.Type, ed *ir.EnumDef) string {
 // enumLit is a value of t, a payload enum, holding member with payload, nil
 // for a member that carries none.
 func (c *Context) enumLit(t *ir.Type, member string, payload string) string {
-	ed := ir.PayloadEnum(t)
+	ed := ir.PayloadEnum(c.Ctx.Pkg, t)
 	tag := strconv.Itoa(ed.MemberIndex(member))
 	if payload == "" {
 		return "((" + c.typeName(t) + "){.tag = " + tag + "})"
@@ -45,12 +45,12 @@ func (c *Context) enumLit(t *ir.Type, member string, payload string) string {
 // enumIntrinsic renders enum.is and enum.payload, and reports whether n was
 // one.
 func (c *Context) enumIntrinsic(n *ir.Call) (string, bool) {
-	id := n.Func.Intrinsic
+	id := n.Func.In(c.Ctx.Pkg).Intrinsic
 	if id != ir.EnumIsIntrinsic && id != ir.EnumPayloadIntrinsic || len(n.Args) != 2 {
 		return "", false
 	}
 	t := n.Args[0].Value.ExprType()
-	ed := ir.PayloadEnum(t)
+	ed := ir.PayloadEnum(c.Ctx.Pkg, t)
 	lit, ok := n.Args[1].Value.(*ir.Literal)
 	if ed == nil || !ok {
 		return c.fail("%s of a %s", id, t), true
@@ -66,7 +66,7 @@ func (c *Context) enumIntrinsic(n *ir.Call) (string, bool) {
 // payload, present only where e holds that member. A function the file
 // defines, so the operand is evaluated once.
 func (c *Context) enumSelect(t *ir.Type, n *ir.Select, operand string) string {
-	ed := ir.PayloadEnum(t)
+	ed := ir.PayloadEnum(c.Ctx.Pkg, t)
 	ot := n.Type
 	if ot == nil || ot.Kind != ir.TypeOption || len(ot.Elems) != 1 || ed.MemberIndex(n.Field) < 0 {
 		return c.fail("selecting %s of %s", n.Field, t)

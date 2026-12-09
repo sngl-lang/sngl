@@ -3,16 +3,11 @@ name and provides contain as Fit, cover as Crop, fill as FillBounds, none as
 None and scaleDown as Inside to the picture it holds. Every image was
 contained, whatever `fit` said.
 
+targets android
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
-
-ui.window {
+ui.app {
     var how = ui.ObjectFit.cover
     ui.image(fit=how) {
         ui.remote(url="https://example.com/a.png")

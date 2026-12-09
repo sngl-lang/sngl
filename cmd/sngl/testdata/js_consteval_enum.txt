@@ -48,7 +48,7 @@ const c = lib.pickColor()
 const l = lib.pickLevel()
 const s = lib.pickCode()
 
-window {
+app {
     var col = c
     var lvl = l
     var code = s

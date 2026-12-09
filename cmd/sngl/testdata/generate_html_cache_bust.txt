@@ -25,13 +25,8 @@ stdout '^logo\.svg$'
 stdout '^site\.css$'
 
 -- app.sngl --
+import html "sngl:platform/html"
 import . "sngl:ui"
-
-output {
-    none {
-        html(stylesheet="site.css")
-    }
-}
 
 import here "file:."
 import ui "sngl:ui"
@@ -44,8 +39,10 @@ component main node {
     }
 }
 
-ui.window {
-    main
+html.site(stylesheet="site.css") {
+    ui.window {
+        main
+    }
 }
 -- site.css --
 body { background: #fff; }

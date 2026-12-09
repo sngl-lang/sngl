@@ -112,11 +112,11 @@ func testEmpty(t test.Test, c page) {
     t.assert(c.l.b.length() == 0)
 }
 
-ui.window {
+ui.app {
     page
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:eae56fe6da11cfc8a7a391b2a96b5172
+sha256:6a0c8be56e13df8a249e053ac1726962
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:eae56fe6da11cfc8a7a391b2a96b5172
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:400bcf34a643e059c74891cb5de8a4c3
+sha256:3200a11c1a7cc928d944d3590a13c8d6
 {
   "results": [
     {
@@ -168,7 +168,7 @@ sha256:400bcf34a643e059c74891cb5de8a4c3
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:1eaeae554e1f85b0a7f80cfc9a3efc87
+sha256:4cd269143dbbb2195339b06c4742f35e
 {
   "results": [
     {
@@ -194,7 +194,7 @@ sha256:1eaeae554e1f85b0a7f80cfc9a3efc87
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:d4dc36c9475089e5cb44cd344a6b68d7
+sha256:25618e8eb3916f41b967de2849e3b036
 {
   "results": [
     {
@@ -220,7 +220,7 @@ sha256:d4dc36c9475089e5cb44cd344a6b68d7
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:3340d9fae5ad17ee10e5fda0f4ccad4a
+sha256:da7646128c3c9bcbb3aa514f475391c0
 {
   "results": [
     {

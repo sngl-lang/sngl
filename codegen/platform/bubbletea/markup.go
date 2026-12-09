@@ -263,7 +263,7 @@ func enumMember(e ir.Expr) string {
 func (vc *irViewContext) renderFlow(n *ir.NodeInst, resultVar, look string) {
 	saved := vc.gc
 	defer func() { vc.gc = saved }()
-	seed := vc.withSpanStyle(spanCascade{}, vc.spanStyleFields(codegen.NodeProp(n, "seed"), resultVar+"Seed"))
+	seed := vc.withSpanStyle(spanCascade{}, vc.spanStyleFields(codegen.NodeProp(saved.Ctx.Pkg, n, "seed"), resultVar+"Seed"))
 	vc.line(`%s = ""`, resultVar)
 	for _, child := range n.Children {
 		vc.renderSpan(child, resultVar, seed)
@@ -282,7 +282,7 @@ func (vc *irViewContext) spanStyleFields(e ir.Expr, local string) ir.Expr {
 	if _, ok := e.(*ir.StructLit); ok {
 		return e
 	}
-	sd, ok := e.ExprType().Decl.(*ir.StructDef)
+	sd, ok := e.ExprType().Decl.In(vc.gc.Ctx.Pkg).(*ir.StructDef)
 	if !ok || sd == nil {
 		return nil
 	}
@@ -290,7 +290,7 @@ func (vc *irViewContext) spanStyleFields(e ir.Expr, local string) ir.Expr {
 	vc.line("_ = %s", local)
 	vc.gc = vc.gc.WithLocal(local)
 	held := &ir.Ident{Name: local, Type: e.ExprType()}
-	lit := &ir.StructLit{Type: e.ExprType(), Def: sd}
+	lit := &ir.StructLit{Type: e.ExprType(), Def: ir.RefTo(sd)}
 	for _, f := range sd.Fields {
 		lit.Fields = append(lit.Fields, ir.FieldInit{Name: f.Name, Value: &ir.Select{Type: f.Type, Operand: held, Field: f.Name}})
 	}
@@ -306,19 +306,19 @@ func (vc *irViewContext) spanStyleFields(e ir.Expr, local string) ir.Expr {
 func (vc *irViewContext) renderSpan(stmt ir.Stmt, accVar string, c spanCascade) {
 	switch s := stmt.(type) {
 	case *ir.NodeInst:
-		if btIntrinsic(s) != "Span" {
+		if btIntrinsic(vc.gc.Ctx.Pkg, s) != "Span" {
 			// A span that is not the primitive: a recursive component in the
 			// family, which nothing substitutes away. It renders its words
 			// through the ordinary path, which is to say without the cascade.
 			vc.renderSpanFallback(s, accVar)
 			return
 		}
-		c = vc.withSpanStyle(c, codegen.NodeProp(s, "spanStyle"))
-		if k := codegen.NodeProp(s, "kind"); k != nil {
+		c = vc.withSpanStyle(c, codegen.NodeProp(vc.gc.Ctx.Pkg, s, "spanStyle"))
+		if k := codegen.NodeProp(vc.gc.Ctx.Pkg, s, "kind"); k != nil {
 			c = vc.withToken(c, k)
 		}
-		c = vc.withPaletteColor(c, codegen.NodeProp(s, "color"))
-		if text := codegen.NodeProp(s, "text"); text != nil {
+		c = vc.withPaletteColor(c, codegen.NodeProp(vc.gc.Ctx.Pkg, s, "color"))
+		if text := codegen.NodeProp(vc.gc.Ctx.Pkg, s, "text"); text != nil {
 			vc.requireImport("fmt")
 			words := fmt.Sprintf("fmt.Sprint(%s)", vc.gc.EvalExpr(text))
 			if style := c.style(); style != "" {

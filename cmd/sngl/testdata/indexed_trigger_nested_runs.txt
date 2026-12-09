@@ -15,41 +15,29 @@ stdout 'ok   3 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok   3 tests, 0 failures'
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok   3 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 import seq "sngl:seq"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 const grid = [["p", "q"], ["r"]]
 
@@ -138,8 +126,16 @@ func testWhereAnotherComponentLoopsTheId(t Test, c single) {
     t.assert(c.log == "x true")
 }
 
-window {
+app {
     main
+}
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:012a36004662a199e84dc48430beee83
@@ -166,7 +162,7 @@ sha256:8defd74a14f56ae48f58fb362235e922
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:2144cc9c934a82e436efbf3abb39fb9a
+sha256:89687643e551e59d34889cbfe1e28b46
 {
   "results": [
     {
@@ -180,7 +176,7 @@ sha256:2144cc9c934a82e436efbf3abb39fb9a
   ]
 }
 -- testrun/bubbletea/go/app.sngl/single/1 --
-sha256:041da4d0d5164809ad731b7817643c2f
+sha256:4f190dd55426cda7fc72917231225116
 {
   "results": [
     {
@@ -214,7 +210,7 @@ sha256:d1ce5149af7558ab042c56062ad6a9a3
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:d6a90881954d5b4fd41683c3604d28f1
+sha256:5e20bebddfb52c8c5a2cb1f3e4b22e3c
 {
   "results": [
     {
@@ -228,7 +224,7 @@ sha256:d6a90881954d5b4fd41683c3604d28f1
   ]
 }
 -- testrun/gtk4/go/app.sngl/single/1 --
-sha256:fe02b9ee15f42c58dfa13e4050d12820
+sha256:44627eb8eaba7e8c376ec2af14aa835d
 {
   "results": [
     {
@@ -262,7 +258,7 @@ sha256:6a7a79d65de664695cebe933ae88cb83
   ]
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:e5983239392b6dce4c2f522d976d1f5f
+sha256:a334ac074f1f4028a19006afccb4e613
 {
   "results": [
     {
@@ -276,7 +272,7 @@ sha256:e5983239392b6dce4c2f522d976d1f5f
   ]
 }
 -- testrun/win32/c/app.sngl/single/1 --
-sha256:78500b97cffbb43d813ce7ebac75f0aa
+sha256:bf1368b8125c2eef27ead970c2687fb9
 {
   "results": [
     {
@@ -286,7 +282,7 @@ sha256:78500b97cffbb43d813ce7ebac75f0aa
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:08f3123cb3a2f8a186403fc85ad00b1f
+sha256:6f6e0444365e3f7f5311f6338ed4e947
 {
   "results": [
     {
@@ -300,7 +296,7 @@ sha256:08f3123cb3a2f8a186403fc85ad00b1f
   ]
 }
 -- testrun/win32/go/app.sngl/single/1 --
-sha256:29adcc2ee2e30bd01a6b31f9379a7a68
+sha256:315f8429cd5c70f150a561d78a89af09
 {
   "results": [
     {

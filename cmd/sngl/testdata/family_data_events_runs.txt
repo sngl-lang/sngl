@@ -11,16 +11,16 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 -- app.sngl --
@@ -107,7 +107,7 @@ func testARaiseReachesTheCallersBoundary(t Test, c failing) {
     t.assert(!c.after)
 }
 
-window {
+app {
     main
     failing
 }
@@ -132,7 +132,7 @@ sha256:00533c8edf70c69292ddb343071b5c1a
   ]
 }
 -- testrun/bubbletea/go/app.sngl/failing/1 --
-sha256:092cbc6d424d737f6286b04ebf82d42b
+sha256:9cd541bb82a9a9fd2090bac83713aab3
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:092cbc6d424d737f6286b04ebf82d42b
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:3d34620b60be9b48edd5ffe971b1f26d
+sha256:9b7a29104bd83ac82427dec8f7a543da
 {
   "results": [
     {
@@ -172,7 +172,7 @@ sha256:d0b2995715023562588f36ecc330e2ca
   ]
 }
 -- testrun/gtk4/go/app.sngl/failing/1 --
-sha256:a37a3fe7ab25c547b3db9e88e18f5a73
+sha256:3a51c2bb3195d90ffba3e00fe50c9d07
 {
   "results": [
     {
@@ -182,7 +182,7 @@ sha256:a37a3fe7ab25c547b3db9e88e18f5a73
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:6addcbeec46b2446e1a08a7aa78859dd
+sha256:62cb9d0932f2c8516e3e4449d251a609
 {
   "results": [
     {

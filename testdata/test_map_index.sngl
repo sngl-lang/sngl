@@ -19,5 +19,5 @@ func testMapIndexMissReturnsZero(t Test, c mapIndex) {
     t.assert(c.scores["nobody"] == 0)
 }
 
-window {
+app {
 }

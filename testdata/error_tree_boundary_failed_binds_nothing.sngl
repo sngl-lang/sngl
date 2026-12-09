@@ -22,23 +22,25 @@ component gbox[T any](content ...component T) T {
     content
 }
 
-ui.window #first(title="t") {
-    gbox {
-        boundary(@error(e) {}) {
-            component failed {
-                d.circle(cx=1.0, cy=1.0, r=1.0, style={fill=#FF0000}) // ERROR(check) "expected node component in gbox, got circle"
+component shell ui.surface {
+    ui.window #first(title="t") {
+        gbox {
+            boundary(@error(e) {}) {
+                component failed {
+                    d.circle(cx=1.0, cy=1.0, r=1.0, style={fill=#FF0000}) // ERROR(check) "expected node component in gbox, got circle"
+                }
             }
+            ui.text(value="x")
         }
-        ui.text(value="x")
     }
-}
 
-ui.window #second(title="t") {
-    gbox {
-        ui.text(value="x")
-        boundary(@error(e) {}) {
-            component failed {
-                d.circle(cx=1.0, cy=1.0, r=1.0, style={fill=#FF0000}) // ERROR(check) "expected node component in gbox, got circle"
+    ui.window #second(title="t") {
+        gbox {
+            ui.text(value="x")
+            boundary(@error(e) {}) {
+                component failed {
+                    d.circle(cx=1.0, cy=1.0, r=1.0, style={fill=#FF0000}) // ERROR(check) "expected node component in gbox, got circle"
+                }
             }
         }
     }

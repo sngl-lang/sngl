@@ -34,27 +34,24 @@ func previewTargets(t *testing.T, src string) []string {
 }
 
 func TestPreviewTargetsAreTheProgramsOutputs(t *testing.T) {
-	got := previewTargets(t, `import ui "sngl:ui"
+	got := previewTargets(t, `import html "sngl:platform/html"
+import ui "sngl:ui"
 
-output {
-    js {
-        html
+html.site {
+    ui.window {
+        ui.text(value="hi")
     }
 }
-
-ui.window {
-    ui.text(value="hi")
-}
 `)
-	if len(got) != 1 || got[0] != "html/js" {
-		t.Errorf("targets = %v, want [html/js]", got)
+	if len(got) != 1 || got[0] != "html/none" {
+		t.Errorf("targets = %v, want [html/none]", got)
 	}
 }
 
 func TestPreviewTargetsWithoutOutputAreEveryTarget(t *testing.T) {
 	got := previewTargets(t, `import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value="hi")
 }
 `)

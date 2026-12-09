@@ -44,13 +44,13 @@ stdout '^\{"version":1,"click_events":true\}$'
 stdout '"name":"load"'
 exec sh -c '(echo "["; echo "{\"name\":\"load\",\"instance\":\"4\",\"button\":1,\"relative_x\":1,\"relative_y\":1}"; sleep 1) | ./fyne/bar'
 stdout '"name":"load"'
--- testrun/build/fyne/go/i3blocks/bar.sngl/1 --
-sha256:80ed159b6e2bbf60975376a1499e8e9d
+-- testrun/build/fyne/go/onfyne/i3blocks/bar.sngl/1 --
+sha256:1017e39168819f38ee6aaec0f8e0a6b2
 {
   "stdout": "bar"
 }
--- testrun/build/gtk4/go/i3blocks/bar.sngl/1 --
-sha256:2046b4c49432a5aa9bb7c5705bcad260
+-- testrun/build/gtk4/go/ongtk/i3blocks/bar.sngl/1 --
+sha256:61766b84645217fa8a1f62de108eae78
 {
   "stdout": "bar"
 }

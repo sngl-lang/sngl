@@ -64,7 +64,7 @@ func testContentReachesTheLayout(t Test, c probe) {
     t.snapshot("tree")
 }
 
-window {
+app {
     probe
 }
 -- site.sngl.snapshots/tree.sngl --

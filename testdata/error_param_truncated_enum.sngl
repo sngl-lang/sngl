@@ -1,0 +1,5 @@
+// Recovery can end an enum parameter at its type parameters. The builder read
+// on past the end, and the panic surfaced as "parser panic: index out of
+// range" beside the real errors.
+
+func f(e enum[T] { a }) {} // ERROR(parse) "unexpected \"]\""

@@ -175,6 +175,7 @@ require (
 	golang.org/x/exp v0.0.0-20250620022241-b7579e27df2b // indirect
 	golang.org/x/sync v0.24.0 // indirect
 	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/telemetry v0.0.0-20261009151841-97e8ea77aa2a // indirect
 	google.golang.org/appengine v1.6.6 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261123191846-1e707ab9fbc2 // indirect
 	gopkg.in/alecthomas/kingpin.v2 v2.2.6 // indirect
@@ -201,6 +202,7 @@ tool (
 	duckfam.us/sngl/internal/cmd/win32gen
 	fyne.io/fyne/v2
 	github.com/bwplotka/mdox
+	golang.org/x/tools/cmd/deadcode
 	golang.org/x/tools/cmd/stringer
 	modernc.org/egg
 )

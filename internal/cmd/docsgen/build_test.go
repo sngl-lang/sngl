@@ -63,9 +63,8 @@ func TestWebsiteProducesContent(t *testing.T) {
 	if !strings.Contains(html, "component-card") {
 		t.Error("components/index.html has no data-driven content (component cards) — page body is empty")
 	}
-	// The site's stylesheet (declared via output { none { html(stylesheet=...) } })
-	// must be linked. It was lost when CLI --platform/--language flags discarded the
-	// declared output options.
+	// The site's stylesheet (declared on its root, `html.site(stylesheet=…)`)
+	// must be linked.
 	if !strings.Contains(html, `rel="stylesheet"`) {
 		t.Error("components/index.html has no <link rel=\"stylesheet\"> — site CSS dropped")
 	}

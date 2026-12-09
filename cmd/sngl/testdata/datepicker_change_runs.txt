@@ -20,19 +20,19 @@ sngl test --platform=html app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -62,7 +62,7 @@ sha256:c3013abe40f23cdc326dbcaaf176d88b
   ]
 }
 -- testrun/bubbletea/go/app.sngl/picker/1 --
-sha256:a4dd7f15340ff25433525c8d3361eca1
+sha256:c2db0b5fde201978abc6914f77df5558
 {
   "results": [
     {
@@ -82,7 +82,7 @@ sha256:30dcbac61b45c130b3da7faa3c0675b0
   ]
 }
 -- testrun/gtk4/go/app.sngl/picker/1 --
-sha256:49f08942455a87127b2e2e98818519dc
+sha256:bc5dc556da7d8cb61559d1f1a307a062
 {
   "results": [
     {

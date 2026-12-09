@@ -16,22 +16,24 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var deep = false
     var saved = 0
 
@@ -55,7 +57,11 @@ func testAPickInAMenuShownLaterRuns(t test.Test, c app) {
     t.assert(c.main.title == "Saves 1")
 }
 
-app()
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- testrun/android/kotlin/app.sngl/app/1 --
 sha256:257aca5aed1e80bf41836f8e2a57e85b
 {
@@ -67,7 +73,7 @@ sha256:257aca5aed1e80bf41836f8e2a57e85b
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:8314768d8ad64dc078ae340e503c0582
+sha256:cacaa014bba82c98958d10557dadb655
 {
   "results": [
     {
@@ -77,7 +83,7 @@ sha256:8314768d8ad64dc078ae340e503c0582
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:b84553ed6807f7701fd8305ba3f03786
+sha256:eff334334497db450bf403591490123f
 {
   "results": [
     {
@@ -87,7 +93,7 @@ sha256:b84553ed6807f7701fd8305ba3f03786
   ]
 }
 -- testrun/gtk4/c/app.sngl/app/1 --
-sha256:98176047666c62506c46ae6cd1fcfffc
+sha256:ed87077d112b0aaf42fbe1d978a5f9e1
 {
   "results": [
     {
@@ -97,7 +103,7 @@ sha256:98176047666c62506c46ae6cd1fcfffc
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:3bf524826b59856a16840b370e656a35
+sha256:fbec1d1bd1d84079c140ce43f295d399
 {
   "results": [
     {

@@ -142,12 +142,15 @@ build-image:
 # by side wherever the runner takes more than one job at a time. Each keeps its
 # own cache: what `go fix` and `go vet` store is type-checking, and what the
 # tests build is coverage-instrumented objects and their links.
+#
+# deadcode is left to local runs: it holds about 5GB, more than a job
+# container is given, and was OOM-killed here.
 lint:
   extends: .go-cache
   stage: test
   cache:
     key: go-build-lint
-  script: go tool verify -dry -only lint
+  script: go tool verify -dry -only lint -deadcode=false
 
 # go test replays a package's passing result from the cache while nothing it
 # depends on has changed, so a branch reruns only the tests its change can

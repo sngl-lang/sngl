@@ -97,7 +97,7 @@ func rendersKeys(pkg *ir.Package) bool {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			if t, ok := rawElementTag(x); ok && t == keysTag {
+			if t, ok := rawElementTag(pkg, x); ok && t == keysTag {
 				found = true
 			}
 		case *ir.Literal:
@@ -124,10 +124,10 @@ func dropUnheardKeys(pkg *ir.Package) {
 	}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		w, ok := n.(*ir.NodeInst)
-		if !ok || !isWindowPrimitive(w) || !slices.ContainsFunc(w.Children, unheardKeys) {
+		if !ok || !isWindowPrimitive(pkg, w) || !slices.ContainsFunc(w.Children, func(s ir.Stmt) bool { return unheardKeys(pkg, s) }) {
 			return nil
 		}
-		w.Children = slices.DeleteFunc(slices.Clone(w.Children), unheardKeys)
+		w.Children = slices.DeleteFunc(slices.Clone(w.Children), func(s ir.Stmt) bool { return unheardKeys(pkg, s) })
 		return nil
 	})
 	created, heard := map[string]bool{}, map[string]bool{}
@@ -141,7 +141,7 @@ func dropUnheardKeys(pkg *ir.Package) {
 			}
 		case *ir.CallStmt:
 			c := v.Call
-			if c == nil || c.Func == nil || c.Func.Intrinsic != ir.NodeOpAttachHandler || len(c.Args) == 0 {
+			if c == nil || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != ir.NodeOpAttachHandler || len(c.Args) == 0 {
 				return nil
 			}
 			for _, a := range c.Args[1:] {
@@ -159,16 +159,16 @@ func dropUnheardKeys(pkg *ir.Package) {
 		return
 	}
 	ir.RewriteBlocks(pkg, func(block []ir.Stmt) []ir.Stmt {
-		if !slices.ContainsFunc(block, func(s ir.Stmt) bool { return opOnUnheard(s, created) }) {
+		if !slices.ContainsFunc(block, func(s ir.Stmt) bool { return opOnUnheard(pkg, s, created) }) {
 			return block
 		}
-		return slices.DeleteFunc(slices.Clone(block), func(s ir.Stmt) bool { return opOnUnheard(s, created) })
+		return slices.DeleteFunc(slices.Clone(block), func(s ir.Stmt) bool { return opOnUnheard(pkg, s, created) })
 	})
 }
 
 // opOnUnheard reports whether s creates one of the keysTag elements unheard
 // names, writes one of its props, or is a node op naming one.
-func opOnUnheard(s ir.Stmt, unheard map[string]bool) bool {
+func opOnUnheard(pkg *ir.Package, s ir.Stmt, unheard map[string]bool) bool {
 	switch v := s.(type) {
 	case *ir.LocalVar:
 		return unheard[v.Name]
@@ -177,7 +177,7 @@ func opOnUnheard(s ir.Stmt, unheard map[string]bool) bool {
 			return unheard[identName(sel.Operand)]
 		}
 	case *ir.CallStmt:
-		if v.Call == nil || v.Call.Func == nil || v.Call.Func.Intrinsic == "" {
+		if v.Call == nil || v.Call.Func.In(pkg) == nil || v.Call.Func.In(pkg).Intrinsic == "" {
 			return false
 		}
 		for _, a := range v.Call.Args {
@@ -190,12 +190,12 @@ func opOnUnheard(s ir.Stmt, unheard map[string]bool) bool {
 }
 
 // unheardKeys reports whether s is a keysTag whose `key` handler does nothing.
-func unheardKeys(s ir.Stmt) bool {
+func unheardKeys(pkg *ir.Package, s ir.Stmt) bool {
 	n, ok := s.(*ir.NodeInst)
 	if !ok {
 		return false
 	}
-	if t, ok := rawElementTag(n); !ok || t != keysTag {
+	if t, ok := rawElementTag(pkg, n); !ok || t != keysTag {
 		return false
 	}
 	for _, h := range n.Handlers {
@@ -253,14 +253,14 @@ func (g *htmlGen) emitWindowKeyInvokers(b *strings.Builder, seen map[string]bool
 func (g *htmlGen) programWindows() map[string]bool {
 	ids := map[string]bool{}
 	_ = ir.Walk(g.pkg, func(n ir.Node) error {
-		if w, ok := n.(*ir.NodeInst); ok && isWindowPrimitive(w) && w.ID != "" {
+		if w, ok := n.(*ir.NodeInst); ok && isWindowPrimitive(g.pkg, w) && w.ID != "" {
 			ids[w.ID] = true
 		}
 		return nil
 	})
 	for _, s := range g.irBodyStmts {
 		_ = ir.Walk(s, func(n ir.Node) error {
-			if w, ok := n.(*ir.NodeInst); ok && isWindowPrimitive(w) && w.ID != "" {
+			if w, ok := n.(*ir.NodeInst); ok && isWindowPrimitive(g.pkg, w) && w.ID != "" {
 				ids[w.ID] = true
 			}
 			return nil
@@ -285,7 +285,7 @@ func dropUnpreventedPresses(pkg *ir.Package) {
 	}
 	empty := func(s ir.Stmt) bool {
 		v, ok := s.(*ir.CallStmt)
-		if !ok || v.Call == nil || v.Call.Func == nil || v.Call.Func.Intrinsic != ir.NodeOpAttachHandler || len(v.Call.Args) < 3 {
+		if !ok || v.Call == nil || v.Call.Func.In(pkg) == nil || v.Call.Func.In(pkg).Intrinsic != ir.NodeOpAttachHandler || len(v.Call.Args) < 3 {
 			return false
 		}
 		event, ok := codegen.IRLiteralString(v.Call.Args[1].Value)

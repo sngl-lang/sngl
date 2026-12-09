@@ -3,21 +3,12 @@ holds, never with the option's own ==: Go's option is a pointer, and two
 reads of one value are two pointers. So a key of a struct holding options --
 which is what an adapter's key is when its parameters are optional -- holds
 one lifetime while the values hold, and the tests run on every target say so.
+
+targets fyne html android
+
 -- app.sngl --
 import . "sngl:test"
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-}
 
 component keyed node {
     var limit option[int] = null
@@ -49,7 +40,7 @@ func testPresenceAndValueRekey(t Test, c keyed) {
     t.assert(c.log.format(",") == "+,-,+,-,+")
 }
 
-window {
+app {
     keyed
 }
 -- out/go/fyne/model.go --

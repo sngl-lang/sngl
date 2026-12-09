@@ -1,23 +1,19 @@
 A `nav.link` names its page by the page's own handle; one naming it through
 a value is declined at the link.
 
-declines: main.sngl:11:13: a nav.link names its page through a
+declines: main.sngl:5:13: a nav.link names its page through a
+
+targets gtk4
 
 -- main.sngl --
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
 
-output {
-    go {
-        gtk4
-    }
-}
-
 component jump(to nav.page) ui.node {
     nav.link(to=to, text="go")
 }
 
-ui.window {
+ui.app {
     nav.stack #pages {
         nav.page #home(href="/", title="Home") {
             jump(to=home)

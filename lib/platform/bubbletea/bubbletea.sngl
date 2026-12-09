@@ -8,7 +8,35 @@ import build "sngl:build"
 import go "sngl:language/go"
 import gen "sngl:x/gen"
 
-// The `bubbletea` node of a build directive: `output { go { bubbletea() } }`.
+// A Bubble Tea program: the host that runs in a Go binary and draws the
+// program's one window in the terminal.
+//
+//     go.main #tui { bubbletea.program { ui.window(title="Hello") { … } } }
+#[gen.name("bubbletea")]
+component program(
+    // Emit companion test files.
+    const tests         bool,
+    // The names its generated code keeps from the program's, in place of the
+    // platform's own list.
+    const reservedNames list[string],
+    surfaces            ...component ui.surface,
+) build.program {}
+
+// The generic root on bubbletea: a Go binary running this platform, drawing
+// one window.
+component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
+    var visible = true
+    go.main(name=name, icon=icon, description=description, version=version) {
+        program {
+            ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+                content
+            }
+        }
+    }
+}
+
+// bubbletea's options and capabilities: the node a build of this platform
+// reads its options from, and the identity `host` is compared with.
 // focusOrder: a TUI draws its own widgets, so nothing else tracks which one has
 // the keyboard. No reactiveCanvas: View() re-runs on every update and
 // re-rasterizes with it, so an explicit redraw would be the second of two.
@@ -255,7 +283,7 @@ component Screen(
     @back(),
     @key(e ui.KeyPress, stop func()),
     content   ...component ui.node,
-) root
+) ui.surface
 
 // A searchable window's search line, among its Screen's content, where it
 // draws nothing itself: the Screen opens the line over its content on `/`,

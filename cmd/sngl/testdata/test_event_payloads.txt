@@ -26,13 +26,13 @@
 sngl test --platform=none app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '2 tests, 0 failures'
 
-[gtk4] sngl test --platform=gtk4 --language=go app.sngl
+[gtk4] sngl test --platform=gtk4 app.sngl
 [gtk4] stdout '2 tests, 0 failures'
 
 sngl test --platform=html app.sngl
@@ -73,10 +73,10 @@ func testChangeFiresOnCommit(t Test, c editor) {
     t.assert(c.edits == 0)
 }
 
-window {
+app {
 }
 -- testrun/bubbletea/go/app.sngl/editor/1 --
-sha256:5b8eb9253f1f15e369e23c5f010c5c99
+sha256:7e253b637d3b239be562d4a6508bdee1
 {
   "results": [
     {
@@ -90,7 +90,7 @@ sha256:5b8eb9253f1f15e369e23c5f010c5c99
   ]
 }
 -- testrun/fyne/go/app.sngl/editor/1 --
-sha256:3df20766b032d4ae864aa97c05a9185b
+sha256:81cce5c7e82445c9a45af26a22db720f
 {
   "results": [
     {
@@ -104,7 +104,7 @@ sha256:3df20766b032d4ae864aa97c05a9185b
   ]
 }
 -- testrun/gtk4/go/app.sngl/editor/1 --
-sha256:69004d3b9b38235a71445cd40ce7edc8
+sha256:d62066069452bdd0e46e062fa899cda2
 {
   "results": [
     {

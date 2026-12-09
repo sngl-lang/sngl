@@ -15,16 +15,16 @@ stdout 'ok   3 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   3 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   3 tests, 0 failures'
 
 -- app.sngl --
@@ -77,7 +77,7 @@ func testOneCopyOfALoopInANestedComponent(t Test, c main) {
     t.assert(c.b.hits == 10)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -99,7 +99,7 @@ sha256:03e4d9dccfc0625a252e0df120d7cb71
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:32ecc82819e986cc6f1570c451405ae6
+sha256:2b57835dd4d2801d27a8dc3d2ea7c506
 {
   "results": [
     {
@@ -135,7 +135,7 @@ sha256:d6464110269e67760a6d76162183392c
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:141deae752ed79645906fdcb51bfcae8
+sha256:766cd7ff9d8e853025be172e4f788eff
 {
   "results": [
     {

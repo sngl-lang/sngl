@@ -30,20 +30,20 @@ func lowerValueCopy(pkg *ir.Package, _ Features, _ Options) error {
 	for _, o := range ir.Owners(pkg) {
 		for _, v := range o.Vars {
 			if v.Init != nil {
-				v.Init = copiedStore(v.Init)
-				copyLiteralParts(v.Init)
+				v.Init = copiedStore(pkg, v.Init)
+				copyLiteralParts(pkg, v.Init)
 			}
 		}
 	}
 	for _, block := range imperativeBlocks(pkg) {
 		for _, s := range *block {
-			if err := ir.Rewrite(s, copyStores); err != nil {
+			if err := ir.Rewrite(s, func(n ir.Node) (ir.Node, error) { return copyStores(pkg, n) }); err != nil {
 				return err
 			}
 		}
 	}
 	for _, f := range paramOwners(pkg) {
-		ownModifiedParams(f)
+		ownModifiedParams(pkg, f)
 	}
 	return nil
 }
@@ -94,26 +94,26 @@ const (
 // parameter the body only reads is the caller's value, uncopied, and one it
 // only replaces whole needs the local and no copy -- Kotlin's parameters
 // cannot be assigned.
-func ownModifiedParams(f *ir.Func) {
+func ownModifiedParams(pkg *ir.Package, f *ir.Func) {
 	var prelude []ir.Stmt
 	for _, p := range f.Params {
 		// A by-reference parameter is passRefParams'.
 		if p == nil || p.Variadic || !ir.HoldsValue(p.Type) || byRef(p) {
 			continue
 		}
-		w := writesTo(f.Block, p)
+		w := writesTo(pkg, f.Block, p)
 		if w == paramUnwritten {
 			continue
 		}
 		own := &ir.Var{Type: p.Type}
 		own.Name = p.Name + "__own"
-		var init ir.Expr = &ir.Ident{Name: p.Name, Sym: p, Type: p.Type}
+		var init ir.Expr = &ir.Ident{Name: p.Name, Sym: ir.SymRef(p), Type: p.Type}
 		if w == paramModified {
 			init = ir.ValueCopy(init)
 		}
 		_ = ir.RewriteExprs(f.Block, func(e ir.Expr) (ir.Expr, error) {
-			if id, ok := e.(*ir.Ident); ok && id.Sym == p {
-				return &ir.Ident{Name: own.Name, Sym: own, Type: id.Type}, nil
+			if id, ok := e.(*ir.Ident); ok && id.Sym.In(pkg) == p {
+				return &ir.Ident{Name: own.Name, Sym: ir.SymRef(own), Type: id.Type}, nil
 			}
 			return e, nil
 		})
@@ -127,7 +127,7 @@ func ownModifiedParams(f *ir.Func) {
 // writesTo is the most a body does to p: an assignment or toggle rooted at
 // it, a mutating builtin called on it or on a part of it, or a loop binding
 // its elements with `&`, whose writes land in it.
-func writesTo(body []ir.Stmt, p *ir.Param) paramWrite {
+func writesTo(pkg *ir.Package, body []ir.Stmt, p *ir.Param) paramWrite {
 	most := paramUnwritten
 	note := func(w paramWrite) {
 		if w > most {
@@ -137,23 +137,23 @@ func writesTo(body []ir.Stmt, p *ir.Param) paramWrite {
 	_ = ir.Walk(body, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Assign:
-			if id, ok := x.Target.(*ir.Ident); ok && id.Sym == p {
+			if id, ok := x.Target.(*ir.Ident); ok && id.Sym.In(pkg) == p {
 				note(paramReplaced)
-			} else if rootedAt(x.Target, p) {
+			} else if rootedAt(pkg, x.Target, p) {
 				note(paramModified)
 			}
 		case *ir.Toggle:
-			if rootedAt(x.Target, p) {
+			if rootedAt(pkg, x.Target, p) {
 				note(paramModified)
 			}
 		case *ir.Call:
-			if x.Func != nil && x.Func.Intrinsic != "" && len(x.Args) > 0 && rootedAt(x.Args[0].Value, p) {
-				if def, ok := ir.IntrinsicByName(x.Func.Intrinsic); ok && def.MutatesReceiver {
+			if x.Func.In(pkg) != nil && x.Func.In(pkg).Intrinsic != "" && len(x.Args) > 0 && rootedAt(pkg, x.Args[0].Value, p) {
+				if def, ok := ir.IntrinsicByName(x.Func.In(pkg).Intrinsic); ok && def.MutatesReceiver {
 					note(paramModified)
 				}
 			}
 		case *ir.For:
-			if x.RefElem && rootedAt(x.Iter, p) {
+			if x.RefElem && rootedAt(pkg, x.Iter, p) {
 				note(paramModified)
 			}
 		}
@@ -163,7 +163,7 @@ func writesTo(body []ir.Stmt, p *ir.Param) paramWrite {
 }
 
 // rootedAt reports whether e is p or a field or element path down from it.
-func rootedAt(e ir.Expr, p *ir.Param) bool {
+func rootedAt(pkg *ir.Package, e ir.Expr, p *ir.Param) bool {
 	for {
 		switch x := e.(type) {
 		case *ir.Select:
@@ -171,7 +171,7 @@ func rootedAt(e ir.Expr, p *ir.Param) bool {
 		case *ir.Index:
 			e = x.Operand
 		case *ir.Ident:
-			return x.Sym == p
+			return x.Sym.In(pkg) == p
 		default:
 			return false
 		}
@@ -180,29 +180,29 @@ func rootedAt(e ir.Expr, p *ir.Param) bool {
 
 // copyStores is the rewrite over an imperative statement: each store it
 // makes, and each literal in it, copies what it stores.
-func copyStores(n ir.Node) (ir.Node, error) {
+func copyStores(pkg *ir.Package, n ir.Node) (ir.Node, error) {
 	switch x := n.(type) {
 	case *ir.Assign:
-		x.Value = copiedStore(x.Value)
+		x.Value = copiedStore(pkg, x.Value)
 	case *ir.LocalVar:
 		if x.Init != nil {
-			x.Init = copiedStore(x.Init)
+			x.Init = copiedStore(pkg, x.Init)
 		}
 	case *ir.Call:
-		if x.Func != nil {
-			switch x.Func.Intrinsic {
+		if x.Func.In(pkg) != nil {
+			switch x.Func.In(pkg).Intrinsic {
 			case "list.push":
 				if len(x.Args) == 2 {
-					x.Args[1].Value = copiedStore(x.Args[1].Value)
+					x.Args[1].Value = copiedStore(pkg, x.Args[1].Value)
 				}
 			case "list.insert":
 				if len(x.Args) == 3 {
-					x.Args[2].Value = copiedStore(x.Args[2].Value)
+					x.Args[2].Value = copiedStore(pkg, x.Args[2].Value)
 				}
 			}
 		}
 	case *ir.ListLit, *ir.StructLit, *ir.MapLitIR:
-		copyLiteralParts(x.(ir.Expr))
+		copyLiteralParts(pkg, x.(ir.Expr))
 	}
 	return n, nil
 }
@@ -210,7 +210,7 @@ func copyStores(n ir.Node) (ir.Node, error) {
 // copyLiteralParts copies what a literal is built from: each element, field
 // and entry value, and what a spread in it contributes. A literal nested in
 // one is reached by the rewrite that found this one.
-func copyLiteralParts(e ir.Expr) {
+func copyLiteralParts(pkg *ir.Package, e ir.Expr) {
 	switch x := e.(type) {
 	case *ir.ListLit:
 		for i, el := range x.Elems {
@@ -218,27 +218,27 @@ func copyLiteralParts(e ir.Expr) {
 				// The spread contributes the list's elements, which need a
 				// copy only where they are values themselves.
 				if t := sp.Operand.ExprType(); t != nil && t.Kind == ir.TypeList && len(t.Elems) > 0 && ir.HoldsValue(t.Elems[0]) {
-					sp.Operand = copiedStore(sp.Operand)
+					sp.Operand = copiedStore(pkg, sp.Operand)
 				}
 				continue
 			}
-			x.Elems[i] = copiedStore(el)
+			x.Elems[i] = copiedStore(pkg, el)
 		}
 	case *ir.StructLit:
 		for i := range x.Fields {
-			x.Fields[i].Value = copiedStore(x.Fields[i].Value)
+			x.Fields[i].Value = copiedStore(pkg, x.Fields[i].Value)
 		}
 	case *ir.MapLitIR:
 		for i := range x.Entries {
-			x.Entries[i].Value = copiedStore(x.Entries[i].Value)
+			x.Entries[i].Value = copiedStore(pkg, x.Entries[i].Value)
 		}
 	}
 }
 
 // copiedStore is e as a store takes it: copied, unless e is a value of a type
 // that copies itself or one nothing else holds.
-func copiedStore(e ir.Expr) ir.Expr {
-	if e == nil || !ir.HoldsValue(e.ExprType()) || freshValue(e) {
+func copiedStore(pkg *ir.Package, e ir.Expr) ir.Expr {
+	if e == nil || !ir.HoldsValue(e.ExprType()) || freshValue(pkg, e) {
 		return e
 	}
 	return ir.ValueCopy(e)
@@ -250,7 +250,7 @@ func copiedStore(e ir.Expr) ir.Expr {
 // wrote may return what it was handed, and a builtin that hands back what a
 // list or map holds -- an element, or a new list of the same elements -- is
 // fresh only where those elements are scalars.
-func freshValue(e ir.Expr) bool {
+func freshValue(pkg *ir.Package, e ir.Expr) bool {
 	if t := e.ExprType(); t != nil && t.Kind == ir.TypeNull {
 		return true
 	}
@@ -260,7 +260,7 @@ func freshValue(e ir.Expr) bool {
 	case *ir.Conversion:
 		// A value made an option is the value it was; a list or map converted
 		// to another element type is a new one, holding new elements.
-		if freshValue(x.Operand) {
+		if freshValue(pkg, x.Operand) {
 			return true
 		}
 		ot, rt := x.Operand.ExprType(), x.ExprType()
@@ -269,23 +269,23 @@ func freshValue(e ir.Expr) bool {
 		// A const is never written, and the optimizer has already folded one
 		// read into storage the program may write to a copy of its value
 		// (foldOwned).
-		v, ok := x.Sym.(*ir.Var)
+		v, ok := x.Sym.In(pkg).(*ir.Var)
 		return ok && v.IsConst
 	case *ir.Call:
 		if ir.IsValueCopy(x) {
 			return true
 		}
-		if x.Func == nil {
+		if x.Func.In(pkg) == nil {
 			return false
 		}
-		switch x.Func.Intrinsic {
+		switch x.Func.In(pkg).Intrinsic {
 		case "map.get":
 			return false
 		case "list.filter", "list.map", "list.reverse", "list.slice", "map.keys", "map.values":
 			t := x.ExprType()
 			return t != nil && len(t.Elems) > 0 && !ir.HoldsValue(t.Elems[0])
 		}
-		return !writtenBody(x.Func)
+		return !writtenBody(x.Func.In(pkg))
 	}
 	return false
 }

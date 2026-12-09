@@ -18,7 +18,7 @@ struct Slot {
     at time.datetime
 }
 
-ui.window {
+ui.app {
     nav.stack #pages {
         nav.page #home(href="/") {
             ui.text(value="home")

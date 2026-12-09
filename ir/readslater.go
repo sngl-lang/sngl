@@ -44,7 +44,7 @@ func ReadsLater(stmts []Stmt) map[string]bool {
 			for _, a := range x.Args {
 				_ = Walk(a.Value, func(n Node) error {
 					if id, ok := n.(*Ident); ok {
-						if _, ok := id.Sym.(*Param); ok {
+						if _, ok := id.Sym.Raw.(*Param); ok {
 							reads = append(reads, id)
 						}
 					}
@@ -56,7 +56,7 @@ func ReadsLater(stmts []Stmt) map[string]bool {
 	})
 	out := map[string]bool{}
 	for _, id := range reads {
-		if !inner[id.Sym.(*Param)] {
+		if !inner[id.Sym.Raw.(*Param)] {
 			out[id.Name] = true
 		}
 	}
@@ -91,10 +91,10 @@ func ReadsAlikeBut(e Expr, values map[Symbol]bool) bool {
 		case *Lambda:
 			return SkipDir
 		case *Ident:
-			if x.Sym != nil && values[x.Sym] {
+			if !x.Sym.IsNil() && values[x.Sym.Raw] {
 				return nil
 			}
-			switch v := x.Sym.(type) {
+			switch v := x.Sym.Raw.(type) {
 			case *Var:
 				alike = v.IsConst
 			case *Param:
@@ -103,7 +103,7 @@ func ReadsAlikeBut(e Expr, values map[Symbol]bool) bool {
 				alike = false
 			}
 		case *Call:
-			if x.Func == nil || x.Func.Purity != PurityPure {
+			if x.Func.IsNil() || x.Func.Raw.Purity != PurityPure {
 				alike = false
 			}
 		case *ContextRead, *SlotEmpty, *Closure:
@@ -128,7 +128,7 @@ func HasEffects(e Expr) bool {
 		case *Lambda:
 			return SkipDir
 		case *Call:
-			if x.Func == nil || x.Func.Purity != PurityPure {
+			if x.Func.IsNil() || x.Func.Raw.Purity != PurityPure {
 				effects = true
 				return SkipAll
 			}

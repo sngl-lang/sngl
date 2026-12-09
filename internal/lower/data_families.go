@@ -45,7 +45,7 @@ func DataFamilies(pkg *ir.Package, reach *ir.Reached, analyze func(owner *ir.Com
 	// the program only later, so every package the import closure reaches is
 	// read here. A package read before is left as it was: the population has
 	// been consumed and the prop written.
-	d := &dataFamilies{analyze: analyze}
+	d := &dataFamilies{pkg: pkg, analyze: analyze}
 	seen := map[*ir.Package]bool{}
 	var visit func(p *ir.Package)
 	visit = func(p *ir.Package) {
@@ -72,6 +72,9 @@ func DataFamilies(pkg *ir.Package, reach *ir.Reached, analyze func(owner *ir.Com
 }
 
 type dataFamilies struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	owner   *ir.Component
 	analyze func(owner *ir.Component, fn *ir.Func)
 	err     error
@@ -112,13 +115,13 @@ func (d *dataFamilies) walk(stmts []ir.Stmt) {
 
 // node binds each of n's data slots to the list its population renders.
 func (d *dataFamilies) node(n *ir.NodeInst) {
-	if n.Component == nil {
+	if n.Component.In(d.pkg) == nil {
 		return
 	}
 	outer, outerFwd := d.contents, d.forwards
 	d.contents, d.forwards = map[*ir.Component][]recordContent{}, map[*ir.Component]bool{}
 	defer func() { d.contents, d.forwards = outer, outerFwd }()
-	for _, slot := range n.Component.Slots {
+	for _, slot := range n.Component.In(d.pkg).Slots {
 		if slot.Values == nil {
 			continue
 		}
@@ -126,7 +129,7 @@ func (d *dataFamilies) node(n *ir.NodeInst) {
 			n.Props = append(n.Props, ir.Arg{Name: slot.Name, Value: list})
 		}
 	}
-	for _, slot := range n.Component.Slots {
+	for _, slot := range n.Component.In(d.pkg).Slots {
 		if slot.Shows != nil {
 			d.populateContent(n, slot)
 		}
@@ -138,7 +141,7 @@ func (d *dataFamilies) node(n *ir.NodeInst) {
 // records it forwards, an insertion of the content slot of the component it is
 // written in for the rest.
 func (d *dataFamilies) populateContent(n *ir.NodeInst, slot *ir.SlotDecl) {
-	fam := slot.Params[0].Type.Decl.(*ir.StructDef).RecordOf
+	fam := slot.Params[0].Type.Decl.In(d.pkg).(*ir.StructDef).RecordOf.In(d.pkg)
 	contents := d.contents[fam]
 	var rest []ir.Stmt
 	r := &ir.Param{Name: "__record", Type: slot.Params[0].Type}
@@ -153,7 +156,7 @@ func (d *dataFamilies) populateContent(n *ir.NodeInst, slot *ir.SlotDecl) {
 			if os.Shows == slot.Shows {
 				args := make([]ir.Expr, len(params))
 				for i, p := range params {
-					args[i] = &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}
+					args[i] = &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}
 				}
 				rest = []ir.Stmt{&ir.SlotInst{Name: os.Name, Decl: os, Args: args}}
 			}
@@ -166,14 +169,14 @@ func (d *dataFamilies) populateContent(n *ir.NodeInst, slot *ir.SlotDecl) {
 	for _, c := range slices.Backward(contents) {
 		for i, p := range c.params {
 			if i+1 < len(params) {
-				rebind(c.body, p, params[i+1])
+				rebind(d.pkg, c.body, p, params[i+1])
 			}
 		}
 
 		cond := &ir.Binary{
 			Type:  ir.TypBool,
 			Op:    ast.BinEq,
-			Left:  &ir.Select{Type: ir.TypInt, Operand: &ir.Ident{Name: r.Name, Type: r.Type, Sym: r}, Field: ir.RecordID},
+			Left:  &ir.Select{Type: ir.TypInt, Operand: &ir.Ident{Name: r.Name, Type: r.Type, Sym: ir.SymRef(r)}, Field: ir.RecordID},
 			Right: &ir.Literal{Type: ir.TypInt, Value: strconv.Itoa(c.id)},
 		}
 		body = []ir.Stmt{&ir.If{Cond: cond, Body: c.body, Else: body}}
@@ -205,20 +208,23 @@ func (d *dataFamilies) slotList(n *ir.NodeInst, slot *ir.SlotDecl, depth int) ir
 	pop := takePopulation(n, slot)
 	if n.Prop(slot.Name) != nil {
 		if len(pop) > 0 {
-			d.fail(n, "%s is given %q twice: as a list and as the members written in it", n.Component.Name, slot.Name)
+			d.fail(n, "%s is given %q twice: as a list and as the members written in it", n.Component.In(d.pkg).Name, slot.Name)
 		}
 		return nil
 	}
 	outer := d.rec
 	d.rec = slot.Values.Type.Elems[0]
-	if len(n.TypeArgs) == len(n.Component.TypeParams) && len(n.TypeArgs) > 0 {
+	if len(n.TypeArgs) == len(n.Component.In(d.pkg).TypeParams) && len(n.TypeArgs) > 0 {
 		bindings := make(map[string]*ir.Type, len(n.TypeArgs))
-		for i, tp := range n.Component.TypeParams {
+		for i, tp := range n.Component.In(d.pkg).TypeParams {
 			bindings[tp.Name] = n.TypeArgs[i]
 		}
 		d.rec = d.rec.Substitute(bindings)
 	}
-	elems := d.elems(ir.TypeFamily(slot.Content), pop, depth)
+	// The family is read off a type, which names the checked declaration
+	// where the slot is a shared component's, so it is read under the build:
+	// the members are compared as the build holds them.
+	elems := d.elems(ir.TypeFamily(d.pkg, slot.Content), pop, depth)
 	rec := d.rec
 	d.rec = outer
 	if d.err != nil {
@@ -242,7 +248,7 @@ func (d *dataFamilies) elems(fam *ir.Component, stmts []ir.Stmt, depth int) []ir
 		}
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			c := n.Component
+			c := n.Component.In(d.pkg)
 			switch {
 			case c == fam:
 				if depth > maxComposeDepth {
@@ -250,7 +256,7 @@ func (d *dataFamilies) elems(fam *ir.Component, stmts []ir.Stmt, depth int) []ir
 					return nil
 				}
 				out = append(out, d.record(fam, n, depth))
-			case c != nil && c.Family == fam && !c.Bodyless:
+			case c != nil && c.Family.In(d.pkg) == fam && !c.Bodyless:
 				if depth > maxComposeDepth {
 					d.fail(n, "%s renders itself among the records of %s", c.Name, fam.Name)
 					return nil
@@ -279,7 +285,7 @@ func (d *dataFamilies) elems(fam *ir.Component, stmts []ir.Stmt, depth int) []ir
 				return nil
 			}
 			d.forwards[fam] = true
-			out = append(out, &ir.Spread{Type: list, Operand: &ir.Ident{Name: decl.Values.Name, Type: list, Sym: decl.Values.Sym}})
+			out = append(out, &ir.Spread{Type: list, Operand: &ir.Ident{Name: decl.Values.Name, Type: list, Sym: ir.SymRef(decl.Values.Sym)}})
 		case *ir.If:
 			out = append(out, &ir.Spread{Type: list, Operand: &ir.Ternary{
 				Type: list,
@@ -316,10 +322,10 @@ func (d *dataFamilies) composed(c *ir.Component, n *ir.NodeInst, depth int) []ir
 			forwarded = append(forwarded, slot)
 		}
 	}
-	body := substituteParams(deepCloneStmts(c.Stmts), binds)
-	body = substituteSlots(body, n)
+	body := substituteParams(d.pkg, deepCloneStmts(c.Stmts), binds)
+	body = substituteSlots(d.pkg, body, n)
 	for _, slot := range forwarded {
-		if !readsSym(body, slot.Values.Sym) {
+		if !readsSym(d.pkg, body, slot.Values.Sym) {
 			continue
 		}
 		list := d.slotList(n, slot, depth+1)
@@ -327,7 +333,7 @@ func (d *dataFamilies) composed(c *ir.Component, n *ir.NodeInst, depth int) []ir
 			return nil
 		}
 		body = newExprWalker(func(e ir.Expr) ir.Expr {
-			if id, ok := e.(*ir.Ident); ok && id.Sym == slot.Values.Sym {
+			if id, ok := e.(*ir.Ident); ok && id.Sym.In(d.pkg) == slot.Values.Sym {
 				return deepCloneExpr(list)
 			}
 			return e
@@ -395,8 +401,8 @@ func (d *dataFamilies) lambda(fs *ir.For, e ir.Expr, ret *ir.Type) *ir.Lambda {
 	body := ir.CloneExprSharingDecls(e)
 	if fs.KeySym != nil {
 		body = newExprWalker(func(x ir.Expr) ir.Expr {
-			if id, ok := x.(*ir.Ident); ok && id.Sym == fs.KeySym {
-				return &ir.Ident{Name: id.Name, Type: id.Type, Sym: param}
+			if id, ok := x.(*ir.Ident); ok && id.Sym.In(d.pkg) == fs.KeySym {
+				return &ir.Ident{Name: id.Name, Type: id.Type, Sym: ir.SymRef(param)}
 			}
 			return x
 		}).expr(body)
@@ -410,18 +416,18 @@ func (d *dataFamilies) lambda(fs *ir.For, e ir.Expr, ret *ir.Type) *ir.Lambda {
 
 // method is a call of one of sngl:builtin's list methods on recv.
 func (d *dataFamilies) method(recv ir.Expr, name string, ret *ir.Type, fn *ir.Lambda) ir.Expr {
-	m, ok := ir.MemberOf(recv.ExprType().Decl, name)
+	m, ok := ir.MemberOf(recv.ExprType().Decl.In(d.pkg), name)
 	if !ok {
 		panic(fmt.Sprintf("DataFamilies: list has no %s", name))
 	}
-	return &ir.Call{Type: ret, Func: m, Args: []ir.CallArg{{Value: recv}, {Value: fn}}}
+	return &ir.Call{Type: ret, Func: ir.RefTo(m), Args: []ir.CallArg{{Value: recv}, {Value: fn}}}
 }
 
 // record is a data component's record: each of its props, as the call site
 // wrote it or as its default, and each of its data slots, the list its
 // population renders.
 func (d *dataFamilies) record(fam *ir.Component, n *ir.NodeInst, depth int) ir.Expr {
-	lit := &ir.StructLit{Type: d.recordType(fam), Def: fam.Record}
+	lit := &ir.StructLit{Type: d.recordType(fam), Def: ir.RefTo(fam.Record.In(d.pkg))}
 	for _, fp := range fam.Props {
 		if slot := fam.DataSlotOf(fp); slot != nil {
 			if list := d.slotList(n, slot, depth+1); list != nil {
@@ -482,7 +488,7 @@ func (d *dataFamilies) readsLoopVar(body []ir.Stmt) string {
 	}
 	found := ""
 	_ = ir.Walk(body, func(n ir.Node) error {
-		if id, ok := n.(*ir.Ident); ok && vars[id.Sym] && found == "" {
+		if id, ok := n.(*ir.Ident); ok && vars[id.Sym.In(d.pkg)] && found == "" {
 			found = id.Name
 			return ir.SkipAll
 		}
@@ -522,10 +528,10 @@ func (d *dataFamilies) eventFunc(e *ir.EventDecl, n *ir.NodeInst) *ir.Lambda {
 // recordType is the type of a record of fam in the slot being read: the
 // slot's, which binds a generic record's parameters.
 func (d *dataFamilies) recordType(fam *ir.Component) *ir.Type {
-	if d.rec != nil && d.rec.Decl == ir.Symbol(fam.Record) {
+	if d.rec != nil && d.rec.Decl.In(d.pkg) == ir.Symbol(fam.Record.In(d.pkg)) {
 		return d.rec
 	}
-	return &ir.Type{Kind: ir.TypeStruct, Decl: fam.Record}
+	return &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(fam.Record.In(d.pkg))}
 }
 
 // fail records the first population of a data family the lowering cannot

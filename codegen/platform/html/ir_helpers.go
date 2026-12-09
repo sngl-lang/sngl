@@ -14,7 +14,7 @@ import (
 )
 
 // nodeProps builds a name → ir.Expr map from a NodeInst's Props.
-func nodeProps(n *ir.NodeInst) map[string]ir.Expr {
+func nodeProps(pkg *ir.Package, n *ir.NodeInst) map[string]ir.Expr {
 	if n == nil {
 		return nil
 	}
@@ -37,7 +37,7 @@ func nodeProps(n *ir.NodeInst) map[string]ir.Expr {
 	// name; an element's attributes are the names that were written, so the
 	// map is unpacked back into them here — where html turns props
 	// into names.
-	maps.Copy(out, codegen.WildcardProps(n))
+	maps.Copy(out, codegen.WildcardProps(pkg, n))
 	delete(out, attrsProp)
 	return out
 }
@@ -47,8 +47,8 @@ func nodeProps(n *ir.NodeInst) map[string]ir.Expr {
 // which a call site writing a tag no identifier can spell (a hyphenated custom
 // element) replaces. Only a literal is one: a computed tag would have to be
 // resolved at runtime, and nothing downstream can do that.
-func rawElementTag(n *ir.NodeInst) (string, bool) {
-	expr := codegen.NodeProp(n, tagProp)
+func rawElementTag(pkg *ir.Package, n *ir.NodeInst) (string, bool) {
+	expr := codegen.NodeProp(pkg, n, tagProp)
 	if expr == nil {
 		return "", false
 	}
@@ -98,7 +98,7 @@ func (s *windowShared) readHandles(pkg *ir.Package) map[string]bool {
 		s.handlesRead = map[string]bool{}
 		_ = ir.Walk(pkg, func(n ir.Node) error {
 			if id, ok := n.(*ir.Ident); ok {
-				if v, ok := id.Sym.(*ir.Var); ok && v.NodeHandle {
+				if v, ok := id.Sym.In(pkg).(*ir.Var); ok && v.NodeHandle {
 					s.handlesRead[id.Name] = true
 				}
 			}

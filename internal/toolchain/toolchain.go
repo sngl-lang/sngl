@@ -42,6 +42,7 @@ import (
 	clang "duckfam.us/sngl/codegen/lang/c"
 	"duckfam.us/sngl/codegen/lang/golang"
 	"duckfam.us/sngl/internal/androidtc"
+	"duckfam.us/sngl/internal/buildtoken"
 	"duckfam.us/sngl/internal/golib"
 	"duckfam.us/sngl/internal/gradle"
 	"duckfam.us/sngl/internal/headless"
@@ -57,8 +58,9 @@ import (
 func Unavailable(lang, platform string) string {
 	switch platform {
 	case "bubbletea", "fyne", "html", "none":
-		// html's generated artifact is a page and a script; `--language go`
-		// makes it a Go server, which is the only half a compiler sees.
+		// html's generated artifact is a page and a script; an
+		// `html.server` makes it a Go server, which is the only half a
+		// compiler sees.
 		if lang == "go" || platform != "html" {
 			if reason := needGo(); reason != "" {
 				return reason
@@ -438,7 +440,7 @@ func execRunner(ctx context.Context, runner codegen.ProgramRunner, files map[str
 // anything about the program. Driving a real browser is the html platform's
 // own snapshot harness, and this is the cheap check every build can afford.
 //
-// The scripts are mostly *inline*. `--language none` emits one self-contained
+// The scripts are mostly *inline*. A static site is one self-contained
 // index.html per window, so a check that looked only at .js files found
 // nothing to do and passed -- a vacuous record, which is worse than no record,
 // since it reads in the archive exactly like a real one. Every <script> body
@@ -558,7 +560,7 @@ func env() []string {
 // once, so their compilers together come to about one per core rather than one
 // per core each.
 func childProcs() int {
-	return max(runtime.GOMAXPROCS(0)/codegen.BuildTokenSlots(), 1)
+	return max(runtime.GOMAXPROCS(0)/buildtoken.Slots(), 1)
 }
 
 func writeUnder(dir, name string, data []byte) error {

@@ -12,5 +12,5 @@ import . "sngl:internal/marks"
 #[builtin("int")]
 import _ "sngl:ui"
 
-_.window {
+_.app {
 }

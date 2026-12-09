@@ -20,8 +20,6 @@ grep 'user widget' out/model.go
 -- app.sngl --
 import . "sngl:ui"
 
-output { none { html } }
-
 component Widget(title string) node {
     text(value=title)
 }
@@ -32,6 +30,6 @@ component main node {
     input(value=name)
 }
 
-window {
+app {
     main
 }

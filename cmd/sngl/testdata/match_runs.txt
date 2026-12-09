@@ -10,16 +10,16 @@ stdout '6 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '6 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '6 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '6 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '6 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '6 tests, 0 failures'
 
 -- app.sngl --
@@ -166,7 +166,7 @@ func testFunc(t Test) {
     t.assert(next(pending) == active)
 }
 
-window {
+app {
     panel
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
@@ -206,7 +206,7 @@ sha256:2635b60b64ad05e8c6fc11dfa0a8906e
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:0493080065d908d4d76543187c437764
+sha256:8c78207139c9a86a7cde4a0131d49f55
 {
   "results": [
     {
@@ -216,7 +216,7 @@ sha256:0493080065d908d4d76543187c437764
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panel/1 --
-sha256:b82edbf3e0e53df152f3fdedbb6c1db2
+sha256:7b715beaae57da61fd5ca751e1d965a8
 {
   "results": [
     {
@@ -242,7 +242,7 @@ sha256:b82edbf3e0e53df152f3fdedbb6c1db2
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:07f2f8ac55ca816b5b3ba29b276962a1
+sha256:d77deb4c16b33984609919a54321447f
 {
   "results": [
     {
@@ -252,7 +252,7 @@ sha256:07f2f8ac55ca816b5b3ba29b276962a1
   ]
 }
 -- testrun/fyne/go/app.sngl/panel/1 --
-sha256:07ec527254e5ee12f03a5ad961c48d91
+sha256:f5fe1e0d846bc23e64c715b8bfed7288
 {
   "results": [
     {
@@ -278,7 +278,7 @@ sha256:07ec527254e5ee12f03a5ad961c48d91
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:82e38e3b1c3dc76e8aa9c72a9eaffb70
+sha256:3db138d3bb8a8975bfe46a928da33aad
 {
   "results": [
     {
@@ -288,7 +288,7 @@ sha256:82e38e3b1c3dc76e8aa9c72a9eaffb70
   ]
 }
 -- testrun/gtk4/go/app.sngl/panel/1 --
-sha256:0344348c296dc03e150ff5d0cc007fd4
+sha256:73f2d7d7aacc1bc2e92be3082a68ceef
 {
   "results": [
     {

@@ -20,7 +20,7 @@
 # `zero` pins the shape nothing else reaches: a value carrying no magnitude at
 # all prints in the first declared base, since 0em and 0px are one value.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -94,11 +94,11 @@ func testADurationDisplaysInMilliseconds(t Test, c main) {
     t.assert(c.sOver == "1100ms")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:76e0db50fff5acbc1233bea8c92ad404
+sha256:88cde30be67fe22a2bff9cd7330397a4
 {
   "results": [
     {

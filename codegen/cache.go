@@ -1,9 +1,11 @@
 package codegen
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 
+	"duckfam.us/sngl/internal/buildtoken"
 	"duckfam.us/sngl/internal/gencache"
 )
 
@@ -17,6 +19,12 @@ func SnglCacheDir() string {
 		return filepath.Join(os.TempDir(), "sngl-cache")
 	}
 	return filepath.Join(home, ".cache", "sngl")
+}
+
+// AcquireBuildToken is buildtoken.Acquire on the tokens every sngl process on
+// this machine shares, under SnglCacheDir.
+func AcquireBuildToken(ctx context.Context) (release func(), err error) {
+	return buildtoken.Acquire(ctx, filepath.Join(SnglCacheDir(), "tokens"))
 }
 
 // GeneratedInputs is every stored generated file this process has read, each

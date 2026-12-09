@@ -36,29 +36,31 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html return.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go boundary.sngl
+sngl test --platform=fyne boundary.sngl
 stdout '1 tests, 0 failures'
 
 [!gtk4] skip 'gtk4 development libraries required'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go boundary.sngl
+sngl test --platform=gtk4 boundary.sngl
 stdout '1 tests, 0 failures'
 
 # In C, a handler's own body inlined where the call is, its return a goto past
 # it; a component's func a test reaches is boxed once (lower's walkPackage).
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c boundary.sngl
+sngl test --target cgtk4 boundary.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c return.sngl
+sngl test --target cgtk4 return.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -107,10 +109,20 @@ func testEachCallCatchesItsOwnRaise(t Test, c main) {
     t.assert(c.after == "hfdok")
 }
 
-window {
+app {
     main
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        window {
+            main
+        }
+    }
+}
 -- boundary.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -147,10 +159,20 @@ func testBoundaryAndLambdaCatch(t Test, c main) {
     t.assert(c.after == "l")
 }
 
-window {
+app {
     main
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        window {
+            main
+        }
+    }
+}
 -- return.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -194,10 +216,17 @@ func testReturnEndsOnlyTheHandler(t Test, c main) {
     t.assert(c.after == "cr")
 }
 
-window {
+app {
     main
 }
 
+c.main #cgtk4 {
+    gtk4.app {
+        window {
+            main
+        }
+    }
+}
 -- testrun/fyne/go/boundary.sngl/main/1 --
 sha256:ede15b710b1af8f79ea09beb757c0419
 {
@@ -209,7 +238,7 @@ sha256:ede15b710b1af8f79ea09beb757c0419
   ]
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:3faf5cfc19fe02e407e22e98d63e34d2
+sha256:28d680bb0e92ff84ac3d21d1e825ce4e
 {
   "results": [
     {
@@ -219,7 +248,7 @@ sha256:3faf5cfc19fe02e407e22e98d63e34d2
   ]
 }
 -- testrun/gtk4/c/boundary.sngl/main/1 --
-sha256:e74ff4cdcb978f5d219928e1ef5bb959
+sha256:67e99d300d043c7e1f50859d7d134d07
 {
   "results": [
     {
@@ -229,7 +258,7 @@ sha256:e74ff4cdcb978f5d219928e1ef5bb959
   ]
 }
 -- testrun/gtk4/c/return.sngl/main/1 --
-sha256:b188e52535bbfc0f8e6aa9dbff75697c
+sha256:7871b8145bef966a8b76a48c0a4ff7fd
 {
   "results": [
     {
@@ -239,7 +268,7 @@ sha256:b188e52535bbfc0f8e6aa9dbff75697c
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:d514d16733546b9b88d2c25bf9de7d4b
+sha256:583b546e9738196cc64364d0d6b516ce
 {
   "results": [
     {
@@ -249,7 +278,7 @@ sha256:d514d16733546b9b88d2c25bf9de7d4b
   ]
 }
 -- testrun/gtk4/go/boundary.sngl/main/1 --
-sha256:d25f113a4a2926c845cd5eabcfe253a9
+sha256:8557e5e4bd340daf305a3f855e7c8114
 {
   "results": [
     {

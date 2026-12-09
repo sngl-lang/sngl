@@ -41,8 +41,8 @@ func applyAsyncCapable(pkg *ir.Package, caps Features, opts Options) error {
 	}
 	for _, block := range allBlocks(pkg) {
 		for _, s := range *block {
-			for _, c := range asyncIntrinsicCalls(s) {
-				if err := refuseAsyncIntrinsic(c, s, caps, opts); err != nil {
+			for _, c := range asyncIntrinsicCalls(pkg, s) {
+				if err := refuseAsyncIntrinsic(pkg, c, s, caps, opts); err != nil {
 					return err
 				}
 			}
@@ -57,14 +57,14 @@ func applyAsyncCapable(pkg *ir.Package, caps Features, opts Options) error {
 //
 // Both ids rather than the first one found: a statement may name one the
 // target answers and one it does not, and stopping early checks the wrong half.
-func asyncIntrinsicCalls(s ir.Stmt) []*ir.Call {
+func asyncIntrinsicCalls(pkg *ir.Package, s ir.Stmt) []*ir.Call {
 	var out []*ir.Call
 	_ = ir.Walk(s, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func == nil {
+		if !ok || c.Func.In(pkg) == nil {
 			return nil
 		}
-		switch c.Func.Intrinsic {
+		switch c.Func.In(pkg).Intrinsic {
 		case AsyncDoIntrinsic, AsyncStartIntrinsic:
 			out = append(out, c)
 		}
@@ -76,8 +76,8 @@ func asyncIntrinsicCalls(s ir.Stmt) []*ir.Call {
 // refuseAsyncIntrinsic names the half of the build that has to change, because
 // the two are answered by different ones: a platform reaches the thread it
 // draws on, a language starts work that does not block.
-func refuseAsyncIntrinsic(c *ir.Call, s ir.Stmt, caps Features, opts Options) error {
-	switch c.Func.Intrinsic {
+func refuseAsyncIntrinsic(pkg *ir.Package, c *ir.Call, s ir.Stmt, caps Features, opts Options) error {
+	switch c.Func.In(pkg).Intrinsic {
 	case AsyncDoIntrinsic:
 		if caps.AsyncPost {
 			return nil
@@ -90,7 +90,7 @@ func refuseAsyncIntrinsic(c *ir.Call, s ir.Stmt, caps Features, opts Options) er
 		// Both halves, because either may have withdrawn it: the language
 		// answers the id, and a platform whose handlers are not written in
 		// that language takes it back -- html's are JavaScript whatever
-		// `--language` says.
+		// serves the page.
 		return ir.Decline(opts.Platform, "%s: async.start runs a closure without waiting for it, and %s has no way to start one", callPos(c, s), describeBuild(opts))
 	}
 	return nil

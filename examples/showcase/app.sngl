@@ -5,7 +5,7 @@
 // (HTML+JS, BubbleTea TUI, Fyne and GTK 4 desktop, Android). One source -> many
 // targets. The same file is a tutorial, a playground, and a portability
 // test: every section below passes `sngl check` and runs on every
-// platform listed in the `output` block.
+// platform `--platform` names.
 //
 // Read top to bottom. Each section introduces one feature with the
 // smallest piece of working code that demonstrates it.
@@ -19,18 +19,9 @@ import dialog "sngl:dialog"
 import test "sngl:test"
 import "sngl:i18n"
 
-// ----- 1. Output -----------------------------------------------------
-// `output` declares which (language, platform) pairs this file builds
-// for. Each pair gets its own generated artifact.
-output {
-    none { html }
-    go {
-        bubbletea
-        fyne
-    }
-    kotlin { android }
-}
-
+// ----- 1. Roots ------------------------------------------------------
+// A root says what this file builds: the `ui.app` at the bottom is built
+// for whatever platform `--platform` names.
 // ----- 2. Constants --------------------------------------------------
 // Single const or grouped. Type optional when inferrable.
 const APP_NAME = "SNGL Tour"
@@ -183,7 +174,7 @@ component I18nDemo ui.node {
 }
 
 // ----- 12. Reactive context ----------------------------------------
-// `context #name(default)` declares a value that flows down the tree
+// `component var name = default` declares a value that flows down the tree
 // without being threaded through every prop. Inside a window or
 // component, `name(value) { ... }` provides a value for the subtree;
 // any descendant reads it by referencing the bare name. Reads are
@@ -194,7 +185,7 @@ component I18nDemo ui.node {
 // rules; `i18n.locale("xx-YY") { ... }` overrides the active locale for the
 // nested subtree only.
 
-context #theme("light")
+component var theme = "light"
 
 component ThemedBox(label = "") ui.node {
     ui.text(value="{label}: {theme}", style={padding=8px})
@@ -622,7 +613,7 @@ component Tour ui.node {
 // A window at the root of the file is what a build renders; a component
 // is not one. `href` is the route the html target serves it at.
 
-ui.window #tour(title=APP_NAME) {
+ui.app(title=APP_NAME) {
     Tour()
 }
 

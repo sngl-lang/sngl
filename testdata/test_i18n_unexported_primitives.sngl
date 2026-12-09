@@ -15,6 +15,6 @@ func testEntryPointsWork(t Test, c main) {
     t.assert(i18n.tr("hello", {}) == "hello")
 }
 
-window {
+app {
     main
 }

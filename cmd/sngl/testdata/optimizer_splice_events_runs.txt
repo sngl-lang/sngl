@@ -11,16 +11,16 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 -- app.sngl --
@@ -61,7 +61,7 @@ func testAnUnhandledEventIsNothing(t Test, c plain) {
     t.assert(c.idx == 0)
 }
 
-ui.window {
+ui.app {
     app
     plain
 }
@@ -86,7 +86,7 @@ sha256:68b4f004969240ff7c0549391847a3f2
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:b5d383338aa7f55234978da2d5d320c0
+sha256:a61536a72d2b9f923a56ddbfc71ff32a
 {
   "results": [
     {
@@ -96,7 +96,7 @@ sha256:b5d383338aa7f55234978da2d5d320c0
   ]
 }
 -- testrun/bubbletea/go/app.sngl/plain/1 --
-sha256:d50ad8020376e4c00f5009192d107253
+sha256:7e6f9009d1a3eb290d4581a53fc028fe
 {
   "results": [
     {
@@ -126,7 +126,7 @@ sha256:55325749a74c4934b1d1b81675432b01
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:309cf28f64b8a7fac3b01320f9ee87c4
+sha256:1d55d5677781067b1a0a5c9e05bbfeb7
 {
   "results": [
     {
@@ -136,7 +136,7 @@ sha256:309cf28f64b8a7fac3b01320f9ee87c4
   ]
 }
 -- testrun/gtk4/go/app.sngl/plain/1 --
-sha256:04bdcec46376b99d10ee9593c8781c35
+sha256:b2c1422cbb8531905d083e7eb7b06b65
 {
   "results": [
     {

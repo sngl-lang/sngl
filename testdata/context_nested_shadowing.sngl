@@ -1,12 +1,12 @@
 import . "sngl:ui"
 
-context #theme("outer-default")
+component var theme = "outer-default"
 
 component Show node {
     text(value=theme)
 }
 
-window #home(title="Home") {
+app(title="Home") {
     theme("outer-val") {
         theme("inner-val") {
             Show()

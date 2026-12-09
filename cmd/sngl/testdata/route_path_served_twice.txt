@@ -21,16 +21,24 @@ stderr 'page "pa" serves /p/\{a\} and page "bq" serves /\{b\}/q, which match som
 sngl generate --language go --platform html -o out-specific specific.sngl
 
 -- index.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 
-ui.window #home(title="Home") {
-    ui.text(value="home")
-}
+go.main #server {
+    html.server {
+        ui.window #home(title="Home") {
+            ui.text(value="home")
+        }
 
-ui.window #index(title="Index") {
-    ui.text(value="index")
+        ui.window #index(title="Index") {
+            ui.text(value="index")
+        }
+    }
 }
 -- params.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 
@@ -42,21 +50,27 @@ struct ByID {
     id string
 }
 
-ui.window(title=pages.current.title) {
-    nav.stack #pages {
-        nav.page #byName(href=`/p/{name}`, title="By name", params=ByName{}) {
-            component content(p) {
-                ui.text(value=p.name)
-            }
-        }
-        nav.page #byID(href=`/p/{id}`, title="By id", params=ByID{}) {
-            component content(p) {
-                ui.text(value=p.id)
+go.main #server {
+    html.server {
+        ui.window(title=pages.current.title) {
+            nav.stack #pages {
+                nav.page #byName(href=`/p/{name}`, title="By name", params=ByName{}) {
+                    component content(p) {
+                        ui.text(value=p.name)
+                    }
+                }
+                nav.page #byID(href=`/p/{id}`, title="By id", params=ByID{}) {
+                    component content(p) {
+                        ui.text(value=p.id)
+                    }
+                }
             }
         }
     }
 }
 -- overlap.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 
@@ -68,24 +82,30 @@ struct B {
     b string
 }
 
-ui.window(title=pages.current.title) {
-    nav.stack #pages {
-        nav.page #home(href="/", title="Home") {
-            ui.text(value="home")
-        }
-        nav.page #pa(href=`/p/{a}`, title="A", params=A{}) {
-            component content(p) {
-                ui.text(value=p.a)
-            }
-        }
-        nav.page #bq(href=`/{b}/q`, title="B", params=B{}) {
-            component content(p) {
-                ui.text(value=p.b)
+go.main #server {
+    html.server {
+        ui.window(title=pages.current.title) {
+            nav.stack #pages {
+                nav.page #home(href="/", title="Home") {
+                    ui.text(value="home")
+                }
+                nav.page #pa(href=`/p/{a}`, title="A", params=A{}) {
+                    component content(p) {
+                        ui.text(value=p.a)
+                    }
+                }
+                nav.page #bq(href=`/{b}/q`, title="B", params=B{}) {
+                    component content(p) {
+                        ui.text(value=p.b)
+                    }
+                }
             }
         }
     }
 }
 -- specific.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 
@@ -93,18 +113,22 @@ struct A {
     a string
 }
 
-ui.window(title=pages.current.title) {
-    nav.stack #pages {
-        nav.page #home(href="/", title="Home") {
-            ui.text(value="home")
-        }
-        nav.page #pa(href=`/p/{a}`, title="A", params=A{}) {
-            component content(p) {
-                ui.text(value=p.a)
+go.main #server {
+    html.server {
+        ui.window(title=pages.current.title) {
+            nav.stack #pages {
+                nav.page #home(href="/", title="Home") {
+                    ui.text(value="home")
+                }
+                nav.page #pa(href=`/p/{a}`, title="A", params=A{}) {
+                    component content(p) {
+                        ui.text(value=p.a)
+                    }
+                }
+                nav.page #pq(href="/p/q", title="Q") {
+                    ui.text(value="q")
+                }
             }
-        }
-        nav.page #pq(href="/p/q", title="Q") {
-            ui.text(value="q")
         }
     }
 }

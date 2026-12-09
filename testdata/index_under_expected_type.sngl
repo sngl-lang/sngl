@@ -37,6 +37,6 @@ func testIndexIsTheMapsKey(t test.Test) {
     t.assert(limit(2) == "fast")
 }
 
-ui.window {
+ui.app {
     ui.text(value="{rate}")
 }

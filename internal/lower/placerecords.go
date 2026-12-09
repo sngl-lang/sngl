@@ -75,19 +75,19 @@ func collectRecords(pkg *ir.Package) map[*ir.Component]*record {
 	out := map[*ir.Component]*record{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
-		if !ok || nodeOp(call) != ir.NodeOpCreateComponent || len(call.Args) == 0 {
+		if !ok || nodeOp(pkg, call) != ir.NodeOpCreateComponent || len(call.Args) == 0 {
 			return nil
 		}
 		id, _ := call.Args[0].Value.(*ir.Ident)
 		if id == nil {
 			return nil
 		}
-		comp, _ := id.Sym.(*ir.Component)
+		comp, _ := id.Sym.In(pkg).(*ir.Component)
 		if comp == nil || out[comp] != nil {
 			return nil
 		}
 		sd := &ir.StructDef{Name: comp.Name + "__inst", RefBox: true}
-		r := &record{comp: comp, sd: sd, typ: &ir.Type{Kind: ir.TypeStruct, Decl: sd}}
+		r := &record{comp: comp, sd: sd, typ: &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(sd)}}
 		r.new = &ir.Func{Name: comp.Name + "__new", Return: r.typ}
 		r.destroy = &ir.Func{Name: comp.Name + "__destroy", Return: ir.TypVoid, Params: []*ir.Param{{Name: recordSelf, Type: r.typ}}, Frees: true}
 		for _, p := range comp.Props {
@@ -102,7 +102,7 @@ func collectRecords(pkg *ir.Package) map[*ir.Component]*record {
 				r.teardown = fn
 			}
 		}
-		r.tops, r.nodeType = bodyTops(comp)
+		r.tops, r.nodeType = bodyTops(pkg, comp)
 		out[comp] = r
 		return nil
 	})
@@ -111,7 +111,7 @@ func collectRecords(pkg *ir.Package) map[*ir.Component]*record {
 
 // bodyTops is each node comp's body makes, or an instance's root it takes,
 // that nothing in comp puts into a parent.
-func bodyTops(comp *ir.Component) ([]string, *ir.Type) {
+func bodyTops(pkg *ir.Package, comp *ir.Component) ([]string, *ir.Type) {
 	var made []string
 	var nodeType *ir.Type
 	for _, s := range comp.Stmts {
@@ -120,7 +120,7 @@ func bodyTops(comp *ir.Component) ([]string, *ir.Type) {
 			continue
 		}
 		call, _ := lv.Init.(*ir.Call)
-		if op := nodeOp(call); op == ir.NodeOpCreateNode || op == ir.NodeOpComponentRoot {
+		if op := nodeOp(pkg, call); op == ir.NodeOpCreateNode || op == ir.NodeOpComponentRoot {
 			made = append(made, lv.Name)
 			if op == ir.NodeOpComponentRoot || nodeType == nil {
 				nodeType = lv.Type
@@ -133,7 +133,7 @@ func bodyTops(comp *ir.Component) ([]string, *ir.Type) {
 		if !ok || len(call.Args) < 2 {
 			return nil
 		}
-		if op := nodeOp(call); op == ir.NodeOpAppendChild || op == ir.NodeOpInsertBefore {
+		if op := nodeOp(pkg, call); op == ir.NodeOpAppendChild || op == ir.NodeOpInsertBefore {
 			if id, ok := call.Args[1].Value.(*ir.Ident); ok {
 				put[id.Name] = true
 			}
@@ -154,7 +154,7 @@ func (p *placement) recordOf(t *ir.Type) *record {
 	if t == nil || t.Kind != ir.TypeComponent && t.Kind != ir.TypeInstance {
 		return nil
 	}
-	comp, _ := t.Decl.(*ir.Component)
+	comp, _ := t.Decl.In(p.pkg).(*ir.Component)
 	return p.records[comp]
 }
 
@@ -169,10 +169,10 @@ func (p *placement) recordList() []*record {
 // teardown's. ok is false where call is none of the four.
 func (p *placement) instanceOp(call *ir.Call) (ir.Expr, bool) {
 	arg := func(i int) ir.Expr { return call.Args[i].Value }
-	switch nodeOp(call) {
+	switch nodeOp(p.pkg, call) {
 	case ir.NodeOpCreateComponent:
 		id, _ := arg(0).(*ir.Ident)
-		comp, _ := id.Sym.(*ir.Component)
+		comp, _ := id.Sym.In(p.pkg).(*ir.Component)
 		r := p.records[comp]
 		lit, _ := arg(1).(*ir.StructLit)
 		var args []ir.CallArg
@@ -194,11 +194,11 @@ func (p *placement) instanceOp(call *ir.Call) (ir.Expr, bool) {
 			}
 			args = append(args, ir.CallArg{Value: v})
 		}
-		return &ir.Call{Func: r.new, Args: args, Type: r.typ}, true
+		return &ir.Call{Func: ir.RefTo(r.new), Args: args, Type: r.typ}, true
 	case ir.NodeOpComponentRoot:
 		r := p.recordOf(arg(0).ExprType())
 		if r == nil {
-			p.fail("the root of a %s, which is built at run time by no record", componentName(arg(0).ExprType()))
+			p.fail("the root of a %s, which is built at run time by no record", componentName(p.pkg, arg(0).ExprType()))
 			return nil, true
 		}
 		return &ir.Select{Operand: arg(0), Field: recordRoot, Type: r.nodeType}, true
@@ -206,7 +206,7 @@ func (p *placement) instanceOp(call *ir.Call) (ir.Expr, bool) {
 		r := p.recordOf(arg(0).ExprType())
 		prop, _ := arg(1).(*ir.Literal)
 		if r == nil || prop == nil {
-			p.fail("a prop written to a %s built at run time by no record", componentName(arg(0).ExprType()))
+			p.fail("a prop written to a %s built at run time by no record", componentName(p.pkg, arg(0).ExprType()))
 			return nil, true
 		}
 		setter := ir.ComponentSetter(prop.Value)
@@ -215,14 +215,14 @@ func (p *placement) instanceOp(call *ir.Call) (ir.Expr, bool) {
 			p.fail("%s's prop %s is written, and it has no setter", r.comp.Name, prop.Value)
 			return nil, true
 		}
-		return &ir.Call{Func: r.comp.Funcs[i], Args: []ir.CallArg{{Value: arg(0)}, {Value: arg(2)}}, Type: ir.TypVoid}, true
+		return &ir.Call{Func: ir.RefTo(r.comp.Funcs[i]), Args: []ir.CallArg{{Value: arg(0)}, {Value: arg(2)}}, Type: ir.TypVoid}, true
 	case ir.NodeOpDestroyComponent:
 		r := p.recordOf(arg(0).ExprType())
 		if r == nil {
-			p.fail("a %s destroyed, which is built at run time by no record", componentName(arg(0).ExprType()))
+			p.fail("a %s destroyed, which is built at run time by no record", componentName(p.pkg, arg(0).ExprType()))
 			return nil, true
 		}
-		return &ir.Call{Func: r.destroy, Args: []ir.CallArg{{Value: arg(0)}}, Type: ir.TypVoid}, true
+		return &ir.Call{Func: ir.RefTo(r.destroy), Args: []ir.CallArg{{Value: arg(0)}}, Type: ir.TypVoid}, true
 	}
 	return nil, false
 }
@@ -246,7 +246,7 @@ func (p *placement) buildRecords(pkg *ir.Package) {
 // `ui.tabs`' `for`, which bodyLocals leaves a local
 // (examples/pokedex, `#methodPick`). The field holds the node made last, and
 // the read of it through the record is the field's, as fieldOf finds it.
-func shareRecordNodes(comp *ir.Component, fields map[string]*ir.StructField, add func(string, *ir.Type)) {
+func shareRecordNodes(pkg *ir.Package, comp *ir.Component, fields map[string]*ir.StructField, add func(string, *ir.Type)) {
 	// Each statement list making nodes, and the closures each makes, which
 	// read its nodes as their own.
 	homes := []*[]ir.Stmt{&comp.Stmts}
@@ -261,13 +261,13 @@ func shareRecordNodes(comp *ir.Component, fields map[string]*ir.StructField, add
 	walkHome := func(i int, f func(ir.Node)) {
 		visit := func(n ir.Node) error { f(n); return nil }
 		_ = ir.Walk(*homes[i], visit)
-		for _, cl := range closureFuncs(*homes[i]) {
+		for _, cl := range closureFuncs(pkg, *homes[i]) {
 			_ = ir.Walk(cl.Block, visit)
 		}
 	}
 	for i, home := range homes {
 		_ = ir.Walk(*home, func(n ir.Node) error {
-			if lv, ok := n.(*ir.LocalVar); ok && isPlacedNode(lv.Type) && fields[lv.Name] == nil && made[lv.Name].lv == nil {
+			if lv, ok := n.(*ir.LocalVar); ok && isPlacedNode(pkg, lv.Type) && fields[lv.Name] == nil && made[lv.Name].lv == nil {
 				made[lv.Name] = local{lv, i}
 			}
 			return nil
@@ -277,7 +277,7 @@ func shareRecordNodes(comp *ir.Component, fields map[string]*ir.StructField, add
 	for i := range homes {
 		walkHome(i, func(n ir.Node) {
 			if id, ok := n.(*ir.Ident); ok {
-				if l := made[id.Name]; l.lv != nil && l.home != i && refersNode(id, l.lv) {
+				if l := made[id.Name]; l.lv != nil && l.home != i && refersNode(pkg, id, l.lv) {
 					shared[id.Name] = true
 				}
 			}
@@ -286,7 +286,7 @@ func shareRecordNodes(comp *ir.Component, fields map[string]*ir.StructField, add
 	for _, name := range slices.Sorted(maps.Keys(shared)) {
 		l := made[name]
 		add(name, l.lv.Type)
-		holdAfter(homes[l.home], l.lv, &ir.Ident{Name: name, Type: l.lv.Type, IsElementRef: true, Synthesized: true})
+		holdAfter(pkg, homes[l.home], l.lv, &ir.Ident{Name: name, Type: l.lv.Type, IsElementRef: true, Synthesized: true})
 	}
 }
 
@@ -307,11 +307,11 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 		add(v.Name, v.Type)
 	}
 	bodyLocals(comp.Stmts, func(_ []ir.Stmt, _ int, lv *ir.LocalVar) {
-		if isPlacedNode(lv.Type) || p.recordOf(lv.Type) != nil {
+		if isPlacedNode(pkg, lv.Type) || p.recordOf(lv.Type) != nil {
 			add(lv.Name, lv.Type)
 		}
 	})
-	shareRecordNodes(comp, fields, add)
+	shareRecordNodes(pkg, comp, fields, add)
 	add(recordRoot, r.nodeType)
 	pkg.Structs = append(pkg.Structs, r.sd)
 
@@ -325,7 +325,7 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 	arity := map[*ir.Func]int{}
 	for _, fn := range comp.Funcs {
 		funcs[fn] = true
-		selfTaking[fn] = takesSelf(fn, r)
+		selfTaking[fn] = takesSelf(pkg, fn, r)
 		arity[fn] = len(fn.Params)
 	}
 	// fieldOf is the record's field x reads, or nil.
@@ -334,10 +334,10 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 		if f == nil {
 			return nil
 		}
-		if v, ok := x.Sym.(*ir.Var); ok && !vars[v] && !v.NodeHandle {
+		if v, ok := x.Sym.In(pkg).(*ir.Var); ok && !vars[v] && !v.NodeHandle {
 			return nil
 		}
-		if _, ok := x.Sym.(*ir.Param); ok {
+		if _, ok := x.Sym.In(pkg).(*ir.Param); ok {
 			return nil
 		}
 		return f
@@ -356,15 +356,15 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 				// typed as what the box holds, and the var says it is a box.
 				return &ir.Select{Operand: self(), Field: f.Name, Type: f.Type}, ir.SkipDir
 			case *ir.Call:
-				if x.Func == nil || !funcs[x.Func] {
+				if x.Func.In(pkg) == nil || !funcs[x.Func.In(pkg)] {
 					break
 				}
 				cp := *x
-				if !selfTaking[x.Func] {
+				if !selfTaking[x.Func.In(pkg)] {
 					// A call naming the instance itself is another
 					// instance's: a recursive component's update of the
 					// copy it renders, `step____set_depth(next, …)`.
-					if len(x.Args) > arity[x.Func] {
+					if len(x.Args) > arity[x.Func.In(pkg)] {
 						break
 					}
 					cp.Args = append([]ir.CallArg{{Value: self()}}, x.Args...)
@@ -373,11 +373,11 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 				// A method's call inside the component hands it the
 				// component, `row.decorate()`, or nothing, where the
 				// receiver was implicit: the record is self.
-				if len(x.Args) < len(x.Func.Params) {
+				if len(x.Args) < len(x.Func.In(pkg).Params) {
 					cp.Args = append([]ir.CallArg{{Value: self()}}, x.Args...)
 					return &cp, nil
 				}
-				if id, ok := x.Args[0].Value.(*ir.Ident); ok && id.Sym == ir.Symbol(comp) {
+				if id, ok := x.Args[0].Value.(*ir.Ident); ok && id.Sym.In(pkg) == ir.Symbol(comp) {
 					cp.Args = append([]ir.CallArg{{Name: x.Args[0].Name, Value: self()}}, x.Args[1:]...)
 					return &cp, nil
 				}
@@ -389,7 +389,9 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 	// The constructor: the record, its vars set as the component declares
 	// them, its body, and its root.
 	selfVar := &ir.Var{Name: recordSelf, Type: r.typ, Synthesized: true}
-	local := func() ir.Expr { return &ir.Ident{Name: recordSelf, Sym: selfVar, Type: r.typ, Synthesized: true} }
+	local := func() ir.Expr {
+		return &ir.Ident{Name: recordSelf, Sym: ir.SymRef(selfVar), Type: r.typ, Synthesized: true}
+	}
 	field := func(name string, t *ir.Type) ir.Expr {
 		return &ir.Select{Operand: local(), Field: name, Type: t}
 	}
@@ -404,7 +406,7 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 			continue
 		}
 		init := ir.CloneExprSharingDecls(v.Init)
-		if readsRecord(init, vars, funcs) {
+		if readsRecord(pkg, init, vars, funcs) {
 			after = append(after, &ir.Assign{Target: field(v.Name, v.Type), Op: ast.AssignSet, Value: init})
 			continue
 		}
@@ -453,7 +455,9 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 			self = &ir.Param{Name: recordSelf, Type: r.typ}
 			fn.Params = append([]*ir.Param{self}, fn.Params...)
 		}
-		param := func() ir.Expr { return &ir.Ident{Name: self.Name, Sym: self, Type: r.typ, Synthesized: true} }
+		param := func() ir.Expr {
+			return &ir.Ident{Name: self.Name, Sym: ir.SymRef(self), Type: r.typ, Synthesized: true}
+		}
 		through(fn.Block, param)
 		hosts = append(hosts, closureHost{fn, param})
 		fn.Name = comp.Name + "__" + strings.TrimPrefix(fn.Name, "__")
@@ -470,7 +474,7 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 	// function has a body for what holdRead adds before it.
 	self := r.destroy.Params[0]
 	if r.teardown != nil {
-		r.destroy.Block = append(r.destroy.Block, &ir.CallStmt{Call: &ir.Call{Func: r.teardown, Args: []ir.CallArg{{Value: &ir.Ident{Name: self.Name, Sym: self, Type: r.typ, Synthesized: true}}}, Type: ir.TypVoid}})
+		r.destroy.Block = append(r.destroy.Block, &ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(r.teardown), Args: []ir.CallArg{{Value: &ir.Ident{Name: self.Name, Sym: ir.SymRef(self), Type: r.typ, Synthesized: true}}}, Type: ir.TypVoid}})
 	}
 	r.destroy.Block = append(r.destroy.Block, &ir.Return{})
 	pkg.Funcs = append(pkg.Funcs, r.destroy)
@@ -488,7 +492,7 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 					found = true
 				}
 			case *ir.Call:
-				if x.Func != nil && funcs[x.Func] {
+				if x.Func.In(pkg) != nil && funcs[x.Func.In(pkg)] {
 					found = true
 				}
 			}
@@ -503,7 +507,7 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 			return v
 		}
 		needs[fn] = false
-		v := reads(fn) || slices.ContainsFunc(closureFuncs(fn), func(in *ir.Func) bool { return in != fn && needsSelf(in) })
+		v := reads(fn) || slices.ContainsFunc(closureFuncs(pkg, fn), func(in *ir.Func) bool { return in != fn && needsSelf(in) })
 		needs[fn] = v
 		return v
 	}
@@ -512,26 +516,26 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 	capture = func(h closureHost) {
 		_ = ir.Walk(h.fn.Block, func(n ir.Node) error {
 			cl, ok := n.(*ir.Closure)
-			if !ok || cl.Func == nil || cl.State == nil || len(cl.Func.Params) == 0 || !needsSelf(cl.Func) {
+			if !ok || cl.Func.In(pkg) == nil || cl.State == nil || len(cl.Func.In(pkg).Params) == 0 || !needsSelf(cl.Func.In(pkg)) {
 				return nil
 			}
-			state := cl.Func.Params[0]
-			sd, ok := state.Type.Decl.(*ir.StructDef)
+			state := cl.Func.In(pkg).Params[0]
+			sd, ok := state.Type.Decl.In(pkg).(*ir.StructDef)
 			if !ok {
 				p.fail("a closure %s makes reads it, and its state is no struct", comp.Name)
 				return nil
 			}
 			cl.State.Fields = append(cl.State.Fields, ir.FieldInit{Name: recordSelf, Value: h.self()})
-			if lifted[cl.Func] {
+			if lifted[cl.Func.In(pkg)] {
 				return nil
 			}
-			lifted[cl.Func] = true
+			lifted[cl.Func.In(pkg)] = true
 			sd.Fields = append(sd.Fields, &ir.StructField{Name: recordSelf, Type: r.typ})
 			inner := func() ir.Expr {
-				return &ir.Select{Operand: &ir.Ident{Name: state.Name, Sym: state, Type: state.Type, Synthesized: true}, Field: recordSelf, Type: r.typ}
+				return &ir.Select{Operand: &ir.Ident{Name: state.Name, Sym: ir.SymRef(state), Type: state.Type, Synthesized: true}, Field: recordSelf, Type: r.typ}
 			}
-			through(cl.Func.Block, inner)
-			capture(closureHost{cl.Func, inner})
+			through(cl.Func.In(pkg).Block, inner)
+			capture(closureHost{cl.Func.In(pkg), inner})
 			return nil
 		})
 	}
@@ -550,7 +554,7 @@ type closureHost struct {
 // takesSelf reports whether fn, a function of r's component, already takes
 // the record first: a method the program declared on it, whose receiver it
 // is.
-func takesSelf(fn *ir.Func, r *record) bool {
+func takesSelf(pkg *ir.Package, fn *ir.Func, r *record) bool {
 	if len(fn.Params) == 0 {
 		return false
 	}
@@ -558,7 +562,7 @@ func takesSelf(fn *ir.Func, r *record) bool {
 	if t == r.typ {
 		return true
 	}
-	return fn.Params[0].Receiver && t != nil && t.Decl == r.comp
+	return fn.Params[0].Receiver && t != nil && t.Decl.In(pkg) == r.comp
 }
 
 // usesRoot reports whether comp renders into its own __root -- a slot at the
@@ -586,13 +590,13 @@ func (p *placement) intoContents(owner string, stmts []ir.Stmt, tops []string, r
 		p.fail("%s renders more than one node, or a slot, at its top, and the platform declares no #[gen.protocol(contents)] to hold them", owner)
 		return nil, false
 	}
-	box, _ := contents.Return.Decl.(*ir.Component)
+	box, _ := contents.Return.Decl.In(p.pkg).(*ir.Component)
 	appendFn := box.Protocol.Op(ir.ProtocolAppend)
 	if appendFn == nil {
 		p.fail("#[gen.protocol(contents)] returns a %s, which declares no #[gen.protocol(append)]", box.Name)
 		return nil, false
 	}
-	made, err := protocolSplice(contents, nil, p.language)
+	made, err := protocolSplice(p.pkg, contents, nil, p.language)
 	if err != nil {
 		p.fail("%v", err)
 		return nil, false
@@ -608,9 +612,9 @@ func (p *placement) intoContents(owner string, stmts []ir.Stmt, tops []string, r
 			top := &ir.Ident{Name: lv.Name, Type: lv.Type, IsElementRef: true, Synthesized: true}
 			// Set only where there is one: a nil *Var is a symbol.
 			if lv.Sym != nil {
-				top.Sym = lv.Sym
+				top.Sym = ir.SymRef(lv.Sym)
 			}
-			put, err := protocolSplice(appendFn, []ir.Expr{root(), top}, p.language)
+			put, err := protocolSplice(p.pkg, appendFn, []ir.Expr{root(), top}, p.language)
 			if err != nil {
 				p.fail("%v", err)
 				return false
@@ -663,7 +667,7 @@ func (p *placement) placeRoot(pkg *ir.Package) {
 	}
 	tops, nodeType := p.rootTops, p.rootType
 	attach := func(node ir.Expr) bool {
-		shown, err := protocolSplice(p.plat.Op(ir.ProtocolAttach), []ir.Expr{node}, p.language)
+		shown, err := protocolSplice(pkg, p.plat.Op(ir.ProtocolAttach), []ir.Expr{node}, p.language)
 		if err != nil {
 			p.fail("%v", err)
 			return false
@@ -692,7 +696,7 @@ func (p *placement) placeRoot(pkg *ir.Package) {
 		root.Vars = append(root.Vars, v)
 	}
 	ref := func() ir.Expr {
-		return &ir.Ident{Name: v.Name, Sym: v, Type: v.Type, IsElementRef: true, Synthesized: true}
+		return &ir.Ident{Name: v.Name, Sym: ir.SymRef(v), Type: v.Type, IsElementRef: true, Synthesized: true}
 	}
 	stmts, ok := p.intoContents(root.Name, root.Stmts, tops, ref)
 	if !ok {
@@ -704,16 +708,16 @@ func (p *placement) placeRoot(pkg *ir.Package) {
 
 // readsRecord reports whether e reads one of a record's vars or calls one of
 // its functions, which read it.
-func readsRecord(e ir.Expr, vars map[*ir.Var]bool, funcs map[*ir.Func]bool) bool {
+func readsRecord(pkg *ir.Package, e ir.Expr, vars map[*ir.Var]bool, funcs map[*ir.Func]bool) bool {
 	found := false
 	_ = ir.Walk(e, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
-			if v, ok := x.Sym.(*ir.Var); ok && vars[v] {
+			if v, ok := x.Sym.In(pkg).(*ir.Var); ok && vars[v] {
 				found = true
 			}
 		case *ir.Call:
-			if x.Func != nil && funcs[x.Func] {
+			if x.Func.In(pkg) != nil && funcs[x.Func.In(pkg)] {
 				found = true
 			}
 		}

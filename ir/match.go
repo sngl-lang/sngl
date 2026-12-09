@@ -29,7 +29,10 @@ type MatchArms struct {
 // MatchArm is one arm of a match: its patterns, or Else, and what it does --
 // Body in a statement, Value in an expression.
 type MatchArm struct {
-	Pos ast.Pos
+	// Frozen says the checked package holds it, shared by every build
+	// (FreezeShared). A build's copy is not.
+	Frozen bool `json:"-"`
+	Pos    ast.Pos
 	// Patterns are compared with the subject, or are the conditions of a
 	// headless match. Empty for an else arm, and for an arm every pattern of
 	// which failed to check, which then is never taken.
@@ -41,7 +44,10 @@ type MatchArm struct {
 
 // Match is a match statement.
 type Match struct {
-	AST *ast.MatchStmt
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.MatchStmt
 	MatchArms
 	// Instances is NodeInst.Instances, for a match at the root of a spliced
 	// body, as If.Instances is.
@@ -68,8 +74,11 @@ func ComputesValue(s Stmt) bool {
 
 // MatchExpr is a match expression, whose value is the taken arm's Value.
 type MatchExpr struct {
-	AST  *ast.MatchExpr
-	Type *Type
+	// Frozen says the node is a checked package's, shared by every build
+	// (Freeze): a build copies it before writing it. A copy is not.
+	Frozen bool `json:"-"`
+	AST    *ast.MatchExpr
+	Type   *Type
 	MatchArms
 }
 

@@ -39,7 +39,7 @@ func NewFold(pkg *ir.Package, cfg *Config) *Fold {
 		cfg:        cfg,
 		done:       map[*ir.Package]bool{},
 		root:       pkg,
-		writes:     newWritesAnalysis(cfg.Platform, cfg.Language),
+		writes:     newWritesAnalysis(pkg, cfg.Platform, cfg.Language),
 		interpEnvs: map[*ir.Package]*interp.Env{},
 		hostMemo:   map[*ir.Func]bool{},
 	}
@@ -93,7 +93,7 @@ func (f *Fold) Decide(cond ir.Expr) (value, ok bool) {
 func (f *Fold) LoopItems(fs *ir.For) ([]any, bool) { return loopItems(fs, f.ctx) }
 
 func (f *Fold) BindLoop(fs *ir.For, i int, item any) {
-	keyVar, valueVar := loopVars(fs)
+	keyVar, valueVar := loopVars(f.ctx.pkg, fs)
 	maps.Copy(f.ctx.values, bindLoopVars(fs, f.ctx, keyVar, valueVar, i, item).values)
 }
 

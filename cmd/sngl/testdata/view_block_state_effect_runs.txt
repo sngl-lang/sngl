@@ -11,15 +11,15 @@ sngl test --platform=none app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
-[gtk4] sngl test --platform=gtk4 --language=go app.sngl
+[gtk4] sngl test --platform=gtk4 app.sngl
 [gtk4] stdout 'PASS'
 [gtk4] ! stdout 'FAIL'
 
@@ -56,7 +56,7 @@ func testANewCopyMountsAlone(t test.Test, c counter) {
     t.assert(c.total == 4)
 }
 -- testrun/bubbletea/go/app.sngl/counter/1 --
-sha256:2e4c8fc96629c554b1236908327e0c74
+sha256:a83e48a3d703f25353a0f1b554171a91
 {
   "results": [
     {
@@ -84,7 +84,7 @@ sha256:67839fa6c62db131bfb44a7e118c685c
   ]
 }
 -- testrun/gtk4/go/app.sngl/counter/1 --
-sha256:dbd27d07ba72893a83aa83ba3d7f363b
+sha256:eafcf099f9c1512fe22ea2097785974c
 {
   "results": [
     {

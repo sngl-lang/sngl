@@ -21,7 +21,7 @@ stdout 'ok'
 import . "sngl:ui"
 import . "sngl:test"
 
-context #depth(0)
+component var depth = 0
 
 component probe node {
     depth(depth + 1) {
@@ -37,13 +37,13 @@ func testAccumulates(t Test, c probe) {
     t.assert(c.two.value == "2")
 }
 
-window {
+app {
 }
 -- plain.sngl --
 import . "sngl:ui"
 import . "sngl:test"
 
-context #theme("light")
+component var theme = "light"
 
 component probe node {
     theme("dark") {
@@ -57,5 +57,5 @@ func testProviderApplies(t Test, c probe) {
     t.assert(c.outer.value == "light")
 }
 
-window {
+app {
 }

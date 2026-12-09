@@ -55,9 +55,9 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 	if pkg.UsesErrorHandling {
 		b.WriteString(ErrorEventDecl)
 	}
-	b.WriteString(EmitMergeFuncs(pkg.MergeStructs, pkg.MergeSets))
+	b.WriteString(EmitMergeFuncs(pkg, pkg.MergeStructs, pkg.MergeSets))
 	b.WriteString(EmitUnitTypeDecls(a.Units))
-	b.WriteString(EmitEnumTypeDecls(a.Enums))
+	b.WriteString(EmitEnumTypeDecls(pkg, a.Enums))
 	structs := a.Structs
 	if pkg.CCalls != ir.CCallsWrapper {
 		// A test build's copy of the program's own is the program's,
@@ -71,10 +71,10 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 	for _, sd := range structs {
 		fmt.Fprintf(&b, "type %s struct {\n", ExportName(sd.Name))
 		for _, fd := range sd.Fields {
-			for _, p := range typeImports(fd.Type, pkg.CCalls) {
+			for _, p := range typeImports(pkg, fd.Type, pkg.CCalls) {
 				gc.RequireImport(p)
 			}
-			fmt.Fprintf(&b, "\t%s %s\n", ExportName(fd.Name), typeToGo(fd.Type, site{calls: pkg.CCalls, qualify: gc.Qualified}))
+			fmt.Fprintf(&b, "\t%s %s\n", ExportName(fd.Name), typeToGo(fd.Type, site{pkg: pkg, calls: pkg.CCalls, qualify: gc.Qualified}))
 		}
 		b.WriteString("}\n\n")
 	}
@@ -82,10 +82,10 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 
 	b.WriteString("type snglState struct {\n")
 	for _, v := range pkg.Vars {
-		for _, p := range typeImports(v.Type, pkg.CCalls) {
+		for _, p := range typeImports(pkg, v.Type, pkg.CCalls) {
 			gc.RequireImport(p)
 		}
-		fmt.Fprintf(&b, "\t%s %s\n", gc.StateFieldName(v.Name), typeToGo(v.Type, site{calls: pkg.CCalls, qualify: gc.Qualified}))
+		fmt.Fprintf(&b, "\t%s %s\n", gc.StateFieldName(v.Name), typeToGo(v.Type, site{pkg: pkg, calls: pkg.CCalls, qualify: gc.Qualified}))
 	}
 	fmt.Fprintf(&b, "}\n\nvar %s = &snglState{}\n", gc.RecvName())
 
@@ -103,7 +103,7 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 	fmt.Fprintf(&b, "\nfunc snglInit() {\n\t%s = &snglState{}\n", gc.RecvName())
 	for _, v := range pkg.Vars {
 		if v.Init != nil {
-			fmt.Fprintf(&b, "\t%s.%s = %s\n", gc.RecvName(), gc.StateFieldName(v.Name), LowerVarInit(v, gc))
+			fmt.Fprintf(&b, "\t%s.%s = %s\n", gc.RecvName(), gc.StateFieldName(v.Name), LowerVarInit(pkg, v, gc))
 		}
 	}
 	b.WriteString("}\n\nfunc snglBuild() {\n")
@@ -210,13 +210,13 @@ func WriteTests(fe codegen.FileEmitter, pkg *ir.Package, reset string) error {
 		tParam := "t"
 		if len(fn.Params) > 0 {
 			p := fn.Params[0]
-			tParam = gc.WithLocal(p.Name).EvalExpr(&ir.Ident{Name: p.Name, Sym: p, Type: p.Type})
+			tParam = gc.WithLocal(p.Name).EvalExpr(&ir.Ident{Name: p.Name, Sym: ir.SymRef(p), Type: p.Type})
 		}
 		fmt.Fprintf(&b, "\nfunc %s(%s *testagent.T) {\n\tsnglReset()\n", name, tParam)
 		if !mountsProgram(fn) {
 			b.WriteString("\tsnglBuild()\n")
 		}
-		block := clang.SetContexts(fn.Block, func(name string) *ir.Var {
+		block := clang.SetContexts(pkg, fn.Block, func(name string) *ir.Var {
 			for _, v := range pkg.Vars {
 				if v.Name == name {
 					return v
@@ -321,7 +321,7 @@ func libraryCStructs(pkg *ir.Package) []*ir.StructDef {
 	var add func(t *ir.Type)
 	add = func(t *ir.Type) {
 		t.Any(func(e *ir.Type) bool {
-			sd := ir.CStructOf(e)
+			sd := ir.CStructOf(pkg, e)
 			if sd == nil || sd.Pkg == pkg || slices.Contains(out, sd) {
 				return false
 			}

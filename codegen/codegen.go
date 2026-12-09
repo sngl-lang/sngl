@@ -51,7 +51,7 @@ type LangTranslator interface {
 
 	GenerateIdentifier(name *ir.Ident) string
 
-	TranslateIRLiteral(e ir.Expr) string
+	TranslateIRLiteral(pkg *ir.Package, e ir.Expr) string
 
 	ExportName(name string) string
 
@@ -163,6 +163,15 @@ type PlatformGenerator interface {
 // so a platform's declarations can honor the supplied options.
 type OptionConfigurable interface {
 	Configure(opts map[string]string) error
+}
+
+// LanguageChooser is optionally implemented by a PlatformGenerator whose
+// language follows from the program rather than from the root that builds it:
+// android is Kotlin's, and a program that imports a Go package has its
+// functions written into a Go library the Kotlin calls. It returns "" where
+// the root's own language stands.
+type LanguageChooser interface {
+	LanguageFor(pkg *ir.Package) string
 }
 
 // ForeignIntrinsics is optionally implemented by a PlatformGenerator that
@@ -450,15 +459,15 @@ func ServesRoutes(lang string) bool {
 }
 
 // Untranslated is optionally implemented by a PlatformGenerator that
-// generates a program for `--language none` itself -- html, whose static site is
-// the browser's to run. Every other platform given `--language none` has nothing
-// to generate: the interpreter runs the program.
+// generates a program in the `none` language itself -- html, whose static
+// site is the browser's to run. Every other platform built in `none` has
+// nothing to generate: the interpreter runs the program.
 type Untranslated interface {
 	GeneratesUntranslated() bool
 }
 
 // GeneratesUntranslated reports whether the platform named answers
-// `--language none` with output of its own (Untranslated).
+// the `none` language with output of its own (Untranslated).
 func GeneratesUntranslated(platform string) bool {
 	u, ok := LookupPlatform(platform).(Untranslated)
 	return ok && u.GeneratesUntranslated()
@@ -508,7 +517,7 @@ type HTTPRoute struct {
 
 // HTTPAction describes a form-based server action triggered by an event handler
 // whose mutation crosses the target-language boundary (e.g. invokes a go:
-// function when compiling with --language go).
+// function where a Go server serves the page).
 type HTTPAction struct {
 	Name string // action identifier (e.g., "action0")
 	// Mutations is the full type-checked handler body, visual/DOM-patch
@@ -696,8 +705,8 @@ type Request struct {
 	// os.DirFS(projectDir) from the options struct.
 	ProjectFS fs.FS
 	// Maps enables source-map generation: position tracking on, sourcemap
-	// sidecars emitted via CodeWriter. Sourced from the top-level "maps"
-	// field of the output() options block (lib/options.sngl).
+	// sidecars emitted via CodeWriter. Sourced from the artifact's "maps"
+	// prop, where it declares one.
 	Maps bool
 	// OutDir is where the generated files will be written. Only source-map
 	// emission reads it; see FileOptions.OutDir.

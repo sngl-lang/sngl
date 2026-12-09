@@ -40,5 +40,5 @@ func testUnsignedSubtractWrap(t Test, c uints) {
     t.assert(z - 1 == 255)
 }
 
-ui.window {
+ui.app {
 }

@@ -31,7 +31,7 @@ component mybox node {
     text(value="generic")
 }
 
-window #home(title="t") {
+app(title="t") {
     mybox
 }
 -- bareuser.sngl --
@@ -46,7 +46,7 @@ component mybox node {
     text(value="generic")
 }
 
-window #home(title="t") {
+app(title="t") {
     mybox
 }
 -- family.sngl --
@@ -61,6 +61,6 @@ component mybox node {
     text(value="generic")
 }
 
-window #home(title="t") {
+app(title="t") {
     mybox
 }

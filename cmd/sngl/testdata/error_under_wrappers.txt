@@ -29,7 +29,7 @@ stdout 'underFallback/testRaiseInFallbackIsCaught'
 import . "sngl:ui"
 import . "sngl:test"
 
-context #theme("light")
+component var theme = "light"
 
 component underProvider node {
     var caught = ""
@@ -67,5 +67,5 @@ func testRaiseInFallbackIsCaught(t Test, c underFallback) {
     t.assert(c.caught == "again")
 }
 
-window {
+app {
 }

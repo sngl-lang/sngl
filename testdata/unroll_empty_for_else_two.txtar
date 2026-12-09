@@ -10,14 +10,10 @@ what the fix must not disturb.
 
 deny out/none/html/index.html `nothing here` -- the else body is the no-iteration case, so an unrolling that ran twice must not carry it
 
+targets html
+
 -- two.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 const two list[int] = [1, 2]
 
@@ -31,7 +27,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

@@ -6,14 +6,11 @@ The clone copied the handler structs but shared the one *ir.Func behind them,
 so the first iteration's fold substituted its values into the shared body and
 every later copy found nothing left to substitute. Twenty keys on a keypad,
 each reporting the press of the first.
+
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 func labels() => ["a", "b", "c"]
 
@@ -32,7 +29,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

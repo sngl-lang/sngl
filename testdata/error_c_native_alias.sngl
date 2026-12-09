@@ -3,7 +3,7 @@
 // crosses as UTF-16. A C type of anything else is a `#[c.native]` struct, and an
 // alias takes no mark but this one, since it is what it names.
 import macro "sngl:macro"
-import c "sngl:x/c"
+import c "sngl:language/c"
 
 struct Point {
     x int

@@ -32,7 +32,7 @@ component main node {
     text(value=take(A{title="x"}))
 }
 
-window {
+app {
     main
 }
 -- twomarks.sngl --
@@ -55,7 +55,7 @@ component main node {
     text(value=take(A{title="x"}))
 }
 
-window {
+app {
     main
 }
 -- markvsimport.sngl --
@@ -74,7 +74,7 @@ component main node {
     text(value=take(Entry{title="x"}))
 }
 
-window {
+app {
     main
 }
 -- api/index.ts --

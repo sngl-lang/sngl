@@ -24,7 +24,7 @@ stdout 'ok   5 tests, 0 failures'
 sngl test --platform none setctx.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go setctx.sngl
+sngl test --platform=bubbletea setctx.sngl
 stdout 'ok   1 tests, 0 failures'
 
 
@@ -39,7 +39,7 @@ stdout 'ok   1 tests, 0 failures'
 import . "sngl:test"
 import . "sngl:ui"
 
-context #depth(1)
+component var depth = 1
 
 func show() => "d{depth}"
 
@@ -135,14 +135,14 @@ func testAProviderInAHandler(t Test, c main) {
     t.assert(c.provided == "rd7")
 }
 
-window {
+app {
     main
 }
 -- setctx.sngl --
 import . "sngl:test"
 import . "sngl:ui"
 
-context #theme("light")
+component var theme = "light"
 
 func show() => "t:{theme}"
 
@@ -158,11 +158,11 @@ func testSetContextProvidesForWhatFollows(t Test, c main) {
     t.assert(show() == "t:dark")
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/setctx.sngl/main/1 --
-sha256:42bc711ba2a6f98a0edc92eab050b918
+sha256:e00774354a1b48defbe50612999cb30f
 {
   "results": [
     {

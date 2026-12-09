@@ -9,15 +9,12 @@ on the timer spun Compose's test clock forever
 (cmd/sngl/testdata/timer_tab_loop_wait_runs.txt hung).
 
 deny out/kotlin/android/MainScreen.kt `delay\(0L\)` -- the copy's interval is its param, not 0
+
+targets android
+
 -- app.sngl --
 import time "sngl:time"
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 component main ui.node {
     var idx = 0
@@ -34,7 +31,7 @@ component main ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main
 }
 -- out/kotlin/android/MainScreen.kt --
@@ -125,7 +122,7 @@ fun MainScreen() {
                             if ((t.elem.__id == 0)) {
                                 for ((i, n) in __identified1(ticks__inst0).withIndex()) {
                                     key(n.id) {
-                                        __timer_state1(interval = 20L, enabled = true, onTick = {
+                                        __timer_state0(interval = 20L, enabled = true, onTick = {
                                             ticks__inst0[i] = (ticks__inst0[i] + 1)
                                         })
                                         Text(text = n.elem.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -141,7 +138,7 @@ fun MainScreen() {
 }
 
 @Composable
-fun __timer_state1(interval: Long, enabled: Boolean, onTick: (() -> Unit)? = null) {
+fun __timer_state0(interval: Long, enabled: Boolean, onTick: (() -> Unit)? = null) {
     val __tick1 = rememberUpdatedState({
         onTick?.invoke()
     })
@@ -491,4 +488,4 @@ fun SnglTabs(
     }
 }
 -- run/kotlin/android --
-pass sha256:cd6eb05dcab700303f1fa54d44a5a45a
+pass sha256:c1a871f30b6d37cd8ff37685c26683a1

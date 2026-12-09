@@ -26,13 +26,13 @@ project.
 
 ## Hello, World
 
-A SNGL app is one or more windows, each the root of a tree of components. The
-smallest app is a window holding a single text node:
+A SNGL app is a tree of components. The smallest is `ui.app`, one window written
+once for every platform, holding a single text node:
 
 ```sngl
 import "sngl:ui"
 
-ui.window(title="Hello") {
+ui.app(title="Hello") {
     ui.text(value="Hello, World!")
 }
 ```
@@ -53,7 +53,7 @@ the contents of `hello.sngl` with:
 ```sngl
 import "sngl:ui"
 
-ui.window(title="Hello") {
+ui.app(title="Hello") {
     var name = "World"
     func greeting() => "Hello, {name}!"
     ui.vbox(style={gap=8px, padding=16px}) {
@@ -213,7 +213,7 @@ import "sngl:ui/markup"
 whenSelected(selected=generateTarget, value="gohtml") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate hello.sngl --language go --platform html -o ./ui")
+            markup.text(value="sngl generate hello.sngl -o ./ui")
         }
         markup.paragraph {
             markup.text(value="Emits a Go package ")
@@ -240,7 +240,7 @@ import "sngl:ui/markup"
 whenSelected(selected=generateTarget, value="go") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate hello.sngl --language go --platform bubbletea -o ./ui")
+            markup.text(value="sngl generate hello.sngl -o ./ui")
         }
         markup.paragraph {
             markup.text(value="Emits a Go package ")
@@ -255,19 +255,23 @@ whenSelected(selected=generateTarget, value="go") {
             markup.monospace {
                 markup.text(value="New()")
             }
-            markup.text(value=" constructor. The same works with ")
+            markup.text(value=" constructor, for a program that writes its window in a ")
             markup.monospace {
-                markup.text(value="--platform fyne")
+                markup.text(value="go.library")
+            }
+            markup.text(value=" (see below). The same works with ")
+            markup.monospace {
+                markup.text(value="fyne.app")
             }
             markup.text(value=" or ")
             markup.monospace {
-                markup.text(value="gtk4")
+                markup.text(value="gtk4.app")
             }
-            markup.text(value=". Add ")
+            markup.text(value=". A ")
             markup.monospace {
-                markup.text(value="--opt main=true")
+                markup.text(value="go.main")
             }
-            markup.text(value=" to get a runnable package main instead of a library; build it from a Go module, after ")
+            markup.text(value=" is a runnable package main instead; build it from a Go module, after ")
             markup.monospace {
                 markup.text(value="go mod init")
             }
@@ -275,15 +279,11 @@ whenSelected(selected=generateTarget, value="go") {
             markup.monospace {
                 markup.text(value="go mod tidy")
             }
-            markup.text(value=". The package is named ")
+            markup.text(value=". The package is the one the library's ")
             markup.monospace {
-                markup.text(value="ui")
+                markup.text(value="package")
             }
-            markup.text(value=" whatever the directory; ")
-            markup.monospace {
-                markup.text(value="--opt package=name")
-            }
-            markup.text(value=" changes it.")
+            markup.text(value=" names.")
         }
     }
 }
@@ -295,7 +295,7 @@ import "sngl:ui/markup"
 whenSelected(selected=generateTarget, value="kotlin") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate hello.sngl --language kotlin --platform android --opt package=com.example.app -o ./app/src/main/java/com/example/app")
+            markup.text(value="sngl generate hello.sngl --platform android --opt main=false --opt package=com.example.app -o ./app/src/main/java/com/example/app")
         }
         markup.paragraph {
             markup.text(value="Emits Kotlin source with a ")
@@ -316,49 +316,57 @@ whenSelected(selected=generateTarget, value="kotlin") {
 }
 ```
 
-## Pre-configure with `output`
+## Write the roots yourself
 
-Repeating `--language` and `--platform` flags is tedious. An `output` block in the
-source declares the targets up front; bare `sngl run` and `sngl generate` then
-pick them up automatically. It goes at the top level of the file, beside the
-window, and a package has at most one.
-
-<!-- SNGL-top
-import "sngl:ui"
-
-ui.window {
-    ui.text(value="")
-}
--->
+`ui.app` is built for whichever platform `--platform` names. A program that
+wants more than one window, an option of one platform, or a platform's other
+language says what it builds instead: each root of the file is an *artifact*,
+holding the *host* that runs in it, holding the windows.
 
 ```sngl
-output {
-    none { html(out="web") }
-    go {
-        bubbletea(out="tui")
-        fyne(out="desktop")
+import "sngl:language/go"
+import "sngl:platform/bubbletea"
+import "sngl:platform/fyne"
+import "sngl:platform/html"
+import "sngl:ui"
+
+component Hello ui.surface {
+    ui.window(title="Hello") {
+        ui.text(value="Hello, World!")
     }
-    kotlin { android(out="android") }
+}
+
+html.site #web {
+    Hello
+}
+
+go.main #tui {
+    bubbletea.program {
+        Hello
+    }
+}
+
+go.main #desktop(name="hello") {
+    fyne.app {
+        Hello
+    }
 }
 ```
 
-Each language–platform pair in the block becomes one build. `none` is the
-language for a target that needs no host language, which is what a static page
-is. Same source, four outputs.
+Each root becomes one build, named by its `#id`. `html.site` is a static page,
+artifact and host in one; a `go.main` is a Go program. Same source, three
+outputs.
 
-`sngl generate` writes every build into the current directory, or into `-o`;
-a platform's `out` puts its build in a directory of its own under that, which
-two Go platforms need, since each writes a `model.go`. Two builds that would
-write the same file are an error rather than one replacing the other.
-`sngl run` runs the builds one after another in the order listed, each starting
-when the one before exits; a served page never exits, and Ctrl-C stops
-`sngl run` altogether, so pass `--platform` to run just one. The flags still win over the block:
-`sngl generate --platform bubbletea` builds only that pair.
+`sngl generate` writes every build into the current directory, or into `-o`.
+`sngl run` runs the builds one after another in the order written, each
+starting when the one before exits; a served page never exits, and Ctrl-C
+stops `sngl run` altogether, so pass `--target` to run just one:
+`sngl generate --target tui` builds only that root.
 
 `sngl build`, `sngl run` and `sngl test` build for debugging unless told
 otherwise: a C program compiles at `-O0`. `--release` changes the default of
 each option a target gives a release default to, C's `optimize` becoming
-`o2`, and an option the block or `--opt` sets keeps its value either way:
+`o2`, and an option the program or `--opt` sets keeps its value either way:
 `sngl build --release --opt optimize=size` builds for size.
 
 ## Build a todo app
@@ -375,7 +383,7 @@ struct Todo {
     done bool = false
 }
 
-ui.window(title="Todos") {
+ui.app(title="Todos") {
     var (
         newTodo = ""
         todos list[Todo] = []
@@ -467,7 +475,7 @@ names with the first letter lowercased: `Text` is `text`.
 import "go:myapp/store"
 import "sngl:ui"
 
-ui.window(title="Todos") {
+ui.app(title="Todos") {
     var newTodo = ""
     var todos list[store.Todo] = store.Load()
 
@@ -505,9 +513,33 @@ loads into, and saves from, a `var language option[string] = null`.
 
 ## Embed generated code in a host app
 
-`sngl generate` writes a library — a package with no `main` — so the generated
-code drops into a program you already have. These use the in-memory `todo.sngl`
-from [Build a todo app](#build-a-todo-app). Pick a host:
+A `go.library` is Go a program of your own links: the package it names, with
+no `main`, so the generated code drops into a program you already have. These
+use the in-memory `todo.sngl` from [Build a todo app](#build-a-todo-app), with
+its window written in a library for each host in place of `ui.app`:
+
+```
+component Todos ui.surface {
+    ui.window(title="Todos") {
+        …
+    }
+}
+
+go.library #web(package="ui") {
+    html.server {
+        Todos
+    }
+}
+
+go.library #desktop(package="ui") {
+    fyne.app {
+        Todos
+    }
+}
+```
+
+Android has no library root yet, so `--opt main=false` asks for the Kotlin
+alone. Pick a host:
 
 ```sngl mode=island
 import "sngl:ui"
@@ -525,7 +557,7 @@ import "sngl:ui/markup"
 whenSelected(selected=embedTarget, value="html") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate todo.sngl --language go --platform html -o ./ui")
+            markup.text(value="sngl generate todo.sngl --target web -o ./ui")
         }
         markup.paragraph {
             markup.text(value="Your program is a Go module; the import path below assumes ")
@@ -566,7 +598,7 @@ import "sngl:ui/markup"
 whenSelected(selected=embedTarget, value="fyne") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate todo.sngl --language go --platform fyne -o ./ui")
+            markup.text(value="sngl generate todo.sngl --target desktop -o ./ui")
         }
         markup.paragraph {
             markup.text(value="Your program is a Go module; the import path below assumes ")
@@ -609,7 +641,7 @@ import "sngl:ui/markup"
 whenSelected(selected=embedTarget, value="kotlin") {
     component content {
         markup.codeBlock {
-            markup.text(value="sngl generate todo.sngl --language kotlin --platform android --opt package=com.example.app -o ./app/src/main/java/com/example/app")
+            markup.text(value="sngl generate todo.sngl --platform android --opt main=false --opt package=com.example.app -o ./app/src/main/java/com/example/app")
         }
         markup.paragraph {
             markup.text(value="Then call the generated ")

@@ -34,6 +34,6 @@ component main ui.node {
     thing(label="x")
 }
 
-ui.window {
+ui.app {
     main
 }

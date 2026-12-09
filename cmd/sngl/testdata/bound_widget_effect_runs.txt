@@ -11,13 +11,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +2 tests, 0 failures'
 
 -- app.sngl --
@@ -61,7 +61,7 @@ func testTypingRunsTheUpdate(t test.Test, c app) {
     t.assert(c.renames == 1)
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:dafc7c5e03543ecfa145a3037264e6a2
+sha256:012b66e054c8f29ffe3b8fecae8859aa
 {
   "results": [
     {
@@ -75,7 +75,7 @@ sha256:dafc7c5e03543ecfa145a3037264e6a2
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:5aa83af7360c1cc70f4485ebc35c1793
+sha256:be1e15ab3b629ec9529422a3ef5d4a5c
 {
   "results": [
     {
@@ -89,7 +89,7 @@ sha256:5aa83af7360c1cc70f4485ebc35c1793
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:7aafc93733bc3a689c1f97468486ff6a
+sha256:cb1cc7a28f37e296ba93a01b837c5f03
 {
   "results": [
     {
@@ -103,7 +103,7 @@ sha256:7aafc93733bc3a689c1f97468486ff6a
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:0fa67493265b882c1376f69d4894ce3f
+sha256:ea13e8c902704d6833d73851bcbc544f
 {
   "results": [
     {

@@ -1,0 +1,6 @@
+// A block left open at the end of the file. The error was reported at line 1,
+// with the end of the input's offset in the token stream read as a column.
+import ui "sngl:ui"
+
+ui.app { // ERROR(parse) "is never closed"
+    ui.text(value="a")

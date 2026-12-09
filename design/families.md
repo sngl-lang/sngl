@@ -378,9 +378,9 @@ which leaves what a declaration itself puts in the tree unmeasured. So
 swallowed the window *and its siblings* without a word (#214) — five golden
 archives in this repository were written that way. The check is
 `checkFamilyMembership` against `comp.Family` at the end of `checkComponentBody`,
-which makes `output` and a component returning a type parameter exempt for
-free: both carry a nil `Family`, so the first is never asked and the second is
-left to `checkFamilyParamBody` rather than reported twice.
+which makes a component returning a type parameter exempt for free: it
+carries a nil `Family`, and is left to `checkFamilyParamBody` rather than
+reported twice.
 
 **Five constructs are reached through, and `familyTransparent` is the one list
 of them.** An `if`, a `match` and a `for` say when and how many; an `ir.ErrorBoundary`

@@ -23,7 +23,7 @@ func (t *Type) Any(pred func(*Type) bool) bool {
 			return true
 		}
 	}
-	if sd := AnonStructDef(t); sd != nil {
+	if sd := AnonStructDef(nil, t); sd != nil {
 		return slices.ContainsFunc(sd.Fields, func(f *StructField) bool { return f.Type.Any(pred) })
 	}
 	return false
@@ -41,7 +41,7 @@ func (t *Type) MapChildren(f func(*Type) *Type) *Type {
 	if t == nil {
 		return nil
 	}
-	if sd := AnonStructDef(t); sd != nil && IsUninternedAnon(sd) {
+	if sd := AnonStructDef(nil, t); sd != nil && IsUninternedAnon(sd) {
 		var fields []*StructField
 		for i, fd := range sd.Fields {
 			ft := f(fd.Type)

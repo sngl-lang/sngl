@@ -46,7 +46,7 @@ func testSites(t test.Test, c main) {
     t.assert(c.r[1].hits == 1)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/main.sngl/main/1 --
@@ -60,7 +60,7 @@ sha256:3cf02e9c779ab5c851ea0f48da8609ad
   ]
 }
 -- testrun/bubbletea/go/main.sngl/main/1 --
-sha256:fc31e848c8c22c038de4607c6944d947
+sha256:3a1149351adc814fc4baccce0bb82ed9
 {
   "results": [
     {
@@ -80,7 +80,7 @@ sha256:8d5f7839b7afac7014332d323b75516b
   ]
 }
 -- testrun/gtk4/go/main.sngl/main/1 --
-sha256:ad60cc08e3bde5a0e8193c07bb0ee641
+sha256:241e01bbc56c1f331a349b2ca10b7ad4
 {
   "results": [
     {

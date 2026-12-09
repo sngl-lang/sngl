@@ -56,7 +56,7 @@ func lowerInstanceBodies(pkg *ir.Package, caps Features, opts Options) error {
 	// for the same reason: neither is emitted once at a fixed position.
 	st.inlineHandlers = true
 	for _, comp := range pkg.Components {
-		if comp == nil || comp == root || !comp.RuntimeInstance {
+		if comp == nil || comp == root || !ir.RuntimeInstance(pkg, comp) {
 			continue
 		}
 		comp.Stmts = st.processStmts(comp.Stmts, &comp.Funcs)

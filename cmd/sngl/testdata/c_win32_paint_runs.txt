@@ -8,19 +8,21 @@
 # and in C for 386.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=win32 --language=c paint.sngl
+sngl test --target cwin32 paint.sngl
 stdout 'ok +1 tests, 0 failures'
 exists paint.sngl.snapshots/paint.png
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=go paint.sngl
+sngl test --platform=win32 paint.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go --opt cgo=direct paint.sngl
+sngl test --platform=win32 --opt cgo=direct paint.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c --opt arch=386 paint.sngl
+sngl test --target cwin32 --opt arch=386 paint.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- paint.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import draw "sngl:ui/draw"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -71,15 +73,23 @@ component main ui.node {
     }
 }
 
-ui.window(title="Paint") {
+ui.app(title="Paint") {
     main()
 }
 
 func testPaints(t test.Test, c main) {
     t.snapshot("paint")
 }
+
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="Paint") {
+            main()
+        }
+    }
+}
 -- testrun/win32/c/paint.sngl/main/1 --
-sha256:ed3a6473e1405351d326dafa5cb89dff
+sha256:64ffffff544646bb004981850168e2d0
 {
   "results": [
     {
@@ -92,7 +102,7 @@ sha256:ed3a6473e1405351d326dafa5cb89dff
   }
 }
 -- testrun/win32/c/paint.sngl/main/2 --
-sha256:e20414b9bd59476f352cc78fed1c6877
+sha256:a70ac72f708b005dfa9b5126f736edab
 {
   "results": [
     {
@@ -102,7 +112,7 @@ sha256:e20414b9bd59476f352cc78fed1c6877
   ]
 }
 -- testrun/win32/go/paint.sngl/main/1 --
-sha256:80ddd59dd3fce9942ab5211624208a83
+sha256:563c54e27bded22ddd8aa859acae82d2
 {
   "results": [
     {
@@ -112,7 +122,7 @@ sha256:80ddd59dd3fce9942ab5211624208a83
   ]
 }
 -- testrun/win32/go/paint.sngl/main/2 --
-sha256:fbe2183646756e458cc97feabb72b837
+sha256:96eb80189a075c1a84bdc1031ec7112d
 {
   "results": [
     {

@@ -5,10 +5,11 @@ keeps its expression with `.toMutableStateList()` appended to convert the
 result to snapshot state. An empty list is typed explicitly, since Kotlin
 cannot infer an element type from nothing. Scalars are untouched -- `idx` is an
 ordinary `mutableStateOf` over the same expression.
+
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output { kotlin { android } }
 
 component main node {
     var xs list[int] = [3, 1, 2]
@@ -19,7 +20,7 @@ component main node {
     text(value=string(rev.length()) + string(evens.length()) + string(empty.length()) + string(idx))
 }
 
-window {
+app {
     main
 }
 -- out/kotlin/android/MainScreen.kt --

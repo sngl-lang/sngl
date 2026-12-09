@@ -12,16 +12,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html picker.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go picker.sngl
+sngl test --platform=bubbletea picker.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go picker.sngl
+sngl test --platform=fyne picker.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go picker.sngl
+sngl test --platform=gtk4 picker.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin picker.sngl
+sngl test --platform=android picker.sngl
 stdout '1 tests, 0 failures'
 
 sngl test --platform=none adder.sngl
@@ -30,16 +30,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html adder.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go adder.sngl
+sngl test --platform=bubbletea adder.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go adder.sngl
+sngl test --platform=fyne adder.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go adder.sngl
+sngl test --platform=gtk4 adder.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin adder.sngl
+sngl test --platform=android adder.sngl
 stdout '1 tests, 0 failures'
 -- picker.sngl --
 import test "sngl:test"
@@ -75,7 +75,7 @@ func testTheLambdaReadsItsOwnParam(t test.Test, c page) {
     t.assert(c.heard == "x!")
 }
 
-ui.window {
+ui.app {
     page
 }
 -- adder.sngl --
@@ -100,7 +100,7 @@ func testLambdaParamNotProp(t test.Test, c page) {
     t.assert(c.a.b.text == "11")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/adder.sngl/page/1 --
@@ -124,7 +124,7 @@ sha256:2064aa2d6331ff0479a4a674c6b8c019
   ]
 }
 -- testrun/bubbletea/go/adder.sngl/page/1 --
-sha256:ce941a5f1c61850ad9ff30b148d421de
+sha256:d95cf5fbb28755d2225ccde4f2d614c9
 {
   "results": [
     {
@@ -134,7 +134,7 @@ sha256:ce941a5f1c61850ad9ff30b148d421de
   ]
 }
 -- testrun/bubbletea/go/picker.sngl/page/1 --
-sha256:d0ea9bb2a49097006bf3aa6f59c2e421
+sha256:158cea7a00b37166065506875606b840
 {
   "results": [
     {
@@ -164,7 +164,7 @@ sha256:b12b5fea3afbd41b2ea68439103cd2c4
   ]
 }
 -- testrun/gtk4/go/adder.sngl/page/1 --
-sha256:46d38d61e7338633b663643c4e097b85
+sha256:42c3dbb27ba98c9ae91f3491da353e71
 {
   "results": [
     {
@@ -174,7 +174,7 @@ sha256:46d38d61e7338633b663643c4e097b85
   ]
 }
 -- testrun/gtk4/go/picker.sngl/page/1 --
-sha256:3dc5d2702bc4c61f276dc5d4610c9faf
+sha256:de243a9eef510a82fc4a717640aab406
 {
   "results": [
     {

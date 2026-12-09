@@ -189,7 +189,7 @@ func sanitizeInstanceProp(prop string) string {
 func (t *htmlTranslator) declOf(node ir.Expr) *ir.Component {
 	if id, ok := node.(*ir.Ident); ok {
 		if n := t.idToNode[id.Name]; n != nil {
-			return n.Component
+			return n.Component.In(t.jc.Ctx.Pkg)
 		}
 	}
 	return t.elem
@@ -234,7 +234,7 @@ func (t *htmlTranslator) OnCreateNode(ctx context.Context, id, tag string) []ir.
 		dialog := ir.NativeNamed("HTMLDialogElement")
 		return []ir.Stmt{&ir.LocalVar{Name: id, Type: dialog, Init: &ir.Call{
 			Type: dialog,
-			Func: &ir.Func{Name: dialogHelper},
+			Func: ir.RefTo(&ir.Func{Name: dialogHelper}),
 		}}}
 	}
 
@@ -243,7 +243,7 @@ func (t *htmlTranslator) OnCreateNode(ctx context.Context, id, tag string) []ir.
 	createCall := &ir.Call{
 		Type:     element,
 		Receiver: &ir.Ident{Name: "document", Type: ir.NativeNamed("Document")},
-		Func:     &ir.Func{Name: "createElement"},
+		Func:     ir.RefTo(&ir.Func{Name: "createElement"}),
 		Args:     []ir.CallArg{{Value: &ir.Literal{Type: ir.TypString, Value: tag}}},
 	}
 	if t.creates == nil {
@@ -260,7 +260,7 @@ func (t *htmlTranslator) OnCreateNode(ctx context.Context, id, tag string) []ir.
 		out = append(out, &ir.CallStmt{Call: &ir.Call{
 			Type:     ir.TypVoid,
 			Receiver: &ir.Ident{Name: id},
-			Func:     &ir.Func{Name: "setAttribute"},
+			Func:     ir.RefTo(&ir.Func{Name: "setAttribute"}),
 			Args: []ir.CallArg{
 				{Value: &ir.Literal{Type: ir.TypString, Value: "alt"}},
 				{Value: &ir.Literal{Type: ir.TypString, Value: ""}},
@@ -274,7 +274,7 @@ func (t *htmlTranslator) OnCreateNode(ctx context.Context, id, tag string) []ir.
 		out = append(out, &ir.CallStmt{Call: &ir.Call{
 			Type:     ir.TypVoid,
 			Receiver: &ir.Ident{Name: id},
-			Func:     &ir.Func{Name: "setAttribute"},
+			Func:     ir.RefTo(&ir.Func{Name: "setAttribute"}),
 			Args: []ir.CallArg{
 				{Value: &ir.Literal{Type: ir.TypString, Value: "data-sngl-id"}},
 				{Value: &ir.Literal{Type: ir.TypString, Value: id}},
@@ -313,7 +313,7 @@ func (t *htmlTranslator) OnComponentRoot(ctx context.Context, id string, inst, k
 		out = append(out, &ir.CallStmt{Call: &ir.Call{
 			Type:     ir.TypVoid,
 			Receiver: &ir.Ident{Name: id},
-			Func:     &ir.Func{Name: "setAttribute"},
+			Func:     ir.RefTo(&ir.Func{Name: "setAttribute"}),
 			Args: []ir.CallArg{
 				{Value: &ir.Literal{Type: ir.TypString, Value: instanceMark}},
 				{Value: &ir.Literal{Type: ir.TypString, Value: name.Name}},
@@ -323,7 +323,7 @@ func (t *htmlTranslator) OnComponentRoot(ctx context.Context, id string, inst, k
 			out = append(out, &ir.CallStmt{Call: &ir.Call{
 				Type:     ir.TypVoid,
 				Receiver: &ir.Ident{Name: id},
-				Func:     &ir.Func{Name: "setAttribute"},
+				Func:     ir.RefTo(&ir.Func{Name: "setAttribute"}),
 				Args:     []ir.CallArg{{Value: &ir.Literal{Type: ir.TypString, Value: copyAttr}}, {Value: key}},
 			}})
 		}
@@ -349,7 +349,7 @@ func (t *htmlTranslator) OnUpdateComponent(ctx context.Context, inst ir.Expr, pr
 	return []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: inst,
-		Func:     &ir.Func{Name: instanceUpdateMethod(prop)},
+		Func:     ir.RefTo(&ir.Func{Name: instanceUpdateMethod(prop)}),
 		Args:     []ir.CallArg{{Value: value}},
 	}}}
 }
@@ -361,7 +361,7 @@ func (t *htmlTranslator) OnDestroyComponent(ctx context.Context, inst ir.Expr) [
 	return []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: inst,
-		Func:     &ir.Func{Name: instanceDestroyMethod},
+		Func:     ir.RefTo(&ir.Func{Name: instanceDestroyMethod}),
 	}}}
 }
 
@@ -386,7 +386,7 @@ func (t *htmlTranslator) OnAppendChild(ctx context.Context, parent, child ir.Exp
 	return []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: parent,
-		Func:     &ir.Func{Name: "appendChild"},
+		Func:     ir.RefTo(&ir.Func{Name: "appendChild"}),
 		Args:     []ir.CallArg{{Value: child}},
 	}}}
 }
@@ -400,7 +400,7 @@ func (t *htmlTranslator) OnInsertBefore(ctx context.Context, parent, child, ref 
 	return []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: parent,
-		Func:     &ir.Func{Name: "insertBefore"},
+		Func:     ir.RefTo(&ir.Func{Name: "insertBefore"}),
 		Args:     []ir.CallArg{{Value: child}, {Value: ref}},
 	}}}
 }
@@ -410,7 +410,7 @@ func (t *htmlTranslator) OnRemoveChild(ctx context.Context, parent, child ir.Exp
 	return []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: parent,
-		Func:     &ir.Func{Name: "removeChild"},
+		Func:     ir.RefTo(&ir.Func{Name: "removeChild"}),
 		Args:     []ir.CallArg{{Value: child}},
 	}}}
 }
@@ -429,7 +429,7 @@ func (t *htmlTranslator) OnAttachHandler(ctx context.Context, node ir.Expr, even
 	return []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: node,
-		Func:     &ir.Func{Name: "addEventListener"},
+		Func:     ir.RefTo(&ir.Func{Name: "addEventListener"}),
 		Args: []ir.CallArg{
 			{Value: &ir.Literal{Type: ir.TypString, Value: domEvent}},
 			{Value: handler},
@@ -449,7 +449,7 @@ func (t *htmlTranslator) OnDetachHandler(ctx context.Context, node ir.Expr, even
 	return []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: node,
-		Func:     &ir.Func{Name: "removeEventListener"},
+		Func:     ir.RefTo(&ir.Func{Name: "removeEventListener"}),
 		Args: []ir.CallArg{
 			{Value: &ir.Literal{Type: ir.TypString, Value: domEvent}},
 			{Value: handler},
@@ -501,7 +501,7 @@ func (t *htmlTranslator) OnPropAssign(ctx context.Context, node ir.Expr, prop st
 		return []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 			Type:     ir.TypVoid,
 			Receiver: node,
-			Func:     &ir.Func{Name: "setAttribute"},
+			Func:     ir.RefTo(&ir.Func{Name: "setAttribute"}),
 			Args: []ir.CallArg{
 				{Value: &ir.Literal{Type: ir.TypString, Value: name}},
 				{Value: v},
@@ -534,7 +534,7 @@ func (t *htmlTranslator) OnPropAssign(ctx context.Context, node ir.Expr, prop st
 		return t.assignAttrs(ctx, written, node, value)
 	}
 	if id, ok := node.(*ir.Ident); ok {
-		if t.windows[id.Name] || isWindowPrimitive(t.idToNode[id.Name]) {
+		if t.windows[id.Name] || isWindowPrimitive(t.jc.Ctx.Pkg, t.idToNode[id.Name]) {
 			if stmts, ok := windowPropWrite(node, prop, value); ok {
 				return stmts
 			}
@@ -550,7 +550,7 @@ func (t *htmlTranslator) OnPropAssign(ctx context.Context, node ir.Expr, prop st
 	}
 	// An attribute holding a measurement -- a canvas's width -- takes the
 	// pixels it comes to; the record itself stringifies to "[object Object]".
-	if ud := ir.UnitDeclOf(value.ExprType()); ud != nil && !ud.IsSingleBase() {
+	if ud := ir.UnitDeclOf(t.jc.Ctx.Pkg, value.ExprType()); ud != nil && !ud.IsSingleBase() {
 		if px, ok := ir.MeasurementPx(value, ir.CanvasEmPx); ok {
 			return setAttr(prop, &ir.Literal{Type: ir.TypFloat, Value: ir.FormatUnitMagnitude(px)})
 		}
@@ -610,7 +610,7 @@ func (t *htmlTranslator) assignAttrChoice(ctx context.Context, node, value ir.Ex
 			out = append(out, &ir.CallStmt{Call: &ir.Call{
 				Type:     ir.TypVoid,
 				Receiver: t.nodeRef(node),
-				Func:     &ir.Func{Name: "removeAttribute"},
+				Func:     ir.RefTo(&ir.Func{Name: "removeAttribute"}),
 				Args:     []ir.CallArg{{Value: &ir.Literal{Type: ir.TypString, Value: name}}},
 			}})
 		}
@@ -631,7 +631,7 @@ func (t *htmlTranslator) OnSlotAppend(ctx context.Context, slot *ir.Var, child i
 	return []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: slotRef,
-		Func:     &ir.Func{Name: "push"},
+		Func:     ir.RefTo(&ir.Func{Name: "push"}),
 		Args:     []ir.CallArg{{Value: child}},
 	}}}
 }
@@ -653,11 +653,11 @@ func (t *htmlTranslator) OnDefault(ctx context.Context, stmt ir.Stmt) []ir.Stmt 
 	// canvas the page rendered as markup is not in canvasByFunc at all.
 	if rs, ok := stmt.(*ir.CanvasRedrawStmt); ok {
 		if m := t.canvasByNode[rs.Canvas]; m != nil {
-			return []ir.Stmt{canvasDrawStmt(m)}
+			return []ir.Stmt{canvasDrawStmt(t.jc.Ctx.Pkg, m)}
 		}
 		if t.pageCanvas != nil {
 			if m := t.pageCanvas(rs.Canvas); m != nil {
-				return []ir.Stmt{canvasDrawStmt(m)}
+				return []ir.Stmt{canvasDrawStmt(t.jc.Ctx.Pkg, m)}
 			}
 		}
 	}
@@ -672,7 +672,7 @@ func (t *htmlTranslator) registerClassRules(node ir.Expr, prop string, value ir.
 		return
 	}
 	t.classProps[id.Name] = append(t.classProps[id.Name], ir.Arg{Name: prop, Value: value})
-	for _, rule := range classRules(&ir.NodeInst{Props: t.classProps[id.Name]}) {
+	for _, rule := range classRules(t.jc.Ctx.Pkg, &ir.NodeInst{Props: t.classProps[id.Name]}) {
 		t.addStyle(rule)
 	}
 }
@@ -746,14 +746,14 @@ func windowPropWrite(node ir.Expr, prop string, value ir.Expr) ([]ir.Stmt, bool)
 		header := &ir.Call{
 			Type:     ir.NativeNamed("HTMLElement"),
 			Receiver: node,
-			Func:     &ir.Func{Name: "querySelector"},
+			Func:     ir.RefTo(&ir.Func{Name: "querySelector"}),
 			Args:     []ir.CallArg{{Value: &ir.Literal{Type: ir.TypString, Value: "header > span"}}},
 		}
 		return []ir.Stmt{
 			&ir.CallStmt{Call: &ir.Call{
 				Type:     ir.TypVoid,
 				Receiver: node,
-				Func:     &ir.Func{Name: "setAttribute"},
+				Func:     ir.RefTo(&ir.Func{Name: "setAttribute"}),
 				Args:     []ir.CallArg{{Value: &ir.Literal{Type: ir.TypString, Value: "aria-label"}}, {Value: value}},
 			}},
 			&ir.Assign{Target: &ir.Select{Operand: header, Field: "textContent", Type: ir.TypString}, Op: ast.AssignSet, Value: value},

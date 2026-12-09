@@ -1,18 +1,18 @@
 import . "sngl:ui"
 
-context #s("hello")
-context #n(42)
-context #b(true)
+component var s = "hello"
+component var n = 42
+component var b = true
 
 struct Theme {
     primary string
     density int
 }
-context #theme(Theme{primary="blue", density=1})
+component var theme = Theme{primary="blue", density=1}
 
 enum Mode { light, dark }
-context #mode(Mode.light)
+component var mode = Mode.light
 
-window #home(title="Home") {
+app(title="Home") {
     text(value="x")
 }

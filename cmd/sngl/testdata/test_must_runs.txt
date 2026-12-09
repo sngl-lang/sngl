@@ -12,17 +12,17 @@
 stdout 'not ok +3 tests, 2 failures'
 stdout 'wanted 5, got 1'
 ! stdout 'wanted 3, got 1'
-! sngl test -v --platform=bubbletea --language=go app.sngl
+! sngl test -v --platform=bubbletea app.sngl
 stdout 'not ok +3 tests, 2 failures'
 stdout 'must failed: \(s.N == 2\)'
 stdout 'assert failed: \(s.N == 5\)'
 ! stdout 'assert failed: \(s.N == 3\)'
-! sngl test -v --platform=fyne --language=go app.sngl
+! sngl test -v --platform=fyne app.sngl
 stdout 'not ok +3 tests, 2 failures'
 stdout 'must failed: \(s.N == 2\)'
 stdout 'assert failed: \(s.N == 5\)'
 ! stdout 'assert failed: \(s.N == 3\)'
-! sngl test -v --platform=gtk4 --language=go app.sngl
+! sngl test -v --platform=gtk4 app.sngl
 stdout 'not ok +3 tests, 2 failures'
 stdout 'must failed: \(s.N == 2\)'
 stdout 'assert failed: \(s.N == 5\)'
@@ -31,7 +31,7 @@ stdout 'assert failed: \(s.N == 5\)'
 stdout 'not ok +3 tests, 2 failures'
 stdout '\(s.n === 5\)'
 ! stdout '\(s.n === 3\)'
-! sngl test -v --platform=android --language=kotlin app.sngl
+! sngl test -v --platform=android app.sngl
 stdout 'not ok +3 tests, 2 failures'
 stdout '\(s.n == 5\)'
 ! stdout '\(s.n == 3\)'
@@ -61,7 +61,7 @@ func testAssertGoesOn(t test.Test) {
     t.assert(s.n == 5)
 }
 
-ui.window {
+ui.app {
     ui.text(value="x")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
@@ -103,7 +103,7 @@ sha256:22e7eb0ae9353b509eeb160bd09d611d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:3b323bdd9f2401c468f69c041a150ad5
+sha256:25775d14bdc1751cf867284e28d92af1
 {
   "results": [
     {
@@ -179,7 +179,7 @@ sha256:8717174595d0aceca834126c9e22dea9
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:a522f059b3da2ee7ce3cf9dd7358d8e4
+sha256:e020e455a5b1f02efa0acb7df775f0ac
 {
   "results": [
     {

@@ -24,7 +24,7 @@ func buildWalkPkg() *ir.Package {
 					&ir.Assign{Target: &ir.Ident{Name: "x"}, Value: &ir.Literal{Value: "3"}},
 				},
 			},
-			&ir.CallStmt{Call: &ir.Call{Func: &ir.Func{Name: "g"}}},
+			&ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(&ir.Func{Name: "g"})}},
 		},
 	}
 	return &ir.Package{Vars: []*ir.Var{v}, Funcs: []*ir.Func{fn}}

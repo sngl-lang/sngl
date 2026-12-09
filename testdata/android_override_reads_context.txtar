@@ -5,16 +5,11 @@ in, so the bodyless `dial` looked empty and the button never joined them:
 passContext left its read for InlinePure to splice into the view, and Kotlin's
 emitter panicked on a bare `ir.ContextRead`. The override body is walked too.
 
+targets android
+
 -- app.sngl --
 import android "sngl:platform/android"
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
-
 component dial(:value int) ui.node
 
 component dial[android.platform](value) {
@@ -27,7 +22,7 @@ component page ui.node {
     dial(:value=n)
 }
 
-ui.window {
+ui.app {
     page
 }
 -- out/kotlin/android/MainScreen.kt --

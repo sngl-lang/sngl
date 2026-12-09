@@ -22,7 +22,7 @@ struct Stack {
     }
 }
 
-ui.window {
+ui.app {
     var st = Stack{items=[1, 2]}
     var ok = false
     ui.button(text="x", @click {
@@ -44,7 +44,7 @@ func fill(s ref[Stack]) {
     s.add(1)
 }
 
-ui.window {
+ui.app {
     var st = Stack{}
     var f = fill
     ui.button(text="x", @click {

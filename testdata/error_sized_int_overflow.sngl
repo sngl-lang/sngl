@@ -8,5 +8,5 @@ component overflows ui.node {
     var a int8 = 200 // ERROR(check) "overflows int8"
 }
 
-ui.window {
+ui.app {
 }

@@ -35,7 +35,7 @@ component main node {
     text(value=string(who.score))
 }
 
-window {
+app {
     main
 }
 -- lib/index.ts --

@@ -73,8 +73,6 @@ stdout 'ok'
 import . "sngl:ui"
 import . "sngl:test"
 
-output { none { html } }
-
 component Card(children ...component) node {
     var hits = 0
 
@@ -106,7 +104,7 @@ func testChildrenRenderPerCopy(t Test, c main) {
     t.snapshot("cards")
 }
 
-window {
+app {
     main
 }
 -- nosnap.sngl --
@@ -143,14 +141,12 @@ func testChildrenRenderPerCopy(t Test, c main) {
     t.assert(c.mounted == "abc")
 }
 
-window {
+app {
     main
 }
 -- rec.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output { none { html } }
 
 component frame(n int, content ...component node) node {
     var open = true
@@ -181,7 +177,7 @@ func testDeepening(t Test, c main) {
     t.snapshot("levels")
 }
 
-window {
+app {
     main
 }
 -- recnosnap.sngl --
@@ -218,14 +214,12 @@ func testDeepening(t Test, c main) {
     t.assert(c.depth == 4)
 }
 
-window {
+app {
     main
 }
 -- fwd.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output { none { html } }
 
 component Card(children ...component) node {
     var hits = 0
@@ -272,14 +266,12 @@ func testForwarded(t Test, c main) {
     t.snapshot("forwarded")
 }
 
-window {
+app {
     main
 }
 -- recfwd.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output { none { html } }
 
 component frame(n int, content list[component node]) node {
     var open = true
@@ -317,7 +309,7 @@ func testForwardedDown(t Test, c main) {
     t.snapshot("levels")
 }
 
-window {
+app {
     main
 }
 -- nestnosnap.sngl --
@@ -400,7 +392,7 @@ func testNested(t Test, c main) {
     t.assert(c.depth == 4)
 }
 
-window {
+app {
     main
 }
 -- testrun/fyne/go/nestnosnap.sngl/main/1 --
@@ -434,7 +426,7 @@ sha256:00dfe1114f05074a9abe21c38ab5d6be
   ]
 }
 -- testrun/gtk4/go/nestnosnap.sngl/main/1 --
-sha256:0ab69b3377c353ab4f4e80116d08f77f
+sha256:0fba477cc713ac49aad46e2eaacc5cd0
 {
   "results": [
     {
@@ -444,7 +436,7 @@ sha256:0ab69b3377c353ab4f4e80116d08f77f
   ]
 }
 -- testrun/gtk4/go/nosnap.sngl/main/1 --
-sha256:d25f85b1ba0811df8dcc2954d78f21af
+sha256:2a48b7823fcd43e760d557e9c7a15c39
 {
   "results": [
     {
@@ -454,7 +446,7 @@ sha256:d25f85b1ba0811df8dcc2954d78f21af
   ]
 }
 -- testrun/gtk4/go/recnosnap.sngl/main/1 --
-sha256:4004fb969dd8a54572e031e2a40f8db8
+sha256:fb50c6f7be05b40c9cbe5435aa5d53ed
 {
   "results": [
     {

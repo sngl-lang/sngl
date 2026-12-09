@@ -3,7 +3,7 @@ import build "sngl:build"
 import marks "sngl:internal/marks"
 import macro "sngl:macro"
 import gen "sngl:x/gen"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import go "sngl:language/go"
 import time "sngl:time"
 import draw "sngl:ui/draw"
@@ -16,7 +16,8 @@ import markup "sngl:ui/markup"
 // compiles into the program.
 c.link(include="sngl_gtk.h", pkgConfig=["gtk4", "libcurl"], ldflags=["-lm"], library="gtk-4", sources=["rt/sngl_gtk.c", "rt/sngl_gtk.h", "rt/search.c", "rt/slider.c", "sngl:language/c/rt/sngl_http.c", "sngl:language/c/rt/sngl_http.h"])
 
-// The `gtk4` node of a build directive: `output { c { gtk4() } }`.
+// gtk4's options and capabilities: the node a build of this platform reads
+// its options from, and the identity `host` is compared with.
 //
 // Every node is a GTK widget and every operation on one a protocol function,
 // here or in widgets.sngl, so the platform asks for `placement`, and each
@@ -69,6 +70,34 @@ component platform(
         "snglPost",
     ],
 ) build.platform
+
+// A GTK application: the host that runs in an artifact and shows the
+// program's windows.
+//
+//     go.main #desktop { gtk4.app { ui.window(title="Hello") { … } } }
+#[gen.name("gtk4")]
+component app(
+    // Which introspection data a program's `gir:Gtk-4.0` import is declared
+    // from; see the platform node's.
+    const gir string,
+    // The process start, wrapped: `run` presents the windows and runs the
+    // loop.
+    @run(args list[string], run func()),
+    surfaces  ...component ui.surface,
+) build.program {}
+
+// The generic root on gtk4: a Go binary running this platform, showing one
+// window. A program built in C writes `c.main` itself.
+component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
+    var visible = true
+    go.main(name=name, icon=icon, description=description, version=version) {
+        app {
+            ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+                content
+            }
+        }
+    }
+}
 
 // Every node is a widget, held as its pointer. A protocol function handing a
 // node to GTK reaches the pointer through this.
@@ -2292,7 +2321,7 @@ const component time.timer[platform](interval, enabled, @tick) {
 // what it hears is the runtime's to tell while it runs (`_rtKeyHeard`,
 // `_rtKeyHeld`), and `_rtKeyStop` stops it.
 #[marks.intrinsic("gtk4:Toplevel")]
-component Toplevel(title string, :visible bool = true, @closed(), @key(), content ...component ui.node) root
+component Toplevel(title string, :visible bool = true, @closed(), @key(), content ...component ui.node) ui.surface
 
 // What a toplevel says, held on its box: its title, set or not, whether the
 // program wants it on screen, whether it is attached to the application,

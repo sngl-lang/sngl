@@ -18,16 +18,16 @@ stdout 'ok   5 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   5 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   5 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   5 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   5 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   5 tests, 0 failures'
 
 sngl test --platform=none notes.sngl
@@ -39,10 +39,10 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=fyne --language=go notes.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go notes.sngl
+sngl test --platform=gtk4 notes.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin notes.sngl
+sngl test --platform=android notes.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- app.sngl --
@@ -128,7 +128,7 @@ func testCheckingFiresOnce(t Test, c main) {
     t.assert(c.events == 1)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- notes.sngl --
@@ -152,11 +152,11 @@ func testCommittingFiresChange(t Test, c main) {
     t.assert(c.changes == 1)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:ac70f91e476b1e579b506bed09fa971e
+sha256:1fbab5474d32bbd0694231ae1480cb5f
 {
   "results": [
     {
@@ -192,7 +192,7 @@ sha256:58030f420474d8705eb06b825a7822c1
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:1fa82b5e7bca4262f624366f380fca2f
+sha256:b60f08d402d02b9a5500ed457a225390
 {
   "results": [
     {
@@ -218,7 +218,7 @@ sha256:1fa82b5e7bca4262f624366f380fca2f
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:f5edc37ef436d012cff82b669687cc9f
+sha256:64a7146f675391f983e24e392145e1a0
 {
   "results": [
     {
@@ -244,7 +244,7 @@ sha256:f5edc37ef436d012cff82b669687cc9f
   ]
 }
 -- testrun/fyne/go/notes.sngl/main/1 --
-sha256:2775963b827cec6d0b13756ff8653a5b
+sha256:85d0e225ea1b6ce1b7515a5f8487952a
 {
   "results": [
     {
@@ -254,7 +254,7 @@ sha256:2775963b827cec6d0b13756ff8653a5b
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:d64aabe8bf237d2bbdf92c827af0124a
+sha256:e60b88042e28674a5cf98c6e1c890990
 {
   "results": [
     {
@@ -280,7 +280,7 @@ sha256:d64aabe8bf237d2bbdf92c827af0124a
   ]
 }
 -- testrun/gtk4/go/notes.sngl/main/1 --
-sha256:b0d40a23fe4a961be4e85d06e92202b0
+sha256:1371f54a96e65efce54d648d265cd3eb
 {
   "results": [
     {

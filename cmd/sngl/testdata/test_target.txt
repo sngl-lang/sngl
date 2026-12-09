@@ -1,0 +1,65 @@
+# `sngl test --target` runs a package's tests as its root of that #id would be
+# built: in that root's language, on its platform, with the options the root
+# and its host wrote. It is how a program is tested in a platform's other
+# language, gtk4 in C here; `--platform` is the platform in its own. The test
+# mounts the component it takes either way.
+sngl test --target cgtk app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+# The root says its own language and platform.
+! sngl test --target cgtk --platform=gtk4 app.sngl
+stderr '--target names a root, which says its own language and platform'
+
+! sngl test --target desktop app.sngl
+stderr 'unknown target "desktop" \(available: cgtk\)'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+ui.app(title="Counter") {
+    Counter()
+}
+
+c.main #cgtk {
+    gtk4.app {
+        ui.window(title="Counter") {
+            Counter()
+        }
+    }
+}
+
+component Counter ui.node {
+    var count = 0
+    ui.button #add("Add {count}", @click { count += 1 })
+}
+
+func testAdd(t test.Test, c Counter) {
+    c.add.click()
+    t.assert(c.count == 1)
+}
+-- testrun/gtk4/c/app.sngl/Counter/1 --
+sha256:a375eec54319ac5293822ffe0aebaefb
+{
+  "results": [
+    {
+      "Desc": "Add",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/Counter/1 --
+sha256:54348ff229ddd7c1a4847504cedd568a
+{
+  "results": [
+    {
+      "Desc": "Add",
+      "Passed": true
+    }
+  ]
+}

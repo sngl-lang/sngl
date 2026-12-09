@@ -24,7 +24,7 @@ stdout 'ok'
 import . "sngl:ui"
 import . "sngl:test"
 
-context #theme("light")
+component var theme = "light"
 
 component leaf node {
     text #lbl(value="{theme}")
@@ -42,13 +42,13 @@ func testCrossesAComponent(t Test, c probe) {
     t.assert(c.outside.lbl.value == "light")
 }
 
-window {
+app {
 }
 -- slots.sngl --
 import . "sngl:ui"
 import . "sngl:test"
 
-context #depth(0)
+component var depth = 0
 
 component myList(items ...component) node {
     depth(depth + 1) {
@@ -82,5 +82,5 @@ func testFollowsASlot(t Test, c probe) {
     t.assert(c.b.lbl.value == "2")
 }
 
-window {
+app {
 }

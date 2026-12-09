@@ -33,5 +33,5 @@ func testSetContextLastWriteWins(t Test, c SetCtxGreeting) {
     t.assert(c.label() == "Hello")
 }
 
-window {
+app {
 }

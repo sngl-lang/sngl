@@ -28,13 +28,13 @@ func Now() time.Time { return time.Now() }
 import "go:example.com/clock/clock"
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value="{clock.Now()}")
 }
 -- version.sngl --
 import "go:example.com/clock/clock"
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.text(value=clock.Version)
 }

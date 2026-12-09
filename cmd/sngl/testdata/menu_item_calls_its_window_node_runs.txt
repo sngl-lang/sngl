@@ -18,22 +18,24 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import async "sngl:async"
 import test "sngl:test"
 import ui "sngl:ui"
@@ -51,7 +53,7 @@ component lister(:failure option[async.Failure] = null, @loaded(v string)) ui.no
     }
 }
 
-component App root {
+component App ui.surface {
     var loads = 0
     var failure option[async.Failure] = null
     var picked = ""
@@ -70,7 +72,7 @@ component App root {
     }
 }
 
-component shell root {
+component shell ui.surface {
     App #app
 }
 
@@ -81,6 +83,12 @@ func testAMenuReachesItsNode(t test.Test, c shell) {
     c.app.main.menu[0].select()
     c.app.main.menu[0].children[0].select()
     t.assert(c.app.main.menu[0].children[0].checked)
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
 }
 -- testrun/android/kotlin/app.sngl/shell/1 --
 sha256:f24fc578d215df7e6a4a2b9f8e7a5316
@@ -93,7 +101,7 @@ sha256:f24fc578d215df7e6a4a2b9f8e7a5316
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shell/1 --
-sha256:649732ab5e4c62a42107555731444051
+sha256:4000a5ecd8d104f2086214a8b7b89167
 {
   "results": [
     {
@@ -103,7 +111,7 @@ sha256:649732ab5e4c62a42107555731444051
   ]
 }
 -- testrun/fyne/go/app.sngl/shell/1 --
-sha256:988a8a833fd2d27a9dfbefc311532dd5
+sha256:c6db3e2286f1f43f68a4dcdba1c620d9
 {
   "results": [
     {
@@ -113,7 +121,7 @@ sha256:988a8a833fd2d27a9dfbefc311532dd5
   ]
 }
 -- testrun/gtk4/c/app.sngl/shell/1 --
-sha256:bd5de89db0a584a33d88091a62c5355e
+sha256:19ef7e5a8b15a575589d1168a4136e8b
 {
   "results": [
     {
@@ -123,7 +131,7 @@ sha256:bd5de89db0a584a33d88091a62c5355e
   ]
 }
 -- testrun/gtk4/go/app.sngl/shell/1 --
-sha256:ceecbac33307531ac8fdb536d0e9f034
+sha256:ca3676ff592b18c935677c68282434ec
 {
   "results": [
     {

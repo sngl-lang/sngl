@@ -11,6 +11,6 @@ component main ui.node {
     ui.text(value="hi")
 }
 
-ui.window {
+ui.app {
     main()
 }

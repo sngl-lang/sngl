@@ -43,5 +43,5 @@ func testMapValuesContainsAll(t Test, c mapMethods) {
     t.assert(vs.contains(30))
 }
 
-window {
+app {
 }

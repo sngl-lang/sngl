@@ -20,5 +20,5 @@ func testComputedUpdatesWithVar(t Test, c pricing) {
     t.assert(c.total == 250)
 }
 
-window {
+app {
 }

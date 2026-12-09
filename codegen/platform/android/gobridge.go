@@ -22,6 +22,7 @@ import (
 
 // goBridge is what a program's `go:` imports put into golib and MainScreen.kt.
 type goBridge struct {
+	pkg  *ir.Package
 	pkgs []*bridgePkg
 }
 
@@ -44,7 +45,7 @@ func collectGoBridge(pkg *ir.Package) (*goBridge, error) {
 		return nil, nil
 	}
 	byPath := map[string]*bridgePkg{}
-	b := &goBridge{}
+	b := &goBridge{pkg: pkg}
 	for _, imp := range imps {
 		path := imp.Native.ImportPath
 		if byPath[path] != nil {
@@ -61,22 +62,23 @@ func collectGoBridge(pkg *ir.Package) (*goBridge, error) {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch n := n.(type) {
 		case *ir.Call:
-			if !codegen.IsGoImported(pkg, n.Func) {
+			if !codegen.IsGoImported(pkg, n.Func.In(pkg)) {
 				return nil
 			}
-			key := n.Func.Foreign.Path + "\x00" + n.Func.Foreign.Name
+			fn := n.Func.In(pkg)
+			key := fn.Foreign.Path + "\x00" + fn.Foreign.Name
 			if called[key] {
 				return nil
 			}
 			called[key] = true
-			if why := unbridgeable(n.Func); why != "" {
-				errs = append(errs, fmt.Sprintf("%s%s %s", callAt(n), n.Func.Foreign.Name, why))
+			if why := unbridgeable(pkg, fn); why != "" {
+				errs = append(errs, fmt.Sprintf("%s%s %s", callAt(n), fn.Foreign.Name, why))
 				return nil
 			}
-			bp := byPath[n.Func.Foreign.Path]
-			bp.funcs = append(bp.funcs, n.Func)
+			bp := byPath[fn.Foreign.Path]
+			bp.funcs = append(bp.funcs, fn)
 		case *ir.Ident:
-			if v, ok := n.Sym.(*ir.Var); ok && v.Foreign.Name != "" && v.Foreign.Scheme == "" && byPath[v.Foreign.Path] != nil {
+			if v, ok := n.Sym.In(pkg).(*ir.Var); ok && v.Foreign.Name != "" && v.Foreign.Scheme == "" && byPath[v.Foreign.Path] != nil {
 				errs = append(errs, fmt.Sprintf("%s%s is a Go variable, which android cannot reach: wrap it in a function", identAt(n), v.Foreign.Name))
 			}
 		}
@@ -112,17 +114,17 @@ func collectGoBridge(pkg *ir.Package) (*goBridge, error) {
 }
 
 // unbridgeable says why fn's signature cannot cross to Kotlin, or "".
-func unbridgeable(fn *ir.Func) string {
+func unbridgeable(pkg *ir.Package, fn *ir.Func) string {
 	if fn.Foreign.Unusable != "" {
 		return fn.Foreign.Unusable
 	}
 	for _, p := range fn.Params {
-		if why := carried(p.Type, map[*ir.StructDef]bool{}); why != "" {
+		if why := carried(pkg, p.Type, map[*ir.StructDef]bool{}); why != "" {
 			return fmt.Sprintf("takes %s, which android's go: bridge cannot carry: %s", typeString(p.Type), why)
 		}
 	}
 	if fn.Return != nil && fn.Return.Kind != ir.TypeVoid {
-		if why := carried(fn.Return, map[*ir.StructDef]bool{}); why != "" {
+		if why := carried(pkg, fn.Return, map[*ir.StructDef]bool{}); why != "" {
 			return fmt.Sprintf("returns %s, which android's go: bridge cannot carry: %s", typeString(fn.Return), why)
 		}
 	}
@@ -133,7 +135,7 @@ func unbridgeable(fn *ir.Func) string {
 // and read on the other, or "". The Go importer maps a Go type to these and to
 // datetime and duration, which kotlinx.serialization has no format for that
 // Go's encoding agrees with.
-func carried(t *ir.Type, seen map[*ir.StructDef]bool) string {
+func carried(pkg *ir.Package, t *ir.Type, seen map[*ir.StructDef]bool) string {
 	if t == nil {
 		return "no type"
 	}
@@ -144,9 +146,9 @@ func carried(t *ir.Type, seen map[*ir.StructDef]bool) string {
 		if len(t.Elems) != 1 {
 			return bridgeCarries
 		}
-		return carried(t.Elems[0], seen)
+		return carried(pkg, t.Elems[0], seen)
 	case ir.TypeStruct:
-		sd, ok := t.Decl.(*ir.StructDef)
+		sd, ok := t.Decl.In(pkg).(*ir.StructDef)
 		if !ok || sd.Foreign.Name == "" || sd.Foreign.Marked {
 			return bridgeCarries
 		}
@@ -158,7 +160,7 @@ func carried(t *ir.Type, seen map[*ir.StructDef]bool) string {
 			if f.Foreign.Unusable != "" {
 				return f.Foreign.Unusable
 			}
-			if why := carried(f.Type, seen); why != "" {
+			if why := carried(pkg, f.Type, seen); why != "" {
 				return fmt.Sprintf("field %s: %s", f.Name, why)
 			}
 		}
@@ -273,7 +275,7 @@ private fun snglGoArgs(vararg args: JsonElement): String = JsonArray(args.toList
 		fmt.Fprintf(&w, "object %s {\n", bp.name)
 		for _, sd := range bp.structs {
 			_, simple, _ := strings.Cut(sd.Foreign.Name, ".")
-			if carried(sd.SymType(), map[*ir.StructDef]bool{}) == "" {
+			if carried(b.pkg, sd.SymType(), map[*ir.StructDef]bool{}) == "" {
 				w.WriteString("    @Serializable\n")
 			}
 			fields := slices.DeleteFunc(slices.Clone(sd.Fields), func(f *ir.StructField) bool { return f.Foreign.Unusable != "" })
@@ -288,7 +290,7 @@ private fun snglGoArgs(vararg args: JsonElement): String = JsonArray(args.toList
 					comma = ""
 				}
 				fmt.Fprintf(&w, "        @SerialName(%q) var %s: %s = %s%s\n",
-					f.Foreign.Name, kotlin.SafeIdent(f.Name), kotlin.IRTypeToKt(f.Type), bridgeZero(f.Type), comma)
+					f.Foreign.Name, kotlin.SafeIdent(f.Name), kotlin.IRTypeToKt(b.pkg, f.Type), bridgeZero(b.pkg, f.Type), comma)
 			}
 			w.WriteString("    )\n\n")
 		}
@@ -297,8 +299,8 @@ private fun snglGoArgs(vararg args: JsonElement): String = JsonArray(args.toList
 			args := make([]string, len(fn.Params))
 			for i, p := range fn.Params {
 				name := kotlin.SafeIdent(p.Name)
-				params[i] = name + ": " + kotlin.IRTypeToKt(p.Type)
-				args[i] = "snglGoJson.encodeToJsonElement<" + kotlin.IRTypeToKt(p.Type) + ">(" + name + ")"
+				params[i] = name + ": " + kotlin.IRTypeToKt(b.pkg, p.Type)
+				args[i] = "snglGoJson.encodeToJsonElement<" + kotlin.IRTypeToKt(b.pkg, p.Type) + ">(" + name + ")"
 			}
 			call := fmt.Sprintf("golib.Golib.%s(snglGoArgs(%s))", lowerFirst(bridgeName(bp, fn)), strings.Join(args, ", "))
 			if fn.Return == nil || fn.Return.Kind == ir.TypeVoid {
@@ -307,9 +309,9 @@ private fun snglGoArgs(vararg args: JsonElement): String = JsonArray(args.toList
 			}
 			// Go writes null for a nil slice or pointer, which is the
 			// zero value SNGL has no nil for.
-			ret := kotlin.IRTypeToKt(fn.Return)
+			ret := kotlin.IRTypeToKt(b.pkg, fn.Return)
 			fmt.Fprintf(&w, "    fun %s(%s): %s =\n        snglGoJson.decodeFromString<%s?>(%s) ?: %s\n\n",
-				fn.Name, strings.Join(params, ", "), ret, ret, call, bridgeZero(fn.Return))
+				fn.Name, strings.Join(params, ", "), ret, ret, call, bridgeZero(b.pkg, fn.Return))
 		}
 		w.WriteString("}\n\n")
 	}
@@ -371,11 +373,11 @@ func (c *compilation) writeGoLib(req *codegen.Request, sink codegen.Sink) error 
 // bridgeZero is t's Kotlin zero value. A Go struct is the bridge's own data
 // class, every field defaulted, so it is its constructor; KtFieldZero has
 // none for a foreign struct and answers null, which no SNGL type holds.
-func bridgeZero(t *ir.Type) string {
+func bridgeZero(pkg *ir.Package, t *ir.Type) string {
 	if t != nil && t.Kind == ir.TypeStruct {
-		if sd, ok := t.Decl.(*ir.StructDef); ok && sd.Foreign.Name != "" {
+		if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.Name != "" {
 			return sd.Foreign.Name + "()"
 		}
 	}
-	return kotlin.KtFieldZero(t)
+	return kotlin.KtFieldZero(pkg, t)
 }

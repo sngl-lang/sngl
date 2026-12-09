@@ -24,7 +24,7 @@ component main node {
     text(value=padded)
 }
 
-window {
+app {
     main
 }
 -- lib/index.ts --

@@ -9,15 +9,15 @@
 [postgresql] stdout '6 tests, 0 failures'
 
 [postgresql] sqlserver postgresql roundtrip nulls missing many exec constraint
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '6 tests, 0 failures'
 
 [postgresql] sqlserver postgresql roundtrip nulls missing many exec constraint
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '6 tests, 0 failures'
 
 [postgresql] sqlserver postgresql roundtrip nulls missing many exec constraint
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '6 tests, 0 failures'
 
 -- app.sngl --
@@ -142,7 +142,7 @@ func testConstraint(t test.Test) {
     }
 }
 
-ui.window {
+ui.app {
     ui.text(value="books")
 }
 -- db/schema.sql --
@@ -185,7 +185,7 @@ UPDATE books SET lent = $1 WHERE id = $2;
 -- name: RemoveBook :exec
 DELETE FROM books WHERE id = $1;
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:3f070c089994e2552cdad60e4122b5d7
+sha256:baf3db5c94cba703a89a3e671922fbce
 {
   "results": [
     {
@@ -215,7 +215,7 @@ sha256:3f070c089994e2552cdad60e4122b5d7
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:400669c528d07789cf17db4bb20a945d
+sha256:d9fb70f482507397ba4687e6bdfa93f6
 {
   "results": [
     {
@@ -245,7 +245,7 @@ sha256:400669c528d07789cf17db4bb20a945d
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:5dc1d328e7ca91c1086a17155f39e17a
+sha256:39346e5a7b6fe99b9170e092675ecffe
 {
   "results": [
     {

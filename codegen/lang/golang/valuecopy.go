@@ -14,11 +14,11 @@ import (
 // anything deeper is a function literal copying it part by part. A struct
 // that can hold itself is a function value calling itself.
 func init() {
-	codegen.RegisterIntrinsic(langGo, ir.ValueCopyIntrinsic, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langGo, ir.ValueCopyIntrinsic, func(pkg *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 1 {
 			return "nil", nil
 		}
-		c := &goCopier{named: map[*ir.StructDef]string{}, imports: map[string]bool{}}
+		c := &goCopier{pkg: pkg, named: map[*ir.StructDef]string{}, imports: map[string]bool{}}
 		code := c.copy(args[0].ExprType(), tr(args[0]))
 		var imports []string
 		for _, imp := range []string{"maps", "slices"} {
@@ -31,6 +31,7 @@ func init() {
 }
 
 type goCopier struct {
+	pkg     *ir.Package
 	n       int
 	named   map[*ir.StructDef]string
 	imports map[string]bool
@@ -56,7 +57,7 @@ func (c *goCopier) copy(t *ir.Type, v string) string {
 			c.imports["slices"] = true
 			return "slices.Clone(" + v + ")"
 		}
-		goT := IRTypeToGo(t)
+		goT := IRTypeToGo(c.pkg, t)
 		s, out, i, x := c.fresh("_s"), c.fresh("_out"), c.fresh("_i"), c.fresh("_e")
 		return "func(" + s + " " + goT + ") " + goT + " { if " + s + " == nil { return nil }; " +
 			out + " := make(" + goT + ", len(" + s + ")); for " + i + ", " + x + " := range " + s + " { " +
@@ -66,22 +67,22 @@ func (c *goCopier) copy(t *ir.Type, v string) string {
 			c.imports["maps"] = true
 			return "maps.Clone(" + v + ")"
 		}
-		goT := IRTypeToGo(t)
+		goT := IRTypeToGo(c.pkg, t)
 		m, out, k, x := c.fresh("_m"), c.fresh("_out"), c.fresh("_k"), c.fresh("_e")
 		return "func(" + m + " " + goT + ") " + goT + " { if " + m + " == nil { return nil }; " +
 			out + " := make(" + goT + ", len(" + m + ")); for " + k + ", " + x + " := range " + m + " { " +
 			out + "[" + k + "] = " + c.copy(t.Elems[1], x) + " }; return " + out + " }(" + v + ")"
 	case ir.TypeOption, ir.TypeReadonly:
-		goT := IRTypeToGo(t)
+		goT := IRTypeToGo(c.pkg, t)
 		p, x := c.fresh("_p"), c.fresh("_v")
 		return "func(" + p + " " + goT + ") " + goT + " { if " + p + " == nil { return nil }; " +
 			x + " := " + c.copy(t.Elems[0], "*"+p) + "; return &" + x + " }(" + v + ")"
 	case ir.TypeStruct:
-		def := ir.CopiedStruct(t)
+		def := ir.CopiedStruct(c.pkg, t)
 		if name, ok := c.named[def]; ok {
 			return name + "(" + v + ")"
 		}
-		goT := IRTypeToGo(t)
+		goT := IRTypeToGo(c.pkg, t)
 		if ir.Recursive(t) {
 			name := c.fresh("_copy")
 			c.named[def] = name

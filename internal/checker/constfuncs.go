@@ -64,7 +64,7 @@ func (c *checker) checkConstFuncBody(fn *ir.Func) {
 			report(emitPos(x), "emits %q: a const func has no events to fire", x.Name)
 		case *ir.Ident:
 			pos := identPos(x)
-			switch s := x.Sym.(type) {
+			switch s := x.Sym.In(c.pkg).(type) {
 			case *ir.Var:
 				if !s.IsConst && !locals[s] {
 					report(pos, "reads var %q", s.Name)
@@ -73,14 +73,14 @@ func (c *checker) checkConstFuncBody(fn *ir.Func) {
 				report(pos, "reads context %q", s.Name)
 			}
 		case *ir.Call:
-			if x.Func == nil || x.Func.Const || x.Func == fn {
+			if x.Func.In(c.pkg) == nil || x.Func.In(c.pkg).Const || x.Func.In(c.pkg) == fn {
 				return nil
 			}
 			if x.Event != "" {
 				report(callExprPos(x), "emits %q: a const func has no events to fire", x.Event)
 				return nil
 			}
-			callee := funcDeclName(x.Func)
+			callee := funcDeclName(x.Func.In(c.pkg))
 			report(callExprPos(x), "calls %s, which is not const (declare it const func %s)", callee, callee)
 		}
 		return nil
@@ -116,7 +116,7 @@ func constFuncWriteRoot(e ir.Expr) *ir.Var {
 	for {
 		switch x := e.(type) {
 		case *ir.Ident:
-			v, _ := x.Sym.(*ir.Var)
+			v, _ := x.Sym.Raw.(*ir.Var)
 			return v
 		case *ir.Select:
 			e = x.Operand

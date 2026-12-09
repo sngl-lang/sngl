@@ -17,6 +17,6 @@ func testComputedPropIsCalled(t Test, c main) {
     t.assert(c.doubled() == 4)
 }
 
-window {
+app {
     main
 }

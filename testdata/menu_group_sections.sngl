@@ -50,6 +50,6 @@ func testAGroupAnIfFillsIsASection(t Test, c app) {
     t.assert(c.m.shape.value == "(Refresh) | Show(Unread only,Downloaded only) | (New folder) | (Settings) | (About)")
 }
 
-ui.window {
+ui.app {
     app()
 }

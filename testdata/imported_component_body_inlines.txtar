@@ -20,17 +20,13 @@ substitutes it on a walk that does reach an imported body; `list` provides a
 deny * `<list\b` -- `markup.list` is a bodied library component and inlines away; nothing is emitted under its own name
 deny * `<listItem\b` -- and neither is its item
 
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
 import doc "./doc"
 
-output {
-    none {
-        html
-    }
-}
-
-ui.window #home(title="list") {
+ui.app(title="list") {
     doc.article
 }
 -- doc/article.sngl --

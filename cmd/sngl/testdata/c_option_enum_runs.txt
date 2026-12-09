@@ -5,12 +5,15 @@
 
 sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -33,11 +36,27 @@ func testOptionOfEnum(t test.Test, c panel) {
     t.assert(c.shown.value == "off")
 }
 
-ui.window {
+ui.app {
     panel
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            panel
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            panel
+        }
+    }
+}
 -- testrun/gtk4/c/app.sngl/panel/1 --
-sha256:8cbeb9ae804650bf9379a37a114094b0
+sha256:2e66b54cd6b317355a5ece290cbc8906
 {
   "results": [
     {
@@ -47,7 +66,7 @@ sha256:8cbeb9ae804650bf9379a37a114094b0
   ]
 }
 -- testrun/win32/c/app.sngl/panel/1 --
-sha256:ef8e2c861d2c21ea31229ad254786e03
+sha256:c7a55c879ff1a057164840fdda219162
 {
   "results": [
     {

@@ -12,16 +12,16 @@ stdout '^ok +6 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +6 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +6 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +6 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +6 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +6 tests, 0 failures$'
 
 -- app.sngl --
@@ -130,7 +130,7 @@ func testARefElementIsItsPosition(t test.Test, c page) {
     t.assert(c.word[0].taps == 1)
 }
 
-ui.window {
+ui.app {
     page
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -164,7 +164,7 @@ sha256:dd01952a72286e7299a0604990934814
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:53fbfea2107d08400d8a725d9e721884
+sha256:92fbfde6db7a0a769ae566df469121fb
 {
   "results": [
     {
@@ -224,7 +224,7 @@ sha256:622804983e59a53fb6afde00097a92f2
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:6d47100b6f6ade1f11e4d6f8632c3188
+sha256:f22e29c386f66e6710886e29accafbf9
 {
   "results": [
     {

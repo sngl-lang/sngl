@@ -141,8 +141,8 @@ func collectCalleesInExpr(out map[*ir.Func]bool, e ir.Expr) {
 	}
 	switch x := e.(type) {
 	case *ir.Call:
-		if x.Func != nil {
-			out[x.Func] = true
+		if x.Func.Raw != nil {
+			out[x.Func.Raw] = true
 		}
 		collectCalleesInExpr(out, x.Receiver)
 		for _, a := range x.Args {
@@ -247,10 +247,10 @@ func (c *checker) refuseAsyncIntoHostCallbacks() {
 	pts := c.pkg.PointsTo
 	_ = ir.Walk(c.pkg, func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
-		if !ok || call.Func == nil || !hostCalls(call.Func) {
+		if !ok || call.Func.In(c.pkg) == nil || !hostCalls(call.Func.In(c.pkg)) {
 			return nil
 		}
-		params := call.Func.Params
+		params := call.Func.In(c.pkg).Params
 		args := call.Args
 		// A method whose parameters do not list its receiver is handed it
 		// first all the same.
@@ -283,7 +283,7 @@ func (c *checker) refuseAsyncIntoHostCallbacks() {
 			if !pos.IsSet() && call.AST != nil {
 				pos = call.AST.Pos
 			}
-			c.error(pos, "%s, so it cannot be handed to %s, which uses what it returns without waiting", what, call.Func.Name)
+			c.error(pos, "%s, so it cannot be handed to %s, which uses what it returns without waiting", what, call.Func.In(c.pkg).Name)
 		}
 		return nil
 	})
@@ -305,7 +305,7 @@ func asyncValue(e ir.Expr, pts *ir.PointsToInfo) string {
 		}
 		return ""
 	case *ir.Ident:
-		if fn, ok := x.Sym.(*ir.Func); ok {
+		if fn, ok := x.Sym.Raw.(*ir.Func); ok {
 			if fn.IsAsync {
 				return fn.Name + " waits for an async call"
 			}

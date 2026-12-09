@@ -31,14 +31,12 @@ exists out2/model.go
 -- app.sngl --
 import . "sngl:ui"
 
-output { go { bubbletea } }
-
 component main node {
     var count = 0
     text(value=string(count))
     button(text="+", @click { count += 1 })
 }
 
-window {
+app {
     main
 }

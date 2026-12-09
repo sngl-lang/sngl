@@ -13,7 +13,7 @@ import (
 // The second Optimize of a build folds the program and leaves an imported
 // package the first one folded as it stands; a fresh Config folds it again.
 func TestImportedPackageIsFoldedOncePerConfig(t *testing.T) {
-	src := "import ui \"sngl:ui\"\n\nui.window {\n\tui.text(value=\"hi\")\n}\n"
+	src := "import ui \"sngl:ui\"\n\nui.app {\n\tui.text(value=\"hi\")\n}\n"
 	doc, err := parser.Parse("test.sngl", []byte(src))
 	if err != nil {
 		t.Fatal(err)
@@ -24,7 +24,7 @@ func TestImportedPackageIsFoldedOncePerConfig(t *testing.T) {
 			t.Fatal(d.Error())
 		}
 	}
-	pkg := ir.ClonePackage(checked)
+	pkg := ir.BuildOf(checked, "html", "js")
 	cfg := &Config{Platform: "html", Language: "js"}
 	if err := Optimize(pkg, cfg); err != nil {
 		t.Fatal(err)
@@ -34,14 +34,18 @@ func TestImportedPackageIsFoldedOncePerConfig(t *testing.T) {
 	for _, imp := range pkg.Imports {
 		if imp.Pkg != nil && imp.Pkg.Path == "sngl:ui" {
 			for _, c := range imp.Pkg.Components {
-				if c.Name == "window" {
-					title = c.Props[0]
+				if c.Name == "app" {
+					for _, p := range c.Props {
+						if p.Name == "title" {
+							title = p
+						}
+					}
 				}
 			}
 		}
 	}
 	if title == nil || title.Name != "title" {
-		t.Fatal("sngl:ui declares no window title")
+		t.Fatal("sngl:ui declares no app title")
 	}
 	plant := func() {
 		title.Default = &ir.Binary{Op: ast.BinAdd, Type: ir.TypString,
@@ -54,7 +58,7 @@ func TestImportedPackageIsFoldedOncePerConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, ok := title.Default.(*ir.Binary); !ok {
-		t.Error("the second Optimize folded the window title again")
+		t.Error("the second Optimize folded the app title again")
 	}
 
 	plant()
@@ -62,6 +66,6 @@ func TestImportedPackageIsFoldedOncePerConfig(t *testing.T) {
 		t.Fatal(err)
 	}
 	if _, ok := title.Default.(*ir.Binary); ok {
-		t.Error("a fresh Config left the window title unfolded")
+		t.Error("a fresh Config left the app title unfolded")
 	}
 }

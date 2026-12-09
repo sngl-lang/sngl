@@ -3,7 +3,7 @@ import time "sngl:time"
 import build "sngl:build"
 import marks "sngl:internal/marks"
 import gen "sngl:x/gen"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import api "sngl:platform/win32/api"
 import draw "sngl:ui/draw"
 import markup "sngl:ui/markup"
@@ -86,7 +86,36 @@ const salMacros = [
     "__user_driver",
 ]
 
-// The `win32` node of a build directive: `output { c { win32() } }`.
+// A Win32 application: the host that runs in an artifact and shows the
+// program's windows.
+//
+//     c.main #desktop { win32.app { ui.window(title="Hello") { … } } }
+#[gen.name("win32")]
+component app(
+    // Go package name for the generated files.
+    const package string,
+    // The architecture the program is built for: `amd64`, or `386`.
+    const arch    string = "amd64",
+    // The process start, wrapped: `run` shows the windows and runs the loop.
+    @run(args list[string], run func()),
+    surfaces      ...component ui.surface,
+) build.program {}
+
+// The generic root on win32: a Go binary running this platform, showing one
+// window. A program built in C writes `c.main` itself.
+component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
+    var visible = true
+    go.main(name=name, icon=icon, description=description, version=version) {
+        app {
+            ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+                content
+            }
+        }
+    }
+}
+
+// win32's options and capabilities: the node a build of this platform reads
+// its options from, and the identity `host` is compared with.
 //
 // Every node is a window the runtime makes, and every operation on one a
 // protocol function below, so the platform asks for `placement`: what the
@@ -195,6 +224,10 @@ func _rtOnChange(w ui.node, fn func()) {
 
 func _rtOnActivate(w ui.node, fn func()) {
     _onActivate(_handle(w), fn)
+}
+
+func _rtOnLeave(w ui.node, fn func()) {
+    _onLeave(_handle(w), fn)
 }
 
 // A control's or a toplevel's text, which the runtime measures it by again.
@@ -307,7 +340,7 @@ func _sendNotify(to api.HWND, msg api.UINT, w api.WPARAM, #[c.type("LPARAM")] nm
 // it and is reported as `visible = false` followed by `@closed`, and the
 // program ends when the last window it showed is closed.
 #[marks.intrinsic("win32:Window")]
-component Window(title string, :visible bool = true, @closed(), content ...component ui.node) root
+component Window(title string, :visible bool = true, @closed(), content ...component ui.node) ui.surface
 
 #[c.native("sngl_win32_toplevel")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Toplevel")]
@@ -734,7 +767,7 @@ func _fire_CheckBox_click(b CheckBox, checked bool) {
 // A single-line EDIT control. `@change` is each change to its text the user
 // makes, and `@activate` Enter pressed in it.
 #[marks.intrinsic("win32:Edit")]
-component Edit(look Look, @change(), @activate()) ui.node
+component Edit(look Look, @change(), @activate(), @leave()) ui.node
 
 #[c.native("sngl_win32_edit")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Edit")]
@@ -775,6 +808,11 @@ func _on_Edit_change(e Edit, change func()) {
 #[gen.protocol(on)]
 func _on_Edit_activate(e Edit, activate func()) {
     _rtOnActivate(e, activate)
+}
+
+#[gen.protocol(on)]
+func _on_Edit_leave(e Edit, leave func()) {
+    _rtOnLeave(e, leave)
 }
 
 #[c.native("sngl_win32_fire_change")]
@@ -3095,7 +3133,21 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
         if searchable {
             ui.hbox(style={gap=4px}) {
                 if searching {
-                    ui.input(type=ui.InputType.search, placeholder=searchHint, :value=query, style={flex=1}, @change(v) { search(v) })
+                    Edit #find(
+                        look = lookOf(ui.Style{flex=1}),
+                        @change {
+                            if editText(find) != query {
+                                query = editText(find)
+                            }
+                        },
+                        @activate {
+                            query = editText(find)
+                            search(query)
+                        },
+                    ) {}
+                    effect(on=query, @mount(v) {
+                        setEditText(find, v)
+                    })
                     ui.button(text="Close", @click { searching = false })
                 } else {
                     ui.spacer()
@@ -3181,23 +3233,54 @@ const component ui.checkbox[platform](label, checked, focusable, style, @change)
 // The value is pushed by an effect rather than bound, as gtk4's is: the
 // edit reports each change it is given as one the user made, so only a
 // value it does not already show is written, and quietly.
-const component ui.input[platform](value, focusable, style, @input, @change) {
+//
+// Enter and the focus leaving commit only an edit made since the last commit,
+// and Enter then submits, as android's keyboard action does.
+const component ui.input[platform](value, focusable, style, @input, @change, @submit) {
+    var edited = false
+    func commit(v string) {
+        value = v
+        edited = false
+        change(v)
+    }
     Edit #entry(
         look = lookOf(style),
         @change {
             if editText(entry) != value {
                 value = editText(entry)
+                edited = true
                 input(value)
             }
         },
         @activate {
-            value = editText(entry)
-            change(value)
+            if edited {
+                commit(editText(entry))
+            }
+            submit()
+        },
+        @leave {
+            if edited {
+                commit(editText(entry))
+            }
         },
     ) {}
     effect(on=value, @mount(v) {
         setEditText(entry, v)
     })
+}
+
+func ui.input.change[platform](value) {
+    commit(value)
+}
+
+func ui.input.submit[platform]() {
+    _rtFireActivate(entry, editText(entry))
+}
+
+// A test focuses the edit as a click or Tab does, so the focus leaving
+// another reaches its own path.
+func ui.input.focus[platform]() {
+    api.SetFocus(_handle(entry))
 }
 
 // As ui.input's, but for Enter, which is a line of the text: the text is

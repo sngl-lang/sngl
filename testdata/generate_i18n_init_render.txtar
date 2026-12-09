@@ -10,15 +10,12 @@ state object.
 deny out/none/html/index.html `intl\.Translate` -- a translation is a call into the bundled i18n runtime, never a raw intrinsic name nothing defines
 deny out/none/html/index.html `intl\.NumberInt` -- the untranslated path would leave this one raw too, so its absence says the whole expression went through the real translator
 deny out/none/html/index.html `state\.__ctx_locale` -- the synthesized locale context var is a local, and reading it off `state` finds undefined
+
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import "sngl:i18n"
-
-output {
-    none {
-        html
-    }
-}
 
 component Cart(count = 0) node {
     text(value=$"Cart: {count, plural, =0{empty} one{1 item} other{# items}}")
@@ -33,7 +30,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- out/none/html/index.html --

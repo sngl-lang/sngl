@@ -18,16 +18,10 @@ stdout 'ok +5 tests, 0 failures'
 
 -- app.sngl --
 import ui "sngl:ui"
-import c "sngl:x/c"
+import c "sngl:language/c"
 import test "sngl:test"
 import time "sngl:time"
 import win32 "sngl:platform/win32"
-
-output {
-    c {
-        win32
-    }
-}
 
 c.link(include="peek.h", sources=["peek.c", "peek.h"])
 
@@ -89,8 +83,12 @@ component main ui.node {
     }
 }
 
-ui.window(title="Senders") {
-    main()
+c.main #cwin32 {
+    win32.app {
+        ui.window(title="Senders") {
+            main()
+        }
+    }
 }
 
 func testADropDownIsOfferedAndPicked(t test.Test, c main) {
@@ -215,7 +213,7 @@ int peek_day(HWND any) {
 	return st.wDay;
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:947104affd2b2e42fa538c75172bf0e6
+sha256:ed0f3692b661e5133cf226ead3df4eb3
 {
   "results": [
     {
@@ -241,7 +239,7 @@ sha256:947104affd2b2e42fa538c75172bf0e6
   ]
 }
 -- testrun/win32/c/app.sngl/main/2 --
-sha256:1a3bc0e7d754330e6f25d920078ea2b4
+sha256:41c26c6df4b98b5a8df14487941ec3dc
 {
   "results": [
     {
@@ -267,7 +265,7 @@ sha256:1a3bc0e7d754330e6f25d920078ea2b4
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:50254af98b330fa5812d8e62a3cf6d1a
+sha256:3b2403fc3a09fa36b9fc61c7a423276a
 {
   "results": [
     {
@@ -293,7 +291,7 @@ sha256:50254af98b330fa5812d8e62a3cf6d1a
   ]
 }
 -- testrun/win32/go/app.sngl/main/2 --
-sha256:b091f434f27d2fa883024f401cc1bbaa
+sha256:cb3d055c35461d446076f3685de8399d
 {
   "results": [
     {
@@ -319,7 +317,7 @@ sha256:b091f434f27d2fa883024f401cc1bbaa
   ]
 }
 -- testrun/win32/go/app.sngl/main/3 --
-sha256:994d22cc46d4d2e5f46893e770fec751
+sha256:999b0f1b948064e2091f1372dc487d3e
 {
   "results": [
     {

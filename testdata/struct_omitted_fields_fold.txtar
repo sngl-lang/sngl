@@ -7,20 +7,17 @@ left out as left out.
 
 deny out/none/html/index.html `flex:0` -- an unwritten style field is not written as its zero
 deny out/none/html/index.html `line-clamp:0` -- an unwritten style field is not written as its zero
+
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 func base() => ui.Style{padding=8px}
 
 func card() => ui.Style{...base(), gap=4px}
 
-ui.window(title="styles") {
+ui.app(title="styles") {
     ui.text(value="base", style=base())
     ui.text(value="card", style=card())
 }

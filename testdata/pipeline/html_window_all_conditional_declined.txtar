@@ -3,21 +3,18 @@ html writes its document from the first window no `if` over state and no
 whose only window is under an `if` over state has no document to write, and
 is declined at that window.
 
-declines: main.sngl:12:14: this target writes its document from the
+declines: main.sngl:8:18: this target writes its document from the
 
 -- main.sngl --
+import html "sngl:platform/html"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 var shown = true
 
-if shown {
-    ui.window(title="Only") {
-        ui.button(text="hide", @click { shown = false })
+html.site {
+    if shown {
+        ui.window(title="Only") {
+            ui.button(text="hide", @click { shown = false })
+        }
     }
 }

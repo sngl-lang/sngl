@@ -78,7 +78,7 @@ func lowerSlotChildInstances(pkg *ir.Package, caps Features, opts Options) error
 	st := &slotChildSynth{pkg: pkg, reactive: collectReactiveVars(pkg)}
 	st.cells = runtimeProps(pkg, rootComponent(pkg, opts))
 	st.readHandles = readNodeHandles(pkg)
-	st.handleReads = handleReads(pkg)
+	st.handleReads = handleReads(pkg, pkg)
 	st.owned = ownedFuncs(pkg)
 	// Rooted at the bodies a visual tree is written in. Reaching an
 	// imperative body under one costs nothing: only a view body holds a
@@ -128,7 +128,7 @@ func lowerSlotChildInstances(pkg *ir.Package, caps Features, opts Options) error
 func (st *slotChildSynth) walk(stmts []ir.Stmt) {
 	_ = ir.Walk(stmts, func(n ir.Node) error {
 		f, ok := n.(*ir.For)
-		if !ok || !dependsOnReactiveVar(f.Iter, st.reactive) {
+		if !ok || !dependsOnReactiveVar(st.pkg, f.Iter, st.reactive) {
 			return nil
 		}
 		st.convertChildren(f.Body)
@@ -167,7 +167,7 @@ func (st *slotChildSynth) convertChildren(stmts []ir.Stmt) {
 // become a reactive slot inside the synthesized component, which changes what
 // re-renders and is a larger question than placement.
 func (st *slotChildSynth) convertible(n *ir.NodeInst) bool {
-	if n == nil || isInstanceNode(n) || rendersARaise(n) {
+	if n == nil || isInstanceNode(st.pkg, n) || rendersARaise(n) {
 		return false
 	}
 	simple := true
@@ -188,21 +188,21 @@ func (st *slotChildSynth) synthesize(n *ir.NodeInst) *ir.NodeInst {
 	st.n++
 	// A member of the family of the node it renders, as any component is.
 	comp := &ir.Component{
-		Name:            "__child" + strconv.Itoa(id),
-		RuntimeInstance: true,
-		Family:          nodeFamily(n),
+		Name:   "__child" + strconv.Itoa(id),
+		Family: ir.RefTo(nodeFamily(st.pkg, n)),
 	}
+	ir.MarkRuntimeInstance(st.pkg, comp)
 
-	inst := &ir.NodeInst{AST: n.AST, Component: comp}
+	inst := &ir.NodeInst{AST: n.AST, Component: ir.RefTo(comp)}
 
 	// The handlers first, because lifting one takes an expression out of the
 	// subtree and the free-value scan should not then see what it reads.
 	l := newLift(comp, inst)
-	kept := handleReaders(n)
+	kept := handleReaders(st.pkg, n)
 	st.liftHandlers(n, l, nil, kept)
 	declared := declaredWithin([]ir.Stmt{n})
 	for fn := range kept {
-		relayWrites(fn, l, declared)
+		relayWrites(st.pkg, fn, l, declared)
 	}
 	local := handlerParams(n, boundWithin(n))
 	if len(kept) > 0 {
@@ -238,12 +238,12 @@ func (st *slotChildSynth) liftHandlers(n any, l *lift, bound []*ir.Param, kept m
 	_ = ir.Walk(n, func(node ir.Node) error {
 		switch x := node.(type) {
 		case *ir.NodeInst:
-			if isDrawShape(x) {
+			if isDrawShape(st.pkg, x) {
 				return nil
 			}
 			for i := range x.Handlers {
 				if !kept[x.Handlers[i].Func] {
-					liftHandler(&x.Handlers[i], l, bound, inner)
+					liftHandler(st.pkg, &x.Handlers[i], l, bound, inner)
 				}
 			}
 		case *ir.ErrorBoundary:
@@ -251,7 +251,7 @@ func (st *slotChildSynth) liftHandlers(n any, l *lift, bound []*ir.Param, kept m
 			// node's, and a raise reaches it through Call.ResolvedHandler,
 			// which still names this handler once its body is the relay.
 			if x.Handler != nil {
-				liftHandler(x.Handler, l, bound, inner)
+				liftHandler(st.pkg, x.Handler, l, bound, inner)
 			}
 		}
 		return nil
@@ -260,8 +260,8 @@ func (st *slotChildSynth) liftHandlers(n any, l *lift, bound []*ir.Param, kept m
 
 // isDrawShape reports whether n is a shape, whose handlers are its canvas's
 // drawing rather than anything the program subscribes to.
-func isDrawShape(n *ir.NodeInst) bool {
-	return n.Component != nil && ir.IsShapeFamily(n.Component.Family)
+func isDrawShape(pkg *ir.Package, n *ir.NodeInst) bool {
+	return n.Component.In(pkg) != nil && ir.IsShapeFamily(n.Component.In(pkg).Family.In(pkg))
 }
 
 // handlerParams is the parameters of every handler and lambda under n, and
@@ -319,28 +319,28 @@ func handlerParams(n any, into map[ir.Symbol]bool) map[ir.Symbol]bool {
 func (st *slotChildSynth) liftConstructProps(n *ir.NodeInst, l *lift, local map[ir.Symbol]bool) {
 	_ = ir.Walk(n, func(node ir.Node) error {
 		x, ok := node.(*ir.NodeInst)
-		if !ok || isInstanceNode(x) {
+		if !ok || isInstanceNode(st.pkg, x) {
 			return nil
 		}
 		for i, a := range x.Props {
-			if a.Name == "" || !propIsConstruct(x.Component, a.Name) || !st.readsFree(a.Value, local) || readsAny(a.Value, local) {
+			if a.Name == "" || !propIsConstruct(x.Component.In(st.pkg), a.Name) || !st.readsFree(a.Value, local) || readsAny(st.pkg, a.Value, local) {
 				continue
 			}
-			t := propValueType(x.Component, a.Name)
+			t := propValueType(x.Component.In(st.pkg), a.Name)
 			p := l.prop("construct#"+strconv.Itoa(l.uniq), t, a.Value)
 			l.uniq++
 			l.comp.Props[len(l.comp.Props)-1].Construct = true
 			local[p] = true
-			x.Props[i].Value = &ir.Ident{Name: p.Name, Type: t, Sym: p}
+			x.Props[i].Value = &ir.Ident{Name: p.Name, Type: t, Sym: ir.SymRef(p)}
 		}
 		return nil
 	})
 }
 
 // liftNodeHandlers is liftHandlers for host's own handlers alone.
-func liftNodeHandlers(host *ir.NodeInst, l *lift, bound []*ir.Param, inner []ir.Symbol) {
+func liftNodeHandlers(pkg *ir.Package, host *ir.NodeInst, l *lift, bound []*ir.Param, inner []ir.Symbol) {
 	for i := range host.Handlers {
-		liftHandler(&host.Handlers[i], l, bound, inner)
+		liftHandler(pkg, &host.Handlers[i], l, bound, inner)
 	}
 }
 
@@ -348,13 +348,13 @@ func liftNodeHandlers(host *ir.NodeInst, l *lift, bound []*ir.Param, inner []ir.
 // site, and leaves the relay that fires it in h's place. A variable of inner
 // the body reads is bound where the relay fires, so the event carries it and
 // the body reads it as a parameter of its own.
-func liftHandler(h *ir.EventHandler, l *lift, bound []*ir.Param, inner []ir.Symbol) {
+func liftHandler(pkg *ir.Package, h *ir.EventHandler, l *lift, bound []*ir.Param, inner []ir.Symbol) {
 	if h.Func == nil || len(h.Func.Block) == 0 {
 		return
 	}
 	name := "__on" + strconv.Itoa(l.events)
 	l.events++
-	reads := paramsRead(h.Func.Block, bound)
+	reads := paramsRead(pkg, h.Func.Block, bound)
 	emit := &ir.Emit{Name: name}
 	relay := &ir.Func{Block: []ir.Stmt{emit}}
 	// Renamed, so a scoped slot's parameter of the same name is not
@@ -363,16 +363,16 @@ func liftHandler(h *ir.EventHandler, l *lift, bound []*ir.Param, inner []ir.Symb
 		fresh := &ir.Param{Name: name + "_" + strconv.Itoa(j), Type: p.Type}
 		relay.Params = append(relay.Params, fresh)
 		l.relayed[fresh] = true
-		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: fresh.Name, Type: fresh.Type, Sym: fresh}})
+		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: fresh.Name, Type: fresh.Type, Sym: ir.SymRef(fresh)}})
 	}
 	for _, p := range reads {
-		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: p}})
+		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}})
 	}
-	for _, v := range symsRead(h.Func.Block, inner) {
+	for _, v := range symsRead(pkg, h.Func.Block, inner) {
 		p := &ir.Param{Name: name + "_" + v.SymName(), Type: v.SymType()}
-		rebind(h.Func.Block, v, p)
+		rebind(pkg, h.Func.Block, v, p)
 		reads = append(reads, p)
-		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: v.SymName(), Type: v.SymType(), Sym: v}})
+		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: v.SymName(), Type: v.SymType(), Sym: ir.RefTo(v)}})
 	}
 	decl := &ir.EventDecl{Name: name}
 	lifted := h.Func
@@ -390,14 +390,14 @@ func liftHandler(h *ir.EventHandler, l *lift, bound []*ir.Param, inner []ir.Symb
 }
 
 // paramsRead is each of params that stmts reads, in params' order.
-func paramsRead(stmts []ir.Stmt, params []*ir.Param) []*ir.Param {
+func paramsRead(pkg *ir.Package, stmts []ir.Stmt, params []*ir.Param) []*ir.Param {
 	if len(params) == 0 {
 		return nil
 	}
 	read := map[ir.Symbol]bool{}
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
-		if id, ok := e.(*ir.Ident); ok && id.Sym != nil {
-			read[id.Sym] = true
+		if id, ok := e.(*ir.Ident); ok && id.Sym.In(pkg) != nil {
+			read[id.Sym.In(pkg)] = true
 		}
 		return nil
 	})
@@ -444,15 +444,15 @@ func (st *slotChildSynth) liftValues(n any, l *lift, local map[ir.Symbol]bool) {
 			// A callback writing the owner's state -- a record's handler a
 			// data slot's list carries -- travels whole too: lifted read by
 			// read, its write landed on the instance's copy of the var.
-			if !writesFree(x, local) || readsAny(x, local) {
+			if !writesFree(st.pkg, x, local) || readsAny(st.pkg, x, local) {
 				return node, nil
 			}
 			p := l.prop("lambda#"+strconv.Itoa(l.uniq), x.ExprType(), x)
 			l.uniq++
-			return &ir.Ident{Name: p.Name, Type: x.ExprType(), Sym: p}, ir.SkipDir
+			return &ir.Ident{Name: p.Name, Type: x.ExprType(), Sym: ir.SymRef(p)}, ir.SkipDir
 		case *ir.Call:
-			if len(st.heldHandles) > 0 && x.Func != nil {
-				if h, _ := handleReceiver(x); h != nil && st.heldHandles[h] {
+			if len(st.heldHandles) > 0 && x.Func.In(st.pkg) != nil {
+				if h, _ := handleReceiver(st.pkg, x); h != nil && st.heldHandles[h] {
 					return node, nil
 				}
 			}
@@ -460,17 +460,17 @@ func (st *slotChildSynth) liftValues(n any, l *lift, local map[ir.Symbol]bool) {
 			// A render's raise travels whole too: the boundary that hears it
 			// is the site's, whose state the lifted body does not hold.
 			lifts := st.readsReactiveState(x) || x.ErrorMode == ir.ErrorRender
-			if typ == nil || typ.Kind == ir.TypeVoid || !lifts || readsAny(x, local) {
-				if x.Func != nil && st.owned[x.Func] {
-					fn := funcValue(x)
-					p := l.prop("func("+identityOf(x.Func)+")", fn.Type, fn)
-					x.Callee = &ir.Ident{Name: p.Name, Type: fn.Type, Sym: p}
-					x.Func = nil
-					x.Args = slices.DeleteFunc(x.Args, isOwnerArg)
+			if typ == nil || typ.Kind == ir.TypeVoid || !lifts || readsAny(st.pkg, x, local) {
+				if x.Func.In(st.pkg) != nil && st.owned[x.Func.In(st.pkg)] {
+					fn := funcValue(st.pkg, x)
+					p := l.prop("func("+identityOf(x.Func.In(st.pkg))+")", fn.Type, fn)
+					x.Callee = &ir.Ident{Name: p.Name, Type: fn.Type, Sym: ir.SymRef(p)}
+					x.Func = ir.Ref[*ir.Func]{} /*nil*/
+					x.Args = slices.DeleteFunc(x.Args, func(a ir.CallArg) bool { return isOwnerArg(st.pkg, a) })
 				}
 				return node, nil
 			}
-			key, ok := ir.ExprKey(x)
+			key, ok := exprKey(st.pkg, x)
 			if !ok {
 				// Undecidable equality: give it a key of its own rather than
 				// merge it with a call that may compute something else.
@@ -480,9 +480,9 @@ func (st *slotChildSynth) liftValues(n any, l *lift, local map[ir.Symbol]bool) {
 			p := l.prop(key, typ, x)
 			// SkipDir: the call travels to the instantiation site whole, so
 			// its arguments stay written against the scope they were read in.
-			return &ir.Ident{Name: p.Name, Type: typ, Sym: p}, ir.SkipDir
+			return &ir.Ident{Name: p.Name, Type: typ, Sym: ir.SymRef(p)}, ir.SkipDir
 		case *ir.Ident:
-			if x.Sym == nil || !liftableSym(x.Sym) || local[x.Sym] || l.relayed[x.Sym] || l.own[x.Sym] {
+			if x.Sym.In(st.pkg) == nil || !liftableSym(x.Sym.In(st.pkg)) || local[x.Sym.In(st.pkg)] || l.relayed[x.Sym.In(st.pkg)] || l.own[x.Sym.In(st.pkg)] {
 				return node, nil
 			}
 			// The read as the site wrote it, before this walk repoints it, and
@@ -490,13 +490,13 @@ func (st *slotChildSynth) liftValues(n any, l *lift, local map[ir.Symbol]bool) {
 			// context lowering declares -- is the page's own binding, and
 			// rebuilt unmarked html read it off `state`, where nothing is.
 			site := *x
-			p := l.prop("id("+identityOf(x.Sym)+")", x.Type, &site)
+			p := l.prop("id("+identityOf(x.Sym.In(st.pkg))+")", x.Type, &site)
 			// A new read, not the one renamed: a two-way prop's binding and
 			// the write-back passPropBindings makes of it share the ident, and
 			// renamed in place the write the site keeps wrote the instance's
 			// `__p0` -- fyne's `__prop___p0 = __value`.
 			read := *x
-			read.Name, read.Sym = p.Name, p
+			read.Name, read.Sym = p.Name, ir.SymRef(p)
 			return &read, nil
 		}
 		return node, nil
@@ -539,18 +539,18 @@ func (l *lift) prop(key string, typ *ir.Type, value ir.Expr) *ir.Param {
 // the site's, as c's is, and no parameter of the lambda -- and so is the
 // component a func of its own is called on where a target writes that
 // receiver as the first argument (isOwnerArg).
-func funcValue(c *ir.Call) *ir.Lambda {
-	fn := c.Func
+func funcValue(pkg *ir.Package, c *ir.Call) *ir.Lambda {
+	fn := c.Func.In(pkg)
 	wrapper := &ir.Func{Return: fn.Return}
-	call := &ir.Call{Type: c.Type, Func: fn, Receiver: c.Receiver, ReceiverArg: c.ReceiverArg, TypeArgs: c.TypeArgs}
+	call := &ir.Call{Type: c.Type, Func: ir.RefTo(fn), Receiver: c.Receiver, ReceiverArg: c.ReceiverArg, TypeArgs: c.TypeArgs}
 	for i, a := range c.Args {
-		if isOwnerArg(a) {
+		if isOwnerArg(pkg, a) {
 			call.Args = append(call.Args, ir.CallArg{Name: a.Name, Value: ir.CloneExprSharingDecls(a.Value)})
 			continue
 		}
 		np := &ir.Param{Name: "__fnArg" + strconv.Itoa(i), Type: a.Value.ExprType()}
 		wrapper.Params = append(wrapper.Params, np)
-		call.Args = append(call.Args, ir.CallArg{Name: a.Name, Value: &ir.Ident{Name: np.Name, Type: np.Type, Sym: np}})
+		call.Args = append(call.Args, ir.CallArg{Name: a.Name, Value: &ir.Ident{Name: np.Name, Type: np.Type, Sym: ir.SymRef(np)}})
 	}
 	if fn.Return == nil || fn.Return.Kind == ir.TypeVoid {
 		wrapper.Block = []ir.Stmt{&ir.CallStmt{Call: call}}
@@ -563,18 +563,18 @@ func funcValue(c *ir.Call) *ir.Lambda {
 // isOwnerArg reports whether a is the component a func of its own is called
 // on, written as an argument (passNoImplicitRecv): what the site has and a
 // lifted body does not.
-func isOwnerArg(a ir.CallArg) bool {
+func isOwnerArg(pkg *ir.Package, a ir.CallArg) bool {
 	id, ok := a.Value.(*ir.Ident)
 	if !ok {
 		return false
 	}
-	_, ok = id.Sym.(*ir.Component)
+	_, ok = id.Sym.In(pkg).(*ir.Component)
 	return ok
 }
 
 // writesFree reports whether lam's body writes a binding declared outside
 // local and lam itself.
-func writesFree(lam *ir.Lambda, local map[ir.Symbol]bool) bool {
+func writesFree(pkg *ir.Package, lam *ir.Lambda, local map[ir.Symbol]bool) bool {
 	if lam.Func == nil {
 		return false
 	}
@@ -588,8 +588,8 @@ func writesFree(lam *ir.Lambda, local map[ir.Symbol]bool) bool {
 			own[lv.Sym] = true
 			return nil
 		}
-		for _, target := range placesWritten(n) {
-			if sym := exprRoot(target); sym != nil && liftableSym(sym) && !local[sym] && !own[sym] {
+		for _, target := range placesWritten(pkg, n) {
+			if sym := exprRoot(pkg, target); sym != nil && liftableSym(sym) && !local[sym] && !own[sym] {
 				found = true
 				return ir.SkipAll
 			}
@@ -599,13 +599,13 @@ func writesFree(lam *ir.Lambda, local map[ir.Symbol]bool) bool {
 	return found
 }
 
-func readsAny(e ir.Expr, syms map[ir.Symbol]bool) bool {
+func readsAny(pkg *ir.Package, e ir.Expr, syms map[ir.Symbol]bool) bool {
 	if len(syms) == 0 {
 		return false
 	}
 	found := false
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
-		if id, ok := x.(*ir.Ident); ok && id.Sym != nil && syms[id.Sym] {
+		if id, ok := x.(*ir.Ident); ok && id.Sym.In(pkg) != nil && syms[id.Sym.In(pkg)] {
 			found = true
 			return ir.SkipAll
 		}
@@ -617,12 +617,12 @@ func readsAny(e ir.Expr, syms map[ir.Symbol]bool) bool {
 // readsReactiveState reports whether calling c reads state the owner holds --
 // through the callee's body, and through everything that body calls in turn.
 func (st *slotChildSynth) readsReactiveState(c *ir.Call) bool {
-	if c.Func == nil {
+	if c.Func.In(st.pkg) == nil {
 		return false
 	}
 	reads := map[*ir.Var]bool{}
-	gatherFuncReads(c.Func, st.reactive, reads, map[*ir.Func]bool{})
-	return len(reads) > 0 || st.readsCellProps(c.Func, map[*ir.Func]bool{})
+	gatherFuncReads(st.pkg, c.Func.In(st.pkg), st.reactive, reads, map[*ir.Func]bool{})
+	return len(reads) > 0 || st.readsCellProps(c.Func.In(st.pkg), map[*ir.Func]bool{})
 }
 
 // readsCellProps reports whether fn, or a function it calls, reads a prop of a
@@ -637,9 +637,9 @@ func (st *slotChildSynth) readsCellProps(fn *ir.Func, visited map[*ir.Func]bool)
 	_ = ir.Walk(fn.Block, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Ident:
-			found = x.Sym != nil && st.cells[x.Sym]
+			found = x.Sym.In(st.pkg) != nil && st.cells[x.Sym.In(st.pkg)]
 		case *ir.Call:
-			found = st.readsCellProps(x.Func, visited)
+			found = st.readsCellProps(x.Func.In(st.pkg), visited)
 		}
 		if found {
 			return ir.SkipAll
@@ -671,7 +671,7 @@ func (st *slotChildSynth) readsFree(e ir.Expr, local map[ir.Symbol]bool) bool {
 	_ = ir.WalkExprs(e, func(x ir.Expr) error {
 		switch y := x.(type) {
 		case *ir.Ident:
-			found = y.Sym != nil && liftableSym(y.Sym) && !local[y.Sym]
+			found = y.Sym.In(st.pkg) != nil && liftableSym(y.Sym.In(st.pkg)) && !local[y.Sym.In(st.pkg)]
 		case *ir.Call:
 			found = st.readsReactiveState(y)
 		case *ir.Lambda, *ir.Closure:
@@ -725,14 +725,14 @@ func varsWithin(n any) []ir.Symbol {
 }
 
 // symsRead is each of syms that stmts reads, in syms' order.
-func symsRead(stmts []ir.Stmt, syms []ir.Symbol) []ir.Symbol {
+func symsRead(pkg *ir.Package, stmts []ir.Stmt, syms []ir.Symbol) []ir.Symbol {
 	if len(syms) == 0 {
 		return nil
 	}
 	read := map[ir.Symbol]bool{}
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
-		if id, ok := e.(*ir.Ident); ok && id.Sym != nil {
-			read[id.Sym] = true
+		if id, ok := e.(*ir.Ident); ok && id.Sym.In(pkg) != nil {
+			read[id.Sym.In(pkg)] = true
 		}
 		return nil
 	})
@@ -746,10 +746,10 @@ func symsRead(stmts []ir.Stmt, syms []ir.Symbol) []ir.Symbol {
 }
 
 // rebind makes every read of from in stmts a read of to.
-func rebind(stmts []ir.Stmt, from ir.Symbol, to *ir.Param) {
+func rebind(pkg *ir.Package, stmts []ir.Stmt, from ir.Symbol, to *ir.Param) {
 	_ = ir.WalkExprs(stmts, func(e ir.Expr) error {
-		if id, ok := e.(*ir.Ident); ok && id.Sym == from {
-			id.Sym, id.Name = to, to.Name
+		if id, ok := e.(*ir.Ident); ok && id.Sym.In(pkg) == from {
+			id.Sym, id.Name = ir.SymRef(to), to.Name
 		}
 		return nil
 	})

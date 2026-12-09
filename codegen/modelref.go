@@ -11,18 +11,12 @@ import (
 // model-receiver convention, so these live with the model layer rather than
 // being copied into each platform.
 
-// ModelFieldRef builds an `m.<name>` selector against the generated model
-// struct, for a field of host type t.
-func ModelFieldRef(name string, t *ir.Type) ir.Expr {
-	return RecvFieldRef(ReceiverRef(ModelReceiver, ModelType()), name, t)
-}
-
 // ModelType is the Model a model platform's method receives: `*Model`.
 func ModelType() *ir.Type { return ir.NativeGoPointerOf(ModelTypeName) }
 
 // ReceiverRef is the receiver named recv, of host type t, as an expression.
 func ReceiverRef(recv string, t *ir.Type) *ir.Ident {
-	return &ir.Ident{Name: recv, Type: t, Sym: &Receiver{Name: recv, Type: t}}
+	return &ir.Ident{Name: recv, Type: t, Sym: ir.SymRef(&Receiver{Name: recv, Type: t})}
 }
 
 // ModelReceiver is the receiver a model platform's methods carry. It is the
@@ -44,11 +38,11 @@ func SlotAnchorField(slot string) string { return slot + "_at" }
 // that render into the container named root. A handler inside the body
 // renders the same slot into the same container, and is not a position in the
 // body's own layout.
-func RootSlotRenders(body []ir.Stmt, root string) map[ir.Stmt]bool {
+func RootSlotRenders(pkg *ir.Package, body []ir.Stmt, root string) map[ir.Stmt]bool {
 	set := map[ir.Stmt]bool{}
 	for _, s := range body {
 		cs, ok := s.(*ir.CallStmt)
-		if !ok || cs.Call == nil || cs.Call.Func == nil || !cs.Call.Func.Lowered.SlotRender || len(cs.Call.Args) != 1 {
+		if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || !cs.Call.Func.In(pkg).Lowered.SlotRender || len(cs.Call.Args) != 1 {
 			continue
 		}
 		if id, ok := cs.Call.Args[0].Value.(*ir.Ident); ok && id.Name == root {
@@ -100,15 +94,15 @@ func IdentBareName(e ir.Expr) string {
 // (ir.FuncLowering.ComponentEvents), because that is the last point both are
 // visible. A platform whose primitive declares the component's own event name
 // gets the same answer from the fallback.
-func TriggerEventNames(handler ir.Expr, fallback string) []string {
+func TriggerEventNames(pkg *ir.Package, handler ir.Expr, fallback string) []string {
 	var fn *ir.Func
 	switch h := handler.(type) {
 	case *ir.Ident:
-		fn, _ = h.Sym.(*ir.Func)
+		fn, _ = h.Sym.In(pkg).(*ir.Func)
 	case *ir.Lambda:
 		fn = h.Func
 	case *ir.Closure:
-		fn = h.Func
+		fn = h.Func.In(pkg)
 	}
 	if fn == nil || len(fn.Lowered.ComponentEvents) == 0 {
 		return []string{fallback}

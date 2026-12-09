@@ -9,25 +9,28 @@ stdout '3 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '3 tests, 0 failures'
 
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout '3 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
+import gtk4 "sngl:platform/gtk4"
 import async "sngl:async"
 import http "sngl:http"
 import test "sngl:test"
@@ -70,8 +73,24 @@ func testTheNetworkIsReachedWhenTheTestSaysSo(t test.Test, c page) {
     t.assert(c.got != "no answer for http://127.0.0.1:1/a")
 }
 
-ui.window {
+ui.app {
     page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page()
+        }
+    }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
 sha256:395e113747f550f0129333c070e378f1
@@ -92,7 +111,7 @@ sha256:395e113747f550f0129333c070e378f1
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:6ec99e543db456ad9ad047ae9c639f3e
+sha256:494fd8cf272fe200f5c1268fdffef7b7
 {
   "results": [
     {
@@ -128,7 +147,7 @@ sha256:b8b114cf9b594faee003f7acb48ce53d
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:522ac293b38f8cc9bf3dc354e5de32c8
+sha256:b85089f7935e0218be9173440c97dd53
 {
   "results": [
     {
@@ -146,7 +165,7 @@ sha256:522ac293b38f8cc9bf3dc354e5de32c8
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:4ead860ba5dea5acb0b113f221f5c881
+sha256:f0e69d8e132e2b84817144a6e3d2fbd0
 {
   "results": [
     {
@@ -182,7 +201,7 @@ sha256:e4d198fc89c75b1112812d124dee1c6f
   ]
 }
 -- testrun/win32/c/app.sngl/page/1 --
-sha256:dac59b8dfd6827ff36eab8fe3f94e03e
+sha256:23c0adbc094702a892717249d97d2958
 {
   "results": [
     {

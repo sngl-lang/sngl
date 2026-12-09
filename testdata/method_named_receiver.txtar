@@ -8,12 +8,10 @@ android.
 
 deny out/kotlin/android/MainScreen.kt `\b(o|gl)\b[.)=]` -- the named receiver is spelled `this` inside the extension
 
+targets android
+
 -- app.sngl --
 import . "sngl:ui"
-
-output {
-    kotlin { android }
-}
 
 enum Op { add, sub }
 
@@ -35,7 +33,7 @@ func Glyph.row(gl Glyph, row int) string {
     return " "
 }
 
-window {
+app {
     var op = Op.add
     var g = Glyph{a=true}
 

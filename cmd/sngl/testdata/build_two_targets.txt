@@ -7,28 +7,38 @@
 [!gtk4] skip 'needs the gtk4 development libraries'
 
 sngl build -o bin app.sngl
-[toolchain] exists bin/app-gtk4 bin/app-bubbletea
+[toolchain] exists bin/desktop bin/tui
 
 -- app.sngl --
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
-output {
-    go {
-        gtk4
-        bubbletea
+component shell ui.surface {
+    ui.window {
+        ui.text(value="hi")
     }
 }
 
-ui.window {
-    ui.text(value="hi")
+go.main #desktop {
+    gtk4.app {
+        shell
+    }
 }
--- testrun/build/bubbletea/go/app.sngl/1 --
-sha256:a7ac37be0d081eefcda4455b6567c5f6
-{
-  "stdout": "app-bubbletea"
+
+go.main #tui {
+    bubbletea.program {
+        shell
+    }
 }
--- testrun/build/gtk4/go/app.sngl/1 --
-sha256:8a5d79c1bebd259e9dfcbd8ce821b3b2
+-- testrun/build/bubbletea/go/tui/app.sngl/1 --
+sha256:f5aa60db9dd3cafbef6cb5749374d8f5
 {
-  "stdout": "app-gtk4"
+  "stdout": "tui"
+}
+-- testrun/build/gtk4/go/desktop/app.sngl/1 --
+sha256:0a5a77d9a4f3beac79fa5a125f06b8bb
+{
+  "stdout": "desktop"
 }

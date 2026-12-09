@@ -186,7 +186,7 @@ func run(host *buildhost.Host, s *ir.Scheme, uri string) (out *buildhost.Output,
 		t := fn.Params[0].Type
 		var def *ir.StructDef
 		if t != nil {
-			def, _ = t.Decl.(*ir.StructDef)
+			def, _ = t.Decl.In(env.Pkg).(*ir.StructDef)
 		}
 		args = append(args, interp.NewStruct(def, t))
 	}

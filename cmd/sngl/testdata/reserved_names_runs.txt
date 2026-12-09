@@ -9,10 +9,10 @@
 sngl test --platform=none app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 sngl test --platform=html app.sngl
@@ -22,7 +22,7 @@ sngl test --platform=android --opt testRunner=robolectric app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 [!gtk4] stop 'gtk4 needs its development libraries to build'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 -- app.sngl --
@@ -82,7 +82,7 @@ func testClickReachesTheRenamed(t Test, c main) {
     t.assert(c.it.class == 2)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:433846dd49caef764e3b8df07f4a5c99
+sha256:80f0176cfee70b89b3bd265494cbc3b0
 {
   "results": [
     {
@@ -96,7 +96,7 @@ sha256:433846dd49caef764e3b8df07f4a5c99
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:7a1a6c4a707bea2f4f7590ade990d340
+sha256:2e516d099e0ab6ad88de58cc00b7448b
 {
   "results": [
     {
@@ -110,7 +110,7 @@ sha256:7a1a6c4a707bea2f4f7590ade990d340
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:ad82a495c45af72760b142f94f3fd38b
+sha256:feb8076a76e9a6da609efc740909e5b2
 {
   "results": [
     {
@@ -124,7 +124,7 @@ sha256:ad82a495c45af72760b142f94f3fd38b
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:a5faf8e702d502ddadb230294970688e
+sha256:14ae4e93dbe7de61a1a99f23d8e54992
 {
   "results": [
     {
@@ -138,7 +138,7 @@ sha256:a5faf8e702d502ddadb230294970688e
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:d2c32d84fbe58f1221ec925bcba5bca3
+sha256:b894e4dc1552be66b7f29fca84432f2c
 {
   "results": [
     {

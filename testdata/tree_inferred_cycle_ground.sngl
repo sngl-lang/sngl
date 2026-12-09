@@ -24,6 +24,6 @@ component b() {
     a()
 }
 
-ui.window {
+ui.app {
     a()
 }

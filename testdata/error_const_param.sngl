@@ -19,7 +19,7 @@ func forward(n int) => scale(n, 1) // ERROR(check) "param \"factor\" is const: \
 
 func late(const k int = count) => k // ERROR(check) "the default of param \"k\" is const: \"count\" is a var"
 
-ui.window {
+ui.app {
     ui.text(value="{scale(count, 2)}")                   // ERROR(check) "param \"factor\" is const: \"count\" is a var"
     badge(tag="{count}", label="ok")                     // ERROR(check) "prop \"tag\" of badge is const: \"count\" is a var"
     ui.button(text="go", @click(const e) { count += 1 }) // ERROR(check) "a handler's parameter \"e\" cannot be const"

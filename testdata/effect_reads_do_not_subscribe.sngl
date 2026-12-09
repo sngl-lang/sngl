@@ -37,6 +37,6 @@ func testBodyReadsAreNotADependency(t Test, c main) {
     t.assert(c.out.value == "1:0")
 }
 
-window {
+app {
     main
 }

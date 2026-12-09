@@ -10,6 +10,6 @@ component card() ui.node {
     html.div(style={padding=6px, color=#336699}) {} // ERROR(check) "cannot use a struct literal as list[Declaration] for prop \"style\" on component element; write html.css({…}), which makes one from a ui.Style"
 }
 
-ui.window {
+ui.app {
     card
 }

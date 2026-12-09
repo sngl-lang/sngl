@@ -17,15 +17,12 @@ All three shapes matter to that:
 none, and neither does a function the enclosing scope supplies.
 
 deny out/kotlin/android/MainScreen.kt `\bhyp\(|\brep\(|\bplace\(` -- the SNGL names are not emitted; the call becomes a call to the Kotlin identifier
+
+targets android
+
 -- app.sngl --
 import ui "sngl:ui"
 import kt "sngl:language/kotlin"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 #[kt.native("kotlin.math.hypot", "kotlin.math.hypot")]
 func hyp(a float, b float) float
@@ -42,7 +39,7 @@ component m() ui.node {
     ui.button(text="{rep("ab", 2)}", @click { d = hyp(3.0, 4.0) + place(1.0, 2.0) })
 }
 
-ui.window {
+ui.app {
     m()
 }
 -- out/kotlin/android/MainScreen.kt --

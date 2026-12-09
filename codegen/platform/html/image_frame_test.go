@@ -30,7 +30,7 @@ func generatePageWith(t *testing.T, src string, opts map[string]any) string {
 	if len(diags) > 0 {
 		t.Fatalf("check: %v", diags[0])
 	}
-	pkg = ir.ClonePackage(pkg)
+	pkg = ir.BuildOf(pkg, gen.PlatformIdentifier(), lang.LanguageIdentifier())
 	if err := optimize.Optimize(pkg, &optimize.Config{Platform: gen.PlatformIdentifier(), Language: lang.LanguageIdentifier()}); err != nil {
 		t.Fatalf("optimize: %v", err)
 	}
@@ -51,7 +51,7 @@ func generatePageWith(t *testing.T, src string, opts map[string]any) string {
 const imageFrameSrc = `
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     ui.image(alt="nothing yet", style={width=40px, height=40px})
 }
 `

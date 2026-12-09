@@ -219,7 +219,7 @@ func testComponent(t test.Test, c shelf) {
     t.wait(func() => c.title.value == "Tehanu", 5000)
 }
 
-ui.window {
+ui.app {
     shelf
 }
 -- db/schema.sql --
@@ -270,7 +270,7 @@ DELETE FROM books WHERE id = ?;
 -- name: Logged :many
 SELECT what FROM log WHERE book = ?;
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:029f03b4832c292e58dbb2a13507692e
+sha256:aa8cdbef4273edb1e97fa95f431af5b2
 {
   "results": [
     {
@@ -308,7 +308,7 @@ sha256:029f03b4832c292e58dbb2a13507692e
   ]
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
-sha256:3a8c98ee4ebc8a1b657d8a6f5c04ab6e
+sha256:0b009126d7d25aa6f23a362801604fa9
 {
   "results": [
     {
@@ -318,7 +318,7 @@ sha256:3a8c98ee4ebc8a1b657d8a6f5c04ab6e
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:3ec589a3518a8afa51ea76bec6877cdd
+sha256:b47a683c50b52be7e441c9bfc9e21ef0
 {
   "results": [
     {
@@ -356,7 +356,7 @@ sha256:3ec589a3518a8afa51ea76bec6877cdd
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shelf/1 --
-sha256:13ac9d2544d9a4de4f57e8453c3ac56f
+sha256:97a579af6835810af0287ad1f7fa4fea
 {
   "results": [
     {
@@ -366,7 +366,7 @@ sha256:13ac9d2544d9a4de4f57e8453c3ac56f
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:550853713cc9cf5d3b6b4e303a7f88f1
+sha256:03ede485ea0f38506d6577322ba3c77b
 {
   "results": [
     {
@@ -404,7 +404,7 @@ sha256:550853713cc9cf5d3b6b4e303a7f88f1
   ]
 }
 -- testrun/fyne/go/app.sngl/shelf/1 --
-sha256:af7494d595d2341e4cc47880bbe50b25
+sha256:f10d1015599733bb832ae5c3e13c1d22
 {
   "results": [
     {
@@ -414,7 +414,7 @@ sha256:af7494d595d2341e4cc47880bbe50b25
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:350cfb7ac3de06db85a8f46459e6f99f
+sha256:0d0144c98f6b6b9e7a6634933610ad60
 {
   "results": [
     {
@@ -452,7 +452,7 @@ sha256:350cfb7ac3de06db85a8f46459e6f99f
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:bcac68c77adff9a39d7602ea45a6e342
+sha256:1bc3be412b58cce02e69591ddbbcdc77
 {
   "results": [
     {

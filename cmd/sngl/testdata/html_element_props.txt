@@ -27,26 +27,23 @@ grep '<div' out/index.html
 import "sngl:platform/html"
 import ui "sngl:ui"
 
-component main root {
+component main ui.surface {
     ui.window {
         html.div(innerTxt = "x")
     }
 }
-
-main()
-
 -- badtype.sngl --
 import . "sngl:ui"
 import "sngl:platform/html"
 
-window {
+app {
     html.button(style = "wide")
 }
 -- custom.sngl --
 import "sngl:platform/html"
 import ui "sngl:ui"
 
-component main root {
+component main ui.surface {
     ui.window {
         html.div {
             html.element(tag = "my-widget", innerText = "hi")
@@ -54,4 +51,6 @@ component main root {
     }
 }
 
-main()
+html.site #site {
+    main
+}

@@ -42,7 +42,7 @@ kept
 import ui "sngl:ui"
 import d "md:./doc.md"
 
-ui.window(title="t") {
+ui.app(title="t") {
     d.document()
 }
 -- proj/dir.sngl --
@@ -51,7 +51,7 @@ import a "file:out"
 
 const v = a.contents("secret.txt")
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=v)
 }
 -- proj/file.sngl --
@@ -60,13 +60,13 @@ import a "file:assets"
 
 const v = a.contents("link.txt")
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=v)
 }
 -- proj/lib.sngl --
 import ui "sngl:ui"
 import l "./shared"
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value=l.greeting)
 }

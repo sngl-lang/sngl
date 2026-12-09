@@ -11,16 +11,16 @@ stdout '1 tests, 0 failures'
 sngl test --platform=html shared.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go shared.sngl
+sngl test --platform=bubbletea shared.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go shared.sngl
+sngl test --platform=fyne shared.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go shared.sngl
+sngl test --platform=gtk4 shared.sngl
 stdout '1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin shared.sngl
+sngl test --platform=android shared.sngl
 stdout '1 tests, 0 failures'
 -- shared.sngl --
 import test "sngl:test"
@@ -48,7 +48,7 @@ func testOwnName(t test.Test, c page) {
     t.assert(c.count.more.text == "4")
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/shared.sngl/page/1 --
@@ -62,7 +62,7 @@ sha256:2ab4a7f097e9d2399332b2891f49a916
   ]
 }
 -- testrun/bubbletea/go/shared.sngl/page/1 --
-sha256:a7189a609bbc6229f8fde720d2436223
+sha256:7524c2a809ae818c88dd67899ce8c86e
 {
   "results": [
     {
@@ -82,7 +82,7 @@ sha256:46518cb433c60e351798b54a17197546
   ]
 }
 -- testrun/gtk4/go/shared.sngl/page/1 --
-sha256:c848f0cd5f1482dcf2af572489f6f2fd
+sha256:523a1829ad7881415bc88f2bbf78a2b3
 {
   "results": [
     {

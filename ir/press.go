@@ -57,7 +57,7 @@ func PressedNode(body []Stmt, event string) (node *NodeInst, loop *For, fires st
 			if node != nil {
 				return
 			}
-			if x, ok := s.(*NodeInst); ok && len(loops) == 1 && x.Component != nil {
+			if x, ok := s.(*NodeInst); ok && len(loops) == 1 && x.Component.Raw != nil {
 				if f := loops[0]; DeriveIterKind(f) == IterIndexed && f.KeySym != nil {
 					if fires = pressFires(x, event, f.KeySym); fires != "" {
 						node, loop = x, f

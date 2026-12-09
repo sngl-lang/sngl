@@ -5,7 +5,7 @@
 
 import . "sngl:ui"
 
-context #theme("light")
+component var theme = "light"
 
 component framed(children ...component, caption component) node {
     theme("dark") {
@@ -27,6 +27,6 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }

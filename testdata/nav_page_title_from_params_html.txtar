@@ -4,14 +4,10 @@ which the params its route binds name, is set as its script starts
 (`document.title`), since nothing knows it before the request.
 
 -- app.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    go {
-        html
-    }
-}
 
 struct Item {
     name string
@@ -19,14 +15,18 @@ struct Item {
 
 func named(p Item) => "Item {p.name}"
 
-ui.window #w(title=pages.current.title) {
-    nav.stack #pages {
-        nav.page #home(href="/", title="Home") {
-            ui.text(value="home")
-        }
-        nav.page #item(href=`/items/{name}`, title="Item", params=Item{name="first"}, titleOf=named) {
-            component content(p) {
-                ui.text(value=p.name)
+go.main {
+    html.server {
+        ui.window #w(title=pages.current.title) {
+            nav.stack #pages {
+                nav.page #home(href="/", title="Home") {
+                    ui.text(value="home")
+                }
+                nav.page #item(href=`/items/{name}`, title="Item", params=Item{name="first"}, titleOf=named) {
+                    component content(p) {
+                        ui.text(value=p.name)
+                    }
+                }
             }
         }
     }

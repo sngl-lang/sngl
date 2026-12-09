@@ -2,21 +2,12 @@ A read of a two-way prop after the body wrote it reads what it wrote: the
 write is a report its caller answers in its own time, and a component built
 at run time on android, whose caller writes the prop back at its next
 recomposition, handed `change(value)` the value it held before.
+
+targets fyne html android
+
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        fyne
-    }
-    kotlin {
-        android
-    }
-}
 
 component picker(:value string = "", @change(v string)) ui.node {
     var taps = 0
@@ -47,7 +38,7 @@ func testTheReadSeesTheWrite(t test.Test, c page) {
     t.assert(c.heard == "b")
 }
 
-ui.window {
+ui.app {
     page
 }
 -- out/go/fyne/model.go --

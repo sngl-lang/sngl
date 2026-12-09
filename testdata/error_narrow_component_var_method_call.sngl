@@ -35,6 +35,6 @@ component page ui.node {
     ui.text(value=said)
 }
 
-ui.window {
+ui.app {
     page
 }

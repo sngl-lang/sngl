@@ -22,10 +22,10 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=none refs.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 sngl test --platform=html app.sngl
@@ -35,7 +35,7 @@ sngl test --platform=android --opt testRunner=robolectric app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 [!gtk4] stop 'gtk4 needs its development libraries to build'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   2 tests, 0 failures'
 
 -- app.sngl --
@@ -64,7 +64,7 @@ func testOneWayValueIsWhereItStarts(t Test, c main) {
     t.assert(c.seen == "start true")
 }
 
-window {
+app {
     main
 }
 -- refs.sngl --
@@ -100,7 +100,7 @@ func testEachRowKeepsItsOwn(t Test, c main) {
     t.assert(c.row[1].checked == true)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -118,7 +118,7 @@ sha256:14e937649ea8dea6992278652a3c3531
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:4766023fff94c3718d497b98d4262153
+sha256:e19c6fc75c9927012364feb5bb0596c1
 {
   "results": [
     {
@@ -146,7 +146,7 @@ sha256:bd5b856d09bc0c43787e7a196122cd83
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:d23483adf880aedeb912b2ff0bd33284
+sha256:aeedac00695b29c049d8c5d00664ec79
 {
   "results": [
     {

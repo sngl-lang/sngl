@@ -18,7 +18,7 @@ stdout 'ok   4 tests, 0 failures'
 import test "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var server = ""
     var heard = ""
     var submitted = 0
@@ -42,8 +42,6 @@ component app root {
         }
     }
 }
-
-app()
 
 func testEnterSubmitsAndTypesNoLine(t test.Test, c app) {
     c.address.focus()
@@ -73,7 +71,7 @@ func testMaxLengthCapsWhatIsTyped(t test.Test, c app) {
     t.assert(c.code == "1234")
 }
 -- testrun/android/kotlin/enter.sngl/app/1 --
-sha256:de839d10c14d715662a225b0d21e420a
+sha256:04d576e54ced91d6fc12d05a86d6f711
 {
   "results": [
     {

@@ -16,12 +16,12 @@ func ExprKey(e Expr) (string, bool) {
 		}
 		return "lit(" + x.Type.String() + "," + x.Value + x.Suffix + ")", true
 	case *Ident:
-		if x.Sym == nil {
+		if x.Sym.IsNil() {
 			return "", false
 		}
 		// The symbol, not the name: two names may be one binding, and one
 		// name in two scopes is two.
-		return "id(" + fmt.Sprintf("%p", x.Sym) + ")", true
+		return "id(" + fmt.Sprintf("%p", x.Sym.Raw) + ")", true
 	case *Select:
 		operand, ok := ExprKey(x.Operand)
 		if !ok {
@@ -36,11 +36,11 @@ func ExprKey(e Expr) (string, bool) {
 		}
 		return "bin(" + x.Op.String() + "," + lhs + "," + rhs + ")", true
 	case *Call:
-		if x.Func == nil {
+		if x.Func.IsNil() {
 			return "", false
 		}
 		var key strings.Builder
-		key.WriteString("call(" + fmt.Sprintf("%p", x.Func))
+		key.WriteString("call(" + fmt.Sprintf("%p", x.Func.Raw))
 		if x.Receiver != nil {
 			recv, ok := ExprKey(x.Receiver)
 			if !ok {

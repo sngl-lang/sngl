@@ -5,7 +5,7 @@
 # generated Go *compiles and runs*; testdata/unit_method_reads_state.txtar
 # holds the shape it comes out in.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -51,11 +51,11 @@ func testUnitAndPrimitiveMethodsWriteTopLevelVar(t Test, c main) {
     t.assert(c.note == "!?")
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:ef2e389d1ba19de13539fd9db7bed70f
+sha256:cc34b09ce75dffd139085b381d4e52a5
 {
   "results": [
     {

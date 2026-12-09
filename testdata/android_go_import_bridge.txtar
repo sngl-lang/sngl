@@ -18,22 +18,18 @@ deny out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt `remember 
 deny out/kotlin/android/golib/bridge.go `json:"` -- the bridge never relies on the Go package's tags
 deny out/kotlin/android/app/src/main/java/test/sngl/app/gobridge/SnglGo.kt `\?: null` -- a struct result falls back to its constructor, as SNGL has no nil
 
+targets android
+
 -- app.sngl --
 import "go:duckfam.us/sngl/testdata/gostore"
 import goui "go:duckfam.us/sngl/testdata/gostore/ui"
 import "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
 struct pinned {
     todo gostore.Todo
 }
 
-ui.window(title=goui.Title()) {
+ui.app(title=goui.Title()) {
     var todos list[gostore.Todo] = gostore.Load(10)
     var top = pinned{}
 

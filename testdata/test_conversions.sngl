@@ -53,5 +53,5 @@ func testInterpolationPrimitives(t Test, c conv) {
     t.assert("{c.label}" == "hello")
 }
 
-window {
+app {
 }

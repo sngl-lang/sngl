@@ -59,6 +59,6 @@ func testForwardedRecordsFollowState(t Test, c app) {
     t.assert(c.h.shape.value == "[:a,b],[g:c,[:d]],e")
 }
 
-ui.window {
+ui.app {
     app()
 }

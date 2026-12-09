@@ -6,7 +6,7 @@
 sngl test --platform none setctx.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go setctx.sngl
+sngl test --platform=bubbletea setctx.sngl
 stdout 'ok   2 tests, 0 failures'
 
 sngl test --platform html setctx.sngl
@@ -16,13 +16,13 @@ stdout 'ok   2 tests, 0 failures'
 import . "sngl:test"
 import . "sngl:ui"
 
-context #depth(1)
+component var depth = 1
 
 struct Theme {
     primary string
 }
 
-context #theme(Theme{primary="blue"})
+component var theme = Theme{primary="blue"}
 
 func show() => "{depth}:{theme.primary}"
 
@@ -42,11 +42,11 @@ func testSetStruct(t Test, c main) {
     t.assert(c.probe() == "1:red")
 }
 
-window {
+app {
     main
 }
 -- testrun/bubbletea/go/setctx.sngl/main/1 --
-sha256:44fe2612acd9c1576eefbd47209b1c2c
+sha256:19f1d2de0f598a42ed6702ff9deeb33d
 {
   "results": [
     {

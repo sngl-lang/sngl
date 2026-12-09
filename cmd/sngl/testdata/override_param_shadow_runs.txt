@@ -8,16 +8,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- app.sngl --
@@ -44,11 +44,11 @@ func testShadow(t Test, c main) {
     t.assert(c.seen == "true true")
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:34a1d78b19d3dafaf5850b13b8fb51fd
+sha256:dc55577cd44933968d73a80b7bd06068
 {
   "results": [
     {
@@ -58,7 +58,7 @@ sha256:34a1d78b19d3dafaf5850b13b8fb51fd
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:65cdedfe7e100086767354766c202382
+sha256:50420a21f8be60dad8930830f167735f
 {
   "results": [
     {
@@ -68,7 +68,7 @@ sha256:65cdedfe7e100086767354766c202382
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:aab1028833998fa69a843dab4df55cda
+sha256:aa4d49b11eb0d18caa8edad41c1633ea
 {
   "results": [
     {
@@ -78,7 +78,7 @@ sha256:aab1028833998fa69a843dab4df55cda
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:0bcca560abc5e97d227c7ce2830551f6
+sha256:adb54a14f83180153cec98d3b08192d4
 {
   "results": [
     {

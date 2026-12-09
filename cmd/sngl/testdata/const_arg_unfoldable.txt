@@ -15,6 +15,6 @@ const func add(a int, b int) int
 
 func scaled(const n int) => n * 2
 
-window {
+app {
     text(value="{scaled(add(1, 2))}")
 }

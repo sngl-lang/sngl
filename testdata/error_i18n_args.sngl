@@ -13,5 +13,5 @@ func greet(name string, byName map[string, string]) {
     var e = i18n.format("Hello, \{name}!", {name=name})
 }
 
-window {
+app {
 }

@@ -64,6 +64,6 @@ func testContentIsDrawnForEachThingHanded(t test.Test, c page) {
     t.assert(drawn.contains("surf2"))
 }
 
-ui.window {
+ui.app {
     page
 }

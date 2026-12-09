@@ -94,7 +94,7 @@ func testReachEnd(t test.Test, c page) {
     t.assert(ends > 0)
 }
 
-ui.window {
+ui.app {
     page
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
@@ -116,7 +116,7 @@ sha256:140e37ef5823611ae92e00d84d9ac612
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:98dcba5181583b1aaec24c3117186985
+sha256:d962787d6ec585d12ffc146d79a40911
 {
   "results": [
     {
@@ -134,7 +134,7 @@ sha256:98dcba5181583b1aaec24c3117186985
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:0a78fc2051a57149eef3cadf032c5e97
+sha256:922efa7daf3262e81077e034554ad8d6
 {
   "results": [
     {
@@ -152,7 +152,7 @@ sha256:0a78fc2051a57149eef3cadf032c5e97
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:69d019d6c6c734c13a2576d03b023653
+sha256:13d9fe418ebcc92ac439e3b5680bc492
 {
   "results": [
     {

@@ -5,15 +5,11 @@ hands it the context its database files live under.
 
 deny out/kotlin/android/SnglSql.kt `java\.sql|jdbc` -- the platform's own SQLite, no driver
 
+targets android
+
 -- app.sngl --
 import books "sql:./db/query.sql"
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 component main ui.node {
     var count int64 = 0
@@ -35,7 +31,7 @@ component main ui.node {
     ui.text(value="{count} {title}")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- db/schema.sql --
@@ -413,17 +409,17 @@ fun classify(f: Failure): Failure {
     	}
     } else {
     	if ((c.length == 5)) {
-    		var class__r0 = c.substring(0, 2)
-    		if ((class__r0 == "08")) {
+    		var class__l0 = c.substring(0, 2)
+    		if ((class__l0 == "08")) {
     			kind = SnglFailureKind.TRANSPORT
     		} else {
-    			if (((class__r0 == "28") || ((class__r0 == "42") && (c == "42501")))) {
+    			if (((class__l0 == "28") || ((class__l0 == "42") && (c == "42501")))) {
     				kind = SnglFailureKind.AUTH
     			} else {
     				if ((c == "57014")) {
     					kind = SnglFailureKind.CANCELLED
     				} else {
-    					if (((((((class__r0 == "02") || (class__r0 == "21")) || (class__r0 == "22")) || (class__r0 == "23")) || (class__r0 == "42")) || (class__r0 == "44"))) {
+    					if (((((((class__l0 == "02") || (class__l0 == "21")) || (class__l0 == "22")) || (class__l0 == "23")) || (class__l0 == "42")) || (class__l0 == "44"))) {
     						kind = SnglFailureKind.REQUEST
     					}
     				}
@@ -436,6 +432,10 @@ fun classify(f: Failure): Failure {
 
 fun Lifetime.end() {
     SnglCodec.end(this._id)
+}
+
+fun __after_sngl_async_refresh__inst1() {
+    return
 }
 -- out/kotlin/android/SnglCodec.kt --
 package test.sngl.app
@@ -1090,4 +1090,4 @@ object SnglSql {
     }
 }
 -- run/kotlin/android --
-pass sha256:2adb33f2365641b73fc22ff0532acac0
+pass sha256:c0bbbafcea06e9ab5d00e7d2a04d618f

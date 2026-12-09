@@ -29,5 +29,5 @@ func testSameWidthArithmetic(t Test, c sizedints) {
     t.assert(c.a % 7 == 2)
 }
 
-window {
+app {
 }

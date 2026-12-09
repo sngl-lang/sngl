@@ -11,6 +11,6 @@ component main node {
     text(value=string(theme))
 }
 
-window {
+app {
     main
 }

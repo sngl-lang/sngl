@@ -36,5 +36,5 @@ func testInterpZeroArgFuncCalls(t Test, c view) {
     t.assert("{label}" == "hi")
 }
 
-window {
+app {
 }

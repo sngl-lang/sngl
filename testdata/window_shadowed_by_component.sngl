@@ -15,6 +15,6 @@ component main node {
     window(label="ordinary node")
 }
 
-ui.window {
+ui.app {
     main
 }

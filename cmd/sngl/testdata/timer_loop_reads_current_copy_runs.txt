@@ -19,16 +19,16 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
@@ -58,7 +58,7 @@ func testATimerReadsItsCopysVariableAfterTheListChanges(t Test, c main) {
     t.assert(!c.seen.contains(1))
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -72,7 +72,7 @@ sha256:5feb48c6862c6608a8626d0f849822ec
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:23d113ecde16ea6b0c1b231d08e63f23
+sha256:314ff20751df4eb2c14b79cd77848c11
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:497e5f5ca41f7d90b43c2e4a8677865d
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:677213671de30b83fe078da449584d51
+sha256:c38f2b40817554e8a8dcc64540e32d1e
 {
   "results": [
     {

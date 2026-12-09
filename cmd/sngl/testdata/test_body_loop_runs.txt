@@ -7,35 +7,21 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
-
-output {
-    go {
-        bubbletea
-        fyne
-        gtk4
-    }
-    kotlin {
-        android
-    }
-    none {
-        html
-    }
-}
 
 component main node {
     var hits = 0
@@ -56,7 +42,7 @@ func testLoops(t Test, c main) {
     t.assert(c.hits == 5)
 }
 
-window {
+app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -70,7 +56,7 @@ sha256:6e53d7723de4f44579f29198b7f4f9d4
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:db7cbbce4ed36b9ea8c3c3dd2abd031c
+sha256:9515bbf0137177d88107ab0011f4606e
 {
   "results": [
     {
@@ -90,7 +76,7 @@ sha256:50fc5fe76ade79536ecd5968fcc9db68
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:6eaf9480d0806451f8f47127af4514c2
+sha256:4aa57c4f8ff0966c291e6655a22a507e
 {
   "results": [
     {

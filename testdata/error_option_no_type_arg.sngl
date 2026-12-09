@@ -5,6 +5,6 @@ component main node {
     text(value="x")
 }
 
-window {
+app {
     main
 }

@@ -63,7 +63,7 @@ func (m *mounter) navStack(env *Env, inst *ir.NodeInst, path string) ([]*Node, e
 		ID:        inst.ID,
 		Env:       env,
 		Inst:      inst,
-		Component: inst.Component,
+		Component: inst.Component.Raw,
 	}
 	node.Props, node.PropOrder = evalProps(env, inst.Props)
 	node.Handlers = handlersOf(inst)
@@ -112,7 +112,7 @@ func (m *mounter) navPage(env *Env, inst *ir.NodeInst, path string) ([]*Node, er
 		ID:        inst.ID,
 		Env:       env,
 		Inst:      inst,
-		Component: inst.Component,
+		Component: inst.Component.Raw,
 	}
 	m.add(node)
 	if len(m.navs) == 0 {

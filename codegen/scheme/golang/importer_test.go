@@ -94,7 +94,7 @@ func TestGoImporter_Resolve(t *testing.T) {
 	if st.Return != nil {
 		t.Errorf("SaveTodo.Return = %v, want nil", st.Return)
 	}
-	if len(st.Params) != 1 || st.Params[0].Type == nil || st.Params[0].Type.Decl != todo {
+	if len(st.Params) != 1 || st.Params[0].Type == nil || st.Params[0].Type.Decl.Raw != todo {
 		t.Errorf("SaveTodo.Params[0] type should point to Todo struct, got %+v", st.Params[0].Type)
 	}
 
@@ -103,7 +103,7 @@ func TestGoImporter_Resolve(t *testing.T) {
 	if !ok {
 		t.Fatal("missing func FetchAll")
 	}
-	if fa.Return == nil || fa.Return.Kind != ir.TypeList || len(fa.Return.Elems) != 1 || fa.Return.Elems[0].Decl != todo {
+	if fa.Return == nil || fa.Return.Kind != ir.TypeList || len(fa.Return.Elems) != 1 || fa.Return.Elems[0].Decl.Raw != todo {
 		t.Errorf("FetchAll.Return = %+v, want list of Todo", fa.Return)
 	}
 
@@ -133,7 +133,7 @@ func TestGoImporter_Resolve(t *testing.T) {
 	if both == nil || !both.HasContextArg || !both.HasErrorReturn {
 		t.Fatalf("WithCtxAndErr flags: %+v", both)
 	}
-	if both.Return == nil || both.Return.Decl != todo {
+	if both.Return == nil || both.Return.Decl.Raw != todo {
 		t.Errorf("WithCtxAndErr.Return should be Todo, got %+v", both.Return)
 	}
 

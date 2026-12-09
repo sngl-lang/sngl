@@ -26,13 +26,13 @@ component asker node {
     text(value="{status}")
 }
 
-window {
+app {
     asker
 }
 -- remote.sngl --
 import . "sngl:ui"
 
-window {
+app {
     image {
         remote(url="https://example.com/a.png")
     }
@@ -41,6 +41,6 @@ window {
 import json "sngl:json"
 import . "sngl:ui"
 
-window {
+app {
     text(value=json.encode([1, 2]))
 }

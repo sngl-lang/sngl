@@ -25,18 +25,11 @@ nothing inside.
 deny out/none/html/index.html `\{\}\.font` -- a member read off an empty style literal is undefined at run time; the declared default has to be bound at build time
 deny out/go/bubbletea/model.go `Style\{\}` -- the same claim on the other target: an empty record is not what Style's declared defaults say
 
+targets bubbletea html
+
 -- app.sngl --
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
-
-output {
-    none {
-        html
-    }
-    go {
-        bubbletea
-    }
-}
 
 component main() ui.node {
     draw.canvas(width=40px, height=20px) {
@@ -45,7 +38,7 @@ component main() ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main()
 }
 -- out/go/bubbletea/model.go --

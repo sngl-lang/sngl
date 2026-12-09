@@ -15,7 +15,7 @@ func createNodeLV(id, tag string) *ir.LocalVar {
 		Type: &ir.Type{Kind: ir.TypeComponent},
 		Init: &ir.Call{
 			Type: &ir.Type{Kind: ir.TypeComponent},
-			Func: &ir.Func{Name: "CreateNode"},
+			Func: ir.RefTo(&ir.Func{Name: "CreateNode"}),
 			Args: []ir.CallArg{{Value: &ir.Literal{Type: ir.TypString, Value: tag}}},
 		},
 	}
@@ -32,7 +32,7 @@ func elemRef(id string) *ir.Ident {
 func appendChildStmt(parent, child string) *ir.CallStmt {
 	return &ir.CallStmt{Call: &ir.Call{
 		Type: ir.TypVoid,
-		Func: &ir.Func{Name: "AppendChild"},
+		Func: ir.RefTo(&ir.Func{Name: "AppendChild"}),
 		Args: []ir.CallArg{
 			{Value: elemRef(parent)},
 			{Value: elemRef(child)},
@@ -111,14 +111,14 @@ func TestNodeEscape_AParameterIsNoNodeOfItsName(t *testing.T) {
 	main := &ir.Component{Name: "main"}
 	main.Stmts = []ir.Stmt{
 		createNodeLV("__n0", "vbox"),
-		&ir.LocalVar{Name: "a", Init: &ir.Call{Func: &ir.Func{Intrinsic: ir.NodeOpCreateComponent}}},
+		&ir.LocalVar{Name: "a", Init: &ir.Call{Func: ir.RefTo(&ir.Func{Intrinsic: ir.NodeOpCreateComponent})}},
 		appendChildStmt("__n0", "a"),
 	}
 	param := &ir.Param{Name: "a", Type: ir.TypString}
 	align := &ir.Func{
 		Name:   "textAlignOf",
 		Params: []*ir.Param{param},
-		Block:  []ir.Stmt{&ir.Return{Value: &ir.Ident{Name: "a", Sym: param, Type: ir.TypString}}},
+		Block:  []ir.Stmt{&ir.Return{Value: &ir.Ident{Name: "a", Sym: ir.SymRef(param), Type: ir.TypString}}},
 	}
 	pkg := &ir.Package{Components: []*ir.Component{main}, Funcs: []*ir.Func{align}}
 	if err := lowerNodeEscape(pkg, without("declarative"), Options{}); err != nil {

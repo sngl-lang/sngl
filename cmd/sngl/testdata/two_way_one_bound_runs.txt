@@ -12,16 +12,16 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok   1 tests, 0 failures'
 
 -- app.sngl --
@@ -57,7 +57,7 @@ func testOneBoundOneNot(t test.Test, c main) {
     t.assert(c.p.a == 7)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -71,7 +71,7 @@ sha256:cfedb23ac432259a9b8b476974c3a559
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:bc316ffb533c20a6fcad6e7464c75374
+sha256:8c64d3fdc672a60f2a5ea88d96ede7c8
 {
   "results": [
     {
@@ -91,7 +91,7 @@ sha256:5f18f637c7108c5ebaf478150e976311
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:2c671e129aaf6ed0851cf6be3187d168
+sha256:58bfaacde01dbba31f63e9c2bb0055e9
 {
   "results": [
     {

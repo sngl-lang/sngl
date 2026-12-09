@@ -8,6 +8,6 @@ component main node {
     Card(subtitle="Only subtitle") // ERROR(check) "missing required"
 }
 
-window {
+app {
     main
 }

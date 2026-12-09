@@ -136,8 +136,8 @@ func init() {
 	})
 	// before is bound once, being an arbitrary expression the comparison
 	// reads twice.
-	regTyped("list.sortBy", []string{"slices"}, func(a []string, ts []*ir.Type) string {
-		return "{ __before := " + a[1] + "; slices.SortStableFunc(" + a[0] + ", func(__a, __b " + goElem(ts[0]) + ") int { " +
+	regTyped("list.sortBy", []string{"slices"}, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
+		return "{ __before := " + a[1] + "; slices.SortStableFunc(" + a[0] + ", func(__a, __b " + goElem(pkg, ts[0]) + ") int { " +
 			"if __before(__a, __b) { return -1 }; if __before(__b, __a) { return 1 }; return 0 }) }"
 	})
 
@@ -169,8 +169,8 @@ func init() {
 	// strings.Join needs []string, so it only spells a list[string]. Every
 	// other element type goes through the platform's default conversion, which
 	// is what the declaration promises and what fmt.Sprint is.
-	regTypedImp("list.join", func(a []string, ts []*ir.Type) (string, []string) {
-		if goElem(ts[0]) == "string" {
+	regTypedImp("list.join", func(pkg *ir.Package, a []string, ts []*ir.Type) (string, []string) {
+		if goElem(pkg, ts[0]) == "string" {
 			return "strings.Join(" + a[0] + ", " + a[1] + ")", []string{"strings"}
 		}
 		return "func() string { __src := " + a[0] + "; __parts := make([]string, len(__src)); " +
@@ -180,8 +180,8 @@ func init() {
 	regImp("list.indexOf", []string{"slices"}, func(a []string) string { return "slices.Index(" + a[0] + ", " + a[1] + ")" })
 	// A Go slice expression aliases its operand and panics out of range; slice
 	// is documented to copy and to clamp both bounds to [0, length].
-	regTyped("list.slice", nil, func(a []string, ts []*ir.Type) string {
-		el := goElem(ts[0])
+	regTyped("list.slice", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
+		el := goElem(pkg, ts[0])
 		return "func() []" + el + " { __src := " + a[0] + "; __n := len(__src); " +
 			"__lo, __hi := " + a[1] + ", " + a[2] + "; " +
 			"if __lo < 0 { __lo = 0 }; if __lo > __n { __lo = __n }; " +
@@ -189,29 +189,29 @@ func init() {
 			"if __hi < __lo { __hi = __lo }; " +
 			"__out := make([]" + el + ", __hi-__lo); copy(__out, __src[__lo:__hi]); return __out }()"
 	})
-	regTyped("list.reverse", nil, func(a []string, ts []*ir.Type) string {
-		el := goElem(ts[0])
+	regTyped("list.reverse", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
+		el := goElem(pkg, ts[0])
 		return "func() []" + el + " { __src := " + a[0] + "; __out := make([]" + el + ", len(__src)); for __i, __v := range __src { __out[len(__src)-1-__i] = __v }; return __out }()"
 	})
-	regTyped("list.filter", nil, func(a []string, ts []*ir.Type) string {
-		el := goElem(ts[0])
+	regTyped("list.filter", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
+		el := goElem(pkg, ts[0])
 		return "func() []" + el + " { var __out []" + el + "; for _, __item := range " + a[0] + " { if " + a[1] + "(__item) { __out = append(__out, __item) } }; return __out }()"
 	})
-	regTyped("list.map", nil, func(a []string, ts []*ir.Type) string {
+	regTyped("list.map", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
 		// The result element type is the mapper's return type, not the source's.
 		out := "any"
 		if len(ts) > 1 && ts[1] != nil && ts[1].Sig != nil && ts[1].Sig.Return != nil {
-			out = IRTypeToGo(ts[1].Sig.Return)
+			out = IRTypeToGo(pkg, ts[1].Sig.Return)
 		}
 		return "func() []" + out + " { __out := make([]" + out + ", len(" + a[0] + ")); for __i, __item := range " + a[0] + " { __out[__i] = " + a[1] + "(__item) }; return __out }()"
 	})
 	reg("map.length", func(a []string) string { return "len(" + a[0] + ")" })
-	regTyped("map.keys", nil, func(a []string, ts []*ir.Type) string {
-		k := goKey(ts[0])
+	regTyped("map.keys", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
+		k := goKey(pkg, ts[0])
 		return "func() []" + k + " { __ks := make([]" + k + ", 0, len(" + a[0] + ")); for __k := range " + a[0] + " { __ks = append(__ks, __k) }; return __ks }()"
 	})
-	regTyped("map.values", nil, func(a []string, ts []*ir.Type) string {
-		v := goVal(ts[0])
+	regTyped("map.values", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
+		v := goVal(pkg, ts[0])
 		return "func() []" + v + " { __vs := make([]" + v + ", 0, len(" + a[0] + ")); for _, __v := range " + a[0] + " { __vs = append(__vs, __v) }; return __vs }()"
 	})
 	reg("map.contains", func(a []string) string {
@@ -220,8 +220,8 @@ func init() {
 	// In place, as the receiver's own map: a store copies one (ValueCopy).
 	// Removing an entry a range has yet to reach means it is not reached.
 	reg("map.remove", func(a []string) string { return "delete(" + a[0] + ", " + a[1] + ")" })
-	regTyped("map.get", nil, func(a []string, ts []*ir.Type) string {
-		v := goVal(ts[0])
+	regTyped("map.get", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
+		v := goVal(pkg, ts[0])
 		return "func() " + v + " { if __v, __ok := " + a[0] + "[" + a[1] + "]; __ok { return __v }; return " + a[2] + " }()"
 	})
 
@@ -301,8 +301,8 @@ func init() {
 // regTyped registers an emitter that needs its arguments' types, not only
 // their emitted text. Go names every type it builds, so a list or map helper
 // has to spell the element type out.
-func regTyped(id string, imports []string, fn func(a []string, ts []*ir.Type) string) {
-	codegen.RegisterIntrinsic(langGo, id, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+func regTyped(id string, imports []string, fn func(pkg *ir.Package, a []string, ts []*ir.Type) string) {
+	codegen.RegisterIntrinsic(langGo, id, func(pkg *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		a := make([]string, len(args))
 		ts := make([]*ir.Type, len(args))
 		for i, e := range args {
@@ -311,15 +311,15 @@ func regTyped(id string, imports []string, fn func(a []string, ts []*ir.Type) st
 				ts[i] = e.ExprType()
 			}
 		}
-		return fn(a, ts), imports
+		return fn(pkg, a, ts), imports
 	})
 }
 
 // regTypedImp registers an emitter whose imports depend on the argument types
 // it was given, so a form that only some element types take does not declare an
 // import the others would leave unused.
-func regTypedImp(id string, fn func(a []string, ts []*ir.Type) (string, []string)) {
-	codegen.RegisterIntrinsic(langGo, id, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+func regTypedImp(id string, fn func(pkg *ir.Package, a []string, ts []*ir.Type) (string, []string)) {
+	codegen.RegisterIntrinsic(langGo, id, func(pkg *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		a := make([]string, len(args))
 		ts := make([]*ir.Type, len(args))
 		for i, e := range args {
@@ -328,32 +328,32 @@ func regTypedImp(id string, fn func(a []string, ts []*ir.Type) (string, []string
 				ts[i] = e.ExprType()
 			}
 		}
-		return fn(a, ts)
+		return fn(pkg, a, ts)
 	})
 }
 
 // goElem, goKey and goVal name a container's parts in Go. An unresolved type
 // degrades to any rather than emitting nothing: the result still compiles when
 // the surrounding context is itself dynamic.
-func goElem(t *ir.Type) string {
+func goElem(pkg *ir.Package, t *ir.Type) string {
 	if t == nil || len(t.Elems) < 1 {
 		return "any"
 	}
-	return IRTypeToGo(t.Elems[0])
+	return IRTypeToGo(pkg, t.Elems[0])
 }
 
-func goKey(t *ir.Type) string { return goElem(t) }
+func goKey(pkg *ir.Package, t *ir.Type) string { return goElem(pkg, t) }
 
-func goVal(t *ir.Type) string {
+func goVal(pkg *ir.Package, t *ir.Type) string {
 	if t == nil || len(t.Elems) < 2 {
 		return "any"
 	}
-	return IRTypeToGo(t.Elems[1])
+	return IRTypeToGo(pkg, t.Elems[1])
 }
 
 // regImp registers an emitter that declares the given Go import paths.
 func regImp(id string, imports []string, fn func(a []string) string) {
-	codegen.RegisterIntrinsic(langGo, id, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langGo, id, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		a := make([]string, len(args))
 		for i, e := range args {
 			a[i] = tr(e)
@@ -367,11 +367,11 @@ func regImp(id string, imports []string, fn func(a []string) string) {
 // included, as math.Min did. A rest that is not a literal list folds over the
 // slice instead, since the builtin takes no slice.
 func regVariadicMinMax(id, builtin string) {
-	codegen.RegisterIntrinsic(langGo, id, func(args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+	codegen.RegisterIntrinsic(langGo, id, func(pkg *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if parts, ok := codegen.VariadicArgs(args, tr); ok {
 			return builtin + "(" + strings.Join(parts, ", ") + ")", nil
 		}
-		t := IRTypeToGo(args[0].ExprType())
+		t := IRTypeToGo(pkg, args[0].ExprType())
 		return "func(__m " + t + ", __xs []" + t + ") " + t + " { for _, __x := range __xs { __m = " + builtin + "(__m, __x) }; return __m }(" +
 			tr(args[0]) + ", " + tr(codegen.VariadicRest(args[1])) + ")", nil
 	})

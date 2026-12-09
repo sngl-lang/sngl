@@ -4,6 +4,6 @@ component main node {
     text(foo="bar") // ERROR(check) "unknown prop"
 }
 
-window {
+app {
     main
 }

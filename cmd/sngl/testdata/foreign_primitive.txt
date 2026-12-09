@@ -17,9 +17,9 @@ stderr 'targets html, which renders no kotlin widget'
 
 # Its own platform still builds both.
 sngl generate --language kotlin --platform android --out out2 intrinsic.sngl
-exists out2/MainScreen.kt
+exists out2/app/src/main/java/test/sngl/app/MainScreen.kt
 sngl generate --language kotlin --platform android --out out3 native.sngl
-exists out3/MainScreen.kt
+exists out3/app/src/main/java/test/sngl/app/MainScreen.kt
 
 -- intrinsic.sngl --
 import . "sngl:ui"
@@ -31,7 +31,7 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }
 -- native.sngl --
@@ -44,6 +44,6 @@ component main node {
     }
 }
 
-window {
+app {
     main
 }

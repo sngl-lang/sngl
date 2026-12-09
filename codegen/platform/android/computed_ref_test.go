@@ -12,7 +12,7 @@ import (
 func TestComputedReferenceResolves(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
-ui.window {
+ui.app {
     var count = 0
     func doubled() => count * 2
     vbox {

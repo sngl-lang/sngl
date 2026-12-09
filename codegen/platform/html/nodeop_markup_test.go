@@ -33,7 +33,7 @@ component chain(#[construct] n int) node {
         }
     }
 }
-window { chain(n=2) }
+app { chain(n=2) }
 `
 	page := renderComponentHTML(t, src)
 	for _, op := range []string{"AppendChild", "CreateNode", "CreateComponent", "ComponentRoot"} {

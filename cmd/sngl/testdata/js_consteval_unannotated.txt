@@ -20,7 +20,7 @@ component main node {
     text(value=greeting)
 }
 
-window {
+app {
     main
 }
 -- lib/index.ts --

@@ -4,17 +4,13 @@ bridge knows a function by its Go name rather than by its declaration;
 by declaration, golib declared BridgeGostoreGreet twice and gomobile refused
 the package.
 
+targets android
+
 -- app.sngl --
 import "go:duckfam.us/sngl/testdata/gostore"
 import "sngl:ui"
 
-output {
-    kotlin {
-        android
-    }
-}
-
-ui.window(title="Two files") {
+ui.app(title="Two files") {
     ui.text(value=gostore.Greet("you", 2))
     greeting()
 }

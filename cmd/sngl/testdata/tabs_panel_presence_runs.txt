@@ -11,22 +11,24 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=c app.sngl
+sngl test --target cgtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -57,6 +59,12 @@ func testPresentInAPanel(t test.Test, c panes) {
     t.assert(c.mark[1] == null)
     t.assert(c.mark[2] != null && c.mark[2].value == "c")
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {}
+    }
+}
 -- testrun/android/kotlin/app.sngl/panes/1 --
 sha256:cad105bcb6a0f8dca5f10ae806ad7360
 {
@@ -68,7 +76,7 @@ sha256:cad105bcb6a0f8dca5f10ae806ad7360
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panes/1 --
-sha256:4e6b3e80dafb978bc076427d685d745d
+sha256:8db5b48de86f302096f788b9881d4e60
 {
   "results": [
     {
@@ -88,7 +96,7 @@ sha256:ac48a764d26a0771b08bc675ef4271ab
   ]
 }
 -- testrun/gtk4/c/app.sngl/panes/1 --
-sha256:2b87a3c9cd168a6e0812b1ecb43ab5db
+sha256:38b443caa140dbbeea6035285fba73f9
 {
   "results": [
     {
@@ -98,7 +106,7 @@ sha256:2b87a3c9cd168a6e0812b1ecb43ab5db
   ]
 }
 -- testrun/gtk4/go/app.sngl/panes/1 --
-sha256:f1fb55c9da3e33c2dfeaa4190bb0c90f
+sha256:feb25c3d209da4f6b80c4aff1c95316f
 {
   "results": [
     {

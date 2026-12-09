@@ -24,7 +24,7 @@ grep '"named "' gt/main.go
 sngl generate --language go --platform bubbletea --out bt2 instance.sngl
 grep '"named "' bt2/model.go
 sngl generate --language kotlin --platform android --out an entry.sngl
-grep '"page body"' an/MainScreen.kt
+grep '"page body"' an/app/src/main/java/test/sngl/app/MainScreen.kt
 sngl generate --language go --platform bubbletea --out bt3 entry.sngl
 grep '"page body"' bt3/model.go
 sngl generate --language none --platform html --out html2 entry.sngl
@@ -66,7 +66,7 @@ component frame(n int, label list[component(depth int) node]) node {
     }
 }
 
-window {
+app {
     var depth = 3
 
     frame(n=depth) {
@@ -92,7 +92,7 @@ component frame(n int, main component node) node {
     }
 }
 
-window {
+app {
     var depth = 1
 
     frame(n=depth) {
@@ -115,7 +115,7 @@ component card(start int, main component node, extra ...component node) node {
     }
 }
 
-window {
+app {
     var items = [1, 2]
 
     for var i = items {
@@ -152,7 +152,7 @@ component site(layout component(content component node) node) node {
     }
 }
 
-window {
+app {
     var depth = 1
 
     site {
@@ -182,7 +182,7 @@ component frame(n int, content ...component node) node {
     }
 }
 
-window {
+app {
     frame(n=2) {
         text(value="top")
     }

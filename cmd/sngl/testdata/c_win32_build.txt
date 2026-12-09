@@ -16,13 +16,9 @@ stdout 'out386/app.exe'
 [toolchain] exists out386/app.exe
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
-
-output {
-    c {
-        win32
-    }
-}
 
 component counter ui.node {
     var n = 0
@@ -31,17 +27,17 @@ component counter ui.node {
     })
 }
 
-ui.window(title="count") {
-    counter()
+c.main {
+    win32.app {
+        ui.window(title="count") {
+            counter()
+        }
+    }
 }
 -- app386.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
-
-output {
-    c {
-        win32(arch="386")
-    }
-}
 
 component counter ui.node {
     var n = 0
@@ -50,16 +46,20 @@ component counter ui.node {
     })
 }
 
-ui.window(title="count") {
-    counter()
+c.main {
+    win32.app(arch="386") {
+        ui.window(title="count") {
+            counter()
+        }
+    }
 }
 -- testrun/build/win32/c/app.sngl/1 --
-sha256:77d2799c04d8427c7323dbfd4f9af9ae
+sha256:99f51efdd8db790ca08dbcca2762ffdb
 {
   "stdout": "app.exe"
 }
 -- testrun/build/win32/c/app386.sngl/1 --
-sha256:ca2e4c00b5fc732f29689de65eb8e15e
+sha256:ea862b510fe069163e8d3c26fbedb273
 {
   "stdout": "app.exe"
 }

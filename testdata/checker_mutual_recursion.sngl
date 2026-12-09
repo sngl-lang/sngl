@@ -24,6 +24,6 @@ func testMutualOdd(t Test, c main) {
     t.assert(c.o == false)
 }
 
-window {
+app {
     main
 }

@@ -42,7 +42,7 @@ func TestLibraryTypeSurvivesASecondLoad(t *testing.T) {
 	for _, name := range []string{"duration", "datetime", "Style"} {
 		a := checkedType(t, src, name)
 		b := checkedType(t, src, name)
-		if a.Decl == b.Decl {
+		if a.Decl.Raw == b.Decl.Raw {
 			t.Fatalf("%s: two checks shared one declaration, so this asserts nothing", name)
 		}
 		if !a.Equal(b) {

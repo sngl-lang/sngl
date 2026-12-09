@@ -11,7 +11,7 @@ stdout 'ok +1 tests, 0 failures'
 import test "sngl:test"
 import ui "sngl:ui"
 
-component app root {
+component app ui.surface {
     var name = ""
     var sent list[string] = []
     var keys = 0
@@ -24,8 +24,6 @@ component app root {
     }
 }
 
-app()
-
 func testSendingClearsTheField(t test.Test, c app) {
     c.main.key(ui.KeyPress{key="h", editing=true}, func() {})
     c.main.key(ui.KeyPress{key="i", editing=true}, func() {})
@@ -36,7 +34,7 @@ func testSendingClearsTheField(t test.Test, c app) {
     t.assert(c.name == "b")
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:6423a056fee29c116a027f313d78ab35
+sha256:798aa4e4136831daec0a4e882ea44c6b
 {
   "results": [
     {

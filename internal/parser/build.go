@@ -377,7 +377,7 @@ func (b *builder) placeComments(stmts []ast.Stmt, ci *int, endLine int) []ast.St
 //
 // A comment after the *last* mark is deliberately not taken. That is where a
 // declaration's own trailing comment sits too, and the formatter already holds
-// it for the reason `#[options] // ERROR(check) ...` exists: the directive
+// it for the reason `#[go.async] // ERROR(check) ...` exists: the directive
 // names the line the diagnostic lands on.
 func (b *builder) placeAttrComments(s ast.Stmt, ci *int) {
 	a, ok := s.(ast.Attributed)
@@ -937,7 +937,14 @@ func (b *builder) buildConstDecl(it nodeIter) ast.Stmt {
 			f.Const = true
 			return f
 		case ComponentDecl:
-			c := b.buildComponentDecl(it.enter())
+			s := b.buildComponentDecl(it.enter())
+			c, ok := s.(*ast.ComponentDecl)
+			if !ok {
+				// `const component var/const …`: the context form already says
+				// whether it is compile-time; a `const` prefix on top is noise.
+				b.errorf(ast.Pos(pos), "a context is declared `component var` or `component const`, without a leading const")
+				return s
+			}
 			c.Const = true
 			return c
 		}
@@ -1552,9 +1559,17 @@ func (b *builder) unnamedParam(it *nodeIter, p ast.Param) ast.Param {
 
 // --- Components ---
 
-func (b *builder) buildComponentDecl(it nodeIter) *ast.ComponentDecl {
-	// ComponentDecl = kw_component ident [ dot ident ] [ TypeParamList ] [ TargetIndex ] [ lparen [ ParamList ] rparen ] [ Type ] StmtBlock .
+// buildComponentDecl builds the `component` declaration, which is either an
+// ordinary component or -- when kw_var/kw_const follows the keyword -- a
+// context declaration (`component var name [Type] = default`). The two share
+// the kw_component prefix in the grammar and branch on the next token here.
+func (b *builder) buildComponentDecl(it nodeIter) ast.Stmt {
+	// ComponentDecl = kw_component ( ( kw_var | kw_const ) ident [ Type ] assign Expr
+	//                              | ident [ dot ident ] [ NameBracket ] [ lparen [ ParamList ] rparen ] [ Type ] [ StmtBlock ] ) .
 	pos := b.posFromToken(it.shift()) // kw_component
+	if !it.done() && !it.isNonTerminal() && (it.tokenType() == KW_VAR || it.tokenType() == KW_CONST) {
+		return b.buildContextDecl(&it, pos)
+	}
 	c := &ast.ComponentDecl{Pos: pos}
 	c.Name = it.shift().Literal // ident
 	// Optional .ident for qualified component decls (e.g. component sngl.vbox).
@@ -1585,6 +1600,32 @@ func (b *builder) buildComponentDecl(it nodeIter) *ast.ComponentDecl {
 		c.Body = b.buildStmtBlock(it.enter())
 	}
 	return c
+}
+
+// buildContextDecl builds `component var|const name [Type] = default`. it is
+// positioned at the kw_var/kw_const token; pos is the kw_component position.
+func (b *builder) buildContextDecl(it *nodeIter, pos ast.Pos) *ast.ContextDecl {
+	d := &ast.ContextDecl{Pos: pos}
+	d.Const = it.tokenType() == KW_CONST
+	it.shift() // kw_var | kw_const
+	if !it.done() && !it.isNonTerminal() && it.tokenType() == IDENT {
+		nameTok := it.shift()
+		d.Name = nameTok.Literal
+		d.NamePos = b.posFromToken(nameTok)
+	}
+	if !it.done() && it.isNonTerminal() && it.symbol() == Type {
+		d.Type = b.buildType(it.enter())
+	}
+	for !it.done() {
+		if !it.isNonTerminal() && it.tokenType() == ASSIGN {
+			it.skip() // assign
+		} else if it.isNonTerminal() {
+			d.Default = b.buildExpr(it.enter())
+		} else {
+			it.skip()
+		}
+	}
+	return d
 }
 
 // claimInlineComment takes the comment written after code on line, if there is
@@ -1844,7 +1885,7 @@ func (b *builder) buildVisualOrStmt(it nodeIter) ast.Stmt {
 	return vn
 }
 
-// splitTypeArgs reads a node's name off a bracket after it, `context[V]`: a
+// splitTypeArgs reads a node's name off a bracket after it, a bracket after a name: a
 // node names its component, so a bracket there can only be the component's
 // type arguments. Anything else is handed back whole.
 func splitTypeArgs(e ast.Expr) (ast.Expr, []ast.Expr) {

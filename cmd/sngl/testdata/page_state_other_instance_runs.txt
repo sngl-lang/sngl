@@ -14,13 +14,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
@@ -74,7 +74,7 @@ sha256:db75dacc4a631168c1dc87d2a7326604
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:ff1a0d20b6117f33a355c5b922ab14c3
+sha256:8ea2703037c98739ab96a4527e56eb6d
 {
   "results": [
     {
@@ -94,7 +94,7 @@ sha256:637ebd65d734d5d5c77ef490fef26a1e
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:9158ab746c0f2df376776371051a027f
+sha256:fb3f9b878b6eb63aa24c8c6eadcda0e0
 {
   "results": [
     {

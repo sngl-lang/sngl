@@ -25,7 +25,7 @@ func init() {
 // descriptor of the type, which reads and writes the program's own Go types
 // by reflection, and the async.Result built from what it handed back.
 func (gc *GoIRContext) codecCall(n *ir.Call) (string, bool) {
-	if !codegen.IsCodecCall(n) {
+	if !codegen.IsCodecCall(gc.Ctx.Pkg, n) {
 		return "", false
 	}
 	t, format, _ := ir.CodecCall(n)
@@ -41,7 +41,7 @@ func (gc *GoIRContext) codecCall(n *ir.Call) (string, bool) {
 	}
 	rt := typeToGo(n.Type, gc.site())
 	str := ir.TypString
-	switch n.Func.Intrinsic {
+	switch n.Func.In(gc.Ctx.Pkg).Intrinsic {
 	case ir.JSONEncodeIntrinsic:
 		gc.RequireImport(jsonRuntime)
 		return fmt.Sprintf("sngljson.Encode[%s](%s, %s)", typeToGo(t, gc.site()), arg("value"), goCodec(ir.PlanCodec(t, format))), true
@@ -49,13 +49,13 @@ func (gc *GoIRContext) codecCall(n *ir.Call) (string, bool) {
 		gc.RequireImport(jsonRuntime)
 		var b strings.Builder
 		fmt.Fprintf(&b, "func() %s { __snglV, __snglMsg := sngljson.Decode[%s](%s, %s); ", rt, typeToGo(t, gc.site()), arg("text"), goCodec(ir.PlanCodec(t, format)))
-		fmt.Fprintf(&b, "if __snglMsg != \"\" { return %s }; ", gc.EvalExpr(codegen.ResultFailed(n.Type, "decode", codegen.HostValue("__snglMsg", str))))
+		fmt.Fprintf(&b, "if __snglMsg != \"\" { return %s }; ", gc.EvalExpr(codegen.ResultFailed(gc.Ctx.Pkg, n.Type, "decode", codegen.HostValue("__snglMsg", str))))
 		fmt.Fprintf(&b, "return %s }()", gc.EvalExpr(codegen.ResultOK(n.Type, codegen.HostValue("__snglV", t))))
 		return b.String(), true
 	}
 	gc.RequireImport(httpRuntime)
 	method := `"GET"`
-	if n.Func.Intrinsic == ir.HTTPSendIntrinsic {
+	if n.Func.In(gc.Ctx.Pkg).Intrinsic == ir.HTTPSendIntrinsic {
 		method = arg("method")
 	}
 	url := arg("url")
@@ -78,7 +78,7 @@ func (gc *GoIRContext) codecCall(n *ir.Call) (string, bool) {
 		body = "nil"
 	}
 	ctx := "context.Background()"
-	if id := codegen.LifetimeID(n); id != nil {
+	if id := codegen.LifetimeID(gc.Ctx.Pkg, n); id != nil {
 		gc.RequireImport(asyncRuntime)
 		ctx = "snglasync.Context(" + gc.EvalExpr(id) + ")"
 	} else {
@@ -86,16 +86,16 @@ func (gc *GoIRContext) codecCall(n *ir.Call) (string, bool) {
 	}
 	// A test's answer, where one is set, answers in the network's place.
 	answer := ""
-	if hook, req := codegen.HTTPHook(n, codegen.HostValue("__snglURL", str)); hook != nil {
+	if hook, req := codegen.HTTPHook(gc.Ctx.Pkg, n, codegen.HostValue("__snglURL", str)); hook != nil {
 		got := codegen.HostValue("(*__snglA)", ir.MemberPayload(n.Type, "ok"))
 		none := codegen.HostValue(strconv.Quote(codegen.NoAnswer)+" + __snglURL", str)
 		// A lifetime already ended answers `cancelled`, as the network does.
 		ended := ""
-		if id := codegen.LifetimeID(n); id != nil {
-			ended = fmt.Sprintf("if snglasync.Ended(%s) { return %s }; ", gc.EvalExpr(id), gc.EvalExpr(codegen.ResultFailed(n.Type, "cancelled", codegen.HostValue(`"cancelled"`, str))))
+		if id := codegen.LifetimeID(gc.Ctx.Pkg, n); id != nil {
+			ended = fmt.Sprintf("if snglasync.Ended(%s) { return %s }; ", gc.EvalExpr(id), gc.EvalExpr(codegen.ResultFailed(gc.Ctx.Pkg, n.Type, "cancelled", codegen.HostValue(`"cancelled"`, str))))
 		}
 		answer = fmt.Sprintf("__snglURL := %s; if __snglH := %s; __snglH != nil { %s__snglA := (*__snglH)(%s); if __snglA == nil { return %s }; return %s }; ",
-			url, gc.EvalExpr(hook), ended, gc.EvalExpr(req), gc.EvalExpr(codegen.ResultFailed(n.Type, "transport", none)), gc.EvalExpr(codegen.ResultOK(n.Type, got)))
+			url, gc.EvalExpr(hook), ended, gc.EvalExpr(req), gc.EvalExpr(codegen.ResultFailed(gc.Ctx.Pkg, n.Type, "transport", none)), gc.EvalExpr(codegen.ResultOK(n.Type, got)))
 		url = "__snglURL"
 	}
 	st, ht, bt := codegen.ResponseFieldTypes(n.Type)
@@ -103,8 +103,8 @@ func (gc *GoIRContext) codecCall(n *ir.Call) (string, bool) {
 	var b strings.Builder
 	fmt.Fprintf(&b, "func() %s { %s%s__snglR, __snglF := snglhttp.Send(%s, %s, %s, %s, %s); ", rt, keep, answer, ctx, method, url, headers, body)
 	fmt.Fprintf(&b, "if __snglF != nil { if __snglF.Cancelled { return %s }; if __snglF.Timeout { return %s }; return %s }; ",
-		gc.EvalExpr(codegen.ResultFailed(n.Type, "cancelled", msg)), gc.EvalExpr(codegen.ResultFailed(n.Type, "timeout", msg)), gc.EvalExpr(codegen.ResultFailed(n.Type, "transport", msg)))
-	resp := codegen.CodecResponse(n.Type, codegen.HostValue("__snglR.Status", st), codegen.HostValue("__snglR.Headers", ht), codegen.HostValue("__snglR.Body", bt))
+		gc.EvalExpr(codegen.ResultFailed(gc.Ctx.Pkg, n.Type, "cancelled", msg)), gc.EvalExpr(codegen.ResultFailed(gc.Ctx.Pkg, n.Type, "timeout", msg)), gc.EvalExpr(codegen.ResultFailed(gc.Ctx.Pkg, n.Type, "transport", msg)))
+	resp := codegen.CodecResponse(gc.Ctx.Pkg, n.Type, codegen.HostValue("__snglR.Status", st), codegen.HostValue("__snglR.Headers", ht), codegen.HostValue("__snglR.Body", bt))
 	fmt.Fprintf(&b, "return %s }()", gc.EvalExpr(codegen.ResultOK(n.Type, resp)))
 	return b.String(), true
 }

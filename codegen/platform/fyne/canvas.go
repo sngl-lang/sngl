@@ -98,7 +98,7 @@ func (t *fyneTranslator) translateCanvasRedraw(rs *ir.CanvasRedrawStmt) []ir.Stm
 	if m == nil {
 		return nil
 	}
-	if isImageDrawing(m.Node) {
+	if isImageDrawing(t.gc.Ctx.Pkg, m.Node) {
 		return t.paintImageDrawing(m)
 	}
 	// A Raster redraws by asking: Refresh re-runs the generator, at whatever
@@ -112,7 +112,7 @@ func (t *fyneTranslator) translateCanvasRedraw(rs *ir.CanvasRedrawStmt) []ir.Stm
 	drawCall := &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: t.recvIdent(),
-		Func:     &ir.Func{Name: m.DrawName},
+		Func:     ir.RefTo(&ir.Func{Name: m.DrawName}),
 		Args:     []ir.CallArg{{Value: dcField}},
 	}
 	return []ir.Stmt{
@@ -159,7 +159,7 @@ func newCanvasContextCall(w, h int) *ir.Call {
 	return &ir.Call{
 		Type:     canvasCtxType(),
 		Receiver: &ir.Ident{Name: snglCanvasAlias},
-		Func:     &ir.Func{Foreign: ir.Foreign{Path: snglCanvasImportPath, Name: snglCanvasAlias + ".New"}},
+		Func:     ir.RefTo(&ir.Func{Foreign: ir.Foreign{Path: snglCanvasImportPath, Name: snglCanvasAlias + ".New"}}),
 		Args: []ir.CallArg{
 			{Value: &ir.Literal{Type: ir.TypInt, Value: fmt.Sprint(w)}},
 			{Value: &ir.Literal{Type: ir.TypInt, Value: fmt.Sprint(h)}},
@@ -214,13 +214,13 @@ func (t *fyneTranslator) emitCanvasCreate(id string) []ir.Stmt {
 	drawCall := &ir.Call{
 		Type:     ir.TypVoid,
 		Receiver: t.recvIdent(),
-		Func:     &ir.Func{Name: m.DrawName},
+		Func:     ir.RefTo(&ir.Func{Name: m.DrawName}),
 		Args:     []ir.CallArg{{Value: dcField}},
 	}
 	newImg := &ir.Call{
 		Type:     ir.NativeGoPointerOf("canvas.Image"),
 		Receiver: &ir.Ident{Name: "canvas"},
-		Func:     &ir.Func{Foreign: ir.Foreign{Path: "fyne.io/fyne/v2/canvas", Name: "canvas.NewImageFromImage"}},
+		Func:     ir.RefTo(&ir.Func{Foreign: ir.Foreign{Path: "fyne.io/fyne/v2/canvas", Name: "canvas.NewImageFromImage"}}),
 		Args:     []ir.CallArg{{Value: methodCall(dcField, "Result", nil, goImage())}},
 	}
 	out := []ir.Stmt{
@@ -258,12 +258,12 @@ func (t *fyneTranslator) rasterExpr(m *canvasMeta, w, h int) ir.Expr {
 	ph := &ir.Param{Name: "ph", Type: ir.TypInt}
 	ctxType := ir.NativeGoPointerOf(snglCanvasAlias + ".Context")
 	ctx := &ir.Var{Name: "ctx", Type: ctxType, Synthesized: true}
-	ctxRef := func() ir.Expr { return &ir.Ident{Name: ctx.Name, Type: ctxType, Sym: ctx} }
+	ctxRef := func() ir.Expr { return &ir.Ident{Name: ctx.Name, Type: ctxType, Sym: ir.SymRef(ctx)} }
 	recv := t.gc.RecvRef()
 	surface := &ir.Select{Operand: recv, Field: canvasSurfaceField(m.ID), Type: ir.NativeGoNamed(snglCanvasAlias + ".Surface")}
 	begin := methodCall(surface, "Begin", []ir.Expr{
-		&ir.Ident{Name: pw.Name, Type: ir.TypInt, Sym: pw},
-		&ir.Ident{Name: ph.Name, Type: ir.TypInt, Sym: ph},
+		&ir.Ident{Name: pw.Name, Type: ir.TypInt, Sym: ir.SymRef(pw)},
+		&ir.Ident{Name: ph.Name, Type: ir.TypInt, Sym: ir.SymRef(ph)},
 		&ir.Literal{Type: ir.TypInt, Value: fmt.Sprint(w)},
 		&ir.Literal{Type: ir.TypInt, Value: fmt.Sprint(h)},
 		&ir.Literal{Type: ir.TypString, Value: m.Scaling},
@@ -302,7 +302,7 @@ func (t *fyneTranslator) attachCanvasClick(id, event string, handler ir.Expr) []
 		}
 	}
 	if t.invokerSink != nil && !strings.HasPrefix(id, "__n") {
-		for _, e := range codegen.TriggerEventNames(handler, event) {
+		for _, e := range codegen.TriggerEventNames(t.gc.Ctx.Pkg, handler, event) {
 			t.invokerSink(fyneEventInvoker{IDLabel: id, SnglEvent: e, Field: "OnTapped", Target: tap})
 		}
 	}
@@ -326,7 +326,7 @@ func newFyneSizeCall(w, h int) *ir.Call {
 	return &ir.Call{
 		Type:     ir.NativeGoNamed("fyne.Size"),
 		Receiver: &ir.Ident{Name: "fyne"},
-		Func:     &ir.Func{Foreign: ir.Foreign{Path: "fyne.io/fyne/v2", Name: "fyne.NewSize"}},
+		Func:     ir.RefTo(&ir.Func{Foreign: ir.Foreign{Path: "fyne.io/fyne/v2", Name: "fyne.NewSize"}}),
 		Args: []ir.CallArg{
 			{Value: &ir.Literal{Type: ir.TypInt, Value: fmt.Sprint(w)}},
 			{Value: &ir.Literal{Type: ir.TypInt, Value: fmt.Sprint(h)}},
@@ -341,10 +341,10 @@ func newFyneSizeCall(w, h int) *ir.Call {
 // The method is this platform's, not a declaration the IR carries: three
 // places invoke a drawing, so the statements are wrapped once here and called
 // by name.
-func emitIRCanvasDraw(b *strings.Builder, cv *codegen.Canvas, gc *golang.GoIRContext, byNode map[*ir.NodeInst]*canvasMeta, specs map[string]*fyneSpec, importSink func(string), failSink func(error)) {
+func emitIRCanvasDraw(pkg *ir.Package, b *strings.Builder, cv *codegen.Canvas, gc *golang.GoIRContext, byNode map[*ir.NodeInst]*canvasMeta, specs map[string]*fyneSpec, importSink func(string), failSink func(error)) {
 	tr := newFyneTranslator(gc, specs, func(string, string) {}, importSink, failSink)
 	tr.canvasByNode = byNode
-	body := codegen.WalkLowered(context.Background(), cv.Draw, tr)
+	body := codegen.WalkLowered(pkg, context.Background(), cv.Draw, tr)
 	synthesized := &ir.Func{
 		Name:    cv.Name,
 		Lowered: ir.FuncLowering{HostReceiver: "Model"},
@@ -380,7 +380,7 @@ func callingClosure(f ir.Expr) *ir.Lambda {
 func (t *fyneTranslator) canvasFieldRef(m *canvasMeta) ir.Expr {
 	goType := "*canvas.Image"
 	switch {
-	case isImageDrawing(m.Node):
+	case isImageDrawing(t.gc.Ctx.Pkg, m.Node):
 		goType = "*fynelayout.ImageSource"
 	case m.Scaling != "" && m.Scaling != canvasutil.ScaleCenter:
 		goType = "*canvas.Raster"

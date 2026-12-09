@@ -10,16 +10,16 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
@@ -36,7 +36,7 @@ func shout(name string) string {
 }
 
 // What a chip says after its label.
-context #suffix("!")
+component var suffix = "!"
 
 // Composed on its own on android, since the provider around it hands it a
 // value of the context.
@@ -74,7 +74,7 @@ sha256:3ab69583aaa9768aae70a41390033f26
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:836763d74fbd7424d70283a7d0ec338c
+sha256:ef22dbc9f4d157500660754e02d769ab
 {
   "results": [
     {
@@ -94,7 +94,7 @@ sha256:2c2bca6dccaf8af5ae58171a7861955f
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:f23015301aeb8a048f6d6319a8368fcb
+sha256:cdec3b538a38b937af14dcc24e1bf271
 {
   "results": [
     {

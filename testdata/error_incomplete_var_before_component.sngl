@@ -9,6 +9,6 @@ component main node { // ERROR(parse) "unexpected \"component\", expected"
     text(value="hi")
 }
 
-window {
+app {
     main
 }

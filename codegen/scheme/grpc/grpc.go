@@ -124,7 +124,7 @@ func (w *writer) write() (string, error) {
 	w.line("")
 	w.line("// Where the service is, `host:port` or `https://host`: provide it around")
 	w.line("// the subtree, or the test, that calls it.")
-	w.line(`context #server("")`)
+	w.line(`component var server = ""`)
 	w.line("")
 	w.line("// The FileDescriptorSet declaring the service, as base64: what a target")
 	w.line("// running protoc's own generation is handed.")

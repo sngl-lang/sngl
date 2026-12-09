@@ -128,10 +128,10 @@ type HandlerConnector interface {
 // each known shape to t. Returns the concatenated emissions in source
 // order. ctx is passed through to every translator method; if the
 // caller has no context, pass context.Background().
-func WalkLowered(ctx context.Context, stmts []ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
+func WalkLowered(pkg *ir.Package, ctx context.Context, stmts []ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 	var out []ir.Stmt
 	for _, s := range stmts {
-		out = append(out, walkOne(ctx, s, t)...)
+		out = append(out, walkOne(pkg, ctx, s, t)...)
 	}
 	return out
 }
@@ -144,11 +144,11 @@ func childProtocol(t IntrinsicTranslator) ChildProtocol {
 	return cp
 }
 
-func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
+func walkOne(pkg *ir.Package, ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 	switch n := s.(type) {
 	case *ir.LocalVar:
 		if call, ok := n.Init.(*ir.Call); ok {
-			if isLowerIntrinsic(call, "CreateNode") {
+			if isLowerIntrinsic(pkg, call, "CreateNode") {
 				if ns, ok := t.(NodeSites); ok {
 					ns.NodeSite(n.Name, n.NodeAST)
 				}
@@ -162,10 +162,10 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 				}
 				return t.OnCreateNode(ctx, n.Name, tag)
 			}
-			if isLowerIntrinsic(call, "CreateComponent") {
-				return t.OnCreateComponent(ctx, n.Name, walkComponentProps(ctx, call, t))
+			if isLowerIntrinsic(pkg, call, "CreateComponent") {
+				return t.OnCreateComponent(ctx, n.Name, walkComponentProps(pkg, ctx, call, t))
 			}
-			if isLowerIntrinsic(call, ir.NodeOpComponentRoot) && len(call.Args) >= 1 && len(call.Args) <= 2 {
+			if isLowerIntrinsic(pkg, call, ir.NodeOpComponentRoot) && len(call.Args) >= 1 && len(call.Args) <= 2 {
 				var key ir.Expr
 				if len(call.Args) == 2 {
 					key = call.Args[1].Value
@@ -173,7 +173,7 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 				return t.OnComponentRoot(ctx, n.Name, call.Args[0].Value, key)
 			}
 		}
-		if v, changed := walkExprLambdas(ctx, n.Init, t); changed {
+		if v, changed := walkExprLambdas(pkg, ctx, n.Init, t); changed {
 			cp := *n
 			cp.Init = v
 			return []ir.Stmt{&cp}
@@ -181,19 +181,19 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 	case *ir.CallStmt:
 		if n.Call != nil {
 			switch {
-			case isLowerIntrinsic(n.Call, "AppendChild"):
+			case isLowerIntrinsic(pkg, n.Call, "AppendChild"):
 				if len(n.Call.Args) == 3 {
 					return childProtocol(t).OnAppendThrough(ctx, n.Call.Args[0].Value, n.Call.Args[1].Value, n.Call.Args[2].Value)
 				}
 				return t.OnAppendChild(ctx, n.Call.Args[0].Value, n.Call.Args[1].Value)
-			case isLowerIntrinsic(n.Call, "RemoveChild"):
+			case isLowerIntrinsic(pkg, n.Call, "RemoveChild"):
 				if len(n.Call.Args) == 3 {
 					return childProtocol(t).OnRemoveThrough(ctx, n.Call.Args[0].Value, n.Call.Args[1].Value, n.Call.Args[2].Value)
 				}
 				return t.OnRemoveChild(ctx, n.Call.Args[0].Value, n.Call.Args[1].Value)
-			case isLowerIntrinsic(n.Call, "AttachHandler"):
+			case isLowerIntrinsic(pkg, n.Call, "AttachHandler"):
 				evt, _ := extractStringLit(n.Call.Args[1].Value)
-				handler := walkHandlerBody(ctx, n.Call.Args[2].Value, t)
+				handler := walkHandlerBody(pkg, ctx, n.Call.Args[2].Value, t)
 				if len(n.Call.Args) == 4 {
 					hc, ok := t.(HandlerConnector)
 					if !ok {
@@ -202,16 +202,16 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 					return hc.OnConnectThrough(ctx, n.Call.Args[0].Value, evt, handler, n.Call.Args[3].Value)
 				}
 				return t.OnAttachHandler(ctx, n.Call.Args[0].Value, evt, handler)
-			case isLowerIntrinsic(n.Call, ir.NodeOpDetachHandler) && len(n.Call.Args) == 3:
+			case isLowerIntrinsic(pkg, n.Call, ir.NodeOpDetachHandler) && len(n.Call.Args) == 3:
 				evt, _ := extractStringLit(n.Call.Args[1].Value)
 				return t.OnDetachHandler(ctx, n.Call.Args[0].Value, evt, n.Call.Args[2].Value)
-			case isLowerIntrinsic(n.Call, ir.NodeOpUpdateComponent) && len(n.Call.Args) == 3:
+			case isLowerIntrinsic(pkg, n.Call, ir.NodeOpUpdateComponent) && len(n.Call.Args) == 3:
 				prop, _ := extractStringLit(n.Call.Args[1].Value)
 				return t.OnUpdateComponent(ctx, n.Call.Args[0].Value, prop,
-					walkHandlerBody(ctx, n.Call.Args[2].Value, t))
-			case isLowerIntrinsic(n.Call, ir.NodeOpDestroyComponent) && len(n.Call.Args) == 1:
+					walkHandlerBody(pkg, ctx, n.Call.Args[2].Value, t))
+			case isLowerIntrinsic(pkg, n.Call, ir.NodeOpDestroyComponent) && len(n.Call.Args) == 1:
 				return t.OnDestroyComponent(ctx, n.Call.Args[0].Value)
-			case isLowerIntrinsic(n.Call, ir.NodeOpInsertBefore) && len(n.Call.Args) == 3:
+			case isLowerIntrinsic(pkg, n.Call, ir.NodeOpInsertBefore) && len(n.Call.Args) == 3:
 				// Only a platform that declared the capability can be reached
 				// by this op, so a translator without the interface here is a
 				// capability declared and not implemented rather than an
@@ -227,9 +227,9 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 			// returns nothing, so the lowering emits the call rather than an
 			// assignment back to the slot; the Assign arm below still answers
 			// the older shape.
-			if n.Call.Func != nil && n.Call.Func.Intrinsic == "list.push" && len(n.Call.Args) == 2 {
+			if n.Call.Func.In(pkg) != nil && n.Call.Func.In(pkg).Intrinsic == "list.push" && len(n.Call.Args) == 2 {
 				if id, ok := n.Call.Args[0].Value.(*ir.Ident); ok && id.Synthesized {
-					if v := resolveSlotVar(id); v != nil {
+					if v := resolveSlotVar(pkg, id); v != nil {
 						return t.OnSlotAppend(ctx, v, n.Call.Args[1].Value)
 					}
 				}
@@ -241,8 +241,8 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 			// nothing, so an element ref written inside one kept the name the
 			// program gave it rather than the variable the page emitted, and
 			// the page threw on a name nothing declared.
-			call, changed := walkCallLambdas(ctx, n.Call, t)
-			if caught, moved := walkCatchingHandler(ctx, call, t); moved {
+			call, changed := walkCallLambdas(pkg, ctx, n.Call, t)
+			if caught, moved := walkCatchingHandler(pkg, ctx, call, t); moved {
 				call, changed = caught, true
 			}
 			if changed {
@@ -254,15 +254,15 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 	case *ir.Assign:
 		if id, ok := n.Target.(*ir.Ident); ok && id.Synthesized {
 			if ll, ok := n.Value.(*ir.ListLit); ok && len(ll.Elems) == 0 {
-				if v := resolveSlotVar(id); v != nil {
+				if v := resolveSlotVar(pkg, id); v != nil {
 					return t.OnSlotReset(ctx, v)
 				}
 			}
 			// The older append shape, `__slotN = list.push(__slotN, x)`. Both
 			// reach OnSlotAppend: which one a build emits depends on whether
 			// its `push` returns the list or nothing.
-			if call, ok := n.Value.(*ir.Call); ok && call.Func != nil && call.Func.Intrinsic == "list.push" && len(call.Args) == 2 {
-				if v := resolveSlotVar(id); v != nil {
+			if call, ok := n.Value.(*ir.Call); ok && call.Func.In(pkg) != nil && call.Func.In(pkg).Intrinsic == "list.push" && len(call.Args) == 2 {
+				if v := resolveSlotVar(pkg, id); v != nil {
 					return t.OnSlotAppend(ctx, v, call.Args[1].Value)
 				}
 			}
@@ -274,14 +274,14 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 		}
 		// `handle = setInterval(func() { … })` is a callback held by an
 		// assignment, which is the shape this class of walk keeps missing.
-		if v, changed := walkExprLambdas(ctx, n.Value, t); changed {
+		if v, changed := walkExprLambdas(pkg, ctx, n.Value, t); changed {
 			cp := *n
 			cp.Value = v
 			return []ir.Stmt{&cp}
 		}
 	case *ir.Return:
 		// `return func() { … }` hands the callback to whoever called.
-		if v, changed := walkExprLambdas(ctx, n.Value, t); changed {
+		if v, changed := walkExprLambdas(pkg, ctx, n.Value, t); changed {
 			cp := *n
 			cp.Value = v
 			return []ir.Stmt{&cp}
@@ -290,11 +290,11 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 		// The iterable may hold callbacks: a data slot's list is records
 		// whose event fields are the call site's handlers.
 		iter := n.Iter
-		if v, changed := walkExprLambdas(ctx, iter, t); changed {
+		if v, changed := walkExprLambdas(pkg, ctx, iter, t); changed {
 			iter = v
 		}
 		iterExpr := t.OnIter(ctx, iter)
-		body := WalkLowered(ctx, n.Body, t)
+		body := WalkLowered(pkg, ctx, n.Body, t)
 		cp := *n
 		cp.Iter = iterExpr
 		cp.Body = body
@@ -302,29 +302,29 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 	case *ir.ErrorBoundary:
 		// A raise reaches its handler through Call.ResolvedHandler, so once its
 		// children are flat statements the boundary itself holds nothing.
-		return WalkLowered(ctx, n.Children, t)
+		return WalkLowered(pkg, ctx, n.Children, t)
 	case *ir.If:
 		cp := *n
 		cond := n.Cond
 		// `menu.length() > 0` over a data slot counts records the call site
 		// built, each holding its handlers.
-		if v, changed := walkExprLambdas(ctx, cond, t); changed {
+		if v, changed := walkExprLambdas(pkg, ctx, cond, t); changed {
 			cond = v
 		}
 		cp.Cond = t.OnCond(ctx, cond)
-		cp.Body = WalkLowered(ctx, n.Body, t)
+		cp.Body = WalkLowered(pkg, ctx, n.Body, t)
 		if len(n.Else) > 0 {
-			cp.Else = WalkLowered(ctx, n.Else, t)
+			cp.Else = WalkLowered(pkg, ctx, n.Else, t)
 		}
 		if len(n.Finally) > 0 {
-			cp.Finally = WalkLowered(ctx, n.Finally, t)
+			cp.Finally = WalkLowered(pkg, ctx, n.Finally, t)
 		}
 		// A catch block renders its handler in place, so the handler's widget
 		// writes are this body's and need the same translation.
 		if n.Catch != nil && n.Catch.Func != nil {
 			h := *n.Catch
 			fn := *n.Catch.Func
-			fn.Block = WalkLowered(ctx, n.Catch.Func.Block, t)
+			fn.Block = WalkLowered(pkg, ctx, n.Catch.Func.Block, t)
 			h.Func = &fn
 			cp.Catch = &h
 		}
@@ -337,7 +337,7 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 		cp.Arms = make([]*ir.MatchArm, len(n.Arms))
 		for i, arm := range n.Arms {
 			a := *arm
-			a.Body = WalkLowered(ctx, arm.Body, t)
+			a.Body = WalkLowered(pkg, ctx, arm.Body, t)
 			cp.Arms[i] = &a
 		}
 		return []ir.Stmt{&cp}
@@ -349,7 +349,7 @@ func walkOne(ctx context.Context, s ir.Stmt, t IntrinsicTranslator) []ir.Stmt {
 // site -- the call's own @error, or the boundary's or window's it resolved to.
 // A boundary's or window's handler is also emitted where it is declared, so
 // the walk rewrites a copy.
-func walkCatchingHandler(ctx context.Context, call *ir.Call, t IntrinsicTranslator) (*ir.Call, bool) {
+func walkCatchingHandler(pkg *ir.Package, ctx context.Context, call *ir.Call, t IntrinsicTranslator) (*ir.Call, bool) {
 	if call == nil {
 		return call, false
 	}
@@ -358,7 +358,7 @@ func walkCatchingHandler(ctx context.Context, call *ir.Call, t IntrinsicTranslat
 		return call, false
 	}
 	fn := *h.Func
-	fn.Block = WalkLowered(ctx, h.Func.Block, t)
+	fn.Block = WalkLowered(pkg, ctx, h.Func.Block, t)
 	walked := *h
 	walked.Func = &fn
 	cp := *call
@@ -375,21 +375,21 @@ func walkCatchingHandler(ctx context.Context, call *ir.Call, t IntrinsicTranslat
 // and whether anything moved. Copied rather than rewritten in place for the
 // reason walkComponentProps gives: walking one body twice nests the
 // translation inside itself.
-func walkCallLambdas(ctx context.Context, call *ir.Call, t IntrinsicTranslator) (*ir.Call, bool) {
+func walkCallLambdas(pkg *ir.Package, ctx context.Context, call *ir.Call, t IntrinsicTranslator) (*ir.Call, bool) {
 	if call == nil {
 		return call, false
 	}
 	changed := false
 	args := append([]ir.CallArg(nil), call.Args...)
 	for i := range args {
-		if v, moved := walkExprLambdas(ctx, args[i].Value, t); moved {
+		if v, moved := walkExprLambdas(pkg, ctx, args[i].Value, t); moved {
 			args[i].Value = v
 			changed = true
 		}
 	}
 	// A lambda called where it is written, `func(b int) { … }(x)`, is how a
 	// handler runs where an event is fired from inside a value.
-	callee, movedCallee := walkExprLambdas(ctx, call.Callee, t)
+	callee, movedCallee := walkExprLambdas(pkg, ctx, call.Callee, t)
 	if !changed && !movedCallee {
 		return call, false
 	}
@@ -404,14 +404,14 @@ func walkCallLambdas(ctx context.Context, call *ir.Call, t IntrinsicTranslator) 
 // walkExprLambdas walks the body of a lambda an expression *is*, or of any
 // callback a call inside it hands over. It stops at the outermost lambda,
 // because WalkLowered on its block reaches whatever is nested below.
-func walkExprLambdas(ctx context.Context, e ir.Expr, t IntrinsicTranslator) (ir.Expr, bool) {
+func walkExprLambdas(pkg *ir.Package, ctx context.Context, e ir.Expr, t IntrinsicTranslator) (ir.Expr, bool) {
 	switch x := e.(type) {
 	case *ir.Lambda:
-		if walked := walkHandlerBody(ctx, x, t); walked != e {
+		if walked := walkHandlerBody(pkg, ctx, x, t); walked != e {
 			return walked, true
 		}
 	case *ir.Call:
-		if call, changed := walkCallLambdas(ctx, x, t); changed {
+		if call, changed := walkCallLambdas(pkg, ctx, x, t); changed {
 			return call, true
 		}
 	case *ir.ListLit:
@@ -422,7 +422,7 @@ func walkExprLambdas(ctx context.Context, e ir.Expr, t IntrinsicTranslator) (ir.
 		changed := false
 		elems := append([]ir.Expr(nil), x.Elems...)
 		for i := range elems {
-			if v, moved := walkExprLambdas(ctx, elems[i], t); moved {
+			if v, moved := walkExprLambdas(pkg, ctx, elems[i], t); moved {
 				elems[i] = v
 				changed = true
 			}
@@ -438,7 +438,7 @@ func walkExprLambdas(ctx context.Context, e ir.Expr, t IntrinsicTranslator) (ir.
 		changed := false
 		fields := append([]ir.FieldInit(nil), x.Fields...)
 		for i := range fields {
-			if v, moved := walkExprLambdas(ctx, fields[i].Value, t); moved {
+			if v, moved := walkExprLambdas(pkg, ctx, fields[i].Value, t); moved {
 				fields[i].Value = v
 				changed = true
 			}
@@ -451,14 +451,14 @@ func walkExprLambdas(ctx context.Context, e ir.Expr, t IntrinsicTranslator) (ir.
 	case *ir.Spread:
 		// A data slot's list spreads what an `if` or a `for` among its records
 		// built, each a record holding the call site's handlers.
-		if v, moved := walkExprLambdas(ctx, x.Operand, t); moved {
+		if v, moved := walkExprLambdas(pkg, ctx, x.Operand, t); moved {
 			cp := *x
 			cp.Operand = v
 			return &cp, true
 		}
 	case *ir.Ternary:
-		then, movedThen := walkExprLambdas(ctx, x.Then, t)
-		els, movedElse := walkExprLambdas(ctx, x.Else, t)
+		then, movedThen := walkExprLambdas(pkg, ctx, x.Then, t)
+		els, movedElse := walkExprLambdas(pkg, ctx, x.Else, t)
 		if movedThen || movedElse {
 			cp := *x
 			cp.Then, cp.Else = then, els
@@ -469,7 +469,7 @@ func walkExprLambdas(ctx context.Context, e ir.Expr, t IntrinsicTranslator) (ir.
 		arms := make([]*ir.MatchArm, len(x.Arms))
 		for i, arm := range x.Arms {
 			a := *arm
-			if v, moved := walkExprLambdas(ctx, arm.Value, t); moved {
+			if v, moved := walkExprLambdas(pkg, ctx, arm.Value, t); moved {
 				a.Value, changed = v, true
 			}
 			arms[i] = &a
@@ -480,39 +480,39 @@ func walkExprLambdas(ctx context.Context, e ir.Expr, t IntrinsicTranslator) (ir.
 			return &cp, true
 		}
 	case *ir.Conversion:
-		if v, moved := walkExprLambdas(ctx, x.Operand, t); moved {
+		if v, moved := walkExprLambdas(pkg, ctx, x.Operand, t); moved {
 			cp := *x
 			cp.Operand = v
 			return &cp, true
 		}
 	case *ir.CConvert:
-		if v, moved := walkExprLambdas(ctx, x.Operand, t); moved {
+		if v, moved := walkExprLambdas(pkg, ctx, x.Operand, t); moved {
 			cp := *x
 			cp.Operand = v
 			return &cp, true
 		}
 	case *ir.Binary:
-		left, movedLeft := walkExprLambdas(ctx, x.Left, t)
-		right, movedRight := walkExprLambdas(ctx, x.Right, t)
+		left, movedLeft := walkExprLambdas(pkg, ctx, x.Left, t)
+		right, movedRight := walkExprLambdas(pkg, ctx, x.Right, t)
 		if movedLeft || movedRight {
 			cp := *x
 			cp.Left, cp.Right = left, right
 			return &cp, true
 		}
 	case *ir.Unary:
-		if v, moved := walkExprLambdas(ctx, x.Operand, t); moved {
+		if v, moved := walkExprLambdas(pkg, ctx, x.Operand, t); moved {
 			cp := *x
 			cp.Operand = v
 			return &cp, true
 		}
 	case *ir.Select:
-		if v, moved := walkExprLambdas(ctx, x.Operand, t); moved {
+		if v, moved := walkExprLambdas(pkg, ctx, x.Operand, t); moved {
 			cp := *x
 			cp.Operand = v
 			return &cp, true
 		}
 	case *ir.Index:
-		if v, moved := walkExprLambdas(ctx, x.Operand, t); moved {
+		if v, moved := walkExprLambdas(pkg, ctx, x.Operand, t); moved {
 			cp := *x
 			cp.Operand = v
 			return &cp, true
@@ -521,7 +521,7 @@ func walkExprLambdas(ctx context.Context, e ir.Expr, t IntrinsicTranslator) (ir.
 		changed := false
 		entries := append([]ir.MapEntry(nil), x.Entries...)
 		for i := range entries {
-			if v, moved := walkExprLambdas(ctx, entries[i].Value, t); moved {
+			if v, moved := walkExprLambdas(pkg, ctx, entries[i].Value, t); moved {
 				entries[i].Value = v
 				changed = true
 			}
@@ -540,14 +540,14 @@ func walkExprLambdas(ctx context.Context, e ir.Expr, t IntrinsicTranslator) (ir.
 // when it is not one. A handler attached as a closure -- how one reading a
 // loop variable has to be attached -- sits inside an expression, which the
 // statement walk does not otherwise enter.
-func walkHandlerBody(ctx context.Context, handler ir.Expr, t IntrinsicTranslator) ir.Expr {
+func walkHandlerBody(pkg *ir.Package, ctx context.Context, handler ir.Expr, t IntrinsicTranslator) ir.Expr {
 	lam, ok := handler.(*ir.Lambda)
 	if !ok || lam.Func == nil {
 		return handler
 	}
 	cp := *lam
 	fn := *lam.Func
-	fn.Block = WalkLowered(ctx, lam.Func.Block, t)
+	fn.Block = WalkLowered(pkg, ctx, lam.Func.Block, t)
 	cp.Func = &fn
 	return &cp
 }
@@ -566,7 +566,7 @@ func walkHandlerBody(ctx context.Context, handler ir.Expr, t IntrinsicTranslator
 // The call is copied rather than rewritten in place: it is the same node the
 // reuse branch's UpdateComponent aliases, and walking one body twice would
 // nest the translation inside itself.
-func walkComponentProps(ctx context.Context, call *ir.Call, t IntrinsicTranslator) *ir.Call {
+func walkComponentProps(pkg *ir.Package, ctx context.Context, call *ir.Call, t IntrinsicTranslator) *ir.Call {
 	if call == nil || len(call.Args) < 2 {
 		return call
 	}
@@ -578,7 +578,7 @@ func walkComponentProps(ctx context.Context, call *ir.Call, t IntrinsicTranslato
 	copy(fields, lit.Fields)
 	changed := false
 	for i := range fields {
-		if w := walkHandlerBody(ctx, fields[i].Value, t); w != fields[i].Value {
+		if w := walkHandlerBody(pkg, ctx, fields[i].Value, t); w != fields[i].Value {
 			fields[i].Value = w
 			changed = true
 		}
@@ -608,11 +608,11 @@ func walkComponentProps(ctx context.Context, call *ir.Call, t IntrinsicTranslato
 // of the same shape pushed to in the same loop, and taking it for a slot
 // emitted its reconcile as `m.__inst0_next = append(...)` -- a field of the
 // Model, against a local the same function had just declared.
-func resolveSlotVar(id *ir.Ident) *ir.Var {
+func resolveSlotVar(pkg *ir.Package, id *ir.Ident) *ir.Var {
 	if !ir.IsSlotVarName(id.Name) {
 		return nil
 	}
-	if v, ok := id.Sym.(*ir.Var); ok {
+	if v, ok := id.Sym.In(pkg).(*ir.Var); ok {
 		return v
 	}
 	if id.Synthesized {
@@ -621,8 +621,8 @@ func resolveSlotVar(id *ir.Ident) *ir.Var {
 	return nil
 }
 
-func isLowerIntrinsic(call *ir.Call, name string) bool {
-	return call != nil && call.Func != nil && call.Func.Intrinsic == name
+func isLowerIntrinsic(pkg *ir.Package, call *ir.Call, name string) bool {
+	return call != nil && call.Func.In(pkg) != nil && call.Func.In(pkg).Intrinsic == name
 }
 
 func extractStringLit(e ir.Expr) (string, bool) {

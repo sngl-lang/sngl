@@ -17,7 +17,7 @@ component main node {
     text(value=string(p.zero()))
 }
 
-window {
+app {
     main
 }
 -- geom/geom.sngl --

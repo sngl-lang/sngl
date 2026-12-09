@@ -13,6 +13,6 @@ component card() ui.node {
     }
 }
 
-ui.window {
+ui.app {
     card()
 }

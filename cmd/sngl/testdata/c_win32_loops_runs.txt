@@ -7,7 +7,7 @@
 # makes is null.
 
 env SNGL_UPDATE_SNAPSHOTS=1
-sngl test --platform=win32 --language=c app.sngl
+sngl test --target cwin32 app.sngl
 stdout 'ok +2 tests, 0 failures'
 exists app.sngl.snapshots/dropped.png
 
@@ -15,7 +15,7 @@ exists app.sngl.snapshots/dropped.png
 # platform's #[gen.protocol(contents)] makes, which the component's other
 # top nodes go into in the order written.
 
-sngl test --platform=win32 --language=c top.sngl
+sngl test --target cwin32 top.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # Three controls a copy, an input's value an effect writes: the effect's
@@ -23,27 +23,27 @@ stdout 'ok +1 tests, 0 failures'
 # package var beside the slot's local, and each copy's handler still reads
 # its own.
 
-sngl test --platform=win32 --language=c rows.sngl
+sngl test --target cwin32 rows.sngl
 stdout 'ok +2 tests, 0 failures'
 
 # A method of a nested component the test calls through its instance is
 # handed no receiver: its state is the program's.
 
-sngl test --platform=win32 --language=c nested.sngl
+sngl test --target cwin32 nested.sngl
 stdout 'ok +3 tests, 0 failures'
 
 # A copy's own method, called from its view and from a var's initializer,
 # is a function of the package's handed the record: the var it initializes
 # is set once the record holds what the method reads.
 
-sngl test --platform=win32 --language=c methods.sngl
+sngl test --target cwin32 methods.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # A sngl:seq sequence held or passed is the list of what it counts, which is
 # what C holds an iter[T] as; one a loop walks where it is written is counted
 # and never built.
 
-sngl test --platform=win32 --language=c seq.sngl
+sngl test --target cwin32 seq.sngl
 stdout 'ok +1 tests, 0 failures'
 
 # The same programs in Go, which calls the runtime through the wrappers
@@ -52,20 +52,22 @@ stdout 'ok +1 tests, 0 failures'
 # the one the C run wrote.
 
 env SNGL_UPDATE_SNAPSHOTS=
-sngl test --platform=win32 --language=go app.sngl
+sngl test --platform=win32 app.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go top.sngl
+sngl test --platform=win32 top.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go rows.sngl
+sngl test --platform=win32 rows.sngl
 stdout 'ok +2 tests, 0 failures'
-sngl test --platform=win32 --language=go nested.sngl
+sngl test --platform=win32 nested.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=win32 --language=go seq.sngl
+sngl test --platform=win32 seq.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=win32 --language=go methods.sngl
+sngl test --platform=win32 methods.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
 
@@ -80,7 +82,7 @@ component main ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main()
 }
 
@@ -101,7 +103,16 @@ func testARenderReplacesTheCopies(t test.Test, c main) {
     t.snapshot("dropped")
 }
 
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            main()
+        }
+    }
+}
 -- top.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -119,7 +130,14 @@ func testClickInLoop(t Test, c main) {
     t.assert(c.seen == "ba")
 }
 
+c.main #cwin32 {
+    win32.app {
+        window {}
+    }
+}
 -- rows.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -156,11 +174,20 @@ func testOneCopyAfterTheLoopRendersAgain(t Test, c main) {
     t.assert(c.log == "c=y")
 }
 
-window {
+app {
     main
 }
 
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
+}
 -- nested.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
@@ -210,10 +237,20 @@ func testOneCopyOfALoopInANestedComponent(t Test, c main) {
     t.assert(c.b.hits == 10)
 }
 
-window {
+app {
     main
 }
+
+c.main #cwin32 {
+    win32.app {
+        window {
+            main
+        }
+    }
+}
 -- seq.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import ui "sngl:ui"
 import test "sngl:test"
 import seq "sngl:seq"
@@ -243,10 +280,20 @@ func testHeldAndPassed(t test.Test, c main) {
     t.assert(c.log == "6 9 10 9 15")
 }
 
-ui.window {
+ui.app {
     main()
 }
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            main()
+        }
+    }
+}
 -- methods.sngl --
+import c "sngl:language/c"
+import win32 "sngl:platform/win32"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -268,15 +315,23 @@ component main ui.node {
     }
 }
 
-ui.window {
+ui.app {
     main()
 }
 
 func testAMethodReadsItsCopy(t test.Test, c main) {
     t.assert(c.r[1].shown == "<")
 }
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            main()
+        }
+    }
+}
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:ac3c8ad73b2269bdd88f8228a56bd246
+sha256:444befbf6922b0a3d8af2e62102c2efc
 {
   "results": [
     {
@@ -293,7 +348,7 @@ sha256:ac3c8ad73b2269bdd88f8228a56bd246
   }
 }
 -- testrun/win32/c/methods.sngl/main/1 --
-sha256:f922dd950dc69390e624c46897aee51b
+sha256:0b97b6dbe454f3d13c94c757523bd952
 {
   "results": [
     {
@@ -303,7 +358,7 @@ sha256:f922dd950dc69390e624c46897aee51b
   ]
 }
 -- testrun/win32/c/nested.sngl/main/1 --
-sha256:3e11889c21a7b79817206bd0af8a642d
+sha256:e4edeb85dbef0004abb3688dc4e18cbb
 {
   "results": [
     {
@@ -321,7 +376,7 @@ sha256:3e11889c21a7b79817206bd0af8a642d
   ]
 }
 -- testrun/win32/c/rows.sngl/main/1 --
-sha256:defe1e1c7ba6f7b38114f74b887343bb
+sha256:c69e2cae45c2376e194574da1c606f0a
 {
   "results": [
     {
@@ -335,7 +390,7 @@ sha256:defe1e1c7ba6f7b38114f74b887343bb
   ]
 }
 -- testrun/win32/c/seq.sngl/main/1 --
-sha256:a0c426fc30d32105fdbb49a77dc0d803
+sha256:637dceb942a98ed43094a7afca60c41f
 {
   "results": [
     {
@@ -345,7 +400,7 @@ sha256:a0c426fc30d32105fdbb49a77dc0d803
   ]
 }
 -- testrun/win32/c/top.sngl/main/1 --
-sha256:039288b9675973e5216e6107f7bb1bb2
+sha256:f791ae5834c5f6ea794412da902664f8
 {
   "results": [
     {
@@ -355,7 +410,7 @@ sha256:039288b9675973e5216e6107f7bb1bb2
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:461004e3223b9f9848da83e6856f5151
+sha256:c5e8471248a19dba756447955b1728a1
 {
   "results": [
     {
@@ -369,7 +424,7 @@ sha256:461004e3223b9f9848da83e6856f5151
   ]
 }
 -- testrun/win32/go/methods.sngl/main/1 --
-sha256:742ac970c52ef71ba292fb86799ac857
+sha256:f342e0249c40ddf51c650954c8ebf17b
 {
   "results": [
     {
@@ -379,7 +434,7 @@ sha256:742ac970c52ef71ba292fb86799ac857
   ]
 }
 -- testrun/win32/go/nested.sngl/main/1 --
-sha256:bbdcdf512fc8737b51e3449bbbf84084
+sha256:83ecc9c51f052b444db3e2de8fd2e53d
 {
   "results": [
     {
@@ -397,7 +452,7 @@ sha256:bbdcdf512fc8737b51e3449bbbf84084
   ]
 }
 -- testrun/win32/go/rows.sngl/main/1 --
-sha256:06927ad606d46842b6757daf2624971d
+sha256:696d5cf5117862b5843bfabdb33eef11
 {
   "results": [
     {
@@ -411,7 +466,7 @@ sha256:06927ad606d46842b6757daf2624971d
   ]
 }
 -- testrun/win32/go/seq.sngl/main/1 --
-sha256:27d05ff17c6a173dff4ad88d22420f52
+sha256:d5afc2b4819265ef6b32aebf3ac7f05d
 {
   "results": [
     {
@@ -421,7 +476,7 @@ sha256:27d05ff17c6a173dff4ad88d22420f52
   ]
 }
 -- testrun/win32/go/top.sngl/main/1 --
-sha256:4154985a429fbfbc13a3c8cdae0b734a
+sha256:d07c2a106ab469e819b1e1c7f7f24c27
 {
   "results": [
     {

@@ -75,7 +75,7 @@ func testSteppedCommit(t test.Test, c main) {
     t.assert(c.seen == "rate 4")
 }
 
-ui.window(title="Sliders") {
+ui.app(title="Sliders") {
     main()
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -97,7 +97,7 @@ sha256:5cab1e19679c4b28ec65f1f876b00dc4
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:97684f43dc8b14f2bd67bf6f00ba37af
+sha256:dc1dd1b522df17e6eef0d6600153b433
 {
   "results": [
     {
@@ -133,7 +133,7 @@ sha256:b4a7442db5e9ab062028be545affac6b
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:ee1814a57407153e20433caeae5da7a4
+sha256:b48d34dbf44eb2e147674ce9cdb165d7
 {
   "results": [
     {
@@ -169,7 +169,7 @@ sha256:cdc0989e2f6daf17dbffe8a2d35ada81
   ]
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:71832b35f918615148ee0e2473d0fb52
+sha256:c664ec14b55dd772ea43594b409cd3d2
 {
   "results": [
     {

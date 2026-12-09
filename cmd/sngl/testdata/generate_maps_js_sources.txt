@@ -24,7 +24,7 @@ component main node {
     button(text="+", @click { count += 1 })
 }
 
-window {
+app {
     main
 }
 -- check_map.js --

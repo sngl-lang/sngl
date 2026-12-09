@@ -15,7 +15,7 @@
 # converting after it: 250ms over 1500ms is a sixth, and an integer division
 # reports zero.
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'PASS'
 ! stdout 'FAIL'
 
@@ -60,11 +60,11 @@ func testADurationOverANumberIsADuration(t Test, c main) {
     t.assert(c.halved == 750)
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:118af690e2d1741a64acffe0f205a60e
+sha256:f37e333028e4b26768d28e8d5ea46803
 {
   "results": [
     {

@@ -14,18 +14,19 @@ its one key is this program's string.
 The argument-carrying case, where the template is recomputed in a handler, is
 generate_android_i18n.txtar.
 -- app_with_manifest.sngl --
+import android "sngl:platform/android"
 import . "sngl:ui"
 import "sngl:i18n"
-
-output { kotlin { android(main=true) } }
 
 component main node {
     var msg = $"Hello"
     text(value=msg)
 }
 
-window {
-    main
+android.app {
+    window {
+        main
+    }
 }
 -- i18n.manifest.json --
 {"Hello":{"en":"Hello","fr":"Bonjour"}}

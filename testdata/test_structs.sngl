@@ -23,5 +23,5 @@ func testStructFieldMutation(t Test, c shapes) {
     t.assert(c.p.y == 20)
 }
 
-window {
+app {
 }

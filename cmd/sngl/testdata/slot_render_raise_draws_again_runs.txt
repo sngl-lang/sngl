@@ -16,16 +16,16 @@ stdout '^ok +1 tests, 0 failures$'
 sngl test --platform=html app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
@@ -70,7 +70,7 @@ func testARenderDrawsAgainAfterARaise(t Test, c main) {
     t.assert(c.shown[0] != null && c.shown[0].value == "n2")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -84,7 +84,7 @@ sha256:a55e8b033785ed560e1a75cefc3e60e8
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:c0fc3aa10ff7c918a0adfa462a7d7c14
+sha256:3f61ffb2ae4a9bc94e45991de1f5cd0d
 {
   "results": [
     {
@@ -104,7 +104,7 @@ sha256:237c42b5069c80c4d135cef540c1d7f9
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:d77f85559a4fd290c333babc2dbbfe77
+sha256:5de43fd55fa484e8f18fb20e0620b65d
 {
   "results": [
     {

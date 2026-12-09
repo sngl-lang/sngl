@@ -19,7 +19,7 @@ A program is the windows written at the root of its files. There is no entry-poi
 ```sngl
 import ui "sngl:ui"
 
-ui.window(title="Hello") {
+ui.app(title="Hello") {
     ui.text(value="Hello, SNGL")
 }
 ```
@@ -29,7 +29,7 @@ A window's body is where the state that window uses lives, beside the tree that 
 ```sngl
 import ui "sngl:ui"
 
-ui.window(title="Counter") {
+ui.app(title="Counter") {
     var count = 0
     ui.hbox(style={gap=8px}) {
         ui.button(text="+", @click { count += 1 })
@@ -46,7 +46,7 @@ A program's pages -- the destinations a user moves between -- are the pages of a
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
 
-ui.window(title="App - {pages.current.title}") {
+ui.app(title="App - {pages.current.title}") {
     ui.vbox {
         nav.stack #pages {
             nav.page #home(href="/", title="Home") {
@@ -59,13 +59,9 @@ ui.window(title="App - {pages.current.title}") {
         ui.button(text="About", @click { pages.go(about) })
     }
 }
-
-output {
-    none { html }
-}
 ```
 
-A second window is a second surface, which a desktop target opens beside the first and html shows as a `<dialog>` in the first one's page.
+`ui.app` is one window. A second window is a second surface, which a desktop target opens beside the first and html shows as a `<dialog>` in the first one's page; a program with more than one writes them in a `ui.surface` component a host holds (see Targets).
 
 ### Imports
 
@@ -75,14 +71,14 @@ Standard library packages are imported under an alias and used qualified. The al
 import ui "sngl:ui"
 import seq "sngl:seq"
 
-ui.window {
+ui.app {
     for var i = seq.count(3) {
         ui.text(value="row {i}")
     }
 }
 ```
 
-Qualify every name. A dot import (`import . "sngl:ui"`) is legal, but it makes a reader guess where each bare name came from, and a name the file declares silently shadows the imported one. The one package you never import is `sngl:builtin`: `int`, `string`, `color`, `list`, `map`, `option`, `output`, `effect`, `context`, `boundary` and `error` are always in scope.
+Qualify every name. A dot import (`import . "sngl:ui"`) is legal, but it makes a reader guess where each bare name came from, and a name the file declares silently shadows the imported one. The one package you never import is `sngl:builtin`: `int`, `string`, `color`, `list`, `map`, `option`, `host`, `effect`, `context`, `boundary` and `error` are always in scope.
 
 A directory import pulls in another package of your project by path, bound under its last segment:
 
@@ -95,7 +91,7 @@ struct Widget { name string = "" }
 import ui "sngl:ui"
 import "shared"
 
-ui.window {
+ui.app {
     var w shared.Widget
     ui.text(value=w.name)
 }
@@ -107,11 +103,7 @@ Scheme imports pull in declarations from host-language packages. A `go:` import 
 import ui "sngl:ui"
 import "go:strings"
 
-output {
-    go { bubbletea }
-}
-
-ui.window {
+ui.app {
     var name = "gizmo"
     ui.text(value=strings.ToUpper(name))
 }
@@ -119,23 +111,37 @@ ui.window {
 
 ### Targets
 
-The `output` block declares which language and platform combinations the package targets. Each language node holds the platforms it drives; build options are props on the node that declares them:
-
-<!-- SNGL-top
-import ui "sngl:ui"
-
-ui.window { ui.text(value="") }
--->
+`ui.app` is built for the platform `--platform` names. A program that wants more says what it builds: each root of a file is an artifact, holding the host that runs in it, holding the windows. Build options are props of the node that declares them, and a root's `#id` is the name `--target` builds it by:
 
 ```sngl
-output {
-    none { html }
-    go { bubbletea(package="main") }
-    kotlin { android }
+import android "sngl:platform/android"
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import html "sngl:platform/html"
+import ui "sngl:ui"
+
+component Shell ui.surface {
+    ui.window(title="Shell") {
+        ui.text(value="One source, three builds.")
+    }
+}
+
+html.site #web(minify=true) {
+    Shell
+}
+
+go.main #tui(name="shell") {
+    bubbletea.program {
+        Shell
+    }
+}
+
+android.app #phone(package="com.example.shell") {
+    Shell
 }
 ```
 
-`none { html }` is a static site with inline JavaScript. The Go platforms are `bubbletea`, `fyne` and `gtk4`; `android` takes `kotlin`; `html` also takes `go`, which emits a Go HTTP server. A build that names targets on the command line (`--language`, `--platform`) ignores the block.
+`html.site` is a static site with inline JavaScript, and `android.app` an Android app in Kotlin; each is artifact and host in one. A `go.main` holds `bubbletea.program`, `fyne.app`, `gtk4.app`, or `html.server`, a Go HTTP server; a `c.main` holds `gtk4.app` or `win32.app`. Go a program of your own links is a `go.library`, which names its `package` and has no `main`.
 
 ### Folding a host function at build time
 
@@ -204,7 +210,7 @@ registers the same thing from outside.
 
 ### Top-level declarations
 
-The declarations a file holds are `import`, `output`, `struct`, `enum`, `unit`, `const`, `var`, `func`, `component`, and the windows the program renders. There is no `style`, `timer` or `test` declaration: a reusable style is a `ui.Style` constant, a timer is a `time.timer` node placed in a body, and a test is an ordinary function taking a `test.Test` receiver.
+The declarations a file holds are `import`, `struct`, `enum`, `unit`, `const`, `var`, `func`, `component`, and the roots the program builds. There is no `style`, `timer` or `test` declaration: a reusable style is a `ui.Style` constant, a timer is a `time.timer` node placed in a body, and a test is an ordinary function taking a `test.Test` receiver.
 
 ## Types
 
@@ -796,7 +802,7 @@ component Counter(label = "", start = 0) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     Counter(label="Clicks", start=10)
 }
 ```
@@ -842,7 +848,7 @@ component Card(title string, content ...component ui.node) ui.node {
     }
 }
 
-ui.window {
+ui.app {
     Card(title="Settings") {
         ui.text(value="Dark mode")
         ui.text(value="Notifications")
@@ -871,7 +877,7 @@ component Rows(items list[string], row list[component(item string, index int) ui
     }
 }
 
-ui.window {
+ui.app {
     Panel(title="Account") {
         component header {
             ui.text(value="Signed in")
@@ -995,7 +1001,7 @@ component Stepper(:count = 0) ui.node {
     ui.text(value=string(count))
 }
 
-ui.window {
+ui.app {
     var steps = 0
     Stepper(:count=steps)
     ui.text(value="Steps: {steps}")
@@ -1307,7 +1313,7 @@ component SaveButton(label = "Save", @save()) ui.node {
     ui.button(text=label, @click { save() })
 }
 
-ui.window {
+ui.app {
     var status = ""
     SaveButton(@save { status = "saved" })
     ui.text(value=status)
@@ -1328,7 +1334,7 @@ Mutations belong in event handlers, action functions, timer ticks and effect han
 import ui "sngl:ui"
 import time "sngl:time"
 
-ui.window {
+ui.app {
     var (
         progress float = 0
         running = true
@@ -1356,7 +1362,7 @@ component Room(name string) ui.node {
     ui.text(value=log.format(", "))
 }
 
-ui.window {
+ui.app {
     var room = "lobby"
     ui.input(:value=room)
     Room(name=room)
@@ -1374,7 +1380,7 @@ An effect that should run on every write rather than when its key changes handle
 ```sngl
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var message = ""
     boundary(@error(e) { message = e.message }) {
         ui.button(text="Fail", @click { error.raise("boom", "demo") })
@@ -1385,18 +1391,18 @@ ui.window {
 
 ### Contexts
 
-A `context` supplies a value to everything beneath a point in the tree without threading it through every prop. `context #name(default)` declares one, and `name(value) { ... }` overrides it for a subtree:
+A `context` supplies a value to everything beneath a point in the tree without threading it through every prop. `component var name = default` declares one, and `name(value) { ... }` overrides it for a subtree:
 
 ```sngl
 import ui "sngl:ui"
 
-context #theme("light")
+component var theme = "light"
 
 component Badge ui.node {
     ui.text(value="theme: {theme}")
 }
 
-ui.window {
+ui.app {
     Badge()
     theme("dark") {
         Badge()
@@ -1424,14 +1430,14 @@ func close(f File) {
 
 func size(f File) => f.fd * 10
 
-ui.window {
+ui.app {
     ui.text(value="{size(open("/etc/hosts"))}")
 }
 ```
 
 `open` makes a `File` that `size` only reads, so it is released once the statement is done, whether it completed, returned or raised. Nothing in the program says so, and nothing has to.
 
-**Declare `#[owned]` on the type, once.** An owned value is tracked wherever a copy of it goes, and a copy is the same value: releasing either releases both. The mark is for a value something outside the program holds a reference to and will not reclaim on its own, and not for a value that is merely expensive -- a large list is garbage like any other. A `string` handed to a `#[c.native]` function is already covered: it crosses as a `c.str` from `sngl:x/c`, which is owned, and is freed after the call.
+**Declare `#[owned]` on the type, once.** An owned value is tracked wherever a copy of it goes, and a copy is the same value: releasing either releases both. The mark is for a value something outside the program holds a reference to and will not reclaim on its own, and not for a value that is merely expensive -- a large list is garbage like any other. A `string` handed to a `#[c.native]` function is already covered: it crosses as a `c.str` from `sngl:language/c`, which is owned, and is freed after the call.
 
 **Name a retain only where the host counts.** A GObject, a texture, gtk4's `Picture` -- anything with a `ref` beside its `unref` -- names it, `#[macro.owned(unref, retain=ref)]`, and a value of the type stored into a second var, a field or a list from a var that holds it is stored as a reference: the compiler writes the `ref`, and each holder's release is one `unref`. A file descriptor, a C string, a handle with one `close` has no retain, and should not be given one that pretends: a value of such a type belongs to the one var that made it, and a program that wants it in two places makes it twice. The interpreter counts the holders either way and reports a value some holder never released.
 
@@ -1470,7 +1476,7 @@ component Editor ui.node {
     ui.text(value="fd {current.fd}")
 }
 
-ui.window {
+ui.app {
     Editor()
 }
 ```
@@ -1499,7 +1505,7 @@ component Thumb(url string) ui.node {
     ui.text(value="{picture.width}px")
 }
 
-ui.window {
+ui.app {
     var url = "a.png"
     ui.input(:value=url)
     Thumb(url=url)
@@ -1535,32 +1541,31 @@ component Grid ui.node {
     ui.text(value="{sheet.rows} rows")
 }
 
-ui.window {
+ui.app {
     Grid()
 }
 ```
 
-**Teardown for a host that outlives the GUI.** By default the application ends with its process. On gtk4 and fyne the platform node may take `@run(args, run)`, which hands the program its own start: the handler gets the command line and a `run` that presents the windows and runs the loop, and the process ends when the handler returns. A CLI that opens a window for part of its work and goes on afterwards is written that way:
+**Teardown for a host that outlives the GUI.** By default the application ends with its process. On gtk4 and fyne the host may take `@run(args, run)`, which hands the program its own start: the handler gets the command line and a `run` that presents the windows and runs the loop, and the process ends when the handler returns. A CLI that opens a window for part of its work and goes on afterwards is written that way:
 
 ```sngl
 import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
 import ui "sngl:ui"
 
 #[go.native("fmt", "fmt.Println")]
 func println(s string)
 
-output {
-    go {
-        gtk4(@run(args, run) {
-            println("starting")
-            run()
-            println("windows closed")
-        })
+go.main {
+    gtk4.app(@run(args, run) {
+        println("starting")
+        run()
+        println("windows closed")
+    }) {
+        ui.window(title="Pick") {
+            ui.text(value="Choose a file")
+        }
     }
-}
-
-ui.window(title="Pick") {
-    ui.text(value="Choose a file")
 }
 ```
 
@@ -1610,7 +1615,7 @@ import ui "sngl:ui"
 const primary ui.Style = ui.Style{color=#0000ff, fontWeight=bold, fontSize=16px}
 const secondary ui.Style = ui.Style{color=#777777, fontStyle=italic}
 
-ui.window {
+ui.app {
     ui.vbox {
         ui.text(value="hello", style=primary)
         ui.text(value="world", style=secondary)
@@ -1646,7 +1651,7 @@ component Counter ui.node {
     ui.text(value="Count: {count}")
 }
 
-ui.window {
+ui.app {
     Counter()
 }
 
@@ -1695,7 +1700,7 @@ component Counter ui.node {
     ui.text #display(value="Count: {count}")
 }
 
-ui.window {
+ui.app {
     Counter()
 }
 
@@ -1764,7 +1769,7 @@ component Ticker ui.node {
     ui.text(value="{progress}")
 }
 
-ui.window {
+ui.app {
     Ticker()
 }
 
@@ -1792,7 +1797,7 @@ component Box ui.node {
     ui.text(value="{x}")
 }
 
-ui.window {
+ui.app {
     Box()
 }
 
@@ -1812,7 +1817,7 @@ Prefix a declaration with `/-` to comment it out whole: `/- func testFlaky(t tes
 
 ## Platform Targets
 
-The output block (see File Structure) determines compilation targets. Override from the CLI: `sngl generate --language go --platform bubbletea`. Other commands: `sngl run` (compile and execute), `sngl build` (distributable artifact), `sngl test` (run all tests), `sngl preview` (live preview).
+The roots a program writes (see File Structure) are what it builds: `sngl generate --platform bubbletea` builds a `ui.app` for a platform (`--language` picks the language when a platform supports more than one), and `--target tui` the root of that `#id`. Other commands: `sngl run` (compile and execute), `sngl build` (distributable artifact), `sngl test` (run all tests), `sngl preview` (live preview).
 
 Each platform maps stdlib components to native widgets. Core components (`vbox`, `hbox`, `text`, `button`, `input`, `checkbox`) work everywhere. Overlay components (`modal`, `drawer`, `popover`) have varying support.
 
@@ -1846,7 +1851,7 @@ struct Todo {
     const func key() => id
 }
 
-ui.window(title="Todos") {
+ui.app(title="Todos") {
     var (
         newTodo = ""
         nextId = 1
@@ -1879,7 +1884,7 @@ ui.window(title="Todos") {
 ```sngl
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var email = ""
     func valid() => email.contains("@") && email.length > 3
     ui.vbox(style={padding=16px, gap=8px}) {
@@ -1897,7 +1902,7 @@ ui.window {
 ```sngl
 import ui "sngl:ui"
 
-ui.window {
+ui.app {
     var showModal = false
     ui.vbox(style={padding=16px}) {
         ui.button(text="Open", @click { showModal = true })
@@ -1935,7 +1940,7 @@ component Loader ui.node {
     }
 }
 
-ui.window {
+ui.app {
     Loader()
 }
 ```
@@ -1953,7 +1958,7 @@ struct Todo {
     const func key() => id
 }
 
-ui.window {
+ui.app {
     var todos = [Todo{id=1, text="Write docs", done=true}, Todo{id=2, text="Fix bug", done=false}]
     func active() => todos.filter(func(t) => !t.done)
     func activeCount() => active().length

@@ -15,16 +15,16 @@ stdout '2 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout '2 tests, 0 failures'
 
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout '2 tests, 0 failures'
 
 -- app.sngl --
@@ -89,7 +89,7 @@ func testAMountKeepsItsKeyAcrossAWait(t test.Test, c keyed) {
     t.assert(c.seen.contains("a") && c.seen.contains("b"))
 }
 
-ui.window {
+ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/keyed/1 --
@@ -113,7 +113,7 @@ sha256:7d9e3dee9fcff4b00655b7b774550d75
   ]
 }
 -- testrun/bubbletea/go/app.sngl/keyed/1 --
-sha256:f99cb2ba01abbd2c494b25599a3a3e04
+sha256:442b10bcc8adb12421d957b139722a93
 {
   "results": [
     {
@@ -123,7 +123,7 @@ sha256:f99cb2ba01abbd2c494b25599a3a3e04
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:1104c4ecaa2f12071b189d6687ebf478
+sha256:27f7c3a0ebb12b819ff562a7871c9cbb
 {
   "results": [
     {
@@ -133,7 +133,7 @@ sha256:1104c4ecaa2f12071b189d6687ebf478
   ]
 }
 -- testrun/fyne/go/app.sngl/keyed/1 --
-sha256:e5963fae7f37dca29eccbcc5709c85ab
+sha256:fd7bf285c376e4ec59ca3bb39125f915
 {
   "results": [
     {
@@ -143,7 +143,7 @@ sha256:e5963fae7f37dca29eccbcc5709c85ab
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:8ca614494a435be4fdded49c0d65ccbc
+sha256:d6d3b22bd0916f5a44a4b7a828e110a0
 {
   "results": [
     {
@@ -153,7 +153,7 @@ sha256:8ca614494a435be4fdded49c0d65ccbc
   ]
 }
 -- testrun/gtk4/go/app.sngl/keyed/1 --
-sha256:2d95a68b570e1722403d3375f82936d2
+sha256:303d8c973aafadc914146e4d32d354e9
 {
   "results": [
     {
@@ -163,7 +163,7 @@ sha256:2d95a68b570e1722403d3375f82936d2
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:d7b663e7de9f7587c0792e9df4a63af6
+sha256:b9a8a0be4c1eaa7b5d7819f6a23da2cf
 {
   "results": [
     {

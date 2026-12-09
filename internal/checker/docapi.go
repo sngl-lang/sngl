@@ -315,9 +315,9 @@ func uiAliasFor(imports []*ast.Import) string {
 // body. A node naming one of own is qualified with alias. The AST is shared
 // once parsed, so every node on the path to a rewrite is copied.
 func exampleProgram(imports []*ast.Import, ui string, comp *ast.ComponentDecl, alias string, own map[string]bool) string {
-	var window ast.TargetExpr = &ast.IdentExpr{Name: "window"}
+	var window ast.TargetExpr = &ast.IdentExpr{Name: "app"}
 	if ui != "." {
-		window = &ast.SelectExpr{Operand: &ast.IdentExpr{Name: ui}, Field: "window"}
+		window = &ast.SelectExpr{Operand: &ast.IdentExpr{Name: ui}, Field: "app"}
 	}
 	head := make([]ast.Stmt, 0, len(imports))
 	for _, imp := range imports {

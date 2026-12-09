@@ -2,16 +2,12 @@ A component composing records is spliced into the population and read as a
 value, so state it declares would have nowhere to live: lower.DataFamilies
 declines it at the call.
 
-declines: main.sngl:24:16: counted composes members of fruit, which are
+declines: main.sngl:18:16: counted composes members of fruit, which are
+
+targets fyne
 
 -- main.sngl --
 import ui "sngl:ui"
-
-output {
-    go {
-        fyne
-    }
-}
 
 component fruit(name string) fruit
 
@@ -26,7 +22,7 @@ component counted(label string) fruit {
     fruit(name=label)
 }
 
-ui.window {
+ui.app {
     basket {
         counted(label="a")
     }

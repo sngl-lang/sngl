@@ -19,13 +19,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=gtk4 --language=go app.sngl
+sngl test --platform=gtk4 app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
@@ -65,7 +65,7 @@ func testDroppingATabDropsItsPanel(t test.Test, c main) {
     t.assert(c.flavor == null)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:d2037e192bbdaa114eb5060390c9b5de
+sha256:d69b0f3fff3eee2fe780846c33174410
 {
   "results": [
     {
@@ -75,7 +75,7 @@ sha256:d2037e192bbdaa114eb5060390c9b5de
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:0bb55b681493af7f58902a63622fc777
+sha256:2c4d7e2adcc8c337c6cd317bbd6caffc
 {
   "results": [
     {
@@ -85,7 +85,7 @@ sha256:0bb55b681493af7f58902a63622fc777
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:0ef20fa99b0d0bec60e4ee0841677f78
+sha256:2b49fe90e9ec13d5e70a28b5411eec23
 {
   "results": [
     {
@@ -95,7 +95,7 @@ sha256:0ef20fa99b0d0bec60e4ee0841677f78
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:414edad33dfef5c3bef589f552a511a8
+sha256:6b626036fa6a58e1f832618da886e3f6
 {
   "results": [
     {

@@ -11,12 +11,12 @@ import (
 // reserves.
 //
 //	var range = 1           ->  var range__r0 = 1      (a Go keyword)
-//	func f(m int) { … }     ->  func f(m__r0 int)      (the Go Model's receiver)
+//	func f(m int) { … }     ->  func f(m__l0 int)      (the Go Model's receiver)
 //	button #go(…)           ->  button #go__r0(…)
 //
 // What a build reserves is what its two build-tree nodes declare in a const
 // prop -- a language's `reservedWords`, a platform's `reservedNames` -- or what
-// the program's output block set them to: a language's words, and the
+// the program's root set them to: a language's words, and the
 // identifiers a platform's own generated code introduces beside a program's -- a receiver, an import, a
 // field or method of a type it writes, a local it declares. Each target used
 // to escape a collision its own way at the point it wrote the name, and most
@@ -64,10 +64,11 @@ func reserveNames(pkg *ir.Package, f Features, opts Options, nodeIDs bool) error
 	for _, n := range reservedFor(pkg, f, opts) {
 		reserved[n] = true
 	}
-	r := &reservedRenamer{
+	r := &reservedRenamer{pkg: pkg,
 		reserved: reserved,
 		names:    namesOrOwn(opts.names),
 		syms:     map[ir.Symbol]string{},
+		scoped:   map[any]renamer{},
 		params:   map[*ir.Param]string{},
 		ids:      map[string]string{},
 		comps:    map[*ir.Component]string{},
@@ -87,9 +88,9 @@ func reserveNames(pkg *ir.Package, f Features, opts Options, nodeIDs bool) error
 }
 
 // reservedFor is what this build reserves: the reservedWords and
-// reservedNames its output block holds for the target being built -- what the
+// reservedNames its output holds for the target being built -- what the
 // program wrote, or the props' defaults -- and the defaults FeaturesFrom read
-// where the program wrote no output block for it.
+// where the program wrote no root for it.
 func reservedFor(pkg *ir.Package, f Features, opts Options) []string {
 	for _, o := range pkg.Outputs {
 		if o == nil || o.Lang != opts.Language || o.Platform != opts.Platform || o.Options == nil {
@@ -110,6 +111,9 @@ func reservedFor(pkg *ir.Package, f Features, opts Options) []string {
 }
 
 type reservedRenamer struct {
+	// pkg is the package the pass runs over, which references are read under.
+	pkg *ir.Package
+
 	reserved map[string]bool
 	names    renamer
 	// syms is each renamed declaration and its new name; the declaration's own
@@ -138,7 +142,8 @@ type reservedRenamer struct {
 	shadowed map[string]bool
 	// outer is what a body's own locals and loop variables are renamed away
 	// from while the body is walked: the package's top level and, in a
-	// component, its vars and funcs. A spliced override's `for var row` read
+	// component, its vars and funcs; for a library function, only what its
+	// body reads of them (readsOutside). A spliced override's `for var row` read
 	// the program's `row` it was handed where a target holds both in scope at
 	// once -- Go's package var, C's closure capturing it by name.
 	outer map[string]bool
@@ -147,9 +152,44 @@ type reservedRenamer struct {
 	// and the node then stands in the body of whatever rendered the instance,
 	// so no member of the instance's component says it was renamed.
 	tests map[*ir.Param]bool
+	// scope is the declaration whose bodies are being collected, scoped its
+	// names (freshLocal), and binding says sym is naming what a body binds.
+	scope   any
+	scoped  map[any]renamer
+	binding bool
 }
 
 func (r *reservedRenamer) fresh(old string) string { return r.names.next(old, "r") }
+
+// freshLocal is fresh for what a body binds -- a parameter, a local, a loop
+// variable -- numbered within the declaration the body belongs to (scope) and
+// spelled `__l`, apart from what fresh names across the build. A library
+// function then spells its renamed parameter the same in every program, and
+// a local renamed here cannot be given the name a top-level declaration of
+// the same spelling got.
+func (r *reservedRenamer) freshLocal(old string) string {
+	if r.scope == nil {
+		return r.fresh(old)
+	}
+	names := r.scoped[r.scope]
+	if names == nil {
+		names = renamer{}
+		r.scoped[r.scope] = names
+	}
+	return names.next(old, "l")
+}
+
+// within runs f with scope the declaration whose bodies f walks, unless one
+// is already set: a handler or a lambda is its declaration's.
+func (r *reservedRenamer) within(scope any, f func()) {
+	if r.scope != nil {
+		f()
+		return
+	}
+	r.scope = scope
+	f()
+	r.scope = nil
+}
 
 // sym renames a declaration whose name is reserved, once, and answers its
 // new name, or "" when it keeps the one it has.
@@ -164,6 +204,9 @@ func (r *reservedRenamer) sym(s ir.Symbol, name string, set func(string)) string
 		return ""
 	}
 	n := r.fresh(name)
+	if r.binding {
+		n = r.freshLocal(name)
+	}
 	r.syms[s] = n
 	set(n)
 	return n
@@ -227,12 +270,18 @@ func (r *reservedRenamer) fn(fn *ir.Func, owner *ir.Component) {
 	if fn.IsTest {
 		return
 	}
-	for _, p := range fn.Params {
-		r.param(p)
+	scope := any(fn)
+	if owner != nil {
+		scope = owner
 	}
-	if fn.RecvParam != nil {
-		r.param(fn.RecvParam)
-	}
+	r.within(scope, func() {
+		for _, p := range fn.Params {
+			r.param(p)
+		}
+		if fn.RecvParam != nil {
+			r.param(fn.RecvParam)
+		}
+	})
 }
 
 func (r *reservedRenamer) param(p *ir.Param) {
@@ -240,9 +289,11 @@ func (r *reservedRenamer) param(p *ir.Param) {
 		return
 	}
 	old := p.Name
+	r.binding = true
 	if _, seen := r.params[p]; !seen && r.sym(p, old, func(n string) { p.Name = n }) != "" {
 		r.params[p] = old
 	}
+	r.binding = false
 }
 
 // typeDecl renames a struct, enum or unit, and the methods that spell their
@@ -383,8 +434,13 @@ func (r *reservedRenamer) collect(pkg *ir.Package) {
 	}
 	r.outer = top
 	for _, fn := range pkg.Funcs {
-		_ = ir.Walk(fn, visit)
+		r.outer = top
+		if fn.PkgPath() != "" {
+			r.outer = r.readsOutside(fn)
+		}
+		r.within(fn, func() { _ = ir.Walk(fn, visit) })
 	}
+	r.outer = top
 	for _, v := range append(append([]*ir.Var{}, pkg.Consts...), pkg.Vars...) {
 		_ = ir.Walk(v.Init, visit)
 	}
@@ -397,9 +453,51 @@ func (r *reservedRenamer) collect(pkg *ir.Package) {
 		for _, fn := range comp.Funcs {
 			r.outer[fn.Name] = true
 		}
-		_ = ir.Walk(comp, visit)
+		r.within(comp, func() { _ = ir.Walk(comp, visit) })
 	}
 	r.outer = nil
+}
+
+// readsOutside is what a library function's locals are renamed away from:
+// the top-level declarations its own body reads, by name. The package's whole
+// top level would do for one program, but it holds the program's names too,
+// and a library function is lowered the same for every program: its `k` was
+// `k__l0` only under a program that declared a `k` of its own, which the
+// function cannot read. Nothing is spliced into a package function, so what
+// it reads is what its source reads.
+func (r *reservedRenamer) readsOutside(fn *ir.Func) map[string]bool {
+	locals := map[ir.Symbol]bool{}
+	_ = ir.Walk(fn, func(n ir.Node) error {
+		if x, ok := n.(*ir.LocalVar); ok && x.Sym != nil {
+			locals[x.Sym] = true
+		}
+		return nil
+	})
+	reads := map[string]bool{}
+	_ = ir.Walk(fn, func(n ir.Node) error {
+		if c, ok := n.(*ir.Call); ok {
+			if callee := c.Func.In(r.pkg); callee != nil && callee.Name != "" {
+				reads[callee.Name] = true
+			}
+			return nil
+		}
+		x, ok := n.(*ir.Ident)
+		if !ok {
+			return nil
+		}
+		switch s := x.Sym.In(r.pkg).(type) {
+		case *ir.Var:
+			if s != nil && !locals[s] {
+				reads[s.Name] = true
+			}
+		case *ir.Func:
+			if s != nil && s.Name != "" {
+				reads[s.Name] = true
+			}
+		}
+		return nil
+	})
+	return reads
 }
 
 // libFuncs renames a library function passLibFuncs promoted whose name the
@@ -450,10 +548,12 @@ func (r *reservedRenamer) libFuncs(pkg *ir.Package) {
 // one outer holds, once, as sym does.
 func (r *reservedRenamer) local(s ir.Symbol, name string, set func(string)) {
 	if _, done := r.syms[s]; done || !r.outer[name] || strings.HasPrefix(name, "__") {
+		r.binding = true
 		r.sym(s, name, set)
+		r.binding = false
 		return
 	}
-	n := r.fresh(name)
+	n := r.freshLocal(name)
 	r.syms[s] = n
 	set(n)
 }
@@ -495,7 +595,7 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 	_ = ir.Rewrite(pkg, func(n ir.Node) (ir.Node, error) {
 		switch x := n.(type) {
 		case *ir.Ident:
-			if nn, ok := r.syms[x.Sym]; ok && x.Sym != nil {
+			if nn, ok := r.syms[x.Sym.In(pkg)]; ok && x.Sym.In(pkg) != nil {
 				x.Name = nn
 			}
 		case *ir.Call:
@@ -508,7 +608,7 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			// `c.range` off a component value: the select holds the member's
 			// name rather than its symbol.
 			if t := x.Operand.ExprType(); t != nil && t.Kind == ir.TypeComponent {
-				if comp, ok := t.Decl.(*ir.Component); ok {
+				if comp, ok := t.Decl.In(pkg).(*ir.Component); ok {
 					if nn, ok := r.members[comp][x.Field]; ok {
 						x.Field = nn
 					} else if nn, ok := r.ids[x.Field]; ok && r.testReach(x) && x.Ref != ir.RefNone {
@@ -531,7 +631,7 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			if nn, ok := r.ids[x.ID]; ok {
 				x.ID = nn
 			}
-			if nn, ok := r.comps[x.Component]; ok && x.Component != nil {
+			if nn, ok := r.comps[x.Component.In(pkg)]; ok && x.Component.In(pkg) != nil {
 				x.Name = nn
 			}
 			for i := range x.Handlers {
@@ -566,7 +666,7 @@ func (r *reservedRenamer) testReach(sel *ir.Select) bool {
 	if !ok {
 		return false
 	}
-	p, ok := id.Sym.(*ir.Param)
+	p, ok := id.Sym.In(r.pkg).(*ir.Param)
 	return ok && r.tests[p]
 }
 
@@ -581,14 +681,14 @@ func (r *reservedRenamer) funcStrings(fn *ir.Func, renameLocalRefs func(map[stri
 }
 
 func (r *reservedRenamer) callArgNames(call *ir.Call) {
-	if call.Func == nil || len(r.params) == 0 {
+	if call.Func.In(r.pkg) == nil || len(r.params) == 0 {
 		return
 	}
 	for i, a := range call.Args {
 		if a.Name == "" {
 			continue
 		}
-		for _, p := range call.Func.Params {
+		for _, p := range call.Func.In(r.pkg).Params {
 			if old, ok := r.params[p]; ok && old == a.Name {
 				call.Args[i].Name = p.Name
 			}

@@ -19,7 +19,7 @@ component Dot(r float) node {
     }
 }
 
-window {
+app {
     var sizes list[float] = [1.0, 6.0]
 
     vbox {
@@ -84,7 +84,7 @@ const canvasGrowRunSrc = `
 import ui "sngl:ui"
 import draw "sngl:ui/draw"
 
-ui.window {
+ui.app {
     var sizes list[float] = [1.0, 6.0]
 
     ui.hbox {

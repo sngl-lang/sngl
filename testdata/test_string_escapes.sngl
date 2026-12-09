@@ -30,6 +30,6 @@ func testBackslashEscape(t Test, c main) {
     t.assert(c.backslash == `path\to\file`)
 }
 
-window {
+app {
     main
 }

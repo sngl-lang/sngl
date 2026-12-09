@@ -14,7 +14,7 @@ import shots "file:shots"
 
 const pngs = shots.names("*.png")
 
-window(title="shots") {
+app(title="shots") {
 	for var n = pngs {
 		text(value=n)
 	}

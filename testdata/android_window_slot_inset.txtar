@@ -8,20 +8,17 @@ bar, and its two nodes, handed to the Screen with no layout around them, drew
 on top of each other.
 
 -- app.sngl --
+import android "sngl:platform/android"
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
 
 var details = true
 
-if details {
-    ui.window(title="Inset") {
-        ui.text(value="top")
-        ui.text(value="below")
+android.app {
+    if details {
+        ui.window(title="Inset") {
+            ui.text(value="top")
+            ui.text(value="below")
+        }
     }
 }
 -- out/kotlin/android/MainScreen.kt --

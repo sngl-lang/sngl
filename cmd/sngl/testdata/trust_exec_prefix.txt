@@ -42,7 +42,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo ok"], ["sh", "-c"], [])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- prefix.sngl --
@@ -51,7 +51,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo no"], ["bash"], [])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- ban1.sngl --
@@ -60,7 +60,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo $0", "-toolexec"], ["sh"], ["-toolexec"])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- ban2.sngl --
@@ -69,7 +69,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo $0", "--toolexec"], ["sh"], ["-toolexec"])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- ban3.sngl --
@@ -78,7 +78,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo $0", "-toolexec=x"], ["sh"], ["-toolexec"])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- ban4.sngl --
@@ -87,7 +87,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo $0", "--toolexec=x"], ["sh"], ["-toolexec"])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- ban5.sngl --
@@ -96,7 +96,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo $0", "-overlay"], ["sh"], ["--overlay"])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- near.sngl --
@@ -105,7 +105,7 @@ import pc "./pc"
 
 const v = pc.run(["sh", "-c", "echo $0", "-toolexecutor"], ["sh"], ["-toolexec"])
 
-ui.window(title="t") {
+ui.app(title="t") {
     ui.text(value="said: {v}")
 }
 -- pc/pc.sngl --

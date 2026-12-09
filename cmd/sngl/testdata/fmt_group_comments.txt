@@ -35,6 +35,6 @@ component main node {
     text(value="{WIDTH}x{ROWS}{total}")
 }
 
-window {
+app {
     main
 }

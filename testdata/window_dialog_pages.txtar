@@ -7,43 +7,47 @@ window's content in each document's body. The document is `site`, the first
 window no `if` over state can take away.
 
 -- app.sngl --
+import go "sngl:language/go"
+import html "sngl:platform/html"
 import nav "sngl:ui/nav"
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-    go {
-        html
-    }
-}
 
 var (
     asked = false
     helps = 0
 )
 
-if asked {
-    ui.window(title="Help", @closed {
-        asked = false
-    }) {
-        ui.text(value="asked {helps} times")
+component shell ui.surface {
+    if asked {
+        ui.window(title="Help", @closed {
+            asked = false
+        }) {
+            ui.text(value="asked {helps} times")
+        }
+    }
+    ui.window #site(title=pages.current.title) {
+        ui.button(text="Help", @click {
+            helps += 1
+            asked = true
+        })
+        nav.stack #pages {
+            nav.page #home(href="/", title="Home") {
+                ui.text(value="home")
+            }
+            nav.page #about(href="/about", title="About") {
+                ui.text(value="about")
+            }
+        }
     }
 }
 
-ui.window #site(title=pages.current.title) {
-    ui.button(text="Help", @click {
-        helps += 1
-        asked = true
-    })
-    nav.stack #pages {
-        nav.page #home(href="/", title="Home") {
-            ui.text(value="home")
-        }
-        nav.page #about(href="/about", title="About") {
-            ui.text(value="about")
-        }
+html.site #nonehtml {
+    shell
+}
+
+go.main #gohtml {
+    html.server {
+        shell
     }
 }
 -- out/go/html/server.go --

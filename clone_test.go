@@ -52,8 +52,8 @@ func clearAnalysisTables(pkg *ir.Package) {
 func callFuncPtrs(pkg *ir.Package) map[*ir.Func]bool {
 	m := map[*ir.Func]bool{}
 	ir.WalkExprs(pkg, func(e ir.Expr) error {
-		if c, ok := e.(*ir.Call); ok && c.Func != nil {
-			m[c.Func] = true
+		if c, ok := e.(*ir.Call); ok && c.Func.In(pkg) != nil {
+			m[c.Func.In(pkg)] = true
 		}
 		return nil
 	})

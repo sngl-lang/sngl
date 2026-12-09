@@ -24,6 +24,6 @@ struct point {
     x int
 }
 
-ui.window {
+ui.app {
     ui.text(value="{takesOne(1) + makesNumber() + makesInt()}")
 }

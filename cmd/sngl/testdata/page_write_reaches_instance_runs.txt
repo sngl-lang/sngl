@@ -154,7 +154,7 @@ func testToggled(t test.Test, c main) {
     t.snapshot("toggled")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- shown.sngl --
@@ -201,7 +201,7 @@ func testToggled(t test.Test, c main) {
     t.snapshot("toggled")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- page.sngl --
@@ -252,7 +252,7 @@ func testTheRowsText(t test.Test, c main) {
     t.assert(browser.text(c.rows[0].line) == "a false")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- rec.sngl --
@@ -284,7 +284,7 @@ func testMarked(t test.Test, c main) {
     t.snapshot("marked")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- rec_marked.sngl --
@@ -313,7 +313,7 @@ func testMarked(t test.Test, c main) {
     t.snapshot("marked")
 }
 
-ui.window {
+ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
@@ -373,7 +373,7 @@ sha256:6081e7db92afda21e66be5ed90b31d5e
   }
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:9d024c6ac0f962105089593ff734a8a0
+sha256:c9ba5d2b4e2629ad0f7cf002984f6afe
 {
   "results": [
     {
@@ -390,7 +390,7 @@ sha256:9d024c6ac0f962105089593ff734a8a0
   }
 }
 -- testrun/bubbletea/go/rec.sngl/main/1 --
-sha256:2424e56db786cce67246dbaa6009acb2
+sha256:d621cb5d3b1bbf29f9af538be40c6c66
 {
   "results": [
     {
@@ -403,7 +403,7 @@ sha256:2424e56db786cce67246dbaa6009acb2
   }
 }
 -- testrun/bubbletea/go/rec_marked.sngl/main/1 --
-sha256:fc4a1538a1bf6e986fd55411cf4f3603
+sha256:ceb7c5d9745282cfa37c2293d914c303
 {
   "results": [
     {
@@ -416,7 +416,7 @@ sha256:fc4a1538a1bf6e986fd55411cf4f3603
   }
 }
 -- testrun/bubbletea/go/shown.sngl/main/1 --
-sha256:678bfc79d00ba9fca6ec2ead941d85c9
+sha256:32f70fad698c60bd73f1b73ebf3c8232
 {
   "results": [
     {
@@ -485,7 +485,7 @@ sha256:a2865c112c76e129032054fc380728d7
   }
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:e801e7d2c62da57691a6c757447691ab
+sha256:d42116ca90ac7ae244c7f08dc8910f12
 {
   "results": [
     {
@@ -502,7 +502,7 @@ sha256:e801e7d2c62da57691a6c757447691ab
   }
 }
 -- testrun/gtk4/go/rec.sngl/main/1 --
-sha256:d77e10083a294b9988b4fc150c6c5c8a
+sha256:ea7ae8d2ee1d4b7ac31806ec0238456f
 {
   "results": [
     {
@@ -515,7 +515,7 @@ sha256:d77e10083a294b9988b4fc150c6c5c8a
   }
 }
 -- testrun/gtk4/go/rec_marked.sngl/main/1 --
-sha256:905f417492ef0c4e40146c9660b9e7c3
+sha256:9cd2ec6acaa39c9db852cae569f52413
 {
   "results": [
     {
@@ -528,7 +528,7 @@ sha256:905f417492ef0c4e40146c9660b9e7c3
   }
 }
 -- testrun/gtk4/go/shown.sngl/main/1 --
-sha256:14a3bbf17bdfa6d07b3da1462271cd48
+sha256:5fc9f58bccd0adc5bbe9e724d72067b3
 {
   "results": [
     {

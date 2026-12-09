@@ -8,14 +8,11 @@ click (`inlineUpdated`).
 
 deny out/none/html/index.html `addEventListener\("click", function\(\) \{(?:[^}]|\}[^)])*textContent(?:[^}]|\}[^)])*textContent` -- the text is written once per click
 deny out/none/html/index.html `addEventListener\("click", function\(\) \{(?:[^}]|\}[^)])*setProperty(?:[^}]|\}[^)])*setProperty` -- and the padding
+
+targets html
+
 -- app.sngl --
 import ui "sngl:ui"
-
-output {
-    none {
-        html
-    }
-}
 
 component kept ui.node {
     var p ui.measurement = 16px
@@ -29,7 +26,7 @@ component kept ui.node {
     }
 }
 
-ui.window {
+ui.app {
     kept
 }
 -- out/none/html/index.html --

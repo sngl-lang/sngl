@@ -18,23 +18,23 @@ import (
 // those languages.
 func TestPlatformEmitterAnswersWhereTheLanguageCannot(t *testing.T) {
 	const id = "TestOnly.platformOwned"
-	RegisterPlatformIntrinsic("testplat", id, func([]ir.Expr, func(ir.Expr) string) (string, []string) {
+	RegisterPlatformIntrinsic("testplat", id, func(*ir.Package, []ir.Expr, func(ir.Expr) string) (string, []string) {
 		return "drawn()", nil
 	})
 
-	call := &ir.Call{Func: &ir.Func{Name: "p", Intrinsic: id}}
+	call := &ir.Call{Func: ir.RefTo(&ir.Func{Name: "p", Intrinsic: id})}
 	tr := func(ir.Expr) string { return "" }
 
 	// The language alone cannot answer it.
-	if _, _, ok := EmitIntrinsicCall("testlang", "", call, tr); ok {
+	if _, _, ok := EmitIntrinsicCall(nil, "testlang", "", call, tr); ok {
 		t.Error("a language with no emitter answered a platform-owned id")
 	}
 	// Nor can a different platform.
-	if _, _, ok := EmitIntrinsicCall("testlang", "otherplat", call, tr); ok {
+	if _, _, ok := EmitIntrinsicCall(nil, "testlang", "otherplat", call, tr); ok {
 		t.Error("the wrong platform answered")
 	}
 	// The platform that owns it does.
-	out, _, ok := EmitIntrinsicCall("testlang", "testplat", call, tr)
+	out, _, ok := EmitIntrinsicCall(nil, "testlang", "testplat", call, tr)
 	if !ok || out != "drawn()" {
 		t.Errorf("EmitIntrinsicCall = (%q, %v); want (\"drawn()\", true)", out, ok)
 	}

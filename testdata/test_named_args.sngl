@@ -29,6 +29,6 @@ func testMixedPositionalThenNamed(t Test, c main) {
     t.assert(c.clamp(-1, lo=0, hi=10) == 0)
 }
 
-window {
+app {
     main
 }

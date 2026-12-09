@@ -15,15 +15,11 @@ was written for and not `handle = setInterval(func() { ... })`.
 deny out/none/html/index.html `__renderSlot0\(__n` -- the re-fire targets the slot's anchor, not the parent it was threaded with
 deny out/none/html/index.html `__renderSlot1\(__n` -- likewise for the second branch
 
+targets html
+
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:time"
-
-output {
-    none {
-        html
-    }
-}
 
 component Car() node {
     var a = 0
@@ -39,7 +35,7 @@ component Car() node {
     }
 }
 
-window(title="H") {
+app(title="H") {
     Car()
 }
 -- out/none/html/index.html --

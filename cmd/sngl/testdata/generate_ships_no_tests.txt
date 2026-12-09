@@ -29,6 +29,6 @@ func testATap(t test.Test, c counter) {
     t.wait(func() => onlyATestReads(c.taps) == 2, 1000)
 }
 
-ui.window {
+ui.app {
     counter
 }

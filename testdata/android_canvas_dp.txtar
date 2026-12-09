@@ -3,17 +3,12 @@ drawing is scaled from its own units to that box, so one unit is one dp. Its
 shapes were drawn in pixels, unscaled, and on a phone filled only 1/density of
 the box; Robolectric's mdpi hid it, so this golden pins the scale.
 
+targets android
+
 -- app.sngl --
 import draw "sngl:ui/draw"
 import ui "sngl:ui"
-
-output {
-    kotlin {
-        android
-    }
-}
-
-ui.window {
+ui.app {
     draw.canvas(width=120px, height=80px) {
         draw.rect(x=10, y=10, w=100, h=60, style={fill=#3366CC})
     }

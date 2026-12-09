@@ -11,7 +11,7 @@ component card(content ...component) {
     }
 }
 
-ui.window {
+ui.app {
     card {
         ui.text(value="x")
     }

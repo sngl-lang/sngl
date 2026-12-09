@@ -62,7 +62,7 @@ func (c *checker) checkMatch(m *ast.Match, isExpr bool) ir.MatchArms {
 	expected := c.expected
 	subject, read := c.matchSubject(m)
 	subjType := exprType(subject)
-	if ed := ir.PayloadEnum(optionElem(subjType)); ed != nil {
+	if ed := ir.PayloadEnum(c.pkg, optionElem(subjType)); ed != nil {
 		return c.checkMemberMatch(m, isExpr, expected, read, subjType, ed)
 	}
 	known := subject == nil || (subjType != nil && subjType.Kind != ir.TypeInvalid)
@@ -171,7 +171,7 @@ func (c *checker) checkArmBody(a *ir.MatchArm, arm *ast.MatchArm, isExpr bool, e
 	// Read in place: each read of the binding is a read off the subject,
 	// which a match may read again (matchSubject).
 	subst := func(e ir.Expr) (ir.Expr, error) {
-		if id, ok := e.(*ir.Ident); ok && id.Sym == ir.Symbol(bind.sym) {
+		if id, ok := e.(*ir.Ident); ok && id.Sym.In(c.pkg) == ir.Symbol(bind.sym) {
 			return bind.read(), nil
 		}
 		return e, nil
@@ -214,7 +214,7 @@ func (c *checker) matchSubject(m *ast.Match) (ir.Expr, func() ir.Expr) {
 		typ := exprType(subject)
 		sym := &ir.Var{Name: name, Type: typ, Synthesized: true}
 		*c.prelude = append(*c.prelude, &ir.LocalVar{Name: name, Type: typ, Init: subject, Sym: sym})
-		return subject, func() ir.Expr { return &ir.Ident{Name: name, Sym: sym, Type: typ} }
+		return subject, func() ir.Expr { return &ir.Ident{Name: name, Sym: ir.SymRef(sym), Type: typ} }
 	}
 	c.matchSubjects = append(c.matchSubjects, viewSpread{pos: *m.Subject.ExprPos(), operand: subject})
 	return subject, func() ir.Expr { return ir.CloneExprSharingDecls(subject) }
@@ -314,8 +314,8 @@ func (c *checker) reportImpureMatchSubjects() {
 	for _, ms := range c.matchSubjects {
 		var culprit *ir.Func
 		_ = ir.WalkExprs(ms.operand, func(e ir.Expr) error {
-			if call, ok := e.(*ir.Call); ok && call.Func != nil && call.Func.Purity >= ir.PurityMutates && culprit == nil {
-				culprit = call.Func
+			if call, ok := e.(*ir.Call); ok && call.Func.In(c.pkg) != nil && call.Func.In(c.pkg).Purity >= ir.PurityMutates && culprit == nil {
+				culprit = call.Func.In(c.pkg)
 			}
 			return nil
 		})
@@ -361,7 +361,7 @@ func patternKey(e ir.Expr) (key, label string, ok bool) {
 		if t := x.Type; t != nil && t.Kind == ir.TypeNull {
 			return "null", "null", true
 		}
-		v, isVar := x.Sym.(*ir.Var)
+		v, isVar := x.Sym.Raw.(*ir.Var)
 		if !isVar || !v.IsConst {
 			return "", "", false
 		}
@@ -499,7 +499,7 @@ func (c *checker) newMatchBind(m *ast.Match, isExpr bool, typ *ir.Type, read fun
 func blockNames(block []ir.Stmt, sym *ir.Var) bool {
 	found := false
 	_ = ir.WalkExprs(block, func(e ir.Expr) error {
-		if id, ok := e.(*ir.Ident); ok && id.Sym == ir.Symbol(sym) {
+		if id, ok := e.(*ir.Ident); ok && id.Sym.Raw == ir.Symbol(sym) {
 			found = true
 		}
 		return nil

@@ -35,7 +35,7 @@ func wrap[T any, U any = string](v T) option[T] {
 
 // A context's type is its default's, unless the declaration says otherwise:
 // `null` says nothing about what it is the absence of.
-context[option[User]] #who(null)
+component var who option[User] = null
 
 component tagged[T any](v T) node {
     text(value="tagged")
@@ -95,7 +95,7 @@ func testCallSiteTypeArgs(t Test, c main) {
     t.assert(c.count == 0)
 }
 
-window {
+app {
     who(User{name="ann"}) {
         main
     }

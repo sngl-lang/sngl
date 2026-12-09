@@ -2,10 +2,10 @@ import . "sngl:ui"
 import . "sngl:test"
 import "sngl:i18n"
 
-// `context #name(default)` is recognized by the #[builtin("context")] mark on
-// the declaration in sngl:builtin, not by the word "context". Every other
-// built-in works that way; this one was matched by name.
-context #theme("light")
+// `component var name = default` declares a context: a value read where it is
+// named and overridden for a subtree. A test reads and overrides it like any
+// other state.
+component var theme = "light"
 
 component main node {
     text(value=theme)
@@ -20,6 +20,6 @@ func testContextOverride(t Test, c main) {
     t.assert(theme == "dark")
 }
 
-window {
+app {
     main
 }

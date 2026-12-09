@@ -13,13 +13,13 @@ sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=html app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=bubbletea --language=go app.sngl
+sngl test --platform=bubbletea app.sngl
 stdout 'ok +1 tests, 0 failures'
-sngl test --platform=fyne --language=go app.sngl
+sngl test --platform=fyne app.sngl
 stdout 'ok +1 tests, 0 failures'
-! sngl test --platform=gtk4 --language=go app.sngl
+! sngl test --platform=gtk4 app.sngl
 stderr 'app.sngl:54:22: the test raises `change` through the target''s override of the event.*#318'
-sngl test --platform=android --language=kotlin app.sngl
+sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
@@ -68,7 +68,7 @@ component page ui.node {
     }
 }
 
-ui.window {
+ui.app {
     page()
 }
 
@@ -87,7 +87,7 @@ func testEachChoiceTakes(t test.Test, c page) {
     t.assert(c.words().format(",") == "Yellow-a!,Yellow-b!")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:25a062cd1c3e0ca64a45bb2b276dc8fc
+sha256:db703db707bd07a351e574631d85bc96
 {
   "results": [
     {
@@ -97,7 +97,7 @@ sha256:25a062cd1c3e0ca64a45bb2b276dc8fc
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:a3246162cba07a66808abd7d726bbb2e
+sha256:e117470c0bd81026a8f70b85c58a4b8f
 {
   "results": [
     {

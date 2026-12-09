@@ -31,6 +31,6 @@ func testBareMembersCompare(t Test, c panel) {
     t.assert(c.maybe == active)
 }
 
-window {
+app {
     panel
 }

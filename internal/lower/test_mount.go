@@ -65,7 +65,7 @@ func mountWhereNeeded(block []ir.Stmt, comp *ir.Param, pkg *ir.Package) []ir.Stm
 			}
 			continue
 		}
-		if synthesizedCall(s) {
+		if synthesizedCall(pkg, s) {
 			continue
 		}
 		out = append(out, testMountCall(comp, preset))
@@ -76,9 +76,9 @@ func mountWhereNeeded(block []ir.Stmt, comp *ir.Param, pkg *ir.Package) []ir.Stm
 
 // synthesizedCall reports whether s calls what lowering wrote: a write's
 // redraw, a mark or a settle.
-func synthesizedCall(s ir.Stmt) bool {
+func synthesizedCall(pkg *ir.Package, s ir.Stmt) bool {
 	cs, ok := s.(*ir.CallStmt)
-	return ok && cs.Call != nil && cs.Call.Func != nil && cs.Call.Func.Synthesized && cs.Call.Func.Intrinsic == ""
+	return ok && cs.Call != nil && cs.Call.Func.In(pkg) != nil && cs.Call.Func.In(pkg).Synthesized && cs.Call.Func.In(pkg).Intrinsic == ""
 }
 
 // testMountCall mounts comp's instance with the names in preset left as the
@@ -86,8 +86,8 @@ func synthesizedCall(s ir.Stmt) bool {
 func testMountCall(comp *ir.Param, preset []string) ir.Stmt {
 	call := &ir.Call{
 		Type: ir.TypVoid,
-		Func: &ir.Func{Name: "mount", Intrinsic: ir.TestMountID, Return: ir.TypVoid, Synthesized: true},
-		Args: []ir.CallArg{{Value: &ir.Ident{Name: comp.Name, Type: comp.Type, Sym: comp}}},
+		Func: ir.RefTo(&ir.Func{Name: "mount", Intrinsic: ir.TestMountID, Return: ir.TypVoid, Synthesized: true}),
+		Args: []ir.CallArg{{Value: &ir.Ident{Name: comp.Name, Type: comp.Type, Sym: ir.SymRef(comp)}}},
 	}
 	for _, name := range preset {
 		call.Args = append(call.Args, ir.CallArg{Value: &ir.Literal{Type: ir.TypString, Value: name}})

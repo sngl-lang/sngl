@@ -11,14 +11,9 @@ nav_stack_html_other_pages_writes.txtar's body does.
 deny out/none/html/index.html `"about "` -- the home document writes no text of the about page, which it holds no element for
 
 -- app.sngl --
+import html "sngl:platform/html"
 import ui "sngl:ui"
 import nav "sngl:ui/nav"
-
-output {
-    none {
-        html
-    }
-}
 
 const sizes = ["Small", "Medium", "Large"]
 
@@ -28,21 +23,23 @@ func choose(s string) {
     size = s
 }
 
-ui.window #main(title="Sizes") {
-    component menu {
-        ui.menuItem(label="Size") {
-            ui.menuItem(label="Default", checked=size == "Medium", @select { size = "Medium" })
-            for var s = sizes {
-                ui.menuItem(label=s, checked=s == size, @select { choose(s) })
+html.site {
+    ui.window #main(title="Sizes") {
+        component menu {
+            ui.menuItem(label="Size") {
+                ui.menuItem(label="Default", checked=size == "Medium", @select { size = "Medium" })
+                for var s = sizes {
+                    ui.menuItem(label=s, checked=s == size, @select { choose(s) })
+                }
             }
         }
-    }
-    nav.stack #pages {
-        nav.page #home(href="/", title="Home") {
-            ui.text(value="home")
-        }
-        nav.page #about(href="/about", title="About") {
-            ui.text(value="about {size}")
+        nav.stack #pages {
+            nav.page #home(href="/", title="Home") {
+                ui.text(value="home")
+            }
+            nav.page #about(href="/about", title="About") {
+                ui.text(value="about {size}")
+            }
         }
     }
 }
