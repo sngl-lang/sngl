@@ -4755,8 +4755,8 @@ body { font-family: system-ui, sans-serif; }
         ;
     }
     ;
-    let __match2 = roll__inst0();
-    state.last__inst0 = __match2 === "active" ? label(state.status__inst0) : "rolled";
+    let __match1 = roll__inst0();
+    state.last__inst0 = __match1 === "active" ? label(state.status__inst0) : "rolled";
     __n3.textContent = state.last__inst0;
   });
   function __sngl_init() {
@@ -4777,4 +4777,4 @@ pass sha256:5f538d861e265f17c9ee019cedf26247
 -- run/kotlin/android --
 pass sha256:18b1a3b07a840018615a3760b9ba444b
 -- run/none/html --
-pass sha256:0434191529fcc3a69d6b0b3117219823
+pass sha256:abcdb1c169557a01f58bd02be084a603

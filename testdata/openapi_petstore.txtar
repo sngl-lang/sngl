@@ -573,7 +573,7 @@ func __snglDo(f func()) {
 }
 
 func PetBreedRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetBreedDetail {
-	__match2 := _answered(func() Result__Response {
+	__match0 := _answered(func() Result__Response {
 		__snglR, __snglF := snglhttp.Send(snglasync.Context(life._id), "GET", (((__ctx_server + "/api/v1/pet-breeds/") + sngljson.Escape(id)) + "/"), nil, nil)
 		if __snglF != nil {
 			if __snglF.Cancelled {
@@ -587,11 +587,11 @@ func PetBreedRetrieveCall(id string, life Lifetime, __ctx_server string) Result_
 		return Result__Response{tag: 0, Ok: Response{Status: __snglR.Status, Headers: __snglR.Headers, Body: __snglR.Body}}
 	}())
 	switch {
-	case (__match2.tag == 1):
-		r := __match2.Failed
+	case (__match0.tag == 1):
+		r := __match0.Failed
 		return Result__PetBreedDetail{tag: 1, Failed: r}
 	default:
-		r := __match2.Ok
+		r := __match0.Ok
 		return func() Result__PetBreedDetail {
 			__snglV, __snglMsg := sngljson.Decode[PetBreedDetail](r.Body, func() *sngljson.Codec {
 				c0 := &sngljson.Codec{Kind: sngljson.Struct}
@@ -660,7 +660,7 @@ func PetListCall(limit *int, offset *int, life Lifetime, __ctx_server string) Re
 }
 
 func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetDetail {
-	__match1 := _answered(func() Result__Response {
+	__match0 := _answered(func() Result__Response {
 		__snglR, __snglF := snglhttp.Send(snglasync.Context(life._id), "GET", (((__ctx_server + "/api/v1/pets/") + sngljson.Escape(id)) + "/"), nil, nil)
 		if __snglF != nil {
 			if __snglF.Cancelled {
@@ -674,11 +674,11 @@ func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetD
 		return Result__Response{tag: 0, Ok: Response{Status: __snglR.Status, Headers: __snglR.Headers, Body: __snglR.Body}}
 	}())
 	switch {
-	case (__match1.tag == 1):
-		r := __match1.Failed
+	case (__match0.tag == 1):
+		r := __match0.Failed
 		return Result__PetDetail{tag: 1, Failed: r}
 	default:
-		r := __match1.Ok
+		r := __match0.Ok
 		return func() Result__PetDetail {
 			__snglV, __snglMsg := sngljson.Decode[PetDetail](r.Body, func() *sngljson.Codec {
 				c0 := &sngljson.Codec{Kind: sngljson.Struct}
@@ -1830,7 +1830,7 @@ type snglState struct {
 var m = &snglState{}
 
 func PetBreedRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetBreedDetail {
-	__match2 := _answered(func() Result__Response {
+	__match0 := _answered(func() Result__Response {
 		__snglR, __snglF := snglhttp.Send(snglasync.Context(life._id), "GET", (((__ctx_server + "/api/v1/pet-breeds/") + sngljson.Escape(id)) + "/"), nil, nil)
 		if __snglF != nil {
 			if __snglF.Cancelled {
@@ -1844,11 +1844,11 @@ func PetBreedRetrieveCall(id string, life Lifetime, __ctx_server string) Result_
 		return Result__Response{tag: 0, Ok: Response{Status: __snglR.Status, Headers: __snglR.Headers, Body: __snglR.Body}}
 	}())
 	switch {
-	case (__match2.tag == 1):
-		r := __match2.Failed
+	case (__match0.tag == 1):
+		r := __match0.Failed
 		return Result__PetBreedDetail{tag: 1, Failed: r}
 	default:
-		r := __match2.Ok
+		r := __match0.Ok
 		return func() Result__PetBreedDetail {
 			__snglV, __snglMsg := sngljson.Decode[PetBreedDetail](r.Body, func() *sngljson.Codec {
 				c0 := &sngljson.Codec{Kind: sngljson.Struct}
@@ -1917,7 +1917,7 @@ func PetListCall(limit *int, offset *int, life Lifetime, __ctx_server string) Re
 }
 
 func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetDetail {
-	__match1 := _answered(func() Result__Response {
+	__match0 := _answered(func() Result__Response {
 		__snglR, __snglF := snglhttp.Send(snglasync.Context(life._id), "GET", (((__ctx_server + "/api/v1/pets/") + sngljson.Escape(id)) + "/"), nil, nil)
 		if __snglF != nil {
 			if __snglF.Cancelled {
@@ -1931,11 +1931,11 @@ func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetD
 		return Result__Response{tag: 0, Ok: Response{Status: __snglR.Status, Headers: __snglR.Headers, Body: __snglR.Body}}
 	}())
 	switch {
-	case (__match1.tag == 1):
-		r := __match1.Failed
+	case (__match0.tag == 1):
+		r := __match0.Failed
 		return Result__PetDetail{tag: 1, Failed: r}
 	default:
-		r := __match1.Ok
+		r := __match0.Ok
 		return func() Result__PetDetail {
 			__snglV, __snglMsg := sngljson.Decode[PetDetail](r.Body, func() *sngljson.Codec {
 				c0 := &sngljson.Codec{Kind: sngljson.Struct}
@@ -6041,14 +6041,14 @@ fun MainScreen() {
 }
 
 suspend fun petBreedRetrieveCall(id: String, life: Lifetime, __ctx_server: String): SnglResult__PetBreedDetail {
-    var __match2: SnglResult__Response = _answered(run { val __r = SnglCodec.send("get", (((__ctx_server + "/api/v1/pet-breeds/") + SnglCodec.escape(id)) + "/"), emptyMap(), null, life._id); if (__r.failed) (if (__r.cancelled) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __r.message)) else if (__r.timeout) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.TIMEOUT, message = __r.message)) else SnglResult__Response.Failed(Failure(message = __r.message))) else SnglResult__Response.Ok(Response(status = __r.status, headers = __r.headers, body = __r.body)) })
+    var __match0: SnglResult__Response = _answered(run { val __r = SnglCodec.send("get", (((__ctx_server + "/api/v1/pet-breeds/") + SnglCodec.escape(id)) + "/"), emptyMap(), null, life._id); if (__r.failed) (if (__r.cancelled) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __r.message)) else if (__r.timeout) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.TIMEOUT, message = __r.message)) else SnglResult__Response.Failed(Failure(message = __r.message))) else SnglResult__Response.Ok(Response(status = __r.status, headers = __r.headers, body = __r.body)) })
     when {
-    	(__match2 is SnglResult__Response.Failed) -> {
-    		var r = (__match2 as SnglResult__Response.Failed).value
+    	(__match0 is SnglResult__Response.Failed) -> {
+    		var r = (__match0 as SnglResult__Response.Failed).value
     		return SnglResult__PetBreedDetail.Failed(r.copy())
     	}
     	else -> {
-    		var r = (__match2 as SnglResult__Response.Ok).value
+    		var r = (__match0 as SnglResult__Response.Ok).value
     		return run { val __r = SnglCodec.decode(r.body, run { val c0 = SnglCodec<PetBreedDetail>(SnglCodec.STRUCT); val c1 = SnglCodec<PetBreedSummary>(SnglCodec.STRUCT); c0.fields = listOf(SnglCodecField("id", SnglCodec.int()), SnglCodecField("name", SnglCodec.string()), SnglCodecField("parent_breed", SnglCodec.option(c1))); c0.make = { a -> PetBreedDetail(id = a.at(0), name = a.at(1), parentBreed = a.at(2)) }; c0.read = { v -> listOf<Any?>(v.id, v.name, v.parentBreed) }; c1.fields = listOf(SnglCodecField("name", SnglCodec.string()), SnglCodecField("url", SnglCodec.string())); c1.make = { a -> PetBreedSummary(name = a.at(0), url = a.at(1)) }; c1.read = { v -> listOf<Any?>(v.name, v.url) }; c0 }); if (__r.error != null) SnglResult__PetBreedDetail.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__PetBreedDetail.Ok(__r.value) }
     	}
     }
@@ -6085,14 +6085,14 @@ suspend fun petListCall(limit: Int?, offset: Int?, life: Lifetime, __ctx_server:
 }
 
 suspend fun petRetrieveCall(id: String, life: Lifetime, __ctx_server: String): SnglResult__PetDetail {
-    var __match1: SnglResult__Response = _answered(run { val __r = SnglCodec.send("get", (((__ctx_server + "/api/v1/pets/") + SnglCodec.escape(id)) + "/"), emptyMap(), null, life._id); if (__r.failed) (if (__r.cancelled) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __r.message)) else if (__r.timeout) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.TIMEOUT, message = __r.message)) else SnglResult__Response.Failed(Failure(message = __r.message))) else SnglResult__Response.Ok(Response(status = __r.status, headers = __r.headers, body = __r.body)) })
+    var __match0: SnglResult__Response = _answered(run { val __r = SnglCodec.send("get", (((__ctx_server + "/api/v1/pets/") + SnglCodec.escape(id)) + "/"), emptyMap(), null, life._id); if (__r.failed) (if (__r.cancelled) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __r.message)) else if (__r.timeout) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.TIMEOUT, message = __r.message)) else SnglResult__Response.Failed(Failure(message = __r.message))) else SnglResult__Response.Ok(Response(status = __r.status, headers = __r.headers, body = __r.body)) })
     when {
-    	(__match1 is SnglResult__Response.Failed) -> {
-    		var r = (__match1 as SnglResult__Response.Failed).value
+    	(__match0 is SnglResult__Response.Failed) -> {
+    		var r = (__match0 as SnglResult__Response.Failed).value
     		return SnglResult__PetDetail.Failed(r.copy())
     	}
     	else -> {
-    		var r = (__match1 as SnglResult__Response.Ok).value
+    		var r = (__match0 as SnglResult__Response.Ok).value
     		return run { val __r = SnglCodec.decode(r.body, run { val c0 = SnglCodec<PetDetail>(SnglCodec.STRUCT); val c1 = SnglCodec<PetBreedSummary>(SnglCodec.STRUCT); val c2 = SnglCodec<PetPhotos>(SnglCodec.STRUCT); val c3 = SnglCodec<PetMeasurement>(SnglCodec.STRUCT); val c4 = SnglCodec<MeasureSummary>(SnglCodec.STRUCT); val c5 = SnglCodec<PetTag>(SnglCodec.STRUCT); val c6 = SnglCodec<TagSummary>(SnglCodec.STRUCT); c0.fields = listOf(SnglCodecField("id", SnglCodec.int()), SnglCodecField("name", SnglCodec.string()), SnglCodecField("adoption_fee", SnglCodec.option(SnglCodec.int())), SnglCodecField("age", SnglCodec.option(SnglCodec.int())), SnglCodecField("is_available", SnglCodec.option(SnglCodec.bool())), SnglCodecField("breed", c1), SnglCodecField("photos", c2), SnglCodecField("measurements", SnglCodec.list(c3)), SnglCodecField("tags", SnglCodec.list(c5))); c0.make = { a -> PetDetail(id = a.at(0), name = a.at(1), adoptionFee = a.at(2), age = a.at(3), isAvailable = a.at(4), breed = a.at(5), photos = a.at(6), measurements = a.at(7), tags = a.at(8)) }; c0.read = { v -> listOf<Any?>(v.id, v.name, v.adoptionFee, v.age, v.isAvailable, v.breed, v.photos, v.measurements, v.tags) }; c1.fields = listOf(SnglCodecField("name", SnglCodec.string()), SnglCodecField("url", SnglCodec.string())); c1.make = { a -> PetBreedSummary(name = a.at(0), url = a.at(1)) }; c1.read = { v -> listOf<Any?>(v.name, v.url) }; c2.fields = listOf(SnglCodecField("thumbnail_url", SnglCodec.option(SnglCodec.string()))); c2.make = { a -> PetPhotos(thumbnailUrl = a.at(0)) }; c2.read = { v -> listOf<Any?>(v.thumbnailUrl) }; c3.fields = listOf(SnglCodecField("base_value", SnglCodec.int()), SnglCodecField("margin", SnglCodec.int()), SnglCodecField("measure", c4)); c3.make = { a -> PetMeasurement(baseValue = a.at(0), margin = a.at(1), measure = a.at(2)) }; c3.read = { v -> listOf<Any?>(v.baseValue, v.margin, v.measure) }; c4.fields = listOf(SnglCodecField("name", SnglCodec.string()), SnglCodecField("url", SnglCodec.string())); c4.make = { a -> MeasureSummary(name = a.at(0), url = a.at(1)) }; c4.read = { v -> listOf<Any?>(v.name, v.url) }; c5.fields = listOf(SnglCodecField("slot", SnglCodec.int()), SnglCodecField("type", c6)); c5.make = { a -> PetTag(slot = a.at(0), type = a.at(1)) }; c5.read = { v -> listOf<Any?>(v.slot, v.type) }; c6.fields = listOf(SnglCodecField("name", SnglCodec.string()), SnglCodecField("url", SnglCodec.string())); c6.make = { a -> TagSummary(name = a.at(0), url = a.at(1)) }; c6.read = { v -> listOf<Any?>(v.name, v.url) }; c0 }); if (__r.error != null) SnglResult__PetDetail.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__PetDetail.Ok(__r.value) }
     	}
     }
@@ -6598,14 +6598,14 @@ body { font-family: system-ui, sans-serif; }
   state.life__inst0 = { _id: 0 };
   state.life__inst1 = { _id: 0 };
   async function petBreedRetrieveCall(id, life, __ctx_server) {
-    let __match2 = _answered(((__r) => __r.f ? __r.c ? { tag: "failed", value: { kind: "cancelled", message: __r.m, code: "" } } : __r.t ? { tag: "failed", value: { kind: "timeout", message: __r.m, code: "" } } : { tag: "failed", value: { kind: "transport", message: __r.m, code: "" } } : { tag: "ok", value: { status: __r.s, headers: __r.h, body: __r.b } })(await _snglHTTPSend("get", __ctx_server + "/api/v1/pet-breeds/" + encodeURIComponent(id).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()) + "/", null, null, life._id)));
-    if (__match2.tag === "failed") {
+    let __match0 = _answered(((__r) => __r.f ? __r.c ? { tag: "failed", value: { kind: "cancelled", message: __r.m, code: "" } } : __r.t ? { tag: "failed", value: { kind: "timeout", message: __r.m, code: "" } } : { tag: "failed", value: { kind: "transport", message: __r.m, code: "" } } : { tag: "ok", value: { status: __r.s, headers: __r.h, body: __r.b } })(await _snglHTTPSend("get", __ctx_server + "/api/v1/pet-breeds/" + encodeURIComponent(id).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()) + "/", null, null, life._id)));
+    if (__match0.tag === "failed") {
       ;
-      let r = __match2.value;
+      let r = __match0.value;
       return { tag: "failed", value: { ...r } };
     } else {
       ;
-      let r = __match2.value;
+      let r = __match0.value;
       return ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(r.body, (() => {
         const c0 = { k: "s" };
         const c1 = { k: "s" };
@@ -6655,14 +6655,14 @@ body { font-family: system-ui, sans-serif; }
     return { tag: "ok", value: { count: 0, next: null, previous: null, results: [] } };
   }
   async function petRetrieveCall(id, life, __ctx_server) {
-    let __match1 = _answered(((__r) => __r.f ? __r.c ? { tag: "failed", value: { kind: "cancelled", message: __r.m, code: "" } } : __r.t ? { tag: "failed", value: { kind: "timeout", message: __r.m, code: "" } } : { tag: "failed", value: { kind: "transport", message: __r.m, code: "" } } : { tag: "ok", value: { status: __r.s, headers: __r.h, body: __r.b } })(await _snglHTTPSend("get", __ctx_server + "/api/v1/pets/" + encodeURIComponent(id).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()) + "/", null, null, life._id)));
-    if (__match1.tag === "failed") {
+    let __match0 = _answered(((__r) => __r.f ? __r.c ? { tag: "failed", value: { kind: "cancelled", message: __r.m, code: "" } } : __r.t ? { tag: "failed", value: { kind: "timeout", message: __r.m, code: "" } } : { tag: "failed", value: { kind: "transport", message: __r.m, code: "" } } : { tag: "ok", value: { status: __r.s, headers: __r.h, body: __r.b } })(await _snglHTTPSend("get", __ctx_server + "/api/v1/pets/" + encodeURIComponent(id).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()) + "/", null, null, life._id)));
+    if (__match0.tag === "failed") {
       ;
-      let r = __match1.value;
+      let r = __match0.value;
       return { tag: "failed", value: { ...r } };
     } else {
       ;
-      let r = __match1.value;
+      let r = __match0.value;
       return ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(r.body, (() => {
         const c0 = { k: "s" };
         const c1 = { k: "s" };
@@ -7751,10 +7751,10 @@ component petBreedRetrieve[F any](
     )
 }
 -- run/go/fyne --
-pass sha256:3d04d298a438c4f3ce6c6c2ce2a211af
+pass sha256:623f20b0c415bda572020bf4ca078487
 -- run/go/gtk4 --
-pass sha256:67fe5d30c6000c9ab85871c9cb7b316e
+pass sha256:667bf9cc0fae73f9aa657487eb8bce93
 -- run/kotlin/android --
-pass sha256:6ac37116f865604c545fa3ede729eb1e
+pass sha256:2aead39ec468192a76eaf5a0e357fe14
 -- run/none/html --
-pass sha256:f679323bbdbe8c8ce716cfe967904b29
+pass sha256:0073b9cf5ec70d72f9be7400d22d9010

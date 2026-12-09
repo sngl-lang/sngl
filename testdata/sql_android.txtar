@@ -270,10 +270,10 @@ fun MainScreen() {
             }
             Button(onClick = {
                 SnglCodec.start {
-                	var __match1: SnglResult__option_int64 = countCall(Lifetime())
+                	var __match0: SnglResult__option_int64 = countCall(Lifetime())
                 	when {
-                		(__match1 is SnglResult__option_int64.Ok) -> {
-                			var n: Long? = (__match1 as SnglResult__option_int64.Ok).value
+                		(__match0 is SnglResult__option_int64.Ok) -> {
+                			var n: Long? = (__match0 as SnglResult__option_int64.Ok).value
                 			count__inst0 = (n ?: 0L)
                 		}
                 		else -> {
@@ -290,14 +290,14 @@ fun MainScreen() {
 }
 
 suspend fun addCall(title: String, pages: Long?, life: Lifetime): SnglResult__int64 {
-    var __match1: SnglResult__Executed = _exec(Statement(text = "\nINSERT INTO books (title, pages) VALUES (?, ?)", args = (((("[" + SnglCodec.encode(title, SnglCodec.string())) + ",") + SnglCodec.encode(pages, SnglCodec.option(SnglCodec.long()))) + "]")), life)
+    var __match0: SnglResult__Executed = _exec(Statement(text = "\nINSERT INTO books (title, pages) VALUES (?, ?)", args = (((("[" + SnglCodec.encode(title, SnglCodec.string())) + ",") + SnglCodec.encode(pages, SnglCodec.option(SnglCodec.long()))) + "]")), life)
     when {
-    	(__match1 is SnglResult__Executed.Failed) -> {
-    		var r = (__match1 as SnglResult__Executed.Failed).value
+    	(__match0 is SnglResult__Executed.Failed) -> {
+    		var r = (__match0 as SnglResult__Executed.Failed).value
     		return SnglResult__int64.Failed((classify(r)).copy())
     	}
     	else -> {
-    		var r = (__match1 as SnglResult__Executed.Ok).value
+    		var r = (__match0 as SnglResult__Executed.Ok).value
     		return SnglResult__int64.Ok(r.lastId)
     	}
     }
@@ -314,14 +314,14 @@ suspend fun _execThrough(c: Connection?, s: Statement, life: Lifetime): SnglResu
 }
 
 suspend fun countCall(life: Lifetime): SnglResult__option_int64 {
-    var __match2: SnglResult__option_CountRow = _one__CountRow(_rows__CountRow(_query(Statement(text = "SELECT count(*) FROM books", argKinds = listOf<String>(), columns = listOf("count"), kinds = listOf<String>()), life)))
+    var __match0: SnglResult__option_CountRow = _one__CountRow(_rows__CountRow(_query(Statement(text = "SELECT count(*) FROM books", argKinds = listOf<String>(), columns = listOf("count"), kinds = listOf<String>()), life)))
     when {
-    	(__match2 is SnglResult__option_CountRow.Failed) -> {
-    		var r = (__match2 as SnglResult__option_CountRow.Failed).value
+    	(__match0 is SnglResult__option_CountRow.Failed) -> {
+    		var r = (__match0 as SnglResult__option_CountRow.Failed).value
     		return SnglResult__option_int64.Failed(r.copy())
     	}
     	else -> {
-    		var r: CountRow? = (__match2 as SnglResult__option_CountRow.Ok).value
+    		var r: CountRow? = (__match0 as SnglResult__option_CountRow.Ok).value
     		if ((r == null)) {
     			return SnglResult__option_int64.Ok(null)
     		}
@@ -1091,4 +1091,4 @@ object SnglSql {
     }
 }
 -- run/kotlin/android --
-pass sha256:da77635df542217ab07ffe2cdffd297b
+pass sha256:7276af76660377d2790cf7dd2bbf7293

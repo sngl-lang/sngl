@@ -3389,9 +3389,11 @@ func (c *checker) inferLambda(x *ast.LambdaExpr) ir.Expr {
 		// one, so it says the same thing here.
 		restoreNarrow := c.clearNarrowings()
 		var prelude []ir.Stmt
+		restoreSeq := c.scopeMatchSeq()
 		restorePrelude := c.bodyPrelude(&prelude)
 		bodyExpr := c.checkExprExpecting(x.Body, fn.Return)
 		restorePrelude()
+		restoreSeq()
 		if fn.Return != nil && fn.Return.Kind != ir.TypeVoid {
 			// A return type taken from context may still name a parameter the
 			// call is inferring.

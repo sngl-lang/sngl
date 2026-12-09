@@ -255,7 +255,7 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 	if text == "" {
 		return nil
 	}
-	__match1 := func() Result__string {
+	__match0 := func() Result__string {
 		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
 			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -263,8 +263,8 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match1.tag == 0):
-		got := __match1.Ok
+	case (__match0.tag == 0):
+		got := __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -293,7 +293,7 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 	if text == "" {
 		return nil
 	}
-	__match1 := func() Result__int {
+	__match0 := func() Result__int {
 		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
 			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -301,8 +301,8 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match1.tag == 0):
-		var got int = __match1.Ok
+	case (__match0.tag == 0):
+		var got int = __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -895,7 +895,7 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 	if text == "" {
 		return nil
 	}
-	__match1 := func() Result__string {
+	__match0 := func() Result__string {
 		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
 			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -903,8 +903,8 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match1.tag == 0):
-		got := __match1.Ok
+	case (__match0.tag == 0):
+		got := __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -933,7 +933,7 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 	if text == "" {
 		return nil
 	}
-	__match1 := func() Result__int {
+	__match0 := func() Result__int {
 		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
 			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -941,8 +941,8 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match1.tag == 0):
-		var got int = __match1.Ok
+	case (__match0.tag == 0):
+		var got int = __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -1649,7 +1649,7 @@ func Load__string(name string, __ctx_store Store) *string {
 	if text == "" {
 		return nil
 	}
-	__match1 := func() Result__string {
+	__match0 := func() Result__string {
 		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
 			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -1657,8 +1657,8 @@ func Load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match1.tag == 0):
-		got := __match1.Ok
+	case (__match0.tag == 0):
+		got := __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -1687,7 +1687,7 @@ func Load__int(name string, __ctx_store Store) *int {
 	if text == "" {
 		return nil
 	}
-	__match1 := func() Result__int {
+	__match0 := func() Result__int {
 		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
 			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -1695,8 +1695,8 @@ func Load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match1.tag == 0):
-		var got int = __match1.Ok
+	case (__match0.tag == 0):
+		var got int = __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -2899,10 +2899,10 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
         if ((text == "")) {
         	return null
         }
-        var __match1: SnglResult__string = run { val __r = SnglCodec.decode(text, SnglCodec.string()); if (__r.error != null) SnglResult__string.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__string.Ok(__r.value) }
+        var __match0: SnglResult__string = run { val __r = SnglCodec.decode(text, SnglCodec.string()); if (__r.error != null) SnglResult__string.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__string.Ok(__r.value) }
         when {
-        	(__match1 is SnglResult__string.Ok) -> {
-        		var got = (__match1 as SnglResult__string.Ok).value
+        	(__match0 is SnglResult__string.Ok) -> {
+        		var got = (__match0 as SnglResult__string.Ok).value
         		return got
         	}
         	else -> {
@@ -2925,10 +2925,10 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
         if ((text == "")) {
         	return null
         }
-        var __match1: SnglResult__int = run { val __r = SnglCodec.decode(text, SnglCodec.int()); if (__r.error != null) SnglResult__int.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__int.Ok(__r.value) }
+        var __match0: SnglResult__int = run { val __r = SnglCodec.decode(text, SnglCodec.int()); if (__r.error != null) SnglResult__int.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__int.Ok(__r.value) }
         when {
-        	(__match1 is SnglResult__int.Ok) -> {
-        		var got = (__match1 as SnglResult__int.Ok).value
+        	(__match0 is SnglResult__int.Ok) -> {
+        		var got = (__match0 as SnglResult__int.Ok).value
         		return got
         	}
         	else -> {
@@ -3751,10 +3751,10 @@ window.__sngl_boot = () => {
       return null;
     }
     ;
-    let __match1 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "str" }));
-    if (__match1.tag === "ok") {
+    let __match0 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "str" }));
+    if (__match0.tag === "ok") {
       ;
-      let got = __match1.value;
+      let got = __match0.value;
       return got;
     } else {
       ;
@@ -3779,10 +3779,10 @@ window.__sngl_boot = () => {
       return null;
     }
     ;
-    let __match1 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "i" }));
-    if (__match1.tag === "ok") {
+    let __match0 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "i" }));
+    if (__match0.tag === "ok") {
       ;
-      let got = __match1.value;
+      let got = __match0.value;
       return got;
     } else {
       ;
@@ -4170,12 +4170,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:f9cd152ce85097285935ec2767cfb3d3
+pass sha256:1d7b57d64ed98ef2b6268063322d95f7
 -- run/go/fyne --
-pass sha256:aecca1aba7f8db97dc5bd86b0359bdba
+pass sha256:c07510ad282adf3fa4dda7fc6316fa85
 -- run/go/gtk4 --
-pass sha256:c6e4044158d1afc048ed4bf68947e987
+pass sha256:250b3fc6d9a6193d46d4d90e3423a984
 -- run/kotlin/android --
-pass sha256:2b23069436dbda9585d8c5d4a84c6922
+pass sha256:9e4d9577e3855fee7448ecfa2fc27acf
 -- run/none/html --
-pass sha256:2ca399e0587bc3ec21efe75f5c9c9584
+pass sha256:ef137ad39ffce50af0a39977c8eda05a

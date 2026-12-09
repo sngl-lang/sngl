@@ -125,14 +125,14 @@ fun MainScreen() {
         Column {
             Button(onClick = {
                 SnglCodec.start {
-                	var __match1: SnglResult__string = load()
+                	var __match0: SnglResult__string = load()
                 	when {
-                		(__match1 is SnglResult__string.Ok) -> {
-                			var r = (__match1 as SnglResult__string.Ok).value
+                		(__match0 is SnglResult__string.Ok) -> {
+                			var r = (__match0 as SnglResult__string.Ok).value
                 			text__inst0 = r
                 		}
                 		else -> {
-                			var r = (__match1 as SnglResult__string.Failed).value
+                			var r = (__match0 as SnglResult__string.Failed).value
                 			text__inst0 = r.message
                 		}
                 	}
@@ -603,4 +603,4 @@ class SnglCodecArgs(private val values: List<Any?>) {
     fun <F> at(i: Int): F = values[i] as F
 }
 -- run/kotlin/android --
-pass sha256:ed40c8ab299e5bc5b7b38c661de1d0c9
+pass sha256:a15df68f429004f10a0635cb1e15eb9d

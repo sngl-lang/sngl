@@ -667,7 +667,7 @@ typedef struct sngl_lambda39_env {
 
 typedef struct sngl_lambda41_env {
 	sngl_env hdr;
-	s_async__Result__Response __match2;
+	s_async__Result__Response __match0;
 	s___lambda1_caps state;
 } sngl_lambda41_env;
 
@@ -2490,14 +2490,14 @@ static void s_async__Result__Response__drop(s_async__Result__Response v) {
 
 static void sngl_lambda41_env__release(void *p) {
 	sngl_lambda41_env *e = p;
-	s_async__Result__Response__drop(e->__match2);
+	s_async__Result__Response__drop(e->__match0);
 	s___lambda1_caps__drop(e->state);
 	(void)e;
 }
 
 static void sngl_lambda41_env__rekeep(void *p) {
 	sngl_lambda41_env *e = p;
-	e->__match2 = s_async__Result__Response__keep(e->__match2);
+	e->__match0 = s_async__Result__Response__keep(e->__match0);
 	e->state = s___lambda1_caps__keep(e->state);
 	(void)e;
 }
@@ -5426,10 +5426,10 @@ static void sngl_lambda23(void *env_) {
 
 static void sngl_lambda41(void *env_) {
 	sngl_lambda41_env *env = env_;
-	s_async__Result__Response __match2 = env->__match2;
+	s_async__Result__Response __match0 = env->__match0;
 	s___lambda1_caps state = env->state;
-	if ((__match2).tag == 0) {
-		s_http__Response r = (__match2).ok;
+	if ((__match0).tag == 0) {
+		s_http__Response r = (__match0).ok;
 		state.sent__inst0->value = r.status;
 	} else {
 		state.sent__inst0->value = -1;
@@ -5442,8 +5442,8 @@ static void sngl_lambda39(void *env_) {
 	sngl_map_string__string __async_arg3 = env->__async_arg3;
 	sngl_opt_string __async_arg4 = env->__async_arg4;
 	s___lambda1_caps state = env->state;
-	s_async__Result__Response __match2 = sngl_request_40(2, SNGL_STR("http://127.0.0.1:47819/echo"), __async_arg2, __async_arg3, __async_arg4);
-	sngl_post((void (*)(void *))sngl_dispatch_void__void, sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda41, sngl_alloc_copy(&(sngl_lambda41_env[]){{.hdr = {sngl_lambda41_env__keep, false}, .__match2 = __match2, .state = state}}, sizeof(sngl_lambda41_env))}))}, sizeof(sngl_fn_void__void)), sngl_release);
+	s_async__Result__Response __match0 = sngl_request_40(2, SNGL_STR("http://127.0.0.1:47819/echo"), __async_arg2, __async_arg3, __async_arg4);
+	sngl_post((void (*)(void *))sngl_dispatch_void__void, sngl_heap_copy(&(sngl_fn_void__void[]){sngl_fn_void__void__keep(((sngl_fn_void__void){sngl_lambda41, sngl_alloc_copy(&(sngl_lambda41_env[]){{.hdr = {sngl_lambda41_env__keep, false}, .__match0 = __match0, .state = state}}, sizeof(sngl_lambda41_env))}))}, sizeof(sngl_fn_void__void)), sngl_release);
 }
 
 static void sngl_lambda42(void *env_) {
@@ -5819,7 +5819,7 @@ func (m *Model) __n2_click_handler() {
 	}()))
 	_ = __async_arg5
 	go func() {
-		__match2 := func() Result__Response {
+		__match0 := func() Result__Response {
 			_ = __async_arg3
 			__snglR, __snglF := snglhttp.Send(context.Background(), __async_arg2, "http://127.0.0.1:47819/echo", __async_arg4, __async_arg5)
 			if __snglF != nil {
@@ -5835,8 +5835,8 @@ func (m *Model) __n2_click_handler() {
 		}()
 		__snglDo(func() {
 			switch {
-			case (__match2.tag == 0):
-				r := __match2.Ok
+			case (__match0.tag == 0):
+				r := __match0.Ok
 				m.sent__inst0 = r.Status
 			default:
 				m.sent__inst0 = -1
@@ -6140,10 +6140,10 @@ fun MainScreen() {
             Text(text = (if ((answer__inst0 != null)) SnglCodec.encode(answer__inst0!!, run { val c0 = SnglCodec<Echo>(SnglCodec.STRUCT); val c1 = SnglCodec<Kind>(SnglCodec.ENUM); c0.fields = listOf(SnglCodecField("method", SnglCodec.string()), SnglCodecField("raw_query", SnglCodec.option(SnglCodec.string())), SnglCodecField("kind", c1)); c0.make = { a -> Echo(method = a.at(0), query = a.at(1), kind = a.at(2)) }; c0.read = { v -> listOf<Any?>(v.method, v.query, v.kind) }; c1.wires = listOf("hard-cover", "paperback"); c1.values = listOf(Kind.HARDCOVER, Kind.PAPERBACK); c0 }) else "-"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 SnglCodec.start {
-                	var __match2: SnglResult__Response = run { val __r = SnglCodec.send(SnglMethod.POST.toString(), "http://127.0.0.1:47819/echo", mapOf("X-Sngl" to "on"), SnglCodec.encode(Echo(method = "m"), run { val c0 = SnglCodec<Echo>(SnglCodec.STRUCT); val c1 = SnglCodec<Kind>(SnglCodec.ENUM); c0.fields = listOf(SnglCodecField("method", SnglCodec.string()), SnglCodecField("raw_query", SnglCodec.option(SnglCodec.string())), SnglCodecField("kind", c1)); c0.make = { a -> Echo(method = a.at(0), query = a.at(1), kind = a.at(2)) }; c0.read = { v -> listOf<Any?>(v.method, v.query, v.kind) }; c1.wires = listOf("hard-cover", "paperback"); c1.values = listOf(Kind.HARDCOVER, Kind.PAPERBACK); c0 }), 0); if (__r.failed) (if (__r.cancelled) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __r.message)) else if (__r.timeout) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.TIMEOUT, message = __r.message)) else SnglResult__Response.Failed(Failure(message = __r.message))) else SnglResult__Response.Ok(Response(status = __r.status, headers = __r.headers, body = __r.body)) }
+                	var __match0: SnglResult__Response = run { val __r = SnglCodec.send(SnglMethod.POST.toString(), "http://127.0.0.1:47819/echo", mapOf("X-Sngl" to "on"), SnglCodec.encode(Echo(method = "m"), run { val c0 = SnglCodec<Echo>(SnglCodec.STRUCT); val c1 = SnglCodec<Kind>(SnglCodec.ENUM); c0.fields = listOf(SnglCodecField("method", SnglCodec.string()), SnglCodecField("raw_query", SnglCodec.option(SnglCodec.string())), SnglCodecField("kind", c1)); c0.make = { a -> Echo(method = a.at(0), query = a.at(1), kind = a.at(2)) }; c0.read = { v -> listOf<Any?>(v.method, v.query, v.kind) }; c1.wires = listOf("hard-cover", "paperback"); c1.values = listOf(Kind.HARDCOVER, Kind.PAPERBACK); c0 }), 0); if (__r.failed) (if (__r.cancelled) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __r.message)) else if (__r.timeout) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.TIMEOUT, message = __r.message)) else SnglResult__Response.Failed(Failure(message = __r.message))) else SnglResult__Response.Ok(Response(status = __r.status, headers = __r.headers, body = __r.body)) }
                 	when {
-                		(__match2 is SnglResult__Response.Ok) -> {
-                			var r = (__match2 as SnglResult__Response.Ok).value
+                		(__match0 is SnglResult__Response.Ok) -> {
+                			var r = (__match0 as SnglResult__Response.Ok).value
                 			sent__inst0 = r.status
                 		}
                 		else -> {
@@ -7060,15 +7060,15 @@ body { font-family: system-ui, sans-serif; }
   var $0 = document.getElementById("$0");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", async function() {
-    let __match2 = ((__r) => __r.f ? __r.c ? { tag: "failed", value: { kind: "cancelled", message: __r.m, code: "" } } : __r.t ? { tag: "failed", value: { kind: "timeout", message: __r.m, code: "" } } : { tag: "failed", value: { kind: "transport", message: __r.m, code: "" } } : { tag: "ok", value: { status: __r.s, headers: __r.h, body: __r.b } })(await _snglHTTPSend("post", "http://127.0.0.1:47819/echo", /* @__PURE__ */ new Map([["X-Sngl", "on"]]), _snglJSONEncode({ method: "m", query: null, kind: "hardcover" }, (() => {
+    let __match0 = ((__r) => __r.f ? __r.c ? { tag: "failed", value: { kind: "cancelled", message: __r.m, code: "" } } : __r.t ? { tag: "failed", value: { kind: "timeout", message: __r.m, code: "" } } : { tag: "failed", value: { kind: "transport", message: __r.m, code: "" } } : { tag: "ok", value: { status: __r.s, headers: __r.h, body: __r.b } })(await _snglHTTPSend("post", "http://127.0.0.1:47819/echo", /* @__PURE__ */ new Map([["X-Sngl", "on"]]), _snglJSONEncode({ method: "m", query: null, kind: "hardcover" }, (() => {
       const c0 = { k: "s" };
       const c1 = { k: "e", w: ["hard-cover", "paperback"], n: ["hardcover", "paperback"] };
       c0.f = [["method", "method", { k: "str" }], ["query", "raw_query", { k: "o", e: { k: "str" } }], ["kind", "kind", c1]];
       return c0;
     })()), 0));
-    if (__match2.tag === "ok") {
+    if (__match0.tag === "ok") {
       ;
-      let r = __match2.value;
+      let r = __match0.value;
       state.sent__inst0 = r.status;
     } else {
       ;
@@ -7091,10 +7091,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:2f7c35c6310f60d3702fb1535d354310
+pass sha256:ccff36377139a0c4922ab44f24949f5d
 -- run/go/fyne --
-pass sha256:7e9f2f0de907df4c1c1fa7fbf61dd261
+pass sha256:b3f35e6104da379729f5b88fdaa2da38
 -- run/kotlin/android --
-pass sha256:2fc798e8f2b8860063ea4e394b132416
+pass sha256:62ff0962aecb6e2041d7b556af3448b9
 -- run/none/html --
-pass sha256:cf8b14420196ad6b39779e6ce884d026
+pass sha256:a47971a48c8f796a374f0aee88caceca

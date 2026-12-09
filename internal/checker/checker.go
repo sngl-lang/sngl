@@ -573,7 +573,8 @@ type checker struct {
 	// of the one being checked -- a match's subject, bound once -- and nil
 	// where there is no such place (preludeFor, noPrelude).
 	prelude *[]ir.Stmt
-	// matchSeq numbers the locals a match binds its subject to.
+	// matchSeq numbers the locals a match binds its subject to, within the
+	// outermost imperative body being checked (enterFuncBody).
 	matchSeq int
 	// matchSubjects are the match subjects read once per arm, judged once
 	// purity is known (reportImpureMatchSubjects).
@@ -4174,6 +4175,7 @@ func (c *checker) finishDeclarations(pkg *ir.Package) {
 // inside: the lambda's body runs later, or not at all, and by then the loop it
 // was written in may be over.
 func (c *checker) enterFuncBody() func() {
+	restoreSeq := c.scopeMatchSeq()
 	c.funcDepth++
 	savedLoops := c.loopDepth
 	c.loopDepth = 0
@@ -4183,6 +4185,7 @@ func (c *checker) enterFuncBody() func() {
 	restorePrelude := c.noPrelude()
 	return func() {
 		c.funcDepth--
+		restoreSeq()
 		c.loopDepth = savedLoops
 		restoreNarrow()
 		restorePrelude()

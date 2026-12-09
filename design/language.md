@@ -708,7 +708,11 @@ reads `ir.TransparentBlocks`; one carrying a condition down carries
 **The subject is evaluated once wherever a statement can hold it.** A subject
 that calls anything is bound to `__matchN` ahead of the statement, in an
 imperative block (`preludeFor`, set per statement by `checkBlockScoped`) and in
-an expression body, which is the one statement `return …` (`bodyPrelude`). A
+an expression body, which is the one statement `return …` (`bodyPrelude`). `N`
+counts from zero in each outermost body and on through the lambdas inside it
+(`scopeMatchSeq`): a library package is checked by whichever program imports it
+first, and a count kept for the whole check gave `settings.load` one name in
+`settings_kept` run alone and another in a full run. A
 position evaluated only some of the time -- the right of `&&`/`||`, a ternary's
 branch, a match's own arms, a condition loop's head -- has no such place
 (`noPrelude`), and neither has a view body: there the subject is read again per

@@ -106,32 +106,32 @@ c.main #keptc(name="KeptC") {
 }
 
 -- testrun/run/fyne/go/app.sngl/1 --
-sha256:165205311193d54e8d87b829b119039e
+sha256:4c0abf8e03d28bdda81f99bede4192e5
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/fyne/go/app.sngl/2 --
-sha256:165205311193d54e8d87b829b119039e
+sha256:4c0abf8e03d28bdda81f99bede4192e5
 {
   "stdout": "count 1\n"
 }
 -- testrun/run/gtk4/c/keptc/c.sngl/1 --
-sha256:5fa52706f487da932ae1bf24d798cb35
+sha256:7a28af4fa943d27c19029c33d5eda660
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/gtk4/c/keptc/c.sngl/2 --
-sha256:5fa52706f487da932ae1bf24d798cb35
+sha256:7a28af4fa943d27c19029c33d5eda660
 {
   "stdout": "count 1\n"
 }
 -- testrun/run/gtk4/go/app.sngl/1 --
-sha256:14b157ba8df23b2ee5b3033f94304455
+sha256:0d1e76f8b2854bb801da37d58ad30db5
 {
   "stdout": "count 0\n"
 }
 -- testrun/run/gtk4/go/app.sngl/2 --
-sha256:14b157ba8df23b2ee5b3033f94304455
+sha256:0d1e76f8b2854bb801da37d58ad30db5
 {
   "stdout": "count 1\n"
 }
