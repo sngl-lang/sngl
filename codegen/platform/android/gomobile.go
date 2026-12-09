@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -56,8 +57,10 @@ func golibClass(cfg Config) string {
 // an AAR at aarPath that exposes the module's exported functions to Kotlin,
 // and the packages golib's bind list names beside it. golib imports the
 // program's own Go packages, so it is joined to the program's module
-// (projectDir's) by a workspace, as a package of it would be.
-func gomobileBind(goLibDir, aarPath, projectDir string, combo androidtc.Combo) error {
+// (projectDir's) by a workspace, as a package of it would be. The native
+// library is built for the app's minSdk: gomobile's own default, API 16, is
+// older than any NDK the toolchain fetches supports.
+func gomobileBind(goLibDir, aarPath, projectDir string, minSdk int, combo androidtc.Combo) error {
 	gomobile, err := exec.LookPath("gomobile")
 	if err != nil {
 		return fmt.Errorf("gomobile not found in PATH (install with: go install golang.org/x/mobile/cmd/gomobile@latest)")
@@ -76,7 +79,7 @@ func gomobileBind(goLibDir, aarPath, projectDir string, combo androidtc.Combo) e
 	}
 
 	fmt.Fprintln(os.Stderr, "sngl: running gomobile bind...")
-	args := []string{"bind", "-target", "android", "-o", aarPath}
+	args := []string{"bind", "-target", "android", "-androidapi", strconv.Itoa(minSdk), "-o", aarPath}
 	if len(pkgs) > 0 {
 		args = append(args, "-javapkg", goBindPrefix)
 	}

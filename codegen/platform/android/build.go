@@ -26,7 +26,7 @@ func (g *Generator) Build(dir string, opts *ir.StructLit) (string, error) {
 
 	if cfg.GoLib {
 		aarPath := filepath.Join(dir, "golib.aar")
-		if err := gomobileBind(goLibDir, aarPath, cfg.ProjectDir, combo); err != nil {
+		if err := gomobileBind(goLibDir, aarPath, cfg.ProjectDir, cfg.minSdk(), combo); err != nil {
 			return "", fmt.Errorf("gomobile bind: %w", err)
 		}
 	}
