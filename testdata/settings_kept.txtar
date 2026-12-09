@@ -1,11 +1,11 @@
-sngl:settings on each target. A test keeps its values in the library's
+sngl:store/settings on each target. A test keeps its values in the library's
 memory var, which is program state, so each starts with none: nothing opens
 the platform's place, the program's own entry point being what opens it.
 
 targets bubbletea fyne gtk4 html android
 
 -- app.sngl --
-import settings "sngl:settings"
+import settings "sngl:store/settings"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -57,7 +57,7 @@ func testAValueThatNoLongerReadsIsPassedOver(t test.Test, c app) {
     t.assert(count == 1)
 }
 
-ui.app {
+ui.app(name="Settings") {
     app
 }
 func testAScopeKeepsItsOwn(t test.Test, c app) {
@@ -75,7 +75,6 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"duckfam.us/sngl/pkg/go/sngljson"
-	"duckfam.us/sngl/pkg/go/snglsettings"
 	"fmt"
 	"os"
 )
@@ -247,22 +246,16 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func (m *Model) load__string(name string, __ctx_store Store) *string {
-	var __lt0 string
-	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		__lt0 = func() string {
-			if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
-				return __v
-			}
-			return ""
-		}()
-	} else {
-		__lt0 = snglsettings.Read(_scope(__ctx_store), name)
-	}
-	text := __lt0
+	text := func() string {
+		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
+			return __v
+		}
+		return ""
+	}()
 	if text == "" {
 		return nil
 	}
-	__match0 := func() Result__string {
+	__match1 := func() Result__string {
 		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
 			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -270,8 +263,8 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
-		got := __match0.Ok
+	case (__match1.tag == 0):
+		got := __match1.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -280,41 +273,27 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 
 func (m *Model) save__int(name string, value int, __ctx_store Store) {
 	text := sngljson.Encode[int](value, &sngljson.Codec{Kind: sngljson.Int})
-	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		m.memory[((_scope(__ctx_store) + "/") + name)] = text
-	} else {
-		snglsettings.Write(_scope(__ctx_store), name, text)
-	}
-	m.__after_sngl_settings_save__int()
+	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	m.__after_sngl_store_settings_save__int()
 }
 
 func (m *Model) save__string(name string, value string, __ctx_store Store) {
 	text := sngljson.Encode[string](value, &sngljson.Codec{Kind: sngljson.String})
-	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		m.memory[((_scope(__ctx_store) + "/") + name)] = text
-	} else {
-		snglsettings.Write(_scope(__ctx_store), name, text)
-	}
-	m.__after_sngl_settings_save__string()
+	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	m.__after_sngl_store_settings_save__string()
 }
 
 func (m *Model) load__int(name string, __ctx_store Store) *int {
-	var __lt0 string
-	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		__lt0 = func() string {
-			if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
-				return __v
-			}
-			return ""
-		}()
-	} else {
-		__lt0 = snglsettings.Read(_scope(__ctx_store), name)
-	}
-	text := __lt0
+	text := func() string {
+		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
+			return __v
+		}
+		return ""
+	}()
 	if text == "" {
 		return nil
 	}
-	__match0 := func() Result__int {
+	__match1 := func() Result__int {
 		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
 			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -322,8 +301,8 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
-		var got int = __match0.Ok
+	case (__match1.tag == 0):
+		var got int = __match1.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -340,11 +319,11 @@ func _scope(s Store) string {
 	return __lt0
 }
 
-func (m *Model) __after_sngl_settings_save__int() {
+func (m *Model) __after_sngl_store_settings_save__int() {
 	return
 }
 
-func (m *Model) __after_sngl_settings_save__string() {
+func (m *Model) __after_sngl_store_settings_save__string() {
 	return
 }
 
@@ -653,7 +632,6 @@ func (m Model) View() tea.View {
 }
 
 func main() {
-	snglsettings.Open(snglsettings.File("sngl-app"))
 	p := tea.NewProgram(New())
 	_, err := p.Run()
 	if err != nil {
@@ -748,9 +726,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/fyneprefs"
 	"duckfam.us/sngl/pkg/go/sngljson"
-	"duckfam.us/sngl/pkg/go/snglsettings"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
@@ -910,22 +886,16 @@ func (m *Model) __init(preset map[string]bool) {
 }
 
 func (m *Model) load__string(name string, __ctx_store Store) *string {
-	var __lt0 string
-	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		__lt0 = func() string {
-			if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
-				return __v
-			}
-			return ""
-		}()
-	} else {
-		__lt0 = snglsettings.Read(_scope(__ctx_store), name)
-	}
-	text := __lt0
+	text := func() string {
+		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
+			return __v
+		}
+		return ""
+	}()
 	if text == "" {
 		return nil
 	}
-	__match0 := func() Result__string {
+	__match1 := func() Result__string {
 		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
 			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -933,8 +903,8 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
-		got := __match0.Ok
+	case (__match1.tag == 0):
+		got := __match1.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -943,41 +913,27 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 
 func (m *Model) save__int(name string, value int, __ctx_store Store) {
 	text := sngljson.Encode[int](value, &sngljson.Codec{Kind: sngljson.Int})
-	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		m.memory[((_scope(__ctx_store) + "/") + name)] = text
-	} else {
-		snglsettings.Write(_scope(__ctx_store), name, text)
-	}
-	m.__after_sngl_settings_save__int()
+	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	m.__after_sngl_store_settings_save__int()
 }
 
 func (m *Model) save__string(name string, value string, __ctx_store Store) {
 	text := sngljson.Encode[string](value, &sngljson.Codec{Kind: sngljson.String})
-	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		m.memory[((_scope(__ctx_store) + "/") + name)] = text
-	} else {
-		snglsettings.Write(_scope(__ctx_store), name, text)
-	}
-	m.__after_sngl_settings_save__string()
+	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	m.__after_sngl_store_settings_save__string()
 }
 
 func (m *Model) load__int(name string, __ctx_store Store) *int {
-	var __lt0 string
-	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		__lt0 = func() string {
-			if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
-				return __v
-			}
-			return ""
-		}()
-	} else {
-		__lt0 = snglsettings.Read(_scope(__ctx_store), name)
-	}
-	text := __lt0
+	text := func() string {
+		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
+			return __v
+		}
+		return ""
+	}()
 	if text == "" {
 		return nil
 	}
-	__match0 := func() Result__int {
+	__match1 := func() Result__int {
 		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
 			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -985,8 +941,8 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
-		var got int = __match0.Ok
+	case (__match1.tag == 0):
+		var got int = __match1.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -1003,11 +959,11 @@ func _scope(s Store) string {
 	return __lt0
 }
 
-func (m *Model) __after_sngl_settings_save__int() {
+func (m *Model) __after_sngl_store_settings_save__int() {
 	return
 }
 
-func (m *Model) __after_sngl_settings_save__string() {
+func (m *Model) __after_sngl_store_settings_save__string() {
 	return
 }
 
@@ -1446,9 +1402,8 @@ func (c *PrefsInstance) Set__on_count(__v *int) {
 func (c *PrefsInstance) Destroy() {}
 
 func main() {
-	a := app.NewWithID("sngl-app")
-	snglsettings.Open(fyneprefs.Of(a))
-	w := a.NewWindow("SNGL App")
+	a := app.New()
+	w := a.NewWindow("Settings")
 	m := New()
 	w.SetContent(m.BuildUI())
 	w.Resize(fyne.NewSize(480, 640))
@@ -1550,7 +1505,6 @@ package main
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
 	"duckfam.us/sngl/pkg/go/sngljson"
-	"duckfam.us/sngl/pkg/go/snglsettings"
 	"fmt"
 	"os"
 	"runtime"
@@ -1686,22 +1640,16 @@ type snglState struct {
 var m = &snglState{}
 
 func Load__string(name string, __ctx_store Store) *string {
-	var __lt0 string
-	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		__lt0 = func() string {
-			if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
-				return __v
-			}
-			return ""
-		}()
-	} else {
-		__lt0 = snglsettings.Read(_scope(__ctx_store), name)
-	}
-	text := __lt0
+	text := func() string {
+		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
+			return __v
+		}
+		return ""
+	}()
 	if text == "" {
 		return nil
 	}
-	__match0 := func() Result__string {
+	__match1 := func() Result__string {
 		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
 			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -1709,8 +1657,8 @@ func Load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
-		got := __match0.Ok
+	case (__match1.tag == 0):
+		got := __match1.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -1719,41 +1667,27 @@ func Load__string(name string, __ctx_store Store) *string {
 
 func Save__int(name string, value int, __ctx_store Store) {
 	text := sngljson.Encode[int](value, &sngljson.Codec{Kind: sngljson.Int})
-	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		m.memory[((_scope(__ctx_store) + "/") + name)] = text
-	} else {
-		snglsettings.Write(_scope(__ctx_store), name, text)
-	}
-	__after_sngl_settings_save__int()
+	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	__after_sngl_store_settings_save__int()
 }
 
 func Save__string(name string, value string, __ctx_store Store) {
 	text := sngljson.Encode[string](value, &sngljson.Codec{Kind: sngljson.String})
-	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		m.memory[((_scope(__ctx_store) + "/") + name)] = text
-	} else {
-		snglsettings.Write(_scope(__ctx_store), name, text)
-	}
-	__after_sngl_settings_save__string()
+	m.memory[((_scope(__ctx_store) + "/") + name)] = text
+	__after_sngl_store_settings_save__string()
 }
 
 func Load__int(name string, __ctx_store Store) *int {
-	var __lt0 string
-	if (__ctx_store.Place == "memory") || !snglsettings.Persistent() {
-		__lt0 = func() string {
-			if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
-				return __v
-			}
-			return ""
-		}()
-	} else {
-		__lt0 = snglsettings.Read(_scope(__ctx_store), name)
-	}
-	text := __lt0
+	text := func() string {
+		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
+			return __v
+		}
+		return ""
+	}()
 	if text == "" {
 		return nil
 	}
-	__match0 := func() Result__int {
+	__match1 := func() Result__int {
 		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
 			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -1761,8 +1695,8 @@ func Load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
-		var got int = __match0.Ok
+	case (__match1.tag == 0):
+		var got int = __match1.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -2574,11 +2508,11 @@ func _menuEntrySelect(w cgo.Widget) {
 	}
 }
 
-func __after_sngl_settings_save__int() {
+func __after_sngl_store_settings_save__int() {
 	return
 }
 
-func __after_sngl_settings_save__string() {
+func __after_sngl_store_settings_save__string() {
 	return
 }
 
@@ -2850,7 +2784,6 @@ func snglEntryCaptureFile(path string, width int, height int) int {
 
 func main() {
 	runtime.LockOSThread()
-	snglsettings.Open(snglsettings.File("sngl-app"))
 	status := snglEntryMain(func() {
 		snglInit()
 		snglBuild()
@@ -2867,10 +2800,10 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
--- out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt --
+-- out/kotlin/android/app/src/main/java/test/sngl/settings/MainScreen.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
 
-package test.sngl.app
+package test.sngl.settings
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -2962,14 +2895,14 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var __effects1_torn by mutableStateOf(__snglPre(__pre, "__effects1_torn") { false })
     var __effects1_steps by mutableStateOf(__snglPre(__pre, "__effects1_steps") { 0 })
     fun load__string(name: String, __ctx_store: Store): String? {
-        var text = (if (((__ctx_store.place == SnglPlace.MEMORY) || !SnglSettings.persistent())) memory.getOrDefault((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name), "") else SnglSettings.read((if ((__ctx_store.scope != null)) __ctx_store.scope!! else ""), name))
+        var text = memory.getOrDefault((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name), "")
         if ((text == "")) {
         	return null
         }
-        var __match0: SnglResult__string = run { val __r = SnglCodec.decode(text, SnglCodec.string()); if (__r.error != null) SnglResult__string.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__string.Ok(__r.value) }
+        var __match1: SnglResult__string = run { val __r = SnglCodec.decode(text, SnglCodec.string()); if (__r.error != null) SnglResult__string.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__string.Ok(__r.value) }
         when {
-        	(__match0 is SnglResult__string.Ok) -> {
-        		var got = (__match0 as SnglResult__string.Ok).value
+        	(__match1 is SnglResult__string.Ok) -> {
+        		var got = (__match1 as SnglResult__string.Ok).value
         		return got
         	}
         	else -> {
@@ -2979,37 +2912,35 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
     fun save__int(name: String, value: Int, __ctx_store: Store) {
         var text = SnglCodec.encode(value, SnglCodec.int())
-        if (((__ctx_store.place == SnglPlace.MEMORY) || !SnglSettings.persistent())) {
-        	memory = memory + ((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name) to text)
-        } else {
-        	SnglSettings.write((if ((__ctx_store.scope != null)) __ctx_store.scope!! else ""), name, text)
-        }
-        __after_sngl_settings_save__int()
+        memory = memory + ((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name) to text)
+        __after_sngl_store_settings_save__int()
     }
     fun save__string(name: String, value: String, __ctx_store: Store) {
         var text = SnglCodec.encode(value, SnglCodec.string())
-        if (((__ctx_store.place == SnglPlace.MEMORY) || !SnglSettings.persistent())) {
-        	memory = memory + ((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name) to text)
-        } else {
-        	SnglSettings.write((if ((__ctx_store.scope != null)) __ctx_store.scope!! else ""), name, text)
-        }
-        __after_sngl_settings_save__string()
+        memory = memory + ((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name) to text)
+        __after_sngl_store_settings_save__string()
     }
     fun load__int(name: String, __ctx_store: Store): Int? {
-        var text = (if (((__ctx_store.place == SnglPlace.MEMORY) || !SnglSettings.persistent())) memory.getOrDefault((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name), "") else SnglSettings.read((if ((__ctx_store.scope != null)) __ctx_store.scope!! else ""), name))
+        var text = memory.getOrDefault((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name), "")
         if ((text == "")) {
         	return null
         }
-        var __match0: SnglResult__int = run { val __r = SnglCodec.decode(text, SnglCodec.int()); if (__r.error != null) SnglResult__int.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__int.Ok(__r.value) }
+        var __match1: SnglResult__int = run { val __r = SnglCodec.decode(text, SnglCodec.int()); if (__r.error != null) SnglResult__int.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__int.Ok(__r.value) }
         when {
-        	(__match0 is SnglResult__int.Ok) -> {
-        		var got = (__match0 as SnglResult__int.Ok).value
+        	(__match1 is SnglResult__int.Ok) -> {
+        		var got = (__match1 as SnglResult__int.Ok).value
         		return got
         	}
         	else -> {
         		return null
         	}
         }
+    }
+    fun __after_sngl_store_settings_save__int() {
+        return
+    }
+    fun __after_sngl_store_settings_save__string() {
+        return
     }
     fun __effect6_update() {
         if (((__effect6_key != null) && (__effect6_key!! != held__inst0__inst0))) {
@@ -3209,16 +3140,8 @@ fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?
         }
     }
 }
-
-fun __after_sngl_settings_save__int() {
-    return
-}
-
-fun __after_sngl_settings_save__string() {
-    return
-}
--- out/kotlin/android/app/src/main/java/test/sngl/app/SnglCodec.kt --
-package test.sngl.app
+-- out/kotlin/android/app/src/main/java/test/sngl/settings/SnglCodec.kt --
+package test.sngl.settings
 
 // The runtime behind sngl:json and sngl:http, written beside MainScreen.kt
 // when a program reaches either. The compiler hands each call a Codec it
@@ -3660,38 +3583,10 @@ class SnglCodecArgs(private val values: List<Any?>) {
     @Suppress("UNCHECKED_CAST")
     fun <F> at(i: Int): F = values[i] as F
 }
--- out/kotlin/android/app/src/main/java/test/sngl/app/SnglSettings.kt --
-package test.sngl.app
-
-import android.content.Context
-import android.content.SharedPreferences
-
-// sngl:settings' place: the app's SharedPreferences, "sngl.settings" for the
-// app's own values and "sngl.settings.<scope>" for a scope's. MainActivity
-// opens it; a test runs on an activity of its own and never does, so it keeps
-// its values in the library's memory.
-object SnglSettings {
-    private var context: Context? = null
-
-    fun init(c: Context) {
-        context = c.applicationContext
-    }
-
-    fun persistent(): Boolean = context != null
-
-    private fun prefs(scope: String): SharedPreferences? =
-        context?.getSharedPreferences(if (scope.isEmpty()) "sngl.settings" else "sngl.settings.$scope", Context.MODE_PRIVATE)
-
-    fun read(scope: String, name: String): String = prefs(scope)?.getString(name, null) ?: ""
-
-    fun write(scope: String, name: String, text: String) {
-        prefs(scope)?.edit()?.putString(name, text)?.apply()
-    }
-}
--- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
+-- out/kotlin/android/app/src/test/kotlin/test/sngl/settings/MainScreenTest.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
 
-package test.sngl.app
+package test.sngl.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -3825,7 +3720,6 @@ body { font-family: system-ui, sans-serif; }
 
 
 <script>
-window.__snglSettingsInMemory = true;
 window.__snglErrors = [];
 addEventListener("error", (e) => window.__snglErrors.push(String(e.message)));
 addEventListener("unhandledrejection", (e) => window.__snglErrors.push(String(e.reason?.message ?? e.reason)));
@@ -3851,16 +3745,16 @@ window.__sngl_boot = () => {
     window.__sngl_state = state;
   }
   function load__string(name, __ctx_store2) {
-    let text = __ctx_store2.place === "memory" || !(typeof localStorage !== "undefined" && !globalThis.__snglSettingsInMemory) ? state.memory.has((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) ? state.memory.get((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) : "" : localStorage.getItem("sngl.settings/" + (__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) ?? "";
+    let text = state.memory.has((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) ? state.memory.get((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) : "";
     if (text === "") {
       ;
       return null;
     }
     ;
-    let __match0 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "str" }));
-    if (__match0.tag === "ok") {
+    let __match1 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "str" }));
+    if (__match1.tag === "ok") {
       ;
-      let got = __match0.value;
+      let got = __match1.value;
       return got;
     } else {
       ;
@@ -3870,39 +3764,25 @@ window.__sngl_boot = () => {
   }
   function save__int(name, value, __ctx_store2) {
     let text = _snglJSONEncode(value, { k: "i" });
-    if (__ctx_store2.place === "memory" || !(typeof localStorage !== "undefined" && !globalThis.__snglSettingsInMemory)) {
-      ;
-      state.memory.set((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
-    } else {
-      ;
-      localStorage.setItem("sngl.settings/" + (__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
-    }
-    ;
-    __after_sngl_settings_save__int();
+    state.memory.set((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
+    __after_sngl_store_settings_save__int();
   }
   function save__string(name, value, __ctx_store2) {
     let text = _snglJSONEncode(value, { k: "str" });
-    if (__ctx_store2.place === "memory" || !(typeof localStorage !== "undefined" && !globalThis.__snglSettingsInMemory)) {
-      ;
-      state.memory.set((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
-    } else {
-      ;
-      localStorage.setItem("sngl.settings/" + (__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
-    }
-    ;
-    __after_sngl_settings_save__string();
+    state.memory.set((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
+    __after_sngl_store_settings_save__string();
   }
   function load__int(name, __ctx_store2) {
-    let text = __ctx_store2.place === "memory" || !(typeof localStorage !== "undefined" && !globalThis.__snglSettingsInMemory) ? state.memory.has((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) ? state.memory.get((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) : "" : localStorage.getItem("sngl.settings/" + (__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) ?? "";
+    let text = state.memory.has((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) ? state.memory.get((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) : "";
     if (text === "") {
       ;
       return null;
     }
     ;
-    let __match0 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "i" }));
-    if (__match0.tag === "ok") {
+    let __match1 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "i" }));
+    if (__match1.tag === "ok") {
       ;
-      let got = __match0.value;
+      let got = __match1.value;
       return got;
     } else {
       ;
@@ -3962,10 +3842,10 @@ window.__sngl_boot = () => {
   var __effects1_pending = false;
   var __effects1_torn = false;
   var __effects1_steps = 0;
-  function __after_sngl_settings_save__int() {
+  function __after_sngl_store_settings_save__int() {
     return;
   }
-  function __after_sngl_settings_save__string() {
+  function __after_sngl_store_settings_save__string() {
     return;
   }
   function __effect4_enter() {
@@ -4290,12 +4170,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:614bedbf4cfb91298b7210a94f62fe6d
+pass sha256:f9cd152ce85097285935ec2767cfb3d3
 -- run/go/fyne --
-pass sha256:72889e56e404b8a108935668c628180b
+pass sha256:aecca1aba7f8db97dc5bd86b0359bdba
 -- run/go/gtk4 --
-pass sha256:7cc88dab884395742f53ada2082a21de
+pass sha256:c6e4044158d1afc048ed4bf68947e987
 -- run/kotlin/android --
-pass sha256:4b81ab6c6ea9a09fc881777faca044be
+pass sha256:2b23069436dbda9585d8c5d4a84c6922
 -- run/none/html --
-pass sha256:871b6cf9b7f029c8956987373590bf6f
+pass sha256:2ca399e0587bc3ec21efe75f5c9c9584

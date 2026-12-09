@@ -1067,25 +1067,26 @@ those names shadows it — the grammar reserves none of them.
 Everything else the standard library provides is imported, and each directory
 under `lib/` is one package, `lib/<path>` being `sngl:<path>`:
 
-| Package             | Provides                                                                                           |
-|---------------------|----------------------------------------------------------------------------------------------------|
-| `sngl:ui`           | the portable components, `window`, the `node` family, `Style`, the style enums, `measurement`      |
-| `sngl:ui/draw`      | `canvas` and the 2D `shape` family it hosts                                                        |
-| `sngl:ui/markup`    | inline rich text: the `span` family, `richText`, and the block components a document is written in |
-| `sngl:ui/markup/md` | the vocabulary of the `md:` scheme, such as the `order` mark                                       |
-| `sngl:build`        | the families a root and an artifact hold, the `platform` identity type, and `build.opt`            |
-| `sngl:x/gen`        | what a target package says about what it generates                                                 |
-| `sngl:x/gen/cache`  | what a generated file records it was generated from                                                |
-| `sngl:time`         | `date`, `time`, `datetime`, `duration`, `timer`                                                    |
-| `sngl:seq`          | `count`, `range`, `step`: the `iter[int]` sequences a counting loop walks                          |
-| `sngl:family`       | the `crosses` and `eventless` marks, and the `one[T]` slot count                                   |
-| `sngl:math`         | `pi`, `tau`                                                                                        |
-| `sngl:async`        | `start`, `do`, `query`, and `Lifetime`: what a request belongs to, ended to stop it                |
-| `sngl:dialog`       | `Alert`, `File`                                                                                    |
-| `sngl:settings`     | `kept`, `load`, `save` and the `store` context: values an app keeps from one run to the next       |
-| `sngl:test`         | `Test`                                                                                             |
-| `sngl:i18n`         | the translation surface `$"…"` lowers to                                                           |
-| `sngl:macro`        | the marks a package writes to describe its own declarations (`foreign`, …)                         |
+| Package               | Provides                                                                                                     |
+|-----------------------|--------------------------------------------------------------------------------------------------------------|
+| `sngl:ui`             | the portable components, `window`, the `node` family, `Style`, the style enums, `measurement`                |
+| `sngl:ui/draw`        | `canvas` and the 2D `shape` family it hosts                                                                  |
+| `sngl:ui/markup`      | inline rich text: the `span` family, `richText`, and the block components a document is written in           |
+| `sngl:ui/markup/md`   | the vocabulary of the `md:` scheme, such as the `order` mark                                                 |
+| `sngl:build`          | the families a root and an artifact hold, the `platform` identity type, and `build.opt`                      |
+| `sngl:x/gen`          | what a target package says about what it generates                                                           |
+| `sngl:x/gen/cache`    | what a generated file records it was generated from                                                          |
+| `sngl:time`           | `date`, `time`, `datetime`, `duration`, `timer`                                                              |
+| `sngl:seq`            | `count`, `range`, `step`: the `iter[int]` sequences a counting loop walks                                    |
+| `sngl:family`         | the `crosses` and `eventless` marks, and the `one[T]` slot count                                             |
+| `sngl:math`           | `pi`, `tau`                                                                                                  |
+| `sngl:async`          | `start`, `do`, `query`, and `Lifetime`: what a request belongs to, ended to stop it                          |
+| `sngl:dialog`         | `Alert`, `File`                                                                                              |
+| `sngl:store/settings` | `kept`, `load`, `save` and the `store` context: values an app keeps from one run to the next                 |
+| `sngl:store/secret`   | `save`, `load`, `forget`, `available` and the `store` context: a named secret in the platform's secure store |
+| `sngl:test`           | `Test`                                                                                                       |
+| `sngl:i18n`           | the translation surface `$"…"` lowers to                                                                     |
+| `sngl:macro`          | the marks a package writes to describe its own declarations (`foreign`, …)                                   |
 
 A library package is imported under an alias, conventionally its last path
 segment, and its members are written qualified:

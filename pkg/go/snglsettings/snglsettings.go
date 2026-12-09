@@ -1,4 +1,4 @@
-// Package snglsettings is the runtime behind sngl:settings for a program
+// Package snglsettings is the runtime behind sngl:store/settings for a program
 // compiled to Go: the place a program's entry point opens, and what the
 // library reads and writes through it.
 //
@@ -31,13 +31,6 @@ func Open(p Place) {
 	mu.Lock()
 	defer mu.Unlock()
 	place = p
-}
-
-// Persistent reports whether a place is open.
-func Persistent() bool {
-	mu.Lock()
-	defer mu.Unlock()
-	return place != nil
 }
 
 // Read is the text stored under name in scope, or "" where none is.

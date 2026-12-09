@@ -94,10 +94,20 @@ fun MainScreen() {
     var visible__inst0 by remember { mutableStateOf(true) }
 
 
+    fun __after_sngl_platform_android_commit__inst0() {
+        return
+    }
+
+
     fun commit__inst0(v: String) {
         server = v
         edited__inst0 = false
         __after_sngl_platform_android_commit__inst0()
+    }
+
+
+    fun __after_sngl_platform_android_commit__inst1() {
+        return
     }
 
 
@@ -108,10 +118,20 @@ fun MainScreen() {
     }
 
 
+    fun __after_sngl_platform_android_commit__inst2() {
+        return
+    }
+
+
     fun commit__inst2(v: String) {
         query = v
         edited__inst2 = false
         __after_sngl_platform_android_commit__inst2()
+    }
+
+
+    fun __after_sngl_platform_android_commit__inst3() {
+        return
     }
 
 
@@ -122,6 +142,11 @@ fun MainScreen() {
     }
 
 
+    fun __after_sngl_platform_android_commit__inst4() {
+        return
+    }
+
+
     fun commit__inst4(v: String) {
         pin = v
         edited__inst4 = false
@@ -129,10 +154,20 @@ fun MainScreen() {
     }
 
 
+    fun __after_sngl_platform_android_commit__inst5() {
+        return
+    }
+
+
     fun commit__inst5(v: String) {
         phone = v
         edited__inst5 = false
         __after_sngl_platform_android_commit__inst5()
+    }
+
+
+    fun __after_sngl_platform_android_commit__inst6() {
+        return
     }
 
 
@@ -232,34 +267,6 @@ fun MainScreen() {
             }, onSubmit = {})
         }
     }
-}
-
-fun __after_sngl_platform_android_commit__inst0() {
-    return
-}
-
-fun __after_sngl_platform_android_commit__inst1() {
-    return
-}
-
-fun __after_sngl_platform_android_commit__inst2() {
-    return
-}
-
-fun __after_sngl_platform_android_commit__inst3() {
-    return
-}
-
-fun __after_sngl_platform_android_commit__inst4() {
-    return
-}
-
-fun __after_sngl_platform_android_commit__inst5() {
-    return
-}
-
-fun __after_sngl_platform_android_commit__inst6() {
-    return
 }
 -- out/kotlin/android/SnglAutofocus.kt --
 package test.sngl.app
@@ -531,4 +538,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:34fd4caf7795e2c342790445f018c67a
+pass sha256:c1908f633817a6f66034a59d6e80f56b

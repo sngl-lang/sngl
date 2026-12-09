@@ -165,6 +165,10 @@ func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
 		io.WriteString(e, `
         SnglSettings.init(this)`)
 	}
+	if d.HasSecret {
+		io.WriteString(e, `
+        SnglSecret.init(this)`)
+	}
 	if d.HasSQL {
 		io.WriteString(e, `
         SnglSql.init(this)`)

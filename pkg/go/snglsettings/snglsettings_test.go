@@ -35,9 +35,6 @@ func TestFileKeepsValuesAcrossPlaces(t *testing.T) {
 func TestNothingIsKeptUntilOpened(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	Open(nil)
-	if Persistent() {
-		t.Fatal("persistent before Open")
-	}
 	Write("", "n", "1")
 	if got := Read("", "n"); got != "" {
 		t.Errorf("read %q before Open", got)

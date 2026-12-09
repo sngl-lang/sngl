@@ -151,6 +151,7 @@ func (g *Generator) configFromRequest(req *codegen.Request) (Config, error) {
 func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error {
 	cfg := c.cfg
 	cfg.settings = codegen.UsesSettings(req.Pkg)
+	cfg.secret = codegen.UsesSecret(req.Pkg)
 	cfg.sql = kotlin.UsesSQL(req.Pkg)
 	ctx := c.ctx
 	// In --opt test=true builds the Compose source needs a hoisted
@@ -213,6 +214,9 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err := emitSettingsFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
 			return err
 		}
+		if err := emitSecretFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
+			return err
+		}
 	} else if cfg.UseGradle() {
 		pkgPath := pkgToPath(cfg.Package)
 		if err := src.write(sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", req.Lang, ktOpts); err != nil {
@@ -231,6 +235,9 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			return err
 		}
 		if err := emitSettingsFile(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg.Package); err != nil {
+			return err
+		}
+		if err := emitSecretFile(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg.Package); err != nil {
 			return err
 		}
 		testAgentInc := ""
@@ -290,6 +297,9 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			return err
 		}
 		if err := emitSettingsFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
+			return err
+		}
+		if err := emitSecretFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
 			return err
 		}
 		for _, f := range directBuildFiles(cfg, usesI18n, usesAssets(req.Pkg), permissions(req.Pkg), deviceAgent) {

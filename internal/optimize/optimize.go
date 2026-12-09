@@ -44,6 +44,7 @@ type Config struct {
 	Platform string // "html", "bubbletea"
 	Language string // "js", "go"
 	Dir      string // project directory (for compile-time go run execution)
+	App      string // output name, what a store keeps its values under (store._app)
 
 	// NoCacheBust disables content-hash filename mangling for file: assets
 	// resolved during folding. Default false (cache-busting enabled).
@@ -112,6 +113,14 @@ type Config struct {
 	// compile-time context (evalExpr).
 	reach *ir.Reached
 }
+
+// storeEphemeralID is sngl:internal/store's build-only probe: a store keeps
+// values in memory rather than in the platform's place.
+const storeEphemeralID = "store._ephemeral"
+
+// storeAppID is sngl:internal/store's build-only name: what a store keeps its
+// values under.
+const storeAppID = "store._app"
 
 // FileAsset records a file that must be copied to the output directory.
 type FileAsset struct {
@@ -949,6 +958,25 @@ func (r *optimizerRun) newCtx(pkg *ir.Package) *evalCtx {
 	// declaration in the output to name.
 	if pkg == r.root {
 		ctx.sharedConsts = sharedAggregateConsts(pkg)
+	}
+	// store._ephemeral is true for a test build and the interpreter, false for
+	// a shipped program: a store (sngl:store/settings, sngl:store/secret)
+	// branches on it so each build emits only the memory path or the platform
+	// path. Seeded here so every inlined store body folds it away -- it is
+	// BuildOnly, and a call that reached codegen would be refused.
+	app := r.cfg.App
+	if app == "" {
+		app = "sngl-app"
+	}
+	// Ephemeral for a test build and the interpreter, not for a shipped
+	// program. html answers `--lang none` with a static page of its own
+	// (GeneratesUntranslated), so it is a shipped target though its language
+	// does not translate; only a platform that renders nothing is the
+	// interpreter.
+	interpreted := !codegen.Translates(r.cfg.Language) && !codegen.GeneratesUntranslated(r.cfg.Platform)
+	ctx.answers = map[string]any{
+		storeEphemeralID: codegen.BuildsTests(r.root) || interpreted,
+		storeAppID:       app,
 	}
 	return ctx
 }

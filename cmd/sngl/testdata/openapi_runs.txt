@@ -348,7 +348,7 @@ components:
       - name
       - parent_breed
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:2b107098b7bb50107b4a8bc877b7aa41
+sha256:23e9ff53c4376e24554b42694221c022
 {
   "results": [
     {

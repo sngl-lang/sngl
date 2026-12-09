@@ -194,6 +194,11 @@ fun MainScreen() {
     var asked__inst0 by remember { mutableStateOf(-1) }
     var life__inst0 by remember { mutableStateOf(Lifetime()) }
 
+
+    fun __after_sngl_async_refresh__inst1() {
+        return
+    }
+
     if (visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
@@ -432,10 +437,6 @@ fun classify(f: Failure): Failure {
 
 fun Lifetime.end() {
     SnglCodec.end(this._id)
-}
-
-fun __after_sngl_async_refresh__inst1() {
-    return
 }
 -- out/kotlin/android/SnglCodec.kt --
 package test.sngl.app
@@ -1090,4 +1091,4 @@ object SnglSql {
     }
 }
 -- run/kotlin/android --
-pass sha256:c0bbbafcea06e9ab5d00e7d2a04d618f
+pass sha256:da77635df542217ab07ffe2cdffd297b

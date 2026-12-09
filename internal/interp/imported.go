@@ -5,7 +5,7 @@ import "duckfam.us/sngl/ir"
 // importedVarOwner is the program's root scope where sym is a var another
 // package declares, bound there from its initializer the first time it is
 // reached, or nil. Such a var is in no list this program walks, and read
-// afresh from its initializer each time, `memory[k] = v` in sngl:settings
+// afresh from its initializer each time, `memory[k] = v` in sngl:store/settings
 // wrote nowhere a later read looked. A compiled target holds it as the
 // program's own state (lower.promoteVars), so a run, and each test, starts
 // from its initializer.

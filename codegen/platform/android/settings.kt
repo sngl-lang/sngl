@@ -3,18 +3,16 @@ package PACKAGE
 import android.content.Context
 import android.content.SharedPreferences
 
-// sngl:settings' place: the app's SharedPreferences, "sngl.settings" for the
+// sngl:store/settings' place: the app's SharedPreferences, "sngl.settings" for the
 // app's own values and "sngl.settings.<scope>" for a scope's. MainActivity
-// opens it; a test runs on an activity of its own and never does, so it keeps
-// its values in the library's memory.
+// hands it its context. A test build keeps its values in the library's memory
+// instead (store._ephemeral folds true), so it never reaches this.
 object SnglSettings {
     private var context: Context? = null
 
     fun init(c: Context) {
         context = c.applicationContext
     }
-
-    fun persistent(): Boolean = context != null
 
     private fun prefs(scope: String): SharedPreferences? =
         context?.getSharedPreferences(if (scope.isEmpty()) "sngl.settings" else "sngl.settings.$scope", Context.MODE_PRIVATE)

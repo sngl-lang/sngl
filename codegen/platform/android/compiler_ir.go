@@ -67,6 +67,9 @@ type Config struct {
 	// settings is whether the program keeps settings, which MainActivity
 	// then opens.
 	settings bool
+	// secret is whether the program keeps a secret, which MainActivity then
+	// opens on the AndroidKeyStore.
+	secret bool
 	// sql is whether the program runs a sngl:sql statement, which
 	// MainActivity hands SnglSql the context to find its databases with.
 	sql       bool

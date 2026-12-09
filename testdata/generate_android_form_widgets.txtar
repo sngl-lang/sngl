@@ -100,6 +100,11 @@ fun MainScreen() {
     var open__inst0 by remember { mutableStateOf(false) }
 
 
+    fun __after_sngl_platform_android_commit__inst0() {
+        return
+    }
+
+
     fun commit__inst0(v: String) {
         value__inst0 = v
         edited__inst0 = false
@@ -107,10 +112,20 @@ fun MainScreen() {
     }
 
 
+    fun __after_sngl_platform_android_commit__inst1() {
+        return
+    }
+
+
     fun commit__inst1(v: String) {
         value__inst1 = v
         edited__inst1 = false
         __after_sngl_platform_android_commit__inst1()
+    }
+
+
+    fun __after_sngl_platform_android_choose__inst0() {
+        return
     }
 
 
@@ -216,18 +231,6 @@ fun choiceLabel__string(options: List<Choice__record__string>, value: String): S
     	}
     }
     return ""
-}
-
-fun __after_sngl_platform_android_commit__inst0() {
-    return
-}
-
-fun __after_sngl_platform_android_commit__inst1() {
-    return
-}
-
-fun __after_sngl_platform_android_choose__inst0() {
-    return
 }
 -- out/kotlin/android/SnglAutofocus.kt --
 package test.sngl.app
@@ -470,4 +473,4 @@ private class SnglCommitOnBlurNode(var commit: SnglCommit) : Modifier.Node(), Fo
     }
 }
 -- run/kotlin/android --
-pass sha256:572d591a49f2261a857a81b784a9b2ed
+pass sha256:f5d5b246267e5c23c9d57a68c9a66de8

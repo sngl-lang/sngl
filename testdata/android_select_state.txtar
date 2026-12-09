@@ -298,6 +298,11 @@ fun MainScreen() {
     var visible__inst0 by remember { mutableStateOf(true) }
 
 
+    fun __after_sngl_platform_android_choose__inst0() {
+        return
+    }
+
+
     fun choose__inst0(label: String) {
         open__inst0 = false
         var at = choiceLabeled__string(listOf(Choice__record__string(label = "x", value = "x")), label)
@@ -549,10 +554,6 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
 
 fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
-fun __after_sngl_platform_android_choose__inst0() {
-    return
-}
 -- out/kotlin/android/SnglChooses.kt --
 package test.sngl.app
 
@@ -732,4 +733,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:dc799badf211d62a91d832e745b299c5
+pass sha256:58e3d96a80334b1a033b58d25108ac05

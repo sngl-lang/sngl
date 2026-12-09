@@ -1,7 +1,7 @@
 import http "sngl:http"
 import i18n "sngl:i18n"
 import poke "openapi:./pokeapi.yml"
-import settings "sngl:settings"
+import settings "sngl:store/settings"
 import test "sngl:test"
 import ui "sngl:ui"
 

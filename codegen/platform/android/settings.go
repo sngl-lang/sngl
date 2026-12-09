@@ -8,7 +8,7 @@ import (
 	"duckfam.us/sngl/codegen"
 )
 
-// settingsKt is SnglSettings, the SharedPreferences sngl:settings keeps
+// settingsKt is SnglSettings, the SharedPreferences sngl:store/settings keeps
 // values in.
 //
 //go:embed settings.kt

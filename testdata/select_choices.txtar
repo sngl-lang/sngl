@@ -4426,6 +4426,11 @@ fun MainScreen() {
     var visible__inst0 by remember { mutableStateOf(true) }
 
 
+    fun __after_sngl_platform_android_choose__inst0() {
+        return
+    }
+
+
     fun choose__inst0(label: String) {
         open__inst0 = false
         var at = choiceLabeled__string(listOf(Choice__record__string(label = "None", value = "None"), *fruits.map({ f: String -> Choice__record__string(label = f, value = f) }).toTypedArray()), label)
@@ -4499,10 +4504,6 @@ fun choiceLabel__string(options: List<Choice__record__string>, value: String): S
     	}
     }
     return ""
-}
-
-fun __after_sngl_platform_android_choose__inst0() {
-    return
 }
 -- out/kotlin/android/SnglChooses.kt --
 package test.sngl.app
@@ -4831,6 +4832,6 @@ pass sha256:d4a9fbed50d8f28a19160cc37d96e9c4
 -- run/go/gtk4 --
 pass sha256:be73cd0e19ef728dc9debde9b9a62d90
 -- run/kotlin/android --
-pass sha256:dd6906854f1b4f7edadcf3df0494b2a0
+pass sha256:ed708a74b35fb45f7738a2434b82ca52
 -- run/none/html --
 pass sha256:d0fe01269eb24a5c5223e1c035c52c8c

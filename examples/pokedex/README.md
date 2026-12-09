@@ -379,7 +379,7 @@ draws the bar as its own:
 
 ### Kept settings
 
-The language and the dex outlive the process. `sngl:settings` binds each to
+The language and the dex outlive the process. `sngl:store/settings` binds each to
 a name, loads what was kept when the window mounts, and keeps every change:
 
 ```sngl

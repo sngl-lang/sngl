@@ -1,0 +1,6 @@
+// Package store holds what sngl:store/settings and sngl:store/secret share:
+// whether this build keeps its values in memory rather than in the platform's
+// own store.
+//
+// The path is `sngl:internal/store`: a program imports `sngl:store/settings`
+// or `sngl:store/secret`, never this.

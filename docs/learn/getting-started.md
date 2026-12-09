@@ -506,7 +506,7 @@ compiles for a Go target and for android, which binds the package with
 gomobile (it needs the Android NDK; gomobile is your module's `tool`, the
 version your `go.mod` requires, the one on your `PATH`, or else fetched) and passes
 its values across as JSON: strings, numbers, bools, and lists and structs of
-them. On html, or to keep a value without a `go:` import, use `sngl:settings`,
+them. On html, or to keep a value without a `go:` import, use `sngl:store/settings`,
 which keeps it from one run to the next on every target (`localStorage` on
 html): `settings.kept(name="language", default="English", :value=language)`
 loads into, and saves from, a `var language option[string] = null`.

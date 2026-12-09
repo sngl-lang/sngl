@@ -30,6 +30,9 @@ type scaffoldData struct {
 	// HasSettings is true when the program keeps settings, and MainActivity
 	// opens SnglSettings: a test, on an activity of its own, never does.
 	HasSettings bool
+	// HasSecret is true when the program keeps a secret, and MainActivity
+	// opens SnglSecret on the AndroidKeyStore: a test never does.
+	HasSecret bool
 	// HasSQL is true when the program runs a sngl:sql statement, and
 	// MainActivity hands SnglSql the context its databases live under.
 	HasSQL bool
@@ -87,6 +90,7 @@ func newScaffoldData(cfg Config) scaffoldData {
 	combo := cfg.combo()
 	return scaffoldData{
 		HasSettings:      cfg.settings,
+		HasSecret:        cfg.secret,
 		HasSQL:           cfg.sql,
 		Package:          cfg.Package,
 		AppName:          appLabel(cfg),
