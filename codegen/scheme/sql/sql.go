@@ -15,7 +15,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/sqlc-dev/sqlc/pkg/analyze"
+	"github.com/sngl-lang/sqlc/pkg/analyze"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/parser"

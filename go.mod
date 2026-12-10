@@ -23,10 +23,10 @@ require (
 	github.com/goodsign/monday v1.0.2
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/mattn/go-isatty v0.0.24
+	github.com/sngl-lang/sqlc v1.31.1-sngl.3
 	github.com/sngl-lang/typescript-go v0.0.0-20261019222931-62ec3aa63ead
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10
-	github.com/sqlc-dev/sqlc v1.31.1
 	github.com/yuin/goldmark v1.8.5
 	github.com/yuin/goldmark-highlighting/v2 v2.0.0-20230729083705-37449abec8cc
 	github.com/zalando/go-keyring v0.2.8
@@ -214,5 +214,3 @@ replace modernc.org/egg => gitlab.com/duckbrain/egg v1.4.2-0.20261013225253-e774
 replace charm.land/glamour/v2 => github.com/sngl-lang/glamour/v2 v2.0.0-20261019211257-b6317f6a9e05
 
 replace github.com/alecthomas/chroma/v2 => github.com/sngl-lang/chroma/v2 v2.0.0-20261019223722-bb737884b464
-
-replace github.com/sqlc-dev/sqlc => github.com/sngl-lang/sqlc v1.31.1-sngl.2

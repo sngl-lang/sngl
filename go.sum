@@ -730,8 +730,8 @@ github.com/sngl-lang/chroma/v2 v2.0.0-20261019223722-bb737884b464 h1:xUaAdlBxZyV
 github.com/sngl-lang/chroma/v2 v2.0.0-20261019223722-bb737884b464/go.mod h1:NjJ3ciIgrqBNeIkWZ4e46nseoLDslxU1LmfCoL+wcY8=
 github.com/sngl-lang/glamour/v2 v2.0.0-20261019211257-b6317f6a9e05 h1:LUF1z/eFO4uvTUl0Csuirw7oYPedZ5gxEbTc67RJMBo=
 github.com/sngl-lang/glamour/v2 v2.0.0-20261019211257-b6317f6a9e05/go.mod h1:wqGcmrnBmbunm0/LszemUKpYwWxvPPBkEno7KusMy6s=
-github.com/sngl-lang/sqlc v1.31.1-sngl.2 h1:gI1ACMv+aUcdRQQMd7z050wdD/xDH1AkEFkSuHOLWH0=
-github.com/sngl-lang/sqlc v1.31.1-sngl.2/go.mod h1:6ZPww/Jd3G6MzJeW6NrqizjL+52vYNaaXP9yMeJ/Nao=
+github.com/sngl-lang/sqlc v1.31.1-sngl.3 h1:scEHC1tMtxgksd27V129vR2LBNwVU+FuK1XfFyfnGgE=
+github.com/sngl-lang/sqlc v1.31.1-sngl.3/go.mod h1:tffsCyGKqxHh8BST1BKzJZNaysn9Bq634+0k4rqiRM0=
 github.com/sngl-lang/typescript-go v0.0.0-20261019222931-62ec3aa63ead h1:t0rVOt6qQImK/l9jLuFxAF+TFLoWB+shafBPQy7y1uQ=
 github.com/sngl-lang/typescript-go v0.0.0-20261019222931-62ec3aa63ead/go.mod h1:W5b9saujOGsCrNcys4vJlDDtdWEPbY+JG6EsiBpsVsI=
 github.com/soheilhy/cmux v0.1.4/go.mod h1:IM3LyeVVIOuxMH7sFAkER9+bJ4dT7Ms6E4xg4kGIyLM=
