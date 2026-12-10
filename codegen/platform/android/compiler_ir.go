@@ -79,6 +79,10 @@ type Config struct {
 	// goBound are the go: packages gomobile binds beside golib
 	// (boundGoPackages), under goBindPrefix when there are any.
 	goBound []string
+	// activityBase is whether MainScreen.kt declares SnglActivity, the
+	// class carrying the program's `#[kt.override]`s, for MainActivity to
+	// extend.
+	activityBase bool
 	// i18n is whether the build writes the i18n runtime, which SnglProcess
 	// then loads; a sources-only build leaves it to the host.
 	i18n      bool
@@ -244,6 +248,9 @@ type ktSource struct {
 	pkg     string
 	imports []string
 	body    string
+	// activityBase is whether the body declares SnglActivity, which
+	// MainActivity then extends.
+	activityBase bool
 }
 
 // write emits src as the file name in sink.
@@ -891,6 +898,15 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		}
 	}
 	writeProcessKt(&body, kc, cfg, mounts.String())
+	// A test starts no process, so no host method reaches its state.
+	hasActivityBase := false
+	if !testMode {
+		wrote, err := writeActivityBaseKt(&body, kc, stateFuncs)
+		if err != nil {
+			ctx.Fail(err)
+		}
+		hasActivityBase = wrote
+	}
 
 	// Main composable
 	fmt.Fprintf(&body, "@OptIn(%s::class)\n", kc.Name(ktExperimentalMaterial3Api))
@@ -1016,9 +1032,10 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// The imports were collected during pass 1 and dynamically during pass 2;
 	// the FileEmitter puts them and the package clause above the body.
 	return ktSource{
-		pkg:     cfg.Package,
-		imports: kc.Imports(),
-		body:    kotlin.PruneLibraryDataClasses(body.String(), ctx.Pkg),
+		pkg:          cfg.Package,
+		imports:      kc.Imports(),
+		body:         kotlin.PruneLibraryDataClasses(body.String(), ctx.Pkg),
+		activityBase: hasActivityBase,
 	}, testRewrites
 }
 

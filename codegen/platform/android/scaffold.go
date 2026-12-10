@@ -16,6 +16,10 @@ type scaffoldData struct {
 	Accent          string // the theme's primary as the program set it; "" for the device's colors
 	Gradle          bool   // true for Gradle scaffold
 	HasGoLib        bool   // true when Go module (golib.aar) is included
+	// ActivityBase is the class MainActivity extends in place of
+	// ComponentActivity: SnglActivity, where the program overrides a host
+	// method.
+	ActivityBase string
 	// Activities, when non-empty, replaces the default MainActivity
 	// declaration in AndroidManifest.xml with one entry per element.
 	// Used by batch snapshot to declare N activities in a single APK.
@@ -81,6 +85,7 @@ func newScaffoldData(cfg Config) scaffoldData {
 		Accent:           cfg.accent,
 		Gradle:           cfg.UseGradle(),
 		HasGoLib:         cfg.hasGoLib(),
+		ActivityBase:     cfg.activityBaseName(),
 		HasSerialization: cfg.Nav || cfg.bridge != nil,
 		GradleVersion:    combo.Gradle,
 		AGPVersion:       combo.AGP,
@@ -202,4 +207,13 @@ func appNameFromPkg(pkg string) string {
 		return exportName(parts[len(parts)-1])
 	}
 	return "App"
+}
+
+// activityBaseName is SnglActivity where the build wrote one, and "" where
+// MainActivity is a ComponentActivity itself.
+func (c Config) activityBaseName() string {
+	if c.activityBase {
+		return activityBase
+	}
+	return ""
 }

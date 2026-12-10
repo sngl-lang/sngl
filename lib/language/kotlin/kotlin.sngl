@@ -91,6 +91,18 @@ func native(name string, module string = "", flags list[NativeFlag] = []) ir.Mac
 // program is checked, so a missing one is an error there.
 func source(path string) ir.Macro
 
+// Names the host method a func written in a component's body is run by: the
+// class a build generates for the host -- android's Activity -- overrides the
+// method, calls the inherited one with what it was handed, and then calls the
+// func with the same arguments, in the order the func declares them.
+//
+//     #[kt.override("onPictureInPictureModeChanged")]
+//     func changed(inPip bool) { pip = inPip }
+//
+// The func is the component's like any other, so what it writes the component
+// shows. Every func naming one method is called, in the order declared.
+func override(method string) ir.Macro
+
 // What a Kotlin declaration's shape says beyond its name.
 //
 // `method` says the identifier is invoked *on* its first argument rather than

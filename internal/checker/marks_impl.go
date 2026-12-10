@@ -41,6 +41,7 @@ var markImpls = map[markKey]markImpl{
 	{"macro", "unusable"}:              markUnusable,
 	{"language/kotlin", "native"}:      markKotlinNative,
 	{"language/kotlin", "source"}:      markKotlinSource,
+	{"language/kotlin", "override"}:    markKotlinOverride,
 	{"language/go", "native"}:          markGoNative,
 	{"language/go", "async"}:           markGoAsync,
 	{"language/js", "native"}:          markJSNative,
@@ -337,6 +338,33 @@ func markKotlinSource(m *mark) error {
 	if !slices.ContainsFunc(info.KtSources, func(s ir.KtSource) bool { return s.Key == key }) {
 		info.KtSources = append(info.KtSources, ir.KtSource{Path: clean, Key: key, Text: string(data)})
 	}
+	return nil
+}
+
+// markKotlinOverride implements #[kt.override("method")]: the host method a
+// func written in a component's body is run by. The func stays the
+// component's, reading and writing its state as any other does; the host
+// class a build generates overrides the method and calls it.
+func markKotlinOverride(m *mark) error {
+	method := m.args.String("method")
+	const where = "only a func declared in a component body overrides a host method"
+	fn, ok := m.sym.(*ir.Func)
+	if !ok {
+		return fmt.Errorf("#[kt.override] cannot mark %s; %s", ast.DeclFormName(m.decl), where)
+	}
+	if method == "" {
+		return fmt.Errorf("#[kt.override] requires a method name")
+	}
+	if fn.Receiver == nil {
+		return fmt.Errorf("#[kt.override] cannot mark a top-level func; %s", where)
+	}
+	if fn.Receiver.Kind != ir.TypeComponent {
+		return fmt.Errorf("#[kt.override] cannot mark a method; %s", where)
+	}
+	if fn.Return != nil {
+		return fmt.Errorf("#[kt.override(%q)]: an override returns nothing", method)
+	}
+	fn.KtOverride = method
 	return nil
 }
 

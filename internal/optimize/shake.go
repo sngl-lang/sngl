@@ -572,7 +572,7 @@ func filterFuncs(funcs []*ir.Func, used map[ir.Symbol]bool) []*ir.Func {
 		// a focus helper called from the Model's key handling, a slot render
 		// called from a factory. It used to be rooted by sitting in a window's
 		// Funcs; the window owns nothing now, so the flag is what says it.
-		if used[f] || f.IsTest || f.Synthesized {
+		if used[f] || f.IsTest || f.Synthesized || f.KtOverride != "" {
 			out = append(out, f)
 		} else {
 			slog.Debug("shaken: func", "name", f.Name)
@@ -738,8 +738,10 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 	// Test functions are roots, and so is every synthesized func, which
 	// filterFuncs keeps whether or not anything names it: kept and not
 	// walked, a focus helper outlived the __focusID it reads.
+	// So is a func a host method runs (`#[kt.override]`): the platform
+	// writes the call from its scaffolding, and nothing in the IR makes it.
 	for _, f := range pkg.Funcs {
-		if f.IsTest || f.Synthesized {
+		if f.IsTest || f.Synthesized || f.KtOverride != "" {
 			walk(f)
 		}
 	}

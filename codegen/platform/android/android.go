@@ -194,6 +194,7 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	if err != nil {
 		return err
 	}
+	cfg.activityBase = src.activityBase
 	if cfg.bridge != nil {
 		if err := c.writeGoLib(req, sink); err != nil {
 			return err

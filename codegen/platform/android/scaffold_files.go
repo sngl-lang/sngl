@@ -155,7 +155,11 @@ func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
 		pkg, _, _ := strings.Cut(screenImport, ".MainScreen")
 		process = pkg + ".SnglProcess"
 	}
-	fmt.Fprintf(e, `class %s : ComponentActivity() {
+	base := "ComponentActivity"
+	if d.ActivityBase != "" && screenImport == "" {
+		base = d.ActivityBase
+	}
+	fmt.Fprintf(e, `class %s : %s() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The theme is always light, so the bars' icons are always dark.
@@ -167,7 +171,7 @@ func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
         )
         // Started already by SnglApplication where the manifest names it;
         // a host naming an Application of its own may not have.
-        %s.start(this)`, class, process)
+        %s.start(this)`, class, base, process)
 	if d.HasTestAgentBootstrap {
 		io.WriteString(e, `
         if ((intent?.getIntExtra("SNGL_AGENT_PORT", 0) ?: 0) > 0) {

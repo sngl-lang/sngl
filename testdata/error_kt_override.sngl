@@ -1,0 +1,30 @@
+// `#[kt.override]` names the host method a func in a component's body is run
+// by, so it marks nothing else, names a method, and returns nothing: the host
+// called it and reads no answer.
+
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.override("onResume")] // ERROR(check) "#[kt.override] cannot mark a top-level func; only a func declared in a component body overrides a host method"
+func top() {}
+
+#[kt.override("onResume")] // ERROR(check) "#[kt.override] cannot mark a struct; only a func declared in a component body overrides a host method"
+struct S {
+    a int
+}
+
+component c ui.node {
+    #[kt.override("")] // ERROR(check) "#[kt.override] requires a method name"
+    func unnamed() {}
+
+    #[kt.override("onResume")] // ERROR(check) "#[kt.override(\"onResume\")]: an override returns nothing"
+    func answers() int {
+        return 1
+    }
+
+    ui.text(value="x")
+}
+
+ui.app {
+    c()
+}

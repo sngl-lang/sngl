@@ -637,6 +637,19 @@ declaration itself. Two things about the name that are easy to get wrong:
   `android.content.Context`, and `android.appContext()` the process's, so a
   native taking a context is declared in plain SNGL
   (`testdata/android_app_context.txtar`).
+- **A host method is overridden by a func, not by a body the generator
+  lowers.** `#[kt.override("onPictureInPictureModeChanged")]` on a func written
+  in a component's body sets `Func.KtOverride`, and the func stays what it was:
+  a member of `MainScreenState`, renamed per instance. android writes
+  `SnglActivity` beside the state (`writeActivityBaseKt`) with one override a
+  method, calling super and then each func through `SnglProcess.started(this)`,
+  and MainActivity extends it; a sources-only build's host extends it the same
+  way. Nothing in the IR calls the func, so the shaker roots it
+  (`collectUsedSymbols`) -- but only where it still exists, which is where its
+  component is rendered, since an unrendered component's funcs never reach the
+  package. The class is in MainScreen.kt because that is where a parameter's
+  Kotlin type and its import are known; the scaffold only learns its name
+  (`testdata/android_kt_override.txtar`, `error_kt_override.sngl`).
 - **A native is never emitted.** Every call became a call to the host
   identifier, so a declaration would be read by nobody — and it is written as
   a stub over the zero value, which reads exactly like a real implementation.

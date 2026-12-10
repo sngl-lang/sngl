@@ -1064,6 +1064,10 @@ type Func struct {
 	Purity Purity
 	Const  bool `json:",omitempty"`
 	IsTest bool
+	// KtOverride is the host method `#[kt.override(…)]` says runs this func,
+	// written in a component's body: android's Activity overrides the method
+	// and calls it. Empty for every other function.
+	KtOverride string `json:",omitempty"`
 	// Frees is set on a record's destroy (internal/lower/placerecords.go):
 	// as it returns, the function gives back its first parameter, a box,
 	// and what each of the box's fields kept. A language that collects its
