@@ -1,0 +1,29 @@
+# A program with a `go:` import builds without Gradle as any other does. The
+# gradle-free layout is flat, so the bridge's Kotlin is written at its root,
+# where the build compiles what it finds, and gomobile binds golib first; the
+# build links golib.aar's classes and ships its libgojni.so.
+
+sngl generate --platform=android --language=kotlin --opt=executable=true -o gen app.sngl
+exists gen/SnglGo.kt
+exists gen/golib/bridge.go
+! exists gen/gobridge
+! exists gen/settings.gradle.kts
+
+sngl build --platform=android --language=kotlin app.sngl
+[toolchain] exists app
+
+-- app.sngl --
+import strings "go:strings"
+import ui "sngl:ui"
+
+ui.app(title="Hello") {
+    var s = "tap"
+    ui.button(text=s, @click {
+        s = strings.ToUpper(s)
+    })
+}
+-- testrun/build/android/kotlin/app.sngl/1 --
+sha256:e4b343f59f67c48c35b178d910ca5e02
+{
+  "stdout": "app"
+}
