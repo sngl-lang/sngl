@@ -1,0 +1,56 @@
+# A gradle-free build compiles and dexes against the Maven libraries the
+# program reaches, as android-libs.lock pins them: the native calls into
+# androidx.browser, which the toolchain's own libraries do not hold, so the
+# build passes only with the library the lock names on its classpath.
+
+sngl build --platform=android --language=kotlin app.sngl
+[toolchain] exists app
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.dependency("androidx.browser:browser:1.8.0")]
+#[kt.source("native/tabs.kt")]
+#[kt.native("us.x.tabs.Tabs.toolbarColor")]
+func toolbarColor() int
+
+ui.app {
+    ui.text(value="{toolbarColor()}")
+}
+-- native/tabs.kt --
+package us.x.tabs
+
+import androidx.browser.customtabs.CustomTabColorSchemeParams
+
+object Tabs {
+    fun toolbarColor(): Long =
+        (CustomTabColorSchemeParams.Builder().setToolbarColor(7).build().toolbarColor ?: 0).toLong()
+}
+-- android-libs.lock --
+{
+  "version": 1,
+  "combos": {
+    "stable": {
+      "roots": [
+        "androidx.browser:browser:1.8.0"
+      ],
+      "libs": [
+        {
+          "group": "androidx.browser",
+          "module": "browser",
+          "version": "1.8.0",
+          "file": "browser-1.8.0.aar",
+          "url": "https://dl.google.com/dl/android/maven2/androidx/browser/browser/1.8.0/browser-1.8.0.aar",
+          "sha256": "2d6167b33bf6a064c37501501543702349e850ac62c732d1efa4e71063675456"
+        }
+      ]
+    }
+  }
+}
+-- testrun/build/android/kotlin/app.sngl/1 --
+sha256:010d666d006a08735dc7a0b926dfb261
+{
+  "stdout": "app"
+}

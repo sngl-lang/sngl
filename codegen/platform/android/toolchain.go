@@ -64,12 +64,14 @@ func toolchainCacheDir() string {
 
 // resolveToolchain locates all required tools for combo c, first checking
 // ANDROID_HOME and PATH, then falling back to the sngl toolchain cache. grpc
-// adds the libraries SnglGrpc is built on.
-func resolveToolchain(c androidtc.Combo, grpc bool) (*toolchain, error) {
+// adds the libraries SnglGrpc is built on, and project the ones the program
+// reaches, as its lock pinned them.
+func resolveToolchain(c androidtc.Combo, grpc bool, project []androidtc.Lib) (*toolchain, error) {
 	libs := c.Libs()
 	if grpc {
 		libs = append(slices.Clone(libs), c.GRPCLibs()...)
 	}
+	libs = mergeLibs(libs, project)
 	tc := &toolchain{
 		CacheDir:     toolchainCacheDir(),
 		cKotlin:      c.Kotlin,

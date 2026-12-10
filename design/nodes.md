@@ -664,6 +664,16 @@ declaration itself. Two things about the name that are easy to get wrong:
   const prop off each instance, and passInlinePure drops the node, which
   renders nothing by declaration. A coordinate that is not one declines the
   build (`android_library_declines.txt`), since the note has nowhere to report.
+  A Gradle project names each coordinate as an `implementation` line and
+  resolves it itself. A gradle-free build resolves nothing: `sngl tool android-libs` resolves the coordinates as one graph with the combo's roots
+  (`mavenresolve.ResolveProject`) and writes what that adds to the combo's
+  table, or raises in it within a major, to `android-libs.lock` beside the
+  program, by combo. Generating reads the lock and declines unless it pins
+  exactly what the program reaches, then writes the pinned libraries into the
+  output as `sngl-libs.json`, because `Build` is handed the output and not
+  the program; `resolveToolchain` puts each where the combo's library of that
+  module was (`mergeLibs`), since two versions of a class do not dex
+  (`android_dependency_lock.txt`, `build_android_dependency.txt`).
   `#[android.permission]` still walks at emit time alone, which is enough for
   the natives and intrinsics it is written on
   (`cmd/sngl/testdata/android_dependency_reached.txt`,

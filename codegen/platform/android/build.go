@@ -51,7 +51,11 @@ func (g *Generator) Build(dir string, opts *ir.StructLit) (string, error) {
 		return filepath.Join(dir, "app", "build", "outputs", "apk", "debug", "app-debug.apk"), nil
 	}
 
-	tc, err := resolveToolchain(combo, fileExists(filepath.Join(dir, "SnglGrpc.kt")))
+	project, err := readProjectLibs(dir)
+	if err != nil {
+		return "", err
+	}
+	tc, err := resolveToolchain(combo, fileExists(filepath.Join(dir, "SnglGrpc.kt")), project)
 	if err != nil {
 		return "", fmt.Errorf("resolving toolchain: %w", err)
 	}

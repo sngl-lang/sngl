@@ -275,6 +275,9 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err := emitBesideScreen(req, sink, "MainScreen.kt", cfg, assetsDirFor(false), ktFlat); err != nil {
 			return err
 		}
+		if err := emitProjectLibs(sink, cfg, dependencies(req.Pkg)); err != nil {
+			return err
+		}
 		for _, f := range directBuildFiles(cfg, reachedFacts(req.Pkg), deviceAgent) {
 			if err := writeOutputFile(sink, f); err != nil {
 				return err

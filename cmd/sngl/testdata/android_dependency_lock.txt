@@ -1,0 +1,62 @@
+# A gradle-free build compiles against exactly what android-libs.lock pins
+# for the libraries the program reaches, so generating one without a lock
+# that pins them declines, naming the command that writes it; with the lock,
+# the output carries what it pinned for the build to read. A Gradle project
+# resolves its libraries itself and asks nothing of the lock, and a program
+# reaching no library writes no list.
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=nolock app.sngl
+stderr 'android-libs.lock does not pin g:a:1.0 for the stable toolchain; run sngl tool android-libs'
+
+cp pinned.lock android-libs.lock
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=locked app.sngl
+grep '"module": "a"' locked/sngl-libs.json
+grep '"sha256": "aa"' locked/sngl-libs.json
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=gradle app.sngl
+grep 'implementation\("g:a:1.0"\)' gradle/app/build.gradle.kts
+! exists gradle/sngl-libs.json
+
+cp stale.lock android-libs.lock
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=stale app.sngl
+stderr 'android-libs.lock pins g:gone:2.0 for the stable toolchain, which the program no longer reaches; run sngl tool android-libs'
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=plain plain.sngl
+! exists plain/sngl-libs.json
+
+-- app.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+ui.app {
+    android.library(coord="g:a:1.0")
+    ui.text(value="x")
+}
+-- plain.sngl --
+import ui "sngl:ui"
+
+ui.app {
+    ui.text(value="x")
+}
+-- pinned.lock --
+{
+  "version": 1,
+  "combos": {
+    "stable": {
+      "roots": ["g:a:1.0"],
+      "libs": [
+        {"group": "g", "module": "a", "version": "1.0", "file": "a-1.0.aar", "url": "https://example.test/a-1.0.aar", "sha256": "aa"}
+      ]
+    }
+  }
+}
+-- stale.lock --
+{
+  "version": 1,
+  "combos": {
+    "stable": {
+      "roots": ["g:a:1.0", "g:gone:2.0"],
+      "libs": []
+    }
+  }
+}
