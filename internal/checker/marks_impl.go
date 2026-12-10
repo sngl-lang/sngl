@@ -20,51 +20,50 @@ var markImpls = map[markKey]markImpl{
 	{"internal/marks", "builtin"}:   markBuiltin,
 	{"internal/marks", "intrinsic"}: markIntrinsic,
 	// sngl:builtin's private copies, which keep the package free of imports.
-	{"builtin", "_builtin"}:                markBuiltin,
-	{"builtin", "_intrinsic"}:              markIntrinsic,
-	{"build", "opt"}:                       markBuildOpt,
-	{"family", "crosses"}:                  markFamilyCrosses,
-	{"family", "eventless"}:                markFamilyEventless,
-	{"macro", "wildcard"}:                  markWildcard,
-	{"macro", "construct"}:                 markConstruct,
-	{"macro", "foreign"}:                   markForeign,
-	{"macro", "owned"}:                     markOwned,
-	{"macro", "retains"}:                   markRetains,
-	{"macro", "moves"}:                     markMoves,
-	{"language/c", "native"}:               markCNative,
-	{"language/c", "context"}:              markCContext,
-	{"language/c", "type"}:                 markCType,
-	{"language/c", "release"}:              markCRelease,
-	{"language/c", "static"}:               markCStatic,
-	{"language/c", "outs"}:                 markCOuts,
-	{"language/c", "frees"}:                markCFrees,
-	{"macro", "unusable"}:                  markUnusable,
-	{"language/kotlin", "native"}:          markKotlinNative,
-	{"language/kotlin", "source"}:          markKotlinSource,
-	{"language/kotlin", "override"}:        markKotlinOverride,
-	{"language/go", "native"}:              markGoNative,
-	{"language/go", "async"}:               markGoAsync,
-	{"language/js", "native"}:              markJSNative,
-	{"x/gen", "can"}:                       markGenCan,
-	{"x/gen", "cannot"}:                    markGenCannot,
-	{"x/gen", "wants"}:                     markGenWants,
-	{"x/gen", "renders"}:                   markGenRenders,
-	{"x/gen", "name"}:                      markGenName,
-	{"x/gen", "native"}:                    markGenNative,
-	{"x/gen", "protocol"}:                  markGenProtocol,
-	{"x/gen", "connects"}:                  markGenConnects,
-	{"x/gen", "fires"}:                     markGenFires,
-	{"x/gen", "entry"}:                     markGenEntry,
-	{"ui/markup/md", "order"}:              markMdOrder,
-	{"json", "identifier"}:                 markJSONIdentifier,
-	{"http", "identifier"}:                 markHTTPIdentifier,
-	{"grpc", "message"}:                    markGRPCMessage,
-	{"grpc", "field"}:                      markGRPCField,
-	{"grpc", "value"}:                      markGRPCValue,
-	{"platform/android", "permission"}:     markAndroidPermission,
-	{"platform/android", "dependency"}:     markAndroidDependency,
-	{"platform/android", "dependencyFrom"}: markAndroidDependencyFrom,
-	{"platform/android", "service"}:        markAndroidService,
+	{"builtin", "_builtin"}:             markBuiltin,
+	{"builtin", "_intrinsic"}:           markIntrinsic,
+	{"build", "opt"}:                    markBuildOpt,
+	{"family", "crosses"}:               markFamilyCrosses,
+	{"family", "eventless"}:             markFamilyEventless,
+	{"macro", "wildcard"}:               markWildcard,
+	{"macro", "construct"}:              markConstruct,
+	{"macro", "foreign"}:                markForeign,
+	{"macro", "owned"}:                  markOwned,
+	{"macro", "retains"}:                markRetains,
+	{"macro", "moves"}:                  markMoves,
+	{"language/c", "native"}:            markCNative,
+	{"language/c", "context"}:           markCContext,
+	{"language/c", "type"}:              markCType,
+	{"language/c", "release"}:           markCRelease,
+	{"language/c", "static"}:            markCStatic,
+	{"language/c", "outs"}:              markCOuts,
+	{"language/c", "frees"}:             markCFrees,
+	{"macro", "unusable"}:               markUnusable,
+	{"language/kotlin", "native"}:       markKotlinNative,
+	{"language/kotlin", "source"}:       markKotlinSource,
+	{"language/kotlin", "override"}:     markKotlinOverride,
+	{"language/go", "native"}:           markGoNative,
+	{"language/go", "async"}:            markGoAsync,
+	{"language/js", "native"}:           markJSNative,
+	{"x/gen", "can"}:                    markGenCan,
+	{"x/gen", "cannot"}:                 markGenCannot,
+	{"x/gen", "wants"}:                  markGenWants,
+	{"x/gen", "renders"}:                markGenRenders,
+	{"x/gen", "name"}:                   markGenName,
+	{"x/gen", "native"}:                 markGenNative,
+	{"x/gen", "protocol"}:               markGenProtocol,
+	{"x/gen", "connects"}:               markGenConnects,
+	{"x/gen", "fires"}:                  markGenFires,
+	{"x/gen", "entry"}:                  markGenEntry,
+	{"ui/markup/md", "order"}:           markMdOrder,
+	{"json", "identifier"}:              markJSONIdentifier,
+	{"http", "identifier"}:              markHTTPIdentifier,
+	{"grpc", "message"}:                 markGRPCMessage,
+	{"grpc", "field"}:                   markGRPCField,
+	{"grpc", "value"}:                   markGRPCValue,
+	{"platform/android", "permission"}:  markAndroidPermission,
+	{"platform/android", "libraryFrom"}: markAndroidLibraryFrom,
+	{"platform/android", "service"}:     markAndroidService,
 }
 
 // markAndroidPermission implements #[android.permission("…")]: a permission
@@ -88,29 +87,6 @@ func markAndroidPermission(m *mark) error {
 	}
 	if !slices.Contains(info.Permissions, name) {
 		info.Permissions = append(info.Permissions, name)
-	}
-	return nil
-}
-
-// markAndroidDependency implements #[android.dependency("group:artifact:version")]:
-// a Maven library an android app is built with wherever the declaration is
-// reached, collected as its permissions are.
-func markAndroidDependency(m *mark) error {
-	coord := m.args.String("coord")
-	var info *ir.DeclInfo
-	switch d := m.sym.(type) {
-	case *ir.Func:
-		info = &d.DeclInfo
-	case *ir.Component:
-		info = &d.DeclInfo
-	default:
-		return fmt.Errorf("#[android.dependency] cannot mark %s; only a function or a component is reached", ast.DeclFormName(m.decl))
-	}
-	if !ir.IsMavenCoord(coord) {
-		return fmt.Errorf("#[android.dependency(%q)]: a coordinate is group:artifact:version", coord)
-	}
-	if !slices.Contains(info.Dependencies, coord) {
-		info.Dependencies = append(info.Dependencies, coord)
 	}
 	return nil
 }
@@ -149,26 +125,26 @@ func markAndroidService(m *mark) error {
 	return nil
 }
 
-// markAndroidDependencyFrom implements #[android.dependencyFrom("prop")]: each
-// instance of the component names a Maven library in that prop, which is a
-// const string so the coordinate is there to read where the node is written.
-func markAndroidDependencyFrom(m *mark) error {
-	name := m.args.String("prop")
+// markAndroidLibraryFrom implements #[android.libraryFrom("coord", "sha256")]:
+// each instance of the component names a Maven library in those props, which
+// are const strings so they are there to read where the node is written.
+func markAndroidLibraryFrom(m *mark) error {
 	comp, ok := m.sym.(*ir.Component)
 	if !ok {
-		return fmt.Errorf("#[android.dependencyFrom] cannot mark %s; only a component has instances", ast.DeclFormName(m.decl))
+		return fmt.Errorf("#[android.libraryFrom] cannot mark %s; only a component has instances", ast.DeclFormName(m.decl))
 	}
-	for _, p := range comp.Props {
-		if p.Name != name {
-			continue
+	names := [2]string{m.args.String("coord"), m.args.String("sha256")}
+	for _, name := range names {
+		i := slices.IndexFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == name })
+		if i < 0 {
+			return fmt.Errorf("#[android.libraryFrom]: %s declares no prop %q", comp.Name, name)
 		}
-		if !p.Const || p.Type == nil || p.Type.Kind != ir.TypeString {
-			return fmt.Errorf("#[android.dependencyFrom(%q)]: the prop is a const string, which a build reads the coordinate from", name)
+		if p := comp.Props[i]; !p.Const || p.Type == nil || p.Type.Kind != ir.TypeString {
+			return fmt.Errorf("#[android.libraryFrom]: the prop %q is a const string, which a build reads where the node is written", name)
 		}
-		comp.DependencyProp = name
-		return nil
 	}
-	return fmt.Errorf("#[android.dependencyFrom(%q)]: %s declares no prop of that name", name, comp.Name)
+	comp.LibraryProps = &ir.LibraryProps{Coord: names[0], SHA256: names[1]}
+	return nil
 }
 
 // markJSONIdentifier implements #[json.identifier("name")]: the name a struct

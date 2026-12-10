@@ -1,48 +1,46 @@
-# A library a declaration needs (#[android.dependency]) is one the app is built
-# with where the program reaches the declaration -- a component it renders, a
-# function it calls -- and not otherwise, each once however many name it.
+# A library a component needs (android.library) is one the app is built with
+# where the program renders the component and not otherwise, each once
+# however many name it, and the node writes nothing into the screen. A Gradle
+# project names each coordinate and resolves it itself, so it asks for no
+# hash.
 
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=out app.sngl
 grep 'implementation\("io.coil-kt.coil3:coil-compose:3.0.4"\)' out/app/build.gradle.kts
-grep 'implementation\("androidx.browser:browser:1.8.0"\)' out/app/build.gradle.kts
-! grep 'androidx.work' out/app/build.gradle.kts
-grep -count=1 'coil-compose' out/app/build.gradle.kts
-
-# android.library is a node that only names one, where a program would rather
-# write the coordinate than mark a declaration with it: under a rendered
-# component it is reached, under an unrendered one it is not, and it writes
-# nothing into the screen.
 grep 'implementation\("androidx.media3:media3-exoplayer:1.5.1"\)' out/app/build.gradle.kts
 grep 'implementation\("androidx.media3:media3-session:1.5.1"\)' out/app/build.gradle.kts
+grep -count=1 'coil-compose' out/app/build.gradle.kts
 ! grep 'media3-ui' out/app/build.gradle.kts
+! grep 'androidx.work' out/app/build.gradle.kts
 ! grep -i 'media3' out/app/src/main/java/test/sngl/app/MainScreen.kt
+! exists out/sngl-libs.json
 
 -- app.sngl --
 import android "sngl:platform/android"
 import ui "sngl:ui"
 
-#[android.dependency("androidx.browser:browser:1.8.0")]
-func label() => "open"
+const media3 = "1.5.1"
+const session = "androidx.media3:media3-session:" + media3
 
-#[android.dependency("androidx.work:work-runtime:2.10.0")]
-func unused() => "never"
-
-#[android.dependency("io.coil-kt.coil3:coil-compose:3.0.4")]
-component thumb ui.node {
-    ui.text(value=label())
+// What a library brings is a component of its own, rendered by what needs it.
+const component coil ui.node {
+    android.library(coord="io.coil-kt.coil3:coil-compose:3.0.4")
 }
 
-const session = "androidx.media3:media3-session:1.5.1"
+component thumb ui.node {
+    coil()
+    ui.text(value="thumb")
+}
 
-#[android.dependency("io.coil-kt.coil3:coil-compose:3.0.4")]
 component again ui.node {
-    android.library(coord="androidx.media3:media3-exoplayer:1.5.1")
+    coil()
+    android.library(coord="androidx.media3:media3-exoplayer:{media3}")
     android.library(coord=session)
     ui.text(value="again")
 }
 
 component never ui.node {
     android.library(coord="androidx.media3:media3-ui:1.5.1")
+    android.library(coord="androidx.work:work-runtime:2.10.0")
     ui.text(value="never")
 }
 

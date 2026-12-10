@@ -81,7 +81,7 @@ func Overlay(base, all []androidtc.Lib, roots []string) ([]androidtc.Lib, error)
 		case !ok:
 			out = append(out, l)
 		case v != l.Version:
-			if Major(v) != Major(l.Version) && !standIn(l.Version) {
+			if Major(v) != Major(l.Version) && !StandIn(l.Version) {
 				return nil, fmt.Errorf("%s is %s in the toolchain and %s with the project's libraries: a different major version", c, v, l.Version)
 			}
 			out = append(out, l)
@@ -90,13 +90,13 @@ func Overlay(base, all []androidtc.Lib, roots []string) ([]androidtc.Lib, error)
 	return out, nil
 }
 
-// standIn reports whether version is one a library publishes to take
+// StandIn reports whether version is one a library publishes to take
 // another's place rather than to succeed it: guava's
 // listenablefuture:9999.0-empty-to-avoid-conflict-with-guava, an empty jar
 // numbered past every release so that a graph holding guava, which has the
 // class itself, resolves the standalone library to nothing. Its number is no
 // major version, and the move to it is the one its publisher means.
-func standIn(version string) bool {
+func StandIn(version string) bool {
 	return strings.Contains(version, "empty-to-avoid-conflict")
 }
 
@@ -108,14 +108,17 @@ func Major(version string) string {
 
 // ResolveProject is what coords add to combo c's libraries: the combo's roots
 // and coords resolved as one graph under the combo's BOM, less what the
-// combo's own table already has at the same version (Overlay).
-func ResolveProject(c androidtc.Combo, coords []string) ([]androidtc.Lib, error) {
+// combo's own table already has at the same version (Overlay). all is the
+// whole graph's libraries, the combo's among them: a coordinate with no
+// library there publishes no file of its own.
+func ResolveProject(c androidtc.Combo, coords []string) (add, all []androidtc.Lib, err error) {
 	roots, bom := c.LibraryRoots()
-	all, err := resolve(append(roots, coords...), bom, true)
+	all, err = resolve(append(roots, coords...), bom, true)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return Overlay(c.Libs(), all, coords)
+	add, err = Overlay(c.Libs(), all, coords)
+	return add, all, err
 }
 
 // coord is a module without its version.
@@ -269,7 +272,7 @@ func sameMajors(seen map[coord]bool, asked map[coord][]string, selected map[coor
 	sort.Slice(cs, func(i, j int) bool { return cs[i].String() < cs[j].String() })
 	for _, c := range cs {
 		sel := selected[c]
-		if standIn(sel) {
+		if StandIn(sel) {
 			continue
 		}
 		for _, v := range asked[c] {

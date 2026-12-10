@@ -195,13 +195,8 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		return err
 	}
 	cfg.activityBase = src.activityBase
-	if req.Pkg.Reached.UnreadLibrary {
-		return ir.Decline("android", "android.library: the coordinate is not a constant the build can read where the node is written; write it out, or name a const that does")
-	}
-	for _, dep := range dependencies(req.Pkg) {
-		if !ir.IsMavenCoord(dep) {
-			return ir.Decline("android", "android.library(coord=%q): a coordinate is group:artifact:version", dep)
-		}
+	if err := checkLibraries(req.Pkg); err != nil {
+		return err
 	}
 	if _, clash := services(req.Pkg); clash != "" {
 		return ir.Decline("android", "service %q is declared twice, and differently", clash)
@@ -281,7 +276,7 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err := emitBesideScreen(req, sink, "MainScreen.kt", cfg, assetsDirFor(false), ktFlat); err != nil {
 			return err
 		}
-		if err := emitProjectLibs(sink, cfg, dependencies(req.Pkg)); err != nil {
+		if err := emitProjectLibs(sink, cfg, req.Pkg.Reached.Libraries); err != nil {
 			return err
 		}
 		for _, f := range directBuildFiles(cfg, reachedFacts(req.Pkg), deviceAgent) {

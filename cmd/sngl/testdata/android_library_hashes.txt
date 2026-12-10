@@ -1,0 +1,64 @@
+# A gradle-free build resolves nothing: it is built with the libraries the
+# program declares, each under the SHA-256 written beside it. Of two versions
+# of one library the higher is built with, so a program raises what a
+# component brought by writing the higher one, and the lower one's hash is
+# never asked for. One with no hash is declined, naming the tool that writes
+# it; a program declaring none writes no list.
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=out app.sngl
+grep '"module": "a"' out/sngl-libs.json
+grep '"version": "1.10.0"' out/sngl-libs.json
+grep '"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"' out/sngl-libs.json
+! grep '1.2.0' out/sngl-libs.json
+! grep '"url"' out/sngl-libs.json
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=bare bare.sngl
+stderr 'android.library\(coord="g:a:1.0"\) has no sha256; run sngl tool android-libs'
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=major major.sngl
+stderr 'g:a is declared at 1.0 and at 2.0: a different major version'
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=plain plain.sngl
+! exists plain/sngl-libs.json
+
+# With none declared there is nothing for the tool to complete.
+sngl tool android-libs plain.sngl
+stdout 'the android libraries the program declares are complete'
+
+-- app.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+// As a component written elsewhere brought it.
+const component brought ui.node {
+    android.library(coord="g:a:1.2.0")
+}
+
+ui.app {
+    brought()
+    android.library(coord="g:a:1.10.0", sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+    ui.text(value="x")
+}
+-- bare.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+ui.app {
+    android.library(coord="g:a:1.0")
+    ui.text(value="x")
+}
+-- major.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+ui.app {
+    android.library(coord="g:a:1.0", sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+    android.library(coord="g:a:2.0", sha256="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+    ui.text(value="x")
+}
+-- plain.sngl --
+import ui "sngl:ui"
+
+ui.app {
+    ui.text(value="x")
+}

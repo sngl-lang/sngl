@@ -925,10 +925,6 @@ type DeclInfo struct {
 	// native a target's override calls, and collected by that target's build
 	// from every declaration the program reaches.
 	Permissions []string `json:",omitempty"`
-	// Dependencies are the Maven libraries, as group:artifact:version, an
-	// android app the declaration is reached in is built with: what its
-	// #[android.dependency] marks name.
-	Dependencies []string `json:",omitempty"`
 	// Services are the services an android app the declaration is reached
 	// in declares in its manifest: what its #[android.service] marks name.
 	Services []AndroidService `json:",omitempty"`
@@ -1573,10 +1569,10 @@ type Override struct {
 
 // Component represents a resolved component declaration.
 type Component struct {
-	// DependencyProp is the prop each instance names a Maven library in:
-	// #[android.dependencyFrom]. Empty for every other component.
-	DependencyProp string `json:",omitempty"`
-	AST            *ast.ComponentDecl
+	// LibraryProps are the props each instance names a Maven library in:
+	// #[android.libraryFrom]. Nil for every other component.
+	LibraryProps *LibraryProps `json:",omitempty"`
+	AST          *ast.ComponentDecl
 	DeclInfo
 	// Family is the family this component is a member of, named in its return
 	// position: a component that is itself a member of `build.family`. Nil for

@@ -13,14 +13,37 @@ import (
 // with them. A fact collected at emit time alone was true only of a native,
 // which nothing inlines.
 type ReachedMarks struct {
-	// Dependencies are the #[android.dependency] coordinates.
-	Dependencies []string `json:",omitempty"`
+	// Libraries are the android.library nodes reached, each as written.
+	Libraries []AndroidLibrary `json:",omitempty"`
 	// UnreadLibrary says a reached android.library node names its
-	// coordinate in a way nothing here reads -- a prop handed down, a call
-	// -- for the build to decline rather than leave the library out.
+	// coordinate or its hash in a way nothing here reads -- a prop handed
+	// down, a call -- for the build to decline rather than leave the
+	// library out.
 	UnreadLibrary bool `json:",omitempty"`
 	// Services are the #[android.service] declarations.
 	Services []AndroidService `json:",omitempty"`
+}
+
+// LibraryProps names the props of a component whose instances each name a
+// Maven library.
+type LibraryProps struct{ Coord, SHA256 string }
+
+// NoLibraryFile is the sha256 of a coordinate that publishes no file of its
+// own: a multiplatform library's root, whose android library is another
+// coordinate, written beside it. A Gradle project still names it.
+const NoLibraryFile = "none"
+
+// AndroidLibrary is one android.library node: the coordinate and the hash it
+// was written with, and where, for the tool that writes a hash left out.
+type AndroidLibrary struct {
+	// Coord is group:artifact:version, as written: a build declines one
+	// that is not.
+	Coord string
+	// SHA256 is the hash of the library's file, in hex, or empty where the
+	// node left it out.
+	SHA256 string `json:",omitempty"`
+	// Pos is where the node is written.
+	Pos ast.Pos `json:"-"`
 }
 
 // AndroidService is a service an android app's manifest declares: what one
@@ -47,11 +70,6 @@ func NoteReachedMarks(pkg *Package) {
 	seen := map[Symbol]bool{}
 	var visit func(n Node) error
 	note := func(info *DeclInfo) {
-		for _, d := range info.Dependencies {
-			if !slices.Contains(pkg.Reached.Dependencies, d) {
-				pkg.Reached.Dependencies = append(pkg.Reached.Dependencies, d)
-			}
-		}
 		for _, s := range info.Services {
 			if !slices.Contains(pkg.Reached.Services, s) {
 				pkg.Reached.Services = append(pkg.Reached.Services, s)
@@ -67,13 +85,26 @@ func NoteReachedMarks(pkg *Package) {
 				return Walk(fn.Block, visit)
 			}
 		case *NodeInst:
-			if c := x.Component.In(pkg); c != nil && c.DependencyProp != "" {
+			if c := x.Component.In(pkg); c != nil && c.LibraryProps != nil {
 				// Kept as written where it is no coordinate, for the build
 				// to decline naming it.
-				if coord, ok := constString(pkg, x.Prop(c.DependencyProp)); ok {
-					note(&DeclInfo{Dependencies: []string{coord}})
-				} else {
+				lib := AndroidLibrary{}
+				var ok, hashed bool
+				lib.Coord, ok = constString(pkg, x.Prop(c.LibraryProps.Coord))
+				hashed = true
+				if h := x.Prop(c.LibraryProps.SHA256); h != nil {
+					lib.SHA256, hashed = constString(pkg, h)
+				}
+				if x.AST != nil {
+					if pos := x.AST.StmtPos(); pos != nil {
+						lib.Pos = *pos
+					}
+				}
+				switch {
+				case !ok || !hashed:
 					pkg.Reached.UnreadLibrary = true
+				case !slices.Contains(pkg.Reached.Libraries, lib):
+					pkg.Reached.Libraries = append(pkg.Reached.Libraries, lib)
 				}
 			}
 			if c := x.Component.In(pkg); c != nil && !seen[c] {

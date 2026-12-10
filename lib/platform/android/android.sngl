@@ -8,14 +8,6 @@ import kt "sngl:language/kotlin"
 import gen "sngl:x/gen"
 import ir "sngl:internal/ir"
 
-// A Maven library the app is built with wherever the marked declaration is
-// reached, by its coordinate: `#[dependency("androidx.browser:browser:1.8.0")]`
-// on the native that calls into it, or the component drawn with it. The
-// library goes where what needs it goes, so a program that never reaches the
-// declaration is built without it. A gradle-free build compiles against what
-// `sngl tool android-libs` pinned the coordinates to.
-func dependency(coord string) ir.Macro
-
 // A service the app declares in its manifest wherever the marked declaration
 // is reached, by its class: `#[service(".PlaybackService",
 // foregroundServiceType="mediaPlayback",
@@ -26,23 +18,33 @@ func dependency(coord string) ir.Macro
 // two that say different things of one class are an error.
 func service(class string, foregroundServiceType string = "", action string = "", exported bool = false) ir.Macro
 
-// Says a component's instances each name a Maven library, in the prop named:
-// what `library` is declared with. The prop is a `const string`, so a build
-// reads the coordinate where the node is written.
-func dependencyFrom(prop string) ir.Macro
+// Says a component's instances each name a Maven library: its coordinate in
+// the one prop named and the SHA-256 of its file in the other, which is what
+// `library` is declared with. Each is a `const string`, so a build reads
+// them where the node is written.
+func libraryFrom(coord string, sha256 string) ir.Macro
 
-// A node that only names a Maven library the app is built with, for where a
-// coordinate is better written than marked:
+// A Maven library the app is built with, by its coordinate and the SHA-256
+// of its file:
 //
 //     component player ui.node {
-//         android.library(coord="androidx.media3:media3-exoplayer:1.5.1")
+//         android.library(coord="androidx.media3:media3-exoplayer:1.5.1", sha256="…")
+//         android.library(coord="androidx.media3:media3-common:1.5.1", sha256="…")
 //         …
 //     }
 //
-// It is reached where the component around it is rendered, like
-// `#[dependency]` on that component, and shows nothing.
-#[dependencyFrom("coord")]
-const component library[F any](const coord string) F {}
+// It is reached where the component around it is rendered and shows nothing,
+// so a program that never renders the component is built without the
+// library. Each library is written, the ones a library needs with it:
+// `sngl tool android-libs` adds the ones missing and the hashes left out. Of
+// the versions of one library a program reaches, the highest is built with,
+// under the hash written beside it, so a program raises a version a
+// component brought by writing the higher one. Nothing is resolved when the
+// app is built. A coordinate that publishes no file of its own -- a
+// multiplatform library's root, whose android library is another coordinate
+// written beside it -- says `sha256="none"`.
+#[libraryFrom("coord", "sha256")]
+const component library[F any](const coord string, const sha256 string = "") F {}
 
 // What the activity showing the program is doing, for the content to read:
 //

@@ -651,38 +651,48 @@ declaration itself. Two things about the name that are easy to get wrong:
   Kotlin type and its import are known; the scaffold only learns its name
   (`testdata/android_kt_override.txtar`, `error_kt_override.sngl`).
 - **What a reached declaration says a build needs is noted before anything
-  inlines.** `#[android.dependency("group:artifact:version")]` writes
-  `DeclInfo.Dependencies`, and android builds the app with each
-  (`dependencies`). A walk at emit time finds a mark only on a native: the
-  lowering inlines a component into its caller and the optimizer folds a pure
-  func's call away, and neither leaves a node naming the declaration.
+  inlines.** A walk at emit time finds a fact only on a native: the lowering
+  inlines a component into its caller and the optimizer folds a pure func's
+  call away, and neither leaves a node naming the declaration.
   `ir.NoteReachedMarks` therefore follows calls and nodes from the package's
   body on the optimizer's first run and keeps what it found on
-  `Package.Reached`; the collector reads that and then walks what is left.
-  `android.library(coord=…)` is the same fact written as a node: its
-  component is marked `#[android.dependencyFrom("coord")]`, the note reads the
-  const prop off each instance, and passInlinePure drops the node, which
-  renders nothing by declaration. A coordinate that is not one declines the
-  build (`android_library_declines.txt`), since the note has nowhere to report.
-  A Gradle project names each coordinate as an `implementation` line and
-  resolves it itself. A gradle-free build resolves nothing: `sngl tool android-libs` resolves the coordinates as one graph with the combo's roots
-  (`mavenresolve.ResolveProject`) and writes what that adds to the combo's
-  table, or raises in it within a major, to `android-libs.lock` beside the
-  program, by combo. Generating reads the lock and declines unless it pins
-  exactly what the program reaches, then writes the pinned libraries into the
-  output as `sngl-libs.json`, because `Build` is handed the output and not
-  the program; `resolveToolchain` puts each where the combo's library of that
-  module was (`mergeLibs`), since two versions of a class do not dex
-  (`android_dependency_lock.txt`, `build_android_dependency.txt`).
-  `#[android.service]` is collected the same way into the manifest's
+  `Package.Reached`. `#[android.service]` is collected so into the manifest's
   `<service>` entries, one per class in the order of their classes; two
-  reached declarations that declare one class differently are declined, as
-  no one entry says both (`android_service_manifest.txt`,
-  `testdata/error_android_service.sngl`).
-  `#[android.permission]` still walks at emit time alone, which is enough for
-  the natives and intrinsics it is written on
-  (`cmd/sngl/testdata/android_dependency_reached.txt`,
-  `testdata/error_android_dependency.sngl`).
+  reached declarations that declare one class differently are declined, as no
+  one entry says both (`android_service_manifest.txt`,
+  `testdata/error_android_service.sngl`). `#[android.permission]` still walks
+  at emit time alone, which is enough for the natives and intrinsics it is
+  written on.
+- **A Maven library is a node, written with the hash of its file, and a build
+  resolves nothing.** `android.library(coord=…, sha256=…)` renders nothing:
+  its component is marked `#[android.libraryFrom("coord", "sha256")]`, the
+  note reads the two const props off each instance (a literal, a const, or
+  one built from them, so one version is written once), and passInlinePure
+  drops the node. It is a node and not a mark on a declaration so that what a
+  library brings is a component -- the sixty libraries media3 needs are one
+  generated `const component`, rendered by the player -- and so that a
+  program raises a version by writing the higher one. There is no lock file:
+  the hashes are in the source, beside the coordinates. `selectLibraries`
+  takes the highest version of each module among the nodes reached and the
+  toolchain's table, under the hash written beside that version; a version
+  moves only within its major, and the one chosen has a hash or the build is
+  declined naming the tool. Which libraries a library needs is not known to
+  a build, so each is written: `sngl tool android-libs` resolves the ones
+  declared as Gradle would (`mavenresolve.ResolveProject`) and edits the
+  source -- the hash a node left out into the node, a library nothing
+  declares after the node whose closure holds it, and `sha256="none"` on a
+  coordinate that publishes no file of its own, a multiplatform root
+  (`planLibraryEdits`, `TestEditLibraries`). A Gradle project names each
+  coordinate as an `implementation` line and asks for no hash. A gradle-free
+  generate writes what was selected into the output as `sngl-libs.json`,
+  because `Build` is handed the output and not the program;
+  `resolveToolchain` puts each where the combo's library of that module was
+  (`mergeLibs`), since two versions of a class do not dex, and `locateLib`
+  fetches one as the aar or the jar, in whichever repository has it, that
+  its hash is of (`android_dependency_reached.txt`,
+  `android_library_hashes.txt`, `android_library_declines.txt`,
+  `build_android_dependency.txt`, `TestSelectLibraries`,
+  `TestFetchDeclaredLib`).
 - **A native is never emitted.** Every call became a call to the host
   identifier, so a declaration would be read by nobody — and it is written as
   a stub over the zero value, which reads exactly like a real implementation.

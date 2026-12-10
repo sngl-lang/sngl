@@ -333,20 +333,16 @@ func (tc *toolchain) findComposeJars() error {
 	tc.ComposeJars, tc.libAARs = nil, nil
 	announced := false
 	for _, lib := range tc.cLibs {
-		// Named by module and version: several artifacts publish their file
-		// under the same name (ui-release.aar).
-		ext := filepath.Ext(lib.File)
-		base := filepath.Join(dir, lib.Group+"."+lib.Module+"-"+lib.Version)
-		dest := base + ext
-		if !fileExists(dest) {
-			if !announced {
-				fmt.Fprintln(os.Stderr, "sngl: downloading Android libraries...")
-				announced = true
-			}
-			if err := fetchLib(lib, dest); err != nil {
-				return fmt.Errorf("%s:%s:%s: %w", lib.Group, lib.Module, lib.Version, err)
-			}
+		if !announced && !libCached(lib, dir) {
+			fmt.Fprintln(os.Stderr, "sngl: downloading Android libraries...")
+			announced = true
 		}
+		dest, err := locateLib(lib, dir)
+		if err != nil {
+			return fmt.Errorf("%s:%s:%s: %w", lib.Group, lib.Module, lib.Version, err)
+		}
+		ext := filepath.Ext(dest)
+		base := strings.TrimSuffix(dest, ext)
 		if ext != ".aar" {
 			tc.ComposeJars = append(tc.ComposeJars, dest)
 			continue
@@ -364,9 +360,18 @@ func (tc *toolchain) findComposeJars() error {
 	return nil
 }
 
-// fetchLib downloads lib to dest, checked against its SHA-256 before it is
-// put in place.
-func fetchLib(lib androidtc.Lib, dest string) error {
+// libCached reports whether lib's file is in dir already.
+func libCached(lib androidtc.Lib, dir string) bool {
+	base := filepath.Join(dir, lib.Group+"."+lib.Module+"-"+lib.Version)
+	if lib.File != "" {
+		return fileExists(base + filepath.Ext(lib.File))
+	}
+	return fileExists(base+".aar") || fileExists(base+".jar")
+}
+
+// fetchLib downloads url to dest, checked against sum, its SHA-256, before
+// it is put in place.
+func fetchLib(url, sum, dest string) error {
 	f, err := os.CreateTemp(filepath.Dir(dest), filepath.Base(dest)+".*.download")
 	if err != nil {
 		return err
@@ -374,10 +379,10 @@ func fetchLib(lib androidtc.Lib, dest string) error {
 	tmp := f.Name()
 	f.Close()
 	defer os.Remove(tmp)
-	if err := downloadFile(lib.URL, tmp); err != nil {
+	if err := downloadFile(url, tmp); err != nil {
 		return err
 	}
-	if err := checkSum(tmp, lib.SHA256); err != nil {
+	if err := checkSum(tmp, sum); err != nil {
 		return err
 	}
 	return os.Rename(tmp, dest)

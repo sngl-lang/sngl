@@ -1,32 +1,14 @@
 # A coordinate android.library is written with is read by the build, which
-# declines one that is not group:artifact:version rather than hand it on.
+# declines one that is not group:artifact:version rather than hand it on, and
+# one it cannot read where the node is written -- a prop handed down --
+# rather than leave the library out.
 
 ! sngl generate --platform=android --language=kotlin --opt=main=true --out=out app.sngl
 stderr 'android.library\(coord="androidx.browser:browser"\): a coordinate is group:artifact:version'
 
-# A coordinate is a const: written out, a const's name, or built from them,
-# so one version is written once for the libraries that share it.
-sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=built built.sngl
-grep 'implementation\("androidx.media3:media3-ui:1.5.1"\)' built/app/build.gradle.kts
-grep 'implementation\("androidx.media3:media3-session:1.5.1"\)' built/app/build.gradle.kts
-
-# One the build cannot read where the node is written -- a prop handed down --
-# is declined, not left out.
 ! sngl generate --platform=android --language=kotlin --opt=main=true --out=fwd forwarded.sngl
-stderr 'android.library: the coordinate is not a constant the build can read'
+stderr 'android.library: the coordinate and the sha256 are constants the build reads where the node is written'
 
--- built.sngl --
-import android "sngl:platform/android"
-import ui "sngl:ui"
-
-const media3 = "1.5.1"
-const session = "androidx.media3:media3-session:" + media3
-
-ui.app {
-    android.library(coord="androidx.media3:media3-ui:{media3}")
-    android.library(coord=session)
-    ui.text(value="x")
-}
 -- forwarded.sngl --
 import android "sngl:platform/android"
 import ui "sngl:ui"

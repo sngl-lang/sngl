@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -158,6 +159,9 @@ func fetchAndUnpack(url, dest string, check func(archive string) error, unpack f
 	return nil
 }
 
+// errChecksum is a file that is not the one its SHA-256 names.
+var errChecksum = errors.New("checksum mismatch")
+
 func checkSum(path, want string) error {
 	f, err := os.Open(path)
 	if err != nil {
@@ -169,7 +173,7 @@ func checkSum(path, want string) error {
 		return err
 	}
 	if got := hex.EncodeToString(h.Sum(nil)); got != want {
-		return fmt.Errorf("checksum mismatch: got %s, want %s", got, want)
+		return fmt.Errorf("%w: got %s, want %s", errChecksum, got, want)
 	}
 	return nil
 }
