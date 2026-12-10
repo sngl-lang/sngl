@@ -751,6 +751,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -779,10 +780,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var last by mutableStateOf(__snglPre(__pre, "last") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Text(text = "", modifier = Modifier.safeDrawingPadding())
 }
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
@@ -809,6 +825,7 @@ class MainScreenTest {
     @Test fun testMenuOpenToggles() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.open == false)", (c.open == false))
         composeTestRule.runOnUiThread {
@@ -1003,7 +1020,7 @@ pass sha256:5dd057ed3bf8397c98575ea3256d0695
 -- run/go/fyne --
 pass sha256:475bac35a9ae3f0c06e89f433a4d43b3
 -- run/kotlin/android --
-pass sha256:2dc3be1b448dc3d9b8530f07d03528ca
+pass sha256:f6616db9343c4998ec1d122173f91c6d
 -- run/none/html --
 pass sha256:013d58d4e48f0d521ac692a77d188f6c
 -- testrun/html/none/component_menu.sngl/main/1 --

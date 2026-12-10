@@ -3975,6 +3975,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4028,10 +4029,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var checked__inst0 by mutableStateOf(__snglPre(__pre, "checked__inst0") { lit })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Row(modifier = Modifier.testTag("box"), verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = state.on, onCheckedChange = { on__p0 ->
@@ -4227,6 +4243,7 @@ class MainScreenTest {
     @Test fun testCheckboxCarriesChecked() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and (androidx.compose.ui.test.hasTestTag("box") or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("box")))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.seen == \"box true true\")", (c.seen == "box true true"))
@@ -4239,6 +4256,7 @@ class MainScreenTest {
     @Test fun testToggleCarriesChecked() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and (androidx.compose.ui.test.hasTestTag("sw") or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("sw")))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.seen == \"sw true\")", (c.seen == "sw true"))
@@ -4348,6 +4366,6 @@ pass sha256:4e67de739a83230932d3da5c990f45d0
 -- run/go/html --
 pass sha256:106c1d24cc879a6a15f423068ca44bfa
 -- run/kotlin/android --
-pass sha256:a3d396369c0e904488fb160dc294d3b1
+pass sha256:20f7adaadb6b3d7d744af0c74012b1e7
 -- run/none/html --
 pass sha256:38de028e7836dcd1147ac4647ff7ef24

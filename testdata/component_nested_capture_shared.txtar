@@ -3939,6 +3939,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3972,10 +3973,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var runs__inst1 by mutableStateOf(__snglPre(__pre, "runs__inst1") { 0 })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         DisposableEffect(Unit) {
             state.runs__inst0 = (state.runs__inst0 + 1)
@@ -4018,6 +4034,7 @@ class MainScreenTest {
     @Test fun testTwoInstantiationsShareOneCapturedVar() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.count == 11)", (c.count == 11))
     }
@@ -4169,7 +4186,7 @@ pass sha256:ae45cc8c2821f1a322d3e00ff5e1f12d
 -- run/go/gtk4 --
 pass sha256:a98aba31fff495b046c873c46d76d317
 -- run/kotlin/android --
-pass sha256:d450eaa2dbfcf127bf14c61728f93a65
+pass sha256:4b8e1ded267ecdd9ed3c5d5170b4bb76
 -- run/none/html --
 pass sha256:a6eafd59488da756123b26a55c3e4e27
 -- testrun/html/none/component_nested_capture_shared.sngl/main/1 --

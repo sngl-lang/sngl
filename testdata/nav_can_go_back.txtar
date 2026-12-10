@@ -4441,6 +4441,7 @@ import androidx.navigation.NavBackStackEntry
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4516,6 +4517,22 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val pages__current: _page__value get() = _page__valueOf(if (::pages__nav.isInitialized) pages__nav.currentBackStackEntry else null) ?: _page__value(href = "/", title = "Home")
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
@@ -4524,13 +4541,13 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     val pages__current = _page__valueOf(pages__entry) ?: _page__value(href = "/", title = "Home")
     state.pages__nav = pages__nav
 
-
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         SnglAppBar(title = pages__current.title, canGoBack = (pages__entry != null && pages__nav.previousBackStackEntry != null), upTag = "main__back", onUp = {
@@ -4806,6 +4823,7 @@ class MainScreenTest {
     @Test fun testNotAtTheStart() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("!(c.pages__nav.previousBackStackEntry != null)", !(c.pages__nav.previousBackStackEntry != null))
         org.junit.Assert.assertTrue("!(c.pages__nav.previousBackStackEntry != null)", !(c.pages__nav.previousBackStackEntry != null))
@@ -4814,6 +4832,7 @@ class MainScreenTest {
     @Test fun testAfterAGo() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toAbout")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.pages__nav.previousBackStackEntry != null)", (c.pages__nav.previousBackStackEntry != null))
@@ -4823,6 +4842,7 @@ class MainScreenTest {
     @Test fun testTheWindowsBackReturns() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toAbout")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("main__back").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4839,4 +4859,4 @@ pass sha256:841fcb8dd5b9127e0c1d0dcb903f6fdd
 -- run/go/gtk4 --
 pass sha256:b7834239418be3c67714b92a80e2ac65
 -- run/kotlin/android --
-pass sha256:1e627cc78a44cae458e5010a12a3fc96
+pass sha256:d6806f4966e4fcfceddeb9fc5693d3d7

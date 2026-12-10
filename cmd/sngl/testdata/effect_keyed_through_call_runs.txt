@@ -105,7 +105,7 @@ func testAWriteOutsideAsksTheQueryAgain(t test.Test, c app) {
     t.assert(asked.format(",") == "0,0,0,1,1,1")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:997492c126197c18c3a3506c9b095e71
+sha256:a7a9c19ae48c0dc2debddf1b347a214b
 {
   "results": [
     {

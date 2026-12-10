@@ -3675,6 +3675,7 @@ import us.duckfam.git.jonathan.sngl.i18n.I18n
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3711,10 +3712,26 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var label by mutableStateOf(__snglPre(__pre, "label") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        I18n.init(this.context)
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Text(text = state.label, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Button(onClick = {
@@ -4132,7 +4149,7 @@ object I18n {
     }
 
     /**
-     * Called from generated Application.onCreate to load assets/i18n.manifest.json.
+     * Called from SnglProcess.start, when the process starts, to load assets/i18n.manifest.json.
      * Replaces any previously created translator with one backed by the manifest.
      */
     @JvmStatic
@@ -4236,6 +4253,7 @@ class MainScreenTest {
     @Test fun testOneThenOther() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("add")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.label == \"You have 1 item\")", (c.label == "You have 1 item"))
@@ -4832,7 +4850,7 @@ pass sha256:7cf2c37c2758773aa772ccb2fd288789
 -- run/go/gtk4 --
 pass sha256:45195afcf27386a4cdac94be8b4a8704
 -- run/kotlin/android --
-pass sha256:958ebf84549bd6b75325f69c05f58899
+pass sha256:af5b080060eecb39eb8fdefa9bf7e08f
 -- run/none/html --
 pass sha256:6686de2a370163b1e4d30d7bd117aca1
 -- testrun/html/none/component_i18n_plural.sngl/main/1 --

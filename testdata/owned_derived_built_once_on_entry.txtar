@@ -4841,6 +4841,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4944,10 +4945,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.shown = false
@@ -5209,6 +5225,7 @@ class MainScreenTest {
     @Test fun testBuiltOnceOnReentry() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hide")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("show")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -5220,6 +5237,7 @@ class MainScreenTest {
     @Test fun testRebuiltOnAWriteWhileShown() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("bump")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.opened == 2)", (c.opened == 2))
@@ -5550,6 +5568,6 @@ pass sha256:63082f74fa534f1dcaef82df75722e15
 -- run/go/gtk4 --
 pass sha256:69552e1e6328d63fa93e0431a90c3858
 -- run/kotlin/android --
-pass sha256:16037966af2b8231cb45ed55e8e491eb
+pass sha256:052dff6d0a5f16b1c1287aacd1f2c032
 -- run/none/html --
 pass sha256:3daf54719706951231e0de0c836f2f49

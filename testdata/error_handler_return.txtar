@@ -3900,6 +3900,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3964,10 +3965,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Button(onClick = {
             state.viaCall()
@@ -4013,6 +4029,7 @@ class MainScreenTest {
     @Test fun testReturnEndsOnlyTheHandler() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("call")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("raise")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4135,6 +4152,6 @@ pass sha256:c3dc627598c63a13b617320a5f5b244a
 -- run/go/html --
 pass sha256:c5dc7c5bf823f210c65244759a7c377c
 -- run/kotlin/android --
-pass sha256:cc4c41a91c8040099ad221facc3b03f2
+pass sha256:f19d875a89a4ea24168b0db4d9779570
 -- run/none/html --
 pass sha256:9a0f3e700c9a1407f21a64e639ce156f

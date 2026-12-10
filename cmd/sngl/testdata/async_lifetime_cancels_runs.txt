@@ -209,7 +209,7 @@ ui.app {
     manual()
 }
 -- testrun/android/kotlin/answered.sngl/ended/1 --
-sha256:ff84cb655141485bb2d98529f03a14e5
+sha256:d2e08a3b5b3ee3258e0b8dadb8ccb1de
 {
   "results": [
     {
@@ -219,7 +219,7 @@ sha256:ff84cb655141485bb2d98529f03a14e5
   ]
 }
 -- testrun/android/kotlin/ended.sngl/ended/1 --
-sha256:88ee69d61f68da79759e4a0368b962ca
+sha256:58615b0433fda20029af0cca83d67c99
 {
   "results": [
     {
@@ -229,7 +229,7 @@ sha256:88ee69d61f68da79759e4a0368b962ca
   ]
 }
 -- testrun/android/kotlin/inflight.sngl/keyed/1 --
-sha256:fd87697f34fe7ac6019d2a12349a2d4f
+sha256:319012c9022297cb4c7c71642c0a5764
 {
   "results": [
     {
@@ -239,7 +239,7 @@ sha256:fd87697f34fe7ac6019d2a12349a2d4f
   ]
 }
 -- testrun/android/kotlin/inflight.sngl/manual/1 --
-sha256:fbac530db0bd6bc5b9cf9cb20088aa95
+sha256:5a32ff87a7174ffc58b28b662d9306af
 {
   "results": [
     {

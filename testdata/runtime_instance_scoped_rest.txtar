@@ -4536,6 +4536,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4581,10 +4582,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var mounted by mutableStateOf(__snglPre(__pre, "mounted") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.items.add(3)
@@ -4808,6 +4824,7 @@ class MainScreenTest {
     @Test fun testScopedRestPerCopy() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.mounted == \"1:10 2:20 \")", (c.mounted == "1:10 2:20 "))
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("add")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -5080,6 +5097,6 @@ pass sha256:3c5b3ee3f6f0c024f0ea240e9186a54a
 -- run/go/gtk4 --
 pass sha256:2557d813d10727e5c25175b3e6b07226
 -- run/kotlin/android --
-pass sha256:bea62dd6870ef8edf5e55476a80f6ca0
+pass sha256:a4c6e587d209532680d5edd31b1e2195
 -- run/none/html --
 pass sha256:db98eb4d2ba4a85e3e2691957b3c6083

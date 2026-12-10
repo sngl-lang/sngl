@@ -562,13 +562,14 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -587,28 +588,54 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var shown by mutableStateOf(true)
+    var closes by mutableStateOf(0)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var shown by remember { mutableStateOf(true) }
-    var closes by remember { mutableStateOf(0) }
-
-    if (shown) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.shown)) {
+            state.shown = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.shown) {
+        if (!(state.shown)) {
+            __closing?.finish()
+        }
+    }
+    if (state.shown) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            shown = false
-            closes += 1
-            if ((closes < 3)) {
-            	shown = true
-            }
-            if (!(shown)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            Text(text = (("closed " + closes.toString()) + " times"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (("closed " + state.closes.toString()) + " times"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                shown = false
+                state.shown = false
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Hide", modifier = Modifier)
             }
@@ -618,4 +645,4 @@ fun MainScreen() {
 -- run/go/bubbletea --
 pass sha256:9c8854ae836f6b64c7ce8470624ce81d
 -- run/kotlin/android --
-pass sha256:47500f3ed6ad74315246e969e4a0fabd
+pass sha256:f83fc0f0a8e4dddd175551197a17a5ae

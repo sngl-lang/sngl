@@ -9,7 +9,7 @@
 #
 # The other timer only lets time pass after the gate closes. Beside it the
 # interpreter's gated timer fires on schedule but each tick writes `n` into a
-# scope the next mount throws away, so `n` stays 1 (TODO.md, "interpreter: a
+# scope the next mount throws away, so `n` stays 1 (ISSUES.md, "interpreter: a
 # timer gated by what it writes").
 
 ! sngl test --platform=none app.sngl
@@ -44,7 +44,7 @@ ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:d3d585a3c8b9711ac07ccf32f454a513
+sha256:c9a306ad71c5a1461dad82eb8c66d9aa
 {
   "results": [
     {

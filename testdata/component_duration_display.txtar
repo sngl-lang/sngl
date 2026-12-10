@@ -3565,6 +3565,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3598,10 +3599,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var long by mutableStateOf(__snglPre(__pre, "long") { 1000L })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Text(text = (((state.short + state.long)).toString() + "ms"), modifier = Modifier.testTag("sum"), style = LocalTextStyle.current.merge(TextStyle.Default))
         Text(text = (state.short + state.long).toInt().toString(), modifier = Modifier.testTag("trunc"), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -3780,6 +3796,7 @@ class MainScreenTest {
     @Test fun testADurationIsANumberOfMilliseconds() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("((((c.short + c.long)).toString() + \"ms\") == \"1100ms\")", ((((c.short + c.long)).toString() + "ms") == "1100ms"))
         org.junit.Assert.assertTrue("((c.short + c.long).toInt().toString() == \"1100\")", ((c.short + c.long).toInt().toString() == "1100"))
@@ -3856,7 +3873,7 @@ pass sha256:c356e21e9e95d315eb726169541728ae
 -- run/go/gtk4 --
 pass sha256:cb040d2b8cbf5c336c459c3944d1c924
 -- run/kotlin/android --
-pass sha256:753f8702318fbc04f4dffcce8b7e3e8a
+pass sha256:839a0eca5eb5e252152ea2fcaa182c3a
 -- run/none/html --
 pass sha256:7ef442777200e3ce6ea4a42b07b0584e
 -- testrun/html/none/component_duration_display.sngl/main/1 --

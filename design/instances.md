@@ -886,16 +886,21 @@ an instance built inside the page's first build holds its first settle until
 the build ends (`golang.HoldMountsDuring`), as a component's own first settle
 runs after its body: a mount answering at once patched a node the build had
 not made yet
-(`cmd/sngl/testdata/instance_mount_during_first_build_runs.txt`). On android a composable other than MainScreen
-cannot see MainScreen's `remember`ed locals, so page state such a composable
-reads is declared at file level (`sharedPageState`). So is a package function
-it calls, with every function that one calls and the state they reach
-(`composedCallees`): a call is no read by name, and `var fd = open()` called
-a local fun of MainScreen (`testdata/android_instance_calls_page_func_app.txtar`),
-or in a test build a member through a `state` the file declared only for a
-composable naming page state itself
-(`testdata/android_instance_calls_page_func.txtar`). In a test build the
-page's state is a class, and a function reading it is a member of the class
+(`cmd/sngl/testdata/instance_mount_during_first_build_runs.txt`). On android the page's state is a class,
+`MainScreenState`: an app's process holds one (`SnglProcess`) and a test
+makes its own. A composable other than MainScreen is handed none, so where
+one reads page state (`sharedPageState`), or calls a package function that
+does, with every function that one calls (`composedCallees`), the class sets
+the file's `lateinit var state` to itself as it is made: a call is no read
+by name, and `var fd = open()` called a function nothing declared beside the
+composable (`testdata/android_instance_calls_page_func_app.txtar`,
+`testdata/android_instance_calls_page_func.txtar`). What the class does not
+hold lives as long as an activity's composition, not the process: the vars
+of a component composed on its own (its composable's `remember`ed locals)
+start again when the activity is recreated, while the page's state does
+not; a nav stack's controller (`rememberNavController`) is saved across a
+configuration change and starts again in a new activity, and the class
+holds the one an activity made until the next replaces it. A function reading the page's state is a member of the class
 (`stateScopedFuncs`); what the function binds itself is no read of the
 page's, or `display(name string)` beside a page's `name` became a member a
 composable built on its own called through a `state` it does not have

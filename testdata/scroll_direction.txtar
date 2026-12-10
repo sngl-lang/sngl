@@ -4113,13 +4113,14 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -4344,17 +4345,47 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
+class MainScreenState {
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = flexed(styleModifier(Style(gap = Measurement(px = 8.0)), true), null, snglFlexShare).snglFlexible(false).safeDrawingPadding(), verticalArrangement = columnSpacing(SnglJustification.UNSET, Dp(8.0f))) {
@@ -4805,6 +4836,6 @@ pass sha256:fc8a676020276586eb1c862acc1c27ec
 -- run/go/gtk4 --
 pass sha256:f1bf3af925d0c704c0028fc319766453
 -- run/kotlin/android --
-pass sha256:c6851a616716d0bf9693a3f31c360757
+pass sha256:facf3ad2e910240a6119cf8e17edcb47
 -- run/none/html --
 pass sha256:e71b4f322e027e92f12b43db08828de7

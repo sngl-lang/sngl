@@ -3760,6 +3760,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3787,10 +3788,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var value__inst0 by mutableStateOf<String?>(__snglPre(__pre, "value__inst0") { d })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     SnglDateField(value = state.value__inst0, label = "Pick a date", enabled = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
         var __held_value: String? = v
         state.value__inst0 = __held_value
@@ -3907,6 +3923,7 @@ class MainScreenTest {
     @Test fun testDatepickerValueMutates() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         var fresh = "0001-01-01"
         composeTestRule.runOnUiThread {
@@ -3982,7 +3999,7 @@ pass sha256:1a3081102c4287ebd910b0cd9d9bf067
 -- run/go/gtk4 --
 pass sha256:b7bd49567ed21768c4baaba3afcc373b
 -- run/kotlin/android --
-pass sha256:9f3dd7b8198f2c01777bf05097b47cc2
+pass sha256:5e59a19efc8341f48ade3732d65b4190
 -- run/none/html --
 pass sha256:8904bb99cad93f2e0c6664c233751a79
 -- testrun/html/none/component_datepicker.sngl/main/1 --

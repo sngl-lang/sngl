@@ -1,7 +1,6 @@
 package openapi
 
 import (
-	"errors"
 	"path"
 	"strings"
 
@@ -23,18 +22,9 @@ func init() {
 func generateIntrinsic(_ *buildhost.Recorder, call *ir.Call, args []any) (any, error) {
 	text, _ := args[0].(string)
 	from, _ := args[1].(string)
-	// The interpreter runs this at build time, and it reads a reference as
-	// stored, as the interpreter does: no build is in reach of a host call.
-	var ret *ir.Type
-	if call != nil && !call.Func.IsNil() {
-		ret = call.Func.Raw.Return
-	}
-	if ret == nil {
-		return nil, errors.New("openapi.generate: no declared return type")
-	}
-	def, _ := ret.Decl.Raw.(*ir.StructDef)
-	if def == nil {
-		return nil, errors.New("openapi.generate: the declared return type is no struct")
+	def, ret, err := buildhost.ReturnStruct(call, "openapi.generate")
+	if err != nil {
+		return nil, err
 	}
 	spec, err := Parse([]byte(text))
 	if err != nil {

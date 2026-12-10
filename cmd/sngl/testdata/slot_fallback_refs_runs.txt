@@ -56,7 +56,7 @@ func testEmpty(t Test, x empty) {
     t.assert(x.c.dflt != null)
 }
 -- testrun/android/kotlin/app.sngl/empty/1 --
-sha256:e363551c790d29b1df2f52cfc6068200
+sha256:25a534c964d2add1c3e6efeb67f628d8
 {
   "results": [
     {
@@ -66,7 +66,7 @@ sha256:e363551c790d29b1df2f52cfc6068200
   ]
 }
 -- testrun/android/kotlin/app.sngl/filled/1 --
-sha256:b37cb21247e1551d48dde818f73ed272
+sha256:2b97ab49d91031ad1d28925ebbc59896
 {
   "results": [
     {

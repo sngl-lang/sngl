@@ -2808,6 +2808,7 @@ package test.sngl.settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3008,10 +3009,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.shown) {
         DisposableEffect(Unit) {
             state.held__inst0__inst0 = null
@@ -3607,6 +3623,7 @@ class MainScreenTest {
     @Test fun testStartsAtTheDefaultAndWritesNothing() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.language == \"English\")", (c.language == "English"))
         org.junit.Assert.assertTrue("(c.load__string(\"language\", Store()) == null)", (c.load__string("language", Store()) == null))
@@ -3615,6 +3632,7 @@ class MainScreenTest {
     @Test fun testAChangeOutlivesARemount() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.language = "Deutsch"
@@ -3645,6 +3663,7 @@ class MainScreenTest {
     @Test fun testEachTestStartsWithNone() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.load__string(\"language\", Store()) == null)", (c.load__string("language", Store()) == null))
         org.junit.Assert.assertTrue("(c.language == \"English\")", (c.language == "English"))
@@ -3655,6 +3674,7 @@ class MainScreenTest {
         __pre["shown"] = false
         val c = MainScreenState(__pre)
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.save__int("count", 7, Store())
@@ -3673,6 +3693,7 @@ class MainScreenTest {
         __pre["shown"] = false
         val c = MainScreenState(__pre)
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.save__string("count", "seven", Store())
@@ -3689,6 +3710,7 @@ class MainScreenTest {
     @Test fun testAScopeKeepsItsOwn() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.save__string("language", "Español", Store())
@@ -4176,6 +4198,6 @@ pass sha256:c07510ad282adf3fa4dda7fc6316fa85
 -- run/go/gtk4 --
 pass sha256:250b3fc6d9a6193d46d4d90e3423a984
 -- run/kotlin/android --
-pass sha256:9e4d9577e3855fee7448ecfa2fc27acf
+pass sha256:ecec1e17c44edce9796bda10c5830549
 -- run/none/html --
 pass sha256:ef137ad39ffce50af0a39977c8eda05a

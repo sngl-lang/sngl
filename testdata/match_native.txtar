@@ -5754,6 +5754,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -5820,16 +5821,32 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var visible__inst0 by mutableStateOf(__snglPre(__pre, "visible__inst0") { true })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
@@ -5969,6 +5986,7 @@ class MainScreenTest {
     @Test fun testHeadless() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("true", true)
         org.junit.Assert.assertTrue("true", true)
@@ -5978,6 +5996,7 @@ class MainScreenTest {
     @Test fun testBreak() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("true", true)
         org.junit.Assert.assertTrue("true", true)
@@ -5986,6 +6005,7 @@ class MainScreenTest {
     @Test fun testOption() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("true", true)
         org.junit.Assert.assertTrue("true", true)
@@ -5998,6 +6018,7 @@ class MainScreenTest {
     @Test fun testComponent() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.axis__inst0 == \"vertical\")", (c.axis__inst0 == "vertical"))
         org.junit.Assert.assertTrue("(c.maybe__inst0 == null)", (c.maybe__inst0 == null))
@@ -6013,6 +6034,7 @@ class MainScreenTest {
     @Test fun testDial() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"north\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"north\"))", (composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("north")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("north")))
         org.junit.Assert.assertTrue("!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"back\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"back\"))", !(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("back")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("back")))
@@ -6384,6 +6406,6 @@ pass sha256:7888f84e305a4b2277a4dab9b1dae1ac
 -- run/go/gtk4 --
 pass sha256:52805c2a9e9a788299158d5b04eca582
 -- run/kotlin/android --
-pass sha256:a6bbd56b4d5a8d50c377fbb0951a4ac1
+pass sha256:22315c60ed0d11a55d3a1c8fd7bd6177
 -- run/none/html --
 pass sha256:a3db614392569d656c16e391061950e0

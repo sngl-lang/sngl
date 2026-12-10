@@ -39,14 +39,15 @@ ui.app {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -61,7 +62,6 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.LaunchedEffect
 
 data class Tab__record(
     var label: String = "",
@@ -85,29 +85,59 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var idx__inst0 by mutableStateOf(0)
+    val ticks__inst0 = mutableStateListOf(0, 0)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var idx__inst0 by remember { mutableStateOf(0) }
-    val ticks__inst0 = remember { mutableStateListOf(0, 0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
-        SnglTabs(modifier = Modifier.safeDrawingPadding(), selected = idx__inst0, disabled = listOf(Tab__record(label = "One")).map({ t: Tab__record -> t.disabled }), ids = listOf(Tab__record(label = "One")).map({ t: Tab__record -> t.__id }), bottom = false, onSelect = { chosen ->
-            idx__inst0 = chosen
+        SnglTabs(modifier = Modifier.safeDrawingPadding(), selected = state.idx__inst0, disabled = listOf(Tab__record(label = "One")).map({ t: Tab__record -> t.disabled }), ids = listOf(Tab__record(label = "One")).map({ t: Tab__record -> t.__id }), bottom = false, onSelect = { chosen ->
+            state.idx__inst0 = chosen
         }, tab = { k, showing ->
             for ((i, t) in listOf(__anon_id_elem_d6a140(id = "0", elem = Tab__record(label = "One"))).withIndex()) {
                 key(t.id) {
                     if ((i == k)) {
                         Tab(modifier = Modifier, selected = showing, enabled = !t.elem.disabled, onClick = {
-                            idx__inst0 = k
+                            state.idx__inst0 = k
                         }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant, text = {
                             Text(text = t.elem.label, modifier = Modifier)
                         })
@@ -120,10 +150,10 @@ fun MainScreen() {
                     key(t.id) {
                         if ((k == p)) {
                             if ((t.elem.__id == 0)) {
-                                for ((i, n) in __identified1(ticks__inst0).withIndex()) {
+                                for ((i, n) in __identified1(state.ticks__inst0).withIndex()) {
                                     key(n.id) {
                                         __timer_state0(interval = 20L, enabled = true, onTick = {
-                                            ticks__inst0[i] = (ticks__inst0[i] + 1)
+                                            state.ticks__inst0[i] = (state.ticks__inst0[i] + 1)
                                         })
                                         Text(text = n.elem.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                                     }
@@ -488,4 +518,4 @@ fun SnglTabs(
     }
 }
 -- run/kotlin/android --
-pass sha256:c1a871f30b6d37cd8ff37685c26683a1
+pass sha256:5f80b5be54dc4871ce3dd867fea136e3

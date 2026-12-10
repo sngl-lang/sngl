@@ -3979,6 +3979,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4028,10 +4029,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var at by mutableStateOf(__snglPre(__pre, "at") { 0 })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Row(modifier = Modifier.snglFlexible(true).safeDrawingPadding()) {
         SnglIconButton(icon = "skipPrevious", label = "Previous", filled = false, enabled = true, containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier.testTag("prev"), onClick = {
             state.at -= 1
@@ -4310,6 +4326,7 @@ class MainScreenTest {
     @Test fun testPlayFlips() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("play")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("c.playing", c.playing)
@@ -4320,6 +4337,7 @@ class MainScreenTest {
     @Test fun testSkipClicks() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("next")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("next")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4427,7 +4445,7 @@ pass sha256:5bf44df810ad875f3e6301baacb49b19
 -- run/go/gtk4 --
 pass sha256:f9a4db28614ac13969fed3a620a5891a
 -- run/kotlin/android --
-pass sha256:a09c0cf6d423ad6fb9e650acf59397c5
+pass sha256:91b69ca80828028d8d5895dc97f255e9
 -- run/none/html --
 pass sha256:b6e87c3fd83e98fa8e85c71c1fedeef1
 -- testrun/html/none/component_icon_button.sngl/main/1 --

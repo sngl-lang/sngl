@@ -4453,13 +4453,14 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -4483,32 +4484,60 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var depth by mutableStateOf(2)
+    var mark by mutableStateOf("*")
+    var visible__inst0 by mutableStateOf(true)
+    fun describe(d: Int): String = (d.toString() + mark)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var depth by remember { mutableStateOf(2) }
-    var mark by remember { mutableStateOf("*") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
-    fun describe(d: Int): String = (d.toString() + mark)
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
-                depth = (depth + 1)
+                state.depth = (state.depth + 1)
             }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "deeper", modifier = Modifier)
             }
-            Frame(n = depth, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = 0, label = { d ->
-                Text(text = ((("level " + describe(d)) + " of ") + depth.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Frame(n = state.depth, __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = 0, label = { d ->
+                Text(text = ((("level " + state.describe(d)) + " of ") + state.depth.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             })
         }
     }
@@ -4997,6 +5026,6 @@ pass sha256:8f13ff1b3a6bc4a06246cc371c9759df
 -- run/go/gtk4 --
 pass sha256:bbbda9e47f934add595bd7d1700c7974
 -- run/kotlin/android --
-pass sha256:bc84ecd025ced6adb40ef82243d10a9b
+pass sha256:dd905127190635a506f964baed20319f
 -- run/none/html --
 pass sha256:53f0d3d874c5aed92a4def95ffb80f5a

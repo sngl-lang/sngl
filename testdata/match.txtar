@@ -4469,13 +4469,14 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -4502,40 +4503,64 @@ enum class Status(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var bumps by remember { mutableStateOf(0) }
-    var status__inst0 by remember { mutableStateOf(Status.PENDING) }
-    var rolls__inst0 by remember { mutableStateOf(0) }
-    var last__inst0 by remember { mutableStateOf("") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
+class MainScreenState {
+    var bumps by mutableStateOf(0)
+    var status__inst0 by mutableStateOf(Status.PENDING)
+    var rolls__inst0 by mutableStateOf(0)
+    var last__inst0 by mutableStateOf("")
+    var visible__inst0 by mutableStateOf(true)
     fun bump(s: Status): Status {
         bumps = (bumps + 1)
         return s
     }
-
-
     fun label(s: Status): String = (when (bump(s)) { Status.ACTIVE -> "on"; else -> "off" })
-
-
     fun roll__inst0(): Status {
         rolls__inst0 = (rolls__inst0 + 1)
         return status__inst0
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            when (status__inst0) {
+            when (state.status__inst0) {
                 Status.ACTIVE -> {
                     Text(text = "on", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
@@ -4546,25 +4571,25 @@ fun MainScreen() {
                     Text(text = "waiting", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
             }
-            Text(text = (when (status__inst0) { Status.ACTIVE -> "on"; else -> "not on" }), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = (when { (rolls__inst0 > 10) -> "many"; (rolls__inst0 > 0) -> describe(rolls__inst0); else -> "none" }), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (when (state.status__inst0) { Status.ACTIVE -> "on"; else -> "not on" }), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (when { (state.rolls__inst0 > 10) -> "many"; (state.rolls__inst0 > 0) -> describe(state.rolls__inst0); else -> "none" }), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                when (roll__inst0()) {
+                when (state.roll__inst0()) {
                 	Status.ACTIVE -> {
-                		status__inst0 = Status.INACTIVE
+                		state.status__inst0 = Status.INACTIVE
                 	}
                 	Status.INACTIVE -> {
-                		status__inst0 = Status.PENDING
+                		state.status__inst0 = Status.PENDING
                 	}
                 	Status.PENDING -> {
-                		status__inst0 = Status.ACTIVE
+                		state.status__inst0 = Status.ACTIVE
                 	}
                 }
-                last__inst0 = (when (roll__inst0()) { Status.ACTIVE -> label(status__inst0); else -> "rolled" })
+                state.last__inst0 = (when (state.roll__inst0()) { Status.ACTIVE -> state.label(state.status__inst0); else -> "rolled" })
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Roll", modifier = Modifier)
             }
-            Text(text = last__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.last__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -4775,6 +4800,6 @@ pass sha256:0203a5b4bc3d4e284f91ca15d536bd58
 -- run/go/gtk4 --
 pass sha256:5f538d861e265f17c9ee019cedf26247
 -- run/kotlin/android --
-pass sha256:18b1a3b07a840018615a3760b9ba444b
+pass sha256:4b855b1c4e2a25cd0fac51151beb4ada
 -- run/none/html --
 pass sha256:abcdb1c169557a01f58bd02be084a603

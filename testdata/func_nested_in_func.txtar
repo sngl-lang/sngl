@@ -626,13 +626,14 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -651,48 +652,70 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var n__inst0 by remember { mutableStateOf(0) }
-    var log__inst0 by remember { mutableStateOf("") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
+class MainScreenState {
+    var n__inst0 by mutableStateOf(0)
+    var log__inst0 by mutableStateOf("")
+    var visible__inst0 by mutableStateOf(true)
     fun step__mark__inst0(k: Int): Int {
         log__inst0 = (log__inst0 + "!")
         return (k * 2)
     }
-
-
     fun step__inst0(a: Int): Int = (step__mark__inst0(a) + 1)
-
-
     fun reset__mark__inst0(k: Int): Int {
         log__inst0 = ""
         return (k - 1)
     }
-
-
     fun reset__inst0(a: Int): Int = reset__mark__inst0(a)
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            Text(text = (n__inst0.toString() + log__inst0), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (state.n__inst0.toString() + state.log__inst0), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                n__inst0 = step__inst0(n__inst0)
+                state.n__inst0 = state.step__inst0(state.n__inst0)
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "step", modifier = Modifier)
             }
             Button(onClick = {
-                n__inst0 = reset__inst0(n__inst0)
+                state.n__inst0 = state.reset__inst0(state.n__inst0)
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "reset", modifier = Modifier)
             }
@@ -765,6 +788,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:46f74ac168730b04749797d22dd98e90
 -- run/kotlin/android --
-pass sha256:0b0fdfbd85dce3515d45d0cd3ba542c9
+pass sha256:4b727a526ca24f253e4b991bd0d5e8e9
 -- run/none/html --
 pass sha256:63c30c7f8a3f47c88dfeee59683aa878

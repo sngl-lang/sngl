@@ -748,13 +748,14 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -777,31 +778,61 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var caught by mutableStateOf("none")
+    var problem__inst0 by mutableStateOf("none")
+    var visible__inst0 by mutableStateOf(true)
+    var after__inst0 by mutableStateOf(false)
+    var after__inst1 by mutableStateOf(false)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var caught by remember { mutableStateOf("none") }
-    var problem__inst0 by remember { mutableStateOf("none") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var after__inst0 by remember { mutableStateOf(false) }
-    var after__inst1 by remember { mutableStateOf(false) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
                 try {
                 	check("")
-                	after__inst1 = true
+                	state.after__inst1 = true
                 } catch (__e: SnglRaise) {
                 	val e = __e.event
-                	problem__inst0 = ("boundary: " + e.message)
+                	state.problem__inst0 = ("boundary: " + e.message)
                 }
             }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "deep", modifier = Modifier)
@@ -809,18 +840,18 @@ fun MainScreen() {
             Button(onClick = {
                 try {
                 	check("")
-                	after__inst0 = true
+                	state.after__inst0 = true
                 } catch (__e: SnglRaise) {
                 	val e = __e.event
                 	var __held_error0 = e
                 	var __held_e = __held_error0
-                	caught = ("window: " + __held_e.message)
+                	state.caught = ("window: " + __held_e.message)
                 }
             }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "beside", modifier = Modifier)
             }
-            Text(text = problem__inst0, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = caught, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.problem__inst0, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.caught, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -1043,6 +1074,6 @@ pass sha256:753019bafd6867112ca0ab36ac02c1a5
 -- run/go/html --
 pass sha256:64c1230503b3f3eefd887efe861ea597
 -- run/kotlin/android --
-pass sha256:45e573164a3d182d54a0f5428e45e9ba
+pass sha256:7f39e7f49956e1ddc75c9d0945b5317b
 -- run/none/html --
 pass sha256:845295956079d832cae4063aaf771864

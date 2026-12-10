@@ -3701,13 +3701,14 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -3727,27 +3728,57 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var count__inst0 by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+    var count__inst1 by mutableStateOf(5)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var count__inst0 by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var count__inst1 by remember { mutableStateOf(5) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            Text(text = count__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.count__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Row(modifier = Modifier.snglFlexible(true).safeDrawingPadding()) {
                 Text(text = "Clicks", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                 Button(onClick = {
-                    count__inst1 = (count__inst1 + 1)
+                    state.count__inst1 = (state.count__inst1 + 1)
                 }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "+", modifier = Modifier)
                 }
@@ -3927,6 +3958,6 @@ pass sha256:823964457fb9a65e3d107fdf9484f1d6
 -- run/go/gtk4 --
 pass sha256:649ace1d54f3207ff2d4e016ff7dfe85
 -- run/kotlin/android --
-pass sha256:49bff3508f72ccadfe9e0b8b15eb81f3
+pass sha256:67b74ac9fdc6d2bcc2613479b0db64cb
 -- run/none/html --
 pass sha256:64cab56cafc0c40555012e5541aca7dc

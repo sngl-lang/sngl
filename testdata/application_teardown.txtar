@@ -1,10 +1,10 @@
 Every host tears the application down where it ends: the root tree unmounts
 (the probe's @unmount and the timer), and then `Teardown` releases the token
 the tick builds from constants and, last, the one the package var holds. gtk4 and fyne do it when their loop exits,
-bubbletea with the final model once its program returns, html on `pagehide`,
-and android when MainScreen's composition is disposed with the activity --
-remembered ahead of everything else there, so it is disposed after them.
-Before android called nothing, and the token was never released.
+bubbletea with the final model once its program returns, and html on
+`pagehide`. Android's application is the process, which the system ends
+without notice, so an app tears down nothing; a test, which is an
+application, does when its composition is disposed.
 
 testdata/platform_run_handler_runs.txtar runs it on gtk4 and fyne.
 
@@ -4154,21 +4154,21 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.DisposableEffect
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
+import android.app.Activity
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalContext
-import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
@@ -4185,39 +4185,56 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var __rel_508ca093 by remember { mutableStateOf(Token(id = 7)) }
-    val log = remember { mutableStateListOf<String>() }
-    var held by remember { mutableStateOf(Token(id = 3)) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
+class MainScreenState {
+    var __rel_508ca093 by mutableStateOf(Token(id = 7))
+    val log = mutableStateListOf<String>()
+    var held by mutableStateOf(Token(id = 3))
+    var visible__inst0 by mutableStateOf(true)
     fun release(t: Token) {
         log.add(("release " + t.id.toString()))
     }
-
-
     fun report(t: Token) {
         log.add(("tick " + t.id.toString()))
     }
-
-
     fun __snglTeardown() {
         release(__rel_508ca093)
         release(held)
     }
+}
 
-    DisposableEffect(Unit) {
-        onDispose {
-            __snglTeardown()
-        }
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
     }
 
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
     val __tick1 = rememberUpdatedState({
-        report(__rel_508ca093)
-        log.add(("held " + held.id.toString()))
+        state.report(state.__rel_508ca093)
+        state.log.add(("held " + state.held.id.toString()))
     })
     LaunchedEffect(true) {
         while (true) {
@@ -4225,21 +4242,22 @@ fun MainScreen() {
             __tick1.value()
         }
     }
-    if (visible__inst0) {
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
             DisposableEffect(Unit) {
                 onDispose {
-                    log.add("unmount")
+                    state.log.add("unmount")
                 }
             }
-            Text(text = log.joinToString(","), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.log.joinToString(","), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -4405,6 +4423,6 @@ pass sha256:81c563d973df4849fbb186d8dfd84664
 -- run/go/gtk4 --
 pass sha256:f5c7bddcc4e0b33a06fad6dcd67b8e7d
 -- run/kotlin/android --
-pass sha256:12764d0cc97467511ad5a29d1a024057
+pass sha256:9c006e986547bd6c5ae61a976da92d3a
 -- run/none/html --
 pass sha256:4fd1982ab382572cdb3a3f8da89a5440

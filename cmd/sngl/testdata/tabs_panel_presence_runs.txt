@@ -66,7 +66,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/panes/1 --
-sha256:cad105bcb6a0f8dca5f10ae806ad7360
+sha256:20c1019a4806d42906e33fbce3f7cba8
 {
   "results": [
     {

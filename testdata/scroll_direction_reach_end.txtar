@@ -4754,6 +4754,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4999,16 +5000,32 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var visible__inst0 by mutableStateOf(__snglPre(__pre, "visible__inst0") { true })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
@@ -5325,6 +5342,7 @@ class MainScreenTest {
     @Test fun testReachEndSidewaysLoadsAPage() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         var before = c.shown__inst0
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("list")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(Float.MAX_VALUE, Float.MAX_VALUE) }; composeTestRule.waitForIdle()
@@ -5334,6 +5352,7 @@ class MainScreenTest {
     @Test fun testReachEndEitherWayLoadsAPage() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         var before = c.shown__inst1
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("cells")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(Float.MAX_VALUE, Float.MAX_VALUE) }; composeTestRule.waitForIdle()
@@ -5684,6 +5703,6 @@ pass sha256:34c513962438d82152e8e7edd44d8107
 -- run/go/gtk4 --
 pass sha256:ba92c08a141de109598745a8922c1e35
 -- run/kotlin/android --
-pass sha256:d970964b6b0535f39945242d4addbd09
+pass sha256:958a7a6e86cdafb43f24d3caba8abb9a
 -- run/none/html --
 pass sha256:21d14e8ae3d931fc88e535c0cfe60ffc

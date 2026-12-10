@@ -42,13 +42,13 @@ component counter ui.node {
 }
 
 // At least to the gate: android's effect asks it only as it recomposes, so
-// under a test's clock it may tick past it (sngl/TODO.md).
+// under a test's clock it may tick past it (sngl/ISSUES.md).
 func testATimerGatedOnAHoistedTempTicks(t test.Test, c counter) {
     t.wait(func() => c.n >= 5, 3000)
     t.assert(c.n >= 5)
 }
 -- testrun/android/kotlin/app.sngl/counter/1 --
-sha256:0f0dbe3160b29354ef6f76346dbe58f3
+sha256:efbbd215e3320014e7521393c8ea5e6f
 {
   "results": [
     {

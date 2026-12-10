@@ -320,6 +320,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -352,10 +353,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var on by mutableStateOf(__snglPre(__pre, "on") { true })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.on) {
         Picker(value = state.chosen, onChange = { v ->
             state.heard = v
@@ -404,6 +420,7 @@ class MainScreenTest {
     @Test fun testTheReadSeesTheWrite() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if (c.on) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("pick")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -617,6 +634,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:1dafe5cf31855d6b3e77a1117131bc6e
 -- run/kotlin/android --
-pass sha256:209e8be22c08f6af13aed9467220aa74
+pass sha256:362096056edd70f73b6018ade895dab7
 -- run/none/html --
 pass sha256:ef1fcfd38cd60f13e4f0f6292991b963

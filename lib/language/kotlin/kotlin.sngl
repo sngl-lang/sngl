@@ -83,6 +83,14 @@ component language(
 // is how the platform declares its own.
 func native(name string, module string = "", flags list[NativeFlag] = []) ir.Macro
 
+// Names the Kotlin file a declaration is implemented by, relative to the
+// package: a build for a Kotlin target that reaches the declaration compiles
+// the file in, placed by its `package` line, and one that does not ships
+// nothing. Written beside `native`, which names what in the file a call
+// reaches: `#[kt.source("android/keystore.kt")]`. The file is read when the
+// program is checked, so a missing one is an error there.
+func source(path string) ir.Macro
+
 // What a Kotlin declaration's shape says beyond its name.
 //
 // `method` says the identifier is invoked *on* its first argument rather than

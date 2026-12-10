@@ -4599,6 +4599,7 @@ import androidx.navigation.NavBackStackEntry
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4693,6 +4694,22 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val pages__current: _page__value get() = _page__valueOf(if (::pages__nav.isInitialized) pages__nav.currentBackStackEntry else null) ?: _page__value(href = "/", title = "Home")
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
@@ -4701,13 +4718,13 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     val pages__current = _page__valueOf(pages__entry) ?: _page__value(href = "/", title = "Home")
     state.pages__nav = pages__nav
 
-
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
@@ -4767,6 +4784,7 @@ class MainScreenTest {
     @Test fun testAPageWithNoTitleOfIsItsTitle() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.pages__current.title == \"Home\")", (c.pages__current.title == "Home"))
     }
@@ -4774,6 +4792,7 @@ class MainScreenTest {
     @Test fun testTheTitleIsOfTheParamsShowing() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toFirst")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.pages__current.title == \"Item first\")", (c.pages__current.title == "Item first"))
@@ -4788,6 +4807,7 @@ class MainScreenTest {
     @Test fun testThePageItselfIsItsTitle() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toSecond")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("true", true)
@@ -4801,4 +4821,4 @@ pass sha256:cc92d1559a39dfe4ca349132c6d5aa77
 -- run/go/gtk4 --
 pass sha256:62f3ce279991efd1872ad2eed9f690f1
 -- run/kotlin/android --
-pass sha256:c4d4c0d807602267120c3277c02416da
+pass sha256:906a32bcee83a44853dad88522f058aa

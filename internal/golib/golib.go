@@ -1,7 +1,6 @@
 // Package golib turns the golib module an android build generates -- the
-// program's own functions under --language go, the bridge to its `go:` imports
-// (codegen/platform/android/gobridge.go) -- into the golib.aar its app module
-// depends on. Every path that runs Gradle on a generated project calls Bind
+// bridge to its `go:` imports (codegen/platform/android/gobridge.go) -- into
+// the golib.aar its app module depends on. Every path that runs Gradle on a generated project calls Bind
 // first: `sngl build` and `run`, a golden's verification, a test agent.
 package golib
 
@@ -19,7 +18,8 @@ import (
 
 // Bind runs gomobile bind on dir/golib, when the project has one, writing
 // dir/app/golib.aar, which is where app/build.gradle.kts's
-// `files("golib.aar")` resolves. env is the environment gomobile runs in --
+// `files("golib.aar")` resolves, or dir/golib.aar in a project with no app
+// module. env is the environment gomobile runs in --
 // a JDK Gradle accepts, the Android SDK and NDK.
 func Bind(dir string, env []string) error {
 	src := filepath.Join(dir, "golib")
@@ -44,11 +44,19 @@ func Bind(dir string, env []string) error {
 	}
 	env = withPath(env, filepath.Dir(gobind))
 	aar := filepath.Join(dir, "app", "golib.aar")
+	if info, err := os.Stat(filepath.Dir(aar)); err != nil || !info.IsDir() {
+		aar = filepath.Join(dir, "golib.aar")
+	}
+	args := []string{"bind", "-target", "android", "-androidapi", androidAPI,
+		// Android 15 devices with 16 KB pages refuse, or warn about, a library
+		// whose LOAD segments are aligned to 4 KB, the linker's default.
+		"-ldflags=-extldflags=-Wl,-z,max-page-size=16384",
+		"-javapkg", JavaPackage, "-o", aar, "."}
+	if list, err := os.ReadFile(filepath.Join(src, BindList)); err == nil {
+		args = append(args, strings.Fields(string(list))...)
+	}
 	slog.Info("exec", "cmd", "gomobile bind", "dir", src)
-	// Android 15 devices with 16 KB pages refuse, or warn about, a library
-	// whose LOAD segments are aligned to 4 KB, the linker's default.
-	bind := exec.Command(gomobile, "bind", "-target", "android", "-androidapi", androidAPI,
-		"-ldflags=-extldflags=-Wl,-z,max-page-size=16384", "-o", aar, ".")
+	bind := exec.Command(gomobile, args...)
 	bind.Dir = src
 	bind.Env = env
 	if out, err := bind.CombinedOutput(); err != nil {
@@ -56,6 +64,14 @@ func Bind(dir string, env []string) error {
 	}
 	return nil
 }
+
+// JavaPackage is the Java package golib and the packages bound beside it are
+// bound under (-javapkg).
+const JavaPackage = "go"
+
+// BindList is the file in golib naming the packages bound beside it, one per
+// line: the program's `go:` imports gomobile can bind.
+const BindList = "bind"
 
 // androidAPI is the API level golib is built for: the lowest Compose runs on,
 // and so the lowest minSdk an app sngl generates can have. gomobile's own

@@ -64,7 +64,7 @@ func testTheOtherInstanceReadsTheWrite(t test.Test, c main) {
     t.assert(c.s != null && c.s.shown.value == "picked b")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:db75dacc4a631168c1dc87d2a7326604
+sha256:4fe6873fe87ed4fe3d1857fe847ee56f
 {
   "results": [
     {

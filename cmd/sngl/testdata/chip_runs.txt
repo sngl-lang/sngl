@@ -5,7 +5,7 @@
 #
 # The other targets can't fire a chip's @remove yet (sngl:ui's body has no
 # node that handles it), and bubbletea, fyne, gtk4 and win32 none of its
-# events: see TODO.md.
+# events: see ISSUES.md.
 
 sngl test --platform=android --language=kotlin app.sngl
 stdout '2 tests, 0 failures'
@@ -50,7 +50,7 @@ ui.app(title="Tags") {
     main()
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:c4358e9c152053034749774320a120c0
+sha256:cae0e6b054ab9892a083cb6b08457086
 {
   "results": [
     {

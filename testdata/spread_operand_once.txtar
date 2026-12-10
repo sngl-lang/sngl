@@ -940,6 +940,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -987,10 +988,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     fun swap(x: Int, y: Int): Pair = Pair(x = y, y = x)
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Button(onClick = {
             var __spread0 = state.next()
@@ -1039,6 +1055,7 @@ class MainScreenTest {
     @Test fun testOperandOnce() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("once")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.got == 101)", (c.got == 101))
@@ -1048,6 +1065,7 @@ class MainScreenTest {
     @Test fun testPathInPlace() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("path")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.got == 7)", (c.got == 7))
@@ -1056,6 +1074,7 @@ class MainScreenTest {
     @Test fun testNestedOnce() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("nested")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.got == 101)", (c.got == 101))
@@ -1164,6 +1183,6 @@ pass sha256:763d70d59134a1d71710575a9dd98183
 -- run/go/fyne --
 pass sha256:89da5eb9246a156aeaa5599e9e9bdb45
 -- run/kotlin/android --
-pass sha256:21ba32e4ac80d9168a701e2d859cf7e0
+pass sha256:545ab8aee0738b21d146403cfc79a3ca
 -- run/none/html --
 pass sha256:a409334766150b717d962a7b82695dc5

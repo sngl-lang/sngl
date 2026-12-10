@@ -865,3 +865,22 @@ func CallStart(c *ast.CallExpr) ast.Pos {
 	}
 	return c.Pos
 }
+
+// ReturnStruct is the struct a build intrinsic's call is declared to return,
+// which the intrinsic builds its answer as (interp.NewStruct). It runs at
+// build time, as the interpreter does, and reads the declaration as stored:
+// no build is in reach of a host call. id names the intrinsic in an error.
+func ReturnStruct(call *ir.Call, id string) (*ir.StructDef, *ir.Type, error) {
+	var ret *ir.Type
+	if call != nil && !call.Func.IsNil() {
+		ret = call.Func.Raw.Return
+	}
+	if ret == nil {
+		return nil, nil, fmt.Errorf("%s: no declared return type", id)
+	}
+	def, _ := ret.Decl.Raw.(*ir.StructDef)
+	if def == nil {
+		return nil, nil, fmt.Errorf("%s: the declared return type is no struct", id)
+	}
+	return def, ret, nil
+}

@@ -49,13 +49,14 @@ android.app {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.Modifier
@@ -88,34 +89,64 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var unread__inst0 by mutableStateOf(false)
+    var editing__inst0 by mutableStateOf(false)
+    var opened__inst0 by mutableStateOf("")
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var unread__inst0 by remember { mutableStateOf(false) }
-    var editing__inst0 by remember { mutableStateOf(false) }
-    var opened__inst0 by remember { mutableStateOf("") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         SnglAppBar(title = "Feed", canGoBack = false, upTag = "main__back", onUp = {
         }, icon = null, actions = {
             for ((i, it) in listOf(MenuItem__record(label = "More", children = listOf(MenuItem__record(label = "Refresh", children = listOf<MenuItem__record>(), select = {  ->
-    opened__inst0 = "refresh"
-}), MenuItem__record(label = "Show", group = true, children = listOf(MenuItem__record(label = "Unread only", checked = unread__inst0, children = listOf<MenuItem__record>(), select = {  ->
-    unread__inst0 = !unread__inst0
+    state.opened__inst0 = "refresh"
+}), MenuItem__record(label = "Show", group = true, children = listOf(MenuItem__record(label = "Unread only", checked = state.unread__inst0, children = listOf<MenuItem__record>(), select = {  ->
+    state.unread__inst0 = !state.unread__inst0
 })), select = {  ->
-}), MenuItem__record(group = true, children = listOf(*(if (editing__inst0) listOf(MenuItem__record(label = "Rename", children = listOf<MenuItem__record>(), select = {  ->
-    opened__inst0 = "rename"
+}), MenuItem__record(group = true, children = listOf(*(if (state.editing__inst0) listOf(MenuItem__record(label = "Rename", children = listOf<MenuItem__record>(), select = {  ->
+    state.opened__inst0 = "rename"
 })) else listOf<MenuItem__record>()).toTypedArray()), select = {  ->
 }), MenuItem__record(group = true, children = listOf(MenuItem__record(label = "Settings", children = listOf<MenuItem__record>(), select = {  ->
-    opened__inst0 = "settings"
+    state.opened__inst0 = "settings"
 })), select = {  ->
 })), select = {  ->
 })).withIndex()) {
@@ -169,9 +200,9 @@ fun MainScreen() {
             }
         }) {
             Column {
-                Text(text = opened__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+                Text(text = state.opened__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
                 Button(onClick = {
-                    editing__inst0 = !editing__inst0
+                    state.editing__inst0 = !state.editing__inst0
                 }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "edit", modifier = Modifier)
                 }
@@ -748,6 +779,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/kotlin/android --
-pass sha256:4472621263ee14ef7b3f154e2973fb56
+pass sha256:6c2a6d090ded3a9db0495c976b052ca5
 -- run/none/html --
 pass sha256:8b1d437fa3964418078c3b8a24d45307

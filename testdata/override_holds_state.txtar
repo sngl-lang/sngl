@@ -5858,14 +5858,15 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -5877,6 +5878,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.key
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.Dp
@@ -6162,37 +6164,67 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
+class MainScreenState {
+    val rows = mutableStateListOf("a", "b")
+    var shown by mutableStateOf(true)
+    var hits__inst0 by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    val rows = remember { mutableStateListOf("a", "b") }
-    var shown by remember { mutableStateOf(true) }
-    var hits__inst0 by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
-                hits__inst0 = (hits__inst0 + 1)
+                state.hits__inst0 = (state.hits__inst0 + 1)
             }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = ("top " + hits__inst0.toString()), modifier = Modifier)
+                Text(text = ("top " + state.hits__inst0.toString()), modifier = Modifier)
             }
-            for (r in __identified0(rows)) {
+            for (r in __identified0(state.rows)) {
                 key(r.id) {
                     Avatar(initials = r.elem, size = SnglSizePreset.MEDIUM, variant = SnglAvatarVariant.CIRCLE, alt = "", style = Style(), __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
                 }
             }
-            if (shown) {
+            if (state.shown) {
                 Avatar(initials = "if", size = SnglSizePreset.MEDIUM, variant = SnglAvatarVariant.CIRCLE, alt = "", style = Style(), __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
                 Button(onClick = {
-                    shown = false
+                    state.shown = false
                 }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "hide", modifier = Modifier)
                 }
@@ -6823,6 +6855,6 @@ pass sha256:d4af587bf52de1c4a3e3025fe765e2ea
 -- run/go/gtk4 --
 pass sha256:ee927ff75dc365fc29d3ce38f34043b9
 -- run/kotlin/android --
-pass sha256:bda1c37a010d62fe4973828ca792b549
+pass sha256:3cd307f1bc4c3f389d0d309ee8c5a716
 -- run/none/html --
 pass sha256:f5afb018e144d11af6f81dcb43b8ad6f

@@ -3492,6 +3492,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3526,10 +3527,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Text(text = state.summary, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
 }
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
@@ -3556,6 +3572,7 @@ class MainScreenTest {
     @Test fun testSiblingComputedCall() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.summary == \"d=6\")", (c.summary == "d=6"))
     }
@@ -3632,7 +3649,7 @@ pass sha256:ee822af7203b275b35b6a214158c497c
 -- run/go/gtk4 --
 pass sha256:7f8dd3dcb529987584b9fd6eaa615f90
 -- run/kotlin/android --
-pass sha256:da53c327d8081bd96c3ad76f44224efb
+pass sha256:7b79fc24010247a14a3c5905656d8a43
 -- run/none/html --
 pass sha256:ae2bc14f4b52c69776e5476c12f7b814
 -- testrun/html/none/component_sibling_computed_call.sngl/main/1 --

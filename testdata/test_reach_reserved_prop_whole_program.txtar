@@ -3772,6 +3772,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3810,16 +3811,32 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var n__inst0 by mutableStateOf(__snglPre(__pre, "n__inst0") { 0 })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
@@ -3982,6 +3999,7 @@ class MainScreenTest {
     @Test fun testProp() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("true", true)
         org.junit.Assert.assertTrue("true", true)
@@ -3990,6 +4008,7 @@ class MainScreenTest {
     @Test fun testDlg() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("close")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.n__inst0 == 1)", (c.n__inst0 == 1))
@@ -4066,6 +4085,6 @@ pass sha256:8e7e92e01086db7223fba8eef56d139a
 -- run/go/gtk4 --
 pass sha256:ba3e11c7f2bbe5e8e304890a0b67d83d
 -- run/kotlin/android --
-pass sha256:438a2a0cd9940eed8adaa376a380c54a
+pass sha256:003fd4ce3f18daf92c2e201d7eb86d06
 -- run/none/html --
 pass sha256:b7d6151ae812256ad83ae016376fc5c9

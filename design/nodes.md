@@ -624,6 +624,19 @@ declaration itself. Two things about the name that are easy to get wrong:
   `passForeignPrimitive` unless its generator claims the scheme
   (`codegen.NativeWidgets`); a body or a call flag beside the mark is a checker
   error (`error_native_component.sngl`).
+- **A Kotlin native may name the file implementing it.** `#[kt.source("native/store.kt")]`
+  beside `#[kt.native]` is a mark, not an include: the checker reads the file
+  beside the declaring one, through c.link's checked read, and android ships it
+  only when the build reaches the declaration (`reachedKtSources`), as an
+  unreached `#[android.permission]` asks for nothing. A mark the program never
+  calls ships no Kotlin; two files landing on one name decline
+  (`testdata/android_kt_source.txtar`, `error_kt_source.sngl`,
+  `cmd/sngl/testdata/kt_source_declines.txt`). The `kotlin:` scheme writes the
+  same two marks on each declaration it imports (`design/import-schemes.md`).
+  `android.Context` is a `#[kt.native]` struct, the platform's
+  `android.content.Context`, and `android.appContext()` the process's, so a
+  native taking a context is declared in plain SNGL
+  (`testdata/android_app_context.txtar`).
 - **A native is never emitted.** Every call became a call to the host
   identifier, so a declaration would be read by nobody — and it is written as
   a stub over the zero value, which reads exactly like a real implementation.

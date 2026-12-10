@@ -11,6 +11,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -133,6 +134,7 @@ func (rr *Records) answer(key, genDir, snapDir string, launch func() ([]*codegen
 	if err != nil {
 		return nil, err
 	}
+	withoutRoot(gen)
 	updating := os.Getenv("SNGL_UPDATE_SNAPSHOTS") == "1"
 	want := runDigest(gen, before, updating)
 
@@ -199,9 +201,6 @@ func (rr *Records) answer(key, genDir, snapDir string, launch func() ([]*codegen
 // the toolchain runs, since what a script does next with the binary -- the
 // steps a `[toolchain]` condition guards -- wants it built; update records
 // what it printed and verify holds it to the record.
-//
-// The checkout's own path is no input: a generated go.mod names it, and CI
-// checks out somewhere else.
 func (rr *Records) AnswerTool(key, genDir string, args []string, run func() (string, error)) (string, error) {
 	rr.mu.Lock()
 	rr.seen[key]++
@@ -213,12 +212,7 @@ func (rr *Records) AnswerTool(key, genDir string, args []string, run func() (str
 	if err != nil {
 		return "", err
 	}
-	if mod := os.Getenv("SNGL_HOST_GO_MOD"); mod != "" {
-		root := []byte(filepath.Dir(mod))
-		for f, data := range gen {
-			gen[f] = bytes.ReplaceAll(data, root, []byte("$SNGL_ROOT"))
-		}
-	}
+	withoutRoot(gen)
 	gen["\x00args"] = []byte(strings.Join(args, "\x00"))
 	want := runDigest(gen, nil, false)
 
@@ -268,6 +262,24 @@ func zeroDurations(r *codegen.TestResult) {
 	r.Duration = 0
 	for _, c := range r.Children {
 		zeroDurations(c)
+	}
+}
+
+// withoutRoot takes the checkout's own path out of a generated tree, which
+// is no input to a record: a generated go.mod names it, a script's work
+// directory is named for it (testinputs.TempDir) and a program may be handed
+// that directory, and CI checks out somewhere else.
+func withoutRoot(gen map[string][]byte) {
+	work := regexp.MustCompile(regexp.QuoteMeta(filepath.Join(os.TempDir(), "sngl-")) + `[0-9a-f]{8}-`)
+	var root []byte
+	if mod := os.Getenv("SNGL_HOST_GO_MOD"); mod != "" {
+		root = []byte(filepath.Dir(mod))
+	}
+	for f, data := range gen {
+		if root != nil {
+			data = bytes.ReplaceAll(data, root, []byte("$SNGL_ROOT"))
+		}
+		gen[f] = work.ReplaceAll(data, []byte("$$SNGL_WORK-"))
 	}
 }
 

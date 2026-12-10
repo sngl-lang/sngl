@@ -4312,6 +4312,7 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4557,10 +4558,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var opened by mutableStateOf(__snglPre(__pre, "opened") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         for ((__copy0, name) in listOf(__anon_id_elem_c6a818(id = "one", elem = "one"), __anon_id_elem_c6a818(id = "two", elem = "two")).withIndex()) {
             key(name.id) {
@@ -4825,6 +4841,7 @@ class MainScreenTest {
     @Test fun testClickOpens() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("row") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.opened == \"two\")", (c.opened == "two"))
@@ -5039,6 +5056,6 @@ pass sha256:16d4edbfbf427b730980862d2ccbbd00
 -- run/go/gtk4 --
 pass sha256:276178aa7bc1de1c9870822227ed1246
 -- run/kotlin/android --
-pass sha256:f8caad74b3f0c2a65366cf6ea778a54c
+pass sha256:02af1d40861ee8093190b834f2c1885f
 -- run/none/html --
 pass sha256:f0f77ed1aa91e43f2e142e7c0bea1a4f

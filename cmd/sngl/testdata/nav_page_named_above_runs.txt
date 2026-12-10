@@ -102,7 +102,7 @@ go.main #server {
     }
 }
 -- testrun/android/kotlin/app.sngl/library/1 --
-sha256:511df59714c5df6d03cd7d758b2dd3e3
+sha256:44d9490c7eec5464588f2ea2a25223bb
 {
   "results": [
     {

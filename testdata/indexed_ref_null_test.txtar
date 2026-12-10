@@ -5022,6 +5022,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -5072,10 +5073,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var log by mutableStateOf(__snglPre(__pre, "log") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.skip = "b"
@@ -5303,6 +5319,7 @@ class MainScreenTest {
     @Test fun testOneCopyIsRendered() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"only\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"0\"))).fetchSemanticsNodes().isNotEmpty()", !composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("only") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())
         org.junit.Assert.assertTrue("!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"tick\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"0\"))).fetchSemanticsNodes().isNotEmpty()", !composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("tick") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())
@@ -5316,6 +5333,7 @@ class MainScreenTest {
     @Test fun testAfterTheBranchChanges() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("change")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"only\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"0\"))).fetchSemanticsNodes().isNotEmpty()", composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("only") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())
@@ -5616,6 +5634,6 @@ pass sha256:0a0a776544a9dbbc15cde234e5e13c69
 -- run/go/gtk4 --
 pass sha256:9747ede5fb4319dbcf5bef5471a5f36e
 -- run/kotlin/android --
-pass sha256:c1b61770bf6f297a3b3fc8b9e34050c2
+pass sha256:f0c886adcdddd292b7886f42e80493ed
 -- run/none/html --
 pass sha256:1ac015ecf2025a6a4d736b5cebf7ae3c

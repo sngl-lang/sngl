@@ -410,7 +410,8 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 	// html writes the page's script whatever the language, and a Go server's
 	// code beside it in an `html.server`, where which a call lands in is html's
 	// own to say (declineGoModules); under any other language it is all the
-	// page's. android's handlers are Compose's Kotlin.
+	// page's, and a third language's -- Kotlin's -- is neither side's.
+	// android's handlers are Compose's Kotlin.
 	handlers := cfg.Language
 	if cfg.Platform == "html" && cfg.Language != "go" {
 		handlers = "js"
@@ -419,7 +420,7 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 		f := fn.Foreign
 		// Marked is a #[foreign] correspondence, still the program's own
 		// declaration, which the backend emits.
-		if f.Scheme == "" || f.Scheme == "c" || f.Marked || cfg.Platform == "html" && handlers != "js" || cfg.Platform == "android" || f.In(handlers) != nil {
+		if f.Scheme == "" || f.Scheme == "c" || f.Marked || cfg.Platform == "html" && handlers != "js" && (f.Scheme == "go" || f.Scheme == "js") || cfg.Platform == "android" || f.In(handlers) != nil {
 			return "", false
 		}
 		return f.Scheme, true

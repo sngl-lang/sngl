@@ -723,13 +723,14 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -757,40 +758,70 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var empty__inst0 by mutableStateOf(__anon_e3b0c4())
+    var pair__inst0 by mutableStateOf(__anon_a_b_8dc8a4(a = 1, b = 2))
+    var swapped__inst0 by mutableStateOf(__anon_a_b_8dc8a4(a = 3, b = 4))
+    var shorthand__inst0 by mutableStateOf(__anon_a_b_8dc8a4(a = 1, b = 2))
+    var written__inst0 by mutableStateOf(__anon_a_b_8dc8a4(a = 5, b = 6))
+    var total__inst0 by mutableStateOf(((((pair__inst0.a + pair__inst0.b) + (swapped__inst0.a + swapped__inst0.b)) + (shorthand__inst0.a + shorthand__inst0.b)) + (written__inst0.a + written__inst0.b)))
+    var mounts__inst0 by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var empty__inst0 by remember { mutableStateOf(__anon_e3b0c4()) }
-    var pair__inst0 by remember { mutableStateOf(__anon_a_b_8dc8a4(a = 1, b = 2)) }
-    var swapped__inst0 by remember { mutableStateOf(__anon_a_b_8dc8a4(a = 3, b = 4)) }
-    var shorthand__inst0 by remember { mutableStateOf(__anon_a_b_8dc8a4(a = 1, b = 2)) }
-    var written__inst0 by remember { mutableStateOf(__anon_a_b_8dc8a4(a = 5, b = 6)) }
-    var total__inst0 by remember { mutableStateOf(((((pair__inst0.a + pair__inst0.b) + (swapped__inst0.a + swapped__inst0.b)) + (shorthand__inst0.a + shorthand__inst0.b)) + (written__inst0.a + written__inst0.b))) }
-    var mounts__inst0 by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            DisposableEffect(empty__inst0) {
-                val __snglEffectKey = empty__inst0
+            DisposableEffect(state.empty__inst0) {
+                val __snglEffectKey = state.empty__inst0
                 run {
                     val v = __snglEffectKey
-                    mounts__inst0 = (mounts__inst0 + 1)
+                    state.mounts__inst0 = (state.mounts__inst0 + 1)
                 }
                 onDispose {
                 }
             }
-            Text(text = total__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = pair__inst0.a.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ((pair__inst0.a + pair__inst0.b) + 0).toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = mounts__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.total__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.pair__inst0.a.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ((state.pair__inst0.a + state.pair__inst0.b) + 0).toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.mounts__inst0.toString(), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -892,6 +923,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:78c88ffaf412e3046a4dfc8ef96c678c
 -- run/kotlin/android --
-pass sha256:b7d2f7d4738182c22594c03ce87b31d4
+pass sha256:519afae913868fce4b0eb43b568ecd05
 -- run/none/html --
 pass sha256:f7269f1f216c08fb3ba707ae1e711d47

@@ -4757,6 +4757,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4803,10 +4804,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var contents by mutableStateOf(__snglPre(__pre, "contents") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.items.add(3)
@@ -5045,6 +5061,7 @@ class MainScreenTest {
     @Test fun testEntryPerCopy() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.heads == \"1:5 2:10 \")", (c.heads == "1:5 2:10 "))
         org.junit.Assert.assertTrue("(c.contents == \"c5 c10 \")", (c.contents == "c5 c10 "))
@@ -5361,6 +5378,6 @@ pass sha256:3f65075964d03bd2fa5f757035f84f7a
 -- run/go/gtk4 --
 pass sha256:516ffb095219ecb40ca116efe80692db
 -- run/kotlin/android --
-pass sha256:3d64d0be9789a73bd4bbbcc59e71c4f5
+pass sha256:3659dec680f0269a9e32563974f6de91
 -- run/none/html --
 pass sha256:ea61389edcb612f3c6387ca3a924350f

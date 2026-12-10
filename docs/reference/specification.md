@@ -2514,6 +2514,16 @@ ui.app {
 `effect` belongs to no tree family, so it may be placed in any of them — inside
 a layout, a drawing, or a menu.
 
+An effect above every window — at the root of a file, or in an artifact's or
+a host's slot beside the windows — brackets the **application**. Its `@mount`
+runs once the package's vars are initialized and before any window's tree is
+built, and its `@unmount` runs when the application tears down, after every
+window's. This is the place for start-up work that does not belong to a
+window. On android the application is the process, which a service or a
+worker starts with no window at all, and which the system ends without
+notice: there a root effect mounts before any activity is created, and its
+`@unmount` never runs outside a test.
+
 ### Contexts
 
 A context is a value supplied to a subtree rather than passed down as a

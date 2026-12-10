@@ -3686,6 +3686,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3721,10 +3722,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     SnglTextField(value = state.text, placeholder = "Notes", minLines = 3, readOnly = false, enabled = true, commitsOnDone = false, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Default), visualTransformation = VisualTransformation.None, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
         state.text = v
         state.edited__inst0 = true
@@ -3854,6 +3870,7 @@ class MainScreenTest {
     @Test fun testTextareaValueMutates() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.text == \"\")", (c.text == ""))
         composeTestRule.runOnUiThread {
@@ -3926,7 +3943,7 @@ pass sha256:9418d6a807227626765f9e831e913c15
 -- run/go/gtk4 --
 pass sha256:7da79b11d0cf70b0af7508fee4be907c
 -- run/kotlin/android --
-pass sha256:3d9d8e37d86592039bd8754f13c36782
+pass sha256:bce9b3767e396ccd33e017ea6ea82948
 -- run/none/html --
 pass sha256:df5432f42bd8b109b957c1aca95738ad
 -- testrun/html/none/component_textarea.sngl/main/1 --

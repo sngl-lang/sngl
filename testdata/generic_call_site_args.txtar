@@ -581,15 +581,15 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.derivedStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -608,40 +608,68 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var n by remember { mutableStateOf(1) }
-    val names = remember { mutableStateListOf("z") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    val blank__string by remember { derivedStateOf(fun(): List<String> {
+class MainScreenState {
+    var n by mutableStateOf(1)
+    val names = mutableStateListOf("z")
+    var visible__inst0 by mutableStateOf(true)
+    val blank__string: List<String> get() {
         var out = mutableListOf<String>()
         if ((n < 0)) {
         	return out
         }
         return out
-    }) }
-
-
+    }
     fun second__int_string(a: Int, b: String): String {
         if ((n < 0)) {
         	return b
         }
         return b
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            Text(text = ((names.size.toString() + " ") + second__int_string(n, "s")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ((state.names.size.toString() + " ") + state.second__int_string(state.n, "s")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                (blank__string.toMutableList()).let { __v -> names.clear(); names.addAll(__v) }
+                (state.blank__string.toMutableList()).let { __v -> state.names.clear(); state.names.addAll(__v) }
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "go", modifier = Modifier)
             }
@@ -720,6 +748,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:ee76802096ba9b5e58ae46e1a14ccd8f
 -- run/kotlin/android --
-pass sha256:7f40789d90f05423767e8d872879ac4b
+pass sha256:418eb9a78fe0d1ba49197fcae0515cca
 -- run/none/html --
 pass sha256:80abbf41e2ca5464f310de00f72db7a6

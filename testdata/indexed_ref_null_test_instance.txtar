@@ -4719,6 +4719,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4761,10 +4762,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var open by mutableStateOf(__snglPre(__pre, "open") { true })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.skip = "a"
@@ -4989,6 +5005,7 @@ class MainScreenTest {
     @Test fun testInstanceCopy() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("((c.open && (0 < c.names.size)) && (c.names[0] != c.skip))", ((c.open && (0 < c.names.size)) && (c.names[0] != c.skip)))
         org.junit.Assert.assertTrue("!((c.open && (1 < c.names.size)) && (c.names[1] != c.skip))", !((c.open && (1 < c.names.size)) && (c.names[1] != c.skip)))
@@ -5330,6 +5347,6 @@ pass sha256:2131e105cdd0eda7f5d55f9838302754
 -- run/go/gtk4 --
 pass sha256:4e3d9cba7ca25e9a5f6a6eda6e06f806
 -- run/kotlin/android --
-pass sha256:97981f57c711b9c5a3c0171b6c9fd22b
+pass sha256:f5e27f51647998129d53b8e88618efa4
 -- run/none/html --
 pass sha256:b9cdfe5e334da16b9627ad13371c7398

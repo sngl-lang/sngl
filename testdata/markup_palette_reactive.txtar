@@ -4101,13 +4101,14 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -4172,29 +4173,59 @@ enum class SnglToken(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
+class MainScreenState {
+    var pal by mutableStateOf(Palette(keyword = Color(r = 207.toUByte(), g = 34.toUByte(), b = 46.toUByte()), type = Color(r = 149.toUByte(), g = 56.toUByte()), function = Color(r = 130.toUByte(), g = 80.toUByte(), b = 223.toUByte()), constant = Color(r = 5.toUByte(), g = 80.toUByte(), b = 174.toUByte()), string = Color(r = 10.toUByte(), g = 48.toUByte(), b = 105.toUByte()), number = Color(r = 5.toUByte(), g = 80.toUByte(), b = 174.toUByte()), comment = Color(r = 110.toUByte(), g = 119.toUByte(), b = 129.toUByte())))
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var pal by remember { mutableStateOf(Palette(keyword = Color(r = 207.toUByte(), g = 34.toUByte(), b = 46.toUByte()), type = Color(r = 149.toUByte(), g = 56.toUByte()), function = Color(r = 130.toUByte(), g = 80.toUByte(), b = 223.toUByte()), constant = Color(r = 5.toUByte(), g = 80.toUByte(), b = 174.toUByte()), string = Color(r = 10.toUByte(), g = 48.toUByte(), b = 105.toUByte()), number = Color(r = 5.toUByte(), g = 80.toUByte(), b = 174.toUByte()), comment = Color(r = 110.toUByte(), g = 119.toUByte(), b = 129.toUByte()))) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
-                pal = Palette(keyword = Color(r = 255.toUByte(), g = 123.toUByte(), b = 114.toUByte()), type = Color(r = 255.toUByte(), g = 166.toUByte(), b = 87.toUByte()), function = Color(r = 210.toUByte(), g = 168.toUByte(), b = 255.toUByte()), constant = Color(r = 121.toUByte(), g = 192.toUByte(), b = 255.toUByte()), string = Color(r = 165.toUByte(), g = 214.toUByte(), b = 255.toUByte()), number = Color(r = 121.toUByte(), g = 192.toUByte(), b = 255.toUByte()), comment = Color(r = 139.toUByte(), g = 148.toUByte(), b = 158.toUByte()))
+                state.pal = Palette(keyword = Color(r = 255.toUByte(), g = 123.toUByte(), b = 114.toUByte()), type = Color(r = 255.toUByte(), g = 166.toUByte(), b = 87.toUByte()), function = Color(r = 210.toUByte(), g = 168.toUByte(), b = 255.toUByte()), constant = Color(r = 121.toUByte(), g = 192.toUByte(), b = 255.toUByte()), string = Color(r = 165.toUByte(), g = 214.toUByte(), b = 255.toUByte()), number = Color(r = 121.toUByte(), g = 192.toUByte(), b = 255.toUByte()), comment = Color(r = 139.toUByte(), g = 148.toUByte(), b = 158.toUByte()))
             }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "theme", modifier = Modifier)
             }
             Text(text = buildAnnotatedString {
                 withStyle(SpanStyle(fontFamily = FontFamily.Monospace)) {
-                    withStyle(SpanStyle(color = (tokenColor(pal, SnglToken.KEYWORD)).let { if (it.a == 0.toUByte()) MaterialTheme.colorScheme.primary else ComposeColor(it.r.toInt(), it.g.toInt(), it.b.toInt(), it.a.toInt()) })) {
+                    withStyle(SpanStyle(color = (tokenColor(state.pal, SnglToken.KEYWORD)).let { if (it.a == 0.toUByte()) MaterialTheme.colorScheme.primary else ComposeColor(it.r.toInt(), it.g.toInt(), it.b.toInt(), it.a.toInt()) })) {
                         append("func")
                     }
                 }
@@ -4468,6 +4499,6 @@ pass sha256:6e6bfbcc747633f51634294a357288f9
 -- run/go/gtk4 --
 pass sha256:0b73b6185eb0a9763fdc683b02944152
 -- run/kotlin/android --
-pass sha256:b54e277cc6f5ff6b2ac4511367f04982
+pass sha256:fb1d6ad8be5ce5b9496240521ac44258
 -- run/none/html --
 pass sha256:148fabe48124f0ffaa05cdf2dde32630

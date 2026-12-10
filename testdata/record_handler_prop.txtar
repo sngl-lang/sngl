@@ -8892,13 +8892,14 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -8929,26 +8930,56 @@ fun _snglSplit(s: String, sep: String): List<String> =
 
 val languages: List<String> = listOf("en", "fr", "de")
 
+class MainScreenState {
+    var language__inst0 by mutableStateOf("en")
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var language__inst0 by remember { mutableStateOf("en") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            Text(text = listOf(*languages.map({ l: String -> MenuItem__record(label = l, checked = (l == language__inst0), children = listOf<MenuItem__record>(), select = {  ->
-    language__inst0 = l
+            Text(text = listOf(*languages.map({ l: String -> MenuItem__record(label = l, checked = (l == state.language__inst0), children = listOf<MenuItem__record>(), select = {  ->
+    state.language__inst0 = l
 }) }).toTypedArray()).map({ it: MenuItem__record -> (if (it.checked) (("[" + it.label) + "]") else it.label) }).joinToString(" "), modifier = Modifier.testTag("summary"), style = LocalTextStyle.current.merge(TextStyle.Default))
-            for (it in listOf(*languages.map({ l: String -> MenuItem__record(label = l, checked = (l == language__inst0), children = listOf<MenuItem__record>(), select = {  ->
-    language__inst0 = l
+            for (it in listOf(*languages.map({ l: String -> MenuItem__record(label = l, checked = (l == state.language__inst0), children = listOf<MenuItem__record>(), select = {  ->
+    state.language__inst0 = l
 }) }).toTypedArray())) {
                 Button(onClick = {
                     it.select()
@@ -9193,6 +9224,6 @@ pass sha256:06bc58197014befb9673a071f33629ac
 -- run/go/html --
 pass sha256:aedc22bc47c6b84333416b6bb4ad67f9
 -- run/kotlin/android --
-pass sha256:e052f69fa471c242d66de759fc0595b8
+pass sha256:5a8f5ce6dcdb8b310f620bf68f240da5
 -- run/none/html --
 pass sha256:5bcefb363f0c3e499ce28f9cb6c26181

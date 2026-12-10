@@ -1102,14 +1102,15 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -1139,31 +1140,25 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    val xs__inst0 = remember { mutableStateListOf(Row(n = 1, items = listOf(1))) }
-    val ys__inst0 = remember { mutableStateListOf<Row>() }
-    val a__inst0 = remember { mutableStateListOf(1, 2) }
-    val b__inst0 = remember { mutableStateListOf<Int>() }
-    var p__inst0 by remember { mutableStateOf(Row(n = 1, items = listOf(1))) }
-    var q__inst0 by remember { mutableStateOf(Row(items = listOf<Int>())) }
-    var t__inst0 by remember { mutableStateOf(Tree(label = "a", kids = listOf(Tree(label = "b", kids = listOf<Tree>())))) }
-    var u__inst0 by remember { mutableStateOf(Tree(label = "x", kids = listOf<Tree>())) }
-    var m__inst0 by remember { mutableStateOf(mapOf("a" to Row(n = 1, items = listOf<Int>()))) }
-    var mm__inst0 by remember { mutableStateOf(mapOf("b" to Row(items = listOf<Int>()))) }
-    var out__inst0 by remember { mutableStateOf("") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
+class MainScreenState {
+    val xs__inst0 = mutableStateListOf(Row(n = 1, items = listOf(1)))
+    val ys__inst0 = mutableStateListOf<Row>()
+    val a__inst0 = mutableStateListOf(1, 2)
+    val b__inst0 = mutableStateListOf<Int>()
+    var p__inst0 by mutableStateOf(Row(n = 1, items = listOf(1)))
+    var q__inst0 by mutableStateOf(Row(items = listOf<Int>()))
+    var t__inst0 by mutableStateOf(Tree(label = "a", kids = listOf(Tree(label = "b", kids = listOf<Tree>()))))
+    var u__inst0 by mutableStateOf(Tree(label = "x", kids = listOf<Tree>()))
+    var m__inst0 by mutableStateOf(mapOf("a" to Row(n = 1, items = listOf<Int>())))
+    var mm__inst0 by mutableStateOf(mapOf("b" to Row(items = listOf<Int>())))
+    var out__inst0 by mutableStateOf("")
+    var visible__inst0 by mutableStateOf(true)
     fun pushed__inst0() {
         ys__inst0.add((xs__inst0[0]).let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) })
         xs__inst0[0] = xs__inst0[0].copy(n = 5)
         xs__inst0[0] = xs__inst0[0].copy(items = xs__inst0[0].items.toMutableList().also { it.add(2) })
         out__inst0 = ((ys__inst0[0].n.toString() + " ") + ys__inst0[0].items.size.toString())
     }
-
-
     fun assigned__inst0() {
         q__inst0 = p__inst0.let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) }
         (a__inst0.toMutableList()).let { __v -> b__inst0.clear(); b__inst0.addAll(__v) }
@@ -1171,23 +1166,17 @@ fun MainScreen() {
         a__inst0[0] = 9
         out__inst0 = ((q__inst0.items[0].toString() + " ") + b__inst0[0].toString())
     }
-
-
     fun local__inst0() {
         var l = (xs__inst0[0]).let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) }
         xs__inst0[0] = xs__inst0[0].copy(n = 7)
         l = l.copy(items = l.items.toMutableList().also { it.add(4) })
         out__inst0 = ((l.n.toString() + " ") + xs__inst0[0].items.size.toString())
     }
-
-
     fun literal__inst0() {
         (listOf(p__inst0.let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) })).let { __v -> ys__inst0.clear(); ys__inst0.addAll(__v) }
         p__inst0 = p__inst0.copy(n = 4)
         out__inst0 = ys__inst0[0].n.toString()
     }
-
-
     fun referenced__inst0() {
         for ((__forIdx0, _) in xs__inst0.withIndex()) {
         	ys__inst0.add((xs__inst0[__forIdx0]).let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) })
@@ -1195,22 +1184,16 @@ fun MainScreen() {
         }
         out__inst0 = ((ys__inst0[0].n.toString() + " ") + xs__inst0[0].n.toString())
     }
-
-
     fun tree__inst0() {
         u__inst0 = run { fun _copy1(_s2: Tree): Tree { return _s2.copy(kids = _s2.kids.map { _e3 -> _copy1(_e3) }.toMutableList()) }; _copy1(t__inst0) }
         t__inst0 = t__inst0.copy(kids = t__inst0.kids.toMutableList().also { it.add(Tree(label = "c", kids = listOf<Tree>())) })
         out__inst0 = ((u__inst0.kids.size.toString() + " ") + t__inst0.kids.size.toString())
     }
-
-
     fun maps__inst0() {
         mm__inst0 = m__inst0.mapValues { _e1 -> _e1.value.let { _s2 -> _s2.copy(items = _s2.items.toMutableList()) } }
         m__inst0 = m__inst0 + ("a" to Row(n = 7, items = listOf<Int>()))
         out__inst0 = mm__inst0.getOrDefault("a", Row(items = listOf<Int>())).n.toString()
     }
-
-
     fun params__inst0() {
         var bv = bumped(p__inst0)
         p__inst0.grow()
@@ -1219,54 +1202,86 @@ fun MainScreen() {
         var lv = pushedTo(a__inst0)
         out__inst0 = ((((((((((((p__inst0.n.toString() + " ") + p__inst0.items.size.toString()) + " ") + bv.toString()) + " ") + sv.toString()) + " ") + rv.toString()) + " ") + lv.toString()) + " ") + a__inst0.size.toString())
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            Text(text = out__inst0, modifier = Modifier.testTag("o").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.out__inst0, modifier = Modifier.testTag("o").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                pushed__inst0()
+                state.pushed__inst0()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "pushed", modifier = Modifier)
             }
             Button(onClick = {
-                assigned__inst0()
+                state.assigned__inst0()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "assigned", modifier = Modifier)
             }
             Button(onClick = {
-                local__inst0()
+                state.local__inst0()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "local", modifier = Modifier)
             }
             Button(onClick = {
-                literal__inst0()
+                state.literal__inst0()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "literal", modifier = Modifier)
             }
             Button(onClick = {
-                referenced__inst0()
+                state.referenced__inst0()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "referenced", modifier = Modifier)
             }
             Button(onClick = {
-                tree__inst0()
+                state.tree__inst0()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "tree", modifier = Modifier)
             }
             Button(onClick = {
-                maps__inst0()
+                state.maps__inst0()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "maps", modifier = Modifier)
             }
             Button(onClick = {
-                params__inst0()
+                state.params__inst0()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "params", modifier = Modifier)
             }
@@ -1475,6 +1490,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:7732673ef1f635ac033ecaed27113b77
 -- run/kotlin/android --
-pass sha256:247b74f20eda25c0b0d663f68c79278f
+pass sha256:ee704e2346b5da81852172c2838a8dc9
 -- run/none/html --
 pass sha256:df8593510c89f171ce19989d5887393b

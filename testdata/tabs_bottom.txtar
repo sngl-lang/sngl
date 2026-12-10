@@ -3908,6 +3908,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3953,10 +3954,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var idx by mutableStateOf(__snglPre(__pre, "idx") { 0 })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     SnglTabs(modifier = Modifier.safeDrawingPadding(), selected = state.idx, disabled = listOf(Tab__record(label = "Play"), Tab__record(label = "Library", __id = 1)).map({ t: Tab__record -> t.disabled }), ids = listOf(Tab__record(label = "Play"), Tab__record(label = "Library", __id = 1)).map({ t: Tab__record -> t.__id }), bottom = true, onSelect = { chosen ->
         state.idx = chosen
     }, tab = { k, showing ->
@@ -4336,6 +4352,7 @@ class MainScreenTest {
     @Test fun testTabsBottomSelects() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.idx == 0)", (c.idx == 0))
         composeTestRule.runOnUiThread {
@@ -4832,6 +4849,6 @@ pass sha256:bf7097140585e9f17fc46667854bc298
 -- run/go/gtk4 --
 pass sha256:996c67a6770f423cc270916ecc67713f
 -- run/kotlin/android --
-pass sha256:681d673449b340b01110f9c56f5e108b
+pass sha256:29ec6b654f61f03ab5723166db1e2bba
 -- run/none/html --
 pass sha256:3d7dd8d45ba1f78632f50829da7da549

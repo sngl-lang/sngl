@@ -4383,14 +4383,15 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -4417,20 +4418,11 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    val fruits = remember { mutableStateListOf("Apple", "Banana") }
-    var pick by remember { mutableStateOf("Apple") }
-    var open__inst0 by remember { mutableStateOf(false) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
-    fun __after_sngl_platform_android_choose__inst0() {
-        return
-    }
-
-
+class MainScreenState {
+    val fruits = mutableStateListOf("Apple", "Banana")
+    var pick by mutableStateOf("Apple")
+    var open__inst0 by mutableStateOf(false)
+    var visible__inst0 by mutableStateOf(true)
     fun choose__inst0(label: String) {
         open__inst0 = false
         var at = choiceLabeled__string(listOf(Choice__record__string(label = "None", value = "None"), *fruits.map({ f: String -> Choice__record__string(label = f, value = f) }).toTypedArray()), label)
@@ -4445,34 +4437,69 @@ fun MainScreen() {
         }
         __after_sngl_platform_android_choose__inst0()
     }
+    fun __after_sngl_platform_android_choose__inst0() {
+        return
+    }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Box(modifier = Modifier.snglChooses({ v: String ->
-    choose__inst0(v)
+    state.choose__inst0(v)
 })) {
-                OutlinedTextField(value = choiceLabel__string(listOf(Choice__record__string(label = "None", value = "None"), *fruits.map({ f: String -> Choice__record__string(label = f, value = f) }).toTypedArray()), pick), readOnly = true, enabled = true, singleLine = true, modifier = Modifier, onValueChange = {}, label = {
+                OutlinedTextField(value = choiceLabel__string(listOf(Choice__record__string(label = "None", value = "None"), *state.fruits.map({ f: String -> Choice__record__string(label = f, value = f) }).toTypedArray()), state.pick), readOnly = true, enabled = true, singleLine = true, modifier = Modifier, onValueChange = {}, label = {
                     Text(text = "Pick", modifier = Modifier)
                 }, trailingIcon = {
                     Text(text = "▾", modifier = Modifier)
                 })
                 Box(modifier = Modifier.matchParentSize().clickable(enabled = true, onClick = {  ->
-    open__inst0 = true
+    state.open__inst0 = true
 })) {
                 }
-                DropdownMenu(expanded = open__inst0, onDismissRequest = {
-                    open__inst0 = false
+                DropdownMenu(expanded = state.open__inst0, onDismissRequest = {
+                    state.open__inst0 = false
                 }) {
-                    for (opt in listOf(Choice__record__string(label = "None", value = "None"), *fruits.map({ f: String -> Choice__record__string(label = f, value = f) }).toTypedArray())) {
+                    for (opt in listOf(Choice__record__string(label = "None", value = "None"), *state.fruits.map({ f: String -> Choice__record__string(label = f, value = f) }).toTypedArray())) {
                         DropdownMenuItem(onClick = {
-                            choose__inst0(opt.label)
+                            state.choose__inst0(opt.label)
                         }, text = {
                             Text(text = opt.label, modifier = Modifier)
                         })
@@ -4480,7 +4507,7 @@ fun MainScreen() {
                 }
             }
             Button(onClick = {
-                (listOf("Apple", "Banana", "Cherry")).let { __v -> fruits.clear(); fruits.addAll(__v) }
+                (listOf("Apple", "Banana", "Cherry")).let { __v -> state.fruits.clear(); state.fruits.addAll(__v) }
             }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "more", modifier = Modifier)
             }
@@ -4832,6 +4859,6 @@ pass sha256:d4a9fbed50d8f28a19160cc37d96e9c4
 -- run/go/gtk4 --
 pass sha256:be73cd0e19ef728dc9debde9b9a62d90
 -- run/kotlin/android --
-pass sha256:ed708a74b35fb45f7738a2434b82ca52
+pass sha256:236f1cb0e5e88e50581278416f8172dc
 -- run/none/html --
 pass sha256:d0fe01269eb24a5c5223e1c035c52c8c

@@ -4373,18 +4373,20 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.material3.Button
 import androidx.compose.ui.Modifier
@@ -4416,43 +4418,73 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    val items = mutableStateListOf(1, 2)
+    val names = mutableStateListOf("a", "b")
+    var got by mutableStateOf(0)
+    var said by mutableStateOf("")
+    var shown by mutableStateOf(true)
+    var n by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    val items = remember { mutableStateListOf(1, 2) }
-    val names = remember { mutableStateListOf("a", "b") }
-    var got by remember { mutableStateOf(0) }
-    var said by remember { mutableStateOf("") }
-    var shown by remember { mutableStateOf(true) }
-    var n by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            for (i in __identified0(items)) {
+            for (i in __identified0(state.items)) {
                 key(i.id) {
                     Show__int(xs = listOf(i.elem), w = __anon_v_853006(v = i.elem), onChose = { w ->
-                        got = w.v
+                        state.got = w.v
                     })
                 }
             }
-            for (s in __identified1(names)) {
+            for (s in __identified1(state.names)) {
                 key(s.id) {
                     Show__string(xs = listOf(s.elem), w = __anon_v_ba918a(v = s.elem), onChose = { w ->
-                        said = w.v
+                        state.said = w.v
                     })
                 }
             }
-            if (shown) {
-                Held__int(value = n, next = 4, onValue = { __value ->
-                    n = __value
+            if (state.shown) {
+                Held__int(value = state.n, next = 4, onValue = { __value ->
+                    state.n = __value
                 })
             }
         }
@@ -4939,6 +4971,6 @@ pass sha256:c31f9ab180ee846f8c2d5fcadab4029d
 -- run/go/gtk4 --
 pass sha256:942670f2325df6e1cd8520de297df1da
 -- run/kotlin/android --
-pass sha256:84128ecb9afddf0bcb788250a1bd7231
+pass sha256:e4b1f38aa1606aa39461e45bfa45fc72
 -- run/none/html --
 pass sha256:609ec8f05f257c0de98b438a28f6beff

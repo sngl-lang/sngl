@@ -5971,13 +5971,14 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -6070,84 +6071,112 @@ enum class SnglFailureKind(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var key__inst0 by remember { mutableStateOf("a") }
-    var answer__inst0 by remember { mutableStateOf<Echo?>(null) }
-    var sent__inst0 by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var pending__inst0 by remember { mutableStateOf(false) }
-    var failure__inst0 by remember { mutableStateOf<Failure?>(null) }
-    var attempt__inst0 by remember { mutableStateOf(0) }
-    var refreshes__inst0 by remember { mutableStateOf(0) }
-    var asked__inst0 by remember { mutableStateOf(-1) }
-    var life__inst0 by remember { mutableStateOf(Lifetime()) }
-
-
+class MainScreenState {
+    var key__inst0 by mutableStateOf("a")
+    var answer__inst0 by mutableStateOf<Echo?>(null)
+    var sent__inst0 by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+    var pending__inst0 by mutableStateOf(false)
+    var failure__inst0 by mutableStateOf<Failure?>(null)
+    var attempt__inst0 by mutableStateOf(0)
+    var refreshes__inst0 by mutableStateOf(0)
+    var asked__inst0 by mutableStateOf(-1)
+    var life__inst0 by mutableStateOf(Lifetime())
     fun __after_sngl_async_refresh__inst0() {
         return
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            DisposableEffect(__anon_key_n_a1dba7(key = key__inst0, n = refreshes__inst0)) {
-                val __snglEffectKey = __anon_key_n_a1dba7(key = key__inst0, n = refreshes__inst0)
+            DisposableEffect(__anon_key_n_a1dba7(key = state.key__inst0, n = state.refreshes__inst0)) {
+                val __snglEffectKey = __anon_key_n_a1dba7(key = state.key__inst0, n = state.refreshes__inst0)
                 run {
                     val k = __snglEffectKey
                     SnglCodec.start {
-                    	attempt__inst0 += 1
-                    	var mine = attempt__inst0
-                    	if ((k.n == asked__inst0)) {
-                    		failure__inst0 = null
+                    	state.attempt__inst0 += 1
+                    	var mine = state.attempt__inst0
+                    	if ((k.n == state.asked__inst0)) {
+                    		state.failure__inst0 = null
                     	}
-                    	asked__inst0 = k.n
-                    	pending__inst0 = true
-                    	life__inst0 = Lifetime(_id = SnglCodec.begin())
-                    	var r: SnglResult__Echo = lookup(k.key, life__inst0)
-                    	if ((((mine != attempt__inst0) || (k.key != key__inst0)) || (k.n != refreshes__inst0))) {
+                    	state.asked__inst0 = k.n
+                    	state.pending__inst0 = true
+                    	state.life__inst0 = Lifetime(_id = SnglCodec.begin())
+                    	var r: SnglResult__Echo = lookup(k.key, state.life__inst0)
+                    	if ((((mine != state.attempt__inst0) || (k.key != state.key__inst0)) || (k.n != state.refreshes__inst0))) {
                     		return@start
                     	}
-                    	pending__inst0 = false
+                    	state.pending__inst0 = false
                     	when {
                     		(r is SnglResult__Echo.Ok) -> {
                     			var got = (r as SnglResult__Echo.Ok).value
                     			var __held_value1: Echo? = got
                     			var __held_value: Echo? = __held_value1
-                    			answer__inst0 = __held_value
-                    			failure__inst0 = null
+                    			state.answer__inst0 = __held_value
+                    			state.failure__inst0 = null
                     		}
                     		else -> {
                     			var got = (r as SnglResult__Echo.Failed).value
                     			var __held_failure: Failure? = got
-                    			failure__inst0 = __held_failure
+                    			state.failure__inst0 = __held_failure
                     		}
                     	}
                     }
                 }
                 onDispose {
-                    attempt__inst0 += 1
-                    life__inst0.end()
+                    state.attempt__inst0 += 1
+                    state.life__inst0.end()
                 }
             }
-            Text(text = (if ((answer__inst0 != null)) SnglCodec.encode(answer__inst0!!, run { val c0 = SnglCodec<Echo>(SnglCodec.STRUCT); val c1 = SnglCodec<Kind>(SnglCodec.ENUM); c0.fields = listOf(SnglCodecField("method", SnglCodec.string()), SnglCodecField("raw_query", SnglCodec.option(SnglCodec.string())), SnglCodecField("kind", c1)); c0.make = { a -> Echo(method = a.at(0), query = a.at(1), kind = a.at(2)) }; c0.read = { v -> listOf<Any?>(v.method, v.query, v.kind) }; c1.wires = listOf("hard-cover", "paperback"); c1.values = listOf(Kind.HARDCOVER, Kind.PAPERBACK); c0 }) else "-"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (if ((state.answer__inst0 != null)) SnglCodec.encode(state.answer__inst0!!, run { val c0 = SnglCodec<Echo>(SnglCodec.STRUCT); val c1 = SnglCodec<Kind>(SnglCodec.ENUM); c0.fields = listOf(SnglCodecField("method", SnglCodec.string()), SnglCodecField("raw_query", SnglCodec.option(SnglCodec.string())), SnglCodecField("kind", c1)); c0.make = { a -> Echo(method = a.at(0), query = a.at(1), kind = a.at(2)) }; c0.read = { v -> listOf<Any?>(v.method, v.query, v.kind) }; c1.wires = listOf("hard-cover", "paperback"); c1.values = listOf(Kind.HARDCOVER, Kind.PAPERBACK); c0 }) else "-"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
                 SnglCodec.start {
                 	var __match0: SnglResult__Response = run { val __r = SnglCodec.send(SnglMethod.POST.toString(), "http://127.0.0.1:47819/echo", mapOf("X-Sngl" to "on"), SnglCodec.encode(Echo(method = "m"), run { val c0 = SnglCodec<Echo>(SnglCodec.STRUCT); val c1 = SnglCodec<Kind>(SnglCodec.ENUM); c0.fields = listOf(SnglCodecField("method", SnglCodec.string()), SnglCodecField("raw_query", SnglCodec.option(SnglCodec.string())), SnglCodecField("kind", c1)); c0.make = { a -> Echo(method = a.at(0), query = a.at(1), kind = a.at(2)) }; c0.read = { v -> listOf<Any?>(v.method, v.query, v.kind) }; c1.wires = listOf("hard-cover", "paperback"); c1.values = listOf(Kind.HARDCOVER, Kind.PAPERBACK); c0 }), 0); if (__r.failed) (if (__r.cancelled) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __r.message)) else if (__r.timeout) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.TIMEOUT, message = __r.message)) else SnglResult__Response.Failed(Failure(message = __r.message))) else SnglResult__Response.Ok(Response(status = __r.status, headers = __r.headers, body = __r.body)) }
                 	when {
                 		(__match0 is SnglResult__Response.Ok) -> {
                 			var r = (__match0 as SnglResult__Response.Ok).value
-                			sent__inst0 = r.status
+                			state.sent__inst0 = r.status
                 		}
                 		else -> {
-                			sent__inst0 = -1
+                			state.sent__inst0 = -1
                 		}
                 	}
                 }
@@ -7095,6 +7124,6 @@ pass sha256:ccff36377139a0c4922ab44f24949f5d
 -- run/go/fyne --
 pass sha256:b3f35e6104da379729f5b88fdaa2da38
 -- run/kotlin/android --
-pass sha256:62ff0962aecb6e2041d7b556af3448b9
+pass sha256:6604a2fb8149ffec4b78d14277d295fb
 -- run/none/html --
 pass sha256:a47971a48c8f796a374f0aee88caceca

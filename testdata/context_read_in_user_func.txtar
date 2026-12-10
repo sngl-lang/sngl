@@ -4726,6 +4726,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4773,10 +4774,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     fun twice(__ctx_depth: Int): String = (__ctx_depth * 2).toString()
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         DisposableEffect(Unit) {
             state.plain = ("d" + state.__ctx_depth.toString())
@@ -4842,6 +4858,7 @@ class MainScreenTest {
     @Test fun testDefaultWhereNothingProvides() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.plain == \"d1\")", (c.plain == "d1"))
         org.junit.Assert.assertTrue("true", true)
@@ -4850,6 +4867,7 @@ class MainScreenTest {
     @Test fun testCallsReadTheirCallersProvider() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.under == \"d5\")", (c.under == "d5"))
         org.junit.Assert.assertTrue("(c.inner == \"d9\")", (c.inner == "d9"))
@@ -4863,6 +4881,7 @@ class MainScreenTest {
     @Test fun testAFunctionValueIsBoundWhereItIsTaken() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.taken == \"2:1\")", (c.taken == "2:1"))
     }
@@ -4870,6 +4889,7 @@ class MainScreenTest {
     @Test fun testHandlersReadTheProviderTheyAreWrittenUnder() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("tap")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.clicked == \"d5\")", (c.clicked == "d5"))
@@ -5070,6 +5090,6 @@ pass sha256:c65958b620b4e65c317caca33635c0a2
 -- run/go/html --
 pass sha256:0a67a24dfdfbd1bd4c4d38fa0df40650
 -- run/kotlin/android --
-pass sha256:d67c352542f40014243dc568a5e3f34d
+pass sha256:abb9fd120aa5c72a68466d629953467e
 -- run/none/html --
 pass sha256:fee5fa5e1e272c016ac791e37d06ebff

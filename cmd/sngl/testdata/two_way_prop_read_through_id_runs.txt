@@ -8,7 +8,7 @@
 sngl test --platform=none app.sngl
 stdout 'ok +3 tests, 0 failures'
 # html builds a component holding a ui.table under a loop at run time, and its
-# test agent cannot reach such an instance yet (TODO.md, "A test cannot reach a
+# test agent cannot reach such an instance yet (ISSUES.md, "A test cannot reach a
 # component with state").
 ! sngl test --platform=html app.sngl
 stdout 'not ok +3 tests, 1 failures'
@@ -88,7 +88,7 @@ func testAHandlerReadsTheValueReported(t test.Test, c fields) {
     t.assert(c.handled.value == "true bee")
 }
 -- testrun/android/kotlin/app.sngl/fields/1 --
-sha256:f3ef180e64c405aa8722e0fb3c841b03
+sha256:a8d9330918c02c017eab87ea23628388
 {
   "results": [
     {
@@ -102,7 +102,7 @@ sha256:f3ef180e64c405aa8722e0fb3c841b03
   ]
 }
 -- testrun/android/kotlin/app.sngl/groups/1 --
-sha256:15c92c48dba726bfa3c1945b32ca0a01
+sha256:5911968c08a799580b56b6e9941f1514
 {
   "results": [
     {

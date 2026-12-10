@@ -266,6 +266,7 @@ package test.sngl.app
 
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -306,10 +307,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val ps = if ("ps" in __pre) (__pre["ps"] as List<Point>).toMutableStateList() else mutableStateListOf(Point(x = 1, y = 2))
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Text(text = render__int("n", state.ns), modifier = Modifier.testTag("ints").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Text(text = render__Point("p", state.ps), modifier = Modifier.testTag("points").safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -386,6 +402,7 @@ class MainScreenTest {
     @Test fun testShown() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(render__int(\"n\", c.ns) == \"n: <1> <2> [1, 2]\")", (render__int("n", c.ns) == "n: <1> <2> [1, 2]"))
         org.junit.Assert.assertTrue("(render__Point(\"p\", c.ps) == \"p: <(1, 2)> [(1, 2)]\")", (render__Point("p", c.ps) == "p: <(1, 2)> [(1, 2)]"))
@@ -519,6 +536,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:cd73dd7c6a2fac3b2d74cdcdad935b37
 -- run/kotlin/android --
-pass sha256:45057f201846461cec6283a60b0afb08
+pass sha256:b892a96aa71f1480ea8e0814a16a88de
 -- run/none/html --
 pass sha256:854ba5b8cf3c93f5b849f64722b2d0ae

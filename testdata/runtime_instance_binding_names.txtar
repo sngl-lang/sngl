@@ -5461,6 +5461,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -5498,10 +5499,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var mark by mutableStateOf(__snglPre(__pre, "mark") { "*" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Frame(result = state.depth, m = "top", __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __depth = 0, part = { m ->
             Text(text = ((("level " + m.toString()) + " ") + state.mark), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -5702,6 +5718,7 @@ class MainScreenTest {
     @Test fun testLevels() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.depth == 2)", (c.depth == 2))
     }
@@ -6649,6 +6666,6 @@ pass sha256:0348fc5e263276ffcc5edb42a0edabd8
 -- run/go/gtk4 --
 pass sha256:e177dd97f7ec376341b210a665125592
 -- run/kotlin/android --
-pass sha256:1d84bf280a0f01ee193e7885da0b4de3
+pass sha256:ba59d935706273da53008d96c89fdf6c
 -- run/none/html --
 pass sha256:207a067cece73fbf9d3deef7a94e1c1a

@@ -3,6 +3,7 @@ package android
 import (
 	_ "embed"
 	"fmt"
+	"io"
 	"maps"
 	"strings"
 
@@ -128,6 +129,9 @@ func (c *compilation) BuildRenderModel(req *codegen.Request, analysis *codegen.C
 		return nil, err
 	}
 	c.cfg.bridge = bridge
+	if bridge != nil {
+		c.cfg.goBound = boundGoPackages(req.Pkg)
+	}
 	c.cfg.GRPC = kotlin.UsesGRPC(req.Pkg)
 	var stmts []ir.Stmt
 	if main := c.ctx.RootDecl(); main != nil {
@@ -160,6 +164,23 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	// composition. CompileTestIR is the only difference between the
 	// two emit paths.
 	testMode := codegen.OptionBool(req.Options, "test")
+	agentMode := codegen.OptionString(req.Options, "testMode") == "agent"
+	deviceAgent := testMode && agentMode && cfg.TestRunner == "device"
+	robolectricAgent := testMode && agentMode && cfg.TestRunner == "robolectric"
+
+	// Agent-mode (both robolectric and device) needs the full AGP
+	// scaffold so compose dependencies resolve cleanly. Robolectric
+	// runs :app:testDebugUnitTest under JVM; device runs
+	// :app:assembleDebug + adb. Force gradle-scaffold on regardless
+	// of cfg.Main so the launcher has the project layout it expects.
+	effectiveMain := cfg.Main
+	if deviceAgent || robolectricAgent {
+		effectiveMain = true
+	}
+	usesI18n := hasI18nCalls(req.Pkg)
+	// What SnglProcess opens: the runtimes this build writes.
+	cfg.assets = usesAssets(req.Pkg)
+	cfg.i18n = usesI18n && effectiveMain
 	var (
 		src     ktSource
 		members map[string]string
@@ -180,41 +201,17 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	}
 
 	ktOpts := codegen.FileOptions{Source: req.Source, Platform: "android", Maps: req.Maps}
-	usesI18n := hasI18nCalls(req.Pkg)
-	agentMode := codegen.OptionString(req.Options, "testMode") == "agent"
-	deviceAgent := testMode && agentMode && cfg.TestRunner == "device"
-	robolectricAgent := testMode && agentMode && cfg.TestRunner == "robolectric"
-
-	// Agent-mode (both robolectric and device) needs the full AGP
-	// scaffold so compose dependencies resolve cleanly. Robolectric
-	// runs :app:testDebugUnitTest under JVM; device runs
-	// :app:assembleDebug + adb. Force gradle-scaffold on regardless
-	// of cfg.Main so the launcher has the project layout it expects.
-	effectiveMain := cfg.Main
-	if deviceAgent || robolectricAgent {
-		effectiveMain = true
-	}
 
 	if !effectiveMain {
 		if err := src.write(sink, "MainScreen.kt", req.Lang, ktOpts); err != nil {
 			return err
 		}
-		if err := emitShippedComposables(req, sink, "MainScreen.kt", cfg.Package); err != nil {
+		if err := emitBesideScreen(req, sink, "MainScreen.kt", cfg, "", ktBeside); err != nil {
 			return err
 		}
-		if err := emitGoBridgeFile(sink, &cfg, "MainScreen.kt"); err != nil {
-			return err
-		}
-		if err := emitCodecFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := emitAssetsFile(req, sink, "MainScreen.kt", cfg.Package, ""); err != nil {
-			return err
-		}
-		if err := emitSettingsFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := emitSecretFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
+		// The host's manifest names it, or the host's own Application starts
+		// SnglProcess: the manifest is the host's in a sources-only build.
+		if err := writeOutputFile(sink, codegen.WriterFile("SnglApplication.kt", func(w io.Writer) { writeApplicationKt(w, cfg.Package) })); err != nil {
 			return err
 		}
 	} else if cfg.UseGradle() {
@@ -222,22 +219,7 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err := src.write(sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", req.Lang, ktOpts); err != nil {
 			return err
 		}
-		if err := emitShippedComposables(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := emitGoBridgeFile(sink, &cfg, "app/src/main/java/"+pkgPath+"/MainScreen.kt"); err != nil {
-			return err
-		}
-		if err := emitCodecFile(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := emitAssetsFile(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg.Package, assetsDirFor(true)); err != nil {
-			return err
-		}
-		if err := emitSettingsFile(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := emitSecretFile(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg.Package); err != nil {
+		if err := emitBesideScreen(req, sink, "app/src/main/java/"+pkgPath+"/MainScreen.kt", cfg, assetsDirFor(true), ktGradle); err != nil {
 			return err
 		}
 		testAgentInc := ""
@@ -259,7 +241,7 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		// this since instrumented tests live in androidTest sourceset
 		// with a different dep set.
 		scaffoldTestMode := robolectricAgent || (testMode && cfg.TestRunner != "device")
-		for _, f := range scaffoldFiles(cfg, usesI18n, usesAssets(req.Pkg), permissions(req.Pkg), deviceAgent, testAgentInc, scaffoldTestMode) {
+		for _, f := range scaffoldFiles(cfg, permissions(req.Pkg), deviceAgent, testAgentInc, scaffoldTestMode) {
 			if err := writeOutputFile(sink, f); err != nil {
 				return err
 			}
@@ -284,25 +266,10 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err := src.write(sink, "MainScreen.kt", req.Lang, ktOpts); err != nil {
 			return err
 		}
-		if err := emitShippedComposables(req, sink, "MainScreen.kt", cfg.Package); err != nil {
+		if err := emitBesideScreen(req, sink, "MainScreen.kt", cfg, assetsDirFor(false), ktFlat); err != nil {
 			return err
 		}
-		if err := emitGoBridgeFile(sink, &cfg, "MainScreen.kt"); err != nil {
-			return err
-		}
-		if err := emitCodecFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := emitAssetsFile(req, sink, "MainScreen.kt", cfg.Package, assetsDirFor(false)); err != nil {
-			return err
-		}
-		if err := emitSettingsFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		if err := emitSecretFile(req, sink, "MainScreen.kt", cfg.Package); err != nil {
-			return err
-		}
-		for _, f := range directBuildFiles(cfg, usesI18n, usesAssets(req.Pkg), permissions(req.Pkg), deviceAgent) {
+		for _, f := range directBuildFiles(cfg, permissions(req.Pkg), deviceAgent) {
 			if err := writeOutputFile(sink, f); err != nil {
 				return err
 			}
@@ -346,6 +313,31 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	}
 
 	return nil
+}
+
+// emitBesideScreen writes what the platform ships beside MainScreen.kt,
+// whose path is mainScreen: the composables and runtimes the program uses,
+// and the Kotlin files it reaches, placed as layout says.
+func emitBesideScreen(req *codegen.Request, sink codegen.Sink, mainScreen string, cfg Config, assetsDir string, layout ktSourceLayout) error {
+	if err := emitShippedComposables(req, sink, mainScreen, cfg.Package); err != nil {
+		return err
+	}
+	if err := emitCodecFile(req, sink, mainScreen, cfg.Package); err != nil {
+		return err
+	}
+	if err := emitAssetsFile(req, sink, mainScreen, cfg.Package, assetsDir); err != nil {
+		return err
+	}
+	if err := emitSettingsFile(req, sink, mainScreen, cfg.Package); err != nil {
+		return err
+	}
+	if err := emitSecretFile(req, sink, mainScreen, cfg.Package); err != nil {
+		return err
+	}
+	if err := emitGoBridgeFile(sink, &cfg, mainScreen); err != nil {
+		return err
+	}
+	return writeKtSources(sink, req.Pkg, cfg.Package, layout)
 }
 
 // emitKotlinTestSources emits the Kotlin test files for an android
@@ -589,6 +581,9 @@ class MainScreenAgentTest {
         // driver issues its first "list"/"run".
         SnglTestRegistration.ensure()
 ` + i18nInit + `
+        // A test starts no process; android.appContext() is the test
+        // application's.
+        SnglProcess.context = composeRule.activity.applicationContext
         // setContent may be called once per rule, so one composition shows
         // whichever model the running test installed.
         composeRule.setContent { CurrentTestScreen() }

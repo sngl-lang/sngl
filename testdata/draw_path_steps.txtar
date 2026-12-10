@@ -4099,14 +4099,15 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -4244,19 +4245,50 @@ enum class SnglLineJoin(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
+class MainScreenState {
+    var closed__inst0 by mutableStateOf(false)
+    val corners__inst0 = mutableStateListOf(Point(x = 30.0, y = 36.0), Point(x = 56.0, y = 36.0))
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        SnglAssets.init(this.context)
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var closed__inst0 by remember { mutableStateOf(false) }
-    val corners__inst0 = remember { mutableStateListOf(Point(x = 30.0, y = 36.0), Point(x = 56.0, y = 36.0)) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
@@ -4264,7 +4296,7 @@ fun MainScreen() {
                 scale(scale = minOf(size.width / 60f, size.height / 40f), pivot = Offset.Zero) {
                     var p: androidx.compose.ui.graphics.Path = Path()
                     var at = Point(x = 0.0, y = 0.0)
-                    for (c in listOf(_step__record(x = 4.0, y = 12.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), *corners__inst0.map({ c: Point -> _step__record(op = SnglPathOp.LINETO, x = c.x, y = c.y, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0) }).toTypedArray(), _step__record(op = SnglPathOp.BEZIERTO, x = 56.0, y = 36.0, cx1 = 34.0, cy1 = 12.0, cx2 = 44.0, cy2 = 12.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = 40.0, y = 12.0, cx1 = 56.0, cy1 = 12.0, cx2 = 0.0, cy2 = 0.0, r = 4.0), *(if (closed__inst0) listOf(_step__record(op = SnglPathOp.CLOSE, x = 0.0, y = 0.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0)) else listOf<_step__record>()).toTypedArray())) {
+                    for (c in listOf(_step__record(x = 4.0, y = 12.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), *state.corners__inst0.map({ c: Point -> _step__record(op = SnglPathOp.LINETO, x = c.x, y = c.y, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0) }).toTypedArray(), _step__record(op = SnglPathOp.BEZIERTO, x = 56.0, y = 36.0, cx1 = 34.0, cy1 = 12.0, cx2 = 44.0, cy2 = 12.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = 40.0, y = 12.0, cx1 = 56.0, cy1 = 12.0, cx2 = 0.0, cy2 = 0.0, r = 4.0), *(if (state.closed__inst0) listOf(_step__record(op = SnglPathOp.CLOSE, x = 0.0, y = 0.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0)) else listOf<_step__record>()).toTypedArray())) {
                         if ((c.op == SnglPathOp.MOVETO)) {
                             p.moveTo(c.x.toFloat(), c.y.toFloat())
                             at = Point(x = c.x, y = c.y)
@@ -4295,7 +4327,7 @@ fun MainScreen() {
                 }
             }
             Button(onClick = {
-                closed__inst0 = true
+                state.closed__inst0 = true
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "close", modifier = Modifier)
             }
@@ -4635,6 +4667,6 @@ pass sha256:4114f0277a5859667f93cd9df8472ce5
 -- run/go/gtk4 --
 pass sha256:cacf6f8f8a037fda5d18c581c645accb
 -- run/kotlin/android --
-pass sha256:78210d67142983cdf9e6d75e0075bb61
+pass sha256:7461134a03ed40ae7ab8034e8a067cc5
 -- run/none/html --
 pass sha256:e7a97635a33907e91336debbd158dd39

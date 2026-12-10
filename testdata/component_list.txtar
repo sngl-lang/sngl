@@ -6118,6 +6118,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -6375,10 +6376,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var picked by mutableStateOf(__snglPre(__pre, "picked") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     SnglList(modifier = Modifier.testTag("l").then(modifierOf(withoutPadding(Style(padding = Measurement(px = 8.0), gap = Measurement(px = 4.0), flex = 1.0)), state.__ctx_flexShare)).safeDrawingPadding(), gap = Dp(4.0f), paddingLeft = Dp(8.0f), paddingTop = Dp(8.0f), paddingRight = Dp(8.0f), paddingBottom = Dp(8.0f), onReachEnd = {}) {
         item {
             SnglListRow {
@@ -6806,6 +6822,7 @@ class MainScreenTest {
     @Test fun testARowKeepsItsStateThroughAnInsertAbove() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("b") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.runOnUiThread {
@@ -7216,7 +7233,7 @@ pass sha256:359d987ba2533d9e5870884c9820cb09
 -- run/go/gtk4 --
 pass sha256:2ea20efcc275ac8ca932485c9b53cfcf
 -- run/kotlin/android --
-pass sha256:5b1236440162dc70c92513707797c2c5
+pass sha256:65b89bc24f326152d17c4df2c173dde0
 -- run/none/html --
 pass sha256:c1a910441bcf389e0cd416525ada3d02
 -- testrun/html/none/component_list.sngl/main/1 --

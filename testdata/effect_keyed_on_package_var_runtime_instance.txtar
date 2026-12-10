@@ -5041,6 +5041,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -5099,10 +5100,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val copies = if ("copies" in __pre) (__pre["copies"] as List<Int>).toMutableStateList() else mutableStateListOf(1, 2)
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.level += 1
@@ -5377,6 +5393,7 @@ class MainScreenTest {
     @Test fun testAWriteOutsideReachesTheEffect() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("raise")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.open && ((SnglInstances[\"g\"]!![\"seen\"]!!(listOf()) as Int) == 1))", (c.open && ((SnglInstances["g"]!!["seen"]!!(listOf()) as Int) == 1)))
@@ -5386,6 +5403,7 @@ class MainScreenTest {
     @Test fun testAWriteOutsideRemountsAKeyedEffect() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("raise")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.mounts.map({ x: Int -> x.toString() }).joinToString(\",\") == \"0,0,0,1,1,1\")", (c.mounts.map({ x: Int -> x.toString() }).joinToString(",") == "0,0,0,1,1,1"))
@@ -5739,6 +5757,6 @@ pass sha256:10069b9cf5390c0136a6df498ed9d831
 -- run/go/gtk4 --
 pass sha256:c1faa2154fff35f293aca1a75cb86bf2
 -- run/kotlin/android --
-pass sha256:b999c1c40eb36581072bf349be76bb45
+pass sha256:9d0a53dc71023e2d28759b39a62af741
 -- run/none/html --
 pass sha256:c72af47cd69d5e47cf9c262699337ce8

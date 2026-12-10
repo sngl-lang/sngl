@@ -5796,6 +5796,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -5853,10 +5854,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         if (state.show) {
             Badge(label = "one", __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, __sngl = "b")
@@ -6116,6 +6132,7 @@ class MainScreenTest {
     @Test fun testReachesOneInstance() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if (c.show) {
             org.junit.Assert.assertTrue("!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"done\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"done\"))", !(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("done")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("done")))
@@ -6140,6 +6157,7 @@ class MainScreenTest {
     @Test fun testReachesOneCopy() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if ((1 < c.names.size)) {
             org.junit.Assert.assertTrue("!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"fin\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"1\"))).fetchSemanticsNodes().isNotEmpty()", !composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("fin") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty())
@@ -6160,6 +6178,7 @@ class MainScreenTest {
     @Test fun testFiresACopysEvent() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.__fire_r_tapped__t0(7, 0)
@@ -6698,6 +6717,6 @@ pass sha256:8cc1e52fad46a0645f60fc495c4d512c
 -- run/go/gtk4 --
 pass sha256:3ed2ec5182e8c1b960d858909f1c1cc2
 -- run/kotlin/android --
-pass sha256:d66739484c513565f2748a83364e4874
+pass sha256:53924e9fcbf2c7167615763d35475f58
 -- run/none/html --
 pass sha256:9824df55ff1d1cbe1fb32bb68007ac8c

@@ -1,0 +1,12 @@
+// A Kotlin source a declaration carries is read when the program is checked:
+// one that is missing is an error where it is named, and so is one outside
+// the package, which a build could not say it read.
+import kt "sngl:language/kotlin"
+
+#[kt.source("no_such_file.kt")] // ERROR(check) "no_such_file.kt"
+#[kt.native("Missing.run")]
+func missing()
+
+#[kt.source("../outside.kt")] // ERROR(check) "a Kotlin source sits beside the file naming it, or below it"
+#[kt.native("Outside.run")]
+func outside()

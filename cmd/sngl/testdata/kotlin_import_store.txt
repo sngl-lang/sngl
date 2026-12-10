@@ -1,0 +1,36 @@
+# A kotlin: import's package is stored behind the Kotlin file the handler
+# read and the compiler that compiled it: checked again, nothing changed, it
+# is replayed and kotlinc does not run; the file edited, it is a miss, and
+# the package declares what the file now does.
+env SNGL_GENCACHE_DIR=$WORK/store
+
+sngl check --debug app.sngl
+! stderr 'gencache hit" req="sngl.scheme'
+
+sngl check --debug app.sngl
+stderr 'gencache hit" req="sngl.scheme'
+
+cp greeter2.kt native/greeter.kt
+! sngl check --debug app.sngl
+! stderr 'gencache hit" req="sngl.scheme'
+stderr 'greet'
+
+-- app.sngl --
+import greeter "kotlin:./native/greeter.kt"
+import ui "sngl:ui"
+
+ui.app {
+    ui.text(value=greeter.Greeter.greet("sngl"))
+}
+-- native/greeter.kt --
+package us.x.native
+
+object Greeter {
+    fun greet(name: String): String = "hello " + name
+}
+-- greeter2.kt --
+package us.x.native
+
+object Greeter {
+    fun welcome(name: String): String = "welcome " + name
+}

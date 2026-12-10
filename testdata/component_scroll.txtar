@@ -3922,6 +3922,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3954,10 +3955,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var taps by mutableStateOf(__snglPre(__pre, "taps") { 0 })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     SnglScroll(modifier = Modifier.safeDrawingPadding(), direction = "both", onReachEnd = {}) {
         Button(onClick = {
             state.taps += 1
@@ -4191,6 +4207,7 @@ class MainScreenTest {
     @Test fun testAControlInsideAScrollIsPressed() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.taps == 0)", (c.taps == 0))
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("tap")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4310,7 +4327,7 @@ pass sha256:4a409d09e48f6d87f2f29a2d0722b84d
 -- run/go/gtk4 --
 pass sha256:8ea6fd0430fd017b7d9549c2f74ce692
 -- run/kotlin/android --
-pass sha256:09b8ebda5321d698d3e4c974f4ddb83b
+pass sha256:bc50a204b90d5c2604c08b45e53f72ef
 -- run/none/html --
 pass sha256:e088cf16a3a9332dff8eca4f5b2175a7
 -- testrun/html/none/component_scroll.sngl/main/1 --

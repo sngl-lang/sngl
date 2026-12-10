@@ -4730,15 +4730,16 @@ import kotlinx.serialization.Serializable
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.toRoute
 import androidx.navigation.NavBackStackEntry
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -4817,26 +4818,57 @@ fun _page__valueOf(entry: NavBackStackEntry?): _page__value? {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var visible__inst0 by remember { mutableStateOf(true) }
-    val pages__nav = rememberNavController()
-    val pages__entry by pages__nav.currentBackStackEntryAsState()
-    val pages__current = _page__valueOf(pages__entry) ?: _page__value(href = "/", title = "Two", copy = listOf(1))
-
-
-
+class MainScreenState {
+    var visible__inst0 by mutableStateOf(true)
     fun toContact() {
         pages__nav.navigate(_page__valueRoute4())
     }
+    lateinit var pages__nav: androidx.navigation.NavHostController
+    val pages__current: _page__value get() = _page__valueOf(if (::pages__nav.isInitialized) pages__nav.currentBackStackEntry else null) ?: _page__value(href = "/", title = "Two", copy = listOf(1))
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    val pages__nav = rememberNavController()
+    val pages__entry by pages__nav.currentBackStackEntryAsState()
+    val pages__current = _page__valueOf(pages__entry) ?: _page__value(href = "/", title = "Two", copy = listOf(1))
+    state.pages__nav = pages__nav
+
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
@@ -4865,7 +4897,7 @@ fun MainScreen() {
                 }
             }
             Button(onClick = {
-                toContact()
+                state.toContact()
             }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Contact", modifier = Modifier)
             }
@@ -5274,6 +5306,6 @@ pass sha256:3437b3f1671eebd9a87041add916cfe6
 -- run/go/gtk4 --
 pass sha256:0974e13eeb77706048d9f13b45431dc2
 -- run/kotlin/android --
-pass sha256:e2eba7c59fb499d8eb2c273aa75af169
+pass sha256:86d6bfb337213de86793a0c025e9fa44
 -- run/none/html --
 pass sha256:4353892526306c85dae4350c227c871a

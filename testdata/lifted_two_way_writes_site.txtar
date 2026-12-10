@@ -4564,6 +4564,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4601,10 +4602,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var shape by mutableStateOf(__snglPre(__pre, "shape") { "a" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.on) {
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Text(text = state.shape, modifier = Modifier.testTag("seen"), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -4799,6 +4815,7 @@ class MainScreenTest {
     @Test fun testTheBindingWritesThePage() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.shape == \"a\")", (c.shape == "a"))
     }
@@ -5143,6 +5160,6 @@ pass sha256:51ac7a6a2705f91fc997e6b17650397e
 -- run/go/gtk4 --
 pass sha256:12121ab2d3ef44de46fa77649e8d3d53
 -- run/kotlin/android --
-pass sha256:8c07bdc8ae2c10f15bb55fa5e4afe5a0
+pass sha256:a622ced96810972d5d79157cc16739d4
 -- run/none/html --
 pass sha256:c260981fe8503c263239a83a06980e44

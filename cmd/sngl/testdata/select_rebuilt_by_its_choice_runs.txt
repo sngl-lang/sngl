@@ -154,7 +154,7 @@ func testChoosingRebuildsThePanel(t test.Test, c main) {
     t.assert(c.p.rows().length() == 0 && c.p.none != null)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:2b8bceecc54c272c0bcf97262689d9c4
+sha256:2adc12eb75ced04b21ab64c7fa02ed19
 {
   "results": [
     {

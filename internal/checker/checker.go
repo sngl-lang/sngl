@@ -2035,6 +2035,12 @@ func (c *checker) checkSchemePackage(docs []*ast.Document, subFS fs.FS, scheme, 
 		cfg.generatedBy = scheme + ":" + uri
 		cfg.byLibrary = byLibrary
 		cfg.noTargets = byLibrary
+		// A generated package has no directory, but what it declares may name
+		// a file of the importer's -- the kotlin: scheme's #[kt.source] --
+		// which is read where the importer's own would be.
+		if subFS == nil {
+			cfg.FS, cfg.PkgPath = c.cfg.FS, c.cfg.PkgPath
+		}
 	}
 	pkg, diags := CheckPackage(docs, cfg)
 	c.diags = append(c.diags, diags...)

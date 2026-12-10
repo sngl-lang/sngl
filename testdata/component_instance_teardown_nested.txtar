@@ -4173,6 +4173,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4219,10 +4220,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var log by mutableStateOf(__snglPre(__pre, "log") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Button(onClick = {
             (listOf("a")).let { __v -> state.rows.clear(); state.rows.addAll(__v) }
@@ -4315,6 +4331,7 @@ class MainScreenTest {
     @Test fun testWhatARowHoldsIsDestroyedFirst() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.log == \"\")", (c.log == ""))
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("drop")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4715,7 +4732,7 @@ pass sha256:cd4c6e33a54416af2cce586e553c47ab
 -- run/go/gtk4 --
 pass sha256:4d8d531f93eb7a9d32769662bafd4085
 -- run/kotlin/android --
-pass sha256:ab2c3128c028762f90c9d65343ff3434
+pass sha256:42e23524e0c97f6ba15a235474222ef8
 -- run/none/html --
 pass sha256:751fe481347347021a6c3f51c4ff9a82
 -- testrun/html/none/component_instance_teardown_nested.sngl/main/1 --

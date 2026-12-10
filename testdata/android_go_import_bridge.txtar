@@ -54,15 +54,16 @@ package test.sngl.app
 
 import test.sngl.app.gobridge.gostore
 import test.sngl.app.gobridge.ui
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -92,25 +93,19 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    val todos = remember { gostore.Load(10).toMutableStateList() }
-    var top by remember { mutableStateOf(Pinned(todo = gostore.Todo())) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    val __effect0_key = remember { mutableStateListOf<gostore.Todo>() }
-    var __effect0_dirty by remember { mutableStateOf(false) }
-    var __effects0_settling by remember { mutableStateOf(false) }
-    var __effects0_pending by remember { mutableStateOf(false) }
-    var __effects0_torn by remember { mutableStateOf(false) }
-    var __effects0_steps by remember { mutableStateOf(0) }
-
-
+class MainScreenState {
+    val todos = gostore.Load(10).toMutableStateList()
+    var top by mutableStateOf(Pinned(todo = gostore.Todo()))
+    var visible__inst0 by mutableStateOf(true)
+    val __effect0_key = mutableStateListOf<gostore.Todo>()
+    var __effect0_dirty by mutableStateOf(false)
+    var __effects0_settling by mutableStateOf(false)
+    var __effects0_pending by mutableStateOf(false)
+    var __effects0_torn by mutableStateOf(false)
+    var __effects0_steps by mutableStateOf(0)
     fun __effect0_update() {
         gostore.Save(__effect0_key)
     }
-
-
     fun __effects0_settle() {
         if (!__effects0_torn) {
         	if (__effects0_settling) {
@@ -135,35 +130,67 @@ fun MainScreen() {
         	}
         }
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
             Text(text = gostore.Greet("you", 2), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Text(text = gostore.Me().name, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                todos.add(gostore.Todo(text = "eggs"))
-                __effect0_dirty = true
-                top = Pinned(todo = todos[0])
-                __effects0_settle()
+                state.todos.add(gostore.Todo(text = "eggs"))
+                state.__effect0_dirty = true
+                state.top = Pinned(todo = state.todos[0])
+                state.__effects0_settle()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = ("Add " + top.todo.text), modifier = Modifier)
+                Text(text = ("Add " + state.top.todo.text), modifier = Modifier)
             }
-            for ((__forIdx0, _) in todos.withIndex()) {
+            for ((__forIdx0, _) in state.todos.withIndex()) {
                 Row(modifier = Modifier.safeDrawingPadding(), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = todos[__forIdx0].done, onCheckedChange = { on ->
-                        todos[__forIdx0].done = on
-                        __effect0_dirty = true
-                        __effects0_settle()
+                    Checkbox(checked = state.todos[__forIdx0].done, onCheckedChange = { on ->
+                        state.todos[__forIdx0].done = on
+                        state.__effect0_dirty = true
+                        state.__effects0_settle()
                     })
-                    if ((todos[__forIdx0].text != "")) {
-                        Text(text = todos[__forIdx0].text, modifier = Modifier)
+                    if ((state.todos[__forIdx0].text != "")) {
+                        Text(text = state.todos[__forIdx0].text, modifier = Modifier)
                     }
                 }
             }
@@ -202,24 +229,27 @@ object gostore {
     )
 
     fun Greet(name: String, times: Int): String =
-        snglGoJson.decodeFromString<String?>(golib.Golib.bridgeGostoreGreet(snglGoArgs(snglGoJson.encodeToJsonElement<String>(name), snglGoJson.encodeToJsonElement<Int>(times)))) ?: ""
+        snglGoJson.decodeFromString<String?>(go.golib.Golib.bridgeGostoreGreet(snglGoArgs(snglGoJson.encodeToJsonElement<String>(name), snglGoJson.encodeToJsonElement<Int>(times)))) ?: ""
 
     fun Load(limit: Int): List<gostore.Todo> =
-        snglGoJson.decodeFromString<List<gostore.Todo>?>(golib.Golib.bridgeGostoreLoad(snglGoArgs(snglGoJson.encodeToJsonElement<Int>(limit)))) ?: listOf()
+        snglGoJson.decodeFromString<List<gostore.Todo>?>(go.golib.Golib.bridgeGostoreLoad(snglGoArgs(snglGoJson.encodeToJsonElement<Int>(limit)))) ?: listOf()
 
     fun Me(): gostore.User =
-        snglGoJson.decodeFromString<gostore.User?>(golib.Golib.bridgeGostoreMe(snglGoArgs())) ?: gostore.User()
+        snglGoJson.decodeFromString<gostore.User?>(go.golib.Golib.bridgeGostoreMe(snglGoArgs())) ?: gostore.User()
 
     fun Save(todos: List<gostore.Todo>) {
-        golib.Golib.bridgeGostoreSave(snglGoArgs(snglGoJson.encodeToJsonElement<List<gostore.Todo>>(todos)))
+        go.golib.Golib.bridgeGostoreSave(snglGoArgs(snglGoJson.encodeToJsonElement<List<gostore.Todo>>(todos)))
     }
 }
 
 object ui {
     fun Title(): String =
-        snglGoJson.decodeFromString<String?>(golib.Golib.bridgeUiTitle(snglGoArgs())) ?: ""
+        snglGoJson.decodeFromString<String?>(go.golib.Golib.bridgeUiTitle(snglGoArgs())) ?: ""
 }
 
+-- out/kotlin/android/golib/bind --
+duckfam.us/sngl/testdata/gostore
+duckfam.us/sngl/testdata/gostore/ui
 -- out/kotlin/android/golib/bridge.go --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
 
@@ -489,4 +519,4 @@ go 1.23
 
 require duckfam.us/sngl v0.0.0-00010101000000-000000000000
 -- run/kotlin/android --
-pass sha256:70b813b1d6630edc5c09e0a0b9beba3c
+pass sha256:78b13bedee2cfa1a2de1b7397c0830ae

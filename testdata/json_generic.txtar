@@ -5513,6 +5513,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -5645,16 +5646,32 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
@@ -6234,6 +6251,7 @@ class MainScreenTest {
     @Test fun testFunctions() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(written__Kind(Kind.HARDCOVER) == \"\\\"hard-cover\\\"\")", (written__Kind(Kind.HARDCOVER) == "\"hard-cover\""))
         org.junit.Assert.assertTrue("(twice__Book(Book(id = 1, kind = Kind.PAPERBACK)) == \"{\\\"id\\\":1,\\\"kind\\\":\\\"paperback\\\"}{\\\"id\\\":1,\\\"kind\\\":\\\"paperback\\\"}\")", (twice__Book(Book(id = 1, kind = Kind.PAPERBACK)) == "{\"id\":1,\"kind\":\"paperback\"}{\"id\":1,\"kind\":\"paperback\"}"))
@@ -6244,6 +6262,7 @@ class MainScreenTest {
     @Test fun testSpliced() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.book__inst0.id == 7)", (c.book__inst0.id == 7))
         org.junit.Assert.assertTrue("(c.book__inst0.kind == Kind.HARDCOVER)", (c.book__inst0.kind == Kind.HARDCOVER))
@@ -6253,6 +6272,7 @@ class MainScreenTest {
     @Test fun testUnderIf() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.n__inst0 == 4)", (c.n__inst0 == 4))
     }
@@ -6855,6 +6875,6 @@ pass sha256:1721a9d2bc21d44292e6b6eeb7340493
 -- run/go/gtk4 --
 pass sha256:eb93ba567584eca2eb4025ae249d0486
 -- run/kotlin/android --
-pass sha256:becc6ee0b454475abc6591d005a57949
+pass sha256:bb4b4ebfbe3ef809cb5cf8885d7a1c8f
 -- run/none/html --
 pass sha256:881b7f760017b18112b4701b106fd68b

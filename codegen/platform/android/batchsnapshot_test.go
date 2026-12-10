@@ -108,8 +108,8 @@ func TestBatchCodegen(t *testing.T) {
 		if !strings.Contains(string(src), want) {
 			t.Errorf("%s: MainScreen missing %q\n--- src:\n%s", p.doc.ID, want, src)
 		}
-		if !strings.Contains(string(src), "fun MainScreen()") {
-			t.Errorf("%s: MainScreen missing fun MainScreen()", p.doc.ID)
+		if !strings.Contains(string(src), "fun MainScreen(") {
+			t.Errorf("%s: MainScreen missing fun MainScreen(", p.doc.ID)
 		}
 	}
 
@@ -173,7 +173,7 @@ func TestBatchCodegen(t *testing.T) {
 // canonical single-MainActivity manifest.
 func TestSingleActivityManifestUnchanged(t *testing.T) {
 	noGradle2 := false
-	files := directBuildFiles(Config{Package: "test.sngl.app", Gradle: &noGradle2}.withDefaults(), false, false, nil, false)
+	files := directBuildFiles(Config{Package: "test.sngl.app", Gradle: &noGradle2}.withDefaults(), nil, false)
 	var manifest string
 	var sawMainActivity bool
 	for _, f := range files {

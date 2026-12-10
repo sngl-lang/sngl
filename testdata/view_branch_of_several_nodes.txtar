@@ -4942,6 +4942,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4993,10 +4994,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         if (state.show) {
             Counter(label = "a", __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
@@ -5217,6 +5233,7 @@ class MainScreenTest {
     @Test fun testCount() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.count == 3)", (c.count == 3))
     }
@@ -5724,6 +5741,6 @@ pass sha256:0624d60cb93be3428ff8ded28cdb9e06
 -- run/go/gtk4 --
 pass sha256:2c7fea65580bfff5dd97e0ae4d9aa67f
 -- run/kotlin/android --
-pass sha256:b32884a4934f1162b51c523890f7b41f
+pass sha256:189012a49f30f81634917ca02174eb05
 -- run/none/html --
 pass sha256:702a164c5601e47f5da0bb4cea191782

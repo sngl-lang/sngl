@@ -3718,6 +3718,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3752,10 +3753,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var counts by mutableStateOf(__snglPre(__pre, "counts") { mapOf<String, Int>() })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Text(text = ((state.counts.size.toString() + ":") + state.counts.getOrDefault("a", 0).toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         Button(onClick = {
@@ -3796,6 +3812,7 @@ class MainScreenTest {
     @Test fun testIndexWritesReachTheMap() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("put")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.counts.getOrDefault(\"a\", 0) == 7)", (c.counts.getOrDefault("a", 0) == 7))
@@ -3883,7 +3900,7 @@ pass sha256:955d5f240e029f16516e5c59a41a5cd9
 -- run/go/gtk4 --
 pass sha256:a12aebf0d3d6eb53e897b1f2ab641d4e
 -- run/kotlin/android --
-pass sha256:6217c6e929d88333091748c1dd62fc19
+pass sha256:ec951b53b36e17574091de7d39baa38b
 -- run/none/html --
 pass sha256:6c759131e81a77412376dc948615b980
 -- testrun/html/none/component_map_index_write.sngl/main/1 --

@@ -10,6 +10,7 @@ import (
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/codegen/lang/kotlin"
+	"duckfam.us/sngl/internal/golib"
 	"duckfam.us/sngl/ir"
 )
 
@@ -302,7 +303,7 @@ private fun snglGoArgs(vararg args: JsonElement): String = JsonArray(args.toList
 				params[i] = name + ": " + kotlin.IRTypeToKt(b.pkg, p.Type)
 				args[i] = "snglGoJson.encodeToJsonElement<" + kotlin.IRTypeToKt(b.pkg, p.Type) + ">(" + name + ")"
 			}
-			call := fmt.Sprintf("golib.Golib.%s(snglGoArgs(%s))", lowerFirst(bridgeName(bp, fn)), strings.Join(args, ", "))
+			call := fmt.Sprintf("%s.%s(snglGoArgs(%s))", golibClass, lowerFirst(bridgeName(bp, fn)), strings.Join(args, ", "))
 			if fn.Return == nil || fn.Return.Kind == ir.TypeVoid {
 				fmt.Fprintf(&w, "    fun %s(%s) {\n        %s\n    }\n\n", fn.Name, strings.Join(params, ", "), call)
 				continue
@@ -360,11 +361,37 @@ func (c Config) hasGoLib() bool {
 	return c.GoLib || c.bridge != nil
 }
 
+// golibClass is the class Kotlin calls golib's functions through. golib and
+// the packages bound beside it land under one Java package (golib.JavaPackage),
+// so a bound package named like one of the app's -- `ui` -- does not collide
+// with it: core/auth's Store is Kotlin's go.auth.Store.
+const golibClass = golib.JavaPackage + ".golib.Golib"
+
+// boundGoPackages are the program's go: imports gomobile can bind (the
+// importer's NativeImport.Bindable), which are bound beside golib so Kotlin
+// can call their types and implement their interfaces. One gomobile cannot
+// bind is left out; golib still calls it.
+func boundGoPackages(pkg *ir.Package) []string {
+	var out []string
+	for _, imp := range codegen.GoImports(pkg) {
+		if imp.Native.Bindable() && !slices.Contains(out, imp.Native.ImportPath) {
+			out = append(out, imp.Native.ImportPath)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
 // writeGoLib writes golib/bridge.go and golib/go.mod for the program's `go:`
-// imports.
+// imports, and the list of the packages bound beside it where there are any.
 func (c *compilation) writeGoLib(req *codegen.Request, sink codegen.Sink) error {
 	if err := writeAndroidFile(sink, "golib/go.mod", golibGoMod(c.cfg.GoVersion, codegen.HostModulePath())); err != nil {
 		return err
+	}
+	if len(c.cfg.goBound) > 0 {
+		if err := writeAndroidFile(sink, "golib/"+golib.BindList, []byte(strings.Join(c.cfg.goBound, "\n")+"\n")); err != nil {
+			return err
+		}
 	}
 	opts := codegen.FileOptions{Source: req.Source, Platform: "android", Maps: req.Maps}
 	return writeAndroidSourceFile(sink, "golib/bridge.go", codegen.LookupLang("go"), opts, c.cfg.bridge.goSource())

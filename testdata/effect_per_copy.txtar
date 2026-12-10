@@ -4199,14 +4199,15 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -4234,37 +4235,29 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    val xs__inst0 = remember { mutableStateListOf(Row(items = listOf(1)), Row(items = listOf(2))) }
-    val log__inst0 = remember { mutableStateListOf<String>() }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var __effect0_at by remember { mutableStateOf(0) }
-    var __effect0_item by remember { mutableStateOf(0) }
-    val __effect0_kinds = remember { mutableStateListOf<Int>() }
-    val __effect0_ats = remember { mutableStateListOf<Int>() }
-    val __effect0_items = remember { mutableStateListOf<Int>() }
-    val __effect0_copies = remember { mutableStateListOf<Int>() }
-    val __effect0_key = remember { mutableStateListOf<Int>() }
-    var __effect0_dirty by remember { mutableStateOf(false) }
-    val __effect0_dirtyAt = remember { mutableStateListOf<Int>() }
-    var __effects0_settling by remember { mutableStateOf(false) }
-    var __effects0_pending by remember { mutableStateOf(false) }
-    var __effects0_torn by remember { mutableStateOf(false) }
-    var __effects0_steps by remember { mutableStateOf(0) }
-
-
+class MainScreenState {
+    val xs__inst0 = mutableStateListOf(Row(items = listOf(1)), Row(items = listOf(2)))
+    val log__inst0 = mutableStateListOf<String>()
+    var visible__inst0 by mutableStateOf(true)
+    var __effect0_at by mutableStateOf(0)
+    var __effect0_item by mutableStateOf(0)
+    val __effect0_kinds = mutableStateListOf<Int>()
+    val __effect0_ats = mutableStateListOf<Int>()
+    val __effect0_items = mutableStateListOf<Int>()
+    val __effect0_copies = mutableStateListOf<Int>()
+    val __effect0_key = mutableStateListOf<Int>()
+    var __effect0_dirty by mutableStateOf(false)
+    val __effect0_dirtyAt = mutableStateListOf<Int>()
+    var __effects0_settling by mutableStateOf(false)
+    var __effects0_pending by mutableStateOf(false)
+    var __effects0_torn by mutableStateOf(false)
+    var __effects0_steps by mutableStateOf(0)
     fun __effect0_update() {
         log__inst0.add(("update " + __effect0_key.size.toString()))
     }
-
-
     fun __effect0_insert() {
         log__inst0.add(((("insert " + __effect0_at.toString()) + " ") + __effect0_item.toString()))
     }
-
-
     fun __effects0_settle() {
         if (!__effects0_torn) {
         	if (__effects0_settling) {
@@ -4311,21 +4304,15 @@ fun MainScreen() {
         	}
         }
     }
-
-
     fun __effect0_note_append(copy: Int) {
         __effect0_kinds.add(0)
         __effect0_ats.add((xs__inst0[copy].items.size - 1))
         __effect0_items.add(xs__inst0[copy].items[(xs__inst0[copy].items.size - 1)])
         __effect0_copies.add(copy)
     }
-
-
     fun __effect0_note_mark(copy: Int) {
         __effect0_dirtyAt.add(copy)
     }
-
-
     fun __effect0_note_shift(from: Int) {
         for ((__effect0_sp, _) in xs__inst0.withIndex()) {
         	if ((__effect0_sp >= from)) {
@@ -4333,46 +4320,78 @@ fun MainScreen() {
         	}
         }
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
             Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             }
             Button(onClick = {
-                xs__inst0[1] = xs__inst0[1].copy(items = xs__inst0[1].items.toMutableList().also { it.add(5) })
-                __effect0_note_append(1)
-                __effects0_settle()
+                state.xs__inst0[1] = state.xs__inst0[1].copy(items = state.xs__inst0[1].items.toMutableList().also { it.add(5) })
+                state.__effect0_note_append(1)
+                state.__effects0_settle()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "grow", modifier = Modifier)
             }
             Button(onClick = {
-                xs__inst0[1] = xs__inst0[1].copy(items = listOf(2))
-                __effect0_note_mark(1)
-                __effects0_settle()
+                state.xs__inst0[1] = state.xs__inst0[1].copy(items = listOf(2))
+                state.__effect0_note_mark(1)
+                state.__effects0_settle()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "same", modifier = Modifier)
             }
             Button(onClick = {
-                xs__inst0.add(Row(items = listOf<Int>()))
-                __effects0_settle()
+                state.xs__inst0.add(Row(items = listOf<Int>()))
+                state.__effects0_settle()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "push", modifier = Modifier)
             }
             Button(onClick = {
-                __effect0_note_shift(0)
-                run { val __l = xs__inst0; val __i = 0; if (__i >= 0 && __i <= __l.size) __l.add(__i, Row(items = listOf(9))) }
-                __effects0_settle()
+                state.__effect0_note_shift(0)
+                run { val __l = state.xs__inst0; val __i = 0; if (__i >= 0 && __i <= __l.size) __l.add(__i, Row(items = listOf(9))) }
+                state.__effects0_settle()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "first", modifier = Modifier)
             }
-            Text(text = log__inst0.joinToString(","), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.log__inst0.joinToString(","), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -4662,6 +4681,6 @@ pass sha256:de152acdf62a9ff8aa21992d2d4f43b9
 -- run/go/gtk4 --
 pass sha256:6d2033d1a74518f9b977a7b6b8b3a49f
 -- run/kotlin/android --
-pass sha256:65fd11b2f4aa27d54a89e95ebbbb6c55
+pass sha256:c0a00580d67b264e1cfff7f03db88c88
 -- run/none/html --
 pass sha256:98f4b29ea97008e012cbe3593bcc86b0

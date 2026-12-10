@@ -681,6 +681,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -715,10 +716,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var got by mutableStateOf(__snglPre(__pre, "got") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Button(onClick = {
             state.got = listOf(2).map({ __ctxArg0: Int -> ("5:" + __ctxArg0.toString()) })[0]
@@ -754,6 +770,7 @@ class MainScreenTest {
     @Test fun testFuncValueReadsProvider() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("run")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.got == \"5:2\")", (c.got == "5:2"))
@@ -823,6 +840,6 @@ pass sha256:bc5249567b97e0a01fd0a2a31238f291
 -- run/go/fyne --
 pass sha256:c9e39ba37526d6b28c60adb4c17126ed
 -- run/kotlin/android --
-pass sha256:dbc69f3ce3bc296b5204ed696ba1a866
+pass sha256:8d00114226320ca216407be0d2c219ce
 -- run/none/html --
 pass sha256:1105f680c8e5a4f967889bfc5844f580

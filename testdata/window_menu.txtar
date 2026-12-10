@@ -4357,6 +4357,7 @@ import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4411,16 +4412,32 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var visible__inst0 by mutableStateOf(__snglPre(__pre, "visible__inst0") { true })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            state.visible__inst0 = false
-            if (!(state.visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         SnglAppBar(title = "Sizes", canGoBack = false, upTag = "main__back", onUp = {
@@ -4782,6 +4799,7 @@ class MainScreenTest {
     @Test fun testPickingAnEntryChecksIt() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(\"Medium\" == c.size)", ("Medium" == c.size))
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("main__menu") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4793,6 +4811,7 @@ class MainScreenTest {
     @Test fun testAnEntryRunsItsHandler() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("main__menu") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("main__menu__children") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0/0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
@@ -4802,6 +4821,7 @@ class MainScreenTest {
     @Test fun testADisabledEntryIsShownAndNotPicked() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("true", true)
     }
@@ -5136,6 +5156,6 @@ pass sha256:4ba65172f082b266087bd66cf3880159
 -- run/go/gtk4 --
 pass sha256:2d1e66a8e718ea2335232adb0eccb70a
 -- run/kotlin/android --
-pass sha256:975193ad2612e702e0a638dc00948c1c
+pass sha256:5acfda37c094a9af9554259b986fea77
 -- run/none/html --
 pass sha256:8b1c42808e8eff89c11694bdf73d9a20

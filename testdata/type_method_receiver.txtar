@@ -3857,14 +3857,15 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -3888,34 +3889,60 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var bonus by mutableStateOf(1)
+    var n by mutableStateOf(1)
+    var p by mutableStateOf(Pt(x = 1, y = 2))
+    val xs = mutableStateListOf(10, 20, 30)
+    var visible__inst0 by mutableStateOf(true)
+    fun Pt_sum(q: Pt): Int = ((q.x + q.y) + bonus)
+    fun list_pick__int(this__l0: List<Int>): Int = this__l0[n]
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var bonus by remember { mutableStateOf(1) }
-    var n by remember { mutableStateOf(1) }
-    var p by remember { mutableStateOf(Pt(x = 1, y = 2)) }
-    val xs = remember { mutableStateListOf(10, 20, 30) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
-    fun Pt_sum(q: Pt): Int = ((q.x + q.y) + bonus)
-
-
-    fun list_pick__int(this__l0: List<Int>): Int = this__l0[n]
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            Text(text = ((((((Pt_sum(p).toString() + " ") + list_pick__int(xs).toString()) + " ") + xs.second__int().toString()) + " ") + p.flip().x.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ((((((state.Pt_sum(state.p).toString() + " ") + state.list_pick__int(state.xs).toString()) + " ") + state.xs.second__int().toString()) + " ") + state.p.flip().x.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                bonus += 1
-                n = 2
+                state.bonus += 1
+                state.n = 2
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "go", modifier = Modifier)
             }
@@ -4014,6 +4041,6 @@ pass sha256:50270f9b3d772401e26a1ed612e5612f
 -- run/go/gtk4 --
 pass sha256:0d6e2c790247645347c607e654419608
 -- run/kotlin/android --
-pass sha256:92978fb7f5edc3e43d8a12f13d68ed76
+pass sha256:1e044d1700ad98180955ad2d8de36b3a
 -- run/none/html --
 pass sha256:08faeb5f54cc7863e7f8929dcc3e2187

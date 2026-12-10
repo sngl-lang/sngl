@@ -5451,6 +5451,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -5495,10 +5496,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Button(onClick = {
             state.scores = state.scores - ("bob")
@@ -5564,6 +5580,7 @@ class MainScreenTest {
     @Test fun testRemoveRunsOnEveryLanguage() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("read")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.said == \"alice, carol|2|b|2 false|6 a, c, e|2 1\")", (c.said == "alice, carol|2|b|2 false|6 a, c, e|2 1"))
@@ -5676,6 +5693,6 @@ pass sha256:4b90fa9cfe5cb0fd2d39f480d76dc34c
 -- run/go/bubbletea --
 pass sha256:ba21188760b6c361c1fafdcab07df151
 -- run/kotlin/android --
-pass sha256:d8bec911aa40d0fc59fa33c5d6c64f57
+pass sha256:a383196d6133887dc92530766c3a0420
 -- run/none/html --
 pass sha256:bc59f559029308b6bf41c3dc3e165617

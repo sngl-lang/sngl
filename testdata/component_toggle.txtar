@@ -3569,6 +3569,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3613,10 +3614,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var on by mutableStateOf(__snglPre(__pre, "on") { false })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Row(modifier = Modifier.safeDrawingPadding(), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(12.0f)), verticalAlignment = Alignment.CenterVertically) {
         Switch(checked = state.on, onCheckedChange = { on__p0 ->
             state.on = on__p0
@@ -3650,6 +3666,7 @@ class MainScreenTest {
     @Test fun testToggleFlips() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.on == false)", (c.on == false))
         composeTestRule.runOnUiThread {
@@ -3733,7 +3750,7 @@ pass sha256:c89f4f5ba88e86c3af1d45b68b690545
 -- run/go/gtk4 --
 pass sha256:ed5542938ddce6b47d3d93aeead755e9
 -- run/kotlin/android --
-pass sha256:175ada2c29750e0d2959d3464b1a9223
+pass sha256:71de0f2513d9137b88497f20d28191b1
 -- run/none/html --
 pass sha256:d781e0736b59b2351005963c1237ebcb
 -- testrun/html/none/component_toggle.sngl/main/1 --

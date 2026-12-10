@@ -4892,14 +4892,15 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -4926,60 +4927,90 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var a__inst0 by mutableStateOf(false)
+    var b__inst0 by mutableStateOf(false)
+    val xs__inst0 = mutableStateListOf<Int>()
+    var mounted__inst0 by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var a__inst0 by remember { mutableStateOf(false) }
-    var b__inst0 by remember { mutableStateOf(false) }
-    val xs__inst0 = remember { mutableStateListOf<Int>() }
-    var mounted__inst0 by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            Text(text = (if ((!a__inst0 && !b__inst0)) "asks: empty" else "asks: full"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (if ((!state.a__inst0 && !state.b__inst0)) "asks: empty" else "asks: full"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-                if (a__inst0) {
+                if (state.a__inst0) {
                     Text(text = "a", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
-                if (b__inst0) {
+                if (state.b__inst0) {
                     Text(text = "b", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
-                if ((!a__inst0 && !b__inst0)) {
+                if ((!state.a__inst0 && !state.b__inst0)) {
                     Text(text = "fallback", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
             }
-            Text(text = (if ((__identified0(xs__inst0).size == 0)) "asks: empty" else "asks: full"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (if ((__identified0(state.xs__inst0).size == 0)) "asks: empty" else "asks: full"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-                for (x in __identified0(xs__inst0)) {
+                for (x in __identified0(state.xs__inst0)) {
                     key(x.id) {
                         Text(text = x.elem.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     }
                 }
-                if ((__identified0(xs__inst0).size == 0)) {
+                if ((__identified0(state.xs__inst0).size == 0)) {
                     Text(text = "fallback", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
             }
             Text(text = "asks: empty", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
                 DisposableEffect(Unit) {
-                    mounted__inst0 = (mounted__inst0 + 1)
+                    state.mounted__inst0 = (state.mounted__inst0 + 1)
                     onDispose {
                     }
                 }
                 Text(text = "fallback", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             }
-            Text(text = ("mounted " + mounted__inst0.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("mounted " + state.mounted__inst0.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                b__inst0 = true
-                (listOf(7)).let { __v -> xs__inst0.clear(); xs__inst0.addAll(__v) }
+                state.b__inst0 = true
+                (listOf(7)).let { __v -> state.xs__inst0.clear(); state.xs__inst0.addAll(__v) }
             }, modifier = Modifier.testTag("show").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "show", modifier = Modifier)
             }
@@ -5531,6 +5562,6 @@ pass sha256:8b54d97aa2b18fa1b6e13a8be95c80d6
 -- run/go/gtk4 --
 pass sha256:13832fa172cd182ab2364de717f9b503
 -- run/kotlin/android --
-pass sha256:4bc87502097b003309a435dfa1101423
+pass sha256:35e046fe7b4d865efb7833f54fd9ba28
 -- run/none/html --
 pass sha256:519341d152bc1f3b4509da8223e6dc1c

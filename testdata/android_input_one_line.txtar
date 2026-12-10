@@ -49,13 +49,14 @@ ui.app #home(title="sign in") {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -73,196 +74,198 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var server by remember { mutableStateOf("") }
-    var secret by remember { mutableStateOf("") }
-    var query by remember { mutableStateOf("") }
-    var mail by remember { mutableStateOf("") }
-    var pin by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
-    var note by remember { mutableStateOf("") }
-    var submitted by remember { mutableStateOf(0) }
-    var edited__inst0 by remember { mutableStateOf(false) }
-    var edited__inst1 by remember { mutableStateOf(false) }
-    var edited__inst2 by remember { mutableStateOf(false) }
-    var edited__inst3 by remember { mutableStateOf(false) }
-    var edited__inst4 by remember { mutableStateOf(false) }
-    var edited__inst5 by remember { mutableStateOf(false) }
-    var edited__inst6 by remember { mutableStateOf(false) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
-    fun __after_sngl_platform_android_commit__inst0() {
-        return
-    }
-
-
+class MainScreenState {
+    var server by mutableStateOf("")
+    var secret by mutableStateOf("")
+    var query by mutableStateOf("")
+    var mail by mutableStateOf("")
+    var pin by mutableStateOf("")
+    var phone by mutableStateOf("")
+    var note by mutableStateOf("")
+    var submitted by mutableStateOf(0)
+    var edited__inst0 by mutableStateOf(false)
+    var edited__inst1 by mutableStateOf(false)
+    var edited__inst2 by mutableStateOf(false)
+    var edited__inst3 by mutableStateOf(false)
+    var edited__inst4 by mutableStateOf(false)
+    var edited__inst5 by mutableStateOf(false)
+    var edited__inst6 by mutableStateOf(false)
+    var visible__inst0 by mutableStateOf(true)
     fun commit__inst0(v: String) {
         server = v
         edited__inst0 = false
         __after_sngl_platform_android_commit__inst0()
     }
-
-
-    fun __after_sngl_platform_android_commit__inst1() {
-        return
-    }
-
-
     fun commit__inst1(v: String) {
         secret = v
         edited__inst1 = false
         __after_sngl_platform_android_commit__inst1()
     }
-
-
-    fun __after_sngl_platform_android_commit__inst2() {
-        return
-    }
-
-
     fun commit__inst2(v: String) {
         query = v
         edited__inst2 = false
         __after_sngl_platform_android_commit__inst2()
     }
-
-
-    fun __after_sngl_platform_android_commit__inst3() {
-        return
-    }
-
-
     fun commit__inst3(v: String) {
         mail = v
         edited__inst3 = false
         __after_sngl_platform_android_commit__inst3()
     }
-
-
-    fun __after_sngl_platform_android_commit__inst4() {
-        return
-    }
-
-
     fun commit__inst4(v: String) {
         pin = v
         edited__inst4 = false
         __after_sngl_platform_android_commit__inst4()
     }
-
-
-    fun __after_sngl_platform_android_commit__inst5() {
-        return
-    }
-
-
     fun commit__inst5(v: String) {
         phone = v
         edited__inst5 = false
         __after_sngl_platform_android_commit__inst5()
     }
-
-
-    fun __after_sngl_platform_android_commit__inst6() {
-        return
-    }
-
-
     fun commit__inst6(v: String) {
         note = v
         edited__inst6 = false
         __after_sngl_platform_android_commit__inst6()
     }
+    fun __after_sngl_platform_android_commit__inst0() {
+        return
+    }
+    fun __after_sngl_platform_android_commit__inst1() {
+        return
+    }
+    fun __after_sngl_platform_android_commit__inst2() {
+        return
+    }
+    fun __after_sngl_platform_android_commit__inst3() {
+        return
+    }
+    fun __after_sngl_platform_android_commit__inst4() {
+        return
+    }
+    fun __after_sngl_platform_android_commit__inst5() {
+        return
+    }
+    fun __after_sngl_platform_android_commit__inst6() {
+        return
+    }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            SnglTextField(value = server, placeholder = "cog.example.com", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
+            SnglTextField(value = state.server, placeholder = "cog.example.com", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
-                server = t
-                edited__inst0 = true
+                state.server = t
+                state.edited__inst0 = true
             }, onCommit = {
-                if (edited__inst0) {
-                	commit__inst0(server)
+                if (state.edited__inst0) {
+                	state.commit__inst0(state.server)
                 }
             }, onSubmit = {
-                submitted += 1
+                state.submitted += 1
             })
-            SnglTextField(value = secret, placeholder = "Password", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done), visualTransformation = PasswordVisualTransformation(), modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
+            SnglTextField(value = state.secret, placeholder = "Password", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done), visualTransformation = PasswordVisualTransformation(), modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
-                secret = t
-                edited__inst1 = true
+                state.secret = t
+                state.edited__inst1 = true
             }, onCommit = {
-                if (edited__inst1) {
-                	commit__inst1(secret)
+                if (state.edited__inst1) {
+                	state.commit__inst1(state.secret)
                 }
             }, onSubmit = {})
-            SnglTextField(value = query, placeholder = "Search", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
+            SnglTextField(value = state.query, placeholder = "Search", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
-                query = t
-                edited__inst2 = true
+                state.query = t
+                state.edited__inst2 = true
             }, onCommit = {
-                if (edited__inst2) {
-                	commit__inst2(query)
+                if (state.edited__inst2) {
+                	state.commit__inst2(state.query)
                 }
             }, onSubmit = {})
-            SnglTextField(value = mail, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
+            SnglTextField(value = state.mail, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
-                mail = t
-                edited__inst3 = true
+                state.mail = t
+                state.edited__inst3 = true
             }, onCommit = {
-                if (edited__inst3) {
-                	commit__inst3(mail)
+                if (state.edited__inst3) {
+                	state.commit__inst3(state.mail)
                 }
             }, onSubmit = {})
-            SnglTextField(value = pin, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
+            SnglTextField(value = state.pin, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = (if ((v.length > 4)) v.substring(0, 4) else v)
-                pin = t
-                edited__inst4 = true
+                state.pin = t
+                state.edited__inst4 = true
             }, onCommit = {
-                if (edited__inst4) {
-                	commit__inst4(pin)
+                if (state.edited__inst4) {
+                	state.commit__inst4(state.pin)
                 }
             }, onSubmit = {})
-            SnglTextField(value = phone, placeholder = "", minLines = 1, readOnly = false, enabled = false, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
+            SnglTextField(value = state.phone, placeholder = "", minLines = 1, readOnly = false, enabled = false, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
-                phone = t
-                edited__inst5 = true
+                state.phone = t
+                state.edited__inst5 = true
             }, onCommit = {
-                if (edited__inst5) {
-                	commit__inst5(phone)
+                if (state.edited__inst5) {
+                	state.commit__inst5(state.phone)
                 }
             }, onSubmit = {})
-            SnglTextField(value = note, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglUnfocusable().snglAutofocus(false).snglFocusReport({  ->
+            SnglTextField(value = state.note, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglUnfocusable().snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
                 var t = v
-                note = t
-                edited__inst6 = true
+                state.note = t
+                state.edited__inst6 = true
             }, onCommit = {
-                if (edited__inst6) {
-                	commit__inst6(note)
+                if (state.edited__inst6) {
+                	state.commit__inst6(state.note)
                 }
             }, onSubmit = {})
         }
@@ -538,4 +541,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:c1908f633817a6f66034a59d6e80f56b
+pass sha256:820d811ae003727ff5a66eeccd188952

@@ -1,0 +1,63 @@
+import gen "sngl:x/gen"
+import marks "sngl:internal/marks"
+
+// `kotlin:` imports a Kotlin file of the project's as a package declaring
+// what it declares, for a program built for a Kotlin target to call:
+//
+//     import store "kotlin:./android/keystore.kt"
+//
+// The path is the project's own file, relative to the import root, read
+// through the project: one outside it, or a symlink out of it, is refused.
+// Each declaration carries the file (`#[kt.source]`), so a build that
+// reaches one compiles the file in, and one that reaches none ships nothing.
+// What the package holds:
+//
+//   - **A struct per class or object**, named as Kotlin names it. An
+//     object's functions are its type's (`store.KeystoreStore.install(…)`),
+//     a class's constructor is `create`, and its functions are called on a
+//     value of it.
+//   - **A function per top-level function** of the file.
+//
+// A type is SNGL's where SNGL has one -- `String` is `string`, `Int` `int`,
+// `Long` `int64`, `Double` `float`, `List<T>` `list[T]`, a nullable `T?`
+// `option[T]`, `Context` `android.Context` -- or a class of the file.
+// What has no SNGL spelling yet -- a suspend function, a property, a type
+// the file does not declare -- is left out, and the import says so in a
+// warning, as it does of a default argument, which a call from SNGL always
+// passes.
+//
+// The file is compiled by the Kotlin compiler an android build fetches, the
+// native one where this machine has a build of it, against the Android
+// platform and the libraries the app is built with; what kotlinc declares
+// the file holds is read from the class files it writes.
+gen.scheme(name="kotlin", @generate(out, importPath) {
+    if importPath.startsWith("/") || importPath == ".." || importPath.startsWith("../") || importPath.contains("/../") {
+        error.raise("kotlin:" + importPath + " is outside the project: the file is read from the project's own files", "import")
+        return
+    }
+    var lines list[string] = []
+    for var line = gen.lines(importPath) {
+        lines.push(line)
+    }
+    var pkg = generate(lines.format("\n"), importPath)
+    for var n = pkg.notes {
+        out.note(n)
+    }
+    out.file(pkg.file).add(pkg.source)
+})
+
+// What an import resolves to.
+struct Package {
+    // The file to write: the Kotlin file's own name, as a .sngl file.
+    file   string
+    // Its source.
+    source string
+    // What the import says: what was left out, and why.
+    notes  list[string]
+}
+
+// The package for a Kotlin file's text, read from the file named from.
+// Answered by the android platform's Go, which compiles the file and reads
+// what it declares.
+#[marks.intrinsic("kotlin.generate", build)]
+func generate(text string, from string) Package

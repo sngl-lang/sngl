@@ -3846,13 +3846,14 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -3872,45 +3873,71 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var name__inst0 by remember { mutableStateOf("") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var value__inst0 by remember { mutableStateOf(name__inst0) }
-    var edited__inst0 by remember { mutableStateOf(false) }
-
-
-    fun __after_sngl_platform_android_commit__inst0() {
-        return
-    }
-
-
+class MainScreenState {
+    var name__inst0 by mutableStateOf("")
+    var visible__inst0 by mutableStateOf(true)
+    var value__inst0 by mutableStateOf(name__inst0)
+    var edited__inst0 by mutableStateOf(false)
     fun commit__inst0(v: String) {
         value__inst0 = v
         edited__inst0 = false
         __after_sngl_platform_android_commit__inst0()
     }
+    fun __after_sngl_platform_android_commit__inst0() {
+        return
+    }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
             Text(text = "user widget", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            SnglTextField(value = value__inst0, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
+            SnglTextField(value = state.value__inst0, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }).safeDrawingPadding(), onValueChange = { v ->
                 var t = v
-                value__inst0 = t
-                edited__inst0 = true
+                state.value__inst0 = t
+                state.edited__inst0 = true
             }, onCommit = {
-                if (edited__inst0) {
-                	commit__inst0(value__inst0)
+                if (state.edited__inst0) {
+                	state.commit__inst0(state.value__inst0)
                 }
             }, onSubmit = {})
         }
@@ -4120,6 +4147,6 @@ pass sha256:6c951b150c48697749096d02bd0e8cba
 -- run/go/gtk4 --
 pass sha256:87deaac98e7c4bff3158e198bec4f30b
 -- run/kotlin/android --
-pass sha256:f25807e89fbdceb12f481d2ea77c0ee9
+pass sha256:121862f9c4d3f5d9277e0b93566a6abe
 -- run/none/html --
 pass sha256:f95ff761fb4e1d1f9e40653370251cdc

@@ -3751,6 +3751,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3791,10 +3792,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         SnglTextField(value = state.name, placeholder = "Enter your name", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
@@ -4116,6 +4132,7 @@ class MainScreenTest {
     @Test fun testInputValueMutates() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.name == \"World\")", (c.name == "World"))
         composeTestRule.runOnUiThread {
@@ -4235,7 +4252,7 @@ pass sha256:82515dd34321d8cfd6d420229a58cb03
 -- run/go/gtk4 --
 pass sha256:9f9db831759cfe54da33e572c16e5853
 -- run/kotlin/android --
-pass sha256:63ad0a8b1a3e400b451c3c710d6bd610
+pass sha256:16951f3ae2d44214a2a4ece7066d65b2
 -- run/none/html --
 pass sha256:b36b6451ea44397be58d0e4655dd5493
 -- testrun/html/none/component_input.sngl/main/1 --

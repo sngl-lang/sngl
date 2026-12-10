@@ -4150,6 +4150,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4176,10 +4177,26 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var src by mutableStateOf(__snglPre(__pre, "src") { "https://example.com/a.png" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        SnglAssets.init(this.context)
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     SnglImage(modifier = Modifier.safeDrawingPadding(), fit = "contain", onLoad = {}, onError = {}) {
         SnglRemoteImage(url = state.src)
     }
@@ -4381,6 +4398,7 @@ class MainScreenTest {
     @Test fun testImageSrcMutates() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.src == \"https://example.com/a.png\")", (c.src == "https://example.com/a.png"))
         composeTestRule.runOnUiThread {
@@ -4462,7 +4480,7 @@ pass sha256:bd3413fa77bd9f2ae9743f8ff7a291b8
 -- run/go/gtk4 --
 pass sha256:65a338de2a6c3f7947b372f4a719c267
 -- run/kotlin/android --
-pass sha256:d05980b7a7e74d4a9a960e7bb72aa4e2
+pass sha256:88a82f42f43094fb0749767a8959884d
 -- run/none/html --
 pass sha256:fdb34d4b64732605ec0bab4c3bc16bcc
 -- testrun/html/none/component_image.sngl/main/1 --

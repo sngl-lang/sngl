@@ -726,13 +726,14 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -770,69 +771,89 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var n by remember { mutableStateOf(1) }
-    var user by remember { mutableStateOf(User(name = "ann")) }
-    var pet by remember { mutableStateOf(Pet(name = "rex", legs = 4)) }
-    var held by remember { mutableStateOf(Holder__Pet(item = pet.copy())) }
-    var cell by remember { mutableStateOf(Cell(value = 7, label = "seven")) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
+class MainScreenState {
+    var n by mutableStateOf(1)
+    var user by mutableStateOf(User(name = "ann"))
+    var pet by mutableStateOf(Pet(name = "rex", legs = 4))
+    var held by mutableStateOf(Holder__Pet(item = pet.copy()))
+    var cell by mutableStateOf(Cell(value = 7, label = "seven"))
+    var visible__inst0 by mutableStateOf(true)
     fun nameOf__User(v: User): String {
         if ((n < 0)) {
         	return ""
         }
         return v.name
     }
-
-
     fun nameOf__Pet(v: Pet): String {
         if ((n < 0)) {
         	return ""
         }
         return v.name
     }
-
-
     fun greetAll__User(v: User): String {
         if ((n < 0)) {
         	return ""
         }
         return ("hi " + v.name)
     }
-
-
     fun valueOf__int_Cell(u: Cell): Int {
         if ((n < 0)) {
         	return u.value
         }
         return u.value
     }
-
-
     fun Holder__Pet_label__Pet(this__l0: Holder__Pet): String {
         if ((n < 0)) {
         	return ""
         }
         return this__l0.item.name
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            Text(text = ((((((((nameOf__User(user) + " ") + nameOf__Pet(pet)) + " ") + greetAll__User(user)) + " ") + Holder__Pet_label__Pet(held)) + " ") + (valueOf__int_Cell(cell) + 1).toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ((((((((state.nameOf__User(state.user) + " ") + state.nameOf__Pet(state.pet)) + " ") + state.greetAll__User(state.user)) + " ") + state.Holder__Pet_label__Pet(state.held)) + " ") + (state.valueOf__int_Cell(state.cell) + 1).toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                user = User(name = nameOf__Pet(pet))
-                n = (n + 1)
+                state.user = User(name = state.nameOf__Pet(state.pet))
+                state.n = (state.n + 1)
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "go", modifier = Modifier)
             }
@@ -920,6 +941,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:c8ab525d907520f6f2f230a7b62147dd
 -- run/kotlin/android --
-pass sha256:42b5c6e373f9942ad7de503ca12e2370
+pass sha256:71fb419b5c0cf0ce63115561b5ab175f
 -- run/none/html --
 pass sha256:faccf5a4efde8dc0da0b54a345f47a89

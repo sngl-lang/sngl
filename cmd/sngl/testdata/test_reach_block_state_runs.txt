@@ -205,7 +205,7 @@ func testNested(t Test, c outer) {
     t.assert(c.b.tap != null && c.b.tap.text == "1")
 }
 -- testrun/android/kotlin/branch.sngl/branch/1 --
-sha256:bbc8a5d3e6e9d8b1228cf6d6defaa8dc
+sha256:44a6f77776e71118d1562b4164b6b5e6
 {
   "results": [
     {
@@ -215,7 +215,7 @@ sha256:bbc8a5d3e6e9d8b1228cf6d6defaa8dc
   ]
 }
 -- testrun/android/kotlin/once.sngl/outer/1 --
-sha256:30c028e062424636048171851e1dd383
+sha256:71b78ec143681df621334405ee375e80
 {
   "results": [
     {
@@ -225,7 +225,7 @@ sha256:30c028e062424636048171851e1dd383
   ]
 }
 -- testrun/android/kotlin/panel.sngl/panel/1 --
-sha256:e115355252b8e28164a96b29aa4d6c3c
+sha256:9ed41ea94f041a7122ce111e913dc732
 {
   "results": [
     {
@@ -235,7 +235,7 @@ sha256:e115355252b8e28164a96b29aa4d6c3c
   ]
 }
 -- testrun/android/kotlin/rows.sngl/rows/1 --
-sha256:9fd9c9d06be739bce3f753982e0c44d5
+sha256:2ef1dc7a04210e65ced3eb3bb552196e
 {
   "results": [
     {

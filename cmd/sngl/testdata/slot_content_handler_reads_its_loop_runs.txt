@@ -80,7 +80,7 @@ app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:878eadd18363e9a312c7ca0b29def02c
+sha256:4646c603c42558e4ded97b7569cafa19
 {
   "results": [
     {

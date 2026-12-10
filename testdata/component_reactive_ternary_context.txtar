@@ -3683,6 +3683,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3717,10 +3718,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var dark by mutableStateOf(__snglPre(__pre, "dark") { false })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Button(onClick = {
             state.dark = !state.dark
@@ -3903,6 +3919,7 @@ class MainScreenTest {
     @Test fun testThemeToggles() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.dark == false)", (c.dark == false))
         composeTestRule.runOnUiThread {
@@ -3991,7 +4008,7 @@ pass sha256:2553b2625d35d774ea40080c5d59c47b
 -- run/go/gtk4 --
 pass sha256:2545789c27dc4de571e3c2a29503bd0f
 -- run/kotlin/android --
-pass sha256:7dc0890c7e01305795ce02342c42e04f
+pass sha256:53aca2b7227bae097e59461434c61358
 -- run/none/html --
 pass sha256:9ba2e4ef2e1721b4793b6cb9c877e04e
 -- testrun/html/none/component_reactive_ternary_context.sngl/main/1 --

@@ -5469,6 +5469,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -5553,6 +5554,22 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val screens__current: _page__value get() = _page__valueOf(if (::screens__nav.isInitialized) screens__nav.currentBackStackEntry else null) ?: _page__value(href = "/", title = "t")
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
@@ -5560,7 +5577,6 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     val screens__entry by screens__nav.currentBackStackEntryAsState()
     val screens__current = _page__valueOf(screens__entry) ?: _page__value(href = "/", title = "t")
     state.screens__nav = screens__nav
-
 
     NavHost(navController = screens__nav, startDestination = _page__valueRoute0(), modifier = Modifier.testTag("screens"), enterTransition = { fadeIn(tween(120)) }, exitTransition = { fadeOut(tween(120)) }) {
         composable<_page__valueRoute0> {
@@ -6007,6 +6023,7 @@ class MainScreenTest {
     @Test fun testEachStripSelectsItsOwn() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("sides")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("sides"))) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("sides")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((1).toString())) }; composeTestRule.waitForIdle()
@@ -7060,6 +7077,6 @@ pass sha256:21dd362a1666d84baa66d4b902bb0eef
 -- run/go/gtk4 --
 pass sha256:2e2c7a3ccd6e4321344ebe6b70de649b
 -- run/kotlin/android --
-pass sha256:0e548037b991a2f000be7a82b4e97ead
+pass sha256:e26560ff4af2caefdd715922a2504dee
 -- run/none/html --
 pass sha256:8a02b52447e4a6e51c1a06402d5fe2a6

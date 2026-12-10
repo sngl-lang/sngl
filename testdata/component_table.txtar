@@ -6252,6 +6252,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.mutableStateListOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -6522,10 +6523,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val people = if ("people" in __pre) (__pre["people"] as List<List<String>>).toMutableStateList() else mutableStateListOf(listOf("Ada", "Engineer"), listOf("Grace", "Admiral"))
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     SnglList(modifier = modifierOf(withoutPadding(Style(flex = 1.0)), state.__ctx_flexShare).safeDrawingPadding(), gap = Dp(0.0f), paddingLeft = Dp(0.0f), paddingTop = Dp(0.0f), paddingRight = Dp(0.0f), paddingBottom = Dp(0.0f), onReachEnd = {}) {
         item {
             SnglListRow {
@@ -6945,6 +6961,7 @@ class MainScreenTest {
     @Test fun testTableSelectedMutates() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.idx == 0)", (c.idx == 0))
         composeTestRule.runOnUiThread {
@@ -7499,7 +7516,7 @@ pass sha256:12a561d99d41bdcb39b5eedf999ab385
 -- run/go/gtk4 --
 pass sha256:39b968b83af3aaf62579a74004cf1347
 -- run/kotlin/android --
-pass sha256:7a2d06b0e03c1ab1933c5f05a251a4ae
+pass sha256:f1e214ff94f7370855f63e699556f93e
 -- run/none/html --
 pass sha256:91fb99b614340df75546215324909dbe
 -- testrun/html/none/component_table.sngl/main/1 --

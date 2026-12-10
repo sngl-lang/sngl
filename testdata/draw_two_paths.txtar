@@ -4634,13 +4634,14 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.Modifier
@@ -4782,19 +4783,50 @@ enum class SnglLineJoin(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
+class MainScreenState {
+    var frame__inst0 by mutableStateOf(0)
+    var r__inst0 by mutableStateOf(4.0)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        SnglAssets.init(this.context)
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var frame__inst0 by remember { mutableStateOf(0) }
-    var r__inst0 by remember { mutableStateOf(4.0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         SnglAppBar(title = "Paths", canGoBack = true, upTag = "", onUp = {
@@ -4805,7 +4837,7 @@ fun MainScreen() {
                         scale(scale = minOf(size.width / 24f, size.height / 24f), pivot = Offset.Zero) {
                             var p: androidx.compose.ui.graphics.Path = Path()
                             var at = Point(x = 0.0, y = 0.0)
-                            for (c in listOf(_step__record(x = 4.0, y = 4.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = 20.0, y = 20.0, cx1 = 20.0, cy1 = 4.0, cx2 = 0.0, cy2 = 0.0, r = frame__inst0.toDouble()))) {
+                            for (c in listOf(_step__record(x = 4.0, y = 4.0, cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = 20.0, y = 20.0, cx1 = 20.0, cy1 = 4.0, cx2 = 0.0, cy2 = 0.0, r = state.frame__inst0.toDouble()))) {
                                 if ((c.op == SnglPathOp.MOVETO)) {
                                     p.moveTo(c.x.toFloat(), c.y.toFloat())
                                     at = Point(x = c.x, y = c.y)
@@ -4875,7 +4907,7 @@ fun MainScreen() {
                     scale(scale = minOf(size.width / 64f, size.height / 32f), pivot = Offset.Zero) {
                         var p: androidx.compose.ui.graphics.Path = Path()
                         var at = Point(x = 0.0, y = 0.0)
-                        for (c in listOf(_step__record(x = ((2.0 * r__inst0) / 2.0), y = ((6.0 * r__inst0) / 2.0), cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = ((14.0 * r__inst0) / 2.0), y = ((14.0 * r__inst0) / 2.0), cx1 = ((14.0 * r__inst0) / 2.0), cy1 = ((6.0 * r__inst0) / 2.0), cx2 = 0.0, cy2 = 0.0, r = r__inst0))) {
+                        for (c in listOf(_step__record(x = ((2.0 * state.r__inst0) / 2.0), y = ((6.0 * state.r__inst0) / 2.0), cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.ARCTO, x = ((14.0 * state.r__inst0) / 2.0), y = ((14.0 * state.r__inst0) / 2.0), cx1 = ((14.0 * state.r__inst0) / 2.0), cy1 = ((6.0 * state.r__inst0) / 2.0), cx2 = 0.0, cy2 = 0.0, r = state.r__inst0))) {
                             if ((c.op == SnglPathOp.MOVETO)) {
                                 p.moveTo(c.x.toFloat(), c.y.toFloat())
                                 at = Point(x = c.x, y = c.y)
@@ -4905,7 +4937,7 @@ fun MainScreen() {
                         drawPath(path = p, color = androidx.compose.ui.graphics.Color(red = 153, green = 51, blue = 102, alpha = 255), style = Stroke(width = 2.0.toFloat(), cap = strokeCap(SnglLineCap.ROUND), join = strokeJoin(SnglLineJoin.MITER)))
                         var p__l0: androidx.compose.ui.graphics.Path = Path()
                         var at__l0 = Point(x = 0.0, y = 0.0)
-                        for (c in listOf(_step__record(x = ((2.0 * r__inst0) / 2.0), y = ((14.0 * r__inst0) / 2.0), cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.LINETO, x = ((8.0 * r__inst0) / 2.0), y = ((14.0 * r__inst0) / 2.0), cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0))) {
+                        for (c in listOf(_step__record(x = ((2.0 * state.r__inst0) / 2.0), y = ((14.0 * state.r__inst0) / 2.0), cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0), _step__record(op = SnglPathOp.LINETO, x = ((8.0 * state.r__inst0) / 2.0), y = ((14.0 * state.r__inst0) / 2.0), cx1 = 0.0, cy1 = 0.0, cx2 = 0.0, cy2 = 0.0, r = 0.0))) {
                             if ((c.op == SnglPathOp.MOVETO)) {
                                 p__l0.moveTo(c.x.toFloat(), c.y.toFloat())
                                 at__l0 = Point(x = c.x, y = c.y)
@@ -4968,12 +5000,12 @@ fun MainScreen() {
                     }
                 }
                 Button(onClick = {
-                    r__inst0 = (r__inst0 + 1.0)
+                    state.r__inst0 = (state.r__inst0 + 1.0)
                 }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "grow", modifier = Modifier)
                 }
                 Button(onClick = {
-                    frame__inst0 = (frame__inst0 + 1)
+                    state.frame__inst0 = (state.frame__inst0 + 1)
                 }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "tick", modifier = Modifier)
                 }
@@ -5698,6 +5730,6 @@ pass sha256:5f46ca38235f5843a6c4c2d0de182f91
 -- run/go/gtk4 --
 pass sha256:2c623726d8411c3f8a334bbdde2a794d
 -- run/kotlin/android --
-pass sha256:263cbf624604d3ddd6232fa033ae647a
+pass sha256:4d96497615ea7a8c50f47b7334328bd6
 -- run/none/html --
 pass sha256:d71ebd423dc49d01d774ff17f2306b5e

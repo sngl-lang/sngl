@@ -50,7 +50,7 @@ func testDoubles(t test.Test, c main) {
     t.assert(c.c != null && c.c.doubled().length() == 2)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:ea262036417636eb776718df45b4dae4
+sha256:c2e4ff7d0f1a2f415271c42d2de3ecf5
 {
   "results": [
     {

@@ -20,22 +20,6 @@ type scaffoldData struct {
 	// declaration in AndroidManifest.xml with one entry per element.
 	// Used by batch snapshot to declare N activities in a single APK.
 	Activities []ManifestActivity
-	// HasI18n is true when the source package uses i18n intrinsics. When set,
-	// MainActivity.kt emits I18n.init(this) in onCreate so the runtime
-	// is initialized before Compose content is set.
-	HasI18n bool
-	// HasAssets is true when the program reads pictures out of the app's
-	// assets, and MainActivity hands SnglAssets the context to read them with.
-	HasAssets bool
-	// HasSettings is true when the program keeps settings, and MainActivity
-	// opens SnglSettings: a test, on an activity of its own, never does.
-	HasSettings bool
-	// HasSecret is true when the program keeps a secret, and MainActivity
-	// opens SnglSecret on the AndroidKeyStore: a test never does.
-	HasSecret bool
-	// HasSQL is true when the program runs a sngl:sql statement, and
-	// MainActivity hands SnglSql the context its databases live under.
-	HasSQL bool
 	// Permissions are what the manifest asks for: what the program reaches
 	// asks (permissions), and INTERNET for the on-device test agent.
 	Permissions []string
@@ -89,9 +73,6 @@ type ManifestActivity struct {
 func newScaffoldData(cfg Config) scaffoldData {
 	combo := cfg.combo()
 	return scaffoldData{
-		HasSettings:      cfg.settings,
-		HasSecret:        cfg.secret,
-		HasSQL:           cfg.sql,
 		Package:          cfg.Package,
 		AppName:          appLabel(cfg),
 		HasIcon:          cfg.Icon != "",
@@ -119,15 +100,11 @@ func newScaffoldData(cfg Config) scaffoldData {
 }
 
 // scaffoldFiles generates all scaffold files for a full Gradle project.
-// hasI18n causes MainActivity to emit I18n.init(this).
-// hasAssets causes it to emit SnglAssets.init(this).
 // perms are the permissions the manifest asks for.
 // bootstrap causes MainActivity to call TestAgentBootstrap.start(this);
 // set under testMode=agent && testRunner=device.
-func scaffoldFiles(cfg Config, hasI18n, hasAssets bool, perms []string, bootstrap bool, testAgentInclude string, testMode bool) []*codegen.OutputFile {
+func scaffoldFiles(cfg Config, perms []string, bootstrap bool, testAgentInclude string, testMode bool) []*codegen.OutputFile {
 	data := newScaffoldData(cfg)
-	data.HasI18n = hasI18n
-	data.HasAssets = hasAssets
 	data.Permissions = perms
 	if bootstrap {
 		// The on-device test agent listens on a loopback ServerSocket the
@@ -149,8 +126,8 @@ func scaffoldFiles(cfg Config, hasI18n, hasAssets bool, perms []string, bootstra
 	// - gradle/* → root (strip gradle/ prefix for build files)
 	for _, f := range files {
 		switch {
-		case f.Name == "MainActivity.kt":
-			f.Name = "app/src/main/java/" + pkgPath + "/MainActivity.kt"
+		case f.Name == "MainActivity.kt" || f.Name == "SnglApplication.kt":
+			f.Name = "app/src/main/java/" + pkgPath + "/" + f.Name
 		case f.Name == "Theme.kt":
 			f.Name = "app/src/main/java/" + pkgPath + "/ui/theme/Theme.kt"
 		case f.Name == "AndroidManifest.xml":
@@ -177,16 +154,12 @@ func scaffoldFiles(cfg Config, hasI18n, hasAssets bool, perms []string, bootstra
 
 // directBuildFiles returns the minimal files for a gradle-free build.
 // The same files as scaffoldFiles, with Gradle=false so the Gradle files are left out.
-// hasI18n causes MainActivity to emit I18n.init(this).
-// hasAssets causes it to emit SnglAssets.init(this).
 // perms are the permissions the manifest asks for.
 // bootstrap causes MainActivity to call TestAgentBootstrap.start(this);
 // set under testMode=agent && testRunner=device.
-func directBuildFiles(cfg Config, hasI18n, hasAssets bool, perms []string, bootstrap bool) []*codegen.OutputFile {
+func directBuildFiles(cfg Config, perms []string, bootstrap bool) []*codegen.OutputFile {
 	data := newScaffoldData(cfg)
 	data.Gradle = false
-	data.HasI18n = hasI18n
-	data.HasAssets = hasAssets
 	data.Permissions = perms
 	if bootstrap {
 		// The on-device test agent listens on a loopback ServerSocket the

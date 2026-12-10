@@ -596,6 +596,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -827,10 +828,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var open by mutableStateOf(__snglPre(__pre, "open") { false })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     SnglDrawer(open = state.open, side = "right", size = "medium", modifier = styleModifier(Style(), true).safeDrawingPadding(), onClose = {}) {
         Text(text = "drawer content", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
     }
@@ -983,6 +999,7 @@ class MainScreenTest {
     @Test fun testDrawerOpenToggles() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.open == false)", (c.open == false))
         composeTestRule.runOnUiThread {
@@ -1048,7 +1065,7 @@ pass sha256:17a3b627c29a5c1468a5835fad048c1b
 -- run/go/fyne --
 pass sha256:b7d983f9d3d6e98717588fd629552720
 -- run/kotlin/android --
-pass sha256:081b95d857d80ce3a6daad8de5439116
+pass sha256:7be76f1a95d088d27c8ee332b9ece0ad
 -- run/none/html --
 pass sha256:9405c3a9ae0f67e51991543697312c21
 -- testrun/html/none/component_drawer.sngl/main/1 --

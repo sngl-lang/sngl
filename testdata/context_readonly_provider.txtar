@@ -196,6 +196,8 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import us.duckfam.git.jonathan.sngl.i18n.I18n
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -207,7 +209,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
-import us.duckfam.git.jonathan.sngl.i18n.I18n
 
 class Test {
     override fun equals(other: Any?) = other is Test
@@ -230,10 +231,26 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var heard__inst0 by mutableStateOf(__snglPre(__pre, "heard__inst0") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        I18n.init(this.context)
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Button(onClick = {
             state.heard__inst0 = pick(state.mode)
@@ -656,7 +673,7 @@ object I18n {
     }
 
     /**
-     * Called from generated Application.onCreate to load assets/i18n.manifest.json.
+     * Called from SnglProcess.start, when the process starts, to load assets/i18n.manifest.json.
      * Replaces any previously created translator with one backed by the manifest.
      */
     @JvmStatic
@@ -760,6 +777,7 @@ class MainScreenTest {
     @Test fun testTheProviderFollowsItsState() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("said")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.heard__inst0 == \"quiet\")", (c.heard__inst0 == "quiet"))
@@ -1364,6 +1382,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:33e01a81ba71406f494b2d4236d51929
 -- run/kotlin/android --
-pass sha256:00783dda2169dcd37ac1bd26527018ac
+pass sha256:1700d2989e1d8b6a403f672a49a93a1f
 -- run/none/html --
 pass sha256:299e783a6ed4cdaf184a66869efa4374

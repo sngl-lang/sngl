@@ -35,7 +35,7 @@ ui.app {
     retry
 }
 -- testrun/android/kotlin/app.sngl/retry/1 --
-sha256:aaebc5bfc0b27984e8465a674413423f
+sha256:9bada5f9e8585512cfb14afcbc5e09ae
 {
   "results": [
     {

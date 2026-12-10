@@ -3780,6 +3780,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -3813,10 +3814,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var seen by mutableStateOf(__snglPre(__pre, "seen") { "none" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         SnglSlider(value = state.level, min = 0.0, max = 2.0, step = 0.0, label = "Level", enabled = true, modifier = Modifier.testTag("s"), onCommit = { v ->
             state.level = v
@@ -4055,6 +4071,7 @@ class MainScreenTest {
     @Test fun testProgramMovesTheThumb() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.level == 0.25)", (c.level == 0.25))
         composeTestRule.runOnUiThread {
@@ -4068,6 +4085,7 @@ class MainScreenTest {
     @Test fun testCommitCarriesTheValue() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.SetProgress) and (androidx.compose.ui.test.hasTestTag("s") or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("s")))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it((0.75).toFloat()) }; composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.seen == \"picked 0.75\")", (c.seen == "picked 0.75"))
@@ -4185,7 +4203,7 @@ pass sha256:be52bf6f2ec172dddeed7431bd87e3bd
 -- run/go/gtk4 --
 pass sha256:d3b329dd01ea0ff8d874551b47fb7c84
 -- run/kotlin/android --
-pass sha256:e09d56d87994273e4a43a6830cbbe1e4
+pass sha256:46411f5b01d704ed9c708dbaaea4436e
 -- run/none/html --
 pass sha256:21395b9ed04333a08fc222fe763c9853
 -- testrun/html/none/component_slider.sngl/main/1 --

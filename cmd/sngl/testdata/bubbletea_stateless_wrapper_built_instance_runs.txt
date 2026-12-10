@@ -77,7 +77,7 @@ func testAskedAgainWhenShownAgain(t test.Test, c lengths) {
     t.assert(c.a == 5)
 }
 -- testrun/android/kotlin/app.sngl/lengths/1 --
-sha256:933c8f441ff2eeb7149d7b921ae35fd6
+sha256:9aa99c26585fa42a67ddb767e021fe53
 {
   "results": [
     {

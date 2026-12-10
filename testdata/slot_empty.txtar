@@ -1325,14 +1325,15 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -1356,58 +1357,88 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    val xs__inst0 = mutableStateListOf(1)
+    var shown__inst0 by mutableStateOf(false)
+    var visible__inst0 by mutableStateOf(true)
+    var started__inst0 by mutableStateOf(true)
+    var started__inst1 by mutableStateOf(false)
+    var started__inst2 by mutableStateOf(!shown__inst0)
+    var started__inst3 by mutableStateOf(!(__identified0(xs__inst0).size == 0))
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    val xs__inst0 = remember { mutableStateListOf(1) }
-    var shown__inst0 by remember { mutableStateOf(false) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var started__inst0 by remember { mutableStateOf(true) }
-    var started__inst1 by remember { mutableStateOf(false) }
-    var started__inst2 by remember { mutableStateOf(!shown__inst0) }
-    var started__inst3 by remember { mutableStateOf(!(__identified0(xs__inst0).size == 0)) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
             Text(text = "empty", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = (if (started__inst0) "started empty" else "started with content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (if (state.started__inst0) "started empty" else "started with content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Text(text = "nothing", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Text(text = "has content", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = (if (started__inst1) "started empty" else "started with content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (if (state.started__inst1) "started empty" else "started with content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
                 Text(text = "a", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             }
-            Text(text = (if (!shown__inst0) "empty" else "has content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = (if (started__inst2) "started empty" else "started with content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            if (!shown__inst0) {
+            Text(text = (if (!state.shown__inst0) "empty" else "has content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (if (state.started__inst2) "started empty" else "started with content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            if (!state.shown__inst0) {
                 Text(text = "nothing", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             } else {
                 Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-                    if (shown__inst0) {
+                    if (state.shown__inst0) {
                         Text(text = "shown", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     }
                 }
             }
-            Text(text = (if (!(__identified0(xs__inst0).size == 0)) "empty" else "has content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = (if (started__inst3) "started empty" else "started with content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            if (!(__identified0(xs__inst0).size == 0)) {
+            Text(text = (if (!(__identified0(state.xs__inst0).size == 0)) "empty" else "has content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (if (state.started__inst3) "started empty" else "started with content"), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            if (!(__identified0(state.xs__inst0).size == 0)) {
                 Text(text = "nothing", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             } else {
                 Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-                    if ((__identified0(xs__inst0).size == 0)) {
+                    if ((__identified0(state.xs__inst0).size == 0)) {
                         Text(text = "no items", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
                     }
                 }
             }
             Button(onClick = {
-                shown__inst0 = true
+                state.shown__inst0 = true
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "show", modifier = Modifier)
             }
@@ -1946,6 +1977,6 @@ pass sha256:3671366d9b98706fcfe7e2f178ea62aa
 -- run/go/fyne --
 pass sha256:94e2dc62b5794397daf83545aedc955d
 -- run/kotlin/android --
-pass sha256:6a2744d6f212d4b76580255f0c0947b9
+pass sha256:ff99aa00fffb56c243f7242c1e2918c8
 -- run/none/html --
 pass sha256:1356d6695acda94df180df390835a00f

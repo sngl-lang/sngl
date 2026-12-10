@@ -4484,6 +4484,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -4521,10 +4522,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var outer by mutableStateOf(__snglPre(__pre, "outer") { "outer" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
         Text(text = state.outer, modifier = Modifier.testTag("failed"), style = LocalTextStyle.current.merge(TextStyle.Default))
         if (state.on) {
@@ -4727,6 +4743,7 @@ class MainScreenTest {
     @Test fun testThePageKeepsItsNode() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.outer == \"outer\")", (c.outer == "outer"))
         composeTestRule.runOnUiThread {
@@ -5016,6 +5033,6 @@ pass sha256:dd4f06caf9fd38bd939f9b77c385074b
 -- run/go/gtk4 --
 pass sha256:e4421c65bc4ba25f63be65af9e03b307
 -- run/kotlin/android --
-pass sha256:f379e6932f425b78abfb2c21d758c138
+pass sha256:a84675d885ead3252fb9d5ad22a75425
 -- run/none/html --
 pass sha256:2898b776c96e9d2572386d5655a923a3
