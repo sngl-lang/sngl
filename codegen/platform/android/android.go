@@ -195,6 +195,9 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		return err
 	}
 	cfg.activityBase = src.activityBase
+	if req.Pkg.Reached.UnreadLibrary {
+		return ir.Decline("android", "android.library: the coordinate is not a constant the build can read where the node is written; write it out, or name a const that does")
+	}
 	for _, dep := range dependencies(req.Pkg) {
 		if !ir.IsMavenCoord(dep) {
 			return ir.Decline("android", "android.library(coord=%q): a coordinate is group:artifact:version", dep)

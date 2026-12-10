@@ -111,7 +111,7 @@ func Major(version string) string {
 // combo's own table already has at the same version (Overlay).
 func ResolveProject(c androidtc.Combo, coords []string) ([]androidtc.Lib, error) {
 	roots, bom := c.LibraryRoots()
-	all, err := Resolve(append(roots, coords...), bom)
+	all, err := resolve(append(roots, coords...), bom, true)
 	if err != nil {
 		return nil, err
 	}
@@ -147,6 +147,14 @@ type req struct {
 // Resolve is the closure of roots, each group:module[:version], with bom
 // versioning the ones that name none.
 func Resolve(roots []string, bom string) ([]androidtc.Lib, error) {
+	return resolve(roots, bom, false)
+}
+
+// resolve is Resolve, and with withinMajor refuses a module asked for across
+// a major version by any two of the graph, naming both versions: the rule
+// Overlay holds a project's libraries to against the toolchain's, held
+// between themselves.
+func resolve(roots []string, bom string, withinMajor bool) ([]androidtc.Lib, error) {
 	bomVersions := map[coord]string{}
 	if bom != "" {
 		g, m, v := split3(bom)
@@ -211,7 +219,7 @@ func Resolve(roots []string, bom string) ([]androidtc.Lib, error) {
 		for c := range seen {
 			best := selected[c]
 			for _, v := range asked[c] {
-				if best == "" || compareVersions(v, best) > 0 {
+				if best == "" || CompareVersions(v, best) > 0 {
 					best = v
 				}
 			}
@@ -221,6 +229,11 @@ func Resolve(roots []string, bom string) ([]androidtc.Lib, error) {
 			}
 		}
 		if !changed {
+			if withinMajor {
+				if err := sameMajors(seen, asked, selected); err != nil {
+					return nil, err
+				}
+			}
 			var libs []androidtc.Lib
 			for c := range seen {
 				m, err := fetchMeta(c.group, c.module, selected[c])
@@ -244,6 +257,28 @@ func Resolve(roots []string, bom string) ([]androidtc.Lib, error) {
 			return libs, nil
 		}
 	}
+}
+
+// sameMajors is an error naming the first module, by coordinate, that was
+// asked for at a major version other than the one selected.
+func sameMajors(seen map[coord]bool, asked map[coord][]string, selected map[coord]string) error {
+	var cs []coord
+	for c := range seen {
+		cs = append(cs, c)
+	}
+	sort.Slice(cs, func(i, j int) bool { return cs[i].String() < cs[j].String() })
+	for _, c := range cs {
+		sel := selected[c]
+		if standIn(sel) {
+			continue
+		}
+		for _, v := range asked[c] {
+			if v != "" && Major(v) != Major(sel) {
+				return fmt.Errorf("%s is asked for at %s and at %s: a different major version", c, v, sel)
+			}
+		}
+	}
+	return nil
 }
 
 var metaCache = map[string]*meta{}
@@ -542,7 +577,9 @@ func get(path string) ([]byte, string, error) {
 // compareVersions orders two Maven versions the way Gradle does for the
 // versions these libraries publish: numerically by part, and a release after
 // its alphas, betas and release candidates.
-func compareVersions(a, b string) int {
+// CompareVersions orders two versions as Gradle does: negative where a is
+// the lower.
+func CompareVersions(a, b string) int {
 	pa, pb := versionParts(a), versionParts(b)
 	for i := 0; i < max(len(pa), len(pb)); i++ {
 		var x, y string

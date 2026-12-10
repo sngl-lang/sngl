@@ -62,5 +62,8 @@ func ProjectLibraries(pkg *ir.Package, opts *ir.StructLit) (coords []string, com
 	if err := codegen.ApplyOptions(&cfg, opts); err != nil {
 		return nil, androidtc.Combo{}, fmt.Errorf("android: %w", err)
 	}
+	if pkg.Reached.UnreadLibrary {
+		return nil, androidtc.Combo{}, fmt.Errorf("android: android.library: the coordinate is not a constant the build can read where the node is written; write it out, or name a const that does")
+	}
 	return dependencies(pkg), cfg.withDefaults().combo(), nil
 }

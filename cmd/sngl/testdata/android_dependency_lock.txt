@@ -11,7 +11,7 @@ stderr 'android-libs.lock does not pin g:a:1.0 for the stable toolchain; run sng
 cp pinned.lock android-libs.lock
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=locked app.sngl
 grep '"module": "a"' locked/sngl-libs.json
-grep '"sha256": "aa"' locked/sngl-libs.json
+grep '"sha256": "2d6167b3' locked/sngl-libs.json
 
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=gradle app.sngl
 grep 'implementation\("g:a:1.0"\)' gradle/app/build.gradle.kts
@@ -23,6 +23,11 @@ stderr 'android-libs.lock pins g:gone:2.0 for the stable toolchain, which the pr
 
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=plain plain.sngl
 ! exists plain/sngl-libs.json
+
+# A lock is a file of the repository's, and names only what a resolve writes.
+cp foreign.lock android-libs.lock
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=foreign app.sngl
+stderr 'android-libs.lock: g:a:1.0: https://example.test/a-1.0.aar is not from a repository'
 
 -- app.sngl --
 import android "sngl:platform/android"
@@ -45,7 +50,19 @@ ui.app {
     "stable": {
       "roots": ["g:a:1.0"],
       "libs": [
-        {"group": "g", "module": "a", "version": "1.0", "file": "a-1.0.aar", "url": "https://example.test/a-1.0.aar", "sha256": "aa"}
+        {"group": "g", "module": "a", "version": "1.0", "file": "a-1.0.aar", "url": "https://repo1.maven.org/maven2/g/a/1.0/a-1.0.aar", "sha256": "2d6167b33bf6a064c37501501543702349e850ac62c732d1efa4e71063675456"}
+      ]
+    }
+  }
+}
+-- foreign.lock --
+{
+  "version": 1,
+  "combos": {
+    "stable": {
+      "roots": ["g:a:1.0"],
+      "libs": [
+        {"group": "g", "module": "a", "version": "1.0", "file": "a-1.0.aar", "url": "https://example.test/a-1.0.aar", "sha256": "2d6167b33bf6a064c37501501543702349e850ac62c732d1efa4e71063675456"}
       ]
     }
   }

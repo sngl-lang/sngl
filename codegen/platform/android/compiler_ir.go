@@ -616,6 +616,15 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	for _, fn := range stateFuncs {
 		stateMembers[fn] = true
 	}
+	// The activity reaches the process's state and nothing else, so a func
+	// a host method runs that is a composable's own -- its component is
+	// under an `if` or a `for` -- would be written and never called.
+	composedFuncs := componentOwnedFuncs(ctx)
+	for _, fn := range ctx.AllFuncs() {
+		if fn.KtOverride != "" && composedFuncs[fn] && !stateMembers[fn] && !fn.IsTest {
+			ctx.Fail(ir.Decline("android", "#[kt.override(%q)] on %s: its component is rendered conditionally or repeated, and the host reaches only a component that is always there; render it unconditionally and decide inside it", fn.KtOverride, fn.Name))
+		}
+	}
 
 	var testRewrites map[string]string
 	{

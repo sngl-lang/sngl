@@ -1,6 +1,10 @@
 package ir
 
-import "slices"
+import (
+	"slices"
+
+	"duckfam.us/sngl/ast"
+)
 
 // ReachedMarks are the facts the declarations a program reaches carry for a
 // build to act on, read before anything folds or inlines: a component the
@@ -11,6 +15,10 @@ import "slices"
 type ReachedMarks struct {
 	// Dependencies are the #[android.dependency] coordinates.
 	Dependencies []string `json:",omitempty"`
+	// UnreadLibrary says a reached android.library node names its
+	// coordinate in a way nothing here reads -- a prop handed down, a call
+	// -- for the build to decline rather than leave the library out.
+	UnreadLibrary bool `json:",omitempty"`
 	// Services are the #[android.service] declarations.
 	Services []AndroidService `json:",omitempty"`
 }
@@ -64,6 +72,8 @@ func NoteReachedMarks(pkg *Package) {
 				// to decline naming it.
 				if coord, ok := constString(pkg, x.Prop(c.DependencyProp)); ok {
 					note(&DeclInfo{Dependencies: []string{coord}})
+				} else {
+					pkg.Reached.UnreadLibrary = true
 				}
 			}
 			if c := x.Component.In(pkg); c != nil && !seen[c] {
@@ -95,6 +105,14 @@ func constString(pkg *Package, e Expr) (string, bool) {
 		if v, ok := x.Sym.In(pkg).(*Var); ok && v.IsConst && v.Init != nil {
 			return constString(pkg, v.Init)
 		}
+	case *Binary:
+		// What an interpolation is, and a concatenation written out.
+		if x.Op != ast.BinAdd {
+			break
+		}
+		l, lok := constString(pkg, x.Left)
+		r, rok := constString(pkg, x.Right)
+		return l + r, lok && rok
 	}
 	return "", false
 }

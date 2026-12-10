@@ -229,3 +229,18 @@ func TestResolvePinsWhatModuleDoesNot(t *testing.T) {
 		t.Fatalf("a is pinned as %+v", libs)
 	}
 }
+
+// TestResolveWithinMajor refuses two libraries of a project that ask for
+// one module across a major version, naming both: neither is a root or the
+// toolchain's, so nothing else would say.
+func TestResolveWithinMajor(t *testing.T) {
+	repo(t, map[string][]string{"g:a:1.0": {"g:x:1.2"}, "g:b:1.0": {"g:x:2.0"}, "g:x:1.2": nil, "g:x:2.0": nil})
+	_, err := resolve([]string{"g:a:1.0", "g:b:1.0"}, "", true)
+	if err == nil || !strings.Contains(err.Error(), "g:x is asked for at 1.2 and at 2.0: a different major version") {
+		t.Fatalf("err = %v", err)
+	}
+	// The toolchain's own table is resolved as Gradle does.
+	if _, err := Resolve([]string{"g:a:1.0", "g:b:1.0"}, ""); err != nil {
+		t.Fatal(err)
+	}
+}
