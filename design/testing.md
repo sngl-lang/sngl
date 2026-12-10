@@ -152,6 +152,18 @@ on every target from its records. Run unrecorded in verify, every launch
 needed every toolchain and a display, so gtk4 failed in CI, where cage does
 not start, and a slow fyne run timed out there.
 
+**Nor does a check run a toolchain a record answers.** A `kotlin:` import
+compiles its file with kotlinc while the program checks, which no build or
+launch step wraps, so the archive holds a `testrun/kotlinc/<n>` record of
+each: a digest of the file and the Kotlin version, and the declarations
+kotlinc wrote (`android.KotlincRecords`, which both harnesses set). A plain
+run replays it and resolves no toolchain; `-update` compiles and records.
+Unrecorded, CI fetched the native kotlinc on every run, and on a runner
+whose CPU the native image refuses, failed (`testdata/kotlin_import.txtar`,
+`cmd/sngl/testdata/kotlin_import_store.txt`). The golden harness writes
+those records itself and keeps the rest of `testrun/`, which the component
+harness writes.
+
 **Nor does it compile what a record answers.** A script's `sngl build` and
 compiled `sngl run` are answered from a `testrun/build/…` or `testrun/run/…`
 record of the generated program and the arguments (`Records.AnswerTool`; a

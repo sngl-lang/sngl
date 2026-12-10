@@ -1,6 +1,7 @@
 package android
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
@@ -24,11 +25,8 @@ import (
 func init() {
 	buildhost.RegisterIntrinsic("kotlin.generate", kotlinGenerateIntrinsic)
 	gencache.RegisterSetting(kotlincSetting, func() string {
-		tools := "jvm"
-		if useNative() {
-			tools = "native"
-		}
-		return Config{}.withDefaults().combo().Kotlin + " " + tools
+		// What kotlinc declares is the same whichever build of it ran.
+		return Config{}.withDefaults().combo().Kotlin
 	})
 }
 
@@ -66,29 +64,71 @@ func kotlinGenerateIntrinsic(rec *buildhost.Recorder, call *ir.Call, args []any)
 	return pkg, nil
 }
 
+// ToolRecords answers a tool's run from a record of an earlier one whose
+// inputs, the files under dir and args, were these (testlaunch.Records).
+type ToolRecords interface {
+	AnswerTool(key, dir string, args []string, run func() (string, error)) (string, error)
+}
+
+// KotlincRecords, when set, answers the kotlinc a kotlin: import runs. A test
+// harness sets it: kotlinc is a toolchain like the ones a script's build
+// runs, so CI replays what a run on a host with it recorded rather than
+// fetching and running it.
+var KotlincRecords ToolRecords
+
 // compileKotlin compiles one Kotlin file, against the Android platform and
 // the Kotlin and Compose libraries the app builds with, and reads what it
 // declares.
 func compileKotlin(text, name string) ([]ktmeta.Decl, error) {
-	tc, err := resolveToolchain(Config{}.withDefaults().combo(), false)
-	if err != nil {
-		return nil, fmt.Errorf("resolving the Kotlin compiler: %w", err)
-	}
 	dir, err := os.MkdirTemp("", "sngl-kotlin-")
 	if err != nil {
 		return nil, err
 	}
 	defer os.RemoveAll(dir)
-	src := filepath.Join(dir, name)
+	srcDir := filepath.Join(dir, "src")
+	if err := os.Mkdir(srcDir, 0o755); err != nil {
+		return nil, err
+	}
+	src := filepath.Join(srcDir, name)
 	if err := os.WriteFile(src, []byte(text), 0o644); err != nil {
 		return nil, err
 	}
-	classes := filepath.Join(dir, "classes")
+	kotlin := Config{}.withDefaults().combo().Kotlin
+	run := func() (string, error) {
+		decls, err := runKotlinc(src, name, filepath.Join(dir, "classes"))
+		if err != nil {
+			return "", err
+		}
+		out, err := json.Marshal(decls)
+		return string(out), err
+	}
+	var out string
+	if KotlincRecords != nil {
+		out, err = KotlincRecords.AnswerTool("kotlinc", srcDir, []string{kotlin}, run)
+	} else {
+		out, err = run()
+	}
+	if err != nil {
+		return nil, err
+	}
+	var decls []ktmeta.Decl
+	if err := json.Unmarshal([]byte(out), &decls); err != nil {
+		return nil, fmt.Errorf("kotlinc's declarations: %w", err)
+	}
+	return decls, nil
+}
+
+// runKotlinc compiles src into classes and reads what it declares.
+func runKotlinc(src, name, classes string) ([]ktmeta.Decl, error) {
+	tc, err := resolveToolchain(Config{}.withDefaults().combo(), false)
+	if err != nil {
+		return nil, fmt.Errorf("resolving the Kotlin compiler: %w", err)
+	}
 	args := []string{"-cp", tc.classpath(), "-d", classes, "-no-reflect", "-no-stdlib"}
 	args = append(args, tc.kotlincFlags...)
 	args = append(args, src)
 	cmd := exec.Command(tc.Kotlinc, args...)
-	cmd.Dir = dir
+	cmd.Dir = filepath.Dir(src)
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return nil, fmt.Errorf("kotlinc: %w\n%s", err, strings.ReplaceAll(string(out), src, name))
 	}

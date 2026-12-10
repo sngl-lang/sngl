@@ -28,41 +28,41 @@ const (
 
 // Decl is one class file's public declaration.
 type Decl struct {
-	Kind   DeclKind
-	FQName string
+	Kind   DeclKind `json:",omitempty"`
+	FQName string   `json:",omitempty"`
 	// Supertypes are the declared ones, kotlin/Any left out.
-	Supertypes []Type
-	Ctors      []Func
-	Funcs      []Func
-	Props      []Prop
+	Supertypes []Type `json:",omitempty"`
+	Ctors      []Func `json:",omitempty"`
+	Funcs      []Func `json:",omitempty"`
+	Props      []Prop `json:",omitempty"`
 }
 
 // Func is a public function or constructor (whose Name is empty).
 type Func struct {
-	Name    string
-	Params  []Param
-	Result  Type
-	Suspend bool
+	Name    string  `json:",omitempty"`
+	Params  []Param `json:",omitempty"`
+	Result  Type    `json:",omitzero"`
+	Suspend bool    `json:",omitempty"`
 }
 
 // Param is a value parameter.
 type Param struct {
-	Name       string
-	Type       Type
-	HasDefault bool
+	Name       string `json:",omitempty"`
+	Type       Type   `json:",omitzero"`
+	HasDefault bool   `json:",omitempty"`
 }
 
 // Prop is a public property.
 type Prop struct {
-	Name string
-	Type Type
-	Var  bool
+	Name string `json:",omitempty"`
+	Type Type   `json:",omitzero"`
+	Var  bool   `json:",omitempty"`
 }
 
 // Type is a use of a class, with its arguments. A type parameter's use has
 // an empty Class.
 type Type struct {
-	Class    string
-	Nullable bool
-	Args     []Type
+	Class    string `json:",omitempty"`
+	Nullable bool   `json:",omitempty"`
+	Args     []Type `json:",omitempty"`
 }

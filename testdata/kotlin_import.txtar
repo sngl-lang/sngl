@@ -121,3 +121,13 @@ class Counter(val start: Int) {
 fun shout(s: String): String = s.uppercase()
 -- run/kotlin/android --
 pass sha256:13bc8dbecbebc502a79fa07abc29757f
+-- testrun/kotlinc/1 --
+sha256:ca79f87bc2e623af7a49b0c37ebddeb6
+{
+  "stdout": "[{\"FQName\":\"us/x/native/Counter\",\"Ctors\":[{\"Params\":[{\"Name\":\"start\",\"Type\":{\"Class\":\"kotlin/Int\"}}]}],\"Funcs\":[{\"Name\":\"next\",\"Result\":{\"Class\":\"kotlin/Int\"}}],\"Props\":[{\"Name\":\"start\",\"Type\":{\"Class\":\"kotlin/Int\"}}]},{\"Kind\":2,\"FQName\":\"us/x/native/Greeter\",\"Funcs\":[{\"Name\":\"greet\",\"Params\":[{\"Name\":\"name\",\"Type\":{\"Class\":\"kotlin/String\"}}],\"Result\":{\"Class\":\"kotlin/String\"}}]},{\"Kind\":3,\"FQName\":\"us/x/native/GreeterKt\",\"Funcs\":[{\"Name\":\"shout\",\"Params\":[{\"Name\":\"s\",\"Type\":{\"Class\":\"kotlin/String\"}}],\"Result\":{\"Class\":\"kotlin/String\"}}]}]"
+}
+-- testrun/kotlinc/2 --
+sha256:a67ec443bb21b82e84215b2a0c4f87dd
+{
+  "stdout": "[{\"Kind\":2,\"FQName\":\"us/x/native/Unused\",\"Funcs\":[{\"Name\":\"run\",\"Result\":{\"Class\":\"kotlin/Unit\"}}]}]"
+}

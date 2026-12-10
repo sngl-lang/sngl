@@ -38,7 +38,7 @@ func TestGoldenRewriteKeepsTheTestRunRecords(t *testing.T) {
 	}
 	writeGolden(t, path, arc,
 		map[string][]byte{"out/none/html/index.html": []byte("new\n")}, nil,
-		map[string]record{"run/none/html": {status: "pass", digest: "sha256:01"}})
+		map[string]record{"run/none/html": {status: "pass", digest: "sha256:01"}}, nil)
 	got, err := txtar.ParseFile(path)
 	if err != nil {
 		t.Fatal(err)
