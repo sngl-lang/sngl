@@ -3,10 +3,12 @@ package androidtc
 // Lib is one library a gradle-free build compiles and dexes against: an AAR
 // or a jar, where to download it, and its SHA-256.
 type Lib struct {
-	Group, Module, Version string
-	File                   string // file name, <module>-<version>.aar or .jar
-	URL                    string
-	SHA256                 string
+	Group   string `json:"group"`
+	Module  string `json:"module"`
+	Version string `json:"version"`
+	File    string `json:"file"` // file name, <module>-<version>.aar or .jar
+	URL     string `json:"url"`
+	SHA256  string `json:"sha256"`
 }
 
 // Libs is the resolved closure of the combo's LibraryRoots, which

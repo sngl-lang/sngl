@@ -1,8 +1,11 @@
 package android
 
 import (
+	"fmt"
 	"slices"
 
+	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/androidtc"
 	"duckfam.us/sngl/ir"
 )
 
@@ -46,4 +49,15 @@ func dependencies(pkg *ir.Package) []string {
 	})
 	slices.Sort(out)
 	return out
+}
+
+// ProjectLibraries are the Maven libraries a build of pkg, the lowered
+// package of a target whose options are opts, reaches beyond its toolchain's,
+// and the combo it builds with: what `sngl tool android-libs` resolves.
+func ProjectLibraries(pkg *ir.Package, opts *ir.StructLit) (coords []string, combo androidtc.Combo, err error) {
+	var cfg Config
+	if err := codegen.ApplyOptions(&cfg, opts); err != nil {
+		return nil, androidtc.Combo{}, fmt.Errorf("android: %w", err)
+	}
+	return dependencies(pkg), cfg.withDefaults().combo(), nil
 }

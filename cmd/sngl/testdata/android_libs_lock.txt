@@ -1,0 +1,14 @@
+# `sngl tool android-libs` pins the Maven libraries a program's android build
+# reaches. A program reaching none has nothing to pin: it says so and writes
+# no lock.
+
+sngl tool android-libs .
+stdout 'no android libraries beyond the toolchain''s'
+! exists android-libs.lock
+
+-- app.sngl --
+import ui "sngl:ui"
+
+ui.app {
+    ui.text(value="x")
+}

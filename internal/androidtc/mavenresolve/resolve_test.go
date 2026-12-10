@@ -100,6 +100,7 @@ func TestOverlay(t *testing.T) {
 		{name: "bumps within a major", base: []string{"g:x:1.2"}, all: []string{"g:x:1.4"}, want: "g:x:1.4"},
 		{name: "a toolchain library across majors", base: []string{"g:x:1.2"}, all: []string{"g:x:2.0"}, wantErr: []string{"g:x", "1.2", "2.0", "different major"}},
 		{name: "a root across majors", all: []string{"g:r:2.1"}, roots: []string{"g:r:1.0"}, wantErr: []string{"g:r", "1.0", "2.1", "different major"}},
+		{name: "guava's empty stand-in for a library it holds", base: []string{"com.google.guava:listenablefuture:1.0"}, all: []string{"com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava"}, want: "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava"},
 		{name: "a root raised within its major", all: []string{"g:r:1.3"}, roots: []string{"g:r:1.0"}, want: "g:r:1.3"},
 	}
 	for _, tt := range tests {
@@ -130,5 +131,70 @@ func TestOverlay(t *testing.T) {
 				t.Fatalf("got %q, want %q", versions(got), tt.want)
 			}
 		})
+	}
+}
+
+// TestGetRetriesWhenTold waits out a repository that says it is asked too
+// often, which Maven Central does partway through a closure.
+func TestGetRetriesWhenTold(t *testing.T) {
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if calls < 3 {
+			w.WriteHeader(http.StatusTooManyRequests)
+			return
+		}
+		w.Write([]byte("there"))
+	}))
+	defer srv.Close()
+	saved, savedWait := Repos, retryWait
+	Repos, retryWait = []string{srv.URL + "/"}, 0
+	defer func() { Repos, retryWait = saved, savedWait }()
+	data, _, err := get("g/a/1.0/a-1.0.pom")
+	if err != nil || string(data) != "there" || calls != 3 {
+		t.Fatalf("got %q, %v after %d requests", data, err, calls)
+	}
+}
+
+// TestGetKeepsWhatItFetched asks a repository for a file once where CacheDir
+// is set: a release never changes, and a closure cut short by a repository's
+// rate limit picks up where it stopped.
+func TestGetKeepsWhatItFetched(t *testing.T) {
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		w.Write([]byte("there"))
+	}))
+	defer srv.Close()
+	saved, savedDir := Repos, CacheDir
+	Repos, CacheDir = []string{srv.URL + "/"}, t.TempDir()
+	defer func() { Repos, CacheDir = saved, savedDir }()
+	for range 2 {
+		data, repo, err := get("g/a/1.0/a-1.0.pom")
+		if err != nil || string(data) != "there" || repo != srv.URL+"/" {
+			t.Fatalf("got %q from %q, %v", data, repo, err)
+		}
+	}
+	if calls != 1 {
+		t.Fatalf("%d requests for one file", calls)
+	}
+}
+
+// TestGetNamesItself sends a User-Agent of its own: Maven Central answers
+// Go's default one 429 however rarely it asks.
+func TestGetNamesItself(t *testing.T) {
+	agent := ""
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		agent = r.UserAgent()
+	}))
+	defer srv.Close()
+	saved, savedDir := Repos, CacheDir
+	Repos, CacheDir = []string{srv.URL + "/"}, ""
+	defer func() { Repos, CacheDir = saved, savedDir }()
+	if _, _, err := get("g/a/1.0/a-1.0.pom"); err != nil {
+		t.Fatal(err)
+	}
+	if agent != "sngl" {
+		t.Fatalf("User-Agent %q", agent)
 	}
 }

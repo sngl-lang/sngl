@@ -21,12 +21,30 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"duckfam.us/sngl/internal/androidtc"
 )
+
+// CacheDir is where a file fetched from a repository is kept, by the
+// repository's place in Repos and the file's path, and read from the next
+// time it is asked for: a release never changes. Empty keeps nothing.
+var CacheDir string
+
+// UserCacheDir is the CacheDir a command sets: one under the user's cache
+// directory, or "" where there is none.
+func UserCacheDir() string {
+	dir, err := os.UserCacheDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(dir, "sngl", "maven")
+}
 
 // Repos are the repositories a module is looked for in, in order.
 var Repos = []string{
@@ -63,13 +81,23 @@ func Overlay(base, all []androidtc.Lib, roots []string) ([]androidtc.Lib, error)
 		case !ok:
 			out = append(out, l)
 		case v != l.Version:
-			if Major(v) != Major(l.Version) {
+			if Major(v) != Major(l.Version) && !standIn(l.Version) {
 				return nil, fmt.Errorf("%s is %s in the toolchain and %s with the project's libraries: a different major version", c, v, l.Version)
 			}
 			out = append(out, l)
 		}
 	}
 	return out, nil
+}
+
+// standIn reports whether version is one a library publishes to take
+// another's place rather than to succeed it: guava's
+// listenablefuture:9999.0-empty-to-avoid-conflict-with-guava, an empty jar
+// numbered past every release so that a graph holding guava, which has the
+// class itself, resolves the standalone library to nothing. Its number is no
+// major version, and the move to it is the one its publisher means.
+func standIn(version string) bool {
+	return strings.Contains(version, "empty-to-avoid-conflict")
 }
 
 // Major is the part of a version before its first dot.
@@ -432,19 +460,58 @@ func repoOf(url string) string {
 
 var errNotFound = errors.New("not found")
 
+// retries is how often a request a repository refuses as one too many is
+// made again, and retryWait how long the first wait is; each later one is
+// twice the last.
+const retries = 5
+
+var retryWait = 2 * time.Second
+
 // get fetches path from the first repository that has it.
 func get(path string) ([]byte, string, error) {
-	for _, repo := range Repos {
-		resp, err := http.Get(repo + path)
-		if err != nil {
-			return nil, "", err
+	for i, repo := range Repos {
+		kept := ""
+		if CacheDir != "" {
+			kept = filepath.Join(CacheDir, strconv.Itoa(i), filepath.FromSlash(path))
+			if data, err := os.ReadFile(kept); err == nil {
+				return data, repo, nil
+			}
 		}
-		data, err := io.ReadAll(resp.Body)
-		resp.Body.Close()
-		if err != nil {
-			return nil, "", err
+		var (
+			resp *http.Response
+			data []byte
+			err  error
+		)
+		// Maven Central answers 429 partway through a closure; it means
+		// later, not no.
+		for try := 0; ; try++ {
+			req, rerr := http.NewRequest(http.MethodGet, repo+path, nil)
+			if rerr != nil {
+				return nil, "", rerr
+			}
+			// Maven Central answers Go's default User-Agent 429.
+			req.Header.Set("User-Agent", "sngl")
+			resp, err = http.DefaultClient.Do(req)
+			if err != nil {
+				return nil, "", err
+			}
+			data, err = io.ReadAll(resp.Body)
+			resp.Body.Close()
+			if err != nil {
+				return nil, "", err
+			}
+			if resp.StatusCode != http.StatusTooManyRequests || try == retries {
+				break
+			}
+			time.Sleep(retryWait << try)
 		}
 		if resp.StatusCode == http.StatusOK {
+			if kept != "" {
+				// Best effort: a file not kept is fetched again.
+				if os.MkdirAll(filepath.Dir(kept), 0o755) == nil {
+					_ = os.WriteFile(kept, data, 0o644)
+				}
+			}
 			return data, repo, nil
 		}
 		if resp.StatusCode != http.StatusNotFound {
