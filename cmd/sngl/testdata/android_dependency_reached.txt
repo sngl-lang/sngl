@@ -8,6 +8,15 @@ grep 'implementation\("androidx.browser:browser:1.8.0"\)' out/app/build.gradle.k
 ! grep 'androidx.work' out/app/build.gradle.kts
 grep -count=1 'coil-compose' out/app/build.gradle.kts
 
+# android.library is a node that only names one, where a program would rather
+# write the coordinate than mark a declaration with it: under a rendered
+# component it is reached, under an unrendered one it is not, and it writes
+# nothing into the screen.
+grep 'implementation\("androidx.media3:media3-exoplayer:1.5.1"\)' out/app/build.gradle.kts
+grep 'implementation\("androidx.media3:media3-session:1.5.1"\)' out/app/build.gradle.kts
+! grep 'media3-ui' out/app/build.gradle.kts
+! grep -i 'media3' out/app/src/main/java/test/sngl/app/MainScreen.kt
+
 -- app.sngl --
 import android "sngl:platform/android"
 import ui "sngl:ui"
@@ -23,9 +32,18 @@ component thumb ui.node {
     ui.text(value=label())
 }
 
+const session = "androidx.media3:media3-session:1.5.1"
+
 #[android.dependency("io.coil-kt.coil3:coil-compose:3.0.4")]
 component again ui.node {
+    android.library(coord="androidx.media3:media3-exoplayer:1.5.1")
+    android.library(coord=session)
     ui.text(value="again")
+}
+
+component never ui.node {
+    android.library(coord="androidx.media3:media3-ui:1.5.1")
+    ui.text(value="never")
 }
 
 ui.app {

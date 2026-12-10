@@ -544,6 +544,10 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 		// for now it is left alone. Only when lowering for a target: with none,
 		// every library component is still abstract.
 		switch {
+		case comp.DependencyProp != "":
+			// It only names a library, which the build has noted by now
+			// (ir.NoteReachedMarks): it renders nothing by declaration.
+			return nil, nil
 		case strictApplies:
 			// A platform package's own component reaches here only unmarked:
 			// isPrimitiveComponent returned above for every marked one. So it

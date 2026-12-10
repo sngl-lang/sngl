@@ -16,6 +16,24 @@ import ir "sngl:internal/ir"
 // `sngl tool android-libs` pinned the coordinates to.
 func dependency(coord string) ir.Macro
 
+// Says a component's instances each name a Maven library, in the prop named:
+// what `library` is declared with. The prop is a `const string`, so a build
+// reads the coordinate where the node is written.
+func dependencyFrom(prop string) ir.Macro
+
+// A node that only names a Maven library the app is built with, for where a
+// coordinate is better written than marked:
+//
+//     component player ui.node {
+//         android.library(coord="androidx.media3:media3-exoplayer:1.5.1")
+//         …
+//     }
+//
+// It is reached where the component around it is rendered, like
+// `#[dependency]` on that component, and shows nothing.
+#[dependencyFrom("coord")]
+const component library[F any](const coord string) F {}
+
 // An Android app: a root of a file that is artifact and host in one, showing
 // the program's one window.
 //

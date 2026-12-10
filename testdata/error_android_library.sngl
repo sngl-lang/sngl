@@ -1,0 +1,15 @@
+// `android.library` names a Maven library where it is written, by a
+// coordinate the build can read: a constant, all three parts of it.
+
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+component c ui.node {
+    var picked = "a:b:1"
+    android.library(coord=picked) // ERROR(check) "const"
+    ui.text(value="x")
+}
+
+ui.app {
+    c()
+}

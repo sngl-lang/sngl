@@ -36,6 +36,13 @@ func NoteReachedMarks(pkg *Package) {
 				return Walk(fn.Block, visit)
 			}
 		case *NodeInst:
+			if c := x.Component.In(pkg); c != nil && c.DependencyProp != "" {
+				// Kept as written where it is no coordinate, for the build
+				// to decline naming it.
+				if coord, ok := constString(pkg, x.Prop(c.DependencyProp)); ok {
+					note(&DeclInfo{Dependencies: []string{coord}})
+				}
+			}
 			if c := x.Component.In(pkg); c != nil && !seen[c] {
 				seen[c] = true
 				note(&c.DeclInfo)
@@ -51,4 +58,20 @@ func NoteReachedMarks(pkg *Package) {
 	for _, v := range pkg.Vars {
 		_ = Walk(v.Init, visit)
 	}
+}
+
+// constString is the string e is where it is a literal or a const one
+// stands behind.
+func constString(pkg *Package, e Expr) (string, bool) {
+	switch x := e.(type) {
+	case *Literal:
+		if x.Type != nil && x.Type.Kind == TypeString {
+			return x.Value, true
+		}
+	case *Ident:
+		if v, ok := x.Sym.In(pkg).(*Var); ok && v.IsConst && v.Init != nil {
+			return constString(pkg, v.Init)
+		}
+	}
+	return "", false
 }

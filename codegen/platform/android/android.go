@@ -195,6 +195,11 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		return err
 	}
 	cfg.activityBase = src.activityBase
+	for _, dep := range dependencies(req.Pkg) {
+		if !ir.IsMavenCoord(dep) {
+			return ir.Decline("android", "android.library(coord=%q): a coordinate is group:artifact:version", dep)
+		}
+	}
 	if cfg.bridge != nil {
 		if err := c.writeGoLib(req, sink); err != nil {
 			return err

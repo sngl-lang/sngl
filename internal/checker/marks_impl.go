@@ -20,49 +20,50 @@ var markImpls = map[markKey]markImpl{
 	{"internal/marks", "builtin"}:   markBuiltin,
 	{"internal/marks", "intrinsic"}: markIntrinsic,
 	// sngl:builtin's private copies, which keep the package free of imports.
-	{"builtin", "_builtin"}:            markBuiltin,
-	{"builtin", "_intrinsic"}:          markIntrinsic,
-	{"build", "opt"}:                   markBuildOpt,
-	{"family", "crosses"}:              markFamilyCrosses,
-	{"family", "eventless"}:            markFamilyEventless,
-	{"macro", "wildcard"}:              markWildcard,
-	{"macro", "construct"}:             markConstruct,
-	{"macro", "foreign"}:               markForeign,
-	{"macro", "owned"}:                 markOwned,
-	{"macro", "retains"}:               markRetains,
-	{"macro", "moves"}:                 markMoves,
-	{"language/c", "native"}:           markCNative,
-	{"language/c", "context"}:          markCContext,
-	{"language/c", "type"}:             markCType,
-	{"language/c", "release"}:          markCRelease,
-	{"language/c", "static"}:           markCStatic,
-	{"language/c", "outs"}:             markCOuts,
-	{"language/c", "frees"}:            markCFrees,
-	{"macro", "unusable"}:              markUnusable,
-	{"language/kotlin", "native"}:      markKotlinNative,
-	{"language/kotlin", "source"}:      markKotlinSource,
-	{"language/kotlin", "override"}:    markKotlinOverride,
-	{"language/go", "native"}:          markGoNative,
-	{"language/go", "async"}:           markGoAsync,
-	{"language/js", "native"}:          markJSNative,
-	{"x/gen", "can"}:                   markGenCan,
-	{"x/gen", "cannot"}:                markGenCannot,
-	{"x/gen", "wants"}:                 markGenWants,
-	{"x/gen", "renders"}:               markGenRenders,
-	{"x/gen", "name"}:                  markGenName,
-	{"x/gen", "native"}:                markGenNative,
-	{"x/gen", "protocol"}:              markGenProtocol,
-	{"x/gen", "connects"}:              markGenConnects,
-	{"x/gen", "fires"}:                 markGenFires,
-	{"x/gen", "entry"}:                 markGenEntry,
-	{"ui/markup/md", "order"}:          markMdOrder,
-	{"json", "identifier"}:             markJSONIdentifier,
-	{"http", "identifier"}:             markHTTPIdentifier,
-	{"grpc", "message"}:                markGRPCMessage,
-	{"grpc", "field"}:                  markGRPCField,
-	{"grpc", "value"}:                  markGRPCValue,
-	{"platform/android", "permission"}: markAndroidPermission,
-	{"platform/android", "dependency"}: markAndroidDependency,
+	{"builtin", "_builtin"}:                markBuiltin,
+	{"builtin", "_intrinsic"}:              markIntrinsic,
+	{"build", "opt"}:                       markBuildOpt,
+	{"family", "crosses"}:                  markFamilyCrosses,
+	{"family", "eventless"}:                markFamilyEventless,
+	{"macro", "wildcard"}:                  markWildcard,
+	{"macro", "construct"}:                 markConstruct,
+	{"macro", "foreign"}:                   markForeign,
+	{"macro", "owned"}:                     markOwned,
+	{"macro", "retains"}:                   markRetains,
+	{"macro", "moves"}:                     markMoves,
+	{"language/c", "native"}:               markCNative,
+	{"language/c", "context"}:              markCContext,
+	{"language/c", "type"}:                 markCType,
+	{"language/c", "release"}:              markCRelease,
+	{"language/c", "static"}:               markCStatic,
+	{"language/c", "outs"}:                 markCOuts,
+	{"language/c", "frees"}:                markCFrees,
+	{"macro", "unusable"}:                  markUnusable,
+	{"language/kotlin", "native"}:          markKotlinNative,
+	{"language/kotlin", "source"}:          markKotlinSource,
+	{"language/kotlin", "override"}:        markKotlinOverride,
+	{"language/go", "native"}:              markGoNative,
+	{"language/go", "async"}:               markGoAsync,
+	{"language/js", "native"}:              markJSNative,
+	{"x/gen", "can"}:                       markGenCan,
+	{"x/gen", "cannot"}:                    markGenCannot,
+	{"x/gen", "wants"}:                     markGenWants,
+	{"x/gen", "renders"}:                   markGenRenders,
+	{"x/gen", "name"}:                      markGenName,
+	{"x/gen", "native"}:                    markGenNative,
+	{"x/gen", "protocol"}:                  markGenProtocol,
+	{"x/gen", "connects"}:                  markGenConnects,
+	{"x/gen", "fires"}:                     markGenFires,
+	{"x/gen", "entry"}:                     markGenEntry,
+	{"ui/markup/md", "order"}:              markMdOrder,
+	{"json", "identifier"}:                 markJSONIdentifier,
+	{"http", "identifier"}:                 markHTTPIdentifier,
+	{"grpc", "message"}:                    markGRPCMessage,
+	{"grpc", "field"}:                      markGRPCField,
+	{"grpc", "value"}:                      markGRPCValue,
+	{"platform/android", "permission"}:     markAndroidPermission,
+	{"platform/android", "dependency"}:     markAndroidDependency,
+	{"platform/android", "dependencyFrom"}: markAndroidDependencyFrom,
 }
 
 // markAndroidPermission implements #[android.permission("…")]: a permission
@@ -111,6 +112,28 @@ func markAndroidDependency(m *mark) error {
 		info.Dependencies = append(info.Dependencies, coord)
 	}
 	return nil
+}
+
+// markAndroidDependencyFrom implements #[android.dependencyFrom("prop")]: each
+// instance of the component names a Maven library in that prop, which is a
+// const string so the coordinate is there to read where the node is written.
+func markAndroidDependencyFrom(m *mark) error {
+	name := m.args.String("prop")
+	comp, ok := m.sym.(*ir.Component)
+	if !ok {
+		return fmt.Errorf("#[android.dependencyFrom] cannot mark %s; only a component has instances", ast.DeclFormName(m.decl))
+	}
+	for _, p := range comp.Props {
+		if p.Name != name {
+			continue
+		}
+		if !p.Const || p.Type == nil || p.Type.Kind != ir.TypeString {
+			return fmt.Errorf("#[android.dependencyFrom(%q)]: the prop is a const string, which a build reads the coordinate from", name)
+		}
+		comp.DependencyProp = name
+		return nil
+	}
+	return fmt.Errorf("#[android.dependencyFrom(%q)]: %s declares no prop of that name", name, comp.Name)
 }
 
 // markJSONIdentifier implements #[json.identifier("name")]: the name a struct

@@ -659,6 +659,11 @@ declaration itself. Two things about the name that are easy to get wrong:
   `ir.NoteReachedMarks` therefore follows calls and nodes from the package's
   body on the optimizer's first run and keeps what it found on
   `Package.Reached`; the collector reads that and then walks what is left.
+  `android.library(coord=…)` is the same fact written as a node: its
+  component is marked `#[android.dependencyFrom("coord")]`, the note reads the
+  const prop off each instance, and passInlinePure drops the node, which
+  renders nothing by declaration. A coordinate that is not one declines the
+  build (`android_library_declines.txt`), since the note has nowhere to report.
   `#[android.permission]` still walks at emit time alone, which is enough for
   the natives and intrinsics it is written on
   (`cmd/sngl/testdata/android_dependency_reached.txt`,

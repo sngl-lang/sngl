@@ -1570,7 +1570,10 @@ type Override struct {
 
 // Component represents a resolved component declaration.
 type Component struct {
-	AST *ast.ComponentDecl
+	// DependencyProp is the prop each instance names a Maven library in:
+	// #[android.dependencyFrom]. Empty for every other component.
+	DependencyProp string `json:",omitempty"`
+	AST            *ast.ComponentDecl
 	DeclInfo
 	// Family is the family this component is a member of, named in its return
 	// position: a component that is itself a member of `build.family`. Nil for

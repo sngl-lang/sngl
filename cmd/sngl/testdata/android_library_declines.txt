@@ -1,0 +1,14 @@
+# A coordinate android.library is written with is read by the build, which
+# declines one that is not group:artifact:version rather than hand it on.
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=out app.sngl
+stderr 'android.library\(coord="androidx.browser:browser"\): a coordinate is group:artifact:version'
+
+-- app.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+ui.app {
+    android.library(coord="androidx.browser:browser")
+    ui.text(value="x")
+}
