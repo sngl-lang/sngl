@@ -1,4 +1,4 @@
-`activity.state` hands its content what the activity showing the program is
+`android.activity` hands its content what the activity showing the program is
 doing, through a scoped slot: the content is written against
 `pictureInPictureMode` as against any binding, and what sets it is the host
 calling `onPictureInPictureModeChanged`, which the component overrides with
@@ -8,11 +8,11 @@ method is android's.
 targets android
 
 -- app.sngl --
-import activity "sngl:x/android/activity"
+import android "sngl:platform/android"
 import ui "sngl:ui"
 
 ui.app {
-    activity.state {
+    android.activity {
         component content(pictureInPictureMode) {
             ui.text(value=pictureInPictureMode ? "pip" : "full")
         }
@@ -51,9 +51,9 @@ class MainScreenState {
     var visible__inst0 by mutableStateOf(true)
     fun pipChanged__inst0(inPip: Boolean) {
         pip__inst0 = inPip
-        __after_sngl_x_android_activity_pipChanged__inst0()
+        __after_sngl_platform_android_pipChanged__inst0()
     }
-    fun __after_sngl_x_android_activity_pipChanged__inst0() {
+    fun __after_sngl_platform_android_pipChanged__inst0() {
         return
     }
 }
@@ -109,4 +109,4 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
     }
 }
 -- run/kotlin/android --
-pass sha256:543fc7d024e31636032f9effbc703217
+pass sha256:bbd88d3013aa158eaaa95720d63c1248

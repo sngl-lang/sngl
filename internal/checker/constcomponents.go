@@ -224,10 +224,12 @@ func (c *checker) checkOverrideConst(pe pendingExtension) {
 	c.checkConstRender(constComponentLabel(pe.name+"["+pe.platform+"]"), pe.comp.Stmts, pe.pos)
 }
 
-// checkTargetComponentsConst holds a target package's own bodied components to
-// const: each is inlined into every program that renders it, which
-// passInlinePure's strict mode requires of them. A primitive -- #[intrinsic],
-// a wildcard, #[builtin] -- has no body and is exempt.
+// checkTargetComponentsConst holds a target package's own const components to
+// the const render rule: each is inlined into every program that renders it,
+// which passInlinePure's strict mode requires of them. A primitive --
+// #[intrinsic], a wildcard, #[builtin] -- has no body and is exempt, and one
+// that does not say const is a body like a program's (android.activity holds
+// what the host told it).
 func (c *checker) checkTargetComponentsConst(pkg *ir.Package) {
 	for _, comp := range pkg.Components {
 		// A target's build node is never rendered: its body holds the
@@ -241,8 +243,10 @@ func (c *checker) checkTargetComponentsConst(pkg *ir.Package) {
 		if len(comp.Stmts) == 0 && len(comp.Vars) == 0 && len(comp.Funcs) == 0 {
 			continue
 		}
+		// One that does not say const is an ordinary body, as an override
+		// is and a program's component is: it may hold state, and the
+		// lowering keeps it a component where it does.
 		if !comp.Const {
-			c.error(compDeclPos(comp), "component %s in a target package must be const: a target's render depends only on its props; write `const component %s`", comp.Name, comp.Name)
 			continue
 		}
 		c.checkConstRender(constComponentLabel(comp.Name), comp.Stmts, compDeclPos(comp))

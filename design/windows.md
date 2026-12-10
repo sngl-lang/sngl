@@ -588,15 +588,14 @@ what the host tells the activity is state a scoped slot hands the content.**
 `android.app` and on `platform` (so `--opt` reaches them), written on the
 launcher `<activity>` only where set (`android_activity_manifest.txt`). The
 other direction -- the host calling `onPictureInPictureModeChanged` -- is not
-an option and not a native a program writes: `activity.state`
-(`sngl:x/android/activity`) holds the value, overrides the method with
-`#[kt.override]` to hear it, and hands it to `component content(pictureInPictureMode) { … }`, so what is shown in picture-in-picture
-is decided in sngl and only the host's method is android's
-(`testdata/android_activity_slot.txtar`). It is not in
-`sngl:platform/android`: every package under `platform/` is a target's,
-whose bodied components are const and inlined into each program, and a
-component that holds what the host said is neither, so it is an ordinary
-library component beside the target rather than part of it.
+an option and not a native a program writes: `android.activity` holds the
+value, overrides the method with `#[kt.override]` to hear it, and hands it to
+`component content(pictureInPictureMode) { … }`, so what is shown in
+picture-in-picture is decided in sngl and only the host's method is android's
+(`testdata/android_activity_slot.txtar`). It holds state, so it does not say
+`const`: a target package's component that does not is a body like a
+program's, kept a component where it holds state, and only one that says
+const is held to the strict inline (`TestTargetPackageComponentsAreConst`).
 
 Three things an artifact made visible. A program imports each platform whose
 host it writes, so a build asks for the C links of its own platform's package

@@ -57,8 +57,10 @@ paragraph here per change: this file is loaded into every session.
 
 ## Rules that hold everywhere
 
-- **`ir.IsConst` asks the declaration, never the inferred purity.** Every
-  component a target package declares must be const; an override need not be.
+- **`ir.IsConst` asks the declaration, never the inferred purity.** A
+  target package's component that says const is inlined into every program
+  (strict); one that does not is a body like a program's and may hold state,
+  as an override may.
 - **Built-ins are declared, not hardcoded.** The compiler finds a built-in by
   its `#[builtin("kind")]` mark, never by name, so every one is shadowable.
 - **Every phase after the check works on a build** (`ir.BuildOf`), a view

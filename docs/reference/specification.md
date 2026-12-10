@@ -2169,8 +2169,8 @@ its own instance.
 every override of it is held to the rule. An override of a non-const
 declaration may say `const` itself, and one that does not is an ordinary body,
 which may hold state, in a target package as in a program. A target package's
-own components must be const: each is inlined into every program that renders
-it.
+own component that says `const` is inlined into every program that renders it;
+one that does not is an ordinary body too.
 
 A **const slot** holds every population written for it to the same rule, while
 its invocation arguments need not be constant — a slot inserted once per list
