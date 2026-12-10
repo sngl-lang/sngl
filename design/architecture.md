@@ -322,7 +322,11 @@ target with no way to say a field is meant for one.
   release's `SHA256SUMS`, which `androidtc.nativeSums` holds. The kotlinc
   asset carries the compose and serialization plugins and the stdlib, and
   runs with the flags `nativeKotlincFlags` names; the d8 is the r8 the
-  combo's AGP ships (`Combo.R8`), so its dex matches Gradle's. A combo or
+  combo's AGP ships (`Combo.R8`), so its dex matches Gradle's. native-image
+  builds amd64 for x86-64-v3, which a CPU without AVX2, BMI2 or FMA refuses
+  at startup -- CI's runner did -- so each amd64 tool is also published for
+  x86-64-v1 (`-amd64-v1`), and a CPU without v3 takes that one
+  (`androidtc.NativeArch`); one with it keeps the faster default. A combo or
   host with no build, or `SNGL_ANDROID_TOOLS=jvm`, uses the JVM tools, and
   only then is a JDK looked for. The libraries it builds against are
   `androidtc.Combo.Libs`: the closure Gradle resolves for the scaffold's

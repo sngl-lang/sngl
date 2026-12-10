@@ -9,7 +9,7 @@ import (
 // TestNativeSumsNameEveryHost holds the table to the release's own naming
 // and to every host it publishes for, so a SHA256SUMS pasted in part shows.
 func TestNativeSumsNameEveryHost(t *testing.T) {
-	name := regexp.MustCompile(`^(kotlinc|d8)-[0-9.]+-(linux|darwin|windows)-(amd64|arm64)\.(tar\.gz|zip)$`)
+	name := regexp.MustCompile(`^(kotlinc|d8)-[0-9.]+-(linux|darwin|windows)-(amd64|arm64|amd64-v1)\.(tar\.gz|zip)$`)
 	hex := regexp.MustCompile(`^[0-9a-f]{64}$`)
 	for asset, sum := range nativeSums {
 		if !name.MatchString(asset) {
@@ -19,7 +19,7 @@ func TestNativeSumsNameEveryHost(t *testing.T) {
 			t.Errorf("asset %q has sum %q, not a SHA-256", asset, sum)
 		}
 	}
-	hosts := [][2]string{{"linux", "amd64"}, {"linux", "arm64"}, {"darwin", "amd64"}, {"darwin", "arm64"}, {"windows", "amd64"}}
+	hosts := [][2]string{{"linux", "amd64"}, {"linux", "amd64-v1"}, {"linux", "arm64"}, {"darwin", "amd64"}, {"darwin", "amd64-v1"}, {"darwin", "arm64"}, {"windows", "amd64"}, {"windows", "amd64-v1"}}
 	for _, c := range combos {
 		if c.R8 == "" {
 			continue
