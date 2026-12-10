@@ -12,6 +12,8 @@ import (
 	"runtime"
 	"strings"
 
+	"golang.org/x/sys/cpu"
+
 	"duckfam.us/sngl/internal/androidtc"
 )
 
@@ -35,8 +37,22 @@ func nativeKotlincFlags(dir string) []string {
 	}
 }
 
-// useNative reports whether the native tools are wanted at all.
-func useNative() bool { return os.Getenv("SNGL_ANDROID_TOOLS") != "jvm" }
+// useNative reports whether the native tools are wanted at all, and this
+// host's CPU runs them.
+func useNative() bool { return os.Getenv("SNGL_ANDROID_TOOLS") != "jvm" && nativeRuns() }
+
+// nativeRuns reports whether this CPU runs the native builds. On amd64 they
+// are compiled for x86-64-v3 (native-image's default -march), and an older
+// CPU, or a VM that hides those features, refuses the image at startup --
+// which CI's runner did on every kotlin: import, while a build only on a
+// recorded run never started kotlinc to find out.
+func nativeRuns() bool {
+	if runtime.GOARCH != "amd64" {
+		return true
+	}
+	x := cpu.X86
+	return x.HasAVX2 && x.HasBMI1 && x.HasBMI2 && x.HasFMA && x.HasLZCNT && x.HasPOPCNT && x.HasSSE42
+}
 
 // findNativeKotlinc sets the toolchain's kotlinc, its plugins and the stdlib
 // from the native build of this combo's Kotlin, reporting false where there

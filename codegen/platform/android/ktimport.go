@@ -24,8 +24,11 @@ import (
 func init() {
 	buildhost.RegisterIntrinsic("kotlin.generate", kotlinGenerateIntrinsic)
 	gencache.RegisterSetting(kotlincSetting, func() string {
-		combo := Config{}.withDefaults().combo()
-		return combo.Kotlin + " " + os.Getenv("SNGL_ANDROID_TOOLS")
+		tools := "jvm"
+		if useNative() {
+			tools = "native"
+		}
+		return Config{}.withDefaults().combo().Kotlin + " " + tools
 	})
 }
 
