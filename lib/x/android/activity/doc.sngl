@@ -1,0 +1,6 @@
+// The activity an android app is shown in, as state a program reads.
+//
+// `sngl:platform/android` is the target, and a target's components are
+// const: a render there depends only on its props. What the host tells the
+// activity is state, held by the component that hears it, so it is declared
+// here, in a package of ordinary components.

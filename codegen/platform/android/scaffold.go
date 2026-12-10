@@ -31,6 +31,11 @@ type scaffoldData struct {
 	// Dependencies are the libraries the Gradle build file names beside the
 	// toolchain's, as group:artifact:version.
 	Dependencies []string
+	// SupportsPictureInPicture, ConfigChanges and LaunchMode are what the
+	// manifest says of the launcher activity, each written where it is set.
+	SupportsPictureInPicture bool
+	ConfigChanges            string
+	LaunchMode               string
 	// Services are the services the manifest declares.
 	Services []ir.AndroidService
 	// TestMode is true when generating the project for the test
@@ -83,15 +88,20 @@ type ManifestActivity struct {
 func newScaffoldData(cfg Config) scaffoldData {
 	combo := cfg.combo()
 	return scaffoldData{
-		Package:          cfg.Package,
-		AppName:          appLabel(cfg),
-		HasIcon:          cfg.Icon != "",
-		HasAdaptiveIcon:  cfg.Icon != "" && strings.HasSuffix(strings.ToLower(cfg.Icon), ".svg"),
-		Color:            cfg.Color,
-		Accent:           cfg.accent,
-		Gradle:           cfg.UseGradle(),
-		HasGoLib:         cfg.hasGoLib(),
-		ActivityBase:     cfg.activityBaseName(),
+		Package:         cfg.Package,
+		AppName:         appLabel(cfg),
+		HasIcon:         cfg.Icon != "",
+		HasAdaptiveIcon: cfg.Icon != "" && strings.HasSuffix(strings.ToLower(cfg.Icon), ".svg"),
+		Color:           cfg.Color,
+		Accent:          cfg.accent,
+		Gradle:          cfg.UseGradle(),
+		HasGoLib:        cfg.hasGoLib(),
+		ActivityBase:    cfg.activityBaseName(),
+
+		SupportsPictureInPicture: cfg.SupportsPictureInPicture,
+		ConfigChanges:            cfg.ConfigChanges,
+		LaunchMode:               cfg.LaunchMode,
+
 		HasSerialization: cfg.Nav || cfg.bridge != nil,
 		GradleVersion:    combo.Gradle,
 		AGPVersion:       combo.AGP,

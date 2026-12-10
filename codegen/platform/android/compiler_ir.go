@@ -36,6 +36,12 @@ type Config struct {
 	MinSdk        int    // override minSdk (0 = default 26)
 	GradleVersion string // override Gradle distribution version
 
+	// What the manifest says of the activity showing the program, each
+	// written only where it is set.
+	SupportsPictureInPicture bool   // android:supportsPictureInPicture
+	ConfigChanges            string // android:configChanges, as the manifest joins them
+	LaunchMode               string // android:launchMode
+
 	// Set by the build for `sngl build`/`run` and `sngl test`.
 	Executable bool
 	Test       bool

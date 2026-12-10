@@ -2966,6 +2966,12 @@ func (c *checker) stdlibHintFor(name string, want hintRole) string {
 		if libName == "builtin" {
 			continue // ambient; a miss here is not a missing import
 		}
+		// A package written for one target (sngl:x/android/activity is
+		// kotlin's) is no import to suggest to a check that target is not
+		// part of, and loading it there reports the target missing.
+		if !c.targetsServe(libName) {
+			continue
+		}
 		pkg := c.libPkg(libName)
 		if _, ok := pkg.Symbols.Root.LookupLocal(name); !ok {
 			continue
@@ -2979,6 +2985,36 @@ func (c *checker) stdlibHintFor(name string, want hintRole) string {
 		return c.hintFor(name, libName, pkg)
 	}
 	return fallback
+}
+
+// targetsServe reports whether every target the library package imports is
+// one this check has: its sngl:language/… and sngl:platform/… imports, read
+// from its source so that asking loads nothing.
+func (c *checker) targetsServe(libName string) bool {
+	for _, doc := range PackageDocsFor(libName) {
+		for _, stmt := range doc.Stmts {
+			imp, ok := stmt.(*ast.Import)
+			if !ok {
+				continue
+			}
+			scheme, uri := ParseScheme(imp.Path)
+			if scheme != "sngl" {
+				continue
+			}
+			if lang, ok := strings.CutPrefix(uri, "language/"); ok {
+				if !slices.ContainsFunc(c.cfg.Languages, func(l ir.Language) bool { return l.LanguageIdentifier() == lang }) {
+					return false
+				}
+			}
+			if plat, ok := strings.CutPrefix(uri, "platform/"); ok {
+				plat, _, _ = strings.Cut(plat, "/")
+				if !slices.ContainsFunc(c.cfg.Platforms, func(p ir.Platform) bool { return p.PlatformIdentifier() == plat }) {
+					return false
+				}
+			}
+		}
+	}
+	return true
 }
 
 // hintFor phrases the hint for a name this package declares, saying how to

@@ -53,30 +53,40 @@ const component library[F any](const coord string) F {}
 #[gen.name("android", language="kotlin")]
 const component app(
     // Display name for the app.
-    const name          string,
+    const name                     string,
     // Path to a launcher icon (SVG or PNG), relative to the project dir.
-    const icon          string,
+    const icon                     string,
     // Short description of the app.
-    const description   string,
+    const description              string,
     // Semantic version string, the manifest's versionName.
-    const version       string,
+    const version                  string,
     // Emit tests beside the application code.
-    const test          bool,
+    const test                     bool,
     // Kotlin package / Android application ID.
-    const package       string,
+    const package                  string,
     // Theme accent color (hex).
-    const color         string,
+    const color                    string,
     // Build through Gradle (true), without it (false), or choose (null).
-    const gradle        option[bool] = null,
+    const gradle                   option[bool] = null,
     // Toolchain combo, "stable" (default) or "next".
-    const toolchain     string,
+    const toolchain                string,
     // Override compileSdk / targetSdk (0 = combo default).
-    const sdk           int,
+    const sdk                      int,
     // Override minSdk (0 = default 26).
-    const minSdk        int,
+    const minSdk                   int,
     // Override the Gradle distribution version.
-    const gradleVersion string,
-    surfaces            ...component ui.surface,
+    const gradleVersion            string,
+    // Whether the activity may be shown picture-in-picture: the manifest's
+    // android:supportsPictureInPicture.
+    const supportsPictureInPicture bool,
+    // The configuration changes the activity handles itself instead of being
+    // made again, as the manifest joins them:
+    // "orientation|screenSize|smallestScreenSize|screenLayout".
+    const configChanges            string,
+    // How the activity is launched: the manifest's android:launchMode
+    // ("singleTask", "singleTop").
+    const launchMode               string,
+    surfaces                       ...component ui.surface,
 ) root {
     gen.run(@run(dir, args) {
         install(dir)
@@ -113,46 +123,56 @@ component ui.app[platform](name, icon, description, version, id, color, title, c
 #[gen.native("android")]
 component platform(
     // Kotlin package / Android application ID.
-    const package       string,
+    const package                  string,
     // Where `sngl generate` writes this target's files, under its --out
     // directory; an absolute path is used as is. Unset writes them to --out
     // itself. `sngl run` and `sngl build` build in a directory of their own
     // and ignore it.
-    const out           string,
+    const out                      string,
     // Display name used in AndroidManifest.xml.
-    const appName       string,
+    const appName                  string,
     // Path to a launcher icon asset.
-    const icon          string,
+    const icon                     string,
     // Emit a full Gradle project or just Compose sources.
-    const main          bool,
+    const main                     bool,
     // Build through Gradle (true), without it (false), or choose (null): a
     // generated project is a Gradle one, to open in Android Studio, and `sngl
     // build` and `sngl run` build without Gradle or a JVM, except a Go
     // program or a test, which still need Gradle.
-    const gradle        option[bool] = null,
+    const gradle                   option[bool] = null,
     // Theme accent color (hex).
-    const color         string,
+    const color                    string,
     // Absolute path to the project root. Set automatically by `sngl generate`; used to resolve relative asset paths.
-    const projectDir    string,
+    const projectDir               string,
     // Which Android runtime to test against under `sngl test`.
     //   "robolectric": JVM simulation, fast, no emulator (default).
     //   "device":      APK on a real emulator/device via adb.
-    const testRunner    string,
+    const testRunner               string,
     // Toolchain combo — a known-good set of Gradle/AGP/Kotlin/Compose/SDK
     // versions (see internal/androidtc). "stable" (default) or "next".
-    const toolchain     string,
+    const toolchain                string,
     // Override compileSdk / targetSdk (0 = combo default).
-    const sdk           int,
+    const sdk                      int,
     // Override minSdk (0 = default 26).
-    const minSdk        int,
+    const minSdk                   int,
     // Override the Gradle distribution version (unset = combo default).
-    const gradleVersion string,
+    const gradleVersion            string,
+    // Whether the activity may be shown picture-in-picture: the manifest's
+    // android:supportsPictureInPicture.
+    const supportsPictureInPicture bool,
+    // The configuration changes the activity handles itself instead of being
+    // made again, as the manifest joins them:
+    // "orientation|screenSize|smallestScreenSize|screenLayout".
+    const configChanges            string,
+    // How the activity is launched: the manifest's android:launchMode
+    // ("singleTask", "singleTop").
+    const launchMode               string,
     // What its generated code introduces beside a program's names: the types,
     // locals and parameters the screen itself declares, and `Toast`, which the
     // language's Alert intrinsic writes as text. A Compose name the screen
     // imports is not here: each is imported through the file's import set,
     // which aliases it around a program's own declaration of that name.
-    const reservedNames list[string] = [
+    const reservedNames            list[string] = [
         "toast",
         "golib",
         "mainScreen",

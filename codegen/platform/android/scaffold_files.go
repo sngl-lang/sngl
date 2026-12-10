@@ -105,7 +105,22 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
 		fmt.Fprintf(w, `
         <activity
             android:name=".%s"
-            android:exported="true">`, a.Name)
+            android:exported="true"`, a.Name)
+		if a.IsLauncher {
+			if d.SupportsPictureInPicture {
+				io.WriteString(w, `
+            android:supportsPictureInPicture="true"`)
+			}
+			if d.ConfigChanges != "" {
+				fmt.Fprintf(w, `
+            android:configChanges="%s"`, d.ConfigChanges)
+			}
+			if d.LaunchMode != "" {
+				fmt.Fprintf(w, `
+            android:launchMode="%s"`, d.LaunchMode)
+			}
+		}
+		io.WriteString(w, ">")
 		if a.IsLauncher {
 			io.WriteString(w, launcherIntentFilter)
 		}

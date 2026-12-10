@@ -1,0 +1,42 @@
+# The activity showing the program takes what the manifest says of it from
+# the target's options, each written only where it is set: an app that says
+# nothing has the activity it always had.
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=supportsPictureInPicture=true '--opt=configChanges=orientation|screenSize' --opt=launchMode=singleTask --out=set app.sngl
+grep -count=1 'android:supportsPictureInPicture="true"' set/app/src/main/AndroidManifest.xml
+grep 'android:configChanges="orientation\|screenSize"' set/app/src/main/AndroidManifest.xml
+grep 'android:launchMode="singleTask"' set/app/src/main/AndroidManifest.xml
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --opt=supportsPictureInPicture=true --out=direct app.sngl
+grep 'android:supportsPictureInPicture="true"' direct/AndroidManifest.xml
+! grep 'configChanges' direct/AndroidManifest.xml
+
+sngl generate --platform=android --language=kotlin --opt=main=true --out=unset app.sngl
+! grep 'supportsPictureInPicture' unset/app/src/main/AndroidManifest.xml
+! grep 'configChanges' unset/app/src/main/AndroidManifest.xml
+! grep 'launchMode' unset/app/src/main/AndroidManifest.xml
+
+# An artifact says the same of itself.
+sngl generate --target phone --out=art artifact.sngl
+grep 'android:supportsPictureInPicture="true"' art/app/src/main/AndroidManifest.xml
+grep 'android:launchMode="singleTop"' art/app/src/main/AndroidManifest.xml
+
+-- app.sngl --
+import ui "sngl:ui"
+
+ui.app {
+    ui.text(value="x")
+}
+-- artifact.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+component screen ui.surface {
+    ui.window(title="x") {
+        ui.text(value="x")
+    }
+}
+
+android.app #phone(package="us.x.pip", supportsPictureInPicture=true, launchMode="singleTop") {
+    screen()
+}

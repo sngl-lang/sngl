@@ -582,6 +582,22 @@ same statements, so one artifact's build copies nothing another's renders.
 The build's own copy of an output drops the two nodes. `build.Target.Output`
 carries the choice and `build.SelectTargets` is `--target`.
 
+**What android's manifest says of the activity is the artifact's options, and
+what the host tells the activity is state a scoped slot hands the content.**
+`supportsPictureInPicture`, `configChanges` and `launchMode` are options on
+`android.app` and on `platform` (so `--opt` reaches them), written on the
+launcher `<activity>` only where set (`android_activity_manifest.txt`). The
+other direction -- the host calling `onPictureInPictureModeChanged` -- is not
+an option and not a native a program writes: `activity.state`
+(`sngl:x/android/activity`) holds the value, overrides the method with
+`#[kt.override]` to hear it, and hands it to `component content(pictureInPictureMode) { … }`, so what is shown in picture-in-picture
+is decided in sngl and only the host's method is android's
+(`testdata/android_activity_slot.txtar`). It is not in
+`sngl:platform/android`: every package under `platform/` is a target's,
+whose bodied components are const and inlined into each program, and a
+component that holds what the host said is neither, so it is an ordinary
+library component beside the target rather than part of it.
+
 Three things an artifact made visible. A program imports each platform whose
 host it writes, so a build asks for the C links of its own platform's package
 and no other's (`ir.anotherPlatform`): a win32 build of a program that also
