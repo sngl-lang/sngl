@@ -573,7 +573,7 @@ func __snglDo(f func()) {
 }
 
 func PetBreedRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetBreedDetail {
-	__match2 := _answered(func() Result__Response {
+	__match0 := _answered(func() Result__Response {
 		__snglR, __snglF := snglhttp.Send(snglasync.Context(life._id), "GET", (((__ctx_server + "/api/v1/pet-breeds/") + sngljson.Escape(id)) + "/"), nil, nil)
 		if __snglF != nil {
 			if __snglF.Cancelled {
@@ -587,11 +587,11 @@ func PetBreedRetrieveCall(id string, life Lifetime, __ctx_server string) Result_
 		return Result__Response{tag: 0, Ok: Response{Status: __snglR.Status, Headers: __snglR.Headers, Body: __snglR.Body}}
 	}())
 	switch {
-	case (__match2.tag == 1):
-		r := __match2.Failed
+	case (__match0.tag == 1):
+		r := __match0.Failed
 		return Result__PetBreedDetail{tag: 1, Failed: r}
 	default:
-		r := __match2.Ok
+		r := __match0.Ok
 		return func() Result__PetBreedDetail {
 			__snglV, __snglMsg := sngljson.Decode[PetBreedDetail](r.Body, func() *sngljson.Codec {
 				c0 := &sngljson.Codec{Kind: sngljson.Struct}
@@ -606,7 +606,6 @@ func PetBreedRetrieveCall(id string, life Lifetime, __ctx_server string) Result_
 			return Result__PetBreedDetail{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__PetBreedDetail{tag: 0, Ok: PetBreedDetail{}}
 }
 
 func _answered(r Result__Response) Result__Response {
@@ -618,7 +617,6 @@ func _answered(r Result__Response) Result__Response {
 		got := r.Ok
 		return ResponseChecked(got)
 	}
-	return Result__Response{tag: 0, Ok: Response{Headers: map[string]string{}}}
 }
 
 func PetListCall(limit *int, offset *int, life Lifetime, __ctx_server string) Result__PaginatedPetSummaryList {
@@ -659,11 +657,10 @@ func PetListCall(limit *int, offset *int, life Lifetime, __ctx_server string) Re
 			return Result__PaginatedPetSummaryList{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__PaginatedPetSummaryList{tag: 0, Ok: PaginatedPetSummaryList{Results: []PetSummary{}}}
 }
 
 func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetDetail {
-	__match1 := _answered(func() Result__Response {
+	__match0 := _answered(func() Result__Response {
 		__snglR, __snglF := snglhttp.Send(snglasync.Context(life._id), "GET", (((__ctx_server + "/api/v1/pets/") + sngljson.Escape(id)) + "/"), nil, nil)
 		if __snglF != nil {
 			if __snglF.Cancelled {
@@ -677,11 +674,11 @@ func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetD
 		return Result__Response{tag: 0, Ok: Response{Status: __snglR.Status, Headers: __snglR.Headers, Body: __snglR.Body}}
 	}())
 	switch {
-	case (__match1.tag == 1):
-		r := __match1.Failed
+	case (__match0.tag == 1):
+		r := __match0.Failed
 		return Result__PetDetail{tag: 1, Failed: r}
 	default:
-		r := __match1.Ok
+		r := __match0.Ok
 		return func() Result__PetDetail {
 			__snglV, __snglMsg := sngljson.Decode[PetDetail](r.Body, func() *sngljson.Codec {
 				c0 := &sngljson.Codec{Kind: sngljson.Struct}
@@ -706,7 +703,6 @@ func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetD
 			return Result__PetDetail{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__PetDetail{tag: 0, Ok: PetDetail{Breed: PetBreedSummary{}, Photos: PetPhotos{}, Measurements: []PetMeasurement{}, Tags: []PetTag{}}}
 }
 
 func ResponseChecked(r Response) Result__Response {
@@ -737,7 +733,8 @@ func (m *Model) __effect0_mount() {
 	m.attempt__inst1 += 1
 	var mine int = m.attempt__inst1
 	if __effect0_mount_key.N == m.asked__inst1 {
-		m.failure__inst1 = nil
+		var __held_failure *Failure
+		m.failure__inst1 = __held_failure
 	}
 	m.asked__inst1 = __effect0_mount_key.N
 	m.pending__inst0 = true
@@ -758,18 +755,24 @@ func (m *Model) __effect0_mount() {
 			switch {
 			case (r.tag == 0):
 				got := r.Ok
-				m.page__inst0 = snglSome(got)
+				__held_value2 := snglSome(got)
+				__held_value1 := __held_value2
+				__held_value := __held_value1
+				m.page__inst0 = __held_value
 				m.__renderSlot0(m.__n2.Container)
-				m.failure__inst1 = nil
+				var __held_failure1 *Failure
+				m.failure__inst1 = __held_failure1
 			default:
 				got := r.Failed
-				m.failure__inst1 = func(_p1 *Failure) *Failure {
+				__held_failure3 := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				__held_failure2 := __held_failure3
+				m.failure__inst1 = __held_failure2
 			}
 		})
 	}()
@@ -825,7 +828,8 @@ func (m *Model) __effect1_mount() {
 	m.attempt__inst0 += 1
 	var mine int = m.attempt__inst0
 	if __effect1_mount_key.N == m.asked__inst0 {
-		m.failure__inst0 = nil
+		var __held_failure *Failure
+		m.failure__inst0 = __held_failure
 		m.__renderSlot2(m.__n2.Container)
 	}
 	m.asked__inst0 = __effect1_mount_key.N
@@ -847,19 +851,24 @@ func (m *Model) __effect1_mount() {
 			switch {
 			case (r.tag == 0):
 				got := r.Ok
-				m.pet__inst0 = snglSome(got)
+				__held_value1 := snglSome(got)
+				__held_value := __held_value1
+				m.pet__inst0 = __held_value
 				m.__renderSlot3(m.__n2.Container)
-				m.failure__inst0 = nil
+				var __held_failure1 *Failure
+				m.failure__inst0 = __held_failure1
 				m.__renderSlot2(m.__n2.Container)
 			default:
 				got := r.Failed
-				m.failure__inst0 = func(_p1 *Failure) *Failure {
+				__held_failure3 := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				__held_failure2 := __held_failure3
+				m.failure__inst0 = __held_failure2
 				m.__renderSlot2(m.__n2.Container)
 			}
 		})
@@ -1718,6 +1727,11 @@ type _KeyState struct {
 
 type _LookCssState struct {
 	Name string
+	Key  string
+}
+
+type _LooksState struct {
+	Count int
 }
 
 type _MenuEntryState struct {
@@ -1725,6 +1739,7 @@ type _MenuEntryState struct {
 	Labeled  bool
 	Disabled bool
 	Checked  bool
+	Group    bool
 	Select   func()
 }
 
@@ -1741,10 +1756,6 @@ type _TabPageState struct {
 
 type _BackState struct {
 	Press func()
-}
-
-type _LooksState struct {
-	Count int
 }
 
 type _ImageSourceState struct {
@@ -1819,7 +1830,7 @@ type snglState struct {
 var m = &snglState{}
 
 func PetBreedRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetBreedDetail {
-	__match2 := _answered(func() Result__Response {
+	__match0 := _answered(func() Result__Response {
 		__snglR, __snglF := snglhttp.Send(snglasync.Context(life._id), "GET", (((__ctx_server + "/api/v1/pet-breeds/") + sngljson.Escape(id)) + "/"), nil, nil)
 		if __snglF != nil {
 			if __snglF.Cancelled {
@@ -1833,11 +1844,11 @@ func PetBreedRetrieveCall(id string, life Lifetime, __ctx_server string) Result_
 		return Result__Response{tag: 0, Ok: Response{Status: __snglR.Status, Headers: __snglR.Headers, Body: __snglR.Body}}
 	}())
 	switch {
-	case (__match2.tag == 1):
-		r := __match2.Failed
+	case (__match0.tag == 1):
+		r := __match0.Failed
 		return Result__PetBreedDetail{tag: 1, Failed: r}
 	default:
-		r := __match2.Ok
+		r := __match0.Ok
 		return func() Result__PetBreedDetail {
 			__snglV, __snglMsg := sngljson.Decode[PetBreedDetail](r.Body, func() *sngljson.Codec {
 				c0 := &sngljson.Codec{Kind: sngljson.Struct}
@@ -1852,7 +1863,6 @@ func PetBreedRetrieveCall(id string, life Lifetime, __ctx_server string) Result_
 			return Result__PetBreedDetail{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__PetBreedDetail{tag: 0, Ok: PetBreedDetail{}}
 }
 
 func _answered(r Result__Response) Result__Response {
@@ -1864,7 +1874,6 @@ func _answered(r Result__Response) Result__Response {
 		got := r.Ok
 		return ResponseChecked(got)
 	}
-	return Result__Response{tag: 0, Ok: Response{Headers: map[string]string{}}}
 }
 
 func PetListCall(limit *int, offset *int, life Lifetime, __ctx_server string) Result__PaginatedPetSummaryList {
@@ -1905,11 +1914,10 @@ func PetListCall(limit *int, offset *int, life Lifetime, __ctx_server string) Re
 			return Result__PaginatedPetSummaryList{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__PaginatedPetSummaryList{tag: 0, Ok: PaginatedPetSummaryList{Results: []PetSummary{}}}
 }
 
 func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetDetail {
-	__match1 := _answered(func() Result__Response {
+	__match0 := _answered(func() Result__Response {
 		__snglR, __snglF := snglhttp.Send(snglasync.Context(life._id), "GET", (((__ctx_server + "/api/v1/pets/") + sngljson.Escape(id)) + "/"), nil, nil)
 		if __snglF != nil {
 			if __snglF.Cancelled {
@@ -1923,11 +1931,11 @@ func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetD
 		return Result__Response{tag: 0, Ok: Response{Status: __snglR.Status, Headers: __snglR.Headers, Body: __snglR.Body}}
 	}())
 	switch {
-	case (__match1.tag == 1):
-		r := __match1.Failed
+	case (__match0.tag == 1):
+		r := __match0.Failed
 		return Result__PetDetail{tag: 1, Failed: r}
 	default:
-		r := __match1.Ok
+		r := __match0.Ok
 		return func() Result__PetDetail {
 			__snglV, __snglMsg := sngljson.Decode[PetDetail](r.Body, func() *sngljson.Codec {
 				c0 := &sngljson.Codec{Kind: sngljson.Struct}
@@ -1952,7 +1960,6 @@ func PetRetrieveCall(id string, life Lifetime, __ctx_server string) Result__PetD
 			return Result__PetDetail{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__PetDetail{tag: 0, Ok: PetDetail{Breed: PetBreedSummary{}, Photos: PetPhotos{}, Measurements: []PetMeasurement{}, Tags: []PetTag{}}}
 }
 
 func _main(build func()) int {
@@ -2236,6 +2243,40 @@ func ResponseChecked(r Response) Result__Response {
 	return Result__Response{tag: 1, Failed: Failure{Kind: kind, Message: ("HTTP " + fmt.Sprint(r.Status)), Code: fmt.Sprint(r.Status)}}
 }
 
+func _rtKeyHeard() string {
+	h := m._heard
+	if h.Hearing {
+		return h.Key
+	}
+	return ""
+}
+
+func _rtKeyHeld(which int) bool {
+	h := m._heard
+	if h.Hearing {
+		if which == 0 {
+			return h.Ctrl
+		} else {
+			if which == 1 {
+				return h.Alt
+			} else {
+				if which == 2 {
+					return h.Shift
+				} else {
+					if which == 3 {
+						return h.Meta
+					} else {
+						if which == 4 {
+							return h.Editing
+						}
+					}
+				}
+			}
+		}
+	}
+	return false
+}
+
 func LifetimeEnd(life Lifetime) {
 	snglasync.End(life._id)
 }
@@ -2510,6 +2551,7 @@ func _barForget(box cgo.Widget) {
 	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header", nil)
 	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu", nil)
 	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided", nil)
+	cgo.SnglSearchForget(box)
 }
 
 func _windowFor(app *cgo.GApplication) cgo.Widget {
@@ -2557,7 +2599,18 @@ func _menuApply(box cgo.Widget) {
 		if button != nil {
 			menu := cgo.GMenuNew()
 			group := cgo.GSimpleActionGroupNew()
-			_menuItemsFrom(cgo.GtkWidgetGetFirstChild(box), menu, group, 0)
+			var __lt0 *cgo.Widget
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild(box)) == 1 {
+				__lt0 = _firstLeafFrom(cgo.GtkWidgetGetFirstChild(box))
+			} else {
+				__lt0 = nil
+			}
+			only := __lt0
+			if (only != nil) && (_entriesFrom(cgo.GtkWidgetGetFirstChild((*(only)))) > 0) {
+				_menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(only)))), menu, group, 0, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(only)))))
+			} else {
+				_menuItemsFrom(_sectionless(cgo.GtkWidgetGetFirstChild(box)), menu, group, 0)
+			}
 			cgo.GtkWidgetInsertActionGroup((cgo.Widget)(unsafe.Pointer((*(win)))), "sngl", (cgo.Actions)(unsafe.Pointer(group)))
 			cgo.GtkMenuButtonSetPopover((cgo.MenuButton)(unsafe.Pointer((*(button)))), cgo.GtkPopoverMenuNewFromModel((cgo.MenuModel)(unsafe.Pointer(menu))))
 			cgo.GObjectUnref(cgo.Pointer(group))
@@ -2711,22 +2764,29 @@ func _menuMoved(box cgo.Widget, child cgo.Widget) {
 			_barApply(box)
 		}
 	} else {
-		if func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(child)), "sngl-menu-entry")) != nil {
+		if cgo.SnglSearchIs(child) {
 			if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel") != nil {
-				_menuApply(box)
-			} else {
-				if func(h any) *_MenuEntryState {
-					if v, ok := h.(_MenuEntryState); ok {
-						return &v
+				_barApply(box)
+				cgo.SnglSearchApply(box)
+			}
+		} else {
+			if func(h any) *_MenuEntryState {
+				if v, ok := h.(_MenuEntryState); ok {
+					return &v
+				}
+				return nil
+			}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(child)), "sngl-menu-entry")) != nil {
+				if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel") != nil {
+					_menuApply(box)
+				} else {
+					if func(h any) *_MenuEntryState {
+						if v, ok := h.(_MenuEntryState); ok {
+							return &v
+						}
+						return nil
+					}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-menu-entry")) != nil {
+						_entryChanged(box)
 					}
-					return nil
-				}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-menu-entry")) != nil {
-					_entryChanged(box)
 				}
 			}
 		}
@@ -2800,38 +2860,75 @@ func _lookOf(w cgo.Widget) _LookState {
 }
 
 func _lookSetCss(w cgo.Widget, decls string) {
-	css := cgo.DataCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css")
 	held := func(h any) *_LookCssState {
 		if v, ok := h.(_LookCssState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class"))
+	var __lt0 string
 	if decls == "" {
-		if (css != nil) && (held != nil) {
-			cgo.GtkWidgetRemoveCssClass(w, (*(held)).Name)
-			cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", nil)
-			cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", nil)
-		}
+		__lt0 = ""
+	} else {
+		__lt0 = _lookRule(w, "*", decls)
+	}
+	key := __lt0
+	if (held != nil) && ((*(held)).Key == key) {
 		return
 	}
-	name := ""
 	if held != nil {
-		name = (*(held)).Name
+		cgo.GtkWidgetRemoveCssClass(w, (*(held)).Name)
+		cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", nil)
+		cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", nil)
+	}
+	if key == "" {
+		return
+	}
+	display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
+	css := cgo.DataCss(display, ("sngl-look:" + key))
+	name := ""
+	if css != nil {
+		share := func(h any) *_LookCssState {
+			if v, ok := h.(_LookCssState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(css)))), "sngl-look-share"))
+		refs := func(h any) *_LooksState {
+			if v, ok := h.(_LooksState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(css)))), "sngl-look-refs"))
+		var __lt1 string
+		if share != nil {
+			__lt1 = (*(share)).Name
+		} else {
+			__lt1 = ""
+		}
+		name = __lt1
+		var __lt2 int
+		if refs != nil {
+			__lt2 = (*(refs)).Count
+		} else {
+			__lt2 = 0
+		}
+		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer((*(css)))), "sngl-look-refs", _LooksState{Count: (__lt2 + 1)})
+		cgo.GObjectRef(cgo.Pointer((*(css))))
+		cgo.HoldCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", cgo.Pointer((*(css))), _cssShareGone)
 	} else {
 		name = _lookClass()
-	}
-	rule := _lookRule(w, name, decls)
-	if css != nil {
-		cgo.SnglCssLoad((*(css)), rule)
-	} else {
 		made := cgo.GtkCssProviderNew()
-		cgo.SnglCssLoad(made, rule)
-		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", _LookCssState{Name: name})
-		cgo.HoldCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", cgo.Pointer(made), _cssGone)
+		cgo.SnglCssLoad(made, _lookRule(w, name, decls))
+		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(made)), "sngl-look-share", _LookCssState{Name: name, Key: key})
+		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(made)), "sngl-look-refs", _LooksState{Count: 1})
+		cgo.HoldCss(display, ("sngl-look:" + key), cgo.Pointer(made), _cssGone)
 		cgo.GtkStyleContextAddProviderForDisplay(cgo.GdkDisplayGetDefault(), (cgo.StyleProvider)(unsafe.Pointer(made)), 600)
-		cgo.GtkWidgetAddCssClass(w, name)
+		cgo.GObjectRef(cgo.Pointer(made))
+		cgo.HoldCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", cgo.Pointer(made), _cssShareGone)
 	}
+	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", _LookCssState{Name: name, Key: key})
+	cgo.GtkWidgetAddCssClass(w, name)
 }
 
 func _watchParent(w cgo.Widget) {
@@ -2944,7 +3041,7 @@ func _boxUpdate(box cgo.Widget) {
 		if l.Grid {
 			cgo.GtkWidgetQueueResize(box)
 		} else {
-			need := ((l.Justify != 0) || _weightsUneven(box))
+			need := ((((l.Justify != 0) || (l.Width > 0)) || (l.Height > 0)) || _weightsUneven(box))
 			if need && !ours {
 				own := cgo.GtkWidgetGetLayoutManager(box)
 				if own != nil {
@@ -3187,7 +3284,7 @@ func _keysBack(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Point
 	if ((box == nil) || (keyval != 65307)) || (((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0))) {
 		return false
 	}
-	return _windowBack((*(box)))
+	return (cgo.SnglSearchClose((*(box))) || _windowBack((*(box))))
 }
 
 func _barApply(box cgo.Widget) {
@@ -3195,6 +3292,123 @@ func _barApply(box cgo.Widget) {
 	if win != nil {
 		_barApplyTo(box, (*(win)))
 	}
+}
+
+func _leavesFrom(c *cgo.Widget) int {
+	if c != nil {
+		var rest int = _leavesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			var __lt0 int
+			if (*(e)).Group {
+				__lt0 = _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			} else {
+				__lt0 = 1
+			}
+			return (rest + __lt0)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _firstLeafFrom(c *cgo.Widget) *cgo.Widget {
+	if c != nil {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			if !(*(e)).Group {
+				return c
+			}
+			inner := _firstLeafFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			if inner != nil {
+				return inner
+			}
+		}
+		return _firstLeafFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+	}
+	return nil
+}
+
+func _entriesFrom(c *cgo.Widget) int {
+	if c != nil {
+		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		if func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
+			return (rest + 1)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _menuLeavesFrom(c *cgo.Widget, sub cgo.Menu, group cgo.ActionGroup, n int, checkable bool) int {
+	if c != nil {
+		var next int = n
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			if !(*(e)).Group {
+				next = _menuAdd(sub, group, n, (*(c)), checkable)
+			} else {
+				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
+					inner := cgo.GtkWidgetGetFirstChild((*(c)))
+					next = _menuSection(sub, (*(e)).Label, func(sec cgo.Menu) int { return _menuLeavesFrom(inner, sec, group, n, checkable) })
+				}
+			}
+		}
+		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling((*(c))), sub, group, next, checkable)
+	}
+	return n
+}
+
+func _sectionless(c *cgo.Widget) *cgo.Widget {
+	first := _firstEntryFrom(c)
+	if (first != nil) && (_entriesFrom(c) == 1) {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(first)))), "sngl-menu-entry"))
+		if ((e != nil) && (*(e)).Group) && ((*(e)).Label == "") {
+			return _sectionless(cgo.GtkWidgetGetFirstChild((*(first))))
+		}
+	}
+	return c
+}
+
+func _checkedFrom(c *cgo.Widget) bool {
+	if c != nil {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if (e != nil) && ((*(e)).Checked || ((*(e)).Group && _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))) {
+			return true
+		}
+		return _checkedFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+	}
+	return false
 }
 
 func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) int {
@@ -3206,14 +3420,21 @@ func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) 
 			}
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
-		if e != nil {
-			if _entriesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) == 0 {
-				next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
-			} else {
-				sub := cgo.GMenuNew()
-				next = _menuLeavesFrom(cgo.GtkWidgetGetFirstChild((*(c))), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))
-				cgo.GMenuAppendSubmenu(menu, (*(e)).Label, (cgo.MenuModel)(unsafe.Pointer(sub)))
-				cgo.GObjectUnref(cgo.Pointer(sub))
+		if (e != nil) && (*(e)).Group {
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
+				inner := cgo.GtkWidgetGetFirstChild((*(c)))
+				next = _menuSection(menu, (*(e)).Label, func(sec cgo.Menu) int { return _menuItemsFrom(inner, sec, group, n) })
+			}
+		} else {
+			if e != nil {
+				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) == 0 {
+					next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
+				} else {
+					sub := cgo.GMenuNew()
+					next = _menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(c)))), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))
+					cgo.GMenuAppendSubmenu(menu, (*(e)).Label, (cgo.MenuModel)(unsafe.Pointer(sub)))
+					cgo.GObjectUnref(cgo.Pointer(sub))
+				}
 			}
 		}
 		return _menuItemsFrom(cgo.GtkWidgetGetNextSibling((*(c))), menu, group, next)
@@ -3413,6 +3634,49 @@ func _backPress(w cgo.Widget) {
 	}
 }
 
+func _lookRule(w cgo.Widget, class string, decls string) string {
+	node := ((cgo.GtkWidgetGetCssName(w) + ".") + class)
+	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkPopoverGetType()) {
+		return (((((node + " > contents, ") + node) + " > arrow { ") + decls) + " }")
+	}
+	rule := (((node + " { ") + decls) + " }")
+	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) && (strings.Index(decls, "background") >= 0) {
+		rule = (rule + ((((((" " + node) + ":hover { background-image: image(alpha(currentColor, 0.1)); } ") + node) + ":active, ") + node) + ":checked { background-image: image(alpha(currentColor, 0.2)); }"))
+	}
+	return rule
+}
+
+func _cssShareGone(p cgo.Pointer) {
+	css := (cgo.Object)(unsafe.Pointer((cgo.CssProvider)(unsafe.Pointer(p))))
+	refs := func(h any) *_LooksState {
+		if v, ok := h.(_LooksState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData(css, "sngl-look-refs"))
+	var __lt0 int
+	if refs != nil {
+		__lt0 = ((*(refs)).Count - 1)
+	} else {
+		__lt0 = 0
+	}
+	var n int = __lt0
+	if n > 0 {
+		cgo.GObjectSetDataFull(css, "sngl-look-refs", _LooksState{Count: n})
+	} else {
+		share := func(h any) *_LookCssState {
+			if v, ok := h.(_LookCssState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData(css, "sngl-look-share"))
+		if share != nil {
+			cgo.SetData((cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault())), ("sngl-look:" + (*(share)).Key), nil)
+		}
+	}
+	cgo.GObjectUnref(p)
+}
+
 func _lookClass() string {
 	display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
 	looks := func(h any) *_LooksState {
@@ -3427,18 +3691,6 @@ func _lookClass() string {
 	}
 	cgo.GObjectSetDataFull(display, "sngl-looks", _LooksState{Count: n})
 	return ("sngl-look-" + fmt.Sprint(n))
-}
-
-func _lookRule(w cgo.Widget, class string, decls string) string {
-	node := ((cgo.GtkWidgetGetCssName(w) + ".") + class)
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkPopoverGetType()) {
-		return (((((node + " > contents, ") + node) + " > arrow { ") + decls) + " }")
-	}
-	rule := (((node + " { ") + decls) + " }")
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) && (strings.Index(decls, "background") >= 0) {
-		rule = (rule + ((((((" " + node) + ":hover { background-image: image(alpha(currentColor, 0.1)); } ") + node) + ":active, ") + node) + ":checked { background-image: image(alpha(currentColor, 0.2)); }"))
-	}
-	return rule
 }
 
 func _cssGone(p cgo.Pointer) {
@@ -3609,63 +3861,49 @@ func _flexMode(box cgo.Widget) int {
 }
 
 func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
-	var axis int = int(_boxAxis(box))
-	kids := _childrenOf(box, true)
-	var n int = len(kids)
-	var minimum int = 0
-	var natural int = 0
-	var i int = 0
-	if orientation == axis {
-		for i < n {
-			var cmin int = 0
-			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
-			minimum += cmin
-			natural += cnat
-			i += 1
-		}
-		if n > 1 {
-			minimum += (_boxSpacing(box) * (n - 1))
-			natural += (_boxSpacing(box) * (n - 1))
-		}
+	l := _lookOf(box)
+	var __lt0 int
+	if orientation == 0 {
+		__lt0 = l.Width
 	} else {
-		sized := ((forSize >= 0) && (n > 0))
-		sizes := []int{}
-		if sized {
-			sizes = _flexSizes(box, axis, forSize, -1, kids).Sizes
-		}
-		for i < n {
-			var cmin int = 0
-			var cnat int = 0
-			var __lt0 int
-			if sized {
-				__lt0 = sizes[i]
-			} else {
-				__lt0 = -1
-			}
-			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
-			cmin = __ref1.Out3
-			cnat = __ref1.Out4
-			var __lt1 int
-			if cmin > minimum {
-				__lt1 = cmin
-			} else {
-				__lt1 = minimum
-			}
-			minimum = __lt1
-			var __lt2 int
-			if cnat > natural {
-				__lt2 = cnat
-			} else {
-				__lt2 = natural
-			}
-			natural = __lt2
-			i += 1
-		}
+		__lt0 = l.Height
 	}
-	return Measured{Minimum: minimum, Natural: natural, MinimumBaseline: -1, NaturalBaseline: -1}
+	var asked int = __lt0
+	var __lt1 int
+	if orientation == 0 {
+		__lt1 = l.Height
+	} else {
+		__lt1 = l.Width
+	}
+	var across int = __lt1
+	var at int = forSize
+	if (at < 0) && (across > 0) {
+		var __lt2 int
+		if orientation == 0 {
+			__lt2 = 1
+		} else {
+			__lt2 = 0
+		}
+		var least int = _flexMeasureKids(box, __lt2, -1).Minimum
+		var __lt3 int
+		if least > across {
+			__lt3 = least
+		} else {
+			__lt3 = across
+		}
+		at = __lt3
+	}
+	m__l0 := _flexMeasureKids(box, orientation, at)
+	if asked > 0 {
+		var __lt4 int
+		if m__l0.Minimum > asked {
+			__lt4 = m__l0.Minimum
+		} else {
+			__lt4 = asked
+		}
+		m__l0.Natural = __lt4
+	}
+	return m__l0
 }
 
 func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
@@ -4087,7 +4325,7 @@ func _barApplyTo(box cgo.Widget, win cgo.Window) {
 	canBack := (_backFrom(cgo.GtkWidgetGetFirstChild(box)) != nil)
 	if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided") == nil {
 		cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided", cgo.Pointer(box))
-		if (entries > 0) || canBack {
+		if ((entries > 0) || canBack) || cgo.SnglSearchHas(box) {
 			made := cgo.GtkHeaderBarNew()
 			_setBarPart(box, "sngl-header", made)
 			cgo.GtkWindowSetTitlebar(win, made)
@@ -4119,22 +4357,7 @@ func _barApplyTo(box cgo.Widget, win cgo.Window) {
 	if menu != nil {
 		cgo.SetVisible((*(menu)), (entries > 0))
 	}
-}
-
-func _entriesFrom(c *cgo.Widget) int {
-	if c != nil {
-		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
-		if func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
-			return (rest + 1)
-		}
-		return rest
-	}
-	return 0
+	cgo.SnglSearchApply(box)
 }
 
 func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkable bool) int {
@@ -4159,36 +4382,27 @@ func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkab
 	return (n + 1)
 }
 
-func _menuLeavesFrom(c *cgo.Widget, sub cgo.Menu, group cgo.ActionGroup, n int, checkable bool) int {
+func _menuSection(menu cgo.Menu, label string, fill func(cgo.Menu) int) int {
+	sec := cgo.GMenuNew()
+	var next int = fill(sec)
+	cgo.SnglMenuAppendSection(menu, label, (cgo.MenuModel)(unsafe.Pointer(sec)))
+	cgo.GObjectUnref(cgo.Pointer(sec))
+	return next
+}
+
+func _firstEntryFrom(c *cgo.Widget) *cgo.Widget {
 	if c != nil {
-		var next int = n
 		if func(h any) *_MenuEntryState {
 			if v, ok := h.(_MenuEntryState); ok {
 				return &v
 			}
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
-			next = _menuAdd(sub, group, n, (*(c)), checkable)
+			return c
 		}
-		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling((*(c))), sub, group, next, checkable)
+		return _firstEntryFrom(cgo.GtkWidgetGetNextSibling((*(c))))
 	}
-	return n
-}
-
-func _checkedFrom(c *cgo.Widget) bool {
-	if c != nil {
-		e := func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
-		if (e != nil) && (*(e)).Checked {
-			return true
-		}
-		return _checkedFrom(cgo.GtkWidgetGetNextSibling((*(c))))
-	}
-	return false
+	return nil
 }
 
 func _iconDir(display cgo.Object) string {
@@ -4326,16 +4540,64 @@ func _lookWeight(c cgo.Widget, o int) float64 {
 	return __lt1
 }
 
-func _boxSpacing(box cgo.Widget) int {
-	l := _lookOf(box)
-	if l.Spaced {
-		return l.Spacing
+func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
+	var axis int = int(_boxAxis(box))
+	kids := _childrenOf(box, true)
+	var n int = len(kids)
+	var minimum int = 0
+	var natural int = 0
+	var i int = 0
+	if orientation == axis {
+		for i < n {
+			var cmin int = 0
+			var cnat int = 0
+			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
+			cmin = __ref0.Out3
+			cnat = __ref0.Out4
+			minimum += cmin
+			natural += cnat
+			i += 1
+		}
+		if n > 1 {
+			minimum += (_boxSpacing(box) * (n - 1))
+			natural += (_boxSpacing(box) * (n - 1))
+		}
+	} else {
+		sized := ((forSize >= 0) && (n > 0))
+		sizes := []int{}
+		if sized {
+			sizes = _flexSizes(box, axis, forSize, -1, kids).Sizes
+		}
+		for i < n {
+			var cmin int = 0
+			var cnat int = 0
+			var __lt0 int
+			if sized {
+				__lt0 = sizes[i]
+			} else {
+				__lt0 = -1
+			}
+			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
+			cmin = __ref1.Out3
+			cnat = __ref1.Out4
+			var __lt1 int
+			if cmin > minimum {
+				__lt1 = cmin
+			} else {
+				__lt1 = minimum
+			}
+			minimum = __lt1
+			var __lt2 int
+			if cnat > natural {
+				__lt2 = cnat
+			} else {
+				__lt2 = natural
+			}
+			natural = __lt2
+			i += 1
+		}
 	}
-	own := cgo.DataLayout((cgo.Object)(unsafe.Pointer(box)), "sngl-box-layout")
-	if own != nil {
-		return int(cgo.GtkBoxLayoutGetSpacing((cgo.BoxLayout)(unsafe.Pointer((*(own))))))
-	}
-	return cgo.GtkBoxGetSpacing((cgo.PGtkBox)(unsafe.Pointer(box)))
+	return Measured{Minimum: minimum, Natural: natural, MinimumBaseline: -1, NaturalBaseline: -1}
 }
 
 func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget) _FlexSizes {
@@ -4397,6 +4659,18 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		__lt2 = spare
 	}
 	return _FlexSizes{Sizes: sizes, Spare: __lt2}
+}
+
+func _boxSpacing(box cgo.Widget) int {
+	l := _lookOf(box)
+	if l.Spaced {
+		return l.Spacing
+	}
+	own := cgo.DataLayout((cgo.Object)(unsafe.Pointer(box)), "sngl-box-layout")
+	if own != nil {
+		return int(cgo.GtkBoxLayoutGetSpacing((cgo.BoxLayout)(unsafe.Pointer((*(own))))))
+	}
+	return cgo.GtkBoxGetSpacing((cgo.PGtkBox)(unsafe.Pointer(box)))
 }
 
 func _place(w cgo.Widget, x int, y int, width int, height int) {
@@ -4593,7 +4867,8 @@ func __effect0_mount() {
 	m.attempt__inst1 += 1
 	var mine int = m.attempt__inst1
 	if __effect0_mount_key.N == m.asked__inst1 {
-		m.failure__inst1 = nil
+		var __held_failure *Failure
+		m.failure__inst1 = __held_failure
 	}
 	m.asked__inst1 = __effect0_mount_key.N
 	m.pending__inst0 = true
@@ -4614,18 +4889,24 @@ func __effect0_mount() {
 			switch {
 			case (r.tag == 0):
 				got := r.Ok
-				m.page__inst0 = snglSome(got)
+				__held_value2 := snglSome(got)
+				__held_value1 := __held_value2
+				__held_value := __held_value1
+				m.page__inst0 = __held_value
 				__renderSlot0(m.__n4)
-				m.failure__inst1 = nil
+				var __held_failure1 *Failure
+				m.failure__inst1 = __held_failure1
 			default:
 				got := r.Failed
-				m.failure__inst1 = func(_p1 *Failure) *Failure {
+				__held_failure3 := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				__held_failure2 := __held_failure3
+				m.failure__inst1 = __held_failure2
 			}
 		})
 	}()
@@ -4681,7 +4962,8 @@ func __effect1_mount() {
 	m.attempt__inst0 += 1
 	var mine int = m.attempt__inst0
 	if __effect1_mount_key.N == m.asked__inst0 {
-		m.failure__inst0 = nil
+		var __held_failure *Failure
+		m.failure__inst0 = __held_failure
 		__renderSlot2(m.__n4)
 	}
 	m.asked__inst0 = __effect1_mount_key.N
@@ -4703,19 +4985,24 @@ func __effect1_mount() {
 			switch {
 			case (r.tag == 0):
 				got := r.Ok
-				m.pet__inst0 = snglSome(got)
+				__held_value1 := snglSome(got)
+				__held_value := __held_value1
+				m.pet__inst0 = __held_value
 				__renderSlot3(m.__n4)
-				m.failure__inst0 = nil
+				var __held_failure1 *Failure
+				m.failure__inst0 = __held_failure1
 				__renderSlot2(m.__n4)
 			default:
 				got := r.Failed
-				m.failure__inst0 = func(_p1 *Failure) *Failure {
+				__held_failure3 := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
+				__held_failure2 := __held_failure3
+				m.failure__inst0 = __held_failure2
 				__renderSlot2(m.__n4)
 			}
 		})
@@ -5135,6 +5422,15 @@ func __renderSlot3(parent cgo.Widget) {
 	}
 }
 
+func __n4_key_handler() {
+	_rtKeyHeard()
+	_rtKeyHeld(0)
+	_rtKeyHeld(1)
+	_rtKeyHeld(2)
+	_rtKeyHeld(3)
+	_rtKeyHeld(4)
+}
+
 func __n4_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
 	_rtToplevelSetVisible(m.__n4, m.visible__inst0)
@@ -5316,6 +5612,7 @@ func snglBuild() {
 	m.__n4 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.__n4, "Petstore")
 	_rtToplevelSetVisible(m.__n4, m.visible__inst0)
+	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(m.__n4)), "sngl-key", _KeyState{Run: __n4_key_handler})
 	_rtToplevelOnVisible(m.__n4, __n4_visible_handler)
 	__renderSlot0(m.__n4)
 	m.__n11 = cgo.GtkButtonNew()
@@ -5408,13 +5705,14 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -5572,137 +5870,176 @@ sealed class SnglResult__PetBreedDetail {
     data class Failed(val value: Failure) : SnglResult__PetBreedDetail()
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var offset__inst0 by remember { mutableStateOf(0) }
-    var page__inst0 by remember { mutableStateOf<PaginatedPetSummaryList?>(null) }
-    var pet__inst0 by remember { mutableStateOf<PetDetail?>(null) }
-    var loading__inst0 by remember { mutableStateOf(false) }
-    var failure__inst0 by remember { mutableStateOf<Failure?>(null) }
-    var from__inst0 by remember { mutableStateOf("-") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var pending__inst0 by remember { mutableStateOf(false) }
-    var failure__inst1 by remember { mutableStateOf<Failure?>(null) }
-    var attempt__inst0 by remember { mutableStateOf(0) }
-    var refreshes__inst0 by remember { mutableStateOf(0) }
-    var asked__inst0 by remember { mutableStateOf(-1) }
-    var life__inst0 by remember { mutableStateOf(Lifetime()) }
-    var attempt__inst1 by remember { mutableStateOf(0) }
-    var refreshes__inst1 by remember { mutableStateOf(0) }
-    var asked__inst1 by remember { mutableStateOf(-1) }
-    var life__inst1 by remember { mutableStateOf(Lifetime()) }
-
-
+class MainScreenState {
+    var offset__inst0 by mutableStateOf(0)
+    var page__inst0 by mutableStateOf<PaginatedPetSummaryList?>(null)
+    var pet__inst0 by mutableStateOf<PetDetail?>(null)
+    var loading__inst0 by mutableStateOf(false)
+    var failure__inst0 by mutableStateOf<Failure?>(null)
+    var from__inst0 by mutableStateOf("-")
+    var visible__inst0 by mutableStateOf(true)
+    var pending__inst0 by mutableStateOf(false)
+    var failure__inst1 by mutableStateOf<Failure?>(null)
+    var attempt__inst0 by mutableStateOf(0)
+    var refreshes__inst0 by mutableStateOf(0)
+    var asked__inst0 by mutableStateOf(-1)
+    var life__inst0 by mutableStateOf(Lifetime())
+    var attempt__inst1 by mutableStateOf(0)
+    var refreshes__inst1 by mutableStateOf(0)
+    var asked__inst1 by mutableStateOf(-1)
+    var life__inst1 by mutableStateOf(Lifetime())
     fun __after_sngl_async_refresh__inst2() {
         return
     }
-
-
     fun __after_sngl_async_refresh__inst3() {
         return
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            DisposableEffect(__anon_key_n_92242e(key = __anon_limit_offset_7e7555(limit = 20, offset = offset__inst0), n = refreshes__inst1)) {
-                val __snglEffectKey = __anon_key_n_92242e(key = __anon_limit_offset_7e7555(limit = 20, offset = offset__inst0), n = refreshes__inst1)
+            DisposableEffect(__anon_key_n_92242e(key = __anon_limit_offset_7e7555(limit = 20, offset = state.offset__inst0), n = state.refreshes__inst1)) {
+                val __snglEffectKey = __anon_key_n_92242e(key = __anon_limit_offset_7e7555(limit = 20, offset = state.offset__inst0), n = state.refreshes__inst1)
                 run {
                     val k = __snglEffectKey
                     SnglCodec.start {
-                    	attempt__inst1 += 1
-                    	var mine = attempt__inst1
-                    	if ((k.n == asked__inst1)) {
-                    		failure__inst1 = null
+                    	state.attempt__inst1 += 1
+                    	var mine = state.attempt__inst1
+                    	if ((k.n == state.asked__inst1)) {
+                    		var __held_failure: Failure? = null
+                    		state.failure__inst1 = __held_failure
                     	}
-                    	asked__inst1 = k.n
-                    	pending__inst0 = true
-                    	life__inst1 = Lifetime(_id = SnglCodec.begin())
-                    	var r: SnglResult__PaginatedPetSummaryList = petListCall(k.key.limit, k.key.offset, life__inst1, "https://petstore.example")
-                    	if ((((mine != attempt__inst1) || (k.key != __anon_limit_offset_7e7555(limit = 20, offset = offset__inst0))) || (k.n != refreshes__inst1))) {
+                    	state.asked__inst1 = k.n
+                    	state.pending__inst0 = true
+                    	state.life__inst1 = Lifetime(_id = SnglCodec.begin())
+                    	var r: SnglResult__PaginatedPetSummaryList = petListCall(k.key.limit, k.key.offset, state.life__inst1, "https://petstore.example")
+                    	if ((((mine != state.attempt__inst1) || (k.key != __anon_limit_offset_7e7555(limit = 20, offset = state.offset__inst0))) || (k.n != state.refreshes__inst1))) {
                     		return@start
                     	}
-                    	pending__inst0 = false
+                    	state.pending__inst0 = false
                     	when {
                     		(r is SnglResult__PaginatedPetSummaryList.Ok) -> {
                     			var got = (r as SnglResult__PaginatedPetSummaryList.Ok).value
-                    			page__inst0 = got
-                    			failure__inst1 = null
+                    			var __held_value2: PaginatedPetSummaryList? = got
+                    			var __held_value1: PaginatedPetSummaryList? = __held_value2
+                    			var __held_value: PaginatedPetSummaryList? = __held_value1
+                    			state.page__inst0 = __held_value
+                    			var __held_failure1: Failure? = null
+                    			state.failure__inst1 = __held_failure1
                     		}
                     		else -> {
                     			var got = (r as SnglResult__PaginatedPetSummaryList.Failed).value
-                    			failure__inst1 = got?.let { _o1 -> _o1.copy() }
+                    			var __held_failure3: Failure? = got
+                    			var __held_failure2: Failure? = __held_failure3
+                    			state.failure__inst1 = __held_failure2
                     		}
                     	}
                     }
                 }
                 onDispose {
-                    attempt__inst1 += 1
-                    life__inst1.end()
+                    state.attempt__inst1 += 1
+                    state.life__inst1.end()
                 }
             }
-            if ((page__inst0 != null)) {
-                for (p in page__inst0!!.results) {
+            if ((state.page__inst0 != null)) {
+                for (p in state.page__inst0!!.results) {
                     Text(text = p.name, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
                 }
             }
             Button(onClick = {
-                offset__inst0 += 20
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                state.offset__inst0 += 20
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "More", modifier = Modifier)
             }
-            DisposableEffect(__anon_key_n_a1dba7(key = "rex", n = refreshes__inst0)) {
-                val __snglEffectKey = __anon_key_n_a1dba7(key = "rex", n = refreshes__inst0)
+            DisposableEffect(__anon_key_n_a1dba7(key = "rex", n = state.refreshes__inst0)) {
+                val __snglEffectKey = __anon_key_n_a1dba7(key = "rex", n = state.refreshes__inst0)
                 run {
                     val k = __snglEffectKey
                     SnglCodec.start {
-                    	attempt__inst0 += 1
-                    	var mine = attempt__inst0
-                    	if ((k.n == asked__inst0)) {
-                    		failure__inst0 = null
+                    	state.attempt__inst0 += 1
+                    	var mine = state.attempt__inst0
+                    	if ((k.n == state.asked__inst0)) {
+                    		var __held_failure: Failure? = null
+                    		state.failure__inst0 = __held_failure
                     	}
-                    	asked__inst0 = k.n
-                    	loading__inst0 = true
-                    	life__inst0 = Lifetime(_id = SnglCodec.begin())
-                    	var r: SnglResult__PetDetail = petRetrieveCall(k.key, life__inst0, "https://mirror.example")
-                    	if ((((mine != attempt__inst0) || (k.key != "rex")) || (k.n != refreshes__inst0))) {
+                    	state.asked__inst0 = k.n
+                    	state.loading__inst0 = true
+                    	state.life__inst0 = Lifetime(_id = SnglCodec.begin())
+                    	var r: SnglResult__PetDetail = petRetrieveCall(k.key, state.life__inst0, "https://mirror.example")
+                    	if ((((mine != state.attempt__inst0) || (k.key != "rex")) || (k.n != state.refreshes__inst0))) {
                     		return@start
                     	}
-                    	loading__inst0 = false
+                    	state.loading__inst0 = false
                     	when {
                     		(r is SnglResult__PetDetail.Ok) -> {
                     			var got = (r as SnglResult__PetDetail.Ok).value
-                    			pet__inst0 = got
-                    			failure__inst0 = null
+                    			var __held_value1: PetDetail? = got
+                    			var __held_value: PetDetail? = __held_value1
+                    			state.pet__inst0 = __held_value
+                    			var __held_failure1: Failure? = null
+                    			state.failure__inst0 = __held_failure1
                     		}
                     		else -> {
                     			var got = (r as SnglResult__PetDetail.Failed).value
-                    			failure__inst0 = got?.let { _o1 -> _o1.copy() }
+                    			var __held_failure3: Failure? = got
+                    			var __held_failure2: Failure? = __held_failure3
+                    			state.failure__inst0 = __held_failure2
                     		}
                     	}
                     }
                 }
                 onDispose {
-                    attempt__inst0 += 1
-                    life__inst0.end()
+                    state.attempt__inst0 += 1
+                    state.life__inst0.end()
                 }
             }
-            if (loading__inst0) {
+            if (state.loading__inst0) {
                 CircularProgressIndicator(modifier = Modifier.safeDrawingPadding())
             }
-            if ((failure__inst0 != null)) {
-                Text(text = ("Could not load rex: " + failure__inst0!!.message), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            if ((state.failure__inst0 != null)) {
+                Text(text = ("Could not load rex: " + state.failure__inst0!!.message), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             }
-            if ((pet__inst0 != null)) {
-                Text(text = ((("#" + pet__inst0!!.id.toString()) + " ") + pet__inst0!!.name), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-                for (t in pet__inst0!!.tags) {
+            if ((state.pet__inst0 != null)) {
+                Text(text = ((("#" + state.pet__inst0!!.id.toString()) + " ") + state.pet__inst0!!.name), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+                for (t in state.pet__inst0!!.tags) {
                     Badge(modifier = Modifier.safeDrawingPadding(), containerColor = BadgeDefaults.containerColor, contentColor = contentColorFor(BadgeDefaults.containerColor)) {
                         Text(text = t.type.name, modifier = Modifier)
                     }
@@ -5714,31 +6051,31 @@ fun MainScreen() {
                 	when {
                 		(__match0 is SnglResult__PetBreedDetail.Ok) -> {
                 			var r = (__match0 as SnglResult__PetBreedDetail.Ok).value
-                			from__inst0 = (if ((r.parentBreed != null)) r.parentBreed!!.name else "nothing")
+                			state.from__inst0 = (if ((r.parentBreed != null)) r.parentBreed!!.name else "nothing")
                 		}
                 		else -> {
                 			var r = (__match0 as SnglResult__PetBreedDetail.Failed).value
-                			from__inst0 = r.message
+                			state.from__inst0 = r.message
                 		}
                 	}
                 }
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "Bred from", modifier = Modifier)
             }
-            Text(text = from__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.from__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
 
 suspend fun petBreedRetrieveCall(id: String, life: Lifetime, __ctx_server: String): SnglResult__PetBreedDetail {
-    var __match2: SnglResult__Response = _answered(run { val __r = SnglCodec.send("get", (((__ctx_server + "/api/v1/pet-breeds/") + SnglCodec.escape(id)) + "/"), emptyMap(), null, life._id); if (__r.failed) (if (__r.cancelled) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __r.message)) else if (__r.timeout) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.TIMEOUT, message = __r.message)) else SnglResult__Response.Failed(Failure(message = __r.message))) else SnglResult__Response.Ok(Response(status = __r.status, headers = __r.headers, body = __r.body)) })
+    var __match0: SnglResult__Response = _answered(run { val __r = SnglCodec.send("get", (((__ctx_server + "/api/v1/pet-breeds/") + SnglCodec.escape(id)) + "/"), emptyMap(), null, life._id); if (__r.failed) (if (__r.cancelled) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __r.message)) else if (__r.timeout) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.TIMEOUT, message = __r.message)) else SnglResult__Response.Failed(Failure(message = __r.message))) else SnglResult__Response.Ok(Response(status = __r.status, headers = __r.headers, body = __r.body)) })
     when {
-    	(__match2 is SnglResult__Response.Failed) -> {
-    		var r = (__match2 as SnglResult__Response.Failed).value
+    	(__match0 is SnglResult__Response.Failed) -> {
+    		var r = (__match0 as SnglResult__Response.Failed).value
     		return SnglResult__PetBreedDetail.Failed(r.copy())
     	}
     	else -> {
-    		var r = (__match2 as SnglResult__Response.Ok).value
+    		var r = (__match0 as SnglResult__Response.Ok).value
     		return run { val __r = SnglCodec.decode(r.body, run { val c0 = SnglCodec<PetBreedDetail>(SnglCodec.STRUCT); val c1 = SnglCodec<PetBreedSummary>(SnglCodec.STRUCT); c0.fields = listOf(SnglCodecField("id", SnglCodec.int()), SnglCodecField("name", SnglCodec.string()), SnglCodecField("parent_breed", SnglCodec.option(c1))); c0.make = { a -> PetBreedDetail(id = a.at(0), name = a.at(1), parentBreed = a.at(2)) }; c0.read = { v -> listOf<Any?>(v.id, v.name, v.parentBreed) }; c1.fields = listOf(SnglCodecField("name", SnglCodec.string()), SnglCodecField("url", SnglCodec.string())); c1.make = { a -> PetBreedSummary(name = a.at(0), url = a.at(1)) }; c1.read = { v -> listOf<Any?>(v.name, v.url) }; c0 }); if (__r.error != null) SnglResult__PetBreedDetail.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__PetBreedDetail.Ok(__r.value) }
     	}
     }
@@ -5775,14 +6112,14 @@ suspend fun petListCall(limit: Int?, offset: Int?, life: Lifetime, __ctx_server:
 }
 
 suspend fun petRetrieveCall(id: String, life: Lifetime, __ctx_server: String): SnglResult__PetDetail {
-    var __match1: SnglResult__Response = _answered(run { val __r = SnglCodec.send("get", (((__ctx_server + "/api/v1/pets/") + SnglCodec.escape(id)) + "/"), emptyMap(), null, life._id); if (__r.failed) (if (__r.cancelled) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __r.message)) else if (__r.timeout) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.TIMEOUT, message = __r.message)) else SnglResult__Response.Failed(Failure(message = __r.message))) else SnglResult__Response.Ok(Response(status = __r.status, headers = __r.headers, body = __r.body)) })
+    var __match0: SnglResult__Response = _answered(run { val __r = SnglCodec.send("get", (((__ctx_server + "/api/v1/pets/") + SnglCodec.escape(id)) + "/"), emptyMap(), null, life._id); if (__r.failed) (if (__r.cancelled) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.CANCELLED, message = __r.message)) else if (__r.timeout) SnglResult__Response.Failed(Failure(kind = SnglFailureKind.TIMEOUT, message = __r.message)) else SnglResult__Response.Failed(Failure(message = __r.message))) else SnglResult__Response.Ok(Response(status = __r.status, headers = __r.headers, body = __r.body)) })
     when {
-    	(__match1 is SnglResult__Response.Failed) -> {
-    		var r = (__match1 as SnglResult__Response.Failed).value
+    	(__match0 is SnglResult__Response.Failed) -> {
+    		var r = (__match0 as SnglResult__Response.Failed).value
     		return SnglResult__PetDetail.Failed(r.copy())
     	}
     	else -> {
-    		var r = (__match1 as SnglResult__Response.Ok).value
+    		var r = (__match0 as SnglResult__Response.Ok).value
     		return run { val __r = SnglCodec.decode(r.body, run { val c0 = SnglCodec<PetDetail>(SnglCodec.STRUCT); val c1 = SnglCodec<PetBreedSummary>(SnglCodec.STRUCT); val c2 = SnglCodec<PetPhotos>(SnglCodec.STRUCT); val c3 = SnglCodec<PetMeasurement>(SnglCodec.STRUCT); val c4 = SnglCodec<MeasureSummary>(SnglCodec.STRUCT); val c5 = SnglCodec<PetTag>(SnglCodec.STRUCT); val c6 = SnglCodec<TagSummary>(SnglCodec.STRUCT); c0.fields = listOf(SnglCodecField("id", SnglCodec.int()), SnglCodecField("name", SnglCodec.string()), SnglCodecField("adoption_fee", SnglCodec.option(SnglCodec.int())), SnglCodecField("age", SnglCodec.option(SnglCodec.int())), SnglCodecField("is_available", SnglCodec.option(SnglCodec.bool())), SnglCodecField("breed", c1), SnglCodecField("photos", c2), SnglCodecField("measurements", SnglCodec.list(c3)), SnglCodecField("tags", SnglCodec.list(c5))); c0.make = { a -> PetDetail(id = a.at(0), name = a.at(1), adoptionFee = a.at(2), age = a.at(3), isAvailable = a.at(4), breed = a.at(5), photos = a.at(6), measurements = a.at(7), tags = a.at(8)) }; c0.read = { v -> listOf<Any?>(v.id, v.name, v.adoptionFee, v.age, v.isAvailable, v.breed, v.photos, v.measurements, v.tags) }; c1.fields = listOf(SnglCodecField("name", SnglCodec.string()), SnglCodecField("url", SnglCodec.string())); c1.make = { a -> PetBreedSummary(name = a.at(0), url = a.at(1)) }; c1.read = { v -> listOf<Any?>(v.name, v.url) }; c2.fields = listOf(SnglCodecField("thumbnail_url", SnglCodec.option(SnglCodec.string()))); c2.make = { a -> PetPhotos(thumbnailUrl = a.at(0)) }; c2.read = { v -> listOf<Any?>(v.thumbnailUrl) }; c3.fields = listOf(SnglCodecField("base_value", SnglCodec.int()), SnglCodecField("margin", SnglCodec.int()), SnglCodecField("measure", c4)); c3.make = { a -> PetMeasurement(baseValue = a.at(0), margin = a.at(1), measure = a.at(2)) }; c3.read = { v -> listOf<Any?>(v.baseValue, v.margin, v.measure) }; c4.fields = listOf(SnglCodecField("name", SnglCodec.string()), SnglCodecField("url", SnglCodec.string())); c4.make = { a -> MeasureSummary(name = a.at(0), url = a.at(1)) }; c4.read = { v -> listOf<Any?>(v.name, v.url) }; c5.fields = listOf(SnglCodecField("slot", SnglCodec.int()), SnglCodecField("type", c6)); c5.make = { a -> PetTag(slot = a.at(0), type = a.at(1)) }; c5.read = { v -> listOf<Any?>(v.slot, v.type) }; c6.fields = listOf(SnglCodecField("name", SnglCodec.string()), SnglCodecField("url", SnglCodec.string())); c6.make = { a -> TagSummary(name = a.at(0), url = a.at(1)) }; c6.read = { v -> listOf<Any?>(v.name, v.url) }; c0 }); if (__r.error != null) SnglResult__PetDetail.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__PetDetail.Ok(__r.value) }
     	}
     }
@@ -6288,14 +6625,14 @@ body { font-family: system-ui, sans-serif; }
   state.life__inst0 = { _id: 0 };
   state.life__inst1 = { _id: 0 };
   async function petBreedRetrieveCall(id, life, __ctx_server) {
-    let __match2 = _answered(((__r) => __r.f ? __r.c ? { tag: "failed", value: { kind: "cancelled", message: __r.m, code: "" } } : __r.t ? { tag: "failed", value: { kind: "timeout", message: __r.m, code: "" } } : { tag: "failed", value: { kind: "transport", message: __r.m, code: "" } } : { tag: "ok", value: { status: __r.s, headers: __r.h, body: __r.b } })(await _snglHTTPSend("get", __ctx_server + "/api/v1/pet-breeds/" + encodeURIComponent(id).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()) + "/", null, null, life._id)));
-    if (__match2.tag === "failed") {
+    let __match0 = _answered(((__r) => __r.f ? __r.c ? { tag: "failed", value: { kind: "cancelled", message: __r.m, code: "" } } : __r.t ? { tag: "failed", value: { kind: "timeout", message: __r.m, code: "" } } : { tag: "failed", value: { kind: "transport", message: __r.m, code: "" } } : { tag: "ok", value: { status: __r.s, headers: __r.h, body: __r.b } })(await _snglHTTPSend("get", __ctx_server + "/api/v1/pet-breeds/" + encodeURIComponent(id).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()) + "/", null, null, life._id)));
+    if (__match0.tag === "failed") {
       ;
-      let r = __match2.value;
+      let r = __match0.value;
       return { tag: "failed", value: { ...r } };
     } else {
       ;
-      let r = __match2.value;
+      let r = __match0.value;
       return ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(r.body, (() => {
         const c0 = { k: "s" };
         const c1 = { k: "s" };
@@ -6345,14 +6682,14 @@ body { font-family: system-ui, sans-serif; }
     return { tag: "ok", value: { count: 0, next: null, previous: null, results: [] } };
   }
   async function petRetrieveCall(id, life, __ctx_server) {
-    let __match1 = _answered(((__r) => __r.f ? __r.c ? { tag: "failed", value: { kind: "cancelled", message: __r.m, code: "" } } : __r.t ? { tag: "failed", value: { kind: "timeout", message: __r.m, code: "" } } : { tag: "failed", value: { kind: "transport", message: __r.m, code: "" } } : { tag: "ok", value: { status: __r.s, headers: __r.h, body: __r.b } })(await _snglHTTPSend("get", __ctx_server + "/api/v1/pets/" + encodeURIComponent(id).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()) + "/", null, null, life._id)));
-    if (__match1.tag === "failed") {
+    let __match0 = _answered(((__r) => __r.f ? __r.c ? { tag: "failed", value: { kind: "cancelled", message: __r.m, code: "" } } : __r.t ? { tag: "failed", value: { kind: "timeout", message: __r.m, code: "" } } : { tag: "failed", value: { kind: "transport", message: __r.m, code: "" } } : { tag: "ok", value: { status: __r.s, headers: __r.h, body: __r.b } })(await _snglHTTPSend("get", __ctx_server + "/api/v1/pets/" + encodeURIComponent(id).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()) + "/", null, null, life._id)));
+    if (__match0.tag === "failed") {
       ;
-      let r = __match1.value;
+      let r = __match0.value;
       return { tag: "failed", value: { ...r } };
     } else {
       ;
-      let r = __match1.value;
+      let r = __match0.value;
       return ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(r.body, (() => {
         const c0 = { k: "s" };
         const c1 = { k: "s" };
@@ -6411,7 +6748,8 @@ body { font-family: system-ui, sans-serif; }
     let mine = state.attempt__inst1;
     if (__effect0_mount_key.n === state.asked__inst1) {
       ;
-      state.failure__inst1 = null;
+      let __held_failure = null;
+      state.failure__inst1 = __held_failure;
     }
     ;
     state.asked__inst1 = __effect0_mount_key.n;
@@ -6427,13 +6765,19 @@ body { font-family: system-ui, sans-serif; }
     if (r.tag === "ok") {
       ;
       let got = r.value;
-      state.page__inst0 = got;
+      let __held_value2 = got;
+      let __held_value1 = __held_value2;
+      let __held_value = __held_value1;
+      state.page__inst0 = __held_value;
       __renderSlot0(__slotAnchor_0);
-      state.failure__inst1 = null;
+      let __held_failure1 = null;
+      state.failure__inst1 = __held_failure1;
     } else {
       ;
       let got = r.value;
-      state.failure__inst1 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      let __held_failure3 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      let __held_failure2 = __held_failure3;
+      state.failure__inst1 = __held_failure2;
     }
     ;
   }
@@ -6447,7 +6791,8 @@ body { font-family: system-ui, sans-serif; }
     let mine = state.attempt__inst0;
     if (__effect1_mount_key.n === state.asked__inst0) {
       ;
-      state.failure__inst0 = null;
+      let __held_failure = null;
+      state.failure__inst0 = __held_failure;
       __renderSlot2(__slotAnchor_2);
     }
     ;
@@ -6466,14 +6811,19 @@ body { font-family: system-ui, sans-serif; }
     if (r.tag === "ok") {
       ;
       let got = r.value;
-      state.pet__inst0 = got;
+      let __held_value1 = got;
+      let __held_value = __held_value1;
+      state.pet__inst0 = __held_value;
       __renderSlot3(__slotAnchor_3);
-      state.failure__inst0 = null;
+      let __held_failure1 = null;
+      state.failure__inst0 = __held_failure1;
       __renderSlot2(__slotAnchor_2);
     } else {
       ;
       let got = r.value;
-      state.failure__inst0 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      let __held_failure3 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      let __held_failure2 = __held_failure3;
+      state.failure__inst0 = __held_failure2;
       __renderSlot2(__slotAnchor_2);
     }
     ;
@@ -7428,10 +7778,10 @@ component petBreedRetrieve[F any](
     )
 }
 -- run/go/fyne --
-pass sha256:da93cf5805e5bbd14f6308abc199382c
+pass sha256:623f20b0c415bda572020bf4ca078487
 -- run/go/gtk4 --
-pass sha256:654f0c27350eabdcedb618029cfb9cd7
+pass sha256:667bf9cc0fae73f9aa657487eb8bce93
 -- run/kotlin/android --
-pass sha256:92ce6f759fd81f46da29633012e91bb6
+pass sha256:60b63b8b6ff3c9cb24f4359ebe48eae7
 -- run/none/html --
-pass sha256:bdb97b163df5fb4d1cb79b702d64db4e
+pass sha256:0073b9cf5ec70d72f9be7400d22d9010

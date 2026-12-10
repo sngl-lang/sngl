@@ -2,6 +2,7 @@ package lower
 
 import (
 	"fmt"
+	"strings"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
@@ -58,6 +59,37 @@ func lowerLoopIdentity(pkg *ir.Package, _ Features, _ Options) error {
 type loopIdentityState struct {
 	pkg   *ir.Package
 	added []*ir.Func
+	// base is how many of the functions the package held before this walk.
+	base int
+}
+
+// identifiedPrefix names the function a keyed loop's records come from.
+const identifiedPrefix = "__identified"
+
+// identified reports whether fs already walks its records.
+func identified(pkg *ir.Package, fs *ir.For) bool {
+	call, ok := fs.Iter.(*ir.Call)
+	return ok && !call.Func.IsNil() && strings.HasPrefix(call.Func.In(pkg).Name, identifiedPrefix)
+}
+
+// bindLoopIdentities is passLoopIdentity for stmts, a generic component's body
+// just spliced or copied at the types its call site bound: a loop over a type
+// parameter's values has its element's type only now, and with it the
+// identity its copies are told apart by. A body spliced at another
+// component's parameters is left for that one's splice.
+func bindLoopIdentities(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
+	if pkg == nil {
+		return stmts
+	}
+	st := &loopIdentityState{pkg: pkg}
+	for _, fn := range pkg.Funcs {
+		if fn != nil && strings.HasPrefix(fn.Name, identifiedPrefix) {
+			st.base++
+		}
+	}
+	st.stmts(stmts)
+	pkg.Funcs = append(pkg.Funcs, st.added...)
+	return stmts
 }
 
 func (st *loopIdentityState) stmts(stmts []ir.Stmt) {
@@ -71,11 +103,32 @@ func (st *loopIdentityState) stmts(stmts []ir.Stmt) {
 
 // loop rewrites fs to walk its records, where it is a keyed loop over a list.
 func (st *loopIdentityState) loop(fs *ir.For) {
+	if identified(st.pkg, fs) {
+		return
+	}
+	// A loop a generic component wrote over its T asks the library's
+	// identity builtin, answered once the body is spliced at the caller's
+	// type (bindLoopIdentities); until then the loop is left as it is. A type
+	// with none answers the same for every element, and the loop is keyed by
+	// position.
+	if call, ok := fs.Identity.(*ir.Call); ok && !call.Func.IsNil() && call.Func.In(st.pkg).Builtin == ir.BuiltinIdentity {
+		if st.pkg.Symbols == nil {
+			return
+		}
+		id, ok := ir.IdentityCall(st.pkg, st.pkg.Symbols.Root, call)
+		if !ok {
+			return
+		}
+		fs.Identity = id
+	}
+	if lit, ok := fs.Identity.(*ir.Literal); ok && lit.Value == ir.IdentifiedByPosition {
+		fs.Identity = nil
+	}
 	if fs.Identity == nil || fs.RefElem || fs.Iter == nil {
 		return
 	}
 	list := fs.Iter.ExprType()
-	if list == nil || list.Kind != ir.TypeList || len(list.Elems) != 1 {
+	if list == nil || list.Kind != ir.TypeList || len(list.Elems) != 1 || list.HasTypeParam() {
 		return
 	}
 	elemSym := fs.KeySym
@@ -88,7 +141,7 @@ func (st *loopIdentityState) loop(fs *ir.For) {
 	elemT := list.Elems[0]
 	def := &ir.StructDef{Anon: true, Fields: []*ir.StructField{
 		{Name: "id", Type: ir.TypString},
-		{Name: "elem", Type: elemT},
+		{Name: ir.IdentifiedElem, Type: elemT},
 	}}
 	recT := def.SymType()
 	fn := st.identified(fs, elemSym, elemT, def, recT)
@@ -102,7 +155,7 @@ func (st *loopIdentityState) loop(fs *ir.For) {
 	}
 	readsElem := func(nd ir.Node) (ir.Node, error) {
 		if id, ok := nd.(*ir.Ident); ok && id.Sym.In(st.pkg) == ir.Symbol(elemSym) {
-			return field("elem", id.Type), nil
+			return field(ir.IdentifiedElem, id.Type), nil
 		}
 		return nd, nil
 	}
@@ -142,7 +195,7 @@ func (st *loopIdentityState) loop(fs *ir.For) {
 // Its names are the compiler's, so a golden's line about a program's own
 // `n` reads none of them.
 func (st *loopIdentityState) identified(fs *ir.For, elemSym *ir.LoopVar, elemT *ir.Type, def *ir.StructDef, recT *ir.Type) *ir.Func {
-	n := len(st.added)
+	n := st.base + len(st.added)
 	listT := ir.ListOf(elemT)
 	outT := ir.ListOf(recT)
 	seenT := ir.MapOf(ir.TypString, ir.TypInt)
@@ -180,12 +233,12 @@ func (st *loopIdentityState) identified(fs *ir.For, elemSym *ir.LoopVar, elemT *
 		},
 		callListPush(varRef(out), &ir.StructLit{Type: recT, Def: ir.RefTo(def), Fields: []ir.FieldInit{
 			{Name: "id", Value: varRef(id)},
-			{Name: "elem", Value: xRef()},
+			{Name: ir.IdentifiedElem, Value: xRef()},
 		}}, recT),
 	}
 	fn := &ir.Func{
 		Pkg:    st.pkg,
-		Name:   fmt.Sprintf("__identified%d", n),
+		Name:   fmt.Sprintf("%s%d", identifiedPrefix, n),
 		Params: []*ir.Param{xs},
 		Return: outT,
 		Purity: ir.PurityPure,

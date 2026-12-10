@@ -46,18 +46,18 @@ stdout 'ok'
 # inlines the program's block, which is the last point both names exist. gtk4
 # writes no invoker: a placed test fires the signal the program's handler is
 # connected to (#[gen.fires]).
-sngl generate --platform=fyne --out=fy rooted.sngl
+sngl generate --platform=fyne --language=go --out=fy rooted.sngl
 grep 'func \(m \*Model\) incClick\(\)' fy/model.go
 grep 'm.inc.OnTapped\(\)' fy/model.go
 
 # bubbletea and html emit invokers only for a test build -- an ordinary
 # program carries no test surface at all.
-sngl generate --platform=bubbletea --out=bt rooted.sngl
+sngl generate --platform=bubbletea --language=go --out=bt rooted.sngl
 ! grep 'incClick' bt/model.go
 
-sngl generate --platform=html --opt test=true --out=ht rooted.sngl
+sngl generate --platform=html --language=none --opt test=true --out=ht rooted.sngl
 grep 'state.incClick = \(\) =>' ht/index.html
-sngl generate --platform=html --out=plain rooted.sngl
+sngl generate --platform=html --language=none --out=plain rooted.sngl
 ! grep 'incClick' plain/index.html
 
 -- click.sngl --
@@ -114,7 +114,7 @@ sha256:7521ea1f673cf40d7144af4cf23dafc8
   ]
 }
 -- testrun/gtk4/go/click.sngl/counter/1 --
-sha256:3015faa3838431f926f34c375356e112
+sha256:d290d6a2f0585c9b7041dd45d543510e
 {
   "results": [
     {

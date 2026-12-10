@@ -43,7 +43,7 @@ of its props, never rendered, and the slot is never inserted: in the
 container's body its name is the list of those records, `options list[choice[T]]` for `options ...component choice[T]`. It is how a widget that takes
 its choices as a list is written with them as children --
 `ui.select { ui.choice(label="Apple", value="Apple") … }`, `ui.radio` likewise, a
-`ui.table`'s `ui.tableRow`s, a `ui.tree`'s `ui.treeItem`s and a `ui.tabs`'s
+`ui.table`'s `ui.column`s, a `ui.tree`'s `ui.treeItem`s and a `ui.tabs`'s
 `ui.tab`s -- and the
 caller's population may
 hold `if`s, `for`s and components that compose records. Its name in a value
@@ -85,6 +85,17 @@ is how a record stays private while a program writes it: `sngl:ui/draw`'s
 an override reads `steps` as `list[_step__record]` and switches on `op`
 (`testdata/draw_path_steps.sngl`, `draw_path_steps.txtar`).
 
+**A composer may hand the records written in it on to the record it
+composes**: `component menuGroup(label string = "", entries ...component menuItem) menuItem { menuItem(label=label, group=true) { entries } }`.
+Its own body is read like any owner's, so the insertion of `entries` there
+is already a reference to the slot's list when a call site splices the body;
+bound by name with the composer's props it took the slot's empty default,
+and every group came out empty. `dataFamilies.composed` leaves a forwarded
+slot out of the props it binds and binds the reference, by its symbol, to
+the list the call site's population renders. A composer in another package
+is spliced before its body is read, its insertion still a slot, so only one
+in the program's package showed it (`testdata/family_data_composer_forwards.sngl`).
+
 **A data component may declare content**: one rest slot of anything but
 records, `component tab(label string, content ...component node) tab`, which
 is what its call site writes in it and no field of the record. A container
@@ -102,8 +113,12 @@ writing the caller's scope. Numbers are unique across a run, so a container
 forwarding another's records hands what it cannot show on to the content slot
 of the component its population was written in. A record under a `for` among
 records is one record mapped over the list, so its content is written once and
-may not read the loop's variable (`family_data_content_refused.txt`); and the
-content slot binds nothing. `ui.tabs` is the user: a `ui.tab` per panel, the
+may not read the loop's variable (`family_data_content_refused.txt`). Content
+may bind values, which the container hands where it inserts it and each
+record's population names for itself; it is then inserted any number of
+times, and what it binds reaches the one population `DataFamilies` writes
+under names of that population's own, each record's branch rebound to them
+(`testdata/family_data_content_scoped.sngl`; `design/nodes.md`, *`ui.table`*). `ui.tabs` is the user: a `ui.tab` per panel, the
 strip drawn from the records (`testdata/family_data_content.sngl`,
 `family_data_content.txtar`, `error_family_data_content.sngl`,
 `component_tabs.txtar`, `cmd/sngl/testdata/tabs_runs.txt`).
@@ -177,7 +192,17 @@ body holds it (`refuseUnrolledViewLoops`); it used to be written once with its
 variable bound to nothing (`component_menubar.txtar`,
 `cmd/sngl/testdata/html_static_loop_unevaluable_refused.txt`). `ui.menu` and
 `ui.menubar` take `ui.menuItem` records, each with its own `@select` and a
-submenu of its children; `ui.toolbar` takes widgets and nothing else. A prop's default is the record's
+submenu of its children, and a `ui.menuGroup` among them a record whose
+`group` marks it a section; `ui.toolbar` takes widgets and nothing else.
+A window's menu is drawn by loops over the records by place, a group's
+entries a level below it, so a test's pick finds what was drawn
+(`lower.NameRecordPresses`): a target with native sections or separators
+(gtk4, fyne, win32) is handed each group as an entry and drops an empty
+one, and one drawing entries itself (android, html) asks
+`ui.menuDividerBefore` where a divider goes. A target with nowhere for a
+section draws `ui.menuEntries`, and an in-page menu `ui.menuSections`
+(`testdata/menu_group_sections.sngl`, `gtk4_menu_runs.txtar`,
+`window_menu_group.txtar`, `cmd/sngl/testdata/window_menu_group_runs.txt`). A prop's default is the record's
 field's where the call site omits it. A data slot inserted anywhere but in
 another data slot's population is refused (`refuseDataSlotInsertion`); there
 it forwards. A population is read in every package the import closure

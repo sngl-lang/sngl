@@ -33,7 +33,10 @@ component surface build.family
 // other window is a `<dialog>` in it, shown and hidden as a desktop window is.
 // It is a two-way prop: a window manager's close is the host reporting
 // `visible = false`, the way a checkbox reports a click, and `@closed` fires
-// after it. On bubbletea the close is ctrl+c, and on android the system back.
+// after it. On bubbletea the close is ctrl+c. Android tells of no close
+// either: its application is the process, which outlives the window's
+// activity, so the system back sends the app to the background and the window
+// stays open.
 // So `:visible=shown` writes `shown` back, and a window nothing binds keeps the
 // value in a cell of its own, which `open` and `close` below write. What the
 // tree says decides what exists: a window under `if details` whose `@closed`
@@ -47,6 +50,14 @@ component surface build.family
 // header bar, fyne's main menu, a bar in html's header -- and a target with no
 // such place draws none. It is written as a population of the slot,
 // `component menu { menuItem(…) }`, inside the window's block.
+//
+// `actions` are the window's own buttons, each a `windowAction`, for what the
+// page showing does to what it shows -- star it, mark it read, edit it. Android
+// puts them in its app bar before the menu, and html in its header; gtk4, fyne,
+// win32 and bubbletea draw them in a row over the content. A page that has
+// none draws nothing for them. They are written as `menu` is, a population of
+// the slot, `component actions { windowAction(…) }`, and an `if` among them
+// shows one for one page and not another.
 //
 // The window draws an up arrow while `canGoBack` holds, and pressing it runs
 // `@back`. The system's own back does too: android's back, and the browser's on
@@ -66,18 +77,59 @@ component surface build.family
 // bubbletea, android's Home -- never reaches the window. On android it is a
 // hardware keyboard's: the on-screen keyboard types into the field and
 // presses no key the window could hear.
+//
+// A `searchable` window has a search field among its chrome, which a button
+// opens: android's app bar shows a search action, and pressing it puts a
+// focused field in place of the title and the actions; gtk4's header bar
+// shows a toggle revealing a GtkSearchBar under it, which Control+F opens
+// too; html's header shows a button that becomes an `<input type=search>`;
+// bubbletea opens a search line over the content on `/`, pressed where no
+// field takes typing; fyne and win32 show a button over the content that
+// becomes a field. `searching` is whether the field is open and `query` what
+// it holds, both two-way: the button opening it writes `searching = true`,
+// each edit writes `query`, and closing it writes `searching = false` -- the
+// up arrow or the system back on android, Escape on gtk4, html, fyne and
+// bubbletea, gtk4's toggle, and the close button fyne and win32 draw beside
+// the field. A program opens or closes it by writing the var it bound, and a
+// window nothing binds keeps each in a cell of its own, as `visible`.
+// `@search` is the field submitted, Enter or the keyboard's search action,
+// handed what it holds. While the field is open, android's back closes it
+// before it goes back or closes the window, as Escape does before going back
+// on the others. `searchHint` is the field's placeholder. `searchable` is the
+// prop that says it, rather than whether the call site handles `@search`,
+// since an override is SNGL and cannot ask that; a window not given it --
+// the literal `false` -- draws no button and no field, the `if` folding away.
+// A test's `c.main.search("cats")` is a person's search for `cats`: on
+// android the button pressed, the text typed and the keyboard's search
+// action; elsewhere the field opened, given the text and submitted.
 component window(
-    title     string = "",
-    :visible  bool = true,
-    canGoBack bool = false,
+    title      string = "",
+    :visible   bool = true,
+    canGoBack  bool = false,
+    searchable bool = false,
+    :searching bool = false,
+    :query     string = "",
+    searchHint string = "Search",
     @error(e error),
     @closed(),
     @back(),
     @key(e KeyPress, stop func()),
-    content   ...component node,
-    favicon   option[component option[imageSource]],
-    menu      component menuItem,
+    @search(text string),
+    content    ...component node,
+    favicon    option[component option[imageSource]],
+    menu       component menuItem,
+    actions    component windowAction,
 ) surface
+
+// One of a window's `actions`: data, as a `menuItem` is, which each target
+// draws as its icon buttons are drawn -- `icon` shown, `label` its
+// description. `@click` fires when it is pressed.
+component windowAction(
+    icon     Icon,
+    label    string,
+    disabled bool = false,
+    @click(),
+) windowAction
 
 // A key pressed in a window, as its `@key` hears it. `key` is named as a
 // browser names it: the character the key types -- `"7"`, `"+"`, `"a"`, and

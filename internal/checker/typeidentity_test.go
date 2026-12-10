@@ -181,3 +181,30 @@ func TestI18nFormattersTakeTheirOwnTypes(t *testing.T) {
 		}
 	}
 }
+
+// The two can collide inside another type, where the top-level names already
+// differ by nothing: list[duration] against list[duration].
+func TestShadowedElementTypeDiagnosticNamesBoth(t *testing.T) {
+	doc, err := parser.Parse("test.sngl", []byte(`import "sngl:time"
+import "sngl:ui"
+
+unit duration { tick }
+func lib() list[time.duration] { return [3ms] }
+var shadowed list[duration] = lib()
+ui.window { ui.text(value="x") }`))
+	if err != nil {
+		t.Fatalf("parse: %v", err)
+	}
+	_, diags := checker.Check(doc, &checker.Config{IsMain: true})
+	var msgs []string
+	for _, d := range diags {
+		if d.Severity == ir.Error {
+			msgs = append(msgs, d.Msg)
+		}
+	}
+	joined := strings.Join(msgs, "\n")
+	if !strings.Contains(joined, "cannot initialize list[duration] (duration from test.sngl:") ||
+		!strings.Contains(joined, "with list[duration] (duration from sngl:time)") {
+		t.Errorf("diagnostic does not say where each element type was declared:\n%s", joined)
+	}
+}

@@ -207,32 +207,98 @@ component _example_spinner node {
 // Which way a table's sorted column runs, if it is sorted at all.
 enum SortDirection { none, asc, desc }
 
-// One of a table's rows: data, since it names itself as its family, so a
-// table reads its rows as a list rather than rendering them. Each cell is
-// aligned to its column by position.
-component tableRow(cells list[string]) tableRow
+// One of a table's columns: data, since it names itself as its family, so a
+// table reads its columns as a list rather than rendering them. What it is
+// written with is its cell, drawn once for every row: a population by name,
+// `component cell(row) { … }`, is handed the row, and the column's index after
+// it, which a column written under a `for` tells itself from the others by.
+component column[T any](
+    title string,      // the column's heading
+    flex  float = 1.0, // its share of the table's width
+    // The column's cell of one row.
+    cell  ...component(row T, column int) node,
+) column[T]
 
-// Tabular data display. Its rows are written as its children, each a `tableRow`,
-// under an `if` or a `for` where they depend on something.
-component table(
+// Tabular data: a row per item, and in each row a cell per column, which the
+// column draws from the item. Its columns are written as its children, each a
+// `column`, under an `if` or a `for` where they depend on something.
+//
+// The rows are a `list`'s: the table is its own vertical scroll, a row is
+// kept by its item's identity, a row's instance lives only while the table
+// mounts it, and `@reachEnd` fires as the end of the rows comes into view, so
+// a handler that adds items is how a long table loads its next page. The
+// headings scroll with the rows.
+component table[T any](
     style         Style = Style{},
-    columns       list[string],                       // the column headers
+    items         _list[T],                           // a row for each
     selectable    bool = false,                       // lets the user select a row
     :selected     int,                                // the selected row's index from 0
     sortable      bool = false,                       // lets the user re-order by a column
-    sortColumn    string = "",                        // the column the rows are sorted by
+    sortColumn    string = "",                        // the title of the column the rows are sorted by
     sortDirection SortDirection = SortDirection.none, // which way the sorted column runs
     @select(),                                        // the selection changed
-    @sort(column string),                             // the user changed the sort
-    // The rows, in the order they are shown.
-    rows          ...component tableRow,
-) node
+    @sort(column string),                             // the user chose a column's heading, by its title
+    @reachEnd(),                                      // the end of the rows came into view
+    // The columns, in the order they are shown.
+    columns       ...component column[T],
+) node {
+    list(style=style, items=items, @reachEnd { reachEnd() }) {
+        component header {
+            hbox(style={gap=8px, paddingY=4px}) {
+                for var col = columns {
+                    text(
+                        value = _heading(col.title, sortColumn, sortDirection),
+                        style = {flex=col.flex, fontWeight=bold},
+                        @click {
+                            if sortable {
+                                sort(col.title)
+                            }
+                        },
+                    )
+                }
+            }
+            divider
+        }
+        component row(item, i) {
+            hbox(style={gap=8px, paddingY=4px, alignItems=center, background=selectable && i == selected ? #0066CC33 : #00000000}) {
+                if selectable {
+                    button(text=i == selected ? "●" : "○", @click {
+                        selected = i
+                        select()
+                    })
+                }
+                for var k, col = columns {
+                    vbox(style={flex=col.flex}) {
+                        col.cell(item, k)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// A column's heading, marked with the way it is sorted where it is the
+// sorted one.
+const func _heading(title string, sortColumn string, direction SortDirection) string {
+    if title != sortColumn || direction == SortDirection.none {
+        return title
+    }
+    return direction == SortDirection.asc ? title + " ▲" : title + " ▼"
+}
 
 component _example_table node {
-    vbox(style={padding=16px}) {
-        table(columns=["Name", "Role", "Status"]) {
-            tableRow(cells=["Ada", "Engineer", "Active"])
-            tableRow(cells=["Grace", "Admiral", "Retired"])
+    vbox(style={padding=16px, height=160px}) {
+        table(items=["Ada", "Grace"], style={flex=1.0}) {
+            column(title="Name") {
+                component cell(name) {
+                    text(value=name)
+                }
+            }
+            column(title="Letters") {
+                component cell(name) {
+                    badge(value="{name.length()}")
+                }
+            }
         }
     }
 }
@@ -251,10 +317,10 @@ component treeItem(
 // something.
 component tree(
     style     Style = Style{},
-    :selected string,         // the label of the selected row
-    expanded  list[int] = [], // the indices of the expanded nodes, in traversal order
-    @select(),                // a row was picked
-    @expand(),                // the user expanded or collapsed a node
+    :selected string,          // the label of the selected row
+    expanded  _list[int] = [], // the indices of the expanded nodes, in traversal order
+    @select(),                 // a row was picked
+    @expand(),                 // the user expanded or collapsed a node
     // The top-level nodes, in order.
     items     ...component treeItem,
 ) node

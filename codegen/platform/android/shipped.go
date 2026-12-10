@@ -10,8 +10,8 @@ import (
 )
 
 // dateFieldKt is SnglDateField's source, textFieldKt SnglTextField's,
-// scrollKt SnglScroll's, pagerKt SnglPager's, gridKt SnglGrid's, choosesKt
-// snglChooses's, flexShareKt snglFlexShare's,
+// scrollKt SnglScroll's, tabsKt SnglTabs's, pagerKt SnglPager's, gridKt
+// SnglGrid's, choosesKt snglChooses's, flexShareKt snglFlexShare's,
 // flexibleKt snglFlexible's and snglFlexed's, and appbarKt SnglAppBar's with
 // the menu's composables.
 //
@@ -21,11 +21,23 @@ var dateFieldKt string
 //go:embed scroll.kt
 var scrollKt string
 
-//go:embed pager.kt
-var pagerKt string
+//go:embed tabs.kt
+var tabsKt string
 
 //go:embed grid.kt
 var gridKt string
+
+// listKt is SnglList's, a LazyColumn whose rows are composed while they are
+// near the viewport.
+//
+//go:embed list.kt
+var listKt string
+
+// pagerKt is SnglPager's, a HorizontalPager that composes a page only while
+// it is showing or being swiped to.
+//
+//go:embed pager.kt
+var pagerKt string
 
 //go:embed chooses.kt
 var choosesKt string
@@ -42,6 +54,12 @@ var flexShareKt string
 //go:embed flexible.kt
 var flexibleKt string
 
+// drawerKt is SnglDrawer's: Material's bottom sheet is experimental API,
+// which a generated call cannot opt in to.
+//
+//go:embed drawer.kt
+var drawerKt string
+
 // keysKt is SnglWindowKeys's, with what names a key and what presses one
 // for a test, and focusKt snglUnfocusable's.
 //
@@ -50,6 +68,38 @@ var keysKt string
 
 //go:embed focus.kt
 var focusKt string
+
+// focusReportKt is snglFocusReport's, a field's @focus and @blur.
+//
+//go:embed focusreport.kt
+var focusReportKt string
+
+//go:embed autofocus.kt
+var autofocusKt string
+
+// sliderKt is SnglSlider's, which holds the position the user is choosing
+// apart from the program's one-way value.
+//
+//go:embed slider.kt
+var sliderKt string
+
+// linkKt is SnglLink's, which follows its href by the platform's handler,
+// which SNGL has no way to reach.
+//
+//go:embed link.kt
+var linkKt string
+
+// iconButtonKt is SnglIconButton's, which draws sngl:ui's icons from paths it
+// carries rather than from material-icons.
+//
+//go:embed iconbutton.kt
+var iconButtonKt string
+
+// chipKt is SnglChip's: Material's InputChip, or a FilterChip, whose remove
+// icon and colors SNGL can't write as Compose takes them.
+//
+//go:embed chip.kt
+var chipKt string
 
 // shippedComposables are the Kotlin the platform writes beside MainScreen.kt
 // for a program that uses it: a composable by the intrinsic id
@@ -63,14 +113,25 @@ var shippedComposables = []struct {
 	{intrinsic: intrinsicNS + "SnglDateField", name: "SnglDateField", src: dateFieldKt},
 	{intrinsic: intrinsicNS + "SnglTextField", name: "SnglTextField", src: textFieldKt},
 	{intrinsic: intrinsicNS + "SnglScroll", name: "SnglScroll", src: scrollKt},
-	{intrinsic: intrinsicNS + "SnglPager", name: "SnglPager", src: pagerKt},
+	{intrinsic: intrinsicNS + "SnglTabs", name: "SnglTabs", src: tabsKt},
+	{intrinsic: intrinsicNS + "SnglList", name: "SnglList", src: listKt},
 	{intrinsic: intrinsicNS + "SnglGrid", name: "SnglGrid", src: gridKt},
 	{call: "snglChooses", name: "SnglChooses", src: choosesKt},
 	{intrinsic: intrinsicNS + "Screen", name: "SnglAppBar", src: appbarKt},
 	{call: flexShareName, name: "SnglFlexShare", src: flexShareKt},
 	{intrinsic: intrinsicNS + "SnglScroll", call: "snglFlexible", name: "SnglFlexible", src: flexibleKt},
+	// A list's row is a column marked as a vbox's is.
+	{intrinsic: intrinsicNS + "SnglList", name: "SnglFlexible", src: flexibleKt},
 	{intrinsic: windowKeys, name: "SnglWindowKeys", src: keysKt},
 	{call: "snglUnfocusable", name: "SnglUnfocusable", src: focusKt},
+	{call: "snglFocusReport", name: "SnglFocusReport", src: focusReportKt},
+	{call: "snglAutofocus", name: "SnglAutofocus", src: autofocusKt},
+	{intrinsic: intrinsicNS + "SnglDrawer", name: "SnglDrawer", src: drawerKt},
+	{intrinsic: intrinsicNS + "SnglSlider", name: "SnglSlider", src: sliderKt},
+	{intrinsic: intrinsicNS + "SnglIconButton", name: "SnglIconButton", src: iconButtonKt},
+	{intrinsic: intrinsicNS + "SnglChip", name: "SnglChip", src: chipKt},
+	{intrinsic: intrinsicNS + "SnglLink", name: "SnglLink", src: linkKt},
+	{intrinsic: intrinsicNS + "SnglPager", name: "SnglPager", src: pagerKt},
 }
 
 // windowKeys is what shippedUses reports rendered for a Screen that hears
@@ -88,10 +149,12 @@ const (
 // into the package MainScreen.kt is in, beside it.
 func emitShippedComposables(req *codegen.Request, sink codegen.Sink, mainScreen, pkg string) error {
 	rendered, called := shippedUses(req.Pkg)
+	written := map[string]bool{}
 	for _, c := range shippedComposables {
-		if !rendered[c.intrinsic] && !called[c.call] {
+		if !rendered[c.intrinsic] && !called[c.call] || written[c.name] {
 			continue
 		}
+		written[c.name] = true
 		src := strings.Replace(c.src, "package PACKAGE", "package "+pkg, 1)
 		if err := writeAndroidFile(sink, path.Join(path.Dir(mainScreen), c.name+".kt"), []byte(src)); err != nil {
 			return err

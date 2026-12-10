@@ -15,10 +15,13 @@ import (
 
 // irComposeContext tracks state during IR-based Compose code generation.
 type irComposeContext struct {
-	kc     *kotlin.KtIRContext
-	ctx    *codegen.CodegenCtx
-	buf    *strings.Builder
-	indent int
+	kc *kotlin.KtIRContext
+	// branches are the conditions of the `if`s around what is being
+	// rendered, outermost first, each negated in its else.
+	branches []string
+	ctx      *codegen.CodegenCtx
+	buf      *strings.Builder
+	indent   int
 	// screen is the window the view draws, which the system back closes.
 	screen *codegen.Screen
 	// icon is the launcher icon's resource, which a window's app bar shows
@@ -147,25 +150,36 @@ func (cc *irComposeContext) renderSchedule(t codegen.ScheduledTimer) {
 	// (passImplicitState), and reading only a literal made that a delay of
 	// 0, which spun Compose's test clock forever.
 	cc.line("        delay(%s)", cc.kc.EvalExpr(t.Interval))
+	// The branches around the timer are asked again before each tick: a
+	// handler closing one leaves the effect running until the next
+	// recomposition drops it, and a tick may come first.
+	if len(cc.branches) > 0 {
+		cc.line("        if (!(%s)) break", strings.Join(cc.branches, " && "))
+	}
 	cc.line("        %s.value()", handler)
 	cc.line("    }")
 	cc.line("}")
 }
 
 func (cc *irComposeContext) renderIf(s *ir.If) {
+	cond := cc.kc.EvalExpr(s.Cond)
 	// Defer the conditional syntax to the Kotlin language driver.
-	cc.line("%s", cc.kc.IfHead(s, cc.kc.EvalExpr(s.Cond)))
+	cc.line("%s", cc.kc.IfHead(s, cond))
 	cc.indent++
+	cc.branches = append(cc.branches, cond)
 	for _, child := range s.Body {
 		cc.renderStmt(child)
 	}
+	cc.branches = cc.branches[:len(cc.branches)-1]
 	cc.indent--
 	if len(s.Else) > 0 {
 		cc.line("%s", cc.kc.ElseHead())
 		cc.indent++
+		cc.branches = append(cc.branches, "!("+cond+")")
 		for _, child := range s.Else {
 			cc.renderStmt(child)
 		}
+		cc.branches = cc.branches[:len(cc.branches)-1]
 		cc.indent--
 	}
 	cc.line("%s", cc.kc.BlockEnd())
@@ -635,11 +649,123 @@ func (cc *irComposeContext) renderIntrinsic(n *ir.NodeInst, comp *ir.Component, 
 	outerRoot, outerTagged := cc.atRoot, cc.rootTagged
 	cc.atRoot, cc.rootTagged = false, false
 	defer func() { cc.atRoot, cc.rootTagged = outerRoot, outerTagged }()
-	for _, child := range n.Children {
-		cc.renderStmt(child)
+	if comp.Intrinsic == lazyList {
+		loops := 0
+		cc.renderLazy(n.Children, &loops)
+	} else {
+		for _, child := range n.Children {
+			cc.renderStmt(child)
+		}
 	}
 	cc.indent--
 	cc.line("}")
+}
+
+// lazyList is the intrinsic whose children are a lazy list's items
+// (renderLazy), and lazyListRow the composable the platform ships beside it
+// (list.kt) that each item is laid out in.
+const (
+	lazyList    = intrinsicNS + "SnglList"
+	lazyListRow = "SnglListRow"
+)
+
+// renderLazy writes the children of a lazy list, which are not composed where
+// they are written: the block is the list's LazyListScope, which says what
+// items there are, and the list composes each as it nears the viewport. A
+// loop over a list is an item per copy (renderLazyFor); an `if` chooses the
+// items of one branch, read again when the state it asks changes; anything
+// else is one item. What renders nothing is no item, which would still take
+// its place among the gaps. loops counts the list's loops written so far.
+func (cc *irComposeContext) renderLazy(stmts []ir.Stmt, loops *int) {
+	for _, stmt := range stmts {
+		switch s := stmt.(type) {
+		case *ir.For:
+			if !cc.renderLazyFor(s, *loops) {
+				cc.renderLazyItem(s)
+			}
+			*loops++
+		case *ir.If:
+			cc.line("%s", cc.kc.IfHead(s, cc.kc.EvalExpr(s.Cond)))
+			cc.indent++
+			cc.renderLazy(s.Body, loops)
+			cc.indent--
+			if len(s.Else) > 0 {
+				cc.line("%s", cc.kc.ElseHead())
+				cc.indent++
+				cc.renderLazy(s.Else, loops)
+				cc.indent--
+			}
+			cc.line("%s", cc.kc.BlockEnd())
+		case *ir.ErrorBoundary:
+			cc.renderLazy(s.Children, loops)
+		default:
+			cc.renderLazyItem(s)
+		}
+	}
+}
+
+// renderLazyItem writes stmt as one item of a lazy list, or nothing where it
+// renders nothing.
+func (cc *irComposeContext) renderLazyItem(stmt ir.Stmt) {
+	cc.indent++
+	body := cc.renderNested([]ir.Stmt{stmt})
+	cc.indent--
+	if strings.TrimSpace(body) == "" {
+		return
+	}
+	cc.line("item {")
+	cc.line("    %s {", lazyListRow)
+	cc.buf.WriteString(body)
+	cc.line("    }")
+	cc.line("}")
+}
+
+// renderLazyFor writes a loop over a list as a lazy list's items, one per
+// copy, each composed while it is near the viewport, and reports whether it
+// did: a loop over anything else is composed whole, as one item.
+//
+// A copy is keyed by the loop's identity where passLoopIdentity made it one
+// no two copies share -- the record's `id` -- under n, the loop's number
+// among the list's, since a lazy list's keys are one namespace and two loops in it may walk the
+// same elements. Any other loop's copies are keyed by position, the lazy
+// list's default: a key two items share is one it throws on.
+func (cc *irComposeContext) renderLazyFor(s *ir.For, n int) bool {
+	if s.Iter == nil || (s.IterKind != ir.IterElement && s.IterKind != ir.IterIndexed) {
+		return false
+	}
+	if t := s.Iter.ExprType(); t == nil || t.Kind != ir.TypeList {
+		return false
+	}
+	index, elem := "_", s.Key
+	if s.IterKind == ir.IterIndexed {
+		index, elem = s.Key, s.Value
+	}
+	savedKC := cc.kc
+	defer func() { cc.kc = savedKC }()
+	for _, name := range []string{index, elem} {
+		if name != "" && name != "_" {
+			cc.kc = cc.kc.WithLocal(name)
+		}
+	}
+	if elem == "" {
+		elem = "_"
+	}
+	cc.kc.RequireImport("androidx.compose.foundation.lazy.itemsIndexed")
+	key := ""
+	if sel, ok := s.Identity.(*ir.Select); ok && sel.Field == "id" && elem != "_" {
+		if sd, ok := sel.Operand.ExprType().Decl.In(cc.kc.Ctx.Pkg).(*ir.StructDef); ok && slices.ContainsFunc(sd.Fields, func(f *ir.StructField) bool { return f.Name == ir.IdentifiedElem }) {
+			key = fmt.Sprintf(", key = { _, %s -> \"%d:\" + %s }", elem, n, cc.kc.EvalExpr(s.Identity))
+		}
+	}
+	cc.indent++
+	body := cc.renderNested(s.Body)
+	cc.indent--
+	cc.line("itemsIndexed(%s%s) { %s, %s ->", savedKC.EvalExpr(s.Iter), key, index, elem)
+	cc.line("    %s {", lazyListRow)
+	cc.buf.WriteString(body)
+	cc.line("    }")
+	cc.line("}")
+	return true
 }
 
 // slotArgs emits each named slot a call site populated as the composable

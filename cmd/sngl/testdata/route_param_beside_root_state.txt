@@ -13,7 +13,7 @@
 # came out as a field of a State struct that had no business carrying it --
 # and it compiled, because `routeStateVars` had put the field there too.
 
-sngl generate -o out app.sngl
+sngl generate --language go --platform html -o out app.sngl
 
 gobuild ./...
 

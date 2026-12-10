@@ -15,11 +15,12 @@ import marks "sngl:internal/marks"
 // inliner's too: withheld, a generic component built at run time is copied
 // per instantiation, at the types its call site bound, rather than emitted
 // once with its type parameters erased.
-// `insertBefore`, `inlineSlots`, `asyncPost` and `asyncSpawn` are grants rather
-// than withdrawals -- the platform's container can place a child, a span can
-// hold a render slot, the platform can reach its drawing thread, the language
-// can spawn -- and a pass reads each to choose what to emit rather than whether
-// to run.
+// `insertBefore`, `inlineSlots`, `asyncPost`, `copyInstances` and `asyncSpawn`
+// are grants rather than withdrawals -- the platform's container can place a
+// child, a span can hold a render slot, the platform can reach its drawing
+// thread, it keeps a component in a loop's body as an instance per copy, the
+// language can spawn -- and a pass reads each to choose what to emit rather
+// than whether to run.
 // `matches`, `matchValues`, `viewMatches` and `optionMatches` are passMatch's,
 // which runs on every target: the first three say which matches the target
 // writes as its own switch -- a statement, an expression, either in a view
@@ -33,7 +34,7 @@ import marks "sngl:internal/marks"
 // trigger is refused rather than handed to an invoker taking a label, and
 // held, refused only through one copy of a loop's.
 //
-enum Capability { toggle, ternary, lambda, ref, unitType, enumType, asyncReactive, asyncCalls, computed, listLambdas, reactivity, declarative, inlineComponents, implicitRecv, structSpread, viewStatements, instanceState, insertBefore, inlineSlots, asyncPost, asyncSpawn, effects, navigation, genericFuncs, genericComponents, matches, matchValues, viewMatches, optionMatches, stringBuilders, entryWrites, unreadLocals, valueTriggers, cCalls }
+enum Capability { toggle, ternary, lambda, ref, unitType, enumType, asyncReactive, asyncCalls, computed, listLambdas, reactivity, declarative, inlineComponents, implicitRecv, structSpread, viewStatements, instanceState, insertBefore, inlineSlots, asyncPost, copyInstances, asyncSpawn, effects, navigation, genericFuncs, genericComponents, matches, matchValues, viewMatches, optionMatches, stringBuilders, entryWrites, unreadLocals, valueTriggers, cCalls }
 
 // What a *primitive* can do with the nodes it renders, as against what a
 // target can do with the language. Written on an `#[intrinsic]` component

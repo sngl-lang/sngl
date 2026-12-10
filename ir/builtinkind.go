@@ -195,6 +195,10 @@ const (
 	// for its arguments, which is that call once T is bound (FormatCall).
 	BuiltinFormatWith       BuiltinKind = "formatWith"
 	BuiltinAppendFormatWith BuiltinKind = "appendFormatWith"
+	// Identity is `_identity`: what tells one copy of a view loop from
+	// another, of an element whose type is a type parameter where the loop is
+	// written, which is the element's identity once T is bound (IdentityCall).
+	BuiltinIdentity BuiltinKind = "identity"
 
 	// HTTPAnswer is sngl:http's `answer`, the context that answers a request
 	// in place of the network, and HTTPClosed its `closed`, what a test sets
@@ -348,7 +352,7 @@ func AllBuiltinKinds() []BuiltinKind {
 		BuiltinNavStack, BuiltinNavPage, BuiltinNavLink, BuiltinApplication, BuiltinApp,
 		BuiltinGenInputs, BuiltinGenScheme, BuiltinCLink, BuiltinGenEmit, BuiltinGenNode, BuiltinGenRun, BuiltinGenBuild,
 		BuiltinCString, BuiltinCInt, BuiltinCDouble, BuiltinCBool, BuiltinCHeld, BuiltinText,
-		BuiltinFormatArgs, BuiltinFormatWith, BuiltinAppendFormatWith,
+		BuiltinFormatArgs, BuiltinFormatWith, BuiltinAppendFormatWith, BuiltinIdentity,
 		BuiltinHTTPAnswer, BuiltinHTTPClosed,
 		BuiltinNull, BuiltinTargetPlatform,
 	}
@@ -359,5 +363,5 @@ func AllBuiltinKinds() []BuiltinKind {
 func (b BuiltinKind) Valid() bool {
 	return b == BuiltinAny || b.IsConstraint() || b == BuiltinApplication || b == BuiltinApp || b.IsPrimitive() || b.IsStringRepr() || b.IsUnit() || b.IsGeneric() ||
 		b.IsSlotBound() || b.IsFamilyRole() || b.IsNode() || b.IsDirective() || b.IsEmitter() || b.IsCommand() || b.IsCMarshal() || b.IsConst() || b == BuiltinText || b == BuiltinCHeld ||
-		b == BuiltinFormatArgs || b == BuiltinFormatWith || b == BuiltinAppendFormatWith || b == BuiltinHTTPAnswer || b == BuiltinHTTPClosed
+		b == BuiltinFormatArgs || b == BuiltinFormatWith || b == BuiltinAppendFormatWith || b == BuiltinIdentity || b == BuiltinHTTPAnswer || b == BuiltinHTTPClosed
 }

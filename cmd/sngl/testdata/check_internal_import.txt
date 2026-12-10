@@ -15,7 +15,7 @@ stderr 'internal to the compiler and cannot be imported'
 stderr 'internal to the compiler and cannot be imported'
 
 # The panic this closes: with the import allowed, the intrinsic reached codegen.
-! sngl generate --platform html -o out intrinsic.sngl
+! sngl generate --platform html --language none -o out intrinsic.sngl
 stderr 'internal to the compiler and cannot be imported'
 ! stderr 'panic'
 

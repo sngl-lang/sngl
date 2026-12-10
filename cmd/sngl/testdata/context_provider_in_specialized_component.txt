@@ -6,7 +6,7 @@
 # walkStmtExprs before passContext has run. Without the provider arm there,
 # every target panics with "walkStmtExprs: unhandled stmt *ir.ContextProvider".
 
-sngl generate --platform bubbletea --out out app.sngl
+sngl generate --platform bubbletea --language go --out out app.sngl
 exists out/model.go
 
 -- app.sngl --

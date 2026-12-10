@@ -130,7 +130,9 @@ The tiers, and the split between them is the whole point of the system:
 - **`lib/grpc/` → `sngl:grpc`** — a unary call of a gRPC service, and the
   marks saying which protobuf message a struct is. See **gRPC** below.
 - **`lib/sql/` → `sngl:sql`** — a statement run against a database while the
-  program runs, its arguments and its rows as JSON. See **SQL** below.
+  program runs, its arguments and its rows as JSON, and `Connection`, the
+  same two calls a host answers through a database it already holds open.
+  See **SQL** below.
 - **`lib/store/settings/` → `sngl:store/settings`** — values an app keeps from one run to the next: `kept`, which binds a var to a stored value, `load` and `save`, and the `store` context saying where. See **Settings** below.
 - **`lib/store/secret/` → `sngl:store/secret`** — a named secret kept in the platform's secure store: `save`, `load` and `forget`, `available` saying whether one is reachable, and the `store` context saying where. See **Secret** below.
 - **`lib/dialog/` → `sngl:dialog`** — `Alert` and `File`: host-native modal surfaces. Not components — a component is placed in a tree and rendered, whereas `Alert.confirm` hands control to the host and returns what the user chose.

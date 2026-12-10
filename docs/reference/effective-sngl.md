@@ -896,7 +896,7 @@ There is no `slot` keyword and no magic `children` name: a slot is an ordinary p
 
 ### Stdlib components
 
-`sngl:ui` provides layout (`vbox`, `hbox`, `stack`, `scroll`, `spacer`, `divider`, `splitview`, `card`), input (`button`, `input`, `textarea`, `checkbox`, `radio`, `toggle`, `select`, `datepicker`), display (`text`, `image`, `badge`, `chip`, `avatar`, `progress`, `spinner`, `table`, `tree`), navigation (`link`, `tabs`, `menu`, `menubar`, `toolbar`), and overlay (`modal`, `drawer`, `tooltip`, `popover`) components. Drawing lives in `sngl:ui/draw` and rich text in `sngl:ui/markup`. `sngl doc sngl:ui` lists every component with its props and events.
+`sngl:ui` provides layout (`vbox`, `hbox`, `stack`, `scroll`, `spacer`, `divider`, `splitview`, `card`), input (`button`, `iconButton`, `input`, `textarea`, `checkbox`, `radio`, `toggle`, `slider`, `select`, `datepicker`), display (`text`, `image`, `badge`, `chip`, `avatar`, `progress`, `spinner`, `table`, `tree`), navigation (`link`, `tabs`, `menu`, `menubar`, `toolbar`), and overlay (`modal`, `drawer`, `tooltip`, `popover`) components. Drawing lives in `sngl:ui/draw` and rich text in `sngl:ui/markup`. `sngl doc sngl:ui` lists every component with its props and events.
 
 ## Visual Nodes
 
@@ -1667,6 +1667,19 @@ func testCountsUp(t test.Test, c Counter) {
 
 Run them with `sngl test`; `--platform` picks the target the tests run on, and `--run` filters by name. This is one more reason to keep state in components: a component is the unit a test instantiates.
 
+Each platform needs its own toolchain to test on, and one whose toolchain is missing reports its tests as skipped rather than failed:
+
+| `--platform`         | Needs                                                                                            |
+|----------------------|--------------------------------------------------------------------------------------------------|
+| `none` (the default) | nothing: the tests run on the interpreter                                                        |
+| `html`               | Chrome or Chromium on `PATH`, which the tests drive headless                                     |
+| `bubbletea`, `fyne`  | Go, and for fyne cgo with its development headers                                                |
+| `gtk4`               | a C compiler (or Go with cgo, under `--language go`), `pkg-config` and GTK 4's development files |
+| `win32`              | MinGW-w64, and Wine off Windows                                                                  |
+| `android`            | the Android SDK (`ANDROID_HOME`) and JDK 17–23: the tests run under Robolectric through Gradle   |
+
+`--platform all` runs every one, and `--skip-platform` leaves some out. See [What Each Target Needs](/learn/installation.html#what-each-target-needs) for the packages to install.
+
 ### assert and must
 
 `t.assert(condition)` records a failure and lets the test continue, so one run can report several. `t.must(condition)` stops the test on the spot -- use it when the statements after it would be meaningless if the condition failed.
@@ -1804,7 +1817,7 @@ Prefix a declaration with `/-` to comment it out whole: `/- func testFlaky(t tes
 
 ## Platform Targets
 
-The roots a program writes (see File Structure) are what it builds: `sngl generate --platform bubbletea` builds a `ui.app` for a platform, and `--target tui` the root of that `#id`. Other commands: `sngl run` (compile and execute), `sngl build` (distributable artifact), `sngl test` (run all tests), `sngl preview` (live preview).
+The roots a program writes (see File Structure) are what it builds: `sngl generate --platform bubbletea` builds a `ui.app` for a platform (`--language` picks the language when a platform supports more than one), and `--target tui` the root of that `#id`. Other commands: `sngl run` (compile and execute), `sngl build` (distributable artifact), `sngl test` (run all tests), `sngl preview` (live preview).
 
 Each platform maps stdlib components to native widgets. Core components (`vbox`, `hbox`, `text`, `button`, `input`, `checkbox`) work everywhere. Overlay components (`modal`, `drawer`, `popover`) have varying support.
 
@@ -1873,7 +1886,7 @@ import ui "sngl:ui"
 
 ui.app {
     var email = ""
-    func valid() => email.contains("@") && email.length() > 3
+    func valid() => email.contains("@") && email.length > 3
     ui.vbox(style={padding=16px, gap=8px}) {
         ui.input(:value=email, placeholder="Email", type=ui.InputType.email)
         if !valid {
@@ -1948,7 +1961,7 @@ struct Todo {
 ui.app {
     var todos = [Todo{id=1, text="Write docs", done=true}, Todo{id=2, text="Fix bug", done=false}]
     func active() => todos.filter(func(t) => !t.done)
-    func activeCount() => active().length()
+    func activeCount() => active().length
     ui.vbox(style={padding=16px, gap=8px}) {
         ui.text(value="{activeCount} remaining")
         for var idx, todo = todos {

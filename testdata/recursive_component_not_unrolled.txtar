@@ -547,13 +547,14 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -579,21 +580,51 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var tree by mutableStateOf(Node(value = 5, left = Node(value = 3), right = Node(value = 8)))
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var tree by remember { mutableStateOf(Node(value = 5, left = Node(value = 3), right = Node(value = 8))) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
-        TreeView(node = tree, __ctx_flexShare = snglFlexShare, __depth = 0)
+        TreeView(node = state.tree, __ctx_flexShare = snglFlexShare, __depth = 0)
     }
 }
 
@@ -729,6 +760,11 @@ private class FlexibleNode(var horizontal: Boolean) : Modifier.Node(), LayoutMod
             }
             if ((flexed > 0 && !horizontal || across > 0 && horizontal) && !out.hasBoundedHeight) {
                 out = out.copy(maxHeight = maxOf(out.minHeight, measurable.maxIntrinsicHeight(out.maxWidth)))
+            } else if (flexed > 0 && horizontal && out.hasBoundedHeight && out.minHeight < out.maxHeight) {
+                // A stretched share fills the row's height, and a row is as
+                // tall as its content unless it is given a height: bounded
+                // only by what its column has left, it took all of it.
+                out = out.copy(maxHeight = maxOf(out.minHeight, minOf(out.maxHeight, measurable.maxIntrinsicHeight(out.maxWidth))))
             }
         } catch (_: IllegalStateException) {
             return c
@@ -763,4 +799,4 @@ private class FlexedNode : Modifier.Node() {
 -- run/go/bubbletea --
 pass sha256:4b36819099a9e1d9a5d2d00eaef01222
 -- run/kotlin/android --
-pass sha256:2204f1f33ef89741ecb8e5c4012ceadf
+pass sha256:e32ce4e04f9b0818e640e5bf2fa7f95e

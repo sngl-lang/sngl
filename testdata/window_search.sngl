@@ -1,0 +1,35 @@
+// A searchable window has a search field a button opens. `searching` and
+// `query` are two-way, so a program binding them opens the field, closes it
+// and reads what it holds; `@search` is the field submitted. A test's
+// `c.main.search(text)` is a person searching for `text`: the field opened,
+// given the text and submitted.
+
+import . "sngl:test"
+import ui "sngl:ui"
+
+component app ui.surface {
+    var open = false
+    var typed = ""
+    var asked list[string] = []
+
+    ui.window #main(title="Feeds", searchable=true, :searching=open, :query=typed, searchHint="Find a feed", @search(text) {
+        asked.push(text)
+    }) {
+        ui.text(value=open ? "searching for {typed}" : "browsing")
+    }
+}
+
+func testASearchOpensTheFieldAndSubmitsIt(t Test, c app) {
+    t.assert(!c.open)
+    c.main.search("cats")
+    t.assert(c.open)
+    t.assert(c.typed == "cats")
+    t.assert(c.asked.length() == 1 && c.asked[0] == "cats")
+}
+
+func testTheProgramClosesTheField(t Test, c app) {
+    c.main.search("dogs")
+    c.open = false
+    t.assert(!c.main.searching)
+    t.assert(c.main.query == "dogs")
+}

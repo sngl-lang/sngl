@@ -32,7 +32,7 @@
 // By default the test step runs with -short, skipping the slow/heavy tests
 // (android fixtures, Robolectric round-trips) so routine and background runs
 // stay light. The -full flag drops -short to run the complete suite (and keeps
-// the raised 20m timeout for it). The gating itself lives in the tests
+// the raised 45m timeout for it). The gating itself lives in the tests
 // (testing.Short() / the `[short]` scripttest cond).
 //
 // There is no `sngl test --platform=all ./...` step: the examples are the
@@ -260,8 +260,9 @@ func runTests(verbose, fmtDocs, full, cover bool, pkgs []string) bool {
 	// Raise the per-package timeout above Go's 10m default: under -full the cgo
 	// GUI packages run close to the wall (the fyne suite alone ~560s) plus the
 	// android fixtures + Robolectric, so on a loaded runner the default 10m
-	// would flake into a timeout.
-	args = append(args, "-timeout=20m")
+	// would flake into a timeout. The root package alone, its goldens and
+	// recorded runs, now takes ~28m even under -short.
+	args = append(args, "-timeout=45m")
 	// Bound how many test binaries compile and run at once by memory rather
 	// than by core count. Go's default is GOMAXPROCS, and building this
 	// repo's own test binaries -- 87 packages, each instrumented by

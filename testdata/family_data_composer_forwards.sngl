@@ -1,0 +1,64 @@
+// A component composing a record may hand the records written in it on to a
+// data slot of the record: `group { entry(…) }` is an entry holding them. Its
+// body was read once, as its own, into the slot's list, so each call site's
+// records are what that list reads; bound with its props, it read the slot's
+// empty default instead.
+
+import . "sngl:test"
+import ui "sngl:ui"
+
+component entry(label string, group bool = false, children ...component entry) entry
+
+component group(label string = "", items ...component entry) entry {
+    entry(label=label, group=true) {
+        items
+    }
+}
+
+func show(es list[entry]) string {
+    return es.map(func(e entry) string {
+        if e.group {
+            return "[" + e.label + ":" + show(e.children) + "]"
+        }
+        return e.label
+    }).format(",")
+}
+
+component holder(items ...component entry) ui.node {
+    ui.text #shape(value=show(items))
+}
+
+component app ui.node {
+    var more = false
+    holder #h {
+        group {
+            entry(label="a")
+            if more {
+                entry(label="b")
+            }
+        }
+        group(label="g") {
+            entry(label="c")
+            group {
+                entry(label="d")
+            }
+        }
+        entry(label="e")
+    }
+    ui.button #add(text="more", @click {
+        more = true
+    })
+}
+
+func testForwardedRecordsAreTheCallSites(t Test, c app) {
+    t.assert(c.h.shape.value == "[:a],[g:c,[:d]],e")
+}
+
+func testForwardedRecordsFollowState(t Test, c app) {
+    c.add.click()
+    t.assert(c.h.shape.value == "[:a,b],[g:c,[:d]],e")
+}
+
+ui.app {
+    app()
+}

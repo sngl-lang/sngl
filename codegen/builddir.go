@@ -1,6 +1,7 @@
 package codegen
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -205,7 +206,7 @@ func BuildDirForContent(kind string, files map[string][]byte, extraKey ...string
 			release()
 			return "", nil, err
 		}
-		if err := os.WriteFile(path, files[name], 0o644); err != nil {
+		if err := os.WriteFile(path, files[name], FileMode(files[name])); err != nil {
 			release()
 			return "", nil, err
 		}
@@ -224,4 +225,14 @@ func BatchKey(docs []BatchDoc) []string {
 	}
 	sort.Strings(ids)
 	return ids
+}
+
+// FileMode is the mode a generated file is written with: a script, which is
+// how a generator says a file is to be run (android's gradlew), is
+// executable.
+func FileMode(content []byte) os.FileMode {
+	if bytes.HasPrefix(content, []byte("#!")) {
+		return 0o755
+	}
+	return 0o644
 }

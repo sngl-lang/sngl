@@ -1,0 +1,42 @@
+// An index is what its operand is keyed by, whatever the expression it sits
+// in expects: in `rate = rates[0]`, a float assignment, the 0 is the list's
+// int. Checked expecting a float, it was refused as one ("a list is indexed
+// by an int, not float"), and `rates[(i + 1) % n]` as an int added to a
+// float.
+import test "sngl:test"
+import ui "sngl:ui"
+
+const rates = [0.75, 1.0, 1.5]
+
+const limits map[float, string] = {0.5="slow", 2.0="fast"}
+
+var rate = 1.0
+
+func first() {
+    rate = rates[0]
+}
+
+func after(i int) {
+    rate = rates[(i + 1) % rates.length()]
+}
+
+func limit(r float) string {
+    return limits[r]
+}
+
+func testIndexIsTheListsInt(t test.Test) {
+    first()
+    t.assert(rate == 0.75)
+    after(1)
+    t.assert(rate == 1.5)
+    after(2)
+    t.assert(rate == 0.75)
+}
+
+func testIndexIsTheMapsKey(t test.Test) {
+    t.assert(limit(2) == "fast")
+}
+
+ui.app {
+    ui.text(value="{rate}")
+}

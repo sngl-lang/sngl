@@ -12,7 +12,7 @@ stdout 'app.sngl: ok'
 
 # The blueprint still drives input on bubbletea, and the user's Widget is
 # emitted alongside it.
-sngl generate --platform bubbletea --out out app.sngl
+sngl generate --platform bubbletea --language go --out out app.sngl
 exists out/model.go
 grep 'textinput' out/model.go
 grep 'user widget' out/model.go

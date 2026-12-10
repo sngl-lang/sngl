@@ -225,6 +225,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -270,10 +271,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var shown by mutableStateOf(__snglPre(__pre, "shown") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         Button(onClick = {
             var b = StringBuilder()
@@ -283,7 +299,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             var c = StringBuilder(b)
             c.append("y")
             state.shown = ((((((b.toString() + "|") + touched(c)) + "|") + lines(listOf((state.shown + "a"), "b"))) + "|") + pages())
-        }, modifier = Modifier.testTag("go").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("go").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "Go", modifier = Modifier)
         }
         Text(text = state.shown, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -344,6 +360,7 @@ class MainScreenTest {
     @Test fun testBuilds() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("go")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.shown == \"x\\n# T\\n|x\\n# T\\ny!|a\\nb\\n|one\\n|one\\ntwo\\n\")", (c.shown == "x\n# T\n|x\n# T\ny!|a\nb\n|one\n|one\ntwo\n"))
@@ -446,6 +463,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:91c1d7decd3185ac0b85d0a1109f364b
 -- run/kotlin/android --
-pass sha256:04dea1d69c1526d7e358b46a177ba164
+pass sha256:5b75e23de6d033bb3bdef338c02ef98c
 -- run/none/html --
 pass sha256:f9e020a53870862ff5c0fbaa6ad918a2

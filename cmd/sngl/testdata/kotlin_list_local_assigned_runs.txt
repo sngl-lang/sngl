@@ -1,0 +1,49 @@
+# A list local assigned again, on Kotlin. A local initialized from state is a
+# copy, a MutableList, and Kotlin infers that for the variable, so a List
+# assigned to it later -- what `filter` returns -- did not compile: `Type
+# mismatch: inferred type is List<Int> but MutableList<Int> was expected`.
+# The value assigned is copied into one.
+
+sngl test --platform=none app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+func evens(xs list[int]) => xs.filter(func(x int) => x % 2 == 0)
+
+component page ui.node {
+    var numbers = [1, 2, 3, 4]
+    var shown = 0
+
+    ui.button #b(text="{shown}", @click {
+        var picked = numbers
+        if picked.length() > 2 {
+            picked = evens(picked)
+        }
+        shown = picked.length()
+    })
+}
+
+func testAssign(t test.Test, c page) {
+    c.b.click()
+    t.assert(c.shown == 2)
+}
+
+ui.app {
+    page
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:092c9ecd9a924a9ab268bfd3caf9b94a
+{
+  "results": [
+    {
+      "Desc": "Assign",
+      "Passed": true
+    }
+  ]
+}

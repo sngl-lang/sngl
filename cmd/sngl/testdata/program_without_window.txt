@@ -6,12 +6,12 @@
 # This used to be refused, "a program declares at least one window", which
 # the package body answered by holding no window.
 
-sngl generate --platform gtk4 -o out app.sngl
+sngl generate --language go --platform gtk4 -o out app.sngl
 exists out/main.go
 grep 'func Encode' out/main.go
 
 # A body that renders nothing is still no program, whatever it declares.
-! sngl generate --platform gtk4 -o none nothing.sngl
+! sngl generate --language go --platform gtk4 -o none nothing.sngl
 stderr 'a program renders something at the root of a file'
 
 -- app.sngl --

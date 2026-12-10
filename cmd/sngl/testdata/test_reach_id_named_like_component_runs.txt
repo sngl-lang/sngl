@@ -66,7 +66,7 @@ component shell ui.surface {
     }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:55209aa51123da1a87e95e095150fd72
+sha256:9bd0ee26503dc3ed76f58436f672c74d
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:55209aa51123da1a87e95e095150fd72
   ]
 }
 -- testrun/android/kotlin/app.sngl/pair/1 --
-sha256:8ec710a061ca48c998e187e566eddbaa
+sha256:0d431a999f616328013eef44613b2856
 {
   "results": [
     {
@@ -126,7 +126,7 @@ sha256:3b6d07bd9bcae786def059842899791a
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:365f182b0cdb258f8019c8a323032451
+sha256:55fa3b1bda34c6831f60a0bb2d3ced3d
 {
   "results": [
     {
@@ -136,7 +136,7 @@ sha256:365f182b0cdb258f8019c8a323032451
   ]
 }
 -- testrun/gtk4/go/app.sngl/pair/1 --
-sha256:467cc9ed8b4ba7a374add6477ffb6c9c
+sha256:2d83380c1c4a353d5f1d873685fd39e5
 {
   "results": [
     {

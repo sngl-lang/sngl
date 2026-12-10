@@ -826,13 +826,14 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -1065,51 +1066,81 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
+class MainScreenState {
+    var on by mutableStateOf(false)
+    var n by mutableStateOf(1)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var on by remember { mutableStateOf(false) }
-    var n by remember { mutableStateOf(1) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
-                on = !on
-                n += 1
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                state.on = !state.on
+                state.n += 1
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "toggle", modifier = Modifier)
             }
-            Text(text = "weight", modifier = modifierOf(Style(fontWeight = (if (on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge((if (!((if (on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL) != SnglFontWeight.UNSET)) TextStyle.Default else TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = (when ((if (on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }), fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified))))
-            Text(text = "slant", modifier = modifierOf(Style(fontStyle = (if (on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL), textAlign = (if (on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge((if (!(((if (on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL) != SnglFontStyle.UNSET) || ((if (on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT) != SnglTextAlign.UNSET))) TextStyle.Default else TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = (when ((if (on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL)) { SnglFontStyle.UNSET -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }), fontFamily = null, textAlign = (when ((if (on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT)) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))))
+            Text(text = "weight", modifier = modifierOf(Style(fontWeight = (if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge((if (!((if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL) != SnglFontWeight.UNSET)) TextStyle.Default else TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = (when ((if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }), fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified))))
+            Text(text = "slant", modifier = modifierOf(Style(fontStyle = (if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL), textAlign = (if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge((if (!(((if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL) != SnglFontStyle.UNSET) || ((if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT) != SnglTextAlign.UNSET))) TextStyle.Default else TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = (when ((if (state.on) SnglFontStyle.ITALIC else SnglFontStyle.NORMAL)) { SnglFontStyle.UNSET -> null; SnglFontStyle.NORMAL -> FontStyle.Normal; SnglFontStyle.ITALIC, SnglFontStyle.OBLIQUE -> FontStyle.Italic }), fontFamily = null, textAlign = (when ((if (state.on) SnglTextAlign.CENTER else SnglTextAlign.RIGHT)) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))))
             Text(text = "still", modifier = flexed(styleModifier(Style(textAlign = SnglTextAlign.CENTER), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Center)))
             Text(text = "left", modifier = flexed(styleModifier(Style(textAlign = SnglTextAlign.LEFT, borderWidth = Measurement(px = 0.0), opacity = 1.0), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Start)))
             Text(text = "justified", modifier = flexed(styleModifier(Style(textAlign = SnglTextAlign.JUSTIFY), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Justify)))
-            Text(text = "nested", modifier = modifierOf(Style(textAlign = (if (on) SnglTextAlign.CENTER else (if ((n > 2)) SnglTextAlign.LEFT else SnglTextAlign.RIGHT))), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge((if (!((if (on) SnglTextAlign.CENTER else (if ((n > 2)) SnglTextAlign.LEFT else SnglTextAlign.RIGHT)) != SnglTextAlign.UNSET)) TextStyle.Default else TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = (when ((if (on) SnglTextAlign.CENTER else (if ((n > 2)) SnglTextAlign.LEFT else SnglTextAlign.RIGHT))) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))))
-            Text(text = "grown", modifier = modifierOf(Style(fontSize = Measurement(px = ((if (on) Measurement(px = 20.0) else Measurement(px = 10.0))).px * 2, em = ((if (on) Measurement(px = 20.0) else Measurement(px = 10.0))).em * 2, rem = ((if (on) Measurement(px = 20.0) else Measurement(px = 10.0))).rem * 2)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit((Measurement(px = ((if (on) Measurement(px = 20.0) else Measurement(px = 10.0))).px * 2, em = ((if (on) Measurement(px = 20.0) else Measurement(px = 10.0))).em * 2, rem = ((if (on) Measurement(px = 20.0) else Measurement(px = 10.0))).rem * 2).px + (16.0 * (Measurement(px = ((if (on) Measurement(px = 20.0) else Measurement(px = 10.0))).px * 2, em = ((if (on) Measurement(px = 20.0) else Measurement(px = 10.0))).em * 2, rem = ((if (on) Measurement(px = 20.0) else Measurement(px = 10.0))).rem * 2).em + Measurement(px = ((if (on) Measurement(px = 20.0) else Measurement(px = 10.0))).px * 2, em = ((if (on) Measurement(px = 20.0) else Measurement(px = 10.0))).em * 2, rem = ((if (on) Measurement(px = 20.0) else Measurement(px = 10.0))).rem * 2).rem))).toFloat(), TextUnitType.Sp), fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified)))
-            Text(text = "box", modifier = modifierOf(Style(padding = (if (on) Measurement(px = 16.0) else Measurement(px = 8.0)), width = (if (on) Measurement(px = 160.0) else Measurement(px = 80.0)), color = (if (on) Color(r = 255.toUByte()) else Color(g = 255.toUByte())), fontSize = (if (on) Measurement(px = 20.0) else Measurement(px = 12.0)), borderWidth = (if (on) Measurement(px = 1.0) else Measurement(px = 0.0)), opacity = (if (on) 0.5 else 1.0)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color(red = (if (on) 255.toUByte() else 0.toUByte()).toInt(), green = (if (on) 0.toUByte() else 255.toUByte()).toInt(), blue = 0, alpha = 255), fontSize = TextUnit(((if (on) 20.0 else 12.0) + 0.0).toFloat(), TextUnitType.Sp), fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified)))
-            Text(text = "scaled", modifier = flexed((if ((Style(paddingLeft = Measurement(px = (Measurement(px = 8.0)).px * n, em = (Measurement(px = 8.0)).em * n, rem = (Measurement(px = 8.0)).rem * n)) == Style())) Modifier else styleModifier(Style(paddingLeft = Measurement(px = (Measurement(px = 8.0)).px * n, em = (Measurement(px = 8.0)).em * n, rem = (Measurement(px = 8.0)).rem * n)), true)), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = "nested", modifier = modifierOf(Style(textAlign = (if (state.on) SnglTextAlign.CENTER else (if ((state.n > 2)) SnglTextAlign.LEFT else SnglTextAlign.RIGHT))), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge((if (!((if (state.on) SnglTextAlign.CENTER else (if ((state.n > 2)) SnglTextAlign.LEFT else SnglTextAlign.RIGHT)) != SnglTextAlign.UNSET)) TextStyle.Default else TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = (when ((if (state.on) SnglTextAlign.CENTER else (if ((state.n > 2)) SnglTextAlign.LEFT else SnglTextAlign.RIGHT))) { SnglTextAlign.UNSET -> TextAlign.Unspecified; SnglTextAlign.LEFT -> TextAlign.Start; SnglTextAlign.CENTER -> TextAlign.Center; SnglTextAlign.RIGHT -> TextAlign.End; SnglTextAlign.JUSTIFY -> TextAlign.Justify })))))
+            Text(text = "grown", modifier = modifierOf(Style(fontSize = Measurement(px = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).px * 2, em = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).em * 2, rem = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).rem * 2)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit((Measurement(px = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).px * 2, em = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).em * 2, rem = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).rem * 2).px + (16.0 * (Measurement(px = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).px * 2, em = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).em * 2, rem = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).rem * 2).em + Measurement(px = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).px * 2, em = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).em * 2, rem = ((if (state.on) Measurement(px = 20.0) else Measurement(px = 10.0))).rem * 2).rem))).toFloat(), TextUnitType.Sp), fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified)))
+            Text(text = "box", modifier = modifierOf(Style(padding = (if (state.on) Measurement(px = 16.0) else Measurement(px = 8.0)), width = (if (state.on) Measurement(px = 160.0) else Measurement(px = 80.0)), color = (if (state.on) Color(r = 255.toUByte()) else Color(g = 255.toUByte())), fontSize = (if (state.on) Measurement(px = 20.0) else Measurement(px = 12.0)), borderWidth = (if (state.on) Measurement(px = 1.0) else Measurement(px = 0.0)), opacity = (if (state.on) 0.5 else 1.0)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color(red = (if (state.on) 255.toUByte() else 0.toUByte()).toInt(), green = (if (state.on) 0.toUByte() else 255.toUByte()).toInt(), blue = 0, alpha = 255), fontSize = TextUnit(((if (state.on) 20.0 else 12.0) + 0.0).toFloat(), TextUnitType.Sp), fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified)))
+            Text(text = "scaled", modifier = flexed((if ((Style(paddingLeft = Measurement(px = (Measurement(px = 8.0)).px * state.n, em = (Measurement(px = 8.0)).em * state.n, rem = (Measurement(px = 8.0)).rem * state.n)) == Style())) Modifier else styleModifier(Style(paddingLeft = Measurement(px = (Measurement(px = 8.0)).px * state.n, em = (Measurement(px = 8.0)).em * state.n, rem = (Measurement(px = 8.0)).rem * state.n)), true)), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle.Default))
             Text(text = buildAnnotatedString {
                 append("flow ")
-                withStyle(SpanStyle(fontWeight = (if (on) null else FontWeight.Light), fontStyle = (if (on) FontStyle.Italic else null), fontSize = ((((if (on) Measurement(px = 18.0) else Measurement(px = 0.0))).px + 16*(((if (on) Measurement(px = 18.0) else Measurement(px = 0.0))).em + ((if (on) Measurement(px = 18.0) else Measurement(px = 0.0))).rem))).let { if (it > 0) it.sp else TextUnit.Unspecified }, textDecoration = TextDecoration.combine(listOfNotNull(if (on) TextDecoration.Underline else null)))) {
+                withStyle(SpanStyle(fontWeight = (if (state.on) null else FontWeight.Light), fontStyle = (if (state.on) FontStyle.Italic else null), fontSize = ((((if (state.on) Measurement(px = 18.0) else Measurement(px = 0.0))).px + 16*(((if (state.on) Measurement(px = 18.0) else Measurement(px = 0.0))).em + ((if (state.on) Measurement(px = 18.0) else Measurement(px = 0.0))).rem))).let { if (it > 0) it.sp else TextUnit.Unspecified }, textDecoration = TextDecoration.combine(listOfNotNull(if (state.on) TextDecoration.Underline else null)))) {
                     append("run")
                 }
-                if (on) {
-                    withStyle(SpanStyle(fontStyle = (if ((n > 2)) FontStyle.Italic else FontStyle.Normal))) {
+                if (state.on) {
+                    withStyle(SpanStyle(fontStyle = (if ((state.n > 2)) FontStyle.Italic else FontStyle.Normal))) {
                         append(" gated")
                     }
                 }
-                withStyle(SpanStyle(color = (if (on) ComposeColor.Unspecified else ComposeColor(red = 255, green = 0, blue = 0, alpha = 255)))) {
+                withStyle(SpanStyle(color = (if (state.on) ComposeColor.Unspecified else ComposeColor(red = 255, green = 0, blue = 0, alpha = 255)))) {
                     append(" tinted")
                 }
-            }, modifier = modifierOf(Style(fontSize = (if (on) Measurement(px = 20.0) else Measurement(px = 12.0)), fontWeight = (if (on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit(((if (on) 20.0 else 12.0) + 0.0).toFloat(), TextUnitType.Sp), fontWeight = (when ((if (on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }), fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified)))
+            }, modifier = modifierOf(Style(fontSize = (if (state.on) Measurement(px = 20.0) else Measurement(px = 12.0)), fontWeight = (if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit(((if (state.on) 20.0 else 12.0) + 0.0).toFloat(), TextUnitType.Sp), fontWeight = (when ((if (state.on) SnglFontWeight.BOLD else SnglFontWeight.NORMAL)) { SnglFontWeight.UNSET -> null; SnglFontWeight.NORMAL -> FontWeight.Normal; SnglFontWeight.BOLD -> FontWeight.Bold; SnglFontWeight.LIGHTER -> FontWeight.Light; SnglFontWeight.BOLDER -> FontWeight.ExtraBold }), fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified)))
         }
     }
 }
@@ -1258,6 +1289,11 @@ private class FlexibleNode(var horizontal: Boolean) : Modifier.Node(), LayoutMod
             }
             if ((flexed > 0 && !horizontal || across > 0 && horizontal) && !out.hasBoundedHeight) {
                 out = out.copy(maxHeight = maxOf(out.minHeight, measurable.maxIntrinsicHeight(out.maxWidth)))
+            } else if (flexed > 0 && horizontal && out.hasBoundedHeight && out.minHeight < out.maxHeight) {
+                // A stretched share fills the row's height, and a row is as
+                // tall as its content unless it is given a height: bounded
+                // only by what its column has left, it took all of it.
+                out = out.copy(maxHeight = maxOf(out.minHeight, minOf(out.maxHeight, measurable.maxIntrinsicHeight(out.maxWidth))))
             }
         } catch (_: IllegalStateException) {
             return c
@@ -1292,4 +1328,4 @@ private class FlexedNode : Modifier.Node() {
 -- run/go/bubbletea --
 pass sha256:14c795215a9e4ae92c0fa46f0d78b558
 -- run/kotlin/android --
-pass sha256:d7dcd5d1c79cad5c70426619ec97aadc
+pass sha256:e4322aeb7934d6717e52cd5fbfa9d979

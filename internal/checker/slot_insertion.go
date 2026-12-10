@@ -289,6 +289,11 @@ func slotNamed(slots []*ir.SlotDecl, name string) *ir.SlotDecl {
 // (ir.Component.InsertsOf): at most once outside a loop, and at most once in
 // each iteration of the loop it is shown in.
 func (c *checker) checkRecordContentInserts(comp *ir.Component, slot *ir.SlotDecl) {
+	// Content that binds what it is handed renders once for each thing
+	// handed: a column's cell for every row.
+	if len(slot.Params) > 1 {
+		return
+	}
 	w := &insertionWalk{slot: slot.Name, perIteration: true}
 	got := w.stmts(comp.Stmts, "")
 	if got.max > 1 {

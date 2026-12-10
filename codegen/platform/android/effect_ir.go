@@ -117,3 +117,62 @@ func effectKeyArg(n *ir.NodeInst) ir.Expr {
 func isEffectNode(pkg *ir.Package, n *ir.NodeInst) bool {
 	return n != nil && n.Component.In(pkg) != nil && n.Component.In(pkg).Builtin == ir.BuiltinEffect
 }
+
+// rootEffectNodes are the effects written above the window: at the root of a
+// file, or in the app's slot beside the window. A harness view is a
+// component's body, which has none.
+func rootEffectNodes(ctx *codegen.CodegenCtx, view []ir.Stmt) []*ir.NodeInst {
+	if ctx.Harness() != nil {
+		return nil
+	}
+	var out []*ir.NodeInst
+	for _, s := range view {
+		if n, ok := s.(*ir.NodeInst); ok && isEffectNode(ctx.Pkg, n) {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+// renderRootEffect mounts an effect above the window where the process
+// starts. With no `on` it mounts once, and nothing ends the process's
+// lifetime but the system, which says nothing. A keyed one is the bracket a
+// DisposableEffect is, kept by hand: an apply observer reads the key after
+// each write is applied and, when it changed, ends the old lifetime and
+// begins the new one -- with no composition to recompose, an observer is what
+// sees the write.
+func (cc *irComposeContext) renderRootEffect(n *ir.NodeInst) {
+	mount := codegen.NodeHandler(n, "mount")
+	unmount := codegen.NodeHandler(n, "unmount")
+	if (mount == nil || mount.Func == nil) && (unmount == nil || unmount.Func == nil) {
+		return
+	}
+	on := effectKeyArg(n)
+	if on == nil {
+		cc.line("run {")
+		cc.indent++
+		cc.emitEffectBody(mount)
+		cc.indent--
+		cc.line("}")
+		return
+	}
+	key := cc.kc.EvalExpr(on)
+	cc.line("run {")
+	cc.indent++
+	cc.line("var %s = %s", effectKeyLocal, key)
+	cc.emitEffectBody(mount)
+	cc.line("%s { _, _ ->", cc.kc.Name("androidx.compose.runtime.snapshots.Snapshot")+".registerApplyObserver")
+	cc.indent++
+	cc.line("val __snglNext = %s", key)
+	cc.line("if (__snglNext != %s) {", effectKeyLocal)
+	cc.indent++
+	cc.emitEffectBody(unmount)
+	cc.line("%s = __snglNext", effectKeyLocal)
+	cc.emitEffectBody(mount)
+	cc.indent--
+	cc.line("}")
+	cc.indent--
+	cc.line("}")
+	cc.indent--
+	cc.line("}")
+}

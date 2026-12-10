@@ -158,7 +158,7 @@ func (c *checker) resolveNamedType(t *ast.NamedType) *ir.Type {
 	// StructDef (lib/types.sngl) carries the constructor id, and the compiler
 	// applies the type arguments. Because this goes through the scope chain, a
 	// user declaration of the same name shadows the built-in like any other.
-	if sym, ok := c.scope.Lookup(t.Name); ok {
+	if sym, ok := c.lookupTypeName(t.Name); ok {
 		if sd, ok := sym.(*ir.StructDef); ok && sd.Builtin.IsGeneric() {
 			return c.constructBuiltinGeneric(sd.Builtin, sd, t)
 		}
@@ -175,7 +175,7 @@ func (c *checker) resolveNamedType(t *ast.NamedType) *ir.Type {
 		return &ir.Type{Kind: ir.TypeComponent}
 	}
 
-	if sym, ok := c.scope.Lookup(t.Name); ok {
+	if sym, ok := c.lookupTypeName(t.Name); ok {
 		// The export rule is the one between packages: a bare name declared
 		// in this one -- a library's own `_page` -- is its own to name.
 		if !c.inLibSource() && !c.resolvedInPackage(t.Name) && c.rejectUnexported(t.Pos, sym) {
@@ -1156,8 +1156,10 @@ func (c *checker) slotWrapper(nt *ast.NamedType) (ir.SlotCard, *ir.Type) {
 // component type. Like the node-count wrappers it is recognized by #[builtin]
 // kind, so a program's own `option` is no count and the slot is refused.
 func (c *checker) slotInserts(w *ast.NamedType) ir.SlotInserts {
-	if sym, ok := c.scope.Lookup(w.Name); ok {
-		if sd, ok := sym.(*ir.StructDef); ok {
+	if sym, ok := c.lookupTypeName(w.Name); ok {
+		// An alias is what it names: sngl:ui writes the builtin list as
+		// `_list`, its own `list` being a component.
+		if sd, ok := c.aliasedDecl(sym).(*ir.StructDef); ok {
 			switch sd.Builtin {
 			case ir.BuiltinOption:
 				return ir.InsertOptional
@@ -1165,6 +1167,10 @@ func (c *checker) slotInserts(w *ast.NamedType) ir.SlotInserts {
 				return ir.InsertMany
 			}
 		}
+	}
+	if w.Name != "option" && w.Name != "list" {
+		c.error(w.Pos, "%s[…] around a slot counts nothing; a slot's count is option[…] or list[…]", w.Name)
+		return ir.InsertOne
 	}
 	c.error(w.Pos, "%s[…] around a slot is not the builtin %s, so it counts nothing; a slot's count is option[…] or list[…]", w.Name, w.Name)
 	return ir.InsertOne
@@ -1215,6 +1221,30 @@ func (c *checker) refuseTypeArgs(t *ast.NamedType, sym ir.Symbol) bool {
 	}
 	c.error(t.Pos, "%s here is %s takes no type arguments", t.Name, what)
 	return true
+}
+
+// lookupTypeName is what name means where a type is written. That is what it
+// means anywhere, with one exception: a component another package declares,
+// found by its bare name -- one a dot import lifted -- that is no type at all,
+// neither data nor a family, does not hide the builtin generic type of its
+// name. `import . "sngl:ui"` lifts the `list` component, and a file that
+// writes `list[string]` beside it means the type: there is nothing else the
+// component could be there, and no other spelling of the builtin the file
+// could use. A declaration of the file's own package still shadows the
+// builtin and says so (refuseTypeArgs), since the file can name it otherwise.
+func (c *checker) lookupTypeName(name string) (ir.Symbol, bool) {
+	sym, ok := c.scope.Lookup(name)
+	if !ok {
+		return nil, false
+	}
+	comp, isComp := sym.(*ir.Component)
+	if !isComp || comp.Data || comp.IsFamily() || comp.Pkg == nil || comp.Pkg == c.declPkg() {
+		return sym, true
+	}
+	if b := c.shadowedBuiltin(name, sym); b != nil {
+		return b, true
+	}
+	return sym, true
 }
 
 // shadowedBuiltin is the generic builtin type called name that sym, found

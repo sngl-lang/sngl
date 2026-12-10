@@ -31,6 +31,7 @@ struct _On {
     load      func() = func() {}
     failed    func() = func() {}
     visible   func(visible bool) = func(visible bool) {}
+    slide     func(value float) = func(value float) {}
 }
 
 var _on map[api.HWND, _On] = {}
@@ -327,6 +328,17 @@ func _colorRef(rgb int) api.COLORREF {
 }
 
 // --- Handlers ---
+
+// The control a WM_HSCROLL or WM_VSCROLL is from, where one is.
+#[c.native("void *")]
+struct _LpPtr {}
+
+#[c.native("void *", cast)]
+#[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.LpPtr")]
+func _lpPtr(lp api.LPARAM) _LpPtr
+
+#[c.native("HWND", cast)]
+func _lpWindow(p _LpPtr) api.HWND
 
 func _handlers(w api.HWND) _On {
     return _on.contains(w) ? _on[w] : _On{}
@@ -857,6 +869,9 @@ func _boxProc(w api.HWND, msg api.UINT, wp api.WPARAM, lp api.LPARAM) api.LRESUL
     }
     if msg == api.WM_NOTIFY {
         return _notified(w, msg, wp, lp)
+    }
+    if (msg == api.WM_VSCROLL || msg == api.WM_HSCROLL) && lp != 0 && _slid(_lpWindow(_lpPtr(lp)), _loword(wp)) {
+        return 0
     }
     if (msg == api.WM_VSCROLL || msg == api.WM_HSCROLL) && kind == _kScroll {
         _scrolled(w, msg == api.WM_VSCROLL ? 1 : 0, _loword(wp))

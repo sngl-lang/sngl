@@ -152,6 +152,9 @@ var alwaysOn = []string{
 	"OwnedState",
 	"PlatformExtensionBody",
 	"PropBindings",
+	// A temp a splice held an event's argument in, which a later pass left
+	// unread, is settled on every target: Go refuses a local nothing reads.
+	"PruneHeld",
 	// No target reaches a receiver no parameter names.
 	"ReceiverParam",
 	// Every runtime takes an i18n call's arguments as a map, whatever the
@@ -306,6 +309,10 @@ var soleGate = map[string][]string{
 	"InsertBefore": nil,
 	// Read by the test-reach repoint passNoInlineComponents makes, which is no
 	// pass of its own.
+
+	// Gates no pass: passInlinePure and passNoInlineComponents read it to
+	// build a component in a loop's body per copy rather than splice it.
+	"CopyInstances": nil,
 
 	// NoReactivity reads it to choose where a reactive `if` among spans
 	// renders; it turns no pass on.

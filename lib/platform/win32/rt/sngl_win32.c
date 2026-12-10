@@ -27,7 +27,7 @@
  * holds it back and presents it. */
 #define SNGL_WM_VISIBLE (WM_APP + 7)
 
-enum sngl_kind { K_TOP, K_BOX, K_TEXT, K_BUTTON, K_EDIT, K_CHECK, K_SPACER, K_PROGRESS, K_AREA, K_SELECT, K_DIVIDER, K_LINK, K_RADIO, K_TABS, K_SCROLL, K_MODAL, K_ENTRY, K_TABLE, K_TREE, K_DATE, K_IMAGE, K_PICTURE, K_CANVAS, K_FLOW, K_SPAN };
+enum sngl_kind { K_TOP, K_BOX, K_TEXT, K_BUTTON, K_EDIT, K_CHECK, K_SPACER, K_PROGRESS, K_AREA, K_SELECT, K_DIVIDER, K_LINK, K_RADIO, K_TABS, K_SCROLL, K_MODAL, K_ENTRY, K_TABLE, K_TREE, K_DATE, K_IMAGE, K_PICTURE, K_CANVAS, K_FLOW, K_SPAN, K_SLIDER };
 
 typedef struct {
 	sngl_win32_fn fn;
@@ -767,6 +767,10 @@ void sngl_win32_natural(HWND w, SIZE *out) {
 	switch (c->kind) {
 	case K_SELECT:
 		s = select_size(w, c);
+		break;
+	case K_SLIDER:
+		s.cx = px(160, c->dpi);
+		s.cy = px(30, c->dpi);
 		break;
 	case K_PROGRESS:
 		s.cx = px(100, c->dpi);
@@ -1718,6 +1722,8 @@ HWND sngl_win32_edit(void) { return control(L"EDIT", ES_AUTOHSCROLL | WS_TABSTOP
 HWND sngl_win32_checkbox(void) { return control(L"BUTTON", BS_AUTOCHECKBOX | WS_TABSTOP, 0, K_CHECK); }
 
 HWND sngl_win32_spacer(void) { return control(SNGL_BOX_CLASS, 0, 0, K_SPACER); }
+
+HWND sngl_win32_slider(void) { return control(TRACKBAR_CLASSW, TBS_HORZ | TBS_NOTICKS | WS_TABSTOP, 0, K_SLIDER); }
 
 HWND sngl_win32_progress(void) {
 	HWND w = control(PROGRESS_CLASSW, 0, 0, K_PROGRESS);

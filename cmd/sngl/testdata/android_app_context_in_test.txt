@@ -1,0 +1,37 @@
+# android.appContext() is the application's Context. A test starts no
+# process, so its setup hands SnglProcess the test application's instead,
+# and a window or a function a test runs that asks for it has one.
+
+sngl test --platform=android --opt testRunner=robolectric app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import test "sngl:test"
+import ui "sngl:ui"
+
+#[kt.native("getPackageName", "", method)]
+func packageName(c android.Context) string
+
+func named() string {
+    return packageName(android.appContext())
+}
+
+ui.app {
+    ui.text(value="x")
+}
+
+func testTheContextIsTheApps(t test.Test) {
+    t.assert(named() != "")
+}
+-- testrun/android/kotlin/app.sngl/_/1 --
+sha256:e88fc1e2c178e4ad42b189eef54c29a3
+{
+  "results": [
+    {
+      "Desc": "TheContextIsTheApps",
+      "Passed": true
+    }
+  ]
+}

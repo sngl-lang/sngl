@@ -3,10 +3,10 @@
 # that writes back is not a value, since what calls a value cannot know where
 # its argument came from.
 
-! sngl generate --platform html -o out conditional.sngl
+! sngl generate --platform html --language none -o out conditional.sngl
 stderr 'conditional.sngl:17:26: pop writes "this" back where this call passed it, and it is made where it may not run, or may run again: call it in a statement of its own'
 
-! sngl generate --platform html -o out value.sngl
+! sngl generate --platform html --language none -o out value.sngl
 stderr 'value.sngl:17:13: fill writes "s", which a call hands back to the place it passed; taken as a value, nothing knows that place'
 
 -- conditional.sngl --

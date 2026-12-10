@@ -1112,6 +1112,215 @@ func _set_Progress_look(p Progress, look Look) {
     _look(p, look)
 }
 
+// A slider: a trackbar, whose thumb shows `value` between `min` and `max`
+// unless the user holds it, and whose `@change` is the user letting it go --
+// the drag ended, or the key or the click that moved it released -- after
+// which the value it holds is theirs.
+#[marks.intrinsic("win32:Slider")]
+component Slider(value float, min float, max float, step float, enabled bool, look Look, @change(value float)) ui.node
+
+#[c.native("sngl_win32_slider")]
+#[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Slider")]
+func _rtSliderWindow() Slider
+
+func _rtSlider() Slider {
+    var n = _rtSliderWindow()
+    var w = _handle(n)
+    _made(w, _kSlider)
+    _sliderShow(w)
+    return n
+}
+
+// The trackbar's messages: TBM_GETPOS, TBM_SETPOS, TBM_SETRANGEMIN and
+// TBM_SETRANGEMAX, TBM_SETPAGESIZE and TBM_SETLINESIZE; and what it reports
+// in a WM_HSCROLL, TB_THUMBTRACK and TB_ENDTRACK.
+const _tbmGetPos = 1024
+
+const _tbmSetPos = 1029
+
+const _tbmSetRangeMin = 1031
+
+const _tbmSetRangeMax = 1032
+
+const _tbmSetPageSize = 1045
+
+const _tbmSetLineSize = 1047
+
+const _tbThumbTrack = 5
+
+const _tbEndTrack = 8
+
+// How many positions a slider's trackbar has: one a step where it has a
+// step, and enough to look continuous where it has none.
+func _sliderSteps(k _Ctl) int {
+    if k.step > 0.0 && k.hi > k.lo {
+        var n = (k.hi - k.lo) / k.step
+        return n < 1.0 ? 1 : int(n + 0.5)
+    }
+    return 10000
+}
+
+// Puts a slider's thumb at the value it holds, which a trackbar reports
+// nothing for. A range ending before it starts is the one value it starts
+// at.
+func _sliderShow(w api.HWND) {
+    if !_ctls.contains(w) {
+        return
+    }
+    var k = _ctls[w]
+    var n = _sliderSteps(k)
+    var f = k.hi > k.lo ? (k.at - k.lo) / (k.hi - k.lo) : 0.0
+    f = f < 0.0 ? 0.0 : f > 1.0 ? 1.0 : f
+    api.SendMessage(w, _tbmSetRangeMin, 0, 0)
+    api.SendMessage(w, _tbmSetRangeMax, 0, n)
+    api.SendMessage(w, _tbmSetLineSize, 0, n >= 20 ? n / 20 : 1)
+    api.SendMessage(w, _tbmSetPageSize, 0, n >= 10 ? n / 10 : 1)
+    api.SendMessage(w, _tbmSetPos, 1, int(f * float(n) + 0.5))
+}
+
+func _sliderSet(s Slider, set func(k _Ctl) _Ctl) {
+    var w = _handle(s)
+    if _ctls.contains(w) && _ctls[w].kind == _kSlider {
+        _ctls[w] = set(_ctls[w])
+        _sliderShow(w)
+    }
+}
+
+func _rtSetSliderMin(s Slider, v float) {
+    _sliderSet(s, func(k _Ctl) _Ctl {
+        k.lo = v
+        return k
+    })
+}
+
+func _rtSetSliderMax(s Slider, v float) {
+    _sliderSet(s, func(k _Ctl) _Ctl {
+        k.hi = v
+        return k
+    })
+}
+
+func _rtSetSliderStep(s Slider, v float) {
+    _sliderSet(s, func(k _Ctl) _Ctl {
+        k.step = v
+        return k
+    })
+}
+
+// The value a slider shows, which waits while the user holds the thumb for
+// the program's next.
+func _rtSetSliderValue(s Slider, v float) {
+    var w = _handle(s)
+    if _ctls.contains(w) && _ctls[w].kind == _kSlider && !_ctls[w].dragging {
+        _sliderSet(s, func(k _Ctl) _Ctl {
+            k.at = v
+            return k
+        })
+    }
+}
+
+// The value a slider holds, kept to its step: the user's, once they have
+// moved it.
+func _sliderValue(k _Ctl) float {
+    if k.step > 0.0 {
+        var n = (k.at - k.lo) / k.step
+        return k.lo + float(int(n + 0.5)) * k.step
+    }
+    return k.at
+}
+
+func _rtOnSlide(s Slider, slide func(value float)) {
+    var w = _handle(s)
+    var h = _handlers(w)
+    h.slide = slide
+    _on[w] = h
+}
+
+// A trackbar's report, a slider's, which the window it is in hears: the
+// thumb dragged, a key or a click moving it, and the drag or the key let
+// go, which commits the last of them. Whether w is a slider.
+func _slid(w api.HWND, code int) bool {
+    if !_ctls.contains(w) || _ctls[w].kind != _kSlider {
+        return false
+    }
+    var k = _ctls[w]
+    if code == _tbEndTrack {
+        var told = k.pending
+        k.dragging = false
+        k.pending = false
+        _ctls[w] = k
+        if told && _on.contains(w) {
+            var f = _on[w].slide
+            f(_sliderValue(k))
+        }
+        return true
+    }
+    if code == _tbThumbTrack {
+        k.dragging = true
+    }
+    var n = _sliderSteps(k)
+    var pos = int(api.SendMessage(w, _tbmGetPos, 0, 0))
+    k.at = k.lo + (k.hi > k.lo ? (k.hi - k.lo) * float(pos) / float(n) : 0.0)
+    k.pending = true
+    _ctls[w] = k
+    return true
+}
+
+// Moves a slider's thumb to `v` and lets it go, as the user does, which
+// reports it.
+func slideTo(s Slider, v float) {
+    var w = _handle(s)
+    if !_ctls.contains(w) || _ctls[w].kind != _kSlider {
+        return
+    }
+    var k = _ctls[w]
+    k.at = v
+    k.pending = true
+    _ctls[w] = k
+    _sliderShow(w)
+    _slid(w, _tbEndTrack)
+}
+
+#[gen.protocol(create)]
+func _create_Slider() Slider {
+    return _rtSlider()
+}
+
+#[gen.protocol(set)]
+func _set_Slider_min(s Slider, min float) {
+    _rtSetSliderMin(s, min)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_max(s Slider, max float) {
+    _rtSetSliderMax(s, max)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_step(s Slider, step float) {
+    _rtSetSliderStep(s, step)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_value(s Slider, value float) {
+    _rtSetSliderValue(s, value)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_enabled(s Slider, enabled bool) {
+    _rtSetEnabled(s, enabled)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_look(s Slider, look Look) {
+    _look(s, look)
+}
+
+#[gen.protocol(on)]
+func _on_Slider_change(s Slider, change func(value float)) {
+    _rtOnSlide(s, change)
+}
+
 // A drop-down list. Its choices are offered by label, and `@change` is one
 // the user selects.
 #[marks.intrinsic("win32:Select")]
@@ -1498,9 +1707,10 @@ func _fire_Modal_closed(m Modal) {
 
 // An entry of the menu bar of the window it is in, wherever in the window
 // it is, taking no room in its box; one holding entries is their submenu.
-// `@select` is the user choosing it.
+// `@select` is the user choosing it. A `group` is a section of the menu it is
+// in, holding the section's entries.
 #[marks.intrinsic("win32:MenuEntry")]
-component MenuEntry(label string, disabled bool, checked bool, @select(), entries ...component ui.node) ui.node
+component MenuEntry(label string, disabled bool, checked bool, group bool = false, @select(), entries ...component ui.node) ui.node
 
 #[c.native("sngl_win32_entry")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglWin32Entry")]
@@ -1523,6 +1733,10 @@ func _rtSetEntryDisabled(e MenuEntry, disabled bool) {
 
 func _rtSetEntryChecked(e MenuEntry, checked bool) {
     _setEntryChecked(_handle(e), checked)
+}
+
+func _rtSetEntryGroup(e MenuEntry, group bool) {
+    _setEntryGroup(_handle(e), group)
 }
 
 // How many items the menu bar of the window `n` is in holds.
@@ -1570,6 +1784,11 @@ func _set_MenuEntry_disabled(e MenuEntry, disabled bool) {
 #[gen.protocol(set)]
 func _set_MenuEntry_checked(e MenuEntry, checked bool) {
     _rtSetEntryChecked(e, checked)
+}
+
+#[gen.protocol(set)]
+func _set_MenuEntry_group(e MenuEntry, group bool) {
+    _rtSetEntryGroup(e, group)
 }
 
 #[gen.protocol(on)]
@@ -2902,17 +3121,66 @@ func _rtCancel(id int)
 
 // Its menu is the window's menu bar, drawn two deep: a top-level entry and
 // its submenu, as gtk4's is.
-const component ui.window[platform](title, visible, canGoBack, @error, @closed, @back, @key, content, favicon, menu) {
+//
+// A searchable window draws a row over its content: a button that opens the
+// search field, and while it is open the field and a button closing it, which
+// is how it closes here, a window hearing no key of its own. Enter in the
+// field is `@search`. A window not searchable draws no row, the `if` folding
+// away. A test's search is what the field does: opened, given the text and
+// submitted.
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu, actions) {
     Window(title=title, :visible=visible, @closed { closed() }) {
+        if searchable {
+            ui.hbox(style={gap=4px}) {
+                if searching {
+                    Edit #find(
+                        look = lookOf(ui.Style{flex=1}),
+                        @change {
+                            if editText(find) != query {
+                                query = editText(find)
+                            }
+                        },
+                        @activate {
+                            query = editText(find)
+                            search(query)
+                        },
+                    ) {}
+                    effect(on=query, @mount(v) {
+                        setEditText(find, v)
+                    })
+                    ui.button(text="Close", @click { searching = false })
+                } else {
+                    ui.spacer()
+                    ui.button(text=searchHint, @click { searching = true })
+                }
+            }
+        }
+        if actions.length() > 0 {
+            ui.hbox(style={gap=4px, justifyContent=end}) {
+                for var a = actions {
+                    ui.iconButton(icon=a.icon, label=a.label, disabled=a.disabled, @click { a.click() })
+                }
+            }
+        }
         content
         for var it = menu {
-            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, @select { it.select() }) {
+            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, group=it.group, @select { it.select() }) {
                 for var sub = it.children {
-                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, @select { sub.select() }) {}
+                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, group=sub.group, @select { sub.select() }) {
+                        for var g = ui.menuEntries(sub.children) {
+                            MenuEntry(label=g.label, disabled=g.disabled, checked=g.checked, @select { g.select() }) {}
+                        }
+                    }
                 }
             }
         }
     }
+}
+
+func ui.window.search[platform](text) {
+    searching = true
+    query = text
+    search(text)
 }
 
 const component ui.text[platform](value, style, @click) {
@@ -2921,6 +3189,36 @@ const component ui.text[platform](value, style, @click) {
 
 const component ui.button[platform](text, focusable, style, @click) {
     Button(text=text, look=lookOf(style), @click { click() }) {}
+}
+
+// An icon button is a push button whose text is the icon's glyph, drawn from
+// characters every Windows UI font carries (WGL4's), at least as wide as the
+// widest of them so that every one is the same size. A push button has one
+// look, so `variant` and `focusable` have nothing to reach, as a button's
+// `focusable` has not, and the glyph is what a screen reader reads rather
+// than `label`.
+const component ui.iconButton[platform](icon, disabled, style, @click) {
+    Button(text=_iconGlyph(icon), enabled=!disabled, look=lookOf({width=40px, ...style}), @click { click() }) {}
+}
+
+// The glyph an icon is drawn as.
+const func _iconGlyph(icon ui.Icon) string {
+    return match icon {
+        play => "►"
+        pause => "║"
+        stop => "■"
+        skipPrevious => "|◄"
+        skipNext => "►|"
+        seekBack => "◄◄"
+        seekForward => "►►"
+        star => "*"
+        starOutline => "·"
+        mail => "●"
+        mailOpen => "○"
+        edit => "≡"
+        doneAll => "√"
+        openInBrowser => "→"
+    }
 }
 
 const component ui.checkbox[platform](label, checked, focusable, style, @change) {
@@ -3088,6 +3386,20 @@ const component ui.link[platform](text, href, disabled, style, @click) {
     Link(text=text, href=href, enabled=!disabled, look=lookOf(style), @click { click() }) {}
 }
 
+// A trackbar. `label` and `focusable` have nothing to reach, as a toggle's
+// `focusable` has not. The runtime hands the commit the value the trackbar
+// holds rather than the handler reading it off `s`: a handler writing only
+// the call site's state is spliced into the call site, which a slider a loop
+// builds at run time runs where `s` is not in scope.
+const component ui.slider[platform](value, min, max, step, disabled, style, @change) {
+    Slider #s(value=value, min=min, max=max, step=step, enabled=!disabled, look=lookOf(style), @change(v) { change(v) }) {}
+}
+
+// A test moves the thumb to `value` and lets it go, as the user does.
+func ui.slider.change[platform](value) {
+    slideTo(s, value)
+}
+
 // A check box, Win32 having no switch.
 const component ui.toggle[platform](label, checked, disabled, style, @change) {
     CheckBox #box(label=label, checked=checked, enabled=!disabled, look=lookOf(style), @click {
@@ -3231,9 +3543,13 @@ const component ui.modal[platform](open, title, closable, @close, content) {
 const component ui.menubar[platform](style, items) {
     Box(vertical=false, visible=false, look=lookOf(style)) {
         for var it = items {
-            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, @select { it.select() }) {
+            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, group=it.group, @select { it.select() }) {
                 for var sub = it.children {
-                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, @select { sub.select() }) {}
+                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, group=sub.group, @select { sub.select() }) {
+                        for var g = ui.menuEntries(sub.children) {
+                            MenuEntry(label=g.label, disabled=g.disabled, checked=g.checked, @select { g.select() }) {}
+                        }
+                    }
                 }
             }
         }
@@ -3244,39 +3560,15 @@ const component ui.menubar[platform](style, items) {
 // popup menu Win32 tracks runs a loop of its own until it is dismissed.
 const component ui.menu[platform](style, open, items) {
     Box(vertical=true, framed=true, visible=open, look=boxLookOf(style, 0)) {
-        for var it = items {
-            Button(text=it.label, enabled=!it.disabled, @click { it.select() }) {}
+        for var k, s = ui.menuSections(items) {
+            if k > 0 || s.label != "" {
+                ui.divider(label=s.label)
+            }
+            for var it = s.entries {
+                Button(text=it.label, enabled=!it.disabled, @click { it.select() }) {}
+            }
         }
     }
-}
-
-// Its columns and rows are offered whenever they change, as a select's
-// choices are, and the bound selection whenever it does. A cell holding a
-// tab or a line break is split there. `sortColumn` and `sortDirection` have
-// nothing to reach: the program sorts its rows, and the header shows no
-// arrow.
-const component ui.table[platform](style, columns, selectable, selected, sortable, @select, @sort, rows) {
-    Table #grid(
-        enabled = true,
-        look = lookOf(style),
-        @select {
-            if selectedRow(grid) != selected {
-                selected = selectedRow(grid)
-                select()
-            }
-        },
-        @sort { sort(sortedColumn(grid)) },
-    ) {}
-    effect(on={sortable=sortable, selectable=selectable, grid=grid}, @mount(k) {
-        setTable(grid, k.selectable, k.sortable)
-    })
-    effect(on={columns=columns.format("\n"), rows=rows.map(func(r) => r.cells.format("\t")).format("\n"), grid=grid}, @mount(k) {
-        selectRow(grid, selected)
-        fillTable(grid, k.columns, k.rows)
-    })
-    effect(on=selected, @mount(s) {
-        selectRow(grid, s)
-    })
 }
 
 // A tree's nodes in traversal order, a line each, indented a tab a level.

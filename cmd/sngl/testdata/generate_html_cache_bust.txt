@@ -1,4 +1,4 @@
-# Static html builds emit content-hashed asset names by
+# Static --language none --platform html builds emit content-hashed asset names by
 # default so browsers and CDNs cache-bust on any byte change. The
 # noCacheBust=true option opts back into stable filenames.
 

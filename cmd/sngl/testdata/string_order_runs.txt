@@ -52,7 +52,7 @@ func testStringsAreOrdered(t test.Test, c main) {
     t.assert(sorted(c.words).format(", ") == "apple, fig, pear")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:397866dde1e93e735c84023362e96d61
+sha256:28883f6bab7e600fda96c0423a364ef6
 {
   "results": [
     {
@@ -82,7 +82,7 @@ sha256:b32a89c05b2c58b8a8e7780d3c48454f
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:1141a318c1e7c3428f6b0a35c20561c1
+sha256:6e8059029f90887545707c54870f8a97
 {
   "results": [
     {

@@ -20,6 +20,11 @@ type CommonAnalysis struct {
 	ExternFuncs    map[string]bool            // extern func names
 	ExternVars     map[string]bool            // extern var names
 	StructFields   map[string][]string        // struct name → ordered field names
+	// AsyncFields names, as "Struct.field", each function field an async
+	// function may flow into: the program's points-to answer, where the
+	// field's own type cannot carry the color, as a library struct's is
+	// frozen before the program that fills it is checked.
+	AsyncFields    map[string]bool
 	Components     []*ir.Component
 	Structs        []*ir.StructDef
 	Enums          []*ir.EnumDef
@@ -53,6 +58,7 @@ func (a *CommonAnalysis) Clone() *CommonAnalysis {
 	out.ExternVars = maps.Clone(a.ExternVars)
 	out.UsedComponents = maps.Clone(a.UsedComponents)
 	out.StructFields = maps.Clone(a.StructFields)
+	out.AsyncFields = maps.Clone(a.AsyncFields)
 	out.ComputedDeps = make(map[string]map[string]bool, len(a.ComputedDeps))
 	for k, v := range a.ComputedDeps {
 		out.ComputedDeps[k] = maps.Clone(v)
@@ -123,7 +129,18 @@ func AnalyzeCommonFor(pkg *ir.Package, o AnalyzeOpts) *CommonAnalysis {
 		ExternFuncs:    make(map[string]bool),
 		ExternVars:     make(map[string]bool),
 		StructFields:   make(map[string][]string),
+		AsyncFields:    make(map[string]bool),
 		UsedComponents: make(map[string]bool),
+	}
+	if pkg.PointsTo != nil {
+		for key, color := range pkg.PointsTo.SlotColor {
+			if key.Kind != ir.SlotField || color != ir.ColorAsync || key.Type == nil {
+				continue
+			}
+			if sd, ok := key.Type.Decl.In(pkg).(*ir.StructDef); ok {
+				a.AsyncFields[sd.Name+"."+key.Field] = true
+			}
+		}
 	}
 
 	// These sets are keyed by name, so only one component can contribute: a

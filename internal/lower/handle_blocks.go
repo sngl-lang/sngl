@@ -338,9 +338,12 @@ func relayed(pkg *ir.Package, place ir.Expr, bound map[ir.Symbol]bool) bool {
 // reads: the site's write reaches the block's prop only when the site renders
 // again, which on android is its next recomposition, so `tries += 1; seen =
 // tries` read the value before. A call mutating its receiver hands on its
-// arguments, and the site makes the call.
+// arguments, and the site makes the call. An emit is the site's event, which
+// the lifted component does not declare: the site emits it, handed the
+// arguments, as it makes a write.
 func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool) {
 	bound := boundIn(fn, local)
+	ours := map[*ir.Emit]bool{}
 	fn.Block = ir.RewriteBlocks(fn.Block, func(stmts []ir.Stmt) []ir.Stmt {
 		wrote := map[ir.Symbol]*ir.Var{}
 		out := make([]ir.Stmt, 0, len(stmts))
@@ -351,7 +354,9 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 				l.events++
 				l.comp.Events = append(l.comp.Events, &ir.EventDecl{Name: name, Params: params})
 				l.inst.Handlers = append(l.inst.Handlers, ir.EventHandler{Name: name, Func: &ir.Func{Params: params, Block: site}})
-				return &ir.Emit{Name: name, Args: args}
+				e := &ir.Emit{Name: name, Args: args}
+				ours[e] = true
+				return e
 			}
 			param := func(name string, t *ir.Type) (*ir.Param, *ir.Ident) {
 				p := &ir.Param{Name: name, Type: t}
@@ -386,6 +391,19 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 				}
 				out = append(out, raise(nil, []ir.Stmt{s}, nil))
 				delete(wrote, exprRoot(pkg, x.Target))
+				continue
+			case *ir.Emit:
+				if ours[x] {
+					break
+				}
+				site := &ir.Emit{AST: x.AST, Name: x.Name}
+				var params []*ir.Param
+				for i, a := range x.Args {
+					p, read := param("__on"+strconv.Itoa(l.events)+"_"+strconv.Itoa(i), a.Value.ExprType())
+					params = append(params, p)
+					site.Args = append(site.Args, ir.CallArg{Name: a.Name, Value: read})
+				}
+				out = append(out, raise(params, []ir.Stmt{site}, x.Args))
 				continue
 			case *ir.CallStmt:
 				recv := mutatingCallReceiver(pkg, x.Call)

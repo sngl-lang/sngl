@@ -142,6 +142,108 @@ func hostReports(comp *ir.Component, p *ir.Prop) bool {
 	return named
 }
 
+// deadAtSite reports whether the body comp renders names p only where the call
+// site n leaves it unreachable: under an `if`, a `&&` or a `?:` whose
+// condition is false for the bool props n gives literally or leaves at a
+// literal default -- a window's search state, which its override names only
+// under `if searchable`, at a site that does not make it searchable. Such a
+// prop needs no cell, so a site that does not use it renders as it did
+// before the prop was declared. A prop the body never names is left to
+// hostReports, and a read of the prop through a handle anywhere in pkg keeps
+// the cell, a read being the cell's.
+func deadAtSite(pkg *ir.Package, comp *ir.Component, n *ir.NodeInst, p *ir.Prop) bool {
+	if isPrimitiveComponent(comp) || len(comp.Stmts) == 0 {
+		return false
+	}
+	literal := func(name string) (bool, bool) {
+		for _, a := range n.Props {
+			if a.Name == name {
+				lit, ok := a.Value.(*ir.Literal)
+				if !ok || lit.Type == nil || lit.Type.Kind != ir.TypeBool {
+					return false, false
+				}
+				return lit.Value == "true", true
+			}
+		}
+		if slices.ContainsFunc(n.Bindings, func(b ir.PropBinding) bool { return b.PropName == name }) {
+			return false, false
+		}
+		d := declaredPropOf(comp, name)
+		if d == nil {
+			return false, false
+		}
+		lit, ok := d.Default.(*ir.Literal)
+		if !ok || lit.Type == nil || lit.Type.Kind != ir.TypeBool {
+			return false, false
+		}
+		return lit.Value == "true", true
+	}
+	var falseAt func(e ir.Expr) bool
+	falseAt = func(e ir.Expr) bool {
+		switch x := e.(type) {
+		case *ir.Ident:
+			v, ok := literal(x.Name)
+			return ok && !v
+		case *ir.Literal:
+			return x.Type != nil && x.Type.Kind == ir.TypeBool && x.Value == "false"
+		case *ir.Binary:
+			return x.Op == ast.BinAnd && (falseAt(x.Left) || falseAt(x.Right))
+		}
+		return false
+	}
+	named := false
+	var visit func(n ir.Node) error
+	visit = func(node ir.Node) error {
+		switch x := node.(type) {
+		case *ir.If:
+			if falseAt(x.Cond) {
+				_ = ir.Walk(x.Else, visit)
+				return ir.SkipDir
+			}
+		case *ir.Binary:
+			if x.Op == ast.BinAnd && falseAt(x.Left) {
+				return ir.SkipDir
+			}
+		case *ir.Ternary:
+			if falseAt(x.Cond) {
+				_ = ir.Walk(x.Else, visit)
+				return ir.SkipDir
+			}
+		case *ir.Ident:
+			named = named || x.Name == p.Name
+		case *ir.Literal:
+			named = named || x.Value == p.Name
+		case *ir.NodeInst:
+			named = named || slices.ContainsFunc(x.Bindings, func(b ir.PropBinding) bool { return b.PropName == p.Name })
+		}
+		if named {
+			return ir.SkipAll
+		}
+		return nil
+	}
+	_ = ir.Walk(comp.Stmts, visit)
+	if named || !hostReports(comp, p) {
+		// Named where it is live, or nowhere at all, which is hostReports'
+		// to answer.
+		return false
+	}
+	read := false
+	_ = ir.Walk(pkg, func(node ir.Node) error {
+		sel, ok := node.(*ir.Select)
+		if !ok || sel.Field != p.Name {
+			return nil
+		}
+		if t := typeOf(sel.Operand); t != nil {
+			if c, ok := t.Decl.In(pkg).(*ir.Component); ok && c.Name == comp.Name {
+				read = true
+				return ir.SkipAll
+			}
+		}
+		return nil
+	})
+	return !read
+}
+
 // handleThrough is the node handle e names: the handle itself, or a select of
 // it through an instance of the component that declares it -- a test's
 // `c.box` -- whose read of `c.box.checked` is the same cell's.
@@ -217,6 +319,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	if n.Handle == nil && n.ID == "" {
 		unbound = slices.DeleteFunc(unbound, func(p *ir.Prop) bool { return !hostReports(comp, p) })
 	}
+	unbound = slices.DeleteFunc(unbound, func(p *ir.Prop) bool { return deadAtSite(st.pkg, comp, n, p) })
 	if len(unbound) == 0 && !(inLoop && len(comp.Vars) == 0 && holdsLifetime(st.pkg, comp.Stmts)) && !(inBranch && len(comp.Vars) == 0 && derivesOwned(comp)) {
 		return nil, nil
 	}
@@ -467,6 +570,17 @@ func wrapperFamily(pkg *ir.Package, comp *ir.Component, bound map[string]*ir.Typ
 		}
 	}
 	return hosted
+}
+
+// declaredPropOf is the component's own prop named name, a wildcard catch-all
+// excluded: a concrete declaration, never the spread that would swallow it.
+func declaredPropOf(comp *ir.Component, name string) *ir.Prop {
+	for _, p := range comp.Props {
+		if p.Name == name && p.Wildcard == "" {
+			return p
+		}
+	}
+	return nil
 }
 
 func eventDeclOf(comp *ir.Component, name string) *ir.EventDecl {

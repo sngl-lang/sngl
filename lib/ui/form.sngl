@@ -25,6 +25,49 @@ component _example_button node {
     }
 }
 
+// A picture an `iconButton` shows: a closed set, so every target draws each
+// one in its own idiom -- a Material vector, a freedesktop symbolic icon, a
+// glyph a terminal font has. `seekBack` and `seekForward` move within what
+// plays, by however many seconds the program does; `skipPrevious` and
+// `skipNext` move to another item. `star` is a thing starred and `starOutline`
+// one that is not; `mail` is a closed envelope, a thing unread or to mark so,
+// and `mailOpen` an opened one; `doneAll` marks everything done, and
+// `openInBrowser` opens a thing where a browser shows it.
+enum Icon { play, pause, stop, skipPrevious, skipNext, seekBack, seekForward, star, starOutline, mail, mailOpen, edit, doneAll, openInBrowser }
+
+// How an `iconButton` stands out: `plain` is the icon alone, and `filled`
+// sits it on the platform's accent, for the one control a row leads with.
+enum IconButtonVariant { plain, filled }
+
+// Button showing `icon` rather than text. `label` is what it does, which a
+// screen reader announces and a pointer's tooltip shows where the platform
+// has one. Every icon button is the same size whichever icon it shows, so a
+// button flipping between `play` and `pause` moves nothing around it.
+// `@click` fires on activation, as a button's does.
+component iconButton(
+    icon      Icon,
+    label     string,
+    variant   IconButtonVariant = IconButtonVariant.plain,
+    disabled  bool = false,
+    focusable bool = true,
+    style     Style = Style{},
+    @click(),
+) node
+
+component _example_iconButton node {
+    var playing = false
+    hbox(style={gap=8px, padding=16px}) {
+        iconButton(icon=skipPrevious, label="Previous")
+        iconButton(
+            icon = playing ? pause : play,
+            label = playing ? "Pause" : "Play",
+            variant = filled,
+            @click { playing = !playing },
+        )
+        iconButton(icon=skipNext, label="Next", disabled=true)
+    }
+}
+
 // What an input field holds, which a platform may answer with a keyboard,
 // masking or validation of its own.
 enum InputType { text, password, search, email, number, tel, url }
@@ -34,7 +77,9 @@ enum InputType { text, password, search, email, number, tel, url }
 // the field keeps its own text, starting from a one-way `value=` if given. `placeholder` shows when
 // empty; `readonly` disables edits while keeping focus/selection; set
 // `type` to what the field holds for appropriate platform behavior. `@input` fires on every keystroke, `@change` on commit
-// (blur or Enter) of an edit made since the last commit, `@submit` on every Enter, after the commit. `maxLength` caps accepted input.
+// (blur or Enter) of an edit made since the last commit, `@submit` on every
+// Enter, after the commit. `maxLength` caps accepted input. `autofocus` takes
+// the focus when the field first shows.
 component input(
     placeholder string = "",
     readonly    bool = false,
@@ -43,6 +88,7 @@ component input(
     type        InputType = InputType.text,
     maxLength   int = 0,
     focusable   bool = true,
+    autofocus   bool = false,
     style       Style = Style{},
     @input(value string),
     @change(value string),
@@ -161,6 +207,39 @@ component _example_toggle node {
     }
 }
 
+// Control choosing a number between `min` and `max` by dragging a thumb
+// along a track, or by the keys a platform moves one with. `step` above zero
+// keeps the choice to `min` plus a whole number of steps; zero leaves it
+// continuous. `label` describes it to assistive technology.
+//
+// `value` is one-way, as progress's is, so the thumb follows the program --
+// a playing track's position -- and is never a cell the program has to keep
+// in step with it. While the user drags, the thumb follows the finger rather
+// than `value`, and `@change` fires once, when the user commits: the finger
+// lifted, the drag ended, the key pressed. A program that wants the slider
+// to keep what was chosen writes it back: `value=v, @change(x) { v = x }`.
+// `max` defaults to one for the reason progress's does.
+component slider(
+    value     float,
+    min       float = 0,
+    max       float = 1,
+    step      float = 0,
+    label     string = "",
+    disabled  bool = false,
+    focusable bool = true,
+    style     Style = Style{},
+    @change(value float),
+) node
+
+component _example_slider node {
+    var volume = 0.5
+    vbox(style={gap=8px, padding=16px}) {
+        slider(value=volume, label="Volume", @change(v) { volume = v })
+        slider(value=3, max=10, step=1, label="Rating")
+        text(value="Volume {volume}")
+    }
+}
+
 // One of a select's choices: data, since it names itself as its family, so a
 // select reads its choices as a list rather than rendering them. `label` is
 // what it shows, and `value` what the select's `value` holds while it is
@@ -189,7 +268,7 @@ component select[T any](
 // The label of the first of `options` holding `value`, or "" where none
 // does: what a platform's control, which knows its choices by label, shows
 // selected, and what a test choosing `value` hands it.
-const func choiceLabel[T any](options list[choice[T]], value T) string {
+const func choiceLabel[T any](options _list[choice[T]], value T) string {
     for var o = options {
         if o.value == value {
             return o.label
@@ -200,7 +279,7 @@ const func choiceLabel[T any](options list[choice[T]], value T) string {
 
 // The position of the first of `options` labeled `label`, or -1 where none
 // is: a platform's control reports a choice by its label.
-const func choiceLabeled[T any](options list[choice[T]], label string) int {
+const func choiceLabeled[T any](options _list[choice[T]], label string) int {
     for var i, o = options {
         if o.label == label {
             return i

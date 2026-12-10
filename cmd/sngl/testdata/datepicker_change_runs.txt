@@ -52,7 +52,7 @@ func testPick(t Test, c picker) {
     t.assert(c.picked == day)
 }
 -- testrun/android/kotlin/app.sngl/picker/1 --
-sha256:28f6f6c0bfeb99911f6b12dcfd1b9b11
+sha256:2b2641b46b01f3bdc6963b46f491fb71
 {
   "results": [
     {
@@ -72,7 +72,7 @@ sha256:c2db0b5fde201978abc6914f77df5558
   ]
 }
 -- testrun/fyne/go/app.sngl/picker/1 --
-sha256:ac93f111c18341e2a3c64dccb248f235
+sha256:30dcbac61b45c130b3da7faa3c0675b0
 {
   "results": [
     {
@@ -82,7 +82,7 @@ sha256:ac93f111c18341e2a3c64dccb248f235
   ]
 }
 -- testrun/gtk4/go/app.sngl/picker/1 --
-sha256:515dadb7a2cb36ac5083d89cde581796
+sha256:bc5dc556da7d8cb61559d1f1a307a062
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:515dadb7a2cb36ac5083d89cde581796
   ]
 }
 -- testrun/html/none/app.sngl/picker/1 --
-sha256:bab50fa8d0b955f5558f8e92f1613e7c
+sha256:3ccad1f2a9f3cb8d2fa4e860a772c248
 {
   "results": [
     {

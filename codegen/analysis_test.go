@@ -28,6 +28,7 @@ func TestCommonAnalysisHoldsNoIRPackage(t *testing.T) {
 func TestCommonAnalysisCloneCopiesEveryMap(t *testing.T) {
 	a := &CommonAnalysis{
 		ModelFields:    map[string]bool{"a": true},
+		AsyncFields:    map[string]bool{"S.f": true},
 		ComputedFields: map[string]bool{"b": true},
 		ComputedDeps:   map[string]map[string]bool{"b": {"a": true}},
 		FuncNames:      map[string]bool{"f": true},

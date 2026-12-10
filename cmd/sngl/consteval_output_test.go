@@ -50,7 +50,7 @@ app(title="t") {
 		t.Run(platform, func(t *testing.T) {
 			out := filepath.Join(dir, "out-"+platform)
 			resetFlags(rootCmd)
-			rootCmd.SetArgs([]string{"generate", "--allow-eval=go:" + purepkgPath, "--platform=" + platform, "--out=" + out, app})
+			rootCmd.SetArgs([]string{"generate", "--allow-eval=go:" + purepkgPath, "--platform=" + platform, "--language=go", "--out=" + out, app})
 			rootCmd.SilenceUsage = true
 			rootCmd.SilenceErrors = true
 			if err := rootCmd.Execute(); err != nil {

@@ -2,7 +2,7 @@
 # build targeting a different platform has no answer, and inventing one emitted
 # `<Switch onCheckedChange="...">` from a build that reported success.
 
-! sngl generate --platform html --out out intrinsic.sngl
+! sngl generate --language none --platform html --out out intrinsic.sngl
 stderr 'platform primitive'
 stderr 'android'
 stderr 'targets html'
@@ -11,14 +11,14 @@ stderr 'targets html'
 # composable -- which is what android declares Switch as, and what a program
 # writes for one the platform never heard of -- is called only by the platform
 # whose screen is Kotlin.
-! sngl generate --platform html --out out native.sngl
+! sngl generate --language none --platform html --out out native.sngl
 stderr 'kotlin''s Switch'
 stderr 'targets html, which renders no kotlin widget'
 
 # Its own platform still builds both.
-sngl generate --platform android --out out2 intrinsic.sngl
+sngl generate --language kotlin --platform android --out out2 intrinsic.sngl
 exists out2/app/src/main/java/test/sngl/app/MainScreen.kt
-sngl generate --platform android --out out3 native.sngl
+sngl generate --language kotlin --platform android --out out3 native.sngl
 exists out3/app/src/main/java/test/sngl/app/MainScreen.kt
 
 -- intrinsic.sngl --

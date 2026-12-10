@@ -138,7 +138,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:9ff088b8b89c5a04a09a23a3ccc25022
+sha256:310329b363ed3391b59bad70fafcb6ab
 {
   "results": [
     {
@@ -152,7 +152,7 @@ sha256:9ff088b8b89c5a04a09a23a3ccc25022
   ]
 }
 -- testrun/android/kotlin/app.sngl/single/1 --
-sha256:162718fd854f352392b638f5a8416fbd
+sha256:164c0c27cb6c41d5f9c0bb4080a2a741
 {
   "results": [
     {
@@ -162,7 +162,7 @@ sha256:162718fd854f352392b638f5a8416fbd
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:f25d2935337951ad48f390bc23623203
+sha256:89687643e551e59d34889cbfe1e28b46
 {
   "results": [
     {
@@ -176,7 +176,7 @@ sha256:f25d2935337951ad48f390bc23623203
   ]
 }
 -- testrun/bubbletea/go/app.sngl/single/1 --
-sha256:6e2f8ff049f8ab7575d21177f4103792
+sha256:4f190dd55426cda7fc72917231225116
 {
   "results": [
     {
@@ -210,7 +210,7 @@ sha256:d1ce5149af7558ab042c56062ad6a9a3
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:64d4ee00ad8949df82a404d9783c51ec
+sha256:5e20bebddfb52c8c5a2cb1f3e4b22e3c
 {
   "results": [
     {
@@ -224,7 +224,7 @@ sha256:64d4ee00ad8949df82a404d9783c51ec
   ]
 }
 -- testrun/gtk4/go/app.sngl/single/1 --
-sha256:3e8d7bbbfceeab664c1463d45df24fda
+sha256:44627eb8eaba7e8c376ec2af14aa835d
 {
   "results": [
     {
@@ -258,7 +258,7 @@ sha256:6a7a79d65de664695cebe933ae88cb83
   ]
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:d64d1901ac23201f93b9b0cfa239b994
+sha256:a334ac074f1f4028a19006afccb4e613
 {
   "results": [
     {
@@ -272,7 +272,7 @@ sha256:d64d1901ac23201f93b9b0cfa239b994
   ]
 }
 -- testrun/win32/c/app.sngl/single/1 --
-sha256:53af209d8979c6ce499234c6125c1dbd
+sha256:bf1368b8125c2eef27ead970c2687fb9
 {
   "results": [
     {
@@ -282,7 +282,7 @@ sha256:53af209d8979c6ce499234c6125c1dbd
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:f9132cb849286048a53ebcb4b9e3b3ef
+sha256:6f6e0444365e3f7f5311f6338ed4e947
 {
   "results": [
     {
@@ -296,7 +296,7 @@ sha256:f9132cb849286048a53ebcb4b9e3b3ef
   ]
 }
 -- testrun/win32/go/app.sngl/single/1 --
-sha256:af8dc3447f51eccc23cde124ba8bc0c5
+sha256:315f8429cd5c70f150a561d78a89af09
 {
   "results": [
     {

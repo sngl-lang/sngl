@@ -11,6 +11,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -61,7 +62,8 @@ func parseRecord(name string, data []byte) (Record, error) {
 	return rec, nil
 }
 
-func (r Record) format() []byte {
+// Format is the record as an archive holds it: its digest, then its JSON.
+func (r Record) Format() []byte {
 	body, _ := json.MarshalIndent(r, "", "  ")
 	return fmt.Appendf(nil, "%s\n%s\n", r.Digest, body)
 }
@@ -83,7 +85,7 @@ func writeSnapshots(dir string, rec Record) error {
 // snapshot assertion holds one: a font's antialiasing or a marquee's frame
 // moves a few pixels from run to run, and Wine from release to release.
 func sameRun(rerun, rec Record) bool {
-	if !bytes.Equal(rerun.withoutPictures().format(), rec.withoutPictures().format()) {
+	if !bytes.Equal(rerun.withoutPictures().Format(), rec.withoutPictures().Format()) {
 		return false
 	}
 	for rel, data := range rerun.Snapshots {
@@ -133,6 +135,7 @@ func (rr *Records) answer(key, genDir, snapDir string, launch func() ([]*codegen
 	if err != nil {
 		return nil, err
 	}
+	withoutRoot(gen)
 	updating := os.Getenv("SNGL_UPDATE_SNAPSHOTS") == "1"
 	want := runDigest(gen, before, updating)
 
@@ -182,7 +185,7 @@ func (rr *Records) answer(key, genDir, snapDir string, launch func() ([]*codegen
 	if !rr.update {
 		rr.keep(name, have)
 		if !sameRun(rec, have) {
-			return nil, fmt.Errorf("%s: a rerun disagrees with the record:\n%s\nrerun its test with -update -- `go tool verify -update` rerecords every package's", name, rec.format())
+			return nil, fmt.Errorf("%s: a rerun disagrees with the record:\n%s\nrerun its test with -update -- `go tool verify -update` rerecords every package's", name, rec.Format())
 		}
 		// A later launch asserting against this picture digests it.
 		return results, writeSnapshots(snapDir, have)
@@ -199,9 +202,6 @@ func (rr *Records) answer(key, genDir, snapDir string, launch func() ([]*codegen
 // the toolchain runs, since what a script does next with the binary -- the
 // steps a `[toolchain]` condition guards -- wants it built; update records
 // what it printed and verify holds it to the record.
-//
-// The checkout's own path is no input: a generated go.mod names it, and CI
-// checks out somewhere else.
 func (rr *Records) AnswerTool(key, genDir string, args []string, run func() (string, error)) (string, error) {
 	rr.mu.Lock()
 	rr.seen[key]++
@@ -213,12 +213,7 @@ func (rr *Records) AnswerTool(key, genDir string, args []string, run func() (str
 	if err != nil {
 		return "", err
 	}
-	if mod := os.Getenv("SNGL_HOST_GO_MOD"); mod != "" {
-		root := []byte(filepath.Dir(mod))
-		for f, data := range gen {
-			gen[f] = bytes.ReplaceAll(data, root, []byte("$SNGL_ROOT"))
-		}
-	}
+	withoutRoot(gen)
 	gen["\x00args"] = []byte(strings.Join(args, "\x00"))
 	want := runDigest(gen, nil, false)
 
@@ -244,8 +239,8 @@ func (rr *Records) AnswerTool(key, genDir string, args []string, run func() (str
 	rec := Record{Digest: want, Stdout: out}
 	if !rr.update {
 		rr.keep(name, have)
-		if !bytes.Equal(rec.format(), have.format()) {
-			return out, fmt.Errorf("%s: a rerun disagrees with the record:\n%s\nrerun its test with -update -- `go tool verify -update` rerecords every package's", name, rec.format())
+		if !bytes.Equal(rec.Format(), have.Format()) {
+			return out, fmt.Errorf("%s: a rerun disagrees with the record:\n%s\nrerun its test with -update -- `go tool verify -update` rerecords every package's", name, rec.Format())
 		}
 		return out, nil
 	}
@@ -268,6 +263,24 @@ func zeroDurations(r *codegen.TestResult) {
 	r.Duration = 0
 	for _, c := range r.Children {
 		zeroDurations(c)
+	}
+}
+
+// withoutRoot takes the checkout's own path out of a generated tree, which
+// is no input to a record: a generated go.mod names it, a script's work
+// directory is named for it (testinputs.TempDir) and a program may be handed
+// that directory, and CI checks out somewhere else.
+func withoutRoot(gen map[string][]byte) {
+	work := regexp.MustCompile(regexp.QuoteMeta(filepath.Join(os.TempDir(), "sngl-")) + `[0-9a-f]{8}-`)
+	var root []byte
+	if mod := os.Getenv("SNGL_HOST_GO_MOD"); mod != "" {
+		root = []byte(filepath.Dir(mod))
+	}
+	for f, data := range gen {
+		if root != nil {
+			data = bytes.ReplaceAll(data, root, []byte("$SNGL_ROOT"))
+		}
+		gen[f] = work.ReplaceAll(data, []byte("$$SNGL_WORK-"))
 	}
 }
 
@@ -355,7 +368,7 @@ func WriteArchive(file string, a *txtar.Archive, rest []txtar.File, written map[
 	}
 	out := &txtar.Archive{Comment: a.Comment, Files: slices.Clone(rest)}
 	for _, name := range slices.Sorted(maps.Keys(written)) {
-		out.Files = append(out.Files, txtar.File{Name: name, Data: written[name].format()})
+		out.Files = append(out.Files, txtar.File{Name: name, Data: written[name].Format()})
 	}
 	data := txtar.Format(out)
 	if bytes.Equal(data, txtar.Format(a)) {

@@ -223,25 +223,30 @@ ui.app {
 	// select: a read-only field showing the bound value's label, whose
 	// choice -- picked, or its label set as the box's text -- writes the
 	// value back.
-	if !strings.Contains(out, "OutlinedTextField(value = choiceLabel__string(") || !strings.Contains(out, "fruit = listOf(") || !strings.Contains(out, ".snglChooses(") {
+	// The value is held where it is raised: the override's `at` is assigned
+	// in a loop, so no sealed local (lower.sealedScalars).
+	if !strings.Contains(out, "OutlinedTextField(value = choiceLabel__string(") || !strings.Contains(out, "var __held_value = listOf(") || !strings.Contains(out, "fruit = __held_value") || !strings.Contains(out, ".snglChooses(") {
 		t.Errorf("select not rendered as a value-bound read-only field:\n%s", out)
 	}
 	// radio: a RadioButton per option, selected reflects the bound value.
-	if !strings.Contains(out, "RadioButton(selected = (size == opt.value)") {
+	if !strings.Contains(out, "RadioButton(selected = (state.size == opt.value)") {
 		t.Errorf("radio not rendered as RadioButton group:\n%s", out)
 	}
 	// datepicker: SnglDateField, the field a date is typed or picked in,
-	// handed the bound option[date] itself and writing a pick back to it.
-	if !strings.Contains(out, "SnglDateField(value = dob") || !strings.Contains(out, "dob = v") {
+	// handed the bound option[date] itself and writing a pick back to it --
+	// through the temp the pick is held in where it is raised, since a date
+	// is no scalar a handler could not reach (lower.sealedScalars).
+	if !strings.Contains(out, "SnglDateField(value = state.dob") || !strings.Contains(out, "var __held_value: String? = v") || !strings.Contains(out, "state.dob = __held_value") {
 		t.Errorf("datepicker not rendered as a value-bound SnglDateField:\n%s", out)
 	}
 }
 
 // TestFeedbackIntrinsicsFromDeclarations covers the four stdlib components
 // whose android override is a declared #[intrinsic] rather than a Go switch
-// case. `tabs` also guards the bound `selected` index reaching TabRow: the
-// switch it replaced passed a literal 0, so a program could not select a tab.
-// Each `tab` is a Material Tab in the row.
+// case. `tabs` also guards the bound `selected` index reaching the strip
+// (SnglTabs, which holds the TabRow): the switch it replaced passed a literal
+// 0, so a program could not select a tab. Each `tab` is a Material Tab in the
+// row.
 func TestFeedbackIntrinsicsFromDeclarations(t *testing.T) {
 	src := `import . "sngl:ui"
 import ui "sngl:ui"
@@ -268,7 +273,8 @@ ui.app {
 		"HorizontalDivider(modifier = ",
 		"CircularProgressIndicator(modifier = ",
 		"Card(modifier = ",
-		"TabRow(selectedTabIndex = idx) {",
+		"SnglTabs(modifier = ",
+		"selected = state.idx, ",
 		"Tab(modifier = Modifier, selected = ",
 	} {
 		if !strings.Contains(out, want) {

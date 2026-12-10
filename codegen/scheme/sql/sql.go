@@ -31,7 +31,7 @@ type Package struct {
 var engines = []string{"sqlite", "postgresql", "mysql"}
 
 // reserved are the names the written package declares beside the queries'.
-var reserved = []string{"source", "schema", "create", "_rows", "_one"}
+var reserved = []string{"source", "connection", "schema", "create", "_query", "_queryThrough", "_exec", "_execThrough", "_rows", "_one"}
 
 // reservedProps are the names an adapter's own props take.
 var reservedProps = []string{"value", "pending", "failure", "load", "fail", "refresh", "query"}
@@ -223,6 +223,36 @@ func (w *writer) write() (string, error) {
 		w.line(`component var source = ""`)
 	}
 	w.line("")
+	w.line("// The database's connection where the program reaches it its own way, as a")
+	w.line("// host already holding it open does; null, the queries open source through")
+	w.line("// the engine's driver.")
+	w.line("component var connection option[sql.Connection] = null")
+	w.line("")
+	w.line("// Runs a statement answering rows through connection, or at source.")
+	w.line("func _query(s sql.Statement, life async.Lifetime) async.Result[string] {")
+	w.line("return _queryThrough(connection, s, life)")
+	w.line("}")
+	w.line("")
+	w.line("// A context is read where it is used, and narrowed only as a parameter.")
+	w.line("func _queryThrough(c option[sql.Connection], s sql.Statement, life async.Lifetime) async.Result[string] {")
+	w.line("if c != null {")
+	w.line("return c.query(s, life)")
+	w.line("}")
+	w.line("return sql.query(engine=%s, source=source, text=s.text, args=s.args, argKinds=s.argKinds, columns=s.columns, kinds=s.kinds, life=life)", w.engine())
+	w.line("}")
+	w.line("")
+	w.line("// Runs a statement answering no rows through connection, or at source.")
+	w.line("func _exec(s sql.Statement, life async.Lifetime) async.Result[sql.Executed] {")
+	w.line("return _execThrough(connection, s, life)")
+	w.line("}")
+	w.line("")
+	w.line("func _execThrough(c option[sql.Connection], s sql.Statement, life async.Lifetime) async.Result[sql.Executed] {")
+	w.line("if c != null {")
+	w.line("return c.exec(s, life)")
+	w.line("}")
+	w.line("return sql.exec(engine=%s, source=source, text=s.text, args=s.args, argKinds=s.argKinds, life=life)", w.engine())
+	w.line("}")
+	w.line("")
 	w.line("// The schema's statements, in the order sqlc reads them: what `create` runs.")
 	w.line("const schema list[string] = [")
 	for _, f := range w.pkg.SchemaFiles {
@@ -232,12 +262,12 @@ func (w *writer) write() (string, error) {
 	}
 	w.line("]")
 	w.line("")
-	w.line("// Creates the schema in the database at source, running each of schema's")
+	w.line("// Creates the schema in the database, running each of schema's")
 	w.line("// statements in order, and answers how many ran: the failure of the first")
 	w.line("// that failed, and none after it run.")
 	w.line("func create(life async.Lifetime = async.forever) async.Result[int] {")
 	w.line("for var text = schema {")
-	w.line("match var r = sql.exec(engine=%s, source=source, text=text, life=life) {", w.engine())
+	w.line("match var r = _exec({text=text}, life) {")
 	w.line("failed { return {failed=sql.classify(r)} }")
 	w.line("ok {}")
 	w.line("}")
@@ -585,7 +615,7 @@ func (w *writer) function(q *query) {
 	}
 	w.line("// %s", strings.Join(strings.Fields(q.q.GetText()), " "))
 	w.line("func %s(%s) async.Result[%s] {", q.fn, w.signature(q), w.result(q))
-	call := fmt.Sprintf("engine=%s, source=source, text=%s, args=%s", w.engine(), quote(q.q.GetText()), w.args(q))
+	call := fmt.Sprintf("text=%s, args=%s", quote(q.q.GetText()), w.args(q))
 	var argKinds []string
 	anyArgKind := false
 	for _, p := range q.params {
@@ -608,7 +638,7 @@ func (w *writer) function(q *query) {
 		if anyKind {
 			call += ", kinds=[" + strings.Join(kinds, ", ") + "]"
 		}
-		rows := fmt.Sprintf("_rows[%s](sql.query(%s, life=life))", q.row, call)
+		rows := fmt.Sprintf("_rows[%s](_query({%s}, life))", q.row, call)
 		switch {
 		case q.q.GetCmd() == ":one" && q.scalar == "":
 			w.line("return _one(%s)", rows)
@@ -637,7 +667,7 @@ func (w *writer) function(q *query) {
 			w.line("}")
 		}
 	default:
-		w.line("match var r = sql.exec(%s, life=life) {", call)
+		w.line("match var r = _exec({%s}, life) {", call)
 		w.line("failed { return {failed=sql.classify(r)} }")
 		switch q.q.GetCmd() {
 		case ":execrows":

@@ -1,0 +1,45 @@
+# A write of "" to the var an input is bound to clears the input. bubbletea's
+# handler wrote only the var, never the field's SetValue, and Update copied
+# the focused field's stale text back over it: the next key typed after a
+# send appended to what was sent. bubbletea alone: the keys are typed into
+# the focused field, which only its window's key path does.
+
+sngl test --platform=bubbletea --language=go app.sngl
+stdout 'ok +1 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component app ui.surface {
+    var name = ""
+    var sent list[string] = []
+    var keys = 0
+
+    ui.window #main(title="chat", @key(e, stop) { keys += 1 }) {
+        ui.input(:value=name, autofocus=true, @submit {
+            sent.push(name)
+            name = ""
+        })
+    }
+}
+
+func testSendingClearsTheField(t test.Test, c app) {
+    c.main.key(ui.KeyPress{key="h", editing=true}, func() {})
+    c.main.key(ui.KeyPress{key="i", editing=true}, func() {})
+    c.main.key(ui.KeyPress{key="Enter", editing=true}, func() {})
+    t.assert(c.sent.length == 1 && c.sent[0] == "hi")
+    t.assert(c.name == "")
+    c.main.key(ui.KeyPress{key="b", editing=true}, func() {})
+    t.assert(c.name == "b")
+}
+-- testrun/bubbletea/go/app.sngl/app/1 --
+sha256:798aa4e4136831daec0a4e882ea44c6b
+{
+  "results": [
+    {
+      "Desc": "SendingClearsTheField",
+      "Passed": true
+    }
+  ]
+}

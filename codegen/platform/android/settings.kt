@@ -4,9 +4,10 @@ import android.content.Context
 import android.content.SharedPreferences
 
 // sngl:store/settings' place: the app's SharedPreferences, "sngl.settings" for the
-// app's own values and "sngl.settings.<scope>" for a scope's. MainActivity
-// hands it its context. A test build keeps its values in the library's memory
-// instead (store._ephemeral folds true), so it never reaches this.
+// app's own values and "sngl.settings.<scope>" for a scope's. SnglProcess
+// opens it when the process starts. A test build keeps its values in the
+// library's memory instead (store._ephemeral folds true), so it never
+// reaches this.
 object SnglSettings {
     private var context: Context? = null
 

@@ -794,7 +794,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.got = m.held__inst0.V
+			__held_p := __anon_v_853006{V: m.held__inst0.V}
+			m.got = __held_p.V
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
 			m.box = Box__int{Inner: __merge___anon_v_853006(__anon_v_853006{}, m.wrap__int(m.n)), All: []__anon_v_853006{}}
 			m.outer = m.plain
@@ -869,13 +870,14 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -924,82 +926,103 @@ fun __merge___anon_v_853006(base: __anon_v_853006, ov: __anon_v_853006): __anon_
         v = if (ov.v != 0) ov.v else base.v,
     )
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var n by remember { mutableStateOf(1) }
-    var box by remember { mutableStateOf(Box__int(inner = __anon_v_853006(v = 5), all = listOf(__anon_v_853006(v = 6)))) }
-    var outer by remember { mutableStateOf(__anon_o_0931c3(o = __anon_v_853006(v = 1))) }
-    var opt by remember { mutableStateOf(__anon_v_10e6ee(v = 3)) }
-    var absent by remember { mutableStateOf(__anon_v_10e6ee()) }
-    var nums by remember { mutableStateOf(__anon_v_142b07(v = listOf(1, 2))) }
-    var plain by remember { mutableStateOf(__anon_o_0931c3(o = __anon_v_853006(v = 1))) }
-    var got by remember { mutableStateOf(0) }
-    var held__inst0 by remember { mutableStateOf(__anon_v_853006(v = 1)) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
+class MainScreenState {
+    var n by mutableStateOf(1)
+    var box by mutableStateOf(Box__int(inner = __anon_v_853006(v = 5), all = listOf(__anon_v_853006(v = 6))))
+    var outer by mutableStateOf(__anon_o_0931c3(o = __anon_v_853006(v = 1)))
+    var opt by mutableStateOf(__anon_v_10e6ee(v = 3))
+    var absent by mutableStateOf(__anon_v_10e6ee())
+    var nums by mutableStateOf(__anon_v_142b07(v = listOf(1, 2)))
+    var plain by mutableStateOf(__anon_o_0931c3(o = __anon_v_853006(v = 1)))
+    var got by mutableStateOf(0)
+    var held__inst0 by mutableStateOf(__anon_v_853006(v = 1))
+    var visible__inst0 by mutableStateOf(true)
     fun unwrap__int(w: __anon_v_853006): Int {
         if ((n < 0)) {
         	return w.v
         }
         return w.v
     }
-
-
     fun unwrap__string(w: __anon_v_ba918a): String {
         if ((n < 0)) {
         	return w.v
         }
         return w.v
     }
-
-
     fun wrap__string(x: String): __anon_v_ba918a {
         if ((n < 0)) {
         	return __anon_v_ba918a(v = x)
         }
         return __anon_v_ba918a(v = x)
     }
-
-
     fun wrap__int(x: Int): __anon_v_853006 {
         if ((n < 0)) {
         	return __anon_v_853006(v = x)
         }
         return __anon_v_853006(v = x)
     }
-
-
     fun Box__int_get__int(this__l0: Box__int): Int {
         if ((n < 0)) {
         	return this__l0.inner.v
         }
         return this__l0.inner.v
     }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
-            Text(text = (((((((((((((((unwrap__int(__anon_v_853006(v = 1)) + 1).toString() + " ") + unwrap__string(wrap__string("w"))) + " ") + Box__int_get__int(box).toString()) + " ") + box.all[0].v.toString()) + " ") + outer.o.v.toString()) + " ") + (opt.v == 3).toString()) + " ") + (absent.v == null).toString()) + " ") + nums.v.size.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = (((((((((((((((state.unwrap__int(__anon_v_853006(v = 1)) + 1).toString() + " ") + state.unwrap__string(state.wrap__string("w"))) + " ") + state.Box__int_get__int(state.box).toString()) + " ") + state.box.all[0].v.toString()) + " ") + state.outer.o.v.toString()) + " ") + (state.opt.v == 3).toString()) + " ") + (state.absent.v == null).toString()) + " ") + state.nums.v.size.toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                got = held__inst0.v
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                var __held_p = __anon_v_853006(v = state.held__inst0.v)
+                state.got = __held_p.v
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "pick", modifier = Modifier)
             }
             Button(onClick = {
-                box = Box__int(inner = __merge___anon_v_853006(__anon_v_853006(), (wrap__int(n)).copy()), all = listOf<__anon_v_853006>())
-                outer = plain.let { _s1 -> _s1.copy(o = _s1.o.copy()) }
-                absent = (__anon_v_10e6ee(v = n)).copy()
-                nums = nums.copy(v = nums.v.toMutableList().also { it.add(n) })
-                n = (n + 1)
-            }, modifier = Modifier.safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                state.box = Box__int(inner = __merge___anon_v_853006(__anon_v_853006(), (state.wrap__int(state.n)).copy()), all = listOf<__anon_v_853006>())
+                state.outer = state.plain.let { _s1 -> _s1.copy(o = _s1.o.copy()) }
+                state.absent = (__anon_v_10e6ee(v = state.n)).copy()
+                state.nums = state.nums.copy(v = state.nums.v.toMutableList().also { it.add(state.n) })
+                state.n = (state.n + 1)
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "go", modifier = Modifier)
             }
         }
@@ -1078,7 +1101,8 @@ body { font-family: system-ui, sans-serif; }
   var $1 = document.getElementById("$1");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", function() {
-    state.got = state.held__inst0.v;
+    let __held_p = { v: state.held__inst0.v };
+    state.got = __held_p.v;
   });
   $1.addEventListener("click", function() {
     state.box = { inner: __merge___anon_v_853006({ v: 0 }, { ...wrap(state.n) }), all: [] };
@@ -1100,8 +1124,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:8fcb9ec10950fedf066074cf73903e95
+pass sha256:a9e404b750b5521f0967b8233c774141
 -- run/kotlin/android --
-pass sha256:476780aa5cae6a7ec6256bbebaa68e26
+pass sha256:bb577f7161003d9c7e7374eced7baba6
 -- run/none/html --
-pass sha256:d4a412e9ea12df31f4379bba92ac3951
+pass sha256:64b0a4b6dd73d1bc0c4b426748f832e1

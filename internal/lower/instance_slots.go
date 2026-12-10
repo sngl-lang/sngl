@@ -125,7 +125,7 @@ func (st *instanceSlots) liftContent(n *ir.NodeInst, comp *ir.Component) {
 		for _, p := range params {
 			local[p] = true
 		}
-		st.synth.liftHandlers(body, l, params)
+		st.synth.liftHandlers(body, l, params, nil)
 		st.synth.liftValues(body, l, local)
 	}
 	lift(n.Children, nil)

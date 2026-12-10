@@ -1,0 +1,90 @@
+// A view loop a generic component writes over its T tells its copies apart as
+// a loop the caller wrote over the list would: by the element's `key()`, or
+// the element itself where it is a scalar, once T is bound. `ui.list` is one,
+// and so is a program's own. Keyed by position, a copy kept the state of
+// whatever element had been at its place.
+
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct todo {
+    id    int
+    title string
+
+    const func key() => id
+}
+
+struct point {
+    x int
+}
+
+component each[T any](items list[T], row list[component(item T) ui.node]) ui.node {
+    ui.vbox {
+        for var item = items {
+            row(item)
+        }
+    }
+}
+
+component page ui.node {
+    var todos = [todo{id=1, title="x"}, todo{id=2, title="y"}]
+    var names = ["a", "b"]
+    var points = [point{x=1}, point{x=2}]
+
+    ui.vbox {
+        each #t(items=todos) {
+            component row(it) {
+                var taps = 0
+
+                ui.button #tb(text="{it.title} {taps}", @click { taps += 1 })
+            }
+        }
+        each #n(items=names) {
+            component row(name) {
+                var taps = 0
+
+                ui.button #nb(text="{name} {taps}", @click { taps += 1 })
+            }
+        }
+        each #p(items=points) {
+            component row(pt) {
+                var taps = 0
+
+                ui.button #pb(text="{pt.x} {taps}", @click { taps += 1 })
+            }
+        }
+        ui.list #l(items=todos) {
+            component row(it, i) {
+                var taps = 0
+
+                ui.button #lb(text="{i} {it.title} {taps}", @click { taps += 1 })
+            }
+        }
+    }
+}
+
+func testACopyFollowsItsKey(t test.Test, c page) {
+    c.t.tb[1].click()
+    c.l.lb[1].click()
+    c.todos.insert(0, todo{id=3, title="z"})
+    t.assert(c.t.tb[2].text == "y 1")
+    t.assert(c.t.tb[1].text == "x 0")
+    t.assert(c.l.lb[2].text == "2 y 1")
+}
+
+func testACopyFollowsItsString(t test.Test, c page) {
+    c.n.nb[1].click()
+    c.names.remove(0)
+    t.assert(c.n.nb[0].text == "b 1")
+}
+
+func testAKeylessStructIsItsPosition(t test.Test, c page) {
+    c.p.pb[0].click()
+    c.points.insert(0, point{x=3})
+    t.assert(c.p.pb[0].text == "3 1")
+    t.assert(c.p.pb[1].text == "1 0")
+}
+
+ui.app {
+    page
+}

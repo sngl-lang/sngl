@@ -4,7 +4,6 @@ package fynehost
 
 import (
 	fynelayout "duckfam.us/sngl/pkg/go/fynelayout"
-	container "fyne.io/fyne/v2/container"
 	layout "fyne.io/fyne/v2/layout"
 	widget "fyne.io/fyne/v2/widget"
 )
@@ -38,14 +37,15 @@ func Ctors() map[string]any {
 		"duckfam.us/sngl/pkg/go/fynelayout.NewNoTabButton":    fynelayout.NewNoTabButton,
 		"duckfam.us/sngl/pkg/go/fynelayout.NewNoTabCheck":     fynelayout.NewNoTabCheck,
 		"duckfam.us/sngl/pkg/go/fynelayout.NewNoTabSelect":    fynelayout.NewNoTabSelect,
+		"duckfam.us/sngl/pkg/go/fynelayout.NewNoTabSlider":    fynelayout.NewNoTabSlider,
 		"duckfam.us/sngl/pkg/go/fynelayout.NewReachScroll":    fynelayout.NewReachScroll,
 		"duckfam.us/sngl/pkg/go/fynelayout.NewSelect":         fynelayout.NewSelect,
+		"duckfam.us/sngl/pkg/go/fynelayout.NewSlider":         fynelayout.NewSlider,
 		"duckfam.us/sngl/pkg/go/fynelayout.NewTabPage":        fynelayout.NewTabPage,
 		"duckfam.us/sngl/pkg/go/fynelayout.NewTabs":           fynelayout.NewTabs,
 		"duckfam.us/sngl/pkg/go/fynelayout.NewTap":            fynelayout.NewTap,
 		"duckfam.us/sngl/pkg/go/fynelayout.NewToplevel":       fynelayout.NewToplevel,
 		"duckfam.us/sngl/pkg/go/fynelayout.NewVBox":           fynelayout.NewVBox,
-		"fyne.io/fyne/v2/container.NewGridWithColumns":        container.NewGridWithColumns,
 		"fyne.io/fyne/v2/layout.NewSpacer":                    layout.NewSpacer,
 		"fyne.io/fyne/v2/widget.NewLabel":                     widget.NewLabel,
 		"fyne.io/fyne/v2/widget.NewSeparator":                 widget.NewSeparator,

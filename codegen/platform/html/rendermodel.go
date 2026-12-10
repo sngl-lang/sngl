@@ -260,7 +260,7 @@ func (rb *renderBuilder) walkNode(n *ir.NodeInst) {
 		// A literal no attribute spells -- null -- has nothing to write.
 		// Dropping it silently is how a bound `value` left an <input> with no
 		// value at all.
-		rb.fail("prop %q cannot be rendered server-side: its literal value is no attribute's", p.Name)
+		rb.decline("prop %q cannot be rendered server-side: its literal value is no attribute's", p.Name)
 		return
 	}
 	rb.writeRaw(">")

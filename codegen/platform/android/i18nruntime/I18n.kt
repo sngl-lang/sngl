@@ -404,7 +404,7 @@ object I18n {
     }
 
     /**
-     * Called from generated Application.onCreate to load assets/i18n.manifest.json.
+     * Called from SnglProcess.start, when the process starts, to load assets/i18n.manifest.json.
      * Replaces any previously created translator with one backed by the manifest.
      */
     @JvmStatic

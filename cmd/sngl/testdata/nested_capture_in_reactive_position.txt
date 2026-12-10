@@ -13,28 +13,28 @@
 # state of its own: it has as many copies, and each needs a cell of its own that
 # capture would take away.
 
-! sngl generate --platform bubbletea --out out reactive.sngl
+! sngl generate --language go --platform bubbletea --out out reactive.sngl
 stderr 'reads the state of the body it is declared in and is instantiated inside a reactive if or for'
 
-! sngl generate --platform bubbletea --out out2 reactive_if.sngl
+! sngl generate --language go --platform bubbletea --out out2 reactive_if.sngl
 stderr 'reads the state of the body it is declared in and is instantiated inside a reactive if or for'
 
 # Same program with the capture removed: allowed. android keeps `row` as a
 # composable of its own, with `picked` remembered per row; bubbletea, which
 # keeps no state of an instance's own, splices it with a cell per row.
-sngl generate --platform android --out out3a nocapture.sngl
+sngl generate --language kotlin --platform android --out out3a nocapture.sngl
 grep 'var picked by remember' out3a/app/src/main/java/test/sngl/app/MainScreen.kt
-sngl generate --platform bubbletea --out out3 nocapture.sngl
+sngl generate --language go --platform bubbletea --out out3 nocapture.sngl
 grep 'picked__inst[0-9]+ +map\[string\]bool' out3/model.go
 
-! sngl generate --platform bubbletea --out out4 static.sngl
+! sngl generate --language go --platform bubbletea --out out4 static.sngl
 stderr 'reads the state of the body it is declared in and is instantiated inside a for and declares state of its own'
 
 # The same rule reaches a component nested in a platform override body, which
 # is a body like any other (#230). The report is unreachable there until the
 # owner link travels in the override's own ir.Body -- without it the program
 # does not check at all, and with the link but no report it emits bare names.
-! sngl generate --platform bubbletea --out out5 reactive_override.sngl
+! sngl generate --language go --platform bubbletea --out out5 reactive_override.sngl
 stderr 'reads the state of the body it is declared in and is instantiated inside a reactive if or for'
 
 -- reactive.sngl --

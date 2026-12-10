@@ -86,7 +86,7 @@ func testNoComponent(t test.Test) {
     t.assert(double(2) == 4)
 }
 -- testrun/android/kotlin/built.sngl/_/1 --
-sha256:0fda67fb853f1d67ad409525e722a5bc
+sha256:dee7ca393c17b554e1921b09decad106
 {
   "results": [
     {
@@ -96,7 +96,7 @@ sha256:0fda67fb853f1d67ad409525e722a5bc
   ]
 }
 -- testrun/android/kotlin/focus.sngl/_/1 --
-sha256:0fda67fb853f1d67ad409525e722a5bc
+sha256:dee7ca393c17b554e1921b09decad106
 {
   "results": [
     {
@@ -106,7 +106,7 @@ sha256:0fda67fb853f1d67ad409525e722a5bc
   ]
 }
 -- testrun/android/kotlin/focus.sngl/panel/1 --
-sha256:6a61d95cecdfa74bd2f8ad62a4d7b2a5
+sha256:c61227eca6b68708b848474b8ae67e80
 {
   "results": [
     {
@@ -176,7 +176,7 @@ sha256:c2d2cdbb22af981c383de6017b42dcd8
   ]
 }
 -- testrun/gtk4/go/built.sngl/_/1 --
-sha256:359e16a05b6b74b8406778cec6d597bf
+sha256:a79e3826b51e47052a0b3508d8b0df2e
 {
   "results": [
     {
@@ -186,7 +186,7 @@ sha256:359e16a05b6b74b8406778cec6d597bf
   ]
 }
 -- testrun/gtk4/go/focus.sngl/_/1 --
-sha256:359e16a05b6b74b8406778cec6d597bf
+sha256:a79e3826b51e47052a0b3508d8b0df2e
 {
   "results": [
     {
@@ -196,7 +196,7 @@ sha256:359e16a05b6b74b8406778cec6d597bf
   ]
 }
 -- testrun/gtk4/go/focus.sngl/panel/1 --
-sha256:ef28d1222fa7c4c38acf686b2ce71166
+sha256:6d7b1318a569340f1e2ba1f836124f76
 {
   "results": [
     {

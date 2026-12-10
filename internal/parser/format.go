@@ -1147,14 +1147,16 @@ func (f *formatter) writeArgs(args ast.ArgList) {
 		f.newline()
 		f.indent++
 		for i, a := range args.Args {
-			if i > 0 {
-				f.write(",")
-				f.newline()
+			if i < len(args.Leading) {
+				f.writeLeadingComments(args.Leading[i])
 			}
 			f.writeArgOrHandlerSpaced(a, true)
+			f.write(",")
+			if i < len(args.Trailing) && args.Trailing[i] != nil {
+				f.writeTrailing(args.Trailing[i])
+			}
+			f.newline()
 		}
-		f.write(",")
-		f.newline()
 		f.indent--
 	} else {
 		for i, a := range args.Args {

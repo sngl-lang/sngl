@@ -482,7 +482,24 @@ func (gc *GoIRContext) Select(n *ir.Select, operand string) string {
 	if field, ok := gc.modelField(n); ok {
 		return operand + "." + field
 	}
-	return operand + "." + ExportName(n.Field)
+	return operand + "." + goFieldName(gc.Ctx.Pkg, n.Operand.ExprType(), n.Field)
+}
+
+// goFieldName is how Go spells field of a value of type t: a struct a go:
+// import declared keeps the Go field's own name (`URL`), which ExportName of
+// the imported `url` is not.
+func goFieldName(pkg *ir.Package, t *ir.Type, field string) string {
+	for t != nil && t.Kind == ir.TypeOption && len(t.Elems) == 1 {
+		t = t.Elems[0]
+	}
+	if t != nil {
+		if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.Path != "" {
+			if f := ir.FieldNamed(sd.Fields, field); f != nil && f.Foreign.Name != "" {
+				return f.Foreign.Name
+			}
+		}
+	}
+	return ExportName(field)
 }
 
 func (gc *GoIRContext) Index(_ *ir.Index, operand, idx string) string {
@@ -632,7 +649,7 @@ func (gc *GoIRContext) structLitParts(n *ir.StructLit, fieldStrs []string) []str
 		if atGoZero(gc.Ctx.Pkg, f) {
 			continue
 		}
-		parts = append(parts, ExportName(f.Name)+": "+fieldStrs[i])
+		parts = append(parts, goFieldName(gc.Ctx.Pkg, n.Type, f.Name)+": "+fieldStrs[i])
 	}
 	return parts
 }
@@ -889,7 +906,7 @@ func (gc *GoIRContext) MutTargetField(n *ir.Select) string {
 	if gc.rawFieldAccess(n.Operand) {
 		return n.Field
 	}
-	return ExportName(n.Field)
+	return goFieldName(gc.Ctx.Pkg, n.Operand.ExprType(), n.Field)
 }
 
 // modelField reports the Go name for a field selected straight off the model
@@ -2934,12 +2951,48 @@ func (gc *GoIRContext) emitFuncBody(lines []string, fn *ir.Func, _ []string) []s
 	for _, name := range codegen.BodyLocals(fn.Block) {
 		bodyGC = bodyGC.WithLocal(name)
 	}
-	for _, stmt := range fn.Block {
+	for _, stmt := range withoutDeadReturn(fn.Block) {
 		for _, line := range bodyGC.EvalStmt(stmt) {
 			lines = append(lines, "\t"+line)
 		}
 	}
 	return append(lines, "}")
+}
+
+// withoutDeadReturn drops the zero return ir.Normalize puts after a body's
+// last statement where Go says that statement already terminates: go vet
+// calls the return unreachable.
+func withoutDeadReturn(block []ir.Stmt) []ir.Stmt {
+	n := len(block)
+	if n < 2 {
+		return block
+	}
+	if _, ok := block[n-1].(*ir.Return); ok && goTerminates(block[n-2]) {
+		return block[:n-1]
+	}
+	return block
+}
+
+// goTerminates is the Go spec's terminating statement, for the statements a
+// match or an if writes as their Go counterparts.
+func goTerminates(s ir.Stmt) bool {
+	last := func(b []ir.Stmt) bool { return len(b) > 0 && goTerminates(b[len(b)-1]) }
+	switch x := s.(type) {
+	case *ir.Return:
+		return true
+	case *ir.If:
+		return len(x.Else) > 0 && last(x.Body) && last(x.Else)
+	case *ir.Match:
+		hasDefault := false
+		for i, arm := range x.Arms {
+			hasDefault = hasDefault || x.Unasked(i)
+			if !last(arm.Body) {
+				return false
+			}
+		}
+		return hasDefault
+	}
+	return false
 }
 
 // hostValueIdent resolves a reference to a const or var that *is* a Go
@@ -2963,13 +3016,29 @@ func loopReadNames(n *ir.For) map[string]bool {
 	read := map[string]bool{}
 	for _, block := range [][]ir.Stmt{n.Body, n.Else} {
 		_ = ir.Walk(block, func(nd ir.Node) error {
-			if id, ok := nd.(*ir.Ident); ok {
+			if id, ok := nd.(*ir.Ident); ok && !shadows(id, n) {
 				read[id.Name] = true
 			}
 			return nil
 		})
 	}
 	return read
+}
+
+// shadows reports whether id names another variable by one of n's names: an
+// inner loop's or a lambda's parameter, which a read of n's variable is not.
+// An ident with no symbol may be either, so it counts as a read.
+func shadows(id *ir.Ident, n *ir.For) bool {
+	if id.Sym.IsNil() {
+		return false
+	}
+	if id.Name == n.Key && n.KeySym != nil {
+		return id.Sym.In(nil) != ir.Symbol(n.KeySym)
+	}
+	if id.Name == n.Value && n.ValueSym != nil {
+		return id.Sym.In(nil) != ir.Symbol(n.ValueSym)
+	}
+	return false
 }
 
 // WithUnreadVarsDropped is n with a loop variable its body never names left

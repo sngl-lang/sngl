@@ -45,11 +45,15 @@ component span build.family
 // `#id` a heading is reached by. Empty is no name. A host with addresses (an
 // html page) writes it; the rest have nothing a link could land on, and ignore
 // it.
+//
+// `selectable` lets the reader select and copy its words, as a `ui.text`'s
+// does, where the platform's text is not selectable already.
 component richText(
-    style   ui.Style = ui.Style{},
-    role    Role = Role.paragraph,
-    anchor  string = "",
-    content ...component span,
+    style      ui.Style = ui.Style{},
+    role       Role = Role.paragraph,
+    anchor     string = "",
+    selectable bool = false,
+    content    ...component span,
 ) ui.node
 
 // What a run of text is *for*, as opposed to what it looks like.

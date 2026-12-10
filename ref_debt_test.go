@@ -21,16 +21,18 @@ import (
 // interpreter binds parameters by the pointers the IR it is handed holds.
 // Theirs are not counted.
 //
-// The ten codegen keeps are of those two kinds and stay: an option of a
-// target's output is read before any build exists
-// (codegen.resolveConst), and a scheme's build-time intrinsic
-// (codegen/scheme/{grpc,openapi,sql,markdown}) is run by the interpreter,
-// reading its call's callee and the declaration its return type names.
+// The eight codegen keeps, and internal/buildhost's two, are of those two
+// kinds and stay: an option of a target's output is read before any build
+// exists (codegen.resolveConst), and a scheme's build-time intrinsic
+// (codegen/scheme/{grpc,sql,markdown}, and openapi's and kotlin's through
+// buildhost.ReturnStruct) is run by the interpreter, reading its call's
+// callee and the declaration its return type names.
 var rawReads = map[string]int{
-	"internal/lower":    0,
-	"internal/optimize": 0,
-	"internal/build":    0,
-	"codegen":           10,
+	"internal/lower":     0,
+	"internal/optimize":  0,
+	"internal/build":     0,
+	"codegen":            8,
+	"internal/buildhost": 2,
 }
 
 var rawRead = regexp.MustCompile(`\.(Func|Component|Sym|Def|Ref|Via|Family|Record|RecordOf|Decl)\.Raw\b`)

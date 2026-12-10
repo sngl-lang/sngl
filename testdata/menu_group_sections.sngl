@@ -1,0 +1,55 @@
+// A menu's sections, as every target draws them: a group each, a run of
+// entries between groups each, a group's own groups part of it, and none
+// empty, so a divider between two never stands first, last, or beside
+// another when an `if` leaves a group with nothing in it.
+
+import . "sngl:test"
+import ui "sngl:ui"
+
+func shape(items list[ui.menuItem]) string {
+    return ui.menuSections(items).map(func(s ui.menuSection) string {
+        return s.label + "(" + s.entries.map(func(e ui.menuItem) => e.label).format(",") + ")"
+    }).format(" | ")
+}
+
+component menuShape(items ...component ui.menuItem) ui.node {
+    ui.text #shape(value=shape(items))
+}
+
+component app ui.node {
+    var listOpen = false
+    menuShape #m {
+        ui.menuItem(label="Refresh")
+        ui.menuGroup(label="Show") {
+            ui.menuItem(label="Unread only", checked=true)
+            ui.menuGroup {
+                ui.menuItem(label="Downloaded only")
+            }
+        }
+        ui.menuGroup {
+            if listOpen {
+                ui.menuItem(label="New folder")
+            }
+        }
+        ui.menuGroup {
+            ui.menuItem(label="Settings")
+        }
+        ui.menuItem(label="About")
+    }
+    ui.button #open(text="open", @click {
+        listOpen = true
+    })
+}
+
+func testSectionsOfAMenu(t Test, c app) {
+    t.assert(c.m.shape.value == "(Refresh) | Show(Unread only,Downloaded only) | (Settings) | (About)")
+}
+
+func testAGroupAnIfFillsIsASection(t Test, c app) {
+    c.open.click()
+    t.assert(c.m.shape.value == "(Refresh) | Show(Unread only,Downloaded only) | (New folder) | (Settings) | (About)")
+}
+
+ui.app {
+    app()
+}

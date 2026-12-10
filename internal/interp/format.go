@@ -2,12 +2,12 @@ package interp
 
 import "duckfam.us/sngl/ir"
 
-// boundCall is call, of `_format`, `_appendFormat` or a constraint's
+// boundCall is call, of `_format`, `_appendFormat`, `_identity` or a constraint's
 // function, as the call of the method of the type its value has here
 // (ir.BoundCall): a generic body runs once for every binding, so which type
 // that is is known only while it runs.
 func (env *Env) boundCall(call *ir.Call) (ir.Expr, bool) {
-	if call.Func.Raw == nil || call.Func.Raw.Builtin != ir.BuiltinFormatWith && call.Func.Raw.Builtin != ir.BuiltinAppendFormatWith &&
+	if call.Func.Raw == nil || call.Func.Raw.Builtin != ir.BuiltinFormatWith && call.Func.Raw.Builtin != ir.BuiltinAppendFormatWith && call.Func.Raw.Builtin != ir.BuiltinIdentity &&
 		!ir.IsConstraintMethod(call.Func.Raw) {
 		return nil, false
 	}

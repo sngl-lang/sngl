@@ -286,6 +286,19 @@ func (c *checker) noPrelude() func() {
 	return func() { c.prelude = saved }
 }
 
+// scopeMatchSeq restarts matchSeq for an outermost imperative body; a lambda
+// inside one counts on, since its subjects share the body's names. A library
+// package is checked by whichever program first imports it, so a count kept
+// for the whole check spelled one source two ways.
+func (c *checker) scopeMatchSeq() func() {
+	if c.funcDepth > 0 {
+		return func() {}
+	}
+	saved := c.matchSeq
+	c.matchSeq = 0
+	return func() { c.matchSeq = saved }
+}
+
 // preludeFor makes p the statements an imperative block writes ahead of the
 // statement checked next. A view body has no such statements.
 func (c *checker) preludeFor(p *[]ir.Stmt) func() {

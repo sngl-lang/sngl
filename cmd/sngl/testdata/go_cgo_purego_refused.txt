@@ -4,19 +4,19 @@
 
 # A package whose c.link ships C to compile: purego has no compiler. gtk4's
 # runtime is C until the runtimes become SNGL.
-! sngl generate --platform=gtk4 --opt cgo=purego -o out window.sngl
+! sngl generate --platform=gtk4 --language=go --opt cgo=purego -o out window.sngl
 stderr 'purego compiles no C, and the package declaring it ships sngl_gtk.c'
 
 # A c.link naming no library: nothing says what to open.
-! sngl generate --platform=bubbletea --opt cgo=purego -o out nolib.sngl
+! sngl generate --platform=bubbletea --language=go --opt cgo=purego -o out nolib.sngl
 stderr 'cos: purego opens the library a c.link names \(library=…\), and the package declaring it names none'
 
 # A ref C fills: purego hands C no Go address.
-! sngl generate --platform=bubbletea --opt cgo=purego -o out ref.sngl
+! sngl generate --platform=bubbletea --language=go --opt cgo=purego -o out ref.sngl
 stderr 'div_into takes q: purego hands C no address to fill'
 
 # A callback: purego's are never given back.
-! sngl generate --platform=bubbletea --opt cgo=purego -o out callback.sngl
+! sngl generate --platform=bubbletea --language=go --opt cgo=purego -o out callback.sngl
 stderr 'sum takes f: purego''s callbacks are never given back'
 
 # A string C hands over to free: purego copies it and keeps no pointer.

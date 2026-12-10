@@ -1,9 +1,9 @@
 // A ternary's arms are of one type, one assignable to the other's, or one is
 // `null`. A bare name is whatever the scope binds under it, so where a
 // component is named `grid` an arm written `grid` is that component, not the
-// enum member the other arm is, and a component is no value: the ternary took
-// the first arm's type and the program read the component where it meant the
-// member.
+// enum member the other arm is: the ternary took the first arm's type and
+// the program read the component where it meant the member. The error names
+// the component rather than the arms' types.
 
 import ui "sngl:ui"
 
@@ -14,7 +14,7 @@ component grid ui.node {
 }
 
 func shapeOf(n option[int]) Shape {
-    return n == null ? flex : grid // ERROR(check) "grid is a component, not a value"
+    return n == null ? flex : grid // ERROR(check) "grid names the component declared in scope, which hides Shape.grid: write Shape.grid for the member"
 }
 
 func written(n option[int]) Shape {

@@ -151,7 +151,7 @@ func testEachCopyReadsItsOwnThroughAParam(t test.Test, c held) {
     t.assert(c.r[0].seen.value == "p")
 }
 -- testrun/android/kotlin/app.sngl/held/1 --
-sha256:0fae2465a0ef4bbfb47cc75f42d40fe6
+sha256:3264370f50d884c4edb3555f128262c3
 {
   "results": [
     {
@@ -289,7 +289,7 @@ sha256:7533e26ecb874b089d371f6d589e1adf
   ]
 }
 -- testrun/gtk4/go/app.sngl/held/1 --
-sha256:ef915639ad79409cd5d9262f20b5345b
+sha256:5ab20696b29320a9d5ea0cd12566962f
 {
   "results": [
     {

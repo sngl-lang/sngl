@@ -183,6 +183,7 @@ func (g *GoImporter) load(userPath, dir string) (*ir.NativeImport, map[string]*i
 		}
 	}
 
+	ni.BindRefusal = bindRefusal(pkgs[0].Types)
 	return ni, structs, pkgs[0].Types, nil
 }
 

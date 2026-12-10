@@ -1,5 +1,6 @@
 # The interpreter is the none language's and the none platform's: `sngl test`
-# runs a program through it on `none`.
+# runs a program through it on `none`, and nowhere else. A platform with a
+# generator of its own, given `--language none`, has no tests to run.
 
 sngl test app.sngl
 stdout 'ok'

@@ -30,8 +30,12 @@ grep '__sngl_externs' wasm/server.go
 # A C function, on a build whose handlers write no call to C.
 ! sngl generate --platform=android --out=bad c.sngl
 stderr 'c.sngl:11:\d+: say is the C function say, and kotlin on android writes no call to C'
-! sngl generate --platform=html --out=bad c.sngl
+! sngl generate --lang=none --platform=html --out=bad c.sngl
 stderr 'writes no call to C'
+
+# What it declines is the C a build reaches: a gir: package's every other
+# class, imported for a gtk4 override alone, is no call android makes.
+sngl generate --lang=kotlin --platform=android --opt gir=builtin --out=gir girover.sngl
 
 # Go holds cCalls: the same call is cgo, not a decline. The run-time check
 # above leaves C to this capability rather than calling it another language.
@@ -251,6 +255,22 @@ ui.app {
     ui.button(text="go", @click {
         say("hi")
     })
+}
+-- girover.sngl --
+import ui "sngl:ui"
+import gtk4 "sngl:platform/gtk4"
+import gtk "gir:Gtk-4.0"
+
+component pick ui.node {
+    ui.button(text="pick")
+}
+
+component pick[gtk4.platform]() {
+    gtk.GtkButton(label="pick", @clicked(self) {})
+}
+
+ui.app {
+    pick()
 }
 -- gtk.sngl --
 import ui "sngl:ui"

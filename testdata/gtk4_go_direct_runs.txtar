@@ -244,6 +244,11 @@ type _KeyState struct {
 
 type _LookCssState struct {
 	Name string
+	Key  string
+}
+
+type _LooksState struct {
+	Count int
 }
 
 type _MenuEntryState struct {
@@ -251,6 +256,7 @@ type _MenuEntryState struct {
 	Labeled  bool
 	Disabled bool
 	Checked  bool
+	Group    bool
 	Select   func()
 }
 
@@ -267,10 +273,6 @@ type _TabPageState struct {
 
 type _BackState struct {
 	Press func()
-}
-
-type _LooksState struct {
-	Count int
 }
 
 type _Allocation struct {
@@ -306,8 +308,15 @@ type snglState struct {
 	__rel_51b5522e      *C.char
 	__rel_19f9bfe9      *C.char
 	__rel_3f0d9900      *C.char
+	__rel_76e21077      *C.char
+	__rel_f65552e5      *C.char
+	__rel_9fdcbda1      *C.char
+	__rel_74c10ff8      *C.char
+	__rel_159823c0      *C.char
 	__rel_a44298ce      *C.char
 	__rel_e33e71f5      *C.char
+	__rel_d8e1acba      *C.char
+	__rel_54cdb83d      *C.char
 	__rel_a88c151b      *C.char
 	__rel_87897945      *C.char
 	__rel_04489a82      *C.char
@@ -317,11 +326,6 @@ type snglState struct {
 	__rel_d5f318d6      *C.char
 	__rel_049cb104      *C.char
 	__rel_ee79954a      *C.char
-	__rel_76e21077      *C.char
-	__rel_f65552e5      *C.char
-	__rel_9fdcbda1      *C.char
-	__rel_74c10ff8      *C.char
-	__rel_159823c0      *C.char
 	__rel_4a2ed8c7      *C.char
 	__rel_260080bd      *C.char
 	ticks               int
@@ -1268,6 +1272,7 @@ func _barForget(box *C.GtkWidget) {
 	__rel5 := C.CString("sngl-header-decided")
 	C.g_object_set_data((*C.GObject)(unsafe.Pointer(box)), __rel5, nil)
 	Free(__rel5)
+	C.sngl_search_forget(box)
 }
 
 func _windowFor(app **C.GApplication) *C.GtkWidget {
@@ -1336,13 +1341,54 @@ func _menuApply(box *C.GtkWidget) {
 		if button != nil {
 			menu := C.g_menu_new()
 			group := C.g_simple_action_group_new()
-			_menuItemsFrom(func() **C.GtkWidget {
+			var __lt0 **C.GtkWidget
+			if _leavesFrom(func() **C.GtkWidget {
 				p := (*C.GtkWidget)(C.gtk_widget_get_first_child(box))
 				if p == nil {
 					return nil
 				}
 				return &p
-			}(), menu, group, 0)
+			}()) == 1 {
+				__lt0 = _firstLeafFrom(func() **C.GtkWidget {
+					p := (*C.GtkWidget)(C.gtk_widget_get_first_child(box))
+					if p == nil {
+						return nil
+					}
+					return &p
+				}())
+			} else {
+				__lt0 = nil
+			}
+			only := __lt0
+			if (only != nil) && (_entriesFrom(func() **C.GtkWidget {
+				p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(only))))
+				if p == nil {
+					return nil
+				}
+				return &p
+			}()) > 0) {
+				_menuLeavesFrom(_sectionless(func() **C.GtkWidget {
+					p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(only))))
+					if p == nil {
+						return nil
+					}
+					return &p
+				}()), menu, group, 0, _checkedFrom(func() **C.GtkWidget {
+					p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(only))))
+					if p == nil {
+						return nil
+					}
+					return &p
+				}()))
+			} else {
+				_menuItemsFrom(_sectionless(func() **C.GtkWidget {
+					p := (*C.GtkWidget)(C.gtk_widget_get_first_child(box))
+					if p == nil {
+						return nil
+					}
+					return &p
+				}()), menu, group, 0)
+			}
 			__rel0 := C.CString("sngl")
 			C.gtk_widget_insert_action_group((*C.GtkWidget)(unsafe.Pointer((*(win)))), __rel0, (*C.GActionGroup)(unsafe.Pointer(group)))
 			Free(__rel0)
@@ -1492,12 +1538,7 @@ func _menuMoved(box *C.GtkWidget, child *C.GtkWidget) {
 			_barApply(box)
 		}
 	} else {
-		if func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer(child)), m.__rel_19f9bfe9)))) != nil {
+		if C.sngl_search_is(child) != 0 {
 			if func() *C.gpointer {
 				p := (C.gpointer)(C.g_object_get_data((*C.GObject)(unsafe.Pointer(box)), m.__rel_c976b3e4))
 				if p == nil {
@@ -1505,15 +1546,33 @@ func _menuMoved(box *C.GtkWidget, child *C.GtkWidget) {
 				}
 				return &p
 			}() != nil {
-				_menuApply(box)
-			} else {
-				if func(h any) *_MenuEntryState {
-					if v, ok := h.(_MenuEntryState); ok {
-						return &v
+				_barApply(box)
+				C.sngl_search_apply(box)
+			}
+		} else {
+			if func(h any) *_MenuEntryState {
+				if v, ok := h.(_MenuEntryState); ok {
+					return &v
+				}
+				return nil
+			}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer(child)), m.__rel_19f9bfe9)))) != nil {
+				if func() *C.gpointer {
+					p := (C.gpointer)(C.g_object_get_data((*C.GObject)(unsafe.Pointer(box)), m.__rel_c976b3e4))
+					if p == nil {
+						return nil
 					}
-					return nil
-				}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer(box)), m.__rel_19f9bfe9)))) != nil {
-					_entryChanged(box)
+					return &p
+				}() != nil {
+					_menuApply(box)
+				} else {
+					if func(h any) *_MenuEntryState {
+						if v, ok := h.(_MenuEntryState); ok {
+							return &v
+						}
+						return nil
+					}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer(box)), m.__rel_19f9bfe9)))) != nil {
+						_entryChanged(box)
+					}
 				}
 			}
 		}
@@ -1570,52 +1629,91 @@ func _lookOf(w *C.GtkWidget) _LookState {
 }
 
 func _lookSetCss(w *C.GtkWidget, decls string) {
-	css := func() **C.GtkCssProvider {
-		p := (*C.GtkCssProvider)(C.g_object_get_data((*C.GObject)(unsafe.Pointer(w)), m.__rel_a44298ce))
-		if p == nil {
-			return nil
-		}
-		return &p
-	}()
 	held := func(h any) *_LookCssState {
 		if v, ok := h.(_LookCssState); ok {
 			return &v
 		}
 		return nil
 	}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer(w)), m.__rel_e33e71f5))))
+	var __lt0 string
 	if decls == "" {
-		if (css != nil) && (held != nil) {
-			__rel0 := C.CString((*(held)).Name)
-			C.gtk_widget_remove_css_class(w, __rel0)
-			Free(__rel0)
-			C.g_object_set_data((*C.GObject)(unsafe.Pointer(w)), m.__rel_a44298ce, nil)
-			C.g_object_set_data((*C.GObject)(unsafe.Pointer(w)), m.__rel_e33e71f5, nil)
-		}
+		__lt0 = ""
+	} else {
+		__lt0 = _lookRule(w, "*", decls)
+	}
+	key := __lt0
+	if (held != nil) && ((*(held)).Key == key) {
 		return
 	}
-	name := ""
 	if held != nil {
-		name = (*(held)).Name
+		__rel0 := C.CString((*(held)).Name)
+		C.gtk_widget_remove_css_class(w, __rel0)
+		Free(__rel0)
+		C.g_object_set_data((*C.GObject)(unsafe.Pointer(w)), m.__rel_a44298ce, nil)
+		C.g_object_set_data((*C.GObject)(unsafe.Pointer(w)), m.__rel_e33e71f5, nil)
+	}
+	if key == "" {
+		return
+	}
+	display := (*C.GObject)(unsafe.Pointer(C.gdk_display_get_default()))
+	__rel3 := C.CString(("sngl-look:" + key))
+	css := func() **C.GtkCssProvider {
+		p := (*C.GtkCssProvider)(C.g_object_get_data(display, __rel3))
+		if p == nil {
+			return nil
+		}
+		return &p
+	}()
+	Free(__rel3)
+	name := ""
+	if css != nil {
+		share := func(h any) *_LookCssState {
+			if v, ok := h.(_LookCssState); ok {
+				return &v
+			}
+			return nil
+		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(css)))), m.__rel_d8e1acba))))
+		refs := func(h any) *_LooksState {
+			if v, ok := h.(_LooksState); ok {
+				return &v
+			}
+			return nil
+		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(css)))), m.__rel_54cdb83d))))
+		var __lt1 string
+		if share != nil {
+			__lt1 = (*(share)).Name
+		} else {
+			__lt1 = ""
+		}
+		name = __lt1
+		var __lt2 int
+		if refs != nil {
+			__lt2 = (*(refs)).Count
+		} else {
+			__lt2 = 0
+		}
+		C.g_object_set_data_full((*C.GObject)(unsafe.Pointer((*(css)))), m.__rel_54cdb83d, C.gpointer(snglContext(_LooksState{Count: (__lt2 + 1)})), snglReleasePtr())
+		C.g_object_ref(C.gpointer((*(css))))
+		C.g_object_set_data_full((*C.GObject)(unsafe.Pointer(w)), m.__rel_a44298ce, C.gpointer((*(css))), func() *[0]byte { snglStatic__cssShareGoneFn = _cssShareGone; return snglStatic__cssShareGonePtr() }())
 	} else {
 		name = _lookClass()
-	}
-	rule := _lookRule(w, name, decls)
-	if css != nil {
-		__rel1 := C.CString(rule)
-		C.sngl_css_load((*(css)), __rel1)
-		Free(__rel1)
-	} else {
 		made := C.gtk_css_provider_new()
-		__rel2 := C.CString(rule)
-		C.sngl_css_load(made, __rel2)
+		__rel1 := C.CString(_lookRule(w, name, decls))
+		C.sngl_css_load(made, __rel1)
+		Free(__rel1)
+		C.g_object_set_data_full((*C.GObject)(unsafe.Pointer(made)), m.__rel_d8e1acba, C.gpointer(snglContext(_LookCssState{Name: name, Key: key})), snglReleasePtr())
+		C.g_object_set_data_full((*C.GObject)(unsafe.Pointer(made)), m.__rel_54cdb83d, C.gpointer(snglContext(_LooksState{Count: 1})), snglReleasePtr())
+		__rel2 := C.CString(("sngl-look:" + key))
+		C.g_object_set_data_full(display, __rel2, C.gpointer(made), func() *[0]byte { snglStatic__cssGoneFn = _cssGone; return snglStatic__cssGonePtr() }())
 		Free(__rel2)
-		C.g_object_set_data_full((*C.GObject)(unsafe.Pointer(w)), m.__rel_e33e71f5, C.gpointer(snglContext(_LookCssState{Name: name})), snglReleasePtr())
-		C.g_object_set_data_full((*C.GObject)(unsafe.Pointer(w)), m.__rel_a44298ce, C.gpointer(made), func() *[0]byte { snglStatic__cssGoneFn = _cssGone; return snglStatic__cssGonePtr() }())
 		C.gtk_style_context_add_provider_for_display(C.gdk_display_get_default(), (*C.GtkStyleProvider)(unsafe.Pointer(made)), C.guint(600))
-		__rel3 := C.CString(name)
-		C.gtk_widget_add_css_class(w, __rel3)
-		Free(__rel3)
+		C.g_object_ref(C.gpointer(made))
+		C.g_object_set_data_full((*C.GObject)(unsafe.Pointer(w)), m.__rel_a44298ce, C.gpointer(made), func() *[0]byte { snglStatic__cssShareGoneFn = _cssShareGone; return snglStatic__cssShareGonePtr() }())
 	}
+	C.g_object_set_data_full((*C.GObject)(unsafe.Pointer(w)), m.__rel_e33e71f5, C.gpointer(snglContext(_LookCssState{Name: name, Key: key})), snglReleasePtr())
+	__rel4 := C.CString(name)
+	C.gtk_widget_add_css_class(w, __rel4)
+	Free(__rel4)
 }
 
 func _watchParent(w *C.GtkWidget) {
@@ -1743,7 +1841,7 @@ func _boxUpdate(box *C.GtkWidget) {
 		if l.Grid {
 			C.gtk_widget_queue_resize(box)
 		} else {
-			need := ((l.Justify != 0) || _weightsUneven(box))
+			need := ((((l.Justify != 0) || (l.Width > 0)) || (l.Height > 0)) || _weightsUneven(box))
 			if need && !ours {
 				own := func() **C.GtkLayoutManager {
 					p := (*C.GtkLayoutManager)(C.gtk_widget_get_layout_manager(box))
@@ -2145,7 +2243,7 @@ func _keysBack(c C.gpointer, keyval int, keycode int, state int, data C.gpointer
 	if ((box == nil) || (keyval != 65307)) || (((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0))) {
 		return false
 	}
-	return _windowBack((*(box)))
+	return ((C.sngl_search_close((*(box))) != 0) || _windowBack((*(box))))
 }
 
 func _barApply(box *C.GtkWidget) {
@@ -2163,6 +2261,202 @@ func _barApply(box *C.GtkWidget) {
 	}
 }
 
+func _leavesFrom(c **C.GtkWidget) int {
+	if c != nil {
+		var rest int = _leavesFrom(func() **C.GtkWidget {
+			p := (*C.GtkWidget)(C.gtk_widget_get_next_sibling((*(c))))
+			if p == nil {
+				return nil
+			}
+			return &p
+		}())
+		__rel0 := C.CString("sngl-menu-entry")
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(c)))), __rel0))))
+		Free(__rel0)
+		if e != nil {
+			var __lt0 int
+			if (*(e)).Group {
+				__lt0 = _leavesFrom(func() **C.GtkWidget {
+					p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(c))))
+					if p == nil {
+						return nil
+					}
+					return &p
+				}())
+			} else {
+				__lt0 = 1
+			}
+			return (rest + __lt0)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _firstLeafFrom(c **C.GtkWidget) **C.GtkWidget {
+	if c != nil {
+		__rel0 := C.CString("sngl-menu-entry")
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(c)))), __rel0))))
+		Free(__rel0)
+		if e != nil {
+			if !(*(e)).Group {
+				return c
+			}
+			inner := _firstLeafFrom(func() **C.GtkWidget {
+				p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(c))))
+				if p == nil {
+					return nil
+				}
+				return &p
+			}())
+			if inner != nil {
+				return inner
+			}
+		}
+		return _firstLeafFrom(func() **C.GtkWidget {
+			p := (*C.GtkWidget)(C.gtk_widget_get_next_sibling((*(c))))
+			if p == nil {
+				return nil
+			}
+			return &p
+		}())
+	}
+	return nil
+}
+
+func _entriesFrom(c **C.GtkWidget) int {
+	if c != nil {
+		var rest int = _entriesFrom(func() **C.GtkWidget {
+			p := (*C.GtkWidget)(C.gtk_widget_get_next_sibling((*(c))))
+			if p == nil {
+				return nil
+			}
+			return &p
+		}())
+		__rel0 := C.CString("sngl-menu-entry")
+		__cond1 := (func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(c)))), __rel0)))) != nil)
+		Free(__rel0)
+		if __cond1 {
+			return (rest + 1)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _menuLeavesFrom(c **C.GtkWidget, sub *C.GMenu, group *C.GSimpleActionGroup, n int, checkable bool) int {
+	if c != nil {
+		var next int = n
+		__rel0 := C.CString("sngl-menu-entry")
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(c)))), __rel0))))
+		Free(__rel0)
+		if e != nil {
+			if !(*(e)).Group {
+				next = _menuAdd(sub, group, n, (*(c)), checkable)
+			} else {
+				if _leavesFrom(func() **C.GtkWidget {
+					p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(c))))
+					if p == nil {
+						return nil
+					}
+					return &p
+				}()) > 0 {
+					inner := func() **C.GtkWidget {
+						p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(c))))
+						if p == nil {
+							return nil
+						}
+						return &p
+					}()
+					next = _menuSection(sub, (*(e)).Label, func(sec *C.GMenu) int { return _menuLeavesFrom(inner, sec, group, n, checkable) })
+				}
+			}
+		}
+		return _menuLeavesFrom(func() **C.GtkWidget {
+			p := (*C.GtkWidget)(C.gtk_widget_get_next_sibling((*(c))))
+			if p == nil {
+				return nil
+			}
+			return &p
+		}(), sub, group, next, checkable)
+	}
+	return n
+}
+
+func _sectionless(c **C.GtkWidget) **C.GtkWidget {
+	first := _firstEntryFrom(c)
+	if (first != nil) && (_entriesFrom(c) == 1) {
+		__rel0 := C.CString("sngl-menu-entry")
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(first)))), __rel0))))
+		Free(__rel0)
+		if ((e != nil) && (*(e)).Group) && ((*(e)).Label == "") {
+			return _sectionless(func() **C.GtkWidget {
+				p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(first))))
+				if p == nil {
+					return nil
+				}
+				return &p
+			}())
+		}
+	}
+	return c
+}
+
+func _checkedFrom(c **C.GtkWidget) bool {
+	if c != nil {
+		__rel0 := C.CString("sngl-menu-entry")
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(c)))), __rel0))))
+		Free(__rel0)
+		if (e != nil) && ((*(e)).Checked || ((*(e)).Group && _checkedFrom(func() **C.GtkWidget {
+			p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(c))))
+			if p == nil {
+				return nil
+			}
+			return &p
+		}()))) {
+			return true
+		}
+		return _checkedFrom(func() **C.GtkWidget {
+			p := (*C.GtkWidget)(C.gtk_widget_get_next_sibling((*(c))))
+			if p == nil {
+				return nil
+			}
+			return &p
+		}())
+	}
+	return false
+}
+
 func _menuItemsFrom(c **C.GtkWidget, menu *C.GMenu, group *C.GSimpleActionGroup, n int) int {
 	if c != nil {
 		var next int = n
@@ -2174,34 +2468,53 @@ func _menuItemsFrom(c **C.GtkWidget, menu *C.GMenu, group *C.GSimpleActionGroup,
 			return nil
 		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(c)))), __rel1))))
 		Free(__rel1)
-		if e != nil {
-			if _entriesFrom(func() **C.GtkWidget {
+		if (e != nil) && (*(e)).Group {
+			if _leavesFrom(func() **C.GtkWidget {
 				p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(c))))
 				if p == nil {
 					return nil
 				}
 				return &p
-			}()) == 0 {
-				next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
-			} else {
-				sub := C.g_menu_new()
-				next = _menuLeavesFrom(func() **C.GtkWidget {
+			}()) > 0 {
+				inner := func() **C.GtkWidget {
 					p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(c))))
 					if p == nil {
 						return nil
 					}
 					return &p
-				}(), sub, group, n, _checkedFrom(func() **C.GtkWidget {
+				}()
+				next = _menuSection(menu, (*(e)).Label, func(sec *C.GMenu) int { return _menuItemsFrom(inner, sec, group, n) })
+			}
+		} else {
+			if e != nil {
+				if _leavesFrom(func() **C.GtkWidget {
 					p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(c))))
 					if p == nil {
 						return nil
 					}
 					return &p
-				}()))
-				__rel0 := C.CString((*(e)).Label)
-				C.g_menu_append_submenu(menu, __rel0, (*C.GMenuModel)(unsafe.Pointer(sub)))
-				Free(__rel0)
-				C.g_object_unref(C.gpointer(sub))
+				}()) == 0 {
+					next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
+				} else {
+					sub := C.g_menu_new()
+					next = _menuLeavesFrom(_sectionless(func() **C.GtkWidget {
+						p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(c))))
+						if p == nil {
+							return nil
+						}
+						return &p
+					}()), sub, group, n, _checkedFrom(func() **C.GtkWidget {
+						p := (*C.GtkWidget)(C.gtk_widget_get_first_child((*(c))))
+						if p == nil {
+							return nil
+						}
+						return &p
+					}()))
+					__rel0 := C.CString((*(e)).Label)
+					C.g_menu_append_submenu(menu, __rel0, (*C.GMenuModel)(unsafe.Pointer(sub)))
+					Free(__rel0)
+					C.g_object_unref(C.gpointer(sub))
+				}
 			}
 		}
 		return _menuItemsFrom(func() **C.GtkWidget {
@@ -2494,6 +2807,51 @@ func _backPress(w *C.GtkWidget) {
 	}
 }
 
+func _lookRule(w *C.GtkWidget, class string, decls string) string {
+	node := ((C.GoString(C.gtk_widget_get_css_name(w)) + ".") + class)
+	if C.g_type_check_instance_is_a((*C.GTypeInstance)(unsafe.Pointer(C.gpointer(w))), C.GType(int(C.gtk_popover_get_type()))) != 0 {
+		return (((((node + " > contents, ") + node) + " > arrow { ") + decls) + " }")
+	}
+	rule := (((node + " { ") + decls) + " }")
+	if (C.g_type_check_instance_is_a((*C.GTypeInstance)(unsafe.Pointer(C.gpointer(w))), C.GType(int(C.gtk_button_get_type()))) != 0) && (strings.Index(decls, "background") >= 0) {
+		rule = (rule + ((((((" " + node) + ":hover { background-image: image(alpha(currentColor, 0.1)); } ") + node) + ":active, ") + node) + ":checked { background-image: image(alpha(currentColor, 0.2)); }"))
+	}
+	return rule
+}
+
+func _cssShareGone(p C.gpointer) {
+	css := (*C.GObject)(unsafe.Pointer((*C.GtkCssProvider)(unsafe.Pointer(p))))
+	refs := func(h any) *_LooksState {
+		if v, ok := h.(_LooksState); ok {
+			return &v
+		}
+		return nil
+	}(snglClosure(unsafe.Pointer(C.g_object_get_data(css, m.__rel_54cdb83d))))
+	var __lt0 int
+	if refs != nil {
+		__lt0 = ((*(refs)).Count - 1)
+	} else {
+		__lt0 = 0
+	}
+	var n int = __lt0
+	if n > 0 {
+		C.g_object_set_data_full(css, m.__rel_54cdb83d, C.gpointer(snglContext(_LooksState{Count: n})), snglReleasePtr())
+	} else {
+		share := func(h any) *_LookCssState {
+			if v, ok := h.(_LookCssState); ok {
+				return &v
+			}
+			return nil
+		}(snglClosure(unsafe.Pointer(C.g_object_get_data(css, m.__rel_d8e1acba))))
+		if share != nil {
+			__rel0 := C.CString(("sngl-look:" + (*(share)).Key))
+			C.g_object_set_data((*C.GObject)(unsafe.Pointer(C.gdk_display_get_default())), __rel0, nil)
+			Free(__rel0)
+		}
+	}
+	C.g_object_unref(p)
+}
+
 func _lookClass() string {
 	display := (*C.GObject)(unsafe.Pointer(C.gdk_display_get_default()))
 	looks := func(h any) *_LooksState {
@@ -2508,18 +2866,6 @@ func _lookClass() string {
 	}
 	C.g_object_set_data_full(display, m.__rel_260080bd, C.gpointer(snglContext(_LooksState{Count: n})), snglReleasePtr())
 	return ("sngl-look-" + fmt.Sprint(n))
-}
-
-func _lookRule(w *C.GtkWidget, class string, decls string) string {
-	node := ((C.GoString(C.gtk_widget_get_css_name(w)) + ".") + class)
-	if C.g_type_check_instance_is_a((*C.GTypeInstance)(unsafe.Pointer(C.gpointer(w))), C.GType(int(C.gtk_popover_get_type()))) != 0 {
-		return (((((node + " > contents, ") + node) + " > arrow { ") + decls) + " }")
-	}
-	rule := (((node + " { ") + decls) + " }")
-	if (C.g_type_check_instance_is_a((*C.GTypeInstance)(unsafe.Pointer(C.gpointer(w))), C.GType(int(C.gtk_button_get_type()))) != 0) && (strings.Index(decls, "background") >= 0) {
-		rule = (rule + ((((((" " + node) + ":hover { background-image: image(alpha(currentColor, 0.1)); } ") + node) + ":active, ") + node) + ":checked { background-image: image(alpha(currentColor, 0.2)); }"))
-	}
-	return rule
 }
 
 func _cssGone(p C.gpointer) {
@@ -2708,73 +3054,49 @@ func _flexMode(box *C.GtkWidget) int {
 }
 
 func _flexMeasure(box *C.GtkWidget, orientation int, forSize int) Measured {
-	var axis int = int(_boxAxis(box))
-	kids := _childrenOf(box, true)
-	var n int = len(kids)
-	var minimum int = 0
-	var natural int = 0
-	var i int = 0
-	if orientation == axis {
-		for i < n {
-			var cmin int = 0
-			var cnat int = 0
-			__ref0 := func() _measureWidget__result {
-				__snglOut3 := C.int(cmin)
-				__snglOut4 := C.int(cnat)
-				C.gtk_widget_measure(kids[i], C.GtkOrientation(orientation), C.int(forSize), &__snglOut3, &__snglOut4, nil, nil)
-				return _measureWidget__result{Out3: int(__snglOut3), Out4: int(__snglOut4)}
-			}()
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
-			minimum += cmin
-			natural += cnat
-			i += 1
-		}
-		if n > 1 {
-			minimum += (_boxSpacing(box) * (n - 1))
-			natural += (_boxSpacing(box) * (n - 1))
-		}
+	l := _lookOf(box)
+	var __lt0 int
+	if orientation == 0 {
+		__lt0 = l.Width
 	} else {
-		sized := ((forSize >= 0) && (n > 0))
-		sizes := []int{}
-		if sized {
-			sizes = _flexSizes(box, axis, forSize, -1, kids).Sizes
-		}
-		for i < n {
-			var cmin int = 0
-			var cnat int = 0
-			var __lt0 int
-			if sized {
-				__lt0 = sizes[i]
-			} else {
-				__lt0 = -1
-			}
-			__ref1 := func() _measureWidget__result {
-				__snglOut3 := C.int(cmin)
-				__snglOut4 := C.int(cnat)
-				C.gtk_widget_measure(kids[i], C.GtkOrientation(orientation), C.int(__lt0), &__snglOut3, &__snglOut4, nil, nil)
-				return _measureWidget__result{Out3: int(__snglOut3), Out4: int(__snglOut4)}
-			}()
-			cmin = __ref1.Out3
-			cnat = __ref1.Out4
-			var __lt1 int
-			if cmin > minimum {
-				__lt1 = cmin
-			} else {
-				__lt1 = minimum
-			}
-			minimum = __lt1
-			var __lt2 int
-			if cnat > natural {
-				__lt2 = cnat
-			} else {
-				__lt2 = natural
-			}
-			natural = __lt2
-			i += 1
-		}
+		__lt0 = l.Height
 	}
-	return Measured{Minimum: minimum, Natural: natural, MinimumBaseline: -1, NaturalBaseline: -1}
+	var asked int = __lt0
+	var __lt1 int
+	if orientation == 0 {
+		__lt1 = l.Height
+	} else {
+		__lt1 = l.Width
+	}
+	var across int = __lt1
+	var at int = forSize
+	if (at < 0) && (across > 0) {
+		var __lt2 int
+		if orientation == 0 {
+			__lt2 = 1
+		} else {
+			__lt2 = 0
+		}
+		var least int = _flexMeasureKids(box, __lt2, -1).Minimum
+		var __lt3 int
+		if least > across {
+			__lt3 = least
+		} else {
+			__lt3 = across
+		}
+		at = __lt3
+	}
+	m__l0 := _flexMeasureKids(box, orientation, at)
+	if asked > 0 {
+		var __lt4 int
+		if m__l0.Minimum > asked {
+			__lt4 = m__l0.Minimum
+		} else {
+			__lt4 = asked
+		}
+		m__l0.Natural = __lt4
+	}
+	return m__l0
 }
 
 func _flexAllocate(box *C.GtkWidget, width int, height int, baseline int) {
@@ -3327,7 +3649,7 @@ func _barApplyTo(box *C.GtkWidget, win *C.GtkWindow) {
 		__rel1 := C.CString("sngl-header-decided")
 		C.g_object_set_data((*C.GObject)(unsafe.Pointer(box)), __rel1, C.gpointer(box))
 		Free(__rel1)
-		if (entries > 0) || canBack {
+		if ((entries > 0) || canBack) || (C.sngl_search_has(box) != 0) {
 			made := C.gtk_header_bar_new()
 			_setBarPart(box, "sngl-header", made)
 			C.gtk_window_set_titlebar(win, made)
@@ -3408,31 +3730,7 @@ func _barApplyTo(box *C.GtkWidget, win *C.GtkWindow) {
 		}
 		C.gtk_widget_set_visible((*(menu)), C.int(__lt1))
 	}
-}
-
-func _entriesFrom(c **C.GtkWidget) int {
-	if c != nil {
-		var rest int = _entriesFrom(func() **C.GtkWidget {
-			p := (*C.GtkWidget)(C.gtk_widget_get_next_sibling((*(c))))
-			if p == nil {
-				return nil
-			}
-			return &p
-		}())
-		__rel0 := C.CString("sngl-menu-entry")
-		__cond1 := (func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(c)))), __rel0)))) != nil)
-		Free(__rel0)
-		if __cond1 {
-			return (rest + 1)
-		}
-		return rest
-	}
-	return 0
+	C.sngl_search_apply(box)
 }
 
 func _menuAdd(menu *C.GMenu, group *C.GSimpleActionGroup, n int, w *C.GtkWidget, checkable bool) int {
@@ -3481,9 +3779,18 @@ func _menuAdd(menu *C.GMenu, group *C.GSimpleActionGroup, n int, w *C.GtkWidget,
 	return (n + 1)
 }
 
-func _menuLeavesFrom(c **C.GtkWidget, sub *C.GMenu, group *C.GSimpleActionGroup, n int, checkable bool) int {
+func _menuSection(menu *C.GMenu, label string, fill func(*C.GMenu) int) int {
+	sec := C.g_menu_new()
+	var next int = fill(sec)
+	__rel0 := C.CString(label)
+	C.sngl_menu_append_section(menu, __rel0, (*C.GMenuModel)(unsafe.Pointer(sec)))
+	Free(__rel0)
+	C.g_object_unref(C.gpointer(sec))
+	return next
+}
+
+func _firstEntryFrom(c **C.GtkWidget) **C.GtkWidget {
 	if c != nil {
-		var next int = n
 		__rel0 := C.CString("sngl-menu-entry")
 		__cond1 := (func(h any) *_MenuEntryState {
 			if v, ok := h.(_MenuEntryState); ok {
@@ -3493,33 +3800,9 @@ func _menuLeavesFrom(c **C.GtkWidget, sub *C.GMenu, group *C.GSimpleActionGroup,
 		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(c)))), __rel0)))) != nil)
 		Free(__rel0)
 		if __cond1 {
-			next = _menuAdd(sub, group, n, (*(c)), checkable)
+			return c
 		}
-		return _menuLeavesFrom(func() **C.GtkWidget {
-			p := (*C.GtkWidget)(C.gtk_widget_get_next_sibling((*(c))))
-			if p == nil {
-				return nil
-			}
-			return &p
-		}(), sub, group, next, checkable)
-	}
-	return n
-}
-
-func _checkedFrom(c **C.GtkWidget) bool {
-	if c != nil {
-		__rel0 := C.CString("sngl-menu-entry")
-		e := func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(snglClosure(unsafe.Pointer(C.g_object_get_data((*C.GObject)(unsafe.Pointer((*(c)))), __rel0))))
-		Free(__rel0)
-		if (e != nil) && (*(e)).Checked {
-			return true
-		}
-		return _checkedFrom(func() **C.GtkWidget {
+		return _firstEntryFrom(func() **C.GtkWidget {
 			p := (*C.GtkWidget)(C.gtk_widget_get_next_sibling((*(c))))
 			if p == nil {
 				return nil
@@ -3527,7 +3810,7 @@ func _checkedFrom(c **C.GtkWidget) bool {
 			return &p
 		}())
 	}
-	return false
+	return nil
 }
 
 func _iconDir(display *C.GObject) string {
@@ -3728,22 +4011,74 @@ func _lookWeight(c *C.GtkWidget, o int) float64 {
 	return __lt1
 }
 
-func _boxSpacing(box *C.GtkWidget) int {
-	l := _lookOf(box)
-	if l.Spaced {
-		return l.Spacing
-	}
-	own := func() **C.GtkLayoutManager {
-		p := (*C.GtkLayoutManager)(C.g_object_get_data((*C.GObject)(unsafe.Pointer(box)), m.__rel_87897945))
-		if p == nil {
-			return nil
+func _flexMeasureKids(box *C.GtkWidget, orientation int, forSize int) Measured {
+	var axis int = int(_boxAxis(box))
+	kids := _childrenOf(box, true)
+	var n int = len(kids)
+	var minimum int = 0
+	var natural int = 0
+	var i int = 0
+	if orientation == axis {
+		for i < n {
+			var cmin int = 0
+			var cnat int = 0
+			__ref0 := func() _measureWidget__result {
+				__snglOut3 := C.int(cmin)
+				__snglOut4 := C.int(cnat)
+				C.gtk_widget_measure(kids[i], C.GtkOrientation(orientation), C.int(forSize), &__snglOut3, &__snglOut4, nil, nil)
+				return _measureWidget__result{Out3: int(__snglOut3), Out4: int(__snglOut4)}
+			}()
+			cmin = __ref0.Out3
+			cnat = __ref0.Out4
+			minimum += cmin
+			natural += cnat
+			i += 1
 		}
-		return &p
-	}()
-	if own != nil {
-		return int(int(C.gtk_box_layout_get_spacing((*C.GtkBoxLayout)(unsafe.Pointer((*(own)))))))
+		if n > 1 {
+			minimum += (_boxSpacing(box) * (n - 1))
+			natural += (_boxSpacing(box) * (n - 1))
+		}
+	} else {
+		sized := ((forSize >= 0) && (n > 0))
+		sizes := []int{}
+		if sized {
+			sizes = _flexSizes(box, axis, forSize, -1, kids).Sizes
+		}
+		for i < n {
+			var cmin int = 0
+			var cnat int = 0
+			var __lt0 int
+			if sized {
+				__lt0 = sizes[i]
+			} else {
+				__lt0 = -1
+			}
+			__ref1 := func() _measureWidget__result {
+				__snglOut3 := C.int(cmin)
+				__snglOut4 := C.int(cnat)
+				C.gtk_widget_measure(kids[i], C.GtkOrientation(orientation), C.int(__lt0), &__snglOut3, &__snglOut4, nil, nil)
+				return _measureWidget__result{Out3: int(__snglOut3), Out4: int(__snglOut4)}
+			}()
+			cmin = __ref1.Out3
+			cnat = __ref1.Out4
+			var __lt1 int
+			if cmin > minimum {
+				__lt1 = cmin
+			} else {
+				__lt1 = minimum
+			}
+			minimum = __lt1
+			var __lt2 int
+			if cnat > natural {
+				__lt2 = cnat
+			} else {
+				__lt2 = natural
+			}
+			natural = __lt2
+			i += 1
+		}
 	}
-	return int(C.gtk_box_get_spacing((*C.GtkBox)(unsafe.Pointer(box))))
+	return Measured{Minimum: minimum, Natural: natural, MinimumBaseline: -1, NaturalBaseline: -1}
 }
 
 func _flexSizes(box *C.GtkWidget, o int, along int, across int, kids []*C.GtkWidget) _FlexSizes {
@@ -3810,6 +4145,24 @@ func _flexSizes(box *C.GtkWidget, o int, along int, across int, kids []*C.GtkWid
 		__lt2 = spare
 	}
 	return _FlexSizes{Sizes: sizes, Spare: __lt2}
+}
+
+func _boxSpacing(box *C.GtkWidget) int {
+	l := _lookOf(box)
+	if l.Spaced {
+		return l.Spacing
+	}
+	own := func() **C.GtkLayoutManager {
+		p := (*C.GtkLayoutManager)(C.g_object_get_data((*C.GObject)(unsafe.Pointer(box)), m.__rel_87897945))
+		if p == nil {
+			return nil
+		}
+		return &p
+	}()
+	if own != nil {
+		return int(int(C.gtk_box_layout_get_spacing((*C.GtkBoxLayout)(unsafe.Pointer((*(own)))))))
+	}
+	return int(C.gtk_box_get_spacing((*C.GtkBox)(unsafe.Pointer(box))))
 }
 
 func _place(w *C.GtkWidget, x int, y int, width int, height int) {
@@ -4163,8 +4516,15 @@ func __snglTeardown() {
 	Free(m.__rel_51b5522e)
 	Free(m.__rel_19f9bfe9)
 	Free(m.__rel_3f0d9900)
+	Free(m.__rel_76e21077)
+	Free(m.__rel_f65552e5)
+	Free(m.__rel_9fdcbda1)
+	Free(m.__rel_74c10ff8)
+	Free(m.__rel_159823c0)
 	Free(m.__rel_a44298ce)
 	Free(m.__rel_e33e71f5)
+	Free(m.__rel_d8e1acba)
+	Free(m.__rel_54cdb83d)
 	Free(m.__rel_a88c151b)
 	Free(m.__rel_87897945)
 	Free(m.__rel_04489a82)
@@ -4174,11 +4534,6 @@ func __snglTeardown() {
 	Free(m.__rel_d5f318d6)
 	Free(m.__rel_049cb104)
 	Free(m.__rel_ee79954a)
-	Free(m.__rel_76e21077)
-	Free(m.__rel_f65552e5)
-	Free(m.__rel_9fdcbda1)
-	Free(m.__rel_74c10ff8)
-	Free(m.__rel_159823c0)
 	Free(m.__rel_4a2ed8c7)
 	Free(m.__rel_260080bd)
 }
@@ -4234,8 +4589,15 @@ func snglInit() {
 	m.__rel_51b5522e = C.CString("%s")
 	m.__rel_19f9bfe9 = C.CString("sngl-menu-entry")
 	m.__rel_3f0d9900 = C.CString("sngl-back")
+	m.__rel_76e21077 = C.CString("activate")
+	m.__rel_f65552e5 = C.CString("backspace")
+	m.__rel_9fdcbda1 = C.CString("delete-from-cursor")
+	m.__rel_74c10ff8 = C.CString("move-cursor")
+	m.__rel_159823c0 = C.CString("insert-at-cursor")
 	m.__rel_a44298ce = C.CString("sngl-look-css")
 	m.__rel_e33e71f5 = C.CString("sngl-look-class")
+	m.__rel_d8e1acba = C.CString("sngl-look-share")
+	m.__rel_54cdb83d = C.CString("sngl-look-refs")
 	m.__rel_a88c151b = C.CString("notify::parent")
 	m.__rel_87897945 = C.CString("sngl-box-layout")
 	m.__rel_04489a82 = C.CString("sngl-look-kids")
@@ -4245,11 +4607,6 @@ func snglInit() {
 	m.__rel_d5f318d6 = C.CString("sngl-texture")
 	m.__rel_049cb104 = C.CString("sngl-wraps")
 	m.__rel_ee79954a = C.CString("sngl-tab-page")
-	m.__rel_76e21077 = C.CString("activate")
-	m.__rel_f65552e5 = C.CString("backspace")
-	m.__rel_9fdcbda1 = C.CString("delete-from-cursor")
-	m.__rel_74c10ff8 = C.CString("move-cursor")
-	m.__rel_159823c0 = C.CString("insert-at-cursor")
 	m.__rel_4a2ed8c7 = C.CString("clicked")
 	m.__rel_260080bd = C.CString("sngl-looks")
 	m.ticks = 0
@@ -4363,9 +4720,9 @@ package main
 #include "sngl_shims.h"
 #include <stdint.h>
 
-extern void snglCallback_gpointer__void(gpointer, void *);
-extern void snglCallback_gpointer_gpointer__void(gpointer, gpointer, void *);
-extern void snglCallback_void__void(void *);
+extern void snglCallback_gpointer__void_f6f1fad73792(gpointer, void *);
+extern void snglCallback_gpointer_gpointer__void_f6f1fad73792(gpointer, gpointer, void *);
+extern void snglCallback_void__void_f6f1fad73792(void *);
 extern void snglStatic__canvasDraw(GtkWidget *, cairo_t *, int, int, gpointer);
 extern void snglStatic__imagePressed(gpointer, int, double, double, gpointer);
 extern int snglStatic__onSignal(gpointer);
@@ -4373,6 +4730,7 @@ extern int snglStatic__closeRequest(gpointer, gpointer);
 extern void snglStatic__imageSourceGone(gpointer, GObject *);
 extern int snglStatic__keysPressed(gpointer, int, int, int, gpointer);
 extern int snglStatic__keysBack(gpointer, int, int, int, gpointer);
+extern void snglStatic__cssShareGone(gpointer);
 extern void snglStatic__cssGone(gpointer);
 extern void snglStatic__lookParentChanged(gpointer, gpointer, gpointer);
 extern int snglStatic__flexMode(GtkWidget *);
@@ -4387,7 +4745,7 @@ extern int snglStatic__labelMode(GtkWidget *);
 extern void snglStatic__labelMeasure(GtkWidget *, int, int, int *, int *, int *, int *);
 extern void snglStatic__labelAllocate(GtkWidget *, int, int, int);
 extern void snglStatic__menuActivate(gpointer, gpointer, gpointer);
-extern void snglRelease(void *);
+extern void snglRelease_f6f1fad73792(void *);
 
 static void *sngl_context(uintptr_t i) { return (void *)i; }
 */
@@ -4419,45 +4777,46 @@ func snglClosure(ctx unsafe.Pointer) any {
 // callback, where the function takes a #[c.release]: GLib's
 // GClosureNotify, which hands the GClosure after it, and GDestroyNotify.
 // A value C holds is registered as a closure is, and let go the same way.
-//
-//export snglRelease
 func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }
 
-// snglReleasePtr is snglRelease as the function pointer C calls.
-func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease) }
+//export snglRelease_f6f1fad73792
+func snglRelease_f6f1fad73792(ctx unsafe.Pointer) { snglRelease(ctx) }
 
-//export snglCallback_gpointer__void
-func snglCallback_gpointer__void(a0 C.gpointer, ctx unsafe.Pointer) {
+// snglReleasePtr is snglRelease as the function pointer C calls.
+func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_f6f1fad73792) }
+
+//export snglCallback_gpointer__void_f6f1fad73792
+func snglCallback_gpointer__void_f6f1fad73792(a0 C.gpointer, ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func(C.gpointer))
 	if ok {
 		fn(a0)
 	}
 }
 
-// snglCallback_gpointer__voidPtr is snglCallback_gpointer__void as the function pointer C calls.
-func snglCallback_gpointer__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_gpointer__void) }
+// snglCallback_gpointer__voidPtr is snglCallback_gpointer__void_f6f1fad73792 as the function pointer C calls.
+func snglCallback_gpointer__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_gpointer__void_f6f1fad73792) }
 
-//export snglCallback_gpointer_gpointer__void
-func snglCallback_gpointer_gpointer__void(a0 C.gpointer, a1 C.gpointer, ctx unsafe.Pointer) {
+//export snglCallback_gpointer_gpointer__void_f6f1fad73792
+func snglCallback_gpointer_gpointer__void_f6f1fad73792(a0 C.gpointer, a1 C.gpointer, ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func(C.gpointer, C.gpointer))
 	if ok {
 		fn(a0, a1)
 	}
 }
 
-// snglCallback_gpointer_gpointer__voidPtr is snglCallback_gpointer_gpointer__void as the function pointer C calls.
-func snglCallback_gpointer_gpointer__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_gpointer_gpointer__void) }
+// snglCallback_gpointer_gpointer__voidPtr is snglCallback_gpointer_gpointer__void_f6f1fad73792 as the function pointer C calls.
+func snglCallback_gpointer_gpointer__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_gpointer_gpointer__void_f6f1fad73792) }
 
-//export snglCallback_void__void
-func snglCallback_void__void(ctx unsafe.Pointer) {
+//export snglCallback_void__void_f6f1fad73792
+func snglCallback_void__void_f6f1fad73792(ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func())
 	if ok {
 		fn()
 	}
 }
 
-// snglCallback_void__voidPtr is snglCallback_void__void as the function pointer C calls.
-func snglCallback_void__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void__void) }
+// snglCallback_void__voidPtr is snglCallback_void__void_f6f1fad73792 as the function pointer C calls.
+func snglCallback_void__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void__void_f6f1fad73792) }
 
 // snglStatic__canvasDrawFn is the program's function C calls snglStatic__canvasDraw for, which the call handing it to C sets.
 var snglStatic__canvasDrawFn func(*C.GtkWidget, *C.cairo_t, int, int, C.gpointer)
@@ -4547,6 +4906,17 @@ func snglStatic__keysBack(a0 C.gpointer, a1 C.int, a2 C.int, a3 C.int, a4 C.gpoi
 
 // snglStatic__keysBackPtr is snglStatic__keysBack as the function pointer C calls.
 func snglStatic__keysBackPtr() *[0]byte { return (*[0]byte)(C.snglStatic__keysBack) }
+
+// snglStatic__cssShareGoneFn is the program's function C calls snglStatic__cssShareGone for, which the call handing it to C sets.
+var snglStatic__cssShareGoneFn func(C.gpointer)
+
+//export snglStatic__cssShareGone
+func snglStatic__cssShareGone(a0 C.gpointer) {
+	snglStatic__cssShareGoneFn(a0)
+}
+
+// snglStatic__cssShareGonePtr is snglStatic__cssShareGone as the function pointer C calls.
+func snglStatic__cssShareGonePtr() *[0]byte { return (*[0]byte)(C.snglStatic__cssShareGone) }
 
 // snglStatic__cssGoneFn is the program's function C calls snglStatic__cssGone for, which the call handing it to C sets.
 var snglStatic__cssGoneFn func(C.gpointer)
@@ -4814,4 +5184,4 @@ static inline void snglFree_g_free(void *p) {
 
 #endif
 -- run/go/gtk4 --
-pass sha256:7937b4685592861bcb54db92cb32eb41
+pass sha256:5d7e51217c1d621170c9a6a4342493e6

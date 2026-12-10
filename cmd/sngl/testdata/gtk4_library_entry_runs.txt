@@ -1,0 +1,89 @@
+# A gtk4 program generated into a package of its own is a library. Its entry is
+# `Run`, which a host calls from a main of its own once it has done what must
+# come before the UI -- installing a credential store, say -- and which returns
+# the status main would have exited with. The placed generator wrote
+# `package main` and a `func main()` whatever the artifact was, so the files
+# landed beside the host's as a second package and nothing could call them.
+
+# The host's module, which requires sngl from this checkout. Its go.sum stays
+# above what gobuild records: CI's `go mod download all` adds to the checkout's.
+exec sh -c 'root="${SNGL_HOST_GO_MOD%/go.mod}"; sed "s|^module .*|module example.com/app|" "$root/go.mod" > go.mod; printf "\nrequire duckfam.us/sngl v0.0.0\n\nreplace duckfam.us/sngl => %s\n" "$root" >> go.mod; cp "$root/go.sum" go.sum'
+
+sngl generate --target gui -o host/gui/shell app.sngl
+grep '^package shell$' host/gui/shell/main.go
+grep '^package shell$' host/gui/shell/sngl_rt.go
+grep '^func Run\(\) int \{$' host/gui/shell/main.go
+! grep 'func main\(' host/gui/shell/main.go
+! grep 'os\.Exit' host/gui/shell/main.go
+
+# The claim is that a host can call it, so compile one that does.
+cd host
+gobuild ./...
+cd ..
+
+# With `@run` the handler is still the program's, and Run answers 0 when it
+# returns.
+sngl generate --target gui -o host/runs/shell run.sngl
+grep '^func Run\(\) int \{$' host/runs/shell/main.go
+grep 'snglRun\(os\.Args\[1:\], snglStart\)' host/runs/shell/main.go
+cd host
+gobuild ./...
+cd ..
+
+# An executable build is package main whatever the artifact named.
+sngl generate --target gui --opt=executable=true -o exe app.sngl
+grep '^package main$' exe/main.go
+grep '^func main\(\) \{$' exe/main.go
+
+-- app.sngl --
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import ui "sngl:ui"
+
+go.library #gui(package="shell") {
+    gtk4.app {
+        app()
+    }
+}
+
+component app ui.surface {
+    ui.window(title="t") {
+        ui.text(value="x")
+    }
+}
+-- run.sngl --
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import ui "sngl:ui"
+
+go.library #gui(package="shell") {
+    gtk4.app(@run(args, run) { run() }) {
+        app()
+    }
+}
+
+component app ui.surface {
+    ui.window(title="t") {
+        ui.text(value="x")
+    }
+}
+-- host/main.go --
+package main
+
+import (
+	"os"
+
+	gui "example.com/app/host/gui/shell"
+)
+
+func main() {
+	// What the host does first.
+	os.Setenv("APP_READY", "1")
+	os.Exit(gui.Run())
+}
+-- testrun/gobuild/.../1 --
+sha256:962b1786d169913adcfdd0c02d77c76b
+{}
+-- testrun/gobuild/.../2 --
+sha256:33543154a8d38029064075f648e9f12a
+{}

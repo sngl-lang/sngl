@@ -688,10 +688,11 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -703,6 +704,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.remember
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
 
@@ -712,31 +714,70 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-var opened by mutableStateOf(0)
+lateinit var state: MainScreenState
 
-var log by mutableStateOf("")
+class MainScreenState {
+    init { state = this }
+    var opened by mutableStateOf(0)
+    var log by mutableStateOf("")
+    var shown__inst0 by mutableStateOf(true)
+    var visible__inst0 by mutableStateOf(true)
+    fun note(s: String) {
+        log += s
+    }
+    fun open(): Int {
+        opened += 1
+        note("o")
+        return opened
+    }
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var shown__inst0 by remember { mutableStateOf(true) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
-                shown__inst0 = !shown__inst0
-            }, modifier = Modifier.testTag("t"), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                state.shown__inst0 = !state.shown__inst0
+            }, modifier = Modifier.testTag("t"), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "t", modifier = Modifier)
             }
-            if (shown__inst0) {
+            if (state.shown__inst0) {
                 Holder(__ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })
             }
         }
@@ -745,19 +786,9 @@ fun MainScreen() {
 
 @Composable
 fun Holder(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare) {
-    var fd by remember { mutableStateOf(open()) }
+    var fd by remember { mutableStateOf(state.open()) }
 
     Text(text = fd.toString(), modifier = Modifier.testTag("shows"), style = LocalTextStyle.current.merge(TextStyle.Default))
-}
-
-fun note(s: String) {
-    log += s
-}
-
-fun open(): Int {
-    opened += 1
-    note("o")
-    return opened
 }
 -- out/kotlin/android/SnglFlexShare.kt --
 package test.sngl.app
@@ -871,6 +902,11 @@ private class FlexibleNode(var horizontal: Boolean) : Modifier.Node(), LayoutMod
             }
             if ((flexed > 0 && !horizontal || across > 0 && horizontal) && !out.hasBoundedHeight) {
                 out = out.copy(maxHeight = maxOf(out.minHeight, measurable.maxIntrinsicHeight(out.maxWidth)))
+            } else if (flexed > 0 && horizontal && out.hasBoundedHeight && out.minHeight < out.maxHeight) {
+                // A stretched share fills the row's height, and a row is as
+                // tall as its content unless it is given a height: bounded
+                // only by what its column has left, it took all of it.
+                out = out.copy(maxHeight = maxOf(out.minHeight, minOf(out.maxHeight, measurable.maxIntrinsicHeight(out.maxWidth))))
             }
         } catch (_: IllegalStateException) {
             return c
@@ -1036,6 +1072,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:d5ad466ce999958ae37b8f763ca11a54
 -- run/kotlin/android --
-pass sha256:64a70b7088ce42c68ec2eccec3916bba
+pass sha256:109e4a4c11748b8317ab10408dcbd4de
 -- run/none/html --
 pass sha256:31441d23acdd7b4fe8d003ab080b1ad5

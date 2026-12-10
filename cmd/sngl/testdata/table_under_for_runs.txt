@@ -6,7 +6,7 @@
 # which a table is not, while every call handed it the cell: `too many
 # arguments in call to m.widget0Copy`. The call and the accessor now ask one
 # question (copyTakesValue). The table is also written under an indexed loop
-# with its rows under a `for` and an `if`, and in a component rendered under
+# with its items filtered, and in a component rendered under
 # two loops, each of which met the same error.
 
 sngl test --platform=none app.sngl
@@ -31,8 +31,12 @@ component groups ui.node {
 
     for var g = names {
         ui.text #title(value=g)
-        ui.table(columns=["name"]) {
-            ui.tableRow(cells=[g])
+        ui.table(items=[g]) {
+            ui.column(title="name") {
+                component cell(e) {
+                    ui.text(value=e)
+                }
+            }
         }
     }
 }
@@ -42,10 +46,10 @@ component indexed ui.node {
 
     for var i, g = groups {
         ui.text #at(value="{i}")
-        ui.table(columns=["name"]) {
-            for var c = g {
-                if c != "b" {
-                    ui.tableRow(cells=[c])
+        ui.table(items=g.filter(func(c string) => c != "b")) {
+            ui.column(title="name") {
+                component cell(e) {
+                    ui.text(value=e)
                 }
             }
         }
@@ -54,8 +58,12 @@ component indexed ui.node {
 }
 
 component grid(cells list[string]) ui.node {
-    ui.table(columns=["name"]) {
-        ui.tableRow(cells=cells)
+    ui.table(items=cells) {
+        ui.column(title="name") {
+            component cell(e) {
+                ui.text(value=e)
+            }
+        }
     }
 }
 
@@ -84,7 +92,7 @@ func testANestedLoopBuildsEachGrid(t test.Test, c nested) {
     t.assert(c.first[1][0].value == "c")
 }
 -- testrun/android/kotlin/app.sngl/groups/1 --
-sha256:dd2c390564f858c65d7a66142325f599
+sha256:93b92ea5b22264516e386566e531db68
 {
   "results": [
     {
@@ -94,7 +102,7 @@ sha256:dd2c390564f858c65d7a66142325f599
   ]
 }
 -- testrun/android/kotlin/app.sngl/indexed/1 --
-sha256:5aa5154aac64395fac25da606f32313b
+sha256:a4929fdef34f95fa9dd6109171ac4c83
 {
   "results": [
     {
@@ -104,7 +112,7 @@ sha256:5aa5154aac64395fac25da606f32313b
   ]
 }
 -- testrun/android/kotlin/app.sngl/nested/1 --
-sha256:278f18f0d59e8fa13c99cd70518bf10d
+sha256:d9b8c951c4dd8ebe8bd3f9d6072b7ea3
 {
   "results": [
     {
@@ -114,7 +122,7 @@ sha256:278f18f0d59e8fa13c99cd70518bf10d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/groups/1 --
-sha256:fc21589ec8305d91e5d239edac0978c8
+sha256:f797e25803681b3caceb36541dd2b0d1
 {
   "results": [
     {
@@ -124,7 +132,7 @@ sha256:fc21589ec8305d91e5d239edac0978c8
   ]
 }
 -- testrun/bubbletea/go/app.sngl/indexed/1 --
-sha256:ca1928a067f7af9b07ac0524ffb4790e
+sha256:df54cca77d4b73dbed302787a0b27ffa
 {
   "results": [
     {
@@ -134,7 +142,7 @@ sha256:ca1928a067f7af9b07ac0524ffb4790e
   ]
 }
 -- testrun/bubbletea/go/app.sngl/nested/1 --
-sha256:a4e88eaf0cb7c56d7608b68d0af857d3
+sha256:ef0ccaaddb0b8dff7d6b70e8564f7227
 {
   "results": [
     {
@@ -144,7 +152,7 @@ sha256:a4e88eaf0cb7c56d7608b68d0af857d3
   ]
 }
 -- testrun/fyne/go/app.sngl/groups/1 --
-sha256:0df54a566d9e3287bf9630ca3728a4dd
+sha256:d0df444816a0ee7c43b0d61c832b8154
 {
   "results": [
     {
@@ -154,7 +162,7 @@ sha256:0df54a566d9e3287bf9630ca3728a4dd
   ]
 }
 -- testrun/fyne/go/app.sngl/indexed/1 --
-sha256:22136afcaaf0a98b695cd0764896cbaa
+sha256:3cb4b4a3f326b87551448b733100914d
 {
   "results": [
     {
@@ -164,7 +172,7 @@ sha256:22136afcaaf0a98b695cd0764896cbaa
   ]
 }
 -- testrun/fyne/go/app.sngl/nested/1 --
-sha256:8cf6612b441dd6d6ea03ee708d394232
+sha256:a1f61d2cf6ca76fdd2765b56097d35a2
 {
   "results": [
     {
@@ -174,7 +182,7 @@ sha256:8cf6612b441dd6d6ea03ee708d394232
   ]
 }
 -- testrun/gtk4/go/app.sngl/groups/1 --
-sha256:17d0f5407e9e800a2f3fa0b2aa698673
+sha256:329cb1c8b1cfbcd518b0efb82f87323f
 {
   "results": [
     {
@@ -184,7 +192,7 @@ sha256:17d0f5407e9e800a2f3fa0b2aa698673
   ]
 }
 -- testrun/gtk4/go/app.sngl/indexed/1 --
-sha256:57d3444cbd657f0d236473d66ee39b60
+sha256:d30eca3250e82e29374a32fa144a6555
 {
   "results": [
     {
@@ -194,7 +202,7 @@ sha256:57d3444cbd657f0d236473d66ee39b60
   ]
 }
 -- testrun/gtk4/go/app.sngl/nested/1 --
-sha256:6980d2bf31109a52dd106f85bff126cd
+sha256:3c72cb7d5ba32ca1840d305ced1533f8
 {
   "results": [
     {
@@ -204,7 +212,7 @@ sha256:6980d2bf31109a52dd106f85bff126cd
   ]
 }
 -- testrun/html/none/app.sngl/groups/1 --
-sha256:e206b66b7ead7c93a5f340836a12c4e3
+sha256:92b23cf60973e01db2e7bf4dcc031a12
 {
   "results": [
     {
@@ -214,7 +222,7 @@ sha256:e206b66b7ead7c93a5f340836a12c4e3
   ]
 }
 -- testrun/html/none/app.sngl/indexed/1 --
-sha256:fad0321b9db1923b1d5804bf2be874ad
+sha256:e90636bdc40dd09fa378df7223a5b1fc
 {
   "results": [
     {
@@ -224,7 +232,7 @@ sha256:fad0321b9db1923b1d5804bf2be874ad
   ]
 }
 -- testrun/html/none/app.sngl/nested/1 --
-sha256:9cde9f6b46937bc4b38c50915fa67b97
+sha256:5e60d7f380a3536b34aebcc080ae7d69
 {
   "results": [
     {

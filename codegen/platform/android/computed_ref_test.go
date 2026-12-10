@@ -24,8 +24,8 @@ ui.app {
 	if strings.Contains(out, "unresolved method") {
 		t.Errorf("computed reference left an unresolved-method marker:\n%s", out)
 	}
-	if !strings.Contains(out, "val doubled by remember") {
-		t.Errorf("expected a derivedStateOf declaration for doubled:\n%s", out)
+	if !strings.Contains(out, "val doubled: Int get()") {
+		t.Errorf("expected a getter declaration for doubled:\n%s", out)
 	}
 	if !strings.Contains(out, "doubled.toString()") {
 		t.Errorf("expected bare computed reference doubled.toString():\n%s", out)

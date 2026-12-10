@@ -1,0 +1,3 @@
+// What a library package needs of the builtin `list` and cannot write
+// itself: the type under a name a package declaring its own `list` can still
+// reach, and the identity a view loop keys its copies by.

@@ -103,7 +103,7 @@ func windowPresses(pkg *ir.Package, body []ir.Stmt, callsite *ir.NodeInst) {
 			r.Field, r.Type = id, node.Component.In(pkg).SymType()
 			// The event stays the window's: a target names the press of a
 			// handler that re-raises one for the event it raises
-			// (codegen.TriggerEventName).
+			// (codegen.TriggerEventNames).
 			c.Receiver = &r
 			return nil
 		})

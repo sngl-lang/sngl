@@ -182,7 +182,7 @@ ui.app {
     box
 }
 -- testrun/android/kotlin/app.sngl/box/1 --
-sha256:69b7d50cf28371ba4e7471934077473f
+sha256:d3bdea113375e9ba17f3bdc51f08ae0f
 {
   "results": [
     {
@@ -296,7 +296,7 @@ sha256:cd4dbed850ad8bd5a34fc88acd36bec0
   ]
 }
 -- testrun/gtk4/go/app.sngl/box/1 --
-sha256:3e63d88158d87a53638b2803412d7505
+sha256:c3bd4c682bb6f3cb3534621eaa72ccdc
 {
   "results": [
     {

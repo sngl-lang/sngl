@@ -456,7 +456,14 @@ declaration itself. Two things about the name that are easy to get wrong:
   a `#[c.release]` parameter until C calls the function the translator
   hands it there (`snglRelease`, GLib's `GClosureNotify`). A dispatcher
   finding its closure released does nothing, since C may still call a
-  callback it has let go, as GLib does after a disconnect.
+  callback it has let go, as GLib does after a disconnect. A program's
+  package exports each dispatcher and its release to C tagged with a digest
+  of the Go its platform generated (`exportTag`), while the Go functions its
+  calls name stay untagged: C's names are one namespace across the binary,
+  and a gtk4 program calling its own C with a callback linked beside the
+  wrapper package's `snglRelease` and `snglCallback_void__void`, which ld
+  refused as defined twice. A wrapper package keeps the bare names
+  (`testdata/gtk4_go_program_callback_runs.txtar`).
   (`testdata/c_callback_argument.txtar`, `error_c_callback.sngl`,
   `error_c_context_mark.sngl`, `error_c_context_argument.sngl`). gtk4
   connects every handler through its runtime's `sngl_signal_connect` this
@@ -617,6 +624,19 @@ declaration itself. Two things about the name that are easy to get wrong:
   `passForeignPrimitive` unless its generator claims the scheme
   (`codegen.NativeWidgets`); a body or a call flag beside the mark is a checker
   error (`error_native_component.sngl`).
+- **A Kotlin native may name the file implementing it.** `#[kt.source("native/store.kt")]`
+  beside `#[kt.native]` is a mark, not an include: the checker reads the file
+  beside the declaring one, through c.link's checked read, and android ships it
+  only when the build reaches the declaration (`reachedKtSources`), as an
+  unreached `#[android.permission]` asks for nothing. A mark the program never
+  calls ships no Kotlin; two files landing on one name decline
+  (`testdata/android_kt_source.txtar`, `error_kt_source.sngl`,
+  `cmd/sngl/testdata/kt_source_declines.txt`). The `kotlin:` scheme writes the
+  same two marks on each declaration it imports (`design/import-schemes.md`).
+  `android.Context` is a `#[kt.native]` struct, the platform's
+  `android.content.Context`, and `android.appContext()` the process's, so a
+  native taking a context is declared in plain SNGL
+  (`testdata/android_app_context.txtar`).
 - **A native is never emitted.** Every call became a call to the host
   identifier, so a declaration would be read by nobody — and it is written as
   a stub over the zero value, which reads exactly like a real implementation.
@@ -1010,6 +1030,16 @@ bound (`Env.writeBound`). `testdata/toggle_change_payload.txtar`,
 `cmd/sngl/testdata/toggle_change_payload_runs.txt` and
 `ui_event_params_runs.txt` the answer.
 
+**One host event may serve several of the program's.** gtk4's entry's
+`activate` is the field's `@change` and then its `@submit`, so the inliner
+records every event an override's handler re-raises
+(`FuncLowering.ComponentEvents`, `codegen.TriggerEventNames`), and a test's
+`submit()` fires the same `activate` its `change(v)` does. A `#[gen.fires]`
+whose trailing parameters have defaults takes a trigger that leaves them
+out: `_fire_GtkEntry_activate`'s text is `option[string] = null`, the
+entry's own text, which a submit hands none of
+(`cmd/sngl/testdata/input_submit_runs.txt`).
+
 **An event no host widget reports is a primitive of the platform's own.**
 `ui.scroll`'s `@reachEnd` has no signal on any target, so each answers it with
 something it ships: android's `SnglScroll` (`scroll.kt`), html's
@@ -1040,6 +1070,61 @@ node's (`triggerOwners`), and a looped copy is keyed by that node's copy key.
 bubbletea fires no `@reachEnd`, and a test firing one on a layout -- which no
 key reaches -- runs the handler directly (`emitBtDirectInvokers`)
 (`testdata/card_click.txtar`, `testdata/scroll_reach_end.txtar`).
+
+**A slider reports a commit, and its value is one-way.** `ui.slider`'s
+`value` is not a `:` prop: a two-way prop given a one-way value only starts
+from it (see *unbound two-way props* in `instances.md`), and a seek bar's
+`value=playing.position` must follow the position. So each override keeps the
+thumb the user is dragging apart from `value`, drops a program write while a
+press is down, and fires `@change` once as it ends: android's `SnglSlider`
+(`slider.kt`) holds it in Compose state around Material's
+`onValueChangeFinished`; gtk4's `Slider` (`rt/slider.c`) watches a GtkScale's
+`change-value` and a capture-phase press and release, which no range signal
+says; fynelayout's `Slider` writes the program's value quietly, since
+`widget.Slider.SetValue` reports a change ended, and commits on
+`OnChangeEnded`; html's range input commits on `change`, and its
+`@pointerdown` installs an own `value` accessor dropping writes until the
+pointer is let go (`_snglHoldValue`) -- without it Chrome fired no `change`
+for a drag the program wrote under; win32's trackbar commits on `TB_ENDTRACK`
+and hands the handler the value (`sngl_win32_on_slide`), since a handler
+reading it off the node is spliced into the call site, where a slider a loop
+builds has no node in scope; bubbletea's Right and Left each commit a step. A
+test's `c.s.change(v)` is each target's override of the event, but android's,
+which runs the slider's `SetProgress` action (`carriesProgress`)
+(`cmd/sngl/testdata/slider_commit_runs.txt`,
+`codegen/platform/html/slider_browser_test.go`).
+
+**An icon is a closed enum, drawn in each target's idiom.** `ui.Icon` names
+the pictures an `iconButton` shows, and each override maps a member to what
+its platform draws: android's `SnglIconButton` (`iconbutton.kt`) builds an
+ImageVector from Material's path, carried in the file because
+material-icons-core has only `play` and the extended set is a large
+dependency for seven paths; gtk4 names a freedesktop symbolic icon; fyne's
+`fynelayout.Button.SetIcon` takes a theme media icon; html writes the same
+paths as inline SVG through `innerHTML`; bubbletea and win32 write a glyph
+from code page 437 or WGL4, which every terminal and Windows UI font has.
+Adding an icon is a member and an arm in each of those six maps. Each is the
+same size whichever icon it shows -- Material's icon buttons and an
+icon-only GtkButton or fyne Button are, html's is a fixed 40px, bubbletea's
+glyphs are all two cells and win32's button is at least 40px wide -- so a
+play button flipping to pause moves nothing. `variant=filled` is
+FilledIconButton, a framed rather than flat GtkButton, fyne's high
+importance, reverse video in a terminal, and html's accent; win32's push
+button has one look. A test's `c.play.click()` is a button's
+(`testdata/component_icon_button.txtar`,
+`cmd/sngl/testdata/icon_button_runs.txt`).
+
+**A chip is one of Material's chips on android, chosen by its props.**
+Material splits what `ui.chip` is one component for: a removable chip is
+`InputChip`, whose trailing ✕ is a target of its own firing `@remove` so a
+press elsewhere is still `@click`, and any other is `FilterChip`, checked
+while `selected`. `SnglChip` (`chip.kt`) ships them, because the remove icon
+and the colors are Compose lambdas and `SelectableChipColors.copy`, which
+SNGL can't write; a color left Unspecified is copy's default, and `variant`
+picks the selected container where Material has a role, primary or error. A
+test's `c.x.remove()` runs android's `remove` trigger, the press of the ✕
+that a generic invoker has no node to find
+(`cmd/sngl/testdata/chip_runs.txt`).
 
 **A select is one control on every target**, so its `#id` names the widget a
 test's `c.pick.change(Fruit.banana)` chooses through, as a user does: html's
@@ -1102,7 +1187,7 @@ value is reported as a choice:
   (`choosesOnMove`). A table is handed its headings and rows the same way
   (`tui.Table`): built once from the rows it started with, it showed
   headings alone where the rows were a request's answer
-  (`cmd/sngl/testdata/table_rows_runs.txt`).
+  (the string-cell `ui.table`'s script, removed with it).
 - **android**'s select is a read-only field a tap opens a menu from, an
   override holding whether the menu is open. A user cannot type into it --
   an editable field took any text -- but its box's semantics answer
@@ -1238,15 +1323,21 @@ record's invokers were gathered from its body alone: its slot now hands the
 widget to the Model as `__named_<id>` and its invoker goes through that
 (`ir.TriggeredIDs`).
 
-android pages through the panels: `SnglPager` (`codegen/platform/android/ pager.kt`) is a HorizontalPager under the TabRow, `beyondViewportPageCount`
-one less than the count so no page is disposed, its page a slot taking the
-index -- the first intrinsic slot with parameters, which `slotArgs` now
-binds. `selected` moves it, and a swipe settling on another page hands it to
-`onSelect`; one settling on a disabled page goes on to the next that is not,
-or back. It fills the height under the TabRow with `fillMaxHeight` rather than
-a weight: in a `ui.scroll` the Column has no height to share, a weight there
-measures to nothing, and the Pokédex's detail panels collapsed, where
-`fillMaxHeight` lets the pager take its page's height. The override's `change(k)` there sits under `flexShare`, and an emit
+android draws the strip and pages through the panels in one composable:
+`SnglTabs` (`codegen/platform/android/tabs.kt`) is a TabRow and a
+HorizontalPager sharing one PagerState, so the indicator follows a swipe as it
+goes (it lerps between the tabs by `currentPageOffsetFraction`) instead of
+jumping once `settledPage` reaches `selected`, which is what two states did.
+`beyondViewportPageCount` is one less than the count so no page is disposed,
+its page a slot taking the index -- the first intrinsic slot with parameters,
+which `slotArgs` now binds. `selected` moves it, and a swipe settling on
+another page hands it to `onSelect`; one settling on a disabled page goes on to
+the next that is not, or back. `placement=bottom` puts the strip below,
+indicator along its top. A custom Layout measures the strip and gives the
+pager what height is left rather than a Column weight: in a `ui.scroll` the
+height is unbounded, a weight there measures to nothing, and the Pokédex's
+detail panels collapsed, where the Layout lets the pager take its page's
+height. The override's `change(k)` there sits under `flexShare`, and an emit
 under a context provider was never answered, coming out as an `onChange`
 nothing declared (`substituteEvents`). html's panels are in `sngl-swipe`
 (`codegen/platform/html/swipe.go`), an element the page defines that hears a
@@ -1281,6 +1372,113 @@ gtk4 declare the Model's map of them once that slot's method is walked. And
 `sngl test` lowers each group with that group's tests alone, as it generates
 it: a key stamped for another group's test named a map this group never
 declared. `cmd/sngl/testdata/tabs_runs.txt` runs it on all six.
+
+**The loop over records is keyed by their number.** A record's identity
+(`checker.loopIdentity`) is its `__id`, so the strip's loop is a keyed loop
+and passLoopIdentity has it walk `{id, elem}` pairs, records written in a
+`for` sharing a number told apart by order. A tab under an `if` that came
+first moved every panel to another index, which every target kept its
+panels' state by: the interpreter and the Go targets their copies, android
+its pager's pages. `RecordBranchOf` reads the record through the pair's
+`elem` (`ir.IdentifiedElem`). android keys the pager's pages by the same
+numbers (`SnglTabs`'s `ids`, `t.__id`), since its pages are Compose's -- a
+label would have lost a page's state when its label changed -- and jumps to a
+`selected` that only followed its tab to a new index. A settle the tabs
+moving caused is no swipe: the pager follows the page it showed to its new
+index and settles there, which read as one and handed the old tab back over
+a selection made in the same update, so the collector compares the settled
+page's key with the last and reports only a page that changed. bubbletea's timers,
+armed outside the view, walk the strip's loop again and compute the temps its
+items list reads first (`codegen.LoopTimer.Pre`).
+`cmd/sngl/testdata/tabs_conditional_tab_runs.txt` pins it on all six.
+
+**`ui.list` is a loop in a scroll, and android's loop is a lazy list's
+items.** The component (`lib/ui/layout.sngl`) is SNGL on every target:
+`scroll { vbox { header; for var i, item = items { row(item, i) } else { empty }; footer } }`, generic over the item's type, `row` a
+`list[component(item T, index int) node]` slot. So everything a row is -- its
+state per copy, its effects, its test reach, its identity -- is a view loop's,
+and no target grew a case for it. A magic lowering of `scroll` + `for` into a
+lazy list was rejected as too implicit (#311); the component is the explicit
+form.
+
+- **Identity.** The loop is over a type parameter's values, which the checker
+  cannot key: `loopIdentity` gives it a call of the library's
+  `#[builtin("identity")]` function (`sngl:internal/lists`' `Identity`,
+  `ir.BuiltinIdentity`), and `ir.IdentityCall` answers it where T is bound
+  -- `ir.Identity` is the rule `loopIdentity` holds, at the IR -- the
+  interpreter per mount (`boundCall`), the optimizer where it splices the body
+  (`ir.BoundCall` in `foldExpr`), and `passLoopIdentity` for what is left. A
+  type with no identity answers `ir.IdentifiedByPosition`, and the loop's
+  `Identity` is nil again. A generic body the optimizer did not splice
+  reaches `passLoopIdentity` still naming T, so the pass leaves it and
+  `bindLoopIdentities` runs it on each body the inliners splice or copy at
+  bound types (`splicedBody`, `componentInstance`): a `table[T]` holding a
+  `list[T]` wrote `__identifiedN` over `[]any` before, and html called an
+  `Identity` nothing declares (`testdata/list_identity_generic.sngl`,
+  `cmd/sngl/testdata/table_columns_runs.txt`).
+- **No explicit `key`.** `list` takes no `key func(T) string`: an item's
+  identity is its type's, one rule for a `for` and a `list`, and every target
+  but android renders the `for` whose identity the checker decides. A type
+  another package declares is given a `key()` where the program wants one, a
+  method being declarable on another package's type: Cog Feed's
+  `const func core.QueueEntry.key(this core.QueueEntry) => this.item`, on a
+  `go:` struct.
+- **android** overrides it with `SnglList`
+  (`codegen/platform/android/list.kt`), a LazyColumn, and the override keeps
+  the `for`: `renderLazy` (`compose_ir.go`) writes the intrinsic's children as
+  the LazyListScope's -- a loop over a list as `itemsIndexed`, keyed by the
+  record's `id` `passLoopIdentity` made unique, under the loop's number among
+  the list's; an `if` as the branch's items; anything else as one `item`,
+  none where it renders nothing, since an empty item still takes a gap. Each
+  item is a `SnglListRow`, a column as a vbox's. A row with state is a
+  composable of its own (`__block_stateN`), so what it remembers is disposed
+  with the item: a row's instance lives while the list mounts it. The first
+  version handed `SnglList` the rows as a scoped slot with no loop, and
+  nothing downstream knew the population was repeated: its `var` was hoisted
+  to the screen, one cell for every row, and a test's `c.l.b[1]` had no loop
+  to index. `@reachEnd` is read off `layoutInfo`; a test's reach for the end
+  asks the node to scroll by more than any list is long, which the list
+  answers with `scrollToItem`, since the lazy list adds a distance to an Int
+  of pixels (`cmd/sngl/testdata/list_runs.txt`,
+  `list_lazy_android_runs.txt`, `testdata/component_list.txtar`).
+- **`sngl:ui` writes the builtin `list` as `_list`**, an alias of
+  `sngl:internal/lists`' `List`, since its own `list` shadows the type there
+  (`error_type_args_on_shadowing_decl.sngl`'s rule). A slot's count wrapper is
+  matched by shape and resolved through an alias (`ast.SlotWrapper`,
+  `slotInserts`), so `_list[component …]` counts. A file that dot-imports
+  `sngl:ui` would have lost the builtin too, with no other spelling for it:
+  `lookupTypeName` has a lifted component that is no type give way to the
+  builtin generic of its name where a type is written
+  (`testdata/dot_import_component_no_type.sngl`).
+
+**`ui.table` is a `ui.list` of rows of cells, and a column is a record whose
+content binds the row** (#290). `column[T]` is a data family with scoped
+content, `cell ...component(row T, column int) node`, and the table's body
+inserts `col.cell(item, k)` in each row its list draws; html overrides it with
+a `<table>` in a scroll and every other target renders the body. What it took:
+
+- **A record's content may bind** (`design/families.md`): the content slot
+  the container is given takes the record and then the content's own
+  parameters at the family's arguments (`contentSlot`), `recordContent` binds
+  the insertion's arguments, `DataFamilies` gives the one population the
+  parameters each record's population named (`rebind`), and such content is
+  inserted any number of times (`InsertsOf`).
+- **A member binds its family's parameters from the slot** (`dataMember`):
+  nothing a `column(title=…)` is given names T.
+- **The index is handed, not read**: a record under a `for` among records may
+  not read the loop's variable, so a column written in a loop tells itself
+  by the `column` its cell is handed.
+- The table's `sort` and its write of `selected` are in a population of its
+  list's slots. `emittedHandlerNames` and `rewriteStmtPropMutation` each
+  switched over the statement kinds and descended no population, so both
+  handlers landed on the body's root: they ask `ir.Walk` and `ir.ViewBlocks`.
+- A test firing an event on a library component with a body finds no node on
+  a target that enters it at the node its id names, where the node is two
+  splices down: the id is carried to the body's root for an id a test fires
+  on (`inlineCompState.triggered`).
+
+The string-cell table each target had built natively is gone with
+`tableRow`: win32's `Table` primitive is declared and unused.
 
 **A `#id` on a visual node declares a handle, and `ir.Var.NodeHandle` is what
 says so.** Every target stores one wherever it keeps the tree — a field of the

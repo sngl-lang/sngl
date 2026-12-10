@@ -4,14 +4,14 @@
 # map, and feeds it to esbuild via a data-URL sourceMappingURL so esbuild
 # chains through to a SNGL->bundled output map.
 
-sngl generate --platform=html --opt=maps=true --out=out app.sngl
+sngl generate --language=none --platform=html --opt=maps=true --out=out app.sngl
 exists out/index.html
 
 # Esbuild emits an inline source map for the IIFE.
 grep 'sourceMappingURL=data:application/json' out/index.html
 
 # Sanity: without maps the inline source map is absent.
-sngl generate --platform=html --out=out2 app.sngl
+sngl generate --language=none --platform=html --out=out2 app.sngl
 exists out2/index.html
 ! grep 'sourceMappingURL=data:application/json' out2/index.html
 

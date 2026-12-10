@@ -708,6 +708,25 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				for index, item := range m.todos {
 					_ = index
 					_ = item
+					var __lt0 string
+					_ = __lt0
+					if func() bool {
+						if __v, __ok := m.checked__inst0[fmt.Sprint(index)]; __ok {
+							return __v
+						}
+						return false
+					}() {
+						__lt0 = "[x]"
+					} else {
+						__lt0 = "[ ]"
+					}
+					var __lt1 string
+					_ = __lt1
+					if item.Text == "" {
+						__lt1 = ""
+					} else {
+						__lt1 = (" " + item.Text)
+					}
 					if m.__focusLoop2_cursor == __focusPos2 {
 						__checkbox_checked_wrote0 := !func() bool {
 							if __v, __ok := m.checked__inst0[fmt.Sprint(index)]; __ok {
@@ -827,12 +846,29 @@ func (m Model) View() tea.View {
 			_ = index
 			_ = item
 			var part0_2_0Item string
+			var __lt0 string
+			if func() bool {
+				if __v, __ok := m.checked__inst0[fmt.Sprint(index)]; __ok {
+					return __v
+				}
+				return false
+			}() {
+				__lt0 = "[x]"
+			} else {
+				__lt0 = "[ ]"
+			}
+			var __lt1 string
+			if item.Text == "" {
+				__lt1 = ""
+			} else {
+				__lt1 = (" " + item.Text)
+			}
 			part0_2_0ItemFocused := ((m.__focusID == 2) && (m.__focusLoop2_cursor == __focusPos2)) && m.__focusShown()
 			part0_2_0ItemPrefix := " "
 			if part0_2_0ItemFocused {
 				part0_2_0ItemPrefix = ">"
 			}
-			part0_2_0ItemText := part0_2_0ItemPrefix + " " + fmt.Sprint(item.Text)
+			part0_2_0ItemText := part0_2_0ItemPrefix + " " + fmt.Sprint((__lt0 + __lt1))
 			part0_2_0Item = tui.Within(tui.Focused(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), part0_2_0ItemFocused), part0W, part0_2_0ItemText).Render(part0_2_0ItemText)
 			part0_2_0Item = m.__clicks.Mark(snglStop{slot: 2, pos: __focusPos2, press: true, key: tea.KeyPressMsg{Code: tea.KeySpace}}, part0_2_0Item)
 			__focusPos2++

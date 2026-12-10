@@ -41,6 +41,12 @@ const backHelper = `if (!customElements.get("sngl-back")) customElements.define(
 // it needs the element defined: as a node, or as the tag a render slot's body
 // creates it with -- a window's way back is under an `if`.
 func rendersBack(pkg *ir.Package) bool {
+	return rendersTag(pkg, backTag)
+}
+
+// rendersTag reports whether the page writes the custom element tag anywhere:
+// as a node, or as the tag a render slot's body creates it with.
+func rendersTag(pkg *ir.Package, tag string) bool {
 	found := false
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
@@ -49,7 +55,7 @@ func rendersBack(pkg *ir.Package) bool {
 				found = true
 			}
 		case *ir.Literal:
-			if s, ok := codegen.IRLiteralString(x); ok && s == backTag {
+			if s, ok := codegen.IRLiteralString(x); ok && s == tag {
 				found = true
 			}
 		}

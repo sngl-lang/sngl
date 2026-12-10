@@ -242,22 +242,22 @@ c.main #cgtk4 {
     }
 }
 -- testrun/build/gtk4/c/cgtk4/app.sngl/1 --
-sha256:1742cc75cad4f1faa97bf6b6c6be738f
+sha256:e12afd0e6b756da28cadb7b493f464e3
 {
   "stdout": "cgtk4"
 }
 -- testrun/build/gtk4/c/cgtk4/generic.sngl/1 --
-sha256:1bc2f07c0dadcc210a61456cec467967
+sha256:687bb23cb65c21bacce979baacd5ca91
 {
   "stdout": "cgtk4"
 }
 -- testrun/build/gtk4/c/cgtk4/pages.sngl/1 --
-sha256:106f1861084347356a38461391f4cab8
+sha256:a6d0898dcdd07d0471337ffa7c858e57
 {
   "stdout": "cgtk4"
 }
 -- testrun/build/gtk4/c/cgtk4/shared.sngl/1 --
-sha256:c9f6ccd6af6a9ffe7bcb6f321699493c
+sha256:2c0f92f4a20a8ca193230f835c0ee4c3
 {
   "stdout": "cgtk4"
 }

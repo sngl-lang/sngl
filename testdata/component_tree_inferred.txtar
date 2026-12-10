@@ -591,13 +591,14 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -609,6 +610,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.geometry.Offset
 
 data class Measurement(
@@ -679,30 +681,63 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var on by mutableStateOf(true)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        SnglAssets.init(this.context)
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var on by remember { mutableStateOf(true) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Text(text = "hi", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             Text(text = "x", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-            if (on) {
+            if (state.on) {
                 Text(text = "on", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             }
             Text(text = "g", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             Text(text = "three", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             Canvas(modifier = Modifier.size(10.dp, 10.dp)) {
-                drawCircle(color = androidx.compose.ui.graphics.Color(red = 255, green = 0, blue = 0, alpha = 255), radius = 2.0.toFloat(), center = Offset(5.0.toFloat(), 5.0.toFloat()))
+                scale(scale = minOf(size.width / 10f, size.height / 10f), pivot = Offset.Zero) {
+                    drawCircle(color = androidx.compose.ui.graphics.Color(red = 255, green = 0, blue = 0, alpha = 255), radius = 2.0.toFloat(), center = Offset(5.0.toFloat(), 5.0.toFloat()))
+                }
             }
         }
     }
@@ -724,6 +759,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -774,6 +810,11 @@ object SnglAssets {
         fetched[url]?.let { return Result.success(it) }
         return withContext(Dispatchers.IO) {
             runCatching {
+                if (url.startsWith("file:")) {
+                    val path = java.net.URI(url).path
+                    return@runCatching (BitmapFactory.decodeFile(path)
+                        ?: throw java.io.IOException("cannot read $path as an image")).asImageBitmap()
+                }
                 val conn = URL(url).openConnection() as HttpURLConnection
                 try {
                     conn.connectTimeout = 15_000
@@ -797,17 +838,35 @@ class SnglImageEvents(val load: () -> Unit, val error: (String) -> Unit)
 
 val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 
+// How a picture is scaled into its frame: ui.image's `fit`, by its member's
+// name, as the CSS object-fit it is named after scales it.
+val LocalSnglImageFit = staticCompositionLocalOf { ContentScale.Fit }
+
+fun snglContentScale(fit: String): ContentScale = when (fit) {
+    "cover" -> ContentScale.Crop
+    "fill" -> ContentScale.FillBounds
+    "none" -> ContentScale.None
+    "scaleDown" -> ContentScale.Inside
+    else -> ContentScale.Fit
+}
+
 // SnglImage is an image on this platform: a box holding its source, which
-// reports to it.
+// reports to it. The box hands its own size down as the source's least, so a
+// source fills a box the image's style sizes, as html's `<img>` fills its
+// frame, and keeps its own size where the style sets none.
 @Composable
 fun SnglImage(
     modifier: Modifier = Modifier,
+    fit: String = "contain",
     onLoad: () -> Unit = {},
     onError: (String) -> Unit = {},
     src: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalSnglImageEvents provides SnglImageEvents(onLoad, onError)) {
-        Box(modifier = modifier) { src() }
+    CompositionLocalProvider(
+        LocalSnglImageEvents provides SnglImageEvents(onLoad, onError),
+        LocalSnglImageFit provides snglContentScale(fit),
+    ) {
+        Box(modifier = modifier, propagateMinConstraints = true) { src() }
     }
 }
 
@@ -824,7 +883,7 @@ fun SnglAssetImage(url: String) {
         }
     }
     bmp ?: return
-    Image(bitmap = bmp, contentDescription = null, modifier = Modifier)
+    Image(bitmap = bmp, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 
 // SnglRemoteImage is the picture a URL names, fetched while the program runs:
@@ -854,7 +913,7 @@ fun SnglRemoteImage(url: String) {
         }
     }
     val shown = bmp ?: return
-    Image(bitmap = shown, contentDescription = null, modifier = Modifier)
+    Image(bitmap = shown, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
@@ -944,6 +1003,11 @@ private class FlexibleNode(var horizontal: Boolean) : Modifier.Node(), LayoutMod
             }
             if ((flexed > 0 && !horizontal || across > 0 && horizontal) && !out.hasBoundedHeight) {
                 out = out.copy(maxHeight = maxOf(out.minHeight, measurable.maxIntrinsicHeight(out.maxWidth)))
+            } else if (flexed > 0 && horizontal && out.hasBoundedHeight && out.minHeight < out.maxHeight) {
+                // A stretched share fills the row's height, and a row is as
+                // tall as its content unless it is given a height: bounded
+                // only by what its column has left, it took all of it.
+                out = out.copy(maxHeight = maxOf(out.minHeight, minOf(out.maxHeight, measurable.maxIntrinsicHeight(out.maxWidth))))
             }
         } catch (_: IllegalStateException) {
             return c
@@ -1107,6 +1171,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:93e0c1a878b6a36635bbf2e38f804d23
 -- run/kotlin/android --
-pass sha256:5dfb36d80715c9c60283af745107b2f3
+pass sha256:37f1c3984045e2d418612f5d1cc8402b
 -- run/none/html --
 pass sha256:a6273786f4f14469ef75ec2f9a438a88

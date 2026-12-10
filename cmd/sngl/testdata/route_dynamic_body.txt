@@ -18,7 +18,7 @@
 # fix/html-route-server-action is on it; unskip there.
 skip 'html route mode mis-lowers a server-action handler for a package window'
 
-sngl generate -o out app.sngl
+sngl generate --language go --platform html -o out app.sngl
 
 # The loop is ranged in the handler, not flattened into the page.
 grep 'for _, row := range' out/server.go

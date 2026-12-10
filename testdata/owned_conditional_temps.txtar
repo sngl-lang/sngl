@@ -938,13 +938,14 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -970,47 +971,28 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var opened by remember { mutableStateOf(0) }
-    var closed by remember { mutableStateOf(0) }
-    var on by remember { mutableStateOf(true) }
-    var n by remember { mutableStateOf(3) }
-    var v by remember { mutableStateOf(0) }
-    var problem by remember { mutableStateOf("") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
+class MainScreenState {
+    var opened by mutableStateOf(0)
+    var closed by mutableStateOf(0)
+    var on by mutableStateOf(true)
+    var n by mutableStateOf(3)
+    var v by mutableStateOf(0)
+    var problem by mutableStateOf("")
+    var visible__inst0 by mutableStateOf(true)
     fun close(f: File) {
         closed += 1
     }
-
-
     fun open(fd: Int): File {
         opened += 1
         return File(fd = fd)
     }
-
-
     fun opener(fd: Int): File {
         if ((fd == 0)) {
         	throw SnglRaise(ErrorEvent("empty", ""))
         }
         return open(fd)
     }
-
-
     fun openAll(fd: Int): List<File> = listOf((open(fd)).copy(), (open((fd + 1))).copy())
-
-
-    fun __release_list_file(__v: List<File>) {
-        for (__x in __v.reversed()) {
-        	close(__x)
-        }
-    }
-
-
     fun firstOf(fd: Int): Int {
         var __rel0 = openAll(fd)
         for (f in __rel0) {
@@ -1021,104 +1003,141 @@ fun MainScreen() {
         __release_list_file(__rel0)
         return 0
     }
+    fun __release_list_file(__v: List<File>) {
+        for (__x in __v.reversed()) {
+        	close(__x)
+        }
+    }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
             Button(onClick = {
                 var __arm0: Int
-                if (on) {
-                	var __rel0 = open(1)
+                if (state.on) {
+                	var __rel0 = state.open(1)
                 	__arm0 = (__rel0.fd * 10)
-                	close(__rel0)
+                	state.close(__rel0)
                 } else {
                 	__arm0 = 0
                 }
-                v = __arm0
-            }, modifier = Modifier.testTag("arm").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = v.toString(), modifier = Modifier)
+                state.v = __arm0
+            }, modifier = Modifier.testTag("arm").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = state.v.toString(), modifier = Modifier)
             }
             Button(onClick = {
                 var __arm1: Int
-                when (n) {
+                when (state.n) {
                 	3 -> {
-                		var __rel1 = open(n)
+                		var __rel1 = state.open(state.n)
                 		__arm1 = (__rel1.fd * 10)
-                		close(__rel1)
+                		state.close(__rel1)
                 	}
                 	else -> {
                 		__arm1 = 0
                 	}
                 }
-                v = __arm1
-            }, modifier = Modifier.testTag("match").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = v.toString(), modifier = Modifier)
+                state.v = __arm1
+            }, modifier = Modifier.testTag("match").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = state.v.toString(), modifier = Modifier)
             }
             Button(onClick = {
-                var __arm2 = on
+                var __arm2 = state.on
                 if (__arm2) {
-                	var __rel2 = open(4)
+                	var __rel2 = state.open(4)
                 	__arm2 = ((__rel2.fd * 10) == 40)
-                	close(__rel2)
+                	state.close(__rel2)
                 }
-                on = __arm2
-            }, modifier = Modifier.testTag("and").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = v.toString(), modifier = Modifier)
+                state.on = __arm2
+            }, modifier = Modifier.testTag("and").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = state.v.toString(), modifier = Modifier)
             }
             Button(onClick = {
-                var __arm3 = on
+                var __arm3 = state.on
                 if (!__arm3) {
-                	var __rel3 = open(6)
+                	var __rel3 = state.open(6)
                 	__arm3 = ((__rel3.fd * 10) == 60)
-                	close(__rel3)
+                	state.close(__rel3)
                 }
-                on = __arm3
-            }, modifier = Modifier.testTag("or").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = v.toString(), modifier = Modifier)
+                state.on = __arm3
+            }, modifier = Modifier.testTag("or").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = state.v.toString(), modifier = Modifier)
             }
             Button(onClick = {
                 while ((fn@{  ->
-    var __rel4 = open(n)
+    var __rel4 = state.open(state.n)
     var __ret5 = ((__rel4.fd * 10) > 0)
-    close(__rel4)
+    state.close(__rel4)
     return@fn __ret5
 })()) {
-                	n -= 1
+                	state.n -= 1
                 }
-            }, modifier = Modifier.testTag("head").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = v.toString(), modifier = Modifier)
+            }, modifier = Modifier.testTag("head").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = state.v.toString(), modifier = Modifier)
             }
             Button(onClick = {
-                v = firstOf(12)
-            }, modifier = Modifier.testTag("walk").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = v.toString(), modifier = Modifier)
+                state.v = state.firstOf(12)
+            }, modifier = Modifier.testTag("walk").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = state.v.toString(), modifier = Modifier)
             }
             Button(onClick = {
                 try {
-                	var __rel6 = open(9)
+                	var __rel6 = state.open(9)
                 	var __rel7: File
                 	try {
-                		__rel7 = opener(0)
+                		__rel7 = state.opener(0)
                 	} catch (__e: SnglRaise) {
                 		val __relErr = __e.event
-                		close(__rel6)
+                		state.close(__rel6)
                 		throw SnglRaise(ErrorEvent(__relErr.message, __relErr.kind))
                 	}
-                	v = ((__rel6.fd * 10) + (__rel7.fd * 10))
-                	close(__rel7)
-                	close(__rel6)
+                	state.v = ((__rel6.fd * 10) + (__rel7.fd * 10))
+                	state.close(__rel7)
+                	state.close(__rel6)
                 } catch (__e: SnglRaise) {
                 	val e = __e.event
-                	problem = e.message
+                	state.problem = e.message
                 }
-            }, modifier = Modifier.testTag("later").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
-                Text(text = problem, modifier = Modifier)
+            }, modifier = Modifier.testTag("later").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = state.problem, modifier = Modifier)
             }
         }
     }
@@ -1126,4 +1145,4 @@ fun MainScreen() {
 -- run/go/bubbletea --
 pass sha256:d0054d39ae3f9a3ac50aed5d6057ea83
 -- run/kotlin/android --
-pass sha256:061d0d3cf5669b726fcd74fdc3e4da73
+pass sha256:fafa46ed06380c1b81603bc8843dba5b

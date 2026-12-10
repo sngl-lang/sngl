@@ -50,6 +50,11 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, @
 component platform(
     // Go package name for the generated files.
     const package       string,
+    // Where `sngl generate` writes this target's files, under its --out
+    // directory; an absolute path is used as is. Unset writes them to --out
+    // itself. `sngl run` and `sngl build` build in a directory of their own
+    // and ignore it.
+    const out           string,
     // Emit a standalone main() or a library-style module.
     const main          bool,
     // Emit companion test files (default: true; set "false" to skip).
@@ -267,6 +272,8 @@ component Overlay(
 //
 // `@key` is each key Update is sent but ctrl+c, before any case or widget
 // sees it; a handler that calls `stop` leaves the key to none of them.
+//
+// A screen holding a `SearchLine` searches: see there.
 #[intrinsic("bubbletea:Screen")]
 component Screen(
     visible   bool = true,
@@ -278,17 +285,54 @@ component Screen(
     content   ...component ui.node,
 ) ui.surface
 
+// A searchable window's search line, among its Screen's content, where it
+// draws nothing itself: the Screen opens the line over its content on `/`,
+// pressed where focus is on no field that takes typing, which
+// `@searchOpen(true)` reports. While `searching` holds the line is focused
+// and takes every key the window's `@key` leaves: what it types is reported
+// by `@searchInput`, Enter is `@search` with what the line holds, and esc
+// closes it, `@searchOpen(false)`, before it would go back. `query` is what
+// the line holds and `hint` its placeholder.
+#[intrinsic("bubbletea:SearchLine")]
+component SearchLine(
+    searching bool,
+    query     string,
+    hint      string,
+    @searchOpen(open bool),
+    @searchInput(text string),
+    @search(text string),
+) ui.node
+
 // The window's `@error` is the outermost boundary of what it renders, and
-// catches whether or not the call site handles one.
-const component ui.window[platform](title, visible, canGoBack, @error, @closed, @back, @key, content) {
+// catches whether or not the call site handles one. A test's search is what
+// the search line does: opened, given the text and submitted; its keys are
+// how a test reaches the line itself. Its search state is named only under
+// `if searchable`, so a window that is not keeps no cell for it.
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, actions) {
     Screen(visible=visible, title=title, canGoBack=canGoBack, @back { back() }, @key(e, stop) { key(e, stop) }, @closed {
         visible = false
         closed()
     }) {
+        if searchable {
+            SearchLine(searching=searching, query=query, hint=searchHint, @searchOpen(open) { searching = open }, @searchInput(text) { query = text }, @search(text) { search(text) })
+        }
+        if actions.length() > 0 {
+            ui.hbox(style={gap=4px, justifyContent=end}) {
+                for var a = actions {
+                    ui.iconButton(icon=a.icon, label=a.label, disabled=a.disabled, @click { a.click() })
+                }
+            }
+        }
         boundary(@error(e) { error(e) }) {
             content
         }
     }
+}
+
+func ui.window.search[platform](text) {
+    searching = true
+    query = text
+    search(text)
 }
 
 // --- Core Layout ---
@@ -365,6 +409,42 @@ const component ui.button[platform](text, focusable, style) {
         fit = fitOf(style.whiteSpace, style.display),
         grow = growOf(style.flex, style.display),
     ) {}
+}
+
+// An icon button is a button whose text is the icon's glyph, two cells of
+// characters every terminal font carries (code page 437's), so it is as wide
+// whichever icon it shows. A `filled` one is drawn in reverse video and a
+// disabled one faint, out of the focus order. A terminal has nothing to
+// announce `label` with.
+const component ui.iconButton[platform](icon, variant, disabled, focusable, style) {
+    Styled(
+        content = _iconGlyph(icon),
+        focus = Focus{enabled=!disabled && style.display != ui.Display.none, tab=focusable},
+        events = [Event{on="click", key="enter"}],
+        look = buttonLook(lookOf(style)).reverse(variant == ui.IconButtonVariant.filled).faint(disabled),
+        fit = fitOf(style.whiteSpace, style.display),
+        grow = growOf(style.flex, style.display),
+    ) {}
+}
+
+// The two cells an icon is drawn as.
+const func _iconGlyph(icon ui.Icon) string {
+    return match icon {
+        play => " ►"
+        pause => " ║"
+        stop => " ■"
+        skipPrevious => "|◄"
+        skipNext => "►|"
+        seekBack => "◄◄"
+        seekForward => "►►"
+        star => " *"
+        starOutline => " ·"
+        mail => " ●"
+        mailOpen => " ○"
+        edit => " ≡"
+        doneAll => " √"
+        openInBrowser => " →"
+    }
 }
 
 // A tab is a focusable label in tui.TabLook's box, which enter presses, and the
@@ -455,7 +535,7 @@ const component ui.input[platform](placeholder, focusable, style) {
 
 const component ui.checkbox[platform](label, checked, focusable, style, @change) {
     Styled(
-        content = label,
+        content = (checked ? "[x]" : "[ ]") + (label == "" ? "" : " " + label),
         focus = Focus{enabled=style.display != ui.Display.none, tab=focusable},
         events = [Event{on="change", key="space"}],
         look = lookOf(style),
@@ -525,6 +605,56 @@ const component ui.toggle[platform](label, checked, focusable, style, @change) {
             change(checked)
         },
     ) {}
+}
+
+// A slider is a bar of cells with a thumb where `value` falls between `min`
+// and `max`, which Right and Left move a step along -- a twentieth of the
+// range where `step` is zero. A key has no drag, so each press is a commit
+// of the value it moves to; `value` is the program's, so the thumb moves
+// once the program writes back what was chosen. Each handler holds the value
+// before it hands it on: handed on as the expression, it is spliced into the
+// call site's handler and computed again after that handler writes what
+// `value` reads.
+const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, @change) {
+    Styled(
+        content = (label != "" ? label + " " : "") + _sliderBar(value, min, max, 20),
+        focus = Focus{enabled=!disabled && style.display != ui.Display.none, tab=focusable},
+        events = [Event{on="change", key="right"}, Event{on="click", key="left"}],
+        look = lookOf(style),
+        fit = fitOf(style.whiteSpace, style.display),
+        grow = growOf(style.flex, style.display),
+        @change {
+            var v = _sliderStep(value, min, max, step, 1.0)
+            change(v)
+        },
+        @click {
+            var v = _sliderStep(value, min, max, step, -1.0)
+            change(v)
+        },
+    ) {}
+}
+
+// A test's commit is the value it hands, which no key press reaches.
+func ui.slider.change[platform](value) {
+    change(value)
+}
+
+// `cells` cells of track with the thumb in the one `value` falls in.
+const func _sliderBar(value float, min float, max float, cells int) string {
+    var at = max > min ? int(float.clamp((value - min) / (max - min), 0.0, 1.0) * float(cells - 1) + 0.5) : 0
+    var bar = ""
+    var i = 0
+    for i < cells {
+        bar = bar + (i < at ? "━" : i == at ? "●" : "─")
+        i += 1
+    }
+    return bar
+}
+
+// `value` moved `dir` steps along, kept within `min` and `max`.
+const func _sliderStep(value float, min float, max float, step float, dir float) float {
+    var by = step > 0.0 ? step : (max - min) / 20.0
+    return float.clamp(value + dir * by, min, float.max(min, max))
 }
 
 // A select is tui.Select: a button showing the choice, which Enter or a click
@@ -750,27 +880,6 @@ const component ui.splitview[platform](style, panes) {
     }
 }
 
-// The headings and rows are handed to the table on each view and update, as a
-// select's choices are: rows a request answers arrive after it is built.
-const component ui.table[platform](style, columns, rows) {
-    Widget(
-        model = Model{
-            type = "tui.Table",
-            new = "tui.NewTable(10)",
-            view = ".View($\{columns\}, $\{rows\})",
-            update = ".Update(msg, $\{columns\}, $\{rows\})",
-            resize = ".SetWidth($\{w\})",
-        },
-        focus = Focus{enabled=style.display != ui.Display.none},
-        binds = [Bind{prop="selected", get=".Cursor()"}],
-        columns = columns,
-        rows = rows.map(func(r) => r.cells),
-        look = lookOf(style),
-        fit = fitOf(style.whiteSpace, style.display),
-        grow = growOf(style.flex, style.display),
-    ) {}
-}
-
 // A tree's labels in traversal order, each node's below it. bubbles' list
 // reports its selection as the item's text, which is what `selected` holds, so
 // a label is not indented: the depth would be read back as part of it.
@@ -816,7 +925,7 @@ const component ui.menu[platform](style, open, items) {
                 resize = ".SetSize($\{w\}, $\{h\})",
             },
             focus = Focus{enabled=style.display != ui.Display.none},
-            items = items.map(func(it) => it.label),
+            items = ui.menuEntries(items).map(func(it) => it.label),
             look = lookOf(style),
             fit = fitOf(style.whiteSpace, style.display),
             grow = growOf(style.flex, style.display),
@@ -1040,6 +1149,9 @@ const func Look.italic(on bool) Look
 
 #[go.native(_lipgloss, "lipgloss.Style.Faint", method)]
 const func Look.faint(on bool) Look
+
+#[go.native(_lipgloss, "lipgloss.Style.Reverse", method)]
+const func Look.reverse(on bool) Look
 
 #[go.native(_lipgloss, "lipgloss.Style.AlignHorizontal", method)]
 const func Look.alignHorizontal(p Position) Look

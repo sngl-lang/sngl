@@ -56,7 +56,7 @@ func testEmpty(t Test, x empty) {
     t.assert(x.c.dflt != null)
 }
 -- testrun/android/kotlin/app.sngl/empty/1 --
-sha256:31ad643cb19ca60dbea85c2756ffa579
+sha256:25a534c964d2add1c3e6efeb67f628d8
 {
   "results": [
     {
@@ -66,7 +66,7 @@ sha256:31ad643cb19ca60dbea85c2756ffa579
   ]
 }
 -- testrun/android/kotlin/app.sngl/filled/1 --
-sha256:0c79ba34997167526d6191e6896661c2
+sha256:2b97ab49d91031ad1d28925ebbc59896
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:0c79ba34997167526d6191e6896661c2
   ]
 }
 -- testrun/bubbletea/go/app.sngl/empty/1 --
-sha256:92b2887aa75b6d5e9995f73da1ad271a
+sha256:b548b31333d2bcdfd9a68fe99a583445
 {
   "results": [
     {
@@ -116,7 +116,7 @@ sha256:37c30eb0dc19cb068e0947e644cca583
   ]
 }
 -- testrun/gtk4/go/app.sngl/empty/1 --
-sha256:244fac6823e8cca0bf8de03e5fd91225
+sha256:2f31588f8fd9af50cd8fb02b26bbc973
 {
   "results": [
     {
@@ -126,7 +126,7 @@ sha256:244fac6823e8cca0bf8de03e5fd91225
   ]
 }
 -- testrun/gtk4/go/app.sngl/filled/1 --
-sha256:4e23f65ea7ea890c0d35fe45265809a0
+sha256:42928e62262e36467960b6b6f3af36e7
 {
   "results": [
     {

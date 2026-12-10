@@ -9,10 +9,10 @@
 # turns into the page's record. A page handed in as a value names a page the
 # lowering cannot see from the call.
 
-! sngl generate --platform gtk4 -o out loop.sngl
+! sngl generate --platform gtk4 --language go -o out loop.sngl
 stderr 'loop.sngl:7:16: a nav.stack under a `for` would be one stack for every copy; write it in a component the loop renders'
 
-! sngl generate --platform gtk4 -o out value.sngl
+! sngl generate --platform gtk4 --language go -o out value.sngl
 stderr 'value.sngl:9:25: pages.go names its page through a value; name the page''s own #id'
 
 -- loop.sngl --

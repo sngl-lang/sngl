@@ -50,7 +50,7 @@ ui.app {
     holder
 }
 -- testrun/android/kotlin/app.sngl/holder/1 --
-sha256:110e07bb6d62d6cfbea1c9b7da4507d9
+sha256:ef0738fe8397109df9d59f939ec76f33
 {
   "results": [
     {
@@ -80,7 +80,7 @@ sha256:ce9916b566352273af210addfb7777f0
   ]
 }
 -- testrun/gtk4/go/app.sngl/holder/1 --
-sha256:71acb559b677ea5337d52ef1d3f96f18
+sha256:a3b95a35fb9f68b8895abf280efc2a2d
 {
   "results": [
     {

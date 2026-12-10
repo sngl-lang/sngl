@@ -115,7 +115,7 @@ ui.app {
     centered
 }
 -- testrun/gtk4/go/app.sngl/centered/1 --
-sha256:a42368e12ed100645b0d84e6833029d0
+sha256:c7af33f41b5e903b084cd93985a8d471
 {
   "results": [
     {
@@ -128,7 +128,7 @@ sha256:a42368e12ed100645b0d84e6833029d0
   }
 }
 -- testrun/gtk4/go/app.sngl/long/1 --
-sha256:7757863ae07ef99ae674a1d44dbb67cb
+sha256:3457810345feaf61b2a2daaad0c157fe
 {
   "results": [
     {
@@ -141,7 +141,7 @@ sha256:7757863ae07ef99ae674a1d44dbb67cb
   }
 }
 -- testrun/gtk4/go/app.sngl/stretched/1 --
-sha256:bef2a0e5fe70dd223091e4fece903f11
+sha256:6c416d8f64c191e63771eb4c6844bd6e
 {
   "results": [
     {
@@ -154,7 +154,7 @@ sha256:bef2a0e5fe70dd223091e4fece903f11
   }
 }
 -- testrun/gtk4/go/app.sngl/textCentered/1 --
-sha256:c14c8c54a64c3d7d43434ea6be80d39e
+sha256:e268e79aa9b24068f3d50053923ed4e4
 {
   "results": [
     {
@@ -167,7 +167,7 @@ sha256:c14c8c54a64c3d7d43434ea6be80d39e
   }
 }
 -- testrun/gtk4/go/app.sngl/wrapped/1 --
-sha256:a3f78e2fc309578275862356d6387b55
+sha256:8ecf6544d0ce31ad1453c2781fa13abe
 {
   "results": [
     {
@@ -180,7 +180,7 @@ sha256:a3f78e2fc309578275862356d6387b55
   }
 }
 -- testrun/gtk4/go/cgo.sngl/centered/1 --
-sha256:0ff35fb76d5bc0dd00eb855485db2c54
+sha256:7d556f9e3c8a643e0ac754decf680851
 {
   "results": [
     {
@@ -193,7 +193,7 @@ sha256:0ff35fb76d5bc0dd00eb855485db2c54
   }
 }
 -- testrun/gtk4/go/cgo.sngl/plain/1 --
-sha256:aed98216051065d2a37ecae04be275e3
+sha256:c35008d12b138f7522d3168e11a4d4e7
 {
   "results": [
     {

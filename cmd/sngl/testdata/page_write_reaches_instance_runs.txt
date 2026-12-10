@@ -317,7 +317,7 @@ ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:ba14adede803a7e14451ac1666469eff
+sha256:24c19f760e30a8f17b3867ebf48ffffb
 {
   "results": [
     {
@@ -334,7 +334,7 @@ sha256:ba14adede803a7e14451ac1666469eff
   }
 }
 -- testrun/android/kotlin/rec.sngl/main/1 --
-sha256:4a46cb1d4880d180f1a9906d0366b43e
+sha256:6dbca2358034bbccd748a85f58fc279d
 {
   "results": [
     {
@@ -347,7 +347,7 @@ sha256:4a46cb1d4880d180f1a9906d0366b43e
   }
 }
 -- testrun/android/kotlin/rec_marked.sngl/main/1 --
-sha256:1540062c9379e62b67fce98561e3167e
+sha256:1f6dc8c05c839a74c3bb971429d6c051
 {
   "results": [
     {
@@ -360,7 +360,7 @@ sha256:1540062c9379e62b67fce98561e3167e
   }
 }
 -- testrun/android/kotlin/shown.sngl/main/1 --
-sha256:71f685137821b0f7557006614a52020b
+sha256:3ce9480ab357d31e419fb57a455b34bb
 {
   "results": [
     {
@@ -485,7 +485,7 @@ sha256:a2865c112c76e129032054fc380728d7
   }
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:a7dad9e0d445546413b93f0f733821ee
+sha256:d42116ca90ac7ae244c7f08dc8910f12
 {
   "results": [
     {
@@ -502,7 +502,7 @@ sha256:a7dad9e0d445546413b93f0f733821ee
   }
 }
 -- testrun/gtk4/go/rec.sngl/main/1 --
-sha256:f8b82628ca1b9fc4a0211a7a3250a586
+sha256:ea7ae8d2ee1d4b7ac31806ec0238456f
 {
   "results": [
     {
@@ -515,7 +515,7 @@ sha256:f8b82628ca1b9fc4a0211a7a3250a586
   }
 }
 -- testrun/gtk4/go/rec_marked.sngl/main/1 --
-sha256:07585e3bd8ffd59a45136ce988dae0d0
+sha256:9cd2ec6acaa39c9db852cae569f52413
 {
   "results": [
     {
@@ -528,7 +528,7 @@ sha256:07585e3bd8ffd59a45136ce988dae0d0
   }
 }
 -- testrun/gtk4/go/shown.sngl/main/1 --
-sha256:b11c1ec745773154fedce384e72e5a45
+sha256:5fc9f58bccd0adc5bbe9e724d72067b3
 {
   "results": [
     {

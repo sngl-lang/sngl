@@ -15,7 +15,7 @@
 # and never reach the pass, which is the second half of the claim: a bounded
 # recursion still compiles.
 
-! sngl generate --platform html --out out .
+! sngl generate --language none --platform html --out out .
 stderr 'nest draws itself'
 stderr 'no depth to stop at'
 

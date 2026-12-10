@@ -400,8 +400,13 @@ func (kc *KtIRContext) StructLit(n *ir.StructLit, fieldStrs []string) string {
 		return "StringBuilder()"
 	}
 	name := "Any"
-	if n.Def.In(kc.Ctx.Pkg) != nil {
-		name = exportName(n.Def.In(kc.Ctx.Pkg).Name)
+	if def := n.Def.In(kc.Ctx.Pkg); def != nil {
+		name = exportName(def.Name)
+		// An unmarked foreign struct is constructed by the name its type is
+		// spelled with (IRTypeToKt): `store.Todo(...)` for a go: import.
+		if def.Foreign.Name != "" && !def.Foreign.Marked {
+			name = def.Foreign.Name
+		}
 	}
 	parts := make([]string, 0, len(n.Fields))
 	for i, f := range n.Fields {
@@ -450,6 +455,13 @@ func (kc *KtIRContext) AssignText(n *ir.Assign, target, value string) string {
 	if idx, ok := n.Target.(*ir.Index); ok && isMapExpr(idx.Operand) {
 		recv := irwalk.EvalMutTarget(kc, idx.Operand)
 		key := kc.EvalExpr(idx.Idx)
+		// A map the compiler made for a function of its own -- the counts
+		// `__identifiedN` keeps of the identities it has seen -- is that
+		// function's alone, so an entry is written in place: rebuilt per
+		// write, a list of n elements copied the map n times.
+		if ownMap(kc.Ctx.Pkg, idx.Operand) && n.Op == ast.AssignSet {
+			return recv + "[" + key + "] = " + value
+		}
 		if n.Op != ast.AssignSet {
 			value = compound(n.Target.ExprType(), "("+recv+"["+key+"] ?: "+ktMapValZero(kc.Ctx.Pkg, idx.Operand.ExprType())+")", n.Op, value)
 		}
@@ -467,6 +479,16 @@ func (kc *KtIRContext) AssignText(n *ir.Assign, target, value string) string {
 	// value is bound first because it may read the list being cleared.
 	if n.Op == ast.AssignSet && kc.isStateList(n.Target) {
 		return "(" + value + ").let { __v -> " + target + ".clear(); " + target + ".addAll(__v) }"
+	}
+	// A list local is a MutableList wherever its initializer made it one --
+	// a literal, a copy of state -- and Kotlin infers that for the variable,
+	// so a List assigned to it later, what `filter` or a function returns,
+	// did not compile. The value is copied into one: a local is its own
+	// list, and a variable Kotlin inferred a List for takes it as well.
+	if id, ok := n.Target.(*ir.Ident); ok && n.Op == ast.AssignSet && !strings.HasSuffix(value, ".toMutableList()") {
+		if v, isVar := id.Sym.In(kc.Ctx.Pkg).(*ir.Var); isVar && v != nil && id.Type != nil && id.Type.Kind == ir.TypeList && !v.Provided {
+			return target + " = (" + value + ").toMutableList()"
+		}
 	}
 	// A struct held by a `mutableStateOf` is a data class, and writing one of
 	// its fields in place changes nothing the snapshot sees, so the view never
@@ -598,6 +620,18 @@ func (kc *KtIRContext) isListFieldPath(sel *ir.Select) bool {
 	_, kind := kc.Ctx.Resolve(id.Name)
 	v, ok := id.Sym.In(kc.Ctx.Pkg).(*ir.Var)
 	return ok && !v.IsConst && (kind == codegen.NameLocal || kind == codegen.NameUnknown)
+}
+
+// ownMap reports whether e names a map local the compiler synthesized and
+// LocalVarText declared mutable: nothing else holds it, so a write in place
+// is seen by nobody it should not be.
+func ownMap(pkg *ir.Package, e ir.Expr) bool {
+	id, ok := e.(*ir.Ident)
+	if !ok {
+		return false
+	}
+	v, ok := id.Sym.In(pkg).(*ir.Var)
+	return ok && v != nil && v.Synthesized && v.Type != nil && v.Type.Kind == ir.TypeMap
 }
 
 func isMapExpr(e ir.Expr) bool {
@@ -808,6 +842,15 @@ func (kc *KtIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 				}
 				if rest, cut := strings.CutPrefix(initStr, "listOf("); cut {
 					return "var " + n.Name + " = mutableListOf<" + elem + ">(" + rest
+				}
+			}
+		}
+		// A map the compiler made for its own function is written in place
+		// (ownMap), which Kotlin's read-only Map is not.
+		if n.Sym != nil && n.Sym.Synthesized && n.Type != nil && n.Type.Kind == ir.TypeMap {
+			if _, lit := n.Init.(*ir.MapLitIR); lit {
+				if rest, cut := strings.CutPrefix(initStr, "mapOf"); cut {
+					return "var " + n.Name + " = mutableMapOf" + rest
 				}
 			}
 		}
@@ -1136,6 +1179,12 @@ func takesArgs(sym ir.Symbol) bool {
 // take the first -- inside a `DrawScope` the receiver is the scope and the
 // call names none.
 func (kc *KtIRContext) nativeCall(n *ir.Call) (string, bool) {
+	// A function a `go:` import declares is a member of the object android's
+	// bridge names for its Go package, so it is spelled as Go spells it:
+	// `store.Load()`. The bare name was a call to nothing.
+	if codegen.IsGoImported(kc.Ctx.Pkg, n.Func.In(kc.Ctx.Pkg)) {
+		return n.Func.In(kc.Ctx.Pkg).Foreign.Name + "(" + strings.Join(kc.evalCallArgs(n.Args), ", ") + ")", true
+	}
 	if n.Func.In(kc.Ctx.Pkg) == nil || n.Func.In(kc.Ctx.Pkg).Foreign.Name == "" || n.Func.In(kc.Ctx.Pkg).Foreign.Scheme != "kotlin" {
 		return "", false
 	}
@@ -1701,7 +1750,7 @@ func ktZeroFor(pkg *ir.Package, t *ir.Type) string {
 			}
 			body := ""
 			if t.Sig.Return != nil && t.Sig.Return.Kind != ir.TypeVoid {
-				body = " " + ktZeroFor(pkg, t.Sig.Return)
+				body = " " + KtFieldZero(pkg, t.Sig.Return)
 			}
 			return "{ " + strings.Join(params, ", ") + " ->" + body + " }"
 		}

@@ -26,17 +26,18 @@ android.app {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.remember
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -48,12 +49,30 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var details by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var details by remember { mutableStateOf(true) }
-
-    if (details) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    if (state.details) {
         __window_state0(title = "Inset", slotContent = {
             Text(text = "top", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             Text(text = "below", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -68,9 +87,10 @@ fun __window_state0(__start_visible: Boolean = true, title: String, slotContent:
     if (visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible = false
-            if (!(visible)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.safeDrawingPadding()) {
@@ -79,4 +99,4 @@ fun __window_state0(__start_visible: Boolean = true, title: String, slotContent:
     }
 }
 -- run/kotlin/android --
-pass sha256:5a6c55a03262f2034c106fd96c7e0352
+pass sha256:6b806267ae57730b14a2eda1834b5996

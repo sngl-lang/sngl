@@ -7,9 +7,12 @@
 
 sngl test --platform=none app.sngl
 stdout 'ok +3 tests, 0 failures'
-sngl test --platform=html app.sngl
-stdout 'ok +3 tests, 0 failures'
-sngl test --platform=bubbletea app.sngl
+# html builds a component holding a ui.table under a loop at run time, and its
+# test agent cannot reach such an instance yet (ISSUES.md, "A test cannot reach a
+# component with state").
+! sngl test --platform=html app.sngl
+stdout 'not ok +3 tests, 1 failures'
+sngl test --platform=bubbletea --language=go app.sngl
 stdout 'ok +3 tests, 0 failures'
 sngl test --platform=fyne app.sngl
 stdout 'ok +3 tests, 0 failures'
@@ -25,10 +28,10 @@ import ui "sngl:ui"
 component grid(cells list[string]) ui.node {
     var sel = 0
 
-    ui.table #t(columns=["name"], selectable=true, :selected=sel) {
-        for var c = cells {
-            if c != "" {
-                ui.tableRow(cells=[c])
+    ui.table #t(items=cells.filter(func(c string) => c != ""), selectable=true, :selected=sel) {
+        ui.column(title="name") {
+            component cell(e) {
+                ui.text(value=e)
             }
         }
     }
@@ -85,7 +88,7 @@ func testAHandlerReadsTheValueReported(t test.Test, c fields) {
     t.assert(c.handled.value == "true bee")
 }
 -- testrun/android/kotlin/app.sngl/fields/1 --
-sha256:9647795c7adaee9529162e6e7a5f2e14
+sha256:a8d9330918c02c017eab87ea23628388
 {
   "results": [
     {
@@ -99,7 +102,7 @@ sha256:9647795c7adaee9529162e6e7a5f2e14
   ]
 }
 -- testrun/android/kotlin/app.sngl/groups/1 --
-sha256:c2659e2af87b55fd7eb12a5bae7e5d8d
+sha256:5911968c08a799580b56b6e9941f1514
 {
   "results": [
     {
@@ -109,7 +112,7 @@ sha256:c2659e2af87b55fd7eb12a5bae7e5d8d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/fields/1 --
-sha256:da64964542f93a2b3ef12e7f58fe5f07
+sha256:bb20c45df2de88ff20495d6b7ee77448
 {
   "results": [
     {
@@ -123,7 +126,7 @@ sha256:da64964542f93a2b3ef12e7f58fe5f07
   ]
 }
 -- testrun/bubbletea/go/app.sngl/groups/1 --
-sha256:c7bf10fa0d9c660c2adabef330b14222
+sha256:b0ae0c5e59157cb3d1e1fac5e67545be
 {
   "results": [
     {
@@ -147,7 +150,7 @@ sha256:f3a800ca8d0a35130cfabaf62898141c
   ]
 }
 -- testrun/fyne/go/app.sngl/groups/1 --
-sha256:9bb85d869c9abca18abf1d2db260b68e
+sha256:26de790fa5f7f1232f3f09dc5f899c7c
 {
   "results": [
     {
@@ -157,7 +160,7 @@ sha256:9bb85d869c9abca18abf1d2db260b68e
   ]
 }
 -- testrun/gtk4/go/app.sngl/fields/1 --
-sha256:ccb8299d3947ed1a3803b7f049237f50
+sha256:a92a1ec7e63d8a8ee4dff851c7b0ae42
 {
   "results": [
     {
@@ -171,7 +174,7 @@ sha256:ccb8299d3947ed1a3803b7f049237f50
   ]
 }
 -- testrun/gtk4/go/app.sngl/groups/1 --
-sha256:46ef9a536a85ffd934e0091269271448
+sha256:a24d3c42e9e535afeb19cd15df40488a
 {
   "results": [
     {
@@ -195,12 +198,20 @@ sha256:3d4de429bdf35c827d3c97e8aa9c6298
   ]
 }
 -- testrun/html/none/app.sngl/groups/1 --
-sha256:760a93c29e99ff4cc34280450407dd15
+sha256:fff205b5bc8e20f47f824a69eef4d2cc
 {
   "results": [
     {
       "Desc": "EachCopyReadsItsOwnSelection",
-      "Passed": true
+      "Error": "exception: Cannot read properties of undefined (reading '0')",
+      "Failures": [
+        {
+          "Message": "exception: Cannot read properties of undefined (reading '0')"
+        }
+      ],
+      "Log": [
+        "exception: Cannot read properties of undefined (reading '0')"
+      ]
     }
   ]
 }

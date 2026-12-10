@@ -15,7 +15,7 @@ import javax.crypto.spec.GCMParameterSpec
 // key held in the AndroidKeyStore, its ciphertext kept in a SharedPreferences
 // file named for the app ("sngl.secret.<service>"), keyed by slot. Nothing
 // readable sits in plaintext, and the key never leaves the Keystore.
-// MainActivity hands it the context the Keystore needs. A test build keeps
+// SnglProcess hands it the context the Keystore needs. A test build keeps
 // secrets in memory instead (store._ephemeral folds true), so it never reaches
 // this.
 object SnglSecret {

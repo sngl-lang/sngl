@@ -10,11 +10,13 @@ is a named `text =` argument and not a positional one, and an unwired button
 still gets a lambda because Compose's onClick is not optional. badge wraps its
 `value` in Badge, and the style reaches Badge's modifier. link is a Text
 carrying the theme's primary color, which Style has no field for and the
-override therefore spells in Kotlin via `args`.
+override therefore spells in Kotlin via `args`. chip is SnglChip, shipped
+beside MainScreen.kt: Material's InputChip where removable, and a FilterChip
+otherwise.
 
 The rest state what android does today rather than what it might: image is a
 Box holding its source, a picture this program names by URL, which draws
-nothing since no loader ships with the app; chip renders its label as bare text,
+nothing since no loader ships with the app;
 toolbar/popover/drawer/tooltip/splitview are a Column over their children, and
 menubar and avatar have neither children nor a text prop the override could
 show, so both are an empty Text.
@@ -60,13 +62,14 @@ app {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -83,12 +86,10 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
@@ -100,7 +101,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 
 data class Measurement(
     val px: Double = 0.0,
@@ -297,41 +297,70 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
+class MainScreenState {
+    var n__inst0 by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        SnglAssets.init(this.context)
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var n__inst0 by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Button(onClick = {
-                n__inst0 += 1
-            }, modifier = flexed(styleModifier(Style(padding = Measurement(px = 4.0)), false), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                state.n__inst0 += 1
+            }, modifier = flexed(styleModifier(Style(padding = Measurement(px = 4.0)), false), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "bump", modifier = Modifier)
             }
-            Button(onClick = {}, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+            Button(onClick = {}, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "quiet", modifier = Modifier)
             }
             Badge(modifier = flexed(styleModifier(Style(padding = Measurement(px = 6.0)), false), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), containerColor = BadgeDefaults.containerColor, contentColor = contentColorFor(BadgeDefaults.containerColor)) {
                 Text(text = "7", modifier = Modifier)
             }
-            Text(text = "Home", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default), color = MaterialTheme.colorScheme.primary)
-            SnglImage(modifier = Modifier, onLoad = {}, onError = {}) {
+            SnglLink(text = "Home", href = "/", enabled = true, style = LocalTextStyle.current.merge(TextStyle.Default), color = MaterialTheme.colorScheme.primary, modifier = Modifier, onClick = {})
+            SnglImage(modifier = Modifier, fit = "contain", onLoad = {}, onError = {}) {
                 SnglRemoteImage(url = "/logo.png")
             }
-            Row(modifier = modifierOf(Style(paddingX = Measurement(px = 12.0), paddingY = Measurement(px = 4.0), gap = Measurement(px = 4.0), alignItems = SnglAlignment.CENTER, borderRadius = Measurement(px = 16.0), borderColor = Color(r = 204.toUByte(), g = 204.toUByte(), b = 204.toUByte()), borderWidth = Measurement(px = 1.0), opacity = 1.0), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }).snglFlexible(true), horizontalArrangement = rowSpacing(SnglJustification.UNSET, Dp(4.0f)), verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "Tag", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
-            }
+            SnglChip(label = "Tag", variant = "", removable = false, selected = false, enabled = true, containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier, onClick = {}, onRemove = {})
             Column(modifier = flexed(styleModifier(Style(padding = Measurement(px = 9.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() })) {
-                Button(onClick = {}, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Button(onClick = {}, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "New", modifier = Modifier)
                 }
             }
@@ -397,8 +426,6 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
 
 fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
-
-fun rowSpacing(j: SnglJustification, gap: androidx.compose.ui.unit.Dp): androidx.compose.foundation.layout.Arrangement.Horizontal = (when (j) { SnglJustification.SPACEBETWEEN -> Arrangement.SpaceBetween; SnglJustification.SPACEAROUND -> Arrangement.SpaceAround; SnglJustification.SPACEEVENLY -> Arrangement.SpaceEvenly; SnglJustification.CENTER -> Arrangement.spacedBy(gap, Alignment.CenterHorizontally); SnglJustification.END -> Arrangement.spacedBy(gap, Alignment.End); SnglJustification.UNSET, SnglJustification.START -> Arrangement.spacedBy(gap) })
 -- out/kotlin/android/SnglAssets.kt --
 package test.sngl.app
 
@@ -416,6 +443,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -466,6 +494,11 @@ object SnglAssets {
         fetched[url]?.let { return Result.success(it) }
         return withContext(Dispatchers.IO) {
             runCatching {
+                if (url.startsWith("file:")) {
+                    val path = java.net.URI(url).path
+                    return@runCatching (BitmapFactory.decodeFile(path)
+                        ?: throw java.io.IOException("cannot read $path as an image")).asImageBitmap()
+                }
                 val conn = URL(url).openConnection() as HttpURLConnection
                 try {
                     conn.connectTimeout = 15_000
@@ -489,17 +522,35 @@ class SnglImageEvents(val load: () -> Unit, val error: (String) -> Unit)
 
 val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 
+// How a picture is scaled into its frame: ui.image's `fit`, by its member's
+// name, as the CSS object-fit it is named after scales it.
+val LocalSnglImageFit = staticCompositionLocalOf { ContentScale.Fit }
+
+fun snglContentScale(fit: String): ContentScale = when (fit) {
+    "cover" -> ContentScale.Crop
+    "fill" -> ContentScale.FillBounds
+    "none" -> ContentScale.None
+    "scaleDown" -> ContentScale.Inside
+    else -> ContentScale.Fit
+}
+
 // SnglImage is an image on this platform: a box holding its source, which
-// reports to it.
+// reports to it. The box hands its own size down as the source's least, so a
+// source fills a box the image's style sizes, as html's `<img>` fills its
+// frame, and keeps its own size where the style sets none.
 @Composable
 fun SnglImage(
     modifier: Modifier = Modifier,
+    fit: String = "contain",
     onLoad: () -> Unit = {},
     onError: (String) -> Unit = {},
     src: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalSnglImageEvents provides SnglImageEvents(onLoad, onError)) {
-        Box(modifier = modifier) { src() }
+    CompositionLocalProvider(
+        LocalSnglImageEvents provides SnglImageEvents(onLoad, onError),
+        LocalSnglImageFit provides snglContentScale(fit),
+    ) {
+        Box(modifier = modifier, propagateMinConstraints = true) { src() }
     }
 }
 
@@ -516,7 +567,7 @@ fun SnglAssetImage(url: String) {
         }
     }
     bmp ?: return
-    Image(bitmap = bmp, contentDescription = null, modifier = Modifier)
+    Image(bitmap = bmp, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 
 // SnglRemoteImage is the picture a URL names, fetched while the program runs:
@@ -546,7 +597,117 @@ fun SnglRemoteImage(url: String) {
         }
     }
     val shown = bmp ?: return
-    Image(bitmap = shown, contentDescription = null, modifier = Modifier)
+    Image(bitmap = shown, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
+}
+-- out/kotlin/android/SnglChip.kt --
+package test.sngl.app
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.InputChip
+import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+
+private fun snglChipVector(name: String, path: String): ImageVector =
+    ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+        .addPath(pathData = PathParser().parsePathString(path).toNodes(), fill = SolidColor(Color.Black))
+        .build()
+
+// SnglChip is sngl:ui's chip. A removable one is Material's InputChip, its
+// trailing ✕ a target of its own that fires onRemove, so a press elsewhere on
+// the chip is still onClick; any other is a FilterChip, checked while
+// selected. A color Unspecified is the chip's default, as copy reads it.
+// `variant` picks the selected container from the theme where
+// Material has a role for it, primary or error, and a Style's background and
+// color win over both.
+@Composable
+fun SnglChip(
+    label: String,
+    variant: String,
+    removable: Boolean,
+    selected: Boolean,
+    enabled: Boolean,
+    containerColor: Color,
+    contentColor: Color,
+    modifier: Modifier,
+    onClick: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val selectedContainer = containerColor.takeOrElse {
+        when (variant) {
+            "primary" -> scheme.primaryContainer
+            "error" -> scheme.errorContainer
+            else -> Color.Unspecified
+        }
+    }
+    val selectedContent = contentColor.takeOrElse {
+        when (variant) {
+            "primary" -> scheme.onPrimaryContainer
+            "error" -> scheme.onErrorContainer
+            else -> Color.Unspecified
+        }
+    }
+    val text: @Composable () -> Unit = { Text(label) }
+    if (removable) {
+        val close = remember { snglChipVector("close", "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z") }
+        InputChip(
+            selected = selected,
+            onClick = onClick,
+            label = text,
+            modifier = modifier,
+            enabled = enabled,
+            trailingIcon = {
+                Icon(
+                    imageVector = close,
+                    contentDescription = "Remove $label",
+                    modifier = Modifier.size(InputChipDefaults.IconSize)
+                        .clickable(enabled = enabled, role = Role.Button, onClick = onRemove),
+                )
+            },
+            colors = InputChipDefaults.inputChipColors().copy(
+                containerColor = containerColor,
+                labelColor = contentColor,
+                trailingIconColor = contentColor,
+                selectedContainerColor = selectedContainer,
+                selectedLabelColor = selectedContent,
+                selectedTrailingIconColor = selectedContent,
+            ),
+        )
+    } else {
+        val check = remember { snglChipVector("check", "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z") }
+        FilterChip(
+            selected = selected,
+            onClick = onClick,
+            label = text,
+            modifier = modifier,
+            enabled = enabled,
+            leadingIcon = if (selected) {
+                { Icon(imageVector = check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+            } else null,
+            colors = FilterChipDefaults.filterChipColors().copy(
+                containerColor = containerColor,
+                labelColor = contentColor,
+                selectedContainerColor = selectedContainer,
+                selectedLabelColor = selectedContent,
+                selectedLeadingIconColor = selectedContent,
+            ),
+        )
+    }
 }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
@@ -636,6 +797,11 @@ private class FlexibleNode(var horizontal: Boolean) : Modifier.Node(), LayoutMod
             }
             if ((flexed > 0 && !horizontal || across > 0 && horizontal) && !out.hasBoundedHeight) {
                 out = out.copy(maxHeight = maxOf(out.minHeight, measurable.maxIntrinsicHeight(out.maxWidth)))
+            } else if (flexed > 0 && horizontal && out.hasBoundedHeight && out.minHeight < out.maxHeight) {
+                // A stretched share fills the row's height, and a row is as
+                // tall as its content unless it is given a height: bounded
+                // only by what its column has left, it took all of it.
+                out = out.copy(maxHeight = maxOf(out.minHeight, minOf(out.maxHeight, measurable.maxIntrinsicHeight(out.maxWidth))))
             }
         } catch (_: IllegalStateException) {
             return c
@@ -667,5 +833,35 @@ private class FlexedNode : Modifier.Node() {
         line = null
     }
 }
+-- out/kotlin/android/SnglLink.kt --
+package test.sngl.app
+
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+
+// SnglLink is sngl:ui's link: its text, which a press follows to href after
+// onClick, by the system's handler for it (a web address opens the browser).
+// A press while disabled does nothing.
+@Composable
+fun SnglLink(text: String, href: String, enabled: Boolean, style: TextStyle, color: Color, modifier: Modifier, onClick: () -> Unit) {
+    val uris = LocalUriHandler.current
+    Text(
+        text = text,
+        style = style,
+        color = if (enabled) color else color.copy(alpha = 0.38f),
+        modifier = modifier.clickable(enabled = enabled, role = Role.Button) {
+            onClick()
+            if (href.isNotEmpty()) {
+                runCatching { uris.openUri(href) }
+            }
+        },
+    )
+}
 -- run/kotlin/android --
-pass sha256:a3c3d23c4fdd9eea66bec5b59606d64c
+pass sha256:ebb9a43f12e77decf3012fc957d34957

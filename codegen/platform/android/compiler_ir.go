@@ -19,7 +19,7 @@ import (
 // codegen.ApplyOptions).
 type Config struct {
 	// Source-declared options (android.sngl).
-	Package    string // Kotlin package name (default: "test.sngl.app")
+	Package    string // Kotlin package name (default: DefaultPackage)
 	AppName    string // display name override; empty falls back to stdlib Name
 	Main       bool   // emit MainActivity.kt + project scaffold
 	Gradle     *bool  // use Gradle (nil = choose; see UseGradle)
@@ -49,10 +49,14 @@ type Config struct {
 	GoVersion string // Go toolchain version for generated go.mod (default: "1.23")
 
 	// Internal — set by Generate(), not from source.
-	GoLib bool // true when user funcs live in a Go module (gomobile bind)
+	GoLib bool // a golib module is in the project to bind, for a `go:` import's bridge
 	// Nav is set when the program renders a sngl:ui/nav stack, which is a
 	// NavHost and wants navigation-compose and kotlinx.serialization.
 	Nav bool
+	// bridge is what the program's `go:` imports put into golib.aar and
+	// MainScreen.kt (gobridge.go); nil without one. A golib needs gomobile,
+	// and so Gradle.
+	bridge *goBridge
 	// GRPC is set when the program calls a gRPC method, which SnglGrpc
 	// carries over OkHttp.
 	GRPC bool
@@ -60,16 +64,50 @@ type Config struct {
 	// the launcher's default: the theme's primary where it is set, and the
 	// device's own colors where it is not.
 	accent string
-	// settings is whether the program keeps settings, which MainActivity
+	// settings is whether the program keeps settings, which SnglProcess
 	// then opens.
 	settings bool
-	// secret is whether the program keeps a secret, which MainActivity then
+	// secret is whether the program keeps a secret, which SnglProcess then
 	// opens on the AndroidKeyStore.
 	secret bool
 	// sql is whether the program runs a sngl:sql statement, which
-	// MainActivity hands SnglSql the context to find its databases with.
-	sql       bool
+	// SnglProcess hands SnglSql the context to find its databases with.
+	sql bool
+	// assets is whether the program reads pictures out of the app's assets,
+	// which SnglProcess hands SnglAssets the context to read them with.
+	assets bool
+	// goBound are the go: packages gomobile binds beside golib
+	// (boundGoPackages), under goBindPrefix when there are any.
+	goBound []string
+	// i18n is whether the build writes the i18n runtime, which SnglProcess
+	// then loads; a sources-only build leaves it to the host.
+	i18n      bool
 	defaulted bool
+}
+
+// DefaultPackage is the package, namespace and applicationId of an app that
+// names none: test.sngl.<app>, from the output's name, or test.sngl.app.
+func DefaultPackage(name string) string {
+	var seg strings.Builder
+	for _, r := range strings.ToLower(name) {
+		if r >= 'a' && r <= 'z' || r >= '0' && r <= '9' {
+			seg.WriteRune(r)
+		}
+	}
+	id := seg.String()
+	if id == "" || id[0] >= '0' && id[0] <= '9' || kotlinHardKeywords[id] {
+		id = "app" + id
+	}
+	return "test.sngl." + id
+}
+
+var kotlinHardKeywords = map[string]bool{
+	"as": true, "break": true, "class": true, "continue": true, "do": true,
+	"else": true, "false": true, "for": true, "fun": true, "if": true,
+	"in": true, "interface": true, "is": true, "null": true, "object": true,
+	"package": true, "return": true, "super": true, "this": true,
+	"throw": true, "true": true, "try": true, "typealias": true,
+	"typeof": true, "val": true, "var": true, "when": true, "while": true,
 }
 
 func (c Config) withDefaults() Config {
@@ -77,7 +115,7 @@ func (c Config) withDefaults() Config {
 		c.accent, c.defaulted = c.Color, true
 	}
 	if c.Package == "" {
-		c.Package = "test.sngl.app"
+		c.Package = DefaultPackage(c.Name)
 	}
 	if c.Color == "" {
 		c.Color = "#6750A4"
@@ -97,13 +135,14 @@ func (c Config) withDefaults() Config {
 // UseGradle reports whether the build goes through Gradle. The gradle option
 // decides where it is set. Unset, a generated project is a Gradle one, which
 // is what Android Studio opens, and a build or run is gradle-free, which
-// needs no JVM; a test and a Go program still use Gradle, since the
-// gradle-free build runs no Robolectric and does not bind a golib.aar.
+// needs no JVM; a test still uses Gradle, since the gradle-free build runs no
+// Robolectric, and so does a program with a `go:` import, whose bridge it
+// does not compile.
 func (c Config) UseGradle() bool {
 	if c.Gradle != nil {
 		return *c.Gradle
 	}
-	return !c.Executable || c.Test || c.GoLib
+	return !c.Executable || c.Test || c.hasGoLib()
 }
 
 // defaultMinSdk is the minSdk used when the option is unset. It is an app-level
@@ -482,7 +521,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	view := viewStmts(ctx)
 	mainStacks := nav.stacksIn(view)
 
-	// Collect the non-computed, non-GoLib user funcs we'll emit as
+	// Collect the non-computed user funcs we'll emit as
 	// MainScreenState members in test mode. Need this list in two
 	// places: (1) to register `name → state.name` rewrites so call
 	// sites in the composable route through `state`, and (2) to
@@ -505,12 +544,8 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// composable does: through the file.
 	stateReaching := codegen.PackageStateFuncs(ctx.Pkg)
 	composedOwn := componentOwnedFuncs(ctx)
-	var atFileLevel map[*ir.Func]bool
-	if !testMode {
-		atFileLevel = composedCallees(ctx)
-	}
 	for fn := range stateReaching {
-		if composedOwn[fn] || atFileLevel[fn] {
+		if composedOwn[fn] {
 			delete(stateReaching, fn)
 			continue
 		}
@@ -535,19 +570,12 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	}
 	scoped := stateScopedFuncs(ctx, stateNames, stateReaching)
 
-	// Under --lang go the funcs the gomobile module holds (goLib); every
-	// other func is this file's, emitted as under `--lang kotlin`.
-	var golib map[*ir.Func]bool
-	if cfg.GoLib {
-		golib = goLib(ctx.Pkg, ctx.AllFuncs())
-	}
-
 	var stateFuncs []*ir.Func
-	if testMode {
+	{
 		composed := componentOwnedFuncs(ctx)
 		allFuncs := ctx.AllFuncs()
 		for _, fn := range allFuncs {
-			if fn.IsTest || codegen.IsComputed(fn) || golib[fn] {
+			if fn.IsTest || codegen.IsComputed(fn) {
 				continue
 			}
 			// A func of a component composed on its own is a local fun of
@@ -578,7 +606,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	}
 
 	var testRewrites map[string]string
-	if testMode {
+	{
 		// Route every reactive var through the hoisted state object
 		// so handler bodies, computed expressions, and view-tree
 		// reads all produce `state.<name>` references.
@@ -604,31 +632,12 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		testRewrites = maps.Clone(rewrites)
 	}
 
-	// Under --lang go the user's functions are emitted into the gomobile
-	// module, exported and capitalized, so a Kotlin call site has to name them
-	// there. Without this the module held `func Fib(n int) int` and the Kotlin
-	// called a bare `fib(k)` that existed in neither file.
-	//
-	// The set is emitGoLibIR's (goLib): what that module emits is what can be
-	// called through it.
-	if cfg.GoLib {
-		if kc.IdentRewrites == nil {
-			kc.IdentRewrites = map[string]string{}
-		}
-		for fn := range golib {
-			kc.IdentRewrites[fn.Name] = "golib.Golib." + exportName(fn.Name)
-		}
-	}
-
 	// Pass 1: what the program declares, ahead of every import, so a Compose
 	// name the file imports is aliased around it rather than capturing it.
 	reserveDeclared(kc, ctx.Pkg)
 	// Conditional imports derived from IR analysis (no code scanning needed).
 	if info.NeedsToast {
 		kc.RequireImport("android.widget.Toast")
-	}
-	if cfg.GoLib && len(kc.IdentRewrites) > 0 {
-		kc.RequireImport("golib.Golib")
 	}
 	// i18n import is registered dynamically by kc.RequireImport during
 	// body rendering whenever an I18n.* call is emitted.
@@ -664,7 +673,14 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		}
 		fmt.Fprintf(&body, "data class %s(\n", exportName(sd.Name))
 		for i, f := range sd.Fields {
-			ktType := kotlin.IRTypeToKt(ctx.Pkg, f.Type)
+			ft := f.Type
+			if ft != nil && ft.Kind == ir.TypeFunc && ft.Sig != nil && info.AsyncFields[sd.Name+"."+f.Name] {
+				async, sig := *ft, *ft.Sig
+				sig.Color = ir.ColorAsync
+				async.Sig = &sig
+				ft = &async
+			}
+			ktType := kotlin.IRTypeToKt(ctx.Pkg, ft)
 			def := " = " + kotlin.KtFieldZero(ctx.Pkg, f.Type)
 			if f.Default != nil {
 				// A literal default is emitted as written, and so is a struct
@@ -707,6 +723,12 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	hasCanvas := packageHasCanvas(ctx.Canvases)
 	if hasCanvas || namesColor(info.Structs) || programNamesColor(ctx.Pkg) {
 		body.WriteString(colorKotlinDecl(declaredStructs))
+	}
+
+	// The objects a `go:` import is reached through (gobridge/SnglGo.kt),
+	// imported by name, so Kotlin spells a Go call as Go does.
+	if cfg.bridge != nil {
+		cfg.bridge.importInto(kc, cfg.Package)
 	}
 
 	// Canvas2D stdlib struct (Style). Stdlib-only structs
@@ -781,12 +803,12 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		fmt.Fprintf(&body, "val %s = mutableMapOf<String, Map<String, (List<Any?>) -> Any?>>()\n\n", kotlin.InstanceRegistry)
 	}
 
-	// State hoisting (test mode): emit a MainScreenState class
-	// with the binds as `var x by mutableStateOf(...)`. The
-	// composable takes one as a parameter so tests can hold a
-	// reference for assertions/mutations from outside the
+	// The page's state: a MainScreenState class with the binds as `var x by
+	// mutableStateOf(...)`. The composable takes one as a parameter -- the
+	// process's in an app, so it outlives every activity, and a test's own in a
+	// test, which holds it for assertions and writes from outside the
 	// composition.
-	if testMode {
+	{
 		// A composable other than MainScreen that reads the page's state is
 		// handed no `state`, so the file holds the one the test made, which
 		// each new one replaces. Its reads spell `state.x` as MainScreen's do.
@@ -794,10 +816,14 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		if shared {
 			body.WriteString("lateinit var state: MainScreenState\n\n")
 		}
-		// Made where a test mounts it, from what the test set up ahead of
-		// that: each property it set starts from what it set.
-		body.WriteString("@Suppress(\"UNCHECKED_CAST\")\nprivate fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =\n    if (key in pre) pre[key] as T else init()\n\n")
-		body.WriteString("class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {\n")
+		// A test's is made where the test mounts it, from what the test set up
+		// ahead of that: each property it set starts from what it set.
+		if testMode {
+			body.WriteString("@Suppress(\"UNCHECKED_CAST\")\nprivate fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =\n    if (key in pre) pre[key] as T else init()\n\n")
+			body.WriteString("class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {\n")
+		} else {
+			body.WriteString("class MainScreenState {\n")
+		}
 		if shared {
 			body.WriteString("    init { state = this }\n")
 		}
@@ -818,12 +844,18 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			if bind.initEx != nil {
 				initVal = classKC.EvalExpr(bind.initEx)
 			}
-			if bind.isList {
+			switch {
+			case bind.isList && testMode:
 				elem := listElementTypeKt(bind.ktType)
 				fmt.Fprintf(&body, "    val %s = if (%q in __pre) (__pre[%q] as List<%s>).%s() else %s\n", bind.name, bind.name, bind.name, elem, kc.Name(ktToMutableStateList), listStateInitKt(kc, bind, initVal))
-			} else {
+			case bind.isList:
+				fmt.Fprintf(&body, "    val %s = %s\n", bind.name, listStateInitKt(kc, bind, initVal))
+			case testMode:
 				stateDelegate(kc)
 				fmt.Fprintf(&body, "    var %s by %s%s(__snglPre(__pre, %q) { %s })\n", bind.name, kc.Name(ktMutableStateOf), stateTypeArg(bind, initVal), bind.name, initVal)
+			default:
+				stateDelegate(kc)
+				fmt.Fprintf(&body, "    var %s by %s%s(%s)\n", bind.name, kc.Name(ktMutableStateOf), stateTypeArg(bind, initVal), initVal)
 			}
 		}
 		// Getters, not derivedStateOf: one read outside any composition and
@@ -846,32 +878,20 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		emitNavStateMembers(ctx.Pkg, &body, mainStacks, classKC)
 		body.WriteString("}\n\n")
 	}
-
+	// The effects above the window bracket the application, which is the
+	// process: they mount when it starts rather than with an activity's
+	// composition, and a test, which starts no process, mounts none.
+	rootEffects := rootEffectNodes(ctx, view)
+	var mounts strings.Builder
+	rc := &irComposeContext{kc: kc, ctx: ctx, buf: &mounts, indent: 2}
+	// A test starts no process of its own, and a device runner's activity
+	// that starts this one makes the state and mounts nothing.
 	if !testMode {
-		for _, bind := range info.binds {
-			if !info.shared[bind.name] {
-				continue
-			}
-			initVal := bind.init
-			if bind.initEx != nil {
-				initVal = kc.EvalExpr(bind.initEx)
-			}
-			if bind.isList {
-				fmt.Fprintf(&body, "val %s = %s\n\n", bind.name, listStateInitKt(kc, bind, initVal))
-			} else {
-				stateDelegate(kc)
-				fmt.Fprintf(&body, "var %s by %s%s(%s)\n\n", bind.name, kc.Name(ktMutableStateOf), stateTypeArg(bind, initVal), initVal)
-			}
-		}
-		// A getter, as the test build's: a composable reading it reads the
-		// state it does, and recomposes when that changes.
-		for _, comp := range info.computeds {
-			if atFileLevel[comp.fn] {
-				body.WriteString(computedGetterKt(comp, kc, ""))
-				body.WriteString("\n")
-			}
+		for _, n := range rootEffects {
+			rc.renderRootEffect(n)
 		}
 	}
+	writeProcessKt(&body, kc, cfg, mounts.String())
 
 	// Main composable
 	fmt.Fprintf(&body, "@OptIn(%s::class)\n", kc.Name(ktExperimentalMaterial3Api))
@@ -879,85 +899,27 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	if testMode {
 		fmt.Fprintf(&body, "fun MainScreen(state: MainScreenState = %s { MainScreenState() }) {\n", kc.Name(ktRemember))
 	} else {
-		body.WriteString("fun MainScreen() {\n")
+		// Started where it was not -- a host's own Application that does not
+		// start it -- by the first screen drawn, which is a no-op past the
+		// first.
+		fmt.Fprintf(&body, "fun MainScreen(state: MainScreenState = SnglProcess.started(%s.current)) {\n", kc.Name(ktLocalContext))
 	}
 
 	if info.NeedsToast {
 		fmt.Fprintf(&body, "    val context = %s.current\n", kc.Name(ktLocalContext))
 	}
 
-	// State declarations (skipped in test mode — state lives on
-	// the hoisted MainScreenState class).
-	if !testMode {
-		for _, bind := range info.binds {
-			if info.shared[bind.name] {
-				continue
-			}
-			initVal := bind.init
-			if bind.initEx != nil {
-				// Non-literal init (e.g. i18n.tr call): evaluate via the full IR context.
-				initVal = kc.EvalExpr(bind.initEx)
-			}
-			if bind.isList {
-				fmt.Fprintf(&body, "    val %s = %s { %s }\n", bind.name, kc.Name(ktRemember), listStateInitKt(kc, bind, initVal))
-			} else {
-				stateDelegate(kc)
-				fmt.Fprintf(&body, "    var %s by %s { %s%s(%s) }\n", bind.name, kc.Name(ktRemember), kc.Name(ktMutableStateOf), stateTypeArg(bind, initVal), initVal)
-			}
-		}
-	}
-
 	// The stacks come before the computeds and funcs that go to a page or read
 	// one's current: Kotlin declares a local where it is written, and a local
 	// fun naming a controller declared below it does not compile.
-	emitNavState(ctx.Pkg, &body, mainStacks, kc, testMode)
+	emitNavState(ctx.Pkg, &body, mainStacks, kc, true)
 
-	// Computed state. In test mode computeds live on MainScreenState (emitted
-	// above) so the test accessor can read them; here they're locals only in
-	// non-test mode.
-	if !testMode {
-		for _, comp := range info.computeds {
-			if atFileLevel[comp.fn] {
-				continue
-			}
-			stateDelegate(kc)
-			fmt.Fprintf(&body, "    val %s by %s { %s }\n", comp.name, kc.Name(ktRemember), computedCalcKt(comp, cfg, kc, "    "))
-		}
-	}
-
-	if len(info.binds) > 0 || len(info.computeds) > 0 {
-		body.WriteString("\n")
-	}
-
-	// The component's own funcs, as local funs closing over the state
-	// declared just above. In test mode they are members of MainScreenState
-	// instead, and the call sites are rewritten to reach them there.
-	if !testMode {
-		for _, fn := range calleesFirst(ctx.Pkg, ctx.AllFuncs()) {
-			if !mainOwnFuncs[fn] || fn.IsTest || codegen.IsComputed(fn) || golib[fn] {
-				continue
-			}
-			if !scoped[fn] {
-				continue
-			}
-			var local strings.Builder
-			emitIRKtFunc(&local, fn, kc)
-			for line := range strings.SplitSeq(strings.TrimRight(local.String(), "\n"), "\n") {
-				if line == "" {
-					body.WriteString("\n")
-					continue
-				}
-				fmt.Fprintf(&body, "    %s\n", line)
-			}
-			body.WriteString("\n")
-		}
-	}
-
-	// The application ends with the composition, when the activity is
-	// destroyed. Remembered first, so it is forgotten last: every @unmount
-	// and timer below has gone when Teardown releases what lives as long as
-	// the application.
-	if td := ctx.Pkg.Teardown; td != nil && !golib[td] {
+	// A test is an application, which ends with the composition the test
+	// mounted. Remembered first, so it is forgotten last: every @unmount and
+	// timer below has gone when Teardown releases what lives as long as the
+	// application. An app's application is the process, which the system
+	// ends without notice, so nothing there calls it.
+	if td := ctx.Pkg.Teardown; testMode && td != nil {
 		fmt.Fprintf(&body, "    %s(Unit) {\n", kc.Name(ktDisposableEffect))
 		body.WriteString("        onDispose {\n")
 		for _, line := range kc.EvalStmt(&ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(td)}}) {
@@ -988,6 +950,9 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		ctx.Fail(err)
 	}
 	cc.screen = screen
+	if !testMode {
+		cc.closeWithWindow()
+	}
 	switch {
 	case screen == nil && ctx.Harness() != nil:
 		cc.renderContent(view)
@@ -996,6 +961,9 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		// is on screen.
 	default:
 		for _, s := range view {
+			if n, ok := s.(*ir.NodeInst); ok && slices.Contains(rootEffects, n) {
+				continue
+			}
 			cc.renderStmt(s)
 		}
 	}
@@ -1007,7 +975,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		emitIRComponentComposable(&body, comp, ctx, kc, cfg, cfg.combo(), screen, nav, present, reads)
 	}
 
-	// User functions (non-GoLib). In test mode the state class holds them,
+	// User functions. In test mode the state class holds them,
 	// with one exception: a method on a struct or an enum is an extension
 	// function either way -- the class is the component's state and a method
 	// on a value of a user type has nothing to do with it. Skipped in both
@@ -1015,10 +983,10 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// spelled it.
 	allFuncs := ctx.AllFuncs()
 	for _, fn := range allFuncs {
-		if fn.IsTest || codegen.IsComputed(fn) || golib[fn] {
+		if fn.IsTest || codegen.IsComputed(fn) {
 			continue
 		}
-		if testMode && stateMembers[fn] {
+		if stateMembers[fn] {
 			continue
 		}
 		// A method on a user type is called as one -- `state.pending()` --
@@ -1451,6 +1419,14 @@ func literalStructLit(pkg *ir.Package, n *ir.StructLit) string {
 		name = "Color"
 	case n.Def.In(pkg) != nil:
 		name = exportName(n.Def.In(pkg).Name)
+		// A struct another language declares -- a `go:` import's, which the
+		// bridge writes as a data class in its own package -- is constructed
+		// under the name its type is written with, as a literal in a body is
+		// (KtIRContext.StructLit): bare, a field of one defaulted to a
+		// `QueueEntry()` this file does not declare.
+		if fd := n.Def.In(pkg); fd.Foreign.Name != "" && !fd.Foreign.Marked {
+			name = fd.Foreign.Name
+		}
 	default:
 		return ""
 	}

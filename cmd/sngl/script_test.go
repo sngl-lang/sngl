@@ -14,6 +14,7 @@ import (
 	"sync"
 	"testing"
 
+	"duckfam.us/sngl/codegen/platform/android"
 	"duckfam.us/sngl/internal/androidtc"
 	"duckfam.us/sngl/internal/gencache"
 	"duckfam.us/sngl/internal/headless"
@@ -159,7 +160,8 @@ func TestScript(t *testing.T) {
 				t.Fatal(err)
 			}
 			testRuns = testlaunch.NewRecords(records, *updateTestRuns, *verifyTestRuns)
-			defer func() { testRuns = nil }()
+			android.KotlincRecords = testRuns
+			defer func() { testRuns, android.KotlincRecords = nil, nil }()
 			defer stopServers()
 			scripttest.Run(t, engine, s, file, bytes.NewReader(a.Comment))
 			if *updateTestRuns && !t.Failed() {
@@ -193,7 +195,7 @@ func scrubEnv(t *testing.T) {
 func scriptKeeps(name string) bool {
 	names := map[string]bool{
 		"PATH": true, "HOME": true, "USER": true, "LOGNAME": true, "SHELL": true,
-		"TMPDIR": true, "LANG": true, "TERM": true, "COLORTERM": true,
+		"TMPDIR": true, "TZ": true, "LANG": true, "TERM": true, "COLORTERM": true,
 		"CI": true, "GITLAB_CI": true,
 		"DISPLAY": true, "WAYLAND_DISPLAY": true, "DBUS_SESSION_BUS_ADDRESS": true,
 		"JAVA_HOME": true, "HTTP_PROXY": true, "HTTPS_PROXY": true, "NO_PROXY": true,

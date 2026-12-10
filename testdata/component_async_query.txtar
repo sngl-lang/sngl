@@ -189,14 +189,16 @@ window.__sngl_boot = () => {
     if (r.tag === "ok") {
       ;
       let got = r.value;
-      state.length__inst0 = got;
+      let __held_value = got;
+      state.length__inst0 = __held_value;
       $0.textContent = state.length__inst0 !== null ? String(state.length__inst0) : "-";
       state.failure__inst0 = null;
       state.loads__inst0 += 1;
     } else {
       ;
       let got = r.value;
-      state.failure__inst0 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      let __held_failure = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      state.failure__inst0 = __held_failure;
     }
     ;
   }
@@ -232,7 +234,8 @@ window.__sngl_boot = () => {
     } else {
       ;
       let got = r.value;
-      state.failure__inst1 = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      let __held_failure = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
+      state.failure__inst1 = __held_failure;
     }
     ;
   }
@@ -619,9 +622,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:43898b3037b5d4e17c0d38fdfdb75771
+pass sha256:7d0ff5fdd5df40bab44b72989ffe7ac0
 -- testrun/html/none/component_async_query.sngl/dropped/1 --
-sha256:43d3afd1cbb1c045330bb798e32fc13d
+sha256:040cde71a5f84be4538bfd6d7b1fc51e
 {
   "results": [
     {
@@ -631,7 +634,7 @@ sha256:43d3afd1cbb1c045330bb798e32fc13d
   ]
 }
 -- testrun/html/none/component_async_query.sngl/latest/1 --
-sha256:b9ade2625f02cdda428b7f5b890a3740
+sha256:273d18b1e5df3d9bcc846a4434d0bee2
 {
   "results": [
     {

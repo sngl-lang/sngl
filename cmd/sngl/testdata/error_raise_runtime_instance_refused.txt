@@ -8,10 +8,10 @@
 ! sngl generate --platform html --out out app.sngl
 stderr 'app.sngl:25:16: a raise in row cannot reach the @error around this instance: row is built at run time here'
 
-! sngl generate --platform android --out out app.sngl
+! sngl generate --platform android --language kotlin --out out app.sngl
 stderr 'a raise in row cannot reach the @error around this instance'
 
-sngl generate --platform bubbletea --out out app.sngl
+sngl generate --platform bubbletea --language go --out out app.sngl
 grep 'recover\(\)' out/model.go
 
 -- app.sngl --

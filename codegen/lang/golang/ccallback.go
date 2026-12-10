@@ -1,6 +1,8 @@
 package golang
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"go/parser"
 	"go/token"
@@ -103,7 +105,13 @@ func callbackCType(t *ir.Type) *ir.CType {
 // (sngl tool cgogen), whose own type for it is an alias of that and which
 // cannot name itself, and in a program calling C directly, which spells every
 // C type as cgo does.
-func CallbacksSource(pkg *ir.Package, pkgName string, links []*ir.CLink, sigs []*ir.FuncSig, statics []Static, calls ir.CCalls, held, cSpelled bool) []byte {
+//
+// tag, unless empty, ends the name each dispatcher and the release is
+// exported to C under, C's names being one namespace across a binary: a
+// program's package, which links beside the wrapper package exporting the
+// untagged ones, and perhaps beside another program's. The Go functions
+// the package's calls name stay untagged.
+func CallbacksSource(pkg *ir.Package, pkgName string, links []*ir.CLink, sigs []*ir.FuncSig, statics []Static, calls ir.CCalls, held, cSpelled bool, tag string) []byte {
 	byName := map[string]*ir.FuncSig{}
 	for _, s := range sigs {
 		byName[callbackName(s)] = s
@@ -133,7 +141,7 @@ func CallbacksSource(pkg *ir.Package, pkgName string, links []*ir.CLink, sigs []
 		if r := sig.Return; r != nil && r.Kind != ir.TypeVoid {
 			ret = exportedCType(r)
 		}
-		fmt.Fprintf(&b, "extern %s %s(%s);\n", ret, n, strings.Join(params, ", "))
+		fmt.Fprintf(&b, "extern %s %s(%s);\n", ret, exported(n, tag), strings.Join(params, ", "))
 	}
 	b.WriteString(staticExterns)
 	// The registry a closure or a held value is found through, which a
@@ -149,7 +157,7 @@ func CallbacksSource(pkg *ir.Package, pkgName string, links []*ir.CLink, sigs []
 		b.WriteString(staticSource)
 		return []byte(b.String())
 	}
-	b.WriteString("extern void snglRelease(void *);\n")
+	b.WriteString("extern void " + exported("snglRelease", tag) + "(void *);\n")
 	b.WriteString("\nstatic void *sngl_context(uintptr_t i) { return (void *)i; }\n*/\nimport \"C\"\n\n")
 	b.WriteString("import (\n\t\"unsafe\"\n\n\t\"duckfam.us/sngl/pkg/go/cbind\"\n")
 	for _, imp := range staticImports {
@@ -173,17 +181,21 @@ func snglClosure(ctx unsafe.Pointer) any {
 	return cbind.Lookup(int(uintptr(ctx)) - snglContextBase)
 }
 
-// snglRelease is what C calls with a context once it is done with the
+`)
+	release := exported("snglRelease", tag)
+	b.WriteString(`// snglRelease is what C calls with a context once it is done with the
 // callback, where the function takes a #[c.release]: GLib's
 // GClosureNotify, which hands the GClosure after it, and GDestroyNotify.
 // A value C holds is registered as a closure is, and let go the same way.
-//
-//export snglRelease
-func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }
-
-// snglReleasePtr is snglRelease as the function pointer C calls.
-func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease) }
 `)
+	if tag == "" {
+		b.WriteString("//\n//export snglRelease\n")
+	}
+	b.WriteString("func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }\n")
+	if tag != "" {
+		fmt.Fprintf(&b, "\n//export %s\nfunc %s(ctx unsafe.Pointer) { snglRelease(ctx) }\n", release, release)
+	}
+	fmt.Fprintf(&b, "\n// snglReleasePtr is snglRelease as the function pointer C calls.\nfunc snglReleasePtr() *[0]byte { return (*[0]byte)(C.%s) }\n", release)
 	for _, n := range names {
 		sig := byName[n]
 		var params, args []string
@@ -221,11 +233,39 @@ func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease) }
 			}
 			body = lookup + "\n\tvar r " + ct + "\n\tif ok {\n\t\t" + set + "\n\t}\n\treturn r"
 		}
-		fmt.Fprintf(&b, "\n//export %s\nfunc %s(%s)%s {\n\t%s\n}\n", n, n, strings.Join(params, ", "), ret, body)
-		fmt.Fprintf(&b, "\n// %sPtr is %s as the function pointer C calls.\nfunc %sPtr() *[0]byte { return (*[0]byte)(C.%s) }\n", n, n, n, n)
+		e := exported(n, tag)
+		fmt.Fprintf(&b, "\n//export %s\nfunc %s(%s)%s {\n\t%s\n}\n", e, e, strings.Join(params, ", "), ret, body)
+		fmt.Fprintf(&b, "\n// %sPtr is %s as the function pointer C calls.\nfunc %sPtr() *[0]byte { return (*[0]byte)(C.%s) }\n", n, e, n, e)
 	}
 	b.WriteString(staticSource)
 	return []byte(b.String())
+}
+
+func exported(name, tag string) string {
+	if tag == "" {
+		return name
+	}
+	return name + "_" + tag
+}
+
+// exportTag tags the names a program's package exports to C: a digest of
+// the Go its platform generated, which tells two programs' packages apart
+// whatever they are named, and is known only once that is written, as the
+// calls naming a dispatcher name its untagged Go function.
+func exportTag(generated map[string][]byte) string {
+	names := make([]string, 0, len(generated))
+	for n := range generated {
+		if strings.HasSuffix(n, ".go") && !strings.Contains(n, "/") {
+			names = append(names, n)
+		}
+	}
+	slices.Sort(names)
+	h := sha256.New()
+	for _, n := range names {
+		fmt.Fprintf(h, "%s\x00%d\x00", n, len(generated[n]))
+		h.Write(generated[n])
+	}
+	return hex.EncodeToString(h.Sum(nil))[:12]
 }
 
 // generatedPackage is the package the platform's Go files declare, which

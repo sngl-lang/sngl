@@ -302,7 +302,9 @@ func (t *fyneTranslator) attachCanvasClick(id, event string, handler ir.Expr) []
 		}
 	}
 	if t.invokerSink != nil && !strings.HasPrefix(id, "__n") {
-		t.invokerSink(fyneEventInvoker{IDLabel: id, SnglEvent: codegen.TriggerEventName(t.gc.Ctx.Pkg, handler, event), Field: "OnTapped", Target: tap})
+		for _, e := range codegen.TriggerEventNames(t.gc.Ctx.Pkg, handler, event) {
+			t.invokerSink(fyneEventInvoker{IDLabel: id, SnglEvent: e, Field: "OnTapped", Target: tap})
+		}
 	}
 	tapRef := t.fieldRef(tap)
 	newTap := nativeCallAt("fynelayout.NewTap", fyneLayoutImportPath, []ir.Expr{t.fieldRef(id)}, ir.NativeGoPointerOf("fynelayout.Tap"))

@@ -840,6 +840,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -880,10 +881,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var after by mutableStateOf(__snglPre(__pre, "after") { "" })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Column {
         DisposableEffect(Unit) {
             try {
@@ -903,7 +919,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             	val e = __e.event
             	state.caught = ((state.caught + e.message) + ";")
             }
-        }, modifier = Modifier.testTag("stmt").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("stmt").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "Stmt", modifier = Modifier)
         }
         Button(onClick = {
@@ -917,7 +933,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             	state.caught = (((state.caught + "lam:") + e.message) + ";")
             }
             state.after = (state.after + "l")
-        }, modifier = Modifier.testTag("lam").safeDrawingPadding(), colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+        }, modifier = Modifier.testTag("lam").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "Lambda", modifier = Modifier)
         }
         Text(text = ((state.caught + "|") + state.after), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -956,6 +972,7 @@ class MainScreenTest {
     @Test fun testMountRaiseIsCaught() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.caught == \"too big;\")", (c.caught == "too big;"))
     }
@@ -963,6 +980,7 @@ class MainScreenTest {
     @Test fun testHandlerCallIsCaught() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("stmt")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.caught == \"too big;too big;\")", (c.caught == "too big;too big;"))
@@ -972,6 +990,7 @@ class MainScreenTest {
     @Test fun testLambdaCallCatchesItsOwn() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("lam")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         org.junit.Assert.assertTrue("(c.caught == \"too big;lam:lam;\")", (c.caught == "too big;lam:lam;"))
@@ -1149,6 +1168,6 @@ pass sha256:37784eda31e996d2065cd6a048a50683
 -- run/go/html --
 pass sha256:4c9bc7f5aa0ec3ed15d0c4e5951cb599
 -- run/kotlin/android --
-pass sha256:0cd5feafc8eb57cadf322e33b1115a2d
+pass sha256:fa7d5411af462d8a31fcfa949f2ccaba
 -- run/none/html --
 pass sha256:224a7adce2dca6dcc0c4625cb3bf8ad4

@@ -7,7 +7,7 @@
 # They are the one pair of marked declarations that lives in a namespace's
 # synthetic package rather than on a type, so a drop that walks only types and
 # packages misses them.
-! sngl generate --platform html -o out backend_const.sngl
+! sngl generate --language none --platform html -o out backend_const.sngl
 stderr 'html.backend'
 stderr 'not yet implemented'
 

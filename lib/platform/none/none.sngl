@@ -25,7 +25,12 @@ import gen "sngl:x/gen"
 #[gen.can(instanceState)]
 #[gen.cannot(structSpread)]
 #[gen.name("none")]
-component platform() build.platform
+component platform(
+    // Where `sngl generate` writes this target's files, under its --out
+    // directory; an absolute path is used as is. Unset writes them to --out
+    // itself.
+    const out string,
+) build.platform
 
 // A deadline that recurs. The interpreter's clock finds these in the rendered
 // tree and fires each one's `@tick` when the clock reaches its deadline.
@@ -137,11 +142,11 @@ const component ui.progress[platform] {}
 
 const component ui.spinner[platform] {}
 
-const component ui.table[platform] {}
-
 const component ui.tree[platform] {}
 
 const component ui.button[platform] {}
+
+const component ui.iconButton[platform] {}
 
 // Enter commits only an edit made since the last commit, then submits, as
 // android's keyboard action does.
@@ -202,6 +207,12 @@ const component ui.toggle[platform](checked, @change) {
         checked = on
         change(on)
     })
+}
+
+// A slider's value is one-way, so the control reports a commit and keeps
+// nothing: the program writes back what it wants shown.
+const component ui.slider[platform](value, @change) {
+    Control(value=value, @change(v) { change(v) })
 }
 
 const component ui.select[platform](value, @change) {
@@ -320,12 +331,16 @@ const component markup.token[platform](kind, content) {
 // Nothing draws it, so its title, its `visible`, its `canGoBack` and its menu
 // are state a test reads and nothing shows. Its `@back` is the up arrow and
 // the system's back, and its `@key` a key pressed in it, which a test fires
-// through the window's `#id`.
+// through the window's `#id`. Its search field is drawn nowhere either, so a
+// test's search is what the field does: opened, given the text, submitted.
 #[intrinsic("none:Window")]
 component Window(@back(), @key(e ui.KeyPress, stop func()), content ...component ui.node) ui.surface
 
-const component ui.window[platform](@error, @back, @key, content) {
+const component ui.window[platform](searching, query, @error, @back, @key, @search, content, actions) {
     Window(@back { back() }, @key(e, stop) { key(e, stop) }) {
+        for var a = actions {
+            ui.iconButton(icon=a.icon, label=a.label, disabled=a.disabled, @click { a.click() })
+        }
         boundary(@error(e) { error(e) }) {
             content
         }
@@ -347,6 +362,12 @@ component ui.app[platform](title, canGoBack, @error, @back, @key, content) {
             content
         }
     }
+}
+
+func ui.window.search[platform](text) {
+    searching = true
+    query = text
+    search(text)
 }
 
 #[intrinsic("none:Stack")]

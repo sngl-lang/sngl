@@ -137,6 +137,19 @@ func Query(ctx context.Context, engine, source, text, args string, argKinds, col
 	if f != nil {
 		return "", f
 	}
+	return query(ctx, db, d, text, args, argKinds, columns, kinds)
+}
+
+// QueryOn runs text on db, a connection the host holds, as Query runs it at
+// a source: what a program's own sql.Connection answers with.
+func QueryOn(ctx context.Context, db *sql.DB, text, args string, argKinds, columns, kinds []string) (string, *Failure) {
+	if ctx.Err() != nil {
+		return "", &Failure{Cancelled: true, Message: "cancelled"}
+	}
+	return query(ctx, db, Driver{}, text, args, argKinds, columns, kinds)
+}
+
+func query(ctx context.Context, db *sql.DB, d Driver, text, args string, argKinds, columns, kinds []string) (string, *Failure) {
 	values, err := decodeArgs(d, args, argKinds)
 	if err != nil {
 		return "", &Failure{Message: err.Error()}
@@ -203,6 +216,19 @@ func Exec(ctx context.Context, engine, source, text, args string, argKinds []str
 	if f != nil {
 		return 0, 0, f
 	}
+	return exec(ctx, db, d, text, args, argKinds)
+}
+
+// ExecOn runs text on db, a connection the host holds, as Exec runs it at a
+// source.
+func ExecOn(ctx context.Context, db *sql.DB, text, args string, argKinds []string) (int64, int64, *Failure) {
+	if ctx.Err() != nil {
+		return 0, 0, &Failure{Cancelled: true, Message: "cancelled"}
+	}
+	return exec(ctx, db, Driver{}, text, args, argKinds)
+}
+
+func exec(ctx context.Context, db *sql.DB, d Driver, text, args string, argKinds []string) (int64, int64, *Failure) {
 	values, err := decodeArgs(d, args, argKinds)
 	if err != nil {
 		return 0, 0, &Failure{Message: err.Error()}

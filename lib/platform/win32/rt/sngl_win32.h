@@ -142,6 +142,9 @@ HWND sngl_win32_spacer(void);
 /* sngl_win32_progress is a progress bar, sngl_win32_textarea a multi-line
  * edit and sngl_win32_select a drop-down list. */
 HWND sngl_win32_progress(void);
+/* sngl_win32_slider is a trackbar choosing a number, which win32.sngl
+ * ranges, moves and hears. */
+HWND sngl_win32_slider(void);
 HWND sngl_win32_textarea(void);
 HWND sngl_win32_select(void);
 /* sngl_win32_divider is an etched line, sngl_win32_link a text that opens

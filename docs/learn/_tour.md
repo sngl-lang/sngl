@@ -954,6 +954,16 @@ Translation lives in `sngl:i18n`, an ordinary package you import. A `$"..."` lit
 
 The active locale is the `i18n.locale` context, defaulting to `i18n.defaultLocale()` (derived from `$LC_ALL`/`$LC_MESSAGES`/`$LANG`). `i18n.numberInt`, `i18n.date`, `i18n.plural` and friends format their input for it. Wrap a subtree in `i18n.locale("xx-YY") { ... }` to override it there — the same mechanism as any other context.
 
+Translations come from an `i18n.manifest.json` beside the source, keyed by the template. A locale with no entry falls back to its shorter forms (`es-MX`, then `es`) and then to the template itself, so without a manifest -- as in the playground -- the `es-MX` cart below keeps the English words, formatting only its number for the locale:
+
+```json
+{
+  "Cart: {count, plural, =0{empty} one{1 item} other{# items}}": {
+    "translations": {"es": "Carrito: {count, plural, =0{vacío} one{1 artículo} other{# artículos}}"}
+  }
+}
+```
+
 ```sngl
 import "sngl:i18n"
 import ui "sngl:ui"

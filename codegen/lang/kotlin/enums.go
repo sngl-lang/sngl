@@ -102,5 +102,5 @@ func enumZeroKt(pkg *ir.Package, t *ir.Type) string {
 	if first.Payload == nil {
 		return enumLitKt(pkg, t, first.Name, "")
 	}
-	return enumLitKt(pkg, t, first.Name, ktZeroFor(pkg, ir.MemberPayload(t, first.Name)))
+	return enumLitKt(pkg, t, first.Name, KtFieldZero(pkg, ir.MemberPayload(t, first.Name)))
 }

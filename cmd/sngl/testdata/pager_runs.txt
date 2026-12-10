@@ -1,0 +1,100 @@
+# A pager shows the page `selected` names. On android it is a HorizontalPager
+# (SnglPager): a swipe settles on the next page and fires @change with its
+# index, and the program's moving `selected` there keeps it. The others show
+# the selected page alone, and nothing swipes it.
+
+sngl test --platform=none app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=android --language=kotlin app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=android --language=kotlin swipe.sngl
+stdout 'ok   1 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component pages ui.node {
+    var shown = 1
+    ui.pager(selected=shown, items=["one", "two", "three"], style={flex=1.0}, @change(i) {
+        shown = i
+    }) {
+        component page(item, i) {
+            ui.text(value="{item} at {i}")
+        }
+    }
+}
+
+func testShowsTheSelectedPage(t test.Test, c pages) {
+    t.assert(c.shown == 1)
+}
+
+ui.app(title="Pages") {
+    pages()
+}
+-- swipe.sngl --
+import mobile "sngl:test/mobile"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component pages ui.node {
+    var shown = 1
+    var heard = -1
+    ui.pager #pager(selected=shown, items=["one", "two", "three"], style={flex=1.0}, @change(i) {
+        heard = i
+        shown = i
+    }) {
+        component page(item, i) {
+            ui.text(value="{item} at {i}")
+        }
+    }
+}
+
+func testASwipeTurnsThePage(t test.Test, c pages) {
+    mobile.swipe(c.pager, mobile.Toward.left)
+    t.assert(c.heard == 2)
+    t.assert(c.shown == 2)
+    mobile.swipe(c.pager, mobile.Toward.right)
+    t.assert(c.heard == 1)
+    mobile.swipe(c.pager, mobile.Toward.right)
+    t.assert(c.shown == 0)
+}
+
+ui.app(title="Pages") {
+    pages()
+}
+-- testrun/android/kotlin/app.sngl/pages/1 --
+sha256:7aa6b6ab9e637e65a8d358ab2b22c4a4
+{
+  "results": [
+    {
+      "Desc": "ShowsTheSelectedPage",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/swipe.sngl/pages/1 --
+sha256:6f40d7345df834faafd26d0553b4dbe8
+{
+  "results": [
+    {
+      "Desc": "ASwipeTurnsThePage",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/pages/1 --
+sha256:45004f321fff56e4f62ed3a5d1bd072d
+{
+  "results": [
+    {
+      "Desc": "ShowsTheSelectedPage",
+      "Passed": true
+    }
+  ]
+}

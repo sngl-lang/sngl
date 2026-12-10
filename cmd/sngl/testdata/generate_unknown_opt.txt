@@ -8,6 +8,11 @@ stderr 'unknown --opt "port"'
 # accepted; targets that don't declare it silently skip applying it.
 sngl generate --platform html --opt listen=127.0.0.1:9000 --out=out app.sngl
 
+# A target the flags alone name is held to the same schema.
+! sngl generate --language go --platform bubbletea --opt bogus=1 --out=out2 bare.sngl
+stderr 'unknown --opt "bogus"'
+sngl generate --language go --platform bubbletea --opt package=foo --opt name=App --out=out2 bare.sngl
+
 -- app.sngl --
 import . "sngl:ui"
 
@@ -17,4 +22,11 @@ component main node {
 
 app {
     main
+}
+
+-- bare.sngl --
+import "sngl:ui"
+
+ui.app {
+    ui.text(value="hi")
 }

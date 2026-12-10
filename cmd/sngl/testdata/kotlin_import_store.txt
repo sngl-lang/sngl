@@ -1,0 +1,46 @@
+# A kotlin: import's package is stored behind the Kotlin file the handler
+# read and the compiler that compiled it: checked again, nothing changed, it
+# is replayed and kotlinc does not run; the file edited, it is a miss, and
+# the package declares what the file now does.
+env SNGL_GENCACHE_DIR=$WORK/store
+
+sngl check --debug app.sngl
+! stderr 'gencache hit" req="sngl.scheme'
+
+sngl check --debug app.sngl
+stderr 'gencache hit" req="sngl.scheme'
+
+cp greeter2.kt native/greeter.kt
+! sngl check --debug app.sngl
+! stderr 'gencache hit" req="sngl.scheme'
+stderr 'greet'
+
+-- app.sngl --
+import greeter "kotlin:./native/greeter.kt"
+import ui "sngl:ui"
+
+ui.app {
+    ui.text(value=greeter.Greeter.greet("sngl"))
+}
+-- native/greeter.kt --
+package us.x.native
+
+object Greeter {
+    fun greet(name: String): String = "hello " + name
+}
+-- greeter2.kt --
+package us.x.native
+
+object Greeter {
+    fun welcome(name: String): String = "welcome " + name
+}
+-- testrun/kotlinc/1 --
+sha256:5e93ed804c686c896d8af5243cbfc5e4
+{
+  "stdout": "[{\"Kind\":2,\"FQName\":\"us/x/native/Greeter\",\"Funcs\":[{\"Name\":\"greet\",\"Params\":[{\"Name\":\"name\",\"Type\":{\"Class\":\"kotlin/String\"}}],\"Result\":{\"Class\":\"kotlin/String\"}}]}]"
+}
+-- testrun/kotlinc/2 --
+sha256:782811ce90e3444d5e62225529818c0f
+{
+  "stdout": "[{\"Kind\":2,\"FQName\":\"us/x/native/Greeter\",\"Funcs\":[{\"Name\":\"welcome\",\"Params\":[{\"Name\":\"name\",\"Type\":{\"Class\":\"kotlin/String\"}}],\"Result\":{\"Class\":\"kotlin/String\"}}]}]"
+}

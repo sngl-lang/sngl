@@ -151,7 +151,7 @@ app {
     main
 }
 -- testrun/android/kotlin/entry.sngl/main/1 --
-sha256:134086957ecf2ce039712b467cccfa16
+sha256:f1d4ca90628ee7761bfca00bf088f4ed
 {
   "results": [
     {
@@ -161,7 +161,7 @@ sha256:134086957ecf2ce039712b467cccfa16
   ]
 }
 -- testrun/android/kotlin/fallback.sngl/main/1 --
-sha256:5df29ef31d20a31916e9817d975d4dee
+sha256:19343a98de027de104768ea537bece5b
 {
   "results": [
     {
@@ -211,7 +211,7 @@ sha256:7b26558cc9d2c881fed91629b017032c
   ]
 }
 -- testrun/gtk4/go/entry.sngl/main/1 --
-sha256:becac865570afd9f7aa87c34ecb85660
+sha256:1c79e6fa1847e4397bf272326cbad004
 {
   "results": [
     {
@@ -221,7 +221,7 @@ sha256:becac865570afd9f7aa87c34ecb85660
   ]
 }
 -- testrun/gtk4/go/fallback.sngl/main/1 --
-sha256:e5cbeddc0fba5793558f0259f6b9edb2
+sha256:dbe9cf35d5873038fea83d9bffcfa822
 {
   "results": [
     {

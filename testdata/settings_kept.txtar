@@ -255,7 +255,7 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 	if text == "" {
 		return nil
 	}
-	__match1 := func() Result__string {
+	__match0 := func() Result__string {
 		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
 			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -263,8 +263,8 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match1.tag == 0):
-		got := __match1.Ok
+	case (__match0.tag == 0):
+		got := __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -293,7 +293,7 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 	if text == "" {
 		return nil
 	}
-	__match1 := func() Result__int {
+	__match0 := func() Result__int {
 		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
 			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -301,8 +301,8 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match1.tag == 0):
-		var got int = __match1.Ok
+	case (__match0.tag == 0):
+		var got int = __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -351,7 +351,8 @@ func (m *Model) __effect1_mount() {
 		__lt0 = snglSome("English")
 	}
 	m.held__inst0 = __lt0
-	m.language = m.held__inst0
+	__held_value := m.held__inst0
+	m.language = __held_value
 	m.__effect2_dirty = true
 	m.__effects0_settle()
 }
@@ -407,7 +408,8 @@ func (m *Model) __effect4_mount() {
 		__lt1 = snglSome(1)
 	}
 	m.held__inst1 = __lt1
-	m.count = m.held__inst1
+	__held_value := m.held__inst1
+	m.count = __held_value
 	m.__effect5_dirty = true
 	m.__effects0_settle()
 }
@@ -893,7 +895,7 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 	if text == "" {
 		return nil
 	}
-	__match1 := func() Result__string {
+	__match0 := func() Result__string {
 		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
 			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -901,8 +903,8 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match1.tag == 0):
-		got := __match1.Ok
+	case (__match0.tag == 0):
+		got := __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -931,7 +933,7 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 	if text == "" {
 		return nil
 	}
-	__match1 := func() Result__int {
+	__match0 := func() Result__int {
 		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
 			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -939,8 +941,8 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match1.tag == 0):
-		var got int = __match1.Ok
+	case (__match0.tag == 0):
+		var got int = __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -990,7 +992,8 @@ func (m *Model) __effect5_mount() {
 		__lt0 = snglSome("English")
 	}
 	m.held__inst0__inst0 = __lt0
-	m.language = m.held__inst0__inst0
+	__held_value := m.held__inst0__inst0
+	m.language = __held_value
 	m.__effect6_dirty = true
 	m.__effects1_settle()
 }
@@ -1031,7 +1034,8 @@ func (m *Model) __effect7_mount() {
 		__lt1 = snglSome(1)
 	}
 	m.held__inst1__inst0 = __lt1
-	m.count = m.held__inst1__inst0
+	__held_value := m.held__inst1__inst0
+	m.count = __held_value
 	m.__effect8_dirty = true
 	m.__effects1_settle()
 }
@@ -1264,7 +1268,8 @@ func (c *PrefsInstance) __effect0_mount() {
 		__lt0 = snglSome("English")
 	}
 	c.held__inst0 = __lt0
-	c.__model.language = c.held__inst0
+	__held_value := c.held__inst0
+	c.__model.language = __held_value
 	c.__model.__effect6_dirty = true
 	c.__model.__effects1_settle()
 }
@@ -1303,7 +1308,8 @@ func (c *PrefsInstance) __effect2_mount() {
 		__lt1 = snglSome(1)
 	}
 	c.held__inst1 = __lt1
-	c.__model.count = c.held__inst1
+	__held_value := c.held__inst1
+	c.__model.count = __held_value
 	c.__model.__effect8_dirty = true
 	c.__model.__effects1_settle()
 }
@@ -1578,6 +1584,7 @@ type _MenuEntryState struct {
 	Labeled  bool
 	Disabled bool
 	Checked  bool
+	Group    bool
 	Select   func()
 }
 
@@ -1642,7 +1649,7 @@ func Load__string(name string, __ctx_store Store) *string {
 	if text == "" {
 		return nil
 	}
-	__match1 := func() Result__string {
+	__match0 := func() Result__string {
 		__snglV, __snglMsg := sngljson.Decode[string](text, &sngljson.Codec{Kind: sngljson.String})
 		if __snglMsg != "" {
 			return Result__string{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -1650,8 +1657,8 @@ func Load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match1.tag == 0):
-		got := __match1.Ok
+	case (__match0.tag == 0):
+		got := __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -1680,7 +1687,7 @@ func Load__int(name string, __ctx_store Store) *int {
 	if text == "" {
 		return nil
 	}
-	__match1 := func() Result__int {
+	__match0 := func() Result__int {
 		__snglV, __snglMsg := sngljson.Decode[int](text, &sngljson.Codec{Kind: sngljson.Int})
 		if __snglMsg != "" {
 			return Result__int{tag: 1, Failed: Failure{Kind: "decode", Message: __snglMsg}}
@@ -1688,8 +1695,8 @@ func Load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match1.tag == 0):
-		var got int = __match1.Ok
+	case (__match0.tag == 0):
+		var got int = __match0.Ok
 		return snglSome(got)
 	default:
 		return nil
@@ -1924,6 +1931,7 @@ func _barForget(box cgo.Widget) {
 	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header", nil)
 	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu", nil)
 	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided", nil)
+	cgo.SnglSearchForget(box)
 }
 
 func _windowFor(app *cgo.GApplication) cgo.Widget {
@@ -1971,7 +1979,18 @@ func _menuApply(box cgo.Widget) {
 		if button != nil {
 			menu := cgo.GMenuNew()
 			group := cgo.GSimpleActionGroupNew()
-			_menuItemsFrom(cgo.GtkWidgetGetFirstChild(box), menu, group, 0)
+			var __lt0 *cgo.Widget
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild(box)) == 1 {
+				__lt0 = _firstLeafFrom(cgo.GtkWidgetGetFirstChild(box))
+			} else {
+				__lt0 = nil
+			}
+			only := __lt0
+			if (only != nil) && (_entriesFrom(cgo.GtkWidgetGetFirstChild((*(only)))) > 0) {
+				_menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(only)))), menu, group, 0, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(only)))))
+			} else {
+				_menuItemsFrom(_sectionless(cgo.GtkWidgetGetFirstChild(box)), menu, group, 0)
+			}
 			cgo.GtkWidgetInsertActionGroup((cgo.Widget)(unsafe.Pointer((*(win)))), "sngl", (cgo.Actions)(unsafe.Pointer(group)))
 			cgo.GtkMenuButtonSetPopover((cgo.MenuButton)(unsafe.Pointer((*(button)))), cgo.GtkPopoverMenuNewFromModel((cgo.MenuModel)(unsafe.Pointer(menu))))
 			cgo.GObjectUnref(cgo.Pointer(group))
@@ -2069,7 +2088,7 @@ func _keysBack(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Point
 	if ((box == nil) || (keyval != 65307)) || (((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0))) {
 		return false
 	}
-	return _windowBack((*(box)))
+	return (cgo.SnglSearchClose((*(box))) || _windowBack((*(box))))
 }
 
 func _barApply(box cgo.Widget) {
@@ -2077,6 +2096,123 @@ func _barApply(box cgo.Widget) {
 	if win != nil {
 		_barApplyTo(box, (*(win)))
 	}
+}
+
+func _leavesFrom(c *cgo.Widget) int {
+	if c != nil {
+		var rest int = _leavesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			var __lt0 int
+			if (*(e)).Group {
+				__lt0 = _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			} else {
+				__lt0 = 1
+			}
+			return (rest + __lt0)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _firstLeafFrom(c *cgo.Widget) *cgo.Widget {
+	if c != nil {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			if !(*(e)).Group {
+				return c
+			}
+			inner := _firstLeafFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			if inner != nil {
+				return inner
+			}
+		}
+		return _firstLeafFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+	}
+	return nil
+}
+
+func _entriesFrom(c *cgo.Widget) int {
+	if c != nil {
+		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		if func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
+			return (rest + 1)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _menuLeavesFrom(c *cgo.Widget, sub cgo.Menu, group cgo.ActionGroup, n int, checkable bool) int {
+	if c != nil {
+		var next int = n
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			if !(*(e)).Group {
+				next = _menuAdd(sub, group, n, (*(c)), checkable)
+			} else {
+				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
+					inner := cgo.GtkWidgetGetFirstChild((*(c)))
+					next = _menuSection(sub, (*(e)).Label, func(sec cgo.Menu) int { return _menuLeavesFrom(inner, sec, group, n, checkable) })
+				}
+			}
+		}
+		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling((*(c))), sub, group, next, checkable)
+	}
+	return n
+}
+
+func _sectionless(c *cgo.Widget) *cgo.Widget {
+	first := _firstEntryFrom(c)
+	if (first != nil) && (_entriesFrom(c) == 1) {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(first)))), "sngl-menu-entry"))
+		if ((e != nil) && (*(e)).Group) && ((*(e)).Label == "") {
+			return _sectionless(cgo.GtkWidgetGetFirstChild((*(first))))
+		}
+	}
+	return c
+}
+
+func _checkedFrom(c *cgo.Widget) bool {
+	if c != nil {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if (e != nil) && ((*(e)).Checked || ((*(e)).Group && _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))) {
+			return true
+		}
+		return _checkedFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+	}
+	return false
 }
 
 func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) int {
@@ -2088,14 +2224,21 @@ func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) 
 			}
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
-		if e != nil {
-			if _entriesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) == 0 {
-				next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
-			} else {
-				sub := cgo.GMenuNew()
-				next = _menuLeavesFrom(cgo.GtkWidgetGetFirstChild((*(c))), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))
-				cgo.GMenuAppendSubmenu(menu, (*(e)).Label, (cgo.MenuModel)(unsafe.Pointer(sub)))
-				cgo.GObjectUnref(cgo.Pointer(sub))
+		if (e != nil) && (*(e)).Group {
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
+				inner := cgo.GtkWidgetGetFirstChild((*(c)))
+				next = _menuSection(menu, (*(e)).Label, func(sec cgo.Menu) int { return _menuItemsFrom(inner, sec, group, n) })
+			}
+		} else {
+			if e != nil {
+				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) == 0 {
+					next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
+				} else {
+					sub := cgo.GMenuNew()
+					next = _menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(c)))), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))
+					cgo.GMenuAppendSubmenu(menu, (*(e)).Label, (cgo.MenuModel)(unsafe.Pointer(sub)))
+					cgo.GObjectUnref(cgo.Pointer(sub))
+				}
 			}
 		}
 		return _menuItemsFrom(cgo.GtkWidgetGetNextSibling((*(c))), menu, group, next)
@@ -2213,7 +2356,7 @@ func _barApplyTo(box cgo.Widget, win cgo.Window) {
 	canBack := (_backFrom(cgo.GtkWidgetGetFirstChild(box)) != nil)
 	if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided") == nil {
 		cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided", cgo.Pointer(box))
-		if (entries > 0) || canBack {
+		if ((entries > 0) || canBack) || cgo.SnglSearchHas(box) {
 			made := cgo.GtkHeaderBarNew()
 			_setBarPart(box, "sngl-header", made)
 			cgo.GtkWindowSetTitlebar(win, made)
@@ -2245,22 +2388,7 @@ func _barApplyTo(box cgo.Widget, win cgo.Window) {
 	if menu != nil {
 		cgo.SetVisible((*(menu)), (entries > 0))
 	}
-}
-
-func _entriesFrom(c *cgo.Widget) int {
-	if c != nil {
-		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
-		if func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
-			return (rest + 1)
-		}
-		return rest
-	}
-	return 0
+	cgo.SnglSearchApply(box)
 }
 
 func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkable bool) int {
@@ -2285,36 +2413,27 @@ func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkab
 	return (n + 1)
 }
 
-func _menuLeavesFrom(c *cgo.Widget, sub cgo.Menu, group cgo.ActionGroup, n int, checkable bool) int {
+func _menuSection(menu cgo.Menu, label string, fill func(cgo.Menu) int) int {
+	sec := cgo.GMenuNew()
+	var next int = fill(sec)
+	cgo.SnglMenuAppendSection(menu, label, (cgo.MenuModel)(unsafe.Pointer(sec)))
+	cgo.GObjectUnref(cgo.Pointer(sec))
+	return next
+}
+
+func _firstEntryFrom(c *cgo.Widget) *cgo.Widget {
 	if c != nil {
-		var next int = n
 		if func(h any) *_MenuEntryState {
 			if v, ok := h.(_MenuEntryState); ok {
 				return &v
 			}
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
-			next = _menuAdd(sub, group, n, (*(c)), checkable)
+			return c
 		}
-		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling((*(c))), sub, group, next, checkable)
+		return _firstEntryFrom(cgo.GtkWidgetGetNextSibling((*(c))))
 	}
-	return n
-}
-
-func _checkedFrom(c *cgo.Widget) bool {
-	if c != nil {
-		e := func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
-		if (e != nil) && (*(e)).Checked {
-			return true
-		}
-		return _checkedFrom(cgo.GtkWidgetGetNextSibling((*(c))))
-	}
-	return false
+	return nil
 }
 
 func _iconDir(display cgo.Object) string {
@@ -2450,7 +2569,8 @@ func __effect5_mount() {
 		__lt0 = snglSome("English")
 	}
 	m.held__inst0__inst0 = __lt0
-	m.language = m.held__inst0__inst0
+	__held_value := m.held__inst0__inst0
+	m.language = __held_value
 	m.__effect6_dirty = true
 	__effects1_settle()
 }
@@ -2491,7 +2611,8 @@ func __effect7_mount() {
 		__lt1 = snglSome(1)
 	}
 	m.held__inst1__inst0 = __lt1
-	m.count = m.held__inst1__inst0
+	__held_value := m.held__inst1__inst0
+	m.count = __held_value
 	m.__effect8_dirty = true
 	__effects1_settle()
 }
@@ -2679,14 +2800,15 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
--- out/kotlin/android/app/src/main/java/test/sngl/app/MainScreen.kt --
+-- out/kotlin/android/app/src/main/java/test/sngl/settings/MainScreen.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
 
-package test.sngl.app
+package test.sngl.settings
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -2778,10 +2900,10 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
         if ((text == "")) {
         	return null
         }
-        var __match1: SnglResult__string = run { val __r = SnglCodec.decode(text, SnglCodec.string()); if (__r.error != null) SnglResult__string.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__string.Ok(__r.value) }
+        var __match0: SnglResult__string = run { val __r = SnglCodec.decode(text, SnglCodec.string()); if (__r.error != null) SnglResult__string.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__string.Ok(__r.value) }
         when {
-        	(__match1 is SnglResult__string.Ok) -> {
-        		var got = (__match1 as SnglResult__string.Ok).value
+        	(__match0 is SnglResult__string.Ok) -> {
+        		var got = (__match0 as SnglResult__string.Ok).value
         		return got
         	}
         	else -> {
@@ -2804,10 +2926,10 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
         if ((text == "")) {
         	return null
         }
-        var __match1: SnglResult__int = run { val __r = SnglCodec.decode(text, SnglCodec.int()); if (__r.error != null) SnglResult__int.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__int.Ok(__r.value) }
+        var __match0: SnglResult__int = run { val __r = SnglCodec.decode(text, SnglCodec.int()); if (__r.error != null) SnglResult__int.Failed(Failure(kind = SnglFailureKind.DECODE, message = __r.error!!)) else SnglResult__int.Ok(__r.value) }
         when {
-        	(__match1 is SnglResult__int.Ok) -> {
-        		var got = (__match1 as SnglResult__int.Ok).value
+        	(__match0 is SnglResult__int.Ok) -> {
+        		var got = (__match0 as SnglResult__int.Ok).value
         		return got
         	}
         	else -> {
@@ -2887,10 +3009,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.shown) {
         DisposableEffect(Unit) {
             state.held__inst0__inst0 = null
@@ -2901,7 +3038,8 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         DisposableEffect(Unit) {
             var got: String? = state.load__string("language", state.__ctx_store)
             state.held__inst0__inst0 = (if ((got != null)) got else "English")
-            state.language = state.held__inst0__inst0
+            var __held_value: String? = state.held__inst0__inst0
+            state.language = __held_value
             state.__effect6_dirty = true
             state.__effects1_settle()
             onDispose {
@@ -2910,7 +3048,8 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         DisposableEffect(Unit) {
             var got: Int? = state.load__int("count", state.__ctx_store)
             state.held__inst1__inst0 = (if ((got != null)) got else 1)
-            state.count = state.held__inst1__inst0
+            var __held_value: Int? = state.held__inst1__inst0
+            state.count = __held_value
             state.__effect8_dirty = true
             state.__effects1_settle()
             onDispose {
@@ -2999,7 +3138,8 @@ fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?
     DisposableEffect(Unit) {
         var got: String? = state.load__string("language", __ctx_store)
         held__inst0 = (if ((got != null)) got else "English")
-        state.language = held__inst0
+        var __held_value: String? = held__inst0
+        state.language = __held_value
         state.__effect6_dirty = true
         state.__effects1_settle()
         onDispose {
@@ -3008,15 +3148,16 @@ fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?
     DisposableEffect(Unit) {
         var got: Int? = state.load__int("count", __ctx_store)
         held__inst1 = (if ((got != null)) got else 1)
-        state.count = held__inst1
+        var __held_value: Int? = held__inst1
+        state.count = __held_value
         state.__effect8_dirty = true
         state.__effects1_settle()
         onDispose {
         }
     }
 }
--- out/kotlin/android/app/src/main/java/test/sngl/app/SnglCodec.kt --
-package test.sngl.app
+-- out/kotlin/android/app/src/main/java/test/sngl/settings/SnglCodec.kt --
+package test.sngl.settings
 
 // The runtime behind sngl:json and sngl:http, written beside MainScreen.kt
 // when a program reaches either. The compiler hands each call a Codec it
@@ -3458,10 +3599,10 @@ class SnglCodecArgs(private val values: List<Any?>) {
     @Suppress("UNCHECKED_CAST")
     fun <F> at(i: Int): F = values[i] as F
 }
--- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
+-- out/kotlin/android/app/src/test/kotlin/test/sngl/settings/MainScreenTest.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
 
-package test.sngl.app
+package test.sngl.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -3482,6 +3623,7 @@ class MainScreenTest {
     @Test fun testStartsAtTheDefaultAndWritesNothing() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.language == \"English\")", (c.language == "English"))
         org.junit.Assert.assertTrue("(c.load__string(\"language\", Store()) == null)", (c.load__string("language", Store()) == null))
@@ -3490,6 +3632,7 @@ class MainScreenTest {
     @Test fun testAChangeOutlivesARemount() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.language = "Deutsch"
@@ -3520,6 +3663,7 @@ class MainScreenTest {
     @Test fun testEachTestStartsWithNone() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.load__string(\"language\", Store()) == null)", (c.load__string("language", Store()) == null))
         org.junit.Assert.assertTrue("(c.language == \"English\")", (c.language == "English"))
@@ -3530,6 +3674,7 @@ class MainScreenTest {
         __pre["shown"] = false
         val c = MainScreenState(__pre)
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.save__int("count", 7, Store())
@@ -3548,6 +3693,7 @@ class MainScreenTest {
         __pre["shown"] = false
         val c = MainScreenState(__pre)
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.save__string("count", "seven", Store())
@@ -3564,6 +3710,7 @@ class MainScreenTest {
     @Test fun testAScopeKeepsItsOwn() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.runOnUiThread {
             c.save__string("language", "Español", Store())
@@ -3626,10 +3773,10 @@ window.__sngl_boot = () => {
       return null;
     }
     ;
-    let __match1 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "str" }));
-    if (__match1.tag === "ok") {
+    let __match0 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "str" }));
+    if (__match0.tag === "ok") {
       ;
-      let got = __match1.value;
+      let got = __match0.value;
       return got;
     } else {
       ;
@@ -3654,10 +3801,10 @@ window.__sngl_boot = () => {
       return null;
     }
     ;
-    let __match1 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "i" }));
-    if (__match1.tag === "ok") {
+    let __match0 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "i" }));
+    if (__match0.tag === "ok") {
       ;
-      let got = __match1.value;
+      let got = __match0.value;
       return got;
     } else {
       ;
@@ -3668,7 +3815,8 @@ window.__sngl_boot = () => {
   function __effect5_mount() {
     let got = load__string("language", __ctx_store);
     state.held__inst0__inst0 = got !== null ? got : "English";
-    state.language = state.held__inst0__inst0;
+    let __held_value = state.held__inst0__inst0;
+    state.language = __held_value;
     __effect6_dirty = true;
     __effects1_settle();
   }
@@ -3683,7 +3831,8 @@ window.__sngl_boot = () => {
   function __effect7_mount() {
     let got = load__int("count", __ctx_store);
     state.held__inst1__inst0 = got !== null ? got : 1;
-    state.count = state.held__inst1__inst0;
+    let __held_value = state.held__inst1__inst0;
+    state.count = __held_value;
     __effect8_dirty = true;
     __effects1_settle();
   }
@@ -4043,12 +4192,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:674684edae7aab56104f7bfb74485fb4
+pass sha256:1d7b57d64ed98ef2b6268063322d95f7
 -- run/go/fyne --
-pass sha256:f87253492d10f3018b301fb448d04904
+pass sha256:c07510ad282adf3fa4dda7fc6316fa85
 -- run/go/gtk4 --
-pass sha256:7d6721dda2a0818b81d891b2fa7ee663
+pass sha256:250b3fc6d9a6193d46d4d90e3423a984
 -- run/kotlin/android --
-pass sha256:f2569aa781d291ac7a0bbafd00695f7f
+pass sha256:ecec1e17c44edce9796bda10c5830549
 -- run/none/html --
-pass sha256:3b1e5e3d608294feae7af6f6bb2998be
+pass sha256:ef137ad39ffce50af0a39977c8eda05a

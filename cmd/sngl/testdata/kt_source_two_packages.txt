@@ -1,0 +1,39 @@
+# Two packages may each name a Kotlin file `impl.kt`: they are two files, not
+# one, and a build that writes both under one name declines naming both
+# marks rather than shipping one of them for both packages.
+
+! sngl build --platform=android app.sngl
+stderr 'are both written as impl.kt'
+
+-- app.sngl --
+import a "./a"
+import b "./b"
+import ui "sngl:ui"
+
+ui.app {
+    ui.text(value=a.hello() + b.hello())
+}
+-- a/a.sngl --
+import kt "sngl:language/kotlin"
+
+#[kt.source("impl.kt")]
+#[kt.native("us.x.a.A.hello")]
+func hello() string
+-- a/impl.kt --
+package us.x.a
+
+object A {
+    fun hello(): String = "a"
+}
+-- b/b.sngl --
+import kt "sngl:language/kotlin"
+
+#[kt.source("impl.kt")]
+#[kt.native("us.x.b.B.hello")]
+func hello() string
+-- b/impl.kt --
+package us.x.b
+
+object B {
+    fun hello(): String = "b"
+}

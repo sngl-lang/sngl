@@ -1261,6 +1261,11 @@ type _storeFind__result struct {
 	Out2   int
 }
 
+type _filenameFromUri__result struct {
+	Result *string
+	Out2   *cgo.Error
+}
+
 type _fileGetContents__result struct {
 	Result bool
 	Out1   *cgo.Contents
@@ -1298,7 +1303,7 @@ type __remote_state0__inst struct {
 type __child0__inst struct {
 	__prop___p0    bool
 	__prop___p1    string
-	__prop___on0   func()
+	__prop___on0   func(bool)
 	__root         cgo.Widget
 	__slot0        []cgo.Widget
 	__anchor0      cgo.Widget
@@ -1479,6 +1484,11 @@ type _KeyState struct {
 
 type _LookCssState struct {
 	Name string
+	Key  string
+}
+
+type _LooksState struct {
+	Count int
 }
 
 type _MenuEntryState struct {
@@ -1486,6 +1496,7 @@ type _MenuEntryState struct {
 	Labeled  bool
 	Disabled bool
 	Checked  bool
+	Group    bool
 	Select   func()
 }
 
@@ -1502,10 +1513,6 @@ type _TabPageState struct {
 
 type _BackState struct {
 	Press func()
-}
-
-type _LooksState struct {
-	Count int
 }
 
 type snglState struct {
@@ -2058,6 +2065,40 @@ func UnrefPicture(p cgo.Picture) {
 	_pictureLetGo((cgo.Object)(unsafe.Pointer(p)))
 }
 
+func _rtKeyHeard() string {
+	h := m._heard
+	if h.Hearing {
+		return h.Key
+	}
+	return ""
+}
+
+func _rtKeyHeld(which int) bool {
+	h := m._heard
+	if h.Hearing {
+		if which == 0 {
+			return h.Ctrl
+		} else {
+			if which == 1 {
+				return h.Alt
+			} else {
+				if which == 2 {
+					return h.Shift
+				} else {
+					if which == 3 {
+						return h.Meta
+					} else {
+						if which == 4 {
+							return h.Editing
+						}
+					}
+				}
+			}
+		}
+	}
+	return false
+}
+
 func Paint(ctx cgo.CairoContext, style Style) {
 	if style.Fill.A > 0 {
 		Source(ctx, style.Fill)
@@ -2074,6 +2115,19 @@ func Paint(ctx cgo.CairoContext, style Style) {
 		Source(ctx, style.Stroke)
 		cgo.CairoStroke(ctx)
 	}
+}
+
+func ImageFailure(w cgo.Widget) string {
+	img := func(h any) *_ImageState {
+		if v, ok := h.(_ImageState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-image"))
+	if img != nil {
+		return (*(img)).Failure
+	}
+	return ""
 }
 
 func PaintPicture(cr cgo.CairoContext, p cgo.Picture, x float64, y float64, w float64, h float64) {
@@ -2635,6 +2689,7 @@ func _barForget(box cgo.Widget) {
 	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header", nil)
 	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu", nil)
 	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided", nil)
+	cgo.SnglSearchForget(box)
 }
 
 func _windowFor(app *cgo.GApplication) cgo.Widget {
@@ -2682,7 +2737,18 @@ func _menuApply(box cgo.Widget) {
 		if button != nil {
 			menu := cgo.GMenuNew()
 			group := cgo.GSimpleActionGroupNew()
-			_menuItemsFrom(cgo.GtkWidgetGetFirstChild(box), menu, group, 0)
+			var __lt0 *cgo.Widget
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild(box)) == 1 {
+				__lt0 = _firstLeafFrom(cgo.GtkWidgetGetFirstChild(box))
+			} else {
+				__lt0 = nil
+			}
+			only := __lt0
+			if (only != nil) && (_entriesFrom(cgo.GtkWidgetGetFirstChild((*(only)))) > 0) {
+				_menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(only)))), menu, group, 0, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(only)))))
+			} else {
+				_menuItemsFrom(_sectionless(cgo.GtkWidgetGetFirstChild(box)), menu, group, 0)
+			}
 			cgo.GtkWidgetInsertActionGroup((cgo.Widget)(unsafe.Pointer((*(win)))), "sngl", (cgo.Actions)(unsafe.Pointer(group)))
 			cgo.GtkMenuButtonSetPopover((cgo.MenuButton)(unsafe.Pointer((*(button)))), cgo.GtkPopoverMenuNewFromModel((cgo.MenuModel)(unsafe.Pointer(menu))))
 			cgo.GObjectUnref(cgo.Pointer(group))
@@ -2714,21 +2780,38 @@ func _pictureRead(url__l0 string, pic cgo.Object) {
 		__lt0 = url__l0
 	}
 	name := __lt0
-	a := cgo.SnglCarried(name)
-	if a != nil {
-		b := cgo.GBytesNewStatic(cgo.SnglAssetData((*(a))), cgo.SnglAssetLen((*(a))))
-		_pictureArrived(pic, b)
-		cgo.GBytesUnref(b)
-		return
+	if string([]rune(url__l0)[0:5]) == "file:" {
+		var uriErr *cgo.Error
+		__ref0 := _filenameFromUri__result(cgo.GFilenameFromUri(url__l0, nil, uriErr))
+		uriErr = __ref0.Out2
+		path := __ref0.Result
+		if path == nil {
+			why := ""
+			if uriErr != nil {
+				why = cgo.GErrorMessage((*(uriErr)))
+				cgo.GErrorFree((*(uriErr)))
+			}
+			_pictureFailed(pic, why)
+			return
+		}
+		name = (*(path))
+	} else {
+		a := cgo.SnglCarried(name)
+		if a != nil {
+			b := cgo.GBytesNewStatic(cgo.SnglAssetData((*(a))), cgo.SnglAssetLen((*(a))))
+			_pictureArrived(pic, b)
+			cgo.GBytesUnref(b)
+			return
+		}
 	}
 	var contents *cgo.Contents
 	var length__l0 int = 0
 	var err *cgo.Error
-	__ref0 := _fileGetContents__result(cgo.GFileGetContents(name, contents, length__l0, err))
-	contents = __ref0.Out1
-	length__l0 = __ref0.Out2
-	err = __ref0.Out3
-	read := __ref0.Result
+	__ref1 := _fileGetContents__result(cgo.GFileGetContents(name, contents, length__l0, err))
+	contents = __ref1.Out1
+	length__l0 = __ref1.Out2
+	err = __ref1.Out3
+	read := __ref1.Result
 	if !read || (contents == nil) {
 		why := ""
 		if err != nil {
@@ -3007,22 +3090,29 @@ func _menuMoved(box cgo.Widget, child cgo.Widget) {
 			_barApply(box)
 		}
 	} else {
-		if func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(child)), "sngl-menu-entry")) != nil {
+		if cgo.SnglSearchIs(child) {
 			if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel") != nil {
-				_menuApply(box)
-			} else {
-				if func(h any) *_MenuEntryState {
-					if v, ok := h.(_MenuEntryState); ok {
-						return &v
+				_barApply(box)
+				cgo.SnglSearchApply(box)
+			}
+		} else {
+			if func(h any) *_MenuEntryState {
+				if v, ok := h.(_MenuEntryState); ok {
+					return &v
+				}
+				return nil
+			}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(child)), "sngl-menu-entry")) != nil {
+				if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel") != nil {
+					_menuApply(box)
+				} else {
+					if func(h any) *_MenuEntryState {
+						if v, ok := h.(_MenuEntryState); ok {
+							return &v
+						}
+						return nil
+					}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-menu-entry")) != nil {
+						_entryChanged(box)
 					}
-					return nil
-				}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-menu-entry")) != nil {
-					_entryChanged(box)
 				}
 			}
 		}
@@ -3096,38 +3186,75 @@ func _lookOf(w cgo.Widget) _LookState {
 }
 
 func _lookSetCss(w cgo.Widget, decls string) {
-	css := cgo.DataCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css")
 	held := func(h any) *_LookCssState {
 		if v, ok := h.(_LookCssState); ok {
 			return &v
 		}
 		return nil
 	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class"))
+	var __lt0 string
 	if decls == "" {
-		if (css != nil) && (held != nil) {
-			cgo.GtkWidgetRemoveCssClass(w, (*(held)).Name)
-			cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", nil)
-			cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", nil)
-		}
+		__lt0 = ""
+	} else {
+		__lt0 = _lookRule(w, "*", decls)
+	}
+	key := __lt0
+	if (held != nil) && ((*(held)).Key == key) {
 		return
 	}
-	name := ""
 	if held != nil {
-		name = (*(held)).Name
+		cgo.GtkWidgetRemoveCssClass(w, (*(held)).Name)
+		cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", nil)
+		cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", nil)
+	}
+	if key == "" {
+		return
+	}
+	display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
+	css := cgo.DataCss(display, ("sngl-look:" + key))
+	name := ""
+	if css != nil {
+		share := func(h any) *_LookCssState {
+			if v, ok := h.(_LookCssState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(css)))), "sngl-look-share"))
+		refs := func(h any) *_LooksState {
+			if v, ok := h.(_LooksState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(css)))), "sngl-look-refs"))
+		var __lt1 string
+		if share != nil {
+			__lt1 = (*(share)).Name
+		} else {
+			__lt1 = ""
+		}
+		name = __lt1
+		var __lt2 int
+		if refs != nil {
+			__lt2 = (*(refs)).Count
+		} else {
+			__lt2 = 0
+		}
+		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer((*(css)))), "sngl-look-refs", _LooksState{Count: (__lt2 + 1)})
+		cgo.GObjectRef(cgo.Pointer((*(css))))
+		cgo.HoldCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", cgo.Pointer((*(css))), _cssShareGone)
 	} else {
 		name = _lookClass()
-	}
-	rule := _lookRule(w, name, decls)
-	if css != nil {
-		cgo.SnglCssLoad((*(css)), rule)
-	} else {
 		made := cgo.GtkCssProviderNew()
-		cgo.SnglCssLoad(made, rule)
-		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", _LookCssState{Name: name})
-		cgo.HoldCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", cgo.Pointer(made), _cssGone)
+		cgo.SnglCssLoad(made, _lookRule(w, name, decls))
+		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(made)), "sngl-look-share", _LookCssState{Name: name, Key: key})
+		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(made)), "sngl-look-refs", _LooksState{Count: 1})
+		cgo.HoldCss(display, ("sngl-look:" + key), cgo.Pointer(made), _cssGone)
 		cgo.GtkStyleContextAddProviderForDisplay(cgo.GdkDisplayGetDefault(), (cgo.StyleProvider)(unsafe.Pointer(made)), 600)
-		cgo.GtkWidgetAddCssClass(w, name)
+		cgo.GObjectRef(cgo.Pointer(made))
+		cgo.HoldCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", cgo.Pointer(made), _cssShareGone)
 	}
+	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", _LookCssState{Name: name, Key: key})
+	cgo.GtkWidgetAddCssClass(w, name)
 }
 
 func _watchParent(w cgo.Widget) {
@@ -3240,7 +3367,7 @@ func _boxUpdate(box cgo.Widget) {
 		if l.Grid {
 			cgo.GtkWidgetQueueResize(box)
 		} else {
-			need := ((l.Justify != 0) || _weightsUneven(box))
+			need := ((((l.Justify != 0) || (l.Width > 0)) || (l.Height > 0)) || _weightsUneven(box))
 			if need && !ours {
 				own := cgo.GtkWidgetGetLayoutManager(box)
 				if own != nil {
@@ -3522,7 +3649,7 @@ func _keysBack(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Point
 	if ((box == nil) || (keyval != 65307)) || (((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0))) {
 		return false
 	}
-	return _windowBack((*(box)))
+	return (cgo.SnglSearchClose((*(box))) || _windowBack((*(box))))
 }
 
 func _barApply(box cgo.Widget) {
@@ -3530,6 +3657,123 @@ func _barApply(box cgo.Widget) {
 	if win != nil {
 		_barApplyTo(box, (*(win)))
 	}
+}
+
+func _leavesFrom(c *cgo.Widget) int {
+	if c != nil {
+		var rest int = _leavesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			var __lt0 int
+			if (*(e)).Group {
+				__lt0 = _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			} else {
+				__lt0 = 1
+			}
+			return (rest + __lt0)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _firstLeafFrom(c *cgo.Widget) *cgo.Widget {
+	if c != nil {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			if !(*(e)).Group {
+				return c
+			}
+			inner := _firstLeafFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			if inner != nil {
+				return inner
+			}
+		}
+		return _firstLeafFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+	}
+	return nil
+}
+
+func _entriesFrom(c *cgo.Widget) int {
+	if c != nil {
+		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		if func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
+			return (rest + 1)
+		}
+		return rest
+	}
+	return 0
+}
+
+func _menuLeavesFrom(c *cgo.Widget, sub cgo.Menu, group cgo.ActionGroup, n int, checkable bool) int {
+	if c != nil {
+		var next int = n
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if e != nil {
+			if !(*(e)).Group {
+				next = _menuAdd(sub, group, n, (*(c)), checkable)
+			} else {
+				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
+					inner := cgo.GtkWidgetGetFirstChild((*(c)))
+					next = _menuSection(sub, (*(e)).Label, func(sec cgo.Menu) int { return _menuLeavesFrom(inner, sec, group, n, checkable) })
+				}
+			}
+		}
+		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling((*(c))), sub, group, next, checkable)
+	}
+	return n
+}
+
+func _sectionless(c *cgo.Widget) *cgo.Widget {
+	first := _firstEntryFrom(c)
+	if (first != nil) && (_entriesFrom(c) == 1) {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(first)))), "sngl-menu-entry"))
+		if ((e != nil) && (*(e)).Group) && ((*(e)).Label == "") {
+			return _sectionless(cgo.GtkWidgetGetFirstChild((*(first))))
+		}
+	}
+	return c
+}
+
+func _checkedFrom(c *cgo.Widget) bool {
+	if c != nil {
+		e := func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		if (e != nil) && ((*(e)).Checked || ((*(e)).Group && _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))) {
+			return true
+		}
+		return _checkedFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+	}
+	return false
 }
 
 func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) int {
@@ -3541,14 +3785,21 @@ func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) 
 			}
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
-		if e != nil {
-			if _entriesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) == 0 {
-				next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
-			} else {
-				sub := cgo.GMenuNew()
-				next = _menuLeavesFrom(cgo.GtkWidgetGetFirstChild((*(c))), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))
-				cgo.GMenuAppendSubmenu(menu, (*(e)).Label, (cgo.MenuModel)(unsafe.Pointer(sub)))
-				cgo.GObjectUnref(cgo.Pointer(sub))
+		if (e != nil) && (*(e)).Group {
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
+				inner := cgo.GtkWidgetGetFirstChild((*(c)))
+				next = _menuSection(menu, (*(e)).Label, func(sec cgo.Menu) int { return _menuItemsFrom(inner, sec, group, n) })
+			}
+		} else {
+			if e != nil {
+				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) == 0 {
+					next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
+				} else {
+					sub := cgo.GMenuNew()
+					next = _menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(c)))), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))
+					cgo.GMenuAppendSubmenu(menu, (*(e)).Label, (cgo.MenuModel)(unsafe.Pointer(sub)))
+					cgo.GObjectUnref(cgo.Pointer(sub))
+				}
 			}
 		}
 		return _menuItemsFrom(cgo.GtkWidgetGetNextSibling((*(c))), menu, group, next)
@@ -3593,6 +3844,25 @@ func _pictureFetch(url__l0 string, pic cgo.Object) {
 	cgo.GObjectSetData(pic, "sngl-fetch", cgo.Pointer((*(r))))
 }
 
+func _pictureFailed(pic cgo.Object, err string) {
+	p := func(h any) *_PictureState {
+		if v, ok := h.(_PictureState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData(pic, "sngl-picture"))
+	if (p == nil) || (*(p)).Released {
+		return
+	}
+	var __lt0 string
+	if err == "" {
+		__lt0 = "empty"
+	} else {
+		__lt0 = err
+	}
+	_pictureSettled(pic, __lt0)
+}
+
 func _pictureArrived(pic cgo.Object, bytes cgo.Bytes) {
 	p := func(h any) *_PictureState {
 		if v, ok := h.(_PictureState); ok {
@@ -3612,25 +3882,6 @@ func _pictureArrived(pic cgo.Object, bytes cgo.Bytes) {
 		}
 	}
 	_pictureSettled(pic, why)
-}
-
-func _pictureFailed(pic cgo.Object, err string) {
-	p := func(h any) *_PictureState {
-		if v, ok := h.(_PictureState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(pic, "sngl-picture"))
-	if (p == nil) || (*(p)).Released {
-		return
-	}
-	var __lt0 string
-	if err == "" {
-		__lt0 = "empty"
-	} else {
-		__lt0 = err
-	}
-	_pictureSettled(pic, __lt0)
 }
 
 func _surfaceGone(p cgo.Pointer) {
@@ -3828,6 +4079,49 @@ func _backPress(w cgo.Widget) {
 	}
 }
 
+func _lookRule(w cgo.Widget, class string, decls string) string {
+	node := ((cgo.GtkWidgetGetCssName(w) + ".") + class)
+	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkPopoverGetType()) {
+		return (((((node + " > contents, ") + node) + " > arrow { ") + decls) + " }")
+	}
+	rule := (((node + " { ") + decls) + " }")
+	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) && (strings.Index(decls, "background") >= 0) {
+		rule = (rule + ((((((" " + node) + ":hover { background-image: image(alpha(currentColor, 0.1)); } ") + node) + ":active, ") + node) + ":checked { background-image: image(alpha(currentColor, 0.2)); }"))
+	}
+	return rule
+}
+
+func _cssShareGone(p cgo.Pointer) {
+	css := (cgo.Object)(unsafe.Pointer((cgo.CssProvider)(unsafe.Pointer(p))))
+	refs := func(h any) *_LooksState {
+		if v, ok := h.(_LooksState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData(css, "sngl-look-refs"))
+	var __lt0 int
+	if refs != nil {
+		__lt0 = ((*(refs)).Count - 1)
+	} else {
+		__lt0 = 0
+	}
+	var n int = __lt0
+	if n > 0 {
+		cgo.GObjectSetDataFull(css, "sngl-look-refs", _LooksState{Count: n})
+	} else {
+		share := func(h any) *_LookCssState {
+			if v, ok := h.(_LookCssState); ok {
+				return &v
+			}
+			return nil
+		}(cgo.GObjectGetData(css, "sngl-look-share"))
+		if share != nil {
+			cgo.SetData((cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault())), ("sngl-look:" + (*(share)).Key), nil)
+		}
+	}
+	cgo.GObjectUnref(p)
+}
+
 func _lookClass() string {
 	display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
 	looks := func(h any) *_LooksState {
@@ -3842,18 +4136,6 @@ func _lookClass() string {
 	}
 	cgo.GObjectSetDataFull(display, "sngl-looks", _LooksState{Count: n})
 	return ("sngl-look-" + fmt.Sprint(n))
-}
-
-func _lookRule(w cgo.Widget, class string, decls string) string {
-	node := ((cgo.GtkWidgetGetCssName(w) + ".") + class)
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkPopoverGetType()) {
-		return (((((node + " > contents, ") + node) + " > arrow { ") + decls) + " }")
-	}
-	rule := (((node + " { ") + decls) + " }")
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) && (strings.Index(decls, "background") >= 0) {
-		rule = (rule + ((((((" " + node) + ":hover { background-image: image(alpha(currentColor, 0.1)); } ") + node) + ":active, ") + node) + ":checked { background-image: image(alpha(currentColor, 0.2)); }"))
-	}
-	return rule
 }
 
 func _cssGone(p cgo.Pointer) {
@@ -4024,63 +4306,49 @@ func _flexMode(box cgo.Widget) int {
 }
 
 func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
-	var axis int = int(_boxAxis(box))
-	kids := _childrenOf(box, true)
-	var n int = len(kids)
-	var minimum int = 0
-	var natural int = 0
-	var i int = 0
-	if orientation == axis {
-		for i < n {
-			var cmin int = 0
-			var cnat int = 0
-			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
-			cmin = __ref0.Out3
-			cnat = __ref0.Out4
-			minimum += cmin
-			natural += cnat
-			i += 1
-		}
-		if n > 1 {
-			minimum += (_boxSpacing(box) * (n - 1))
-			natural += (_boxSpacing(box) * (n - 1))
-		}
+	l := _lookOf(box)
+	var __lt0 int
+	if orientation == 0 {
+		__lt0 = l.Width
 	} else {
-		sized := ((forSize >= 0) && (n > 0))
-		sizes := []int{}
-		if sized {
-			sizes = _flexSizes(box, axis, forSize, -1, kids).Sizes
-		}
-		for i < n {
-			var cmin int = 0
-			var cnat int = 0
-			var __lt0 int
-			if sized {
-				__lt0 = sizes[i]
-			} else {
-				__lt0 = -1
-			}
-			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
-			cmin = __ref1.Out3
-			cnat = __ref1.Out4
-			var __lt1 int
-			if cmin > minimum {
-				__lt1 = cmin
-			} else {
-				__lt1 = minimum
-			}
-			minimum = __lt1
-			var __lt2 int
-			if cnat > natural {
-				__lt2 = cnat
-			} else {
-				__lt2 = natural
-			}
-			natural = __lt2
-			i += 1
-		}
+		__lt0 = l.Height
 	}
-	return Measured{Minimum: minimum, Natural: natural, MinimumBaseline: -1, NaturalBaseline: -1}
+	var asked int = __lt0
+	var __lt1 int
+	if orientation == 0 {
+		__lt1 = l.Height
+	} else {
+		__lt1 = l.Width
+	}
+	var across int = __lt1
+	var at int = forSize
+	if (at < 0) && (across > 0) {
+		var __lt2 int
+		if orientation == 0 {
+			__lt2 = 1
+		} else {
+			__lt2 = 0
+		}
+		var least int = _flexMeasureKids(box, __lt2, -1).Minimum
+		var __lt3 int
+		if least > across {
+			__lt3 = least
+		} else {
+			__lt3 = across
+		}
+		at = __lt3
+	}
+	m__l0 := _flexMeasureKids(box, orientation, at)
+	if asked > 0 {
+		var __lt4 int
+		if m__l0.Minimum > asked {
+			__lt4 = m__l0.Minimum
+		} else {
+			__lt4 = asked
+		}
+		m__l0.Natural = __lt4
+	}
+	return m__l0
 }
 
 func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
@@ -4519,7 +4787,7 @@ func _barApplyTo(box cgo.Widget, win cgo.Window) {
 	canBack := (_backFrom(cgo.GtkWidgetGetFirstChild(box)) != nil)
 	if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided") == nil {
 		cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided", cgo.Pointer(box))
-		if (entries > 0) || canBack {
+		if ((entries > 0) || canBack) || cgo.SnglSearchHas(box) {
 			made := cgo.GtkHeaderBarNew()
 			_setBarPart(box, "sngl-header", made)
 			cgo.GtkWindowSetTitlebar(win, made)
@@ -4551,22 +4819,7 @@ func _barApplyTo(box cgo.Widget, win cgo.Window) {
 	if menu != nil {
 		cgo.SetVisible((*(menu)), (entries > 0))
 	}
-}
-
-func _entriesFrom(c *cgo.Widget) int {
-	if c != nil {
-		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
-		if func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
-			return (rest + 1)
-		}
-		return rest
-	}
-	return 0
+	cgo.SnglSearchApply(box)
 }
 
 func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkable bool) int {
@@ -4591,36 +4844,27 @@ func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkab
 	return (n + 1)
 }
 
-func _menuLeavesFrom(c *cgo.Widget, sub cgo.Menu, group cgo.ActionGroup, n int, checkable bool) int {
+func _menuSection(menu cgo.Menu, label string, fill func(cgo.Menu) int) int {
+	sec := cgo.GMenuNew()
+	var next int = fill(sec)
+	cgo.SnglMenuAppendSection(menu, label, (cgo.MenuModel)(unsafe.Pointer(sec)))
+	cgo.GObjectUnref(cgo.Pointer(sec))
+	return next
+}
+
+func _firstEntryFrom(c *cgo.Widget) *cgo.Widget {
 	if c != nil {
-		var next int = n
 		if func(h any) *_MenuEntryState {
 			if v, ok := h.(_MenuEntryState); ok {
 				return &v
 			}
 			return nil
 		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
-			next = _menuAdd(sub, group, n, (*(c)), checkable)
+			return c
 		}
-		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling((*(c))), sub, group, next, checkable)
+		return _firstEntryFrom(cgo.GtkWidgetGetNextSibling((*(c))))
 	}
-	return n
-}
-
-func _checkedFrom(c *cgo.Widget) bool {
-	if c != nil {
-		e := func(h any) *_MenuEntryState {
-			if v, ok := h.(_MenuEntryState); ok {
-				return &v
-			}
-			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
-		if (e != nil) && (*(e)).Checked {
-			return true
-		}
-		return _checkedFrom(cgo.GtkWidgetGetNextSibling((*(c))))
-	}
-	return false
+	return nil
 }
 
 func _iconDir(display cgo.Object) string {
@@ -4668,6 +4912,26 @@ func _pictureFetched(a cgo.HttpAnswer, data unsafe.Pointer) {
 	cgo.GObjectUnref(cgo.Pointer(pic))
 }
 
+func _pictureSettled(pic cgo.Object, why string) {
+	p := func(h any) *_PictureState {
+		if v, ok := h.(_PictureState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData(pic, "sngl-picture"))
+	if p == nil {
+		return
+	}
+	var __lt0 string
+	if why == "" {
+		__lt0 = ""
+	} else {
+		__lt0 = (((*(p)).Url + ": ") + why)
+	}
+	_setPictureState(pic, _PictureState{Url: (*(p)).Url, Arrived: true, Err: __lt0, Holders: (*(p)).Holders, Released: (*(p)).Released, Width: (*(p)).Width, Height: (*(p)).Height})
+	_pictureTell(pic)
+}
+
 func _pictureDecode(pic cgo.Object, bytes cgo.Bytes) bool {
 	l := cgo.GdkPixbufLoaderNew()
 	wrote := cgo.GdkPixbufLoaderWrite(l, (cgo.Buffer)(unsafe.Pointer(cgo.GBytesGetData(bytes, nil))), cgo.GBytesGetSize(bytes), nil)
@@ -4691,26 +4955,6 @@ func _pictureDecode(pic cgo.Object, bytes cgo.Bytes) bool {
 	}
 	cgo.GObjectUnref(cgo.Pointer(l))
 	return made
-}
-
-func _pictureSettled(pic cgo.Object, why string) {
-	p := func(h any) *_PictureState {
-		if v, ok := h.(_PictureState); ok {
-			return &v
-		}
-		return nil
-	}(cgo.GObjectGetData(pic, "sngl-picture"))
-	if p == nil {
-		return
-	}
-	var __lt0 string
-	if why == "" {
-		__lt0 = ""
-	} else {
-		__lt0 = (((*(p)).Url + ": ") + why)
-	}
-	_setPictureState(pic, _PictureState{Url: (*(p)).Url, Arrived: true, Err: __lt0, Holders: (*(p)).Holders, Released: (*(p)).Released, Width: (*(p)).Width, Height: (*(p)).Height})
-	_pictureTell(pic)
 }
 
 func _windowsMade(box cgo.Widget) cgo.Store {
@@ -4825,16 +5069,64 @@ func _lookWeight(c cgo.Widget, o int) float64 {
 	return __lt1
 }
 
-func _boxSpacing(box cgo.Widget) int {
-	l := _lookOf(box)
-	if l.Spaced {
-		return l.Spacing
+func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
+	var axis int = int(_boxAxis(box))
+	kids := _childrenOf(box, true)
+	var n int = len(kids)
+	var minimum int = 0
+	var natural int = 0
+	var i int = 0
+	if orientation == axis {
+		for i < n {
+			var cmin int = 0
+			var cnat int = 0
+			__ref0 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, forSize, cmin, cnat, nil, nil))
+			cmin = __ref0.Out3
+			cnat = __ref0.Out4
+			minimum += cmin
+			natural += cnat
+			i += 1
+		}
+		if n > 1 {
+			minimum += (_boxSpacing(box) * (n - 1))
+			natural += (_boxSpacing(box) * (n - 1))
+		}
+	} else {
+		sized := ((forSize >= 0) && (n > 0))
+		sizes := []int{}
+		if sized {
+			sizes = _flexSizes(box, axis, forSize, -1, kids).Sizes
+		}
+		for i < n {
+			var cmin int = 0
+			var cnat int = 0
+			var __lt0 int
+			if sized {
+				__lt0 = sizes[i]
+			} else {
+				__lt0 = -1
+			}
+			__ref1 := _measureWidget__result(cgo.GtkWidgetMeasure(kids[i], orientation, __lt0, cmin, cnat, nil, nil))
+			cmin = __ref1.Out3
+			cnat = __ref1.Out4
+			var __lt1 int
+			if cmin > minimum {
+				__lt1 = cmin
+			} else {
+				__lt1 = minimum
+			}
+			minimum = __lt1
+			var __lt2 int
+			if cnat > natural {
+				__lt2 = cnat
+			} else {
+				__lt2 = natural
+			}
+			natural = __lt2
+			i += 1
+		}
 	}
-	own := cgo.DataLayout((cgo.Object)(unsafe.Pointer(box)), "sngl-box-layout")
-	if own != nil {
-		return int(cgo.GtkBoxLayoutGetSpacing((cgo.BoxLayout)(unsafe.Pointer((*(own))))))
-	}
-	return cgo.GtkBoxGetSpacing((cgo.PGtkBox)(unsafe.Pointer(box)))
+	return Measured{Minimum: minimum, Natural: natural, MinimumBaseline: -1, NaturalBaseline: -1}
 }
 
 func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget) _FlexSizes {
@@ -4896,6 +5188,18 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 		__lt2 = spare
 	}
 	return _FlexSizes{Sizes: sizes, Spare: __lt2}
+}
+
+func _boxSpacing(box cgo.Widget) int {
+	l := _lookOf(box)
+	if l.Spaced {
+		return l.Spacing
+	}
+	own := cgo.DataLayout((cgo.Object)(unsafe.Pointer(box)), "sngl-box-layout")
+	if own != nil {
+		return int(cgo.GtkBoxLayoutGetSpacing((cgo.BoxLayout)(unsafe.Pointer((*(own))))))
+	}
+	return cgo.GtkBoxGetSpacing((cgo.PGtkBox)(unsafe.Pointer(box)))
 }
 
 func _place(w cgo.Widget, x int, y int, width int, height int) {
@@ -5316,8 +5620,8 @@ func __renderSlot1(parent cgo.Widget) {
 					var __n6 *__child0__inst
 					if len(m.__inst3_live) > __inst3_i {
 						__n6 = m.__inst3_live[__inst3_i]
-						__child0__set___on0(__n6, func() {
-							m.failed__inst0 = true
+						__child0__set___on0(__n6, func(__on0_v bool) {
+							m.failed__inst0 = __on0_v
 							__renderSlot1(m.__n7)
 						})
 						__child0__set___p0(__n6, m.hasPhoto__inst0)
@@ -5326,8 +5630,8 @@ func __renderSlot1(parent cgo.Widget) {
 						if len(m.__inst3_live) > __inst3_i {
 							__child0__destroy(m.__inst3_live[__inst3_i])
 						}
-						__n6__made := __child0__new(m.hasPhoto__inst0, m.url__inst0, func() {
-							m.failed__inst0 = true
+						__n6__made := __child0__new(m.hasPhoto__inst0, m.url__inst0, func(__on0_v bool) {
+							m.failed__inst0 = __on0_v
 							__renderSlot1(m.__n7)
 						})
 						__n6 = __n6__made
@@ -5365,6 +5669,15 @@ func __renderSlot1(parent cgo.Widget) {
 			}
 		}()
 	}
+}
+
+func __n1_key_handler() {
+	_rtKeyHeard()
+	_rtKeyHeld(0)
+	_rtKeyHeld(1)
+	_rtKeyHeld(2)
+	_rtKeyHeld(3)
+	_rtKeyHeld(4)
 }
 
 func __n1_visible_handler(__visible bool) {
@@ -5497,7 +5810,7 @@ func __remote_state0__destroy(__self *__remote_state0__inst) {
 	return
 }
 
-func __child0__new(__p0 bool, __p1 string, __on0 func()) *__child0__inst {
+func __child0__new(__p0 bool, __p1 string, __on0 func(bool)) *__child0__inst {
 	__self := &__child0__inst{__prop___p0: __p0, __prop___p1: __p1, __prop___on0: __on0, __slot0: []cgo.Widget{}, __inst1_live: []*__remote_state0__inst{}}
 	__self.Frame__3 = _rtImageNew()
 	_rtImageSetFit(__self.Frame__3, "cover")
@@ -5507,7 +5820,9 @@ func __child0__new(__p0 bool, __p1 string, __on0 func()) *__child0__inst {
 	_rtImageOnLoad(__self.Frame__3, func() {
 	})
 	_rtImageOnFailed(__self.Frame__3, func() {
-		__self.__prop___on0()
+		ImageFailure(__self.Frame__3)
+		__on0_wrote := true
+		__self.__prop___on0(__on0_wrote)
 	})
 	__child0__renderSlot0(__self, __self.Frame__3)
 	__self.__root = __self.Frame__3
@@ -5532,7 +5847,7 @@ func __child0__set___p1(__self *__child0__inst, __v string) {
 	}
 }
 
-func __child0__set___on0(__self *__child0__inst, __v func()) {
+func __child0__set___on0(__self *__child0__inst, __v func(bool)) {
 	__self.__prop___on0 = __v
 }
 
@@ -5652,6 +5967,7 @@ func snglBuild() {
 	m.__n1 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.__n1, "Images")
 	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
+	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(m.__n1)), "sngl-key", _KeyState{Run: __n1_key_handler})
 	_rtToplevelOnVisible(m.__n1, __n1_visible_handler)
 	m.__n7 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n7)), cgo.CGtkOrientation(1))
@@ -5781,13 +6097,14 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -5796,6 +6113,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -6053,60 +6372,97 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
+class MainScreenState {
+    var visible__inst0 by mutableStateOf(true)
+    var radius__inst0 by mutableStateOf(4.0)
+    var url__inst0 by mutableStateOf("https://example.com/a.png")
+    var hasPhoto__inst0 by mutableStateOf(false)
+    var failed__inst0 by mutableStateOf(false)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        SnglAssets.init(this.context)
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var visible__inst0 by remember { mutableStateOf(true) }
-    var radius__inst0 by remember { mutableStateOf(4.0) }
-    var url__inst0 by remember { mutableStateOf("https://example.com/a.png") }
-    var hasPhoto__inst0 by remember { mutableStateOf(false) }
-    var failed__inst0 by remember { mutableStateOf(false) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
-            SnglImage(modifier = Modifier, onLoad = {}, onError = {}) {
+            SnglImage(modifier = Modifier, fit = "cover", onLoad = {}, onError = {}) {
                 SnglAssetImage(url = "logo.svg")
             }
-            SnglImage(modifier = Modifier, onLoad = {}, onError = {}) {
-                SnglRemoteImage(url = url__inst0)
+            SnglImage(modifier = Modifier, fit = "contain", onLoad = {}, onError = {}) {
+                SnglRemoteImage(url = state.url__inst0)
             }
-            SnglImage(modifier = Modifier, onLoad = {}, onError = {}) {
+            SnglImage(modifier = Modifier, fit = "contain", onLoad = {}, onError = {}) {
                 Canvas(modifier = Modifier.size(16.dp, 16.dp)) {
-                    drawCircle(color = androidx.compose.ui.graphics.Color(red = 51, green = 102, blue = 204, alpha = 255), radius = radius__inst0.toFloat(), center = Offset(8.0.toFloat(), 8.0.toFloat()))
+                    translate(left = (size.width - minOf(size.width / 16f, size.height / 16f) * 16f) / 2f, top = (size.height - minOf(size.width / 16f, size.height / 16f) * 16f) / 2f) {
+                        scale(scale = minOf(size.width / 16f, size.height / 16f), pivot = Offset.Zero) {
+                            drawCircle(color = androidx.compose.ui.graphics.Color(red = 51, green = 102, blue = 204, alpha = 255), radius = state.radius__inst0.toFloat(), center = Offset(8.0.toFloat(), 8.0.toFloat()))
+                        }
+                    }
                 }
             }
-            if ((failed__inst0 || !hasPhoto__inst0)) {
+            if ((state.failed__inst0 || !state.hasPhoto__inst0)) {
                 Text(text = "JD", modifier = modifierOf(Style(width = Measurement(px = 40.0), height = Measurement(px = 40.0), alignItems = SnglAlignment.CENTER, justifyContent = SnglJustification.CENTER, textAlign = SnglTextAlign.CENTER, background = Color(r = 204.toUByte(), g = 204.toUByte(), b = 204.toUByte()), borderRadius = Measurement(px = 20.0), display = SnglDisplay.INLINEFLEX), { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), style = LocalTextStyle.current.merge(TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit.Unspecified, fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Center)))
             } else {
-                SnglImage(modifier = flexed(styleModifier(Style(width = Measurement(px = 40.0), height = Measurement(px = 40.0), borderRadius = Measurement(px = 20.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), onLoad = {}, onError = { _ ->
-                    failed__inst0 = true
+                SnglImage(modifier = flexed(styleModifier(Style(width = Measurement(px = 40.0), height = Measurement(px = 40.0), borderRadius = Measurement(px = 20.0)), true), null, { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }), fit = "cover", onLoad = {}, onError = { _ ->
+                    state.failed__inst0 = true
                 }) {
-                    if (hasPhoto__inst0) {
-                        SnglRemoteImage(url = url__inst0)
+                    if (state.hasPhoto__inst0) {
+                        SnglRemoteImage(url = state.url__inst0)
                     }
                 }
             }
             Canvas(modifier = Modifier.size(32.dp, 32.dp)) {
-                snglDrawImage(src = "logo.svg", x = 0.0.toFloat(), y = 0.0.toFloat(), w = 16.0.toFloat(), h = 16.0.toFloat())
-                snglDrawEnter(x = 16.0.toFloat(), y = 16.0.toFloat(), sx = 2.0.toFloat(), sy = 2.0.toFloat(), w = 8.0.toFloat(), h = 8.0.toFloat())
-                drawRect(color = androidx.compose.ui.graphics.Color(red = 255, green = 0, blue = 0, alpha = 255), topLeft = Offset(0.0.toFloat(), 0.0.toFloat()), size = Size(8.0.toFloat(), 8.0.toFloat()))
-                snglDrawLeave()
+                scale(scale = minOf(size.width / 32f, size.height / 32f), pivot = Offset.Zero) {
+                    snglDrawImage(src = "logo.svg", x = 0.0.toFloat(), y = 0.0.toFloat(), w = 16.0.toFloat(), h = 16.0.toFloat())
+                    snglDrawEnter(x = 16.0.toFloat(), y = 16.0.toFloat(), sx = 2.0.toFloat(), sy = 2.0.toFloat(), w = 8.0.toFloat(), h = 8.0.toFloat())
+                    drawRect(color = androidx.compose.ui.graphics.Color(red = 255, green = 0, blue = 0, alpha = 255), topLeft = Offset(0.0.toFloat(), 0.0.toFloat()), size = Size(8.0.toFloat(), 8.0.toFloat()))
+                    snglDrawLeave()
+                }
             }
             Text(text = buildAnnotatedString {
                 append("see ")
                 append("[logo]")
             }, modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                radius__inst0 = (radius__inst0 + 1.0)
-                hasPhoto__inst0 = !hasPhoto__inst0
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                state.radius__inst0 = (state.radius__inst0 + 1.0)
+                state.hasPhoto__inst0 = !state.hasPhoto__inst0
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "grow", modifier = Modifier)
             }
         }
@@ -6186,6 +6542,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
@@ -6236,6 +6593,11 @@ object SnglAssets {
         fetched[url]?.let { return Result.success(it) }
         return withContext(Dispatchers.IO) {
             runCatching {
+                if (url.startsWith("file:")) {
+                    val path = java.net.URI(url).path
+                    return@runCatching (BitmapFactory.decodeFile(path)
+                        ?: throw java.io.IOException("cannot read $path as an image")).asImageBitmap()
+                }
                 val conn = URL(url).openConnection() as HttpURLConnection
                 try {
                     conn.connectTimeout = 15_000
@@ -6259,17 +6621,35 @@ class SnglImageEvents(val load: () -> Unit, val error: (String) -> Unit)
 
 val LocalSnglImageEvents = staticCompositionLocalOf<SnglImageEvents?> { null }
 
+// How a picture is scaled into its frame: ui.image's `fit`, by its member's
+// name, as the CSS object-fit it is named after scales it.
+val LocalSnglImageFit = staticCompositionLocalOf { ContentScale.Fit }
+
+fun snglContentScale(fit: String): ContentScale = when (fit) {
+    "cover" -> ContentScale.Crop
+    "fill" -> ContentScale.FillBounds
+    "none" -> ContentScale.None
+    "scaleDown" -> ContentScale.Inside
+    else -> ContentScale.Fit
+}
+
 // SnglImage is an image on this platform: a box holding its source, which
-// reports to it.
+// reports to it. The box hands its own size down as the source's least, so a
+// source fills a box the image's style sizes, as html's `<img>` fills its
+// frame, and keeps its own size where the style sets none.
 @Composable
 fun SnglImage(
     modifier: Modifier = Modifier,
+    fit: String = "contain",
     onLoad: () -> Unit = {},
     onError: (String) -> Unit = {},
     src: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalSnglImageEvents provides SnglImageEvents(onLoad, onError)) {
-        Box(modifier = modifier) { src() }
+    CompositionLocalProvider(
+        LocalSnglImageEvents provides SnglImageEvents(onLoad, onError),
+        LocalSnglImageFit provides snglContentScale(fit),
+    ) {
+        Box(modifier = modifier, propagateMinConstraints = true) { src() }
     }
 }
 
@@ -6286,7 +6666,7 @@ fun SnglAssetImage(url: String) {
         }
     }
     bmp ?: return
-    Image(bitmap = bmp, contentDescription = null, modifier = Modifier)
+    Image(bitmap = bmp, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 
 // SnglRemoteImage is the picture a URL names, fetched while the program runs:
@@ -6316,7 +6696,7 @@ fun SnglRemoteImage(url: String) {
         }
     }
     val shown = bmp ?: return
-    Image(bitmap = shown, contentDescription = null, modifier = Modifier)
+    Image(bitmap = shown, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
@@ -6406,6 +6786,11 @@ private class FlexibleNode(var horizontal: Boolean) : Modifier.Node(), LayoutMod
             }
             if ((flexed > 0 && !horizontal || across > 0 && horizontal) && !out.hasBoundedHeight) {
                 out = out.copy(maxHeight = maxOf(out.minHeight, measurable.maxIntrinsicHeight(out.maxWidth)))
+            } else if (flexed > 0 && horizontal && out.hasBoundedHeight && out.minHeight < out.maxHeight) {
+                // A stretched share fills the row's height, and a row is as
+                // tall as its content unless it is given a height: bounded
+                // only by what its column has left, it took all of it.
+                out = out.copy(maxHeight = maxOf(out.minHeight, minOf(out.maxHeight, measurable.maxIntrinsicHeight(out.maxWidth))))
             }
         } catch (_: IllegalStateException) {
             return c
@@ -6789,8 +7174,8 @@ pass sha256:61a462a395a696e5efc24111237981cf
 -- run/go/fyne --
 pass sha256:717c78a308c3e56b942c1c9724a6e5d2
 -- run/go/gtk4 --
-pass sha256:d0adf5efbb1d6f8f659e7bc0826670d1
+pass sha256:14f2c06261f07a1ecec85e0c2cafbf2c
 -- run/kotlin/android --
-pass sha256:6265b7d29f918f67009324b859bc761c
+pass sha256:06ea663959cdc1716a34898dc88bf22d
 -- run/none/html --
 pass sha256:6f40763c8b2a33f9546514c5cd007213

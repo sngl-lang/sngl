@@ -596,6 +596,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -831,10 +832,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var open by mutableStateOf(__snglPre(__pre, "open") { false })
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     if (state.open) {
         Dialog(onDismissRequest = {}) {
             Surface(shape = MaterialTheme.shapes.medium) {
@@ -947,6 +963,7 @@ class MainScreenTest {
     @Test fun testModalOpenToggles() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.open == false)", (c.open == false))
         composeTestRule.runOnUiThread {
@@ -975,7 +992,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n0" data-sngl-id="__n0" class="modal-overlay" style="display:flex;align-items:center;justify-content:center;position:fixed;top:0px;bottom:0px;left:0px;right:0px;z-index:1000;background-color:#00000080">
+<div id="__n0" data-sngl-id="__n0" class="modal-overlay" style="align-items:center;justify-content:center;position:fixed;top:0px;bottom:0px;left:0px;right:0px;z-index:1000;background-color:#00000080">
   <div class="modal-content" style="padding:24px;background-color:#ffffff;border-radius:8px">
     <h3 style="margin-top:0px;margin-right:0px;margin-bottom:16px;margin-left:0px">Hello</h3>
     <span>body</span>
@@ -1008,6 +1025,8 @@ window.__sngl_boot = () => {
   }
   function __wrote_open() {
     __n0.hidden = state.open === false;
+    __n0.setAttribute("style", "align-items:center;justify-content:center;position:fixed;top:0px;bottom:0px;left:0px;right:0px;z-index:1000;background-color:#00000080");
+    __n0.style.setProperty("display", (state.open ? "flex" : "none") === "flex" ? "flex" : (state.open ? "flex" : "none") === "block" ? "block" : (state.open ? "flex" : "none") === "inline" ? "inline" : (state.open ? "flex" : "none") === "inlineBlock" ? "inline-block" : (state.open ? "flex" : "none") === "inlineFlex" ? "inline-flex" : (state.open ? "flex" : "none") === "none" ? "none" : (state.open ? "flex" : "none") === "grid" ? "grid" : "");
   }
   if (typeof window !== "undefined") {
     Object.assign(window, { __wrote_open });
@@ -1015,6 +1034,7 @@ window.__sngl_boot = () => {
   var __n0 = document.querySelector('[data-sngl-id="__n0"]');
   function __sngl_init() {
     __n0.hidden = state.open === false;
+    __n0.style.setProperty("display", (state.open ? "flex" : "none") === "flex" ? "flex" : (state.open ? "flex" : "none") === "block" ? "block" : (state.open ? "flex" : "none") === "inline" ? "inline" : (state.open ? "flex" : "none") === "inlineBlock" ? "inline-block" : (state.open ? "flex" : "none") === "inlineFlex" ? "inline-flex" : (state.open ? "flex" : "none") === "none" ? "none" : (state.open ? "flex" : "none") === "grid" ? "grid" : "");
   }
   __sngl_init();
 })();
@@ -1026,11 +1046,11 @@ pass sha256:28474c95884d95dcd3d458107eba76da
 -- run/go/fyne --
 pass sha256:ecce21b67c3507190315597fb413800f
 -- run/kotlin/android --
-pass sha256:33af0a6e01c1b8ea1d8818a9d03d1028
+pass sha256:d355799d4743fe44b50c1119420bc8b2
 -- run/none/html --
-pass sha256:eefdcbcf6812e735cfb0a27d010ae4dc
+pass sha256:89d50576b0fd44dbbaa6049170f6245e
 -- testrun/html/none/component_modal.sngl/main/1 --
-sha256:be1b9f71b39deaae9a97d4dd3eed7460
+sha256:20a2d89888c0e78628cd72eb5eb6232b
 {
   "results": [
     {

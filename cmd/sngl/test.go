@@ -37,6 +37,7 @@ func init() {
 	testCmd.Flags().String("run", "", "filter tests by description pattern")
 	testCmd.Flags().String("format", "text", "output format: text or json")
 	testCmd.Flags().String("platform", "", "target platform (e.g. html)")
+	testCmd.Flags().String("language", "", "target language (alias --lang)")
 	testCmd.Flags().String("target", "", "run on the language, platform and options of the root with this #id")
 	testCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
 	testCmd.Flags().StringSlice("skip-platform", nil, "platforms to leave out of --platform=all")
@@ -111,7 +112,8 @@ func runTest(cmd *cobra.Command, args []string) error {
 	if plat == nil {
 		return fmt.Errorf("unknown platform: %s", platform)
 	}
-	lang, err := resolveTestLang(plat)
+	cliLang, _ := cmd.Flags().GetString("language")
+	lang, err := resolveTestLang(plat, cliLang)
 	if err != nil {
 		return err
 	}
@@ -190,7 +192,7 @@ func runTestAll(units []unit, runFilter string, verbose bool, format string, opt
 		plat := codegen.LookupPlatform(name)
 		// Provisional: a lang lookup failure is handled below, this only
 		// skips the platform when neither test path exists.
-		guess, _ := resolveTestLang(plat)
+		guess, _ := resolveTestLang(plat, "")
 		runner := testRunnerFor(plat, guess)
 		if runner == nil && testlaunch.Launcher(plat, guess) == nil {
 			continue
@@ -202,7 +204,7 @@ func runTestAll(units []unit, runFilter string, verbose bool, format string, opt
 				continue
 			}
 		}
-		lang, err := resolveTestLang(plat)
+		lang, err := resolveTestLang(plat, "")
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "--- platform=%s: %s\n", name, err)
 			failedPlats++
@@ -266,7 +268,14 @@ func (s simulatedTests) RunTests(pkg *ir.Package, _ codegen.LangTranslator, _ *i
 }
 
 // A platform with no supported langs (`none`) is fine, and returns nil.
-func resolveTestLang(plat codegen.PlatformGenerator) (codegen.LangTranslator, error) {
+func resolveTestLang(plat codegen.PlatformGenerator, language string) (codegen.LangTranslator, error) {
+	if language != "" {
+		lang := codegen.LookupLang(language)
+		if lang == nil {
+			return nil, fmt.Errorf("unknown language: %s", language)
+		}
+		return lang, nil
+	}
 	for _, name := range plat.SupportedLangs() {
 		if l := codegen.LookupLang(name); l != nil {
 			return l, nil

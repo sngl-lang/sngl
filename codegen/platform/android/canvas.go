@@ -79,18 +79,39 @@ func (cc *irComposeContext) renderCanvas(n *ir.NodeInst) {
 	// it, because a DrawScope has no backing store to stretch the way a
 	// browser or Fyne does.
 	mode := canvasScalingProp(cc.kc.Ctx.Pkg, n)
+	if c := n.Component.In(cc.kc.Ctx.Pkg); c != nil && c.Intrinsic == imageDrawingIntrinsic {
+		// A drawing shown as an image fills the image's box, as html's
+		// `<img>` does under object-fit: contain: its width by height units
+		// are scaled into the box, kept square and centered. Its own size is
+		// only what the Canvas asks for where the box sets none. Before, the
+		// shapes drew in pixels, unscaled, into a Canvas sized in dp and
+		// clamped by the box, so a 96-unit favicon spilled out of its 24dp
+		// slot onto the title (cmd/sngl/testdata/android_drawn_image_fills_box_runs.txt).
+		cc.line("%s(modifier = %s.%s(%s, %s)%s) {", cc.kc.Name(ktCanvas), cc.kc.Name(ktModifier), cc.kc.Name(ktSize), dp(cc.kc, strconv.Itoa(w)), dp(cc.kc, strconv.Itoa(h)), tag)
+		cc.indent++
+		fit := fmt.Sprintf("minOf(size.width / %df, size.height / %df)", w, h)
+		cc.line("%s(left = (size.width - %s * %df) / 2f, top = (size.height - %s * %df) / 2f) {", cc.kc.Name(ktDrawTranslate), fit, w, fit, h)
+		cc.indent++
+		cc.line("%s(scale = %s, pivot = %s.Zero) {", cc.kc.Name(ktDrawScale), fit, cc.kc.Name(ktOffset))
+		cc.indent++
+		cc.emitDrawBody(drawing.Draw)
+		for range 3 {
+			cc.indent--
+			cc.line("}")
+		}
+		return
+	}
 	switch mode {
 	case canvasutil.ScaleFit, canvasutil.ScaleFill, canvasutil.ScaleStretch:
 		cc.line("%s(modifier = %s.%s().%s(%df / %df)%s) {", cc.kc.Name(ktCanvas), cc.kc.Name(ktModifier), cc.kc.Name(ktFillMaxWidth), cc.kc.Name(ktAspectRatio), w, h, tag)
 		cc.indent++
 		cc.emitCanvasScale(mode, w, h)
 	default:
+		// Sized in dp, so a unit of the drawing is a dp: the shapes are in
+		// pixels, and unscaled they filled 1/density of the box.
 		cc.line("%s(modifier = %s.%s(%s, %s)%s) {", cc.kc.Name(ktCanvas), cc.kc.Name(ktModifier), cc.kc.Name(ktSize), dp(cc.kc, strconv.Itoa(w)), dp(cc.kc, strconv.Itoa(h)), tag)
 		cc.indent++
-		cc.emitDrawBody(drawing.Draw)
-		cc.indent--
-		cc.line("}")
-		return
+		cc.emitCanvasScale(canvasutil.ScaleFit, w, h)
 	}
 	cc.emitDrawBody(drawing.Draw)
 	cc.indent--
@@ -172,6 +193,16 @@ func (cc *irComposeContext) emitDrawStmts(stmts []ir.Stmt) {
 			cc.emitDrawIf(s)
 		case *ir.Match:
 			cc.renderWhen(s, cc.emitDrawStmts)
+		default:
+			// Every other statement is the body's own and is the language's
+			// to write. This switch had no default, so an assignment fell
+			// through it in silence: the path override's `at = ...` in each
+			// step's branch was dropped, `at` stayed the origin, and an arcTo
+			// was solved from there and drew a stray stub before its arc
+			// (cmd/sngl/testdata/android_path_arc_from_moveto_runs.txt).
+			for _, l := range cc.kc.EvalStmt(s) {
+				cc.line("%s", l)
+			}
 		}
 	}
 }

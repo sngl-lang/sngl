@@ -5,34 +5,34 @@
 # process it ran reads, which no recorder can see -- is a miss.
 env SNGL_GENCACHE_DIR=$WORK/store
 
-sngl generate --platform=html -o out --debug app.sngl
+sngl generate --language=none --platform=html -o out --debug app.sngl
 grep 'v1 one' out/index.html
 ! stderr 'gencache hit" req="sngl.scheme'
 
 # Nothing changed: the stored package answers.
-sngl generate --platform=html -o out --debug app.sngl
+sngl generate --language=none --platform=html -o out --debug app.sngl
 grep 'v1 one' out/index.html
 stderr 'gencache hit" req="sngl.scheme'
 
 # The plugin changed, and nothing it read did: a miss, or the old plugin's
 # package would be replayed.
 cp pc2.sngl pc/pc.sngl
-sngl generate --platform=html -o out --debug app.sngl
+sngl generate --language=none --platform=html -o out --debug app.sngl
 ! stderr 'gencache hit" req="sngl.scheme'
 grep 'v2 one' out/index.html
 
 # A file the handler read changed.
 cp data2.txt data.txt
-sngl generate --platform=html -o out --debug app.sngl
+sngl generate --language=none --platform=html -o out --debug app.sngl
 ! stderr 'gencache hit" req="sngl.scheme'
 grep 'v2 two' out/index.html
 
 # A file only the output's literal directive names changed. The handler never
 # read it, so only the directive can say the output depends on it.
-sngl generate --platform=html -o out --debug app.sngl
+sngl generate --language=none --platform=html -o out --debug app.sngl
 stderr 'gencache hit" req="sngl.scheme'
 cp tool2.conf tool.conf
-sngl generate --platform=html -o out --debug app.sngl
+sngl generate --language=none --platform=html -o out --debug app.sngl
 ! stderr 'gencache hit" req="sngl.scheme'
 
 -- app.sngl --

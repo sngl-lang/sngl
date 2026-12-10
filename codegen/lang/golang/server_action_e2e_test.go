@@ -57,7 +57,7 @@ func TestServerActionE2E(t *testing.T) {
 	copyTree(t, fixture, work)
 
 	out := filepath.Join(work, "out")
-	gen := exec.Command(bin, "generate", "-o", out, filepath.Join(work, "app.sngl"))
+	gen := exec.Command(bin, "generate", "--platform", "html", "--language", "go", "-o", out, filepath.Join(work, "app.sngl"))
 	gen.Dir = work
 	if combined, err := gen.CombinedOutput(); err != nil {
 		t.Fatalf("generate: %v\n%s", err, combined)
@@ -234,7 +234,7 @@ func TestServerActionConcurrentSession(t *testing.T) {
 	work := filepath.Join(tmp, "work")
 	copyTree(t, fixture, work)
 	out := filepath.Join(work, "out")
-	gen := exec.Command(bin, "generate", "-o", out, filepath.Join(work, "app.sngl"))
+	gen := exec.Command(bin, "generate", "--platform", "html", "--language", "go", "-o", out, filepath.Join(work, "app.sngl"))
 	gen.Dir = work
 	if combined, err := gen.CombinedOutput(); err != nil {
 		t.Fatalf("generate: %v\n%s", err, combined)

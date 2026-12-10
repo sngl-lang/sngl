@@ -409,14 +409,23 @@ under a reactive `if` lands, the implicit-state wrapper being a `remember`ing
 composable there. A second window is refused at the second, one in the other
 branch of an `if` and one under a `for` included; both targets used to take
 `wins[0]` and drop the rest without a word
-(`cmd/sngl/testdata/window_second_refused.txt`). The close is the host's:
-ctrl+c on bubbletea, the system back on android (a `BackHandler` inside the
-Screen). It runs the Screen's `@closed`, which the override answers with
+(`cmd/sngl/testdata/window_second_refused.txt`). On bubbletea the close is
+ctrl+c: it runs the Screen's `@closed`, which the override answers with
 `visible = false` and then the window's own handler, and the program quits
-(`tea.Quit`, `Activity.finish`) when the conditions say the window is off
-screen after it (`Screen.Shown`: the conditions and the Screen's own
-`visible`) -- on android the innermost body's, which is the scope a runtime
-instance's composable can evaluate. `testdata/window_screen.txtar` and
+(`tea.Quit`) when the conditions say the window is off screen after it
+(`Screen.Shown`: the conditions and the Screen's own `visible`). On android
+the system back at the root closes nothing: android's application is the
+process, whose state outlives the activity, so the back sends the app to the
+background (`moveTaskToBack`, as Android 12 and later do for a launcher
+activity) and reopening it shows what was there
+(`testdata/android_back_last_screen.txtar`). Closing the window was the
+default once, and with the state the process's, the `visible = false` it
+wrote outlived the activity and reopened the app onto nothing. The program
+closes the window, which finishes the activity; one that starts over a
+window closed that way opens it, so reopening the app shows it
+(`testdata/android_window_closed_by_program.txtar`). An activity another
+app's task launched is not its task's root, and the back finishes it, as
+before. `testdata/window_screen.txtar` and
 `window_under_if_screen.txtar` are the code, and
 `codegen/platform/bubbletea/window_close_run_test.go` drives ctrl+c through
 Update and ticks a hidden window's timer. The fixture harnesses compile every
@@ -524,7 +533,11 @@ making it its wrapper's prop. Each target:
   slot inserts and removes like any node; the box's append, insert and remove
   (gtk4.sngl's `_rtBoxAppend` and its kin, fyne's `InsertBefore` and `Remove`) tell the
   window, which builds a GMenu behind a header bar's menu button, or fyne's
-  main menu. A `Back` node under `if canGoBack` is the way back: gtk4 puts its
+  main menu. A `ui.menuGroup` is an entry marked `group`, a GMenu section
+  showing its label or fyne's separators around it. A gtk4 menu of one
+  top-level entry holding entries is that entry, as android's ⋮ is: the
+  button opens its entries rather than a submenu of them, which drew Cog
+  Feed's whole menu behind a single "Menu" row. A `Back` node under `if canGoBack` is the way back: gtk4 puts its
   button in the header bar where the window has one -- made as the window is,
   since GTK warns setting a title bar on a realized window -- and over the
   content where it has none, as fyne does.
@@ -615,6 +628,67 @@ sets `main` for a written root that is no library, and `executable` only for
 `build` and `run`). `go.library` (`#[gen.name("go", library=true)]`,
 `ir.Output.Library`) names its `package` and has no entry; no host names a
 package. `cmd/sngl/testdata/generate_go_library.txt`.
+
+**A window's search field is chrome, and `searchable` is what draws it.**
+`ui.window`'s `searchable`, two-way `:searching` and `:query`, `searchHint`
+and `@search(text)` are a search button that opens a field among the
+window's chrome. Whether a window searches is a prop rather than whether its
+call site handles `@search`, as android's `@key` is decided: android, html
+and fyne write the window in SNGL, which cannot ask whether a call site
+handled an event, and a literal `false` folds the `if` away as `canGoBack`'s
+does, so no window written before moved. Each target:
+
+- android's Screen hands SnglAppBar `searchable`, `searching`, `query`, the
+  hint and three callbacks; the bar shows a `Icons.Filled.Search` action
+  (`<id>__search`), and while searching a one-line TextField (`<id>__query`)
+  in place of the title and the actions, focused by a FocusRequester as it
+  is composed, its IME action Search. The up arrow closes it, and a
+  BackHandler written after the way back's -- asked first -- closes it on the
+  system back. `onSearching` is a local written before the call, since the
+  bar and the handler both call it (`screenSearch`).
+- gtk4 writes a `Search` primitive, hidden among the window's content as
+  `Back` is, under `if searchable`. The runtime (`rt/search.c`) prepends a
+  GtkSearchBar holding a GtkSearchEntry to the content as the search
+  arrives, and, once a GtkWindow is around it, a toggle bound both ways to
+  the bar's search mode in the header bar and a Control+F shortcut. Escape
+  in the entry is the bar's own stop-search, and an Escape nothing took
+  closes an open bar before going back (`sngl_top_back`). A test builds the
+  content with no GtkWindow, so it has no focus to ask: a key it presses
+  while the bar is open is the entry's (`typeSearch`).
+- html draws a button in the header that becomes an `<input type=search>` in
+  a `sngl-search`, which focuses it as it connects and dispatches `submit`
+  on Enter and `close` on Escape (`codegen/platform/html/search.go`).
+- bubbletea writes a `SearchLine` under `if searchable` among the Screen's
+  content, which draws nothing where it stands: the Screen's codegen finds
+  it and opens a search line, a `textinput.Model` of the Model's, on `/`
+  where focus takes no typing, drawn over the content; while it is open it
+  takes every key the window's `@key` left (`emitScreenSearchKeys`). The
+  config is a node rather than Screen props because bubbletea lowers a
+  ternary in a prop into a statement of the view before the `if` folds,
+  which a window that is not searchable would have kept.
+- fyne and win32 draw a row of `ui.button`s and a `ui.input` over the
+  content; fyne's Toplevel `@key` closes it on an Escape the window's own
+  `@key` leaves, and win32's window hears no key, so a Close button is the
+  way out on both.
+
+A window that is not searchable keeps no cell for `searching` and `query`.
+passImplicitState would give every unbound two-way prop one, and every
+window would have grown two; `deadAtSite` (internal/lower/implicit_state.go)
+leaves out a prop the override names only under an `if`, `&&` or `?:` whose
+condition the call site's literal bool props, or their literal defaults, make
+false, unless something reads the prop through the window's handle. So every
+override names its search state only under `searchable`: android's Screen is
+given `searchable && searching` and `searchable ? query : ""`, and its
+callbacks write under `if searchable`.
+
+A test's `c.main.search(text)` is a person's search on android -- kotlin's
+test lowering presses the action, sets the field's text and runs its IME
+action. Elsewhere it is a trigger override, `func ui.window.search[platform]`,
+which opens the field, writes the text and submits it: gtk4's `Search` is
+under an `if`, and a trigger cannot read a node an `if` renders, and the
+other targets draw the field as nodes no test names. Each target's own keys
+are how a test reaches the field there (`cmd/sngl/testdata/window_search_runs.txt`,
+`testdata/window_search.txtar`, `testdata/window_search.sngl`).
 
 **A selected platform that cannot be used here is refused before the check**
 (`internal/build.Check`), by the platform's own `Unavailable()` -- gtk4 with

@@ -37,8 +37,8 @@ type Options struct {
 	// Dir is what imports and the projectDir option resolve against.
 	Dir string
 	// Lang and Platform are a caller-selected target: --platform, and the
-	// language it builds a `ui.app` in.
-	// Empty leaves the package's own roots to name the targets.
+	// language it builds a `ui.app` in (or --language). Empty leaves the
+	// package's own roots to name the targets.
 	Lang, Platform string
 	// Targets are the artifacts `--target` names, by `#id`. Empty builds
 	// every target the package declares.
@@ -118,7 +118,7 @@ func Emit(pkg *ir.Package, o Options) ([]Result, error) {
 	// A pair chosen on the command line builds what is written outside the
 	// program's artifacts, each of which says its own.
 	for _, t := range targets {
-		if !o.Library && (t.Output == nil || t.Output.Node == nil) && pkg.IsProgram() && !ir.Renders(ir.BuildBody(pkg, nil)) {
+		if !o.Library && (t.Output == nil || t.Output.Node == nil) && pkg.IsProgram() && looseRendersNothing(ir.BuildBody(pkg, nil)) {
 			return nil, ir.Decline(t.Lang+"/"+t.Platform, "%s: every root of the program is a target of its own, which --target names; nothing is left for a language and platform chosen on the command line to build", o.Dir)
 		}
 	}
@@ -151,6 +151,9 @@ func hasApp(pkg *ir.Package) bool {
 }
 
 func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o Options) (res Result, err error) {
+	if plat := codegen.LookupPlatform(target.Platform); plat != nil && !slices.Contains(plat.SupportedLangs(), target.Lang) {
+		return Result{}, fmt.Errorf("%s: platform %q does not support language %q (supported: %v)", o.Name, target.Platform, target.Lang, plat.SupportedLangs())
+	}
 	tpkg := ir.BuildOfOutput(pkg, target.Platform, target.Lang, target.Output)
 
 	if target.Options == nil {
@@ -560,4 +563,16 @@ func refuseGRPC(pkg *ir.Package, target Target) error {
 		}
 	})
 	return err
+}
+
+// looseRendersNothing reports whether what is written outside the program's
+// artifacts renders nothing: a root effect or timer is a lifetime of each
+// artifact beside it, not a root of its own (ir.RendersNothing).
+func looseRendersNothing(body []ir.Stmt) bool {
+	e, ok := ir.RendersNothing(body)
+	if !ok {
+		return false
+	}
+	lit, isLit := e.(*ir.Literal)
+	return isLit && lit.Value == "true"
 }

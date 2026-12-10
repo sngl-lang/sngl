@@ -564,7 +564,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				for _, i := range []__anon_id_elem_cdfd47{__anon_id_elem_cdfd47{Id: "1", Elem: 1}, __anon_id_elem_cdfd47{Id: "2", Elem: 2}, __anon_id_elem_cdfd47{Id: "3", Elem: 3}} {
 					_ = i
 					if m.__focusLoop0_cursor == __focusPos0 {
-						m.got = i.Elem
+						var __held_v int = i.Elem
+						m.got = __held_v
 						return
 					}
 					__focusPos0++
@@ -755,7 +756,8 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 		m.__n4 = fynelayout.NewButton("", nil)
 		m.__n4.SetText(("p" + fmt.Sprint(i.Elem)))
 		m.__n4.OnTapped = func() {
-			m.got = i.Elem
+			var __held_v int = i.Elem
+			m.got = __held_v
 			m.__n1.SetText(("got=" + fmt.Sprint(m.got)))
 		}
 		m.__n3.Add(m.__n4)
@@ -787,13 +789,14 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -819,18 +822,48 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var got by mutableStateOf(0)
+    var visible__inst0 by mutableStateOf(true)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var got by remember { mutableStateOf(0) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
@@ -838,18 +871,19 @@ fun MainScreen() {
                 for (i in listOf(__anon_id_elem_cdfd47(id = "1", elem = 1), __anon_id_elem_cdfd47(id = "2", elem = 2), __anon_id_elem_cdfd47(id = "3", elem = 3))) {
                     key(i.id) {
                         Button(onClick = {
-                            got = i.elem
-                        }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                            var __held_v = i.elem
+                            state.got = __held_v
+                        }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                             Text(text = ("p" + i.elem.toString()), modifier = Modifier)
                         }
                     }
                 }
             }
-            Text(text = ("got=" + got.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ("got=" + state.got.toString()), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
             Row(modifier = Modifier.snglFlexible(true)) {
                 Button(onClick = {
-                    got = 5
-                }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                    state.got = 5
+                }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                     Text(text = "inc", modifier = Modifier)
                 }
             }
@@ -944,6 +978,11 @@ private class FlexibleNode(var horizontal: Boolean) : Modifier.Node(), LayoutMod
             }
             if ((flexed > 0 && !horizontal || across > 0 && horizontal) && !out.hasBoundedHeight) {
                 out = out.copy(maxHeight = maxOf(out.minHeight, measurable.maxIntrinsicHeight(out.maxWidth)))
+            } else if (flexed > 0 && horizontal && out.hasBoundedHeight && out.minHeight < out.maxHeight) {
+                // A stretched share fills the row's height, and a row is as
+                // tall as its content unless it is given a height: bounded
+                // only by what its column has left, it took all of it.
+                out = out.copy(maxHeight = maxOf(out.minHeight, minOf(out.maxHeight, measurable.maxIntrinsicHeight(out.maxWidth))))
             }
         } catch (_: IllegalStateException) {
             return c
@@ -1022,15 +1061,18 @@ body { font-family: system-ui, sans-serif; }
   var $6 = document.getElementById("$6");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $2.addEventListener("click", function() {
-    state.got = 1;
+    let __held_v = 1;
+    state.got = __held_v;
     __n1.textContent = "got=" + String(state.got);
   });
   $3.addEventListener("click", function() {
-    state.got = 2;
+    let __held_v = 2;
+    state.got = __held_v;
     __n1.textContent = "got=" + String(state.got);
   });
   $4.addEventListener("click", function() {
-    state.got = 3;
+    let __held_v = 3;
+    state.got = __held_v;
     __n1.textContent = "got=" + String(state.got);
   });
   $6.addEventListener("click", function() {
@@ -1045,10 +1087,10 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:e2637201c5c31cd2e853031486e907e4
+pass sha256:ad027b3819739a082f38242a87930029
 -- run/go/fyne --
-pass sha256:9c7b6cb440f83fd02e12ea5b7d05a6f1
+pass sha256:48b2672dda7c75aa6c1be1b0d28c66ff
 -- run/kotlin/android --
-pass sha256:e8401dc116c330d34016eb1efdb650bf
+pass sha256:897cf308820e25c2479f9b0651e090e3
 -- run/none/html --
-pass sha256:e062eb15bbca01392e58af8c753422a6
+pass sha256:750210a16522d809bff587c11c4b4bb3

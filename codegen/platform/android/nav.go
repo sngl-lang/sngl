@@ -41,6 +41,9 @@ import (
 // by the stack's and the page's ids, because a `go` names its page by the
 // record alone.
 
+// navFadeMillis is how long a page fades in and the last one out.
+const navFadeMillis = 120
+
 func init() {
 	codegen.RegisterPlatformIntrinsic("android", ir.NavGoID, emitNavGo)
 	codegen.RegisterPlatformIntrinsic("android", ir.NavBackID, emitNavBack)
@@ -493,9 +496,10 @@ func (nav *androidNav) stacksIn(stmts []ir.Stmt) []*navStackK {
 }
 
 // emitNavState declares a composable's stacks: the controller, the entry
-// showing, and that entry as its record. In test mode the controller is also
-// handed to the state class, which reads `current` off it for a test.
-func emitNavState(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *kotlin.KtIRContext, testMode bool) {
+// showing, and that entry as its record. MainScreen's controller is also
+// handed to the state class (toState), whose funcs go to a page through it and
+// which reads `current` off it; a component's composable holds its own.
+func emitNavState(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *kotlin.KtIRContext, toState bool) {
 	for _, st := range stacks {
 		fmt.Fprintf(b, "    val %s__nav = %s()\n", st.name, kc.Name(ktNav+"compose.rememberNavController"))
 		stateDelegate(kc)
@@ -506,7 +510,7 @@ func emitNavState(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *
 		if st.start != nil {
 			fmt.Fprintf(b, "    val %s__current = %s(%s__entry) ?: %s\n", st.name, recordFunc(st.start.record.Def.In(pkg)), st.name, st.startValueKt(kc))
 		}
-		if testMode {
+		if toState {
 			fmt.Fprintf(b, "    state.%s__nav = %s__nav\n", st.name, st.name)
 		}
 	}
@@ -515,7 +519,7 @@ func emitNavState(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *
 	}
 }
 
-// emitNavStateMembers is the test-mode state class's half: the controller a
+// emitNavStateMembers is the state class's half: the controller a
 // composition hands it, and `current` read off it. The controller is
 // `lateinit` rather than nullable, since a func of the class that goes to a
 // page calls it as MainScreen's own does
@@ -563,7 +567,12 @@ func (cc *irComposeContext) renderNavStack(n *ir.NodeInst) {
 	case st.start.looped() && st.startRecord != nil:
 		startRoute = fmt.Sprintf("%s(copy = %q)", st.start.route(cc.kc.Ctx.Pkg), strings.Join(st.startCopy, "."))
 	}
-	cc.line("%s(navController = %s__nav, startDestination = %s, modifier = %s) {", cc.kc.Name(ktNav+"compose.NavHost"), st.name, startRoute, cc.nodeModifier(n, nil, ""))
+	host := cc.kc.Name(ktNav + "compose.NavHost")
+	// Navigation's default is a 700 ms fade, long enough to read as waiting
+	// for the page; a short one still shows that the page changed.
+	fadeIn, tween, fadeOut := cc.kc.Name("androidx.compose.animation.fadeIn"), cc.kc.Name("androidx.compose.animation.core.tween"), cc.kc.Name("androidx.compose.animation.fadeOut")
+	cc.line("%s(navController = %s__nav, startDestination = %s, modifier = %s, enterTransition = { %s(%s(%d)) }, exitTransition = { %s(%s(%d)) }) {",
+		host, st.name, startRoute, cc.nodeModifier(n, nil, ""), fadeIn, tween, navFadeMillis, fadeOut, tween, navFadeMillis)
 	cc.indent++
 	composable := cc.kc.Name(ktNav + "compose.composable")
 	for _, pg := range st.pages {

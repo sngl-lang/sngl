@@ -2,7 +2,7 @@
 
 //go:build windows
 
-// The C sources, as a change to them builds this package again: e4abb333a9cf62667fb0d216
+// The C sources, as a change to them builds this package again: 3d1eb581d3f54152aa220c87
 
 package cgo
 
@@ -123,6 +123,10 @@ static inline int snglF__rectRight(RECT * a0) {
 
 static inline int snglF__rectBottom(RECT * a0) {
 	return (a0)->bottom;
+}
+
+static inline void * snglP__lpPtr(LPARAM a0) {
+	return (void *)a0;
 }
 
 static inline LRESULT snglP__sendCommand(HWND a0, UINT a1, WPARAM a2, HWND a3) {
@@ -1046,6 +1050,11 @@ func IsWindowEnabled(hWnd HWND) int {
 // IsWindowVisible calls IsWindowVisible.
 func IsWindowVisible(hWnd HWND) int {
 	return int(C.IsWindowVisible(hWnd))
+}
+
+// LpPtr calls void *.
+func LpPtr(lp int) unsafe.Pointer {
+	return C.snglP__lpPtr(C.LPARAM(C.LPARAM(lp)))
 }
 
 // LvOf calls NMLISTVIEW *.
@@ -2073,6 +2082,11 @@ func SnglWin32Show(w HWND, on bool) int {
 // SnglWin32ShowAttached calls sngl_win32_show_attached.
 func SnglWin32ShowAttached(top HWND, node HWND) {
 	C.sngl_win32_show_attached(top, node)
+}
+
+// SnglWin32Slider calls sngl_win32_slider.
+func SnglWin32Slider() HWND {
+	return C.sngl_win32_slider()
 }
 
 // SnglWin32Snapshot calls sngl_win32_snapshot.

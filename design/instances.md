@@ -274,6 +274,25 @@ built at run time, and a target keeping instance state left the shape to that
 and read the loop variable from a method that never bound it
 (`testdata/canvas_for_shape_state.txtar`).
 
+**A target granting `copyInstances` builds a program's component in a loop's
+body per copy even when it keeps no state** (gtk4). Spliced, the body is
+written into the loop's render slot, and the slot builds every copy afresh
+whenever what it iterates changes: Cog Feed's queue of 500 rows was torn down
+and built again when pausing moved one row's progress, a quarter of a second
+on the main loop. Built per copy, a copy keyed to an element the list still
+holds is handed its props, and a setter whose value is unchanged returns.
+Both inliners ask `copiable`: `passInlinePure` leaves such a call under a
+`for` alone, and `passNoInlineComponents` takes it for an instance where it
+would have spliced it, a list's row included, whose loop is the override's.
+Only a component keeping nothing qualifies -- no vars, functions, lifetimes or
+type parameters, no raise, and no program component it renders that keeps
+something. A function passed as a value had no instance to be read from
+(`FuzzPipeline` seed 1890), a raise could not reach the `@error` around the
+loop (seed 2489), and the Pokédex's `lookup`, which renders a generic
+`cached` holding a query, never asked once it was an instance. Those are
+spliced as before, and what they render is built per copy where the loop is
+(`testdata/gtk4_loop_copy_instances_runs.txtar`).
+
 A loop that holds a component built at run time is a slot too, whatever it
 iterates (`bodyNeedsSlot`): the slot is what keeps the list of live instances,
 and outside one fyne assigned every copy to the one Model field its id named.
@@ -362,7 +381,7 @@ and left in the old, the instance's root went with it when GTK freed it
 a table part -- a `tbody`, a `tr` -- html writes the anchor as a `template`,
 which the parser leaves where it is written where it moves a span out before
 the table, and the boot puts the span in its place
-(`cmd/sngl/testdata/table_rows_runs.txt`).
+(`cmd/sngl/testdata/table_columns_runs.txt`).
 
 **A slot re-renders on what its structure reads**, the `if`'s condition and
 the `for`'s iterable, and what its body reads beyond that is patched where it
@@ -406,7 +425,14 @@ grid row called its page's `label(entry)` by a name only the page declares
 (`testdata/slot_row_calls_owner_func.sngl`). A node is
 not lifted when its subtree holds
 a slot insertion, a boundary, a canvas or a window, or declares a handle
-something reads. bubbletea and android re-render the view anyway and are
+something outside it reads. A handle read only inside goes with the node, and
+a handler reading it stays with the node too, its writes of the site's state
+raised to the site as passHandleBlocks raises them (`handleReaders`,
+`relayWrites`): gtk4's `ui.slider` reads its own `#s` in its commit, and
+refused, a slider under an `if` rebuilt on every write the slot's body read,
+which dropped Cog Feed's seek drags on each player poll
+(`testdata/gtk4_slot_slider_lifted.txtar`). A test's read of the handle is
+outside, and keeps the node in the slot. bubbletea and android re-render the view anyway and are
 untouched (`testdata/slot_body_updates_in_place.txtar`,
 `cmd/sngl/testdata/slot_body_updates_in_place_runs.txt`).
 
@@ -747,7 +773,7 @@ variable did not compile (`bubbletea/loop_widget_run_test.go`). Only a model
 whose value bubbletea sets is set from its cell (`copyTakesValue`): a table's
 `selected` cell, which passImplicitState gives it, is no value a `tui.Table`
 takes, and handing it to the accessor anyway did not compile
-(`cmd/sngl/testdata/table_under_for_runs.txt`).
+(the string-cell `ui.table`'s script, removed with it).
 
 **A loop's focus stops are the focusable nodes it renders**, not its
 iterations. bubbletea's `passFocusOrder` makes the outermost `for` holding one
@@ -860,16 +886,21 @@ an instance built inside the page's first build holds its first settle until
 the build ends (`golang.HoldMountsDuring`), as a component's own first settle
 runs after its body: a mount answering at once patched a node the build had
 not made yet
-(`cmd/sngl/testdata/instance_mount_during_first_build_runs.txt`). On android a composable other than MainScreen
-cannot see MainScreen's `remember`ed locals, so page state such a composable
-reads is declared at file level (`sharedPageState`). So is a package function
-it calls, with every function that one calls and the state they reach
-(`composedCallees`): a call is no read by name, and `var fd = open()` called
-a local fun of MainScreen (`testdata/android_instance_calls_page_func_app.txtar`),
-or in a test build a member through a `state` the file declared only for a
-composable naming page state itself
-(`testdata/android_instance_calls_page_func.txtar`). In a test build the
-page's state is a class, and a function reading it is a member of the class
+(`cmd/sngl/testdata/instance_mount_during_first_build_runs.txt`). On android the page's state is a class,
+`MainScreenState`: an app's process holds one (`SnglProcess`) and a test
+makes its own. A composable other than MainScreen is handed none, so where
+one reads page state (`sharedPageState`), or calls a package function that
+does, with every function that one calls (`composedCallees`), the class sets
+the file's `lateinit var state` to itself as it is made: a call is no read
+by name, and `var fd = open()` called a function nothing declared beside the
+composable (`testdata/android_instance_calls_page_func_app.txtar`,
+`testdata/android_instance_calls_page_func.txtar`). What the class does not
+hold lives as long as an activity's composition, not the process: the vars
+of a component composed on its own (its composable's `remember`ed locals)
+start again when the activity is recreated, while the page's state does
+not; a nav stack's controller (`rememberNavController`) is saved across a
+configuration change and starts again in a new activity, and the class
+holds the one an activity made until the next replaces it. A function reading the page's state is a member of the class
 (`stateScopedFuncs`); what the function binds itself is no read of the
 page's, or `display(name string)` beside a page's `name` became a member a
 composable built on its own called through a `state` it does not have

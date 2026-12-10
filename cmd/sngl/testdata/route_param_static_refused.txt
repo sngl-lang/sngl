@@ -7,12 +7,12 @@
 # that alone the static build wrote a directory named `{pkg}` and said nothing
 # at all.
 
-! sngl generate --platform html -o out app.sngl
+! sngl generate --language none --platform html -o out app.sngl
 stderr 'page "home" is served at /p/\{pkg\}, a pattern: a static site writes one document per page and cannot serve one'
 ! exists out/p
 
 # A path with no placeholders is still a page.
-sngl generate --platform html -o out plain.sngl
+sngl generate --language none --platform html -o out plain.sngl
 exists out/index.html
 
 -- app.sngl --

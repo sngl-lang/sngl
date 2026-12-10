@@ -1,4 +1,4 @@
-# Regression test for issue #37: html's Go WASM bridge must marshal
+# Regression test for issue #37: html --language=go WASM bridge must marshal
 # slice and struct params/returns through the syscall/js boundary instead of
 # passing raw js.Value where typed Go values are expected.
 #
@@ -8,7 +8,7 @@
 #   result := pkg.Search(...)  // 2-value return assigned to 1 variable
 # and `go build GOOS=js GOARCH=wasm` aborted compile.
 
-sngl generate --opt=main=true --out=out app.sngl
+sngl generate --platform=html --language=go --opt=main=true --out=out app.sngl
 exists out/server.go
 
 # The claim is that the generated Go compiles, so compile it. `exists` said

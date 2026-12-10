@@ -141,6 +141,7 @@ type _Ctl struct {
 	Id         int
 	Disabled   bool
 	Checked    bool
+	Group      bool
 	Menu       *cgo.Menu
 	Color      int
 	Background int
@@ -157,6 +158,12 @@ type _Ctl struct {
 	ModalOf    *cgo.Found
 	Open       bool
 	Closable   bool
+	Lo         float64
+	Hi         float64
+	Step       float64
+	At         float64
+	Dragging   bool
+	Pending    bool
 }
 
 type _Rect struct {
@@ -183,14 +190,15 @@ type _On struct {
 	Load      func()
 	Failed    func()
 	Visible   func(bool)
+	Slide     func(float64)
 }
 
 type snglState struct {
 	visible__inst0 bool
 	_ctls          map[cgo.HWND]_Ctl
+	_firing        bool
 	_on            map[cgo.HWND]_On
 	_entryIds      map[int]bool
-	_firing        bool
 	__n0           cgo.HWND
 }
 
@@ -230,7 +238,7 @@ func _attachNode(node cgo.HWND) {
 }
 
 func _made(w cgo.HWND, kind int) {
-	m._ctls[w] = _Ctl{Kind: kind, Vertical: ((kind == 0) || (kind == 14)), Dpi: cgo.SnglWin32DpiOf(w), OffProp: ((kind == 15) || (kind == 16)), Kids: []cgo.HWND{}, Color: -1, Background: -1, Row: -1}
+	m._ctls[w] = _Ctl{Kind: kind, Vertical: ((kind == 0) || (kind == 14)), Dpi: cgo.SnglWin32DpiOf(w), OffProp: ((kind == 15) || (kind == 16)), Kids: []cgo.HWND{}, Color: -1, Background: -1, Row: -1, Hi: 1.0}
 	__after_sngl_platform_win32__made()
 }
 
@@ -261,6 +269,7 @@ func _onVisible(w cgo.HWND, visible func(bool)) {
 		}, Load: func() {
 		}, Failed: func() {
 		}, Visible: func(visible bool) {
+		}, Slide: func(value float64) {
 		}}
 	}
 	h := __lt0
@@ -531,6 +540,42 @@ func _layOutTop(top cgo.HWND) {
 	_layOut(top, (r.Right - r.Left), (r.Bottom - r.Top))
 }
 
+func _relayout(w cgo.HWND) {
+	p := w
+	going := true
+	for going {
+		if !func() bool { _, __ok := m._ctls[p]; return __ok }() {
+			going = false
+		} else {
+			__entryKey0 := p
+			__entry1 := m._ctls[__entryKey0]
+			__entry1.Measured = false
+			m._ctls[__entryKey0] = __entry1
+			if m._ctls[p].Kind == 0 {
+				going = false
+			} else {
+				up := cgo.ParentOf(p)
+				if up != nil {
+					p = cgo.HWND((*(up)))
+				} else {
+					going = false
+				}
+			}
+		}
+	}
+	top := cgo.GetAncestor(w, 2)
+	if (!func() bool { _, __ok := m._ctls[top]; return __ok }() || (m._ctls[top].Kind != 0)) || m._ctls[top].Laying {
+		__after_sngl_platform_win32__relayout()
+		return
+	}
+	__entryKey2 := top
+	__entry3 := m._ctls[__entryKey2]
+	__entry3.Laying = true
+	m._ctls[__entryKey2] = __entry3
+	cgo.PostMessageW(top, 32769, 0, 0)
+	__after_sngl_platform_win32__relayout()
+}
+
 func _tipChild(box cgo.HWND, child cgo.HWND, on bool) {
 	if func() bool { _, __ok := m._ctls[box]; return __ok }() && m._ctls[box].Tipped {
 		var __lt0 string
@@ -609,42 +654,6 @@ func _tabsSync(tabs cgo.HWND) {
 	}
 	cgo.SendMessageW(tabs, 4876, k.Selected, 0)
 	_relayout(tabs)
-}
-
-func _relayout(w cgo.HWND) {
-	p := w
-	going := true
-	for going {
-		if !func() bool { _, __ok := m._ctls[p]; return __ok }() {
-			going = false
-		} else {
-			__entryKey0 := p
-			__entry1 := m._ctls[__entryKey0]
-			__entry1.Measured = false
-			m._ctls[__entryKey0] = __entry1
-			if m._ctls[p].Kind == 0 {
-				going = false
-			} else {
-				up := cgo.ParentOf(p)
-				if up != nil {
-					p = cgo.HWND((*(up)))
-				} else {
-					going = false
-				}
-			}
-		}
-	}
-	top := cgo.GetAncestor(w, 2)
-	if (!func() bool { _, __ok := m._ctls[top]; return __ok }() || (m._ctls[top].Kind != 0)) || m._ctls[top].Laying {
-		__after_sngl_platform_win32__relayout()
-		return
-	}
-	__entryKey2 := top
-	__entry3 := m._ctls[__entryKey2]
-	__entry3.Laying = true
-	m._ctls[__entryKey2] = __entry3
-	cgo.PostMessageW(top, 32769, 0, 0)
-	__after_sngl_platform_win32__relayout()
 }
 
 func _boxMeasure(k _Ctl) _Size {
@@ -1083,17 +1092,40 @@ func _layOut(box cgo.HWND, width int, height int) {
 	__after_sngl_platform_win32__layOut()
 }
 
+func _invalidate(w cgo.HWND) {
+	cgo.InvalidateRect(w, nil, true)
+}
+
 func _fillMenu(m__l0 cgo.Menu, w cgo.HWND, top bool) {
 	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
 		return
 	}
+	afterGroup := false
 	for _, child := range m._ctls[w].Kids {
 		if func() bool { _, __ok := m._ctls[child]; return __ok }() {
-			if m._ctls[child].Kind == 16 {
-				_addEntry(m__l0, child)
-			} else {
+			if (m._ctls[child].Kind == 16) && m._ctls[child].Group {
 				if top {
 					_fillMenu(m__l0, child, true)
+				} else {
+					if _groupEntries(child) > 0 {
+						if cgo.GetMenuItemCount(m__l0) > 0 {
+							cgo.AppendMenuW(m__l0, 2048, 0, "")
+						}
+						_fillGroup(m__l0, child)
+						afterGroup = true
+					}
+				}
+			} else {
+				if m._ctls[child].Kind == 16 {
+					if afterGroup {
+						cgo.AppendMenuW(m__l0, 2048, 0, "")
+						afterGroup = false
+					}
+					_addEntry(m__l0, child)
+				} else {
+					if top {
+						_fillMenu(m__l0, child, true)
+					}
 				}
 			}
 		}
@@ -1109,10 +1141,6 @@ func _laidKids(k _Ctl) []_Kid {
 		}
 	}
 	return out
-}
-
-func _invalidate(w cgo.HWND) {
-	cgo.InvalidateRect(w, nil, true)
 }
 
 func _reach(box cgo.HWND) {
@@ -1396,15 +1424,37 @@ func _place(w cgo.HWND, cw int, ch int) {
 	__after_sngl_platform_win32__place()
 }
 
-func _addEntry(m__l0 cgo.Menu, e cgo.HWND) {
-	k := m._ctls[e]
-	var subs int = 0
-	for _, child := range k.Kids {
+func _groupEntries(g cgo.HWND) int {
+	var n int = 0
+	for _, child := range m._ctls[g].Kids {
 		if func() bool { _, __ok := m._ctls[child]; return __ok }() && (m._ctls[child].Kind == 16) {
-			subs += 1
+			var __lt0 int
+			if m._ctls[child].Group {
+				__lt0 = _groupEntries(child)
+			} else {
+				__lt0 = 1
+			}
+			n += __lt0
 		}
 	}
-	if subs > 0 {
+	return n
+}
+
+func _fillGroup(m__l0 cgo.Menu, g cgo.HWND) {
+	for _, child := range m._ctls[g].Kids {
+		if func() bool { _, __ok := m._ctls[child]; return __ok }() && (m._ctls[child].Kind == 16) {
+			if m._ctls[child].Group {
+				_fillGroup(m__l0, child)
+			} else {
+				_addEntry(m__l0, child)
+			}
+		}
+	}
+}
+
+func _addEntry(m__l0 cgo.Menu, e cgo.HWND) {
+	k := m._ctls[e]
+	if _groupEntries(e) > 0 {
 		sub := cgo.CreatePopupMenu()
 		if sub != nil {
 			_fillMenu((*(sub)), e, false)
@@ -1576,6 +1626,9 @@ func _boxProc(w cgo.HWND, msg int, wp int, lp int) int {
 	}
 	if msg == 78 {
 		return _notified(w, msg, wp, lp)
+	}
+	if (((msg == 277) || (msg == 276)) && (lp != 0)) && _slid(cgo.HWND(cgo.LpPtr(lp)), _loword(wp)) {
+		return 0
 	}
 	if ((msg == 277) || (msg == 276)) && (kind == 14) {
 		var __lt2 int
@@ -1948,6 +2001,42 @@ func _notified(w cgo.HWND, msg int, wp int, lp int) int {
 	return cgo.DefWindowProcW(w, msg, wp, lp)
 }
 
+func _slid(w cgo.HWND, code int) bool {
+	if !func() bool { _, __ok := m._ctls[w]; return __ok }() || (m._ctls[w].Kind != 25) {
+		__after_sngl_platform_win32__slid()
+		return false
+	}
+	k := m._ctls[w]
+	if code == 8 {
+		told := k.Pending
+		k.Dragging = false
+		k.Pending = false
+		m._ctls[w] = k
+		if told && func() bool { _, __ok := m._on[w]; return __ok }() {
+			f := m._on[w].Slide
+			f(_sliderValue(k))
+		}
+		__after_sngl_platform_win32__slid()
+		return true
+	}
+	if code == 5 {
+		k.Dragging = true
+	}
+	var n int = _sliderSteps(k)
+	var pos int = int(cgo.SendMessageW(w, 1024, 0, 0))
+	var __lt0 float64
+	if k.Hi > k.Lo {
+		__lt0 = (((k.Hi - k.Lo) * float64(pos)) / float64(n))
+	} else {
+		__lt0 = 0.0
+	}
+	k.At = (k.Lo + __lt0)
+	k.Pending = true
+	m._ctls[w] = k
+	__after_sngl_platform_win32__slid()
+	return true
+}
+
 func _scrolled(w cgo.HWND, bar int, request int) {
 	if !func() bool { _, __ok := m._ctls[w]; return __ok }() {
 		__after_sngl_platform_win32__scrolled()
@@ -2126,13 +2215,13 @@ func _showModal(m__l0 cgo.HWND) {
 	}
 	d := cgo.HWND((*(dialog)))
 	root := cgo.GetAncestor(m__l0, 2)
-	var __lt0 cgo.Found
+	var __lt0 *cgo.Found
 	if func() bool { _, __ok := m._ctls[root]; return __ok }() {
-		__lt0 = cgo.Found(root)
+		__lt0 = snglSome(cgo.Found(root))
 	} else {
 		__lt0 = nil
 	}
-	owner := snglSome(__lt0)
+	owner := __lt0
 	was := cgo.GetWindow(d, 4)
 	if k.Open {
 		if cgo.IsWindowVisible(d) != 0 {
@@ -2262,6 +2351,7 @@ func _close(w cgo.HWND) bool {
 		}, Load: func() {
 		}, Failed: func() {
 		}, Visible: func(visible bool) {
+		}, Slide: func(value float64) {
 		}}
 	}
 	h := __lt0
@@ -2371,6 +2461,28 @@ func _tabChosen(tabs cgo.HWND) {
 	__after_sngl_platform_win32__tabChosen()
 }
 
+func _sliderValue(k _Ctl) float64 {
+	if k.Step > 0.0 {
+		var n float64 = ((k.At - k.Lo) / k.Step)
+		return (k.Lo + (float64(int((n + 0.5))) * k.Step))
+	}
+	return k.At
+}
+
+func _sliderSteps(k _Ctl) int {
+	if (k.Step > 0.0) && (k.Hi > k.Lo) {
+		var n float64 = ((k.Hi - k.Lo) / k.Step)
+		var __lt0 int
+		if n < 1.0 {
+			__lt0 = 1
+		} else {
+			__lt0 = int((n + 0.5))
+		}
+		return __lt0
+	}
+	return 10000
+}
+
 func _fit(top cgo.HWND) {
 	s := _measure(top)
 	r := cgo.RECT{}
@@ -2460,6 +2572,18 @@ func __after_sngl_platform_win32__slotAnchor() {
 	return
 }
 
+func __after_sngl_platform_win32__rtBox() {
+	return
+}
+
+func __after_sngl_platform_win32__look() {
+	return
+}
+
+func __after_sngl_platform_win32__rtSetShown() {
+	return
+}
+
 func __after_sngl_platform_win32__made() {
 	return
 }
@@ -2476,10 +2600,6 @@ func __after_sngl_platform_win32__onVisible() {
 	return
 }
 
-func __after_sngl_platform_win32__rtBox() {
-	return
-}
-
 func __after_sngl_platform_win32__adopt() {
 	return
 }
@@ -2488,11 +2608,43 @@ func __after_sngl_platform_win32__measure() {
 	return
 }
 
-func __after_sngl_platform_win32__menuSync() {
+func __after_sngl_platform_win32__setColumns() {
+	return
+}
+
+func __after_sngl_platform_win32__setFramed() {
+	return
+}
+
+func __after_sngl_platform_win32__paintLook() {
 	return
 }
 
 func __after_sngl_platform_win32__relayout() {
+	return
+}
+
+func __after_sngl_platform_win32__setMode() {
+	return
+}
+
+func __after_sngl_platform_win32__setTip() {
+	return
+}
+
+func __after_sngl_platform_win32__setVertical() {
+	return
+}
+
+func __after_sngl_platform_win32__onClick() {
+	return
+}
+
+func __after_sngl_platform_win32__fireClick() {
+	return
+}
+
+func __after_sngl_platform_win32__menuSync() {
 	return
 }
 
@@ -2509,6 +2661,10 @@ func __after_sngl_platform_win32__place() {
 }
 
 func __after_sngl_platform_win32__notified() {
+	return
+}
+
+func __after_sngl_platform_win32__slid() {
 	return
 }
 
@@ -2545,9 +2701,9 @@ func snglInit() {
 	m = &snglState{}
 	m.visible__inst0 = true
 	m._ctls = _hooked()
+	m._firing = false
 	m._on = map[cgo.HWND]_On{}
 	m._entryIds = map[int]bool{}
-	m._firing = false
 }
 
 func snglBuild() {
@@ -2585,4 +2741,4 @@ func snglWin32Snapshot(path string, w, h int) int    { return cgo.SnglWin32Snaps
 func snglWin32CarryFile(name, data string, n int)    { cgo.SnglWin32CarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/go/win32 --
-pass sha256:d054ee456832d35d96d7ad13bd4f1568
+pass sha256:14d637b969a1c1d4d3b5fd5254c8ae5e

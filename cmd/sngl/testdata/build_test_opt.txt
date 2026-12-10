@@ -1,10 +1,10 @@
 # --opt test=true is accepted by both generate and build (emission deferred).
 
-sngl generate --platform=html --out=out --opt test=true app.sngl
+sngl generate --language=none --platform=html --out=out --opt test=true app.sngl
 exists out/index.html
 
 [!exec:go] skip 'go toolchain required'
-sngl build --platform=bubbletea --opt test=true --opt name=tapp bt.sngl
+sngl build --language=go --platform=bubbletea --opt test=true --opt name=tapp bt.sngl
 [toolchain] exists tapp
 
 -- app.sngl --

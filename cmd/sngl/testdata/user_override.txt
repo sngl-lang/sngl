@@ -5,11 +5,11 @@
 
 # A program overrides its own component. On the named target the override is
 # the body; everywhere else the declaration's own body is.
-sngl generate --platform html -o out_html app.sngl
+sngl generate --platform html --language none -o out_html app.sngl
 grep '<img' out_html/index.html
 ! grep 'avatar fallback' out_html/index.html
 
-sngl generate --platform bubbletea -o out_bt app.sngl
+sngl generate --platform bubbletea --language go -o out_bt app.sngl
 grep 'avatar fallback' out_bt/model.go
 
 # The target is resolved, not read as text: only a target whose package this

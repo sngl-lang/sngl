@@ -97,10 +97,10 @@ stdout '1 tests, 0 failures'
 
 # A recursion instantiating itself at a deeper type would need a copy per
 # depth, which no build can write down.
-! sngl generate --platform fyne --out out deeper.sngl
+! sngl generate --language go --platform fyne --out out deeper.sngl
 stderr 'deeper.sngl:8:\d+: "nest" instantiates itself'
 
-! sngl generate --platform android --out out2 deeper.sngl
+! sngl generate --language kotlin --platform android --out out2 deeper.sngl
 stderr 'deeper.sngl:8:\d+: "nest" instantiates itself'
 
 -- app.sngl --
@@ -345,7 +345,7 @@ ui.app(title="x") {
     nest(x=1, d=2)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:dafebb47d37bf002bfa045c89a02689f
+sha256:77e7ff0755022b01dba6b2f69dc36158
 {
   "results": [
     {
@@ -355,7 +355,7 @@ sha256:dafebb47d37bf002bfa045c89a02689f
   ]
 }
 -- testrun/android/kotlin/event.sngl/main/1 --
-sha256:c102f6697dcc1ff5da5a331feb9604c3
+sha256:78b1c9305dce55f2ad623e9f05e2b5ce
 {
   "results": [
     {
@@ -365,7 +365,7 @@ sha256:c102f6697dcc1ff5da5a331feb9604c3
   ]
 }
 -- testrun/android/kotlin/list.sngl/main/1 --
-sha256:45fc52e1795263e606be432210a6403b
+sha256:00d8ba8ed1c016a89ec45169b87f35e0
 {
   "results": [
     {
@@ -375,7 +375,7 @@ sha256:45fc52e1795263e606be432210a6403b
   ]
 }
 -- testrun/android/kotlin/local.sngl/main/1 --
-sha256:b6b84d7ec94bfe9f0c7cac8a509e0a32
+sha256:e4311a0bebc818f2780798b6c297ab97
 {
   "results": [
     {
@@ -385,7 +385,7 @@ sha256:b6b84d7ec94bfe9f0c7cac8a509e0a32
   ]
 }
 -- testrun/android/kotlin/method.sngl/main/1 --
-sha256:137070604907e29994520b4bb16ae511
+sha256:3225403358887f30a4affda46a2aad00
 {
   "results": [
     {
@@ -395,7 +395,7 @@ sha256:137070604907e29994520b4bb16ae511
   ]
 }
 -- testrun/android/kotlin/recursive.sngl/main/1 --
-sha256:86bd6a36cba681a76adb07f6370ee5c6
+sha256:88f5d3828c81698dabef6e42e215762c
 {
   "results": [
     {
@@ -405,7 +405,7 @@ sha256:86bd6a36cba681a76adb07f6370ee5c6
   ]
 }
 -- testrun/android/kotlin/state.sngl/main/1 --
-sha256:c8e90effc97e062a87a0e0588091ad11
+sha256:072d247bc6be2cca285ab3a8ff8adc04
 {
   "results": [
     {
@@ -485,7 +485,7 @@ sha256:be05cdeb11e9e19172f741d1c28d2e72
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:75a01145904f5d2d2a0cffaaf7a847e3
+sha256:6f756f86ea42d2ce409d13ce64474e51
 {
   "results": [
     {
@@ -495,7 +495,7 @@ sha256:75a01145904f5d2d2a0cffaaf7a847e3
   ]
 }
 -- testrun/gtk4/go/list.sngl/main/1 --
-sha256:ea7c21a751a52f0ffbb8bc6cc8182824
+sha256:c9ab76a4117bf25f767964db3871860d
 {
   "results": [
     {
@@ -505,7 +505,7 @@ sha256:ea7c21a751a52f0ffbb8bc6cc8182824
   ]
 }
 -- testrun/gtk4/go/recursive.sngl/main/1 --
-sha256:24061f90eb79d64675f9f3ab4d658279
+sha256:dbb6ba6ab2f4631202a8f92d1213e498
 {
   "results": [
     {

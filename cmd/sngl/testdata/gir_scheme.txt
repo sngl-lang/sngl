@@ -10,13 +10,13 @@ sngl check sngl:platform/gtk4
 
 # A program reaches a widget, and a GIR action on it, through the import, in
 # both languages: Go through the platform's wrappers, C directly.
-sngl generate --target gogtk4 --opt gir=builtin --out=out app.sngl
+sngl generate --platform=gtk4 --language=go --opt gir=builtin --out=out app.sngl
 grep 'cgo\.GtkProgressBarPulse' out/main.go
-sngl generate --target cgtk4 --opt gir=builtin --out=outc app.sngl
+sngl generate --platform=gtk4 --language=c --opt gir=builtin --out=outc app.sngl
 grep 'gtk_progress_bar_pulse' outc/main.c
 
 # The platform's own widget, and its action, through the wrapper.
-sngl generate --platform=gtk4 --out=own own.sngl
+sngl generate --platform=gtk4 --language=go --out=own own.sngl
 grep 'cgo\.GtkProgressBarPulse' own/main.go
 
 # A class the platform's wrappers do not cover -- a GtkLevelBar, which a GIR
@@ -1116,7 +1116,7 @@ ui.app {
     time.timer(interval=100ms, @tick { bar.pulse() })
 }
 -- testrun/gtk4/c/level.sngl/meter/1 --
-sha256:6395e533206a27e584185be5349713c8
+sha256:d797739b7785e514d0887f6c8831a7e2
 {
   "results": [
     {
@@ -1126,7 +1126,7 @@ sha256:6395e533206a27e584185be5349713c8
   ]
 }
 -- testrun/gtk4/go/level.sngl/meter/1 --
-sha256:303d4e07219cef5d0dfa69a1eea31f3a
+sha256:76b5a6716045e32c2415bebee25c9a01
 {
   "results": [
     {

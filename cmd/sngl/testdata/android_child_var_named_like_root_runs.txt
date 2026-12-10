@@ -55,7 +55,7 @@ func testEachCountIsItsOwn(t test.Test, c page) {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:51148064ab32b58addf7ccc7c006a2ee
+sha256:9762f2357cbae9bb60cf763a1502f718
 {
   "results": [
     {
@@ -85,7 +85,7 @@ sha256:718842da33573059adb199b7f95e6796
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:44dd0404f9a47f988e358755e85b3d0b
+sha256:544c8062157ab0c096d9bf78adfbde5c
 {
   "results": [
     {

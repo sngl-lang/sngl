@@ -92,6 +92,7 @@ import (
 	"io"
 	"io/fs"
 	"log/slog"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -105,6 +106,7 @@ import (
 	"golang.org/x/tools/txtar"
 
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/codegen/platform/android"
 	"duckfam.us/sngl/internal/build"
 	"duckfam.us/sngl/internal/buildhost"
 	"duckfam.us/sngl/internal/parser"
@@ -236,6 +238,15 @@ func runFixture(t *testing.T, path string, update, force bool, guard *libraryGua
 	// nothing to build it with. A fixture carrying `func test…` adds the test
 	// options on top, so the assertions are compiled and run rather than
 	// merely the program.
+	// A kotlin: import's kotlinc is answered from the archive's
+	// testrun/kotlinc/ records, as a script's build is: CI replays it and runs
+	// no toolchain.
+	tools, err := kotlincRecords(arc, update, force)
+	if err != nil {
+		t.Fatal(err)
+	}
+	android.KotlincRecords = tools
+	defer func() { android.KotlincRecords = nil }()
 	opts, _ := testutil.TestHarnessBuild(fixtureSource(src))
 	got, boilerplate, walked, err := generate(src, opts, true, platforms, guard, written)
 	if err != nil {
@@ -259,7 +270,7 @@ func runFixture(t *testing.T, path string, update, force bool, guard *libraryGua
 			t.Logf("not writing the archive: verification did not complete")
 			return
 		}
-		writeGolden(t, path, arc, got, boilerplate, kept)
+		writeGolden(t, path, arc, got, boilerplate, kept, tools.Written())
 		// Deny directives are checked against the rewritten golden too: a
 		// -update run that quietly reintroduces what a fixture denies is the
 		// regression the directive is there to catch.
@@ -524,7 +535,21 @@ func compare(t *testing.T, got, golden map[string][]byte) {
 	}
 }
 
-func writeGolden(t *testing.T, path string, arc *txtar.Archive, got map[string][]byte, boilerplate map[string]bool, records map[string]record) {
+// kotlinPrefix names the records of the kotlinc a kotlin: import runs, which
+// this harness writes; the component harness writes the rest of testrun/.
+const kotlinPrefix = testlaunch.RecordPrefix + "kotlinc/"
+
+// kotlincRecords are arc's records of kotlinc's runs.
+func kotlincRecords(arc *txtar.Archive, update, verify bool) (*testlaunch.Records, error) {
+	all, _, err := testlaunch.SplitArchive(arc)
+	if err != nil {
+		return nil, err
+	}
+	maps.DeleteFunc(all, func(name string, _ testlaunch.Record) bool { return !strings.HasPrefix(name, kotlinPrefix) })
+	return testlaunch.NewRecords(all, update, verify), nil
+}
+
+func writeGolden(t *testing.T, path string, arc *txtar.Archive, got map[string][]byte, boilerplate map[string]bool, records map[string]record, tools map[string]testlaunch.Record) {
 	t.Helper()
 	var files, runs []txtar.File
 	for _, f := range arc.Files {
@@ -537,10 +562,14 @@ func writeGolden(t *testing.T, path string, arc *txtar.Archive, got map[string][
 	// archive was read, so they are taken from the file as it is now.
 	if now, err := txtar.ParseFile(path); err == nil {
 		for _, f := range now.Files {
-			if strings.HasPrefix(strings.TrimPrefix(f.Name, "./"), testlaunch.RecordPrefix) {
+			name := strings.TrimPrefix(f.Name, "./")
+			if strings.HasPrefix(name, testlaunch.RecordPrefix) && !strings.HasPrefix(name, kotlinPrefix) {
 				runs = append(runs, f)
 			}
 		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(tools)) {
+		runs = append(runs, txtar.File{Name: name, Data: tools[name].Format()})
 	}
 	for _, name := range sortedKeys(reviewable(got, boilerplate)) {
 		files = append(files, txtar.File{Name: name, Data: got[name]})

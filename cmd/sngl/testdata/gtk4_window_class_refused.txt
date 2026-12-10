@@ -5,7 +5,7 @@
 # platform nor by the gir: package (declgen's ctorTakesPointer), so naming one
 # is an unknown component, not a program handing GTK a null application.
 
-! sngl generate --platform gtk4 --opt gir=builtin --out out app.sngl
+! sngl generate --language go --platform gtk4 --opt gir=builtin --out out app.sngl
 stderr 'unknown component "gtk.GtkApplicationWindow"'
 
 -- app.sngl --

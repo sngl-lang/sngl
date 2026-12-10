@@ -41,13 +41,14 @@ app {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -71,47 +72,73 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    var pick__inst0 by remember { mutableStateOf("a") }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
-    fun __after_sngl_platform_android_pickValue__inst0() {
-        return
-    }
-
-
+class MainScreenState {
+    var pick__inst0 by mutableStateOf("a")
+    var visible__inst0 by mutableStateOf(true)
     fun pickValue__inst0(v: String) {
         if ((v != pick__inst0)) {
         	pick__inst0 = v
         }
         __after_sngl_platform_android_pickValue__inst0()
     }
+    fun __after_sngl_platform_android_pickValue__inst0() {
+        return
+    }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column {
             Column(modifier = Modifier.safeDrawingPadding()) {
                 for (opt in listOf(Choice__record__string(label = "a", value = "a"), Choice__record__string(label = "b", value = "b"))) {
                     Row(modifier = Modifier, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = (pick__inst0 == opt.value), onClick = {
-                            pickValue__inst0(opt.value)
+                        RadioButton(selected = (state.pick__inst0 == opt.value), onClick = {
+                            state.pickValue__inst0(opt.value)
                         })
                         Text(text = opt.label, modifier = Modifier)
                     }
                 }
             }
-            Text(text = pick__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = state.pick__inst0, modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
 -- run/kotlin/android --
-pass sha256:8a1eafef3b124a850e78cde9754dff70
+pass sha256:1e46eab207f09251063f096afb82ef85

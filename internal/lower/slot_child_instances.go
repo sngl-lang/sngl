@@ -56,6 +56,9 @@ type slotChildSynth struct {
 	// passComponentProps promotes to cells after this pass -- the props of
 	// the components this pass synthesizes among them.
 	cells map[ir.Symbol]bool
+	// handleReads counts the reads of each node handle in the package, so a
+	// lift can tell a handle read only inside what it lifts (ownsHandle).
+	handleReads map[*ir.Var]int
 	// readHandles is every node handle something reads, which no lift may
 	// move behind a component boundary.
 	readHandles map[ir.Symbol]bool
@@ -75,6 +78,7 @@ func lowerSlotChildInstances(pkg *ir.Package, caps Features, opts Options) error
 	st := &slotChildSynth{pkg: pkg, reactive: collectReactiveVars(pkg)}
 	st.cells = runtimeProps(pkg, rootComponent(pkg, opts))
 	st.readHandles = readNodeHandles(pkg)
+	st.handleReads = handleReads(pkg, pkg)
 	st.owned = ownedFuncs(pkg)
 	// Rooted at the bodies a visual tree is written in. Reaching an
 	// imperative body under one costs nothing: only a view body holds a
@@ -194,8 +198,18 @@ func (st *slotChildSynth) synthesize(n *ir.NodeInst) *ir.NodeInst {
 	// The handlers first, because lifting one takes an expression out of the
 	// subtree and the free-value scan should not then see what it reads.
 	l := newLift(comp, inst)
-	st.liftHandlers(n, l, nil)
+	kept := handleReaders(st.pkg, n)
+	st.liftHandlers(n, l, nil, kept)
+	declared := declaredWithin([]ir.Stmt{n})
+	for fn := range kept {
+		relayWrites(st.pkg, fn, l, declared)
+	}
 	local := handlerParams(n, boundWithin(n))
+	if len(kept) > 0 {
+		for sym := range declared {
+			local[sym] = true
+		}
+	}
 	st.liftConstructProps(n, l, local)
 	st.liftValues(n, l, local)
 	for _, p := range comp.Props {
@@ -216,13 +230,21 @@ func (st *slotChildSynth) synthesize(n *ir.NodeInst) *ir.NodeInst {
 // in scope; the event carries the host payload, whichever of bound (a scoped
 // slot's parameters) the body reads, and whichever variable the lifted
 // subtree binds itself -- a loop's, a local -- since the site does not bind it.
-func (st *slotChildSynth) liftHandlers(n any, l *lift, bound []*ir.Param) {
+//
+// A handler of kept stays with its node, as passHandleBlocks keeps one: it
+// reads a handle the subtree declares, which the site has no name for.
+func (st *slotChildSynth) liftHandlers(n any, l *lift, bound []*ir.Param, kept map[*ir.Func]bool) {
 	inner := varsWithin(n)
 	_ = ir.Walk(n, func(node ir.Node) error {
 		switch x := node.(type) {
 		case *ir.NodeInst:
-			if !isDrawShape(st.pkg, x) {
-				liftNodeHandlers(st.pkg, x, l, bound, inner)
+			if isDrawShape(st.pkg, x) {
+				return nil
+			}
+			for i := range x.Handlers {
+				if !kept[x.Handlers[i].Func] {
+					liftHandler(st.pkg, &x.Handlers[i], l, bound, inner)
+				}
 			}
 		case *ir.ErrorBoundary:
 			// A boundary's handler is a body written at the site like a
@@ -664,7 +686,8 @@ func (st *slotChildSynth) readsFree(e ir.Expr, local map[ir.Symbol]bool) bool {
 }
 
 // varsWithin is each variable n's view binds -- a loop's, a local -- in the
-// order written. A handler's or a lambda's own locals are not among them:
+// order written, once: a component's body inlined twice binds the same
+// symbol in each. A handler's or a lambda's own locals are not among them:
 // they are bound in the body that moves to the site with them.
 func varsWithin(n any) []ir.Symbol {
 	var stmts []ir.Stmt
@@ -675,18 +698,25 @@ func varsWithin(n any) []ir.Symbol {
 		stmts = []ir.Stmt{x}
 	}
 	var out []ir.Symbol
+	seen := map[ir.Symbol]bool{}
+	add := func(s ir.Symbol) {
+		if !seen[s] {
+			seen[s] = true
+			out = append(out, s)
+		}
+	}
 	ir.WalkView(stmts, func(s ir.Stmt) bool {
 		switch x := s.(type) {
 		case *ir.For:
 			if x.KeySym != nil {
-				out = append(out, x.KeySym)
+				add(x.KeySym)
 			}
 			if x.ValueSym != nil {
-				out = append(out, x.ValueSym)
+				add(x.ValueSym)
 			}
 		case *ir.LocalVar:
 			if x.Sym != nil {
-				out = append(out, x.Sym)
+				add(x.Sym)
 			}
 		}
 		return true

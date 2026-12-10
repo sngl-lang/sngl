@@ -16,7 +16,7 @@ stderr 'cannot use string as list\[Declaration\] for prop "style" on component e
 
 # `tag` names the element to emit — the escape hatch for a tag no identifier
 # can spell — and is not itself an attribute.
-sngl generate --target site -o out custom.sngl
+sngl generate --platform html --language none -o out custom.sngl
 grep '<my-widget' out/index.html
 ! grep 'tag="my-widget"' out/index.html
 

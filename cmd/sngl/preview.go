@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -45,6 +46,7 @@ type previewServer struct {
 	activePlat string
 	content    []byte
 	doc        *ast.Document
+	outputs    []*ir.Output
 	clientsMu  sync.Mutex
 	clients    map[chan struct{}]struct{}
 
@@ -132,6 +134,7 @@ func (s *previewServer) recompile() error {
 	activeLang := s.activeLang
 	activePlat := s.activePlat
 	s.doc = doc
+	s.outputs = pkg.Outputs
 	s.mu.Unlock()
 
 	html, err := snapshot.CompilePreviewHTML(s.sourceFile, activePlat, activeLang)
@@ -165,7 +168,10 @@ func (s *previewServer) watch() {
 	}
 	defer watcher.Close()
 
-	if err := watcher.Add(s.sourceFile); err != nil {
+	// The directory, not the file: an editor that saves by renaming a new
+	// file over the old one leaves a watch on the file watching nothing.
+	source := filepath.Clean(s.sourceFile)
+	if err := watcher.Add(filepath.Dir(source)); err != nil {
 		log.Printf("fsnotify watch: %v", err)
 		return
 	}
@@ -177,7 +183,7 @@ func (s *previewServer) watch() {
 			if !ok {
 				return
 			}
-			if event.Op&(fsnotify.Write|fsnotify.Create) == 0 {
+			if filepath.Clean(event.Name) != source || event.Op&(fsnotify.Write|fsnotify.Create) == 0 {
 				continue
 			}
 			if debounce != nil {
@@ -256,7 +262,7 @@ func (s *previewServer) handleEvents(w http.ResponseWriter, r *http.Request) {
 
 func (s *previewServer) handleTargets(w http.ResponseWriter, r *http.Request) {
 	s.mu.RLock()
-	doc := s.doc
+	outputs := s.outputs
 	activeLang := s.activeLang
 	activePlat := s.activePlat
 	s.mu.RUnlock()
@@ -266,27 +272,23 @@ func (s *previewServer) handleTargets(w http.ResponseWriter, r *http.Request) {
 		Lang     string `json:"lang"`
 		Active   bool   `json:"active"`
 	}
-
-	seen := map[string]bool{}
 	var targets []target
-
-	if doc != nil {
-		_ = doc // outputs are resolved during check; fallback below covers all platforms
+	add := func(plat, lang string) {
+		targets = append(targets, target{Platform: plat, Lang: lang, Active: plat == activePlat && lang == activeLang})
 	}
-
-	for _, plat := range codegen.Platforms() {
-		pg := codegen.LookupPlatform(plat)
-		for _, lang := range pg.SupportedLangs() {
-			key := plat + "/" + lang
-			if seen[key] {
-				continue
+	if len(outputs) > 0 {
+		seen := map[string]bool{}
+		for _, o := range outputs {
+			if key := o.Platform + "/" + o.Lang; !seen[key] {
+				seen[key] = true
+				add(o.Platform, o.Lang)
 			}
-			seen[key] = true
-			targets = append(targets, target{
-				Platform: plat,
-				Lang:     lang,
-				Active:   plat == activePlat && lang == activeLang,
-			})
+		}
+	} else {
+		for _, plat := range codegen.Platforms() {
+			for _, lang := range codegen.LookupPlatform(plat).SupportedLangs() {
+				add(plat, lang)
+			}
 		}
 	}
 
@@ -391,7 +393,14 @@ func (s *previewServer) handleAppGet(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if doc != nil {
+		// A window's own state is declared in its body, one level down.
+		stmts := slices.Clone(doc.Stmts)
 		for _, stmt := range doc.Stmts {
+			if vn, ok := stmt.(*ast.VisualNode); ok {
+				stmts = append(stmts, vn.Block.Stmts...)
+			}
+		}
+		for _, stmt := range stmts {
 			switch s := stmt.(type) {
 			case *ast.VarDecl:
 				for _, spec := range s.Specs {

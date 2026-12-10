@@ -26,7 +26,7 @@ stdout 'ok +1 tests, 0 failures'
 # collide, while the refusal is about a read that cannot say which copy it
 # meant, which only arises within one body. innocent.sngl is the difference.
 
-sngl generate --platform gtk4 --out out1 dup.sngl
+sngl generate --language go --platform gtk4 --out out1 dup.sngl
 grep 'WidgetPulse\(m\.bar\)' out1/main.go
 grep 'WidgetPulse\(m\.bar__1\)' out1/main.go
 
@@ -35,7 +35,7 @@ grep 'WidgetPulse\(m\.bar__1\)' out1/main.go
 # Neither var satisfies both halves, so this compiles. Keyed by name it was
 # refused -- and the message then asserted that a component rendered once
 # renders more than one.
-sngl generate --platform gtk4 --out out2 innocent.sngl
+sngl generate --language go --platform gtk4 --out out2 innocent.sngl
 grep 'WidgetPulse\(m\.bar\)' out2/main.go
 grep 'bar__1 ' out2/main.go
 grep 'bar__2 ' out2/main.go
@@ -45,14 +45,14 @@ grep 'bar__2 ' out2/main.go
 # never bound to, so a symbol-keyed refusal cannot tell them apart and both
 # compile. If a future change rejoins the two by spelling, exactly one of this
 # pair goes red.
-sngl generate --platform gtk4 --out out3 renamed.sngl
+sngl generate --language go --platform gtk4 --out out3 renamed.sngl
 grep 'WidgetPulse\(m\.bar\)' out3/main.go
 grep 'baz ' out3/main.go
 grep 'baz__1 ' out3/main.go
 
 # One instance is the ordinary case: the handle is the program's var, and the
 # action's receiver reaches it.
-sngl generate --platform gtk4 --out out4 single.sngl
+sngl generate --language go --platform gtk4 --out out4 single.sngl
 grep 'WidgetPulse\(m\.bar\)' out4/main.go
 
 -- read.sngl --
@@ -164,7 +164,7 @@ app {
     }
 }
 -- testrun/gtk4/go/read.sngl/pair/1 --
-sha256:4cf1890a0582d3d838011bb29c0761ed
+sha256:21ff49c109294a16c9e8b036b8e013d9
 {
   "results": [
     {

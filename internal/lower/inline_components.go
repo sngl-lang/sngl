@@ -41,7 +41,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	for _, c := range pkg.Components {
 		onList[c] = true
 	}
-	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, placed: feats.Placement, instanceState: feats.InstanceState, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}}
+	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}}
 	st.readAbroad = handlesReadAbroad(pkg)
 	st.reach = testReachRoots(pkg, main, opts)
 	st.reach.instanceState = feats.InstanceState
@@ -71,6 +71,8 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 			contextProps(pkg, c)
 		}
 	}
+	// A splice here can leave a temp an earlier one held unread.
+	pruneHeld(pkg)
 	if err := uniqueNodeIDs(pkg); err != nil {
 		return err
 	}
@@ -363,6 +365,9 @@ type inlineCompState struct {
 	// readHandles is every node handle an identifier in the package reads,
 	// gathered the first time handleRead asks.
 	readHandles map[*ir.Var]bool
+	// triggeredIDs is every id a test fires an event on, gathered the first
+	// time triggered asks.
+	triggeredIDs map[string]bool
 	// readAbroad is every handle read outside the component that declares it,
 	// which a splice leaves shared (handlesReadAbroad).
 	readAbroad map[*ir.Var]bool
@@ -385,6 +390,9 @@ type inlineCompState struct {
 	// placed is Features.Placement: every node is a protocol's, and a test
 	// reads an instance it reaches through the node that carries its id.
 	placed bool
+	// copyInstances is Features.CopyInstances: a program's component under a
+	// `for` is built per copy whether or not it keeps state.
+	copyInstances bool
 	// instanceState is Features.InstanceState: whether a component built at run
 	// time keeps its own state on this target.
 	instanceState bool
@@ -1217,7 +1225,10 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		if rc.drawn && st.captureOnly == nil && n.Component.In(st.pkg) != nil && rc.perCopy(st.pkg, n) && !st.cycles[n.Component.In(st.pkg)] && st.inlinable(n.Component.In(st.pkg)) {
 			return st.expandPerCopy(n, rc)
 		}
-		if st.captureOnly == nil && n.Component.In(st.pkg) != nil && (rc.perCopy(st.pkg, n) || st.cycles[n.Component.In(st.pkg)]) {
+		// A target granting CopyInstances keeps a program's component in a
+		// loop's body as an instance per copy, state or none.
+		copied := st.copyInstances && rc.repeated && copiable(st.pkg, n.Component.In(st.pkg)) && st.inlinable(n.Component.In(st.pkg))
+		if st.captureOnly == nil && n.Component.In(st.pkg) != nil && (rc.perCopy(st.pkg, n) || copied || st.cycles[n.Component.In(st.pkg)]) {
 			if err := st.instantiateRuntime(n); err != nil {
 				return nil, false, err
 			}
@@ -1557,7 +1568,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 		fn.Reads = renameVarList(fn.Reads, symRenames)
 		fn.Writes = renameVarList(fn.Writes, symRenames)
 	}
-	body := renameIdents(st.pkg, splicedBody(comp, typeArgs), renames, symRenames)
+	body := renameIdents(st.pkg, bindLoopIdentities(st.pkg, splicedBody(comp, typeArgs)), renames, symRenames)
 	body = st.spliceLifted(body, varStart, funcStart, symRenames)
 	repointNodeHandles(body, symRenames)
 	st.pointSpliceCalls(comp, symRenames, body, (*hoist.funcs)[funcStart:])
@@ -1616,7 +1627,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	// answer there too. Left as it was, the clone emitted an event nothing
 	// declared a handler for.
 	for i := funcStart; i < len(*hoist.funcs); i++ {
-		(*hoist.funcs)[i].Block = substituteEvents(st.pkg, (*hoist.funcs)[i].Block, n.Handlers)
+		(*hoist.funcs)[i].Block = substituteEventsInFunc(st.pkg, (*hoist.funcs)[i], n.Handlers)
 	}
 	body = substituteSlots(st.pkg, body, n)
 	body = calleeReadsInContent(st.pkg, body, calleeProps(comp, bindings), renames, symRenames)
@@ -1635,7 +1646,11 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	// so does one with methods of its own: its handle is the instance a call
 	// of one is made on (an openapi adapter's `query.refresh()`).
 	override := comp.PkgPath() != "" && comp.SpecializedFor != ""
-	carry := override || (comp.PkgPath() != "" && len(comp.Funcs) == 0 && st.handleRead(n.Handle))
+	// And one a test fires an event on, which a target that enters an event
+	// at the node carrying the id finds nowhere else: a table's `reachEnd` is
+	// its list's scroll's, two splices down, and android scrolls the node its
+	// tag names.
+	carry := override || (comp.PkgPath() != "" && len(comp.Funcs) == 0 && (st.handleRead(n.Handle) || st.triggered(n.ID)))
 	// A placed program's instance with methods of its own is spliced with
 	// its methods hoisted and no node of its own, so a test reading it by
 	// its `#id` -- `c.always != null` -- reads the node it renders, which
@@ -2204,6 +2219,14 @@ func rendersFocusStop(pkg *ir.Package, c *ir.Component, seen map[*ir.Component]b
 	return found
 }
 
+// triggered reports whether a test fires an event on the node of this id.
+func (st *inlineCompState) triggered(id string) bool {
+	if st.triggeredIDs == nil {
+		st.triggeredIDs = ir.TriggeredIDs(st.pkg)
+	}
+	return st.triggeredIDs[id]
+}
+
 // singleNode reports whether body renders one node and nothing else.
 func singleNode(body []ir.Stmt) bool {
 	n := 0
@@ -2309,4 +2332,46 @@ func identAt(sel *ir.Select) *ast.IdentExpr {
 		}
 	}
 	return at
+}
+
+// copiable reports whether a target granting CopyInstances builds c per copy
+// of a loop's body rather than splicing it: one of the program's that keeps
+// nothing -- no vars, functions, lifetimes or type parameters -- raises
+// nothing, which an instance answers only at boundaries it writes itself, and
+// renders only library nodes and components copiable themselves. A component
+// rendering one that keeps something is spliced, as before, so that one is
+// built per copy where the loop is.
+func copiable(pkg *ir.Package, c *ir.Component) bool {
+	return copiableIn(pkg, c, map[*ir.Component]bool{})
+}
+
+func copiableIn(pkg *ir.Package, c *ir.Component, seen map[*ir.Component]bool) bool {
+	if c == nil || c.PkgPath() != "" {
+		return false
+	}
+	if seen[c] {
+		return true
+	}
+	seen[c] = true
+	if len(c.Vars) > 0 || len(c.Funcs) > 0 || len(c.TypeParams) > 0 || holdsLifetime(pkg, c.Stmts) {
+		return false
+	}
+	ok := true
+	_ = ir.Walk(c.Stmts, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.NodeInst:
+			if comp := x.Component.In(pkg); comp != nil && comp.PkgPath() == "" && !copiableIn(pkg, comp, seen) {
+				ok = false
+			}
+		case *ir.Call:
+			if x.ErrorMode == ir.ErrorPropagateNative {
+				ok = false
+			}
+		}
+		if !ok {
+			return ir.SkipAll
+		}
+		return nil
+	})
+	return ok
 }

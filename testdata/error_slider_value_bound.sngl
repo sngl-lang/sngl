@@ -1,0 +1,17 @@
+// A slider's value is one-way, as a progress bar's is: the thumb follows the
+// program, and a commit reaches it through `@change`. A seek bar reads a
+// position the program advances, and a two-way prop given a one-way value
+// only starts from it, so `value=playing.position` would have left the thumb
+// where it began. Binding it is refused rather than quietly writing back.
+
+import . "sngl:ui"
+
+component main node {
+    var level = 0.5
+
+    slider(:value=level) // ERROR(check) "one-way prop"
+}
+
+app {
+    main
+}

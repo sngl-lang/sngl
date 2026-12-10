@@ -9,8 +9,8 @@
 # or radio fired its change for a write and reported it as the user's.
 #
 # Typing into a field fires its @input and not its @change, which is the
-# commit's: android fired both from every keystroke. bubbletea's textarea had
-# no commit, so a test committing one named an invoker it never wrote.
+# commit's: android fired both from every keystroke. bubbletea's textarea has
+# no commit, so notes.sngl, which commits one, does not run there.
 
 sngl test --platform=none app.sngl
 stdout 'ok   5 tests, 0 failures'
@@ -36,10 +36,7 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=html notes.sngl
 stdout 'ok   1 tests, 0 failures'
 
-sngl test --platform=bubbletea notes.sngl
-stdout 'ok   1 tests, 0 failures'
-
-sngl test --platform=fyne notes.sngl
+sngl test --platform=fyne --language=go notes.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=gtk4 notes.sngl
@@ -159,7 +156,7 @@ ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:7de5c9bd123512692c0b00c735476e2b
+sha256:352d55425186b4e782ad3db4800fc228
 {
   "results": [
     {
@@ -185,7 +182,7 @@ sha256:7de5c9bd123512692c0b00c735476e2b
   ]
 }
 -- testrun/android/kotlin/notes.sngl/main/1 --
-sha256:8dc11ea6e92717611f8cc99ff0886213
+sha256:f9bfa1c071a9a23e69f977f6cb5a1761
 {
   "results": [
     {
@@ -195,7 +192,7 @@ sha256:8dc11ea6e92717611f8cc99ff0886213
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:fff73debbfd128d61e32e3d9e603d7b8
+sha256:b60f08d402d02b9a5500ed457a225390
 {
   "results": [
     {
@@ -216,16 +213,6 @@ sha256:fff73debbfd128d61e32e3d9e603d7b8
     },
     {
       "Desc": "TypingNotesFiresOnce",
-      "Passed": true
-    }
-  ]
-}
--- testrun/bubbletea/go/notes.sngl/main/1 --
-sha256:38484349fd2a93631d3c0789bb99712e
-{
-  "results": [
-    {
-      "Desc": "CommittingFiresChange",
       "Passed": true
     }
   ]
@@ -267,7 +254,7 @@ sha256:85d0e225ea1b6ce1b7515a5f8487952a
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:ceba67dbfb6e77d40d22fc23fde7e436
+sha256:e60b88042e28674a5cf98c6e1c890990
 {
   "results": [
     {
@@ -293,7 +280,7 @@ sha256:ceba67dbfb6e77d40d22fc23fde7e436
   ]
 }
 -- testrun/gtk4/go/notes.sngl/main/1 --
-sha256:3da7ea5f3dffe6bdf8316596e6d7e0e1
+sha256:1371f54a96e65efce54d648d265cd3eb
 {
   "results": [
     {

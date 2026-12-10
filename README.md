@@ -65,8 +65,9 @@ wherever it is read.
 | Desktop  | gtk4      | `go`                                | Go, cgo, GTK 4 development files                        |
 | Android  | android   | `kotlin`                            | JDK 17–23 and the Android SDK; gomobile for a Go import |
 
-A program written as a `ui.app` builds for the platform `--platform` names. One
-that wants more says what it builds at the root of a file, for example
+A program written as a `ui.app` builds for the platform `--platform` names,
+with `--language` choosing the language where a platform supports more than
+one. One that wants more says what it builds at the root of a file, for example
 `go.main #web { html.server { … } }`, and `--target web` picks it.
 
 ## Install

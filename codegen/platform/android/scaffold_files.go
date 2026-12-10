@@ -34,6 +34,11 @@ func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 		file("MainActivity.kt", writeMainActivityKt),
 		file("Theme.kt", writeThemeKt),
 	}
+	// A batch snapshot's activities each show a doc of their own package,
+	// whose process each activity starts; one program's app has one.
+	if len(d.Activities) == 0 {
+		files = append(files, file("SnglApplication.kt", func(w io.Writer, d scaffoldData) { writeApplicationKt(w, d.Package) }))
+	}
 	if d.Gradle {
 		files = append(files,
 			file("gradle/app.build.gradle.kts", writeAppBuildGradle),
@@ -73,8 +78,15 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
 		fmt.Fprintf(w, `
     <uses-permission android:name="%s" />`, p)
 	}
+	io.WriteString(w, `
+    <application`)
+	// A test's application is the test, which starts no process: Robolectric
+	// would make the Application the manifest names and open what it opens.
+	if len(d.Activities) == 0 && !d.TestMode {
+		io.WriteString(w, `
+        android:name=".SnglApplication"`)
+	}
 	fmt.Fprintf(w, `
-    <application
         android:allowBackup="true"
         android:label="%s"`, d.AppName)
 	if d.HasIcon {
@@ -136,12 +148,12 @@ func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
 	e.RequireImport("androidx.activity.enableEdgeToEdge")
 	e.RequireImport("androidx.activity.SystemBarStyle")
 	e.RequireImport(d.Package + ".ui.theme.AppTheme")
-	screen := "MainScreen"
+	screen, process := "MainScreen", "SnglProcess"
 	if screenImport != "" {
 		screen = e.RequireImport(screenImport)
-	}
-	if d.HasI18n {
-		e.RequireImport("us.duckfam.git.jonathan.sngl.i18n.I18n")
+		// The doc's package, which declares the SnglProcess its screen reads.
+		pkg, _, _ := strings.Cut(screenImport, ".MainScreen")
+		process = pkg + ".SnglProcess"
 	}
 	fmt.Fprintf(e, `class %s : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -152,27 +164,10 @@ func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-        )`, class)
-	if d.HasI18n {
-		io.WriteString(e, `
-        I18n.init(this)`)
-	}
-	if d.HasAssets {
-		io.WriteString(e, `
-        SnglAssets.init(this)`)
-	}
-	if d.HasSettings {
-		io.WriteString(e, `
-        SnglSettings.init(this)`)
-	}
-	if d.HasSecret {
-		io.WriteString(e, `
-        SnglSecret.init(this)`)
-	}
-	if d.HasSQL {
-		io.WriteString(e, `
-        SnglSql.init(this)`)
-	}
+        )
+        // Started already by SnglApplication where the manifest names it;
+        // a host naming an Application of its own may not have.
+        %s.start(this)`, class, process)
 	if d.HasTestAgentBootstrap {
 		io.WriteString(e, `
         if ((intent?.getIntExtra("SNGL_AGENT_PORT", 0) ?: 0) > 0) {
@@ -260,7 +255,7 @@ func writeAppBuildGradle(w io.Writer, d scaffoldData) {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")`)
-	if d.HasNav {
+	if d.HasSerialization {
 		io.WriteString(w, `
     id("org.jetbrains.kotlin.plugin.serialization")`)
 	}
@@ -322,8 +317,11 @@ dependencies {
     implementation("androidx.activity:activity-compose:%s")`, d.ComposeBOM, d.ActivityCompose)
 	if d.HasNav {
 		fmt.Fprintf(w, `
-    implementation("androidx.navigation:navigation-compose:%s")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:%s")`, d.Navigation, d.Serialization)
+    implementation("androidx.navigation:navigation-compose:%s")`, d.Navigation)
+	}
+	if d.HasSerialization {
+		fmt.Fprintf(w, `
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:%s")`, d.Serialization)
 	}
 	if d.HasGRPC {
 		fmt.Fprintf(w, `
@@ -361,7 +359,7 @@ func writeRootBuildGradle(w io.Writer, d scaffoldData) {
     id("com.android.application") version "%s" apply false
     id("org.jetbrains.kotlin.android") version "%s" apply false
     id("org.jetbrains.kotlin.plugin.compose") version "%s" apply false`, d.AGPVersion, d.KotlinVersion, d.ComposePluginV)
-	if d.HasNav {
+	if d.HasSerialization {
 		fmt.Fprintf(w, `
     id("org.jetbrains.kotlin.plugin.serialization") version "%s" apply false`, d.KotlinVersion)
 	}

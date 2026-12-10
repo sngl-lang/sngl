@@ -22,6 +22,7 @@ var runCmd = &cobra.Command{
 }
 
 func init() {
+	runCmd.Flags().String("language", "", "target language (alias --lang)")
 	runCmd.Flags().Bool("interpret", false, "run the program on the interpreter under --platform's host, without compiling it")
 	runCmd.Flags().String("platform", "", "target platform")
 	runCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
@@ -30,6 +31,7 @@ func init() {
 }
 
 func runRun(cmd *cobra.Command, args []string) error {
+	cliLang, _ := cmd.Flags().GetString("language")
 	interpret, _ := cmd.Flags().GetBool("interpret")
 	cliPlat, _ := cmd.Flags().GetString("platform")
 	optSlice, _ := cmd.Flags().GetStringSlice("opt")
@@ -39,7 +41,6 @@ func runRun(cmd *cobra.Command, args []string) error {
 	// The interpreter is the `none` language's: it runs what the platform's
 	// own language would have been compiled to, which is what makes it the
 	// quick way round an edit.
-	cliLang := ""
 	if interpret {
 		if cliPlat == "" || len(targetNames) > 0 {
 			return fmt.Errorf("--interpret runs what --platform builds: name the platform, and no --target")

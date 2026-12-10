@@ -6,19 +6,19 @@
 # mux. Two windows are no longer a way to get there: the second is a
 # `<dialog>` in the first one's document, served at no path of its own.
 
-sngl generate -o out-index index.sngl
+sngl generate --language go --platform html -o out-index index.sngl
 ! grep 'GET /index' out-index/server.go
 
-! sngl generate -o out-params params.sngl
+! sngl generate --language go --platform html -o out-params params.sngl
 stderr 'page "byName" and page "byID" both serve /p/\{id\}'
 
 # Two different shapes conflict too when some path matches both and neither is
 # more specific: `/p/q` is either. Only identical shapes were caught.
-! sngl generate -o out-overlap overlap.sngl
+! sngl generate --language go --platform html -o out-overlap overlap.sngl
 stderr 'page "pa" serves /p/\{a\} and page "bq" serves /\{b\}/q, which match some of the same paths with neither more specific'
 
 # A more specific path beside a general one is what a mux is for.
-sngl generate -o out-specific specific.sngl
+sngl generate --language go --platform html -o out-specific specific.sngl
 
 -- index.sngl --
 import go "sngl:language/go"

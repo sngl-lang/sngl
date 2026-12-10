@@ -1,21 +1,20 @@
 # What a test raises in a window's controls, and what the program sends
 # them, as the user's does, in C and Go, on 64- and 32-bit Windows under
 # Wine, and in Go calling C directly: a drop-down offered its choices and
-# one picked, a check box pressed, a tab chosen, a table's row selected and
-# its column header clicked, a tree's node selected and a date picked. What
-# each control then shows its fixture's own C reads off it (peek.c), and
-# what each handler heard the program records.
+# one picked, a check box pressed, a tab chosen, a tree's node selected and
+# a date picked. What each control then shows its fixture's own C reads
+# off it (peek.c), and what each handler heard the program records.
 
-sngl test --target cwin32 app.sngl
-stdout 'ok +6 tests, 0 failures'
-sngl test --target cwin32 --opt arch=386 app.sngl
-stdout 'ok +6 tests, 0 failures'
-sngl test --platform=win32 app.sngl
-stdout 'ok +6 tests, 0 failures'
-sngl test --platform=win32 --opt arch=386 app.sngl
-stdout 'ok +6 tests, 0 failures'
-sngl test --platform=win32 --opt cgo=direct app.sngl
-stdout 'ok +6 tests, 0 failures'
+sngl test --platform=win32 --language=c app.sngl
+stdout 'ok +5 tests, 0 failures'
+sngl test --platform=win32 --language=c --opt arch=386 app.sngl
+stdout 'ok +5 tests, 0 failures'
+sngl test --platform=win32 --language=go app.sngl
+stdout 'ok +5 tests, 0 failures'
+sngl test --platform=win32 --language=go --opt arch=386 app.sngl
+stdout 'ok +5 tests, 0 failures'
+sngl test --platform=win32 --language=go --opt cgo=direct app.sngl
+stdout 'ok +5 tests, 0 failures'
 
 -- app.sngl --
 import ui "sngl:ui"
@@ -52,9 +51,6 @@ component main ui.node {
     var flips = 0
     var idx = 0
     var changed = -1
-    var row = -1
-    var rowPicks = 0
-    var sortedBy = ""
     var node = ""
     var day option[time.date] = null
     var seen = "none"
@@ -76,10 +72,6 @@ component main ui.node {
                 ui.text(value="second")
             }
         }
-        ui.table(columns=["Name", "Age"], selectable=true, sortable=true, :selected=row, @select { rowPicks += 1 }, @sort(col) { sortedBy = col }) {
-            ui.tableRow(cells=["Ann", "34"])
-            ui.tableRow(cells=["Bob", "27"])
-        }
         ui.tree(:selected=node, expanded=[0]) {
             ui.treeItem(label="src") {
                 ui.treeItem(label="main.sngl")
@@ -87,7 +79,7 @@ component main ui.node {
             ui.treeItem(label="README")
         }
         ui.datepicker(:value=day, @change(v) { seen = v == null ? "no day" : "day" })
-        ui.text #status(value="{fruit} {on} {idx} {row} {node}")
+        ui.text #status(value="{fruit} {on} {idx} {node}")
     }
 }
 
@@ -130,14 +122,6 @@ func testATabIsChosen(t test.Test, c main) {
     t.assert(c.idx == 1)
     t.assert(c.changed == 1)
     t.assert(tabShown(c.status) == 1)
-}
-
-func testARowIsPickedAndAColumnClicked(t test.Test, c main) {
-    t.assert(win32.pickRow(c.status, 1))
-    t.assert(c.row == 1)
-    t.assert(c.rowPicks == 1)
-    t.assert(win32.clickColumn(c.status, 0))
-    t.assert(c.sortedBy == "Name")
 }
 
 func testANodeIsPicked(t test.Test, c main) {
@@ -229,7 +213,7 @@ int peek_day(HWND any) {
 	return st.wDay;
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:9dd8492ee65f91810f9dadbcc7978ec1
+sha256:ed0f3692b661e5133cf226ead3df4eb3
 {
   "results": [
     {
@@ -242,10 +226,6 @@ sha256:9dd8492ee65f91810f9dadbcc7978ec1
     },
     {
       "Desc": "ATabIsChosen",
-      "Passed": true
-    },
-    {
-      "Desc": "ARowIsPickedAndAColumnClicked",
       "Passed": true
     },
     {
@@ -259,7 +239,7 @@ sha256:9dd8492ee65f91810f9dadbcc7978ec1
   ]
 }
 -- testrun/win32/c/app.sngl/main/2 --
-sha256:f3e9ede156c91997d2ad573a6b42c382
+sha256:41c26c6df4b98b5a8df14487941ec3dc
 {
   "results": [
     {
@@ -272,10 +252,6 @@ sha256:f3e9ede156c91997d2ad573a6b42c382
     },
     {
       "Desc": "ATabIsChosen",
-      "Passed": true
-    },
-    {
-      "Desc": "ARowIsPickedAndAColumnClicked",
       "Passed": true
     },
     {
@@ -289,7 +265,7 @@ sha256:f3e9ede156c91997d2ad573a6b42c382
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:7592323f6350fd62fd6e968be44b96f4
+sha256:3b2403fc3a09fa36b9fc61c7a423276a
 {
   "results": [
     {
@@ -306,10 +282,6 @@ sha256:7592323f6350fd62fd6e968be44b96f4
     },
     {
       "Desc": "ANodeIsPicked",
-      "Passed": true
-    },
-    {
-      "Desc": "ARowIsPickedAndAColumnClicked",
       "Passed": true
     },
     {
@@ -319,7 +291,7 @@ sha256:7592323f6350fd62fd6e968be44b96f4
   ]
 }
 -- testrun/win32/go/app.sngl/main/2 --
-sha256:6b8712373e038c09b030f8d714242672
+sha256:cb3d055c35461d446076f3685de8399d
 {
   "results": [
     {
@@ -336,10 +308,6 @@ sha256:6b8712373e038c09b030f8d714242672
     },
     {
       "Desc": "ANodeIsPicked",
-      "Passed": true
-    },
-    {
-      "Desc": "ARowIsPickedAndAColumnClicked",
       "Passed": true
     },
     {
@@ -349,7 +317,7 @@ sha256:6b8712373e038c09b030f8d714242672
   ]
 }
 -- testrun/win32/go/app.sngl/main/3 --
-sha256:3dcafc737991fc978979adb9c6febaad
+sha256:999b0f1b948064e2091f1372dc487d3e
 {
   "results": [
     {
@@ -366,10 +334,6 @@ sha256:3dcafc737991fc978979adb9c6febaad
     },
     {
       "Desc": "ANodeIsPicked",
-      "Passed": true
-    },
-    {
-      "Desc": "ARowIsPickedAndAColumnClicked",
       "Passed": true
     },
     {

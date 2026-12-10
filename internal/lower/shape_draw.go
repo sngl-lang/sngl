@@ -52,6 +52,14 @@ func walkCanvases(pkg *ir.Package, stmts []ir.Stmt, failed *error) {
 				continue
 			}
 			walkCanvases(pkg, v.Children, failed)
+			// A window's favicon is a drawing in the slot an override fills,
+			// android's Screen `icon`. Walking children alone left it unspliced
+			// and the image drew nothing.
+			for _, name := range ir.SlotNames(v.Slots) {
+				if sc := v.Slots[name]; sc != nil {
+					walkCanvases(pkg, sc.Body, failed)
+				}
+			}
 		case *ir.If, *ir.For, *ir.Match:
 			for _, b := range ir.TransparentBlocks(v) {
 				walkCanvases(pkg, *b, failed)

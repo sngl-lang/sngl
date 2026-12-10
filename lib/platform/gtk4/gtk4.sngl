@@ -14,7 +14,7 @@ import markup "sngl:ui/markup"
 // The runtime every gtk4 program links: the toplevels and the application,
 // the look and the layout of a box's children, in C, which each language
 // compiles into the program.
-c.link(include="sngl_gtk.h", pkgConfig=["gtk4", "libcurl"], ldflags=["-lm"], library="gtk-4", sources=["rt/sngl_gtk.c", "rt/sngl_gtk.h", "sngl:language/c/rt/sngl_http.c", "sngl:language/c/rt/sngl_http.h"])
+c.link(include="sngl_gtk.h", pkgConfig=["gtk4", "libcurl"], ldflags=["-lm"], library="gtk-4", sources=["rt/sngl_gtk.c", "rt/sngl_gtk.h", "rt/search.c", "rt/slider.c", "sngl:language/c/rt/sngl_http.c", "sngl:language/c/rt/sngl_http.h"])
 
 // gtk4's options and capabilities: the node a build of this platform reads
 // its options from, and the identity `host` is compared with.
@@ -23,15 +23,24 @@ c.link(include="sngl_gtk.h", pkgConfig=["gtk4", "libcurl"], ldflags=["-lm"], lib
 // here or in widgets.sngl, so the platform asks for `placement`, and each
 // language writes the program whole. GTK owns its widgets and diffs nothing,
 // so the tree is flattened and each write is explicit.
-#[gen.can(insertBefore, asyncPost, instanceState)]
+#[gen.can(insertBefore, asyncPost, instanceState, copyInstances)]
 #[gen.cannot(reactivity, declarative, inlineComponents, structSpread)]
 #[gen.wants(placement, stdlibContextParam, canvas, reactiveCanvas)]
 #[gen.name("gtk4")]
 #[gen.native("gtk4")]
 component platform(
-    // Go package name for the generated files.
+    // Go package name for the generated files. Naming one makes the program
+    // a library: it has no main, and a host's own main calls its `Run() int`,
+    // which runs the application and returns its exit status. `sngl run`,
+    // `sngl build` and `sngl test` build package main whatever is named.
     const package       string,
-    // Emit a standalone main() or a library-style module.
+    // Where `sngl generate` writes this target's files, under its --out
+    // directory; an absolute path is used as is. Unset writes them to --out
+    // itself. `sngl run` and `sngl build` build in a directory of their own
+    // and ignore it.
+    const out           string,
+    // Unused: a program is a library when `package` names one, and a
+    // standalone program otherwise.
     const main          bool,
     // The process start, wrapped: what the handler does before calling `run`
     // happens before the event loop, and what it does after, once the loop
@@ -615,9 +624,9 @@ func _boxRelease(box Widget) {
     }
 }
 
-// A box whose look justifies, or whose growing children ask for unequal
-// shares, is laid out by the runtime's flex layout; one that asks for
-// neither has GTK's own back.
+// A box whose look justifies, sizes it, or whose growing children ask for
+// unequal shares, is laid out by the runtime's flex layout; one that asks
+// for none of them has GTK's own back.
 func _boxUpdate(box Widget) {
     if _isBox(box) {
         var l = _lookOf(box)
@@ -625,7 +634,7 @@ func _boxUpdate(box Widget) {
         if l.grid {
             _queueResize(box)
         } else {
-            var need = l.justify != 0 || _weightsUneven(box)
+            var need = l.justify != 0 || l.width > 0 || l.height > 0 || _weightsUneven(box)
             if need && !ours {
                 var own = _layoutManagerOf(box)
                 if own != null {
@@ -935,13 +944,15 @@ func _removeCssClass(w Widget, name string)
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglCssLoad")]
 func _cssLoad(css _CssProvider, rule string)
 
-// What a widget's CSS is: the class its rules name it by, and the provider
-// holding them.
+// What a widget's CSS is: the class its rules name it by. On a shared
+// provider, also the display's key for it.
 struct _LookCssState {
     name string = ""
+    key  string = ""
 }
 
-// How many widgets the display has named for their looks.
+// How many classes the display has named for looks, or how many widgets
+// hold a shared provider.
 struct _LooksState {
     count int = 0
 }
@@ -973,6 +984,25 @@ func _cssGone(p _Pointer) {
     _unref(p)
 }
 
+#[c.native("GObject *", cast)]
+func _cssObject(css _CssProvider) _Object
+
+// One widget lets go of a shared provider; the last takes it off the display.
+func _cssShareGone(p _Pointer) {
+    var css = _cssObject(_cssOfPointer(p))
+    var refs = _heldLooks(css, "sngl-look-refs")
+    var n = refs != null ? refs.count - 1 : 0
+    if n > 0 {
+        _holdLooks(css, "sngl-look-refs", _LooksState{count=n})
+    } else {
+        var share = _heldLookCss(css, "sngl-look-share")
+        if share != null {
+            _setData(_displayObject(_defaultDisplay()), "sngl-look:" + share.key, null)
+        }
+    }
+    _unref(p)
+}
+
 // A class no other widget has, which the display counts out.
 func _lookClass() string {
     var display = _displayObject(_defaultDisplay())
@@ -985,44 +1015,56 @@ func _lookClass() string {
     return "sngl-look-{n}"
 }
 
-// A widget's look is rules naming it by a class of its own, in a provider
-// of its own on the display at application priority, above the theme's:
-// GTK deprecated a provider on one widget's style context and left none in
-// its place. A rule names the widget's own node, and its class, so a node it
+// A widget's look is rules naming it by a class, in a provider on the
+// display at application priority, above the theme's: GTK deprecated a
+// provider on one widget's style context and left none in its place. Widgets
+// whose rules read the same share the class and the provider, which leaves
+// the display with its last holder: each provider added or removed restyles
+// every widget on the display, so a list whose rows each had their own took
+// seconds to build. A rule names the widget's own node, and its class, so a node it
 // draws inside itself (a check button's check) is not restyled with it, nor
 // a widget inside it, which no selector here reaches as a descendant. A
 // popover draws its body on its contents, a widget of its own, and its
 // arrow on a node of the popover's, so its rule names both, as the theme's
-// does. A rule changed is loaded over the provider's; none takes the class
-// off and lets the provider go, as the widget's going does.
+// does. A rule changed, or none, lets go of the class and its provider, as
+// the widget's going does.
 func _lookSetCss(w Widget, decls string) {
-    var css = _dataCss(_object(w), "sngl-look-css")
     var held = _heldLookCss(_object(w), "sngl-look-class")
-    if decls == "" {
-        if css != null && held != null {
-            _removeCssClass(w, held.name)
-            _setData(_object(w), "sngl-look-css", null)
-            _setData(_object(w), "sngl-look-class", null)
-        }
+    var key = decls == "" ? "" : _lookRule(w, "*", decls)
+    if held != null && held.key == key {
         return
     }
-    var name = ""
     if held != null {
-        name = held.name
+        _removeCssClass(w, held.name)
+        _setData(_object(w), "sngl-look-css", null)
+        _setData(_object(w), "sngl-look-class", null)
+    }
+    if key == "" {
+        return
+    }
+    var display = _displayObject(_defaultDisplay())
+    var css = _dataCss(display, "sngl-look:" + key)
+    var name = ""
+    if css != null {
+        var share = _heldLookCss(_cssObject(css), "sngl-look-share")
+        var refs = _heldLooks(_cssObject(css), "sngl-look-refs")
+        name = share != null ? share.name : ""
+        _holdLooks(_cssObject(css), "sngl-look-refs", _LooksState{count=(refs != null ? refs.count : 0) + 1})
+        _ref(_cssPointer(css))
+        _holdCss(_object(w), "sngl-look-css", _cssPointer(css), _cssShareGone)
     } else {
         name = _lookClass()
-    }
-    var rule = _lookRule(w, name, decls)
-    if css != null {
-        _cssLoad(css, rule)
-    } else {
         var made = _cssProviderNew()
-        _cssLoad(made, rule)
-        _holdLookCss(_object(w), "sngl-look-class", _LookCssState{name=name})
-        _holdCss(_object(w), "sngl-look-css", _cssPointer(made), _cssGone)
+        _cssLoad(made, _lookRule(w, name, decls))
+        _holdLookCss(_cssObject(made), "sngl-look-share", _LookCssState{name=name, key=key})
+        _holdLooks(_cssObject(made), "sngl-look-refs", _LooksState{count=1})
+        _holdCss(display, "sngl-look:" + key, _cssPointer(made), _cssGone)
         _displayAddStyle(_defaultDisplay(), _styleProvider(made), _Count(600))
-        _addCssClass(w, name)
+        _ref(_cssPointer(made))
+        _holdCss(_object(w), "sngl-look-css", _cssPointer(made), _cssShareGone)
     }
+    _holdLookCss(_object(w), "sngl-look-class", _LookCssState{name=name, key=key})
+    _addCssClass(w, name)
 }
 
 #[c.native("gtk_widget_get_css_name")]
@@ -2636,16 +2678,23 @@ func _rtToplevelKey(w Toplevel, key string, ctrl bool, alt bool, shift bool, met
 }
 
 func _testKey(box Widget, key string, ctrl bool, alt bool, shift bool, meta bool, editing bool, stop func()) {
-    if _hear(box, key, ctrl, alt, shift, meta, editing, stop) || ctrl || alt || meta {
+    if _hear(box, key, ctrl, alt, shift, meta, editing, stop) || _searchKey(box, key, ctrl, alt, meta) || ctrl || alt || meta {
         return
     }
     if key == "Escape" {
-        _windowBack(box)
+        if !_searchClose(box) {
+            _windowBack(box)
+        }
         return
     }
     var win = _toplevelWindow(box)
     if win != null {
         _keysGoOn(_windowWidget(win), key, shift)
+    } else {
+        var typing = _searchTyping(box)
+        if typing != null {
+            _textKey(typing, key, shift)
+        }
     }
 }
 
@@ -2899,7 +2948,7 @@ func _keysBack(c _Pointer, keyval int, keycode int, state int, data _Pointer) bo
     if box == null || keyval != 65307 || _shortcutHeld(state) {
         return false
     }
-    return _windowBack(box)
+    return _searchClose(box) || _windowBack(box)
 }
 
 #[c.native("gtk_event_controller_key_new")]
@@ -3146,15 +3195,153 @@ func _fire_Back_press(b Back) {
     _rtBackPress(b)
 }
 
+// A window's search field, while it is searchable: a widget the runtime
+// keeps hidden among the window's content, which has the window show a
+// toggle with `system-search-symbolic` in its header bar and a GtkSearchBar
+// under it, holding a GtkSearchEntry (rt's search.c). Control+F opens the bar
+// as well, and Escape closes it. Opening and closing it is `@toggled`,
+// each edit `@edited`, and Enter in the entry `@search`. A handler takes
+// nothing, as a window's `@key` does: what it is told is the runtime's to
+// say while it runs (`_rtSearchHeardOpen`, `_rtSearchHeardText`).
+#[marks.intrinsic("gtk4:Search")]
+component Search(
+    hint      string,
+    searching bool = false,
+    query     string = "",
+    @toggled(),
+    @edited(),
+    @search(),
+) ui.node
+
+#[c.native("sngl_search_new")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchNew")]
+func _rtSearchNew() Search
+
+#[c.native("sngl_search_set_hint")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchSetHint")]
+func _rtSearchSetHint(s Search, hint string)
+
+#[c.native("sngl_search_set_searching")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchSetSearching")]
+func _rtSearchSetSearching(s Search, v bool)
+
+#[c.native("sngl_search_set_query")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchSetQuery")]
+func _rtSearchSetQuery(s Search, q string)
+
+#[c.native("sngl_search_on_searching")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchOnSearching")]
+func _rtSearchOnSearching(
+    s Search,
+    #[c.type("SnglFn")] fn func(),
+    #[c.context] ctx c.pointer,
+    #[c.type("GDestroyNotify")] #[c.release] rel c.pointer,
+)
+
+#[c.native("sngl_search_on_query")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchOnQuery")]
+func _rtSearchOnQuery(
+    s Search,
+    #[c.type("SnglFn")] fn func(),
+    #[c.context] ctx c.pointer,
+    #[c.type("GDestroyNotify")] #[c.release] rel c.pointer,
+)
+
+#[c.native("sngl_search_on_search")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchOnSearch")]
+func _rtSearchOnSearch(
+    s Search,
+    #[c.type("SnglFn")] fn func(),
+    #[c.context] ctx c.pointer,
+    #[c.type("GDestroyNotify")] #[c.release] rel c.pointer,
+)
+
+// Whether the bar is open, and what its entry holds, as the search's handler
+// running is told. Read while it runs, and nothing after.
+#[c.native("sngl_search_heard_open")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchHeardOpen")]
+func _rtSearchHeardOpen() bool
+
+#[c.native("sngl_search_heard_text")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchHeardText")]
+func _rtSearchHeardText() string
+
+// What a window's bar, its keys and its content's moves ask of its search
+// (rt's search.c).
+#[c.native("sngl_search_is")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchIs")]
+func _searchIs(w Widget) bool
+
+#[c.native("sngl_search_has")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchHas")]
+func _searchHas(box Widget) bool
+
+#[c.native("sngl_search_apply")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchApply")]
+func _searchApply(box Widget)
+
+#[c.native("sngl_search_forget")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchForget")]
+func _searchForget(box Widget)
+
+#[c.native("sngl_search_key")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchKey")]
+func _searchKey(box Widget, key string, ctrl bool, alt bool, meta bool) bool
+
+#[c.native("sngl_search_typing")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchTyping")]
+func _searchTyping(box Widget) option[Widget]
+
+#[c.native("sngl_search_close")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSearchClose")]
+func _searchClose(box Widget) bool
+
+#[gen.protocol(create)]
+func _create_Search() Search {
+    return _rtSearchNew()
+}
+
+#[gen.protocol(set)]
+func _set_Search_hint(s Search, hint string) {
+    _rtSearchSetHint(s, hint)
+}
+
+#[gen.protocol(set)]
+func _set_Search_searching(s Search, searching bool) {
+    _rtSearchSetSearching(s, searching)
+}
+
+#[gen.protocol(set)]
+func _set_Search_query(s Search, query string) {
+    _rtSearchSetQuery(s, query)
+}
+
+#[gen.protocol(on)]
+func _on_Search_toggled(s Search, toggled func()) {
+    _rtSearchOnSearching(s, toggled)
+}
+
+#[gen.protocol(on)]
+func _on_Search_edited(s Search, edited func()) {
+    _rtSearchOnQuery(s, edited)
+}
+
+#[gen.protocol(on)]
+func _on_Search_search(s Search, search func()) {
+    _rtSearchOnSearch(s, search)
+}
+
 // One entry of a window's menu, and its submenu's entries: a box the runtime
 // keeps hidden among the window's content, from which the window builds the
 // GMenu behind its header bar's menu button (see "A window's menu" below). Picking one is no
-// GTK signal on it but the action the runtime makes for it.
+// GTK signal on it but the action the runtime makes for it. A `group` is a
+// section of the menu it is in, holding the section's entries.
 #[marks.intrinsic("gtk4:MenuEntry")]
 component MenuEntry(
     label    string,
     disabled bool = false,
     checked  bool = false,
+    group    bool = false,
     @select(),
     entries  ...component ui.node,
 ) ui.node
@@ -3194,6 +3381,11 @@ func _set_MenuEntry_checked(e MenuEntry, checked bool) {
     _rtMenuEntrySetChecked(e, checked)
 }
 
+#[gen.protocol(set)]
+func _set_MenuEntry_group(e MenuEntry, group bool) {
+    _rtMenuEntrySetGroup(e, group)
+}
+
 #[gen.protocol(on)]
 func _on_MenuEntry(e MenuEntry, select func()) {
     _rtMenuEntryOnSelect(e, select)
@@ -3208,19 +3400,31 @@ func _on_MenuEntry(e MenuEntry, select func()) {
 // window does not hear it. Escape goes back while the window can, after
 // nothing took it: not the handler, not a focused widget.
 //
-// Its menu's entries are drawn two deep: a top-level entry and its submenu. A
+// Its menu's entries are drawn two deep: a top-level entry and its submenu,
+// and a group among either holds its section's entries a level below. A
 // window whose call site gives it no `canGoBack` writes no Back, the `if`
-// folding away, and nor does one with no menu write an entry.
+// folding away, and nor does one with no menu write an entry, or one not
+// searchable a Search. A test's search is what the bar does: opened, given
+// the text and submitted; the Search is under an `if`, which a trigger
+// cannot reach into, so its keys are how a test reaches the bar itself --
+// Control+F, typing, Enter and Escape.
 //
 // Its favicon is a source the window takes as its icon (see "An image, with
 // no struct of its own").
 //
 // The window's `@error` is the outermost boundary of what it renders, and
 // catches whether or not the call site handles one.
-const component ui.window[platform](title, visible, canGoBack, @error, @closed, @back, @key, content, favicon, menu) {
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu, actions) {
     Toplevel(title=title, :visible=visible, @closed { closed() }, @key {
         key(ui.KeyPress{key=_rtKeyHeard(), ctrl=_rtKeyHeld(0), alt=_rtKeyHeld(1), shift=_rtKeyHeld(2), meta=_rtKeyHeld(3), editing=_rtKeyHeld(4)}, func() { _rtKeyStop() })
     }) {
+        if actions.length() > 0 {
+            ui.hbox(style={gap=4px, justifyContent=end}) {
+                for var a = actions {
+                    ui.iconButton(icon=a.icon, label=a.label, disabled=a.disabled, @click { a.click() })
+                }
+            }
+        }
         boundary(@error(e) { error(e) }) {
             content
         }
@@ -3230,13 +3434,26 @@ const component ui.window[platform](title, visible, canGoBack, @error, @closed, 
             Back(@press { back() })
         }
         for var it = menu {
-            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, @select { it.select() }) {
+            MenuEntry(label=it.label, disabled=it.disabled, checked=it.checked, group=it.group, @select { it.select() }) {
                 for var sub = it.children {
-                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, @select { sub.select() })
+                    MenuEntry(label=sub.label, disabled=sub.disabled, checked=sub.checked, group=sub.group, @select { sub.select() }) {
+                        for var g = ui.menuEntries(sub.children) {
+                            MenuEntry(label=g.label, disabled=g.disabled, checked=g.checked, @select { g.select() })
+                        }
+                    }
                 }
             }
         }
+        if searchable {
+            Search(hint=searchHint, searching=searching, query=query, @toggled { searching = _rtSearchHeardOpen() }, @edited { query = _rtSearchHeardText() }, @search { search(_rtSearchHeardText()) })
+        }
     }
+}
+
+func ui.window.search[platform](text) {
+    searching = true
+    query = text
+    search(text)
 }
 
 // --- A window's menu and its way back, with no struct of their own ---
@@ -3404,6 +3621,10 @@ func _menuAppend(m _Menu, label string, action string)
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GMenuAppendSubmenu")]
 func _menuAppendSubmenu(m _Menu, label string, sub _MenuModel)
 
+#[c.native("sngl_menu_append_section")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglMenuAppendSection")]
+func _menuAppendSection(m _Menu, label string, section _MenuModel)
+
 #[c.native("g_simple_action_group_new")]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GSimpleActionGroupNew")]
 func _actionGroupNew() _ActionGroup
@@ -3441,6 +3662,7 @@ struct _MenuEntryState {
     labeled  bool = false
     disabled bool = false
     checked  bool = false
+    group    bool = false
     select   func() = func() {}
 }
 
@@ -3534,7 +3756,7 @@ func _rtMenuEntrySetLabel(entry MenuEntry, label string) {
     var e = _menuEntryOf(w)
     if e != null {
         if !e.labeled || e.label != label {
-            _setMenuEntry(w, _MenuEntryState{label=label, labeled=true, disabled=e.disabled, checked=e.checked, select=e.select})
+            _setMenuEntry(w, _MenuEntryState{label=label, labeled=true, disabled=e.disabled, checked=e.checked, group=e.group, select=e.select})
             _entryChanged(w)
         }
     }
@@ -3545,7 +3767,7 @@ func _rtMenuEntrySetDisabled(entry MenuEntry, disabled bool) {
     var e = _menuEntryOf(w)
     if e != null {
         if e.disabled != disabled {
-            _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=disabled, checked=e.checked, select=e.select})
+            _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=disabled, checked=e.checked, group=e.group, select=e.select})
             _entryChanged(w)
         }
     }
@@ -3556,7 +3778,7 @@ func _rtMenuEntrySetChecked(entry MenuEntry, checked bool) {
     var e = _menuEntryOf(w)
     if e != null {
         if e.checked != checked {
-            _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=e.disabled, checked=checked, select=e.select})
+            _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=e.disabled, checked=checked, group=e.group, select=e.select})
             _entryChanged(w)
         }
     }
@@ -3566,7 +3788,18 @@ func _rtMenuEntryOnSelect(entry MenuEntry, select func()) {
     var w = _handle(entry)
     var e = _menuEntryOf(w)
     if e != null {
-        _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=e.disabled, checked=e.checked, select=select})
+        _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=e.disabled, checked=e.checked, group=e.group, select=select})
+    }
+}
+
+func _rtMenuEntrySetGroup(entry MenuEntry, group bool) {
+    var w = _handle(entry)
+    var e = _menuEntryOf(w)
+    if e != null {
+        if e.group != group {
+            _setMenuEntry(w, _MenuEntryState{label=e.label, labeled=e.labeled, disabled=e.disabled, checked=e.checked, group=group, select=e.select})
+            _entryChanged(w)
+        }
     }
 }
 
@@ -3648,6 +3881,7 @@ func _barForget(box Widget) {
     _setData(_object(box), "sngl-header", null)
     _setData(_object(box), "sngl-header-menu", null)
     _setData(_object(box), "sngl-header-decided", null)
+    _searchForget(box)
 }
 
 // The back button goes in the bar, or over the content of a window made
@@ -3664,7 +3898,7 @@ func _barApplyTo(box Widget, win _Window) {
     var canBack = _backFrom(_firstChild(box)) != null
     if _data(_object(box), "sngl-header-decided") == null {
         _setDataTo(_object(box), "sngl-header-decided", _pointer(box))
-        if entries > 0 || canBack {
+        if entries > 0 || canBack || _searchHas(box) {
             var made = _headerBarNew()
             _setBarPart(box, "sngl-header", made)
             _setTitlebar(win, made)
@@ -3694,6 +3928,7 @@ func _barApplyTo(box Widget, win _Window) {
     if menu != null {
         _setVisible(menu, entries > 0)
     }
+    _searchApply(box)
 }
 
 func _menuActivate(action _Pointer, parameter _Pointer, entry _Pointer) {
@@ -3719,11 +3954,12 @@ func _menuAdd(menu _Menu, group _ActionGroup, n int, w Widget, checkable bool) i
     return n + 1
 }
 
-// Whether an entry from c on among its siblings is checked.
+// Whether an entry from c on among its siblings, or in a group among them,
+// is checked.
 func _checkedFrom(c option[Widget]) bool {
     if c != null {
         var e = _menuEntryOf(c)
-        if e != null && e.checked {
+        if e != null && (e.checked || e.group && _checkedFrom(_firstChild(c))) {
             return true
         }
         return _checkedFrom(_nextSibling(c))
@@ -3731,31 +3967,109 @@ func _checkedFrom(c option[Widget]) bool {
     return false
 }
 
-// Adds each entry from c on among its siblings to sub, from n on.
+// Adds a section to menu, built by fill, and answers the next n fill does.
+func _menuSection(menu _Menu, label string, fill func(sec _Menu) int) int {
+    var sec = _menuNew()
+    var next = fill(sec)
+    _menuAppendSection(menu, label, _menuModel(sec))
+    _unref(_menuPointer(sec))
+    return next
+}
+
+// Adds each entry from c on among its siblings to sub, a group as a section,
+// from n on.
 func _menuLeavesFrom(c option[Widget], sub _Menu, group _ActionGroup, n int, checkable bool) int {
     if c != null {
         var next = n
-        if _menuEntryOf(c) != null {
-            next = _menuAdd(sub, group, n, c, checkable)
+        var e = _menuEntryOf(c)
+        if e != null {
+            if !e.group {
+                next = _menuAdd(sub, group, n, c, checkable)
+            } else if _leavesFrom(_firstChild(c)) > 0 {
+                var inner = _firstChild(c)
+                next = _menuSection(sub, e.label, func(sec _Menu) => _menuLeavesFrom(inner, sec, group, n, checkable))
+            }
         }
         return _menuLeavesFrom(_nextSibling(c), sub, group, next, checkable)
     }
     return n
 }
 
+// The first entry from c on among its siblings.
+func _firstEntryFrom(c option[Widget]) option[Widget] {
+    if c != null {
+        if _menuEntryOf(c) != null {
+            return c
+        }
+        return _firstEntryFrom(_nextSibling(c))
+    }
+    return null
+}
+
+// c, or where the entries from c on are one group with no label, the
+// group's own: a menu of one section is the menu, as one with no groups is.
+func _sectionless(c option[Widget]) option[Widget] {
+    var first = _firstEntryFrom(c)
+    if first != null && _entriesFrom(c) == 1 {
+        var e = _menuEntryOf(first)
+        if e != null && e.group && e.label == "" {
+            return _sectionless(_firstChild(first))
+        }
+    }
+    return c
+}
+
+// The entries from c on among its siblings that are no group, a group's
+// counted in its place.
+func _leavesFrom(c option[Widget]) int {
+    if c != null {
+        var rest = _leavesFrom(_nextSibling(c))
+        var e = _menuEntryOf(c)
+        if e != null {
+            return rest + (e.group ? _leavesFrom(_firstChild(c)) : 1)
+        }
+        return rest
+    }
+    return 0
+}
+
+// The first entry from c on among its siblings that is no group, looking
+// into each group in its place.
+func _firstLeafFrom(c option[Widget]) option[Widget] {
+    if c != null {
+        var e = _menuEntryOf(c)
+        if e != null {
+            if !e.group {
+                return c
+            }
+            var inner = _firstLeafFrom(_firstChild(c))
+            if inner != null {
+                return inner
+            }
+        }
+        return _firstLeafFrom(_nextSibling(c))
+    }
+    return null
+}
+
 // A submenu per top-level entry holding entries, or the entry itself where
-// it holds none, from c on among its siblings. A submenu where one entry is
-// checked draws them all as checks.
+// it holds none, from c on among its siblings, and a group a section of
+// them. A submenu where one entry is checked draws them all as checks.
 func _menuItemsFrom(c option[Widget], menu _Menu, group _ActionGroup, n int) int {
     if c != null {
         var next = n
         var e = _menuEntryOf(c)
-        if e != null {
-            if _entriesFrom(_firstChild(c)) == 0 {
+        if e != null && e.group {
+            if _leavesFrom(_firstChild(c)) > 0 {
+                var inner = _firstChild(c)
+                next = _menuSection(menu, e.label, func(sec _Menu) => _menuItemsFrom(inner, sec, group, n))
+            }
+        } else if e != null {
+            if _leavesFrom(_firstChild(c)) == 0 {
                 next = _menuAdd(menu, group, n, c, e.checked)
             } else {
                 var sub = _menuNew()
-                next = _menuLeavesFrom(_firstChild(c), sub, group, n, _checkedFrom(_firstChild(c)))
+                next = _menuLeavesFrom(_sectionless(_firstChild(c)), sub, group, n, _checkedFrom(_firstChild(c)))
                 _menuAppendSubmenu(menu, e.label, _menuModel(sub))
                 _unref(_menuPointer(sub))
             }
@@ -3776,7 +4090,14 @@ func _menuApply(box Widget) {
         if button != null {
             var menu = _menuNew()
             var group = _actionGroupNew()
-            _menuItemsFrom(_firstChild(box), menu, group, 0)
+            // A menu of one entry holding entries is that entry, as android
+            // draws it: the button opens its entries, not a submenu of them.
+            var only = _leavesFrom(_firstChild(box)) == 1 ? _firstLeafFrom(_firstChild(box)) : null
+            if only != null && _entriesFrom(_firstChild(only)) > 0 {
+                _menuLeavesFrom(_sectionless(_firstChild(only)), menu, group, 0, _checkedFrom(_firstChild(only)))
+            } else {
+                _menuItemsFrom(_sectionless(_firstChild(box)), menu, group, 0)
+            }
             _insertActions(_windowWidget(win), "sngl", _actionGroup(group))
             _menuButtonSetPopover(_menuButtonOf(button), _popoverMenuNew(_menuModel(menu)))
             _unref(_groupPointer(group))
@@ -3790,6 +4111,11 @@ func _menuMoved(box Widget, child Widget) {
     if _backOf(child) != null {
         if _isToplevel(box) {
             _barApply(box)
+        }
+    } else if _searchIs(child) {
+        if _isToplevel(box) {
+            _barApply(box)
+            _searchApply(box)
         }
     } else if _menuEntryOf(child) != null {
         if _isToplevel(box) {
@@ -4240,9 +4566,10 @@ func _fire_GtkEntry_changed(e GtkEntry, text string) {
     _rtFireText(e, text, "changed")
 }
 
+// A test's submit hands no text, and Enter commits what the entry holds.
 #[gen.fires("activate")]
-func _fire_GtkEntry_activate(e GtkEntry, text string) {
-    _rtFireText(e, text, "activate")
+func _fire_GtkEntry_activate(e GtkEntry, text option[string] = null) {
+    _rtFireText(e, text == null ? entryText(e) : text, "activate")
 }
 
 #[gen.fires("daySelected")]
@@ -4338,6 +4665,43 @@ const component ui.text[platform](value, style, @click) {
 // click alike, and a click still presses it.
 const component ui.button[platform](text, focusable, style, @click) {
     GtkButton(label=text, canFocus=focusable, look=lookOf(style), @clicked { click() }) {}
+}
+
+// An icon button is a GtkButton showing the icon's freedesktop symbolic
+// icon, which every one is drawn at the same size, with `label` its tooltip
+// and its accessible name. A `plain` one is flat, as a toolbar's are, and a
+// `filled` one keeps the button's frame.
+const component ui.iconButton[platform](icon, label, variant, disabled, focusable, style, @click) {
+    GtkButton(
+        iconName = iconName(icon),
+        tooltipText = label,
+        hasFrame = variant == ui.IconButtonVariant.filled,
+        sensitive = !disabled,
+        canFocus = focusable,
+        look = lookOf(style),
+        @clicked { click() },
+    ) {}
+}
+
+// The freedesktop icon naming specification's name for an icon, in its
+// symbolic form.
+const func iconName(icon ui.Icon) string {
+    return match icon {
+        play => "media-playback-start-symbolic"
+        pause => "media-playback-pause-symbolic"
+        stop => "media-playback-stop-symbolic"
+        skipPrevious => "media-skip-backward-symbolic"
+        skipNext => "media-skip-forward-symbolic"
+        seekBack => "media-seek-backward-symbolic"
+        seekForward => "media-seek-forward-symbolic"
+        star => "starred-symbolic"
+        starOutline => "non-starred-symbolic"
+        mail => "mail-unread-symbolic"
+        mailOpen => "mail-read-symbolic"
+        edit => "document-edit-symbolic"
+        doneAll => "object-select-symbolic"
+        openInBrowser => "web-browser-symbolic"
+    }
 }
 
 const component ui.checkbox[platform](label, checked, focusable, style, @change) {
@@ -4692,7 +5056,27 @@ func _flexMode(box Widget) int {
     return widthForHeight > heightForWidth ? 1 : 0
 }
 
+// A box its look sizes is naturally that size along each axis it gives,
+// and measured across at it, or at the least what it holds needs there; what
+// it holds widens it only as far as its minimum, as a grid's does. The size
+// request makes it no smaller.
 func _flexMeasure(box Widget, orientation int, forSize int) Measured {
+    var l = _lookOf(box)
+    var asked = orientation == 0 ? l.width : l.height
+    var across = orientation == 0 ? l.height : l.width
+    var at = forSize
+    if at < 0 && across > 0 {
+        var least = _flexMeasureKids(box, orientation == 0 ? 1 : 0, -1).minimum
+        at = least > across ? least : across
+    }
+    var m = _flexMeasureKids(box, orientation, at)
+    if asked > 0 {
+        m.natural = m.minimum > asked ? m.minimum : asked
+    }
+    return m
+}
+
+func _flexMeasureKids(box Widget, orientation int, forSize int) Measured {
     var axis = int(_boxAxis(box))
     var kids = _layoutKids(box)
     var n = kids.length()
@@ -5728,10 +6112,15 @@ func _tabsShown(box Widget) {
 
 // The notebook reports the page it shows through its `page` property,
 // after the change, where `switch-page` fires before it.
+//
+// The notebook fills its box, which grows only as its style says: left to
+// GTK, the notebook's expand would carry up and grow every tabs.
 func _rtTabsNew() Tabs {
     var box = _boxNew(1, 0)
     var nb = _notebookNew()
     _notebookSetScrollable(_notebookOf(nb), true)
+    _setVexpand(nb, true)
+    _setVexpand(box, false)
     _boxAppend(_boxOf(box), nb)
     _setTabs(box, _TabsState{})
     _rtNotifyConnect(_asTabs(nb), "notify::page", func() { _tabsShown(box) })
@@ -5978,6 +6367,145 @@ const component ui.toggle[platform](checked, disabled, focusable, style, @change
     }) {}
 }
 
+// A slider is the runtime's horizontal GtkScale (rt's slider.c), whose value
+// is the program's and one-way: a range reports every change, a program's as
+// well as a user's, and nothing says when a drag ends, so the runtime watches
+// for the user's changes and the press and release around them, and reports
+// `@commit` -- a drag let go, a key or a wheel moving it -- after which
+// `_rtSliderValue` is the value chosen. While a press is down the thumb is
+// the user's, and a value the program writes meanwhile is dropped.
+#[marks.intrinsic("gtk4:Slider")]
+component Slider(
+    value     float,
+    min       float,
+    max       float,
+    step      float,
+    label     string,
+    disabled  bool,
+    focusable bool,
+    look      Look,
+    @commit(),
+) ui.node
+
+#[c.native("sngl_slider_new")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSliderNew")]
+func _rtSliderNew() Slider
+
+#[c.native("sngl_slider_set_value")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSliderSetValue")]
+func _rtSliderSetValue(s Slider, v float)
+
+#[c.native("sngl_slider_set_min")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSliderSetMin")]
+func _rtSliderSetMin(s Slider, v float)
+
+#[c.native("sngl_slider_set_max")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSliderSetMax")]
+func _rtSliderSetMax(s Slider, v float)
+
+#[c.native("sngl_slider_set_step")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSliderSetStep")]
+func _rtSliderSetStep(s Slider, v float)
+
+#[c.native("sngl_slider_set_label")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSliderSetLabel")]
+func _rtSliderSetLabel(s Slider, v string)
+
+#[c.native("sngl_slider_set_disabled")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSliderSetDisabled")]
+func _rtSliderSetDisabled(s Slider, v bool)
+
+#[c.native("sngl_slider_set_focusable")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSliderSetFocusable")]
+func _rtSliderSetFocusable(s Slider, v bool)
+
+#[c.native("sngl_slider_on_commit")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSliderOnCommit")]
+func _rtSliderOnCommit(
+    s Slider,
+    #[c.type("SnglFn")] fn func(),
+    #[c.context] ctx c.pointer,
+    #[c.type("GDestroyNotify")] #[c.release] rel c.pointer,
+)
+
+#[c.native("sngl_slider_value")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSliderValue")]
+func _rtSliderValue(s ui.node) float
+
+// Puts `value` under the thumb and reports it as the user's commit.
+#[c.native("sngl_slider_commit")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglSliderCommit")]
+func commitSlider(s ui.node, value float)
+
+#[gen.protocol(create)]
+func _create_Slider() Slider {
+    return _rtSliderNew()
+}
+
+#[gen.protocol(set)]
+func _set_Slider_min(s Slider, min float) {
+    _rtSliderSetMin(s, min)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_max(s Slider, max float) {
+    _rtSliderSetMax(s, max)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_step(s Slider, step float) {
+    _rtSliderSetStep(s, step)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_value(s Slider, value float) {
+    _rtSliderSetValue(s, value)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_label(s Slider, label string) {
+    _rtSliderSetLabel(s, label)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_disabled(s Slider, disabled bool) {
+    _rtSliderSetDisabled(s, disabled)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_focusable(s Slider, focusable bool) {
+    _rtSliderSetFocusable(s, focusable)
+}
+
+#[gen.protocol(set)]
+func _set_Slider_look(s Slider, look Look) {
+    _setLook(s, look)
+}
+
+#[gen.protocol(on)]
+func _on_Slider(s Slider, commit func()) {
+    _rtSliderOnCommit(s, commit)
+}
+
+const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, @change) {
+    Slider #s(
+        value = value,
+        min = min,
+        max = max,
+        step = step,
+        label = label,
+        disabled = disabled,
+        focusable = focusable,
+        look = lookOf(style),
+        @commit { change(_rtSliderValue(s)) },
+    ) {}
+}
+
+// A test commits `value` through the scale, as a drag let go there does.
+func ui.slider.change[platform](value) {
+    commitSlider(s, value)
+}
+
 // One calendar, which a bound date selects whenever it changes. With no date
 // it shows GTK's own, today: a calendar always has a day selected.
 const component ui.datepicker[platform](value, disabled, style, @change) {
@@ -6042,44 +6570,6 @@ const component ui.popover[platform](style, open, @close, content) {
 // A check button's `active` marks a table's or a tree's selection. Clicking
 // the selected one unchecks it on screen and changes nothing, since GTK has no
 // way here to refuse the toggle.
-
-// A row per box, each homogeneous so every cell takes an equal share and the
-// columns line up. GtkColumnView is GTK's table, but it is fed through a list
-// model and item factories, which nothing here can declare. A selectable table
-// leads each row with a check button that selects it; a sortable header's
-// cells are buttons reporting the column.
-const component ui.table[platform](style, columns, selectable, selected, sortable, @select, @sort, rows) {
-    GtkBox(orientation=vertical, look=boxLookOf(style, 0)) {
-        GtkBox(orientation=horizontal, homogeneous=true) {
-            if selectable {
-                GtkLabel(label="") {}
-            }
-            for var col = columns {
-                if sortable {
-                    GtkButton(label=col, @clicked { sort(col) }) {}
-                } else {
-                    GtkLabel(label=col, xalign=0.0) {}
-                }
-            }
-        }
-        GtkSeparator() {}
-        for var k, row = rows {
-            GtkBox(orientation=horizontal, homogeneous=true) {
-                if selectable {
-                    GtkCheckButton(active=(k == selected), @toggled(b) {
-                        if checkActive(b) && selected != k {
-                            selected = k
-                            select()
-                        }
-                    }) {}
-                }
-                for var cell = row.cells {
-                    GtkLabel(label=cell, xalign=0.0) {}
-                }
-            }
-        }
-    }
-}
 
 // A tree's row: a node's label, and the spaces that indent it to its depth.
 struct _TreeRow {
@@ -6180,8 +6670,13 @@ func ui.select[T].change[platform](value) {
 // open without a var.
 const component ui.menubar[platform](style, items) {
     GtkBox(orientation=horizontal, look=boxLookOf(style, 4)) {
-        for var it = items {
-            GtkButton(label=it.label, sensitive=(it.disabled == false), @clicked { it.select() }) {}
+        for var k, s = ui.menuSections(items) {
+            if k > 0 {
+                ui.divider(direction="vertical")
+            }
+            for var it = s.entries {
+                GtkButton(label=it.label, sensitive=(it.disabled == false), @clicked { it.select() }) {}
+            }
         }
     }
 }
@@ -6189,8 +6684,13 @@ const component ui.menubar[platform](style, items) {
 const component ui.menu[platform](style, open, items) {
     if open {
         GtkBox(orientation=vertical, look=boxLookOf(style, 0)) {
-            for var it = items {
-                GtkButton(label=it.label, sensitive=(it.disabled == false), @clicked { it.select() }) {}
+            for var k, s = ui.menuSections(items) {
+                if k > 0 || s.label != "" {
+                    ui.divider(label=s.label)
+                }
+                for var it = s.entries {
+                    GtkButton(label=it.label, sensitive=(it.disabled == false), @clicked { it.select() }) {}
+                }
             }
         }
     }
@@ -7331,6 +7831,17 @@ struct _Error {}
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GFileGetContents")]
 func _fileGetContents(name string, contents ref[option[_Contents]], length ref[_Size], err ref[option[_Error]]) bool
 
+// The path of a file: URL's file, NULL with err set where the URL names
+// none on this device.
+#[c.native("g_filename_from_uri")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GFilenameFromUri")]
+#[c.frees("g_free")]
+func _filenameFromUri(uri string, hostname option[_HostOut], err ref[option[_Error]]) option[string]
+
+#[c.native("gchar **")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.HostOut")]
+struct _HostOut {}
+
 #[c.native("GError.message", field)]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GErrorMessage")]
 func _errorMessage(e _Error) string
@@ -7922,20 +8433,35 @@ func _pictureSettled(pic _Object, why string) {
     _pictureTell(pic)
 }
 
-// Reads the bytes url names: a file the program carries or one beside it
-// now, and one fetched once it arrives.
+// Reads the bytes url names: a file the program carries, one beside it or a
+// file: URL's file on the device now, and one fetched once it arrives.
 func _pictureRead(url string, pic _Object) {
     if url.startsWith("http://") || url.startsWith("https://") {
         _pictureFetch(url, pic)
         return
     }
     var name = url.startsWith("/") ? url.substring(1, url.length()) : url
-    var a = _carried(name)
-    if a != null {
-        var b = _bytesNewStatic(_assetData(a), _assetLength(a))
-        _pictureArrived(pic, b)
-        _bytesUnref(b)
-        return
+    if url.startsWith("file:") {
+        var uriErr option[_Error] = null
+        var path = _filenameFromUri(url, null, &uriErr)
+        if path == null {
+            var why = ""
+            if uriErr != null {
+                why = _errorMessage(uriErr)
+                _errorFree(uriErr)
+            }
+            _pictureFailed(pic, why)
+            return
+        }
+        name = path
+    } else {
+        var a = _carried(name)
+        if a != null {
+            var b = _bytesNewStatic(_assetData(a), _assetLength(a))
+            _pictureArrived(pic, b)
+            _bytesUnref(b)
+            return
+        }
     }
     var contents option[_Contents] = null
     var length = _Size(0)

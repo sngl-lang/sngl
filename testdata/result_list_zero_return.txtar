@@ -199,7 +199,6 @@ func Names(r Result__string) Result__list_string {
 		got := r.Ok
 		return Result__list_string{tag: 0, Ok: []string{got}}
 	}
-	return Result__list_string{tag: 0, Ok: []string{}}
 }
 
 func Decoded__int(r Result__string) Result__list_int {
@@ -217,7 +216,6 @@ func Decoded__int(r Result__string) Result__list_int {
 			return Result__list_int{tag: 0, Ok: __snglV}
 		}()
 	}
-	return Result__list_int{tag: 0, Ok: []int{}}
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -621,4 +619,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:99ae61ea1ec6a70c3196865a6e1539b9
+pass sha256:9877364f0eefa33c66336ae7fa69c68a

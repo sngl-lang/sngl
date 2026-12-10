@@ -8,13 +8,13 @@
 # page (html, testdata/markdown_document_pages.txtar). bubbletea runs the loop,
 # so the parse would be the program's to make.
 
-! sngl generate --platform html -o out state.sngl
+! sngl generate --platform html --language none -o out state.sngl
 stderr 'state.sngl:8:17: document''s source is read while the program builds, and draft is state, which it does not have until the program runs'
 
-! sngl generate --platform bubbletea -o out pages.sngl
+! sngl generate --platform bubbletea --language go -o out pages.sngl
 stderr 'pages.sngl:17:28: md.parse is answered only while the program builds, and this call was left for the program to make: call it with arguments known at build time'
 
-sngl generate --platform html -o out pages.sngl
+sngl generate --platform html --language none -o out pages.sngl
 exists out/a.html out/b.html
 
 # A live fence is source the program compiles, and a string parsed while it
@@ -22,9 +22,9 @@ exists out/a.html out/b.html
 # would compile it -- at the node the program wrote, since the parse that
 # failed is the library's, and naming the line of the markdown it is on.
 # Saying `view`, the default, is not refused.
-! sngl generate --platform html -o out live.sngl
+! sngl generate --platform html --language none -o out live.sngl
 stderr 'live.sngl:7:16: md.parse: line 3: a fence with mode=island is live'
-sngl generate --platform html -o out view.sngl
+sngl generate --platform html --language none -o out view.sngl
 
 -- live.sngl --
 import ui "sngl:ui"

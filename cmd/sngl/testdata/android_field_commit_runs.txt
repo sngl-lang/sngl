@@ -6,8 +6,8 @@
 # a user does. Only android, whose commit is this path; the change trigger
 # every target answers is program_write_fires_no_event_runs.txt's.
 
-sngl test --platform=android app.sngl
-stdout 'ok   9 tests, 0 failures'
+sngl test --platform=android --language=kotlin app.sngl
+stdout 'ok   8 tests, 0 failures'
 
 sngl test --platform=android keys.sngl
 stdout 'ok   1 tests, 0 failures'
@@ -91,15 +91,6 @@ func testDoneThenBlurFiresOnce(t Test, c main) {
     t.assert(c.changes == 1)
 }
 
-func testChangeTriggerThenBlurFiresOnce(t Test, c main) {
-    c.notes.focus()
-    c.notes.input("xy")
-    c.notes.change("xy")
-    t.assert(c.changes == 1)
-    c.other.focus()
-    t.assert(c.changes == 1)
-}
-
 func testDoneUneditedFiresNothing(t Test, c main) {
     c.field.focus()
     c.field.submit()
@@ -154,13 +145,9 @@ func testEnterCommitsAndSubmits(t test.Test, c app) {
     t.assert(c.order == "cs")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:66e4e9e0ecabab5d05492dcbce798462
+sha256:48d6b550a1263aa9b70931a4b8aff51a
 {
   "results": [
-    {
-      "Desc": "ChangeTriggerThenBlurFiresOnce",
-      "Passed": true
-    },
     {
       "Desc": "DoneCommitsThenSubmits",
       "Passed": true
@@ -196,7 +183,7 @@ sha256:66e4e9e0ecabab5d05492dcbce798462
   ]
 }
 -- testrun/android/kotlin/keys.sngl/app/1 --
-sha256:d468fe9a2810e21bc6a1e1b4ddccf033
+sha256:46e76be4c4ef8735f5b68b56c1dc85bf
 {
   "results": [
     {

@@ -71,6 +71,113 @@ its arguments are to C's (`codegen.CInterop`'s `CCall`). The link names the
 library the header belongs to, the first `-l` pkg-config gives, for a
 language that opens a shared library at run time rather than linking one.
 
+## `go:` on android
+
+**android reaches a `go:` import through golib.aar, with JSON between the
+two sides** (`codegen/platform/android/gobridge.go`). gomobile binds no slice
+but `[]byte`, no map and no struct of another package, which leaves out the
+`[]Item` a Go facade returns, so the bridge does not ask it to: every Go
+function the program calls gets one exported wrapper in golib,
+`func Bridge<Pkg><Func>(args string) (string, error)`, and the Kotlin side
+gets an `object <pkg>` holding a `@Serializable` data class per struct the
+package declares and a function per call. The objects are declared in
+`<app>.gobridge` (`gobridge/SnglGo.kt`) and MainScreen.kt imports each:
+declared in `<app>`, a Go package named `ui` is the class `<app>.ui`, which
+the theme's package `<app>.ui.theme` conflicts with. A struct's zero is its
+constructor, every field defaulted, where Go wrote `null`. `store.Todo` and `store.Load()` are
+then spelled in Kotlin as Go spells them, which is what the Kotlin backend
+already wrote for a foreign type; a call to an imported function, which it
+used to write bare and which named nothing, is now `Foreign.Name` too
+(`codegen.IsGoImported`). Before the bridge the program compiled, and
+the Kotlin did not.
+
+**Fields cross by their Go names, not by the package's json tags.** The
+Kotlin side was generated from the field names (`@SerialName` the Go name
+over the SNGL one), and a tag describes the package's own wire format. So
+golib carries its own encoder rather than encoding/json's rules
+(`codegen/platform/android/golibrt`, a tested Go file whose source is copied
+into each `golib/bridge.go`, since golib is a module of its own and cannot
+require sngl). Its `snglCall` decodes each argument by reflection into the
+parameter's own type -- an `int32`, a named string, which SNGL's `int` and
+`string` do not record -- supplies a leading `context.Context`, and hands a
+trailing `error` back as the error, which gomobile throws in Kotlin, where a
+`fails` native's exception is already a raise. Go writes `null` for a nil
+slice or pointer; Kotlin decodes with `coerceInputValues` and an `?: zero` at
+the call, as SNGL has no nil.
+
+**What the bridge cannot carry is refused at the call**: a datetime or a
+duration, which kotlinx.serialization and encoding/json do not agree on, and a
+Go variable, which is no function to bind
+(`cmd/sngl/testdata/android_go_import_refused.txt`). Two imports of one Go
+package name are refused too, since each is one Kotlin object.
+
+**golib's go.mod requires the program's module at no version, and the build
+adds the replace** (`internal/golib`): a generated file cannot know where the
+program is, the build finds it the way every temporary module sngl builds
+does (`codegen.HostGoModReplaces`), and gets `golang.org/x/mobile/bind`, which
+gomobile binds through. A golib means Gradle
+(`Config.hasGoLib`), and the serialization plugin, which a nav stack's routes
+already wanted (`scaffoldData.HasSerialization`).
+`testdata/android_go_import_bridge.txtar` imports `testdata/gostore`: a golden
+resolves a `go:` import against this module, and golib cannot import an
+`internal/` package of it.
+
+**A `go:` package gomobile can bind is bound beside golib**, so a Kotlin
+file of the program's can name its types and implement its interfaces:
+`golib/bind` lists them (`boundGoPackages`), `golib.Bind` hands each to
+gomobile, and everything lands under the Java package `go`
+(`golib.JavaPackage`) -- `go.auth.Store`, `go.golib.Golib` -- so a bound
+package named `ui` does not collide with the app's. The importer says which
+(`NativeImport.BindRefusal`), restating gobind's rule that an export of types
+it expresses returns one value and an optional error: `strings` is left out
+for `strings.Cut`, and the bridge calls it all the same
+(`testdata/android_go_bind.txtar`).
+
+**Nobody installs gomobile** (`internal/gotool`). It is the host module's
+`tool`, else the x/mobile its go.mod requires, else the one on PATH, else
+fetched `@latest`, built into sngl's cache, never the user's GOBIN. The
+go.mod is parsed once per build, for the tools and golib's replaces both; a
+tool's version is the require that comes with it, so a version no replace
+points elsewhere is built once and found again with no go command (`go tool -n` would load the module graph every build). PATH is searched only when the
+go.mod names neither, and `@latest` is asked again after a day. gomobile
+runs gobind from PATH, so gobind, found the same way, goes first on it, and
+golib's tool directive pins the host's x/mobile where it has one.
+
+## The `kotlin:` scheme
+
+**A Kotlin file of the project's is a package of what it declares, each
+declaration carrying the file** (`lib/x/scheme/kotlin`). The handler reads
+the file through the project (`gen.lines`, so it is recorded) and hands the
+text to `kotlin.generate`, which android answers
+(`codegen/platform/android/ktimport.go`): it compiles the file with the
+kotlinc the android build fetches -- the native one where there is a build
+of it -- against the Android platform and the app's libraries, and reads the
+declarations out of the class files kotlinc writes (`internal/ktmeta`), the
+`@kotlin.Metadata` protobuf, so no JVM runs. kotlinc 2.1 no longer dumps
+declarations (`-Xdump-declarations-to` is gone on both frontends), and
+`kotlin-reflect` reads the same metadata only inside a JVM.
+
+**An import writes plain SNGL, so every link it makes is one SNGL can
+write**: each declaration is `#[kt.native]` with `#[kt.source]` naming the
+file, and the mark, not the import, carries the file into a build -- a
+build that reaches none of the file's declarations ships nothing
+(`testdata/kotlin_import.txtar`). A generated package has no directory, so
+it reads a file its declarations name through the importer's FS
+(`checkSchemePackage`). The output records the compiler
+(`android.kotlinc`, a setting) beside the file, so a new toolchain writes it
+again (`cmd/sngl/testdata/kotlin_import_store.txt`). What SNGL cannot spell
+yet -- a suspend function, a property, a type the file does not declare, a
+second constructor -- is left out with a note (`TestKotlinBindings`).
+
+A Kotlin file that names a bound Go package's types (`go.auth.Store`) does
+not compile here: kotlinc would need gobind's Java for the program's
+`go:` packages, which the handler is not told of. Such a file is carried by
+`#[kt.source]` written by hand, beside `#[kt.native]`.
+
+**The library never imports through a scheme**, for its speed and its
+reliability: `sngl:platform/android` declares the Kotlin it binds
+(`android.Context`) by hand.
+
 ## The `openapi:` scheme
 
 **`import pets "openapi:./petstore.yml"` writes a package from an OpenAPI 3
@@ -258,6 +365,21 @@ query out, with a note. A read decodes its rows through the
 package's two generic helpers, `_rows` and `_one`, copied per row type
 where a target writes no type parameter. A `:one` answers an option of its
 row, null where there is none, as no row is an answer rather than a failure.
+
+**A connection is a context, beside the source.** Every statement goes
+through the package's `_query` or `_exec`, which hand it to the `connection`
+context's `sql.Connection` where one is provided and to `sql.query` or
+`sql.exec` at `source` where none is. A host that already holds the database
+open -- a SQLite file it writes through a SQLite of its own, which a second
+copy in one process would not see the locks of -- provides its connection
+around the subtree that queries, and each package's is provided apart, so a
+program reaching several databases its own way needs no registry naming
+them. A context is narrowed only as a parameter, so `_query` passes it to
+`_queryThrough`. `Connection`'s fields are functions an async one flows
+into, and the library is frozen before a program fills them, so their color
+is the program's points-to's alone: `codegen.CommonAnalysis.AsyncFields`
+names them, and android declares each `suspend`. The run is
+`testConnection` in `cmd/sngl/testdata/sql_runs.txt`.
 
 **A component is a read's alone.** sqlc's `:one` says how many rows come
 back, not whether the statement writes, and an INSERT … RETURNING is one:

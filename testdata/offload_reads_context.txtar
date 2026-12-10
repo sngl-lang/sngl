@@ -168,7 +168,6 @@ func Lookup(key string, life Lifetime, __ctx_server string) Result__string {
 		r := __match0.Failed
 		return Result__string{tag: 1, Failed: r}
 	}
-	return Result__string{tag: 0, Ok: ""}
 }
 
 func LifetimeEnd(life Lifetime) {
@@ -409,7 +408,8 @@ func (c *AskerInstance) __effect0_mount() {
 			switch {
 			case (r.tag == 0):
 				got__l0 := r.Ok
-				c.got = snglSome(got__l0)
+				__held_value := snglSome(got__l0)
+				c.got = __held_value
 				var __lt0 string
 				if c.got != nil {
 					__lt0 = (*(c.got))
@@ -420,13 +420,14 @@ func (c *AskerInstance) __effect0_mount() {
 				c.failure__inst0 = nil
 			default:
 				got__l1 := r.Failed
-				c.failure__inst0 = func(_p1 *Failure) *Failure {
+				__held_failure := func(_p1 *Failure) *Failure {
 					if _p1 == nil {
 						return nil
 					}
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got__l1))
+				c.failure__inst0 = __held_failure
 			}
 		})
 	}()
@@ -529,4 +530,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:aa0f39d9783beb114935b3056c68216e
+pass sha256:59da7fe90731a4d2b745c27aabad11df

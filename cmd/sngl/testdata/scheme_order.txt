@@ -6,17 +6,17 @@
 env SNGL_GENCACHE=off
 
 # The plugin is imported below the import that uses its scheme.
-sngl generate --platform=html -o out-after after/app.sngl
+sngl generate --language=none --platform=html -o out-after after/app.sngl
 grep 'hello, after' out-after/index.html
 
 # The plugin is imported by another file of the package, one that sorts after
 # the file using it.
-sngl generate --platform=html -o out-files files
+sngl generate --language=none --platform=html -o out-files files
 grep 'hello, files' out-files/index.html
 
 # The plugin is imported by a library the package imports, and the scheme is
 # used by the package itself.
-sngl generate --platform=html -o out-lib lib/app.sngl
+sngl generate --language=none --platform=html -o out-lib lib/app.sngl
 grep 'hello, lib' out-lib/index.html
 
 -- after/app.sngl --

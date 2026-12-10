@@ -468,6 +468,23 @@ func (c *checker) lookupValue(name string) (sym ir.Symbol, ok, recursive bool) {
 	return nil, false, recursive
 }
 
+// shadowsExpectedMember reports, and says so, a bare name that is a member
+// of the enum expected there but resolves to a declaration of another type:
+// the declaration wins, as every name in scope does, and the error names it
+// rather than the type mismatch it causes.
+func (c *checker) shadowsExpectedMember(x *ast.IdentExpr, sym ir.Symbol) bool {
+	want := optionElem(c.expected)
+	ed := expectedEnumDef(want)
+	if ed == nil || ed.Member(x.Name) == nil {
+		return false
+	}
+	if t := sym.SymType(); t != nil && (t.Kind == ir.TypeInvalid || t.Kind == ir.TypeEnum && t.Decl == want.Decl) {
+		return false
+	}
+	c.error(x.Pos, "%s names the %s declared in scope, which hides %s.%s: write %s.%s for the member", x.Name, symbolKind(sym), ed.Name, x.Name, ed.Name, x.Name)
+	return true
+}
+
 // checkTypeOperand checks e where a type is as good as a value: a callee,
 // `P(…)`, or a select's operand, `Color.red`.
 func (c *checker) checkTypeOperand(e ast.Expr, expected *ir.Type) ir.Expr {
@@ -490,6 +507,9 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 		if _, has := c.lookupBodyMethod(x.Name); has {
 			ok = false
 		}
+	}
+	if ok && c.shadowsExpectedMember(x, sym) {
+		return &ir.Literal{Type: TypInvalid}
 	}
 	if !ok {
 		// When expected type is an enum, resolve bare member names. An
@@ -1001,6 +1021,9 @@ func (c *checker) finishBinary(x *ast.BinaryExpr, leftExpr, rightExpr ir.Expr) i
 			if typ.Kind != ir.TypeUnit {
 				typ = right
 			}
+		} else if !skip && x.Op == ast.BinAdd && left.Kind == ir.TypeList && right.Kind == ir.TypeList {
+			c.error(x.Pos, "operator + not defined for %s and %s: write [...a, ...b] to join two lists", left, right)
+			typ = TypInvalid
 		} else if !skip && (!left.IsNumeric() || !right.IsNumeric()) {
 			// Reported once: unifyNumeric would say it again, of the same pair.
 			c.error(x.Pos, "operator %s not defined for %s and %s", x.Op, left, right)
@@ -1230,6 +1253,12 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 	// snglSome(2.0)`).
 	thenExpr, elseExpr = c.optionArms(thenExpr, elseExpr, x.Pos)
 	typ := exprType(thenExpr)
+	// `on ? null : x` is the option the else arm was promoted into.
+	if typ != nil && typ.Kind == ir.TypeNull {
+		if et := exprType(elseExpr); et != nil && et.Kind == ir.TypeOption {
+			typ = et
+		}
+	}
 	// Both ternary arms must share a numeric type. An untyped literal arm
 	// adapts to the other arm's concrete type; two concrete-but-different
 	// numeric arms need an explicit conversion (no implicit promotion).
@@ -1287,10 +1316,41 @@ func (c *checker) optionArms(then, els ir.Expr, pos ast.Pos) (ir.Expr, ir.Expr) 
 	if opt := c.optionFor(then, els, pos); opt != nil {
 		return opt, els
 	}
+	if opt := c.optionBesideNull(then, els); opt != nil {
+		return opt, els
+	}
+	if opt := c.optionBesideNull(els, then); opt != nil {
+		return then, opt
+	}
 	if opt := c.optionFor(els, then, pos); opt != nil {
 		return then, opt
 	}
 	return then, els
+}
+
+// optionBesideNull is bare promoted into an option of its type where the other
+// arm is `null`: `on ? #ff0000 : null` is an option[color], the option the
+// ternary is expected to be where its element is bare's. Typed as the bare
+// arm, a Go target declared the temporary the ternary lowers to as a color and
+// assigned it nil. A type null is already a value of -- a function -- is left
+// as it is, since there `null` is that type's own value and no option's none.
+func (c *checker) optionBesideNull(bare, other ir.Expr) ir.Expr {
+	bt, ot := exprType(bare), exprType(other)
+	if bt == nil || ot == nil || ot.Kind != ir.TypeNull {
+		return nil
+	}
+	switch bt.Kind {
+	case ir.TypeOption, ir.TypeNull, ir.TypeInvalid:
+		return nil
+	}
+	if ot.IsAssignableTo(bt) {
+		return nil
+	}
+	opt := ir.OptionOf(bt)
+	if e := c.expected; e != nil && e.Kind == ir.TypeOption && len(e.Elems) == 1 && bt.Equal(e.Elems[0]) {
+		opt = e
+	}
+	return wrapOptionIfNeeded(bare, opt)
 }
 
 // optionFor is bare promoted into the option other is, or nil where bare is
@@ -3329,9 +3389,11 @@ func (c *checker) inferLambda(x *ast.LambdaExpr) ir.Expr {
 		// one, so it says the same thing here.
 		restoreNarrow := c.clearNarrowings()
 		var prelude []ir.Stmt
+		restoreSeq := c.scopeMatchSeq()
 		restorePrelude := c.bodyPrelude(&prelude)
 		bodyExpr := c.checkExprExpecting(x.Body, fn.Return)
 		restorePrelude()
+		restoreSeq()
 		if fn.Return != nil && fn.Return.Kind != ir.TypeVoid {
 			// A return type taken from context may still name a parameter the
 			// call is inferring.
@@ -5202,6 +5264,14 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 	var writtenTypes []*ir.Type
 	if comp != nil {
 		written, writtenTypes = c.bindWritten(vn.Pos, name, vn.TypeArgs, comp.TypeParams)
+		if m := c.dataMember; written == nil && m != nil && m.Decl.Raw == ir.Symbol(comp) && len(m.Elems) == len(comp.TypeParams) {
+			written = map[string]*ir.Type{}
+			for i, tp := range comp.TypeParams {
+				if m.Elems[i] != nil && m.Elems[i].Kind != ir.TypeInvalid {
+					written[tp.Name] = m.Elems[i]
+				}
+			}
+		}
 	}
 	outerArgsID := c.ownArgsID
 	c.ownArgsID = vn.ID
@@ -5217,12 +5287,21 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 	// arity and tree-kind rules below see only what the anonymous slot gets.
 	slotContent, childBlock := c.checkSlotPopulations(vn, spec)
 	data := 0
+	outerMember := c.dataMember
+	c.dataMember = nil
 	if rest := spec.RestSlot(); rest != nil && rest.Values != nil {
 		data = 1
+		// Not where the container has yet to bind them itself: a select
+		// written with no value takes its T from its choices, which a
+		// member told it was a `choice[T]` could not give it.
+		if rest.Content != nil && len(rest.Content.Elems) > 0 && !slices.ContainsFunc(rest.Content.Elems, ownTypeParam(spec)) {
+			c.dataMember = rest.Content
+		}
 	}
 	c.dataPopulation += data
 	children := c.checkBlockIR(&childBlock)
 	c.dataPopulation -= data
+	c.dataMember = outerMember
 	if bound := c.bindFromChildren(comp, spec, children); bound != spec {
 		spec = bound
 		c.specializeHandle(vn.ID, comp, spec)
@@ -6186,9 +6265,9 @@ func (c *checker) checkViewMapFor(pos ast.Pos, iter *ir.Type) {
 //   - It must survive a second evaluation, being written once and read twice.
 //
 // loopIdentity is what tells one copy of a view loop from another: the
-// element's `key()` where its type declares one, the element itself where it
-// is a scalar or an enum carrying no payload, and otherwise nil, the copy's
-// position. An element bound by `&` is not its own identity, since
+// element's `key()` where its type declares one, where a data family's record
+// was written, the element itself where it is a scalar or an enum carrying no
+// payload, and otherwise nil, the copy's position. An element bound by `&` is not its own identity, since
 // a write through it would make the copy another; its `key()` still is.
 func (c *checker) loopIdentity(x *ast.ForStmt, iter, elemType *ir.Type, keySym, valueSym *ir.LoopVar, elemRef bool) ir.Expr {
 	if iter == nil || keySym == nil {
@@ -6206,6 +6285,16 @@ func (c *checker) loopIdentity(x *ast.ForStmt, iter, elemType *ir.Type, keySym, 
 		elem = valueSym
 	}
 	if elemType == nil || elemType.Kind == ir.TypeInvalid {
+		return nil
+	}
+	// An element whose type is a type parameter has the identity of the type
+	// the parameter is bound to, which `_identity` asks once it is: a generic
+	// component's loop over its T keys its copies as the caller's own loop
+	// over the list would.
+	if elemType.Kind == ir.TypeTypeParam && !elemRef {
+		if fn := c.identityFunc(); fn != nil {
+			return &ir.Call{Type: TypString, Func: ir.RefTo(fn), Args: []ir.CallArg{{Value: read(elem, elemType)}}}
+		}
 		return nil
 	}
 	// Only a key taking nothing but the element is its identity; any other
@@ -6231,10 +6320,59 @@ func (c *checker) loopIdentity(x *ast.ForStmt, iter, elemType *ir.Type, keySym, 
 		}
 		return c.identityString(x, elem.Name+".key()", call)
 	}
+	// A data family's record is told apart by where it was written among
+	// the call site's (ir.RecordID): one written under an `if` coming or
+	// going leaves the others their copies -- a tab's panel its state.
+	if !elemRef && isRecordWithID(elemType) {
+		id := &ir.Select{Type: TypInt, Operand: read(elem, elemType), Field: ir.RecordID}
+		return c.identityString(x, elem.Name+"."+ir.RecordID, id)
+	}
 	if elemRef || !implicitIdentity(elemType) {
 		return nil
 	}
 	return c.identityString(x, elem.Name, read(elem, elemType))
+}
+
+// ownTypeParam reports whether a type is one of comp's own type parameters,
+// still unbound.
+func ownTypeParam(comp *ir.Component) func(*ir.Type) bool {
+	return func(t *ir.Type) bool {
+		if t == nil || t.Kind != ir.TypeTypeParam {
+			return false
+		}
+		return slices.ContainsFunc(comp.TypeParams, func(tp ir.TypeParam) bool { return tp.Name == t.String() })
+	}
+}
+
+// identityFunc is the library's `#[builtin("identity")]` function, which a
+// loop over a type parameter's values asks for an element's identity. It is
+// declared in a package no program imports, so it loads here.
+func (c *checker) identityFunc() *ir.Func {
+	pkg := c.libPkg(listsPkg)
+	if pkg == nil {
+		return nil
+	}
+	for _, fn := range pkg.Funcs {
+		if fn.Builtin == ir.BuiltinIdentity {
+			return fn
+		}
+	}
+	return nil
+}
+
+// listsPkg declares what a library package needs of the builtin list: the
+// identity a view loop keys its copies by among it.
+const listsPkg = "internal/lists"
+
+// isRecordWithID reports whether t is a data family's record carrying the
+// number of the record written (ir.RecordID), which a family declaring
+// content does.
+func isRecordWithID(t *ir.Type) bool {
+	if t.Kind != ir.TypeStruct {
+		return false
+	}
+	sd, ok := t.Decl.Raw.(*ir.StructDef)
+	return ok && slices.ContainsFunc(sd.Fields, func(f *ir.StructField) bool { return f.Name == ir.RecordID })
 }
 
 // takesOnlyReceiver reports whether fn takes nothing but what it is called
@@ -7011,6 +7149,24 @@ func (c *checker) eventParamsOf(name string) []*ir.Param {
 		}
 	}
 	return nil
+}
+
+// symbolKind is what a declaration is, as a diagnostic names it.
+func symbolKind(sym ir.Symbol) string {
+	switch s := sym.(type) {
+	case *ir.Func:
+		return "func"
+	case *ir.Component:
+		return "component"
+	case *ir.Param:
+		return "parameter"
+	case *ir.Var:
+		if s.IsConst {
+			return "const"
+		}
+		return "var"
+	}
+	return "declaration"
 }
 
 // namesComponent reports whether e is a component's own name, bare or

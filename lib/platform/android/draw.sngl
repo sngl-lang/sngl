@@ -148,8 +148,10 @@ func drawOvalFill(color ComposeColor, topLeft Offset, size Size)
 #[kt.native("drawOval", "", named)]
 func drawOvalStroke(color ComposeColor, topLeft Offset, size Size, style DrawStyle)
 
+// `cap` is the style's `lineCap`: left out, Compose draws every line's ends
+// square (butt), whatever the style asked for.
 #[kt.native("drawLine", "", named)]
-func drawLine(color ComposeColor, start Offset, end Offset, strokeWidth float)
+func drawLine(color ComposeColor, start Offset, end Offset, strokeWidth float, cap StrokeCap)
 
 #[kt.native("drawPath", "", named)]
 func drawPathFill(path Path, color ComposeColor)
@@ -232,7 +234,7 @@ const component shapes.ellipse[platform](cx, cy, rx, ry, style) {
 // A line has no interior, so `fill` is not read.
 const component shapes.line[platform](x1, y1, x2, y2, style) {
     draw(@draw(e) {
-        drawLine(composeOf(style.stroke), offset(f32(x1), f32(y1)), offset(f32(x2), f32(y2)), f32(style.strokeWidth))
+        drawLine(composeOf(style.stroke), offset(f32(x1), f32(y1)), offset(f32(x2), f32(y2)), f32(style.strokeWidth), strokeCap(style.lineCap))
     })
 }
 

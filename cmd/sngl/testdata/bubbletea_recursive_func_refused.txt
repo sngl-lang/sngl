@@ -5,10 +5,10 @@
 #
 # The same program builds on fyne, which keeps an instance of its own.
 
-! sngl generate --platform bubbletea --out out app.sngl
+! sngl generate --language go --platform bubbletea --out out app.sngl
 stderr 'app.sngl:4:5: the recursive component "step" declares "lbl", which reads its props'
 
-sngl generate --platform fyne --out out2 app.sngl
+sngl generate --language go --platform fyne --out out2 app.sngl
 
 -- app.sngl --
 import . "sngl:ui"

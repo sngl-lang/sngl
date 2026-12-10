@@ -179,10 +179,23 @@ func directBuild(dir string, tc *toolchain, minSdk int) (string, error) {
 	rKtFiles, _ := filepath.Glob(filepath.Join(rKtDir, "*.kt"))
 	ktFiles = append(ktFiles, rKtFiles...)
 
+	// A program that imports a Go package calls it through golib.aar, which
+	// gomobile bound: its classes are compiled against and dexed with the
+	// app's, and its native library ships in the APK.
+	cp := tc.classpath()
+	golibAAR := filepath.Join(dir, "golib.aar")
+	var golibJar string
+	if fileExists(golibAAR) {
+		golibJar = filepath.Join(outDir, "golib-classes.jar")
+		if err := extractClassesJar(golibAAR, golibJar); err != nil {
+			return "", err
+		}
+		cp += string(os.PathListSeparator) + golibJar
+	}
 	kotlincArgs := []string{
 		"-Xplugin=" + tc.ComposePlugin,
 		"-Xplugin=" + tc.SerializationPlugin,
-		"-cp", tc.classpath(),
+		"-cp", cp,
 		"-d", classesDir,
 		"-jvm-target", "17",
 		"-no-reflect",
@@ -235,6 +248,9 @@ func directBuild(dir string, tc *toolchain, minSdk int) (string, error) {
 	// the interface from the classpath to do so.
 	appD8Args = append(appD8Args, libClasspath(tc, "")...)
 	appD8Args = append(appD8Args, classFiles...)
+	if golibJar != "" {
+		appD8Args = append(appD8Args, golibJar)
+	}
 
 	if err := runD8(tc, appD8Args); err != nil {
 		return "", err
@@ -263,7 +279,18 @@ func directBuild(dir string, tc *toolchain, minSdk int) (string, error) {
 		return "", fmt.Errorf("no DEX files produced")
 	}
 
-	if err := addFilesToZip(baseApk, dexFiles); err != nil {
+	entries := make([]zipEntry, 0, len(dexFiles))
+	for _, df := range dexFiles {
+		entries = append(entries, zipEntry{name: filepath.Base(df), path: df})
+	}
+	if golibJar != "" {
+		libs, err := extractNativeLibs(golibAAR, filepath.Join(outDir, "golib-jni"))
+		if err != nil {
+			return "", err
+		}
+		entries = append(entries, libs...)
+	}
+	if err := addFilesToZip(baseApk, entries); err != nil {
 		return "", fmt.Errorf("adding dex files to APK: %w", err)
 	}
 
@@ -776,7 +803,45 @@ func libClasspath(tc *toolchain, skip string) []string {
 }
 
 // addFilesToZip appends the given files (flattened, no path) to an existing zip archive.
-func addFilesToZip(zipPath string, files []string) error {
+// zipEntry is a file added to a zip, under name.
+type zipEntry struct{ name, path string }
+
+// extractNativeLibs copies an AAR's jni/<abi>/*.so to dest, as the APK's
+// lib/<abi>/ entries.
+func extractNativeLibs(aarPath, dest string) ([]zipEntry, error) {
+	r, err := zip.OpenReader(aarPath)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	var out []zipEntry
+	for _, f := range r.File {
+		rest, ok := strings.CutPrefix(f.Name, "jni/")
+		if !ok || !strings.HasSuffix(f.Name, ".so") {
+			continue
+		}
+		path := filepath.Join(dest, filepath.FromSlash(rest))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return nil, err
+		}
+		rc, err := f.Open()
+		if err != nil {
+			return nil, err
+		}
+		err = writeFileAtomic(path, func(out *os.File) error {
+			_, err := io.Copy(out, rc)
+			return err
+		})
+		rc.Close()
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, zipEntry{name: "lib/" + rest, path: path})
+	}
+	return out, nil
+}
+
+func addFilesToZip(zipPath string, files []zipEntry) error {
 	src, err := zip.OpenReader(zipPath)
 	if err != nil {
 		return err
@@ -810,13 +875,13 @@ func addFilesToZip(zipPath string, files []string) error {
 		rc.Close()
 	}
 	src.Close()
-	for _, fp := range files {
-		data, err := os.ReadFile(fp)
+	for _, e := range files {
+		data, err := os.ReadFile(e.path)
 		if err != nil {
 			out.Close()
 			return err
 		}
-		fw, err := w.Create(filepath.Base(fp))
+		fw, err := w.Create(e.name)
 		if err != nil {
 			out.Close()
 			return err

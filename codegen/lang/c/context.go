@@ -497,6 +497,9 @@ func (c *Context) Select(n *ir.Select, operand string) string {
 		// A box, a C pointer, a record a platform holds by pointer.
 		return operand + "->" + Local(n.Field)
 	}
+	if ir.PayloadEnum(c.Ctx.Pkg, t) != nil {
+		return c.enumSelect(t, n, operand)
+	}
 	if t == nil || (t.Kind != ir.TypeStruct && !multiBase(c.Ctx.Pkg, t)) {
 		return c.fail("selecting %s of %s", n.Field, t)
 	}

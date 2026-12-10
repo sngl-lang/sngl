@@ -10,7 +10,7 @@
 # later instance is the one that gives up the name, because the program has no
 # way to say which of the two it meant.
 
-sngl generate --platform=html --out=out app.sngl
+sngl generate --language=none --platform=html --out=out app.sngl
 exists out/index.html
 
 # No write goes to a name the page never declared: both instances' updaters

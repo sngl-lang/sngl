@@ -5,7 +5,7 @@
 
 env PATH=
 env JAVA_HOME=
-sngl build --platform=android app.sngl
+sngl build --platform=android --language=kotlin app.sngl
 [toolchain] exists app
 
 -- app.sngl --
@@ -15,7 +15,7 @@ ui.app(title="Hello") {
     ui.text(value="hello")
 }
 -- testrun/build/android/kotlin/app.sngl/1 --
-sha256:59f208ee1df62ca2588f91e901ac2254
+sha256:7579f3b94f85a52da2cf77625d4fd9dc
 {
   "stdout": "app"
 }

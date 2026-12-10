@@ -57,7 +57,7 @@ func compileAndVerifyWith(t *testing.T, doc *ast.Document, pkg *ir.Package, opts
 	if !strings.Contains(code, "@Composable") {
 		t.Errorf("missing @Composable annotation")
 	}
-	if !strings.Contains(code, "fun MainScreen()") {
+	if !strings.Contains(code, "fun MainScreen(") {
 		t.Errorf("missing MainScreen function")
 	}
 	// Check balanced braces
@@ -97,9 +97,9 @@ ui.app {
 	}
 	code := string(compileAndVerify(t, doc, pkg))
 
-	n := strings.Count(code, "by remember { derivedStateOf")
+	n := strings.Count(code, "val doubled: Int get()")
 	if n != 1 {
-		t.Errorf("expected computed emitted exactly once, got %d derivedStateOf decls", n)
+		t.Errorf("expected computed emitted exactly once, got %d declarations", n)
 	}
 	if n < 1 {
 		t.Errorf("computed appears to be dropped entirely")

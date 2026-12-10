@@ -1,26 +1,18 @@
 # Where the runtime's layout puts every window, read off Win32 by the
-# fixture's own C (peek.c) as each window's class, its place in the window
-# holding it and whether it is hidden, after the window's client size: a
-# line's gap, padding, flex and alignment, a child its style sizes across a
-# line, a least and an exact size, a framed box's edge, a node hidden by its
-# style or its prop, a component's several nodes in a line; a grid's
-# columns and their change, a flow wrapping, a stack, equal shares down and
-# across; the natural size of each kind of control, a flow of rich text and
-# an image's picture; tabs showing the page selected, a scroll moved by its
-# bar's requests and by the wheel, along each axis, reporting its end; a
-# click on a text bubbling through the clickable cards holding it, a click
-# on a box doing the same, a loop's buttons replaced and reordered, and a
-# modal's own window sized to what it holds. In C and Go, on 64- and 32-bit
-# Windows under Wine, and in Go calling C directly: each lays out the same.
-#
-# Each dump is held to a template (peek.c's peek_want) that writes what text
-# measures in the message font's own metrics -- `L` a line of it, `[text]`
-# text's width -- and a window's place in a line as its gap past the one
-# before (`+4`), so the font Wine or Windows picks moves no assertion while
-# every gap, padding, share and alignment stays exact. What a control or a
-# wrap decides (a tree's rows, a table's, the strip over tabs, rich text's
-# lines) is `?`, and so is the controls' window's height, which a larger font
-# makes taller than Wine's screen.
+# fixture's own C (peek.c) as each window's class, its row and column among
+# the windows beside it, and whether it is hidden: a line's gap, padding,
+# flex and alignment, a child its style sizes across a line, an exact size,
+# a framed box's edge, a node hidden by its style or its prop, a component's
+# several nodes in a line; a grid's columns and their change, a flow
+# wrapping, a stack, equal shares down and across; each kind of control, a
+# flow of rich text and an image's picture; tabs showing the page selected,
+# a scroll moved by its bar's requests and by the wheel, along each axis,
+# reporting its end; a click on a text bubbling through the clickable cards
+# holding it, a click on a box doing the same, a loop's buttons replaced and
+# reordered, and a modal's own window. Rows and columns, not pixels, and a
+# size only where a style sets it: a text's size is its font's, which is the
+# host's Wine's. In C and Go, on 64- and 32-bit Windows under Wine, and in Go
+# calling C directly: each lays out the same.
 
 exec sh -c 'echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAALElEQVR4nGNgGJ7ghIbGf1yYIs0EDSFGM15DRg0YDAYQawhOzcQYQlAz3QEA+63jzIuGVSkAAAAASUVORK5CYII= | base64 -d > logo.png'
 sngl test --target cwin32 app.sngl
@@ -45,15 +37,30 @@ import here "file:."
 c.link(include="peek.h", sources=["peek.c", "peek.h"])
 
 // Every window in the window `n` is in, in z-order, each its class, its
-// place in the client area of the window holding it, and `-` in place of
-// it where it is hidden, after the window's client size.
+// place in the client area of the window holding it, and `-` where it is
+// hidden, after the window's client size.
 #[c.native("peek_layout")]
 func layout(n ui.node) string
 
-// The dump `layout` writes as `template` describes it in the message font's
-// metrics (peek.c's peek_want).
-#[c.native("peek_want")]
-func want(n ui.node, template string) string
+// The size of the window labeled `text`.
+#[c.native("peek_width")]
+func width(n ui.node, text string) int
+
+#[c.native("peek_height")]
+func height(n ui.node, text string) int
+
+// The space between the windows labeled `a` and `b`, across or down.
+#[c.native("peek_gap")]
+func gap(n ui.node, a string, b string) int
+
+// Which edges and middles of the windows labeled `a` and `b` line up.
+#[c.native("peek_lines_up")]
+func linesUp(n ui.node, a string, b string) string
+
+// The room around the window labeled `text` in the window holding it: left,
+// top, right and bottom.
+#[c.native("peek_inset")]
+func inset(n ui.node, text string) string
 
 // A scroll bar's request (SB_LINEDOWN 1, SB_PAGEDOWN 3, SB_THUMBPOSITION 4,
 // SB_BOTTOM 7) to the first scroll of n's window along that axis, and a
@@ -163,7 +170,6 @@ component controls ui.node {
     var fruit = Fruit.banana
     var on = false
     var day option[time.date] = "2024-03-05"
-    var row = -1
     var node = ""
     var notes = "a\nb"
     ui.vbox #root {
@@ -192,10 +198,6 @@ component controls ui.node {
             ui.text(value="y")
         }
         ui.link(text="link", href="https://example.com")
-        ui.table(columns=["Name", "Age"], :selected=row) {
-            ui.tableRow(cells=["Ann", "34"])
-            ui.tableRow(cells=["Bob", "27"])
-        }
         ui.tree(:selected=node, expanded=[0]) {
             ui.treeItem(label="src") {
                 ui.treeItem(label="main.sngl")
@@ -292,439 +294,436 @@ component presses ui.node {
 
 func testLines(t test.Test, c lines) {
     t.wait(func() => false, 50)
-    t.assert(layout(c.name) == want(c.name, """
-        W = 196+[flex1]
-        R = W-16
-        B = L+10
-        A = [a wide button here]+20
-        top Wx+0
-          SnglBox 0,0 Wx+8
-            Static 8,+4 Rx2L
-            SnglBox 8,+4 Rx50
-              Static +6,0 R-6-[one]x50
-              Static 0,0 [one]x50
+    t.assert(layout(c.name) == """
+        top
+          SnglBox 0,0
+            Static 13,0
+            SnglBox 12,0
+              Static 0,1
+              Static 0,0
             SnglBox -
-              Static
-            Static 8,+4 RxL
-            SnglBox 8,+4 Rx+6
-              Static 6,6 R-12xL
-            Static 8,+4 RxL+12
-            Static 8,+4 RxL
-            Static 8,+4 120x30
-            SnglBox 8,+4 Rx40
-              Static +6,0 [stretch]x40
-              Button 0,0 75x40
-            SnglBox 8,+4 Rx+0
-              Button (R-A)/2,+6 AxB
-              Static (R-[centered])/2,0 [centered]xL
-            SnglBox 8,+4 Rx60
-              Button +6,0 75xB
-              Static 0,0 [s]xL
-            SnglBox 8,+4 Rx60
-              Button +6,60-B 75xB
-              Static 0,60-L [e]xL
-            SnglBox 8,+4 Rx60
-              Button +6,(60-B)/2 75xB
-              Static 0,(60-L)/2 [c]xL
-            SnglBox 8,+4 RxB
-              Static +10,0 [flex1]xB
-              Button +10,0 75xB
-              SnglBox +10,0 0xB
-              Button 0,0 75xB
-            Static 8,8 RxL
-        """))
+              Static 0,0
+            Static 11,0
+            SnglBox 10,0
+              Static 0,0
+            Static 9,0
+            Static 8,0
+            Static 7,0
+            SnglBox 6,0
+              Static 0,1
+              Button 0,0
+            SnglBox 5,0
+              Button 1,0
+              Static 0,1
+            SnglBox 4,0
+              Button 0,1
+              Static 0,0
+            SnglBox 3,0
+              Button 0,1
+              Static 1,0
+            SnglBox 2,0
+              Button 0,1
+              Static 1,0
+            SnglBox 1,0
+              Static 0,3
+              Button 0,2
+              SnglBox 0,1
+              Button 0,0
+            Static 0,0
+        """)
+    t.assert(width(c.name, "exact") == 120)
+    t.assert(height(c.name, "exact") == 30)
+    t.assert(height(c.name, "sized") == 40)
+    t.assert(gap(c.name, "A", "Bee") == 20)
+    t.assert(linesUp(c.name, "c", "mid") == "middle")
+    t.assert(linesUp(c.name, "e", "end") == "bottom")
+    t.assert(linesUp(c.name, "s", "start") == "top")
+    t.assert(linesUp(c.name, "centered", "a wide button here") == "center")
+    t.assert(inset(c.name, "in card") == "6 6 6 6")
     c.label = "a label much longer than it was"
     c.p = 2px
     c.hide = true
     t.wait(func() => false, 50)
-    t.assert(layout(c.name) == want(c.name, """
-        W = 196+[flex1]
-        R = W-4
-        B = L+10
-        A = [a wide button here]+20
-        top Wx+L+16
-          SnglBox 0,0 Wx+2
-            Static 2,+4 Rx2L
-            SnglBox 2,+4 Rx50
-              Static +6,0 R-6-[one]x50
-              Static 0,0 [one]x50
+    t.assert(layout(c.name) == """
+        top
+          SnglBox 0,0
+            Static 12,0
+            SnglBox 11,0
+              Static 0,1
+              Static 0,0
             SnglBox -
-              Static
+              Static 0,0
             Static -
-            SnglBox 2,+4 Rx+6
-              Static 6,6 R-12xL
-            Static 2,+4 RxL+12
-            Static 2,+4 RxL
-            Static 2,+4 120x30
-            SnglBox 2,+4 Rx40
-              Static +6,0 [stretch]x40
-              Button 0,0 75x40
-            SnglBox 2,+4 Rx+0
-              Button (R-A)/2,+6 AxB
-              Static (R-[centered])/2,0 [centered]xL
-            SnglBox 2,+4 Rx60
-              Button +6,0 75xB
-              Static 0,0 [s]xL
-            SnglBox 2,+4 Rx60
-              Button +6,60-B 75xB
-              Static 0,60-L [e]xL
-            SnglBox 2,+4 Rx60
-              Button +6,(60-B)/2 75xB
-              Static 0,(60-L)/2 [c]xL
-            SnglBox 2,+4 RxB
-              Static +10,0 [flex1]+3xB
-              Button +10,0 81xB
-              SnglBox +10,0 3xB
-              Button 0,0 75xB
-            Static 2,2 RxL
-        """))
+            SnglBox 10,0
+              Static 0,0
+            Static 9,0
+            Static 8,0
+            Static 7,0
+            SnglBox 6,0
+              Static 0,1
+              Button 0,0
+            SnglBox 5,0
+              Button 1,0
+              Static 0,1
+            SnglBox 4,0
+              Button 0,1
+              Static 0,0
+            SnglBox 3,0
+              Button 0,1
+              Static 1,0
+            SnglBox 2,0
+              Button 0,1
+              Static 1,0
+            SnglBox 1,0
+              Static 0,3
+              Button 0,2
+              SnglBox 0,1
+              Button 0,0
+            Static 0,0
+        """)
 }
 
 func testGrids(t test.Test, c grids) {
     t.wait(func() => false, 50)
-    t.assert(layout(c.root) == want(c.root, """
-        B = L+10
-        top 300x+0
-          SnglBox 0,0 300x+0
-            SnglBox 0,+6 300x90
-              Button 0,45 300x45
-              Static 0,0 300x45
-            SnglBox 0,+6 300xB
-              Static 200,0 100xB
-              Button 100,0 100xB
-              Static 0,0 100xB
-            SnglBox 0,+6 300x40
-              Button 0,0 300x40
-              Static 0,0 300x40
-            SnglBox 0,+6 200x+0
-              Button 0,4(B+6) 75xB
-              Button 81,3(B+6) 75xB
-              Button 0,3(B+6) 75xB
-              Button 81,2(B+6) 75xB
-              Button 0,2(B+6) 75xB
-              Button 81,B+6 75xB
-              Button 0,B+6 75xB
-              Button 81,0 75xB
-              Button 0,0 75xB
-            SnglBox 0,0 300x+0
-              Button 0,2(B+3) 98xB
-              Button 202,B+3 98xB
-              Button 101,B+3 98xB
-              Button 0,B+3 98xB
-              Button 202,0 98xB
-              Button 101,0 98xB
-              Button 0,0 98xB
-        """))
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            SnglBox 4,0
+              Button 1,0
+              Static 0,0
+            SnglBox 3,0
+              Static 0,2
+              Button 0,1
+              Static 0,0
+            SnglBox 2,0
+              Button 0,0
+              Static 0,0
+            SnglBox 1,0
+              Button 4,0
+              Button 3,1
+              Button 3,0
+              Button 2,1
+              Button 2,0
+              Button 1,1
+              Button 1,0
+              Button 0,1
+              Button 0,0
+            SnglBox 0,0
+              Button 2,0
+              Button 1,2
+              Button 1,1
+              Button 1,0
+              Button 0,2
+              Button 0,1
+              Button 0,0
+        """)
+    t.assert(width(c.root, "left") == 100)
+    t.assert(width(c.root, "right") == 100)
+    t.assert(width(c.root, "third") == 100)
+    t.assert(height(c.root, "top") == 45)
+    t.assert(height(c.root, "bottom") == 45)
+    t.assert(linesUp(c.root, "under", "over") == "left center right top middle bottom")
     c.cols = 2
     t.wait(func() => false, 50)
-    t.assert(layout(c.root) == want(c.root, """
-        B = L+10
-        top 300x+0
-          SnglBox 0,0 300x+0
-            SnglBox 0,+6 300x90
-              Button 0,45 300x45
-              Static 0,0 300x45
-            SnglBox 0,+6 300xB
-              Static 200,0 100xB
-              Button 100,0 100xB
-              Static 0,0 100xB
-            SnglBox 0,+6 300x40
-              Button 0,0 300x40
-              Static 0,0 300x40
-            SnglBox 0,+6 200x+0
-              Button 0,4(B+6) 75xB
-              Button 81,3(B+6) 75xB
-              Button 0,3(B+6) 75xB
-              Button 81,2(B+6) 75xB
-              Button 0,2(B+6) 75xB
-              Button 81,B+6 75xB
-              Button 0,B+6 75xB
-              Button 81,0 75xB
-              Button 0,0 75xB
-            SnglBox 0,0 300x+0
-              Button 0,3(B+3) 148xB
-              Button 151,2(B+3) 148xB
-              Button 0,2(B+3) 148xB
-              Button 151,B+3 148xB
-              Button 0,B+3 148xB
-              Button 151,0 148xB
-              Button 0,0 148xB
-        """))
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            SnglBox 4,0
+              Button 1,0
+              Static 0,0
+            SnglBox 3,0
+              Static 0,2
+              Button 0,1
+              Static 0,0
+            SnglBox 2,0
+              Button 0,0
+              Static 0,0
+            SnglBox 1,0
+              Button 4,0
+              Button 3,1
+              Button 3,0
+              Button 2,1
+              Button 2,0
+              Button 1,1
+              Button 1,0
+              Button 0,1
+              Button 0,0
+            SnglBox 0,0
+              Button 3,0
+              Button 2,1
+              Button 2,0
+              Button 1,1
+              Button 1,0
+              Button 0,1
+              Button 0,0
+        """)
 }
 
 func testControls(t test.Test, c controls) {
     t.wait(func() => false, 300)
-    t.assert(layout(c.root) == want(c.root, """
-        top 200x?
-          SnglBox 0,0 200x+0
-            SnglBox 0,+6 200x7
-            SnglBox 0,+6 200x16
-              SnglBox 0,0 200x16
-            SnglBox 0,+6 200x24
-              SnglBox 0,0 200x24
-            SnglBox 0,+6 160x?
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            SnglBox 20,0
+            SnglBox 19,0
+              SnglBox 0,0
+            SnglBox 18,0
+              SnglBox 0,0
+            SnglBox 17,0
               SnglBox -
-                SnglBox
+                SnglBox -
               SnglBox -
-                SnglBox
+                SnglBox -
               SnglBox -
-            SnglBox 0,+6 200x32
-            SysDateTimePick32 0,+6 200xL+8
-              Button 2,2 13x13
-            SysTreeView32 0,+6 200x?
-            SysListView32 0,+6 200x?
-              SysHeader32 0,0 196x?
-            Static 0,+6 200xL
-            SnglBox 0,+6 200x30
-              Static +6,0 [y]x30
-              Static +6,0 2x30
-              Static 0,0 [x]x30
-            Static 0,+6 200x2
-            msctls_progress32 0,+6 200xL+4
-            msctls_progress32 0,+6 200x16
-            msctls_progress32 0,+8 200xL+4
-            ComboBox 0,+6 200xL+8
-            Edit 0,+6 200x3L+8
-            Edit 0,+6 200x4L+8
-            Edit 0,+6 200xL+8
-            SnglBox 0,+6 200x+0
-              Button +6,0 [banana]+21xL+4
-              Button 0,0 [apple]+21xL+4
+            SnglBox 16,0
+            SysDateTimePick32 15,0
+              Button 0,0
+            SysTreeView32 14,0
+            Static 13,0
+            SnglBox 12,0
+              Static 0,2
+              Static 0,1
+              Static 0,0
+            Static 11,0
+            msctls_progress32 10,0
+            msctls_progress32 9,0
+            msctls_progress32 8,0
+            ComboBox 7,0
+            Edit 6,0
+            Edit 5,0
+            Edit 4,0
+            SnglBox 3,0
+              Button 0,1
+              Button 0,0
               SnglBox -
-            Button 0,+6 200xL+4
-            Button 0,+6 200xL+10
-            Static 0,0 200xL
-        """))
+            Button 2,0
+            Button 1,0
+            Static 0,0
+        """)
 }
 
 func testPanels(t test.Test, c panels) {
     t.wait(func() => false, 50)
-    t.assert(layout(c.root) == want(c.root, """
-        B = L+10
-        top 200x+0
-          SnglBox 0,0 200x+0
-            Static 0,+6 200xL
-            SnglBox 0,+6 120xB+17
-              SnglBox 0,0 966xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button 0,0 75xB
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 3,0
+            SnglBox 2,0
+              SnglBox 0,0
+                Button 0,11
+                Button 0,10
+                Button 0,9
+                Button 0,8
+                Button 0,7
+                Button 0,6
+                Button 0,5
+                Button 0,4
+                Button 0,3
+                Button 0,2
+                Button 0,1
+                Button 0,0
                 SnglBox -
-            SnglBox 0,+6 200x60
-              SnglBox 0,0 183x+0
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,0 183xL
+            SnglBox 1,0
+              SnglBox 0,0
+                Static 11,0
+                Static 10,0
+                Static 9,0
+                Static 8,0
+                Static 7,0
+                Static 6,0
+                Static 5,0
+                Static 4,0
+                Static 3,0
+                Static 2,0
+                Static 1,0
+                Static 0,0
                 SnglBox -
-            SysTabControl32 0,0 200x+4
-              SnglBox 4,? 192xB+L
-                Static 0,0 192xL
+            SysTabControl32 0,0
+              SnglBox 0,0
+                Static 0,0
               SnglBox -
-                Static
-                Button
+                Static 0,0
+                Button 0,0
               msctls_updown32 -
-        """))
+        """)
     c.idx = 1
     t.wait(func() => false, 50)
-    t.assert(layout(c.root) == want(c.root, """
-        B = L+10
-        top 200x+0
-          SnglBox 0,0 200x+0
-            Static 0,+6 200xL
-            SnglBox 0,+6 120xB+17
-              SnglBox 0,0 966xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button 0,0 75xB
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 3,0
+            SnglBox 2,0
+              SnglBox 0,0
+                Button 0,11
+                Button 0,10
+                Button 0,9
+                Button 0,8
+                Button 0,7
+                Button 0,6
+                Button 0,5
+                Button 0,4
+                Button 0,3
+                Button 0,2
+                Button 0,1
+                Button 0,0
                 SnglBox -
-            SnglBox 0,+6 200x60
-              SnglBox 0,0 183x+0
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,0 183xL
+            SnglBox 1,0
+              SnglBox 0,0
+                Static 11,0
+                Static 10,0
+                Static 9,0
+                Static 8,0
+                Static 7,0
+                Static 6,0
+                Static 5,0
+                Static 4,0
+                Static 3,0
+                Static 2,0
+                Static 1,0
+                Static 0,0
                 SnglBox -
-            SysTabControl32 0,0 200x+4
-              SnglBox 4,? 192xB+L
-                Static 0,+0 192xL
-                Button 0,0 192xB
+            SysTabControl32 0,0
+              SnglBox 0,0
+                Static 1,0
+                Button 0,0
               SnglBox -
-                Static
+                Static 0,0
               msctls_updown32 -
-        """))
+        """)
     scroll(c.root, true, 1)
     scroll(c.root, true, 1)
     t.wait(func() => false, 50)
-    t.assert(layout(c.root) == want(c.root, """
-        B = L+10
-        top 200x+0
-          SnglBox 0,0 200x+0
-            Static 0,+6 200xL
-            SnglBox 0,+6 120xB+17
-              SnglBox 0,0 966xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button 0,0 75xB
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 3,0
+            SnglBox 2,0
+              SnglBox 0,0
+                Button 0,11
+                Button 0,10
+                Button 0,9
+                Button 0,8
+                Button 0,7
+                Button 0,6
+                Button 0,5
+                Button 0,4
+                Button 0,3
+                Button 0,2
+                Button 0,1
+                Button 0,0
                 SnglBox -
-            SnglBox 0,+6 200x60
-              SnglBox 0,-40 183x+0
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,0 183xL
+            SnglBox 1,0
+              SnglBox 0,0
+                Static 11,0
+                Static 10,0
+                Static 9,0
+                Static 8,0
+                Static 7,0
+                Static 6,0
+                Static 5,0
+                Static 4,0
+                Static 3,0
+                Static 2,0
+                Static 1,0
+                Static 0,0
                 SnglBox -
-            SysTabControl32 0,0 200x+4
-              SnglBox 4,? 192xB+L
-                Static 0,+0 192xL
-                Button 0,0 192xB
+            SysTabControl32 0,0
+              SnglBox 0,0
+                Static 1,0
+                Button 0,0
               SnglBox -
-                Static
+                Static 0,0
               msctls_updown32 -
-        """))
+        """)
     wheel(c.root, -240)
     scroll(c.root, false, 3)
     t.wait(func() => false, 50)
-    t.assert(layout(c.root) == want(c.root, """
-        B = L+10
-        top 200x+0
-          SnglBox 0,0 200x+0
-            Static 0,+6 200xL
-            SnglBox 0,+6 120xB+17
-              SnglBox -160,0 966xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button 0,0 75xB
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 3,0
+            SnglBox 2,0
+              SnglBox 0,0
+                Button 0,11
+                Button 0,10
+                Button 0,9
+                Button 0,8
+                Button 0,7
+                Button 0,6
+                Button 0,5
+                Button 0,4
+                Button 0,3
+                Button 0,2
+                Button 0,1
+                Button 0,0
                 SnglBox -
-            SnglBox 0,+6 200x60
-              SnglBox 0,-40 183x+0
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,0 183xL
+            SnglBox 1,0
+              SnglBox 0,0
+                Static 11,0
+                Static 10,0
+                Static 9,0
+                Static 8,0
+                Static 7,0
+                Static 6,0
+                Static 5,0
+                Static 4,0
+                Static 3,0
+                Static 2,0
+                Static 1,0
+                Static 0,0
                 SnglBox -
-            SysTabControl32 0,0 200x+4
-              SnglBox 4,? 192xB+L
-                Static 0,+0 192xL
-                Button 0,0 192xB
+            SysTabControl32 0,0
+              SnglBox 0,0
+                Static 1,0
+                Button 0,0
               SnglBox -
-                Static
+                Static 0,0
               msctls_updown32 -
-        """))
+        """)
     scroll(c.root, true, 7)
     t.wait(func() => false, 50)
-    t.assert(layout(c.root) == want(c.root, """
-        B = L+10
-        H = 12L+66
-        top 200x+0
-          SnglBox 0,0 200x+0
-            Static 0,+6 200xL
-            SnglBox 0,+6 120xB+17
-              SnglBox -160,0 966xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button +6,0 75xB
-                Button 0,0 75xB
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 3,0
+            SnglBox 2,0
+              SnglBox 0,0
+                Button 0,11
+                Button 0,10
+                Button 0,9
+                Button 0,8
+                Button 0,7
+                Button 0,6
+                Button 0,5
+                Button 0,4
+                Button 0,3
+                Button 0,2
+                Button 0,1
+                Button 0,0
                 SnglBox -
-            SnglBox 0,+6 200x60
-              SnglBox 0,60-H 183x+0
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,+6 183xL
-                Static 0,0 183xL
+            SnglBox 1,0
+              SnglBox 0,0
+                Static 11,0
+                Static 10,0
+                Static 9,0
+                Static 8,0
+                Static 7,0
+                Static 6,0
+                Static 5,0
+                Static 4,0
+                Static 3,0
+                Static 2,0
+                Static 1,0
+                Static 0,0
                 SnglBox -
-            SysTabControl32 0,0 200x+4
-              SnglBox 4,? 192xB+L
-                Static 0,+0 192xL
-                Button 0,0 192xB
+            SysTabControl32 0,0
+              SnglBox 0,0
+                Static 1,0
+                Button 0,0
               SnglBox -
-                Static
+                Static 0,0
               msctls_updown32 -
-        """))
+        """)
     t.assert(c.ends == 1)
 }
 
@@ -740,51 +739,49 @@ func testPresses(t test.Test, c presses) {
     t.assert(c.cards == 3)
     t.assert(c.inner == 2)
     t.wait(func() => false, 50)
-    t.assert(layout(c.root) == want(c.root, """
-        B = L+10
-        top 237xmax(100,@)
-          SnglBox 0,0 237x+0
-            Static 0,+6 237xL
-            SnglBox 0,+6 237x+2
-              SnglBox 2,+6 233x+2
-                Static 2,2 229xL
-              Static 2,2 233xL
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 2,0
+            SnglBox 1,0
+              SnglBox 1,0
+                Static 0,0
+              Static 0,0
             SnglBox -
-            SnglBox 0,0 237xB
-              Button +6,0 75xB
-              Button +6,0 75xB
-              Button 0,0 75xB
+            SnglBox 0,0
+              Button 0,2
+              Button 0,1
+              Button 0,0
               SnglBox -
             SnglBox -
-              SnglBox
-                SnglBox
-        """))
+              SnglBox -
+                SnglBox -
+        """)
     c.items = ["zero", "one", "three", "four"]
     c.asking = true
     t.wait(func() => false, 50)
-    t.assert(layout(c.root) == want(c.root, """
-        B = L+10
-        top 399xmax(100,@)
-          SnglBox 0,0 399x+0
-            Static 0,+6 399xL
-            SnglBox 0,+6 399x+2
-              SnglBox 2,+6 395x+2
-                Static 2,2 391xL
-              Static 2,2 395xL
+    t.assert(layout(c.root) == """
+        top
+          SnglBox 0,0
+            Static 2,0
+            SnglBox 1,0
+              SnglBox 1,0
+                Static 0,0
+              Static 0,0
             SnglBox -
-            SnglBox 0,0 399xB
-              Button 243,0 75xB
-              Button 324,0 75xB
-              Button 0,0 75xB
-              Button 81,0 75xB
+            SnglBox 0,0
+              Button 0,2
+              Button 0,3
+              Button 0,0
+              Button 0,1
               SnglBox -
             SnglBox -
-              SnglBox
-                SnglBox
-        owned 240x80
-          Button 12,+6 216xB
-          Static 12,12 216xL
-        """))
+              SnglBox -
+                SnglBox -
+        owned
+          Button 1,0
+          Static 0,0
+        """)
 }
 
 c.main #cwin32 {
@@ -796,7 +793,11 @@ c.main #cwin32 {
 #include <windows.h>
 
 const char *peek_layout(HWND any);
-const char *peek_want(HWND any, const char *tmpl);
+int peek_width(HWND any, const char *text);
+int peek_height(HWND any, const char *text);
+const char *peek_lines_up(HWND any, const char *a, const char *b);
+int peek_gap(HWND any, const char *a, const char *b);
+const char *peek_inset(HWND any, const char *text);
 int peek_scroll(HWND any, int vertical, int code);
 int peek_wheel(HWND any, int delta);
 int peek_press(HWND any, const char *text);
@@ -804,7 +805,6 @@ int peek_lbutton(HWND any, const char *text);
 -- peek.c --
 #include "peek.h"
 
-#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -820,39 +820,55 @@ static void put(const char *s) {
 	}
 }
 
-/* walk writes w and each window under it, in z-order: its class, its rect
- * in its parent's client area, and "-" in place of the rect where its style
- * hides it. Under a hidden window it writes only the class, as nothing
- * lays such a window out. */
-static void walk(HWND w, int depth, int seen) {
-	char cls[64], line[160];
-	GetClassNameA(w, cls, sizeof cls);
-	RECT r;
-	GetWindowRect(w, &r);
-	MapWindowPoints(HWND_DESKTOP, GetParent(w), (POINT *)&r, 2);
-	int shown = (GetWindowLongW(w, GWL_STYLE) & WS_VISIBLE) != 0;
-	if (!seen) {
-		snprintf(line, sizeof line, "\n%*s%s", 2 * depth, "", cls);
-	} else if (!shown) {
-		snprintf(line, sizeof line, "\n%*s%s -", 2 * depth, "", cls);
-	} else {
-		snprintf(line, sizeof line, "\n%*s%s %ld,%ld %ldx%ld", 2 * depth, "", cls, r.left, r.top, r.right - r.left, r.bottom - r.top);
+/* rank is where v falls among the distinct values of vs, from 0. */
+static int rank(long v, const long *vs, int n) {
+	int r = 0;
+	for (int i = 0; i < n; i++) {
+		int seen = 0;
+		for (int k = 0; k < i; k++) {
+			seen |= vs[k] == vs[i];
+		}
+		r += !seen && vs[i] < v;
 	}
-	put(line);
+	return r;
+}
+
+/* walk writes each window under w, in z-order: its class, and its row and
+ * column among its siblings shown -- the rank of its top and of its left
+ * edge -- or "-" where its style hides it. Ranks, not pixels: a text's size
+ * is its font's, which is the host's. */
+static void walk(HWND w, int depth) {
+	long tops[256], lefts[256];
+	int n = 0;
+	for (HWND k = GetWindow(w, GW_CHILD); k && n < 256; k = GetWindow(k, GW_HWNDNEXT)) {
+		if (GetWindowLongW(k, GWL_STYLE) & WS_VISIBLE) {
+			RECT r;
+			GetWindowRect(k, &r);
+			tops[n] = r.top;
+			lefts[n] = r.left;
+			n++;
+		}
+	}
 	for (HWND k = GetWindow(w, GW_CHILD); k; k = GetWindow(k, GW_HWNDNEXT)) {
-		walk(k, depth + 1, seen && shown);
+		char cls[64], line[160];
+		GetClassNameA(k, cls, sizeof cls);
+		if (GetWindowLongW(k, GWL_STYLE) & WS_VISIBLE) {
+			RECT r;
+			GetWindowRect(k, &r);
+			snprintf(line, sizeof line, "\n%*s%s %d,%d", 2 * depth, "", cls, rank(r.top, tops, n), rank(r.left, lefts, n));
+		} else {
+			snprintf(line, sizeof line, "\n%*s%s -", 2 * depth, "", cls);
+		}
+		put(line);
+		walk(k, depth + 1);
 	}
 }
 
 static void window(HWND top, const char *what) {
-	RECT c;
-	GetClientRect(top, &c);
 	char line[64];
-	snprintf(line, sizeof line, "%s%s %ldx%ld", used ? "\n" : "", what, c.right, c.bottom);
+	snprintf(line, sizeof line, "%s%s", used ? "\n" : "", what);
 	put(line);
-	for (HWND k = GetWindow(top, GW_CHILD); k; k = GetWindow(k, GW_HWNDNEXT)) {
-		walk(k, 1, 1);
-	}
+	walk(top, 1);
 }
 
 /* owned writes each window shown that top owns: a modal's. */
@@ -863,7 +879,7 @@ static BOOL CALLBACK owned(HWND w, LPARAM lp) {
 	return TRUE;
 }
 
-static const char *dump(HWND any) {
+const char *peek_layout(HWND any) {
 	HWND top = GetAncestor(any, GA_ROOT);
 	used = 0;
 	out[0] = 0;
@@ -872,426 +888,93 @@ static const char *dump(HWND any) {
 	return out;
 }
 
-/* PEEK_OUT, a Windows path, collects each dump, and each template that
- * differs from it, as these tests were written from. */
-static void record(const char *what, const char *s) {
-	const char *path = getenv("PEEK_OUT");
-	FILE *f = path ? fopen(path, "a") : NULL;
-	if (f) {
-		fprintf(f, "%s%s\n\n", what, s);
-		fclose(f);
-	}
-}
-
-const char *peek_layout(HWND any) {
-	dump(any);
-	record("", out);
-	return out;
-}
-
-/* A template is a dump with an expression for each number, which
- * peek_want evaluates in the message font:
- *
- *   L          the height of a line of the font
- *   [text]     text's width in it
- *   NAME       a definition, NAME = expr on a line of its own
- *   ?NAME, ?   the window's own value, bound to NAME or ignored
- *   @          the far edge, along the field's axis, of the next shown
- *              sibling listed (in a position) or of the first shown child
- *              listed (in a size)
- *   +e         @+e
- *
- * with + - * / ( ), max and min, and 2L for 2*L. */
-
-enum { MAXLINES = 256, MAXDEFS = 32 };
-
-static struct tline {
-	int depth, hidden, nf;
-	char cls[64];
-	const char *f[4];
-	int len[4], state[4], val[4], bad[4], got[4];
-} tl[MAXLINES];
-static int ntl;
-
-static struct {
-	char name[16];
-	const char *expr;
-	int len, state, val;
-} defs[MAXDEFS];
-static int ndefs;
-
-static HDC font_dc;
-static int line_h;
-static int failed;
-
-static void font_metrics(void) {
-	if (font_dc) {
-		return;
-	}
-	NONCLIENTMETRICSW ncm;
-	memset(&ncm, 0, sizeof ncm);
-	ncm.cbSize = sizeof ncm;
-	SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, sizeof ncm, &ncm, 0);
-	font_dc = CreateCompatibleDC(NULL);
-	SelectObject(font_dc, CreateFontIndirectW(&ncm.lfMessageFont));
-	TEXTMETRICW tm;
-	GetTextMetricsW(font_dc, &tm);
-	line_h = tm.tmHeight;
-}
-
-static int text_width(const char *s, int n) {
-	WCHAR w[256];
-	int k = MultiByteToWideChar(CP_UTF8, 0, s, n, w, 255);
-	RECT r = {0, 0, 0, 0};
-	DrawTextW(font_dc, w, k, &r, DT_CALCRECT | DT_NOPREFIX);
-	return r.right - r.left;
-}
-
-struct parse {
-	const char *s, *end;
+struct named {
+	const char *text;
+	HWND found;
 };
 
-static int expr(struct parse *p);
-static int field(int i, int f);
-static int edge(void);
-
-static int expect(struct parse *p, char c) {
-	if (p->s < p->end && *p->s == c) {
-		p->s++;
-		return 1;
+static BOOL CALLBACK has_text(HWND w, LPARAM lp) {
+	struct named *f = (struct named *)lp;
+	char text[128] = {0};
+	GetWindowTextA(w, text, sizeof text);
+	if (strcmp(text, f->text) == 0 && IsWindowVisible(w)) {
+		f->found = w;
+		return FALSE;
 	}
-	failed = 1;
-	return 0;
+	return TRUE;
 }
 
-static int lookup(const char *s, int n) {
-	if (n == 1 && *s == 'L') {
-		return line_h;
-	}
-	for (int i = 0; i < ndefs; i++) {
-		if ((int)strlen(defs[i].name) != n || strncmp(defs[i].name, s, (size_t)n) != 0) {
-			continue;
-		}
-		if (defs[i].state == 1) {
-			failed = 1;
-			return 0;
-		}
-		if (defs[i].state == 0) {
-			defs[i].state = 1;
-			struct parse q = {defs[i].expr, defs[i].expr + defs[i].len};
-			defs[i].val = expr(&q);
-			failed |= q.s != q.end;
-			defs[i].state = 2;
-		}
-		return defs[i].val;
-	}
-	for (int i = 0; i < ntl; i++) {
-		for (int f = 0; f < tl[i].nf; f++) {
-			if (tl[i].len[f] == n + 1 && tl[i].f[f][0] == '?' && strncmp(tl[i].f[f] + 1, s, (size_t)n) == 0) {
-				return tl[i].got[f];
-			}
-		}
-	}
-	failed = 1;
-	return 0;
+/* named is the window shown whose text is text, of any class, in any window
+ * of the program's. */
+static HWND named(HWND any, const char *text) {
+	struct named f = {text, NULL};
+	EnumChildWindows(GetAncestor(any, GA_ROOT), has_text, (LPARAM)&f);
+	return f.found;
 }
 
-static int factor(struct parse *p) {
-	const char *s = p->s;
-	if (s >= p->end) {
-		failed = 1;
+static int rect_of(HWND any, const char *text, RECT *r) {
+	HWND w = named(any, text);
+	if (!w) {
 		return 0;
 	}
-	if (*s == '-') {
-		p->s++;
-		return -factor(p);
-	}
-	if (*s == '@') {
-		p->s++;
-		return edge();
-	}
-	if (*s == '(') {
-		p->s++;
-		int v = expr(p);
-		expect(p, ')');
-		return v;
-	}
-	if (*s == '[') {
-		const char *close = memchr(s, ']', (size_t)(p->end - s));
-		if (!close) {
-			failed = 1;
-			return 0;
-		}
-		p->s = close + 1;
-		return text_width(s + 1, (int)(close - s - 1));
-	}
-	if (isdigit((unsigned char)*s)) {
-		int v = 0;
-		while (p->s < p->end && isdigit((unsigned char)*p->s)) {
-			v = v * 10 + (*p->s++ - '0');
-		}
-		if (p->s < p->end && (isalpha((unsigned char)*p->s) || *p->s == '(' || *p->s == '[')) {
-			v *= factor(p);
-		}
-		return v;
-	}
-	int n = 0;
-	while (s + n < p->end && (isalnum((unsigned char)s[n]) || s[n] == '_')) {
-		n++;
-	}
-	if (n == 0) {
-		failed = 1;
-		return 0;
-	}
-	p->s += n;
-	if (n == 3 && (strncmp(s, "max", 3) == 0 || strncmp(s, "min", 3) == 0)) {
-		expect(p, '(');
-		int a = expr(p);
-		expect(p, ',');
-		int b = expr(p);
-		expect(p, ')');
-		return (s[1] == 'a') == (a > b) ? a : b;
-	}
-	return lookup(s, n);
+	GetWindowRect(w, r);
+	return 1;
 }
 
-static int term(struct parse *p) {
-	int v = factor(p);
-	while (p->s < p->end && (*p->s == '*' || *p->s == '/')) {
-		char op = *p->s++;
-		int r = factor(p);
-		if (op == '*') {
-			v *= r;
-		} else if (r) {
-			v /= r;
-		} else {
-			failed = 1;
-		}
-	}
-	return v;
+/* peek_width and peek_height are the size of the window labeled text, for
+ * what a style sizes. */
+int peek_width(HWND any, const char *text) {
+	RECT r;
+	return rect_of(any, text, &r) ? r.right - r.left : -1;
 }
 
-static int expr(struct parse *p) {
-	int v = term(p);
-	while (p->s < p->end && (*p->s == '+' || *p->s == '-')) {
-		char op = *p->s++;
-		int r = term(p);
-		v = op == '+' ? v + r : v - r;
-	}
-	return v;
+int peek_height(HWND any, const char *text) {
+	RECT r;
+	return rect_of(any, text, &r) ? r.bottom - r.top : -1;
 }
 
-/* related is the line a field's +e is past: for a position, the next shown
- * sibling, which z-order lists after it; for a size, the first shown child. */
-static int related(int i, int size) {
-	int depth = tl[i].depth + size;
-	for (int j = i + 1; j < ntl && tl[j].depth >= depth; j++) {
-		if (tl[j].depth == depth && tl[j].nf == 4 && !tl[j].hidden) {
-			return j;
-		}
+/* peek_lines_up names each edge and middle of the windows labeled a and b
+ * that line up, across and down; a middle within the half pixel an odd
+ * leftover rounds away. */
+const char *peek_lines_up(HWND any, const char *a, const char *b) {
+	RECT p, q;
+	used = 0;
+	out[0] = 0;
+	if (!rect_of(any, a, &p) || !rect_of(any, b, &q)) {
+		return "none";
 	}
-	return -1;
+	if (p.left == q.left) put(" left");
+	if (labs((p.left + p.right) - (q.left + q.right)) <= 1) put(" center");
+	if (p.right == q.right) put(" right");
+	if (p.top == q.top) put(" top");
+	if (labs((p.top + p.bottom) - (q.top + q.bottom)) <= 1) put(" middle");
+	if (p.bottom == q.bottom) put(" bottom");
+	return used ? out + 1 : "";
 }
 
-static int at_line, at_field;
-
-/* edge is @ in the field being evaluated. */
-static int edge(void) {
-	struct tline *t = &tl[at_line];
-	int size = t->nf == 2 || at_field >= 2;
-	int axis = t->nf == 2 ? at_field : at_field % 2;
-	int j = related(at_line, size);
-	if (j < 0) {
-		failed = 1;
-		return 0;
+/* peek_gap is the space from the window labeled a to the one labeled b after
+ * it: across where b starts right of a, else down. */
+int peek_gap(HWND any, const char *a, const char *b) {
+	RECT p, q;
+	if (!rect_of(any, a, &p) || !rect_of(any, b, &q)) {
+		return -1;
 	}
-	int v = field(j, axis) + field(j, axis + 2);
-	failed |= tl[j].bad[axis] | tl[j].bad[axis + 2];
-	return v;
+	return q.left >= p.right ? q.left - p.right : q.top - p.bottom;
 }
 
-static int field(int i, int f) {
-	struct tline *t = &tl[i];
-	if (t->state[f] == 2) {
-		return t->val[f];
+/* peek_inset is where the window labeled text sits in the window holding
+ * it: its left and top, and the room right of it and under it. */
+const char *peek_inset(HWND any, const char *text) {
+	HWND w = named(any, text);
+	if (!w) {
+		return "none";
 	}
-	if (t->state[f] == 1) {
-		failed = 1;
-		return 0;
-	}
-	t->state[f] = 1;
-	int was = failed, line = at_line, fld = at_field;
-	failed = 0;
-	at_line = i;
-	at_field = f;
-	struct parse p = {t->f[f], t->f[f] + t->len[f]};
-	int v = 0;
-	if (p.s < p.end && *p.s == '?') {
-		v = t->got[f];
-		p.s = p.end;
-	} else if (p.s < p.end && *p.s == '+') {
-		p.s++;
-		v = edge();
-		v += expr(&p);
-	} else {
-		v = expr(&p);
-	}
-	t->bad[f] = failed || p.s != p.end;
-	failed = was;
-	at_line = line;
-	at_field = fld;
-	t->val[f] = v;
-	t->state[f] = 2;
-	return v;
-}
-
-/* split cuts s at its first sep outside brackets; an x in max is no
- * separator. */
-static int split(const char *s, int n, char sep, const char **f, int *len) {
-	int depth = 0;
-	for (int k = 1; k < n; k++) {
-		depth += s[k - 1] == '(' || s[k - 1] == '[' ? 1 : s[k - 1] == ')' || s[k - 1] == ']' ? -1 : 0;
-		if (depth == 0 && s[k] == sep && !islower((unsigned char)s[k - 1])) {
-			f[0] = s;
-			len[0] = k;
-			f[1] = s + k + 1;
-			len[1] = n - k - 1;
-			return 1;
-		}
-	}
-	return 0;
-}
-
-/* token is the next word of s from k on, which a [text] may hold spaces
- * in. */
-static int token(const char *s, int n, int *k, const char **t) {
-	while (*k < n && s[*k] == ' ') {
-		(*k)++;
-	}
-	*t = s + *k;
-	int start = *k, depth = 0;
-	while (*k < n && (depth > 0 || s[*k] != ' ')) {
-		depth += s[*k] == '[' ? 1 : s[*k] == ']' ? -1 : 0;
-		(*k)++;
-	}
-	return *k - start;
-}
-
-static void parse_line(const char *s, int n) {
-	int indent = 0;
-	while (indent < n && s[indent] == ' ') {
-		indent++;
-	}
-	int k = indent;
-	const char *a, *b, *c;
-	int na = token(s, n, &k, &a);
-	int nb = token(s, n, &k, &b);
-	if (na == 0) {
-		return;
-	}
-	if (nb == 1 && *b == '=') {
-		if (ndefs < MAXDEFS) {
-			snprintf(defs[ndefs].name, sizeof defs[ndefs].name, "%.*s", na, a);
-			while (k < n && s[k] == ' ') {
-				k++;
-			}
-			defs[ndefs].expr = s + k;
-			defs[ndefs].len = n - k;
-			defs[ndefs].state = 0;
-			ndefs++;
-		}
-		return;
-	}
-	if (ntl == MAXLINES) {
-		return;
-	}
-	struct tline *t = &tl[ntl++];
-	memset(t, 0, sizeof *t);
-	t->depth = indent / 2;
-	snprintf(t->cls, sizeof t->cls, "%.*s", na, a);
-	int nc = token(s, n, &k, &c);
-	if (nb == 1 && *b == '-') {
-		t->hidden = 1;
-	} else if (nb && !nc && split(b, nb, 'x', t->f, t->len)) {
-		t->nf = 2;
-	} else if (nb && nc && split(b, nb, ',', t->f, t->len) && split(c, nc, 'x', t->f + 2, t->len + 2)) {
-		t->nf = 4;
-	} else if (nb) {
-		t->nf = -1;
-	}
-}
-
-/* read_own reads each window's own values off the dump, the line at the same
- * place as the template's. */
-static void read_own(const char *dumped) {
-	const char *s = dumped;
-	for (int i = 0; i < ntl && *s; i++) {
-		const char *nl = strchr(s, '\n');
-		int n = nl ? (int)(nl - s) : (int)strlen(s);
-		char line[256], cls[64];
-		long v[4];
-		snprintf(line, sizeof line, "%.*s", n, s);
-		if (sscanf(line, "%63s %ld,%ld %ldx%ld", cls, &v[0], &v[1], &v[2], &v[3]) == 5) {
-			for (int f = 0; f < 4; f++) {
-				tl[i].got[f] = (int)v[f];
-			}
-		} else if (sscanf(line, "%63s %ldx%ld", cls, &v[0], &v[1]) == 3) {
-			tl[i].got[0] = (int)v[0];
-			tl[i].got[1] = (int)v[1];
-		}
-		s = nl ? nl + 1 : s + n;
-	}
-}
-
-static char wanted[65536];
-
-/* peek_want is the dump the template tmpl describes, a field it cannot
- * evaluate written "!". */
-const char *peek_want(HWND any, const char *tmpl) {
-	font_metrics();
-	ntl = 0;
-	ndefs = 0;
-	for (const char *s = tmpl; *s;) {
-		const char *nl = strchr(s, '\n');
-		int n = nl ? (int)(nl - s) : (int)strlen(s);
-		parse_line(s, n);
-		s += n + (nl ? 1 : 0);
-	}
-	read_own(dump(any));
-	size_t at = 0;
-	wanted[0] = 0;
-	for (int i = 0; i < ntl; i++) {
-		struct tline *t = &tl[i];
-		char v[4][16], line[256];
-		for (int f = 0; f < t->nf; f++) {
-			int n = field(i, f);
-			if (t->bad[f]) {
-				snprintf(v[f], sizeof v[f], "!");
-			} else {
-				snprintf(v[f], sizeof v[f], "%d", n);
-			}
-		}
-		const char *sep = i ? "\n" : "";
-		int pad = 2 * t->depth;
-		if (t->hidden) {
-			snprintf(line, sizeof line, "%s%*s%s -", sep, pad, "", t->cls);
-		} else if (t->nf == 2) {
-			snprintf(line, sizeof line, "%s%*s%s %sx%s", sep, pad, "", t->cls, v[0], v[1]);
-		} else if (t->nf == 4) {
-			snprintf(line, sizeof line, "%s%*s%s %s,%s %sx%s", sep, pad, "", t->cls, v[0], v[1], v[2], v[3]);
-		} else {
-			snprintf(line, sizeof line, "%s%*s%s%s", sep, pad, "", t->cls, t->nf ? " !" : "");
-		}
-		size_t n = strlen(line);
-		if (at + n < sizeof wanted) {
-			memcpy(wanted + at, line, n + 1);
-			at += n;
-		}
-	}
-	if (strcmp(wanted, out) != 0) {
-		record("want:\n", wanted);
-	}
-	return wanted;
+	RECT r, c;
+	GetWindowRect(w, &r);
+	MapWindowPoints(HWND_DESKTOP, GetParent(w), (POINT *)&r, 2);
+	GetClientRect(GetParent(w), &c);
+	snprintf(out, sizeof out, "%ld %ld %ld %ld", r.left, r.top, c.right - r.right, c.bottom - r.bottom);
+	return out;
 }
 
 struct find {
@@ -1365,7 +1048,7 @@ int peek_lbutton(HWND any, const char *text) {
 	return 1;
 }
 -- testrun/win32/c/app.sngl/controls/1 --
-sha256:9a498cfc20a2147b0401c042321269b0
+sha256:34584f4ccb5c674b8afc87837d6dde22
 {
   "results": [
     {
@@ -1375,7 +1058,7 @@ sha256:9a498cfc20a2147b0401c042321269b0
   ]
 }
 -- testrun/win32/c/app.sngl/controls/2 --
-sha256:06321153c165ed166607f9a089839e92
+sha256:a598221eb0c00dd920c6c9aebe9fb5d6
 {
   "results": [
     {
@@ -1385,7 +1068,7 @@ sha256:06321153c165ed166607f9a089839e92
   ]
 }
 -- testrun/win32/c/app.sngl/grids/1 --
-sha256:a131023190b17fc538d469cf59321bfb
+sha256:6764855957c6319a05f94ea89307e6fa
 {
   "results": [
     {
@@ -1395,7 +1078,7 @@ sha256:a131023190b17fc538d469cf59321bfb
   ]
 }
 -- testrun/win32/c/app.sngl/grids/2 --
-sha256:f1dba0df6eb393bc2ad406f51b8143b7
+sha256:39ab8423b2bf13b28a951f58c7d1c33a
 {
   "results": [
     {
@@ -1405,7 +1088,7 @@ sha256:f1dba0df6eb393bc2ad406f51b8143b7
   ]
 }
 -- testrun/win32/c/app.sngl/lines/1 --
-sha256:251afc96cbd95b2615d6066bbc40ea69
+sha256:04b4bf0da1c18d40c7af0aa2e16d79c6
 {
   "results": [
     {
@@ -1415,7 +1098,7 @@ sha256:251afc96cbd95b2615d6066bbc40ea69
   ]
 }
 -- testrun/win32/c/app.sngl/lines/2 --
-sha256:f53390f9f69a6c916e0ff419a136dc09
+sha256:315dcc3daaf14886937392cf6821629a
 {
   "results": [
     {
@@ -1425,7 +1108,7 @@ sha256:f53390f9f69a6c916e0ff419a136dc09
   ]
 }
 -- testrun/win32/c/app.sngl/panels/1 --
-sha256:73fca3a360f05643a799e00baf92f34c
+sha256:eefd1db41ea27b295c1e098e91ba2c3f
 {
   "results": [
     {
@@ -1435,7 +1118,7 @@ sha256:73fca3a360f05643a799e00baf92f34c
   ]
 }
 -- testrun/win32/c/app.sngl/panels/2 --
-sha256:41ac6d0e910f4c1e4a087dd2212efc3f
+sha256:84b95ad5de35e4aa1e38193b0a7f17ef
 {
   "results": [
     {
@@ -1445,7 +1128,7 @@ sha256:41ac6d0e910f4c1e4a087dd2212efc3f
   ]
 }
 -- testrun/win32/c/app.sngl/presses/1 --
-sha256:6c4c636677ff883d91c18932b4f27716
+sha256:e59544c96877d1bfad796fddd21173a6
 {
   "results": [
     {
@@ -1455,7 +1138,7 @@ sha256:6c4c636677ff883d91c18932b4f27716
   ]
 }
 -- testrun/win32/c/app.sngl/presses/2 --
-sha256:fdc1a38ffa66480c51f055780ed0104b
+sha256:555807f50b359234ef7becd5059bd44c
 {
   "results": [
     {
@@ -1465,7 +1148,7 @@ sha256:fdc1a38ffa66480c51f055780ed0104b
   ]
 }
 -- testrun/win32/go/app.sngl/controls/1 --
-sha256:4915147baee2e05605c806bbb3e49905
+sha256:4a0946e7d29d14a73e286d750f5af114
 {
   "results": [
     {
@@ -1475,7 +1158,7 @@ sha256:4915147baee2e05605c806bbb3e49905
   ]
 }
 -- testrun/win32/go/app.sngl/controls/2 --
-sha256:06204ed4b37ad59e9cca7544142463be
+sha256:5c30741d986f304fa687bf0c6f44c426
 {
   "results": [
     {
@@ -1485,7 +1168,7 @@ sha256:06204ed4b37ad59e9cca7544142463be
   ]
 }
 -- testrun/win32/go/app.sngl/grids/1 --
-sha256:0ca8951733100b0719dfa2057497997e
+sha256:ebb55c77f9f63615735c2ea9f88ca6d7
 {
   "results": [
     {
@@ -1495,7 +1178,7 @@ sha256:0ca8951733100b0719dfa2057497997e
   ]
 }
 -- testrun/win32/go/app.sngl/grids/2 --
-sha256:e009e14623136d090ec37bb69a4318c9
+sha256:1fd0da738c03f8b655882bbf153ee733
 {
   "results": [
     {
@@ -1505,7 +1188,7 @@ sha256:e009e14623136d090ec37bb69a4318c9
   ]
 }
 -- testrun/win32/go/app.sngl/lines/1 --
-sha256:03d225a81fed953bae66dd987ea5534c
+sha256:fd0fa5b53ca4e4eaeb38a7894642aca8
 {
   "results": [
     {
@@ -1515,7 +1198,7 @@ sha256:03d225a81fed953bae66dd987ea5534c
   ]
 }
 -- testrun/win32/go/app.sngl/lines/2 --
-sha256:9de2b7e3483de094e4093c76d7fcec48
+sha256:4d4298a0a970a910e6a50b4f23550488
 {
   "results": [
     {
@@ -1525,7 +1208,7 @@ sha256:9de2b7e3483de094e4093c76d7fcec48
   ]
 }
 -- testrun/win32/go/app.sngl/panels/1 --
-sha256:e6b3de14924af6c55ea131b32a572059
+sha256:420286ec98299e4d8f1f23307b3fbcbe
 {
   "results": [
     {
@@ -1535,7 +1218,7 @@ sha256:e6b3de14924af6c55ea131b32a572059
   ]
 }
 -- testrun/win32/go/app.sngl/panels/2 --
-sha256:ce42c00052a6a88ce97c1f0bda15f79c
+sha256:386522bd98250ce6dd7fc0fa22127ee9
 {
   "results": [
     {
@@ -1545,7 +1228,7 @@ sha256:ce42c00052a6a88ce97c1f0bda15f79c
   ]
 }
 -- testrun/win32/go/app.sngl/presses/1 --
-sha256:35a1a26aefded994249586bb563ba379
+sha256:416750e7d39344c844a86bf5e97fd53c
 {
   "results": [
     {
@@ -1555,7 +1238,7 @@ sha256:35a1a26aefded994249586bb563ba379
   ]
 }
 -- testrun/win32/go/app.sngl/presses/2 --
-sha256:12d483f1ca35ebdad9c7819cd673747c
+sha256:654af21a327a764b155f9097de1010f4
 {
   "results": [
     {

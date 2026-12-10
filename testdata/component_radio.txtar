@@ -1136,6 +1136,7 @@ package test.sngl.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -1176,10 +1177,25 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     }
 }
 
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
-
     Row(modifier = Modifier.safeDrawingPadding()) {
         for (opt in listOf(Choice__record__string(label = "small", value = "small"), Choice__record__string(label = "medium", value = "medium"), Choice__record__string(label = "large", value = "large"))) {
             Row(modifier = Modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -1215,6 +1231,7 @@ class MainScreenTest {
     @Test fun testRadioValueMutates() {
         val c = MainScreenState()
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
+        SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         org.junit.Assert.assertTrue("(c.sel == \"medium\")", (c.sel == "medium"))
         composeTestRule.runOnUiThread {
@@ -1455,7 +1472,7 @@ pass sha256:0e3bc9c12717a0ce934c337c01245a9b
 -- run/go/fyne --
 pass sha256:61d16a263b8e4ca92106620f826e6633
 -- run/kotlin/android --
-pass sha256:c4024c3e85dfc9b32beb0251c0affb02
+pass sha256:34d2bc78dd873927a31b3e84556b0183
 -- run/none/html --
 pass sha256:2e6e7099bb667ed52d55090c46931d41
 -- testrun/html/none/component_radio.sngl/main/1 --

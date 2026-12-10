@@ -1,0 +1,17 @@
+# --lang is an alias of --language on every command that selects a target.
+
+sngl generate --lang go --platform bubbletea --out=out app.sngl
+exists out/model.go
+sngl generate --lang=go --platform=bubbletea --out=out2 app.sngl
+exists out2/model.go
+! sngl generate --lang kotlin --platform bubbletea --out=out3 app.sngl
+stderr 'does not support language "kotlin"'
+sngl dump --stage optimized --lang go --platform bubbletea app.sngl
+stdout 'import ui "sngl:ui"'
+
+-- app.sngl --
+import "sngl:ui"
+
+ui.app {
+    ui.text(value="hi")
+}

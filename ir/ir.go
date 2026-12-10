@@ -620,6 +620,17 @@ type CLink struct {
 // CSource is a C file a c.link ships: its name, which is the file's own
 // without the directory it sat in, since a header beside it is included by
 // that name, and what it holds.
+// KtSource is a Kotlin file a declaration carries: its name as the mark
+// wrote it, relative to the package, and its text. The text's `package` line
+// says where a build places it.
+type KtSource struct {
+	Path string
+	// Key is the file's place in the project, the package's path joined to
+	// Path, or a library file's -- what tells two packages' `impl.kt` apart.
+	Key  string
+	Text string `json:"-"`
+}
+
 type CSource struct {
 	Name string
 	// Path is the file as the c.link names it, relative to the file the
@@ -811,7 +822,14 @@ type NativeImport struct {
 	Enums      []*EnumDef
 	Funcs      []*Func
 	Vars       []*Var
+	// BindRefusal is the first export gomobile bind would fail on, a Go
+	// package's; empty when the package binds, which is what lets Kotlin on
+	// android implement its interfaces.
+	BindRefusal string `json:",omitempty"`
 }
+
+// Bindable reports whether gomobile bind accepts the package.
+func (n *NativeImport) Bindable() bool { return n.BindRefusal == "" }
 
 // NativeDeclRef names a foreign declaration the way an encoded value does:
 // the scheme it was imported under, the package that declares it, and its name
@@ -904,6 +922,10 @@ type DeclInfo struct {
 	// native a target's override calls, and collected by that target's build
 	// from every declaration the program reaches.
 	Permissions []string `json:",omitempty"`
+	// KtSources are the Kotlin files `#[kt.source(…)]` says the declaration
+	// is implemented by, read when it was checked: a build that reaches the
+	// declaration compiles them in, and one that does not ships none.
+	KtSources []KtSource `json:",omitempty"`
 	// Foreign is what the declaration corresponds to outside SNGL. The tag is
 	// load-bearing: without it Foreign.Name and Name collide in the encoder
 	// and neither is written.
@@ -1284,14 +1306,16 @@ type FuncLowering struct {
 	// takes a single string param rather than the SNGL InputEvent).
 	Tag   string
 	Event string
-	// ComponentEvent is the event a *program* wrote, when this
-	// handler serves one. A platform override subscribes to its host widget's
+	// ComponentEvents are the events a *program* wrote, when this
+	// handler serves any. A platform override subscribes to its host widget's
 	// event and re-raises the component's -- gtk4's button is
 	// `@clicked { click() }` -- so by the time a handler is promoted its name
 	// is the host's ("clicked") and the name a test can write ("click") is
 	// gone. Recorded where the two are still both visible: the substitution
-	// that replaces the `click()` emit with the program's own block.
-	ComponentEvent string
+	// that replaces the `click()` emit with the program's own block. One host
+	// event may raise several, in order: gtk4's entry's activate is the
+	// field's change and then its submit.
+	ComponentEvents []string
 	// Node is the synthesized node id (`__nN`) the handler was
 	// attached to. A tag identifies the *kind* of node and no more, so a
 	// platform whose components all lower to a handful of primitives has to
@@ -1785,8 +1809,12 @@ const (
 // InsertsOf is how often c renders what fills slot. That is the slot's
 // declared count, except where c says more: a nav page's content is mounted
 // only while its stack shows the page, and a data record's while its container
-// shows the record.
+// shows the record -- once for each thing it hands content that binds what it
+// is handed, a table column's cell once a row.
 func (c *Component) InsertsOf(slot *SlotDecl) SlotInserts {
+	if c.Data && slot.Rest && len(slot.Params) > 0 {
+		return InsertMany
+	}
 	if (c.Builtin == BuiltinNavPage || c.Data) && slot.Rest {
 		return InsertOptional
 	}
@@ -1835,10 +1863,10 @@ type EventHandler struct {
 	AST  *ast.EventHandler
 	Name string
 	Func *Func
-	// ComponentEvent is the event a program wrote that this handler ends up
-	// serving, when it is a platform override's subscription to its host
-	// widget's event. See FuncLowering.ComponentEvent, which it feeds.
-	ComponentEvent string `json:"-"`
+	// ComponentEvents are the events a program wrote that this handler ends
+	// up serving, when it is a platform override's subscription to its host
+	// widget's event. See FuncLowering.ComponentEvents, which it feeds.
+	ComponentEvents []string `json:"-"`
 	// WriteBack says passPropBindings synthesized this handler to write a
 	// two-way prop's report back to the var its `:prop` bound: no event a
 	// program wrote, so not one a test names.

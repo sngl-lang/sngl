@@ -527,25 +527,36 @@ below). The entry points, and where each calls it:
 - **bubbletea**, `main`: after `p.Run()` returns, on the final model, since
   bubbletea passes the model by value. It has no `@run`; ctrl+c is
   `tea.Quit`.
-- **`BuildUI`** (gtk4's and fyne's), and bubbletea's `New()`: what a library
-  build (`main` false), a snapshot and a compiled test start. The host owns
-  the loop there, and pairing a teardown with it is the host calling
+- **gtk4's `Run`**: the entry of a library build -- a Go program generated
+  into a package the output block names -- which a host calls from a main of
+  its own. It is main's body, tearing down where main does, and returns the
+  status main would have exited with
+  (`cmd/sngl/testdata/gtk4_library_entry_runs.txt`).
+- **`BuildUI`** (fyne's), and bubbletea's `New()`: what a library build
+  (`main` false), a snapshot and a compiled test start. The host owns the
+  loop there, and pairing a teardown with it is the host calling
   `__snglTeardown` when its loop exits, which a host in the generated
   package can. A compiled test build calls it nowhere; the interpreter's
   test teardown, below, is the one that leak checks.
 - **html**: the page. `pagehide` runs the page's `__snglTeardown`; a crashed
   or discarded tab runs nothing, and nothing more is owed, since the page is
   the application and its host ends both.
-- **android**: the activity. MainScreen's composition is disposed when the
-  activity is destroyed, which disposes every `DisposableEffect` -- each
-  `@unmount` -- and cancels each timer's `LaunchedEffect`. `Teardown` holds
-  only the application-lifetime releases there, since android lowers effects
-  itself, and a `DisposableEffect` remembered ahead of the rest of MainScreen
-  runs it on dispose, after the rest, as Compose forgets in reverse. Before,
-  nothing called it, and an application-lifetime value was never released
-  (`testdata/application_teardown.txtar`). A recreated activity is a new
-  application; nothing more is owed, since a process outliving its activity
-  holds nothing the activity made.
+- **android**: the process. Android starts one for an activity, a service or
+  a worker alike and ends it without notice, so the application is the
+  process: the page's state is a `MainScreenState` the generated
+  `SnglProcess` holds, made when `SnglApplication` starts it, and the root
+  effects mount there (`testdata/android_process_state.txtar`,
+  `android_root_effects.txtar`). Nothing on a device calls `__snglTeardown`,
+  and a root effect's `@unmount` never runs. An activity's composition still
+  brackets what is inside the window: destroying the activity disposes every
+  window `DisposableEffect` -- each `@unmount` -- and cancels each timer's
+  `LaunchedEffect`, and recreating it mounts them again over the state, which
+  persists. A test is an application that ends: its MainScreen remembers a
+  `DisposableEffect` ahead of everything else that runs `Teardown` on dispose,
+  after the rest, as Compose forgets in reverse
+  (`testdata/application_teardown.txtar`). Until the state moved to the
+  process, the activity was the application, and a service started with no
+  activity had no state at all.
 
 A loop exits when the last window closes or when the process is asked to
 stop: gtk4's application (gtk4.sngl's `_appRun`, through rt's

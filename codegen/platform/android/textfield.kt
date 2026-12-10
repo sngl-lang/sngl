@@ -13,16 +13,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusEventModifierNode
 import androidx.compose.ui.focus.FocusState
 import androidx.compose.ui.node.ModifierNodeElement
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.VisualTransformation
 
 // The contract is SnglTextField's declaration in lib/platform/android/android.sngl.
 @Composable
 fun SnglTextField(
     value: String,
-    label: String,
+    placeholder: String,
     minLines: Int,
     readOnly: Boolean,
+    enabled: Boolean,
     commitsOnDone: Boolean,
+    keyboardOptions: KeyboardOptions,
+    visualTransformation: VisualTransformation,
     modifier: Modifier,
     onValueChange: (String) -> Unit,
     onCommit: () -> Unit,
@@ -35,25 +38,41 @@ fun SnglTextField(
     }
     OutlinedTextField(
         value = value,
-        onValueChange = onValueChange,
+        onValueChange = {
+            commit.edited = true
+            onValueChange(it)
+        },
         readOnly = readOnly,
+        enabled = enabled,
         singleLine = commitsOnDone,
         minLines = minLines,
-        label = if (label.isEmpty()) null else ({ Text(label) }),
-        keyboardOptions = if (commitsOnDone) KeyboardOptions(imeAction = ImeAction.Done) else KeyboardOptions.Default,
-        // A non-null onDone replaces the default action, which hides the keyboard.
-        keyboardActions = KeyboardActions(onDone = {
-            commit.onCommit()
+        // Shown in the empty field alone: a floating label would stay above
+        // the field as a caption, and an example is no name for what was typed.
+        placeholder = if (placeholder.isEmpty()) null else ({ Text(placeholder) }),
+        keyboardOptions = keyboardOptions,
+        visualTransformation = visualTransformation,
+        // A one-line field takes a hardware Enter as its action, whichever
+        // it is. A non-null action replaces the default, which hides the keyboard.
+        keyboardActions = if (!commitsOnDone) KeyboardActions.Default else KeyboardActions(onAny = {
+            commit.fire()
             commit.onSubmit()
-            defaultKeyboardAction(ImeAction.Done)
+            defaultKeyboardAction(keyboardOptions.imeAction)
         }),
         modifier = modifier.then(SnglCommitOnBlur(commit)),
     )
 }
 
 private class SnglCommit {
+    var edited = false
     var onCommit: () -> Unit = {}
     var onSubmit: () -> Unit = {}
+
+    fun fire() {
+        if (edited) {
+            edited = false
+            onCommit()
+        }
+    }
 }
 
 private data class SnglCommitOnBlur(val commit: SnglCommit) : ModifierNodeElement<SnglCommitOnBlurNode>() {
@@ -70,7 +89,7 @@ private data class SnglCommitOnBlur(val commit: SnglCommit) : ModifierNodeElemen
 private class SnglCommitOnBlurNode(var commit: SnglCommit) : Modifier.Node(), FocusEventModifierNode {
     override fun onFocusEvent(focusState: FocusState) {
         if (!focusState.isFocused && isAttached) {
-            Handler(Looper.getMainLooper()).post { if (isAttached) commit.onCommit() }
+            Handler(Looper.getMainLooper()).post { if (isAttached) commit.fire() }
         }
     }
 }

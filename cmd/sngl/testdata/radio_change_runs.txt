@@ -46,7 +46,7 @@ ui.app {
     fitting
 }
 -- testrun/android/kotlin/app.sngl/fitting/1 --
-sha256:6af3bf336217458dc518c77991519b3d
+sha256:db3aebf8bb8f945fab3f6780ecfc525e
 {
   "results": [
     {
@@ -76,7 +76,7 @@ sha256:8c041ea42db102b34acca1720b26c35c
   ]
 }
 -- testrun/gtk4/go/app.sngl/fitting/1 --
-sha256:06403982606d51bc2f7482f50c85a508
+sha256:ab169ea3e659c91f64d406fe5c472e30
 {
   "results": [
     {

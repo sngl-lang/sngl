@@ -14,6 +14,37 @@ struct Executed {
     lastId int64
 }
 
+// A statement as a `Connection` is handed it: its text and what `query`
+// takes beside it.
+struct Statement {
+    text     string
+    args     string = "[]"
+    argKinds list[string] = []
+    columns  list[string] = []
+    kinds    list[string] = []
+}
+
+// A database a program reaches its own way rather than through the engine's
+// driver, answering as `query` and `exec` do: a connection the host already
+// holds open, which a SQLite file the host writes must be read through, since
+// two SQLites in one process do not see each other's locks. An `sql:`
+// package's `connection` context takes one, so each package's database is
+// provided apart, around the subtree that queries it.
+struct Connection {
+    query func(Statement, async.Lifetime) async.Result[string]
+    exec  func(Statement, async.Lifetime) async.Result[Executed]
+}
+
+// The connection `query` and `exec` make, through engine's driver at source:
+// what an `sql:` package's statements run through where none is provided,
+// and what a provided one may hand a statement on to.
+func driver(engine Engine, source string) Connection {
+    return Connection{
+        query = func(s Statement, life async.Lifetime) => query(engine=engine, source=source, text=s.text, args=s.args, argKinds=s.argKinds, columns=s.columns, kinds=s.kinds, life=life),
+        exec = func(s Statement, life async.Lifetime) => exec(engine=engine, source=source, text=s.text, args=s.args, argKinds=s.argKinds, life=life),
+    }
+}
+
 // Runs text, a statement answering rows, against the database engine opens
 // at source, and answers the rows as a JSON array of objects, each value
 // under the name `columns` gives its place. args is a JSON array of the

@@ -384,7 +384,8 @@ func analyzePointsTo(pkg *ir.Package) *ir.PointsToInfo {
 }
 
 // colorAsyncSlots stamps ColorAsync on the signature of every parameter --
-// a component's prop among them -- and var an async function may flow into,
+// a component's prop among them --, var and struct field an async function
+// may flow into,
 // and reports whether it stamped one it had not. The color is inferred and
 // never written: what it buys is that it travels with the type, so a call
 // through the slot is still known to wait after a lowering has moved it into
@@ -401,6 +402,8 @@ func colorAsyncSlots(info *ir.PointsToInfo) bool {
 			t = key.Param.Type
 		case ir.SlotVar:
 			t = key.Var.Type
+		case ir.SlotField:
+			t = unfrozenFieldType(key.Type, key.Field)
 		}
 		if t != nil && t.Sig != nil && t.Sig.Color != ir.ColorAsync {
 			t.Sig.Color = ir.ColorAsync
@@ -408,4 +411,24 @@ func colorAsyncSlots(info *ir.PointsToInfo) bool {
 		}
 	}
 	return changed
+}
+
+// unfrozenFieldType is the type of t's field name, where the check declaring
+// t has not ended. A library struct is frozen before a program fills it, so
+// its field keeps its color in the program's points-to alone
+// (codegen.CommonAnalysis.AsyncFields).
+func unfrozenFieldType(t *ir.Type, name string) *ir.Type {
+	if t == nil {
+		return nil
+	}
+	sd, ok := t.Decl.Raw.(*ir.StructDef)
+	if !ok || sd.Frozen {
+		return nil
+	}
+	for _, f := range sd.Fields {
+		if f.Name == name {
+			return f.Type
+		}
+	}
+	return nil
 }

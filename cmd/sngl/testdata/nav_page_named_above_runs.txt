@@ -26,7 +26,7 @@ stdout '^ok +3 tests, 0 failures$'
 sngl test --platform=android app.sngl
 stdout '^ok +3 tests, 0 failures$'
 
-sngl generate --target server --out=html app.sngl
+sngl generate --platform=html --language=go --out=html app.sngl
 exists html/server.go
 
 -- app.sngl --
@@ -102,7 +102,7 @@ go.main #server {
     }
 }
 -- testrun/android/kotlin/app.sngl/library/1 --
-sha256:6b272b453b014115c11d28637ef53ca1
+sha256:44d9490c7eec5464588f2ea2a25223bb
 {
   "results": [
     {
@@ -156,7 +156,7 @@ sha256:624ccd73244bdf5d697da507e094867a
   ]
 }
 -- testrun/gtk4/go/app.sngl/library/1 --
-sha256:8ba084203063748d53b1e7bd418a6a8f
+sha256:6ac795e764ab0c5baa6bd3d38210b4e6
 {
   "results": [
     {

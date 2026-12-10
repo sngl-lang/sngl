@@ -62,6 +62,26 @@ func (c *Context) enumIntrinsic(n *ir.Call) (string, bool) {
 	return "(" + v + ")." + Local(lit.Value), true
 }
 
+// enumSelect is `e.member` of a payload enum: an option of the member's
+// payload, present only where e holds that member. A function the file
+// defines, so the operand is evaluated once.
+func (c *Context) enumSelect(t *ir.Type, n *ir.Select, operand string) string {
+	ed := ir.PayloadEnum(c.Ctx.Pkg, t)
+	ot := n.Type
+	if ot == nil || ot.Kind != ir.TypeOption || len(ot.Elems) != 1 || ed.MemberIndex(n.Field) < 0 {
+		return c.fail("selecting %s of %s", n.Field, t)
+	}
+	name := c.typeName(t)
+	opt := c.typeName(ot)
+	fn := name + "__" + Local(n.Field)
+	hit, miss := "("+opt+"){.ok = true, .value = e."+Local(n.Field)+"}", "("+opt+"){0}"
+	if c.ptrOption(ot) {
+		hit, miss = "e."+Local(n.Field), "NULL"
+	}
+	c.file.helper(fn, "static "+opt+" "+fn+"("+name+" e) {\n\tif (e.tag == "+strconv.Itoa(ed.MemberIndex(n.Field))+") {\n\t\treturn "+hit+";\n\t}\n\treturn "+miss+";\n}\n")
+	return fn + "(" + operand + ")"
+}
+
 // enumEqual is whether a and b, values of t, hold one member and its payload
 // alike, through a function the file defines for t.
 func (c *Context) enumEqual(t *ir.Type, ed *ir.EnumDef, a, b string) string {

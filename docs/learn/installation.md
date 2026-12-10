@@ -34,27 +34,50 @@ go install ./cmd/sngl
 
 This puts `sngl` in `$(go env GOPATH)/bin`, which should be on your `PATH`.
 
+A Go target's build writes a go.mod for the generated program. Run outside any
+Go module, it pins the sngl runtime to the version the binary was built from,
+and when that is not a version the module proxy can serve -- a checkout with
+uncommitted changes, or one built without its VCS information -- it warns:
+
+```text
+this sngl was built from a version the module proxy cannot serve; the generated program builds against the latest sngl runtime instead
+```
+
+The program still builds, against a runtime that may not match the generated
+code. To build against your checkout instead, run `sngl` from inside it, or
+point `SNGL_HOST_GO_MOD` at its `go.mod`; run inside a Go module of your own, the
+build uses that module's requirements and does not warn.
+
 ## Verify Installation
 
 ```bash
 sngl version
 ```
 
+A prebuilt binary prints the release it was built from (`git describe --tags`),
+its commit and its build time:
+
+```text
+sngl <release> (commit <short hash>, built <RFC 3339 time>)
+```
+
+A binary built with `go install` prints `sngl dev (commit none, built unknown)`.
+
 ## What Each Target Needs
 
 The `sngl` binary type-checks and generates code for every target on its own.
 Building or running what it generates needs that target's toolchain:
 
-| Platform    | Language             | Needs                                                                             |
-|-------------|----------------------|-----------------------------------------------------------------------------------|
-| `html`      | `none` (the default) | nothing: the output is static HTML and JavaScript                                 |
-| `html`      | `go`                 | Go, to build the generated HTTP server                                            |
-| `bubbletea` | `go`                 | Go                                                                                |
-| `fyne`      | `go`                 | Go with cgo, a C compiler, and the OpenGL and X11 development headers             |
-| `gtk4`      | `go`                 | Go with cgo, a C compiler, and the GTK 4 development files                        |
-| `gtk4`      | `c`                  | A C compiler and the GTK 4 development files                                      |
-| `win32`     | `c`                  | MinGW-w64, which cross-compiles from any host; Wine to run or test it off Windows |
-| `android`   | `kotlin` or `go`     | JDK 17–23 and the Android SDK (compileSdk 35); `go` also uses gomobile            |
+| Platform    | Language             | Needs                                                                                     |
+|-------------|----------------------|-------------------------------------------------------------------------------------------|
+| `html`      | `none` (the default) | nothing: the output is static HTML and JavaScript                                         |
+| `html`      | `go`                 | Go, to build the generated HTTP server                                                    |
+| `bubbletea` | `go`                 | Go                                                                                        |
+| `fyne`      | `go`                 | Go with cgo, a C compiler, and the OpenGL and X11 development headers                     |
+| `gtk4`      | `go`                 | Go with cgo, a C compiler, and the GTK 4 development files                                |
+| `gtk4`      | `c`                  | A C compiler and the GTK 4 development files                                              |
+| `win32`     | `c`                  | MinGW-w64, which cross-compiles from any host; Wine to run or test it off Windows         |
+| `android`   | `kotlin`             | The Android SDK (compileSdk 35); a `go:` import also uses gomobile, the NDK and JDK 17–23 |
 
 On Debian or Ubuntu, the desktop targets need:
 
@@ -73,6 +96,11 @@ Wine:
 ```bash
 sudo apt install mingw-w64 wine
 ```
+
+`sngl build` and `sngl run` build an android program without Gradle or a JVM.
+A Go program or a `go:` import, `sngl test --platform android`, a project
+generated with `--opt main=true`, and any build with `--opt gradle=true` go
+through Gradle, which needs JDK 17–23.
 
 The gtk4 platform reads its widget set from the system's `Gtk-4.0.gir`. Without
 one it falls back to a bundled subset of the widgets SNGL wraps, which is enough

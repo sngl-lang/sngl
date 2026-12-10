@@ -23,6 +23,7 @@ var buildCmd = &cobra.Command{
 }
 
 func init() {
+	buildCmd.Flags().String("language", "", "target language (alias --lang)")
 	buildCmd.Flags().String("platform", "", "target platform")
 	buildCmd.Flags().StringP("out", "o", ".", "directory to place built binaries")
 	buildCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
@@ -31,6 +32,7 @@ func init() {
 }
 
 func runBuild(cmd *cobra.Command, args []string) error {
+	cliLang, _ := cmd.Flags().GetString("language")
 	cliPlat, _ := cmd.Flags().GetString("platform")
 	outDir, _ := cmd.Flags().GetString("out")
 	optSlice, _ := cmd.Flags().GetStringSlice("opt")
@@ -40,7 +42,7 @@ func runBuild(cmd *cobra.Command, args []string) error {
 	// Stable, key-derived build directory so repeated invocations reuse
 	// the Go build cache instead of relinking from scratch every time.
 	// See codegen.BuildDir. A release build is a key of its own.
-	key := append([]string{cliPlat, strings.Join(optSlice, ",")}, args...)
+	key := append([]string{cliLang, cliPlat, strings.Join(optSlice, ",")}, args...)
 	if isRelease {
 		key = append(key, "--release")
 	}
@@ -55,6 +57,7 @@ func runBuild(cmd *cobra.Command, args []string) error {
 	multiTarget := isMultiTarget(args, cliPlat, optSlice, targetNames)
 
 	return runPipeline(cmd, args, pipelineOpts{
+		cliLang: cliLang,
 		cliPlat: cliPlat,
 		cliOpts: build.ParseCLIOpts(optSlice),
 		targets: targetNames,

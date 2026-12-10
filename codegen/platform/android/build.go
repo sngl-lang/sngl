@@ -2,9 +2,12 @@ package android
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/golib"
+	"duckfam.us/sngl/internal/jdk"
 	"duckfam.us/sngl/ir"
 )
 
@@ -18,16 +21,21 @@ func (g *Generator) Build(dir string, opts *ir.StructLit) (string, error) {
 		return "", fmt.Errorf("android: %w", err)
 	}
 	cfg = cfg.withDefaults()
-	// If a Go module is present (go+android), run gomobile bind first.
+	// A golib (a `go:` import's bridge) is bound by gomobile first.
 	goLibDir := filepath.Join(dir, "golib")
 	cfg.GoLib = dirExists(goLibDir)
 	useGradle := cfg.UseGradle()
 	combo := cfg.combo()
 
 	if cfg.GoLib {
-		aarPath := filepath.Join(dir, "golib.aar")
-		if err := gomobileBind(goLibDir, aarPath, combo); err != nil {
-			return "", fmt.Errorf("gomobile bind: %w", err)
+		// gomobile shells out to the Android toolchain (javac for the AAR);
+		// pin a version-compatible JDK when one was found, else inherit.
+		env := os.Environ()
+		if home, reason := jdk.CompatibleHome(combo.JDKMin, combo.JDKMax); reason == "" {
+			env = jdk.Env(home)
+		}
+		if err := golib.Bind(dir, env); err != nil {
+			return "", err
 		}
 	}
 

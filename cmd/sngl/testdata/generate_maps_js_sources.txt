@@ -9,7 +9,7 @@ mkdir src
 cp app.sngl src/app.sngl
 rm app.sngl
 
-sngl generate --platform=html --opt=maps=true --out=out src/app.sngl
+sngl generate --language=none --platform=html --opt=maps=true --out=out src/app.sngl
 exists out/index.html
 
 exec node check_map.js

@@ -370,23 +370,11 @@ component site() ui.surface {
                         }
 
                         markup.heading2 { markup.text(value="Properties") }
-                        ui.table(columns=["Name", "Type", "Description"]) {
-                            for var r = propRows(comp.props) {
-                                ui.tableRow(cells=r)
-                            }
-                        }
+                        cells(columns=["Name", "Type", "Description"], rows=propRows(comp.props))
                         markup.heading2 { markup.text(value="Slots") }
-                        ui.table(columns=["Name", "Type", "Description"]) {
-                            for var r = slotRows(comp.slots) {
-                                ui.tableRow(cells=r)
-                            }
-                        }
+                        cells(columns=["Name", "Type", "Description"], rows=slotRows(comp.slots))
                         markup.heading2 { markup.text(value="Events") }
-                        ui.table(columns=["Name", "Payload Type", "Description"]) {
-                            for var r = eventRows(comp.events) {
-                                ui.tableRow(cells=r)
-                            }
-                        }
+                        cells(columns=["Name", "Payload Type", "Description"], rows=eventRows(comp.events))
                         markup.paragraph { markup.text(value="Children: " + comp.children) }
                     }
                 }
@@ -418,22 +406,14 @@ component site() ui.surface {
                     md.document(source="A platform decides what to render. The matrix below shows which optional capabilities each platform implements; each section documents its options, which a program sets as props on its artifact and host, or `--opt key=value` sets from the command line.")
 
                     markup.heading2 { markup.text(value="Capabilities") }
-                    ui.table(columns=targets.platformMatrix.columns) {
-                        for var r = targets.platformMatrix.rows {
-                            ui.tableRow(cells=r)
-                        }
-                    }
+                    cells(columns=targets.platformMatrix.columns, rows=targets.platformMatrix.rows)
 
                     for var p = targets.platforms {
                         markup.heading3 { markup.text(value=p.name) }
                         markup.paragraph { markup.text(value=p.doc) }
                         markup.paragraph { markup.text(value="Supported languages: " + p.languages.format(", ")) }
                         markup.heading4 { markup.text(value="Options") }
-                        ui.table(columns=["Name", "Type", "Description"]) {
-                            for var r = optionRows(p.options) {
-                                ui.tableRow(cells=r)
-                            }
-                        }
+                        cells(columns=["Name", "Type", "Description"], rows=optionRows(p.options))
                     }
                 }
             }
@@ -444,21 +424,13 @@ component site() ui.surface {
                     md.document(source="A language decides what code to emit. The matrix below shows which optional capabilities each language implements; each section documents its options, which a program sets as props on its artifact and host, or `--opt key=value` sets from the command line.")
 
                     markup.heading2 { markup.text(value="Capabilities") }
-                    ui.table(columns=targets.languageMatrix.columns) {
-                        for var r = targets.languageMatrix.rows {
-                            ui.tableRow(cells=r)
-                        }
-                    }
+                    cells(columns=targets.languageMatrix.columns, rows=targets.languageMatrix.rows)
 
                     for var l = targets.languages {
                         markup.heading3 { markup.text(value=l.name) }
                         markup.paragraph { markup.text(value=l.doc) }
                         markup.heading4 { markup.text(value="Options") }
-                        ui.table(columns=["Name", "Type", "Description"]) {
-                            for var r = optionRows(l.options) {
-                                ui.tableRow(cells=r)
-                            }
-                        }
+                        cells(columns=["Name", "Type", "Description"], rows=optionRows(l.options))
                     }
                 }
             }
@@ -494,4 +466,18 @@ component site() ui.surface {
 
 html.site(stylesheet="public/style.css") {
     site
+}
+
+// A table of text: a row per list of strings, and a column per heading
+// showing the string at its index.
+component cells(columns list[string], rows list[list[string]]) ui.node {
+    ui.table(items=rows) {
+        for var title = columns {
+            ui.column(title=title) {
+                component cell(row, k) {
+                    ui.text(value=row[k])
+                }
+            }
+        }
+    }
 }

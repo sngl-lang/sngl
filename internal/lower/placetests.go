@@ -37,13 +37,15 @@ func (p *placement) recordFire(node ir.Expr, event string, handler ir.Expr) {
 	if p.fires == nil {
 		p.fires = map[string]fireAt{}
 	}
-	p.fires[id.Name+"."+programEvent(p.pkg, handler, event)] = fireAt{comp: comp, event: event}
+	for _, e := range programEvents(p.pkg, handler, event) {
+		p.fires[id.Name+"."+e] = fireAt{comp: comp, event: event}
+	}
 }
 
-// programEvent is the event the program wrote a handler for: the one an
+// programEvents are the events the program wrote a handler for: the ones an
 // override re-raised, which the inliner recorded on the handler, or the
-// event it is connected to (codegen.TriggerEventName).
-func programEvent(pkg *ir.Package, handler ir.Expr, event string) string {
+// event it is connected to (codegen.TriggerEventNames).
+func programEvents(pkg *ir.Package, handler ir.Expr, event string) []string {
 	var fn *ir.Func
 	switch h := handler.(type) {
 	case *ir.Ident:
@@ -53,10 +55,10 @@ func programEvent(pkg *ir.Package, handler ir.Expr, event string) string {
 	case *ir.Closure:
 		fn = h.Func.In(pkg)
 	}
-	if fn == nil || fn.Lowered.ComponentEvent == "" {
-		return event
+	if fn == nil || len(fn.Lowered.ComponentEvents) == 0 {
+		return []string{event}
 	}
-	return fn.Lowered.ComponentEvent
+	return fn.Lowered.ComponentEvents
 }
 
 // liftRoot makes a build rooted at a component render it as the package body
@@ -238,7 +240,13 @@ func (p *placement) fire(pkg *ir.Package, call *ir.Call, comp, id string, path [
 		p.fail("a test fires @%s of %s, which declares no #[gen.fires(%q)]", at.event, at.comp.Name, at.event)
 		return call
 	}
-	if len(fn.Params) != 1+len(call.Args) {
+	// A trailing parameter with a default may be left out: an entry's
+	// activate is a change handing the text and a submit handing none.
+	need := len(fn.Params)
+	for need > 1 && fn.Params[need-1].Default != nil {
+		need--
+	}
+	if len(fn.Params) < 1+len(call.Args) || need > 1+len(call.Args) {
 		p.fail("a test's %s.%s() hands %d values, and %s takes %d", id, call.Event, len(call.Args), fn.Name, len(fn.Params)-1)
 		return call
 	}
@@ -264,6 +272,9 @@ func (p *placement) fire(pkg *ir.Package, call *ir.Call, comp, id string, path [
 	args := []ir.Expr{node}
 	for _, a := range call.Args {
 		args = append(args, a.Value)
+	}
+	for _, prm := range fn.Params[len(args):] {
+		args = append(args, ir.CloneExprSharingDecls(prm.Default))
 	}
 	spliced, err := protocolSplice(pkg, fn, args, p.language)
 	if err != nil {

@@ -6,7 +6,7 @@
 # those, a list, a map or an option of them. A datetime is a host value with
 # no serializer.
 
-! sngl generate --platform android -o out when.sngl
+! sngl generate --platform android --language kotlin -o out when.sngl
 stderr 'when.sngl:14:23: android carries a page.s params in its route, and Slot.at is a datetime, which has no serializer: give the page params of strings, numbers, bools, enums and structs, lists, maps and options of them'
 
 -- when.sngl --

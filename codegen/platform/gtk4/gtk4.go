@@ -339,11 +339,22 @@ int main(void) {
 // the runtime (shimFile), building the program once GTK is ready.
 func generateGo(req *codegen.Request, sink codegen.Sink) error {
 	pkg := req.Pkg
-	fe := req.Lang.NewFileEmitter(sink, codegen.FileOptions{Name: "main.go", Source: req.Source, Platform: platformName, PackageName: "main"})
+	agent := codegen.OptionString(req.Options, "testMode") == "agent"
+	snapshot := codegen.OptionBool(req.Options, snapshotOption)
+	// A program generated into a package of its own is a library: its entry
+	// is Run, which a host calls from its own main once it has done what must
+	// come before the UI. A test, a snapshot and an executable build are
+	// package main whatever the output block named, as on the other Go
+	// targets (golang.PackageName).
+	pkgName := "main"
+	if name := codegen.OptionString(req.Options, "package"); name != "" && !agent && !snapshot && !codegen.OptionBool(req.Options, "executable") {
+		pkgName = name
+	}
+	library := pkgName != "main"
+	fe := req.Lang.NewFileEmitter(sink, codegen.FileOptions{Name: "main.go", Source: req.Source, Platform: platformName, PackageName: pkgName})
 	if err := golang.WriteProgram(fe, pkg, platformName); err != nil {
 		return fmt.Errorf("%s: %w", platformName, err)
 	}
-	agent := codegen.OptionString(req.Options, "testMode") == "agent"
 	// A main opens the place sngl:store/settings keeps values in; a test never
 	// does. sngl:store/secret needs no open -- it calls the keyring directly.
 	open := golang.OpenSettings(pkg, golang.SettingsFile(codegen.OptionString(req.Options, "name")))
@@ -351,14 +362,22 @@ func generateGo(req *codegen.Request, sink codegen.Sink) error {
 		fe.RequireImport(golang.SettingsImportPath)
 	}
 	opened := func(main string) string {
-		return strings.Replace(main, "\truntime.LockOSThread()\n", "\truntime.LockOSThread()\n"+open, 1)
+		main = strings.Replace(main, "\truntime.LockOSThread()\n", "\truntime.LockOSThread()\n"+open, 1)
+		if library {
+			main = libraryEntry(main)
+		}
+		return main
 	}
 	if agent {
 		if err := golang.WriteTests(fe, pkg, "snglEntryReset()"); err != nil {
 			return fmt.Errorf("%s: %w", platformName, err)
 		}
 	}
-	fe.RequireImport("os")
+	// A library's entry returns its status, so only one with `@run`, which
+	// reads the command line, names os.
+	if !library || golang.RunsHandler(pkg) {
+		fe.RequireImport("os")
+	}
 	fe.RequireImport("runtime")
 	if agent {
 		for _, p := range []string{"bytes", "encoding/binary", "errors", "fmt", "image", "image/png", "duckfam.us/sngl/pkg/go/testagent"} {
@@ -367,7 +386,7 @@ func generateGo(req *codegen.Request, sink codegen.Sink) error {
 		io.WriteString(fe, goAgentMain)
 	} else {
 		switch {
-		case codegen.OptionBool(req.Options, snapshotOption):
+		case snapshot:
 			// Built for `sngl snapshot`, as C's is.
 			fe.RequireImport("strconv")
 			io.WriteString(fe, "\nfunc main() {\n\truntime.LockOSThread()\n\tif len(os.Args) < 4 {\n\t\tos.Exit(2)\n\t}\n\tw, _ := strconv.Atoi(os.Args[2])\n\th, _ := strconv.Atoi(os.Args[3])\n\tsnglEntryInit()\n\tsnglInit()\n\tsnglBuild()\n\tos.Exit(snglEntryCaptureFile(os.Args[1], w, h))\n}\n")
@@ -385,15 +404,26 @@ func generateGo(req *codegen.Request, sink codegen.Sink) error {
 	if err := fe.Close(); err != nil {
 		return err
 	}
-	if err := writeFile(sink, shimFile, []byte(shim(pkg.CCalls == ir.CCallsDirect))); err != nil {
+	if err := writeFile(sink, shimFile, []byte(shim(pkg.CCalls == ir.CCallsDirect, pkgName))); err != nil {
 		return err
 	}
 	if golang.PackageUsesI18n(pkg) {
-		if err := golang.EmitI18nManifestEmbed(sink, "main", req.ProjectFS, ""); err != nil {
+		if err := golang.EmitI18nManifestEmbed(sink, pkgName, req.ProjectFS, ""); err != nil {
 			return fmt.Errorf("%s: i18n manifest embed: %w", platformName, err)
 		}
 	}
 	return carryGo(sink, req.FileAssets)
+}
+
+// libraryEntry is a program's main written as the entry a host calls: Run,
+// which runs the application on the calling thread and returns its exit
+// status where main would have exited with it.
+func libraryEntry(main string) string {
+	main = strings.Replace(main, "\nfunc main() {\n", "\n// Run runs the application and returns its exit status once its last window\n// has closed. It holds the calling thread, which must be the one every later\n// GTK call is made on.\nfunc Run() int {\n", 1)
+	if strings.Contains(main, "\tos.Exit(status)\n}\n") {
+		return strings.Replace(main, "\tos.Exit(status)\n}\n", "\treturn status\n}\n", 1)
+	}
+	return strings.TrimSuffix(main, "}\n") + "\treturn 0\n}\n"
 }
 
 // goRunMain is a Go program's entry where the platform node wrote `@run`,

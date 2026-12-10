@@ -1,12 +1,16 @@
 # No file specified.
 ! sngl run
 
-# The none platform has nothing to run.
+# --language without --platform is an error.
+! sngl run --language=js app.sngl
+
+# --platform without --language defaults to first supported language.
+# (run executes, so just verify it doesn't error on flag parsing)
+# This would actually try to run, so we test with a non-runner platform instead.
 ! sngl run --platform=none app.sngl
 
-# --interpret runs what a platform builds, so it names one, and no root.
-! sngl run --interpret app.sngl
-stderr '--interpret runs what --platform builds'
+# Platform "none" does not support direct execution.
+! sngl run --language=js --platform=none app.sngl
 
 -- app.sngl --
 import . "sngl:ui"

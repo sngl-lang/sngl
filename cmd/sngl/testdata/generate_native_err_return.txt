@@ -9,7 +9,7 @@
 # (a 2-value RHS against a 1-value LHS) and refused to compile. After the fix,
 # the call wraps in an IIFE that captures + discards the error.
 
-sngl generate --platform=fyne --opt=main=true --out=out app.sngl
+sngl generate --platform=fyne --language=go --opt=main=true --out=out app.sngl
 exists out/model.go
 
 # The native call is wrapped — original raw form must not appear in an

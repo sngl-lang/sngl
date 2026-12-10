@@ -43,14 +43,15 @@ ui.app {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -67,6 +68,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.Dp
@@ -287,22 +289,13 @@ enum class SnglListStyle(private val sngl: String) {
     override fun toString(): String = sngl
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen() {
-    val rows = remember { mutableStateListOf("a", "b") }
-    val picks = remember { mutableStateListOf("", "") }
-    var shown by remember { mutableStateOf(true) }
-    var one by remember { mutableStateOf("") }
-    var open__inst0 by remember { mutableStateOf(false) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-
-
-    fun __after_sngl_platform_android_choose__inst0() {
-        return
-    }
-
-
+class MainScreenState {
+    val rows = mutableStateListOf("a", "b")
+    val picks = mutableStateListOf("", "")
+    var shown by mutableStateOf(true)
+    var one by mutableStateOf("")
+    var open__inst0 by mutableStateOf(false)
+    var visible__inst0 by mutableStateOf(true)
     fun choose__inst0(label: String) {
         open__inst0 = false
         var at = choiceLabeled__string(listOf(Choice__record__string(label = "x", value = "x")), label)
@@ -312,57 +305,93 @@ fun MainScreen() {
         	}
         }
         if (((at >= 0) && (listOf(Choice__record__string(label = "x", value = "x"))[at].value != one))) {
-        	one = listOf(Choice__record__string(label = "x", value = "x"))[at].value
+        	var __held_value = listOf(Choice__record__string(label = "x", value = "x"))[at].value
+        	one = __held_value
         }
         __after_sngl_platform_android_choose__inst0()
     }
+    fun __after_sngl_platform_android_choose__inst0() {
+        return
+    }
+}
 
-    if (visible__inst0) {
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
         Column(modifier = Modifier.snglFlexible(false).safeDrawingPadding()) {
             Box(modifier = Modifier.snglChooses({ v: String ->
-    choose__inst0(v)
+    state.choose__inst0(v)
 })) {
-                OutlinedTextField(value = choiceLabel__string(listOf(Choice__record__string(label = "x", value = "x")), one), readOnly = true, enabled = true, singleLine = true, modifier = Modifier, onValueChange = {}, trailingIcon = {
+                OutlinedTextField(value = choiceLabel__string(listOf(Choice__record__string(label = "x", value = "x")), state.one), readOnly = true, enabled = true, singleLine = true, modifier = Modifier, onValueChange = {}, trailingIcon = {
                     Text(text = "▾", modifier = Modifier)
                 })
                 Box(modifier = Modifier.matchParentSize().clickable(enabled = true, onClick = {  ->
-    open__inst0 = true
+    state.open__inst0 = true
 })) {
                 }
-                DropdownMenu(expanded = open__inst0, onDismissRequest = {
-                    open__inst0 = false
+                DropdownMenu(expanded = state.open__inst0, onDismissRequest = {
+                    state.open__inst0 = false
                 }) {
                     for (opt in listOf(Choice__record__string(label = "x", value = "x"))) {
                         DropdownMenuItem(onClick = {
-                            choose__inst0(opt.label)
+                            state.choose__inst0(opt.label)
                         }, text = {
                             Text(text = opt.label, modifier = Modifier)
                         })
                     }
                 }
             }
-            for ((i, r) in __identified0(rows).withIndex()) {
+            for ((i, r) in __identified0(state.rows).withIndex()) {
                 key(r.id) {
                     __select_state0(placeholder = r.elem, options = listOf(Choice__record__string(label = "x", value = "x"), Choice__record__string(label = "y", value = "y")), __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, onChange = { v ->
-                        picks[i] = v
+                        state.picks[i] = v
                     })
                 }
             }
-            if (shown) {
-                Select__string(value = one, options = listOf(Choice__record__string(label = "z", value = "z")), __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, onValue = { __value ->
-                    one = __value
+            if (state.shown) {
+                Select__string(value = state.one, options = listOf(Choice__record__string(label = "z", value = "z")), __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, onValue = { __value ->
+                    state.one = __value
                 })
             }
             Button(onClick = {
-                shown = !shown
-            }, modifier = Modifier, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                state.shown = !state.shown
+            }, modifier = Modifier, enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "t", modifier = Modifier)
             }
         }
@@ -429,8 +458,10 @@ fun __select_state0(__start_value: String = "", placeholder: String, options: Li
         	}
         }
         if (((at >= 0) && (options[at].value != value))) {
-        	value = options[at].value
-        	onChange?.invoke(options[at].value)
+        	var __held_value = options[at].value
+        	value = __held_value
+        	var __held_change0 = options[at].value
+        	onChange?.invoke(__held_change0)
         }
     }
 
@@ -463,12 +494,12 @@ fun __select_state0(__start_value: String = "", placeholder: String, options: Li
 }
 
 fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
-    var __seen = mapOf<String, Int>()
+    var __seen = mutableMapOf<String, Int>()
     var __out = mutableListOf<__anon_id_elem_c6a818>()
     for (__x in __xs) {
     	var __id = __x.replace("#", "##")
     	var __n = __seen.getOrDefault(__id, 0)
-    	__seen = __seen + (__id to (__n + 1))
+    	__seen[__id] = (__n + 1)
     	if ((__n > 0)) {
     		__id = ((__id + "#") + __n.toString())
     	}
@@ -682,6 +713,11 @@ private class FlexibleNode(var horizontal: Boolean) : Modifier.Node(), LayoutMod
             }
             if ((flexed > 0 && !horizontal || across > 0 && horizontal) && !out.hasBoundedHeight) {
                 out = out.copy(maxHeight = maxOf(out.minHeight, measurable.maxIntrinsicHeight(out.maxWidth)))
+            } else if (flexed > 0 && horizontal && out.hasBoundedHeight && out.minHeight < out.maxHeight) {
+                // A stretched share fills the row's height, and a row is as
+                // tall as its content unless it is given a height: bounded
+                // only by what its column has left, it took all of it.
+                out = out.copy(maxHeight = maxOf(out.minHeight, minOf(out.maxHeight, measurable.maxIntrinsicHeight(out.maxWidth))))
             }
         } catch (_: IllegalStateException) {
             return c
@@ -725,4 +761,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:9a91c4ccfd2205f5e38d59ea26c3ffb8
+pass sha256:9b5e52bbe2489e2690e0e5ee30bb7b83

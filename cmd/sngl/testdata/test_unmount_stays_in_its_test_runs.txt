@@ -48,7 +48,7 @@ func testTheSecondSeesNoUnmountOfTheFirst(t test.Test, c app) {
     t.assert(log.format(",") == "+a")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:12823b8a53200ddb9a626324a927c0d1
+sha256:25cc11c8a080cd32e279b63b015cc9e6
 {
   "results": [
     {
@@ -90,7 +90,7 @@ sha256:ee2d786234df027dac3c0cffb0a58d23
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:8b6bf9ae13e1111fe0cd3d5084e50a23
+sha256:56580f9fbc090c0b26e02db88a849223
 {
   "results": [
     {

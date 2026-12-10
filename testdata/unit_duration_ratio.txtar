@@ -540,14 +540,14 @@ func main() {
 
 package test.sngl.app
 
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.derivedStateOf
+import android.content.Context
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.Text
@@ -562,25 +562,55 @@ fun _snglFloatStr(v: Double): String =
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
+class MainScreenState {
+    var span__inst0 by mutableStateOf(1500L)
+    var period__inst0 by mutableStateOf(250L)
+    var visible__inst0 by mutableStateOf(true)
+    val ratio__inst0: Double get() = (span__inst0.toDouble() / period__inst0.toDouble())
+    val fraction__inst0: Double get() = (period__inst0.toDouble() / span__inst0.toDouble())
+    val half__inst0: Long get() = (span__inst0 / 2)
+}
+
+object SnglProcess {
+    lateinit var context: Context
+    lateinit var state: MainScreenState
+
+    fun start(context: Context) {
+        if (::state.isInitialized) return
+        this.context = context.applicationContext
+        state = MainScreenState()
+    }
+
+    fun started(context: Context): MainScreenState {
+        start(context)
+        return state
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
-    var span__inst0 by remember { mutableStateOf(1500L) }
-    var period__inst0 by remember { mutableStateOf(250L) }
-    var visible__inst0 by remember { mutableStateOf(true) }
-    val ratio__inst0 by remember { derivedStateOf { (span__inst0.toDouble() / period__inst0.toDouble()) } }
-    val fraction__inst0 by remember { derivedStateOf { (period__inst0.toDouble() / span__inst0.toDouble()) } }
-    val half__inst0 by remember { derivedStateOf { (span__inst0 / 2) } }
-
-    if (visible__inst0) {
+fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    LaunchedEffect(Unit) {
+        if (!(state.visible__inst0)) {
+            state.visible__inst0 = true
+        }
+    }
+    val __closing = LocalContext.current as? Activity
+    LaunchedEffect(state.visible__inst0) {
+        if (!(state.visible__inst0)) {
+            __closing?.finish()
+        }
+    }
+    if (state.visible__inst0) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
-            visible__inst0 = false
-            if (!(visible__inst0)) {
-                __activity?.finish()
+            if (__activity?.isTaskRoot != false) {
+                __activity?.moveTaskToBack(true)
+            } else {
+                __activity.finish()
             }
         }
-        Text(text = ((((_snglFloatStr(ratio__inst0) + "/") + _snglFloatStr(fraction__inst0)) + "/") + ((half__inst0).toString() + "ms")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = ((((_snglFloatStr(state.ratio__inst0) + "/") + _snglFloatStr(state.fraction__inst0)) + "/") + ((state.half__inst0).toString() + "ms")), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
     }
 }
 -- out/none/html/index.html --
@@ -626,6 +656,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:3154f9640f7799e990c83fbeb6952294
 -- run/kotlin/android --
-pass sha256:25c9b9ae90cada192f091091e4c7a466
+pass sha256:a2be963225759590c5b79af51a5c439c
 -- run/none/html --
 pass sha256:0ecf9a92f03f9d11fcb87bb9fcd70b32

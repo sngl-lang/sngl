@@ -573,7 +573,8 @@ type checker struct {
 	// of the one being checked -- a match's subject, bound once -- and nil
 	// where there is no such place (preludeFor, noPrelude).
 	prelude *[]ir.Stmt
-	// matchSeq numbers the locals a match binds its subject to.
+	// matchSeq numbers the locals a match binds its subject to, within the
+	// outermost imperative body being checked (enterFuncBody).
 	matchSeq int
 	// matchSubjects are the match subjects read once per arm, judged once
 	// purity is known (reportImpureMatchSubjects).
@@ -751,6 +752,11 @@ type checker struct {
 	// dataPopulation is non-zero while a data slot's population is checked,
 	// where inserting another data slot forwards it rather than rendering.
 	dataPopulation int
+	// dataMember is the type of the records the data slot whose population
+	// is being checked takes, `column[move]` in a `table[move]`: a member
+	// written there binds the family's parameters as the slot does, where
+	// nothing of its own would -- a column's cell is handed the table's row.
+	dataMember *ir.Type
 
 	// durationUnit is the #[builtin("duration")] unit. Held so the type can be
 	// registered for phases that have no scope — see ir.DurationType.
@@ -2029,6 +2035,12 @@ func (c *checker) checkSchemePackage(docs []*ast.Document, subFS fs.FS, scheme, 
 		cfg.generatedBy = scheme + ":" + uri
 		cfg.byLibrary = byLibrary
 		cfg.noTargets = byLibrary
+		// A generated package has no directory, but what it declares may name
+		// a file of the importer's -- the kotlin: scheme's #[kt.source] --
+		// which is read where the importer's own would be.
+		if subFS == nil {
+			cfg.FS, cfg.PkgPath = c.cfg.FS, c.cfg.PkgPath
+		}
 	}
 	pkg, diags := CheckPackage(docs, cfg)
 	c.diags = append(c.diags, diags...)
@@ -4169,6 +4181,7 @@ func (c *checker) finishDeclarations(pkg *ir.Package) {
 // inside: the lambda's body runs later, or not at all, and by then the loop it
 // was written in may be over.
 func (c *checker) enterFuncBody() func() {
+	restoreSeq := c.scopeMatchSeq()
 	c.funcDepth++
 	savedLoops := c.loopDepth
 	c.loopDepth = 0
@@ -4178,6 +4191,7 @@ func (c *checker) enterFuncBody() func() {
 	restorePrelude := c.noPrelude()
 	return func() {
 		c.funcDepth--
+		restoreSeq()
 		c.loopDepth = savedLoops
 		restoreNarrow()
 		restorePrelude()

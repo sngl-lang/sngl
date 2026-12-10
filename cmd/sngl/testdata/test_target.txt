@@ -44,7 +44,7 @@ func testAdd(t test.Test, c Counter) {
     t.assert(c.count == 1)
 }
 -- testrun/gtk4/c/app.sngl/Counter/1 --
-sha256:1102e35dbed8e3e8f047b46e20f680f8
+sha256:a375eec54319ac5293822ffe0aebaefb
 {
   "results": [
     {
@@ -54,7 +54,7 @@ sha256:1102e35dbed8e3e8f047b46e20f680f8
   ]
 }
 -- testrun/gtk4/go/app.sngl/Counter/1 --
-sha256:8fa699d589f4dfab28e12bec31d2e187
+sha256:54348ff229ddd7c1a4847504cedd568a
 {
   "results": [
     {

@@ -61,7 +61,7 @@ func testTypingRunsTheUpdate(t test.Test, c app) {
     t.assert(c.renames == 1)
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:0ff5e8ba70883705734b788f701f598d
+sha256:77f915d3b81f6ab73fa4b3d66009c2e0
 {
   "results": [
     {
@@ -103,7 +103,7 @@ sha256:cb1cc7a28f37e296ba93a01b837c5f03
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:4434b429c128e83e2f1c973d4423d68c
+sha256:ea13e8c902704d6833d73851bcbc544f
 {
   "results": [
     {

@@ -35,7 +35,7 @@ func testShowsBoundDate(t Test, c main) {
 }
 
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:8a53b4f1b657e3e24a05ad392cafb950
+sha256:733d34fb6670ad4b7f4413f30ef2ee54
 {
   "results": [
     {

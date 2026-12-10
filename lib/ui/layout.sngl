@@ -1,3 +1,5 @@
+import lists "sngl:internal/lists"
+
 // Vertical box layout container. Children are stacked top to bottom and
 // laid out along the cross axis via `style.alignItems`. A box does not
 // scroll: put it in a `scroll` for that. Set `refreshing` alongside
@@ -124,6 +126,106 @@ component _example_scroll node {
             text(value="Line 6")
             text(value="Line 7")
             text(value="Line 8")
+        }
+    }
+}
+
+// The builtin `list` type, which the component below shadows in this package.
+struct _list[T any] = lists.List[T]
+
+// A vertical list: a row per item, drawn by `row`, which is handed the item
+// and its index. `header` is drawn before the rows and `footer` after them,
+// scrolling with them, and `empty` in the rows' place where there are no
+// items. The list is its own vertical scroll, so it wants a height: a share
+// of its parent's (`style.flex`) or one of its own. `style.gap` is between
+// the rows, and `style.padding` around them, inside what scrolls.
+//
+// A row is told from the others by its item's identity, as a `for`'s copy is:
+// the item's `key()` where its type declares one, the item itself where it is
+// a scalar or an enum carrying no payload, and otherwise its position. So an
+// item coming or going before the rows showing leaves them their state and the
+// user their place. A type another package declares -- a `go:` import's
+// struct -- is given one where the program wants it:
+// `const func core.Entry.key(this core.Entry) => this.id`.
+//
+// **A row's instance lives only while the list mounts it.** Its `var`s, its
+// requests, its effects and its timers begin when it is mounted and end when
+// it is not, and each target decides when that is: android mounts a row as it
+// comes near the viewport and unmounts it as it leaves, and the others mount
+// every row. So a row may hold a request for what it shows -- a long list
+// then asks only for what is on screen -- and no program may depend on a row
+// that is off screen existing, nor on its state outliving a scroll away and
+// back. What must outlive it is the program's state, keyed by the item.
+//
+// What a row's handlers read of the row is the item it was handed, not a
+// place in `items`: the list may have changed by the time one runs.
+//
+// `@reachEnd` fires as a `scroll`'s does, when the end of the rows comes
+// within half a viewport of being shown, and a handler that adds items is how
+// a list loads its next page.
+component list[T any](
+    style  Style = Style{},
+    items  _list[T],               // a row for each
+    @reachEnd(),                   // the end of the rows came into view
+    header component node,         // before the rows, scrolling with them
+    footer component node,         // after the rows
+    empty  option[component node], // in the rows' place where there are none
+    // One row: the item, and its index among the items.
+    row    _list[component(item T, index int) node],
+) node {
+    scroll(style=_listScrollStyle(style), @reachEnd { reachEnd() }) {
+        vbox(style=_listContentStyle(style)) {
+            header
+            for var i, item = items {
+                row(item, i)
+            } else {
+                empty
+            }
+            footer
+        }
+    }
+}
+
+// A style's padding and gap alone, which are a list's content's, and the
+// style without them, which is the scroll's.
+const func _listContentStyle(s Style) Style {
+    return Style{
+        padding = s.padding,
+        paddingX = s.paddingX,
+        paddingY = s.paddingY,
+        paddingTop = s.paddingTop,
+        paddingRight = s.paddingRight,
+        paddingBottom = s.paddingBottom,
+        paddingLeft = s.paddingLeft,
+        gap = s.gap,
+    }
+}
+
+const func _listScrollStyle(s Style) Style {
+    var out = s
+    out.padding = null
+    out.paddingX = null
+    out.paddingY = null
+    out.paddingTop = null
+    out.paddingRight = null
+    out.paddingBottom = null
+    out.paddingLeft = null
+    out.gap = null
+    return out
+}
+
+component _example_list node {
+    vbox(style={height=160px, padding=16px}) {
+        list(items=["Ada", "Grace", "Hedy", "Katherine", "Margaret"], style={flex=1.0, gap=4px}) {
+            component header {
+                text(value="Pioneers", style={fontWeight=bold})
+            }
+            component row(name, i) {
+                text(value="{i + 1}. {name}")
+            }
+            component empty {
+                text(value="Nobody yet")
+            }
         }
     }
 }

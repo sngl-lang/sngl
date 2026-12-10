@@ -27,6 +27,10 @@ component _example_link node {
 // How a tab strip marks the selected tab.
 enum TabsVariant { underline, pills }
 
+// Where a tab strip sits: above its panels, or below them, as an app's main
+// navigation does on a phone.
+enum TabsPlacement { top, bottom }
+
 // One tab of a `tabs`: data, since it names itself as its family, so the tabs
 // read their tabs as a list rather than rendering them. What it is written
 // with is its panel, mounted with the tabs and shown while it is the selected
@@ -48,16 +52,19 @@ component tab(
 // preferred. `selected` is the 0-based index of the selected tab and is
 // two-way bound; `@change` fires with the index the user chose, by pressing a
 // tab or, where the platform swipes between panels, by swiping. `variant`
-// styles the tab strip, where a target draws one of its own.
+// styles the tab strip, where a target draws one of its own, and `placement`
+// puts it above or below the panels where a target can move it (android,
+// html); bubbletea, gtk4, fyne and win32 keep theirs on top.
 component tabs(
     :selected int,
     variant   TabsVariant = TabsVariant.underline,
+    placement TabsPlacement = TabsPlacement.top,
     style     Style = Style{},
     @change(index int),
     // The tabs, in the order the strip shows them.
     items     ...component tab,
 ) node {
-    vbox(style={...style}) {
+    vbox(style={...style, flexDirection=placement == TabsPlacement.bottom ? FlexDirection.columnReverse : FlexDirection.column}) {
         hbox(style={gap=4px}) {
             for var k, t = items {
                 button(
@@ -74,6 +81,33 @@ component tabs(
         for var k, t = items {
             vbox(style={display=k == selected ? Display.flex : Display.none}) {
                 t.content
+            }
+        }
+    }
+}
+
+// Pages side by side, one shown at a time: a page per item, as a `list` has a
+// row per item. `selected` is the index of the page shown; where the platform
+// swipes between pages (android) a swipe that settles on another fires
+// `@change` with its index, and the pager shows that page only once the
+// program moves `selected` to it. Elsewhere it shows the selected page alone
+// and the program moves it by other means.
+//
+// A page is mounted while it is shown and, on a platform that swipes, while
+// a swipe reveals it, so what a page holds starts again as it comes back. What
+// must outlive a swipe is the program's state, keyed by the item.
+component pager[T any](
+    selected int,
+    style    Style = Style{},
+    items    _list[T], // a page for each
+    @change(index int),
+    // One page: the item, and its index among the items.
+    page     _list[component(item T, index int) node],
+) node {
+    vbox(style=style) {
+        for var i, item = items {
+            if i == selected {
+                page(item, i)
             }
         }
     }
@@ -106,10 +140,91 @@ component menuItem(
     label    string,       // what the entry shows
     disabled bool = false, // shown, but cannot be picked
     checked  bool = false, // shown chosen
+    group    bool = false, // a section of its menu rather than an entry: what `menuGroup` writes
     @select(),             // the user picked this entry
     // The entries of this one's submenu, in order.
     children ...component menuItem,
 ) menuItem
+
+// A section of the menu it is written in: its entries drawn together and set
+// apart from the entries around it. Each target draws the sections of a menu
+// as its own menus do -- a divider between them on android, win32 and fyne, a
+// section of gtk4's menu and html's, which show `label` as its heading. A
+// group in a group is part of it.
+component menuGroup(label string = "", entries ...component menuItem) menuItem {
+    menuItem(label=label, group=true) {
+        entries
+    }
+}
+
+// One section of a menu as a target draws it: a group's entries, or a run of
+// entries outside any group, and the group's label.
+struct menuSection {
+    label   string = ""
+    entries _list[menuItem]
+}
+
+// The sections items draws as: a group each, a run of entries between
+// groups each, and none empty. A target draws a divider between two sections,
+// so none comes first, last, or beside another, whatever a population's `if`s
+// left out.
+const func menuSections(items _list[menuItem]) _list[menuSection] {
+    var out _list[menuSection] = []
+    var run _list[menuItem] = []
+    for var it = items {
+        if it.group {
+            if run.length() > 0 {
+                out = [...out, menuSection{entries=run}]
+                run = []
+            }
+            var entries = menuEntries(it.children)
+            if entries.length() > 0 {
+                out = [...out, menuSection{label=it.label, entries=entries}]
+            }
+        } else {
+            run = [...run, it]
+        }
+    }
+    if run.length() > 0 {
+        out = [...out, menuSection{entries=run}]
+    }
+    return out
+}
+
+// Whether a divider goes before items[k] where a target draws the entries
+// one by one: k starts a section that something drawn comes before, and a
+// group is on one side of it. A group with no entries draws nothing, and
+// takes no divider.
+const func menuDividerBefore(items _list[menuItem], k int) bool {
+    if !_drawsEntries(items[k]) {
+        return false
+    }
+    var last = -1
+    for var i, it = items {
+        if i < k && _drawsEntries(it) {
+            last = i
+        }
+    }
+    return last >= 0 && (items[k].group || items[last].group)
+}
+
+const func _drawsEntries(it menuItem) bool {
+    return !it.group || menuEntries(it.children).length() > 0
+}
+
+// items with each group's entries in its place, for a target that draws no
+// sections.
+const func menuEntries(items _list[menuItem]) _list[menuItem] {
+    var out _list[menuItem] = []
+    for var it = items {
+        if it.group {
+            out = [...out, ...menuEntries(it.children)]
+        } else {
+            out = [...out, it]
+        }
+    }
+    return out
+}
 
 // Context or dropdown menu. Its entries are written as its children, each a
 // `menuItem` carrying its own `@select`. `open` is its visibility. `@close`
@@ -131,6 +246,9 @@ component _example_menu node {
             menuItem(label="Cut", @select { picked = "Cut" })
             menuItem(label="Copy", @select { picked = "Copy" })
             menuItem(label="Paste", disabled=true)
+            menuGroup {
+                menuItem(label="Select all", @select { picked = "Select all" })
+            }
         }
     }
 }

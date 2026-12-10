@@ -92,21 +92,17 @@ func parenthesized(args string) string {
 }
 
 // renderScreen draws the window's content while it is visible, and answers
-// the system back at the root as the window's close: `onBack` runs -- the
-// override reports `visible = false` before the window's own `@closed` -- and
-// the activity finishes when the window is off screen after it. A hidden
-// window is not drawn, so its BackHandler is gone and the back finishes the
-// activity as it would with nothing to close. A window with a `@key` handler
-// hears, while it is drawn, each key before anything in it does (keys.kt's
-// SnglWindowKeys), an Escape it leaves going to the system's back while it
-// can go back.
+// the system back at the root by sending the app to the background, as
+// Android 12 and later do for a launcher activity: the window stays open and
+// its `@closed` does not run, since the application -- the process -- goes on,
+// and reopening the app shows what was there. The program closes the window;
+// a hidden one is not drawn, so its BackHandler is gone and the back finishes
+// the activity as it would with nothing to show. A window with a `@key`
+// handler hears, while it is drawn, each key before anything in it does
+// (keys.kt's SnglWindowKeys), an Escape it leaves going to the system's back
+// while it can go back or its search field is open, which the back closes
+// first.
 func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
-	var body []string
-	if lam, ok := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "onBack").(*ir.Lambda); ok && lam.Func != nil {
-		for _, stmt := range lam.Func.Block {
-			body = append(body, cc.kc.EvalStmt(stmt)...)
-		}
-	}
 	gated := false
 	if v := cc.screen.Visible(cc.kc.Ctx.Pkg); v != nil {
 		cc.line("if (%s) {", cc.kc.EvalExpr(v))
@@ -115,22 +111,24 @@ func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 	}
 	cc.line("val __activity = %s.current as? %s", cc.kc.Name(ktLocalContext), cc.kc.Name("android.app.Activity"))
 	cc.line("%s {", cc.kc.Name("androidx.activity.compose.BackHandler"))
-	for _, l := range body {
-		cc.line("    %s", l)
-	}
-	if shown := cc.screen.Shown(cc.kc.Ctx.Pkg, cc.kc.EvalExpr); shown != "" {
-		cc.line("    if (!(%s)) {", shown)
-		cc.line("        __activity?.finish()")
-		cc.line("    }")
-	} else {
-		cc.line("    __activity?.finish()")
-	}
+	// Only the task's root: an activity another app's task launched hands the
+	// back to that task, as finishing it does.
+	cc.line("    if (__activity?.isTaskRoot != false) {")
+	cc.line("        __activity?.moveTaskToBack(true)")
+	cc.line("    } else {")
+	cc.line("        __activity.finish()")
+	cc.line("    }")
 	cc.line("}")
 	if screenHearsKeys(cc.kc.Ctx.Pkg, n) {
 		lam := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "onKey").(*ir.Lambda)
 		escapes := "false"
 		if c := screenCanGoBack(cc.kc.Ctx.Pkg, n); c != nil {
 			escapes = cc.kc.EvalExpr(c)
+		}
+		// An open search field is closed by the back an Escape is.
+		if sn, _ := screenSearchNode(cc.kc.Ctx.Pkg, n); sn != nil && codegen.NodeProp(cc.kc.Ctx.Pkg, sn, "searching") != nil {
+			s := codegen.NodeProp(cc.kc.Ctx.Pkg, sn, "searching")
+			escapes = "(" + escapes + ") || (" + cc.kc.EvalExpr(s) + ")"
 		}
 		cc.line("SnglWindowKeys(passEscape = %s, press = %s, %s)", escapes, screenKeyPress(cc.ctx.Pkg, lam), cc.lambdaArg("onKey", lam, 2))
 	}
@@ -160,11 +158,15 @@ func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 	if id := userTestTag(n); id != "" {
 		upTag = id + "__back"
 	}
+	shown, search := "", ""
+	if screenSearchable(cc.kc.Ctx.Pkg, n) {
+		shown, search = cc.screenSearch(n)
+	}
 	cc.line("SnglAppBar(title = %s, canGoBack = %s, upTag = %q, onUp = {", title, can, upTag)
 	for _, l := range up {
 		cc.line("    %s", l)
 	}
-	cc.line("}, icon = %s, actions = {", cc.screenIcon(n))
+	cc.line("}, %sicon = %s, actions = {", search, cc.screenIcon(n))
 	cc.indent++
 	if sc := n.Slots["actions"]; sc != nil {
 		outerRoot := cc.atRoot
@@ -189,10 +191,95 @@ func (cc *irComposeContext) renderScreen(n *ir.NodeInst) {
 		}
 		cc.line("}")
 	}
+	// After the way back, so an open search field is closed before the window
+	// goes back.
+	if shown != "" {
+		cc.line("%s(enabled = %s) {", cc.kc.Name("androidx.activity.compose.BackHandler"), shown)
+		cc.line("    __onSearching(false)")
+		cc.line("}")
+	}
 	if gated {
 		cc.indent--
 		cc.line("}")
 	}
+}
+
+// screenSearch answers the search arguments of a searchable Screen's
+// SnglAppBar call and the expression saying whether its field is drawn:
+// open, and searchable as the call site says now. Closing it is the bar's
+// and a BackHandler's both, so the Screen's `onSearching` is a local, written
+// here before the call, which the call is handed and the handler calls.
+func (cc *irComposeContext) screenSearch(screen *ir.NodeInst) (shown, args string) {
+	n, guard := screenSearchNode(cc.kc.Ctx.Pkg, screen)
+	searchable := "true"
+	if guard != nil {
+		searchable = cc.kc.EvalExpr(guard)
+	}
+	searching := "false"
+	if e := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "searching"); e != nil {
+		searching = cc.kc.EvalExpr(e)
+	}
+	shown = searching
+	if searchable != "true" {
+		shown = fmt.Sprintf("(%s) && (%s)", searchable, searching)
+	}
+	query := `""`
+	if e := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "query"); e != nil {
+		query = cc.kc.EvalExpr(e)
+	}
+	hint := `""`
+	if e := codegen.NodeProp(cc.kc.Ctx.Pkg, n, "hint"); e != nil {
+		hint = cc.kc.EvalExpr(e)
+	}
+	arg := func(name, as string) string {
+		lam, ok := codegen.NodeProp(cc.kc.Ctx.Pkg, n, name).(*ir.Lambda)
+		if !ok {
+			return as + " = {}"
+		}
+		return cc.lambdaArg(as, lam, 1)
+	}
+	open := arg("onSearching", "__onSearching")
+	cc.line("val %s", strings.Replace(open, "__onSearching = ", "__onSearching: (Boolean) -> Unit = ", 1))
+	args = fmt.Sprintf("searchable = %s, searching = %s, query = %s, searchHint = %s, searchTag = %q, onSearching = __onSearching, %s, %s, ", searchable, searching, query, hint, userTestTag(screen), arg("onQuery", "onQuery"), arg("onSearch", "onSearch"))
+	return shown, args
+}
+
+// screenSearchable reports whether a Screen draws a search field: its
+// `search` slot holds a SnglSearch.
+func screenSearchable(pkg *ir.Package, n *ir.NodeInst) bool {
+	sn, _ := screenSearchNode(pkg, n)
+	return sn != nil
+}
+
+// screenSearchNode is the SnglSearch in a Screen's `search` slot, which the
+// window's override writes there under `if searchable`, or nil; and that
+// `if`'s condition, nil where the optimizer folded it away. The bar is drawn
+// once, so the guard is handed to it as its `searchable` rather than
+// composed around the call.
+func screenSearchNode(pkg *ir.Package, n *ir.NodeInst) (*ir.NodeInst, ir.Expr) {
+	sc := n.Slots["search"]
+	if sc == nil {
+		return nil, nil
+	}
+	var find func(body []ir.Stmt, guard ir.Expr) (*ir.NodeInst, ir.Expr)
+	find = func(body []ir.Stmt, guard ir.Expr) (*ir.NodeInst, ir.Expr) {
+		for _, s := range body {
+			switch s := s.(type) {
+			case *ir.NodeInst:
+				if c := s.Component.In(pkg); c != nil && c.Intrinsic == "android:SnglSearch" {
+					return s, guard
+				}
+			case *ir.If:
+				if len(s.Else) == 0 && guard == nil {
+					if x, g := find(s.Body, s.Cond); x != nil {
+						return x, g
+					}
+				}
+			}
+		}
+		return nil, nil
+	}
+	return find(sc.Body, nil)
 }
 
 // screenIcon is the bar's icon: the window's favicon, drawn by the Screen's
@@ -237,7 +324,7 @@ func screenHearsKeys(pkg *ir.Package, n *ir.NodeInst) bool {
 // screenDrawsBar reports whether a Screen draws its app bar: given a way back
 // that is more than the literal `false` a window's default is, or actions.
 func screenDrawsBar(pkg *ir.Package, n *ir.NodeInst) bool {
-	if screenCanGoBack(pkg, n) != nil {
+	if screenCanGoBack(pkg, n) != nil || screenSearchable(pkg, n) {
 		return true
 	}
 	sc := n.Slots["actions"]
@@ -252,4 +339,37 @@ func screenCanGoBack(pkg *ir.Package, n *ir.NodeInst) ir.Expr {
 		return nil
 	}
 	return c
+}
+
+// closeWithWindow finishes the activity when the program closes its window,
+// as closing the last window ends the application elsewhere. The state is the
+// process's, so the window's own `visible` still says closed when the app is
+// opened again: an activity that starts over a window closed that way opens
+// it, launched ahead of the finish so the finish sees it open. Only a window
+// MainScreen draws itself, whose conditions it can read; a test's activity is
+// the test's.
+func (cc *irComposeContext) closeWithWindow() {
+	sc := cc.screen
+	if sc == nil || sc.Owner != nil {
+		return
+	}
+	shown := sc.Shown(cc.kc.Ctx.Pkg, cc.kc.EvalExpr)
+	if shown == "" {
+		return
+	}
+	launched := cc.kc.Name("androidx.compose.runtime.LaunchedEffect")
+	if v, ok := sc.Visible(cc.kc.Ctx.Pkg).(*ir.Ident); ok {
+		own := cc.kc.EvalExpr(v)
+		cc.line("%s(Unit) {", launched)
+		cc.line("    if (!(%s)) {", own)
+		cc.line("        %s = true", own)
+		cc.line("    }")
+		cc.line("}")
+	}
+	cc.line("val __closing = %s.current as? %s", cc.kc.Name(ktLocalContext), cc.kc.Name("android.app.Activity"))
+	cc.line("%s(%s) {", launched, shown)
+	cc.line("    if (!(%s)) {", shown)
+	cc.line("        __closing?.finish()")
+	cc.line("    }")
+	cc.line("}")
 }

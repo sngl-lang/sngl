@@ -105,12 +105,13 @@ func (t *Toplevel) SetVisible(v bool) {
 
 // applyMenu sets the window's main menu from the entries among its content: a
 // menu per top-level entry, holding its submenu, or the entry alone where it
-// has none.
+// has none. A main menu draws no separators, so a top-level group's entries
+// are menus in its place.
 func (t *Toplevel) applyMenu() {
-	top := entriesIn(t.Container)
-	for _, e := range top {
+	for _, e := range entriesIn(t.Container) {
 		e.adopt(t)
 	}
+	top := ungrouped(entriesIn(t.Container))
 	if t.w == nil {
 		return
 	}
@@ -131,9 +132,42 @@ func (t *Toplevel) applyMenu() {
 	t.w.SetMainMenu(fyne.NewMainMenu(menus...))
 }
 
+// ungrouped is entries with each group's entries in its place.
+func ungrouped(entries []*MenuEntry) []*MenuEntry {
+	var out []*MenuEntry
+	for _, e := range entries {
+		if e.group {
+			out = append(out, ungrouped(e.entries())...)
+		} else {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+// menuItems is an item per entry, a group's entries in its place with a
+// separator between them and the items on either side. A group with no
+// entries draws nothing, and a group in a group is part of it.
 func menuItems(entries []*MenuEntry) []*fyne.MenuItem {
 	items := make([]*fyne.MenuItem, 0, len(entries))
+	afterGroup := false
 	for _, e := range entries {
+		if e.group {
+			inner := menuItems(ungrouped(e.entries()))
+			if len(inner) == 0 {
+				continue
+			}
+			if len(items) > 0 {
+				items = append(items, fyne.NewMenuItemSeparator())
+			}
+			items = append(items, inner...)
+			afterGroup = true
+			continue
+		}
+		if afterGroup {
+			items = append(items, fyne.NewMenuItemSeparator())
+			afterGroup = false
+		}
 		it := fyne.NewMenuItem(e.label, e.Select)
 		it.Disabled = e.disabled
 		it.Checked = e.checked

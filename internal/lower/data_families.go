@@ -91,10 +91,12 @@ type dataFamilies struct {
 	rec *ir.Type
 }
 
-// recordContent is what one record was written with, and its number.
+// recordContent is what one record was written with, its number, and the
+// names its population gave what the content binds.
 type recordContent struct {
-	id   int
-	body []ir.Stmt
+	id     int
+	body   []ir.Stmt
+	params []*ir.Param
 }
 
 func (d *dataFamilies) walk(stmts []ir.Stmt) {
@@ -143,10 +145,20 @@ func (d *dataFamilies) populateContent(n *ir.NodeInst, slot *ir.SlotDecl) {
 	contents := d.contents[fam]
 	var rest []ir.Stmt
 	r := &ir.Param{Name: "__record", Type: slot.Params[0].Type}
+	// What the content binds, which each record's population named for
+	// itself: one population stands for them all, so each branch reads these.
+	params := []*ir.Param{r}
+	for i, p := range slot.Params[1:] {
+		params = append(params, &ir.Param{Name: "__arg" + strconv.Itoa(i), Type: p.Type})
+	}
 	if d.forwards[fam] && d.owner != nil {
 		for _, os := range d.owner.Slots {
 			if os.Shows == slot.Shows {
-				rest = []ir.Stmt{&ir.SlotInst{Name: os.Name, Decl: os, Args: []ir.Expr{&ir.Ident{Name: r.Name, Type: r.Type, Sym: ir.SymRef(r)}}}}
+				args := make([]ir.Expr, len(params))
+				for i, p := range params {
+					args[i] = &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}
+				}
+				rest = []ir.Stmt{&ir.SlotInst{Name: os.Name, Decl: os, Args: args}}
 			}
 		}
 	}
@@ -155,6 +167,11 @@ func (d *dataFamilies) populateContent(n *ir.NodeInst, slot *ir.SlotDecl) {
 	}
 	body := rest
 	for _, c := range slices.Backward(contents) {
+		for i, p := range c.params {
+			if i+1 < len(params) {
+				rebind(d.pkg, c.body, p, params[i+1])
+			}
+		}
 
 		cond := &ir.Binary{
 			Type:  ir.TypBool,
@@ -167,7 +184,7 @@ func (d *dataFamilies) populateContent(n *ir.NodeInst, slot *ir.SlotDecl) {
 	if n.Slots == nil {
 		n.Slots = map[string]*ir.SlotContent{}
 	}
-	n.Slots[slot.Name] = &ir.SlotContent{Params: []*ir.Param{r}, Body: body}
+	n.Slots[slot.Name] = &ir.SlotContent{Params: params, Body: body}
 }
 
 // takePopulation removes from n what its call site wrote in slot, and
@@ -248,9 +265,7 @@ func (d *dataFamilies) elems(fam *ir.Component, stmts []ir.Stmt, depth int) []ir
 					d.fail(n, "%s composes members of %s, which are read as a value: what composes them keeps no state of its own", c.Name, fam.Name)
 					return nil
 				}
-				body := substituteParams(d.pkg, deepCloneStmts(c.Stmts), pageBindings(c, n))
-				body = substituteSlots(d.pkg, body, n)
-				out = append(out, d.elems(fam, body, depth+1)...)
+				out = append(out, d.elems(fam, d.composed(c, n, depth), depth+1)...)
 			default:
 				d.fail(n, "%s is not a %s", n.Name, fam.Name)
 			}
@@ -292,6 +307,39 @@ func (d *dataFamilies) elems(fam *ir.Component, stmts []ir.Stmt, depth int) []ir
 		}
 	}
 	return out
+}
+
+// composed is the body of c, a component composing records, as n calls it.
+// A data slot c forwards was read when c's own body was, into a reference to
+// the slot's list, so it is bound to the list n's population renders; bound
+// by name with c's props, it took the slot's empty default.
+func (d *dataFamilies) composed(c *ir.Component, n *ir.NodeInst, depth int) []ir.Stmt {
+	binds := pageBindings(c, n)
+	var forwarded []*ir.SlotDecl
+	for _, slot := range c.Slots {
+		if slot.Values != nil && n.Prop(slot.Name) == nil {
+			delete(binds, slot.Values.Name)
+			forwarded = append(forwarded, slot)
+		}
+	}
+	body := substituteParams(d.pkg, deepCloneStmts(c.Stmts), binds)
+	body = substituteSlots(d.pkg, body, n)
+	for _, slot := range forwarded {
+		if !readsSym(d.pkg, body, slot.Values.Sym) {
+			continue
+		}
+		list := d.slotList(n, slot, depth+1)
+		if list == nil {
+			return nil
+		}
+		body = newExprWalker(func(e ir.Expr) ir.Expr {
+			if id, ok := e.(*ir.Ident); ok && id.Sym.In(d.pkg) == slot.Values.Sym {
+				return deepCloneExpr(list)
+			}
+			return e
+		}).stmts(body)
+	}
+	return body
 }
 
 // loop is what a `for` among members renders: a map over its iterable, and a
@@ -406,13 +454,17 @@ func (d *dataFamilies) record(fam *ir.Component, n *ir.NodeInst, depth int) ir.E
 		id := d.nextID
 		d.nextID++
 		lit.Fields = append(lit.Fields, ir.FieldInit{Name: ir.RecordID, Value: &ir.Literal{Type: ir.TypInt, Value: strconv.Itoa(id)}})
+		var names []*ir.Param
+		if sc := n.Slots[cs.Name]; sc != nil {
+			names = sc.Params
+		}
 		body := takePopulation(n, cs)
 		if v := d.readsLoopVar(body); v != "" {
 			d.fail(n, "this %s is one record mapped over the `for` around it, so what it is written with is written once and cannot read %s; pass what differs as a prop of the %s", fam.Name, v, fam.Name)
 			return nil
 		}
 		if len(body) > 0 {
-			d.contents[fam] = append(d.contents[fam], recordContent{id: id, body: body})
+			d.contents[fam] = append(d.contents[fam], recordContent{id: id, body: body, params: names})
 		}
 	}
 	return lit

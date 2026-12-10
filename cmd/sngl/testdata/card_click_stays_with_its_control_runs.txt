@@ -57,7 +57,7 @@ ui.app {
     cardWithButton
 }
 -- testrun/android/kotlin/app.sngl/cardWithButton/1 --
-sha256:4ff6cf08cad8253160969ab30e885772
+sha256:0bfeca9011d1672a0c600fed29162e83
 {
   "results": [
     {
@@ -99,7 +99,7 @@ sha256:7e423a9116ca2851d792a023b70f93fe
   ]
 }
 -- testrun/gtk4/go/app.sngl/cardWithButton/1 --
-sha256:27953016ec98476bf943a08c0526bacf
+sha256:5f80729a638aa4310d293e8969dacabb
 {
   "results": [
     {
