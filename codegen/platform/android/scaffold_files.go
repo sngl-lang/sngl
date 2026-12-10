@@ -331,6 +331,10 @@ dependencies {
 		fmt.Fprintf(w, `
     implementation("com.squareup.okhttp3:okhttp:%s")`, d.OkHttp)
 	}
+	for _, dep := range d.Dependencies {
+		fmt.Fprintf(w, `
+    implementation(%q)`, dep)
+	}
 	io.WriteString(w, `
     debugImplementation("androidx.compose.ui:ui-tooling")`)
 	if d.HasGoLib {

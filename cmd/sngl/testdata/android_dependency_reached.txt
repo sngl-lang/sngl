@@ -1,0 +1,36 @@
+# A library a declaration needs (#[android.dependency]) is one the app is built
+# with where the program reaches the declaration -- a component it renders, a
+# function it calls -- and not otherwise, each once however many name it.
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=out app.sngl
+grep 'implementation\("io.coil-kt.coil3:coil-compose:3.0.4"\)' out/app/build.gradle.kts
+grep 'implementation\("androidx.browser:browser:1.8.0"\)' out/app/build.gradle.kts
+! grep 'androidx.work' out/app/build.gradle.kts
+grep -count=1 'coil-compose' out/app/build.gradle.kts
+
+-- app.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+#[android.dependency("androidx.browser:browser:1.8.0")]
+func label() => "open"
+
+#[android.dependency("androidx.work:work-runtime:2.10.0")]
+func unused() => "never"
+
+#[android.dependency("io.coil-kt.coil3:coil-compose:3.0.4")]
+component thumb ui.node {
+    ui.text(value=label())
+}
+
+#[android.dependency("io.coil-kt.coil3:coil-compose:3.0.4")]
+component again ui.node {
+    ui.text(value="again")
+}
+
+ui.app {
+    ui.vbox {
+        thumb()
+        again()
+    }
+}

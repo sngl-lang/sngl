@@ -69,6 +69,9 @@ type Package struct {
 	// every ordinary build, where a window is the root and a component is
 	// only ever a component.
 	RootComponent string `json:",omitempty"`
+	// Reached is what the declarations the program reaches said a build
+	// needs, noted before any of them is inlined (NoteReachedMarks).
+	Reached ReachedMarks `json:",omitzero"`
 	// CCalls is how a Go build calls a C declaration: the Go language's `cgo`
 	// option. The build sets it on its copy, and lowering and the Go emitter
 	// read it there.
@@ -922,6 +925,10 @@ type DeclInfo struct {
 	// native a target's override calls, and collected by that target's build
 	// from every declaration the program reaches.
 	Permissions []string `json:",omitempty"`
+	// Dependencies are the Maven libraries, as group:artifact:version, an
+	// android app the declaration is reached in is built with: what its
+	// #[android.dependency] marks name.
+	Dependencies []string `json:",omitempty"`
 	// KtSources are the Kotlin files `#[kt.source(…)]` says the declaration
 	// is implemented by, read when it was checked: a build that reaches the
 	// declaration compiles them in, and one that does not ships none.
@@ -2334,4 +2341,19 @@ type MergeSet struct {
 // MergeSetName is the helper writing set's field.
 func MergeSetName(set MergeSet) string {
 	return "__set_" + set.Struct.Name + "_" + set.Field
+}
+
+// IsMavenCoord reports whether s is group:artifact:version, each part
+// written.
+func IsMavenCoord(s string) bool {
+	parts := strings.Split(s, ":")
+	if len(parts) != 3 {
+		return false
+	}
+	for _, p := range parts {
+		if strings.TrimSpace(p) == "" || strings.ContainsAny(p, " \t\"'()") {
+			return false
+		}
+	}
+	return true
 }

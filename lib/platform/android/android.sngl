@@ -6,6 +6,15 @@ import build "sngl:build"
 import shapes "sngl:ui/draw"
 import kt "sngl:language/kotlin"
 import gen "sngl:x/gen"
+import ir "sngl:internal/ir"
+
+// A Maven library the app is built with wherever the marked declaration is
+// reached, by its coordinate: `#[dependency("androidx.browser:browser:1.8.0")]`
+// on the native that calls into it, or the component drawn with it. The
+// library goes where what needs it goes, so a program that never reaches the
+// declaration is built without it. A gradle-free build compiles against what
+// `sngl tool android-libs` pinned the coordinates to.
+func dependency(coord string) ir.Macro
 
 // An Android app: a root of a file that is artifact and host in one, showing
 // the program's one window.

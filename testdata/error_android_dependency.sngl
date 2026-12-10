@@ -1,0 +1,26 @@
+// `#[android.dependency]` names a Maven library by its coordinate, all three
+// parts of it, on a declaration a program reaches: a function or a component.
+
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+#[android.dependency("")] // ERROR(check) "#[android.dependency(\"\")]: a coordinate is group:artifact:version"
+func none() {}
+
+#[android.dependency("androidx.browser:browser")] // ERROR(check) "#[android.dependency(\"androidx.browser:browser\")]: a coordinate is group:artifact:version"
+func unversioned() {}
+
+#[android.dependency("a:b:c:d")] // ERROR(check) "#[android.dependency(\"a:b:c:d\")]: a coordinate is group:artifact:version"
+func four() {}
+
+#[android.dependency("a::1")] // ERROR(check) "#[android.dependency(\"a::1\")]: a coordinate is group:artifact:version"
+func hollow() {}
+
+#[android.dependency("a:b:1")] // ERROR(check) "#[android.dependency] cannot mark a struct; only a function or a component is reached"
+struct S {
+    a int
+}
+
+ui.app {
+    ui.text(value="x")
+}

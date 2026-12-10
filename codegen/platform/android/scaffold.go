@@ -27,6 +27,9 @@ type scaffoldData struct {
 	// Permissions are what the manifest asks for: what the program reaches
 	// asks (permissions), and INTERNET for the on-device test agent.
 	Permissions []string
+	// Dependencies are the libraries the Gradle build file names beside the
+	// toolchain's, as group:artifact:version.
+	Dependencies []string
 	// TestMode is true when generating the project for the test
 	// runner. Adds Robolectric + Compose UI test deps and the
 	// testOptions block to app/build.gradle.kts.
@@ -108,9 +111,11 @@ func newScaffoldData(cfg Config) scaffoldData {
 // perms are the permissions the manifest asks for.
 // bootstrap causes MainActivity to call TestAgentBootstrap.start(this);
 // set under testMode=agent && testRunner=device.
-func scaffoldFiles(cfg Config, perms []string, bootstrap bool, testAgentInclude string, testMode bool) []*codegen.OutputFile {
+func scaffoldFiles(cfg Config, facts reached, bootstrap bool, testAgentInclude string, testMode bool) []*codegen.OutputFile {
+	perms := facts.Permissions
 	data := newScaffoldData(cfg)
 	data.Permissions = perms
+	data.Dependencies = facts.Dependencies
 	if bootstrap {
 		// The on-device test agent listens on a loopback ServerSocket the
 		// host driver adb-forwards a TCP port to.
@@ -162,8 +167,9 @@ func scaffoldFiles(cfg Config, perms []string, bootstrap bool, testAgentInclude 
 // perms are the permissions the manifest asks for.
 // bootstrap causes MainActivity to call TestAgentBootstrap.start(this);
 // set under testMode=agent && testRunner=device.
-func directBuildFiles(cfg Config, perms []string, bootstrap bool) []*codegen.OutputFile {
+func directBuildFiles(cfg Config, facts reached, bootstrap bool) []*codegen.OutputFile {
 	data := newScaffoldData(cfg)
+	perms := facts.Permissions
 	data.Gradle = false
 	data.Permissions = perms
 	if bootstrap {

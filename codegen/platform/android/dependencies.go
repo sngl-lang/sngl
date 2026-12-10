@@ -1,0 +1,49 @@
+package android
+
+import (
+	"slices"
+
+	"duckfam.us/sngl/ir"
+)
+
+// reached is what a build's scaffold is told about the program: the facts
+// its declarations carry, collected from the ones it reaches.
+type reached struct {
+	// Permissions are what the manifest asks for.
+	Permissions []string
+	// Dependencies are the Maven libraries the app is built with beside the
+	// toolchain's, as group:artifact:version.
+	Dependencies []string
+}
+
+func reachedFacts(pkg *ir.Package) reached {
+	return reached{Permissions: permissions(pkg), Dependencies: dependencies(pkg)}
+}
+
+// dependencies is permissions for #[android.dependency]: a library is where
+// the declaration needing it is reached, and nowhere else.
+func dependencies(pkg *ir.Package) []string {
+	out := slices.Clone(pkg.Reached.Dependencies)
+	add := func(cs []string) {
+		for _, c := range cs {
+			if !slices.Contains(out, c) {
+				out = append(out, c)
+			}
+		}
+	}
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.Call:
+			if fn := x.Func.In(pkg); fn != nil {
+				add(fn.Dependencies)
+			}
+		case *ir.NodeInst:
+			if c := x.Component.In(pkg); c != nil {
+				add(c.Dependencies)
+			}
+		}
+		return nil
+	})
+	slices.Sort(out)
+	return out
+}
