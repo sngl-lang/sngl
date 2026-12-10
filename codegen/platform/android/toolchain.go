@@ -474,6 +474,8 @@ func downloadFile(url, dest string) error {
 	if err != nil {
 		return err
 	}
+	// Maven Central answers Go's default User-Agent with 429.
+	req.Header.Set("User-Agent", "sngl")
 	resp, err := downloadClient.Do(req)
 	if err != nil {
 		return err

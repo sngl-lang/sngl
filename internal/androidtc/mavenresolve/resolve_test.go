@@ -198,3 +198,34 @@ func TestGetNamesItself(t *testing.T) {
 		t.Fatalf("User-Agent %q", agent)
 	}
 }
+
+// TestResolvePinsWhatModuleDoesNot hashes the file itself when a module's
+// metadata names it without a checksum, as guava's does.
+func TestResolvePinsWhatModuleDoesNot(t *testing.T) {
+	files := map[string]string{
+		"/g/a/1.0/a-1.0.module": `{"variants":[{"name":"runtime","attributes":{"org.gradle.usage":"java-runtime","org.gradle.category":"library"},"files":[{"name":"a-1.0.jar","url":"a-1.0.jar"}]}]}`,
+		"/g/a/1.0/a-1.0.jar":    "jar of a",
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, ok := files[r.URL.Path]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		w.Write([]byte(body))
+	}))
+	saved, savedCache := Repos, metaCache
+	Repos, metaCache = []string{srv.URL + "/"}, map[string]*meta{}
+	t.Cleanup(func() {
+		srv.Close()
+		Repos, metaCache = saved, savedCache
+	})
+	libs, err := Resolve([]string{"g:a:1.0"}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256([]byte("jar of a"))
+	if len(libs) != 1 || libs[0].SHA256 != hex.EncodeToString(sum[:]) {
+		t.Fatalf("a is pinned as %+v", libs)
+	}
+}

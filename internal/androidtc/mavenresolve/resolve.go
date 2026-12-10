@@ -369,6 +369,15 @@ func fromModule(data []byte, dir string) (*meta, error) {
 	for _, f := range v.Files {
 		if strings.HasSuffix(f.Name, ".aar") || strings.HasSuffix(f.Name, ".jar") {
 			m.file, m.url, m.sha256 = f.Name, dir+f.URL, f.SHA256
+			// Metadata written by hand (guava's) names a file and no
+			// checksum, and a file nothing pins is one a build cannot take.
+			if m.sha256 == "" {
+				sum, err := hashOf(m.url)
+				if err != nil {
+					return nil, err
+				}
+				m.sha256 = sum
+			}
 			break
 		}
 	}
@@ -440,13 +449,22 @@ func fromPOM(group, module, version string) (*meta, error) {
 		return m, nil
 	}
 	name := module + "-" + version + "." + ext
-	data, _, err := get(strings.TrimPrefix(dir, repoOf(dir)) + name)
+	sum, err := hashOf(dir + name)
 	if err != nil {
 		return nil, err
 	}
-	s := sha256.Sum256(data)
-	m.file, m.url, m.sha256 = name, dir+name, hex.EncodeToString(s[:])
+	m.file, m.url, m.sha256 = name, dir+name, sum
 	return m, nil
+}
+
+// hashOf is the SHA-256 of the file a repository serves at url.
+func hashOf(url string) (string, error) {
+	data, _, err := get(strings.TrimPrefix(url, repoOf(url)))
+	if err != nil {
+		return "", err
+	}
+	s := sha256.Sum256(data)
+	return hex.EncodeToString(s[:]), nil
 }
 
 func repoOf(url string) string {
