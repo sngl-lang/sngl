@@ -334,7 +334,7 @@ func emitBesideScreen(req *codegen.Request, sink codegen.Sink, mainScreen string
 	if err := emitSecretFile(req, sink, mainScreen, cfg.Package); err != nil {
 		return err
 	}
-	if err := emitGoBridgeFile(sink, &cfg, mainScreen); err != nil {
+	if err := emitGoBridgeFile(sink, &cfg, mainScreen, layout); err != nil {
 		return err
 	}
 	return writeKtSources(sink, req.Pkg, cfg.Package, layout)

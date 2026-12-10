@@ -115,9 +115,13 @@ package name are refused too, since each is one Kotlin object.
 adds the replace** (`internal/golib`): a generated file cannot know where the
 program is, the build finds it the way every temporary module sngl builds
 does (`codegen.HostGoModReplaces`), and gets `golang.org/x/mobile/bind`, which
-gomobile binds through. A golib means Gradle
-(`Config.hasGoLib`), and the serialization plugin, which a nav stack's routes
-already wanted (`scaffoldData.HasSerialization`).
+gomobile binds through. A golib means the serialization plugin, which a nav
+stack's routes already wanted (`scaffoldData.HasSerialization`), and no
+particular build: the gradle-free one writes the bridge's Kotlin at its root
+as `SnglGo.kt`, since it compiles the `.kt` files it finds there
+(`cmd/sngl/testdata/build_android_go_import_gradle_free.txt`). gomobile still
+runs javac, so that build wants a JDK where one without a `go:` import wants
+none.
 `testdata/android_go_import_bridge.txtar` imports `testdata/gostore`: a golden
 resolves a `go:` import against this module, and golib cannot import an
 `internal/` package of it.

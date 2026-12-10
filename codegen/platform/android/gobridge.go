@@ -240,12 +240,17 @@ func (b *goBridge) importInto(kc *kotlin.KtIRContext, appPkg string) {
 }
 
 // emitGoBridgeFile writes the objects the imported packages are reached
-// through, in gobridge/SnglGo.kt beside MainScreen.kt.
-func emitGoBridgeFile(sink codegen.Sink, cfg *Config, mainScreen string) error {
+// through, in gobridge/SnglGo.kt beside MainScreen.kt, or at the root of the
+// gradle-free layout, which compiles only what is there.
+func emitGoBridgeFile(sink codegen.Sink, cfg *Config, mainScreen string, layout ktSourceLayout) error {
 	if cfg.bridge == nil {
 		return nil
 	}
-	return writeAndroidFile(sink, path.Join(path.Dir(mainScreen), "gobridge", "SnglGo.kt"), cfg.bridge.kotlin(cfg.Package))
+	name := path.Join(path.Dir(mainScreen), "gobridge", "SnglGo.kt")
+	if layout == ktFlat {
+		name = "SnglGo.kt"
+	}
+	return writeAndroidFile(sink, name, cfg.bridge.kotlin(cfg.Package))
 }
 
 // kotlin is SnglGo.kt: an object per imported package.

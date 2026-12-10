@@ -136,13 +136,12 @@ func (c Config) withDefaults() Config {
 // decides where it is set. Unset, a generated project is a Gradle one, which
 // is what Android Studio opens, and a build or run is gradle-free, which
 // needs no JVM; a test still uses Gradle, since the gradle-free build runs no
-// Robolectric, and so does a program with a `go:` import, whose bridge it
-// does not compile.
+// Robolectric.
 func (c Config) UseGradle() bool {
 	if c.Gradle != nil {
 		return *c.Gradle
 	}
-	return !c.Executable || c.Test || c.hasGoLib()
+	return !c.Executable || c.Test
 }
 
 // defaultMinSdk is the minSdk used when the option is unset. It is an app-level

@@ -310,8 +310,7 @@ target with no way to say a field is meant for one.
   **`gradle` unset chooses** (`Config.UseGradle`). A generated project is
   a Gradle one, to open in Android Studio. `sngl build` and `sngl run` (the
   `executable` option) build gradle-free. A test, which runs on Robolectric,
-  and a program with a `go:` import, whose bridge the gradle-free build does not compile,
-  still use Gradle. The gradle-free layout keeps everything at its root: the
+  still uses Gradle. The gradle-free layout keeps everything at its root: the
   `.kt` files it compiles, `res/`, and `assets/` (pictures and the i18n
   manifest), which it hands to `aapt2 link -A`.
 
