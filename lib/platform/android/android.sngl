@@ -16,6 +16,16 @@ import ir "sngl:internal/ir"
 // `sngl tool android-libs` pinned the coordinates to.
 func dependency(coord string) ir.Macro
 
+// A service the app declares in its manifest wherever the marked declaration
+// is reached, by its class: `#[service(".PlaybackService",
+// foregroundServiceType="mediaPlayback",
+// action="androidx.media3.session.MediaSessionService")]` on the native that
+// starts it. A class that starts with a dot is in the app's package. The
+// service is not exported unless the mark says so, has an intent filter only
+// for an `action`, and is declared once however many declarations name it;
+// two that say different things of one class are an error.
+func service(class string, foregroundServiceType string = "", action string = "", exported bool = false) ir.Macro
+
 // Says a component's instances each name a Maven library, in the prop named:
 // what `library` is declared with. The prop is a `const string`, so a build
 // reads the coordinate where the node is written.

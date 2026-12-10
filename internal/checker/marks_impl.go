@@ -64,6 +64,7 @@ var markImpls = map[markKey]markImpl{
 	{"platform/android", "permission"}:     markAndroidPermission,
 	{"platform/android", "dependency"}:     markAndroidDependency,
 	{"platform/android", "dependencyFrom"}: markAndroidDependencyFrom,
+	{"platform/android", "service"}:        markAndroidService,
 }
 
 // markAndroidPermission implements #[android.permission("…")]: a permission
@@ -111,6 +112,40 @@ func markAndroidDependency(m *mark) error {
 	if !slices.Contains(info.Dependencies, coord) {
 		info.Dependencies = append(info.Dependencies, coord)
 	}
+	return nil
+}
+
+// markAndroidService implements #[android.service(…)]: a service an android
+// app's manifest declares wherever the declaration is reached, collected as
+// its permissions are.
+func markAndroidService(m *mark) error {
+	svc := ir.AndroidService{
+		Class:                 m.args.String("class"),
+		ForegroundServiceType: m.args.String("foregroundServiceType"),
+		Action:                m.args.String("action"),
+		Exported:              m.args.Bool("exported"),
+	}
+	var info *ir.DeclInfo
+	switch d := m.sym.(type) {
+	case *ir.Func:
+		info = &d.DeclInfo
+	case *ir.Component:
+		info = &d.DeclInfo
+	default:
+		return fmt.Errorf("#[android.service] cannot mark %s; only a function or a component is reached", ast.DeclFormName(m.decl))
+	}
+	if svc.Class == "" {
+		return fmt.Errorf("#[android.service] requires a non-empty class")
+	}
+	for _, have := range info.Services {
+		if have == svc {
+			return nil
+		}
+		if have.Class == svc.Class {
+			return fmt.Errorf("#[android.service(%q)] is declared twice, and differently", svc.Class)
+		}
+	}
+	info.Services = append(info.Services, svc)
 	return nil
 }
 
@@ -1224,11 +1259,7 @@ func markGenName(m *mark) error {
 	}
 	comp.Gen.TargetName = name
 	comp.Gen.TargetLanguage = m.args.String("language")
-	// `true` is a name the library declares, and a mark's argument is read
-	// as it is written.
-	if id, ok := m.args.Expr("library").(*ast.IdentExpr); ok {
-		comp.Gen.Library = id.Name == "true"
-	}
+	comp.Gen.Library = m.args.Bool("library")
 	return nil
 }
 

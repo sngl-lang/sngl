@@ -1,0 +1,25 @@
+// `#[android.service]` declares a service class in the app's manifest on a
+// declaration a program reaches: a function or a component. A class is
+// declared once, so one declaration does not say two things of it.
+
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+#[android.service("")] // ERROR(check) "#[android.service] requires a non-empty class"
+func none() {}
+
+#[android.service(".Playback")] // ERROR(check) "#[android.service] cannot mark a struct; only a function or a component is reached"
+struct S {
+    a int
+}
+
+#[android.service(".Playback", foregroundServiceType="mediaPlayback")]
+#[android.service(".Playback", foregroundServiceType="dataSync")] // ERROR(check) "#[android.service(\".Playback\")] is declared twice, and differently"
+func twice() {}
+
+#[android.service(".Open", exported="yes")] // ERROR(check) "argument \"exported\": expected true or false"
+func open() {}
+
+ui.app {
+    ui.text(value="x")
+}

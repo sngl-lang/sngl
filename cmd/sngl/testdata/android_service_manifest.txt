@@ -1,0 +1,84 @@
+# A service a declaration needs (#[android.service]) is in the manifest where
+# the program reaches the declaration and not otherwise, with the attributes
+# and the intent filter the mark names and no others, however the app is
+# built.
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=g app.sngl
+cmp g/app/src/main/AndroidManifest.xml want.xml
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=d app.sngl
+cmp d/AndroidManifest.xml want.xml
+
+# Two declarations that declare one class differently are not one manifest.
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=c clash.sngl
+stderr 'service ".Playback" is declared twice, and differently'
+
+-- app.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+#[android.service(".PlaybackService", foregroundServiceType="mediaPlayback", action="androidx.media3.session.MediaSessionService")]
+func play() => "play"
+
+#[android.service(".Plain")]
+#[android.service("us.x.Open", exported=true)]
+component surface ui.node {
+    ui.text(value=play())
+}
+
+#[android.service(".Never")]
+func unused() => "never"
+
+ui.app {
+    surface()
+}
+-- clash.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+#[android.service(".Playback", foregroundServiceType="mediaPlayback")]
+func a() => "a"
+
+#[android.service(".Playback")]
+func b() => "b"
+
+ui.app {
+    ui.text(value="{a()}{b()}")
+}
+-- want.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.sngl.app"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application
+        android:name=".SnglApplication"
+        android:allowBackup="true"
+        android:label="App"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".Plain"
+            android:exported="false" />
+        <service
+            android:name=".PlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+        <service
+            android:name="us.x.Open"
+            android:exported="true" />
+    </application>
+</manifest>

@@ -17,10 +17,13 @@ type reached struct {
 	// Dependencies are the Maven libraries the app is built with beside the
 	// toolchain's, as group:artifact:version.
 	Dependencies []string
+	// Services are what the manifest declares, one per class.
+	Services []ir.AndroidService
 }
 
 func reachedFacts(pkg *ir.Package) reached {
-	return reached{Permissions: permissions(pkg), Dependencies: dependencies(pkg)}
+	svcs, _ := services(pkg)
+	return reached{Permissions: permissions(pkg), Dependencies: dependencies(pkg), Services: svcs}
 }
 
 // dependencies is permissions for #[android.dependency]: a library is where

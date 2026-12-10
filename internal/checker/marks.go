@@ -293,6 +293,7 @@ type markVal struct {
 	num    int64
 	ident  string
 	idents []string
+	flag   bool
 	expr   ast.Expr
 }
 
@@ -334,6 +335,14 @@ func (a markArgs) Int(name string) int64 {
 	return 0
 }
 
+// Bool is the value of a bool-typed parameter.
+func (a markArgs) Bool(name string) bool {
+	if i := a.index(name); i >= 0 {
+		return a.vals[i].flag
+	}
+	return false
+}
+
 // Ident is the enum member an enum-typed parameter was given.
 func (a markArgs) Ident(name string) string {
 	if i := a.index(name); i >= 0 {
@@ -361,6 +370,7 @@ const (
 	argExpr   argKind = iota // any expression; nothing reads one yet
 	argString                // constant string
 	argInt                   // constant integer
+	argBool                  // true or false
 	argIdent                 // one enum member, written bare
 	argIdents                // enum members: the remaining positional arguments, or a list by name
 )
@@ -378,6 +388,8 @@ func markArgKind(t *ir.Type) (argKind, []string) {
 		return argString, nil
 	case ir.TypeInt:
 		return argInt, nil
+	case ir.TypeBool:
+		return argBool, nil
 	case ir.TypeEnum:
 		return argIdent, enumMemberNames(t)
 	case ir.TypeList:
@@ -516,6 +528,13 @@ func readMarkArg(kind argKind, enum []string, e ast.Expr, constVal func(string) 
 			return markVal{}, err
 		}
 		return markVal{set: true, num: n}, nil
+	case argBool:
+		// true and false are names, not literals, in the source.
+		id, ok := e.(*ast.IdentExpr)
+		if !ok || (id.Name != "true" && id.Name != "false") {
+			return markVal{}, fmt.Errorf("expected true or false")
+		}
+		return markVal{set: true, flag: id.Name == "true"}, nil
 	case argIdents:
 		list, ok := e.(*ast.ListExpr)
 		if !ok {

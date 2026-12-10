@@ -674,6 +674,11 @@ declaration itself. Two things about the name that are easy to get wrong:
   the program; `resolveToolchain` puts each where the combo's library of that
   module was (`mergeLibs`), since two versions of a class do not dex
   (`android_dependency_lock.txt`, `build_android_dependency.txt`).
+  `#[android.service]` is collected the same way into the manifest's
+  `<service>` entries, one per class in the order of their classes; two
+  reached declarations that declare one class differently are declined, as
+  no one entry says both (`android_service_manifest.txt`,
+  `testdata/error_android_service.sngl`).
   `#[android.permission]` still walks at emit time alone, which is enough for
   the natives and intrinsics it is written on
   (`cmd/sngl/testdata/android_dependency_reached.txt`,

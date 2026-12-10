@@ -11,6 +11,24 @@ import "slices"
 type ReachedMarks struct {
 	// Dependencies are the #[android.dependency] coordinates.
 	Dependencies []string `json:",omitempty"`
+	// Services are the #[android.service] declarations.
+	Services []AndroidService `json:",omitempty"`
+}
+
+// AndroidService is a service an android app's manifest declares: what one
+// #[android.service] says.
+type AndroidService struct {
+	// Class is the service's class, in the app's package where it starts
+	// with a dot.
+	Class string
+	// ForegroundServiceType is the manifest's android:foregroundServiceType,
+	// or empty for a service that is never a foreground one.
+	ForegroundServiceType string `json:",omitempty"`
+	// Action is the action of the service's intent filter, or empty for a
+	// service that has none.
+	Action string `json:",omitempty"`
+	// Exported is whether another app may bind the service.
+	Exported bool `json:",omitempty"`
 }
 
 // NoteReachedMarks records on pkg what the declarations its body reaches
@@ -24,6 +42,11 @@ func NoteReachedMarks(pkg *Package) {
 		for _, d := range info.Dependencies {
 			if !slices.Contains(pkg.Reached.Dependencies, d) {
 				pkg.Reached.Dependencies = append(pkg.Reached.Dependencies, d)
+			}
+		}
+		for _, s := range info.Services {
+			if !slices.Contains(pkg.Reached.Services, s) {
+				pkg.Reached.Services = append(pkg.Reached.Services, s)
 			}
 		}
 	}

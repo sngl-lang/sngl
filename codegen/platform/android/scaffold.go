@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/ir"
 )
 
 // scaffoldData is what the scaffold's files are written from.
@@ -30,6 +31,8 @@ type scaffoldData struct {
 	// Dependencies are the libraries the Gradle build file names beside the
 	// toolchain's, as group:artifact:version.
 	Dependencies []string
+	// Services are the services the manifest declares.
+	Services []ir.AndroidService
 	// TestMode is true when generating the project for the test
 	// runner. Adds Robolectric + Compose UI test deps and the
 	// testOptions block to app/build.gradle.kts.
@@ -116,6 +119,7 @@ func scaffoldFiles(cfg Config, facts reached, bootstrap bool, testAgentInclude s
 	data := newScaffoldData(cfg)
 	data.Permissions = perms
 	data.Dependencies = facts.Dependencies
+	data.Services = facts.Services
 	if bootstrap {
 		// The on-device test agent listens on a loopback ServerSocket the
 		// host driver adb-forwards a TCP port to.
@@ -172,6 +176,7 @@ func directBuildFiles(cfg Config, facts reached, bootstrap bool) []*codegen.Outp
 	perms := facts.Permissions
 	data.Gradle = false
 	data.Permissions = perms
+	data.Services = facts.Services
 	if bootstrap {
 		// The on-device test agent listens on a loopback ServerSocket the
 		// host driver adb-forwards a TCP port to.

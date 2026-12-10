@@ -112,6 +112,25 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
 		io.WriteString(w, `
         </activity>`)
 	}
+	for _, s := range d.Services {
+		fmt.Fprintf(w, `
+        <service
+            android:name="%s"
+            android:exported="%t"`, s.Class, s.Exported)
+		if s.ForegroundServiceType != "" {
+			fmt.Fprintf(w, `
+            android:foregroundServiceType="%s"`, s.ForegroundServiceType)
+		}
+		if s.Action == "" {
+			io.WriteString(w, " />")
+			continue
+		}
+		fmt.Fprintf(w, `>
+            <intent-filter>
+                <action android:name="%s" />
+            </intent-filter>
+        </service>`, s.Action)
+	}
 	io.WriteString(w, `
     </application>
 </manifest>
