@@ -14,6 +14,7 @@ import (
 	"sync"
 	"testing"
 
+	"duckfam.us/sngl/codegen/platform/android"
 	"duckfam.us/sngl/internal/androidtc"
 	"duckfam.us/sngl/internal/gencache"
 	"duckfam.us/sngl/internal/headless"
@@ -159,7 +160,8 @@ func TestScript(t *testing.T) {
 				t.Fatal(err)
 			}
 			testRuns = testlaunch.NewRecords(records, *updateTestRuns, *verifyTestRuns)
-			defer func() { testRuns = nil }()
+			android.KotlincRecords = testRuns
+			defer func() { testRuns, android.KotlincRecords = nil, nil }()
 			defer stopServers()
 			scripttest.Run(t, engine, s, file, bytes.NewReader(a.Comment))
 			if *updateTestRuns && !t.Failed() {

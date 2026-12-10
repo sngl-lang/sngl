@@ -34,3 +34,13 @@ package us.x.native
 object Greeter {
     fun welcome(name: String): String = "welcome " + name
 }
+-- testrun/kotlinc/1 --
+sha256:5e93ed804c686c896d8af5243cbfc5e4
+{
+  "stdout": "[{\"Kind\":2,\"FQName\":\"us/x/native/Greeter\",\"Funcs\":[{\"Name\":\"greet\",\"Params\":[{\"Name\":\"name\",\"Type\":{\"Class\":\"kotlin/String\"}}],\"Result\":{\"Class\":\"kotlin/String\"}}]}]"
+}
+-- testrun/kotlinc/2 --
+sha256:782811ce90e3444d5e62225529818c0f
+{
+  "stdout": "[{\"Kind\":2,\"FQName\":\"us/x/native/Greeter\",\"Funcs\":[{\"Name\":\"welcome\",\"Params\":[{\"Name\":\"name\",\"Type\":{\"Class\":\"kotlin/String\"}}],\"Result\":{\"Class\":\"kotlin/String\"}}]}]"
+}

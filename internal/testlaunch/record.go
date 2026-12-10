@@ -62,7 +62,8 @@ func parseRecord(name string, data []byte) (Record, error) {
 	return rec, nil
 }
 
-func (r Record) format() []byte {
+// Format is the record as an archive holds it: its digest, then its JSON.
+func (r Record) Format() []byte {
 	body, _ := json.MarshalIndent(r, "", "  ")
 	return fmt.Appendf(nil, "%s\n%s\n", r.Digest, body)
 }
@@ -84,7 +85,7 @@ func writeSnapshots(dir string, rec Record) error {
 // snapshot assertion holds one: a font's antialiasing or a marquee's frame
 // moves a few pixels from run to run, and Wine from release to release.
 func sameRun(rerun, rec Record) bool {
-	if !bytes.Equal(rerun.withoutPictures().format(), rec.withoutPictures().format()) {
+	if !bytes.Equal(rerun.withoutPictures().Format(), rec.withoutPictures().Format()) {
 		return false
 	}
 	for rel, data := range rerun.Snapshots {
@@ -184,7 +185,7 @@ func (rr *Records) answer(key, genDir, snapDir string, launch func() ([]*codegen
 	if !rr.update {
 		rr.keep(name, have)
 		if !sameRun(rec, have) {
-			return nil, fmt.Errorf("%s: a rerun disagrees with the record:\n%s\nrerun its test with -update -- `go tool verify -update` rerecords every package's", name, rec.format())
+			return nil, fmt.Errorf("%s: a rerun disagrees with the record:\n%s\nrerun its test with -update -- `go tool verify -update` rerecords every package's", name, rec.Format())
 		}
 		// A later launch asserting against this picture digests it.
 		return results, writeSnapshots(snapDir, have)
@@ -238,8 +239,8 @@ func (rr *Records) AnswerTool(key, genDir string, args []string, run func() (str
 	rec := Record{Digest: want, Stdout: out}
 	if !rr.update {
 		rr.keep(name, have)
-		if !bytes.Equal(rec.format(), have.format()) {
-			return out, fmt.Errorf("%s: a rerun disagrees with the record:\n%s\nrerun its test with -update -- `go tool verify -update` rerecords every package's", name, rec.format())
+		if !bytes.Equal(rec.Format(), have.Format()) {
+			return out, fmt.Errorf("%s: a rerun disagrees with the record:\n%s\nrerun its test with -update -- `go tool verify -update` rerecords every package's", name, rec.Format())
 		}
 		return out, nil
 	}
@@ -367,7 +368,7 @@ func WriteArchive(file string, a *txtar.Archive, rest []txtar.File, written map[
 	}
 	out := &txtar.Archive{Comment: a.Comment, Files: slices.Clone(rest)}
 	for _, name := range slices.Sorted(maps.Keys(written)) {
-		out.Files = append(out.Files, txtar.File{Name: name, Data: written[name].format()})
+		out.Files = append(out.Files, txtar.File{Name: name, Data: written[name].Format()})
 	}
 	data := txtar.Format(out)
 	if bytes.Equal(data, txtar.Format(a)) {

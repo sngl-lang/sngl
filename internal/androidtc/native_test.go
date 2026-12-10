@@ -34,6 +34,24 @@ func TestNativeSumsNameEveryHost(t *testing.T) {
 	}
 }
 
+// An amd64 CPU without x86-64-v3, which the default build needs, takes the
+// -v1 build; one with it, and every other arch, takes the default.
+func TestNativeArch(t *testing.T) {
+	for _, c := range []struct {
+		goarch string
+		v3     bool
+		want   string
+	}{
+		{"amd64", true, "amd64"},
+		{"amd64", false, "amd64-v1"},
+		{"arm64", false, "arm64"},
+	} {
+		if got := NativeArch(c.goarch, c.v3); got != c.want {
+			t.Errorf("NativeArch(%q, %v) = %q, want %q", c.goarch, c.v3, got, c.want)
+		}
+	}
+}
+
 func TestNativeAsset(t *testing.T) {
 	url, _, ok := NativeAsset("d8", "8.7.18", "windows", "amd64")
 	if !ok || !strings.HasSuffix(url, "/"+NativeRelease+"/d8-8.7.18-windows-amd64.zip") {

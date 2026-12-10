@@ -30,9 +30,22 @@ var nativeSums = map[string]string{
 	"kotlinc-2.1.0-windows-amd64.zip":   "9003add22804e036542fe1a2d5854b31a21f74b5f7b390ee21428720b75f4d58",
 }
 
+// NativeArch is the arch a host's release asset is named for. native-image
+// builds amd64 for x86-64-v3 (AVX2, BMI2, FMA) unless told, and a CPU
+// without it refuses that image at startup, so the release builds each
+// amd64 tool for x86-64-v1 too, as `amd64-v1`. x86v3 is whether this CPU
+// has what x86-64-v3 needs; other archs have one build.
+func NativeArch(goarch string, x86v3 bool) string {
+	if goarch == "amd64" && !x86v3 {
+		return "amd64-v1"
+	}
+	return goarch
+}
+
 // NativeAsset is the release asset of tool ("kotlinc" or "d8") at version for
-// a host, its URL and SHA-256, or ok false where none is published.
-func NativeAsset(tool, version, goos, goarch string) (url, sha256 string, ok bool) {
+// a host, its URL and SHA-256, or ok false where none is published. arch is
+// NativeArch's.
+func NativeAsset(tool, version, goos, arch string) (url, sha256 string, ok bool) {
 	if version == "" {
 		return "", "", false
 	}
@@ -40,7 +53,7 @@ func NativeAsset(tool, version, goos, goarch string) (url, sha256 string, ok boo
 	if goos == "windows" {
 		ext = ".zip"
 	}
-	name := fmt.Sprintf("%s-%s-%s-%s%s", tool, version, goos, goarch, ext)
+	name := fmt.Sprintf("%s-%s-%s-%s%s", tool, version, goos, arch, ext)
 	sum, ok := nativeSums[name]
 	if !ok {
 		return "", "", false

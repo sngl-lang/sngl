@@ -12,6 +12,8 @@ import (
 	"runtime"
 	"strings"
 
+	"golang.org/x/sys/cpu"
+
 	"duckfam.us/sngl/internal/androidtc"
 )
 
@@ -37,6 +39,17 @@ func nativeKotlincFlags(dir string) []string {
 
 // useNative reports whether the native tools are wanted at all.
 func useNative() bool { return os.Getenv("SNGL_ANDROID_TOOLS") != "jvm" }
+
+// nativeArch is the arch of the native build this CPU runs
+// (androidtc.NativeArch): an amd64 CPU without x86-64-v3 -- an older one, or
+// a VM that hides those features, as CI's runner did -- refuses the default
+// build at startup and takes the x86-64-v1 one. A release without that build
+// leaves it the JVM tools.
+func nativeArch() string {
+	x := cpu.X86
+	v3 := x.HasAVX2 && x.HasBMI1 && x.HasBMI2 && x.HasFMA && x.HasLZCNT && x.HasPOPCNT && x.HasSSE42
+	return androidtc.NativeArch(runtime.GOARCH, v3)
+}
 
 // findNativeKotlinc sets the toolchain's kotlinc, its plugins and the stdlib
 // from the native build of this combo's Kotlin, reporting false where there
@@ -73,11 +86,14 @@ func (tc *toolchain) fetchNative(tool, version string) (dir string, ok bool, err
 	if !useNative() {
 		return "", false, nil
 	}
-	url, sum, ok := androidtc.NativeAsset(tool, version, runtime.GOOS, runtime.GOARCH)
+	arch := nativeArch()
+	url, sum, ok := androidtc.NativeAsset(tool, version, runtime.GOOS, arch)
 	if !ok {
 		return "", false, nil
 	}
-	dir = filepath.Join(tc.CacheDir, "native", androidtc.NativeRelease, tool+"-"+version)
+	// The -v1 build unpacks beside the default one, not over it: a cache
+	// shared across hosts keeps each.
+	dir = filepath.Join(tc.CacheDir, "native", androidtc.NativeRelease, tool+"-"+version+strings.TrimPrefix(arch, runtime.GOARCH))
 	if dirExists(dir) {
 		return dir, true, nil
 	}
