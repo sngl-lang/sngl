@@ -983,9 +983,19 @@ declaration itself. Two things about the name that are easy to get wrong:
   build merges (`mergeManifest`): the same tag and `name` is one entry -- two
   libraries each adding a `<meta-data>` to androidx.startup's provider is the
   case -- whose children are the union, an attribute unset on one side (`""`,
-  a `maxSdk` of 0) takes the other's value, and two set values that differ,
-  two bools among them, are declined naming both positions (a service a mark
-  declared is written at no node, and is named as the mark's). What no
+  a `maxSdk` of 0) takes the other's value, and of two set values that differ,
+  two bools among them, the program's stands over a library's (one with a
+  `from`), as an app's manifest stands over the manifests Gradle merges into
+  it: that is what lets a program name its own `appComponentFactory` where
+  androidx.core names one. Two of the program's, and two libraries' the
+  program says nothing of, are declined naming both sides -- a position, a
+  library's coordinate, or the mark for a service a mark declared, which is
+  written at no node -- and a clash between libraries is held until every
+  side is read, so neither the entry nor the decline depends on the order
+  they were found in (`TestMergeManifestTakesTheProgramsWord`,
+  `TestMergeManifestDeclinesTwoOfAKind`). A bool is never unset, so a
+  program's node naming a library's entry says `exported=false` by leaving it
+  out. What no
   manifest holds -- an intent filter of nothing, a child of a leaf, a tag the
   table does not know -- is declined too (`checkManifestShape`,
   `TestManifestShapeDeclines`). `from` is a prop
@@ -993,7 +1003,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   and a child has its parent's: it is a prop and not a wrapper node so the
   note reads a literal where the node is written. A declaration with one is
   written only where that exact coordinate is one of the libraries the build
-  is built with (`selectedLibraries`, the combo's table with
+  is built with (`builtWith`, the combo's table with
   `selectLibraries`' result merged in, which is what `resolveToolchain`
   builds against through `buildLibraries`), so of two versions of a library
   the loser's declarations go with its files; a Gradle build writes the ones

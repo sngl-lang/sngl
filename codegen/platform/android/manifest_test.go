@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"duckfam.us/sngl/internal/androidtc"
+	"duckfam.us/sngl/internal/androidtc/mavenpkg"
 	"duckfam.us/sngl/ir"
 )
 
@@ -130,7 +132,9 @@ func TestManifestFollowsSelection(t *testing.T) {
 		if err != nil {
 			t.Fatalf("gradle=%t: %v", tc.gradle, err)
 		}
-		if names := elementNames(got); !slices.Equal(names, tc.want) {
+		// The program's, among what the toolchain's own libraries declare.
+		names := slices.DeleteFunc(elementNames(got), func(n string) bool { return !strings.HasPrefix(n, "r") })
+		if !slices.Equal(names, tc.want) {
 			t.Errorf("gradle=%t: the manifest declares %v, want %v", tc.gradle, names, tc.want)
 		}
 	}
@@ -144,5 +148,131 @@ func TestWriteManifestElementEscapes(t *testing.T) {
 	want := "\n" + `        <meta-data android:name="a&amp;b&quot;c" android:value="us.x.x" />`
 	if b.String() != want {
 		t.Errorf("wrote %q, want %q", b.String(), want)
+	}
+}
+
+// TestMergeManifestTakesTheProgramsWord takes what the program wrote over
+// what a library's manifest says of the same entry, whichever was found
+// first, as an app's manifest stands over a library's: no decline. What
+// only the library says stays.
+func TestMergeManifestTakesTheProgramsWord(t *testing.T) {
+	lib := ir.ManifestElement{Tag: "receiver", From: "g:a:1.0", Attrs: attrs("name", "r", "exported", "true", "permission", "lib.P"), Children: []ir.ManifestElement{el("intent-filter", "g:a:1.0", "action", "a")}}
+	own := el("receiver", "", "name", "r", "exported", "false", "permission", "")
+	for name, els := range map[string][]ir.ManifestElement{
+		"the library first": {lib, own},
+		"the program first": {own, lib},
+	} {
+		got, err := mergeManifest(els)
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		if len(got) != 1 {
+			t.Errorf("%s: merged into %d elements, want 1", name, len(got))
+			continue
+		}
+		if e := got[0].Attr("exported"); e != "false" {
+			t.Errorf("%s: exported is %q, want the program's false", name, e)
+		}
+		if p := got[0].Attr("permission"); p != "lib.P" {
+			t.Errorf("%s: permission is %q, want the library's, which the program left unset", name, p)
+		}
+		if len(got[0].Children) != 1 {
+			t.Errorf("%s: the entry holds %d children, want the library's one", name, len(got[0].Children))
+		}
+	}
+	factory := func(name, from string) ir.ManifestElement { return el("application", from, "name", name) }
+	got, err := mergeManifest([]ir.ManifestElement{factory("lib.F", "g:a:1.0"), factory("x.F", "")})
+	if err != nil || len(got) != 1 || got[0].Attr("name") != "x.F" {
+		t.Errorf("the application's factory is %+v (%v), want the program's x.F", got, err)
+	}
+}
+
+// TestMergeManifestDeclinesTwoOfAKind still declines two libraries that
+// disagree, and two declarations of the program's, naming both: a library
+// by its coordinate.
+func TestMergeManifestDeclinesTwoOfAKind(t *testing.T) {
+	a, b := el("service", "g:a:1.0", "name", "s", "permission", "a"), el("service", "g:b:1.0", "name", "s", "permission", "b")
+	_, err := mergeManifest([]ir.ManifestElement{a, b})
+	want := `<service android:name="s">: permission is "a" declared by g:a:1.0 and "b" declared by g:b:1.0; a manifest entry says one`
+	if _, ok := errors.AsType[ir.Declined](err); !ok || !strings.Contains(err.Error(), want) {
+		t.Errorf("two libraries: want a decline saying %q, got %v", want, err)
+	}
+	// The program's word stands over both, and they no longer clash.
+	own := el("service", "", "name", "s", "permission", "mine")
+	for name, els := range map[string][]ir.ManifestElement{"last": {a, b, own}, "between": {a, own, b}, "first": {own, a, b}} {
+		got, err := mergeManifest(els)
+		if err != nil || len(got) != 1 || got[0].Attr("permission") != "mine" {
+			t.Errorf("the program's %s: got %+v (%v), want its permission", name, got, err)
+		}
+	}
+	x, y := el("service", "", "name", "s", "permission", "a"), el("service", "", "name", "s", "permission", "b")
+	x.Pos.File, x.Pos.Line, x.Pos.Column = "a.sngl", 1, 1
+	y.Pos.File, y.Pos.Line, y.Pos.Column = "a.sngl", 2, 1
+	if _, err := mergeManifest([]ir.ManifestElement{x, y}); err == nil || !strings.Contains(err.Error(), `"a" at a.sngl:1:1 and "b" at a.sngl:2:1`) {
+		t.Errorf("two of the program's: want a decline naming both, got %v", err)
+	}
+}
+
+// TestToolchainManifestsAreManifests holds what resolvelibs recorded of the
+// toolchain's libraries (androidtc.LibManifests) to what a hand-written
+// declaration is held to: each library's are a shape a manifest holds, and
+// every attribute is one its tag has.
+func TestToolchainManifestsAreManifests(t *testing.T) {
+	var check func(from string, els []ir.ManifestElement)
+	check = func(from string, els []ir.ManifestElement) {
+		for _, e := range els {
+			spec, ok := mavenpkg.Spec(e.Tag)
+			if !ok {
+				continue // checkManifestShape says so
+			}
+			for _, a := range e.Attrs {
+				if _, ok := spec.Attr(a.Name); !ok {
+					t.Errorf("%s: a <%s> has no %s", from, e.Tag, a.Name)
+				}
+			}
+			check(from, e.Children)
+		}
+	}
+	for _, m := range androidtc.LibManifests() {
+		from := m.Group + ":" + m.Module + ":" + m.Version
+		if err := checkManifestShape(m.Elements, ""); err != nil {
+			t.Errorf("%s: %v", from, err)
+		}
+		check(from, m.Elements)
+	}
+}
+
+// TestManifestHoldsTheToolchains writes what the libraries a gradle-free
+// build is built with declare, each combo its own versions' and once, and
+// none of it in a Gradle build, whose libraries say their own.
+func TestManifestHoldsTheToolchains(t *testing.T) {
+	for _, tc := range []struct {
+		toolchain string
+		gradle    bool
+	}{{"stable", false}, {"next", false}, {"stable", true}} {
+		got, err := manifestElements(&ir.Package{}, Config{Package: "test.sngl.app", Toolchain: tc.toolchain, Gradle: &tc.gradle}.withDefaults())
+		if err != nil {
+			t.Fatalf("%s gradle=%t: %v", tc.toolchain, tc.gradle, err)
+		}
+		if tc.gradle {
+			if len(got) != 0 {
+				t.Errorf("a Gradle build declares %v", elementNames(got))
+			}
+			continue
+		}
+		var provider *ir.ManifestElement
+		for i := range got {
+			if got[i].Tag == "provider" && got[i].Attr("name") == "androidx.startup.InitializationProvider" {
+				provider = &got[i]
+			}
+		}
+		if provider == nil {
+			t.Fatalf("%s: the manifest has no startup provider: %v", tc.toolchain, elementNames(got))
+		}
+		want := []string{"androidx.emoji2.text.EmojiCompatInitializer", "androidx.lifecycle.ProcessLifecycleInitializer", "androidx.profileinstaller.ProfileInstallerInitializer"}
+		if names := elementNames(provider.Children); !slices.Equal(names, want) {
+			t.Errorf("%s: the startup provider holds %v, want %v", tc.toolchain, names, want)
+		}
 	}
 }

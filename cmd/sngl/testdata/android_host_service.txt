@@ -22,7 +22,7 @@ grep -count=1 'if \(state.__live_self__inst0 === this\) state.__live_self__inst0
 ! grep 'unbound' g/app/src/main/java/test/sngl/app/MainScreen.kt
 
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=d app.sngl
-cmp d/AndroidManifest.xml want.xml
+cmp d/AndroidManifest.xml want_direct.xml
 grep -count=1 'class Playback : Service\(\) \{' d/MainScreen.kt
 grep -count=1 'override fun onBind\(p0: android.content.Intent\): android.os.IBinder\? \{' d/MainScreen.kt
 grep 'return state.bound__inst0\(p0\)' d/MainScreen.kt
@@ -571,23 +571,83 @@ go.main #tui {
         </service>
     </application>
 </manifest>
+-- want_direct.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.sngl.app"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="test.sngl.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <permission android:name="test.sngl.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature" />
+    <application
+        android:name=".SnglApplication"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:allowBackup="true"
+        android:label="App"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".Playback"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="x.Play" />
+            </intent-filter>
+        </service>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="test.sngl.app.androidx-startup"
+            android:exported="false">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup" />
+        </provider>
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="true"
+            android:enabled="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
 -- testrun/build/android/kotlin/app.sngl/1 --
-sha256:b8f55fe44f3f06cbbf948b8cf988ad5f
+sha256:fb978be63aed0c2a9ae044a26cabb73b
 {
   "stdout": "app"
 }
 -- testrun/build/android/kotlin/ids.sngl/1 --
-sha256:5b5c36650303fba52e4c3aa6dc76d01b
+sha256:18aa679dd28037cb2f685919b7ce6a33
 {
   "stdout": "app"
 }
 -- testrun/build/android/kotlin/phone/bare.sngl/1 --
-sha256:6499ec97627a0ea1a0b0938c0761ce02
+sha256:ddf7f0eeeb0d545152fabf6d8d34e461
 {
   "stdout": "phone"
 }
 -- testrun/build/android/kotlin/two.sngl/1 --
-sha256:a0e807934c7bda1d597befaebf383d7a
+sha256:02cc77c33e97b3aba5afb29bbb3641b5
 {
   "stdout": "app"
 }

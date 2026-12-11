@@ -15,8 +15,10 @@
 // reads where the node is written. Two nodes that name one entry -- the same
 // element and the same `name` -- are one entry: its children are those of
 // both, an attribute one left unset takes the other's value, and two that
-// set it differently are declined. `${applicationId}` in a value, written
-// `$\{applicationId}` in a string, is the app's package. A `name` is the
+// set it differently are declined -- unless one was brought by a library
+// (`from`) and the other written by hand, where the one written by hand
+// stands, as an app's manifest stands over a library's. `${applicationId}`
+// in a value, written `$\{applicationId}` in a string, is the app's package. A `name` is the
 // class as the manifest writes it, in the app's package where it starts with
 // a dot.
 //
@@ -25,5 +27,9 @@
 // whose they are: such a declaration is written only where the app is built
 // with that library at that version, and never by a Gradle build, whose
 // libraries say their own. One written by hand has none and is always
-// written. A declaration written in another is its parent's, whatever `from`
-// it says of its own: it is written where its parent is.
+// written. What the manifests of the libraries every android app is built
+// with declare -- androidx.startup's provider, androidx.core's
+// `appComponentFactory` -- a build without Gradle writes by itself, from the
+// same rule, and a program that declares one of those entries adds to it or
+// overrides it. A declaration written in another is its parent's, whatever
+// `from` it says of its own: it is written where its parent is.

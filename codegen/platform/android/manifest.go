@@ -30,18 +30,19 @@ func buildLibraries(c androidtc.Combo, grpc bool, project []androidtc.Lib) []and
 	return mergeLibs(libs, project)
 }
 
-// selectedLibraries is what resolveToolchain builds against: the combo's
-// libraries, its gRPC ones where cfg.GRPC, and selectLibraries' result merged
-// in (mergeLibs).
-func selectedLibraries(cfg Config, declared []ir.AndroidLibrary) ([]androidtc.Lib, error) {
-	combo := cfg.combo()
-	// cfg.GRPC must agree with what Build asks of the output, whether it
-	// holds SnglGrpc.kt (build.go), or the two select different libraries.
-	project, err := selectLibraries(combo.Libs(), declared)
-	if err != nil {
-		return nil, err
+// builtWith reports whether a gradle-free build is built with the library
+// group:module at version: what resolveToolchain builds against
+// (buildLibraries), asked without making the list. project is
+// selectLibraries' result, whose library of a module stands where the
+// combo's was. grpc must agree with what Build asks of the output, whether
+// it holds SnglGrpc.kt (build.go), or the two select different libraries.
+func builtWith(c androidtc.Combo, grpc bool, project []androidtc.Lib, group, module, version string) bool {
+	is := func(l androidtc.Lib) bool { return l.Group == group && l.Module == module }
+	if i := slices.IndexFunc(project, is); i >= 0 {
+		return project[i].Version == version
 	}
-	return buildLibraries(combo, cfg.GRPC, project), nil
+	at := func(l androidtc.Lib) bool { return is(l) && l.Version == version }
+	return slices.ContainsFunc(c.Libs(), at) || grpc && slices.ContainsFunc(c.GRPCLibs(), at)
 }
 
 // manifestUnset reports whether value says nothing of the prop a declaration
@@ -88,27 +89,46 @@ func manifestEntry(e ir.ManifestElement) string {
 	return fmt.Sprintf("<%s android:name=%q>", e.Tag, e.Attr("name"))
 }
 
-// manifestWhere says where a side of a clash was declared: at the node, or,
-// for one written at no node, by the mark that declares a service.
-func manifestWhere(tag string, pos ast.Pos) string {
-	if pos.Line == 0 && tag == "service" {
+// manifestSaid is who said an attribute's value: the node at pos, or the
+// library from names, whose manifest it was read from.
+type manifestSaid struct {
+	pos  ast.Pos
+	from string
+	// clash is the decline two libraries that disagree are owed, unless the
+	// program says the attribute itself.
+	clash error
+}
+
+// manifestWhere says where a side of a clash was declared: by a library, at
+// the node, or, for one written at no node, by the mark that declares a
+// service.
+func manifestWhere(tag string, said manifestSaid) string {
+	switch {
+	case said.from != "":
+		return "declared by " + said.from
+	case said.pos.Line == 0 && tag == "service":
 		return "declared by #[android.service]"
 	}
-	return "at " + pos.String()
+	return "at " + said.pos.String()
 }
 
 // mergeManifest merges by identity: two declarations of one tag and name are
 // one element, holding the children of both, merged the same way. An
-// attribute one left unset takes the other's value, and two that set it
-// differently -- two different bools among them -- are declined naming both
-// places: the error is an ir.Declined. The elements stay in the order each
-// was first found in.
+// attribute one left unset takes the other's value. Of two that set it
+// differently -- two different bools among them -- the program's stands over
+// a library's (one with a From), as an app's manifest stands over the
+// manifests merged into it; two of the program's, and two libraries' the
+// program says nothing of, are declined naming both: the error is an
+// ir.Declined. Neither the result nor a decline depends on the order the
+// declarations are in, bar which of two clashing sides is named first, and
+// the elements stay in the order each was first found in.
 func mergeManifest(els []ir.ManifestElement) ([]ir.ManifestElement, error) {
-	// at[i][j] is where the value of out[i].Attrs[j] was written.
+	// said[i][j] is who said the value of out[i].Attrs[j].
 	var out []ir.ManifestElement
-	var at [][]ast.Pos
+	var said [][]manifestSaid
 	index := map[string]int{}
 	for _, e := range els {
+		by := manifestSaid{pos: e.Pos, from: e.From}
 		id := manifestIdentity(e)
 		i, ok := index[id]
 		if !ok {
@@ -117,27 +137,45 @@ func mergeManifest(els []ir.ManifestElement) ([]ir.ManifestElement, error) {
 			first.Attrs = slices.Clone(e.Attrs)
 			first.Children = slices.Clone(e.Children)
 			out = append(out, first)
-			at = append(at, slices.Repeat([]ast.Pos{e.Pos}, len(e.Attrs)))
+			said = append(said, slices.Repeat([]manifestSaid{by}, len(e.Attrs)))
 			continue
 		}
 		have := &out[i]
 		for _, a := range e.Attrs {
 			j := slices.IndexFunc(have.Attrs, func(h ir.ManifestAttr) bool { return h.Name == a.Name })
-			switch {
-			case j < 0:
+			if j < 0 {
 				have.Attrs = append(have.Attrs, a)
-				at[i] = append(at[i], e.Pos)
-			case have.Attrs[j].Value == a.Value || manifestUnset(e.Tag, a.Name, a.Value):
+				said[i] = append(said[i], by)
+				continue
+			}
+			was := &said[i][j]
+			switch {
+			case manifestUnset(e.Tag, a.Name, a.Value):
 			case manifestUnset(e.Tag, a.Name, have.Attrs[j].Value):
-				have.Attrs[j].Value = a.Value
-				at[i][j] = e.Pos
+				have.Attrs[j].Value, *was = a.Value, by
+			case was.from != "" && by.from == "":
+				// The program's word, over a library's and over what two
+				// libraries could not agree on.
+				have.Attrs[j].Value, *was = a.Value, by
+			case have.Attrs[j].Value == a.Value || was.from == "" && by.from != "":
 			default:
-				return nil, ir.Decline("android", "%s: %s is %q %s and %q %s; a manifest entry says one", manifestEntry(*have), a.Name, have.Attrs[j].Value, manifestWhere(e.Tag, at[i][j]), a.Value, manifestWhere(e.Tag, e.Pos))
+				err := ir.Decline("android", "%s: %s is %q %s and %q %s; a manifest entry says one", manifestEntry(*have), a.Name, have.Attrs[j].Value, manifestWhere(e.Tag, *was), a.Value, manifestWhere(e.Tag, by))
+				if by.from == "" {
+					return nil, err
+				}
+				if was.clash == nil {
+					was.clash = err
+				}
 			}
 		}
 		have.Children = append(have.Children, e.Children...)
 	}
 	for i := range out {
+		for _, s := range said[i] {
+			if s.clash != nil {
+				return nil, s.clash
+			}
+		}
 		if len(out[i].Children) == 0 {
 			continue
 		}
@@ -200,9 +238,11 @@ func checkManifestShape(els []ir.ManifestElement, parent string) error {
 // manifestElements is everything the manifest declares but its activities,
 // merged and in written order: the permissions the program reaches and
 // extraPermissions, the services its marks declare, and the manifest
-// declarations it reaches. A declaration a library brought (From) is written
-// only where the build is built with that library at that version, and never
-// by a Gradle build, whose libraries say their own.
+// declarations it reaches, and what the manifests of the toolchain's own
+// libraries declare (androidtc.LibManifests). A declaration a library
+// brought (From) is written only where the build is built with that library
+// at that version, and never by a Gradle build, whose libraries say their
+// own.
 func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) ([]ir.ManifestElement, error) {
 	if pkg.Reached.UnheldManifestChild {
 		return nil, ir.Decline("android", "a manifest declaration holds only other manifest declarations, each written out where it stands: a <meta-data> or an <intent-filter>")
@@ -226,30 +266,40 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 		}
 		els = append(els, e)
 	}
-	// Asked only where a declaration names a library: one that names none is
-	// written whatever the program is built with.
-	var selected []string
-	asked := false
-	for _, e := range pkg.Reached.Manifest {
-		if e.From != "" {
-			if cfg.UseGradle() {
-				continue
-			}
-			if !asked {
-				asked = true
-				libs, err := selectedLibraries(cfg, pkg.Reached.Libraries)
-				if err != nil {
-					return nil, ir.Decline("android", "%v", err)
-				}
-				for _, l := range libs {
-					selected = append(selected, l.Group+":"+l.Module+":"+l.Version)
-				}
-			}
-			if !slices.Contains(selected, e.From) {
-				continue
+	// A Gradle build's libraries say their own, the toolchain's and the
+	// program's alike.
+	if !cfg.UseGradle() {
+		combo := cfg.combo()
+		project, err := selectLibraries(combo.Libs(), pkg.Reached.Libraries)
+		if err != nil {
+			return nil, ir.Decline("android", "%v", err)
+		}
+		built := func(group, module, version string) bool {
+			return builtWith(combo, cfg.GRPC, project, group, module, version)
+		}
+		// What the toolchain's own libraries declare, which no program
+		// writes: a table (androidtc.LibManifests), so it costs a build no
+		// node.
+		for _, m := range androidtc.LibManifests() {
+			if built(m.Group, m.Module, m.Version) {
+				els = append(els, m.Elements...)
 			}
 		}
-		els = append(els, e)
+		for _, e := range pkg.Reached.Manifest {
+			if e.From != "" {
+				parts := strings.Split(e.From, ":")
+				if len(parts) != 3 || !built(parts[0], parts[1], parts[2]) {
+					continue
+				}
+			}
+			els = append(els, e)
+		}
+	} else {
+		for _, e := range pkg.Reached.Manifest {
+			if e.From == "" {
+				els = append(els, e)
+			}
+		}
 	}
 	if err := checkManifestShape(els, ""); err != nil {
 		return nil, err

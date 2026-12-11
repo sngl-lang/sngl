@@ -505,6 +505,25 @@ func hashOf(url string) (string, error) {
 	return hex.EncodeToString(s[:]), nil
 }
 
+// Fetch is the file of l, kept in CacheDir as every fetched file is, and an
+// error where it is not the file l's SHA-256 names: a caller reads what the
+// table pinned or nothing.
+func Fetch(l androidtc.Lib) ([]byte, error) {
+	repo := repoOf(l.URL)
+	if repo == "" {
+		return nil, fmt.Errorf("%s: no repository of Repos serves it", l.URL)
+	}
+	data, _, err := get(strings.TrimPrefix(l.URL, repo))
+	if err != nil {
+		return nil, err
+	}
+	s := sha256.Sum256(data)
+	if got := hex.EncodeToString(s[:]); got != l.SHA256 {
+		return nil, fmt.Errorf("%s: SHA-256 is %s, want %s", l.URL, got, l.SHA256)
+	}
+	return data, nil
+}
+
 func repoOf(url string) string {
 	for _, r := range Repos {
 		if strings.HasPrefix(url, r) {

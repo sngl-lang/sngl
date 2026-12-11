@@ -368,6 +368,39 @@ target with no way to say a field is meant for one.
   left out of the APK. Gradle cannot use them: AGP runs D8 inside
   its daemon and every Kotlin Gradle plugin strategy compiles on a JVM.
 
+  **What those libraries' manifests declare is a table the build reads.**
+  AGP merges the manifest of every AAR into the app's; a gradle-free build
+  has no merger, and without the entries androidx.startup's provider is not
+  in the app, so no library's initializer runs (emoji2, the process
+  lifecycle, the profile installer). `resolvelibs`, after it writes
+  `libs_gen.go`, fetches each AAR of every combo's `Libs` and `GRPCLibs` once
+  per coordinate (`mavenresolve.Fetch`, held to the table's SHA-256), reads
+  its manifest (`mavenpkg.Read`, the reader a `maven:` import uses) and
+  writes `internal/androidtc/manifest_gen.go`: `androidtc.LibManifests`, the
+  `ir.ManifestElement`s of each library that declares any, by coordinate, in
+  coordinate order, each element and child `From` its library. A note the
+  reader makes is printed for whoever runs it. `manifestElements` adds, for a
+  gradle-free build, the entries of the libraries the build is built with
+  (`builtWith`, the `from` rule a program's declarations follow) before it
+  merges and sorts, so `stable` gets `emoji2:1.3.0`'s and `next`
+  `emoji2:1.4.0`'s, each once, and a program that raises a library gets its
+  version's or none (`cmd/sngl/testdata/android_universal_manifest.txt`,
+  `TestManifestHoldsTheToolchains`). A Gradle build adds none, and a batch
+  snapshot's manifest, which is written from no reached fact, is unchanged.
+  **It is a Go table and not a component the library renders**: written as
+  `const component universal` rendered by `android.app`, its 27 nodes were
+  walked by the checker, the optimizer and the lowering like any rendered
+  node and cost every android build 3,400 allocations and 245 KB (8% and 5%
+  of `hello`, over `TestAllocBudget`'s margin); the table costs the merge of
+  five entries and the text they are. A component also had nowhere to be
+  rendered from, an artifact's own body being read by no build.
+  `TestUniversalNamesComboLibs` (`internal/androidtc`) holds the table to
+  `libs_gen.go` -- every entry is a library of some combo, and every combo
+  has the startup provider from its own startup-runtime -- so a combo moved
+  without running `resolvelibs` fails there, and
+  `TestToolchainManifestsAreManifests` holds it to `checkManifestShape` and
+  the tag table, as a hand-written declaration is held.
+
   **An android app asks for what it reaches.** `#[android.permission("…")]`
   (`lib/platform/android/http.sngl`) is written on the native an override
   calls -- `SnglRemoteImage` for `ui.remote` -- and lands on
