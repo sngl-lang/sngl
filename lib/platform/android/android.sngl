@@ -60,15 +60,20 @@ func libraryFrom(coord string, sha256 string, jvm string = "") ir.Macro
 //
 // It is reached where the component around it is rendered and shows nothing,
 // so a program that never renders the component is built without the
-// library. Each library is written, the ones a library needs with it: a `maven:` import
-// of the library writes the whole closure and its hashes as one component,
-// and a node written by hand stays the primitive it is made of. Of
-// the versions of one library a program reaches, the highest is built with,
-// under the hash written beside it, so a program raises a version a
+// library. Each library is written, the ones a library needs with it: a
+// `maven:` import of the library writes the whole closure and its hashes as
+// one component, and a node written by hand stays the primitive it is made
+// of. Of the versions of one library a program reaches, the highest is built
+// with, under the hash written beside it, so a program raises a version a
 // component brought by writing the higher one. Nothing is resolved when the
-// app is built. A coordinate that publishes no file of its own -- a
-// multiplatform library's root, whose android library is another coordinate
-// written beside it -- says `sha256="none"`.
+// app is built. The hash is the SHA-256 of the file the repository serves for
+// the coordinate, the `.aar` or else the `.jar` -- `sha256sum
+// media3-exoplayer-1.5.1.aar` of the one downloaded from
+// `https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/1.5.1/`
+// -- and the `sha256` Gradle module metadata gives that file is the same. A
+// coordinate that publishes no file of its own -- a multiplatform library's
+// root, whose android library is another coordinate written beside it --
+// says `sha256="none"`.
 //
 // A library the native compiler cannot build against says `jvm=true`, so a
 // program that reaches it is built with the JVM tools, as
