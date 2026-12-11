@@ -1005,10 +1005,35 @@ declaration itself. Two things about the name that are easy to get wrong:
   found in -- and `writeManifestElement` writes each, `${applicationId}`
   replaced by the app's package and every value escaped. Which XML a tag and
   a prop are is one table, `internal/androidtc/mavenpkg`, shared with the
-  reader and the emitter of a `maven:` import
+  reader and the emitter of a `maven:` import; it also says what each prop
+  holds (`AttrSpec.Kind`: a string, a bool, an int) and whether a declaration
+  has to say it (`Required`), so the writer of the XML and the writer of the
+  SNGL agree on what is unset without either knowing a prop by name
   (`cmd/sngl/testdata/android_manifest_nodes.txt`, `TestMergeManifest`,
   `TestMergeManifestDeclines`, `TestManifestFollowsSelection`,
   `TestWriteManifestElementEscapes`, `testdata/error_android_library.sngl`).
+- **What a library's manifest says is read whole or not at all.**
+  `mavenpkg.Read` turns an AAR's `AndroidManifest.xml` into the declarations
+  above, each `From` the library, and `Package.Source` writes them as a const
+  component of `manifest.…` nodes, through the parser and the formatter as the
+  `openapi:` scheme writes its package. A class name is resolved against the
+  *library's* package before it is written, since the app's is another. A
+  construct the table cannot say -- an element or an attribute with no row, a
+  `tools:` marker other than `node="merge"`, `ignore` and `targetApi`, a
+  placeholder other than `${applicationId}`, a bool or an int that is a
+  resource, an intent filter with `<data>` or several categories -- leaves out
+  the whole top-level declaration it is in and is a note naming the library
+  and the construct, never one attribute or one child: half a component is a
+  guess at what the library meant. An `<intent-filter>` of several actions is
+  a filter per action, each with the filter's one category, which matches what
+  the one did. The source does not depend on the order anything was found in
+  (libraries by coordinate after the root's, declarations by tag, name and
+  library, children the same way, attributes in the table's order), because
+  its hash is what an import pins; and a string literal escapes `{`, so
+  `${applicationId}` reaches the manifest's writer as written and is not an
+  interpolation (`TestReadResolvesNames`, `TestReadLeavesOut`,
+  `TestSourceEscapes`, `TestPackageSourceIsStable`, and the seven real
+  manifests of `TestReadManifestGoldens`).
 - **A native is never emitted.** Every call became a call to the host
   identifier, so a declaration would be read by nobody — and it is written as
   a stub over the zero value, which reads exactly like a real implementation.

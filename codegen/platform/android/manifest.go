@@ -44,24 +44,27 @@ func selectedLibraries(cfg Config, declared []ir.AndroidLibrary) ([]androidtc.Li
 	return buildLibraries(combo, cfg.GRPC, project), nil
 }
 
-// manifestUnset reports whether value says nothing of the prop: a string
-// left empty, and a maxSdk of 0. A bool always says something, so two that
-// differ are two answers.
-func manifestUnset(prop, value string) bool {
-	return value == "" || prop == "maxSdk" && value == "0"
+// manifestUnset reports whether value says nothing of the prop a declaration
+// of tag holds it in, as the table has it (mavenpkg.AttrSpec.Unset): a
+// string left empty, and an int of 0. A bool always says something, so two
+// that differ are two answers.
+func manifestUnset(tag, prop, value string) bool {
+	spec, _ := mavenpkg.Spec(tag)
+	a, _ := spec.Attr(prop)
+	return a.Unset(value)
 }
 
-// manifestWritten reports whether the prop's value is written into the XML:
-// exported always, another bool only where it is true, and anything else
-// where it is set.
-func manifestWritten(prop, value string) bool {
-	switch prop {
-	case "exported":
+// manifestWritten reports whether the attribute's value is written into the
+// XML: exported always, another bool only where it is true, and anything
+// else where it is set.
+func manifestWritten(a mavenpkg.AttrSpec, value string) bool {
+	switch {
+	case a.Prop == "exported":
 		return true
-	case "multiprocess", "directBootAware":
+	case a.Kind == mavenpkg.Bool:
 		return value == "true"
 	}
-	return !manifestUnset(prop, value)
+	return !a.Unset(value)
 }
 
 // manifestIdentity is what makes two declarations one entry: the tag and the
@@ -124,8 +127,8 @@ func mergeManifest(els []ir.ManifestElement) ([]ir.ManifestElement, error) {
 			case j < 0:
 				have.Attrs = append(have.Attrs, a)
 				at[i] = append(at[i], e.Pos)
-			case have.Attrs[j].Value == a.Value || manifestUnset(a.Name, a.Value):
-			case manifestUnset(a.Name, have.Attrs[j].Value):
+			case have.Attrs[j].Value == a.Value || manifestUnset(e.Tag, a.Name, a.Value):
+			case manifestUnset(e.Tag, a.Name, have.Attrs[j].Value):
 				have.Attrs[j].Value = a.Value
 				at[i][j] = e.Pos
 			default:
@@ -279,7 +282,7 @@ func writeManifestElement(w io.Writer, e ir.ManifestElement, appPackage, indent 
 	switch e.Tag {
 	case "application":
 		for _, a := range spec.Attrs {
-			if v := e.Attr(a.Prop); manifestWritten(a.Prop, v) {
+			if v := e.Attr(a.Prop); manifestWritten(a, v) {
 				fmt.Fprintf(w, "\n%s%s=\"%s\"", indent, a.XML, manifestValue(v, appPackage))
 			}
 		}
@@ -306,7 +309,7 @@ func writeManifestElement(w io.Writer, e ir.ManifestElement, appPackage, indent 
 		if a.Prop == "exported" && v == "" {
 			v = "false"
 		}
-		if manifestWritten(a.Prop, v) {
+		if manifestWritten(a, v) {
 			fmt.Fprintf(w, "%s%s=\"%s\"", sep, a.XML, manifestValue(v, appPackage))
 		}
 	}

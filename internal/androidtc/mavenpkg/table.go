@@ -2,9 +2,38 @@
 // declarations of sngl:platform/android/manifest, and which XML each is.
 package mavenpkg
 
+// Kind is what a declaration's prop holds, and so how its value is written.
+type Kind int
+
+const (
+	// String is a `const string`: unset where it is "".
+	String Kind = iota
+	// Bool is a `const bool` defaulting to false: "true" or "false".
+	Bool
+	// Int is a `const int` defaulting to 0, which says nothing: a decimal.
+	Int
+)
+
 // AttrSpec is one attribute of a manifest element: the prop a declaration
-// says it in, and the XML attribute it is.
-type AttrSpec struct{ Prop, XML string }
+// says it in, the XML attribute it is, what the prop holds, and whether a
+// declaration has to say it (the prop has no default).
+type AttrSpec struct {
+	Prop, XML string
+	Kind      Kind
+	Required  bool
+}
+
+// Unset reports whether value says nothing of the attribute: a string left
+// empty, and an int of 0. A bool always says something.
+func (a AttrSpec) Unset(value string) bool {
+	return value == "" || a.Kind == Int && value == "0"
+}
+
+// Default reports whether value is what the prop holds where a declaration
+// does not write it: nothing, or a bool that is false.
+func (a AttrSpec) Default(value string) bool {
+	return a.Unset(value) || a.Kind == Bool && value == "false"
+}
 
 // TagSpec is one manifest element: its tag, the component of
 // sngl:platform/android/manifest that declares one, and its attributes in the
@@ -14,40 +43,57 @@ type TagSpec struct {
 	Attrs          []AttrSpec
 }
 
+// Attr is the attribute a declaration of the element says in prop.
+func (t TagSpec) Attr(prop string) (AttrSpec, bool) {
+	for _, a := range t.Attrs {
+		if a.Prop == prop {
+			return a, true
+		}
+	}
+	return AttrSpec{}, false
+}
+
+// required is a string a declaration has to say, str one it may, boolean a
+// bool and number an int.
+func required(prop, xml string) AttrSpec { return AttrSpec{Prop: prop, XML: xml, Required: true} }
+func str(prop, xml string) AttrSpec      { return AttrSpec{Prop: prop, XML: xml} }
+func boolean(prop, xml string) AttrSpec  { return AttrSpec{Prop: prop, XML: xml, Kind: Bool} }
+func number(prop, xml string) AttrSpec   { return AttrSpec{Prop: prop, XML: xml, Kind: Int} }
+
 // tags is the one table a manifest's reader, the emitter of its SNGL and the
 // writer of an app's manifest share, in manifest order: what an app asks for
 // and defines, the application's own attribute, then what the application
 // holds.
 var tags = []TagSpec{
-	{"uses-permission", "permission", []AttrSpec{{"name", "android:name"}, {"maxSdk", "android:maxSdkVersion"}}},
-	{"permission", "definesPermission", []AttrSpec{{"name", "android:name"}, {"protectionLevel", "android:protectionLevel"}}},
-	{"application", "appComponentFactory", []AttrSpec{{"name", "android:appComponentFactory"}}},
+	{"uses-permission", "permission", []AttrSpec{required("name", "android:name"), number("maxSdk", "android:maxSdkVersion")}},
+	{"permission", "definesPermission", []AttrSpec{required("name", "android:name"), required("protectionLevel", "android:protectionLevel")}},
+	{"application", "appComponentFactory", []AttrSpec{required("name", "android:appComponentFactory")}},
 	{"service", "service", []AttrSpec{
-		{"name", "android:name"},
-		{"exported", "android:exported"},
-		{"foregroundServiceType", "android:foregroundServiceType"},
-		{"enabled", "android:enabled"},
-		{"permission", "android:permission"},
-		{"directBootAware", "android:directBootAware"},
+		required("name", "android:name"),
+		boolean("exported", "android:exported"),
+		str("foregroundServiceType", "android:foregroundServiceType"),
+		str("enabled", "android:enabled"),
+		str("permission", "android:permission"),
+		boolean("directBootAware", "android:directBootAware"),
 	}},
 	{"provider", "provider", []AttrSpec{
-		{"name", "android:name"},
-		{"authority", "android:authorities"},
-		{"exported", "android:exported"},
-		{"enabled", "android:enabled"},
-		{"multiprocess", "android:multiprocess"},
+		required("name", "android:name"),
+		required("authority", "android:authorities"),
+		boolean("exported", "android:exported"),
+		str("enabled", "android:enabled"),
+		boolean("multiprocess", "android:multiprocess"),
 	}},
 	{"receiver", "receiver", []AttrSpec{
-		{"name", "android:name"},
-		{"exported", "android:exported"},
-		{"enabled", "android:enabled"},
-		{"permission", "android:permission"},
-		{"directBootAware", "android:directBootAware"},
+		required("name", "android:name"),
+		boolean("exported", "android:exported"),
+		str("enabled", "android:enabled"),
+		str("permission", "android:permission"),
+		boolean("directBootAware", "android:directBootAware"),
 	}},
-	{"meta-data", "metaData", []AttrSpec{{"name", "android:name"}, {"value", "android:value"}, {"resource", "android:resource"}}},
+	{"meta-data", "metaData", []AttrSpec{required("name", "android:name"), str("value", "android:value"), str("resource", "android:resource")}},
 	// Written as child elements, <action> and <category>, each by its
 	// android:name, and not as attributes.
-	{"intent-filter", "intentFilter", []AttrSpec{{"action", "action"}, {"category", "category"}}},
+	{"intent-filter", "intentFilter", []AttrSpec{required("action", "action"), str("category", "category")}},
 }
 
 // Spec is the element tag names.
