@@ -4887,6 +4887,12 @@ func elementRefCallInfo(call *ast.CallExpr) (string, string, bool) {
 // resolveCallStmt converts a checked call expression into a CallStmt.
 // Component instantiations are handled before this is called.
 func (c *checker) resolveCallStmt(x *ast.CallStmt, callExpr ir.Expr) ir.Stmt {
+	// A conversion runs nothing, so in a view body it is a value where a node
+	// goes, and a slot holding only one had no node to render.
+	if _, ok := callExpr.(*ir.Conversion); ok && c.funcDepth == 0 {
+		c.error(x.Pos, "a value is not a statement: show it with a node, such as ui.text(value=…), or use it in one")
+		return nil
+	}
 	var call *ir.Call
 	if c, ok := callExpr.(*ir.Call); ok {
 		call = c
