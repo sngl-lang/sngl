@@ -1269,6 +1269,11 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 		if tt2, et2 := exprType(thenExpr), exprType(elseExpr); !tt2.Equal(et2) {
 			c.error(x.Pos, "ternary branches have mismatched types %s and %s (add an explicit conversion)", tt2, et2)
 		}
+	} else if stringReprBesideString(tt, et) && et.IsAssignableTo(tt) {
+		// The else arm is assigned into the ternary's type, which is the
+		// then arm's: a date beside a string held both as they were written,
+		// and the temporary a target declares for it took only one.
+		elseExpr = c.coerce(x.Else, elseExpr, tt, initSlot(*x.Else.ExprPos()))
 	} else if armsDisagree(tt, et) {
 		// A bare name an arm meant as a member of the enum the other arm is
 		// reads whatever the scope binds under it, a component of the same
@@ -1278,6 +1283,15 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 		c.error(x.Pos, "ternary branches have mismatched types %s and %s", w, g)
 	}
 	return &ir.Ternary{AST: x, Type: typ, Cond: condExpr, Then: thenExpr, Else: elseExpr}
+}
+
+// stringReprBesideString reports whether one of a and b is a string and the
+// other a struct with a string form: a date, a time, a datetime.
+func stringReprBesideString(a, b *ir.Type) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	return a.Kind == ir.TypeString && ir.StringReprStruct(b) || ir.StringReprStruct(a) && b.Kind == ir.TypeString
 }
 
 // emptyLiteral reports whether e is an empty list or map literal, `[]`,
