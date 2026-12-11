@@ -70,6 +70,45 @@ func TestMergeManifestDeclines(t *testing.T) {
 	}
 }
 
+// TestManifestShapeDeclines declines what no manifest holds, each as an
+// ir.Declined: an element the table does not know, an intent filter of
+// nothing, a child a component does not hold, and a child of a leaf.
+func TestManifestShapeDeclines(t *testing.T) {
+	within := func(parent ir.ManifestElement, child ir.ManifestElement) ir.ManifestElement {
+		parent.Children = []ir.ManifestElement{child}
+		return parent
+	}
+	for want, e := range map[string]ir.ManifestElement{
+		"<gadget> is no element a manifest declaration is written as":                     el("gadget", "", "name", "g"),
+		"an <intent-filter> is written in the provider, receiver or service it is of":     el("intent-filter", "", "action", "a"),
+		"a <provider> holds a <meta-data> or an <intent-filter>, not a <uses-permission>": within(el("provider", "", "name", "p"), el("uses-permission", "", "name", "u")),
+		"a <meta-data> holds no other declaration":                                        within(el("meta-data", "", "name", "m"), el("meta-data", "", "name", "n")),
+	} {
+		pkg := &ir.Package{}
+		pkg.Reached.Manifest = []ir.ManifestElement{e}
+		_, err := manifestElements(pkg, Config{Package: "test.sngl.app"}.withDefaults())
+		if _, ok := errors.AsType[ir.Declined](err); !ok || !strings.Contains(err.Error(), want) {
+			t.Errorf("want a decline saying %q, got %v", want, err)
+		}
+	}
+	held := within(el("receiver", "", "name", "r"), el("intent-filter", "", "action", "a"))
+	if err := checkManifestShape([]ir.ManifestElement{held, el("meta-data", "", "name", "m")}, ""); err != nil {
+		t.Errorf("a receiver holding an intent filter is declined: %v", err)
+	}
+}
+
+// TestMergeManifestNamesAMark says of the side a mark declared, which is
+// written at no node, that a mark declared it.
+func TestMergeManifestNamesAMark(t *testing.T) {
+	at := el("service", "", "name", "s", "exported", "true")
+	at.Pos.File, at.Pos.Line, at.Pos.Column = "a.sngl", 3, 5
+	_, err := mergeManifest([]ir.ManifestElement{el("service", "", "name", "s", "exported", "false"), at})
+	want := `<service android:name="s">: exported is "false" declared by #[android.service] and "true" at a.sngl:3:5; a manifest entry says one`
+	if err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("want %q, got %v", want, err)
+	}
+}
+
 // TestManifestFollowsSelection writes a declaration a library brought only
 // where the build is built with that library at that version, and a Gradle
 // build, whose AARs say their own, writes only what was written by hand.

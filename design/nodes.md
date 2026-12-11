@@ -975,8 +975,8 @@ declaration itself. Two things about the name that are easy to get wrong:
   const string, bool or int; `ir.NoteReachedMarks` reads them off each
   instance as it reads a library's (`ManifestElement`, a declaration written
   in another being its child and not an entry of its own), a prop handed down
-  or a child that is no declaration sets `UnreadManifest` for the build to
-  decline, and passInlinePure drops the node. The package is its own and not
+  sets `UnreadManifest` and a child that is no declaration
+  `UnheldManifestChild`, each for the build to decline saying which, and passInlinePure drops the node. The package is its own and not
   `sngl:platform/android` because `service` and `permission` are macros
   there already and a package declares a name once; a package below a
   platform's own is that platform's. The note appends what it finds and the
@@ -984,7 +984,11 @@ declaration itself. Two things about the name that are easy to get wrong:
   libraries each adding a `<meta-data>` to androidx.startup's provider is the
   case -- whose children are the union, an attribute unset on one side (`""`,
   a `maxSdk` of 0) takes the other's value, and two set values that differ,
-  two bools among them, are declined naming both positions. `from` is a prop
+  two bools among them, are declined naming both positions (a service a mark
+  declared is written at no node, and is named as the mark's). What no
+  manifest holds -- an intent filter of nothing, a child of a leaf, a tag the
+  table does not know -- is declined too (`checkManifestShape`,
+  `TestManifestShapeDeclines`). `from` is a prop
   naming the library that brought a declaration, as group:module:version,
   and a child has its parent's: it is a prop and not a wrapper node so the
   note reads a literal where the node is written. A declaration with one is

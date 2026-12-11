@@ -29,9 +29,12 @@ type ReachedMarks struct {
 	// merging the ones that name one entry is the build's.
 	Manifest []ManifestElement `json:",omitempty"`
 	// UnreadManifest says a reached manifest declaration holds a prop that is
-	// no constant read here, or a child that is no manifest declaration, for
-	// the build to decline rather than leave it out.
+	// no constant read here, for the build to decline rather than leave it
+	// out.
 	UnreadManifest bool `json:",omitempty"`
+	// UnheldManifestChild says a reached manifest declaration holds a child
+	// that is no manifest declaration, which no manifest entry holds.
+	UnheldManifestChild bool `json:",omitempty"`
 }
 
 // ManifestAttr is one prop of a manifest declaration: Name is the prop's,
@@ -181,7 +184,7 @@ func NoteReachedMarks(pkg *Package) {
 				cc = child.Component.In(pkg)
 			}
 			if cc == nil || cc.ManifestTag == "" {
-				pkg.Reached.UnreadManifest = true
+				pkg.Reached.UnheldManifestChild = true
 				continue
 			}
 			nested[child] = true

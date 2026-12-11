@@ -35,6 +35,8 @@ func buildLibraries(c androidtc.Combo, grpc bool, project []androidtc.Lib) []and
 // in (mergeLibs).
 func selectedLibraries(cfg Config, declared []ir.AndroidLibrary) ([]androidtc.Lib, error) {
 	combo := cfg.combo()
+	// cfg.GRPC must agree with what Build asks of the output, whether it
+	// holds SnglGrpc.kt (build.go), or the two select different libraries.
 	project, err := selectLibraries(combo.Libs(), declared)
 	if err != nil {
 		return nil, err
@@ -83,6 +85,15 @@ func manifestEntry(e ir.ManifestElement) string {
 	return fmt.Sprintf("<%s android:name=%q>", e.Tag, e.Attr("name"))
 }
 
+// manifestWhere says where a side of a clash was declared: at the node, or,
+// for one written at no node, by the mark that declares a service.
+func manifestWhere(tag string, pos ast.Pos) string {
+	if pos.Line == 0 && tag == "service" {
+		return "declared by #[android.service]"
+	}
+	return "at " + pos.String()
+}
+
 // mergeManifest merges by identity: two declarations of one tag and name are
 // one element, holding the children of both, merged the same way. An
 // attribute one left unset takes the other's value, and two that set it
@@ -118,7 +129,7 @@ func mergeManifest(els []ir.ManifestElement) ([]ir.ManifestElement, error) {
 				have.Attrs[j].Value = a.Value
 				at[i][j] = e.Pos
 			default:
-				return nil, ir.Decline("android", "%s: %s is %q at %s and %q at %s; a manifest entry says one", manifestEntry(*have), a.Name, have.Attrs[j].Value, at[i][j], a.Value, e.Pos)
+				return nil, ir.Decline("android", "%s: %s is %q %s and %q %s; a manifest entry says one", manifestEntry(*have), a.Name, have.Attrs[j].Value, manifestWhere(e.Tag, at[i][j]), a.Value, manifestWhere(e.Tag, e.Pos))
 			}
 		}
 		have.Children = append(have.Children, e.Children...)
@@ -190,6 +201,9 @@ func checkManifestShape(els []ir.ManifestElement, parent string) error {
 // only where the build is built with that library at that version, and never
 // by a Gradle build, whose libraries say their own.
 func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) ([]ir.ManifestElement, error) {
+	if pkg.Reached.UnheldManifestChild {
+		return nil, ir.Decline("android", "a manifest declaration holds only other manifest declarations, each written out where it stands: a <meta-data> or an <intent-filter>")
+	}
 	if pkg.Reached.UnreadManifest {
 		return nil, ir.Decline("android", "a manifest declaration's props are constants the build reads where the node is written; write them out, or name a const that does")
 	}

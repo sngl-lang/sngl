@@ -25,4 +25,5 @@
 // whose they are: such a declaration is written only where the app is built
 // with that library at that version, and never by a Gradle build, whose
 // libraries say their own. One written by hand has none and is always
-// written.
+// written. A declaration written in another is its parent's, whatever `from`
+// it says of its own: it is written where its parent is.

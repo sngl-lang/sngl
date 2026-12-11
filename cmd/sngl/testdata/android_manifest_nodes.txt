@@ -14,6 +14,22 @@ cmp g/app/src/main/AndroidManifest.xml want.xml
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c clash.sngl
 stderr '<service android:name="x.S">: permission is "a" at .*clash.sngl:\d+:\d+ and "b" at .*clash.sngl:\d+:\d+; a manifest entry says one'
 
+# A mark declares a service too, and is one side of a clash as a node is.
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c marked.sngl
+stderr '<service android:name="x.S">: exported is "false" declared by #\[android.service\] and "true" at .*marked.sngl:\d+:\d+; a manifest entry says one'
+
+# An intent filter is of the provider, receiver or service it is written in.
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c loose.sngl
+stderr 'loose.sngl:\d+:\d+: an <intent-filter> is written in the provider, receiver or service it is of'
+
+# A prop handed down is no constant where the node is written.
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c handed.sngl
+stderr 'a manifest declaration''s props are constants the build reads where the node is written; write them out, or name a const that does'
+
+# What a declaration holds is other declarations, and nothing that is shown.
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c shown.sngl
+stderr 'a manifest declaration holds only other manifest declarations, each written out where it stands: a <meta-data> or an <intent-filter>'
+
 -- app.sngl --
 import android "sngl:platform/android"
 import manifest "sngl:platform/android/manifest"
@@ -65,6 +81,50 @@ const component two ui.node {
 ui.app {
     one()
     two()
+    ui.text(value="x")
+}
+-- marked.sngl --
+import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+#[android.service("x.S")]
+const component one ui.node {
+    manifest.service(name="x.S", exported=true)
+}
+
+ui.app {
+    one()
+    ui.text(value="x")
+}
+-- loose.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+ui.app {
+    manifest.intentFilter(action="a")
+    ui.text(value="x")
+}
+-- handed.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+const component brings(const who string) ui.node {
+    manifest.receiver(name=who)
+}
+
+ui.app {
+    brings(who="x.R")
+    ui.text(value="x")
+}
+-- shown.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+ui.app {
+    manifest.provider(name="x.P", authority="a") {
+        ui.text(value="y")
+    }
     ui.text(value="x")
 }
 -- want.xml --
