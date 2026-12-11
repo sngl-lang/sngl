@@ -21,6 +21,10 @@ type scaffoldData struct {
 	// ComponentActivity: SnglActivity, where the program overrides a host
 	// method.
 	ActivityBase string
+	// HostActivity is the class of the program's activity component, which
+	// MainScreen.kt declares and the manifest names; "" for none, where the
+	// scaffold writes MainActivity.kt.
+	HostActivity string
 	// Activities, when non-empty, replaces the default MainActivity
 	// declaration in AndroidManifest.xml with one entry per element.
 	// Used by batch snapshot to declare N activities in a single APK.
@@ -97,6 +101,7 @@ func newScaffoldData(cfg Config) scaffoldData {
 		Gradle:          cfg.UseGradle(),
 		HasGoLib:        cfg.hasGoLib(),
 		ActivityBase:    cfg.activityBaseName(),
+		HostActivity:    cfg.hostActivity,
 
 		SupportsPictureInPicture: cfg.SupportsPictureInPicture,
 		ConfigChanges:            cfg.ConfigChanges,

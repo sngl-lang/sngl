@@ -87,8 +87,12 @@ type Config struct {
 	goBound []string
 	// activityBase is whether MainScreen.kt declares SnglActivity, the
 	// class carrying the program's `#[kt.override]`s, for MainActivity to
-	// extend.
+	// extend, where the program declares no activity of its own.
 	activityBase bool
+	// hostActivity is the class of the program's activity component
+	// (#[android.component(activity)]), which MainScreen.kt declares; "" for
+	// none, where the scaffold writes MainActivity.kt.
+	hostActivity string
 	// i18n is whether the build writes the i18n runtime, which SnglProcess
 	// then loads; a sources-only build leaves it to the host.
 	i18n      bool
@@ -257,6 +261,9 @@ type ktSource struct {
 	// activityBase is whether the body declares SnglActivity, which
 	// MainActivity then extends.
 	activityBase bool
+	// hostActivity is the class of the program's activity component the
+	// body declares, "" for none.
+	hostActivity string
 }
 
 // write emits src as the file name in sink.
@@ -288,6 +295,10 @@ type irAndroidAnalysis struct {
 	*codegen.CommonAnalysis
 	binds     []irAndroidBind
 	computeds []irAndroidComputed
+	// selves are the #[kt.self] vars: each the `this` of a class the host
+	// makes, which the state holds while one is alive rather than as Compose
+	// state (selfMemberKt).
+	selves []*ir.Var
 	// shared names the binds a composable other than MainScreen reads. Those
 	// are declared at file level rather than remembered in MainScreen: a
 	// component built at run time is a composable of its own, and a local of
@@ -498,6 +509,10 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAndroidAnalysis {
 		if ov.IsConst() {
 			continue
 		}
+		if v := ov.Var(); v != nil && v.SelfOf != nil {
+			info.selves = append(info.selves, v)
+			continue
+		}
 		info.binds = append(info.binds, bindFor(ctx.Pkg, ov.Name(), ov.Type(), ov.Init()))
 	}
 	info.shared = sharedPageState(ctx)
@@ -580,6 +595,9 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	for _, comp := range info.computeds {
 		stateNames[comp.name] = struct{}{}
 	}
+	for _, v := range info.selves {
+		stateNames[v.Name] = struct{}{}
+	}
 	scoped := stateScopedFuncs(ctx, stateNames, stateReaching)
 
 	var stateFuncs []*ir.Func
@@ -625,6 +643,15 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			ctx.Fail(ir.Decline("android", "#[kt.override(%q)] on %s: its component is rendered conditionally or repeated, and the host reaches only a component that is always there; render it unconditionally and decide inside it", fn.KtOverride, fn.Name))
 		}
 	}
+	// A class component is one instance for the process, which the host
+	// makes, so one composed on its own -- under an `if` or a `for` -- is one
+	// per showing that no host makes.
+	for _, cc := range ctx.NonRootComponents() {
+		if hc := cc.Component.HostClass; hc != nil {
+			ctx.Fail(ir.Decline("android", "component %s is the host class %s, one instance for the process, and it is rendered conditionally or repeated; render it unconditionally and decide inside it", hc.Component, hc.Name))
+		}
+	}
+	classes := hostClasses(info.selves, stateFuncs, cfg, testMode, kc)
 
 	var testRewrites map[string]string
 	{
@@ -639,6 +666,9 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		// accessor can read `c.<name>`), hence view sites read `state.<name>`.
 		for _, comp := range info.computeds {
 			rewrites[comp.name] = "state." + comp.name
+		}
+		for _, v := range info.selves {
+			rewrites[v.Name] = "state." + v.Name
 		}
 		// Component-level user funcs live on MainScreenState too —
 		// callers in the composable invoke them via `state.<name>()`.
@@ -879,6 +909,9 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 				fmt.Fprintf(&body, "    var %s by %s%s(%s)\n", bind.name, kc.Name(ktMutableStateOf), stateTypeArg(bind, initVal), initVal)
 			}
 		}
+		for _, v := range info.selves {
+			body.WriteString(selfMemberKt(kc, v))
+		}
 		// Getters, not derivedStateOf: one read outside any composition and
 		// then invalidated leaves Compose never idle, so waitForIdle hangs.
 		for _, comp := range info.computeds {
@@ -914,8 +947,14 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	}
 	writeProcessKt(&body, kc, cfg, mounts.String())
 	// A test starts no process, so no host method reaches its state.
-	hasActivityBase := false
-	if !testMode {
+	hasActivityBase, hostActivity := false, ""
+	switch {
+	case len(classes) > 0:
+		if err := writeHostClassesKt(&body, kc, classes); err != nil {
+			ctx.Fail(err)
+		}
+		hostActivity = classes[0].Decl.Name
+	case !testMode:
 		wrote, err := writeActivityBaseKt(&body, kc, stateFuncs)
 		if err != nil {
 			ctx.Fail(err)
@@ -1051,6 +1090,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		imports:      kc.Imports(),
 		body:         kotlin.PruneLibraryDataClasses(body.String(), ctx.Pkg),
 		activityBase: hasActivityBase,
+		hostActivity: hostActivity,
 	}, testRewrites
 }
 

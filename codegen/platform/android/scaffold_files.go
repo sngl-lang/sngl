@@ -29,11 +29,12 @@ func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 	static := func(name, content string) *codegen.OutputFile {
 		return codegen.BytesFile(name, []byte(content))
 	}
-	files := []*codegen.OutputFile{
-		file("AndroidManifest.xml", writeManifestXML),
-		file("MainActivity.kt", writeMainActivityKt),
-		file("Theme.kt", writeThemeKt),
+	files := []*codegen.OutputFile{file("AndroidManifest.xml", writeManifestXML)}
+	// A program declaring its own activity has MainScreen.kt declare it.
+	if d.HostActivity == "" {
+		files = append(files, file("MainActivity.kt", writeMainActivityKt))
 	}
+	files = append(files, file("Theme.kt", writeThemeKt))
 	// A batch snapshot's activities each show a doc of their own package,
 	// whose process each activity starts; one program's app has one.
 	if len(d.Activities) == 0 {
@@ -99,7 +100,11 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
         android:theme="@android:style/Theme.Material.Light.NoActionBar">`)
 	activities := d.Activities
 	if len(activities) == 0 {
-		activities = []ManifestActivity{{Name: "MainActivity", IsLauncher: true}}
+		name := "MainActivity"
+		if d.HostActivity != "" {
+			name = d.HostActivity
+		}
+		activities = []ManifestActivity{{Name: name, IsLauncher: true}}
 	}
 	for _, a := range activities {
 		fmt.Fprintf(w, `

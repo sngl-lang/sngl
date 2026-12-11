@@ -560,7 +560,7 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 			c.error(*comp.AST.Body.Stmts[i].StmtPos(), "#[android.component(service)]: a service component's body is empty; a service draws nothing")
 		}
 	}
-	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Kind: cm.kind, Service: cm.service}
+	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, Service: cm.service}
 	if hc.Name == "" {
 		r, size := utf8.DecodeRuneInString(comp.Name)
 		hc.Name = string(unicode.ToUpper(r)) + comp.Name[size:]
@@ -569,6 +569,7 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 		hc.Service.Class = "." + hc.Name
 	}
 	comp.HostClass = hc
+	self.SelfOf = hc
 }
 
 // isKotlinHostType reports whether t is a #[kt.native] struct.

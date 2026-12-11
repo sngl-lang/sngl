@@ -670,6 +670,29 @@ declaration itself. Two things about the name that are easy to get wrong:
   is a keyword, so the grammar admits it as a mark's name and as a func's,
   and `registerFunc` refuses it for any func but a macro
   (`testdata/error_kt_self.sngl`, `error_func_named_component.sngl`).
+- **A class component is spliced like any other, and its class is found by
+  its self var.** The lowering inlines the component (`passNoInlineComponents`)
+  and its slot's content with it, so an activity's body is `MainScreen`
+  unchanged and the component leaves no declaration a backend could ask for
+  its class. The `#[kt.self]` var says it instead: `checkHostClass` sets
+  `Var.SelfOf`, which a copy keeps, so the build's `self__inst0` names its
+  class (`HostClass.SelfVar` is the checked var, not the build's). android
+  holds it on `MainScreenState` as a nullable field and a getter that raises
+  while no instance is alive, not as Compose state, and writes the class in
+  MainScreen.kt (`writeHostClassesKt`, `hostclass.go`) with SnglActivity's
+  override wiring: an activity's `onCreate` is always there and starts the
+  process, sets the field, runs the funcs naming `onCreate` and then sets
+  `AppTheme { MainScreen() }` as the content, and its `onDestroy` clears the
+  field where it is still this instance. Every `#[kt.override]` func joins the
+  activity's class, its component's or not. The manifest names the class and
+  the scaffold writes no MainActivity.kt (`Config.hostActivity`); a program
+  with no activity component, a sources-only build and a test keep
+  SnglActivity and the scaffold's MainActivity until the library declares the
+  activity. A class component is one instance for the process: composed on
+  its own, under an `if` or a `for`, it is declined, as a `kt.override` func
+  there is
+  (`testdata/android_host_activity.txtar`,
+  `cmd/sngl/testdata/android_host_class_conditional.txt`).
 - **What a reached declaration says a build needs is noted before anything
   inlines.** A walk at emit time finds a fact only on a native: the lowering
   inlines a component into its caller and the optimizer folds a pure func's

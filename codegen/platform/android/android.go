@@ -195,6 +195,7 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		return err
 	}
 	cfg.activityBase = src.activityBase
+	cfg.hostActivity = src.hostActivity
 	if err := checkLibraries(req.Pkg); err != nil {
 		return err
 	}

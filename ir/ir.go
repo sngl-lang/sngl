@@ -1516,6 +1516,12 @@ type Var struct {
 	// reads: its call site sets it, as it sets a prop, so it is no state of
 	// the instance.
 	Provided bool `json:"-"`
+
+	// SelfOf is the host class whose `this` the var is: a #[kt.self] var.
+	// Copied with the var, so the build's copy and each splice's (`__instN`)
+	// say it too, which is how a backend finds the class once the component
+	// declaring it is inlined.
+	SelfOf *HostClass `json:"-"`
 }
 
 func (v *Var) SymName() string { return v.Name }
@@ -1575,8 +1581,12 @@ type HostClass struct {
 	Name string
 	// Base is the class extended: the self var's type, a #[kt.native] struct.
 	Base *Type
-	// SelfVar is the component's #[kt.self] var.
+	// SelfVar is the component's #[kt.self] var, as checked: a build finds
+	// its own copy by the copy's SelfOf.
 	SelfVar *Var
+	// Component is the declaring component's name, which a read of the self
+	// var while no instance is alive names.
+	Component string
 	// Kind is "activity" or "service".
 	Kind string
 	// Service is a service's manifest entry, its Class "." + Name. Zero for
