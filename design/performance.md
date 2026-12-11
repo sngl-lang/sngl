@@ -217,7 +217,14 @@ targets in parallel) is not a saving.
   document does not hold (`otherPagesNodes`). None of the answers is the
   document's: the first seven are the package's, kept on the compilation's
   `windowShared` beside the analysis it already shares, and the last is the
-  stack's (`stackNodes`). On the docs site -- 1,762 files -- they were 257 s
+  stack's (`stackNodes`). An answer stands for as long as the package does.
+  What a compilation edits of it before any document (`dropUnheardKeys`, the
+  one slot retarget) comes before the first ask; what a document can edit
+  -- `respellWindowWrites` drops its surface id's writes from the package's
+  funcs, once per distinct id -- forgets the answers (`forgetPackage`), so
+  a compilation with a second surface id asks again, as it would have
+  walked again. Any other per-document edit of the package has to do the
+  same (`TestWindowSharedForgetsThePackageWhenADocumentEditsIt`). On the docs site -- 1,762 files -- they were 257 s
   of the build's 371 s of CPU, and it builds in 53 s of CPU and 43 s on the
   clock where it took 355 s, writing the same bytes. `ir.Walk` allocates
   nothing, so this is the one saving here that the allocation profile could

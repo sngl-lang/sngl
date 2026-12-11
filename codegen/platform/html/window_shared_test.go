@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"testing"
 
+	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/codegen/canvasutil"
 
 	"duckfam.us/sngl/ir"
@@ -145,5 +146,42 @@ func TestWindowSharedWalksTheScriptOnce(t *testing.T) {
 	ws.respellWindowWrites(pkg, doc, nil)
 	if len(funcs) == 0 || &funcs[0] != &ws.pkgFuncs[0] {
 		t.Error("each document re-collects the package's funcs")
+	}
+}
+
+// What the compilation keeps of the package -- the elements its writes name,
+// the helpers it renders, what a test reads -- is asked again once a
+// document's id drops writes from the package's funcs: an answer kept from
+// before the edit is not the package's any more.
+func TestWindowSharedForgetsThePackageWhenADocumentEditsIt(t *testing.T) {
+	write := func(to string) ir.Stmt {
+		return &ir.Assign{
+			Target: &ir.Select{Operand: &ir.Ident{Name: to, IsElementRef: true}, Field: "visible"},
+			Value:  &ir.Literal{Type: ir.TypBool, Value: "false"},
+		}
+	}
+	shared := &ir.Func{Name: "shared", Block: []ir.Stmt{write("first"), write("second"), write("kept")}}
+	pkg := &ir.Package{Funcs: []*ir.Func{shared}}
+	ws := newWindowShared("", nil)
+
+	ws.respellWindowWrites(pkg, &ir.NodeInst{ID: "first"}, nil)
+	if got := ws.writtenIn(pkg); got["first"] || !got["second"] || !got["kept"] {
+		t.Fatalf("after the first document: written = %v", got)
+	}
+	ws.rendersOnce("tag", func() bool { return true })
+	ws.reads = []codegen.InstanceRead{}
+
+	// The same id again drops nothing, and keeps what was asked.
+	ws.respellWindowWrites(pkg, &ir.NodeInst{ID: "first"}, nil)
+	if ws.written == nil || ws.renders == nil || ws.reads == nil {
+		t.Fatal("a document that edits nothing forgot the package's answers")
+	}
+
+	ws.respellWindowWrites(pkg, &ir.NodeInst{ID: "second"}, nil)
+	if ws.renders != nil || ws.reads != nil {
+		t.Error("the helpers and reads asked before a second id's drop are still held")
+	}
+	if got := ws.writtenIn(pkg); got["second"] || !got["kept"] {
+		t.Errorf("after a second document id: written = %v, want only kept", got)
 	}
 }

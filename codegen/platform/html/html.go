@@ -260,12 +260,24 @@ type windowShared struct {
 	// (renders, by tag), what a test reads through an instance (reads), and
 	// the elements a lowered write names (written). Each is a walk of the
 	// whole package, and together they were seven tenths of the docs site's
-	// build (design/performance.md). Asked first as the first document's
-	// script ends, after the package-wide edits a compilation makes
-	// (dropUnheardKeys, rewriteSlotCallsOnce).
+	// build (design/performance.md). An answer stands for as long as the
+	// package does: the edits a compilation makes of it before any document
+	// (dropUnheardKeys, rewriteSlotCallsOnce) come before the first ask, and
+	// the one a document can make -- respellWindowWrites dropping its id's
+	// writes from the package's funcs, once per distinct id -- forgets them
+	// (forgetPackage). Any other edit of the package made per document has
+	// to do the same.
 	renders map[string]bool
 	reads   []codegen.InstanceRead
 	written map[string]bool
+}
+
+// forgetPackage drops what was asked of the package before an edit of it, so
+// the next document asks again: a compilation with a second surface id drops
+// that id's writes after the first document's answers were kept, and
+// inlineUpdated would go on reading the elements they named.
+func (s *windowShared) forgetPackage() {
+	s.renders, s.reads, s.written = nil, nil, nil
 }
 
 // rendersOnce is ask's answer for the element tag names, asked once.
@@ -4357,6 +4369,7 @@ func (s *windowShared) respellWindowWrites(pkg *ir.Package, doc *ir.NodeInst, bo
 	if !s.respelled[doc.ID] {
 		s.respelled[doc.ID] = true
 		dropDocWrites(doc.ID, s.pkgFuncs)
+		s.forgetPackage()
 	}
 	dropDocWrites(doc.ID, scriptFuncs(body))
 }
