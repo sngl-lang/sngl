@@ -11,7 +11,8 @@ cmp out/AndroidManifest.xml want.xml
 cmp out/sngl-libs.json want-libs.json
 
 # What the program says of an entry stands over what the library's manifest
-# says of it.
+# says of it; a bool it leaves out says nothing, so the library's
+# exported=true stands.
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=own own.sngl
 cmp own/AndroidManifest.xml want_own.xml
 
@@ -40,7 +41,7 @@ import ui "sngl:ui"
 
 ui.app {
     work.library()
-    manifest.service(name="androidx.work.impl.background.systemjob.SystemJobService", exported=true, permission="x.OTHER")
+    manifest.service(name="androidx.work.impl.background.systemjob.SystemJobService", permission="x.OTHER")
     ui.text(value="x")
 }
 -- conflict.sngl --

@@ -35,43 +35,47 @@ var passForeignPrimitive = pass{
 		var bad error
 		ir.WalkStmts(pkg, func(s ir.Stmt) error {
 			n, ok := s.(*ir.NodeInst)
-			if !ok || n.Component.In(pkg) == nil || bad != nil {
+			if !ok || bad != nil {
+				return nil
+			}
+			c := n.Component.In(pkg)
+			if c == nil {
 				return nil
 			}
 			// A node that only names what another platform's build links
 			// or declares -- an android.library, a manifest declaration --
 			// renders nothing by declaration, here as there: a component
 			// two targets share holds it, and passInlinePure drops it.
-			if c := n.Component.In(pkg); c.LibraryProps != nil || c.ManifestTag != "" {
+			if c.LibraryProps != nil || c.ManifestTag != "" {
 				return nil
 			}
-			if f := n.Component.In(pkg).Foreign; n.Component.In(pkg).IsNative() {
+			if f := c.Foreign; c.IsNative() {
 				// A host's own widget is the same case from the other side:
 				// only the platform built on that host can call it.
 				if opts.RendersNative == nil || !opts.RendersNative(f.Scheme) {
 					bad = ir.Decline(opts.Platform, "%s: component %q is %s's %s (#[%s.native]) and this build targets %s, which renders no %s widget",
-						ir.NodePos(n), n.Component.In(pkg).Name, f.Scheme, f.Name, f.Scheme, opts.Platform, f.Scheme)
+						ir.NodePos(n), c.Name, f.Scheme, f.Name, f.Scheme, opts.Platform, f.Scheme)
 				}
 				return nil
 			}
-			ns, _, ok := strings.Cut(n.Component.In(pkg).Intrinsic, ":")
+			ns, _, ok := strings.Cut(c.Intrinsic, ":")
 			if !ok {
 				// A component of another platform's package that is no
 				// primitive -- html's wildcard `element`, `html.div` -- is
 				// that platform's all the same.
-				if plat := platformPackage(n.Component.In(pkg).PkgPath()); plat != "" && plat != opts.Platform {
-					bad = ir.UnimplementedNode(n.Component.In(pkg), n.AST, n.Component.In(pkg).Name, opts.Platform)
+				if plat := platformPackage(c.PkgPath()); plat != "" && plat != opts.Platform {
+					bad = ir.UnimplementedNode(c, n.AST, c.Name, opts.Platform)
 				}
 				return nil
 			}
 			if ns == opts.Platform {
 				return nil
 			}
-			if opts.ClaimsIntrinsic != nil && opts.ClaimsIntrinsic(n.Component.In(pkg).Intrinsic) {
+			if opts.ClaimsIntrinsic != nil && opts.ClaimsIntrinsic(c.Intrinsic) {
 				return nil
 			}
 			bad = ir.Decline(opts.Platform, "%s: component %q is %s's platform primitive (#[intrinsic(%q)]) and this build targets %s, which declares no implementation of it",
-				ir.NodePos(n), n.Component.In(pkg).Name, ns, n.Component.In(pkg).Intrinsic, opts.Platform)
+				ir.NodePos(n), c.Name, ns, c.Intrinsic, opts.Platform)
 			return nil
 		})
 		if bad != nil {

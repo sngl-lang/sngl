@@ -10,6 +10,11 @@ cmp d/AndroidManifest.xml want_direct.xml
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=g app.sngl
 cmp g/app/src/main/AndroidManifest.xml want.xml
 
+# A node that names a library's entry to add to it leaves out the bools it
+# does not write: the toolchain's ProfileInstallReceiver stays exported.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=r restated.sngl
+cmp r/AndroidManifest.xml want_restated.xml
+
 # Two nodes that say different things of one entry are not one manifest.
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c clash.sngl
 stderr '<service android:name="x.S">: permission is "a" at .*clash.sngl:\d+:\d+ and "b" at .*clash.sngl:\d+:\d+; a manifest entry says one'
@@ -124,6 +129,16 @@ import ui "sngl:ui"
 ui.app {
     manifest.provider(name="x.P", authority="a") {
         ui.text(value="y")
+    }
+    ui.text(value="x")
+}
+-- restated.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+ui.app {
+    manifest.receiver(name="androidx.profileinstaller.ProfileInstallReceiver") {
+        manifest.metaData(name="mine.Key", value="v")
     }
     ui.text(value="x")
 }
@@ -246,5 +261,58 @@ ui.app {
             </intent-filter>
         </receiver>
         <meta-data android:name="top" android:resource="@xml/top" />
+    </application>
+</manifest>
+-- want_restated.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.sngl.app"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="test.sngl.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <permission android:name="test.sngl.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature" />
+    <application
+        android:name=".SnglApplication"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:allowBackup="true"
+        android:label="App"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="test.sngl.app.androidx-startup"
+            android:exported="false">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup" />
+        </provider>
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="true"
+            android:enabled="true"
+            android:permission="android.permission.DUMP">
+            <meta-data android:name="mine.Key" android:value="v" />
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

@@ -181,18 +181,37 @@ func TestMergeManifestTakesTheProgramsWord(t *testing.T) {
 			t.Errorf("%s: the entry holds %d children, want the library's one", name, len(got[0].Children))
 		}
 	}
-	// A bool is always said: a node that leaves `exported` out is read as
-	// false, as the reach reads every prop, and that is the program's word.
-	unsaid := el("receiver", "", "name", "r", "exported", "false", "enabled", "", "permission", "", "directBootAware", "false")
+	// A bool the node leaves out is not among its attributes (the reach
+	// reads only the bools written), so it says nothing and the library's
+	// stands; one it writes, false included, is the program's word.
 	said := el("receiver", "g:a:1.0", "name", "r", "exported", "true", "enabled", "true", "permission", "lib.P", "directBootAware", "true")
-	merged, err := mergeManifest([]ir.ManifestElement{said, unsaid})
-	if err != nil || len(merged) != 1 {
-		t.Fatalf("a node naming a library's receiver: %+v (%v)", merged, err)
-	}
-	for prop, want := range map[string]string{"exported": "false", "directBootAware": "false", "enabled": "true", "permission": "lib.P"} {
-		if got := merged[0].Attr(prop); got != want {
-			t.Errorf("a node that says only the name: %s is %q, want %q", prop, got, want)
+	for _, tc := range []struct {
+		name string
+		own  ir.ManifestElement
+		want map[string]string
+	}{
+		{"a node that says only the name", el("receiver", "", "name", "r", "enabled", "", "permission", ""),
+			map[string]string{"exported": "true", "directBootAware": "true", "enabled": "true", "permission": "lib.P"}},
+		{"a node that says exported=false", el("receiver", "", "name", "r", "exported", "false", "enabled", "", "permission", ""),
+			map[string]string{"exported": "false", "directBootAware": "true", "enabled": "true", "permission": "lib.P"}},
+	} {
+		for _, els := range [][]ir.ManifestElement{{said, tc.own}, {tc.own, said}} {
+			merged, err := mergeManifest(els)
+			if err != nil || len(merged) != 1 {
+				t.Fatalf("%s: %+v (%v)", tc.name, merged, err)
+			}
+			for prop, want := range tc.want {
+				if got := merged[0].Attr(prop); got != want {
+					t.Errorf("%s: %s is %q, want %q", tc.name, prop, got, want)
+				}
+			}
 		}
+	}
+	// Two libraries of which one is silent on a bool are no clash.
+	silent := el("provider", "g:b:1.0", "name", "p", "authority", "a")
+	loud := el("provider", "g:c:1.0", "name", "p", "authority", "a", "multiprocess", "true")
+	if merged, err := mergeManifest([]ir.ManifestElement{silent, loud}); err != nil || len(merged) != 1 || merged[0].Attr("multiprocess") != "true" {
+		t.Errorf("a library silent on multiprocess and one saying true: %+v (%v), want one entry saying true", merged, err)
 	}
 	factory := func(name, from string) ir.ManifestElement { return el("application", from, "name", name) }
 	got, err := mergeManifest([]ir.ManifestElement{factory("lib.F", "g:a:1.0"), factory("x.F", "")})

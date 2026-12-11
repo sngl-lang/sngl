@@ -48,7 +48,8 @@ type ManifestElement struct {
 	// Tag is the XML element: "provider", "meta-data", "uses-permission", ….
 	Tag string
 	// Attrs are every prop but `from`, in declaration order, defaults
-	// included.
+	// included, bar a bool the node does not write: that one is left out, so
+	// it says nothing, as an empty string does.
 	Attrs []ManifestAttr `json:",omitempty"`
 	// Children are the declarations written in the node.
 	Children []ManifestElement `json:",omitempty"`
@@ -136,7 +137,8 @@ func NoteReachedMarks(pkg *Package) {
 	}
 	// The manifest declarations written in another: each is its parent's
 	// child, and not an entry of its own when the walk comes to it.
-	nested := map[*NodeInst]bool{}
+	// Made at the first, as most programs write none.
+	var nested map[*NodeInst]bool
 	// parent is the declaration x is written in, whose `from` is x's
 	// whatever x says of its own; nil for one written on its own.
 	var element func(x *NodeInst, c *Component, parent *ManifestElement) ManifestElement
@@ -151,6 +153,11 @@ func NoteReachedMarks(pkg *Package) {
 			}
 		}
 		for _, p := range c.Props {
+			// A bool the node leaves out says nothing, as an empty string
+			// does: its default, false, is no answer to a library's true.
+			if p.Type != nil && p.Type.Kind == TypeBool && !propWritten(x, p.Name) {
+				continue
+			}
 			var value string
 			var ok bool
 			switch v := x.PropValue(p); {
@@ -187,6 +194,9 @@ func NoteReachedMarks(pkg *Package) {
 				pkg.Reached.UnheldManifestChild = true
 				continue
 			}
+			if nested == nil {
+				nested = map[*NodeInst]bool{}
+			}
 			nested[child] = true
 			e.Children = append(e.Children, element(child, cc, &e))
 		}
@@ -201,7 +211,11 @@ func NoteReachedMarks(pkg *Package) {
 				return Walk(fn.Block, visit)
 			}
 		case *NodeInst:
-			if c := x.Component.In(pkg); c != nil && c.LibraryProps != nil {
+			c := x.Component.In(pkg)
+			if c == nil {
+				break
+			}
+			if c.LibraryProps != nil {
 				// Kept as written where it is no coordinate, for the build
 				// to decline naming it.
 				lib := AndroidLibrary{}
@@ -231,13 +245,13 @@ func NoteReachedMarks(pkg *Package) {
 					pkg.Reached.Libraries = append(pkg.Reached.Libraries, lib)
 				}
 			}
-			if c := x.Component.In(pkg); c != nil && c.ManifestTag != "" && !nested[x] {
+			if c.ManifestTag != "" && !nested[x] {
 				e := element(x, c, nil)
 				if !slices.ContainsFunc(pkg.Reached.Manifest, e.equal) {
 					pkg.Reached.Manifest = append(pkg.Reached.Manifest, e)
 				}
 			}
-			if c := x.Component.In(pkg); c != nil && !seen[c] {
+			if !seen[c] {
 				seen[c] = true
 				note(&c.DeclInfo)
 				// A service component is its own manifest entry, where it is
@@ -257,6 +271,31 @@ func NoteReachedMarks(pkg *Package) {
 	for _, v := range pkg.Vars {
 		_ = Walk(v.Init, visit)
 	}
+}
+
+// propWritten reports whether the node was written giving the prop name a
+// value. The checker supplies a value for every prop the node left out
+// (NodeInst.Props), so only the source tells: a node with no source, or
+// written with a positional argument, is read as writing every prop.
+func propWritten(x *NodeInst, name string) bool {
+	var args []ast.ArgOrEventHandler
+	switch a := x.AST.(type) {
+	case *ast.VisualNode:
+		args = a.Args.Args
+	case *ast.CallStmt:
+		if a.Call == nil {
+			return true
+		}
+		args = a.Call.Args.Args
+	default:
+		return true
+	}
+	for _, arg := range args {
+		if arg, ok := arg.(ast.Arg); ok && (arg.Name == "" || arg.Name == name) {
+			return true
+		}
+	}
+	return false
 }
 
 // constBool is the bool e is where it is a literal or a const one stands

@@ -47,8 +47,9 @@ func builtWith(c androidtc.Combo, grpc bool, project []androidtc.Lib, group, mod
 
 // manifestUnset reports whether value says nothing of the prop a declaration
 // of tag holds it in, as the table has it (mavenpkg.AttrSpec.Unset): a
-// string left empty, and an int of 0. A bool always says something, so two
-// that differ are two answers.
+// string left empty, and an int of 0. A bool a node does not write is not in
+// its Attrs at all (ir.ManifestElement), so one that is there was said, and
+// two that differ are two answers.
 func manifestUnset(tag, prop, value string) bool {
 	spec, _ := mavenpkg.Spec(tag)
 	a, _ := spec.Attr(prop)

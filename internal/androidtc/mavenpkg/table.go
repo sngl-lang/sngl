@@ -24,7 +24,8 @@ type AttrSpec struct {
 }
 
 // Unset reports whether value says nothing of the attribute: a string left
-// empty, and an int of 0. A bool always says something.
+// empty, and an int of 0. A bool that is there says something: one a node
+// does not write is left out of what it says (ir.ManifestElement.Attrs).
 func (a AttrSpec) Unset(value string) bool {
 	return value == "" || a.Kind == Int && value == "0"
 }

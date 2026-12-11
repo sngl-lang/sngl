@@ -995,9 +995,15 @@ declaration itself. Two things about the name that are easy to get wrong:
   written at no node -- and a clash between libraries is held until every
   side is read, so neither the entry nor the decline depends on the order
   they were found in (`TestMergeManifestTakesTheProgramsWord`,
-  `TestMergeManifestDeclinesTwoOfAKind`). A bool is never unset, so a
-  program's node naming a library's entry says `exported=false` by leaving it
-  out. What no
+  `TestMergeManifestDeclinesTwoOfAKind`). A bool the node does not write is
+  left out of `ManifestElement.Attrs` (`propWritten`, which asks the source,
+  since the checker supplies every prop a node leaves out), so it is unset as
+  an empty string is:
+  a program's node that names a library's entry only to add a `<meta-data>`
+  keeps the library's `exported=true`, where reading the default `false`
+  would have overridden it and left JobScheduler unable to bind WorkManager's
+  service, and two libraries of which one is silent on a bool no longer
+  clash. What no
   manifest holds -- an intent filter of nothing, a child of a leaf, a tag the
   table does not know -- is declined too (`checkManifestShape`,
   `TestManifestShapeDeclines`). `from` is a prop

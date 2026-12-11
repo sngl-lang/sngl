@@ -17,9 +17,10 @@
 // attribute one left unset takes the other's value, and two that set it
 // differently are declined -- unless one was brought by a library (`from`) and
 // the other written by hand, where the one written by hand stands, as an app's
-// manifest stands over a library's. A bool is always said, so a node that
-// restates a library's entry writes its bools over the library's: `exported`
-// is false unless the node says otherwise. `${applicationId}` in a value,
+// manifest stands over a library's. A bool the node leaves out says nothing,
+// as an empty string does, so a node that restates a library's entry to add
+// a child keeps the library's `exported`; one that says `exported=false`
+// overrides it. `${applicationId}` in a value,
 // written `$\{applicationId}` in a string, is the app's package. A `name` is
 // the class as the manifest writes it, in the app's package where it starts
 // with a dot.
