@@ -238,3 +238,11 @@ targets in parallel) is not a saving.
   (`typeID`). The lookups are 4 s and the walk 19 s. It is still half a
   dozen walks of everything a build owns, and that, not the lookup, is what
   is left to take out of it.
+- **`slotsAskedEmpty` reads a body once.** The checker asked each
+  expression of a component's body whether it asks `.empty` of a slot by
+  walking that expression's own subtree, from inside a walk that already
+  reaches every expression: quadratic in a body's depth, with a closure
+  made per expression. One walk asks each expression directly. It was
+  1.9 GB and 4.4 s over the root package's tests and is 0.9 GB and 2.9 s;
+  what is left is that the answer for a library component is worked out
+  again by every check that reaches it, the memo being the checker's.
