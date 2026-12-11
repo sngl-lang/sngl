@@ -41,7 +41,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	for _, c := range pkg.Components {
 		onList[c] = true
 	}
-	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}, classSpliced: map[*ir.Component]bool{}}
+	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}, classSpliced: map[*ir.Component]*classInstance{}}
 	st.readAbroad = handlesReadAbroad(pkg)
 	st.reach = testReachRoots(pkg, main, opts)
 	st.reach.instanceState = feats.InstanceState
@@ -437,8 +437,32 @@ type inlineCompState struct {
 	// itself, and an Enter bracket runs only in the settle passEffect writes.
 	nativeEffects bool
 	// classSpliced is each class component (ir.HostClass) spliced already:
-	// the process's one instance of it, which a second render is.
-	classSpliced map[*ir.Component]bool
+	// the process's one instance of it, which a second render is, and what
+	// its splice made, for a second render's #id to reach.
+	classSpliced map[*ir.Component]*classInstance
+}
+
+// classInstance is the one splice of a class component: the copy of each of
+// its vars by name and of each of its funcs, and the funcs of the owner the
+// copies were hoisted onto.
+type classInstance struct {
+	vars  map[string]*ir.Var
+	funcs map[*ir.Func]*ir.Func
+	owner *[]*ir.Func
+}
+
+// reachInstance makes h, the #id of a second render of a class component,
+// the one instance's: a read through it is a read of the instance's copy
+// (resolveHandleVarReads), and a call through it a call of the instance's
+// method (repointHandleCalls), as a read through the first render's id is.
+func (st *inlineCompState) reachInstance(h *ir.Var, inst *classInstance) {
+	if st.varAt[h] == nil {
+		st.varAt[h] = map[string]*ir.Var{}
+	}
+	maps.Copy(st.varAt[h], inst.vars)
+	for decl, clone := range inst.funcs {
+		st.recordMethod(h, decl, clone, inst.owner)
+	}
 }
 
 // Pointers rather than values because the append must be visible to the owner.
@@ -1165,8 +1189,10 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		// -- a service draws nothing, and its state and funcs are spliced
 		// once. Where it would be one per showing -- under a reactive `if`,
 		// a `for`, or in a component built at run time -- it is built at run
-		// time too, which the platform declines. A second render handing the
-		// instance props or content is declined rather than dropped with them.
+		// time too, which the platform declines. A second render's #id is the
+		// instance's (reachInstance); one handing the instance props, content,
+		// handlers, bindings or a ref is declined rather than dropped with
+		// them.
 		if comp := n.Component.In(st.pkg); st.captureOnly == nil && comp != nil && comp.HostClass != nil {
 			if rc.in || rc.repeated || st.hoist.comp != nil && st.hoist.comp != st.main {
 				if err := st.instantiateRuntime(n); err != nil {
@@ -1176,13 +1202,15 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 				ir.MarkRuntimeInstance(st.pkg, comp)
 				return []ir.Stmt{n}, chCh || anyHandlerCh, nil
 			}
-			if st.classSpliced[comp] {
-				if len(n.Props) > 0 || len(n.Slots) > 0 || len(n.Children) > 0 {
-					return nil, false, ir.Decline(st.platform, "%s: component %s is the host class %s, one instance for the process, rendered already; a second render hands it props or content the one instance would not have: render it once", nodePos(n), comp.Name, comp.HostClass.Name)
+			if inst := st.classSpliced[comp]; inst != nil {
+				if len(n.Props) > 0 || len(n.Slots) > 0 || len(n.Children) > 0 || len(n.Handlers) > 0 || len(n.Bindings) > 0 || n.Ref != nil {
+					return nil, false, ir.Decline(st.platform, "%s: component %s is the host class %s, one instance for the process, rendered already; a second render hands it props, content or handlers the one instance would not have: render it once", nodePos(n), comp.Name, comp.HostClass.Name)
+				}
+				if h := st.spliceHandle(n); h != nil {
+					st.reachInstance(h, inst)
 				}
 				return nil, true, nil
 			}
-			st.classSpliced[comp] = true
 		}
 		// Skip inlining when this NodeInst sits inside a reactive control-flow
 		// construct, or when its target is part of a recursive cycle. Either
@@ -1532,6 +1560,21 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 				st.recordMethod(h, f, clone, hoist.funcs)
 			}
 		}
+	}
+
+	// A class component is spliced once, and a second render reaches what
+	// this splice made.
+	if comp.HostClass != nil && st.captureOnly == nil {
+		inst := &classInstance{vars: map[string]*ir.Var{}, funcs: map[*ir.Func]*ir.Func{}, owner: hoist.funcs}
+		for _, v := range comp.Vars {
+			if c, ok := symRenames[v].(*ir.Var); ok {
+				inst.vars[v.Name] = c
+			}
+		}
+		for _, f := range comp.Funcs {
+			inst.funcs[f] = symRenames[f].(*ir.Func)
+		}
+		st.classSpliced[comp] = inst
 	}
 
 	// The node a wrapper renders takes the handle the call site's splice gave

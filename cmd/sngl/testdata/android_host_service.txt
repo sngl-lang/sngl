@@ -78,10 +78,48 @@ stderr 'component playback is the host class Playback'
 stderr 'rendered conditionally or repeated'
 
 # The one instance takes what its first render hands it: a second handing it
-# props of its own is declined, not dropped with them.
+# props or handlers of its own is declined, not dropped with them.
 
 ! sngl generate --platform=android --language=kotlin --opt=main=true --out=t twice.sngl
 stderr 'component tuner is the host class Tuner, one instance for the process, rendered already'
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=hd handlers.sngl
+stderr 'component tuner is the host class Tuner, one instance for the process, rendered already'
+
+# A second render's #id is the one instance's: a read through either id
+# reads the instance's state, and the program compiles.
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=ids ids.sngl
+grep -count=1 'class Playback : Service\(\) \{' ids/MainScreen.kt
+grep 'state.binds__inst0.toString\(\) \+ " "\) \+ state.binds__inst0.toString\(\)' ids/MainScreen.kt
+! grep 'b.binds' ids/MainScreen.kt
+sngl build --platform=android --language=kotlin ids.sngl
+[toolchain] exists ids
+
+# A service under `for` is one per element, and one in a list's row is one
+# per row: both declined.
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=lp loop.sngl
+stderr 'component playback is the host class Playback'
+stderr 'rendered conditionally or repeated'
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=rw rows.sngl
+stderr 'component playback is the host class Playback'
+stderr 'rendered conditionally or repeated'
+
+# The service is reached from a program's surface component wherever the
+# surface is: in a bare android.app, and in a file whose other artifact,
+# for another platform, shows the same surface.
+
+sngl generate --target phone --out=bare bare.sngl
+grep -count=1 'class Playback : Service\(\) \{' bare/app/src/main/java/us/x/MainScreen.kt
+grep -count=1 'android:name=".Playback"' bare/app/src/main/AndroidManifest.xml
+sngl build --target phone bare.sngl
+[toolchain] exists bare
+
+sngl generate --target phone --out=shared shared.sngl
+grep -count=1 'class Playback : Service\(\) \{' shared/app/src/main/java/us/x/MainScreen.kt
+grep -count=1 'android:name=".Playback"' shared/app/src/main/AndroidManifest.xml
 
 -- app.sngl --
 import android "sngl:platform/android"
@@ -268,6 +306,179 @@ ui.app {
     tuner(station="b")
     ui.text(value="x")
 }
+-- handlers.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.app.Service")]
+struct Service {}
+
+#[android.component(service)]
+component tuner(@tuned()) ui.node {
+    #[kt.self]
+    var self Service
+}
+
+var heard = 0
+
+ui.app {
+    tuner()
+    tuner(@tuned { heard += 1 })
+    ui.text(value="{heard}")
+}
+-- ids.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.app.Service")]
+struct Service {}
+
+#[android.component(service)]
+component playback ui.node {
+    #[kt.self]
+    var self Service
+    var binds = 0
+
+    #[kt.override("onBind", super=never)]
+    func bound(intent android.Intent) option[android.Binder] {
+        binds += 1
+        return null
+    }
+}
+
+ui.app {
+    playback #a()
+    playback #b()
+    ui.text(value="{a.binds} {b.binds}")
+}
+-- loop.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.app.Service")]
+struct Service {}
+
+#[android.component(service)]
+component playback ui.node {
+    #[kt.self]
+    var self Service
+}
+
+const names = ["a", "b"]
+
+ui.app {
+    ui.vbox {
+        for var n = names {
+            playback()
+            ui.text(value=n)
+        }
+    }
+}
+-- rows.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.app.Service")]
+struct Service {}
+
+#[android.component(service)]
+component playback ui.node {
+    #[kt.self]
+    var self Service
+}
+
+var names = ["a", "b"]
+
+ui.app {
+    ui.list(items=names) {
+        component row(it, i) {
+            playback()
+            ui.text(value=it)
+        }
+    }
+}
+-- bare.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.app.Service")]
+struct Service {}
+
+#[android.component(service, foregroundServiceType="mediaPlayback")]
+component playback ui.node {
+    #[kt.self]
+    var self Service
+    var binds = 0
+
+    #[kt.override("onBind", super=never)]
+    func bound(intent android.Intent) option[android.Binder] {
+        binds += 1
+        return null
+    }
+}
+
+component player ui.node {
+    playback()
+    ui.text(value="player")
+}
+
+component app ui.surface {
+    ui.window(title="x") {
+        player()
+    }
+}
+
+android.app #phone(package="us.x") {
+    app()
+}
+-- shared.sngl --
+import android "sngl:platform/android"
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.app.Service")]
+struct Service {}
+
+#[android.component(service, foregroundServiceType="mediaPlayback")]
+component playback ui.node {
+    #[kt.self]
+    var self Service
+    var binds = 0
+
+    #[kt.override("onBind", super=never)]
+    func bound(intent android.Intent) option[android.Binder] {
+        binds += 1
+        return null
+    }
+}
+
+component player ui.node {
+    playback()
+    ui.text(value="player")
+}
+
+component app ui.surface {
+    ui.window(title="x") {
+        player()
+    }
+}
+
+android.app #phone(package="us.x") {
+    app()
+}
+
+go.main #tui {
+    bubbletea.program {
+        app()
+    }
+}
 -- want.xml --
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -303,6 +514,16 @@ ui.app {
 sha256:b8f55fe44f3f06cbbf948b8cf988ad5f
 {
   "stdout": "app"
+}
+-- testrun/build/android/kotlin/ids.sngl/1 --
+sha256:5b5c36650303fba52e4c3aa6dc76d01b
+{
+  "stdout": "app"
+}
+-- testrun/build/android/kotlin/phone/bare.sngl/1 --
+sha256:6499ec97627a0ea1a0b0938c0761ce02
+{
+  "stdout": "phone"
 }
 -- testrun/build/android/kotlin/two.sngl/1 --
 sha256:a0e807934c7bda1d597befaebf383d7a

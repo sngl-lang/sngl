@@ -765,9 +765,14 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`readsNoHost`) and not only when the program reads it. A `#[kt.native]`
   struct declares no Kotlin, so its name is not reserved against an import
   (`reserveDeclared`): `struct Service {}` for `android.app.Service` was
-  `Service_2` as a base. One named by its module, `("Intent", "android.content.Intent")`, is spelled in full as a type
+  `Service_2` as a base. One named by its module -- `Intent` with the
+  module `android.content.Intent` -- is spelled in full as a type
   (`nativeTypeName`), as one named in full already was; the bare `Intent`
-  was imported by nothing. The lib declares `android.Intent` and
+  was imported by nothing. A second render's `#id` is the one instance's
+  (`reachInstance`): reads and calls through it reach the first splice's
+  copies (dropped with the node, `b.binds` had reached Kotlin as an
+  undeclared `b`). One handing the instance props, content, handlers,
+  bindings or a ref is declined. The lib declares `android.Intent` and
   `android.Binder` (`IBinder`) for `onBind`
   (`cmd/sngl/testdata/android_host_service.txt`).
 - **The activity is a context its content reads, and a host method hands an
