@@ -20,8 +20,8 @@ cmp own/AndroidManifest.xml want_own.xml
 stderr '<service android:name="androidx.work.impl.background.systemjob.SystemJobService">: permission is "x.OTHER" at .*conflict.sngl:8:\d+ and "x.THIRD" at .*conflict.sngl:9:\d+; a manifest entry says one'
 
 -- a.sngl --
-import older "maven:androidx.work:work-runtime:2.9.1"
-import work "maven:androidx.work:work-runtime:2.10.0"
+import older "maven:androidx.work:work-runtime:2.9.1#ebfaeffa167116137d1986e1da8236a4f322e7df07adb56face87d3a133853a1"
+import work "maven:androidx.work:work-runtime:2.10.0#f6984791fe58ace706d480e7d9f558edd308877fd9a2b11aaa623186163962ab"
 import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
@@ -34,7 +34,7 @@ ui.app {
     ui.text(value="x")
 }
 -- own.sngl --
-import work "maven:androidx.work:work-runtime:2.10.0"
+import work "maven:androidx.work:work-runtime:2.10.0#f6984791fe58ace706d480e7d9f558edd308877fd9a2b11aaa623186163962ab"
 import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
@@ -44,7 +44,7 @@ ui.app {
     ui.text(value="x")
 }
 -- conflict.sngl --
-import work "maven:androidx.work:work-runtime:2.10.0"
+import work "maven:androidx.work:work-runtime:2.10.0#f6984791fe58ace706d480e7d9f558edd308877fd9a2b11aaa623186163962ab"
 import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 

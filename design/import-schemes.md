@@ -220,7 +220,33 @@ not run.
 **`?jvm=true` puts `jvm=true` on the import's own node**, and is the only
 parameter; another, a coordinate that is not three parts, and a `#` that is
 no SHA-256 are errors read before anything is asked of the network
-(`parseMavenURI`). The hash is parsed and not yet held to anything.
+(`parseMavenURI`).
+
+**`#<sha256>` pins the import, and is held to what the import resolves to.**
+The hash is `mavenpkg.Hash` of the generated package text (the whole
+`library.sngl`: its nodes, their file hashes and the manifest declarations),
+not of any one file. The intrinsic compares after generating
+(`pinnedMaven`), so a record or a store replay is held to the pin as a fresh
+resolve is; the record's inputs stay the unpinned uri, so a pinned and an
+unpinned import share one record. A different hash is an error naming both
+(`resolves to X, and the import pins Y`): a library under it moved, or a
+repository served other bytes. An import with no hash works and says what to
+write, as a note at the import (`is not pinned: write #X after it`). The text
+includes what the toolchain's own table says of a library, so a change to the
+generated manifest table (`internal/androidtc/manifest_gen.go`) changes the
+text and so the hash of every import it touches; `sngl pkg update` writes the
+new one.
+
+**`sngl pkg update` writes the hash.** It reads each `maven:` import from
+every unit's parsed document, not through the capturing resolver, which sees
+only the compiled-in schemes and never a plugin's. It resolves each distinct
+path once (`android.MavenPin`) and rewrites the import statements in the files
+under the working directory (`pinMavenImports`), changing nothing else in
+them; a file outside it is reported and not written. It prints
+`maven:<coord> pinned: <hash>` for an import it rewrote and
+`maven:<coord> unchanged` otherwise. For `git:` and `http:` it still only
+prints `new hash:` and writes nothing
+(`cmd/sngl/testdata/maven_import_pin.txt`).
 
 **The import fails whole.** A resolve, a fetch, a file that is not the one
 resolved or a manifest that does not parse is one error at the import --

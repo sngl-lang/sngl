@@ -204,11 +204,16 @@ func runPkgUpdate(cmd *cobra.Command, args []string) error {
 	// First pass seeds the cache so we know every URL the project references.
 	walkMains(mains, resolver, ".")
 
+	mavenPrinted, failed := pinMaven(units)
 	if len(resolver.schema) == 0 {
-		fmt.Println("no remote dependencies")
+		if !mavenPrinted && !failed {
+			fmt.Println("no remote dependencies")
+		}
+		if failed {
+			return fmt.Errorf("one or more dependencies failed to update")
+		}
 		return nil
 	}
-	var failed bool
 	for _, s := range resolver.schema {
 		imp := codegen.LookupFSScheme(s.scheme)
 		updater, ok := imp.(codegen.FSSchemeUpdater)

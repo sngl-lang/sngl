@@ -362,3 +362,59 @@ func TestAnswerMavenNamesTheImportOnce(t *testing.T) {
 		})
 	}
 }
+
+// useFakeRepo points the intrinsic's resolve and fetch at r.
+func useFakeRepo(t *testing.T, r *fakeRepo) {
+	t.Helper()
+	resolve, fetch := mavenResolver, mavenFetcher
+	mavenResolver, mavenFetcher = r.resolve, r.fetch
+	t.Cleanup(func() { mavenResolver, mavenFetcher = resolve, fetch })
+}
+
+func TestMavenPin(t *testing.T) {
+	r := newFakeRepo(t)
+	useFakeRepo(t, r)
+	const path = "maven:fake.lib:withmanifest:1.0"
+	res, err := mavenPackage(mavenURI{Coord: "fake.lib:withmanifest:1.0"}, r.resolve, r.fetch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := path + "#" + res.Hash
+	for _, in := range []string{path, want, path + "#" + strings.Repeat("0", 64)} {
+		got, err := MavenPin(in)
+		if err != nil || got != want {
+			t.Errorf("MavenPin(%q) = %q, %v; want %q", in, got, err, want)
+		}
+	}
+	if _, err := MavenPin("maven:g:a"); err == nil {
+		t.Error("a malformed path was pinned")
+	}
+}
+
+func TestMavenHashIsEnforced(t *testing.T) {
+	r := newFakeRepo(t)
+	useFakeRepo(t, r)
+	res, err := mavenPackage(mavenURI{Coord: "fake.lib:withmanifest:1.0"}, r.resolve, r.fetch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const coord = "fake.lib:withmanifest:1.0"
+	got, err := pinnedMaven(mavenURI{Coord: coord})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"maven:" + coord + " is not pinned: write #" + res.Hash + " after it, or run sngl pkg update"}; !slices.Equal(got.Notes, want) {
+		t.Errorf("unpinned notes are %q, want %q", got.Notes, want)
+	}
+	got, err = pinnedMaven(mavenURI{Coord: coord, Hash: res.Hash})
+	if err != nil || len(got.Notes) != 0 {
+		t.Errorf("pinned: %q, %v; want no note", got.Notes, err)
+	}
+	zeros := strings.Repeat("0", 64)
+	_, err = pinnedMaven(mavenURI{Coord: coord, Hash: zeros})
+	want := "maven:" + coord + ": resolves to " + res.Hash + ", and the import pins " + zeros +
+		": a library under it moved, or a repository served other bytes; sngl pkg update writes the new hash"
+	if err == nil || err.Error() != want {
+		t.Errorf("wrong hash: %v, want %q", err, want)
+	}
+}

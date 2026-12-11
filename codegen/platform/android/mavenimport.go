@@ -211,6 +211,13 @@ func aarManifest(path string) ([]byte, error) {
 // what it read in the process without a lock.
 var mavenNetwork sync.Mutex
 
+// mavenResolver and mavenFetcher are the network an import asks; a test
+// swaps them for a fake repository's.
+var (
+	mavenResolver = resolveMaven
+	mavenFetcher  = fetchMaven
+)
+
 // resolveMaven is what coord adds to the default toolchain's libraries, and
 // the whole graph. Each file it reads is kept under the user's cache.
 func resolveMaven(coord string) (add, all []androidtc.Lib, err error) {
@@ -241,7 +248,7 @@ func answerMaven(u mavenURI) (mavenResult, error) {
 	run := func() (mavenResult, error) {
 		mavenNetwork.Lock()
 		defer mavenNetwork.Unlock()
-		return mavenPackage(u, resolveMaven, fetchMaven)
+		return mavenPackage(u, mavenResolver, mavenFetcher)
 	}
 	if MavenRecords == nil {
 		return run()
@@ -278,6 +285,48 @@ func answerMaven(u mavenURI) (mavenResult, error) {
 	return mavenResult{Source: a.Source, Notes: a.Notes, Hash: mavenpkg.Hash(a.Source)}, nil
 }
 
+// pinnedMaven is the package for u, held to u's hash. It compares after
+// generating, so a record or a store replay is held to the pin as a fresh
+// resolve is; the record's inputs stay the unpinned uri. An import with no
+// hash says what to write.
+func pinnedMaven(u mavenURI) (mavenResult, error) {
+	res, err := answerMaven(u)
+	if err != nil {
+		return mavenResult{}, err
+	}
+	switch {
+	case u.Hash == "":
+		res.Notes = append(slices.Clone(res.Notes),
+			fmt.Sprintf("maven:%s is not pinned: write #%s after it, or run sngl pkg update", u.unpinned(), res.Hash))
+	case u.Hash != res.Hash:
+		return mavenResult{}, fmt.Errorf("maven:%s: resolves to %s, and the import pins %s: a library under it moved, or a repository served other bytes; sngl pkg update writes the new hash",
+			u.unpinned(), res.Hash, u.Hash)
+	}
+	return res, nil
+}
+
+// MavenPin is importPath, "maven:group:artifact:version[?jvm=true]" with or
+// without a hash, ending in the hash of what it resolves to now: what
+// sngl pkg update writes after an import.
+func MavenPin(importPath string) (pinned string, err error) {
+	uri, ok := strings.CutPrefix(importPath, "maven:")
+	if !ok {
+		return "", fmt.Errorf("%s: not a maven: import", importPath)
+	}
+	u, err := parseMavenURI(uri)
+	if err != nil {
+		return "", err
+	}
+	// The hash is of the package, whatever the import pinned before.
+	u.Hash = ""
+	res, err := answerMaven(u)
+	if err != nil {
+		return "", err
+	}
+	base, _, _ := strings.Cut(importPath, "#")
+	return base + "#" + res.Hash, nil
+}
+
 // mavenGenerateIntrinsic answers maven.generate(uri): a `maven.Package`
 // holding the file to write, its source and the notes the import gives. The
 // path is read first, so a malformed one asks no record and no network.
@@ -291,7 +340,7 @@ func mavenGenerateIntrinsic(rec *buildhost.Recorder, call *ir.Call, args []any) 
 	if err != nil {
 		return nil, err
 	}
-	res, err := answerMaven(u)
+	res, err := pinnedMaven(u)
 	if err != nil {
 		return nil, err
 	}

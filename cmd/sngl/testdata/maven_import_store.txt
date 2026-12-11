@@ -10,7 +10,7 @@ sngl check --debug app.sngl
 stderr 'gencache hit" req="sngl.scheme'
 
 -- app.sngl --
-import work "maven:androidx.work:work-runtime:2.10.0"
+import work "maven:androidx.work:work-runtime:2.10.0#f6984791fe58ace706d480e7d9f558edd308877fd9a2b11aaa623186163962ab"
 import ui "sngl:ui"
 
 ui.app {
