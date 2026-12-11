@@ -121,6 +121,28 @@ sngl generate --target phone --out=shared shared.sngl
 grep -count=1 'class Playback : Service\(\) \{' shared/app/src/main/java/us/x/MainScreen.kt
 grep -count=1 'android:name=".Playback"' shared/app/src/main/AndroidManifest.xml
 
+# The other artifact is a Go program, which has no host to make a Kotlin
+# class. The service draws nothing, so its render is dropped there, as the
+# render of a library android links is: the tui shows the surface without
+# it, and builds. It had spliced the service's state into the model, whose
+# `self android.app.Service` is no Go.
+
+sngl generate --target tui --out=tui shared.sngl
+! grep -i 'service' tui/model.go
+! grep 'binds' tui/model.go
+sngl build --target tui -o bin shared.sngl
+[toolchain] exists bin/tui
+
+# Reading the service there -- its state through its #id -- reads what
+# nothing holds: declined, naming the component and the target. The android
+# artifact of the same file builds it as ever.
+
+! sngl generate --target tui --out=rt read.sngl
+stderr 'read.sngl:25:\d+: component playback is the kotlin service Playback'
+stderr 'which a bubbletea build has no host to make, and the program reads it here'
+sngl generate --target phone --opt=gradle=false --out=rp read.sngl
+grep -count=1 'class Playback : Service\(\) \{' rp/MainScreen.kt
+
 -- app.sngl --
 import android "sngl:platform/android"
 import kt "sngl:language/kotlin"
@@ -479,6 +501,45 @@ go.main #tui {
         app()
     }
 }
+-- read.sngl --
+import android "sngl:platform/android"
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.app.Service")]
+struct Service {}
+
+#[android.component(service)]
+component playback ui.node {
+    #[kt.self]
+    var self Service
+    var binds = 0
+
+    #[kt.override("onBind", super=never)]
+    func bound(intent android.Intent) option[android.Binder] {
+        binds += 1
+        return null
+    }
+}
+
+component app ui.surface {
+    ui.window(title="x") {
+        playback #p()
+        ui.text(value="binds {p.binds}")
+    }
+}
+
+android.app #phone(package="us.x") {
+    app()
+}
+
+go.main #tui {
+    bubbletea.program {
+        app()
+    }
+}
 -- want.xml --
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -529,4 +590,9 @@ sha256:6499ec97627a0ea1a0b0938c0761ce02
 sha256:a0e807934c7bda1d597befaebf383d7a
 {
   "stdout": "app"
+}
+-- testrun/build/bubbletea/go/tui/shared.sngl/1 --
+sha256:1ee19a85f9b174cd0e601d7b73f277f2
+{
+  "stdout": "tui"
 }

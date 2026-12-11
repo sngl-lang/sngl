@@ -793,6 +793,22 @@ declaration itself. Two things about the name that are easy to get wrong:
   bindings or a ref is declined. The lib declares `android.Intent` and
   `android.Binder` (`IBinder`) for `onBind`
   (`cmd/sngl/testdata/android_host_service.txt`).
+- **A class of another target's language is not this build's.** A surface
+  two artifacts share -- an `android.app` and a `go.main` -- renders the
+  same service, and the Go build has no host to make a Kotlin class. Which
+  language a class is in is its base's, the native struct its self var is
+  typed as (`hostClassLanguage`), held against the build's
+  (`inlineCompState.foreignClass`). A service draws nothing, so its render
+  is dropped where it would be spliced, as the render of an
+  `android.library` is dropped on a target that links none
+  (`ir.LibraryProps`): spliced, its state went into bubbletea's model as
+  `self__inst0 android.app.Service`, and `go format` failed on the file,
+  a compiler fault where a clean-checked build declines. Where the program
+  reads the service there -- its `#id`, a binding, a ref -- the read is of
+  state nothing holds, and the render is declined, naming the component and
+  the target. An activity is always declined: it holds what it shows, and
+  dropped with its content the program would silently show less
+  (`cmd/sngl/testdata/android_host_service.txt`, the `tui` builds).
 - **The activity is a context its content reads, and a host method hands an
   override its value.** `sngl:platform/android` declares
   `component var host ComponentActivity = noHost`, and an activity provides

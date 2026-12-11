@@ -41,7 +41,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	for _, c := range pkg.Components {
 		onList[c] = true
 	}
-	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}, classSpliced: map[*ir.Component]*classInstance{}}
+	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, language: opts.Language, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}, classSpliced: map[*ir.Component]*classInstance{}}
 	st.readAbroad = handlesReadAbroad(pkg)
 	st.reach = testReachRoots(pkg, main, opts)
 	st.reach.instanceState = feats.InstanceState
@@ -436,6 +436,9 @@ type inlineCompState struct {
 	// nativeEffects is Features.Effects: the platform brackets a lifetime
 	// itself, and an Enter bracket runs only in the settle passEffect writes.
 	nativeEffects bool
+	// language is the build's, which a class component's class is in or is
+	// not (foreignClass).
+	language string
 	// classSpliced is each class component (ir.HostClass) spliced already:
 	// the process's one instance of it, which a second render is, and what
 	// its splice made, for a second render's #id to reach.
@@ -449,6 +452,27 @@ type classInstance struct {
 	vars  map[string]*ir.Var
 	funcs map[*ir.Func]*ir.Func
 	owner *[]*ir.Func
+}
+
+// hostClassLanguage is the language hc's class is written in: the one its
+// base, a native struct, is declared for.
+func hostClassLanguage(pkg *ir.Package, hc *ir.HostClass) string {
+	if hc.Base == nil {
+		return ""
+	}
+	sd, _ := hc.Base.Decl.In(pkg).(*ir.StructDef)
+	if sd == nil {
+		return ""
+	}
+	return sd.Foreign.Scheme
+}
+
+// foreignClass reports whether hc's class is in another language than the
+// build's, by its base's declaration. A lowering for no language asks
+// nothing of it.
+func (st *inlineCompState) foreignClass(hc *ir.HostClass) bool {
+	lang := hostClassLanguage(st.pkg, hc)
+	return st.language != "" && lang != "" && lang != st.language
 }
 
 // reachInstance makes h, the #id of a second render of a class component,
@@ -1194,6 +1218,24 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		// handlers, bindings or a ref is declined rather than dropped with
 		// them.
 		if comp := n.Component.In(st.pkg); st.captureOnly == nil && comp != nil && comp.HostClass != nil {
+			// A class in another language than the build's is a class of
+			// another target: this one has no host to make it. A service
+			// draws nothing, so its render is dropped as the render of a
+			// library another platform links is (ir.LibraryProps), unless
+			// the program reads it -- through its #id, a binding or a ref --
+			// which here would read state nothing holds. An activity holds
+			// what it shows, which dropped with it would be a program that
+			// silently showed less.
+			if st.foreignClass(comp.HostClass) {
+				hc := comp.HostClass
+				switch {
+				case hc.Kind != "service":
+					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make; render it under that target's root", nodePos(n), comp.Name, hostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
+				case st.handleRead(st.spliceHandle(n)) || len(n.Bindings) > 0 || n.Ref != nil:
+					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make, and the program reads it here; read it only where that target is built", nodePos(n), comp.Name, hostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
+				}
+				return nil, true, nil
+			}
 			if rc.in || rc.repeated || st.hoist.comp != nil && st.hoist.comp != st.main {
 				if err := st.instantiateRuntime(n); err != nil {
 					return nil, false, err
