@@ -9,18 +9,20 @@
 //         manifest.permission(name="android.permission.WAKE_LOCK")
 //     }
 //
-// A node renders nothing and is in the manifest where the component around
-// it is rendered, as `android.library` is, so a program that never renders
-// the component declares none of it. Every prop is a constant the build
-// reads where the node is written. Two nodes that name one entry -- the same
-// element and the same `name` -- are one entry: its children are those of
-// both, an attribute one left unset takes the other's value, and two that
-// set it differently are declined -- unless one was brought by a library
-// (`from`) and the other written by hand, where the one written by hand
-// stands, as an app's manifest stands over a library's. `${applicationId}`
-// in a value, written `$\{applicationId}` in a string, is the app's package. A `name` is the
-// class as the manifest writes it, in the app's package where it starts with
-// a dot.
+// A node renders nothing and is in the manifest where the component around it
+// is rendered, as `android.library` is, so a program that never renders the
+// component declares none of it. Every prop is a constant the build reads
+// where the node is written. Two nodes that name one entry -- the same element
+// and the same `name` -- are one entry: its children are those of both, an
+// attribute one left unset takes the other's value, and two that set it
+// differently are declined -- unless one was brought by a library (`from`) and
+// the other written by hand, where the one written by hand stands, as an app's
+// manifest stands over a library's. A bool is always said, so a node that
+// restates a library's entry writes its bools over the library's: `exported`
+// is false unless the node says otherwise. `${applicationId}` in a value,
+// written `$\{applicationId}` in a string, is the app's package. A `name` is
+// the class as the manifest writes it, in the app's package where it starts
+// with a dot.
 //
 // `from` is the Maven library a declaration was brought by, as
 // group:module:version, which is how the ones a `maven:` import writes say

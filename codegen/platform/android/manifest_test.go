@@ -133,7 +133,7 @@ func TestManifestFollowsSelection(t *testing.T) {
 			t.Fatalf("gradle=%t: %v", tc.gradle, err)
 		}
 		// The program's, among what the toolchain's own libraries declare.
-		names := slices.DeleteFunc(elementNames(got), func(n string) bool { return !strings.HasPrefix(n, "r") })
+		names := slices.DeleteFunc(elementNames(got), func(n string) bool { return !slices.Contains([]string{"r1", "r2", "r3"}, n) })
 		if !slices.Equal(names, tc.want) {
 			t.Errorf("gradle=%t: the manifest declares %v, want %v", tc.gradle, names, tc.want)
 		}
@@ -179,6 +179,19 @@ func TestMergeManifestTakesTheProgramsWord(t *testing.T) {
 		}
 		if len(got[0].Children) != 1 {
 			t.Errorf("%s: the entry holds %d children, want the library's one", name, len(got[0].Children))
+		}
+	}
+	// A bool is always said: a node that leaves `exported` out is read as
+	// false, as the reach reads every prop, and that is the program's word.
+	unsaid := el("receiver", "", "name", "r", "exported", "false", "enabled", "", "permission", "", "directBootAware", "false")
+	said := el("receiver", "g:a:1.0", "name", "r", "exported", "true", "enabled", "true", "permission", "lib.P", "directBootAware", "true")
+	merged, err := mergeManifest([]ir.ManifestElement{said, unsaid})
+	if err != nil || len(merged) != 1 {
+		t.Fatalf("a node naming a library's receiver: %+v (%v)", merged, err)
+	}
+	for prop, want := range map[string]string{"exported": "false", "directBootAware": "false", "enabled": "true", "permission": "lib.P"} {
+		if got := merged[0].Attr(prop); got != want {
+			t.Errorf("a node that says only the name: %s is %q, want %q", prop, got, want)
 		}
 	}
 	factory := func(name, from string) ir.ManifestElement { return el("application", from, "name", name) }
@@ -234,6 +247,9 @@ func TestToolchainManifestsAreManifests(t *testing.T) {
 			check(from, e.Children)
 		}
 	}
+	if len(androidtc.LibManifests()) == 0 {
+		t.Fatal("no library's manifest is recorded, so nothing is held")
+	}
 	for _, m := range androidtc.LibManifests() {
 		from := m.Group + ":" + m.Module + ":" + m.Version
 		if err := checkManifestShape(m.Elements, ""); err != nil {
@@ -274,5 +290,24 @@ func TestManifestHoldsTheToolchains(t *testing.T) {
 		if names := elementNames(provider.Children); !slices.Equal(names, want) {
 			t.Errorf("%s: the startup provider holds %v, want %v", tc.toolchain, names, want)
 		}
+	}
+	// A program that raises a library past the table's version is built with
+	// a library whose manifest nobody read: the table's entry for the old
+	// version goes with its files, and the others stay.
+	gradle := false
+	pkg := &ir.Package{}
+	pkg.Reached.Libraries = []ir.AndroidLibrary{declared("androidx.lifecycle:lifecycle-process:2.8.9", sumA)}
+	got, err := manifestElements(pkg, Config{Package: "test.sngl.app", Gradle: &gradle}.withDefaults())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var initializers []string
+	for _, e := range got {
+		if e.Tag == "provider" {
+			initializers = elementNames(e.Children)
+		}
+	}
+	if want := []string{"androidx.emoji2.text.EmojiCompatInitializer", "androidx.profileinstaller.ProfileInstallerInitializer"}; !slices.Equal(initializers, want) {
+		t.Errorf("with lifecycle-process raised, the startup provider holds %v, want %v", initializers, want)
 	}
 }

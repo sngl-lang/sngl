@@ -287,8 +287,9 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 		}
 		for _, e := range pkg.Reached.Manifest {
 			if e.From != "" {
-				parts := strings.Split(e.From, ":")
-				if len(parts) != 3 || !built(parts[0], parts[1], parts[2]) {
+				group, rest, _ := strings.Cut(e.From, ":")
+				module, version, ok := strings.Cut(rest, ":")
+				if !ok || !built(group, module, version) {
 					continue
 				}
 			}
