@@ -1,0 +1,15 @@
+A positional argument of an html element is its tag, so `html.a("")` names no
+element. html refused it, and a tag or attribute map that is not a literal,
+with an error that was no ir.Declined.
+
+declines: "tag" is empty, and names no element to create
+
+targets html
+
+-- main.sngl --
+import html "sngl:platform/html"
+import ui "sngl:ui"
+
+ui.app(title="t") {
+    html.a("")
+}

@@ -1,7 +1,6 @@
 package html
 
 import (
-	"fmt"
 	"slices"
 
 	"duckfam.us/sngl/codegen"
@@ -33,17 +32,22 @@ func validateRawElements(pkg *ir.Package, body []ir.Stmt) error {
 		}
 		expr := codegen.NodeProp(pkg, n, tagProp)
 		if expr == nil {
-			bad = fmt.Errorf("%s: a raw element needs its %q prop to name a tag", nodePos(n), tagProp)
+			bad = ir.Decline("html", "%s: a raw element needs its %q prop to name a tag", nodePos(n), tagProp)
 			return nil
 		}
-		if tag, ok := codegen.IRLiteralString(expr); !ok || tag == "" {
-			bad = fmt.Errorf("%s: %q must be a string literal: the tag names the element to create, and this one is not known until it runs",
+		tag, ok := codegen.IRLiteralString(expr)
+		if !ok {
+			bad = ir.Decline("html", "%s: %q must be a string literal: the tag names the element to create, and this one is not known until it runs",
 				nodePos(n), tagProp)
+			return nil
+		}
+		if tag == "" {
+			bad = ir.Decline("html", "%s: %q is empty, and names no element to create", nodePos(n), tagProp)
 			return nil
 		}
 		if attrs := codegen.NodeProp(pkg, n, attrsProp); attrs != nil {
 			if _, ok := attrs.(*ir.MapLitIR); !ok {
-				bad = fmt.Errorf("%s: %q must be a map literal: each attribute is written by name, and these names are not known until it runs",
+				bad = ir.Decline("html", "%s: %q must be a map literal: each attribute is written by name, and these names are not known until it runs",
 					nodePos(n), attrsProp)
 				return nil
 			}
