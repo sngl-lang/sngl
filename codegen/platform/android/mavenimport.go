@@ -264,7 +264,12 @@ func answerMaven(u mavenURI) (mavenResult, error) {
 		return string(out), err
 	})
 	if err != nil {
-		return mavenResult{}, fmt.Errorf("maven:%s: %w", u.unpinned(), err)
+		// A run's own failure names the import already; a record's -- none
+		// of this import, one of another -- does not.
+		if prefix := "maven:" + u.unpinned() + ": "; !strings.HasPrefix(err.Error(), prefix) {
+			err = fmt.Errorf("%s%w", prefix, err)
+		}
+		return mavenResult{}, err
 	}
 	var a mavenAnswer
 	if err := json.Unmarshal([]byte(out), &a); err != nil {

@@ -7,7 +7,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"duckfam.us/sngl/internal/androidtc"
 )
@@ -40,6 +42,7 @@ func repo(t *testing.T, modules map[string][]string) {
 	}))
 	saved, savedCache := Repos, metaCache
 	Repos, metaCache = []string{srv.URL + "/"}, map[string]*meta{}
+	metaFailed = map[string]failure{}
 	t.Cleanup(func() {
 		srv.Close()
 		Repos, metaCache = saved, savedCache
@@ -216,6 +219,7 @@ func TestResolvePinsWhatModuleDoesNot(t *testing.T) {
 	}))
 	saved, savedCache := Repos, metaCache
 	Repos, metaCache = []string{srv.URL + "/"}, map[string]*meta{}
+	metaFailed = map[string]failure{}
 	t.Cleanup(func() {
 		srv.Close()
 		Repos, metaCache = saved, savedCache
@@ -242,5 +246,113 @@ func TestResolveWithinMajor(t *testing.T) {
 	// The toolchain's own table is resolved as Gradle does.
 	if _, err := Resolve([]string{"g:a:1.0", "g:b:1.0"}, ""); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// stalled serves a repository through handler with nothing remembered, and
+// the wait for a silent server cut to bound.
+func stalled(t *testing.T, bound time.Duration, handler http.HandlerFunc) {
+	t.Helper()
+	srv := httptest.NewServer(handler)
+	saved, savedCache, savedStall, savedFor := Repos, CacheDir, stall, failedFor
+	Repos, CacheDir, stall = []string{srv.URL + "/"}, "", bound
+	Forget()
+	t.Cleanup(func() {
+		srv.CloseClientConnections()
+		srv.Close()
+		Repos, CacheDir, stall, failedFor = saved, savedCache, savedStall, savedFor
+		Forget()
+	})
+}
+
+// TestGetGivesUpOnASilentServer bounds a request by how long nothing
+// arrives: a server that accepts and never answers, and one that answers
+// and stops partway through the body, are each an error and not a wait. A
+// check of a maven: import runs this, and one that never returned gave no
+// diagnostic and held every later import of the process behind it.
+func TestGetGivesUpOnASilentServer(t *testing.T) {
+	for name, handler := range map[string]http.HandlerFunc{
+		"no answer": func(w http.ResponseWriter, r *http.Request) {
+			<-r.Context().Done()
+		},
+		"half a body": func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Length", "1000")
+			w.Write([]byte("<project>"))
+			w.(http.Flusher).Flush()
+			<-r.Context().Done()
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			stalled(t, 50*time.Millisecond, handler)
+			done := make(chan error, 1)
+			go func() {
+				_, err := Resolve([]string{"g:a:1.0"}, "")
+				done <- err
+			}()
+			select {
+			case err := <-done:
+				if err == nil || !strings.Contains(err.Error(), "nothing received for 50ms") {
+					t.Fatalf("err = %v, want one saying nothing was received", err)
+				}
+			case <-time.After(10 * time.Second):
+				t.Fatal("the resolve is still waiting on a server that says nothing")
+			}
+		})
+	}
+}
+
+// TestGetLetsASlowBodyFinish is the other side of the bound: it is on
+// silence, not on the whole request, so a file that arrives slower than the
+// bound is long still arrives.
+func TestGetLetsASlowBodyFinish(t *testing.T) {
+	stalled(t, 200*time.Millisecond, func(w http.ResponseWriter, r *http.Request) {
+		for range 8 {
+			w.Write([]byte("x"))
+			w.(http.Flusher).Flush()
+			time.Sleep(50 * time.Millisecond)
+		}
+	})
+	data, _, err := get("g/a/1.0/a-1.0.jar")
+	if err != nil || string(data) != "xxxxxxxx" {
+		t.Fatalf("get = %q, %v", data, err)
+	}
+}
+
+// TestResolveRemembersAFailure asks the repositories once for a module that
+// does not resolve: an editor checks the file again on every keystroke of a
+// version being typed. The failure is forgotten after failedFor, since a
+// network comes back, and by Forget.
+func TestResolveRemembersAFailure(t *testing.T) {
+	var asked atomic.Int32
+	stalled(t, time.Second, func(w http.ResponseWriter, r *http.Request) {
+		asked.Add(1)
+		http.NotFound(w, r)
+	})
+	failedFor = time.Hour
+	_, first := Resolve([]string{"g:a:9.9"}, "")
+	if first == nil || asked.Load() == 0 {
+		t.Fatalf("err = %v after %d requests, want a failure the server was asked for", first, asked.Load())
+	}
+	n := asked.Load()
+	_, second := Resolve([]string{"g:a:9.9"}, "")
+	if second == nil || second.Error() != first.Error() {
+		t.Errorf("the second resolve says %v, want what the first said: %v", second, first)
+	}
+	if asked.Load() != n {
+		t.Errorf("the second resolve asked the server %d more times", asked.Load()-n)
+	}
+	// Another module is not the one that failed.
+	if _, err := Resolve([]string{"g:b:1.0"}, ""); err == nil || asked.Load() == n {
+		t.Errorf("another module was answered from the failure: %v", err)
+	}
+	n = asked.Load()
+	Forget()
+	if _, err := Resolve([]string{"g:a:9.9"}, ""); err == nil || asked.Load() == n {
+		t.Errorf("after Forget the server was not asked again: %v", err)
+	}
+	n = asked.Load()
+	failedFor = 0
+	if _, err := Resolve([]string{"g:a:9.9"}, ""); err == nil || asked.Load() == n {
+		t.Errorf("a failure older than failedFor was not asked again: %v", err)
 	}
 }

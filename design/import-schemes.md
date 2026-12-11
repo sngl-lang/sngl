@@ -237,7 +237,19 @@ and each AAR where the build looks for it (`locateLib`), checked against the
 hash the metadata gave, so the build that follows fetches none of them
 again. Only an AAR is fetched by the import; a jar is the build's to fetch.
 `mavenresolve` remembers what it read in a map with no lock, so one import
-resolves at a time (`mavenNetwork`).
+resolves at a time (`mavenNetwork`). A check and the LSP run it now, not only
+a tool run by hand, so a request is bounded by silence: thirty seconds with
+nothing received, before the answer or partway through its body, is an error
+(`stall`, `TestGetGivesUpOnASilentServer`), where a request with no bound
+never returned on a network that accepts and says nothing, gave no
+diagnostic, and held every later import of the process behind it. The bound
+is not on the whole request, so a large file on a slow link arrives
+(`TestGetLetsASlowBodyFinish`); an AAR is fetched by `downloadFile`, which
+bounds silence the same way. A module that did not resolve is not asked for
+again for a minute in one process (`metaFailed`,
+`TestResolveRemembersAFailure`): an editor checks the file on every edit of
+a version being typed. It is a minute and not for good because a network
+comes back.
 
 **An import whose path gives no name needs an alias**, where its package
 declares anything to name: the default name is the path's last segment,

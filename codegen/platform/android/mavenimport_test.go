@@ -325,3 +325,40 @@ func TestMavenPackageFailsWhole(t *testing.T) {
 		check(t, res, err)
 	})
 }
+
+// toolRecords answers a tool as a harness's records do: by running it, or
+// with an error of its own.
+type toolRecords struct{ err error }
+
+func (r toolRecords) AnswerTool(_, _ string, _ []string, run func() (string, error)) (string, error) {
+	if r.err != nil {
+		return "", r.err
+	}
+	return run()
+}
+
+// TestAnswerMavenNamesTheImportOnce holds an import's error to one naming
+// of the import, whether the import's own run failed, which names it, or
+// the records did, which do not.
+func TestAnswerMavenNamesTheImportOnce(t *testing.T) {
+	u := mavenURI{Coord: "fake.lib:withmanifest:1.0"}
+	const prefix = "maven:fake.lib:withmanifest:1.0: "
+	t.Cleanup(func() { MavenRecords = nil })
+	for name, tc := range map[string]struct {
+		records toolRecords
+		want    string
+	}{
+		"the run fails":      {toolRecords{}, prefix + "nothing is stored for it and it cannot be resolved: "},
+		"the records do not": {toolRecords{err: errors.New("no record of this build")}, prefix + "no record of this build"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := newFakeRepo(t)
+			r.srv.Close()
+			MavenRecords = tc.records
+			_, err := answerMaven(u)
+			if err == nil || !strings.HasPrefix(err.Error(), tc.want) || strings.Count(err.Error(), "maven:fake.lib") != 1 {
+				t.Errorf("the error is %v, want one starting %q and naming the import once", err, tc.want)
+			}
+		})
+	}
+}

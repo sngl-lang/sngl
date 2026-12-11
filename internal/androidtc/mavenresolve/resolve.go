@@ -16,6 +16,8 @@
 package mavenresolve
 
 import (
+	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -289,15 +291,40 @@ func sameMajors(seen map[coord]bool, asked map[coord][]string, selected map[coor
 
 var metaCache = map[string]*meta{}
 
-// Forget drops what this process has read of every module. A release never
-// changes, so nothing but a test that serves another repository under the
-// same coordinates needs it.
-func Forget() { metaCache = map[string]*meta{} }
+// failure is a module that did not resolve, and when.
+type failure struct {
+	err error
+	at  time.Time
+}
+
+// metaFailed is each module, by coordinate, that did not resolve, and
+// failedFor how long that is taken as the answer without asking again. A
+// maven: import is checked again on every edit of the file holding it, and a
+// version half typed is asked for at every one; but a network comes back and
+// a release is published, so a failure is not kept as a release is.
+var (
+	metaFailed = map[string]failure{}
+	failedFor  = time.Minute
+)
+
+// Forget drops what this process has read of every module, and which did
+// not resolve. A release never changes, so nothing but a test that serves
+// another repository under the same coordinates needs it.
+func Forget() {
+	metaCache = map[string]*meta{}
+	metaFailed = map[string]failure{}
+}
 
 func fetchMeta(group, module, version string) (*meta, error) {
 	key := group + ":" + module + ":" + version
 	if m, ok := metaCache[key]; ok {
 		return m, nil
+	}
+	if f, ok := metaFailed[key]; ok {
+		if time.Since(f.at) < failedFor {
+			return nil, f.err
+		}
+		delete(metaFailed, key)
 	}
 	base := strings.ReplaceAll(group, ".", "/") + "/" + module + "/" + version + "/"
 	stem := module + "-" + version
@@ -309,6 +336,7 @@ func fetchMeta(group, module, version string) (*meta, error) {
 		m, err = fromPOM(group, module, version)
 	}
 	if err != nil {
+		metaFailed[key] = failure{err: err, at: time.Now()}
 		return nil, err
 	}
 	metaCache[key] = m
@@ -550,6 +578,11 @@ const retries = 5
 
 var retryWait = 2 * time.Second
 
+// stall is how long a request may receive nothing -- no connection, no
+// answer, no more of the body -- before it fails. It bounds silence and not
+// the request, so a large file on a slow link still arrives.
+var stall = 30 * time.Second
+
 // get fetches path from the first repository that has it.
 func get(path string) ([]byte, string, error) {
 	for i, repo := range Repos {
@@ -568,18 +601,7 @@ func get(path string) ([]byte, string, error) {
 		// Maven Central answers 429 partway through a closure; it means
 		// later, not no.
 		for try := 0; ; try++ {
-			req, rerr := http.NewRequest(http.MethodGet, repo+path, nil)
-			if rerr != nil {
-				return nil, "", rerr
-			}
-			// Maven Central answers Go's default User-Agent 429.
-			req.Header.Set("User-Agent", "sngl")
-			resp, err = http.DefaultClient.Do(req)
-			if err != nil {
-				return nil, "", err
-			}
-			data, err = io.ReadAll(resp.Body)
-			resp.Body.Close()
+			resp, data, err = fetch(repo + path)
 			if err != nil {
 				return nil, "", err
 			}
@@ -602,6 +624,49 @@ func get(path string) ([]byte, string, error) {
 		}
 	}
 	return nil, "", fmt.Errorf("%s: %w", path, errNotFound)
+}
+
+// fetch asks for url and reads the whole answer, failing where nothing
+// arrives for stall: before the answer, or partway through its body. A
+// check runs this now, not only a tool run by hand, and a request with no
+// bound on a network that accepts and says nothing never returned.
+func fetch(url string) (*http.Response, []byte, error) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	silent := time.AfterFunc(stall, cancel)
+	defer silent.Stop()
+	fail := func(err error) (*http.Response, []byte, error) {
+		if ctx.Err() != nil {
+			return nil, nil, fmt.Errorf("%s: nothing received for %s", url, stall)
+		}
+		return nil, nil, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	// Maven Central answers Go's default User-Agent 429.
+	req.Header.Set("User-Agent", "sngl")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return fail(err)
+	}
+	defer resp.Body.Close()
+	var data bytes.Buffer
+	buf := make([]byte, 32<<10)
+	for {
+		n, err := resp.Body.Read(buf)
+		if n > 0 {
+			silent.Reset(stall)
+			data.Write(buf[:n])
+		}
+		if err == io.EOF {
+			return resp, data.Bytes(), nil
+		}
+		if err != nil {
+			return fail(err)
+		}
+	}
 }
 
 // compareVersions orders two Maven versions the way Gradle does for the
