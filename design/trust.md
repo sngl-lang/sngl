@@ -39,7 +39,11 @@ differently because they reach differently:
   project. The go command's own fetches (modules, a toolchain) are not
   gated: once a plugin runs it as a command sngl cannot see them, and the
   go command is trusted as a command. `sngl pkg`, which fetches because it
-  was asked to, grants itself the network.
+  was asked to, grants itself the network. Nor is a `maven:` import's
+  resolution gated: the repository chooses a coordinate, and the hosts asked
+  for it are the two the compiler names (`mavenresolve.Repos`), which an
+  android build already downloads its toolchain's libraries from
+  (`design/import-schemes.md`).
 
 A grant comes from a flag (an import path or an origin, one invocation),
 `SNGL_ALLOW` (`;`-separated, origins only, no `all`) or the user's

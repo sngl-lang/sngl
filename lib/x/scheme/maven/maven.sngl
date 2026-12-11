@@ -1,0 +1,65 @@
+import gen "sngl:x/gen"
+import marks "sngl:internal/marks"
+
+// `maven:` imports an Android library by its Maven coordinate, as a package
+// holding one component, `library`, for a program to render where it uses
+// the library:
+//
+//     import work "maven:androidx.work:work-runtime:2.10.0"
+//
+//     component sync ui.node {
+//         work.library()
+//         …
+//     }
+//
+// Rendering `work.library()` puts in the build the library, everything it
+// depends on and what their manifests declare, and nothing else is written.
+// A build that renders it nowhere ships none of it, and a target other than
+// android shows nothing for it. What `library` holds:
+//
+//   - **An `android.library` node per library of the closure**, each with
+//     the hash of its file, the import's own first. A library the android
+//     toolchain already builds with, at that version or a higher one, is
+//     left out.
+//   - **What each AAR's manifest declares**, as the nodes of
+//     `sngl:platform/android/manifest`: the providers, services, receivers,
+//     meta-data and permissions a Gradle build would merge into the app's
+//     manifest, each `from` the library that says it. A construct those
+//     nodes cannot say is left out, and the import says so in a warning.
+//
+// The path is the coordinate, `group:artifact:version`, so the import needs
+// an alias. `?jvm=true` after it says the native Kotlin compiler cannot
+// build against the library, which nothing Maven publishes says: the
+// import's own node then asks for the JVM tools, so whoever writes the
+// import says it once and whoever renders the component never does.
+//
+//     import media3 "maven:androidx.media3:media3-exoplayer:1.5.1?jvm=true"
+//
+// The closure is resolved from Google's Maven repository and Maven Central
+// the first time the import is checked, and the package is stored: a later
+// check reads the stored one and asks the network nothing. Where it cannot
+// be resolved the import is an error, and never part of a closure.
+gen.scheme(name="maven", @generate(out, importPath) {
+    var pkg = generate(importPath)
+    for var n = pkg.notes {
+        out.note(n)
+    }
+    out.file(pkg.file).add(pkg.source)
+})
+
+// What an import resolves to.
+struct Package {
+    // The file to write: library.sngl.
+    file   string
+    // Its source.
+    source string
+    // What the import says: what a library's manifest holds that was left
+    // out.
+    notes  list[string]
+}
+
+// The package for an import's path, the coordinate with its parameters.
+// Answered by the android platform's Go, which resolves the closure and
+// reads each AAR's manifest.
+#[marks.intrinsic("maven.generate", build)]
+func generate(uri string) Package

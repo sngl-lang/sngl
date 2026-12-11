@@ -38,6 +38,13 @@ var passForeignPrimitive = pass{
 			if !ok || n.Component.In(pkg) == nil || bad != nil {
 				return nil
 			}
+			// A node that only names what another platform's build links
+			// or declares -- an android.library, a manifest declaration --
+			// renders nothing by declaration, here as there: a component
+			// two targets share holds it, and passInlinePure drops it.
+			if c := n.Component.In(pkg); c.LibraryProps != nil || c.ManifestTag != "" {
+				return nil
+			}
 			if f := n.Component.In(pkg).Foreign; n.Component.In(pkg).IsNative() {
 				// A host's own widget is the same case from the other side:
 				// only the platform built on that host can call it.

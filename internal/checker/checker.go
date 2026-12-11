@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"unicode"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/imports"
@@ -1820,6 +1821,13 @@ func (c *checker) registerImport(imp *ast.Import) {
 		c.uncacheable = true
 		if docs := c.generateScheme(imp, plugin, uri); len(docs) > 0 {
 			irImport.Pkg = c.checkSchemePackage(docs, nil, scheme, uri, true, plugin.Library)
+			// What the package declares is reached by the import's name, and
+			// the path of this one gives none -- a maven: coordinate, whose
+			// last segment is the whole of it. A package declaring nothing
+			// to name, a c: import's link, needs none.
+			if imp.Alias == "" && !isName(alias) && len(irImport.Pkg.Symbols.Root.Symbols) > 0 {
+				c.error(imp.Pos, "import %q needs an alias: its path gives no name", imp.Path)
+			}
 		}
 	} else if scheme != "" && c.cfg.Resolver != nil {
 		// Scheme import. Try FS-backed schemes first (git://, http://, …) so
@@ -2063,6 +2071,17 @@ func (c *checker) checkSchemePackage(docs []*ast.Document, subFS fs.FS, scheme, 
 	exported.Origin = origin
 	c.keep(key, "", docs, pkg, exported, rep)
 	return exported
+}
+
+// isName reports whether s is an identifier: what a qualified name can
+// start with.
+func isName(s string) bool {
+	for i, r := range s {
+		if r != '_' && !unicode.IsLetter(r) && (i == 0 || !unicode.IsDigit(r)) {
+			return false
+		}
+	}
+	return s != ""
 }
 
 // declPkg is the package a declaration being registered belongs to: the

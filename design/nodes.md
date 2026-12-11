@@ -801,7 +801,8 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`inlineCompState.foreignClass`). A service draws nothing, so its render
   is dropped where it would be spliced, as the render of an
   `android.library` is dropped on a target that links none
-  (`ir.LibraryProps`): spliced, its state went into bubbletea's model as
+  (`ir.LibraryProps`; `passForeignPrimitive` lets it and a manifest
+  declaration by, `cmd/sngl/testdata/maven_import_other_target.txt`): spliced, its state went into bubbletea's model as
   `self__inst0 android.app.Service`, and `go format` failed on the file,
   a compiler fault where a clean-checked build declines. Where the program
   reads the service there -- its `#id`, a binding, a ref -- the read is of

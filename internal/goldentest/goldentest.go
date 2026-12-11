@@ -109,6 +109,7 @@ import (
 	"duckfam.us/sngl/codegen/platform/android"
 	"duckfam.us/sngl/internal/build"
 	"duckfam.us/sngl/internal/buildhost"
+	"duckfam.us/sngl/internal/gencache"
 	"duckfam.us/sngl/internal/parser"
 	"duckfam.us/sngl/internal/testlaunch"
 	"duckfam.us/sngl/internal/testutil"
@@ -238,15 +239,16 @@ func runFixture(t *testing.T, path string, update, force bool, guard *libraryGua
 	// nothing to build it with. A fixture carrying `func test…` adds the test
 	// options on top, so the assertions are compiled and run rather than
 	// merely the program.
-	// A kotlin: import's kotlinc is answered from the archive's
-	// testrun/kotlinc/ records, as a script's build is: CI replays it and runs
-	// no toolchain.
-	tools, err := kotlincRecords(arc, update, force)
+	// A kotlin: import's kotlinc and a maven: import's network are answered
+	// from the archive's testrun/kotlinc/ and testrun/maven/ records, as a
+	// script's build is: CI replays them, runs no toolchain and resolves
+	// nothing.
+	tools, err := importRecords(arc, update, force)
 	if err != nil {
 		t.Fatal(err)
 	}
-	android.KotlincRecords = tools
-	defer func() { android.KotlincRecords = nil }()
+	android.KotlincRecords, android.MavenRecords = tools, tools
+	defer func() { android.KotlincRecords, android.MavenRecords = nil, nil }()
 	opts, _ := testutil.TestHarnessBuild(fixtureSource(src))
 	got, boilerplate, walked, err := generate(src, opts, true, platforms, guard, written)
 	if err != nil {
@@ -397,6 +399,10 @@ func generate(src map[string][]byte, opts map[string]string, main bool, platform
 		return nil, nil, 0, err
 	}
 	resolver := build.NewFSResolver(fsys)
+	// An archive is the whole of its record: a package a plugin wrote for
+	// an earlier run on this machine would stand in for the import's
+	// records, which -update would then drop as unasked.
+	resolver.Store = gencache.Open("")
 	wrote := map[string]*buildhost.Output{}
 	resolver.Wrote = func(scheme, uri string, out *buildhost.Output) {
 		wrote[scheme+":"+uri] = out
@@ -535,17 +541,24 @@ func compare(t *testing.T, got, golden map[string][]byte) {
 	}
 }
 
-// kotlinPrefix names the records of the kotlinc a kotlin: import runs, which
-// this harness writes; the component harness writes the rest of testrun/.
-const kotlinPrefix = testlaunch.RecordPrefix + "kotlinc/"
+// importPrefixes name the records of what an import asks while the program
+// checks -- the kotlinc a kotlin: import runs, the network a maven: import
+// resolves through -- which this harness writes; the component harness
+// writes the rest of testrun/.
+var importPrefixes = []string{testlaunch.RecordPrefix + "kotlinc/", testlaunch.RecordPrefix + "maven/"}
 
-// kotlincRecords are arc's records of kotlinc's runs.
-func kotlincRecords(arc *txtar.Archive, update, verify bool) (*testlaunch.Records, error) {
+// importRecord reports whether name is a record this harness writes.
+func importRecord(name string) bool {
+	return slices.ContainsFunc(importPrefixes, func(p string) bool { return strings.HasPrefix(name, p) })
+}
+
+// importRecords are arc's records of what its imports asked.
+func importRecords(arc *txtar.Archive, update, verify bool) (*testlaunch.Records, error) {
 	all, _, err := testlaunch.SplitArchive(arc)
 	if err != nil {
 		return nil, err
 	}
-	maps.DeleteFunc(all, func(name string, _ testlaunch.Record) bool { return !strings.HasPrefix(name, kotlinPrefix) })
+	maps.DeleteFunc(all, func(name string, _ testlaunch.Record) bool { return !importRecord(name) })
 	return testlaunch.NewRecords(all, update, verify), nil
 }
 
@@ -563,7 +576,7 @@ func writeGolden(t *testing.T, path string, arc *txtar.Archive, got map[string][
 	if now, err := txtar.ParseFile(path); err == nil {
 		for _, f := range now.Files {
 			name := strings.TrimPrefix(f.Name, "./")
-			if strings.HasPrefix(name, testlaunch.RecordPrefix) && !strings.HasPrefix(name, kotlinPrefix) {
+			if strings.HasPrefix(name, testlaunch.RecordPrefix) && !importRecord(name) {
 				runs = append(runs, f)
 			}
 		}

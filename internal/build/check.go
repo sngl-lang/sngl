@@ -17,6 +17,7 @@ import (
 	snglI18n "duckfam.us/sngl/codegen/i18n"
 	"duckfam.us/sngl/internal/buildhost"
 	"duckfam.us/sngl/internal/checker"
+	"duckfam.us/sngl/internal/gencache"
 	"duckfam.us/sngl/internal/parser"
 	"duckfam.us/sngl/internal/plugin"
 	"duckfam.us/sngl/internal/trust"
@@ -408,6 +409,11 @@ type Resolver struct {
 	// Wrote, where set, is told what each plugin's handler answered for an
 	// import -- what the golden harness shows of a scheme's package.
 	Wrote func(scheme, uri string, out *buildhost.Output)
+	// Store, where set, is where a plugin's output is kept in place of the
+	// default store. The golden harness sets one that keeps nothing: what
+	// an archive's imports asked is answered from the archive's records,
+	// and a package this machine stored would answer in their place.
+	Store *gencache.Store
 
 	mu       sync.Mutex
 	sessions map[string]codegen.SchemeImporter
@@ -520,9 +526,9 @@ func (r *Resolver) HasScheme(name string) bool {
 }
 
 // GenerateScheme runs a plugin's handler for uri, gated by r.Trust and stored
-// in the default store, and returns the files it wrote.
+// in r.Store or the default store, and returns the files it wrote.
 func (r *Resolver) GenerateScheme(s *ir.Scheme, uri string) ([]*ast.Document, []string, error) {
-	run := &plugin.Runner{Trust: r.Trust, Root: r.RootDir, FS: r.FS, Wrote: r.Wrote}
+	run := &plugin.Runner{Trust: r.Trust, Root: r.RootDir, FS: r.FS, Wrote: r.Wrote, Store: r.Store}
 	return run.Generate(s, uri)
 }
 

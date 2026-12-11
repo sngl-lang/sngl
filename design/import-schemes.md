@@ -182,6 +182,82 @@ not compile here: kotlinc would need gobind's Java for the program's
 reliability: `sngl:platform/android` declares the Kotlin it binds
 (`android.Context`) by hand.
 
+## The `maven:` scheme
+
+**An Android library is a package of one component, `library`, holding its
+whole closure and what the closure's manifests declare**
+(`lib/x/scheme/maven`). The handler hands the import's path to
+`maven.generate`, which android answers
+(`codegen/platform/android/mavenimport.go`): `mavenresolve.ResolveProject`
+resolves the coordinate with the default combo's roots under its BOM, as
+Gradle would, and gives what that adds to the combo's own table; each is an
+`android.library` node with the hash of its file, the import's own first
+(`sha256="none"` where the coordinate publishes no file); and each AAR among
+them is fetched and its manifest read (`mavenpkg.Read`) into the nodes of
+`sngl:platform/android/manifest`, each `from` its library. `mavenpkg.Package`
+writes the text, the emitter the toolchain's own table is generated through,
+so the text does not depend on the order anything was found in
+(`TestMavenPackageIsStable`): what pins an import is a hash of it. What a manifest
+holds that the nodes cannot say is a note at the import. The program writes
+the import and renders `library()` where it uses the library; nothing reads
+an AAR at build time, and the build's own rules -- the highest version of a
+module, a declaration written only where its library is built with, the
+program's word over a library's -- are all the merging there is
+(`testdata/android_maven_import.txtar`,
+`cmd/sngl/testdata/android_maven_manifest.txt`).
+
+**It is a library plugin and not a compiled-in network scheme** because it
+generates SNGL rather than fetching it: it gets the store, `out.note`, a
+`written` golden and recorded runs from what `kotlin:` already uses. The
+package is stored behind the uri and one setting, `android.maven`: the
+default combo's name, its BOM and a digest of its libraries. A handler sees
+one import and no target, so the closure is always resolved against the
+default combo, whichever one a build is built with, and a new table resolves
+it again (`cmd/sngl/testdata/maven_import_store.txt`). An import whose
+package is stored costs a check its parse and its check; the intrinsic does
+not run.
+
+**`?jvm=true` puts `jvm=true` on the import's own node**, and is the only
+parameter; another, a coordinate that is not three parts, and a `#` that is
+no SHA-256 are errors read before anything is asked of the network
+(`parseMavenURI`). The hash is parsed and not yet held to anything.
+
+**The import fails whole.** A resolve, a fetch, a file that is not the one
+resolved or a manifest that does not parse is one error at the import --
+`nothing is stored for it and it cannot be resolved` -- and no package: a
+closure short a library would build and fail at launch
+(`TestMavenPackageFailsWhole`).
+
+**The network is Google's Maven repository and Maven Central
+(`mavenresolve.Repos`), asked without `--allow-net`**, as the toolchain
+downloads are: an intrinsic is the compiler's own code, and the two hosts
+are the ones a gradle-free build already fetches its libraries from. Each
+metadata file read is kept under the user's cache (`mavenresolve.CacheDir`),
+and each AAR where the build looks for it (`locateLib`), checked against the
+hash the metadata gave, so the build that follows fetches none of them
+again. Only an AAR is fetched by the import; a jar is the build's to fetch.
+`mavenresolve` remembers what it read in a map with no lock, so one import
+resolves at a time (`mavenNetwork`).
+
+**An import whose path gives no name needs an alias**, where its package
+declares anything to name: the default name is the path's last segment,
+which for a coordinate is all of it. The checker says so for any plugin's
+scheme once the package is checked, and not before, because a `c:` import,
+whose package holds one `c.link`, is written without one
+(`cmd/sngl/testdata/scheme_errors.txt`).
+
+**Another target ignores it.** `android.library` and the manifest nodes
+render nothing by declaration, so `passForeignPrimitive` lets them by on any
+target and `passInlinePure` drops them: a gtk4 build of a file importing
+`maven:` is the build it is without the import, rendered or not
+(`cmd/sngl/testdata/maven_import_other_target.txt`). Before the importer a
+hand-written `android.library` in a component two targets shared was
+declined on the other target as a foreign primitive.
+
+**Records.** A test's imports are answered from `testrun/maven/<n>`
+(`android.MavenRecords`): a digest of the uri and the setting, and the
+source and notes as JSON. See `design/testing.md`.
+
 ## The `openapi:` scheme
 
 **`import pets "openapi:./petstore.yml"` writes a package from an OpenAPI 3

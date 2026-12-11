@@ -168,9 +168,19 @@ kotlinc wrote (`android.KotlincRecords`, which both harnesses set). A plain
 run replays it and resolves no toolchain; `-update` compiles and records.
 Unrecorded, CI fetched the native kotlinc on every run, and on a runner
 whose CPU the native image refuses, failed (`testdata/kotlin_import.txtar`,
-`cmd/sngl/testdata/kotlin_import_store.txt`). The golden harness writes
+`cmd/sngl/testdata/kotlin_import_store.txt`). A `maven:` import asks the
+network the same way, and is answered the same way, from a
+`testrun/maven/<n>` record of the import's uri and the toolchain's libraries
+holding the package it wrote (`android.MavenRecords`,
+`testdata/android_maven_import.txtar`). The golden harness writes
 those records itself and keeps the rest of `testrun/`, which the component
-harness writes.
+harness writes. It also gives its resolver a store that keeps nothing
+(`build.Resolver.Store`): a package a plugin wrote on an earlier run would
+answer in the record's place, and `-update` would drop the record as one
+nothing asked. A script importing `maven:` says `env SNGL_GENCACHE=off`, or
+names a store of its own, for the same reason. `FuzzPipeline` sets records
+that answer nothing, so a seed importing `maven:` stops at its check and is
+skipped rather than resolving a mutated coordinate.
 
 **Nor does it compile what a record answers.** A script's `sngl build` and
 compiled `sngl run` are answered from a `testrun/build/…` or `testrun/run/…`

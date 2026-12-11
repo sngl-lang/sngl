@@ -160,8 +160,8 @@ func TestScript(t *testing.T) {
 				t.Fatal(err)
 			}
 			testRuns = testlaunch.NewRecords(records, *updateTestRuns, *verifyTestRuns)
-			android.KotlincRecords = testRuns
-			defer func() { testRuns, android.KotlincRecords = nil, nil }()
+			android.KotlincRecords, android.MavenRecords = testRuns, testRuns
+			defer func() { testRuns, android.KotlincRecords, android.MavenRecords = nil, nil, nil }()
 			defer stopServers()
 			scripttest.Run(t, engine, s, file, bytes.NewReader(a.Comment))
 			if *updateTestRuns && !t.Failed() {

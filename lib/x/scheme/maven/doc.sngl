@@ -1,0 +1,4 @@
+// Package maven serves the `maven:` import scheme: the library's own
+// plugin, which a program reaches by importing `maven:…` and never by
+// importing this package. See the scheme's declaration for what an import
+// resolves to.
