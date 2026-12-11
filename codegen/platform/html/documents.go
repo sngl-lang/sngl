@@ -86,12 +86,13 @@ func documentsOf(pkg *ir.Package, fold codegen.Fold, static bool) iter.Seq2[*cod
 			yieldDocument(pkg, yield, &codegen.Document{Body: body}, dfold, static)
 			return
 		}
+		onStack := stackNodes(stack)
 		for _, pc := range documentCopies(stack, fold) {
 			dfold := fold.Child()
 			body := cloneWithOnly(stack, pc, func() []ir.Stmt { return dfold.Clone(root.Stmts) })
 			page := pageDocument(&body, pc, dfold, true)
 			body = dfold.Stmts(body)
-			gone := otherPagesNodes(body, stack)
+			gone := otherPagesNodes(body, onStack)
 			body = dropWritesTo(pkg, body, gone)
 			if !yieldDocument(pkg, yield, &codegen.Document{Body: body, Page: page.node, Absent: gone}, dfold, static) {
 				return
@@ -221,6 +222,7 @@ func surfaceDocuments(pkg *ir.Package, w *ir.NodeInst, wfold codegen.Fold, stati
 	if err := wfold.Err(); err != nil {
 		return false, err
 	}
+	onStack := stackNodes(stack)
 	for i, pc := range copies {
 		if want != nil && !want(i) {
 			continue
@@ -236,7 +238,7 @@ func surfaceDocuments(pkg *ir.Package, w *ir.NodeInst, wfold codegen.Fold, stati
 		if err := dfold.Err(); err != nil {
 			return false, err
 		}
-		gone := otherPagesNodes(doc.Children, stack)
+		gone := otherPagesNodes(doc.Children, onStack)
 		doc.Children = dropWritesTo(pkg, doc.Children, gone)
 		if !yield(i, &codegen.Document{Surface: doc, Body: doc.Children, Page: page.node, Absent: gone}, dfold) {
 			return false, nil
@@ -394,7 +396,9 @@ func cloneWithOnly(stack *ir.NodeInst, pc pageCopy, clone func() []ir.Stmt) []ir
 // a select above it -- writes every node that shows what it changed, whichever
 // page that node is on, and a document holds no other page's node to write
 // to: the write threw, and the rest of the handler never ran.
-func otherPagesNodes(body []ir.Stmt, stack *ir.NodeInst) map[string]bool {
+//
+// onStack is stackNodes of the stack, which every document of it shares.
+func otherPagesNodes(body []ir.Stmt, onStack []string) map[string]bool {
 	here := map[string]bool{}
 	_ = ir.Walk(body, func(n ir.Node) error {
 		if x, ok := n.(*ir.NodeInst); ok && x.ID != "" {
@@ -403,13 +407,26 @@ func otherPagesNodes(body []ir.Stmt, stack *ir.NodeInst) map[string]bool {
 		return nil
 	})
 	gone := map[string]bool{}
+	for _, id := range onStack {
+		if !here[id] {
+			gone[id] = true
+		}
+	}
+	return gone
+}
+
+// stackNodes is the handle of every node on stack's pages, asked once for
+// all the documents of a stack: walked per document, every page of a site
+// walked every page of it (design/performance.md).
+func stackNodes(stack *ir.NodeInst) []string {
+	var ids []string
 	_ = ir.Walk(stack.Children, func(n ir.Node) error {
-		if x, ok := n.(*ir.NodeInst); ok && x.ID != "" && !here[x.ID] {
-			gone[x.ID] = true
+		if x, ok := n.(*ir.NodeInst); ok && x.ID != "" {
+			ids = append(ids, x.ID)
 		}
 		return nil
 	})
-	return gone
+	return ids
 }
 
 // dropWritesTo is body without its writes to the nodes gone names, rewritten

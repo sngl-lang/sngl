@@ -205,3 +205,22 @@ targets in parallel) is not a saving.
   package env is only ever read through a `Frame`). `cmd/sngl`'s tests
   allocate 87 GB and take 408 s of CPU where they took 549 s;
   `internal/optimize`'s take 21 s where they took 42 s.
+- **What a document's script asks of the package, it asks once per
+  compilation.** A static site is one html build writing a document per
+  page, and each document's script ended by walking the whole package five
+  times to learn whether it writes each helper's element anywhere
+  (`rendersReachEnd`, `rendersSwipe`, `rendersBack`, `rendersKeys`,
+  `rendersTag`), once for what a test reads through an instance
+  (`codegen.InstanceReads`, kept per window where its comment said per
+  build) and once for the elements a lowered write names (`inlineUpdated`);
+  and each page of a stack walked every page of it for the handles its own
+  document does not hold (`otherPagesNodes`). None of the answers is the
+  document's: the first seven are the package's, kept on the compilation's
+  `windowShared` beside the analysis it already shares, and the last is the
+  stack's (`stackNodes`). On the docs site -- 1,762 files -- they were 257 s
+  of the build's 371 s of CPU, and it builds in 53 s of CPU and 43 s on the
+  clock where it took 355 s, writing the same bytes. `ir.Walk` allocates
+  nothing, so this is the one saving here that the allocation profile could
+  not show: the build's 17 GB is unchanged, and it is its CPU profile, taken
+  with `SNGL_CPUPROFILE` on the `sngl generate` the docsgen test runs, that
+  names it.

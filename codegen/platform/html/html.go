@@ -254,6 +254,59 @@ type windowShared struct {
 	ops       *scriptOps
 	pkgFuncs  []*ir.Func
 	respelled map[string]bool
+
+	// What a document's script asks of the package once it is written, and
+	// asked per document: whether it writes each helper's element anywhere
+	// (renders, by tag), what a test reads through an instance (reads), and
+	// the elements a lowered write names (written). Each is a walk of the
+	// whole package, and together they were seven tenths of the docs site's
+	// build (design/performance.md). Asked first as the first document's
+	// script ends, after the package-wide edits a compilation makes
+	// (dropUnheardKeys, rewriteSlotCallsOnce).
+	renders map[string]bool
+	reads   []codegen.InstanceRead
+	written map[string]bool
+}
+
+// rendersOnce is ask's answer for the element tag names, asked once.
+func (s *windowShared) rendersOnce(tag string, ask func() bool) bool {
+	if v, ok := s.renders[tag]; ok {
+		return v
+	}
+	if s.renders == nil {
+		s.renders = map[string]bool{}
+	}
+	v := ask()
+	s.renders[tag] = v
+	return v
+}
+
+// writtenIn is the elements a lowered write anywhere in pkg names, the
+// handlers of its catch blocks included.
+func (s *windowShared) writtenIn(pkg *ir.Package) map[string]bool {
+	if s.written == nil {
+		s.written = map[string]bool{}
+		_ = walkThroughCatch(pkg, func(n ir.Node) error {
+			if name, ok := writtenElement(n); ok {
+				s.written[name] = true
+			}
+			return nil
+		})
+	}
+	return s.written
+}
+
+// writtenElement is the element n writes a property of, where it is such a
+// write.
+func writtenElement(n ir.Node) (string, bool) {
+	if a, ok := n.(*ir.Assign); ok {
+		if sel, ok := a.Target.(*ir.Select); ok {
+			if x, ok := sel.Operand.(*ir.Ident); ok && x.IsElementRef {
+				return x.Name, true
+			}
+		}
+	}
+	return "", false
 }
 
 // derivePackage fills all four on first use. One gate rather than a nil check
@@ -697,9 +750,6 @@ type htmlGen struct {
 	lang codegen.LangTranslator
 
 	pkg *ir.Package
-	// reads is what the package's tests read through an instance built at
-	// run time (instanceReads).
-	reads []codegen.InstanceRead
 	// written is each element variable an element has been written under,
 	// so a second node carrying the same `#id` gets one of its own (nodeID).
 	written map[string]bool
@@ -2573,22 +2623,22 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 			b.WriteString(h.js + "\n")
 		}
 	}
-	if g.pkg != nil && rendersReachEnd(g.pkg) {
+	if g.pkg != nil && g.shared.rendersOnce(reachEndTag, func() bool { return rendersReachEnd(g.pkg) }) {
 		b.WriteString(reachEndHelper + "\n")
 		for _, r := range scrollRules {
 			g.AddStyle(r)
 		}
 	}
-	if g.pkg != nil && rendersSwipe(g.pkg) {
+	if g.pkg != nil && g.shared.rendersOnce(swipeTag, func() bool { return rendersSwipe(g.pkg) }) {
 		b.WriteString(swipeHelper + "\n")
 	}
-	if g.pkg != nil && rendersBack(g.pkg) {
+	if g.pkg != nil && g.shared.rendersOnce(backTag, func() bool { return rendersBack(g.pkg) }) {
 		b.WriteString(backHelper + "\n")
 	}
-	if g.pkg != nil && rendersKeys(g.pkg) {
+	if g.pkg != nil && g.shared.rendersOnce(keysTag, func() bool { return rendersKeys(g.pkg) }) {
 		b.WriteString(keysHelper + "\n")
 	}
-	if g.pkg != nil && rendersTag(g.pkg, searchTag) {
+	if g.pkg != nil && g.shared.rendersOnce(searchTag, func() bool { return rendersTag(g.pkg, searchTag) }) {
 		b.WriteString(searchHelper + "\n")
 	}
 	if g.ctx.Helpers[cssTextHelper] {
@@ -3163,20 +3213,15 @@ func (g *htmlGen) inlineUpdated(id string) bool {
 		return true
 	}
 	if g.writtenNodes == nil {
-		g.writtenNodes = map[string]bool{}
-		visit := func(n ir.Node) error {
-			if a, ok := n.(*ir.Assign); ok {
-				if sel, ok := a.Target.(*ir.Select); ok {
-					if x, ok := sel.Operand.(*ir.Ident); ok && x.IsElementRef {
-						g.writtenNodes[x.Name] = true
-					}
-				}
+		// The package's, which every document shares, and the page's own
+		// document too, which is cloned from its Window.
+		g.writtenNodes = maps.Clone(g.shared.writtenIn(g.pkg))
+		_ = walkThroughCatch(g.irBodyStmts, func(n ir.Node) error {
+			if name, ok := writtenElement(n); ok {
+				g.writtenNodes[name] = true
 			}
 			return nil
-		}
-		// The page's document too, which is cloned from its Window.
-		_ = walkThroughCatch(g.pkg, visit)
-		_ = walkThroughCatch(g.irBodyStmts, visit)
+		})
 	}
 	// By the program's id, which the writes name, on the element that id
 	// resolves to: a copy of an unrolled loop's node under the same id is
