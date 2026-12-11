@@ -129,7 +129,7 @@ func (env *Env) NoteReplace(sym ir.Symbol) {
 	if owner == nil {
 		owner = env
 	}
-	v := owner.vals[sym]
+	v := owner.vals.at(sym)
 	l.entries = append(l.entries, cellWrite{at: cell{owner: owner.canonical(), sym: sym, vals: []any{v}}})
 }
 
@@ -152,7 +152,7 @@ func (env *Env) cellOf(e ir.Expr) (cell, bool) {
 		if owner == nil {
 			return cell{}, false
 		}
-		v := owner.vals[x.Sym.Raw]
+		v := owner.vals.at(x.Sym.Raw)
 		if ref, isRef := v.(*listRef); isRef {
 			return ref.cell()
 		}

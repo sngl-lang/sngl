@@ -414,7 +414,7 @@ type Env struct {
 	// Keyed by the declaration rather than by name, so two declarations that
 	// share a name are two bindings and a library constant needs no copy into
 	// a name table.
-	vals map[ir.Symbol]any
+	vals bindings
 	// assigned is what a statement in this scope wrote, as opposed to what was
 	// bound into it. RebindFrom carries only these back. A loop iteration
 	// renders in a snapshot of the enclosing scope, so carrying every binding
@@ -530,7 +530,6 @@ type Env struct {
 
 func NewEnv() *Env {
 	return &Env{
-		vals:      map[ir.Symbol]any{},
 		childEnvs: map[childKey]*Env{},
 		handling:  new(int),
 		typeCalls: new([]typeCall),
@@ -542,7 +541,7 @@ func (env *Env) Set(sym ir.Symbol, val any) {
 	if sym == nil {
 		return
 	}
-	env.vals[sym] = val
+	env.vals.set(sym, val)
 }
 
 // SetReceiver binds the implicit component receiver (`this`) for calls made
@@ -553,7 +552,7 @@ func (env *Env) SetReceiver(val any) {
 
 func (env *Env) Value(sym ir.Symbol) (any, bool) {
 	if owner := env.findVarOwner(sym); owner != nil {
-		return owner.vals[sym], true
+		return owner.vals.at(sym), true
 	}
 	return nil, false
 }
@@ -579,7 +578,7 @@ func (env *Env) RebindFrom(src *Env) {
 				continue
 			}
 			if v, ok := src.Value(sym); ok {
-				e.vals[sym] = v
+				e.vals.set(sym, v)
 				// Credited as a write here too, or the value stops one scope
 				// short of where it has to go: a rebind carries only what its
 				// source was credited with, so a method whose body wrote
@@ -613,11 +612,12 @@ func (env *Env) refreshFrom(src *Env) {
 		if e == src {
 			return
 		}
-		for sym := range e.vals {
+		e.vals.each(func(sym ir.Symbol, _ any) bool {
 			if v, ok := src.Value(sym); ok {
-				e.vals[sym] = v
+				e.vals.set(sym, v)
 			}
-		}
+			return true
+		})
 	}
 }
 
@@ -633,11 +633,7 @@ func (env *Env) noteAssigned(sym ir.Symbol) {
 // false. Used to find a binding by what it holds rather than what it is
 // called — the test harness locates the component under test this way.
 func (env *Env) Values(f func(val any) bool) {
-	for _, v := range env.vals {
-		if !f(v) {
-			return
-		}
-	}
+	env.vals.each(func(_ ir.Symbol, v any) bool { return f(v) })
 }
 
 // Isolate is a Snapshot whose writes are its own: nothing run in it is carried
@@ -648,10 +644,12 @@ func (env *Env) Isolate() *Env {
 	return cp
 }
 
-// Snapshot returns a shallow copy of the env.
+// Snapshot returns a shallow copy of the env. What it binds is shared with
+// env until one of the two writes (bindings), so env is written here: two
+// goroutines may not snapshot one scope at once.
 func (env *Env) Snapshot() *Env {
-	cp := env.scopeCopy(len(env.vals))
-	maps.Copy(cp.vals, env.vals)
+	cp := env.scopeCopy()
+	cp.vals = env.vals.snapshot()
 	return cp
 }
 
@@ -661,18 +659,17 @@ func (env *Env) Snapshot() *Env {
 // copied every const of the package (BenchmarkFoldStyledPage). An assignment
 // to a binding env holds lands in env.
 func (env *Env) Frame() *Env {
-	cp := env.scopeCopy(0)
+	cp := env.scopeCopy()
 	cp.parent, cp.origin, cp.frame = env, nil, true
 	return cp
 }
 
-func (env *Env) scopeCopy(size int) *Env {
+func (env *Env) scopeCopy() *Env {
 	childEnvs := env.childEnvs
 	if childEnvs == nil {
 		childEnvs = map[childKey]*Env{}
 	}
 	return &Env{
-		vals: make(map[ir.Symbol]any, size),
 		// Its own set, not the original's: what this scope wrote is what
 		// RebindFrom carries back, and two snapshots of one scope must not be
 		// credited with each other's writes.
@@ -1375,7 +1372,7 @@ func (env *Env) methodOn(recv, method string) (*ir.Func, bool) {
 // binding there, so assignment and toggle resolve the owner first.
 func (env *Env) findVarOwner(sym ir.Symbol) *Env {
 	for e := env; e != nil; e = e.parent {
-		if _, ok := e.vals[sym]; ok {
+		if e.vals.has(sym) {
 			return e
 		}
 	}
@@ -1433,7 +1430,7 @@ func (env *Env) varInScope(sym ir.Symbol) bool {
 // without a separate table having to.
 func (env *Env) lookup(sym ir.Symbol) (any, error) {
 	if owner := env.findVarOwner(sym); owner != nil {
-		return owner.vals[sym], nil
+		return owner.vals.at(sym), nil
 	}
 	if fn, ok := sym.(*ir.Func); ok {
 		if effective := len(fn.Params); effective == 0 ||
@@ -2632,7 +2629,7 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 	switch t := target.(type) {
 	case *ir.Ident:
 		if owner := env.findVarOwner(t.Sym.Raw); owner != nil {
-			owner.vals[t.Sym.Raw] = newList
+			owner.vals.set(t.Sym.Raw, newList)
 			// Noted like an assignment, because that is what it is: a mutating
 			// method writes its receiver, and RebindFrom carries back only what
 			// a scope wrote. Without this a bare `xs.push(v)` inside a loop

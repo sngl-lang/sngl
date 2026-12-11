@@ -771,7 +771,7 @@ func (m *mounter) nodeInst(env *Env, inst *ir.NodeInst, path string) ([]*Node, e
 			if p.Sym == nil {
 				continue
 			}
-			if v, ok := child.vals[p.Sym]; ok {
+			if v, ok := child.vals.get(p.Sym); ok {
 				if _, had := node.Props[p.Name]; !had {
 					node.PropOrder = append(node.PropOrder, p.Name)
 				}

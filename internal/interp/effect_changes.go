@@ -203,7 +203,7 @@ func (env *Env) readCells(e ir.Expr) (out []cell, untracked bool) {
 			return nil
 		}
 		// A &-bound element is the list it was bound over, at its index.
-		if ref, isRef := owner.vals[id.Sym.Raw].(*listRef); isRef {
+		if ref, isRef := owner.vals.at(id.Sym.Raw).(*listRef); isRef {
 			if at, ok := ref.cell(); ok {
 				out = append(out, at)
 			}

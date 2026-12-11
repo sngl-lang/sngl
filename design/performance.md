@@ -183,3 +183,25 @@ targets in parallel) is not a saving.
   written, so one importer, with a file set of its own, serves every check
   (`importExported`); the check is 1.7 GB and 4.5 s of CPU where it was
   11.1 s. A harness cost, not a build's: nothing a user runs changed.
+- **A scope's snapshot shares what the scope binds until one of them
+  writes.** The interpreter runs a function returning a value, and every
+  lambda, in a `Snapshot` of the scope that called it, and a snapshot was a
+  copy of the scope's map: every const, function and var of the package, for
+  a call of two arguments, and again for each call that one made.
+  `scopeCopy` alone was 52 GB of the 133 GB `cmd/sngl`'s tests allocated
+  (December 2026), and copying the maps 8% of their CPU before the collector
+  saw any of it. A scope's bindings are now layered (`interp.bindings`): a
+  snapshot freezes what the scope has written since its last one into a map
+  both sides read and neither writes, and each writes a map of its own over
+  it, so a snapshot costs what the scope wrote, not what it holds. A layer
+  no larger than twice the one going on top is merged into it, which keeps a
+  chain's depth logarithmic in what the scope binds however many snapshots a
+  loop takes. A binding removed over a layer that holds it is written as
+  gone, since `delete` cannot reach into a shared map. It reads exactly as
+  the copy did -- `TestBindingsSnapshotReadsAsACopy` holds a random history
+  of writes, removals and snapshots to a model that copies -- with one
+  difference a caller can see: `Snapshot` writes the scope it is taken of,
+  so two goroutines may not snapshot one scope at once (the optimizer's
+  package env is only ever read through a `Frame`). `cmd/sngl`'s tests
+  allocate 87 GB and take 408 s of CPU where they took 549 s;
+  `internal/optimize`'s take 21 s where they took 42 s.

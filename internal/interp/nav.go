@@ -131,13 +131,13 @@ func (m *mounter) navPage(env *Env, inst *ir.NodeInst, path string) ([]*Node, er
 	// as the content mounts: the population reads them there, and the prop
 	// itself stays what the call site wrote, which `pkg.params` reads.
 	if sym := propSym(env.Comp, ir.NavPageParams); sym != nil && env.navParams != nil {
-		written, had := env.vals[sym]
+		written, had := env.vals.get(sym)
 		env.Set(sym, env.navParams.v)
 		defer func() {
 			if had {
-				env.vals[sym] = written
+				env.vals.set(sym, written)
 			} else {
-				delete(env.vals, sym)
+				env.vals.del(sym)
 			}
 		}()
 	}
@@ -216,7 +216,7 @@ func titled(current any) (any, error) {
 	if sym == nil {
 		return current, nil
 	}
-	fn, _ := page.vals[sym].(*LambdaValue)
+	fn, _ := page.vals.at(sym).(*LambdaValue)
 	if fn == nil {
 		return current, nil
 	}
@@ -224,7 +224,7 @@ func titled(current any) (any, error) {
 	if page.navParams != nil {
 		params = page.navParams.v
 	} else if p := propSym(page.Comp, ir.NavPageParams); p != nil {
-		params = page.vals[p]
+		params = page.vals.at(p)
 	}
 	title, err := fn.Call([]any{params})
 	if err != nil {
