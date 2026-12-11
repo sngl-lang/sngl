@@ -875,11 +875,18 @@ declaration itself. Two things about the name that are easy to get wrong:
   reads the default, which raises naming `android.host` (`unhostedKC`), not
   the self var, whose raise names the library's own component. Two reads are
   not the ambient activity and are worth knowing: a func whose read of an
-  unprovided context was folded holds `SnglProcess.noHost` in its body, so
-  under a test a handler *calling a func* that reads `android.host` raises
-  where the handler's own read does not; and a test's read of a node's prop
-  is the prop's expression evaluated in the test, outside the composition
-  (`testdata/android_host_read.txtar`,
+  unprovided context was folded holds `SnglProcess.noHost` in its body, and
+  a test's read of a node's prop is the prop's expression evaluated in the
+  test, outside the composition. Under a test both would raise where the
+  composable beside them reads the test's activity, so a test build's
+  `noHost` is that activity: `SnglProcess.testHost`, declared where a test
+  build reads the default (`testHosted`) and set by the Robolectric runner's
+  setup beside `context`, as `android.appContext()` is the test
+  application's. A test has one activity and starts no process ahead of it,
+  so there is no read it answers that an app would refuse, bar a root
+  effect's, which a test does not run
+  (`cmd/sngl/testdata/android_host_in_test.txt`: a handler calling a func,
+  and the test calling it; `testdata/android_host_read.txtar`,
   `cmd/sngl/testdata/android_host_read.txt`, whose `sngl test` is the
   Robolectric half, and `android_host_context.txt` for the root effects).
 - **What a reached declaration says a build needs is noted before anything

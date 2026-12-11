@@ -476,7 +476,7 @@ fun newTestComponent(pre: Map<String, Any?> = emptyMap()): MainScreenState = Mai
 		// kotlin/<pkg>/ regardless of where the rest of the sources go
 		// (AGP scans only that sourceset for unit tests).
 		testPrefix := "app/src/test/kotlin/" + pkgToPath(cfg.Package) + "/"
-		if err := writeAndroidSourceFile(sink, testPrefix+"MainScreenAgentTest.kt", req.Lang, ktOpts, robolectricAgentTestKotlin(cfg.Package, activeCounters(req.Pkg), hasI18nCalls(req.Pkg))); err != nil {
+		if err := writeAndroidSourceFile(sink, testPrefix+"MainScreenAgentTest.kt", req.Lang, ktOpts, robolectricAgentTestKotlin(cfg.Package, activeCounters(req.Pkg), hasI18nCalls(req.Pkg), testHosted(cfg, req.Pkg))); err != nil {
 			return err
 		}
 	case "device":
@@ -531,8 +531,16 @@ func activeCounters(pkg *ir.Package) []string {
 	return out
 }
 
-func robolectricAgentTestKotlin(pkg string, counters []string, i18n bool) []byte {
+func robolectricAgentTestKotlin(pkg string, counters []string, i18n, testHost bool) []byte {
 	rule, waiter := "composeRule", "composeRule"
+	hostInit := ""
+	if testHost {
+		hostInit = `
+        // And no MainActivity: android.host is the activity the test shows
+        // the window in, for a func that reads it outside the composition.
+        SnglProcess.testHost = composeRule.activity
+`
+	}
 	i18nImport, i18nInit := "", ""
 	if i18n {
 		i18nImport = "import " + kotlin.SnglI18nKotlinPackage + ".I18n\n"
@@ -598,7 +606,7 @@ class MainScreenAgentTest {
         // A test starts no process; android.appContext() is the test
         // application's.
         SnglProcess.context = composeRule.activity.applicationContext
-        // setContent may be called once per rule, so one composition shows
+` + hostInit + `        // setContent may be called once per rule, so one composition shows
         // whichever model the running test installed.
         composeRule.setContent { CurrentTestScreen() }
         onTestModelSet = {

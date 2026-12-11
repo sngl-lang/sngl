@@ -1,0 +1,64 @@
+# android.host is the activity showing the program. A test starts no
+# MainActivity: its window is shown in the test's own activity, which a view
+# under it finds where it is composed. A func is not composed, and what calls
+# it -- a handler, or the test itself -- has no provider above it under test,
+# so its read took the context's default and raised "no activity hosts
+# this". The test's setup hands SnglProcess that activity, as it does the
+# application's Context, and the default is it.
+
+sngl test --platform=android --opt testRunner=robolectric app.sngl
+stdout 'ok   2 tests, 0 failures'
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import test "sngl:test"
+import ui "sngl:ui"
+
+#[kt.native("getLocalClassName", "", method)]
+func className(a android.ComponentActivity) string
+
+func hostName() string {
+    return className(android.host)
+}
+
+component probe ui.node {
+    var said = "none"
+    ui.text #label(value="view {hostName()}")
+    ui.button #ask(text="ask", @click {
+        said = hostName()
+    })
+}
+
+ui.app {
+    probe()
+}
+
+func testAHandlersFuncReadsTheHost(t test.Test, p probe) {
+    p.ask.click()
+    t.assert(p.said != "none")
+}
+
+func testATestsOwnCallReadsTheHost(t test.Test) {
+    t.assert(hostName() != "")
+}
+-- testrun/android/kotlin/app.sngl/_/1 --
+sha256:f7e3f0a47bbda0ebc2ac3ef82702d8b5
+{
+  "results": [
+    {
+      "Desc": "ATestsOwnCallReadsTheHost",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/app.sngl/probe/1 --
+sha256:1a9a80779b94b10ad889d30f0ca844a7
+{
+  "results": [
+    {
+      "Desc": "AHandlersFuncReadsTheHost",
+      "Passed": true
+    }
+  ]
+}

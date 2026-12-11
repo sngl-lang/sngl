@@ -32,7 +32,14 @@ func writeProcessKt(b *strings.Builder, kc *kotlin.KtIRContext, cfg Config, moun
 	if callsNative(kc.Ctx.Pkg, appContextNative) {
 		fmt.Fprintf(b, "    fun appContext(): %s = context\n\n", ctxType)
 	}
-	if noHost || readsNative(kc.Ctx.Pkg, noHostNative) {
+	switch {
+	case testHosted(cfg, kc.Ctx.Pkg):
+		// A test shows the window in an activity of its own and starts no
+		// other, so that one hosts whatever the test runs: its setup sets
+		// testHost, as it sets context.
+		fmt.Fprintf(b, "    var testHost: %s? = null\n", kc.Name(ktComponentActivity))
+		fmt.Fprintf(b, "    val noHost: %s get() = testHost ?: throw IllegalStateException(%q)\n\n", kc.Name(ktComponentActivity), noHostMessage)
+	case noHost || readsNative(kc.Ctx.Pkg, noHostNative):
 		fmt.Fprintf(b, "    val noHost: %s get() = throw IllegalStateException(%q)\n\n", kc.Name(ktComponentActivity), noHostMessage)
 	}
 	fmt.Fprintf(b, "    fun start(context: %s) {\n", ctxType)
@@ -81,6 +88,16 @@ func writeApplicationKt(w io.Writer, pkg string) {
 // appContextNative is what sngl:platform/android's appContext names: the
 // process's application Context, declared where the program reaches it.
 const appContextNative = "SnglProcess.appContext"
+
+// testHosted reports whether SnglProcess declares testHost: a test build
+// whose program reads the activity context's default, which is every read of
+// android.host a func makes under a test -- a test of components reaches no
+// activity component, so nothing provides the context and the read is folded
+// to the default (passUnprovidedContext). The Robolectric runner's setup
+// assigns it where this says it is declared.
+func testHosted(cfg Config, pkg *ir.Package) bool {
+	return cfg.Test && readsNative(pkg, noHostNative)
+}
 
 // noHostNative is what sngl:platform/android's noHost names: the default of
 // its `host` context, read where no activity provides one, which raises.
