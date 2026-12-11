@@ -403,7 +403,7 @@ func TestMavenHashIsEnforced(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := []string{"maven:" + coord + " is not pinned: write #" + res.Hash + " after it, or run sngl pkg update"}; !slices.Equal(got.Notes, want) {
+	if want := []string{"is not pinned: write #" + res.Hash + " after it, or run sngl pkg update"}; !slices.Equal(got.Notes, want) {
 		t.Errorf("unpinned notes are %q, want %q", got.Notes, want)
 	}
 	got, err = pinnedMaven(mavenURI{Coord: coord, Hash: res.Hash})
@@ -412,7 +412,7 @@ func TestMavenHashIsEnforced(t *testing.T) {
 	}
 	zeros := strings.Repeat("0", 64)
 	_, err = pinnedMaven(mavenURI{Coord: coord, Hash: zeros})
-	want := "maven:" + coord + ": resolves to " + res.Hash + ", and the import pins " + zeros +
+	want := "resolves to " + res.Hash + ", and the import pins " + zeros +
 		": a library under it moved, or a repository served other bytes; sngl pkg update writes the new hash"
 	if err == nil || err.Error() != want {
 		t.Errorf("wrong hash: %v, want %q", err, want)

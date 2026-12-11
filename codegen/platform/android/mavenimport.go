@@ -297,10 +297,10 @@ func pinnedMaven(u mavenURI) (mavenResult, error) {
 	switch {
 	case u.Hash == "":
 		res.Notes = append(slices.Clone(res.Notes),
-			fmt.Sprintf("maven:%s is not pinned: write #%s after it, or run sngl pkg update", u.unpinned(), res.Hash))
+			fmt.Sprintf("is not pinned: write #%s after it, or run sngl pkg update", res.Hash))
 	case u.Hash != res.Hash:
-		return mavenResult{}, fmt.Errorf("maven:%s: resolves to %s, and the import pins %s: a library under it moved, or a repository served other bytes; sngl pkg update writes the new hash",
-			u.unpinned(), res.Hash, u.Hash)
+		return mavenResult{}, fmt.Errorf("resolves to %s, and the import pins %s: a library under it moved, or a repository served other bytes; sngl pkg update writes the new hash",
+			res.Hash, u.Hash)
 	}
 	return res, nil
 }

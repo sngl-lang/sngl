@@ -102,6 +102,12 @@ func (r *Runner) Generate(s *ir.Scheme, uri string) ([]*ast.Document, []string, 
 
 	out, inputs, stored, err := run(host, s, uri)
 	if err != nil {
+		// A library's handler is not the importer's to read: the import,
+		// which the caller names, is where the failure is.
+		var he *buildhost.Error
+		if s.Library && errors.As(err, &he) {
+			err = he.Err()
+		}
 		return nil, nil, err
 	}
 	body := joinFiles(out)

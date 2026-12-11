@@ -13,10 +13,11 @@ import (
 	"duckfam.us/sngl/internal/imports"
 )
 
-// mavenImport is a maven: import a unit's document holds, and the file it is
-// written in.
+// mavenImport is a maven: import a unit's document holds, and where it is
+// written.
 type mavenImport struct {
 	file string
+	line int
 	path string
 }
 
@@ -42,19 +43,20 @@ func mavenImports(units []unit) []mavenImport {
 			if file == "" {
 				file = u.name
 			}
-			found = append(found, mavenImport{file: file, path: imp.Path})
+			found = append(found, mavenImport{file: file, line: imp.Pos.Line, path: imp.Path})
 		}
 	}
 	return found
 }
 
-// pinMavenImports rewrites each import statement whose quoted path is a key
-// of pins to the key's value; nothing else in src moves, a comment that
-// mentions the path included. changed counts the statements rewritten.
-func pinMavenImports(src []byte, pins map[string]string) (out []byte, changed int) {
-	lines := bytes.SplitAfter(src, []byte("\n"))
-	for i, line := range lines {
-		if !strings.HasPrefix(strings.TrimSpace(string(line)), "import") {
+// pinMavenImports rewrites the import statements written on lines (1-based)
+// whose quoted path is a key of pins to the key's value; nothing else in src
+// moves, a comment or a string that looks like an import included. changed
+// counts the statements rewritten.
+func pinMavenImports(src []byte, lines []int, pins map[string]string) (out []byte, changed int) {
+	parts := bytes.SplitAfter(src, []byte("\n"))
+	for _, n := range lines {
+		if n < 1 || n > len(parts) {
 			continue
 		}
 		for from, to := range pins {
@@ -62,23 +64,28 @@ func pinMavenImports(src []byte, pins map[string]string) (out []byte, changed in
 				continue
 			}
 			quoted := []byte(`"` + from + `"`)
-			if bytes.Contains(line, quoted) {
-				lines[i] = bytes.Replace(line, quoted, []byte(`"`+to+`"`), 1)
+			if bytes.Contains(parts[n-1], quoted) {
+				parts[n-1] = bytes.Replace(parts[n-1], quoted, []byte(`"`+to+`"`), 1)
 				changed++
 				break
 			}
 		}
 	}
-	return bytes.Join(lines, nil), changed
+	return bytes.Join(parts, nil), changed
 }
 
 // pinMaven pins every maven: import the units hold and writes the files it
-// can: one under the working directory. It prints a line per import and says
-// whether any failed.
+// can: one under the working directory. It prints a line per import it
+// pinned or found pinned, and says whether any failed.
 func pinMaven(units []unit) (printed, failed bool) {
 	found := mavenImports(units)
 	if len(found) == 0 {
 		return false, false
+	}
+	cwd, err := os.Getwd()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return false, true
 	}
 	pins := map[string]string{}
 	var distinct []string
@@ -92,42 +99,53 @@ func pinMaven(units []unit) (printed, failed bool) {
 	for _, path := range distinct {
 		pinned, err := android.MavenPin(path)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "%s: %s\n", path, err)
+			// It names the import already.
+			fmt.Fprintln(os.Stderr, err)
 			failed = true
 			delete(pins, path)
 			continue
 		}
 		pins[path] = pinned
 	}
-	byFile := map[string]map[string]string{}
+	type edit struct {
+		lines []int
+		pins  map[string]string
+	}
+	byFile := map[string]*edit{}
 	var files []string
 	for _, imp := range found {
 		pinned, ok := pins[imp.path]
 		if !ok {
 			continue
 		}
-		if byFile[imp.file] == nil {
-			byFile[imp.file] = map[string]string{}
-			files = append(files, imp.file)
+		file, err := filepath.Abs(imp.file)
+		if err != nil {
+			file = imp.file
 		}
-		byFile[imp.file][imp.path] = pinned
+		if byFile[file] == nil {
+			byFile[file] = &edit{pins: map[string]string{}}
+			files = append(files, file)
+		}
+		byFile[file].lines = append(byFile[file].lines, imp.line)
+		byFile[file].pins[imp.path] = pinned
 	}
 	slices.Sort(files)
 	wrote := map[string]bool{}
 	for _, file := range files {
-		rel, err := filepath.Rel(".", file)
+		rel, err := filepath.Rel(cwd, file)
 		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 			fmt.Fprintf(os.Stderr, "%s: outside the working directory; write the hash by hand\n", file)
 			failed = true
 			continue
 		}
+		e := byFile[file]
 		src, err := os.ReadFile(file)
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "%s\n", err)
+			fmt.Fprintln(os.Stderr, err)
 			failed = true
 			continue
 		}
-		out, changed := pinMavenImports(src, byFile[file])
+		out, changed := pinMavenImports(src, e.lines, e.pins)
 		if changed == 0 {
 			continue
 		}
@@ -136,25 +154,27 @@ func pinMaven(units []unit) (printed, failed bool) {
 			err = os.WriteFile(file, out, info.Mode().Perm())
 		}
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "%s\n", err)
+			fmt.Fprintln(os.Stderr, err)
 			failed = true
 			continue
 		}
-		for path := range byFile[file] {
+		for path := range e.pins {
 			wrote[path] = true
 		}
 	}
+	// Only what happened is said: an import in a file that was not written
+	// has its error already.
 	for _, path := range distinct {
 		pinned, ok := pins[path]
 		if !ok {
 			continue
 		}
-		coord, _, _ := strings.Cut(strings.TrimPrefix(path, "maven:"), "#")
-		_, hash, _ := strings.Cut(pinned, "#")
-		if wrote[path] {
-			fmt.Printf("maven:%s  pinned: %s\n", coord, hash)
-		} else {
-			fmt.Printf("maven:%s  unchanged\n", coord)
+		coord, _, _ := strings.Cut(path, "#")
+		switch _, hash, _ := strings.Cut(pinned, "#"); {
+		case pinned == path:
+			fmt.Printf("%s  unchanged\n", coord)
+		case wrote[path]:
+			fmt.Printf("%s  pinned: %s\n", coord, hash)
 		}
 	}
 	return true, failed
