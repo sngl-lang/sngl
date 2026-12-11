@@ -139,7 +139,7 @@ ui.app {
 	dir := t.TempDir()
 	noGradle := false
 	sink := codegen.NewDirSink(dir)
-	for _, f := range directBuildFiles(Config{Package: "test.sngl.app", Gradle: &noGradle}.withDefaults(), reached{}, false) {
+	for _, f := range directBuildFiles(Config{Package: "test.sngl.app", Gradle: &noGradle}.withDefaults(), reached{}) {
 		if err := writeOutputFile(sink, f); err != nil {
 			t.Fatal(err)
 		}

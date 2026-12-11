@@ -8,6 +8,7 @@ import (
 
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/codegen/lang/kotlin"
+	"duckfam.us/sngl/ir"
 )
 
 // The scaffold is written straight to its writer rather than through
@@ -71,9 +72,13 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
     android:versionCode="1"
     android:versionName="1.0">
     <uses-sdk android:minSdkVersion="%d" android:targetSdkVersion="%d" />`, d.Package, d.MinSdk, d.TargetSdk)
-	for _, p := range d.Permissions {
-		fmt.Fprintf(w, `
-    <uses-permission android:name="%s" />`, p)
+	// What the app asks for and defines is the manifest's, and the rest of
+	// what it declares is the application's.
+	inApplication := func(e ir.ManifestElement) bool { return e.Tag != "uses-permission" && e.Tag != "permission" }
+	for _, e := range d.Elements {
+		if !inApplication(e) {
+			writeManifestElement(w, e, d.Package, "    ")
+		}
 	}
 	io.WriteString(w, `
     <application`)
@@ -82,6 +87,11 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
 	if len(d.Activities) == 0 && !d.TestMode {
 		io.WriteString(w, `
         android:name=".SnglApplication"`)
+	}
+	for _, e := range d.Elements {
+		if e.Tag == "application" {
+			writeManifestElement(w, e, d.Package, "        ")
+		}
 	}
 	fmt.Fprintf(w, `
         android:allowBackup="true"
@@ -128,24 +138,10 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
 		io.WriteString(w, `
         </activity>`)
 	}
-	for _, s := range d.Services {
-		fmt.Fprintf(w, `
-        <service
-            android:name="%s"
-            android:exported="%t"`, s.Class, s.Exported)
-		if s.ForegroundServiceType != "" {
-			fmt.Fprintf(w, `
-            android:foregroundServiceType="%s"`, s.ForegroundServiceType)
+	for _, e := range d.Elements {
+		if inApplication(e) && e.Tag != "application" {
+			writeManifestElement(w, e, d.Package, "        ")
 		}
-		if s.Action == "" {
-			io.WriteString(w, " />")
-			continue
-		}
-		fmt.Fprintf(w, `>
-            <intent-filter>
-                <action android:name="%s" />
-            </intent-filter>
-        </service>`, s.Action)
 	}
 	io.WriteString(w, `
     </application>

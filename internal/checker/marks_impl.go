@@ -22,52 +22,53 @@ var markImpls = map[markKey]markImpl{
 	{"internal/marks", "builtin"}:   markBuiltin,
 	{"internal/marks", "intrinsic"}: markIntrinsic,
 	// sngl:builtin's private copies, which keep the package free of imports.
-	{"builtin", "_builtin"}:             markBuiltin,
-	{"builtin", "_intrinsic"}:           markIntrinsic,
-	{"build", "opt"}:                    markBuildOpt,
-	{"family", "crosses"}:               markFamilyCrosses,
-	{"family", "eventless"}:             markFamilyEventless,
-	{"macro", "wildcard"}:               markWildcard,
-	{"macro", "construct"}:              markConstruct,
-	{"macro", "foreign"}:                markForeign,
-	{"macro", "owned"}:                  markOwned,
-	{"macro", "retains"}:                markRetains,
-	{"macro", "moves"}:                  markMoves,
-	{"language/c", "native"}:            markCNative,
-	{"language/c", "context"}:           markCContext,
-	{"language/c", "type"}:              markCType,
-	{"language/c", "release"}:           markCRelease,
-	{"language/c", "static"}:            markCStatic,
-	{"language/c", "outs"}:              markCOuts,
-	{"language/c", "frees"}:             markCFrees,
-	{"macro", "unusable"}:               markUnusable,
-	{"language/kotlin", "native"}:       markKotlinNative,
-	{"language/kotlin", "source"}:       markKotlinSource,
-	{"language/kotlin", "override"}:     markKotlinOverride,
-	{"language/kotlin", "self"}:         markKotlinSelf,
-	{"language/go", "native"}:           markGoNative,
-	{"language/go", "async"}:            markGoAsync,
-	{"language/js", "native"}:           markJSNative,
-	{"x/gen", "can"}:                    markGenCan,
-	{"x/gen", "cannot"}:                 markGenCannot,
-	{"x/gen", "wants"}:                  markGenWants,
-	{"x/gen", "renders"}:                markGenRenders,
-	{"x/gen", "name"}:                   markGenName,
-	{"x/gen", "native"}:                 markGenNative,
-	{"x/gen", "protocol"}:               markGenProtocol,
-	{"x/gen", "connects"}:               markGenConnects,
-	{"x/gen", "fires"}:                  markGenFires,
-	{"x/gen", "entry"}:                  markGenEntry,
-	{"ui/markup/md", "order"}:           markMdOrder,
-	{"json", "identifier"}:              markJSONIdentifier,
-	{"http", "identifier"}:              markHTTPIdentifier,
-	{"grpc", "message"}:                 markGRPCMessage,
-	{"grpc", "field"}:                   markGRPCField,
-	{"grpc", "value"}:                   markGRPCValue,
-	{"platform/android", "permission"}:  markAndroidPermission,
-	{"platform/android", "libraryFrom"}: markAndroidLibraryFrom,
-	{"platform/android", "service"}:     markAndroidService,
-	{"platform/android", "component"}:   markAndroidComponent,
+	{"builtin", "_builtin"}:                  markBuiltin,
+	{"builtin", "_intrinsic"}:                markIntrinsic,
+	{"build", "opt"}:                         markBuildOpt,
+	{"family", "crosses"}:                    markFamilyCrosses,
+	{"family", "eventless"}:                  markFamilyEventless,
+	{"macro", "wildcard"}:                    markWildcard,
+	{"macro", "construct"}:                   markConstruct,
+	{"macro", "foreign"}:                     markForeign,
+	{"macro", "owned"}:                       markOwned,
+	{"macro", "retains"}:                     markRetains,
+	{"macro", "moves"}:                       markMoves,
+	{"language/c", "native"}:                 markCNative,
+	{"language/c", "context"}:                markCContext,
+	{"language/c", "type"}:                   markCType,
+	{"language/c", "release"}:                markCRelease,
+	{"language/c", "static"}:                 markCStatic,
+	{"language/c", "outs"}:                   markCOuts,
+	{"language/c", "frees"}:                  markCFrees,
+	{"macro", "unusable"}:                    markUnusable,
+	{"language/kotlin", "native"}:            markKotlinNative,
+	{"language/kotlin", "source"}:            markKotlinSource,
+	{"language/kotlin", "override"}:          markKotlinOverride,
+	{"language/kotlin", "self"}:              markKotlinSelf,
+	{"language/go", "native"}:                markGoNative,
+	{"language/go", "async"}:                 markGoAsync,
+	{"language/js", "native"}:                markJSNative,
+	{"x/gen", "can"}:                         markGenCan,
+	{"x/gen", "cannot"}:                      markGenCannot,
+	{"x/gen", "wants"}:                       markGenWants,
+	{"x/gen", "renders"}:                     markGenRenders,
+	{"x/gen", "name"}:                        markGenName,
+	{"x/gen", "native"}:                      markGenNative,
+	{"x/gen", "protocol"}:                    markGenProtocol,
+	{"x/gen", "connects"}:                    markGenConnects,
+	{"x/gen", "fires"}:                       markGenFires,
+	{"x/gen", "entry"}:                       markGenEntry,
+	{"ui/markup/md", "order"}:                markMdOrder,
+	{"json", "identifier"}:                   markJSONIdentifier,
+	{"http", "identifier"}:                   markHTTPIdentifier,
+	{"grpc", "message"}:                      markGRPCMessage,
+	{"grpc", "field"}:                        markGRPCField,
+	{"grpc", "value"}:                        markGRPCValue,
+	{"platform/android", "permission"}:       markAndroidPermission,
+	{"platform/android", "libraryFrom"}:      markAndroidLibraryFrom,
+	{"platform/android", "service"}:          markAndroidService,
+	{"platform/android", "component"}:        markAndroidComponent,
+	{"platform/android/manifest", "element"}: markManifestElement,
 }
 
 // markAndroidPermission implements #[android.permission("…")]: a permission
@@ -160,6 +161,28 @@ func markAndroidLibraryFrom(m *mark) error {
 		}
 	}
 	comp.LibraryProps = &ir.LibraryProps{Coord: names[0], SHA256: names[1], JVM: jvm}
+	return nil
+}
+
+// markManifestElement implements #[manifest.element("tag")]: each instance
+// of the component is one element of an android app's manifest, written from
+// its props, which are const strings, bools and ints so they are there to
+// read where the node is written.
+func markManifestElement(m *mark) error {
+	comp, ok := m.sym.(*ir.Component)
+	if !ok {
+		return fmt.Errorf("#[manifest.element] cannot mark %s; only a component has instances", ast.DeclFormName(m.decl))
+	}
+	tag := m.args.String("tag")
+	if tag == "" {
+		return fmt.Errorf("#[manifest.element] requires a non-empty tag")
+	}
+	for _, p := range comp.Props {
+		if !p.Const || p.Type == nil || p.Type.Kind != ir.TypeString && p.Type.Kind != ir.TypeBool && p.Type.Kind != ir.TypeInt {
+			return fmt.Errorf("#[manifest.element]: the prop %q is a const string, bool or int, which a build reads where the node is written", p.Name)
+		}
+	}
+	comp.ManifestTag = tag
 	return nil
 }
 

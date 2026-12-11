@@ -25,9 +25,9 @@ type scaffoldData struct {
 	// declaration in AndroidManifest.xml with one entry per element.
 	// Used by batch snapshot to declare N activities in a single APK.
 	Activities []ManifestActivity
-	// Permissions are what the manifest asks for: what the program reaches
-	// asks (permissions), and INTERNET for the on-device test agent.
-	Permissions []string
+	// Elements are what the manifest declares beside its activities, merged
+	// and in the order they are written (manifestElements).
+	Elements []ir.ManifestElement
 	// Dependencies are the libraries the Gradle build file names beside the
 	// toolchain's, as group:artifact:version.
 	Dependencies []string
@@ -36,8 +36,6 @@ type scaffoldData struct {
 	SupportsPictureInPicture bool
 	ConfigChanges            string
 	LaunchMode               string
-	// Services are the services the manifest declares.
-	Services []ir.AndroidService
 	// TestMode is true when generating the project for the test
 	// runner. Adds Robolectric + Compose UI test deps and the
 	// testOptions block to app/build.gradle.kts.
@@ -116,19 +114,10 @@ func newScaffoldData(cfg Config) scaffoldData {
 }
 
 // scaffoldFiles generates all scaffold files for a full Gradle project.
-// bootstrap is set under testMode=agent && testRunner=device, whose agent
-// listens on the network.
-func scaffoldFiles(cfg Config, facts reached, bootstrap bool, testAgentInclude string, testMode bool) []*codegen.OutputFile {
-	perms := facts.Permissions
+func scaffoldFiles(cfg Config, facts reached, testAgentInclude string, testMode bool) []*codegen.OutputFile {
 	data := newScaffoldData(cfg)
-	data.Permissions = perms
+	data.Elements = facts.Elements
 	data.Dependencies = facts.Dependencies
-	data.Services = facts.Services
-	if bootstrap {
-		// The on-device test agent listens on a loopback ServerSocket the
-		// host driver adb-forwards a TCP port to.
-		data.Permissions = withPermission(perms, internetPermission)
-	}
 	data.HasTestAgent = testAgentInclude != ""
 	data.TestAgentInclude = testAgentInclude
 	data.TestMode = testMode
@@ -171,19 +160,10 @@ func scaffoldFiles(cfg Config, facts reached, bootstrap bool, testAgentInclude s
 
 // directBuildFiles returns the minimal files for a gradle-free build.
 // The same files as scaffoldFiles, with Gradle=false so the Gradle files are left out.
-// bootstrap is set under testMode=agent && testRunner=device, whose agent
-// listens on the network.
-func directBuildFiles(cfg Config, facts reached, bootstrap bool) []*codegen.OutputFile {
+func directBuildFiles(cfg Config, facts reached) []*codegen.OutputFile {
 	data := newScaffoldData(cfg)
-	perms := facts.Permissions
 	data.Gradle = false
-	data.Permissions = perms
-	data.Services = facts.Services
-	if bootstrap {
-		// The on-device test agent listens on a loopback ServerSocket the
-		// host driver adb-forwards a TCP port to.
-		data.Permissions = withPermission(perms, internetPermission)
-	}
+	data.Elements = facts.Elements
 	return scaffoldSources(data)
 }
 

@@ -963,6 +963,48 @@ declaration itself. Two things about the name that are easy to get wrong:
   what the libraries ask (`Config.jvmTools`; `design/architecture.md`). A
   Gradle project runs neither compiler and is told nothing (`android_library_jvm.txt`, `build_android_library_jvm.txt`,
   `error_android_library.sngl`, `TestProjectToolsRoundTrip`).
+- **A manifest declaration is a node the build reaches, merged by what it
+  names.** What an app's manifest holds beside its activities -- a provider,
+  a receiver, a service, a `<meta-data>`, a permission asked for or defined,
+  the application's `appComponentFactory` -- is a node of
+  `sngl:platform/android/manifest`, for the reason a library is one: what a
+  library brings is then a component, rendered by whoever uses it, and a
+  program that never renders it declares nothing. Each is a
+  `const component … F {}` marked `#[manifest.element("tag")]`
+  (`markManifestElement`, `Component.ManifestTag`), whose every prop is a
+  const string, bool or int; `ir.NoteReachedMarks` reads them off each
+  instance as it reads a library's (`ManifestElement`, a declaration written
+  in another being its child and not an entry of its own), a prop handed down
+  or a child that is no declaration sets `UnreadManifest` for the build to
+  decline, and passInlinePure drops the node. The package is its own and not
+  `sngl:platform/android` because `service` and `permission` are macros
+  there already and a package declares a name once; a package below a
+  platform's own is that platform's. The note appends what it finds and the
+  build merges (`mergeManifest`): the same tag and `name` is one entry -- two
+  libraries each adding a `<meta-data>` to androidx.startup's provider is the
+  case -- whose children are the union, an attribute unset on one side (`""`,
+  a `maxSdk` of 0) takes the other's value, and two set values that differ,
+  two bools among them, are declined naming both positions. `from` is a prop
+  naming the library that brought a declaration, as group:module:version,
+  and a child has its parent's: it is a prop and not a wrapper node so the
+  note reads a literal where the node is written. A declaration with one is
+  written only where that exact coordinate is one of the libraries the build
+  is built with (`selectedLibraries`, the combo's table with
+  `selectLibraries`' result merged in, which is what `resolveToolchain`
+  builds against through `buildLibraries`), so of two versions of a library
+  the loser's declarations go with its files; a Gradle build writes the ones
+  with no `from` and none that have one, because AGP merges what each AAR
+  says and one written by hand is in no AAR. `manifestElements` is all of it
+  in written order -- `#[android.permission]`s, `#[android.service]`s, which
+  merge with the node form, and the nodes; by tag in manifest order and by
+  name within one, so the text does not depend on the order anything was
+  found in -- and `writeManifestElement` writes each, `${applicationId}`
+  replaced by the app's package and every value escaped. Which XML a tag and
+  a prop are is one table, `internal/androidtc/mavenpkg`, shared with the
+  reader and the emitter of a `maven:` import
+  (`cmd/sngl/testdata/android_manifest_nodes.txt`, `TestMergeManifest`,
+  `TestMergeManifestDeclines`, `TestManifestFollowsSelection`,
+  `TestWriteManifestElementEscapes`, `testdata/error_android_library.sngl`).
 - **A native is never emitted.** Every call became a call to the host
   identifier, so a declaration would be read by nobody — and it is written as
   a stub over the zero value, which reads exactly like a real implementation.

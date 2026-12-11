@@ -1624,6 +1624,10 @@ type Component struct {
 	// #[android.libraryFrom], with the one that says a library needs the JVM
 	// tools where the mark names it. Nil for every other component.
 	LibraryProps *LibraryProps `json:",omitempty"`
+	// ManifestTag is the XML element #[manifest.element] names, each
+	// instance being one such element of an android app's manifest; ""
+	// otherwise.
+	ManifestTag string `json:",omitempty"`
 	// HostClass is the host class the component is: #[android.component]
 	// with its #[kt.self] var. Nil for every other component.
 	HostClass *HostClass `json:",omitempty"`

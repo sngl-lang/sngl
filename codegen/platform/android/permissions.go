@@ -40,11 +40,3 @@ func permissions(pkg *ir.Package) []string {
 	slices.Sort(out)
 	return out
 }
-
-// withPermission is ps with p, once.
-func withPermission(ps []string, p string) []string {
-	if slices.Contains(ps, p) {
-		return ps
-	}
-	return append(slices.Clone(ps), p)
-}

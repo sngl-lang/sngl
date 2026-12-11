@@ -22,18 +22,24 @@ import (
 // reached is what a build's scaffold is told about the program: the facts
 // its declarations carry, collected from the ones it reaches.
 type reached struct {
-	// Permissions are what the manifest asks for.
-	Permissions []string
+	// Elements are what the manifest declares beside its activities: the
+	// permissions it asks for, its services and the manifest declarations
+	// reached, merged (manifestElements).
+	Elements []ir.ManifestElement
 	// Dependencies are the Maven libraries a Gradle build file names beside
 	// the toolchain's, as group:artifact:version.
 	Dependencies []string
-	// Services are what the manifest declares, one per class.
-	Services []ir.AndroidService
 }
 
-func reachedFacts(pkg *ir.Package) reached {
-	svcs, _ := services(pkg)
-	return reached{Permissions: permissions(pkg), Dependencies: coordinates(pkg), Services: svcs}
+// reachedFacts are the facts of a build of pkg under cfg, with
+// extraPermissions asked for beside the ones the program reaches. The error
+// is an ir.Declined: a manifest no one build can write.
+func reachedFacts(pkg *ir.Package, cfg Config, extraPermissions ...string) (reached, error) {
+	els, err := manifestElements(pkg, cfg, extraPermissions...)
+	if err != nil {
+		return reached{}, err
+	}
+	return reached{Elements: els, Dependencies: coordinates(pkg)}, nil
 }
 
 // coordinates are the coordinates of the android.library nodes pkg reaches,

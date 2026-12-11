@@ -3,8 +3,13 @@
 // it needs the JVM tools is one too. `#[android.libraryFrom]` names the props
 // a component's instances say those in, the last a `const bool` the
 // component declares.
+//
+// A manifest declaration (`sngl:platform/android/manifest`) is read the same
+// way: `#[manifest.element]` marks a component whose every prop is a const
+// the build reads where the node is written.
 
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
 #[android.libraryFrom("coord", "sha256", jvm="slow")] // ERROR(check) "the prop \"slow\" is a const bool"
@@ -19,12 +24,22 @@ const component varying(const coord string, const sha256 string = "", slow bool 
 #[android.libraryFrom("coord", "sha256", jvm="slow")]
 const component mine(const coord string, const sha256 string = "", const slow bool = true) ui.node {}
 
+#[manifest.element("provider")] // ERROR(check) "#[manifest.element] cannot mark a function; only a component has instances"
+func entry() => "x"
+
+#[manifest.element("provider")] // ERROR(check) "#[manifest.element]: the prop \"name\" is a const string, bool or int, which a build reads where the node is written"
+const component bad(name string) ui.node {}
+
+#[manifest.element("")] // ERROR(check) "#[manifest.element] requires a non-empty tag"
+const component untagged(const name string) ui.node {}
+
 component c ui.node {
     var picked = "a:b:1"
     var slow = true
     android.library(coord=picked)            // ERROR(check) "const"
     android.library(coord="a:b:1", jvm=slow) // ERROR(check) "const"
     mine(coord="a:b:1", slow=slow)           // ERROR(check) "const"
+    manifest.receiver(name=picked)           // ERROR(check) "const"
     ui.text(value="x")
 }
 

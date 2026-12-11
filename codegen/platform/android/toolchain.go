@@ -74,11 +74,7 @@ func toolchainCacheDir() string {
 // reaches, as its lock pinned them; jvm says this build runs the JVM tools,
 // as Config.jvmTools decided.
 func resolveToolchain(c androidtc.Combo, grpc bool, project []androidtc.Lib, jvm bool) (*toolchain, error) {
-	libs := c.Libs()
-	if grpc {
-		libs = append(slices.Clone(libs), c.GRPCLibs()...)
-	}
-	libs = mergeLibs(libs, project)
+	libs := buildLibraries(c, grpc, project)
 	tc := &toolchain{
 		CacheDir:     toolchainCacheDir(),
 		jvmTools:     jvm,

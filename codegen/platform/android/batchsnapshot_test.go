@@ -174,7 +174,7 @@ func TestBatchCodegen(t *testing.T) {
 // being the library's activity component, which MainScreen.kt declares.
 func TestSingleActivityManifestUnchanged(t *testing.T) {
 	noGradle2 := false
-	files := directBuildFiles(Config{Package: "test.sngl.app", Gradle: &noGradle2}.withDefaults(), reached{}, false)
+	files := directBuildFiles(Config{Package: "test.sngl.app", Gradle: &noGradle2}.withDefaults(), reached{})
 	var manifest string
 	var sawMainActivity bool
 	for _, f := range files {

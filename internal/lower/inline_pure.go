@@ -552,6 +552,10 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 			// It only names a library, which the build has noted by now
 			// (ir.NoteReachedMarks): it renders nothing by declaration.
 			return nil, nil
+		case comp.ManifestTag != "":
+			// A manifest declaration, noted the same way: what it says is the
+			// manifest's, and it renders nothing.
+			return nil, nil
 		case platformOwn:
 			// A platform package's own component reaches here only unmarked:
 			// isPrimitiveComponent returned above for every marked one. So it

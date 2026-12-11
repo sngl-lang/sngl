@@ -1,0 +1,28 @@
+// Package manifest is what an Android app's manifest declares beside its
+// activities, each as a node: a provider, a receiver, a service, a
+// `<meta-data>`, a permission asked for or defined.
+//
+//     const component startup ui.node {
+//         manifest.provider(name="androidx.startup.InitializationProvider", authority="$\{applicationId}.androidx-startup") {
+//             manifest.metaData(name="androidx.work.WorkManagerInitializer", value="androidx.startup")
+//         }
+//         manifest.permission(name="android.permission.WAKE_LOCK")
+//     }
+//
+// A node renders nothing and is in the manifest where the component around
+// it is rendered, as `android.library` is, so a program that never renders
+// the component declares none of it. Every prop is a constant the build
+// reads where the node is written. Two nodes that name one entry -- the same
+// element and the same `name` -- are one entry: its children are those of
+// both, an attribute one left unset takes the other's value, and two that
+// set it differently are declined. `${applicationId}` in a value, written
+// `$\{applicationId}` in a string, is the app's package. A `name` is the
+// class as the manifest writes it, in the app's package where it starts with
+// a dot.
+//
+// `from` is the Maven library a declaration was brought by, as
+// group:module:version, which is how the ones a `maven:` import writes say
+// whose they are: such a declaration is written only where the app is built
+// with that library at that version, and never by a Gradle build, whose
+// libraries say their own. One written by hand has none and is always
+// written.

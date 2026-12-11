@@ -205,6 +205,13 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	if _, clash := services(req.Pkg); clash != "" {
 		return ir.Decline("android", "service %q is declared twice, and differently", clash)
 	}
+	// What the manifest asks for beyond what the program reaches: the
+	// on-device test agent listens on a loopback ServerSocket the host driver
+	// adb-forwards a TCP port to.
+	var agentPermissions []string
+	if deviceAgent {
+		agentPermissions = []string{internetPermission}
+	}
 	if cfg.bridge != nil {
 		if err := c.writeGoLib(req, sink); err != nil {
 			return err
@@ -252,7 +259,11 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		// this since instrumented tests live in androidTest sourceset
 		// with a different dep set.
 		scaffoldTestMode := robolectricAgent || (testMode && cfg.TestRunner != "device")
-		for _, f := range scaffoldFiles(cfg, reachedFacts(req.Pkg), deviceAgent, testAgentInc, scaffoldTestMode) {
+		facts, err := reachedFacts(req.Pkg, cfg, agentPermissions...)
+		if err != nil {
+			return err
+		}
+		for _, f := range scaffoldFiles(cfg, facts, testAgentInc, scaffoldTestMode) {
 			if err := writeOutputFile(sink, f); err != nil {
 				return err
 			}
@@ -286,7 +297,11 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err := emitProjectTools(sink, req.Pkg.Reached.Libraries); err != nil {
 			return err
 		}
-		for _, f := range directBuildFiles(cfg, reachedFacts(req.Pkg), deviceAgent) {
+		facts, err := reachedFacts(req.Pkg, cfg, agentPermissions...)
+		if err != nil {
+			return err
+		}
+		for _, f := range directBuildFiles(cfg, facts) {
 			if err := writeOutputFile(sink, f); err != nil {
 				return err
 			}

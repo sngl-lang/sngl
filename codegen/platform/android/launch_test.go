@@ -25,9 +25,9 @@ func TestLaunchComponentIsTheManifestsActivity(t *testing.T) {
 			cfg.hostActivity = tc.host
 			var files []*codegen.OutputFile
 			if tc.gradle {
-				files = scaffoldFiles(cfg, reached{}, false, "", false)
+				files = scaffoldFiles(cfg, reached{}, "", false)
 			} else {
-				files = directBuildFiles(cfg, reached{}, false)
+				files = directBuildFiles(cfg, reached{})
 			}
 			dir := t.TempDir()
 			sink := codegen.NewDirSink(dir)

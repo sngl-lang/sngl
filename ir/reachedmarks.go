@@ -2,6 +2,7 @@ package ir
 
 import (
 	"slices"
+	"strconv"
 
 	"duckfam.us/sngl/ast"
 )
@@ -23,6 +24,52 @@ type ReachedMarks struct {
 	// Services are the #[android.service] declarations, and the service
 	// components (HostClass.Service) rendered.
 	Services []AndroidService `json:",omitempty"`
+	// Manifest are the manifest declarations reached (a node of a component
+	// marked #[manifest.element]), each as written and in the order found:
+	// merging the ones that name one entry is the build's.
+	Manifest []ManifestElement `json:",omitempty"`
+	// UnreadManifest says a reached manifest declaration holds a prop that is
+	// no constant read here, or a child that is no manifest declaration, for
+	// the build to decline rather than leave it out.
+	UnreadManifest bool `json:",omitempty"`
+}
+
+// ManifestAttr is one prop of a manifest declaration: Name is the prop's,
+// and Value what the node gives it, a bool as "true" or "false" and an int
+// in decimal.
+type ManifestAttr struct{ Name, Value string }
+
+// ManifestElement is one manifest declaration: what a node of a component
+// marked #[manifest.element] says.
+type ManifestElement struct {
+	// Tag is the XML element: "provider", "meta-data", "uses-permission", ….
+	Tag string
+	// Attrs are every prop but `from`, in declaration order, defaults
+	// included.
+	Attrs []ManifestAttr `json:",omitempty"`
+	// Children are the declarations written in the node.
+	Children []ManifestElement `json:",omitempty"`
+	// From is the Maven library that brought the declaration, as
+	// group:module:version, or "" for one written by hand. A child's is its
+	// parent's.
+	From string `json:",omitempty"`
+	// Pos is where the node is written.
+	Pos ast.Pos `json:"-"`
+}
+
+// Attr is the value of the attribute name, or "" where e has none.
+func (e ManifestElement) Attr(name string) string {
+	for _, a := range e.Attrs {
+		if a.Name == name {
+			return a.Value
+		}
+	}
+	return ""
+}
+
+func (e ManifestElement) equal(o ManifestElement) bool {
+	return e.Tag == o.Tag && e.From == o.From && e.Pos == o.Pos && slices.Equal(e.Attrs, o.Attrs) &&
+		slices.EqualFunc(e.Children, o.Children, ManifestElement.equal)
 }
 
 // LibraryProps names the props of a component whose instances each name a
@@ -84,6 +131,64 @@ func NoteReachedMarks(pkg *Package) {
 			addService(s)
 		}
 	}
+	// The manifest declarations written in another: each is its parent's
+	// child, and not an entry of its own when the walk comes to it.
+	nested := map[*NodeInst]bool{}
+	// parent is the declaration x is written in, whose `from` is x's
+	// whatever x says of its own; nil for one written on its own.
+	var element func(x *NodeInst, c *Component, parent *ManifestElement) ManifestElement
+	element = func(x *NodeInst, c *Component, parent *ManifestElement) ManifestElement {
+		e := ManifestElement{Tag: c.ManifestTag}
+		if parent != nil {
+			e.From = parent.From
+		}
+		if x.AST != nil {
+			if pos := x.AST.StmtPos(); pos != nil {
+				e.Pos = *pos
+			}
+		}
+		for _, p := range c.Props {
+			var value string
+			var ok bool
+			switch v := x.PropValue(p); {
+			case p.Type == nil:
+			case p.Type.Kind == TypeBool:
+				var b bool
+				b, ok = constBool(pkg, v)
+				value = strconv.FormatBool(b)
+			case p.Type.Kind == TypeInt:
+				var i int
+				i, ok = constIntOf(pkg, v)
+				value = strconv.Itoa(i)
+			default:
+				value, ok = constString(pkg, v)
+			}
+			switch {
+			case !ok:
+				pkg.Reached.UnreadManifest = true
+			case p.Name == "from":
+				if parent == nil {
+					e.From = value
+				}
+			default:
+				e.Attrs = append(e.Attrs, ManifestAttr{Name: p.Name, Value: value})
+			}
+		}
+		for _, s := range x.Children {
+			child, ok := s.(*NodeInst)
+			var cc *Component
+			if ok {
+				cc = child.Component.In(pkg)
+			}
+			if cc == nil || cc.ManifestTag == "" {
+				pkg.Reached.UnreadManifest = true
+				continue
+			}
+			nested[child] = true
+			e.Children = append(e.Children, element(child, cc, &e))
+		}
+		return e
+	}
 	visit = func(n Node) error {
 		switch x := n.(type) {
 		case *Call:
@@ -121,6 +226,12 @@ func NoteReachedMarks(pkg *Package) {
 					pkg.Reached.UnreadLibrary = true
 				case !slices.Contains(pkg.Reached.Libraries, lib):
 					pkg.Reached.Libraries = append(pkg.Reached.Libraries, lib)
+				}
+			}
+			if c := x.Component.In(pkg); c != nil && c.ManifestTag != "" && !nested[x] {
+				e := element(x, c, nil)
+				if !slices.ContainsFunc(pkg.Reached.Manifest, e.equal) {
+					pkg.Reached.Manifest = append(pkg.Reached.Manifest, e)
 				}
 			}
 			if c := x.Component.In(pkg); c != nil && !seen[c] {
@@ -172,6 +283,18 @@ func constBool(pkg *Package, e Expr) (value, ok bool) {
 		}
 	}
 	return false, false
+}
+
+// constIntOf is the int e is where it is a literal (constInt) or a const
+// one stands behind.
+func constIntOf(pkg *Package, e Expr) (int, bool) {
+	if x, ok := e.(*Ident); ok {
+		if v, ok := x.Sym.In(pkg).(*Var); ok && v.IsConst && v.Init != nil {
+			return constIntOf(pkg, v.Init)
+		}
+		return 0, false
+	}
+	return constInt(e)
 }
 
 // constString is the string e is where it is a literal or a const one
