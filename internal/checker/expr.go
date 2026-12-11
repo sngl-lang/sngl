@@ -1269,6 +1269,11 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 		if tt2, et2 := exprType(thenExpr), exprType(elseExpr); !tt2.Equal(et2) {
 			c.error(x.Pos, "ternary branches have mismatched types %s and %s (add an explicit conversion)", tt2, et2)
 		}
+	} else if stringReprBesideString(tt, et) && et.IsAssignableTo(tt) {
+		// The else arm is assigned into the ternary's type, which is the
+		// then arm's: a date beside a string held both as they were written,
+		// and the temporary a target declares for it took only one.
+		elseExpr = c.coerce(x.Else, elseExpr, tt, initSlot(*x.Else.ExprPos()))
 	} else if armsDisagree(tt, et) {
 		// A bare name an arm meant as a member of the enum the other arm is
 		// reads whatever the scope binds under it, a component of the same
@@ -1278,6 +1283,15 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 		c.error(x.Pos, "ternary branches have mismatched types %s and %s", w, g)
 	}
 	return &ir.Ternary{AST: x, Type: typ, Cond: condExpr, Then: thenExpr, Else: elseExpr}
+}
+
+// stringReprBesideString reports whether one of a and b is a string and the
+// other a struct with a string form: a date, a time, a datetime.
+func stringReprBesideString(a, b *ir.Type) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	return a.Kind == ir.TypeString && ir.StringReprStruct(b) || ir.StringReprStruct(a) && b.Kind == ir.TypeString
 }
 
 // emptyLiteral reports whether e is an empty list or map literal, `[]`,
@@ -3380,8 +3394,8 @@ func (c *checker) inferLambda(x *ast.LambdaExpr) ir.Expr {
 	for _, p := range fn.Params {
 		c.declare(x.Pos, p)
 	}
-	prevReturn := c.returnType
-	c.returnType = fn.Return
+	prevReturn, prevNothing := c.returnType, c.returnsNothing
+	c.returnType, c.returnsNothing = fn.Return, false
 	if x.Body != nil {
 		// The body runs when the lambda is called, which may be after a test
 		// that narrowed something it captured has stopped holding. The block
@@ -3418,7 +3432,7 @@ func (c *checker) inferLambda(x *ast.LambdaExpr) ir.Expr {
 		fn.Block = c.checkBlockIR(&x.Block)
 		restore()
 	}
-	c.returnType = prevReturn
+	c.returnType, c.returnsNothing = prevReturn, prevNothing
 	c.popScope()
 
 	return &ir.Lambda{AST: x, Type: &ir.Type{Kind: ir.TypeFunc, Sig: fn.FuncSig()}, Func: fn}
@@ -4290,6 +4304,9 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		var valExpr ir.Expr
 		if x.Value != nil {
 			valExpr = c.checkExprAs(x.Value, c.returnType, returnSlot(x.Pos))
+			if c.returnsNothing {
+				c.error(x.Pos, "unexpected return value: the function declares no return type")
+			}
 		} else if rt := c.returnType; rt != nil && rt.Kind != ir.TypeVoid && rt.Kind != ir.TypeInvalid {
 			c.error(x.Pos, "missing return value: the function returns %s", rt)
 		}
@@ -4884,6 +4901,12 @@ func elementRefCallInfo(call *ast.CallExpr) (string, string, bool) {
 // resolveCallStmt converts a checked call expression into a CallStmt.
 // Component instantiations are handled before this is called.
 func (c *checker) resolveCallStmt(x *ast.CallStmt, callExpr ir.Expr) ir.Stmt {
+	// A conversion runs nothing: in a view body it is a value where a node
+	// goes, and in a function it was a call of no function, written `()`.
+	if _, ok := callExpr.(*ir.Conversion); ok {
+		c.error(x.Pos, "a value is not a statement: show it with a node, such as ui.text(value=…), or use it in one")
+		return nil
+	}
 	var call *ir.Call
 	if c, ok := callExpr.(*ir.Call); ok {
 		call = c
@@ -4893,6 +4916,12 @@ func (c *checker) resolveCallStmt(x *ast.CallStmt, callExpr ir.Expr) ir.Stmt {
 	}
 	if x.Call != nil {
 		call.ErrorHandler = c.extractCallErrorHandler(x.Call)
+	}
+	// A result nothing takes binds nothing, where a declaration's would have
+	// been refused by inferredType.
+	if name := c.unboundTypeParam(call.Type); name != "" {
+		c.error(x.Pos, "cannot infer %s: nothing here binds it; write it at the call, as in f[…](…)", name)
+		return nil
 	}
 	if c.rejectCallInViewBody(x.Pos, call.Func.In(c.pkg)) {
 		return nil

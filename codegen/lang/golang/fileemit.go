@@ -3,7 +3,10 @@ package golang
 import (
 	"bytes"
 	"fmt"
+	"go/ast"
 	"go/format"
+	"go/parser"
+	"go/token"
 	"io"
 	"path"
 	"path/filepath"
@@ -114,6 +117,9 @@ func (fe *fileEmitter) Close() error {
 	}
 	if fe.opts.PackageName != "" {
 		fmt.Fprintf(&assembled, "package %s\n\n", fe.opts.PackageName)
+	}
+	if fe.opts.CgoPreamble == "" && namesC(fe.buf.Bytes()) {
+		fe.opts.CgoPreamble = (&Translator{}).EmitCHeader([]*ir.CLink{{Include: "stdlib.h", System: true}})
 	}
 	if fe.opts.CgoPreamble != "" {
 		assembled.WriteString(fe.opts.CgoPreamble)
@@ -286,4 +292,29 @@ func lineDirBase(opts codegen.FileOptions) string {
 		return ""
 	}
 	return filepath.Join(opts.OutDir, filepath.Dir(opts.Name))
+}
+
+// namesC reports whether body, a file's declarations, names cgo's C.
+// sngl:language/c carries no c.link, so a program whose only C is its
+// `cstring` and `free` reaches no header and was written `C.free` under no
+// `import "C"`. The printer is what knows it wrote one, in a type as in a
+// call, so its output is what is asked.
+func namesC(body []byte) bool {
+	if !bytes.Contains(body, []byte("C.")) {
+		return false
+	}
+	f, err := parser.ParseFile(token.NewFileSet(), "", append([]byte("package p\n"), body...), 0)
+	if err != nil {
+		return false
+	}
+	found := false
+	ast.Inspect(f, func(n ast.Node) bool {
+		if sel, ok := n.(*ast.SelectorExpr); ok {
+			if id, ok := sel.X.(*ast.Ident); ok && id.Name == "C" && id.Obj == nil {
+				found = true
+			}
+		}
+		return !found
+	})
+	return found
 }

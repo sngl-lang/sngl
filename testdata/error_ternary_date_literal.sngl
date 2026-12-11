@@ -1,0 +1,13 @@
+// A string arm beside a date is assigned into the date, so it is held to a
+// date's form as an initializer is.
+import time "sngl:time"
+import ui "sngl:ui"
+
+component picker {
+    var picked option[time.date]
+    ui.text(picked != null ? picked : "") // ERROR(check) "invalid date literal \"\""
+}
+
+ui.app(title="t") {
+    picker
+}

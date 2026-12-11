@@ -1,0 +1,29 @@
+// A call written as a statement hands its result to nothing, so a type
+// parameter only the result names is bound by nothing. A declaration taking
+// the result was refused; the statement checked clean, and `secret.load("")`
+// reached the codec planner with `T` still open, which panicked.
+import secret "sngl:store/secret"
+import ui "sngl:ui"
+
+func pick[T any]() option[T] {
+    return null
+}
+
+func relay[T any]() {
+    pick[T]()
+}
+
+component main {
+    effect(@mount {
+        secret.load("") // ERROR(check) "cannot infer T: nothing here binds it"
+        pick()          // ERROR(check) "cannot infer T: nothing here binds it"
+        secret.load[string]("")
+        pick[int]()
+        relay[int]()
+    })
+    ui.button("")
+}
+
+ui.app(title="t") {
+    main
+}

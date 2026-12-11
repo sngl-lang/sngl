@@ -1,0 +1,30 @@
+// A conversion written as a statement of a view body is a value where a node
+// goes. It checked clean, and one alone in a tab's panel left the panel's
+// render slot no node to hold, which the lowering panicked on.
+import time "sngl:time"
+import ui "sngl:ui"
+
+// In a function it was a call of no function, which Go was handed as `()`.
+func age(text string) int {
+    int(0) // ERROR(check) "a value is not a statement"
+    return 0
+}
+
+component main {
+    var ticks = [0]
+    ui.tabs {
+        ui.tab("clock") {
+            for var t = ticks {
+                time.time("") // ERROR(check) "a value is not a statement"
+            }
+        }
+    }
+    ui.vbox {
+        float(3)                // ERROR(check) "a value is not a statement"
+        time.date("2020-01-01") // ERROR(check) "a value is not a statement"
+    }
+}
+
+ui.app(title="t") {
+    main
+}

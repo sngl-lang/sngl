@@ -1,0 +1,33 @@
+// An enum's zero is its first member with its payload's zero, so a first member
+// that carries the enum has none. Asking for it -- a `var` of the type, a
+// function with no body answering it -- recursed until the stack overflowed.
+
+enum Chain { // ERROR(check) "enum Chain has no zero value: the zero of its first member next would hold another Chain, so put a member that holds none first"
+    next Chain
+    end
+}
+
+// A function's zero answers its result's.
+enum Thunk { // ERROR(check) "enum Thunk has no zero value: the zero of its first member run would hold another Thunk, so put a member that holds none first"
+    run func(int) Thunk
+}
+
+enum Ping { // ERROR(check) "enum Ping has no zero value: the zero of its first member pong would hold another Ping, so put a member that holds none first"
+    pong Pong
+}
+
+enum Pong { // ERROR(check) "enum Pong has no zero value: the zero of its first member ping would hold another Pong, so put a member that holds none first"
+    ping Ping
+}
+
+// A member that holds none first is the zero, and one after it may recurse.
+enum Tree {
+    leaf
+    node list[Tree]
+    wrap Tree
+}
+
+var chain Chain
+var thunk Thunk
+var ping Ping
+var tree Tree

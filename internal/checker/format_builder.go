@@ -133,9 +133,9 @@ func (c *checker) checkFormatBuilder(fn *ir.Func, builderType *ir.Type, stmts []
 	c.pushScope()
 	defer c.popScope()
 	defer c.enterFuncBody()()
-	prevReturn := c.returnType
-	c.returnType = fn.Return
-	defer func() { c.returnType = prevReturn }()
+	prevReturn, prevNothing := c.returnType, c.returnsNothing
+	c.returnType, c.returnsNothing = fn.Return, false
+	defer func() { c.returnType, c.returnsNothing = prevReturn, prevNothing }()
 
 	// Declared without declare, whose reserved-name check is for what a
 	// program writes: these names are reserved so that nothing it writes
