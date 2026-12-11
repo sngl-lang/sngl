@@ -5,8 +5,11 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
+	"maps"
 	"os"
 	"runtime"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -56,6 +59,12 @@ type allocCost struct{ bytes, allocs uint64 }
 // collection moves. It is the least of several runs, since what else the
 // process does only ever adds.
 func TestAllocBudget(t *testing.T) {
+	if allocBudgetSanitized {
+		t.Skip("the ceilings are of an uninstrumented build: under -race, -asan or -msan a compile allocates more, and by an amount that is the sanitizer's")
+	}
+	if strconv.IntSize != 64 {
+		t.Skip("the ceilings are of a 64-bit build, where a pointer and an int are eight bytes")
+	}
 	record := os.Getenv("SNGL_ALLOC_BUDGET") == "record"
 	ceilings, err := readAllocBudget()
 	if err != nil && !record {
@@ -70,9 +79,11 @@ func TestAllocBudget(t *testing.T) {
 	out.WriteString("# the ceilings TestAllocBudget holds it to (design/performance.md).\n")
 	out.WriteString("# Rewritten by: SNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget\n")
 	out.WriteString("#\n# program platform bytes allocations\n")
+	measured := map[string]bool{}
 	for _, p := range allocBudgetPrograms {
 		for _, plat := range p.platforms {
 			name := p.dir + "/" + plat
+			measured[name] = true
 			got, err := measureCompile(os.DirFS("testdata/budget/"+p.dir), plat)
 			if err != nil {
 				t.Errorf("%s: %v", name, err)
@@ -93,14 +104,29 @@ func TestAllocBudget(t *testing.T) {
 		}
 	}
 	if record {
+		// Not over a program that did not compile: the file would lose its
+		// row, and the next run would ask for one to be recorded.
+		if t.Failed() {
+			t.Fatalf("%s is left as it was: record again once every program compiles", allocBudgetFile)
+		}
 		if err := os.WriteFile(allocBudgetFile, out.Bytes(), 0o644); err != nil {
 			t.Fatal(err)
+		}
+		return
+	}
+	for _, name := range slices.Sorted(maps.Keys(ceilings)) {
+		if !measured[name] {
+			t.Errorf("%s holds a ceiling for %s, which allocBudgetPrograms does not compile: record again, or name the program", allocBudgetFile, name)
 		}
 	}
 }
 
 func checkAllocBudget(t *testing.T, name, what string, got, ceiling uint64) {
 	t.Helper()
+	if ceiling == 0 {
+		t.Errorf("%s: the ceiling for %s is 0, which holds nothing; record one:\n\tSNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget", name, what)
+		return
+	}
 	change := (float64(got) - float64(ceiling)) / float64(ceiling) * 100
 	prog, plat, _ := strings.Cut(name, "/")
 	switch {
@@ -121,7 +147,8 @@ ceiling on purpose, and say why in the commit:
 	case float64(got) < float64(ceiling)*(1-allocBudgetUnder):
 		t.Errorf(`compiling testdata/budget/%s for %s allocates %d %s, %.0f%% under its ceiling of %d.
 
-A saving is kept by lowering the ceiling to it, or what was saved can come back unseen:
+A saving is kept by lowering the ceiling to it, or what was saved can come back unseen. If
+nothing in the compiler changed, a Go release may have: either way, record it again:
 
 	SNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget`,
 			prog, plat, got, what, -change, ceiling)

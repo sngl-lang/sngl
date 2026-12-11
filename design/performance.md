@@ -167,12 +167,14 @@ targets in parallel) is not a saving.
   (`lower.clearCopies`). `testdata/prop_setter_skips_an_equal_value.txtar`,
   `cmd/sngl/testdata/prop_setter_equal_value_stamps_its_copy_runs.txt` and
   `codegen/lang/c/testdata/run/equals.txtar` pin it.
-- **A package's C links are asked for once per build, not once per call of
-  it.** `ir.CalledCLinksExcept` answered each call of a C function with
+- **A package's C links are asked for once per question, not once per call
+  of it.** `ir.CalledCLinksExcept` answered each call of a C function with
   `ReachedCLinksExcept` of the callee's package -- a set and a walk of that
   package's imports -- and a gtk4 or win32 build calls into its platform's
   package thousands of times; `golang.CLinks` did the same per unwrapped
-  call. The answer is the package's, so it is asked once for each. Over the
+  call. The answer is the package's, so each of the two asks a package once
+  -- for the one call of `CalledCLinksExcept` or `CLinks`, which keeps
+  nothing afterwards: a build asks a few times, not thousands. Over the
   root package's tests (December 2026) that was 2.0 GB of 62 GB allocated and
   4.4 s of 357 s of CPU, and is 15 MB and 0.5 s.
 - **The pipeline fuzzer's Go check reads export data once per process.**
@@ -293,7 +295,7 @@ targets in parallel) is not a saving.
   `go tool verify -update` does not rewrite it, since a ceiling that
   followed every rerecord would hold nothing. One more than 15% under its
   ceiling fails too, asking for the same command: a saving is kept by
-  lowering the ceiling to it. The test takes about three seconds.
+  lowering the ceiling to it. The test takes about two seconds, and skips under `-race`, `-asan` and `-msan`, whose builds allocate what theirs do -- the race detector empties a `sync.Pool` at random, and a gtk4 `hello` measured a third over -- and off 64-bit.
 - **Where the suite's time goes (December 2026, each package alone on one
   machine).** The root package takes 250 s, 317 s of CPU and 51 GB: the
   `FuzzPipeline` seed run is 123 s of it, `TestGolden` 66 s and
