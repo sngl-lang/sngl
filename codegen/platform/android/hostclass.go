@@ -265,7 +265,9 @@ type hostOverride struct {
 // the method, in the order each method is first named. A method calls the
 // class component's own funcs first (HostClass.Own), then the others in the
 // order the build declares them. An activity's onCreate calls super first,
-// so a func naming it with another super is declined. Two funcs naming one
+// so a func naming it with another super is declined, as is a func returning
+// a value from onCreate or onDestroy (ir.KtOverrideClassMethod), which the
+// checker refuses only in a class component's own body. Two funcs naming one
 // method with different parameters are refused: the host calls the method
 // one way. So are two that disagree on super, or a second beside one
 // returning a value, as the checker refuses them in one component
@@ -322,6 +324,9 @@ func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func, onState map[*ir.Fun
 		}
 		if class.Kind == "activity" && fn.KtOverride == "onCreate" && fn.KtOverrideSuper != "" {
 			return nil, ir.Decline("android", "#[kt.override(\"onCreate\", super=%s)] on %s: an activity's onCreate calls super first, then sets its self and runs its funcs, then sets its content", fn.KtOverrideSuper, fn.Name)
+		}
+		if err := ir.KtOverrideClassMethod(fn); err != nil {
+			return nil, ir.Decline("android", "%s: %v", fn.Name, err)
 		}
 		o := byMethod[fn.KtOverride]
 		if err := ir.KtOverrideConflict(fn, o.first); err != nil {

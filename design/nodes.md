@@ -641,7 +641,8 @@ declaration itself. Two things about the name that are easy to get wrong:
   lowers.** `#[kt.override("onPictureInPictureModeChanged")]` on a func written
   in a component's body sets `Func.KtOverride`, and the func stays what it was:
   a member of `MainScreenState`, renamed per instance. android writes one
-  override a method on the activity's class (`writeHostClassesKt`, below),
+  override per method on the class the func joins -- the activity's, or a
+  service's own -- (`writeHostClassesKt`, below),
   calling super and then each func through `SnglProcess.started(this)`; a
   sources-only build's host extends that class. There used to be a
   Go-invented base, `SnglActivity`, for the scaffold's MainActivity to extend;
@@ -671,11 +672,17 @@ declaration itself. Two things about the name that are easy to get wrong:
   only in a build, so `hostOverrides` holds funcs of two components to the
   same rule and declines. An activity's `onCreate` keeps its shape -- super,
   the self var, the funcs, the content -- so a func naming it with another
-  `super` is declined. A func that reads no state is a file-level fun, not a
+  `super` is declined. A class's `onCreate` and `onDestroy` set and clear its
+  self around the funcs and return nothing, so a func returning a value from
+  either is refused (`ir.KtOverrideClassMethod`): by the checker in a class
+  component's body, and by `hostOverrides` for a func of a component that is
+  no class, which joins the activity only in a build. Before, such a func
+  wrote `override fun onDestroy(): Boolean` with the self cleared after its
+  `return`, which kotlinc rejected and nothing in sngl had said. A func that reads no state is a file-level fun, not a
   member of `MainScreenState`, and the class calls it without `state.`:
   before, such a func was wired nowhere and its method silently not
   overridden (`testdata/android_kt_override.txtar`, `error_kt_override.sngl`,
-  `cmd/sngl/testdata/android_default_activity.txt`).
+  `error_kt_self.sngl`, `cmd/sngl/testdata/android_default_activity.txt`).
 - **A component is a host class by two marks, paired once its body is read.**
   `#[kt.self("Name")]` on a component's var says the component subclasses the
   var's type, a `#[kt.native]` struct, with the var its `this`;
@@ -721,7 +728,9 @@ declaration itself. Two things about the name that are easy to get wrong:
   launch the launcher activity the generated manifest names
   (`launchComponent`). A sources-only build writes the class as
   `abstract class Sngl<Name>`, carrying the overrides and setting no
-  content, for the host to extend and set its own; a test writes it as an
+  content, for the host to extend and set its own; that a host's Activity
+  extending it compiles is recorded (`TestSourcesOnlyClassIsExtended`, the
+  one build of sources-only output nothing else compiles). A test writes it as an
   app does, and a device test's `onCreate` starts the agent ahead of the
   content (`agentBootstrap`), the one line Go writes there that no func
   says. A device test of components written with no app reaches no activity
@@ -776,8 +785,10 @@ declaration itself. Two things about the name that are easy to get wrong:
   `android.Binder` (`IBinder`) for `onBind`
   (`cmd/sngl/testdata/android_host_service.txt`).
 - **The activity is a context its content reads, and a host method hands an
-  override its value.** `sngl:platform/android` declares `component var host ComponentActivity = noHost`, and an activity provides itself to what it
-  hosts, `android.host(self) { surfaces }`. Nothing about the read is new in
+  override its value.** `sngl:platform/android` declares
+  `component var host ComponentActivity = noHost`, and an activity provides
+  itself to what it hosts, `android.host(self) { surfaces }`. Nothing about
+  the read is new in
   a view or a handler: `passContext` hands the provider's value, `self`, which
   on android is the raising getter on `MainScreenState`, so a handler reads
   the activity that is alive or raises. An override is the one func no sngl
@@ -793,7 +804,8 @@ declaration itself. Two things about the name that are easy to get wrong:
   the provider's value contradicts "a component sees what it is rendered
   under". The activity is the exception, found by its default (`noHost`):
   where its class does not provide it, the override hands the default, which
-  raises where it is read. Both fields are checked
+  raises where it is read: a root effect's read, or a service's func's,
+  builds and raises at run time naming `android.host`. Both fields are checked
   declarations shared by every clone and build (`fieldShare`) and compared
   through `ir.Of`: a `[]Ref` there was repointed in place by the build,
   writing the checked package. Carrying the value in process state, as

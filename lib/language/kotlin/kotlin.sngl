@@ -105,10 +105,14 @@ func source(path string) ir.Macro
 // inherited method runs, and every func naming one method says the same.
 //
 // A func that returns a value is the method's answer, so it is the one func
-// naming the method, and super does not run after it:
+// naming the method, and super does not run after it. A parameter of a host
+// type is a `#[kt.native]` struct, named with its module:
+//
+//     #[kt.native("KeyEvent", "android.view.KeyEvent")]
+//     struct KeyEvent {}
 //
 //     #[kt.override("onKeyUp", super=never)]
-//     func keyUp(code int, event KeyEvent) bool { return code == back }
+//     func keyUp(code int, event KeyEvent) bool { return code == 4 }
 func override(method string, super Super = before) ir.Macro
 
 // When an overridden host method calls the inherited one: `before` the funcs

@@ -22,6 +22,18 @@ func KtOverrideConflict(fn, prev *Func) error {
 	return nil
 }
 
+// KtOverrideClassMethod is why fn cannot override the host method it names in
+// a class component's class (#[android.component]), or nil where it can. A
+// class's onCreate and onDestroy are its own: they set and clear its self
+// around the funcs naming them and return nothing, so a func returning a value
+// cannot be one of them.
+func KtOverrideClassMethod(fn *Func) error {
+	if fn.Return != nil && (fn.KtOverride == "onCreate" || fn.KtOverride == "onDestroy") {
+		return fmt.Errorf("#[kt.override(%q)] returns a value, but a class's %s returns nothing; it sets the class's self around its funcs", fn.KtOverride, fn.KtOverride)
+	}
+	return nil
+}
+
 // superName is a Func.KtOverrideSuper as #[kt.override] writes it.
 func superName(super string) string {
 	if super == "" {

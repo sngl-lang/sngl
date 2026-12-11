@@ -63,6 +63,12 @@ grep 'android:name=".MainActivity"' selfless/app/src/main/AndroidManifest.xml
 stderr '#\[kt.override\("onCreate", super=after\)\] on creating__inst0'
 stderr 'an activity''s onCreate calls super first'
 
+# A func of a component that is no class joins the activity's onCreate or
+# onDestroy, which return nothing: one returning a value is declined.
+
+! sngl generate --target phone --out=ret returning.sngl
+stderr 'gone__inst0: #\[kt.override\("onDestroy"\)\] returns a value, but a class''s onDestroy returns nothing'
+
 -- app.sngl --
 import ui "sngl:ui"
 
@@ -159,5 +165,27 @@ component early ui.node {
 android.app #phone(package="us.x.late") {
     ui.window(title="x") {
         early()
+    }
+}
+-- returning.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component leaving ui.node {
+    var left = false
+
+    #[kt.override("onDestroy", super=never)]
+    func gone() bool {
+        left = true
+        return left
+    }
+
+    ui.text(value=left ? "left" : "here")
+}
+
+android.app #phone(package="us.x.returning") {
+    ui.window(title="x") {
+        leaving()
     }
 }

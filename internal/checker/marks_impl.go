@@ -438,7 +438,8 @@ func markKotlinOverride(m *mark) error {
 // checkKtOverrides holds comp's funcs naming one host method to each other,
 // once their bodies say what they return. They all run, so they say the same
 // super; a method returning a value is the one func's, whose value it
-// returns, and super cannot run after that. Which class a func of a component
+// returns, and super cannot run after that. A class component's onCreate and
+// onDestroy return nothing (ir.KtOverrideClassMethod). Which class a func of a component
 // that is no class joins is known only once a build places it, so funcs of
 // two components are held to this by the platform (hostOverrides).
 func (c *checker) checkKtOverrides(comp *ir.Component) {
@@ -447,6 +448,12 @@ func (c *checker) checkKtOverrides(comp *ir.Component) {
 		pos, ok := c.ktOverrides[fn]
 		if !ok {
 			continue
+		}
+		if comp.HostClass != nil {
+			if err := ir.KtOverrideClassMethod(fn); err != nil {
+				c.error(pos, "%s", err)
+				continue
+			}
 		}
 		if err := ir.KtOverrideConflict(fn, first[fn.KtOverride]); err != nil {
 			c.error(pos, "%s", err)

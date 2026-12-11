@@ -9,6 +9,10 @@ sngl generate --platform=android --language=kotlin --opt=main=true --out=out app
 grep 'val noHost: ComponentActivity get\(\) = throw IllegalStateException\("android.host: no activity hosts this"\)' out/app/src/main/java/us/x/host/MainScreen.kt
 grep 'state.done = SnglProcess.noHost.isFinishing\(\)' out/app/src/main/java/us/x/host/MainScreen.kt
 
+# What it generates compiles: the raise is the getter's, at run time.
+sngl build --target phone app.sngl
+[toolchain] exists phone
+
 # The host calls an override outside the content, so a context the content
 # provides is not around it: the override would read the default where a
 # handler beside it reads the provider's value. Any context but the activity
@@ -61,4 +65,9 @@ android.app #phone(package="us.x.tone") {
             leave()
         }
     }
+}
+-- testrun/build/android/kotlin/phone/app.sngl/1 --
+sha256:a86cc849a04186d9eb3fde0d9fed6ef4
+{
+  "stdout": "phone"
 }

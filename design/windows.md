@@ -609,8 +609,10 @@ process is started (`edgeToEdge`, `startProcess`, natives a program's own
 activity calls too), and its body is `host(self) { theme { surfaces } }`, `theme` a
 `#[kt.native]` component over the generated `AppTheme` (its module
 `.ui.theme.AppTheme`, a leading dot being the app's package,
-`KtIRContext.Package`). `ui.app`'s override is `app(…) { activity { ui.window(…) { content } } }`. A program writing `android.app #id(…) { … }`
-gets the same activity around what it holds unless an activity of the
+`KtIRContext.Package`). `ui.app`'s override is
+`app(…) { activity { ui.window(…) { content } } }`. A program writing
+`android.app #id(…) { … }` gets the same activity around what it holds unless
+an activity of the
 program's own is rendered anywhere in it (`android_host_activity.txtar`), which then
 writes what the lib's does as it chooses. That cannot be said in `app`'s
 declaration -- a root's body is never rendered, `ir.BuildBody` taking what its
@@ -637,15 +639,24 @@ the activity's body, around `MainScreen()` (`activityBodyKt`). A test, a
 sources-only build and a batch snapshot draw MainScreen and never the
 activity, as they never ran the scaffold's MainActivity: Robolectric hosts
 MainScreen in an activity of its own, a sources-only build's host extends
-`abstract class SnglMainActivity` and sets its own content, and a batch
-snapshot's activities wrap each doc's MainScreen in the theme themselves
-(`writeActivityKt`, the one activity Go still writes). Nothing about the
-manifest moved: it names the class, with the artifact's options on it. `startProcess` is not what starts the process: the
+`abstract class SnglMainActivity` and sets its own content
+(`TestSourcesOnlyClassIsExtended` builds one), and a batch snapshot's
+activities wrap each doc's MainScreen in the theme themselves
+(`writeActivityKt`, the one activity Go still writes). The class is declared
+in each all the same, and nothing launches it. Nothing about the manifest
+moved: it names the class, with the artifact's options on it.
+`startProcess` is not what starts the process: the
 generated class reaches the process's state (`SnglProcess.started(this)`),
 which starts it, before any func of its runs, because an override func is a
 member of that state, and `SnglApplication` has started it before that in an
 app. `startProcess` is the idempotent start, there so the activity says what
 it relies on.
+
+What the activity is as a class is `design/nodes.md`'s: how `#[kt.self]` and
+`#[android.component]` make a component a host class, the `android.host`
+context it provides to what it shows, the `#[kt.override]` rules, a service
+as a class component that draws nothing, and one instance of each per
+process.
 
 Three things an artifact made visible. A program imports each platform whose
 host it writes, so a build asks for the C links of its own platform's package
