@@ -745,6 +745,15 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 			walk(f)
 		}
 	}
+	// And a class component's self var (`#[kt.self]`), which is how a
+	// platform finds the class to declare: a reached activity whose self
+	// nothing but its own `host(self)` reads still is the class the manifest
+	// names, and shaken, the build declared none.
+	for _, v := range pkg.Vars {
+		if v.SelfOf != nil {
+			walk(v)
+		}
+	}
 	// The entry points the lowering left for a platform to call. Nothing in
 	// the IR calls any of them -- each platform emits the call from its own
 	// scaffolding, off these same fields -- so the reference the package

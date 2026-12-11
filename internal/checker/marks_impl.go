@@ -403,10 +403,11 @@ func markKotlinSource(m *mark) error {
 	return nil
 }
 
-// markKotlinOverride implements #[kt.override("method")]: the host method a
-// func written in a component's body is run by. The func stays the
+// markKotlinOverride implements #[kt.override("method", super=…)]: the host
+// method a func written in a component's body is run by. The func stays the
 // component's, reading and writing its state as any other does; the host
-// class a build generates overrides the method and calls it.
+// class a build generates overrides the method and calls it. What the func
+// returns is known once its body is (checkKtOverrides).
 func markKotlinOverride(m *mark) error {
 	method := m.args.String("method")
 	const where = "only a func declared in a component body overrides a host method"
@@ -423,11 +424,38 @@ func markKotlinOverride(m *mark) error {
 	if fn.Receiver.Kind != ir.TypeComponent {
 		return fmt.Errorf("#[kt.override] cannot mark a method; %s", where)
 	}
-	if fn.Return != nil {
-		return fmt.Errorf("#[kt.override(%q)]: an override returns nothing", method)
-	}
 	fn.KtOverride = method
+	if super := m.args.Ident("super"); super != "before" {
+		fn.KtOverrideSuper = super
+	}
+	if m.c.ktOverrides == nil {
+		m.c.ktOverrides = map[*ir.Func]ast.Pos{}
+	}
+	m.c.ktOverrides[fn] = m.attr.Pos
 	return nil
+}
+
+// checkKtOverrides holds comp's funcs naming one host method to each other,
+// once their bodies say what they return. They all run, so they say the same
+// super; a method returning a value is the one func's, whose value it
+// returns, and super cannot run after that. Which class a func of a component
+// that is no class joins is known only once a build places it, so funcs of
+// two components are held to this by the platform (hostOverrides).
+func (c *checker) checkKtOverrides(comp *ir.Component) {
+	first := map[string]*ir.Func{}
+	for _, fn := range comp.Funcs {
+		pos, ok := c.ktOverrides[fn]
+		if !ok {
+			continue
+		}
+		if err := ir.KtOverrideConflict(fn, first[fn.KtOverride]); err != nil {
+			c.error(pos, "%s", err)
+			continue
+		}
+		if first[fn.KtOverride] == nil {
+			first[fn.KtOverride] = fn
+		}
+	}
 }
 
 // selfMark is what #[kt.self] said of a component's var, and
@@ -576,6 +604,11 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 		}
 		return nil
 	})
+	for _, fn := range comp.Funcs {
+		if fn.KtOverride != "" && fn.AST != nil {
+			hc.Own = append(hc.Own, fn.AST)
+		}
+	}
 	comp.HostClass = hc
 	self.SelfOf = hc
 }

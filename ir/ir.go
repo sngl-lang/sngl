@@ -1074,6 +1074,10 @@ type Func struct {
 	// written in a component's body: android's Activity overrides the method
 	// and calls it. Empty for every other function.
 	KtOverride string `json:",omitempty"`
+	// KtOverrideSuper is when the overridden method calls the inherited one,
+	// the mark's `super`: "after" the funcs naming it, or "never". Empty for
+	// before, the default.
+	KtOverrideSuper string `json:",omitempty"`
 	// Frees is set on a record's destroy (internal/lower/placerecords.go):
 	// as it returns, the function gives back its first parameter, a box,
 	// and what each of the box's fields kept. A language that collects its
@@ -1594,6 +1598,10 @@ type HostClass struct {
 	// The checked declarations, shared by every clone and build, as
 	// Param.Context is: a reader compares through Of.
 	Provides []*Context `json:"-"`
+	// Own is the component's own #[kt.override] funcs as written, which a
+	// method of the class calls ahead of other components' funcs naming it.
+	// A build's copy of a func keeps its AST, so it is found by that.
+	Own []*ast.FuncDef `json:"-"`
 	// Service is a service's manifest entry, its Class "." + Name. Zero for
 	// an activity.
 	Service AndroidService

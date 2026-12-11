@@ -463,6 +463,9 @@ type checker struct {
 	// #[android.component] said, held for checkHostClass to pair.
 	selfMarks      map[*ir.Var]selfMark
 	componentMarks map[*ir.Component]componentMark
+	// ktOverrides is where each func's #[kt.override] was written, held for
+	// checkKtOverrides to report at.
+	ktOverrides map[*ir.Func]ast.Pos
 	// afterPropDefaults is what waits on a prop's type that only its default
 	// gives: an override's restatement of it, held to it once it is known.
 	afterPropDefaults []func()
@@ -4898,6 +4901,7 @@ func (c *checker) checkComponentBody(comp *ir.Component) {
 	}
 
 	c.checkHostClass(comp)
+	c.checkKtOverrides(comp)
 
 	body := comp.Stmts
 	c.deferFamilyCheck(func() { c.checkFamilyParamBody(comp, body) })

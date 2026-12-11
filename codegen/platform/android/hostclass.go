@@ -2,6 +2,7 @@ package android
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"duckfam.us/sngl/codegen"
@@ -17,8 +18,11 @@ type hostClass struct {
 	// Self is the build's copy of the #[kt.self] var, which the state holds
 	// (selfMemberKt) and the class sets while it is alive.
 	Self *ir.Var
-	// Overrides are the state's funcs the class's methods call.
+	// Overrides are the funcs the class's methods call, and OnState those
+	// of them that are the state's members, called on it; the rest read no
+	// state and are file-level funs.
 	Overrides []*ir.Func
+	OnState   map[*ir.Func]bool
 	// Abstract says the host extends the class, in a sources-only build:
 	// it is `abstract class Sngl<Name>`, and the host sets its content.
 	Abstract bool
@@ -61,15 +65,17 @@ const onCreateParams = "p0: android.os.Bundle?"
 
 // writeHostClassesKt writes each class component's class: its base the
 // #[kt.self] var's type, and one override for each host method its funcs
-// name, calling the inherited method with what it was handed, then each func
-// on the process's state. What the class does is its component's funcs:
-// Go adds only what an activity is. Its onCreate sets the self var, runs the
-// funcs naming onCreate -- the lib's draws edge to edge and starts the
-// process -- and then sets the body as the content; its onDestroy clears the
-// self var once those naming it have run.
+// name, calling the inherited method with what it was handed -- before the
+// funcs, after them, or not at all, as their #[kt.override] says -- and each
+// func on the process's state, returning the value of one that returns. What
+// the class does is its component's funcs: Go adds only what an activity is.
+// Its onCreate calls super, sets the self var, runs the funcs naming onCreate
+// -- the lib's draws edge to edge and starts the process -- and then sets the
+// body as the content; its onDestroy clears the self var once those naming it
+// have run.
 func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []hostClass) error {
 	for _, hc := range classes {
-		methods, err := hostOverrides(kc, hc.Overrides, hc.Decl.Provides)
+		methods, err := hostOverrides(kc, hc.Overrides, hc.OnState, hc.Decl)
 		if err != nil {
 			return err
 		}
@@ -102,17 +108,27 @@ func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []ho
 			if i > 0 {
 				b.WriteString("\n")
 			}
-			fmt.Fprintf(b, "    override fun %s(%s) {\n", o.method, o.params)
-			fmt.Fprintf(b, "        super.%s(%s)\n", o.method, o.args)
+			returns, ret := "", ""
+			if o.ret != "" {
+				returns, ret = ": "+o.ret, "return "
+			}
+			superCall := fmt.Sprintf("        super.%s(%s)\n", o.method, o.args)
+			fmt.Fprintf(b, "    override fun %s(%s)%s {\n", o.method, o.params, returns)
+			if o.super == "" {
+				b.WriteString(superCall)
+			}
 			b.WriteString("        val state = SnglProcess.started(this)\n")
 			for _, line := range before[o.method] {
 				fmt.Fprintf(b, "        %s\n", line)
 			}
 			for _, call := range o.calls {
-				fmt.Fprintf(b, "        state.%s\n", call)
+				fmt.Fprintf(b, "        %s%s\n", ret, call)
 			}
 			for _, line := range after[o.method] {
 				fmt.Fprintf(b, "        %s\n", line)
+			}
+			if o.super == "after" {
+				b.WriteString(superCall)
 			}
 			b.WriteString("    }\n")
 		}
@@ -180,13 +196,13 @@ func writeAgentLauncherKt(b *strings.Builder, kc *kotlin.KtIRContext, pkg string
 // a device test launches and adds its agent to; a Robolectric test composes
 // MainScreen in an activity of its own. Android shows one window, so no build
 // splices an activity twice or holds two.
-func hostClasses(selves []*ir.Var, stateFuncs []*ir.Func, cfg Config, kc *kotlin.KtIRContext, ctx *codegen.CodegenCtx, around []*ir.NodeInst) []hostClass {
+func hostClasses(selves []*ir.Var, overrides []*ir.Func, onState map[*ir.Func]bool, cfg Config, kc *kotlin.KtIRContext, ctx *codegen.CodegenCtx, around []*ir.NodeInst) []hostClass {
 	var out []hostClass
 	for _, v := range selves {
 		if v.SelfOf.Kind != "activity" {
 			continue
 		}
-		hc := hostClass{Decl: v.SelfOf, Self: v, Overrides: stateFuncs, Abstract: !cfg.Main}
+		hc := hostClass{Decl: v.SelfOf, Self: v, Overrides: overrides, OnState: onState, Abstract: !cfg.Main}
 		if cfg.Main {
 			hc.Body = activityBodyKt(kc, ctx, around, 3)
 		}
@@ -198,19 +214,30 @@ func hostClasses(selves []*ir.Var, stateFuncs []*ir.Func, cfg Config, kc *kotlin
 	return out
 }
 
-// hostOverride is one host method the state's funcs override: its Kotlin
-// parameters, the arguments handing them on, and the calls it makes on the
-// state, `f(p0)`, in the order declared.
+// hostOverride is one host method #[kt.override] funcs override: its Kotlin
+// parameters, the arguments handing them on, what it returns ("" for
+// nothing), when it calls super (Func.KtOverrideSuper), and the calls it
+// makes, `state.f(p0)` or for a func reading no state `f(p0)`, in the order
+// they run. first is the first func naming it, which every other is held to.
 type hostOverride struct {
 	method       string
 	params, args string
+	ret          string
+	super        string
 	calls        []string
+	first        *ir.Func
 }
 
 // hostOverrides groups the funcs naming a host method (`#[kt.override]`) by
-// the method, in the order each method is first named. Two funcs naming one
+// the method, in the order each method is first named. A method calls the
+// class component's own funcs first (HostClass.Own), then the others in the
+// order the build declares them. An activity's onCreate calls super first,
+// so a func naming it with another super is declined. Two funcs naming one
 // method with different parameters are refused: the host calls the method
-// one way.
+// one way. So are two that disagree on super, or a second beside one
+// returning a value, as the checker refuses them in one component
+// (ir.KtOverrideConflict): a component that is no class joins its activity's
+// methods only here.
 //
 // A func reading a context takes its value as a parameter the lowering added
 // (`__ctx_<name>`), which is not the host method's: the class hands it what
@@ -221,13 +248,26 @@ type hostOverride struct {
 // override read the default: a context the class does not provide is
 // declined, except the activity (`android.host`, the context whose default is
 // noHost), whose default raises where it is read.
-func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func, provides []*ir.Context) ([]*hostOverride, error) {
+func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func, onState map[*ir.Func]bool, class *ir.HostClass) ([]*hostOverride, error) {
 	var methods []*hostOverride
 	byMethod := map[string]*hostOverride{}
+	var own, others []*ir.Func
 	for _, fn := range funcs {
 		if fn.KtOverride == "" {
 			continue
 		}
+		if byMethod[fn.KtOverride] == nil {
+			o := &hostOverride{method: fn.KtOverride}
+			byMethod[fn.KtOverride] = o
+			methods = append(methods, o)
+		}
+		if fn.AST != nil && slices.Contains(class.Own, fn.AST) {
+			own = append(own, fn)
+		} else {
+			others = append(others, fn)
+		}
+	}
+	for _, fn := range slices.Concat(own, others) {
 		fnParams := fn.Params
 		if len(fnParams) > 0 && isReceiverParam(fn, fnParams[0]) {
 			fnParams = fnParams[1:]
@@ -235,7 +275,7 @@ func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func, provides []*ir.Cont
 		var params, args, callArgs []string
 		for _, p := range fnParams {
 			if p.Context != nil {
-				arg, err := contextArg(kc, fn, p.Context, provides)
+				arg, err := contextArg(kc, fn, p.Context, class.Provides)
 				if err != nil {
 					return nil, err
 				}
@@ -247,15 +287,27 @@ func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func, provides []*ir.Cont
 			args = append(args, arg)
 			callArgs = append(callArgs, arg)
 		}
+		if class.Kind == "activity" && fn.KtOverride == "onCreate" && fn.KtOverrideSuper != "" {
+			return nil, ir.Decline("android", "#[kt.override(\"onCreate\", super=%s)] on %s: an activity's onCreate calls super first, then sets its self and runs its funcs, then sets its content", fn.KtOverrideSuper, fn.Name)
+		}
 		o := byMethod[fn.KtOverride]
-		if o == nil {
-			o = &hostOverride{method: fn.KtOverride, params: strings.Join(params, ", "), args: strings.Join(args, ", ")}
-			byMethod[fn.KtOverride] = o
-			methods = append(methods, o)
+		if err := ir.KtOverrideConflict(fn, o.first); err != nil {
+			return nil, ir.Decline("android", "%s: %v", fn.Name, err)
+		}
+		if o.first == nil {
+			o.first = fn
+			o.params, o.args, o.super = strings.Join(params, ", "), strings.Join(args, ", "), fn.KtOverrideSuper
+			if fn.Return != nil {
+				o.ret = kotlin.IRTypeToKt(kc.Ctx.Pkg, fn.Return)
+			}
 		} else if o.params != strings.Join(params, ", ") {
 			return nil, ir.Decline("android", "#[kt.override(%q)] on %s takes (%s) where another func overriding it takes (%s): the host calls the method one way", fn.KtOverride, fn.Name, strings.Join(params, ", "), o.params)
 		}
-		o.calls = append(o.calls, fn.Name+"("+strings.Join(callArgs, ", ")+")")
+		call := fn.Name + "(" + strings.Join(callArgs, ", ") + ")"
+		if onState[fn] {
+			call = "state." + call
+		}
+		o.calls = append(o.calls, call)
 	}
 	return methods, nil
 }

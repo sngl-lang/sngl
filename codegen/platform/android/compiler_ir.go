@@ -638,11 +638,19 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// The activity reaches the process's state and nothing else, so a func
 	// a host method runs that is a composable's own -- its component is
 	// under an `if` or a `for` -- would be written and never called.
+	// One reading no state at all is a file-level fun, which the class calls
+	// as it is.
 	composedFuncs := componentOwnedFuncs(ctx)
+	var overrides []*ir.Func
 	for _, fn := range ctx.AllFuncs() {
-		if fn.KtOverride != "" && composedFuncs[fn] && !stateMembers[fn] && !fn.IsTest {
-			ctx.Fail(ir.Decline("android", "#[kt.override(%q)] on %s: its component is rendered conditionally or repeated, and the host reaches only a component that is always there; render it unconditionally and decide inside it", fn.KtOverride, fn.Name))
+		if fn.KtOverride == "" || fn.IsTest {
+			continue
 		}
+		if composedFuncs[fn] && !stateMembers[fn] {
+			ctx.Fail(ir.Decline("android", "#[kt.override(%q)] on %s: its component is rendered conditionally or repeated, and the host reaches only a component that is always there; render it unconditionally and decide inside it", fn.KtOverride, fn.Name))
+			continue
+		}
+		overrides = append(overrides, fn)
 	}
 	// A class component is one instance for the process, which the host
 	// makes, so one composed on its own -- under an `if` or a `for` -- is one
@@ -652,7 +660,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			ctx.Fail(ir.Decline("android", "component %s is the host class %s, one instance for the process, and it is rendered conditionally or repeated; render it unconditionally and decide inside it", hc.Component, hc.Name))
 		}
 	}
-	classes := hostClasses(info.selves, stateFuncs, cfg, kc, ctx, around)
+	classes := hostClasses(info.selves, overrides, stateMembers, cfg, kc, ctx, around)
 
 	var testRewrites map[string]string
 	{

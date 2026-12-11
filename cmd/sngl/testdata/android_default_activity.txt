@@ -48,6 +48,21 @@ grep -count=1 'class MainActivity : ComponentActivity\(\) \{' nested/app/src/mai
 grep 'host.self: no MainActivity is alive' nested/app/src/main/java/us/x/nested/MainScreen.kt
 ! grep 'activity.self' nested/app/src/main/java/us/x/nested/MainScreen.kt
 
+# A program's activity whose self nothing but its own `host(self)` reads --
+# no func of its own -- is still the app's class: the class component a build
+# reaches always declares its class, which the manifest names.
+
+sngl generate --target phone --out=selfless selfless.sngl
+grep -count=1 'class MainActivity : ComponentActivity\(\) \{' selfless/app/src/main/java/us/x/selfless/MainScreen.kt
+grep 'android:name=".MainActivity"' selfless/app/src/main/AndroidManifest.xml
+
+# An activity's onCreate sets the class's self and its content around its
+# funcs, so super runs first: a func saying otherwise is declined.
+
+! sngl generate --target phone --out=late late.sngl
+stderr '#\[kt.override\("onCreate", super=after\)\] on creating__inst0'
+stderr 'an activity''s onCreate calls super first'
+
 -- app.sngl --
 import ui "sngl:ui"
 
@@ -100,4 +115,49 @@ component wrapper ui.surface {
 
 android.app #phone(package="us.x.nested") {
     wrapper()
+}
+-- selfless.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+component host(surfaces ...component ui.surface) ui.surface {
+    #[kt.self("MainActivity")]
+    var self android.ComponentActivity
+
+    android.host(self) {
+        android.theme {
+            surfaces
+        }
+    }
+}
+
+android.app #phone(package="us.x.selfless") {
+    host {
+        ui.window(title="x") {
+            ui.text(value="x")
+        }
+    }
+}
+-- late.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component early ui.node {
+    var made = false
+
+    #[kt.override("onCreate", super=after)]
+    func creating(saved option[android.Bundle]) {
+        made = true
+    }
+
+    ui.text(value=made ? "made" : "not yet")
+}
+
+android.app #phone(package="us.x.late") {
+    ui.window(title="x") {
+        early()
+    }
 }

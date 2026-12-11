@@ -1,20 +1,40 @@
 A func written in a component's body and marked `#[kt.override]` is run by
-the host method it names: SnglActivity, which MainActivity extends, overrides
-that method, calls super with what it was handed, and then calls the func,
-which is the process's state's like any other, so what it writes the screen
-reads. Two components naming one method are one override calling both, in the
-order they are declared, and a component nothing renders overrides nothing.
+the host method it names: the activity's class, MainActivity, overrides that
+method, calls super with what it was handed, and then calls the func, which
+is the process's state's like any other, so what it writes the screen reads.
+Two components naming one method are one override calling both: the class
+component's own func first -- the library activity's `created` ahead of
+`restored` -- then the others in the order the build declares them, and an
+activity sets its content after all of them. A component nothing renders
+overrides nothing. `super=after` calls super after the funcs, and a method
+that returns a value is overridden by one func, whose value it returns;
+`super=never` calls no super. A func reading no state (`keyDown`) is a
+file-level fun the class calls as it is.
 
 deny * `onResume` -- nothing renders the component whose func names it
 
 targets android
 
 -- app.sngl --
+import android "sngl:platform/android"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
+#[kt.native("android.view.KeyEvent")]
+struct KeyEvent {}
+
 component pipAware ui.node {
     var pip = false
+
+    #[kt.override("onCreate")]
+    func restored(saved option[android.Bundle]) {
+        pip = false
+    }
+
+    #[kt.override("onKeyUp", super=never)]
+    func keyUp(code int, event KeyEvent) bool {
+        return pip && code == 4
+    }
 
     #[kt.override("onPictureInPictureModeChanged")]
     func pipChanged(inPip bool) {
@@ -31,6 +51,14 @@ component pipCounter ui.node {
     func counted(inPip bool) {
         changes += 1
     }
+
+    #[kt.override("onUserLeaveHint", super=after)]
+    func leaving() {
+        changes = 0
+    }
+
+    #[kt.override("onKeyDown", super=never)]
+    func keyDown(code int, event KeyEvent) => code == 4
 
     ui.text(value="{changes}")
 }
@@ -91,11 +119,18 @@ class MainScreenState {
     var visible__inst0 by mutableStateOf(true)
     var __live_self__inst0: ComponentActivity? = null
     val self__inst0: ComponentActivity get() = __live_self__inst0 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun restored__inst0(saved: android.os.Bundle?) {
+        pip__inst0 = false
+    }
+    fun keyUp__inst0(code: Int, event: android.view.KeyEvent): Boolean = (pip__inst0 && (code == 4))
     fun pipChanged__inst0(inPip: Boolean) {
         pip__inst0 = inPip
     }
     fun counted__inst0(inPip: Boolean) {
         changes__inst0 += 1
+    }
+    fun leaving__inst0() {
+        changes__inst0 = 0
     }
     fun created__inst0(saved: android.os.Bundle?) {
         edgeToEdge(self__inst0)
@@ -120,6 +155,24 @@ object SnglProcess {
 }
 
 class MainActivity : ComponentActivity() {
+    override fun onCreate(p0: android.os.Bundle?) {
+        super.onCreate(p0)
+        val state = SnglProcess.started(this)
+        state.__live_self__inst0 = this
+        state.created__inst0(p0)
+        state.restored__inst0(p0)
+        setContent {
+            AppTheme() {
+                MainScreen()
+            }
+        }
+    }
+
+    override fun onKeyUp(p0: Int, p1: android.view.KeyEvent): Boolean {
+        val state = SnglProcess.started(this)
+        return state.keyUp__inst0(p0, p1)
+    }
+
     override fun onPictureInPictureModeChanged(p0: Boolean) {
         super.onPictureInPictureModeChanged(p0)
         val state = SnglProcess.started(this)
@@ -127,16 +180,15 @@ class MainActivity : ComponentActivity() {
         state.counted__inst0(p0)
     }
 
-    override fun onCreate(p0: android.os.Bundle?) {
-        super.onCreate(p0)
+    override fun onUserLeaveHint() {
         val state = SnglProcess.started(this)
-        state.__live_self__inst0 = this
-        state.created__inst0(p0)
-        setContent {
-            AppTheme() {
-                MainScreen()
-            }
-        }
+        state.leaving__inst0()
+        super.onUserLeaveHint()
+    }
+
+    override fun onKeyDown(p0: Int, p1: android.view.KeyEvent): Boolean {
+        val state = SnglProcess.started(this)
+        return keyDown__inst0(p0, p1)
     }
 
     override fun onDestroy() {
@@ -175,6 +227,8 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         }
     }
 }
+
+fun keyDown__inst0(code: Int, event: android.view.KeyEvent): Boolean = (code == 4)
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT), navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT))
@@ -304,4 +358,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:e322059f69b00bf6a69687d274b8bdd8
+pass sha256:0252983053277537aa0e48617cc99841

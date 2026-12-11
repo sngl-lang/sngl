@@ -652,6 +652,30 @@ declaration itself. Two things about the name that are easy to get wrong:
   package. The class is in MainScreen.kt because that is where a parameter's
   Kotlin type and its import are known; the scaffold only learns its name
   (`testdata/android_kt_override.txtar`, `error_kt_override.sngl`).
+- **An override says when super runs, and may return.**
+  `#[kt.override("m", super=before|after|never)]` sets
+  `Func.KtOverrideSuper` (empty for `before`, so a default override's IR and
+  Kotlin are what they were). Every func naming one method runs: the class
+  component's own first (`HostClass.Own`, the funcs as written, since a build's
+  copy keeps its AST while splicing rehomes its receiver), then the others in
+  the order the build declares them; an activity sets its content after all of
+  them. The methods themselves stay in the order each is first named, so no
+  class with one func per method moved. `after` calls super once the funcs
+  (and an activity's own lines) have run, `never` not at all. A func that
+  returns a value is the method's answer: `return f(…)`, so it is the one func
+  naming the method, and `super=after` on it is refused, since nothing would
+  be left to run after the value is handed back. `super=before` on one calls
+  super and discards its value. The funcs of one component are held to this
+  by the checker once their bodies say what they return (`checkKtOverrides`,
+  `ir.KtOverrideConflict`); a component that is no class joins its activity
+  only in a build, so `hostOverrides` holds funcs of two components to the
+  same rule and declines. An activity's `onCreate` keeps its shape -- super,
+  the self var, the funcs, the content -- so a func naming it with another
+  `super` is declined. A func that reads no state is a file-level fun, not a
+  member of `MainScreenState`, and the class calls it without `state.`:
+  before, such a func was wired nowhere and its method silently not
+  overridden (`testdata/android_kt_override.txtar`, `error_kt_override.sngl`,
+  `cmd/sngl/testdata/android_default_activity.txt`).
 - **A component is a host class by two marks, paired once its body is read.**
   `#[kt.self("Name")]` on a component's var says the component subclasses the
   var's type, a `#[kt.native]` struct, with the var its `this`;
@@ -704,7 +728,11 @@ declaration itself. Two things about the name that are easy to get wrong:
   it, so that build alone declares a launcher of Go's
   (`writeAgentLauncherKt`), what the scaffold's MainActivity was for it;
   without one the APK installed and failed at launch
-  (`TestDeviceTestWithNoActivityHasALauncher`). A class component is one instance for the process: composed on its
+  (`TestDeviceTestWithNoActivityHasALauncher`). The shaker roots a self var
+  (`collectUsedSymbols`), as it roots an override func: a program's activity
+  whose self only its own `host(self)` read was shaken with the provider
+  nothing read, and the build declared no class while the manifest named it.
+  A class component is one instance for the process: composed on its
   own, under an `if` or a `for`, it is declined, as a `kt.override` func
   there is
   (`testdata/android_host_activity.txtar`,
