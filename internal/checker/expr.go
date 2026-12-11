@@ -4903,6 +4903,12 @@ func (c *checker) resolveCallStmt(x *ast.CallStmt, callExpr ir.Expr) ir.Stmt {
 	if x.Call != nil {
 		call.ErrorHandler = c.extractCallErrorHandler(x.Call)
 	}
+	// A result nothing takes binds nothing, where a declaration's would have
+	// been refused by inferredType.
+	if name := c.unboundTypeParam(call.Type); name != "" {
+		c.error(x.Pos, "cannot infer %s: nothing here binds it; write it at the call, as in f[…](…)", name)
+		return nil
+	}
 	if c.rejectCallInViewBody(x.Pos, call.Func.In(c.pkg)) {
 		return nil
 	}
