@@ -19,9 +19,13 @@ The activity provides itself to what it hosts, `android.host(self) { … }`, and
 a component rendered in the window reads it. `leave` declares no `#[kt.self]`,
 so its `#[kt.override]` func is a method of the activity it is rendered under
 all the same, and there the read is the class's `this`, handed to the func as
-the context's value. Its button's handler reads the provider's value, which
-is `self` on the process's state: the activity alive, or a raise.
+the context's value. Its button's handler is written inside the composable,
+where a read of the activity is of the one the composition is shown in: the
+composable captures the Context it is composed under (`__host`) and the read
+finds the activity in it (`_snglHost`), not the process's state's `self`
+(`android_host_read.txtar`).
 
+deny * `tapped__inst0 = state\.self__inst0` -- a handler reads the activity it is composed in
 deny * `SnglActivity` -- the program's activity is the class the overrides are methods of
 deny * `fun onUserLeaveHint\(p0` -- the context is not a parameter of the host method
 
@@ -89,12 +93,13 @@ android.app #phone(package="us.x.host") {
 package us.x.host
 
 import us.x.host.ui.theme.AppTheme
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
+import android.content.ContextWrapper
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -188,9 +193,19 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+inline fun <reified T> _snglHost(context: Context): T {
+    var c: Context? = context
+    while (c != null) {
+        if (c is T) return c
+        c = (c as? ContextWrapper)?.baseContext
+    }
+    throw IllegalStateException("android.host: no activity hosts this")
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+    val __host = LocalContext.current
     LaunchedEffect(Unit) {
         if (!(state.visible__inst0)) {
             state.visible__inst0 = true
@@ -214,7 +229,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
         Column {
             Text(text = "hi", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Button(onClick = {
-                state.tapped__inst0 = state.self__inst0.isFinishing()
+                state.tapped__inst0 = _snglHost<ComponentActivity>(__host).isFinishing()
             }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
                 Text(text = "finishing?", modifier = Modifier)
             }
@@ -226,4 +241,4 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT), navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT))
 }
 -- run/kotlin/android --
-pass sha256:a1de53f89cfff9eb2526feff6232ee97
+pass sha256:ca2b731de690cd9af2d7f25a102dffbf

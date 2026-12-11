@@ -1059,6 +1059,21 @@ content of a vbox in a component read its caller's flexShare
 of a node there stands under the same providers (`slotProviders`, read through
 each call's `#id` in turn).
 
+**The table has an entry for every component a node renders, listed by the
+package or not.** A builtin node its target overrides is composed through a
+copy of its declaration with the mark off (`composeOverriddenBuiltins`), which
+`pkg.Components` does not list, and the table was built for the listed
+components alone. So what a program wrote in `ui.app` stood under nothing its
+override wraps the slot in: android's is `activity { ui.window { content } }`,
+the activity providing itself as `android.host` around its slot, and every
+read of it in the app's content was the default -- which raises -- while the
+same content in an `android.app` the program wrote read the activity.
+`computeSlotEnvs` builds an entry for each component a walk of the bodies
+meets, the package's own body included, since that is where the root is
+(`testdata/android_host_read.txtar`,
+`cmd/sngl/testdata/android_host_read.txt`, one component under both roots
+held to one generated file).
+
 **A provided value goes into a spliced body after its props are bound.** A
 call site passing a rereadable value has it read in place of the hidden var
 (`providedContextVars`), and the value is the provider's expression. Put in

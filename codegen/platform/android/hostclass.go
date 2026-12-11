@@ -2,6 +2,7 @@ package android
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -394,4 +395,126 @@ func isNoHost(pkg *ir.Package, e ir.Expr) bool {
 	}
 	v, ok := id.Sym.In(pkg).(*ir.Var)
 	return ok && ir.IsHostValue(v) && v.Foreign.Scheme == "kotlin" && v.Foreign.Name == noHostNative
+}
+
+// hostCapture is the local a composable holds the Context it is composed
+// under in, where what it draws reads the activity (composedKC).
+const hostCapture = "__host"
+
+// ambientHostFunc finds the activity a Context is in.
+const ambientHostFunc = "_snglHost"
+
+// isActivitySelf reports whether v is the `this` of an activity class.
+func isActivitySelf(v *ir.Var) bool {
+	return v != nil && v.SelfOf != nil && v.SelfOf.Kind == "activity"
+}
+
+// readsActivity reports whether anything under roots reads the activity: the
+// self var of an activity class, which its provider hands what it hosts, or
+// the activity context's default (noHost), which a reader under no provider
+// is left with. Each by its declaration -- the var a #[kt.self] bound, the
+// host value the context's default names.
+func readsActivity(pkg *ir.Package, roots ...any) bool {
+	found := false
+	for _, r := range roots {
+		_ = ir.Walk(r, func(n ir.Node) error {
+			if id, ok := n.(*ir.Ident); ok {
+				if v, ok := id.Sym.In(pkg).(*ir.Var); ok && (isActivitySelf(v) || ir.IsHostValue(v) && v.Foreign.Scheme == "kotlin" && v.Foreign.Name == noHostNative) {
+					found = true
+					return ir.SkipAll
+				}
+			}
+			return nil
+		})
+	}
+	return found
+}
+
+// composedKC is kc for what a composable draws, where that reads the
+// activity: a view, a handler and an effect are written inside a composable,
+// which captures the Context it is composed under (writeHostCaptureKt), and
+// each read finds the activity in it where the read runs (ambientHostFunc).
+// So what the window shows reads the activity it is shown in -- the one
+// Android made, a Robolectric test's own, one of two alive -- whether a
+// provider handed it the class's self var or none did, and an @unmount reads
+// it while the composition is disposed, after the class's onDestroy has
+// cleared the state's self. A func the composable calls takes the value as
+// its context parameter, as it takes any provider's.
+func composedKC(kc *kotlin.KtIRContext, selves []*ir.Var) *kotlin.KtIRContext {
+	ambient := func(t string) string {
+		return fmt.Sprintf("%s<%s>(%s)", ambientHostFunc, kc.Name(t), hostCapture)
+	}
+	rewrites := maps.Clone(kc.IdentRewrites)
+	if rewrites == nil {
+		rewrites = map[string]string{}
+	}
+	for _, v := range selves {
+		if isActivitySelf(v) {
+			rewrites[v.Name] = ambient(kotlin.IRTypeToKt(kc.Ctx.Pkg, v.Type))
+		}
+	}
+	return kc.Rewriting(rewrites, map[string]string{noHostNative: ambient(ktComponentActivity)})
+}
+
+// unhostedKC is kc for what runs where the process starts -- a root effect,
+// a var's initializer -- which is before any activity is made and under
+// none, whichever provider it was written beneath: an activity's self var is
+// read as the activity context's default, which raises naming the context.
+func unhostedKC(kc *kotlin.KtIRContext, selves []*ir.Var) *kotlin.KtIRContext {
+	rewrites := maps.Clone(kc.IdentRewrites)
+	if rewrites == nil {
+		rewrites = map[string]string{}
+	}
+	for _, v := range selves {
+		if !isActivitySelf(v) {
+			continue
+		}
+		rewrites[v.Name] = noHostNative
+		if t := kotlin.IRTypeToKt(kc.Ctx.Pkg, v.Type); t != ktComponentActivity {
+			rewrites[v.Name] = "(" + noHostNative + " as " + kc.Name(t) + ")"
+		}
+	}
+	return kc.Rewriting(rewrites, nil)
+}
+
+// componentReadsActivity is readsActivity for a component composed on its
+// own: its body, its funcs and its vars' initializers, all written inside
+// its composable.
+func componentReadsActivity(pkg *ir.Package, cc *codegen.ComponentCtx) bool {
+	roots := []any{cc.Body}
+	for _, fn := range cc.Funcs {
+		roots = append(roots, fn)
+	}
+	for _, fn := range cc.Computeds {
+		roots = append(roots, fn)
+	}
+	for _, v := range cc.Vars {
+		if v.Init != nil {
+			roots = append(roots, v.Init)
+		}
+	}
+	return readsActivity(pkg, roots...)
+}
+
+// writeHostCaptureKt declares hostCapture at the top of a composable.
+func writeHostCaptureKt(b *strings.Builder, kc *kotlin.KtIRContext) {
+	fmt.Fprintf(b, "    val %s = %s.current\n", hostCapture, kc.Name(ktLocalContext))
+}
+
+// writeAmbientHostKt declares ambientHostFunc: the activity context is in,
+// itself or what it wraps -- a dialog's content is composed under a wrapper
+// of its activity -- as the type the reader's context has, raising as the
+// context's default does where none is.
+func writeAmbientHostKt(b *strings.Builder, kc *kotlin.KtIRContext) {
+	ctx := kc.Name("android.content.Context")
+	fmt.Fprintf(b, `inline fun <reified T> %s(context: %s): T {
+    var c: %s? = context
+    while (c != null) {
+        if (c is T) return c
+        c = (c as? %s)?.baseContext
+    }
+    throw IllegalStateException(%q)
+}
+
+`, ambientHostFunc, ctx, ctx, kc.Name("android.content.ContextWrapper"), noHostMessage)
 }

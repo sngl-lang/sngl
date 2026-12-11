@@ -787,12 +787,10 @@ declaration itself. Two things about the name that are easy to get wrong:
 - **The activity is a context its content reads, and a host method hands an
   override its value.** `sngl:platform/android` declares
   `component var host ComponentActivity = noHost`, and an activity provides
-  itself to what it hosts, `android.host(self) { surfaces }`. Nothing about
-  the read is new in
-  a view or a handler: `passContext` hands the provider's value, `self`, which
-  on android is the raising getter on `MainScreenState`, so a handler reads
-  the activity that is alive or raises. An override is the one func no sngl
-  caller reaches. It still takes the context as the hidden `__ctx_<name>`
+  itself to what it hosts, `android.host(self) { surfaces }`. `passContext`
+  hands a reader the provider's value, `self`, like any provider's; what a
+  read of it is on android turns on where the read runs (the next rule). An
+  override is the one func no sngl caller reaches. It still takes the context as the hidden `__ctx_<name>`
   parameter, which the method wiring had made a parameter of the host
   method (`onUserLeaveHint(p0: ComponentActivity)`, which overrides
   nothing). So `addHiddenParams` says which context a parameter carries
@@ -808,15 +806,57 @@ declaration itself. Two things about the name that are easy to get wrong:
   builds and raises at run time naming `android.host`. Both fields are checked
   declarations shared by every clone and build (`fieldShare`) and compared
   through `ir.Of`: a `[]Ref` there was repointed in place by the build,
-  writing the checked package. Carrying the value in process state, as
-  `self` already is, was preferred to capturing it at the composition site,
-  because the provider's value already is that state and `passContext`
-  needed no change. The default is a `#[kt.native]` const,
+  writing the checked package. The default is a `#[kt.native]` const,
   `SnglProcess.noHost`, a getter that throws, not a call: a call is not
   rereadable, so a component reached under no provider held it in a state
   var initialized at start-up and raised as the process started rather than
   where it was read (`testdata/android_host_activity.txtar`,
   `cmd/sngl/testdata/android_host_context.txt`).
+- **A read of the activity is of the one the reader runs in: the ambient
+  activity where it is composed, `this` in an override, none where the
+  process starts.** The provider's value is the class's self var, which the
+  state holds as one field for the process, and a view, a handler and an
+  effect first read it there (`state.self__inst0`). That is not the activity
+  a composition is shown in. Compose disposes a composition when its window
+  detaches, after `onDestroy` has cleared the field, so every `@unmount`
+  reading `android.host` raised as its activity was destroyed or rotated; a
+  Robolectric test composes the window in an activity of its own and makes
+  no class, so no read worked there; and of two instances the field held the
+  later. So what a composable draws is written through a context of its own
+  (`composedKC`, `hostclass.go`): the composable captures the Context it is
+  composed under, `val __host = LocalContext.current`, and a read is
+  `_snglHost<ComponentActivity>(__host)`, which finds the activity in it
+  where the read runs -- the Context itself or what it wraps, a dialog's
+  content being composed under a wrapper -- and raises
+  `android.host: no activity hosts this` where none is. The capture is the
+  Context and not the activity, so a composable drawn in no activity raises
+  where it reads and not where it is composed. `LocalActivity` would say the
+  same in one name, but one of the two pinned toolchains is activity-compose
+  1.9.3, which has none. What is read that way is found by declaration: an
+  activity's `#[kt.self]` var (`isActivitySelf`), and the context's default
+  `noHost` (`KtIRContext.HostValues`), which is what a reader is left with
+  where nothing provides the context -- a test of components, which reaches
+  no activity component, has its unprovided reads folded to the default
+  (`passUnprovidedContext`) before any platform sees them. A func a
+  composable calls takes the value as its `__ctx_host` parameter, as it takes
+  any provider's, and a component built at run time as its prop, read where
+  its call is composed. The capture, the helper and their imports are written
+  only where a composable reads the activity (`readsActivity`), so a program
+  reading none is written as it was, byte for byte. Outside a composition
+  nothing changed: an override is handed `this`; the class component's own
+  funcs read the state's self, which the class set before calling them; and
+  what runs where the process starts -- a root effect, in an `android.app`'s
+  slot or beside it, and a var's initializer -- is before any activity and
+  reads the default, which raises naming `android.host` (`unhostedKC`), not
+  the self var, whose raise names the library's own component. Two reads are
+  not the ambient activity and are worth knowing: a func whose read of an
+  unprovided context was folded holds `SnglProcess.noHost` in its body, so
+  under a test a handler *calling a func* that reads `android.host` raises
+  where the handler's own read does not; and a test's read of a node's prop
+  is the prop's expression evaluated in the test, outside the composition
+  (`testdata/android_host_read.txtar`,
+  `cmd/sngl/testdata/android_host_read.txt`, whose `sngl test` is the
+  Robolectric half, and `android_host_context.txt` for the root effects).
 - **What a reached declaration says a build needs is noted before anything
   inlines.** A walk at emit time finds a fact only on a native: the lowering
   inlines a component into its caller and the optimizer folds a pure func's

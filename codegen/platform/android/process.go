@@ -33,7 +33,7 @@ func writeProcessKt(b *strings.Builder, kc *kotlin.KtIRContext, cfg Config, moun
 		fmt.Fprintf(b, "    fun appContext(): %s = context\n\n", ctxType)
 	}
 	if noHost || readsNative(kc.Ctx.Pkg, noHostNative) {
-		fmt.Fprintf(b, "    val noHost: %s get() = throw IllegalStateException(\"android.host: no activity hosts this\")\n\n", kc.Name("androidx.activity.ComponentActivity"))
+		fmt.Fprintf(b, "    val noHost: %s get() = throw IllegalStateException(%q)\n\n", kc.Name(ktComponentActivity), noHostMessage)
 	}
 	fmt.Fprintf(b, "    fun start(context: %s) {\n", ctxType)
 	b.WriteString("        if (::state.isInitialized) return\n")
@@ -85,6 +85,14 @@ const appContextNative = "SnglProcess.appContext"
 // noHostNative is what sngl:platform/android's noHost names: the default of
 // its `host` context, read where no activity provides one, which raises.
 const noHostNative = "SnglProcess.noHost"
+
+// noHostMessage is what a read of the activity raises with where no activity
+// hosts the reader: the context as a program writes it, `android.host`.
+const noHostMessage = "android.host: no activity hosts this"
+
+// ktComponentActivity is the type of sngl:platform/android's `host` context,
+// which SnglProcess.noHost is declared as.
+const ktComponentActivity = "androidx.activity.ComponentActivity"
 
 // readsNative reports whether pkg reads the Kotlin host value named name.
 func readsNative(pkg *ir.Package, name string) bool {

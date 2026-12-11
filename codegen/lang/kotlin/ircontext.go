@@ -129,6 +129,11 @@ type KtIRContext struct {
 	// a bare return in a Kotlin lambda would return from the function the
 	// lambda is written in, which Kotlin refuses for one not inlined.
 	returnTo string
+	// HostValues writes a host value -- a const or var that is a Kotlin name,
+	// by that name -- as it says instead, as IdentRewrites does a declared
+	// name. Android's composables read sngl:platform/android's noHost as the
+	// activity they are composed in.
+	HostValues map[string]string
 	// Package is the package of the file kc writes, which an import written
 	// with a leading dot is in: android's generated theme is
 	// `.ui.theme.AppTheme`, in whatever package the app is.
@@ -146,6 +151,18 @@ func NewIRContext(ctx *codegen.ExprCtx) *KtIRContext {
 // written through one, since its members reach each other through `this`.
 func (kc *KtIRContext) Unrewritten() *KtIRContext {
 	return &KtIRContext{Ctx: kc.Ctx, imports: kc.imports, Package: kc.Package}
+}
+
+// Rewriting is kc writing the names rewrites gives as it says, in place of
+// kc's own, and each host value hostValues names as it says: the same file,
+// scope and imports. Android writes what is composed through one, where an
+// activity's self var is the activity the composition is shown in rather
+// than the state's.
+func (kc *KtIRContext) Rewriting(rewrites, hostValues map[string]string) *KtIRContext {
+	nc := *kc
+	nc.IdentRewrites = rewrites
+	nc.HostValues = hostValues
+	return &nc
 }
 
 // RequireImport records that the emitted Kotlin file needs the given import.
@@ -1937,6 +1954,7 @@ func (kc *KtIRContext) WithLocal(name string) *KtIRContext {
 		EventVar:      kc.EventVar,
 		IdentRewrites: kc.IdentRewrites,
 		StateVars:     kc.StateVars,
+		HostValues:    kc.HostValues,
 		receiver:      kc.receiver,
 		imports:       kc.imports,
 		returnTo:      kc.returnTo,
@@ -1958,6 +1976,7 @@ func (kc *KtIRContext) ForComponent(comp *ir.Component) *KtIRContext {
 		EventVar:      kc.EventVar,
 		IdentRewrites: kc.IdentRewrites,
 		StateVars:     kc.StateVars,
+		HostValues:    kc.HostValues,
 		receiver:      kc.receiver,
 		imports:       kc.imports,
 	}
@@ -2396,6 +2415,9 @@ func (kc *KtIRContext) hostValueIdent(n *ir.Ident) (string, bool) {
 	v, ok := n.Sym.In(kc.Ctx.Pkg).(*ir.Var)
 	if !ok || !ir.IsHostValue(v) {
 		return "", false
+	}
+	if as, ok := kc.HostValues[v.Foreign.Name]; ok {
+		return as, true
 	}
 	return kc.NativeName(v.Foreign.Path, v.Foreign.Name), true
 }

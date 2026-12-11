@@ -202,3 +202,40 @@ func TestDynScopeKey(t *testing.T) {
 		t.Errorf("Bound() = %v, want mode then other", got)
 	}
 }
+
+// A node may render a component the package does not list: a builtin its
+// target overrides is composed through a copy of its declaration. What such
+// a component wraps its slot in still stands over the content written into
+// it, wherever the node is -- the package's own body, where a root is. The
+// table was built for the listed components alone, so android's `ui.app`
+// content read `android.host`'s default under the activity providing it.
+func TestSlotTableCoversAnUnlistedComponent(t *testing.T) {
+	ctx := &Context{Name: "tone", Default: &Literal{Type: TypString, Value: "plain"}}
+	wrap := &Component{Name: "wrap"}
+	wrap.Stmts = []Stmt{&ContextProvider{
+		Ref:      RefTo(ctx),
+		Value:    &Literal{Type: TypString, Value: "loud"},
+		Children: []Stmt{&SlotInst{Rest: true}},
+	}}
+	read := &ContextRead{Ref: RefTo(ctx)}
+	leaf := &NodeInst{Name: "leaf", Props: []Arg{{Name: "value", Value: read}}}
+	root := &NodeInst{Name: "wrap", Component: RefTo(wrap), Children: []Stmt{leaf}}
+	// wrap is rendered and not listed.
+	pkg := &Package{Contexts: []*Context{ctx}, Body: []Stmt{root}}
+
+	bound := false
+	err := WalkScoped(pkg.Body, RootDynScope(pkg), func(n Node, s DynScope) error {
+		if n == Node(read) {
+			v, _, ok := s.Lookup(ctx)
+			lit, _ := v.(*Literal)
+			bound = ok && lit != nil && lit.Value == "loud"
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bound {
+		t.Error("content written into an unlisted component's slot is not under the provider the component wraps its slot in")
+	}
+}

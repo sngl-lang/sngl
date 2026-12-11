@@ -1,0 +1,164 @@
+# One component reads android.host every way a component can -- its view, a
+# click handler, an effect's @mount and @unmount, a #[kt.override] func -- and
+# is built under each way an app gets its activity: `ui.app`, whose override
+# writes sngl:platform/android's activity around its window, and an
+# `android.app` the program writes, which the checker holds in the same
+# activity. The provider is the activity's `host(self)` around its slot either
+# way, so the two are one MainScreen.kt, byte for byte.
+#
+# `ui.app` is a builtin its platform overrides, composed through a copy of its
+# declaration the package does not list (composeOverriddenBuiltins). The slot
+# table was built for the listed components only, so what `ui.app` held stood
+# under no provider and read the context's default, which raises: every read
+# below was `SnglProcess.noHost`, and the view's threw as it was first drawn.
+
+exec sh -c 'mkdir generic bare && cat probe.sngl generic.root >generic/app.sngl && cat probe.sngl bare.root >bare/app.sngl'
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=g generic/app.sngl
+sngl generate --target phone --opt=main=true --opt=gradle=false --out=b bare/app.sngl
+cmp g/MainScreen.kt b/MainScreen.kt
+
+# What is composed reads the activity it is composed in, captured where the
+# composable runs and found where the read does: in the view, in the handler,
+# and in the effect's @mount and its @unmount, which runs as the composition
+# is disposed, after the class's onDestroy cleared the state's self.
+grep -count=1 '    val __host = LocalContext.current' g/MainScreen.kt
+grep 'Text\(text = \("finishing " \+ _snglHost<ComponentActivity>\(__host\).isFinishing\(\).toString\(\)\)' g/MainScreen.kt
+grep 'Button\(onClick = \{\n +state.tapped__inst0 = _snglHost<ComponentActivity>\(__host\).isFinishing\(\)' g/MainScreen.kt
+grep 'DisposableEffect\(Unit\) \{\n +state.seen__inst0 = _snglHost<ComponentActivity>\(__host\).isFinishing\(\)\n +onDispose \{\n +state.gone__inst0 = _snglHost<ComponentActivity>\(__host\).isFinishing\(\)' g/MainScreen.kt
+grep 'throw IllegalStateException\("android.host: no activity hosts this"\)' g/MainScreen.kt
+# The override is the class's method, handed its `this`.
+grep 'override fun onUserLeaveHint\(\) \{\n.*\n.*\n +state.leaving__inst0\(this\)' g/MainScreen.kt
+# No read is the default, and none is of the state's self.
+! grep 'SnglProcess.noHost' g/MainScreen.kt
+! grep 'state\.self__inst0' g/MainScreen.kt
+
+# Both compile.
+sngl build --platform=android --language=kotlin generic/app.sngl
+[toolchain] exists app
+sngl build --target phone -o phone bare/app.sngl
+[toolchain] exists phone
+
+# A test composes the window in an activity of its own, a plain
+# ComponentActivity, and makes no class of the program's: nothing provides
+# the context there. What is composed reads that activity all the same, by
+# the same capture -- the view as it is drawn, the effect as it mounts, the
+# handler when the button is pressed.
+sngl test --platform=android --language=kotlin tested.sngl
+stdout 'ok   2 tests, 0 failures'
+
+# A program reading no activity is written with none of this.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=p plain.sngl
+! grep '__host' p/MainScreen.kt
+! grep '_snglHost' p/MainScreen.kt
+! grep 'ContextWrapper' p/MainScreen.kt
+
+-- probe.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("isFinishing", "", method)]
+func finishing(a android.ComponentActivity) bool
+
+component probe ui.node {
+    var tapped = false
+    var left = false
+    var seen = false
+    var gone = false
+
+    #[kt.override("onUserLeaveHint")]
+    func leaving() {
+        left = finishing(android.host)
+    }
+
+    effect(
+        @mount {
+            seen = finishing(android.host)
+        },
+        @unmount {
+            gone = finishing(android.host)
+        },
+    )
+
+    ui.text(value="finishing {finishing(android.host)}")
+    ui.button(text="finishing?", @click {
+        tapped = finishing(android.host)
+    })
+}
+-- generic.root --
+
+ui.app(id="us.x.read", title="x") {
+    probe()
+}
+-- bare.root --
+
+android.app #phone(package="us.x.read") {
+    ui.window(title="x") {
+        probe()
+    }
+}
+-- tested.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import test "sngl:test"
+import ui "sngl:ui"
+
+#[kt.native("isFinishing", "", method)]
+func finishing(a android.ComponentActivity) bool
+
+component app ui.surface {
+    var tapped = "unset"
+    var seen = "unset"
+
+    ui.window #main(title="Host") {
+        ui.vbox {
+            effect(@mount {
+                seen = "mounted {finishing(android.host)}"
+            })
+            ui.text #shown(value="finishing {finishing(android.host)}")
+            ui.button #ask(text="finishing?", @click {
+                tapped = "tapped {finishing(android.host)}"
+            })
+        }
+    }
+}
+
+func testViewAndEffectReadTheTestsActivity(t test.Test, c app) {
+    t.assert(c.seen == "mounted false")
+}
+
+func testHandlerReadsTheTestsActivity(t test.Test, c app) {
+    c.ask.click()
+    t.assert(c.tapped == "tapped false")
+}
+-- plain.sngl --
+import ui "sngl:ui"
+
+ui.app {
+    ui.text(value="hi")
+}
+-- testrun/android/kotlin/tested.sngl/app/1 --
+sha256:f21eab738548862783bcd232f2eb7e33
+{
+  "results": [
+    {
+      "Desc": "HandlerReadsTheTestsActivity",
+      "Passed": true
+    },
+    {
+      "Desc": "ViewAndEffectReadTheTestsActivity",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/build/android/kotlin/generic/app.sngl/1 --
+sha256:ff74466aad3c9e8f41272da488303c79
+{
+  "stdout": "app"
+}
+-- testrun/build/android/kotlin/phone/bare/app.sngl/1 --
+sha256:ff74466aad3c9e8f41272da488303c79
+{
+  "stdout": "phone"
+}

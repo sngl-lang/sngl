@@ -283,6 +283,14 @@ func (s DynScope) slotEnv(callee *Component, slot string) []slotBinding {
 // callee's table, each value rewritten into the outer component's terms -- a
 // prop it reads becomes the argument the call passes -- and a component nesting
 // its slot in itself reads its own table as it stands, empty.
+//
+// Every component a node renders has an entry, listed by the package or not:
+// a builtin its target overrides is composed through a copy of its
+// declaration the package does not list (lower's composeOverriddenBuiltins),
+// and a table of the listed alone left what a program wrote in `ui.app` under
+// none of the providers the override wraps its slot in. So the walk of each
+// body builds the entry of whatever it meets, and the package's own body is
+// walked too, which is where a root is rendered.
 func computeSlotEnvs(pkg *Package) slotTable {
 	out := slotTable{}
 	if pkg == nil || len(pkg.Contexts) == 0 {
@@ -291,14 +299,10 @@ func computeSlotEnvs(pkg *Package) slotTable {
 	// No table yet, and the package, so the walk reads what it meets as the
 	// build holds it.
 	base := DynScope{prog: &dynProgram{pkg: pkg}}
-	known := map[*Component]bool{}
-	for _, comp := range pkg.Components {
-		known[comp] = true
-	}
 	begun := map[*Component]bool{}
 	var envOf func(*Component) map[string][]slotBinding
 	envOf = func(comp *Component) map[string][]slotBinding {
-		if !known[comp] || begun[comp] {
+		if begun[comp] {
 			return out[comp]
 		}
 		begun[comp] = true
@@ -312,6 +316,7 @@ func computeSlotEnvs(pkg *Package) slotTable {
 	for _, comp := range pkg.Components {
 		envOf(comp)
 	}
+	collectSlotEnv(pkg.Body, base, map[string][]slotBinding{}, envOf)
 	return out
 }
 

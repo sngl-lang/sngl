@@ -692,6 +692,39 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		testRewrites = maps.Clone(rewrites)
 	}
 
+	// What is composed reads the activity as the one it is shown in, and
+	// what runs where the process starts as none at all (composedKC,
+	// unhostedKC). Each is a context of its own only where the program reads
+	// the activity there, so a program reading none is written as it was.
+	rootEffects := rootEffectNodes(ctx, view)
+	var composed []any
+	for _, s := range view {
+		if n, ok := s.(*ir.NodeInst); !ok || !slices.Contains(rootEffects, n) {
+			composed = append(composed, s)
+		}
+	}
+	screenKC := kc
+	hostCaptured := readsActivity(ctx.Pkg, composed...)
+	if hostCaptured {
+		screenKC = composedKC(kc, info.selves)
+	}
+	ambientHost := hostCaptured
+	for _, comp := range ctx.NonRootComponents() {
+		ambientHost = ambientHost || componentReadsActivity(ctx.Pkg, comp)
+	}
+	var unhosted []any
+	for _, bind := range info.binds {
+		if bind.initEx != nil {
+			unhosted = append(unhosted, bind.initEx)
+		}
+	}
+	if !testMode {
+		for _, n := range rootEffects {
+			unhosted = append(unhosted, n)
+		}
+	}
+	startsUnhosted := slices.ContainsFunc(info.selves, isActivitySelf) && readsActivity(ctx.Pkg, unhosted...)
+
 	// Pass 1: what the program declares, ahead of every import, so a Compose
 	// name the file imports is aliased around it rather than capturing it.
 	reserveDeclared(kc, ctx.Pkg)
@@ -899,10 +932,15 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		// __ctx_locale` rather than `state.__ctx_locale`, requiring its
 		// imports of the file all the same.
 		classKC := kc.Unrewritten()
+		// An initializer runs where the state is made, before any activity.
+		initKC := classKC
+		if startsUnhosted {
+			initKC = unhostedKC(classKC, info.selves)
+		}
 		for _, bind := range info.binds {
 			initVal := bind.init
 			if bind.initEx != nil {
-				initVal = classKC.EvalExpr(bind.initEx)
+				initVal = initKC.EvalExpr(bind.initEx)
 			}
 			switch {
 			case bind.isList && testMode:
@@ -944,9 +982,11 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// The effects above the window bracket the application, which is the
 	// process: they mount when it starts rather than with an activity's
 	// composition, and a test, which starts no process, mounts none.
-	rootEffects := rootEffectNodes(ctx, view)
 	var mounts strings.Builder
 	rc := &irComposeContext{kc: kc, ctx: ctx, buf: &mounts, indent: 2}
+	if startsUnhosted {
+		rc.kc = unhostedKC(kc, info.selves)
+	}
 	// A test starts no process of its own, and a device runner's activity
 	// that starts this one makes the state and mounts nothing.
 	if !testMode {
@@ -954,7 +994,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			rc.renderRootEffect(n)
 		}
 	}
-	writeProcessKt(&body, kc, cfg, mounts.String(), readsNoHost(kc.Ctx.Pkg, classes))
+	writeProcessKt(&body, kc, cfg, mounts.String(), startsUnhosted || readsNoHost(kc.Ctx.Pkg, classes))
 	hostActivity := ""
 	if len(classes) > 0 {
 		if err := writeHostClassesKt(&body, kc, classes); err != nil {
@@ -966,6 +1006,10 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	} else if cfg.Main && cfg.deviceAgent {
 		writeAgentLauncherKt(&body, kc, cfg.Package)
 		hostActivity = agentLauncher
+	}
+
+	if ambientHost {
+		writeAmbientHostKt(&body, kc)
 	}
 
 	// Main composable
@@ -982,6 +1026,9 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 
 	if info.NeedsToast {
 		fmt.Fprintf(&body, "    val context = %s.current\n", kc.Name(ktLocalContext))
+	}
+	if hostCaptured {
+		writeHostCaptureKt(&body, kc)
 	}
 
 	// The stacks come before the computeds and funcs that go to a page or read
@@ -1009,7 +1056,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		nav:     nav,
 		present: present,
 		reads:   reads,
-		kc:      kc,
+		kc:      screenKC,
 		ctx:     ctx,
 		buf:     &body,
 		indent:  1,
@@ -1133,7 +1180,14 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 	}
 	fmt.Fprintf(b, "fun %s(%s) {\n", exportName(cc.Component.Name), strings.Join(params, ", "))
 
-	compKC := kc.ForComponent(cc.Component)
+	// Its signature is written outside it, and what it holds inside, where
+	// a read of the activity is of the one it is composed in (composedKC).
+	compKC := kc
+	if componentReadsActivity(ctx.Pkg, cc) {
+		compKC = composedKC(kc, nil)
+		writeHostCaptureKt(b, kc)
+	}
+	compKC = compKC.ForComponent(cc.Component)
 	for _, p := range cc.Props {
 		compKC = compKC.WithLocal(p.Name)
 	}
