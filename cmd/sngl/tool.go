@@ -17,6 +17,10 @@ import (
 var toolCmd = &cobra.Command{
 	Use:   "tool",
 	Short: "Run a generator over a SNGL package",
+	// Runnable only so that a word that is no tool is an error, not a help
+	// page that exits 0.
+	Args: cobra.NoArgs,
+	RunE: func(cmd *cobra.Command, _ []string) error { return cmd.Help() },
 }
 
 var cgogenCmd = &cobra.Command{

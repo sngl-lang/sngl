@@ -59,13 +59,13 @@ func TestSelectLibraries(t *testing.T) {
 func TestSelectLibrariesDeclines(t *testing.T) {
 	base := []androidtc.Lib{{Group: "g", Module: "tc", Version: "1.4.0", SHA256: sumB}}
 	for want, libs := range map[string][]ir.AndroidLibrary{
-		`android.library(coord="g:x:1.0") has no sha256; run sngl tool android-libs`:      {declared("g:x:1.0", "")},
-		`android.library(coord="g:x"): a coordinate is group:artifact:version`:            {declared("g:x", sumA)},
-		`android.library(coord="g:x:1.0"): "abc" is not a SHA-256`:                        {declared("g:x:1.0", "abc")},
-		`android.library(coord="g:x:1.0") is written with two different sha256`:           {declared("g:x:1.0", sumA), declared("g:x:1.0", sumB)},
-		`g:x is declared at 1.0 and at 2.1: a different major version`:                    {declared("g:x:1.0", sumA), declared("g:x:2.1", sumA)},
-		`g:tc is 1.4.0 in the toolchain and declared at 2.0.0: a different major version`: {declared("g:tc:2.0.0", sumA)},
-		`android.library(coord="../e:x:1.0"): "../e" is not a group`:                      {declared("../e:x:1.0", sumA)},
+		`android.library(coord="g:x:1.0") has no sha256: import the library with maven:, which writes it, or write it beside the coordinate`: {declared("g:x:1.0", "")},
+		`android.library(coord="g:x"): a coordinate is group:artifact:version`:                                                               {declared("g:x", sumA)},
+		`android.library(coord="g:x:1.0"): "abc" is not a SHA-256`:                                                                           {declared("g:x:1.0", "abc")},
+		`android.library(coord="g:x:1.0") is written with two different sha256`:                                                              {declared("g:x:1.0", sumA), declared("g:x:1.0", sumB)},
+		`g:x is declared at 1.0 and at 2.1: a different major version`:                                                                       {declared("g:x:1.0", sumA), declared("g:x:2.1", sumA)},
+		`g:tc is 1.4.0 in the toolchain and declared at 2.0.0: a different major version`:                                                    {declared("g:tc:2.0.0", sumA)},
+		`android.library(coord="../e:x:1.0"): "../e" is not a group`:                                                                         {declared("../e:x:1.0", sumA)},
 	} {
 		_, err := selectLibraries(base, libs)
 		if err == nil || !strings.Contains(err.Error(), want) {

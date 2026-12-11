@@ -60,8 +60,9 @@ func libraryFrom(coord string, sha256 string, jvm string = "") ir.Macro
 //
 // It is reached where the component around it is rendered and shows nothing,
 // so a program that never renders the component is built without the
-// library. Each library is written, the ones a library needs with it:
-// `sngl tool android-libs` adds the ones missing and the hashes left out. Of
+// library. Each library is written, the ones a library needs with it: a `maven:` import
+// of the library writes the whole closure and its hashes as one component,
+// and a node written by hand stays the primitive it is made of. Of
 // the versions of one library a program reaches, the highest is built with,
 // under the hash written beside it, so a program raises a version a
 // component brought by writing the higher one. Nothing is resolved when the

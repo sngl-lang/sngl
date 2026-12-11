@@ -2,7 +2,7 @@
 # program declares, each under the SHA-256 written beside it. Of two versions
 # of one library the higher is built with, so a program raises what a
 # component brought by writing the higher one, and the lower one's hash is
-# never asked for. One with no hash is declined, naming the tool that writes
+# never asked for. One with no hash is declined, naming the import that writes
 # it; a program declaring none writes no list.
 
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=out app.sngl
@@ -13,7 +13,7 @@ grep '"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 ! grep '"url"' out/sngl-libs.json
 
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=bare bare.sngl
-stderr 'android.library\(coord="g:a:1.0"\) has no sha256; run sngl tool android-libs'
+stderr 'android.library\(coord="g:a:1.0"\) has no sha256: import the library with maven:, which writes it, or write it beside the coordinate'
 
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=major major.sngl
 stderr 'g:a is declared at 1.0 and at 2.0: a different major version'
@@ -21,9 +21,9 @@ stderr 'g:a is declared at 1.0 and at 2.0: a different major version'
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=plain plain.sngl
 ! exists plain/sngl-libs.json
 
-# With none declared there is nothing for the tool to complete.
-sngl tool android-libs plain.sngl
-stdout 'the android libraries the program declares are complete'
+# The tool that wrote the hashes is gone: a maven: import writes them.
+! sngl tool android-libs plain.sngl
+stderr 'unknown command'
 
 -- app.sngl --
 import android "sngl:platform/android"

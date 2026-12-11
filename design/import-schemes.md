@@ -217,6 +217,11 @@ it again (`cmd/sngl/testdata/maven_import_store.txt`). An import whose
 package is stored costs a check its parse and its check; the intrinsic does
 not run.
 
+**A host-call error from a handler in the `sngl:` tree is reported without the
+handler's position**: the import, which the caller names, is where the failure
+is, not a line of the library's source (`Runner.Generate` in
+`internal/plugin/plugin.go`).
+
 **`?jvm=true` puts `jvm=true` on the import's own node**, and is the only
 parameter; another, a coordinate that is not three parts, and a `#` that is
 no SHA-256 are errors read before anything is asked of the network

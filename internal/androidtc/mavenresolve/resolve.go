@@ -8,8 +8,7 @@
 // out: the kotlinc distribution carries it.
 //
 // It talks to the repositories in Repos, so it is run where a result is kept:
-// by hand, by resolvelibs when a combo changes and by `sngl tool
-// android-libs` when a program's libraries do, and by a `maven:` import whose
+// by hand, by resolvelibs when a combo changes and by a `maven:` import whose
 // package the store does not hold (codegen/platform/android/mavenimport.go),
 // which stores what it resolved. A build never runs it, and a test that would
 // is answered from a record.

@@ -70,20 +70,6 @@ func checkLibraries(pkg *ir.Package) error {
 	return nil
 }
 
-// ProjectLibraries are the android.library nodes a build of pkg, the lowered
-// package of a target whose options are opts, reaches, and the combo it
-// builds with: what `sngl tool android-libs` completes.
-func ProjectLibraries(pkg *ir.Package, opts *ir.StructLit) ([]ir.AndroidLibrary, androidtc.Combo, error) {
-	var cfg Config
-	if err := codegen.ApplyOptions(&cfg, opts); err != nil {
-		return nil, androidtc.Combo{}, fmt.Errorf("android: %w", err)
-	}
-	if err := checkLibraries(pkg); err != nil {
-		return nil, androidtc.Combo{}, err
-	}
-	return pkg.Reached.Libraries, cfg.withDefaults().combo(), nil
-}
-
 // libPart is a group, a module or a version: what a coordinate is written
 // in, none of which is a path -- they are where the file is fetched from and
 // kept.
@@ -96,7 +82,7 @@ var libSHA256 = regexp.MustCompile(`^[0-9a-f]{64}$`)
 // hash written beside that version, where base has none as high. Resolving
 // is choosing among what is written -- nothing is asked of a repository --
 // so the one chosen has a hash, and one that does not is declined naming the
-// tool that writes it. A version moves only within its major, between two
+// import that writes it. A version moves only within its major, between two
 // declared and against base, as mavenresolve.Overlay holds a resolve to.
 func selectLibraries(base []androidtc.Lib, declared []ir.AndroidLibrary) ([]androidtc.Lib, error) {
 	type key struct{ group, module string }
@@ -156,7 +142,7 @@ func selectLibraries(base []androidtc.Lib, declared []ir.AndroidLibrary) ([]andr
 			}
 		}
 		if lib.SHA256 == "" {
-			return nil, fmt.Errorf("android.library(coord=%q) has no sha256; run sngl tool android-libs", lib.Group+":"+lib.Module+":"+lib.Version)
+			return nil, fmt.Errorf("android.library(coord=%q) has no sha256: import the library with maven:, which writes it, or write it beside the coordinate", lib.Group+":"+lib.Module+":"+lib.Version)
 		}
 		out = append(out, lib)
 	}

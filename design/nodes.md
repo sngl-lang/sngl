@@ -916,13 +916,14 @@ declaration itself. Two things about the name that are easy to get wrong:
   takes the highest version of each module among the nodes reached and the
   toolchain's table, under the hash written beside that version; a version
   moves only within its major, and the one chosen has a hash or the build is
-  declined naming the tool. Which libraries a library needs is not known to
-  a build, so each is written: `sngl tool android-libs` resolves the ones
-  declared as Gradle would (`mavenresolve.ResolveProject`) and edits the
-  source -- the hash a node left out into the node, a library nothing
-  declares after the node whose closure holds it, and `sha256="none"` on a
-  coordinate that publishes no file of its own, a multiplatform root
-  (`planLibraryEdits`, `TestEditLibraries`). A Gradle project names each
+  declined naming the import that writes it. Which libraries a library needs
+  is not known to a build, so each is written, and a `maven:` import writes
+  them: it resolves the closure as Gradle would
+  (`mavenresolve.ResolveProject`) and generates one `const component` of the
+  `android.library` nodes, with `sha256="none"` on a coordinate that
+  publishes no file of its own, a multiplatform root. A node written by hand
+  stays the primitive that component is made of, and one beside the
+  coordinate with its hash is all a build needs. A Gradle project names each
   coordinate as an `implementation` line and asks for no hash. A gradle-free
   generate writes what was selected into the output as `sngl-libs.json`,
   because `Build` is handed the output and not the program;

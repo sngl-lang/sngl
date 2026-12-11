@@ -86,7 +86,7 @@ type LibraryProps struct{ Coord, SHA256, JVM string }
 const NoLibraryFile = "none"
 
 // AndroidLibrary is one android.library node: the coordinate and the hash it
-// was written with, and where, for the tool that writes a hash left out.
+// was written with, and where.
 type AndroidLibrary struct {
 	// Coord is group:artifact:version, as written: a build declines one
 	// that is not.
