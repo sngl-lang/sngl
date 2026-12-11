@@ -7,6 +7,19 @@ sngl build --platform=android --language=kotlin app.sngl
 [toolchain] exists app
 [toolchain] stderr 'sngl: building with the JVM tools, asked for by androidx.browser:browser:1.8.0'
 
+# The target's own jvm option decides where it is set. False keeps the native
+# tools though the library asks, which is the app's author overriding it,
+sngl build --platform=android --language=kotlin --opt jvm=false -o overridden app.sngl
+[toolchain] exists overridden
+[toolchain] ! stderr 'building with the JVM tools'
+
+# and true asks for a program none of whose libraries does, the build saying
+# it was the target that asked.
+sngl build --target phone own.sngl
+[toolchain] exists phone
+[toolchain] stderr 'sngl: building with the JVM tools, asked for by the target''s jvm option'
+[toolchain] ! stderr 'androidx'
+
 -- app.sngl --
 import android "sngl:platform/android"
 import kt "sngl:language/kotlin"
@@ -19,6 +32,19 @@ func toolbarColor() int
 ui.app {
     android.library(coord="androidx.browser:browser:1.8.0", sha256="2d6167b33bf6a064c37501501543702349e850ac62c732d1efa4e71063675456", jvm=true)
     ui.text(value="{toolbarColor()}")
+}
+-- own.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+component screen ui.surface {
+    ui.window(title="x") {
+        ui.text(value="x")
+    }
+}
+
+android.app #phone(package="us.x.own", jvm=true) {
+    screen()
 }
 -- native/tabs.kt --
 package us.x.tabs
@@ -33,4 +59,14 @@ object Tabs {
 sha256:054b2636ee8b21fd9cad993ecc257ec3
 {
   "stdout": "app"
+}
+-- testrun/build/android/kotlin/app.sngl/2 --
+sha256:b6807bd449c668a6359c8ed37e3b18e7
+{
+  "stdout": "app"
+}
+-- testrun/build/android/kotlin/phone/own.sngl/1 --
+sha256:633dc8a6e820a2d0fe660cc4e4edafb2
+{
+  "stdout": "phone"
 }

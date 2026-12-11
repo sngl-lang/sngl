@@ -329,7 +329,32 @@ target with no way to say a field is meant for one.
   host with no build, or `SNGL_ANDROID_TOOLS=jvm`, uses the JVM tools, and
   only then is a JDK looked for. So does one build that reaches a library
   declared `jvm=true` (`toolchain.jvmTools`; the `android.library` note in
-  `design/nodes.md`). The libraries it builds against are
+  `design/nodes.md`).
+
+  **The target's `jvm` option decides which tools where it is set**, as
+  `gradle` decides whether Gradle runs (`Config.jvmTools`, the one place the
+  choice is made). It is on `android.app` and on the platform's options, so
+  `--opt jvm=true` says it too. Unset, the build chooses as above: native
+  unless the environment or a reached library asks. `true` is the JVM tools
+  for this build, as if a library had asked. `false` is the native tools
+  though a library asks, which is the app's author overriding the
+  component's, and though `SNGL_ANDROID_TOOLS=jvm` is set: a set `gradle` is
+  not weighed against what `UseGradle` would have chosen, and the
+  environment is one of the things the unset option chooses by, so whoever
+  wants the JVM tools over a `jvm=false` written in the source says
+  `--opt jvm=true`. What `false` cannot do is make a native build exist: a
+  combo or host with none still takes the JVM tools (`fetchNative`). `Build`
+  reads the option from the options it is handed, as it reads `gradle` and
+  `minSdk`, so `sngl-tools.json` stays the libraries' alone; a build handed
+  only the output (`directApk` in `internal/toolchain`) therefore chooses as an unset
+  option does. The one line a build says names who asked -- "the target's
+  jvm option" or the library -- and is not said where the environment
+  already had. A Gradle build ignores the option as it ignores the
+  library's. The two outcomes are different APKs to the cache, `apkDigest`
+  hashing the tools' paths (`TestTargetChoosesTheTools`,
+  `android_library_jvm.txt`, `build_android_library_jvm.txt`).
+
+  The libraries a gradle-free build builds against are
   `androidtc.Combo.Libs`: the closure Gradle resolves for the scaffold's
   dependencies, which `go run ./internal/androidtc/resolvelibs` writes into
   `libs_gen.go` with each file's SHA-256, and nothing else -- a hand-kept

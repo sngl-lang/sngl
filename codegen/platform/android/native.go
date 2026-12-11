@@ -23,7 +23,9 @@ import (
 // of the libraries 6x, and with both native the gradle-free build runs no
 // JVM at all. SNGL_ANDROID_TOOLS=jvm keeps the JVM tools, which is how an
 // unpublished combo builds anyway, and so does one build for a library that
-// says the native kotlinc cannot build against it (toolchain.jvmTools).
+// says the native kotlinc cannot build against it, or whose target says
+// jvm=true; a target that says jvm=false keeps the native tools over both
+// (Config.jvmTools, which a build hands its toolchain as jvmTools).
 
 // nativeKotlincFlags are the flags the native kotlinc is run with, beside the
 // plugins: the image has no jrt:/ filesystem (android.jar supplies java.*),
@@ -40,7 +42,8 @@ func nativeKotlincFlags(dir string) []string {
 }
 
 // useNative reports whether the native tools are wanted at all, by the
-// process: a build asks fetchNative, which also knows what it is built with.
+// process: a build asks Config.jvmTools, which also knows what the target
+// said and what it is built with.
 func useNative() bool { return os.Getenv("SNGL_ANDROID_TOOLS") != "jvm" }
 
 // nativeArch is the arch of the native build this CPU runs
@@ -84,9 +87,9 @@ func (tc *toolchain) findNativeD8() (bool, error) {
 
 // fetchNative is the directory holding tool at version for this host,
 // downloaded and unpacked on first use. ok is false where no build is
-// published for it.
+// published for it, and where the build is a JVM one (tc.jvmTools).
 func (tc *toolchain) fetchNative(tool, version string) (dir string, ok bool, err error) {
-	if tc.jvmTools || !useNative() {
+	if tc.jvmTools {
 		return "", false, nil
 	}
 	arch := nativeArch()

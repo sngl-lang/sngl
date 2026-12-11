@@ -23,6 +23,7 @@ type Config struct {
 	AppName    string // display name override; empty falls back to stdlib Name
 	Main       bool   // emit the project scaffold, not sources alone
 	Gradle     *bool  // use Gradle (nil = choose; see UseGradle)
+	Jvm        *bool  // build with the JVM kotlinc and d8 (nil = choose; see jvmTools)
 	Icon       string // path to icon file (SVG or PNG); empty falls back to stdlib Icon
 	Color      string // theme/icon background color as hex (#RRGGBB)
 	ProjectDir string // project root directory (for resolving relative icon paths)
@@ -155,6 +156,34 @@ func (c Config) UseGradle() bool {
 		return *c.Gradle
 	}
 	return !c.Executable || c.Test
+}
+
+// jvmTools reports whether a gradle-free build runs the JVM kotlinc and d8
+// rather than the native ones, and who asked where that is worth saying. The
+// jvm option decides where it is set, as gradle does in UseGradle: true is
+// the JVM tools, and false the native ones though a library or the
+// environment asks otherwise -- the app's author overriding both, who can
+// only be refused by a host with no native build (fetchNative). Unset, the
+// build chooses: the JVM tools where SNGL_ANDROID_TOOLS=jvm says so or a
+// library the program reaches does (libs, as readProjectTools reads them).
+// asked is empty where the native tools are kept and where the environment
+// had already said it.
+func (c Config) jvmTools(libs []string) (jvm bool, asked string) {
+	switch {
+	case c.Jvm != nil && !*c.Jvm:
+		return false, ""
+	case !useNative():
+		return true, ""
+	case c.Jvm != nil:
+		return true, "the target's jvm option"
+	case len(libs) > 0:
+		asked = libs[0]
+		if n := len(libs) - 1; n > 0 {
+			asked += fmt.Sprintf(" and %d more", n)
+		}
+		return true, asked
+	}
+	return false, ""
 }
 
 // defaultMinSdk is the minSdk used when the option is unset. It is an app-level

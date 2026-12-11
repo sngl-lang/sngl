@@ -14,6 +14,7 @@ import (
 	"strings"
 	"testing"
 
+	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/internal/androidtc"
 	"duckfam.us/sngl/ir"
 )
@@ -211,5 +212,103 @@ func TestProjectToolsRoundTrip(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, projectToolsFile), []byte(`{"jvm": ["not a coordinate"]}`), 0o644)
 	if _, err := readProjectTools(dir); err == nil || !strings.Contains(err.Error(), "is not a library as a build writes one") {
 		t.Fatalf("a coordinate no generate writes: %v", err)
+	}
+}
+
+// TestTargetChoosesTheTools has the target's jvm option decide which tools a
+// build runs where it is set, as gradle decides whether Gradle runs: true is
+// the JVM tools whatever the libraries say, false the native ones though a
+// library or the environment asks for the JVM, and unset leaves it to them.
+// What is said of the choice names who made it, and nothing is said where
+// the environment already had.
+func TestTargetChoosesTheTools(t *testing.T) {
+	kotlin := Config{}.withDefaults().combo().Kotlin
+	arch := nativeArch()
+	if _, _, ok := androidtc.NativeAsset("kotlinc", kotlin, runtime.GOOS, arch); !ok {
+		t.Skip("no native kotlinc is published for this host")
+	}
+	cache := t.TempDir()
+	unpacked := filepath.Join(cache, "native", androidtc.NativeRelease, "kotlinc-"+kotlin+strings.TrimPrefix(arch, runtime.GOARCH))
+	if err := os.MkdirAll(unpacked, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	yes, no := true, false
+	asks := jvmLibraries([]ir.AndroidLibrary{{Coord: "g:x:1.0", JVM: true}, {Coord: "g:y:1.0", JVM: true}})
+	plain := jvmLibraries([]ir.AndroidLibrary{{Coord: "g:plain:1.0", SHA256: sumA}})
+	const byTarget = "the target's jvm option"
+	for _, c := range []struct {
+		name   string
+		env    string
+		opt    *bool
+		libs   []string
+		native bool
+		asked  string
+	}{
+		{"unset, no library asks", "", nil, plain, true, ""},
+		{"unset, a library asks", "", nil, asks, false, "g:x:1.0 and 1 more"},
+		{"unset, the environment asks", "jvm", nil, plain, false, ""},
+		{"true, no library asks", "", &yes, plain, false, byTarget},
+		{"true, a library asks", "", &yes, asks, false, byTarget},
+		{"true, the environment asks", "jvm", &yes, plain, false, ""},
+		{"false, no library asks", "", &no, plain, true, ""},
+		{"false, a library asks", "", &no, asks, true, ""},
+		{"false, the environment asks", "jvm", &no, asks, true, ""},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			t.Setenv("SNGL_ANDROID_TOOLS", c.env)
+			jvm, asked := Config{Jvm: c.opt}.jvmTools(c.libs)
+			if asked != c.asked {
+				t.Errorf("asked for by %q, want %q", asked, c.asked)
+			}
+			tc := &toolchain{CacheDir: cache, cKotlin: kotlin, jvmTools: jvm}
+			native, err := tc.findNativeKotlinc()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if native != c.native {
+				t.Errorf("native kotlinc = %v, want %v", native, c.native)
+			}
+		})
+	}
+
+	// The option is read as gradle is: from the options a build is handed.
+	var cfg Config
+	if err := codegen.ApplyOptions(&cfg, codegen.OptionsFromMap(map[string]any{"jvm": false})); err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Jvm == nil || *cfg.Jvm {
+		t.Fatalf("jvm=false read as %v", cfg.Jvm)
+	}
+
+	// An APK the native tools built is not the one the JVM tools would: the
+	// same program over a library that asks, with the option false and unset.
+	t.Setenv("SNGL_ANDROID_TOOLS", "")
+	dir := t.TempDir()
+	key := filepath.Join(t.TempDir(), "key.pem")
+	os.WriteFile(key, []byte("key"), 0o644)
+	os.WriteFile(filepath.Join(dir, "MainScreen.kt"), []byte("fun a() {}"), 0o644)
+	digest := func(opt *bool) string {
+		t.Helper()
+		jvm, _ := Config{Jvm: opt}.jvmTools(asks)
+		tc := &toolchain{CacheDir: cache, cKotlin: kotlin, cR8: "0", jvmTools: jvm}
+		native, err := tc.findNativeKotlinc()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !native {
+			// As findKotlinc and findD8 leave them.
+			tc.Kotlinc, tc.D8 = "kotlinc", "d8.jar"
+		}
+		d, err := apkDigest(dir, tc, 26, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d
+	}
+	if digest(&no) == digest(nil) {
+		t.Error("jvm=false kept the digest of the build the library sent to the JVM tools")
+	}
+	if digest(&yes) != digest(nil) {
+		t.Error("jvm=true and a library that asks are one build, and their digests differ")
 	}
 }

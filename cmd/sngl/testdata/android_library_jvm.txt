@@ -31,6 +31,36 @@ grep '"g:slow:1.0"' mine/sngl-tools.json
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=fwd forwarded.sngl
 stderr 'android.library: the coordinate, the sha256 and jvm are constants the build reads where the node is written'
 
+# The target says which tools itself (its jvm option, on the command line or
+# on an android.app), and a build reads that from its options as it reads
+# gradle: the output goes on saying what the libraries asked and no more.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --opt=jvm=false --out=over app.sngl
+grep '"g:a:1.2.0"' over/sngl-tools.json
+
+sngl generate --target phone --out=own own.sngl
+exists own/MainScreen.kt
+! exists own/sngl-tools.json
+
+sngl generate --target phone --opt=jvm=false --out=ownover own.sngl
+! exists ownover/sngl-tools.json
+
+# It is a bool or left unset, as gradle is.
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --opt=jvm=maybe --out=bad native.sngl
+stderr 'option "jvm": expected bool'
+
+-- own.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+component screen ui.surface {
+    ui.window(title="x") {
+        ui.text(value="x")
+    }
+}
+
+android.app #phone(package="us.x.own", gradle=false, jvm=true) {
+    screen()
+}
 -- app.sngl --
 import android "sngl:platform/android"
 import ui "sngl:ui"

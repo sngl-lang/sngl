@@ -120,7 +120,7 @@ func compileKotlin(text, name string) ([]ktmeta.Decl, error) {
 
 // runKotlinc compiles src into classes and reads what it declares.
 func runKotlinc(src, name, classes string) ([]ktmeta.Decl, error) {
-	tc, err := resolveToolchain(Config{}.withDefaults().combo(), false, nil, false)
+	tc, err := resolveToolchain(Config{}.withDefaults().combo(), false, nil, !useNative())
 	if err != nil {
 		return nil, fmt.Errorf("resolving the Kotlin compiler: %w", err)
 	}

@@ -959,8 +959,9 @@ declaration itself. Two things about the name that are easy to get wrong:
   already keeps the two apart: `apkDigest` hashes the paths of kotlinc and
   d8, which differ, and the native kotlinc's flags
   (`TestAPKDigestFollowsTheProgram`), as `d8Key` keeps their pre-dexed
-  libraries apart. A Gradle project runs neither compiler and is told
-  nothing (`android_library_jvm.txt`, `build_android_library_jvm.txt`,
+  libraries apart. The target's `jvm` option, where it is set, decides over
+  what the libraries ask (`Config.jvmTools`; `design/architecture.md`). A
+  Gradle project runs neither compiler and is told nothing (`android_library_jvm.txt`, `build_android_library_jvm.txt`,
   `error_android_library.sngl`, `TestProjectToolsRoundTrip`).
 - **A native is never emitted.** Every call became a call to the host
   identifier, so a declaration would be read by nobody — and it is written as

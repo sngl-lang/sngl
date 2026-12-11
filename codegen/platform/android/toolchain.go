@@ -44,9 +44,10 @@ type toolchain struct {
 	kotlincFlags []string
 	nativeD8     bool
 	// jvmTools keeps this build on the JVM kotlinc and d8 whatever the host
-	// has a native build of: a library it is built against asks for them
-	// (android.library's jvm). It is the build's and not the process's, which
-	// may build another target after this one.
+	// has a native build of: the target's jvm option, the environment or a
+	// library it is built against asks for them (Config.jvmTools). It is the
+	// build's and not the process's, which may build another target after
+	// this one.
 	jvmTools bool
 
 	// Versions from the selected combo.
@@ -70,9 +71,8 @@ func toolchainCacheDir() string {
 // resolveToolchain locates all required tools for combo c, first checking
 // ANDROID_HOME and PATH, then falling back to the sngl toolchain cache. grpc
 // adds the libraries SnglGrpc is built on, and project the ones the program
-// reaches, as its lock pinned them; jvm says one of those needs the JVM
-// tools, which is then what this build runs, as SNGL_ANDROID_TOOLS=jvm makes
-// every build.
+// reaches, as its lock pinned them; jvm says this build runs the JVM tools,
+// as Config.jvmTools decided.
 func resolveToolchain(c androidtc.Combo, grpc bool, project []androidtc.Lib, jvm bool) (*toolchain, error) {
 	libs := c.Libs()
 	if grpc {
