@@ -60,7 +60,7 @@ func (g *Generator) Snapshot(irPkg *ir.Package, lang codegen.LangTranslator, wid
 		exec.Command(adb, "uninstall", appPkg).Run()
 	}()
 
-	return launchAndCapture(adb, appPkg, appPkg+"/.MainActivity")
+	return launchAndCapture(adb, appPkg, launchComponent(tmpDir, appPkg))
 }
 
 // activityHintFromFQCN extracts the activity short name from "pkg/.Activity"

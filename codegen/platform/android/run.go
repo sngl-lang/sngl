@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/xml"
 	"fmt"
 	"io"
 	"log/slog"
@@ -194,7 +195,7 @@ func (g *Generator) Run(dir string, opts *ir.StructLit) error {
 	// Clear logcat so any FATAL EXCEPTION we surface is from this run.
 	exec.Command(adb, "logcat", "-c").Run()
 
-	if err := adbLaunch(pkg); err != nil {
+	if err := adbLaunch(dir, pkg); err != nil {
 		return err
 	}
 
@@ -385,10 +386,55 @@ func installedIsDebug(adb, pkg string) (bool, string) {
 	return true, ""
 }
 
-func adbLaunch(pkg string) error {
+// launchComponent is the component `am start -n` starts for the app the
+// project in dir builds: pkg and the launcher activity its manifest names,
+// which is a program's own activity component where it declares one
+// (Config.hostActivity), named as the program named it. MainActivity where
+// the manifest cannot be read.
+func launchComponent(dir, pkg string) string {
+	class := ".MainActivity"
+	for _, path := range []string{filepath.Join(dir, "AndroidManifest.xml"), filepath.Join(dir, "app", "src", "main", "AndroidManifest.xml")} {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			continue
+		}
+		if name := launcherActivity(data); name != "" {
+			class = name
+		}
+		break
+	}
+	return pkg + "/" + class
+}
+
+// launcherActivity is the android:name of the manifest's activity whose
+// intent filter is the launcher's, "" for none.
+func launcherActivity(manifest []byte) string {
+	var m struct {
+		Activities []struct {
+			Name       string `xml:"name,attr"`
+			Categories []struct {
+				Name string `xml:"name,attr"`
+			} `xml:"intent-filter>category"`
+		} `xml:"application>activity"`
+	}
+	if xml.Unmarshal(manifest, &m) != nil {
+		return ""
+	}
+	for _, a := range m.Activities {
+		for _, c := range a.Categories {
+			if c.Name == "android.intent.category.LAUNCHER" {
+				return a.Name
+			}
+		}
+	}
+	return ""
+}
+
+func adbLaunch(dir, pkg string) error {
 	adb, _ := androidTool("adb")
-	slog.Info("exec", "cmd", "adb launch", "activity", pkg+"/.MainActivity")
-	launch := exec.Command(adb, "shell", "am", "start", "-n", pkg+"/.MainActivity")
+	component := launchComponent(dir, pkg)
+	slog.Info("exec", "cmd", "adb launch", "activity", component)
+	launch := exec.Command(adb, "shell", "am", "start", "-n", component)
 	launch.Stdout = os.Stdout
 	launch.Stderr = os.Stderr
 	return launch.Run()

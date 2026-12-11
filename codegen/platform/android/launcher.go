@@ -248,7 +248,7 @@ func (g *Generator) launchDevice(ctx context.Context, dir string, lang codegen.L
 	}
 
 	start := exec.CommandContext(ctx, adb, "shell", "am", "start",
-		"-n", pkg+"/.MainActivity",
+		"-n", launchComponent(dir, pkg),
 		"--ei", "SNGL_AGENT_PORT", fmt.Sprintf("%d", devicePort))
 	start.Stderr = os.Stderr
 	if err := start.Run(); err != nil {
