@@ -3873,7 +3873,7 @@ pass sha256:c356e21e9e95d315eb726169541728ae
 -- run/go/gtk4 --
 pass sha256:cb040d2b8cbf5c336c459c3944d1c924
 -- run/kotlin/android --
-pass sha256:839a0eca5eb5e252152ea2fcaa182c3a
+pass sha256:76e29d8a972f887880b0cce0a4531ccd
 -- run/none/html --
 pass sha256:7ef442777200e3ce6ea4a42b07b0584e
 -- testrun/html/none/component_duration_display.sngl/main/1 --

@@ -1065,7 +1065,7 @@ pass sha256:17a3b627c29a5c1468a5835fad048c1b
 -- run/go/fyne --
 pass sha256:b7d983f9d3d6e98717588fd629552720
 -- run/kotlin/android --
-pass sha256:7be76f1a95d088d27c8ee332b9ece0ad
+pass sha256:0f79cb2a0d66ac9d0515848ecab32ecd
 -- run/none/html --
 pass sha256:9405c3a9ae0f67e51991543697312c21
 -- testrun/html/none/component_drawer.sngl/main/1 --

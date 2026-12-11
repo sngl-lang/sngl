@@ -101,7 +101,7 @@ func TestTestReachCopiesALibraryComponentPerSite(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := lower.Lower(b, feats, lower.Options{Platform: plat, Language: lang, RootComponent: "main", Tests: true}); err != nil {
+			if err := lower.Lower(b, feats, lower.Options{Platform: plat, Language: lang, RootComponent: "main", Tests: true, RendersNative: codegen.RendersNativeFunc(codegen.LookupPlatform(plat))}); err != nil {
 				t.Fatalf("lower: %v", err)
 			}
 		})

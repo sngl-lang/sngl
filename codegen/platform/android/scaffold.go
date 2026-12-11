@@ -17,13 +17,9 @@ type scaffoldData struct {
 	Accent          string // the theme's primary as the program set it; "" for the device's colors
 	Gradle          bool   // true for Gradle scaffold
 	HasGoLib        bool   // true when Go module (golib.aar) is included
-	// ActivityBase is the class MainActivity extends in place of
-	// ComponentActivity: SnglActivity, where the program overrides a host
-	// method.
-	ActivityBase string
-	// HostActivity is the class of the program's activity component, which
-	// MainScreen.kt declares and the manifest names; "" for none, where the
-	// scaffold writes MainActivity.kt.
+	// HostActivity is the class of the app's activity component, which
+	// MainScreen.kt declares and the manifest names; MainActivity where
+	// the build reaches none.
 	HostActivity string
 	// Activities, when non-empty, replaces the default MainActivity
 	// declaration in AndroidManifest.xml with one entry per element.
@@ -46,14 +42,9 @@ type scaffoldData struct {
 	// runner. Adds Robolectric + Compose UI test deps and the
 	// testOptions block to app/build.gradle.kts.
 	TestMode bool
-	// HasTestAgentBootstrap, when true, causes MainActivity.kt to
-	// call TestAgentBootstrap.start(this) in onCreate. Set under
-	// testMode=agent && testRunner=device so the on-device agent host
-	// starts its TCP listener when launched with SNGL_AGENT_PORT.
-	HasTestAgentBootstrap bool
 	// HasTestAgent, when true, adds the pkg/kotlin/testagent dependency
 	// to app/build.gradle.kts so the on-device agent code compiles. Set
-	// alongside HasTestAgentBootstrap. TestAgentInclude is the absolute
+	// under testMode=agent. TestAgentInclude is the absolute
 	// path to pkg/kotlin/testagent on the host, written into the root
 	// settings.gradle.kts as `includeBuild(...)`.
 	HasTestAgent     bool
@@ -100,7 +91,6 @@ func newScaffoldData(cfg Config) scaffoldData {
 		Accent:          cfg.accent,
 		Gradle:          cfg.UseGradle(),
 		HasGoLib:        cfg.hasGoLib(),
-		ActivityBase:    cfg.activityBaseName(),
 		HostActivity:    cfg.hostActivity,
 
 		SupportsPictureInPicture: cfg.SupportsPictureInPicture,
@@ -126,9 +116,8 @@ func newScaffoldData(cfg Config) scaffoldData {
 }
 
 // scaffoldFiles generates all scaffold files for a full Gradle project.
-// perms are the permissions the manifest asks for.
-// bootstrap causes MainActivity to call TestAgentBootstrap.start(this);
-// set under testMode=agent && testRunner=device.
+// bootstrap is set under testMode=agent && testRunner=device, whose agent
+// listens on the network.
 func scaffoldFiles(cfg Config, facts reached, bootstrap bool, testAgentInclude string, testMode bool) []*codegen.OutputFile {
 	perms := facts.Permissions
 	data := newScaffoldData(cfg)
@@ -140,7 +129,6 @@ func scaffoldFiles(cfg Config, facts reached, bootstrap bool, testAgentInclude s
 		// host driver adb-forwards a TCP port to.
 		data.Permissions = withPermission(perms, internetPermission)
 	}
-	data.HasTestAgentBootstrap = bootstrap
 	data.HasTestAgent = testAgentInclude != ""
 	data.TestAgentInclude = testAgentInclude
 	data.TestMode = testMode
@@ -149,13 +137,13 @@ func scaffoldFiles(cfg Config, facts reached, bootstrap bool, testAgentInclude s
 	files := scaffoldSources(data)
 
 	// Remap output paths for the Gradle project layout:
-	// - MainActivity.kt / Theme.kt → app/src/main/java/{pkg}/...
+	// - SnglApplication.kt / Theme.kt → app/src/main/java/{pkg}/...
 	// - AndroidManifest.xml → app/src/main/...
 	// - res/ → app/src/main/res/...
 	// - gradle/* → root (strip gradle/ prefix for build files)
 	for _, f := range files {
 		switch {
-		case f.Name == "MainActivity.kt" || f.Name == "SnglApplication.kt":
+		case f.Name == "SnglApplication.kt":
 			f.Name = "app/src/main/java/" + pkgPath + "/" + f.Name
 		case f.Name == "Theme.kt":
 			f.Name = "app/src/main/java/" + pkgPath + "/ui/theme/Theme.kt"
@@ -183,9 +171,8 @@ func scaffoldFiles(cfg Config, facts reached, bootstrap bool, testAgentInclude s
 
 // directBuildFiles returns the minimal files for a gradle-free build.
 // The same files as scaffoldFiles, with Gradle=false so the Gradle files are left out.
-// perms are the permissions the manifest asks for.
-// bootstrap causes MainActivity to call TestAgentBootstrap.start(this);
-// set under testMode=agent && testRunner=device.
+// bootstrap is set under testMode=agent && testRunner=device, whose agent
+// listens on the network.
 func directBuildFiles(cfg Config, facts reached, bootstrap bool) []*codegen.OutputFile {
 	data := newScaffoldData(cfg)
 	perms := facts.Permissions
@@ -197,27 +184,17 @@ func directBuildFiles(cfg Config, facts reached, bootstrap bool) []*codegen.Outp
 		// host driver adb-forwards a TCP port to.
 		data.Permissions = withPermission(perms, internetPermission)
 	}
-	data.HasTestAgentBootstrap = bootstrap
 	return scaffoldSources(data)
 }
 
 // directBuildFilesWithActivities is the batch-snapshot variant of
-// directBuildFiles: the manifest declares the given Activities (instead of a
-// single default MainActivity) and the canonical MainActivity.kt is omitted —
-// callers emit per-doc Activity sources separately.
+// directBuildFiles: the manifest declares the given Activities instead of
+// the app's one; callers emit per-doc Activity sources separately.
 func directBuildFilesWithActivities(cfg Config, activities []ManifestActivity) []*codegen.OutputFile {
 	data := newScaffoldData(cfg)
 	data.Gradle = false
 	data.Activities = activities
-	files := scaffoldSources(data)
-	out := files[:0]
-	for _, f := range files {
-		if f.Name == "MainActivity.kt" {
-			continue
-		}
-		out = append(out, f)
-	}
-	return out
+	return scaffoldSources(data)
 }
 
 func appLabel(cfg Config) string {
@@ -233,13 +210,4 @@ func appNameFromPkg(pkg string) string {
 		return exportName(parts[len(parts)-1])
 	}
 	return "App"
-}
-
-// activityBaseName is SnglActivity where the build wrote one, and "" where
-// MainActivity is a ComponentActivity itself.
-func (c Config) activityBaseName() string {
-	if c.activityBase {
-		return activityBase
-	}
-	return ""
 }

@@ -4445,7 +4445,7 @@ pass sha256:5bf44df810ad875f3e6301baacb49b19
 -- run/go/gtk4 --
 pass sha256:f9a4db28614ac13969fed3a620a5891a
 -- run/kotlin/android --
-pass sha256:91b69ca80828028d8d5895dc97f255e9
+pass sha256:cb7823ca54690cd7ebeeb875af647902
 -- run/none/html --
 pass sha256:b6e87c3fd83e98fa8e85c71c1fedeef1
 -- testrun/html/none/component_icon_button.sngl/main/1 --

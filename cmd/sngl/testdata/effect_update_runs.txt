@@ -178,7 +178,7 @@ func testHarnessPush(t test.Test, c saver) {
     t.assert(c.out.value == "1:1")
 }
 -- testrun/android/kotlin/app.sngl/gated/1 --
-sha256:5f5a0d23b133fd90e81a60366cb48122
+sha256:914f60422d90086230e1e5436344b17e
 {
   "results": [
     {
@@ -188,7 +188,7 @@ sha256:5f5a0d23b133fd90e81a60366cb48122
   ]
 }
 -- testrun/android/kotlin/app.sngl/saver/1 --
-sha256:77dc20edefcb57ef5e767739c387244b
+sha256:69ef6a69b772bc0e1e558f8a7c59b4bd
 {
   "results": [
     {
@@ -218,7 +218,7 @@ sha256:77dc20edefcb57ef5e767739c387244b
   ]
 }
 -- testrun/android/kotlin/app.sngl/scalar/1 --
-sha256:2f489e5afcce2991545696793b8310f8
+sha256:047115eba5bc295c65d10d9520ec0bb9
 {
   "results": [
     {

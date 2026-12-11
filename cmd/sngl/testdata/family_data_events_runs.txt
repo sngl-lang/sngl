@@ -112,7 +112,7 @@ app {
     failing
 }
 -- testrun/android/kotlin/app.sngl/failing/1 --
-sha256:3ec88f57654bb9709c74593217c2203d
+sha256:2fdbe44ea5ca292b4726abb6e71fdc15
 {
   "results": [
     {
@@ -122,7 +122,7 @@ sha256:3ec88f57654bb9709c74593217c2203d
   ]
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:ffe51a501aed9ead684d02c1b08b052d
+sha256:9840b0cea73011093a56e9e12bf8b842
 {
   "results": [
     {

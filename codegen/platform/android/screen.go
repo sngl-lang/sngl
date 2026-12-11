@@ -12,15 +12,69 @@ import (
 
 // viewStmts is what MainScreen draws: the package body, which is the
 // application's view and holds the Screen a window is on this platform -- or,
-// for a harness that isolated a component, that component's body.
-func viewStmts(ctx *codegen.CodegenCtx) []ir.Stmt {
+// for a harness that isolated a component, that component's body. around is
+// the activity's own nodes outside it (activityContent).
+func viewStmts(ctx *codegen.CodegenCtx) (view []ir.Stmt, around []*ir.NodeInst, err error) {
 	if h := ctx.Harness(); h != nil {
-		return h.Body
+		return h.Body, nil, nil
 	}
 	if ctx.Pkg == nil {
-		return nil
+		return nil, nil, nil
 	}
-	return ctx.Pkg.Body
+	return activityContent(ctx.Pkg, ctx.Pkg.Body)
+}
+
+// activityContent parts the package body where the activity's body ends and
+// what its slot holds begins. A native composable of the surface family holds
+// surfaces and so stands outside the window: the activity's `theme`. Those
+// nodes, outermost first, are around; what they hold is the view, in their
+// place. So MainScreen is the window and what is written beside it, as it
+// was before the activity was a component, and only the activity's class
+// composes its body around MainScreen (activityBodyKt). A test, a
+// sources-only build and a batch snapshot compose MainScreen and never the
+// activity, as they never ran MainActivity: the theme is not theirs.
+func activityContent(pkg *ir.Package, stmts []ir.Stmt) (view []ir.Stmt, around []*ir.NodeInst, err error) {
+	for _, s := range stmts {
+		n, ok := s.(*ir.NodeInst)
+		if !ok || !outsideWindow(pkg, n) {
+			view = append(view, s)
+			continue
+		}
+		if len(around) > 0 {
+			return nil, nil, ir.Decline("android", "the activity's body holds %s beside %s; the class sets one content, so nest them", n.Name, around[0].Name)
+		}
+		inner, more, err := activityContent(pkg, n.Children)
+		if err != nil {
+			return nil, nil, err
+		}
+		view = append(view, inner...)
+		around = append([]*ir.NodeInst{n}, more...)
+	}
+	return view, around, nil
+}
+
+// outsideWindow reports whether n is a native composable of the surface
+// family, which holds a window rather than standing in one.
+func outsideWindow(pkg *ir.Package, n *ir.NodeInst) bool {
+	comp := n.Component.In(pkg)
+	return comp != nil && comp.IsNative() && comp.Foreign.Scheme == nativeScheme && ir.IsSurfaceFamily(comp.Family.In(pkg))
+}
+
+// activityBodyKt is the Kotlin an activity sets as its content: its body's
+// nodes around MainScreen, which stands where they held the window, written
+// at indent.
+func activityBodyKt(kc *kotlin.KtIRContext, ctx *codegen.CodegenCtx, around []*ir.NodeInst, indent int) string {
+	var b strings.Builder
+	at := &ir.NodeInst{}
+	cc := &irComposeContext{kc: kc, ctx: ctx, buf: &b, indent: indent, content: at}
+	var top ir.Stmt = at
+	for _, a := range slices.Backward(around) {
+		cp := *a
+		cp.Frozen, cp.Children = false, []ir.Stmt{top}
+		top = &cp
+	}
+	cc.renderStmt(top)
+	return b.String()
 }
 
 // screenPos is where a window was written, for a diagnostic about it.

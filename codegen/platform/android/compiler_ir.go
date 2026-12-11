@@ -21,7 +21,7 @@ type Config struct {
 	// Source-declared options (android.sngl).
 	Package    string // Kotlin package name (default: DefaultPackage)
 	AppName    string // display name override; empty falls back to stdlib Name
-	Main       bool   // emit MainActivity.kt + project scaffold
+	Main       bool   // emit the project scaffold, not sources alone
 	Gradle     *bool  // use Gradle (nil = choose; see UseGradle)
 	Icon       string // path to icon file (SVG or PNG); empty falls back to stdlib Icon
 	Color      string // theme/icon background color as hex (#RRGGBB)
@@ -85,14 +85,13 @@ type Config struct {
 	// goBound are the go: packages gomobile binds beside golib
 	// (boundGoPackages), under goBindPrefix when there are any.
 	goBound []string
-	// activityBase is whether MainScreen.kt declares SnglActivity, the
-	// class carrying the program's `#[kt.override]`s, for MainActivity to
-	// extend, where the program declares no activity of its own.
-	activityBase bool
-	// hostActivity is the class of the program's activity component
-	// (#[android.component(activity)]), which MainScreen.kt declares; "" for
-	// none, where the scaffold writes MainActivity.kt.
+	// hostActivity is the class of the app's activity component
+	// (#[android.component(activity)]), which MainScreen.kt declares and the
+	// manifest names; "" where the build reaches none.
 	hostActivity string
+	// deviceAgent says the build is a test the on-device agent runs, whose
+	// activity starts the agent before it sets its content.
+	deviceAgent bool
 	// i18n is whether the build writes the i18n runtime, which SnglProcess
 	// then loads; a sources-only build leaves it to the host.
 	i18n      bool
@@ -258,11 +257,8 @@ type ktSource struct {
 	pkg     string
 	imports []string
 	body    string
-	// activityBase is whether the body declares SnglActivity, which
-	// MainActivity then extends.
-	activityBase bool
-	// hostActivity is the class of the program's activity component the
-	// body declares, "" for none.
+	// hostActivity is the class of the activity component the body
+	// declares, "" for none.
 	hostActivity string
 }
 
@@ -538,14 +534,19 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAndroidAnalysis {
 func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMode bool) (ktSource, map[string]string) {
 	exprCtx := ctx.ScopedExprCtx()
 	kc := kotlin.NewIRContext(exprCtx)
+	kc.Package = cfg.Package
 	nav, err := collectAndroidNav(ctx)
 	if err != nil {
 		ctx.Fail(err)
 	}
 	// The package body is the view, and the Screen in it is the window: a
 	// harness that isolated a component has none, and draws that component's
-	// body in its place.
-	view := viewStmts(ctx)
+	// body in its place. The activity's own body around the window is its
+	// class's to compose.
+	view, around, err := viewStmts(ctx)
+	if err != nil {
+		ctx.Fail(err)
+	}
 	mainStacks := nav.stacksIn(view)
 
 	// Collect the non-computed user funcs we'll emit as
@@ -651,7 +652,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			ctx.Fail(ir.Decline("android", "component %s is the host class %s, one instance for the process, and it is rendered conditionally or repeated; render it unconditionally and decide inside it", hc.Component, hc.Name))
 		}
 	}
-	classes := hostClasses(info.selves, stateFuncs, cfg, testMode, kc)
+	classes := hostClasses(info.selves, stateFuncs, cfg, kc, ctx, around)
 
 	var testRewrites map[string]string
 	{
@@ -946,20 +947,12 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		}
 	}
 	writeProcessKt(&body, kc, cfg, mounts.String())
-	// A test starts no process, so no host method reaches its state.
-	hasActivityBase, hostActivity := false, ""
-	switch {
-	case len(classes) > 0:
+	hostActivity := ""
+	if len(classes) > 0 {
 		if err := writeHostClassesKt(&body, kc, classes); err != nil {
 			ctx.Fail(err)
 		}
 		hostActivity = classes[0].Decl.Name
-	case !testMode:
-		wrote, err := writeActivityBaseKt(&body, kc, stateFuncs)
-		if err != nil {
-			ctx.Fail(err)
-		}
-		hasActivityBase = wrote
 	}
 
 	// Main composable
@@ -1089,7 +1082,6 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		pkg:          cfg.Package,
 		imports:      kc.Imports(),
 		body:         kotlin.PruneLibraryDataClasses(body.String(), ctx.Pkg),
-		activityBase: hasActivityBase,
 		hostActivity: hostActivity,
 	}, testRewrites
 }

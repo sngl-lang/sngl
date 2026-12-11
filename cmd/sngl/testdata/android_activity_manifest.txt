@@ -16,8 +16,11 @@ sngl generate --platform=android --language=kotlin --opt=main=true --out=unset a
 ! grep 'configChanges' unset/app/src/main/AndroidManifest.xml
 ! grep 'launchMode' unset/app/src/main/AndroidManifest.xml
 
-# An artifact says the same of itself.
+# An artifact says the same of itself, on the activity sngl:platform/android
+# holds its surfaces in.
 sngl generate --target phone --out=art artifact.sngl
+grep 'android:name=".MainActivity"' art/app/src/main/AndroidManifest.xml
+grep 'class MainActivity : ComponentActivity\(\)' art/app/src/main/java/us/x/pip/MainScreen.kt
 grep 'android:supportsPictureInPicture="true"' art/app/src/main/AndroidManifest.xml
 grep 'android:launchMode="singleTop"' art/app/src/main/AndroidManifest.xml
 

@@ -640,11 +640,13 @@ declaration itself. Two things about the name that are easy to get wrong:
 - **A host method is overridden by a func, not by a body the generator
   lowers.** `#[kt.override("onPictureInPictureModeChanged")]` on a func written
   in a component's body sets `Func.KtOverride`, and the func stays what it was:
-  a member of `MainScreenState`, renamed per instance. android writes
-  `SnglActivity` beside the state (`writeActivityBaseKt`) with one override a
-  method, calling super and then each func through `SnglProcess.started(this)`,
-  and MainActivity extends it; a sources-only build's host extends it the same
-  way. Nothing in the IR calls the func, so the shaker roots it
+  a member of `MainScreenState`, renamed per instance. android writes one
+  override a method on the activity's class (`writeHostClassesKt`, below),
+  calling super and then each func through `SnglProcess.started(this)`; a
+  sources-only build's host extends that class. There used to be a
+  Go-invented base, `SnglActivity`, for the scaffold's MainActivity to extend;
+  it went with the scaffold's activity once the library declared one.
+  Nothing in the IR calls the func, so the shaker roots it
   (`collectUsedSymbols`) -- but only where it still exists, which is where its
   component is rendered, since an unrendered component's funcs never reach the
   package. The class is in MainScreen.kt because that is where a parameter's
@@ -679,20 +681,30 @@ declaration itself. Two things about the name that are easy to get wrong:
   class (`HostClass.SelfVar` is the checked var, not the build's). android
   holds it on `MainScreenState` as a nullable field and a getter that raises
   while no instance is alive, not as Compose state, and writes the class in
-  MainScreen.kt (`writeHostClassesKt`, `hostclass.go`) with SnglActivity's
-  override wiring: an activity's `onCreate` is always there and starts the
-  process, sets the field, runs the funcs naming `onCreate` and then sets
-  `AppTheme { MainScreen() }` as the content, and its `onDestroy` clears the
-  field where it is still this instance. Every `#[kt.override]` func joins the
-  activity's class, its component's or not. The manifest names the class and
-  the scaffold writes no MainActivity.kt (`Config.hostActivity`); a program
-  with no activity component, a sources-only build and a test keep
-  SnglActivity and the scaffold's MainActivity until the library declares the
-  activity. A class component is one instance for the process: composed on
-  its own, under an `if` or a `for`, it is declined, as a `kt.override` func
+  MainScreen.kt (`writeHostClassesKt`, `hostclass.go`). What an activity's
+  methods do is its component's funcs; Go adds only what the kind means. Its
+  `onCreate` is always there: it sets the field, runs the funcs naming
+  `onCreate` and then sets the component's body as the content, and its
+  `onDestroy` clears the field where it is still this instance. The body is
+  what stands outside the window -- the activity's `theme` -- composed around
+  MainScreen (`activityContent`, `activityBodyKt`, `design/windows.md`), so
+  MainScreen stays the window. An `onCreate` func taking anything but
+  `(saved option[android.Bundle])` is declined, rather than overriding a
+  method Activity does not have. Every `#[kt.override]` func joins the
+  activity's class, its component's or not. The manifest names the class
+  (`Config.hostActivity`), and `sngl run`, a snapshot and the device agent
+  launch the launcher activity the generated manifest names
+  (`launchComponent`). A sources-only build writes the class as
+  `abstract class Sngl<Name>`, carrying the overrides and setting no
+  content, for the host to extend and set its own; a test writes it as an
+  app does, and a device test's `onCreate` starts the agent ahead of the
+  content (`agentBootstrap`), the one line Go writes there that no func
+  says. A class component is one instance for the process: composed on its
+  own, under an `if` or a `for`, it is declined, as a `kt.override` func
   there is
   (`testdata/android_host_activity.txtar`,
-  `cmd/sngl/testdata/android_host_class_conditional.txt`).
+  `cmd/sngl/testdata/android_host_class_conditional.txt`,
+  `cmd/sngl/testdata/android_default_activity.txt`).
 - **The activity is a context its content reads, and a host method hands an
   override its value.** `sngl:platform/android` declares `component var host ComponentActivity = noHost`, and an activity provides itself to what it
   hosts, `android.host(self) { surfaces }`. Nothing about the read is new in

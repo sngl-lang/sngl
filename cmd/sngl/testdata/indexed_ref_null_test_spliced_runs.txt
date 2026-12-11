@@ -173,7 +173,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:ad91a7e6f7a088386a52d4eb91839f12
+sha256:c7d6c12e6a79a94a354be40620553ef6
 {
   "results": [
     {

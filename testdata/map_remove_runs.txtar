@@ -5693,6 +5693,6 @@ pass sha256:4b90fa9cfe5cb0fd2d39f480d76dc34c
 -- run/go/bubbletea --
 pass sha256:ba21188760b6c361c1fafdcab07df151
 -- run/kotlin/android --
-pass sha256:a383196d6133887dc92530766c3a0420
+pass sha256:37d7dc85ddebbaa0dd874aa88e141eb6
 -- run/none/html --
 pass sha256:bc59f559029308b6bf41c3dc3e165617

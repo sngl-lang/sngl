@@ -38,7 +38,7 @@ func testALambdaInAPropIsRead(t test.Test, c wrapped) {
     t.assert(c.inner.joined.value == "ASH, ELM")
 }
 -- testrun/android/kotlin/app.sngl/wrapped/1 --
-sha256:6c224582889994ce26fcf9cd981d8c2a
+sha256:db6a8843ac90700e5a48fe1a60c8b0da
 {
   "results": [
     {

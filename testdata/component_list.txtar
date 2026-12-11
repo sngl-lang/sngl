@@ -7233,7 +7233,7 @@ pass sha256:359d987ba2533d9e5870884c9820cb09
 -- run/go/gtk4 --
 pass sha256:2ea20efcc275ac8ca932485c9b53cfcf
 -- run/kotlin/android --
-pass sha256:65b89bc24f326152d17c4df2c173dde0
+pass sha256:7f2a3831a9a4c52a5c9e1add1ba8e74b
 -- run/none/html --
 pass sha256:c1a910441bcf389e0cd416525ada3d02
 -- testrun/html/none/component_list.sngl/main/1 --

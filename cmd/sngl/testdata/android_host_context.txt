@@ -1,7 +1,9 @@
-# android.host is the activity a component is shown in. A root effect runs
-# when the process starts, under no activity, so its read is the context's
-# default, which raises where it is read: the program builds, and nothing
-# reads a lateinit or fails to compile.
+# android.host is the activity a component is shown in. A root effect beside
+# the app runs when the process starts, under no activity, so its read is the
+# context's default, which raises where it is read: the program builds, and
+# nothing reads a lateinit or fails to compile. (One in the app's slot is
+# under the app's activity, which provides itself: its read is `self`, which
+# raises the same way while no activity is alive.)
 
 sngl generate --platform=android --language=kotlin --opt=main=true --out=out app.sngl
 grep 'val noHost: ComponentActivity get\(\) = throw IllegalStateException\("android.host: no activity hosts this"\)' out/app/src/main/java/us/x/host/MainScreen.kt
@@ -24,12 +26,13 @@ import ui "sngl:ui"
 #[kt.native("isFinishing", "", method)]
 func finishing(a android.ComponentActivity) bool
 
-android.app #phone(package="us.x.host") {
-    var done = false
+var done = false
 
-    effect(@mount {
-        done = finishing(android.host)
-    })
+effect(@mount {
+    done = finishing(android.host)
+})
+
+android.app #phone(package="us.x.host") {
     ui.window(title="x") {
         ui.text(value="hi")
     }

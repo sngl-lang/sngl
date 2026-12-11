@@ -45,7 +45,7 @@ func compileSrc(t *testing.T, src string, testMode bool) string {
 	if err := lower.DataFamilies(pkg, nil, nil); err != nil {
 		t.Fatalf("data families: %v", err)
 	}
-	if err := lower.Lower(pkg, codegen.CapsOrNone(kotlinLang.LanguageIdentifier(), gen.PlatformIdentifier()), lower.Options{Platform: gen.PlatformIdentifier()}); err != nil {
+	if err := lower.Lower(pkg, codegen.CapsOrNone(kotlinLang.LanguageIdentifier(), gen.PlatformIdentifier()), lower.Options{Platform: gen.PlatformIdentifier(), RendersNative: codegen.RendersNativeFunc(gen)}); err != nil {
 		t.Fatalf("lower: %v", err)
 	}
 	ctx := codegen.NewCodegenCtx(&codegen.Request{Doc: doc, Pkg: pkg}, "android")

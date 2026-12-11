@@ -110,7 +110,7 @@ ui.app(title="Player") {
     main()
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:a002816b96c5ffe0c274cd8f2c805069
+sha256:16a00bc1f2bcf71290ea62e8a5ff64ed
 {
   "results": [
     {

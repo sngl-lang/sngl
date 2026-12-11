@@ -82,7 +82,7 @@ func (g *Generator) RendersNative(scheme string) bool { return scheme == nativeS
 // the sink-based path platforms migrate to during the codegen unification.
 func (g *Generator) Generate(req *codegen.Request, sink codegen.Sink) error {
 	// Agent-mode test build: both robolectric and device paths emit the
-	// full Android Gradle Plugin scaffold (MainActivity, manifest,
+	// full Android Gradle Plugin scaffold (manifest,
 	// app/build.gradle.kts, gradlew). The difference is the entry point:
 	//   device: MainActivity.onCreate calls TestAgentBootstrap.start(this)
 	//     when SNGL_AGENT_PORT is present on the launching intent. The
@@ -177,6 +177,10 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	if deviceAgent || robolectricAgent {
 		effectiveMain = true
 	}
+	// The activity's class is the app's, not a host's to extend, wherever
+	// the project is the build's own.
+	cfg.Main = effectiveMain
+	cfg.deviceAgent = deviceAgent
 	usesI18n := hasI18nCalls(req.Pkg)
 	// What SnglProcess opens: the runtimes this build writes.
 	cfg.assets = usesAssets(req.Pkg)
@@ -194,7 +198,6 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	if err != nil {
 		return err
 	}
-	cfg.activityBase = src.activityBase
 	cfg.hostActivity = src.hostActivity
 	if err := checkLibraries(req.Pkg); err != nil {
 		return err
@@ -253,7 +256,7 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			if err := writeOutputFile(sink, f); err != nil {
 				return err
 			}
-			// The Gradle project, the manifest, MainActivity and the theme:
+			// The Gradle project, the manifest and the theme:
 			// what a build needs around the program rather than anything the
 			// program said. A sink that files output for review takes the
 			// digest of these and the text of the rest. The theme is the
@@ -478,7 +481,7 @@ fun newTestComponent(pre: Map<String, Any?> = emptyMap()): MainScreenState = Mai
 		}
 	case "device":
 		// No separate entry point — MainActivity.onCreate is it, and
-		// scaffold patches it to call TestAgentBootstrap.start(this).
+		// starts the agent before it sets its content (agentBootstrap).
 		if err := writeAndroidSourceFile(sink, prefix+"TestAgentBootstrap.kt", req.Lang, ktOpts, deviceAgentBootstrapKotlin(cfg.Package)); err != nil {
 			return err
 		}

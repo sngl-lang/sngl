@@ -138,7 +138,7 @@ ui.app {
     page()
 }
 -- testrun/android/kotlin/handed.sngl/page/1 --
-sha256:866349b3614534c03ba379ca9d081395
+sha256:b3115ae9f4a385cef06e5d9ea8e113fe
 {
   "results": [
     {
@@ -148,7 +148,7 @@ sha256:866349b3614534c03ba379ca9d081395
   ]
 }
 -- testrun/android/kotlin/held.sngl/page/1 --
-sha256:188f1af910bfcda9a7e94b9667a2aa40
+sha256:7711b980623fe544471315df312fe7ee
 {
   "results": [
     {
@@ -158,7 +158,7 @@ sha256:188f1af910bfcda9a7e94b9667a2aa40
   ]
 }
 -- testrun/android/kotlin/returned.sngl/page/1 --
-sha256:8d1692c3d6e171a4c1100fa84602c910
+sha256:9954f82fb0c7ca33dd1b7378b76b1640
 {
   "results": [
     {

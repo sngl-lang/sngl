@@ -129,6 +129,10 @@ type KtIRContext struct {
 	// a bare return in a Kotlin lambda would return from the function the
 	// lambda is written in, which Kotlin refuses for one not inlined.
 	returnTo string
+	// Package is the package of the file kc writes, which an import written
+	// with a leading dot is in: android's generated theme is
+	// `.ui.theme.AppTheme`, in whatever package the app is.
+	Package string
 }
 
 // NewIRContext creates a KtIRContext from a codegen ExprCtx.
@@ -141,7 +145,7 @@ func NewIRContext(ctx *codegen.ExprCtx) *KtIRContext {
 // of its own would require of nobody. Android's hoisted state class is
 // written through one, since its members reach each other through `this`.
 func (kc *KtIRContext) Unrewritten() *KtIRContext {
-	return &KtIRContext{Ctx: kc.Ctx, imports: kc.imports}
+	return &KtIRContext{Ctx: kc.Ctx, imports: kc.imports, Package: kc.Package}
 }
 
 // RequireImport records that the emitted Kotlin file needs the given import.
@@ -190,10 +194,14 @@ func (kc *KtIRContext) NameAs(fqn, alias string) string {
 // androidx.compose.ui.Alignment), the import goes through Name, so it is
 // aliased around whatever else claims the simple name. Any other name is
 // written as the mark gave it, beside the import as it is. A declaration with
-// no path names a global or a fully-qualified name, and imports nothing.
+// no path names a global or a fully-qualified name, and imports nothing. A
+// path starting with a dot is in the file's own Package.
 func (kc *KtIRContext) NativeName(path, name string) string {
 	if path == "" {
 		return name
+	}
+	if rel, ok := strings.CutPrefix(path, "."); ok && kc.Package != "" {
+		path = kc.Package + "." + rel
 	}
 	simple := simpleName(path)
 	if name == simple {

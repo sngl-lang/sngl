@@ -67,9 +67,10 @@ func libraryFrom(coord string, sha256 string) ir.Macro
 #[libraryFrom("coord", "sha256")]
 const component library[F any](const coord string, const sha256 string = "") F {}
 
-// What the activity showing the program is doing, for the content to read:
+// Whether the activity showing the program is in picture-in-picture, for the
+// content to read:
 //
-//     android.activity {
+//     android.pictureInPicture {
 //         component content(pictureInPictureMode) {
 //             pictureInPictureMode ? video() : page()
 //         }
@@ -78,8 +79,10 @@ const component library[F any](const coord string, const sha256 string = "") F {
 // The host tells the activity, which the component overrides to hear
 // (`#[kt.override]`), and the content is written against the value like any
 // other, so what to show in picture-in-picture is the program's to decide.
-// The app says it may be shown so with `supportsPictureInPicture`.
-component activity(content component(pictureInPictureMode bool) ui.node) ui.node {
+// The app says it may be shown so with `supportsPictureInPicture`. It is a
+// node in the window rather than part of `activity`, so a test, which
+// composes the window and not the activity, reaches it.
+component pictureInPicture(content component(pictureInPictureMode bool) ui.node) ui.node {
     var pip = false
 
     #[kt.override("onPictureInPictureModeChanged")]
@@ -147,11 +150,85 @@ const component app(
 component ui.app[platform](name, icon, description, version, id, color, title, canGoBack, @error, @back, @key, content) {
     var visible = true
     app(name=name, icon=icon, description=description, version=version, package=id, color=color) {
-        ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
-            content
+        activity {
+            ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+                content
+            }
         }
     }
 }
+
+// The app's Activity: the class Android makes to show the program, which is
+// `MainActivity` so the manifest and every launch name it as they always
+// have. Its body is its content, set once its `onCreate` funcs have run: the
+// theme around the app's surfaces, with the activity provided to them as
+// `host`. What the content is -- the window -- is what a test composes, and
+// a test makes no activity.
+//
+// Every app has one. `ui.app` holds it, and an `android.app` a program
+// writes holds it around its surfaces unless one of them is an activity of
+// the program's own (`#[android.component(activity)]`), which then writes
+// what this one does -- `edgeToEdge`, `startProcess`, `theme` -- as it
+// chooses. Sources only (`--opt main=false`), the class is
+// `abstract class SnglMainActivity`, carrying the overrides, for the host to
+// extend and set its content.
+#[android.component(activity)]
+component activity(surfaces ...component ui.surface) ui.surface {
+    #[kt.self("MainActivity")]
+    var self ComponentActivity
+
+    #[kt.override("onCreate")]
+    func created(saved option[Bundle]) {
+        edgeToEdge(self)
+        startProcess(self)
+    }
+
+    host(self) {
+        theme {
+            surfaces
+        }
+    }
+}
+
+// What an Activity is made again from: its saved state, null the first time.
+#[kt.native("android.os.Bundle")]
+struct Bundle {}
+
+// Draws the activity edge to edge: the content goes under the status and
+// navigation bars, which are transparent with dark icons. The theme is always
+// light, so the icons are always dark; the default follows the device's dark
+// mode, which on a dark device drew white icons over the app's white.
+func edgeToEdge(a ComponentActivity) {
+    enableEdgeToEdge(a, lightBars(transparentScrim, transparentScrim), lightBars(transparentScrim, transparentScrim))
+}
+
+// androidx's edge to edge, each bar drawn as its style says.
+#[kt.native("enableEdgeToEdge", "androidx.activity.enableEdgeToEdge", method, named)]
+func enableEdgeToEdge(a ComponentActivity, statusBarStyle SystemBarStyle, navigationBarStyle SystemBarStyle)
+
+// How a system bar is drawn edge to edge.
+#[kt.native("androidx.activity.SystemBarStyle")]
+struct SystemBarStyle {}
+
+// A bar with dark icons over the scrim: Android's light style.
+#[kt.native("SystemBarStyle.light", "androidx.activity.SystemBarStyle")]
+func lightBars(scrim int, darkScrim int) SystemBarStyle
+
+// No scrim behind a bar's icons.
+#[kt.native("android.graphics.Color.TRANSPARENT")]
+const transparentScrim int
+
+// Starts the program's process where nothing has: SnglApplication does
+// before any activity runs where the manifest names it, and a host naming an
+// Application of its own may not have. A no-op past the first.
+#[kt.native("SnglProcess.start")]
+func startProcess(a ComponentActivity)
+
+// The app's theme around what it holds: Material's, with the app's `color`
+// as its primary where it sets one. The generated theme is in the app's
+// package, which the dot says.
+#[kt.native("AppTheme", ".ui.theme.AppTheme")]
+component theme(surfaces ...component ui.surface) ui.surface
 
 // android's options and capabilities: the node a build of this platform
 // reads its options from, and the identity `host` is compared with.

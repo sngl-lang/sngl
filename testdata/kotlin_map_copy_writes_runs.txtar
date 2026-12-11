@@ -153,4 +153,4 @@ class MainScreenTest {
 
 }
 -- run/kotlin/android --
-pass sha256:4fa90b6bdccf717eca4151b4f5af1054
+pass sha256:8446b84d557d2bc6852f7aa68fd56ffa

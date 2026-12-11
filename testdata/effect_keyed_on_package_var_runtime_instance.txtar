@@ -5757,6 +5757,6 @@ pass sha256:10069b9cf5390c0136a6df498ed9d831
 -- run/go/gtk4 --
 pass sha256:c1faa2154fff35f293aca1a75cb86bf2
 -- run/kotlin/android --
-pass sha256:9d0a53dc71023e2d28759b39a62af741
+pass sha256:00e78b2bd1695c4c6e151cdab13f6c9b
 -- run/none/html --
 pass sha256:c72af47cd69d5e47cf9c262699337ce8

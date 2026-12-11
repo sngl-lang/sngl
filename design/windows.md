@@ -588,14 +588,53 @@ what the host tells the activity is state a scoped slot hands the content.**
 `android.app` and on `platform` (so `--opt` reaches them), written on the
 launcher `<activity>` only where set (`android_activity_manifest.txt`). The
 other direction -- the host calling `onPictureInPictureModeChanged` -- is not
-an option and not a native a program writes: `android.activity` holds the
-value, overrides the method with `#[kt.override]` to hear it, and hands it to
-`component content(pictureInPictureMode) { … }`, so what is shown in
+an option and not a native a program writes: `android.pictureInPicture` holds
+the value, overrides the method with `#[kt.override]` to hear it, and hands it
+to `component content(pictureInPictureMode) { … }`, so what is shown in
 picture-in-picture is decided in sngl and only the host's method is android's
 (`testdata/android_activity_slot.txtar`). It holds state, so it does not say
 `const`: a target package's component that does not is a body like a
 program's, kept a component where it holds state, and only one that says
 const is held to the strict inline (`TestTargetPackageComponentsAreConst`).
+It is a node in the window, not part of the activity below, because a test
+composes the window and never the activity: folded into the activity, the
+slot would be out of every test's reach. It was `android.activity` until the
+activity itself took the name.
+
+**The app's Activity is a component of `sngl:platform/android`, and Go writes
+none.** `activity` is marked `#[android.component(activity)]`, binds
+`#[kt.self("MainActivity")] var self`, and is everything the scaffold's
+MainActivity was: its `onCreate` func draws edge to edge and starts the
+process (`edgeToEdge`, `startProcess`, natives a program's own activity calls
+too), and its body is `host(self) { theme { surfaces } }`, `theme` a
+`#[kt.native]` component over the generated `AppTheme` (its module
+`.ui.theme.AppTheme`, a leading dot being the app's package,
+`KtIRContext.Package`). `ui.app`'s override is `app(…) { activity { ui.window(…) { content } } }`. A program writing `android.app #id(…) { … }`
+gets the same activity around what it holds unless one of its surfaces is an
+activity of the program's own (`android_host_activity.txtar`), which then
+writes what the lib's does as it chooses. That cannot be said in `app`'s
+declaration -- a root's body is never rendered, `ir.BuildBody` taking what its
+host holds -- so the checker says it, once, as it collects the artifact
+(`holdInActivity`): it finds the activity in the host's own package by its
+mark and puts what the host holds inside it, before the analyses and the
+family check read the body. The two are then the same program to every phase
+after the check (`cmd/sngl/testdata/android_default_activity.txt`).
+
+The lowering splices the activity like any class component, so nothing marks
+where its body ends and its slot's content begins; android parts the view at
+the window (`activityContent`). A native composable of the surface family
+holds surfaces, so it stands outside the window: those nodes are the
+activity's, and what they hold is MainScreen's, in their place. So MainScreen
+is the window and what is written beside it, as before -- a root effect in
+`android.app`'s slot is still above the window -- and only the class composes
+the activity's body, around `MainScreen()` (`activityBodyKt`). A test, a
+sources-only build and a batch snapshot draw MainScreen and never the
+activity, as they never ran the scaffold's MainActivity: Robolectric hosts
+MainScreen in an activity of its own, a sources-only build's host extends
+`abstract class SnglMainActivity` and sets its own content, and a batch
+snapshot's activities wrap each doc's MainScreen in the theme themselves
+(`writeActivityKt`, the one activity Go still writes). Nothing about the
+manifest moved: it names the class, with the artifact's options on it.
 
 Three things an artifact made visible. A program imports each platform whose
 host it writes, so a build asks for the C links of its own platform's package

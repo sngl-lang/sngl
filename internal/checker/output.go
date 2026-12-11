@@ -1,6 +1,8 @@
 package checker
 
 import (
+	"slices"
+
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
 )
@@ -256,6 +258,7 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 			})
 			continue
 		}
+		c.holdInActivity(host)
 		nodes := []*ir.NodeInst{node}
 		if host != node {
 			plat = ir.ArtifactTarget(host.Component.In(c.pkg))
@@ -289,6 +292,36 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 		}
 		c.pkg.Outputs = append(c.pkg.Outputs, out)
 	}
+}
+
+// holdInActivity puts what host holds inside the activity its platform's
+// package declares -- the component marked `#[android.component(activity)]`,
+// found by the mark -- unless something it holds is an activity of the
+// program's own. Every android app has exactly one activity: `ui.app`'s
+// override writes the lib's, and a program writing `android.app #id { … }`
+// gets it without writing it, as its app always had a MainActivity. The
+// host's own body is never rendered (ir.BuildBody takes what it holds), so
+// its declaration cannot say this, and it is said here, once, before the
+// analyses and the family check that follow read the body as written.
+func (c *checker) holdInActivity(host *ir.NodeInst) {
+	hc := host.Component.In(c.pkg)
+	if hc == nil || hc.Pkg == nil {
+		return
+	}
+	isActivity := func(comp *ir.Component) bool {
+		return comp != nil && comp.HostClass != nil && comp.HostClass.Kind == "activity"
+	}
+	i := slices.IndexFunc(hc.Pkg.Components, isActivity)
+	if i < 0 {
+		return
+	}
+	for _, st := range host.Children {
+		if n, ok := st.(*ir.NodeInst); ok && isActivity(n.Component.In(c.pkg)) {
+			return
+		}
+	}
+	act := hc.Pkg.Components[i]
+	host.Children = []ir.Stmt{&ir.NodeInst{Name: act.Name, Component: ir.RefTo(act), Children: host.Children, Site: host.AST}}
 }
 
 // nodePos is where a node was written.

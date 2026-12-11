@@ -170,7 +170,8 @@ func TestBatchCodegen(t *testing.T) {
 
 // TestSingleActivityManifestUnchanged guards against accidentally breaking
 // the non-batch code path: directBuildFiles should still produce the
-// canonical single-MainActivity manifest.
+// canonical single-MainActivity manifest, and no MainActivity.kt, the class
+// being the library's activity component, which MainScreen.kt declares.
 func TestSingleActivityManifestUnchanged(t *testing.T) {
 	noGradle2 := false
 	files := directBuildFiles(Config{Package: "test.sngl.app", Gradle: &noGradle2}.withDefaults(), reached{}, false)
@@ -186,8 +187,8 @@ func TestSingleActivityManifestUnchanged(t *testing.T) {
 			sawMainActivity = true
 		}
 	}
-	if !sawMainActivity {
-		t.Errorf("default scaffold should still emit MainActivity.kt")
+	if sawMainActivity {
+		t.Errorf("the scaffold should write no MainActivity.kt")
 	}
 	if !strings.Contains(manifest, `android:name=".MainActivity"`) {
 		t.Errorf("default manifest missing MainActivity:\n%s", manifest)

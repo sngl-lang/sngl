@@ -29,12 +29,8 @@ func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 	static := func(name, content string) *codegen.OutputFile {
 		return codegen.BytesFile(name, []byte(content))
 	}
-	files := []*codegen.OutputFile{file("AndroidManifest.xml", writeManifestXML)}
-	// A program declaring its own activity has MainScreen.kt declare it.
-	if d.HostActivity == "" {
-		files = append(files, file("MainActivity.kt", writeMainActivityKt))
-	}
-	files = append(files, file("Theme.kt", writeThemeKt))
+	// The app's activity is a component, which MainScreen.kt declares.
+	files := []*codegen.OutputFile{file("AndroidManifest.xml", writeManifestXML), file("Theme.kt", writeThemeKt)}
 	// A batch snapshot's activities each show a doc of their own package,
 	// whose process each activity starts; one program's app has one.
 	if len(d.Activities) == 0 {
@@ -172,13 +168,10 @@ type nopCloser struct{ io.Writer }
 
 func (nopCloser) Close() error { return nil }
 
-func writeMainActivityKt(w io.Writer, d scaffoldData) {
-	writeActivityKt(w, d, "MainActivity", "")
-}
-
-// writeActivityKt writes the Activity class that shows a screen: MainActivity
-// showing MainScreen, or for a batch snapshot one Activity per doc, showing
-// the MainScreen screenImport names in the doc's own package (`fqn as Alias`).
+// writeActivityKt writes a batch snapshot's Activity for one doc, showing the
+// MainScreen screenImport names in the doc's own package (`fqn as Alias`). An
+// app's activity is sngl:platform/android's `activity` component instead,
+// whose body a snapshot's sources-only build of the doc does not compose.
 func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
 	e := kotlinFile(w, d.Package)
 	e.RequireImport("android.os.Bundle")
@@ -187,18 +180,11 @@ func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
 	e.RequireImport("androidx.activity.enableEdgeToEdge")
 	e.RequireImport("androidx.activity.SystemBarStyle")
 	e.RequireImport(d.Package + ".ui.theme.AppTheme")
-	screen, process := "MainScreen", "SnglProcess"
-	if screenImport != "" {
-		screen = e.RequireImport(screenImport)
-		// The doc's package, which declares the SnglProcess its screen reads.
-		pkg, _, _ := strings.Cut(screenImport, ".MainScreen")
-		process = pkg + ".SnglProcess"
-	}
-	base := "ComponentActivity"
-	if d.ActivityBase != "" && screenImport == "" {
-		base = d.ActivityBase
-	}
-	fmt.Fprintf(e, `class %s : %s() {
+	screen := e.RequireImport(screenImport)
+	// The doc's package, which declares the SnglProcess its screen reads.
+	pkg, _, _ := strings.Cut(screenImport, ".MainScreen")
+	process := pkg + ".SnglProcess"
+	fmt.Fprintf(e, `class %s : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The theme is always light, so the bars' icons are always dark.
@@ -210,13 +196,7 @@ func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
         )
         // Started already by SnglApplication where the manifest names it;
         // a host naming an Application of its own may not have.
-        %s.start(this)`, class, base, process)
-	if d.HasTestAgentBootstrap {
-		io.WriteString(e, `
-        if ((intent?.getIntExtra("SNGL_AGENT_PORT", 0) ?: 0) > 0) {
-            TestAgentBootstrap.start(this)
-        }`)
-	}
+        %s.start(this)`, class, process)
 	fmt.Fprintf(e, `
         setContent {
             AppTheme {

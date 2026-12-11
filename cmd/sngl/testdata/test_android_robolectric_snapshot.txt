@@ -26,7 +26,7 @@ func testGreeterSnapshot(t Test, c greeter) {
 app {
 }
 -- testrun/android/kotlin/app.sngl/greeter/1 --
-sha256:d603ec9aafe3908cfadb52240eed9ea1
+sha256:4a5d3b54ca521abf8ef2ef84583ecfc6
 {
   "results": [
     {
@@ -39,7 +39,7 @@ sha256:d603ec9aafe3908cfadb52240eed9ea1
   }
 }
 -- testrun/android/kotlin/app.sngl/greeter/2 --
-sha256:6bbfd86274118d520c4a0fc90c373744
+sha256:ba2fec029c2d4c0a78413877dbb01510
 {
   "results": [
     {

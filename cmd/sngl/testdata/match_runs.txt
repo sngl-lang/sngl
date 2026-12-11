@@ -170,7 +170,7 @@ app {
     panel
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:c9d100b5e304c5dd93abd7d6e1ed09b5
+sha256:75e2905cfb3ab647a50a832a7add5ccf
 {
   "results": [
     {
@@ -180,7 +180,7 @@ sha256:c9d100b5e304c5dd93abd7d6e1ed09b5
   ]
 }
 -- testrun/android/kotlin/app.sngl/panel/1 --
-sha256:7b75be1abe06dd2c597f123360b3795e
+sha256:dd6810819c8681aa3e521ee15a61e337
 {
   "results": [
     {

@@ -65,7 +65,7 @@ func testDroppingATabDropsItsPanel(t test.Test, c main) {
     t.assert(c.flavor == null)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:899b25fc0362d88f00091e0b4217510a
+sha256:d3755e39e38264023222abe27e4b5645
 {
   "results": [
     {

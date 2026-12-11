@@ -79,7 +79,7 @@ ui.app(title="Sliders") {
     main()
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:147405fef8c83d81ddadb26e8204c9c9
+sha256:94cb4814298785559658a6c86fd04fad
 {
   "results": [
     {

@@ -4113,7 +4113,7 @@ pass sha256:24d88d295148fd8f908044f152cc4f1c
 -- run/go/gtk4 --
 pass sha256:29d75d539734c9cf048316f9344ff82d
 -- run/kotlin/android --
-pass sha256:1fb906aea71c03781f9d3bb14e22d0ae
+pass sha256:125f7c2de66a1c32d396235edac6b3da
 -- run/none/html --
 pass sha256:ec9582d646c8ca2e5e3729f7da834c67
 -- testrun/html/none/component_nested_func.sngl/main/1 --

@@ -84,7 +84,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/android/kotlin/clash.sngl/main/1 --
-sha256:e9d543d303813fb4d8af6304283018cf
+sha256:51f754d48e7e89f4c2d76a6689d9f3b2
 {
   "results": [
     {
