@@ -1,0 +1,61 @@
+# android.host is the activity a component is shown in. A root effect runs
+# when the process starts, under no activity, so its read is the context's
+# default, which raises where it is read: the program builds, and nothing
+# reads a lateinit or fails to compile.
+
+sngl generate --platform=android --language=kotlin --opt=main=true --out=out app.sngl
+grep 'val noHost: ComponentActivity get\(\) = throw IllegalStateException\("android.host: no activity hosts this"\)' out/app/src/main/java/us/x/host/MainScreen.kt
+grep 'state.done = SnglProcess.noHost.isFinishing\(\)' out/app/src/main/java/us/x/host/MainScreen.kt
+
+# A host method runs under what its class provides and nothing a provider in
+# the content wrote, so an override reading a context the class does not
+# provide reads its default, which the method hands the func; the context is
+# not a parameter of the host method.
+
+sngl generate --platform=android --language=kotlin --opt=main=true --out=toneout tone.sngl
+grep 'override fun onUserLeaveHint\(\) \{' toneout/app/src/main/java/us/x/tone/MainScreen.kt
+grep 'state.leaving__inst0\("plain"\)' toneout/app/src/main/java/us/x/tone/MainScreen.kt
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("isFinishing", "", method)]
+func finishing(a android.ComponentActivity) bool
+
+android.app #phone(package="us.x.host") {
+    var done = false
+
+    effect(@mount {
+        done = finishing(android.host)
+    })
+    ui.window(title="x") {
+        ui.text(value="hi")
+    }
+}
+-- tone.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component var tone = "plain"
+
+component leave ui.node {
+    var said = ""
+
+    #[kt.override("onUserLeaveHint")]
+    func leaving() {
+        said = tone
+    }
+
+    ui.text(value=said)
+}
+
+android.app #phone(package="us.x.tone") {
+    ui.window(title="x") {
+        tone("loud") {
+            leave()
+        }
+    }
+}

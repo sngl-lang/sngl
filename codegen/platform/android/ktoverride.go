@@ -15,8 +15,8 @@ import (
 const activityBase = "SnglActivity"
 
 // hostOverride is one host method the state's funcs override: its Kotlin
-// parameters, the arguments handing them on, and the funcs it calls, in the
-// order declared.
+// parameters, the arguments handing them on, and the calls it makes on the
+// state, `f(p0)`, in the order declared.
 type hostOverride struct {
 	method       string
 	params, args string
@@ -27,7 +27,14 @@ type hostOverride struct {
 // the method, in the order each method is first named. Two funcs naming one
 // method with different parameters are refused: the host calls the method
 // one way.
-func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func) ([]*hostOverride, error) {
+//
+// A func reading a context takes its value as a parameter the lowering added
+// (`__ctx_<name>`), which is not the host method's: the class hands it what
+// the method runs under. That is `this` for a context the class provides with
+// its self var (provides, `host(self) { … }`), and the context's default for
+// any other, since nothing else a provider wrote is around a method the host
+// calls.
+func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func, provides []*ir.Context) ([]*hostOverride, error) {
 	var methods []*hostOverride
 	byMethod := map[string]*hostOverride{}
 	for _, fn := range funcs {
@@ -38,11 +45,16 @@ func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func) ([]*hostOverride, e
 		if len(fnParams) > 0 && isReceiverParam(fn, fnParams[0]) {
 			fnParams = fnParams[1:]
 		}
-		params := make([]string, len(fnParams))
-		args := make([]string, len(fnParams))
-		for i, p := range fnParams {
-			params[i] = fmt.Sprintf("p%d: %s", i, kotlin.IRTypeToKt(kc.Ctx.Pkg, p.Type))
-			args[i] = fmt.Sprintf("p%d", i)
+		var params, args, callArgs []string
+		for _, p := range fnParams {
+			if p.Context != nil {
+				callArgs = append(callArgs, contextArg(kc, p.Context, provides))
+				continue
+			}
+			arg := fmt.Sprintf("p%d", len(args))
+			params = append(params, arg+": "+kotlin.IRTypeToKt(kc.Ctx.Pkg, p.Type))
+			args = append(args, arg)
+			callArgs = append(callArgs, arg)
 		}
 		o := byMethod[fn.KtOverride]
 		if o == nil {
@@ -52,9 +64,20 @@ func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func) ([]*hostOverride, e
 		} else if o.params != strings.Join(params, ", ") {
 			return nil, ir.Decline("android", "#[kt.override(%q)] on %s takes (%s) where another func overriding it takes (%s): the host calls the method one way", fn.KtOverride, fn.Name, strings.Join(params, ", "), o.params)
 		}
-		o.calls = append(o.calls, fn.Name)
+		o.calls = append(o.calls, fn.Name+"("+strings.Join(callArgs, ", ")+")")
 	}
 	return methods, nil
+}
+
+// contextArg is what a host method hands a func for ctx: `this` where the
+// class provides it with its self var, else the context's default.
+func contextArg(kc *kotlin.KtIRContext, ctx *ir.Context, provides []*ir.Context) string {
+	for _, p := range provides {
+		if ir.Of(kc.Ctx.Pkg, p) == ir.Of(kc.Ctx.Pkg, ctx) {
+			return "this"
+		}
+	}
+	return kc.EvalExpr(ctx.Default)
 }
 
 // writeActivityBaseKt writes SnglActivity: one override for each host method
@@ -62,7 +85,7 @@ func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func) ([]*hostOverride, e
 // handed and then each func, in the order declared. It reports whether it
 // wrote one.
 func writeActivityBaseKt(b *strings.Builder, kc *kotlin.KtIRContext, stateFuncs []*ir.Func) (bool, error) {
-	methods, err := hostOverrides(kc, stateFuncs)
+	methods, err := hostOverrides(kc, stateFuncs, nil)
 	if err != nil || len(methods) == 0 {
 		return false, err
 	}
@@ -75,7 +98,7 @@ func writeActivityBaseKt(b *strings.Builder, kc *kotlin.KtIRContext, stateFuncs 
 		fmt.Fprintf(b, "        super.%s(%s)\n", o.method, o.args)
 		b.WriteString("        val state = SnglProcess.started(this)\n")
 		for _, call := range o.calls {
-			fmt.Fprintf(b, "        state.%s(%s)\n", call, o.args)
+			fmt.Fprintf(b, "        state.%s\n", call)
 		}
 		b.WriteString("    }\n")
 	}

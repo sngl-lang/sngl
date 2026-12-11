@@ -1589,6 +1589,11 @@ type HostClass struct {
 	Component string
 	// Kind is "activity" or "service".
 	Kind string
+	// Provides are the contexts the component provides with its self var,
+	// `host(self) { … }`: a method of the class reads each as its `this`.
+	// The checked declarations, shared by every clone and build, as
+	// Param.Context is: a reader compares through Of.
+	Provides []*Context `json:"-"`
 	// Service is a service's manifest entry, its Class "." + Name. Zero for
 	// an activity.
 	Service AndroidService
@@ -2038,6 +2043,12 @@ type Param struct {
 	// Const is the `const` prefix: the argument is a compile-time value at
 	// every call site, so a read of the parameter is one too (IsConst).
 	Const bool `json:",omitempty"`
+	// Context is the context whose value the parameter carries, where the
+	// context lowering added it (`__ctx_<name>`); nil for one written. A
+	// caller the lowering never sees -- a host calling an override -- hands
+	// the value itself, and this says which context it is. Shared by every
+	// clone, as CAlias is.
+	Context *Context `json:"-"`
 	// Variadic is a function's last parameter written `...T`. Its Type is
 	// list[T]: the checker packs the positional arguments past the others
 	// into a list literal at each call, so nothing after it sees anything

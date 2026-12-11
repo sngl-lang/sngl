@@ -31,6 +31,9 @@ func writeProcessKt(b *strings.Builder, kc *kotlin.KtIRContext, cfg Config, moun
 	if callsNative(kc.Ctx.Pkg, appContextNative) {
 		fmt.Fprintf(b, "    fun appContext(): %s = context\n\n", ctxType)
 	}
+	if readsNative(kc.Ctx.Pkg, noHostNative) {
+		fmt.Fprintf(b, "    val noHost: %s get() = throw IllegalStateException(\"android.host: no activity hosts this\")\n\n", kc.Name("androidx.activity.ComponentActivity"))
+	}
 	fmt.Fprintf(b, "    fun start(context: %s) {\n", ctxType)
 	b.WriteString("        if (::state.isInitialized) return\n")
 	b.WriteString("        this.context = context.applicationContext\n")
@@ -77,6 +80,24 @@ func writeApplicationKt(w io.Writer, pkg string) {
 // appContextNative is what sngl:platform/android's appContext names: the
 // process's application Context, declared where the program reaches it.
 const appContextNative = "SnglProcess.appContext"
+
+// noHostNative is what sngl:platform/android's noHost names: the default of
+// its `host` context, read where no activity provides one, which raises.
+const noHostNative = "SnglProcess.noHost"
+
+// readsNative reports whether pkg reads the Kotlin host value named name.
+func readsNative(pkg *ir.Package, name string) bool {
+	found := false
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		if id, ok := n.(*ir.Ident); ok {
+			if v, ok := id.Sym.In(pkg).(*ir.Var); ok && ir.IsHostValue(v) && v.Foreign.Scheme == "kotlin" && v.Foreign.Name == name {
+				found = true
+			}
+		}
+		return nil
+	})
+	return found
+}
 
 // callsNative reports whether pkg calls the Kotlin native named name.
 func callsNative(pkg *ir.Package, name string) bool {

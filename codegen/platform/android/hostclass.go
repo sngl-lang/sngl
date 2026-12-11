@@ -47,7 +47,7 @@ func selfMemberKt(kc *kotlin.KtIRContext, v *ir.Var) string {
 // clears the self var once those naming it have run.
 func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []hostClass) error {
 	for _, hc := range classes {
-		methods, err := hostOverrides(kc, hc.Overrides)
+		methods, err := hostOverrides(kc, hc.Overrides, hc.Decl.Provides)
 		if err != nil {
 			return err
 		}
@@ -75,7 +75,7 @@ func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []ho
 				fmt.Fprintf(b, "        %s\n", line)
 			}
 			for _, call := range o.calls {
-				fmt.Fprintf(b, "        state.%s(%s)\n", call, o.args)
+				fmt.Fprintf(b, "        state.%s\n", call)
 			}
 			for _, line := range after[o.method] {
 				fmt.Fprintf(b, "        %s\n", line)

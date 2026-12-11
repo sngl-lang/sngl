@@ -9,7 +9,15 @@ of that class, calling super and then the func on the process's state, and
 Nothing else is the Activity: there is no SnglActivity and no scaffold
 MainActivity.kt.
 
+The activity provides itself to what it hosts, `android.host(self) { … }`, and
+a component rendered in the window reads it. `leave` declares no `#[kt.self]`,
+so its `#[kt.override]` func is a method of the activity it is rendered under
+all the same, and there the read is the class's `this`, handed to the func as
+the context's value. Its button's handler reads the provider's value, which
+is `self` on the process's state: the activity alive, or a raise.
+
 deny * `SnglActivity` -- the program's activity is the class the overrides are methods of
+deny * `fun onUserLeaveHint\(p0` -- the context is not a parameter of the host method
 
 targets android
 
@@ -18,16 +26,13 @@ import android "sngl:platform/android"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
-#[kt.native("androidx.activity.ComponentActivity")]
-struct Activity {}
-
 #[kt.native("isFinishing", "", method)]
-func finishing(a Activity) bool
+func finishing(a android.ComponentActivity) bool
 
 #[android.component(activity)]
 component host(surfaces ...component ui.surface) ui.surface {
     #[kt.self("MainActivity")]
-    var self Activity
+    var self android.ComponentActivity
     var resumed = 0
 
     #[kt.override("onResume")]
@@ -37,13 +42,30 @@ component host(surfaces ...component ui.surface) ui.surface {
         }
     }
 
-    surfaces
+    android.host(self) {
+        surfaces
+    }
+}
+
+component leave ui.node {
+    var left = false
+    var tapped = false
+
+    #[kt.override("onUserLeaveHint")]
+    func leaving() {
+        left = finishing(android.host)
+    }
+
+    ui.button(text="finishing?", @click {
+        tapped = finishing(android.host)
+    })
 }
 
 android.app #phone(package="us.x.host") {
     host {
         ui.window(title="x") {
             ui.text(value="hi")
+            leave()
         }
     }
 }
@@ -64,13 +86,17 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
-import android.app.Activity as Activity_2
+import android.app.Activity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.shape.CircleShape
 
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
@@ -79,10 +105,15 @@ fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
 class MainScreenState {
+    var left__inst0 by mutableStateOf(false)
+    var tapped__inst0 by mutableStateOf(false)
     var visible__inst0 by mutableStateOf(true)
     var resumed__inst0 by mutableStateOf(0)
     var __live_self__inst0: ComponentActivity? = null
     val self__inst0: ComponentActivity get() = __live_self__inst0 ?: throw IllegalStateException("host.self: no MainActivity is alive")
+    fun leaving__inst0(__ctx_host: androidx.activity.ComponentActivity) {
+        left__inst0 = __ctx_host.isFinishing()
+    }
     fun again__inst0() {
         if (!self__inst0.isFinishing()) {
         	resumed__inst0 += 1
@@ -114,6 +145,12 @@ class MainActivity : ComponentActivity() {
         setContent { AppTheme { MainScreen() } }
     }
 
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        val state = SnglProcess.started(this)
+        state.leaving__inst0(this)
+    }
+
     override fun onResume() {
         super.onResume()
         val state = SnglProcess.started(this)
@@ -135,14 +172,14 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             state.visible__inst0 = true
         }
     }
-    val __closing = LocalContext.current as? Activity_2
+    val __closing = LocalContext.current as? Activity
     LaunchedEffect(state.visible__inst0) {
         if (!(state.visible__inst0)) {
             __closing?.finish()
         }
     }
     if (state.visible__inst0) {
-        val __activity = LocalContext.current as? Activity_2
+        val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
                 __activity?.moveTaskToBack(true)
@@ -150,8 +187,15 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
                 __activity.finish()
             }
         }
-        Text(text = "hi", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        Column {
+            Text(text = "hi", modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Button(onClick = {
+                state.tapped__inst0 = state.self__inst0.isFinishing()
+            }, modifier = Modifier.safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
+                Text(text = "finishing?", modifier = Modifier)
+            }
+        }
     }
 }
 -- run/kotlin/android --
-pass sha256:82029f763b8592ecfdef1014d634191c
+pass sha256:30cd3e3568ab284f96e5bcef98b6bd71

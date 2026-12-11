@@ -568,6 +568,14 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 	if hc.Kind == "service" {
 		hc.Service.Class = "." + hc.Name
 	}
+	_ = ir.WalkStmts(comp.Stmts, func(s ir.Stmt) error {
+		if p, ok := s.(*ir.ContextProvider); ok {
+			if id, ok := p.Value.(*ir.Ident); ok && id.Sym.Raw == ir.Symbol(self) {
+				hc.Provides = append(hc.Provides, p.Ref.Raw)
+			}
+		}
+		return nil
+	})
 	comp.HostClass = hc
 	self.SelfOf = hc
 }

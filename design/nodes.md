@@ -693,6 +693,31 @@ declaration itself. Two things about the name that are easy to get wrong:
   there is
   (`testdata/android_host_activity.txtar`,
   `cmd/sngl/testdata/android_host_class_conditional.txt`).
+- **The activity is a context its content reads, and a host method hands an
+  override its value.** `sngl:platform/android` declares `component var host ComponentActivity = noHost`, and an activity provides itself to what it
+  hosts, `android.host(self) { surfaces }`. Nothing about the read is new in
+  a view or a handler: `passContext` hands the provider's value, `self`, which
+  on android is the raising getter on `MainScreenState`, so a handler reads
+  the activity that is alive or raises. An override is the one func no sngl
+  caller reaches. It still takes the context as the hidden `__ctx_<name>`
+  parameter, which the method wiring had made a parameter of the host
+  method (`onUserLeaveHint(p0: ComponentActivity)`, which overrides
+  nothing). So `addHiddenParams` says which context a parameter carries
+  (`Param.Context`), `checkHostClass` records the contexts the component
+  provides with its self var (`HostClass.Provides`), and `hostOverrides`
+  hands `this` for those and the context's default for any other, since a
+  method the host calls stands under nothing else. Both fields are checked
+  declarations shared by every clone and build (`fieldShare`) and compared
+  through `ir.Of`: a `[]Ref` there was repointed in place by the build,
+  writing the checked package. Carrying the value in process state, as
+  `self` already is, was preferred to capturing it at the composition site,
+  because the provider's value already is that state and `passContext`
+  needed no change. The default is a `#[kt.native]` const,
+  `SnglProcess.noHost`, a getter that throws, not a call: a call is not
+  rereadable, so a component reached under no provider held it in a state
+  var initialized at start-up and raised as the process started rather than
+  where it was read (`testdata/android_host_activity.txtar`,
+  `cmd/sngl/testdata/android_host_context.txt`).
 - **What a reached declaration says a build needs is noted before anything
   inlines.** A walk at emit time finds a fact only on a native: the lowering
   inlines a component into its caller and the optimizer folds a pure func's

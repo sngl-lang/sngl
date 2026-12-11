@@ -327,6 +327,28 @@ struct Context {}
 #[kt.native("SnglProcess.appContext")]
 func appContext() Context
 
+// An Android activity, as androidx makes one: the base class of the app's
+// Activity (`#[kt.self] var self ComponentActivity`), and what `host` holds.
+#[kt.native("androidx.activity.ComponentActivity")]
+struct ComponentActivity {}
+
+// The activity the content is shown in. The app's activity provides itself
+// to what it hosts, `host(self) { … }`, and a component reads the one it is
+// rendered under: in a `#[kt.override]` func it is the activity the method
+// is called on, in a view or a handler the activity showing it.
+//
+//     #[kt.override("onUserLeaveHint")]
+//     func leaving() { if playing { enterPip(android.host) } }
+//
+// Read where no activity hosts the reader -- a root effect, say -- it
+// raises.
+component var host ComponentActivity = noHost
+
+// What `host` reads under no activity: it raises. A value, not a call, so a
+// read under no provider raises where it is read and nowhere else.
+#[kt.native("SnglProcess.noHost")]
+const noHost ComponentActivity
+
 #[kt.native("androidx.compose.foundation.ScrollState")]
 struct ScrollState {}
 
