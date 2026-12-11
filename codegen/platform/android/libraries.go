@@ -50,10 +50,11 @@ func coordinates(pkg *ir.Package) []string {
 }
 
 // checkLibraries declines what no build of pkg can read: a library node
-// whose coordinate or hash is no constant, and a coordinate that is not one.
+// whose coordinate, hash or jvm is no constant, and a coordinate that is not
+// one.
 func checkLibraries(pkg *ir.Package) error {
 	if pkg.Reached.UnreadLibrary {
-		return ir.Decline("android", "android.library: the coordinate and the sha256 are constants the build reads where the node is written; write them out, or name a const that does")
+		return ir.Decline("android", "android.library: the coordinate, the sha256 and jvm are constants the build reads where the node is written; write them out, or name a const that does")
 	}
 	for _, l := range pkg.Reached.Libraries {
 		if !ir.IsMavenCoord(l.Coord) {
@@ -226,6 +227,77 @@ func readProjectLibs(dir string) ([]androidtc.Lib, error) {
 		libs = append(libs, androidtc.Lib{Group: l.Group, Module: l.Module, Version: l.Version, SHA256: l.SHA256})
 	}
 	return libs, nil
+}
+
+// projectToolsFile is where a gradle-free output says which tools build it,
+// for the reason projectLibsFile is there: the libraries the program reaches
+// that the native kotlinc cannot build against (android.library's jvm), whose
+// build runs the JVM tools. It is its own file because it is said of a node
+// and not of what selectLibraries chose: a lower version than the one built
+// with says it, and so does a root that has no file. An output with none has
+// no such file.
+const projectToolsFile = "sngl-tools.json"
+
+// projectTools is projectToolsFile: the coordinates that ask for the JVM
+// tools.
+type projectTools struct {
+	JVM []string `json:"jvm"`
+}
+
+// jvmLibraries are the coordinates, of the libraries declared, that need the
+// JVM tools, each once, sorted. Any one makes the build a JVM one.
+func jvmLibraries(declared []ir.AndroidLibrary) []string {
+	var out []string
+	for _, d := range declared {
+		if d.JVM && !slices.Contains(out, d.Coord) {
+			out = append(out, d.Coord)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+func projectToolsJSON(jvm []string) []byte {
+	data, _ := json.MarshalIndent(projectTools{JVM: jvm}, "", "  ")
+	return append(data, '\n')
+}
+
+// emitProjectTools writes projectToolsFile where a library the program
+// declares needs the JVM tools.
+func emitProjectTools(sink codegen.Sink, declared []ir.AndroidLibrary) error {
+	jvm := jvmLibraries(declared)
+	if len(jvm) == 0 {
+		return nil
+	}
+	data := projectToolsJSON(jvm)
+	if err := writeOutputFile(sink, codegen.WriterFile(projectToolsFile, func(w io.Writer) { w.Write(data) })); err != nil {
+		return err
+	}
+	codegen.MarkBoilerplate(sink, projectToolsFile)
+	return nil
+}
+
+// readProjectTools reads the libraries a gradle-free output in dir says need
+// the JVM tools, none where it has no such file, each held to what
+// emitProjectTools writes as readProjectLibs holds a library.
+func readProjectTools(dir string) ([]string, error) {
+	data, err := os.ReadFile(filepath.Join(dir, projectToolsFile))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var tools projectTools
+	if err := json.Unmarshal(data, &tools); err != nil {
+		return nil, ir.Decline("android", "%s: %v", projectToolsFile, err)
+	}
+	for _, coord := range tools.JVM {
+		if !ir.IsMavenCoord(coord) {
+			return nil, ir.Decline("android", "%s: %q is not a library as a build writes one", projectToolsFile, coord)
+		}
+	}
+	return tools.JVM, nil
 }
 
 // mergeLibs is base with project's libraries: one of a module base has

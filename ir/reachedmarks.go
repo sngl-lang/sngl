@@ -16,9 +16,9 @@ type ReachedMarks struct {
 	// Libraries are the android.library nodes reached, each as written.
 	Libraries []AndroidLibrary `json:",omitempty"`
 	// UnreadLibrary says a reached android.library node names its
-	// coordinate or its hash in a way nothing here reads -- a prop handed
-	// down, a call -- for the build to decline rather than leave the
-	// library out.
+	// coordinate or its hash, or says whether it needs the JVM tools, in a
+	// way nothing here reads -- a prop handed down, a call -- for the build
+	// to decline rather than leave the library out.
 	UnreadLibrary bool `json:",omitempty"`
 	// Services are the #[android.service] declarations, and the service
 	// components (HostClass.Service) rendered.
@@ -26,8 +26,9 @@ type ReachedMarks struct {
 }
 
 // LibraryProps names the props of a component whose instances each name a
-// Maven library.
-type LibraryProps struct{ Coord, SHA256 string }
+// Maven library. JVM is the prop saying the library needs the JVM tools, or
+// empty for a component that has none.
+type LibraryProps struct{ Coord, SHA256, JVM string }
 
 // NoLibraryFile is the sha256 of a coordinate that publishes no file of its
 // own: a multiplatform library's root, whose android library is another
@@ -43,6 +44,9 @@ type AndroidLibrary struct {
 	// SHA256 is the hash of the library's file, in hex, or empty where the
 	// node left it out.
 	SHA256 string `json:",omitempty"`
+	// JVM says the native kotlinc cannot build against the library, so a
+	// gradle-free build that reaches the node runs the JVM tools.
+	JVM bool `json:",omitempty"`
 	// Pos is where the node is written.
 	Pos ast.Pos `json:"-"`
 }
@@ -99,13 +103,21 @@ func NoteReachedMarks(pkg *Package) {
 				if h := x.Prop(c.LibraryProps.SHA256); h != nil {
 					lib.SHA256, hashed = constString(pkg, h)
 				}
+				// The prop's default where the node leaves it out, which is a
+				// constant as the prop is.
+				forced := true
+				if name := c.LibraryProps.JVM; name != "" {
+					if i := slices.IndexFunc(c.Props, func(p *Prop) bool { return p.Name == name }); i >= 0 {
+						lib.JVM, forced = constBool(pkg, x.PropValue(c.Props[i]))
+					}
+				}
 				if x.AST != nil {
 					if pos := x.AST.StmtPos(); pos != nil {
 						lib.Pos = *pos
 					}
 				}
 				switch {
-				case !ok || !hashed:
+				case !ok || !hashed || !forced:
 					pkg.Reached.UnreadLibrary = true
 				case !slices.Contains(pkg.Reached.Libraries, lib):
 					pkg.Reached.Libraries = append(pkg.Reached.Libraries, lib)
@@ -131,6 +143,35 @@ func NoteReachedMarks(pkg *Package) {
 	for _, v := range pkg.Vars {
 		_ = Walk(v.Init, visit)
 	}
+}
+
+// constBool is the bool e is where it is a literal or a const one stands
+// behind, `true` and `false` among them: each is declared as a comparison of
+// two literals, and nothing has folded it yet.
+func constBool(pkg *Package, e Expr) (value, ok bool) {
+	switch x := e.(type) {
+	case *Literal:
+		if x.Type != nil && x.Type.Kind == TypeBool {
+			return x.Value == "true", true
+		}
+	case *Ident:
+		if v, ok := x.Sym.In(pkg).(*Var); ok && v.IsConst && v.Init != nil {
+			return constBool(pkg, v.Init)
+		}
+	case *Binary:
+		l, lok := x.Left.(*Literal)
+		r, rok := x.Right.(*Literal)
+		if !lok || !rok {
+			break
+		}
+		switch x.Op {
+		case ast.BinEq:
+			return l.Value == r.Value, true
+		case ast.BinNeq:
+			return l.Value != r.Value, true
+		}
+	}
+	return false, false
 }
 
 // constString is the string e is where it is a literal or a const one

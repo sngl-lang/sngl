@@ -1,12 +1,30 @@
 // `android.library` names a Maven library where it is written, by a
-// coordinate the build can read: a constant, all three parts of it.
+// coordinate the build can read: a constant, all three parts of it. Whether
+// it needs the JVM tools is one too. `#[android.libraryFrom]` names the props
+// a component's instances say those in, the last a `const bool` the
+// component declares.
 
 import android "sngl:platform/android"
 import ui "sngl:ui"
 
+#[android.libraryFrom("coord", "sha256", jvm="slow")] // ERROR(check) "the prop \"slow\" is a const bool"
+const component typed(const coord string, const sha256 string = "", const slow string = "") ui.node {}
+
+#[android.libraryFrom("coord", "sha256", jvm="gone")] // ERROR(check) "declares no prop \"gone\""
+const component missing(const coord string, const sha256 string = "") ui.node {}
+
+#[android.libraryFrom("coord", "sha256", jvm="slow")] // ERROR(check) "the prop \"slow\" is a const bool"
+const component varying(const coord string, const sha256 string = "", slow bool = false) ui.node {}
+
+#[android.libraryFrom("coord", "sha256", jvm="slow")]
+const component mine(const coord string, const sha256 string = "", const slow bool = true) ui.node {}
+
 component c ui.node {
     var picked = "a:b:1"
-    android.library(coord=picked) // ERROR(check) "const"
+    var slow = true
+    android.library(coord=picked)            // ERROR(check) "const"
+    android.library(coord="a:b:1", jvm=slow) // ERROR(check) "const"
+    mine(coord="a:b:1", slow=slow)           // ERROR(check) "const"
     ui.text(value="x")
 }
 

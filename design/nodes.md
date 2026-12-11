@@ -904,8 +904,8 @@ declaration itself. Two things about the name that are easy to get wrong:
   written on.
 - **A Maven library is a node, written with the hash of its file, and a build
   resolves nothing.** `android.library(coord=…, sha256=…)` renders nothing:
-  its component is marked `#[android.libraryFrom("coord", "sha256")]`, the
-  note reads the two const props off each instance (a literal, a const, or
+  its component is marked `#[android.libraryFrom("coord", "sha256", jvm="jvm")]`, the
+  note reads the const props off each instance (a literal, a const, or
   one built from them, so one version is written once), and passInlinePure
   drops the node. It is a node and not a mark on a declaration so that what a
   library brings is a component -- the sixty libraries media3 needs are one
@@ -932,6 +932,36 @@ declaration itself. Two things about the name that are easy to get wrong:
   `android_library_hashes.txt`, `android_library_declines.txt`,
   `build_android_dependency.txt`, `TestSelectLibraries`,
   `TestFetchDeclaredLib`).
+- **A library the native kotlinc cannot build against says so, and the
+  program that reaches it is built with the JVM tools.** The native kotlinc
+  fails on a program that uses androidx.media3
+  (`ClassNotFoundException: com.intellij.lang.jvm.facade.JvmElementProvider`
+  in FIR's supertype resolve), and the way around it was
+  `SNGL_ANDROID_TOOLS=jvm`, which whoever built an app over a component
+  wrapping media3 had to know to set. `android.library(…, jvm=true)` is the
+  component's author saying it once: `#[android.libraryFrom]` names the
+  `const bool` as it names the other two props (`LibraryProps.JVM`), the note
+  reads it off each instance with them, the prop's default where the node
+  leaves it out (`constBool`, which reads `true` and `false` as the
+  comparisons they are declared as, nothing having folded yet), and a node it
+  cannot read is declined as one whose coordinate it cannot read is. Any one
+  node reached asks for the whole build, whichever version of the library is
+  built with and whether or not the toolchain's own stands in its place: the
+  fact is about a node, not about what `selectLibraries` chose, so a
+  gradle-free generate writes the coordinates that asked into a file of their
+  own, `sngl-tools.json`, for the reason `sngl-libs.json` is there, and an
+  output with none has no such file. `Build` reads it, says once which
+  library asked where the environment had not already, and hands
+  `resolveToolchain` the answer as `toolchain.jvmTools`, which `fetchNative`
+  asks beside the environment. It is the build's and not the process's -- the
+  environment is not written -- because one `sngl` builds several targets and
+  the next chooses for itself (`TestLibraryForcesJVMTools`). The APK cache
+  already keeps the two apart: `apkDigest` hashes the paths of kotlinc and
+  d8, which differ, and the native kotlinc's flags
+  (`TestAPKDigestFollowsTheProgram`), as `d8Key` keeps their pre-dexed
+  libraries apart. A Gradle project runs neither compiler and is told
+  nothing (`android_library_jvm.txt`, `build_android_library_jvm.txt`,
+  `error_android_library.sngl`, `TestProjectToolsRoundTrip`).
 - **A native is never emitted.** Every call became a call to the host
   identifier, so a declaration would be read by nobody — and it is written as
   a stub over the zero value, which reads exactly like a real implementation.

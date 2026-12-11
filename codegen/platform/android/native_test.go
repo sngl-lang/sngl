@@ -10,8 +10,12 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
+
+	"duckfam.us/sngl/internal/androidtc"
+	"duckfam.us/sngl/ir"
 )
 
 // tarGz is a gzipped tar of files, each with its mode.
@@ -130,5 +134,82 @@ func TestAPKDigestFollowsTheProgram(t *testing.T) {
 	changed := digest()
 	if d, _ := apkDigest(dir, tc, 21, key); d == changed {
 		t.Error("another minSdk kept the digest")
+	}
+	// The native tools and the JVM ones are different compilers at different
+	// paths, the native kotlinc with flags of its own: an APK one pair built
+	// is not the other's.
+	native := &toolchain{Kotlinc: "native/bin/kotlinc", D8: "native/bin/d8", kotlincFlags: nativeKotlincFlags("native"), nativeD8: true}
+	if d, _ := apkDigest(dir, native, 26, key); d == changed {
+		t.Error("the native tools kept the JVM tools' digest")
+	}
+}
+
+// TestLibraryForcesJVMTools builds with the JVM tools where a library the
+// program reaches says the native kotlinc cannot build against it
+// (android.library's jvm), for that build alone: the environment is not
+// written, so the next target the process builds chooses for itself.
+func TestLibraryForcesJVMTools(t *testing.T) {
+	t.Setenv("SNGL_ANDROID_TOOLS", "")
+	kotlin := Config{}.withDefaults().combo().Kotlin
+	arch := nativeArch()
+	if _, _, ok := androidtc.NativeAsset("kotlinc", kotlin, runtime.GOOS, arch); !ok {
+		t.Skip("no native kotlinc is published for this host")
+	}
+	// A native kotlinc already unpacked, so nothing is fetched.
+	cache := t.TempDir()
+	unpacked := filepath.Join(cache, "native", androidtc.NativeRelease, "kotlinc-"+kotlin+strings.TrimPrefix(arch, runtime.GOARCH))
+	if err := os.MkdirAll(unpacked, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	native := func(libs ...ir.AndroidLibrary) bool {
+		t.Helper()
+		tc := &toolchain{CacheDir: cache, cKotlin: kotlin, jvmTools: len(jvmLibraries(libs)) > 0}
+		ok, err := tc.findNativeKotlinc()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ok
+	}
+	plain := ir.AndroidLibrary{Coord: "g:plain:1.0", SHA256: sumA}
+	if !native(plain) {
+		t.Fatal("a build whose libraries ask nothing left the native kotlinc")
+	}
+	// Any instance reached asks for the build, whichever version is built with.
+	if native(plain, ir.AndroidLibrary{Coord: "g:x:1.0", JVM: true}, ir.AndroidLibrary{Coord: "g:x:1.1", SHA256: sumA}) {
+		t.Error("a library that needs the JVM tools was built with the native kotlinc")
+	}
+	if os.Getenv("SNGL_ANDROID_TOOLS") != "" {
+		t.Error("the choice was written into the environment, where the next build reads it")
+	}
+	if !native(plain) {
+		t.Error("the build after one forced to the JVM tools did not get the native kotlinc back")
+	}
+}
+
+// TestProjectToolsRoundTrip carries which libraries asked for the JVM tools
+// from generate to build in the output, each once and sorted, and holds what
+// it reads back to what a generate writes.
+func TestProjectToolsRoundTrip(t *testing.T) {
+	got := jvmLibraries([]ir.AndroidLibrary{
+		{Coord: "g:b:1.0", JVM: true},
+		{Coord: "g:plain:1.0"},
+		{Coord: "g:a:1.0", JVM: true},
+		{Coord: "g:b:1.0", SHA256: sumA, JVM: true},
+	})
+	if want := "g:a:1.0 g:b:1.0"; strings.Join(got, " ") != want {
+		t.Fatalf("jvmLibraries = %q, want %q", got, want)
+	}
+	dir := t.TempDir()
+	if jvm, err := readProjectTools(dir); err != nil || jvm != nil {
+		t.Fatalf("an output with no %s: %v, %v", projectToolsFile, jvm, err)
+	}
+	os.WriteFile(filepath.Join(dir, projectToolsFile), projectToolsJSON(got), 0o644)
+	jvm, err := readProjectTools(dir)
+	if err != nil || strings.Join(jvm, " ") != "g:a:1.0 g:b:1.0" {
+		t.Fatalf("read back %q, %v", jvm, err)
+	}
+	os.WriteFile(filepath.Join(dir, projectToolsFile), []byte(`{"jvm": ["not a coordinate"]}`), 0o644)
+	if _, err := readProjectTools(dir); err == nil || !strings.Contains(err.Error(), "is not a library as a build writes one") {
+		t.Fatalf("a coordinate no generate writes: %v", err)
 	}
 }

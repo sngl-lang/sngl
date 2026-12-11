@@ -7,7 +7,7 @@
 stderr 'android.library\(coord="androidx.browser:browser"\): a coordinate is group:artifact:version'
 
 ! sngl generate --platform=android --language=kotlin --opt=main=true --out=fwd forwarded.sngl
-stderr 'android.library: the coordinate and the sha256 are constants the build reads where the node is written'
+stderr 'android.library: the coordinate, the sha256 and jvm are constants the build reads where the node is written'
 
 -- forwarded.sngl --
 import android "sngl:platform/android"

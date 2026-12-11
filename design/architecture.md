@@ -327,7 +327,9 @@ target with no way to say a field is meant for one.
   x86-64-v1 (`-amd64-v1`), and a CPU without v3 takes that one
   (`androidtc.NativeArch`); one with it keeps the faster default. A combo or
   host with no build, or `SNGL_ANDROID_TOOLS=jvm`, uses the JVM tools, and
-  only then is a JDK looked for. The libraries it builds against are
+  only then is a JDK looked for. So does one build that reaches a library
+  declared `jvm=true` (`toolchain.jvmTools`; the `android.library` note in
+  `design/nodes.md`). The libraries it builds against are
   `androidtc.Combo.Libs`: the closure Gradle resolves for the scaffold's
   dependencies, which `go run ./internal/androidtc/resolvelibs` writes into
   `libs_gen.go` with each file's SHA-256, and nothing else -- a hand-kept

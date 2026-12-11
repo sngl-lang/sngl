@@ -1,0 +1,36 @@
+# A library that says the native kotlinc cannot build against it
+# (android.library's jvm) has the program that reaches it built with the JVM
+# kotlinc and d8, with nothing set in the environment, and the build says so
+# once, naming the library.
+
+sngl build --platform=android --language=kotlin app.sngl
+[toolchain] exists app
+[toolchain] stderr 'sngl: building with the JVM tools, asked for by androidx.browser:browser:1.8.0'
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.source("native/tabs.kt")]
+#[kt.native("us.x.tabs.Tabs.toolbarColor")]
+func toolbarColor() int
+
+ui.app {
+    android.library(coord="androidx.browser:browser:1.8.0", sha256="2d6167b33bf6a064c37501501543702349e850ac62c732d1efa4e71063675456", jvm=true)
+    ui.text(value="{toolbarColor()}")
+}
+-- native/tabs.kt --
+package us.x.tabs
+
+import androidx.browser.customtabs.CustomTabColorSchemeParams
+
+object Tabs {
+    fun toolbarColor(): Long =
+        (CustomTabColorSchemeParams.Builder().setToolbarColor(7).build().toolbarColor ?: 0).toLong()
+}
+-- testrun/build/android/kotlin/app.sngl/1 --
+sha256:054b2636ee8b21fd9cad993ecc257ec3
+{
+  "stdout": "app"
+}

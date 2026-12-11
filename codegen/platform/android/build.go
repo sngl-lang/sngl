@@ -55,7 +55,20 @@ func (g *Generator) Build(dir string, opts *ir.StructLit) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	tc, err := resolveToolchain(combo, fileExists(filepath.Join(dir, "SnglGrpc.kt")), project)
+	// A library the native kotlinc cannot build against makes this build a
+	// JVM one, and says so where the environment had not already.
+	jvm, err := readProjectTools(dir)
+	if err != nil {
+		return "", err
+	}
+	if len(jvm) > 0 && useNative() {
+		also := ""
+		if n := len(jvm) - 1; n > 0 {
+			also = fmt.Sprintf(" and %d more", n)
+		}
+		fmt.Fprintf(os.Stderr, "sngl: building with the JVM tools, asked for by %s%s\n", jvm[0], also)
+	}
+	tc, err := resolveToolchain(combo, fileExists(filepath.Join(dir, "SnglGrpc.kt")), project, len(jvm) > 0)
 	if err != nil {
 		return "", fmt.Errorf("resolving toolchain: %w", err)
 	}

@@ -1621,7 +1621,8 @@ type HostClass struct {
 // Component represents a resolved component declaration.
 type Component struct {
 	// LibraryProps are the props each instance names a Maven library in:
-	// #[android.libraryFrom]. Nil for every other component.
+	// #[android.libraryFrom], with the one that says a library needs the JVM
+	// tools where the mark names it. Nil for every other component.
 	LibraryProps *LibraryProps `json:",omitempty"`
 	// HostClass is the host class the component is: #[android.component]
 	// with its #[kt.self] var. Nil for every other component.

@@ -45,8 +45,9 @@ func component(kind ComponentKind, foregroundServiceType string = "", action str
 // Says a component's instances each name a Maven library: its coordinate in
 // the one prop named and the SHA-256 of its file in the other, which is what
 // `library` is declared with. Each is a `const string`, so a build reads
-// them where the node is written.
-func libraryFrom(coord string, sha256 string) ir.Macro
+// them where the node is written. `jvm` names a third, a `const bool` saying
+// the library needs the JVM tools, as `library`'s does.
+func libraryFrom(coord string, sha256 string, jvm string = "") ir.Macro
 
 // A Maven library the app is built with, by its coordinate and the SHA-256
 // of its file:
@@ -67,8 +68,21 @@ func libraryFrom(coord string, sha256 string) ir.Macro
 // app is built. A coordinate that publishes no file of its own -- a
 // multiplatform library's root, whose android library is another coordinate
 // written beside it -- says `sha256="none"`.
-#[libraryFrom("coord", "sha256")]
-const component library[F any](const coord string, const sha256 string = "") F {}
+//
+// A library the native compiler cannot build against says `jvm=true`, so a
+// program that reaches it is built with the JVM tools, as
+// `SNGL_ANDROID_TOOLS=jvm` builds every program, and whoever uses the
+// component that wraps the library does not have to know. It is said of any
+// one node naming the library, whichever version is built with, and a Gradle
+// build, which runs neither compiler, ignores it.
+#[libraryFrom("coord", "sha256", jvm="jvm")]
+const component library[F any](
+    const coord  string,
+    const sha256 string = "",
+    // The native compiler cannot build against it, so a program that reaches
+    // it is built with the JVM tools.
+    const jvm    bool = false,
+) F {}
 
 // Whether the activity showing the program is in picture-in-picture, for the
 // content to read:

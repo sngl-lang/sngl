@@ -131,7 +131,9 @@ func markAndroidService(m *mark) error {
 
 // markAndroidLibraryFrom implements #[android.libraryFrom("coord", "sha256")]:
 // each instance of the component names a Maven library in those props, which
-// are const strings so they are there to read where the node is written.
+// are const strings so they are there to read where the node is written. A
+// third, `jvm`, names the const bool that says the library needs the JVM
+// tools.
 func markAndroidLibraryFrom(m *mark) error {
 	comp, ok := m.sym.(*ir.Component)
 	if !ok {
@@ -147,7 +149,17 @@ func markAndroidLibraryFrom(m *mark) error {
 			return fmt.Errorf("#[android.libraryFrom]: the prop %q is a const string, which a build reads where the node is written", name)
 		}
 	}
-	comp.LibraryProps = &ir.LibraryProps{Coord: names[0], SHA256: names[1]}
+	jvm := m.args.String("jvm")
+	if jvm != "" {
+		i := slices.IndexFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == jvm })
+		if i < 0 {
+			return fmt.Errorf("#[android.libraryFrom]: %s declares no prop %q", comp.Name, jvm)
+		}
+		if p := comp.Props[i]; !p.Const || p.Type == nil || p.Type.Kind != ir.TypeBool {
+			return fmt.Errorf("#[android.libraryFrom]: the prop %q is a const bool, which a build reads where the node is written", jvm)
+		}
+	}
+	comp.LibraryProps = &ir.LibraryProps{Coord: names[0], SHA256: names[1], JVM: jvm}
 	return nil
 }
 

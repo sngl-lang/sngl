@@ -283,6 +283,9 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err := emitProjectLibs(sink, cfg, req.Pkg.Reached.Libraries); err != nil {
 			return err
 		}
+		if err := emitProjectTools(sink, req.Pkg.Reached.Libraries); err != nil {
+			return err
+		}
 		for _, f := range directBuildFiles(cfg, reachedFacts(req.Pkg), deviceAgent) {
 			if err := writeOutputFile(sink, f); err != nil {
 				return err
