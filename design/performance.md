@@ -224,3 +224,17 @@ targets in parallel) is not a saving.
   not show: the build's 17 GB is unchanged, and it is its CPU profile, taken
   with `SNGL_CPUPROFILE` on the `sngl generate` the docsgen test runs, that
   names it.
+- **The type walk asks about a Go type once per field, not once per
+  value.** `ir.RewriteTypes` looked each pointer and struct it visited up in
+  its table of types, keyed by `reflect.Type`: 12 s of the 22 s the walk
+  took over the root package's tests, and three in ten of the lookups were
+  for a node's syntax and positions, which it then stepped over. A field
+  declared as a pointer or a struct holds one type, so its answer is kept
+  on the struct's plan (`planField`); one declared as an interface keeps
+  the answer for the type it last held, which for a node's `AST` is the
+  only one it ever holds; a struct that is not the IR's -- a position -- is
+  left out of the plan. The tables that are still asked per value, the
+  walk's and the build's (`Build.info`), are keyed by the type's address
+  (`typeID`). The lookups are 4 s and the walk 19 s. It is still half a
+  dozen walks of everything a build owns, and that, not the lookup, is what
+  is left to take out of it.

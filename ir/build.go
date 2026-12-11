@@ -405,7 +405,8 @@ type tinfo struct {
 }
 
 func (b *Build) info(t reflect.Type) *tinfo {
-	if ti, ok := (*tinfos.Load())[t]; ok {
+	id := typeID(t)
+	if ti, ok := (*tinfos.Load())[id]; ok {
 		return ti
 	}
 	ti := &tinfo{ir: isIRType(t)}
@@ -427,19 +428,20 @@ func (b *Build) info(t reflect.Type) *tinfo {
 	tinfoMu.Lock()
 	defer tinfoMu.Unlock()
 	old := *tinfos.Load()
-	next := make(map[reflect.Type]*tinfo, len(old)+1)
+	next := make(map[uintptr]*tinfo, len(old)+1)
 	maps.Copy(next, old)
-	next[t] = ti
+	next[id] = ti
 	tinfos.Store(&next)
 	return ti
 }
 
 var (
-	tinfos  atomic.Pointer[map[reflect.Type]*tinfo]
+	// Keyed by typeID: asked of every value a build copies.
+	tinfos  atomic.Pointer[map[uintptr]*tinfo]
 	tinfoMu sync.Mutex
 )
 
-func init() { tinfos.Store(&map[reflect.Type]*tinfo{}) }
+func init() { tinfos.Store(&map[uintptr]*tinfo{}) }
 
 // holds is holdsIR, remembered by the build.
 func (b *Build) holds(t reflect.Type) bool {
