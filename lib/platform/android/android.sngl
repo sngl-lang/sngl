@@ -18,6 +18,27 @@ import ir "sngl:internal/ir"
 // two that say different things of one class are an error.
 func service(class string, foregroundServiceType string = "", action string = "", exported bool = false) ir.Macro
 
+// Which Android app component a class component is.
+enum ComponentKind { activity, service }
+
+// Says which Android app component the class a component is (`#[kt.self]`)
+// is, which is how it is built and what the manifest says of it. An
+// `activity`'s body is its content. A `service` draws nothing, so its body
+// holds no node; its manifest entry is written from the other arguments, as
+// `#[service]`'s is, which an activity does not take.
+//
+//     #[android.component(service, foregroundServiceType="mediaPlayback",
+//                         action="androidx.media3.session.MediaSessionService")]
+//     component playbackService ui.node {
+//         #[kt.self]
+//         var self MediaSessionService
+//         …
+//     }
+//
+// The mark and the `#[kt.self]` var go together: one without the other is an
+// error.
+func component(kind ComponentKind, foregroundServiceType string = "", action string = "", exported bool = false) ir.Macro
+
 // Says a component's instances each name a Maven library: its coordinate in
 // the one prop named and the SHA-256 of its file in the other, which is what
 // `library` is declared with. Each is a `const string`, so a build reads

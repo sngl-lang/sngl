@@ -5,6 +5,8 @@ import (
 	"path"
 	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"golang.org/x/mod/module"
 
@@ -42,6 +44,7 @@ var markImpls = map[markKey]markImpl{
 	{"language/kotlin", "native"}:       markKotlinNative,
 	{"language/kotlin", "source"}:       markKotlinSource,
 	{"language/kotlin", "override"}:     markKotlinOverride,
+	{"language/kotlin", "self"}:         markKotlinSelf,
 	{"language/go", "native"}:           markGoNative,
 	{"language/go", "async"}:            markGoAsync,
 	{"language/js", "native"}:           markJSNative,
@@ -64,6 +67,7 @@ var markImpls = map[markKey]markImpl{
 	{"platform/android", "permission"}:  markAndroidPermission,
 	{"platform/android", "libraryFrom"}: markAndroidLibraryFrom,
 	{"platform/android", "service"}:     markAndroidService,
+	{"platform/android", "component"}:   markAndroidComponent,
 }
 
 // markAndroidPermission implements #[android.permission("…")]: a permission
@@ -424,6 +428,154 @@ func markKotlinOverride(m *mark) error {
 	}
 	fn.KtOverride = method
 	return nil
+}
+
+// selfMark is what #[kt.self] said of a component's var, and
+// componentMark what #[android.component] said of a component: two marks on
+// two declarations, which checkHostClass pairs once the component's body is
+// read.
+type selfMark struct {
+	name string
+	pos  ast.Pos
+}
+
+type componentMark struct {
+	kind    string
+	service ir.AndroidService
+	pos     ast.Pos
+}
+
+// markKotlinSelf implements #[kt.self("Name")]: the component whose var it
+// marks is a subclass of the var's type, and the var is its `this`. The host
+// makes the instance, so the var has no initializer. What else the var must
+// be -- of a host type, the one so marked, on a component the platform says
+// the kind of -- waits for the body (checkHostClass).
+//
+// Recorded once its target is a component's var whatever else is wrong, so
+// one mistake is reported once rather than again as an unpaired mark.
+func markKotlinSelf(m *mark) error {
+	const where = "only a component's var is its class"
+	v, ok := m.sym.(*ir.Var)
+	if !ok || v.IsConst {
+		return fmt.Errorf("#[kt.self] cannot mark %s; %s", ast.DeclFormName(m.decl), where)
+	}
+	if v.Pkg != nil {
+		return fmt.Errorf("#[kt.self] cannot mark a package var; %s", where)
+	}
+	if m.c.selfMarks == nil {
+		m.c.selfMarks = map[*ir.Var]selfMark{}
+	}
+	m.c.selfMarks[v] = selfMark{name: m.args.String("name"), pos: m.attr.Pos}
+	if decl, ok := m.decl.(*ast.VarDecl); ok {
+		for _, spec := range decl.Specs {
+			if spec.Default != nil && slices.Contains(spec.Names, v.Name) {
+				return fmt.Errorf("#[kt.self] var %s takes no initializer; the host makes the instance", v.Name)
+			}
+		}
+	}
+	return nil
+}
+
+// markAndroidComponent implements #[android.component(kind, …)]: which
+// Android app component the class a component is (#[kt.self]) is. A
+// service's manifest entry is the rest of the arguments, which an activity's
+// does not take.
+func markAndroidComponent(m *mark) error {
+	comp, ok := m.sym.(*ir.Component)
+	if !ok {
+		return fmt.Errorf("#[android.component] cannot mark %s; only a component is a class", ast.DeclFormName(m.decl))
+	}
+	cm := componentMark{kind: m.args.Ident("kind"), pos: m.attr.Pos}
+	if cm.kind == "service" {
+		cm.service = ir.AndroidService{
+			ForegroundServiceType: m.args.String("foregroundServiceType"),
+			Action:                m.args.String("action"),
+			Exported:              m.args.Bool("exported"),
+		}
+	}
+	if m.c.componentMarks == nil {
+		m.c.componentMarks = map[*ir.Component]componentMark{}
+	}
+	m.c.componentMarks[comp] = cm
+	if cm.kind != "service" {
+		for _, arg := range []string{"foregroundServiceType", "action", "exported"} {
+			if m.args.Has(arg) {
+				return fmt.Errorf("#[android.component(%s)]: %s is a service's", cm.kind, arg)
+			}
+		}
+	}
+	return nil
+}
+
+// checkHostClass pairs comp's #[android.component] with its #[kt.self] var,
+// once its body is read, and records the class they make (ir.HostClass). The
+// two marks sit on two declarations, so neither one's handler sees both.
+func (c *checker) checkHostClass(comp *ir.Component) {
+	var self *ir.Var
+	for _, v := range comp.Vars {
+		sm, ok := c.selfMarks[v]
+		if !ok {
+			continue
+		}
+		if self != nil {
+			c.error(sm.pos, "#[kt.self] var %s: component %s is already bound, to var %s; a class has one this", v.Name, comp.Name, self.Name)
+			continue
+		}
+		self = v
+	}
+	// A target's override is checked on a copy of the declaration holding
+	// its vars, and the mark was written on the declaration.
+	declared := comp
+	if comp == c.installedOverride {
+		declared = c.overriddenBase
+	}
+	cm, marked := c.componentMarks[declared]
+	switch {
+	case self == nil && !marked:
+		return
+	case self == nil:
+		c.error(cm.pos, "#[android.component] needs a #[kt.self] var: component %s declares no class's this", comp.Name)
+		return
+	case !marked:
+		c.error(c.selfMarks[self].pos, "#[kt.self] needs #[android.component] on component %s, to say what kind of class it is", comp.Name)
+		return
+	}
+	sm := c.selfMarks[self]
+	if !isKotlinHostType(self.Type) {
+		c.error(sm.pos, "#[kt.self]: %s is not a host type; a class extends a #[kt.native] struct", self.Type)
+	}
+	if cm.kind == "service" && comp.AST != nil {
+		// A service runs with nothing composed, and nothing would run a
+		// node's effects over its lifecycle.
+		i := slices.IndexFunc(comp.AST.Body.Stmts, func(stmt ast.Stmt) bool {
+			switch stmt.(type) {
+			case *ast.ConstDecl, *ast.VarDecl, *ast.FuncDef, *ast.StructDef, *ast.EnumDef, *ast.UnitDef, *ast.ComponentDecl:
+				return false
+			}
+			return true
+		})
+		if i >= 0 {
+			c.error(*comp.AST.Body.Stmts[i].StmtPos(), "#[android.component(service)]: a service component's body is empty; a service draws nothing")
+		}
+	}
+	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Kind: cm.kind, Service: cm.service}
+	if hc.Name == "" {
+		r, size := utf8.DecodeRuneInString(comp.Name)
+		hc.Name = string(unicode.ToUpper(r)) + comp.Name[size:]
+	}
+	if hc.Kind == "service" {
+		hc.Service.Class = "." + hc.Name
+	}
+	comp.HostClass = hc
+}
+
+// isKotlinHostType reports whether t is a #[kt.native] struct.
+func isKotlinHostType(t *ir.Type) bool {
+	if t == nil || t.Kind != ir.TypeStruct {
+		return false
+	}
+	sd, ok := t.Decl.Raw.(*ir.StructDef)
+	return ok && sd.Foreign.Scheme == "kotlin"
 }
 
 // markKotlinNative implements #[kotlin.native("name")] and the module form.

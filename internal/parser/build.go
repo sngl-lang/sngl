@@ -114,11 +114,12 @@ func (b *builder) posFromToken(tok Token) ast.Pos {
 // --- MacroAttr ---
 
 func (b *builder) buildMacroAttr(it nodeIter) ast.MacroAttr {
-	// MacroAttr = attr_open ident [ dot ident ] [ lparen [ ArgList ] rparen ] rbracket .
+	// MacroAttr = attr_open ( ident [ dot ( ident | kw_component ) ] | kw_component ) [ lparen [ ArgList ] rparen ] rbracket .
 	attrOpenTok := it.shift() // attr_open
 	pos := b.posFromToken(attrOpenTok)
 
-	firstIdent := it.shift() // first ident (always present)
+	// The keyword's literal is its name, so `component` reads as an ident.
+	firstIdent := it.shift() // first name (always present)
 	firstName := firstIdent.Literal
 
 	var alias, name string
@@ -1185,7 +1186,7 @@ func (b *builder) buildNameBracket(it nodeIter) (params []ast.TypeParam, target 
 }
 
 func (b *builder) buildFuncName(it nodeIter, f *ast.FuncDef) {
-	// FuncName = ident { dot ident | lbracket ident FuncNameBracket } .
+	// FuncName = ( ident | kw_component ) { dot ident | lbracket ident FuncNameBracket } .
 	//
 	// The names are joined by dots, and each bracketed list is read by where
 	// it stands:
@@ -1207,7 +1208,7 @@ func (b *builder) buildFuncName(it nodeIter, f *ast.FuncDef) {
 			continue
 		}
 		switch it.tokenType() {
-		case IDENT:
+		case IDENT, KW_COMPONENT:
 			names = append(names, it.shift().Literal)
 		case DOT:
 			it.skip()

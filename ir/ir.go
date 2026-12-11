@@ -1567,12 +1567,32 @@ type Override struct {
 	RecvParam *Param `json:"-"`
 }
 
+// HostClass is the host class a component is: #[android.component] says
+// which kind, and its #[kt.self] var is the class's `this`.
+type HostClass struct {
+	// Name is the class's name: the #[kt.self] argument, or the component's
+	// name with its first letter raised.
+	Name string
+	// Base is the class extended: the self var's type, a #[kt.native] struct.
+	Base *Type
+	// SelfVar is the component's #[kt.self] var.
+	SelfVar *Var
+	// Kind is "activity" or "service".
+	Kind string
+	// Service is a service's manifest entry, its Class "." + Name. Zero for
+	// an activity.
+	Service AndroidService
+}
+
 // Component represents a resolved component declaration.
 type Component struct {
 	// LibraryProps are the props each instance names a Maven library in:
 	// #[android.libraryFrom]. Nil for every other component.
 	LibraryProps *LibraryProps `json:",omitempty"`
-	AST          *ast.ComponentDecl
+	// HostClass is the host class the component is: #[android.component]
+	// with its #[kt.self] var. Nil for every other component.
+	HostClass *HostClass `json:",omitempty"`
+	AST       *ast.ComponentDecl
 	DeclInfo
 	// Family is the family this component is a member of, named in its return
 	// position: a component that is itself a member of `build.family`. Nil for

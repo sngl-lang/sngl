@@ -341,8 +341,12 @@ what follows it: a declaration, a statement, a function parameter or a
 component prop.
 
 ```
-MacroAttr = "#[" IDENT [ "." IDENT ] [ "(" [ ArgList ] ")" ] "]"
+MacroAttr = "#[" ( IDENT [ "." ( IDENT | "component" ) ] | "component" ) [ "(" [ ArgList ] ")" ] "]"
 ```
+
+A mark's name may be the keyword `component` (`#[android.component(activity)]`),
+which is why a func may be declared with that name; only a macro may, since a
+call could not name one.
 
 Its arguments are an argument list like a call's, positional or by name —
 `#[macro.foreign("go:strings", name="ToUpper")]` — and bind to the macro's
@@ -1266,7 +1270,7 @@ FuncBodyTail =
     "=>" Expr
     | [ Type ] [ StmtBlock ]
 
-FuncName = IDENT { "." IDENT | "[" IDENT FuncNameBracket }
+FuncName = ( IDENT | "component" ) { "." IDENT | "[" IDENT FuncNameBracket }
 
 TypeParamList = "[" TypeParam { "," TypeParam } "]"
 
@@ -3485,7 +3489,7 @@ FuncBodyTail =
     "=>" Expr
     | [ Type ] [ StmtBlock ]
 
-FuncName = IDENT { "." IDENT | "[" IDENT FuncNameBracket }
+FuncName = ( IDENT | "component" ) { "." IDENT | "[" IDENT FuncNameBracket }
 
 TypeParamList = "[" TypeParam { "," TypeParam } "]"
 

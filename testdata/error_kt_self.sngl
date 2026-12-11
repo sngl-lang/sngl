@@ -1,0 +1,92 @@
+// `#[kt.self]` marks the var a component's host class is `this` under, and
+// `#[android.component]` says which Android app component that class is. The
+// two go together; the var is a component's, of a host type and with no
+// initializer, since Android makes the instance; one var per component is the
+// class; and a service draws nothing.
+
+import "sngl:platform/none"
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("androidx.activity.ComponentActivity")]
+struct ComponentActivity {}
+
+#[kt.native("android.app.Service")]
+struct Service {}
+
+#[kt.self] // ERROR(check) "#[kt.self] cannot mark a package var; only a component's var is its class"
+var top ComponentActivity
+
+#[android.component(activity)]
+component initialized ui.node {
+    #[kt.self] // ERROR(check) "#[kt.self] var self takes no initializer"
+    var self ComponentActivity = top
+
+    ui.text(value="x")
+}
+
+#[android.component(activity)]
+component notHost ui.node {
+    #[kt.self] // ERROR(check) "#[kt.self]: int is not a host type"
+    var self int
+
+    ui.text(value="x")
+}
+
+#[android.component(activity)]
+component twice ui.node {
+    #[kt.self]
+    var self ComponentActivity
+
+    #[kt.self] // ERROR(check) "already bound"
+    var other ComponentActivity
+
+    ui.text(value="x")
+}
+
+component unmarked ui.node {
+    #[kt.self] // ERROR(check) "#[kt.self] needs #[android.component] on component"
+    var self ComponentActivity
+
+    ui.text(value="x")
+}
+
+#[android.component(activity)] // ERROR(check) "#[android.component] needs a #[kt.self] var"
+component selfless ui.node {
+    ui.text(value="x")
+}
+
+#[android.component(service)]
+component playback ui.node {
+    #[kt.self]
+    var self Service
+
+    ui.text(value="x") // ERROR(check) "a service component's body is empty"
+}
+
+#[android.component(activity, action="x")] // ERROR(check) "action is a service's"
+component filtered ui.node {
+    #[kt.self]
+    var self ComponentActivity
+
+    ui.text(value="x")
+}
+
+// A target's override is the class's body on that target: it is paired by
+// the declaration's mark and its var, and says nothing wrong.
+#[android.component(activity)]
+component overridden ui.node {
+    #[kt.self]
+    var self ComponentActivity
+
+    ui.text(value="x")
+}
+
+component overridden[none.platform] {
+    ui.text(value="y")
+}
+
+ui.app {
+    ui.text(value="x")
+}

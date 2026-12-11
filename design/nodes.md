@@ -650,6 +650,26 @@ declaration itself. Two things about the name that are easy to get wrong:
   package. The class is in MainScreen.kt because that is where a parameter's
   Kotlin type and its import are known; the scaffold only learns its name
   (`testdata/android_kt_override.txtar`, `error_kt_override.sngl`).
+- **A component is a host class by two marks, paired once its body is read.**
+  `#[kt.self("Name")]` on a component's var says the component subclasses the
+  var's type, a `#[kt.native]` struct, with the var its `this`;
+  `#[android.component(kind, …)]` on the component says which Android app
+  component the class is (`activity` or `service`, a service's manifest
+  arguments as `#[android.service]`'s). The two sit on two declarations, so
+  neither handler sees both: each records what it said in the checker
+  (`selfMarks`, `componentMarks`) once its target is right, and
+  `checkHostClass`, at the end of `checkComponentBody`, pairs them, checks the
+  base is a host type and that a service's body holds no node, and sets
+  `Component.HostClass` (the name defaults to the component's with its first
+  letter raised; a service's `Class` is `"." + Name`). The host type is checked
+  there rather than in the mark because a struct's `#[kt.native]` may be
+  queued after the var's mark. Recording a mark whatever else is wrong with it
+  keeps one mistake from being reported again as an unpaired mark. A target's
+  override is checked on a copy holding the declaration's vars, so it is
+  paired by the declaration's mark (`installedOverride`). `component`
+  is a keyword, so the grammar admits it as a mark's name and as a func's,
+  and `registerFunc` refuses it for any func but a macro
+  (`testdata/error_kt_self.sngl`, `error_func_named_component.sngl`).
 - **What a reached declaration says a build needs is noted before anything
   inlines.** A walk at emit time finds a fact only on a native: the lowering
   inlines a component into its caller and the optimizer folds a pure func's

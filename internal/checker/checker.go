@@ -459,6 +459,10 @@ type checker struct {
 	// propDefaultsChecked is each component whose prop defaults are checked,
 	// ahead of its body where a call site above it needs their types.
 	propDefaultsChecked map[*ir.Component]bool
+	// selfMarks and componentMarks are what #[kt.self] and
+	// #[android.component] said, held for checkHostClass to pair.
+	selfMarks      map[*ir.Var]selfMark
+	componentMarks map[*ir.Component]componentMark
 	// afterPropDefaults is what waits on a prop's type that only its default
 	// gives: an override's restatement of it, held to it once it is known.
 	afterPropDefaults []func()
@@ -2849,6 +2853,10 @@ func (c *checker) registerFunc(f *ast.FuncDef) *ir.Func {
 	// sees the export view mergePkgInto builds of a package's own declarations.
 	if c.isMacroSig(fn.Return) {
 		c.declPkg().Macros = append(c.declPkg().Macros, fn)
+	} else if f.Name == "component" {
+		// The grammar admits the keyword as a func's name for a mark to name
+		// (`#[android.component]`); nothing else can, since a call cannot.
+		c.error(f.Pos, "func component: only a macro may be named by a keyword; a call could not name it")
 	}
 	c.applyMarks(f, fn)
 	c.refuseAnyUnlessUnusable(anyAt, &fn.Foreign)
@@ -4888,6 +4896,8 @@ func (c *checker) checkComponentBody(comp *ir.Component) {
 		}
 		c.checkSlotInsertions(comp)
 	}
+
+	c.checkHostClass(comp)
 
 	body := comp.Stmts
 	c.deferFamilyCheck(func() { c.checkFamilyParamBody(comp, body) })

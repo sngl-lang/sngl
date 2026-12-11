@@ -103,6 +103,26 @@ func source(path string) ir.Macro
 // shows. Every func naming one method is called, in the order declared.
 func override(method string) ir.Macro
 
+// Makes the component a subclass of a host type, with the marked var its
+// `this`: the var's type is the base class, a `#[kt.native]` struct, and the
+// component's `#[kt.override]` funcs are the class's methods.
+//
+//     #[android.component(activity)]
+//     component activity(…) ui.surface {
+//         #[kt.self("MainActivity")]
+//         var self ComponentActivity
+//
+//         #[kt.override("onUserLeaveHint")]
+//         func leaving() { if playing { enterPip(self) } }
+//     }
+//
+// The class is named `name`, or the component's name with its first letter
+// raised. The host makes and destroys the instance, so the var takes no
+// initializer, and a component has one. The platform says what kind of class
+// it is, and a `self` on a component that does not say is an error:
+// `#[android.component]` on android.
+func self(name string = "") ir.Macro
+
 // What a Kotlin declaration's shape says beyond its name.
 //
 // `method` says the identifier is invoked *on* its first argument rather than
