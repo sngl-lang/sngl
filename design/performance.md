@@ -246,3 +246,16 @@ targets in parallel) is not a saving.
   1.9 GB and 4.4 s over the root package's tests and is 0.9 GB and 2.9 s;
   what is left is that the answer for a library component is worked out
   again by every check that reaches it, the memo being the checker's.
+- **A field a struct literal left out reads its zero from one literal per
+  type.** The interpreter gives a literal every field it did not write
+  (`fillOmittedFields`), and built the zero as an expression each time
+  (`ir.ZeroExpr`): a `ui.Style` writing two of its fifty fields made
+  forty-eight literals to read `null` out of, wherever one was evaluated.
+  The literal is kept per type for the run (`Env.zeroExpr`, shared by every
+  scope as the write log is). Only a literal: a list, a map or a struct is
+  evaluated to a value of its own, and is still made per use. `ZeroExpr` was
+  9.4 GB of what `cmd/sngl`'s tests allocated and is 4.1 GB, the rest being
+  those and the spreads; `copyOf` no longer makes a map of a struct's fields
+  per copy, which was time and not bytes (21 s to 16 s). What a store
+  copies -- 14 GB there, a struct's fields per bind of an argument -- is
+  the interpreter's largest cost left.

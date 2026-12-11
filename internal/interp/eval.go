@@ -516,6 +516,9 @@ type Env struct {
 	// wlog is the program's write log, held by the outermost scope and
 	// reached by every other through writes().
 	wlog *writeLog
+	// zeros is the zero literal of each type a struct literal left a field
+	// of unwritten, shared the same way (zeroExpr).
+	zeros *zeroLiterals
 	// handles is the program's owned values, shared the same way (owned()).
 	handles *handles
 	// imported is the vars the packages this program imports declare, which
@@ -706,6 +709,7 @@ func (env *Env) scopeCopy() *Env {
 		types:      env.types,
 		typeCalls:  env.typeCalls,
 		wlog:       env.writes(),
+		zeros:      env.zeroCache(),
 		handles:    env.owned(),
 		build:      env.build,
 	}
@@ -1780,7 +1784,7 @@ func (env *Env) fillOmittedFields(s *Struct, def *ir.StructDef) error {
 		}
 		init := f.Default
 		if init == nil {
-			init = ir.ZeroExpr(f.Type)
+			init = env.zeroExpr(f.Type)
 		}
 		if init == nil {
 			// A type with no zero of its own here -- a type parameter the

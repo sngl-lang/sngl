@@ -1203,6 +1203,7 @@ func (m *mounter) blockEnv(env *Env, stmts []ir.Stmt, at string) *Env {
 	child.Pkg = env.Pkg
 	child.handling = env.handling
 	child.wlog = env.writes()
+	child.zeros = env.zeroCache()
 	child.handles = env.owned()
 	child.Units = env.Units
 	child.Comp = env.Comp
