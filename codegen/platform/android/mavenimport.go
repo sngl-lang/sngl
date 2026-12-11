@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -73,8 +74,16 @@ func parseMavenURI(uri string) (mavenURI, error) {
 	var u mavenURI
 	rest, hash, pinned := strings.Cut(uri, "#")
 	coord, query, _ := strings.Cut(rest, "?")
-	if !ir.IsMavenCoord(coord) {
+	parts := strings.Split(coord, ":")
+	if len(parts) != 3 || !ir.IsMavenCoord(coord) {
 		return fail("a coordinate is group:artifact:version")
+	}
+	// Each part is where the files are fetched from and kept, so none may be
+	// a path: the check the build holds android.library to (selectLibraries).
+	for i, what := range []string{"a group", "an artifact", "a version"} {
+		if !libPart.MatchString(parts[i]) {
+			return fail("%q is not %s", parts[i], what)
+		}
 	}
 	u.Coord = coord
 	if query != "" {
@@ -94,7 +103,7 @@ func parseMavenURI(uri string) (mavenURI, error) {
 		}
 	}
 	if pinned {
-		// As mavenpkg.Hash writes one: a hash compared as text has one
+		// As mavenpkg.Pin writes one: a hash compared as text has one
 		// spelling.
 		if len(hash) != 64 || strings.Trim(hash, "0123456789abcdef") != "" {
 			return fail("%q is not a SHA-256", hash)
@@ -119,7 +128,7 @@ type mavenResult struct {
 	// Notes are what the import says: what a manifest holds that was left
 	// out.
 	Notes []string
-	// Hash pins Source (mavenpkg.Hash).
+	// Hash pins Source (mavenpkg.Pin): what it declares, not its text.
 	Hash string
 }
 
@@ -192,7 +201,11 @@ func mavenPackage(u mavenURI,
 	if err != nil {
 		return fail(err)
 	}
-	return mavenResult{Source: src, Notes: notes, Hash: mavenpkg.Hash(src)}, nil
+	pin, err := mavenpkg.Pin(src)
+	if err != nil {
+		return fail(err)
+	}
+	return mavenResult{Source: src, Notes: notes, Hash: pin}, nil
 }
 
 func libCoord(l androidtc.Lib) string { return l.Group + ":" + l.Module + ":" + l.Version }
@@ -233,7 +246,23 @@ func fetchMaven(lib androidtc.Lib) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	return locateLib(lib, dir)
+	path, err := locateLib(lib, dir)
+	if err != nil || lib.SHA256 == "" || lib.SHA256 == ir.NoLibraryFile {
+		return path, err
+	}
+	// A file already there is used as found -- kept by an earlier build, cut
+	// short, or put there by anyone -- and what is read of it is taken as the
+	// library's: held to its hash, and fetched again where it is not.
+	if err := checkSum(path, lib.SHA256); err != nil {
+		if !errors.Is(err, errChecksum) {
+			return "", err
+		}
+		if err := os.Remove(path); err != nil {
+			return "", err
+		}
+		return locateLib(lib, dir)
+	}
+	return path, nil
 }
 
 // mavenAnswer is what a record of an import holds.
@@ -282,7 +311,11 @@ func answerMaven(u mavenURI) (mavenResult, error) {
 	if err := json.Unmarshal([]byte(out), &a); err != nil {
 		return mavenResult{}, fmt.Errorf("maven:%s: the record of it: %w", u.unpinned(), err)
 	}
-	return mavenResult{Source: a.Source, Notes: a.Notes, Hash: mavenpkg.Hash(a.Source)}, nil
+	pin, err := mavenpkg.Pin(a.Source)
+	if err != nil {
+		return mavenResult{}, fmt.Errorf("maven:%s: the record of it: %w", u.unpinned(), err)
+	}
+	return mavenResult{Source: a.Source, Notes: a.Notes, Hash: pin}, nil
 }
 
 // pinnedMaven is the package for u, held to u's hash. It compares after
@@ -299,8 +332,8 @@ func pinnedMaven(u mavenURI) (mavenResult, error) {
 		res.Notes = append(slices.Clone(res.Notes),
 			fmt.Sprintf("is not pinned: write #%s after it, or run sngl pkg update", res.Hash))
 	case u.Hash != res.Hash:
-		return mavenResult{}, fmt.Errorf("resolves to %s, and the import pins %s: a library under it moved, or a repository served other bytes; sngl pkg update writes the new hash",
-			res.Hash, u.Hash)
+		return mavenResult{}, fmt.Errorf("resolves to %s, and the import pins %s: a library under it moved, a repository served other bytes, or this sngl resolves it under another toolchain than the pin was written under (android.maven is %s); sngl pkg update writes the new hash",
+			res.Hash, u.Hash, mavenSettingValue())
 	}
 	return res, nil
 }

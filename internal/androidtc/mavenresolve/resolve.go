@@ -27,6 +27,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -314,7 +315,28 @@ func Forget() {
 	metaFailed = map[string]failure{}
 }
 
+// coordPart is a group, a module or a version, and a file's name beside its
+// module: each is part of the path a file is fetched from and kept at, so
+// none may be a path of its own.
+var coordPart = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9._+-]*$`)
+
+// checkCoord is an error where a part of group:module:version is no part of
+// a coordinate (coordPart), which the caller names. Every module is held to
+// it before a path is made of it: a root, and each one fetched metadata
+// names.
+func checkCoord(group, module, version string) error {
+	for i, p := range [...]string{group, module, version} {
+		if !coordPart.MatchString(p) {
+			return fmt.Errorf("%q is not a %s", p, [...]string{"group", "module", "version"}[i])
+		}
+	}
+	return nil
+}
+
 func fetchMeta(group, module, version string) (*meta, error) {
+	if err := checkCoord(group, module, version); err != nil {
+		return nil, err
+	}
 	key := group + ":" + module + ":" + version
 	if m, ok := metaCache[key]; ok {
 		return m, nil
@@ -441,6 +463,10 @@ func fromModule(data []byte, dir string) (*meta, error) {
 	}
 	for _, f := range v.Files {
 		if strings.HasSuffix(f.Name, ".aar") || strings.HasSuffix(f.Name, ".jar") {
+			// Both are a name beside the module, never a path elsewhere.
+			if !coordPart.MatchString(f.Name) || !coordPart.MatchString(f.URL) {
+				return nil, fmt.Errorf("file %q at %q is not a name beside the module", f.Name, f.URL)
+			}
 			m.file, m.url, m.sha256 = f.Name, dir+f.URL, f.SHA256
 			// Metadata written by hand (guava's) names a file and no
 			// checksum, and a file nothing pins is one a build cannot take.
@@ -475,6 +501,9 @@ type pom struct {
 }
 
 func readPOM(group, module, version string) (*pom, string, error) {
+	if err := checkCoord(group, module, version); err != nil {
+		return nil, "", err
+	}
 	base := strings.ReplaceAll(group, ".", "/") + "/" + module + "/" + version + "/"
 	data, repo, err := get(base + module + "-" + version + ".pom")
 	if err != nil {
@@ -612,9 +641,7 @@ func get(path string) ([]byte, string, error) {
 		if resp.StatusCode == http.StatusOK {
 			if kept != "" {
 				// Best effort: a file not kept is fetched again.
-				if os.MkdirAll(filepath.Dir(kept), 0o755) == nil {
-					_ = os.WriteFile(kept, data, 0o644)
-				}
+				keep(kept, data)
 			}
 			return data, repo, nil
 		}
@@ -623,6 +650,23 @@ func get(path string) ([]byte, string, error) {
 		}
 	}
 	return nil, "", fmt.Errorf("%s: %w", path, errNotFound)
+}
+
+// keep writes data to path whole or not at all: a file kept is used as
+// found ever after, so one cut short -- a process stopped, two resolving at
+// once -- would fail every later resolve. Best effort.
+func keep(path string, data []byte) {
+	if os.MkdirAll(filepath.Dir(path), 0o755) != nil {
+		return
+	}
+	f, err := os.CreateTemp(filepath.Dir(path), filepath.Base(path)+".*.part")
+	if err != nil {
+		return
+	}
+	_, werr := f.Write(data)
+	if cerr := f.Close(); werr != nil || cerr != nil || os.Rename(f.Name(), path) != nil {
+		os.Remove(f.Name())
+	}
 }
 
 // fetch asks for url and reads the whole answer, failing where nothing

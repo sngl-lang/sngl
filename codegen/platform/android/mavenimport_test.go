@@ -42,6 +42,10 @@ func TestParseMavenURI(t *testing.T) {
 		{"g:a:1.0?x=1", `maven:g:a:1.0?x=1: unknown parameter "x"; jvm is the only one`},
 		{"g:a:1.0?jvm=yes", "maven:g:a:1.0?jvm=yes: jvm is true or false"},
 		{"g:a:1.0#abc", `maven:g:a:1.0#abc: "abc" is not a SHA-256`},
+		// Each part is where files are fetched from and kept: none is a path.
+		{"g:../../../../tmp/p/m:1", `maven:g:../../../../tmp/p/m:1: "../../../../tmp/p/m" is not an artifact`},
+		{"g:a:1/../2", `maven:g:a:1/../2: "1/../2" is not a version`},
+		{"../g:a:1", `maven:../g:a:1: "../g" is not a group`},
 		{"g:a:1.0#" + strings.ToUpper(hex64), `maven:g:a:1.0#` + strings.ToUpper(hex64) + `: "` + strings.ToUpper(hex64) + `" is not a SHA-256`},
 	} {
 		got, err := parseMavenURI(tc.uri)
@@ -194,8 +198,8 @@ func TestMavenPackage(t *testing.T) {
 	if strings.Contains(res.Source, "jvm=") {
 		t.Errorf("nothing asked for the JVM tools:\n%s", res.Source)
 	}
-	if res.Hash != mavenpkg.Hash(res.Source) {
-		t.Errorf("Hash is %s, and the source's is %s", res.Hash, mavenpkg.Hash(res.Source))
+	if pin, err := mavenpkg.Pin(res.Source); err != nil || res.Hash != pin {
+		t.Errorf("Hash is %s, and the source's pin is %s (%v)", res.Hash, pin, err)
 	}
 	if len(res.Notes) != 0 {
 		t.Errorf("notes: %q", res.Notes)
@@ -413,7 +417,8 @@ func TestMavenHashIsEnforced(t *testing.T) {
 	zeros := strings.Repeat("0", 64)
 	_, err = pinnedMaven(mavenURI{Coord: coord, Hash: zeros})
 	want := "resolves to " + res.Hash + ", and the import pins " + zeros +
-		": a library under it moved, or a repository served other bytes; sngl pkg update writes the new hash"
+		": a library under it moved, a repository served other bytes, or this sngl resolves it under another toolchain than the pin was written under (android.maven is " +
+		mavenSettingValue() + "); sngl pkg update writes the new hash"
 	if err == nil || err.Error() != want {
 		t.Errorf("wrong hash: %v, want %q", err, want)
 	}

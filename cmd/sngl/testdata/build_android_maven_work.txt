@@ -11,7 +11,7 @@ sngl build --platform=android --language=kotlin app.sngl
 [toolchain] exists app
 
 -- app.sngl --
-import work "maven:androidx.work:work-runtime:2.10.0#f6984791fe58ace706d480e7d9f558edd308877fd9a2b11aaa623186163962ab"
+import work "maven:androidx.work:work-runtime:2.10.0#e8a1d0ee1d6177e85492b659e014ecee180cc8115be3a8c3c11148e6120562c3"
 import ui "sngl:ui"
 
 ui.app {

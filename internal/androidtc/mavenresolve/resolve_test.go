@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -354,5 +356,76 @@ func TestResolveRemembersAFailure(t *testing.T) {
 	failedFor = 0
 	if _, err := Resolve([]string{"g:a:9.9"}, ""); err == nil || asked.Load() == n {
 		t.Errorf("a failure older than failedFor was not asked again: %v", err)
+	}
+}
+
+// TestResolveRefusesAPath refuses a coordinate part, or a file a module's
+// metadata names, that is a path, before any request is made or any file
+// read: a root, a dependency fetched metadata names, and a file's name and
+// url alike. A part with a slash in it would reach outside CacheDir.
+func TestResolveRefusesAPath(t *testing.T) {
+	module := func(deps, file string) string {
+		return `{"variants":[{"name":"runtime","attributes":{"org.gradle.usage":"java-runtime","org.gradle.category":"library"},"dependencies":[` + deps + `],"files":[` + file + `]}]}`
+	}
+	for name, tc := range map[string]struct {
+		root  string
+		files map[string]string
+		want  string
+	}{
+		"a root":       {root: "g:../../../tmp/p/m:1", want: `"../../../tmp/p/m" is not a module`},
+		"a dependency": {root: "g:a:1.0", files: map[string]string{"/g/a/1.0/a-1.0.module": module(`{"group":"g","module":"b","version":{"requires":"../1"}}`, "")}, want: `"../1" is not a version`},
+		"a file name":  {root: "g:a:1.0", files: map[string]string{"/g/a/1.0/a-1.0.module": module("", `{"name":"../a.jar","url":"a-1.0.jar","sha256":"00"}`)}, want: "not a name beside the module"},
+		"a file url":   {root: "g:a:1.0", files: map[string]string{"/g/a/1.0/a-1.0.module": module("", `{"name":"a-1.0.jar","url":"../../x/a.jar","sha256":"00"}`)}, want: "not a name beside the module"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var asked []string
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				asked = append(asked, r.URL.Path)
+				body, ok := tc.files[r.URL.Path]
+				if !ok {
+					http.NotFound(w, r)
+					return
+				}
+				w.Write([]byte(body))
+			}))
+			saved, savedCache, savedDir := Repos, metaCache, CacheDir
+			Repos, metaCache, CacheDir = []string{srv.URL + "/"}, map[string]*meta{}, t.TempDir()
+			metaFailed = map[string]failure{}
+			t.Cleanup(func() {
+				srv.Close()
+				Repos, metaCache, CacheDir = saved, savedCache, savedDir
+			})
+			_, err := Resolve([]string{tc.root}, "")
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("got %v, want an error saying %q", err, tc.want)
+			}
+			for _, p := range asked {
+				if strings.Contains(p, "..") {
+					t.Errorf("asked for %s", p)
+				}
+			}
+		})
+	}
+}
+
+// TestGetKeepsAWholeFile leaves no file of its own beside what it kept: a
+// file is written aside and renamed, so one cut short is never read back.
+func TestGetKeepsAWholeFile(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("there"))
+	}))
+	defer srv.Close()
+	saved, savedDir := Repos, CacheDir
+	Repos, CacheDir = []string{srv.URL + "/"}, t.TempDir()
+	defer func() { Repos, CacheDir = saved, savedDir }()
+	if _, _, err := get("g/a/1.0/a-1.0.pom"); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := os.ReadDir(filepath.Join(CacheDir, "0", "g", "a", "1.0"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 || entries[0].Name() != "a-1.0.pom" {
+		t.Fatalf("kept %v, want a-1.0.pom alone", entries)
 	}
 }

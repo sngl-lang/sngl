@@ -18,10 +18,10 @@ The network the import asks is answered from `testrun/maven/1`, so a plain
 run resolves nothing.
 
 targets android
-written maven:androidx.work:work-runtime:2.10.0?jvm=true#68c9ff90ec121f91cb29b17572b3b58c7e5054ce3eeada54349f9b144af1e93b
+written maven:androidx.work:work-runtime:2.10.0?jvm=true#036f69e5868fb63656d18e845dbde64f90d76db34b53a6075766342df29894bd
 
 -- app.sngl --
-import work "maven:androidx.work:work-runtime:2.10.0?jvm=true#68c9ff90ec121f91cb29b17572b3b58c7e5054ce3eeada54349f9b144af1e93b"
+import work "maven:androidx.work:work-runtime:2.10.0?jvm=true#036f69e5868fb63656d18e845dbde64f90d76db34b53a6075766342df29894bd"
 import ui "sngl:ui"
 
 ui.app {

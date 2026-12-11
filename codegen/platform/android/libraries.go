@@ -142,7 +142,7 @@ func selectLibraries(base []androidtc.Lib, declared []ir.AndroidLibrary) ([]andr
 			}
 		}
 		if lib.SHA256 == "" {
-			return nil, fmt.Errorf("android.library(coord=%q) has no sha256: import the library with maven:, which writes it, or write it beside the coordinate", lib.Group+":"+lib.Module+":"+lib.Version)
+			return nil, fmt.Errorf("android.library(coord=%q) has no sha256: import the library with maven:, which writes it, or write beside the coordinate the SHA-256 of the .aar or .jar the repository serves for it", lib.Group+":"+lib.Module+":"+lib.Version)
 		}
 		out = append(out, lib)
 	}

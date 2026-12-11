@@ -59,13 +59,13 @@ func TestSelectLibraries(t *testing.T) {
 func TestSelectLibrariesDeclines(t *testing.T) {
 	base := []androidtc.Lib{{Group: "g", Module: "tc", Version: "1.4.0", SHA256: sumB}}
 	for want, libs := range map[string][]ir.AndroidLibrary{
-		`android.library(coord="g:x:1.0") has no sha256: import the library with maven:, which writes it, or write it beside the coordinate`: {declared("g:x:1.0", "")},
-		`android.library(coord="g:x"): a coordinate is group:artifact:version`:                                                               {declared("g:x", sumA)},
-		`android.library(coord="g:x:1.0"): "abc" is not a SHA-256`:                                                                           {declared("g:x:1.0", "abc")},
-		`android.library(coord="g:x:1.0") is written with two different sha256`:                                                              {declared("g:x:1.0", sumA), declared("g:x:1.0", sumB)},
-		`g:x is declared at 1.0 and at 2.1: a different major version`:                                                                       {declared("g:x:1.0", sumA), declared("g:x:2.1", sumA)},
-		`g:tc is 1.4.0 in the toolchain and declared at 2.0.0: a different major version`:                                                    {declared("g:tc:2.0.0", sumA)},
-		`android.library(coord="../e:x:1.0"): "../e" is not a group`:                                                                         {declared("../e:x:1.0", sumA)},
+		`android.library(coord="g:x:1.0") has no sha256: import the library with maven:, which writes it, or write beside the coordinate the SHA-256 of the .aar or .jar the repository serves for it`: {declared("g:x:1.0", "")},
+		`android.library(coord="g:x"): a coordinate is group:artifact:version`:            {declared("g:x", sumA)},
+		`android.library(coord="g:x:1.0"): "abc" is not a SHA-256`:                        {declared("g:x:1.0", "abc")},
+		`android.library(coord="g:x:1.0") is written with two different sha256`:           {declared("g:x:1.0", sumA), declared("g:x:1.0", sumB)},
+		`g:x is declared at 1.0 and at 2.1: a different major version`:                    {declared("g:x:1.0", sumA), declared("g:x:2.1", sumA)},
+		`g:tc is 1.4.0 in the toolchain and declared at 2.0.0: a different major version`: {declared("g:tc:2.0.0", sumA)},
+		`android.library(coord="../e:x:1.0"): "../e" is not a group`:                      {declared("../e:x:1.0", sumA)},
 	} {
 		_, err := selectLibraries(base, libs)
 		if err == nil || !strings.Contains(err.Error(), want) {
@@ -118,5 +118,42 @@ func TestFetchDeclaredLib(t *testing.T) {
 	lib.SHA256 = sumA
 	if _, err := locateLib(lib, t.TempDir()); err == nil || !strings.Contains(err.Error(), "checksum mismatch") {
 		t.Fatalf("a file of another hash: %v", err)
+	}
+}
+
+// TestFetchMavenChecksAFileFound holds a library's file already on disk to
+// its hash before a maven: import reads it, and fetches the right one in its
+// place: one kept there by anyone is otherwise read as the library.
+func TestFetchMavenChecksAFileFound(t *testing.T) {
+	body := "jar of x"
+	sum := sha256.Sum256([]byte(body))
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/g/h/x/1.0/x-1.0.jar" {
+			w.Write([]byte(body))
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer srv.Close()
+	saved := mavenresolve.Repos
+	mavenresolve.Repos = []string{srv.URL + "/"}
+	defer func() { mavenresolve.Repos = saved }()
+	t.Setenv("HOME", t.TempDir())
+
+	dir := filepath.Join(toolchainCacheDir(), "maven-libs")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	planted := filepath.Join(dir, "g.h.x-1.0.jar")
+	if err := os.WriteFile(planted, []byte("not the library"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lib := androidtc.Lib{Group: "g.h", Module: "x", Version: "1.0", SHA256: hex.EncodeToString(sum[:])}
+	got, err := fetchMaven(lib)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(got); string(data) != body {
+		t.Fatalf("read %s holding %q, want the library's file", got, data)
 	}
 }

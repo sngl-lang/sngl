@@ -197,7 +197,8 @@ them is fetched and its manifest read (`mavenpkg.Read`) into the nodes of
 `sngl:platform/android/manifest`, each `from` its library. `mavenpkg.Package`
 writes the text, the emitter the toolchain's own table is generated through,
 so the text does not depend on the order anything was found in
-(`TestMavenPackageIsStable`): what pins an import is a hash of it. What a manifest
+(`TestMavenPackageIsStable`), and what pins an import is a hash of what it
+declares (`mavenpkg.Pin`, below). What a manifest
 holds that the nodes cannot say is a note at the import. The program writes
 the import and renders `library()` where it uses the library; nothing reads
 an AAR at build time, and the build's own rules -- the highest version of a
@@ -223,24 +224,40 @@ is, not a line of the library's source (`Runner.Generate` in
 `internal/plugin/plugin.go`).
 
 **`?jvm=true` puts `jvm=true` on the import's own node**, and is the only
-parameter; another, a coordinate that is not three parts, and a `#` that is
-no SHA-256 are errors read before anything is asked of the network
-(`parseMavenURI`).
+parameter; another, a coordinate that is not three parts, a part that is not
+letters, digits and `._+-` starting with a letter, digit or `_` (the rule
+`selectLibraries` holds `android.library` to), and a `#` that is no SHA-256
+are errors read before anything is asked of the network (`parseMavenURI`).
+Each part is a directory of the path a file is fetched from and kept at, so
+`g:../../../tmp/p/m:1` would otherwise read a file outside the cache as the
+library's metadata. `mavenresolve` holds every module to the same rule before
+it makes a path of one -- a root, and each dependency, constraint and
+`available-at` fetched metadata names -- and a file's `name` and `url` in
+module metadata to a bare file name (`checkCoord`,
+`TestResolveRefusesAPath`).
 
 **`#<sha256>` pins the import, and is held to what the import resolves to.**
-The hash is `mavenpkg.Hash` of the generated package text (the whole
-`library.sngl`: its nodes, their file hashes and the manifest declarations),
-not of any one file. The intrinsic compares after generating
+The hash is `mavenpkg.Pin` of the generated package: the SHA-256 of what it
+declares -- each library's coordinate, file hash and `jvm`, and each manifest
+declaration's tag, the props it says that are not at their default, its
+`from` and its children -- in one canonical form, read back from the text by
+parsing it. It was the SHA-256 of the formatted text, which moved with
+`parser.Format`, the emitter's choice of what to write out and the header
+comment, so a sngl upgrade made every pin in every project fail as though a
+library had changed, and two people on two versions could not share one
+(`TestPinIsOfWhatTheSourceSays`). The intrinsic compares after generating
 (`pinnedMaven`), so a record or a store replay is held to the pin as a fresh
 resolve is; the record's inputs stay the unpinned uri, so a pinned and an
 unpinned import share one record. A different hash is an error naming both
-(`resolves to X, and the import pins Y`): a library under it moved, or a
-repository served other bytes. An import with no hash works and says what to
-write, as a note at the import (`is not pinned: write #X after it`). The text
-includes what the toolchain's own table says of a library, so a change to the
-generated manifest table (`internal/androidtc/manifest_gen.go`) changes the
-text and so the hash of every import it touches; `sngl pkg update` writes the
-new one.
+and the toolchain setting (`resolves to X, and the import pins Y`): a library
+under it moved, a repository served other bytes, or the import resolves under
+another toolchain than the pin was written under. That last stays: the
+closure is resolved under the default combo's BOM and is what it adds to the
+combo's libraries, and what the toolchain's own table says of a library is
+left out with it, so a new combo or a change to the generated manifest table
+(`internal/androidtc/manifest_gen.go`) moves the pin of every import it
+touches; `sngl pkg update` writes the new one. An import with no hash works
+and says what to write, as a note at the import (`is not pinned: write #X after it`).
 
 **`sngl pkg update` writes the hash.** It reads each `maven:` import from
 every unit's parsed document, not through the capturing resolver, which sees
@@ -264,9 +281,12 @@ closure short a library would build and fail at launch
 downloads are: an intrinsic is the compiler's own code, and the two hosts
 are the ones a gradle-free build already fetches its libraries from. Each
 metadata file read is kept under the user's cache (`mavenresolve.CacheDir`),
+written aside and renamed so a file cut short is never read back (`keep`),
 and each AAR where the build looks for it (`locateLib`), checked against the
 hash the metadata gave, so the build that follows fetches none of them
-again. Only an AAR is fetched by the import; a jar is the build's to fetch.
+again. An AAR already there is checked too before its manifest is read, and
+fetched again where it is not the file the hash names (`fetchMaven`,
+`TestFetchMavenChecksAFileFound`): anything could have put it there. Only an AAR is fetched by the import; a jar is the build's to fetch.
 `mavenresolve` remembers what it read in a map with no lock, so one import
 resolves at a time (`mavenNetwork`). A check and the LSP run it now, not only
 a tool run by hand, so a request is bounded by silence: thirty seconds with

@@ -2,8 +2,6 @@ package mavenpkg
 
 import (
 	"cmp"
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"slices"
 	"strconv"
@@ -99,13 +97,6 @@ func btoi(b bool) int {
 		return 1
 	}
 	return 0
-}
-
-// Hash is what pins a package's source: the lower-case hex SHA-256 of the
-// text.
-func Hash(source string) string {
-	sum := sha256.Sum256([]byte(source))
-	return hex.EncodeToString(sum[:])
 }
 
 // declarations writes els a node to a line, in the order a package holds

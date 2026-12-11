@@ -13,7 +13,7 @@ grep '"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 ! grep '"url"' out/sngl-libs.json
 
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=bare bare.sngl
-stderr 'android.library\(coord="g:a:1.0"\) has no sha256: import the library with maven:, which writes it, or write it beside the coordinate'
+stderr 'android.library\(coord="g:a:1.0"\) has no sha256: import the library with maven:, which writes it, or write beside the coordinate the SHA-256 of the .aar or .jar the repository serves for it'
 
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=major major.sngl
 stderr 'g:a is declared at 1.0 and at 2.0: a different major version'
