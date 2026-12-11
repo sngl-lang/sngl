@@ -4,6 +4,12 @@
 import time "sngl:time"
 import ui "sngl:ui"
 
+// In a function it was a call of no function, which Go was handed as `()`.
+func age(text string) int {
+    int(0) // ERROR(check) "a value is not a statement"
+    return 0
+}
+
 component main {
     var ticks = [0]
     ui.tabs {
