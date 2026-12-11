@@ -36,7 +36,10 @@ enum ComponentKind { activity, service }
 //     }
 //
 // The mark and the `#[kt.self]` var go together: one without the other is an
-// error.
+// error. A service is in the app where it is rendered, as `library` is: one
+// never rendered has no class and no entry, and one rendered in two places is
+// the process's one instance. A build declines one rendered under an `if` or
+// a `for`, which would be one per showing.
 func component(kind ComponentKind, foregroundServiceType string = "", action string = "", exported bool = false) ir.Macro
 
 // Says a component's instances each name a Maven library: its coordinate in
@@ -196,6 +199,16 @@ component activity(surfaces ...component ui.surface) ui.surface {
 // What an Activity is made again from: its saved state, null the first time.
 #[kt.native("android.os.Bundle")]
 struct Bundle {}
+
+// What a component of the app is started or bound with: a service's
+// `onBind` is handed one.
+#[kt.native("android.content.Intent")]
+struct Intent {}
+
+// What a bound service hands the client binding it, from its `onBind`; a
+// service that is not bound to returns null.
+#[kt.native("android.os.IBinder")]
+struct Binder {}
 
 // Draws the activity edge to edge: the content goes under the status and
 // navigation bars, which are transparent with dark icons. The theme is always

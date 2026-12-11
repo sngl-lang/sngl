@@ -41,7 +41,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	for _, c := range pkg.Components {
 		onList[c] = true
 	}
-	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}}
+	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}, classSpliced: map[*ir.Component]bool{}}
 	st.readAbroad = handlesReadAbroad(pkg)
 	st.reach = testReachRoots(pkg, main, opts)
 	st.reach.instanceState = feats.InstanceState
@@ -436,6 +436,9 @@ type inlineCompState struct {
 	// nativeEffects is Features.Effects: the platform brackets a lifetime
 	// itself, and an Enter bracket runs only in the settle passEffect writes.
 	nativeEffects bool
+	// classSpliced is each class component (ir.HostClass) spliced already:
+	// the process's one instance of it, which a second render is.
+	classSpliced map[*ir.Component]bool
 }
 
 // Pointers rather than values because the append must be visible to the owner.
@@ -1155,6 +1158,31 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 			}
 			h.Func.Block = hbody
 			anyHandlerCh = anyHandlerCh || hCh
+		}
+		// A class component (ir.HostClass) is one instance for the process,
+		// which the host makes: spliced where it is first rendered, and every
+		// other unconditional render of it is that instance, so it is dropped
+		// -- a service draws nothing, and its state and funcs are spliced
+		// once. Where it would be one per showing -- under a reactive `if`,
+		// a `for`, or in a component built at run time -- it is built at run
+		// time too, which the platform declines. A second render handing the
+		// instance props or content is declined rather than dropped with them.
+		if comp := n.Component.In(st.pkg); st.captureOnly == nil && comp != nil && comp.HostClass != nil {
+			if rc.in || rc.repeated || st.hoist.comp != nil && st.hoist.comp != st.main {
+				if err := st.instantiateRuntime(n); err != nil {
+					return nil, false, err
+				}
+				st.keep[comp] = true
+				ir.MarkRuntimeInstance(st.pkg, comp)
+				return []ir.Stmt{n}, chCh || anyHandlerCh, nil
+			}
+			if st.classSpliced[comp] {
+				if len(n.Props) > 0 || len(n.Slots) > 0 || len(n.Children) > 0 {
+					return nil, false, ir.Decline(st.platform, "%s: component %s is the host class %s, one instance for the process, rendered already; a second render hands it props or content the one instance would not have: render it once", nodePos(n), comp.Name, comp.HostClass.Name)
+				}
+				return nil, true, nil
+			}
+			st.classSpliced[comp] = true
 		}
 		// Skip inlining when this NodeInst sits inside a reactive control-flow
 		// construct, or when its target is part of a recursive cycle. Either

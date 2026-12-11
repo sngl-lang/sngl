@@ -954,13 +954,15 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			rc.renderRootEffect(n)
 		}
 	}
-	writeProcessKt(&body, kc, cfg, mounts.String())
+	writeProcessKt(&body, kc, cfg, mounts.String(), readsNoHost(kc.Ctx.Pkg, classes))
 	hostActivity := ""
 	if len(classes) > 0 {
 		if err := writeHostClassesKt(&body, kc, classes); err != nil {
 			ctx.Fail(err)
 		}
-		hostActivity = classes[0].Decl.Name
+	}
+	if act := hostActivityOf(classes); act != nil {
+		hostActivity = act.Decl.Name
 	} else if cfg.Main && cfg.deviceAgent {
 		writeAgentLauncherKt(&body, kc, cfg.Package)
 		hostActivity = agentLauncher

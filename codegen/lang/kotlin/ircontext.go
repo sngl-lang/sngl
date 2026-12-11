@@ -1990,6 +1990,25 @@ func ktIntType(t *ir.Type) string {
 	return "Int"
 }
 
+// nativeTypeName is how a type spells the #[kt.native(name, path)] struct f:
+// in full, which needs no import, as one whose name is its path already is.
+// `("Intent", "android.content.Intent")` is android.content.Intent, where the
+// bare `Intent` named nothing the file imported. A name its path does not end
+// in, or a path in the file's own package (a dot), is written as given.
+func nativeTypeName(f ir.Foreign) string {
+	if f.Path == "" || strings.HasPrefix(f.Path, ".") {
+		return f.Name
+	}
+	simple := simpleName(f.Path)
+	if f.Name == simple {
+		return f.Path
+	}
+	if rest, ok := strings.CutPrefix(f.Name, simple+"."); ok {
+		return f.Path + "." + rest
+	}
+	return f.Name
+}
+
 func IRTypeToKt(pkg *ir.Package, t *ir.Type) string {
 	if t == nil {
 		return "Any"
@@ -2055,7 +2074,7 @@ func IRTypeToKt(pkg *ir.Package, t *ir.Type) string {
 			// out as the undeclared `StrokeCap`. The same rule IRTypeToGo
 			// already applies.
 			if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.Name != "" && !sd.Foreign.Marked {
-				return sd.Foreign.Name
+				return nativeTypeName(sd.Foreign)
 			}
 			return exportName(t.Decl.In(pkg).SymName())
 		}

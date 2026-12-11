@@ -107,6 +107,12 @@ func reserveDeclared(kc *kotlin.KtIRContext, pkg *ir.Package) {
 		kc.Reserve(exportName(c.Name))
 	}
 	for _, sd := range pkg.Structs {
+		// A #[kt.native] struct is a Kotlin type the file names, and declares
+		// nothing: `struct Service {}` for android.app.Service is the class a
+		// service component extends, which imported is `Service`.
+		if sd.Foreign.Name != "" && !sd.Foreign.Marked {
+			continue
+		}
 		kc.Reserve(exportName(sd.Name))
 	}
 	for _, ed := range pkg.Enums {

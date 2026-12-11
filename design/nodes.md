@@ -715,7 +715,8 @@ declaration itself. Two things about the name that are easy to get wrong:
   MainScreen stays the window. An `onCreate` func taking anything but
   `(saved option[android.Bundle])` is declined, rather than overriding a
   method Activity does not have. Every `#[kt.override]` func joins the
-  activity's class, its component's or not. The manifest names the class
+  activity's class, its component's or not, but a service's own (below). The
+  manifest names the class
   (`Config.hostActivity`), and `sngl run`, a snapshot and the device agent
   launch the launcher activity the generated manifest names
   (`launchComponent`). A sources-only build writes the class as
@@ -738,6 +739,37 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`testdata/android_host_activity.txtar`,
   `cmd/sngl/testdata/android_host_class_conditional.txt`,
   `cmd/sngl/testdata/android_default_activity.txt`).
+- **A service is a class component that draws nothing, reached like a
+  library, and spliced once however often it is rendered.** A component
+  marked `#[android.component(service, …)]` holds state and funcs and no
+  node. Where the program renders it, `ir.NoteReachedMarks` adds its
+  `HostClass.Service` to `Reached.Services`, so the manifest's `<service>`
+  comes from the marker through the path `#[android.service]` takes, and an
+  unrendered one has neither entry nor class. `passNoInlineComponents`
+  splices a class component where it is first rendered and drops every other
+  unconditional render (`classSpliced`): the process holds one instance, so
+  two players each rendering the service are one set of `__inst` names, one
+  class and one entry. Spliced twice, it was two `bound__inst0`/`__inst1`
+  funcs both overriding `onBind`, declined as two answers to one method. A
+  render under a reactive `if`, a `for`, or in a component built at run time
+  is not spliced but built at run time too, where the platform declines it:
+  spliced there (a service renders nothing, which `rendersNothing` splices
+  under an `if`), its state became a composable's and no class set its self.
+  `hostClasses` gives each service the `#[kt.override]` funcs its own
+  component declares (`HostClass.Own`) and the activity every other, so
+  `hostOverrides` and its conflict rules are per class: two services may
+  each answer `onBind`. A service's class has an `onCreate()` that sets its
+  self and an `onDestroy()` that clears it, as an activity's does, and
+  provides no context, so a func reading `android.host` there is handed the
+  raising default, which `SnglProcess` declares when a class hands it
+  (`readsNoHost`) and not only when the program reads it. A `#[kt.native]`
+  struct declares no Kotlin, so its name is not reserved against an import
+  (`reserveDeclared`): `struct Service {}` for `android.app.Service` was
+  `Service_2` as a base. One named by its module, `("Intent", "android.content.Intent")`, is spelled in full as a type
+  (`nativeTypeName`), as one named in full already was; the bare `Intent`
+  was imported by nothing. The lib declares `android.Intent` and
+  `android.Binder` (`IBinder`) for `onBind`
+  (`cmd/sngl/testdata/android_host_service.txt`).
 - **The activity is a context its content reads, and a host method hands an
   override its value.** `sngl:platform/android` declares `component var host ComponentActivity = noHost`, and an activity provides itself to what it
   hosts, `android.host(self) { surfaces }`. Nothing about the read is new in

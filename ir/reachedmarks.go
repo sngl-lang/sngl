@@ -20,7 +20,8 @@ type ReachedMarks struct {
 	// down, a call -- for the build to decline rather than leave the
 	// library out.
 	UnreadLibrary bool `json:",omitempty"`
-	// Services are the #[android.service] declarations.
+	// Services are the #[android.service] declarations, and the service
+	// components (HostClass.Service) rendered.
 	Services []AndroidService `json:",omitempty"`
 }
 
@@ -69,11 +70,14 @@ type AndroidService struct {
 func NoteReachedMarks(pkg *Package) {
 	seen := map[Symbol]bool{}
 	var visit func(n Node) error
+	addService := func(s AndroidService) {
+		if !slices.Contains(pkg.Reached.Services, s) {
+			pkg.Reached.Services = append(pkg.Reached.Services, s)
+		}
+	}
 	note := func(info *DeclInfo) {
 		for _, s := range info.Services {
-			if !slices.Contains(pkg.Reached.Services, s) {
-				pkg.Reached.Services = append(pkg.Reached.Services, s)
-			}
+			addService(s)
 		}
 	}
 	visit = func(n Node) error {
@@ -110,6 +114,11 @@ func NoteReachedMarks(pkg *Package) {
 			if c := x.Component.In(pkg); c != nil && !seen[c] {
 				seen[c] = true
 				note(&c.DeclInfo)
+				// A service component is its own manifest entry, where it is
+				// rendered: it draws nothing, and the lowering drops the node.
+				if c.HostClass != nil && c.HostClass.Kind == "service" {
+					addService(c.HostClass.Service)
+				}
 				return Walk(c.Stmts, visit)
 			}
 		}

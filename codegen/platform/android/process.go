@@ -22,8 +22,9 @@ const i18nRuntime = "us.duckfam.git.jonathan.sngl.i18n.I18n"
 
 // writeProcessKt writes the SnglProcess object into MainScreen.kt's body:
 // the runtimes the build wrote, opened with the application's context, then
-// the page's state.
-func writeProcessKt(b *strings.Builder, kc *kotlin.KtIRContext, cfg Config, mounts string) {
+// the page's state. noHost says a host class's method hands a func the
+// activity context's default, which the program's own reads may not.
+func writeProcessKt(b *strings.Builder, kc *kotlin.KtIRContext, cfg Config, mounts string, noHost bool) {
 	ctxType := kc.Name("android.content.Context")
 	b.WriteString("object SnglProcess {\n")
 	fmt.Fprintf(b, "    lateinit var context: %s\n", ctxType)
@@ -31,7 +32,7 @@ func writeProcessKt(b *strings.Builder, kc *kotlin.KtIRContext, cfg Config, moun
 	if callsNative(kc.Ctx.Pkg, appContextNative) {
 		fmt.Fprintf(b, "    fun appContext(): %s = context\n\n", ctxType)
 	}
-	if readsNative(kc.Ctx.Pkg, noHostNative) {
+	if noHost || readsNative(kc.Ctx.Pkg, noHostNative) {
 		fmt.Fprintf(b, "    val noHost: %s get() = throw IllegalStateException(\"android.host: no activity hosts this\")\n\n", kc.Name("androidx.activity.ComponentActivity"))
 	}
 	fmt.Fprintf(b, "    fun start(context: %s) {\n", ctxType)

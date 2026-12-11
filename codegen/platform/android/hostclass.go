@@ -68,11 +68,12 @@ const onCreateParams = "p0: android.os.Bundle?"
 // name, calling the inherited method with what it was handed -- before the
 // funcs, after them, or not at all, as their #[kt.override] says -- and each
 // func on the process's state, returning the value of one that returns. What
-// the class does is its component's funcs: Go adds only what an activity is.
+// the class does is its component's funcs: Go adds only what its kind is.
 // Its onCreate calls super, sets the self var, runs the funcs naming onCreate
-// -- the lib's draws edge to edge and starts the process -- and then sets the
-// body as the content; its onDestroy clears the self var once those naming it
-// have run.
+// -- the lib's activity's draws edge to edge and starts the process -- and
+// then, for an activity, sets the body as the content; its onDestroy clears
+// the self var once those naming it have run. An activity's onCreate takes
+// its saved state, a service's nothing.
 func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []hostClass) error {
 	for _, hc := range classes {
 		methods, err := hostOverrides(kc, hc.Overrides, hc.OnState, hc.Decl)
@@ -82,23 +83,27 @@ func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []ho
 		backing := "state." + selfBacking(hc.Self.Name)
 		before := map[string][]string{}
 		after := map[string][]string{}
-		if hc.Decl.Kind == "activity" {
-			methods = withMethod(methods, "onCreate", onCreateParams, "p0", true)
-			methods = withMethod(methods, "onDestroy", "", "", false)
-			for _, o := range methods {
-				if o.method == "onCreate" && o.params != onCreateParams {
-					return ir.Decline("android", "#[kt.override(\"onCreate\")] on %s takes (%s); an activity's onCreate takes (saved option[android.Bundle])", hc.Decl.Component, o.params)
-				}
-			}
-			before["onCreate"] = []string{backing + " = this"}
-			if hc.Bootstrap != "" {
-				after["onCreate"] = append(after["onCreate"], hc.Bootstrap)
-			}
-			if hc.Body != "" {
-				after["onCreate"] = append(after["onCreate"], kc.Name("androidx.activity.compose.setContent")+" {\n"+strings.TrimSuffix(hc.Body, "\n")+"\n        }")
-			}
-			after["onDestroy"] = []string{"if (" + backing + " === this) " + backing + " = null"}
+		// An activity's onCreate is handed its saved state, a service's
+		// nothing.
+		createParams, createArgs, createShape := onCreateParams, "p0", "an activity's onCreate takes (saved option[android.Bundle])"
+		if hc.Decl.Kind == "service" {
+			createParams, createArgs, createShape = "", "", "a service's onCreate takes nothing"
 		}
+		methods = withMethod(methods, "onCreate", createParams, createArgs, true)
+		methods = withMethod(methods, "onDestroy", "", "", false)
+		for _, o := range methods {
+			if o.method == "onCreate" && o.params != createParams {
+				return ir.Decline("android", "#[kt.override(\"onCreate\")] on %s takes (%s); %s", hc.Decl.Component, o.params, createShape)
+			}
+		}
+		before["onCreate"] = []string{backing + " = this"}
+		if hc.Bootstrap != "" {
+			after["onCreate"] = append(after["onCreate"], hc.Bootstrap)
+		}
+		if hc.Body != "" {
+			after["onCreate"] = append(after["onCreate"], kc.Name("androidx.activity.compose.setContent")+" {\n"+strings.TrimSuffix(hc.Body, "\n")+"\n        }")
+		}
+		after["onDestroy"] = []string{"if (" + backing + " === this) " + backing + " = null"}
 		abstract := ""
 		if hc.Abstract {
 			abstract = "abstract "
@@ -189,29 +194,57 @@ func writeAgentLauncherKt(b *strings.Builder, kc *kotlin.KtIRContext, pkg string
 }
 
 // hostClasses is the classes a build declares: one for each #[kt.self] var
-// the state holds, whose component the lowering spliced. Every func naming a
-// host method is a method of the activity, whichever component declares it.
-// A sources-only build's class is abstract, for the host to extend, and sets
-// no content: the host does. A test declares the class as an app does, which
-// a device test launches and adds its agent to; a Robolectric test composes
+// the state holds, whose component the lowering spliced -- once, however
+// often it is rendered. A service's own funcs naming a host method are
+// methods of the service; every other is a method of the activity, whichever
+// component declares it, a component with no #[kt.self] included. A
+// sources-only build's class is abstract, for the host to extend, and sets no
+// content: the host does. A test declares the class as an app does, which a
+// device test launches and adds its agent to; a Robolectric test composes
 // MainScreen in an activity of its own. Android shows one window, so no build
 // splices an activity twice or holds two.
 func hostClasses(selves []*ir.Var, overrides []*ir.Func, onState map[*ir.Func]bool, cfg Config, kc *kotlin.KtIRContext, ctx *codegen.CodegenCtx, around []*ir.NodeInst) []hostClass {
-	var out []hostClass
+	serviceOf := map[*ir.Func]*ir.HostClass{}
 	for _, v := range selves {
-		if v.SelfOf.Kind != "activity" {
+		if v.SelfOf.Kind != "service" {
 			continue
 		}
-		hc := hostClass{Decl: v.SelfOf, Self: v, Overrides: overrides, OnState: onState, Abstract: !cfg.Main}
-		if cfg.Main {
-			hc.Body = activityBodyKt(kc, ctx, around, 3)
+		for _, fn := range overrides {
+			if fn.AST != nil && slices.Contains(v.SelfOf.Own, fn.AST) {
+				serviceOf[fn] = v.SelfOf
+			}
 		}
-		if cfg.deviceAgent {
-			hc.Bootstrap = agentBootstrap
+	}
+	var out []hostClass
+	for _, v := range selves {
+		hc := hostClass{Decl: v.SelfOf, Self: v, OnState: onState, Abstract: !cfg.Main}
+		for _, fn := range overrides {
+			if s := serviceOf[fn]; s == v.SelfOf || s == nil && v.SelfOf.Kind == "activity" {
+				hc.Overrides = append(hc.Overrides, fn)
+			}
+		}
+		if v.SelfOf.Kind == "activity" {
+			if cfg.Main {
+				hc.Body = activityBodyKt(kc, ctx, around, 3)
+			}
+			if cfg.deviceAgent {
+				hc.Bootstrap = agentBootstrap
+			}
 		}
 		out = append(out, hc)
 	}
 	return out
+}
+
+// hostActivityOf is the activity among classes, nil where the build holds
+// none.
+func hostActivityOf(classes []hostClass) *hostClass {
+	for i := range classes {
+		if classes[i].Decl.Kind == "activity" {
+			return &classes[i]
+		}
+	}
+	return nil
 }
 
 // hostOverride is one host method #[kt.override] funcs override: its Kotlin
@@ -316,15 +349,35 @@ func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func, onState map[*ir.Fun
 // provides it with its self var, the raising default for the activity where
 // it does not, and a decline for any other context.
 func contextArg(kc *kotlin.KtIRContext, fn *ir.Func, ctx *ir.Context, provides []*ir.Context) (string, error) {
-	for _, p := range provides {
-		if ir.Of(kc.Ctx.Pkg, p) == ir.Of(kc.Ctx.Pkg, ctx) {
-			return "this", nil
-		}
+	if providesContext(kc.Ctx.Pkg, provides, ctx) {
+		return "this", nil
 	}
 	if isNoHost(kc.Ctx.Pkg, ctx.Default) {
 		return kc.EvalExpr(ctx.Default), nil
 	}
 	return "", ir.Decline("android", "#[kt.override(%q)] on %s reads context %s, which its class does not provide: the host calls the method outside the content, under no provider the content wrote; keep the value in state the override reads", fn.KtOverride, fn.Name, ctx.Name)
+}
+
+// providesContext reports whether ctx is among the contexts a class provides.
+func providesContext(pkg *ir.Package, provides []*ir.Context, ctx *ir.Context) bool {
+	return slices.ContainsFunc(provides, func(p *ir.Context) bool { return ir.Of(pkg, p) == ir.Of(pkg, ctx) })
+}
+
+// readsNoHost reports whether a method of classes hands a func the activity
+// context's default (contextArg): a func reading android.host in a class
+// that does not provide it -- a service's. The read is in the class, not the
+// program, so SnglProcess declares noHost for it.
+func readsNoHost(pkg *ir.Package, classes []hostClass) bool {
+	for _, hc := range classes {
+		for _, fn := range hc.Overrides {
+			for _, p := range fn.Params {
+				if p.Context != nil && !providesContext(pkg, hc.Decl.Provides, p.Context) && isNoHost(pkg, p.Context.Default) {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // isNoHost reports whether e reads sngl:platform/android's noHost, the

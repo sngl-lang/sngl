@@ -748,7 +748,9 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 	// And a class component's self var (`#[kt.self]`), which is how a
 	// platform finds the class to declare: a reached activity whose self
 	// nothing but its own `host(self)` reads still is the class the manifest
-	// names, and shaken, the build declared none.
+	// names, and shaken, the build declared none. A service's self is kept
+	// the same way: its manifest entry names its class whether or not
+	// anything reads its self.
 	for _, v := range pkg.Vars {
 		if v.SelfOf != nil {
 			walk(v)
