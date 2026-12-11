@@ -1,0 +1,81 @@
+# An android app has one activity, which shows its window. `ui.app` writes
+# sngl:platform/android's around its window, so an activity of the program's
+# own rendered in it is a second: two classes each setting the content, the
+# manifest naming one, and the other's onCreate reading a self no instance
+# set. It is declined, naming both components as they are written. (An
+# `android.app` the program writes takes the program's activity in place of
+# the library's: android_default_activity.txt.)
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=out two.sngl
+stderr 'components mine and activity are both activities'
+stderr 'an app has one'
+! exists out/MainScreen.kt
+
+# Two of the program's own in one android.app are two as well.
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=pair pair.sngl
+stderr 'components second and first are both activities'
+
+-- two.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+component mine ui.node {
+    #[kt.self("Other")]
+    var self android.ComponentActivity
+    var resumed = 0
+
+    #[kt.override("onResume")]
+    func again() {
+        resumed += 1
+    }
+
+    ui.text(value="resumed {resumed}")
+}
+
+ui.app {
+    mine()
+}
+-- pair.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+component first(surfaces ...component ui.surface) ui.surface {
+    #[kt.self("MainActivity")]
+    var self android.ComponentActivity
+
+    #[kt.override("onCreate")]
+    func created(saved option[android.Bundle]) {
+        android.startProcess(self)
+    }
+
+    android.theme {
+        surfaces
+    }
+}
+
+#[android.component(activity)]
+component second ui.node {
+    #[kt.self("Other")]
+    var self android.ComponentActivity
+    var resumed = 0
+
+    #[kt.override("onResume")]
+    func again() {
+        resumed += 1
+    }
+
+    ui.text(value="resumed {resumed}")
+}
+
+android.app #phone(package="us.x.pair") {
+    first {
+        ui.window(title="x") {
+            second()
+        }
+    }
+}

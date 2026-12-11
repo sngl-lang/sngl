@@ -202,9 +202,22 @@ func writeAgentLauncherKt(b *strings.Builder, kc *kotlin.KtIRContext, pkg string
 // sources-only build's class is abstract, for the host to extend, and sets no
 // content: the host does. A test declares the class as an app does, which a
 // device test launches and adds its agent to; a Robolectric test composes
-// MainScreen in an activity of its own. Android shows one window, so no build
-// splices an activity twice or holds two.
-func hostClasses(selves []*ir.Var, overrides []*ir.Func, onState map[*ir.Func]bool, cfg Config, kc *kotlin.KtIRContext, ctx *codegen.CodegenCtx, around []*ir.NodeInst) []hostClass {
+// MainScreen in an activity of its own. Android shows one window, which one
+// activity sets as its content, so a build reaching two activities is
+// declined, naming both components: an activity of the program's rendered in
+// `ui.app`, which writes the library's around its window, was a second class
+// with every override and a content of its own.
+func hostClasses(selves []*ir.Var, overrides []*ir.Func, onState map[*ir.Func]bool, cfg Config, kc *kotlin.KtIRContext, ctx *codegen.CodegenCtx, around []*ir.NodeInst) ([]hostClass, error) {
+	var activity *ir.HostClass
+	for _, v := range selves {
+		if !isActivitySelf(v) {
+			continue
+		}
+		if activity != nil {
+			return nil, ir.Decline("android", "components %s and %s are both activities (#[android.component(activity)]), and an app has one, which shows its window: `ui.app` writes sngl:platform/android's `activity` around its window, so a program's own activity is written around the window of an `android.app #id(…) { … }` in its place", activity.Component, v.SelfOf.Component)
+		}
+		activity = v.SelfOf
+	}
 	serviceOf := map[*ir.Func]*ir.HostClass{}
 	for _, v := range selves {
 		if v.SelfOf.Kind != "service" {
@@ -234,7 +247,7 @@ func hostClasses(selves []*ir.Var, overrides []*ir.Func, onState map[*ir.Func]bo
 		}
 		out = append(out, hc)
 	}
-	return out
+	return out, nil
 }
 
 // hostActivityOf is the activity among classes, nil where the build holds

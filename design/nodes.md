@@ -742,6 +742,15 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`collectUsedSymbols`), as it roots an override func: a program's activity
   whose self only its own `host(self)` read was shaken with the provider
   nothing read, and the build declared no class while the manifest named it.
+  An app has one activity, and a build reaching two declines, naming both
+  components as written (`hostClasses`): `ui.app` writes the library's
+  around its window, and a program's own rendered in that window was a
+  second class with every override and its own `setContent`, the manifest
+  naming the program's while its `onCreate` ran the library's func over a
+  self no instance had set. `ui.app` cannot yield to it as an `android.app`
+  the program writes does (`holdInActivity`): the program's activity is
+  inside the window there, and an activity holds its window
+  (`cmd/sngl/testdata/android_two_activities.txt`).
   A class component is one instance for the process: composed on its
   own, under an `if` or a `for`, it is declined, as a `kt.override` func
   there is

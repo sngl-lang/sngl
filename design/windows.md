@@ -628,6 +628,16 @@ program's, two classes named MainActivity. One under an `if` or a `for`
 counts, so the build declines it for being conditional rather than adding
 the library's.
 
+`ui.app` does not yield that way. Its override writes the library's activity
+around its window, and a program's own activity rendered in a `ui.app` is in
+that window, where it can hold nothing an activity holds; the build reaches
+two activities and declines, naming both (`hostClasses`,
+`cmd/sngl/testdata/android_two_activities.txt`). The two ways an app gets its
+activity are otherwise one program: a component reading `android.host` is
+generated the same under each, byte for byte
+(`cmd/sngl/testdata/android_host_read.txt`), which the slot table had to learn
+for `ui.app` (`design/language.md`, Contexts).
+
 The lowering splices the activity like any class component, so nothing marks
 where its body ends and its slot's content begins; android parts the view at
 the window (`activityContent`). A native composable of the surface family

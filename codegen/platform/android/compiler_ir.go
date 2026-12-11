@@ -660,7 +660,10 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			ctx.Fail(ir.Decline("android", "component %s is the host class %s, one instance for the process, and it is rendered conditionally or repeated; render it unconditionally and decide inside it", hc.Component, hc.Name))
 		}
 	}
-	classes := hostClasses(info.selves, overrides, stateMembers, cfg, kc, ctx, around)
+	classes, err := hostClasses(info.selves, overrides, stateMembers, cfg, kc, ctx, around)
+	if err != nil {
+		ctx.Fail(err)
+	}
 
 	var testRewrites map[string]string
 	{
