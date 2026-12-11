@@ -546,13 +546,15 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 	}
 	if cm.kind == "service" && comp.AST != nil {
 		// A service runs with nothing composed, and nothing would run a
-		// node's effects over its lifecycle.
+		// node's effects over its lifecycle. What is refused is a node and
+		// a block of them; its vars and funcs are process state, and a
+		// comment or a disabled node is none.
 		i := slices.IndexFunc(comp.AST.Body.Stmts, func(stmt ast.Stmt) bool {
 			switch stmt.(type) {
-			case *ast.ConstDecl, *ast.VarDecl, *ast.FuncDef, *ast.StructDef, *ast.EnumDef, *ast.UnitDef, *ast.ComponentDecl:
-				return false
+			case *ast.VisualNode, *ast.CallStmt, *ast.IfStmt, *ast.ForStmt, *ast.MatchStmt:
+				return true
 			}
-			return true
+			return false
 		})
 		if i >= 0 {
 			c.error(*comp.AST.Body.Stmts[i].StmtPos(), "#[android.component(service)]: a service component's body is empty; a service draws nothing")

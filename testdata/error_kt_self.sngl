@@ -65,6 +65,23 @@ component playback ui.node {
     ui.text(value="x") // ERROR(check) "a service component's body is empty"
 }
 
+// A service's vars and funcs are process state, and a comment or a disabled
+// node is no node: this one checks clean.
+#[android.component(service, foregroundServiceType="mediaPlayback")]
+component quietService ui.node {
+    // the session the service holds
+    #[kt.self]
+    var self Service
+
+    var started = 0
+
+    #[kt.override("onCreate")]
+    func created() {
+        started++
+    }
+    /- ui.text(value="x")
+}
+
 #[android.component(activity, action="x")] // ERROR(check) "action is a service's"
 component filtered ui.node {
     #[kt.self]
