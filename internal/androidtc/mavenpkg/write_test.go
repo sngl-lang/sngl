@@ -2,10 +2,13 @@ package mavenpkg
 
 import (
 	"math/rand/v2"
+	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
+	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/parser"
 	"duckfam.us/sngl/ir"
 )
@@ -27,8 +30,63 @@ func TestSourceEscapes(t *testing.T) {
 			t.Errorf("source has no %s:\n%s", want, src)
 		}
 	}
-	if _, err := parser.Parse("lib.sngl", []byte(src)); err != nil {
-		t.Errorf("the source does not parse: %v\n%s", err, src)
+	doc, err := parser.Parse("lib.sngl", []byte(src))
+	if err != nil {
+		t.Fatalf("the source does not parse: %v\n%s", err, src)
+	}
+	// What is written is read back as what it was: the escape is the
+	// spelling's, and the value still holds the placeholder and the `$`.
+	values := stringLiterals(reflect.ValueOf(doc), nil)
+	for _, want := range []string{"${applicationId}.androidx-startup", "lib.pkg.Outer$Inner"} {
+		if !slices.Contains(values, want) {
+			t.Errorf("no string literal of the parsed source is %q: %q", want, values)
+		}
+	}
+}
+
+// stringLiterals is the value of every string literal under v, a parsed
+// document, which holds an interpolated string as another node.
+func stringLiterals(v reflect.Value, into []string) []string {
+	switch v.Kind() {
+	case reflect.Pointer:
+		if v.IsNil() {
+			return into
+		}
+		if lit, ok := v.Interface().(*ast.LiteralExpr); ok {
+			if s, ok := lit.StringValue(); ok {
+				into = append(into, s)
+			}
+			return into
+		}
+		return stringLiterals(v.Elem(), into)
+	case reflect.Interface:
+		if !v.IsNil() {
+			return stringLiterals(v.Elem(), into)
+		}
+	case reflect.Struct:
+		for i := range v.NumField() {
+			if v.Type().Field(i).IsExported() {
+				into = stringLiterals(v.Field(i), into)
+			}
+		}
+	case reflect.Slice:
+		for i := range v.Len() {
+			into = stringLiterals(v.Index(i), into)
+		}
+	}
+	return into
+}
+
+// An int is written as the number it is, whatever spelling it came in.
+func TestSourceWritesAnIntAsItsNumber(t *testing.T) {
+	src, err := Package{By: "test", Component: "library", Elements: []ir.ManifestElement{
+		{Tag: "uses-permission", Attrs: attrs("name", "p", "maxSdk", "+028")},
+	}}.Source()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `manifest.permission(name="p", maxSdk=28)`; !strings.Contains(src, want) {
+		t.Errorf("source has no %s:\n%s", want, src)
 	}
 }
 
@@ -62,7 +120,7 @@ func TestSourceShape(t *testing.T) {
 				{Tag: "intent-filter", Attrs: attrs("action", "A")},
 				{Tag: "meta-data", Attrs: attrs("name", "m", "resource", "@xml/m")},
 			}},
-			{Tag: "permission", From: "g:a:3.0", Attrs: attrs("name", "x.P")},
+			{Tag: "permission", From: "g:a:3.0", Attrs: attrs("name", "x.P", "protectionLevel", "signature")},
 			{Tag: "uses-permission", From: "g:a:3.0", Attrs: attrs("name", "x.P", "maxSdk", "28")},
 			{Tag: "uses-permission", From: "g:a:3.0", Attrs: attrs("name", "x.A", "maxSdk", "0")},
 			{Tag: "provider", From: "g:b:2.0", Attrs: attrs("name", "x.V", "authority", "v", "exported", "false", "multiprocess", "true")},
@@ -84,7 +142,7 @@ const component library[F any] F {
     android.library(coord="g:b:2.0", sha256="bb")
     manifest.permission(name="x.A", from="g:a:3.0")
     manifest.permission(name="x.P", maxSdk=28, from="g:a:3.0")
-    manifest.definesPermission(name="x.P", protectionLevel="", from="g:a:3.0")
+    manifest.definesPermission(name="x.P", protectionLevel="signature", from="g:a:3.0")
     manifest.provider(name="x.V", authority="v", from="g:a:3.0")
     manifest.provider(name="x.V", authority="v", multiprocess=true, from="g:b:2.0")
     manifest.receiver(name="x.R", exported=true, enabled="false", from="g:b:2.0") {
@@ -121,6 +179,11 @@ func TestSourceDeclinesWhatItCannotSay(t *testing.T) {
 		{{Tag: "service", Attrs: attrs("name", "x.S", "process", ":p")}},
 		{{Tag: "service", Attrs: attrs("name", "x.S", "exported", "@bool/b")}},
 		{{Tag: "uses-permission", Attrs: attrs("name", "p", "maxSdk", "many")}},
+		// A prop with no default is said.
+		{{Tag: "permission", Attrs: attrs("name", "x.P")}},
+		{{Tag: "permission", Attrs: attrs("name", "x.P", "protectionLevel", "")}},
+		{{Tag: "service", Attrs: attrs("exported", "true")}},
+		{{Tag: "receiver", Attrs: attrs("name", "x.R"), Children: []ir.ManifestElement{{Tag: "intent-filter", Attrs: attrs("category", "C")}}}},
 	} {
 		if src, err := (Package{By: "test", Component: "library", Elements: els}).Source(); err == nil {
 			t.Errorf("Source of %+v = %s, want an error", els, src)

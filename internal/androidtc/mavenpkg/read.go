@@ -1,6 +1,7 @@
 package mavenpkg
 
 import (
+	"bytes"
 	"encoding/xml"
 	"errors"
 	"fmt"
@@ -36,7 +37,7 @@ type node struct {
 }
 
 func parse(manifest []byte) (*node, error) {
-	d := xml.NewDecoder(strings.NewReader(string(manifest)))
+	d := xml.NewDecoder(bytes.NewReader(manifest))
 	var root *node
 	var open []*node
 	for {
@@ -131,8 +132,8 @@ type reader struct {
 // row for, a tools: marker other than node="merge", ignore and targetApi, a
 // placeholder other than ${applicationId}, and an intent filter with <data>
 // or with more than one category. A <uses-sdk> says nothing an app declares;
-// one asking for an Android above the app's own is noted, and nothing is
-// left out for it.
+// one asking for an Android above the app's own, or for one that is no
+// number, is noted, and no declaration is left out for it.
 func Read(manifest []byte, coord string) (elements []ir.ManifestElement, notes []string, err error) {
 	root, err := parse(manifest)
 	if err != nil {
@@ -151,7 +152,11 @@ func Read(manifest []byte, coord string) (elements []ir.ManifestElement, notes [
 		switch n.tag {
 		case "uses-sdk":
 			if v, ok := n.attr("minSdkVersion"); ok {
-				if min, err := strconv.Atoi(v); err == nil && min > minSDK {
+				switch min, err := strconv.Atoi(v); {
+				case err != nil:
+					// Not held to the app's, so said: it may ask for more.
+					r.leftOut(fmt.Sprintf("android:minSdkVersion=%q on <uses-sdk>", v))
+				case min > minSDK:
 					r.notes = append(r.notes, fmt.Sprintf("%s: declares minSdkVersion %d, above %d", coord, min, minSDK))
 				}
 			}
@@ -199,7 +204,7 @@ func (r *reader) application(els []ir.ManifestElement, n *node) []ir.ManifestEle
 			why = p + " in <application>"
 		}
 	}
-	if why == "" && factory != "" && r.relative(factory) && r.pkg == "" {
+	if why == "" && factory != "" && relative(factory) && r.pkg == "" {
 		why = "<application> with no package to resolve its appComponentFactory against"
 	}
 	switch {
@@ -261,14 +266,14 @@ func named(tag string) bool {
 
 // relative reports whether a class name is written against the manifest's
 // package: one that starts with a dot, and one that holds none.
-func (r *reader) relative(class string) bool {
+func relative(class string) bool {
 	return strings.HasPrefix(class, ".") || !strings.Contains(class, ".")
 }
 
 // resolve is a class's full name.
 func (r *reader) resolve(class string) string {
 	switch {
-	case r.pkg == "" || !r.relative(class):
+	case r.pkg == "" || !relative(class):
 		return class
 	case strings.HasPrefix(class, "."):
 		return r.pkg + class
@@ -332,7 +337,7 @@ func (r *reader) element(n *node, top bool) (ir.ManifestElement, string) {
 		value, ok := values[s.Prop]
 		switch {
 		case ok && s.Prop == "name" && named(n.tag):
-			if r.pkg == "" && r.relative(value) {
+			if r.pkg == "" && relative(value) {
 				return e, desc + " with no package to resolve its name against"
 			}
 			value = r.resolve(value)

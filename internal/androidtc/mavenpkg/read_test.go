@@ -220,6 +220,23 @@ func TestReadSplitsAFilter(t *testing.T) {
 	}
 }
 
+// A minSdkVersion that is no number cannot be held to the app's, and says so.
+func TestReadNotesAMinSdkThatIsNoNumber(t *testing.T) {
+	els, notes, err := Read([]byte(`<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="x">
+  <uses-sdk android:minSdkVersion="@integer/min"/>
+  <uses-permission android:name="p"/>
+</manifest>`), "g:a:1.0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(els) != 1 {
+		t.Errorf("elements = %+v, want the permission", els)
+	}
+	if want := []string{`g:a:1.0: left out android:minSdkVersion="@integer/min" on <uses-sdk>`}; !slices.Equal(notes, want) {
+		t.Errorf("notes = %q, want %q", notes, want)
+	}
+}
+
 func TestReadDeclinesWhatIsNoManifest(t *testing.T) {
 	for _, src := range []string{``, `<manifest`, `<resources/>`} {
 		if _, _, err := Read([]byte(src), "g:a:1.0"); err == nil || !strings.Contains(err.Error(), "g:a:1.0") {

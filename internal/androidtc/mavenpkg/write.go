@@ -43,7 +43,7 @@ type Package struct {
 // element's attributes or children: the root's library is first and the
 // others follow by coordinate, and a declaration stands by its tag in
 // manifest order, then its name, then the library it is from. A prop is
-// written where it has no default or is not at it.
+// written where it is not at its default, and one that has none is said.
 func (p Package) Source() (string, error) {
 	for _, line := range []string{p.By, p.Component, p.Doc} {
 		if strings.ContainsAny(line, "\r\n") {
@@ -157,7 +157,11 @@ func declaration(e ir.ManifestElement, top bool) (string, error) {
 	var args []string
 	for _, a := range spec.Attrs {
 		value := e.Attr(a.Prop)
-		if !a.Required && a.Default(value) {
+		switch {
+		case !a.Default(value):
+		case a.Required:
+			return "", fmt.Errorf("mavenpkg: a <%s> says no %s, which has no default", e.Tag, a.Prop)
+		default:
 			continue
 		}
 		switch a.Kind {
@@ -166,9 +170,11 @@ func declaration(e ir.ManifestElement, top bool) (string, error) {
 				return "", fmt.Errorf("mavenpkg: a <%s>'s %s is %q, not a bool", e.Tag, a.Prop, value)
 			}
 		case Int:
-			if _, err := strconv.Atoi(value); err != nil {
+			i, err := strconv.Atoi(value)
+			if err != nil {
 				return "", fmt.Errorf("mavenpkg: a <%s>'s %s is %q, not an int", e.Tag, a.Prop, value)
 			}
+			value = strconv.Itoa(i)
 		default:
 			value = quote(value)
 		}

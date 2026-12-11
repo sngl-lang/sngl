@@ -1033,7 +1033,12 @@ declaration itself. Two things about the name that are easy to get wrong:
   `${applicationId}` reaches the manifest's writer as written and is not an
   interpolation (`TestReadResolvesNames`, `TestReadLeavesOut`,
   `TestSourceEscapes`, `TestPackageSourceIsStable`, and the seven real
-  manifests of `TestReadManifestGoldens`).
+  manifests of `TestReadManifestGoldens`). That the table agrees with
+  `manifest.sngl` -- each tag its component, each prop its type, each prop
+  with no default said -- is held by the checker itself:
+  `TestSourceChecksAgainstThePrimitives` writes every tag with every prop and
+  with the fewest the table allows and checks both, and `TestGoldensCheck`
+  checks the seven.
 - **A native is never emitted.** Every call became a call to the host
   identifier, so a declaration would be read by nobody — and it is written as
   a stub over the zero value, which reads exactly like a real implementation.
