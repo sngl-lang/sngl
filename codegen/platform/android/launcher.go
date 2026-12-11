@@ -132,13 +132,23 @@ func (g *Generator) launchRobolectric(ctx context.Context, dir string, _ codegen
 			fmt.Fprint(os.Stderr, buildLog.String())
 			return nil, nil, fmt.Errorf("accept on agent port: %w", r.err)
 		}
+		// Closing the connection ends the agent's test, and Gradle is then
+		// left to finish the build. Killing its client here left the daemon
+		// writing the build's results and lock files into dir for seconds
+		// after the launch was over, and the next launch of the same test
+		// is handed that directory: its record's digest took in whichever
+		// of them had landed, which no replay has.
 		cleanup := func() {
 			_ = r.conn.Close()
 			_ = listener.Close()
-			if cmd.Process != nil {
-				_ = cmd.Process.Kill()
+			select {
+			case <-gradleDone:
+			case <-time.After(gradleSettle):
+				if cmd.Process != nil {
+					_ = cmd.Process.Kill()
+				}
+				<-gradleDone
 			}
-			<-gradleDone
 		}
 		return r.conn, cleanup, nil
 	case <-gradleDone:
@@ -155,6 +165,10 @@ func (g *Generator) launchRobolectric(ctx context.Context, dir string, _ codegen
 	}
 }
 
+// gradleSettle is how long a Robolectric launch's cleanup gives Gradle to
+// finish the build once its test has ended, before killing it.
+const gradleSettle = 60 * time.Second
+
 func (g *Generator) launchDevice(ctx context.Context, dir string, lang codegen.LangTranslator, opts *ir.StructLit) (codegen.RPCChannel, codegen.Cleanup, error) {
 	// SDK preconditions
 	combo := comboFromOpts(opts)
@@ -169,11 +183,15 @@ func (g *Generator) launchDevice(ctx context.Context, dir string, lang codegen.L
 	if err != nil {
 		return nil, nil, &codegen.SkipError{Reason: "adb not found in Android SDK"}
 	}
-	if _, err := androidTool("emulator"); err != nil {
-		return nil, nil, &codegen.SkipError{Reason: "emulator not found in Android SDK"}
-	}
-	if _, err := pickAVD(); err != nil {
-		return nil, nil, &codegen.SkipError{Reason: "no AVD configured (avdmanager create avd, or SNGL_AVD)"}
+	// An emulator is only what runs the test where no device is attached:
+	// a phone on adb needs neither it nor an AVD.
+	if serial, _ := connectedDevice(); serial == "" {
+		if _, err := androidTool("emulator"); err != nil {
+			return nil, nil, &codegen.SkipError{Reason: "no device attached and emulator not found in Android SDK"}
+		}
+		if _, err := pickAVD(); err != nil {
+			return nil, nil, &codegen.SkipError{Reason: "no device attached and no AVD configured (avdmanager create avd, or SNGL_AVD)"}
+		}
 	}
 
 	// The android scaffold has already been written into dir by

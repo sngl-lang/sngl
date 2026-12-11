@@ -100,6 +100,14 @@ A rerun's PNG is held to its record within a snapshot assertion's tolerance
 a later launch asserting against it digests it: a marquee's frame and a font's
 antialiasing move a few pixels between runs, which failed win32's controls
 script one run in two.
+The digest is of the launch's whole directory, which a launch of the same
+test is handed again, so a launcher leaves nothing writing into it when it
+returns: Robolectric's ends its test and waits for Gradle to finish the build
+(`gradleSettle`) where it once killed Gradle's client, after which the daemon
+went on writing results and lock files for seconds, and a script's second
+launch of one test recorded a digest with some of them in it that no replay
+reproduces (`test_android_robolectric_snapshot`, some `-update` runs under
+load).
 The digest does not cover `pkg/<lang>/` runtimes, which the generated program
 imports from the checkout -- a change there wants a `-verify` the digest will
 not ask for, the same gap a golden's record has.
