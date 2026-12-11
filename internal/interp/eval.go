@@ -64,6 +64,9 @@ func funcValue(fn *ir.Func, env *Env) *LambdaValue {
 // inside the `map` that builds the list, and its writes reached nobody
 // (testdata/family_data_events.sngl). A call still running is left alone: what
 // it has written has not reached its origin yet.
+//
+// A call snapshots the scope the lambda closed over, which writes that scope
+// (Snapshot): a lambda is called on the goroutine its env belongs to.
 func (lv *LambdaValue) Call(args []any) (any, error) {
 	ended := lv.env.ended
 	if ended {
@@ -648,8 +651,11 @@ func (env *Env) Isolate() *Env {
 }
 
 // Snapshot returns a shallow copy of the env. What it binds is shared with
-// env until one of the two writes (bindings), so env is written here: two
-// goroutines may not snapshot one scope at once.
+// env until one of the two writes (bindings), so env is written here -- its
+// written map is frozen into a layer, and the tables every scope of a run
+// shares are made on it if they were not (writes, zeroCache). An env, and the
+// scopes made from it, belong to one goroutine: two may not snapshot one
+// scope at once, where two could once copy it.
 func (env *Env) Snapshot() *Env {
 	cp := env.scopeCopy()
 	cp.vals = env.vals.snapshot()

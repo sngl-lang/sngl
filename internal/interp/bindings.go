@@ -139,22 +139,33 @@ func (b *bindings) snapshot() bindings {
 	return bindings{base: b.share()}
 }
 
-// each calls f with every binding of the scope, until f returns false. f may
-// set a binding it was handed, and nothing else.
+// each calls f with every binding the scope holds as each is called, until f
+// returns false. The bindings are read before f is first called, so f may
+// write the scope, and may snapshot it -- which freezes, and may merge, the
+// maps a walk made as it went would be reading. Its callers are rare (an
+// effect's teardown, a test finding its component), so the list is not a
+// cost a call pays.
 func (b *bindings) each(f func(sym ir.Symbol, v any) bool) {
+	type binding struct {
+		sym ir.Symbol
+		v   any
+	}
+	var all []binding
 	for sym, v := range b.own {
-		if !isGone(v) && !f(sym, v) {
-			return
+		if !isGone(v) {
+			all = append(all, binding{sym, v})
 		}
 	}
 	for l := b.base; l != nil; l = l.next {
 		for sym, v := range l.m {
-			if isGone(v) || b.shadowed(sym, l) {
-				continue
+			if !isGone(v) && !b.shadowed(sym, l) {
+				all = append(all, binding{sym, v})
 			}
-			if !f(sym, v) {
-				return
-			}
+		}
+	}
+	for _, x := range all {
+		if !f(x.sym, x.v) {
+			return
 		}
 	}
 }

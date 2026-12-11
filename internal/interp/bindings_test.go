@@ -95,3 +95,36 @@ func TestBindingsChainStaysShort(t *testing.T) {
 		t.Fatalf("%d layers under a scope binding %d", depth, 2000+10000/3)
 	}
 }
+
+// A scope snapshotted from inside a walk of its own bindings is still walked
+// whole, each binding once: the snapshot freezes, and may merge, the maps the
+// walk was reading.
+func TestBindingsEachSurvivesASnapshotOfItsScope(t *testing.T) {
+	var b bindings
+	want := map[ir.Symbol]any{}
+	bind := func(n int) {
+		for i := range n {
+			sym := &ir.Param{Name: "p"}
+			b.set(sym, i)
+			want[sym] = i
+		}
+	}
+	bind(8)
+	b.snapshot()
+	bind(5)
+	b.snapshot()
+	bind(3)
+	seen := map[ir.Symbol]any{}
+	b.each(func(sym ir.Symbol, v any) bool {
+		if _, twice := seen[sym]; twice {
+			t.Fatalf("a binding is visited twice")
+		}
+		seen[sym] = v
+		b.set(sym, v)
+		b.snapshot()
+		return true
+	})
+	if !maps.Equal(seen, want) {
+		t.Fatalf("each visited %d bindings of %d", len(seen), len(want))
+	}
+}
