@@ -551,7 +551,9 @@ enum Result[T any] {
 - `match var v = r { ok { … } failed { … } }` takes the arm of the member
   held, and in each arm `v` is that member's payload (see *The match
   statement*). Every match is exhaustive.
-- The zero value is the first member's, with its payload's zero.
+- The zero value is the first member's, with its payload's zero. An enum whose
+  first member's zero would hold the enum again -- it carries the enum, or a
+  function answering it -- has none, and is an error.
 - Two values are equal when they hold one member with equal payloads; an
   enum whose payloads do not all compare is not comparable, and one carrying
   payloads has no format unless it declares `format`.

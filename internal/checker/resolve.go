@@ -687,6 +687,9 @@ func (c *checker) resolveEnumBody(ed *ir.EnumDef) {
 			ed.Members[i].Value = nil
 		}
 	}
+	if ir.ZeroIsItself(ed) {
+		c.error(ed.AST.Pos, "enum %s has no zero value: the zero of its first member %s would hold another %s, so put a member that holds none first", ed.Name, ed.Members[0].Name, ed.Name)
+	}
 }
 
 // applyEnumTypeArgs is a generic enum's type at the arguments it was written

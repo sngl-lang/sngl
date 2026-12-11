@@ -44,6 +44,9 @@ func ZeroExpr(t *Type) Expr {
 		if ed == nil || len(ed.Members) == 0 {
 			return nil
 		}
+		if ZeroIsItself(ed) {
+			return nil
+		}
 		// A member carrying a payload is zero with its payload's zero.
 		if first := ed.Members[0]; first.Payload != nil {
 			payload := ZeroExpr(MemberPayload(t, first.Name))
@@ -69,6 +72,32 @@ func ZeroExpr(t *Type) Expr {
 		return zeroFuncExpr(t)
 	}
 	return nil
+}
+
+// ZeroIsItself reports whether ed's zero would hold a zero of ed: its first
+// member carries ed, or a function answering it, or another enum whose first
+// member does. Such an enum has no zero, and the checker refuses it.
+func ZeroIsItself(ed *EnumDef) bool {
+	seen := map[*EnumDef]bool{}
+	for cur := ed; len(cur.Members) > 0 && !seen[cur]; {
+		seen[cur] = true
+		t := cur.Members[0].Payload
+		for t != nil && t.Kind == TypeFunc && t.Sig != nil {
+			t = t.Sig.Return
+		}
+		if t == nil || t.Kind != TypeEnum {
+			return false
+		}
+		next, _ := t.Decl.Raw.(*EnumDef)
+		if next == nil {
+			return false
+		}
+		if next == ed {
+			return true
+		}
+		cur = next
+	}
+	return false
 }
 
 // FieldZero is what a literal of t holds in a field f it leaves out: the
