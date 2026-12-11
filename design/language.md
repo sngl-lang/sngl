@@ -992,8 +992,9 @@ and is not threaded: the harness calls it with the parameters it declares, and
 `t.setContext` acts as a provider over the statements after it. A host's
 call (an android `#[kt.override]`) is the other caller the pass never sees;
 the parameter says which context it carries (`Param.Context`) so the
-platform hands the value itself (`design/nodes.md`, the activity as a
-context). The optimizer
+platform hands the value itself where its class provides the context, and
+declines the override otherwise, the activity's raising default excepted
+(`design/nodes.md`, the activity as a context). The optimizer
 does not interpret such a function before the pass (`readsContext`), since its
 interpreter would answer the default; after, the call folds from its argument.
 

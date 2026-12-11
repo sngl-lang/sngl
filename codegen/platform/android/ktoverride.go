@@ -31,9 +31,12 @@ type hostOverride struct {
 // A func reading a context takes its value as a parameter the lowering added
 // (`__ctx_<name>`), which is not the host method's: the class hands it what
 // the method runs under. That is `this` for a context the class provides with
-// its self var (provides, `host(self) { … }`), and the context's default for
-// any other, since nothing else a provider wrote is around a method the host
-// calls.
+// its self var (provides, `host(self) { … }`). The host calls the method
+// outside the content, so a provider the content wrote is not around it, and
+// a handler beside the override would read that provider's value where the
+// override read the default: a context the class does not provide is
+// declined, except the activity (`android.host`, the context whose default is
+// noHost), whose default raises where it is read.
 func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func, provides []*ir.Context) ([]*hostOverride, error) {
 	var methods []*hostOverride
 	byMethod := map[string]*hostOverride{}
@@ -48,7 +51,11 @@ func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func, provides []*ir.Cont
 		var params, args, callArgs []string
 		for _, p := range fnParams {
 			if p.Context != nil {
-				callArgs = append(callArgs, contextArg(kc, p.Context, provides))
+				arg, err := contextArg(kc, fn, p.Context, provides)
+				if err != nil {
+					return nil, err
+				}
+				callArgs = append(callArgs, arg)
 				continue
 			}
 			arg := fmt.Sprintf("p%d", len(args))
@@ -69,15 +76,30 @@ func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func, provides []*ir.Cont
 	return methods, nil
 }
 
-// contextArg is what a host method hands a func for ctx: `this` where the
-// class provides it with its self var, else the context's default.
-func contextArg(kc *kotlin.KtIRContext, ctx *ir.Context, provides []*ir.Context) string {
+// contextArg is what a host method hands fn for ctx: `this` where the class
+// provides it with its self var, the raising default for the activity where
+// it does not, and a decline for any other context.
+func contextArg(kc *kotlin.KtIRContext, fn *ir.Func, ctx *ir.Context, provides []*ir.Context) (string, error) {
 	for _, p := range provides {
 		if ir.Of(kc.Ctx.Pkg, p) == ir.Of(kc.Ctx.Pkg, ctx) {
-			return "this"
+			return "this", nil
 		}
 	}
-	return kc.EvalExpr(ctx.Default)
+	if isNoHost(kc.Ctx.Pkg, ctx.Default) {
+		return kc.EvalExpr(ctx.Default), nil
+	}
+	return "", ir.Decline("android", "#[kt.override(%q)] on %s reads context %s, which its class does not provide: the host calls the method outside the content, under no provider the content wrote; keep the value in state the override reads", fn.KtOverride, fn.Name, ctx.Name)
+}
+
+// isNoHost reports whether e reads sngl:platform/android's noHost, the
+// default that makes a context the activity's.
+func isNoHost(pkg *ir.Package, e ir.Expr) bool {
+	id, ok := e.(*ir.Ident)
+	if !ok {
+		return false
+	}
+	v, ok := id.Sym.In(pkg).(*ir.Var)
+	return ok && ir.IsHostValue(v) && v.Foreign.Scheme == "kotlin" && v.Foreign.Name == noHostNative
 }
 
 // writeActivityBaseKt writes SnglActivity: one override for each host method

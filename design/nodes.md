@@ -705,8 +705,13 @@ declaration itself. Two things about the name that are easy to get wrong:
   nothing). So `addHiddenParams` says which context a parameter carries
   (`Param.Context`), `checkHostClass` records the contexts the component
   provides with its self var (`HostClass.Provides`), and `hostOverrides`
-  hands `this` for those and the context's default for any other, since a
-  method the host calls stands under nothing else. Both fields are checked
+  hands `this` for those. Any other context is declined: the host calls the
+  method outside the content, so a provider the content wrote is not around
+  it, and an override reading the default where a handler beside it reads
+  the provider's value contradicts "a component sees what it is rendered
+  under". The activity is the exception, found by its default (`noHost`):
+  where its class does not provide it, the override hands the default, which
+  raises where it is read. Both fields are checked
   declarations shared by every clone and build (`fieldShare`) and compared
   through `ir.Of`: a `[]Ref` there was repointed in place by the build,
   writing the checked package. Carrying the value in process state, as

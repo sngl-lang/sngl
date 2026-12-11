@@ -337,8 +337,11 @@ struct ComponentActivity {}
 // rendered under: in a `#[kt.override]` func it is the activity the method
 // is called on, in a view or a handler the activity showing it.
 //
+//     #[kt.native("isFinishing", "", method)]
+//     func finishing(a android.ComponentActivity) bool
+//
 //     #[kt.override("onUserLeaveHint")]
-//     func leaving() { if playing { enterPip(android.host) } }
+//     func leaving() { left = finishing(android.host) }
 //
 // Read where no activity hosts the reader -- a root effect, say -- it
 // raises.

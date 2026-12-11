@@ -7,14 +7,14 @@ sngl generate --platform=android --language=kotlin --opt=main=true --out=out app
 grep 'val noHost: ComponentActivity get\(\) = throw IllegalStateException\("android.host: no activity hosts this"\)' out/app/src/main/java/us/x/host/MainScreen.kt
 grep 'state.done = SnglProcess.noHost.isFinishing\(\)' out/app/src/main/java/us/x/host/MainScreen.kt
 
-# A host method runs under what its class provides and nothing a provider in
-# the content wrote, so an override reading a context the class does not
-# provide reads its default, which the method hands the func; the context is
-# not a parameter of the host method.
+# The host calls an override outside the content, so a context the content
+# provides is not around it: the override would read the default where a
+# handler beside it reads the provider's value. Any context but the activity
+# is declined in an override its class does not provide.
 
-sngl generate --platform=android --language=kotlin --opt=main=true --out=toneout tone.sngl
-grep 'override fun onUserLeaveHint\(\) \{' toneout/app/src/main/java/us/x/tone/MainScreen.kt
-grep 'state.leaving__inst0\("plain"\)' toneout/app/src/main/java/us/x/tone/MainScreen.kt
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=toneout tone.sngl
+stderr '#\[kt.override\("onUserLeaveHint"\)\] on leaving__inst0 reads context tone'
+stderr 'which its class does not provide'
 
 -- app.sngl --
 import android "sngl:platform/android"
