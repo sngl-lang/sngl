@@ -67,10 +67,10 @@ func libraryFrom(coord string, sha256 string, jvm string = "") ir.Macro
 // with, under the hash written beside it, so a program raises a version a
 // component brought by writing the higher one. Nothing is resolved when the
 // app is built. The hash is the SHA-256 of the file the repository serves for
-// the coordinate, the `.aar` or else the `.jar` -- `sha256sum
-// media3-exoplayer-1.5.1.aar` of the one downloaded from
-// `https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/1.5.1/`
-// -- and the `sha256` Gradle module metadata gives that file is the same. A
+// the coordinate, the `.aar` or else the `.jar` -- `sha256sum` of
+// `https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/1.5.1/media3-exoplayer-1.5.1.aar`
+// once downloaded -- and the `sha256` Gradle module metadata gives that file
+// is the same. A
 // coordinate that publishes no file of its own -- a multiplatform library's
 // root, whose android library is another coordinate written beside it --
 // says `sha256="none"`.

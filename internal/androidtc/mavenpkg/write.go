@@ -40,8 +40,9 @@ type Package struct {
 // not depend on the order Libs and Elements are in, nor on the order of an
 // element's attributes or children: the root's library is first and the
 // others follow by coordinate, and a declaration stands by its tag in
-// manifest order, then its name, then the library it is from. A prop is
-// written where it is not at its default, and one that has none is said.
+// manifest order, then its name, then the library it is from. A bool is
+// written where the element has it, false included, another prop where it is
+// not at its default, and one that has none is said.
 func (p Package) Source() (string, error) {
 	for _, line := range []string{p.By, p.Component, p.Doc} {
 		if strings.ContainsAny(line, "\r\n") {
@@ -149,6 +150,10 @@ func declaration(e ir.ManifestElement, top bool) (string, error) {
 	for _, a := range spec.Attrs {
 		value := e.Attr(a.Prop)
 		switch {
+		case a.Kind == Bool && value != "":
+			// A bool the manifest wrote is said, false included: one left out
+			// says nothing (ir.ManifestElement.Attrs), and a library's
+			// explicit false is an answer another library's true clashes with.
 		case !a.Default(value):
 		case a.Required:
 			return "", fmt.Errorf("mavenpkg: a <%s> says no %s, which has no default", e.Tag, a.Prop)

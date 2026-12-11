@@ -257,7 +257,8 @@ func fetchMaven(lib androidtc.Lib) (string, error) {
 		if !errors.Is(err, errChecksum) {
 			return "", err
 		}
-		if err := os.Remove(path); err != nil {
+		// Another process may have removed it first.
+		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return "", err
 		}
 		return locateLib(lib, dir)

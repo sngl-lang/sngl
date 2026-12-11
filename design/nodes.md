@@ -923,7 +923,12 @@ declaration itself. Two things about the name that are easy to get wrong:
   `android.library` nodes, with `sha256="none"` on a coordinate that
   publishes no file of its own, a multiplatform root. A node written by hand
   stays the primitive that component is made of, and one beside the
-  coordinate with its hash is all a build needs. A Gradle project names each
+  coordinate with its hash is all a build needs. The hash written by hand is
+  the SHA-256 of the file the repository serves for the coordinate, the
+  `.aar`, else the `.jar` -- `sha256sum` of
+  `https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/1.5.1/media3-exoplayer-1.5.1.aar`,
+  or the `sha256` Gradle module metadata gives that file, which is the same
+  -- and the decline of a node with none says so. A Gradle project names each
   coordinate as an `implementation` line and asks for no hash. A gradle-free
   generate writes what was selected into the output as `sngl-libs.json`,
   because `Build` is handed the output and not the program;
@@ -1003,7 +1008,12 @@ declaration itself. Two things about the name that are easy to get wrong:
   keeps the library's `exported=true`, where reading the default `false`
   would have overridden it and left JobScheduler unable to bind WorkManager's
   service, and two libraries of which one is silent on a bool no longer
-  clash. What no
+  clash. A library's bool is said exactly where its manifest wrote it: the
+  `maven:` emitter writes every bool `mavenpkg.Read` found, `exported=false`
+  included, and drops only the absent ones, so a library that un-exports an
+  entry another exports is still a clash, as Gradle's merger has it, and the
+  toolchain's Go table, which keeps an explicit `"false"`, agrees
+  (`TestLibraryBoolsAreSaidAsTheirManifestsSay`). What no
   manifest holds -- an intent filter of nothing, a child of a leaf, a tag the
   table does not know -- is declined too (`checkManifestShape`,
   `TestManifestShapeDeclines`). `from` is a prop

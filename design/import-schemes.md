@@ -239,8 +239,9 @@ module metadata to a bare file name (`checkCoord`,
 **`#<sha256>` pins the import, and is held to what the import resolves to.**
 The hash is `mavenpkg.Pin` of the generated package: the SHA-256 of what it
 declares -- each library's coordinate, file hash and `jvm`, and each manifest
-declaration's tag, the props it says that are not at their default, its
-`from` and its children -- in one canonical form, read back from the text by
+declaration's tag, the bools it writes (false among them: a bool written
+false and one left out merge differently), the other props it says that are
+not at their default, its `from` and its children -- in one canonical form, read back from the text by
 parsing it. It was the SHA-256 of the formatted text, which moved with
 `parser.Format`, the emitter's choice of what to write out and the header
 comment, so a sngl upgrade made every pin in every project fail as though a

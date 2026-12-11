@@ -17,18 +17,19 @@ import (
 
 // pinForm leads what Pin hashes: a change to the form is a change to every
 // pin, and is made by changing this too.
-const pinForm = "sngl maven pin 1\n"
+const pinForm = "sngl maven pin 2\n"
 
 // Pin is what pins a package's source: the lower-case hex SHA-256 of what it
 // declares, in one canonical form -- each library's coordinate, hash and
 // whether it needs the JVM tools, and each manifest declaration's tag, the
-// props it says that are not at their default, the library it is from and
-// its children -- and of nothing else. The text's layout, its comments, the
-// order anything is written in and whether a default is written out are not
-// in it, so a sngl whose formatter or emitter writes the same package
-// differently pins it the same, and two people on two versions share a pin
-// (the toolchain the import resolves under still moves it: what the closure
-// adds to the default combo's libraries is the package). source is a package
+// bools it writes, false among them, the other props it says that are not at
+// their default, the library it is from and its children -- and of nothing
+// else. The text's layout, its comments, the order anything is written in
+// and whether a string's or an int's default is written out are not in it,
+// so a sngl whose formatter or emitter writes the same package differently
+// pins it the same, and two people on two versions share a pin (the
+// toolchain the import resolves under still moves it: what the closure adds
+// to the default combo's libraries is the package). source is a package
 // Source wrote: a node of anything else is an error.
 func Pin(source string) (string, error) {
 	doc, err := parser.Parse("library.sngl", []byte(source))
@@ -158,7 +159,9 @@ func pinElement(target string, args []ast.Arg, body []ast.Stmt) (pinEl, error) {
 			}
 			v = strconv.Itoa(n)
 		}
-		if at.Default(v) {
+		// A bool written is said, false included: one left out says
+		// nothing, and the two merge differently (ir.ManifestElement.Attrs).
+		if at.Kind != Bool && at.Default(v) {
 			continue
 		}
 		e.Attrs = append(e.Attrs, [2]string{a.Name, v})
