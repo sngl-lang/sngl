@@ -3380,8 +3380,8 @@ func (c *checker) inferLambda(x *ast.LambdaExpr) ir.Expr {
 	for _, p := range fn.Params {
 		c.declare(x.Pos, p)
 	}
-	prevReturn := c.returnType
-	c.returnType = fn.Return
+	prevReturn, prevNothing := c.returnType, c.returnsNothing
+	c.returnType, c.returnsNothing = fn.Return, false
 	if x.Body != nil {
 		// The body runs when the lambda is called, which may be after a test
 		// that narrowed something it captured has stopped holding. The block
@@ -3418,7 +3418,7 @@ func (c *checker) inferLambda(x *ast.LambdaExpr) ir.Expr {
 		fn.Block = c.checkBlockIR(&x.Block)
 		restore()
 	}
-	c.returnType = prevReturn
+	c.returnType, c.returnsNothing = prevReturn, prevNothing
 	c.popScope()
 
 	return &ir.Lambda{AST: x, Type: &ir.Type{Kind: ir.TypeFunc, Sig: fn.FuncSig()}, Func: fn}
@@ -4290,6 +4290,9 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		var valExpr ir.Expr
 		if x.Value != nil {
 			valExpr = c.checkExprAs(x.Value, c.returnType, returnSlot(x.Pos))
+			if c.returnsNothing {
+				c.error(x.Pos, "unexpected return value: the function declares no return type")
+			}
 		} else if rt := c.returnType; rt != nil && rt.Kind != ir.TypeVoid && rt.Kind != ir.TypeInvalid {
 			c.error(x.Pos, "missing return value: the function returns %s", rt)
 		}

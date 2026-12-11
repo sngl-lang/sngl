@@ -9,5 +9,18 @@ func bare() string {
     return // ERROR(check) "missing return value: the function returns string"
 }
 
+// A block body that writes no return type returns nothing: only a lambda's is
+// inferred from its returns. This checked clean, and Go refused the `return 0`
+// of a function with no result.
+func none(n int) {
+    return 0 // ERROR(check) "unexpected return value: the function declares no return type"
+}
+
+func inferred() list[int] {
+    return [1].map(func(n int) {
+        return n + 1
+    })
+}
+
 app {
 }

@@ -1285,7 +1285,8 @@ EventParams = "(" [ ParamList ] ")"
 A function has one of two bodies, and no third form exists:
 
 - a **block body** — `func name(params) [Type] { … }` — whose return type
-  annotation is optional and required only when the function returns a value;
+  annotation is optional and required only when the function returns a value:
+  a `return` with a value in one that writes none is an error;
 - an **expression body** — `func name(params) => expr` — whose result type is
   always inferred and which therefore may not carry a return type annotation.
 

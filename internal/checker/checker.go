@@ -541,6 +541,9 @@ type checker struct {
 
 	// Current function return type (for return stmt checking).
 	returnType *ir.Type
+	// The function being checked is a declared one with a block body and no
+	// return type, where a lambda's unwritten one is inferred from its returns.
+	returnsNothing bool
 
 	// Expected type for the expression currently being checked.
 	// When set to an enum type, bare enum member names resolve automatically.
@@ -1485,10 +1488,11 @@ func (c *checker) enterPackage(docs []*ast.Document) func() {
 	// read in, and `r=nope` on a float prop left `float` expected: the loaded
 	// package's `f.trim().length() > 0` then checked its `0` as a float and
 	// reported a library error in place of the program's.
-	savedExpected, savedReturn := c.expected, c.returnType
+	savedExpected, savedReturn, savedNothing := c.expected, c.returnType, c.returnsNothing
 	savedStmtCall := c.stmtCall
 	savedFunc, savedOuter, savedNested := c.currentFunc, c.funcOuterScope, c.nestedScope
 	c.expected, c.returnType, c.stmtCall = nil, nil, nil
+	c.returnsNothing = false
 	c.currentFunc, c.funcOuterScope, c.nestedScope = nil, nil, nil
 	restoreNarrow := c.clearNarrowings()
 	restoreFile := c.saveFile()
@@ -1510,7 +1514,7 @@ func (c *checker) enterPackage(docs []*ast.Document) func() {
 		c.pendingMarks = savedMarks
 		c.funcDepth, c.loopDepth = savedFuncDepth, savedLoopDepth
 		c.currentComponent = savedComp
-		c.expected, c.returnType = savedExpected, savedReturn
+		c.expected, c.returnType, c.returnsNothing = savedExpected, savedReturn, savedNothing
 		c.stmtCall = savedStmtCall
 		c.currentFunc, c.funcOuterScope, c.nestedScope = savedFunc, savedOuter, savedNested
 		restoreNarrow()
@@ -4239,9 +4243,10 @@ func (c *checker) checkFuncBody(fn *ir.Func) {
 		}
 	}
 
-	prevReturn := c.returnType
+	prevReturn, prevNothing := c.returnType, c.returnsNothing
 	c.returnType = fn.Return
-	defer func() { c.returnType = prevReturn }()
+	c.returnsNothing = fn.Return == nil && fn.AST != nil && fn.AST.Body == nil
+	defer func() { c.returnType, c.returnsNothing = prevReturn, prevNothing }()
 
 	// A method declared outside its type names its receiver as its first
 	// parameter, `func Box[T].get(b Box[T])`, the brackets naming the type's
