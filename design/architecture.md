@@ -401,6 +401,20 @@ target with no way to say a field is meant for one.
   `TestToolchainManifestsAreManifests` holds it to `checkManifestShape` and
   the tag table, as a hand-written declaration is held.
 
+  **The retry `linkResources` makes has a limit: the manifest.** `aapt2 link`
+  that fails on a broken cross-reference from a library's styles is retried
+  once without the program's `res/values-*`; a failure whose output names
+  `AndroidManifest.xml` (aapt2 prefixes a manifest diagnostic with its path)
+  is the manifest's -- an entry naming a resource no library holds -- so the
+  retry would only delete the program's resources to fail the same way. It is
+  returned as `android build: aapt2 rejected <manifest>: <output>` with
+  nothing removed (`TestLinkManifestErrorDeletesNothing`). `apkCacheVersion`
+  is 2: an APK cached before the manifest held a library's entries has none
+  of them, and the digest of its inputs, which did not include them, would
+  have reused it. `cmd/sngl/testdata/build_android_maven_work.txt` builds
+  against androidx.work, whose entries aapt2 links against the library's own
+  `@bool/enable_system_job_service_default`.
+
   **An android app asks for what it reaches.** `#[android.permission("…")]`
   (`lib/platform/android/http.sngl`) is written on the native an override
   calls -- `SnglRemoteImage` for `ui.remote` -- and lands on
