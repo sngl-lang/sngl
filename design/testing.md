@@ -803,7 +803,8 @@ input for:
 **The in-process checks are the ones that keep a run in milliseconds.** Go is
 type-checked a package at a time (`checkGoFiles`, `fuzz_gocheck_test.go`): a
 package the output holds is checked from its source, one from this module or a
-dependency from the export data `go list -export` builds once per process, and
+dependency from the export data `go list -export` builds once per process and
+one importer shared by every check reads once (`importExported`), and
 anything else -- a project's own `go:` module, a cgo package the host cannot
 build -- is an empty stand-in whose selectors pass. Build constraints are
 evaluated for the target's OS, windows for win32. JavaScript is parsed by

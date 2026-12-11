@@ -175,3 +175,11 @@ targets in parallel) is not a saving.
   call. The answer is the package's, so it is asked once for each. Over the
   root package's tests (December 2026) that was 2.0 GB of 62 GB allocated and
   4.4 s of 357 s of CPU, and is 15 MB and 0.5 s.
+- **The pipeline fuzzer's Go check reads export data once per process.**
+  `checkGoFiles` made a gc importer per build, so every seed read the export
+  data of the runtimes its output imports, and of everything they import,
+  again: 5.3 GB of the 7.1 GB the check allocated over the root package's
+  tests, a ninth of all of them. An imported package is complete and never
+  written, so one importer, with a file set of its own, serves every check
+  (`importExported`); the check is 1.7 GB and 4.5 s of CPU where it was
+  11.1 s. A harness cost, not a build's: nothing a user runs changed.
