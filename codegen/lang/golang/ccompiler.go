@@ -96,11 +96,15 @@ func CLinks(pkg *ir.Package) []*ir.CLink {
 	skip := func(p *ir.Package) bool { return wrapped(p, pkg.CCalls) }
 	out := ir.CalledCLinksExcept(pkg, skip)
 	headers := map[*ir.CLink]bool{}
+	// Once per package called, not once per call: the answer is the package's
+	// (ir.CalledCLinksExcept).
+	asked := map[*ir.Package]bool{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || !unwrappedCall(pkg, c) {
+		if !ok || !unwrappedCall(pkg, c) || asked[c.Func.In(pkg).Pkg] {
 			return nil
 		}
+		asked[c.Func.In(pkg).Pkg] = true
 		for _, l := range ir.ReachedCLinksExcept(c.Func.In(pkg).Pkg, nil) {
 			if headers[l] || slices.Contains(out, l) {
 				continue

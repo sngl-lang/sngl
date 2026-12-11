@@ -690,7 +690,18 @@ func CalledCLinks(pkg *Package) []*CLink { return CalledCLinksExcept(pkg, nil) }
 // reports (ReachedCLinksExcept).
 func CalledCLinksExcept(pkg *Package, skip func(*Package) bool) []*CLink {
 	out := ReachedCLinksExcept(pkg, skip)
+	// A package's links are asked for once, not once per call into it: a gtk4
+	// build calls its platform's C thousands of times, and each answer is a
+	// walk of the package's imports (design/performance.md).
+	var asked map[*Package]bool
 	add := func(p *Package) {
+		if asked[p] {
+			return
+		}
+		if asked == nil {
+			asked = map[*Package]bool{}
+		}
+		asked[p] = true
 		for _, l := range ReachedCLinksExcept(p, skip) {
 			if !slices.Contains(out, l) {
 				out = append(out, l)

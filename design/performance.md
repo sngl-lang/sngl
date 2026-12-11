@@ -167,3 +167,11 @@ targets in parallel) is not a saving.
   (`lower.clearCopies`). `testdata/prop_setter_skips_an_equal_value.txtar`,
   `cmd/sngl/testdata/prop_setter_equal_value_stamps_its_copy_runs.txt` and
   `codegen/lang/c/testdata/run/equals.txtar` pin it.
+- **A package's C links are asked for once per build, not once per call of
+  it.** `ir.CalledCLinksExcept` answered each call of a C function with
+  `ReachedCLinksExcept` of the callee's package -- a set and a walk of that
+  package's imports -- and a gtk4 or win32 build calls into its platform's
+  package thousands of times; `golang.CLinks` did the same per unwrapped
+  call. The answer is the package's, so it is asked once for each. Over the
+  root package's tests (December 2026) that was 2.0 GB of 62 GB allocated and
+  4.4 s of 357 s of CPU, and is 15 MB and 0.5 s.
