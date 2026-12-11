@@ -403,11 +403,15 @@ target with no way to say a field is meant for one.
 
   **The retry `linkResources` makes has a limit: the manifest.** `aapt2 link`
   that fails on a broken cross-reference from a library's styles is retried
-  once without the program's `res/values-*`; a failure whose output names
-  `AndroidManifest.xml` (aapt2 prefixes a manifest diagnostic with its path)
-  is the manifest's -- an entry naming a resource no library holds -- so the
-  retry would only delete the program's resources to fail the same way. It is
-  returned as `android build: aapt2 rejected <manifest>: <output>` with
+  once without the program's `res/values-*`; a failure aapt2 prints of the
+  manifest -- a line beginning with the manifest's own path as it was given,
+  `<manifest>:4: error: resource bool/missing (aka …) not found.`, or its
+  closing `error: failed processing manifest.` -- is the manifest's: an entry
+  naming a resource no library holds, so the retry would only delete the
+  program's resources to fail the same way. A resource error that merely names
+  a library's `AndroidManifest.xml` is not, and is retried; the retry's own
+  link is classified the same way. It is returned as
+  `android build: aapt2 rejected <manifest>: <output>` with
   nothing removed (`TestLinkManifestErrorDeletesNothing`). `apkCacheVersion`
   is 2: an APK cached before the manifest held a library's entries has none
   of them, and the digest of its inputs, which did not include them, would

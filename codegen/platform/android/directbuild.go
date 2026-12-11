@@ -294,21 +294,32 @@ func directBuild(dir string, tc *toolchain, minSdk int) (string, error) {
 	return signedApk, nil
 }
 
-// linkResources runs aapt2 link with linkArgs. A failure whose output names
-// AndroidManifest.xml is the manifest's -- aapt2 prefixes a manifest
-// diagnostic with its path -- and is reported with nothing removed: the
-// program's resources are not what it is about. Any other failure (broken
-// cross-references from library styles) is retried once, without the
-// program's res/values-* directories.
+// linkResources runs aapt2 link with linkArgs. A failure aapt2 reports of the
+// manifest is reported with nothing removed: the program's resources are not
+// what it is about. aapt2 prints such a diagnostic with the manifest's path as
+// it was given, `<manifest>:<line>: error: ...`, and closes with
+// `error: failed processing manifest.`; only those are the manifest's, so a
+// resource error that merely names a library's AndroidManifest.xml is not.
+// Any other failure (broken cross-references from library styles) is retried
+// once, without the program's res/values-* directories, and the retry's link
+// is classified the same way.
 func linkResources(aapt2, manifest, resDir, outDir string, linkArgs []string) error {
-	err := runTool("aapt2 link", exec.Command(aapt2, linkArgs...))
-	if err == nil {
-		return nil
+	link := func() error {
+		err := runTool("aapt2 link", exec.Command(aapt2, linkArgs...))
+		if err == nil {
+			return nil
+		}
+		// runTool's message is "aapt2 link failed: <exit status>\n<output>".
+		_, output, _ := strings.Cut(err.Error(), "\n")
+		for line := range strings.SplitSeq(output, "\n") {
+			if strings.HasPrefix(line, manifest+":") || strings.TrimSpace(line) == "error: failed processing manifest." {
+				return fmt.Errorf("android build: aapt2 rejected %s: %s", manifest, output)
+			}
+		}
+		return err
 	}
-	if strings.Contains(err.Error(), "AndroidManifest.xml") {
-		return fmt.Errorf("android build: aapt2 rejected %s: %s", manifest, strings.TrimPrefix(err.Error(), "aapt2 link failed: "))
-	}
-	if !dirExists(resDir) {
+	err := link()
+	if err == nil || strings.HasPrefix(err.Error(), "android build: aapt2 rejected ") || !dirExists(resDir) {
 		return err
 	}
 	entries, _ := os.ReadDir(resDir)
@@ -324,7 +335,7 @@ func linkResources(aapt2, manifest, resDir, outDir string, linkArgs []string) er
 	if err := runTool("aapt2 compile", exec.Command(aapt2, "compile", "--dir", resDir, "-o", compiledRes)); err != nil {
 		return err
 	}
-	return runTool("aapt2 link", exec.Command(aapt2, linkArgs...))
+	return link()
 }
 
 // apkCacheVersion changes when the build itself changes what an APK of the
