@@ -481,7 +481,26 @@ target with no way to say a field is meant for one.
   that loaded it, and a sweep that froze win32's had the next program's check
   skip it and its Go build call C nothing declared (the pipeline's seed run
   found it; no one golden builds both). An open library package is swept
-  again by each build, for what a check added since.
+  again by each sweep, for what a check added since, and once more after the
+  check that froze it.
+
+  The marks are writes, so they are made where nothing else reads what is
+  marked: a cache more than one check reads (`libCache.shared`) sweeps what a
+  library load froze as the load lets go of it (`libCache.freezeLoaded`) and
+  a directory package before it is kept, and a build sweeps its program,
+  which is its check's alone, and a library its check had to itself. A sweep
+  writes nothing into a declaration already marked. The first build to reach
+  the library used to sweep it, under the checks reading it, and every later
+  build stored each library declaration's mark again
+  (`TestConcurrentChecksAndBuildsShareTheLibrary`,
+  `TestSweepDoesNotWriteAMarkedDeclaration`). A test that optimizes a checked
+  package rather than a build of it writes what it imports, so it takes a
+  library of its own (`PrivateLibrary`).
+
+  Not swept by anyone: the package `checker.CheckLibPackage` keeps for the
+  process, which a gtk4 build's lowering reaches (`_rtAttach` and four more)
+  and, finding it unmarked, takes for its own. Sweeping it has each gtk4 build
+  copy what those reach, 15% more bytes on the allocation budget.
 
   `ir.Of(pkg, sym)` is the build's copy of a declaration -- its *shell*, made
   on first use and stable after -- and the build reads the body with it:

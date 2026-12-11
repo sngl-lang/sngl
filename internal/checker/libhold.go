@@ -39,6 +39,7 @@ func sharedLibCache(cfg *Config) *libCache {
 	if l == nil {
 		l = newLibCache()
 		l.key = key
+		l.shared = true
 		processLibs.byKey[key] = l
 	}
 	return l
@@ -151,6 +152,7 @@ func (l *libCache) freezeLoaded() {
 		return
 	}
 	l.loaded = false
+	var frozen []*ir.Package
 	for _, p := range l.packages() {
 		if p.Frozen {
 			continue
@@ -161,6 +163,21 @@ func (l *libCache) freezeLoaded() {
 			}
 		}
 		ir.Freeze(p)
+		frozen = append(frozen, p)
+	}
+	l.sweep(frozen...)
+}
+
+// sweep gives packages the cache is about to publish the builds' marks
+// (ir.FreezeShared), where other checks read the cache. The marks are writes,
+// and this is the last moment nothing else reads the packages: left to the
+// first build to reach them, they were written under a check copying a
+// library component for an override or a specialization
+// (TestConcurrentChecksAndBuildsShareTheLibrary). A cache one check has to
+// itself leaves them to its build, as before.
+func (l *libCache) sweep(pkgs ...*ir.Package) {
+	if l.shared && len(pkgs) > 0 {
+		ir.FreezeShared(pkgs...)
 	}
 }
 

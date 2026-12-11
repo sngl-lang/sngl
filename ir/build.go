@@ -1036,37 +1036,42 @@ func ownerBuild(p *Package) *Build {
 
 var sweepMu sync.Mutex
 
-// FreezeShared marks pkg and every package it reaches as shared: each
+// FreezeShared marks each of pkgs and every package it reaches as shared: each
 // declaration and each statement and expression under one gets its Frozen
 // mark, which is how Of tells a checked declaration from a build's and how a
 // mutating walk tells it has reached something it may not write. A package is
 // swept once; a build of a program whose library another build has swept
 // sweeps only the program.
 //
-// newBuild calls it; a caller that fingerprints the checked package around a
-// build calls it first, so that the marks are not what the build changed.
-func FreezeShared(pkg *Package) {
-	if pkg == nil {
-		return
-	}
+// The marks are writes to what is swept, so a package more than one check
+// reads is swept before the second can reach it: a library cache checks share
+// sweeps what a load froze as the load lets go of it, and a directory package
+// before it is kept (the checker's libCache.sweep). newBuild sweeps the rest,
+// the program and a library its check had to itself; it writes nothing into
+// a declaration already marked, which another check or build may be reading. A caller that fingerprints the
+// checked package around a build calls it first, so that the marks are not
+// what the build changed.
+func FreezeShared(pkgs ...*Package) {
 	sweepMu.Lock()
 	defer sweepMu.Unlock()
 	s := &sweeper{seen: map[uintptr]bool{}, again: map[*Package]bool{}}
 	// A target's package stays open to the checks after the one that loaded
 	// it, which merge their overrides into it (libCache.freezeLoaded); what
-	// one of them added since the last sweep is marked now.
+	// one of them added since the last sweep is marked now. The check that
+	// froze one added to it first, so it is swept once more.
 	for p := range openPackages {
+		s.again[p] = true
 		if p.Frozen {
 			delete(openPackages, p)
-			continue
 		}
-		s.again[p] = true
 	}
 	for p := range s.again {
 		s.walk(reflect.ValueOf(p))
 	}
-	if !pkg.Swept {
-		s.walk(reflect.ValueOf(pkg))
+	for _, pkg := range pkgs {
+		if pkg != nil && !pkg.Swept {
+			s.walk(reflect.ValueOf(pkg))
+		}
 	}
 	for _, p := range s.pkgs {
 		p.Swept = true
@@ -1094,11 +1099,14 @@ func (d *DeclInfo) declPkg() *Package { return d.Pkg }
 type swept interface{ markSwept() bool }
 
 // markSwept marks the declaration swept and reports whether it already was.
+// One that was is not written: a build of another program may be reading it.
 func (d *DeclInfo) markSwept() bool {
 	self := uintptr(unsafe.Pointer(d))
-	was := d.SweptAt == self
+	if d.SweptAt == self {
+		return true
+	}
 	d.SweptAt = self
-	return was
+	return false
 }
 
 func (s *sweeper) walk(v reflect.Value) {
@@ -1140,7 +1148,9 @@ func (s *sweeper) walk(v reflect.Value) {
 			// library's (Frozen) is answered for a program's as well. A
 			// target package still open to later checks keeps its own.
 			if p := d.declPkg(); p == nil || !p.Library || p.Frozen {
-				v.Elem().FieldByIndex(frozenIndex(t)).SetBool(true)
+				if f := v.Elem().FieldByIndex(frozenIndex(t)); !f.Bool() {
+					f.SetBool(true)
+				}
 			}
 		case t == reflect.TypeFor[Scope]():
 			// Walked for what it names; its Frozen is the load's.

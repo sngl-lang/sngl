@@ -251,8 +251,11 @@ and adopted by the program (`adoptLibContexts`), as each check that loaded
 its own library used to report and append them.
 `TestConcurrentChecksAndBuildsShareTheLibrary` runs checks and builds at once
 from a cold cache under `-race`; the writes it found were a program's check
-storing a library macro's signature and an override's check re-storing a
-library prop's type. A library loaded part-way through a program's pass2 --
+storing a library macro's signature, an override's check re-storing a
+library prop's type, and a build's sweep marking the library it was the first
+to reach, which is why a load into a shared cache sweeps what it froze
+before it lets go
+(`ir.FreezeShared`, `design/architecture.md`). A library loaded part-way through a program's pass2 --
 a root naming a target the build is not for -- is loaded with no
 file of the program's current, or a file switch inside the load set the
 package's import scope to the program's file

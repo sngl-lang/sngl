@@ -181,6 +181,7 @@ func (c *checker) keep(key, path string, docs []*ast.Document, pkg, exported *ir
 	c.settle(pkg)
 	ir.Freeze(pkg)
 	ir.Freeze(exported)
+	c.libs.sweep(pkg, exported)
 	e := &pkgEntry{key: key, path: path, digest: digest, deps: rep.deps, pkg: pkg, exported: exported, libKeys: rep.libKeys}
 	c.libs.storeEntry(key, e)
 	return e

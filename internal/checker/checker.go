@@ -205,6 +205,10 @@ type libCache struct {
 	diags map[string][]ir.Diagnostic
 	// key is the cache's in processLibs, empty for one it does not hold.
 	key string
+	// shared says more than one check reads the cache at once: the process's
+	// own, or a SharedLibrary. What such a cache publishes carries the builds'
+	// marks before another check can reach it (sweep).
+	shared bool
 	// decls is what the library's loads recorded about its declarations.
 	decls declTables
 	// targets is every override a library package in the cache declares of a
