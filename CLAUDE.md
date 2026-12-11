@@ -45,7 +45,7 @@ spec instead.
 - `design/win32.md` — win32gen and its metadata pin, the Go wrappers (`sngl tool cgogen`), the win32 runtime's layout
 - `design/types.md` — anonymous and generic structs, constraint functions and aliases, monomorphization, units and their display, member lookup, sized numerics on each target
 - `design/testing.md` — fixture directives, goldens and `deny`, recorded runs, the two harnesses, test lowering and test reach
-- `design/performance.md` — profiling, the store (`internal/gencache`), what costs
+- `design/performance.md` — profiling, the store (`internal/gencache`), what costs, the allocation budget (`TestAllocBudget`)
 - `design/trust.md` — grants, `--allow-eval`, fetch gating, the LSP
 - `design/ownership.md` — `#[owned]`, `#[retains]`/`#[moves]`, the four lifetimes, `ir.Keyable`, the interpreter's handles and leak check, application teardown, the C target's per-turn arena
 

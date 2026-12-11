@@ -1,0 +1,60 @@
+import ui "sngl:ui"
+
+struct Todo {
+    text string = ""
+    done bool = false
+}
+
+const func plural(n int) => n == 1 ? "item" : "items"
+
+component row(item Todo, @toggle) {
+    ui.hbox(style={gap=8px, alignItems=center}) {
+        ui.checkbox(checked=item.done, label=item.text, @change { toggle() })
+        if item.done {
+            ui.text(value="done", style={fontSize=12px})
+        }
+    }
+}
+
+ui.app(title="Todo") {
+    var (
+        newTodo = ""
+        todos list[Todo] = [
+            {text="Buy groceries", done=false},
+            {text="Walk the dog", done=true},
+            {text="Write SNGL docs", done=false},
+        ]
+    )
+
+    func remaining() int {
+        var n = 0
+        for var item = todos {
+            if !item.done {
+                n = n + 1
+            }
+        }
+        return n
+    }
+
+    func status() => "{remaining()} of {todos.length} {plural(todos.length)} left"
+
+    ui.vbox(style={gap=12px, padding=16px}) {
+        ui.text(value="Todo List", style={fontWeight=bold, fontSize=24px})
+        ui.text(value=status)
+        ui.hbox(style={alignItems=center, gap=8px}) {
+            ui.input(placeholder="Buy eggs", :value=newTodo)
+            ui.button(text="Add", @click {
+                todos.push(Todo{text=newTodo})
+                newTodo = ""
+            })
+        }
+        ui.vbox(style={gap=4px}) {
+            for var index, item = todos {
+                row(item=item, @toggle { todos[index].done!! })
+            } else {
+                ui.text(value="Nothing to do")
+            }
+        }
+        ui.button(text="Remove last", @click { todos.remove(todos.length - 1) })
+    }
+}

@@ -1,0 +1,11 @@
+# What a warm compile of testdata/budget/<program> for <platform> allocates:
+# the ceilings TestAllocBudget holds it to (design/performance.md).
+# Rewritten by: SNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget
+#
+# program platform bytes allocations
+hello html 5295936 61533
+hello android 4490208 43051
+hello gtk4 16776856 211914
+todo html 7469600 92689
+todo android 6418672 62622
+todo gtk4 19537400 245961

@@ -864,6 +864,34 @@ What a Spec splices in as Go is still held to its shape -- an import
 path, an identifier, an expression -- since that check costs nothing
 (`checkSpecGo`).
 
+**What a build allocates is held to a budget.** `TestAllocBudget`
+(`internal/build`) compiles the programs under
+`internal/build/testdata/budget` for html, android and gtk4 and fails when one
+compile's bytes or allocations are more than 5% over the ceiling
+`testdata/alloc_budget.txt` records, or more than 15% under it
+(`design/performance.md`, *The allocation budget*). It reads the runtime's own
+counters around a warm compile on one thread and takes the least of five, so
+it does not flake on a loaded machine, and it runs in the ordinary suite in
+about three seconds. Its programs are fixtures like any other, written by
+`sngl fmt`; a change to one moves its ceiling, so they change only when the
+budget is meant to. A ceiling is moved by
+`SNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget` and
+never by `-update`: a rerecord of goldens after a codegen change is routine,
+and a budget that followed it would hold nothing.
+
+**The heavy tests are heavy because of how many builds they make**, not
+because of what any one costs, so what a build allocates is their cost too
+(December 2026, one machine, each package alone): the root package's
+`FuzzPipeline` seed run compiles each of some 1,670 fixtures and goldens
+twice and is half of that package's time; `TestGolden` is the same compiles
+again with their output compared; `TestLibraryShared` fingerprints the whole
+library once per fixture, which is CPU and no allocation. `cmd/sngl`'s
+`TestScript/examples_runs` builds every example once per group of tests per
+target and is a third of that package. `internal/cmd/docsgen`'s
+`TestWebsiteProducesContent` is one build of the docs site. A test added to
+one of these multiplies; a profile of the package (`-cpuprofile`,
+`-memprofile`) says by what.
+
 When adding a fixture or directive, confirm it *fails* when the behavior is reverted. Several directives in this repo assert conditions that no test actually evaluates.
 
 Two ways that check passes for the wrong reason. `go test ./internal/checker/`

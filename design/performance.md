@@ -259,3 +259,50 @@ targets in parallel) is not a saving.
   per copy, which was time and not bytes (21 s to 16 s). What a store
   copies -- 14 GB there, a struct's fields per bind of an argument -- is
   the interpreter's largest cost left.
+- **The allocation budget.** What a build allocates has crept up more than
+  once without any one change being to blame, and a suite that makes
+  thousands of builds pays every byte of it thousands of times, so it is
+  held to a recorded number. `TestAllocBudget` (`internal/build`) compiles
+  each program under `internal/build/testdata/budget` for a few targets --
+  `build.ParsePackageFS`, `build.Check`, `build.Emit`, the library loaded
+  and every table made by a compile that is not counted, slog discarded --
+  and fails when the bytes or the allocations of one compile are more than
+  5% over the ceiling `testdata/alloc_budget.txt` records for it. `hello`
+  is what every build pays whatever it compiles, the library its target
+  reaches being copied, folded and lowered; `todo` adds a program's own
+  state, loop, component, derived function and folded call. Each is built
+  for html, android and gtk4, the last being the target whose library is
+  the largest. What is counted is the runtime's own `TotalAlloc` and
+  `Mallocs` around a compile, on one thread, the least of five: no
+  collection moves either, and whatever else the process does only adds.
+  Over repeated runs the numbers differ by about one part in ten thousand,
+  so the margin is not for noise but for what is not the compiler's doing
+  -- a Go release moving a map's layout, a library package gaining a
+  declaration. The failure says how to see where it went
+  (`go test ./internal/build -run TestAllocBudget -memprofile mem.prof`,
+  or `SNGL_MEMPROFILE` on one `sngl generate`). A build that has to cost
+  more is given a new ceiling on purpose, in a commit that says why:
+  `SNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget`.
+  `go tool verify -update` does not rewrite it, since a ceiling that
+  followed every rerecord would hold nothing. One more than 15% under its
+  ceiling fails too, asking for the same command: a saving is kept by
+  lowering the ceiling to it. The test takes about three seconds.
+- **Where the suite's time goes (December 2026, each package alone on one
+  machine).** The root package takes 250 s, 317 s of CPU and 51 GB: the
+  `FuzzPipeline` seed run is 123 s of it, `TestGolden` 66 s and
+  `TestLibraryShared` 37 s, and seven tenths of its allocation is
+  `build.Emit`, split about evenly between the build's copy
+  (`ir.BuildOfOutput`), the optimizer, lowering and the generators; the
+  collector is a fifth of its CPU. `cmd/sngl` takes 292 s, 370 s of CPU and
+  82 GB: `sngl test` is most of it (`TestScript/examples_runs` alone is
+  106 s), in the build each group of tests makes for each target
+  (`testlaunch.Run`, lowering above all) and in the interpreter, whose
+  copies of values are now its largest allocation. `internal/cmd/docsgen`
+  takes 37 s, one build of the site. They took 276 s, 421 s and about 370 s
+  before the changes above, which were found by profiling each package
+  whole (`go test -cpuprofile -memprofile`, and `SNGL_CPUPROFILE` on the
+  site's build) rather than one build: a build of `hello` allocates what it
+  did, and what the suite pays is that build several thousand times over.
+  That is where the next saving is -- a library copied, folded and lowered
+  once per target rather than once per build, as above -- and it is what
+  the budget's `hello` watches.
