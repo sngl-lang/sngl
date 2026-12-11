@@ -953,6 +953,9 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			ctx.Fail(err)
 		}
 		hostActivity = classes[0].Decl.Name
+	} else if cfg.Main && cfg.deviceAgent {
+		writeAgentLauncherKt(&body, kc, cfg.Package)
+		hostActivity = agentLauncher
 	}
 
 	// Main composable

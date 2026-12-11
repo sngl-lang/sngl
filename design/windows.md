@@ -604,21 +604,27 @@ activity itself took the name.
 **The app's Activity is a component of `sngl:platform/android`, and Go writes
 none.** `activity` is marked `#[android.component(activity)]`, binds
 `#[kt.self("MainActivity")] var self`, and is everything the scaffold's
-MainActivity was: its `onCreate` func draws edge to edge and starts the
-process (`edgeToEdge`, `startProcess`, natives a program's own activity calls
-too), and its body is `host(self) { theme { surfaces } }`, `theme` a
+MainActivity was: its `onCreate` func draws edge to edge and ensures the
+process is started (`edgeToEdge`, `startProcess`, natives a program's own
+activity calls too), and its body is `host(self) { theme { surfaces } }`, `theme` a
 `#[kt.native]` component over the generated `AppTheme` (its module
 `.ui.theme.AppTheme`, a leading dot being the app's package,
 `KtIRContext.Package`). `ui.app`'s override is `app(…) { activity { ui.window(…) { content } } }`. A program writing `android.app #id(…) { … }`
-gets the same activity around what it holds unless one of its surfaces is an
-activity of the program's own (`android_host_activity.txtar`), which then
+gets the same activity around what it holds unless an activity of the
+program's own is rendered anywhere in it (`android_host_activity.txtar`), which then
 writes what the lib's does as it chooses. That cannot be said in `app`'s
 declaration -- a root's body is never rendered, `ir.BuildBody` taking what its
 host holds -- so the checker says it, once, as it collects the artifact
 (`holdInActivity`): it finds the activity in the host's own package by its
 mark and puts what the host holds inside it, before the analyses and the
 family check read the body. The two are then the same program to every phase
-after the check (`cmd/sngl/testdata/android_default_activity.txt`).
+after the check (`cmd/sngl/testdata/android_default_activity.txt`). "Anywhere"
+is through what the host's nodes hold and the bodies of the components they
+render (`holdsActivity`): looking at the host's own children only added the
+library's around a program activity written inside a component of the
+program's, two classes named MainActivity. One under an `if` or a `for`
+counts, so the build declines it for being conditional rather than adding
+the library's.
 
 The lowering splices the activity like any class component, so nothing marks
 where its body ends and its slot's content begins; android parts the view at
@@ -634,7 +640,12 @@ MainScreen in an activity of its own, a sources-only build's host extends
 `abstract class SnglMainActivity` and sets its own content, and a batch
 snapshot's activities wrap each doc's MainScreen in the theme themselves
 (`writeActivityKt`, the one activity Go still writes). Nothing about the
-manifest moved: it names the class, with the artifact's options on it.
+manifest moved: it names the class, with the artifact's options on it. `startProcess` is not what starts the process: the
+generated class reaches the process's state (`SnglProcess.started(this)`),
+which starts it, before any func of its runs, because an override func is a
+member of that state, and `SnglApplication` has started it before that in an
+app. `startProcess` is the idempotent start, there so the activity says what
+it relies on.
 
 Three things an artifact made visible. A program imports each platform whose
 host it writes, so a build asks for the C links of its own platform's package

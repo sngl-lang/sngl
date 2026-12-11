@@ -160,7 +160,10 @@ component ui.app[platform](name, icon, description, version, id, color, title, c
 
 // The app's Activity: the class Android makes to show the program, which is
 // `MainActivity` so the manifest and every launch name it as they always
-// have. Its body is its content, set once its `onCreate` funcs have run: the
+// have. Its `onCreate` draws edge to edge and ensures the process is started
+// -- the generated class has already reached the process's state, which
+// starts it, before any func of its runs. Its body is its content, set once
+// its `onCreate` funcs have run: the
 // theme around the app's surfaces, with the activity provided to them as
 // `host`. What the content is -- the window -- is what a test composes, and
 // a test makes no activity.
@@ -218,9 +221,12 @@ func lightBars(scrim int, darkScrim int) SystemBarStyle
 #[kt.native("android.graphics.Color.TRANSPARENT")]
 const transparentScrim int
 
-// Starts the program's process where nothing has: SnglApplication does
-// before any activity runs where the manifest names it, and a host naming an
-// Application of its own may not have. A no-op past the first.
+// Ensures the program's process is started; a no-op past the first start.
+// It is not what starts it in a generated class: SnglApplication starts the
+// process before any activity runs where the manifest names it, and the
+// class reaches the process's state -- which starts it -- before any of its
+// `#[kt.override]` funcs runs, since those funcs are members of that state.
+// So in `activity`'s `onCreate` it only says what the activity relies on.
 #[kt.native("SnglProcess.start")]
 func startProcess(a ComponentActivity)
 

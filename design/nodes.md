@@ -699,7 +699,12 @@ declaration itself. Two things about the name that are easy to get wrong:
   content, for the host to extend and set its own; a test writes it as an
   app does, and a device test's `onCreate` starts the agent ahead of the
   content (`agentBootstrap`), the one line Go writes there that no func
-  says. A class component is one instance for the process: composed on its
+  says. A device test of components written with no app reaches no activity
+  component, while its manifest names MainActivity and the agent launches
+  it, so that build alone declares a launcher of Go's
+  (`writeAgentLauncherKt`), what the scaffold's MainActivity was for it;
+  without one the APK installed and failed at launch
+  (`TestDeviceTestWithNoActivityHasALauncher`). A class component is one instance for the process: composed on its
   own, under an `if` or a `for`, it is declined, as a `kt.override` func
   there is
   (`testdata/android_host_activity.txtar`,

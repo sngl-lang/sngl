@@ -29,6 +29,12 @@ func androidLangs() []ir.Language { return codegen.CollectLangs() }
 // CompileTestIR (test mode), returning the generated MainScreen.kt source.
 func compileSrc(t *testing.T, src string, testMode bool) string {
 	t.Helper()
+	return compileSrcWith(t, src, testMode, Config{})
+}
+
+// compileSrcWith is compileSrc built with cfg.
+func compileSrcWith(t *testing.T, src string, testMode bool, cfg Config) string {
+	t.Helper()
 	doc, err := parser.Parse("app.sngl", []byte(src))
 	if err != nil {
 		t.Fatalf("parse: %v", err)
@@ -51,9 +57,9 @@ func compileSrc(t *testing.T, src string, testMode bool) string {
 	ctx := codegen.NewCodegenCtx(&codegen.Request{Doc: doc, Pkg: pkg}, "android")
 	var out []byte
 	if testMode {
-		out, err = CompileTestIR(ctx, Config{})
+		out, err = CompileTestIR(ctx, cfg)
 	} else {
-		out, err = CompileIR(ctx, Config{})
+		out, err = CompileIR(ctx, cfg)
 	}
 	if err != nil {
 		t.Fatalf("compile: %v", err)

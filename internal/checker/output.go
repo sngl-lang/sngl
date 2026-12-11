@@ -315,13 +315,45 @@ func (c *checker) holdInActivity(host *ir.NodeInst) {
 	if i < 0 {
 		return
 	}
-	for _, st := range host.Children {
-		if n, ok := st.(*ir.NodeInst); ok && isActivity(n.Component.In(c.pkg)) {
-			return
-		}
+	if c.holdsActivity(host.Children, isActivity) {
+		return
 	}
 	act := hc.Pkg.Components[i]
 	host.Children = []ir.Stmt{&ir.NodeInst{Name: act.Name, Component: ir.RefTo(act), Children: host.Children, Site: host.AST}}
+}
+
+// holdsActivity reports whether an activity component is rendered anywhere
+// in stmts: among them, in what they hold, or in the body of a component
+// they render. A program's activity written inside a component of its own is
+// still the app's, so finding only the host's own children added the
+// library's around it and the program's silently stopped being one. One
+// under an `if` or a `for` counts too: the library's is then not added, and
+// the build declines the program's for being rendered conditionally, rather
+// than dropping it.
+func (c *checker) holdsActivity(stmts []ir.Stmt, isActivity func(*ir.Component) bool) bool {
+	found := false
+	entered := map[*ir.Component]bool{}
+	var walk func([]ir.Stmt)
+	walk = func(stmts []ir.Stmt) {
+		ir.WalkView(stmts, func(s ir.Stmt) bool {
+			n, ok := s.(*ir.NodeInst)
+			if found || !ok {
+				return !found
+			}
+			comp := n.Component.In(c.pkg)
+			if isActivity(comp) {
+				found = true
+				return false
+			}
+			if comp != nil && !entered[comp] {
+				entered[comp] = true
+				walk(comp.Stmts)
+			}
+			return true
+		})
+	}
+	walk(stmts)
+	return found
 }
 
 // nodePos is where a node was written.

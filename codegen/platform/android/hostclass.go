@@ -141,6 +141,37 @@ func withMethod(methods []*hostOverride, method, params, args string, first bool
 // content: the on-device agent's start, when the launch carries its port.
 const agentBootstrap = `if ((intent?.getIntExtra("SNGL_AGENT_PORT", 0) ?: 0) > 0) TestAgentBootstrap.start(this)`
 
+// agentLauncher is the class a device test's manifest names, which
+// writeAgentLauncherKt declares where the build reaches no activity.
+const agentLauncher = "MainActivity"
+
+// writeAgentLauncherKt declares the activity a device test launches where the
+// build reaches no activity component -- a test of components written with
+// no app, whose manifest still names MainActivity. It is what the scaffold's
+// MainActivity was for such a build: edge to edge, the process started, the
+// agent started, and MainScreen in the theme. An app, and a test of one,
+// declare the library's activity instead and never this.
+func writeAgentLauncherKt(b *strings.Builder, kc *kotlin.KtIRContext, pkg string) {
+	bars := kc.Name("androidx.activity.SystemBarStyle") + ".light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)"
+	fmt.Fprintf(b, `class %s : %s() {
+    override fun onCreate(p0: %s?) {
+        super.onCreate(p0)
+        %s(statusBarStyle = %s, navigationBarStyle = %s)
+        SnglProcess.start(this)
+        %s
+        %s {
+            %s {
+                MainScreen()
+            }
+        }
+    }
+}
+
+`, agentLauncher, kc.Name("androidx.activity.ComponentActivity"), kc.Name("android.os.Bundle"),
+		kc.Name("androidx.activity.enableEdgeToEdge"), bars, bars, agentBootstrap,
+		kc.Name("androidx.activity.compose.setContent"), kc.Name(pkg+".ui.theme.AppTheme"))
+}
+
 // hostClasses is the classes a build declares: one for each #[kt.self] var
 // the state holds, whose component the lowering spliced. Every func naming a
 // host method is a method of the activity, whichever component declares it.

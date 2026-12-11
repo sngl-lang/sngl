@@ -39,6 +39,15 @@ grep 'state.created__inst' src/MainScreen.kt
 ! grep 'AppTheme' src/MainScreen.kt
 ! grep SnglActivity src/MainScreen.kt
 
+# A program's own activity anywhere in the app's unconditional content, not
+# only among the app's own surfaces, is the app's activity: the library's is
+# not added around it, and the class's self is the program's.
+
+sngl generate --target phone --out=nested nested.sngl
+grep -count=1 'class MainActivity : ComponentActivity\(\) \{' nested/app/src/main/java/us/x/nested/MainScreen.kt
+grep 'host.self: no MainActivity is alive' nested/app/src/main/java/us/x/nested/MainScreen.kt
+! grep 'activity.self' nested/app/src/main/java/us/x/nested/MainScreen.kt
+
 -- app.sngl --
 import ui "sngl:ui"
 
@@ -57,4 +66,38 @@ component screen ui.surface {
 
 android.app #phone(package="us.x") {
     screen()
+}
+-- nested.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+component host(surfaces ...component ui.surface) ui.surface {
+    #[kt.self("MainActivity")]
+    var self android.ComponentActivity
+
+    #[kt.override("onCreate")]
+    func created(saved option[android.Bundle]) {
+        android.edgeToEdge(self)
+        android.startProcess(self)
+    }
+
+    android.host(self) {
+        android.theme {
+            surfaces
+        }
+    }
+}
+
+component wrapper ui.surface {
+    host {
+        ui.window(title="x") {
+            ui.text(value="x")
+        }
+    }
+}
+
+android.app #phone(package="us.x.nested") {
+    wrapper()
 }
