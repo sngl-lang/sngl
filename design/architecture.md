@@ -524,10 +524,26 @@ target with no way to say a field is meant for one.
   package rather than a build of it writes what it imports, so it takes a
   library of its own (`PrivateLibrary`).
 
-  Not swept by anyone: the package `checker.CheckLibPackage` keeps for the
-  process, which a gtk4 build's lowering reaches (`_rtAttach` and four more)
-  and, finding it unmarked, takes for its own. Sweeping it has each gtk4 build
-  copy what those reach, 15% more bytes on the allocation budget.
+  Not swept by a load: the packages `checker.CheckLibPackage` keeps for the
+  process, which are a load of their own beside the one a program checks
+  against, frozen (`ir.Freeze`) and unmarked. A build reads its capabilities
+  off them (`codegen.CapsFor`) and nothing writes them: a build changes no object a target's package reaches
+  (`TestBuildsDoNotWriteLibPackage`,
+  `TestConcurrentBuildsShareLibPackage` under `-race`), since a pass asks
+  `Frozen` before it promotes a library function and a splice copies the body
+  it reads. They are marked by one thing, a build of the package itself
+  (`sngl generate sngl:platform/gtk4`), which sweeps it as its program. So a
+  build must not name their declarations: lowering took the platform's
+  protocol from there -- the handle every node is held as, attach, contents --
+  and a gtk4 build held that load's `Widget`, unmarked and so taken for its
+  own, and once a build of the package had marked it, copied what it reaches,
+  16% more bytes for a hello. `lower.Lower` finds the protocol again on the
+  program's own load (`programProtocol`), as it did the connect alone, where
+  an override of the target calls into the platform's package; where none
+  does it keeps the other load's
+  (`TestBuildNamesItsOwnTargetPackages`). Still theirs: `ir.ListOf` in a pass
+  makes a list of the library published last (`ir.Published`), which is that
+  load's `list` when it was the last to load.
 
   `ir.Of(pkg, sym)` is the build's copy of a declaration -- its *shell*, made
   on first use and stable after -- and the build reads the body with it:

@@ -93,7 +93,7 @@ type declarativeState struct {
 }
 
 func newDeclarativeState(pkg *ir.Package, caps Features) *declarativeState {
-	st := &declarativeState{pkg: pkg, language: caps.language, liftHandlers: !caps.Lambda, instanceRecords: hasInstanceRuntime(caps), intrinsics: map[string]*ir.Func{}, connect: programConnect(pkg, caps.connect), places: placesRead(pkg)}
+	st := &declarativeState{pkg: pkg, language: caps.language, liftHandlers: !caps.Lambda, instanceRecords: hasInstanceRuntime(caps), intrinsics: map[string]*ir.Func{}, connect: caps.connect, places: placesRead(pkg)}
 	for _, op := range ir.NodeOps {
 		st.intrinsics[op] = nodeOpFunc(op)
 	}
@@ -103,30 +103,40 @@ func newDeclarativeState(pkg *ir.Package, caps Features) *declarativeState {
 	return st
 }
 
-// programConnect is connect, the platform's connect as the capabilities read
-// it (codegen.CapsFor, from the library as loaded with no program's options),
-// as the program's own load of the platform declares it (ir.TargetPackages).
-// The two are one declaration unless the program loaded its library under
-// options of its own -- gtk4's cgo -- and a splice must call into the
-// program's: the C conversions its body makes are the ones the program
-// emits, and the other load's sngl:language/c emitted a second `free`.
-func programConnect(pkg *ir.Package, connect *ir.Func) *ir.Func {
-	if pkg == nil || connect == nil {
-		return connect
+// programProtocol is plat, the platform node's protocol as the capabilities
+// read it (codegen.CapsFor, off the package checker.LibPackage keeps for the
+// process), as the program's own load of the platform declares it
+// (ir.TargetPackages). The two loads are two sets of declarations, and a
+// splice must call into the program's: the build holds that one, copies what
+// it writes of it and emits it, and the other is one instance every build in
+// the process reads, which no sweep has marked as theirs to leave alone
+// (ir.FreezeShared) -- unless a build of that package itself came first,
+// after which each build copied what its protocol reaches, 16% more bytes for
+// a gtk4 hello. Under gtk4's cgo the program's load also differs in the C
+// conversions a body makes, and the other load's sngl:language/c emitted a
+// second `free`.
+//
+// plat itself where no override of the program's target calls into the
+// platform's package, which is the only way a build names it.
+func programProtocol(pkg *ir.Package, plat *ir.NodeProtocol) *ir.NodeProtocol {
+	if pkg == nil || plat == nil {
+		return plat
+	}
+	funcs := plat.Funcs()
+	if len(funcs) == 0 {
+		return plat
 	}
 	for _, p := range ir.TargetPackages(pkg) {
-		if p.Path != connect.PkgPath() || p == connect.Pkg {
+		if p.Path != funcs[0].PkgPath() || p == funcs[0].Pkg {
 			continue
 		}
 		for _, c := range p.Components {
-			if c.Gen != nil && c.Gen.TargetName != "" {
-				if fn := c.Protocol.Op(ir.ProtocolConnect); fn != nil {
-					return fn
-				}
+			if c.Gen != nil && c.Gen.TargetName != "" && c.Protocol != nil {
+				return c.Protocol
 			}
 		}
 	}
-	return connect
+	return plat
 }
 
 // capturesPerIteration reports whether a handler body reads a binding that

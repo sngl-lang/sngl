@@ -315,6 +315,10 @@ func namesOrOwn(r renamer) renamer {
 // when opts.StopAfter names a pass that does not exist.
 func Lower(pkg *ir.Package, feats Features, opts Options) error {
 	ir.InstallOverlay(pkg)
+	if feats.platform != nil {
+		feats.platform = programProtocol(pkg, feats.platform)
+		feats.connect = feats.platform.Op(ir.ProtocolConnect)
+	}
 	switch pkg.CCalls {
 	case ir.CCallsDirect:
 		// No C declaration is called through its spelling in the build's
