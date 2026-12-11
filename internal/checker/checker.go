@@ -1632,6 +1632,14 @@ func (c *checker) pass1() {
 		c.resumeFile(p.doc)
 		c.resolveEnumBody(p.ed)
 	}
+	for _, p := range structShells {
+		c.resumeFile(p.doc)
+		c.reportZeroIsItself(p.sd)
+	}
+	for _, p := range enumShells {
+		c.resumeFile(p.doc)
+		c.reportZeroIsItself(p.ed)
+	}
 
 	for _, d := range c.docs {
 		c.resumeFile(d)
@@ -2315,6 +2323,7 @@ func (c *checker) registerBodyDecl(stmt ast.Stmt, owner string) ir.Symbol {
 		c.declPkg().Enums = append(c.declPkg().Enums, ed)
 		c.declare(s.Pos, ed)
 		c.resolveEnumBody(ed)
+		c.reportZeroIsItself(ed)
 		c.registerNestedMethods(ed.Name, s.TypeParams, s.Funcs())
 		return ed
 	case *ast.UnitDef:

@@ -687,8 +687,20 @@ func (c *checker) resolveEnumBody(ed *ir.EnumDef) {
 			ed.Members[i].Value = nil
 		}
 	}
-	if ir.ZeroIsItself(ed) {
-		c.error(ed.AST.Pos, "enum %s has no zero value: the zero of its first member %s would hold another %s, so put a member that holds none first", ed.Name, ed.Members[0].Name, ed.Name)
+}
+
+// reportZeroIsItself refuses a struct or enum whose zero would hold another
+// of it, once every declaration its zero reaches has its body.
+func (c *checker) reportZeroIsItself(decl ir.Symbol) {
+	via, ok := ir.ZeroIsItself(decl)
+	if !ok {
+		return
+	}
+	switch d := decl.(type) {
+	case *ir.StructDef:
+		c.error(d.AST.Pos, "struct %s has no zero value: its field %s would hold another %s, so make that field an option or a list", d.Name, via, d.Name)
+	case *ir.EnumDef:
+		c.error(d.AST.Pos, "enum %s has no zero value: the zero of its first member %s would hold another %s, so put a member that holds none first", d.Name, via, d.Name)
 	}
 }
 

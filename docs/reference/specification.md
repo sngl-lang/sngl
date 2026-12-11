@@ -519,6 +519,13 @@ struct Box[T any] { value T }
 A struct may carry methods declared as `func StructName.method(…)` (see
 [Functions and methods](#functions-and-methods)).
 
+A struct's zero value holds each field's default, or its type's zero where the
+field has none. A struct whose zero would hold the struct again has none, and
+is an error: a field of the struct's own type, default or not, or of a type
+whose zero holds it -- another such struct, a function answering it, an enum
+whose first member carries it. An `option` or `list` field ends it, since its
+zero is empty, and so does a written default of an enum field.
+
 #### Enum types
 
 An enum is a finite set of named members. A member is a name, not a value; the
@@ -552,8 +559,9 @@ enum Result[T any] {
   held, and in each arm `v` is that member's payload (see *The match
   statement*). Every match is exhaustive.
 - The zero value is the first member's, with its payload's zero. An enum whose
-  first member's zero would hold the enum again -- it carries the enum, or a
-  function answering it -- has none, and is an error.
+  first member's zero would hold the enum again -- it carries the enum, a
+  function answering it, or a struct whose zero holds it -- has none, and is
+  an error.
 - Two values are equal when they hold one member with equal payloads; an
   enum whose payloads do not all compare is not comparable, and one carrying
   payloads has no format unless it declares `format`.

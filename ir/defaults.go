@@ -44,7 +44,7 @@ func ZeroExpr(t *Type) Expr {
 		if ed == nil || len(ed.Members) == 0 {
 			return nil
 		}
-		if ZeroIsItself(ed) {
+		if _, ok := ZeroIsItself(ed); ok {
 			return nil
 		}
 		// A member carrying a payload is zero with its payload's zero.
@@ -74,30 +74,80 @@ func ZeroExpr(t *Type) Expr {
 	return nil
 }
 
-// ZeroIsItself reports whether ed's zero would hold a zero of ed: its first
-// member carries ed, or a function answering it, or another enum whose first
-// member does. Such an enum has no zero, and the checker refuses it.
-func ZeroIsItself(ed *EnumDef) bool {
-	seen := map[*EnumDef]bool{}
-	for cur := ed; len(cur.Members) > 0 && !seen[cur]; {
-		seen[cur] = true
-		t := cur.Members[0].Payload
+// ZeroIsItself reports whether the zero of decl, a struct or an enum, would
+// hold another of decl and so never end, and names the field or member it
+// holds it through. A struct's zero holds each field's, an enum's its first
+// member's payload, and a function's its result's. A field with a written
+// default holds the default instead, which ends unless the field is a struct.
+// The checker refuses such a declaration.
+func ZeroIsItself(decl Symbol) (via string, ok bool) {
+	switch decl.(type) {
+	case *StructDef, *EnumDef:
+	default:
+		return "", false
+	}
+	t := decl.SymType()
+	onPath := map[Symbol]bool{}
+	var reaches func(t *Type) bool
+	reaches = func(t *Type) bool {
 		for t != nil && t.Kind == TypeFunc && t.Sig != nil {
 			t = t.Sig.Return
 		}
-		if t == nil || t.Kind != TypeEnum {
+		if t == nil || (t.Kind != TypeStruct && t.Kind != TypeEnum) || t.Decl.Raw == nil {
 			return false
 		}
-		next, _ := t.Decl.Raw.(*EnumDef)
-		if next == nil {
-			return false
-		}
-		if next == ed {
+		if t.Decl.Raw == decl {
 			return true
 		}
-		cur = next
+		if onPath[t.Decl.Raw] {
+			return false
+		}
+		onPath[t.Decl.Raw] = true
+		defer delete(onPath, t.Decl.Raw)
+		for _, p := range zeroParts(t) {
+			if reaches(p.t) {
+				return true
+			}
+		}
+		return false
 	}
-	return false
+	for _, p := range zeroParts(t) {
+		if reaches(p.t) {
+			return p.name, true
+		}
+	}
+	return "", false
+}
+
+type zeroPart struct {
+	name string
+	t    *Type
+}
+
+// zeroParts is each field or member t's zero holds a zero of.
+func zeroParts(t *Type) []zeroPart {
+	switch d := t.Decl.Raw.(type) {
+	case *StructDef:
+		bound, _ := FieldsOf(t)
+		var out []zeroPart
+		for i, f := range d.Fields {
+			ft := f.Type
+			if i < len(bound) {
+				ft = bound[i].Type
+			}
+			if f.DefaultWritten && (ft == nil || ft.Kind != TypeStruct) {
+				continue
+			}
+			out = append(out, zeroPart{f.Name, ft})
+		}
+		return out
+	case *EnumDef:
+		if len(d.Members) == 0 || d.Members[0].Payload == nil {
+			return nil
+		}
+		return []zeroPart{{d.Members[0].Name, MemberPayload(t, d.Members[0].Name)}}
+	}
+	return nil
 }
 
 // FieldZero is what a literal of t holds in a field f it leaves out: the

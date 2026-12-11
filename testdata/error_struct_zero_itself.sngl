@@ -1,0 +1,65 @@
+// A struct's zero holds each field's zero, so a struct that holds itself by
+// value -- directly, through another struct, a type argument, a function's
+// result or an enum's first member -- has none. The optimizer expanded it
+// until the stack overflowed.
+
+struct Loop { // ERROR(check) "struct Loop has no zero value: its field next would hold another Loop, so make that field an option or a list"
+    next Loop
+}
+
+// A written default does not end it: the default is another of the struct.
+struct Seeded { // ERROR(check) "struct Seeded has no zero value: its field next would hold another Seeded, so make that field an option or a list"
+    n    int
+    next Seeded = Seeded{n=1}
+}
+
+struct Left { // ERROR(check) "struct Left has no zero value: its field right would hold another Left, so make that field an option or a list"
+    right Right
+}
+
+struct Right { // ERROR(check) "struct Right has no zero value: its field left would hold another Right, so make that field an option or a list"
+    left Left
+}
+
+struct Box[T any] {
+    held T
+}
+
+struct Boxed { // ERROR(check) "struct Boxed has no zero value: its field box would hold another Boxed, so make that field an option or a list"
+    box Box[Boxed]
+}
+
+struct Later { // ERROR(check) "struct Later has no zero value: its field make would hold another Later, so make that field an option or a list"
+    make func() Later
+}
+
+struct Held { // ERROR(check) "struct Held has no zero value: its field first would hold another Held, so make that field an option or a list"
+    first HeldFirst
+}
+
+enum HeldFirst { // ERROR(check) "enum HeldFirst has no zero value: the zero of its first member held would hold another HeldFirst, so put a member that holds none first"
+    held Held
+    none
+}
+
+// An option or a list is empty at its zero, a member after the first is not
+// the zero, and an enum field's default is the member it names.
+struct Tree {
+    left     option[Tree] = null
+    children list[Tree] = []
+    tail     Tail
+    kind     Kind = Kind.leaf
+}
+
+enum Tail {
+    end
+    more Tree
+}
+
+enum Kind {
+    wrap Tree
+    leaf
+}
+
+var loop Loop
+var tree Tree

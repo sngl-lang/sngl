@@ -12,7 +12,7 @@ enum Thunk { // ERROR(check) "enum Thunk has no zero value: the zero of its firs
     run func(int) Thunk
 }
 
-enum Ping {
+enum Ping { // ERROR(check) "enum Ping has no zero value: the zero of its first member pong would hold another Ping, so put a member that holds none first"
     pong Pong
 }
 
