@@ -614,7 +614,11 @@ activity calls too), and its body is `host(self) { theme { surfaces } }`, `theme
 `android.app #id(…) { … }` gets the same activity around what it holds unless
 an activity of the
 program's own is rendered anywhere in it (`android_host_activity.txtar`), which then
-writes what the lib's does as it chooses. That cannot be said in `app`'s
+writes what the lib's does as it chooses. The lib's `activity` carries
+`#[android.launcher]`; a program's own does not unless it says so, and an activity
+with neither that mark nor a MAIN/LAUNCHER `#[android.intentFilter]` is no
+launcher, so `sngl run` and a snapshot decline an app with none
+(`launchComponent`). That cannot be said in `app`'s
 declaration -- a root's body is never rendered, `ir.BuildBody` taking what its
 host holds -- so the checker says it, once, as it collects the artifact
 (`holdInActivity`): it finds the activity in the host's own package by its

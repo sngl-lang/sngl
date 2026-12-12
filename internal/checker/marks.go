@@ -293,7 +293,6 @@ type markVal struct {
 	num    int64
 	ident  string
 	idents []string
-	strs   []string
 	flag   bool
 	expr   ast.Expr
 }
@@ -356,7 +355,7 @@ func (a markArgs) Ident(name string) string {
 // supplied none.
 func (a markArgs) Strings(name string) []string {
 	if i := a.index(name); i >= 0 {
-		return a.vals[i].strs
+		return a.vals[i].idents
 	}
 	return nil
 }
@@ -578,7 +577,7 @@ func readMarkArg(kind argKind, enum []string, e ast.Expr, constVal func(string) 
 			}
 			strs = append(strs, s)
 		}
-		return markVal{set: true, strs: strs}, nil
+		return markVal{set: true, idents: strs}, nil
 	case argIdent:
 		id, ok := e.(*ast.IdentExpr)
 		if !ok {

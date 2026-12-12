@@ -249,6 +249,26 @@ component badFilters ui.node {
     ui.text(value="x")
 }
 
+// The launcher starts an activity: a service has none to start.
+#[android.component(service)]
+#[android.launcher] // ERROR(check) "#[android.launcher]: component launchedService is a service; the launcher starts an activity"
+component launchedService ui.node {
+    #[kt.self]
+    var self android.Service
+}
+
+// A list of strings is a list written out; a name for one is not read.
+const someActions = ["x"]
+
+#[android.component(activity)]
+#[android.intentFilter(actions=someActions)] // ERROR(check) "argument \"actions\": expected a list of strings"
+component namedActions ui.node {
+    #[kt.self]
+    var self ComponentActivity
+
+    ui.text(value="x")
+}
+
 ui.app {
     ui.text(value="x")
 }

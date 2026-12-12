@@ -125,6 +125,7 @@ enum Super { before, after, never }
 // component's `#[kt.override]` funcs are the class's methods.
 //
 //     #[android.component(activity)]
+//     #[android.launcher]
 //     component activity(…) ui.surface {
 //         #[kt.self("MainActivity")]
 //         var self ComponentActivity
@@ -137,7 +138,8 @@ enum Super { before, after, never }
 // raised. The host makes and destroys the instance, so the var takes no
 // initializer, and a component has one. The platform says what kind of class
 // it is, and a `self` on a component that does not say is an error:
-// `#[android.component]` on android.
+// `#[android.component]` on android. An activity is launched only where it
+// carries `#[android.launcher]` (or a MAIN/LAUNCHER `#[android.intentFilter]`).
 func self(name string = "") ir.Macro
 
 // What a Kotlin declaration's shape says beyond its name.

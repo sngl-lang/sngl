@@ -722,6 +722,10 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 		hc.Service.Class = "." + hc.Name
 	}
 	for _, fm := range filters {
+		if fm.mark == "#[android.launcher]" && cm.kind == "service" {
+			c.error(fm.filter.Pos, "#[android.launcher]: component %s is a service; the launcher starts an activity", comp.Name)
+			continue
+		}
 		hc.Filters = append(hc.Filters, fm.filter)
 	}
 	_ = ir.WalkStmts(comp.Stmts, func(s ir.Stmt) error {
