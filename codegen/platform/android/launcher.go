@@ -265,8 +265,13 @@ func (g *Generator) launchDevice(ctx context.Context, dir string, lang codegen.L
 		return nil, nil, fmt.Errorf("adb forward: %w", err)
 	}
 
+	component, err := launchComponent(dir, pkg)
+	if err != nil {
+		_ = exec.CommandContext(ctx, adb, "forward", "--remove", fmt.Sprintf("tcp:%d", hostPort)).Run()
+		return nil, nil, err
+	}
 	start := exec.CommandContext(ctx, adb, "shell", "am", "start",
-		"-n", launchComponent(dir, pkg),
+		"-n", component,
 		"--ei", "SNGL_AGENT_PORT", fmt.Sprintf("%d", devicePort))
 	start.Stderr = os.Stderr
 	if err := start.Run(); err != nil {

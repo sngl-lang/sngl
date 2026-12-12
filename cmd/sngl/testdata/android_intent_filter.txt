@@ -16,6 +16,13 @@ cmp d/AndroidManifest.xml want_direct.xml
 sngl generate --target phone --opt=main=true --opt=gradle=true --out=q quiet.sngl
 cmp q/app/src/main/AndroidManifest.xml want_quiet.xml
 
+# `sngl run` says so before it builds or asks for a device, rather than
+# starting MainActivity. A run that fails is never recorded, so a replay has
+# nothing to answer with: TestLaunchComponentDeclinesNoLauncher is the
+# unconditional pin, and this is the end to end one where the toolchain runs.
+[toolchain] ! sngl run --target phone quiet.sngl
+[toolchain] stderr 'the app has no launcher'
+
 -- app.sngl --
 import android "sngl:platform/android"
 import kt "sngl:language/kotlin"
