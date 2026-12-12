@@ -12,6 +12,11 @@ stderr 'when.sngl:5:30: clock.Now returns datetime, which android.s go: bridge c
 ! sngl generate --platform android --language kotlin -o out version.sngl
 stderr 'version.sngl: clock.Version is a Go variable, which android cannot reach: wrap it in a function'
 
+# A Go struct is an immutable record on android, so a write to one rebuilds
+# it and reassigns what holds it; a parameter cannot be reassigned.
+! sngl generate --platform android --language kotlin -o out params.sngl
+stderr 'params.sngl:5:\d+: writes a field of the go: record s, which is a parameter; a record is immutable, so copy it to a local, write that and hand it back'
+
 -- go.mod --
 module example.com/clock
 
@@ -22,6 +27,8 @@ package clock
 import "time"
 
 var Version = "1"
+
+type Stamp struct{ Label string }
 
 func Now() time.Time { return time.Now() }
 -- when.sngl --
@@ -37,4 +44,17 @@ import ui "sngl:ui"
 
 ui.app {
     ui.text(value=clock.Version)
+}
+-- params.sngl --
+import "go:example.com/clock/clock"
+import ui "sngl:ui"
+
+func relabel(s clock.Stamp) {
+    s.label = "x"
+}
+
+ui.app {
+    ui.button(text="x", @click {
+        relabel(clock.Stamp{})
+    })
 }

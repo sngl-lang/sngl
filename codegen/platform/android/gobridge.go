@@ -253,6 +253,17 @@ func emitGoBridgeFile(sink codegen.Sink, cfg *Config, mainScreen string, layout 
 	return writeAndroidFile(sink, name, cfg.bridge.kotlin(cfg.Package))
 }
 
+// immutableImport is the import of Compose's @Immutable, which each record
+// is declared with, or "" where the bridge declares none.
+func (b *goBridge) immutableImport() string {
+	for _, bp := range b.pkgs {
+		if bp.name != "" && len(bp.structs) > 0 {
+			return "import androidx.compose.runtime.Immutable\n"
+		}
+	}
+	return ""
+}
+
 // kotlin is SnglGo.kt: an object per imported package.
 func (b *goBridge) kotlin(appPkg string) []byte {
 	var w strings.Builder
@@ -260,7 +271,7 @@ func (b *goBridge) kotlin(appPkg string) []byte {
 
 package %s
 
-import kotlinx.serialization.Serializable
+%simport kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -268,7 +279,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 
-`, bridgePackage(appPkg))
+`, bridgePackage(appPkg), b.immutableImport())
 	w.WriteString(`private val snglGoJson = Json { ignoreUnknownKeys = true; coerceInputValues = true; encodeDefaults = true }
 
 private fun snglGoArgs(vararg args: JsonElement): String = JsonArray(args.toList()).toString()
@@ -281,6 +292,10 @@ private fun snglGoArgs(vararg args: JsonElement): String = JsonArray(args.toList
 		fmt.Fprintf(&w, "object %s {\n", bp.name)
 		for _, sd := range bp.structs {
 			_, simple, _ := strings.Cut(sd.Foreign.Name, ".")
+			// A record is a value: Compose may skip a composable taking one
+			// and recompose when a write replaces it, which every write does
+			// (kotlin's isBridgeRecordPath), since its fields are vals.
+			w.WriteString("    @Immutable\n")
 			if carried(b.pkg, sd.SymType(), map[*ir.StructDef]bool{}) == "" {
 				w.WriteString("    @Serializable\n")
 			}
@@ -295,7 +310,7 @@ private fun snglGoArgs(vararg args: JsonElement): String = JsonArray(args.toList
 				if i == len(fields)-1 {
 					comma = ""
 				}
-				fmt.Fprintf(&w, "        @SerialName(%q) var %s: %s = %s%s\n",
+				fmt.Fprintf(&w, "        @SerialName(%q) val %s: %s = %s%s\n",
 					f.Foreign.Name, kotlin.SafeIdent(f.Name), kotlin.IRTypeToKt(b.pkg, f.Type), bridgeZero(b.pkg, f.Type), comma)
 			}
 			w.WriteString("    )\n\n")
@@ -324,6 +339,60 @@ private fun snglGoArgs(vararg args: JsonElement): String = JsonArray(args.toList
 	// Each member ends in a blank line; the last one's is the object's to
 	// close.
 	return []byte(strings.ReplaceAll(w.String(), "\n\n}\n", "\n}\n"))
+}
+
+// declineParamWrites refuses a write to a field of a record a parameter
+// holds. A record's fields are vals, so a write rebuilds it and reassigns
+// what holds it (kotlin's isBridgeRecordPath), and a parameter is a val too.
+func (b *goBridge) declineParamWrites() error {
+	var err error
+	_ = ir.Walk(b.pkg, func(n ir.Node) error {
+		var sel *ir.Select
+		var at ast.Pos
+		switch n := n.(type) {
+		case *ir.Assign:
+			sel, _ = n.Target.(*ir.Select)
+			if idx, ok := n.Target.(*ir.Index); ok {
+				sel, _ = idx.Operand.(*ir.Select)
+			}
+			if n.AST != nil {
+				at = n.AST.Pos
+			}
+		case *ir.Call:
+			fn := n.Func.In(b.pkg)
+			if fn == nil || fn.Intrinsic == "" || len(n.Args) == 0 {
+				return nil
+			}
+			if def, ok := ir.IntrinsicByName(fn.Intrinsic); !ok || !def.MutatesReceiver {
+				return nil
+			}
+			sel, _ = n.Args[0].Value.(*ir.Select)
+			if n.AST != nil {
+				at = n.AST.Pos
+			}
+		}
+		if sel == nil {
+			return nil
+		}
+		root := kotlin.BridgeRecordRoot(b.pkg, sel)
+		if idx, ok := root.(*ir.Index); ok {
+			root = idx.Operand
+		}
+		id, ok := root.(*ir.Ident)
+		if !ok {
+			return nil
+		}
+		if _, param := id.Sym.In(b.pkg).(*ir.Param); !param {
+			return nil
+		}
+		where := "a write"
+		if at.IsValid() {
+			where = at.String()
+		}
+		err = ir.Decline("android", "%s: writes a field of the go: record %s, which is a parameter; a record is immutable, so copy it to a local, write that and hand it back", where, id.Name)
+		return err
+	})
+	return err
 }
 
 func lowerFirst(s string) string {

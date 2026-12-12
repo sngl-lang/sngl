@@ -105,6 +105,28 @@ trailing `error` back as the error, which gomobile throws in Kotlin, where a
 slice or pointer; Kotlin decodes with `coerceInputValues` and an `?: zero` at
 the call, as SNGL has no nil.
 
+**A Go struct is a record: `@Immutable`, its fields `val`s, and a write to
+one rebuilds it.** Compose may skip a composable whose arguments are stable
+and did not change, and a data class of `var`s is neither, so each record is
+declared `@Immutable` (`androidx.compose.runtime.Immutable`, above
+`@Serializable`). That promise holds only if nothing writes a field in place,
+so nothing can: a write whose field path passes through a record
+(`isBridgeRecordPath` in the Kotlin backend, the record found by
+`codegen.IsGoImportedStruct`, the property `collectGoBridge` gathers it by)
+goes through `rebuildStructPath`, as a write to a state-held struct of the
+program's own does -- `state.top = state.top.copy(todo = state.top.todo.copy(done = true))`, an element of a list set to its copy, a
+list in a field rebuilt with `.toMutableList().also { … }`, a local reassigned
+(`testdata/android_go_bridge_writes.txtar`). Before, a checkbox bound to a
+record's field in a state list wrote it in place and only the effect's dirty
+flag made the view recompose, and a push to a list in a record's field did
+not compile (`List` has no `add`). The root of the path is a state var, an
+element of a state or local list, or a local; a parameter is a `val` the
+rebuilt record cannot be handed back through, so a write through one is
+declined (`declineParamWrites`,
+`cmd/sngl/testdata/android_go_import_refused.txt`). The program's own structs
+are not annotated, and a scalar field of a local's own struct is still written
+in place.
+
 **What the bridge cannot carry is refused at the call**: a datetime or a
 duration, which kotlinx.serialization and encoding/json do not agree on, and a
 Go variable, which is no function to bind

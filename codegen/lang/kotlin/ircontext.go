@@ -518,8 +518,9 @@ func (kc *KtIRContext) AssignText(n *ir.Assign, target, value string) string {
 	// A struct held by a `mutableStateOf` is a data class, and writing one of
 	// its fields in place changes nothing the snapshot sees, so the view never
 	// recomposed. The write rebuilds the path with copy() and reassigns the
-	// state, as the map write above does.
-	if sel, ok := n.Target.(*ir.Select); ok && kc.isStateStructField(sel) {
+	// state, as the map write above does. A go: bridge record's fields are
+	// vals, so a write through one rebuilds it wherever it is held.
+	if sel, ok := n.Target.(*ir.Select); ok && (kc.isStateStructField(sel) || kc.isBridgeRecordPath(sel)) {
 		if n.Op != ast.AssignSet {
 			value = compound(n.Target.ExprType(), target, n.Op, "("+value+")")
 		}
@@ -528,7 +529,7 @@ func (kc *KtIRContext) AssignText(n *ir.Assign, target, value string) string {
 	// An element of a list in such a field: the list is a read-only `List`, so
 	// it is rebuilt with the element written and the path copied back.
 	if idx, ok := n.Target.(*ir.Index); ok && !isMapExpr(idx.Operand) {
-		if sel, ok := idx.Operand.(*ir.Select); ok && kc.isListFieldPath(sel) {
+		if sel, ok := idx.Operand.(*ir.Select); ok && (kc.isListFieldPath(sel) || kc.isBridgeRecordPath(sel)) {
 			key := kc.WithLocal("it").EvalExpr(idx.Idx)
 			if n.Op != ast.AssignSet && narrowInt(n.Target.ExprType()) {
 				value = compound(n.Target.ExprType(), "it["+key+"]", n.Op, value)
@@ -571,7 +572,7 @@ func (kc *KtIRContext) fieldListMutation(call *ir.Call) string {
 		return ""
 	}
 	sel, ok := call.Args[0].Value.(*ir.Select)
-	if !ok || !kc.isListFieldPath(sel) {
+	if !ok || !kc.isListFieldPath(sel) && !kc.isBridgeRecordPath(sel) {
 		return ""
 	}
 	t := sel.ExprType()
@@ -638,6 +639,13 @@ func (kc *KtIRContext) isListFieldPath(sel *ir.Select) bool {
 		}
 		e = s.Operand
 	}
+	return kc.isLocalVar(e)
+}
+
+// isLocalVar reports whether e names a local var, which Kotlin declares a
+// `var` and a write may reassign. A parameter is a `val`, and a const is
+// neither.
+func (kc *KtIRContext) isLocalVar(e ir.Expr) bool {
 	id, ok := e.(*ir.Ident)
 	if !ok || kc.Ctx == nil {
 		return false
@@ -645,6 +653,64 @@ func (kc *KtIRContext) isListFieldPath(sel *ir.Select) bool {
 	_, kind := kc.Ctx.Resolve(id.Name)
 	v, ok := id.Sym.In(kc.Ctx.Pkg).(*ir.Var)
 	return ok && !v.IsConst && (kind == codegen.NameLocal || kind == codegen.NameUnknown)
+}
+
+// isBridgeRecordPath reports whether sel is a field path that passes
+// through a go: bridge record, down from a state var, an element of a
+// state list, or a local var: the record's fields are vals, so a write
+// rebuilds the path wherever the record is held.
+func (kc *KtIRContext) isBridgeRecordPath(sel *ir.Select) bool {
+	if kc.Ctx == nil {
+		return false
+	}
+	switch root := BridgeRecordRoot(kc.Ctx.Pkg, sel).(type) {
+	case *ir.Index:
+		// An element of a local list is a root as one of state's is: a
+		// list local is a MutableList, whose `set` replaces the element.
+		return !isMapExpr(root.Operand) && (kc.isStateList(root.Operand) || kc.isLocalVar(root.Operand))
+	case *ir.Ident:
+		if kc.isLocalVar(root) {
+			return true
+		}
+		_, kind := kc.Ctx.Resolve(root.Name)
+		return kind == codegen.NameStateVar
+	}
+	return false
+}
+
+// BridgeRecordRoot is what a field path through a go: bridge record starts
+// from -- the var, parameter or list element holding its outermost struct --
+// or nil when sel passes through no bridge record, or through a value that
+// is no data class: a string-backed struct, a host type, another scheme's.
+// The program's own structs on the path are data classes too, and rebuilt
+// with it.
+func BridgeRecordRoot(pkg *ir.Package, sel *ir.Select) ir.Expr {
+	var e ir.Expr = sel
+	bridged := false
+	for {
+		s, ok := e.(*ir.Select)
+		if !ok {
+			break
+		}
+		t := s.Operand.ExprType()
+		if t == nil || t.Kind != ir.TypeStruct || ir.StringReprStruct(t) {
+			return nil
+		}
+		sd, ok := t.Decl.In(pkg).(*ir.StructDef)
+		switch {
+		case !ok:
+			return nil
+		case codegen.IsGoImportedStruct(pkg, sd):
+			bridged = true
+		case sd.Foreign.Name != "":
+			return nil
+		}
+		e = s.Operand
+	}
+	if !bridged {
+		return nil
+	}
+	return e
 }
 
 // ownMap reports whether e names a map local the compiler synthesized and

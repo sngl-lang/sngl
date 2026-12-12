@@ -216,7 +216,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             for ((__forIdx0, _) in state.todos.withIndex()) {
                 Row(modifier = Modifier.safeDrawingPadding(), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = state.todos[__forIdx0].done, onCheckedChange = { on ->
-                        state.todos[__forIdx0].done = on
+                        state.todos[__forIdx0] = state.todos[__forIdx0].copy(done = on)
                         state.__effect0_dirty = true
                         state.__effects0_settle()
                     })
@@ -237,6 +237,7 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
 
 package test.sngl.app.gobridge
 
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.decodeFromString
@@ -250,17 +251,19 @@ private val snglGoJson = Json { ignoreUnknownKeys = true; coerceInputValues = tr
 private fun snglGoArgs(vararg args: JsonElement): String = JsonArray(args.toList()).toString()
 
 object gostore {
+    @Immutable
     @Serializable
     data class Todo(
-        @SerialName("Text") var text: String = "",
-        @SerialName("Done") var done: Boolean = false,
-        @SerialName("Tags") var tags: List<String> = listOf(),
-        @SerialName("Owner") var owner: gostore.User = gostore.User()
+        @SerialName("Text") val text: String = "",
+        @SerialName("Done") val done: Boolean = false,
+        @SerialName("Tags") val tags: List<String> = listOf(),
+        @SerialName("Owner") val owner: gostore.User = gostore.User()
     )
 
+    @Immutable
     @Serializable
     data class User(
-        @SerialName("Name") var name: String = ""
+        @SerialName("Name") val name: String = ""
     )
 
     fun Greet(name: String, times: Int): String =
@@ -554,4 +557,4 @@ go 1.23
 
 require duckfam.us/sngl v0.0.0-00010101000000-000000000000
 -- run/kotlin/android --
-pass sha256:e5e46430fe2ea9a2ea8593f1ef0cf043
+pass sha256:e85fa5e81cfe3c02099d68d423a23d7d

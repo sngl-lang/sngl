@@ -589,6 +589,11 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	if err != nil {
 		ctx.Fail(err)
 	}
+	if cfg.bridge != nil {
+		if err := cfg.bridge.declineParamWrites(); err != nil {
+			ctx.Fail(err)
+		}
+	}
 	// The package body is the view, one per activity, and the Screen in each
 	// is its window: a harness that isolated a component has none, and draws
 	// that component's body in its place. Each activity's own body around its
