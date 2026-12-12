@@ -726,6 +726,13 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	for _, fn := range stateFuncs {
 		stateMembers[fn] = true
 	}
+	// What the state's members read of a stack the state keeps, ahead of
+	// MainScreen and the class writing it.
+	inState := slices.Clone(stateFuncs)
+	for _, comp := range info.computeds {
+		inState = append(inState, comp.fn)
+	}
+	markEntriesInState(ctx.Pkg, allStacks, inState)
 	// The activity reaches the process's state and nothing else, so a func
 	// a host method runs that is a composable's own -- its component is
 	// under an `if` or a `for` -- would be written and never called.
