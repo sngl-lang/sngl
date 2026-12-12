@@ -656,7 +656,10 @@ declaration itself. Two things about the name that are easy to get wrong:
   A build for a target that emits no Kotlin drops the override: the splice
   leaves the func out, since it is only a method of a Kotlin host class and
   its parameter types often have no spelling there
-  (`TestKtOverrideDroppedOffKotlin`).
+  (`TestKtOverrideDroppedOffKotlin`). Language "none" (`run`, `test`) drops them
+  too, which holds because the checker refuses any call of an override func
+  (`error_kt_override.sngl`): the platform calls it, and shared code goes in a
+  plain func both call.
 - **An override says when super runs, and may return.**
   `#[kt.override("m", super=before|after|never)]` sets
   `Func.KtOverrideSuper` (empty for `before`, so a default override's IR and

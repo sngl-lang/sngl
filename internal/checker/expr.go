@@ -1518,6 +1518,7 @@ func (c *checker) inferCall(x *ast.CallExpr) (out ir.Expr) {
 		}
 	}
 
+	c.refuseKtOverrideCall(resolvedFunc, x.Pos)
 	retType := callRetType(sig)
 	call := &ir.Call{AST: x, Type: retType, Func: ir.RefTo(resolvedFunc), Args: args}
 	if resolvedFunc == nil {
@@ -2030,6 +2031,7 @@ func (c *checker) inferMethodCallOn(sel *ast.SelectExpr, call *ast.CallExpr, rec
 			args = append([]ir.CallArg{{Value: receiverExpr}}, rest...)
 			receiverArg = true
 		}
+		c.refuseKtOverrideCall(fn, call.Pos)
 		retType := callRetType(sig)
 		return &ir.Call{AST: call, Type: retType, Func: ir.RefTo(fn), Args: args, ReceiverArg: receiverArg}
 	}
