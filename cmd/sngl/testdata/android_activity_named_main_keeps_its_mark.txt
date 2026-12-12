@@ -1,0 +1,26 @@
+# An activity component whose class is MainActivity -- the name the
+# device agent's own launcher takes -- writes what its mark says of it:
+# only the launcher Go writes takes the app's options in place of a mark.
+
+sngl generate --target phone --out=gen app.sngl
+grep 'android:name=".MainActivity"' gen/AndroidManifest.xml
+grep 'android:supportsPictureInPicture="true"' gen/AndroidManifest.xml
+grep 'android:configChanges="orientation\|screenSize"' gen/AndroidManifest.xml
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity, configChanges="orientation|screenSize", supportsPictureInPicture=true)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self("MainActivity")]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+android.app #phone(package="us.x.main", gradle=false) {
+    main { ui.window(title="x") { ui.text(value="x") } }
+}

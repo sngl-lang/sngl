@@ -1119,17 +1119,16 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		}
 		activities = append(activities, a)
 	}
+	// The agent's launcher, which Go writes, says what the app says of it.
+	// An activity component whose class is named like it says what its mark
+	// does (manifestActivity), so this is the one Go writes, not a name.
 	if len(activities) == 0 && cfg.Main && cfg.deviceAgent {
 		writeAgentLauncherKt(&body, kc, cfg.Package)
-		activities = append(activities, goLauncher(agentLauncher))
-	}
-	// The agent's launcher, which Go writes, says what the app says of it.
-	for i := range activities {
-		if activities[i].Name == agentLauncher {
-			activities[i].SupportsPictureInPicture = cfg.SupportsPictureInPicture
-			activities[i].ConfigChanges = cfg.ConfigChanges
-			activities[i].LaunchMode = cfg.LaunchMode
-		}
+		a := goLauncher(agentLauncher)
+		a.SupportsPictureInPicture = cfg.SupportsPictureInPicture
+		a.ConfigChanges = cfg.ConfigChanges
+		a.LaunchMode = cfg.LaunchMode
+		activities = append(activities, a)
 	}
 
 	if ambientHost {
