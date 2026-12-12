@@ -10,7 +10,7 @@ import "fmt"
 // listed there is not used.
 
 // NativeRelease is the android-tools release sngl downloads from.
-const NativeRelease = "v2"
+const NativeRelease = "v3"
 
 // nativeBase is where NativeRelease's assets are downloaded from; a test
 // points it at a local server.
@@ -18,22 +18,22 @@ var nativeBase = "https://github.com/sngl-lang/android-tools/releases/download/"
 
 // nativeSums is NativeRelease's SHA256SUMS.
 var nativeSums = map[string]string{
-	"d8-8.7.18-darwin-amd64-v1.tar.gz":     "8891342644f620eb3eace5334259e2412ad1f20f3f836c57db407ce0a788aa49",
-	"d8-8.7.18-darwin-amd64.tar.gz":        "3dab885d5d7c4259a41ee4a542db96d4529514c18a993ab9ae5ec93ac6c69086",
-	"d8-8.7.18-darwin-arm64.tar.gz":        "f6cb8a70f36a58c2089dd22256c09cab0e95b6d518b54e5cd248f3fe6e13c48c",
-	"d8-8.7.18-linux-amd64-v1.tar.gz":      "e56ed378d06bd410e7473b916bc4e667b809fa488136c08fddbe00072aeeb892",
-	"d8-8.7.18-linux-amd64.tar.gz":         "e4f01afba53c41a55819cc3ab6c0bcf0b10a625f60eca6d7f2b43db8cc62f076",
-	"d8-8.7.18-linux-arm64.tar.gz":         "f04144006bf71ae4cc22297d18b5da9a54b8eaa3ea1286e46a32718b18887e54",
-	"d8-8.7.18-windows-amd64-v1.zip":       "2cc64e063e01384c3f11379de4d417ec39d69621b428ef1e5b42046183837c74",
-	"d8-8.7.18-windows-amd64.zip":          "7d98ffada04d3f475b5d997e444ae9784b2d25f927c238ed4dc6b23d87b5c97b",
-	"kotlinc-2.1.0-darwin-amd64-v1.tar.gz": "e3f501676df0184d54dfab75d38ad9ba2272189fe58909d9652cddc80f869226",
-	"kotlinc-2.1.0-darwin-amd64.tar.gz":    "0bdf77c46735001a38876a40da76f8434697dcec700939daab4c68350ea0101d",
-	"kotlinc-2.1.0-darwin-arm64.tar.gz":    "0adbb78f9a8804abee59a59fecf9ecb8f83378034b48caaf1746bd719635403c",
-	"kotlinc-2.1.0-linux-amd64-v1.tar.gz":  "82fd3973a5f9f3d8af17d5c8dd8279d531a5c98d55e76089bcd75f935425443c",
-	"kotlinc-2.1.0-linux-amd64.tar.gz":     "a74898c754de2b32109c8559d04159a7832e78a54a0a56dbc649460975b16b16",
-	"kotlinc-2.1.0-linux-arm64.tar.gz":     "674d0782c032a3fe6dda5ab259814b32d25ab02ebb5deb5fc431014b57097fcb",
-	"kotlinc-2.1.0-windows-amd64-v1.zip":   "ef02fa15a8d4538af2ef863a41bf9e25974791ab0227eb8edb676313bcc51d54",
-	"kotlinc-2.1.0-windows-amd64.zip":      "f3eb14b9c0055b98bfc2a59f679d8d7e7d70429eb4cdfed8d1530bfd1a83969c",
+	"d8-8.7.18-darwin-amd64-v1.tar.gz":     "041bb3f5f62b0bf7bab32d77f8d208dd0f92b34fa27e2362ee8cd293afc34340",
+	"d8-8.7.18-darwin-amd64.tar.gz":        "1fee8e8797751af1b6909174dd5a2bf2cb6ab5d877e7ea4352d973587d6da3b3",
+	"d8-8.7.18-darwin-arm64.tar.gz":        "61b7495e51898a701f7473b6a417ca7f097e24524ff7c8f04c930f3f0ffc6da7",
+	"d8-8.7.18-linux-amd64-v1.tar.gz":      "3edb0c941b749620f6a68160e3cdef291486574b6cce6ec8142fa93d1a5c8e48",
+	"d8-8.7.18-linux-amd64.tar.gz":         "fc034eeace67b689e3400e2506971717b63fbe5cd52e1bbad6cf10198c4ad1a2",
+	"d8-8.7.18-linux-arm64.tar.gz":         "155091d9f9103268bd5842483b0b96caf1c621fa67d3adf05f3f32d4d5a4351d",
+	"d8-8.7.18-windows-amd64-v1.zip":       "2767cf6986f25fbe2a0afead155fb1c2f959b52691250702462caf3b8e563f59",
+	"d8-8.7.18-windows-amd64.zip":          "5d8ea9f8b1a5f3d553ef157adaa6094088f83caf7239cccb43a370b4a9285e73",
+	"kotlinc-2.1.0-darwin-amd64-v1.tar.gz": "b79512b0e256302e2a31f70c174465ec942e4f0cb5b22fb62ff49b705aa4a4f9",
+	"kotlinc-2.1.0-darwin-amd64.tar.gz":    "f8e07c1a23e9ae2b7b3c3f420be3e7b2244e8fbd86b6f9bab0be0ea07a08deeb",
+	"kotlinc-2.1.0-darwin-arm64.tar.gz":    "7f52a9eb707678c37e5de67759428bc8ccdec94755e35051bfca955e81de846c",
+	"kotlinc-2.1.0-linux-amd64-v1.tar.gz":  "7960e799a4cd81c56e6838ab8b4d341eb66b6ccae88c33bab7f0180819f92cde",
+	"kotlinc-2.1.0-linux-amd64.tar.gz":     "05bdfa9aeb74795c5a7e555a79d062178061cd5fec0d5a248e910c419e0fcb00",
+	"kotlinc-2.1.0-linux-arm64.tar.gz":     "e799f9b24384e794546fd80eee599a66d82eafbc3deeb9c78f5d8bc162322f63",
+	"kotlinc-2.1.0-windows-amd64-v1.zip":   "efd1e2c6c033b9cce5e28637557180739f59e7b96782c60ac4f3097a1986057e",
+	"kotlinc-2.1.0-windows-amd64.zip":      "7ac440631541b8c950224ffa99ced979ee9a402d260d4b1c47ccafae83838859",
 }
 
 // NativeArch is the arch a host's release asset is named for. native-image
