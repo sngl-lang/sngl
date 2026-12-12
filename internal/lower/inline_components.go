@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"strconv"
+	"strings"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
@@ -1175,7 +1176,10 @@ func (st *inlineCompState) inlineStmtsCtx(stmts []ir.Stmt, rc reactiveCtx) ([]ir
 func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, bool, error) {
 	// A root of an activity's spliced body is walked inside that activity: on
 	// the round after the splice its node is gone, and only the roots say.
-	if a := ir.ActivityOf(s); a != "" && a != st.activity {
+	// Only a root's own entry says so: ir.ActivityOf reads a provider as its
+	// first root's, which would hand content beside an activity's roots that
+	// activity.
+	if a := ownActivity(s); a != "" && a != st.activity {
 		was := st.activity
 		st.activity = a
 		defer func() { st.activity = was }()
@@ -2248,8 +2252,22 @@ func clearDemotedReceivers(pkg *ir.Package, demoted map[*ir.Func]bool) {
 	})
 }
 
-// expandPerCopy splices a component with state of its own where it is written,
-// and under a `for` gives each of its vars a cell per copy (perCopyCells).
+// ownActivity is the class of the activity s is a root of by its own
+// Instances entry (ir.ActivityRoot), "" where it carries none.
+func ownActivity(s ir.Stmt) string {
+	ins := ir.InstancesOf(s)
+	if ins == nil {
+		return ""
+	}
+	prefix := ir.ActivityRoot("")
+	for _, id := range *ins {
+		if class, ok := strings.CutPrefix(id, prefix); ok {
+			return class
+		}
+	}
+	return ""
+}
+
 // putInstances puts instances ahead of what each root of a spliced body
 // records (ir.InstancesOf). A provider records none, so its children are the
 // roots in its place: android's activity is `host(self) { theme { … } }`.
@@ -2265,6 +2283,8 @@ func putInstances(body []ir.Stmt, instances []string) {
 	}
 }
 
+// expandPerCopy splices a component with state of its own where it is written,
+// and under a `for` gives each of its vars a cell per copy (perCopyCells).
 func (st *inlineCompState) expandPerCopy(n *ir.NodeInst, rc reactiveCtx) ([]ir.Stmt, bool, error) {
 	varStart, funcStart := len(*st.hoist.vars), len(*st.hoist.funcs)
 	body, err := st.expandCall(n)

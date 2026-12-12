@@ -119,10 +119,82 @@ func TestActivityRootsAreRecorded(t *testing.T) {
 	}
 }
 
+// overrideFuncs is every func of pkg with a KtOverride: the package's and
+// each component's.
+func overrideFuncs(pkg *ir.Package) []*ir.Func {
+	var out []*ir.Func
+	add := func(fs []*ir.Func) {
+		for _, f := range fs {
+			if f != nil && f.KtOverride != "" {
+				out = append(out, f)
+			}
+		}
+	}
+	add(pkg.Funcs)
+	for _, c := range pkg.Components {
+		if c != nil {
+			add(c.Funcs)
+		}
+	}
+	return out
+}
+
+// TestContentBesideAnActivityJoinsNone: a provider the program writes holds
+// an activity's roots and content of no activity; the content is spliced on
+// the round after the activity's, and its override is under none.
+func TestContentBesideAnActivityJoinsNone(t *testing.T) {
+	pkg := lowerSrc(t, `import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component var tone string = "plain"
+
+component hears ui.node {
+    var left = 0
+
+    #[kt.override("onUserLeaveHint")]
+    func leaving() {
+        left += 1
+    }
+
+    ui.text(value="left {left} {tone}")
+}
+
+component page ui.node {
+    hears()
+}
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+android.app #phone(package="us.x.two") {
+    tone("loud") {
+        main { ui.window(title="home") { ui.text(value="home") } }
+        ui.window(title="other") { page() }
+    }
+}
+`)
+	var leaving []string
+	for _, f := range overrideFuncs(pkg) {
+		if f.KtOverride == "onUserLeaveHint" {
+			leaving = append(leaving, f.KtOverrideClass)
+		}
+	}
+	if !slices.Equal(leaving, []string{""}) {
+		t.Errorf("onUserLeaveHint classes: %q, want [\"\"]", leaving)
+	}
+}
+
 func TestOverridesJoinTheirActivity(t *testing.T) {
 	pkg := lowerSrc(t, twoActivities)
 	var leaving, resumed []string
-	for _, f := range pkg.Funcs {
+	for _, f := range overrideFuncs(pkg) {
 		switch f.KtOverride {
 		case "":
 			continue

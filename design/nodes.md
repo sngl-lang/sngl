@@ -792,8 +792,10 @@ declaration itself. Two things about the name that are easy to get wrong:
   `Func.KtOverrideClass`, set where `expandCall` clones the func: a class
   component's own funcs get its class, another component's the activity the
   walk is inside (`inlineCompState.activity`, set while walking an activity
-  node's children and slots, and a root whose `ActivityOf` is not empty, as
-  the next round finds the spliced body), and `""` is under none. At codegen
+  node's children and slots, and a root carrying the entry itself, as the
+  next round finds the spliced body: `ownActivity`, not `ActivityOf`, whose
+  reading of a provider as its first root's would hand content beside an
+  activity's roots that activity), and `""` is under none. At codegen
   every func is an `__instN` and the component it came from is gone, so the
   splice is the last place that knows. The known limit: content inlined
   before it is placed under an activity -- handed through another
@@ -803,7 +805,8 @@ declaration itself. Two things about the name that are easy to get wrong:
   takes it either way. A reserved entry also keeps `decidedBranch` from
   folding an `if true` at an activity's root, as any instance's does
   (`TestActivityRootsAreRecorded`, `TestOverridesJoinTheirActivity`,
-  `TestOneActivityRecordsItsRoots`, `codegen/platform/android/activities_test.go`).
+  `TestOneActivityRecordsItsRoots`, `TestContentBesideAnActivityJoinsNone`,
+  `codegen/platform/android/activities_test.go`).
 - **An activity or a service component declares its intent filters with
   marks, the launcher among them.**
   `#[android.intentFilter(actions=[…], categories=[…], schemes=[…], hosts=[…], paths=[…], pathPrefixes=[…], mimeTypes=[…])]` is one `<intent-filter>`: an
