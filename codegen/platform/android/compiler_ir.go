@@ -746,6 +746,12 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	if err != nil {
 		ctx.Fail(err)
 	}
+	if err == nil {
+		err = checkIntents(ctx.Pkg, classes, cfg)
+		if err != nil {
+			ctx.Fail(err)
+		}
+	}
 
 	var testRewrites map[string]string
 	{

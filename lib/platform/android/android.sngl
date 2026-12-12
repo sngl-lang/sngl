@@ -284,6 +284,21 @@ struct Bundle {}
 #[kt.native("android.content.Intent")]
 struct Intent {}
 
+// The intent that starts the activity component `activity` names, written as
+// the component: `android.intent(player)`. It is the class `Intent` is made
+// with, so the component must be an activity (#[android.component(activity)])
+// the app renders in `android.app`.
+#[intrinsic("android:intent")]
+func intent[C any](activity C) Intent
+
+// Starts another activity of the app, from the one `a` is: `a.startActivity`.
+#[kt.native("startActivity", "", method)]
+func start(a ComponentActivity, i Intent)
+
+// Closes the activity `a`: `a.finish()`.
+#[kt.native("finish", "", method)]
+func finish(a ComponentActivity)
+
 // What a bound service hands the client binding it, from its `onBind`; a
 // service that is not bound to returns null.
 #[kt.native("android.os.IBinder")]

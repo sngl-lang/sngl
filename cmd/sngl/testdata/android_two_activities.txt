@@ -51,6 +51,16 @@ stderr 'activity player and playerScreen both make the composable PlayerScreen; 
 ! sngl check beside.sngl
 stderr 'is beside an activity of the program.s'
 
+# An activity starts another with `android.intent(p)`, p the `#id` of the node
+# that renders it (a component name is no value). One the app does not render
+# is declined, and so is a component that is no activity.
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=ghost ghost.sngl
+stderr 'the activity unshown is not rendered in this app'
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=notone notone.sngl
+stderr 'page is no activity component'
+
 -- two.sngl --
 import android "sngl:platform/android"
 import kt "sngl:language/kotlin"
@@ -303,6 +313,70 @@ component main(surfaces ...component ui.surface) ui.surface {
 android.app #phone(package="us.x.two") {
     main { ui.window(title="x") { ui.text(value="x") } }
     ui.window(title="y") { ui.text(value="y") }
+}
+-- ghost.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity)]
+component unshown(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    surfaces
+}
+
+var shown = false
+
+component page ui.node {
+    ui.text(value="page")
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { page() } }
+    if shown {
+        unshown #u {
+            ui.window(title="x") {
+                ui.button(text="go", @click { android.start(android.host, android.intent(u)) })
+            }
+        }
+    }
+}
+-- notone.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+component page ui.node {
+    ui.text(value="page")
+}
+
+android.app #phone(package="us.x.two") {
+    main {
+        ui.window(title="home") {
+            page #p()
+            ui.button(text="go", @click { android.start(android.host, android.intent(p)) })
+        }
+    }
 }
 -- want.xml --
 <?xml version="1.0" encoding="utf-8"?>
