@@ -685,7 +685,12 @@ outside the window: those nodes are the activity's own (`activityContent`),
 and what they hold is its composable's, in their place. So the composable is
 the window and what is written beside it, as before -- a root effect in
 `android.app`'s slot is still above the window -- and only the class composes
-the activity's body, around a call of the composable (`activityBodyKt`). The
+the activity's body, around a call of the composable (`activityBodyKt`). That
+body is written in the class's onCreate, so a read of state there is
+`state.<name>`, as in a composable, and of the class's own self var
+`this@<Class>`, the instance the content is shown in (`classBodyKC`); it was
+written with no rewrite, naming the state's members as if in scope
+(`testdata/android_activity_body_reads_self.txtar`). The
 launcher's (the first activity where none is one) is `MainScreen`; another is
 `<Class>Screen`. Two launchers are declined, a launcher starting one
 activity, and so is an activity whose composable has another's name -- the

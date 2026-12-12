@@ -743,19 +743,8 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		}
 		overrides = append(overrides, fn)
 	}
-	// A class component is one instance for the process, which the host
-	// makes, so one composed on its own -- under an `if` or a `for` -- is one
-	// per showing that no host makes.
-	for _, cc := range ctx.NonRootComponents() {
-		if hc := cc.Component.HostClass; hc != nil {
-			ctx.Fail(ir.Decline("android", "component %s is the host class %s, one instance for the process, and it is rendered conditionally or repeated; render it unconditionally and decide inside it", hc.Component, hc.Name))
-		}
-	}
-	classes, err := hostClasses(info.selves, info.application, info.secondApplication, overrides, stateMembers, cfg, kc, ctx, views)
-	if err != nil {
-		ctx.Fail(err)
-	}
-
+	// Ahead of the classes: an activity's body is written with them
+	// (activityBodyKt), in its onCreate, where the process's state is.
 	var testRewrites map[string]string
 	{
 		// Route every reactive var through the hoisted state object
@@ -784,6 +773,19 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			kc.StateVars[ov.Sym] = true
 		}
 		testRewrites = maps.Clone(rewrites)
+	}
+
+	// A class component is one instance for the process, which the host
+	// makes, so one composed on its own -- under an `if` or a `for` -- is one
+	// per showing that no host makes.
+	for _, cc := range ctx.NonRootComponents() {
+		if hc := cc.Component.HostClass; hc != nil {
+			ctx.Fail(ir.Decline("android", "component %s is the host class %s, one instance for the process, and it is rendered conditionally or repeated; render it unconditionally and decide inside it", hc.Component, hc.Name))
+		}
+	}
+	classes, err := hostClasses(info.selves, info.application, info.secondApplication, overrides, stateMembers, cfg, kc, ctx, views)
+	if err != nil {
+		ctx.Fail(err)
 	}
 
 	// What is composed reads the activity as the one it is shown in, and

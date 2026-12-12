@@ -366,7 +366,7 @@ func hostClasses(selves []*ir.Var, application, secondApplication *ir.Var, overr
 			if cfg.Main {
 				for _, view := range views {
 					if view.Class == nil || view.Class == v.SelfOf {
-						hc.Body = activityBodyKt(kc, ctx, view.Around, 3, view.Screen)
+						hc.Body = activityBodyKt(classBodyKC(kc, hc), ctx, view.Around, 3, view.Screen)
 						break
 					}
 				}
@@ -378,6 +378,19 @@ func hostClasses(selves []*ir.Var, application, secondApplication *ir.Var, overr
 		out = append(out, hc)
 	}
 	return out, nil
+}
+
+// classBodyKC is kc for an activity's body, which its class's onCreate sets
+// as the content: the process's state is `state` there, as in MainScreen, and
+// the class's own self var is the instance setting it, `this@<Class>` -- the
+// activity the content is shown in, as composedKC reads it in a view.
+func classBodyKC(kc *kotlin.KtIRContext, hc hostClass) *kotlin.KtIRContext {
+	rewrites := maps.Clone(kc.IdentRewrites)
+	if rewrites == nil {
+		rewrites = map[string]string{}
+	}
+	rewrites[hc.Self.Name] = "this@" + hc.className()
+	return kc.Rewriting(rewrites, kc.HostValues)
 }
 
 // appApplication is the app's application among the self vars of the
