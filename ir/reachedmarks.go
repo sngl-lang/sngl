@@ -214,15 +214,18 @@ func NoteReachedMarks(pkg *Package) {
 // manifestReach reads the manifest declarations of a walk.
 type manifestReach struct {
 	pkg *Package
-	// nested are the nodes written in a declaration, a declaration's or a
-	// wrapper's: each is its parent's, and not an entry of its own when the
-	// walk comes to it. Made at the first, as most programs write none.
+	// nested are the nodes written in a declaration: each is its parent's,
+	// and not an entry of its own when the walk comes to it. A node of a
+	// wrapper's body is not among them: the body is every instance's, and
+	// one rendered outside any declaration is walked there. Made at the
+	// first, as most programs write none.
 	nested map[*NodeInst]bool
 }
 
-// held appends to e the declarations of the nodes in stmts, a declaration's
-// children or a wrapper's body, read under in.
-func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScope) {
+// held appends to e the declarations of the nodes in stmts, read under in:
+// a declaration's own children where own, which are nested, or a wrapper's
+// body, which is not.
+func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScope, own bool) {
 	pkg := mr.pkg
 	for _, s := range stmts {
 		child, ok := s.(*NodeInst)
@@ -233,7 +236,7 @@ func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScop
 		switch {
 		case cc != nil && cc.ManifestTag != "":
 			e.Children = append(e.Children, mr.element(child, cc, e, in))
-		case cc != nil && manifestWrapper(pkg, cc):
+		case cc != nil && !in.expanding(cc) && manifestWrapper(pkg, cc, nil):
 			// What the wrapper holds is e's, its props what child gives them.
 			bound := make(map[*Param]boundProp, len(cc.Props))
 			for _, p := range cc.Props {
@@ -241,9 +244,14 @@ func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScop
 					bound[p.Sym] = boundProp{value: child.PropValue(p), written: propWritten(child, p.Name)}
 				}
 			}
-			mr.held(e, cc.Stmts, &manifestScope{bound: bound, outer: in})
+			mr.held(e, cc.Stmts, &manifestScope{wrapper: cc, bound: bound, outer: in}, false)
 		default:
+			// A wrapper already being read, written in itself, is a cycle:
+			// no manifest holds it.
 			pkg.Reached.UnheldManifestChild = true
+			continue
+		}
+		if !own {
 			continue
 		}
 		if mr.nested == nil {
@@ -302,7 +310,7 @@ func (mr *manifestReach) element(x *NodeInst, c *Component, parent *ManifestElem
 			e.Attrs = append(e.Attrs, ManifestAttr{Name: p.Name, Value: value})
 		}
 	}
-	mr.held(&e, x.Children, in)
+	mr.held(&e, x.Children, in, true)
 	return e
 }
 
@@ -335,8 +343,28 @@ func propWritten(x *NodeInst, name string) bool {
 // written in to what the wrapper's node gives them, within the wrappers it
 // is itself written in (outer). nil is outside any wrapper.
 type manifestScope struct {
-	bound map[*Param]boundProp
-	outer *manifestScope
+	// wrapper is the component whose props are bound.
+	wrapper *Component
+	bound   map[*Param]boundProp
+	outer   *manifestScope
+}
+
+// expanding reports whether c is a wrapper being read, in or around in: a
+// wrapper written, through declarations, in itself.
+func (in *manifestScope) expanding(c *Component) bool {
+	for ; in != nil; in = in.outer {
+		if in.wrapper == c {
+			return true
+		}
+	}
+	return false
+}
+
+// wrapperPath is the wrappers manifestWrapper is asking about, innermost
+// first.
+type wrapperPath struct {
+	c  *Component
+	up *wrapperPath
 }
 
 // boundProp is what a wrapper's node gives one prop: the value, its default
@@ -376,18 +404,25 @@ func (in *manifestScope) written(pkg *Package, e Expr) bool {
 
 // manifestWrapper reports whether c stands in a manifest declaration as what
 // it holds: a component whose body is one node or more, each of a
-// declaration or of another such wrapper.
-func manifestWrapper(pkg *Package, c *Component) bool {
+// declaration or of another such wrapper. path is the wrappers asked about
+// around c: one that holds itself, through any others, is none.
+func manifestWrapper(pkg *Package, c *Component, path *wrapperPath) bool {
 	if len(c.Stmts) == 0 {
 		return false
 	}
+	for p := path; p != nil; p = p.up {
+		if p.c == c {
+			return false
+		}
+	}
+	here := wrapperPath{c: c, up: path}
 	for _, s := range c.Stmts {
 		x, ok := s.(*NodeInst)
 		if !ok {
 			return false
 		}
 		cc := x.Component.In(pkg)
-		if cc == nil || cc.ManifestTag == "" && (cc == c || !manifestWrapper(pkg, cc)) {
+		if cc == nil || cc.ManifestTag == "" && !manifestWrapper(pkg, cc, &here) {
 			return false
 		}
 	}

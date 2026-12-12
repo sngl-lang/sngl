@@ -1011,14 +1011,22 @@ declaration itself. Two things about the name that are easy to get wrong:
   readers (`constString`, `constBool`, `constIntOf`) follow a read of a bound
   prop to that value, through every wrapper between; a bool prop the
   wrapper's node did not write is unset, as one a declaration does not write
-  is. The wrapper's node is `nested`, and the walk does not go into its
-  component there (nor mark it seen), so the same wrapper rendered outside
-  any declaration is still walked where it is, its props unbound: binding per
-  instance is only possible where the walk descends from the node, which
-  inside a declaration it does (M11). A component of no body (`ui.text`) or an
-  empty one is no wrapper, so it is still `UnheldManifestChild`
+  is (no filter child nor `<meta-data>` has a bool column, so nothing reaches
+  that case yet). The wrapper's node is `nested`, and the walk does not go
+  into its component there (nor mark it seen), so the same wrapper rendered
+  outside any declaration is still walked where it is, its props unbound:
+  binding per instance is only possible where the walk descends from the
+  node, which inside a declaration it does (M11). The nodes of a wrapper's
+  body are never `nested`: the body is every instance's, and marking them
+  from one inside a declaration dropped the entries of one outside, or not,
+  by which was written first (`key_held_first.sngl`, `key_loose_first.sngl`,
+  `boot_held_first.sngl`, `boot_loose_first.sngl`). A component of no body
+  (`ui.text`) or an empty one is no wrapper, and nor is one that holds
+  itself, through other wrappers (`manifestWrapper`'s path) or through a
+  declaration (`manifestScope.expanding`): recursive components check, and
+  either cycle overflowed the stack; each is now `UnheldManifestChild`
   (`android_manifest_nodes.txt`'s `wrapped.sngl`, `unheld.sngl`,
-  `empty.sngl`, `shown.sngl`). The package is its own and not
+  `empty.sngl`, `shown.sngl`, `cycle.sngl`, `cycle_in_filter.sngl`). The package is its own and not
   `sngl:platform/android` because `service` and `permission` are macros
   there already and a package declares a name once; a package below a
   platform's own is that platform's. The note appends what it finds and the
@@ -1060,7 +1068,9 @@ declaration itself. Two things about the name that are easy to get wrong:
   string and never a list. Having no name, a filter's identity
   (`manifestIdentity`) is its content, the sorted identities of its
   children, and a `<data>`'s is each column it sets, so two filters of one
-  content are one entry and two that differ are two; `sortManifest` orders by
+  content are one entry and two that differ are two -- by shape: two filters
+  that say the same rules differently (one `<data>` of two attributes and two
+  of one each, or a child written twice) are two entries; `sortManifest` orders by
   tag, `name`, then identity, so a filter's children are its actions,
   categories and data and filters stand in the order of their content. The
   writer has no case for it: a row of no columns that holds children is
