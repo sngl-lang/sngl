@@ -45,6 +45,10 @@ type ReachedMarks struct {
 	// Intents says a reached call is `android.intent`, so the build has
 	// activities named by it to check.
 	Intents bool `json:",omitempty"`
+	// Permissions are the #[android.permission]s of the declarations
+	// reached, and of the intrinsic a reached call's id names, in the order
+	// found: a class component's node, which the lowering drops, among them.
+	Permissions []string `json:",omitempty"`
 }
 
 // ManifestAttr is one prop of a manifest declaration: Name is the prop's,
@@ -151,10 +155,18 @@ func NoteReachedMarks(pkg *Package) {
 			pkg.Reached.Services = append(pkg.Reached.Services, s)
 		}
 	}
+	addPermissions := func(ps []string) {
+		for _, p := range ps {
+			if !slices.Contains(pkg.Reached.Permissions, p) {
+				pkg.Reached.Permissions = append(pkg.Reached.Permissions, p)
+			}
+		}
+	}
 	note := func(info *DeclInfo) {
 		for _, s := range info.Services {
 			addService(s)
 		}
+		addPermissions(info.Permissions)
 	}
 	// The manifest declarations a walk reads, and the ones written in
 	// another (nested).
@@ -167,6 +179,9 @@ func NoteReachedMarks(pkg *Package) {
 				note(&fn.DeclInfo)
 				if fn.Intrinsic == AndroidIntentIntrinsic {
 					pkg.Reached.Intents = true
+				}
+				if def := LookupIntrinsic(fn.Intrinsic); def != nil {
+					addPermissions(def.Permissions)
 				}
 				return Walk(fn.Block, visit)
 			}

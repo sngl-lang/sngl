@@ -1042,9 +1042,11 @@ declaration itself. Two things about the name that are easy to get wrong:
   `<service>` entries, one per class in the order of their classes; two
   reached declarations that declare one class differently are declined, as no
   one entry says both (`android_service_manifest.txt`,
-  `testdata/error_android_service.sngl`). `#[android.permission]` still walks
-  at emit time alone, which is enough for the natives and intrinsics it is
-  written on.
+  `testdata/error_android_service.sngl`). `#[android.permission]` is noted
+  so too (`ReachedMarks.Permissions`), beside the walk at emit time: written
+  on a class component, a service's node is dropped by the lowering, and
+  the walk alone lost its permissions
+  (`cmd/sngl/testdata/android_class_component_permissions.txt`).
 - **A Maven library is a node, written with the hash of its file, and a build
   resolves nothing.** `android.library(coord=…, sha256=…)` renders nothing:
   its component is marked `#[android.libraryFrom("coord", "sha256", jvm="jvm")]`, the
