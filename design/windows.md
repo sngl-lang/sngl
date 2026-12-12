@@ -658,8 +658,9 @@ spliced body with the activity's class (`ir.ActivityRoot`), so android cuts
 the body into one view per activity by `ir.ActivityOf` (`activityViews`). A
 build reaching fewer than two has one view, the whole body, as before. With
 more, a root effect of no activity is above every window, where the process
-starts, and anything else of none that draws is declined; one that draws
-nothing -- what a component with no view leaves -- is no activity's. Within a
+starts, and anything else of none is declined, nothing dropped (a component
+with no view, one holding only a `#[kt.override]` func, leaves no statement
+behind). Within a
 view, a native composable of the surface family holds surfaces, so it stands
 outside the window: those nodes are the activity's own (`activityContent`),
 and what they hold is its composable's, in their place. So the composable is
@@ -667,8 +668,10 @@ the window and what is written beside it, as before -- a root effect in
 `android.app`'s slot is still above the window -- and only the class composes
 the activity's body, around a call of the composable (`activityBodyKt`). The
 launcher's (the first activity where none is one) is `MainScreen`; another is
-`<Class>Screen`, and two launchers are declined, a launcher starting one
-activity. Each composable takes the one `MainScreenState`, the process's, and
+`<Class>Screen`. Two launchers are declined, a launcher starting one
+activity, and so is an activity whose composable has another's name -- the
+launcher's, or a component's composed on its own -- naming both, rather than
+leaving kotlinc two conflicting overloads. Each composable takes the one `MainScreenState`, the process's, and
 holds one window (`codegen.SoleScreen`), which closing finishes its own
 activity (`closeWithWindow`). A test, a
 sources-only build and a batch snapshot draw MainScreen and never the

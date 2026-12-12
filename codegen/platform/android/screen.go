@@ -43,11 +43,13 @@ func buildViews(ctx *codegen.CodegenCtx, activities []*ir.HostClass) (views []ac
 // activityViews cuts body by ir.ActivityOf. Fewer than two activities: one
 // view, activityContent(pkg, body), as before. Two or more: one view per
 // class in activities' order; a statement of no activity is returned in
-// beside where it is a root effect and declined where it draws. One that
-// draws nothing -- what is left of a component with no view -- is no
-// activity's. The launcher's view (the first activity where none is one) is
-// MainScreen, which a test composes; every other is <Class>Screen. A launcher
-// starts one activity, so two are declined.
+// beside where it is a root effect and declined otherwise, nothing dropped.
+// (A component with no view, as one holding only a #[kt.override] func,
+// leaves no statement behind at all.) The launcher's view (the first activity
+// where none is one) is MainScreen, which a test composes; every other is
+// <Class>Screen. A launcher starts one activity, so two are declined, and two
+// activities making one composable -- `main` beside a launcher `home` -- are
+// declined, naming both.
 func activityViews(pkg *ir.Package, body []ir.Stmt, activities []*ir.HostClass, rootEffect func(ir.Stmt) bool) (views []activityView, beside []ir.Stmt, err error) {
 	if len(activities) < 2 {
 		view, around, err := activityContent(pkg, body)
@@ -75,6 +77,17 @@ func activityViews(pkg *ir.Package, body []ir.Stmt, activities []*ir.HostClass, 
 			views[i].Screen = mainScreen
 		}
 	}
+	for i, v := range views {
+		for _, w := range views[:i] {
+			if v.Screen == w.Screen {
+				a, b := v.Class, w.Class
+				if i == launcher {
+					a, b = b, a
+				}
+				return nil, nil, ir.Decline("android", "activity %s and %s both make the composable %s; rename one", a.Component, b.Component, v.Screen)
+			}
+		}
+	}
 	for _, s := range body {
 		i := slices.IndexFunc(activities, func(hc *ir.HostClass) bool { return hc.Name == ir.ActivityOf(s) })
 		switch {
@@ -82,8 +95,8 @@ func activityViews(pkg *ir.Package, body []ir.Stmt, activities []*ir.HostClass, 
 			stmts[i] = append(stmts[i], s)
 		case rootEffect(s):
 			beside = append(beside, s)
-		case draws(s):
-			return nil, nil, ir.Decline("android", "%s: this is drawn in no activity, and the app has %d (%s); write it inside one", stmtWhere(s), len(activities), activityNames(activities))
+		default:
+			return nil, nil, ir.Decline("android", "%s: this is drawn in no activity, and the app has %d (%s); write it inside one", stmtWhere(pkg, s), len(activities), activityNames(activities))
 		}
 	}
 	for i := range views {
@@ -94,29 +107,18 @@ func activityViews(pkg *ir.Package, body []ir.Stmt, activities []*ir.HostClass, 
 	return views, beside, nil
 }
 
-// draws reports whether s renders a node or a slot's content anywhere in its
-// view.
-func draws(s ir.Stmt) bool {
-	found := false
-	ir.WalkView([]ir.Stmt{s}, func(x ir.Stmt) bool {
-		switch x.(type) {
-		case *ir.NodeInst, *ir.SlotInst:
-			found = true
-		}
-		return !found
-	})
-	return found
-}
-
-// stmtWhere is where s was written, for a diagnostic about it.
-func stmtWhere(s ir.Stmt) string {
+// stmtWhere is where s was written, for a diagnostic about it: its own
+// position, or the app's host's where the lowering made s.
+func stmtWhere(pkg *ir.Package, s ir.Stmt) string {
 	if p := ir.StmtPos(s); p.IsValid() {
 		return p.String()
 	}
-	if n, ok := s.(*ir.NodeInst); ok {
-		return n.Name
+	for _, o := range pkg.Outputs {
+		if o.AST != nil && o.AST.Pos.IsValid() {
+			return o.AST.Pos.String()
+		}
 	}
-	return "a statement"
+	return "android.app"
 }
 
 // activityNames is the components of activities as a diagnostic lists them.

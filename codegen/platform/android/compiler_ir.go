@@ -603,6 +603,18 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		ctx.Fail(err)
 		views = []activityView{{Screen: mainScreen}}
 	}
+	// An activity's composable is named as no component's is: kotlinc would
+	// refuse the two as conflicting overloads.
+	for _, v := range views {
+		if v.Class == nil {
+			continue
+		}
+		for _, comp := range ctx.NonRootComponents() {
+			if exportName(comp.Component.Name) == v.Screen {
+				ctx.Fail(ir.Decline("android", "activity %s and %s both make the composable %s; rename one", v.Class.Component, comp.Component.Name, v.Screen))
+			}
+		}
+	}
 	viewStacks := make([][]*navStackK, len(views))
 	var allStacks []*navStackK
 	for i, v := range views {

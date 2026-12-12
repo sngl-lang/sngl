@@ -2,7 +2,10 @@ package android
 
 import (
 	"slices"
+	"strings"
 	"testing"
+
+	"duckfam.us/sngl/ast"
 
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/internal/checker"
@@ -287,5 +290,20 @@ ui.app { hears() }
 `)
 	if got := windowActivities(pkg); !slices.Equal(got, []string{"MainActivity"}) {
 		t.Errorf("activities of the window roots: %q, want [MainActivity]", got)
+	}
+}
+
+// TestNothingIsDroppedBetweenActivities: with two activities, a statement of
+// none that is no root effect is declined even where it draws nothing, and
+// one with no position of its own is placed at the app's host.
+func TestNothingIsDroppedBetweenActivities(t *testing.T) {
+	pkg := &ir.Package{Outputs: []*ir.Output{{AST: &ast.VisualNode{Pos: ast.Pos{File: "app.sngl", Line: 7, Column: 1}}}}}
+	activities := []*ir.HostClass{{Name: "Main", Component: "main"}, {Name: "Player", Component: "player"}}
+	_, _, err := activityViews(pkg, []ir.Stmt{&ir.If{}}, activities, func(ir.Stmt) bool { return false })
+	if !ir.IsDeclined(err) {
+		t.Fatalf("activityViews: %v, want a decline", err)
+	}
+	if want := "app.sngl:7:1: this is drawn in no activity, and the app has 2 (main, player)"; !strings.Contains(err.Error(), want) {
+		t.Errorf("decline %q does not say %q", err, want)
 	}
 }

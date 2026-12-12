@@ -287,7 +287,7 @@ func hostClasses(selves []*ir.Var, application, secondApplication *ir.Var, overr
 			return inner == nil
 		})
 		if inner != nil {
-			return nil, ir.Decline("android", "components %s and %s are both activities (#[android.component(activity)]), and an app has one, which shows its window: `ui.app` writes sngl:platform/android's `activity` around its window, so a program's own activity is written around the window of an `android.app #id(…) { … }` in its place", inner.Component, view.Class.Component)
+			return nil, ir.Decline("android", "components %s and %s are both activities; %s is rendered inside %s's window, so write it beside it in android.app", inner.Component, view.Class.Component, inner.Component, view.Class.Component)
 		}
 	}
 	if secondApplication != nil {

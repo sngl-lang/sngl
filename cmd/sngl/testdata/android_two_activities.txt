@@ -9,13 +9,13 @@
 
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=out two.sngl
 stderr 'components mine and activity are both activities'
-stderr 'an app has one'
+stderr 'mine is rendered inside activity.s window, so write it beside it in android.app'
 ! exists out/MainScreen.kt
 
 # Two of the program's own, one in the other's window, are declined as well.
 
 ! sngl generate --target phone --opt=main=true --opt=gradle=false --out=pair pair.sngl
-stderr 'components second and first are both activities'
+stderr 'components second and first are both activities; second is rendered inside first.s window, so write it beside it in android.app'
 
 # Two side by side build: the manifest lists both, the launcher exported and
 # the other not, each with its mark's settings, and names the application.
@@ -35,6 +35,15 @@ stderr 'components main and player both carry the MAIN/LAUNCHER intent filter; a
 
 ! sngl generate --target phone --opt=main=true --opt=gradle=false --out=s stray.sngl
 stderr 'its component is rendered in no activity, and the app has 2'
+
+# An activity's composable is <Class>Screen, and the launcher's MainScreen:
+# one that has another composable's name -- the launcher's, a component's --
+# is declined, naming both, rather than left to kotlinc.
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=c1 mainclash.sngl
+stderr 'activity main and home both make the composable MainScreen; rename one'
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=c2 compclash.sngl
+stderr 'activity player and playerScreen both make the composable PlayerScreen; rename one'
 
 # A window beside an activity of the program's is in no activity, and the
 # check says to write it inside one.
@@ -210,6 +219,72 @@ android.app #phone(package="us.x.two") {
     player { ui.window(title="video") { ui.text(value="video") } }
     #[family.crosses]
     listens()
+}
+-- mainclash.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component home(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity)]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    surfaces
+}
+
+android.app #phone(package="us.x.two") {
+    home { ui.window(title="home") { ui.text(value="home") } }
+    main { ui.window(title="main") { ui.text(value="main") } }
+}
+-- compclash.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+var shown = true
+
+component playerScreen ui.node {
+    var n = 0
+
+    ui.text(value="{n}")
+}
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity)]
+component player(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    surfaces
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { ui.text(value="home") } }
+    player {
+        ui.window(title="video") {
+            if shown {
+                playerScreen()
+            }
+        }
+    }
 }
 -- beside.sngl --
 import android "sngl:platform/android"
