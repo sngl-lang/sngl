@@ -2607,6 +2607,7 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 					}
 				}
 				if ok {
+					c.refuseKtOverrideCall(fn, x.Pos)
 					params := fn.Params
 					if len(params) > 0 && params[0].Receiver {
 						params = params[1:]
@@ -5203,6 +5204,7 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 					argList.Pos = vn.Pos
 				}
 				args := c.checkCallArgs(argList, fn.FuncSig())
+				c.refuseKtOverrideCall(fn, vn.Pos)
 				if c.rejectCallInViewBody(vn.Pos, fn) {
 					return nil
 				}
