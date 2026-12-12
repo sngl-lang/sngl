@@ -18,10 +18,16 @@ func themeKt(t *testing.T, d scaffoldData) string {
 
 // The theme follows the device's light or dark setting unless the app says
 // light or dark, and the bars follow it: a dark phone opened the app white,
-// with dark icons over its own dark status bar.
+// with dark icons over its own dark status bar. The Surface fills the window,
+// which setContent's view wraps, and its content measures in a Box as it
+// would with none: a Surface of the content's size was a box of the scheme's
+// background on the window's own.
 func TestThemeFollowsTheOption(t *testing.T) {
 	every := []string{
-		"Surface(color = MaterialTheme.colorScheme.background",
+		"Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {\n            Box { content() }\n        }",
+		"import androidx.compose.foundation.layout.Box",
+		"import androidx.compose.foundation.layout.fillMaxSize",
+		"import androidx.compose.ui.Modifier",
 		"fun appBarStyle(dark: Boolean? = null): SystemBarStyle",
 		"fun AppTheme(dark: Boolean? = null, content: @Composable () -> Unit)",
 	}

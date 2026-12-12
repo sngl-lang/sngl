@@ -140,11 +140,14 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
 package test.sngl.app.ui.theme
 
 import androidx.activity.SystemBarStyle
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.graphics.Color
 
@@ -171,7 +174,9 @@ fun AppTheme(dark: Boolean? = null, content: @Composable () -> Unit) {
     val isDark = dark ?: isSystemInDarkTheme()
     val colorScheme = if (isDark) AccentDarkColorScheme else AccentColorScheme
     MaterialTheme(colorScheme = colorScheme) {
-        Surface(color = MaterialTheme.colorScheme.background, content = content)
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Box { content() }
+        }
     }
 }
 
@@ -181,4 +186,4 @@ fun appBarStyle(dark: Boolean? = null): SystemBarStyle = when (dark) {
     false -> SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
 }
 -- run/kotlin/android --
-pass sha256:a37631b220257ada997629e94b3e5794
+pass sha256:1505232f1c15fa368bd186af91c67f2e

@@ -245,19 +245,26 @@ func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
 // scheme, dark or light as d.Theme says -- the device's setting for "system"
 // or "" -- with the program's accent as its primary where `color` sets one,
 // and otherwise the device's own colors where it has them (Android 12 on),
-// Material's baseline before. Its content is on a Surface of the scheme's
-// background, so a dark scheme is a dark window and not dark text on the
-// window's white. appBarStyle is the system bars' style to match. Each takes
+// Material's baseline before. Its content is on a full-window Surface of the
+// scheme's background, so a dark scheme is a dark window and not dark text on
+// the window's white. setContent's view wraps its content, so the Surface
+// fills the window itself, and holds the content in a Box, which measures it
+// as it would with no Surface: one the content's size was a box of the
+// scheme's background on the window's own, and a Surface handing its fill on
+// would stretch every root. appBarStyle is the system bars' style to match. Each takes
 // `dark`, null for what the option says: a class Go writes passes false, as
 // a recorded picture does not follow the phone.
 func writeThemeKt(w io.Writer, d scaffoldData) {
 	e := kotlinFile(w, d.Package+".ui.theme")
 	e.RequireImport("androidx.activity.SystemBarStyle")
+	e.RequireImport("androidx.compose.foundation.layout.Box")
+	e.RequireImport("androidx.compose.foundation.layout.fillMaxSize")
 	e.RequireImport("androidx.compose.material3.MaterialTheme")
 	e.RequireImport("androidx.compose.material3.Surface")
 	e.RequireImport("androidx.compose.material3.darkColorScheme")
 	e.RequireImport("androidx.compose.material3.lightColorScheme")
 	e.RequireImport("androidx.compose.runtime.Composable")
+	e.RequireImport("androidx.compose.ui.Modifier")
 	isDark, bars := "dark ?: isSystemInDarkTheme()", `when (dark) {
     null -> SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
     true -> SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
@@ -317,7 +324,9 @@ fun AppTheme(dark: Boolean? = null, content: @Composable () -> Unit) {
     val isDark = %s
 %s
     MaterialTheme(colorScheme = colorScheme) {
-        Surface(color = MaterialTheme.colorScheme.background, content = content)
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Box { content() }
+        }
     }
 }
 
