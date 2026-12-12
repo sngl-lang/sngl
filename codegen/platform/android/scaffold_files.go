@@ -49,8 +49,8 @@ func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 	}
 	if d.HasAdaptiveIcon {
 		files = append(files,
-			static("res/mipmap-anydpi-v26/ic_launcher.xml", adaptiveIconXML),
-			static("res/mipmap-anydpi-v26/ic_launcher_round.xml", adaptiveIconXML),
+			static("res/mipmap-anydpi-v26/ic_launcher.xml", adaptiveIconXML(d.Monochrome)),
+			static("res/mipmap-anydpi-v26/ic_launcher_round.xml", adaptiveIconXML(d.Monochrome)),
 		)
 	}
 	if d.Color != "" {
@@ -463,12 +463,17 @@ zipStoreBase=GRADLE_USER_HOME
 zipStorePath=wrapper/dists
 `
 
-const adaptiveIconXML = `<?xml version="1.0" encoding="utf-8"?>
+// adaptiveIconXML layers the background, the foreground and the monochrome
+// drawable Android 13 tints for a themed icon.
+func adaptiveIconXML(monochrome string) string {
+	return `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background"/>
     <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+    <monochrome android:drawable="@drawable/` + monochrome + `"/>
 </adaptive-icon>
 `
+}
 
 // colorsXML takes the color twice.
 const colorsXML = `<?xml version="1.0" encoding="utf-8"?>

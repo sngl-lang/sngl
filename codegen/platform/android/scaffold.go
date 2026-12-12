@@ -12,6 +12,7 @@ type scaffoldData struct {
 	Package         string // e.g. "test.sngl.app"
 	AppName         string // e.g. "My App"
 	HasIcon         bool
+	Monochrome      string // the drawable of the adaptive icon's monochrome layer
 	HasAdaptiveIcon bool   // true when icon is SVG (produces VectorDrawable foreground)
 	Color           string // e.g. "#6750A4" (empty if not set)
 	Accent          string // the theme's primary as the program set it; "" for the device's colors
@@ -96,6 +97,7 @@ func newScaffoldData(cfg Config) scaffoldData {
 		Package:         cfg.Package,
 		AppName:         appLabel(cfg),
 		HasIcon:         cfg.Icon != "",
+		Monochrome:      monochromeDrawable(cfg),
 		HasAdaptiveIcon: cfg.Icon != "" && strings.HasSuffix(strings.ToLower(cfg.Icon), ".svg"),
 		Color:           cfg.Color,
 		Accent:          cfg.accent,
@@ -210,4 +212,13 @@ func appNameFromPkg(pkg string) string {
 		return exportName(parts[len(parts)-1])
 	}
 	return "App"
+}
+
+// monochromeDrawable is the drawable of the adaptive icon's monochrome layer:
+// the app's own drawing where it gives one, else the icon's foreground.
+func monochromeDrawable(cfg Config) string {
+	if cfg.IconMonochrome != "" {
+		return "ic_launcher_monochrome"
+	}
+	return "ic_launcher_foreground"
 }

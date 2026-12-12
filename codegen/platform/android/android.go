@@ -280,11 +280,13 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			}
 			codegen.MarkBoilerplate(sink, f.Name)
 		}
-		if iconRes, err := iconFiles(cfg); err == nil {
-			for _, f := range iconRes {
-				if err := writeOutputFileAs(sink, "app/src/main/"+f.Name, f); err != nil {
-					return err
-				}
+		iconRes, err := iconResources(cfg)
+		if err != nil {
+			return err
+		}
+		for _, f := range iconRes {
+			if err := writeOutputFileAs(sink, "app/src/main/"+f.Name, f); err != nil {
+				return err
 			}
 		}
 	} else {
@@ -314,11 +316,13 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			}
 			codegen.MarkBoilerplate(sink, f.Name)
 		}
-		if iconRes, err := iconFiles(cfg); err == nil {
-			for _, f := range iconRes {
-				if err := writeOutputFile(sink, f); err != nil {
-					return err
-				}
+		iconRes, err := iconResources(cfg)
+		if err != nil {
+			return err
+		}
+		for _, f := range iconRes {
+			if err := writeOutputFile(sink, f); err != nil {
+				return err
 			}
 		}
 	}

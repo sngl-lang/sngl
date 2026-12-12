@@ -175,6 +175,9 @@ const component app(
     const name                     string,
     // Path to a launcher icon (SVG or PNG), relative to the project dir.
     const icon                     string,
+    // Path of an SVG drawn for the themed icon, relative to the project dir;
+    // unset, the icon's own foreground is tinted.
+    const iconMonochrome           string,
     // Short description of the app.
     const description              string,
     // Semantic version string, the manifest's versionName.
@@ -373,6 +376,9 @@ component platform(
     const appName                  string,
     // Path to a launcher icon asset.
     const icon                     string,
+    // Path of an SVG drawn for the themed icon, relative to the project dir;
+    // unset, the icon's own foreground is tinted.
+    const iconMonochrome           string,
     // Emit a full Gradle project or just Compose sources.
     const main                     bool,
     // Build through Gradle (true), without it (false), or choose (null): a

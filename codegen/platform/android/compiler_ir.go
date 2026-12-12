@@ -19,15 +19,16 @@ import (
 // codegen.ApplyOptions).
 type Config struct {
 	// Source-declared options (android.sngl).
-	Package    string // Kotlin package name (default: DefaultPackage)
-	AppName    string // display name override; empty falls back to stdlib Name
-	Main       bool   // emit the project scaffold, not sources alone
-	Gradle     *bool  // use Gradle (nil = choose; see UseGradle)
-	Jvm        *bool  // build with the JVM kotlinc and d8 (nil = choose; see jvmTools)
-	Icon       string // path to icon file (SVG or PNG); empty falls back to stdlib Icon
-	Color      string // theme/icon background color as hex (#RRGGBB)
-	ProjectDir string // project root directory (for resolving relative icon paths)
-	TestRunner string // "robolectric" (default) or "device"
+	Package        string // Kotlin package name (default: DefaultPackage)
+	AppName        string // display name override; empty falls back to stdlib Name
+	Main           bool   // emit the project scaffold, not sources alone
+	Gradle         *bool  // use Gradle (nil = choose; see UseGradle)
+	Jvm            *bool  // build with the JVM kotlinc and d8 (nil = choose; see jvmTools)
+	Icon           string // path to icon file (SVG or PNG); empty falls back to stdlib Icon
+	IconMonochrome string // SVG drawn for the themed icon; empty tints the icon's foreground
+	Color          string // theme/icon background color as hex (#RRGGBB)
+	ProjectDir     string // project root directory (for resolving relative icon paths)
+	TestRunner     string // "robolectric" (default) or "device"
 
 	// Toolchain selection (see internal/androidtc). Toolchain picks a whole
 	// known-good combo by name; the remaining knobs override individual
