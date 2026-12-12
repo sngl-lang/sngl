@@ -10,9 +10,11 @@ type Todo struct {
 	Tags []string
 }
 
-// Box holds a record in a field, so a write reaches it along a path.
+// Box holds a record in a field and a list of them, so a write reaches one
+// along a path.
 type Box struct {
-	Top Todo
+	Top   Todo
+	Items []Todo
 }
 
 // Load returns no todos; its result is the list a program writes into.

@@ -841,8 +841,16 @@ func IsGoImportedStruct(pkg *ir.Package, sd *ir.StructDef) bool {
 		if imp == nil || imp.Native == nil || imp.Native.ImportPath != sd.Foreign.Path {
 			continue
 		}
-		if scheme, _ := SplitScheme(imp.Path); scheme == "go" {
-			return true
+		if scheme, _ := SplitScheme(imp.Path); scheme != "go" {
+			continue
+		}
+		// One of the structs the import declares, which the bridge declares
+		// too; Origin is what makes a build's copy, or another file's import
+		// of the package, the same struct.
+		for _, s := range imp.Native.Structs {
+			if s == sd || s.Foreign.Origin != nil && s.Foreign.Origin == sd.Foreign.Origin {
+				return true
+			}
 		}
 	}
 	return false

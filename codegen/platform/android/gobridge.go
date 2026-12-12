@@ -344,7 +344,18 @@ private fun snglGoArgs(vararg args: JsonElement): String = JsonArray(args.toList
 // declineParamWrites refuses a write to a field of a record a parameter
 // holds. A record's fields are vals, so a write rebuilds it and reassigns
 // what holds it (kotlin's isBridgeRecordPath), and a parameter is a val too.
+// A two-way prop a caller binds is the exception: its write is reported
+// through the binding. A loop's value is a val as well, which a component
+// inlined under `for var x` writes when it writes its prop's field.
 func (b *goBridge) declineParamWrites() error {
+	bound := map[*ir.Param]bool{}
+	for _, comp := range b.pkg.Components {
+		for _, p := range comp.Props {
+			if p.Sym != nil && kotlin.BindingProp(comp, p.Sym) != "" {
+				bound[p.Sym] = true
+			}
+		}
+	}
 	var err error
 	_ = ir.Walk(b.pkg, func(n ir.Node) error {
 		var sel *ir.Select
@@ -382,14 +393,27 @@ func (b *goBridge) declineParamWrites() error {
 		if !ok {
 			return nil
 		}
-		if _, param := id.Sym.In(b.pkg).(*ir.Param); !param {
-			return nil
-		}
 		where := "a write"
 		if at.IsValid() {
 			where = at.String()
 		}
-		err = ir.Decline("android", "%s: writes a field of the go: record %s, which is a parameter; a record is immutable, so copy it to a local, write that and hand it back", where, id.Name)
+		switch sym := id.Sym.In(b.pkg).(type) {
+		case *ir.Param:
+			if bound[sym] {
+				return nil
+			}
+			err = ir.Decline("android", "%s: writes a field of the go: record %s, which is a parameter; a record is immutable, so copy it to a local, write that and hand it back", where, id.Name)
+		case *ir.LoopVar:
+			// An &-bound element is a ref[T]; every other loop variable
+			// holds a copy (the checker's readonly[T], unwrapped by the
+			// time a build reaches codegen).
+			if sym.Type != nil && sym.Type.Kind == ir.TypeRef {
+				return nil
+			}
+			err = ir.Decline("android", "%s: writes a field of the go: record %s, which is a loop value; bind it with var & or copy it to a local", where, id.Name)
+		default:
+			return nil
+		}
 		return err
 	})
 	return err

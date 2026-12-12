@@ -112,20 +112,31 @@ declared `@Immutable` (`androidx.compose.runtime.Immutable`, above
 `@Serializable`). That promise holds only if nothing writes a field in place,
 so nothing can: a write whose field path passes through a record
 (`isBridgeRecordPath` in the Kotlin backend, the record found by
-`codegen.IsGoImportedStruct`, the property `collectGoBridge` gathers it by)
+`codegen.IsGoImportedStruct`: one of a `go:` import's `NativeImport.Structs`,
+which `collectGoBridge` declares)
 goes through `rebuildStructPath`, as a write to a state-held struct of the
 program's own does -- `state.top = state.top.copy(todo = state.top.todo.copy(done = true))`, an element of a list set to its copy, a
 list in a field rebuilt with `.toMutableList().also { … }`, a local reassigned
 (`testdata/android_go_bridge_writes.txtar`). Before, a checkbox bound to a
 record's field in a state list wrote it in place and only the effect's dirty
 flag made the view recompose, and a push to a list in a record's field did
-not compile (`List` has no `add`). The root of the path is a state var, an
-element of a state or local list, or a local; a parameter is a `val` the
-rebuilt record cannot be handed back through, so a write through one is
+not compile (`List` has no `add`). A list on the path -- an element of a
+record's list, of a list of lists -- is rebuilt too, and every level above it
+(`innerList`): `for var &item = box.items` bound to a checkbox wrote
+`state.box.items[i].done = on`, which kotlinc refused. The root of the path is
+a state var, an element of a state or local list, a local, or a two-way prop
+a caller binds: a component built at run time takes that prop as a parameter
+and reports the rebuilt record through its binding,
+`onTodo?.invoke(todo.copy(done = true))`, as a write of the whole prop is
+reported. Any other parameter is a `val` the rebuilt record cannot be handed
+back through, and so is a loop's value, which a component inlined under
+`for var x` writes when it writes its prop's field; a write through either is
 declined (`declineParamWrites`,
-`cmd/sngl/testdata/android_go_import_refused.txt`). The program's own structs
-are not annotated, and a scalar field of a local's own struct is still written
-in place.
+`cmd/sngl/testdata/android_go_import_refused.txt`). A struct of another Go
+package held in an imported struct's field never crosses, even where the
+program imports that package too: the importer makes the field unusable, so
+no write reaches it, and a call returning its holder is refused. The program's own structs are not annotated, and a scalar field of a
+local's own struct is still written in place.
 
 **What the bridge cannot carry is refused at the call**: a datetime or a
 duration, which kotlinx.serialization and encoding/json do not agree on, and a

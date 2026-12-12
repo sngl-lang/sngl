@@ -547,17 +547,79 @@ func (kc *KtIRContext) AssignText(n *ir.Assign, target, value string) string {
 // rebuildStructPath writes value at a field path through data classes held by
 // a state var: each level is copied with the level below it replaced, and the
 // var reassigned, which is the write Compose's snapshot sees.
+//
+// A list on the path -- an element of a record's list, of a list of lists --
+// is a read-only `List` too, so it is rebuilt with the element replaced and
+// the level above it copied in turn; the path ends at the var, or at an
+// element of a list a var holds, which is set. A two-way prop of a component
+// built at run time is a parameter that cannot be reassigned, so its rebuilt
+// value is reported through its binding, as a write of the whole prop is.
 func (kc *KtIRContext) rebuildStructPath(sel *ir.Select, value string) string {
 	var e ir.Expr = sel
 	for {
-		s, ok := e.(*ir.Select)
-		if !ok {
-			break
+		if s, ok := e.(*ir.Select); ok {
+			value = irwalk.EvalMutTarget(kc, s.Operand) + ".copy(" + kc.MutTargetField(s) + " = " + value + ")"
+			e = s.Operand
+			continue
 		}
-		value = irwalk.EvalMutTarget(kc, s.Operand) + ".copy(" + kc.MutTargetField(s) + " = " + value + ")"
-		e = s.Operand
+		if idx, ok := e.(*ir.Index); ok && innerList(idx) {
+			key := kc.WithLocal("it").EvalExpr(idx.Idx)
+			value = irwalk.EvalMutTarget(kc, idx.Operand) + ".toMutableList().also { it[" + key + "] = " + value + " }"
+			e = idx.Operand
+			continue
+		}
+		break
+	}
+	if prop := kc.bindingProp(e); prop != "" {
+		return "on" + strings.ToUpper(prop[:1]) + prop[1:] + "?.invoke(" + value + ")"
 	}
 	return irwalk.EvalMutTarget(kc, e) + " = " + value
+}
+
+// innerList reports whether idx is an element of a list that is itself on a
+// path -- held in a field, or an element of another list -- rather than of a
+// list a var holds or of a map.
+func innerList(idx *ir.Index) bool {
+	if isMapExpr(idx.Operand) {
+		return false
+	}
+	switch idx.Operand.(type) {
+	case *ir.Select, *ir.Index:
+		return true
+	}
+	return false
+}
+
+// bindingProp is the name of the two-way prop e names, where it is one a
+// caller binds (the binding's lowering declared its event, which the
+// component's function takes as `on<Prop>`), or "".
+func (kc *KtIRContext) bindingProp(e ir.Expr) string {
+	id, ok := e.(*ir.Ident)
+	if !ok || kc.Ctx == nil || kc.Ctx.Component == nil {
+		return ""
+	}
+	p, ok := id.Sym.In(kc.Ctx.Pkg).(*ir.Param)
+	if !ok {
+		return ""
+	}
+	return BindingProp(kc.Ctx.Component, p)
+}
+
+// BindingProp is the name of comp's two-way prop p is the parameter of, where
+// a caller binds it (passPropBindings declared the event its writes report),
+// or "".
+func BindingProp(comp *ir.Component, p *ir.Param) string {
+	for _, prop := range comp.Props {
+		if prop.Sym != p || !prop.Bidirectional {
+			continue
+		}
+		for _, ev := range comp.Events {
+			if ev.Name == prop.Name {
+				return prop.Name
+			}
+		}
+	}
+	return ""
 }
 
 // fieldListMutation is a list mutation whose receiver is a list held in such a
@@ -669,7 +731,7 @@ func (kc *KtIRContext) isBridgeRecordPath(sel *ir.Select) bool {
 		// list local is a MutableList, whose `set` replaces the element.
 		return !isMapExpr(root.Operand) && (kc.isStateList(root.Operand) || kc.isLocalVar(root.Operand))
 	case *ir.Ident:
-		if kc.isLocalVar(root) {
+		if kc.isLocalVar(root) || kc.bindingProp(root) != "" {
 			return true
 		}
 		_, kind := kc.Ctx.Resolve(root.Name)
@@ -683,16 +745,25 @@ func (kc *KtIRContext) isBridgeRecordPath(sel *ir.Select) bool {
 // or nil when sel passes through no bridge record, or through a value that
 // is no data class: a string-backed struct, a host type, another scheme's.
 // The program's own structs on the path are data classes too, and rebuilt
-// with it.
+// with it, and so is a list on it (innerList): the path goes on through an
+// element of a list held in a field or in another list.
 func BridgeRecordRoot(pkg *ir.Package, sel *ir.Select) ir.Expr {
 	var e ir.Expr = sel
 	bridged := false
 	for {
+		if idx, ok := e.(*ir.Index); ok && innerList(idx) {
+			e = idx.Operand
+			continue
+		}
 		s, ok := e.(*ir.Select)
 		if !ok {
 			break
 		}
 		t := s.Operand.ExprType()
+		// A loop's value is read-only, and still the record it holds.
+		if t.IsReadonly() {
+			t = t.Elems[0]
+		}
 		if t == nil || t.Kind != ir.TypeStruct || ir.StringReprStruct(t) {
 			return nil
 		}
