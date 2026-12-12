@@ -1,8 +1,13 @@
 A func of the surface that reads `screens.canGoBack()` is a member of
 MainScreenState, outside the composable whose locals hold the stack. The
-state keeps the stack's entry as Compose state beside its controller, which
-MainScreen hands it as it does the controller, so the read there resolves
-and recomposes what reads it as the composable's own read does.
+state keeps the stack's entry as Compose state beside its controller. The
+controller's destination listener, added in a DisposableEffect keyed on it,
+sets it as the stack moves -- never a write while composing, which a second
+live composition of the screen would answer with its own -- and the
+composition leaving clears it where its controller is still the state's.
+cmd/sngl/testdata/nav_can_go_back_in_state_runs.txt navigates and reads it.
+
+deny * `^    state\.screens__entry = screens__entry` -- the state's entry is not written while composing
 
 -- app.sngl --
 import android "sngl:platform/android"
@@ -50,6 +55,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.compose.runtime.DisposableEffect
+import androidx.navigation.NavController
 import androidx.compose.runtime.LaunchedEffect
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -163,7 +170,14 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
     val screens__entry by screens__nav.currentBackStackEntryAsState()
     val screens__current = _page__valueOf(screens__entry) ?: _page__value(href = "/", title = "Home")
     state.screens__nav = screens__nav
-    state.screens__entry = screens__entry
+    DisposableEffect(screens__nav) {
+        val screens__onEntry = NavController.OnDestinationChangedListener { c, _, _ -> state.screens__entry = c.currentBackStackEntry }
+        screens__nav.addOnDestinationChangedListener(screens__onEntry)
+        onDispose {
+            screens__nav.removeOnDestinationChangedListener(screens__onEntry)
+            if (state.screens__nav === screens__nav) state.screens__entry = null
+        }
+    }
 
     LaunchedEffect(Unit) {
         if (!(state.visible__inst0)) {
@@ -201,4 +215,4 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 -- run/kotlin/android --
-pass sha256:7ba0695c0f2ef973358afd8e668c685d
+pass sha256:c3e90f121d8797818f4a594ca36ba7c4

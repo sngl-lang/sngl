@@ -79,8 +79,8 @@ type navStackK struct {
 	startSearch ir.Expr
 	// entryInState says a member of the state class -- a computed or a func
 	// hoisted there -- reads canGoBack of the stack, which reads the entry
-	// showing (emitNavCanGoBack): the state keeps it, which MainScreen hands
-	// it as it does the controller.
+	// showing (emitNavCanGoBack): the state keeps it, which the controller's
+	// destination listener sets as the stack moves (emitNavState).
 	entryInState bool
 }
 
@@ -518,7 +518,20 @@ func emitNavState(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *
 		if toState {
 			fmt.Fprintf(b, "    state.%s__nav = %s__nav\n", st.name, st.name)
 			if st.entryInState {
-				fmt.Fprintf(b, "    state.%s__entry = %s__entry\n", st.name, st.name)
+				// Handed over where the stack moves, never written while
+				// composing: the controller's listener sets the state's entry
+				// (and fires as it is added), and the composition leaving
+				// takes it back where its controller is still the state's, so
+				// a second live composition of the screen neither fights this
+				// one nor finds its dead entry.
+				fmt.Fprintf(b, "    %s(%s__nav) {\n", kc.Name(ktDisposableEffect), st.name)
+				fmt.Fprintf(b, "        val %s__onEntry = %s.OnDestinationChangedListener { c, _, _ -> state.%s__entry = c.currentBackStackEntry }\n", st.name, kc.Name(ktNav+"NavController"), st.name)
+				fmt.Fprintf(b, "        %s__nav.addOnDestinationChangedListener(%s__onEntry)\n", st.name, st.name)
+				b.WriteString("        onDispose {\n")
+				fmt.Fprintf(b, "            %s__nav.removeOnDestinationChangedListener(%s__onEntry)\n", st.name, st.name)
+				fmt.Fprintf(b, "            if (state.%s__nav === %s__nav) state.%s__entry = null\n", st.name, st.name, st.name)
+				b.WriteString("        }\n")
+				b.WriteString("    }\n")
 			}
 		}
 	}
