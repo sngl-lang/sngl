@@ -100,10 +100,10 @@ android.app #phone(package="us.x.appl") {
     <application
         android:name=".CogFeed"
         android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:theme="@style/Theme.App"
         android:allowBackup="true"
         android:label="Appl"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:supportsRtl="true">
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -149,10 +149,10 @@ android.app #phone(package="us.x.appl") {
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <application
         android:name=".CogFeed"
+        android:theme="@style/Theme.App"
         android:allowBackup="true"
         android:label="Appl"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:supportsRtl="true">
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -190,10 +190,10 @@ android.app #phone(package="us.x.bare") {
     <application
         android:name=".SnglApplication"
         android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:theme="@style/Theme.App"
         android:allowBackup="true"
         android:label="App"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:supportsRtl="true">
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -242,10 +242,10 @@ android.app #phone(package="us.x.bare") {
     <application
         android:name=".SnglApplication"
         android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:theme="@style/Theme.App"
         android:allowBackup="true"
         android:label="Bare"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:supportsRtl="true">
         <activity
             android:name=".MainActivity"
             android:exported="true">

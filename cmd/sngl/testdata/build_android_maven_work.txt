@@ -34,10 +34,10 @@ ui.app {
     <application
         android:name=".SnglApplication"
         android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:theme="@style/Theme.App"
         android:allowBackup="true"
         android:label="App"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:supportsRtl="true">
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -169,7 +169,7 @@ ui.app {
     </application>
 </manifest>
 -- testrun/build/android/kotlin/app.sngl/1 --
-sha256:222451f6bc05e0bf6a6e8cd926d6dd02
+sha256:a9876d1fecbe3c055dab021c57bf2b9f
 {
   "stdout": "app"
 }

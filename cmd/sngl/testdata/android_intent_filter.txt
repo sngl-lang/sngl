@@ -80,10 +80,10 @@ android.app #phone(package="us.x.filters") {
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <application
         android:name=".SnglApplication"
+        android:theme="@style/Theme.App"
         android:allowBackup="true"
         android:label="Filters"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:supportsRtl="true">
         <activity
             android:name=".Main"
             android:exported="true">
@@ -125,10 +125,10 @@ android.app #phone(package="us.x.filters") {
     <application
         android:name=".SnglApplication"
         android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:theme="@style/Theme.App"
         android:allowBackup="true"
         android:label="Filters"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:supportsRtl="true">
         <activity
             android:name=".Main"
             android:exported="true">
@@ -193,10 +193,10 @@ android.app #phone(package="us.x.filters") {
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <application
         android:name=".SnglApplication"
+        android:theme="@style/Theme.App"
         android:allowBackup="true"
         android:label="Filters"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:supportsRtl="true">
         <activity
             android:name=".Main"
             android:exported="false">

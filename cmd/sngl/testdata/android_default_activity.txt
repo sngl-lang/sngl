@@ -8,7 +8,7 @@
 
 sngl generate --platform=android --language=kotlin --opt=main=true --out=app app.sngl
 grep 'class MainActivity : ComponentActivity\(\) \{' app/app/src/main/java/test/sngl/app/MainScreen.kt
-grep 'enableEdgeToEdge\(statusBarStyle = SystemBarStyle.light\(' app/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'enableEdgeToEdge\(statusBarStyle = appBarStyle\(\), navigationBarStyle = appBarStyle\(\)\)' app/app/src/main/java/test/sngl/app/MainScreen.kt
 grep 'SnglProcess.start\(self__inst' app/app/src/main/java/test/sngl/app/MainScreen.kt
 grep -count=1 'AppTheme\(\) \{' app/app/src/main/java/test/sngl/app/MainScreen.kt
 grep 'android:name=".MainActivity"' app/app/src/main/AndroidManifest.xml
@@ -20,7 +20,7 @@ grep 'android:name=".MainActivity"' app/app/src/main/AndroidManifest.xml
 
 sngl generate --target phone --out=bare bare.sngl
 grep 'class MainActivity : ComponentActivity\(\) \{' bare/app/src/main/java/us/x/MainScreen.kt
-grep 'enableEdgeToEdge\(statusBarStyle = SystemBarStyle.light\(' bare/app/src/main/java/us/x/MainScreen.kt
+grep 'enableEdgeToEdge\(statusBarStyle = appBarStyle\(\), navigationBarStyle = appBarStyle\(\)\)' bare/app/src/main/java/us/x/MainScreen.kt
 grep -count=1 'AppTheme\(\) \{' bare/app/src/main/java/us/x/MainScreen.kt
 grep 'android:name=".MainActivity"' bare/app/src/main/AndroidManifest.xml
 ! exists bare/app/src/main/java/us/x/MainActivity.kt

@@ -467,10 +467,10 @@ android.app #phone(package="us.x.two") {
     <application
         android:name=".SnglApplication"
         android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:theme="@style/Theme.App"
         android:allowBackup="true"
         android:label="Two"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:supportsRtl="true">
         <activity
             android:name=".Main"
             android:exported="true">
@@ -514,7 +514,7 @@ android.app #phone(package="us.x.two") {
     </application>
 </manifest>
 -- testrun/build/android/kotlin/phone/siblings.sngl/1 --
-sha256:2228f06cc3ca1f22a207c0991777da5f
+sha256:4ac0e7089d19cbf7711e0a77008b7557
 {
   "stdout": "phone"
 }

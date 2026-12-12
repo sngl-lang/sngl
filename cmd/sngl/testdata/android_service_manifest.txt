@@ -54,10 +54,10 @@ ui.app {
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <application
         android:name=".SnglApplication"
+        android:theme="@style/Theme.App"
         android:allowBackup="true"
         android:label="App"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:supportsRtl="true">
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -94,10 +94,10 @@ ui.app {
     <application
         android:name=".SnglApplication"
         android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:theme="@style/Theme.App"
         android:allowBackup="true"
         android:label="App"
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:supportsRtl="true">
         <activity
             android:name=".MainActivity"
             android:exported="true">
