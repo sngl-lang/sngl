@@ -68,7 +68,7 @@ func testARemountReadsEachRowBack(t test.Test, c app) {
     t.assert(c.rows[1].count == 4)
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:f1078768a91aa38e610a3f98ee8d15ba
+sha256:feeda54a9fe451e99bcd3c28513502fd
 {
   "results": [
     {

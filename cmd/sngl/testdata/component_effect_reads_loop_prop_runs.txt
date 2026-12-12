@@ -85,7 +85,7 @@ func testAnUpdateReadsARenamedCopysNewName(t test.Test, c rows) {
     t.assert(log.format(",") == "z=7")
 }
 -- testrun/android/kotlin/app.sngl/names/1 --
-sha256:80099a59434a06e97e410bf0c12f8c2d
+sha256:66c85629448d6dc13d5e86795ee7bde7
 {
   "results": [
     {
@@ -99,7 +99,7 @@ sha256:80099a59434a06e97e410bf0c12f8c2d
   ]
 }
 -- testrun/android/kotlin/app.sngl/rows/1 --
-sha256:99d73f782f2878c83c4980fc49b0d1b9
+sha256:95357af64a2c4db0332f6c969c28f6a2
 {
   "results": [
     {

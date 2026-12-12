@@ -579,13 +579,18 @@ func (kc *KtIRContext) rebuildStructPath(sel *ir.Select, value string) string {
 
 // innerList reports whether idx is an element of a list that is itself on a
 // path -- held in a field, or an element of another list -- rather than of a
-// list a var holds or of a map.
+// list a var holds or of a map. A component's list member, `c.rows` in a
+// test, is the component's state: a SnapshotStateList whose element is set,
+// as a state var's is, and the component above it is no data class.
 func innerList(idx *ir.Index) bool {
 	if isMapExpr(idx.Operand) {
 		return false
 	}
-	switch idx.Operand.(type) {
-	case *ir.Select, *ir.Index:
+	switch op := idx.Operand.(type) {
+	case *ir.Select:
+		ot := op.Operand.ExprType()
+		return ot == nil || ot.Kind != ir.TypeComponent
+	case *ir.Index:
 		return true
 	}
 	return false
