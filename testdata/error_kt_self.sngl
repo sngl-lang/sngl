@@ -182,6 +182,40 @@ component quietApp ui.node {
     }
 }
 
+component var theme = "light"
+
+func themed() bool {
+    return theme == "dark"
+}
+
+#[android.component(application)]
+component contextual ui.node {
+    #[kt.self]
+    var self android.Application
+
+    #[kt.override("onCreate")]
+    func created() { // ERROR(check) "created reads the context theme, and an application's funcs run before the process's state is made"
+        var dark = theme == "dark"
+    }
+
+    #[kt.override("onLowMemory")]
+    func low() { // ERROR(check) "low calls themed, which reads or writes state, and an application's funcs run before the process's state is made"
+        themed()
+    }
+}
+
+#[android.component(application)]
+component listing ui.node {
+    #[kt.self]
+    var self android.Application
+
+    #[kt.override("onCreate")]
+    func created() {
+        var l = [1]
+        l.push(2)
+    }
+}
+
 ui.app {
     ui.text(value="x")
 }

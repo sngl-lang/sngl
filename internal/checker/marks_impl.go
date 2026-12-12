@@ -617,21 +617,8 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 	if !isKotlinHostType(self.Type) {
 		c.error(sm.pos, "#[kt.self]: %s is not a host type; a class extends a #[kt.native] struct", self.Type)
 	}
-	if cm.kind == "service" && comp.AST != nil {
-		// A service runs with nothing composed, and nothing would run a
-		// node's effects over its lifecycle. What is refused is a node and
-		// a block of them; its vars and funcs are process state, and a
-		// comment or a disabled node is none.
-		i := slices.IndexFunc(comp.AST.Body.Stmts, func(stmt ast.Stmt) bool {
-			switch stmt.(type) {
-			case *ast.VisualNode, *ast.CallStmt, *ast.IfStmt, *ast.ForStmt, *ast.MatchStmt:
-				return true
-			}
-			return false
-		})
-		if i >= 0 {
-			c.error(*comp.AST.Body.Stmts[i].StmtPos(), "#[android.component(service)]: a service component's body is empty; a service draws nothing")
-		}
+	if cm.kind == "service" {
+		c.checkDrawsNothing(comp, "a service component", "a service")
 	}
 	if cm.kind == "application" {
 		for _, v := range comp.Vars {
@@ -639,18 +626,7 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 				c.error(varDeclPos(v.AST), "component %s declares var %s, and an application holds no state but its self", comp.Name, v.Name)
 			}
 		}
-		if comp.AST != nil {
-			i := slices.IndexFunc(comp.AST.Body.Stmts, func(stmt ast.Stmt) bool {
-				switch stmt.(type) {
-				case *ast.VisualNode, *ast.CallStmt, *ast.IfStmt, *ast.ForStmt, *ast.MatchStmt:
-					return true
-				}
-				return false
-			})
-			if i >= 0 {
-				c.error(*comp.AST.Body.Stmts[i].StmtPos(), "#[android.component(application)]: an application component's body is empty; an application draws nothing")
-			}
-		}
+		c.checkDrawsNothing(comp, "an application component", "an application")
 	}
 	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, Service: cm.service, Library: c.inLibSource()}
 	if hc.Name == "" {
@@ -675,6 +651,28 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 	}
 	comp.HostClass = hc
 	self.SelfOf = hc
+}
+
+// checkDrawsNothing refuses a node in the body of a class component whose kind
+// draws nothing, with no composition to run its effects over the class's
+// lifecycle. What is refused is a node and a block of them; its vars and funcs
+// are process state, and a comment or a disabled node is none. subject starts
+// the message ("a service component"), kind is what draws nothing ("a service").
+func (c *checker) checkDrawsNothing(comp *ir.Component, subject, kind string) {
+	if comp.AST == nil {
+		return
+	}
+	i := slices.IndexFunc(comp.AST.Body.Stmts, func(stmt ast.Stmt) bool {
+		switch stmt.(type) {
+		case *ast.VisualNode, *ast.CallStmt, *ast.IfStmt, *ast.ForStmt, *ast.MatchStmt:
+			return true
+		}
+		return false
+	})
+	if i >= 0 {
+		name := strings.TrimPrefix(strings.TrimPrefix(kind, "a "), "an ")
+		c.error(*comp.AST.Body.Stmts[i].StmtPos(), "#[android.component(%s)]: %s's body is empty; %s draws nothing", name, subject, kind)
+	}
 }
 
 // checkApplicationFuncs refuses an application's func that touches state: the
@@ -706,19 +704,59 @@ func (c *checker) checkApplicationFuncs(pkg *ir.Package) {
 				continue
 			}
 			var callee *ir.Func
+			var ctx *ir.Context
 			_ = ir.Walk(fn.Block, func(n ir.Node) error {
-				if call, ok := n.(*ir.Call); ok && callee == nil {
-					if f := call.Func.Raw; f != nil && f.Purity != ir.PurityPure && f.Foreign.Name == "" {
+				switch x := n.(type) {
+				case *ir.ContextRead:
+					// Provider and composition state, which an application,
+					// with no provider above it, has none of.
+					if ctx == nil {
+						ctx = x.Ref.Raw
+					}
+				case *ir.Call:
+					// A call writing through its receiver is judged by the
+					// receiver, as the direct rule does: fn.Writes has it.
+					if f := x.Func.Raw; f != nil && callee == nil && !f.MutatesReceiver &&
+						f.Foreign.Name == "" && (f.Purity != ir.PurityPure || readsContext(f, nil)) {
 						callee = f
 					}
 				}
 				return nil
 			})
+			if ctx != nil {
+				c.error(pos, "%s reads the context %s, %s", fn.Name, ctx.Name, why)
+				continue
+			}
 			if callee != nil {
 				c.error(pos, "%s calls %s, which reads or writes state, %s", fn.Name, callee.Name, why)
 			}
 		}
 	}
+}
+
+// readsContext reports whether fn, or a func it calls, reads a context, which
+// the purity analysis does not count as a read.
+func readsContext(fn *ir.Func, seen map[*ir.Func]bool) bool {
+	if seen[fn] {
+		return false
+	}
+	if seen == nil {
+		seen = map[*ir.Func]bool{}
+	}
+	seen[fn] = true
+	found := false
+	_ = ir.Walk(fn.Block, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.ContextRead:
+			found = true
+		case *ir.Call:
+			if f := x.Func.Raw; f != nil && !found && readsContext(f, seen) {
+				found = true
+			}
+		}
+		return nil
+	})
+	return found
 }
 
 // isKotlinHostType reports whether t is a #[kt.native] struct.
