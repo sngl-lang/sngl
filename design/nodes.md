@@ -657,9 +657,10 @@ declaration itself. Two things about the name that are easy to get wrong:
   leaves the func out, since it is only a method of a Kotlin host class and
   its parameter types often have no spelling there
   (`TestKtOverrideDroppedOffKotlin`). Language "none" (`run`, `test`) drops them
-  too, which holds because the checker refuses any call of an override func
-  (`error_kt_override.sngl`): the platform calls it, and shared code goes in a
-  plain func both call.
+  too, which holds because the checker refuses any reference a program makes
+  to an override func, a call or a value (`var f = leave`, a method value, a
+  select), on every target (`error_kt_override.sngl`): the platform calls it,
+  and shared code goes in a plain func both call.
 - **An override says when super runs, and may return.**
   `#[kt.override("m", super=before|after|never)]` sets
   `Func.KtOverrideSuper` (empty for `before`, so a default override's IR and
@@ -840,6 +841,28 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`TestActivityRootsAreRecorded`, `TestOverridesJoinTheirActivity`,
   `TestOneActivityRecordsItsRoots`, `TestContentBesideAnActivityJoinsNone`,
   `codegen/platform/android/activities_test.go`).
+- **One activity starts another by the `#id` of the node that renders it.**
+  `android.intent(p)` is the `Intent` for the activity `player #p { … }`
+  renders (`android.content.Intent(SnglProcess.context, Player::class.java)`),
+  `android.start(host, i)` starts it from the activity a program reads as
+  `android.host`, and `android.finish(host)` closes one
+  (`testdata/android_two_activities.txtar`,
+  `cmd/sngl/testdata/android_two_activities.txt`). Ruling: the argument is the
+  `#id`, not the component's name, which the checker refuses as a value -- a
+  component is no value, and the id is what already names one instance
+  (the lib's `intent[C any](activity C)` reads the argument's type, whose
+  host class names the Kotlin class). `checkIntents`
+  declines a call naming no activity this build declares (a component that is
+  no activity, one the app does not render beside the others, or any in a
+  sources-only build, whose activities are the host's classes), and walks the
+  package only in a build that reached one call (`ReachedMarks.Intents`, set
+  by `NoteReachedMarks`; `TestIntentCheckWalksOnlyABuildThatReachedOne`), so
+  a program using none allocates nothing new. Left out, as one activity
+  starting another is all that is built: a result handed back
+  (`startActivityForResult`), extras on the intent, a `sngl:ui/nav` stack
+  that crosses activities (each activity's `NavHost` is its own), and a test
+  of an activity that is not the launcher, since a test composes
+  `MainScreen`, the launcher's window.
 - **An activity or a service component declares its intent filters with
   marks, the launcher among them.**
   `#[android.intentFilter(actions=[…], categories=[…], schemes=[…], hosts=[…], paths=[…], pathPrefixes=[…], mimeTypes=[…])]` is one `<intent-filter>`: an

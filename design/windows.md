@@ -608,6 +608,22 @@ composes the window and never the activity: folded into the activity, the
 slot would be out of every test's reach. It was `android.activity` until the
 activity itself took the name.
 
+**`softInput` is not built, and the launcher icon is declined, not
+half-built.** Ruling: `android:windowSoftInputMode` is no option and no mark
+argument. The window is edge to edge, and whether the keyboard then covers a focused
+field is unknown until a device shows it (a field at the bottom of the
+window); the Ruling builds it only if one does, and goal 3 is otherwise met
+by that finding. Then it is one more
+per-activity setting shaped as `launchMode` is (a mark argument, `android.app`'s
+default for the launcher). `cleartext` is the other new `<application>`
+attribute, a `Build` column like `class` and `theme`. An `icon` or
+`iconMonochrome` that cannot be read or drawn declines the build naming its
+file, as does an `iconMonochrome` with no SVG `icon`: the drawables the
+manifest names would dangle and aapt fail late, far from the path written
+(`TestAnIconThatCannotBeUsedDeclines`). A themed icon is the `iconMonochrome`
+SVG where set, else the icon's own foreground tinted
+(`TestAdaptiveIconHasAMonochromeLayer`).
+
 **The app's Activity is a component of `sngl:platform/android`, and Go writes
 none.** `activity` is marked `#[android.component(activity)]`, binds
 `#[kt.self("MainActivity")] var self`, and is everything the scaffold's

@@ -14,3 +14,14 @@
 // components are still written by name in a switch in compose_ir.go. Each
 // needs something the generic intrinsic emitter cannot yet say; the comment
 // on each says which.
+//
+// An app is its classes. `application` is the app's `Application`, which every
+// app holds (a program's own replaces the library's) and which starts the
+// process; `activity` is the launcher's, and an `android.app` shows as many
+// activities as its slot holds, each a class component marked
+// `#[android.component(activity)]` that one starts from another with
+// `android.start(host, android.intent(p))`, `#p` being the node that renders
+// the other. `#[android.launcher]` and `#[android.intentFilter(…)]` say what
+// the manifest's `<intent-filter>`s hold. The app's `theme` (`system`,
+// `light` or `dark`) is the Compose theme, the system bars and the window
+// before the first frame.

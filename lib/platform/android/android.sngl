@@ -342,7 +342,9 @@ enum Theme { system, light, dark }
 
 // The system bars' style the app's `theme` says: transparent, with icons
 // that read over the theme's background. The generated theme declares it in
-// the app's package, which the dot says.
+// the app's package, which the dot says. A sources-only host supplies
+// `AppTheme` and `appBarStyle(dark: Boolean? = null)` in its
+// `<package>.ui.theme`.
 #[kt.native("appBarStyle", ".ui.theme.appBarStyle")]
 func barStyle() SystemBarStyle
 
