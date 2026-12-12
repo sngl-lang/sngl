@@ -58,7 +58,7 @@ func testTheCurrentPagesTitleIsRead(t test.Test, c site) {
     t.assert(c.heading.value == "Site - Home")
 }
 -- testrun/android/kotlin/app.sngl/site/1 --
-sha256:4966308184964a1e8fd7f025a53477b0
+sha256:8fdab7175da838b74ff752152cf14694
 {
   "results": [
     {

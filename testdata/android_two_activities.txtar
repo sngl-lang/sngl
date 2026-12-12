@@ -298,4 +298,4 @@ fun PlayerScreen(state: MainScreenState = SnglProcess.started(LocalContext.curre
 fun resumed__inst0() {
 }
 -- run/kotlin/android --
-pass sha256:c3616dcdedbd250986ae70b465fd6c4c
+pass sha256:094c0bb681e2c5aef8bf801468f51728

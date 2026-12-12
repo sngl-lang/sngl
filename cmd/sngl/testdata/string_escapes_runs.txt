@@ -39,7 +39,7 @@ func testAStringKeepsWhatItWrote(t test.Test, c receipt) {
     t.assert(string.length("a\x0cb") == 3 && "$cost" != "")
 }
 -- testrun/android/kotlin/app.sngl/receipt/1 --
-sha256:10511ff17478795c76e3c452481cae4f
+sha256:7e2180ad0bbf14f7730f309e3dea2e3f
 {
   "results": [
     {

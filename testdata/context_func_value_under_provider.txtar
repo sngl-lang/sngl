@@ -489,6 +489,6 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:9a7d7392e613aad64342e032db15ab64
 -- run/kotlin/android --
-pass sha256:1b0d9f59ec320edcfd654a9b6d54fb39
+pass sha256:a9bd0445dae4732c0121b99a12d0e2dc
 -- run/none/html --
 pass sha256:f32eb0e3f50bc1a14e1031620a0b2d21

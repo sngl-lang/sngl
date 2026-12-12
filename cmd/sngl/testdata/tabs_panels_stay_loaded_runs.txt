@@ -205,7 +205,7 @@ func testASwipeLeftChoosesTheNextTab(t test.Test, c pages) {
     t.assert(c.changed == 0)
 }
 -- testrun/android/kotlin/app.sngl/panels/1 --
-sha256:70d7f86f6cfcddf8395d967dcc905d94
+sha256:19fa4f995f5fe654026edb49aa782165
 {
   "results": [
     {
@@ -223,7 +223,7 @@ sha256:70d7f86f6cfcddf8395d967dcc905d94
   ]
 }
 -- testrun/android/kotlin/swipe.sngl/pages/1 --
-sha256:0679cad49409881d5e6efd3141087c53
+sha256:e82667ac6da2d9c298b8113ffd238084
 {
   "results": [
     {

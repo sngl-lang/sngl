@@ -101,7 +101,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/android/kotlin/app.sngl/names/1 --
-sha256:828f4dc4c5f7ab6acfbd0949c92125ec
+sha256:b02d592bd200acc096a1c39b43b64c88
 {
   "results": [
     {

@@ -566,4 +566,4 @@ go 1.23
 
 require duckfam.us/sngl v0.0.0-00010101000000-000000000000
 -- run/kotlin/android --
-pass sha256:e96e04d8abb59618b8e7c95cf1db5a54
+pass sha256:010d76e58b7756ee8a99e39a0609bea8

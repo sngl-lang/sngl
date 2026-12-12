@@ -185,4 +185,4 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 -- run/kotlin/android --
-pass sha256:a8bfa2dc0bf743f0d516e233e22327c8
+pass sha256:96a0c3dd08288ec1c3b671c53d6c60cd

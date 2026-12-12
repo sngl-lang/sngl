@@ -980,6 +980,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:d4490843b25e1cb9576ecc8039eaabef
 -- run/kotlin/android --
-pass sha256:6ccc73e5e7d1ef635ddd73915c67b22c
+pass sha256:fff67fbfe59f601ca1df0dec93bd0442
 -- run/none/html --
 pass sha256:a96e68aaabbc7867c8228bd0d6373e6d

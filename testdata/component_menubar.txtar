@@ -708,6 +708,6 @@ pass sha256:6cf7977493492dbc94787d14ba7c49fd
 -- run/go/fyne --
 pass sha256:90891e6eb1c4a22a5f4f758933065f0e
 -- run/kotlin/android --
-pass sha256:e4f1d03b441f2859286d53577b4983fe
+pass sha256:cec23fd250230a22a141804e83c956ce
 -- run/none/html --
 pass sha256:e62aa62ccbe7c01fe624e5e6cad90e2e

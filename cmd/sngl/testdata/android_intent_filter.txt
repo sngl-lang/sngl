@@ -221,7 +221,7 @@ android.app #phone(package="us.x.filters") {
     </application>
 </manifest>
 -- testrun/build/android/kotlin/phone/app.sngl/1 --
-sha256:39cb36394ad2fb623c6bdae2cec6f6c8
+sha256:38399ee4fa588410581095b8e1ca871d
 {
   "stdout": "phone"
 }

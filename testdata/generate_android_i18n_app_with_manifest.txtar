@@ -639,4 +639,4 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
 -- out/kotlin/android/assets/i18n.manifest.json --
 {"Hello":{"en":"Hello","fr":"Bonjour"}}
 -- run/kotlin/android --
-pass sha256:d889c4937c060abe328fe3df919b4419
+pass sha256:69a7c94adba26eb9dad8a9e1de8186bf

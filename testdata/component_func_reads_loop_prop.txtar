@@ -4587,7 +4587,7 @@ pass sha256:6569d533ec75cf24627886e8f13f22c9
 -- run/go/gtk4 --
 pass sha256:fb7c95896b02c52a1196bc4d0b9e0e5e
 -- run/kotlin/android --
-pass sha256:70fb8bf08555c293f2f3d6d5519bedb5
+pass sha256:f4cf67d100e26824f72dac8b1937389a
 -- run/none/html --
 pass sha256:853414fe5355ff16a7d1c0cffecaa64d
 -- testrun/html/none/component_func_reads_loop_prop.sngl/main/1 --

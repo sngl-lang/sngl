@@ -1210,4 +1210,4 @@ object SnglProto {
     }
 }
 -- run/kotlin/android --
-pass sha256:6220bfa5192ae13c5115d9b2386707ed
+pass sha256:2cc882d6f3f9feb7d43f14a5adddc53d

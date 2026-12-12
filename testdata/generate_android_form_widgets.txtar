@@ -536,4 +536,4 @@ private class SnglCommitOnBlurNode(var commit: SnglCommit) : Modifier.Node(), Fo
     }
 }
 -- run/kotlin/android --
-pass sha256:704f7b408ba09e6feab414e419740a4c
+pass sha256:566b38e7e406413a56fee9242c664ec6

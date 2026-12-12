@@ -54,7 +54,7 @@ func testABadgeOfAnOptionIsRead(t test.Test, c held) {
     t.assert(c.inner.kind[1].value == "STONE")
 }
 -- testrun/android/kotlin/app.sngl/held/1 --
-sha256:f9796bea4a94e5910d44aea2a3a01a8b
+sha256:2b8c75469da5758b668354f301567ee1
 {
   "results": [
     {

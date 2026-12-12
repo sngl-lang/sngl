@@ -47,7 +47,7 @@ func testAMethodsAnswerIsAReceiver(t test.Test, c host) {
     t.assert(c.g.loud().map(func(s string) => string.length(s)).format(",") == "2,2")
 }
 -- testrun/android/kotlin/app.sngl/host/1 --
-sha256:464fb99e5bc7488d9799d15de74f7ab8
+sha256:9f7f850fc1bf6e8a8df273692000c65b
 {
   "results": [
     {

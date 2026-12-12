@@ -3900,7 +3900,7 @@ pass sha256:955d5f240e029f16516e5c59a41a5cd9
 -- run/go/gtk4 --
 pass sha256:a12aebf0d3d6eb53e897b1f2ab641d4e
 -- run/kotlin/android --
-pass sha256:2cafcde1f472c3284cbd85813221bde7
+pass sha256:8e91e489c99ed52a0319e4107de434cd
 -- run/none/html --
 pass sha256:6c759131e81a77412376dc948615b980
 -- testrun/html/none/component_map_index_write.sngl/main/1 --

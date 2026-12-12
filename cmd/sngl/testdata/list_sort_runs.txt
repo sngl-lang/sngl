@@ -94,7 +94,7 @@ func testClearLeavesACopyAlone(t test.Test) {
     t.assert(kept == [3, 1, 2])
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:7b24656e6c02d2b5862c1eeb56211499
+sha256:b3627dd16b8f39072ec2ec751efa009d
 {
   "results": [
     {

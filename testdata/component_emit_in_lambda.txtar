@@ -3828,7 +3828,7 @@ pass sha256:2d6755afd086b4d151b5597ef740d682
 -- run/go/gtk4 --
 pass sha256:e595bcac2c33da9f210c8b50d7b1dcc3
 -- run/kotlin/android --
-pass sha256:672c0216a762b06261bf4cf1da2c6a13
+pass sha256:f8ed78e9229dc80fd583de678263c839
 -- run/none/html --
 pass sha256:13bae548669b12ec9b65c46e7d8d7b10
 -- testrun/html/none/component_emit_in_lambda.sngl/main/1 --

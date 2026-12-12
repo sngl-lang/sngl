@@ -88,7 +88,7 @@ func testATestsWriteReachesThePage(t test.Test, c back) {
     t.assert(resets == before + 1)
 }
 -- testrun/android/kotlin/app.sngl/back/1 --
-sha256:15f268731962afa7c8b2cd144b04c355
+sha256:c00fe9ad3a4ad77e672671cb10188693
 {
   "results": [
     {

@@ -514,7 +514,7 @@ android.app #phone(package="us.x.two") {
     </application>
 </manifest>
 -- testrun/build/android/kotlin/phone/siblings.sngl/1 --
-sha256:4ac0e7089d19cbf7711e0a77008b7557
+sha256:6142024693292e452362bcb6149f6eea
 {
   "stdout": "phone"
 }

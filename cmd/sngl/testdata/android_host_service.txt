@@ -632,22 +632,22 @@ go.main #tui {
     </application>
 </manifest>
 -- testrun/build/android/kotlin/app.sngl/1 --
-sha256:0427a7776f490c6813efb2989e4973ca
+sha256:e0b6685d3c07db9fde711a036e524adc
 {
   "stdout": "app"
 }
 -- testrun/build/android/kotlin/ids.sngl/1 --
-sha256:8af5669c090db71f560b039a42a7f507
+sha256:79fb64b1d10d0f2b9c1645fc237c7030
 {
   "stdout": "app"
 }
 -- testrun/build/android/kotlin/phone/bare.sngl/1 --
-sha256:f08ea53101c17faa2ca704bcc357efe7
+sha256:80f97688b0696aeba974f96c42baf846
 {
   "stdout": "phone"
 }
 -- testrun/build/android/kotlin/two.sngl/1 --
-sha256:86222930263772a6461367fb98d620a1
+sha256:63372ff923eca2365ae5dd9829a0d305
 {
   "stdout": "app"
 }

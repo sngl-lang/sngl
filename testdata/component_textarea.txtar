@@ -3943,7 +3943,7 @@ pass sha256:9418d6a807227626765f9e831e913c15
 -- run/go/gtk4 --
 pass sha256:7da79b11d0cf70b0af7508fee4be907c
 -- run/kotlin/android --
-pass sha256:c47e1d9cc29372b0f01de72bfaf06190
+pass sha256:5687f76a5886fc1b8395f6db98a0517f
 -- run/none/html --
 pass sha256:df5432f42bd8b109b957c1aca95738ad
 -- testrun/html/none/component_textarea.sngl/main/1 --

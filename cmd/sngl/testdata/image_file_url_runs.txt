@@ -45,7 +45,7 @@ func testMissingFileFails(t Test, c pictures) {
     t.assert(c.failed != "")
 }
 -- testrun/android/kotlin/app.sngl/pictures/1 --
-sha256:6e4889ebe19066122f6ec9b503fbe131
+sha256:64a58f45058703b73b4cba52b0bc61f1
 {
   "results": [
     {

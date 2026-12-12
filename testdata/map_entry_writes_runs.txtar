@@ -6098,6 +6098,6 @@ pass sha256:ca275589714df8b43f6590d8357e67c4
 -- run/go/bubbletea --
 pass sha256:1248975aaf1c0141f09a014afe3602b0
 -- run/kotlin/android --
-pass sha256:27498ac39ea4f5f18c747e8647ae3422
+pass sha256:48606ba1d554d26445dacaa95c17e953
 -- run/none/html --
 pass sha256:1c1d4c74b66ea45a469530c02d523891

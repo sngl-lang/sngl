@@ -316,7 +316,7 @@ func testTheProgramClosesTheField(t Test, c app) {
     t.assert(c.main.query == "dogs")
 }
 -- testrun/android/kotlin/android.sngl/app/1 --
-sha256:87c73062d87dad40e2c7e1ba58667d17
+sha256:b47347613e40450beebd6817ca9f91d7
 {
   "results": [
     {

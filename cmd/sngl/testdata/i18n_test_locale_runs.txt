@@ -121,7 +121,7 @@ c.main #cwin32 {
   "{count, plural, one{# book} other{# books}}": {"translations": {"fr": "{count, plural, one{# livre} other{# livres}}"}}
 }
 -- testrun/android/kotlin/app.sngl/greeting/1 --
-sha256:c9e1bfd2fd05eff9af8807b15390e2fe
+sha256:514d74ae41c537c3e51b60ae19d249d4
 {
   "results": [
     {
@@ -131,7 +131,7 @@ sha256:c9e1bfd2fd05eff9af8807b15390e2fe
   ]
 }
 -- testrun/android/kotlin/app.sngl/outer/1 --
-sha256:0063219ecfaf53f2dff7dcbce13d7cc8
+sha256:a92c11fad5b998936677c0066820b38b
 {
   "results": [
     {
@@ -141,7 +141,7 @@ sha256:0063219ecfaf53f2dff7dcbce13d7cc8
   ]
 }
 -- testrun/android/kotlin/app.sngl/plain/1 --
-sha256:e065da5c21aecb1cd9f1e70bb8d9a193
+sha256:b59db9f8d31db44aca0dc7bd6fda0436
 {
   "results": [
     {

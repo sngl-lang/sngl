@@ -80,7 +80,7 @@ ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:7545c9d2113b467d312825f4569c6689
+sha256:9bfa74e96a161e290c4877df86a245a0
 {
   "results": [
     {

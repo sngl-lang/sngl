@@ -76,7 +76,7 @@ func testButt(t test.Test, c buttCap) {
     t.snapshot("butt")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:d3a1add1a6bd1b4c69bbdebfe0ef896e
+sha256:51189b525a5a5329d60feae8be995a39
 {
   "results": [
     {
@@ -90,7 +90,7 @@ sha256:d3a1add1a6bd1b4c69bbdebfe0ef896e
   }
 }
 -- testrun/android/kotlin/app.sngl/buttCap/1 --
-sha256:bf4f5c2477599a0d9689b5eca5be2ceb
+sha256:e1c55221b1f5dbdcce03bf4b9e11e56d
 {
   "results": [
     {
@@ -103,7 +103,7 @@ sha256:bf4f5c2477599a0d9689b5eca5be2ceb
   }
 }
 -- testrun/android/kotlin/app.sngl/roundCap/1 --
-sha256:f407e1b9e065f61184fa96d902b43e54
+sha256:62619869c7da1d2538e4a14ac5cf3593
 {
   "results": [
     {

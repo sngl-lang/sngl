@@ -2021,6 +2021,6 @@ pass sha256:3671366d9b98706fcfe7e2f178ea62aa
 -- run/go/fyne --
 pass sha256:94e2dc62b5794397daf83545aedc955d
 -- run/kotlin/android --
-pass sha256:5c2033428fb4bfb034f1d9ba0a38a293
+pass sha256:152ce0505302b7797c36430b94aeb62a
 -- run/none/html --
 pass sha256:1356d6695acda94df180df390835a00f

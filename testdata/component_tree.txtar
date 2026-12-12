@@ -799,7 +799,7 @@ pass sha256:d070fe9e90845246e3af0fde1f286e65
 -- run/go/fyne --
 pass sha256:fb5816a08beb7aae6fd52aede63be1e9
 -- run/kotlin/android --
-pass sha256:b808b1471e5aa46c37d7bddb37ed16a3
+pass sha256:fcec81b03a35cb00248f7e6ecd9df277
 -- run/none/html --
 pass sha256:db45c4b0cdd113b0ae606e75764959c2
 -- testrun/html/none/component_tree.sngl/main/1 --

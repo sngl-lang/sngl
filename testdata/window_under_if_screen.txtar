@@ -797,4 +797,4 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
 -- run/go/bubbletea --
 pass sha256:97737d6c80026eed7b6a4320b17356bb
 -- run/kotlin/android --
-pass sha256:db6775d9cf4a25e130f53b977cc95d11
+pass sha256:22d13c93ed6f1c45e081391eecc20a9b

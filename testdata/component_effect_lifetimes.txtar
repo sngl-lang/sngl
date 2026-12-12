@@ -7368,7 +7368,7 @@ pass sha256:5a3c915ece72dfb2fb15ac0f8a39a4f7
 -- run/go/gtk4 --
 pass sha256:dba02ed87fb5b09c395aafc407cb2526
 -- run/kotlin/android --
-pass sha256:1589704c1ccc90b2e0def34129f17648
+pass sha256:cdc49a5683d190b347e3aacb74012cbf
 -- run/none/html --
 pass sha256:e09ec06079f8e6866b988692dca53a1e
 -- testrun/html/none/component_effect_lifetimes.sngl/branch/1 --
