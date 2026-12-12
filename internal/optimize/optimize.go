@@ -495,7 +495,7 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 	// A call only a component the build renders nowhere makes is no call
 	// of this build's: the lowering drops the component. So the decline
 	// stands only where it is outside every such component.
-	if skip = unrenderedNodes(pkg, cfg.Language); len(skip) == 0 {
+	if skip = ir.UnrenderedNodes(pkg, cfg.Language); len(skip) == 0 {
 		return declined
 	}
 	declined = nil

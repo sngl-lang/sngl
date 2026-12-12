@@ -1,7 +1,9 @@
 # A Kotlin native called only where a Go build renders nothing is no call that
-# build makes: a component under a branch the target's host folds away, and an
+# build makes: a component under a branch the target's host folds away, an
 # application component, a class of the Kotlin target, which a Go build drops
-# as it drops a service. The tui builds without them; the phone keeps both.
+# as it drops a service, and an activity only the phone renders, whose body
+# holds android's theme and a Kotlin composable and whose onCreate calls
+# android's functions. The tui builds without them; the phone keeps them.
 
 sngl generate --target tui --out=tui app.sngl
 ! grep 'logi' tui/model.go
@@ -12,6 +14,7 @@ sngl build --target tui -o bin app.sngl
 sngl generate --target phone --out=phone app.sngl
 grep 'class HelloApp : Application\(\)' phone/MainScreen.kt
 grep -count=2 'android.util.Log.i\(' phone/MainScreen.kt
+grep 'Layers\(activity = this@Main\)' phone/MainScreen.kt
 
 # One the tui renders is a call it would make: still declined.
 
@@ -45,6 +48,30 @@ component logger ui.node {
     ui.button(text="log", @click { n = logi("hello", "click") })
 }
 
+#[kt.native("Layers", "us.x.appgo.Layers")]
+component Layers(activity android.ComponentActivity, surfaces ...component ui.surface) ui.surface
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    #[kt.override("onCreate")]
+    func created(saved option[android.Bundle]) {
+        android.edgeToEdge(self)
+        android.startProcess(self)
+    }
+
+    android.host(self) {
+        android.theme {
+            Layers(activity=self) {
+                surfaces
+            }
+        }
+    }
+}
+
 component app ui.surface {
     ui.window(title="x") {
         helloApp()
@@ -56,7 +83,9 @@ component app ui.surface {
 }
 
 android.app #phone(package="us.x.appgo", gradle=false) {
-    app
+    main {
+        app
+    }
 }
 
 go.main #tui {
