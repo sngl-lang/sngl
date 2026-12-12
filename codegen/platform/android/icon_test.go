@@ -118,3 +118,39 @@ func outputText(t *testing.T, f *codegen.OutputFile) string {
 	}
 	return b.String()
 }
+
+// An icon the build cannot read or draw, or an option that has nothing to
+// apply to, declines naming what the app wrote, rather than building XML that
+// names drawables which do not exist.
+func TestAnIconThatCannotBeUsedDeclines(t *testing.T) {
+	dir := t.TempDir()
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="0" y="0" width="24" height="24"/></svg>`
+	write := func(name, text string) string {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	good := write("good.svg", svg)
+	bad := write("bad.svg", "not xml <")
+	missing := filepath.Join(dir, "missing.svg")
+	png := write("icon.png", "x")
+	for _, c := range []struct {
+		name string
+		cfg  Config
+		want string
+	}{
+		{"missing monochrome", Config{Icon: good, IconMonochrome: missing}, `iconMonochrome "` + missing + `": no such file`},
+		{"malformed monochrome", Config{Icon: good, IconMonochrome: bad}, `iconMonochrome "` + bad + `"`},
+		{"missing icon", Config{Icon: missing}, `icon "` + missing + `": no such file`},
+		{"malformed icon", Config{Icon: bad}, `icon "` + bad + `"`},
+		{"no icon", Config{IconMonochrome: good}, "iconMonochrome needs an SVG icon; the themed icon is a layer of the adaptive one"},
+		{"png icon", Config{Icon: png, IconMonochrome: good}, "iconMonochrome needs an SVG icon; the themed icon is a layer of the adaptive one"},
+	} {
+		_, err := iconFiles(c.cfg)
+		if _, ok := errors.AsType[*ir.TargetDeclined](err); !ok || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: got %v, want a decline holding %q", c.name, err, c.want)
+		}
+	}
+}

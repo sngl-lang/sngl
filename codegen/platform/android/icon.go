@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"image"
 	"image/png"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -46,14 +47,19 @@ func launcherIcon(cfg Config) string {
 // PNG resizing). Static resources like colors.xml and adaptive icon XMLs are
 // written by scaffoldSources.
 func iconFiles(cfg Config) ([]*codegen.OutputFile, error) {
-	if cfg.IconMonochrome != "" && !isSVGPath(cfg.IconMonochrome) {
-		return nil, ir.Decline("android", "iconMonochrome %q is not an SVG; the themed icon is a vector", cfg.IconMonochrome)
+	if cfg.IconMonochrome != "" {
+		switch {
+		case !isSVGPath(cfg.IconMonochrome):
+			return nil, ir.Decline("android", "iconMonochrome %q is not an SVG; the themed icon is a vector", cfg.IconMonochrome)
+		case !isSVGPath(cfg.Icon):
+			return nil, ir.Decline("android", "iconMonochrome needs an SVG icon; the themed icon is a layer of the adaptive one")
+		}
 	}
 	if cfg.Icon == "" {
 		return nil, nil
 	}
 
-	iconData, err := readIcon(cfg, cfg.Icon)
+	iconData, err := readIcon(cfg, "icon", cfg.Icon)
 	if err != nil {
 		return nil, err
 	}
@@ -63,18 +69,18 @@ func iconFiles(cfg Config) ([]*codegen.OutputFile, error) {
 	if isSVGPath(cfg.Icon) {
 		vd, err := svgToVectorDrawable(iconData)
 		if err != nil {
-			return nil, fmt.Errorf("converting SVG to VectorDrawable: %w", err)
+			return nil, ir.Decline("android", "icon %q: %v", cfg.Icon, err)
 		}
 		files = append(files, codegen.BytesFile("res/drawable/ic_launcher_foreground.xml", vd))
 
 		if cfg.IconMonochrome != "" {
-			monoData, err := readIcon(cfg, cfg.IconMonochrome)
+			monoData, err := readIcon(cfg, "iconMonochrome", cfg.IconMonochrome)
 			if err != nil {
 				return nil, err
 			}
 			mono, err := svgToVectorDrawable(monoData)
 			if err != nil {
-				return nil, fmt.Errorf("converting monochrome SVG to VectorDrawable: %w", err)
+				return nil, ir.Decline("android", "iconMonochrome %q: %v", cfg.IconMonochrome, err)
 			}
 			files = append(files, codegen.BytesFile("res/drawable/ic_launcher_monochrome.xml", mono))
 		}
@@ -88,7 +94,7 @@ func iconFiles(cfg Config) ([]*codegen.OutputFile, error) {
 	} else {
 		pngFiles, err := pngToMipmaps(iconData)
 		if err != nil {
-			return nil, fmt.Errorf("resizing icon PNG: %w", err)
+			return nil, ir.Decline("android", "icon %q: %v", cfg.Icon, err)
 		}
 		files = append(files, pngFiles...)
 	}
@@ -100,9 +106,10 @@ func isSVGPath(path string) bool {
 	return strings.HasSuffix(strings.ToLower(path), ".svg")
 }
 
-// readIcon reads an icon the app named: as written (CWD-relative) first, then
-// relative to the project dir.
-func readIcon(cfg Config, path string) ([]byte, error) {
+// readIcon reads an icon the app named by option: as written (CWD-relative)
+// first, then relative to the project dir. A file that cannot be read declines,
+// naming it.
+func readIcon(cfg Config, option, path string) ([]byte, error) {
 	resolved := path
 	if !filepath.IsAbs(resolved) {
 		if _, err := os.Stat(resolved); err != nil && cfg.ProjectDir != "" {
@@ -111,20 +118,12 @@ func readIcon(cfg Config, path string) ([]byte, error) {
 	}
 	data, err := os.ReadFile(resolved)
 	if err != nil {
-		return nil, fmt.Errorf("reading icon %s: %w", path, err)
+		if pe, ok := errors.AsType[*fs.PathError](err); ok {
+			err = pe.Err
+		}
+		return nil, ir.Decline("android", "%s %q: %v", option, path, err)
 	}
 	return data, nil
-}
-
-// iconResources is iconFiles for the writers: an icon that cannot be read or
-// drawn costs the app its icon, as ever; only a decline, which the app asked
-// for, fails the build.
-func iconResources(cfg Config) ([]*codegen.OutputFile, error) {
-	files, err := iconFiles(cfg)
-	if _, ok := errors.AsType[*ir.TargetDeclined](err); ok {
-		return nil, err
-	}
-	return files, nil
 }
 
 // pngToMipmaps resizes a PNG to each mipmap density.

@@ -280,7 +280,7 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			}
 			codegen.MarkBoilerplate(sink, f.Name)
 		}
-		iconRes, err := iconResources(cfg)
+		iconRes, err := iconFiles(cfg)
 		if err != nil {
 			return err
 		}
@@ -316,7 +316,7 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			}
 			codegen.MarkBoilerplate(sink, f.Name)
 		}
-		iconRes, err := iconResources(cfg)
+		iconRes, err := iconFiles(cfg)
 		if err != nil {
 			return err
 		}
