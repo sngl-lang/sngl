@@ -373,4 +373,4 @@ fun SnglMenuEntry(label: String, enabled: Boolean, checked: Boolean, modifier: M
     )
 }
 -- run/kotlin/android --
-pass sha256:c35b51cd45321557fa064b67e77a2f8f
+pass sha256:930797a650c7d866a4363ca5f06965d1

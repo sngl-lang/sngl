@@ -15,7 +15,7 @@ ui.app(title="Hello") {
     ui.text(value="hello")
 }
 -- testrun/build/android/kotlin/app.sngl/1 --
-sha256:d2d1043d103fb367b172a806df90e1ad
+sha256:d0a7e283116d09f45e50d49afac38fdc
 {
   "stdout": "app"
 }

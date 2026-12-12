@@ -640,6 +640,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:fe91655ca18371e58996d54d5af74847
 -- run/kotlin/android --
-pass sha256:87741d73490ae40e5f1ef412735275c8
+pass sha256:adf9c8b70db24de9b964c1c22c17edd1
 -- run/none/html --
 pass sha256:fad5c96b7ef43a5b43967ed0107ca838

@@ -576,4 +576,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:aee7408e095f7ee428f5cdfde33b4572
+pass sha256:50df7bb8f1a25c05ed7bee10bc538f83

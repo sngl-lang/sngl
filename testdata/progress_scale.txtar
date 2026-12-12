@@ -3151,6 +3151,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/gtk4 --
 pass sha256:572c9c9079d55f5f30a957864de93445
 -- run/kotlin/android --
-pass sha256:6117dd0bd0bb43d82e437d2c403e4485
+pass sha256:7758ab5987f3ad88dc780160e7c0e7ea
 -- run/none/html --
 pass sha256:0879ff7e5cdd75bbcc289d54c8a7c1aa

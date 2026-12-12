@@ -29,7 +29,7 @@ object Tabs {
         (CustomTabColorSchemeParams.Builder().setToolbarColor(7).build().toolbarColor ?: 0).toLong()
 }
 -- testrun/build/android/kotlin/app.sngl/1 --
-sha256:cb088d63a5046dfa6b7a64ed572ba7c5
+sha256:40386eae839aef544ad13e413a16c81d
 {
   "stdout": "app"
 }

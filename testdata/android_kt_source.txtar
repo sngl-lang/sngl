@@ -148,4 +148,4 @@ object Greeter {
     fun greet(name: String): String = "hello " + name
 }
 -- run/kotlin/android --
-pass sha256:e26dae123c59ead8ed2f69d73a2e294a
+pass sha256:30de57ed52fc89e45d9f97f9cfe78e40

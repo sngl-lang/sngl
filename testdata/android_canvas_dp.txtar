@@ -370,4 +370,4 @@ fun SnglRemoteImage(url: String) {
     Image(bitmap = shown, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
 -- run/kotlin/android --
-pass sha256:db288d5d57532c90a3f0776adaf01d56
+pass sha256:71c8dd0bf2213f1fb3fbdea2c70b435a

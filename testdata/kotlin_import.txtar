@@ -155,7 +155,7 @@ class Counter(val start: Int) {
 
 fun shout(s: String): String = s.uppercase()
 -- run/kotlin/android --
-pass sha256:65b92c4eb7987219b5f3d6a459591fb0
+pass sha256:846b602ff94acb922d6954315deb424f
 -- testrun/kotlinc/1 --
 sha256:ca79f87bc2e623af7a49b0c37ebddeb6
 {

@@ -767,4 +767,4 @@ fun SnglScroll(
     Column(scrolled.onSizeChanged { extent = if (sideways) it.width else it.height }.snglFlexible(false), content = content)
 }
 -- run/kotlin/android --
-pass sha256:acbddb5e86bba76b7fb9b654a47d2a38
+pass sha256:65783436b495e1d66dc387fb24e9dd25

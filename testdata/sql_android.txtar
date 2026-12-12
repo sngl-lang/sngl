@@ -1156,4 +1156,4 @@ object SnglSql {
     }
 }
 -- run/kotlin/android --
-pass sha256:c73327e48d81d8dbe511269db7edc8fa
+pass sha256:a492c2a9a8122919e6fcd532b6a400fc

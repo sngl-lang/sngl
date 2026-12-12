@@ -2012,6 +2012,6 @@ pass sha256:3671366d9b98706fcfe7e2f178ea62aa
 -- run/go/fyne --
 pass sha256:94e2dc62b5794397daf83545aedc955d
 -- run/kotlin/android --
-pass sha256:ad90b2484634a7a13fdda4bdc4fd0e55
+pass sha256:8283d428f753ef9c523c077f8452e088
 -- run/none/html --
 pass sha256:1356d6695acda94df180df390835a00f
