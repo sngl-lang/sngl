@@ -715,8 +715,9 @@ declaration itself. Two things about the name that are easy to get wrong:
   application first, which the class hands `this`
   (`testdata/android_application.txtar`). Its `onCreate` is super, the
   process's context, the funcs and then `SnglProcess.start(this)`, so the
-  process starts after what the program wrote, and any other method is
-  written as a class's; it has no `onDestroy`. The manifest names it through
+  process starts after what the program wrote. No other method touches the
+  process or reads state (one Android runs before `onCreate`, `attachBaseContext`,
+  has no application context to start it with); it has no `onDestroy`. The manifest names it through
   the `application` row's `class` column (`mavenpkg.AttrSpec.Build`, which no
   package declares, reads or writes: `applicationElement`), and a build
   holding one writes no `SnglApplication`. A foreign target drops its render

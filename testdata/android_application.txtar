@@ -3,9 +3,10 @@ is the app's Application: MainScreen.kt declares `class CogFeed :
 Application()`, the var's type its base, and the manifest's `<application>`
 names it. Its `onCreate` calls super, sets the process's context, runs the
 component's own `onCreate` func and then starts the process, so the process
-starts after what the program wrote and no method of the class reads state:
-the class holds no `__live_` field and no `state.` call, and a method after
-`onCreate` only asks that the process be started. Each func of the component
+starts after what the program wrote. No method of the class reads state: it
+holds no `__live_` field, no `state.` call and no `SnglProcess.started`, so a
+method Android runs before `onCreate` (`attachBaseContext`) starts nothing
+early; only `onCreate` touches the process. Each func of the component
 is a file-level fun whose first parameter is the application, which the class
 hands `this`, and `self` there reads that parameter.
 
@@ -14,6 +15,7 @@ names the program's (`android_application.txt`).
 
 deny * `class SnglApplication` -- the program's application is the one the manifest names
 deny * `__live_self__inst\d+: Application` -- the class holds no live field
+deny * `class CogFeed : Application\(\) \{\n(?:(?:    .*)?\n)*        val state = SnglProcess\.started` -- no method of the application touches the process but onCreate, which starts it
 deny * `state\.(created|trimmed)__inst0` -- the application's funcs read no state
 
 targets android
@@ -29,6 +31,9 @@ func logi(tag string, msg string) int
 #[kt.native("getPackageName", "", method)]
 func packageName(a android.Application) string
 
+#[kt.native("android.content.Context")]
+struct Context {}
+
 #[android.component(application)]
 component cogFeed ui.node {
     #[kt.self]
@@ -37,6 +42,11 @@ component cogFeed ui.node {
     #[kt.override("onCreate")]
     func created() {
         logi("cogfeed", "application " + packageName(self))
+    }
+
+    #[kt.override("attachBaseContext")]
+    func attached(base Context) {
+        logi("cogfeed", "attach")
     }
 
     #[kt.override("onTrimMemory")]
@@ -141,9 +151,13 @@ class CogFeed : Application() {
         SnglProcess.start(this)
     }
 
+    override fun attachBaseContext(p0: android.content.Context) {
+        super.attachBaseContext(p0)
+        attached__inst0(this, p0)
+    }
+
     override fun onTrimMemory(p0: Int) {
         super.onTrimMemory(p0)
-        val state = SnglProcess.started(this)
         trimmed__inst0(this, p0)
     }
 }
@@ -179,6 +193,10 @@ fun created__inst0(self__inst0: android.app.Application) {
     android.util.Log.i("cogfeed", ("application " + self__inst0.getPackageName()))
 }
 
+fun attached__inst0(self__inst0: android.app.Application, base: android.content.Context) {
+    android.util.Log.i("cogfeed", "attach")
+}
+
 fun trimmed__inst0(self__inst0: android.app.Application, level: Int) {
     android.util.Log.i("cogfeed", ("trim " + level.toString()))
 }
@@ -187,4 +205,4 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT), navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT))
 }
 -- run/kotlin/android --
-pass sha256:be9e885f36e17f8710cb008e4a8351ea
+pass sha256:dfe744c90aaf94e0742fb82129e5a8a3

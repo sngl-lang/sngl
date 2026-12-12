@@ -153,8 +153,8 @@ func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []ho
 // super, gives the process its context, runs the component's funcs and then
 // starts the process, so no func runs before it can reach what the program
 // set up. The class holds no state and is alive until the process ends, so it
-// sets no self, has no onDestroy and its onCreate reads no state; every other
-// method is written as any class's. Each func is a file-level fun taking the
+// sets no self, has no onDestroy, and no method reads state or starts the
+// process but onCreate. Each func is a file-level fun taking the
 // application, which the class hands `this`.
 func writeApplicationClassKt(b *strings.Builder, kc *kotlin.KtIRContext, hc hostClass, methods []*hostOverride) error {
 	methods = withMethod(methods, "onCreate", "", "", true)
@@ -177,9 +177,10 @@ func writeApplicationClassKt(b *strings.Builder, kc *kotlin.KtIRContext, hc host
 		if o.super == "" {
 			b.WriteString(superCall)
 		}
-		if o.method != "onCreate" {
-			b.WriteString("        val state = SnglProcess.started(this)\n")
-		} else {
+		// Only onCreate touches the process: a method Android runs before it
+		// (attachBaseContext) has no applicationContext to start it with, and
+		// the class's funcs read no state.
+		if o.method == "onCreate" {
 			b.WriteString("        SnglProcess.context = applicationContext\n")
 		}
 		for _, call := range o.calls {

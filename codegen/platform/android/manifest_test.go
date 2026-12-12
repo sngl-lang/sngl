@@ -346,11 +346,7 @@ func TestApplicationElementJoinsTheBuilds(t *testing.T) {
 		t.Errorf("want %q in:\n%s", want, b.String())
 	}
 	d.TestMode = true
-	b.Reset()
-	writeManifestXML(&b, d)
-	// The activity beneath it is named; the <application> is not.
-	app, _, _ := strings.Cut(b.String(), "<activity")
-	if strings.Contains(app, "android:name=") {
-		t.Errorf("a test's application names a class:\n%s", b.String())
+	if slices.ContainsFunc(applicationElement(d).Attrs, func(a ir.ManifestAttr) bool { return a.Name == "class" }) {
+		t.Errorf("a test's application names a class: %v", applicationElement(d).Attrs)
 	}
 }

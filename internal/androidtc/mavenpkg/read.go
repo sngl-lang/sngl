@@ -309,6 +309,7 @@ func (r *reader) element(n *node, top bool) (ir.ManifestElement, string) {
 		at := -1
 		if a.Name.Space == androidNS {
 			for i, s := range spec.Attrs {
+				// A Build column is the build's: no manifest's attribute is one.
 				if s.XML == "android:"+a.Name.Local && !s.Build {
 					at = i
 				}
