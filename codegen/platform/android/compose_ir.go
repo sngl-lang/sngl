@@ -55,9 +55,11 @@ type irComposeContext struct {
 	// tickSeq names each timer's handler uniquely within a composable, so
 	// two timers' don't collide.
 	tickSeq int
-	// content is the node MainScreen is composed in place of, where an
-	// activity's body is written around it (activityBodyKt).
-	content *ir.NodeInst
+	// content is the node the activity's composable, contentScreen, is
+	// composed in place of, where its body is written around it
+	// (activityBodyKt).
+	content       *ir.NodeInst
+	contentScreen string
 }
 
 func (cc *irComposeContext) line(format string, args ...any) {
@@ -68,7 +70,7 @@ func (cc *irComposeContext) renderStmt(stmt ir.Stmt) {
 	switch s := stmt.(type) {
 	case *ir.NodeInst:
 		if cc.content != nil && s == cc.content {
-			cc.line("MainScreen()")
+			cc.line("%s()", cc.contentScreen)
 			return
 		}
 		if ir.IsTimerPrimitive(s.Component.In(cc.kc.Ctx.Pkg)) {

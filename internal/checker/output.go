@@ -297,9 +297,11 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 // holdInActivity puts what host holds inside the activity its platform's
 // package declares -- the component marked `#[android.component(activity)]`,
 // found by the mark -- unless something it holds is an activity of the
-// program's own. Every android app has exactly one activity: `ui.app`'s
-// override writes the lib's, and a program writing `android.app #id { … }`
-// gets it without writing it, as its app always had a MainActivity. The
+// program's own; then a surface it holds beside them, holding none, is an
+// error, since only an activity shows one. Every android app has an
+// activity: `ui.app`'s override writes the lib's, and a program writing
+// `android.app #id { … }` gets it without writing it, as its app always had
+// a MainActivity. The
 // host's own body is never rendered (ir.BuildBody takes what it holds), so
 // its declaration cannot say this, and it is said here, once, before the
 // analyses and the family check that follow read the body as written.
@@ -316,6 +318,19 @@ func (c *checker) holdInActivity(host *ir.NodeInst) {
 		return
 	}
 	if c.holdsActivity(host.Children, isActivity) {
+		// Activities are siblings, each showing its own surfaces: a surface
+		// beside them is shown by none.
+		for _, s := range host.Children {
+			n, ok := s.(*ir.NodeInst)
+			if !ok {
+				continue
+			}
+			comp := n.Component.In(c.pkg)
+			if comp == nil || isActivity(comp) || !ir.IsSurfaceFamily(comp.Family.In(c.pkg)) || c.holdsActivity([]ir.Stmt{n}, isActivity) {
+				continue
+			}
+			c.error(c.nodePos(n), "%s is beside an activity of the program's; an activity shows a surface, so write it inside one", n.Name)
+		}
 		return
 	}
 	act := hc.Pkg.Components[i]

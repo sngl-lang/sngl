@@ -1,20 +1,46 @@
-# An android app has one activity, which shows its window. `ui.app` writes
-# sngl:platform/android's around its window, so an activity of the program's
-# own rendered in it is a second: two classes each setting the content, the
-# manifest naming one, and the other's onCreate reading a self no instance
-# set. It is declined, naming both components as they are written. (An
-# `android.app` the program writes takes the program's activity in place of
-# the library's: android_default_activity.txt.)
+# An android app shows as many activities as its `android.app` holds side by
+# side, each a class and a composable of its own (the Kotlin is
+# testdata/android_two_activities.txtar). An activity rendered inside another's
+# window holds nothing an activity holds, and is declined, naming both
+# components as they are written: `ui.app` writes sngl:platform/android's
+# activity around its window, so an activity of the program's own rendered in
+# it is one of those. (An `android.app` the program writes takes the program's
+# activity in place of the library's: android_default_activity.txt.)
 
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=out two.sngl
 stderr 'components mine and activity are both activities'
 stderr 'an app has one'
 ! exists out/MainScreen.kt
 
-# Two of the program's own in one android.app are two as well.
+# Two of the program's own, one in the other's window, are declined as well.
 
 ! sngl generate --target phone --opt=main=true --opt=gradle=false --out=pair pair.sngl
 stderr 'components second and first are both activities'
+
+# Two side by side build: the manifest lists both, the launcher exported and
+# the other not, each with its mark's settings, and names the application.
+
+sngl generate --target phone --opt=main=true --opt=gradle=false --out=sib siblings.sngl
+cmp sib/AndroidManifest.xml want.xml
+sngl build --target phone siblings.sngl
+[toolchain] exists phone
+
+# A launcher starts one activity, so two marked as one are declined.
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=l launchers.sngl
+stderr 'components main and player both carry the MAIN/LAUNCHER intent filter; a launcher starts one activity'
+
+# An override whose component is rendered beside the two activities, in none
+# of them, has no class to be a method of.
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=s stray.sngl
+stderr 'its component is rendered in no activity, and the app has 2'
+
+# A window beside an activity of the program's is in no activity, and the
+# check says to write it inside one.
+
+! sngl check beside.sngl
+stderr 'is beside an activity of the program.s'
 
 -- two.sngl --
 import android "sngl:platform/android"
@@ -79,4 +105,190 @@ android.app #phone(package="us.x.pair") {
             second()
         }
     }
+}
+-- siblings.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component hears ui.node {
+    var left = 0
+
+    #[kt.override("onUserLeaveHint")]
+    func leaving() {
+        left += 1
+    }
+
+    ui.text(value="left {left}")
+}
+
+component page ui.node {
+    hears()
+}
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity, supportsPictureInPicture=true, launchMode="singleTask")]
+component player(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    #[kt.override("onResume")]
+    func resumed() {}
+
+    surfaces
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { page() } }
+    player { ui.window(title="video") { page() } }
+}
+-- launchers.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity)]
+#[android.launcher]
+component player(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    surfaces
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { ui.text(value="home") } }
+    player { ui.window(title="video") { ui.text(value="video") } }
+}
+-- stray.sngl --
+import android "sngl:platform/android"
+import family "sngl:family"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component listens ui.node {
+    #[kt.override("onLowMemory")]
+    func low() {}
+}
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity)]
+component player(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    surfaces
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { ui.text(value="home") } }
+    player { ui.window(title="video") { ui.text(value="video") } }
+    #[family.crosses]
+    listens()
+}
+-- beside.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="x") { ui.text(value="x") } }
+    ui.window(title="y") { ui.text(value="y") }
+}
+-- want.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="us.x.two"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="us.x.two.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <permission android:name="us.x.two.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature" />
+    <application
+        android:name=".SnglApplication"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:allowBackup="true"
+        android:label="Two"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".Main"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".Player"
+            android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:launchMode="singleTask">
+        </activity>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="us.x.two.androidx-startup"
+            android:exported="false">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup" />
+        </provider>
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="true"
+            android:enabled="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
+-- testrun/build/android/kotlin/phone/siblings.sngl/1 --
+sha256:2228f06cc3ca1f22a207c0991777da5f
+{
+  "stdout": "phone"
 }

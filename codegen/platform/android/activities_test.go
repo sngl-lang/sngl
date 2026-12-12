@@ -216,6 +216,58 @@ func TestOverridesJoinTheirActivity(t *testing.T) {
 	}
 }
 
+// TestOneActivityHasOneView: a build reaching one activity is cut into one
+// view, MainScreen, which is what activityContent parts the body into, as it
+// was before an app could show several.
+func TestOneActivityHasOneView(t *testing.T) {
+	pkg := lowerSrc(t, `import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component hears ui.node {
+    var left = 0
+
+    #[kt.override("onUserLeaveHint")]
+    func leaving() {
+        left += 1
+    }
+
+    ui.text(value="left {left}")
+}
+
+ui.app { hears() }
+`)
+	var activities []*ir.HostClass
+	for _, v := range pkg.Vars {
+		if isActivitySelf(v) {
+			activities = append(activities, v.SelfOf)
+		}
+	}
+	if len(activities) != 1 {
+		t.Fatalf("activities: %d, want 1", len(activities))
+	}
+	views, beside, err := activityViews(pkg, pkg.Body, activities, func(ir.Stmt) bool { return false })
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, around, err := activityContent(pkg, pkg.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(views) != 1 || len(beside) != 0 {
+		t.Fatalf("views %d, beside %d; want one view and nothing beside", len(views), len(beside))
+	}
+	v := views[0]
+	if v.Class != nil || v.Screen != "MainScreen" {
+		t.Errorf("the view is of %v, composed as %q; want no class and MainScreen", v.Class, v.Screen)
+	}
+	if !slices.Equal(v.View, view) || !slices.Equal(v.Around, around) {
+		t.Errorf("the view is not activityContent's: view %d/%d statements, around %d/%d nodes", len(v.View), len(view), len(v.Around), len(around))
+	}
+	if len(around) == 0 {
+		t.Errorf("activityContent found nothing around the window; the test reads nothing")
+	}
+}
+
 func TestOneActivityRecordsItsRoots(t *testing.T) {
 	pkg := lowerSrc(t, `import kt "sngl:language/kotlin"
 import ui "sngl:ui"

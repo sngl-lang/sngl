@@ -641,22 +641,36 @@ the library's.
 
 `ui.app` does not yield that way. Its override writes the library's activity
 around its window, and a program's own activity rendered in a `ui.app` is in
-that window, where it can hold nothing an activity holds; the build reaches
-two activities and declines, naming both (`hostClasses`,
-`cmd/sngl/testdata/android_two_activities.txt`). The two ways an app gets its
-activity are otherwise one program: a component reading `android.host` is
-generated the same under each, byte for byte
+that window, where it can hold nothing an activity holds; the build finds it
+in the library's view and declines, naming both, the inner first
+(`hostClasses`, `cmd/sngl/testdata/android_two_activities.txt`). The two ways
+an app gets its activity are otherwise one program: a component reading
+`android.host` is generated the same under each, byte for byte
 (`cmd/sngl/testdata/android_host_read.txt`), which the slot table had to learn
 for `ui.app` (`design/language.md`, Contexts).
 
-The lowering splices the activity like any class component, so nothing marks
-where its body ends and its slot's content begins; android parts the view at
-the window (`activityContent`). A native composable of the surface family
-holds surfaces, so it stands outside the window: those nodes are the
-activity's, and what they hold is MainScreen's, in their place. So MainScreen
-is the window and what is written beside it, as before -- a root effect in
+An `android.app` shows as many activities as its slot holds side by side,
+each a class and a composable of its own (`testdata/android_two_activities.txtar`).
+A surface beside a program's activity, holding none, is in no activity, and
+the checker says to write it inside one (`holdInActivity`). The lowering
+splices each activity like any class component, and marks the roots of its
+spliced body with the activity's class (`ir.ActivityRoot`), so android cuts
+the body into one view per activity by `ir.ActivityOf` (`activityViews`). A
+build reaching fewer than two has one view, the whole body, as before. With
+more, a root effect of no activity is above every window, where the process
+starts, and anything else of none that draws is declined; one that draws
+nothing -- what a component with no view leaves -- is no activity's. Within a
+view, a native composable of the surface family holds surfaces, so it stands
+outside the window: those nodes are the activity's own (`activityContent`),
+and what they hold is its composable's, in their place. So the composable is
+the window and what is written beside it, as before -- a root effect in
 `android.app`'s slot is still above the window -- and only the class composes
-the activity's body, around `MainScreen()` (`activityBodyKt`). A test, a
+the activity's body, around a call of the composable (`activityBodyKt`). The
+launcher's (the first activity where none is one) is `MainScreen`; another is
+`<Class>Screen`, and two launchers are declined, a launcher starting one
+activity. Each composable takes the one `MainScreenState`, the process's, and
+holds one window (`codegen.SoleScreen`), which closing finishes its own
+activity (`closeWithWindow`). A test, a
 sources-only build and a batch snapshot draw MainScreen and never the
 activity, as they never ran the scaffold's MainActivity: Robolectric hosts
 MainScreen in an activity of its own, a sources-only build's host extends

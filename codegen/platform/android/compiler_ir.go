@@ -588,15 +588,27 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	if err != nil {
 		ctx.Fail(err)
 	}
-	// The package body is the view, and the Screen in it is the window: a
-	// harness that isolated a component has none, and draws that component's
-	// body in its place. The activity's own body around the window is its
-	// class's to compose.
-	view, around, err := viewStmts(ctx)
+	// The package body is the view, one per activity, and the Screen in each
+	// is its window: a harness that isolated a component has none, and draws
+	// that component's body in its place. Each activity's own body around its
+	// window is its class's to compose.
+	var activityDecls []*ir.HostClass
+	for _, v := range info.selves {
+		if isActivitySelf(v) {
+			activityDecls = append(activityDecls, v.SelfOf)
+		}
+	}
+	views, beside, err := buildViews(ctx, activityDecls)
 	if err != nil {
 		ctx.Fail(err)
+		views = []activityView{{Screen: mainScreen}}
 	}
-	mainStacks := nav.stacksIn(view)
+	viewStacks := make([][]*navStackK, len(views))
+	var allStacks []*navStackK
+	for i, v := range views {
+		viewStacks[i] = nav.stacksIn(v.View)
+		allStacks = append(allStacks, viewStacks[i]...)
+	}
 
 	// Collect the non-computed user funcs we'll emit as
 	// MainScreenState members in test mode. Need this list in two
@@ -718,7 +730,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			ctx.Fail(ir.Decline("android", "component %s is the host class %s, one instance for the process, and it is rendered conditionally or repeated; render it unconditionally and decide inside it", hc.Component, hc.Name))
 		}
 	}
-	classes, err := hostClasses(info.selves, info.application, info.secondApplication, overrides, stateMembers, cfg, kc, ctx, around)
+	classes, err := hostClasses(info.selves, info.application, info.secondApplication, overrides, stateMembers, cfg, kc, ctx, views)
 	if err != nil {
 		ctx.Fail(err)
 	}
@@ -757,19 +769,29 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// what runs where the process starts as none at all (composedKC,
 	// unhostedKC). Each is a context of its own only where the program reads
 	// the activity there, so a program reading none is written as it was.
-	rootEffects := rootEffectNodes(ctx, view)
-	var composed []any
-	for _, s := range view {
-		if n, ok := s.(*ir.NodeInst); !ok || !slices.Contains(rootEffects, n) {
-			composed = append(composed, s)
+	// Root effects are what is beside every activity and those at the top
+	// of each one's view.
+	rootEffects := rootEffectNodes(ctx, beside)
+	for _, v := range views {
+		rootEffects = append(rootEffects, rootEffectNodes(ctx, v.View)...)
+	}
+	hostCaptured := make([]bool, len(views))
+	screenKCs := make([]*kotlin.KtIRContext, len(views))
+	ambientHost := false
+	for i, v := range views {
+		var composed []any
+		for _, s := range v.View {
+			if n, ok := s.(*ir.NodeInst); !ok || !slices.Contains(rootEffects, n) {
+				composed = append(composed, s)
+			}
 		}
+		hostCaptured[i] = readsActivity(ctx.Pkg, composed...)
+		screenKCs[i] = kc
+		if hostCaptured[i] {
+			screenKCs[i] = composedKC(kc, info.selves)
+		}
+		ambientHost = ambientHost || hostCaptured[i]
 	}
-	screenKC := kc
-	hostCaptured := readsActivity(ctx.Pkg, composed...)
-	if hostCaptured {
-		screenKC = composedKC(kc, info.selves)
-	}
-	ambientHost := hostCaptured
 	for _, comp := range ctx.NonRootComponents() {
 		ambientHost = ambientHost || componentReadsActivity(ctx.Pkg, comp)
 	}
@@ -1037,7 +1059,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 				emitIRKtMemberFunc(&body, fn, memberKC)
 			}
 		}
-		emitNavStateMembers(ctx.Pkg, &body, mainStacks, classKC)
+		emitNavStateMembers(ctx.Pkg, &body, allStacks, classKC)
 		body.WriteString("}\n\n")
 	}
 	// The effects above the window bracket the application, which is the
@@ -1093,88 +1115,34 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		writeAmbientHostKt(&body, kc)
 	}
 
-	// Main composable
-	fmt.Fprintf(&body, "@OptIn(%s::class)\n", kc.Name(ktExperimentalMaterial3Api))
-	fmt.Fprintf(&body, "@%s\n", kc.Name(ktComposable))
-	if testMode {
-		fmt.Fprintf(&body, "fun MainScreen(state: MainScreenState = %s { MainScreenState() }) {\n", kc.Name(ktRemember))
-	} else {
-		// Started where it was not -- a host's own Application that does not
-		// start it -- by the first screen drawn, which is a no-op past the
-		// first.
-		fmt.Fprintf(&body, "fun MainScreen(state: MainScreenState = SnglProcess.started(%s.current)) {\n", kc.Name(ktLocalContext))
-	}
-
-	if info.NeedsToast {
-		fmt.Fprintf(&body, "    val context = %s.current\n", kc.Name(ktLocalContext))
-	}
-	if hostCaptured {
-		writeHostCaptureKt(&body, kc)
-	}
-
-	// The stacks come before the computeds and funcs that go to a page or read
-	// one's current: Kotlin declares a local where it is written, and a local
-	// fun naming a controller declared below it does not compile.
-	emitNavState(ctx.Pkg, &body, mainStacks, kc, true)
-
-	// A test is an application, which ends with the composition the test
-	// mounted. Remembered first, so it is forgotten last: every @unmount and
-	// timer below has gone when Teardown releases what lives as long as the
-	// application. An app's application is the process, which the system
-	// ends without notice, so nothing there calls it.
-	if td := ctx.Pkg.Teardown; testMode && td != nil {
-		fmt.Fprintf(&body, "    %s(Unit) {\n", kc.Name(ktDisposableEffect))
-		body.WriteString("        onDispose {\n")
-		for _, line := range kc.EvalStmt(&ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(td)}}) {
-			fmt.Fprintf(&body, "            %s\n", line)
+	// One composable per activity's view, the launcher's MainScreen. Each
+	// holds at most one window (SoleScreen) and finishes its activity when
+	// the program closes it (closeWithWindow).
+	screens := make([]*codegen.Screen, len(views))
+	var launcherScreen *codegen.Screen
+	for i, v := range views {
+		if i > 0 {
+			body.WriteString("\n")
 		}
-		body.WriteString("        }\n")
-		body.WriteString("    }\n\n")
-	}
-
-	// Visual tree
-	cc := &irComposeContext{
-		nav:     nav,
-		present: present,
-		reads:   reads,
-		kc:      screenKC,
-		ctx:     ctx,
-		buf:     &body,
-		indent:  1,
-		combo:   cfg.combo(),
-		// This one renders the window's own content. A sub-component's
-		// composable never does, so the cutout padding belongs here alone.
-		atRoot: true,
-		icon:   launcherIcon(cfg),
-	}
-
-	screen, err := codegen.SoleScreen(ctx.Pkg, view, intrinsicNS+"Screen", "android", screenPos)
-	if err != nil {
-		ctx.Fail(err)
-	}
-	cc.screen = screen
-	if !testMode {
-		cc.closeWithWindow()
-	}
-	switch {
-	case screen == nil && ctx.Harness() != nil:
-		cc.renderContent(view)
-	case screen == nil:
-		// No window, which only a package that is not a program has: nothing
-		// is on screen.
-	default:
-		for _, s := range view {
-			if n, ok := s.(*ir.NodeInst); ok && slices.Contains(rootEffects, n) {
-				continue
-			}
-			cc.renderStmt(s)
+		screens[i] = emitScreenComposable(&body, v, screenComposable{
+			info: info, ctx: ctx, kc: kc, screenKC: screenKCs[i], cfg: cfg, testMode: testMode,
+			nav: nav, stacks: viewStacks[i], present: present, reads: reads,
+			rootEffects: rootEffects, hostCaptured: hostCaptured[i],
+		})
+		if v.Screen == mainScreen {
+			launcherScreen = screens[i]
 		}
 	}
 
-	body.WriteString("}\n")
-
-	// User component composables
+	// User component composables, each handed the window its body holds, or
+	// the launcher's.
 	for _, comp := range ctx.NonRootComponents() {
+		screen := launcherScreen
+		for _, s := range screens {
+			if s != nil && s.Owner == comp.Component {
+				screen = s
+			}
+		}
 		emitIRComponentComposable(&body, comp, ctx, kc, cfg, cfg.combo(), screen, nav, present, reads)
 	}
 
@@ -1233,6 +1201,109 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		activities:  activities,
 		application: application,
 	}, testRewrites
+}
+
+// screenComposable is what emitScreenComposable writes an activity's
+// composable with besides its view.
+type screenComposable struct {
+	info         *irAndroidAnalysis
+	ctx          *codegen.CodegenCtx
+	kc, screenKC *kotlin.KtIRContext
+	cfg          Config
+	testMode     bool
+	nav          *androidNav
+	stacks       []*navStackK
+	present      map[string]bool
+	reads        []codegen.InstanceRead
+	rootEffects  []*ir.NodeInst
+	hostCaptured bool
+}
+
+// emitScreenComposable writes the composable v draws, named v.Screen, taking
+// the process's state (a test's own, in a test), and answers the window it
+// draws, nil for none. A test ends with the composition it mounted, which is
+// MainScreen's, so only MainScreen calls the teardown.
+func emitScreenComposable(body *strings.Builder, v activityView, sc screenComposable) *codegen.Screen {
+	kc, ctx := sc.kc, sc.ctx
+	fmt.Fprintf(body, "@OptIn(%s::class)\n", kc.Name(ktExperimentalMaterial3Api))
+	fmt.Fprintf(body, "@%s\n", kc.Name(ktComposable))
+	if sc.testMode {
+		fmt.Fprintf(body, "fun %s(state: MainScreenState = %s { MainScreenState() }) {\n", v.Screen, kc.Name(ktRemember))
+	} else {
+		// Started where it was not -- a host's own Application that does not
+		// start it -- by the first screen drawn, which is a no-op past the
+		// first.
+		fmt.Fprintf(body, "fun %s(state: MainScreenState = SnglProcess.started(%s.current)) {\n", v.Screen, kc.Name(ktLocalContext))
+	}
+
+	if sc.info.NeedsToast {
+		fmt.Fprintf(body, "    val context = %s.current\n", kc.Name(ktLocalContext))
+	}
+	if sc.hostCaptured {
+		writeHostCaptureKt(body, kc)
+	}
+
+	// The stacks come before the computeds and funcs that go to a page or read
+	// one's current: Kotlin declares a local where it is written, and a local
+	// fun naming a controller declared below it does not compile.
+	emitNavState(ctx.Pkg, body, sc.stacks, kc, true)
+
+	// A test is an application, which ends with the composition the test
+	// mounted. Remembered first, so it is forgotten last: every @unmount and
+	// timer below has gone when Teardown releases what lives as long as the
+	// application. An app's application is the process, which the system
+	// ends without notice, so nothing there calls it.
+	if td := ctx.Pkg.Teardown; sc.testMode && td != nil && v.Screen == mainScreen {
+		fmt.Fprintf(body, "    %s(Unit) {\n", kc.Name(ktDisposableEffect))
+		body.WriteString("        onDispose {\n")
+		for _, line := range kc.EvalStmt(&ir.CallStmt{Call: &ir.Call{Type: ir.TypVoid, Func: ir.RefTo(td)}}) {
+			fmt.Fprintf(body, "            %s\n", line)
+		}
+		body.WriteString("        }\n")
+		body.WriteString("    }\n\n")
+	}
+
+	// Visual tree
+	cc := &irComposeContext{
+		nav:     sc.nav,
+		present: sc.present,
+		reads:   sc.reads,
+		kc:      sc.screenKC,
+		ctx:     ctx,
+		buf:     body,
+		indent:  1,
+		combo:   sc.cfg.combo(),
+		// This one renders the window's own content. A sub-component's
+		// composable never does, so the cutout padding belongs here alone.
+		atRoot: true,
+		icon:   launcherIcon(sc.cfg),
+	}
+
+	screen, err := codegen.SoleScreen(ctx.Pkg, v.View, intrinsicNS+"Screen", "android", screenPos)
+	if err != nil {
+		ctx.Fail(err)
+	}
+	cc.screen = screen
+	if !sc.testMode {
+		cc.closeWithWindow()
+	}
+	switch {
+	case screen == nil && ctx.Harness() != nil:
+		cc.renderContent(v.View)
+	case screen == nil:
+		// No window, which only a package that is not a program has: nothing
+		// is on screen.
+	default:
+		for _, s := range v.View {
+			if n, ok := s.(*ir.NodeInst); ok && slices.Contains(sc.rootEffects, n) {
+				continue
+			}
+			cc.renderStmt(s)
+		}
+	}
+
+	body.WriteString("}\n")
+	return screen
 }
 
 func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx *codegen.CodegenCtx, kc *kotlin.KtIRContext, cfg Config, combo androidtc.Combo, screen *codegen.Screen, nav *androidNav, present map[string]bool, reads []codegen.InstanceRead) {

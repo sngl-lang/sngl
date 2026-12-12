@@ -28,7 +28,7 @@ type hostClass struct {
 	// it is `abstract class Sngl<Name>`, and the host sets its content.
 	Abstract bool
 	// Body is the Kotlin for the class's content, "" for none: an
-	// activity's body around MainScreen (activityBodyKt), which onCreate
+	// activity's body around its composable (activityBodyKt), which onCreate
 	// sets once everything else has run.
 	Body string
 	// Bootstrap is what onCreate runs ahead of the content in a device
@@ -254,26 +254,41 @@ func writeAgentLauncherKt(b *strings.Builder, kc *kotlin.KtIRContext, pkg string
 // hostClasses is the classes a build declares: one for each #[kt.self] var
 // the state holds, whose component the lowering spliced -- once, however
 // often it is rendered. A service's own funcs naming a host method are
-// methods of the service; every other is a method of the activity, whichever
-// component declares it, a component with no #[kt.self] included. A
-// sources-only build's class is abstract, for the host to extend, and sets no
-// content: the host does. A test declares the class as an app does, which a
-// device test launches and adds its agent to; a Robolectric test composes
-// MainScreen in an activity of its own. Android shows one window, which one
-// activity sets as its content, so a build reaching two activities is
-// declined, naming both components: an activity of the program's rendered in
-// `ui.app`, which writes the library's around its window, was a second class
-// with every override and a content of its own.
-func hostClasses(selves []*ir.Var, application, secondApplication *ir.Var, overrides []*ir.Func, onState map[*ir.Func]bool, cfg Config, kc *kotlin.KtIRContext, ctx *codegen.CodegenCtx, around []*ir.NodeInst) ([]hostClass, error) {
-	var activity *ir.HostClass
+// methods of the service; every other is a method of the activity it is
+// shown in (Func.KtOverrideClass), whichever component declares it, a
+// component with no #[kt.self] included. Where the build reaches one
+// activity every such func joins it; where it reaches more, one shown in
+// none is declined, naming it. A sources-only build's class is abstract, for
+// the host to extend, and sets no content: the host does. A test declares the
+// class as an app does, which a device test launches and adds its agent to; a
+// Robolectric test composes MainScreen in an activity of its own. Each
+// activity sets its own view (activityViews) as its content, so an activity
+// rendered in another's view is declined, naming both components, the inner
+// first: one of the program's rendered in `ui.app`, which writes the
+// library's around its window, holds nothing an activity holds.
+func hostClasses(selves []*ir.Var, application, secondApplication *ir.Var, overrides []*ir.Func, onState map[*ir.Func]bool, cfg Config, kc *kotlin.KtIRContext, ctx *codegen.CodegenCtx, views []activityView) ([]hostClass, error) {
+	var activities []*ir.HostClass
 	for _, v := range selves {
-		if !isActivitySelf(v) {
+		if isActivitySelf(v) {
+			activities = append(activities, v.SelfOf)
+		}
+	}
+	for _, view := range views {
+		if view.Class == nil {
 			continue
 		}
-		if activity != nil {
-			return nil, ir.Decline("android", "components %s and %s are both activities (#[android.component(activity)]), and an app has one, which shows its window: `ui.app` writes sngl:platform/android's `activity` around its window, so a program's own activity is written around the window of an `android.app #id(…) { … }` in its place", activity.Component, v.SelfOf.Component)
+		var inner *ir.HostClass
+		ir.WalkView(view.View, func(s ir.Stmt) bool {
+			if a := ir.ActivityOf(s); a != "" && a != view.Class.Name {
+				if i := slices.IndexFunc(activities, func(hc *ir.HostClass) bool { return hc.Name == a }); i >= 0 {
+					inner = activities[i]
+				}
+			}
+			return inner == nil
+		})
+		if inner != nil {
+			return nil, ir.Decline("android", "components %s and %s are both activities (#[android.component(activity)]), and an app has one, which shows its window: `ui.app` writes sngl:platform/android's `activity` around its window, so a program's own activity is written around the window of an `android.app #id(…) { … }` in its place", inner.Component, view.Class.Component)
 		}
-		activity = v.SelfOf
 	}
 	if secondApplication != nil {
 		return nil, ir.Decline("android", "components %s and %s are both applications (#[android.component(application)]), and an app has one", application.SelfOf.Component, secondApplication.SelfOf.Component)
@@ -295,17 +310,34 @@ func hostClasses(selves []*ir.Var, application, secondApplication *ir.Var, overr
 			}
 		}
 	}
+	// A func that is no service's or application's joins the activity it is
+	// shown in: the one there is, or the one KtOverrideClass names.
+	joins := func(fn *ir.Func, activity *ir.HostClass) bool {
+		return len(activities) == 1 || fn.KtOverrideClass == activity.Name
+	}
+	if len(activities) > 1 {
+		for _, fn := range overrides {
+			if serviceOf[fn] == nil && fn.KtOverrideClass == "" {
+				return nil, ir.Decline("android", "#[kt.override(%q)] on %s: its component is rendered in no activity, and the app has %d (%s); render it inside the one whose method it overrides", fn.KtOverride, fn.Name, len(activities), activityNames(activities))
+			}
+		}
+	}
 	var out []hostClass
 	for _, v := range hosts {
 		hc := hostClass{Decl: v.SelfOf, Self: v, OnState: onState, Abstract: !cfg.Main && v.SelfOf.Kind != "application"}
 		for _, fn := range overrides {
-			if s := serviceOf[fn]; s == v.SelfOf || s == nil && v.SelfOf.Kind == "activity" {
+			if s := serviceOf[fn]; s == v.SelfOf || s == nil && v.SelfOf.Kind == "activity" && joins(fn, v.SelfOf) {
 				hc.Overrides = append(hc.Overrides, fn)
 			}
 		}
 		if v.SelfOf.Kind == "activity" {
 			if cfg.Main {
-				hc.Body = activityBodyKt(kc, ctx, around, 3)
+				for _, view := range views {
+					if view.Class == nil || view.Class == v.SelfOf {
+						hc.Body = activityBodyKt(kc, ctx, view.Around, 3, view.Screen)
+						break
+					}
+				}
 			}
 			if cfg.deviceAgent {
 				hc.Bootstrap = agentBootstrap
