@@ -215,18 +215,31 @@ func manifestTagOrder(tag string) int {
 // written: by tag in manifest order, by name within one, and then by
 // identity, so a filter's children are its actions, categories and data and
 // filters stand in the order of their content. The manifest does not depend
-// on the order the declarations were found in.
+// on the order the declarations were found in. Each element's keys are
+// computed once, ahead of the sort: an intent filter's identity sorts and
+// joins its children's, which a comparator computed on every comparison.
 func sortManifest(els []ir.ManifestElement) {
 	for _, e := range els {
 		sortManifest(e.Children)
 	}
-	slices.SortStableFunc(els, func(a, b ir.ManifestElement) int {
-		return cmp.Or(
-			cmp.Compare(manifestTagOrder(a.Tag), manifestTagOrder(b.Tag)),
-			cmp.Compare(a.Attr("name"), b.Attr("name")),
-			cmp.Compare(manifestIdentity(a), manifestIdentity(b)),
-		)
+	if len(els) < 2 {
+		return
+	}
+	type keyed struct {
+		order    int
+		name, id string
+		el       ir.ManifestElement
+	}
+	keys := make([]keyed, len(els))
+	for i, e := range els {
+		keys[i] = keyed{manifestTagOrder(e.Tag), e.Attr("name"), manifestIdentity(e), e}
+	}
+	slices.SortStableFunc(keys, func(a, b keyed) int {
+		return cmp.Or(cmp.Compare(a.order, b.order), cmp.Compare(a.name, b.name), cmp.Compare(a.id, b.id))
 	})
+	for i := range keys {
+		els[i] = keys[i].el
+	}
 }
 
 // checkManifestShape declines what no manifest holds: an element the table

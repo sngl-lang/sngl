@@ -2,6 +2,7 @@ package android
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -162,6 +163,39 @@ func TestIntentFilterIsItsContent(t *testing.T) {
         </receiver>`
 	if b.String() != want {
 		t.Errorf("wrote:%s\nwant:%s", b.String(), want)
+	}
+}
+
+// sortManifestAllocs is what sortManifest allocates sorting n intent filters,
+// each an action and a category, written in reverse of their order.
+func sortManifestAllocs(t *testing.T, n int) float64 {
+	t.Helper()
+	orig := make([]ir.ManifestElement, n)
+	for i := range orig {
+		name := fmt.Sprintf("a%03d", n-i)
+		orig[i] = withChildren(filter(), el("category", "", "name", "C"), el("action", "", "name", name))
+	}
+	els := make([]ir.ManifestElement, n)
+	return testing.AllocsPerRun(20, func() {
+		copy(els, orig)
+		sortManifest(els)
+	})
+}
+
+// sortManifest computes each element's identity once, not on every
+// comparison: an intent filter's identity sorts and joins its children's, and
+// a comparator computing it allocated O(n log n) times per build.
+func TestSortManifestKeysOnce(t *testing.T) {
+	for _, n := range []int{16, 64} {
+		// Per filter: its children's key slice, the action's and category's
+		// identities, then the filter's: its children's identities, their
+		// slice and the join. Plus the top level's key slice.
+		const perFilter = 7
+		got := sortManifestAllocs(t, n)
+		t.Logf("sorting %d filters: %.0f allocations", n, got)
+		if got > float64(perFilter*n+1) {
+			t.Errorf("sorting %d filters allocates %.0f times, want at most %d", n, got, perFilter*n+1)
+		}
 	}
 }
 
