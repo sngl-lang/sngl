@@ -58,6 +58,78 @@ func testStartsAtZero(t test.Test, c counter) {
 	}
 }
 
+// serviceApp is a program rendering the service %s, whose base is %s.
+const serviceApp = `import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("androidx.media3.session.MediaSessionService")]
+struct MediaSessionService {}
+
+#[android.component(service)]
+component playback ui.node {
+    #[kt.self]
+    var self %s
+%s}
+
+ui.app {
+    playback()
+    ui.text(value="x")
+}
+`
+
+// Service.onBind is abstract: a service on android.app.Service that names no
+// onBind of its own is handed one binding nothing, or kotlinc refuses the
+// class. A subclass (MediaSessionService) implements onBind itself, and a
+// generated one would hide it, so it gets none.
+func TestServiceWithNoOnBindBindsNothing(t *testing.T) {
+	out := compileSrcWith(t, fmt.Sprintf(serviceApp, "android.Service", ""), false, Config{Main: true})
+	want := "class Playback : Service() {\n" +
+		"    override fun onCreate() {\n" +
+		"        super.onCreate()\n" +
+		"        val state = SnglProcess.started(this)\n" +
+		"        state.__live_self__inst0 = this\n" +
+		"    }\n" +
+		"\n" +
+		"    override fun onDestroy() {\n" +
+		"        super.onDestroy()\n" +
+		"        val state = SnglProcess.started(this)\n" +
+		"        if (state.__live_self__inst0 === this) state.__live_self__inst0 = null\n" +
+		"    }\n" +
+		"\n" +
+		"    override fun onBind(p0: android.content.Intent): android.os.IBinder? = null\n" +
+		"}\n"
+	if !strings.Contains(out, want) {
+		t.Errorf("no\n%s\nin\n%s", want, out)
+	}
+
+	sub := compileSrcWith(t, fmt.Sprintf(serviceApp, "MediaSessionService", ""), false, Config{Main: true})
+	if !strings.Contains(sub, "class Playback : MediaSessionService() {") {
+		t.Fatalf("no MediaSessionService class in\n%s", sub)
+	}
+	if strings.Contains(sub, "onBind") {
+		t.Errorf("a MediaSessionService was handed an onBind:\n%s", sub)
+	}
+}
+
+// A func overriding a Service's onBind that calls super calls an abstract
+// method, which kotlinc refuses: declined, saying to write super=never.
+func TestServiceOnBindCallingSuperDeclined(t *testing.T) {
+	for _, super := range []string{"", ", super=before"} {
+		body := "\n    #[kt.override(\"onBind\"" + super + ")]\n    func bound(intent android.Intent) option[android.Binder] {\n        return null\n    }\n"
+		_, err := compileSrcErr(t, fmt.Sprintf(serviceApp, "android.Service", body), false, Config{Main: true})
+		if !ir.IsDeclined(err) || !strings.Contains(err.Error(), "Service.onBind is abstract; write super=never") {
+			t.Errorf("super%q: want a decline saying to write super=never, got %v", super, err)
+		}
+	}
+	// A subclass's onBind is concrete, and calling it is fine.
+	body := "\n    #[kt.override(\"onBind\")]\n    func bound(intent android.Intent) option[android.Binder] {\n        return null\n    }\n"
+	out := compileSrcWith(t, fmt.Sprintf(serviceApp, "MediaSessionService", body), false, Config{Main: true})
+	if !strings.Contains(out, "super.onBind(p0)") {
+		t.Errorf("a MediaSessionService's onBind does not call super:\n%s", out)
+	}
+}
+
 // sourcesOnlyHost is the host's own Activity in TestSourcesOnlyClassIsExtended:
 // it extends the class a sources-only build declares and sets the content,
 // which that class leaves to it.

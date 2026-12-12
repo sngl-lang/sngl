@@ -929,7 +929,12 @@ declaration itself. Two things about the name that are easy to get wrong:
   undeclared `b`). One handing the instance props, content, handlers,
   bindings or a ref is declined. The lib declares `android.Intent` and
   `android.Binder` (`IBinder`) for `onBind`
-  (`cmd/sngl/testdata/android_host_service.txt`).
+  (`cmd/sngl/testdata/android_host_service.txt`). `android.app.Service`
+  leaves `onBind` abstract, so a service extending it that names no `onBind`
+  is handed one returning null, and one naming it with a `super` other than
+  `never` is declined: a service with neither failed kotlinc after a clean
+  check (`android_intent_filter.txt` builds one). A subclass's own `onBind`
+  (`MediaSessionService`) is left to it (`TestServiceWithNoOnBindBindsNothing`).
 - **A class of another target's language is not this build's.** A surface
   two artifacts share -- an `android.app` and a `go.main` -- renders the
   same service, and the Go build has no host to make a Kotlin class. Which

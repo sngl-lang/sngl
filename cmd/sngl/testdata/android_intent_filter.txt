@@ -11,6 +11,12 @@ cmp g/app/src/main/AndroidManifest.xml want.xml
 sngl generate --target phone --opt=main=true --opt=gradle=false --out=d app.sngl
 cmp d/AndroidManifest.xml want_direct.xml
 
+# The service names no onBind, which android.app.Service leaves abstract: its
+# class binds nothing, and the app compiles without Gradle.
+grep -count=1 'override fun onBind\(p0: android.content.Intent\): android.os.IBinder\? = null' d/MainScreen.kt
+sngl build --target phone app.sngl
+[toolchain] exists phone
+
 # A program's activity with no filter mark has no launcher, and is not
 # exported.
 sngl generate --target phone --opt=main=true --opt=gradle=true --out=q quiet.sngl
@@ -214,3 +220,8 @@ android.app #phone(package="us.x.filters") {
         </service>
     </application>
 </manifest>
+-- testrun/build/android/kotlin/phone/app.sngl/1 --
+sha256:39cb36394ad2fb623c6bdae2cec6f6c8
+{
+  "stdout": "phone"
+}

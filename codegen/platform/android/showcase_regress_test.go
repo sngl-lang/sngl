@@ -35,6 +35,17 @@ func compileSrc(t *testing.T, src string, testMode bool) string {
 // compileSrcWith is compileSrc built with cfg.
 func compileSrcWith(t *testing.T, src string, testMode bool, cfg Config) string {
 	t.Helper()
+	out, err := compileSrcErr(t, src, testMode, cfg)
+	if err != nil {
+		t.Fatalf("compile: %v", err)
+	}
+	return out
+}
+
+// compileSrcErr is compileSrcWith returning what the generator returned
+// rather than failing on it: a decline is the generator's answer.
+func compileSrcErr(t *testing.T, src string, testMode bool, cfg Config) (string, error) {
+	t.Helper()
 	doc, err := parser.Parse("app.sngl", []byte(src))
 	if err != nil {
 		t.Fatalf("parse: %v", err)
@@ -61,10 +72,7 @@ func compileSrcWith(t *testing.T, src string, testMode bool, cfg Config) string 
 	} else {
 		out, err = CompileIR(ctx, cfg)
 	}
-	if err != nil {
-		t.Fatalf("compile: %v", err)
-	}
-	return string(out)
+	return string(out), err
 }
 
 // TestStructFieldDefaults guards that data-class fields get usable Kotlin

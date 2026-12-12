@@ -78,7 +78,9 @@ const onCreateParams = "p0: android.os.Bundle?"
 // -- the lib's activity's draws edge to edge and starts the process -- and
 // then, for an activity, sets the body as the content; its onDestroy clears
 // the self var once those naming it have run. An activity's onCreate takes
-// its saved state, a service's nothing.
+// its saved state, a service's nothing. A service extending android.app.Service
+// itself, whose onBind is abstract, binds nothing where no func names onBind,
+// and a func naming it must say super=never.
 func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []hostClass) error {
 	for _, hc := range classes {
 		methods, err := hostOverrides(kc, hc.Overrides, hc.OnState, hc.Decl)
@@ -115,6 +117,21 @@ func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []ho
 			after["onCreate"] = append(after["onCreate"], kc.Name("androidx.activity.compose.setContent")+" {\n"+strings.TrimSuffix(hc.Body, "\n")+"\n        }")
 		}
 		after["onDestroy"] = []string{"if (" + backing + " === this) " + backing + " = null"}
+		// Service.onBind is abstract: a func calling super there calls nothing
+		// kotlinc accepts, and a service naming no onBind is handed one
+		// binding nothing. A subclass (MediaSessionService) implements it, so
+		// it is left the subclass's.
+		bareService := hc.Decl.Kind == "service" && kotlin.IRTypeToKt(kc.Ctx.Pkg, hc.Decl.Base) == "android.app.Service"
+		bindsNothing := bareService
+		for _, o := range methods {
+			if o.method != "onBind" {
+				continue
+			}
+			bindsNothing = false
+			if bareService && o.super != "never" {
+				return ir.Decline("android", "#[kt.override(\"onBind\")] on %s calls super, and Service.onBind is abstract; write super=never", o.first.Name)
+			}
+		}
 		abstract := ""
 		if hc.Abstract {
 			abstract = "abstract "
@@ -147,6 +164,10 @@ func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []ho
 				b.WriteString(superCall)
 			}
 			b.WriteString("    }\n")
+		}
+		if bindsNothing {
+			// The signature hostOverrides writes for a func overriding it.
+			b.WriteString("\n    override fun onBind(p0: android.content.Intent): android.os.IBinder? = null\n")
 		}
 		b.WriteString("}\n\n")
 	}
