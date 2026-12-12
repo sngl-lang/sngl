@@ -66,9 +66,20 @@ func (g *Generator) Build(dir string, opts *ir.StructLit) (string, error) {
 	if asked != "" {
 		fmt.Fprintf(os.Stderr, "sngl: building with the JVM tools, asked for by %s\n", asked)
 	}
-	tc, err := resolveToolchain(combo, fileExists(filepath.Join(dir, "SnglGrpc.kt")), project, jvm)
+	grpc := fileExists(filepath.Join(dir, "SnglGrpc.kt"))
+	tc, err := resolveToolchain(combo, grpc, project, jvm)
 	if err != nil {
 		return "", fmt.Errorf("resolving toolchain: %w", err)
 	}
-	return directBuild(dir, tc, cfg.minSdk())
+	// A native kotlinc missing a class builds again on the JVM kotlinc and
+	// d8, as a jvm=true build would.
+	return buildFallingBack(tc, func(tc *toolchain) (string, error) {
+		return directBuild(dir, tc, cfg.minSdk())
+	}, func() (*toolchain, error) {
+		tc, err := resolveToolchain(combo, grpc, project, true)
+		if err != nil {
+			return nil, fmt.Errorf("resolving toolchain: %w", err)
+		}
+		return tc, nil
+	})
 }

@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -239,4 +240,90 @@ func exeSuffix() string {
 		return ".exe"
 	}
 	return ""
+}
+
+// nativeGapError is a native kotlinc that stopped because its image lacks a
+// class the compiler loads by name. The image's reflection config holds only
+// the classes a traced compile reached, so a program that takes the compiler
+// down another path -- one over androidx.media3 reached
+// com.intellij.lang.jvm.facade.JvmElementProvider -- fails where the JVM
+// kotlinc compiles it.
+type nativeGapError struct {
+	class string
+	err   error
+}
+
+func (e *nativeGapError) Error() string { return e.err.Error() }
+func (e *nativeGapError) Unwrap() error { return e.err }
+
+// runKotlincStep runs the app's kotlinc as runTool does, and answers a
+// nativeGapError where the native kotlinc failed on a class its image lacks
+// rather than on the program.
+func runKotlincStep(tc *toolchain, cmd *exec.Cmd) error {
+	err := runTool("kotlinc", cmd)
+	if err != nil && tc.kotlincFlags != nil {
+		if class := missingImageClass(err.Error()); class != "" {
+			return &nativeGapError{class: class, err: err}
+		}
+	}
+	return err
+}
+
+// compilerPackages are the packages of the classes the kotlinc asset ships:
+// the compiler, the IntelliJ core it is built on, the stdlib and the plugins.
+// A missing class elsewhere is not the image's to answer for.
+var compilerPackages = []string{"org.jetbrains.", "com.intellij.", "kotlin.", "kotlinx.", "androidx.compose.compiler."}
+
+// missingImageClass is the compiler class a native kotlinc's output says its
+// image could not load by name, or "" where it says no such thing. It is
+// asked narrowly, so that only a gap in the image builds again: the class
+// must be the compiler's own, and the load the image's Class.forName
+// (ClassForNameSupport), which no error in the program's Kotlin reaches.
+func missingImageClass(out string) string {
+	if !strings.Contains(out, "com.oracle.svm.core.hub.ClassForNameSupport.forName") {
+		return ""
+	}
+	for line := range strings.Lines(out) {
+		for _, exc := range []string{"java.lang.ClassNotFoundException: ", "java.lang.NoClassDefFoundError: "} {
+			_, after, ok := strings.Cut(line, exc)
+			if !ok {
+				continue
+			}
+			fields := strings.Fields(after)
+			if len(fields) == 0 {
+				continue
+			}
+			// NoClassDefFoundError names the class as a path.
+			class := strings.ReplaceAll(fields[0], "/", ".")
+			for _, p := range compilerPackages {
+				if strings.HasPrefix(class, p) {
+					return class
+				}
+			}
+		}
+	}
+	return ""
+}
+
+// buildFallingBack runs build with tc, and once more with the toolchain jvm
+// sets up where the native kotlinc stopped on a class its image lacks
+// (nativeGapError). The program is not at fault, and the JVM kotlinc builds
+// it, so a gap in the image costs a slower build and a line asking for it to
+// be reported rather than the build. Where the JVM tools cannot build it
+// either -- no JDK, say -- the error says both why.
+func buildFallingBack(tc *toolchain, build func(*toolchain) (string, error), jvm func() (*toolchain, error)) (string, error) {
+	apk, err := build(tc)
+	var gap *nativeGapError
+	if !errors.As(err, &gap) {
+		return apk, err
+	}
+	fmt.Fprintf(os.Stderr, "sngl: the native kotlinc lacks %s; building with the JVM tools (report it at https://github.com/sngl-lang/android-tools/issues)\n", gap.class)
+	jtc, jerr := jvm()
+	if jerr == nil {
+		apk, jerr = build(jtc)
+	}
+	if jerr != nil {
+		return "", fmt.Errorf("the JVM tools could not build it either: %w\n\nthe native kotlinc lacks %s: %v", jerr, gap.class, err)
+	}
+	return apk, nil
 }

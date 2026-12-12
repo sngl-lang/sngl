@@ -329,7 +329,16 @@ target with no way to say a field is meant for one.
   host with no build, or `SNGL_ANDROID_TOOLS=jvm`, uses the JVM tools, and
   only then is a JDK looked for. So does one build that reaches a library
   declared `jvm=true` (`toolchain.jvmTools`; the `android.library` note in
-  `design/nodes.md`).
+  `design/nodes.md`). So, last, does one whose native kotlinc stopped on a
+  compiler class its image lacks: the image's reflection config holds only
+  the classes a traced compile reached, so a `ClassNotFoundException` or
+  `NoClassDefFoundError` naming a compiler class, raised from the image's
+  `ClassForNameSupport`, is a gap in the image and not the program's fault.
+  The build says so once, asking for it to be reported to android-tools, and
+  builds again with the JVM kotlinc and d8, as `jvm=true` would; an error
+  in the program's Kotlin fails as before, and a JVM toolchain that cannot be
+  set up fails naming both (`buildFallingBack`, `missingImageClass`,
+  `TestNativeKotlincGapFallsBackToJVM`, `TestKotlincErrorDoesNotFallBack`).
 
   **The target's `jvm` option decides which tools where it is set**, as
   `gradle` decides whether Gradle runs (`Config.jvmTools`, the one place the

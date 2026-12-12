@@ -198,7 +198,7 @@ func directBuild(dir string, tc *toolchain, minSdk int) (string, error) {
 	slog.Info("exec", "cmd", "kotlinc", "dir", dir)
 	kotlinc := exec.Command(tc.Kotlinc, kotlincArgs...)
 	kotlinc.Dir = dir
-	if err := runTool("kotlinc", kotlinc); err != nil {
+	if err := runKotlincStep(tc, kotlinc); err != nil {
 		return "", err
 	}
 

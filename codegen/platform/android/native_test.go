@@ -6,11 +6,15 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -310,5 +314,161 @@ func TestTargetChoosesTheTools(t *testing.T) {
 	}
 	if digest(&yes) != digest(nil) {
 		t.Error("jvm=true and a library that asks are one build, and their digests differ")
+	}
+}
+
+// nativeGapOutput is what the native kotlinc printed on a program over
+// androidx.media3, trimmed: FIR asked the image for a class by name that no
+// traced compile had reached.
+const nativeGapOutput = `exception: org.jetbrains.kotlin.util.FileAnalysisException: Somewhere in file MainScreen.kt: java.lang.RuntimeException: java.lang.ClassNotFoundException: com.intellij.lang.jvm.facade.JvmElementProvider
+	at org.jetbrains.kotlin.util.AnalysisExceptionsKt.wrapIntoFileAnalysisExceptionIfNeeded(AnalysisExceptions.kt:62)
+Caused by: java.lang.RuntimeException: java.lang.ClassNotFoundException: com.intellij.lang.jvm.facade.JvmElementProvider
+	at com.intellij.mock.MockComponentManager.createError(MockComponentManager.java:84)
+Caused by: java.lang.ClassNotFoundException: com.intellij.lang.jvm.facade.JvmElementProvider
+	at org.graalvm.nativeimage.builder/com.oracle.svm.core.hub.ClassForNameSupport.forName(ClassForNameSupport.java:122)
+	at java.base@21.0.2/java.lang.Class.forName(DynamicHub.java:1356)
+	at com.intellij.mock.MockComponentManager.loadClass(MockComponentManager.java:188)
+`
+
+// fakeKotlinc writes a shell script standing in for a kotlinc, which prints
+// out to stderr, counts its runs in a file beside it, and exits with status.
+func fakeKotlinc(t *testing.T, out string, status int) string {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake kotlinc is a shell script")
+	}
+	dir := t.TempDir()
+	script := filepath.Join(dir, "kotlinc")
+	src := "#!/bin/sh\necho x >> \"" + filepath.Join(dir, "runs") + "\"\ncat >&2 <<'EOF'\n" + out + "EOF\nexit " + strconv.Itoa(status) + "\n"
+	if err := os.WriteFile(script, []byte(src), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return script
+}
+
+// kotlincRuns is how many times the fake kotlinc at script ran.
+func kotlincRuns(t *testing.T, script string) int {
+	t.Helper()
+	runs, err := os.ReadFile(filepath.Join(filepath.Dir(script), "runs"))
+	if os.IsNotExist(err) {
+		return 0
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.Count(string(runs), "x\n")
+}
+
+// buildWithKotlinc stands in for directBuild, running the toolchain's kotlinc
+// and answering an APK named for it.
+func buildWithKotlinc(tc *toolchain) (string, error) {
+	if err := runKotlincStep(tc, exec.Command(tc.Kotlinc)); err != nil {
+		return "", err
+	}
+	return tc.Kotlinc + ".apk", nil
+}
+
+// stderrOf runs f and answers what it wrote to os.Stderr.
+func stderrOf(t *testing.T, f func()) string {
+	t.Helper()
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	saved := os.Stderr
+	os.Stderr = w
+	defer func() { os.Stderr = saved }()
+	done := make(chan []byte)
+	go func() {
+		b, _ := io.ReadAll(r)
+		done <- b
+	}()
+	f()
+	w.Close()
+	return string(<-done)
+}
+
+// TestNativeKotlincGapFallsBackToJVM builds once more with the JVM tools
+// where the native kotlinc stops on a compiler class its image lacks, saying
+// so once with the class and where to report it, rather than failing a build
+// the JVM kotlinc would make.
+func TestNativeKotlincGapFallsBackToJVM(t *testing.T) {
+	native := fakeKotlinc(t, nativeGapOutput, 2)
+	jvm := fakeKotlinc(t, "", 0)
+	var asked int
+	var apk string
+	var err error
+	said := stderrOf(t, func() {
+		apk, err = buildFallingBack(&toolchain{Kotlinc: native, kotlincFlags: nativeKotlincFlags("native")}, buildWithKotlinc, func() (*toolchain, error) {
+			asked++
+			return &toolchain{Kotlinc: jvm, jvmTools: true}, nil
+		})
+	})
+	if err != nil {
+		t.Fatalf("the build failed: %v", err)
+	}
+	if apk != jvm+".apk" {
+		t.Errorf("apk = %q, want the JVM tools' %q", apk, jvm+".apk")
+	}
+	if asked != 1 || kotlincRuns(t, native) != 1 || kotlincRuns(t, jvm) != 1 {
+		t.Errorf("JVM toolchain asked %d times, native kotlinc ran %d, JVM kotlinc %d; want each once", asked, kotlincRuns(t, native), kotlincRuns(t, jvm))
+	}
+	const want = "sngl: the native kotlinc lacks com.intellij.lang.jvm.facade.JvmElementProvider; building with the JVM tools (report it at https://github.com/sngl-lang/android-tools/issues)\n"
+	if said != want {
+		t.Errorf("stderr = %q, want %q", said, want)
+	}
+
+	// Where the JVM tools cannot be set up, the error says both why the
+	// native kotlinc stopped and why the JVM tools could not stand in.
+	stderrOf(t, func() {
+		_, err = buildFallingBack(&toolchain{Kotlinc: native, kotlincFlags: nativeKotlincFlags("native")}, buildWithKotlinc, func() (*toolchain, error) {
+			return nil, errors.New("no JDK 17 to 21 found")
+		})
+	})
+	if err == nil || !strings.Contains(err.Error(), "no JDK 17 to 21 found") || !strings.Contains(err.Error(), "ClassForNameSupport") {
+		t.Errorf("err = %v, want both the native failure and the JVM tools' reason", err)
+	}
+}
+
+// TestKotlincErrorDoesNotFallBack fails as before, with no second build, where
+// the native kotlinc rejects the program's Kotlin, where a class it cannot find
+// is the program's rather than the compiler's, and where the kotlinc that
+// stopped on a missing class was the JVM one.
+func TestKotlincErrorDoesNotFallBack(t *testing.T) {
+	notOurs := strings.ReplaceAll(nativeGapOutput, "com.intellij.lang.jvm.facade.JvmElementProvider", "com.example.app.Widget")
+	noImage := strings.ReplaceAll(nativeGapOutput, "org.graalvm.nativeimage.builder/com.oracle.svm.core.hub.ClassForNameSupport.forName(ClassForNameSupport.java:122)", "java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:525)")
+	for _, c := range []struct {
+		name   string
+		out    string
+		native bool
+	}{
+		{"a compile error", "MainScreen.kt:3:5: error: unresolved reference 'Txt'.\n", true},
+		{"a class not the compiler's", notOurs, true},
+		{"a class the JVM could not load", noImage, true},
+		{"the JVM kotlinc", nativeGapOutput, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			kotlinc := fakeKotlinc(t, c.out, 2)
+			tc := &toolchain{Kotlinc: kotlinc}
+			if c.native {
+				tc.kotlincFlags = nativeKotlincFlags("native")
+			}
+			var err error
+			said := stderrOf(t, func() {
+				_, err = buildFallingBack(tc, buildWithKotlinc, func() (*toolchain, error) {
+					t.Error("the JVM tools were asked for")
+					return nil, errors.New("unreachable")
+				})
+			})
+			if err == nil || !strings.Contains(err.Error(), "kotlinc failed") {
+				t.Errorf("err = %v, want kotlinc's failure", err)
+			}
+			if said != "" {
+				t.Errorf("stderr = %q, want nothing", said)
+			}
+			if n := kotlincRuns(t, kotlinc); n != 1 {
+				t.Errorf("kotlinc ran %d times, want once", n)
+			}
+		})
 	}
 }
