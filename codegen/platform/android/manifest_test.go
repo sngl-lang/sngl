@@ -405,15 +405,16 @@ func TestApplicationElementJoinsTheBuilds(t *testing.T) {
 		Package: "us.x", AppName: "X", MinSdk: 26, TargetSdk: 35, Application: "CogFeed",
 		Elements: []ir.ManifestElement{el("application", "androidx.core:core:1.13.1", "name", "androidx.core.app.CoreComponentFactory")},
 	}
-	const want = "\n    <application\n        android:name=\".CogFeed\"\n        android:appComponentFactory=\"androidx.core.app.CoreComponentFactory\"\n        android:allowBackup=\"true\""
+	const want = "\n    <application\n        android:name=\".CogFeed\"\n        android:appComponentFactory=\"androidx.core.app.CoreComponentFactory\"\n        android:theme=\"@style/Theme.App\"\n        android:allowBackup=\"true\""
 	var b strings.Builder
 	writeManifestXML(&b, d)
 	if !strings.Contains(b.String(), want) {
 		t.Errorf("want %q in:\n%s", want, b.String())
 	}
-	// cleartext is written after the factory and before allowBackup, only where set.
+	// cleartext is written after the factory and before the theme, only where set;
+	// the theme, always, last of the columns, before allowBackup.
 	d.Cleartext = true
-	const wantClear = "\n    <application\n        android:name=\".CogFeed\"\n        android:appComponentFactory=\"androidx.core.app.CoreComponentFactory\"\n        android:usesCleartextTraffic=\"true\"\n        android:allowBackup=\"true\""
+	const wantClear = "\n    <application\n        android:name=\".CogFeed\"\n        android:appComponentFactory=\"androidx.core.app.CoreComponentFactory\"\n        android:usesCleartextTraffic=\"true\"\n        android:theme=\"@style/Theme.App\"\n        android:allowBackup=\"true\""
 	b.Reset()
 	writeManifestXML(&b, d)
 	if !strings.Contains(b.String(), wantClear) {

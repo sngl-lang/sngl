@@ -181,4 +181,4 @@ fun appBarStyle(dark: Boolean? = null): SystemBarStyle = when (dark) {
     false -> SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
 }
 -- run/kotlin/android --
-pass sha256:23aab5e353aa876e1343c6fc0206102e
+pass sha256:a37631b220257ada997629e94b3e5794

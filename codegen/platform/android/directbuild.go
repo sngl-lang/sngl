@@ -138,7 +138,7 @@ func directBuild(dir string, tc *toolchain, minSdk int) (string, error) {
 		linkArgs = append(linkArgs, "-R", compiledRes)
 	}
 	slog.Info("exec", "cmd", "aapt2 link")
-	if err := linkResources(tc.Aapt2, manifest, resDir, outDir, linkArgs); err != nil {
+	if err := linkResources(tc.Aapt2, manifest, linkArgs); err != nil {
 		return "", err
 	}
 
@@ -294,54 +294,37 @@ func directBuild(dir string, tc *toolchain, minSdk int) (string, error) {
 	return signedApk, nil
 }
 
-// linkResources runs aapt2 link with linkArgs. A failure aapt2 reports of the
-// manifest is reported with nothing removed: the program's resources are not
-// what it is about. aapt2 prints such a diagnostic with the manifest's path as
-// it was given, `<manifest>:<line>: error: ...`, and closes with
+// linkResources runs aapt2 link with linkArgs, once. A failure aapt2 reports
+// of the manifest says so: aapt2 prints such a diagnostic with the manifest's
+// path as it was given, `<manifest>:<line>: error: ...`, and closes with
 // `error: failed processing manifest.`; only those are the manifest's, so a
 // resource error that merely names a library's AndroidManifest.xml is not.
-// Any other failure (broken cross-references from library styles) is retried
-// once, without the program's res/values-* directories, and the retry's link
-// is classified the same way.
-func linkResources(aapt2, manifest, resDir, outDir string, linkArgs []string) error {
-	link := func() error {
-		err := runTool("aapt2 link", exec.Command(aapt2, linkArgs...))
-		if err == nil {
-			return nil
-		}
-		// runTool's message is "aapt2 link failed: <exit status>\n<output>".
-		_, output, _ := strings.Cut(err.Error(), "\n")
-		for line := range strings.SplitSeq(output, "\n") {
-			if strings.HasPrefix(line, manifest+":") || strings.TrimSpace(line) == "error: failed processing manifest." {
-				return fmt.Errorf("android build: aapt2 rejected %s: %s", manifest, output)
-			}
-		}
-		return err
+// Any other failure is returned as aapt2 said it, with nothing removed: a
+// retry without the program's res/values-* once stepped around library
+// styles, but resDir holds only what the generator wrote (a library's
+// resources are overlays compiled from their own directories), and it would
+// drop the res/values-night/themes.xml every default app links without a
+// word.
+func linkResources(aapt2, manifest string, linkArgs []string) error {
+	err := runTool("aapt2 link", exec.Command(aapt2, linkArgs...))
+	if err == nil {
+		return nil
 	}
-	err := link()
-	if err == nil || strings.HasPrefix(err.Error(), "android build: aapt2 rejected ") || !dirExists(resDir) {
-		return err
-	}
-	entries, _ := os.ReadDir(resDir)
-	for _, e := range entries {
-		if e.IsDir() && strings.HasPrefix(e.Name(), "values-") {
-			os.RemoveAll(filepath.Join(resDir, e.Name()))
+	// runTool's message is "aapt2 link failed: <exit status>\n<output>".
+	_, output, _ := strings.Cut(err.Error(), "\n")
+	for line := range strings.SplitSeq(output, "\n") {
+		if strings.HasPrefix(line, manifest+":") || strings.TrimSpace(line) == "error: failed processing manifest." {
+			return fmt.Errorf("android build: aapt2 rejected %s: %s", manifest, output)
 		}
 	}
-	// Re-compile and re-link
-	compiledRes := filepath.Join(outDir, "compiled_res.zip")
-	os.Remove(compiledRes)
-	os.Remove(filepath.Join(outDir, "base.apk"))
-	if err := runTool("aapt2 compile", exec.Command(aapt2, "compile", "--dir", resDir, "-o", compiledRes)); err != nil {
-		return err
-	}
-	return link()
+	return err
 }
 
 // apkCacheVersion changes when the build itself changes what an APK of the
 // same inputs is. 2: an APK built before the manifest held a library's
-// entries has none of them.
-const apkCacheVersion = "2"
+// entries has none of them. 3: one built while a failed link was retried
+// without res/values-* may have lost its night resources.
+const apkCacheVersion = "3"
 
 // apkKeep is how many built APKs the cache keeps, the most recently used.
 const apkKeep = 16

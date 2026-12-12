@@ -19,7 +19,8 @@ import (
 // scaffoldSources returns the scaffold's files under their names in the
 // project's own layout, which scaffoldFiles remaps for Gradle. The Gradle
 // build files are only there when d.Gradle, the adaptive-icon XML when
-// d.HasAdaptiveIcon, and colors.xml when d.Color is set.
+// d.HasAdaptiveIcon, colors.xml when d.Color is set, and the themes.xml pair
+// when the theme follows the device.
 func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 	file := func(name string, write func(io.Writer, scaffoldData)) *codegen.OutputFile {
 		return codegen.WriterFile(name, func(w io.Writer) { write(w, d) })
@@ -53,12 +54,52 @@ func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 	if d.Color != "" {
 		files = append(files, printf("res/values/colors.xml", colorsXML, d.Color, d.Color))
 	}
+	// The window behind the first frame follows the device as Compose will:
+	// Theme.App is the platform's light theme, and its dark one at night.
+	if followsDevice(d.Theme) {
+		files = append(files,
+			printf("res/values/themes.xml", themesXML, lightWindowTheme),
+			printf("res/values-night/themes.xml", themesXML, darkWindowTheme),
+		)
+	}
 	return files
 }
 
+// The platform's themes the application's window is drawn in before the
+// app's first frame: no action bar, light or dark.
+const (
+	lightWindowTheme = "@android:style/Theme.Material.Light.NoActionBar"
+	darkWindowTheme  = "@android:style/Theme.Material.NoActionBar"
+)
+
+// followsDevice says the app's theme option is the device's: "system", or
+// unset.
+func followsDevice(theme string) bool { return theme != "light" && theme != "dark" }
+
+// windowTheme is the application's android:theme: the platform's own where
+// the app says light or dark, and Theme.App, which res/values and
+// res/values-night declare, where it follows the device.
+func windowTheme(theme string) string {
+	switch theme {
+	case "light":
+		return lightWindowTheme
+	case "dark":
+		return darkWindowTheme
+	}
+	return "@style/Theme.App"
+}
+
+// themesXML takes the parent of Theme.App.
+const themesXML = `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.App" parent="%s" />
+</resources>
+`
+
 // applicationElement is the <application> the manifest writes: the build's own
-// columns from d -- the class, ".<Application>" where d names one -- joined
-// with the application element of d.Elements. A test's application is the
+// columns from d -- the class, ".<Application>" where d names one, cleartext
+// where set, and always the window's theme (windowTheme) -- joined with the
+// application element of d.Elements. A test's application is the
 // test, which starts no process: Robolectric would make the Application the
 // manifest names and open what it opens, so a test's names none.
 func applicationElement(d scaffoldData) ir.ManifestElement {
@@ -74,6 +115,7 @@ func applicationElement(d scaffoldData) ir.ManifestElement {
 	if d.Cleartext {
 		e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "cleartext", Value: "true"})
 	}
+	e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "theme", Value: windowTheme(d.Theme)})
 	return e
 }
 
@@ -104,8 +146,7 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
         android:roundIcon="@mipmap/ic_launcher_round"`)
 	}
 	io.WriteString(w, `
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">`)
+        android:supportsRtl="true">`)
 	activities := d.Activities
 	if len(activities) == 0 {
 		activities = []ManifestActivity{goLauncher("MainActivity")}

@@ -740,7 +740,9 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`TestSourcesOnlyClassIsExtended`).
   The row's `cleartext` column writes `android:usesCleartextTraffic` only
   where it is true; an explicit `false` writes nothing, as unset does
-  (`cmd/sngl/testdata/android_activity_manifest.txt`).
+  (`cmd/sngl/testdata/android_activity_manifest.txt`). Its last, `theme`,
+  writes `android:theme` always, the window's theme as the app's `theme`
+  option says (`design/architecture.md`, `cmd/sngl/testdata/android_theme.txt`).
 - **A class component is spliced like any other, and its class is found by
   its self var.** The lowering inlines the component (`passNoInlineComponents`)
   and its slot's content with it, so an activity's body is `MainScreen`

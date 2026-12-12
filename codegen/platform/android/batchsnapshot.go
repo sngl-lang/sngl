@@ -88,7 +88,9 @@ func (g *Generator) BatchSnapshot(docs []codegen.BatchDoc, width, height int) (m
 
 	// Base scaffold: Theme.kt + manifest with all activities + values resources.
 	noGradle := false
-	baseCfg := Config{Package: batchSnapshotPackage, Gradle: &noGradle}.withDefaults()
+	// Light, as each snapshot's activity draws: a recorded picture does not
+	// follow the phone.
+	baseCfg := Config{Package: batchSnapshotPackage, Gradle: &noGradle, theme: "light"}.withDefaults()
 	for _, f := range directBuildFilesWithActivities(baseCfg, manifestActs) {
 		path := filepath.Join(tmpDir, f.Name)
 		os.MkdirAll(filepath.Dir(path), 0o755)

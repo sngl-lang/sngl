@@ -25,32 +25,29 @@ n=$(wc -l < "$count")
 	return script
 }
 
-func linkFixture(t *testing.T) (manifest, resDir, outDir string) {
+func linkFixture(t *testing.T) (manifest, resDir string) {
 	t.Helper()
 	dir := t.TempDir()
 	manifest = filepath.Join(dir, "AndroidManifest.xml")
 	resDir = filepath.Join(dir, "res")
-	outDir = filepath.Join(dir, "out")
-	for _, d := range []string{filepath.Join(resDir, "values-night"), outDir} {
-		if err := os.MkdirAll(d, 0o755); err != nil {
-			t.Fatal(err)
-		}
+	if err := os.MkdirAll(filepath.Join(resDir, "values-night"), 0o755); err != nil {
+		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(resDir, "values-night", "colors.xml"), []byte("<resources/>"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	return manifest, resDir, outDir
+	return manifest, resDir
 }
 
 // A diagnostic aapt2 prefixes with the manifest's path is the manifest's, and
 // removing the program's resources does not help it.
 func TestLinkManifestErrorDeletesNothing(t *testing.T) {
-	manifest, resDir, outDir := linkFixture(t)
+	manifest, resDir := linkFixture(t)
 	aapt2 := fakeAapt2(t, `echo "`+manifest+`:4: error: resource bool/missing (aka test.x:bool/missing) not found." >&2
 echo "error: failed processing manifest." >&2
 exit 1
 `)
-	err := linkResources(aapt2, manifest, resDir, outDir, []string{"link"})
+	err := linkResources(aapt2, manifest, []string{"link"})
 	if err == nil {
 		t.Fatal("linkResources succeeded")
 	}
@@ -71,11 +68,11 @@ exit 1
 // A manifest diagnostic aapt2 prints without the path -- its closing line --
 // is the manifest's too.
 func TestLinkManifestErrorWithoutPath(t *testing.T) {
-	manifest, resDir, outDir := linkFixture(t)
+	manifest, resDir := linkFixture(t)
 	aapt2 := fakeAapt2(t, `echo "error: failed processing manifest." >&2
 exit 1
 `)
-	err := linkResources(aapt2, manifest, resDir, outDir, []string{"link"})
+	err := linkResources(aapt2, manifest, []string{"link"})
 	if err == nil || !strings.Contains(err.Error(), "aapt2 rejected "+manifest) {
 		t.Fatalf("error = %v, want aapt2 rejected %s", err, manifest)
 	}
@@ -85,46 +82,51 @@ exit 1
 }
 
 // A resource error that mentions a library's AndroidManifest.xml is not the
-// program's manifest's: it is retried.
-func TestLinkLibraryManifestPathRetries(t *testing.T) {
-	manifest, resDir, outDir := linkFixture(t)
-	aapt2 := fakeAapt2(t, `if [ "$n" = 1 ]; then
-echo "/out/libres/x/AndroidManifest.xml:3: error: failed merging AndroidManifest.xml reference." >&2
-exit 1
-fi
-exit 0
-`)
-	if err := linkResources(aapt2, manifest, resDir, outDir, []string{"link"}); err != nil {
-		t.Fatal(err)
-	}
-	if _, statErr := os.Stat(filepath.Join(resDir, "values-night")); !os.IsNotExist(statErr) {
-		t.Errorf("res/values-night survived the retry: %v", statErr)
-	}
-}
-
-// The retry's own link is classified the same way.
-func TestLinkManifestErrorOnRetry(t *testing.T) {
-	manifest, resDir, outDir := linkFixture(t)
-	aapt2 := fakeAapt2(t, `if [ "$n" = 1 ]; then echo "error: failed linking references." >&2; exit 1; fi
-echo "`+manifest+`:4: error: resource bool/missing not found." >&2
+// program's manifest's: it is reported as aapt2 said it, once, with nothing
+// removed.
+func TestLinkLibraryManifestPathIsReported(t *testing.T) {
+	manifest, resDir := linkFixture(t)
+	const line = "/out/libres/x/AndroidManifest.xml:3: error: failed merging AndroidManifest.xml reference."
+	aapt2 := fakeAapt2(t, `echo "`+line+`" >&2
 exit 1
 `)
-	err := linkResources(aapt2, manifest, resDir, outDir, []string{"link"})
-	if err == nil || !strings.Contains(err.Error(), "aapt2 rejected "+manifest+": ") || strings.Contains(err.Error(), "exit status") {
-		t.Fatalf("error = %v, want aapt2 rejected %s without the exit status", err, manifest)
+	err := linkResources(aapt2, manifest, []string{"link"})
+	if err == nil || !strings.Contains(err.Error(), line) {
+		t.Fatalf("error = %v, want it to hold %q", err, line)
 	}
+	if strings.Contains(err.Error(), "aapt2 rejected") {
+		t.Errorf("error = %v, want no aapt2 rejected: it is a library's manifest", err)
+	}
+	assertLinkedOnce(t, aapt2, resDir)
 }
 
-// Any other failure is one retry without the versioned values.
-func TestLinkResourceErrorRetries(t *testing.T) {
-	manifest, resDir, outDir := linkFixture(t)
-	aapt2 := fakeAapt2(t, `if [ "$n" = 1 ]; then echo "error: failed linking references." >&2; exit 1; fi
-exit 0
+// Any other failure is reported as it is, after one link, with nothing
+// removed: every default app links its res/values-night/themes.xml, which a
+// retry without res/values-* dropped without a word.
+func TestLinkFailureDeletesNothing(t *testing.T) {
+	manifest, resDir := linkFixture(t)
+	aapt2 := fakeAapt2(t, `echo "error: failed linking references." >&2
+exit 1
 `)
-	if err := linkResources(aapt2, manifest, resDir, outDir, []string{"link"}); err != nil {
+	err := linkResources(aapt2, manifest, []string{"link"})
+	if err == nil || !strings.Contains(err.Error(), "error: failed linking references.") {
+		t.Fatalf("error = %v, want aapt2's failed linking references.", err)
+	}
+	assertLinkedOnce(t, aapt2, resDir)
+}
+
+// assertLinkedOnce says the fake aapt2 linked once and the program's
+// res/values-night/colors.xml is still there.
+func assertLinkedOnce(t *testing.T, aapt2, resDir string) {
+	t.Helper()
+	links, err := os.ReadFile(filepath.Join(filepath.Dir(aapt2), "links"))
+	if err != nil {
 		t.Fatal(err)
 	}
-	if _, statErr := os.Stat(filepath.Join(resDir, "values-night")); !os.IsNotExist(statErr) {
-		t.Errorf("res/values-night survived the retry: %v", statErr)
+	if n := strings.Count(string(links), "x\n"); n != 1 {
+		t.Errorf("aapt2 linked %d times, want once", n)
+	}
+	if _, statErr := os.Stat(filepath.Join(resDir, "values-night", "colors.xml")); statErr != nil {
+		t.Errorf("res/values-night/colors.xml was removed: %v", statErr)
 	}
 }
