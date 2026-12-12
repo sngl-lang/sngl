@@ -42,6 +42,7 @@ type Config struct {
 	SupportsPictureInPicture bool   // android:supportsPictureInPicture
 	ConfigChanges            string // android:configChanges, as the manifest joins them
 	LaunchMode               string // android:launchMode
+	Cleartext                bool   // android:usesCleartextTraffic on the application
 
 	// Set by the build for `sngl build`/`run` and `sngl test`.
 	Executable bool

@@ -208,6 +208,10 @@ const component app(
     // How the activity is launched: the manifest's android:launchMode
     // ("singleTask", "singleTop").
     const launchMode               string,
+    // Lets the app's Kotlin HTTP stacks (OkHttp, Media3, Coil) load `http://`:
+    // the manifest's android:usesCleartextTraffic. Off, as the platform is from
+    // API 28; set it in source, or `--opt cleartext=true` for a dev build.
+    const cleartext                bool,
     surfaces                       ...component ui.surface,
 ) root {
     gen.run(@run(dir, args) {
@@ -410,6 +414,10 @@ component platform(
     // How the activity is launched: the manifest's android:launchMode
     // ("singleTask", "singleTop").
     const launchMode               string,
+    // Lets the app's Kotlin HTTP stacks (OkHttp, Media3, Coil) load `http://`:
+    // the manifest's android:usesCleartextTraffic. Off, as the platform is from
+    // API 28; set it in source, or `--opt cleartext=true` for a dev build.
+    const cleartext                bool,
     // What its generated code introduces beside a program's names: the types,
     // locals and parameters the screen itself declares, and `Toast`, which the
     // language's Alert intrinsic writes as text. A Compose name the screen

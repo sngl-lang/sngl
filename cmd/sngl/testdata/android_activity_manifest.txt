@@ -15,6 +15,8 @@ sngl generate --platform=android --language=kotlin --opt=main=true --out=unset a
 ! grep 'supportsPictureInPicture' unset/app/src/main/AndroidManifest.xml
 ! grep 'configChanges' unset/app/src/main/AndroidManifest.xml
 ! grep 'launchMode' unset/app/src/main/AndroidManifest.xml
+! grep 'usesCleartextTraffic' unset/app/src/main/AndroidManifest.xml
+cmp unset/app/src/main/AndroidManifest.xml want_unset.xml
 
 # An artifact says the same of itself, on the activity sngl:platform/android
 # holds its surfaces in.
@@ -28,6 +30,15 @@ grep 'android:launchMode="singleTop"' art/app/src/main/AndroidManifest.xml
 # filter, are the entry and nothing else.
 sngl generate --target phone --opt=main=true --opt=gradle=true --out=own own.sngl
 cmp own/app/src/main/AndroidManifest.xml want_own.xml
+
+# cleartext is the manifest's android:usesCleartextTraffic, written after the
+# application's component factory and only where it is set; an option says it
+# for a dev build, and an artifact says it in source.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --opt=cleartext=true --out=clear app.sngl
+cmp clear/AndroidManifest.xml want_clear.xml
+
+sngl generate --target phone --opt=main=true --opt=gradle=false --out=clear2 artifact2.sngl
+cmp clear2/AndroidManifest.xml want_clear2.xml
 
 -- app.sngl --
 import ui "sngl:ui"
@@ -84,5 +95,147 @@ android.app #phone(package="us.x.own") {
             android:configChanges="orientation|screenSize"
             android:launchMode="singleTask">
         </activity>
+    </application>
+</manifest>
+-- artifact2.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+component screen ui.surface {
+    ui.window(title="x") {
+        ui.text(value="x")
+    }
+}
+
+android.app #phone(package="us.x.clear", cleartext=true) {
+    screen()
+}
+-- want_unset.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.sngl.app"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application
+        android:name=".SnglApplication"
+        android:allowBackup="true"
+        android:label="App"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+-- want_clear.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.sngl.app"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="test.sngl.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <permission android:name="test.sngl.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature" />
+    <application
+        android:name=".SnglApplication"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:usesCleartextTraffic="true"
+        android:allowBackup="true"
+        android:label="App"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="test.sngl.app.androidx-startup"
+            android:exported="false">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup" />
+        </provider>
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="true"
+            android:enabled="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
+-- want_clear2.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="us.x.clear"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="us.x.clear.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <permission android:name="us.x.clear.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature" />
+    <application
+        android:name=".SnglApplication"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:usesCleartextTraffic="true"
+        android:allowBackup="true"
+        android:label="Clear"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="us.x.clear.androidx-startup"
+            android:exported="false">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup" />
+        </provider>
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="true"
+            android:enabled="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

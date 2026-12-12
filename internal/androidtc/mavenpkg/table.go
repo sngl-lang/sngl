@@ -74,6 +74,7 @@ var tags = []TagSpec{
 	{"application", "appComponentFactory", []AttrSpec{
 		{Prop: "class", XML: "android:name", Build: true},
 		required("name", "android:appComponentFactory"),
+		{Prop: "cleartext", XML: "android:usesCleartextTraffic", Kind: Bool, Build: true},
 	}},
 	{"service", "service", []AttrSpec{
 		required("name", "android:name"),

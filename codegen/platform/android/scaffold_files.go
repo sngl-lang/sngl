@@ -74,6 +74,9 @@ func applicationElement(d scaffoldData) ir.ManifestElement {
 			e.Attrs = append(e.Attrs, from.Attrs...)
 		}
 	}
+	if d.Cleartext {
+		e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "cleartext", Value: "true"})
+	}
 	return e
 }
 

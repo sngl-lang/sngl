@@ -24,6 +24,9 @@ type scaffoldData struct {
 	// WriteApplication says scaffoldSources writes SnglApplication.kt, the
 	// Application a build with none of its own is given.
 	WriteApplication bool
+	// Cleartext says the application is written with
+	// android:usesCleartextTraffic="true".
+	Cleartext bool
 	// Activities are the manifest's <activity> entries: the build's
 	// (Config.activities), or a batch snapshot's one per doc. Where there
 	// are none, the manifest names Go's MainActivity, the launcher.
@@ -100,6 +103,7 @@ func newScaffoldData(cfg Config) scaffoldData {
 		HasGoLib:        cfg.hasGoLib(),
 		Activities:      cfg.activities,
 		Application:     cfg.application,
+		Cleartext:       cfg.Cleartext,
 
 		HasSerialization: cfg.Nav || cfg.bridge != nil,
 		GradleVersion:    combo.Gradle,

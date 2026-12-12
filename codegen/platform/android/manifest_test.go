@@ -411,6 +411,15 @@ func TestApplicationElementJoinsTheBuilds(t *testing.T) {
 	if !strings.Contains(b.String(), want) {
 		t.Errorf("want %q in:\n%s", want, b.String())
 	}
+	// cleartext is written after the factory and before allowBackup, only where set.
+	d.Cleartext = true
+	const wantClear = "\n    <application\n        android:name=\".CogFeed\"\n        android:appComponentFactory=\"androidx.core.app.CoreComponentFactory\"\n        android:usesCleartextTraffic=\"true\"\n        android:allowBackup=\"true\""
+	b.Reset()
+	writeManifestXML(&b, d)
+	if !strings.Contains(b.String(), wantClear) {
+		t.Errorf("want %q in:\n%s", wantClear, b.String())
+	}
+	d.Cleartext = false
 	d.TestMode = true
 	if slices.ContainsFunc(applicationElement(d).Attrs, func(a ir.ManifestAttr) bool { return a.Name == "class" }) {
 		t.Errorf("a test's application names a class: %v", applicationElement(d).Attrs)
