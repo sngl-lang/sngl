@@ -703,6 +703,12 @@ declaration itself. Two things about the name that are easy to get wrong:
   is a keyword, so the grammar admits it as a mark's name and as a func's,
   and `registerFunc` refuses it for any func but a macro
   (`testdata/error_kt_self.sngl`, `error_func_named_component.sngl`).
+  An `application` is the third kind: it takes only the kind, its body is
+  empty and it holds no var but its self (`checkHostClass`), and
+  `checkApplicationFuncs`, after the purity fixed point, refuses a func that
+  writes state, reads a var but the self or calls a func that is neither pure
+  nor foreign, since the class's funcs run before the process's state is made
+  (`HostClass.Library` says a library declares it).
 - **A class component is spliced like any other, and its class is found by
   its self var.** The lowering inlines the component (`passNoInlineComponents`)
   and its slot's content with it, so an activity's body is `MainScreen`

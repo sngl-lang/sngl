@@ -570,6 +570,9 @@ func markAndroidComponent(m *mark) error {
 	if cm.kind != "service" {
 		for _, arg := range []string{"foregroundServiceType", "action", "exported"} {
 			if m.args.Has(arg) {
+				if cm.kind == "application" {
+					return fmt.Errorf("#[android.component(application)]: %s is not an application's", arg)
+				}
 				return fmt.Errorf("#[android.component(%s)]: %s is a service's", cm.kind, arg)
 			}
 		}
@@ -630,7 +633,26 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 			c.error(*comp.AST.Body.Stmts[i].StmtPos(), "#[android.component(service)]: a service component's body is empty; a service draws nothing")
 		}
 	}
-	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, Service: cm.service}
+	if cm.kind == "application" {
+		for _, v := range comp.Vars {
+			if v != self {
+				c.error(varDeclPos(v.AST), "component %s declares var %s, and an application holds no state but its self", comp.Name, v.Name)
+			}
+		}
+		if comp.AST != nil {
+			i := slices.IndexFunc(comp.AST.Body.Stmts, func(stmt ast.Stmt) bool {
+				switch stmt.(type) {
+				case *ast.VisualNode, *ast.CallStmt, *ast.IfStmt, *ast.ForStmt, *ast.MatchStmt:
+					return true
+				}
+				return false
+			})
+			if i >= 0 {
+				c.error(*comp.AST.Body.Stmts[i].StmtPos(), "#[android.component(application)]: an application component's body is empty; an application draws nothing")
+			}
+		}
+	}
+	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, Service: cm.service, Library: c.inLibSource()}
 	if hc.Name == "" {
 		r, size := utf8.DecodeRuneInString(comp.Name)
 		hc.Name = string(unicode.ToUpper(r)) + comp.Name[size:]
@@ -653,6 +675,50 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 	}
 	comp.HostClass = hc
 	self.SelfOf = hc
+}
+
+// checkApplicationFuncs refuses an application's func that touches state: the
+// class's funcs run before the process's state is made. It runs after the
+// purity fixed point, since whether a callee reads state is known only then.
+func (c *checker) checkApplicationFuncs(pkg *ir.Package) {
+	const why = "and an application's funcs run before the process's state is made"
+	for _, comp := range pkg.Components {
+		hc := comp.HostClass
+		if hc == nil || hc.Kind != "application" {
+			continue
+		}
+		for _, fn := range comp.Funcs {
+			// Reported at the func's line, not at the marks above it.
+			pos := funcDeclPos(fn)
+			if fn.AST != nil {
+				if fn.AST.Body != nil {
+					pos = *fn.AST.Body.ExprPos()
+				} else if fn.AST.Block.Pos.Line > 0 {
+					pos = fn.AST.Block.Pos
+				}
+			}
+			if len(fn.Writes) > 0 {
+				c.error(pos, "%s writes %s, %s", fn.Name, fn.Writes[0].Name, why)
+				continue
+			}
+			if i := slices.IndexFunc(fn.Reads, func(v *ir.Var) bool { return v != hc.SelfVar }); i >= 0 {
+				c.error(pos, "%s reads %s, %s", fn.Name, fn.Reads[i].Name, why)
+				continue
+			}
+			var callee *ir.Func
+			_ = ir.Walk(fn.Block, func(n ir.Node) error {
+				if call, ok := n.(*ir.Call); ok && callee == nil {
+					if f := call.Func.Raw; f != nil && f.Purity != ir.PurityPure && f.Foreign.Name == "" {
+						callee = f
+					}
+				}
+				return nil
+			})
+			if callee != nil {
+				c.error(pos, "%s calls %s, which reads or writes state, %s", fn.Name, callee.Name, why)
+			}
+		}
+	}
 }
 
 // isKotlinHostType reports whether t is a #[kt.native] struct.

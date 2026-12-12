@@ -1602,8 +1602,10 @@ type HostClass struct {
 	// Component is the declaring component's name, which a read of the self
 	// var while no instance is alive names.
 	Component string
-	// Kind is "activity" or "service".
+	// Kind is "activity", "service" or "application".
 	Kind string
+	// Library is true where the component is declared in a library package.
+	Library bool
 	// Provides are the contexts the component provides with its self var,
 	// `host(self) { … }`: a method of the class reads each as its `this`.
 	// The checked declarations, shared by every clone and build, as
