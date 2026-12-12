@@ -1089,6 +1089,12 @@ type Func struct {
 	// the mark's `super`: "after" the funcs naming it, or "never". Empty for
 	// before, the default.
 	KtOverrideSuper string `json:",omitempty"`
+	// KtOverrideClass is the host class a #[kt.override] func is a method of:
+	// its own component's where that is a class, else the activity whose
+	// content its component's instance was spliced into; "" under none. Set
+	// where the splice clones the func (lower's expandCall): at codegen every
+	// func is an `__instN` and the component it came from is gone.
+	KtOverrideClass string `json:",omitempty"`
 	// Frees is set on a record's destroy (internal/lower/placerecords.go):
 	// as it returns, the function gives back its first parameter, a box,
 	// and what each of the box's fields kept. A language that collects its

@@ -776,6 +776,34 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`testdata/android_host_activity.txtar`,
   `cmd/sngl/testdata/android_host_class_conditional.txt`,
   `cmd/sngl/testdata/android_default_activity.txt`).
+- **The splice says which activity its roots are of, and which class an
+  override joins.** Ruling: an activity's extent is a reserved entry of
+  `Instances` on the roots of its spliced body, `ir.ActivityRoot(class)`
+  (`"activity:" + class`), read with `ir.ActivityOf`; not a statement range
+  and not an activity left unspliced. `passNoInlineComponents` runs to a
+  fixpoint over a body later passes rewrite, so a range or a statement's
+  identity does not survive, while `Instances` is already put on a spliced
+  body's roots and handed on by every pass that replaces a root
+  (`ir.HandOnInstances`). An `#id` is an identifier, so no program spells the
+  entry. A root that is a provider carries no `Instances`, so its children
+  are the roots in its place (`putInstances`; the lib's activity is
+  `host(self) { theme { … } }`), and `ActivityOf` of a provider is its
+  children's. Ruling: the class a `#[kt.override]` func joins is
+  `Func.KtOverrideClass`, set where `expandCall` clones the func: a class
+  component's own funcs get its class, another component's the activity the
+  walk is inside (`inlineCompState.activity`, set while walking an activity
+  node's children and slots, and a root whose `ActivityOf` is not empty, as
+  the next round finds the spliced body), and `""` is under none. At codegen
+  every func is an `__instN` and the component it came from is gone, so the
+  splice is the last place that knows. The known limit: content inlined
+  before it is placed under an activity -- handed through another
+  component's slot to an activity written inside that component -- is
+  recorded under none; so is `ui.app`'s content, which is inlined before its
+  override places it under the lib's activity, and a build of one activity
+  takes it either way. A reserved entry also keeps `decidedBranch` from
+  folding an `if true` at an activity's root, as any instance's does
+  (`TestActivityRootsAreRecorded`, `TestOverridesJoinTheirActivity`,
+  `TestOneActivityRecordsItsRoots`, `codegen/platform/android/activities_test.go`).
 - **An activity or a service component declares its intent filters with
   marks, the launcher among them.**
   `#[android.intentFilter(actions=[…], categories=[…], schemes=[…], hosts=[…], paths=[…], pathPrefixes=[…], mimeTypes=[…])]` is one `<intent-filter>`: an

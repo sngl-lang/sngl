@@ -377,6 +377,10 @@ type inlineCompState struct {
 	// hoist is where an inlined callee's own declarations land. Set per
 	// container as run() walks.
 	hoist hoistTarget
+	// activity is the class of the activity the walk is inside: the one whose
+	// node's children and slots it walks, or whose spliced roots it walks on a
+	// later round (ir.ActivityOf). A #[kt.override] func spliced here joins it.
+	activity string
 	// captureOnly, while spliceNestedCaptures runs, is the set of nested
 	// components that round may splice. Nil for the main walk.
 	captureOnly map[*ir.Component]bool
@@ -1169,8 +1173,20 @@ func (st *inlineCompState) inlineStmtsCtx(stmts []ir.Stmt, rc reactiveCtx) ([]ir
 }
 
 func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, bool, error) {
+	// A root of an activity's spliced body is walked inside that activity: on
+	// the round after the splice its node is gone, and only the roots say.
+	if a := ir.ActivityOf(s); a != "" && a != st.activity {
+		was := st.activity
+		st.activity = a
+		defer func() { st.activity = was }()
+	}
 	switch n := s.(type) {
 	case *ir.NodeInst:
+		// What an activity's node holds is that activity's content.
+		was := st.activity
+		if comp := n.Component.In(st.pkg); comp != nil && comp.HostClass != nil && comp.HostClass.Kind == "activity" {
+			st.activity = comp.HostClass.Name
+		}
 		childRC := rc
 		// A page a target answers itself is mounted and unmounted as its
 		// stack moves, which is what a reactive `if` does: what it renders is
@@ -1194,6 +1210,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		if err != nil {
 			return nil, false, err
 		}
+		st.activity = was
 		chCh = chCh || slotsCh
 		anyHandlerCh := false
 		for _, h := range n.Handlers {
@@ -1586,6 +1603,15 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 		}
 		renames[f] = clone.Name
 		symRenames[f] = clone
+		// The class an override is a method of: its own component's where that
+		// is one, else the activity whose content this instance renders in.
+		if clone.KtOverride != "" {
+			if comp.HostClass != nil {
+				clone.KtOverrideClass = comp.HostClass.Name
+			} else if st.activity != "" {
+				clone.KtOverrideClass = st.activity
+			}
+		}
 		if !hoist.method {
 			dropReceiver(clone)
 			st.demoted[clone] = true
@@ -1784,12 +1810,13 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	if n.ID != "" && !override {
 		instances = append(slices.Clip(instances), n.ID)
 	}
+	// An activity's roots say whose they are, which a later round's walk and
+	// the codegen read (ir.ActivityOf): the node is gone once spliced.
+	if hc := comp.HostClass; hc != nil && hc.Kind == "activity" {
+		instances = append(slices.Clip(instances), ir.ActivityRoot(hc.Name))
+	}
 	if len(instances) > 0 {
-		for _, s := range body {
-			if root := ir.InstancesOf(s); root != nil {
-				*root = append(slices.Clone(instances), *root...)
-			}
-		}
+		putInstances(body, instances)
 	}
 	// A node an enclosing splice handed its id to -- an override's root,
 	// carrying the call site's `#pick` -- is that instance's, and a second
@@ -2223,6 +2250,21 @@ func clearDemotedReceivers(pkg *ir.Package, demoted map[*ir.Func]bool) {
 
 // expandPerCopy splices a component with state of its own where it is written,
 // and under a `for` gives each of its vars a cell per copy (perCopyCells).
+// putInstances puts instances ahead of what each root of a spliced body
+// records (ir.InstancesOf). A provider records none, so its children are the
+// roots in its place: android's activity is `host(self) { theme { … } }`.
+func putInstances(body []ir.Stmt, instances []string) {
+	for _, s := range body {
+		if p, ok := s.(*ir.ContextProvider); ok {
+			putInstances(p.Children, instances)
+			continue
+		}
+		if root := ir.InstancesOf(s); root != nil {
+			*root = append(slices.Clone(instances), *root...)
+		}
+	}
+}
+
 func (st *inlineCompState) expandPerCopy(n *ir.NodeInst, rc reactiveCtx) ([]ir.Stmt, bool, error) {
 	varStart, funcStart := len(*st.hoist.vars), len(*st.hoist.funcs)
 	body, err := st.expandCall(n)
