@@ -90,6 +90,10 @@ type Config struct {
 	// (#[android.component(activity)]), which MainScreen.kt declares and the
 	// manifest names; "" where the build reaches none.
 	hostActivity string
+	// application is the class of the program's own Application component,
+	// which MainScreen.kt declares and the manifest names; "" where the
+	// build reaches none.
+	application string
 	// deviceAgent says the build is a test the on-device agent runs, whose
 	// activity starts the agent before it sets its content.
 	deviceAgent bool
@@ -289,6 +293,9 @@ type ktSource struct {
 	// hostActivity is the class of the activity component the body
 	// declares, "" for none.
 	hostActivity string
+	// application is the class of the application component the body
+	// declares, "" for none.
+	application string
 }
 
 // write emits src as the file name in sink.
@@ -324,6 +331,11 @@ type irAndroidAnalysis struct {
 	// makes, which the state holds while one is alive rather than as Compose
 	// state (selfMemberKt).
 	selves []*ir.Var
+	// application is the self var of the program's own Application, in
+	// neither binds nor selves: the class holds no state, so nothing on the
+	// process's state names it. secondApplication is a second one, which the
+	// build declines (hostClasses).
+	application, secondApplication *ir.Var
 	// shared names the binds a composable other than MainScreen reads. Those
 	// are declared at file level rather than remembered in MainScreen: a
 	// component built at run time is a composable of its own, and a local of
@@ -535,7 +547,14 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAndroidAnalysis {
 			continue
 		}
 		if v := ov.Var(); v != nil && v.SelfOf != nil {
-			info.selves = append(info.selves, v)
+			switch {
+			case v.SelfOf.Kind != "application":
+				info.selves = append(info.selves, v)
+			case info.application == nil:
+				info.application = v
+			default:
+				info.secondApplication = v
+			}
 			continue
 		}
 		info.binds = append(info.binds, bindFor(ctx.Pkg, ov.Name(), ov.Type(), ov.Init()))
@@ -629,6 +648,15 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		stateNames[v.Name] = struct{}{}
 	}
 	scoped := stateScopedFuncs(ctx, stateNames, stateReaching)
+	// An application's funcs read no state (the checker refuses it) and take
+	// the application, so they are file-level funs whatever the component.
+	if app := info.application; app != nil {
+		for fn := range scoped {
+			if fn.AST != nil && slices.Contains(app.SelfOf.Own, fn.AST) {
+				delete(scoped, fn)
+			}
+		}
+	}
 
 	var stateFuncs []*ir.Func
 	{
@@ -689,7 +717,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			ctx.Fail(ir.Decline("android", "component %s is the host class %s, one instance for the process, and it is rendered conditionally or repeated; render it unconditionally and decide inside it", hc.Component, hc.Name))
 		}
 	}
-	classes, err := hostClasses(info.selves, overrides, stateMembers, cfg, kc, ctx, around)
+	classes, err := hostClasses(info.selves, info.application, info.secondApplication, overrides, stateMembers, cfg, kc, ctx, around)
 	if err != nil {
 		ctx.Fail(err)
 	}
@@ -1027,11 +1055,14 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		}
 	}
 	writeProcessKt(&body, kc, cfg, mounts.String(), startsUnhosted || readsNoHost(kc.Ctx.Pkg, classes))
-	hostActivity := ""
+	hostActivity, application := "", ""
 	if len(classes) > 0 {
 		if err := writeHostClassesKt(&body, kc, classes); err != nil {
 			ctx.Fail(err)
 		}
+	}
+	if app := applicationOf(classes); app != nil {
+		application = app.Decl.Name
 	}
 	if act := hostActivityOf(classes); act != nil {
 		hostActivity = act.Decl.Name
@@ -1165,6 +1196,13 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		if componentOwnFuncs[fn] && scoped[fn] {
 			continue
 		}
+		if app := info.application; app != nil && fn.AST != nil && slices.Contains(app.SelfOf.Own, fn.AST) {
+			// The class hands each func the application it is, as `this`.
+			applied := *fn
+			applied.Params = append([]*ir.Param{{Name: app.Name, Type: app.Type}}, fn.Params...)
+			emitIRKtFunc(&body, &applied, kc)
+			continue
+		}
 		emitIRKtFunc(&body, fn, kc)
 	}
 
@@ -1175,6 +1213,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		imports:      kc.Imports(),
 		body:         kotlin.PruneLibraryDataClasses(body.String(), ctx.Pkg),
 		hostActivity: hostActivity,
+		application:  application,
 	}, testRewrites
 }
 

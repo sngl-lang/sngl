@@ -34,7 +34,7 @@ func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 	files := []*codegen.OutputFile{file("AndroidManifest.xml", writeManifestXML), file("Theme.kt", writeThemeKt)}
 	// A batch snapshot's activities each show a doc of their own package,
 	// whose process each activity starts; one program's app has one.
-	if len(d.Activities) == 0 {
+	if d.WriteApplication {
 		files = append(files, file("SnglApplication.kt", func(w io.Writer, d scaffoldData) { writeApplicationKt(w, d.Package) }))
 	}
 	if d.Gradle {
@@ -65,6 +65,24 @@ const launcherIntentFilter = `
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>`
 
+// applicationElement is the <application> the manifest writes: the build's own
+// columns from d -- the class, ".<Application>" where d names one -- joined
+// with the application element of d.Elements. A test's application is the
+// test, which starts no process: Robolectric would make the Application the
+// manifest names and open what it opens, so a test's names none.
+func applicationElement(d scaffoldData) ir.ManifestElement {
+	e := ir.ManifestElement{Tag: "application"}
+	if d.Application != "" && !d.TestMode {
+		e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "class", Value: "." + d.Application})
+	}
+	for _, from := range d.Elements {
+		if from.Tag == "application" {
+			e.Attrs = append(e.Attrs, from.Attrs...)
+		}
+	}
+	return e
+}
+
 func writeManifestXML(w io.Writer, d scaffoldData) {
 	fmt.Fprintf(w, `<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -82,17 +100,7 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
 	}
 	io.WriteString(w, `
     <application`)
-	// A test's application is the test, which starts no process: Robolectric
-	// would make the Application the manifest names and open what it opens.
-	if len(d.Activities) == 0 && !d.TestMode {
-		io.WriteString(w, `
-        android:name=".SnglApplication"`)
-	}
-	for _, e := range d.Elements {
-		if e.Tag == "application" {
-			writeManifestElement(w, e, d.Package, "        ")
-		}
-	}
+	writeManifestElement(w, applicationElement(d), d.Package, "        ")
 	fmt.Fprintf(w, `
         android:allowBackup="true"
         android:label="%s"`, d.AppName)

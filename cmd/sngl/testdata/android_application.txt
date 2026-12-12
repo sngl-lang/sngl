@@ -1,0 +1,287 @@
+# A component marked an application (#[android.component(application)] with
+# its #[kt.self] var) is the app's Application class, which the manifest's
+# <application> names: android:name=".CogFeed" first, then the factory the
+# toolchain's androidx.core names, and no SnglApplication is written. A
+# Gradle build's libraries say their own factories, so it has none here.
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=d app.sngl
+cmp d/AndroidManifest.xml want.xml
+! exists d/SnglApplication.kt
+
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=true --out=g app.sngl
+cmp g/app/src/main/AndroidManifest.xml want_gradle.xml
+! exists g/app/src/main/java/us/x/appl/SnglApplication.kt
+
+# An app has one application, which the host makes once.
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=t two.sngl
+stderr 'components first and second are both applications \(#\[android.component\(application\)\]\), and an app has one'
+
+# Rendered under an `if` it would be one per showing, which no host makes.
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=c gated.sngl
+stderr 'component gated is the host class Gated'
+stderr 'rendered conditionally or repeated'
+
+# Its onCreate calls super first, then runs its funcs and starts the process.
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=l late.sngl
+stderr 'an application.s onCreate calls super first'
+
+# An application draws nothing and is a class of Android's alone: another
+# target's build of the same surface drops its render, as a service's is
+# dropped, and is the build of the same file with the application's render removed (plain/).
+
+sngl generate --target tui --out=tui shared.sngl
+cd plain
+sngl generate --target tui --out=../tui2 shared.sngl
+cd ..
+cmp tui/model.go tui2/model.go
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.util.Log.i")]
+func logi(tag string, msg string) int
+
+#[kt.native("getPackageName", "", method)]
+func packageName(a android.Application) string
+
+#[android.component(application)]
+component cogFeed ui.node {
+    #[kt.self]
+    var self android.Application
+
+    #[kt.override("onCreate")]
+    func created() {
+        logi("cogfeed", "application " + packageName(self))
+    }
+
+    #[kt.override("onTrimMemory")]
+    func trimmed(level int) {
+        logi("cogfeed", "trim {level}")
+    }
+}
+
+var opened = logi("cogfeed", "state")
+
+android.app #phone(package="us.x.appl") {
+    ui.window(title="x") {
+        cogFeed()
+        ui.text(value="opened {opened}")
+    }
+}
+-- want.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="us.x.appl"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="us.x.appl.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <permission android:name="us.x.appl.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature" />
+    <application
+        android:name=".CogFeed"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:allowBackup="true"
+        android:label="Appl"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="us.x.appl.androidx-startup"
+            android:exported="false">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup" />
+        </provider>
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="true"
+            android:enabled="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
+-- want_gradle.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="us.x.appl"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application
+        android:name=".CogFeed"
+        android:allowBackup="true"
+        android:label="Appl"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+-- two.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.app.Application")]
+struct Application {}
+
+#[android.component(application)]
+component first ui.node {
+    #[kt.self]
+    var self Application
+}
+
+#[android.component(application)]
+component second ui.node {
+    #[kt.self]
+    var self Application
+}
+
+android.app #phone(package="us.x.two") {
+    ui.window(title="x") {
+        first()
+        second()
+    }
+}
+-- gated.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.app.Application")]
+struct Application {}
+
+#[android.component(application)]
+component gated ui.node {
+    #[kt.self]
+    var self Application
+}
+
+component shower ui.node {
+    var show = true
+
+    if show {
+        gated()
+    }
+    ui.button(text="off", @click { show = false })
+}
+
+android.app #phone(package="us.x.gated") {
+    ui.window(title="x") {
+        shower()
+    }
+}
+-- late.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.util.Log.i")]
+func logi(tag string, msg string) int
+
+#[kt.native("android.app.Application")]
+struct Application {}
+
+#[android.component(application)]
+component late ui.node {
+    #[kt.self]
+    var self Application
+
+    #[kt.override("onCreate", super=never)]
+    func created() {
+        logi("late", "created")
+    }
+}
+
+android.app #phone(package="us.x.late") {
+    ui.window(title="x") {
+        late()
+    }
+}
+-- shared.sngl --
+import android "sngl:platform/android"
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(application)]
+component cogFeed ui.node {
+    #[kt.self]
+    var self android.Application
+
+    #[kt.override("onCreate")]
+    func created() {
+        var started = true
+    }
+}
+
+component app ui.surface {
+    ui.window(title="x") {
+        cogFeed()
+        ui.text(value="hi")
+    }
+}
+
+android.app #phone(package="us.x.shared") {
+    app()
+}
+
+go.main #tui {
+    bubbletea.program {
+        app()
+    }
+}
+-- plain/shared.sngl --
+import android "sngl:platform/android"
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component app ui.surface {
+    ui.window(title="x") {
+        ui.text(value="hi")
+    }
+}
+
+android.app #phone(package="us.x.shared") {
+    app()
+}
+
+go.main #tui {
+    bubbletea.program {
+        app()
+    }
+}

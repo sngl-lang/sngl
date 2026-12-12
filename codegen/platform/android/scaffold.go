@@ -21,6 +21,13 @@ type scaffoldData struct {
 	// MainScreen.kt declares and the manifest names; MainActivity where
 	// the build reaches none.
 	HostActivity string
+	// Application is the class of the program's own Application component,
+	// which the manifest names (".<Application>") where the build is no test
+	// and no batch snapshot; "" where the build reaches none.
+	Application string
+	// WriteApplication says scaffoldSources writes SnglApplication.kt, the
+	// Application a build with none of its own is given.
+	WriteApplication bool
 	// Activities, when non-empty, replaces the default MainActivity
 	// declaration in AndroidManifest.xml with one entry per element.
 	// Used by batch snapshot to declare N activities in a single APK.
@@ -90,6 +97,7 @@ func newScaffoldData(cfg Config) scaffoldData {
 		Gradle:          cfg.UseGradle(),
 		HasGoLib:        cfg.hasGoLib(),
 		HostActivity:    cfg.hostActivity,
+		Application:     cfg.application,
 
 		SupportsPictureInPicture: cfg.SupportsPictureInPicture,
 		ConfigChanges:            cfg.ConfigChanges,
@@ -121,6 +129,7 @@ func scaffoldFiles(cfg Config, facts reached, testAgentInclude string, testMode 
 	data.HasTestAgent = testAgentInclude != ""
 	data.TestAgentInclude = testAgentInclude
 	data.TestMode = testMode
+	named(&data, cfg)
 	pkgPath := pkgToPath(cfg.Package)
 
 	files := scaffoldSources(data)
@@ -158,12 +167,21 @@ func scaffoldFiles(cfg Config, facts reached, testAgentInclude string, testMode 
 	return files
 }
 
+// named gives a build with no Application of its own SnglApplication, which
+// the manifest names and scaffoldSources writes.
+func named(d *scaffoldData, cfg Config) {
+	if cfg.application == "" {
+		d.Application, d.WriteApplication = "SnglApplication", true
+	}
+}
+
 // directBuildFiles returns the minimal files for a gradle-free build.
 // The same files as scaffoldFiles, with Gradle=false so the Gradle files are left out.
 func directBuildFiles(cfg Config, facts reached) []*codegen.OutputFile {
 	data := newScaffoldData(cfg)
 	data.Gradle = false
 	data.Elements = facts.Elements
+	named(&data, cfg)
 	return scaffoldSources(data)
 }
 

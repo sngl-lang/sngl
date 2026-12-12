@@ -330,3 +330,27 @@ func TestManifestHoldsTheToolchains(t *testing.T) {
 		t.Errorf("with lifecycle-process raised, the startup provider holds %v, want %v", initializers, want)
 	}
 }
+
+// The <application> is the build's columns joined with what the libraries
+// say of it: the class first, then the factory a library names, one attribute
+// each. A test's application is the test, which names none.
+func TestApplicationElementJoinsTheBuilds(t *testing.T) {
+	d := scaffoldData{
+		Package: "us.x", AppName: "X", MinSdk: 26, TargetSdk: 35, Application: "CogFeed",
+		Elements: []ir.ManifestElement{el("application", "androidx.core:core:1.13.1", "name", "androidx.core.app.CoreComponentFactory")},
+	}
+	const want = "\n    <application\n        android:name=\".CogFeed\"\n        android:appComponentFactory=\"androidx.core.app.CoreComponentFactory\"\n        android:allowBackup=\"true\""
+	var b strings.Builder
+	writeManifestXML(&b, d)
+	if !strings.Contains(b.String(), want) {
+		t.Errorf("want %q in:\n%s", want, b.String())
+	}
+	d.TestMode = true
+	b.Reset()
+	writeManifestXML(&b, d)
+	// The activity beneath it is named; the <application> is not.
+	app, _, _ := strings.Cut(b.String(), "<activity")
+	if strings.Contains(app, "android:name=") {
+		t.Errorf("a test's application names a class:\n%s", b.String())
+	}
+}

@@ -709,6 +709,18 @@ declaration itself. Two things about the name that are easy to get wrong:
   writes state, reads a var but the self or calls a func that is neither pure
   nor foreign, since the class's funcs run before the process's state is made
   (`HostClass.Library` says a library declares it).
+  What android writes for one (`writeApplicationClassKt`): the class holds no
+  state, so its self var is in `irAndroidAnalysis.application`, in neither
+  `binds` nor `selves`, and its funcs are file-level funs taking the
+  application first, which the class hands `this`
+  (`testdata/android_application.txtar`). Its `onCreate` is super, the
+  process's context, the funcs and then `SnglProcess.start(this)`, so the
+  process starts after what the program wrote, and any other method is
+  written as a class's; it has no `onDestroy`. The manifest names it through
+  the `application` row's `class` column (`mavenpkg.AttrSpec.Build`, which no
+  package declares, reads or writes: `applicationElement`), and a build
+  holding one writes no `SnglApplication`. A foreign target drops its render
+  as a service's (`cmd/sngl/testdata/android_application.txt`).
 - **A class component is spliced like any other, and its class is found by
   its self var.** The lowering inlines the component (`passNoInlineComponents`)
   and its slot's content with it, so an activity's body is `MainScreen`

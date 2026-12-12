@@ -324,3 +324,16 @@ const component library[F any] F {
 		t.Error("a node no package holds is pinned")
 	}
 }
+
+// A column of the build's (the <application>'s class) is no package's to say:
+// the build writes it from its own facts, so a declaration holding one is
+// refused rather than written as a prop no primitive has.
+func TestSourceRefusesABuildColumn(t *testing.T) {
+	_, err := Package{By: "test", Component: "library", Elements: []ir.ManifestElement{
+		{Tag: "application", Attrs: []ir.ManifestAttr{{Name: "name", Value: "x.F"}, {Name: "class", Value: ".A"}}},
+	}}.Source()
+	const want = "a <application>'s class is the build's; no package says it"
+	if err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("want an error holding %q, got %v", want, err)
+	}
+}

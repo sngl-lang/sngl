@@ -21,6 +21,9 @@ type AttrSpec struct {
 	Prop, XML string
 	Kind      Kind
 	Required  bool
+	// Build says the build writes the column from its own facts: no primitive
+	// declares it, Read reads none, and Source refuses an element holding one.
+	Build bool
 }
 
 // Unset reports whether value says nothing of the attribute: a string left
@@ -68,7 +71,10 @@ func number(prop, xml string) AttrSpec   { return AttrSpec{Prop: prop, XML: xml,
 var tags = []TagSpec{
 	{"uses-permission", "permission", []AttrSpec{required("name", "android:name"), number("maxSdk", "android:maxSdkVersion")}},
 	{"permission", "definesPermission", []AttrSpec{required("name", "android:name"), required("protectionLevel", "android:protectionLevel")}},
-	{"application", "appComponentFactory", []AttrSpec{required("name", "android:appComponentFactory")}},
+	{"application", "appComponentFactory", []AttrSpec{
+		{Prop: "class", XML: "android:name", Build: true},
+		required("name", "android:appComponentFactory"),
+	}},
 	{"service", "service", []AttrSpec{
 		required("name", "android:name"),
 		boolean("exported", "android:exported"),

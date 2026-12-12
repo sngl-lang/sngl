@@ -142,12 +142,19 @@ func declaration(e ir.ManifestElement, top bool) (string, error) {
 		return "", fmt.Errorf("mavenpkg: no declaration is a <%s>", e.Tag)
 	}
 	for _, a := range e.Attrs {
-		if _, ok := spec.Attr(a.Name); !ok {
+		at, ok := spec.Attr(a.Name)
+		if !ok {
 			return "", fmt.Errorf("mavenpkg: a <%s> has no %s", e.Tag, a.Name)
+		}
+		if at.Build {
+			return "", fmt.Errorf("mavenpkg: a <%s>'s %s is the build's; no package says it", e.Tag, a.Name)
 		}
 	}
 	var args []string
 	for _, a := range spec.Attrs {
+		if a.Build {
+			continue
+		}
 		value := e.Attr(a.Prop)
 		switch {
 		case a.Kind == Bool && value != "":

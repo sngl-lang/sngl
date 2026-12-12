@@ -81,6 +81,12 @@ func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []ho
 		if err != nil {
 			return err
 		}
+		if hc.Decl.Kind == "application" {
+			if err := writeApplicationClassKt(b, kc, hc, methods); err != nil {
+				return err
+			}
+			continue
+		}
 		backing := "state." + selfBacking(hc.Self.Name)
 		before := map[string][]string{}
 		after := map[string][]string{}
@@ -140,6 +146,54 @@ func writeHostClassesKt(b *strings.Builder, kc *kotlin.KtIRContext, classes []ho
 		}
 		b.WriteString("}\n\n")
 	}
+	return nil
+}
+
+// writeApplicationClassKt writes the program's Application: onCreate calls
+// super, gives the process its context, runs the component's funcs and then
+// starts the process, so no func runs before it can reach what the program
+// set up. The class holds no state and is alive until the process ends, so it
+// sets no self, has no onDestroy and its onCreate reads no state; every other
+// method is written as any class's. Each func is a file-level fun taking the
+// application, which the class hands `this`.
+func writeApplicationClassKt(b *strings.Builder, kc *kotlin.KtIRContext, hc hostClass, methods []*hostOverride) error {
+	methods = withMethod(methods, "onCreate", "", "", true)
+	for _, o := range methods {
+		if o.method == "onCreate" && o.params != "" {
+			return ir.Decline("android", "#[kt.override(\"onCreate\")] on %s takes (%s); an application's onCreate takes nothing", hc.Decl.Component, o.params)
+		}
+	}
+	fmt.Fprintf(b, "class %s : %s() {\n", hc.className(), kc.Name(kotlin.IRTypeToKt(kc.Ctx.Pkg, hc.Decl.Base)))
+	for i, o := range methods {
+		if i > 0 {
+			b.WriteString("\n")
+		}
+		returns, ret := "", ""
+		if o.ret != "" {
+			returns, ret = ": "+o.ret, "return "
+		}
+		superCall := fmt.Sprintf("        super.%s(%s)\n", o.method, o.args)
+		fmt.Fprintf(b, "    override fun %s(%s)%s {\n", o.method, o.params, returns)
+		if o.super == "" {
+			b.WriteString(superCall)
+		}
+		if o.method != "onCreate" {
+			b.WriteString("        val state = SnglProcess.started(this)\n")
+		} else {
+			b.WriteString("        SnglProcess.context = applicationContext\n")
+		}
+		for _, call := range o.calls {
+			fmt.Fprintf(b, "        %s%s\n", ret, call)
+		}
+		if o.method == "onCreate" {
+			b.WriteString("        SnglProcess.start(this)\n")
+		}
+		if o.super == "after" {
+			b.WriteString(superCall)
+		}
+		b.WriteString("    }\n")
+	}
+	b.WriteString("}\n\n")
 	return nil
 }
 
@@ -207,7 +261,7 @@ func writeAgentLauncherKt(b *strings.Builder, kc *kotlin.KtIRContext, pkg string
 // declined, naming both components: an activity of the program's rendered in
 // `ui.app`, which writes the library's around its window, was a second class
 // with every override and a content of its own.
-func hostClasses(selves []*ir.Var, overrides []*ir.Func, onState map[*ir.Func]bool, cfg Config, kc *kotlin.KtIRContext, ctx *codegen.CodegenCtx, around []*ir.NodeInst) ([]hostClass, error) {
+func hostClasses(selves []*ir.Var, application, secondApplication *ir.Var, overrides []*ir.Func, onState map[*ir.Func]bool, cfg Config, kc *kotlin.KtIRContext, ctx *codegen.CodegenCtx, around []*ir.NodeInst) ([]hostClass, error) {
 	var activity *ir.HostClass
 	for _, v := range selves {
 		if !isActivitySelf(v) {
@@ -218,9 +272,18 @@ func hostClasses(selves []*ir.Var, overrides []*ir.Func, onState map[*ir.Func]bo
 		}
 		activity = v.SelfOf
 	}
+	if secondApplication != nil {
+		return nil, ir.Decline("android", "components %s and %s are both applications (#[android.component(application)]), and an app has one", application.SelfOf.Component, secondApplication.SelfOf.Component)
+	}
+	// The funcs of a service and of an application are the class's own: a
+	// component that is no class joins the activity.
+	hosts := selves
+	if application != nil {
+		hosts = append(slices.Clone(selves), application)
+	}
 	serviceOf := map[*ir.Func]*ir.HostClass{}
-	for _, v := range selves {
-		if v.SelfOf.Kind != "service" {
+	for _, v := range hosts {
+		if v.SelfOf.Kind != "service" && v.SelfOf.Kind != "application" {
 			continue
 		}
 		for _, fn := range overrides {
@@ -230,8 +293,8 @@ func hostClasses(selves []*ir.Var, overrides []*ir.Func, onState map[*ir.Func]bo
 		}
 	}
 	var out []hostClass
-	for _, v := range selves {
-		hc := hostClass{Decl: v.SelfOf, Self: v, OnState: onState, Abstract: !cfg.Main}
+	for _, v := range hosts {
+		hc := hostClass{Decl: v.SelfOf, Self: v, OnState: onState, Abstract: !cfg.Main && v.SelfOf.Kind != "application"}
 		for _, fn := range overrides {
 			if s := serviceOf[fn]; s == v.SelfOf || s == nil && v.SelfOf.Kind == "activity" {
 				hc.Overrides = append(hc.Overrides, fn)
@@ -248,6 +311,17 @@ func hostClasses(selves []*ir.Var, overrides []*ir.Func, onState map[*ir.Func]bo
 		out = append(out, hc)
 	}
 	return out, nil
+}
+
+// applicationOf is the application among classes, nil where the build holds
+// none.
+func applicationOf(classes []hostClass) *hostClass {
+	for i := range classes {
+		if classes[i].Decl.Kind == "application" {
+			return &classes[i]
+		}
+	}
+	return nil
 }
 
 // hostActivityOf is the activity among classes, nil where the build holds
@@ -322,6 +396,10 @@ func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func, onState map[*ir.Fun
 			fnParams = fnParams[1:]
 		}
 		var params, args, callArgs []string
+		if class.Kind == "application" {
+			// The fun takes the application it is a func of, first.
+			callArgs = append(callArgs, "this")
+		}
 		for _, p := range fnParams {
 			if p.Context != nil {
 				arg, err := contextArg(kc, fn, p.Context, class.Provides)
@@ -338,6 +416,9 @@ func hostOverrides(kc *kotlin.KtIRContext, funcs []*ir.Func, onState map[*ir.Fun
 		}
 		if class.Kind == "activity" && fn.KtOverride == "onCreate" && fn.KtOverrideSuper != "" {
 			return nil, ir.Decline("android", "#[kt.override(\"onCreate\", super=%s)] on %s: an activity's onCreate calls super first, then sets its self and runs its funcs, then sets its content", fn.KtOverrideSuper, fn.Name)
+		}
+		if class.Kind == "application" && fn.KtOverride == "onCreate" && fn.KtOverrideSuper != "" {
+			return nil, ir.Decline("android", "#[kt.override(\"onCreate\", super=%s)] on %s: an application's onCreate calls super first, then runs its funcs, then starts the process", fn.KtOverrideSuper, fn.Name)
 		}
 		if err := ir.KtOverrideClassMethod(fn); err != nil {
 			return nil, ir.Decline("android", "%s: %v", fn.Name, err)

@@ -1229,7 +1229,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 			if st.foreignClass(comp.HostClass) {
 				hc := comp.HostClass
 				switch {
-				case hc.Kind != "service":
+				case hc.Kind == "activity":
 					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make; render it under that target's root", nodePos(n), comp.Name, hostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
 				case st.handleRead(st.spliceHandle(n)) || len(n.Bindings) > 0 || n.Ref != nil:
 					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make, and the program reads it here; read it only where that target is built", nodePos(n), comp.Name, hostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)

@@ -47,6 +47,9 @@ func said(a mavenpkg.AttrSpec, n int) string {
 func element(spec mavenpkg.TagSpec, every bool, n int) ir.ManifestElement {
 	e := ir.ManifestElement{Tag: spec.Tag}
 	for _, a := range spec.Attrs {
+		if a.Build {
+			continue // the build's, no primitive's prop
+		}
 		if every || a.Required {
 			e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: a.Prop, Value: said(a, n)})
 		}

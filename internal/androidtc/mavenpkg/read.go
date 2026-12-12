@@ -309,7 +309,7 @@ func (r *reader) element(n *node, top bool) (ir.ManifestElement, string) {
 		at := -1
 		if a.Name.Space == androidNS {
 			for i, s := range spec.Attrs {
-				if s.XML == "android:"+a.Name.Local {
+				if s.XML == "android:"+a.Name.Local && !s.Build {
 					at = i
 				}
 			}
