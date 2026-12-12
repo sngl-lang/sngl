@@ -328,30 +328,40 @@ func applicationOf(classes []hostClass) *hostClass {
 }
 
 // manifestActivity is the manifest's entry for the activity class hc: its
-// filters merged and sorted, and exported where it has one.
-func manifestActivity(hc *ir.HostClass) (ManifestActivity, error) {
-	a := ManifestActivity{Name: hc.Name, Exported: len(hc.Filters) > 0}
-	if len(hc.Filters) == 0 {
-		return a, nil
+// mark's settings, its filters merged and sorted, and exported where its mark
+// says so, or says nothing and it has a filter. The launcher takes cfg's
+// launchMode, configChanges and supportsPictureInPicture where its mark
+// left one unset; no other activity does.
+func manifestActivity(hc *ir.HostClass, cfg Config) (ManifestActivity, error) {
+	o := hc.Activity
+	a := ManifestActivity{
+		Name:                     hc.Name,
+		Exported:                 len(hc.Filters) > 0,
+		SupportsPictureInPicture: o.SupportsPictureInPicture,
+		ConfigChanges:            o.ConfigChanges,
+		LaunchMode:               o.LaunchMode,
 	}
-	filters, err := mergeManifest(hc.Filters)
-	if err != nil {
-		return a, err
+	if o.ExportedSet {
+		a.Exported = o.Exported
 	}
-	sortManifest(filters)
-	a.Filters = filters
-	return a, nil
-}
-
-// hostActivityOf is the activity among classes, nil where the build holds
-// none.
-func hostActivityOf(classes []hostClass) *hostClass {
-	for i := range classes {
-		if classes[i].Decl.Kind == "activity" {
-			return &classes[i]
+	if len(hc.Filters) > 0 {
+		filters, err := mergeManifest(hc.Filters)
+		if err != nil {
+			return a, err
+		}
+		sortManifest(filters)
+		a.Filters = filters
+	}
+	if isLauncher(a.Filters) {
+		a.SupportsPictureInPicture = a.SupportsPictureInPicture || cfg.SupportsPictureInPicture
+		if a.ConfigChanges == "" {
+			a.ConfigChanges = cfg.ConfigChanges
+		}
+		if a.LaunchMode == "" {
+			a.LaunchMode = cfg.LaunchMode
 		}
 	}
-	return nil
+	return a, nil
 }
 
 // hostOverride is one host method #[kt.override] funcs override: its Kotlin

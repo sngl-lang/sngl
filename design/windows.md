@@ -584,9 +584,13 @@ carries the choice and `build.SelectTargets` is `--target`.
 
 **What android's manifest says of the activity is the artifact's options, and
 what the host tells the activity is state a scoped slot hands the content.**
-`supportsPictureInPicture`, `configChanges` and `launchMode` are options on
-`android.app` and on `platform` (so `--opt` reaches them), written on the
-launcher `<activity>` only where set (`android_activity_manifest.txt`). The
+`supportsPictureInPicture`, `configChanges` and `launchMode` are each
+activity's own, arguments of its `#[android.component(activity, …)]` mark, and
+`exported` with them (said, or true where the activity has an intent filter);
+the manifest lists every activity so. The options of the same names on
+`android.app` and on `platform` (so `--opt` reaches them) are the launcher's
+defaults, filled where its mark leaves one unset, and written only where set
+(`android_activity_manifest.txt`, `own.sngl`). The
 other direction -- the host calling `onPictureInPictureModeChanged` -- is not
 an option and not a native a program writes: `android.pictureInPicture` holds
 the value, overrides the method with `#[kt.override]` to hear it, and hands it

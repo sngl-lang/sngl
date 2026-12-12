@@ -514,7 +514,9 @@ type selfMark struct {
 type componentMark struct {
 	kind    string
 	service ir.AndroidService
-	pos     ast.Pos
+	// activity is an activity's own settings.
+	activity ir.ActivityOptions
+	pos      ast.Pos
 }
 
 // markKotlinSelf implements #[kt.self("Name")]: the component whose var it
@@ -558,25 +560,44 @@ func markAndroidComponent(m *mark) error {
 		return fmt.Errorf("#[android.component] cannot mark %s; only a component is a class", ast.DeclFormName(m.decl))
 	}
 	cm := componentMark{kind: m.args.Ident("kind"), pos: m.attr.Pos}
-	if cm.kind == "service" {
+	switch cm.kind {
+	case "service":
 		cm.service = ir.AndroidService{
 			ForegroundServiceType: m.args.String("foregroundServiceType"),
 			Action:                m.args.String("action"),
 			Exported:              m.args.Bool("exported"),
+		}
+	case "activity":
+		cm.activity = ir.ActivityOptions{
+			ExportedSet:              m.args.Has("exported"),
+			Exported:                 m.args.Bool("exported"),
+			LaunchMode:               m.args.String("launchMode"),
+			ConfigChanges:            m.args.String("configChanges"),
+			SupportsPictureInPicture: m.args.Bool("supportsPictureInPicture"),
 		}
 	}
 	if m.c.componentMarks == nil {
 		m.c.componentMarks = map[*ir.Component]componentMark{}
 	}
 	m.c.componentMarks[comp] = cm
-	if cm.kind != "service" {
-		for _, arg := range []string{"foregroundServiceType", "action", "exported"} {
-			if m.args.Has(arg) {
-				if cm.kind == "application" {
-					return fmt.Errorf("#[android.component(application)]: %s is not an application's", arg)
-				}
-				return fmt.Errorf("#[android.component(%s)]: %s is a service's", cm.kind, arg)
+	var refused []string
+	switch cm.kind {
+	case "service":
+		refused = []string{"launchMode", "configChanges", "supportsPictureInPicture"}
+	case "activity":
+		refused = []string{"foregroundServiceType", "action"}
+	default:
+		refused = []string{"foregroundServiceType", "action", "exported", "launchMode", "configChanges", "supportsPictureInPicture"}
+	}
+	for _, arg := range refused {
+		if m.args.Has(arg) {
+			switch cm.kind {
+			case "application":
+				return fmt.Errorf("#[android.component(application)]: %s is not an application's", arg)
+			case "service":
+				return fmt.Errorf("#[android.component(service)]: %s is an activity's", arg)
 			}
+			return fmt.Errorf("#[android.component(%s)]: %s is a service's", cm.kind, arg)
 		}
 	}
 	return nil
@@ -713,7 +734,7 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 		}
 		c.checkDrawsNothing(comp, "an application component", "an application")
 	}
-	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, Service: cm.service, Library: c.inLibSource()}
+	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, Service: cm.service, Activity: cm.activity, Library: c.inLibSource()}
 	if hc.Name == "" {
 		r, size := utf8.DecodeRuneInString(comp.Name)
 		hc.Name = string(unicode.ToUpper(r)) + comp.Name[size:]

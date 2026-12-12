@@ -1624,6 +1624,20 @@ type HostClass struct {
 	// a <data> per value (schemes, hosts, paths, pathPrefixes, mimeTypes);
 	// Pos is the mark's.
 	Filters []ManifestElement `json:",omitempty"`
+	// Activity is an activity's manifest settings, as its mark said them.
+	Activity ActivityOptions `json:",omitzero"`
+}
+
+// ActivityOptions are what #[android.component(activity, …)] says of an
+// activity's manifest entry. A launchMode, configChanges or
+// supportsPictureInPicture it leaves unset is the app's where the activity is
+// the launcher.
+type ActivityOptions struct {
+	// ExportedSet is true where the mark wrote exported; otherwise an
+	// activity is exported where it has an intent filter.
+	ExportedSet, Exported     bool
+	LaunchMode, ConfigChanges string
+	SupportsPictureInPicture  bool
 }
 
 // Component represents a resolved component declaration.

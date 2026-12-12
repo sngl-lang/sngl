@@ -24,6 +24,11 @@ grep 'class MainActivity : ComponentActivity\(\)' art/app/src/main/java/us/x/pip
 grep 'android:supportsPictureInPicture="true"' art/app/src/main/AndroidManifest.xml
 grep 'android:launchMode="singleTop"' art/app/src/main/AndroidManifest.xml
 
+# An activity says its own settings in its mark; the four of them, with no
+# filter, are the entry and nothing else.
+sngl generate --target phone --opt=main=true --opt=gradle=true --out=own own.sngl
+cmp own/app/src/main/AndroidManifest.xml want_own.xml
+
 -- app.sngl --
 import ui "sngl:ui"
 
@@ -43,3 +48,41 @@ component screen ui.surface {
 android.app #phone(package="us.x.pip", supportsPictureInPicture=true, launchMode="singleTop") {
     screen()
 }
+-- own.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity, exported=true, launchMode="singleTask", configChanges="orientation|screenSize", supportsPictureInPicture=true)]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+android.app #phone(package="us.x.own") {
+    main { ui.window(title="x") { ui.text(value="x") } }
+}
+-- want_own.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="us.x.own"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application
+        android:name=".SnglApplication"
+        android:allowBackup="true"
+        android:label="Own"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".Main"
+            android:exported="true"
+            android:supportsPictureInPicture="true"
+            android:configChanges="orientation|screenSize"
+            android:launchMode="singleTask">
+        </activity>
+    </application>
+</manifest>

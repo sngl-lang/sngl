@@ -1066,19 +1066,23 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	if app := applicationOf(classes); app != nil {
 		application = app.Decl.Name
 	}
-	if act := hostActivityOf(classes); act != nil {
-		a, err := manifestActivity(act.Decl)
+	for i := range classes {
+		if classes[i].Decl.Kind != "activity" {
+			continue
+		}
+		a, err := manifestActivity(classes[i].Decl, cfg)
 		if err != nil {
 			ctx.Fail(err)
 		}
 		activities = append(activities, a)
-	} else if cfg.Main && cfg.deviceAgent {
+	}
+	if len(activities) == 0 && cfg.Main && cfg.deviceAgent {
 		writeAgentLauncherKt(&body, kc, cfg.Package)
 		activities = append(activities, goLauncher(agentLauncher))
 	}
-	// What the app says of its activity is the launcher's.
+	// The agent's launcher, which Go writes, says what the app says of it.
 	for i := range activities {
-		if isLauncher(activities[i].Filters) {
+		if activities[i].Name == agentLauncher {
 			activities[i].SupportsPictureInPicture = cfg.SupportsPictureInPicture
 			activities[i].ConfigChanges = cfg.ConfigChanges
 			activities[i].LaunchMode = cfg.LaunchMode

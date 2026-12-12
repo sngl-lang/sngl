@@ -440,3 +440,78 @@ func TestActivityFiltersAreWritten(t *testing.T) {
 		t.Errorf("Go's launcher is no launcher")
 	}
 }
+
+// A manifest lists every activity, each with what its own settings say.
+func TestManifestListsActivities(t *testing.T) {
+	d := scaffoldData{Package: "us.x", AppName: "X", MinSdk: 26, TargetSdk: 35, Application: "SnglApplication", Activities: []ManifestActivity{
+		{Name: "Main", Exported: true, Filters: []ir.ManifestElement{launcherFilter()}},
+		{Name: "Player", SupportsPictureInPicture: true, LaunchMode: "singleTask"},
+	}}
+	var b strings.Builder
+	writeManifestXML(&b, d)
+	got := b.String()
+	if n := strings.Count(got, `android:name=".SnglApplication"`); n != 1 {
+		t.Errorf("application named %d times in:\n%s", n, got)
+	}
+	const main = `
+        <activity
+            android:name=".Main"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>`
+	const player = `
+        <activity
+            android:name=".Player"
+            android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:launchMode="singleTask">
+        </activity>`
+	if !strings.Contains(got, main) {
+		t.Errorf("want %q in:\n%s", main, got)
+	}
+	if !strings.Contains(got, player) {
+		t.Errorf("want %q in:\n%s", player, got)
+	}
+	if n := strings.Count(got, "android.intent.category.LAUNCHER"); n != 1 {
+		t.Errorf("%d launcher categories, want 1", n)
+	}
+}
+
+// An activity's entry is its mark's; the launcher takes the app's options
+// where its mark left one unset, and no other activity does.
+func TestManifestActivityDefaults(t *testing.T) {
+	cfg := Config{LaunchMode: "singleTop", ConfigChanges: "orientation", SupportsPictureInPicture: true}
+	launcher := func(o ir.ActivityOptions) *ir.HostClass {
+		return &ir.HostClass{Name: "A", Kind: "activity", Filters: []ir.ManifestElement{launcherFilter()}, Activity: o}
+	}
+	a, err := manifestActivity(launcher(ir.ActivityOptions{}), cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.LaunchMode != "singleTop" || a.ConfigChanges != "orientation" || !a.SupportsPictureInPicture {
+		t.Errorf("launcher with empty options: %+v", a)
+	}
+	a, _ = manifestActivity(launcher(ir.ActivityOptions{LaunchMode: "singleTask"}), cfg)
+	if a.LaunchMode != "singleTask" {
+		t.Errorf("a mark's launchMode lost: %q", a.LaunchMode)
+	}
+	a, _ = manifestActivity(&ir.HostClass{Name: "B", Kind: "activity"}, cfg)
+	if a.LaunchMode != "" || a.ConfigChanges != "" || a.SupportsPictureInPicture || a.Exported {
+		t.Errorf("a non-launcher took the app's options: %+v", a)
+	}
+	a, _ = manifestActivity(&ir.HostClass{Name: "C", Kind: "activity", Filters: []ir.ManifestElement{launcherFilter()}}, Config{})
+	if !a.Exported {
+		t.Errorf("ExportedSet false with a filter is not exported")
+	}
+	a, _ = manifestActivity(launcher(ir.ActivityOptions{ExportedSet: true, Exported: false}), cfg)
+	if a.Exported {
+		t.Errorf("exported=false with a filter is exported")
+	}
+	a, _ = manifestActivity(&ir.HostClass{Name: "D", Kind: "activity", Activity: ir.ActivityOptions{ExportedSet: true, Exported: true}}, cfg)
+	if !a.Exported {
+		t.Errorf("exported=true without a filter is not exported")
+	}
+}

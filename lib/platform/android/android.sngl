@@ -50,12 +50,20 @@ enum ComponentKind { activity, service, application }
 //         …
 //     }
 //
+// An activity takes `exported`, `launchMode`, `configChanges` and
+// `supportsPictureInPicture`, its manifest entry's own; a service takes
+// `foregroundServiceType`, `action` and `exported`, and an application none.
+// An activity is exported where it says so, or says nothing and has an intent
+// filter. `android.app`'s launchMode, configChanges and
+// supportsPictureInPicture are the launcher's where its mark leaves one
+// unset.
+//
 // The mark and the `#[kt.self]` var go together: one without the other is an
 // error. A service is in the app where it is rendered, as `library` is: one
 // never rendered has no class and no entry, and one rendered in two places is
 // the process's one instance. A build declines one rendered under an `if` or
 // a `for`, which would be one per showing.
-func component(kind ComponentKind, foregroundServiceType string = "", action string = "", exported bool = false) ir.Macro
+func component(kind ComponentKind, foregroundServiceType string = "", action string = "", exported bool = false, launchMode string = "", configChanges string = "", supportsPictureInPicture bool = false) ir.Macro
 
 // Says a component's instances each name a Maven library: its coordinate in
 // the one prop named and the SHA-256 of its file in the other, which is what

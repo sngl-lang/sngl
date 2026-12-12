@@ -90,6 +90,12 @@ component filtered ui.node {
     ui.text(value="x")
 }
 
+#[android.component(service, launchMode="singleTask")] // ERROR(check) "launchMode is an activity's"
+component launchedByMode ui.node {
+    #[kt.self]
+    var self Service
+}
+
 // A class's onCreate and onDestroy are its own: they set and clear its self
 // around its funcs and return nothing, so a func overriding one returns
 // nothing either.
