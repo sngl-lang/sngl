@@ -1,10 +1,10 @@
 package android
 
 import (
-	"sync"
+	"slices"
+	"sync/atomic"
 
 	"duckfam.us/sngl/internal/parser"
-	"slices"
 
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/ir"
@@ -16,7 +16,7 @@ import (
 // host class names the Kotlin class; a bare component name is no value, so the
 // activity is named by the `#id` of the node that renders it. checkIntents
 // declines the calls that name no class this build declares.
-const intentIntrinsic = intrinsicNS + "intent"
+const intentIntrinsic = intrinsicNS + "intent" // ir.AndroidIntentIntrinsic
 
 func init() {
 	codegen.RegisterPlatformIntrinsic("android", intentIntrinsic, emitIntent)
@@ -32,18 +32,10 @@ func intentComponent(pkg *ir.Package, arg ir.Expr) *ir.Component {
 	return c
 }
 
-// intentCalls are the arguments of the `android.intent` calls a build has
-// emitted, by package, which checkIntents reads and clears: a build that
-// reaches no such call makes none of this, and walks nothing.
-var intentCalls sync.Map // *ir.Package -> []ir.Expr
-
 func emitIntent(pkg *ir.Package, args []ir.Expr, _ func(ir.Expr) string) (string, []string) {
 	if len(args) != 1 {
 		return "", nil
 	}
-	calls, _ := intentCalls.Load(pkg)
-	list, _ := calls.([]ir.Expr)
-	intentCalls.Store(pkg, append(list, args[0]))
 	c := intentComponent(pkg, args[0])
 	if notActivity(c, args[0]) != nil {
 		// An expression has no error to return: checkIntents declines it.
@@ -57,12 +49,17 @@ func emitIntent(pkg *ir.Package, args []ir.Expr, _ func(ir.Expr) string) (string
 // beside the others, or any in a sources-only build, whose activities are the
 // host's classes.
 func checkIntents(pkg *ir.Package, classes []hostClass, cfg Config) error {
-	calls, ok := intentCalls.LoadAndDelete(pkg)
-	if !ok {
+	if !pkg.Reached.Intents {
 		return nil
 	}
-	for _, arg := range calls.([]ir.Expr) {
-		name := intentArg(arg)
+	intentWalks.Add(1)
+	return ir.WalkExprs(pkg, func(e ir.Expr) error {
+		c, ok := e.(*ir.Call)
+		if !ok || c.Func.IsNil() || c.Func.In(pkg).Intrinsic != ir.AndroidIntentIntrinsic || len(c.Args) != 1 {
+			return nil
+		}
+		arg := c.Args[0].Value
+		name, _ := intentArg(arg)
 		comp := intentComponent(pkg, arg)
 		if err := notActivity(comp, arg); err != nil {
 			return err
@@ -73,28 +70,33 @@ func checkIntents(pkg *ir.Package, classes []hostClass, cfg Config) error {
 		if !slices.ContainsFunc(classes, func(hc hostClass) bool { return hc.Decl.Component == comp.HostClass.Component }) {
 			return ir.Decline("android", "android.intent(%s): the activity %s is not rendered in this app; render it in android.app beside the others", name, comp.Name)
 		}
-	}
-	return nil
+		return nil
+	})
 }
 
-// intentArg is the argument as the program wrote it: the `#id`, a literal's
-// text, and otherwise its type.
-func intentArg(arg ir.Expr) string {
+// intentWalks counts the walks checkIntents made, which a test reads to see
+// that a build reaching no intent made none.
+var intentWalks atomic.Int64
+
+// intentArg is the argument as the program wrote it -- the `#id`, a
+// literal's text, and otherwise its type -- and the argument's type.
+func intentArg(arg ir.Expr) (written, typ string) {
+	typ = "?"
+	if t := arg.ExprType(); t != nil {
+		typ = t.String()
+	}
 	switch a := arg.(type) {
 	case *ir.Ident:
-		return a.Name
+		return a.Name, typ
 	case *ir.Literal:
 		if a.AST != nil {
-			return parser.FormatExpr(a.AST)
+			return parser.FormatExpr(a.AST), typ
 		}
 		if a.Type != nil && a.Type.Kind != ir.TypeString {
-			return a.Value + a.Suffix
+			return a.Value + a.Suffix, typ
 		}
 	}
-	if t := arg.ExprType(); t != nil {
-		return t.String()
-	}
-	return "?"
+	return typ, typ
 }
 
 // notActivity declines a component that is no activity class.
@@ -102,18 +104,9 @@ func notActivity(c *ir.Component, arg ir.Expr) error {
 	if c != nil && c.HostClass != nil && c.HostClass.Kind == "activity" {
 		return nil
 	}
-	who := intentTypeName(arg)
+	written, who := intentArg(arg)
 	if c != nil {
 		who = c.Name
 	}
-	return ir.Decline("android", "android.intent(%s): %s is no activity component (#[android.component(activity)])", intentArg(arg), who)
-}
-
-// intentTypeName is the type of the argument, what it is where it is no
-// component.
-func intentTypeName(arg ir.Expr) string {
-	if t := arg.ExprType(); t != nil {
-		return t.String()
-	}
-	return "?"
+	return ir.Decline("android", "android.intent(%s): %s is no activity component (#[android.component(activity)])", written, who)
 }

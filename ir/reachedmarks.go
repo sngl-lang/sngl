@@ -7,6 +7,10 @@ import (
 	"duckfam.us/sngl/ast"
 )
 
+// AndroidIntentIntrinsic is the intrinsic id of `android.intent`, whose
+// reach the build notes (ReachedMarks.Intents).
+const AndroidIntentIntrinsic = "android:intent"
+
 // ReachedMarks are the facts the declarations a program reaches carry for a
 // build to act on, read before anything folds or inlines: a component the
 // lowering inlines into its caller, and a func the optimizer folds a call of
@@ -38,6 +42,9 @@ type ReachedMarks struct {
 	// UnheldManifestChild says a reached manifest declaration holds a child
 	// that is no manifest declaration, which no manifest entry holds.
 	UnheldManifestChild bool `json:",omitempty"`
+	// Intents says a reached call is `android.intent`, so the build has
+	// activities named by it to check.
+	Intents bool `json:",omitempty"`
 }
 
 // ManifestAttr is one prop of a manifest declaration: Name is the prop's,
@@ -158,6 +165,9 @@ func NoteReachedMarks(pkg *Package) {
 			if fn := x.Func.In(pkg); fn != nil && !seen[fn] {
 				seen[fn] = true
 				note(&fn.DeclInfo)
+				if fn.Intrinsic == AndroidIntentIntrinsic {
+					pkg.Reached.Intents = true
+				}
 				return Walk(fn.Block, visit)
 			}
 		case *NodeInst:
