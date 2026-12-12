@@ -54,7 +54,7 @@ func UnrenderedNodes(pkg *Package, language string) map[Node]bool {
 	rendered := map[*Component]bool{}
 	var queue []*Component
 	render := func(c *Component) {
-		if c == nil || rendered[c] || foreignHostClass(pkg, c, language) {
+		if c == nil || rendered[c] || ForeignHostClass(pkg, c.HostClass, language) {
 			return
 		}
 		rendered[c] = true
@@ -92,14 +92,25 @@ func UnrenderedNodes(pkg *Package, language string) map[Node]bool {
 	return out
 }
 
-// foreignHostClass reports whether c is a class component whose class is in
-// another language than language, by its base's declaration: a class of
-// another target, which this build has no host to make.
-func foreignHostClass(pkg *Package, c *Component, language string) bool {
-	hc := c.HostClass
-	if hc == nil || hc.Base == nil || language == "" {
-		return false
+// HostClassLanguage is the language hc's class is written in: the one its
+// base, a native struct, is declared for; "" where that is no native struct.
+func HostClassLanguage(pkg *Package, hc *HostClass) string {
+	if hc == nil || hc.Base == nil {
+		return ""
 	}
 	sd, _ := hc.Base.Decl.In(pkg).(*StructDef)
-	return sd != nil && sd.Foreign.Scheme != "" && sd.Foreign.Scheme != language
+	if sd == nil {
+		return ""
+	}
+	return sd.Foreign.Scheme
+}
+
+// ForeignHostClass reports whether hc's class is in another language than
+// language, by its base's declaration: a class of another target, which a
+// build in language has no host to make. A build for no language asks
+// nothing of it. The inlining drops or declines one where it is rendered,
+// and UnrenderedNodes counts it rendered nowhere, by this one answer.
+func ForeignHostClass(pkg *Package, hc *HostClass, language string) bool {
+	lang := HostClassLanguage(pkg, hc)
+	return language != "" && lang != "" && lang != language
 }

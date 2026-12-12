@@ -458,25 +458,10 @@ type classInstance struct {
 	owner *[]*ir.Func
 }
 
-// hostClassLanguage is the language hc's class is written in: the one its
-// base, a native struct, is declared for.
-func hostClassLanguage(pkg *ir.Package, hc *ir.HostClass) string {
-	if hc.Base == nil {
-		return ""
-	}
-	sd, _ := hc.Base.Decl.In(pkg).(*ir.StructDef)
-	if sd == nil {
-		return ""
-	}
-	return sd.Foreign.Scheme
-}
-
 // foreignClass reports whether hc's class is in another language than the
-// build's, by its base's declaration. A lowering for no language asks
-// nothing of it.
+// build's (ir.ForeignHostClass).
 func (st *inlineCompState) foreignClass(hc *ir.HostClass) bool {
-	lang := hostClassLanguage(st.pkg, hc)
-	return st.language != "" && lang != "" && lang != st.language
+	return ir.ForeignHostClass(st.pkg, hc, st.language)
 }
 
 // reachInstance makes h, the #id of a second render of a class component,
@@ -1247,9 +1232,9 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 				hc := comp.HostClass
 				switch {
 				case hc.Kind == "activity":
-					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make; render it under that target's root", nodePos(n), comp.Name, hostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
+					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make; render it under that target's root", nodePos(n), comp.Name, ir.HostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
 				case st.handleRead(st.spliceHandle(n)) || len(n.Bindings) > 0 || n.Ref != nil:
-					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make, and the program reads it here; read it only where that target is built", nodePos(n), comp.Name, hostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
+					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make, and the program reads it here; read it only where that target is built", nodePos(n), comp.Name, ir.HostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
 				}
 				return nil, true, nil
 			}
