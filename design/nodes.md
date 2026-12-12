@@ -729,6 +729,9 @@ declaration itself. Two things about the name that are easy to get wrong:
   package declares, reads or writes: `applicationElement`), and a build
   holding one writes no `SnglApplication`. A foreign target drops its render
   as a service's (`cmd/sngl/testdata/android_application.txt`).
+  The row's `cleartext` column writes `android:usesCleartextTraffic` only
+  where it is true; an explicit `false` writes nothing, as unset does
+  (`cmd/sngl/testdata/android_activity_manifest.txt`).
 - **A class component is spliced like any other, and its class is found by
   its self var.** The lowering inlines the component (`passNoInlineComponents`)
   and its slot's content with it, so an activity's body is `MainScreen`

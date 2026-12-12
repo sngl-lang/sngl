@@ -40,6 +40,14 @@ cmp clear/AndroidManifest.xml want_clear.xml
 sngl generate --target phone --opt=main=true --opt=gradle=false --out=clear2 artifact2.sngl
 cmp clear2/AndroidManifest.xml want_clear2.xml
 
+# An explicit false is not written, as unset is not: the platform's default
+# for the attribute is the app's.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --opt=cleartext=false --out=unclear app.sngl
+! grep usesCleartextTraffic unclear/AndroidManifest.xml
+
+sngl generate --target phone --opt=main=true --opt=gradle=false --out=unclear2 artifact3.sngl
+! grep usesCleartextTraffic unclear2/AndroidManifest.xml
+
 -- app.sngl --
 import ui "sngl:ui"
 
@@ -108,6 +116,19 @@ component screen ui.surface {
 }
 
 android.app #phone(package="us.x.clear", cleartext=true) {
+    screen()
+}
+-- artifact3.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+component screen ui.surface {
+    ui.window(title="x") {
+        ui.text(value="x")
+    }
+}
+
+android.app #phone(package="us.x.unclear", cleartext=false) {
     screen()
 }
 -- want_unset.xml --
