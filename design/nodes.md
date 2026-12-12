@@ -628,7 +628,10 @@ declaration itself. Two things about the name that are easy to get wrong:
   beside `#[kt.native]` is a mark, not an include: the checker reads the file
   beside the declaring one, through c.link's checked read, and android ships it
   only when the build reaches the declaration (`reachedKtSources`), as an
-  unreached `#[android.permission]` asks for nothing. A mark the program never
+  unreached `#[android.permission]` asks for nothing. Both are noted before
+  anything inlines (`ReachedMarks`), so a class component's file ships though
+  the lowering splices its node away
+  (`testdata/android_class_component_kt_source.txtar`). A mark the program never
   calls ships no Kotlin; two files landing on one name decline
   (`testdata/android_kt_source.txtar`, `error_kt_source.sngl`,
   `cmd/sngl/testdata/kt_source_declines.txt`). The `kotlin:` scheme writes the

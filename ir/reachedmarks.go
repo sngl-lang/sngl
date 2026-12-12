@@ -49,6 +49,10 @@ type ReachedMarks struct {
 	// reached, and of the intrinsic a reached call's id names, in the order
 	// found: a class component's node, which the lowering drops, among them.
 	Permissions []string `json:",omitempty"`
+	// KtSources are the Kotlin files #[kt.source] names on the declarations
+	// reached, each once by Key, in the order found: a class component's
+	// node, which the lowering splices or drops, among them.
+	KtSources []KtSource `json:",omitempty"`
 }
 
 // ManifestAttr is one prop of a manifest declaration: Name is the prop's,
@@ -167,6 +171,11 @@ func NoteReachedMarks(pkg *Package) {
 			addService(s)
 		}
 		addPermissions(info.Permissions)
+		for _, src := range info.KtSources {
+			if !slices.ContainsFunc(pkg.Reached.KtSources, func(o KtSource) bool { return o.Key == src.Key }) {
+				pkg.Reached.KtSources = append(pkg.Reached.KtSources, src)
+			}
+		}
 	}
 	// The manifest declarations a walk reads, and the ones written in
 	// another (nested).
