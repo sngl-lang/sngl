@@ -215,6 +215,8 @@ const component app(
     // the manifest's android:usesCleartextTraffic. Off, as the platform is from
     // API 28; set it in source, or `--opt cleartext=true` for a dev build.
     const cleartext                bool,
+    // Whether the app is light, dark, or follows the device.
+    const theme                    Theme = Theme.system,
     surfaces                       ...component ui.surface,
 ) root {
     gen.run(@run(dir, args) {
@@ -328,12 +330,21 @@ func finish(a ComponentActivity)
 struct Binder {}
 
 // Draws the activity edge to edge: the content goes under the status and
-// navigation bars, which are transparent with dark icons. The theme is always
-// light, so the icons are always dark; the default follows the device's dark
-// mode, which on a dark device drew white icons over the app's white.
+// navigation bars, which are transparent, with icons dark over a light theme
+// and light over a dark one, as the app's `theme` says.
 func edgeToEdge(a ComponentActivity) {
-    enableEdgeToEdge(a, lightBars(transparentScrim, transparentScrim), lightBars(transparentScrim, transparentScrim))
+    enableEdgeToEdge(a, barStyle(), barStyle())
 }
+
+// Whether the app is light, dark, or follows the device's own setting, which
+// the theme and the system bars then do.
+enum Theme { system, light, dark }
+
+// The system bars' style the app's `theme` says: transparent, with icons
+// that read over the theme's background. The generated theme declares it in
+// the app's package, which the dot says.
+#[kt.native("appBarStyle", ".ui.theme.appBarStyle")]
+func barStyle() SystemBarStyle
 
 // androidx's edge to edge, each bar drawn as its style says.
 #[kt.native("enableEdgeToEdge", "androidx.activity.enableEdgeToEdge", method, named)]
@@ -360,8 +371,9 @@ const transparentScrim int
 #[kt.native("SnglProcess.start")]
 func startProcess(a ComponentActivity)
 
-// The app's theme around what it holds: Material's, with the app's `color`
-// as its primary where it sets one. The generated theme is in the app's
+// The app's theme around what it holds: Material's, light or dark as the
+// app's `theme` says, with the app's `color` as its primary where it sets
+// one. The generated theme is in the app's
 // package, which the dot says.
 #[kt.native("AppTheme", ".ui.theme.AppTheme")]
 component theme(surfaces ...component ui.surface) ui.surface
@@ -440,6 +452,8 @@ component platform(
     // the manifest's android:usesCleartextTraffic. Off, as the platform is from
     // API 28; set it in source, or `--opt cleartext=true` for a dev build.
     const cleartext                bool,
+    // Whether the app is light, dark, or follows the device.
+    const theme                    Theme = Theme.system,
     // What its generated code introduces beside a program's names: the types,
     // locals and parameters the screen itself declares, and `Toast`, which the
     // language's Alert intrinsic writes as text. A Compose name the screen

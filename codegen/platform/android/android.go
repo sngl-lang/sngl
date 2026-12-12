@@ -148,6 +148,7 @@ func (g *Generator) configFromRequest(req *codegen.Request) (Config, error) {
 	if err := codegen.ApplyOptions(&cfg, req.Options); err != nil {
 		return Config{}, fmt.Errorf("android: configFromRequest: %w", err)
 	}
+	cfg.theme = codegen.OptionString(req.Options, "theme")
 	return cfg.withDefaults(), nil
 }
 

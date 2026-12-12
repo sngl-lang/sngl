@@ -73,6 +73,9 @@ type Config struct {
 	// the launcher's default: the theme's primary where it is set, and the
 	// device's own colors where it is not.
 	accent string
+	// theme is the app's `theme` option as its member is named: "light",
+	// "dark", or "system" (or "", unset), which follows the device.
+	theme string
 	// settings is whether the program keeps settings, which SnglProcess
 	// then opens.
 	settings bool

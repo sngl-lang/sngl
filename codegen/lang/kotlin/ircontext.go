@@ -136,7 +136,8 @@ type KtIRContext struct {
 	HostValues map[string]string
 	// Package is the package of the file kc writes, which an import written
 	// with a leading dot is in: android's generated theme is
-	// `.ui.theme.AppTheme`, in whatever package the app is.
+	// `.ui.theme.AppTheme`, in whatever package the app is, and a func's
+	// `.ui.theme.appBarStyle` the same. Every context derived from kc keeps it.
 	Package string
 }
 
@@ -2095,6 +2096,7 @@ func (kc *KtIRContext) WithLocal(name string) *KtIRContext {
 		receiver:      kc.receiver,
 		imports:       kc.imports,
 		returnTo:      kc.returnTo,
+		Package:       kc.Package,
 	}
 }
 
@@ -2116,6 +2118,7 @@ func (kc *KtIRContext) ForComponent(comp *ir.Component) *KtIRContext {
 		HostValues:    kc.HostValues,
 		receiver:      kc.receiver,
 		imports:       kc.imports,
+		Package:       kc.Package,
 	}
 }
 

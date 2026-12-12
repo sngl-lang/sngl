@@ -616,7 +616,9 @@ process is started (`edgeToEdge`, `startProcess`, natives a program's own
 activity calls too), and its body is `host(self) { theme { surfaces } }`, `theme` a
 `#[kt.native]` component over the generated `AppTheme` (its module
 `.ui.theme.AppTheme`, a leading dot being the app's package,
-`KtIRContext.Package`). `ui.app`'s override is
+`KtIRContext.Package`, which every context derived from one keeps, so
+`edgeToEdge`'s `barStyle`, a func over the generated `appBarStyle`, resolves
+it too). `ui.app`'s override is
 `app(…) { application() activity { ui.window(…) { content } } }`, the
 application below. A program writing
 `android.app #id(…) { … }` gets the same activity around what it holds unless

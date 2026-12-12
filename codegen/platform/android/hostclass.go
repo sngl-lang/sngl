@@ -239,7 +239,9 @@ const agentLauncher = "MainActivity"
 // agent started, and MainScreen in the theme. An app, and a test of one,
 // declare the library's activity instead and never this.
 func writeAgentLauncherKt(b *strings.Builder, kc *kotlin.KtIRContext, pkg string) {
-	bars := kc.Name("androidx.activity.SystemBarStyle") + ".light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)"
+	// Light whatever the phone says, as a batch snapshot's: what the agent
+	// records does not follow the device.
+	bars := kc.Name(pkg+".ui.theme.appBarStyle") + "(dark = false)"
 	fmt.Fprintf(b, `class %s : %s() {
     override fun onCreate(p0: %s?) {
         super.onCreate(p0)
@@ -247,7 +249,7 @@ func writeAgentLauncherKt(b *strings.Builder, kc *kotlin.KtIRContext, pkg string
         SnglProcess.start(this)
         %s
         %s {
-            %s {
+            %s(dark = false) {
                 MainScreen()
             }
         }

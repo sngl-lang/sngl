@@ -16,6 +16,7 @@ type scaffoldData struct {
 	HasAdaptiveIcon bool   // true when icon is SVG (produces VectorDrawable foreground)
 	Color           string // e.g. "#6750A4" (empty if not set)
 	Accent          string // the theme's primary as the program set it; "" for the device's colors
+	Theme           string // "light", "dark", or "system" or "" to follow the device
 	Gradle          bool   // true for Gradle scaffold
 	HasGoLib        bool   // true when Go module (golib.aar) is included
 	// Application is the class of the app's Application component -- the
@@ -99,6 +100,7 @@ func newScaffoldData(cfg Config) scaffoldData {
 		HasAdaptiveIcon: cfg.Icon != "" && strings.HasSuffix(strings.ToLower(cfg.Icon), ".svg"),
 		Color:           cfg.Color,
 		Accent:          cfg.accent,
+		Theme:           cfg.theme,
 		Gradle:          cfg.UseGradle(),
 		HasGoLib:        cfg.hasGoLib(),
 		Activities:      cfg.activities,

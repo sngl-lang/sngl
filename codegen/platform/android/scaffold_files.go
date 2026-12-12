@@ -170,8 +170,8 @@ func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
 	e.RequireImport("androidx.activity.ComponentActivity")
 	e.RequireImport("androidx.activity.compose.setContent")
 	e.RequireImport("androidx.activity.enableEdgeToEdge")
-	e.RequireImport("androidx.activity.SystemBarStyle")
 	e.RequireImport(d.Package + ".ui.theme.AppTheme")
+	e.RequireImport(d.Package + ".ui.theme.appBarStyle")
 	screen := e.RequireImport(screenImport)
 	// The doc's package, which declares the SnglProcess its screen reads.
 	pkg, _, _ := strings.Cut(screenImport, ".MainScreen")
@@ -179,19 +179,18 @@ func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
 	fmt.Fprintf(e, `class %s : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The theme is always light, so the bars' icons are always dark.
-        // The default follows the device's dark mode, which on a dark device
-        // drew white icons over the app's white.
+        // A recorded picture does not follow the phone: light, whatever
+        // the device or the option says.
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            statusBarStyle = appBarStyle(dark = false),
+            navigationBarStyle = appBarStyle(dark = false),
         )
         // Started already by SnglApplication where the manifest names it;
         // a host naming an Application of its own may not have.
         %s.start(this)`, class, process)
 	fmt.Fprintf(e, `
         setContent {
-            AppTheme {
+            AppTheme(dark = false) {
                 %s()
             }
         }
@@ -201,14 +200,40 @@ func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
 	e.Close()
 }
 
-// writeThemeKt writes AppTheme: Material's light scheme with the program's
-// accent as its primary where `color` sets one, and otherwise the device's
-// own colors where it has them (Android 12 on), Material's baseline before.
+// writeThemeKt writes AppTheme and appBarStyle. AppTheme is Material's
+// scheme, dark or light as d.Theme says -- the device's setting for "system"
+// or "" -- with the program's accent as its primary where `color` sets one,
+// and otherwise the device's own colors where it has them (Android 12 on),
+// Material's baseline before. Its content is on a Surface of the scheme's
+// background, so a dark scheme is a dark window and not dark text on the
+// window's white. appBarStyle is the system bars' style to match. Each takes
+// `dark`, null for what the option says: a class Go writes passes false, as
+// a recorded picture does not follow the phone.
 func writeThemeKt(w io.Writer, d scaffoldData) {
 	e := kotlinFile(w, d.Package+".ui.theme")
+	e.RequireImport("androidx.activity.SystemBarStyle")
 	e.RequireImport("androidx.compose.material3.MaterialTheme")
+	e.RequireImport("androidx.compose.material3.Surface")
+	e.RequireImport("androidx.compose.material3.darkColorScheme")
 	e.RequireImport("androidx.compose.material3.lightColorScheme")
 	e.RequireImport("androidx.compose.runtime.Composable")
+	isDark, bars := "dark ?: isSystemInDarkTheme()", `when (dark) {
+    null -> SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+    true -> SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+    false -> SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+}`
+	switch d.Theme {
+	case "light", "dark":
+		isDark = "dark ?: " + strconv.FormatBool(d.Theme == "dark")
+		bars = `if (` + isDark + `) {
+    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+} else {
+    SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+}`
+	default:
+		e.RequireImport("androidx.compose.foundation.isSystemInDarkTheme")
+	}
+	var scheme string
 	if a, ok := accentARGB(d.Accent); ok {
 		e.RequireImport("androidx.compose.ui.graphics.Color")
 		fmt.Fprintf(e, `private val Accent = Color(0x%s)
@@ -221,34 +246,42 @@ private val AccentColorScheme = lightColorScheme(
     tertiary = Accent,
 )
 
-@Composable
-fun AppTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = AccentColorScheme,
-        content = content
-    )
-}
+private val AccentDarkColorScheme = darkColorScheme(
+    primary = Accent,
+    onPrimary = Color.White,
+    secondary = Accent,
+    onSecondary = Color.White,
+    tertiary = Accent,
+)
 `, a)
-		e.Close()
-		return
-	}
-	e.RequireImport("androidx.compose.material3.dynamicLightColorScheme")
-	e.RequireImport("androidx.compose.ui.platform.LocalContext")
-	io.WriteString(e, `private val DefaultColorScheme = lightColorScheme()
+		scheme = `    val colorScheme = if (isDark) AccentDarkColorScheme else AccentColorScheme`
+	} else {
+		e.RequireImport("androidx.compose.material3.dynamicDarkColorScheme")
+		e.RequireImport("androidx.compose.material3.dynamicLightColorScheme")
+		e.RequireImport("androidx.compose.ui.platform.LocalContext")
+		io.WriteString(e, `private val DefaultColorScheme = lightColorScheme()
 
-@Composable
-fun AppTheme(content: @Composable () -> Unit) {
-    val colorScheme = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-        dynamicLightColorScheme(LocalContext.current)
-    } else {
-        DefaultColorScheme
-    }
-    MaterialTheme(
-        colorScheme = colorScheme,
-        content = content
-    )
-}
+private val DefaultDarkColorScheme = darkColorScheme()
 `)
+		scheme = `    val colorScheme = when {
+        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S ->
+            if (isDark) dynamicDarkColorScheme(LocalContext.current) else dynamicLightColorScheme(LocalContext.current)
+        isDark -> DefaultDarkColorScheme
+        else -> DefaultColorScheme
+    }`
+	}
+	fmt.Fprintf(e, `
+@Composable
+fun AppTheme(dark: Boolean? = null, content: @Composable () -> Unit) {
+    val isDark = %s
+%s
+    MaterialTheme(colorScheme = colorScheme) {
+        Surface(color = MaterialTheme.colorScheme.background, content = content)
+    }
+}
+
+fun appBarStyle(dark: Boolean? = null): SystemBarStyle = %s
+`, isDark, scheme, bars)
 	e.Close()
 }
 
