@@ -785,17 +785,20 @@ declaration itself. Two things about the name that are easy to get wrong:
   identity does not survive, while `Instances` is already put on a spliced
   body's roots and handed on by every pass that replaces a root
   (`ir.HandOnInstances`). An `#id` is an identifier, so no program spells the
-  entry. A root that is a provider carries no `Instances`, so its children
-  are the roots in its place (`putInstances`; the lib's activity is
-  `host(self) { theme { … } }`), and `ActivityOf` of a provider is its
-  children's. Ruling: the class a `#[kt.override]` func joins is
-  `Func.KtOverrideClass`, set where `expandCall` clones the func: a class
-  component's own funcs get its class, another component's the activity the
-  walk is inside (`inlineCompState.activity`, set while walking an activity
-  node's children and slots, and a root carrying the entry itself, as the
-  next round finds the spliced body: `ownActivity`, not `ActivityOf`, whose
-  reading of a provider as its first root's would hand content beside an
-  activity's roots that activity), and `""` is under none. At codegen
+  entry. The entry goes on the roots exactly where the instance's `#id`s
+  go, and `ActivityOf` reads only a statement's own entry, never one of what
+  it holds. A provider carries no `Instances`, but none reaches the splice:
+  `passContext` runs first and splices providers out, so the lib activity's
+  `host(self) { theme { … } }` is a body whose root is `theme`. Handing
+  entries down through a provider was tried and dropped: never reached on
+  android, and on a target keeping providers it moved where an `#id` lands,
+  which `copy_keys`, bubbletea's presence and `decidedBranch` read. Ruling:
+  the class a `#[kt.override]` func joins is `Func.KtOverrideClass`, set
+  where `expandCall` clones the func: a class component's own funcs get its
+  class, another component's the activity the walk is inside
+  (`inlineCompState.activity`, set while walking an activity node's children
+  and slots, and a root carrying the entry, as the next round finds the
+  spliced body), and `""` is under none. At codegen
   every func is an `__instN` and the component it came from is gone, so the
   splice is the last place that knows. The known limit: content inlined
   before it is placed under an activity -- handed through another

@@ -523,18 +523,10 @@ const activityRootPrefix = "activity:"
 func ActivityRoot(class string) string { return activityRootPrefix + class }
 
 // ActivityOf is the class of the activity whose spliced body s is a root of,
-// "" for none. A statement carrying no Instances (a provider) is its blocks'
-// roots' activity, which the splice handed them in its place.
+// "" for none: the entry on s itself, never one of the statements it holds.
 func ActivityOf(s Stmt) string {
 	ins := InstancesOf(s)
 	if ins == nil {
-		for _, b := range TransparentBlocks(s) {
-			for _, c := range *b {
-				if a := ActivityOf(c); a != "" {
-					return a
-				}
-			}
-		}
 		return ""
 	}
 	for _, id := range *ins {

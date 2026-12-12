@@ -5,7 +5,6 @@ import (
 	"maps"
 	"slices"
 	"strconv"
-	"strings"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
@@ -1176,10 +1175,7 @@ func (st *inlineCompState) inlineStmtsCtx(stmts []ir.Stmt, rc reactiveCtx) ([]ir
 func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, bool, error) {
 	// A root of an activity's spliced body is walked inside that activity: on
 	// the round after the splice its node is gone, and only the roots say.
-	// Only a root's own entry says so: ir.ActivityOf reads a provider as its
-	// first root's, which would hand content beside an activity's roots that
-	// activity.
-	if a := ownActivity(s); a != "" && a != st.activity {
+	if a := ir.ActivityOf(s); a != "" && a != st.activity {
 		was := st.activity
 		st.activity = a
 		defer func() { st.activity = was }()
@@ -1820,7 +1816,11 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 		instances = append(slices.Clip(instances), ir.ActivityRoot(hc.Name))
 	}
 	if len(instances) > 0 {
-		putInstances(body, instances)
+		for _, s := range body {
+			if root := ir.InstancesOf(s); root != nil {
+				*root = append(slices.Clone(instances), *root...)
+			}
+		}
 	}
 	// A node an enclosing splice handed its id to -- an override's root,
 	// carrying the call site's `#pick` -- is that instance's, and a second
@@ -2250,37 +2250,6 @@ func clearDemotedReceivers(pkg *ir.Package, demoted map[*ir.Func]bool) {
 		}
 		return nil
 	})
-}
-
-// ownActivity is the class of the activity s is a root of by its own
-// Instances entry (ir.ActivityRoot), "" where it carries none.
-func ownActivity(s ir.Stmt) string {
-	ins := ir.InstancesOf(s)
-	if ins == nil {
-		return ""
-	}
-	prefix := ir.ActivityRoot("")
-	for _, id := range *ins {
-		if class, ok := strings.CutPrefix(id, prefix); ok {
-			return class
-		}
-	}
-	return ""
-}
-
-// putInstances puts instances ahead of what each root of a spliced body
-// records (ir.InstancesOf). A provider records none, so its children are the
-// roots in its place: android's activity is `host(self) { theme { … } }`.
-func putInstances(body []ir.Stmt, instances []string) {
-	for _, s := range body {
-		if p, ok := s.(*ir.ContextProvider); ok {
-			putInstances(p.Children, instances)
-			continue
-		}
-		if root := ir.InstancesOf(s); root != nil {
-			*root = append(slices.Clone(instances), *root...)
-		}
-	}
 }
 
 // expandPerCopy splices a component with state of its own where it is written,
