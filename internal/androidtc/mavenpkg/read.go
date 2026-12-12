@@ -376,9 +376,9 @@ func (r *reader) element(n *node, top bool) (ir.ManifestElement, string) {
 	return e, ""
 }
 
-// filters reads an <intent-filter> as one filter per action, each with the
-// filter's one category where it has one: a filter matches on any of its
-// actions, so the several say what the one did.
+// filters reads an <intent-filter> as one filter per action, each holding
+// that <action> and the filter's one <category> where it has one: a filter
+// matches on any of its actions, so the several say what the one did.
 func (r *reader) filters(n *node) ([]ir.ManifestElement, string) {
 	const filter = "an <intent-filter>"
 	for _, a := range n.attrs {
@@ -410,9 +410,11 @@ func (r *reader) filters(n *node) ([]ir.ManifestElement, string) {
 	}
 	var out []ir.ManifestElement
 	for _, action := range actions {
-		e := ir.ManifestElement{Tag: "intent-filter", Attrs: []ir.ManifestAttr{{Name: "action", Value: action}}}
+		e := ir.ManifestElement{Tag: "intent-filter", Children: []ir.ManifestElement{
+			{Tag: "action", Attrs: []ir.ManifestAttr{{Name: "name", Value: action}}},
+		}}
 		if len(categories) == 1 {
-			e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "category", Value: categories[0]})
+			e.Children = append(e.Children, ir.ManifestElement{Tag: "category", Attrs: []ir.ManifestAttr{{Name: "name", Value: categories[0]}}})
 		}
 		out = append(out, e)
 	}

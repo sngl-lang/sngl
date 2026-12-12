@@ -14,30 +14,54 @@ const component library[F any] F {
         manifest.metaData(name="androidx.work.WorkManagerInitializer", value="androidx.startup")
     }
     manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter(action="android.intent.action.ACTION_POWER_CONNECTED")
-        manifest.intentFilter(action="android.intent.action.ACTION_POWER_DISCONNECTED")
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.ACTION_POWER_CONNECTED")
+        }
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.ACTION_POWER_DISCONNECTED")
+        }
     }
     manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter(action="android.intent.action.BATTERY_LOW")
-        manifest.intentFilter(action="android.intent.action.BATTERY_OKAY")
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.BATTERY_LOW")
+        }
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.BATTERY_OKAY")
+        }
     }
     manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter(action="android.net.conn.CONNECTIVITY_CHANGE")
+        manifest.intentFilter {
+            manifest.action(name="android.net.conn.CONNECTIVITY_CHANGE")
+        }
     }
     manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter(action="android.intent.action.DEVICE_STORAGE_LOW")
-        manifest.intentFilter(action="android.intent.action.DEVICE_STORAGE_OK")
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.DEVICE_STORAGE_LOW")
+        }
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.DEVICE_STORAGE_OK")
+        }
     }
     manifest.receiver(name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver", exported=false, enabled="@bool/enable_system_alarm_service_default", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter(action="androidx.work.impl.background.systemalarm.UpdateProxies")
+        manifest.intentFilter {
+            manifest.action(name="androidx.work.impl.background.systemalarm.UpdateProxies")
+        }
     }
     manifest.receiver(name="androidx.work.impl.background.systemalarm.RescheduleReceiver", exported=false, enabled="false", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter(action="android.intent.action.BOOT_COMPLETED")
-        manifest.intentFilter(action="android.intent.action.TIMEZONE_CHANGED")
-        manifest.intentFilter(action="android.intent.action.TIME_SET")
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.BOOT_COMPLETED")
+        }
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.TIMEZONE_CHANGED")
+        }
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.TIME_SET")
+        }
     }
     manifest.receiver(name="androidx.work.impl.diagnostics.DiagnosticsReceiver", exported=true, enabled="true", permission="android.permission.DUMP", directBootAware=false, from="androidx.work:work-runtime:2.10.0") {
-        manifest.intentFilter(action="androidx.work.diagnostics.REQUEST_DIAGNOSTICS")
+        manifest.intentFilter {
+            manifest.action(name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS")
+        }
     }
     manifest.receiver(name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver", exported=false, enabled="true", directBootAware=false, from="androidx.work:work-runtime:2.10.0")
 }

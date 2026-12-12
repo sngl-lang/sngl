@@ -52,9 +52,26 @@ const component service[F any](
 const component metaData[F any](const name string, const value string = "", const resource string = "", const from string = "") F {}
 
 // An `<intent-filter>` of the provider, receiver or service it is written
-// in, by its action and, where it has one, its category.
+// in: one `action` or more, and any `category` and `data`.
 #[element("intent-filter")]
-const component intentFilter[F any](const action string, const category string = "") F {}
+const component intentFilter[F any](children ...component F) F {}
+
+#[element("action")]
+const component action[F any](const name string) F {}
+
+#[element("category")]
+const component category[F any](const name string) F {}
+
+// One `<data>`: what the filter matches of an intent's data, each attribute
+// where it is set. The platform joins every `<data>` of a filter.
+#[element("data")]
+const component data[F any](
+    const scheme     string = "",
+    const host       string = "",
+    const path       string = "",
+    const pathPrefix string = "",
+    const mimeType   string = "",
+) F {}
 
 // A `<uses-permission>`: a permission the app asks for, up to `maxSdk` where
 // that is not 0.

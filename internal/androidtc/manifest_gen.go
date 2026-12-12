@@ -35,10 +35,18 @@ var libManifests = []LibManifest{
 			{Tag: "meta-data", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{{Name: "name", Value: "androidx.profileinstaller.ProfileInstallerInitializer"}, {Name: "value", Value: "androidx.startup"}}},
 		}},
 		{Tag: "receiver", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{{Name: "name", Value: "androidx.profileinstaller.ProfileInstallReceiver"}, {Name: "exported", Value: "true"}, {Name: "enabled", Value: "true"}, {Name: "permission", Value: "android.permission.DUMP"}, {Name: "directBootAware", Value: "false"}}, Children: []ir.ManifestElement{
-			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{{Name: "action", Value: "androidx.profileinstaller.action.INSTALL_PROFILE"}}},
-			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{{Name: "action", Value: "androidx.profileinstaller.action.SKIP_FILE"}}},
-			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{{Name: "action", Value: "androidx.profileinstaller.action.SAVE_PROFILE"}}},
-			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{{Name: "action", Value: "androidx.profileinstaller.action.BENCHMARK_OPERATION"}}},
+			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{}, Children: []ir.ManifestElement{
+				{Tag: "action", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{{Name: "name", Value: "androidx.profileinstaller.action.INSTALL_PROFILE"}}},
+			}},
+			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{}, Children: []ir.ManifestElement{
+				{Tag: "action", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{{Name: "name", Value: "androidx.profileinstaller.action.SKIP_FILE"}}},
+			}},
+			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{}, Children: []ir.ManifestElement{
+				{Tag: "action", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{{Name: "name", Value: "androidx.profileinstaller.action.SAVE_PROFILE"}}},
+			}},
+			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{}, Children: []ir.ManifestElement{
+				{Tag: "action", From: "androidx.profileinstaller:profileinstaller:1.3.1", Attrs: []ir.ManifestAttr{{Name: "name", Value: "androidx.profileinstaller.action.BENCHMARK_OPERATION"}}},
+			}},
 		}},
 	}},
 	{Group: "androidx.profileinstaller", Module: "profileinstaller", Version: "1.4.0", Elements: []ir.ManifestElement{
@@ -46,10 +54,18 @@ var libManifests = []LibManifest{
 			{Tag: "meta-data", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{{Name: "name", Value: "androidx.profileinstaller.ProfileInstallerInitializer"}, {Name: "value", Value: "androidx.startup"}}},
 		}},
 		{Tag: "receiver", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{{Name: "name", Value: "androidx.profileinstaller.ProfileInstallReceiver"}, {Name: "exported", Value: "true"}, {Name: "enabled", Value: "true"}, {Name: "permission", Value: "android.permission.DUMP"}, {Name: "directBootAware", Value: "false"}}, Children: []ir.ManifestElement{
-			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{{Name: "action", Value: "androidx.profileinstaller.action.INSTALL_PROFILE"}}},
-			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{{Name: "action", Value: "androidx.profileinstaller.action.SKIP_FILE"}}},
-			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{{Name: "action", Value: "androidx.profileinstaller.action.SAVE_PROFILE"}}},
-			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{{Name: "action", Value: "androidx.profileinstaller.action.BENCHMARK_OPERATION"}}},
+			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{}, Children: []ir.ManifestElement{
+				{Tag: "action", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{{Name: "name", Value: "androidx.profileinstaller.action.INSTALL_PROFILE"}}},
+			}},
+			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{}, Children: []ir.ManifestElement{
+				{Tag: "action", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{{Name: "name", Value: "androidx.profileinstaller.action.SKIP_FILE"}}},
+			}},
+			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{}, Children: []ir.ManifestElement{
+				{Tag: "action", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{{Name: "name", Value: "androidx.profileinstaller.action.SAVE_PROFILE"}}},
+			}},
+			{Tag: "intent-filter", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{}, Children: []ir.ManifestElement{
+				{Tag: "action", From: "androidx.profileinstaller:profileinstaller:1.4.0", Attrs: []ir.ManifestAttr{{Name: "name", Value: "androidx.profileinstaller.action.BENCHMARK_OPERATION"}}},
+			}},
 		}},
 	}},
 	{Group: "androidx.startup", Module: "startup-runtime", Version: "1.1.1", Elements: []ir.ManifestElement{

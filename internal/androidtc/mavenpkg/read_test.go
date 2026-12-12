@@ -43,6 +43,16 @@ func one(t *testing.T, els []ir.ManifestElement, tag string) ir.ManifestElement 
 	return found[0]
 }
 
+// filterOf is an <intent-filter> of one action and, where it is not "", one
+// category, as Read spells one.
+func filterOf(action, category string) ir.ManifestElement {
+	f := ir.ManifestElement{Tag: "intent-filter", Children: []ir.ManifestElement{{Tag: "action", Attrs: attrs("name", action)}}}
+	if category != "" {
+		f.Children = append(f.Children, ir.ManifestElement{Tag: "category", Attrs: attrs("name", category)})
+	}
+	return f
+}
+
 func attrs(pairs ...string) []ir.ManifestAttr {
 	var out []ir.ManifestAttr
 	for i := 0; i < len(pairs); i += 2 {
@@ -77,8 +87,8 @@ func TestReadResolvesNames(t *testing.T) {
 		t.Errorf("receiver exported = %q", got)
 	}
 	wantFilters := []ir.ManifestElement{
-		{Tag: "intent-filter", Attrs: attrs("action", "A")},
-		{Tag: "intent-filter", Attrs: attrs("action", "B")},
+		filterOf("A", ""),
+		filterOf("B", ""),
 	}
 	if !slices.EqualFunc(receiver.Children, wantFilters, sameElement) {
 		t.Errorf("receiver children = %+v, want %+v", receiver.Children, wantFilters)
@@ -212,8 +222,8 @@ func TestReadSplitsAFilter(t *testing.T) {
 		t.Fatalf("err = %v, notes = %q", err, notes)
 	}
 	want := []ir.ManifestElement{
-		{Tag: "intent-filter", Attrs: attrs("action", "A", "category", "C")},
-		{Tag: "intent-filter", Attrs: attrs("action", "B", "category", "C")},
+		filterOf("A", "C"),
+		filterOf("B", "C"),
 	}
 	if got := one(t, els, "service").Children; !slices.EqualFunc(got, want, sameElement) {
 		t.Errorf("children = %+v, want %+v", got, want)

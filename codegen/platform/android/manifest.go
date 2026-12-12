@@ -70,21 +70,37 @@ func manifestWritten(a mavenpkg.AttrSpec, value string) bool {
 }
 
 // manifestIdentity is what makes two declarations one entry: the tag and the
-// name, bar the application, which is one, and an intent filter, which has
-// no name and is what it filters.
+// name, bar the application, which is one; an intent filter, which has no
+// name, is its content, the sorted identities of its children; and a <data>
+// is each column it sets, prop=value in the row's order.
 func manifestIdentity(e ir.ManifestElement) string {
 	switch e.Tag {
 	case "application":
 		return e.Tag
 	case "intent-filter":
-		return e.Tag + "\x00" + e.Attr("action") + "\x00" + e.Attr("category")
+		kids := make([]string, len(e.Children))
+		for i, c := range e.Children {
+			kids[i] = manifestIdentity(c)
+		}
+		slices.Sort(kids)
+		return e.Tag + "\x00" + strings.Join(kids, "\x01")
+	case "data":
+		var id strings.Builder
+		id.WriteString(e.Tag)
+		spec, _ := mavenpkg.Spec(e.Tag)
+		for _, a := range spec.Attrs {
+			if v := e.Attr(a.Prop); !a.Unset(v) {
+				id.WriteString("\x00" + a.Prop + "=" + v)
+			}
+		}
+		return id.String()
 	}
 	return e.Tag + "\x00" + e.Attr("name")
 }
 
 // manifestEntry names an entry in a diagnostic, as the manifest writes it.
 func manifestEntry(e ir.ManifestElement) string {
-	if e.Tag == "application" || e.Tag == "intent-filter" {
+	if e.Tag == "application" || e.Tag == "intent-filter" || e.Tag == "data" {
 		return "<" + e.Tag + ">"
 	}
 	return fmt.Sprintf("<%s android:name=%q>", e.Tag, e.Attr("name"))
@@ -196,38 +212,57 @@ func manifestTagOrder(tag string) int {
 }
 
 // sortManifest puts els, and the children of each, in the order they are
-// written: by tag in manifest order, and by name within one, so the manifest
-// does not depend on the order the declarations were found in.
+// written: by tag in manifest order, by name within one, and then by
+// identity, so a filter's children are its actions, categories and data and
+// filters stand in the order of their content. The manifest does not depend
+// on the order the declarations were found in.
 func sortManifest(els []ir.ManifestElement) {
+	for _, e := range els {
+		sortManifest(e.Children)
+	}
 	slices.SortStableFunc(els, func(a, b ir.ManifestElement) int {
 		return cmp.Or(
 			cmp.Compare(manifestTagOrder(a.Tag), manifestTagOrder(b.Tag)),
 			cmp.Compare(a.Attr("name"), b.Attr("name")),
-			cmp.Compare(a.Attr("action"), b.Attr("action")),
-			cmp.Compare(a.Attr("category"), b.Attr("category")),
+			cmp.Compare(manifestIdentity(a), manifestIdentity(b)),
 		)
 	})
-	for _, e := range els {
-		sortManifest(e.Children)
-	}
 }
 
 // checkManifestShape declines what no manifest holds: an element the table
-// does not know, an intent filter that is of nothing, and a child of an
-// element that has none.
+// does not know, an intent filter that is of nothing or names no action, a
+// filter's child outside one, a child a parent does not hold, and a child of
+// an element that has none.
 func checkManifestShape(els []ir.ManifestElement, parent string) error {
 	for _, e := range els {
 		if _, ok := mavenpkg.Spec(e.Tag); !ok {
 			return ir.Decline("android", "%s: <%s> is no element a manifest declaration is written as", e.Pos, e.Tag)
 		}
-		holds := e.Tag == "service" || e.Tag == "provider" || e.Tag == "receiver"
+		filtering := e.Tag == "action" || e.Tag == "category" || e.Tag == "data"
+		article := "an"
+		if e.Tag == "data" {
+			article = "a"
+		}
 		switch {
 		case parent == "" && e.Tag == "intent-filter":
 			return ir.Decline("android", "%s: an <intent-filter> is written in the provider, receiver or service it is of", e.Pos)
-		case parent != "" && e.Tag != "intent-filter" && e.Tag != "meta-data":
+		case parent == "" && filtering:
+			return ir.Decline("android", "%s: %s <%s> is written in the <intent-filter> it is of", e.Pos, article, e.Tag)
+		case (parent == "service" || parent == "provider" || parent == "receiver") && e.Tag != "intent-filter" && e.Tag != "meta-data":
 			return ir.Decline("android", "%s: a <%s> holds a <meta-data> or an <intent-filter>, not a <%s>", e.Pos, parent, e.Tag)
-		case len(e.Children) > 0 && !holds:
-			return ir.Decline("android", "%s: a <%s> holds no other declaration", e.Pos, e.Tag)
+		case parent == "intent-filter" && !filtering:
+			return ir.Decline("android", "%s: an <intent-filter> holds an <action>, a <category> or a <data>, not a <%s>", e.Pos, e.Tag)
+		}
+		switch e.Tag {
+		case "service", "provider", "receiver":
+		case "intent-filter":
+			if !slices.ContainsFunc(e.Children, func(c ir.ManifestElement) bool { return c.Tag == "action" }) {
+				return ir.Decline("android", "%s: an <intent-filter> names one <action> or more", e.Pos)
+			}
+		default:
+			if len(e.Children) > 0 {
+				return ir.Decline("android", "%s: a <%s> holds no other declaration", e.Pos, e.Tag)
+			}
 		}
 		if err := checkManifestShape(e.Children, e.Tag); err != nil {
 			return err
@@ -246,7 +281,7 @@ func checkManifestShape(els []ir.ManifestElement, parent string) error {
 // own.
 func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) ([]ir.ManifestElement, error) {
 	if pkg.Reached.UnheldManifestChild {
-		return nil, ir.Decline("android", "a manifest declaration holds only other manifest declarations, each written out where it stands: a <meta-data> or an <intent-filter>")
+		return nil, ir.Decline("android", "a manifest declaration holds only manifest declarations, written out or in a component whose body holds only those")
 	}
 	if pkg.Reached.UnreadManifest {
 		return nil, ir.Decline("android", "a manifest declaration's props are constants the build reads where the node is written; write them out, or name a const that does")
@@ -263,7 +298,9 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 			{Name: "foregroundServiceType", Value: s.ForegroundServiceType},
 		}}
 		if s.Action != "" {
-			e.Children = []ir.ManifestElement{{Tag: "intent-filter", Attrs: []ir.ManifestAttr{{Name: "action", Value: s.Action}, {Name: "category", Value: ""}}}}
+			e.Children = []ir.ManifestElement{{Tag: "intent-filter", Children: []ir.ManifestElement{
+				{Tag: "action", Attrs: []ir.ManifestAttr{{Name: "name", Value: s.Action}}},
+			}}}
 		}
 		els = append(els, e)
 	}
@@ -324,8 +361,9 @@ func manifestValue(value, appPackage string) string {
 
 // writeManifestElement writes e a line below what is written, at indent. A
 // provider, a receiver and a service are an attribute to a line, as an
-// activity is; a <meta-data> and a permission are one line; an intent filter
-// is its action and its category, each an element; and the application's
+// activity is; a <meta-data>, a permission and a filter's <action>,
+// <category> and <data> are one line; an <intent-filter>, which says nothing
+// of its own, holds its children; and the application's
 // declaration is an attribute of the <application> being written. exported
 // is always written, another bool only where true, a string only where set
 // and maxSdk only where not 0.
@@ -338,15 +376,6 @@ func writeManifestElement(w io.Writer, e ir.ManifestElement, appPackage, indent 
 				fmt.Fprintf(w, "\n%s%s=\"%s\"", indent, a.XML, manifestValue(v, appPackage))
 			}
 		}
-		return
-	case "intent-filter":
-		fmt.Fprintf(w, "\n%s<%s>", indent, e.Tag)
-		for _, a := range spec.Attrs {
-			if v := e.Attr(a.Prop); v != "" {
-				fmt.Fprintf(w, "\n%s    <%s android:name=\"%s\" />", indent, a.XML, manifestValue(v, appPackage))
-			}
-		}
-		fmt.Fprintf(w, "\n%s</%s>", indent, e.Tag)
 		return
 	}
 	// One line where it is a leaf by nature, and an attribute to a line

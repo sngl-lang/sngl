@@ -1002,7 +1002,23 @@ declaration itself. Two things about the name that are easy to get wrong:
   instance as it reads a library's (`ManifestElement`, a declaration written
   in another being its child and not an entry of its own), a prop handed down
   sets `UnreadManifest` and a child that is no declaration
-  `UnheldManifestChild`, each for the build to decline saying which, and passInlinePure drops the node. The package is its own and not
+  `UnheldManifestChild`, each for the build to decline saying which, and passInlinePure drops the node.
+  A child that is a *wrapper* -- a component of no tag whose body is one node
+  or more, each of a declaration or of another wrapper (`manifestWrapper`) --
+  stands in the declaration as what it holds: its declarations are the
+  parent's children, read under a `manifestScope` that binds each of the
+  wrapper's props (`Prop.Sym`) to what its node gives it, and the const
+  readers (`constString`, `constBool`, `constIntOf`) follow a read of a bound
+  prop to that value, through every wrapper between; a bool prop the
+  wrapper's node did not write is unset, as one a declaration does not write
+  is. The wrapper's node is `nested`, and the walk does not go into its
+  component there (nor mark it seen), so the same wrapper rendered outside
+  any declaration is still walked where it is, its props unbound: binding per
+  instance is only possible where the walk descends from the node, which
+  inside a declaration it does (M11). A component of no body (`ui.text`) or an
+  empty one is no wrapper, so it is still `UnheldManifestChild`
+  (`android_manifest_nodes.txt`'s `wrapped.sngl`, `unheld.sngl`,
+  `empty.sngl`, `shown.sngl`). The package is its own and not
   `sngl:platform/android` because `service` and `permission` are macros
   there already and a package declares a name once; a package below a
   platform's own is that platform's. The note appends what it finds and the
@@ -1033,9 +1049,25 @@ declaration itself. Two things about the name that are easy to get wrong:
   entry another exports is still a clash, as Gradle's merger has it, and the
   toolchain's Go table, which keeps an explicit `"false"`, agrees
   (`TestLibraryBoolsAreSaidAsTheirManifestsSay`). What no
-  manifest holds -- an intent filter of nothing, a child of a leaf, a tag the
-  table does not know -- is declined too (`checkManifestShape`,
-  `TestManifestShapeDeclines`). `from` is a prop
+  manifest holds -- an intent filter of nothing or of no `<action>`, an
+  `<action>`, `<category>` or `<data>` outside a filter, a filter holding
+  anything else, a child of a leaf, a tag the table does not know -- is
+  declined too (`checkManifestShape`, `TestManifestShapeDeclines`). **An
+  intent filter is its children, as the XML is:** `manifest.intentFilter`
+  has no props and holds `manifest.action(name)` (one or more),
+  `manifest.category(name)` and `manifest.data(scheme, host, path, pathPrefix, mimeType)`, each a row of the table; a filter of `VIEW` with
+  `DEFAULT` and `BROWSABLE` is otherwise unsayable, a prop being a constant
+  string and never a list. Having no name, a filter's identity
+  (`manifestIdentity`) is its content, the sorted identities of its
+  children, and a `<data>`'s is each column it sets, so two filters of one
+  content are one entry and two that differ are two; `sortManifest` orders by
+  tag, `name`, then identity, so a filter's children are its actions,
+  categories and data and filters stand in the order of their content. The
+  writer has no case for it: a row of no columns that holds children is
+  `<intent-filter>` and its children a line each, the bytes the old
+  attribute form wrote, and a service mark's `action` is a filter holding
+  that one `<action>` (`TestIntentFilterIsItsContent`, the unchanged
+  `android_service_manifest.txt` and `android_universal_manifest.txt`). `from` is a prop
   naming the library that brought a declaration, as group:module:version,
   and a child has its parent's: it is a prop and not a wrapper node so the
   note reads a literal where the node is written. A declaration with one is
@@ -1072,8 +1104,15 @@ declaration itself. Two things about the name that are easy to get wrong:
   the whole top-level declaration it is in and is a note naming the library
   and the construct, never one attribute or one child: half a component is a
   guess at what the library meant. An `<intent-filter>` of several actions is
-  a filter per action, each with the filter's one category, which matches what
-  the one did. The source does not depend on the order anything was found in
+  a filter per action, each holding that `<action>` and the filter's one
+  `<category>`, which matches what the one did; `Read` still leaves out a
+  filter with `<data>` or several categories, so the children form changed
+  how a library's manifest is spelled and not what it says. What `Source`
+  writes is shaped as `mavenpkg.SourceForm` ("2", the children; "1" was
+  filters as attributes), which leads the `maven:` scheme's stored setting
+  (`mavenSettingValue`), so a package an older emitter stored is generated
+  again rather than served and refused. The spelling moved the pin of every
+  package holding a filter (WorkManager's) once, and no other. The source does not depend on the order anything was found in
   (libraries by coordinate after the root's, declarations by tag, name and
   library, children the same way, attributes in the table's order), because
   its hash is what an import pins; and a string literal escapes `{`, so

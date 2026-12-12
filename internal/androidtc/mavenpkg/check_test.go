@@ -68,17 +68,23 @@ func TestSourceChecksAgainstThePrimitives(t *testing.T) {
 		}
 		t.Run(name, func(t *testing.T) {
 			var els []ir.ManifestElement
-			var children []ir.ManifestElement
-			for _, child := range []string{"meta-data", "intent-filter"} {
-				spec, ok := mavenpkg.Spec(child)
+			spec := func(tag string) mavenpkg.TagSpec {
+				s, ok := mavenpkg.Spec(tag)
 				if !ok {
-					t.Fatalf("the table has no <%s>", child)
+					t.Fatalf("the table has no <%s>", tag)
 				}
-				children = append(children, element(spec, every, len(children)))
+				return s
 			}
+			// A filter holds one of each of its children.
+			filter := element(spec("intent-filter"), every, 1)
+			for i, tag := range []string{"action", "category", "data"} {
+				filter.Children = append(filter.Children, element(spec(tag), every, 2+i))
+			}
+			children := []ir.ManifestElement{element(spec("meta-data"), every, 0), filter}
 			for i, spec := range mavenpkg.Tags() {
-				if spec.Tag == "intent-filter" {
-					// Written only in a component, below.
+				switch spec.Tag {
+				case "intent-filter", "action", "category", "data":
+					// Written only in a component, above.
 					continue
 				}
 				e := element(spec, every, i)
@@ -101,7 +107,7 @@ func TestSourceChecksAgainstThePrimitives(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, spec := range mavenpkg.Tags() {
-				if !strings.Contains(src, "manifest."+spec.Component+"(") {
+				if !strings.Contains(src, "manifest."+spec.Component+"(") && !strings.Contains(src, "manifest."+spec.Component+" {") {
 					t.Errorf("the source declares no %s:\n%s", spec.Component, src)
 				}
 			}

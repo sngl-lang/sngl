@@ -11,6 +11,10 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
+// SourceForm is what a package Source writes is shaped as: a change to it
+// is a change to every stored package, which is generated again.
+const SourceForm = "2" // "1" is the importer's, filters as attributes
+
 // Lib is one library of a package: its coordinate, group:module:version, the
 // SHA-256 of its file ("none" where it has no file of its own), and whether
 // building against it needs the JVM tools.
@@ -40,7 +44,8 @@ type Package struct {
 // not depend on the order Libs and Elements are in, nor on the order of an
 // element's attributes or children: the root's library is first and the
 // others follow by coordinate, and a declaration stands by its tag in
-// manifest order, then its name, then the library it is from. A bool is
+// manifest order, then its name, then the library it is from, then its text
+// (an intent filter, which has no name, by what it holds). A bool is
 // written where the element has it, false included, another prop where it is
 // not at its default, and one that has none is said.
 func (p Package) Source() (string, error) {
@@ -122,8 +127,6 @@ func declarations(els []ir.ManifestElement, top bool) (string, error) {
 		return cmp.Or(
 			cmp.Compare(a.order, b.order),
 			cmp.Compare(a.e.Attr("name"), b.e.Attr("name")),
-			cmp.Compare(a.e.Attr("action"), b.e.Attr("action")),
-			cmp.Compare(a.e.Attr("category"), b.e.Attr("category")),
 			cmp.Compare(a.e.From, b.e.From),
 			cmp.Compare(a.text, b.text),
 		)
@@ -186,7 +189,11 @@ func declaration(e ir.ManifestElement, top bool) (string, error) {
 	if top && e.From != "" {
 		args = append(args, "from="+quote(e.From))
 	}
-	text := "manifest." + spec.Component + "(" + strings.Join(args, ", ") + ")"
+	text := "manifest." + spec.Component
+	if len(args) > 0 || len(e.Children) == 0 {
+		// A node of no props that holds others is written as its block.
+		text += "(" + strings.Join(args, ", ") + ")"
+	}
 	if len(e.Children) == 0 {
 		return text + "\n", nil
 	}

@@ -135,73 +135,9 @@ func NoteReachedMarks(pkg *Package) {
 			addService(s)
 		}
 	}
-	// The manifest declarations written in another: each is its parent's
-	// child, and not an entry of its own when the walk comes to it.
-	// Made at the first, as most programs write none.
-	var nested map[*NodeInst]bool
-	// parent is the declaration x is written in, whose `from` is x's
-	// whatever x says of its own; nil for one written on its own.
-	var element func(x *NodeInst, c *Component, parent *ManifestElement) ManifestElement
-	element = func(x *NodeInst, c *Component, parent *ManifestElement) ManifestElement {
-		e := ManifestElement{Tag: c.ManifestTag}
-		if parent != nil {
-			e.From = parent.From
-		}
-		if x.AST != nil {
-			if pos := x.AST.StmtPos(); pos != nil {
-				e.Pos = *pos
-			}
-		}
-		for _, p := range c.Props {
-			// A bool the node leaves out says nothing, as an empty string
-			// does: its default, false, is no answer to a library's true.
-			if p.Type != nil && p.Type.Kind == TypeBool && !propWritten(x, p.Name) {
-				continue
-			}
-			var value string
-			var ok bool
-			switch v := x.PropValue(p); {
-			case p.Type == nil:
-			case p.Type.Kind == TypeBool:
-				var b bool
-				b, ok = constBool(pkg, v)
-				value = strconv.FormatBool(b)
-			case p.Type.Kind == TypeInt:
-				var i int
-				i, ok = constIntOf(pkg, v)
-				value = strconv.Itoa(i)
-			default:
-				value, ok = constString(pkg, v)
-			}
-			switch {
-			case !ok:
-				pkg.Reached.UnreadManifest = true
-			case p.Name == "from":
-				if parent == nil {
-					e.From = value
-				}
-			default:
-				e.Attrs = append(e.Attrs, ManifestAttr{Name: p.Name, Value: value})
-			}
-		}
-		for _, s := range x.Children {
-			child, ok := s.(*NodeInst)
-			var cc *Component
-			if ok {
-				cc = child.Component.In(pkg)
-			}
-			if cc == nil || cc.ManifestTag == "" {
-				pkg.Reached.UnheldManifestChild = true
-				continue
-			}
-			if nested == nil {
-				nested = map[*NodeInst]bool{}
-			}
-			nested[child] = true
-			e.Children = append(e.Children, element(child, cc, &e))
-		}
-		return e
-	}
+	// The manifest declarations a walk reads, and the ones written in
+	// another (nested).
+	mr := manifestReach{pkg: pkg}
 	visit = func(n Node) error {
 		switch x := n.(type) {
 		case *Call:
@@ -220,17 +156,17 @@ func NoteReachedMarks(pkg *Package) {
 				// to decline naming it.
 				lib := AndroidLibrary{}
 				var ok, hashed bool
-				lib.Coord, ok = constString(pkg, x.Prop(c.LibraryProps.Coord))
+				lib.Coord, ok = constString(pkg, x.Prop(c.LibraryProps.Coord), nil)
 				hashed = true
 				if h := x.Prop(c.LibraryProps.SHA256); h != nil {
-					lib.SHA256, hashed = constString(pkg, h)
+					lib.SHA256, hashed = constString(pkg, h, nil)
 				}
 				// The prop's default where the node leaves it out, which is a
 				// constant as the prop is.
 				forced := true
 				if name := c.LibraryProps.JVM; name != "" {
 					if i := slices.IndexFunc(c.Props, func(p *Prop) bool { return p.Name == name }); i >= 0 {
-						lib.JVM, forced = constBool(pkg, x.PropValue(c.Props[i]))
+						lib.JVM, forced = constBool(pkg, x.PropValue(c.Props[i]), nil)
 					}
 				}
 				if x.AST != nil {
@@ -245,13 +181,15 @@ func NoteReachedMarks(pkg *Package) {
 					pkg.Reached.Libraries = append(pkg.Reached.Libraries, lib)
 				}
 			}
-			if c.ManifestTag != "" && !nested[x] {
-				e := element(x, c, nil)
+			if c.ManifestTag != "" && !mr.nested[x] {
+				e := mr.element(x, c, nil, nil)
 				if !slices.ContainsFunc(pkg.Reached.Manifest, e.equal) {
 					pkg.Reached.Manifest = append(pkg.Reached.Manifest, e)
 				}
 			}
-			if !seen[c] {
+			// A wrapper in a declaration was read there, its props bound;
+			// rendered elsewhere, it is walked there.
+			if !seen[c] && !(mr.nested[x] && c.ManifestTag == "") {
 				seen[c] = true
 				note(&c.DeclInfo)
 				// A service component is its own manifest entry, where it is
@@ -271,6 +209,101 @@ func NoteReachedMarks(pkg *Package) {
 	for _, v := range pkg.Vars {
 		_ = Walk(v.Init, visit)
 	}
+}
+
+// manifestReach reads the manifest declarations of a walk.
+type manifestReach struct {
+	pkg *Package
+	// nested are the nodes written in a declaration, a declaration's or a
+	// wrapper's: each is its parent's, and not an entry of its own when the
+	// walk comes to it. Made at the first, as most programs write none.
+	nested map[*NodeInst]bool
+}
+
+// held appends to e the declarations of the nodes in stmts, a declaration's
+// children or a wrapper's body, read under in.
+func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScope) {
+	pkg := mr.pkg
+	for _, s := range stmts {
+		child, ok := s.(*NodeInst)
+		var cc *Component
+		if ok {
+			cc = child.Component.In(pkg)
+		}
+		switch {
+		case cc != nil && cc.ManifestTag != "":
+			e.Children = append(e.Children, mr.element(child, cc, e, in))
+		case cc != nil && manifestWrapper(pkg, cc):
+			// What the wrapper holds is e's, its props what child gives them.
+			bound := make(map[*Param]boundProp, len(cc.Props))
+			for _, p := range cc.Props {
+				if p.Sym != nil {
+					bound[p.Sym] = boundProp{value: child.PropValue(p), written: propWritten(child, p.Name)}
+				}
+			}
+			mr.held(e, cc.Stmts, &manifestScope{bound: bound, outer: in})
+		default:
+			pkg.Reached.UnheldManifestChild = true
+			continue
+		}
+		if mr.nested == nil {
+			mr.nested = map[*NodeInst]bool{}
+		}
+		mr.nested[child] = true
+	}
+}
+
+// element is the declaration x, a node of c, says. parent is the declaration
+// x is written in, whose `from` is x's whatever x says of its own; nil for
+// one written on its own. in binds the props of the wrappers x is written
+// in; nil outside one.
+func (mr *manifestReach) element(x *NodeInst, c *Component, parent *ManifestElement, in *manifestScope) ManifestElement {
+	pkg := mr.pkg
+	e := ManifestElement{Tag: c.ManifestTag}
+	if parent != nil {
+		e.From = parent.From
+	}
+	if x.AST != nil {
+		if pos := x.AST.StmtPos(); pos != nil {
+			e.Pos = *pos
+		}
+	}
+	for _, p := range c.Props {
+		// A bool the node leaves out says nothing, as an empty string does:
+		// its default, false, is no answer to a library's true. So does one a
+		// wrapper's prop hands it that the wrapper's node leaves out.
+		v := x.PropValue(p)
+		if p.Type != nil && p.Type.Kind == TypeBool && (!propWritten(x, p.Name) || !in.written(pkg, v)) {
+			continue
+		}
+		var value string
+		var ok bool
+		switch {
+		case p.Type == nil:
+		case p.Type.Kind == TypeBool:
+			var b bool
+			b, ok = constBool(pkg, v, in)
+			value = strconv.FormatBool(b)
+		case p.Type.Kind == TypeInt:
+			var i int
+			i, ok = constIntOf(pkg, v, in)
+			value = strconv.Itoa(i)
+		default:
+			value, ok = constString(pkg, v, in)
+		}
+		switch {
+		case !ok:
+			pkg.Reached.UnreadManifest = true
+		case p.Name == "from":
+			if parent == nil {
+				e.From = value
+			}
+		default:
+			e.Attrs = append(e.Attrs, ManifestAttr{Name: p.Name, Value: value})
+		}
+	}
+	mr.held(&e, x.Children, in)
+	return e
 }
 
 // propWritten reports whether the node was written giving the prop name a
@@ -298,10 +331,77 @@ func propWritten(x *NodeInst, name string) bool {
 	return false
 }
 
+// manifestScope binds the props of a wrapper a manifest declaration is
+// written in to what the wrapper's node gives them, within the wrappers it
+// is itself written in (outer). nil is outside any wrapper.
+type manifestScope struct {
+	bound map[*Param]boundProp
+	outer *manifestScope
+}
+
+// boundProp is what a wrapper's node gives one prop: the value, its default
+// where the node leaves it out, and whether the node wrote it.
+type boundProp struct {
+	value   Expr
+	written bool
+}
+
+// lookup is what e, a read of a wrapper's prop, is bound to, and the scope
+// that value is read in.
+func (in *manifestScope) lookup(pkg *Package, e Expr) (boundProp, *manifestScope, bool) {
+	if in == nil {
+		return boundProp{}, nil, false
+	}
+	x, ok := e.(*Ident)
+	if !ok {
+		return boundProp{}, nil, false
+	}
+	p, ok := x.Sym.In(pkg).(*Param)
+	if !ok {
+		return boundProp{}, nil, false
+	}
+	b, ok := in.bound[p]
+	return b, in.outer, ok
+}
+
+// written reports whether e says something: false only where it reads a
+// wrapper's prop the wrapper's node left out, through every wrapper between.
+func (in *manifestScope) written(pkg *Package, e Expr) bool {
+	b, outer, ok := in.lookup(pkg, e)
+	if !ok {
+		return true
+	}
+	return b.written && outer.written(pkg, b.value)
+}
+
+// manifestWrapper reports whether c stands in a manifest declaration as what
+// it holds: a component whose body is one node or more, each of a
+// declaration or of another such wrapper.
+func manifestWrapper(pkg *Package, c *Component) bool {
+	if len(c.Stmts) == 0 {
+		return false
+	}
+	for _, s := range c.Stmts {
+		x, ok := s.(*NodeInst)
+		if !ok {
+			return false
+		}
+		cc := x.Component.In(pkg)
+		if cc == nil || cc.ManifestTag == "" && (cc == c || !manifestWrapper(pkg, cc)) {
+			return false
+		}
+	}
+	return true
+}
+
 // constBool is the bool e is where it is a literal or a const one stands
 // behind, `true` and `false` among them: each is declared as a comparison of
-// two literals, and nothing has folded it yet.
-func constBool(pkg *Package, e Expr) (value, ok bool) {
+// two literals, and nothing has folded it yet. A read of a wrapper's prop is
+// what in binds it to.
+func constBool(pkg *Package, e Expr, in *manifestScope) (value, ok bool) {
+	if b, outer, ok := in.lookup(pkg, e); ok {
+		return constBool(pkg, b.value, outer)
+	}
 	switch x := e.(type) {
 	case *Literal:
 		if x.Type != nil && x.Type.Kind == TypeBool {
@@ -309,7 +409,7 @@ func constBool(pkg *Package, e Expr) (value, ok bool) {
 		}
 	case *Ident:
 		if v, ok := x.Sym.In(pkg).(*Var); ok && v.IsConst && v.Init != nil {
-			return constBool(pkg, v.Init)
+			return constBool(pkg, v.Init, nil)
 		}
 	case *Binary:
 		l, lok := x.Left.(*Literal)
@@ -328,11 +428,14 @@ func constBool(pkg *Package, e Expr) (value, ok bool) {
 }
 
 // constIntOf is the int e is where it is a literal (constInt) or a const
-// one stands behind.
-func constIntOf(pkg *Package, e Expr) (int, bool) {
+// one stands behind, or a wrapper's prop in binds to one.
+func constIntOf(pkg *Package, e Expr, in *manifestScope) (int, bool) {
+	if b, outer, ok := in.lookup(pkg, e); ok {
+		return constIntOf(pkg, b.value, outer)
+	}
 	if x, ok := e.(*Ident); ok {
 		if v, ok := x.Sym.In(pkg).(*Var); ok && v.IsConst && v.Init != nil {
-			return constIntOf(pkg, v.Init)
+			return constIntOf(pkg, v.Init, nil)
 		}
 		return 0, false
 	}
@@ -340,8 +443,11 @@ func constIntOf(pkg *Package, e Expr) (int, bool) {
 }
 
 // constString is the string e is where it is a literal or a const one
-// stands behind.
-func constString(pkg *Package, e Expr) (string, bool) {
+// stands behind, or a wrapper's prop in binds to one.
+func constString(pkg *Package, e Expr, in *manifestScope) (string, bool) {
+	if b, outer, ok := in.lookup(pkg, e); ok {
+		return constString(pkg, b.value, outer)
+	}
 	switch x := e.(type) {
 	case *Literal:
 		if x.Type != nil && x.Type.Kind == TypeString {
@@ -349,15 +455,15 @@ func constString(pkg *Package, e Expr) (string, bool) {
 		}
 	case *Ident:
 		if v, ok := x.Sym.In(pkg).(*Var); ok && v.IsConst && v.Init != nil {
-			return constString(pkg, v.Init)
+			return constString(pkg, v.Init, nil)
 		}
 	case *Binary:
 		// What an interpolation is, and a concatenation written out.
 		if x.Op != ast.BinAdd {
 			break
 		}
-		l, lok := constString(pkg, x.Left)
-		r, rok := constString(pkg, x.Right)
+		l, lok := constString(pkg, x.Left, in)
+		r, rok := constString(pkg, x.Right, in)
 		return l + r, lok && rok
 	}
 	return "", false

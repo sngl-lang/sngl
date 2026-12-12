@@ -42,8 +42,10 @@ func init() {
 // the build selects versions against its own.
 const mavenSetting = "android.maven"
 
-// mavenSettingValue is the default combo's name, its BOM and a digest of its
-// libraries.
+// mavenSettingValue is the form of the package written
+// (mavenpkg.SourceForm), so one an older emitter stored is generated again
+// rather than served and refused, then the default combo's name, its BOM and
+// a digest of its libraries.
 var mavenSettingValue = sync.OnceValue(func() string {
 	combo := Config{}.withDefaults().combo()
 	_, bom := combo.LibraryRoots()
@@ -51,7 +53,7 @@ var mavenSettingValue = sync.OnceValue(func() string {
 	for _, l := range combo.Libs() {
 		fmt.Fprintf(h, "%s:%s:%s %s\n", l.Group, l.Module, l.Version, l.SHA256)
 	}
-	return combo.Name + " " + bom + " " + hex.EncodeToString(h.Sum(nil))
+	return "form " + mavenpkg.SourceForm + " " + combo.Name + " " + bom + " " + hex.EncodeToString(h.Sum(nil))
 })
 
 // MavenRecords, when set, answers the network a maven: import asks, as

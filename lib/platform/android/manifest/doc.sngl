@@ -36,3 +36,25 @@
 // same rule, and a program that declares one of those entries adds to it or
 // overrides it. A declaration written in another is its parent's, whatever
 // `from` it says of its own: it is written where its parent is.
+//
+// An intent filter is what the XML says: an `intentFilter` holding one
+// `action` or more, and any `category` and `data`. Two filters of one content
+// are one.
+//
+//     manifest.receiver(name=".Links") {
+//         manifest.intentFilter {
+//             manifest.action(name="android.intent.action.VIEW")
+//             manifest.category(name="android.intent.category.DEFAULT")
+//             manifest.data(scheme="https", host="example.com")
+//         }
+//     }
+//
+// A component whose body holds only declarations may stand in one, as what
+// it holds: its props are what its node gives them, so a filter written once
+// serves several receivers.
+//
+//     const component bootFilter[F any](const action string) F {
+//         manifest.intentFilter {
+//             manifest.action(name=action)
+//         }
+//     }

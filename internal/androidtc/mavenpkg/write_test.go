@@ -116,8 +116,8 @@ func TestSourceShape(t *testing.T) {
 		},
 		Elements: []ir.ManifestElement{
 			{Tag: "receiver", From: "g:b:2.0", Attrs: attrs("name", "x.R", "exported", "true", "enabled", "false", "directBootAware", "false"), Children: []ir.ManifestElement{
-				{Tag: "intent-filter", Attrs: attrs("action", "B", "category", "C")},
-				{Tag: "intent-filter", Attrs: attrs("action", "A")},
+				filterOf("B", "C"),
+				filterOf("A", ""),
 				{Tag: "meta-data", Attrs: attrs("name", "m", "resource", "@xml/m")},
 			}},
 			{Tag: "permission", From: "g:a:3.0", Attrs: attrs("name", "x.P", "protectionLevel", "signature")},
@@ -147,8 +147,13 @@ const component library[F any] F {
     manifest.provider(name="x.V", authority="v", exported=false, multiprocess=true, from="g:b:2.0")
     manifest.receiver(name="x.R", exported=true, enabled="false", directBootAware=false, from="g:b:2.0") {
         manifest.metaData(name="m", resource="@xml/m")
-        manifest.intentFilter(action="A")
-        manifest.intentFilter(action="B", category="C")
+        manifest.intentFilter {
+            manifest.action(name="A")
+        }
+        manifest.intentFilter {
+            manifest.action(name="B")
+            manifest.category(name="C")
+        }
     }
 }
 `
@@ -183,11 +188,22 @@ func TestSourceDeclinesWhatItCannotSay(t *testing.T) {
 		{{Tag: "permission", Attrs: attrs("name", "x.P")}},
 		{{Tag: "permission", Attrs: attrs("name", "x.P", "protectionLevel", "")}},
 		{{Tag: "service", Attrs: attrs("exported", "true")}},
-		{{Tag: "receiver", Attrs: attrs("name", "x.R"), Children: []ir.ManifestElement{{Tag: "intent-filter", Attrs: attrs("category", "C")}}}},
 	} {
 		if src, err := (Package{By: "test", Component: "library", Elements: els}).Source(); err == nil {
 			t.Errorf("Source of %+v = %s, want an error", els, src)
 		}
+	}
+}
+
+// A filter's <action> says its name: a filter of no action is the
+// manifest's writer's to decline (checkManifestShape), not Source's.
+func TestSourceDeclinesAnActionOfNoName(t *testing.T) {
+	els := []ir.ManifestElement{{Tag: "receiver", Attrs: attrs("name", "x.R"), Children: []ir.ManifestElement{
+		{Tag: "intent-filter", Children: []ir.ManifestElement{{Tag: "action"}}},
+	}}}
+	_, err := Package{By: "test", Component: "library", Elements: els}.Source()
+	if want := "a <action> says no name, which has no default"; err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("Source = %v, want an error saying %q", err, want)
 	}
 }
 

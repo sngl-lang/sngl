@@ -24,6 +24,21 @@ func el(tag, from string, pairs ...string) ir.ManifestElement {
 	return ir.ManifestElement{Tag: tag, From: from, Attrs: attrs(pairs...)}
 }
 
+// filter is an <intent-filter> holding an <action> of each name.
+func filter(actions ...string) ir.ManifestElement {
+	f := ir.ManifestElement{Tag: "intent-filter"}
+	for _, a := range actions {
+		f.Children = append(f.Children, el("action", "", "name", a))
+	}
+	return f
+}
+
+// withChildren is e holding children.
+func withChildren(e ir.ManifestElement, children ...ir.ManifestElement) ir.ManifestElement {
+	e.Children = children
+	return e
+}
+
 func elementNames(els []ir.ManifestElement) []string {
 	var out []string
 	for _, e := range els {
@@ -81,10 +96,14 @@ func TestManifestShapeDeclines(t *testing.T) {
 		return parent
 	}
 	for want, e := range map[string]ir.ManifestElement{
-		"<gadget> is no element a manifest declaration is written as":                     el("gadget", "", "name", "g"),
-		"an <intent-filter> is written in the provider, receiver or service it is of":     el("intent-filter", "", "action", "a"),
-		"a <provider> holds a <meta-data> or an <intent-filter>, not a <uses-permission>": within(el("provider", "", "name", "p"), el("uses-permission", "", "name", "u")),
-		"a <meta-data> holds no other declaration":                                        within(el("meta-data", "", "name", "m"), el("meta-data", "", "name", "n")),
+		"<gadget> is no element a manifest declaration is written as":                       el("gadget", "", "name", "g"),
+		"an <intent-filter> is written in the provider, receiver or service it is of":       filter("a"),
+		"a <provider> holds a <meta-data> or an <intent-filter>, not a <uses-permission>":   within(el("provider", "", "name", "p"), el("uses-permission", "", "name", "u")),
+		"a <meta-data> holds no other declaration":                                          within(el("meta-data", "", "name", "m"), el("meta-data", "", "name", "n")),
+		"an <action> is written in the <intent-filter> it is of":                            el("action", "", "name", "a"),
+		"a <data> holds no other declaration":                                               within(el("receiver", "", "name", "r"), withChildren(filter(), el("action", "", "name", "a"), within(el("data", "", "scheme", "s"), el("action", "", "name", "b")))),
+		"an <intent-filter> holds an <action>, a <category> or a <data>, not a <meta-data>": within(el("receiver", "", "name", "r"), withChildren(filter(), el("action", "", "name", "a"), el("meta-data", "", "name", "m"))),
+		"an <intent-filter> names one <action> or more":                                     within(el("receiver", "", "name", "r"), withChildren(filter(), el("category", "", "name", "c"))),
 	} {
 		pkg := &ir.Package{}
 		pkg.Reached.Manifest = []ir.ManifestElement{e}
@@ -93,9 +112,56 @@ func TestManifestShapeDeclines(t *testing.T) {
 			t.Errorf("want a decline saying %q, got %v", want, err)
 		}
 	}
-	held := within(el("receiver", "", "name", "r"), el("intent-filter", "", "action", "a"))
+	held := within(el("receiver", "", "name", "r"), withChildren(filter(), el("action", "", "name", "a"), el("category", "", "name", "c"), el("data", "", "scheme", "s")))
 	if err := checkManifestShape([]ir.ManifestElement{held, el("meta-data", "", "name", "m")}, ""); err != nil {
 		t.Errorf("a receiver holding an intent filter is declined: %v", err)
+	}
+}
+
+// TestIntentFilterIsItsContent makes one entry of two filters of one
+// content, keeps two that differ, and writes a filter's children each a line,
+// actions, then categories, then data.
+func TestIntentFilterIsItsContent(t *testing.T) {
+	ac := func(category string) ir.ManifestElement {
+		return withChildren(filter(), el("action", "", "name", "A"), el("category", "", "name", category))
+	}
+	r := el("receiver", "", "name", "r")
+	got, err := mergeManifest([]ir.ManifestElement{withChildren(r, ac("C")), withChildren(r, ac("C"))})
+	if err != nil || len(got) != 1 || len(got[0].Children) != 1 {
+		t.Errorf("two filters of one content: %+v (%v), want one receiver holding one", got, err)
+	}
+	got, err = mergeManifest([]ir.ManifestElement{withChildren(r, ac("C"), ac("D"))})
+	if err != nil || len(got) != 1 || len(got[0].Children) != 2 {
+		t.Errorf("two filters that differ: %+v (%v), want one receiver holding two", got, err)
+	}
+	view := withChildren(ir.ManifestElement{Tag: "intent-filter"},
+		el("data", "", "scheme", "https"),
+		el("category", "", "name", "DEFAULT"),
+		el("data", "", "host", "example.com"),
+		el("action", "", "name", "VIEW"),
+		el("category", "", "name", "BROWSABLE"),
+	)
+	els := []ir.ManifestElement{withChildren(el("receiver", "", "name", ".R"), view)}
+	if err := checkManifestShape(els, ""); err != nil {
+		t.Fatal(err)
+	}
+	sortManifest(els)
+	var b strings.Builder
+	writeManifestElement(&b, els[0], "us.x", "        ")
+	want := `
+        <receiver
+            android:name=".R"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="VIEW" />
+                <category android:name="BROWSABLE" />
+                <category android:name="DEFAULT" />
+                <data android:host="example.com" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </receiver>`
+	if b.String() != want {
+		t.Errorf("wrote:%s\nwant:%s", b.String(), want)
 	}
 }
 
@@ -156,7 +222,7 @@ func TestWriteManifestElementEscapes(t *testing.T) {
 // first, as an app's manifest stands over a library's: no decline. What
 // only the library says stays.
 func TestMergeManifestTakesTheProgramsWord(t *testing.T) {
-	lib := ir.ManifestElement{Tag: "receiver", From: "g:a:1.0", Attrs: attrs("name", "r", "exported", "true", "permission", "lib.P"), Children: []ir.ManifestElement{el("intent-filter", "g:a:1.0", "action", "a")}}
+	lib := ir.ManifestElement{Tag: "receiver", From: "g:a:1.0", Attrs: attrs("name", "r", "exported", "true", "permission", "lib.P"), Children: []ir.ManifestElement{filter("a")}}
 	own := el("receiver", "", "name", "r", "exported", "false", "permission", "")
 	for name, els := range map[string][]ir.ManifestElement{
 		"the library first": {lib, own},

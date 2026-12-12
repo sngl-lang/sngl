@@ -31,9 +31,22 @@ stderr 'loose.sngl:\d+:\d+: an <intent-filter> is written in the provider, recei
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c handed.sngl
 stderr 'a manifest declaration''s props are constants the build reads where the node is written; write them out, or name a const that does'
 
-# What a declaration holds is other declarations, and nothing that is shown.
+# What a declaration holds is other declarations, and nothing that is shown:
+# not a component with no body of its own (ui.text), not a component whose
+# body shows something, and not one whose body is empty.
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c shown.sngl
-stderr 'a manifest declaration holds only other manifest declarations, each written out where it stands: a <meta-data> or an <intent-filter>'
+stderr 'a manifest declaration holds only manifest declarations, written out or in a component whose body holds only those'
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c unheld.sngl
+stderr 'a manifest declaration holds only manifest declarations, written out or in a component whose body holds only those'
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c empty.sngl
+stderr 'a manifest declaration holds only manifest declarations, written out or in a component whose body holds only those'
+
+# A component whose body holds only declarations stands in a declaration as
+# what it holds, its props what its node gives them.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=w wrapped.sngl
+cmp w/AndroidManifest.xml want_wrapped.xml
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=u unwrapped.sngl
+cmp u/AndroidManifest.xml want_wrapped.xml
 
 -- app.sngl --
 import android "sngl:platform/android"
@@ -47,7 +60,9 @@ const component brought ui.node {
     }
     manifest.service(name="x.Job", exported=true, permission="android.permission.BIND_JOB_SERVICE", enabled="@bool/on")
     manifest.receiver(name="x.Outer$Inner") {
-        manifest.intentFilter(action="android.intent.action.BOOT_COMPLETED")
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.BOOT_COMPLETED")
+        }
     }
     manifest.permission(name="android.permission.RECEIVE_BOOT_COMPLETED")
     manifest.definesPermission(name="$\{applicationId}.P", protectionLevel="signature")
@@ -107,7 +122,9 @@ import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
 ui.app {
-    manifest.intentFilter(action="a")
+    manifest.intentFilter {
+        manifest.action(name="a")
+    }
     ui.text(value="x")
 }
 -- handed.sngl --
@@ -129,6 +146,60 @@ import ui "sngl:ui"
 ui.app {
     manifest.provider(name="x.P", authority="a") {
         ui.text(value="y")
+    }
+    ui.text(value="x")
+}
+-- unheld.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+const component shows ui.node {
+    ui.text(value="y")
+}
+
+ui.app {
+    manifest.receiver(name="x.R") {
+        shows()
+    }
+    ui.text(value="x")
+}
+-- empty.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+const component nothing ui.node {}
+
+ui.app {
+    manifest.receiver(name="x.R") {
+        nothing()
+    }
+    ui.text(value="x")
+}
+-- wrapped.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+const component bootFilter[F any](const action string) F {
+    manifest.intentFilter {
+        manifest.action(name=action)
+    }
+}
+
+ui.app {
+    manifest.receiver(name=".Boot", exported=true) {
+        bootFilter(action="android.intent.action.BOOT_COMPLETED")
+    }
+    ui.text(value="x")
+}
+-- unwrapped.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+ui.app {
+    manifest.receiver(name=".Boot", exported=true) {
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.BOOT_COMPLETED")
+        }
     }
     ui.text(value="x")
 }
@@ -301,6 +372,65 @@ ui.app {
             android:enabled="true"
             android:permission="android.permission.DUMP">
             <meta-data android:name="mine.Key" android:value="v" />
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
+-- want_wrapped.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="test.sngl.app"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="test.sngl.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <permission android:name="test.sngl.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature" />
+    <application
+        android:name=".SnglApplication"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:allowBackup="true"
+        android:label="App"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="test.sngl.app.androidx-startup"
+            android:exported="false">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup" />
+        </provider>
+        <receiver
+            android:name=".Boot"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="true"
+            android:enabled="true"
+            android:permission="android.permission.DUMP">
             <intent-filter>
                 <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
             </intent-filter>

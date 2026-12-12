@@ -98,9 +98,18 @@ var tags = []TagSpec{
 		boolean("directBootAware", "android:directBootAware"),
 	}},
 	{"meta-data", "metaData", []AttrSpec{required("name", "android:name"), str("value", "android:value"), str("resource", "android:resource")}},
-	// Written as child elements, <action> and <category>, each by its
-	// android:name, and not as attributes.
-	{"intent-filter", "intentFilter", []AttrSpec{required("action", "action"), str("category", "category")}},
+	// An intent filter says nothing of its own: it is its children, an
+	// <action> or more, and any <category> and <data>.
+	{"intent-filter", "intentFilter", nil},
+	{"action", "action", []AttrSpec{required("name", "android:name")}},
+	{"category", "category", []AttrSpec{required("name", "android:name")}},
+	{"data", "data", []AttrSpec{
+		str("scheme", "android:scheme"),
+		str("host", "android:host"),
+		str("path", "android:path"),
+		str("pathPrefix", "android:pathPrefix"),
+		str("mimeType", "android:mimeType"),
+	}},
 }
 
 // Spec is the element tag names.
