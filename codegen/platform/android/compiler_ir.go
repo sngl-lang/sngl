@@ -746,12 +746,6 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	if err != nil {
 		ctx.Fail(err)
 	}
-	if err == nil {
-		err = checkIntents(ctx.Pkg, classes, cfg)
-		if err != nil {
-			ctx.Fail(err)
-		}
-	}
 
 	var testRewrites map[string]string
 	{
@@ -1208,6 +1202,12 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			continue
 		}
 		emitIRKtFunc(&body, fn, kc)
+	}
+
+	// An intent call is read once every body is emitted, the emitter having
+	// noted the calls it wrote.
+	if err := checkIntents(ctx.Pkg, classes, cfg); err != nil {
+		ctx.Fail(err)
 	}
 
 	// The imports were collected during pass 1 and dynamically during pass 2;

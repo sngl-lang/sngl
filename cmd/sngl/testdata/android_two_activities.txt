@@ -61,6 +61,17 @@ stderr 'the activity unshown is not rendered in this app'
 ! sngl generate --target phone --opt=main=true --opt=gradle=false --out=notone notone.sngl
 stderr 'page is no activity component'
 
+# An argument that names no node is declined as what was written.
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=lit lit.sngl
+stderr 'android.intent\(1\): int is no activity component'
+
+# A sources-only build's activities are the host's classes, so none is started
+# from here.
+
+! sngl generate --target phone --opt=main=false --opt=gradle=false --out=src siblings_intent.sngl
+stderr 'a sources-only build.s activities are the host.s classes; start it from the host'
+
 -- two.sngl --
 import android "sngl:platform/android"
 import kt "sngl:language/kotlin"
@@ -377,6 +388,72 @@ android.app #phone(package="us.x.two") {
             ui.button(text="go", @click { android.start(android.host, android.intent(p)) })
         }
     }
+}
+-- lit.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+component page ui.node {
+    ui.button(text="go", @click { android.start(android.host, android.intent(1)) })
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { page() } }
+}
+-- siblings_intent.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component hears ui.node {
+    var left = 0
+
+    #[kt.override("onUserLeaveHint")]
+    func leaving() {
+        left += 1
+    }
+
+    ui.text(value="left {left}")
+    ui.button(text="play", @click { android.start(android.host, android.intent(p)) })
+}
+
+component page ui.node {
+    hears()
+}
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity, supportsPictureInPicture=true, launchMode="singleTask")]
+component player(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    #[kt.override("onResume")]
+    func resumed() {}
+
+    surfaces
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { page() } }
+    player #p { ui.window(title="video") { page() } }
 }
 -- want.xml --
 <?xml version="1.0" encoding="utf-8"?>
