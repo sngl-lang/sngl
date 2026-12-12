@@ -82,7 +82,7 @@ ui.app {
     branch()
 }
 -- testrun/android/kotlin/app.sngl/branch/1 --
-sha256:65f092dce0de5652b197e6cdf8218ebc
+sha256:7c3d8bd2b91e87284f4ff45540f2cc5d
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:65f092dce0de5652b197e6cdf8218ebc
   ]
 }
 -- testrun/android/kotlin/app.sngl/panel/1 --
-sha256:5a4e3832e3951670f4c722bc53af923a
+sha256:e98f4af0dac629e24b8ec1ae4e2c24c7
 {
   "results": [
     {

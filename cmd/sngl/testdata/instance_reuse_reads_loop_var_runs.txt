@@ -56,7 +56,7 @@ func testEachAnswerLandsUnderItsWord(t test.Test, c page) {
     t.assert(c.seen.get("Green-b", "") == "Green-b!")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:65ed5d8336b6d73438a1cc4796d6ac30
+sha256:84432915cfc53d09527fe59c2c4e50a8
 {
   "results": [
     {

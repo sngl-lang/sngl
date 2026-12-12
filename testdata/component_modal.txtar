@@ -1046,7 +1046,7 @@ pass sha256:28474c95884d95dcd3d458107eba76da
 -- run/go/fyne --
 pass sha256:ecce21b67c3507190315597fb413800f
 -- run/kotlin/android --
-pass sha256:656b6320f38651cda3fb3f996772cd23
+pass sha256:2496328525ec3f4368d1e83c19d7772e
 -- run/none/html --
 pass sha256:89d50576b0fd44dbbaa6049170f6245e
 -- testrun/html/none/component_modal.sngl/main/1 --

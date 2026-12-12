@@ -554,6 +554,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
+import android.app.Application
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -567,7 +568,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.SystemBarStyle
+import test.sngl.app.ui.theme.appBarStyle
 
 data class Node(
     var value: Int = 0,
@@ -588,11 +589,11 @@ fun _snglSplit(s: String, sep: String): List<String> =
 class MainScreenState {
     var tree by mutableStateOf(Node(value = 5, left = Node(value = 3), right = Node(value = 8)))
     var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst0: ComponentActivity? = null
-    val self__inst0: ComponentActivity get() = __live_self__inst0 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
     fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst0)
-        SnglProcess.start(self__inst0)
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
     }
 }
 
@@ -616,7 +617,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst0 = this
+        state.__live_self__inst1 = this
         state.created__inst0(p0)
         setContent {
             AppTheme() {
@@ -628,7 +629,15 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst0 === this) state.__live_self__inst0 = null
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+    }
+}
+
+class SnglApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        SnglProcess.context = applicationContext
+        SnglProcess.start(this)
     }
 }
 
@@ -681,7 +690,7 @@ fun TreeView(node: Node? = null, __ctx_flexShare: (Float) -> androidx.compose.ui
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
-    a.enableEdgeToEdge(statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT), navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT))
+    a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 -- out/kotlin/android/SnglFlexShare.kt --
 package test.sngl.app
@@ -834,4 +843,4 @@ private class FlexedNode : Modifier.Node() {
 -- run/go/bubbletea --
 pass sha256:4b36819099a9e1d9a5d2d00eaef01222
 -- run/kotlin/android --
-pass sha256:826c40cefe9d2d3c9bdf2edc8767ef89
+pass sha256:4a79444fb4355f92a75d48d85277d983

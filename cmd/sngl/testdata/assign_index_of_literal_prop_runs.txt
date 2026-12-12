@@ -50,7 +50,7 @@ ui.app {
     holder
 }
 -- testrun/android/kotlin/app.sngl/holder/1 --
-sha256:aa7ff5e1cf9b81f4cb73b8745088eab5
+sha256:ceda264dbe3f67583326381c2620945d
 {
   "results": [
     {

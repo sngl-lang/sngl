@@ -50,6 +50,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
+import android.app.Application
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -73,7 +74,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.SystemBarStyle
+import test.sngl.app.ui.theme.appBarStyle
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.widthIn
@@ -289,11 +290,11 @@ enum class SnglListStyle(private val sngl: String) {
 class MainScreenState {
     var held by mutableStateOf(Style(padding = Measurement(px = 2.0), margin = Measurement(px = 8.0), flex = 1.0, borderRadius = Measurement(px = 4.0)))
     var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst0: ComponentActivity? = null
-    val self__inst0: ComponentActivity get() = __live_self__inst0 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
     fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst0)
-        SnglProcess.start(self__inst0)
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
     }
 }
 
@@ -317,7 +318,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst0 = this
+        state.__live_self__inst1 = this
         state.created__inst0(p0)
         setContent {
             AppTheme() {
@@ -329,7 +330,15 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst0 === this) state.__live_self__inst0 = null
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+    }
+}
+
+class SnglApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        SnglProcess.context = applicationContext
+        SnglProcess.start(this)
     }
 }
 
@@ -386,7 +395,7 @@ fun Tally(label: String = "", __ctx_flexShare: (Float) -> androidx.compose.ui.Mo
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
-    a.enableEdgeToEdge(statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT), navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT))
+    a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 
 fun flexed(m: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> androidx.compose.ui.Modifier): androidx.compose.ui.Modifier = (if (((flex == null) || (flex!! <= 0.0))) m else m.then(share(flex!!.toFloat())))
@@ -592,4 +601,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:c1f6023d8326d0b5c9d080daf90af2e4
+pass sha256:ee21c1b4d6a92e9e8e8a96a3718bc04d

@@ -3750,7 +3750,7 @@ pass sha256:c89f4f5ba88e86c3af1d45b68b690545
 -- run/go/gtk4 --
 pass sha256:ed5542938ddce6b47d3d93aeead755e9
 -- run/kotlin/android --
-pass sha256:b0e48ea3d447b39daae7655a97f39916
+pass sha256:1033a26ecfea79910be70c3a1b53ab72
 -- run/none/html --
 pass sha256:d781e0736b59b2351005963c1237ebcb
 -- testrun/html/none/component_toggle.sngl/main/1 --

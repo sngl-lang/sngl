@@ -126,7 +126,7 @@ func testATimerBesideAConditionalTabTicks(t test.Test, c panes) {
     t.assert(c.n > was)
 }
 -- testrun/android/kotlin/app.sngl/panes/1 --
-sha256:ba88315ada555bb781b1b63307478fe7
+sha256:d2e5230272a66fd7a0b4ddb94a3ffe84
 {
   "results": [
     {

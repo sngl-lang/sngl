@@ -1020,7 +1020,7 @@ pass sha256:5dd057ed3bf8397c98575ea3256d0695
 -- run/go/fyne --
 pass sha256:475bac35a9ae3f0c06e89f433a4d43b3
 -- run/kotlin/android --
-pass sha256:605b69e09a276da46169c3e3f56880a6
+pass sha256:dc8c055625a5610cedabd737ee7a7ac2
 -- run/none/html --
 pass sha256:013d58d4e48f0d521ac692a77d188f6c
 -- testrun/html/none/component_menu.sngl/main/1 --

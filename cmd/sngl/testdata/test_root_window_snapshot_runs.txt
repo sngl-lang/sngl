@@ -93,7 +93,7 @@ func testAWindowWithNoMenu(t test.Test, c plain) {
     t.snapshot("plain")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:db9146839968dabc1449c01eaf90bc47
+sha256:3791065731fa63d6de8b1e811ce50075
 {
   "results": [
     {
@@ -109,7 +109,7 @@ sha256:db9146839968dabc1449c01eaf90bc47
   }
 }
 -- testrun/android/kotlin/app.sngl/plain/1 --
-sha256:13bf5b0c6b39216adf853acad198ff27
+sha256:9fb2dc3aeb47a54c0f837dad463ec262
 {
   "results": [
     {

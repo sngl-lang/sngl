@@ -621,7 +621,7 @@ ui.app {
     page
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:c5bb0e8ed85b8f4b185fb5801a0ae976
+sha256:5803073b3d7a172656e3985bb04d5210
 {
   "results": [
     {
@@ -631,7 +631,7 @@ sha256:c5bb0e8ed85b8f4b185fb5801a0ae976
   ]
 }
 -- testrun/android/kotlin/moved.sngl/main/1 --
-sha256:bea8ba1668e076c555b2a47f6d56c970
+sha256:1935114ebcad279070e77bff8521f333
 {
   "results": [
     {
@@ -645,7 +645,7 @@ sha256:bea8ba1668e076c555b2a47f6d56c970
   ]
 }
 -- testrun/android/kotlin/nested.sngl/main/1 --
-sha256:d4e74437f88f82ad58aa378016d8d0a9
+sha256:3f9ef4f1070a99f91cd85c59c18ce708
 {
   "results": [
     {

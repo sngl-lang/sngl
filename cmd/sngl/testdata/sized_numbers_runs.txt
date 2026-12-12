@@ -22,7 +22,7 @@ stdout '^ok +25 tests, 0 failures$'
 sngl test --platform=bubbletea option
 stdout '^ok +3 tests, 0 failures$'
 -- testrun/android/kotlin/test_sized_compound_assign.sngl/compound/1 --
-sha256:7ebb1909661c835d65c389cd5bd6ffa9
+sha256:fe5e97f5cb76f458186a9bf43072e973
 {
   "results": [
     {
@@ -44,7 +44,7 @@ sha256:7ebb1909661c835d65c389cd5bd6ffa9
   ]
 }
 -- testrun/android/kotlin/test_sized_conversions.sngl/conv/1 --
-sha256:4aacb61a668ec8f2021eb055d3634ac4
+sha256:4432ce3768443099c4fcc3942cb6a997
 {
   "results": [
     {
@@ -70,7 +70,7 @@ sha256:4aacb61a668ec8f2021eb055d3634ac4
   ]
 }
 -- testrun/android/kotlin/test_sized_float.sngl/floats/1 --
-sha256:b0199c7ed714dc1f79969e692a5c3d6b
+sha256:ce4048f41cb504ab181df6d6c5d10bc1
 {
   "results": [
     {
@@ -88,7 +88,7 @@ sha256:b0199c7ed714dc1f79969e692a5c3d6b
   ]
 }
 -- testrun/android/kotlin/test_sized_int_basics.sngl/sizedints/1 --
-sha256:66bc4794c8c8ef937721c21989277606
+sha256:88c8e4b69dcff83b724570ca9e61378c
 {
   "results": [
     {
@@ -102,7 +102,7 @@ sha256:66bc4794c8c8ef937721c21989277606
   ]
 }
 -- testrun/android/kotlin/test_sized_int_wraparound.sngl/wrap/1 --
-sha256:b9f0f0649f6aa305775007a6fc7d44d4
+sha256:c0135488516cb6ee662e9ed08d440835
 {
   "results": [
     {
@@ -124,7 +124,7 @@ sha256:b9f0f0649f6aa305775007a6fc7d44d4
   ]
 }
 -- testrun/android/kotlin/test_sized_option_literal.sngl/_/1 --
-sha256:631fa67fb4f61f055df9c60ec0b5135f
+sha256:bd065b3b4d9ad24c85fd739d7da3751f
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:631fa67fb4f61f055df9c60ec0b5135f
   ]
 }
 -- testrun/android/kotlin/test_sized_uint.sngl/uints/1 --
-sha256:5d6a9b15b745d4b14cf3dbd6e81b8d0e
+sha256:f9215561bcdb69988d1536ece034b79b
 {
   "results": [
     {

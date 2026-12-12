@@ -51,7 +51,7 @@ func testALiteralInATestLiftsItsBranches(t test.Test, c compass) {
     t.assert(c.headings.map(func(h string) => short(h)).format("") == "NS?")
 }
 -- testrun/android/kotlin/app.sngl/compass/1 --
-sha256:b658d8ca37ab9d5bfaa7e14da2148299
+sha256:783985bf0a5db9fba1907fa3bf5cd8c5
 {
   "results": [
     {

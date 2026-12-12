@@ -1472,7 +1472,7 @@ pass sha256:0e3bc9c12717a0ce934c337c01245a9b
 -- run/go/fyne --
 pass sha256:61d16a263b8e4ca92106620f826e6633
 -- run/kotlin/android --
-pass sha256:53478cf531e4eacb2131ed1ed49dacb9
+pass sha256:1c8369023868c9546b484ff6ea2e4591
 -- run/none/html --
 pass sha256:2e6e7099bb667ed52d55090c46931d41
 -- testrun/html/none/component_radio.sngl/main/1 --

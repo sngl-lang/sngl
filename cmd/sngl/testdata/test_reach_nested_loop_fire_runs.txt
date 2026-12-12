@@ -58,7 +58,7 @@ func testTapOpensItsCell(t test.Test, c host) {
     t.assert(c.opened == "b")
 }
 -- testrun/android/kotlin/app.sngl/host/1 --
-sha256:40001872bc805c7372b628f65981d430
+sha256:b1c216620fca647bee764dc0d4f5ff01
 {
   "results": [
     {

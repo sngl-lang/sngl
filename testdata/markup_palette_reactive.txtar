@@ -4108,6 +4108,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
+import android.app.Application
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -4130,7 +4131,7 @@ import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.SystemBarStyle
+import test.sngl.app.ui.theme.appBarStyle
 
 data class Palette(
     var plain: Color = Color(a = 0.toUByte()),
@@ -4181,11 +4182,11 @@ enum class SnglToken(private val sngl: String) {
 class MainScreenState {
     var pal by mutableStateOf(Palette(keyword = Color(r = 207.toUByte(), g = 34.toUByte(), b = 46.toUByte()), type = Color(r = 149.toUByte(), g = 56.toUByte()), function = Color(r = 130.toUByte(), g = 80.toUByte(), b = 223.toUByte()), constant = Color(r = 5.toUByte(), g = 80.toUByte(), b = 174.toUByte()), string = Color(r = 10.toUByte(), g = 48.toUByte(), b = 105.toUByte()), number = Color(r = 5.toUByte(), g = 80.toUByte(), b = 174.toUByte()), comment = Color(r = 110.toUByte(), g = 119.toUByte(), b = 129.toUByte())))
     var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst0: ComponentActivity? = null
-    val self__inst0: ComponentActivity get() = __live_self__inst0 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
     fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst0)
-        SnglProcess.start(self__inst0)
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
     }
 }
 
@@ -4209,7 +4210,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst0 = this
+        state.__live_self__inst1 = this
         state.created__inst0(p0)
         setContent {
             AppTheme() {
@@ -4221,7 +4222,15 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst0 === this) state.__live_self__inst0 = null
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+    }
+}
+
+class SnglApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        SnglProcess.context = applicationContext
+        SnglProcess.start(this)
     }
 }
 
@@ -4266,7 +4275,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
-    a.enableEdgeToEdge(statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT), navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT))
+    a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 
 fun tokenColor(p: Palette, kind: SnglToken): Color {
@@ -4534,6 +4543,6 @@ pass sha256:6e6bfbcc747633f51634294a357288f9
 -- run/go/gtk4 --
 pass sha256:0b73b6185eb0a9763fdc683b02944152
 -- run/kotlin/android --
-pass sha256:f33c96487830d02942344f665ff47a39
+pass sha256:c661686547a73478c5c5a6622e06910f
 -- run/none/html --
 pass sha256:148fabe48124f0ffaa05cdf2dde32630

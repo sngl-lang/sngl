@@ -56,7 +56,7 @@ ui.app {
     box()
 }
 -- testrun/android/kotlin/app.sngl/box/1 --
-sha256:1f456b54c027c18a799440d3fc0d4e9b
+sha256:5f93aa50089baefb62b6b9fc8c851b78
 {
   "results": [
     {

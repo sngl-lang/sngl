@@ -51,7 +51,7 @@ ui.app {
     ui.text(value="{shareOr(held)}")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:85a1a29e598a6a2c47009301b69871b4
+sha256:8daca2294fdd9af17548edfde6241deb
 {
   "results": [
     {

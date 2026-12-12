@@ -77,7 +77,7 @@ func testAnEntryBesideAGroupStillRuns(t test.Test, c app) {
     t.assert(c.saved == 1)
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:e6d435de2147fd7fb10ac589a6d6e2ac
+sha256:5aeef146b52b1598a7217a14df54a1fb
 {
   "results": [
     {

@@ -139,7 +139,7 @@ ui.app {
     ui.text(value="hi")
 }
 -- testrun/android/kotlin/tested.sngl/app/1 --
-sha256:76b8429e5919c39428ce8db1ed421b17
+sha256:f06e5d41ab4e7a557b6eeaea5f86f187
 {
   "results": [
     {
@@ -153,12 +153,12 @@ sha256:76b8429e5919c39428ce8db1ed421b17
   ]
 }
 -- testrun/build/android/kotlin/generic/app.sngl/1 --
-sha256:f9f7d7eab3e226a9b0ee00030ec96b9a
+sha256:2be3b56a55ec1144c8b0e07747293016
 {
   "stdout": "app"
 }
 -- testrun/build/android/kotlin/phone/bare/app.sngl/1 --
-sha256:f9f7d7eab3e226a9b0ee00030ec96b9a
+sha256:2be3b56a55ec1144c8b0e07747293016
 {
   "stdout": "phone"
 }

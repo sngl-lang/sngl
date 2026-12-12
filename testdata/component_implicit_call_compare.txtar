@@ -3635,7 +3635,7 @@ pass sha256:b867ec0966641308da9e889a4171e1f2
 -- run/go/gtk4 --
 pass sha256:b29532f92c1012f4197183e61262f8bd
 -- run/kotlin/android --
-pass sha256:742b9a0390ec6e2bf03408a9f04cb26d
+pass sha256:4ba955a84bdfd60483fc92a51b7ebeeb
 -- run/none/html --
 pass sha256:f2bf51740c4c93d92cbc51cd710a77b9
 -- testrun/html/none/component_implicit_call_compare.sngl/main/1 --

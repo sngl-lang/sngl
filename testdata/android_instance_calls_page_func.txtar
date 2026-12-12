@@ -1178,6 +1178,6 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:5ae92098c14c7a1de582920837168c5a
 -- run/kotlin/android --
-pass sha256:78f8e13828a604ffb1c6a9a5a97fe96b
+pass sha256:1e120ac0fd9975a28e3e65823c16dd64
 -- run/none/html --
 pass sha256:cf913f0fc13cdf60e2fd4a8842302404

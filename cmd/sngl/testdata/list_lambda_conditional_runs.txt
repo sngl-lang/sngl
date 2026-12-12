@@ -71,7 +71,7 @@ func testBranchesRunWhereTaken(t test.Test, c main) {
     t.assert(row(c.at).length() == 2)
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:4d7d91b8ecb09a41b83e54e70428cc5c
+sha256:afcc76ac42adfaf312a877badc90a3bb
 {
   "results": [
     {
