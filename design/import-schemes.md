@@ -123,7 +123,11 @@ flag made the view recompose, and a push to a list in a record's field did
 not compile (`List` has no `add`). A list on the path -- an element of a
 record's list, of a list of lists -- is rebuilt too, and every level above it
 (`innerList`): `for var &item = box.items` bound to a checkbox wrote
-`state.box.items[i].done = on`, which kotlinc refused. The root of the path is
+`state.box.items[i].done = on`, which kotlinc refused. A component's list
+member stops the path: `c.rows` in a test is the component's state, a
+`SnapshotStateList` whose element is set in place, `c.rows[1] = c.rows[1].copy(n = 5)`, and the component above it is no data class to
+rebuild; taken for a record's list, the path went on to `c = c.copy(…)`,
+which kotlinc refused (`testrunner_writes_test.go`). The root of the path is
 a state var, an element of a state or local list, a local, or a two-way prop
 a caller binds: a component built at run time takes that prop as a parameter
 and reports the rebuilt record through its binding,
