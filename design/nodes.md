@@ -653,6 +653,10 @@ declaration itself. Two things about the name that are easy to get wrong:
   package. The class is in MainScreen.kt because that is where a parameter's
   Kotlin type and its import are known; the scaffold only learns its name
   (`testdata/android_kt_override.txtar`, `error_kt_override.sngl`).
+  A build for a target that emits no Kotlin drops the override: the splice
+  leaves the func out, since it is only a method of a Kotlin host class and
+  its parameter types often have no spelling there
+  (`TestKtOverrideDroppedOffKotlin`).
 - **An override says when super runs, and may return.**
   `#[kt.override("m", super=before|after|never)]` sets
   `Func.KtOverrideSuper` (empty for `before`, so a default override's IR and

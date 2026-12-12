@@ -1591,6 +1591,12 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	}
 	funcStart := len(*hoist.funcs)
 	for _, f := range comp.Funcs {
+		// A #[kt.override] func is a method of a Kotlin host class: a build
+		// for a target that emits no Kotlin has nothing to call it, and its
+		// parameter types often have no spelling there.
+		if f.KtOverride != "" && st.language != "" && st.language != "kotlin" {
+			continue
+		}
 		clone := spliceCopy(f, typeArgs)
 		clone.Name = st.names.next(f.Name, "inst")
 		if f.Trigger != "" {
