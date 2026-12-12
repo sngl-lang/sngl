@@ -787,7 +787,13 @@ A call of a `#[c.native]` function on a build whose handlers reach no C --
 by passCMarshal. A `go:` or `js:` function a build cannot call at run time,
 called or handed on as a value once folding is done, by the optimizer
 (`declineUnrunnableNative`); html runs JavaScript handlers whatever the
-language and bridges `go:` to wasm. A function or a component of another
+language and bridges `go:` to wasm. A call only a component the build renders
+nowhere makes is none of the build's -- the lowering drops the component: one
+whose only node was under a branch the host folded away, or a class component
+of another language (`unrenderedNodes`), so an android application calling a
+`#[kt.native]` in its onCreate leaves a Go artifact of the same file building
+(`cmd/sngl/testdata/kotlin_native_unrendered_on_go.txt`). It is asked only once
+a decline is found, so a program with none walks nothing more. A function or a component of another
 platform's package -- `gtk4.quit()` or `html.div` on win32 -- by
 passForeignPrimitive, as it does another platform's primitive. A bodiless
 intrinsic the language a call is written in has no implementation of --

@@ -1,0 +1,98 @@
+# A Kotlin native called only where a Go build renders nothing is no call that
+# build makes: a component under a branch the target's host folds away, and an
+# application component, a class of the Kotlin target, which a Go build drops
+# as it drops a service. The tui builds without them; the phone keeps both.
+
+sngl generate --target tui --out=tui app.sngl
+! grep 'logi' tui/model.go
+! grep -i 'helloApp' tui/model.go
+sngl build --target tui -o bin app.sngl
+[toolchain] exists bin/tui
+
+sngl generate --target phone --out=phone app.sngl
+grep 'class HelloApp : Application\(\)' phone/MainScreen.kt
+grep -count=2 'android.util.Log.i\(' phone/MainScreen.kt
+
+# One the tui renders is a call it would make: still declined.
+
+! sngl generate --target tui --out=shown shown.sngl
+stderr 'shown.sngl:\d+:\d+: logi is kotlin''s, and a "go" build cannot call it at run time'
+
+-- app.sngl --
+import android "sngl:platform/android"
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.util.Log.i")]
+func logi(tag string, msg string) int
+
+#[android.component(application)]
+component helloApp ui.node {
+    #[kt.self("HelloApp")]
+    var self android.Application
+
+    #[kt.override("onCreate")]
+    func created() {
+        logi("hello", "app")
+    }
+}
+
+component logger ui.node {
+    var n = 0
+
+    ui.button(text="log", @click { n = logi("hello", "click") })
+}
+
+component app ui.surface {
+    ui.window(title="x") {
+        helloApp()
+        if host == android.platform {
+            logger()
+        }
+        ui.text(value="hi")
+    }
+}
+
+android.app #phone(package="us.x.appgo", gradle=false) {
+    app
+}
+
+go.main #tui {
+    bubbletea.program {
+        app
+    }
+}
+-- shown.sngl --
+import android "sngl:platform/android"
+import bubbletea "sngl:platform/bubbletea"
+import go "sngl:language/go"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.util.Log.i")]
+func logi(tag string, msg string) int
+
+component logger ui.node {
+    var n = 0
+
+    ui.button(text="log", @click { n = logi("hello", "click") })
+}
+
+component app ui.surface {
+    ui.window(title="x") {
+        logger()
+    }
+}
+
+go.main #tui {
+    bubbletea.program {
+        app
+    }
+}
+-- testrun/build/bubbletea/go/tui/app.sngl/1 --
+sha256:f5aa60db9dd3cafbef6cb5749374d8f5
+{
+  "stdout": "tui"
+}
