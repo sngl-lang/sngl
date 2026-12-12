@@ -230,6 +230,8 @@ const component app(
 component ui.app[platform](name, icon, description, version, id, color, title, canGoBack, @error, @back, @key, content) {
     var visible = true
     app(name=name, icon=icon, description=description, version=version, package=id, color=color) {
+        #[family.crosses]
+        application()
         activity {
             ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
                 content
@@ -272,6 +274,20 @@ component activity(surfaces ...component ui.surface) ui.surface {
             surfaces
         }
     }
+}
+
+// The app's Application, `SnglApplication`, which the manifest names where
+// the program renders no application of its own: its `onCreate` gives the
+// process its context and starts it before any activity, service or worker in
+// it runs. Every app has one. `ui.app` holds it beside its activity, and an
+// `android.app` a program writes holds it without writing it. A program's own
+// application (`#[android.component(application)]`) is the app's instead, and
+// this one is then not built. Sources only (`--opt main=false`), the class is
+// `open class SnglApplication`, for the host to name or extend.
+#[android.component(application)]
+component application ui.node {
+    #[kt.self("SnglApplication")]
+    var self Application
 }
 
 // The app's process class, which an `application` component extends.

@@ -726,9 +726,18 @@ declaration itself. Two things about the name that are easy to get wrong:
   process or reads state (one Android runs before `onCreate`, `attachBaseContext`,
   has no application context to start it with); it has no `onDestroy`. The manifest names it through
   the `application` row's `class` column (`mavenpkg.AttrSpec.Build`, which no
-  package declares, reads or writes: `applicationElement`), and a build
-  holding one writes no `SnglApplication`. A foreign target drops its render
-  as a service's (`cmd/sngl/testdata/android_application.txt`).
+  package declares, reads or writes: `applicationElement`). A foreign target
+  drops its render as a service's (`cmd/sngl/testdata/android_application.txt`).
+  The default is one too: `sngl:platform/android`'s `application`
+  (`#[kt.self("SnglApplication")]`, no funcs), which every app holds
+  (`design/windows.md`), so Go writes no Application of its own; where a
+  program reaches its own, the library's yields (`appApplication`), and two
+  of the program's are declined. It is stateless like any application, its
+  `onCreate` the same order with no funcs between. Sources only
+  (`--opt main=false`) an application is `open class <Name>`, never
+  `abstract class Sngl<Name>` as an activity or a service is: a host's
+  manifest names it or the host extends it, and nothing sets its content
+  (`TestSourcesOnlyClassIsExtended`).
   The row's `cleartext` column writes `android:usesCleartextTraffic` only
   where it is true; an explicit `false` writes nothing, as unset does
   (`cmd/sngl/testdata/android_activity_manifest.txt`).

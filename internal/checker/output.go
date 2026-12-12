@@ -259,6 +259,7 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 			continue
 		}
 		c.holdInActivity(host)
+		c.holdApplication(host)
 		nodes := []*ir.NodeInst{node}
 		if host != node {
 			plat = ir.ArtifactTarget(host.Component.In(c.pkg))
@@ -335,6 +336,30 @@ func (c *checker) holdInActivity(host *ir.NodeInst) {
 	}
 	act := hc.Pkg.Components[i]
 	host.Children = []ir.Stmt{&ir.NodeInst{Name: act.Name, Component: ir.RefTo(act), Children: host.Children, Site: host.AST}}
+}
+
+// holdApplication puts the application its platform's package declares --
+// the component marked `#[android.component(application)]`, found by the
+// mark -- first among what host holds, crossing the host's family as
+// `ui.app`'s override writes it. Every android app has an application, and
+// a program writing `android.app #id { … }` gets the library's without
+// writing it, as `ui.app` does. It is added whatever the program renders: a
+// program's own application is the app's, and the build drops the library's
+// beside it (hostClasses), which serves both roots. A host whose package
+// declares none -- every target but android -- is left as it is.
+func (c *checker) holdApplication(host *ir.NodeInst) {
+	hc := host.Component.In(c.pkg)
+	if hc == nil || hc.Pkg == nil {
+		return
+	}
+	i := slices.IndexFunc(hc.Pkg.Components, func(comp *ir.Component) bool {
+		return comp.HostClass != nil && comp.HostClass.Kind == "application"
+	})
+	if i < 0 {
+		return
+	}
+	app := hc.Pkg.Components[i]
+	host.Children = append([]ir.Stmt{&ir.NodeInst{Name: app.Name, Component: ir.RefTo(app), Crosses: true, Site: host.AST}}, host.Children...)
 }
 
 // holdsActivity reports whether an activity component is rendered anywhere

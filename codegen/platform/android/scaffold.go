@@ -18,13 +18,11 @@ type scaffoldData struct {
 	Accent          string // the theme's primary as the program set it; "" for the device's colors
 	Gradle          bool   // true for Gradle scaffold
 	HasGoLib        bool   // true when Go module (golib.aar) is included
-	// Application is the class of the program's own Application component,
-	// which the manifest names (".<Application>") where the build is no test
-	// and no batch snapshot; "" where the build reaches none.
+	// Application is the class of the app's Application component -- the
+	// program's own, or the library's SnglApplication -- which the manifest
+	// names (".<Application>") where the build is no test and no batch
+	// snapshot; "" where the build reaches none.
 	Application string
-	// WriteApplication says scaffoldSources writes SnglApplication.kt, the
-	// Application a build with none of its own is given.
-	WriteApplication bool
 	// Cleartext says the application is written with
 	// android:usesCleartextTraffic="true".
 	Cleartext bool
@@ -133,20 +131,17 @@ func scaffoldFiles(cfg Config, facts reached, testAgentInclude string, testMode 
 	data.HasTestAgent = testAgentInclude != ""
 	data.TestAgentInclude = testAgentInclude
 	data.TestMode = testMode
-	named(&data, cfg)
 	pkgPath := pkgToPath(cfg.Package)
 
 	files := scaffoldSources(data)
 
 	// Remap output paths for the Gradle project layout:
-	// - SnglApplication.kt / Theme.kt → app/src/main/java/{pkg}/...
+	// - Theme.kt → app/src/main/java/{pkg}/ui/theme/...
 	// - AndroidManifest.xml → app/src/main/...
 	// - res/ → app/src/main/res/...
 	// - gradle/* → root (strip gradle/ prefix for build files)
 	for _, f := range files {
 		switch {
-		case f.Name == "SnglApplication.kt":
-			f.Name = "app/src/main/java/" + pkgPath + "/" + f.Name
 		case f.Name == "Theme.kt":
 			f.Name = "app/src/main/java/" + pkgPath + "/ui/theme/Theme.kt"
 		case f.Name == "AndroidManifest.xml":
@@ -171,21 +166,12 @@ func scaffoldFiles(cfg Config, facts reached, testAgentInclude string, testMode 
 	return files
 }
 
-// named gives a build with no Application of its own SnglApplication, which
-// the manifest names and scaffoldSources writes.
-func named(d *scaffoldData, cfg Config) {
-	if cfg.application == "" {
-		d.Application, d.WriteApplication = "SnglApplication", true
-	}
-}
-
 // directBuildFiles returns the minimal files for a gradle-free build.
 // The same files as scaffoldFiles, with Gradle=false so the Gradle files are left out.
 func directBuildFiles(cfg Config, facts reached) []*codegen.OutputFile {
 	data := newScaffoldData(cfg)
 	data.Gradle = false
 	data.Elements = facts.Elements
-	named(&data, cfg)
 	return scaffoldSources(data)
 }
 

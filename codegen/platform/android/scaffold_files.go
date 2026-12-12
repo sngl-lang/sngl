@@ -32,11 +32,8 @@ func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 	}
 	// The app's activity is a component, which MainScreen.kt declares.
 	files := []*codegen.OutputFile{file("AndroidManifest.xml", writeManifestXML), file("Theme.kt", writeThemeKt)}
-	// A batch snapshot's activities each show a doc of their own package,
-	// whose process each activity starts; one program's app has one.
-	if d.WriteApplication {
-		files = append(files, file("SnglApplication.kt", func(w io.Writer, d scaffoldData) { writeApplicationKt(w, d.Package) }))
-	}
+	// The app's Application is a component too, the library's or the
+	// program's; a batch snapshot's activities each start their own process.
 	if d.Gradle {
 		files = append(files,
 			file("gradle/app.build.gradle.kts", writeAppBuildGradle),

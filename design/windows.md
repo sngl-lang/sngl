@@ -617,7 +617,8 @@ activity calls too), and its body is `host(self) { theme { surfaces } }`, `theme
 `#[kt.native]` component over the generated `AppTheme` (its module
 `.ui.theme.AppTheme`, a leading dot being the app's package,
 `KtIRContext.Package`). `ui.app`'s override is
-`app(…) { activity { ui.window(…) { content } } }`. A program writing
+`app(…) { application() activity { ui.window(…) { content } } }`, the
+application below. A program writing
 `android.app #id(…) { … }` gets the same activity around what it holds unless
 an activity of the
 program's own is rendered anywhere in it (`android_host_activity.txtar`), which then
@@ -686,9 +687,27 @@ moved: it names the class, with the artifact's options on it.
 `startProcess` is not what starts the process: the
 generated class reaches the process's state (`SnglProcess.started(this)`),
 which starts it, before any func of its runs, because an override func is a
-member of that state, and `SnglApplication` has started it before that in an
-app. `startProcess` is the idempotent start, there so the activity says what
-it relies on.
+member of that state, and the app's Application has started it before that
+in an app. `startProcess` is the idempotent start, there so the activity says
+what it relies on.
+
+**The app's Application is a component of `sngl:platform/android` too.**
+`application` is marked `#[android.component(application)]` and binds
+`#[kt.self("SnglApplication")] var self Application`; it has no funcs, so its
+class is what Go's `SnglApplication.kt` was: `onCreate` gives the process its
+context and starts it. Every app holds it: `ui.app`'s override writes
+`#[family.crosses] application()` first in `app`'s slot, and the checker puts
+the same node, `Crosses` set, first among what a bare `android.app` holds
+(`holdApplication`, beside `holdInActivity`, found by its mark in the host's
+package, so a host of any other platform is untouched). Neither root can know
+whether the program renders an application of its own -- the override's body
+is fixed before `collectApps` runs -- so the library's is always there and
+yields in the build: of a library's application and a program's, android
+drops the library's and declares nothing of it (`appApplication`), so one
+rendered in `ui.app` is the app's (`testdata/android_application_in_ui_app.txtar`)
+as one in `android.app` is. The manifest names whichever is left, and Go
+writes no Application, there or sources only
+(`cmd/sngl/testdata/android_application.txt`).
 
 What the activity is as a class is `design/nodes.md`'s: how `#[kt.self]` and
 `#[android.component]` make a component a host class, the `android.host`

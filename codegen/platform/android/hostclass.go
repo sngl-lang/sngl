@@ -27,6 +27,10 @@ type hostClass struct {
 	// Abstract says the host extends the class, in a sources-only build:
 	// it is `abstract class Sngl<Name>`, and the host sets its content.
 	Abstract bool
+	// Open says an application is `open class <Name>` in a sources-only
+	// build: the host's manifest names it or the host extends it, so it is
+	// concrete, never Sngl<Name>.
+	Open bool
 	// Body is the Kotlin for the class's content, "" for none: an
 	// activity's body around its composable (activityBodyKt), which onCreate
 	// sets once everything else has run.
@@ -163,7 +167,11 @@ func writeApplicationClassKt(b *strings.Builder, kc *kotlin.KtIRContext, hc host
 			return ir.Decline("android", "#[kt.override(\"onCreate\")] on %s takes (%s); an application's onCreate takes nothing", hc.Decl.Component, o.params)
 		}
 	}
-	fmt.Fprintf(b, "class %s : %s() {\n", hc.className(), kc.Name(kotlin.IRTypeToKt(kc.Ctx.Pkg, hc.Decl.Base)))
+	open := ""
+	if hc.Open {
+		open = "open "
+	}
+	fmt.Fprintf(b, "%sclass %s : %s() {\n", open, hc.className(), kc.Name(kotlin.IRTypeToKt(kc.Ctx.Pkg, hc.Decl.Base)))
 	for i, o := range methods {
 		if i > 0 {
 			b.WriteString("\n")
@@ -324,7 +332,8 @@ func hostClasses(selves []*ir.Var, application, secondApplication *ir.Var, overr
 	}
 	var out []hostClass
 	for _, v := range hosts {
-		hc := hostClass{Decl: v.SelfOf, Self: v, OnState: onState, Abstract: !cfg.Main && v.SelfOf.Kind != "application"}
+		isApp := v.SelfOf.Kind == "application"
+		hc := hostClass{Decl: v.SelfOf, Self: v, OnState: onState, Abstract: !cfg.Main && !isApp, Open: !cfg.Main && isApp}
 		for _, fn := range overrides {
 			if s := serviceOf[fn]; s == v.SelfOf || s == nil && v.SelfOf.Kind == "activity" && joins(fn, v.SelfOf) {
 				hc.Overrides = append(hc.Overrides, fn)
@@ -346,6 +355,26 @@ func hostClasses(selves []*ir.Var, application, secondApplication *ir.Var, overr
 		out = append(out, hc)
 	}
 	return out, nil
+}
+
+// appApplication is the app's application among the self vars of the
+// applications a build reaches, and a second where it reaches two the app
+// cannot have, which hostClasses declines. Every app reaches the library's
+// (`ui.app` and a bare `android.app` both hold it), which yields to a
+// program's own: it is dropped, and the build declares nothing of it, so a
+// program's application is the app's whether its root is `ui.app` or
+// `android.app`. Two of the program's are two.
+func appApplication(applications []*ir.Var) (application, second *ir.Var) {
+	if slices.ContainsFunc(applications, func(v *ir.Var) bool { return !v.SelfOf.Library }) {
+		applications = slices.DeleteFunc(slices.Clone(applications), func(v *ir.Var) bool { return v.SelfOf.Library })
+	}
+	switch len(applications) {
+	case 0:
+		return nil, nil
+	case 1:
+		return applications[0], nil
+	}
+	return applications[0], applications[1]
 }
 
 // applicationOf is the application among classes, nil where the build holds

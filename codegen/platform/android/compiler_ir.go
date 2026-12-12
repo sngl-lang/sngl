@@ -545,23 +545,22 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAndroidAnalysis {
 		CommonAnalysis: ctx.Analysis,
 	}
 
+	var applications []*ir.Var
 	for _, ov := range ctx.ModelState() {
 		if ov.IsConst() {
 			continue
 		}
 		if v := ov.Var(); v != nil && v.SelfOf != nil {
-			switch {
-			case v.SelfOf.Kind != "application":
+			if v.SelfOf.Kind == "application" {
+				applications = append(applications, v)
+			} else {
 				info.selves = append(info.selves, v)
-			case info.application == nil:
-				info.application = v
-			default:
-				info.secondApplication = v
 			}
 			continue
 		}
 		info.binds = append(info.binds, bindFor(ctx.Pkg, ov.Name(), ov.Type(), ov.Init()))
 	}
+	info.application, info.secondApplication = appApplication(applications)
 	info.shared = sharedPageState(ctx)
 
 	// A surviving component's own funcs are declared inside its composable,

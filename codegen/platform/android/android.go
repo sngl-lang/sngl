@@ -3,7 +3,6 @@ package android
 import (
 	_ "embed"
 	"fmt"
-	"io"
 	"maps"
 	"strings"
 
@@ -227,13 +226,6 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		}
 		if err := emitBesideScreen(req, sink, "MainScreen.kt", cfg, "", ktBeside); err != nil {
 			return err
-		}
-		// The host's manifest names it, or the host's own Application starts
-		// SnglProcess: the manifest is the host's in a sources-only build.
-		if cfg.application == "" {
-			if err := writeOutputFile(sink, codegen.WriterFile("SnglApplication.kt", func(w io.Writer) { writeApplicationKt(w, cfg.Package) })); err != nil {
-				return err
-			}
 		}
 	} else if cfg.UseGradle() {
 		pkgPath := pkgToPath(cfg.Package)

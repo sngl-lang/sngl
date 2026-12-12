@@ -125,10 +125,14 @@ ui.app {
 		t.Fatalf("want one target, got %d", len(results))
 	}
 	screen := string(results[0].Files["MainScreen.kt"])
-	for _, want := range []string{"abstract class SnglMainActivity : ComponentActivity() {", "override fun onResume() {", "state.created__inst"} {
+	for _, want := range []string{"abstract class SnglMainActivity : ComponentActivity() {", "override fun onResume() {", "state.created__inst", "open class SnglApplication : Application() {"} {
 		if !strings.Contains(screen, want) {
 			t.Fatalf("no %q in a sources-only MainScreen.kt:\n%s", want, screen)
 		}
+	}
+	// The application is the host's to name or extend, so it is concrete.
+	if strings.Contains(screen, "abstract class SnglSnglApplication") {
+		t.Fatalf("a sources-only application is abstract:\n%s", screen)
 	}
 	if strings.Contains(screen, "setContent") {
 		t.Fatalf("a sources-only activity sets its content, which is its host's:\n%s", screen)
@@ -139,7 +143,8 @@ ui.app {
 	dir := t.TempDir()
 	noGradle := false
 	sink := codegen.NewDirSink(dir)
-	for _, f := range directBuildFiles(Config{Package: "test.sngl.app", Gradle: &noGradle}.withDefaults(), reached{}) {
+	// The host's manifest names the sources' application.
+	for _, f := range directBuildFiles(Config{Package: "test.sngl.app", Gradle: &noGradle, application: "SnglApplication"}.withDefaults(), reached{}) {
 		if err := writeOutputFile(sink, f); err != nil {
 			t.Fatal(err)
 		}
