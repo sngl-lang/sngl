@@ -38,6 +38,19 @@ component c ui.node {
         return up(4) // ERROR(check) "up is #[kt.override(\"onKeyUp\")]; the platform calls it, so move the shared code into a plain func both call"
     }
 
+    func held() {
+        var f = up // ERROR(check) "up is #[kt.override(\"onKeyUp\")]; the platform calls it, so move the shared code into a plain func both call"
+        f(4)
+    }
+
+    func viaThis() bool {
+        return this.up(4) // ERROR(check) "up is #[kt.override(\"onKeyUp\")]; the platform calls it, so move the shared code into a plain func both call"
+    }
+
+    func asStatement() {
+        stopped() // ERROR(check) "stopped is #[kt.override(\"onStop\")]; the platform calls it, so move the shared code into a plain func both call"
+    }
+
     ui.text(value="x")
 }
 

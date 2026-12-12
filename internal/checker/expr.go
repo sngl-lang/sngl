@@ -558,6 +558,7 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 					}
 				}
 				funcType := &ir.Type{Kind: ir.TypeFunc, Sig: sig}
+				c.refuseKtOverrideCall(fn, x.Pos)
 				return &ir.Ident{AST: x, Type: funcType, Name: x.Name, Sym: ir.SymRef(fn)}
 			}
 		}
@@ -578,6 +579,9 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 		c.rejectUnexported(x.Pos, sym)
 	}
 	c.reportUnusable(x.Pos, x.Name, sym)
+	if fn, ok := sym.(*ir.Func); ok {
+		c.refuseKtOverrideCall(fn, x.Pos)
+	}
 	// An alias of a type names the declaration it aliases: `Alias.member`
 	// is the enum's member. A constraint's is no value.
 	if a, ok := sym.(*ir.Alias); ok {
@@ -1518,7 +1522,6 @@ func (c *checker) inferCall(x *ast.CallExpr) (out ir.Expr) {
 		}
 	}
 
-	c.refuseKtOverrideCall(resolvedFunc, x.Pos)
 	retType := callRetType(sig)
 	call := &ir.Call{AST: x, Type: retType, Func: ir.RefTo(resolvedFunc), Args: args}
 	if resolvedFunc == nil {
@@ -1787,6 +1790,7 @@ func (c *checker) inferQualifiedCall(sel *ast.SelectExpr, call *ast.CallExpr, ns
 				callee := &ir.Ident{Type: t, Name: v.Name, Sym: ir.SymRef(v), Qualifier: ns, SelAST: sel}
 				return &ir.Call{AST: call, Type: retType, Callee: callee, Args: args}
 			}
+			c.refuseKtOverrideCall(resolvedFunc, call.Pos)
 			return &ir.Call{AST: call, Type: retType, Func: ir.RefTo(resolvedFunc), Qualifier: ns, Args: args}
 		}
 	}
