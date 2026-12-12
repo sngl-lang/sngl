@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"duckfam.us/sngl/codegen"
 )
 
 // themeKt is the Theme.kt writeThemeKt writes for d.
@@ -80,5 +82,32 @@ func testStartsAtZero(t test.Test, c counter) {
 		if strings.Contains(out, "SystemBarStyle.light(") {
 			t.Errorf("%s: SystemBarStyle.light( in\n%s", name, out)
 		}
+	}
+}
+
+// A test's build is light whatever the program or the phone says, as the
+// batch snapshot's is: a device test goes through the library's activity,
+// whose theme would otherwise follow the phone, and a recorded picture
+// would differ with the phone's setting.
+func TestTestBuildsAreLight(t *testing.T) {
+	for _, theme := range []string{"", "system", "dark"} {
+		opts := map[string]any{"test": true}
+		if theme != "" {
+			opts["theme"] = theme
+		}
+		cfg, err := (&Generator{}).configFromRequest(&codegen.Request{Options: codegen.OptionsFromMap(opts)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cfg.theme != "light" {
+			t.Errorf("theme %q: a test's config has theme %q, want light", theme, cfg.theme)
+		}
+	}
+	cfg, err := (&Generator{}).configFromRequest(&codegen.Request{Options: codegen.OptionsFromMap(map[string]any{"theme": "dark"})})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.theme != "dark" {
+		t.Errorf("an app's config has theme %q, want dark", cfg.theme)
 	}
 }

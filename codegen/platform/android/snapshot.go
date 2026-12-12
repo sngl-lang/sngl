@@ -36,6 +36,8 @@ func (g *Generator) Snapshot(irPkg *ir.Package, lang codegen.LangTranslator, wid
 		"main":    true,
 		"package": appPkg,
 		"gradle":  false,
+		// A recorded picture does not follow the phone.
+		"theme": "light",
 	})
 
 	if err := codegen.Generate(g, &codegen.Request{

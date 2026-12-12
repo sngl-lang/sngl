@@ -149,6 +149,11 @@ func (g *Generator) configFromRequest(req *codegen.Request) (Config, error) {
 		return Config{}, fmt.Errorf("android: configFromRequest: %w", err)
 	}
 	cfg.theme = codegen.OptionString(req.Options, "theme")
+	// A test is light whatever the program or the phone says: what it records
+	// does not follow the phone, as a snapshot's does not.
+	if codegen.OptionBool(req.Options, "test") {
+		cfg.theme = "light"
+	}
 	return cfg.withDefaults(), nil
 }
 
