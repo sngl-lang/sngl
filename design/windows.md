@@ -589,8 +589,11 @@ activity's own, arguments of its `#[android.component(activity, …)]` mark, and
 `exported` with them (said, or true where the activity has an intent filter);
 the manifest lists every activity so. The options of the same names on
 `android.app` and on `platform` (so `--opt` reaches them) are the launcher's
-defaults, filled where its mark leaves one unset, and written only where set
-(`android_activity_manifest.txt`, `own.sngl`). The
+defaults: every launcher activity takes android.app's defaults where its mark
+left them unset, and each is written only where set
+(`android_activity_manifest.txt`, `own.sngl`). A mark's
+`supportsPictureInPicture=false` counts as unset, so it cannot override
+`android.app`'s `true`. The
 other direction -- the host calling `onPictureInPictureModeChanged` -- is not
 an option and not a native a program writes: `android.pictureInPicture` holds
 the value, overrides the method with `#[kt.override]` to hear it, and hands it

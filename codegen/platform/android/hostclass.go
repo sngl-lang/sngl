@@ -329,9 +329,11 @@ func applicationOf(classes []hostClass) *hostClass {
 
 // manifestActivity is the manifest's entry for the activity class hc: its
 // mark's settings, its filters merged and sorted, and exported where its mark
-// says so, or says nothing and it has a filter. The launcher takes cfg's
-// launchMode, configChanges and supportsPictureInPicture where its mark
-// left one unset; no other activity does.
+// says so, or says nothing and it has a filter. Every launcher activity (one
+// with a MAIN/LAUNCHER filter) takes android.app's defaults where its mark left
+// them unset -- cfg's launchMode, configChanges and supportsPictureInPicture;
+// no other activity does. A mark's supportsPictureInPicture=false is unset, so
+// it cannot override android.app's true.
 func manifestActivity(hc *ir.HostClass, cfg Config) (ManifestActivity, error) {
 	o := hc.Activity
 	a := ManifestActivity{

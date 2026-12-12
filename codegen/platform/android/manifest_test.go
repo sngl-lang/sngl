@@ -494,9 +494,12 @@ func TestManifestActivityDefaults(t *testing.T) {
 	if a.LaunchMode != "singleTop" || a.ConfigChanges != "orientation" || !a.SupportsPictureInPicture {
 		t.Errorf("launcher with empty options: %+v", a)
 	}
-	a, _ = manifestActivity(launcher(ir.ActivityOptions{LaunchMode: "singleTask"}), cfg)
+	a, _ = manifestActivity(launcher(ir.ActivityOptions{LaunchMode: "singleTask", ConfigChanges: "x"}), cfg)
 	if a.LaunchMode != "singleTask" {
 		t.Errorf("a mark's launchMode lost: %q", a.LaunchMode)
+	}
+	if a.ConfigChanges != "x" {
+		t.Errorf("a mark's configChanges lost: %q", a.ConfigChanges)
 	}
 	a, _ = manifestActivity(&ir.HostClass{Name: "B", Kind: "activity"}, cfg)
 	if a.LaunchMode != "" || a.ConfigChanges != "" || a.SupportsPictureInPicture || a.Exported {
