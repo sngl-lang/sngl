@@ -130,8 +130,8 @@ func TestBatchCodegen(t *testing.T) {
 
 	// Manifest scaffold with two activities — exactly one launcher, both exported.
 	acts := []ManifestActivity{
-		{Name: plans[0].activityName, IsLauncher: true},
-		{Name: plans[1].activityName, IsLauncher: false},
+		goLauncher(plans[0].activityName),
+		{Name: plans[1].activityName, Exported: true},
 	}
 	noGradle := false
 	files := directBuildFilesWithActivities(Config{Package: batchSnapshotPackage, Gradle: &noGradle}.withDefaults(), acts)

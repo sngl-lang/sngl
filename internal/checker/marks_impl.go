@@ -68,6 +68,8 @@ var markImpls = map[markKey]markImpl{
 	{"platform/android", "libraryFrom"}:      markAndroidLibraryFrom,
 	{"platform/android", "service"}:          markAndroidService,
 	{"platform/android", "component"}:        markAndroidComponent,
+	{"platform/android", "intentFilter"}:     markAndroidIntentFilter,
+	{"platform/android", "launcher"}:         markAndroidLauncher,
 	{"platform/android/manifest", "element"}: markManifestElement,
 }
 
@@ -580,6 +582,82 @@ func markAndroidComponent(m *mark) error {
 	return nil
 }
 
+// filterMark is an intent filter #[android.intentFilter] or
+// #[android.launcher] said of a component, held for checkHostClass to put on
+// its class: the filter, at the mark, and the mark's name for a diagnostic.
+type filterMark struct {
+	filter ir.ManifestElement
+	mark   string
+}
+
+// filterColumns are the list arguments of #[android.intentFilter] past
+// actions, each value a child of the tag the column is of, holding the one
+// attribute: the filter's categories, and then its data in the row's order.
+var filterColumns = [...]struct{ arg, tag, attr string }{
+	{"categories", "category", "name"},
+	{"schemes", "data", "scheme"},
+	{"hosts", "data", "host"},
+	{"paths", "data", "path"},
+	{"pathPrefixes", "data", "pathPrefix"},
+	{"mimeTypes", "data", "mimeType"},
+}
+
+// markAndroidIntentFilter implements #[android.intentFilter(actions=[…], …)]:
+// one <intent-filter> of the activity or service component it marks, an
+// <action> for each action, a <category> for each category, and a <data> for
+// each value of the data columns, holding that one attribute.
+func markAndroidIntentFilter(m *mark) error {
+	f := ir.ManifestElement{Tag: "intent-filter", Pos: m.attr.Pos}
+	child := func(tag, attr, value string) {
+		f.Children = append(f.Children, ir.ManifestElement{Tag: tag, Attrs: []ir.ManifestAttr{{Name: attr, Value: value}}, Pos: m.attr.Pos})
+	}
+	for _, a := range m.args.Strings("actions") {
+		if a != "" {
+			child("action", "name", a)
+		}
+	}
+	if len(f.Children) == 0 {
+		return fmt.Errorf("#[android.intentFilter] requires an action")
+	}
+	if slices.Contains(m.args.Strings("actions"), "") {
+		return fmt.Errorf("#[android.intentFilter]: actions holds \"\", which names nothing")
+	}
+	for _, col := range filterColumns {
+		for _, v := range m.args.Strings(col.arg) {
+			if v == "" {
+				return fmt.Errorf("#[android.intentFilter]: %s holds \"\", which names nothing", col.arg)
+			}
+			child(col.tag, col.attr, v)
+		}
+	}
+	return m.addFilter(f, "#[android.intentFilter]")
+}
+
+// markAndroidLauncher implements #[android.launcher]: the MAIN/LAUNCHER intent
+// filter, by name, of the activity it marks.
+func markAndroidLauncher(m *mark) error {
+	at := func(e ir.ManifestElement) ir.ManifestElement { e.Pos = m.attr.Pos; return e }
+	f := at(ir.ManifestElement{Tag: "intent-filter", Children: []ir.ManifestElement{
+		at(ir.ManifestElement{Tag: "action", Attrs: []ir.ManifestAttr{{Name: "name", Value: "android.intent.action.MAIN"}}}),
+		at(ir.ManifestElement{Tag: "category", Attrs: []ir.ManifestAttr{{Name: "name", Value: "android.intent.category.LAUNCHER"}}}),
+	}})
+	return m.addFilter(f, "#[android.launcher]")
+}
+
+// addFilter holds f for the component m marks, or refuses a mark on anything
+// else; which kind the component is waits for checkHostClass.
+func (m *mark) addFilter(f ir.ManifestElement, name string) error {
+	comp, ok := m.sym.(*ir.Component)
+	if !ok {
+		return fmt.Errorf("%s cannot mark %s; only an activity or a service component has intent filters", name, ast.DeclFormName(m.decl))
+	}
+	if m.c.filterMarks == nil {
+		m.c.filterMarks = map[*ir.Component][]filterMark{}
+	}
+	m.c.filterMarks[comp] = append(m.c.filterMarks[comp], filterMark{filter: f, mark: name})
+	return nil
+}
+
 // checkHostClass pairs comp's #[android.component] with its #[kt.self] var,
 // once its body is read, and records the class they make (ir.HostClass). The
 // two marks sit on two declarations, so neither one's handler sees both.
@@ -603,6 +681,13 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 		declared = c.overriddenBase
 	}
 	cm, marked := c.componentMarks[declared]
+	filters := c.filterMarks[declared]
+	if len(filters) > 0 && (!marked || cm.kind != "activity" && cm.kind != "service") {
+		for _, fm := range filters {
+			c.error(fm.filter.Pos, "%s: component %s is no activity or service", fm.mark, comp.Name)
+		}
+		filters = nil
+	}
 	switch {
 	case self == nil && !marked:
 		return
@@ -635,6 +720,9 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 	}
 	if hc.Kind == "service" {
 		hc.Service.Class = "." + hc.Name
+	}
+	for _, fm := range filters {
+		hc.Filters = append(hc.Filters, fm.filter)
 	}
 	_ = ir.WalkStmts(comp.Stmts, func(s ir.Stmt) error {
 		if p, ok := s.(*ir.ContextProvider); ok {

@@ -64,6 +64,29 @@ func component(kind ComponentKind, foregroundServiceType string = "", action str
 // the library needs the JVM tools, as `library`'s does.
 func libraryFrom(coord string, sha256 string, jvm string = "") ir.Macro
 
+// An intent filter of the activity or service component it marks: one mark,
+// one `<intent-filter>`, holding an `<action>` for each of `actions` (one or
+// more), a `<category>` for each of `categories`, and a `<data>` for each
+// scheme, host, path, path prefix and MIME type, each holding that one
+// attribute. A deep link opens the activity for a web address:
+//
+//     #[android.component(activity)]
+//     #[android.launcher]
+//     #[android.intentFilter(actions=["android.intent.action.VIEW"],
+//                            categories=["android.intent.category.DEFAULT", "android.intent.category.BROWSABLE"],
+//                            schemes=["https"], hosts=["example.com"])]
+//     component main(surfaces ...component ui.surface) ui.surface { … }
+//
+// An activity with a filter is exported, and one with none is not. A
+// service's filters stand beside the one its `action` says. Two marks that
+// say the same filter are one.
+func intentFilter(actions list[string], categories list[string] = [], schemes list[string] = [], hosts list[string] = [], paths list[string] = [], pathPrefixes list[string] = [], mimeTypes list[string] = []) ir.Macro
+
+// The activity it marks is the one the launcher starts: the MAIN/LAUNCHER
+// intent filter, by name. `activity` carries it, and a program's own
+// activity that is to be launched says so.
+func launcher() ir.Macro
+
 // A Maven library the app is built with, by its coordinate and the SHA-256
 // of its file:
 //
@@ -218,6 +241,7 @@ component ui.app[platform](name, icon, description, version, id, color, title, c
 // `abstract class SnglMainActivity`, carrying the overrides, for the host to
 // extend and set its content.
 #[android.component(activity)]
+#[launcher]
 component activity(surfaces ...component ui.surface) ui.surface {
     #[kt.self("MainActivity")]
     var self ComponentActivity
@@ -238,6 +262,10 @@ component activity(surfaces ...component ui.surface) ui.surface {
 // The app's process class, which an `application` component extends.
 #[kt.native("android.app.Application")]
 struct Application {}
+
+// A service's class, which a `service` component extends.
+#[kt.native("android.app.Service")]
+struct Service {}
 
 // What an Activity is made again from: its saved state, null the first time.
 #[kt.native("android.os.Bundle")]

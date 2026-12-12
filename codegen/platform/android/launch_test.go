@@ -8,7 +8,7 @@ import (
 
 // TestLaunchComponentIsTheManifestsActivity pins that what `sngl run`, a
 // snapshot and the device agent start is the launcher activity the manifest
-// names: a program's own activity component (Config.hostActivity) may be
+// names: a program's own activity component (Config.activities) may be
 // called anything, `#[kt.self]` with no name naming it after the component.
 func TestLaunchComponentIsTheManifestsActivity(t *testing.T) {
 	noGradle := false
@@ -22,7 +22,9 @@ func TestLaunchComponentIsTheManifestsActivity(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cfg := Config{Package: "us.x", Gradle: &noGradle}.withDefaults()
-			cfg.hostActivity = tc.host
+			if tc.host != "" {
+				cfg.activities = []ManifestActivity{goLauncher(tc.host)}
+			}
 			var files []*codegen.OutputFile
 			if tc.gradle {
 				files = scaffoldFiles(cfg, reached{}, "", false)

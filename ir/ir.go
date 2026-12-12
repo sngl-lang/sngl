@@ -1618,6 +1618,12 @@ type HostClass struct {
 	// Service is a service's manifest entry, its Class "." + Name. Zero for
 	// an activity.
 	Service AndroidService
+	// Filters are an activity's or a service's intent filters, one per
+	// #[android.intentFilter] or #[android.launcher] in the order written,
+	// each an <intent-filter> holding its actions, then its categories, then
+	// a <data> per value (schemes, hosts, paths, pathPrefixes, mimeTypes);
+	// Pos is the mark's.
+	Filters []ManifestElement `json:",omitempty"`
 }
 
 // Component represents a resolved component declaration.

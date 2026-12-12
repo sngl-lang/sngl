@@ -50,14 +50,16 @@ cmp u/AndroidManifest.xml want_wrapped.xml
 
 # A wrapper rendered both in a declaration and outside any is read in the
 # one, its props bound, and walked in the other, whichever is written first.
+# An intent filter walked outside any declaration is declined as that, ahead
+# of the props it leaves unbound.
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=k1 key_held_first.sngl
 cmp k1/AndroidManifest.xml want_key.xml
 sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=k2 key_loose_first.sngl
 cmp k2/AndroidManifest.xml want_key.xml
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c boot_held_first.sngl
-stderr 'a manifest declaration''s props are constants the build reads where the node is written'
+stderr 'boot_held_first.sngl:\d+:\d+: an <intent-filter> is written in the provider, receiver or service it is of'
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c boot_loose_first.sngl
-stderr 'a manifest declaration''s props are constants the build reads where the node is written'
+stderr 'boot_loose_first.sngl:\d+:\d+: an <intent-filter> is written in the provider, receiver or service it is of'
 
 # Wrappers that hold each other are no wrappers: the build declines them.
 ! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=c cycle.sngl

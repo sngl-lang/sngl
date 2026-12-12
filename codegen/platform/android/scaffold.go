@@ -17,10 +17,6 @@ type scaffoldData struct {
 	Accent          string // the theme's primary as the program set it; "" for the device's colors
 	Gradle          bool   // true for Gradle scaffold
 	HasGoLib        bool   // true when Go module (golib.aar) is included
-	// HostActivity is the class of the app's activity component, which
-	// MainScreen.kt declares and the manifest names; MainActivity where
-	// the build reaches none.
-	HostActivity string
 	// Application is the class of the program's own Application component,
 	// which the manifest names (".<Application>") where the build is no test
 	// and no batch snapshot; "" where the build reaches none.
@@ -28,9 +24,9 @@ type scaffoldData struct {
 	// WriteApplication says scaffoldSources writes SnglApplication.kt, the
 	// Application a build with none of its own is given.
 	WriteApplication bool
-	// Activities, when non-empty, replaces the default MainActivity
-	// declaration in AndroidManifest.xml with one entry per element.
-	// Used by batch snapshot to declare N activities in a single APK.
+	// Activities are the manifest's <activity> entries: the build's
+	// (Config.activities), or a batch snapshot's one per doc. Where there
+	// are none, the manifest names Go's MainActivity, the launcher.
 	Activities []ManifestActivity
 	// Elements are what the manifest declares beside its activities, merged
 	// and in the order they are written (manifestElements).
@@ -38,11 +34,6 @@ type scaffoldData struct {
 	// Dependencies are the libraries the Gradle build file names beside the
 	// toolchain's, as group:artifact:version.
 	Dependencies []string
-	// SupportsPictureInPicture, ConfigChanges and LaunchMode are what the
-	// manifest says of the launcher activity, each written where it is set.
-	SupportsPictureInPicture bool
-	ConfigChanges            string
-	LaunchMode               string
 	// TestMode is true when generating the project for the test
 	// runner. Adds Robolectric + Compose UI test deps and the
 	// testOptions block to app/build.gradle.kts.
@@ -78,11 +69,22 @@ type scaffoldData struct {
 	MinSdk        int
 }
 
-// ManifestActivity describes one <activity> entry to emit into the manifest
-// when batch-snapshotting. Exactly one entry should have IsLauncher=true.
+// ManifestActivity is one <activity> of the manifest: its class, whether
+// another app may start it, what the launcher's says of it where it is set,
+// and its intent filters, merged and sorted (mergeManifest, sortManifest).
 type ManifestActivity struct {
-	Name       string
-	IsLauncher bool
+	Name                      string
+	Exported                  bool
+	SupportsPictureInPicture  bool
+	ConfigChanges, LaunchMode string
+	Filters                   []ir.ManifestElement
+}
+
+// goLauncher is an activity Go writes the class of -- a device test's
+// launcher, a batch snapshot's first, the MainActivity of a build that
+// reaches none -- exported, and the launcher.
+func goLauncher(name string) ManifestActivity {
+	return ManifestActivity{Name: name, Exported: true, Filters: []ir.ManifestElement{launcherFilter()}}
 }
 
 func newScaffoldData(cfg Config) scaffoldData {
@@ -96,12 +98,8 @@ func newScaffoldData(cfg Config) scaffoldData {
 		Accent:          cfg.accent,
 		Gradle:          cfg.UseGradle(),
 		HasGoLib:        cfg.hasGoLib(),
-		HostActivity:    cfg.hostActivity,
+		Activities:      cfg.activities,
 		Application:     cfg.application,
-
-		SupportsPictureInPicture: cfg.SupportsPictureInPicture,
-		ConfigChanges:            cfg.ConfigChanges,
-		LaunchMode:               cfg.LaunchMode,
 
 		HasSerialization: cfg.Nav || cfg.bridge != nil,
 		GradleVersion:    combo.Gradle,

@@ -77,10 +77,13 @@ func (g *Generator) BatchSnapshot(docs []codegen.BatchDoc, width, height int) (m
 			return nil, fmt.Errorf("writing %s: %w", actPath, err)
 		}
 
-		manifestActs = append(manifestActs, ManifestActivity{
-			Name:       p.activityName,
-			IsLauncher: i == 0,
-		})
+		// The first is the launcher; every one is exported, as a snapshot
+		// starts each by name.
+		act := ManifestActivity{Name: p.activityName, Exported: true}
+		if i == 0 {
+			act = goLauncher(p.activityName)
+		}
+		manifestActs = append(manifestActs, act)
 	}
 
 	// Base scaffold: Theme.kt + manifest with all activities + values resources.

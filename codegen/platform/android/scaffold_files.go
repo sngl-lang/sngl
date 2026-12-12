@@ -59,12 +59,6 @@ func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 	return files
 }
 
-const launcherIntentFilter = `
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>`
-
 // applicationElement is the <application> the manifest writes: the build's own
 // columns from d -- the class, ".<Application>" where d names one -- joined
 // with the application element of d.Elements. A test's application is the
@@ -114,34 +108,28 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
         android:theme="@android:style/Theme.Material.Light.NoActionBar">`)
 	activities := d.Activities
 	if len(activities) == 0 {
-		name := "MainActivity"
-		if d.HostActivity != "" {
-			name = d.HostActivity
-		}
-		activities = []ManifestActivity{{Name: name, IsLauncher: true}}
+		activities = []ManifestActivity{goLauncher("MainActivity")}
 	}
 	for _, a := range activities {
 		fmt.Fprintf(w, `
         <activity
             android:name=".%s"
-            android:exported="true"`, a.Name)
-		if a.IsLauncher {
-			if d.SupportsPictureInPicture {
-				io.WriteString(w, `
+            android:exported="%t"`, a.Name, a.Exported)
+		if a.SupportsPictureInPicture {
+			io.WriteString(w, `
             android:supportsPictureInPicture="true"`)
-			}
-			if d.ConfigChanges != "" {
-				fmt.Fprintf(w, `
-            android:configChanges="%s"`, d.ConfigChanges)
-			}
-			if d.LaunchMode != "" {
-				fmt.Fprintf(w, `
-            android:launchMode="%s"`, d.LaunchMode)
-			}
+		}
+		if a.ConfigChanges != "" {
+			fmt.Fprintf(w, `
+            android:configChanges="%s"`, a.ConfigChanges)
+		}
+		if a.LaunchMode != "" {
+			fmt.Fprintf(w, `
+            android:launchMode="%s"`, a.LaunchMode)
 		}
 		io.WriteString(w, ">")
-		if a.IsLauncher {
-			io.WriteString(w, launcherIntentFilter)
+		for _, f := range a.Filters {
+			writeManifestElement(w, f, d.Package, "            ")
 		}
 		io.WriteString(w, `
         </activity>`)

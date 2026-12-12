@@ -216,6 +216,39 @@ component listing ui.node {
     }
 }
 
+// An intent filter is an activity's or a service's: one mark one
+// <intent-filter>, naming one action or more, and no value that names nothing.
+#[android.intentFilter(actions=["x"])] // ERROR(check) "#[android.intentFilter] cannot mark a function; only an activity or a service component has intent filters"
+func filteredFunc() {}
+
+#[android.launcher] // ERROR(check) "#[android.launcher] cannot mark a function; only an activity or a service component has intent filters"
+func launcherFunc() {}
+
+#[android.intentFilter(actions=["x"])] // ERROR(check) "#[android.intentFilter]: component plain is no activity or service"
+component plain ui.node {
+    ui.text(value="x")
+}
+
+#[android.component(application)]
+#[android.intentFilter(actions=["x"])] // ERROR(check) "#[android.intentFilter]: component filteredApp is no activity or service"
+component filteredApp ui.node {
+    #[kt.self]
+    var self android.Application
+}
+
+#[android.component(activity)]
+#[android.intentFilter(actions=[])]                          // ERROR(check) "#[android.intentFilter] requires an action"
+#[android.intentFilter(actions=[""])]                        // ERROR(check) "#[android.intentFilter] requires an action"
+#[android.intentFilter(actions=["x", ""])]                   // ERROR(check) "#[android.intentFilter]: actions holds \"\", which names nothing"
+#[android.intentFilter(actions=["x"], categories=["a", ""])] // ERROR(check) "#[android.intentFilter]: categories holds \"\", which names nothing"
+#[android.intentFilter(actions="x")]                         // ERROR(check) "argument \"actions\": expected a list of strings"
+component badFilters ui.node {
+    #[kt.self]
+    var self ComponentActivity
+
+    ui.text(value="x")
+}
+
 ui.app {
     ui.text(value="x")
 }

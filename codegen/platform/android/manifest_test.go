@@ -416,3 +416,27 @@ func TestApplicationElementJoinsTheBuilds(t *testing.T) {
 		t.Errorf("a test's application names a class: %v", applicationElement(d).Attrs)
 	}
 }
+
+// An activity's filters are written in it, an element each: Go's launcher is
+// the MAIN/LAUNCHER filter, byte for byte what the manifest always said of
+// the launcher (android_service_manifest.txt's want.xml).
+func TestActivityFiltersAreWritten(t *testing.T) {
+	d := scaffoldData{Package: "us.x", Activities: []ManifestActivity{goLauncher("MainActivity")}}
+	const want = `
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>`
+	var b strings.Builder
+	writeManifestXML(&b, d)
+	if !strings.Contains(b.String(), want) {
+		t.Errorf("want %q in:\n%s", want, b.String())
+	}
+	if !isLauncher(goLauncher("X").Filters) {
+		t.Errorf("Go's launcher is no launcher")
+	}
+}

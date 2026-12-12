@@ -219,7 +219,9 @@ func withMethod(methods []*hostOverride, method, params, args string, first bool
 const agentBootstrap = `if ((intent?.getIntExtra("SNGL_AGENT_PORT", 0) ?: 0) > 0) TestAgentBootstrap.start(this)`
 
 // agentLauncher is the class a device test's manifest names, which
-// writeAgentLauncherKt declares where the build reaches no activity.
+// writeAgentLauncherKt declares where the build reaches no activity: one of
+// the two launchers Go still writes (goLauncher), the other a batch
+// snapshot's.
 const agentLauncher = "MainActivity"
 
 // writeAgentLauncherKt declares the activity a device test launches where the
@@ -323,6 +325,22 @@ func applicationOf(classes []hostClass) *hostClass {
 		}
 	}
 	return nil
+}
+
+// manifestActivity is the manifest's entry for the activity class hc: its
+// filters merged and sorted, and exported where it has one.
+func manifestActivity(hc *ir.HostClass) (ManifestActivity, error) {
+	a := ManifestActivity{Name: hc.Name, Exported: len(hc.Filters) > 0}
+	if len(hc.Filters) == 0 {
+		return a, nil
+	}
+	filters, err := mergeManifest(hc.Filters)
+	if err != nil {
+		return a, err
+	}
+	sortManifest(filters)
+	a.Filters = filters
+	return a, nil
 }
 
 // hostActivityOf is the activity among classes, nil where the build holds

@@ -1,0 +1,209 @@
+# An activity or a service component declares its intent filters with
+# #[android.intentFilter], one mark one <intent-filter>, and an activity is
+# the launcher with #[android.launcher], the MAIN/LAUNCHER filter by name. An
+# activity with a filter is exported; one with none is not, and is no
+# launcher. A service's filters stand beside the one its `action` says.
+# Filters stand in the order of their content, however the app is built.
+
+sngl generate --target phone --opt=main=true --opt=gradle=true --out=g app.sngl
+cmp g/app/src/main/AndroidManifest.xml want.xml
+
+sngl generate --target phone --opt=main=true --opt=gradle=false --out=d app.sngl
+cmp d/AndroidManifest.xml want_direct.xml
+
+# A program's activity with no filter mark has no launcher, and is not
+# exported.
+sngl generate --target phone --opt=main=true --opt=gradle=true --out=q quiet.sngl
+cmp q/app/src/main/AndroidManifest.xml want_quiet.xml
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+#[android.intentFilter(actions=["android.intent.action.VIEW"], categories=["android.intent.category.DEFAULT", "android.intent.category.BROWSABLE"], schemes=["https"], hosts=["example.com"], mimeTypes=["audio/*"])]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(service, action="x.Play")]
+#[android.intentFilter(actions=["x.Stop", "x.Pause"])]
+component playback ui.node {
+    #[kt.self]
+    var self android.Service
+}
+
+android.app #phone(package="us.x.filters") {
+    main { ui.window(title="x") { playback(); ui.text(value="x") } }
+}
+-- quiet.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(service, action="x.Play")]
+#[android.intentFilter(actions=["x.Stop", "x.Pause"])]
+component playback ui.node {
+    #[kt.self]
+    var self android.Service
+}
+
+android.app #phone(package="us.x.filters") {
+    main { ui.window(title="x") { playback(); ui.text(value="x") } }
+}
+-- want.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="us.x.filters"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application
+        android:name=".SnglApplication"
+        android:allowBackup="true"
+        android:label="Filters"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".Main"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:host="example.com" />
+                <data android:mimeType="audio/*" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".Playback"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="x.Pause" />
+                <action android:name="x.Stop" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="x.Play" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
+-- want_direct.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="us.x.filters"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="us.x.filters.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <permission android:name="us.x.filters.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature" />
+    <application
+        android:name=".SnglApplication"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:allowBackup="true"
+        android:label="Filters"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".Main"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:host="example.com" />
+                <data android:mimeType="audio/*" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".Playback"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="x.Pause" />
+                <action android:name="x.Stop" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="x.Play" />
+            </intent-filter>
+        </service>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="us.x.filters.androidx-startup"
+            android:exported="false">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup" />
+        </provider>
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="true"
+            android:enabled="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
+-- want_quiet.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="us.x.filters"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application
+        android:name=".SnglApplication"
+        android:allowBackup="true"
+        android:label="Filters"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".Main"
+            android:exported="false">
+        </activity>
+        <service
+            android:name=".Playback"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="x.Pause" />
+                <action android:name="x.Stop" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="x.Play" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

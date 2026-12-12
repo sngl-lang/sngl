@@ -24,6 +24,9 @@ type ReachedMarks struct {
 	// Services are the #[android.service] declarations, and the service
 	// components (HostClass.Service) rendered.
 	Services []AndroidService `json:",omitempty"`
+	// Filters are the intent filters of the service components rendered
+	// (HostClass.Filters), each with the class it is of.
+	Filters []ClassFilter `json:",omitempty"`
 	// Manifest are the manifest declarations reached (a node of a component
 	// marked #[manifest.element]), each as written and in the order found:
 	// merging the ones that name one entry is the build's.
@@ -118,6 +121,17 @@ type AndroidService struct {
 	Exported bool `json:",omitempty"`
 }
 
+// ClassFilter is an intent filter of a service component: Class is the
+// service's, as AndroidService.Class spells it.
+type ClassFilter struct {
+	Class  string
+	Filter ManifestElement
+}
+
+func (f ClassFilter) equal(o ClassFilter) bool {
+	return f.Class == o.Class && f.Filter.equal(o.Filter)
+}
+
 // NoteReachedMarks records on pkg what the declarations its body reaches
 // carry, following each call into the func it calls and each node into the
 // component it instantiates. It adds to what is there, so a later phase may
@@ -196,6 +210,12 @@ func NoteReachedMarks(pkg *Package) {
 				// rendered: it draws nothing, and the lowering drops the node.
 				if c.HostClass != nil && c.HostClass.Kind == "service" {
 					addService(c.HostClass.Service)
+					for _, f := range c.HostClass.Filters {
+						cf := ClassFilter{Class: c.HostClass.Service.Class, Filter: f}
+						if !slices.ContainsFunc(pkg.Reached.Filters, cf.equal) {
+							pkg.Reached.Filters = append(pkg.Reached.Filters, cf)
+						}
+					}
 				}
 				return Walk(c.Stmts, visit)
 			}

@@ -389,7 +389,7 @@ func installedIsDebug(adb, pkg string) (bool, string) {
 // launchComponent is the component `am start -n` starts for the app the
 // project in dir builds: pkg and the launcher activity its manifest names,
 // which is a program's own activity component where it declares one
-// (Config.hostActivity), named as the program named it. MainActivity where
+// (Config.activities), named as the program named it. MainActivity where
 // the manifest cannot be read.
 func launchComponent(dir, pkg string) string {
 	class := ".MainActivity"

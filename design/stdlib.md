@@ -536,6 +536,17 @@ build's library to the last. One more reader that is not a function: a scope
 notes a wildcard symbol when it binds it, so a component's wildcard is noted
 again once its mark has set the pattern (`Scope.NoteWildcard`).
 
+**A mark's arguments are constants, in a form each parameter's type
+says** (`markArgKind`, `readMarkArg`): a string (names of package consts
+resolved, `ast.EvalStringWith`), an int, `true` or `false`, an enum member
+written bare, a list of enum members -- a trailing rest of bare members, or a
+list literal by name -- and a `list[string]`, a list literal of constant
+strings by name or position (`argStrings`, read with `markArgs.Strings`;
+anything else is "expected a list of strings"). The rest rule stays a list of
+enum members': a `list[string]` is always a literal, which is what
+`#[android.intentFilter(actions=[…], categories=[…], …)]` takes
+(`testdata/error_kt_self.sngl`).
+
 **A scalar's name is read off that source, not a table.** `bool`, `int`,
 `string`, the sized numerics and the rest are each a `#[_builtin(kind)]`
 struct, and `scalarUniverse` (`internal/checker/universe.go`) reads them off

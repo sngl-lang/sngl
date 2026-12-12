@@ -273,7 +273,8 @@ func checkManifestShape(els []ir.ManifestElement, parent string) error {
 
 // manifestElements is everything the manifest declares but its activities,
 // merged and in written order: the permissions the program reaches and
-// extraPermissions, the services its marks declare, and the manifest
+// extraPermissions, the services its marks declare with the filters of each
+// service component, and the manifest
 // declarations it reaches, and what the manifests of the toolchain's own
 // libraries declare (androidtc.LibManifests). A declaration a library
 // brought (From) is written only where the build is built with that library
@@ -282,6 +283,12 @@ func checkManifestShape(els []ir.ManifestElement, parent string) error {
 func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) ([]ir.ManifestElement, error) {
 	if pkg.Reached.UnheldManifestChild {
 		return nil, ir.Decline("android", "a manifest declaration holds only manifest declarations, written out or in a component whose body holds only those")
+	}
+	// What is in the wrong place is said as that, ahead of a prop that is no
+	// constant: a filter written outside any declaration, in a wrapper whose
+	// props are then unbound, is a filter in the wrong place.
+	if err := checkManifestShape(pkg.Reached.Manifest, ""); err != nil {
+		return nil, err
 	}
 	if pkg.Reached.UnreadManifest {
 		return nil, ir.Decline("android", "a manifest declaration's props are constants the build reads where the node is written; write them out, or name a const that does")
@@ -301,6 +308,12 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 			e.Children = []ir.ManifestElement{{Tag: "intent-filter", Children: []ir.ManifestElement{
 				{Tag: "action", Attrs: []ir.ManifestAttr{{Name: "name", Value: s.Action}}},
 			}}}
+		}
+		// A service component's own filters, beside its action's.
+		for _, f := range pkg.Reached.Filters {
+			if f.Class == s.Class {
+				e.Children = append(e.Children, f.Filter)
+			}
 		}
 		els = append(els, e)
 	}
@@ -357,6 +370,31 @@ var manifestEscaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;"
 // the app's package, and the rest is escaped.
 func manifestValue(value, appPackage string) string {
 	return manifestEscaper.Replace(strings.ReplaceAll(value, applicationID, appPackage))
+}
+
+// launcherFilter is the intent filter the launcher starts an activity by:
+// action MAIN, category LAUNCHER (#[android.launcher]).
+func launcherFilter() ir.ManifestElement {
+	return ir.ManifestElement{Tag: "intent-filter", Children: []ir.ManifestElement{
+		{Tag: "action", Attrs: []ir.ManifestAttr{{Name: "name", Value: launcherAction}}},
+		{Tag: "category", Attrs: []ir.ManifestAttr{{Name: "name", Value: launcherCategory}}},
+	}}
+}
+
+const (
+	launcherAction   = "android.intent.action.MAIN"
+	launcherCategory = "android.intent.category.LAUNCHER"
+)
+
+// isLauncher reports whether one of filters is the launcher's: it holds
+// action MAIN and category LAUNCHER.
+func isLauncher(filters []ir.ManifestElement) bool {
+	holds := func(f ir.ManifestElement, tag, name string) bool {
+		return slices.ContainsFunc(f.Children, func(c ir.ManifestElement) bool { return c.Tag == tag && c.Attr("name") == name })
+	}
+	return slices.ContainsFunc(filters, func(f ir.ManifestElement) bool {
+		return f.Tag == "intent-filter" && holds(f, "action", launcherAction) && holds(f, "category", launcherCategory)
+	})
 }
 
 // writeManifestElement writes e a line below what is written, at indent. A

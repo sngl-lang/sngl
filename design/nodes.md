@@ -743,7 +743,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   method Activity does not have. Every `#[kt.override]` func joins the
   activity's class, its component's or not, but a service's own (below). The
   manifest names the class
-  (`Config.hostActivity`), and `sngl run`, a snapshot and the device agent
+  (`Config.activities`), and `sngl run`, a snapshot and the device agent
   launch the launcher activity the generated manifest names
   (`launchComponent`). A sources-only build writes the class as
   `abstract class Sngl<Name>`, carrying the overrides and setting no
@@ -776,6 +776,37 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`testdata/android_host_activity.txtar`,
   `cmd/sngl/testdata/android_host_class_conditional.txt`,
   `cmd/sngl/testdata/android_default_activity.txt`).
+- **An activity or a service component declares its intent filters with
+  marks, the launcher among them.**
+  `#[android.intentFilter(actions=[…], categories=[…], schemes=[…], hosts=[…], paths=[…], pathPrefixes=[…], mimeTypes=[…])]` is one `<intent-filter>`: an
+  `<action>` per action (one or more), a `<category>` per category, and a
+  `<data>` per value of the data columns holding that one attribute, which the
+  platform joins into one set per attribute as it would one `<data>` of
+  several. Its arguments are `list[string]`, a mark argument form of their
+  own (`argStrings`: a list literal of constant strings, by name or
+  position); a repeated mark is a filter each, and a child node would have
+  had to be written in the activity's body, which is its content.
+  `#[android.launcher]` is the MAIN/LAUNCHER filter by name, and the lib's
+  `activity` carries it. Each mark appends its filter, at the mark, to the
+  checker's `filterMarks`; `checkHostClass` moves them onto
+  `HostClass.Filters` and refuses them on a component that is no activity or
+  service. A service's are put beside its `Service` in
+  `Reached.Filters` (`ir.ClassFilter`, by class) where `NoteReachedMarks`
+  adds it, and `manifestElements` adds them to its `<service>` after its
+  `action`'s. An activity's are its `ManifestActivity.Filters`
+  (`manifestActivity`: merged and sorted as any filter is, so two marks
+  saying one filter are one and filters stand in the order of their
+  content), which `writeManifestXML` writes in the `<activity>`. An activity
+  with a filter is `exported="true"`, one with none `false` and no launcher;
+  `android.app`'s `supportsPictureInPicture`, `configChanges` and
+  `launchMode` are the launcher's (`isLauncher`). Go still writes two
+  launchers of its own, each `goLauncher`, the filter written through
+  `writeManifestElement` byte for byte as the old constant was: a device
+  test's `MainActivity` where it reaches no activity (`agentLauncher`), and
+  a batch snapshot's first activity; a build that reaches no activity at all
+  names `goLauncher("MainActivity")`
+  (`cmd/sngl/testdata/android_intent_filter.txt`, `error_kt_self.sngl`,
+  `TestActivityFiltersAreWritten`).
 - **A service is a class component that draws nothing, reached like a
   library, and spliced once however often it is rendered.** A component
   marked `#[android.component(service, …)]` holds state and funcs and no
@@ -1020,7 +1051,11 @@ declaration itself. Two things about the name that are easy to get wrong:
   body are never `nested`: the body is every instance's, and marking them
   from one inside a declaration dropped the entries of one outside, or not,
   by which was written first (`key_held_first.sngl`, `key_loose_first.sngl`,
-  `boot_held_first.sngl`, `boot_loose_first.sngl`). A component of no body
+  `boot_held_first.sngl`, `boot_loose_first.sngl`). An intent filter a
+  wrapper walked there holds is declined as one written outside any
+  declaration: `manifestElements` checks the shape of what was reached ahead
+  of `UnreadManifest`, so the decline names where the filter stands rather
+  than the props it leaves unbound. A component of no body
   (`ui.text`) or an empty one is no wrapper, and nor is one that holds
   itself, through other wrappers (`manifestWrapper`'s path) or through a
   declaration (`manifestScope.expanding`): recursive components check, and

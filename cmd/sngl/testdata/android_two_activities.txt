@@ -44,6 +44,7 @@ import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
 #[android.component(activity)]
+#[android.launcher]
 component first(surfaces ...component ui.surface) ui.surface {
     #[kt.self("MainActivity")]
     var self android.ComponentActivity

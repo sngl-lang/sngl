@@ -86,10 +86,11 @@ type Config struct {
 	// goBound are the go: packages gomobile binds beside golib
 	// (boundGoPackages), under goBindPrefix when there are any.
 	goBound []string
-	// hostActivity is the class of the app's activity component
-	// (#[android.component(activity)]), which MainScreen.kt declares and the
-	// manifest names; "" where the build reaches none.
-	hostActivity string
+	// activities are the manifest's activities: the app's activity component
+	// (#[android.component(activity)]), which MainScreen.kt declares, with
+	// its filters, or the launcher Go writes for a device test that reaches
+	// none; nil where the build has neither.
+	activities []ManifestActivity
 	// application is the class of the program's own Application component,
 	// which MainScreen.kt declares and the manifest names; "" where the
 	// build reaches none.
@@ -290,9 +291,9 @@ type ktSource struct {
 	pkg     string
 	imports []string
 	body    string
-	// hostActivity is the class of the activity component the body
-	// declares, "" for none.
-	hostActivity string
+	// activities are the manifest's entries for the activities the body
+	// declares, nil for none.
+	activities []ManifestActivity
 	// application is the class of the application component the body
 	// declares, "" for none.
 	application string
@@ -1055,7 +1056,8 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		}
 	}
 	writeProcessKt(&body, kc, cfg, mounts.String(), startsUnhosted || readsNoHost(kc.Ctx.Pkg, classes))
-	hostActivity, application := "", ""
+	var activities []ManifestActivity
+	application := ""
 	if len(classes) > 0 {
 		if err := writeHostClassesKt(&body, kc, classes); err != nil {
 			ctx.Fail(err)
@@ -1065,10 +1067,22 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		application = app.Decl.Name
 	}
 	if act := hostActivityOf(classes); act != nil {
-		hostActivity = act.Decl.Name
+		a, err := manifestActivity(act.Decl)
+		if err != nil {
+			ctx.Fail(err)
+		}
+		activities = append(activities, a)
 	} else if cfg.Main && cfg.deviceAgent {
 		writeAgentLauncherKt(&body, kc, cfg.Package)
-		hostActivity = agentLauncher
+		activities = append(activities, goLauncher(agentLauncher))
+	}
+	// What the app says of its activity is the launcher's.
+	for i := range activities {
+		if isLauncher(activities[i].Filters) {
+			activities[i].SupportsPictureInPicture = cfg.SupportsPictureInPicture
+			activities[i].ConfigChanges = cfg.ConfigChanges
+			activities[i].LaunchMode = cfg.LaunchMode
+		}
 	}
 
 	if ambientHost {
@@ -1209,11 +1223,11 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// The imports were collected during pass 1 and dynamically during pass 2;
 	// the FileEmitter puts them and the package clause above the body.
 	return ktSource{
-		pkg:          cfg.Package,
-		imports:      kc.Imports(),
-		body:         kotlin.PruneLibraryDataClasses(body.String(), ctx.Pkg),
-		hostActivity: hostActivity,
-		application:  application,
+		pkg:         cfg.Package,
+		imports:     kc.Imports(),
+		body:        kotlin.PruneLibraryDataClasses(body.String(), ctx.Pkg),
+		activities:  activities,
+		application: application,
 	}, testRewrites
 }
 
