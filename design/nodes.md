@@ -656,14 +656,22 @@ declaration itself. Two things about the name that are easy to get wrong:
   package. The class is in MainScreen.kt because that is where a parameter's
   Kotlin type and its import are known; the scaffold only learns its name
   (`testdata/android_kt_override.txtar`, `error_kt_override.sngl`).
-  A build for a target that emits no Kotlin drops the override: the splice
-  leaves the func out, since it is only a method of a Kotlin host class and
-  its parameter types often have no spelling there
-  (`TestKtOverrideDroppedOffKotlin`). Language "none" (`run`, `test`) drops them
-  too, which holds because the checker refuses any reference a program makes
-  to an override func, a call or a value (`var f = leave`, a method value, a
-  select), on every target (`error_kt_override.sngl`): the platform calls it,
-  and shared code goes in a plain func both call.
+  The func is still a func the host also calls: the program may call it,
+  hold it, pass it, call it through `this.` and test it
+  (`kt_override_call.sngl`). A direct call doesn't run super; the host's
+  method does. On Kotlin the call is to the `MainScreenState` member, or the
+  file-level fun, the host's method calls
+  (`testdata/android_kt_override_call.txtar`). The checker used to refuse
+  every reference to one, and a build emitting no Kotlin dropped every one at
+  the splice, because their parameter types are often Android's; library code
+  must not be special, so a func a library wraps in pure SNGL has to stay one.
+  Now a build emitting no Kotlin keeps the clone and clears its
+  `KtOverride`, so the shaker roots it no longer: one nothing calls is shaken
+  like any func, one the program calls is generated, and one whose signature
+  names a `#[kt.native]` struct is declined by `codegen.declineKotlinTypes`,
+  where before the Go generator wrote `*android.os.Bundle` and gofmt faulted
+  (`TestKtOverrideOffKotlin`). The interpreter (`run`, `test`) never splices,
+  so it holds the func as the component's and runs what calls it.
 - **An override says when super runs, and may return.**
   `#[kt.override("m", super=before|after|never)]` sets
   `Func.KtOverrideSuper` (empty for `before`, so a default override's IR and

@@ -558,7 +558,6 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 					}
 				}
 				funcType := &ir.Type{Kind: ir.TypeFunc, Sig: sig}
-				c.refuseKtOverrideCall(fn, x.Pos)
 				return &ir.Ident{AST: x, Type: funcType, Name: x.Name, Sym: ir.SymRef(fn)}
 			}
 		}
@@ -579,9 +578,6 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 		c.rejectUnexported(x.Pos, sym)
 	}
 	c.reportUnusable(x.Pos, x.Name, sym)
-	if fn, ok := sym.(*ir.Func); ok {
-		c.refuseKtOverrideCall(fn, x.Pos)
-	}
 	// An alias of a type names the declaration it aliases: `Alias.member`
 	// is the enum's member. A constraint's is no value.
 	if a, ok := sym.(*ir.Alias); ok {
@@ -1790,7 +1786,6 @@ func (c *checker) inferQualifiedCall(sel *ast.SelectExpr, call *ast.CallExpr, ns
 				callee := &ir.Ident{Type: t, Name: v.Name, Sym: ir.SymRef(v), Qualifier: ns, SelAST: sel}
 				return &ir.Call{AST: call, Type: retType, Callee: callee, Args: args}
 			}
-			c.refuseKtOverrideCall(resolvedFunc, call.Pos)
 			return &ir.Call{AST: call, Type: retType, Func: ir.RefTo(resolvedFunc), Qualifier: ns, Args: args}
 		}
 	}
@@ -2035,7 +2030,6 @@ func (c *checker) inferMethodCallOn(sel *ast.SelectExpr, call *ast.CallExpr, rec
 			args = append([]ir.CallArg{{Value: receiverExpr}}, rest...)
 			receiverArg = true
 		}
-		c.refuseKtOverrideCall(fn, call.Pos)
 		retType := callRetType(sig)
 		return &ir.Call{AST: call, Type: retType, Func: ir.RefTo(fn), Args: args, ReceiverArg: receiverArg}
 	}
@@ -2607,7 +2601,6 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 					}
 				}
 				if ok {
-					c.refuseKtOverrideCall(fn, x.Pos)
 					params := fn.Params
 					if len(params) > 0 && params[0].Receiver {
 						params = params[1:]
@@ -5204,7 +5197,6 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 					argList.Pos = vn.Pos
 				}
 				args := c.checkCallArgs(argList, fn.FuncSig())
-				c.refuseKtOverrideCall(fn, vn.Pos)
 				if c.rejectCallInViewBody(vn.Pos, fn) {
 					return nil
 				}

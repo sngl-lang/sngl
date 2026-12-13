@@ -100,7 +100,10 @@ func source(path string) ir.Macro
 //     func changed(inPip bool) { pip = inPip }
 //
 // The func is the component's like any other, so what it writes the component
-// shows. Every func naming one method is called: the class component's own
+// shows, and the program may call it, hold it, pass it and test it too. A call
+// from SNGL runs the func alone: only the host's method calls the inherited
+// one. A build that emits no Kotlin has no host to call it, and there it is
+// an ordinary func. Every func naming one method is called: the class component's own
 // first, then the others in the order declared. `super` says when the
 // inherited method runs, and every func naming one method says the same.
 //

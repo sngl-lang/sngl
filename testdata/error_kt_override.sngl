@@ -28,41 +28,11 @@ component c ui.node {
     #[kt.override("onKeyUp", super=never)]
     func up(code int) => code == 4
 
-    #[kt.override("onUserLeaveHint")]
-    func stoppedRead() {}
-
     #[kt.override("onKeyUp", super=never)] // ERROR(check) "#[kt.override(\"onKeyUp\")] returns a value, so one func overrides it; up overrides it too"
     func upAgain(code int) => code == 5
 
     #[kt.override("onKeyDown", super=after)] // ERROR(check) "#[kt.override(\"onKeyDown\")] returns a value, so super cannot run after it; say super=before or super=never"
     func down(code int) => code == 4
-
-    func helper() bool {
-        return up(4) // ERROR(check) "up is #[kt.override(\"onKeyUp\")]; the platform calls it, so move the shared code into a plain func both call"
-    }
-
-    func held() {
-        var f = up // ERROR(check) "up is #[kt.override(\"onKeyUp\")]; the platform calls it, so move the shared code into a plain func both call"
-        f(4)
-    }
-
-    func viaThis() bool {
-        return this.up(4) // ERROR(check) "up is #[kt.override(\"onKeyUp\")]; the platform calls it, so move the shared code into a plain func both call"
-    }
-
-    func selectValue() {
-        var g = this.up // ERROR(check) "up is #[kt.override(\"onKeyUp\")]; the platform calls it, so move the shared code into a plain func both call"
-        g(1)
-    }
-
-    func selectRead() {
-        var l = this.stoppedRead // ERROR(check) "stoppedRead is #[kt.override(\"onUserLeaveHint\")]; the platform calls it, so move the shared code into a plain func both call"
-        var n = l
-    }
-
-    func asStatement() {
-        stopped() // ERROR(check) "stopped is #[kt.override(\"onStop\")]; the platform calls it, so move the shared code into a plain func both call"
-    }
 
     ui.text(value="x")
 }

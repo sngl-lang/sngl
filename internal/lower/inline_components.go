@@ -1576,13 +1576,14 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	}
 	funcStart := len(*hoist.funcs)
 	for _, f := range comp.Funcs {
-		// A #[kt.override] func is a method of a Kotlin host class: a build
-		// for a target that emits no Kotlin has nothing to call it, and its
-		// parameter types often have no spelling there.
-		if f.KtOverride != "" && st.language != "" && st.language != "kotlin" {
-			continue
-		}
 		clone := spliceCopy(f, typeArgs)
+		// A #[kt.override] func is a func a Kotlin host class also calls. A
+		// build for a target that emits no Kotlin has no host to call it, so
+		// the clone is an ordinary func there: the shaker no longer roots it,
+		// and it is generated only where the program reaches it.
+		if st.language != "" && st.language != "kotlin" {
+			clone.KtOverride, clone.KtOverrideSuper = "", ""
+		}
 		clone.Name = st.names.next(f.Name, "inst")
 		if f.Trigger != "" {
 			clone.Lowered.CopyOf = f

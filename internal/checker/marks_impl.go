@@ -472,14 +472,6 @@ func markKotlinOverride(m *mark) error {
 	return nil
 }
 
-// refuseKtOverrideCall refuses a call of a #[kt.override] func: the host class
-// calls it, and a build for a target that emits no Kotlin drops it.
-func (c *checker) refuseKtOverrideCall(fn *ir.Func, pos ast.Pos) {
-	if fn != nil && fn.KtOverride != "" {
-		c.error(pos, "%s is #[kt.override(%q)]; the platform calls it, so move the shared code into a plain func both call", fn.Name, fn.KtOverride)
-	}
-}
-
 // checkKtOverrides holds comp's funcs naming one host method to each other,
 // once their bodies say what they return. They all run, so they say the same
 // super; a method returning a value is the one func's, whose value it
