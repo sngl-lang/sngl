@@ -1,0 +1,35 @@
+# A gradle-free build compiles and dexes against the Maven libraries the
+# program declares, each fetched as the file its sha256 is of: the native
+# calls into androidx.browser, which the toolchain's own libraries do not
+# hold, so the build passes only with the declared library on its classpath.
+
+sngl build --platform=android --language=kotlin app.sngl
+[toolchain] exists app
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.source("native/tabs.kt")]
+#[kt.native("us.x.tabs.Tabs.toolbarColor")]
+func toolbarColor() int
+
+ui.app {
+    android.library(coord="androidx.browser:browser:1.8.0", sha256="2d6167b33bf6a064c37501501543702349e850ac62c732d1efa4e71063675456")
+    ui.text(value="{toolbarColor()}")
+}
+-- native/tabs.kt --
+package us.x.tabs
+
+import androidx.browser.customtabs.CustomTabColorSchemeParams
+
+object Tabs {
+    fun toolbarColor(): Long =
+        (CustomTabColorSchemeParams.Builder().setToolbarColor(7).build().toolbarColor ?: 0).toLong()
+}
+-- testrun/build/android/kotlin/app.sngl/1 --
+sha256:1ad6d78dcccf315120186518d4fca4ba
+{
+  "stdout": "app"
+}

@@ -151,7 +151,7 @@ app {
     main
 }
 -- testrun/android/kotlin/entry.sngl/main/1 --
-sha256:f1d4ca90628ee7761bfca00bf088f4ed
+sha256:336b4cacb554ce10c0fbff47a4995fa7
 {
   "results": [
     {
@@ -161,7 +161,7 @@ sha256:f1d4ca90628ee7761bfca00bf088f4ed
   ]
 }
 -- testrun/android/kotlin/fallback.sngl/main/1 --
-sha256:19343a98de027de104768ea537bece5b
+sha256:fc50c6cc0d75177d178c908145aade10
 {
   "results": [
     {

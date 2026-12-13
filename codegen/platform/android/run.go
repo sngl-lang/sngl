@@ -4,12 +4,14 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/xml"
 	"fmt"
 	"io"
 	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -160,19 +162,6 @@ func moveFile(src, dst string) error {
 // Android project, ensures an ADB device is available (starting an emulator
 // if needed), installs the APK, and launches the main activity.
 func (g *Generator) Run(dir string, opts *ir.StructLit) error {
-	if _, err := fetchAdb(); err != nil {
-		return err
-	}
-
-	if err := ensureDevice(); err != nil {
-		return err
-	}
-
-	apk, err := g.Build(dir, opts)
-	if err != nil {
-		return err
-	}
-
 	var cfg Config
 	if err := codegen.ApplyOptions(&cfg, opts); err != nil {
 		return fmt.Errorf("android: %w", err)
@@ -186,6 +175,26 @@ func (g *Generator) Run(dir string, opts *ir.StructLit) error {
 		}
 	}
 
+	// The launcher is resolved from what was generated before anything is
+	// built or a device is asked for: an app with none is declined.
+	component, err := launchComponent(dir, pkg)
+	if err != nil {
+		return err
+	}
+
+	if _, err := fetchAdb(); err != nil {
+		return err
+	}
+
+	if err := ensureDevice(); err != nil {
+		return err
+	}
+
+	apk, err := g.Build(dir, opts)
+	if err != nil {
+		return err
+	}
+
 	if err := adbInstall(apk, pkg); err != nil {
 		return err
 	}
@@ -194,7 +203,7 @@ func (g *Generator) Run(dir string, opts *ir.StructLit) error {
 	// Clear logcat so any FATAL EXCEPTION we surface is from this run.
 	exec.Command(adb, "logcat", "-c").Run()
 
-	if err := adbLaunch(pkg); err != nil {
+	if err := adbLaunch(component); err != nil {
 		return err
 	}
 
@@ -385,10 +394,62 @@ func installedIsDebug(adb, pkg string) (bool, string) {
 	return true, ""
 }
 
-func adbLaunch(pkg string) error {
+// launchComponent is the component `am start -n` starts for the app the
+// project in dir builds: pkg and the launcher activity its manifest names,
+// which is a program's own activity component where it declares one
+// (Config.activities), named as the program named it. An app whose manifest
+// has no launcher activity, or none that can be read, is declined: there is
+// nothing to start.
+func launchComponent(dir, pkg string) (string, error) {
+	for _, path := range []string{filepath.Join(dir, "AndroidManifest.xml"), filepath.Join(dir, "app", "src", "main", "AndroidManifest.xml")} {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			continue
+		}
+		if name := launcherActivity(data); name != "" {
+			return pkg + "/" + name, nil
+		}
+		break
+	}
+	return "", ir.Decline("android", "the app has no launcher: no activity in %s carries the MAIN/LAUNCHER intent filter; add #[android.launcher] to the activity component to start", pkg)
+}
+
+// launcherActivity is the android:name of the manifest's activity with an
+// intent filter holding action MAIN and category LAUNCHER, as isLauncher
+// asks, "" for none.
+func launcherActivity(manifest []byte) string {
+	type named struct {
+		Name string `xml:"name,attr"`
+	}
+	var m struct {
+		Activities []struct {
+			Name    string `xml:"name,attr"`
+			Filters []struct {
+				Actions    []named `xml:"action"`
+				Categories []named `xml:"category"`
+			} `xml:"intent-filter"`
+		} `xml:"application>activity"`
+	}
+	if xml.Unmarshal(manifest, &m) != nil {
+		return ""
+	}
+	has := func(l []named, name string) bool {
+		return slices.ContainsFunc(l, func(n named) bool { return n.Name == name })
+	}
+	for _, a := range m.Activities {
+		for _, f := range a.Filters {
+			if has(f.Actions, launcherAction) && has(f.Categories, launcherCategory) {
+				return a.Name
+			}
+		}
+	}
+	return ""
+}
+
+func adbLaunch(component string) error {
 	adb, _ := androidTool("adb")
-	slog.Info("exec", "cmd", "adb launch", "activity", pkg+"/.MainActivity")
-	launch := exec.Command(adb, "shell", "am", "start", "-n", pkg+"/.MainActivity")
+	slog.Info("exec", "cmd", "adb launch", "activity", component)
+	launch := exec.Command(adb, "shell", "am", "start", "-n", component)
 	launch.Stdout = os.Stdout
 	launch.Stderr = os.Stderr
 	return launch.Run()

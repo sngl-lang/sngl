@@ -8,6 +8,7 @@ import (
 
 	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/codegen/lang/kotlin"
+	"duckfam.us/sngl/ir"
 )
 
 // The scaffold is written straight to its writer rather than through
@@ -18,7 +19,8 @@ import (
 // scaffoldSources returns the scaffold's files under their names in the
 // project's own layout, which scaffoldFiles remaps for Gradle. The Gradle
 // build files are only there when d.Gradle, the adaptive-icon XML when
-// d.HasAdaptiveIcon, and colors.xml when d.Color is set.
+// d.HasAdaptiveIcon, colors.xml when d.Color is set, and the themes.xml pair
+// when the theme follows the device.
 func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 	file := func(name string, write func(io.Writer, scaffoldData)) *codegen.OutputFile {
 		return codegen.WriterFile(name, func(w io.Writer) { write(w, d) })
@@ -29,16 +31,10 @@ func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 	static := func(name, content string) *codegen.OutputFile {
 		return codegen.BytesFile(name, []byte(content))
 	}
-	files := []*codegen.OutputFile{
-		file("AndroidManifest.xml", writeManifestXML),
-		file("MainActivity.kt", writeMainActivityKt),
-		file("Theme.kt", writeThemeKt),
-	}
-	// A batch snapshot's activities each show a doc of their own package,
-	// whose process each activity starts; one program's app has one.
-	if len(d.Activities) == 0 {
-		files = append(files, file("SnglApplication.kt", func(w io.Writer, d scaffoldData) { writeApplicationKt(w, d.Package) }))
-	}
+	// The app's activity is a component, which MainScreen.kt declares.
+	files := []*codegen.OutputFile{file("AndroidManifest.xml", writeManifestXML), file("Theme.kt", writeThemeKt)}
+	// The app's Application is a component too, the library's or the
+	// program's; a batch snapshot's activities each start their own process.
 	if d.Gradle {
 		files = append(files,
 			file("gradle/app.build.gradle.kts", writeAppBuildGradle),
@@ -51,21 +47,77 @@ func scaffoldSources(d scaffoldData) []*codegen.OutputFile {
 	}
 	if d.HasAdaptiveIcon {
 		files = append(files,
-			static("res/mipmap-anydpi-v26/ic_launcher.xml", adaptiveIconXML),
-			static("res/mipmap-anydpi-v26/ic_launcher_round.xml", adaptiveIconXML),
+			static("res/mipmap-anydpi-v26/ic_launcher.xml", adaptiveIconXML(d.Monochrome)),
+			static("res/mipmap-anydpi-v26/ic_launcher_round.xml", adaptiveIconXML(d.Monochrome)),
 		)
 	}
 	if d.Color != "" {
 		files = append(files, printf("res/values/colors.xml", colorsXML, d.Color, d.Color))
 	}
+	// The window behind the first frame follows the device as Compose will:
+	// Theme.App is the platform's light theme, and its dark one at night.
+	if followsDevice(d.Theme) {
+		files = append(files,
+			printf("res/values/themes.xml", themesXML, lightWindowTheme),
+			printf("res/values-night/themes.xml", themesXML, darkWindowTheme),
+		)
+	}
 	return files
 }
 
-const launcherIntentFilter = `
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>`
+// The platform's themes the application's window is drawn in before the
+// app's first frame: no action bar, light or dark.
+const (
+	lightWindowTheme = "@android:style/Theme.Material.Light.NoActionBar"
+	darkWindowTheme  = "@android:style/Theme.Material.NoActionBar"
+)
+
+// followsDevice says the app's theme option is the device's: "system", or
+// unset.
+func followsDevice(theme string) bool { return theme != "light" && theme != "dark" }
+
+// windowTheme is the application's android:theme: the platform's own where
+// the app says light or dark, and Theme.App, which res/values and
+// res/values-night declare, where it follows the device.
+func windowTheme(theme string) string {
+	switch theme {
+	case "light":
+		return lightWindowTheme
+	case "dark":
+		return darkWindowTheme
+	}
+	return "@style/Theme.App"
+}
+
+// themesXML takes the parent of Theme.App.
+const themesXML = `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.App" parent="%s" />
+</resources>
+`
+
+// applicationElement is the <application> the manifest writes: the build's own
+// columns from d -- the class, ".<Application>" where d names one, cleartext
+// where set, and always the window's theme (windowTheme) -- joined with the
+// application element of d.Elements. A test's application is the
+// test, which starts no process: Robolectric would make the Application the
+// manifest names and open what it opens, so a test's names none.
+func applicationElement(d scaffoldData) ir.ManifestElement {
+	e := ir.ManifestElement{Tag: "application"}
+	if d.Application != "" && !d.TestMode {
+		e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "class", Value: "." + d.Application})
+	}
+	for _, from := range d.Elements {
+		if from.Tag == "application" {
+			e.Attrs = append(e.Attrs, from.Attrs...)
+		}
+	}
+	if d.Cleartext {
+		e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "cleartext", Value: "true"})
+	}
+	e.Attrs = append(e.Attrs, ir.ManifestAttr{Name: "theme", Value: windowTheme(d.Theme)})
+	return e
+}
 
 func writeManifestXML(w io.Writer, d scaffoldData) {
 	fmt.Fprintf(w, `<?xml version="1.0" encoding="utf-8"?>
@@ -74,18 +126,17 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
     android:versionCode="1"
     android:versionName="1.0">
     <uses-sdk android:minSdkVersion="%d" android:targetSdkVersion="%d" />`, d.Package, d.MinSdk, d.TargetSdk)
-	for _, p := range d.Permissions {
-		fmt.Fprintf(w, `
-    <uses-permission android:name="%s" />`, p)
+	// What the app asks for and defines is the manifest's, and the rest of
+	// what it declares is the application's.
+	inApplication := func(e ir.ManifestElement) bool { return e.Tag != "uses-permission" && e.Tag != "permission" }
+	for _, e := range d.Elements {
+		if !inApplication(e) {
+			writeManifestElement(w, e, d.Package, "    ")
+		}
 	}
 	io.WriteString(w, `
     <application`)
-	// A test's application is the test, which starts no process: Robolectric
-	// would make the Application the manifest names and open what it opens.
-	if len(d.Activities) == 0 && !d.TestMode {
-		io.WriteString(w, `
-        android:name=".SnglApplication"`)
-	}
+	writeManifestElement(w, applicationElement(d), d.Package, "        ")
 	fmt.Fprintf(w, `
         android:allowBackup="true"
         android:label="%s"`, d.AppName)
@@ -95,22 +146,39 @@ func writeManifestXML(w io.Writer, d scaffoldData) {
         android:roundIcon="@mipmap/ic_launcher_round"`)
 	}
 	io.WriteString(w, `
-        android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">`)
+        android:supportsRtl="true">`)
 	activities := d.Activities
 	if len(activities) == 0 {
-		activities = []ManifestActivity{{Name: "MainActivity", IsLauncher: true}}
+		activities = []ManifestActivity{goLauncher("MainActivity")}
 	}
 	for _, a := range activities {
 		fmt.Fprintf(w, `
         <activity
             android:name=".%s"
-            android:exported="true">`, a.Name)
-		if a.IsLauncher {
-			io.WriteString(w, launcherIntentFilter)
+            android:exported="%t"`, a.Name, a.Exported)
+		if a.SupportsPictureInPicture {
+			io.WriteString(w, `
+            android:supportsPictureInPicture="true"`)
+		}
+		if a.ConfigChanges != "" {
+			fmt.Fprintf(w, `
+            android:configChanges="%s"`, a.ConfigChanges)
+		}
+		if a.LaunchMode != "" {
+			fmt.Fprintf(w, `
+            android:launchMode="%s"`, a.LaunchMode)
+		}
+		io.WriteString(w, ">")
+		for _, f := range a.Filters {
+			writeManifestElement(w, f, d.Package, "            ")
 		}
 		io.WriteString(w, `
         </activity>`)
+	}
+	for _, e := range d.Elements {
+		if inApplication(e) && e.Tag != "application" {
+			writeManifestElement(w, e, d.Package, "        ")
+		}
 	}
 	io.WriteString(w, `
     </application>
@@ -133,50 +201,37 @@ type nopCloser struct{ io.Writer }
 
 func (nopCloser) Close() error { return nil }
 
-func writeMainActivityKt(w io.Writer, d scaffoldData) {
-	writeActivityKt(w, d, "MainActivity", "")
-}
-
-// writeActivityKt writes the Activity class that shows a screen: MainActivity
-// showing MainScreen, or for a batch snapshot one Activity per doc, showing
-// the MainScreen screenImport names in the doc's own package (`fqn as Alias`).
+// writeActivityKt writes a batch snapshot's Activity for one doc, showing the
+// MainScreen screenImport names in the doc's own package (`fqn as Alias`). An
+// app's activity is sngl:platform/android's `activity` component instead,
+// whose body a snapshot's sources-only build of the doc does not compose.
 func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
 	e := kotlinFile(w, d.Package)
 	e.RequireImport("android.os.Bundle")
 	e.RequireImport("androidx.activity.ComponentActivity")
 	e.RequireImport("androidx.activity.compose.setContent")
 	e.RequireImport("androidx.activity.enableEdgeToEdge")
-	e.RequireImport("androidx.activity.SystemBarStyle")
 	e.RequireImport(d.Package + ".ui.theme.AppTheme")
-	screen, process := "MainScreen", "SnglProcess"
-	if screenImport != "" {
-		screen = e.RequireImport(screenImport)
-		// The doc's package, which declares the SnglProcess its screen reads.
-		pkg, _, _ := strings.Cut(screenImport, ".MainScreen")
-		process = pkg + ".SnglProcess"
-	}
+	e.RequireImport(d.Package + ".ui.theme.appBarStyle")
+	screen := e.RequireImport(screenImport)
+	// The doc's package, which declares the SnglProcess its screen reads.
+	pkg, _, _ := strings.Cut(screenImport, ".MainScreen")
+	process := pkg + ".SnglProcess"
 	fmt.Fprintf(e, `class %s : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The theme is always light, so the bars' icons are always dark.
-        // The default follows the device's dark mode, which on a dark device
-        // drew white icons over the app's white.
+        // A recorded picture does not follow the phone: light, whatever
+        // the device or the option says.
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            statusBarStyle = appBarStyle(dark = false),
+            navigationBarStyle = appBarStyle(dark = false),
         )
         // Started already by SnglApplication where the manifest names it;
         // a host naming an Application of its own may not have.
         %s.start(this)`, class, process)
-	if d.HasTestAgentBootstrap {
-		io.WriteString(e, `
-        if ((intent?.getIntExtra("SNGL_AGENT_PORT", 0) ?: 0) > 0) {
-            TestAgentBootstrap.start(this)
-        }`)
-	}
 	fmt.Fprintf(e, `
         setContent {
-            AppTheme {
+            AppTheme(dark = false) {
                 %s()
             }
         }
@@ -186,14 +241,47 @@ func writeActivityKt(w io.Writer, d scaffoldData, class, screenImport string) {
 	e.Close()
 }
 
-// writeThemeKt writes AppTheme: Material's light scheme with the program's
-// accent as its primary where `color` sets one, and otherwise the device's
-// own colors where it has them (Android 12 on), Material's baseline before.
+// writeThemeKt writes AppTheme and appBarStyle. AppTheme is Material's
+// scheme, dark or light as d.Theme says -- the device's setting for "system"
+// or "" -- with the program's accent as its primary where `color` sets one,
+// and otherwise the device's own colors where it has them (Android 12 on),
+// Material's baseline before. Its content is on a full-window Surface of the
+// scheme's background, so a dark scheme is a dark window and not dark text on
+// the window's white. setContent's view wraps its content, so the Surface
+// fills the window itself, and holds the content in a Box, which measures it
+// as it would with no Surface: one the content's size was a box of the
+// scheme's background on the window's own, and a Surface handing its fill on
+// would stretch every root. appBarStyle is the system bars' style to match. Each takes
+// `dark`, null for what the option says: a class Go writes passes false, as
+// a recorded picture does not follow the phone.
 func writeThemeKt(w io.Writer, d scaffoldData) {
 	e := kotlinFile(w, d.Package+".ui.theme")
+	e.RequireImport("androidx.activity.SystemBarStyle")
+	e.RequireImport("androidx.compose.foundation.layout.Box")
+	e.RequireImport("androidx.compose.foundation.layout.fillMaxSize")
 	e.RequireImport("androidx.compose.material3.MaterialTheme")
+	e.RequireImport("androidx.compose.material3.Surface")
+	e.RequireImport("androidx.compose.material3.darkColorScheme")
 	e.RequireImport("androidx.compose.material3.lightColorScheme")
 	e.RequireImport("androidx.compose.runtime.Composable")
+	e.RequireImport("androidx.compose.ui.Modifier")
+	isDark, bars := "dark ?: isSystemInDarkTheme()", `when (dark) {
+    null -> SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+    true -> SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+    false -> SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+}`
+	switch d.Theme {
+	case "light", "dark":
+		isDark = "dark ?: " + strconv.FormatBool(d.Theme == "dark")
+		bars = `if (` + isDark + `) {
+    SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+} else {
+    SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+}`
+	default:
+		e.RequireImport("androidx.compose.foundation.isSystemInDarkTheme")
+	}
+	var scheme string
 	if a, ok := accentARGB(d.Accent); ok {
 		e.RequireImport("androidx.compose.ui.graphics.Color")
 		fmt.Fprintf(e, `private val Accent = Color(0x%s)
@@ -206,34 +294,44 @@ private val AccentColorScheme = lightColorScheme(
     tertiary = Accent,
 )
 
-@Composable
-fun AppTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = AccentColorScheme,
-        content = content
-    )
-}
+private val AccentDarkColorScheme = darkColorScheme(
+    primary = Accent,
+    onPrimary = Color.White,
+    secondary = Accent,
+    onSecondary = Color.White,
+    tertiary = Accent,
+)
 `, a)
-		e.Close()
-		return
-	}
-	e.RequireImport("androidx.compose.material3.dynamicLightColorScheme")
-	e.RequireImport("androidx.compose.ui.platform.LocalContext")
-	io.WriteString(e, `private val DefaultColorScheme = lightColorScheme()
+		scheme = `    val colorScheme = if (isDark) AccentDarkColorScheme else AccentColorScheme`
+	} else {
+		e.RequireImport("androidx.compose.material3.dynamicDarkColorScheme")
+		e.RequireImport("androidx.compose.material3.dynamicLightColorScheme")
+		e.RequireImport("androidx.compose.ui.platform.LocalContext")
+		io.WriteString(e, `private val DefaultColorScheme = lightColorScheme()
 
-@Composable
-fun AppTheme(content: @Composable () -> Unit) {
-    val colorScheme = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-        dynamicLightColorScheme(LocalContext.current)
-    } else {
-        DefaultColorScheme
-    }
-    MaterialTheme(
-        colorScheme = colorScheme,
-        content = content
-    )
-}
+private val DefaultDarkColorScheme = darkColorScheme()
 `)
+		scheme = `    val colorScheme = when {
+        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S ->
+            if (isDark) dynamicDarkColorScheme(LocalContext.current) else dynamicLightColorScheme(LocalContext.current)
+        isDark -> DefaultDarkColorScheme
+        else -> DefaultColorScheme
+    }`
+	}
+	fmt.Fprintf(e, `
+@Composable
+fun AppTheme(dark: Boolean? = null, content: @Composable () -> Unit) {
+    val isDark = %s
+%s
+    MaterialTheme(colorScheme = colorScheme) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Box { content() }
+        }
+    }
+}
+
+fun appBarStyle(dark: Boolean? = null): SystemBarStyle = %s
+`, isDark, scheme, bars)
 	e.Close()
 }
 
@@ -326,6 +424,10 @@ dependencies {
 	if d.HasGRPC {
 		fmt.Fprintf(w, `
     implementation("com.squareup.okhttp3:okhttp:%s")`, d.OkHttp)
+	}
+	for _, dep := range d.Dependencies {
+		fmt.Fprintf(w, `
+    implementation(%q)`, dep)
 	}
 	io.WriteString(w, `
     debugImplementation("androidx.compose.ui:ui-tooling")`)
@@ -441,12 +543,17 @@ zipStoreBase=GRADLE_USER_HOME
 zipStorePath=wrapper/dists
 `
 
-const adaptiveIconXML = `<?xml version="1.0" encoding="utf-8"?>
+// adaptiveIconXML layers the background, the foreground and the monochrome
+// drawable Android 13 tints for a themed icon.
+func adaptiveIconXML(monochrome string) string {
+	return `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background"/>
     <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+    <monochrome android:drawable="@drawable/` + monochrome + `"/>
 </adaptive-icon>
 `
+}
 
 // colorsXML takes the color twice.
 const colorsXML = `<?xml version="1.0" encoding="utf-8"?>

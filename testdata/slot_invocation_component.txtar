@@ -542,10 +542,14 @@ func main() {
 
 package test.sngl.app
 
+import test.sngl.app.ui.theme.AppTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.activity.ComponentActivity
 import android.content.Context
+import androidx.activity.compose.setContent
+import android.app.Application
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -558,6 +562,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material3.Text
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.activity.enableEdgeToEdge
+import test.sngl.app.ui.theme.appBarStyle
 
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
@@ -568,6 +574,12 @@ fun _snglSplit(s: String, sep: String): List<String> =
 class MainScreenState {
     var pages__inst0 by mutableStateOf(2)
     var visible__inst0 by mutableStateOf(true)
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created__inst0(saved: android.os.Bundle?) {
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
+    }
 }
 
 object SnglProcess {
@@ -583,6 +595,34 @@ object SnglProcess {
     fun started(context: Context): MainScreenState {
         start(context)
         return state
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(p0: android.os.Bundle?) {
+        super.onCreate(p0)
+        val state = SnglProcess.started(this)
+        state.__live_self__inst1 = this
+        state.created__inst0(p0)
+        setContent {
+            AppTheme() {
+                MainScreen()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        val state = SnglProcess.started(this)
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+    }
+}
+
+class SnglApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        SnglProcess.context = applicationContext
+        SnglProcess.start(this)
     }
 }
 
@@ -624,6 +664,10 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
     }
+}
+
+fun edgeToEdge(a: androidx.activity.ComponentActivity) {
+    a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
@@ -796,6 +840,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:5064eca2c0de36463b115d6e477d350b
 -- run/kotlin/android --
-pass sha256:a3ed5c1e16d8170e29d164a943004a56
+pass sha256:d9397b218502b0ed8de4df788ae5c952
 -- run/none/html --
 pass sha256:34531a99f8a92820d817c99215af907c

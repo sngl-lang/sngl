@@ -65,7 +65,7 @@ ui.app {
     ui.text(value="x")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:1f377fa40a377ca52162fe260293b20c
+sha256:851fc87bb3d7a74bf1a081c85c6abfa3
 {
   "results": [
     {

@@ -11,7 +11,9 @@ const internetPermission = "android.permission.INTERNET"
 // permissions are what the app's manifest asks for: every
 // #[android.permission] on a declaration the program reaches -- a function
 // it calls, a component it renders -- and on this package's restatement of
-// an intrinsic a call's id names, sorted.
+// an intrinsic a call's id names, sorted. What was reached before anything
+// folded or inlined (ir.ReachedMarks.Permissions) is among them: a class
+// component's node is dropped by the lowering, and its marks went with it.
 func permissions(pkg *ir.Package) []string {
 	var out []string
 	add := func(ps []string) {
@@ -21,6 +23,7 @@ func permissions(pkg *ir.Package) []string {
 			}
 		}
 	}
+	add(pkg.Reached.Permissions)
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Call:
@@ -39,12 +42,4 @@ func permissions(pkg *ir.Package) []string {
 	})
 	slices.Sort(out)
 	return out
-}
-
-// withPermission is ps with p, once.
-func withPermission(ps []string, p string) []string {
-	if slices.Contains(ps, p) {
-		return ps
-	}
-	return append(slices.Clone(ps), p)
 }

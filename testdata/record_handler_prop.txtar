@@ -8892,10 +8892,14 @@ func main() {
 
 package test.sngl.app
 
+import test.sngl.app.ui.theme.AppTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.activity.ComponentActivity
 import android.content.Context
+import androidx.activity.compose.setContent
+import android.app.Application
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -8912,6 +8916,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
+import androidx.activity.enableEdgeToEdge
+import test.sngl.app.ui.theme.appBarStyle
 
 data class MenuItem__record(
     var label: String = "",
@@ -8933,6 +8939,12 @@ val languages: List<String> = listOf("en", "fr", "de")
 class MainScreenState {
     var language__inst0 by mutableStateOf("en")
     var visible__inst0 by mutableStateOf(true)
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created__inst0(saved: android.os.Bundle?) {
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
+    }
 }
 
 object SnglProcess {
@@ -8948,6 +8960,34 @@ object SnglProcess {
     fun started(context: Context): MainScreenState {
         start(context)
         return state
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(p0: android.os.Bundle?) {
+        super.onCreate(p0)
+        val state = SnglProcess.started(this)
+        state.__live_self__inst1 = this
+        state.created__inst0(p0)
+        setContent {
+            AppTheme() {
+                MainScreen()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        val state = SnglProcess.started(this)
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+    }
+}
+
+class SnglApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        SnglProcess.context = applicationContext
+        SnglProcess.start(this)
     }
 }
 
@@ -8989,6 +9029,10 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
     }
+}
+
+fun edgeToEdge(a: androidx.activity.ComponentActivity) {
+    a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
@@ -9224,6 +9268,6 @@ pass sha256:06bc58197014befb9673a071f33629ac
 -- run/go/html --
 pass sha256:aedc22bc47c6b84333416b6bb4ad67f9
 -- run/kotlin/android --
-pass sha256:5a8f5ce6dcdb8b310f620bf68f240da5
+pass sha256:5ea8dbf6c5c1a5ef498adf0d7623b5c4
 -- run/none/html --
 pass sha256:5bcefb363f0c3e499ce28f9cb6c26181

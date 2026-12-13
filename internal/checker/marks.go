@@ -293,6 +293,7 @@ type markVal struct {
 	num    int64
 	ident  string
 	idents []string
+	flag   bool
 	expr   ast.Expr
 }
 
@@ -334,12 +335,29 @@ func (a markArgs) Int(name string) int64 {
 	return 0
 }
 
+// Bool is the value of a bool-typed parameter.
+func (a markArgs) Bool(name string) bool {
+	if i := a.index(name); i >= 0 {
+		return a.vals[i].flag
+	}
+	return false
+}
+
 // Ident is the enum member an enum-typed parameter was given.
 func (a markArgs) Ident(name string) string {
 	if i := a.index(name); i >= 0 {
 		return a.vals[i].ident
 	}
 	return ""
+}
+
+// Strings is the value of a list[string] parameter, empty when the mark
+// supplied none.
+func (a markArgs) Strings(name string) []string {
+	if i := a.index(name); i >= 0 {
+		return a.vals[i].idents
+	}
+	return nil
 }
 
 // Idents is the value of a list-typed parameter, empty when the mark supplied
@@ -358,17 +376,20 @@ func (a markArgs) Idents(name string) []string {
 type argKind int
 
 const (
-	argExpr   argKind = iota // any expression; nothing reads one yet
-	argString                // constant string
-	argInt                   // constant integer
-	argIdent                 // one enum member, written bare
-	argIdents                // enum members: the remaining positional arguments, or a list by name
+	argExpr    argKind = iota // any expression; nothing reads one yet
+	argString                 // constant string
+	argInt                    // constant integer
+	argBool                   // true or false
+	argIdent                  // one enum member, written bare
+	argIdents                 // enum members: the remaining positional arguments, or a list by name
+	argStrings                // a list literal of constant strings
 )
 
 // markArgKind reads a parameter's declared type as an argument form, plus the
 // member names an enum-typed one accepts. A list of enum members is variadic:
 // the flags a mark carries are written as bare identifiers after its other
-// arguments, not as a list literal.
+// arguments, not as a list literal. A list of strings is a list literal, by
+// name or position, whose every element is a constant string.
 func markArgKind(t *ir.Type) (argKind, []string) {
 	if t == nil {
 		return argExpr, nil
@@ -378,11 +399,16 @@ func markArgKind(t *ir.Type) (argKind, []string) {
 		return argString, nil
 	case ir.TypeInt:
 		return argInt, nil
+	case ir.TypeBool:
+		return argBool, nil
 	case ir.TypeEnum:
 		return argIdent, enumMemberNames(t)
 	case ir.TypeList:
 		if len(t.Elems) == 1 && t.Elems[0] != nil && t.Elems[0].Kind == ir.TypeEnum {
 			return argIdents, enumMemberNames(t.Elems[0])
+		}
+		if len(t.Elems) == 1 && t.Elems[0] != nil && t.Elems[0].Kind == ir.TypeString {
+			return argStrings, nil
 		}
 	}
 	return argExpr, nil
@@ -516,6 +542,13 @@ func readMarkArg(kind argKind, enum []string, e ast.Expr, constVal func(string) 
 			return markVal{}, err
 		}
 		return markVal{set: true, num: n}, nil
+	case argBool:
+		// true and false are names, not literals, in the source.
+		id, ok := e.(*ast.IdentExpr)
+		if !ok || (id.Name != "true" && id.Name != "false") {
+			return markVal{}, fmt.Errorf("expected true or false")
+		}
+		return markVal{set: true, flag: id.Name == "true"}, nil
 	case argIdents:
 		list, ok := e.(*ast.ListExpr)
 		if !ok {
@@ -530,6 +563,21 @@ func readMarkArg(kind argKind, enum []string, e ast.Expr, constVal func(string) 
 			idents = append(idents, v.ident)
 		}
 		return markVal{set: true, idents: idents}, nil
+	case argStrings:
+		// Each element as argString reads one, names resolved.
+		list, ok := e.(*ast.ListExpr)
+		if !ok {
+			return markVal{}, fmt.Errorf("expected a list of strings")
+		}
+		strs := make([]string, 0, len(list.Elements))
+		for _, el := range list.Elements {
+			s, err := ast.EvalStringWith(el, constVal)
+			if err != nil {
+				return markVal{}, err
+			}
+			strs = append(strs, s)
+		}
+		return markVal{set: true, idents: strs}, nil
 	case argIdent:
 		id, ok := e.(*ast.IdentExpr)
 		if !ok {

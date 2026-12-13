@@ -51,9 +51,35 @@ func (g *Generator) Build(dir string, opts *ir.StructLit) (string, error) {
 		return filepath.Join(dir, "app", "build", "outputs", "apk", "debug", "app-debug.apk"), nil
 	}
 
-	tc, err := resolveToolchain(combo, fileExists(filepath.Join(dir, "SnglGrpc.kt")))
+	project, err := readProjectLibs(dir)
+	if err != nil {
+		return "", err
+	}
+	// The target's jvm option, or a library the native kotlinc cannot build
+	// against, makes this build a JVM one, and it says once who asked where
+	// the environment had not already.
+	libs, err := readProjectTools(dir)
+	if err != nil {
+		return "", err
+	}
+	jvm, asked := cfg.jvmTools(libs)
+	if asked != "" {
+		fmt.Fprintf(os.Stderr, "sngl: building with the JVM tools, asked for by %s\n", asked)
+	}
+	grpc := fileExists(filepath.Join(dir, "SnglGrpc.kt"))
+	tc, err := resolveToolchain(combo, grpc, project, jvm)
 	if err != nil {
 		return "", fmt.Errorf("resolving toolchain: %w", err)
 	}
-	return directBuild(dir, tc, cfg.minSdk())
+	// A native kotlinc missing a class builds again on the JVM kotlinc and
+	// d8, as a jvm=true build would.
+	return buildFallingBack(tc, func(tc *toolchain) (string, error) {
+		return directBuild(dir, tc, cfg.minSdk())
+	}, func() (*toolchain, error) {
+		tc, err := resolveToolchain(combo, grpc, project, true)
+		if err != nil {
+			return nil, fmt.Errorf("resolving toolchain: %w", err)
+		}
+		return tc, nil
+	})
 }

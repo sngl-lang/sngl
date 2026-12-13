@@ -41,7 +41,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 	for _, c := range pkg.Components {
 		onList[c] = true
 	}
-	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}}
+	st := &inlineCompState{pkg: pkg, main: main, cycles: cycles, reactive: reactive, platform: opts.Platform, language: opts.Language, placed: feats.Placement, instanceState: feats.InstanceState, copyInstances: feats.CopyInstances, declarative: feats.Declarative, nativeEffects: feats.Effects, genericComponents: feats.GenericComponents, onList: onList, names: namesOrOwn(opts.names), demoted: map[*ir.Func]bool{}, handleCells: opts.handleCells, varAt: map[*ir.Var]map[string]*ir.Var{}, handleOrigin: map[*ir.Var]*ir.Var{}, compInsts: map[*ir.Component][]componentInstance{}, methods: map[*ir.Var]map[*ir.Func][]*ir.Func{}, methodOwner: map[*ir.Func]*[]*ir.Func{}, methodOf: map[*ir.Func]handleMethod{}, classSpliced: map[*ir.Component]*classInstance{}}
 	st.readAbroad = handlesReadAbroad(pkg)
 	st.reach = testReachRoots(pkg, main, opts)
 	st.reach.instanceState = feats.InstanceState
@@ -377,6 +377,10 @@ type inlineCompState struct {
 	// hoist is where an inlined callee's own declarations land. Set per
 	// container as run() walks.
 	hoist hoistTarget
+	// activity is the class of the activity the walk is inside: the one whose
+	// node's children and slots it walks, or whose spliced roots it walks on a
+	// later round (ir.ActivityOf). A #[kt.override] func spliced here joins it.
+	activity string
 	// captureOnly, while spliceNestedCaptures runs, is the set of nested
 	// components that round may splice. Nil for the main walk.
 	captureOnly map[*ir.Component]bool
@@ -436,6 +440,42 @@ type inlineCompState struct {
 	// nativeEffects is Features.Effects: the platform brackets a lifetime
 	// itself, and an Enter bracket runs only in the settle passEffect writes.
 	nativeEffects bool
+	// language is the build's, which a class component's class is in or is
+	// not (foreignClass).
+	language string
+	// classSpliced is each class component (ir.HostClass) spliced already:
+	// the process's one instance of it, which a second render is, and what
+	// its splice made, for a second render's #id to reach.
+	classSpliced map[*ir.Component]*classInstance
+}
+
+// classInstance is the one splice of a class component: the copy of each of
+// its vars by name and of each of its funcs, and the funcs of the owner the
+// copies were hoisted onto.
+type classInstance struct {
+	vars  map[string]*ir.Var
+	funcs map[*ir.Func]*ir.Func
+	owner *[]*ir.Func
+}
+
+// foreignClass reports whether hc's class is in another language than the
+// build's (ir.ForeignHostClass).
+func (st *inlineCompState) foreignClass(hc *ir.HostClass) bool {
+	return ir.ForeignHostClass(st.pkg, hc, st.language)
+}
+
+// reachInstance makes h, the #id of a second render of a class component,
+// the one instance's: a read through it is a read of the instance's copy
+// (resolveHandleVarReads), and a call through it a call of the instance's
+// method (repointHandleCalls), as a read through the first render's id is.
+func (st *inlineCompState) reachInstance(h *ir.Var, inst *classInstance) {
+	if st.varAt[h] == nil {
+		st.varAt[h] = map[string]*ir.Var{}
+	}
+	maps.Copy(st.varAt[h], inst.vars)
+	for decl, clone := range inst.funcs {
+		st.recordMethod(h, decl, clone, inst.owner)
+	}
 }
 
 // Pointers rather than values because the append must be visible to the owner.
@@ -1118,8 +1158,20 @@ func (st *inlineCompState) inlineStmtsCtx(stmts []ir.Stmt, rc reactiveCtx) ([]ir
 }
 
 func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, bool, error) {
+	// A root of an activity's spliced body is walked inside that activity: on
+	// the round after the splice its node is gone, and only the roots say.
+	if a := ir.ActivityOf(s); a != "" && a != st.activity {
+		was := st.activity
+		st.activity = a
+		defer func() { st.activity = was }()
+	}
 	switch n := s.(type) {
 	case *ir.NodeInst:
+		// What an activity's node holds is that activity's content.
+		was := st.activity
+		if comp := n.Component.In(st.pkg); comp != nil && comp.HostClass != nil && comp.HostClass.Kind == "activity" {
+			st.activity = comp.HostClass.Name
+		}
 		childRC := rc
 		// A page a target answers itself is mounted and unmounted as its
 		// stack moves, which is what a reactive `if` does: what it renders is
@@ -1143,6 +1195,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 		if err != nil {
 			return nil, false, err
 		}
+		st.activity = was
 		chCh = chCh || slotsCh
 		anyHandlerCh := false
 		for _, h := range n.Handlers {
@@ -1155,6 +1208,53 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 			}
 			h.Func.Block = hbody
 			anyHandlerCh = anyHandlerCh || hCh
+		}
+		// A class component (ir.HostClass) is one instance for the process,
+		// which the host makes: spliced where it is first rendered, and every
+		// other unconditional render of it is that instance, so it is dropped
+		// -- a service draws nothing, and its state and funcs are spliced
+		// once. Where it would be one per showing -- under a reactive `if`,
+		// a `for`, or in a component built at run time -- it is built at run
+		// time too, which the platform declines. A second render's #id is the
+		// instance's (reachInstance); one handing the instance props, content,
+		// handlers, bindings or a ref is declined rather than dropped with
+		// them.
+		if comp := n.Component.In(st.pkg); st.captureOnly == nil && comp != nil && comp.HostClass != nil {
+			// A class in another language than the build's is a class of
+			// another target: this one has no host to make it. A service
+			// draws nothing, so its render is dropped as the render of a
+			// library another platform links is (ir.LibraryProps), unless
+			// the program reads it -- through its #id, a binding or a ref --
+			// which here would read state nothing holds. An activity holds
+			// what it shows, which dropped with it would be a program that
+			// silently showed less.
+			if st.foreignClass(comp.HostClass) {
+				hc := comp.HostClass
+				switch {
+				case hc.Kind == "activity":
+					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make; render it under that target's root", nodePos(n), comp.Name, ir.HostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
+				case st.handleRead(st.spliceHandle(n)) || len(n.Bindings) > 0 || n.Ref != nil:
+					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make, and the program reads it here; read it only where that target is built", nodePos(n), comp.Name, ir.HostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
+				}
+				return nil, true, nil
+			}
+			if rc.in || rc.repeated || st.hoist.comp != nil && st.hoist.comp != st.main {
+				if err := st.instantiateRuntime(n); err != nil {
+					return nil, false, err
+				}
+				st.keep[comp] = true
+				ir.MarkRuntimeInstance(st.pkg, comp)
+				return []ir.Stmt{n}, chCh || anyHandlerCh, nil
+			}
+			if inst := st.classSpliced[comp]; inst != nil {
+				if len(n.Props) > 0 || len(n.Slots) > 0 || len(n.Children) > 0 || len(n.Handlers) > 0 || len(n.Bindings) > 0 || n.Ref != nil {
+					return nil, false, ir.Decline(st.platform, "%s: component %s is the host class %s, one instance for the process, rendered already; a second render hands it props, content or handlers the one instance would not have: render it once", nodePos(n), comp.Name, comp.HostClass.Name)
+				}
+				if h := st.spliceHandle(n); h != nil {
+					st.reachInstance(h, inst)
+				}
+				return nil, true, nil
+			}
 		}
 		// Skip inlining when this NodeInst sits inside a reactive control-flow
 		// construct, or when its target is part of a recursive cycle. Either
@@ -1477,6 +1577,13 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	funcStart := len(*hoist.funcs)
 	for _, f := range comp.Funcs {
 		clone := spliceCopy(f, typeArgs)
+		// A #[kt.override] func is a func a Kotlin host class also calls. A
+		// build for a target that emits no Kotlin has no host to call it, so
+		// the clone is an ordinary func there: the shaker no longer roots it,
+		// and it is generated only where the program reaches it.
+		if st.language != "" && st.language != "kotlin" {
+			clone.KtOverride, clone.KtOverrideSuper = "", ""
+		}
 		clone.Name = st.names.next(f.Name, "inst")
 		if f.Trigger != "" {
 			clone.Lowered.CopyOf = f
@@ -1488,6 +1595,15 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 		}
 		renames[f] = clone.Name
 		symRenames[f] = clone
+		// The class an override is a method of: its own component's where that
+		// is one, else the activity whose content this instance renders in.
+		if clone.KtOverride != "" {
+			if comp.HostClass != nil {
+				clone.KtOverrideClass = comp.HostClass.Name
+			} else if st.activity != "" {
+				clone.KtOverrideClass = st.activity
+			}
+		}
 		if !hoist.method {
 			dropReceiver(clone)
 			st.demoted[clone] = true
@@ -1504,6 +1620,21 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 				st.recordMethod(h, f, clone, hoist.funcs)
 			}
 		}
+	}
+
+	// A class component is spliced once, and a second render reaches what
+	// this splice made.
+	if comp.HostClass != nil && st.captureOnly == nil {
+		inst := &classInstance{vars: map[string]*ir.Var{}, funcs: map[*ir.Func]*ir.Func{}, owner: hoist.funcs}
+		for _, v := range comp.Vars {
+			if c, ok := symRenames[v].(*ir.Var); ok {
+				inst.vars[v.Name] = c
+			}
+		}
+		for _, f := range comp.Funcs {
+			inst.funcs[f] = symRenames[f].(*ir.Func)
+		}
+		st.classSpliced[comp] = inst
 	}
 
 	// The node a wrapper renders takes the handle the call site's splice gave
@@ -1670,6 +1801,11 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	instances := n.Instances
 	if n.ID != "" && !override {
 		instances = append(slices.Clip(instances), n.ID)
+	}
+	// An activity's roots say whose they are, which a later round's walk and
+	// the codegen read (ir.ActivityOf): the node is gone once spliced.
+	if hc := comp.HostClass; hc != nil && hc.Kind == "activity" {
+		instances = append(slices.Clip(instances), ir.ActivityRoot(hc.Name))
 	}
 	if len(instances) > 0 {
 		for _, s := range body {

@@ -166,20 +166,20 @@ func (c *checker) slotsAskedEmpty(comp *ir.Component) map[*ir.SlotDecl]bool {
 		changed = false
 		for _, k := range reached {
 			out := sets[k]
-			mark := func(e ir.Expr) {
-				_ = ir.WalkExprs(e, func(e ir.Expr) error {
-					if se, ok := e.(*ir.SlotEmpty); ok && slices.Contains(k.Slots, se.Slot) && !out[se.Slot] {
-						out[se.Slot] = true
-						changed = true
-					}
-					return nil
-				})
+			// One walk of a body reaches every expression in it: asked again
+			// of each expression's own subtree, as this was, the walk was
+			// quadratic in a body's depth and made a closure per expression
+			// (design/performance.md).
+			asks := func(e ir.Expr) error {
+				if se, ok := e.(*ir.SlotEmpty); ok && slices.Contains(k.Slots, se.Slot) && !out[se.Slot] {
+					out[se.Slot] = true
+					changed = true
+				}
+				return nil
 			}
+			mark := func(e ir.Expr) { _ = ir.WalkExprs(e, asks) }
 			for _, body := range c.renderedBodies(k) {
-				_ = ir.WalkExprs(body, func(e ir.Expr) error {
-					mark(e)
-					return nil
-				})
+				_ = ir.WalkExprs(body, asks)
 				ir.WalkView(body, func(s ir.Stmt) bool {
 					node, ok := s.(*ir.NodeInst)
 					if !ok || node.Component.In(c.pkg) == nil {

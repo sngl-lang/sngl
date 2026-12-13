@@ -77,6 +77,11 @@ type navStackK struct {
 	// startSearch is the search for the start where the build did not answer
 	// it, run when the stack is composed.
 	startSearch ir.Expr
+	// entryInState says a member of the state class -- a computed or a func
+	// hoisted there -- reads canGoBack of the stack, which reads the entry
+	// showing (emitNavCanGoBack): the state keeps it, which the controller's
+	// destination listener sets as the stack moves (emitNavState).
+	entryInState bool
 }
 
 type navPageK struct {
@@ -512,6 +517,22 @@ func emitNavState(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *
 		}
 		if toState {
 			fmt.Fprintf(b, "    state.%s__nav = %s__nav\n", st.name, st.name)
+			if st.entryInState {
+				// Handed over where the stack moves, never written while
+				// composing: the controller's listener sets the state's entry
+				// (and fires as it is added), and the composition leaving
+				// takes it back where its controller is still the state's, so
+				// a second live composition of the screen neither fights this
+				// one nor finds its dead entry.
+				fmt.Fprintf(b, "    %s(%s__nav) {\n", kc.Name(ktDisposableEffect), st.name)
+				fmt.Fprintf(b, "        val %s__onEntry = %s.OnDestinationChangedListener { c, _, _ -> state.%s__entry = c.currentBackStackEntry }\n", st.name, kc.Name(ktNav+"NavController"), st.name)
+				fmt.Fprintf(b, "        %s__nav.addOnDestinationChangedListener(%s__onEntry)\n", st.name, st.name)
+				b.WriteString("        onDispose {\n")
+				fmt.Fprintf(b, "            %s__nav.removeOnDestinationChangedListener(%s__onEntry)\n", st.name, st.name)
+				fmt.Fprintf(b, "            if (state.%s__nav === %s__nav) state.%s__entry = null\n", st.name, st.name, st.name)
+				b.WriteString("        }\n")
+				b.WriteString("    }\n")
+			}
 		}
 	}
 	if len(stacks) > 0 {
@@ -528,10 +549,51 @@ func emitNavState(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *
 func emitNavStateMembers(pkg *ir.Package, b *strings.Builder, stacks []*navStackK, kc *kotlin.KtIRContext) {
 	for _, st := range stacks {
 		fmt.Fprintf(b, "    lateinit var %s__nav: androidx.navigation.NavHostController\n", st.name)
+		if st.entryInState {
+			stateDelegate(kc)
+			fmt.Fprintf(b, "    var %s__entry: %s? by %s(null)\n", st.name, kc.Name(ktNav+"NavBackStackEntry"), kc.Name(ktMutableStateOf))
+		}
 		if st.start != nil {
 			rec := exportName(st.start.record.Def.In(pkg).Name)
 			fmt.Fprintf(b, "    val %s__current: %s get() = %s(if (::%s__nav.isInitialized) %s__nav.currentBackStackEntry else null) ?: %s\n", st.name, rec, recordFunc(st.start.record.Def.In(pkg)), st.name, st.name, st.startValueKt(kc))
 		}
+	}
+}
+
+// markEntriesInState notes each of stacks whose canGoBack one of fns, the
+// state class's members, reads (navStackK.entryInState). A member is written
+// outside the composable that declares the stack's entry, so the state keeps
+// one of its own, and the read there is of that.
+func markEntriesInState(pkg *ir.Package, stacks []*navStackK, fns []*ir.Func) {
+	if len(stacks) == 0 {
+		return
+	}
+	for _, fn := range fns {
+		_ = ir.Walk(fn, func(n ir.Node) error {
+			c, ok := n.(*ir.Call)
+			if !ok {
+				return nil
+			}
+			if f := c.Func.In(pkg); f == nil || f.Intrinsic != ir.NavCanGoBackID {
+				return nil
+			}
+			// The stack, as EmitIntrinsicCall hands it on: the receiver, or
+			// the first argument.
+			stack := c.Receiver
+			if stack == nil && len(c.Args) > 0 {
+				stack = c.Args[0].Value
+			}
+			id, ok := stack.(*ir.Ident)
+			if !ok {
+				return nil
+			}
+			for _, st := range stacks {
+				if st.name == id.Name {
+					st.entryInState = true
+				}
+			}
+			return nil
+		})
 	}
 }
 

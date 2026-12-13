@@ -1,0 +1,40 @@
+# A class component (#[android.component] with its #[kt.self] var) is one
+# instance for the process, which the host makes: rendered under an `if` or a
+# `for` it would be one per showing, and the host reaches only one that is
+# always there. The build says so rather than write a class nothing makes.
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=out app.sngl
+stderr 'component host is the host class MainActivity'
+stderr 'rendered conditionally or repeated'
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("androidx.activity.ComponentActivity")]
+struct Activity {}
+
+#[android.component(activity)]
+component host(surfaces ...component ui.surface) ui.surface {
+    #[kt.self("MainActivity")]
+    var self Activity
+
+    surfaces
+}
+
+component chooser ui.surface {
+    var show = true
+
+    if show {
+        host {
+            ui.window(title="x") {
+                ui.button(text="hide", @click { show = false })
+            }
+        }
+    }
+}
+
+android.app #phone(package="us.x.host") {
+    chooser()
+}

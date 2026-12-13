@@ -50,7 +50,7 @@ func testActionsPress(t test.Test, c app) {
     t.assert(c.shown.value == "idle")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:3d51a9f998a9be36f6c671963f0494fe
+sha256:5946c3cc713fdebab721a2146615b7b4
 {
   "results": [
     {

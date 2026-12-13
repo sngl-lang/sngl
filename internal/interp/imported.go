@@ -15,7 +15,7 @@ func (env *Env) importedVarOwner(sym ir.Symbol) *Env {
 		return nil
 	}
 	root := env.programRoot()
-	if _, ok := root.vals[v]; ok {
+	if root.vals.has(v) {
 		return root
 	}
 	if root.imported == nil {
@@ -46,7 +46,7 @@ func (env *Env) importedVarOwner(sym ir.Symbol) *Env {
 	if err != nil {
 		return nil
 	}
-	root.vals[v] = copyOf(val, v.Init.ExprType())
+	root.vals.set(v, copyOf(val, v.Init.ExprType()))
 	return root
 }
 

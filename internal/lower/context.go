@@ -426,7 +426,7 @@ func addHiddenParams(pkg *ir.Package, reach Reachable, extraFuncs []*ir.Func) {
 			if !reach.Funcs[ctx][fn] || hasFuncParam(fn, paramName) {
 				continue
 			}
-			fn.Params = append(fn.Params, &ir.Param{Name: paramName, Type: ctx.Typ})
+			fn.Params = append(fn.Params, &ir.Param{Name: paramName, Type: ctx.Typ, Context: ctx})
 		}
 	}
 }

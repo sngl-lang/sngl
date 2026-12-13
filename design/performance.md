@@ -167,3 +167,151 @@ targets in parallel) is not a saving.
   (`lower.clearCopies`). `testdata/prop_setter_skips_an_equal_value.txtar`,
   `cmd/sngl/testdata/prop_setter_equal_value_stamps_its_copy_runs.txt` and
   `codegen/lang/c/testdata/run/equals.txtar` pin it.
+- **A package's C links are asked for once per question, not once per call
+  of it.** `ir.CalledCLinksExcept` answered each call of a C function with
+  `ReachedCLinksExcept` of the callee's package -- a set and a walk of that
+  package's imports -- and a gtk4 or win32 build calls into its platform's
+  package thousands of times; `golang.CLinks` did the same per unwrapped
+  call. The answer is the package's, so each of the two asks a package once
+  -- for the one call of `CalledCLinksExcept` or `CLinks`, which keeps
+  nothing afterwards: a build asks a few times, not thousands. Over the
+  root package's tests (December 2026) that was 2.0 GB of 62 GB allocated and
+  4.4 s of 357 s of CPU, and is 15 MB and 0.5 s.
+- **The pipeline fuzzer's Go check reads export data once per process.**
+  `checkGoFiles` made a gc importer per build, so every seed read the export
+  data of the runtimes its output imports, and of everything they import,
+  again: 5.3 GB of the 7.1 GB the check allocated over the root package's
+  tests, a ninth of all of them. An imported package is complete and never
+  written, so one importer, with a file set of its own, serves every check
+  (`importExported`); the check is 1.7 GB and 4.5 s of CPU where it was
+  11.1 s. A harness cost, not a build's: nothing a user runs changed.
+- **A scope's snapshot shares what the scope binds until one of them
+  writes.** The interpreter runs a function returning a value, and every
+  lambda, in a `Snapshot` of the scope that called it, and a snapshot was a
+  copy of the scope's map: every const, function and var of the package, for
+  a call of two arguments, and again for each call that one made.
+  `scopeCopy` alone was 52 GB of the 133 GB `cmd/sngl`'s tests allocated
+  (December 2026), and copying the maps 8% of their CPU before the collector
+  saw any of it. A scope's bindings are now layered (`interp.bindings`): a
+  snapshot freezes what the scope has written since its last one into a map
+  both sides read and neither writes, and each writes a map of its own over
+  it, so a snapshot costs what the scope wrote, not what it holds. A layer
+  no larger than twice the one going on top is merged into it, which keeps a
+  chain's depth logarithmic in what the scope binds however many snapshots a
+  loop takes. A binding removed over a layer that holds it is written as
+  gone, since `delete` cannot reach into a shared map. It reads exactly as
+  the copy did -- `TestBindingsSnapshotReadsAsACopy` holds a random history
+  of writes, removals and snapshots to a model that copies -- with one
+  difference a caller can see: `Snapshot` writes the scope it is taken of,
+  so two goroutines may not snapshot one scope at once (the optimizer's
+  package env is only ever read through a `Frame`). `cmd/sngl`'s tests
+  allocate 87 GB and take 408 s of CPU where they took 549 s;
+  `internal/optimize`'s take 21 s where they took 42 s.
+- **What a document's script asks of the package, it asks once per
+  compilation.** A static site is one html build writing a document per
+  page, and each document's script ended by walking the whole package five
+  times to learn whether it writes each helper's element anywhere
+  (`rendersReachEnd`, `rendersSwipe`, `rendersBack`, `rendersKeys`,
+  `rendersTag`), once for what a test reads through an instance
+  (`codegen.InstanceReads`, kept per window where its comment said per
+  build) and once for the elements a lowered write names (`inlineUpdated`);
+  and each page of a stack walked every page of it for the handles its own
+  document does not hold (`otherPagesNodes`). None of the answers is the
+  document's: the first seven are the package's, kept on the compilation's
+  `windowShared` beside the analysis it already shares, and the last is the
+  stack's (`stackNodes`). An answer stands for as long as the package does.
+  What a compilation edits of it before any document (`dropUnheardKeys`, the
+  one slot retarget) comes before the first ask; what a document can edit
+  -- `respellWindowWrites` drops its surface id's writes from the package's
+  funcs, once per distinct id -- forgets the answers (`forgetPackage`), so
+  a compilation with a second surface id asks again, as it would have
+  walked again. Any other per-document edit of the package has to do the
+  same (`TestWindowSharedForgetsThePackageWhenADocumentEditsIt`). On the docs site -- 1,762 files -- they were 257 s
+  of the build's 371 s of CPU, and it builds in 53 s of CPU and 43 s on the
+  clock where it took 355 s, writing the same bytes. `ir.Walk` allocates
+  nothing, so this is the one saving here that the allocation profile could
+  not show: the build's 17 GB is unchanged, and it is its CPU profile, taken
+  with `SNGL_CPUPROFILE` on the `sngl generate` the docsgen test runs, that
+  names it.
+- **The type walk asks about a Go type once per field, not once per
+  value.** `ir.RewriteTypes` looked each pointer and struct it visited up in
+  its table of types, keyed by `reflect.Type`: 12 s of the 22 s the walk
+  took over the root package's tests, and three in ten of the lookups were
+  for a node's syntax and positions, which it then stepped over. A field
+  declared as a pointer or a struct holds one type, so its answer is kept
+  on the struct's plan (`planField`); one declared as an interface keeps
+  the answer for the type it last held, which for a node's `AST` is the
+  only one it ever holds; a struct that is not the IR's -- a position -- is
+  left out of the plan. The tables that are still asked per value, the
+  walk's and the build's (`Build.info`), are keyed by the type's address
+  (`typeID`). The lookups are 4 s and the walk 19 s. It is still half a
+  dozen walks of everything a build owns, and that, not the lookup, is what
+  is left to take out of it.
+- **`slotsAskedEmpty` reads a body once.** The checker asked each
+  expression of a component's body whether it asks `.empty` of a slot by
+  walking that expression's own subtree, from inside a walk that already
+  reaches every expression: quadratic in a body's depth, with a closure
+  made per expression. One walk asks each expression directly. It was
+  1.9 GB and 4.4 s over the root package's tests and is 0.9 GB and 2.9 s;
+  what is left is that the answer for a library component is worked out
+  again by every check that reaches it, the memo being the checker's.
+- **A field a struct literal left out reads its zero from one literal per
+  type.** The interpreter gives a literal every field it did not write
+  (`fillOmittedFields`), and built the zero as an expression each time
+  (`ir.ZeroExpr`): a `ui.Style` writing two of its fifty fields made
+  forty-eight literals to read `null` out of, wherever one was evaluated.
+  The literal is kept per type for the run (`Env.zeroExpr`, shared by every
+  scope as the write log is). Only a literal: a list, a map or a struct is
+  evaluated to a value of its own, and is still made per use. `ZeroExpr` was
+  9.4 GB of what `cmd/sngl`'s tests allocated and is 4.1 GB, the rest being
+  those and the spreads; `copyOf` no longer makes a map of a struct's fields
+  per copy, which was time and not bytes (21 s to 16 s). What a store
+  copies -- 14 GB there, a struct's fields per bind of an argument -- is
+  the interpreter's largest cost left.
+- **The allocation budget.** What a build allocates has crept up more than
+  once without any one change being to blame, and a suite that makes
+  thousands of builds pays every byte of it thousands of times, so it is
+  held to a recorded number. `TestAllocBudget` (`internal/build`) compiles
+  each program under `internal/build/testdata/budget` for a few targets --
+  `build.ParsePackageFS`, `build.Check`, `build.Emit`, the library loaded
+  and every table made by a compile that is not counted, slog discarded --
+  and fails when the bytes or the allocations of one compile are more than
+  5% over the ceiling `testdata/alloc_budget.txt` records for it. `hello`
+  is what every build pays whatever it compiles, the library its target
+  reaches being copied, folded and lowered; `todo` adds a program's own
+  state, loop, component, derived function and folded call. Each is built
+  for html, android and gtk4, the last being the target whose library is
+  the largest. What is counted is the runtime's own `TotalAlloc` and
+  `Mallocs` around a compile, on one thread, the least of five: no
+  collection moves either, and whatever else the process does only adds.
+  Over repeated runs the numbers differ by about one part in ten thousand,
+  so the margin is not for noise but for what is not the compiler's doing
+  -- a Go release moving a map's layout, a library package gaining a
+  declaration. The failure says how to see where it went
+  (`go test ./internal/build -run TestAllocBudget -memprofile mem.prof`,
+  or `SNGL_MEMPROFILE` on one `sngl generate`). A build that has to cost
+  more is given a new ceiling on purpose, in a commit that says why:
+  `SNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget`.
+  `go tool verify -update` does not rewrite it, since a ceiling that
+  followed every rerecord would hold nothing. One more than 15% under its
+  ceiling fails too, asking for the same command: a saving is kept by
+  lowering the ceiling to it. The test takes about two seconds, and skips under `-race`, `-asan` and `-msan`, whose builds allocate what theirs do -- the race detector empties a `sync.Pool` at random, and a gtk4 `hello` measured a third over -- and off 64-bit.
+- **Where the suite's time goes (December 2026, each package alone on one
+  machine).** The root package takes 250 s, 317 s of CPU and 51 GB: the
+  `FuzzPipeline` seed run is 123 s of it, `TestGolden` 66 s and
+  `TestLibraryShared` 37 s, and seven tenths of its allocation is
+  `build.Emit`, split about evenly between the build's copy
+  (`ir.BuildOfOutput`), the optimizer, lowering and the generators; the
+  collector is a fifth of its CPU. `cmd/sngl` takes 292 s, 370 s of CPU and
+  82 GB: `sngl test` is most of it (`TestScript/examples_runs` alone is
+  106 s), in the build each group of tests makes for each target
+  (`testlaunch.Run`, lowering above all) and in the interpreter, whose
+  copies of values are now its largest allocation. `internal/cmd/docsgen`
+  takes 37 s, one build of the site. They took 276 s, 421 s and about 370 s
+  before the changes above, which were found by profiling each package
+  whole (`go test -cpuprofile -memprofile`, and `SNGL_CPUPROFILE` on the
+  site's build) rather than one build: a build of `hello` allocates what it
+  did, and what the suite pays is that build several thousand times over.
+  That is where the next saving is -- a library copied, folded and lowered
+  once per target rather than once per build, as above -- and it is what
+  the budget's `hello` watches.

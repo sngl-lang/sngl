@@ -1,7 +1,6 @@
 package android
 
 import (
-	"bufio"
 	"errors"
 	"fmt"
 	"io"
@@ -56,49 +55,15 @@ func (g *Generator) BatchSnapshot(docs []codegen.BatchDoc, width, height int) (m
 		return nil, err
 	}
 
-	// Per-doc codegen: emit MainScreen.kt for each doc into its own
-	// sub-package (avoids collisions on MainScreen / structs / enums /
-	// ErrorEvent across docs). Flatten filenames so directBuild's flat
-	// `*.kt` glob picks them all up; package declared inside the file
-	// doesn't need a matching directory.
-	manifestActs := make([]ManifestActivity, 0, len(plans))
-	for i, p := range plans {
-		screenSrc, err := generateDocMainScreen(g, p)
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", p.doc.ID, err)
-		}
-		screenPath := filepath.Join(tmpDir, fmt.Sprintf("MainScreen_%s.kt", p.sanitizedID))
-		if err := os.WriteFile(screenPath, screenSrc, 0o644); err != nil {
-			return nil, fmt.Errorf("writing %s: %w", screenPath, err)
-		}
-
-		actPath := filepath.Join(tmpDir, p.activityName+".kt")
-		if err := writeBatchActivity(actPath, p); err != nil {
-			return nil, fmt.Errorf("writing %s: %w", actPath, err)
-		}
-
-		manifestActs = append(manifestActs, ManifestActivity{
-			Name:       p.activityName,
-			IsLauncher: i == 0,
-		})
+	files, err := batchFiles(g, plans)
+	if err != nil {
+		return nil, err
 	}
-
-	// Base scaffold: Theme.kt + manifest with all activities + values resources.
-	noGradle := false
-	baseCfg := Config{Package: batchSnapshotPackage, Gradle: &noGradle}.withDefaults()
-	for _, f := range directBuildFilesWithActivities(baseCfg, manifestActs) {
-		path := filepath.Join(tmpDir, f.Name)
+	for name, content := range files {
+		path := filepath.Join(tmpDir, name)
 		os.MkdirAll(filepath.Dir(path), 0o755)
-		out, err := os.Create(path)
-		if err != nil {
-			return nil, fmt.Errorf("creating %s: %w", path, err)
-		}
-		_, writeErr := f.WriteTo(out)
-		if cerr := out.Close(); writeErr == nil {
-			writeErr = cerr
-		}
-		if writeErr != nil {
-			return nil, fmt.Errorf("writing %s: %w", path, writeErr)
+		if err := os.WriteFile(path, content, 0o644); err != nil {
+			return nil, fmt.Errorf("writing %s: %w", path, err)
 		}
 	}
 
@@ -142,6 +107,53 @@ func (g *Generator) BatchSnapshot(docs []codegen.BatchDoc, width, height int) (m
 			"failed", len(captureErrs), "ok", len(results))
 	}
 	return results, nil
+}
+
+// batchFiles is the bundled snapshot app's project, by name: each doc's
+// MainScreen.kt in its own sub-package (avoiding collisions on MainScreen /
+// structs / enums / ErrorEvent across docs) and the Activity showing it, then
+// the base scaffold -- Theme.kt, the manifest with every activity, the values
+// resources. Names are flat so directBuild's `*.kt` glob picks them all up; the
+// package declared inside a file needs no matching directory. A doc is
+// generated sources only in its sub-package, where its `.ui.theme` imports
+// resolve, so each doc also gets a Theme.kt of its own there.
+func batchFiles(g *Generator, plans []docPlan) (map[string][]byte, error) {
+	files := map[string][]byte{}
+	manifestActs := make([]ManifestActivity, 0, len(plans))
+	for i, p := range plans {
+		screenSrc, err := generateDocMainScreen(g, p)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", p.doc.ID, err)
+		}
+		files[fmt.Sprintf("MainScreen_%s.kt", p.sanitizedID)] = screenSrc
+		var theme strings.Builder
+		writeThemeKt(&theme, scaffoldData{Package: p.subPackage, Theme: "light"})
+		files[fmt.Sprintf("Theme_%s.kt", p.sanitizedID)] = []byte(theme.String())
+		var act strings.Builder
+		writeBatchActivityKt(&act, p)
+		files[p.activityName+".kt"] = []byte(act.String())
+
+		// The first is the launcher; every one is exported, as a snapshot
+		// starts each by name.
+		ma := ManifestActivity{Name: p.activityName, Exported: true}
+		if i == 0 {
+			ma = goLauncher(p.activityName)
+		}
+		manifestActs = append(manifestActs, ma)
+	}
+
+	noGradle := false
+	// Light, as each snapshot's activity draws: a recorded picture does not
+	// follow the phone.
+	baseCfg := Config{Package: batchSnapshotPackage, Gradle: &noGradle, theme: "light"}.withDefaults()
+	for _, f := range directBuildFilesWithActivities(baseCfg, manifestActs) {
+		var b strings.Builder
+		if _, err := f.WriteTo(&b); err != nil {
+			return nil, fmt.Errorf("writing %s: %w", f.Name, err)
+		}
+		files[f.Name] = []byte(b.String())
+	}
+	return files, nil
 }
 
 // docPlan captures the derived names used to emit and launch a single doc
@@ -200,23 +212,9 @@ func generateDocMainScreen(g *Generator, p docPlan) ([]byte, error) {
 	return nil, fmt.Errorf("codegen produced no MainScreen.kt")
 }
 
-// writeBatchActivity writes the wrapper Activity for one doc to path. Each
-// Activity lives in the base manifest package and imports the doc's
-// MainScreen from its sub-package under a unique alias.
-func writeBatchActivity(path string, p docPlan) error {
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	w := bufio.NewWriter(f)
-	writeBatchActivityKt(w, p)
-	if err := w.Flush(); err != nil {
-		f.Close()
-		return err
-	}
-	return f.Close()
-}
-
+// writeBatchActivityKt writes the wrapper Activity for one doc. Each Activity
+// lives in the base manifest package and imports the doc's MainScreen from its
+// sub-package under a unique alias.
 func writeBatchActivityKt(w io.Writer, p docPlan) {
 	writeActivityKt(w, scaffoldData{Package: batchSnapshotPackage}, p.activityName, p.subPackage+".MainScreen as "+p.screenAlias)
 }

@@ -5,6 +5,8 @@ import (
 	"path"
 	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"golang.org/x/mod/module"
 
@@ -20,47 +22,55 @@ var markImpls = map[markKey]markImpl{
 	{"internal/marks", "builtin"}:   markBuiltin,
 	{"internal/marks", "intrinsic"}: markIntrinsic,
 	// sngl:builtin's private copies, which keep the package free of imports.
-	{"builtin", "_builtin"}:            markBuiltin,
-	{"builtin", "_intrinsic"}:          markIntrinsic,
-	{"build", "opt"}:                   markBuildOpt,
-	{"family", "crosses"}:              markFamilyCrosses,
-	{"family", "eventless"}:            markFamilyEventless,
-	{"macro", "wildcard"}:              markWildcard,
-	{"macro", "construct"}:             markConstruct,
-	{"macro", "foreign"}:               markForeign,
-	{"macro", "owned"}:                 markOwned,
-	{"macro", "retains"}:               markRetains,
-	{"macro", "moves"}:                 markMoves,
-	{"language/c", "native"}:           markCNative,
-	{"language/c", "context"}:          markCContext,
-	{"language/c", "type"}:             markCType,
-	{"language/c", "release"}:          markCRelease,
-	{"language/c", "static"}:           markCStatic,
-	{"language/c", "outs"}:             markCOuts,
-	{"language/c", "frees"}:            markCFrees,
-	{"macro", "unusable"}:              markUnusable,
-	{"language/kotlin", "native"}:      markKotlinNative,
-	{"language/kotlin", "source"}:      markKotlinSource,
-	{"language/go", "native"}:          markGoNative,
-	{"language/go", "async"}:           markGoAsync,
-	{"language/js", "native"}:          markJSNative,
-	{"x/gen", "can"}:                   markGenCan,
-	{"x/gen", "cannot"}:                markGenCannot,
-	{"x/gen", "wants"}:                 markGenWants,
-	{"x/gen", "renders"}:               markGenRenders,
-	{"x/gen", "name"}:                  markGenName,
-	{"x/gen", "native"}:                markGenNative,
-	{"x/gen", "protocol"}:              markGenProtocol,
-	{"x/gen", "connects"}:              markGenConnects,
-	{"x/gen", "fires"}:                 markGenFires,
-	{"x/gen", "entry"}:                 markGenEntry,
-	{"ui/markup/md", "order"}:          markMdOrder,
-	{"json", "identifier"}:             markJSONIdentifier,
-	{"http", "identifier"}:             markHTTPIdentifier,
-	{"grpc", "message"}:                markGRPCMessage,
-	{"grpc", "field"}:                  markGRPCField,
-	{"grpc", "value"}:                  markGRPCValue,
-	{"platform/android", "permission"}: markAndroidPermission,
+	{"builtin", "_builtin"}:                  markBuiltin,
+	{"builtin", "_intrinsic"}:                markIntrinsic,
+	{"build", "opt"}:                         markBuildOpt,
+	{"family", "crosses"}:                    markFamilyCrosses,
+	{"family", "eventless"}:                  markFamilyEventless,
+	{"macro", "wildcard"}:                    markWildcard,
+	{"macro", "construct"}:                   markConstruct,
+	{"macro", "foreign"}:                     markForeign,
+	{"macro", "owned"}:                       markOwned,
+	{"macro", "retains"}:                     markRetains,
+	{"macro", "moves"}:                       markMoves,
+	{"language/c", "native"}:                 markCNative,
+	{"language/c", "context"}:                markCContext,
+	{"language/c", "type"}:                   markCType,
+	{"language/c", "release"}:                markCRelease,
+	{"language/c", "static"}:                 markCStatic,
+	{"language/c", "outs"}:                   markCOuts,
+	{"language/c", "frees"}:                  markCFrees,
+	{"macro", "unusable"}:                    markUnusable,
+	{"language/kotlin", "native"}:            markKotlinNative,
+	{"language/kotlin", "source"}:            markKotlinSource,
+	{"language/kotlin", "override"}:          markKotlinOverride,
+	{"language/kotlin", "self"}:              markKotlinSelf,
+	{"language/go", "native"}:                markGoNative,
+	{"language/go", "async"}:                 markGoAsync,
+	{"language/js", "native"}:                markJSNative,
+	{"x/gen", "can"}:                         markGenCan,
+	{"x/gen", "cannot"}:                      markGenCannot,
+	{"x/gen", "wants"}:                       markGenWants,
+	{"x/gen", "renders"}:                     markGenRenders,
+	{"x/gen", "name"}:                        markGenName,
+	{"x/gen", "native"}:                      markGenNative,
+	{"x/gen", "protocol"}:                    markGenProtocol,
+	{"x/gen", "connects"}:                    markGenConnects,
+	{"x/gen", "fires"}:                       markGenFires,
+	{"x/gen", "entry"}:                       markGenEntry,
+	{"ui/markup/md", "order"}:                markMdOrder,
+	{"json", "identifier"}:                   markJSONIdentifier,
+	{"http", "identifier"}:                   markHTTPIdentifier,
+	{"grpc", "message"}:                      markGRPCMessage,
+	{"grpc", "field"}:                        markGRPCField,
+	{"grpc", "value"}:                        markGRPCValue,
+	{"platform/android", "permission"}:       markAndroidPermission,
+	{"platform/android", "libraryFrom"}:      markAndroidLibraryFrom,
+	{"platform/android", "service"}:          markAndroidService,
+	{"platform/android", "component"}:        markAndroidComponent,
+	{"platform/android", "intentFilter"}:     markAndroidIntentFilter,
+	{"platform/android", "launcher"}:         markAndroidLauncher,
+	{"platform/android/manifest", "element"}: markManifestElement,
 }
 
 // markAndroidPermission implements #[android.permission("…")]: a permission
@@ -85,6 +95,96 @@ func markAndroidPermission(m *mark) error {
 	if !slices.Contains(info.Permissions, name) {
 		info.Permissions = append(info.Permissions, name)
 	}
+	return nil
+}
+
+// markAndroidService implements #[android.service(…)]: a service an android
+// app's manifest declares wherever the declaration is reached, collected as
+// its permissions are.
+func markAndroidService(m *mark) error {
+	svc := ir.AndroidService{
+		Class:                 m.args.String("class"),
+		ForegroundServiceType: m.args.String("foregroundServiceType"),
+		Action:                m.args.String("action"),
+		Exported:              m.args.Bool("exported"),
+	}
+	var info *ir.DeclInfo
+	switch d := m.sym.(type) {
+	case *ir.Func:
+		info = &d.DeclInfo
+	case *ir.Component:
+		info = &d.DeclInfo
+	default:
+		return fmt.Errorf("#[android.service] cannot mark %s; only a function or a component is reached", ast.DeclFormName(m.decl))
+	}
+	if svc.Class == "" {
+		return fmt.Errorf("#[android.service] requires a non-empty class")
+	}
+	for _, have := range info.Services {
+		if have == svc {
+			return nil
+		}
+		if have.Class == svc.Class {
+			return fmt.Errorf("#[android.service(%q)] is declared twice, and differently", svc.Class)
+		}
+	}
+	info.Services = append(info.Services, svc)
+	return nil
+}
+
+// markAndroidLibraryFrom implements #[android.libraryFrom("coord", "sha256")]:
+// each instance of the component names a Maven library in those props, which
+// are const strings so they are there to read where the node is written. A
+// third, `jvm`, names the const bool that says the library needs the JVM
+// tools.
+func markAndroidLibraryFrom(m *mark) error {
+	comp, ok := m.sym.(*ir.Component)
+	if !ok {
+		return fmt.Errorf("#[android.libraryFrom] cannot mark %s; only a component has instances", ast.DeclFormName(m.decl))
+	}
+	names := [2]string{m.args.String("coord"), m.args.String("sha256")}
+	for _, name := range names {
+		i := slices.IndexFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == name })
+		if i < 0 {
+			return fmt.Errorf("#[android.libraryFrom]: %s declares no prop %q", comp.Name, name)
+		}
+		if p := comp.Props[i]; !p.Const || p.Type == nil || p.Type.Kind != ir.TypeString {
+			return fmt.Errorf("#[android.libraryFrom]: the prop %q is a const string, which a build reads where the node is written", name)
+		}
+	}
+	jvm := m.args.String("jvm")
+	if jvm != "" {
+		i := slices.IndexFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == jvm })
+		if i < 0 {
+			return fmt.Errorf("#[android.libraryFrom]: %s declares no prop %q", comp.Name, jvm)
+		}
+		if p := comp.Props[i]; !p.Const || p.Type == nil || p.Type.Kind != ir.TypeBool {
+			return fmt.Errorf("#[android.libraryFrom]: the prop %q is a const bool, which a build reads where the node is written", jvm)
+		}
+	}
+	comp.LibraryProps = &ir.LibraryProps{Coord: names[0], SHA256: names[1], JVM: jvm}
+	return nil
+}
+
+// markManifestElement implements #[manifest.element("tag")]: each instance
+// of the component is one element of an android app's manifest, written from
+// its props, which are const strings, bools and ints so they are there to
+// read where the node is written.
+func markManifestElement(m *mark) error {
+	comp, ok := m.sym.(*ir.Component)
+	if !ok {
+		return fmt.Errorf("#[manifest.element] cannot mark %s; only a component has instances", ast.DeclFormName(m.decl))
+	}
+	tag := m.args.String("tag")
+	if tag == "" {
+		return fmt.Errorf("#[manifest.element] requires a non-empty tag")
+	}
+	for _, p := range comp.Props {
+		if !p.Const || p.Type == nil || p.Type.Kind != ir.TypeString && p.Type.Kind != ir.TypeBool && p.Type.Kind != ir.TypeInt {
+			return fmt.Errorf("#[manifest.element]: the prop %q is a const string, bool or int, which a build reads where the node is written", p.Name)
+		}
+	}
+	comp.ManifestTag = tag
 	return nil
 }
 
@@ -338,6 +438,447 @@ func markKotlinSource(m *mark) error {
 		info.KtSources = append(info.KtSources, ir.KtSource{Path: clean, Key: key, Text: string(data)})
 	}
 	return nil
+}
+
+// markKotlinOverride implements #[kt.override("method", super=…)]: the host
+// method a func written in a component's body is run by. The func stays the
+// component's, reading and writing its state as any other does; the host
+// class a build generates overrides the method and calls it. What the func
+// returns is known once its body is (checkKtOverrides).
+func markKotlinOverride(m *mark) error {
+	method := m.args.String("method")
+	const where = "only a func declared in a component body overrides a host method"
+	fn, ok := m.sym.(*ir.Func)
+	if !ok {
+		return fmt.Errorf("#[kt.override] cannot mark %s; %s", ast.DeclFormName(m.decl), where)
+	}
+	if method == "" {
+		return fmt.Errorf("#[kt.override] requires a method name")
+	}
+	if fn.Receiver == nil {
+		return fmt.Errorf("#[kt.override] cannot mark a top-level func; %s", where)
+	}
+	if fn.Receiver.Kind != ir.TypeComponent {
+		return fmt.Errorf("#[kt.override] cannot mark a method; %s", where)
+	}
+	fn.KtOverride = method
+	if super := m.args.Ident("super"); super != "before" {
+		fn.KtOverrideSuper = super
+	}
+	if m.c.ktOverrides == nil {
+		m.c.ktOverrides = map[*ir.Func]ast.Pos{}
+	}
+	m.c.ktOverrides[fn] = m.attr.Pos
+	return nil
+}
+
+// checkKtOverrides holds comp's funcs naming one host method to each other,
+// once their bodies say what they return. They all run, so they say the same
+// super; a method returning a value is the one func's, whose value it
+// returns, and super cannot run after that. A class component's onCreate and
+// onDestroy return nothing (ir.KtOverrideClassMethod). Which class a func of a component
+// that is no class joins is known only once a build places it, so funcs of
+// two components are held to this by the platform (hostOverrides).
+func (c *checker) checkKtOverrides(comp *ir.Component) {
+	first := map[string]*ir.Func{}
+	for _, fn := range comp.Funcs {
+		pos, ok := c.ktOverrides[fn]
+		if !ok {
+			continue
+		}
+		if comp.HostClass != nil {
+			if err := ir.KtOverrideClassMethod(fn); err != nil {
+				c.error(pos, "%s", err)
+				continue
+			}
+		}
+		if err := ir.KtOverrideConflict(fn, first[fn.KtOverride]); err != nil {
+			c.error(pos, "%s", err)
+			continue
+		}
+		if first[fn.KtOverride] == nil {
+			first[fn.KtOverride] = fn
+		}
+	}
+}
+
+// selfMark is what #[kt.self] said of a component's var, and
+// componentMark what #[android.component] said of a component: two marks on
+// two declarations, which checkHostClass pairs once the component's body is
+// read.
+type selfMark struct {
+	name string
+	pos  ast.Pos
+}
+
+type componentMark struct {
+	kind    string
+	service ir.AndroidService
+	// activity is an activity's own settings.
+	activity ir.ActivityOptions
+	pos      ast.Pos
+}
+
+// markKotlinSelf implements #[kt.self("Name")]: the component whose var it
+// marks is a subclass of the var's type, and the var is its `this`. The host
+// makes the instance, so the var has no initializer. What else the var must
+// be -- of a host type, the one so marked, on a component the platform says
+// the kind of -- waits for the body (checkHostClass).
+//
+// Recorded once its target is a component's var whatever else is wrong, so
+// one mistake is reported once rather than again as an unpaired mark.
+func markKotlinSelf(m *mark) error {
+	const where = "only a component's var is its class"
+	v, ok := m.sym.(*ir.Var)
+	if !ok || v.IsConst {
+		return fmt.Errorf("#[kt.self] cannot mark %s; %s", ast.DeclFormName(m.decl), where)
+	}
+	if v.Pkg != nil {
+		return fmt.Errorf("#[kt.self] cannot mark a package var; %s", where)
+	}
+	if m.c.selfMarks == nil {
+		m.c.selfMarks = map[*ir.Var]selfMark{}
+	}
+	m.c.selfMarks[v] = selfMark{name: m.args.String("name"), pos: m.attr.Pos}
+	if decl, ok := m.decl.(*ast.VarDecl); ok {
+		for _, spec := range decl.Specs {
+			if spec.Default != nil && slices.Contains(spec.Names, v.Name) {
+				return fmt.Errorf("#[kt.self] var %s takes no initializer; the host makes the instance", v.Name)
+			}
+		}
+	}
+	return nil
+}
+
+// markAndroidComponent implements #[android.component(kind, …)]: which
+// Android app component the class a component is (#[kt.self]) is. A
+// service's manifest entry is the rest of the arguments, which an activity's
+// does not take.
+func markAndroidComponent(m *mark) error {
+	comp, ok := m.sym.(*ir.Component)
+	if !ok {
+		return fmt.Errorf("#[android.component] cannot mark %s; only a component is a class", ast.DeclFormName(m.decl))
+	}
+	cm := componentMark{kind: m.args.Ident("kind"), pos: m.attr.Pos}
+	switch cm.kind {
+	case "service":
+		cm.service = ir.AndroidService{
+			ForegroundServiceType: m.args.String("foregroundServiceType"),
+			Action:                m.args.String("action"),
+			Exported:              m.args.Bool("exported"),
+		}
+	case "activity":
+		cm.activity = ir.ActivityOptions{
+			ExportedSet:              m.args.Has("exported"),
+			Exported:                 m.args.Bool("exported"),
+			LaunchMode:               m.args.String("launchMode"),
+			ConfigChanges:            m.args.String("configChanges"),
+			SupportsPictureInPicture: m.args.Bool("supportsPictureInPicture"),
+		}
+	}
+	if m.c.componentMarks == nil {
+		m.c.componentMarks = map[*ir.Component]componentMark{}
+	}
+	m.c.componentMarks[comp] = cm
+	var refused []string
+	switch cm.kind {
+	case "service":
+		refused = []string{"launchMode", "configChanges", "supportsPictureInPicture"}
+	case "activity":
+		refused = []string{"foregroundServiceType", "action"}
+	default:
+		refused = []string{"foregroundServiceType", "action", "exported", "launchMode", "configChanges", "supportsPictureInPicture"}
+	}
+	for _, arg := range refused {
+		if m.args.Has(arg) {
+			switch cm.kind {
+			case "application":
+				return fmt.Errorf("#[android.component(application)]: %s is not an application's", arg)
+			case "service":
+				return fmt.Errorf("#[android.component(service)]: %s is an activity's", arg)
+			}
+			return fmt.Errorf("#[android.component(%s)]: %s is a service's", cm.kind, arg)
+		}
+	}
+	return nil
+}
+
+// filterMark is an intent filter #[android.intentFilter] or
+// #[android.launcher] said of a component, held for checkHostClass to put on
+// its class: the filter, at the mark, and the mark's name for a diagnostic.
+type filterMark struct {
+	filter ir.ManifestElement
+	mark   string
+}
+
+// filterColumns are the list arguments of #[android.intentFilter] past
+// actions, each value a child of the tag the column is of, holding the one
+// attribute: the filter's categories, and then its data in the row's order.
+var filterColumns = [...]struct{ arg, tag, attr string }{
+	{"categories", "category", "name"},
+	{"schemes", "data", "scheme"},
+	{"hosts", "data", "host"},
+	{"paths", "data", "path"},
+	{"pathPrefixes", "data", "pathPrefix"},
+	{"mimeTypes", "data", "mimeType"},
+}
+
+// markAndroidIntentFilter implements #[android.intentFilter(actions=[…], …)]:
+// one <intent-filter> of the activity or service component it marks, an
+// <action> for each action, a <category> for each category, and a <data> for
+// each value of the data columns, holding that one attribute.
+func markAndroidIntentFilter(m *mark) error {
+	f := ir.ManifestElement{Tag: "intent-filter", Pos: m.attr.Pos}
+	child := func(tag, attr, value string) {
+		f.Children = append(f.Children, ir.ManifestElement{Tag: tag, Attrs: []ir.ManifestAttr{{Name: attr, Value: value}}, Pos: m.attr.Pos})
+	}
+	for _, a := range m.args.Strings("actions") {
+		if a != "" {
+			child("action", "name", a)
+		}
+	}
+	if len(f.Children) == 0 {
+		return fmt.Errorf("#[android.intentFilter] requires an action")
+	}
+	if slices.Contains(m.args.Strings("actions"), "") {
+		return fmt.Errorf("#[android.intentFilter]: actions holds \"\", which names nothing")
+	}
+	for _, col := range filterColumns {
+		for _, v := range m.args.Strings(col.arg) {
+			if v == "" {
+				return fmt.Errorf("#[android.intentFilter]: %s holds \"\", which names nothing", col.arg)
+			}
+			child(col.tag, col.attr, v)
+		}
+	}
+	return m.addFilter(f, "#[android.intentFilter]")
+}
+
+// markAndroidLauncher implements #[android.launcher]: the MAIN/LAUNCHER intent
+// filter, by name, of the activity it marks.
+func markAndroidLauncher(m *mark) error {
+	at := func(e ir.ManifestElement) ir.ManifestElement { e.Pos = m.attr.Pos; return e }
+	f := at(ir.ManifestElement{Tag: "intent-filter", Children: []ir.ManifestElement{
+		at(ir.ManifestElement{Tag: "action", Attrs: []ir.ManifestAttr{{Name: "name", Value: "android.intent.action.MAIN"}}}),
+		at(ir.ManifestElement{Tag: "category", Attrs: []ir.ManifestAttr{{Name: "name", Value: "android.intent.category.LAUNCHER"}}}),
+	}})
+	return m.addFilter(f, "#[android.launcher]")
+}
+
+// addFilter holds f for the component m marks, or refuses a mark on anything
+// else; which kind the component is waits for checkHostClass.
+func (m *mark) addFilter(f ir.ManifestElement, name string) error {
+	comp, ok := m.sym.(*ir.Component)
+	if !ok {
+		return fmt.Errorf("%s cannot mark %s; only an activity or a service component has intent filters", name, ast.DeclFormName(m.decl))
+	}
+	if m.c.filterMarks == nil {
+		m.c.filterMarks = map[*ir.Component][]filterMark{}
+	}
+	m.c.filterMarks[comp] = append(m.c.filterMarks[comp], filterMark{filter: f, mark: name})
+	return nil
+}
+
+// checkHostClass pairs comp's #[android.component] with its #[kt.self] var,
+// once its body is read, and records the class they make (ir.HostClass). The
+// two marks sit on two declarations, so neither one's handler sees both.
+func (c *checker) checkHostClass(comp *ir.Component) {
+	var self *ir.Var
+	for _, v := range comp.Vars {
+		sm, ok := c.selfMarks[v]
+		if !ok {
+			continue
+		}
+		if self != nil {
+			c.error(sm.pos, "#[kt.self] var %s: component %s is already bound, to var %s; a class has one this", v.Name, comp.Name, self.Name)
+			continue
+		}
+		self = v
+	}
+	// A target's override is checked on a copy of the declaration holding
+	// its vars, and the mark was written on the declaration.
+	declared := comp
+	if comp == c.installedOverride {
+		declared = c.overriddenBase
+	}
+	cm, marked := c.componentMarks[declared]
+	filters := c.filterMarks[declared]
+	if len(filters) > 0 && (!marked || cm.kind != "activity" && cm.kind != "service") {
+		for _, fm := range filters {
+			c.error(fm.filter.Pos, "%s: component %s is no activity or service", fm.mark, comp.Name)
+		}
+		filters = nil
+	}
+	switch {
+	case self == nil && !marked:
+		return
+	case self == nil:
+		c.error(cm.pos, "#[android.component] needs a #[kt.self] var: component %s declares no class's this", comp.Name)
+		return
+	case !marked:
+		c.error(c.selfMarks[self].pos, "#[kt.self] needs #[android.component] on component %s, to say what kind of class it is", comp.Name)
+		return
+	}
+	sm := c.selfMarks[self]
+	if !isKotlinHostType(self.Type) {
+		c.error(sm.pos, "#[kt.self]: %s is not a host type; a class extends a #[kt.native] struct", self.Type)
+	}
+	if cm.kind == "service" {
+		c.checkDrawsNothing(comp, "a service component", "a service")
+	}
+	if cm.kind == "application" {
+		for _, v := range comp.Vars {
+			if v != self {
+				c.error(varDeclPos(v.AST), "component %s declares var %s, and an application holds no state but its self", comp.Name, v.Name)
+			}
+		}
+		c.checkDrawsNothing(comp, "an application component", "an application")
+	}
+	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, Service: cm.service, Activity: cm.activity, Library: c.inLibSource()}
+	if hc.Name == "" {
+		r, size := utf8.DecodeRuneInString(comp.Name)
+		hc.Name = string(unicode.ToUpper(r)) + comp.Name[size:]
+	}
+	if hc.Kind == "service" {
+		hc.Service.Class = "." + hc.Name
+	}
+	for _, fm := range filters {
+		if fm.mark == "#[android.launcher]" && cm.kind == "service" {
+			c.error(fm.filter.Pos, "#[android.launcher]: component %s is a service; the launcher starts an activity", comp.Name)
+			continue
+		}
+		hc.Filters = append(hc.Filters, fm.filter)
+	}
+	_ = ir.WalkStmts(comp.Stmts, func(s ir.Stmt) error {
+		if p, ok := s.(*ir.ContextProvider); ok {
+			if id, ok := p.Value.(*ir.Ident); ok && id.Sym.Raw == ir.Symbol(self) {
+				hc.Provides = append(hc.Provides, p.Ref.Raw)
+			}
+		}
+		return nil
+	})
+	for _, fn := range comp.Funcs {
+		if fn.KtOverride != "" && fn.AST != nil {
+			hc.Own = append(hc.Own, fn.AST)
+		}
+	}
+	comp.HostClass = hc
+	self.SelfOf = hc
+}
+
+// checkDrawsNothing refuses a node in the body of a class component whose kind
+// draws nothing, with no composition to run its effects over the class's
+// lifecycle. What is refused is a node and a block of them; its vars and funcs
+// are process state, and a comment or a disabled node is none. subject starts
+// the message ("a service component"), kind is what draws nothing ("a service").
+func (c *checker) checkDrawsNothing(comp *ir.Component, subject, kind string) {
+	if comp.AST == nil {
+		return
+	}
+	i := slices.IndexFunc(comp.AST.Body.Stmts, func(stmt ast.Stmt) bool {
+		switch stmt.(type) {
+		case *ast.VisualNode, *ast.CallStmt, *ast.IfStmt, *ast.ForStmt, *ast.MatchStmt:
+			return true
+		}
+		return false
+	})
+	if i >= 0 {
+		name := strings.TrimPrefix(strings.TrimPrefix(kind, "a "), "an ")
+		c.error(*comp.AST.Body.Stmts[i].StmtPos(), "#[android.component(%s)]: %s's body is empty; %s draws nothing", name, subject, kind)
+	}
+}
+
+// checkApplicationFuncs refuses an application's func that touches state: the
+// class's funcs run before the process's state is made. It runs after the
+// purity fixed point, since whether a callee reads state is known only then.
+func (c *checker) checkApplicationFuncs(pkg *ir.Package) {
+	const why = "and an application's funcs run before the process's state is made"
+	for _, comp := range pkg.Components {
+		hc := comp.HostClass
+		if hc == nil || hc.Kind != "application" {
+			continue
+		}
+		for _, fn := range comp.Funcs {
+			// Reported at the func's line, not at the marks above it.
+			pos := funcDeclPos(fn)
+			if fn.AST != nil {
+				if fn.AST.Body != nil {
+					pos = *fn.AST.Body.ExprPos()
+				} else if fn.AST.Block.Pos.Line > 0 {
+					pos = fn.AST.Block.Pos
+				}
+			}
+			if len(fn.Writes) > 0 {
+				c.error(pos, "%s writes %s, %s", fn.Name, fn.Writes[0].Name, why)
+				continue
+			}
+			if i := slices.IndexFunc(fn.Reads, func(v *ir.Var) bool { return v != hc.SelfVar }); i >= 0 {
+				c.error(pos, "%s reads %s, %s", fn.Name, fn.Reads[i].Name, why)
+				continue
+			}
+			var callee *ir.Func
+			var ctx *ir.Context
+			_ = ir.Walk(fn.Block, func(n ir.Node) error {
+				switch x := n.(type) {
+				case *ir.ContextRead:
+					// Provider and composition state, which an application,
+					// with no provider above it, has none of.
+					if ctx == nil {
+						ctx = x.Ref.Raw
+					}
+				case *ir.Call:
+					// A call writing through its receiver is judged by the
+					// receiver, as the direct rule does: fn.Writes has it.
+					if f := x.Func.Raw; f != nil && callee == nil && !f.MutatesReceiver &&
+						f.Foreign.Name == "" && (f.Purity != ir.PurityPure || readsContext(f, nil)) {
+						callee = f
+					}
+				}
+				return nil
+			})
+			if ctx != nil {
+				c.error(pos, "%s reads the context %s, %s", fn.Name, ctx.Name, why)
+				continue
+			}
+			if callee != nil {
+				c.error(pos, "%s calls %s, which reads or writes state, %s", fn.Name, callee.Name, why)
+			}
+		}
+	}
+}
+
+// readsContext reports whether fn, or a func it calls, reads a context, which
+// the purity analysis does not count as a read.
+func readsContext(fn *ir.Func, seen map[*ir.Func]bool) bool {
+	if seen[fn] {
+		return false
+	}
+	if seen == nil {
+		seen = map[*ir.Func]bool{}
+	}
+	seen[fn] = true
+	found := false
+	_ = ir.Walk(fn.Block, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.ContextRead:
+			found = true
+		case *ir.Call:
+			if f := x.Func.Raw; f != nil && !found && readsContext(f, seen) {
+				found = true
+			}
+		}
+		return nil
+	})
+	return found
+}
+
+// isKotlinHostType reports whether t is a #[kt.native] struct.
+func isKotlinHostType(t *ir.Type) bool {
+	if t == nil || t.Kind != ir.TypeStruct {
+		return false
+	}
+	sd, ok := t.Decl.Raw.(*ir.StructDef)
+	return ok && sd.Foreign.Scheme == "kotlin"
 }
 
 // markKotlinNative implements #[kotlin.native("name")] and the module form.
@@ -1149,11 +1690,7 @@ func markGenName(m *mark) error {
 	}
 	comp.Gen.TargetName = name
 	comp.Gen.TargetLanguage = m.args.String("language")
-	// `true` is a name the library declares, and a mark's argument is read
-	// as it is written.
-	if id, ok := m.args.Expr("library").(*ast.IdentExpr); ok {
-		comp.Gen.Library = id.Name == "true"
-	}
+	comp.Gen.Library = m.args.Bool("library")
 	return nil
 }
 

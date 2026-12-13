@@ -324,29 +324,9 @@ func GenerateBatch(cfg BatchConfig) ([]Result, error) {
 		if bs, ok := plat.(codegen.BatchSnapshotter); ok && len(parsed) > 1 {
 			var batchDocs []codegen.BatchDoc
 			for _, p := range parsed {
-				// Optimize + lower each package before generating, exactly as the
-				// individual fallback path does (below). Generate() emits straight
-				// from IR and does NOT lower itself, so without this the batch
-				// would feed un-inlined components/widgets to codegen and render
-				// blank. Both rewrite in place and both are target-specific, so a
-				// document snapshotted for several platforms gets a copy per
-				// platform -- the second otherwise lowers what the first left.
-				pkg := prepare(p.pkg, platform, lang)
-				batchOptCfg := &optimize.Config{
-					Platform: platform,
-					Language: lang,
-					Dir:      p.dir,
-					Trust:    cfg.Trust,
-				}
-				if err := optimize.Optimize(pkg, batchOptCfg); err != nil {
-					return nil, fmt.Errorf("batch snapshot %s/%s: optimize: %w", p.entry.ID, platform, err)
-				}
-				batchFeats, err := codegen.CapsFor(lang, platform)
+				pkg, err := lowered(p.pkg, p.dir, platform, lang, cfg.Trust)
 				if err != nil {
-					return nil, err
-				}
-				if err := lower.Lower(pkg, batchFeats, lowerOptions(platform, lang)); err != nil {
-					return nil, fmt.Errorf("batch snapshot %s/%s: lower: %w", p.entry.ID, platform, err)
+					return nil, fmt.Errorf("batch snapshot %s/%s: %w", p.entry.ID, platform, err)
 				}
 				batchDocs = append(batchDocs, codegen.BatchDoc{
 					ID:   p.entry.ID,
@@ -416,27 +396,9 @@ func GenerateBatch(cfg BatchConfig) ([]Result, error) {
 				continue
 			}
 
-			pkg := prepare(p.pkg, platform, lang)
-			batchOptCfg := &optimize.Config{
-				Platform: platform,
-				Language: lang,
-				Dir:      p.dir,
-				Trust:    cfg.Trust,
-			}
-			if err := optimize.Optimize(pkg, batchOptCfg); err != nil {
-				return nil, fmt.Errorf("snapshot %s/%s: optimize: %w", p.entry.ID, platform, err)
-			}
-			batchFeats, err := codegen.CapsFor(lang, platform)
+			pkg, err := lowered(p.pkg, p.dir, platform, lang, cfg.Trust)
 			if err != nil {
-				return nil, err
-			}
-			if err := lower.Lower(pkg, batchFeats, lowerOptions(platform, lang)); err != nil {
-				return nil, fmt.Errorf("snapshot %s/%s: lower: %w", p.entry.ID, platform, err)
-			}
-			if !batchFeats.LowersNothing() {
-				if err := optimize.Optimize(pkg, batchOptCfg); err != nil {
-					return nil, fmt.Errorf("snapshot %s/%s: optimize2: %w", p.entry.ID, platform, err)
-				}
+				return nil, fmt.Errorf("snapshot %s/%s: %w", p.entry.ID, platform, err)
 			}
 			png, err := snapshotter.Snapshot(pkg, langT, cfg.Width, cfg.Height)
 			if err != nil {
@@ -491,6 +453,35 @@ func prepare(pkg *ir.Package, platform, lang string) *ir.Package {
 	// No options, so no option it could refuse.
 	build.PrepareTarget(pkg, build.Target{Platform: platform, Lang: lang})
 	return pkg
+}
+
+// lowered is the checked package a document was read into, made ready for a
+// platform to generate from: optimized, lowered and optimized again, which
+// is what a build does and what the batch and the one-document paths both
+// hand their snapshotter. Generate emits straight from the IR and lowers
+// nothing itself, and the passes rewrite in place and are the target's own,
+// so each platform gets a copy (prepare). The batch once skipped the second
+// optimize, which is what drops the style structs a lowered widget no longer
+// reads: its Kotlin named types nothing declared, and no batch built.
+func lowered(checked *ir.Package, dir, platform, lang string, policy *trust.Policy) (*ir.Package, error) {
+	pkg := prepare(checked, platform, lang)
+	optCfg := &optimize.Config{Platform: platform, Language: lang, Dir: dir, Trust: policy}
+	if err := optimize.Optimize(pkg, optCfg); err != nil {
+		return nil, fmt.Errorf("optimize: %w", err)
+	}
+	feats, err := codegen.CapsFor(lang, platform)
+	if err != nil {
+		return nil, err
+	}
+	if err := lower.Lower(pkg, feats, lowerOptions(platform, lang)); err != nil {
+		return nil, fmt.Errorf("lower: %w", err)
+	}
+	if !feats.LowersNothing() {
+		if err := optimize.Optimize(pkg, optCfg); err != nil {
+			return nil, fmt.Errorf("optimize2: %w", err)
+		}
+	}
+	return pkg, nil
 }
 
 // lowerOptions is what a snapshot hands lower.Lower for platform in lang, as

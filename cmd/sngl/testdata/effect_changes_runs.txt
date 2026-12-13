@@ -385,7 +385,7 @@ component shell ui.surface {
     }
 }
 -- testrun/android/kotlin/app.sngl/changes/1 --
-sha256:625419eeb84e6bacefbe18542518d490
+sha256:59e4142f7322ee83f18aa3fbf6559e15
 {
   "results": [
     {
@@ -419,7 +419,7 @@ sha256:625419eeb84e6bacefbe18542518d490
   ]
 }
 -- testrun/android/kotlin/app.sngl/field/1 --
-sha256:298b6748eccae794e32b7af7f1bded7a
+sha256:f210694bba19122d51811734f5c9d2ed
 {
   "results": [
     {
@@ -429,7 +429,7 @@ sha256:298b6748eccae794e32b7af7f1bded7a
   ]
 }
 -- testrun/android/kotlin/app.sngl/gated/1 --
-sha256:7139499b3c6d5cc819e46dd360c8d36d
+sha256:93ceebbbb1d2cb970350fc10610d37a7
 {
   "results": [
     {
@@ -439,7 +439,7 @@ sha256:7139499b3c6d5cc819e46dd360c8d36d
   ]
 }
 -- testrun/android/kotlin/app.sngl/partial/1 --
-sha256:9c2d6719bfe2e5eabf1b44d440e73e8e
+sha256:1e508c69d0923c2082aa600bcae76ef1
 {
   "results": [
     {
@@ -449,7 +449,7 @@ sha256:9c2d6719bfe2e5eabf1b44d440e73e8e
   ]
 }
 -- testrun/android/kotlin/app.sngl/rows/1 --
-sha256:762ed9d5d6c13c469a50844bc670ced2
+sha256:6fdf398cad03202bced12ac6fb0ab990
 {
   "results": [
     {
@@ -487,7 +487,7 @@ sha256:762ed9d5d6c13c469a50844bc670ced2
   ]
 }
 -- testrun/android/kotlin/app.sngl/twice/1 --
-sha256:f5387c2a8d3035c0d49800a6654f9aac
+sha256:36b786f4dc9c676bc5b71b5c533c014e
 {
   "results": [
     {

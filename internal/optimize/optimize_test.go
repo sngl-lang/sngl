@@ -515,11 +515,16 @@ func checkAndOptimizeFS(t *testing.T, fsys fs.FS, entry, platform, lang string) 
 	if err != nil {
 		t.Fatalf("parse: %v", err)
 	}
+	// The optimizer is run on the checked package, not on a build of it, and
+	// writes the packages it imports where they stand: a library of the
+	// check's own, since the process's keeps a directory package for every
+	// later check and marks it as no build's to write.
 	pkg, diags := checker.Check(doc, &checker.Config{
-		FS:       fsys,
-		Dir:      ".",
-		IsMain:   true,
-		Resolver: fsResolver{},
+		FS:             fsys,
+		Dir:            ".",
+		IsMain:         true,
+		Resolver:       fsResolver{},
+		PrivateLibrary: true,
 	})
 	for _, d := range diags {
 		if d.Severity == ir.Error {

@@ -147,7 +147,7 @@ const func columnPlacement(j ui.Justification) VerticalArrangement {
         spaceEvenly => arrangeSpaceEvenlyV
         center => arrangeCenterV
         end => arrangeBottom
-        unset, start => arrangeTop
+        unset, ui.Justification.start => arrangeTop
     }
 }
 
@@ -158,7 +158,7 @@ const func columnSpacing(j ui.Justification, gap Dp) VerticalArrangement {
         spaceEvenly => arrangeSpaceEvenlyV
         center => spacedByAlignedV(gap, alignCenterVertically)
         end => spacedByAlignedV(gap, alignBottom)
-        unset, start => spacedByV(gap)
+        unset, ui.Justification.start => spacedByV(gap)
     }
 }
 
@@ -173,7 +173,7 @@ const func rowPlacement(j ui.Justification) HorizontalArrangement {
         spaceEvenly => arrangeSpaceEvenlyH
         center => arrangeCenterH
         end => arrangeEnd
-        unset, start => arrangeStart
+        unset, ui.Justification.start => arrangeStart
     }
 }
 
@@ -184,7 +184,7 @@ const func rowSpacing(j ui.Justification, gap Dp) HorizontalArrangement {
         spaceEvenly => arrangeSpaceEvenlyH
         center => spacedByAlignedH(gap, alignCenterHorizontally)
         end => spacedByAlignedH(gap, alignHorizontalEnd)
-        unset, start => spacedByH(gap)
+        unset, ui.Justification.start => spacedByH(gap)
     }
 }
 
@@ -195,7 +195,7 @@ const func columnAlignment(a ui.Alignment) HorizontalAlignment {
     return match a {
         center => alignCenterHorizontally
         end => alignHorizontalEnd
-        unset, start, stretch, baseline => alignStart
+        unset, ui.Alignment.start, stretch, baseline => alignStart
     }
 }
 
@@ -203,7 +203,7 @@ const func rowAlignment(a ui.Alignment) VerticalAlignment {
     return match a {
         center => alignCenterVertically
         end => alignBottom
-        unset, start, stretch, baseline => alignTop
+        unset, ui.Alignment.start, stretch, baseline => alignTop
     }
 }
 

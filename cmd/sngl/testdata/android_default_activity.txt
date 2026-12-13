@@ -1,0 +1,193 @@
+# Every android app's Activity is sngl:platform/android's `activity`
+# component, which MainScreen.kt declares as `class MainActivity`: its
+# onCreate runs the component's own func (edge to edge, the process started)
+# and then sets the component's body, the theme around the window, as the
+# content. Go writes no MainActivity.kt and no SnglActivity.
+#
+# ui.app holds the activity in its android override.
+
+sngl generate --platform=android --language=kotlin --opt=main=true --out=app app.sngl
+grep 'class MainActivity : ComponentActivity\(\) \{' app/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'enableEdgeToEdge\(statusBarStyle = appBarStyle\(\), navigationBarStyle = appBarStyle\(\)\)' app/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'SnglProcess.start\(self__inst' app/app/src/main/java/test/sngl/app/MainScreen.kt
+grep -count=1 'AppTheme\(\) \{' app/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'android:name=".MainActivity"' app/app/src/main/AndroidManifest.xml
+! exists app/app/src/main/java/test/sngl/app/MainActivity.kt
+! grep SnglActivity app/app/src/main/java/test/sngl/app/MainScreen.kt
+
+# An android.app a program writes, with no activity of its own among its
+# surfaces, gets the same activity around them.
+
+sngl generate --target phone --out=bare bare.sngl
+grep 'class MainActivity : ComponentActivity\(\) \{' bare/app/src/main/java/us/x/MainScreen.kt
+grep 'enableEdgeToEdge\(statusBarStyle = appBarStyle\(\), navigationBarStyle = appBarStyle\(\)\)' bare/app/src/main/java/us/x/MainScreen.kt
+grep -count=1 'AppTheme\(\) \{' bare/app/src/main/java/us/x/MainScreen.kt
+grep 'android:name=".MainActivity"' bare/app/src/main/AndroidManifest.xml
+! exists bare/app/src/main/java/us/x/MainActivity.kt
+! grep SnglActivity bare/app/src/main/java/us/x/MainScreen.kt
+
+# Sources only, the host owns its Activity: the class is abstract, named
+# SnglMainActivity for the host to extend, and carries the component's
+# overrides, its onCreate func included, but sets no content -- the host
+# does.
+
+sngl generate --platform=android --language=kotlin --opt=main=false --out=src app.sngl
+grep 'abstract class SnglMainActivity : ComponentActivity\(\) \{' src/MainScreen.kt
+grep 'override fun onCreate\(' src/MainScreen.kt
+grep 'state.created__inst' src/MainScreen.kt
+! grep 'setContent' src/MainScreen.kt
+! grep 'AppTheme' src/MainScreen.kt
+! grep SnglActivity src/MainScreen.kt
+
+# A program's own activity anywhere in the app's unconditional content, not
+# only among the app's own surfaces, is the app's activity: the library's is
+# not added around it, and the class's self is the program's.
+
+sngl generate --target phone --out=nested nested.sngl
+grep -count=1 'class MainActivity : ComponentActivity\(\) \{' nested/app/src/main/java/us/x/nested/MainScreen.kt
+grep 'host.self: no MainActivity is alive' nested/app/src/main/java/us/x/nested/MainScreen.kt
+! grep 'activity.self' nested/app/src/main/java/us/x/nested/MainScreen.kt
+
+# A program's activity whose self nothing but its own `host(self)` reads --
+# no func of its own -- is still the app's class: the class component a build
+# reaches always declares its class, which the manifest names.
+
+sngl generate --target phone --out=selfless selfless.sngl
+grep -count=1 'class MainActivity : ComponentActivity\(\) \{' selfless/app/src/main/java/us/x/selfless/MainScreen.kt
+grep 'android:name=".MainActivity"' selfless/app/src/main/AndroidManifest.xml
+
+# An activity's onCreate sets the class's self and its content around its
+# funcs, so super runs first: a func saying otherwise is declined.
+
+! sngl generate --target phone --out=late late.sngl
+stderr '#\[kt.override\("onCreate", super=after\)\] on creating__inst0'
+stderr 'an activity''s onCreate calls super first'
+
+# A func of a component that is no class joins the activity's onCreate or
+# onDestroy, which return nothing: one returning a value is declined.
+
+! sngl generate --target phone --out=ret returning.sngl
+stderr 'gone__inst0: #\[kt.override\("onDestroy"\)\] returns a value, but a class''s onDestroy returns nothing'
+
+-- app.sngl --
+import ui "sngl:ui"
+
+ui.app {
+    ui.text(value="x")
+}
+-- bare.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+component screen ui.surface {
+    ui.window(title="x") {
+        ui.text(value="x")
+    }
+}
+
+android.app #phone(package="us.x") {
+    screen()
+}
+-- nested.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component host(surfaces ...component ui.surface) ui.surface {
+    #[kt.self("MainActivity")]
+    var self android.ComponentActivity
+
+    #[kt.override("onCreate")]
+    func created(saved option[android.Bundle]) {
+        android.edgeToEdge(self)
+        android.startProcess(self)
+    }
+
+    android.host(self) {
+        android.theme {
+            surfaces
+        }
+    }
+}
+
+component wrapper ui.surface {
+    host {
+        ui.window(title="x") {
+            ui.text(value="x")
+        }
+    }
+}
+
+android.app #phone(package="us.x.nested") {
+    wrapper()
+}
+-- selfless.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component host(surfaces ...component ui.surface) ui.surface {
+    #[kt.self("MainActivity")]
+    var self android.ComponentActivity
+
+    android.host(self) {
+        android.theme {
+            surfaces
+        }
+    }
+}
+
+android.app #phone(package="us.x.selfless") {
+    host {
+        ui.window(title="x") {
+            ui.text(value="x")
+        }
+    }
+}
+-- late.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component early ui.node {
+    var made = false
+
+    #[kt.override("onCreate", super=after)]
+    func creating(saved option[android.Bundle]) {
+        made = true
+    }
+
+    ui.text(value=made ? "made" : "not yet")
+}
+
+android.app #phone(package="us.x.late") {
+    ui.window(title="x") {
+        early()
+    }
+}
+-- returning.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component leaving ui.node {
+    var left = false
+
+    #[kt.override("onDestroy", super=never)]
+    func gone() bool {
+        left = true
+        return left
+    }
+
+    ui.text(value=left ? "left" : "here")
+}
+
+android.app #phone(package="us.x.returning") {
+    ui.window(title="x") {
+        leaving()
+    }
+}

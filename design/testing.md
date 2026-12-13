@@ -100,6 +100,14 @@ A rerun's PNG is held to its record within a snapshot assertion's tolerance
 a later launch asserting against it digests it: a marquee's frame and a font's
 antialiasing move a few pixels between runs, which failed win32's controls
 script one run in two.
+The digest is of the launch's whole directory, which a launch of the same
+test is handed again, so a launcher leaves nothing writing into it when it
+returns: Robolectric's ends its test and waits for Gradle to finish the build
+(`gradleSettle`) where it once killed Gradle's client, after which the daemon
+went on writing results and lock files for seconds, and a script's second
+launch of one test recorded a digest with some of them in it that no replay
+reproduces (`test_android_robolectric_snapshot`, some `-update` runs under
+load).
 The digest does not cover `pkg/<lang>/` runtimes, which the generated program
 imports from the checkout -- a change there wants a `-verify` the digest will
 not ask for, the same gap a golden's record has.
@@ -160,9 +168,19 @@ kotlinc wrote (`android.KotlincRecords`, which both harnesses set). A plain
 run replays it and resolves no toolchain; `-update` compiles and records.
 Unrecorded, CI fetched the native kotlinc on every run, and on a runner
 whose CPU the native image refuses, failed (`testdata/kotlin_import.txtar`,
-`cmd/sngl/testdata/kotlin_import_store.txt`). The golden harness writes
+`cmd/sngl/testdata/kotlin_import_store.txt`). A `maven:` import asks the
+network the same way, and is answered the same way, from a
+`testrun/maven/<n>` record of the import's uri and the toolchain's libraries
+holding the package it wrote (`android.MavenRecords`,
+`testdata/android_maven_import.txtar`). The golden harness writes
 those records itself and keeps the rest of `testrun/`, which the component
-harness writes.
+harness writes. It also gives its resolver a store that keeps nothing
+(`build.Resolver.Store`): a package a plugin wrote on an earlier run would
+answer in the record's place, and `-update` would drop the record as one
+nothing asked. A script importing `maven:` says `env SNGL_GENCACHE=off`, or
+names a store of its own, for the same reason. `FuzzPipeline` sets records
+that answer nothing, so a seed importing `maven:` stops at its check and is
+skipped rather than resolving a mutated coordinate.
 
 **Nor does it compile what a record answers.** A script's `sngl build` and
 compiled `sngl run` are answered from a `testrun/build/…` or `testrun/run/…`
@@ -769,7 +787,16 @@ A call of a `#[c.native]` function on a build whose handlers reach no C --
 by passCMarshal. A `go:` or `js:` function a build cannot call at run time,
 called or handed on as a value once folding is done, by the optimizer
 (`declineUnrunnableNative`); html runs JavaScript handlers whatever the
-language and bridges `go:` to wasm. A function or a component of another
+language and bridges `go:` to wasm. A call only a component the build renders
+nowhere makes is none of the build's -- the lowering drops the component: one
+whose only node was under a branch the host folded away, or a class component
+of another language (`ir.UnrenderedNodes`), so an android application calling a
+`#[kt.native]` in its onCreate leaves a Go artifact of the same file building
+(`cmd/sngl/testdata/kotlin_native_unrendered_on_go.txt`). It is asked only once
+a decline is found, so a program with none walks nothing more.
+passForeignPrimitive asks the same of a node another platform renders and a
+call of another platform's function: an android activity a Go artifact never
+renders holds `android.theme`. A function or a component of another
 platform's package -- `gtk4.quit()` or `html.div` on win32 -- by
 passForeignPrimitive, as it does another platform's primitive. A bodiless
 intrinsic the language a call is written in has no implementation of --
@@ -803,7 +830,8 @@ input for:
 **The in-process checks are the ones that keep a run in milliseconds.** Go is
 type-checked a package at a time (`checkGoFiles`, `fuzz_gocheck_test.go`): a
 package the output holds is checked from its source, one from this module or a
-dependency from the export data `go list -export` builds once per process, and
+dependency from the export data `go list -export` builds once per process and
+one importer shared by every check reads once (`importExported`), and
 anything else -- a project's own `go:` module, a cgo package the host cannot
 build -- is an empty stand-in whose selectors pass. Build constraints are
 evaluated for the target's OS, windows for win32. JavaScript is parsed by
@@ -862,6 +890,37 @@ with a string no such seed writes is skipped too (`archiveBindingStrings`).
 What a Spec splices in as Go is still held to its shape -- an import
 path, an identifier, an expression -- since that check costs nothing
 (`checkSpecGo`).
+
+**What a build allocates is held to a budget.** `TestAllocBudget`
+(`internal/build`) compiles the programs under
+`internal/build/testdata/budget` for html, android and gtk4 and fails when one
+compile's bytes or allocations are more than 5% over the ceiling
+`testdata/alloc_budget.txt` records, or more than 15% under it
+(`design/performance.md`, *The allocation budget*). It reads the runtime's own
+counters around a warm compile on one thread and takes the least of five:
+neither counter is moved by a collection or by how long the compile took, so
+a loaded machine does not change them, though a goroutine another test left
+allocating would add to all five. It skips under `-race`, `-asan` and
+`-msan`, whose builds allocate what theirs do, and off 64-bit. It runs in
+the ordinary suite in about two seconds. Its programs are fixtures like any other, written by
+`sngl fmt`; a change to one moves its ceiling, so they change only when the
+budget is meant to. A ceiling is moved by
+`SNGL_ALLOC_BUDGET=record go test ./internal/build -run TestAllocBudget` and
+never by `-update`: a rerecord of goldens after a codegen change is routine,
+and a budget that followed it would hold nothing.
+
+**The heavy tests are heavy because of how many builds they make**, not
+because of what any one costs, so what a build allocates is their cost too
+(December 2026, one machine, each package alone): the root package's
+`FuzzPipeline` seed run compiles each of some 1,670 fixtures and goldens
+twice and is half of that package's time; `TestGolden` is the same compiles
+again with their output compared; `TestLibraryShared` fingerprints the whole
+library once per fixture, which is CPU and no allocation. `cmd/sngl`'s
+`TestScript/examples_runs` builds every example once per group of tests per
+target and is a third of that package. `internal/cmd/docsgen`'s
+`TestWebsiteProducesContent` is one build of the docs site. A test added to
+one of these multiplies; a profile of the package (`-cpuprofile`,
+`-memprofile`) says by what.
 
 When adding a fixture or directive, confirm it *fails* when the behavior is reverted. Several directives in this repo assert conditions that no test actually evaluates.
 

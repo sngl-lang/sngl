@@ -1,0 +1,520 @@
+# An android app shows as many activities as its `android.app` holds side by
+# side, each a class and a composable of its own (the Kotlin is
+# testdata/android_two_activities.txtar). An activity rendered inside another's
+# window holds nothing an activity holds, and is declined, naming both
+# components as they are written: `ui.app` writes sngl:platform/android's
+# activity around its window, so an activity of the program's own rendered in
+# it is one of those. (An `android.app` the program writes takes the program's
+# activity in place of the library's: android_default_activity.txt.)
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=out two.sngl
+stderr 'components mine and activity are both activities'
+stderr 'mine is rendered inside activity.s window, so write it beside it in android.app'
+! exists out/MainScreen.kt
+
+# Two of the program's own, one in the other's window, are declined as well.
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=pair pair.sngl
+stderr 'components second and first are both activities; second is rendered inside first.s window, so write it beside it in android.app'
+
+# Two side by side build: the manifest lists both, the launcher exported and
+# the other not, each with its mark's settings, and names the application.
+
+sngl generate --target phone --opt=main=true --opt=gradle=false --out=sib siblings.sngl
+cmp sib/AndroidManifest.xml want.xml
+sngl build --target phone siblings.sngl
+[toolchain] exists phone
+
+# A launcher starts one activity, so two marked as one are declined.
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=l launchers.sngl
+stderr 'components main and player both carry the MAIN/LAUNCHER intent filter; a launcher starts one activity'
+
+# An override whose component is rendered beside the two activities, in none
+# of them, has no class to be a method of.
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=s stray.sngl
+stderr 'its component is rendered in no activity, and the app has 2'
+
+# An activity's composable is <Class>Screen, and the launcher's MainScreen:
+# one that has another composable's name -- the launcher's, a component's --
+# is declined, naming both, rather than left to kotlinc.
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=c1 mainclash.sngl
+stderr 'activity main and home both make the composable MainScreen; rename one'
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=c2 compclash.sngl
+stderr 'activity player and playerScreen both make the composable PlayerScreen; rename one'
+
+# A window beside an activity of the program's is in no activity, and the
+# check says to write it inside one.
+
+! sngl check beside.sngl
+stderr 'is beside an activity of the program.s'
+
+# An activity starts another with `android.intent(p)`, p the `#id` of the node
+# that renders it (a component name is no value). One the app does not render
+# is declined, and so is a component that is no activity.
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=ghost ghost.sngl
+stderr 'the activity unshown is not rendered in this app'
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=notone notone.sngl
+stderr 'page is no activity component'
+
+# An argument that names no node is declined as what was written.
+
+! sngl generate --target phone --opt=main=true --opt=gradle=false --out=lit lit.sngl
+stderr 'android.intent\(1\): int is no activity component'
+
+# A sources-only build's activities are the host's classes, so none is started
+# from here.
+
+! sngl generate --target phone --opt=main=false --opt=gradle=false --out=src siblings_intent.sngl
+stderr 'a sources-only build.s activities are the host.s classes; start it from the host'
+
+-- two.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+component mine ui.node {
+    #[kt.self("Other")]
+    var self android.ComponentActivity
+    var resumed = 0
+
+    #[kt.override("onResume")]
+    func again() {
+        resumed += 1
+    }
+
+    ui.text(value="resumed {resumed}")
+}
+
+ui.app {
+    mine()
+}
+-- pair.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component first(surfaces ...component ui.surface) ui.surface {
+    #[kt.self("MainActivity")]
+    var self android.ComponentActivity
+
+    #[kt.override("onCreate")]
+    func created(saved option[android.Bundle]) {
+        android.startProcess(self)
+    }
+
+    android.theme {
+        surfaces
+    }
+}
+
+#[android.component(activity)]
+component second ui.node {
+    #[kt.self("Other")]
+    var self android.ComponentActivity
+    var resumed = 0
+
+    #[kt.override("onResume")]
+    func again() {
+        resumed += 1
+    }
+
+    ui.text(value="resumed {resumed}")
+}
+
+android.app #phone(package="us.x.pair") {
+    first {
+        ui.window(title="x") {
+            second()
+        }
+    }
+}
+-- siblings.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component hears ui.node {
+    var left = 0
+
+    #[kt.override("onUserLeaveHint")]
+    func leaving() {
+        left += 1
+    }
+
+    ui.text(value="left {left}")
+}
+
+component page ui.node {
+    hears()
+}
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity, supportsPictureInPicture=true, launchMode="singleTask")]
+component player(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    #[kt.override("onResume")]
+    func resumed() {}
+
+    surfaces
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { page() } }
+    player { ui.window(title="video") { page() } }
+}
+-- launchers.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity)]
+#[android.launcher]
+component player(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    surfaces
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { ui.text(value="home") } }
+    player { ui.window(title="video") { ui.text(value="video") } }
+}
+-- stray.sngl --
+import android "sngl:platform/android"
+import family "sngl:family"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component listens ui.node {
+    #[kt.override("onLowMemory")]
+    func low() {}
+}
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity)]
+component player(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    surfaces
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { ui.text(value="home") } }
+    player { ui.window(title="video") { ui.text(value="video") } }
+    #[family.crosses]
+    listens()
+}
+-- mainclash.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component home(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity)]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    surfaces
+}
+
+android.app #phone(package="us.x.two") {
+    home { ui.window(title="home") { ui.text(value="home") } }
+    main { ui.window(title="main") { ui.text(value="main") } }
+}
+-- compclash.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+var shown = true
+
+component playerScreen ui.node {
+    var n = 0
+
+    ui.text(value="{n}")
+}
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity)]
+component player(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    surfaces
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { ui.text(value="home") } }
+    player {
+        ui.window(title="video") {
+            if shown {
+                playerScreen()
+            }
+        }
+    }
+}
+-- beside.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="x") { ui.text(value="x") } }
+    ui.window(title="y") { ui.text(value="y") }
+}
+-- ghost.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity)]
+component unshown(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    surfaces
+}
+
+var shown = false
+
+component page ui.node {
+    ui.text(value="page")
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { page() } }
+    if shown {
+        unshown #u {
+            ui.window(title="x") {
+                ui.button(text="go", @click { android.start(android.host, android.intent(u)) })
+            }
+        }
+    }
+}
+-- notone.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+component page ui.node {
+    ui.text(value="page")
+}
+
+android.app #phone(package="us.x.two") {
+    main {
+        ui.window(title="home") {
+            page #p()
+            ui.button(text="go", @click { android.start(android.host, android.intent(p)) })
+        }
+    }
+}
+-- lit.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+component page ui.node {
+    ui.button(text="go", @click { android.start(android.host, android.intent(1)) })
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { page() } }
+}
+-- siblings_intent.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component hears ui.node {
+    var left = 0
+
+    #[kt.override("onUserLeaveHint")]
+    func leaving() {
+        left += 1
+    }
+
+    ui.text(value="left {left}")
+    ui.button(text="play", @click { android.start(android.host, android.intent(p)) })
+}
+
+component page ui.node {
+    hears()
+}
+
+#[android.component(activity)]
+#[android.launcher]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+#[android.component(activity, supportsPictureInPicture=true, launchMode="singleTask")]
+component player(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    #[kt.override("onResume")]
+    func resumed() {}
+
+    surfaces
+}
+
+android.app #phone(package="us.x.two") {
+    main { ui.window(title="home") { page() } }
+    player #p { ui.window(title="video") { page() } }
+}
+-- want.xml --
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="us.x.two"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <uses-permission android:name="us.x.two.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <permission android:name="us.x.two.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="signature" />
+    <application
+        android:name=".SnglApplication"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:theme="@style/Theme.App"
+        android:allowBackup="true"
+        android:label="Two"
+        android:supportsRtl="true">
+        <activity
+            android:name=".Main"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".Player"
+            android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:launchMode="singleTask">
+        </activity>
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="us.x.two.androidx-startup"
+            android:exported="false">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup" />
+            <meta-data android:name="androidx.profileinstaller.ProfileInstallerInitializer" android:value="androidx.startup" />
+        </provider>
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            android:exported="true"
+            android:enabled="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
+-- testrun/build/android/kotlin/phone/siblings.sngl/1 --
+sha256:6142024693292e452362bcb6149f6eea
+{
+  "stdout": "phone"
+}

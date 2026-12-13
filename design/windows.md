@@ -582,6 +582,162 @@ same statements, so one artifact's build copies nothing another's renders.
 The build's own copy of an output drops the two nodes. `build.Target.Output`
 carries the choice and `build.SelectTargets` is `--target`.
 
+**What android's manifest says of the activity is the artifact's options, and
+what the host tells the activity is state a scoped slot hands the content.**
+`supportsPictureInPicture`, `configChanges` and `launchMode` are each
+activity's own, arguments of its `#[android.component(activity, …)]` mark, and
+`exported` with them (said, or true where the activity has an intent filter);
+the manifest lists every activity so. The options of the same names on
+`android.app` and on `platform` (so `--opt` reaches them) are the launcher's
+defaults: every launcher activity takes android.app's defaults where its mark
+left them unset, and each is written only where set
+(`android_activity_manifest.txt`, `own.sngl`). A mark's
+`supportsPictureInPicture=false` counts as unset, so it cannot override
+`android.app`'s `true`. The
+other direction -- the host calling `onPictureInPictureModeChanged` -- is not
+an option and not a native a program writes: `android.pictureInPicture` holds
+the value, overrides the method with `#[kt.override]` to hear it, and hands it
+to `component content(pictureInPictureMode) { … }`, so what is shown in
+picture-in-picture is decided in sngl and only the host's method is android's
+(`testdata/android_activity_slot.txtar`). It holds state, so it does not say
+`const`: a target package's component that does not is a body like a
+program's, kept a component where it holds state, and only one that says
+const is held to the strict inline (`TestTargetPackageComponentsAreConst`).
+It is a node in the window, not part of the activity below, because a test
+composes the window and never the activity: folded into the activity, the
+slot would be out of every test's reach. It was `android.activity` until the
+activity itself took the name.
+
+**`softInput` is not built, and the launcher icon is declined, not
+half-built.** Ruling: `android:windowSoftInputMode` is no option and no mark
+argument. The window is edge to edge, and whether the keyboard then covers a focused
+field is unknown until a device shows it (a field at the bottom of the
+window); the Ruling builds it only if one does, and goal 3 is otherwise met
+by that finding. Then it is one more
+per-activity setting shaped as `launchMode` is (a mark argument, `android.app`'s
+default for the launcher). `cleartext` is the other new `<application>`
+attribute, a `Build` column like `class` and `theme`. An `icon` or
+`iconMonochrome` that cannot be read or drawn declines the build naming its
+file, as does an `iconMonochrome` with no SVG `icon`: the drawables the
+manifest names would dangle and aapt fail late, far from the path written
+(`TestAnIconThatCannotBeUsedDeclines`). A themed icon is the `iconMonochrome`
+SVG where set, else the icon's own foreground tinted
+(`TestAdaptiveIconHasAMonochromeLayer`).
+
+**The app's Activity is a component of `sngl:platform/android`, and Go writes
+none.** `activity` is marked `#[android.component(activity)]`, binds
+`#[kt.self("MainActivity")] var self`, and is everything the scaffold's
+MainActivity was: its `onCreate` func draws edge to edge and ensures the
+process is started (`edgeToEdge`, `startProcess`, natives a program's own
+activity calls too), and its body is `host(self) { theme { surfaces } }`, `theme` a
+`#[kt.native]` component over the generated `AppTheme` (its module
+`.ui.theme.AppTheme`, a leading dot being the app's package,
+`KtIRContext.Package`, which every context derived from one keeps, so
+`edgeToEdge`'s `barStyle`, a func over the generated `appBarStyle`, resolves
+it too). `ui.app`'s override is
+`app(…) { application() activity { ui.window(…) { content } } }`, the
+application below. A program writing
+`android.app #id(…) { … }` gets the same activity around what it holds unless
+an activity of the
+program's own is rendered anywhere in it (`android_host_activity.txtar`), which then
+writes what the lib's does as it chooses. The lib's `activity` carries
+`#[android.launcher]`; a program's own does not unless it says so, and an activity
+with neither that mark nor a MAIN/LAUNCHER `#[android.intentFilter]` is no
+launcher, so `sngl run` and a snapshot decline an app with none
+(`launchComponent`). That cannot be said in `app`'s
+declaration -- a root's body is never rendered, `ir.BuildBody` taking what its
+host holds -- so the checker says it, once, as it collects the artifact
+(`holdInActivity`): it finds the activity in the host's own package by its
+mark and puts what the host holds inside it, before the analyses and the
+family check read the body. The two are then the same program to every phase
+after the check (`cmd/sngl/testdata/android_default_activity.txt`). "Anywhere"
+is through what the host's nodes hold and the bodies of the components they
+render (`holdsActivity`): looking at the host's own children only added the
+library's around a program activity written inside a component of the
+program's, two classes named MainActivity. One under an `if` or a `for`
+counts, so the build declines it for being conditional rather than adding
+the library's.
+
+`ui.app` does not yield that way. Its override writes the library's activity
+around its window, and a program's own activity rendered in a `ui.app` is in
+that window, where it can hold nothing an activity holds; the build finds it
+in the library's view and declines, naming both, the inner first
+(`hostClasses`, `cmd/sngl/testdata/android_two_activities.txt`). The two ways
+an app gets its activity are otherwise one program: a component reading
+`android.host` is generated the same under each, byte for byte
+(`cmd/sngl/testdata/android_host_read.txt`), which the slot table had to learn
+for `ui.app` (`design/language.md`, Contexts).
+
+An `android.app` shows as many activities as its slot holds side by side,
+each a class and a composable of its own (`testdata/android_two_activities.txtar`).
+A surface beside a program's activity, holding none, is in no activity, and
+the checker says to write it inside one (`holdInActivity`). The lowering
+splices each activity like any class component, and marks the roots of its
+spliced body with the activity's class (`ir.ActivityRoot`), so android cuts
+the body into one view per activity by `ir.ActivityOf` (`activityViews`). A
+build reaching fewer than two has one view, the whole body, as before. With
+more, a root effect of no activity is above every window, where the process
+starts, and anything else of none is declined, nothing dropped (a component
+with no view, one holding only a `#[kt.override]` func, leaves no statement
+behind). Within a
+view, a native composable of the surface family holds surfaces, so it stands
+outside the window: those nodes are the activity's own (`activityContent`),
+and what they hold is its composable's, in their place. So the composable is
+the window and what is written beside it, as before -- a root effect in
+`android.app`'s slot is still above the window -- and only the class composes
+the activity's body, around a call of the composable (`activityBodyKt`). That
+body is written in the class's onCreate, so a read of state there is
+`state.<name>`, as in a composable, and of the class's own self var
+`this@<Class>`, the instance the content is shown in (`classBodyKC`); it was
+written with no rewrite, naming the state's members as if in scope
+(`testdata/android_activity_body_reads_self.txtar`). The
+launcher's (the first activity where none is one) is `MainScreen`; another is
+`<Class>Screen`. Two launchers are declined, a launcher starting one
+activity, and so is an activity whose composable has another's name -- the
+launcher's, or a component's composed on its own -- naming both, rather than
+leaving kotlinc two conflicting overloads. Each composable takes the one `MainScreenState`, the process's, and
+holds one window (`codegen.SoleScreen`), which closing finishes its own
+activity (`closeWithWindow`). A test, a
+sources-only build and a batch snapshot draw MainScreen and never the
+activity, as they never ran the scaffold's MainActivity: Robolectric hosts
+MainScreen in an activity of its own, a sources-only build's host extends
+`abstract class SnglMainActivity` and sets its own content
+(`TestSourcesOnlyClassIsExtended` builds one), and a batch snapshot's
+activities wrap each doc's MainScreen in the theme themselves
+(`writeActivityKt`, the one activity Go still writes). The class is declared
+in each all the same, and nothing launches it. Nothing about the manifest
+moved: it names the class, with the artifact's options on it.
+`startProcess` is not what starts the process: the
+generated class reaches the process's state (`SnglProcess.started(this)`),
+which starts it, before any func of its runs, because an override func is a
+member of that state, and the app's Application has started it before that
+in an app. `startProcess` is the idempotent start, there so the activity says
+what it relies on.
+
+**The app's Application is a component of `sngl:platform/android` too.**
+`application` is marked `#[android.component(application)]` and binds
+`#[kt.self("SnglApplication")] var self Application`; it has no funcs, so its
+class is what Go's `SnglApplication.kt` was: `onCreate` gives the process its
+context and starts it. Every app holds it: `ui.app`'s override writes
+`#[family.crosses] application()` first in `app`'s slot, and the checker puts
+the same node, `Crosses` set, first among what a bare `android.app` holds
+(`holdApplication`, beside `holdInActivity`, found by its mark in the host's
+package, so a host of any other platform is untouched). Neither root can know
+whether the program renders an application of its own -- the override's body
+is fixed before `collectApps` runs -- so the library's is always there and
+yields in the build: of a library's application and a program's, android
+drops the library's and declares nothing of it (`appApplication`), so one
+rendered in `ui.app` is the app's (`testdata/android_application_in_ui_app.txtar`)
+as one in `android.app` is. The manifest names whichever is left, and Go
+writes no Application, there or sources only
+(`cmd/sngl/testdata/android_application.txt`).
+
+What the activity is as a class is `design/nodes.md`'s: how `#[kt.self]` and
+`#[android.component]` make a component a host class, the `android.host`
+context it provides to what it shows, the `#[kt.override]` rules, a service
+as a class component that draws nothing, and one instance of each per
+process.
+
 Three things an artifact made visible. A program imports each platform whose
 host it writes, so a build asks for the C links of its own platform's package
 and no other's (`ir.anotherPlatform`): a win32 build of a program that also

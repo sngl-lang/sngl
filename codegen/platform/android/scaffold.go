@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/ir"
 )
 
 // scaffoldData is what the scaffold's files are written from.
@@ -11,30 +12,38 @@ type scaffoldData struct {
 	Package         string // e.g. "test.sngl.app"
 	AppName         string // e.g. "My App"
 	HasIcon         bool
+	Monochrome      string // the drawable of the adaptive icon's monochrome layer
 	HasAdaptiveIcon bool   // true when icon is SVG (produces VectorDrawable foreground)
 	Color           string // e.g. "#6750A4" (empty if not set)
 	Accent          string // the theme's primary as the program set it; "" for the device's colors
+	Theme           string // "light", "dark", or "system" or "" to follow the device
 	Gradle          bool   // true for Gradle scaffold
 	HasGoLib        bool   // true when Go module (golib.aar) is included
-	// Activities, when non-empty, replaces the default MainActivity
-	// declaration in AndroidManifest.xml with one entry per element.
-	// Used by batch snapshot to declare N activities in a single APK.
+	// Application is the class of the app's Application component -- the
+	// program's own, or the library's SnglApplication -- which the manifest
+	// names (".<Application>") where the build is no test and no batch
+	// snapshot; "" where the build reaches none.
+	Application string
+	// Cleartext says the application is written with
+	// android:usesCleartextTraffic="true".
+	Cleartext bool
+	// Activities are the manifest's <activity> entries: the build's
+	// (Config.activities), or a batch snapshot's one per doc. Where there
+	// are none, the manifest names Go's MainActivity, the launcher.
 	Activities []ManifestActivity
-	// Permissions are what the manifest asks for: what the program reaches
-	// asks (permissions), and INTERNET for the on-device test agent.
-	Permissions []string
+	// Elements are what the manifest declares beside its activities, merged
+	// and in the order they are written (manifestElements).
+	Elements []ir.ManifestElement
+	// Dependencies are the libraries the Gradle build file names beside the
+	// toolchain's, as group:artifact:version.
+	Dependencies []string
 	// TestMode is true when generating the project for the test
 	// runner. Adds Robolectric + Compose UI test deps and the
 	// testOptions block to app/build.gradle.kts.
 	TestMode bool
-	// HasTestAgentBootstrap, when true, causes MainActivity.kt to
-	// call TestAgentBootstrap.start(this) in onCreate. Set under
-	// testMode=agent && testRunner=device so the on-device agent host
-	// starts its TCP listener when launched with SNGL_AGENT_PORT.
-	HasTestAgentBootstrap bool
 	// HasTestAgent, when true, adds the pkg/kotlin/testagent dependency
 	// to app/build.gradle.kts so the on-device agent code compiles. Set
-	// alongside HasTestAgentBootstrap. TestAgentInclude is the absolute
+	// under testMode=agent. TestAgentInclude is the absolute
 	// path to pkg/kotlin/testagent on the host, written into the root
 	// settings.gradle.kts as `includeBuild(...)`.
 	HasTestAgent     bool
@@ -63,24 +72,41 @@ type scaffoldData struct {
 	MinSdk        int
 }
 
-// ManifestActivity describes one <activity> entry to emit into the manifest
-// when batch-snapshotting. Exactly one entry should have IsLauncher=true.
+// ManifestActivity is one <activity> of the manifest: its class, whether
+// another app may start it, what the launcher's says of it where it is set,
+// and its intent filters, merged and sorted (mergeManifest, sortManifest).
 type ManifestActivity struct {
-	Name       string
-	IsLauncher bool
+	Name                      string
+	Exported                  bool
+	SupportsPictureInPicture  bool
+	ConfigChanges, LaunchMode string
+	Filters                   []ir.ManifestElement
+}
+
+// goLauncher is an activity Go writes the class of -- a device test's
+// launcher, a batch snapshot's first, the MainActivity of a build that
+// reaches none -- exported, and the launcher.
+func goLauncher(name string) ManifestActivity {
+	return ManifestActivity{Name: name, Exported: true, Filters: []ir.ManifestElement{launcherFilter()}}
 }
 
 func newScaffoldData(cfg Config) scaffoldData {
 	combo := cfg.combo()
 	return scaffoldData{
-		Package:          cfg.Package,
-		AppName:          appLabel(cfg),
-		HasIcon:          cfg.Icon != "",
-		HasAdaptiveIcon:  cfg.Icon != "" && strings.HasSuffix(strings.ToLower(cfg.Icon), ".svg"),
-		Color:            cfg.Color,
-		Accent:           cfg.accent,
-		Gradle:           cfg.UseGradle(),
-		HasGoLib:         cfg.hasGoLib(),
+		Package:         cfg.Package,
+		AppName:         appLabel(cfg),
+		HasIcon:         cfg.Icon != "",
+		Monochrome:      monochromeDrawable(cfg),
+		HasAdaptiveIcon: cfg.Icon != "" && strings.HasSuffix(strings.ToLower(cfg.Icon), ".svg"),
+		Color:           cfg.Color,
+		Accent:          cfg.accent,
+		Theme:           cfg.theme,
+		Gradle:          cfg.UseGradle(),
+		HasGoLib:        cfg.hasGoLib(),
+		Activities:      cfg.activities,
+		Application:     cfg.application,
+		Cleartext:       cfg.Cleartext,
+
 		HasSerialization: cfg.Nav || cfg.bridge != nil,
 		GradleVersion:    combo.Gradle,
 		AGPVersion:       combo.AGP,
@@ -100,18 +126,10 @@ func newScaffoldData(cfg Config) scaffoldData {
 }
 
 // scaffoldFiles generates all scaffold files for a full Gradle project.
-// perms are the permissions the manifest asks for.
-// bootstrap causes MainActivity to call TestAgentBootstrap.start(this);
-// set under testMode=agent && testRunner=device.
-func scaffoldFiles(cfg Config, perms []string, bootstrap bool, testAgentInclude string, testMode bool) []*codegen.OutputFile {
+func scaffoldFiles(cfg Config, facts reached, testAgentInclude string, testMode bool) []*codegen.OutputFile {
 	data := newScaffoldData(cfg)
-	data.Permissions = perms
-	if bootstrap {
-		// The on-device test agent listens on a loopback ServerSocket the
-		// host driver adb-forwards a TCP port to.
-		data.Permissions = withPermission(perms, internetPermission)
-	}
-	data.HasTestAgentBootstrap = bootstrap
+	data.Elements = facts.Elements
+	data.Dependencies = facts.Dependencies
 	data.HasTestAgent = testAgentInclude != ""
 	data.TestAgentInclude = testAgentInclude
 	data.TestMode = testMode
@@ -120,14 +138,12 @@ func scaffoldFiles(cfg Config, perms []string, bootstrap bool, testAgentInclude 
 	files := scaffoldSources(data)
 
 	// Remap output paths for the Gradle project layout:
-	// - MainActivity.kt / Theme.kt → app/src/main/java/{pkg}/...
+	// - Theme.kt → app/src/main/java/{pkg}/ui/theme/...
 	// - AndroidManifest.xml → app/src/main/...
 	// - res/ → app/src/main/res/...
 	// - gradle/* → root (strip gradle/ prefix for build files)
 	for _, f := range files {
 		switch {
-		case f.Name == "MainActivity.kt" || f.Name == "SnglApplication.kt":
-			f.Name = "app/src/main/java/" + pkgPath + "/" + f.Name
 		case f.Name == "Theme.kt":
 			f.Name = "app/src/main/java/" + pkgPath + "/ui/theme/Theme.kt"
 		case f.Name == "AndroidManifest.xml":
@@ -154,39 +170,21 @@ func scaffoldFiles(cfg Config, perms []string, bootstrap bool, testAgentInclude 
 
 // directBuildFiles returns the minimal files for a gradle-free build.
 // The same files as scaffoldFiles, with Gradle=false so the Gradle files are left out.
-// perms are the permissions the manifest asks for.
-// bootstrap causes MainActivity to call TestAgentBootstrap.start(this);
-// set under testMode=agent && testRunner=device.
-func directBuildFiles(cfg Config, perms []string, bootstrap bool) []*codegen.OutputFile {
+func directBuildFiles(cfg Config, facts reached) []*codegen.OutputFile {
 	data := newScaffoldData(cfg)
 	data.Gradle = false
-	data.Permissions = perms
-	if bootstrap {
-		// The on-device test agent listens on a loopback ServerSocket the
-		// host driver adb-forwards a TCP port to.
-		data.Permissions = withPermission(perms, internetPermission)
-	}
-	data.HasTestAgentBootstrap = bootstrap
+	data.Elements = facts.Elements
 	return scaffoldSources(data)
 }
 
 // directBuildFilesWithActivities is the batch-snapshot variant of
-// directBuildFiles: the manifest declares the given Activities (instead of a
-// single default MainActivity) and the canonical MainActivity.kt is omitted —
-// callers emit per-doc Activity sources separately.
+// directBuildFiles: the manifest declares the given Activities instead of
+// the app's one; callers emit per-doc Activity sources separately.
 func directBuildFilesWithActivities(cfg Config, activities []ManifestActivity) []*codegen.OutputFile {
 	data := newScaffoldData(cfg)
 	data.Gradle = false
 	data.Activities = activities
-	files := scaffoldSources(data)
-	out := files[:0]
-	for _, f := range files {
-		if f.Name == "MainActivity.kt" {
-			continue
-		}
-		out = append(out, f)
-	}
-	return out
+	return scaffoldSources(data)
 }
 
 func appLabel(cfg Config) string {
@@ -202,4 +200,13 @@ func appNameFromPkg(pkg string) string {
 		return exportName(parts[len(parts)-1])
 	}
 	return "App"
+}
+
+// monochromeDrawable is the drawable of the adaptive icon's monochrome layer:
+// the app's own drawing where it gives one, else the icon's foreground.
+func monochromeDrawable(cfg Config) string {
+	if cfg.IconMonochrome != "" {
+		return "ic_launcher_monochrome"
+	}
+	return "ic_launcher_foreground"
 }

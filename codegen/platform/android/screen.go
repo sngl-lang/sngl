@@ -10,17 +10,177 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// viewStmts is what MainScreen draws: the package body, which is the
-// application's view and holds the Screen a window is on this platform -- or,
-// for a harness that isolated a component, that component's body.
-func viewStmts(ctx *codegen.CodegenCtx) []ir.Stmt {
+// mainScreen is the composable of the launcher activity, which a test, a
+// sources-only build and a batch snapshot compose.
+const mainScreen = "MainScreen"
+
+// activityView is what one activity shows: the statements its composable
+// draws and its own nodes around them (activityContent).
+type activityView struct {
+	Class  *ir.HostClass // nil for the one view of a build reaching fewer than two activities
+	Screen string        // "MainScreen", or "<Class>Screen"
+	View   []ir.Stmt
+	Around []*ir.NodeInst
+}
+
+// buildViews is what the build's composables draw: the package body cut
+// into one view per activity (activityViews) -- or, for a harness that
+// isolated a component, that component's body, one view with nothing around
+// it.
+func buildViews(ctx *codegen.CodegenCtx, activities []*ir.HostClass) (views []activityView, beside []ir.Stmt, err error) {
 	if h := ctx.Harness(); h != nil {
-		return h.Body
+		return []activityView{{Screen: mainScreen, View: h.Body}}, nil, nil
 	}
 	if ctx.Pkg == nil {
-		return nil
+		return []activityView{{Screen: mainScreen}}, nil, nil
 	}
-	return ctx.Pkg.Body
+	return activityViews(ctx.Pkg, ctx.Pkg.Body, activities, func(s ir.Stmt) bool {
+		n, ok := s.(*ir.NodeInst)
+		return ok && isEffectNode(ctx.Pkg, n)
+	})
+}
+
+// activityViews cuts body by ir.ActivityOf. Fewer than two activities: one
+// view, activityContent(pkg, body), as before. Two or more: one view per
+// class in activities' order; a statement of no activity is returned in
+// beside where it is a root effect and declined otherwise, nothing dropped.
+// (A component with no view, as one holding only a #[kt.override] func,
+// leaves no statement behind at all.) The launcher's view (the first activity
+// where none is one) is MainScreen, which a test composes; every other is
+// <Class>Screen. A launcher starts one activity, so two are declined, and two
+// activities making one composable -- `main` beside a launcher `home` -- are
+// declined, naming both.
+func activityViews(pkg *ir.Package, body []ir.Stmt, activities []*ir.HostClass, rootEffect func(ir.Stmt) bool) (views []activityView, beside []ir.Stmt, err error) {
+	if len(activities) < 2 {
+		view, around, err := activityContent(pkg, body)
+		if err != nil {
+			return nil, nil, err
+		}
+		return []activityView{{Screen: mainScreen, View: view, Around: around}}, nil, nil
+	}
+	launcher := -1
+	for i, hc := range activities {
+		if !isLauncher(hc.Filters) {
+			continue
+		}
+		if launcher >= 0 {
+			return nil, nil, ir.Decline("android", "components %s and %s both carry the MAIN/LAUNCHER intent filter; a launcher starts one activity", activities[launcher].Component, hc.Component)
+		}
+		launcher = i
+	}
+	launcher = max(launcher, 0)
+	views = make([]activityView, len(activities))
+	stmts := make([][]ir.Stmt, len(activities))
+	for i, hc := range activities {
+		views[i].Class, views[i].Screen = hc, hc.Name+"Screen"
+		if i == launcher {
+			views[i].Screen = mainScreen
+		}
+	}
+	for i, v := range views {
+		for _, w := range views[:i] {
+			if v.Screen == w.Screen {
+				a, b := v.Class, w.Class
+				if i == launcher {
+					a, b = b, a
+				}
+				return nil, nil, ir.Decline("android", "activity %s and %s both make the composable %s; rename one", a.Component, b.Component, v.Screen)
+			}
+		}
+	}
+	for _, s := range body {
+		i := slices.IndexFunc(activities, func(hc *ir.HostClass) bool { return hc.Name == ir.ActivityOf(s) })
+		switch {
+		case i >= 0:
+			stmts[i] = append(stmts[i], s)
+		case rootEffect(s):
+			beside = append(beside, s)
+		default:
+			return nil, nil, ir.Decline("android", "%s: this is drawn in no activity, and the app has %d (%s); write it inside one", stmtWhere(pkg, s), len(activities), activityNames(activities))
+		}
+	}
+	for i := range views {
+		if views[i].View, views[i].Around, err = activityContent(pkg, stmts[i]); err != nil {
+			return nil, nil, err
+		}
+	}
+	return views, beside, nil
+}
+
+// stmtWhere is where s was written, for a diagnostic about it: its own
+// position, or the app's host's where the lowering made s.
+func stmtWhere(pkg *ir.Package, s ir.Stmt) string {
+	if p := ir.StmtPos(s); p.IsValid() {
+		return p.String()
+	}
+	for _, o := range pkg.Outputs {
+		if o.AST != nil && o.AST.Pos.IsValid() {
+			return o.AST.Pos.String()
+		}
+	}
+	return "android.app"
+}
+
+// activityNames is the components of activities as a diagnostic lists them.
+func activityNames(activities []*ir.HostClass) string {
+	names := make([]string, len(activities))
+	for i, hc := range activities {
+		names[i] = hc.Component
+	}
+	return strings.Join(names, ", ")
+}
+
+// activityContent parts the package body where the activity's body ends and
+// what its slot holds begins. A native composable of the surface family holds
+// surfaces and so stands outside the window: the activity's `theme`. Those
+// nodes, outermost first, are around; what they hold is the view, in their
+// place. So MainScreen is the window and what is written beside it, as it
+// was before the activity was a component, and only the activity's class
+// composes its body around MainScreen (activityBodyKt). A test, a
+// sources-only build and a batch snapshot compose MainScreen and never the
+// activity, as they never ran MainActivity: the theme is not theirs.
+func activityContent(pkg *ir.Package, stmts []ir.Stmt) (view []ir.Stmt, around []*ir.NodeInst, err error) {
+	for _, s := range stmts {
+		n, ok := s.(*ir.NodeInst)
+		if !ok || !outsideWindow(pkg, n) {
+			view = append(view, s)
+			continue
+		}
+		if len(around) > 0 {
+			return nil, nil, ir.Decline("android", "the activity's body holds %s beside %s; the class sets one content, so nest them", n.Name, around[0].Name)
+		}
+		inner, more, err := activityContent(pkg, n.Children)
+		if err != nil {
+			return nil, nil, err
+		}
+		view = append(view, inner...)
+		around = append([]*ir.NodeInst{n}, more...)
+	}
+	return view, around, nil
+}
+
+// outsideWindow reports whether n is a native composable of the surface
+// family, which holds a window rather than standing in one.
+func outsideWindow(pkg *ir.Package, n *ir.NodeInst) bool {
+	comp := n.Component.In(pkg)
+	return comp != nil && comp.IsNative() && comp.Foreign.Scheme == nativeScheme && ir.IsSurfaceFamily(comp.Family.In(pkg))
+}
+
+// activityBodyKt is the Kotlin an activity sets as its content: its body's
+// nodes around its composable, screen, which stands where they held the
+// window, written at indent.
+func activityBodyKt(kc *kotlin.KtIRContext, ctx *codegen.CodegenCtx, around []*ir.NodeInst, indent int, screen string) string {
+	var b strings.Builder
+	at := &ir.NodeInst{}
+	cc := &irComposeContext{kc: kc, ctx: ctx, buf: &b, indent: indent, content: at, contentScreen: screen}
+	var top ir.Stmt = at
+	for _, a := range slices.Backward(around) {
+		cp := *a
+		cp.Frozen, cp.Children = false, []ir.Stmt{top}
+		top = &cp
+	}
+	cc.renderStmt(top)
+	return b.String()
 }
 
 // screenPos is where a window was written, for a diagnostic about it.

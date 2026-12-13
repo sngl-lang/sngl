@@ -119,13 +119,19 @@ func copyOf(v any, t *ir.Type) any {
 		if !ok || s == nil {
 			return v
 		}
-		fieldTypes := map[string]*ir.Type{}
-		for _, f := range ir.CopiedFields(t) {
-			fieldTypes[f.Field.Name] = f.Type
-		}
+		// The few fields holding a value of their own, found by name in the
+		// list rather than through a map made per copy: a store copies its
+		// struct, and most structs hold scalars only.
+		copied := ir.CopiedFields(t)
 		cp := &Struct{Def: s.Def, Type: s.Type, Fields: make([]Field, len(s.Fields)), Handle: s.Handle}
 		for i, f := range s.Fields {
-			if ft, ok := fieldTypes[f.Name]; ok {
+			var ft *ir.Type
+			for _, c := range copied {
+				if c.Field.Name == f.Name {
+					ft = c.Type
+				}
+			}
+			if ft != nil {
 				cp.Fields[i] = Field{Name: f.Name, Value: copyOf(f.Value, ft)}
 			} else {
 				cp.Fields[i] = Field{Name: f.Name, Value: CopyValue(f.Value)}

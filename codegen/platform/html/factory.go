@@ -437,15 +437,17 @@ func (g *htmlGen) instanceReadsOf(comp *ir.Component) []codegen.InstanceRead {
 	return out
 }
 
-// instanceReads is codegen.InstanceReads of the package, once per build.
+// instanceReads is codegen.InstanceReads of the package, once per build: the
+// compilation's and not the window's, since it walks the package, which every
+// document of a site shares.
 func (g *htmlGen) instanceReads() []codegen.InstanceRead {
-	if g.reads == nil {
-		g.reads = codegen.InstanceReads(g.pkg)
-		if g.reads == nil {
-			g.reads = []codegen.InstanceRead{}
+	if g.shared.reads == nil {
+		g.shared.reads = codegen.InstanceReads(g.pkg)
+		if g.shared.reads == nil {
+			g.shared.reads = []codegen.InstanceRead{}
 		}
 	}
-	return g.reads
+	return g.shared.reads
 }
 
 // instanceTeardownCall is the body of an instance's __destroy: the teardown

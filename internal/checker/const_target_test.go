@@ -10,9 +10,9 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// A target package's own components are inlined into every program that
-// renders them, so each must be const, and a const render is held to the const
-// rule where the target wrote it. An override is a body like a program's: it
+// A target package's own const components are inlined into every program that
+// renders them, and a const render is held to the const rule where the target
+// wrote it; one that does not say const is a body like a program's. An override is a body like a program's: it
 // may hold state, and is held to the rule only where it or its base says
 // const.
 func TestTargetPackageComponentsAreConst(t *testing.T) {
@@ -47,7 +47,15 @@ component Wrap(value string) sngl.node {
     sngl.text(value=value)
 }
 `,
-		want: "component Wrap in a target package must be const",
+	}, {
+		name: "component holds state",
+		src: `import sngl "sngl:ui"
+
+component Counter() sngl.node {
+    var count int = 0
+    sngl.button(text=string(count), @click { count = count + 1 })
+}
+`,
 	}, {
 		name: "const render reads state",
 		src: `import sngl "sngl:ui"

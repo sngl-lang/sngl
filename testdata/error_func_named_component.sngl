@@ -1,0 +1,13 @@
+// The grammar admits the keyword `component` as a func's name so a mark can
+// name it, `#[android.component]`; any func but a macro so named is refused,
+// since no call could name it.
+
+import ui "sngl:ui"
+
+func component() int { // ERROR(check) "func component: only a macro may be named by a keyword"
+    return 1
+}
+
+ui.app {
+    ui.text(value="x")
+}

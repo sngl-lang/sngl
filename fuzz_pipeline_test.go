@@ -20,6 +20,7 @@ import (
 	"duckfam.us/sngl/codegen"
 	_ "duckfam.us/sngl/codegen/lang"
 	_ "duckfam.us/sngl/codegen/platform"
+	"duckfam.us/sngl/codegen/platform/android"
 	"duckfam.us/sngl/internal/build"
 	"duckfam.us/sngl/internal/goldentest"
 	"duckfam.us/sngl/internal/testinputs"
@@ -39,6 +40,11 @@ func FuzzPipeline(f *testing.F) {
 	// The Go check reads export data `go list -export` builds from the
 	// runtimes generated code imports.
 	testinputs.Packages(f, ".", "./pkg/go/...", "./lib/...")
+	// A maven: import resolves its library over the network where nothing
+	// is stored, and a mutated coordinate is stored nowhere: the import
+	// fails its check, and the input is skipped.
+	android.MavenRecords = noNetwork{}
+	f.Cleanup(func() { android.MavenRecords = nil })
 	targets := pipelineTargets()
 	// SNGL_FUZZ_SEEDS is a regexp the seeds' file names are held to, for
 	// rerunning the ones a fix is about.
@@ -103,6 +109,13 @@ func FuzzPipeline(f *testing.F) {
 			t.Skip(skip)
 		}
 	})
+}
+
+// noNetwork answers no tool: what asks it is refused.
+type noNetwork struct{}
+
+func (noNetwork) AnswerTool(string, string, []string, func() (string, error)) (string, error) {
+	return "", errors.New("no network in the fuzzer")
 }
 
 // archiveMacros is the text of every macro, `#[...]`, the archive's SNGL files

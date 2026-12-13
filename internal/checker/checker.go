@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"unicode"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/internal/imports"
@@ -205,6 +206,10 @@ type libCache struct {
 	diags map[string][]ir.Diagnostic
 	// key is the cache's in processLibs, empty for one it does not hold.
 	key string
+	// shared says more than one check reads the cache at once: the process's
+	// own, or a SharedLibrary. What such a cache publishes carries the builds'
+	// marks before another check can reach it (sweep).
+	shared bool
 	// decls is what the library's loads recorded about its declarations.
 	decls declTables
 	// targets is every override a library package in the cache declares of a
@@ -459,6 +464,17 @@ type checker struct {
 	// propDefaultsChecked is each component whose prop defaults are checked,
 	// ahead of its body where a call site above it needs their types.
 	propDefaultsChecked map[*ir.Component]bool
+	// selfMarks and componentMarks are what #[kt.self] and
+	// #[android.component] said, held for checkHostClass to pair.
+	selfMarks      map[*ir.Var]selfMark
+	componentMarks map[*ir.Component]componentMark
+	// filterMarks are the intent filters #[android.intentFilter] and
+	// #[android.launcher] said of each component, in the order written, held
+	// for checkHostClass to put on its class. Made at the first.
+	filterMarks map[*ir.Component][]filterMark
+	// ktOverrides is where each func's #[kt.override] was written, held for
+	// checkKtOverrides to report at.
+	ktOverrides map[*ir.Func]ast.Pos
 	// afterPropDefaults is what waits on a prop's type that only its default
 	// gives: an override's restatement of it, held to it once it is known.
 	afterPropDefaults []func()
@@ -1821,6 +1837,13 @@ func (c *checker) registerImport(imp *ast.Import) {
 		c.uncacheable = true
 		if docs := c.generateScheme(imp, plugin, uri); len(docs) > 0 {
 			irImport.Pkg = c.checkSchemePackage(docs, nil, scheme, uri, true, plugin.Library)
+			// What the package declares is reached by the import's name, and
+			// the path of this one gives none -- a maven: coordinate, whose
+			// last segment is the whole of it. A package declaring nothing
+			// to name, a c: import's link, needs none.
+			if imp.Alias == "" && !isName(alias) && len(irImport.Pkg.Symbols.Root.Symbols) > 0 {
+				c.error(imp.Pos, "import %q needs an alias: its path gives no name", imp.Path)
+			}
 		}
 	} else if scheme != "" && c.cfg.Resolver != nil {
 		// Scheme import. Try FS-backed schemes first (git://, http://, …) so
@@ -2064,6 +2087,17 @@ func (c *checker) checkSchemePackage(docs []*ast.Document, subFS fs.FS, scheme, 
 	exported.Origin = origin
 	c.keep(key, "", docs, pkg, exported, rep)
 	return exported
+}
+
+// isName reports whether s is an identifier: what a qualified name can
+// start with.
+func isName(s string) bool {
+	for i, r := range s {
+		if r != '_' && !unicode.IsLetter(r) && (i == 0 || !unicode.IsDigit(r)) {
+			return false
+		}
+	}
+	return s != ""
 }
 
 // declPkg is the package a declaration being registered belongs to: the
@@ -2862,6 +2896,10 @@ func (c *checker) registerFunc(f *ast.FuncDef) *ir.Func {
 	// sees the export view mergePkgInto builds of a package's own declarations.
 	if c.isMacroSig(fn.Return) {
 		c.declPkg().Macros = append(c.declPkg().Macros, fn)
+	} else if f.Name == "component" {
+		// The grammar admits the keyword as a func's name for a mark to name
+		// (`#[android.component]`); nothing else can, since a call cannot.
+		c.error(f.Pos, "func component: only a macro may be named by a keyword; a call could not name it")
 	}
 	c.applyMarks(f, fn)
 	c.refuseAnyUnlessUnusable(anyAt, &fn.Foreign)
@@ -4151,6 +4189,7 @@ func (c *checker) finishDeclarations(pkg *ir.Package) {
 	}
 
 	c.checkConstFuncs(allFuncs)
+	c.checkApplicationFuncs(pkg)
 	c.reportImpureViewSpreads()
 	c.reportImpureMatchSubjects()
 
@@ -4902,6 +4941,9 @@ func (c *checker) checkComponentBody(comp *ir.Component) {
 		}
 		c.checkSlotInsertions(comp)
 	}
+
+	c.checkHostClass(comp)
+	c.checkKtOverrides(comp)
 
 	body := comp.Stmts
 	c.deferFamilyCheck(func() { c.checkFamilyParamBody(comp, body) })

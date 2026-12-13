@@ -43,6 +43,12 @@ type toolchain struct {
 	// when D8 is the native d8.
 	kotlincFlags []string
 	nativeD8     bool
+	// jvmTools keeps this build on the JVM kotlinc and d8 whatever the host
+	// has a native build of: the target's jvm option, the environment or a
+	// library it is built against asks for them (Config.jvmTools). It is the
+	// build's and not the process's, which may build another target after
+	// this one.
+	jvmTools bool
 
 	// Versions from the selected combo.
 	cKotlin      string          // e.g. "2.1.0"
@@ -64,14 +70,14 @@ func toolchainCacheDir() string {
 
 // resolveToolchain locates all required tools for combo c, first checking
 // ANDROID_HOME and PATH, then falling back to the sngl toolchain cache. grpc
-// adds the libraries SnglGrpc is built on.
-func resolveToolchain(c androidtc.Combo, grpc bool) (*toolchain, error) {
-	libs := c.Libs()
-	if grpc {
-		libs = append(slices.Clone(libs), c.GRPCLibs()...)
-	}
+// adds the libraries SnglGrpc is built on, and project the ones the program
+// reaches, as its lock pinned them; jvm says this build runs the JVM tools,
+// as Config.jvmTools decided.
+func resolveToolchain(c androidtc.Combo, grpc bool, project []androidtc.Lib, jvm bool) (*toolchain, error) {
+	libs := buildLibraries(c, grpc, project)
 	tc := &toolchain{
 		CacheDir:     toolchainCacheDir(),
+		jvmTools:     jvm,
 		cKotlin:      c.Kotlin,
 		cName:        c.Name,
 		cLibs:        libs,
@@ -331,20 +337,16 @@ func (tc *toolchain) findComposeJars() error {
 	tc.ComposeJars, tc.libAARs = nil, nil
 	announced := false
 	for _, lib := range tc.cLibs {
-		// Named by module and version: several artifacts publish their file
-		// under the same name (ui-release.aar).
-		ext := filepath.Ext(lib.File)
-		base := filepath.Join(dir, lib.Group+"."+lib.Module+"-"+lib.Version)
-		dest := base + ext
-		if !fileExists(dest) {
-			if !announced {
-				fmt.Fprintln(os.Stderr, "sngl: downloading Android libraries...")
-				announced = true
-			}
-			if err := fetchLib(lib, dest); err != nil {
-				return fmt.Errorf("%s:%s:%s: %w", lib.Group, lib.Module, lib.Version, err)
-			}
+		if !announced && !libCached(lib, dir) {
+			fmt.Fprintln(os.Stderr, "sngl: downloading Android libraries...")
+			announced = true
 		}
+		dest, err := locateLib(lib, dir)
+		if err != nil {
+			return fmt.Errorf("%s:%s:%s: %w", lib.Group, lib.Module, lib.Version, err)
+		}
+		ext := filepath.Ext(dest)
+		base := strings.TrimSuffix(dest, ext)
 		if ext != ".aar" {
 			tc.ComposeJars = append(tc.ComposeJars, dest)
 			continue
@@ -362,9 +364,18 @@ func (tc *toolchain) findComposeJars() error {
 	return nil
 }
 
-// fetchLib downloads lib to dest, checked against its SHA-256 before it is
-// put in place.
-func fetchLib(lib androidtc.Lib, dest string) error {
+// libCached reports whether lib's file is in dir already.
+func libCached(lib androidtc.Lib, dir string) bool {
+	base := filepath.Join(dir, lib.Group+"."+lib.Module+"-"+lib.Version)
+	if lib.File != "" {
+		return fileExists(base + filepath.Ext(lib.File))
+	}
+	return fileExists(base+".aar") || fileExists(base+".jar")
+}
+
+// fetchLib downloads url to dest, checked against sum, its SHA-256, before
+// it is put in place.
+func fetchLib(url, sum, dest string) error {
 	f, err := os.CreateTemp(filepath.Dir(dest), filepath.Base(dest)+".*.download")
 	if err != nil {
 		return err
@@ -372,10 +383,10 @@ func fetchLib(lib androidtc.Lib, dest string) error {
 	tmp := f.Name()
 	f.Close()
 	defer os.Remove(tmp)
-	if err := downloadFile(lib.URL, tmp); err != nil {
+	if err := downloadFile(url, tmp); err != nil {
 		return err
 	}
-	if err := checkSum(tmp, lib.SHA256); err != nil {
+	if err := checkSum(tmp, sum); err != nil {
 		return err
 	}
 	return os.Rename(tmp, dest)
@@ -472,6 +483,8 @@ func downloadFile(url, dest string) error {
 	if err != nil {
 		return err
 	}
+	// Maven Central answers Go's default User-Agent with 429.
+	req.Header.Set("User-Agent", "sngl")
 	resp, err := downloadClient.Do(req)
 	if err != nil {
 		return err

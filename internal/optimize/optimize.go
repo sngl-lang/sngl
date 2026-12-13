@@ -319,6 +319,8 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 	ir.ResolveLists(pkg)
 	if cfg.runs == 0 {
 		cfg.reach = reach
+		// Before a fold or an inlining removes the node that names one.
+		ir.NoteReachedMarks(pkg)
 	}
 	// A data family's slot is read as the list its call site's population
 	// renders, built before anything folds: the prop is otherwise unwritten,
@@ -442,7 +444,13 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 		}
 		declined = ir.Decline(cfg.Platform, "%s%s is %s's, and a %q build cannot call it at run time", pos, fn.Name, path, cfg.Language)
 	}
-	_ = ir.Walk(pkg, func(n ir.Node) error {
+	// skip are the nodes of what the build renders nowhere, nil until a
+	// decline is found: only then is it worth asking.
+	var skip map[ir.Node]bool
+	scan := func(n ir.Node) error {
+		if skip[n] {
+			return nil
+		}
 		switch x := n.(type) {
 		case *ir.Call:
 			if x.Func.In(pkg) != nil && x.AST != nil {
@@ -479,7 +487,19 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 			return ir.SkipAll
 		}
 		return nil
-	})
+	}
+	_ = ir.Walk(pkg, scan)
+	if declined == nil {
+		return nil
+	}
+	// A call only a component the build renders nowhere makes is no call
+	// of this build's: the lowering drops the component. So the decline
+	// stands only where it is outside every such component.
+	if skip = ir.UnrenderedNodes(pkg, cfg.Language); len(skip) == 0 {
+		return declined
+	}
+	declined = nil
+	_ = ir.Walk(pkg, scan)
 	return declined
 }
 

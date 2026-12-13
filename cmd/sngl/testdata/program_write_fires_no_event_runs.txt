@@ -156,7 +156,7 @@ ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:352d55425186b4e782ad3db4800fc228
+sha256:96ee53b3f899c264147a6b7d6c0fada8
 {
   "results": [
     {
@@ -182,7 +182,7 @@ sha256:352d55425186b4e782ad3db4800fc228
   ]
 }
 -- testrun/android/kotlin/notes.sngl/main/1 --
-sha256:f9bfa1c071a9a23e69f977f6cb5a1761
+sha256:a7d95dbf5997905b757a65bbe366507f
 {
   "results": [
     {

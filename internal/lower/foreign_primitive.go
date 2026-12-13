@@ -32,58 +32,92 @@ var passForeignPrimitive = pass{
 			// platform-agnostic readers (LSP, fmt, doc) see every primitive.
 			return nil
 		}
-		var bad error
-		ir.WalkStmts(pkg, func(s ir.Stmt) error {
-			n, ok := s.(*ir.NodeInst)
-			if !ok || n.Component.In(pkg) == nil || bad != nil {
-				return nil
-			}
-			if f := n.Component.In(pkg).Foreign; n.Component.In(pkg).IsNative() {
-				// A host's own widget is the same case from the other side:
-				// only the platform built on that host can call it.
-				if opts.RendersNative == nil || !opts.RendersNative(f.Scheme) {
-					bad = ir.Decline(opts.Platform, "%s: component %q is %s's %s (#[%s.native]) and this build targets %s, which renders no %s widget",
-						ir.NodePos(n), n.Component.In(pkg).Name, f.Scheme, f.Name, f.Scheme, opts.Platform, f.Scheme)
-				}
-				return nil
-			}
-			ns, _, ok := strings.Cut(n.Component.In(pkg).Intrinsic, ":")
-			if !ok {
-				// A component of another platform's package that is no
-				// primitive -- html's wildcard `element`, `html.div` -- is
-				// that platform's all the same.
-				if plat := platformPackage(n.Component.In(pkg).PkgPath()); plat != "" && plat != opts.Platform {
-					bad = ir.UnimplementedNode(n.Component.In(pkg), n.AST, n.Component.In(pkg).Name, opts.Platform)
-				}
-				return nil
-			}
-			if ns == opts.Platform {
-				return nil
-			}
-			if opts.ClaimsIntrinsic != nil && opts.ClaimsIntrinsic(n.Component.In(pkg).Intrinsic) {
-				return nil
-			}
-			bad = ir.Decline(opts.Platform, "%s: component %q is %s's platform primitive (#[intrinsic(%q)]) and this build targets %s, which declares no implementation of it",
-				ir.NodePos(n), n.Component.In(pkg).Name, ns, n.Component.In(pkg).Intrinsic, opts.Platform)
+		bad := foreignPrimitive(pkg, opts, nil)
+		if bad == nil {
+			bad = declineForeignPlatformCalls(pkg, opts, nil)
+		}
+		if bad == nil {
 			return nil
-		})
-		if bad != nil {
+		}
+		// What only a component the build renders nowhere holds is none of
+		// the build's: the inlining drops the component. So a refusal stands
+		// only outside every such component -- an android activity a Go
+		// artifact of the same file never renders, a branch its host folded
+		// away (ir.UnrenderedNodes).
+		skip := ir.UnrenderedNodes(pkg, opts.Language)
+		if len(skip) == 0 {
 			return bad
 		}
-		return declineForeignPlatformCalls(pkg, opts)
+		if bad := foreignPrimitive(pkg, opts, skip); bad != nil {
+			return bad
+		}
+		return declineForeignPlatformCalls(pkg, opts, skip)
 	},
 }
 
-// declineForeignPlatformCalls declines a call of a function another platform's
-// package declares -- `gtk4.quit()`, `gtk4.pressKey(w, …)` in a bubbletea
+// foreignPrimitive is the first node of pkg, outside skip, whose component is
+// a primitive or a native widget the build's platform has no answer for,
+// declined; nil for none.
+func foreignPrimitive(pkg *ir.Package, opts Options, skip map[ir.Node]bool) error {
+	var bad error
+	ir.WalkStmts(pkg, func(s ir.Stmt) error {
+		n, ok := s.(*ir.NodeInst)
+		if !ok || bad != nil || skip[n] {
+			return nil
+		}
+		c := n.Component.In(pkg)
+		if c == nil {
+			return nil
+		}
+		// A node that only names what another platform's build links
+		// or declares -- an android.library, a manifest declaration --
+		// renders nothing by declaration, here as there: a component
+		// two targets share holds it, and passInlinePure drops it.
+		if c.LibraryProps != nil || c.ManifestTag != "" {
+			return nil
+		}
+		if f := c.Foreign; c.IsNative() {
+			// A host's own widget is the same case from the other side:
+			// only the platform built on that host can call it.
+			if opts.RendersNative == nil || !opts.RendersNative(f.Scheme) {
+				bad = ir.Decline(opts.Platform, "%s: component %q is %s's %s (#[%s.native]) and this build targets %s, which renders no %s widget",
+					ir.NodePos(n), c.Name, f.Scheme, f.Name, f.Scheme, opts.Platform, f.Scheme)
+			}
+			return nil
+		}
+		ns, _, ok := strings.Cut(c.Intrinsic, ":")
+		if !ok {
+			// A component of another platform's package that is no
+			// primitive -- html's wildcard `element`, `html.div` -- is
+			// that platform's all the same.
+			if plat := platformPackage(c.PkgPath()); plat != "" && plat != opts.Platform {
+				bad = ir.UnimplementedNode(c, n.AST, c.Name, opts.Platform)
+			}
+			return nil
+		}
+		if ns == opts.Platform {
+			return nil
+		}
+		if opts.ClaimsIntrinsic != nil && opts.ClaimsIntrinsic(c.Intrinsic) {
+			return nil
+		}
+		bad = ir.Decline(opts.Platform, "%s: component %q is %s's platform primitive (#[intrinsic(%q)]) and this build targets %s, which declares no implementation of it",
+			ir.NodePos(n), c.Name, ns, c.Intrinsic, opts.Platform)
+		return nil
+	})
+	return bad
+}
+
+// declineForeignPlatformCalls declines a call, outside skip, of a function
+// another platform's package declares -- `gtk4.quit()`, `gtk4.pressKey(w, …)` in a bubbletea
 // build. The same case as a primitive from the side of its functions: what
 // they do is what that platform's runtime does, and their bodies hand its
 // widgets to its C.
-func declineForeignPlatformCalls(pkg *ir.Package, opts Options) error {
+func declineForeignPlatformCalls(pkg *ir.Package, opts Options, skip map[ir.Node]bool) error {
 	var bad error
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func.In(pkg) == nil {
+		if !ok || c.Func.In(pkg) == nil || skip[c] {
 			return nil
 		}
 		plat := platformPackage(c.Func.In(pkg).PkgPath())

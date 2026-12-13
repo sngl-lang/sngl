@@ -5705,10 +5705,14 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
+import test.sngl.app.ui.theme.AppTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.activity.ComponentActivity
 import android.content.Context
+import androidx.activity.compose.setContent
+import android.app.Application
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -5729,6 +5733,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgeDefaults
 import androidx.compose.material3.contentColorFor
+import androidx.activity.enableEdgeToEdge
+import test.sngl.app.ui.theme.appBarStyle
 
 data class Response(
     var status: Int = 0,
@@ -5888,6 +5894,12 @@ class MainScreenState {
     var refreshes__inst1 by mutableStateOf(0)
     var asked__inst1 by mutableStateOf(-1)
     var life__inst1 by mutableStateOf(Lifetime())
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created__inst0(saved: android.os.Bundle?) {
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
+    }
     fun __after_sngl_async_refresh__inst2() {
         return
     }
@@ -5909,6 +5921,34 @@ object SnglProcess {
     fun started(context: Context): MainScreenState {
         start(context)
         return state
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(p0: android.os.Bundle?) {
+        super.onCreate(p0)
+        val state = SnglProcess.started(this)
+        state.__live_self__inst1 = this
+        state.created__inst0(p0)
+        setContent {
+            AppTheme() {
+                MainScreen()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        val state = SnglProcess.started(this)
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+    }
+}
+
+class SnglApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        SnglProcess.context = applicationContext
+        SnglProcess.start(this)
     }
 }
 
@@ -6143,6 +6183,10 @@ fun Response.checked(): SnglResult__Response {
     	}
     }
     return SnglResult__Response.Failed(Failure(kind = kind, message = ("HTTP " + this.status.toString()), code = this.status.toString()))
+}
+
+fun edgeToEdge(a: androidx.activity.ComponentActivity) {
+    a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 
 fun Lifetime.end() {
@@ -7782,6 +7826,6 @@ pass sha256:623f20b0c415bda572020bf4ca078487
 -- run/go/gtk4 --
 pass sha256:667bf9cc0fae73f9aa657487eb8bce93
 -- run/kotlin/android --
-pass sha256:60b63b8b6ff3c9cb24f4359ebe48eae7
+pass sha256:6593f592c74243aab231f3979ebdc5e2
 -- run/none/html --
 pass sha256:0073b9cf5ec70d72f9be7400d22d9010

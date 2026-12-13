@@ -1,0 +1,42 @@
+// `#[kt.override]` names the host method a func in a component's body is run
+// by, so it marks nothing else and names a method. Funcs of one component
+// naming one method all run, so they agree on when super runs; a method that
+// returns a value is overridden by one func, whose value is the method's, and
+// super cannot run after that value is handed back.
+
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.override("onResume")] // ERROR(check) "#[kt.override] cannot mark a top-level func; only a func declared in a component body overrides a host method"
+func top() {}
+
+#[kt.override("onResume")] // ERROR(check) "#[kt.override] cannot mark a struct; only a func declared in a component body overrides a host method"
+struct S {
+    a int
+}
+
+component c ui.node {
+    #[kt.override("")] // ERROR(check) "#[kt.override] requires a method name"
+    func unnamed() {}
+
+    #[kt.override("onStop")]
+    func stopped() {}
+
+    #[kt.override("onStop", super=after)] // ERROR(check) "#[kt.override(\"onStop\")] is super=after here and super=before on stopped"
+    func stoppedLate() {}
+
+    #[kt.override("onKeyUp", super=never)]
+    func up(code int) => code == 4
+
+    #[kt.override("onKeyUp", super=never)] // ERROR(check) "#[kt.override(\"onKeyUp\")] returns a value, so one func overrides it; up overrides it too"
+    func upAgain(code int) => code == 5
+
+    #[kt.override("onKeyDown", super=after)] // ERROR(check) "#[kt.override(\"onKeyDown\")] returns a value, so super cannot run after it; say super=before or super=never"
+    func down(code int) => code == 4
+
+    ui.text(value="x")
+}
+
+ui.app {
+    c()
+}

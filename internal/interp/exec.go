@@ -89,13 +89,13 @@ func (env *Env) invokeHandler(handler *ir.EventHandler, event map[string]any) er
 	// event, so there is nothing to bind.
 	if len(handler.Func.Params) > 0 {
 		p := handler.Func.Params[0]
-		saved, existed := env.vals[p]
+		saved, existed := env.vals.get(p)
 		env.Set(p, event)
 		defer func() {
 			if existed {
-				env.vals[p] = saved
+				env.vals.set(p, saved)
 			} else {
-				delete(env.vals, p)
+				env.vals.del(p)
 			}
 		}()
 	}
@@ -354,11 +354,11 @@ func (env *Env) execAssign(s *ir.Assign) error {
 		if owner == nil {
 			return fmt.Errorf("cannot assign to undefined variable %q", target.Name)
 		}
-		nv, err := ApplyOp(s.Op, owner.vals[target.Sym.Raw], val, target.ExprType())
+		nv, err := ApplyOp(s.Op, owner.vals.at(target.Sym.Raw), val, target.ExprType())
 		if err != nil {
 			return err
 		}
-		owner.vals[target.Sym.Raw] = nv
+		owner.vals.set(target.Sym.Raw, nv)
 		owner.noteAssigned(target.Sym.Raw)
 		env.noteWrite(target, writeReplace, 0, nil)
 		return owner.writeBound(target.Sym.Raw, nv)
@@ -461,11 +461,11 @@ func (env *Env) execToggle(s *ir.Toggle) error {
 		if owner == nil {
 			return fmt.Errorf("cannot toggle undefined variable %q", target.Name)
 		}
-		b, ok := owner.vals[target.Sym.Raw].(bool)
+		b, ok := owner.vals.at(target.Sym.Raw).(bool)
 		if !ok {
 			return fmt.Errorf("cannot toggle non-bool variable %q", target.Name)
 		}
-		owner.vals[target.Sym.Raw] = !b
+		owner.vals.set(target.Sym.Raw, !b)
 		owner.noteAssigned(target.Sym.Raw)
 		env.noteWrite(target, writeReplace, 0, nil)
 		return owner.writeBound(target.Sym.Raw, !b)
@@ -707,10 +707,10 @@ func bindLoopElem(env *Env, s *ir.For, i int, item any, list []any) {
 // after the loop resolves the same way it did before it.
 func (env *Env) unbindLoopVars(s *ir.For) {
 	if s.KeySym != nil {
-		delete(env.vals, s.KeySym)
+		env.vals.del(s.KeySym)
 	}
 	if s.ValueSym != nil {
-		delete(env.vals, s.ValueSym)
+		env.vals.del(s.ValueSym)
 	}
 }
 
@@ -804,7 +804,7 @@ func (env *Env) writeBound(sym ir.Symbol, val any) error {
 		tmp := &ir.Param{Name: "__bound"}
 		env.parent.Set(tmp, val)
 		err := env.parent.execAssign(&ir.Assign{Target: b.Target, Op: ast.AssignSet, Value: &ir.Ident{Name: tmp.Name, Sym: ir.SymRef(tmp)}})
-		delete(env.parent.vals, tmp)
+		env.parent.vals.del(tmp)
 		// The scope the node was mounted from may be a loop iteration's copy
 		// of the caller's, which the write landed in. A handler's emit
 		// carries what it wrote back (runHandler), and so does this: an
@@ -874,7 +874,7 @@ func writeThroughHandle(m map[string]any, field string, val any) error {
 		tmp := &ir.Param{Name: "__bound"}
 		owner.Set(tmp, val)
 		err := owner.execAssign(&ir.Assign{Target: t, Op: ast.AssignSet, Value: &ir.Ident{Name: tmp.Name, Sym: ir.SymRef(tmp)}})
-		delete(owner.vals, tmp)
+		owner.vals.del(tmp)
 		return err
 	}
 	if ce, _ := m["__compEnv"].(*Env); ce != nil && prop.Sym != nil {

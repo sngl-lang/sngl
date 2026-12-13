@@ -263,7 +263,8 @@ const (
 	fieldDeclPkg
 	// A reference to a declaration no clone copies: a parameter's C alias,
 	// and the conversion's that reads it, which the checker resolved and
-	// whose package may be the library's.
+	// whose package may be the library's; the context a lowered parameter
+	// carries, and those a host class provides with its self var.
 	fieldShare
 	fieldPlatformOverrides
 	fieldLanguageOverrides
@@ -291,7 +292,7 @@ func fieldKindOf(t reflect.Type, name string) fieldKind {
 		return fieldFuncBody
 	case name == "Pkg" && t == declInfoType:
 		return fieldDeclPkg
-	case name == "CAlias" && (t == reflect.TypeFor[Param]() || t == reflect.TypeFor[StructField]()), name == "Alias" && t == reflect.TypeFor[CConvert](), name == "ReturnCAlias" && (t == reflect.TypeFor[Func]() || t == reflect.TypeFor[FuncSig]()):
+	case name == "CAlias" && (t == reflect.TypeFor[Param]() || t == reflect.TypeFor[StructField]()), name == "Context" && t == reflect.TypeFor[Param](), name == "Provides" && t == reflect.TypeFor[HostClass](), name == "Alias" && t == reflect.TypeFor[CConvert](), name == "ReturnCAlias" && (t == reflect.TypeFor[Func]() || t == reflect.TypeFor[FuncSig]()):
 		return fieldShare
 	case carriesOverrides(t) && (name == "PlatformOverrides" || name == "Platform"):
 		return fieldPlatformOverrides

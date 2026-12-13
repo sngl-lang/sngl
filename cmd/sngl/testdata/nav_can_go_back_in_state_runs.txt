@@ -1,0 +1,65 @@
+# A func of the component that reads `pages.canGoBack()` is a member of
+# MainScreenState on android, outside the composable holding the stack: the
+# state keeps the stack's entry, which the controller's destination listener
+# hands it as the stack moves. A navigation recomposes what reads the func --
+# the effect keyed on it runs again -- and back undoes it, on android as on
+# the interpreter, the reference
+# (testdata/android_state_func_reads_can_go_back.txtar is the code).
+
+sngl test --platform=none app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=android --opt testRunner=robolectric app.sngl
+stdout '1 tests, 0 failures'
+
+-- app.sngl --
+import . "sngl:test"
+import nav "sngl:ui/nav"
+import ui "sngl:ui"
+
+component site ui.node {
+    var seen = 0
+
+    func depth() int {
+        return pages.canGoBack() ? 1 : 0
+    }
+
+    nav.stack #pages {
+        nav.page #home(href="/", title="Home") {
+            ui.text(value="home")
+        }
+        nav.page #about(href="/about", title="About") {
+            ui.text(value="about")
+        }
+    }
+    ui.text #shown(value="{depth()}")
+    effect(on=depth(), @mount {
+        seen = depth()
+    })
+    ui.button #toAbout(text="About", @click {
+        pages.go(about)
+    })
+    ui.button #back(text="Back", @click {
+        pages.back()
+    })
+}
+
+func testCanGoBackFollowsTheStack(t Test, c site) {
+    t.assert(c.seen == 0)
+    c.toAbout.click()
+    t.assert(c.seen == 1)
+    t.assert(c.shown.value == "1")
+    c.back.click()
+    t.assert(c.seen == 0)
+    t.assert(c.shown.value == "0")
+}
+-- testrun/android/kotlin/app.sngl/site/1 --
+sha256:dbfbb8c45d2911f7d973601a06a8a96f
+{
+  "results": [
+    {
+      "Desc": "CanGoBackFollowsTheStack",
+      "Passed": true
+    }
+  ]
+}

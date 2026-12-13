@@ -341,8 +341,20 @@ what follows it: a declaration, a statement, a function parameter or a
 component prop.
 
 ```
-MacroAttr = "#[" IDENT [ "." IDENT ] [ "(" [ ArgList ] ")" ] "]"
+MacroAttr = "#[" ( IDENT [ "." ( IDENT | "component" ) ] | "component" ) [ "(" [ ArgList ] ")" ] "]"
 ```
+
+A mark's name may be the keyword `component` (`#[android.component(activity)]`),
+which is why a func may be declared with that name; only a macro may, since a
+call could not name one.
+
+`#[android.component(kind, …)]` says which Android app component a component
+with a `#[kt.self]` var is: `activity` (`exported`, `launchMode`,
+`configChanges`, `supportsPictureInPicture`), `service` (`foregroundServiceType`,
+`action`, `exported`) or `application` (no argument but the kind). An activity
+or a service declares its intent filters with `#[android.intentFilter(actions=[…], categories=[…], schemes=[…], hosts=[…], paths=[…], pathPrefixes=[…], mimeTypes=[…])]`, one mark one `<intent-filter>`, and an activity the launcher
+starts carries `#[android.launcher]`. Their list arguments are literals of
+constant strings.
 
 Its arguments are an argument list like a call's, positional or by name —
 `#[macro.foreign("go:strings", name="ToUpper")]` — and bind to the macro's
@@ -1276,7 +1288,7 @@ FuncBodyTail =
     "=>" Expr
     | [ Type ] [ StmtBlock ]
 
-FuncName = IDENT { "." IDENT | "[" IDENT FuncNameBracket }
+FuncName = ( IDENT | "component" ) { "." IDENT | "[" IDENT FuncNameBracket }
 
 TypeParamList = "[" TypeParam { "," TypeParam } "]"
 
@@ -2180,8 +2192,8 @@ its own instance.
 every override of it is held to the rule. An override of a non-const
 declaration may say `const` itself, and one that does not is an ordinary body,
 which may hold state, in a target package as in a program. A target package's
-own components must be const: each is inlined into every program that renders
-it.
+own component that says `const` is inlined into every program that renders it;
+one that does not is an ordinary body too.
 
 A **const slot** holds every population written for it to the same rule, while
 its invocation arguments need not be constant — a slot inserted once per list
@@ -3496,7 +3508,7 @@ FuncBodyTail =
     "=>" Expr
     | [ Type ] [ StmtBlock ]
 
-FuncName = IDENT { "." IDENT | "[" IDENT FuncNameBracket }
+FuncName = ( IDENT | "component" ) { "." IDENT | "[" IDENT FuncNameBracket }
 
 TypeParamList = "[" TypeParam { "," TypeParam } "]"
 

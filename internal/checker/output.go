@@ -1,6 +1,8 @@
 package checker
 
 import (
+	"slices"
+
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
 )
@@ -256,6 +258,8 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 			})
 			continue
 		}
+		c.holdInActivity(host)
+		c.holdApplication(host)
 		nodes := []*ir.NodeInst{node}
 		if host != node {
 			plat = ir.ArtifactTarget(host.Component.In(c.pkg))
@@ -289,6 +293,107 @@ func (c *checker) collectArtifacts(body []ir.Stmt) {
 		}
 		c.pkg.Outputs = append(c.pkg.Outputs, out)
 	}
+}
+
+// holdInActivity puts what host holds inside the activity its platform's
+// package declares -- the component marked `#[android.component(activity)]`,
+// found by the mark -- unless something it holds is an activity of the
+// program's own; then a surface it holds beside them, holding none, is an
+// error, since only an activity shows one. Every android app has an
+// activity: `ui.app`'s override writes the lib's, and a program writing
+// `android.app #id { … }` gets it without writing it, as its app always had
+// a MainActivity. The
+// host's own body is never rendered (ir.BuildBody takes what it holds), so
+// its declaration cannot say this, and it is said here, once, before the
+// analyses and the family check that follow read the body as written.
+func (c *checker) holdInActivity(host *ir.NodeInst) {
+	hc := host.Component.In(c.pkg)
+	if hc == nil || hc.Pkg == nil {
+		return
+	}
+	isActivity := func(comp *ir.Component) bool {
+		return comp != nil && comp.HostClass != nil && comp.HostClass.Kind == "activity"
+	}
+	i := slices.IndexFunc(hc.Pkg.Components, isActivity)
+	if i < 0 {
+		return
+	}
+	if c.holdsActivity(host.Children, isActivity) {
+		// Activities are siblings, each showing its own surfaces: a surface
+		// beside them is shown by none.
+		for _, s := range host.Children {
+			n, ok := s.(*ir.NodeInst)
+			if !ok {
+				continue
+			}
+			comp := n.Component.In(c.pkg)
+			if comp == nil || isActivity(comp) || !ir.IsSurfaceFamily(comp.Family.In(c.pkg)) || c.holdsActivity([]ir.Stmt{n}, isActivity) {
+				continue
+			}
+			c.error(c.nodePos(n), "%s is beside an activity of the program's; an activity shows a surface, so write it inside one", n.Name)
+		}
+		return
+	}
+	act := hc.Pkg.Components[i]
+	host.Children = []ir.Stmt{&ir.NodeInst{Name: act.Name, Component: ir.RefTo(act), Children: host.Children, Site: host.AST}}
+}
+
+// holdApplication puts the application its platform's package declares --
+// the component marked `#[android.component(application)]`, found by the
+// mark -- first among what host holds, crossing the host's family as
+// `ui.app`'s override writes it. Every android app has an application, and
+// a program writing `android.app #id { … }` gets the library's without
+// writing it, as `ui.app` does. It is added whatever the program renders: a
+// program's own application is the app's, and the build drops the library's
+// beside it (hostClasses), which serves both roots. A host whose package
+// declares none -- every target but android -- is left as it is.
+func (c *checker) holdApplication(host *ir.NodeInst) {
+	hc := host.Component.In(c.pkg)
+	if hc == nil || hc.Pkg == nil {
+		return
+	}
+	i := slices.IndexFunc(hc.Pkg.Components, func(comp *ir.Component) bool {
+		return comp.HostClass != nil && comp.HostClass.Kind == "application"
+	})
+	if i < 0 {
+		return
+	}
+	app := hc.Pkg.Components[i]
+	host.Children = append([]ir.Stmt{&ir.NodeInst{Name: app.Name, Component: ir.RefTo(app), Crosses: true, Site: host.AST}}, host.Children...)
+}
+
+// holdsActivity reports whether an activity component is rendered anywhere
+// in stmts: among them, in what they hold, or in the body of a component
+// they render. A program's activity written inside a component of its own is
+// still the app's, so finding only the host's own children added the
+// library's around it and the program's silently stopped being one. One
+// under an `if` or a `for` counts too: the library's is then not added, and
+// the build declines the program's for being rendered conditionally, rather
+// than dropping it.
+func (c *checker) holdsActivity(stmts []ir.Stmt, isActivity func(*ir.Component) bool) bool {
+	found := false
+	entered := map[*ir.Component]bool{}
+	var walk func([]ir.Stmt)
+	walk = func(stmts []ir.Stmt) {
+		ir.WalkView(stmts, func(s ir.Stmt) bool {
+			n, ok := s.(*ir.NodeInst)
+			if found || !ok {
+				return !found
+			}
+			comp := n.Component.In(c.pkg)
+			if isActivity(comp) {
+				found = true
+				return false
+			}
+			if comp != nil && !entered[comp] {
+				entered[comp] = true
+				walk(comp.Stmts)
+			}
+			return true
+		})
+	}
+	walk(stmts)
+	return found
 }
 
 // nodePos is where a node was written.

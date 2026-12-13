@@ -29,6 +29,23 @@ func androidLangs() []ir.Language { return codegen.CollectLangs() }
 // CompileTestIR (test mode), returning the generated MainScreen.kt source.
 func compileSrc(t *testing.T, src string, testMode bool) string {
 	t.Helper()
+	return compileSrcWith(t, src, testMode, Config{})
+}
+
+// compileSrcWith is compileSrc built with cfg.
+func compileSrcWith(t *testing.T, src string, testMode bool, cfg Config) string {
+	t.Helper()
+	out, err := compileSrcErr(t, src, testMode, cfg)
+	if err != nil {
+		t.Fatalf("compile: %v", err)
+	}
+	return out
+}
+
+// compileSrcErr is compileSrcWith returning what the generator returned
+// rather than failing on it: a decline is the generator's answer.
+func compileSrcErr(t *testing.T, src string, testMode bool, cfg Config) (string, error) {
+	t.Helper()
 	doc, err := parser.Parse("app.sngl", []byte(src))
 	if err != nil {
 		t.Fatalf("parse: %v", err)
@@ -45,20 +62,17 @@ func compileSrc(t *testing.T, src string, testMode bool) string {
 	if err := lower.DataFamilies(pkg, nil, nil); err != nil {
 		t.Fatalf("data families: %v", err)
 	}
-	if err := lower.Lower(pkg, codegen.CapsOrNone(kotlinLang.LanguageIdentifier(), gen.PlatformIdentifier()), lower.Options{Platform: gen.PlatformIdentifier()}); err != nil {
+	if err := lower.Lower(pkg, codegen.CapsOrNone(kotlinLang.LanguageIdentifier(), gen.PlatformIdentifier()), lower.Options{Platform: gen.PlatformIdentifier(), RendersNative: codegen.RendersNativeFunc(gen)}); err != nil {
 		t.Fatalf("lower: %v", err)
 	}
 	ctx := codegen.NewCodegenCtx(&codegen.Request{Doc: doc, Pkg: pkg}, "android")
 	var out []byte
 	if testMode {
-		out, err = CompileTestIR(ctx, Config{})
+		out, err = CompileTestIR(ctx, cfg)
 	} else {
-		out, err = CompileIR(ctx, Config{})
+		out, err = CompileIR(ctx, cfg)
 	}
-	if err != nil {
-		t.Fatalf("compile: %v", err)
-	}
-	return string(out)
+	return string(out), err
 }
 
 // TestStructFieldDefaults guards that data-class fields get usable Kotlin

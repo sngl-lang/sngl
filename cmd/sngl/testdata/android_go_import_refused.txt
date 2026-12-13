@@ -12,6 +12,22 @@ stderr 'when.sngl:5:30: clock.Now returns datetime, which android.s go: bridge c
 ! sngl generate --platform android --language kotlin -o out version.sngl
 stderr 'version.sngl: clock.Version is a Go variable, which android cannot reach: wrap it in a function'
 
+# A Go struct is an immutable record on android, so a write to one rebuilds
+# it and reassigns what holds it; a parameter cannot be reassigned.
+! sngl generate --platform android --language kotlin -o out params.sngl
+stderr 'params.sngl:5:\d+: writes a field of the go: record s, which is a parameter; a record is immutable, so copy it to a local, write that and hand it back'
+
+# A component inlined under a loop that binds by value writes its prop's
+# field on the loop's value, which Kotlin holds in a val.
+! sngl generate --platform android --language kotlin -o out loopvalue.sngl
+stderr 'loopvalue.sngl:\d+:\d+: writes a field of the go: record stamp, which is a loop value; bind it with var & or copy it to a local'
+
+# A struct of a Go package the imported one names but the bridge does not
+# declare never crosses: the field holding it is unusable, so a call
+# returning its holder is refused, and no write reaches it.
+! sngl generate --platform android --language kotlin -o out zoned.sngl
+stderr 'zoned.sngl:\d+:\d+: clock.Next returns Slot, which android.s go: bridge cannot carry: field Slot.At has type not representable in SNGL'
+
 -- go.mod --
 module example.com/clock
 
@@ -19,9 +35,21 @@ go 1.23
 -- clock/clock.go --
 package clock
 
-import "time"
+import (
+	"image"
+	"time"
+)
 
 var Version = "1"
+
+type Stamp struct{ Label string }
+
+func Stamps() []Stamp { return nil }
+
+// Slot holds a struct of a package a program need not import.
+type Slot struct{ At image.Point }
+
+func Next() Slot { return Slot{} }
 
 func Now() time.Time { return time.Now() }
 -- when.sngl --
@@ -37,4 +65,45 @@ import ui "sngl:ui"
 
 ui.app {
     ui.text(value=clock.Version)
+}
+-- params.sngl --
+import "go:example.com/clock/clock"
+import ui "sngl:ui"
+
+func relabel(s clock.Stamp) {
+    s.label = "x"
+}
+
+ui.app {
+    ui.button(text="x", @click {
+        relabel(clock.Stamp{})
+    })
+}
+-- loopvalue.sngl --
+import "go:example.com/clock/clock"
+import ui "sngl:ui"
+
+component stampRow(stamp clock.Stamp) {
+    ui.button(text=stamp.label, @click {
+        stamp.label = "x"
+    })
+}
+
+ui.app {
+    var stamps list[clock.Stamp] = clock.Stamps()
+
+    for var stamp = stamps {
+        stampRow(stamp=stamp)
+    }
+}
+-- zoned.sngl --
+import "go:example.com/clock/clock"
+import ui "sngl:ui"
+
+ui.app {
+    var slot = clock.Next()
+
+    ui.button(text="x", @click {
+        slot = clock.Next()
+    })
 }

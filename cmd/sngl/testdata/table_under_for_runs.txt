@@ -92,7 +92,7 @@ func testANestedLoopBuildsEachGrid(t test.Test, c nested) {
     t.assert(c.first[1][0].value == "c")
 }
 -- testrun/android/kotlin/app.sngl/groups/1 --
-sha256:93b92ea5b22264516e386566e531db68
+sha256:5971537fd1ae7c70451f42ab21f31974
 {
   "results": [
     {
@@ -102,7 +102,7 @@ sha256:93b92ea5b22264516e386566e531db68
   ]
 }
 -- testrun/android/kotlin/app.sngl/indexed/1 --
-sha256:a4929fdef34f95fa9dd6109171ac4c83
+sha256:c50921f0c2e55c14912b9a70ea84d9f5
 {
   "results": [
     {
@@ -112,7 +112,7 @@ sha256:a4929fdef34f95fa9dd6109171ac4c83
   ]
 }
 -- testrun/android/kotlin/app.sngl/nested/1 --
-sha256:d9b8c951c4dd8ebe8bd3f9d6072b7ea3
+sha256:8ae692f9808d5d8e4eb3fd90fe25b0f5
 {
   "results": [
     {

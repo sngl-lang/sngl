@@ -145,6 +145,7 @@ func (env *Env) componentEnv(comp *ir.Component, inst *ir.NodeInst, at string) *
 	child.handling = env.handling
 	child.typeCalls = env.typeCalls
 	child.wlog = env.writes()
+	child.zeros = env.zeroCache()
 	child.handles = env.owned()
 	child.Units = env.Units
 	child.Comp = comp
@@ -250,6 +251,7 @@ func (env *Env) componentEnvFromCall(comp *ir.Component, call *ir.Call) *Env {
 	child.handling = env.handling
 	child.typeCalls = env.typeCalls
 	child.wlog = env.writes()
+	child.zeros = env.zeroCache()
 	child.handles = env.owned()
 	child.Units = env.Units
 	child.Comp = comp

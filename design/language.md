@@ -989,7 +989,12 @@ takes `__ctx_<name>` as a hidden parameter, and every call passes the value
 active where it is written — a provider's, the caller's own parameter, the
 component's entry value, or the default at a root. A test function is a root
 and is not threaded: the harness calls it with the parameters it declares, and
-`t.setContext` acts as a provider over the statements after it. The optimizer
+`t.setContext` acts as a provider over the statements after it. A host's
+call (an android `#[kt.override]`) is the other caller the pass never sees;
+the parameter says which context it carries (`Param.Context`) so the
+platform hands the value itself where its class provides the context, and
+declines the override otherwise, the activity's raising default excepted
+(`design/nodes.md`, the activity as a context). The optimizer
 does not interpret such a function before the pass (`readsContext`), since its
 interpreter would answer the default; after, the call folds from its argument.
 
@@ -1053,6 +1058,21 @@ content of a vbox in a component read its caller's flexShare
 (`cmd/sngl/testdata/android_flex_slot_in_instance_runs.txt`). A test's read
 of a node there stands under the same providers (`slotProviders`, read through
 each call's `#id` in turn).
+
+**The table has an entry for every component a node renders, listed by the
+package or not.** A builtin node its target overrides is composed through a
+copy of its declaration with the mark off (`composeOverriddenBuiltins`), which
+`pkg.Components` does not list, and the table was built for the listed
+components alone. So what a program wrote in `ui.app` stood under nothing its
+override wraps the slot in: android's is `activity { ui.window { content } }`,
+the activity providing itself as `android.host` around its slot, and every
+read of it in the app's content was the default -- which raises -- while the
+same content in an `android.app` the program wrote read the activity.
+`computeSlotEnvs` builds an entry for each component a walk of the bodies
+meets, the package's own body included, since that is where the root is
+(`testdata/android_host_read.txtar`,
+`cmd/sngl/testdata/android_host_read.txt`, one component under both roots
+held to one generated file).
 
 **A provided value goes into a spliced body after its props are bound.** A
 call site passing a rereadable value has it read in place of the hidden var

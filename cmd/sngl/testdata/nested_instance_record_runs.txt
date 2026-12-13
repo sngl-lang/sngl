@@ -74,7 +74,7 @@ func testAChipOfARow(t test.Test, c shelf) {
     t.assert(c.item[0][1] == null)
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
-sha256:12de243cca3c4c61d59be9792ece1ad9
+sha256:d1413cc6336cea77b486891e9d183a9d
 {
   "results": [
     {

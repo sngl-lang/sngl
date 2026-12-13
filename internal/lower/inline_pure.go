@@ -515,7 +515,11 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 	if pure && st.copyInstances && st.loopDepth > 0 && copiable(st.pkg, comp) {
 		pure = false
 	}
-	strictApplies := isPlatformStdlibComponent(st.pkg, comp)
+	// Strict is what const promised: a target's component that did not say
+	// const is a body like a program's, inlined where it is pure and kept
+	// where it holds state.
+	platformOwn := isPlatformStdlibComponent(st.pkg, comp)
+	strictApplies := comp.Const && platformOwn
 	// A wrapper passImplicitState put around a node is reached by the
 	// node's handle, which it carries as Wraps.
 	reached := n.Handle != nil && st.reached[n.Handle] || n.Wraps != nil && st.reached[n.Wraps]
@@ -544,7 +548,15 @@ func (st *inlinePureState) inlineNodeInst(n *ir.NodeInst) ([]ir.Stmt, error) {
 		// for now it is left alone. Only when lowering for a target: with none,
 		// every library component is still abstract.
 		switch {
-		case strictApplies:
+		case comp.LibraryProps != nil:
+			// It only names a library, which the build has noted by now
+			// (ir.NoteReachedMarks): it renders nothing by declaration.
+			return nil, nil
+		case comp.ManifestTag != "":
+			// A manifest declaration, noted the same way: what it says is the
+			// manifest's, and it renders nothing.
+			return nil, nil
+		case platformOwn:
 			// A platform package's own component reaches here only unmarked:
 			// isPrimitiveComponent returned above for every marked one. So it
 			// is a primitive missing its mark, and nothing downstream can tell

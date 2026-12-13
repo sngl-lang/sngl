@@ -69,7 +69,6 @@ func checkGoFiles(files map[string][]byte, goos string) error {
 			}
 		}
 	}
-	imp.gc = importer.ForCompiler(fset, "gc", exportFile)
 
 	var errs []string
 	keys := make([]pkgKey, 0, len(pkgs))
@@ -124,7 +123,6 @@ func buildsFor(f *ast.File, goos string) bool {
 
 type goImporter struct {
 	fset    *token.FileSet
-	gc      types.Importer
 	local   map[string][]*ast.File
 	checked map[string]*types.Package
 	// fake names the stand-ins, by the name a file refers to them by.
@@ -183,7 +181,7 @@ func (g *goImporter) Import(p string) (*types.Package, error) {
 		g.checked[p] = pkg
 		return pkg, nil
 	}
-	if pkg, err := g.gc.Import(p); err == nil {
+	if pkg, err := importExported(p); err == nil {
 		g.checked[p] = pkg
 		return pkg, nil
 	}
@@ -197,6 +195,27 @@ func (g *goImporter) Import(p string) (*types.Package, error) {
 	g.fake[name] = true
 	g.checked[p] = pkg
 	return pkg, nil
+}
+
+// exported is the gc importer every check shares, with the packages it has
+// read: export data says the same thing to every build of a process, and read
+// afresh per build -- the runtimes and their dependencies, a few megabytes of
+// types each time -- it was most of what the Go check allocated
+// (design/performance.md). An imported package is complete and never written,
+// which is what lets two checks hold one. Its positions are in a file set of
+// its own, since a check's is made per build.
+var exported = struct {
+	sync.Mutex
+	imp types.Importer
+}{}
+
+func importExported(p string) (*types.Package, error) {
+	exported.Lock()
+	defer exported.Unlock()
+	if exported.imp == nil {
+		exported.imp = importer.ForCompiler(token.NewFileSet(), "gc", exportFile)
+	}
+	return exported.imp.Import(p)
 }
 
 var exports = struct {

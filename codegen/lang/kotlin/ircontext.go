@@ -129,6 +129,16 @@ type KtIRContext struct {
 	// a bare return in a Kotlin lambda would return from the function the
 	// lambda is written in, which Kotlin refuses for one not inlined.
 	returnTo string
+	// HostValues writes a host value -- a const or var that is a Kotlin name,
+	// by that name -- as it says instead, as IdentRewrites does a declared
+	// name. Android's composables read sngl:platform/android's noHost as the
+	// activity they are composed in.
+	HostValues map[string]string
+	// Package is the package of the file kc writes, which an import written
+	// with a leading dot is in: android's generated theme is
+	// `.ui.theme.AppTheme`, in whatever package the app is, and a func's
+	// `.ui.theme.appBarStyle` the same. Every context derived from kc keeps it.
+	Package string
 }
 
 // NewIRContext creates a KtIRContext from a codegen ExprCtx.
@@ -141,7 +151,19 @@ func NewIRContext(ctx *codegen.ExprCtx) *KtIRContext {
 // of its own would require of nobody. Android's hoisted state class is
 // written through one, since its members reach each other through `this`.
 func (kc *KtIRContext) Unrewritten() *KtIRContext {
-	return &KtIRContext{Ctx: kc.Ctx, imports: kc.imports}
+	return &KtIRContext{Ctx: kc.Ctx, imports: kc.imports, Package: kc.Package}
+}
+
+// Rewriting is kc writing the names rewrites gives as it says, in place of
+// kc's own, and each host value hostValues names as it says: the same file,
+// scope and imports. Android writes what is composed through one, where an
+// activity's self var is the activity the composition is shown in rather
+// than the state's.
+func (kc *KtIRContext) Rewriting(rewrites, hostValues map[string]string) *KtIRContext {
+	nc := *kc
+	nc.IdentRewrites = rewrites
+	nc.HostValues = hostValues
+	return &nc
 }
 
 // RequireImport records that the emitted Kotlin file needs the given import.
@@ -190,10 +212,14 @@ func (kc *KtIRContext) NameAs(fqn, alias string) string {
 // androidx.compose.ui.Alignment), the import goes through Name, so it is
 // aliased around whatever else claims the simple name. Any other name is
 // written as the mark gave it, beside the import as it is. A declaration with
-// no path names a global or a fully-qualified name, and imports nothing.
+// no path names a global or a fully-qualified name, and imports nothing. A
+// path starting with a dot is in the file's own Package.
 func (kc *KtIRContext) NativeName(path, name string) string {
 	if path == "" {
 		return name
+	}
+	if rel, ok := strings.CutPrefix(path, "."); ok && kc.Package != "" {
+		path = kc.Package + "." + rel
 	}
 	simple := simpleName(path)
 	if name == simple {
@@ -493,8 +519,9 @@ func (kc *KtIRContext) AssignText(n *ir.Assign, target, value string) string {
 	// A struct held by a `mutableStateOf` is a data class, and writing one of
 	// its fields in place changes nothing the snapshot sees, so the view never
 	// recomposed. The write rebuilds the path with copy() and reassigns the
-	// state, as the map write above does.
-	if sel, ok := n.Target.(*ir.Select); ok && kc.isStateStructField(sel) {
+	// state, as the map write above does. A go: bridge record's fields are
+	// vals, so a write through one rebuilds it wherever it is held.
+	if sel, ok := n.Target.(*ir.Select); ok && (kc.isStateStructField(sel) || kc.isBridgeRecordPath(sel)) {
 		if n.Op != ast.AssignSet {
 			value = compound(n.Target.ExprType(), target, n.Op, "("+value+")")
 		}
@@ -503,7 +530,7 @@ func (kc *KtIRContext) AssignText(n *ir.Assign, target, value string) string {
 	// An element of a list in such a field: the list is a read-only `List`, so
 	// it is rebuilt with the element written and the path copied back.
 	if idx, ok := n.Target.(*ir.Index); ok && !isMapExpr(idx.Operand) {
-		if sel, ok := idx.Operand.(*ir.Select); ok && kc.isListFieldPath(sel) {
+		if sel, ok := idx.Operand.(*ir.Select); ok && (kc.isListFieldPath(sel) || kc.isBridgeRecordPath(sel)) {
 			key := kc.WithLocal("it").EvalExpr(idx.Idx)
 			if n.Op != ast.AssignSet && narrowInt(n.Target.ExprType()) {
 				value = compound(n.Target.ExprType(), "it["+key+"]", n.Op, value)
@@ -521,17 +548,84 @@ func (kc *KtIRContext) AssignText(n *ir.Assign, target, value string) string {
 // rebuildStructPath writes value at a field path through data classes held by
 // a state var: each level is copied with the level below it replaced, and the
 // var reassigned, which is the write Compose's snapshot sees.
+//
+// A list on the path -- an element of a record's list, of a list of lists --
+// is a read-only `List` too, so it is rebuilt with the element replaced and
+// the level above it copied in turn; the path ends at the var, or at an
+// element of a list a var holds, which is set. A two-way prop of a component
+// built at run time is a parameter that cannot be reassigned, so its rebuilt
+// value is reported through its binding, as a write of the whole prop is.
 func (kc *KtIRContext) rebuildStructPath(sel *ir.Select, value string) string {
 	var e ir.Expr = sel
 	for {
-		s, ok := e.(*ir.Select)
-		if !ok {
-			break
+		if s, ok := e.(*ir.Select); ok {
+			value = irwalk.EvalMutTarget(kc, s.Operand) + ".copy(" + kc.MutTargetField(s) + " = " + value + ")"
+			e = s.Operand
+			continue
 		}
-		value = irwalk.EvalMutTarget(kc, s.Operand) + ".copy(" + kc.MutTargetField(s) + " = " + value + ")"
-		e = s.Operand
+		if idx, ok := e.(*ir.Index); ok && innerList(idx) {
+			key := kc.WithLocal("it").EvalExpr(idx.Idx)
+			value = irwalk.EvalMutTarget(kc, idx.Operand) + ".toMutableList().also { it[" + key + "] = " + value + " }"
+			e = idx.Operand
+			continue
+		}
+		break
+	}
+	if prop := kc.bindingProp(e); prop != "" {
+		return "on" + strings.ToUpper(prop[:1]) + prop[1:] + "?.invoke(" + value + ")"
 	}
 	return irwalk.EvalMutTarget(kc, e) + " = " + value
+}
+
+// innerList reports whether idx is an element of a list that is itself on a
+// path -- held in a field, or an element of another list -- rather than of a
+// list a var holds or of a map. A component's list member, `c.rows` in a
+// test, is the component's state: a SnapshotStateList whose element is set,
+// as a state var's is, and the component above it is no data class.
+func innerList(idx *ir.Index) bool {
+	if isMapExpr(idx.Operand) {
+		return false
+	}
+	switch op := idx.Operand.(type) {
+	case *ir.Select:
+		ot := op.Operand.ExprType()
+		return ot == nil || ot.Kind != ir.TypeComponent
+	case *ir.Index:
+		return true
+	}
+	return false
+}
+
+// bindingProp is the name of the two-way prop e names, where it is one a
+// caller binds (the binding's lowering declared its event, which the
+// component's function takes as `on<Prop>`), or "".
+func (kc *KtIRContext) bindingProp(e ir.Expr) string {
+	id, ok := e.(*ir.Ident)
+	if !ok || kc.Ctx == nil || kc.Ctx.Component == nil {
+		return ""
+	}
+	p, ok := id.Sym.In(kc.Ctx.Pkg).(*ir.Param)
+	if !ok {
+		return ""
+	}
+	return BindingProp(kc.Ctx.Component, p)
+}
+
+// BindingProp is the name of comp's two-way prop p is the parameter of, where
+// a caller binds it (passPropBindings declared the event its writes report),
+// or "".
+func BindingProp(comp *ir.Component, p *ir.Param) string {
+	for _, prop := range comp.Props {
+		if prop.Sym != p || !prop.Bidirectional {
+			continue
+		}
+		for _, ev := range comp.Events {
+			if ev.Name == prop.Name {
+				return prop.Name
+			}
+		}
+	}
+	return ""
 }
 
 // fieldListMutation is a list mutation whose receiver is a list held in such a
@@ -546,7 +640,7 @@ func (kc *KtIRContext) fieldListMutation(call *ir.Call) string {
 		return ""
 	}
 	sel, ok := call.Args[0].Value.(*ir.Select)
-	if !ok || !kc.isListFieldPath(sel) {
+	if !ok || !kc.isListFieldPath(sel) && !kc.isBridgeRecordPath(sel) {
 		return ""
 	}
 	t := sel.ExprType()
@@ -613,6 +707,13 @@ func (kc *KtIRContext) isListFieldPath(sel *ir.Select) bool {
 		}
 		e = s.Operand
 	}
+	return kc.isLocalVar(e)
+}
+
+// isLocalVar reports whether e names a local var, which Kotlin declares a
+// `var` and a write may reassign. A parameter is a `val`, and a const is
+// neither.
+func (kc *KtIRContext) isLocalVar(e ir.Expr) bool {
 	id, ok := e.(*ir.Ident)
 	if !ok || kc.Ctx == nil {
 		return false
@@ -620,6 +721,73 @@ func (kc *KtIRContext) isListFieldPath(sel *ir.Select) bool {
 	_, kind := kc.Ctx.Resolve(id.Name)
 	v, ok := id.Sym.In(kc.Ctx.Pkg).(*ir.Var)
 	return ok && !v.IsConst && (kind == codegen.NameLocal || kind == codegen.NameUnknown)
+}
+
+// isBridgeRecordPath reports whether sel is a field path that passes
+// through a go: bridge record, down from a state var, an element of a
+// state list, or a local var: the record's fields are vals, so a write
+// rebuilds the path wherever the record is held.
+func (kc *KtIRContext) isBridgeRecordPath(sel *ir.Select) bool {
+	if kc.Ctx == nil {
+		return false
+	}
+	switch root := BridgeRecordRoot(kc.Ctx.Pkg, sel).(type) {
+	case *ir.Index:
+		// An element of a local list is a root as one of state's is: a
+		// list local is a MutableList, whose `set` replaces the element.
+		return !isMapExpr(root.Operand) && (kc.isStateList(root.Operand) || kc.isLocalVar(root.Operand))
+	case *ir.Ident:
+		if kc.isLocalVar(root) || kc.bindingProp(root) != "" {
+			return true
+		}
+		_, kind := kc.Ctx.Resolve(root.Name)
+		return kind == codegen.NameStateVar
+	}
+	return false
+}
+
+// BridgeRecordRoot is what a field path through a go: bridge record starts
+// from -- the var, parameter or list element holding its outermost struct --
+// or nil when sel passes through no bridge record, or through a value that
+// is no data class: a string-backed struct, a host type, another scheme's.
+// The program's own structs on the path are data classes too, and rebuilt
+// with it, and so is a list on it (innerList): the path goes on through an
+// element of a list held in a field or in another list.
+func BridgeRecordRoot(pkg *ir.Package, sel *ir.Select) ir.Expr {
+	var e ir.Expr = sel
+	bridged := false
+	for {
+		if idx, ok := e.(*ir.Index); ok && innerList(idx) {
+			e = idx.Operand
+			continue
+		}
+		s, ok := e.(*ir.Select)
+		if !ok {
+			break
+		}
+		t := s.Operand.ExprType()
+		// A loop's value is read-only, and still the record it holds.
+		if t.IsReadonly() {
+			t = t.Elems[0]
+		}
+		if t == nil || t.Kind != ir.TypeStruct || ir.StringReprStruct(t) {
+			return nil
+		}
+		sd, ok := t.Decl.In(pkg).(*ir.StructDef)
+		switch {
+		case !ok:
+			return nil
+		case codegen.IsGoImportedStruct(pkg, sd):
+			bridged = true
+		case sd.Foreign.Name != "":
+			return nil
+		}
+		e = s.Operand
+	}
+	if !bridged {
+		return nil
+	}
+	return e
 }
 
 // ownMap reports whether e names a map local the compiler synthesized and
@@ -1929,9 +2097,11 @@ func (kc *KtIRContext) WithLocal(name string) *KtIRContext {
 		EventVar:      kc.EventVar,
 		IdentRewrites: kc.IdentRewrites,
 		StateVars:     kc.StateVars,
+		HostValues:    kc.HostValues,
 		receiver:      kc.receiver,
 		imports:       kc.imports,
 		returnTo:      kc.returnTo,
+		Package:       kc.Package,
 	}
 }
 
@@ -1950,8 +2120,10 @@ func (kc *KtIRContext) ForComponent(comp *ir.Component) *KtIRContext {
 		EventVar:      kc.EventVar,
 		IdentRewrites: kc.IdentRewrites,
 		StateVars:     kc.StateVars,
+		HostValues:    kc.HostValues,
 		receiver:      kc.receiver,
 		imports:       kc.imports,
+		Package:       kc.Package,
 	}
 }
 
@@ -1980,6 +2152,25 @@ func ktIntType(t *ir.Type) string {
 		return "Long"
 	}
 	return "Int"
+}
+
+// nativeTypeName is how a type spells the #[kt.native(name, path)] struct f:
+// in full, which needs no import, as one whose name is its path already is.
+// `("Intent", "android.content.Intent")` is android.content.Intent, where the
+// bare `Intent` named nothing the file imported. A name its path does not end
+// in, or a path in the file's own package (a dot), is written as given.
+func nativeTypeName(f ir.Foreign) string {
+	if f.Path == "" || strings.HasPrefix(f.Path, ".") {
+		return f.Name
+	}
+	simple := simpleName(f.Path)
+	if f.Name == simple {
+		return f.Path
+	}
+	if rest, ok := strings.CutPrefix(f.Name, simple+"."); ok {
+		return f.Path + "." + rest
+	}
+	return f.Name
 }
 
 func IRTypeToKt(pkg *ir.Package, t *ir.Type) string {
@@ -2047,7 +2238,7 @@ func IRTypeToKt(pkg *ir.Package, t *ir.Type) string {
 			// out as the undeclared `StrokeCap`. The same rule IRTypeToGo
 			// already applies.
 			if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.Name != "" && !sd.Foreign.Marked {
-				return sd.Foreign.Name
+				return nativeTypeName(sd.Foreign)
 			}
 			return exportName(t.Decl.In(pkg).SymName())
 		}
@@ -2369,6 +2560,9 @@ func (kc *KtIRContext) hostValueIdent(n *ir.Ident) (string, bool) {
 	v, ok := n.Sym.In(kc.Ctx.Pkg).(*ir.Var)
 	if !ok || !ir.IsHostValue(v) {
 		return "", false
+	}
+	if as, ok := kc.HostValues[v.Foreign.Name]; ok {
+		return as, true
 	}
 	return kc.NativeName(v.Foreign.Path, v.Foreign.Name), true
 }

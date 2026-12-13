@@ -227,7 +227,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/android/kotlin/app.sngl/fallback/1 --
-sha256:1e27749761e430818f6b98ebd4b6e0f2
+sha256:a98c933e5521614a2355f7db86b36fe2
 {
   "results": [
     {
@@ -237,7 +237,7 @@ sha256:1e27749761e430818f6b98ebd4b6e0f2
   ]
 }
 -- testrun/android/kotlin/app.sngl/first/1 --
-sha256:cf78ce7079b75e859ed00b8e74d6c1bb
+sha256:521294520a11f2ad1612efb5c50a7127
 {
   "results": [
     {
@@ -247,7 +247,7 @@ sha256:cf78ce7079b75e859ed00b8e74d6c1bb
   ]
 }
 -- testrun/android/kotlin/app.sngl/split/1 --
-sha256:ad7340da76fd57287c51e5368fe442df
+sha256:42a11562fb0715f44b4b017be521e582
 {
   "results": [
     {
@@ -265,7 +265,7 @@ sha256:ad7340da76fd57287c51e5368fe442df
   ]
 }
 -- testrun/android/kotlin/card.sngl/cards/1 --
-sha256:ea5d6366cc8f088a01ef309c657a4c00
+sha256:86aaf6e1996000c81c4c32c23a635865
 {
   "results": [
     {

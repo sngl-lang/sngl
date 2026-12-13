@@ -1,0 +1,75 @@
+# Funcs of two components naming one host method both join the activity's
+# class, which only the build knows, so the build holds them to what the
+# checker holds one component's funcs to: a method returning a value is one
+# func's, and the funcs naming a method agree on when super runs.
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=out returning.sngl
+stderr 'second__inst0: #\[kt.override\("onKeyUp"\)\] returns a value, so one func overrides it; first__inst0 overrides it too'
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=out mixed.sngl
+stderr 'late__inst0: #\[kt.override\("onStop"\)\] is super=after here and super=before on early__inst0'
+
+-- returning.sngl --
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component one ui.node {
+    var n = 0
+
+    #[kt.override("onKeyUp", super=never)]
+    func first(code int) bool {
+        return n == code
+    }
+
+    ui.text(value="{n}")
+}
+
+component two ui.node {
+    var m = 0
+
+    #[kt.override("onKeyUp", super=never)]
+    func second(code int) bool {
+        return m == code
+    }
+
+    ui.text(value="{m}")
+}
+
+ui.app {
+    ui.vbox {
+        one()
+        two()
+    }
+}
+-- mixed.sngl --
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component one ui.node {
+    var n = 0
+
+    #[kt.override("onStop")]
+    func early() {
+        n += 1
+    }
+
+    ui.text(value="{n}")
+}
+
+component two ui.node {
+    var m = 0
+
+    #[kt.override("onStop", super=after)]
+    func late() {
+        m += 1
+    }
+
+    ui.text(value="{m}")
+}
+
+ui.app {
+    ui.vbox {
+        one()
+        two()
+    }
+}

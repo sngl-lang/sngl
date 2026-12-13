@@ -3,6 +3,7 @@ package ir
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	"duckfam.us/sngl/ast"
 )
@@ -511,6 +512,29 @@ func InstancesOf(s Stmt) *[]string {
 		return &s.Instances
 	}
 	return nil
+}
+
+// activityRootPrefix begins the reserved entry of Instances that says whose
+// activity a root is. An `#id` is an identifier, so none is spelled so.
+const activityRootPrefix = "activity:"
+
+// ActivityRoot is the entry of a root's Instances saying the statement is a
+// root of the spliced body of the activity class named class.
+func ActivityRoot(class string) string { return activityRootPrefix + class }
+
+// ActivityOf is the class of the activity whose spliced body s is a root of,
+// "" for none: the entry on s itself, never one of the statements it holds.
+func ActivityOf(s Stmt) string {
+	ins := InstancesOf(s)
+	if ins == nil {
+		return ""
+	}
+	for _, id := range *ins {
+		if class, ok := strings.CutPrefix(id, activityRootPrefix); ok {
+			return class
+		}
+	}
+	return ""
 }
 
 // HandOnInstances is stmts, for a pass replacing from by what it holds, with

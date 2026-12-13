@@ -96,7 +96,7 @@ func testTheSystemBackPopsThePage(t test.Test, c app) {
     t.assert(!c.pages.canGoBack())
 }
 -- testrun/android/kotlin/back.sngl/app/1 --
-sha256:b3e108358ec628accbd6fe4bd6938d74
+sha256:b88986054d54b78f26ff666d5181ad2f
 {
   "results": [
     {
@@ -114,7 +114,7 @@ sha256:b3e108358ec628accbd6fe4bd6938d74
   ]
 }
 -- testrun/android/kotlin/navback.sngl/app/1 --
-sha256:9ee9dda074a28f2fb7d51c229e368a9f
+sha256:2f0aacf67a23bde96169212c8fa0a9f5
 {
   "results": [
     {

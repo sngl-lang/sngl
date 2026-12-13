@@ -49,7 +49,7 @@ ui.app {
     counter()
 }
 -- testrun/android/kotlin/app.sngl/counter/1 --
-sha256:5d7df5bc7c056439da00423ce72333f9
+sha256:45a7cd1b05a6e06bfec4ef4dfbfabcd0
 {
   "results": [
     {

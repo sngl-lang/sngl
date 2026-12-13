@@ -1,0 +1,31 @@
+# A coordinate android.library is written with is read by the build, which
+# declines one that is not group:artifact:version rather than hand it on, and
+# one it cannot read where the node is written -- a prop handed down --
+# rather than leave the library out.
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=out app.sngl
+stderr 'android.library\(coord="androidx.browser:browser"\): a coordinate is group:artifact:version'
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=fwd forwarded.sngl
+stderr 'android.library: the coordinate, the sha256 and jvm are constants the build reads where the node is written'
+
+-- forwarded.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+component needs(const c string) ui.node {
+    android.library(coord=c)
+    ui.text(value="x")
+}
+
+ui.app {
+    needs(c="androidx.browser:browser:1.8.0")
+}
+-- app.sngl --
+import android "sngl:platform/android"
+import ui "sngl:ui"
+
+ui.app {
+    android.library(coord="androidx.browser:browser")
+    ui.text(value="x")
+}

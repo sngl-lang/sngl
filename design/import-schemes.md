@@ -105,6 +105,43 @@ trailing `error` back as the error, which gomobile throws in Kotlin, where a
 slice or pointer; Kotlin decodes with `coerceInputValues` and an `?: zero` at
 the call, as SNGL has no nil.
 
+**A Go struct is a record: `@Immutable`, its fields `val`s, and a write to
+one rebuilds it.** Compose may skip a composable whose arguments are stable
+and did not change, and a data class of `var`s is neither, so each record is
+declared `@Immutable` (`androidx.compose.runtime.Immutable`, above
+`@Serializable`). That promise holds only if nothing writes a field in place,
+so nothing can: a write whose field path passes through a record
+(`isBridgeRecordPath` in the Kotlin backend, the record found by
+`codegen.IsGoImportedStruct`: one of a `go:` import's `NativeImport.Structs`,
+which `collectGoBridge` declares)
+goes through `rebuildStructPath`, as a write to a state-held struct of the
+program's own does -- `state.top = state.top.copy(todo = state.top.todo.copy(done = true))`, an element of a list set to its copy, a
+list in a field rebuilt with `.toMutableList().also { … }`, a local reassigned
+(`testdata/android_go_bridge_writes.txtar`). Before, a checkbox bound to a
+record's field in a state list wrote it in place and only the effect's dirty
+flag made the view recompose, and a push to a list in a record's field did
+not compile (`List` has no `add`). A list on the path -- an element of a
+record's list, of a list of lists -- is rebuilt too, and every level above it
+(`innerList`): `for var &item = box.items` bound to a checkbox wrote
+`state.box.items[i].done = on`, which kotlinc refused. A component's list
+member stops the path: `c.rows` in a test is the component's state, a
+`SnapshotStateList` whose element is set in place, `c.rows[1] = c.rows[1].copy(n = 5)`, and the component above it is no data class to
+rebuild; taken for a record's list, the path went on to `c = c.copy(…)`,
+which kotlinc refused (`testrunner_writes_test.go`). The root of the path is
+a state var, an element of a state or local list, a local, or a two-way prop
+a caller binds: a component built at run time takes that prop as a parameter
+and reports the rebuilt record through its binding,
+`onTodo?.invoke(todo.copy(done = true))`, as a write of the whole prop is
+reported. Any other parameter is a `val` the rebuilt record cannot be handed
+back through, and so is a loop's value, which a component inlined under
+`for var x` writes when it writes its prop's field; a write through either is
+declined (`declineParamWrites`,
+`cmd/sngl/testdata/android_go_import_refused.txt`). A struct of another Go
+package held in an imported struct's field never crosses, even where the
+program imports that package too: the importer makes the field unusable, so
+no write reaches it, and a call returning its holder is refused. The program's own structs are not annotated, and a scalar field of a
+local's own struct is still written in place.
+
 **What the bridge cannot carry is refused at the call**: a datetime or a
 duration, which kotlinx.serialization and encoding/json do not agree on, and a
 Go variable, which is no function to bind
@@ -181,6 +218,146 @@ not compile here: kotlinc would need gobind's Java for the program's
 **The library never imports through a scheme**, for its speed and its
 reliability: `sngl:platform/android` declares the Kotlin it binds
 (`android.Context`) by hand.
+
+## The `maven:` scheme
+
+**An Android library is a package of one component, `library`, holding its
+whole closure and what the closure's manifests declare**
+(`lib/x/scheme/maven`). The handler hands the import's path to
+`maven.generate`, which android answers
+(`codegen/platform/android/mavenimport.go`): `mavenresolve.ResolveProject`
+resolves the coordinate with the default combo's roots under its BOM, as
+Gradle would, and gives what that adds to the combo's own table; each is an
+`android.library` node with the hash of its file, the import's own first
+(`sha256="none"` where the coordinate publishes no file); and each AAR among
+them is fetched and its manifest read (`mavenpkg.Read`) into the nodes of
+`sngl:platform/android/manifest`, each `from` its library. `mavenpkg.Package`
+writes the text, the emitter the toolchain's own table is generated through,
+so the text does not depend on the order anything was found in
+(`TestMavenPackageIsStable`), and what pins an import is a hash of what it
+declares (`mavenpkg.Pin`, below). What a manifest
+holds that the nodes cannot say is a note at the import. The program writes
+the import and renders `library()` where it uses the library; nothing reads
+an AAR at build time, and the build's own rules -- the highest version of a
+module, a declaration written only where its library is built with, the
+program's word over a library's -- are all the merging there is
+(`testdata/android_maven_import.txtar`,
+`cmd/sngl/testdata/android_maven_manifest.txt`).
+
+**It is a library plugin and not a compiled-in network scheme** because it
+generates SNGL rather than fetching it: it gets the store, `out.note`, a
+`written` golden and recorded runs from what `kotlin:` already uses. The
+package is stored behind the uri and one setting, `android.maven`: the
+default combo's name, its BOM and a digest of its libraries. A handler sees
+one import and no target, so the closure is always resolved against the
+default combo, whichever one a build is built with, and a new table resolves
+it again (`cmd/sngl/testdata/maven_import_store.txt`). An import whose
+package is stored costs a check its parse and its check; the intrinsic does
+not run.
+
+**A host-call error from a handler in the `sngl:` tree is reported without the
+handler's position**: the import, which the caller names, is where the failure
+is, not a line of the library's source (`Runner.Generate` in
+`internal/plugin/plugin.go`).
+
+**`?jvm=true` puts `jvm=true` on the import's own node**, and is the only
+parameter; another, a coordinate that is not three parts, a part that is not
+letters, digits and `._+-` starting with a letter, digit or `_` (the rule
+`selectLibraries` holds `android.library` to), and a `#` that is no SHA-256
+are errors read before anything is asked of the network (`parseMavenURI`).
+Each part is a directory of the path a file is fetched from and kept at, so
+`g:../../../tmp/p/m:1` would otherwise read a file outside the cache as the
+library's metadata. `mavenresolve` holds every module to the same rule before
+it makes a path of one -- a root, and each dependency, constraint and
+`available-at` fetched metadata names -- and a file's `name` and `url` in
+module metadata to a bare file name (`checkCoord`,
+`TestResolveRefusesAPath`).
+
+**`#<sha256>` pins the import, and is held to what the import resolves to.**
+The hash is `mavenpkg.Pin` of the generated package: the SHA-256 of what it
+declares -- each library's coordinate, file hash and `jvm`, and each manifest
+declaration's tag, the bools it writes (false among them: a bool written
+false and one left out merge differently), the other props it says that are
+not at their default, its `from` and its children -- in one canonical form, read back from the text by
+parsing it. It was the SHA-256 of the formatted text, which moved with
+`parser.Format`, the emitter's choice of what to write out and the header
+comment, so a sngl upgrade made every pin in every project fail as though a
+library had changed, and two people on two versions could not share one
+(`TestPinIsOfWhatTheSourceSays`). The intrinsic compares after generating
+(`pinnedMaven`), so a record or a store replay is held to the pin as a fresh
+resolve is; the record's inputs stay the unpinned uri, so a pinned and an
+unpinned import share one record. A different hash is an error naming both
+and the toolchain setting (`resolves to X, and the import pins Y`): a library
+under it moved, a repository served other bytes, or the import resolves under
+another toolchain than the pin was written under. That last stays: the
+closure is resolved under the default combo's BOM and is what it adds to the
+combo's libraries, and what the toolchain's own table says of a library is
+left out with it, so a new combo or a change to the generated manifest table
+(`internal/androidtc/manifest_gen.go`) moves the pin of every import it
+touches; `sngl pkg update` writes the new one. An import with no hash works
+and says what to write, as a note at the import (`is not pinned: write #X after it`).
+
+**`sngl pkg update` writes the hash.** It reads each `maven:` import from
+every unit's parsed document, not through the capturing resolver, which sees
+only the compiled-in schemes and never a plugin's. It resolves each distinct
+path once (`android.MavenPin`) and rewrites the import statements in the files
+under the working directory (`pinMavenImports`), changing nothing else in
+them; a file outside it is reported and not written. It prints
+`maven:<coord> pinned: <hash>` for an import it rewrote and
+`maven:<coord> unchanged` otherwise. For `git:` and `http:` it still only
+prints `new hash:` and writes nothing
+(`cmd/sngl/testdata/maven_import_pin.txt`).
+
+**The import fails whole.** A resolve, a fetch, a file that is not the one
+resolved or a manifest that does not parse is one error at the import --
+`nothing is stored for it and it cannot be resolved` -- and no package: a
+closure short a library would build and fail at launch
+(`TestMavenPackageFailsWhole`).
+
+**The network is Google's Maven repository and Maven Central
+(`mavenresolve.Repos`), asked without `--allow-net`**, as the toolchain
+downloads are: an intrinsic is the compiler's own code, and the two hosts
+are the ones a gradle-free build already fetches its libraries from. Each
+metadata file read is kept under the user's cache (`mavenresolve.CacheDir`),
+written aside and renamed so a file cut short is never read back (`keep`),
+and each AAR where the build looks for it (`locateLib`), checked against the
+hash the metadata gave, so the build that follows fetches none of them
+again. An AAR already there is checked too before its manifest is read, and
+fetched again where it is not the file the hash names (`fetchMaven`,
+`TestFetchMavenChecksAFileFound`): anything could have put it there. Only an AAR is fetched by the import; a jar is the build's to fetch.
+`mavenresolve` remembers what it read in a map with no lock, so one import
+resolves at a time (`mavenNetwork`). A check and the LSP run it now, not only
+a tool run by hand, so a request is bounded by silence: thirty seconds with
+nothing received, before the answer or partway through its body, is an error
+(`stall`, `TestGetGivesUpOnASilentServer`), where a request with no bound
+never returned on a network that accepts and says nothing, gave no
+diagnostic, and held every later import of the process behind it. The bound
+is not on the whole request, so a large file on a slow link arrives
+(`TestGetLetsASlowBodyFinish`); an AAR is fetched by `downloadFile`, which
+bounds silence the same way. A module that did not resolve is not asked for
+again for a minute in one process (`metaFailed`,
+`TestResolveRemembersAFailure`): an editor checks the file on every edit of
+a version being typed. It is a minute and not for good because a network
+comes back.
+
+**An import whose path gives no name needs an alias**, where its package
+declares anything to name: the default name is the path's last segment,
+which for a coordinate is all of it. The checker says so for any plugin's
+scheme once the package is checked, and not before, because a `c:` import,
+whose package holds one `c.link`, is written without one
+(`cmd/sngl/testdata/scheme_errors.txt`).
+
+**Another target ignores it.** `android.library` and the manifest nodes
+render nothing by declaration, so `passForeignPrimitive` lets them by on any
+target and `passInlinePure` drops them: a gtk4 build of a file importing
+`maven:` is the build it is without the import, rendered or not
+(`cmd/sngl/testdata/maven_import_other_target.txt`). Before the importer a
+hand-written `android.library` in a component two targets shared was
+declined on the other target as a foreign primitive.
+
+**Records.** A test's imports are answered from `testrun/maven/<n>`
+(`android.MavenRecords`): a digest of the uri and the setting, and the
+source and notes as JSON. See `design/testing.md`.
 
 ## The `openapi:` scheme
 

@@ -24,7 +24,9 @@ type SharedLibrary struct{ libs *libCache }
 
 // NewSharedLibrary is an empty cache.
 func NewSharedLibrary() *SharedLibrary {
-	return &SharedLibrary{libs: newLibCache()}
+	libs := newLibCache()
+	libs.shared = true
+	return &SharedLibrary{libs: libs}
 }
 
 // Use makes the check cfg configures load its library into s, and find there

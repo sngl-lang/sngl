@@ -829,6 +829,33 @@ func IsGoImported(pkg *ir.Package, fn *ir.Func) bool {
 	return false
 }
 
+// IsGoImportedStruct reports whether sd is a struct one of pkg's `go:` imports
+// declares (one of its NativeImport.Structs, which android bridges as a
+// record), rather than the program's own or one a #[foreign] mark or another
+// scheme gave a foreign name.
+func IsGoImportedStruct(pkg *ir.Package, sd *ir.StructDef) bool {
+	if pkg == nil || sd == nil || sd.Foreign.Name == "" || sd.Foreign.Scheme != "" || sd.Foreign.Marked {
+		return false
+	}
+	for _, imp := range pkg.Imports {
+		if imp == nil || imp.Native == nil || imp.Native.ImportPath != sd.Foreign.Path {
+			continue
+		}
+		if scheme, _ := SplitScheme(imp.Path); scheme != "go" {
+			continue
+		}
+		// One of the structs the import declares, which the bridge declares
+		// too; Origin is what makes a build's copy, or another file's import
+		// of the package, the same struct.
+		for _, s := range imp.Native.Structs {
+			if s == sd || s.Foreign.Origin != nil && s.Foreign.Origin == sd.Foreign.Origin {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // Header returns a generated-file comment for the given platform and comment
 // style.  When source is empty (playground, tests, etc.) it returns "".
 func Header(platform, source, commentStart, commentEnd string) string {

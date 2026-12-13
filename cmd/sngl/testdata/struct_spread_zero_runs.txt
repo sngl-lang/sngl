@@ -84,7 +84,7 @@ ui.app {
     ui.text(value="{over(held).w}")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:a3f91b94a84e8c914746267243b0065e
+sha256:bf4e0c741b445a2f3d57073eb4742af4
 {
   "results": [
     {

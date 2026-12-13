@@ -96,7 +96,23 @@ the page. `back` pops, and does nothing at the bottom, where the system back
 is the window's. `pages.current` is read off the back stack:
 `currentBackStackEntryAsState()`, mapped to the family's record by one
 `<Record>Of(entry)` per record type, and in test mode the state class holds the
-controller so a test reads the same thing. A page's title, href, meta and
+controller so a test reads the same thing. A member of the state class -- a
+computed or func of the surface, hoisted there -- is outside the composable
+whose locals those are: it reads `current` and goes through the controller
+the composable hands the state, and where it reads `canGoBack`, which reads
+the entry, the state keeps the entry too, as Compose state that the
+controller's destination listener sets as the stack moves, added in a
+`DisposableEffect` keyed on the controller and removed with it
+(`markEntriesInState`, `testdata/android_state_func_reads_can_go_back.txtar`,
+`cmd/sngl/testdata/nav_can_go_back_in_state_runs.txt`). The read resolves and
+recomposes what reads it. The listener rather than a write while composing:
+two live compositions of the screen (multi-window, two started activities)
+each wrote their own entry into the one state, each write invalidating the
+other, and nothing cleared a disposed screen's entry; leaving, a composition
+clears it where its controller is still the state's. The cost is the first
+frame: the listener fires as it is added, after the first composition, so a
+restored stack reads canGoBack false for one frame. It had named the
+composable's local. A page's title, href, meta and
 params are written in declarations rather than where the page is, so each is a
 constant; a params type with no serializer (a datetime) is refused with a
 position

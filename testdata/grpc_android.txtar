@@ -87,10 +87,14 @@ ui.app {
 
 package test.sngl.app
 
+import test.sngl.app.ui.theme.AppTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.activity.ComponentActivity
 import android.content.Context
+import androidx.activity.compose.setContent
+import android.app.Application
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -106,6 +110,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.activity.enableEdgeToEdge
+import test.sngl.app.ui.theme.appBarStyle
 
 data class Tag(
     var name: String = ""
@@ -180,6 +186,12 @@ enum class SnglFailureKind(private val sngl: String) {
 class MainScreenState {
     var title__inst0 by mutableStateOf("-")
     var visible__inst0 by mutableStateOf(true)
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created__inst0(saved: android.os.Bundle?) {
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
+    }
 }
 
 object SnglProcess {
@@ -195,6 +207,34 @@ object SnglProcess {
     fun started(context: Context): MainScreenState {
         start(context)
         return state
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(p0: android.os.Bundle?) {
+        super.onCreate(p0)
+        val state = SnglProcess.started(this)
+        state.__live_self__inst1 = this
+        state.created__inst0(p0)
+        setContent {
+            AppTheme() {
+                MainScreen()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        val state = SnglProcess.started(this)
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+    }
+}
+
+class SnglApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        SnglProcess.context = applicationContext
+        SnglProcess.start(this)
     }
 }
 
@@ -245,6 +285,10 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
 }
 
 suspend fun fetch(id: Int, life: Lifetime): SnglResult__Book = run { val __g = SnglGrpc.call("localhost:50051", "/shop.Shop/GetBook", SnglProto.write { SnglProto.writeGet(it, Get(id = id)) }, life._id); if (__g.code != 0) SnglResult__Book.Failed(Failure(kind = SnglFailureKind.SERVER, message = __g.message, code = __g.code.toString())) else { val __d = SnglProto.decode { SnglProto.readBook(SnglPbReader(__g.body), "$") }; if (__d.error != null) SnglResult__Book.Failed(Failure(kind = SnglFailureKind.DECODE, message = __d.error)) else SnglResult__Book.Ok(__d.value!!) } }
+
+fun edgeToEdge(a: androidx.activity.ComponentActivity) {
+    a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
+}
 -- out/kotlin/android/SnglCodec.kt --
 package test.sngl.app
 
@@ -1166,4 +1210,4 @@ object SnglProto {
     }
 }
 -- run/kotlin/android --
-pass sha256:620d20539dec698131f88fed84410c71
+pass sha256:2cc882d6f3f9feb7d43f14a5adddc53d

@@ -1,12 +1,16 @@
 package androidtc
 
+import "duckfam.us/sngl/ir"
+
 // Lib is one library a gradle-free build compiles and dexes against: an AAR
 // or a jar, where to download it, and its SHA-256.
 type Lib struct {
-	Group, Module, Version string
-	File                   string // file name, <module>-<version>.aar or .jar
-	URL                    string
-	SHA256                 string
+	Group   string `json:"group"`
+	Module  string `json:"module"`
+	Version string `json:"version"`
+	File    string `json:"file"` // file name, <module>-<version>.aar or .jar
+	URL     string `json:"url"`
+	SHA256  string `json:"sha256"`
 }
 
 // Libs is the resolved closure of the combo's LibraryRoots, which
@@ -40,3 +44,19 @@ func (c Combo) GRPCRoots() []string {
 
 // Combos is every combo, for the generator.
 func Combos() []Combo { return append([]Combo(nil), combos...) }
+
+// LibManifest is what the manifest of one library of a combo declares: the
+// entries AGP's merger would add to the app's, which a gradle-free build
+// writes itself. Each element, and each child of one, is From the library.
+type LibManifest struct {
+	Group, Module, Version string
+	Elements               []ir.ManifestElement
+}
+
+// LibManifests is what the manifests of every combo's AARs declare, which
+// `go run ./internal/androidtc/resolvelibs` reads and writes into
+// manifest_gen.go: one entry per library that declares anything, in the
+// order of their coordinates. It is a table and not a component of the
+// library because a node costs every build what any rendered node costs,
+// and this is every android build's. The caller does not write to it.
+func LibManifests() []LibManifest { return libManifests }

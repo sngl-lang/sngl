@@ -572,7 +572,7 @@ func filterFuncs(funcs []*ir.Func, used map[ir.Symbol]bool) []*ir.Func {
 		// a focus helper called from the Model's key handling, a slot render
 		// called from a factory. It used to be rooted by sitting in a window's
 		// Funcs; the window owns nothing now, so the flag is what says it.
-		if used[f] || f.IsTest || f.Synthesized {
+		if used[f] || f.IsTest || f.Synthesized || f.KtOverride != "" {
 			out = append(out, f)
 		} else {
 			slog.Debug("shaken: func", "name", f.Name)
@@ -738,9 +738,21 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 	// Test functions are roots, and so is every synthesized func, which
 	// filterFuncs keeps whether or not anything names it: kept and not
 	// walked, a focus helper outlived the __focusID it reads.
+	// So is a func a host method runs (`#[kt.override]`): the platform
+	// writes the call from its scaffolding, and nothing in the IR makes it.
 	for _, f := range pkg.Funcs {
-		if f.IsTest || f.Synthesized {
+		if f.IsTest || f.Synthesized || f.KtOverride != "" {
 			walk(f)
+		}
+	}
+	// And a class component's self var (`#[kt.self]`), which is how a
+	// platform finds the class to declare: a reached class component is the
+	// class the manifest names whether or not anything reads its self -- an
+	// activity whose self nothing but its own `host(self)` reads, a service
+	// whose self nothing reads at all -- and shaken, the build declared none.
+	for _, v := range pkg.Vars {
+		if v.SelfOf != nil {
+			walk(v)
 		}
 	}
 	// The entry points the lowering left for a platform to call. Nothing in

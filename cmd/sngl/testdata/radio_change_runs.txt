@@ -46,7 +46,7 @@ ui.app {
     fitting
 }
 -- testrun/android/kotlin/app.sngl/fitting/1 --
-sha256:db3aebf8bb8f945fab3f6780ecfc525e
+sha256:0aa5e12b182c4e765ba52167fd0138ef
 {
   "results": [
     {

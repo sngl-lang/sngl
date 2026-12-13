@@ -36,6 +36,8 @@ func (g *Generator) Snapshot(irPkg *ir.Package, lang codegen.LangTranslator, wid
 		"main":    true,
 		"package": appPkg,
 		"gradle":  false,
+		// A recorded picture does not follow the phone.
+		"theme": "light",
 	})
 
 	if err := codegen.Generate(g, &codegen.Request{
@@ -44,6 +46,11 @@ func (g *Generator) Snapshot(irPkg *ir.Package, lang codegen.LangTranslator, wid
 		Options: opts,
 	}, codegen.NewDirSink(tmpDir)); err != nil {
 		return nil, fmt.Errorf("generating android code: %w", err)
+	}
+
+	component, err := launchComponent(tmpDir, appPkg)
+	if err != nil {
+		return nil, err
 	}
 
 	// Build → install → launch (same as sngl run)
@@ -60,7 +67,7 @@ func (g *Generator) Snapshot(irPkg *ir.Package, lang codegen.LangTranslator, wid
 		exec.Command(adb, "uninstall", appPkg).Run()
 	}()
 
-	return launchAndCapture(adb, appPkg, appPkg+"/.MainActivity")
+	return launchAndCapture(adb, appPkg, component)
 }
 
 // activityHintFromFQCN extracts the activity short name from "pkg/.Activity"

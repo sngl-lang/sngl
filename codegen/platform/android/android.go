@@ -3,7 +3,6 @@ package android
 import (
 	_ "embed"
 	"fmt"
-	"io"
 	"maps"
 	"strings"
 
@@ -82,7 +81,7 @@ func (g *Generator) RendersNative(scheme string) bool { return scheme == nativeS
 // the sink-based path platforms migrate to during the codegen unification.
 func (g *Generator) Generate(req *codegen.Request, sink codegen.Sink) error {
 	// Agent-mode test build: both robolectric and device paths emit the
-	// full Android Gradle Plugin scaffold (MainActivity, manifest,
+	// full Android Gradle Plugin scaffold (manifest,
 	// app/build.gradle.kts, gradlew). The difference is the entry point:
 	//   device: MainActivity.onCreate calls TestAgentBootstrap.start(this)
 	//     when SNGL_AGENT_PORT is present on the launching intent. The
@@ -149,6 +148,12 @@ func (g *Generator) configFromRequest(req *codegen.Request) (Config, error) {
 	if err := codegen.ApplyOptions(&cfg, req.Options); err != nil {
 		return Config{}, fmt.Errorf("android: configFromRequest: %w", err)
 	}
+	cfg.theme = codegen.OptionString(req.Options, "theme")
+	// A test is light whatever the program or the phone says: what it records
+	// does not follow the phone, as a snapshot's does not.
+	if codegen.OptionBool(req.Options, "test") {
+		cfg.theme = "light"
+	}
 	return cfg.withDefaults(), nil
 }
 
@@ -177,6 +182,10 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	if deviceAgent || robolectricAgent {
 		effectiveMain = true
 	}
+	// The activity's class is the app's, not a host's to extend, wherever
+	// the project is the build's own.
+	cfg.Main = effectiveMain
+	cfg.deviceAgent = deviceAgent
 	usesI18n := hasI18nCalls(req.Pkg)
 	// What SnglProcess opens: the runtimes this build writes.
 	cfg.assets = usesAssets(req.Pkg)
@@ -194,6 +203,21 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 	if err != nil {
 		return err
 	}
+	cfg.activities = src.activities
+	cfg.application = src.application
+	if err := checkLibraries(req.Pkg); err != nil {
+		return err
+	}
+	if _, clash := services(req.Pkg); clash != "" {
+		return ir.Decline("android", "service %q is declared twice, and differently", clash)
+	}
+	// What the manifest asks for beyond what the program reaches: the
+	// on-device test agent listens on a loopback ServerSocket the host driver
+	// adb-forwards a TCP port to.
+	var agentPermissions []string
+	if deviceAgent {
+		agentPermissions = []string{internetPermission}
+	}
 	if cfg.bridge != nil {
 		if err := c.writeGoLib(req, sink); err != nil {
 			return err
@@ -207,11 +231,6 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			return err
 		}
 		if err := emitBesideScreen(req, sink, "MainScreen.kt", cfg, "", ktBeside); err != nil {
-			return err
-		}
-		// The host's manifest names it, or the host's own Application starts
-		// SnglProcess: the manifest is the host's in a sources-only build.
-		if err := writeOutputFile(sink, codegen.WriterFile("SnglApplication.kt", func(w io.Writer) { writeApplicationKt(w, cfg.Package) })); err != nil {
 			return err
 		}
 	} else if cfg.UseGradle() {
@@ -241,11 +260,15 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		// this since instrumented tests live in androidTest sourceset
 		// with a different dep set.
 		scaffoldTestMode := robolectricAgent || (testMode && cfg.TestRunner != "device")
-		for _, f := range scaffoldFiles(cfg, permissions(req.Pkg), deviceAgent, testAgentInc, scaffoldTestMode) {
+		facts, err := reachedFacts(req.Pkg, cfg, agentPermissions...)
+		if err != nil {
+			return err
+		}
+		for _, f := range scaffoldFiles(cfg, facts, testAgentInc, scaffoldTestMode) {
 			if err := writeOutputFile(sink, f); err != nil {
 				return err
 			}
-			// The Gradle project, the manifest, MainActivity and the theme:
+			// The Gradle project, the manifest and the theme:
 			// what a build needs around the program rather than anything the
 			// program said. A sink that files output for review takes the
 			// digest of these and the text of the rest. The theme is the
@@ -255,11 +278,13 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			}
 			codegen.MarkBoilerplate(sink, f.Name)
 		}
-		if iconRes, err := iconFiles(cfg); err == nil {
-			for _, f := range iconRes {
-				if err := writeOutputFileAs(sink, "app/src/main/"+f.Name, f); err != nil {
-					return err
-				}
+		iconRes, err := iconFiles(cfg)
+		if err != nil {
+			return err
+		}
+		for _, f := range iconRes {
+			if err := writeOutputFileAs(sink, "app/src/main/"+f.Name, f); err != nil {
+				return err
 			}
 		}
 	} else {
@@ -269,7 +294,17 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 		if err := emitBesideScreen(req, sink, "MainScreen.kt", cfg, assetsDirFor(false), ktFlat); err != nil {
 			return err
 		}
-		for _, f := range directBuildFiles(cfg, permissions(req.Pkg), deviceAgent) {
+		if err := emitProjectLibs(sink, cfg, req.Pkg.Reached.Libraries); err != nil {
+			return err
+		}
+		if err := emitProjectTools(sink, req.Pkg.Reached.Libraries); err != nil {
+			return err
+		}
+		facts, err := reachedFacts(req.Pkg, cfg, agentPermissions...)
+		if err != nil {
+			return err
+		}
+		for _, f := range directBuildFiles(cfg, facts) {
 			if err := writeOutputFile(sink, f); err != nil {
 				return err
 			}
@@ -279,11 +314,13 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 			}
 			codegen.MarkBoilerplate(sink, f.Name)
 		}
-		if iconRes, err := iconFiles(cfg); err == nil {
-			for _, f := range iconRes {
-				if err := writeOutputFile(sink, f); err != nil {
-					return err
-				}
+		iconRes, err := iconFiles(cfg)
+		if err != nil {
+			return err
+		}
+		for _, f := range iconRes {
+			if err := writeOutputFile(sink, f); err != nil {
+				return err
 			}
 		}
 	}
@@ -462,12 +499,12 @@ fun newTestComponent(pre: Map<String, Any?> = emptyMap()): MainScreenState = Mai
 		// kotlin/<pkg>/ regardless of where the rest of the sources go
 		// (AGP scans only that sourceset for unit tests).
 		testPrefix := "app/src/test/kotlin/" + pkgToPath(cfg.Package) + "/"
-		if err := writeAndroidSourceFile(sink, testPrefix+"MainScreenAgentTest.kt", req.Lang, ktOpts, robolectricAgentTestKotlin(cfg.Package, activeCounters(req.Pkg), hasI18nCalls(req.Pkg))); err != nil {
+		if err := writeAndroidSourceFile(sink, testPrefix+"MainScreenAgentTest.kt", req.Lang, ktOpts, robolectricAgentTestKotlin(cfg.Package, activeCounters(req.Pkg), hasI18nCalls(req.Pkg), testHosted(cfg, req.Pkg))); err != nil {
 			return err
 		}
 	case "device":
 		// No separate entry point — MainActivity.onCreate is it, and
-		// scaffold patches it to call TestAgentBootstrap.start(this).
+		// starts the agent before it sets its content (agentBootstrap).
 		if err := writeAndroidSourceFile(sink, prefix+"TestAgentBootstrap.kt", req.Lang, ktOpts, deviceAgentBootstrapKotlin(cfg.Package)); err != nil {
 			return err
 		}
@@ -517,8 +554,16 @@ func activeCounters(pkg *ir.Package) []string {
 	return out
 }
 
-func robolectricAgentTestKotlin(pkg string, counters []string, i18n bool) []byte {
+func robolectricAgentTestKotlin(pkg string, counters []string, i18n, testHost bool) []byte {
 	rule, waiter := "composeRule", "composeRule"
+	hostInit := ""
+	if testHost {
+		hostInit = `
+        // And no MainActivity: android.host is the activity the test shows
+        // the window in, for a func that reads it outside the composition.
+        SnglProcess.testHost = composeRule.activity
+`
+	}
 	i18nImport, i18nInit := "", ""
 	if i18n {
 		i18nImport = "import " + kotlin.SnglI18nKotlinPackage + ".I18n\n"
@@ -584,7 +629,7 @@ class MainScreenAgentTest {
         // A test starts no process; android.appContext() is the test
         // application's.
         SnglProcess.context = composeRule.activity.applicationContext
-        // setContent may be called once per rule, so one composition shows
+` + hostInit + `        // setContent may be called once per rule, so one composition shows
         // whichever model the running test installed.
         composeRule.setContent { CurrentTestScreen() }
         onTestModelSet = {

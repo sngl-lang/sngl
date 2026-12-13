@@ -69,6 +69,9 @@ type Package struct {
 	// every ordinary build, where a window is the root and a component is
 	// only ever a component.
 	RootComponent string `json:",omitempty"`
+	// Reached is what the declarations the program reaches said a build
+	// needs, noted before any of them is inlined (NoteReachedMarks).
+	Reached ReachedMarks `json:",omitzero"`
 	// CCalls is how a Go build calls a C declaration: the Go language's `cgo`
 	// option. The build sets it on its copy, and lowering and the Go emitter
 	// read it there.
@@ -687,7 +690,18 @@ func CalledCLinks(pkg *Package) []*CLink { return CalledCLinksExcept(pkg, nil) }
 // reports (ReachedCLinksExcept).
 func CalledCLinksExcept(pkg *Package, skip func(*Package) bool) []*CLink {
 	out := ReachedCLinksExcept(pkg, skip)
+	// A package's links are asked for once, not once per call into it: a gtk4
+	// build calls its platform's C thousands of times, and each answer is a
+	// walk of the package's imports (design/performance.md).
+	var asked map[*Package]bool
 	add := func(p *Package) {
+		if asked[p] {
+			return
+		}
+		if asked == nil {
+			asked = map[*Package]bool{}
+		}
+		asked[p] = true
 		for _, l := range ReachedCLinksExcept(p, skip) {
 			if !slices.Contains(out, l) {
 				out = append(out, l)
@@ -922,6 +936,9 @@ type DeclInfo struct {
 	// native a target's override calls, and collected by that target's build
 	// from every declaration the program reaches.
 	Permissions []string `json:",omitempty"`
+	// Services are the services an android app the declaration is reached
+	// in declares in its manifest: what its #[android.service] marks name.
+	Services []AndroidService `json:",omitempty"`
 	// KtSources are the Kotlin files `#[kt.source(…)]` says the declaration
 	// is implemented by, read when it was checked: a build that reaches the
 	// declaration compiles them in, and one that does not ships none.
@@ -1064,6 +1081,20 @@ type Func struct {
 	Purity Purity
 	Const  bool `json:",omitempty"`
 	IsTest bool
+	// KtOverride is the host method `#[kt.override(…)]` says runs this func,
+	// written in a component's body: android's Activity overrides the method
+	// and calls it. Empty for every other function.
+	KtOverride string `json:",omitempty"`
+	// KtOverrideSuper is when the overridden method calls the inherited one,
+	// the mark's `super`: "after" the funcs naming it, or "never". Empty for
+	// before, the default.
+	KtOverrideSuper string `json:",omitempty"`
+	// KtOverrideClass is the host class a #[kt.override] func is a method of:
+	// its own component's where that is a class, else the activity whose
+	// content its component's instance was spliced into; "" under none. Set
+	// where the splice clones the func (lower's expandCall): at codegen every
+	// func is an `__instN` and the component it came from is gone.
+	KtOverrideClass string `json:",omitempty"`
 	// Frees is set on a record's destroy (internal/lower/placerecords.go):
 	// as it returns, the function gives back its first parameter, a box,
 	// and what each of the box's fields kept. A language that collects its
@@ -1506,6 +1537,12 @@ type Var struct {
 	// reads: its call site sets it, as it sets a prop, so it is no state of
 	// the instance.
 	Provided bool `json:"-"`
+
+	// SelfOf is the host class whose `this` the var is: a #[kt.self] var.
+	// Copied with the var, so the build's copy and each splice's (`__instN`)
+	// say it too, which is how a backend finds the class once the component
+	// declaring it is inlined.
+	SelfOf *HostClass `json:"-"`
 }
 
 func (v *Var) SymName() string { return v.Name }
@@ -1557,9 +1594,72 @@ type Override struct {
 	RecvParam *Param `json:"-"`
 }
 
+// HostClass is the host class a component is: #[android.component] says
+// which kind, and its #[kt.self] var is the class's `this`.
+type HostClass struct {
+	// Name is the class's name: the #[kt.self] argument, or the component's
+	// name with its first letter raised.
+	Name string
+	// Base is the class extended: the self var's type, a #[kt.native] struct.
+	Base *Type
+	// SelfVar is the component's #[kt.self] var, as checked: a build finds
+	// its own copy by the copy's SelfOf.
+	SelfVar *Var
+	// Component is the declaring component's name, which a read of the self
+	// var while no instance is alive names.
+	Component string
+	// Kind is "activity", "service" or "application".
+	Kind string
+	// Library is true where the component is declared in a library package.
+	Library bool
+	// Provides are the contexts the component provides with its self var,
+	// `host(self) { … }`: a method of the class reads each as its `this`.
+	// The checked declarations, shared by every clone and build, as
+	// Param.Context is: a reader compares through Of.
+	Provides []*Context `json:"-"`
+	// Own is the component's own #[kt.override] funcs as written, which a
+	// method of the class calls ahead of other components' funcs naming it.
+	// A build's copy of a func keeps its AST, so it is found by that.
+	Own []*ast.FuncDef `json:"-"`
+	// Service is a service's manifest entry, its Class "." + Name. Zero for
+	// an activity.
+	Service AndroidService
+	// Filters are an activity's or a service's intent filters, one per
+	// #[android.intentFilter] or #[android.launcher] in the order written,
+	// each an <intent-filter> holding its actions, then its categories, then
+	// a <data> per value (schemes, hosts, paths, pathPrefixes, mimeTypes);
+	// Pos is the mark's.
+	Filters []ManifestElement `json:",omitempty"`
+	// Activity is an activity's manifest settings, as its mark said them.
+	Activity ActivityOptions `json:",omitzero"`
+}
+
+// ActivityOptions are what #[android.component(activity, …)] says of an
+// activity's manifest entry. A launchMode, configChanges or
+// supportsPictureInPicture it leaves unset is the app's where the activity is
+// the launcher.
+type ActivityOptions struct {
+	// ExportedSet is true where the mark wrote exported; otherwise an
+	// activity is exported where it has an intent filter.
+	ExportedSet, Exported     bool
+	LaunchMode, ConfigChanges string
+	SupportsPictureInPicture  bool
+}
+
 // Component represents a resolved component declaration.
 type Component struct {
-	AST *ast.ComponentDecl
+	// LibraryProps are the props each instance names a Maven library in:
+	// #[android.libraryFrom], with the one that says a library needs the JVM
+	// tools where the mark names it. Nil for every other component.
+	LibraryProps *LibraryProps `json:",omitempty"`
+	// ManifestTag is the XML element #[manifest.element] names, each
+	// instance being one such element of an android app's manifest; ""
+	// otherwise.
+	ManifestTag string `json:",omitempty"`
+	// HostClass is the host class the component is: #[android.component]
+	// with its #[kt.self] var. Nil for every other component.
+	HostClass *HostClass `json:",omitempty"`
+	AST       *ast.ComponentDecl
 	DeclInfo
 	// Family is the family this component is a member of, named in its return
 	// position: a component that is itself a member of `build.family`. Nil for
@@ -1995,6 +2095,12 @@ type Param struct {
 	// Const is the `const` prefix: the argument is a compile-time value at
 	// every call site, so a read of the parameter is one too (IsConst).
 	Const bool `json:",omitempty"`
+	// Context is the context whose value the parameter carries, where the
+	// context lowering added it (`__ctx_<name>`); nil for one written. A
+	// caller the lowering never sees -- a host calling an override -- hands
+	// the value itself, and this says which context it is. Shared by every
+	// clone, as CAlias is.
+	Context *Context `json:"-"`
 	// Variadic is a function's last parameter written `...T`. Its Type is
 	// list[T]: the checker packs the positional arguments past the others
 	// into a list literal at each call, so nothing after it sees anything
@@ -2330,4 +2436,19 @@ type MergeSet struct {
 // MergeSetName is the helper writing set's field.
 func MergeSetName(set MergeSet) string {
 	return "__set_" + set.Struct.Name + "_" + set.Field
+}
+
+// IsMavenCoord reports whether s is group:artifact:version, each part
+// written.
+func IsMavenCoord(s string) bool {
+	parts := strings.Split(s, ":")
+	if len(parts) != 3 {
+		return false
+	}
+	for _, p := range parts {
+		if strings.TrimSpace(p) == "" || strings.ContainsAny(p, " \t\"'()") {
+			return false
+		}
+	}
+	return true
 }

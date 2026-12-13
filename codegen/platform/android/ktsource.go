@@ -16,6 +16,9 @@ import (
 // declaration the program reaches -- a function it calls, a component it
 // renders, a struct it holds -- each once, by path. A declaration nothing
 // reaches ships nothing, as its `#[android.permission]` asks for nothing.
+// What was reached before anything folded or inlined
+// (ir.ReachedMarks.KtSources) is among them: a class component's node is
+// spliced or dropped by the lowering, and no node names it here.
 func reachedKtSources(pkg *ir.Package) []ir.KtSource {
 	var out []ir.KtSource
 	add := func(srcs []ir.KtSource) {
@@ -25,6 +28,7 @@ func reachedKtSources(pkg *ir.Package) []ir.KtSource {
 			}
 		}
 	}
+	add(pkg.Reached.KtSources)
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Call:

@@ -251,8 +251,11 @@ and adopted by the program (`adoptLibContexts`), as each check that loaded
 its own library used to report and append them.
 `TestConcurrentChecksAndBuildsShareTheLibrary` runs checks and builds at once
 from a cold cache under `-race`; the writes it found were a program's check
-storing a library macro's signature and an override's check re-storing a
-library prop's type. A library loaded part-way through a program's pass2 --
+storing a library macro's signature, an override's check re-storing a
+library prop's type, and a build's sweep marking the library it was the first
+to reach, which is why a load into a shared cache sweeps what it froze
+before it lets go
+(`ir.FreezeShared`, `design/architecture.md`). A library loaded part-way through a program's pass2 --
 a root naming a target the build is not for -- is loaded with no
 file of the program's current, or a file switch inside the load set the
 package's import scope to the program's file
@@ -532,6 +535,17 @@ package's own signatures attached the previous build's and chained every
 build's library to the last. One more reader that is not a function: a scope
 notes a wildcard symbol when it binds it, so a component's wildcard is noted
 again once its mark has set the pattern (`Scope.NoteWildcard`).
+
+**A mark's arguments are constants, in a form each parameter's type
+says** (`markArgKind`, `readMarkArg`): a string (names of package consts
+resolved, `ast.EvalStringWith`), an int, `true` or `false`, an enum member
+written bare, a list of enum members -- a trailing rest of bare members, or a
+list literal by name -- and a `list[string]`, a list literal of constant
+strings by name or position (`argStrings`, read with `markArgs.Strings`;
+anything else is "expected a list of strings"). The rest rule stays a list of
+enum members': a `list[string]` is always a literal, which is what
+`#[android.intentFilter(actions=[…], categories=[…], …)]` takes
+(`testdata/error_kt_self.sngl`).
 
 **A scalar's name is read off that source, not a table.** `bool`, `int`,
 `string`, the sized numerics and the rest are each a `#[_builtin(kind)]`

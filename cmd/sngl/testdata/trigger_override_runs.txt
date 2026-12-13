@@ -130,7 +130,7 @@ ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:8ec5b16dd385f1125f56a53089b92432
+sha256:3c936170aad988fdf166bf30fabe3522
 {
   "results": [
     {

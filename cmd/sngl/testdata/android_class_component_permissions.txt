@@ -1,0 +1,56 @@
+# An #[android.permission] on a class component -- a service, which draws
+# nothing and whose node the lowering drops, and an activity -- is asked for
+# where the program renders the component, as one on any reached declaration
+# is. A permission on a component the program never renders asks for nothing.
+
+sngl generate --target phone --out=gen app.sngl
+grep 'uses-permission android:name="android.permission.FOREGROUND_SERVICE"' gen/AndroidManifest.xml
+grep 'uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"' gen/AndroidManifest.xml
+grep 'uses-permission android:name="android.permission.WAKE_LOCK"' gen/AndroidManifest.xml
+grep 'uses-permission android:name="android.permission.VIBRATE"' gen/AndroidManifest.xml
+! grep 'android.permission.CAMERA' gen/AndroidManifest.xml
+
+-- app.sngl --
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("android.app.Service")]
+struct Service {}
+
+#[android.component(service, foregroundServiceType="mediaPlayback")]
+#[android.permission("android.permission.FOREGROUND_SERVICE")]
+#[android.permission("android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK")]
+#[android.permission("android.permission.WAKE_LOCK")]
+component playback ui.node {
+    #[kt.self]
+    var self Service
+}
+
+#[android.component(service)]
+#[android.permission("android.permission.CAMERA")]
+component unrendered ui.node {
+    #[kt.self]
+    var self Service
+}
+
+#[android.component(activity)]
+#[android.launcher]
+#[android.permission("android.permission.VIBRATE")]
+component main(surfaces ...component ui.surface) ui.surface {
+    #[kt.self]
+    var self android.ComponentActivity
+
+    android.host(self) { android.theme { surfaces } }
+}
+
+component app ui.surface {
+    ui.window(title="x") {
+        playback()
+        ui.text(value="x")
+    }
+}
+
+android.app #phone(package="us.x.perm", gradle=false) {
+    main { app }
+}

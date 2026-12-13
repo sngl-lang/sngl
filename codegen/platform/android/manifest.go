@@ -1,0 +1,457 @@
+package android
+
+import (
+	"cmp"
+	"fmt"
+	"io"
+	"slices"
+	"strconv"
+	"strings"
+
+	"duckfam.us/sngl/ast"
+	"duckfam.us/sngl/internal/androidtc"
+	"duckfam.us/sngl/internal/androidtc/mavenpkg"
+	"duckfam.us/sngl/ir"
+)
+
+// applicationID is what a manifest writes for the app's package, which a
+// library's manifest names its authorities and permissions under.
+const applicationID = "${applicationId}"
+
+// buildLibraries are the libraries a gradle-free build of combo c is built
+// against: the combo's own, its gRPC ones where the program calls gRPC, and
+// project, the ones the program declares, each where the combo's library of
+// that module was (mergeLibs).
+func buildLibraries(c androidtc.Combo, grpc bool, project []androidtc.Lib) []androidtc.Lib {
+	libs := c.Libs()
+	if grpc {
+		libs = append(slices.Clone(libs), c.GRPCLibs()...)
+	}
+	return mergeLibs(libs, project)
+}
+
+// builtWith reports whether a gradle-free build is built with the library
+// group:module at version: what resolveToolchain builds against
+// (buildLibraries), asked without making the list. project is
+// selectLibraries' result, whose library of a module stands where the
+// combo's was. grpc must agree with what Build asks of the output, whether
+// it holds SnglGrpc.kt (build.go), or the two select different libraries.
+func builtWith(c androidtc.Combo, grpc bool, project []androidtc.Lib, group, module, version string) bool {
+	is := func(l androidtc.Lib) bool { return l.Group == group && l.Module == module }
+	if i := slices.IndexFunc(project, is); i >= 0 {
+		return project[i].Version == version
+	}
+	at := func(l androidtc.Lib) bool { return is(l) && l.Version == version }
+	return slices.ContainsFunc(c.Libs(), at) || grpc && slices.ContainsFunc(c.GRPCLibs(), at)
+}
+
+// manifestUnset reports whether value says nothing of the prop a declaration
+// of tag holds it in, as the table has it (mavenpkg.AttrSpec.Unset): a
+// string left empty, and an int of 0. A bool a node does not write is not in
+// its Attrs at all (ir.ManifestElement), so one that is there was said, and
+// two that differ are two answers.
+func manifestUnset(tag, prop, value string) bool {
+	spec, _ := mavenpkg.Spec(tag)
+	a, _ := spec.Attr(prop)
+	return a.Unset(value)
+}
+
+// manifestWritten reports whether the attribute's value is written into the
+// XML: exported always, another bool only where it is true, and anything
+// else where it is set.
+func manifestWritten(a mavenpkg.AttrSpec, value string) bool {
+	switch {
+	case a.Prop == "exported":
+		return true
+	case a.Kind == mavenpkg.Bool:
+		return value == "true"
+	}
+	return !a.Unset(value)
+}
+
+// manifestIdentity is what makes two declarations one entry: the tag and the
+// name, bar the application, which is one; an intent filter, which has no
+// name, is its content, the sorted identities of its children; and a <data>
+// is each column it sets, prop=value in the row's order.
+func manifestIdentity(e ir.ManifestElement) string {
+	switch e.Tag {
+	case "application":
+		return e.Tag
+	case "intent-filter":
+		kids := make([]string, len(e.Children))
+		for i, c := range e.Children {
+			kids[i] = manifestIdentity(c)
+		}
+		slices.Sort(kids)
+		return e.Tag + "\x00" + strings.Join(kids, "\x01")
+	case "data":
+		var id strings.Builder
+		id.WriteString(e.Tag)
+		spec, _ := mavenpkg.Spec(e.Tag)
+		for _, a := range spec.Attrs {
+			if v := e.Attr(a.Prop); !a.Unset(v) {
+				id.WriteString("\x00" + a.Prop + "=" + v)
+			}
+		}
+		return id.String()
+	}
+	return e.Tag + "\x00" + e.Attr("name")
+}
+
+// manifestEntry names an entry in a diagnostic, as the manifest writes it.
+func manifestEntry(e ir.ManifestElement) string {
+	if e.Tag == "application" || e.Tag == "intent-filter" || e.Tag == "data" {
+		return "<" + e.Tag + ">"
+	}
+	return fmt.Sprintf("<%s android:name=%q>", e.Tag, e.Attr("name"))
+}
+
+// manifestSaid is who said an attribute's value: the node at pos, or the
+// library from names, whose manifest it was read from.
+type manifestSaid struct {
+	pos  ast.Pos
+	from string
+	// clash is the decline two libraries that disagree are owed, unless the
+	// program says the attribute itself.
+	clash error
+}
+
+// manifestWhere says where a side of a clash was declared: by a library, at
+// the node, or, for one written at no node, by the mark that declares a
+// service.
+func manifestWhere(tag string, said manifestSaid) string {
+	switch {
+	case said.from != "":
+		return "declared by " + said.from
+	case said.pos.Line == 0 && tag == "service":
+		return "declared by #[android.service]"
+	}
+	return "at " + said.pos.String()
+}
+
+// mergeManifest merges by identity: two declarations of one tag and name are
+// one element, holding the children of both, merged the same way. An
+// attribute one left unset takes the other's value. Of two that set it
+// differently -- two different bools among them -- the program's stands over
+// a library's (one with a From), as an app's manifest stands over the
+// manifests merged into it; two of the program's, and two libraries' the
+// program says nothing of, are declined naming both: the error is an
+// ir.Declined. Neither the result nor a decline depends on the order the
+// declarations are in, bar which of two clashing sides is named first, and
+// the elements stay in the order each was first found in.
+func mergeManifest(els []ir.ManifestElement) ([]ir.ManifestElement, error) {
+	// said[i][j] is who said the value of out[i].Attrs[j].
+	var out []ir.ManifestElement
+	var said [][]manifestSaid
+	index := map[string]int{}
+	for _, e := range els {
+		by := manifestSaid{pos: e.Pos, from: e.From}
+		id := manifestIdentity(e)
+		i, ok := index[id]
+		if !ok {
+			index[id] = len(out)
+			first := e
+			first.Attrs = slices.Clone(e.Attrs)
+			first.Children = slices.Clone(e.Children)
+			out = append(out, first)
+			said = append(said, slices.Repeat([]manifestSaid{by}, len(e.Attrs)))
+			continue
+		}
+		have := &out[i]
+		for _, a := range e.Attrs {
+			j := slices.IndexFunc(have.Attrs, func(h ir.ManifestAttr) bool { return h.Name == a.Name })
+			if j < 0 {
+				have.Attrs = append(have.Attrs, a)
+				said[i] = append(said[i], by)
+				continue
+			}
+			was := &said[i][j]
+			switch {
+			case manifestUnset(e.Tag, a.Name, a.Value):
+			case manifestUnset(e.Tag, a.Name, have.Attrs[j].Value):
+				have.Attrs[j].Value, *was = a.Value, by
+			case was.from != "" && by.from == "":
+				// The program's word, over a library's and over what two
+				// libraries could not agree on.
+				have.Attrs[j].Value, *was = a.Value, by
+			case have.Attrs[j].Value == a.Value || was.from == "" && by.from != "":
+			default:
+				err := ir.Decline("android", "%s: %s is %q %s and %q %s; a manifest entry says one", manifestEntry(*have), a.Name, have.Attrs[j].Value, manifestWhere(e.Tag, *was), a.Value, manifestWhere(e.Tag, by))
+				if by.from == "" {
+					return nil, err
+				}
+				if was.clash == nil {
+					was.clash = err
+				}
+			}
+		}
+		have.Children = append(have.Children, e.Children...)
+	}
+	for i := range out {
+		for _, s := range said[i] {
+			if s.clash != nil {
+				return nil, s.clash
+			}
+		}
+		if len(out[i].Children) == 0 {
+			continue
+		}
+		children, err := mergeManifest(out[i].Children)
+		if err != nil {
+			return nil, err
+		}
+		out[i].Children = children
+	}
+	return out, nil
+}
+
+// manifestTagOrder is where a tag is written among the others: manifest
+// order, which is the table's.
+func manifestTagOrder(tag string) int {
+	return slices.IndexFunc(mavenpkg.Tags(), func(t mavenpkg.TagSpec) bool { return t.Tag == tag })
+}
+
+// sortManifest puts els, and the children of each, in the order they are
+// written: by tag in manifest order, by name within one, and then by
+// identity, so a filter's children are its actions, categories and data and
+// filters stand in the order of their content. The manifest does not depend
+// on the order the declarations were found in. Each element's keys are
+// computed once, ahead of the sort: an intent filter's identity sorts and
+// joins its children's, which a comparator computed on every comparison.
+func sortManifest(els []ir.ManifestElement) {
+	for _, e := range els {
+		sortManifest(e.Children)
+	}
+	if len(els) < 2 {
+		return
+	}
+	type keyed struct {
+		order    int
+		name, id string
+		el       ir.ManifestElement
+	}
+	keys := make([]keyed, len(els))
+	for i, e := range els {
+		keys[i] = keyed{manifestTagOrder(e.Tag), e.Attr("name"), manifestIdentity(e), e}
+	}
+	slices.SortStableFunc(keys, func(a, b keyed) int {
+		return cmp.Or(cmp.Compare(a.order, b.order), cmp.Compare(a.name, b.name), cmp.Compare(a.id, b.id))
+	})
+	for i := range keys {
+		els[i] = keys[i].el
+	}
+}
+
+// checkManifestShape declines what no manifest holds: an element the table
+// does not know, an intent filter that is of nothing or names no action, a
+// filter's child outside one, a child a parent does not hold, and a child of
+// an element that has none.
+func checkManifestShape(els []ir.ManifestElement, parent string) error {
+	for _, e := range els {
+		if _, ok := mavenpkg.Spec(e.Tag); !ok {
+			return ir.Decline("android", "%s: <%s> is no element a manifest declaration is written as", e.Pos, e.Tag)
+		}
+		filtering := e.Tag == "action" || e.Tag == "category" || e.Tag == "data"
+		article := "an"
+		if e.Tag == "data" {
+			article = "a"
+		}
+		switch {
+		case parent == "" && e.Tag == "intent-filter":
+			return ir.Decline("android", "%s: an <intent-filter> is written in the provider, receiver or service it is of", e.Pos)
+		case parent == "" && filtering:
+			return ir.Decline("android", "%s: %s <%s> is written in the <intent-filter> it is of", e.Pos, article, e.Tag)
+		case (parent == "service" || parent == "provider" || parent == "receiver") && e.Tag != "intent-filter" && e.Tag != "meta-data":
+			return ir.Decline("android", "%s: a <%s> holds a <meta-data> or an <intent-filter>, not a <%s>", e.Pos, parent, e.Tag)
+		case parent == "intent-filter" && !filtering:
+			return ir.Decline("android", "%s: an <intent-filter> holds an <action>, a <category> or a <data>, not a <%s>", e.Pos, e.Tag)
+		}
+		switch e.Tag {
+		case "service", "provider", "receiver":
+		case "intent-filter":
+			if !slices.ContainsFunc(e.Children, func(c ir.ManifestElement) bool { return c.Tag == "action" }) {
+				return ir.Decline("android", "%s: an <intent-filter> names one <action> or more", e.Pos)
+			}
+		default:
+			if len(e.Children) > 0 {
+				return ir.Decline("android", "%s: a <%s> holds no other declaration", e.Pos, e.Tag)
+			}
+		}
+		if err := checkManifestShape(e.Children, e.Tag); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// manifestElements is everything the manifest declares but its activities,
+// merged and in written order: the permissions the program reaches and
+// extraPermissions, the services its marks declare with the filters of each
+// service component, and the manifest
+// declarations it reaches, and what the manifests of the toolchain's own
+// libraries declare (androidtc.LibManifests). A declaration a library
+// brought (From) is written only where the build is built with that library
+// at that version, and never by a Gradle build, whose libraries say their
+// own.
+func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) ([]ir.ManifestElement, error) {
+	if pkg.Reached.UnheldManifestChild {
+		return nil, ir.Decline("android", "a manifest declaration holds only manifest declarations, written out or in a component whose body holds only those")
+	}
+	// What is in the wrong place is said as that, ahead of a prop that is no
+	// constant: a filter written outside any declaration, in a wrapper whose
+	// props are then unbound, is a filter in the wrong place.
+	if err := checkManifestShape(pkg.Reached.Manifest, ""); err != nil {
+		return nil, err
+	}
+	if pkg.Reached.UnreadManifest {
+		return nil, ir.Decline("android", "a manifest declaration's props are constants the build reads where the node is written; write them out, or name a const that does")
+	}
+	var els []ir.ManifestElement
+	for _, p := range append(permissions(pkg), extraPermissions...) {
+		els = append(els, ir.ManifestElement{Tag: "uses-permission", Attrs: []ir.ManifestAttr{{Name: "name", Value: p}}})
+	}
+	svcs, _ := services(pkg)
+	for _, s := range svcs {
+		e := ir.ManifestElement{Tag: "service", Attrs: []ir.ManifestAttr{
+			{Name: "name", Value: s.Class},
+			{Name: "exported", Value: strconv.FormatBool(s.Exported)},
+			{Name: "foregroundServiceType", Value: s.ForegroundServiceType},
+		}}
+		if s.Action != "" {
+			e.Children = []ir.ManifestElement{{Tag: "intent-filter", Children: []ir.ManifestElement{
+				{Tag: "action", Attrs: []ir.ManifestAttr{{Name: "name", Value: s.Action}}},
+			}}}
+		}
+		// A service component's own filters, beside its action's.
+		for _, f := range pkg.Reached.Filters {
+			if f.Class == s.Class {
+				e.Children = append(e.Children, f.Filter)
+			}
+		}
+		els = append(els, e)
+	}
+	// A Gradle build's libraries say their own, the toolchain's and the
+	// program's alike.
+	if !cfg.UseGradle() {
+		combo := cfg.combo()
+		project, err := selectLibraries(combo.Libs(), pkg.Reached.Libraries)
+		if err != nil {
+			return nil, ir.Decline("android", "%v", err)
+		}
+		built := func(group, module, version string) bool {
+			return builtWith(combo, cfg.GRPC, project, group, module, version)
+		}
+		// What the toolchain's own libraries declare, which no program
+		// writes: a table (androidtc.LibManifests), so it costs a build no
+		// node.
+		for _, m := range androidtc.LibManifests() {
+			if built(m.Group, m.Module, m.Version) {
+				els = append(els, m.Elements...)
+			}
+		}
+		for _, e := range pkg.Reached.Manifest {
+			if e.From != "" {
+				group, rest, _ := strings.Cut(e.From, ":")
+				module, version, ok := strings.Cut(rest, ":")
+				if !ok || !built(group, module, version) {
+					continue
+				}
+			}
+			els = append(els, e)
+		}
+	} else {
+		for _, e := range pkg.Reached.Manifest {
+			if e.From == "" {
+				els = append(els, e)
+			}
+		}
+	}
+	if err := checkManifestShape(els, ""); err != nil {
+		return nil, err
+	}
+	els, err := mergeManifest(els)
+	if err != nil {
+		return nil, err
+	}
+	sortManifest(els)
+	return els, nil
+}
+
+var manifestEscaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;")
+
+// manifestValue is a prop's value as the XML holds it: ${applicationId} is
+// the app's package, and the rest is escaped.
+func manifestValue(value, appPackage string) string {
+	return manifestEscaper.Replace(strings.ReplaceAll(value, applicationID, appPackage))
+}
+
+// launcherFilter is the intent filter the launcher starts an activity by:
+// action MAIN, category LAUNCHER (#[android.launcher]).
+func launcherFilter() ir.ManifestElement {
+	return ir.ManifestElement{Tag: "intent-filter", Children: []ir.ManifestElement{
+		{Tag: "action", Attrs: []ir.ManifestAttr{{Name: "name", Value: launcherAction}}},
+		{Tag: "category", Attrs: []ir.ManifestAttr{{Name: "name", Value: launcherCategory}}},
+	}}
+}
+
+const (
+	launcherAction   = "android.intent.action.MAIN"
+	launcherCategory = "android.intent.category.LAUNCHER"
+)
+
+// isLauncher reports whether one of filters is the launcher's: it holds
+// action MAIN and category LAUNCHER.
+func isLauncher(filters []ir.ManifestElement) bool {
+	holds := func(f ir.ManifestElement, tag, name string) bool {
+		return slices.ContainsFunc(f.Children, func(c ir.ManifestElement) bool { return c.Tag == tag && c.Attr("name") == name })
+	}
+	return slices.ContainsFunc(filters, func(f ir.ManifestElement) bool {
+		return f.Tag == "intent-filter" && holds(f, "action", launcherAction) && holds(f, "category", launcherCategory)
+	})
+}
+
+// writeManifestElement writes e a line below what is written, at indent. A
+// provider, a receiver and a service are an attribute to a line, as an
+// activity is; a <meta-data>, a permission and a filter's <action>,
+// <category> and <data> are one line; an <intent-filter>, which says nothing
+// of its own, holds its children; and the application's
+// declaration is an attribute of the <application> being written. exported
+// is always written, another bool only where true, a string only where set
+// and maxSdk only where not 0.
+func writeManifestElement(w io.Writer, e ir.ManifestElement, appPackage, indent string) {
+	spec, _ := mavenpkg.Spec(e.Tag)
+	switch e.Tag {
+	case "application":
+		for _, a := range spec.Attrs {
+			if v := e.Attr(a.Prop); manifestWritten(a, v) {
+				fmt.Fprintf(w, "\n%s%s=\"%s\"", indent, a.XML, manifestValue(v, appPackage))
+			}
+		}
+		return
+	}
+	// One line where it is a leaf by nature, and an attribute to a line
+	// where it is a component.
+	sep := " "
+	if e.Tag == "service" || e.Tag == "provider" || e.Tag == "receiver" {
+		sep = "\n" + indent + "    "
+	}
+	fmt.Fprintf(w, "\n%s<%s", indent, e.Tag)
+	for _, a := range spec.Attrs {
+		v := e.Attr(a.Prop)
+		if a.Prop == "exported" && v == "" {
+			v = "false"
+		}
+		if manifestWritten(a, v) {
+			fmt.Fprintf(w, "%s%s=\"%s\"", sep, a.XML, manifestValue(v, appPackage))
+		}
+	}
+	if len(e.Children) == 0 {
+		io.WriteString(w, " />")
+		return
+	}
+	io.WriteString(w, ">")
+	for _, c := range e.Children {
+		writeManifestElement(w, c, appPackage, indent+"    ")
+	}
+	fmt.Fprintf(w, "\n%s</%s>", indent, e.Tag)
+}

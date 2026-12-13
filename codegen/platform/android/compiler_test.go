@@ -92,7 +92,7 @@ ui.app {
 	gen := &Generator{}
 	kotlinLang := codegen.LookupLang("kotlin")
 	pkg = ir.BuildOf(pkg, "android", "kotlin")
-	if err := lower.Lower(pkg, codegen.CapsOrNone(kotlinLang.LanguageIdentifier(), gen.PlatformIdentifier()), lower.Options{Platform: gen.PlatformIdentifier()}); err != nil {
+	if err := lower.Lower(pkg, codegen.CapsOrNone(kotlinLang.LanguageIdentifier(), gen.PlatformIdentifier()), lower.Options{Platform: gen.PlatformIdentifier(), RendersNative: codegen.RendersNativeFunc(gen)}); err != nil {
 		t.Fatalf("lower: %v", err)
 	}
 	code := string(compileAndVerify(t, doc, pkg))
@@ -125,7 +125,7 @@ func TestFixtures(t *testing.T) {
 			for _, root := range testutil.Roots(pkg) {
 				t.Run(root, func(t *testing.T) {
 					rooted, opts := testutil.RootAt(ir.BuildOf(pkg, "android", "kotlin"), root)
-					if err := lower.Lower(rooted, codegen.CapsOrNone(kotlinLang.LanguageIdentifier(), gen.PlatformIdentifier()), lower.Options{Platform: gen.PlatformIdentifier(), RootComponent: root}); err != nil {
+					if err := lower.Lower(rooted, codegen.CapsOrNone(kotlinLang.LanguageIdentifier(), gen.PlatformIdentifier()), lower.Options{Platform: gen.PlatformIdentifier(), RootComponent: root, RendersNative: codegen.RendersNativeFunc(gen)}); err != nil {
 						t.Fatalf("lower: %v", err)
 					}
 					compileAndVerifyWith(t, doc, rooted, opts)

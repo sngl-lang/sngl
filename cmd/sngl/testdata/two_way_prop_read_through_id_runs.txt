@@ -88,7 +88,7 @@ func testAHandlerReadsTheValueReported(t test.Test, c fields) {
     t.assert(c.handled.value == "true bee")
 }
 -- testrun/android/kotlin/app.sngl/fields/1 --
-sha256:a8d9330918c02c017eab87ea23628388
+sha256:a484c26009d7f60b31ebd1bb31127aba
 {
   "results": [
     {
@@ -102,7 +102,7 @@ sha256:a8d9330918c02c017eab87ea23628388
   ]
 }
 -- testrun/android/kotlin/app.sngl/groups/1 --
-sha256:5911968c08a799580b56b6e9941f1514
+sha256:9c93a3a870c5725ce806a0af0d0d0338
 {
   "results": [
     {

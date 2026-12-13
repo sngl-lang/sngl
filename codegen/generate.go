@@ -15,6 +15,9 @@ import (
 // build, a test's launch and a dump hold the same files.
 func Generate(plat PlatformGenerator, req *Request, sink Sink) (err error) {
 	defer recoverUnemitted(&err)
+	if err := declineKotlinTypes(req); err != nil {
+		return err
+	}
 	cc, ok := req.Lang.(CCompiler)
 	if !ok {
 		return plat.Generate(req, sink)

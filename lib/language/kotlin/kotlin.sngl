@@ -91,6 +91,60 @@ func native(name string, module string = "", flags list[NativeFlag] = []) ir.Mac
 // program is checked, so a missing one is an error there.
 func source(path string) ir.Macro
 
+// Names the host method a func written in a component's body is run by: the
+// class a build generates for the host -- android's Activity -- overrides the
+// method, calls the inherited one with what it was handed, and then calls the
+// func with the same arguments, in the order the func declares them.
+//
+//     #[kt.override("onPictureInPictureModeChanged")]
+//     func changed(inPip bool) { pip = inPip }
+//
+// The func is the component's like any other, so what it writes the component
+// shows, and the program may call it, hold it, pass it and test it too. A call
+// from SNGL runs the func alone: only the host's method calls the inherited
+// one. A build that emits no Kotlin has no host to call it, and there it is
+// an ordinary func. Every func naming one method is called: the class component's own
+// first, then the others in the order declared. `super` says when the
+// inherited method runs, and every func naming one method says the same.
+//
+// A func that returns a value is the method's answer, so it is the one func
+// naming the method, and super does not run after it. A parameter of a host
+// type is a `#[kt.native]` struct, named with its module:
+//
+//     #[kt.native("KeyEvent", "android.view.KeyEvent")]
+//     struct KeyEvent {}
+//
+//     #[kt.override("onKeyUp", super=never)]
+//     func keyUp(code int, event KeyEvent) bool { return code == 4 }
+func override(method string, super Super = before) ir.Macro
+
+// When an overridden host method calls the inherited one: `before` the funcs
+// naming it, `after` them, or `never`, for a method whose inherited
+// behaviour the funcs replace.
+enum Super { before, after, never }
+
+// Makes the component a subclass of a host type, with the marked var its
+// `this`: the var's type is the base class, a `#[kt.native]` struct, and the
+// component's `#[kt.override]` funcs are the class's methods.
+//
+//     #[android.component(activity)]
+//     #[android.launcher]
+//     component activity(…) ui.surface {
+//         #[kt.self("MainActivity")]
+//         var self ComponentActivity
+//
+//         #[kt.override("onUserLeaveHint")]
+//         func leaving() { if playing { enterPip(self) } }
+//     }
+//
+// The class is named `name`, or the component's name with its first letter
+// raised. The host makes and destroys the instance, so the var takes no
+// initializer, and a component has one. The platform says what kind of class
+// it is, and a `self` on a component that does not say is an error:
+// `#[android.component]` on android. An activity is launched only where it
+// carries `#[android.launcher]` (or a MAIN/LAUNCHER `#[android.intentFilter]`).
+func self(name string = "") ir.Macro
+
 // What a Kotlin declaration's shape says beyond its name.
 //
 // `method` says the identifier is invoked *on* its first argument rather than

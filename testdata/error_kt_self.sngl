@@ -1,0 +1,280 @@
+// `#[kt.self]` marks the var a component's host class is `this` under, and
+// `#[android.component]` says which Android app component that class is. The
+// two go together; the var is a component's, of a host type and with no
+// initializer, since Android makes the instance; one var per component is the
+// class; and a service draws nothing.
+
+import "sngl:platform/none"
+import android "sngl:platform/android"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[kt.native("androidx.activity.ComponentActivity")]
+struct ComponentActivity {}
+
+#[kt.native("android.app.Service")]
+struct Service {}
+
+#[kt.self] // ERROR(check) "#[kt.self] cannot mark a package var; only a component's var is its class"
+var top ComponentActivity
+
+#[android.component(activity)]
+component initialized ui.node {
+    #[kt.self] // ERROR(check) "#[kt.self] var self takes no initializer"
+    var self ComponentActivity = top
+
+    ui.text(value="x")
+}
+
+#[android.component(activity)]
+component notHost ui.node {
+    #[kt.self] // ERROR(check) "#[kt.self]: int is not a host type"
+    var self int
+
+    ui.text(value="x")
+}
+
+#[android.component(activity)]
+component twice ui.node {
+    #[kt.self]
+    var self ComponentActivity
+
+    #[kt.self] // ERROR(check) "already bound"
+    var other ComponentActivity
+
+    ui.text(value="x")
+}
+
+component unmarked ui.node {
+    #[kt.self] // ERROR(check) "#[kt.self] needs #[android.component] on component"
+    var self ComponentActivity
+
+    ui.text(value="x")
+}
+
+#[android.component(activity)] // ERROR(check) "#[android.component] needs a #[kt.self] var"
+component selfless ui.node {
+    ui.text(value="x")
+}
+
+#[android.component(service)]
+component playback ui.node {
+    #[kt.self]
+    var self Service
+
+    ui.text(value="x") // ERROR(check) "a service component's body is empty"
+}
+
+// A service's vars and funcs are process state, and a comment or a disabled
+// node is no node: this one checks clean.
+#[android.component(service, foregroundServiceType="mediaPlayback")]
+component quietService ui.node {
+    // the session the service holds
+    #[kt.self]
+    var self Service
+
+    var started = 0
+
+    #[kt.override("onCreate")]
+    func created() {
+        started++
+    }
+    /- ui.text(value="x")
+}
+
+#[android.component(activity, action="x")] // ERROR(check) "action is a service's"
+component filtered ui.node {
+    #[kt.self]
+    var self ComponentActivity
+
+    ui.text(value="x")
+}
+
+#[android.component(service, launchMode="singleTask")] // ERROR(check) "launchMode is an activity's"
+component launchedByMode ui.node {
+    #[kt.self]
+    var self Service
+}
+
+// A class's onCreate and onDestroy are its own: they set and clear its self
+// around its funcs and return nothing, so a func overriding one returns
+// nothing either.
+#[android.component(service)]
+component returning ui.node {
+    #[kt.self]
+    var self Service
+
+    #[kt.override("onCreate", super=never)] // ERROR(check) "#[kt.override(\"onCreate\")] returns a value, but a class's onCreate returns nothing"
+    func made() => true
+
+    #[kt.override("onDestroy")] // ERROR(check) "#[kt.override(\"onDestroy\")] returns a value, but a class's onDestroy returns nothing"
+    func gone() bool {
+        return true
+    }
+}
+
+// A target's override is the class's body on that target: it is paired by
+// the declaration's mark and its var, and says nothing wrong.
+#[android.component(activity)]
+component overridden ui.node {
+    #[kt.self]
+    var self ComponentActivity
+
+    ui.text(value="x")
+}
+
+component overridden[none.platform] {
+    ui.text(value="y")
+}
+
+var installs = 0
+
+func bump() {
+    installs += 1
+}
+
+#[android.component(application)]
+component holds ui.node {
+    #[kt.self]
+    var self android.Application
+
+    var started = 0 // ERROR(check) "component holds declares var started, and an application holds no state but its self"
+}
+
+#[android.component(application)]
+component draws ui.node {
+    #[kt.self]
+    var self android.Application
+
+    ui.text(value="x") // ERROR(check) "an application component's body is empty"
+}
+
+#[android.component(application)]
+component reads ui.node {
+    #[kt.self]
+    var self android.Application
+
+    #[kt.override("onCreate")]
+    func created() { // ERROR(check) "created writes installs, and an application's funcs run before the process's state is made"
+        installs = 1
+    }
+
+    #[kt.override("onLowMemory")]
+    func low() { // ERROR(check) "low calls bump, which reads or writes state, and an application's funcs run before the process's state is made"
+        bump()
+    }
+}
+
+#[android.component(application, exported=true)] // ERROR(check) "exported is not an application's"
+component argued ui.node {
+    #[kt.self]
+    var self android.Application
+}
+
+#[kt.native("getPackageName", "", method)]
+func packageName(a android.Application) string
+
+// An application's funcs run before the process's state is made: one that
+// calls a native on its self and the process's context checks clean.
+#[android.component(application)]
+component quietApp ui.node {
+    #[kt.self]
+    var self android.Application
+
+    #[kt.override("onCreate")]
+    func created() {
+        packageName(self)
+        android.appContext()
+    }
+}
+
+component var theme = "light"
+
+func themed() bool {
+    return theme == "dark"
+}
+
+#[android.component(application)]
+component contextual ui.node {
+    #[kt.self]
+    var self android.Application
+
+    #[kt.override("onCreate")]
+    func created() { // ERROR(check) "created reads the context theme, and an application's funcs run before the process's state is made"
+        var dark = theme == "dark"
+    }
+
+    #[kt.override("onLowMemory")]
+    func low() { // ERROR(check) "low calls themed, which reads or writes state, and an application's funcs run before the process's state is made"
+        themed()
+    }
+}
+
+#[android.component(application)]
+component listing ui.node {
+    #[kt.self]
+    var self android.Application
+
+    #[kt.override("onCreate")]
+    func created() {
+        var l = [1]
+        l.push(2)
+    }
+}
+
+// An intent filter is an activity's or a service's: one mark one
+// <intent-filter>, naming one action or more, and no value that names nothing.
+#[android.intentFilter(actions=["x"])] // ERROR(check) "#[android.intentFilter] cannot mark a function; only an activity or a service component has intent filters"
+func filteredFunc() {}
+
+#[android.launcher] // ERROR(check) "#[android.launcher] cannot mark a function; only an activity or a service component has intent filters"
+func launcherFunc() {}
+
+#[android.intentFilter(actions=["x"])] // ERROR(check) "#[android.intentFilter]: component plain is no activity or service"
+component plain ui.node {
+    ui.text(value="x")
+}
+
+#[android.component(application)]
+#[android.intentFilter(actions=["x"])] // ERROR(check) "#[android.intentFilter]: component filteredApp is no activity or service"
+component filteredApp ui.node {
+    #[kt.self]
+    var self android.Application
+}
+
+#[android.component(activity)]
+#[android.intentFilter(actions=[])]                          // ERROR(check) "#[android.intentFilter] requires an action"
+#[android.intentFilter(actions=[""])]                        // ERROR(check) "#[android.intentFilter] requires an action"
+#[android.intentFilter(actions=["x", ""])]                   // ERROR(check) "#[android.intentFilter]: actions holds \"\", which names nothing"
+#[android.intentFilter(actions=["x"], categories=["a", ""])] // ERROR(check) "#[android.intentFilter]: categories holds \"\", which names nothing"
+#[android.intentFilter(actions="x")]                         // ERROR(check) "argument \"actions\": expected a list of strings"
+component badFilters ui.node {
+    #[kt.self]
+    var self ComponentActivity
+
+    ui.text(value="x")
+}
+
+// The launcher starts an activity: a service has none to start.
+#[android.component(service)]
+#[android.launcher] // ERROR(check) "#[android.launcher]: component launchedService is a service; the launcher starts an activity"
+component launchedService ui.node {
+    #[kt.self]
+    var self android.Service
+}
+
+// A list of strings is a list written out; a name for one is not read.
+const someActions = ["x"]
+
+#[android.component(activity)]
+#[android.intentFilter(actions=someActions)] // ERROR(check) "argument \"actions\": expected a list of strings"
+component namedActions ui.node {
+    #[kt.self]
+    var self ComponentActivity
+
+    ui.text(value="x")
+}
+
+ui.app {
+    ui.text(value="x")
+}

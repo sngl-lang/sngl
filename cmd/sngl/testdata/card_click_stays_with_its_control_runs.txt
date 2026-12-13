@@ -57,7 +57,7 @@ ui.app {
     cardWithButton
 }
 -- testrun/android/kotlin/app.sngl/cardWithButton/1 --
-sha256:0bfeca9011d1672a0c600fed29162e83
+sha256:40c9c0b93d9ff2cac1534c7c8ec68f63
 {
   "results": [
     {

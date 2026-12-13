@@ -5091,6 +5091,7 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 
 package test.sngl.app
 
+import test.sngl.app.ui.theme.AppTheme
 import androidx.navigation.NavType
 import android.os.Bundle
 import android.net.Uri
@@ -5103,7 +5104,10 @@ import androidx.navigation.NavBackStackEntry
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.activity.ComponentActivity
 import android.content.Context
+import androidx.activity.compose.setContent
+import android.app.Application
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
@@ -5128,6 +5132,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.activity.enableEdgeToEdge
+import test.sngl.app.ui.theme.appBarStyle
 
 data class Row(
     var name: String = "",
@@ -5211,6 +5217,12 @@ fun _page__valueOf(entry: NavBackStackEntry?): _page__value? {
 
 class MainScreenState {
     var visible__inst0 by mutableStateOf(true)
+    var __live_self__inst1: ComponentActivity? = null
+    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created__inst0(saved: android.os.Bundle?) {
+        edgeToEdge(self__inst1)
+        SnglProcess.start(self__inst1)
+    }
     lateinit var pages__nav: androidx.navigation.NavHostController
     val pages__current: _page__value get() = _page__valueOf(if (::pages__nav.isInitialized) pages__nav.currentBackStackEntry else null) ?: _page__value(href = "/", title = "b3", copy = listOf(1, 0))
 }
@@ -5228,6 +5240,34 @@ object SnglProcess {
     fun started(context: Context): MainScreenState {
         start(context)
         return state
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(p0: android.os.Bundle?) {
+        super.onCreate(p0)
+        val state = SnglProcess.started(this)
+        state.__live_self__inst1 = this
+        state.created__inst0(p0)
+        setContent {
+            AppTheme() {
+                MainScreen()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        val state = SnglProcess.started(this)
+        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+    }
+}
+
+class SnglApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        SnglProcess.context = applicationContext
+        SnglProcess.start(this)
     }
 }
 
@@ -5312,6 +5352,10 @@ fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
     }
     return __out
 }
+
+fun edgeToEdge(a: androidx.activity.ComponentActivity) {
+    a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
+}
 -- run/go/bubbletea --
 pass sha256:fa1a69b01bf0377a4260f9c2d61bb20b
 -- run/go/fyne --
@@ -5319,4 +5363,4 @@ pass sha256:49c442b0cf63a8321b3de64b79f21c97
 -- run/go/gtk4 --
 pass sha256:577bec6448601b3fda1827eabca8311c
 -- run/kotlin/android --
-pass sha256:004ae7a35120bd0ea94f636244f5752a
+pass sha256:6919572f1f05b71c996315b7e93764a5

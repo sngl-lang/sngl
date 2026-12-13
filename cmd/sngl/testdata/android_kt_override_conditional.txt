@@ -1,0 +1,36 @@
+# A func a host method runs (#[kt.override]) is a member of the process's
+# state, which the activity reaches. A component rendered under an `if` or a
+# `for` is composed on its own and its funcs are that composable's, where no
+# activity reaches them: the build says so rather than write an app whose
+# host is never heard.
+
+! sngl generate --platform=android --language=kotlin --opt=main=true --out=out app.sngl
+stderr '#\[kt.override\("onPictureInPictureModeChanged"\)\] on pipChanged'
+stderr 'rendered conditionally or repeated'
+
+-- app.sngl --
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+component pipAware ui.node {
+    var pip = false
+
+    #[kt.override("onPictureInPictureModeChanged")]
+    func pipChanged(inPip bool) {
+        pip = inPip
+    }
+
+    ui.text(value=pip ? "pip" : "full")
+}
+
+component page ui.node {
+    var show = true
+    ui.button(text="toggle", @click { show = !show })
+    if show {
+        pipAware()
+    }
+}
+
+ui.app {
+    page()
+}
