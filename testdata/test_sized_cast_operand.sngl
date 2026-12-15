@@ -1,0 +1,28 @@
+import . "sngl:test"
+import ui "sngl:ui"
+
+// A conversion's operand is typed as itself, then converted: `n * 85` is an
+// int, and its literal takes n's type, not the uint8 the result is wanted as.
+func scaled(n int) uint8 {
+    return uint8(n * 85)
+}
+
+func next(n int) uint8 {
+    return uint8(n + 1)
+}
+
+func testOperandIsInt(t Test) {
+    t.assert(scaled(3) == 255)
+    t.assert(scaled(4) == 84)
+    t.assert(next(255) == 0)
+}
+
+func testLiteralOperand(t Test) {
+    var b uint8 = uint8(85)
+    var n int = 3
+    t.assert(b == 85)
+    t.assert(uint8(n) * 85 == 255)
+}
+
+ui.app {
+}
