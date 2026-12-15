@@ -275,6 +275,11 @@ type Options struct {
 	// Set by Lower.
 	blockReads blockReads
 
+	// blocks is each component passHoistState synthesized for a block, for
+	// passNavigation to bind the cells it declares on the block's owner as
+	// the block's other reads of its owner's state were bound. Set by Lower.
+	blocks map[*ir.Component]bool
+
 	// handleCells is the cell behind each prop of an unbound two-way node that
 	// a read through the node's `#id` names, by the handle as the program
 	// wrote it: passImplicitState leaves the read standing for the inliner,
@@ -334,6 +339,7 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 	opts.splices = &[]splice{}
 	opts.triggers = map[*ir.Call]ir.Call{}
 	opts.blockReads = blockReads{}
+	opts.blocks = map[*ir.Component]bool{}
 	opts.handleCells = map[*ir.Var]map[string]*ir.Var{}
 	if opts.StopAfter != "" {
 		known := false

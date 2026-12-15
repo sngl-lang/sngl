@@ -79,7 +79,12 @@ renders is decided per node: html overrides it with `ui.link(href=nav.href(to, p
   params handed as an option value. `testdata/nav_stack_lowered.txtar` is
   the code on gtk4, fyne and bubbletea, and
   `cmd/sngl/testdata/nav_stack_runs.txt` runs the program on each and on the
-  interpreter.
+  interpreter. A page declaring a `var` was wrapped by passHoistState
+  (`__block_state<N>`) before the cells existed, so a `go` in it named the
+  component's cells bare and Go refused `pages__history`; `bindLateState`
+  hands the block each cell it reads as a two-way prop, as the wrap binds the
+  owner's other state (`opts.blocks`,
+  `testdata/nav_stack_page_state_in_component.txtar`).
 
 **android is a NavHost.** A link is android's own `Link` primitive
 (`lib/platform/android/nav.sngl`), since its body names a page and a

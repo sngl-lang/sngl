@@ -79,6 +79,8 @@ type navStack struct {
 	fam     *navFamily
 	// startExpr is the record the stack starts at, made once.
 	startExpr ir.Expr
+	// cells are the vars declare gave the owner.
+	cells []*ir.Var
 }
 
 type navPage struct {
@@ -292,7 +294,22 @@ func lowerNavigation(pkg *ir.Package, feats Features, opts Options) error {
 	if nv.err != nil {
 		return nv.err
 	}
-	return ir.Rewrite(pkg, nv.structureExpr)
+	if err := ir.Rewrite(pkg, nv.structureExpr); err != nil {
+		return err
+	}
+	// passHoistState wrapped a page's block holding a `var` before the cells
+	// were declared, so it bound none of them.
+	for _, st := range nv.stacks {
+		if st.owner.Comp == nil {
+			continue
+		}
+		cells := map[ir.Symbol]ir.Symbol{}
+		for _, v := range st.cells {
+			cells[v] = v
+		}
+		bindLateState(pkg, st.owner.Comp, opts.blocks, cells)
+	}
+	return nil
 }
 
 // collect finds every stack an owner's body renders, and the pages each
@@ -671,6 +688,7 @@ func (nv *navigation) declare(st *navStack) {
 	entryT := &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(st.entry)}
 	st.history = &ir.Var{Name: nv.fresh(st.name + "__history"), Type: ir.ListOf(entryT), Init: &ir.ListLit{Type: ir.ListOf(entryT)}}
 	vars = append(vars, st.history)
+	st.cells = vars
 	st.owner.AddVars(vars...)
 }
 
