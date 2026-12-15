@@ -457,7 +457,9 @@ since the block cannot tell `{}` from no body): only its calls are inlined,
 and one handed on as a value -- gtk4's `_scrollReported`, a
 `GDestroyNotify` with nothing to let go -- was undefined in Go, and in C
 when a library's, which `LibFuncs` did not promote
-(`testdata/c_static_callback.txtar`, `codegen/lang/c`'s `static` run).
+(`testdata/c_static_callback.txtar`, `codegen/lang/c`'s `static` run), and
+called and undeclared on every target when a directory package's, which
+`reachableForeignFuncs` did not (`testdata/empty_func_from_package.txtar`).
 `c.free` calls cgo's `C.free`, which `<stdlib.h>`
 declares: gtk4's and win32's programs include it, and fyne's and
 bubbletea's (`EmitCHeader`) include it beside the program's links, since every `c.str`

@@ -545,7 +545,7 @@ func reachableForeignFuncs(pkg *ir.Package) []*ir.Func {
 		}).stmts(stmts)
 	}
 	visit = func(fn *ir.Func) {
-		if fn == nil || have[fn] || !mine[fn] || fn.Intrinsic != "" || fn.Foreign.Name != "" || len(fn.Block) == 0 && !ir.IsRelease(fn) {
+		if fn == nil || have[fn] || !mine[fn] || fn.Intrinsic != "" || fn.Foreign.Name != "" || len(fn.Block) == 0 && !ir.WroteBody(fn) && !ir.IsRelease(fn) {
 			return
 		}
 		have[fn] = true
