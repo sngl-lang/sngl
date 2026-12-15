@@ -375,7 +375,10 @@ A library struct the build declares (`promoteForeignStructs`) is treated the sam
 way when it is renamed. Every backend emits a struct by its name, so one
 whose name the program also declares is renamed on the build's copy, taking
 its package's last segment (gtk4's `Look` is `Look__gtk4`), and the program's
-keeps its name. Then every type naming any copy of that declaration is
+keeps its name. A promoted enum or unit shares that namespace and is renamed
+the same way, on the build's copy (`ir.Of`): a program's own `measurement`
+beside sngl:ui's had Go declare `Measurement` twice
+(`testdata/bubbletea_unit_named_like_library.txtar`). Then every type naming any copy of that declaration is
 repointed at the one the build declares, a copy of the frozen one where
 that was all it had (`canonicalStructs`). gtk4's `_LookState`, frozen, held
 the original `Look`, so C defined both and Go compared one with the other
