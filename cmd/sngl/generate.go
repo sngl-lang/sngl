@@ -16,7 +16,7 @@ func init() {
 	generateCmd.Flags().String("language", "", "target language (alias --lang)")
 	generateCmd.Flags().String("platform", "", "target platform")
 	generateCmd.Flags().StringP("out", "o", ".", "output directory")
-	generateCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
+	generateCmd.Flags().StringSlice("opt", nil, optUsage)
 	generateCmd.Flags().StringSlice("target", nil, "the roots to build, by #id (default: every one)")
 }
 
@@ -36,3 +36,5 @@ func runGenerate(cmd *cobra.Command, args []string) error {
 		quiet:   quiet(cmd),
 	})
 }
+
+const optUsage = "generator options (key=value); \"sngl doc <platform> platform\" lists a platform's"
