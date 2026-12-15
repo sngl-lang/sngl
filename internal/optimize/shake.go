@@ -356,22 +356,35 @@ func promoteForeignStructs(pkg *ir.Package) error {
 		}
 		renamed = renamed || r
 	}
-	// An enum or unit every reference reads through the build (ir.Of), so the
-	// build's copy is the one renamed, made where the build had none.
+	// An enum or unit every reference reads through the build (ir.Of), so
+	// the build's copy is the one renamed. Either of two that clash may be
+	// the one renamed, so each takes its copy before any is claimed.
+	spelled := map[string]int{}
+	for name := range taken {
+		spelled[name]++
+	}
+	for _, ed := range addedEnums {
+		spelled[ed.Name]++
+	}
+	for _, ud := range addedUnits {
+		spelled[ud.Name]++
+	}
 	for i, ed := range addedEnums {
-		if _, clash := taken[ed.Name]; clash {
-			ed = ir.Of(pkg, ed)
-			addedEnums[i] = ed
+		if spelled[ed.Name] > 1 {
+			addedEnums[i] = ir.Of(pkg, ed)
 		}
+	}
+	for i, ud := range addedUnits {
+		if spelled[ud.Name] > 1 {
+			addedUnits[i] = ir.Of(pkg, ud)
+		}
+	}
+	for _, ed := range addedEnums {
 		if _, err := claim(&ed.DeclInfo, "enum"); err != nil {
 			return err
 		}
 	}
-	for i, ud := range addedUnits {
-		if _, clash := taken[ud.Name]; clash {
-			ud = ir.Of(pkg, ud)
-			addedUnits[i] = ud
-		}
+	for _, ud := range addedUnits {
 		if _, err := claim(&ud.DeclInfo, "unit"); err != nil {
 			return err
 		}
