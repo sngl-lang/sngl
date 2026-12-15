@@ -79,7 +79,16 @@ func (g *Generator) generateRoutes(req *codegen.Request, sink codegen.Sink, fron
 		actions, actionIdx := collectActions(req.Pkg, win, targets)
 		if len(actions) > 0 {
 			if fn := reactiveSlotFunc(req.Pkg); fn != nil {
-				return ir.Decline("html", "html: route %s has a server-side action, so window %q is rendered per request — but a conditional or loop in it re-renders on the client (%s), and route mode cannot emit both for one window; make the condition depend on the request (a route parameter) rather than on mutable state", path, win.Name, fn.Name)
+				construct, remedy := "conditional", "make the condition depend on"
+				if fn.Lowered.SlotLoop {
+					construct, remedy = "loop", "make what it iterates depend on"
+				}
+				if p := fn.Lowered.SlotPos; p.IsValid() {
+					construct = fmt.Sprintf("the %s at %s", construct, p)
+				} else {
+					construct = "a " + construct
+				}
+				return ir.Decline("html", "html: route %s has a server-side action, so %s is rendered per request — but %s re-renders on the client, and route mode cannot emit both for one window; %s the request (a route parameter) rather than on mutable state", path, routeWindowName(win, title), construct, remedy)
 			}
 		}
 		render, err := buildRenderModel(req.Pkg, win, actionIdx)
@@ -357,6 +366,18 @@ func routeWindowLabel(winName string, idx int) string {
 		return fmt.Sprintf("window %d", idx+1)
 	}
 	return fmt.Sprintf("window %q", winName)
+}
+
+func routeWindowName(win *codegen.ViewCtx, title string) string {
+	switch {
+	case win.Name != "":
+		return fmt.Sprintf("window %q", win.Name)
+	case title != "":
+		return fmt.Sprintf("the window titled %q", title)
+	case win.Surface != nil && ir.NodePos(win.Surface).IsValid():
+		return "the window at " + ir.NodePos(win.Surface).String()
+	}
+	return "the window"
 }
 
 func defaultRoutePath(winName string, idx int) string {

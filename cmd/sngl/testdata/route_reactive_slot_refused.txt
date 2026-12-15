@@ -11,8 +11,10 @@
 # window itself.
 
 ! sngl generate -o out app.sngl
-stderr 'route /p has a server-side action'
+stderr 'route /p has a server-side action, so the window titled "t" is rendered per request'
+stderr 'but the conditional at app.sngl:15:21 re-renders on the client'
 stderr 'cannot emit both for one window'
+! stderr '__renderSlot|window ""'
 ! exists out/server.go
 
 -- go.mod --
