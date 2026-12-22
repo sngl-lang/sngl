@@ -6329,7 +6329,7 @@ func (c *checker) loopIdentity(x *ast.ForStmt, iter, elemType *ir.Type, keySym, 
 	}
 	// Only a key taking nothing but the element is its identity; any other
 	// is a method of the name, and the copies are told apart by position.
-	if fn, _, ok := c.resolveMethod(elemType, "key"); ok && fn != nil && !ir.IsConstraintMethod(fn) && takesOnlyReceiver(fn) {
+	if fn, _, ok := c.resolveMethod(elemType, "key"); ok && fn != nil && !ir.IsConstraintMethod(fn) && c.takesOnlyReceiver(elemType, "key") {
 		var recv ir.Expr = read(elem, elemType)
 		if elemRef {
 			recv = read(elem, ir.RefOf(elemType))
@@ -6405,15 +6405,11 @@ func isRecordWithID(t *ir.Type) bool {
 	return ok && slices.ContainsFunc(sd.Fields, func(f *ir.StructField) bool { return f.Name == ir.RecordID })
 }
 
-// takesOnlyReceiver reports whether fn takes nothing but what it is called
-// on.
-func takesOnlyReceiver(fn *ir.Func) bool {
-	for _, p := range fn.Params {
-		if !p.Receiver {
-			return false
-		}
-	}
-	return true
+// takesOnlyReceiver reports whether t's method takes nothing but what it is
+// called on, whichever way it declares it.
+func (c *checker) takesOnlyReceiver(t *ir.Type, method string) bool {
+	_, params, _, ok := ir.MethodParams(c.pkg, c.scope, t, method)
+	return ok && len(params) == 0
 }
 
 // identityString is a loop's identity as the string each target keeps it

@@ -388,6 +388,11 @@ bubbletea, re-checked against d254ab750.
   Go targets' test agents name a field the Model has not, html throws.
   The interpreter answers it. A row's state written in the population
   itself is reached through its nodes (`cmd/sngl/testdata/list_runs.txt`).
+- **A test cannot read a library control's own state in a loop on the codegen
+  targets.** `for var r = own { ui.checkbox #mine(checked=r) }` and
+  `c.mine[0].checked`: fyne and bubbletea name a field the Model has not,
+  gtk4 selects `Checked` on a `Widget`, and html throws. The interpreter
+  answers it, and outside a loop html does too.
 - **html: a test's read answered with a spliced library node's bound
   prop is left standing.** `two_way_prop_read_through_id_runs.txt` expects
   html to fail its first test: `grid` holds `ui.table #t(:selected=sel)`
