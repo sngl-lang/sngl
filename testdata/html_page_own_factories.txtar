@@ -200,9 +200,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __slotAnchor_1 = document.querySelector('[data-sngl-slot="1"]');
   __renderSlot1(__slotAnchor_1);
@@ -357,9 +354,6 @@ body { font-family: system-ui, sans-serif; }
         __rendering0 = false;
       }
     }
-  }
-  function String(v) {
-    return "" + v;
   }
   var $0 = document.getElementById("$0");
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
@@ -516,9 +510,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
@@ -674,9 +665,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
@@ -689,4 +677,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:b084647c243fb92f6bb506d526394ccb
+pass sha256:82fa6fde5bced171bab0313abc906bba

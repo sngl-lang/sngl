@@ -1036,7 +1036,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -3954,9 +3959,6 @@ body { font-family: system-ui, sans-serif; }
   state.xs__inst0 = [state.a__inst0, state.b__inst0];
   state.tally__inst0 = /* @__PURE__ */ new Map([["one", state.a__inst0], ["two", state.b__inst0]]);
   state.constPair__inst0 = { a: 1, b: 2 };
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   var __n2 = document.querySelector('[data-sngl-id="__n2"]');
   var __n3 = document.querySelector('[data-sngl-id="__n3"]');
@@ -3974,8 +3976,8 @@ pass sha256:db652bb24b05ca884e80578f5902aa66
 -- run/go/fyne --
 pass sha256:d4659a8e739b93bf95bed0fa566c5448
 -- run/go/gtk4 --
-pass sha256:a4e6b0802180b0deadabc79fad209a10
+pass sha256:01997863ea280a87987c252a21e1f56a
 -- run/kotlin/android --
 pass sha256:acfcef5baf95d7e82354d7c9fadce7eb
 -- run/none/html --
-pass sha256:743dd70804de84c52e314577124b4dc1
+pass sha256:0ca2c0d6afd6ba1b25ede890c5bf5e9a

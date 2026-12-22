@@ -298,9 +298,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
@@ -317,4 +314,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:12ec5f703d74684aa5cdc68fe845f767
+pass sha256:c317ffa971d04bdd1195f233836f9eb2

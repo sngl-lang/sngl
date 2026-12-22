@@ -82,7 +82,7 @@ sha256:30dcbac61b45c130b3da7faa3c0675b0
   ]
 }
 -- testrun/gtk4/go/app.sngl/picker/1 --
-sha256:bc5dc556da7d8cb61559d1f1a307a062
+sha256:72e58748eb3f344bab6bd044ab3b1f6e
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:bc5dc556da7d8cb61559d1f1a307a062
   ]
 }
 -- testrun/html/none/app.sngl/picker/1 --
-sha256:3ccad1f2a9f3cb8d2fa4e860a772c248
+sha256:fae434e882a0c8834a833cdb4df1963e
 {
   "results": [
     {

@@ -165,9 +165,6 @@ body { font-family: system-ui, sans-serif; }
   // sngl-entry.js
   var state = { raw__inst0: 42, v__inst0: null, visible__inst0: true };
   state.v__inst0 = Math.max(0, Math.min(state.raw__inst0, 10));
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
     __n1.textContent = String(state.v__inst0);
@@ -179,4 +176,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/kotlin/android --
 pass sha256:64cddf9f0b3f610a1605e505605cd115
 -- run/none/html --
-pass sha256:55f8356c3c6dac3d6ba98d81a7993847
+pass sha256:a934ab00f59163c6cdf61a5fe9e50efa

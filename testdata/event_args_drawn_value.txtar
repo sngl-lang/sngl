@@ -1454,7 +1454,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -4113,8 +4118,9 @@ func Row__site0__destroy(__self *Row__site0__inst) {
 	if func() bool { _, __ok := m.hit__reach0__copies[__self.__prop___copy]; return __ok }() && (m.hit__reach0__copies[__self.__prop___copy] == __self.Hit__reach0) {
 		hit__reach0__copies__kept := map[string]cgo.Widget{}
 		for _, hit__reach0__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.hit__reach0__copies))
-			for __k := range m.hit__reach0__copies {
+			__m := m.hit__reach0__copies
+			__ks := make([]string, 0, len(__m))
+			for __k := range __m {
 				__ks = append(__ks, __k)
 			}
 			return __ks
@@ -4784,9 +4790,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
@@ -4803,8 +4806,8 @@ pass sha256:dbf1d789240aac2723ec74f215baa4f2
 -- run/go/fyne --
 pass sha256:bf2f3db6b81d62fc30aa2f38445df3e5
 -- run/go/gtk4 --
-pass sha256:c221769f65b02d0a09a809da88a258b4
+pass sha256:bacbae764196cd2cf27c79f77987a6af
 -- run/kotlin/android --
 pass sha256:02c4d404e9e8a495a0f4a97faab47adb
 -- run/none/html --
-pass sha256:1b2098b80ededbeec19dc617c94f8ccc
+pass sha256:bd596ca76252b46a3d60c2d3d81c333a

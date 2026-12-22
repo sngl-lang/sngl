@@ -584,7 +584,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -3391,8 +3396,9 @@ func __child0__destroy(__self *__child0__inst) {
 	if func() bool { _, __ok := m.off__copies[fmt.Sprint(__self.__prop___p1)]; return __ok }() && (m.off__copies[fmt.Sprint(__self.__prop___p1)] == __self.Off) {
 		off__copies__kept := map[string]cgo.Widget{}
 		for _, off__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.off__copies))
-			for __k := range m.off__copies {
+			__m := m.off__copies
+			__ks := make([]string, 0, len(__m))
+			for __k := range __m {
 				__ks = append(__ks, __k)
 			}
 			return __ks
@@ -3621,4 +3627,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
 pass sha256:c37465378a73f6c5c54f76c0ae359d2a
 -- run/go/gtk4 --
-pass sha256:b0d824e1a27c6ffe2f7550de1401c3ea
+pass sha256:23eaef41c877d239b21fe0e608a47f5b

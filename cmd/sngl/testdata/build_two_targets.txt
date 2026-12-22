@@ -38,7 +38,7 @@ sha256:f5aa60db9dd3cafbef6cb5749374d8f5
   "stdout": "tui"
 }
 -- testrun/build/gtk4/go/desktop/app.sngl/1 --
-sha256:0a5a77d9a4f3beac79fa5a125f06b8bb
+sha256:dc8f75962f47103e582ef02c076afd00
 {
   "stdout": "desktop"
 }

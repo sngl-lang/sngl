@@ -298,9 +298,6 @@ body { font-family: system-ui, sans-serif; }
       redraw();
     }).observe(el);
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   function __sngl_init() {
     _snglCanvasDraw($0, 40, 20, "", _canvasDraw0);
@@ -312,4 +309,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:e73c2303fe7018ed4dabcdd9f07d6d54
 -- run/none/html --
-pass sha256:0d90e05c0e76c8f60179789fb306e30f
+pass sha256:9b63349a5902ce18bb97f6800d0cb2b0

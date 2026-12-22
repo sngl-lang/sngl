@@ -2144,9 +2144,9 @@ static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height
 		return NULL;
 	}
 	GtkWidget * box = (*sngl_list_GtkWidget_p_at(s_platform_gtk4___attached, 0));
-	char * __rel6 = sngl_cstring(SNGL_STR("sngl-wraps"));
-	GtkWidget * wrapped = g_object_get_data((GObject *)(box), __rel6);
-	s_language_c__free(__rel6);
+	char * __rel9 = sngl_cstring(SNGL_STR("sngl-wraps"));
+	GtkWidget * wrapped = g_object_get_data((GObject *)(box), __rel9);
+	s_language_c__free(__rel9);
 	if (wrapped == NULL) {
 		char * __rel1 = sngl_cstring(SNGL_STR("sngl-window"));
 		bool __cond2 = (g_object_get_data((GObject *)(box), __rel1) == NULL);
@@ -2172,15 +2172,25 @@ static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height
 		return __ret5;
 	}
 	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(gtk_widget_get_parent(box))), (GType)((int64_t)gtk_widget_get_type())) != 0) {
-		return NULL;
+		char * __rel6 = sngl_cstring(SNGL_STR("sngl-window"));
+		GtkWindow * held = g_object_get_data((GObject *)(box), __rel6);
+		s_language_c__free(__rel6);
+		if (held != NULL) {
+			gtk_window_set_default_size(held, (int)(width), (int)(height));
+			gtk_window_present(held);
+		}
+		char * __rel7 = sngl_cstring(SNGL_STR("sngl-window"));
+		GtkWidget * __ret8 = g_object_get_data((GObject *)(box), __rel7);
+		s_language_c__free(__rel7);
+		return __ret8;
 	}
 	g_object_ref((gpointer)(wrapped));
 	gtk_box_remove((GtkBox *)(box), wrapped);
 	s_platform_gtk4___captureAlone(width, height, wrapped, box);
-	char * __rel7 = sngl_cstring(SNGL_STR("sngl-capture-window"));
-	GtkWidget * __ret8 = g_object_get_data((GObject *)(wrapped), __rel7);
-	s_language_c__free(__rel7);
-	return __ret8;
+	char * __rel10 = sngl_cstring(SNGL_STR("sngl-capture-window"));
+	GtkWidget * __ret11 = g_object_get_data((GObject *)(wrapped), __rel10);
+	s_language_c__free(__rel10);
+	return __ret11;
 }
 
 static void s_platform_gtk4___captureDone(GtkWidget * win) {
@@ -5142,8 +5152,9 @@ func LineCap(height__l0 int, lines int) int {
 func (m *Model) __focusLoop0_len() int {
 	var __focusCount int = 0
 	for range slices.Concat(func() []MenuItem__record {
-		__out := make([]MenuItem__record, len(m.languages))
-		for __i, __item := range m.languages {
+		__src := m.languages
+		__out := make([]MenuItem__record, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(l string) MenuItem__record {
 				return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
 					m.language__inst0 = l
@@ -5274,8 +5285,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			func() {
 				__focusPos0 := 0
 				for _, it := range slices.Concat(func() []MenuItem__record {
-					__out := make([]MenuItem__record, len(m.languages))
-					for __i, __item := range m.languages {
+					__src := m.languages
+					__out := make([]MenuItem__record, len(__src))
+					for __i, __item := range __src {
 						__out[__i] = func(l string) MenuItem__record {
 							return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
 								m.language__inst0 = l
@@ -5329,9 +5341,10 @@ func (m Model) View() tea.View {
 		var contentChildren []string
 		var content_0 string
 		content_0Text := fmt.Sprint(strings.Join(func() []string {
-			__out := make([]string, len(slices.Concat(func() []MenuItem__record {
-				__out := make([]MenuItem__record, len(m.languages))
-				for __i, __item := range m.languages {
+			__src := slices.Concat(func() []MenuItem__record {
+				__src := m.languages
+				__out := make([]MenuItem__record, len(__src))
+				for __i, __item := range __src {
 					__out[__i] = func(l string) MenuItem__record {
 						return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
 							m.language__inst0 = l
@@ -5339,18 +5352,9 @@ func (m Model) View() tea.View {
 					}(__item)
 				}
 				return __out
-			}())))
-			for __i, __item := range slices.Concat(func() []MenuItem__record {
-				__out := make([]MenuItem__record, len(m.languages))
-				for __i, __item := range m.languages {
-					__out[__i] = func(l string) MenuItem__record {
-						return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
-							m.language__inst0 = l
-						}}
-					}(__item)
-				}
-				return __out
-			}()) {
+			}())
+			__out := make([]string, len(__src))
+			for __i, __item := range __src {
 				__out[__i] = func(it MenuItem__record) string {
 					var __lt0 string
 					if it.Checked {
@@ -5370,8 +5374,9 @@ func (m Model) View() tea.View {
 		_ = __focusPos0
 		var content_1Items []string
 		for _, it := range slices.Concat(func() []MenuItem__record {
-			__out := make([]MenuItem__record, len(m.languages))
-			for __i, __item := range m.languages {
+			__src := m.languages
+			__out := make([]MenuItem__record, len(__src))
+			for __i, __item := range __src {
 				__out[__i] = func(l string) MenuItem__record {
 					return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
 						m.language__inst0 = l
@@ -5488,8 +5493,9 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				m.__slot0 = nil
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
 				for _, it := range slices.Concat(func() []MenuItem__record {
-					__out := make([]MenuItem__record, len(m.languages))
-					for __i, __item := range m.languages {
+					__src := m.languages
+					__out := make([]MenuItem__record, len(__src))
+					for __i, __item := range __src {
 						__out[__i] = func(l string) MenuItem__record {
 							return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
 								m.language__inst0 = l
@@ -5515,9 +5521,10 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 
 func (m *Model) __setsummary_text() {
 	m.summary.SetText(strings.Join(func() []string {
-		__out := make([]string, len(slices.Concat(func() []MenuItem__record {
-			__out := make([]MenuItem__record, len(m.languages))
-			for __i, __item := range m.languages {
+		__src := slices.Concat(func() []MenuItem__record {
+			__src := m.languages
+			__out := make([]MenuItem__record, len(__src))
+			for __i, __item := range __src {
 				__out[__i] = func(l string) MenuItem__record {
 					return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
 						m.language__inst0 = l
@@ -5527,20 +5534,9 @@ func (m *Model) __setsummary_text() {
 				}(__item)
 			}
 			return __out
-		}())))
-		for __i, __item := range slices.Concat(func() []MenuItem__record {
-			__out := make([]MenuItem__record, len(m.languages))
-			for __i, __item := range m.languages {
-				__out[__i] = func(l string) MenuItem__record {
-					return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
-						m.language__inst0 = l
-						m.__setsummary_text()
-						m.__renderSlot0(m.p)
-					}}
-				}(__item)
-			}
-			return __out
-		}()) {
+		}())
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(it MenuItem__record) string {
 				var __lt0 string
 				if it.Checked {
@@ -5600,9 +5596,10 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.p = fynelayout.NewVBox()
 	m.summary = widget.NewLabel("")
 	m.summary.SetText(strings.Join(func() []string {
-		__out := make([]string, len(slices.Concat(func() []MenuItem__record {
-			__out := make([]MenuItem__record, len(m.languages))
-			for __i, __item := range m.languages {
+		__src := slices.Concat(func() []MenuItem__record {
+			__src := m.languages
+			__out := make([]MenuItem__record, len(__src))
+			for __i, __item := range __src {
 				__out[__i] = func(l string) MenuItem__record {
 					return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
 						m.language__inst0 = l
@@ -5612,20 +5609,9 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 				}(__item)
 			}
 			return __out
-		}())))
-		for __i, __item := range slices.Concat(func() []MenuItem__record {
-			__out := make([]MenuItem__record, len(m.languages))
-			for __i, __item := range m.languages {
-				__out[__i] = func(l string) MenuItem__record {
-					return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
-						m.language__inst0 = l
-						m.__setsummary_text()
-						m.__renderSlot0(m.p)
-					}}
-				}(__item)
-			}
-			return __out
-		}()) {
+		}())
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(it MenuItem__record) string {
 				var __lt0 string
 				if it.Checked {
@@ -5940,7 +5926,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -8632,8 +8623,9 @@ func __renderSlot0(parent cgo.Widget) {
 				var __place0_i int = 0
 				m.__slot0 = []cgo.Widget{}
 				for _, it := range slices.Concat(func() []MenuItem__record {
-					__out := make([]MenuItem__record, len(languages))
-					for __i, __item := range languages {
+					__src := languages
+					__out := make([]MenuItem__record, len(__src))
+					for __i, __item := range __src {
 						__out[__i] = func(l string) MenuItem__record {
 							return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
 								m.language__inst0 = l
@@ -8678,9 +8670,10 @@ func __renderSlot0(parent cgo.Widget) {
 
 func __setsummary_value() {
 	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.summary)), strings.Join(func() []string {
-		__out := make([]string, len(slices.Concat(func() []MenuItem__record {
-			__out := make([]MenuItem__record, len(languages))
-			for __i, __item := range languages {
+		__src := slices.Concat(func() []MenuItem__record {
+			__src := languages
+			__out := make([]MenuItem__record, len(__src))
+			for __i, __item := range __src {
 				__out[__i] = func(l string) MenuItem__record {
 					return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
 						m.language__inst0 = l
@@ -8690,20 +8683,9 @@ func __setsummary_value() {
 				}(__item)
 			}
 			return __out
-		}())))
-		for __i, __item := range slices.Concat(func() []MenuItem__record {
-			__out := make([]MenuItem__record, len(languages))
-			for __i, __item := range languages {
-				__out[__i] = func(l string) MenuItem__record {
-					return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
-						m.language__inst0 = l
-						__setsummary_value()
-						__renderSlot0(m.p)
-					}}
-				}(__item)
-			}
-			return __out
-		}()) {
+		}())
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(it MenuItem__record) string {
 				var __lt0 string
 				if it.Checked {
@@ -8747,9 +8729,10 @@ func snglBuild() {
 	_applyLook(m.p, Look{Spaced: true, Spacing: 6})
 	m.summary = _rtTextNew()
 	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.summary)), strings.Join(func() []string {
-		__out := make([]string, len(slices.Concat(func() []MenuItem__record {
-			__out := make([]MenuItem__record, len(languages))
-			for __i, __item := range languages {
+		__src := slices.Concat(func() []MenuItem__record {
+			__src := languages
+			__out := make([]MenuItem__record, len(__src))
+			for __i, __item := range __src {
 				__out[__i] = func(l string) MenuItem__record {
 					return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
 						m.language__inst0 = l
@@ -8759,20 +8742,9 @@ func snglBuild() {
 				}(__item)
 			}
 			return __out
-		}())))
-		for __i, __item := range slices.Concat(func() []MenuItem__record {
-			__out := make([]MenuItem__record, len(languages))
-			for __i, __item := range languages {
-				__out[__i] = func(l string) MenuItem__record {
-					return MenuItem__record{Label: l, Checked: (l == m.language__inst0), Children: []MenuItem__record{}, Select: func() {
-						m.language__inst0 = l
-						__setsummary_value()
-						__renderSlot0(m.p)
-					}}
-				}(__item)
-			}
-			return __out
-		}()) {
+		}())
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(it MenuItem__record) string {
 				var __lt0 string
 				if it.Checked {
@@ -9258,13 +9230,13 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:54c66d1ac7e174aac39057d060b71519
+pass sha256:bad5244119bafa4f1b7d031af1042636
 -- run/go/bubbletea --
-pass sha256:70c9eae368036e501b7452dd79c9e7db
+pass sha256:2aea4e9032405f0bb05e2e0851d7ac2e
 -- run/go/fyne --
-pass sha256:f4e7e9aeb0cda65daede477360bba4c6
+pass sha256:a5c77d2ef5a9abb3df4eec9ec689e410
 -- run/go/gtk4 --
-pass sha256:06bc58197014befb9673a071f33629ac
+pass sha256:2f4c47e6dba646409c3be7ce95f6df8a
 -- run/go/html --
 pass sha256:aedc22bc47c6b84333416b6bb4ad67f9
 -- run/kotlin/android --

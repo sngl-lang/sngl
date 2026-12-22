@@ -826,9 +826,6 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var state = { pages__inst0: 2, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
     __n1.textContent = "first of " + String(state.pages__inst0) + " pages";
@@ -842,4 +839,4 @@ pass sha256:5064eca2c0de36463b115d6e477d350b
 -- run/kotlin/android --
 pass sha256:d9397b218502b0ed8de4df788ae5c952
 -- run/none/html --
-pass sha256:34531a99f8a92820d817c99215af907c
+pass sha256:9eb6eff5cc91caee302c36f414343c6a

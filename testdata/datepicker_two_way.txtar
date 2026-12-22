@@ -544,7 +544,6 @@ func (m Model) __press(s snglStop) tea.Cmd {
 
 func (m *Model) __widget0_change(__v *time.Time) {
 	m.changes__inst0 += 1
-	_ = m.View()
 }
 
 func (m Model) View() tea.View {
@@ -1022,7 +1021,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -4275,9 +4279,6 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var state = { picked__inst0: null, changes__inst0: 0, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("change", function(e) {
@@ -4297,12 +4298,12 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:89eeb763b19122c36bb976dce45c17ce
+pass sha256:5ab5cbedba6d7381d261a3abf1b4a479
 -- run/go/fyne --
 pass sha256:e5439d4d96f105dd254d832d5e1bf12f
 -- run/go/gtk4 --
-pass sha256:f7f520fa08ba72add4f59c2a5beb95fe
+pass sha256:3933c2936ca8f20f459c22832987ca32
 -- run/kotlin/android --
 pass sha256:4e62c05e1cb1e5c96ba96962f698b614
 -- run/none/html --
-pass sha256:4ba48b96f36e1dcf266dcfb798c84daf
+pass sha256:6935a5c36c85c71d0776c1d66b0eec44

@@ -234,14 +234,16 @@ func _fill(text string, width int, pad string) string {
 func (m *Model) grow_click_handler() {
 	m.xs = append(m.xs, 255)
 	m.out.SetText(((((strings.Join(func() []string {
-		__out := make([]string, len(m.xs))
-		for __i, __item := range m.xs {
+		__src := m.xs
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(x int) string { return _baseText(x, 16) }(__item)
 		}
 		return __out
 	}(), "; ") + " ") + strings.Join(func() []string {
-		__out := make([]string, len(m.ys))
-		for __i, __item := range m.ys {
+		__src := m.ys
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(x *float64) string {
 				var __lt0 string
 				if x == nil {
@@ -254,8 +256,9 @@ func (m *Model) grow_click_handler() {
 		}
 		return __out
 	}(), ", ")) + " ") + strings.Join(func() []string {
-		__out := make([]string, len(m.hs))
-		for __i, __item := range m.hs {
+		__src := m.hs
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(x string) string { return x }(__item)
 		}
 		return __out
@@ -263,14 +266,16 @@ func (m *Model) grow_click_handler() {
 	m.built.SetText(Joined(m.xs, m.hs))
 	m.hs = append(m.hs, "green")
 	m.out.SetText(((((strings.Join(func() []string {
-		__out := make([]string, len(m.xs))
-		for __i, __item := range m.xs {
+		__src := m.xs
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(x int) string { return _baseText(x, 16) }(__item)
 		}
 		return __out
 	}(), "; ") + " ") + strings.Join(func() []string {
-		__out := make([]string, len(m.ys))
-		for __i, __item := range m.ys {
+		__src := m.ys
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(x *float64) string {
 				var __lt0 string
 				if x == nil {
@@ -283,8 +288,9 @@ func (m *Model) grow_click_handler() {
 		}
 		return __out
 	}(), ", ")) + " ") + strings.Join(func() []string {
-		__out := make([]string, len(m.hs))
-		for __i, __item := range m.hs {
+		__src := m.hs
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(x string) string { return x }(__item)
 		}
 		return __out
@@ -327,14 +333,16 @@ func (m *Model) SetHs(v []string) {
 func (m *Model) BuildUI() fyne.CanvasObject {
 	m.out = widget.NewLabel("")
 	m.out.SetText(((((strings.Join(func() []string {
-		__out := make([]string, len(m.xs))
-		for __i, __item := range m.xs {
+		__src := m.xs
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(x int) string { return _baseText(x, 16) }(__item)
 		}
 		return __out
 	}(), "; ") + " ") + strings.Join(func() []string {
-		__out := make([]string, len(m.ys))
-		for __i, __item := range m.ys {
+		__src := m.ys
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(x *float64) string {
 				var __lt0 string
 				if x == nil {
@@ -347,8 +355,9 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 		}
 		return __out
 	}(), ", ")) + " ") + strings.Join(func() []string {
-		__out := make([]string, len(m.hs))
-		for __i, __item := range m.hs {
+		__src := m.hs
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(x string) string { return x }(__item)
 		}
 		return __out
@@ -808,9 +817,6 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     Object.assign(window, { joined, __list_appendFormat__list_int, __list_appendFormat__list_Hue, __int_appendFormat, _baseText, _fixedText, _padded, _fill });
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
@@ -832,8 +838,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:40c3b2c2c0aea2f1e6b34c24508ef53a
+pass sha256:7ed2aab12c80a2cfdafdacd2c056eaa4
 -- run/kotlin/android --
 pass sha256:0139b45d701d5c889e6c7ac21a488375
 -- run/none/html --
-pass sha256:06c21d5ed3b2e4573cd7fa5caf103868
+pass sha256:4245592b7996d7a78e955437d0777ac8

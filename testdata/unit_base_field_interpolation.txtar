@@ -802,9 +802,6 @@ body { font-family: system-ui, sans-serif; }
   // sngl-entry.js
   var state = { m__inst0: { px: 3, em: 0, rem: 0 }, r__inst0: { px: 0, em: 0, rem: 2 }, sum__inst0: null, t__inst0: 4, d__inst0: 500, w__inst0: 2.5, visible__inst0: true };
   state.sum__inst0 = { px: state.m__inst0.px + state.r__inst0.px, em: state.m__inst0.em + state.r__inst0.em, rem: state.m__inst0.rem + state.r__inst0.rem };
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   var __n2 = document.querySelector('[data-sngl-id="__n2"]');
   var __n3 = document.querySelector('[data-sngl-id="__n3"]');
@@ -830,4 +827,4 @@ pass sha256:615046272a3ac6db520bcc4918bd3ced
 -- run/kotlin/android --
 pass sha256:aa65f4ca5152ae8083bed0691c40cbce
 -- run/none/html --
-pass sha256:4d5f529ef80a4f6bc16bf48ca993d78a
+pass sha256:52a16738c189c29444edbaa88ceca900

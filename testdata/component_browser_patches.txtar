@@ -925,9 +925,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   function _snglFire(el, type) {
     el.dispatchEvent(new Event(type, { bubbles: true }));
   }
@@ -1018,7 +1015,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:25f58d31e8e8a475db1bbe382afadf7e
+pass sha256:6a24b3cdc8f5d59e802b625ecaa871d0
 -- testrun/html/none/component_browser_patches.sngl/app/1 --
 sha256:5dcbcf9d144b8421aa259727771a523a
 {
@@ -1030,7 +1027,7 @@ sha256:5dcbcf9d144b8421aa259727771a523a
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/callback/1 --
-sha256:87cfaa0685f023922c4d515628e7e666
+sha256:0aff0d4d964913dcf1f765b2aa4ae450
 {
   "results": [
     {
@@ -1050,7 +1047,7 @@ sha256:b2ac4371a4dae4e1b8161864f240bd40
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/computed/1 --
-sha256:72feb40224f0772807fc4de6c20e1b2f
+sha256:e6b45ddeee3e390af56ba79812d335c5
 {
   "results": [
     {
@@ -1060,7 +1057,7 @@ sha256:72feb40224f0772807fc4de6c20e1b2f
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/narrowed/1 --
-sha256:84bec24ecc69429d778389e9a4738c9d
+sha256:f6d0d5f7415c2fe151bdce60bfdfc0a8
 {
   "results": [
     {
@@ -1080,7 +1077,7 @@ sha256:7ac8ba384c98b9512abc765d1bacb240
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/slots/1 --
-sha256:844619d884881efe0d8cb6202bd8343d
+sha256:9acda262496ed1c069b4fcdaed67376e
 {
   "results": [
     {

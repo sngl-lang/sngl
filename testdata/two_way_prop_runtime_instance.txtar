@@ -635,7 +635,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -3794,9 +3799,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __n2 = document.querySelector('[data-sngl-id="__n2"]');
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
@@ -3816,6 +3818,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:ae852dc739dca53e50245941e0cd9f14
 -- run/go/gtk4 --
-pass sha256:a3373980879a3cabf84a873178656dbc
+pass sha256:3f3e03345a7dc0006b161d6629a17339
 -- run/none/html --
-pass sha256:9c9c8f28eb5058b6f339db5f5d194b32
+pass sha256:00b5aa8364f61f5e8958fe388927b514

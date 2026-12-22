@@ -1392,9 +1392,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   var $3 = document.getElementById("$3");
@@ -1480,4 +1477,4 @@ pass sha256:fa5f78ef95da7905e9bf9bebf8828ed8
 -- run/kotlin/android --
 pass sha256:3d775bf421c819c77196fa08f6a6a3a5
 -- run/none/html --
-pass sha256:a5688afa8b9534b4a5b7544eac98af10
+pass sha256:67da07cb5fdf0c4ffd1c5231fcbc8462

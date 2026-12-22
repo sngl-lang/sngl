@@ -132,8 +132,9 @@ func New() Model {
 	m.flag = true
 	m.xs = []int{1, 2, 3}
 	m.ys = func() []int {
-		__out := make([]int, len(m.xs))
-		for __i, __item := range m.xs {
+		__src := m.xs
+		__out := make([]int, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(x int) int {
 				var __lt0 int
 				if m.flag {
@@ -543,9 +544,6 @@ body { font-family: system-ui, sans-serif; }
   // sngl-entry.js
   var state = { flag: true, xs: [1, 2, 3], ys: null, visible__inst0: true };
   state.ys = state.xs.map((x) => state.flag ? x + 1 : x - 1);
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
     __n1.textContent = String(state.ys.length);
@@ -555,6 +553,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:b039049a067332f8470786433adfed0c
+pass sha256:28e67bda377af8d28dbb173c3000a674
 -- run/none/html --
-pass sha256:23fa9738549eca441c9fafad570916ea
+pass sha256:e73bbf95de5ba7808d1be53f8230ca0f

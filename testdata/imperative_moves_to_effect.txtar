@@ -839,9 +839,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", function() {
@@ -863,4 +860,4 @@ pass sha256:5f5f9026503737f5767719930a5eaffb
 -- run/kotlin/android --
 pass sha256:c0e013634d888971873467ddc3d14a0f
 -- run/none/html --
-pass sha256:dac85b6b7a9b6d8b643996ccad891c53
+pass sha256:d2ff7c4ffbf896f12d4cf5852bd9c7e3

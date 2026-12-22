@@ -2723,7 +2723,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -5746,8 +5751,9 @@ func Badge__site1__destroy(__self *Badge__site1__inst) {
 	if func() bool { _, __ok := m.hit__reach1__copies[__self.__prop___copy]; return __ok }() && (m.hit__reach1__copies[__self.__prop___copy] == __self.Hit__reach1) {
 		hit__reach1__copies__kept := map[string]cgo.Widget{}
 		for _, hit__reach1__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.hit__reach1__copies))
-			for __k := range m.hit__reach1__copies {
+			__m := m.hit__reach1__copies
+			__ks := make([]string, 0, len(__m))
+			for __k := range __m {
 				__ks = append(__ks, __k)
 			}
 			return __ks
@@ -5885,8 +5891,9 @@ func __child0__destroy(__self *__child0__inst) {
 	if func() bool { _, __ok := m.done__reach0__copies[__self.__prop___p0]; return __ok }() && (m.done__reach0__copies[__self.__prop___p0] == __self.Done__reach0) {
 		done__reach0__copies__kept := map[string]cgo.Widget{}
 		for _, done__reach0__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.done__reach0__copies))
-			for __k := range m.done__reach0__copies {
+			__m := m.done__reach0__copies
+			__ks := make([]string, 0, len(__m))
+			for __k := range __m {
 				__ks = append(__ks, __k)
 			}
 			return __ks
@@ -7420,9 +7427,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
@@ -7452,8 +7456,8 @@ pass sha256:2cc8b23940f12bdc139a55ae0acf9cdc
 -- run/go/fyne --
 pass sha256:e0c41a192c7bce973251bcc7255da4b5
 -- run/go/gtk4 --
-pass sha256:e7402ad6883aa12dcd32875138aed246
+pass sha256:b77197a51a3cff0c482640fb130bbfbb
 -- run/kotlin/android --
 pass sha256:7eb2a4fda4cdc83d7925e29999a38952
 -- run/none/html --
-pass sha256:965b4987b584a26e599f4c538f709791
+pass sha256:dd67fc0fc94d091402d8697f4b0f01a0

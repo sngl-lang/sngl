@@ -808,9 +808,6 @@ body { font-family: system-ui, sans-serif; }
   function reset__inst0(a) {
     return reset__mark__inst0(a);
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
@@ -834,4 +831,4 @@ pass sha256:46f74ac168730b04749797d22dd98e90
 -- run/kotlin/android --
 pass sha256:1199ae35c926555c7276f18fc1d110d0
 -- run/none/html --
-pass sha256:63c30c7f8a3f47c88dfeee59683aa878
+pass sha256:bb11baf870f97b794157f17781b63c89

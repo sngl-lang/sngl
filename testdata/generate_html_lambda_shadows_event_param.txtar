@@ -55,9 +55,6 @@ body { font-family: system-ui, sans-serif; }
   // sngl-entry.js
   var state = { xs__inst0: [1, 2, 3], n__inst0: 0, name__inst0: "", visible__inst0: true, value__inst0: null };
   state.value__inst0 = state.name__inst0;
-  function String(v) {
-    return "" + v;
-  }
   function _snglMarkEdited(el) {
     el.__snglEdited = true;
   }
@@ -107,4 +104,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:f0c37c8a0b89f65df4cef60b1df9be1a
+pass sha256:7b0c007835af69e087bece61fe9d110e

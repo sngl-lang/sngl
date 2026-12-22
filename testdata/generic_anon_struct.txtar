@@ -1138,9 +1138,6 @@ body { font-family: system-ui, sans-serif; }
   function held(x) {
     return { v: x };
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
@@ -1172,4 +1169,4 @@ pass sha256:a9e404b750b5521f0967b8233c774141
 -- run/kotlin/android --
 pass sha256:f8d64f5a45d7493fce7a4dd3463fc232
 -- run/none/html --
-pass sha256:64b0a4b6dd73d1bc0c4b426748f832e1
+pass sha256:74cb53dae70533f67168ef521d1459f9

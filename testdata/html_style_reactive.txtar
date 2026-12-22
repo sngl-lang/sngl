@@ -212,9 +212,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   function _snglSetStyles(st, ds) {
     for (const d of ds) st.removeProperty(d.property);
     for (const d of ds) if (d.value !== "") st.setProperty(d.property, d.value);
@@ -246,4 +243,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:0ae40826942f2964287d37f71f19b8bc
+pass sha256:d50a167c7b22f148cb28be902f21537b

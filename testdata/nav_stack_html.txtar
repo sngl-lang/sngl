@@ -166,9 +166,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $4 = document.getElementById("$4");
   var $5 = document.getElementById("$5");
   var $6 = document.getElementById("$6");
@@ -280,9 +277,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $5 = document.getElementById("$5");
   var $6 = document.getElementById("$6");
   var $7 = document.getElementById("$7");
@@ -393,9 +387,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $4 = document.getElementById("$4");
   var $5 = document.getElementById("$5");
   var $6 = document.getElementById("$6");
@@ -420,4 +411,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:dd8797985aec1a0b334d21583a384b13
+pass sha256:eb62f2b9f8e571d94570f9c852698250

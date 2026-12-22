@@ -434,9 +434,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
   window.addEventListener("pagehide", __snglTeardown);
@@ -446,4 +443,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:be1b4f8997d01e150323b95e68915edd
 -- run/none/html --
-pass sha256:9f894f8e5b437e8ffde17ae401302995
+pass sha256:73f0c4c3b4460174aa5e422cb937b64c

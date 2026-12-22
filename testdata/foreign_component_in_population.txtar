@@ -85,9 +85,6 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var state = { n__inst0: 1, n__inst1: 2, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   var __n2 = document.querySelector('[data-sngl-id="__n2"]');
   function __sngl_init() {
@@ -99,4 +96,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:e618c4b655f56ed474feeccc247d9ca0
+pass sha256:582e9b41c5838a39edb88744754aea22

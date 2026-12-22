@@ -1766,7 +1766,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -3767,7 +3772,7 @@ window.__sngl_boot = () => {
     window.__sngl_state = state;
   }
   function load__string(name, __ctx_store2) {
-    let text = state.memory.has((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) ? state.memory.get((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) : "";
+    let text = ((__m, __k) => __m.has(__k) ? __m.get(__k) : "")(state.memory, (__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name);
     if (text === "") {
       ;
       return null;
@@ -3795,7 +3800,7 @@ window.__sngl_boot = () => {
     __after_sngl_store_settings_save__string();
   }
   function load__int(name, __ctx_store2) {
-    let text = state.memory.has((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) ? state.memory.get((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name) : "";
+    let text = ((__m, __k) => __m.has(__k) ? __m.get(__k) : "")(state.memory, (__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name);
     if (text === "") {
       ;
       return null;
@@ -4196,8 +4201,8 @@ pass sha256:1d7b57d64ed98ef2b6268063322d95f7
 -- run/go/fyne --
 pass sha256:c07510ad282adf3fa4dda7fc6316fa85
 -- run/go/gtk4 --
-pass sha256:250b3fc6d9a6193d46d4d90e3423a984
+pass sha256:6f86fed17f09aa58920ad33aa1a57cc7
 -- run/kotlin/android --
 pass sha256:0cc50270ff68a3e6ad31ed5e969994a6
 -- run/none/html --
-pass sha256:ef137ad39ffce50af0a39977c8eda05a
+pass sha256:f5d51eec554537ace0297fb348524e60

@@ -260,15 +260,16 @@ typedef struct s___ref_bool s___ref_bool;
 typedef struct sngl_list_GtkWidget_p sngl_list_GtkWidget_p;
 typedef struct s_platform_gtk4___HeardState s_platform_gtk4___HeardState;
 typedef struct sngl_fn_void__void sngl_fn_void__void;
+typedef struct sngl_list_bool sngl_list_bool;
 typedef struct sngl_list_string sngl_list_string;
 typedef struct s_growing__inst s_growing__inst;
-typedef struct sngl_list_bool sngl_list_bool;
 typedef struct sngl_map_string__growing__inst sngl_map_string__growing__inst;
 typedef struct s_pair__inst s_pair__inst;
 typedef struct sngl_map_string__pair__inst sngl_map_string__pair__inst;
 typedef struct s___anon_id_elem_cdfd47 s___anon_id_elem_cdfd47;
 typedef struct sngl_list___anon_id_elem_cdfd47 sngl_list___anon_id_elem_cdfd47;
 typedef struct sngl_map_string__int sngl_map_string__int;
+typedef struct s___lambda0_caps s___lambda0_caps;
 typedef struct sngl_lambda4_env sngl_lambda4_env;
 typedef struct s_platform_gtk4___ClickState s_platform_gtk4___ClickState;
 typedef struct sngl_opt__ClickState sngl_opt__ClickState;
@@ -293,6 +294,8 @@ typedef struct sngl_opt_int sngl_opt_int;
 typedef struct s_builtin__color s_builtin__color;
 typedef struct sngl_opt_color sngl_opt_color;
 typedef struct sngl_list_float sngl_list_float;
+typedef struct s_platform_gtk4___LeaveState s_platform_gtk4___LeaveState;
+typedef struct sngl_fn_gpointer_gpointer__void sngl_fn_gpointer_gpointer__void;
 typedef struct sngl_opt__LookState sngl_opt__LookState;
 typedef struct s__sizeRequest__result s__sizeRequest__result;
 typedef struct sngl_fn_gpointer_gpointer_gpointer__void sngl_fn_gpointer_gpointer_gpointer__void;
@@ -300,6 +303,7 @@ typedef struct sngl_lambda8_env sngl_lambda8_env;
 typedef struct s_platform_gtk4___BackState s_platform_gtk4___BackState;
 typedef struct sngl_opt__BackState sngl_opt__BackState;
 typedef struct sngl_fn_gpointer_int_int_int_gpointer__bool sngl_fn_gpointer_int_int_int_gpointer__bool;
+typedef struct sngl_opt__LeaveState sngl_opt__LeaveState;
 typedef struct s_platform_gtk4___LookCssState s_platform_gtk4___LookCssState;
 typedef struct sngl_opt__LookCssState sngl_opt__LookCssState;
 typedef struct s_platform_gtk4___LooksState s_platform_gtk4___LooksState;
@@ -336,19 +340,20 @@ typedef struct sngl_lambda67_env sngl_lambda67_env;
 typedef struct sngl_opt_string sngl_opt_string;
 typedef struct s_platform_gtk4___Allocation s_platform_gtk4___Allocation;
 typedef struct sngl_lambda69_env sngl_lambda69_env;
-typedef struct sngl_lambda106_env sngl_lambda106_env;
-typedef struct sngl_lambda107_env sngl_lambda107_env;
+typedef struct s___lambda0_caps__env s___lambda0_caps__env;
+typedef struct sngl_lambda109_env sngl_lambda109_env;
 typedef struct sngl_lambda110_env sngl_lambda110_env;
-typedef struct s___lambda0_caps s___lambda0_caps;
+typedef struct sngl_lambda113_env sngl_lambda113_env;
 typedef struct s___lambda1_caps s___lambda1_caps;
 typedef struct s___lambda2_caps s___lambda2_caps;
-typedef struct sngl_lambda115_env sngl_lambda115_env;
-typedef struct s___lambda0_caps__env s___lambda0_caps__env;
-typedef struct sngl_lambda116_env sngl_lambda116_env;
-typedef struct sngl_fn_GtkWidget_p__void sngl_fn_GtkWidget_p__void;
+typedef struct s___lambda3_caps s___lambda3_caps;
+typedef struct sngl_lambda118_env sngl_lambda118_env;
 typedef struct s___lambda1_caps__env s___lambda1_caps__env;
-typedef struct sngl_lambda117_env sngl_lambda117_env;
+typedef struct sngl_lambda119_env sngl_lambda119_env;
+typedef struct sngl_fn_GtkWidget_p__void sngl_fn_GtkWidget_p__void;
 typedef struct s___lambda2_caps__env s___lambda2_caps__env;
+typedef struct sngl_lambda120_env sngl_lambda120_env;
+typedef struct s___lambda3_caps__env s___lambda3_caps__env;
 
 typedef struct sngl_list_int {
 	int64_t *data;
@@ -387,23 +392,23 @@ typedef struct s_platform_gtk4___HeardState {
 	sngl_fn_void__void then;
 } s_platform_gtk4___HeardState;
 
-typedef struct sngl_list_string {
-	sngl_string *data;
-	int64_t len;
-	int64_t cap;
-} sngl_list_string;
-
 typedef struct sngl_list_bool {
 	bool *data;
 	int64_t len;
 	int64_t cap;
 } sngl_list_bool;
 
+typedef struct sngl_list_string {
+	sngl_string *data;
+	int64_t len;
+	int64_t cap;
+} sngl_list_string;
+
 typedef struct s_growing__inst {
 	bool __prop_on;
 	int64_t mounted;
-	sngl_list_bool __effect3_live;
-	sngl_list_bool __effect3_desired;
+	sngl_list_bool __effect4_live;
+	sngl_list_bool __effect4_desired;
 	bool __effects2_settling;
 	bool __effects2_pending;
 	bool __effects2_torn;
@@ -424,8 +429,8 @@ typedef struct sngl_map_string__growing__inst {
 typedef struct s_pair__inst {
 	bool __prop_show;
 	int64_t mounted;
-	sngl_list_bool __effect2_live;
-	sngl_list_bool __effect2_desired;
+	sngl_list_bool __effect3_live;
+	sngl_list_bool __effect3_desired;
 	bool __effects1_settling;
 	bool __effects1_pending;
 	bool __effects1_torn;
@@ -463,6 +468,11 @@ typedef struct sngl_map_string__int {
 	int64_t cap;
 	uint32_t *idx;
 } sngl_map_string__int;
+
+typedef struct s___lambda0_caps {
+	s___ref_bool * edited;
+	GtkWidget * entry;
+} s___lambda0_caps;
 
 typedef struct sngl_lambda4_env {
 	sngl_env hdr;
@@ -687,6 +697,15 @@ typedef struct sngl_list_float {
 	int64_t cap;
 } sngl_list_float;
 
+typedef struct s_platform_gtk4___LeaveState {
+	sngl_fn_void__void run;
+} s_platform_gtk4___LeaveState;
+
+typedef struct sngl_fn_gpointer_gpointer__void {
+	void (*fn)(void *env, gpointer, gpointer);
+	void *env;
+} sngl_fn_gpointer_gpointer__void;
+
 typedef struct sngl_opt__LookState {
 	bool ok;
 	s_platform_gtk4___LookState value;
@@ -720,6 +739,11 @@ typedef struct sngl_fn_gpointer_int_int_int_gpointer__bool {
 	bool (*fn)(void *env, gpointer, int64_t, int64_t, int64_t, gpointer);
 	void *env;
 } sngl_fn_gpointer_int_int_int_gpointer__bool;
+
+typedef struct sngl_opt__LeaveState {
+	bool ok;
+	s_platform_gtk4___LeaveState value;
+} sngl_opt__LeaveState;
 
 typedef struct s_platform_gtk4___LookCssState {
 	sngl_string name;
@@ -920,67 +944,73 @@ typedef struct sngl_lambda69_env {
 	sngl_env hdr;
 } sngl_lambda69_env;
 
-typedef struct sngl_lambda106_env {
-	sngl_env hdr;
-} sngl_lambda106_env;
-
-typedef struct sngl_lambda107_env {
-	sngl_env hdr;
-} sngl_lambda107_env;
-
-typedef struct sngl_lambda110_env {
-	sngl_env hdr;
-} sngl_lambda110_env;
-
-typedef struct s___lambda0_caps {
-	s___ref_bool * visible__inst0;
-} s___lambda0_caps;
-
-typedef struct s___lambda1_caps {
-	s___ref_string * value__inst0;
-	s___ref_bool * edited__inst0;
-} s___lambda1_caps;
-
-typedef struct s___lambda2_caps {
-	s___ref_bool * edited__inst0;
-} s___lambda2_caps;
-
-typedef struct sngl_lambda115_env {
-	sngl_env hdr;
-} sngl_lambda115_env;
-
 typedef struct s___lambda0_caps__env {
 	sngl_env hdr;
 	s___lambda0_caps caps;
 } s___lambda0_caps__env;
 
-typedef struct sngl_lambda116_env {
+typedef struct sngl_lambda109_env {
 	sngl_env hdr;
-} sngl_lambda116_env;
+} sngl_lambda109_env;
 
-typedef struct sngl_fn_GtkWidget_p__void {
-	void (*fn)(void *env, GtkWidget *);
-	void *env;
-} sngl_fn_GtkWidget_p__void;
+typedef struct sngl_lambda110_env {
+	sngl_env hdr;
+} sngl_lambda110_env;
+
+typedef struct sngl_lambda113_env {
+	sngl_env hdr;
+} sngl_lambda113_env;
+
+typedef struct s___lambda1_caps {
+	s___ref_bool * visible__inst0;
+} s___lambda1_caps;
+
+typedef struct s___lambda2_caps {
+	s___ref_string * value__inst0;
+	s___ref_bool * edited__inst0;
+} s___lambda2_caps;
+
+typedef struct s___lambda3_caps {
+	s___ref_bool * edited__inst0;
+} s___lambda3_caps;
+
+typedef struct sngl_lambda118_env {
+	sngl_env hdr;
+} sngl_lambda118_env;
 
 typedef struct s___lambda1_caps__env {
 	sngl_env hdr;
 	s___lambda1_caps caps;
 } s___lambda1_caps__env;
 
-typedef struct sngl_lambda117_env {
+typedef struct sngl_lambda119_env {
 	sngl_env hdr;
-} sngl_lambda117_env;
+} sngl_lambda119_env;
+
+typedef struct sngl_fn_GtkWidget_p__void {
+	void (*fn)(void *env, GtkWidget *);
+	void *env;
+} sngl_fn_GtkWidget_p__void;
 
 typedef struct s___lambda2_caps__env {
 	sngl_env hdr;
 	s___lambda2_caps caps;
 } s___lambda2_caps__env;
 
+typedef struct sngl_lambda120_env {
+	sngl_env hdr;
+} sngl_lambda120_env;
+
+typedef struct s___lambda3_caps__env {
+	sngl_env hdr;
+	s___lambda3_caps caps;
+} s___lambda3_caps__env;
+
 
 static sngl_list___anon_id_elem_cdfd47 s___identified0(sngl_list_int __xs);
 static sngl_list___anon_id_elem_cdfd47 s___identified1(sngl_list_int __xs);
 static void s_platform_gtk4__commit__inst0(sngl_string v);
+static void s___lambda0__inst0(s___lambda0_caps state);
 static int64_t s_platform_gtk4___main(sngl_fn_void__void build);
 static void s_platform_gtk4___init(void);
 static void s_platform_gtk4___hold(void);
@@ -1019,6 +1049,9 @@ static void s_platform_gtk4___captureAlone(int64_t width, int64_t height, GtkWid
 static s_platform_gtk4__Look s_platform_gtk4__lookOf(s_ui__Style s);
 static s_platform_gtk4__Look s_platform_gtk4__boxLookOf(s_ui__Style s, int64_t otherwise);
 static void s_platform_gtk4__quit(void);
+static void s_platform_gtk4___rtOnLeave(GtkWidget * w, sngl_fn_void__void fn);
+static s_platform_gtk4___LeaveState s_platform_gtk4___LeaveState__keep(s_platform_gtk4___LeaveState v);
+static void s_platform_gtk4___LeaveState__drop(s_platform_gtk4___LeaveState v);
 static void s_platform_gtk4__setEntryText(GtkWidget * e, sngl_string text);
 static void s_platform_gtk4___applyLook(GtkWidget * w, s_platform_gtk4__Look look);
 static bool s_platform_gtk4__Look__eq(s_platform_gtk4__Look a, s_platform_gtk4__Look b);
@@ -1060,6 +1093,7 @@ static void s_platform_gtk4___menuApply(GtkWidget * box);
 static void s_platform_gtk4___iconRefresh(GtkWidget * box);
 static s_platform_gtk4__Look s_platform_gtk4__lookHidden(s_ui__Style s, bool hidden, bool spaced, int64_t spacing);
 static void s_platform_gtk4___appQuit(void);
+static void s_platform_gtk4___focusLeft(gpointer c, gpointer w);
 static s_platform_gtk4___LookState s_platform_gtk4___lookOf(GtkWidget * w);
 static void s_platform_gtk4___lookSetCss(GtkWidget * w, sngl_string decls);
 static s_platform_gtk4___LookCssState s_platform_gtk4___LookCssState__keep(s_platform_gtk4___LookCssState v);
@@ -1195,11 +1229,24 @@ static void sngl_list_int__unshare(sngl_list_int *l);
 static void s___effect0_up(void);
 static void s___effect0_teardown(void);
 static void s___effect1_mount(void);
+static s___lambda0_caps s___lambda0_caps__keep(s___lambda0_caps v);
+static void s___lambda0_caps__drop(s___lambda0_caps v);
+static void s___lambda0_caps__visit(s___lambda0_caps v, sngl_visit fn);
+static void *s___lambda0_caps__env__keep(const void *p);
+static void s___lambda0_caps__env__release(void *p);
+static void s___lambda0_caps__env__rekeep(void *p);
+static void s___lambda0_caps__env__visit(void *p, sngl_visit fn);
 static void s___effect1_down(void);
+static sngl_list_bool sngl_list_bool__keep(sngl_list_bool v);
+static void sngl_list_bool__drop(sngl_list_bool v);
+static void sngl_list_bool__unshare(sngl_list_bool *l);
+static void s___effect1_up(void);
+static void s___effect2_mount(void);
+static void s___effect2_down(void);
 static sngl_list_string sngl_list_string__keep(sngl_list_string v);
 static void sngl_list_string__drop(sngl_list_string v);
 static void sngl_list_string__unshare(sngl_list_string *l);
-static void s___effect1_up(void);
+static void s___effect2_up(void);
 static void s___effects0_settle(void);
 static void s___after_sngl_platform_gtk4_commit__inst0(void);
 static void s___after_sngl_platform_gtk4__hold(void);
@@ -1221,43 +1268,32 @@ static void s___renderSlot2(GtkWidget * parent);
 static void s___renderSlot3(GtkWidget * parent);
 static void s_language_c__free(char * s);
 static s_pair__inst * s_pair__new(bool show);
-static sngl_list_bool sngl_list_bool__keep(sngl_list_bool v);
-static void s_pair__effect2_mount(s_pair__inst * __self);
-static void s_pair__effect2_down(s_pair__inst * __self);
-static void sngl_list_bool__drop(sngl_list_bool v);
-static void sngl_list_bool__unshare(sngl_list_bool *l);
-static void s_pair__effect2_up(s_pair__inst * __self);
+static void s_pair__effect3_mount(s_pair__inst * __self);
+static void s_pair__effect3_down(s_pair__inst * __self);
+static void s_pair__effect3_up(s_pair__inst * __self);
 static void s_pair__effects1_settle(s_pair__inst * __self);
 static void s_pair__set_show(s_pair__inst * __self, bool __v);
 static void s_pair__renderSlot0(s_pair__inst * __self, GtkWidget * parent);
-static void sngl_lambda106(void *env_);
-static void sngl_lambda107(void *env_);
+static void sngl_lambda109(void *env_);
+static void sngl_lambda110(void *env_);
 static void s_pair__snglTeardown(s_pair__inst * __self);
 static void s_pair__destroy(s_pair__inst * __self);
 static s_growing__inst * s_growing__new(bool on);
-static void sngl_lambda110(void *env_);
-static void s_growing__effect3_mount(s_growing__inst * __self);
-static void s_growing__effect3_down(s_growing__inst * __self);
-static void s_growing__effect3_up(s_growing__inst * __self);
+static void sngl_lambda113(void *env_);
+static void s_growing__effect4_mount(s_growing__inst * __self);
+static void s_growing__effect4_down(s_growing__inst * __self);
+static void s_growing__effect4_up(s_growing__inst * __self);
 static void s_growing__effects2_settle(s_growing__inst * __self);
 static void s_growing__set_on(s_growing__inst * __self, bool __v);
 static void s_growing__destroy(s_growing__inst * __self);
-static void s___lambda0(s___lambda0_caps state, bool __visible);
-static void s___lambda1(s___lambda1_caps state, GtkWidget * e);
+static void s___lambda1(s___lambda1_caps state, bool __visible);
 static void s___lambda2(s___lambda2_caps state, GtkWidget * e);
+static void s___lambda3(s___lambda3_caps state, GtkWidget * e);
 static void s___ref_string__release(void *p);
 static void s___ref_string__rekeep(void *p);
 static void s___ref_bool__release(void *p);
 static void s___ref_bool__rekeep(void *p);
-static void sngl_lambda115(void *env_);
-static s___lambda0_caps s___lambda0_caps__keep(s___lambda0_caps v);
-static void s___lambda0_caps__drop(s___lambda0_caps v);
-static void s___lambda0_caps__visit(s___lambda0_caps v, sngl_visit fn);
-static void *s___lambda0_caps__env__keep(const void *p);
-static void s___lambda0_caps__env__release(void *p);
-static void s___lambda0_caps__env__rekeep(void *p);
-static void s___lambda0_caps__env__visit(void *p, sngl_visit fn);
-static void sngl_lambda116(void *env_);
+static void sngl_lambda118(void *env_);
 static s___lambda1_caps s___lambda1_caps__keep(s___lambda1_caps v);
 static void s___lambda1_caps__drop(s___lambda1_caps v);
 static void s___lambda1_caps__visit(s___lambda1_caps v, sngl_visit fn);
@@ -1265,7 +1301,7 @@ static void *s___lambda1_caps__env__keep(const void *p);
 static void s___lambda1_caps__env__release(void *p);
 static void s___lambda1_caps__env__rekeep(void *p);
 static void s___lambda1_caps__env__visit(void *p, sngl_visit fn);
-static void sngl_lambda117(void *env_);
+static void sngl_lambda119(void *env_);
 static s___lambda2_caps s___lambda2_caps__keep(s___lambda2_caps v);
 static void s___lambda2_caps__drop(s___lambda2_caps v);
 static void s___lambda2_caps__visit(s___lambda2_caps v, sngl_visit fn);
@@ -1273,6 +1309,14 @@ static void *s___lambda2_caps__env__keep(const void *p);
 static void s___lambda2_caps__env__release(void *p);
 static void s___lambda2_caps__env__rekeep(void *p);
 static void s___lambda2_caps__env__visit(void *p, sngl_visit fn);
+static void sngl_lambda120(void *env_);
+static s___lambda3_caps s___lambda3_caps__keep(s___lambda3_caps v);
+static void s___lambda3_caps__drop(s___lambda3_caps v);
+static void s___lambda3_caps__visit(s___lambda3_caps v, sngl_visit fn);
+static void *s___lambda3_caps__env__keep(const void *p);
+static void s___lambda3_caps__env__release(void *p);
+static void s___lambda3_caps__env__rekeep(void *p);
+static void s___lambda3_caps__env__visit(void *p, sngl_visit fn);
 
 static uint64_t sngl_mapidx_mix(uint64_t h) {
 	h ^= h >> 33;
@@ -1631,6 +1675,30 @@ static sngl_list_float sngl_list_float_of(int64_t n, double const *xs) {
 	return l;
 }
 
+static s_platform_gtk4___LeaveState s_platform_gtk4___LeaveState__keep(s_platform_gtk4___LeaveState v) {
+	v.run = sngl_fn_void__void__keep(v.run);
+	return v;
+}
+
+static void s_platform_gtk4___LeaveState__drop(s_platform_gtk4___LeaveState v) {
+	sngl_fn_void__void__drop(v.run);
+}
+
+static void sngl_held_release__LeaveState(void *p) {
+	s_platform_gtk4___LeaveState__drop((*(s_platform_gtk4___LeaveState *)p));
+	free(p);
+}
+
+static void s_platform_gtk4___focusLeft__fn(void *env, gpointer a0, gpointer a1) {
+	s_platform_gtk4___focusLeft(a0, a1);
+}
+
+static void sngl_static_s_platform_gtk4___focusLeft(gpointer a0, gpointer a1) {
+	sngl_mark m = sngl_call_enter();
+	s_platform_gtk4___focusLeft(a0, a1);
+	sngl_call_leave(m);
+}
+
 static sngl_opt__LookState sngl_held__LookState(void *p) {
 	sngl_opt__LookState o = {0};
 	if (p != NULL) {
@@ -1770,6 +1838,15 @@ static int sngl_static_s_platform_gtk4___keysBack(gpointer a0, int a1, int a2, i
 	int r = (int)s_platform_gtk4___keysBack(a0, (int64_t)a1, (int64_t)a2, (int64_t)a3, a4);
 	sngl_call_leave(m);
 	return r;
+}
+
+static sngl_opt__LeaveState sngl_held__LeaveState(void *p) {
+	sngl_opt__LeaveState o = {0};
+	if (p != NULL) {
+		o.ok = true;
+		o.value = *(s_platform_gtk4___LeaveState *)p;
+	}
+	return o;
 }
 
 static sngl_opt__LookCssState sngl_held__LookCssState(void *p) {
@@ -2402,6 +2479,119 @@ static void sngl_list_int_push_kept(sngl_list_int *l, int64_t v) {
 	sngl_kept_len(l->data, l->len);
 }
 
+static s___lambda0_caps s___lambda0_caps__keep(s___lambda0_caps v) {
+	v.edited = ((s___ref_bool *)sngl_counted_retain(v.edited));
+	return v;
+}
+
+static void s___lambda0_caps__drop(s___lambda0_caps v) {
+	sngl_counted_release(v.edited);
+}
+
+static void s___lambda0_caps__visit(s___lambda0_caps v, sngl_visit fn) {
+	if ((v.edited) != NULL) {
+		fn(v.edited);
+	}
+}
+
+static void s___lambda0_caps__env__release(void *p) {
+	s___lambda0_caps__env *e = p;
+	s___lambda0_caps__drop(e->caps);
+	(void)e;
+}
+
+static void s___lambda0_caps__env__rekeep(void *p) {
+	s___lambda0_caps__env *e = p;
+	e->caps = s___lambda0_caps__keep(e->caps);
+	(void)e;
+}
+
+static void s___lambda0_caps__env__visit(void *p, sngl_visit fn) {
+	s___lambda0_caps__env *e = p;
+	s___lambda0_caps__visit(e->caps, fn);
+	(void)e;
+}
+
+static void *s___lambda0_caps__env__keep(const void *p) {
+	s___lambda0_caps__env *e = sngl_counted_new(p, sizeof(s___lambda0_caps__env), s___lambda0_caps__env__release, s___lambda0_caps__env__rekeep, s___lambda0_caps__env__visit);
+	e->hdr.counted = true;
+	s___lambda0_caps__env__rekeep(e);
+	return e;
+}
+
+static void s___lambda0__inst0__fn(void *env) {
+	s___lambda0__inst0(((s___lambda0_caps__env *)env)->caps);
+}
+
+static sngl_list_bool sngl_list_bool__keep(sngl_list_bool v) {
+	if (!sngl_share(v.data, v.len)) {
+		bool *data = sngl_keep_alloc(sizeof(bool) * (size_t)(v.len + 1));
+		if (v.len > 0) {
+			memcpy(data, v.data, sizeof(bool) * (size_t)v.len);
+		}
+		v.data = data;
+		sngl_kept_len(data, v.len);
+		v.cap = v.len;
+	}
+	return v;
+}
+
+static void sngl_list_bool__drop(sngl_list_bool v) {
+	if (!sngl_let_go_shared(v.data)) {
+		sngl_drop(v.data);
+	}
+}
+
+static void sngl_list_bool__unshare(sngl_list_bool *l) {
+	if (!sngl_shared(l->data)) {
+		return;
+	}
+	sngl_list_bool v = *l;
+	sngl_let_go_shared(v.data);
+	bool *data = sngl_keep_alloc(sizeof(bool) * (size_t)(v.len + 1));
+	if (v.len > 0) {
+		memcpy(data, v.data, sizeof(bool) * (size_t)v.len);
+	}
+	v.data = data;
+	sngl_kept_len(data, v.len);
+	v.cap = v.len;
+	*l = v;
+}
+
+static void sngl_list_bool_grow_kept(sngl_list_bool *l, int64_t n) {
+	if (l->len + n <= l->cap) {
+		return;
+	}
+	int64_t cap = l->cap * 2;
+	if (cap < l->len + n) {
+		cap = l->len + n;
+	}
+	if (cap < 4) {
+		cap = 4;
+	}
+	bool *data = sngl_keep_alloc(sizeof(bool) * (size_t)cap);
+	if (l->len > 0) {
+		memcpy(data, l->data, sizeof(bool) * (size_t)l->len);
+	}
+	sngl_drop(l->data);
+	l->data = data;
+	l->cap = cap;
+}
+
+static void sngl_list_bool_push_kept(sngl_list_bool *l, bool v) {
+	sngl_list_bool__unshare(l);
+	sngl_list_bool_grow_kept(l, 1);
+	l->data[l->len++] = v;
+	sngl_kept_len(l->data, l->len);
+}
+
+static bool *sngl_list_bool_at(sngl_list_bool l, int64_t i) {
+	if (i < 0 || i >= l.len) {
+		sngl_panic("index out of range");
+	}
+	return &l.data[i];
+}
+
 static sngl_list_string sngl_list_string__keep(sngl_list_string v) {
 	if (!sngl_share(v.data, v.len)) {
 		sngl_string *data = sngl_keep_alloc(sizeof(sngl_string) * (size_t)(v.len + 1));
@@ -2741,75 +2931,6 @@ static s_pair__inst * *sngl_map_string__pair__inst_slot(sngl_map_string__pair__i
 	return &m->vals[m->len - 1];
 }
 
-static sngl_list_bool sngl_list_bool__keep(sngl_list_bool v) {
-	if (!sngl_share(v.data, v.len)) {
-		bool *data = sngl_keep_alloc(sizeof(bool) * (size_t)(v.len + 1));
-		if (v.len > 0) {
-			memcpy(data, v.data, sizeof(bool) * (size_t)v.len);
-		}
-		v.data = data;
-		sngl_kept_len(data, v.len);
-		v.cap = v.len;
-	}
-	return v;
-}
-
-static void sngl_list_bool__drop(sngl_list_bool v) {
-	if (!sngl_let_go_shared(v.data)) {
-		sngl_drop(v.data);
-	}
-}
-
-static void sngl_list_bool__unshare(sngl_list_bool *l) {
-	if (!sngl_shared(l->data)) {
-		return;
-	}
-	sngl_list_bool v = *l;
-	sngl_let_go_shared(v.data);
-	bool *data = sngl_keep_alloc(sizeof(bool) * (size_t)(v.len + 1));
-	if (v.len > 0) {
-		memcpy(data, v.data, sizeof(bool) * (size_t)v.len);
-	}
-	v.data = data;
-	sngl_kept_len(data, v.len);
-	v.cap = v.len;
-	*l = v;
-}
-
-static void sngl_list_bool_grow_kept(sngl_list_bool *l, int64_t n) {
-	if (l->len + n <= l->cap) {
-		return;
-	}
-	int64_t cap = l->cap * 2;
-	if (cap < l->len + n) {
-		cap = l->len + n;
-	}
-	if (cap < 4) {
-		cap = 4;
-	}
-	bool *data = sngl_keep_alloc(sizeof(bool) * (size_t)cap);
-	if (l->len > 0) {
-		memcpy(data, l->data, sizeof(bool) * (size_t)l->len);
-	}
-	sngl_drop(l->data);
-	l->data = data;
-	l->cap = cap;
-}
-
-static void sngl_list_bool_push_kept(sngl_list_bool *l, bool v) {
-	sngl_list_bool__unshare(l);
-	sngl_list_bool_grow_kept(l, 1);
-	l->data[l->len++] = v;
-	sngl_kept_len(l->data, l->len);
-}
-
-static bool *sngl_list_bool_at(sngl_list_bool l, int64_t i) {
-	if (i < 0 || i >= l.len) {
-		sngl_panic("index out of range");
-	}
-	return &l.data[i];
-}
-
 static sngl_list_int sngl_list_int_of(int64_t n, int64_t const *xs) {
 	sngl_list_int l = {sngl_alloc(sizeof(int64_t) * (size_t)n), n, n};
 	memcpy(l.data, xs, sizeof(int64_t) * (size_t)n);
@@ -2838,67 +2959,18 @@ static void s___ref_bool__rekeep(void *p) {
 	(void)b;
 }
 
-static s___lambda0_caps s___lambda0_caps__keep(s___lambda0_caps v) {
+static s___lambda1_caps s___lambda1_caps__keep(s___lambda1_caps v) {
 	v.visible__inst0 = ((s___ref_bool *)sngl_counted_retain(v.visible__inst0));
 	return v;
 }
 
-static void s___lambda0_caps__drop(s___lambda0_caps v) {
+static void s___lambda1_caps__drop(s___lambda1_caps v) {
 	sngl_counted_release(v.visible__inst0);
 }
 
-static void s___lambda0_caps__visit(s___lambda0_caps v, sngl_visit fn) {
+static void s___lambda1_caps__visit(s___lambda1_caps v, sngl_visit fn) {
 	if ((v.visible__inst0) != NULL) {
 		fn(v.visible__inst0);
-	}
-}
-
-static void s___lambda0_caps__env__release(void *p) {
-	s___lambda0_caps__env *e = p;
-	s___lambda0_caps__drop(e->caps);
-	(void)e;
-}
-
-static void s___lambda0_caps__env__rekeep(void *p) {
-	s___lambda0_caps__env *e = p;
-	e->caps = s___lambda0_caps__keep(e->caps);
-	(void)e;
-}
-
-static void s___lambda0_caps__env__visit(void *p, sngl_visit fn) {
-	s___lambda0_caps__env *e = p;
-	s___lambda0_caps__visit(e->caps, fn);
-	(void)e;
-}
-
-static void *s___lambda0_caps__env__keep(const void *p) {
-	s___lambda0_caps__env *e = sngl_counted_new(p, sizeof(s___lambda0_caps__env), s___lambda0_caps__env__release, s___lambda0_caps__env__rekeep, s___lambda0_caps__env__visit);
-	e->hdr.counted = true;
-	s___lambda0_caps__env__rekeep(e);
-	return e;
-}
-
-static void s___lambda0__fn(void *env, bool a0) {
-	s___lambda0(((s___lambda0_caps__env *)env)->caps, a0);
-}
-
-static s___lambda1_caps s___lambda1_caps__keep(s___lambda1_caps v) {
-	v.value__inst0 = ((s___ref_string *)sngl_counted_retain(v.value__inst0));
-	v.edited__inst0 = ((s___ref_bool *)sngl_counted_retain(v.edited__inst0));
-	return v;
-}
-
-static void s___lambda1_caps__drop(s___lambda1_caps v) {
-	sngl_counted_release(v.value__inst0);
-	sngl_counted_release(v.edited__inst0);
-}
-
-static void s___lambda1_caps__visit(s___lambda1_caps v, sngl_visit fn) {
-	if ((v.value__inst0) != NULL) {
-		fn(v.value__inst0);
-	}
-	if ((v.edited__inst0) != NULL) {
-		fn(v.edited__inst0);
 	}
 }
 
@@ -2927,20 +2999,25 @@ static void *s___lambda1_caps__env__keep(const void *p) {
 	return e;
 }
 
-static void s___lambda1__fn(void *env, GtkWidget * a0) {
+static void s___lambda1__fn(void *env, bool a0) {
 	s___lambda1(((s___lambda1_caps__env *)env)->caps, a0);
 }
 
 static s___lambda2_caps s___lambda2_caps__keep(s___lambda2_caps v) {
+	v.value__inst0 = ((s___ref_string *)sngl_counted_retain(v.value__inst0));
 	v.edited__inst0 = ((s___ref_bool *)sngl_counted_retain(v.edited__inst0));
 	return v;
 }
 
 static void s___lambda2_caps__drop(s___lambda2_caps v) {
+	sngl_counted_release(v.value__inst0);
 	sngl_counted_release(v.edited__inst0);
 }
 
 static void s___lambda2_caps__visit(s___lambda2_caps v, sngl_visit fn) {
+	if ((v.value__inst0) != NULL) {
+		fn(v.value__inst0);
+	}
 	if ((v.edited__inst0) != NULL) {
 		fn(v.edited__inst0);
 	}
@@ -2975,6 +3052,50 @@ static void s___lambda2__fn(void *env, GtkWidget * a0) {
 	s___lambda2(((s___lambda2_caps__env *)env)->caps, a0);
 }
 
+static s___lambda3_caps s___lambda3_caps__keep(s___lambda3_caps v) {
+	v.edited__inst0 = ((s___ref_bool *)sngl_counted_retain(v.edited__inst0));
+	return v;
+}
+
+static void s___lambda3_caps__drop(s___lambda3_caps v) {
+	sngl_counted_release(v.edited__inst0);
+}
+
+static void s___lambda3_caps__visit(s___lambda3_caps v, sngl_visit fn) {
+	if ((v.edited__inst0) != NULL) {
+		fn(v.edited__inst0);
+	}
+}
+
+static void s___lambda3_caps__env__release(void *p) {
+	s___lambda3_caps__env *e = p;
+	s___lambda3_caps__drop(e->caps);
+	(void)e;
+}
+
+static void s___lambda3_caps__env__rekeep(void *p) {
+	s___lambda3_caps__env *e = p;
+	e->caps = s___lambda3_caps__keep(e->caps);
+	(void)e;
+}
+
+static void s___lambda3_caps__env__visit(void *p, sngl_visit fn) {
+	s___lambda3_caps__env *e = p;
+	s___lambda3_caps__visit(e->caps, fn);
+	(void)e;
+}
+
+static void *s___lambda3_caps__env__keep(const void *p) {
+	s___lambda3_caps__env *e = sngl_counted_new(p, sizeof(s___lambda3_caps__env), s___lambda3_caps__env__release, s___lambda3_caps__env__rekeep, s___lambda3_caps__env__visit);
+	e->hdr.counted = true;
+	s___lambda3_caps__env__rekeep(e);
+	return e;
+}
+
+static void s___lambda3__fn(void *env, GtkWidget * a0) {
+	s___lambda3(((s___lambda3_caps__env *)env)->caps, a0);
+}
+
 static char * s___rel_e57de5fc;
 static char * s___rel_2a9c94b9;
 static char * s___rel_09853527;
@@ -2984,6 +3105,8 @@ static char * s___rel_88a3f6b3;
 static char * s___rel_fa493b89;
 static char * s___rel_3f0d9900;
 static char * s___rel_19f9bfe9;
+static char * s___rel_f65da042;
+static char * s___rel_ab2e6ed5;
 static char * s___rel_36375432;
 static char * s___rel_b8ac261c;
 static char * s___rel_97f970ac;
@@ -3043,9 +3166,11 @@ static bool s_platform_gtk4___started;
 static int64_t s___effect0_key;
 static sngl_list_int s___effect0_live;
 static sngl_list_int s___effect0_desired;
-static sngl_string s___effect1_key;
-static sngl_list_string s___effect1_live;
-static sngl_list_string s___effect1_desired;
+static sngl_list_bool s___effect1_live;
+static sngl_list_bool s___effect1_desired;
+static sngl_string s___effect2_key;
+static sngl_list_string s___effect2_live;
+static sngl_list_string s___effect2_desired;
 static bool s___effects0_settling;
 static bool s___effects0_pending;
 static bool s___effects0_torn;
@@ -3131,6 +3256,12 @@ static void s_platform_gtk4__commit__inst0(sngl_string v) {
 	s___after_sngl_platform_gtk4_commit__inst0();
 }
 
+static void s___lambda0__inst0(s___lambda0_caps state) {
+	if (state.edited->value) {
+		s_platform_gtk4__commit__inst0(sngl_string_copy(gtk_editable_get_text((GtkEditable *)((void *)(state.entry)))));
+	}
+}
+
 static int64_t s_platform_gtk4___main(sngl_fn_void__void build) {
 	return s_platform_gtk4___appRun(build);
 }
@@ -3175,9 +3306,9 @@ static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height
 		return NULL;
 	}
 	GtkWidget * box = (*sngl_list_GtkWidget_p_at(s_platform_gtk4___attached, 0));
-	char * __rel6 = sngl_cstring(SNGL_STR("sngl-wraps"));
-	GtkWidget * wrapped = g_object_get_data((GObject *)(box), __rel6);
-	s_language_c__free(__rel6);
+	char * __rel9 = sngl_cstring(SNGL_STR("sngl-wraps"));
+	GtkWidget * wrapped = g_object_get_data((GObject *)(box), __rel9);
+	s_language_c__free(__rel9);
 	if (wrapped == NULL) {
 		char * __rel1 = sngl_cstring(SNGL_STR("sngl-window"));
 		bool __cond2 = (g_object_get_data((GObject *)(box), __rel1) == NULL);
@@ -3203,15 +3334,25 @@ static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height
 		return __ret5;
 	}
 	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(gtk_widget_get_parent(box))), (GType)((int64_t)gtk_widget_get_type())) != 0) {
-		return NULL;
+		char * __rel6 = sngl_cstring(SNGL_STR("sngl-window"));
+		GtkWindow * held = g_object_get_data((GObject *)(box), __rel6);
+		s_language_c__free(__rel6);
+		if (held != NULL) {
+			gtk_window_set_default_size(held, (int)(width), (int)(height));
+			gtk_window_present(held);
+		}
+		char * __rel7 = sngl_cstring(SNGL_STR("sngl-window"));
+		GtkWidget * __ret8 = g_object_get_data((GObject *)(box), __rel7);
+		s_language_c__free(__rel7);
+		return __ret8;
 	}
 	g_object_ref((gpointer)(wrapped));
 	gtk_box_remove((GtkBox *)(box), wrapped);
 	s_platform_gtk4___captureAlone(width, height, wrapped, box);
-	char * __rel7 = sngl_cstring(SNGL_STR("sngl-capture-window"));
-	GtkWidget * __ret8 = g_object_get_data((GObject *)(wrapped), __rel7);
-	s_language_c__free(__rel7);
-	return __ret8;
+	char * __rel10 = sngl_cstring(SNGL_STR("sngl-capture-window"));
+	GtkWidget * __ret11 = g_object_get_data((GObject *)(wrapped), __rel10);
+	s_language_c__free(__rel10);
+	return __ret11;
 }
 
 static void s_platform_gtk4___captureDone(GtkWidget * win) {
@@ -3426,6 +3567,14 @@ static s_platform_gtk4__Look s_platform_gtk4__boxLookOf(s_ui__Style s, int64_t o
 
 static void s_platform_gtk4__quit(void) {
 	s_platform_gtk4___appQuit();
+}
+
+static void s_platform_gtk4___rtOnLeave(GtkWidget * w, sngl_fn_void__void fn) {
+	GtkWidget * h = (GtkWidget *)(w);
+	g_object_set_data_full((GObject *)(h), s___rel_f65da042, sngl_heap_copy(&(s_platform_gtk4___LeaveState[]){s_platform_gtk4___LeaveState__keep((s_platform_gtk4___LeaveState){.run = fn})}, sizeof(s_platform_gtk4___LeaveState)), (GDestroyNotify)(void (*)(void))sngl_held_release__LeaveState);
+	GtkEventController * c = gtk_event_controller_focus_new();
+	(void)(int64_t)g_signal_connect_object((gpointer)(c), s___rel_ab2e6ed5, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___focusLeft, (gpointer)(h), (GConnectFlags)(0));
+	gtk_widget_add_controller(h, c);
 }
 
 static void s_platform_gtk4__setEntryText(GtkWidget * e, sngl_string text) {
@@ -3813,6 +3962,14 @@ static void s_platform_gtk4___appQuit(void) {
 	GApplication * app = g_application_get_default();
 	if (app != NULL) {
 		g_application_quit(app);
+	}
+}
+
+static void s_platform_gtk4___focusLeft(gpointer c, gpointer w) {
+	sngl_opt__LeaveState s = sngl_held__LeaveState(g_object_get_data((GObject *)((GtkWidget *)(w)), s___rel_f65da042));
+	if ((s).ok) {
+		sngl_fn_void__void run = (s).value.run;
+		(run).fn((run).env);
 	}
 }
 
@@ -5782,48 +5939,80 @@ static void s___effect0_teardown(void) {
 }
 
 static void s___effect1_mount(void) {
-	if (!sngl_string_eq(sngl_string_copy(gtk_editable_get_text((GtkEditable *)((void *)(s_entry)))), s___effect1_key)) {
-		s_platform_gtk4__setEntryText(s_entry, s___effect1_key);
-	}
+	s_platform_gtk4___rtOnLeave(s_entry, ((sngl_fn_void__void){s___lambda0__inst0__fn, sngl_alloc_copy(&(s___lambda0_caps__env[]){{{s___lambda0_caps__env__keep, false}, (s___lambda0_caps){.edited = s_edited__inst0, .entry = s_entry}}}, sizeof(s___lambda0_caps__env))}));
 }
 
 static void s___effect1_down(void) {
 	{
-	sngl_list_string __kept78 = sngl_list_string__keep(((sngl_list_string){0}));
-	sngl_list_string *__slot78 = &(s___effect1_desired);
-	sngl_list_string__drop(*__slot78);
+	sngl_list_bool __kept78 = sngl_list_bool__keep(((sngl_list_bool){0}));
+	sngl_list_bool *__slot78 = &(s___effect1_desired);
+	sngl_list_bool__drop(*__slot78);
 	*__slot78 = __kept78;
 }
-	sngl_list_string_push_kept(&(s___effect1_desired), sngl_string_keep(s_value__inst0->value));
+	sngl_list_bool_push_kept(&(s___effect1_desired), true);
 }
 
 static void s___effect1_up(void) {
-	for (struct { sngl_list_string l; int64_t i; } __loop79 = {s___effect1_desired, 0}; __loop79.i < __loop79.l.len; __loop79.i++) { int64_t __effect1_i = __loop79.i; sngl_string __effect1_k = __loop79.l.data[__loop79.i];
+	for (struct { sngl_list_bool l; int64_t i; } __loop79 = {s___effect1_desired, 0}; __loop79.i < __loop79.l.len; __loop79.i++) { int64_t __effect1_i = __loop79.i; bool __effect1_k = __loop79.l.data[__loop79.i];
 		if (__effect1_i >= (s___effect1_live).len) {
-			{
-	sngl_string __kept80 = sngl_string_keep(__effect1_k);
-	sngl_string *__slot80 = &(s___effect1_key);
-	sngl_drop((*__slot80).ptr);
-	*__slot80 = __kept80;
-}
 			s___effect1_mount();
 		} else {
-			if (!sngl_string_eq((*sngl_list_string_at(s___effect1_live, __effect1_i)), __effect1_k)) {
-				{
-	sngl_string __kept81 = sngl_string_keep(__effect1_k);
-	sngl_string *__slot81 = &(s___effect1_key);
-	sngl_drop((*__slot81).ptr);
-	*__slot81 = __kept81;
-}
+			if ((*sngl_list_bool_at(s___effect1_live, __effect1_i)) != __effect1_k) {
 				s___effect1_mount();
 			}
 		}
 	}
 	{
-	sngl_list_string __kept82 = sngl_list_string__keep(s___effect1_desired);
-	sngl_list_string *__slot82 = &(s___effect1_live);
-	sngl_list_string__drop(*__slot82);
-	*__slot82 = __kept82;
+	sngl_list_bool __kept80 = sngl_list_bool__keep(s___effect1_desired);
+	sngl_list_bool *__slot80 = &(s___effect1_live);
+	sngl_list_bool__drop(*__slot80);
+	*__slot80 = __kept80;
+}
+}
+
+static void s___effect2_mount(void) {
+	if (!sngl_string_eq(sngl_string_copy(gtk_editable_get_text((GtkEditable *)((void *)(s_entry)))), s___effect2_key)) {
+		s_platform_gtk4__setEntryText(s_entry, s___effect2_key);
+	}
+}
+
+static void s___effect2_down(void) {
+	{
+	sngl_list_string __kept81 = sngl_list_string__keep(((sngl_list_string){0}));
+	sngl_list_string *__slot81 = &(s___effect2_desired);
+	sngl_list_string__drop(*__slot81);
+	*__slot81 = __kept81;
+}
+	sngl_list_string_push_kept(&(s___effect2_desired), sngl_string_keep(s_value__inst0->value));
+}
+
+static void s___effect2_up(void) {
+	for (struct { sngl_list_string l; int64_t i; } __loop82 = {s___effect2_desired, 0}; __loop82.i < __loop82.l.len; __loop82.i++) { int64_t __effect2_i = __loop82.i; sngl_string __effect2_k = __loop82.l.data[__loop82.i];
+		if (__effect2_i >= (s___effect2_live).len) {
+			{
+	sngl_string __kept83 = sngl_string_keep(__effect2_k);
+	sngl_string *__slot83 = &(s___effect2_key);
+	sngl_drop((*__slot83).ptr);
+	*__slot83 = __kept83;
+}
+			s___effect2_mount();
+		} else {
+			if (!sngl_string_eq((*sngl_list_string_at(s___effect2_live, __effect2_i)), __effect2_k)) {
+				{
+	sngl_string __kept84 = sngl_string_keep(__effect2_k);
+	sngl_string *__slot84 = &(s___effect2_key);
+	sngl_drop((*__slot84).ptr);
+	*__slot84 = __kept84;
+}
+				s___effect2_mount();
+			}
+		}
+	}
+	{
+	sngl_list_string __kept85 = sngl_list_string__keep(s___effect2_desired);
+	sngl_list_string *__slot85 = &(s___effect2_live);
+	sngl_list_string__drop(*__slot85);
+	*__slot85 = __kept85;
 }
 }
 
@@ -5838,10 +6027,12 @@ static void s___effects0_settle(void) {
 			while (s___effects0_pending && (s___effects0_steps < 512)) {
 				s___effects0_pending = false;
 				s___effects0_steps = (s___effects0_steps + 1);
+				s___effect2_down();
 				s___effect1_down();
 				s___effect0_down();
 				s___effect0_up();
 				s___effect1_up();
+				s___effect2_up();
 			}
 			s___effects0_settling = false;
 			if (s___effects0_pending) {
@@ -5884,23 +6075,23 @@ static void s___after_sngl_platform_gtk4__toplevelAttach(void) {
 }
 
 static void s___snglTeardown(void) {
-	for (struct { sngl_map_string__pair__inst m; int64_t i; } __loop83 = {s___inst5_live, 0}; __loop83.i < __loop83.m.len; __loop83.i++) { sngl_string __inst5_live_dk = __loop83.m.keys[__loop83.i]; s_pair__inst * __inst5_live_dv = __loop83.m.vals[__loop83.i];
+	for (struct { sngl_map_string__pair__inst m; int64_t i; } __loop86 = {s___inst5_live, 0}; __loop86.i < __loop86.m.len; __loop86.i++) { sngl_string __inst5_live_dk = __loop86.m.keys[__loop86.i]; s_pair__inst * __inst5_live_dv = __loop86.m.vals[__loop86.i];
 		s_pair__destroy(__inst5_live_dv);
 	}
 	{
-	sngl_map_string__pair__inst __kept84 = sngl_map_string__pair__inst__keep(((sngl_map_string__pair__inst){0}));
-	sngl_map_string__pair__inst *__slot84 = &(s___inst5_live);
-	sngl_map_string__pair__inst__drop(*__slot84);
-	*__slot84 = __kept84;
+	sngl_map_string__pair__inst __kept87 = sngl_map_string__pair__inst__keep(((sngl_map_string__pair__inst){0}));
+	sngl_map_string__pair__inst *__slot87 = &(s___inst5_live);
+	sngl_map_string__pair__inst__drop(*__slot87);
+	*__slot87 = __kept87;
 }
-	for (struct { sngl_map_string__growing__inst m; int64_t i; } __loop85 = {s___inst2_live, 0}; __loop85.i < __loop85.m.len; __loop85.i++) { sngl_string __inst2_live_dk = __loop85.m.keys[__loop85.i]; s_growing__inst * __inst2_live_dv = __loop85.m.vals[__loop85.i];
+	for (struct { sngl_map_string__growing__inst m; int64_t i; } __loop88 = {s___inst2_live, 0}; __loop88.i < __loop88.m.len; __loop88.i++) { sngl_string __inst2_live_dk = __loop88.m.keys[__loop88.i]; s_growing__inst * __inst2_live_dv = __loop88.m.vals[__loop88.i];
 		s_growing__destroy(__inst2_live_dv);
 	}
 	{
-	sngl_map_string__growing__inst __kept86 = sngl_map_string__growing__inst__keep(((sngl_map_string__growing__inst){0}));
-	sngl_map_string__growing__inst *__slot86 = &(s___inst2_live);
-	sngl_map_string__growing__inst__drop(*__slot86);
-	*__slot86 = __kept86;
+	sngl_map_string__growing__inst __kept89 = sngl_map_string__growing__inst__keep(((sngl_map_string__growing__inst){0}));
+	sngl_map_string__growing__inst *__slot89 = &(s___inst2_live);
+	sngl_map_string__growing__inst__drop(*__slot89);
+	*__slot89 = __kept89;
 }
 	s___effects0_torn = true;
 	s___effect0_teardown();
@@ -5913,6 +6104,8 @@ static void s___snglTeardown(void) {
 	s_language_c__free(s___rel_fa493b89);
 	s_language_c__free(s___rel_3f0d9900);
 	s_language_c__free(s___rel_19f9bfe9);
+	s_language_c__free(s___rel_f65da042);
+	s_language_c__free(s___rel_ab2e6ed5);
 	s_language_c__free(s___rel_36375432);
 	s_language_c__free(s___rel_b8ac261c);
 	s_language_c__free(s___rel_97f970ac);
@@ -5967,23 +6160,23 @@ static void s___renderSlot1(GtkWidget * parent) {
 		s___rendering1 = true;
 		s___renderAgain1 = true;
 		{
-			sngl_catch __finally92 = {.up = sngl_catching};
-			sngl_catching = &__finally92;
-			if (setjmp(__finally92.at) == 0) {
+			sngl_catch __finally95 = {.up = sngl_catching};
+			sngl_catching = &__finally95;
+			if (setjmp(__finally95.at) == 0) {
 				while (s___renderAgain1) {
 					s___renderAgain1 = false;
 					s___anchor1 = (GtkWidget *)(s_platform_gtk4___slotAnchor((GtkWidget *)(parent), (GtkWidget *)(s___anchor1)));
 					sngl_list_GtkWidget_p __place1_prev = s___slot1;
 					int64_t __place1_i = 0;
 					{
-	sngl_list_GtkWidget_p __kept87 = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
-	sngl_list_GtkWidget_p *__slot87 = &(s___slot1);
-	sngl_list_GtkWidget_p__drop(*__slot87);
-	*__slot87 = __kept87;
+	sngl_list_GtkWidget_p __kept90 = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
+	sngl_list_GtkWidget_p *__slot90 = &(s___slot1);
+	sngl_list_GtkWidget_p__drop(*__slot90);
+	*__slot90 = __kept90;
 }
 					sngl_map_string__growing__inst __inst2_next = ((sngl_map_string__growing__inst){0});
 					sngl_map_string__int __inst2_seen = ((sngl_map_string__int){0});
-					for (struct { sngl_list___anon_id_elem_cdfd47 l; int64_t i; } __loop88 = {s___identified0(s_rows), 0}; __loop88.i < __loop88.l.len; __loop88.i++) { s___anon_id_elem_cdfd47 r = __loop88.l.data[__loop88.i];
+					for (struct { sngl_list___anon_id_elem_cdfd47 l; int64_t i; } __loop91 = {s___identified0(s_rows), 0}; __loop91.i < __loop91.l.len; __loop91.i++) { s___anon_id_elem_cdfd47 r = __loop91.l.data[__loop91.i];
 						s_growing__inst * __n11 = NULL;
 						sngl_string __key3 = r.id;
 						int64_t __key3_n = sngl_map_string__int_get(__inst2_seen, __key3, 0);
@@ -6018,30 +6211,30 @@ static void s___renderSlot1(GtkWidget * parent) {
 						}
 						sngl_list_GtkWidget_p_push_kept(&(s___slot1), __n11__el);
 					}
-					for (struct { sngl_map_string__growing__inst m; int64_t i; } __loop89 = {s___inst2_live, 0}; __loop89.i < __loop89.m.len; __loop89.i++) { sngl_string __inst2_live_k = __loop89.m.keys[__loop89.i]; s_growing__inst * __inst2_live_v = __loop89.m.vals[__loop89.i];
+					for (struct { sngl_map_string__growing__inst m; int64_t i; } __loop92 = {s___inst2_live, 0}; __loop92.i < __loop92.m.len; __loop92.i++) { sngl_string __inst2_live_k = __loop92.m.keys[__loop92.i]; s_growing__inst * __inst2_live_v = __loop92.m.vals[__loop92.i];
 						if (!(sngl_map_string__growing__inst_find(__inst2_next, __inst2_live_k) >= 0)) {
 							s_growing__destroy(__inst2_live_v);
 						}
 					}
 					{
-	sngl_map_string__growing__inst __kept90 = sngl_map_string__growing__inst__keep(__inst2_next);
-	sngl_map_string__growing__inst *__slot90 = &(s___inst2_live);
-	sngl_map_string__growing__inst__drop(*__slot90);
-	*__slot90 = __kept90;
+	sngl_map_string__growing__inst __kept93 = sngl_map_string__growing__inst__keep(__inst2_next);
+	sngl_map_string__growing__inst *__slot93 = &(s___inst2_live);
+	sngl_map_string__growing__inst__drop(*__slot93);
+	*__slot93 = __kept93;
 }
-					for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop91 = {__place1_prev, 0}; __loop91.i < __loop91.l.len; __loop91.i++) { GtkWidget * __place1_prev_e = __loop91.l.data[__loop91.i];
+					for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop94 = {__place1_prev, 0}; __loop94.i < __loop94.l.len; __loop94.i++) { GtkWidget * __place1_prev_e = __loop94.l.data[__loop94.i];
 						if (sngl_list_GtkWidget_p_index_of(s___slot1, __place1_prev_e) < 0) {
 							gtk_box_remove((GtkBox *)((void *)(parent)), (GtkWidget *)((void *)(__place1_prev_e)));
 						}
 					}
 				}
-				sngl_catching = __finally92.up;
+				sngl_catching = __finally95.up;
 				s___rendering1 = false;
 			} else {
-				__finally92.message = sngl_raised.message;
-				__finally92.kind = sngl_raised.kind;
+				__finally95.message = sngl_raised.message;
+				__finally95.kind = sngl_raised.kind;
 				s___rendering1 = false;
-				sngl_raise(__finally92.message, __finally92.kind);
+				sngl_raise(__finally95.message, __finally95.kind);
 			}
 		}
 	}
@@ -6054,19 +6247,19 @@ static void s___renderSlot2(GtkWidget * parent) {
 		s___rendering2 = true;
 		s___renderAgain2 = true;
 		{
-			sngl_catch __finally95 = {.up = sngl_catching};
-			sngl_catching = &__finally95;
-			if (setjmp(__finally95.at) == 0) {
+			sngl_catch __finally98 = {.up = sngl_catching};
+			sngl_catching = &__finally98;
+			if (setjmp(__finally98.at) == 0) {
 				while (s___renderAgain2) {
 					s___renderAgain2 = false;
 					s___anchor2 = (GtkWidget *)(s_platform_gtk4___slotAnchor((GtkWidget *)(parent), (GtkWidget *)(s___anchor2)));
 					sngl_list_GtkWidget_p __place3_prev = s___slot2;
 					int64_t __place3_i = 0;
 					{
-	sngl_list_GtkWidget_p __kept93 = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
-	sngl_list_GtkWidget_p *__slot93 = &(s___slot2);
-	sngl_list_GtkWidget_p__drop(*__slot93);
-	*__slot93 = __kept93;
+	sngl_list_GtkWidget_p __kept96 = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
+	sngl_list_GtkWidget_p *__slot96 = &(s___slot2);
+	sngl_list_GtkWidget_p__drop(*__slot96);
+	*__slot96 = __kept96;
 }
 					if (s_flip) {
 						GtkWidget * __n12 = gtk_box_new((GtkOrientation)((int)(0)), (int)(0));
@@ -6087,19 +6280,19 @@ static void s___renderSlot2(GtkWidget * parent) {
 						}
 						sngl_list_GtkWidget_p_push_kept(&(s___slot2), __n12);
 					}
-					for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop94 = {__place3_prev, 0}; __loop94.i < __loop94.l.len; __loop94.i++) { GtkWidget * __place3_prev_e = __loop94.l.data[__loop94.i];
+					for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop97 = {__place3_prev, 0}; __loop97.i < __loop97.l.len; __loop97.i++) { GtkWidget * __place3_prev_e = __loop97.l.data[__loop97.i];
 						if (sngl_list_GtkWidget_p_index_of(s___slot2, __place3_prev_e) < 0) {
 							gtk_box_remove((GtkBox *)((void *)(parent)), (GtkWidget *)((void *)(__place3_prev_e)));
 						}
 					}
 				}
-				sngl_catching = __finally95.up;
+				sngl_catching = __finally98.up;
 				s___rendering2 = false;
 			} else {
-				__finally95.message = sngl_raised.message;
-				__finally95.kind = sngl_raised.kind;
+				__finally98.message = sngl_raised.message;
+				__finally98.kind = sngl_raised.kind;
 				s___rendering2 = false;
-				sngl_raise(__finally95.message, __finally95.kind);
+				sngl_raise(__finally98.message, __finally98.kind);
 			}
 		}
 	}
@@ -6112,23 +6305,23 @@ static void s___renderSlot3(GtkWidget * parent) {
 		s___rendering3 = true;
 		s___renderAgain3 = true;
 		{
-			sngl_catch __finally101 = {.up = sngl_catching};
-			sngl_catching = &__finally101;
-			if (setjmp(__finally101.at) == 0) {
+			sngl_catch __finally104 = {.up = sngl_catching};
+			sngl_catching = &__finally104;
+			if (setjmp(__finally104.at) == 0) {
 				while (s___renderAgain3) {
 					s___renderAgain3 = false;
 					s___anchor3 = (GtkWidget *)(s_platform_gtk4___slotAnchor((GtkWidget *)(parent), (GtkWidget *)(s___anchor3)));
 					sngl_list_GtkWidget_p __place4_prev = s___slot3;
 					int64_t __place4_i = 0;
 					{
-	sngl_list_GtkWidget_p __kept96 = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
-	sngl_list_GtkWidget_p *__slot96 = &(s___slot3);
-	sngl_list_GtkWidget_p__drop(*__slot96);
-	*__slot96 = __kept96;
+	sngl_list_GtkWidget_p __kept99 = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
+	sngl_list_GtkWidget_p *__slot99 = &(s___slot3);
+	sngl_list_GtkWidget_p__drop(*__slot99);
+	*__slot99 = __kept99;
 }
 					sngl_map_string__pair__inst __inst5_next = ((sngl_map_string__pair__inst){0});
 					sngl_map_string__int __inst5_seen = ((sngl_map_string__int){0});
-					for (struct { sngl_list___anon_id_elem_cdfd47 l; int64_t i; } __loop97 = {s___identified1(s_rows), 0}; __loop97.i < __loop97.l.len; __loop97.i++) { s___anon_id_elem_cdfd47 r = __loop97.l.data[__loop97.i];
+					for (struct { sngl_list___anon_id_elem_cdfd47 l; int64_t i; } __loop100 = {s___identified1(s_rows), 0}; __loop100.i < __loop100.l.len; __loop100.i++) { s___anon_id_elem_cdfd47 r = __loop100.l.data[__loop100.i];
 						s_pair__inst * __n13 = NULL;
 						sngl_string __key6 = r.id;
 						int64_t __key6_n = sngl_map_string__int_get(__inst5_seen, __key6, 0);
@@ -6163,30 +6356,30 @@ static void s___renderSlot3(GtkWidget * parent) {
 						}
 						sngl_list_GtkWidget_p_push_kept(&(s___slot3), __n13__el);
 					}
-					for (struct { sngl_map_string__pair__inst m; int64_t i; } __loop98 = {s___inst5_live, 0}; __loop98.i < __loop98.m.len; __loop98.i++) { sngl_string __inst5_live_k = __loop98.m.keys[__loop98.i]; s_pair__inst * __inst5_live_v = __loop98.m.vals[__loop98.i];
+					for (struct { sngl_map_string__pair__inst m; int64_t i; } __loop101 = {s___inst5_live, 0}; __loop101.i < __loop101.m.len; __loop101.i++) { sngl_string __inst5_live_k = __loop101.m.keys[__loop101.i]; s_pair__inst * __inst5_live_v = __loop101.m.vals[__loop101.i];
 						if (!(sngl_map_string__pair__inst_find(__inst5_next, __inst5_live_k) >= 0)) {
 							s_pair__destroy(__inst5_live_v);
 						}
 					}
 					{
-	sngl_map_string__pair__inst __kept99 = sngl_map_string__pair__inst__keep(__inst5_next);
-	sngl_map_string__pair__inst *__slot99 = &(s___inst5_live);
-	sngl_map_string__pair__inst__drop(*__slot99);
-	*__slot99 = __kept99;
+	sngl_map_string__pair__inst __kept102 = sngl_map_string__pair__inst__keep(__inst5_next);
+	sngl_map_string__pair__inst *__slot102 = &(s___inst5_live);
+	sngl_map_string__pair__inst__drop(*__slot102);
+	*__slot102 = __kept102;
 }
-					for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop100 = {__place4_prev, 0}; __loop100.i < __loop100.l.len; __loop100.i++) { GtkWidget * __place4_prev_e = __loop100.l.data[__loop100.i];
+					for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop103 = {__place4_prev, 0}; __loop103.i < __loop103.l.len; __loop103.i++) { GtkWidget * __place4_prev_e = __loop103.l.data[__loop103.i];
 						if (sngl_list_GtkWidget_p_index_of(s___slot3, __place4_prev_e) < 0) {
 							gtk_box_remove((GtkBox *)((void *)(parent)), (GtkWidget *)((void *)(__place4_prev_e)));
 						}
 					}
 				}
-				sngl_catching = __finally101.up;
+				sngl_catching = __finally104.up;
 				s___rendering3 = false;
 			} else {
-				__finally101.message = sngl_raised.message;
-				__finally101.kind = sngl_raised.kind;
+				__finally104.message = sngl_raised.message;
+				__finally104.kind = sngl_raised.kind;
 				s___rendering3 = false;
-				sngl_raise(__finally101.message, __finally101.kind);
+				sngl_raise(__finally104.message, __finally104.kind);
 			}
 		}
 	}
@@ -6197,42 +6390,42 @@ static void s_language_c__free(char * s) {
 }
 
 static s_pair__inst * s_pair__new(bool show) {
-	s_pair__inst * __self = ((s_pair__inst *)sngl_keep_copy(&(s_pair__inst[]){(s_pair__inst){.__prop_show = show, .mounted = 0, .__effect2_live = sngl_list_bool__keep(((sngl_list_bool){0})), .__effect2_desired = sngl_list_bool__keep(((sngl_list_bool){0})), .__effects1_settling = false, .__effects1_pending = false, .__effects1_torn = false, .__effects1_steps = 0, .__slot0 = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0})), .__rendering0 = false, .__renderAgain0 = false}}, sizeof(s_pair__inst)));
+	s_pair__inst * __self = ((s_pair__inst *)sngl_keep_copy(&(s_pair__inst[]){(s_pair__inst){.__prop_show = show, .mounted = 0, .__effect3_live = sngl_list_bool__keep(((sngl_list_bool){0})), .__effect3_desired = sngl_list_bool__keep(((sngl_list_bool){0})), .__effects1_settling = false, .__effects1_pending = false, .__effects1_torn = false, .__effects1_steps = 0, .__slot0 = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0})), .__rendering0 = false, .__renderAgain0 = false}}, sizeof(s_pair__inst)));
 	__self->__root = s_platform_gtk4___rtContents();
 	s_pair__renderSlot0(__self, __self->__root);
 	s_pair__effects1_settle(__self);
 	return __self;
 }
 
-static void s_pair__effect2_mount(s_pair__inst * __self) {
+static void s_pair__effect3_mount(s_pair__inst * __self) {
 	__self->mounted += 1;
 }
 
-static void s_pair__effect2_down(s_pair__inst * __self) {
+static void s_pair__effect3_down(s_pair__inst * __self) {
 	{
-	sngl_list_bool __kept102 = sngl_list_bool__keep(((sngl_list_bool){0}));
-	sngl_list_bool *__slot102 = &(__self->__effect2_desired);
-	sngl_list_bool__drop(*__slot102);
-	*__slot102 = __kept102;
+	sngl_list_bool __kept105 = sngl_list_bool__keep(((sngl_list_bool){0}));
+	sngl_list_bool *__slot105 = &(__self->__effect3_desired);
+	sngl_list_bool__drop(*__slot105);
+	*__slot105 = __kept105;
 }
-	sngl_list_bool_push_kept(&(__self->__effect2_desired), true);
+	sngl_list_bool_push_kept(&(__self->__effect3_desired), true);
 }
 
-static void s_pair__effect2_up(s_pair__inst * __self) {
-	for (struct { sngl_list_bool l; int64_t i; } __loop103 = {__self->__effect2_desired, 0}; __loop103.i < __loop103.l.len; __loop103.i++) { int64_t __effect2_i = __loop103.i; bool __effect2_k = __loop103.l.data[__loop103.i];
-		if (__effect2_i >= (__self->__effect2_live).len) {
-			s_pair__effect2_mount(__self);
+static void s_pair__effect3_up(s_pair__inst * __self) {
+	for (struct { sngl_list_bool l; int64_t i; } __loop106 = {__self->__effect3_desired, 0}; __loop106.i < __loop106.l.len; __loop106.i++) { int64_t __effect3_i = __loop106.i; bool __effect3_k = __loop106.l.data[__loop106.i];
+		if (__effect3_i >= (__self->__effect3_live).len) {
+			s_pair__effect3_mount(__self);
 		} else {
-			if ((*sngl_list_bool_at(__self->__effect2_live, __effect2_i)) != __effect2_k) {
-				s_pair__effect2_mount(__self);
+			if ((*sngl_list_bool_at(__self->__effect3_live, __effect3_i)) != __effect3_k) {
+				s_pair__effect3_mount(__self);
 			}
 		}
 	}
 	{
-	sngl_list_bool __kept104 = sngl_list_bool__keep(__self->__effect2_desired);
-	sngl_list_bool *__slot104 = &(__self->__effect2_live);
-	sngl_list_bool__drop(*__slot104);
-	*__slot104 = __kept104;
+	sngl_list_bool __kept107 = sngl_list_bool__keep(__self->__effect3_desired);
+	sngl_list_bool *__slot107 = &(__self->__effect3_live);
+	sngl_list_bool__drop(*__slot107);
+	*__slot107 = __kept107;
 }
 }
 
@@ -6247,8 +6440,8 @@ static void s_pair__effects1_settle(s_pair__inst * __self) {
 			while (__self->__effects1_pending && (__self->__effects1_steps < 512)) {
 				__self->__effects1_pending = false;
 				__self->__effects1_steps = (__self->__effects1_steps + 1);
-				s_pair__effect2_down(__self);
-				s_pair__effect2_up(__self);
+				s_pair__effect3_down(__self);
+				s_pair__effect3_up(__self);
 			}
 			__self->__effects1_settling = false;
 			if (__self->__effects1_pending) {
@@ -6273,25 +6466,25 @@ static void s_pair__renderSlot0(s_pair__inst * __self, GtkWidget * parent) {
 		__self->__rendering0 = true;
 		__self->__renderAgain0 = true;
 		{
-			sngl_catch __finally109 = {.up = sngl_catching};
-			sngl_catching = &__finally109;
-			if (setjmp(__finally109.at) == 0) {
+			sngl_catch __finally112 = {.up = sngl_catching};
+			sngl_catching = &__finally112;
+			if (setjmp(__finally112.at) == 0) {
 				while (__self->__renderAgain0) {
 					__self->__renderAgain0 = false;
 					__self->__anchor0 = (GtkWidget *)(s_platform_gtk4___slotAnchor((GtkWidget *)(parent), (GtkWidget *)(__self->__anchor0)));
 					sngl_list_GtkWidget_p __place0_prev = __self->__slot0;
 					int64_t __place0_i = 0;
 					{
-	sngl_list_GtkWidget_p __kept105 = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
-	sngl_list_GtkWidget_p *__slot105 = &(__self->__slot0);
-	sngl_list_GtkWidget_p__drop(*__slot105);
-	*__slot105 = __kept105;
+	sngl_list_GtkWidget_p __kept108 = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
+	sngl_list_GtkWidget_p *__slot108 = &(__self->__slot0);
+	sngl_list_GtkWidget_p__drop(*__slot108);
+	*__slot108 = __kept108;
 }
 					if (__self->__prop_show) {
 						GtkWidget * __n9 = s_platform_gtk4___rtTextNew();
 						gtk_label_set_label((GtkLabel *)((GtkWidget *)(__n9)), s___rel_3e5386be);
 						s_platform_gtk4___applyLook((GtkWidget *)(__n9), (s_platform_gtk4__Look){.css = SNGL_STR(""), .width = 0.0, .height = 0.0, .grow = 0.0, .cross = 0, .textAlign = 0, .lines = 0, .wrap = 0, .hidden = false, .cursor = SNGL_STR(""), .justify = 0, .spaced = false, .spacing = 0, .grid = false, .columns = 0});
-						s_platform_gtk4___rtOnClick(__n9, ((sngl_fn_void__void){sngl_lambda106, NULL}));
+						s_platform_gtk4___rtOnClick(__n9, ((sngl_fn_void__void){sngl_lambda109, NULL}));
 						GtkWidget * __place0_i_ref0 = __self->__anchor0;
 						if (__place0_i < (__place0_prev).len) {
 							__place0_i_ref0 = (*sngl_list_GtkWidget_p_at(__place0_prev, __place0_i));
@@ -6309,7 +6502,7 @@ static void s_pair__renderSlot0(s_pair__inst * __self, GtkWidget * parent) {
 						GtkWidget * __n10 = s_platform_gtk4___rtTextNew();
 						gtk_label_set_label((GtkLabel *)((GtkWidget *)(__n10)), s___rel_6c636a84);
 						s_platform_gtk4___applyLook((GtkWidget *)(__n10), (s_platform_gtk4__Look){.css = SNGL_STR(""), .width = 0.0, .height = 0.0, .grow = 0.0, .cross = 0, .textAlign = 0, .lines = 0, .wrap = 0, .hidden = false, .cursor = SNGL_STR(""), .justify = 0, .spaced = false, .spacing = 0, .grid = false, .columns = 0});
-						s_platform_gtk4___rtOnClick(__n10, ((sngl_fn_void__void){sngl_lambda107, NULL}));
+						s_platform_gtk4___rtOnClick(__n10, ((sngl_fn_void__void){sngl_lambda110, NULL}));
 						GtkWidget * __place0_i_ref1 = __self->__anchor0;
 						if (__place0_i < (__place0_prev).len) {
 							__place0_i_ref1 = (*sngl_list_GtkWidget_p_at(__place0_prev, __place0_i));
@@ -6325,19 +6518,19 @@ static void s_pair__renderSlot0(s_pair__inst * __self, GtkWidget * parent) {
 						}
 						sngl_list_GtkWidget_p_push_kept(&(__self->__slot0), __n10);
 					}
-					for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop108 = {__place0_prev, 0}; __loop108.i < __loop108.l.len; __loop108.i++) { GtkWidget * __place0_prev_e = __loop108.l.data[__loop108.i];
+					for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop111 = {__place0_prev, 0}; __loop111.i < __loop111.l.len; __loop111.i++) { GtkWidget * __place0_prev_e = __loop111.l.data[__loop111.i];
 						if (sngl_list_GtkWidget_p_index_of(__self->__slot0, __place0_prev_e) < 0) {
 							s_platform_gtk4___boxTake((GtkWidget *)(parent), (GtkWidget *)(__place0_prev_e));
 						}
 					}
 				}
-				sngl_catching = __finally109.up;
+				sngl_catching = __finally112.up;
 				__self->__rendering0 = false;
 			} else {
-				__finally109.message = sngl_raised.message;
-				__finally109.kind = sngl_raised.kind;
+				__finally112.message = sngl_raised.message;
+				__finally112.kind = sngl_raised.kind;
 				__self->__rendering0 = false;
-				sngl_raise(__finally109.message, __finally109.kind);
+				sngl_raise(__finally112.message, __finally112.kind);
 			}
 		}
 	}
@@ -6349,14 +6542,14 @@ static void s_pair__snglTeardown(s_pair__inst * __self) {
 
 static void s_pair__destroy(s_pair__inst * __self) {
 	s_pair__snglTeardown(__self);
-	sngl_list_bool__drop(__self->__effect2_live);
-	sngl_list_bool__drop(__self->__effect2_desired);
+	sngl_list_bool__drop(__self->__effect3_live);
+	sngl_list_bool__drop(__self->__effect3_desired);
 	sngl_list_GtkWidget_p__drop(__self->__slot0);
 	sngl_drop(__self);
 }
 
 static s_growing__inst * s_growing__new(bool on) {
-	s_growing__inst * __self = ((s_growing__inst *)sngl_keep_copy(&(s_growing__inst[]){(s_growing__inst){.__prop_on = on, .mounted = 0, .__effect3_live = sngl_list_bool__keep(((sngl_list_bool){0})), .__effect3_desired = sngl_list_bool__keep(((sngl_list_bool){0})), .__effects2_settling = false, .__effects2_pending = false, .__effects2_torn = false, .__effects2_steps = 0}}, sizeof(s_growing__inst)));
+	s_growing__inst * __self = ((s_growing__inst *)sngl_keep_copy(&(s_growing__inst[]){(s_growing__inst){.__prop_on = on, .mounted = 0, .__effect4_live = sngl_list_bool__keep(((sngl_list_bool){0})), .__effect4_desired = sngl_list_bool__keep(((sngl_list_bool){0})), .__effects2_settling = false, .__effects2_pending = false, .__effects2_torn = false, .__effects2_steps = 0}}, sizeof(s_growing__inst)));
 	__self->__root = s_platform_gtk4___rtContents();
 	__self->__n0 = gtk_box_new((GtkOrientation)((int)(0)), (int)(0));
 	gtk_orientable_set_orientation((GtkOrientable *)((void *)(__self->__n0)), (GtkOrientation)((int)(1)));
@@ -6364,42 +6557,42 @@ static s_growing__inst * s_growing__new(bool on) {
 	__self->__n17 = s_platform_gtk4___rtTextNew();
 	gtk_label_set_label((GtkLabel *)((GtkWidget *)(__self->__n17)), s___rel_c5658e00);
 	s_platform_gtk4___applyLook((GtkWidget *)(__self->__n17), (s_platform_gtk4__Look){.css = SNGL_STR(""), .width = 0.0, .height = 0.0, .grow = 0.0, .cross = 0, .textAlign = 0, .lines = 0, .wrap = 0, .hidden = false, .cursor = SNGL_STR(""), .justify = 0, .spaced = false, .spacing = 0, .grid = false, .columns = 0});
-	s_platform_gtk4___rtOnClick(__self->__n17, ((sngl_fn_void__void){sngl_lambda110, NULL}));
+	s_platform_gtk4___rtOnClick(__self->__n17, ((sngl_fn_void__void){sngl_lambda113, NULL}));
 	s_growing__effects2_settle(__self);
 	s_platform_gtk4___rtBoxAppend((GtkWidget *)(__self->__root), (GtkWidget *)(__self->__n0));
 	s_platform_gtk4___rtBoxAppend((GtkWidget *)(__self->__root), (GtkWidget *)(__self->__n17));
 	return __self;
 }
 
-static void s_growing__effect3_mount(s_growing__inst * __self) {
+static void s_growing__effect4_mount(s_growing__inst * __self) {
 	__self->mounted += 1;
 }
 
-static void s_growing__effect3_down(s_growing__inst * __self) {
+static void s_growing__effect4_down(s_growing__inst * __self) {
 	{
-	sngl_list_bool __kept111 = sngl_list_bool__keep(((sngl_list_bool){0}));
-	sngl_list_bool *__slot111 = &(__self->__effect3_desired);
-	sngl_list_bool__drop(*__slot111);
-	*__slot111 = __kept111;
+	sngl_list_bool __kept114 = sngl_list_bool__keep(((sngl_list_bool){0}));
+	sngl_list_bool *__slot114 = &(__self->__effect4_desired);
+	sngl_list_bool__drop(*__slot114);
+	*__slot114 = __kept114;
 }
-	sngl_list_bool_push_kept(&(__self->__effect3_desired), true);
+	sngl_list_bool_push_kept(&(__self->__effect4_desired), true);
 }
 
-static void s_growing__effect3_up(s_growing__inst * __self) {
-	for (struct { sngl_list_bool l; int64_t i; } __loop112 = {__self->__effect3_desired, 0}; __loop112.i < __loop112.l.len; __loop112.i++) { int64_t __effect3_i = __loop112.i; bool __effect3_k = __loop112.l.data[__loop112.i];
-		if (__effect3_i >= (__self->__effect3_live).len) {
-			s_growing__effect3_mount(__self);
+static void s_growing__effect4_up(s_growing__inst * __self) {
+	for (struct { sngl_list_bool l; int64_t i; } __loop115 = {__self->__effect4_desired, 0}; __loop115.i < __loop115.l.len; __loop115.i++) { int64_t __effect4_i = __loop115.i; bool __effect4_k = __loop115.l.data[__loop115.i];
+		if (__effect4_i >= (__self->__effect4_live).len) {
+			s_growing__effect4_mount(__self);
 		} else {
-			if ((*sngl_list_bool_at(__self->__effect3_live, __effect3_i)) != __effect3_k) {
-				s_growing__effect3_mount(__self);
+			if ((*sngl_list_bool_at(__self->__effect4_live, __effect4_i)) != __effect4_k) {
+				s_growing__effect4_mount(__self);
 			}
 		}
 	}
 	{
-	sngl_list_bool __kept113 = sngl_list_bool__keep(__self->__effect3_desired);
-	sngl_list_bool *__slot113 = &(__self->__effect3_live);
-	sngl_list_bool__drop(*__slot113);
-	*__slot113 = __kept113;
+	sngl_list_bool __kept116 = sngl_list_bool__keep(__self->__effect4_desired);
+	sngl_list_bool *__slot116 = &(__self->__effect4_live);
+	sngl_list_bool__drop(*__slot116);
+	*__slot116 = __kept116;
 }
 }
 
@@ -6414,8 +6607,8 @@ static void s_growing__effects2_settle(s_growing__inst * __self) {
 			while (__self->__effects2_pending && (__self->__effects2_steps < 512)) {
 				__self->__effects2_pending = false;
 				__self->__effects2_steps = (__self->__effects2_steps + 1);
-				s_growing__effect3_down(__self);
-				s_growing__effect3_up(__self);
+				s_growing__effect4_down(__self);
+				s_growing__effect4_up(__self);
 			}
 			__self->__effects2_settling = false;
 			if (__self->__effects2_pending) {
@@ -6434,30 +6627,30 @@ static void s_growing__set_on(s_growing__inst * __self, bool __v) {
 }
 
 static void s_growing__destroy(s_growing__inst * __self) {
-	sngl_list_bool__drop(__self->__effect3_live);
-	sngl_list_bool__drop(__self->__effect3_desired);
+	sngl_list_bool__drop(__self->__effect4_live);
+	sngl_list_bool__drop(__self->__effect4_desired);
 	sngl_drop(__self);
 }
 
-static void s___lambda0(s___lambda0_caps state, bool __visible) {
+static void s___lambda1(s___lambda1_caps state, bool __visible) {
 	state.visible__inst0->value = __visible;
 	s_platform_gtk4___rtToplevelSetVisible(s_main__r0, state.visible__inst0->value);
 }
 
-static void s___lambda1(s___lambda1_caps state, GtkWidget * e) {
+static void s___lambda2(s___lambda2_caps state, GtkWidget * e) {
 	if (!sngl_string_eq(sngl_string_copy(gtk_editable_get_text((GtkEditable *)((void *)(e)))), state.value__inst0->value)) {
 		{
-	sngl_string __kept114 = sngl_string_keep(sngl_string_copy(gtk_editable_get_text((GtkEditable *)((void *)(e)))));
-	sngl_string *__slot114 = &(state.value__inst0->value);
-	sngl_drop((*__slot114).ptr);
-	*__slot114 = __kept114;
+	sngl_string __kept117 = sngl_string_keep(sngl_string_copy(gtk_editable_get_text((GtkEditable *)((void *)(e)))));
+	sngl_string *__slot117 = &(state.value__inst0->value);
+	sngl_drop((*__slot117).ptr);
+	*__slot117 = __kept117;
 }
 		state.edited__inst0->value = true;
 	}
 	s___effects0_settle();
 }
 
-static void s___lambda2(s___lambda2_caps state, GtkWidget * e) {
+static void s___lambda3(s___lambda3_caps state, GtkWidget * e) {
 	if (state.edited__inst0->value) {
 		s_platform_gtk4__commit__inst0(sngl_string_copy(gtk_editable_get_text((GtkEditable *)((void *)(e)))));
 	}
@@ -6473,6 +6666,8 @@ static void sngl_init(void) {
 	s___rel_fa493b89 = sngl_cstring(SNGL_STR("sngl-contents-kids"));
 	s___rel_3f0d9900 = sngl_cstring(SNGL_STR("sngl-back"));
 	s___rel_19f9bfe9 = sngl_cstring(SNGL_STR("sngl-menu-entry"));
+	s___rel_f65da042 = sngl_cstring(SNGL_STR("sngl-leave"));
+	s___rel_ab2e6ed5 = sngl_cstring(SNGL_STR("leave"));
 	s___rel_36375432 = sngl_cstring(SNGL_STR("changed"));
 	s___rel_b8ac261c = sngl_cstring(SNGL_STR("sngl-look"));
 	s___rel_97f970ac = sngl_cstring(SNGL_STR("sngl-grow-box"));
@@ -6525,15 +6720,17 @@ static void sngl_init(void) {
 	s_visible__inst0 = ((s___ref_bool *)sngl_counted_retain(((s___ref_bool *)sngl_counted_new(&(s___ref_bool[]){(s___ref_bool){.value = true}}, sizeof(s___ref_bool), s___ref_bool__release, s___ref_bool__rekeep, NULL))));
 	s_edited__inst0 = ((s___ref_bool *)sngl_counted_retain(((s___ref_bool *)sngl_counted_new(&(s___ref_bool[]){(s___ref_bool){.value = false}}, sizeof(s___ref_bool), s___ref_bool__release, s___ref_bool__rekeep, NULL))));
 	s_platform_gtk4___attached = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
-	s_platform_gtk4___heard = s_platform_gtk4___HeardState__keep((s_platform_gtk4___HeardState){.hearing = false, .key = SNGL_STR(""), .ctrl = false, .alt = false, .shift = false, .meta = false, .editing = false, .stopped = false, .then = ((sngl_fn_void__void){sngl_lambda115, NULL})});
+	s_platform_gtk4___heard = s_platform_gtk4___HeardState__keep((s_platform_gtk4___HeardState){.hearing = false, .key = SNGL_STR(""), .ctrl = false, .alt = false, .shift = false, .meta = false, .editing = false, .stopped = false, .then = ((sngl_fn_void__void){sngl_lambda118, NULL})});
 	s_platform_gtk4___holding = false;
 	s_platform_gtk4___started = false;
 	s___effect0_key = 0;
 	s___effect0_live = sngl_list_int__keep(((sngl_list_int){0}));
 	s___effect0_desired = sngl_list_int__keep(((sngl_list_int){0}));
-	s___effect1_key = sngl_string_keep(SNGL_STR(""));
-	s___effect1_live = sngl_list_string__keep(((sngl_list_string){0}));
-	s___effect1_desired = sngl_list_string__keep(((sngl_list_string){0}));
+	s___effect1_live = sngl_list_bool__keep(((sngl_list_bool){0}));
+	s___effect1_desired = sngl_list_bool__keep(((sngl_list_bool){0}));
+	s___effect2_key = sngl_string_keep(SNGL_STR(""));
+	s___effect2_live = sngl_list_string__keep(((sngl_list_string){0}));
+	s___effect2_desired = sngl_list_string__keep(((sngl_list_string){0}));
 	s___effects0_settling = false;
 	s___effects0_pending = false;
 	s___effects0_torn = false;
@@ -6555,7 +6752,7 @@ static void sngl_build(void) {
 	s_main__r0 = s_platform_gtk4___rtToplevelNew();
 	s_platform_gtk4___rtToplevelSetTitle(s_main__r0, SNGL_STR("t"));
 	s_platform_gtk4___rtToplevelSetVisible(s_main__r0, s_visible__inst0->value);
-	s_platform_gtk4___rtToplevelOnVisible(s_main__r0, ((sngl_fn_bool__void){s___lambda0__fn, sngl_alloc_copy(&(s___lambda0_caps__env[]){{{s___lambda0_caps__env__keep, false}, (s___lambda0_caps){.visible__inst0 = s_visible__inst0}}}, sizeof(s___lambda0_caps__env))}));
+	s_platform_gtk4___rtToplevelOnVisible(s_main__r0, ((sngl_fn_bool__void){s___lambda1__fn, sngl_alloc_copy(&(s___lambda1_caps__env[]){{{s___lambda1_caps__env__keep, false}, (s___lambda1_caps){.visible__inst0 = s_visible__inst0}}}, sizeof(s___lambda1_caps__env))}));
 	s___n14 = gtk_box_new((GtkOrientation)((int)(0)), (int)(0));
 	gtk_orientable_set_orientation((GtkOrientable *)((void *)(s___n14)), (GtkOrientation)((int)(1)));
 	s_platform_gtk4___applyLook((GtkWidget *)(s___n14), (s_platform_gtk4__Look){.css = SNGL_STR(""), .width = 0.0, .height = 0.0, .grow = 0.0, .cross = 0, .textAlign = 0, .lines = 0, .wrap = 0, .hidden = false, .cursor = SNGL_STR(""), .justify = 0, .spaced = true, .spacing = 4, .grid = false, .columns = 0});
@@ -6624,8 +6821,8 @@ static void sngl_build(void) {
 	s_entry = gtk_entry_new();
 	gtk_widget_set_can_focus((GtkWidget *)((void *)(s_entry)), (gboolean)((int)(1)));
 	s_platform_gtk4___applyLook((GtkWidget *)(s_entry), s_platform_gtk4__lookOf((s_ui__Style){.padding = ((sngl_opt_measurement){0}), .paddingTop = ((sngl_opt_measurement){0}), .paddingRight = ((sngl_opt_measurement){0}), .paddingBottom = ((sngl_opt_measurement){0}), .paddingLeft = ((sngl_opt_measurement){0}), .paddingX = ((sngl_opt_measurement){0}), .paddingY = ((sngl_opt_measurement){0}), .margin = ((sngl_opt_measurement){0}), .marginTop = ((sngl_opt_measurement){0}), .marginRight = ((sngl_opt_measurement){0}), .marginBottom = ((sngl_opt_measurement){0}), .marginLeft = ((sngl_opt_measurement){0}), .marginX = ((sngl_opt_measurement){0}), .marginY = ((sngl_opt_measurement){0}), .gap = ((sngl_opt_measurement){0}), .width = ((sngl_opt_measurement){0}), .minWidth = ((sngl_opt_measurement){0}), .height = ((sngl_opt_measurement){0}), .maxWidth = ((sngl_opt_measurement){0}), .maxHeight = ((sngl_opt_measurement){0}), .flex = ((sngl_opt_float){0}), .flexDirection = 0, .alignItems = 0, .justifyContent = 0, .position = 0, .top = ((sngl_opt_measurement){0}), .bottom = ((sngl_opt_measurement){0}), .left = ((sngl_opt_measurement){0}), .right = ((sngl_opt_measurement){0}), .zIndex = ((sngl_opt_int){0}), .color = ((sngl_opt_color){0}), .fontSize = ((sngl_opt_measurement){0}), .fontFamily = SNGL_STR(""), .fontWeight = 0, .fontStyle = 0, .textAlign = (s_flip ? 1 : 3), .maxLines = ((sngl_opt_int){0}), .whiteSpace = 0, .background = ((sngl_opt_color){0}), .borderRadius = ((sngl_opt_measurement){0}), .borderColor = ((sngl_opt_color){0}), .borderWidth = ((sngl_opt_measurement){0}), .border = SNGL_STR(""), .borderBottom = SNGL_STR(""), .borderLeft = SNGL_STR(""), .borderCollapse = SNGL_STR(""), .borderStyle = 0, .opacity = ((sngl_opt_float){0}), .cursor = SNGL_STR(""), .display = 0, .listStyleType = 0}));
-	s_platform_gtk4___rtSignalConnect(s_entry, SNGL_STR("changed"), ((sngl_fn_void__void){sngl_lambda116, NULL}));
-	s_platform_gtk4___rtSignalConnect(s_entry, SNGL_STR("activate"), ((sngl_fn_void__void){sngl_lambda117, NULL}));
+	s_platform_gtk4___rtSignalConnect(s_entry, SNGL_STR("changed"), ((sngl_fn_void__void){sngl_lambda119, NULL}));
+	s_platform_gtk4___rtSignalConnect(s_entry, SNGL_STR("activate"), ((sngl_fn_void__void){sngl_lambda120, NULL}));
 	s_platform_gtk4___rtBoxAppend((GtkWidget *)(s___n14), (GtkWidget *)(s_entry));
 	s___n27 = gtk_button_new();
 	gtk_button_set_label((GtkButton *)((void *)(s___n27)), s___rel_e57de5fc);
@@ -6755,24 +6952,24 @@ static void sngl_lambda69(void *env_) {
 	}
 }
 
-static void sngl_lambda106(void *env_) {
-}
-
-static void sngl_lambda107(void *env_) {
+static void sngl_lambda109(void *env_) {
 }
 
 static void sngl_lambda110(void *env_) {
 }
 
-static void sngl_lambda115(void *env_) {
+static void sngl_lambda113(void *env_) {
 }
 
-static void sngl_lambda116(void *env_) {
-	(((sngl_fn_GtkWidget_p__void){s___lambda1__fn, sngl_alloc_copy(&(s___lambda1_caps__env[]){{{s___lambda1_caps__env__keep, false}, (s___lambda1_caps){.value__inst0 = s_value__inst0, .edited__inst0 = s_edited__inst0}}}, sizeof(s___lambda1_caps__env))})).fn((((sngl_fn_GtkWidget_p__void){s___lambda1__fn, sngl_alloc_copy(&(s___lambda1_caps__env[]){{{s___lambda1_caps__env__keep, false}, (s___lambda1_caps){.value__inst0 = s_value__inst0, .edited__inst0 = s_edited__inst0}}}, sizeof(s___lambda1_caps__env))})).env, s_entry);
+static void sngl_lambda118(void *env_) {
 }
 
-static void sngl_lambda117(void *env_) {
-	(((sngl_fn_GtkWidget_p__void){s___lambda2__fn, sngl_alloc_copy(&(s___lambda2_caps__env[]){{{s___lambda2_caps__env__keep, false}, (s___lambda2_caps){.edited__inst0 = s_edited__inst0}}}, sizeof(s___lambda2_caps__env))})).fn((((sngl_fn_GtkWidget_p__void){s___lambda2__fn, sngl_alloc_copy(&(s___lambda2_caps__env[]){{{s___lambda2_caps__env__keep, false}, (s___lambda2_caps){.edited__inst0 = s_edited__inst0}}}, sizeof(s___lambda2_caps__env))})).env, s_entry);
+static void sngl_lambda119(void *env_) {
+	(((sngl_fn_GtkWidget_p__void){s___lambda2__fn, sngl_alloc_copy(&(s___lambda2_caps__env[]){{{s___lambda2_caps__env__keep, false}, (s___lambda2_caps){.value__inst0 = s_value__inst0, .edited__inst0 = s_edited__inst0}}}, sizeof(s___lambda2_caps__env))})).fn((((sngl_fn_GtkWidget_p__void){s___lambda2__fn, sngl_alloc_copy(&(s___lambda2_caps__env[]){{{s___lambda2_caps__env__keep, false}, (s___lambda2_caps){.value__inst0 = s_value__inst0, .edited__inst0 = s_edited__inst0}}}, sizeof(s___lambda2_caps__env))})).env, s_entry);
+}
+
+static void sngl_lambda120(void *env_) {
+	(((sngl_fn_GtkWidget_p__void){s___lambda3__fn, sngl_alloc_copy(&(s___lambda3_caps__env[]){{{s___lambda3_caps__env__keep, false}, (s___lambda3_caps){.edited__inst0 = s_edited__inst0}}}, sizeof(s___lambda3_caps__env))})).fn((((sngl_fn_GtkWidget_p__void){s___lambda3__fn, sngl_alloc_copy(&(s___lambda3_caps__env[]){{{s___lambda3_caps__env__keep, false}, (s___lambda3_caps){.edited__inst0 = s_edited__inst0}}}, sizeof(s___lambda3_caps__env))})).env, s_entry);
 }
 -- out/c/gtk4/sngl.build --
 # What this program links, which `sngl build` reads.
@@ -6862,8 +7059,8 @@ type _classMeasure__result struct {
 type Pair__inst struct {
 	__prop_show         bool
 	Mounted             int
-	__effect2_live      []bool
-	__effect2_desired   []bool
+	__effect3_live      []bool
+	__effect3_desired   []bool
 	__effects1_settling bool
 	__effects1_pending  bool
 	__effects1_torn     bool
@@ -6878,8 +7075,8 @@ type Pair__inst struct {
 type Growing__inst struct {
 	__prop_on           bool
 	Mounted             int
-	__effect3_live      []bool
-	__effect3_desired   []bool
+	__effect4_live      []bool
+	__effect4_desired   []bool
 	__effects2_settling bool
 	__effects2_pending  bool
 	__effects2_torn     bool
@@ -7058,6 +7255,10 @@ type _BackState struct {
 	Press func()
 }
 
+type _LeaveState struct {
+	Run func()
+}
+
 type _LookCssState struct {
 	Name string
 	Key  string
@@ -7117,9 +7318,11 @@ type snglState struct {
 	__effect0_key        time.Duration
 	__effect0_live       []time.Duration
 	__effect0_desired    []time.Duration
-	__effect1_key        string
-	__effect1_live       []string
-	__effect1_desired    []string
+	__effect1_live       []bool
+	__effect1_desired    []bool
+	__effect2_key        string
+	__effect2_live       []string
+	__effect2_desired    []string
 	__effects0_settling  bool
 	__effects0_pending   bool
 	__effects0_torn      bool
@@ -7276,7 +7479,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -7509,6 +7717,14 @@ func BoxLookOf(s Style, otherwise int) Look {
 
 func Quit() {
 	_appQuit()
+}
+
+func _rtOnLeave(w cgo.Widget, fn func()) {
+	h := w
+	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
+	c := cgo.GtkEventControllerFocusNew()
+	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
+	cgo.GtkWidgetAddController(h, c)
 }
 
 func SetEntryText(e cgo.Widget, text string) {
@@ -7977,6 +8193,19 @@ func _appQuit() {
 	app := cgo.GApplicationGetDefault()
 	if app != nil {
 		cgo.GApplicationQuit((*(app)))
+	}
+}
+
+func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
+	s := func(h any) *_LeaveState {
+		if v, ok := h.(_LeaveState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(w)))), "sngl-leave"))
+	if s != nil {
+		run := (*(s)).Run
+		run()
 	}
 }
 
@@ -10610,29 +10839,55 @@ func __effect0_teardown() {
 }
 
 func __effect1_mount() {
-	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(m.entry))) != m.__effect1_key {
-		SetEntryText(m.entry, m.__effect1_key)
-	}
+	_rtOnLeave(m.entry, func() {
+		if m.edited__inst0 {
+			Commit__inst0(cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(m.entry))))
+		}
+	})
 }
 
 func __effect1_down() {
-	m.__effect1_desired = []string{}
-	m.__effect1_desired = append(m.__effect1_desired, m.value__inst0)
+	m.__effect1_desired = []bool{}
+	m.__effect1_desired = append(m.__effect1_desired, true)
 }
 
 func __effect1_up() {
 	for __effect1_i, __effect1_k := range m.__effect1_desired {
 		if __effect1_i >= len(m.__effect1_live) {
-			m.__effect1_key = __effect1_k
 			__effect1_mount()
 		} else {
 			if m.__effect1_live[__effect1_i] != __effect1_k {
-				m.__effect1_key = __effect1_k
 				__effect1_mount()
 			}
 		}
 	}
 	m.__effect1_live = m.__effect1_desired
+}
+
+func __effect2_mount() {
+	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(m.entry))) != m.__effect2_key {
+		SetEntryText(m.entry, m.__effect2_key)
+	}
+}
+
+func __effect2_down() {
+	m.__effect2_desired = []string{}
+	m.__effect2_desired = append(m.__effect2_desired, m.value__inst0)
+}
+
+func __effect2_up() {
+	for __effect2_i, __effect2_k := range m.__effect2_desired {
+		if __effect2_i >= len(m.__effect2_live) {
+			m.__effect2_key = __effect2_k
+			__effect2_mount()
+		} else {
+			if m.__effect2_live[__effect2_i] != __effect2_k {
+				m.__effect2_key = __effect2_k
+				__effect2_mount()
+			}
+		}
+	}
+	m.__effect2_live = m.__effect2_desired
 }
 
 func __effects0_settle() {
@@ -10646,10 +10901,12 @@ func __effects0_settle() {
 			for m.__effects0_pending && (m.__effects0_steps < 512) {
 				m.__effects0_pending = false
 				m.__effects0_steps = (m.__effects0_steps + 1)
+				__effect2_down()
 				__effect1_down()
 				__effect0_down()
 				__effect0_up()
 				__effect1_up()
+				__effect2_up()
 			}
 			m.__effects0_settling = false
 			if m.__effects0_pending {
@@ -10937,33 +11194,33 @@ func Entry_activate_handler(e cgo.Widget) {
 }
 
 func Pair__new(show bool) *Pair__inst {
-	__self := &Pair__inst{__prop_show: show, __effect2_live: []bool{}, __effect2_desired: []bool{}, __slot0: []cgo.Widget{}}
+	__self := &Pair__inst{__prop_show: show, __effect3_live: []bool{}, __effect3_desired: []bool{}, __slot0: []cgo.Widget{}}
 	__self.__root = _rtContents()
 	Pair__renderSlot0(__self, __self.__root)
 	Pair__effects1_settle(__self)
 	return __self
 }
 
-func Pair__effect2_mount(__self *Pair__inst) {
+func Pair__effect3_mount(__self *Pair__inst) {
 	__self.Mounted += 1
 }
 
-func Pair__effect2_down(__self *Pair__inst) {
-	__self.__effect2_desired = []bool{}
-	__self.__effect2_desired = append(__self.__effect2_desired, true)
+func Pair__effect3_down(__self *Pair__inst) {
+	__self.__effect3_desired = []bool{}
+	__self.__effect3_desired = append(__self.__effect3_desired, true)
 }
 
-func Pair__effect2_up(__self *Pair__inst) {
-	for __effect2_i, __effect2_k := range __self.__effect2_desired {
-		if __effect2_i >= len(__self.__effect2_live) {
-			Pair__effect2_mount(__self)
+func Pair__effect3_up(__self *Pair__inst) {
+	for __effect3_i, __effect3_k := range __self.__effect3_desired {
+		if __effect3_i >= len(__self.__effect3_live) {
+			Pair__effect3_mount(__self)
 		} else {
-			if __self.__effect2_live[__effect2_i] != __effect2_k {
-				Pair__effect2_mount(__self)
+			if __self.__effect3_live[__effect3_i] != __effect3_k {
+				Pair__effect3_mount(__self)
 			}
 		}
 	}
-	__self.__effect2_live = __self.__effect2_desired
+	__self.__effect3_live = __self.__effect3_desired
 }
 
 func Pair__effects1_settle(__self *Pair__inst) {
@@ -10977,8 +11234,8 @@ func Pair__effects1_settle(__self *Pair__inst) {
 			for __self.__effects1_pending && (__self.__effects1_steps < 512) {
 				__self.__effects1_pending = false
 				__self.__effects1_steps = (__self.__effects1_steps + 1)
-				Pair__effect2_down(__self)
-				Pair__effect2_up(__self)
+				Pair__effect3_down(__self)
+				Pair__effect3_up(__self)
 			}
 			__self.__effects1_settling = false
 			if __self.__effects1_pending {
@@ -11072,7 +11329,7 @@ func Pair__destroy(__self *Pair__inst) {
 }
 
 func Growing__new(on bool) *Growing__inst {
-	__self := &Growing__inst{__prop_on: on, __effect3_live: []bool{}, __effect3_desired: []bool{}}
+	__self := &Growing__inst{__prop_on: on, __effect4_live: []bool{}, __effect4_desired: []bool{}}
 	__self.__root = _rtContents()
 	var __lt1 Style
 	if __self.__prop_on {
@@ -11094,26 +11351,26 @@ func Growing__new(on bool) *Growing__inst {
 	return __self
 }
 
-func Growing__effect3_mount(__self *Growing__inst) {
+func Growing__effect4_mount(__self *Growing__inst) {
 	__self.Mounted += 1
 }
 
-func Growing__effect3_down(__self *Growing__inst) {
-	__self.__effect3_desired = []bool{}
-	__self.__effect3_desired = append(__self.__effect3_desired, true)
+func Growing__effect4_down(__self *Growing__inst) {
+	__self.__effect4_desired = []bool{}
+	__self.__effect4_desired = append(__self.__effect4_desired, true)
 }
 
-func Growing__effect3_up(__self *Growing__inst) {
-	for __effect3_i, __effect3_k := range __self.__effect3_desired {
-		if __effect3_i >= len(__self.__effect3_live) {
-			Growing__effect3_mount(__self)
+func Growing__effect4_up(__self *Growing__inst) {
+	for __effect4_i, __effect4_k := range __self.__effect4_desired {
+		if __effect4_i >= len(__self.__effect4_live) {
+			Growing__effect4_mount(__self)
 		} else {
-			if __self.__effect3_live[__effect3_i] != __effect3_k {
-				Growing__effect3_mount(__self)
+			if __self.__effect4_live[__effect4_i] != __effect4_k {
+				Growing__effect4_mount(__self)
 			}
 		}
 	}
-	__self.__effect3_live = __self.__effect3_desired
+	__self.__effect4_live = __self.__effect4_desired
 }
 
 func Growing__effects2_settle(__self *Growing__inst) {
@@ -11127,8 +11384,8 @@ func Growing__effects2_settle(__self *Growing__inst) {
 			for __self.__effects2_pending && (__self.__effects2_steps < 512) {
 				__self.__effects2_pending = false
 				__self.__effects2_steps = (__self.__effects2_steps + 1)
-				Growing__effect3_down(__self)
-				Growing__effect3_up(__self)
+				Growing__effect4_down(__self)
+				Growing__effect4_up(__self)
 			}
 			__self.__effects2_settling = false
 			if __self.__effects2_pending {
@@ -11172,9 +11429,11 @@ func snglInit() {
 	m.__effect0_key = (time.Duration(0) * time.Millisecond)
 	m.__effect0_live = []time.Duration{}
 	m.__effect0_desired = []time.Duration{}
-	m.__effect1_key = ""
-	m.__effect1_live = []string{}
-	m.__effect1_desired = []string{}
+	m.__effect1_live = []bool{}
+	m.__effect1_desired = []bool{}
+	m.__effect2_key = ""
+	m.__effect2_live = []string{}
+	m.__effect2_desired = []string{}
 	m.__effects0_settling = false
 	m.__effects0_pending = false
 	m.__effects0_torn = false
@@ -11424,6 +11683,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:ae7a4d5461ac4b1d5c871a7c02757013
+pass sha256:5f55157edf9a850c07593f7120c1286a
 -- run/go/gtk4 --
-pass sha256:c5ec2cb6539b0a37558c0dd162b1b19d
+pass sha256:7f708efc8b7722fc78ba0e79024ed64c

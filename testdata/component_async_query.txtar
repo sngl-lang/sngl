@@ -386,9 +386,6 @@ window.__sngl_boot = () => {
   function __after_sngl_async_refresh__inst1() {
     __effects0_settle();
   }
-  function String(v) {
-    return "" + v;
-  }
   function _snglCodecFail(m) {
     const e = new Error(m);
     e._snglCodec = true;
@@ -622,7 +619,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:7d0ff5fdd5df40bab44b72989ffe7ac0
+pass sha256:7cf66dd72fc83e7b2c54909854d2a4c4
 -- testrun/html/none/component_async_query.sngl/dropped/1 --
 sha256:040cde71a5f84be4538bfd6d7b1fc51e
 {
@@ -634,7 +631,7 @@ sha256:040cde71a5f84be4538bfd6d7b1fc51e
   ]
 }
 -- testrun/html/none/component_async_query.sngl/latest/1 --
-sha256:273d18b1e5df3d9bcc846a4434d0bee2
+sha256:e9cf039ddebd4bec242e32dc8c58c0d9
 {
   "results": [
     {

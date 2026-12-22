@@ -155,9 +155,6 @@ body { font-family: system-ui, sans-serif; }
       redraw();
     }).observe(el);
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   function __sngl_init() {
     _snglCanvasDraw($0, 100, 100, "", _canvasDraw0);
@@ -167,4 +164,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:48450fb698eb654e52d2b5ef30683ffc
+pass sha256:592ffdf571ef21f110cb103f98aa4cc2

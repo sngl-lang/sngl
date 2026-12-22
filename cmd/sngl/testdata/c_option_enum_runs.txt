@@ -56,7 +56,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/gtk4/c/app.sngl/panel/1 --
-sha256:2e66b54cd6b317355a5ece290cbc8906
+sha256:4c0a3b7f8fefec704bc7e7a8f49585df
 {
   "results": [
     {

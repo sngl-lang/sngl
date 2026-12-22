@@ -740,9 +740,6 @@ body { font-family: system-ui, sans-serif; }
     __n1.textContent = "L " + String(state.htmlTally__inst0) + " " + String(state.runs__inst0__inst0) + " " + String(fromBase__inst0());
     __n2.textContent = "L " + String(state.htmlTally__inst0) + " " + String(state.runs__inst1__inst0) + " " + String(fromBase__inst0());
   }
-  function String(v) {
-    return "" + v;
-  }
   var $2 = document.getElementById("$2");
   var $4 = document.getElementById("$4");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
@@ -774,4 +771,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:7284806381abe2762cf1cff785aed6ed
 -- run/none/html --
-pass sha256:8885a6c811339040ffc0a750e2438202
+pass sha256:6e5f915f8eb9c23748ed2c6ced2dcd51

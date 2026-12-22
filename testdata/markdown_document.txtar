@@ -9960,9 +9960,6 @@ body { font-family: system-ui, sans-serif; }
     ;
     return __out;
   }
-  function String(v) {
-    return "" + v;
-  }
 })();
 </script>
 </body></html>
@@ -9971,4 +9968,4 @@ pass sha256:9203e2bafac779928c16dc7dd9425cdd
 -- run/go/fyne --
 pass sha256:8bafe53f2e1276daeea600f3971d04db
 -- run/none/html --
-pass sha256:975a4f8965a0c49cbd1cc9ced11c95f0
+pass sha256:c8a13024b75a9fe15d1cc19c8168363b

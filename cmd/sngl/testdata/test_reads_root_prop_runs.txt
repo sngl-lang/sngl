@@ -74,7 +74,7 @@ sha256:c2d1b318b50dc8a607b420e60287eec4
   ]
 }
 -- testrun/gtk4/go/app.sngl/counter/1 --
-sha256:b7f4c4a87c61e3b88da99ce6a9832f6c
+sha256:37e2943e0da3a58c3fbf6c28f16f8c13
 {
   "results": [
     {
@@ -84,7 +84,7 @@ sha256:b7f4c4a87c61e3b88da99ce6a9832f6c
   ]
 }
 -- testrun/html/none/app.sngl/counter/1 --
-sha256:8d11e16488b383247b6ddec5d8854f26
+sha256:706af6a49377330b6296838a2372b033
 {
   "results": [
     {

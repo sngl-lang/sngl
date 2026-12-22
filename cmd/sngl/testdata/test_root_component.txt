@@ -81,7 +81,7 @@ sha256:2b37735e720cd5b8b66cad9ef8b45525
   ]
 }
 -- testrun/html/none/counter.sngl/main/1 --
-sha256:5d583f0dcec4cab6f6e119e96f699776
+sha256:cfafdddd40ae44989a76f72a1b381c46
 {
   "results": [
     {
@@ -91,7 +91,7 @@ sha256:5d583f0dcec4cab6f6e119e96f699776
   ]
 }
 -- testrun/html/none/renamed.sngl/counter/1 --
-sha256:5d583f0dcec4cab6f6e119e96f699776
+sha256:cfafdddd40ae44989a76f72a1b381c46
 {
   "results": [
     {

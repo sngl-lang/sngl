@@ -197,8 +197,9 @@ func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 		__lt0 = []_step__record{}
 	}
 	for _, c := range slices.Concat([]_step__record{_step__record{Op: "moveTo", X: 4.0, Y: 12.0}}, func() []_step__record {
-		__out := make([]_step__record, len(m.corners__inst0))
-		for __i, __item := range m.corners__inst0 {
+		__src := m.corners__inst0
+		__out := make([]_step__record, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(c Point) _step__record { return _step__record{Op: "lineTo", X: c.X, Y: c.Y} }(__item)
 		}
 		return __out
@@ -754,8 +755,9 @@ func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 		__lt0 = []_step__record{}
 	}
 	for _, c__r1 := range slices.Concat([]_step__record{_step__record{Op: "moveTo", X: 4.0, Y: 12.0}}, func() []_step__record {
-		__out := make([]_step__record, len(m.corners__inst0))
-		for __i, __item := range m.corners__inst0 {
+		__src := m.corners__inst0
+		__out := make([]_step__record, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(c__l0 Point) _step__record { return _step__record{Op: "lineTo", X: c__l0.X, Y: c__l0.Y} }(__item)
 		}
 		return __out
@@ -1145,7 +1147,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -3960,8 +3967,9 @@ func __drawing0_paint_handler(ctx cgo.CairoContext) {
 		__lt0 = []_step__record{}
 	}
 	for _, c := range slices.Concat([]_step__record{_step__record{Op: "moveTo", X: 4.0, Y: 12.0}}, func() []_step__record {
-		__out := make([]_step__record, len(m.corners__inst0))
-		for __i, __item := range m.corners__inst0 {
+		__src := m.corners__inst0
+		__out := make([]_step__record, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(c Point) _step__record { return _step__record{Op: "lineTo", X: c.X, Y: c.Y} }(__item)
 		}
 		return __out
@@ -4688,9 +4696,6 @@ body { font-family: system-ui, sans-serif; }
       redraw();
     }).observe(el);
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   $1.addEventListener("click", function() {
@@ -4705,12 +4710,12 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:0dfcc7a56760f159b17ad6d825d882b9
+pass sha256:1be10cc89288d13af3de9f7a72ee91b6
 -- run/go/fyne --
-pass sha256:4114f0277a5859667f93cd9df8472ce5
+pass sha256:a9d003b7b7adc9231bf466afb69c1625
 -- run/go/gtk4 --
-pass sha256:cacf6f8f8a037fda5d18c581c645accb
+pass sha256:455436f623b4908f5e423dd3bd7974d4
 -- run/kotlin/android --
 pass sha256:d03f7abd9e663d04a68741b9cfbfce4c
 -- run/none/html --
-pass sha256:e7a97635a33907e91336debbd158dd39
+pass sha256:d5a10b2a733294683a8c663f59b920ce

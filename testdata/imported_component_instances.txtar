@@ -894,9 +894,6 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var state = { n__inst0: 1, n__inst1: 10, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
   var $2 = document.getElementById("$2");
   var $4 = document.getElementById("$4");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
@@ -922,4 +919,4 @@ pass sha256:8deb04492ca860f52a5a6e7efedd406d
 -- run/kotlin/android --
 pass sha256:9699d57f6893883b509dc118532ba3d7
 -- run/none/html --
-pass sha256:d6a9d5fcd71682ae7be395ce18ab318f
+pass sha256:12e94ba4b8814c0610486929162ce8b3

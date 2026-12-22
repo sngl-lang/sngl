@@ -3228,7 +3228,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -5950,8 +5955,9 @@ func __checkbox_state0__destroy(__self *__checkbox_state0__inst) {
 	if func() bool { _, __ok := m.mark__copies[__self.__prop___copy]; return __ok }() && (m.mark__copies[__self.__prop___copy] == __self.Mark) {
 		mark__copies__kept := map[string]cgo.Widget{}
 		for _, mark__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.mark__copies))
-			for __k := range m.mark__copies {
+			__m := m.mark__copies
+			__ks := make([]string, 0, len(__m))
+			for __k := range __m {
 				__ks = append(__ks, __k)
 			}
 			return __ks
@@ -6008,8 +6014,9 @@ func __child0__destroy(__self *__child0__inst) {
 	if func() bool { _, __ok := m.even__copies[fmt.Sprint(__self.__prop___p1)]; return __ok }() && (m.even__copies[fmt.Sprint(__self.__prop___p1)] == __self.Even) {
 		even__copies__kept := map[string]cgo.Widget{}
 		for _, even__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.even__copies))
-			for __k := range m.even__copies {
+			__m := m.even__copies
+			__ks := make([]string, 0, len(__m))
+			for __k := range __m {
 				__ks = append(__ks, __k)
 			}
 			return __ks
@@ -6058,8 +6065,9 @@ func __child1__destroy(__self *__child1__inst) {
 	if func() bool { _, __ok := m.dot__copies[fmt.Sprint(__self.__prop___p0)]; return __ok }() && (m.dot__copies[fmt.Sprint(__self.__prop___p0)] == __self.Dot) {
 		dot__copies__kept := map[string]cgo.Widget{}
 		for _, dot__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.dot__copies))
-			for __k := range m.dot__copies {
+			__m := m.dot__copies
+			__ks := make([]string, 0, len(__m))
+			for __k := range __m {
 				__ks = append(__ks, __k)
 			}
 			return __ks
@@ -7522,9 +7530,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $13 = document.getElementById("$13");
@@ -7586,8 +7591,8 @@ pass sha256:a7bdeb8ee3d430eb4aa3b26e2a786440
 -- run/go/fyne --
 pass sha256:5377422dc1fa781c93a8a0edcb5243cf
 -- run/go/gtk4 --
-pass sha256:472616fa3e32babc8dbd53721d1e7376
+pass sha256:0b3e8bfa5579f5ea814b1ff76e441d39
 -- run/kotlin/android --
 pass sha256:269fd7260d940511c9e470a56c87a793
 -- run/none/html --
-pass sha256:3d80fb5348b7a26a97aa2a3a83dd6b8a
+pass sha256:5565b1319b4c6c710cfd7ebab6757ea8

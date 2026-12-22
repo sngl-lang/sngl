@@ -95,9 +95,6 @@ body { font-family: system-ui, sans-serif; }
     ;
     return __out;
   }
-  function String(v) {
-    return "" + v;
-  }
 })();
 </script>
 </body></html>
@@ -167,11 +164,8 @@ body { font-family: system-ui, sans-serif; }
     ;
     return __out;
   }
-  function String(v) {
-    return "" + v;
-  }
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:38a54a249b79b525309ae30a590701fc
+pass sha256:7ae120fc3c59af66db2bda28e7c93a65

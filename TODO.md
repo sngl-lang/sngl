@@ -13,20 +13,20 @@ cannot query a database yet).
 
 Each gets a fixture that fails before the fix.
 
-- [ ] **html: `function String(v)` shadows the global `String`** (*verified*).
+- [x] **html: `function String(v)` shadows the global `String`** (*verified*).
   `codegen/platform/html/html.go:2627` emits it inside the IIFE;
   `codegen/lang/javascript/intrinsics.go:105` emits `String.fromCodePoint`, which then
   throws a TypeError. Rename the helper or drop it for a bare `String(x)`. It also captures
   the bundled i18n runtime's `String(val)`.
-- [ ] **Go: `list.map` evaluates its source twice** (*verified*).
+- [x] **Go: `list.map` evaluates its source twice** (*verified*).
   `codegen/lang/golang/intrinsics.go:207` writes `a[0]` into both `len(…)` and `range`;
   bind `__src :=` first as `list.reverse` does. Pokedex builds one options list four times
   in a setter (`__child23Instance.Set__p5`).
-- [ ] **gtk4: `ui.input` never commits on blur** (*verified*). `lib/ui/form.sngl:79`
+- [x] **gtk4: `ui.input` never commits on blur** (*verified*). `lib/ui/form.sngl:79`
   says `@change` fires on blur or Enter; the override at `lib/platform/gtk4/gtk4.sngl:4723`
   commits only in `@activate`. Add a focus-leave controller that commits when edited, as
   win32's `@leave` does.
-- [ ] **bubbletea: production input handlers call `_ = m.View()`**. `drawAfterUpdate`
+- [x] **bubbletea: production input handlers call `_ = m.View()`**. `drawAfterUpdate`
   (`codegen/platform/bubbletea/post.go:174`) is called unconditionally from
   `compiler_ir.go:1540-1905`, so each keystroke renders the view an extra time, and resets
   `__clicks` mid-Update. Decide whether a non-test build needs it; gate on tests if not.

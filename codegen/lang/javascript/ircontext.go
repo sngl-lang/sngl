@@ -1046,18 +1046,11 @@ func (jc *JsIRContext) evalConversion(n *ir.Conversion) string {
 		case ir.TypeInt, ir.TypeFloat:
 			return jsConvert(operand, n.Operand.ExprType(), n.Type)
 		case ir.TypeString:
-			// Flag the String() helper for emission, mirroring legacy
-			// translateIRConversion. The plain-call string(x) path flags it
-			// too; without this, an ir.Conversion-to-string would drop the
-			// `function String(v)` helper once emitJSFunc/exprToJS migrate.
 			if s, ok := UnitToString(jc.Ctx.Pkg, n, operand); ok {
 				return s
 			}
 			if s, _, ok := codegen.ColorStringConversion(jc.Ctx.Pkg, langJS, n, jc.EvalExpr); ok {
 				return s
-			}
-			if jc.Ctx != nil && jc.Ctx.Helpers != nil {
-				jc.Ctx.Helpers["String"] = true
 			}
 			return "String(" + operand + ")"
 		case ir.TypeBool:

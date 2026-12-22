@@ -2618,15 +2618,6 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 
 	b.WriteString("\n")
 
-	// g.ctx.Helpers is the unified map, so it also carries flags written by
-	// the JsIRContext path during emitScript.
-	// Flagged by any translated string conversion, a library function's
-	// included, and that function may be one no document calls in the end.
-	if g.ctx.Helpers["String"] {
-		openDecl(b, "String")
-		b.WriteString("function String(v) { return \"\" + v; }\n\n")
-		closeDecl(b)
-	}
 	if g.ctx.Helpers[spanColorHelper] {
 		b.WriteString(spanColorHelperJS + "\n")
 	}

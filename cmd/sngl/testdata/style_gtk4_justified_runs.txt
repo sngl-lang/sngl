@@ -65,7 +65,7 @@ ui.app {
     packed
 }
 -- testrun/gtk4/go/app.sngl/even/1 --
-sha256:4089477b624165ec2c240a10dee0484c
+sha256:1771f1fab350b5c190b0d72fee06d74e
 {
   "results": [
     {
@@ -78,7 +78,7 @@ sha256:4089477b624165ec2c240a10dee0484c
   }
 }
 -- testrun/gtk4/go/app.sngl/justified/1 --
-sha256:613463ac53d04a895024284cba0d5958
+sha256:56395211d1e304d5194b45010ecae992
 {
   "results": [
     {
@@ -91,7 +91,7 @@ sha256:613463ac53d04a895024284cba0d5958
   }
 }
 -- testrun/gtk4/go/app.sngl/packed/1 --
-sha256:b044fc82ccfc5997962f4f1fea5926f6
+sha256:ccc5c5efd4f9e4170096fdb38f5a9a97
 {
   "results": [
     {
@@ -104,7 +104,7 @@ sha256:b044fc82ccfc5997962f4f1fea5926f6
   }
 }
 -- testrun/gtk4/go/app.sngl/weighted/1 --
-sha256:0b054b6cef516b074c85628fa4c89334
+sha256:c30cde9c97aac4d6c049019520cec320
 {
   "results": [
     {

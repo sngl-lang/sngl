@@ -876,6 +876,10 @@ type _HeardState struct {
 	Then    func()
 }
 
+type _LeaveState struct {
+	Run func()
+}
+
 type _LookCssState struct {
 	Name string
 	Key  string
@@ -931,9 +935,11 @@ type snglState struct {
 	_started            bool
 	name                string
 	edited__inst0       bool
-	__effect0_key       string
-	__effect0_live      []string
-	__effect0_desired   []string
+	__effect0_live      []bool
+	__effect0_desired   []bool
+	__effect1_key       string
+	__effect1_live      []string
+	__effect1_desired   []string
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
@@ -1008,7 +1014,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -1128,6 +1139,14 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(win)))), "sngl-capture-wrapper", cgo.Pointer(wrapper))
 	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(root)), "sngl-capture-window", cgo.Pointer(win))
 	cgo.GtkWindowPresent(win)
+}
+
+func _rtOnLeave(w cgo.Widget, fn func()) {
+	h := w
+	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
+	c := cgo.GtkEventControllerFocusNew()
+	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
+	cgo.GtkWidgetAddController(h, c)
 }
 
 func SetEntryText(e cgo.Widget, text string) {
@@ -1386,6 +1405,19 @@ func _iconRefresh(box cgo.Widget) {
 	source := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
 	if source != nil {
 		_iconApply(box, (*(source)))
+	}
+}
+
+func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
+	s := func(h any) *_LeaveState {
+		if v, ok := h.(_LeaveState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(w)))), "sngl-leave"))
+	if s != nil {
+		run := (*(s)).Run
+		run()
 	}
 }
 
@@ -3576,29 +3608,55 @@ func Commit__inst0(v string) {
 }
 
 func __effect0_mount() {
-	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(m.entry))) != m.__effect0_key {
-		SetEntryText(m.entry, m.__effect0_key)
-	}
+	_rtOnLeave(m.entry, func() {
+		if m.edited__inst0 {
+			Commit__inst0(cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(m.entry))))
+		}
+	})
 }
 
 func __effect0_down() {
-	m.__effect0_desired = []string{}
-	m.__effect0_desired = append(m.__effect0_desired, m.name)
+	m.__effect0_desired = []bool{}
+	m.__effect0_desired = append(m.__effect0_desired, true)
 }
 
 func __effect0_up() {
 	for __effect0_i, __effect0_k := range m.__effect0_desired {
 		if __effect0_i >= len(m.__effect0_live) {
-			m.__effect0_key = __effect0_k
 			__effect0_mount()
 		} else {
 			if m.__effect0_live[__effect0_i] != __effect0_k {
-				m.__effect0_key = __effect0_k
 				__effect0_mount()
 			}
 		}
 	}
 	m.__effect0_live = m.__effect0_desired
+}
+
+func __effect1_mount() {
+	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(m.entry))) != m.__effect1_key {
+		SetEntryText(m.entry, m.__effect1_key)
+	}
+}
+
+func __effect1_down() {
+	m.__effect1_desired = []string{}
+	m.__effect1_desired = append(m.__effect1_desired, m.name)
+}
+
+func __effect1_up() {
+	for __effect1_i, __effect1_k := range m.__effect1_desired {
+		if __effect1_i >= len(m.__effect1_live) {
+			m.__effect1_key = __effect1_k
+			__effect1_mount()
+		} else {
+			if m.__effect1_live[__effect1_i] != __effect1_k {
+				m.__effect1_key = __effect1_k
+				__effect1_mount()
+			}
+		}
+	}
+	m.__effect1_live = m.__effect1_desired
 }
 
 func __effects0_settle() {
@@ -3612,8 +3670,10 @@ func __effects0_settle() {
 			for m.__effects0_pending && (m.__effects0_steps < 512) {
 				m.__effects0_pending = false
 				m.__effects0_steps = (m.__effects0_steps + 1)
+				__effect1_down()
 				__effect0_down()
 				__effect0_up()
+				__effect1_up()
 			}
 			m.__effects0_settling = false
 			if m.__effects0_pending {
@@ -3651,9 +3711,11 @@ func snglInit() {
 	m._started = false
 	m.name = "World"
 	m.edited__inst0 = false
-	m.__effect0_key = ""
-	m.__effect0_live = []string{}
-	m.__effect0_desired = []string{}
+	m.__effect0_live = []bool{}
+	m.__effect0_desired = []bool{}
+	m.__effect1_key = ""
+	m.__effect1_live = []string{}
+	m.__effect1_desired = []string{}
 	m.__effects0_settling = false
 	m.__effects0_pending = false
 	m.__effects0_torn = false
@@ -4250,7 +4312,7 @@ pass sha256:47c4bb1dd80fcf92d2b4743a3601fa39
 -- run/go/fyne --
 pass sha256:82515dd34321d8cfd6d420229a58cb03
 -- run/go/gtk4 --
-pass sha256:9f9db831759cfe54da33e572c16e5853
+pass sha256:c859e7c68d9afdd4780617eddf34aed4
 -- run/kotlin/android --
 pass sha256:a5cecae6ee273e4981831527205e597a
 -- run/none/html --

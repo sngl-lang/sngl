@@ -810,7 +810,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -3594,9 +3599,6 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var state = { taps__inst0: 0, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
   var $2 = document.getElementById("$2");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $2.addEventListener("click", function() {
@@ -3613,6 +3615,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:f3c8ffd4c85f54a0b9038f1374a86080
 -- run/go/gtk4 --
-pass sha256:4eef1d02b0b04fc4096e6a0d0db75cbb
+pass sha256:3c0ad2a0956e7dbb592adee196fa85e2
 -- run/none/html --
-pass sha256:fb9ced09058f325718fe74dea9408b47
+pass sha256:20b629d82892ea7047209bf08bc590f6

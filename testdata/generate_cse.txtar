@@ -908,9 +908,6 @@ body { font-family: system-ui, sans-serif; }
     state.ticks__inst0 = state.ticks__inst0 + 1;
     return state.ticks__inst0;
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
@@ -941,4 +938,4 @@ pass sha256:a46c16475e49593de82a96c026bf1ad1
 -- run/kotlin/android --
 pass sha256:5eaf1a4c02ee5902fe594744f8fef222
 -- run/none/html --
-pass sha256:bb35d65e33179dbf269d1a4164804c15
+pass sha256:923726b96a7e3f52e01623be823ce962

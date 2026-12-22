@@ -164,7 +164,7 @@ sha256:b12b5fea3afbd41b2ea68439103cd2c4
   ]
 }
 -- testrun/gtk4/go/adder.sngl/page/1 --
-sha256:42c3dbb27ba98c9ae91f3491da353e71
+sha256:ac6617bc322bfde87e46f33a3ff8bd0a
 {
   "results": [
     {
@@ -174,7 +174,7 @@ sha256:42c3dbb27ba98c9ae91f3491da353e71
   ]
 }
 -- testrun/gtk4/go/picker.sngl/page/1 --
-sha256:de243a9eef510a82fc4a717640aab406
+sha256:0b86c7be993ea346d83f0cd9721aade8
 {
   "results": [
     {
@@ -184,7 +184,7 @@ sha256:de243a9eef510a82fc4a717640aab406
   ]
 }
 -- testrun/html/none/adder.sngl/page/1 --
-sha256:d72433d27f1114eed77a46a9f4da7d99
+sha256:33af434c8d48cdeb6d4f9e776c1008cc
 {
   "results": [
     {

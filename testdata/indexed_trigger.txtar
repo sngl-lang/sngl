@@ -2481,9 +2481,11 @@ type __input_state1__inst struct {
 	__prop_change        func(string)
 	Value                string
 	Edited__inst0        bool
-	__effect0_key        string
-	__effect0_live       []string
-	__effect0_desired    []string
+	__effect0_live       []bool
+	__effect0_desired    []bool
+	__effect1_key        string
+	__effect1_live       []string
+	__effect1_desired    []string
 	__effects0_settling  bool
 	__effects0_pending   bool
 	__effects0_torn      bool
@@ -2605,6 +2607,10 @@ type _HeardState struct {
 	Editing bool
 	Stopped bool
 	Then    func()
+}
+
+type _LeaveState struct {
+	Run func()
 }
 
 type _LookCssState struct {
@@ -2764,7 +2770,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -2920,6 +2931,14 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(win)))), "sngl-capture-wrapper", cgo.Pointer(wrapper))
 	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(root)), "sngl-capture-window", cgo.Pointer(win))
 	cgo.GtkWindowPresent(win)
+}
+
+func _rtOnLeave(w cgo.Widget, fn func()) {
+	h := w
+	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
+	c := cgo.GtkEventControllerFocusNew()
+	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
+	cgo.GtkWidgetAddController(h, c)
 }
 
 func SetEntryText(e cgo.Widget, text string) {
@@ -3212,6 +3231,19 @@ func _iconRefresh(box cgo.Widget) {
 	source := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
 	if source != nil {
 		_iconApply(box, (*(source)))
+	}
+}
+
+func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
+	s := func(h any) *_LeaveState {
+		if v, ok := h.(_LeaveState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(w)))), "sngl-leave"))
+	if s != nil {
+		run := (*(s)).Run
+		run()
 	}
 }
 
@@ -5494,8 +5526,9 @@ func __checkbox_state0__destroy(__self *__checkbox_state0__inst) {
 	if func() bool { _, __ok := m.box__copies[__self.__prop___copy]; return __ok }() && (m.box__copies[__self.__prop___copy] == __self.Box) {
 		box__copies__kept := map[string]cgo.Widget{}
 		for _, box__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.box__copies))
-			for __k := range m.box__copies {
+			__m := m.box__copies
+			__ks := make([]string, 0, len(__m))
+			for __k := range __m {
 				__ks = append(__ks, __k)
 			}
 			return __ks
@@ -5510,7 +5543,7 @@ func __checkbox_state0__destroy(__self *__checkbox_state0__inst) {
 }
 
 func __input_state1__new(__start_value string, __copy string, change func(string)) *__input_state1__inst {
-	__self := &__input_state1__inst{__prop___start_value: __start_value, __prop___copy: __copy, __prop_change: change, __effect0_live: []string{}, __effect0_desired: []string{}}
+	__self := &__input_state1__inst{__prop___start_value: __start_value, __prop___copy: __copy, __prop_change: change, __effect0_live: []bool{}, __effect0_desired: []bool{}, __effect1_live: []string{}, __effect1_desired: []string{}}
 	__self.Value = __self.__prop___start_value
 	__self.Field = cgo.GtkEntryNew()
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(__self.Field)), cgo.CGboolean(1))
@@ -5548,29 +5581,55 @@ func __input_state1__change__trigger__inst0(this *__input_state1__inst, value st
 }
 
 func __input_state1__effect0_mount(__self *__input_state1__inst) {
-	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(__self.Field))) != __self.__effect0_key {
-		SetEntryText(__self.Field, __self.__effect0_key)
-	}
+	_rtOnLeave(__self.Field, func() {
+		if __self.Edited__inst0 {
+			__input_state1__commit__inst0(__self, cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(__self.Field))))
+		}
+	})
 }
 
 func __input_state1__effect0_down(__self *__input_state1__inst) {
-	__self.__effect0_desired = []string{}
-	__self.__effect0_desired = append(__self.__effect0_desired, __self.Value)
+	__self.__effect0_desired = []bool{}
+	__self.__effect0_desired = append(__self.__effect0_desired, true)
 }
 
 func __input_state1__effect0_up(__self *__input_state1__inst) {
 	for __effect0_i, __effect0_k := range __self.__effect0_desired {
 		if __effect0_i >= len(__self.__effect0_live) {
-			__self.__effect0_key = __effect0_k
 			__input_state1__effect0_mount(__self)
 		} else {
 			if __self.__effect0_live[__effect0_i] != __effect0_k {
-				__self.__effect0_key = __effect0_k
 				__input_state1__effect0_mount(__self)
 			}
 		}
 	}
 	__self.__effect0_live = __self.__effect0_desired
+}
+
+func __input_state1__effect1_mount(__self *__input_state1__inst) {
+	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(__self.Field))) != __self.__effect1_key {
+		SetEntryText(__self.Field, __self.__effect1_key)
+	}
+}
+
+func __input_state1__effect1_down(__self *__input_state1__inst) {
+	__self.__effect1_desired = []string{}
+	__self.__effect1_desired = append(__self.__effect1_desired, __self.Value)
+}
+
+func __input_state1__effect1_up(__self *__input_state1__inst) {
+	for __effect1_i, __effect1_k := range __self.__effect1_desired {
+		if __effect1_i >= len(__self.__effect1_live) {
+			__self.__effect1_key = __effect1_k
+			__input_state1__effect1_mount(__self)
+		} else {
+			if __self.__effect1_live[__effect1_i] != __effect1_k {
+				__self.__effect1_key = __effect1_k
+				__input_state1__effect1_mount(__self)
+			}
+		}
+	}
+	__self.__effect1_live = __self.__effect1_desired
 }
 
 func __input_state1__effects0_settle(__self *__input_state1__inst) {
@@ -5584,8 +5643,10 @@ func __input_state1__effects0_settle(__self *__input_state1__inst) {
 			for __self.__effects0_pending && (__self.__effects0_steps < 512) {
 				__self.__effects0_pending = false
 				__self.__effects0_steps = (__self.__effects0_steps + 1)
+				__input_state1__effect1_down(__self)
 				__input_state1__effect0_down(__self)
 				__input_state1__effect0_up(__self)
+				__input_state1__effect1_up(__self)
 			}
 			__self.__effects0_settling = false
 			if __self.__effects0_pending {
@@ -5611,6 +5672,7 @@ func __input_state1__set___copy(__self *__input_state1__inst, __v string) {
 
 func __input_state1__set_change(__self *__input_state1__inst, __v func(string)) {
 	__self.__prop_change = __v
+	__input_state1__effects0_settle(__self)
 }
 
 func __input_state1__destroy(__self *__input_state1__inst) {
@@ -5660,8 +5722,9 @@ func __child0__destroy(__self *__child0__inst) {
 	if func() bool { _, __ok := m.tap__copies[fmt.Sprint(__self.__prop___p1)]; return __ok }() && (m.tap__copies[fmt.Sprint(__self.__prop___p1)] == __self.Tap) {
 		tap__copies__kept := map[string]cgo.Widget{}
 		for _, tap__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.tap__copies))
-			for __k := range m.tap__copies {
+			__m := m.tap__copies
+			__ks := make([]string, 0, len(__m))
+			for __k := range __m {
 				__ks = append(__ks, __k)
 			}
 			return __ks
@@ -7036,9 +7099,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   function _snglMarkEdited(el) {
     el.__snglEdited = true;
   }
@@ -7072,8 +7132,8 @@ pass sha256:d9f999935e503209f5ffaef076719057
 -- run/go/fyne --
 pass sha256:66346b54f0449da9be907d6424ce1526
 -- run/go/gtk4 --
-pass sha256:2001927a4309d117f1c9a938f602c727
+pass sha256:b51a1026c8cc1b56ce97ba6209fde229
 -- run/kotlin/android --
 pass sha256:42281cc32bbd116fbc3613711cdc64dc
 -- run/none/html --
-pass sha256:079811a31c2fbbe79568738f509cf017
+pass sha256:6e67b86c426c23d9930429543c71daba

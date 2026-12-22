@@ -2285,9 +2285,9 @@ static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height
 		return NULL;
 	}
 	GtkWidget * box = (*sngl_list_GtkWidget_p_at(s_platform_gtk4___attached, 0));
-	char * __rel6 = sngl_cstring(SNGL_STR("sngl-wraps"));
-	GtkWidget * wrapped = g_object_get_data((GObject *)(box), __rel6);
-	s_language_c__free(__rel6);
+	char * __rel9 = sngl_cstring(SNGL_STR("sngl-wraps"));
+	GtkWidget * wrapped = g_object_get_data((GObject *)(box), __rel9);
+	s_language_c__free(__rel9);
 	if (wrapped == NULL) {
 		char * __rel1 = sngl_cstring(SNGL_STR("sngl-window"));
 		bool __cond2 = (g_object_get_data((GObject *)(box), __rel1) == NULL);
@@ -2313,15 +2313,25 @@ static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height
 		return __ret5;
 	}
 	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(gtk_widget_get_parent(box))), (GType)((int64_t)gtk_widget_get_type())) != 0) {
-		return NULL;
+		char * __rel6 = sngl_cstring(SNGL_STR("sngl-window"));
+		GtkWindow * held = g_object_get_data((GObject *)(box), __rel6);
+		s_language_c__free(__rel6);
+		if (held != NULL) {
+			gtk_window_set_default_size(held, (int)(width), (int)(height));
+			gtk_window_present(held);
+		}
+		char * __rel7 = sngl_cstring(SNGL_STR("sngl-window"));
+		GtkWidget * __ret8 = g_object_get_data((GObject *)(box), __rel7);
+		s_language_c__free(__rel7);
+		return __ret8;
 	}
 	g_object_ref((gpointer)(wrapped));
 	gtk_box_remove((GtkBox *)(box), wrapped);
 	s_platform_gtk4___captureAlone(width, height, wrapped, box);
-	char * __rel7 = sngl_cstring(SNGL_STR("sngl-capture-window"));
-	GtkWidget * __ret8 = g_object_get_data((GObject *)(wrapped), __rel7);
-	s_language_c__free(__rel7);
-	return __ret8;
+	char * __rel10 = sngl_cstring(SNGL_STR("sngl-capture-window"));
+	GtkWidget * __ret11 = g_object_get_data((GObject *)(wrapped), __rel10);
+	s_language_c__free(__rel10);
+	return __ret11;
 }
 
 static void s_platform_gtk4___captureDone(GtkWidget * win) {
@@ -10767,7 +10777,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -15923,7 +15938,7 @@ window.__sngl_boot = () => {
   }
   function __effect1_up() {
     for (const [__effect1_i, __effect1_k] of __effect1_desired.entries()) {
-      let __effect1_at = __effect1_liveAt.has(__effect1_paths[__effect1_i]) ? __effect1_liveAt.get(__effect1_paths[__effect1_i]) : -1;
+      let __effect1_at = ((__m, __k) => __m.has(__k) ? __m.get(__k) : -1)(__effect1_liveAt, __effect1_paths[__effect1_i]);
       if (__effect1_at < 0) {
         __effect1_key = __effect1_k;
         __effect1_mount();
@@ -15949,7 +15964,7 @@ window.__sngl_boot = () => {
     }
     for (const [__effect2_i, _] of __effect2_live.entries()) {
       let __effect2_j = __effect2_live.length - 1 - __effect2_i;
-      let __effect2_at = __effect2_pathAt.has(__effect2_livePaths[__effect2_j]) ? __effect2_pathAt.get(__effect2_livePaths[__effect2_j]) : -1;
+      let __effect2_at = ((__m, __k) => __m.has(__k) ? __m.get(__k) : -1)(__effect2_pathAt, __effect2_livePaths[__effect2_j]);
       if (__effect2_at < 0) {
         __effect2_key = __effect2_live[__effect2_j];
         __effect2_unmount();
@@ -16055,9 +16070,6 @@ window.__sngl_boot = () => {
       redraw();
     }).observe(el);
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   function __sngl_init() {
     _snglCanvasDraw($0, 200, 40, "", _canvasDraw1);
@@ -16070,7 +16082,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:87cb53c1f966c49d0cf55bb972477650
+pass sha256:555268000f6eea4c10ecaf094026dd60
 -- run/c/win32 --
 pass sha256:d06a656277db8d1bb2667a608a7320a6
 -- run/go/bubbletea --
@@ -16078,8 +16090,8 @@ pass sha256:15c88c9eb174f44fb594ff81153f6080
 -- run/go/fyne --
 pass sha256:2734dd9d2d746717b7c649b369d9eda3
 -- run/go/gtk4 --
-pass sha256:5e99a344448022b569008e86cdc39698
+pass sha256:9dd279a697166b60ec638f0ef6a43959
 -- run/go/win32 --
 pass sha256:69a206fcd29f619711ae72facbc25017
 -- run/none/html --
-pass sha256:f421c9a95ab06abbbce1bd120fb70d21
+pass sha256:e2850062a3f43887d7dfbed9e087a4cb

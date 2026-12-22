@@ -2413,7 +2413,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -5441,8 +5446,9 @@ func Tile__destroy(__self *Tile__inst) {
 	if func() bool { _, __ok := m.tap__copies[__self.__prop___copy]; return __ok }() && (m.tap__copies[__self.__prop___copy] == __self.Tap) {
 		tap__copies__kept := map[string]cgo.Widget{}
 		for _, tap__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.tap__copies))
-			for __k := range m.tap__copies {
+			__m := m.tap__copies
+			__ks := make([]string, 0, len(__m))
+			for __k := range __m {
 				__ks = append(__ks, __k)
 			}
 			return __ks
@@ -5486,8 +5492,9 @@ func __child0__destroy(__self *__child0__inst) {
 	if func() bool { _, __ok := m.fin__copies[__self.__prop___p0]; return __ok }() && (m.fin__copies[__self.__prop___p0] == __self.Fin) {
 		fin__copies__kept := map[string]cgo.Widget{}
 		for _, fin__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.fin__copies))
-			for __k := range m.fin__copies {
+			__m := m.fin__copies
+			__ks := make([]string, 0, len(__m))
+			for __k := range __m {
 				__ks = append(__ks, __k)
 			}
 			return __ks
@@ -6693,9 +6700,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __slotAnchor_2 = document.querySelector('[data-sngl-slot="2"]');
   __renderSlot2(__slotAnchor_2);
@@ -6715,8 +6719,8 @@ pass sha256:a141d77252e6e9edd31d2d99103cb31c
 -- run/go/fyne --
 pass sha256:8cc1e52fad46a0645f60fc495c4d512c
 -- run/go/gtk4 --
-pass sha256:3ed2ec5182e8c1b960d858909f1c1cc2
+pass sha256:ae54740d82b7f64c56ba4cae53ae6583
 -- run/kotlin/android --
 pass sha256:19db1341149fd62d2da338981c19bcef
 -- run/none/html --
-pass sha256:9824df55ff1d1cbe1fb32bb68007ac8c
+pass sha256:10e1d34467bf4cb9e1bebc30f10b1e0b

@@ -3139,7 +3139,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -7043,7 +7048,7 @@ window.__sngl_boot = () => {
     }
     for (const [__effect1_i, _] of __effect1_live.entries()) {
       let __effect1_j = __effect1_live.length - 1 - __effect1_i;
-      let __effect1_at = __effect1_pathAt.has(__effect1_livePaths[__effect1_j]) ? __effect1_pathAt.get(__effect1_livePaths[__effect1_j]) : -1;
+      let __effect1_at = ((__m, __k) => __m.has(__k) ? __m.get(__k) : -1)(__effect1_pathAt, __effect1_livePaths[__effect1_j]);
       if (__effect1_at < 0) {
         __effect1_key = __effect1_live[__effect1_j];
         __effect1_unmount();
@@ -7057,7 +7062,7 @@ window.__sngl_boot = () => {
   }
   function __effect1_up() {
     for (const [__effect1_i, __effect1_k] of __effect1_desired.entries()) {
-      let __effect1_at = __effect1_liveAt.has(__effect1_paths[__effect1_i]) ? __effect1_liveAt.get(__effect1_paths[__effect1_i]) : -1;
+      let __effect1_at = ((__m, __k) => __m.has(__k) ? __m.get(__k) : -1)(__effect1_liveAt, __effect1_paths[__effect1_i]);
       if (__effect1_at < 0) {
         __effect1_key = __effect1_k;
         __effect1_mount();
@@ -7299,9 +7304,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
@@ -7366,11 +7368,11 @@ pass sha256:fa5b0a6b3c4466d7e7825e156d323803
 -- run/go/fyne --
 pass sha256:5a3c915ece72dfb2fb15ac0f8a39a4f7
 -- run/go/gtk4 --
-pass sha256:dba02ed87fb5b09c395aafc407cb2526
+pass sha256:3f013cad102452b746082a65e18ded3f
 -- run/kotlin/android --
 pass sha256:cdc49a5683d190b347e3aacb74012cbf
 -- run/none/html --
-pass sha256:e09ec06079f8e6866b988692dca53a1e
+pass sha256:bf51f142515e1fd976e0a7809adfeb15
 -- testrun/html/none/component_effect_lifetimes.sngl/branch/1 --
 sha256:0533c3b1c4213fac875b26910acc67d4
 {
@@ -7396,7 +7398,7 @@ sha256:e603ddf762c598fb887bb751f6b1ba35
   ]
 }
 -- testrun/html/none/component_effect_lifetimes.sngl/perElement/1 --
-sha256:629a5e33aba0d58cfb6adb1a08711b6b
+sha256:55615ecafe9e5d94777d605279d08bc1
 {
   "results": [
     {

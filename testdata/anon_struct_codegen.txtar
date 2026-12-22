@@ -946,9 +946,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   var __n2 = document.querySelector('[data-sngl-id="__n2"]');
   var __n3 = document.querySelector('[data-sngl-id="__n3"]');
@@ -969,4 +966,4 @@ pass sha256:78c88ffaf412e3046a4dfc8ef96c678c
 -- run/kotlin/android --
 pass sha256:8cc938c0b8bea32efa891dbd3145e3c0
 -- run/none/html --
-pass sha256:f7269f1f216c08fb3ba707ae1e711d47
+pass sha256:0b8f2111e7e4a05b18b902a4386a4935

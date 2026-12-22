@@ -1488,9 +1488,6 @@ body { font-family: system-ui, sans-serif; }
     state.out__inst0 = String(state.p__inst0.n) + " " + String(state.p__inst0.items.length) + " " + String(bv) + " " + String(sv) + " " + String(rv) + " " + String(lv) + " " + String(state.a__inst0.length);
     $0.textContent = state.out__inst0;
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
@@ -1536,4 +1533,4 @@ pass sha256:7732673ef1f635ac033ecaed27113b77
 -- run/kotlin/android --
 pass sha256:07c579a622212715a3fe3f26b5a9fe55
 -- run/none/html --
-pass sha256:df8593510c89f171ce19989d5887393b
+pass sha256:a9bfeb2da539b6550506b89e856c3d13

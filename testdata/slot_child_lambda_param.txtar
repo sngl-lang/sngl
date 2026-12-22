@@ -252,8 +252,9 @@ func new__child0Instance(__model *Model, __a___p0 string, __a___on0 func(string)
 	__n3 := fynelayout.NewVBox()
 	c.__n0 = fynelayout.NewSelect(nil, nil)
 	c.__n0.SetOptions(func() []string {
-		__out := make([]string, len([]Choice__record__string{Choice__record__string{Label: "a", Value: "a"}}))
-		for __i, __item := range []Choice__record__string{Choice__record__string{Label: "a", Value: "a"}} {
+		__src := []Choice__record__string{Choice__record__string{Label: "a", Value: "a"}}
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(o Choice__record__string) string { return o.Label }(__item)
 		}
 		return __out
@@ -267,8 +268,9 @@ func new__child0Instance(__model *Model, __a___p0 string, __a___on0 func(string)
 	__n3.Add(c.__n0)
 	__n4 := widget.NewLabel("")
 	__n4.SetText(fmt.Sprint(len(func() []int {
-		__out := make([]int, len([]int{1, 2}))
-		for __i, __item := range []int{1, 2} {
+		__src := []int{1, 2}
+		__out := make([]int, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(n int) int { return (n * 2) }(__item)
 		}
 		return __out
@@ -303,4 +305,4 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:942ec45e82f05b26223b69483f636fed
+pass sha256:ddb8fface700d035a15ea9387263889c

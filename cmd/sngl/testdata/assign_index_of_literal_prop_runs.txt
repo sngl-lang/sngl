@@ -80,7 +80,7 @@ sha256:ce9916b566352273af210addfb7777f0
   ]
 }
 -- testrun/gtk4/go/app.sngl/holder/1 --
-sha256:a3b95a35fb9f68b8895abf280efc2a2d
+sha256:532b5589931e4e6b624223be9c6e2ca8
 {
   "results": [
     {

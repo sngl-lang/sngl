@@ -2294,7 +2294,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -7451,9 +7456,6 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     Object.assign(window, { __wrote_idx });
   }
-  function String(v) {
-    return "" + v;
-  }
   if (!customElements.get("sngl-reach-end")) customElements.define("sngl-reach-end", class extends HTMLElement {
     connectedCallback() {
       const box = this.parentElement;
@@ -7514,13 +7516,13 @@ pass sha256:de6f68dc487dcbef9a3a18edd8d0f771
 -- run/go/fyne --
 pass sha256:12a561d99d41bdcb39b5eedf999ab385
 -- run/go/gtk4 --
-pass sha256:39b968b83af3aaf62579a74004cf1347
+pass sha256:2b2f9ceea55e660f534208f505847f8d
 -- run/kotlin/android --
 pass sha256:dfa26a0e461f2de06c8566fb2bc824e1
 -- run/none/html --
-pass sha256:91fb99b614340df75546215324909dbe
+pass sha256:c313661bc7adb594cd8b43b502678477
 -- testrun/html/none/component_table.sngl/main/1 --
-sha256:534e42204a3f9fcca1efaf50aab86c81
+sha256:0fb43aaaada4240bd31190bb73bf2da6
 {
   "results": [
     {

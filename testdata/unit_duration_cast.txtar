@@ -740,9 +740,6 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var state = { d__inst0: 500, one__inst0: 1, n__inst0: 3, half__inst0: 0.5, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   var __n2 = document.querySelector('[data-sngl-id="__n2"]');
   var __n3 = document.querySelector('[data-sngl-id="__n3"]');
@@ -768,4 +765,4 @@ pass sha256:233b986c386b2048844db9584e437b30
 -- run/kotlin/android --
 pass sha256:eb585f4dc1099f2c2b4702743cb27846
 -- run/none/html --
-pass sha256:c0172f14de6b2a71b3dd8035c7bd9b05
+pass sha256:430ed3f4d1418f5da7d9d031913c14b5

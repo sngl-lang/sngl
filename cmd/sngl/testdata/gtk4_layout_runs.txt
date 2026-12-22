@@ -140,7 +140,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/gtk4/c/flex.sngl/main/1 --
-sha256:4ff76ebe57da9c72180d55aca4ef2d8e
+sha256:afbb7a914423e27c67fff751a9ca59cc
 {
   "results": [
     {
@@ -153,7 +153,7 @@ sha256:4ff76ebe57da9c72180d55aca4ef2d8e
   }
 }
 -- testrun/gtk4/c/pictures.sngl/pictures/1 --
-sha256:d2ee53b6df39a0abc263d01ab7313499
+sha256:0197cd1f4e63c421d481666070a39f7e
 {
   "results": [
     {
@@ -166,7 +166,7 @@ sha256:d2ee53b6df39a0abc263d01ab7313499
   }
 }
 -- testrun/gtk4/go/flex.sngl/main/1 --
-sha256:a5879b7fb36467cb936ea9803a6dc518
+sha256:41aa41e3d320b5b9f8e636c21de4d913
 {
   "results": [
     {
@@ -176,7 +176,7 @@ sha256:a5879b7fb36467cb936ea9803a6dc518
   ]
 }
 -- testrun/gtk4/go/pictures.sngl/pictures/1 --
-sha256:dfd30ce67d7e12ffbe2228627b7bae2f
+sha256:9ae6371df77149f7c3d58842d011f75b
 {
   "results": [
     {

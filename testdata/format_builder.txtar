@@ -427,9 +427,6 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     Object.assign(window, { Tag_appendFormat, __fmt0, _fill });
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   $1.addEventListener("click", function() {
@@ -449,4 +446,4 @@ pass sha256:59519b16a909c05bb3947066cf20b9de
 -- run/kotlin/android --
 pass sha256:3d2da1be050ffe98d960103c5a294fc4
 -- run/none/html --
-pass sha256:08833b04b1fe3711a8359eb264630a19
+pass sha256:988fcdfdef096a93a7502a570db5377e

@@ -3737,9 +3737,9 @@ static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height
 		return NULL;
 	}
 	GtkWidget * box = (*sngl_list_GtkWidget_p_at(s_platform_gtk4___attached, 0));
-	char * __rel6 = sngl_cstring(SNGL_STR("sngl-wraps"));
-	GtkWidget * wrapped = g_object_get_data((GObject *)(box), __rel6);
-	s_language_c__free(__rel6);
+	char * __rel9 = sngl_cstring(SNGL_STR("sngl-wraps"));
+	GtkWidget * wrapped = g_object_get_data((GObject *)(box), __rel9);
+	s_language_c__free(__rel9);
 	if (wrapped == NULL) {
 		char * __rel1 = sngl_cstring(SNGL_STR("sngl-window"));
 		bool __cond2 = (g_object_get_data((GObject *)(box), __rel1) == NULL);
@@ -3765,15 +3765,25 @@ static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height
 		return __ret5;
 	}
 	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(gtk_widget_get_parent(box))), (GType)((int64_t)gtk_widget_get_type())) != 0) {
-		return NULL;
+		char * __rel6 = sngl_cstring(SNGL_STR("sngl-window"));
+		GtkWindow * held = g_object_get_data((GObject *)(box), __rel6);
+		s_language_c__free(__rel6);
+		if (held != NULL) {
+			gtk_window_set_default_size(held, (int)(width), (int)(height));
+			gtk_window_present(held);
+		}
+		char * __rel7 = sngl_cstring(SNGL_STR("sngl-window"));
+		GtkWidget * __ret8 = g_object_get_data((GObject *)(box), __rel7);
+		s_language_c__free(__rel7);
+		return __ret8;
 	}
 	g_object_ref((gpointer)(wrapped));
 	gtk_box_remove((GtkBox *)(box), wrapped);
 	s_platform_gtk4___captureAlone(width, height, wrapped, box);
-	char * __rel7 = sngl_cstring(SNGL_STR("sngl-capture-window"));
-	GtkWidget * __ret8 = g_object_get_data((GObject *)(wrapped), __rel7);
-	s_language_c__free(__rel7);
-	return __ret8;
+	char * __rel10 = sngl_cstring(SNGL_STR("sngl-capture-window"));
+	GtkWidget * __ret11 = g_object_get_data((GObject *)(wrapped), __rel10);
+	s_language_c__free(__rel10);
+	return __ret11;
 }
 
 static void s_platform_gtk4___captureDone(GtkWidget * win) {
@@ -13816,7 +13826,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -16846,8 +16861,9 @@ func __effect0_down() {
 	for _, t := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Top", __id: 2}}} {
 		if t.Elem.__id == 2 {
 			m.__effect0_desired = append(m.__effect0_desired, __anon_drop_labels_0c7afa{Drop: m.topPick, Labels: strings.Join(func() []string {
-				__out := make([]string, len([]Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}}))
-				for __i, __item := range []Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}} {
+				__src := []Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}}
+				__out := make([]string, len(__src))
+				for __i, __item := range __src {
 					__out[__i] = func(o Choice__record__string) string { return o.Label }(__item)
 				}
 				return __out
@@ -16883,8 +16899,9 @@ func __effect0_up() {
 
 func __effect1_mount() {
 	OfferChoices(m.topPick, strings.Join(func() []string {
-		__out := make([]string, len([]Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}}))
-		for __i, __item := range []Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}} {
+		__src := []Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}}
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(o Choice__record__string) string { return o.Label }(__item)
 		}
 		return __out
@@ -17242,8 +17259,9 @@ func __select_state0__effect2_mount(__self *__select_state0__inst) {
 func __select_state0__effect2_down(__self *__select_state0__inst) {
 	__self.__effect2_desired = []__anon_drop_labels_0c7afa{}
 	__self.__effect2_desired = append(__self.__effect2_desired, __anon_drop_labels_0c7afa{Drop: __self.MethodPick, Labels: strings.Join(func() []string {
-		__out := make([]string, len(__self.__prop_options))
-		for __i, __item := range __self.__prop_options {
+		__src := __self.__prop_options
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(o Choice__record__string) string { return o.Label }(__item)
 		}
 		return __out
@@ -17267,8 +17285,9 @@ func __select_state0__effect2_up(__self *__select_state0__inst) {
 
 func __select_state0__effect3_mount(__self *__select_state0__inst) {
 	OfferChoices(__self.MethodPick, strings.Join(func() []string {
-		__out := make([]string, len(__self.__prop_options))
-		for __i, __item := range __self.__prop_options {
+		__src := __self.__prop_options
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(o Choice__record__string) string { return o.Label }(__item)
 		}
 		return __out
@@ -20877,8 +20896,9 @@ func __effect0_down() {
 	for _, t := range []__anon_id_elem_d6a140{__anon_id_elem_d6a140{Id: "2", Elem: Tab__record{Label: "Top", __id: 2}}} {
 		if t.Elem.__id == 2 {
 			m.__effect0_desired = append(m.__effect0_desired, __anon_drop_labels_87008d{Drop: m.topPick, Labels: strings.Join(func() []string {
-				__out := make([]string, len([]Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}}))
-				for __i, __item := range []Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}} {
+				__src := []Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}}
+				__out := make([]string, len(__src))
+				for __i, __item := range __src {
 					__out[__i] = func(o Choice__record__string) string { return o.Label }(__item)
 				}
 				return __out
@@ -20914,8 +20934,9 @@ func __effect0_up() {
 
 func __effect1_mount() {
 	OfferChoices(m.topPick, strings.Join(func() []string {
-		__out := make([]string, len([]Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}}))
-		for __i, __item := range []Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}} {
+		__src := []Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}}
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(o Choice__record__string) string { return o.Label }(__item)
 		}
 		return __out
@@ -21282,8 +21303,9 @@ func Moves__effect2_down(__self *Moves__inst) {
 		if !(t.Elem.__id == 0) {
 			if t.Elem.__id == 1 {
 				__self.__effect2_desired = append(__self.__effect2_desired, __anon_drop_labels_87008d{Drop: __self.MethodPick, Labels: strings.Join(func() []string {
-					__out := make([]string, len([]Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}}))
-					for __i, __item := range []Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}} {
+					__src := []Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}}
+					__out := make([]string, len(__src))
+					for __i, __item := range __src {
 						__out[__i] = func(o Choice__record__string) string { return o.Label }(__item)
 					}
 					return __out
@@ -21320,8 +21342,9 @@ func Moves__effect2_up(__self *Moves__inst) {
 
 func Moves__effect3_mount(__self *Moves__inst) {
 	OfferChoices(__self.MethodPick, strings.Join(func() []string {
-		__out := make([]string, len([]Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}}))
-		for __i, __item := range []Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}} {
+		__src := []Choice__record__string{Choice__record__string{Label: "A", Value: "a"}, Choice__record__string{Label: "B", Value: "b"}}
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(o Choice__record__string) string { return o.Label }(__item)
 		}
 		return __out
@@ -21506,10 +21529,10 @@ func snglWin32Snapshot(path string, w, h int) int    { return cgo.SnglWin32Snaps
 func snglWin32CarryFile(name, data string, n int)    { cgo.SnglWin32CarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:185c15fcc2ecdcf8e0d77b55b269e185
+pass sha256:b5912b0ed8520e0740d460a38163edc0
 -- run/c/win32 --
 pass sha256:c27c696fe14ac65a789c34b962e5ef63
 -- run/go/gtk4 --
-pass sha256:e0a658e7d3cb90ce277a43cb0016f22e
+pass sha256:95f21f81889fec8f1c02c9ce91bcbe4d
 -- run/go/win32 --
-pass sha256:3d93924412b4328fddf07775cd992b2b
+pass sha256:8e84f60da89138521549d60d129c1820

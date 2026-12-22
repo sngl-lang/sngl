@@ -358,8 +358,9 @@ func (m Model) __mount(preset map[string]bool) Model {
 	}
 	if !preset["flips__inst0"] {
 		m.flips__inst0 = func() []string {
-			__out := make([]string, len([]string{"up", "left"}))
-			for __i, __item := range []string{"up", "left"} {
+			__src := []string{"up", "left"}
+			__out := make([]string, len(__src))
+			for __i, __item := range __src {
 				__out[__i] = func(x string) string {
 					var __lt0 string
 					switch x {
@@ -1604,8 +1605,9 @@ func (m *Model) __init(preset map[string]bool) {
 	}
 	if !preset["flips__inst0"] {
 		m.flips__inst0 = func() []string {
-			__out := make([]string, len([]string{"up", "left"}))
-			for __i, __item := range []string{"up", "left"} {
+			__src := []string{"up", "left"}
+			__out := make([]string, len(__src))
+			for __i, __item := range __src {
 				__out[__i] = func(x string) string {
 					var __lt0 string
 					switch x {
@@ -2505,7 +2507,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -5583,8 +5590,9 @@ func snglInit() {
 		}
 	}()
 	m.flips__inst0 = func() []string {
-		__out := make([]string, len([]string{"up", "left"}))
-		for __i, __item := range []string{"up", "left"} {
+		__src := []string{"up", "left"}
+		__out := make([]string, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(x string) string {
 				var __lt0 string
 				switch x {
@@ -6409,9 +6417,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
@@ -6444,12 +6449,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:9b15c41e8cd2d8112c6842006ee19b2b
+pass sha256:8bd0d6195615a98cbd3bbb9a03337790
 -- run/go/fyne --
-pass sha256:7888f84e305a4b2277a4dab9b1dae1ac
+pass sha256:2ab8b8ed9af94e04c7118e1024e16807
 -- run/go/gtk4 --
-pass sha256:52805c2a9e9a788299158d5b04eca582
+pass sha256:d37d1c0d4b98f574bee9f4e7d680550d
 -- run/kotlin/android --
 pass sha256:96725588f79b36db93ed8b9938e68974
 -- run/none/html --
-pass sha256:a3db614392569d656c16e391061950e0
+pass sha256:81c9f7993e462d625d2d0f2eb5d7151c

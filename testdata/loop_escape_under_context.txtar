@@ -625,9 +625,6 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var state = { xs__inst0: [], total__inst0: 0, seen__inst0: 0, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", function() {
@@ -659,4 +656,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:1e4731dcaf14d664198377cb2dfa2254
 -- run/none/html --
-pass sha256:68d52a60d1595dcace41aca29ac74bd3
+pass sha256:dc20f9a96b2322b7b5af961c4197e06a

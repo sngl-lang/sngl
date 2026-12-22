@@ -212,9 +212,6 @@ body { font-family: system-ui, sans-serif; }
     ;
     return Math.trunc(10 / n);
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", function() {
@@ -241,4 +238,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/kotlin/android --
 pass sha256:1473ddb39e9d30736f599ab78148060a
 -- run/none/html --
-pass sha256:9031796f708ce39e87f44039515ea5c7
+pass sha256:6f75699f77b894fdeb33f9ca01053908

@@ -926,9 +926,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   function _snglMarkEdited(el) {
     el.__snglEdited = true;
   }
@@ -1110,9 +1107,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:747d771539437d4f9a648ac36089d51d
+pass sha256:183610745cac2eebfac6716800b847f8
 -- testrun/html/none/component_browser_markup.sngl/widgets/1 --
-sha256:fe00d701ade5033a19f271df20c32d92
+sha256:091f4da8411d8f781325f0bb8c487d16
 {
   "results": [
     {

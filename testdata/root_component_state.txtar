@@ -834,9 +834,6 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var state = { hits__inst0: 0, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __n0 = document.querySelector('[data-sngl-id="__n0"]');
   $0.addEventListener("click", function() {
@@ -857,4 +854,4 @@ pass sha256:240bb692d0d5a40c0321f8f2861e50dd
 -- run/kotlin/android --
 pass sha256:98f1e4c8715e737dfaf8f9c6bcf30e6b
 -- run/none/html --
-pass sha256:93133d33eb9e4ca345e2a1946f568f46
+pass sha256:15a1ad4f12c991444d1a31df589aef93

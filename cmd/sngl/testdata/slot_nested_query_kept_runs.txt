@@ -93,7 +93,7 @@ sha256:ca6d68035f66c17386c0fc6985d44d55
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:b43879f047110d3128375b8184ecb2e4
+sha256:3d0d7d60e083242a01dc878129cd2089
 {
   "results": [
     {
@@ -103,7 +103,7 @@ sha256:b43879f047110d3128375b8184ecb2e4
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:1b41763aa3652dd3f43b68ab54714d18
+sha256:36b3dd7ca9441a46f52faa2a6a28e788
 {
   "results": [
     {
@@ -113,7 +113,7 @@ sha256:1b41763aa3652dd3f43b68ab54714d18
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:08053c13958a4eb01c1fe91e69879ce0
+sha256:ac52896d1e0bbf82bca80d8c7b59dd3d
 {
   "results": [
     {
@@ -123,7 +123,7 @@ sha256:08053c13958a4eb01c1fe91e69879ce0
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:c1f1a019125a1570e6df60c57179e8c7
+sha256:c00e60ed73466d0e2bf8bc370ed4ce9f
 {
   "results": [
     {

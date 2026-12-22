@@ -914,7 +914,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -3850,9 +3855,6 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
@@ -3871,13 +3873,13 @@ pass sha256:769d622f19862fbbe767ab1ca5554c29
 -- run/go/fyne --
 pass sha256:c356e21e9e95d315eb726169541728ae
 -- run/go/gtk4 --
-pass sha256:cb040d2b8cbf5c336c459c3944d1c924
+pass sha256:87d1a38914114adaae730a6dff95350e
 -- run/kotlin/android --
 pass sha256:48bc81e70db88f6eadf34d7ba58611fd
 -- run/none/html --
-pass sha256:7ef442777200e3ce6ea4a42b07b0584e
+pass sha256:c67b8aaf5f6598e5921528c2926339f0
 -- testrun/html/none/component_duration_display.sngl/main/1 --
-sha256:1dfaf3d395f79f8e690f162e177f41e6
+sha256:0c7faa7683949611631977d0ad92363d
 {
   "results": [
     {

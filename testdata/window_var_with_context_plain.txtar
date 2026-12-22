@@ -818,7 +818,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -3810,6 +3815,6 @@ pass sha256:21e6a7db179d8e1d580f696aec59d5fe
 -- run/go/fyne --
 pass sha256:5b838186056f1c5cd924cab34508fe08
 -- run/go/gtk4 --
-pass sha256:1a23414fd89506bad5574c6087193482
+pass sha256:6ffbbc119f94bc89be102e87c7cf2bac
 -- run/kotlin/android --
 pass sha256:9be892898b5d0712c0edd1d79c8a0d37

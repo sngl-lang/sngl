@@ -2110,9 +2110,9 @@ static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height
 		return NULL;
 	}
 	GtkWidget * box = (*sngl_list_GtkWidget_p_at(s_platform_gtk4___attached, 0));
-	char * __rel6 = sngl_cstring(SNGL_STR("sngl-wraps"));
-	GtkWidget * wrapped = g_object_get_data((GObject *)(box), __rel6);
-	s_language_c__free(__rel6);
+	char * __rel9 = sngl_cstring(SNGL_STR("sngl-wraps"));
+	GtkWidget * wrapped = g_object_get_data((GObject *)(box), __rel9);
+	s_language_c__free(__rel9);
 	if (wrapped == NULL) {
 		char * __rel1 = sngl_cstring(SNGL_STR("sngl-window"));
 		bool __cond2 = (g_object_get_data((GObject *)(box), __rel1) == NULL);
@@ -2138,15 +2138,25 @@ static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height
 		return __ret5;
 	}
 	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(gtk_widget_get_parent(box))), (GType)((int64_t)gtk_widget_get_type())) != 0) {
-		return NULL;
+		char * __rel6 = sngl_cstring(SNGL_STR("sngl-window"));
+		GtkWindow * held = g_object_get_data((GObject *)(box), __rel6);
+		s_language_c__free(__rel6);
+		if (held != NULL) {
+			gtk_window_set_default_size(held, (int)(width), (int)(height));
+			gtk_window_present(held);
+		}
+		char * __rel7 = sngl_cstring(SNGL_STR("sngl-window"));
+		GtkWidget * __ret8 = g_object_get_data((GObject *)(box), __rel7);
+		s_language_c__free(__rel7);
+		return __ret8;
 	}
 	g_object_ref((gpointer)(wrapped));
 	gtk_box_remove((GtkBox *)(box), wrapped);
 	s_platform_gtk4___captureAlone(width, height, wrapped, box);
-	char * __rel7 = sngl_cstring(SNGL_STR("sngl-capture-window"));
-	GtkWidget * __ret8 = g_object_get_data((GObject *)(wrapped), __rel7);
-	s_language_c__free(__rel7);
-	return __ret8;
+	char * __rel10 = sngl_cstring(SNGL_STR("sngl-capture-window"));
+	GtkWidget * __ret11 = g_object_get_data((GObject *)(wrapped), __rel10);
+	s_language_c__free(__rel10);
+	return __ret11;
 }
 
 static void s_platform_gtk4___captureDone(GtkWidget * win) {
@@ -10357,7 +10367,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -13583,9 +13598,6 @@ body { font-family: system-ui, sans-serif; }
       redraw();
     }).observe(el);
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
@@ -13614,12 +13626,12 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:6c9bc8cea1cc80faa1b300805686479a
+pass sha256:c1a531610cc6d69b03e5a47460652a55
 -- run/c/win32 --
 pass sha256:5bd3f368cb843991e99ad3ee3bb8677b
 -- run/go/fyne --
 pass sha256:c2d09ca7f506978fe7d680e3b318b5f4
 -- run/go/gtk4 --
-pass sha256:438b6a94862355209ddec9e2c60bb3c7
+pass sha256:438f50e8f95d16cb64334c094f0193bc
 -- run/none/html --
-pass sha256:81032b57fce60a42f1f5a5719a65b7f2
+pass sha256:f0532bb5af6f4697d855e95f8a2274ad

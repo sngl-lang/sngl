@@ -646,9 +646,6 @@ body { font-family: system-ui, sans-serif; }
   var state = { fm: null, zero: null, visible__inst0: true };
   state.fm = { title: "Home", weight: 0, limit: 9 };
   state.zero = { title: "", weight: 0, limit: 9 };
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
     __n1.textContent = state.fm.title + " " + String(state.fm.weight) + " " + String(state.fm.limit) + " " + String(state.zero.weight);
@@ -662,4 +659,4 @@ pass sha256:fbdcff81e749a3edf50e1b1f916754bf
 -- run/kotlin/android --
 pass sha256:97ccd9a9bd00517d5df217c6a8766e42
 -- run/none/html --
-pass sha256:0d712917da38e02329b2a9a4b5f6ee8d
+pass sha256:f08d7c572bda37816a9ec2ab74eb102f

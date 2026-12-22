@@ -264,7 +264,7 @@ sha256:881e9ab7e4de716baa8e984d5fdeacfb
   ]
 }
 -- testrun/gtk4/go/app.sngl/panel/1 --
-sha256:75675d1e9759181b7d19d3b7baee43ed
+sha256:1b98f6de7573da151899b94ed21ca539
 {
   "results": [
     {
@@ -294,7 +294,7 @@ sha256:75675d1e9759181b7d19d3b7baee43ed
   ]
 }
 -- testrun/html/none/app.sngl/panel/1 --
-sha256:36d5f3e2cb47e56fdeb71fcc0cad7ee7
+sha256:15eaa774e111f4b53b6818106104b618
 {
   "results": [
     {

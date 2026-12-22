@@ -820,9 +820,6 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var state = { d__inst0: "2026-05-09", t__inst0: "14:30:00", dt__inst0: "2026-05-09T14:30:00", d__inst1: "2026-05-09", t__inst1: "14:30:00", dt__inst1: "2026-05-09T14:30:00", visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   var __n2 = document.querySelector('[data-sngl-id="__n2"]');
   var __n3 = document.querySelector('[data-sngl-id="__n3"]');
@@ -846,4 +843,4 @@ pass sha256:2f64842c7b4a79b81c252eaa41b53ae0
 -- run/kotlin/android --
 pass sha256:f6cfb297e0ade93e2d6ba55a8d35a258
 -- run/none/html --
-pass sha256:766bb573d298714397de0d1b031c76fc
+pass sha256:afe327943a4cf74999e63ad1919ee71c

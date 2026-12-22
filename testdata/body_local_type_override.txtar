@@ -79,9 +79,6 @@ body { font-family: system-ui, sans-serif; }
   state.r__inst0 = { a: 1 };
   state.r2__inst0 = { a: 2 };
   state.p__inst0 = "done";
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
     __n1.textContent = "$" + String(state.r__inst0.a) + "$" + String(state.r2__inst0.a) + "$" + String(state.p__inst0) + "$" + (String(state.elapsed__inst0) + "tk");
@@ -91,4 +88,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:333108e675955bb1d926451051f02502
+pass sha256:f5e03cd062120b26606bd666c899d8fe

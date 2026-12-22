@@ -126,9 +126,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   function __sngl_init() {
     $0.textContent = String(state.n__inst0);
@@ -139,4 +136,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:6ee4f3c8bfd22f37e249a5865fa23cd9
+pass sha256:967d0bde6986b4a5ef996a72384d7400

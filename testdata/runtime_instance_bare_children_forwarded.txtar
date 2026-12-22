@@ -1034,7 +1034,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -4819,9 +4824,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var __slotAnchor_2 = document.querySelector('[data-sngl-slot="2"]');
   __renderSlot2(__slotAnchor_2);
   var __slotAnchor_3 = document.querySelector('[data-sngl-slot="3"]');
@@ -4833,6 +4835,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:9ab76569daeadaec8b461531301387cf
 -- run/go/gtk4 --
-pass sha256:ccb1c9bb519d9fafe85edeb77f7b8c5e
+pass sha256:46b12225ced50a5a9294783998af40e8
 -- run/none/html --
-pass sha256:732103103c4d724e5241ff6a8eb865bd
+pass sha256:a44bd8b4e0aa04fba4afd71d15b1b72b

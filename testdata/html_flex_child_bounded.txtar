@@ -162,9 +162,6 @@ body { display: flex; flex-direction: column; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   if (!customElements.get("sngl-reach-end")) customElements.define("sngl-reach-end", class extends HTMLElement {
     connectedCallback() {
       const box = this.parentElement;
@@ -222,4 +219,4 @@ body { display: flex; flex-direction: column; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:2e5342422bbac68f85acce3a1616ff27
+pass sha256:14566af0d945aab720d2d672de971099

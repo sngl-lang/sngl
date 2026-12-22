@@ -1060,9 +1060,6 @@ body { font-family: system-ui, sans-serif; }
     let n = requireAge(s);
     return n * 2;
   }
-  function String(v) {
-    return "" + v;
-  }
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   var $3 = document.getElementById("$3");
@@ -1140,4 +1137,4 @@ pass sha256:02a370607c4c722ad0e5809e2df21c7f
 -- run/kotlin/android --
 pass sha256:91d8e9a481b592fa1903f7fce0861dfd
 -- run/none/html --
-pass sha256:c52a1b2189d4460a8aea0b84c71d5399
+pass sha256:a17ef98268a8c2df91e6556a9b9f02ff

@@ -596,8 +596,9 @@ func (m Model) View() tea.View {
 		content_1Items = append(content_1Items, content_1Item_0)
 		var content_1Item_1 string
 		content_1Item_1Text := fmt.Sprint(func() []string {
-			__out := make([]string, len([]string{"q"}))
-			for __i, __item := range []string{"q"} {
+			__src := []string{"q"}
+			__out := make([]string, len(__src))
+			for __i, __item := range __src {
 				__out[__i] = func(s string) string { return (s + x.Elem) }(__item)
 			}
 			return __out
@@ -839,8 +840,9 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 		m.__n0.Add(m.__n2)
 		m.__n3 = widget.NewLabel("")
 		m.__n3.SetText(func() []string {
-			__out := make([]string, len([]string{"q"}))
-			for __i, __item := range []string{"q"} {
+			__src := []string{"q"}
+			__out := make([]string, len(__src))
+			for __i, __item := range __src {
 				__out[__i] = func(s string) string { return m.suffix__inst0(s, x) }(__item)
 			}
 			return __out
@@ -1230,7 +1232,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -4025,8 +4032,9 @@ func snglBuild() {
 		_rtBoxAppend(m.__n0, __n2)
 		__n3 := _rtTextNew()
 		cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__n3)), func() []string {
-			__out := make([]string, len([]string{"q"}))
-			for __i, __item := range []string{"q"} {
+			__src := []string{"q"}
+			__out := make([]string, len(__src))
+			for __i, __item := range __src {
 				__out[__i] = func(s string) string { return (s + x.Elem) }(__item)
 			}
 			return __out
@@ -4558,9 +4566,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $2 = document.getElementById("$2");
   var $4 = document.getElementById("$4");
@@ -4581,17 +4586,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:152884d39eddda3d0d0bb2c9270e5fd2
+pass sha256:6fb7ead87168cf488c2b5ce6bdb07439
 -- run/go/fyne --
-pass sha256:6569d533ec75cf24627886e8f13f22c9
+pass sha256:e2798e04bfba8b2154a2115a40ca12c2
 -- run/go/gtk4 --
-pass sha256:fb7c95896b02c52a1196bc4d0b9e0e5e
+pass sha256:1150406b16057da67878d732038a41f4
 -- run/kotlin/android --
 pass sha256:f4cf67d100e26824f72dac8b1937389a
 -- run/none/html --
-pass sha256:853414fe5355ff16a7d1c0cffecaa64d
+pass sha256:071296abe10167f37412bba58132b1e9
 -- testrun/html/none/component_func_reads_loop_prop.sngl/main/1 --
-sha256:01b0ba653cde91c56e668d33c3a51601
+sha256:0e528d37b086bbedd03c40669772f175
 {
   "results": [
     {

@@ -3684,9 +3684,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var r__pos = document.querySelector('[data-sngl-inst="r"]');
   var r = __cf_step({ n: state.depth, __depth: 0 });
   r__pos.appendChild(r.__root);
@@ -3739,4 +3736,4 @@ pass sha256:7e1467ec69dc3f8a997862034182067b
 -- run/kotlin/android --
 pass sha256:8078767ec2a93d26f5fceb65b3f74b7a
 -- run/none/html --
-pass sha256:7f876d18de043a2f99b707f9e33f24f0
+pass sha256:cb356466bf95334db8a7b02b5a6fa471

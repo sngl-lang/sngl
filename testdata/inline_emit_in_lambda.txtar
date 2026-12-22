@@ -719,9 +719,6 @@ body { font-family: system-ui, sans-serif; }
   function run(f) {
     f();
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", function() {
@@ -742,4 +739,4 @@ pass sha256:c69d78dec5cd9bcf58a901871e7e5f8c
 -- run/kotlin/android --
 pass sha256:932cdefa5c1f8f6398073b9ec435eb64
 -- run/none/html --
-pass sha256:e37e9c9fbb626308550352f662d652b3
+pass sha256:b1415d1aab37967d847da27fbb208e9c

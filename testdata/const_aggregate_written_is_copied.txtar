@@ -624,9 +624,6 @@ body { font-family: system-ui, sans-serif; }
     ;
     return s;
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", function() {
@@ -646,4 +643,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:6a4fbca34c128bc58c67e606e058a5c6
 -- run/none/html --
-pass sha256:d327cc6b8b6e8512bbedd84a74ee4dd3
+pass sha256:acaf773076eb941147c261048d163b32

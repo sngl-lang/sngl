@@ -583,9 +583,6 @@ body { font-family: system-ui, sans-serif; }
       redraw();
     }).observe(el);
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   function __sngl_init() {
     _snglCanvasDraw($0, 40, 40, "", _canvasDraw0);
@@ -599,4 +596,4 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/fyne --
 pass sha256:1f209ce0177d4bbfd35d28c4bbc5545b
 -- run/none/html --
-pass sha256:e7adf0ea6452b395784dbaed407169d8
+pass sha256:7c0d1af0046e69e9dcdd3dc2056b568c

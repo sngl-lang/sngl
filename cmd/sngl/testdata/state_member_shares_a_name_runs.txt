@@ -82,7 +82,7 @@ sha256:46518cb433c60e351798b54a17197546
   ]
 }
 -- testrun/gtk4/go/shared.sngl/page/1 --
-sha256:523a1829ad7881415bc88f2bbf78a2b3
+sha256:12d93c8ed88e46780bfccd4684ddeead
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:523a1829ad7881415bc88f2bbf78a2b3
   ]
 }
 -- testrun/html/none/shared.sngl/page/1 --
-sha256:234b6870f25edcd075d3ca4398b1b08d
+sha256:2d0e5cad5c8f6a2d5ef9e5fdb0433c32
 {
   "results": [
     {

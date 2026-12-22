@@ -193,7 +193,7 @@ sha256:7fea23da76d70db5dd82225a8aab4b77
   ]
 }
 -- testrun/html/none/alone.sngl/counter/1 --
-sha256:badec3283f9dd0c2912a5e46bd2fa7bb
+sha256:bbbb74c97193d95e9fc79e927031bea6
 {
   "results": [
     {
@@ -203,7 +203,7 @@ sha256:badec3283f9dd0c2912a5e46bd2fa7bb
   ]
 }
 -- testrun/html/none/composed.sngl/counter/1 --
-sha256:badec3283f9dd0c2912a5e46bd2fa7bb
+sha256:bbbb74c97193d95e9fc79e927031bea6
 {
   "results": [
     {
@@ -213,7 +213,7 @@ sha256:badec3283f9dd0c2912a5e46bd2fa7bb
   ]
 }
 -- testrun/html/none/rooted.sngl/counter/1 --
-sha256:badec3283f9dd0c2912a5e46bd2fa7bb
+sha256:bbbb74c97193d95e9fc79e927031bea6
 {
   "results": [
     {
@@ -223,7 +223,7 @@ sha256:badec3283f9dd0c2912a5e46bd2fa7bb
   ]
 }
 -- testrun/html/none/two.sngl/counter/1 --
-sha256:e94ec8127a4807ee455902823fcaea9d
+sha256:28b1a097b28b985977c60394af477655
 {
   "results": [
     {

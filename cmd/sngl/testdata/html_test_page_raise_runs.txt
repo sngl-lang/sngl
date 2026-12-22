@@ -80,7 +80,7 @@ sha256:38d55ea40044600b94d53c29af9bb887
   ]
 }
 -- testrun/html/none/load.sngl/main/1 --
-sha256:ce8041eb5ade65cf3ea9ff5c34791661
+sha256:2f608ebb586a204133ffe4b93f48c3db
 {
   "results": [
     {

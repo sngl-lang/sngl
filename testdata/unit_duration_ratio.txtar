@@ -686,9 +686,6 @@ body { font-family: system-ui, sans-serif; }
   function half__inst0() {
     return state.span__inst0 / 2;
   }
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
     __n1.textContent = String(ratio__inst0()) + "/" + String(fraction__inst0()) + "/" + (String(half__inst0()) + "ms");
@@ -702,4 +699,4 @@ pass sha256:3154f9640f7799e990c83fbeb6952294
 -- run/kotlin/android --
 pass sha256:7834d6555f2abf513d33169b8d9d1bf7
 -- run/none/html --
-pass sha256:0ecf9a92f03f9d11fcb87bb9fcd70b32
+pass sha256:f85685fe055b743ca9a881c856d45651

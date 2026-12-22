@@ -186,9 +186,6 @@ body { font-family: system-ui, sans-serif; }
       __set___depth
     };
   }
-  function String(v) {
-    return "" + v;
-  }
   var __n2__pos = document.querySelector('[data-sngl-inst="__n2"]');
   var __n2 = __cf_chain({ n: state.d__inst0, __depth: 0 });
   __n2__pos.appendChild(__n2.__root);
@@ -201,4 +198,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:c96e01de892d79e7ec35f80c0fbb0894
+pass sha256:47f0bbb39edba1fac19d935aeffde4da

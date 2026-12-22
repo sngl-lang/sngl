@@ -118,7 +118,7 @@ func testItShows(t test.Test, c main) {
     t.assert(c.said == "7 7")
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:6ea64cb934a94b2f3bd1db17304adfff
+sha256:d052de59e33fe36a5cbf23b8c05a4a35
 {
   "results": [
     {
@@ -128,7 +128,7 @@ sha256:6ea64cb934a94b2f3bd1db17304adfff
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:ee3b10e24d75913128d17c69be879f66
+sha256:4e50c45bb5aa968197a6b048d216e42b
 {
   "results": [
     {

@@ -159,7 +159,7 @@ ui.app {
     main()
 }
 -- testrun/html/none/instances.sngl/main/1 --
-sha256:f6d418a78ffbe2244a5c58618765f8a7
+sha256:74b5cb29ea54a275c9b65d3a6a107fbd
 {
   "results": [
     {
@@ -169,7 +169,7 @@ sha256:f6d418a78ffbe2244a5c58618765f8a7
   ]
 }
 -- testrun/html/none/slot.sngl/main/1 --
-sha256:f3b8ef5e7e5235dad81b7efa10e228d7
+sha256:6a4d18ce48264ab58f18388c76dc7a85
 {
   "results": [
     {

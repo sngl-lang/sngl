@@ -1350,9 +1350,6 @@ body { font-family: system-ui, sans-serif; }
     state.hits__inst1 = state.hits__inst1 + 1;
     __n6.textContent = String(state.hits__inst1);
   }
-  function String(v) {
-    return "" + v;
-  }
   var $10 = document.getElementById("$10");
   var $12 = document.getElementById("$12");
   var $14 = document.getElementById("$14");
@@ -1422,4 +1419,4 @@ pass sha256:f09e944dc97c862aa315d0b5b6b94ead
 -- run/kotlin/android --
 pass sha256:de25cc5c752a59054f39ddac91249c29
 -- run/none/html --
-pass sha256:a3d7e109cb2ac242bfdf2f57dc97aae1
+pass sha256:a7820d8699bd5d512bb9c36dafb10a84

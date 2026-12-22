@@ -248,7 +248,7 @@ sha256:01a49c59a5ba2e7f81c12059400ac76b
   ]
 }
 -- testrun/html/none/test_sized_int_basics.sngl/sizedints/1 --
-sha256:a21b2d1fbeb9fb92658332565a438e7b
+sha256:d0904c3f97d1e8ec455e7f21b475950d
 {
   "results": [
     {

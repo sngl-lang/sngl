@@ -296,7 +296,7 @@ sha256:a148efb712b4cae60de8012e0bc94bbc
   ]
 }
 -- testrun/gtk4/go/buttons.sngl/main/1 --
-sha256:61062cf8284743b57d6a885d8fd47e19
+sha256:6fa8a573bffb697b8581330938268786
 {
   "results": [
     {
@@ -306,7 +306,7 @@ sha256:61062cf8284743b57d6a885d8fd47e19
   ]
 }
 -- testrun/gtk4/go/counters.sngl/main/1 --
-sha256:730dfe3b3b71ad63615a6dfa18a62f50
+sha256:a6495cc83b9c7c89c6ead6aa132814a3
 {
   "results": [
     {
@@ -316,7 +316,7 @@ sha256:730dfe3b3b71ad63615a6dfa18a62f50
   ]
 }
 -- testrun/gtk4/go/recursion.sngl/main/1 --
-sha256:6a14de8509c77fbdc44edce2721459c8
+sha256:272439805d7f403a34993d6ae2b7863a
 {
   "results": [
     {
@@ -326,7 +326,7 @@ sha256:6a14de8509c77fbdc44edce2721459c8
   ]
 }
 -- testrun/html/none/buttons.sngl/main/1 --
-sha256:40211296f17874ab3a2745dfe7ca2e2e
+sha256:5957ffda3aa6667d924e2e96a8681479
 {
   "results": [
     {
@@ -336,7 +336,7 @@ sha256:40211296f17874ab3a2745dfe7ca2e2e
   ]
 }
 -- testrun/html/none/counters.sngl/main/1 --
-sha256:9bbb1cceceba978618038571f763acbb
+sha256:eb59d1888184c2815cb33d96147d0c46
 {
   "results": [
     {
@@ -346,7 +346,7 @@ sha256:9bbb1cceceba978618038571f763acbb
   ]
 }
 -- testrun/html/none/recursion.sngl/main/1 --
-sha256:14adf844d5503a506b3a5b30418d1ce3
+sha256:c3c69ba48dc717ef89e207035b3ff76f
 {
   "results": [
     {

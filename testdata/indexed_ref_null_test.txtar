@@ -2079,7 +2079,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -4765,8 +4770,9 @@ func __checkbox_state0__destroy(__self *__checkbox_state0__inst) {
 	if func() bool { _, __ok := m.tick__copies[__self.__prop___copy]; return __ok }() && (m.tick__copies[__self.__prop___copy] == __self.Tick) {
 		tick__copies__kept := map[string]cgo.Widget{}
 		for _, tick__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.tick__copies))
-			for __k := range m.tick__copies {
+			__m := m.tick__copies
+			__ks := make([]string, 0, len(__m))
+			for __k := range __m {
 				__ks = append(__ks, __k)
 			}
 			return __ks
@@ -5607,9 +5613,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __n0 = document.querySelector('[data-sngl-id="__n0"]');
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
@@ -5632,8 +5635,8 @@ pass sha256:689b699192a7a001c9e337489f29a288
 -- run/go/fyne --
 pass sha256:0a0a776544a9dbbc15cde234e5e13c69
 -- run/go/gtk4 --
-pass sha256:9747ede5fb4319dbcf5bef5471a5f36e
+pass sha256:26237c282653ae51ec6818a033ec8f78
 -- run/kotlin/android --
 pass sha256:9e7a3cce61e1af5e2de0f9873167d268
 -- run/none/html --
-pass sha256:1ac015ecf2025a6a4d736b5cebf7ae3c
+pass sha256:13ff9768ef41d8bad93384d611eb9298

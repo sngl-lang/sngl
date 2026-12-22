@@ -422,9 +422,6 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     Object.assign(window, { show__int, show__Point, keyOf });
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
@@ -449,4 +446,4 @@ pass sha256:bcc39e27a2f8f0c27d82894677f50eca
 -- run/kotlin/android --
 pass sha256:5fb9820ccd198ed1b88c3a39bd3dc286
 -- run/none/html --
-pass sha256:55ccb43b7bcbe84b798fdbf3e3af86a4
+pass sha256:259e4bb07ed90a27741ac97b308ef394

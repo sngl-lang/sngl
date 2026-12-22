@@ -694,9 +694,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   function _snglMarkEdited(el) {
     el.__snglEdited = true;
   }
@@ -748,4 +745,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:96e7fe2817f0c64dbb4631efcfefb704
+pass sha256:666cdd276710f093e098183e4b44c92f

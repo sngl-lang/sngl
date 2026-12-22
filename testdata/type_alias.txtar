@@ -441,9 +441,6 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
@@ -473,4 +470,4 @@ pass sha256:fa4232586377a7e46b8037b40b6d087a
 -- run/kotlin/android --
 pass sha256:6a8b873296f59f6a785cf7a178a4550c
 -- run/none/html --
-pass sha256:30f1394055b63c75cdabe2d822936b6a
+pass sha256:f994e8dc53db9d1d211d2ede070172cb

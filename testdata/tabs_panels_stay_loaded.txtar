@@ -2493,7 +2493,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -5755,8 +5760,9 @@ func __child0__destroy(__self *__child0__inst) {
 	if func() bool { _, __ok := m.strip__change__copies[fmt.Sprint(__self.__prop___p1)]; return __ok }() && (m.strip__change__copies[fmt.Sprint(__self.__prop___p1)] == __self.Strip__change) {
 		strip__change__copies__kept := map[string]cgo.Widget{}
 		for _, strip__change__copies__k := range func() []string {
-			__ks := make([]string, 0, len(m.strip__change__copies))
-			for __k := range m.strip__change__copies {
+			__m := m.strip__change__copies
+			__ks := make([]string, 0, len(__m))
+			for __k := range __m {
 				__ks = append(__ks, __k)
 			}
 			return __ks
@@ -7242,9 +7248,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   if (!customElements.get("sngl-swipe")) customElements.define("sngl-swipe", class extends HTMLElement {
     connectedCallback() {
       this.style.display = "block";
@@ -7319,8 +7322,8 @@ pass sha256:99e32c65b3ec7bc1d34b6e4386c3c911
 -- run/go/fyne --
 pass sha256:4eb406a49b13c3111e6c36c2123db22e
 -- run/go/gtk4 --
-pass sha256:74b953caa2246b9c6f305e19f46d4107
+pass sha256:3676d967a3845347794683bca6eb6799
 -- run/kotlin/android --
 pass sha256:c107d98c2f15a321df0d9a6c26e001fe
 -- run/none/html --
-pass sha256:f7463a84b21756d6becc52fc7c0bfa42
+pass sha256:3b344302c4da8aac8393ccfeeb292e6f

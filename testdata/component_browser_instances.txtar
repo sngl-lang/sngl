@@ -641,9 +641,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $1 = document.getElementById("$1");
   var $3 = document.getElementById("$3");
   var $5 = document.getElementById("$5");
@@ -682,9 +679,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:1e3d1dc335dda80c9052c53b3b9fecc2
+pass sha256:664736eee9087b22ea332758f971fb4e
 -- testrun/html/none/component_browser_instances.sngl/decorated/1 --
-sha256:0d3044e5839dd06307ea1dc8d3ca00b8
+sha256:c9591cef77417ec20fe4ba1221d4280e
 {
   "results": [
     {
@@ -704,7 +701,7 @@ sha256:64df499d20895fb4d4273f4437274086
   ]
 }
 -- testrun/html/none/component_browser_instances.sngl/funcProp/1 --
-sha256:51ac89c55ccc4d3c756ce5dfb172e883
+sha256:e79d0707ccf2e890b5668e8bdb1a9fef
 {
   "results": [
     {

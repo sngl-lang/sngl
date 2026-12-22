@@ -57,9 +57,6 @@ body { font-family: system-ui, sans-serif; }
     let n = random();
     return n;
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", function() {
@@ -74,4 +71,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:b1b4bef5aa039e2ac4f1cfc56f895a59
+pass sha256:5f3dc1f87516cee1e902e4a778456ca8

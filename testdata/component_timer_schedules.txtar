@@ -541,9 +541,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $0 = document.getElementById("$0");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   var __n2 = document.querySelector('[data-sngl-id="__n2"]');
@@ -569,9 +566,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:f0f13bfb53bdfcdcaa6c2a7f4899da23
+pass sha256:59f287f7e2c9c46c54b62cc0628c53ac
 -- testrun/html/none/component_timer_schedules.sngl/gated/1 --
-sha256:8dd51f38132b19b76ac0c7639d605cbb
+sha256:7f15558bd10b568e5fff77096d85e011
 {
   "results": [
     {
@@ -581,7 +578,7 @@ sha256:8dd51f38132b19b76ac0c7639d605cbb
   ]
 }
 -- testrun/html/none/component_timer_schedules.sngl/nested/1 --
-sha256:30a96ddaa85e36f65a52d09323c51f0d
+sha256:5640b8bd092429669cd3fe651d3e108c
 {
   "results": [
     {
@@ -591,7 +588,7 @@ sha256:30a96ddaa85e36f65a52d09323c51f0d
   ]
 }
 -- testrun/html/none/component_timer_schedules.sngl/row/1 --
-sha256:6e366dbcd9e9a5114e2f39848ae987af
+sha256:44dbf5cb85ff5c7f03f0d0078baf8308
 {
   "results": [
     {

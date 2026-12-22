@@ -3606,9 +3606,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var __n12__pos = document.querySelector('[data-sngl-inst="__n12"]');
   var __n12 = __cf_tree__slot0({ d: state.n__inst0, __depth: 0 });
   __n12__pos.appendChild(__n12.__root);
@@ -3628,4 +3625,4 @@ pass sha256:50994a91f04070ee6d944fec7418dfd5
 -- run/kotlin/android --
 pass sha256:f357b0c55888ac62873b433cecf01d33
 -- run/none/html --
-pass sha256:c6e720e156ee17933cab6c14892d79c2
+pass sha256:1f5edb1726d44385f95f98378c7de401

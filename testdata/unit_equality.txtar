@@ -778,9 +778,6 @@ body { font-family: system-ui, sans-serif; }
   state.same__inst0 = state.a__inst0.px === state.b__inst0.px && state.a__inst0.em === state.b__inst0.em && state.a__inst0.rem === state.b__inst0.rem;
   state.apart__inst0 = !(state.wide__inst0.px === state.a__inst0.px && state.wide__inst0.em === state.a__inst0.em && state.wide__inst0.rem === state.a__inst0.rem);
   state.single__inst0 = state.d__inst0 === state.e__inst0;
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
     __n1.textContent = String(state.same__inst0) + " " + String(state.apart__inst0) + " " + String(state.single__inst0);
@@ -794,4 +791,4 @@ pass sha256:ddb3e0bf5232885ae08c6969819a13c2
 -- run/kotlin/android --
 pass sha256:be2a47cbf54b44fcaa20340e5e10a094
 -- run/none/html --
-pass sha256:c7ba55962893031309d866f6604cefed
+pass sha256:cfa0683e9606ecf2af6b04450972e403

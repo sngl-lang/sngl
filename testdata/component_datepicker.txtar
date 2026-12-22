@@ -997,7 +997,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -3974,9 +3979,6 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
-  function String(v) {
-    return "" + v;
-  }
   var __n0 = document.querySelector('[data-sngl-id="__n0"]');
   __n0.addEventListener("change", function(e) {
     let __datepicker_value_wrote0 = e.currentTarget.value === "" ? null : e.currentTarget.value;
@@ -3997,13 +3999,13 @@ pass sha256:cf1763d90fd626c47a8373d3737e1ee7
 -- run/go/fyne --
 pass sha256:1a3081102c4287ebd910b0cd9d9bf067
 -- run/go/gtk4 --
-pass sha256:b7bd49567ed21768c4baaba3afcc373b
+pass sha256:a8a932f48b8eea6675d0fd1ac22e08b9
 -- run/kotlin/android --
 pass sha256:fac542d773c1c157f50279fddf5d3a17
 -- run/none/html --
-pass sha256:8904bb99cad93f2e0c6664c233751a79
+pass sha256:b75f1142a269ced9338fbc15b0027ca8
 -- testrun/html/none/component_datepicker.sngl/main/1 --
-sha256:0f0d8267c418ce4d554d83a71bfc5d36
+sha256:f81df36ef8145b40d4f30f2cc78e1220
 {
   "results": [
     {

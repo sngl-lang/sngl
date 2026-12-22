@@ -3481,8 +3481,9 @@ func __renderSlot2(parent cgo.HWND) {
 				__inst5_next := []*__child2__inst{}
 				var __inst5_i int = 0
 				for _, opt := range slices.Concat(func() []Choice__record__string {
-					__out := make([]Choice__record__string, len(m.more__inst0))
-					for __i, __item := range m.more__inst0 {
+					__src := m.more__inst0
+					__out := make([]Choice__record__string, len(__src))
+					for __i, __item := range __src {
 						__out[__i] = func(m__l0 string) Choice__record__string { return Choice__record__string{Label: m__l0, Value: m__l0} }(__item)
 					}
 					return __out
@@ -4319,6 +4320,6 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/go/win32 --
-pass sha256:2ee1efc03f403e639fedf795ead860d1
+pass sha256:5846a7f0d8c051ab5ac33cac481847c3
 -- run/kotlin/android --
 pass sha256:952e0029bbb6db41997e5a57cb80c8c9

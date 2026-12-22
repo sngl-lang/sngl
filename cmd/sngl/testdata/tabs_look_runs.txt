@@ -253,7 +253,7 @@ sha256:4f2a0736c3dc8b0e1554ebf3222ca9dc
   }
 }
 -- testrun/gtk4/c/app.sngl/grows/1 --
-sha256:7e921081a2a834688772e2c402095b9d
+sha256:1d650d7f9eb7b3766dfdb7b6a2cef961
 {
   "results": [
     {
@@ -263,7 +263,7 @@ sha256:7e921081a2a834688772e2c402095b9d
   ]
 }
 -- testrun/gtk4/c/app.sngl/pills/1 --
-sha256:84dc7efac129ad24d5398159695d101b
+sha256:d3e83c72db7bfa95535654752f03f8f4
 {
   "results": [
     {
@@ -273,7 +273,7 @@ sha256:84dc7efac129ad24d5398159695d101b
   ]
 }
 -- testrun/gtk4/c/app.sngl/strip/1 --
-sha256:1ba6f7697f19f4976da3982a2f994f70
+sha256:b54271af2032a3897219e48db3f2e09d
 {
   "results": [
     {
@@ -287,7 +287,7 @@ sha256:1ba6f7697f19f4976da3982a2f994f70
   ]
 }
 -- testrun/gtk4/go/app.sngl/grows/1 --
-sha256:a438a72c6b17818a96cb76603202ad01
+sha256:7ac58f961c634d89ecf83cbdc1924d1b
 {
   "results": [
     {
@@ -302,7 +302,7 @@ sha256:a438a72c6b17818a96cb76603202ad01
   }
 }
 -- testrun/gtk4/go/app.sngl/pills/1 --
-sha256:f5414a57ca792f27b0dbf9fb5abb0e84
+sha256:26ce5d4b3d1843fa48ddb37be02e548c
 {
   "results": [
     {
@@ -315,7 +315,7 @@ sha256:f5414a57ca792f27b0dbf9fb5abb0e84
   }
 }
 -- testrun/gtk4/go/app.sngl/strip/1 --
-sha256:eda6c91076805fc587ccf949e20c2f87
+sha256:d48da1c2cbe21090caab4f4961337a9c
 {
   "results": [
     {

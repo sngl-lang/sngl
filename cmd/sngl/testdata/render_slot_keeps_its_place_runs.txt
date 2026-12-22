@@ -75,7 +75,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:a7a1dcce63f44af23478721134c1d78d
+sha256:579e92ba292bbb3b11e373b8d121cbe5
 {
   "results": [
     {
@@ -93,7 +93,7 @@ sha256:a7a1dcce63f44af23478721134c1d78d
   }
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:fe99a51e293158b582ad4f69897211dd
+sha256:ff60a9b2376cd5e11cabf6146cf1f631
 {
   "results": [
     {

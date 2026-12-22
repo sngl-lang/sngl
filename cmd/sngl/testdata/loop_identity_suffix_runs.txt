@@ -157,7 +157,7 @@ sha256:3d086c323039f40efc46e532ec9260bf
   ]
 }
 -- testrun/gtk4/go/hash.sngl/page/1 --
-sha256:d0dd951c8b6ad6c77fe38d10b710f8b3
+sha256:afa24e2bb0f92b13a213b1835c9bce51
 {
   "results": [
     {
@@ -167,7 +167,7 @@ sha256:d0dd951c8b6ad6c77fe38d10b710f8b3
   ]
 }
 -- testrun/gtk4/go/tilde.sngl/page/1 --
-sha256:623522d97d9528dda11816fe72e0cb57
+sha256:a68e2ccfc1897da7ca2f2c58c373412e
 {
   "results": [
     {
@@ -177,7 +177,7 @@ sha256:623522d97d9528dda11816fe72e0cb57
   ]
 }
 -- testrun/html/none/hash.sngl/page/1 --
-sha256:54b5543f40712d50280b55050dcace35
+sha256:23666b14579474cec26af4ceeb87d18d
 {
   "results": [
     {
@@ -187,7 +187,7 @@ sha256:54b5543f40712d50280b55050dcace35
   ]
 }
 -- testrun/html/none/tilde.sngl/page/1 --
-sha256:1b5456f25f5e983e27272b35d241c6a0
+sha256:a47b4089c9c69bfa2d8014768c9d1415
 {
   "results": [
     {

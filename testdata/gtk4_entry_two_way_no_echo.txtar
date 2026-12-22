@@ -91,9 +91,11 @@ type _classMeasure__result struct {
 type Search__inst struct {
 	Search              string
 	Edited__inst0       bool
-	__effect0_key       string
-	__effect0_live      []string
-	__effect0_desired   []string
+	__effect0_live      []bool
+	__effect0_desired   []bool
+	__effect1_key       string
+	__effect1_live      []string
+	__effect1_desired   []string
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
@@ -232,6 +234,10 @@ type _ClickState struct {
 	Run func()
 }
 
+type _LeaveState struct {
+	Run func()
+}
+
 type _LookCssState struct {
 	Name string
 	Key  string
@@ -361,7 +367,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -600,6 +611,14 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(win)))), "sngl-capture-wrapper", cgo.Pointer(wrapper))
 	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(root)), "sngl-capture-window", cgo.Pointer(win))
 	cgo.GtkWindowPresent(win)
+}
+
+func _rtOnLeave(w cgo.Widget, fn func()) {
+	h := w
+	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
+	c := cgo.GtkEventControllerFocusNew()
+	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
+	cgo.GtkWidgetAddController(h, c)
 }
 
 func SetEntryText(e cgo.Widget, text string) {
@@ -1003,6 +1022,19 @@ func _iconRefresh(box cgo.Widget) {
 	source := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
 	if source != nil {
 		_iconApply(box, (*(source)))
+	}
+}
+
+func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
+	s := func(h any) *_LeaveState {
+		if v, ok := h.(_LeaveState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(w)))), "sngl-leave"))
+	if s != nil {
+		run := (*(s)).Run
+		run()
 	}
 }
 
@@ -3338,7 +3370,7 @@ func __drawing0_paint_handler(ctx cgo.CairoContext) {
 }
 
 func Search__new() *Search__inst {
-	__self := &Search__inst{__effect0_live: []string{}, __effect0_desired: []string{}}
+	__self := &Search__inst{__effect0_live: []bool{}, __effect0_desired: []bool{}, __effect1_live: []string{}, __effect1_desired: []string{}}
 	__self.__n4 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n4)), cgo.CGtkOrientation(1))
 	_applyLook(__self.__n4, Look{Spaced: true, Spacing: 6})
@@ -3382,29 +3414,55 @@ func Search__commit__inst0(this *Search__inst, v string) {
 }
 
 func Search__effect0_mount(__self *Search__inst) {
-	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(__self.Box))) != __self.__effect0_key {
-		SetEntryText(__self.Box, __self.__effect0_key)
-	}
+	_rtOnLeave(__self.Box, func() {
+		if __self.Edited__inst0 {
+			Search__commit__inst0(__self, cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(__self.Box))))
+		}
+	})
 }
 
 func Search__effect0_down(__self *Search__inst) {
-	__self.__effect0_desired = []string{}
-	__self.__effect0_desired = append(__self.__effect0_desired, __self.Search)
+	__self.__effect0_desired = []bool{}
+	__self.__effect0_desired = append(__self.__effect0_desired, true)
 }
 
 func Search__effect0_up(__self *Search__inst) {
 	for __effect0_i, __effect0_k := range __self.__effect0_desired {
 		if __effect0_i >= len(__self.__effect0_live) {
-			__self.__effect0_key = __effect0_k
 			Search__effect0_mount(__self)
 		} else {
 			if __self.__effect0_live[__effect0_i] != __effect0_k {
-				__self.__effect0_key = __effect0_k
 				Search__effect0_mount(__self)
 			}
 		}
 	}
 	__self.__effect0_live = __self.__effect0_desired
+}
+
+func Search__effect1_mount(__self *Search__inst) {
+	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(__self.Box))) != __self.__effect1_key {
+		SetEntryText(__self.Box, __self.__effect1_key)
+	}
+}
+
+func Search__effect1_down(__self *Search__inst) {
+	__self.__effect1_desired = []string{}
+	__self.__effect1_desired = append(__self.__effect1_desired, __self.Search)
+}
+
+func Search__effect1_up(__self *Search__inst) {
+	for __effect1_i, __effect1_k := range __self.__effect1_desired {
+		if __effect1_i >= len(__self.__effect1_live) {
+			__self.__effect1_key = __effect1_k
+			Search__effect1_mount(__self)
+		} else {
+			if __self.__effect1_live[__effect1_i] != __effect1_k {
+				__self.__effect1_key = __effect1_k
+				Search__effect1_mount(__self)
+			}
+		}
+	}
+	__self.__effect1_live = __self.__effect1_desired
 }
 
 func Search__effects0_settle(__self *Search__inst) {
@@ -3418,8 +3476,10 @@ func Search__effects0_settle(__self *Search__inst) {
 			for __self.__effects0_pending && (__self.__effects0_steps < 512) {
 				__self.__effects0_pending = false
 				__self.__effects0_steps = (__self.__effects0_steps + 1)
+				Search__effect1_down(__self)
 				Search__effect0_down(__self)
 				Search__effect0_up(__self)
+				Search__effect1_up(__self)
 			}
 			__self.__effects0_settling = false
 			if __self.__effects0_pending {
@@ -3530,4 +3590,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:da63027e2666936263eb0910001b752f
+pass sha256:763280e08a8ed909e77fe580a4c21dd9

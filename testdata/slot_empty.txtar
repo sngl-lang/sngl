@@ -1984,9 +1984,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $5 = document.getElementById("$5");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   var __n2 = document.querySelector('[data-sngl-id="__n2"]');
@@ -2023,4 +2020,4 @@ pass sha256:94e2dc62b5794397daf83545aedc955d
 -- run/kotlin/android --
 pass sha256:152ce0505302b7797c36430b94aeb62a
 -- run/none/html --
-pass sha256:1356d6695acda94df180df390835a00f
+pass sha256:44c77784ffaf578b53b7aa98016f6536

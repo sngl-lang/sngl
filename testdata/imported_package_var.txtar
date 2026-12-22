@@ -679,9 +679,6 @@ body { font-family: system-ui, sans-serif; }
     __n1.textContent = "calls " + String(state.calls);
     return state.calls;
   }
-  function String(v) {
-    return "" + v;
-  }
   var $1 = document.getElementById("$1");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $1.addEventListener("click", function() {
@@ -699,4 +696,4 @@ pass sha256:ab9179d5fd64e34549f376e355e60d21
 -- run/go/fyne --
 pass sha256:23d11a79d6ccd2b3973b66c15445e14a
 -- run/none/html --
-pass sha256:99ff2ab48ea8ea122e0e123a443d0805
+pass sha256:393e2789bd3550fbb34d32aa4a36d1cd

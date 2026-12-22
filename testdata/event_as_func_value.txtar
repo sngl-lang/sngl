@@ -204,9 +204,6 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   function __sngl_init() {
     __n1.textContent = String(state.a__inst0) + ":" + String(state.b__inst0) + ":" + String(state.seen__inst0);
@@ -217,4 +214,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:780f671758c4791619dded7616628da1
+pass sha256:1e2175f1ac059bd09988d1c2bfd212ec

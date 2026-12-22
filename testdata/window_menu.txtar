@@ -592,11 +592,11 @@ func TestPickingAnEntryChecksIt(t *testing.T) {
 		c.saved += 1
 	}}, MenuItem__record{Label: "Close", Disabled: true, Children: []MenuItem__record{}, Select: func() {
 	}}}, Select: func() {
-	}}, MenuItem__record{Label: "Size", Children: slices.Concat(func(_s1 []MenuItem__record) []MenuItem__record { if _s1 == nil { return nil }; _out2 := make([]MenuItem__record, len(_s1)); for _i3, _e4 := range _s1 { _out2[_i3] = func() MenuItem__record { var _copy5 func(MenuItem__record) MenuItem__record; _copy5 = func(_s6 MenuItem__record) MenuItem__record { _s6.Children = func(_s7 []MenuItem__record) []MenuItem__record { if _s7 == nil { return nil }; _out8 := make([]MenuItem__record, len(_s7)); for _i9, _e10 := range _s7 { _out8[_i9] = _copy5(_e10) }; return _out8 }(_s6.Children); return _s6 }; return _copy5(_e4) }() }; return _out2 }(func() []MenuItem__record { __out := make([]MenuItem__record, len(c.sizes)); for __i, __item := range c.sizes { __out[__i] = func(s string) MenuItem__record { return MenuItem__record{Label: s, Checked: (s == c.size), Children: []MenuItem__record{}, Select: func() {
+	}}, MenuItem__record{Label: "Size", Children: slices.Concat(func(_s1 []MenuItem__record) []MenuItem__record { if _s1 == nil { return nil }; _out2 := make([]MenuItem__record, len(_s1)); for _i3, _e4 := range _s1 { _out2[_i3] = func() MenuItem__record { var _copy5 func(MenuItem__record) MenuItem__record; _copy5 = func(_s6 MenuItem__record) MenuItem__record { _s6.Children = func(_s7 []MenuItem__record) []MenuItem__record { if _s7 == nil { return nil }; _out8 := make([]MenuItem__record, len(_s7)); for _i9, _e10 := range _s7 { _out8[_i9] = _copy5(_e10) }; return _out8 }(_s6.Children); return _s6 }; return _copy5(_e4) }() }; return _out2 }(func() []MenuItem__record { __src := c.sizes; __out := make([]MenuItem__record, len(__src)); for __i, __item := range __src { __out[__i] = func(s string) MenuItem__record { return MenuItem__record{Label: s, Checked: (s == c.size), Children: []MenuItem__record{}, Select: func() {
 		c.size = s
 	}} }(__item) }; return __out }())), Select: func() {
 	}}}[1].Select()
-	slices.Concat(func(_s1 []MenuItem__record) []MenuItem__record { if _s1 == nil { return nil }; _out2 := make([]MenuItem__record, len(_s1)); for _i3, _e4 := range _s1 { _out2[_i3] = func() MenuItem__record { var _copy5 func(MenuItem__record) MenuItem__record; _copy5 = func(_s6 MenuItem__record) MenuItem__record { _s6.Children = func(_s7 []MenuItem__record) []MenuItem__record { if _s7 == nil { return nil }; _out8 := make([]MenuItem__record, len(_s7)); for _i9, _e10 := range _s7 { _out8[_i9] = _copy5(_e10) }; return _out8 }(_s6.Children); return _s6 }; return _copy5(_e4) }() }; return _out2 }(func() []MenuItem__record { __out := make([]MenuItem__record, len(c.sizes)); for __i, __item := range c.sizes { __out[__i] = func(s string) MenuItem__record { return MenuItem__record{Label: s, Checked: (s == c.size), Children: []MenuItem__record{}, Select: func() {
+	slices.Concat(func(_s1 []MenuItem__record) []MenuItem__record { if _s1 == nil { return nil }; _out2 := make([]MenuItem__record, len(_s1)); for _i3, _e4 := range _s1 { _out2[_i3] = func() MenuItem__record { var _copy5 func(MenuItem__record) MenuItem__record; _copy5 = func(_s6 MenuItem__record) MenuItem__record { _s6.Children = func(_s7 []MenuItem__record) []MenuItem__record { if _s7 == nil { return nil }; _out8 := make([]MenuItem__record, len(_s7)); for _i9, _e10 := range _s7 { _out8[_i9] = _copy5(_e10) }; return _out8 }(_s6.Children); return _s6 }; return _copy5(_e4) }() }; return _out2 }(func() []MenuItem__record { __src := c.sizes; __out := make([]MenuItem__record, len(__src)); for __i, __item := range __src { __out[__i] = func(s string) MenuItem__record { return MenuItem__record{Label: s, Checked: (s == c.size), Children: []MenuItem__record{}, Select: func() {
 		c.size = s
 	}} }(__item) }; return __out }()))[2].Select()
 	if !((c.size == "Large")) { t.Errorf("assert failed: %s", "(c.size == \"Large\")") }
@@ -611,7 +611,7 @@ func TestAnEntryRunsItsHandler(t *testing.T) {
 		c.saved += 1
 	}}, MenuItem__record{Label: "Close", Disabled: true, Children: []MenuItem__record{}, Select: func() {
 	}}}, Select: func() {
-	}}, MenuItem__record{Label: "Size", Children: slices.Concat(func(_s1 []MenuItem__record) []MenuItem__record { if _s1 == nil { return nil }; _out2 := make([]MenuItem__record, len(_s1)); for _i3, _e4 := range _s1 { _out2[_i3] = func() MenuItem__record { var _copy5 func(MenuItem__record) MenuItem__record; _copy5 = func(_s6 MenuItem__record) MenuItem__record { _s6.Children = func(_s7 []MenuItem__record) []MenuItem__record { if _s7 == nil { return nil }; _out8 := make([]MenuItem__record, len(_s7)); for _i9, _e10 := range _s7 { _out8[_i9] = _copy5(_e10) }; return _out8 }(_s6.Children); return _s6 }; return _copy5(_e4) }() }; return _out2 }(func() []MenuItem__record { __out := make([]MenuItem__record, len(c.sizes)); for __i, __item := range c.sizes { __out[__i] = func(s string) MenuItem__record { return MenuItem__record{Label: s, Checked: (s == c.size), Children: []MenuItem__record{}, Select: func() {
+	}}, MenuItem__record{Label: "Size", Children: slices.Concat(func(_s1 []MenuItem__record) []MenuItem__record { if _s1 == nil { return nil }; _out2 := make([]MenuItem__record, len(_s1)); for _i3, _e4 := range _s1 { _out2[_i3] = func() MenuItem__record { var _copy5 func(MenuItem__record) MenuItem__record; _copy5 = func(_s6 MenuItem__record) MenuItem__record { _s6.Children = func(_s7 []MenuItem__record) []MenuItem__record { if _s7 == nil { return nil }; _out8 := make([]MenuItem__record, len(_s7)); for _i9, _e10 := range _s7 { _out8[_i9] = _copy5(_e10) }; return _out8 }(_s6.Children); return _s6 }; return _copy5(_e4) }() }; return _out2 }(func() []MenuItem__record { __src := c.sizes; __out := make([]MenuItem__record, len(__src)); for __i, __item := range __src { __out[__i] = func(s string) MenuItem__record { return MenuItem__record{Label: s, Checked: (s == c.size), Children: []MenuItem__record{}, Select: func() {
 		c.size = s
 	}} }(__item) }; return __out }())), Select: func() {
 	}}}[0].Select()
@@ -760,8 +760,9 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				}}, MenuItem__record{Label: "Close", Disabled: true, Children: []MenuItem__record{}, Select: func() {
 				}}}, Select: func() {
 				}}, MenuItem__record{Label: "Size", Children: slices.Concat(func() []MenuItem__record {
-					__out := make([]MenuItem__record, len(m.sizes))
-					for __i, __item := range m.sizes {
+					__src := m.sizes
+					__out := make([]MenuItem__record, len(__src))
+					for __i, __item := range __src {
 						__out[__i] = func(s string) MenuItem__record {
 							return MenuItem__record{Label: s, Checked: (s == m.size), Children: []MenuItem__record{}, Select: func() {
 								m.size = s
@@ -1285,7 +1286,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -4182,8 +4188,9 @@ func __renderSlot0(parent cgo.Widget) {
 				}}, MenuItem__record{Label: "Close", Disabled: true, Children: []MenuItem__record{}, Select: func() {
 				}}}, Select: func() {
 				}}, MenuItem__record{Label: "Size", Children: slices.Concat(func() []MenuItem__record {
-					__out := make([]MenuItem__record, len(sizes))
-					for __i, __item := range sizes {
+					__src := sizes
+					__out := make([]MenuItem__record, len(__src))
+					for __i, __item := range __src {
 						__out[__i] = func(s string) MenuItem__record {
 							return MenuItem__record{Label: s, Checked: (s == m.size), Children: []MenuItem__record{}, Select: func() {
 								m.size = s
@@ -5135,9 +5142,6 @@ window.__sngl_boot = () => {
       }
     }
   }
-  function String(v) {
-    return "" + v;
-  }
   var $2 = document.getElementById("$2");
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
@@ -5150,12 +5154,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:07e8314571d17988105999cbcdc125db
+pass sha256:6e27fec5193b9706ea5c23d27aa3aaaa
 -- run/go/fyne --
-pass sha256:4ba65172f082b266087bd66cf3880159
+pass sha256:be5eeb571eae514bd4269e4ec1727f16
 -- run/go/gtk4 --
-pass sha256:2d1e66a8e718ea2335232adb0eccb70a
+pass sha256:234c802974c465f33b210b5b3256e2e3
 -- run/kotlin/android --
 pass sha256:bda4d3ba3d9c961acb40cff52572963d
 -- run/none/html --
-pass sha256:8b1c42808e8eff89c11694bdf73d9a20
+pass sha256:e18ae141314719cad286300f56516a6e

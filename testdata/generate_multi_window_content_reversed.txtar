@@ -78,9 +78,6 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var state = { alphaCount: 0, betaCount: 0, gammaCount: 0, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
   var $1 = document.getElementById("$1");
   var __n2 = document.querySelector('[data-sngl-id="__n2"]');
   $1.addEventListener("click", function() {
@@ -142,9 +139,6 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var state = { alphaCount: 0, betaCount: 0, gammaCount: 0, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
   var $1 = document.getElementById("$1");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $1.addEventListener("click", function() {
@@ -183,9 +177,6 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var state = { alphaCount: 0, betaCount: 0, gammaCount: 0, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
   var $1 = document.getElementById("$1");
   var __n3 = document.querySelector('[data-sngl-id="__n3"]');
   $1.addEventListener("click", function() {
@@ -200,4 +191,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:6e1c9c149af1ba57aa3210afc4edb417
+pass sha256:a2fa3f78bcdbcdb3f04fd14b16c32dab

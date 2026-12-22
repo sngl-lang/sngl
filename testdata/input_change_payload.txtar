@@ -508,12 +508,14 @@ type Row__inst struct {
 	Value__inst1        string
 	Value__inst2        string
 	Edited__inst1       bool
-	__effect0_key       string
-	__effect0_live      []string
-	__effect0_desired   []string
+	__effect0_live      []bool
+	__effect0_desired   []bool
 	__effect1_key       string
 	__effect1_live      []string
 	__effect1_desired   []string
+	__effect2_key       string
+	__effect2_live      []string
+	__effect2_desired   []string
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
@@ -636,6 +638,10 @@ type _ClickState struct {
 	Run func()
 }
 
+type _LeaveState struct {
+	Run func()
+}
+
 type _LookCssState struct {
 	Name string
 	Key  string
@@ -693,9 +699,11 @@ type snglState struct {
 	items               []string
 	value__inst0        string
 	edited__inst0       bool
-	__effect2_key       string
-	__effect2_live      []string
-	__effect2_desired   []string
+	__effect3_live      []bool
+	__effect3_desired   []bool
+	__effect4_key       string
+	__effect4_live      []string
+	__effect4_desired   []string
 	__effects1_settling bool
 	__effects1_pending  bool
 	__effects1_torn     bool
@@ -795,7 +803,12 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		return nil
+		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		if held != nil {
+			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
+			cgo.GtkWindowPresent((*(held)))
+		}
+		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
 	}
 	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
 	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
@@ -931,6 +944,14 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(win)))), "sngl-capture-wrapper", cgo.Pointer(wrapper))
 	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(root)), "sngl-capture-window", cgo.Pointer(win))
 	cgo.GtkWindowPresent(win)
+}
+
+func _rtOnLeave(w cgo.Widget, fn func()) {
+	h := w
+	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(h)), "sngl-leave", _LeaveState{Run: fn})
+	c := cgo.GtkEventControllerFocusNew()
+	cgo.ConnectFocusLeave(cgo.Pointer(c), "leave", _focusLeft, cgo.Pointer(h), 0)
+	cgo.GtkWidgetAddController(h, c)
 }
 
 func SetEntryText(e cgo.Widget, text string) {
@@ -1240,6 +1261,19 @@ func _iconRefresh(box cgo.Widget) {
 	source := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
 	if source != nil {
 		_iconApply(box, (*(source)))
+	}
+}
+
+func _focusLeft(c cgo.Pointer, w cgo.Pointer) {
+	s := func(h any) *_LeaveState {
+		if v, ok := h.(_LeaveState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(w)))), "sngl-leave"))
+	if s != nil {
+		run := (*(s)).Run
+		run()
 	}
 }
 
@@ -3459,7 +3493,7 @@ func __after_sngl_platform_gtk4__hear() {
 }
 
 func Row__new(label string) *Row__inst {
-	__self := &Row__inst{__prop_label: label, __effect0_live: []string{}, __effect0_desired: []string{}, __effect1_live: []string{}, __effect1_desired: []string{}}
+	__self := &Row__inst{__prop_label: label, __effect0_live: []bool{}, __effect0_desired: []bool{}, __effect1_live: []string{}, __effect1_desired: []string{}, __effect2_live: []string{}, __effect2_desired: []string{}}
 	__self.__n4 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(__self.__n4)), cgo.CGtkOrientation(1))
 	_applyLook(__self.__n4, Look{Spaced: true, Spacing: 6})
@@ -3524,24 +3558,24 @@ func Row__commit__inst1(this *Row__inst, v string) {
 }
 
 func Row__effect0_mount(__self *Row__inst) {
-	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(__self.Entry))) != __self.__effect0_key {
-		SetEntryText(__self.Entry, __self.__effect0_key)
-	}
+	_rtOnLeave(__self.Entry, func() {
+		if __self.Edited__inst1 {
+			Row__commit__inst1(__self, cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(__self.Entry))))
+		}
+	})
 }
 
 func Row__effect0_down(__self *Row__inst) {
-	__self.__effect0_desired = []string{}
-	__self.__effect0_desired = append(__self.__effect0_desired, __self.Value__inst1)
+	__self.__effect0_desired = []bool{}
+	__self.__effect0_desired = append(__self.__effect0_desired, true)
 }
 
 func Row__effect0_up(__self *Row__inst) {
 	for __effect0_i, __effect0_k := range __self.__effect0_desired {
 		if __effect0_i >= len(__self.__effect0_live) {
-			__self.__effect0_key = __effect0_k
 			Row__effect0_mount(__self)
 		} else {
 			if __self.__effect0_live[__effect0_i] != __effect0_k {
-				__self.__effect0_key = __effect0_k
 				Row__effect0_mount(__self)
 			}
 		}
@@ -3550,14 +3584,14 @@ func Row__effect0_up(__self *Row__inst) {
 }
 
 func Row__effect1_mount(__self *Row__inst) {
-	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(__self.Entry__1))) != __self.__effect1_key {
-		SetEntryText(__self.Entry__1, __self.__effect1_key)
+	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(__self.Entry))) != __self.__effect1_key {
+		SetEntryText(__self.Entry, __self.__effect1_key)
 	}
 }
 
 func Row__effect1_down(__self *Row__inst) {
 	__self.__effect1_desired = []string{}
-	__self.__effect1_desired = append(__self.__effect1_desired, __self.Value__inst2)
+	__self.__effect1_desired = append(__self.__effect1_desired, __self.Value__inst1)
 }
 
 func Row__effect1_up(__self *Row__inst) {
@@ -3575,6 +3609,32 @@ func Row__effect1_up(__self *Row__inst) {
 	__self.__effect1_live = __self.__effect1_desired
 }
 
+func Row__effect2_mount(__self *Row__inst) {
+	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(__self.Entry__1))) != __self.__effect2_key {
+		SetEntryText(__self.Entry__1, __self.__effect2_key)
+	}
+}
+
+func Row__effect2_down(__self *Row__inst) {
+	__self.__effect2_desired = []string{}
+	__self.__effect2_desired = append(__self.__effect2_desired, __self.Value__inst2)
+}
+
+func Row__effect2_up(__self *Row__inst) {
+	for __effect2_i, __effect2_k := range __self.__effect2_desired {
+		if __effect2_i >= len(__self.__effect2_live) {
+			__self.__effect2_key = __effect2_k
+			Row__effect2_mount(__self)
+		} else {
+			if __self.__effect2_live[__effect2_i] != __effect2_k {
+				__self.__effect2_key = __effect2_k
+				Row__effect2_mount(__self)
+			}
+		}
+	}
+	__self.__effect2_live = __self.__effect2_desired
+}
+
 func Row__effects0_settle(__self *Row__inst) {
 	if !__self.__effects0_torn {
 		if __self.__effects0_settling {
@@ -3586,10 +3646,12 @@ func Row__effects0_settle(__self *Row__inst) {
 			for __self.__effects0_pending && (__self.__effects0_steps < 512) {
 				__self.__effects0_pending = false
 				__self.__effects0_steps = (__self.__effects0_steps + 1)
+				Row__effect2_down(__self)
 				Row__effect1_down(__self)
 				Row__effect0_down(__self)
 				Row__effect0_up(__self)
 				Row__effect1_up(__self)
+				Row__effect2_up(__self)
 			}
 			__self.__effects0_settling = false
 			if __self.__effects0_pending {
@@ -3618,30 +3680,56 @@ func Commit__inst0(v string) {
 	__effects1_settle()
 }
 
-func __effect2_mount() {
-	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(m.entry))) != m.__effect2_key {
-		SetEntryText(m.entry, m.__effect2_key)
-	}
+func __effect3_mount() {
+	_rtOnLeave(m.entry, func() {
+		if m.edited__inst0 {
+			Commit__inst0(cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(m.entry))))
+		}
+	})
 }
 
-func __effect2_down() {
-	m.__effect2_desired = []string{}
-	m.__effect2_desired = append(m.__effect2_desired, m.value__inst0)
+func __effect3_down() {
+	m.__effect3_desired = []bool{}
+	m.__effect3_desired = append(m.__effect3_desired, true)
 }
 
-func __effect2_up() {
-	for __effect2_i, __effect2_k := range m.__effect2_desired {
-		if __effect2_i >= len(m.__effect2_live) {
-			m.__effect2_key = __effect2_k
-			__effect2_mount()
+func __effect3_up() {
+	for __effect3_i, __effect3_k := range m.__effect3_desired {
+		if __effect3_i >= len(m.__effect3_live) {
+			__effect3_mount()
 		} else {
-			if m.__effect2_live[__effect2_i] != __effect2_k {
-				m.__effect2_key = __effect2_k
-				__effect2_mount()
+			if m.__effect3_live[__effect3_i] != __effect3_k {
+				__effect3_mount()
 			}
 		}
 	}
-	m.__effect2_live = m.__effect2_desired
+	m.__effect3_live = m.__effect3_desired
+}
+
+func __effect4_mount() {
+	if cgo.GtkEditableGetText((cgo.PGtkEditable)(unsafe.Pointer(m.entry))) != m.__effect4_key {
+		SetEntryText(m.entry, m.__effect4_key)
+	}
+}
+
+func __effect4_down() {
+	m.__effect4_desired = []string{}
+	m.__effect4_desired = append(m.__effect4_desired, m.value__inst0)
+}
+
+func __effect4_up() {
+	for __effect4_i, __effect4_k := range m.__effect4_desired {
+		if __effect4_i >= len(m.__effect4_live) {
+			m.__effect4_key = __effect4_k
+			__effect4_mount()
+		} else {
+			if m.__effect4_live[__effect4_i] != __effect4_k {
+				m.__effect4_key = __effect4_k
+				__effect4_mount()
+			}
+		}
+	}
+	m.__effect4_live = m.__effect4_desired
 }
 
 func __effects1_settle() {
@@ -3655,8 +3743,10 @@ func __effects1_settle() {
 			for m.__effects1_pending && (m.__effects1_steps < 512) {
 				m.__effects1_pending = false
 				m.__effects1_steps = (m.__effects1_steps + 1)
-				__effect2_down()
-				__effect2_up()
+				__effect4_down()
+				__effect3_down()
+				__effect3_up()
+				__effect4_up()
 			}
 			m.__effects1_settling = false
 			if m.__effects1_pending {
@@ -3782,9 +3872,11 @@ func snglInit() {
 	m.items = []string{"a"}
 	m.value__inst0 = ""
 	m.edited__inst0 = false
-	m.__effect2_key = ""
-	m.__effect2_live = []string{}
-	m.__effect2_desired = []string{}
+	m.__effect3_live = []bool{}
+	m.__effect3_desired = []bool{}
+	m.__effect4_key = ""
+	m.__effect4_live = []string{}
+	m.__effect4_desired = []string{}
 	m.__effects1_settling = false
 	m.__effects1_pending = false
 	m.__effects1_torn = false
@@ -3883,4 +3975,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
 pass sha256:1653c7b94cfcd6ba63096f235d635cd8
 -- run/go/gtk4 --
-pass sha256:fb27f61debcca114ab62a5e34beae22c
+pass sha256:9ad038b8b4ae861faa81efa4feedc76d

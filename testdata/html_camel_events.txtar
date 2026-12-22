@@ -59,9 +59,6 @@ body { font-family: system-ui, sans-serif; }
 (() => {
   // sngl-entry.js
   var state = { n__inst0: 0, visible__inst0: true };
-  function String(v) {
-    return "" + v;
-  }
   if (!customElements.get("sngl-reach-end")) customElements.define("sngl-reach-end", class extends HTMLElement {
     connectedCallback() {
       const box = this.parentElement;
@@ -130,4 +127,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:a5929384ec4cd1b5b48a40a8c5ae102f
+pass sha256:55ffcd217393c7bd24d1e1a8a380cb71

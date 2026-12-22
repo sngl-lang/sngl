@@ -133,8 +133,9 @@ type modelState struct {
 func New() Model {
 	m := Model{&modelState{}}
 	m.totals = func() []int {
-		__out := make([]int, len([]int{1}))
-		for __i, __item := range []int{1} {
+		__src := []int{1}
+		__out := make([]int, len(__src))
+		for __i, __item := range __src {
 			__out[__i] = func(n int) int {
 				var acc int = 0
 				var __iterIdx0 int = -1
@@ -490,4 +491,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:9e412b0585b6bec5f7921d44b16f7e0a
+pass sha256:e578147e149ab7c532ceb77f101f1ce5
