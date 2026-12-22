@@ -935,8 +935,10 @@ build ends, as a component's own first settle runs after its body: a mount
 answering at once patched a node the build had not made yet
 (`cmd/sngl/testdata/instance_mount_during_first_build_runs.txt`). fyne's
 generator holds them (`golang.HoldMountsDuring`); on gtk4 and win32, in Go
-and in C, passPlacement does (`heldMounts`), settling them in the order they
-were built and after the page's own, as the interpreter mounts them. Each
+and in C, passPlacement does (`heldMounts`), settling them after the page's own and siblings in the order
+the page places them, as the interpreter mounts them. A child built inside
+another instance is not a sibling: the interpreter mounts the row first, and
+these targets the child, which finishes building first. Each
 constructor takes a ticket and waits in a map of its record's type, since no
 language holds two types in one list, and a record destroyed while it waits
 leaves the map, since C has given its memory back
