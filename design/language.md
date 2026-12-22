@@ -71,6 +71,14 @@ before lowering the computed to a plain read, leaving `await` outside an
 `async` function. Named computeds are lowered first now
 (`testdata/generate_async_computed_lowered.txtar`).
 
+**A write into a local that holds a value is not a mutation.** Purity asks who
+else could see the write. A struct, a list and a map are values, so `var look = lookOf(s)` is the call's own whatever built it, at any depth of field and
+element (`ir.HoldsValue`); only a write that passes through a `ref` or a host
+object reaches a caller. Purity used to take only a literal as fresh, so a
+const func that adjusted a copy ranked as mutating, never folded, and every
+win32 `Style` literal was translated at run time
+(`testdata/optimize_local_copy_write_fold.sngl`).
+
 A library base is deliberately **not** marked `const`: it would bind every
 override, a program's own included, and a program override whose render reads
 its state is legitimate (it is kept as an instance).
@@ -272,7 +280,10 @@ handler writes its parameter. The temps are named `__held_<param>`, apart from t
 target catches into. A temp a later splice stops reading -- a forwarded
 `error(e)` held once, and then spliced with a handler that ignores its
 parameter -- is settled the same way by `pruneHeld` at the end of
-passInlinePure and passNoInlineComponents. Substituted, the argument was
+passInlinePure and passNoInlineComponents. Folding after the lowering can
+take a temp's last read as well, by folding away the lambda it was handed to,
+and leaves a chain where one held temp only names the next (`var a2 = got; var a1 = a2`), so `lower.SettleTemps` settles both once more after the build's
+second optimize. Substituted, the argument was
 read again at each read: after the handler's own writes, once per read for one
 that does something (`pick(bump())`), and as the place a write to the
 parameter stored to (`at = 5` wrote `items[0].n`). A temp nothing reads is

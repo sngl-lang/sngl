@@ -1,0 +1,57 @@
+// A struct, a list and a map are values, so a local holding one is the call's
+// own whatever it was started from: a function filling it in writes nothing
+// outside the call and folds as one building its answer in a literal does.
+
+import . "sngl:test"
+import . "sngl:ui"
+
+struct Look {
+    gap int
+    pad int
+}
+
+struct Card {
+    look Look
+}
+
+const func lookOf(pad int) Look {
+    var look Look = {gap=0, pad=pad}
+    return look
+}
+
+const func gapped(pad int, gap int) Look {
+    var look = lookOf(pad)
+    if gap > 0 {
+        look.gap = gap
+    }
+    return look
+}
+
+const func first(xs list[int], v int) list[int] {
+    var out = xs
+    out[0] = v
+    return out
+}
+
+const func framed(c Card) Card {
+    var out = c
+    out.look.pad = 9
+    return out
+}
+
+component copies node {
+    var called = gapped(2, 6) == Look{gap=6, pad=2}                         // FOLD true
+    var param = first([1, 2], 7) == [7, 2]                                  // FOLD true
+    var nested = framed({look={gap=1, pad=2}}) == Card{look={gap=1, pad=9}} // FOLD true
+}
+
+func testArgumentIsLeftAsItWas(t Test) {
+    var xs = [1, 2]
+    var card = Card{look={gap=1, pad=2}}
+    var ys = first(xs, 7)
+    var other = framed(card)
+    t.assert(ys[0] == 7)
+    t.assert(xs[0] == 1)
+    t.assert(other.look.pad == 9)
+    t.assert(card.look.pad == 2)
+}

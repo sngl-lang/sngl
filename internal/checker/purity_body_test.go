@@ -36,6 +36,10 @@ struct Outer {
     inner P
 }
 
+struct Holder {
+    at ref[P]
+}
+
 func built(a int) P {
     var r = P{x=0}
     r.x = a
@@ -61,6 +65,23 @@ func reassigned(p P) P {
     return r
 }
 
+func called(a int) P {
+    var r = built(a)
+    r.x = 2
+    return r
+}
+
+func boxed(h Holder) Holder {
+    var r = h
+    r.at.x = 1
+    return r
+}
+
+func throughRef(p ref[P]) int {
+    p.x = 1
+    return p.x
+}
+
 func nested(p P) Outer {
     var r = Outer{inner=p}
     r.inner.x = 1
@@ -78,11 +99,14 @@ func nested(p P) Outer {
 		}
 	}
 	want := map[string]bool{
+		"called":     true,
+		"boxed":      false,
+		"throughRef": false,
 		"built":      true,
 		"element":    true,
-		"aliased":    false,
-		"reassigned": false,
-		"nested":     false,
+		"aliased":    true,
+		"reassigned": true,
+		"nested":     true,
 	}
 	for _, fn := range pkg.Funcs {
 		pure, ok := want[fn.Name]
