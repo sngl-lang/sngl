@@ -1762,6 +1762,7 @@ func (b *builder) buildVisualOrStmt(it nodeIter) ast.Stmt {
 	var args *ast.ArgList
 	var elemID string
 	for !it.done() && it.isNonTerminal() && it.symbol() == StmtPostfixOp {
+		b.bodyIsLast(lastBlock)
 		var id string
 		base, lastBlock, args, id = b.applyStmtPostfixOp(it.enter(), base, lastBlock, args)
 		if id != "" {
@@ -1779,6 +1780,7 @@ func (b *builder) buildVisualOrStmt(it nodeIter) ast.Stmt {
 
 	// Check for trailing assign or toggle
 	if !it.done() {
+		b.bodyIsLast(lastBlock)
 		if it.isNonTerminal() && it.symbol() == AssignOp {
 			op := b.buildAssignOp(it.enter())
 			var val ast.Expr
@@ -1898,6 +1900,14 @@ func splitTypeArgs(e ast.Expr) (ast.Expr, []ast.Expr) {
 		return ix.Operand, ix.Indices
 	}
 	return e, nil
+}
+
+// bodyIsLast refuses what follows a node's body, which the grammar admits and
+// the statement built from it has nowhere to keep the body beside.
+func (b *builder) bodyIsLast(body *ast.StmtBlock) {
+	if body != nil {
+		b.errorf(body.EndPos, "a node's body ends it: nothing follows on its line")
+	}
 }
 
 func (b *builder) applyStmtPostfixOp(it nodeIter, base ast.Expr, lastBlock *ast.StmtBlock, lastArgs *ast.ArgList) (ast.Expr, *ast.StmtBlock, *ast.ArgList, string) {
