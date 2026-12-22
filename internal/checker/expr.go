@@ -622,16 +622,7 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 		t = TypInvalid
 	}
 	c.reportCountedHandleRead(x, sym, t)
-	ident := &ir.Ident{AST: x, Type: t, Name: x.Name, Sym: ir.RefTo(sym)}
-	// An &-bound loop variable has type ref[T]. Auto-deref it to T (an explicit
-	// Unary{Deref}, mirroring Select-operand deref) so reads type-check as the
-	// element type and assignment targets resolve to the dereferenced element.
-	// Lowering rewrites the ref to indexed list access. Only loop vars are
-	// ref-typed at check time, so this never affects other identifiers.
-	if _, isLoop := sym.(*ir.LoopVar); isLoop && t.Kind == ir.TypeRef && len(t.Elems) > 0 {
-		return &ir.Unary{Type: t.Elems[0], Op: ast.UnaryDeref, Operand: ident}
-	}
-	return ident
+	return &ir.Ident{AST: x, Type: t, Name: x.Name, Sym: ir.RefTo(sym)}
 }
 
 // reportCountedHandleRead reports a node handle read from outside the scope it
@@ -964,6 +955,16 @@ func (c *checker) finishBinary(x *ast.BinaryExpr, leftExpr, rightExpr ir.Expr) i
 		}
 	}
 
+	for _, side := range []struct {
+		written ast.Expr
+		t       *ir.Type
+	}{{x.Left, left}, {x.Right, right}} {
+		if side.t.Kind == ir.TypeRef && left.Kind != ir.TypeInvalid && right.Kind != ir.TypeInvalid {
+			c.error(x.Pos, "operator %s not defined for %s and %s%s", x.Op, left, right, derefHint(side.written, side.t))
+			return &ir.Binary{AST: x, Type: TypInvalid, Op: x.Op, Left: leftExpr, Right: rightExpr}
+		}
+	}
+
 	skip := left.Kind == ir.TypeInvalid || right.Kind == ir.TypeInvalid
 
 	var typ *ir.Type
@@ -1153,14 +1154,18 @@ func (c *checker) inferUnary(x *ast.UnaryExpr) ir.Expr {
 			skip = false
 		}
 		if !skip && operand.Kind != ir.TypeBool {
-			c.error(x.Pos, "operator ! not defined for %s", operand)
+			c.error(x.Pos, "operator ! not defined for %s%s", operand, derefHint(x.Operand, operand))
 		}
 		typ = TypBool
 	case ast.UnaryNeg:
 		if !skip && !operand.IsNumeric() {
-			c.error(x.Pos, "operator - not defined for %s", operand)
+			c.error(x.Pos, "operator - not defined for %s%s", operand, derefHint(x.Operand, operand))
+			skip = operand.Kind == ir.TypeRef
 		}
 		typ = operand
+		if skip {
+			typ = TypInvalid
+		}
 	case ast.UnaryAddr:
 		if !skip && !c.isAddressable(operandExpr) {
 			c.error(x.Pos, "cannot take address of non-lvalue expression")
@@ -1183,7 +1188,8 @@ func (c *checker) inferUnary(x *ast.UnaryExpr) ir.Expr {
 
 // isAddressable reports whether e is an lvalue suitable as the operand of `&`.
 // Per the NoLambda spec: Idents resolving to *Var or *Param, Selects bottoming
-// out at one of those, and Index against an addressable list operand.
+// out at one of those or at what a reference refers to, and Index against an
+// addressable list operand.
 func (c *checker) isAddressable(e ir.Expr) bool {
 	switch x := e.(type) {
 	case *ir.Ident:
@@ -1196,6 +1202,8 @@ func (c *checker) isAddressable(e ir.Expr) bool {
 		return c.isAddressable(x.Operand)
 	case *ir.Index:
 		return c.isAddressable(x.Operand)
+	case *ir.Unary:
+		return x.Op == ast.UnaryDeref
 	}
 	return false
 }
@@ -1215,7 +1223,7 @@ func (c *checker) inferTernary(x *ast.TernaryExpr) ir.Expr {
 	// Expecting a bool says what an untyped condition is; it does not refuse
 	// another type, which reached Go as `if n {`.
 	if t := exprType(condExpr); t != nil && t.Kind != ir.TypeInvalid && t.Kind != ir.TypeBool {
-		c.error(x.Pos, "ternary condition must be bool, got %s", t)
+		c.error(x.Pos, "ternary condition must be bool, got %s%s", t, derefHint(x.Cond, t))
 	}
 	// The arms of a ternary are the two branches of an if, so a null test in
 	// the condition narrows them the same way.
@@ -4219,7 +4227,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		c.refuseReadonlyWrite(targetExpr, x.Pos, "assign to")
 		if x.Op == ast.AssignSet {
 			valueExpr = c.coerce(x.Value, valueExpr, targetType, slot{pos: x.Pos, mismatch: func(want, got string) string {
-				return "cannot assign " + got + " to " + want
+				return "cannot assign " + got + " to " + want + derefHint(x.Target, targetType)
 			}})
 		} else if !c.requireValueType(valueType, x.Pos) {
 			// Compound assignment: both sides must be numeric (or string for +=).
@@ -4229,7 +4237,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 				if x.Op == ast.AssignAdd && targetType.Kind == ir.TypeString {
 					// string += string is fine.
 				} else if !targetType.IsNumeric() || !valueType.IsNumeric() {
-					c.error(x.Pos, "cannot assign %s to %s", valueType, targetType)
+					c.error(x.Pos, "cannot assign %s to %s%s", valueType, targetType, derefHint(x.Target, targetType))
 				} else if !valueType.IsAssignableTo(targetType) {
 					c.error(x.Pos, "cannot assign %s to %s", valueType, targetType)
 				} else {
@@ -4247,7 +4255,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 		restoreLvalue()
 		t := exprType(targetExpr)
 		if t != nil && t.Kind != ir.TypeBool && t.Kind != ir.TypeInvalid {
-			c.error(x.Pos, "toggle target must be bool, got %s", t)
+			c.error(x.Pos, "toggle target must be bool, got %s%s", t, derefHint(x.Target, t))
 		}
 		c.refuseNodePropAssign(targetExpr, x.Pos, "toggle")
 		c.refuseReadonlyWrite(targetExpr, x.Pos, "toggle")
@@ -4467,7 +4475,7 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 			condType = ret
 		}
 		if condType.Kind != ir.TypeInvalid && condType.Kind != ir.TypeBool {
-			c.error(x.Pos, "if condition must be bool, got %s", condType)
+			c.error(x.Pos, "if condition must be bool, got %s%s", condType, derefHint(x.Cond, condType))
 		}
 		thenFacts := map[narrowKey]narrowFact{}
 		narrowingsFrom(condExpr, true, thenFacts)
@@ -4553,9 +4561,9 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 				elemRef = false
 			}
 		}
-		// elemDeclType wraps the element type in ref[T] when &-bound so reads
-		// auto-deref and field/element writes type-check as lvalues; the
-		// lowering rewrites uses to indexed list access.
+		// elemDeclType wraps the element type in ref[T] when &-bound, so the
+		// variable is used as a ref parameter is; the lowering rewrites uses
+		// to indexed list access.
 		elemDeclType := func(t *ir.Type) *ir.Type {
 			if elemRef {
 				return ir.RefOf(t)
@@ -4635,6 +4643,16 @@ func (c *checker) checkStmt(s ast.Stmt) ir.Stmt {
 			} else {
 				declKey(TypInvalid)
 			}
+		}
+		if elemRef {
+			elem := keySym
+			if x.Value != "" {
+				elem = valueSym
+			}
+			if c.refLoopList == nil {
+				c.refLoopList = map[*ir.LoopVar]ir.Symbol{}
+			}
+			c.refLoopList[elem] = rootSymbolOf(iterExpr)
 		}
 		c.loopDepth++
 		// An element of an addressable list is what `&` can bind instead,

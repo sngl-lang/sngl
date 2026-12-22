@@ -117,6 +117,8 @@ g(s)                                        // hands on the reference itself
 - **Narrowing** follows `*`: after `*value != null`, `*value` is not an
   option, under the conditions that narrow a variable today.
 - A bare `ref` where a `T` is expected is an error that suggests `*`.
+- A declaration takes no type from a bare `ref`: `var m = x` is an error that
+  suggests `*x`, since a reference is handed on and not kept.
 
 ### An event is a `func` with no result
 

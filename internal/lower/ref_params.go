@@ -608,9 +608,15 @@ func (h *refHoister) args(c *ir.Call) *ir.Call {
 
 // derefArg is what a by-reference argument passes: the value at the place
 // `&x` names, or at a by-reference parameter of the caller's, which is a value
-// itself once this pass is done. Any other read through a reference -- an
-// element an unlowered `&` loop binds -- stays one.
+// itself once this pass is done. An element an unlowered `&` loop binds is
+// still a reference, so it is read through, and any other read through a
+// reference stays one.
 func derefArg(pkg *ir.Package, e ir.Expr) ir.Expr {
+	if id, ok := e.(*ir.Ident); ok && id.Type != nil && id.Type.Kind == ir.TypeRef {
+		if _, isLoop := id.Sym.In(pkg).(*ir.LoopVar); isLoop {
+			return &ir.Unary{Type: id.Type.Elems[0], Op: ast.UnaryDeref, Operand: id}
+		}
+	}
 	u, ok := e.(*ir.Unary)
 	if !ok {
 		return e

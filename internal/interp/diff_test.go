@@ -58,7 +58,7 @@ component main node {
         // Bound by &, so its copies are matched by position: a string
         // would be its own copy's identity.
         for var &it = items {
-            text(value=it)
+            text(value=*it)
         }
     }
 }

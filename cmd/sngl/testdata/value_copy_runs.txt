@@ -108,7 +108,7 @@ component box ui.node {
 
     func referenced() {
         for var &x = xs {
-            ys.push(x)
+            ys.push(*x)
             x.n = 9
         }
         out = "{ys[0].n} {xs[0].n}"

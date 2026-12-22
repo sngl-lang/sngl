@@ -76,6 +76,40 @@ func (c *checker) verifyRefCoercions(pkg *ir.Package) {
 	}
 }
 
+// derefHint is what a diagnostic refusing a reference where its value is
+// wanted adds: how to write the value. It is empty for any other type.
+func derefHint(written ast.Expr, got *ir.Type) string {
+	if got == nil || got.Kind != ir.TypeRef {
+		return ""
+	}
+	switch written.(type) {
+	case *ast.IdentExpr, *ast.SelectExpr:
+		return "; write *" + exprSpelling(written) + " for the value it refers to"
+	}
+	return "; write * before it for the value it refers to"
+}
+
+// refuseHeldRef refuses a declaration that would take the type of a
+// reference it is given: a reference is handed on, not kept.
+func (c *checker) refuseHeldRef(init ir.Expr, t *ir.Type, at ast.Pos) bool {
+	if t == nil || t.Kind != ir.TypeRef {
+		return false
+	}
+	var written ast.Expr
+	switch x := init.(type) {
+	case *ir.Unary:
+		if x.Op == ast.UnaryAddr {
+			return false
+		}
+	case *ir.Ident:
+		if x.AST != nil {
+			written = x.AST
+		}
+	}
+	c.error(at, "a declaration holds a value, and this is a %s%s", t, derefHint(written, t))
+	return true
+}
+
 // paramOwners maps each parameter to the function that declares it.
 func paramOwners(pkg *ir.Package) map[*ir.Param]*ir.Func {
 	owners := map[*ir.Param]*ir.Func{}

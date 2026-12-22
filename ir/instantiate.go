@@ -279,9 +279,20 @@ func addOwnDecls(own map[uintptr]bool, stmts []Stmt) {
 // parameter constrained to one. A binding may itself name a type parameter
 // (the checker binds a callee's T to a caller's); one that wants concrete
 // types only drops those.
+//
+// A reference binds a parameter to the type it refers to: it is handed on, not
+// a value a T holds, so `f(r)` for an `x T` is a mismatch that says to write
+// `*r`. A value given for a `ref[T]` binds T to its own type.
 func BindTypeParams(pattern, arg *Type, bindings map[string]*Type) {
 	if pattern == nil || arg == nil {
 		return
+	}
+	if (pattern.Kind == TypeRef) != (arg.Kind == TypeRef) {
+		if pattern.Kind == TypeRef {
+			pattern = pattern.Elems[0]
+		} else {
+			arg = arg.Elems[0]
+		}
 	}
 	if pattern.Kind == TypeTypeParam {
 		if _, ok := bindings[pattern.ParamName]; !ok {

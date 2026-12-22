@@ -68,7 +68,7 @@ ui.app(title="Writes") {
         ui.checkbox(:checked=item.done, label=item.text)
     }
     for var &item = todos {
-        row(:todo=item)
+        row(:todo=*item)
     }
 }
 -- out/kotlin/android/MainScreen.kt --

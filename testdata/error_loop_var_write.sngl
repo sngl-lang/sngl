@@ -42,7 +42,7 @@ func references() {
         t.tags.push(1)
     }
     for var i, &n = ns {
-        n += i
+        *n += i
     }
 }
 

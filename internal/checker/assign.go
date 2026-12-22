@@ -147,7 +147,7 @@ func (c *checker) coerce(written ast.Expr, val ir.Expr, want *ir.Type, s slot) i
 			return val
 		}
 		w, g := ir.Contrast(want, got)
-		c.error(pos, "%s", s.mismatch(w, g))
+		c.error(pos, "%s%s", s.mismatch(w, g), derefHint(written, got))
 		return val
 	}
 	c.validateStringDomainLiteral(pos, want, val)

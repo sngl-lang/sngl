@@ -1,0 +1,52 @@
+// A ref is not the value it refers to, whether a parameter or an `&` loop
+// variable holds it: `*x` is the value, and the diagnostic says so. A field, a
+// method and an interpolation go through the ref, and `x` alone hands it on.
+import "sngl:ui"
+
+func same[T any](x T) => x
+
+func param(n ref[int]) {
+    var m int = n       // ERROR(check) "write *n for the value it refers to"
+    if n == 1 { m = 0 } // ERROR(check) "operator == not defined for ref[int] and int; write *n for the value it refers to"
+    n = 4               // ERROR(check) "cannot assign int to ref[int]; write *n for the value it refers to"
+    n += m              // ERROR(check) "cannot assign int to ref[int]; write *n for the value it refers to"
+    *n += "{n}".length()
+}
+
+component main ui.node {
+    var xs = [1, 2]
+    var flags = [true]
+    var ys = [1]
+
+    func loops() {
+        for var &x = xs {
+            x = 3           // ERROR(check) "cannot assign int to ref[int]; write *x for the value it refers to"
+            ys.push(x)      // ERROR(check) "cannot pass ref[int] as int; write *x for the value it refers to"
+            var held = x    // ERROR(check) "a declaration holds a value, and this is a ref[int]; write *x for the value it refers to"
+            var y = same(x) // ERROR(check) "cannot pass ref[int] as int; write *x for the value it refers to"
+            var z = -x      // ERROR(check) "operator - not defined for ref[int]; write *x for the value it refers to"
+            param(x)
+            var fine = *x + 1
+        }
+        for var &on = flags {
+            on!!              // ERROR(check) "toggle target must be bool, got ref[bool]; write *on for the value it refers to"
+            if on { ys = [] } // ERROR(check) "if condition must be bool, got ref[bool]; write *on for the value it refers to"
+            *on = !*on
+        }
+    }
+
+    ui.vbox {
+        for var &x = xs {
+            effect(on=x, @update { ys = [] }) // ERROR(check) "cannot use ref[int] as int for prop \"on\" on component effect; write *x for the value it refers to"
+            effect(on=*x, @update { ys = [] })
+        }
+        for var &on = flags {
+            ui.checkbox(disabled=on) // ERROR(check) "cannot use ref[bool] as bool for prop \"disabled\" on component checkbox; write *on for the value it refers to"
+            ui.checkbox(disabled=*on, :checked=*on)
+        }
+    }
+}
+
+ui.app {
+    main
+}

@@ -93,7 +93,7 @@ component changes ui.node {
     func bump() {
         for var k, &x = xs {
             if k == 1 {
-                x += 1
+                *x += 1
             }
         }
     }

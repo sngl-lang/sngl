@@ -620,7 +620,7 @@ of the option's element type is.
 `ref[T]` is a mutable reference to a value of type `T`: what holds one goes on
 seeing what the referenced cell becomes. `&x` makes one and `*r` reads through
 it. References arise chiefly from reference loop variables (`for var &x = xs`),
-which make writes to the loop variable flow back to the underlying list element
+which refer to the list's own elements
 (see [The for statement](#the-for-statement)). A parameter declared `ref[T]`
 is the caller's cell: `f(&x)` hands it `x`, a field of it is read and written
 as one of the value is (`p.n = 5`), a method of it is called through it, and
@@ -1917,9 +1917,10 @@ does everywhere else a name is introduced. It is also what tells the two forms
 apart: without it, the head is the iterable alone.
 
 The loop variables are scoped to the loop body. Prefixing the element variable
-with `&` (`for var &x = xs`, `for var i, &x = xs`) binds it as a `ref[T]`, so that
-assigning to `x` — or to a field of `x` — writes through to the underlying list
-element by index. The index variable may not be taken by reference.
+with `&` (`for var &x = xs`, `for var i, &x = xs`) binds it as a `ref[T]` to the
+element, used as a [`ref[T]` parameter](#references) is: `*x` is the element,
+read or assigned, a field of it is written as `x.done = true`, and `x` alone hands the reference to a
+function that takes one. A write through it lands in the list. The index variable may not be taken by reference.
 
 Every other loop variable is read-only, of type `readonly[T]`: a plain element
 variable is a copy of the element, and the index, a map's key and value, and an
@@ -2465,8 +2466,8 @@ functions are re-evaluated because of what they read.
 
 ### References in loops
 
-A reference loop variable (`for var &x = xs`) makes assignments to the element — and
-to its fields — write back to the list by index, as described under
+A write through a reference loop variable (`for var &x = xs`), to the element
+(`*x = v`) or to a field of it, lands in the list, as described under
 [The for statement](#the-for-statement). This is the supported way to mutate a
 list's elements in place; structs are otherwise value types and copying them
 would discard the mutation.

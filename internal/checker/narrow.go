@@ -27,7 +27,10 @@ import (
 // declaration is a different thing to narrow.
 type narrowKey struct {
 	root ir.Symbol
-	path string // "" for the root itself, "next.value" for a field path
+	// path is "" for the root itself and "next.value" for a field path. What
+	// a reference refers to is a step of its own, "*": `*r` and `r` are
+	// different things to narrow, and only the first is ever an option.
+	path string
 }
 
 // narrowFact is what the test established about that path.
@@ -82,8 +85,8 @@ func (c *checker) applyNarrowing(e ir.Expr) ir.Expr {
 }
 
 // narrowKeyOf peels a field path down to the symbol it is rooted at. Only a
-// variable, parameter or loop variable roots one, and only field reads and
-// literal indexes extend it: two literals name two elements, while any other
+// variable, parameter or loop variable roots one, and only field reads, a
+// dereference and literal indexes extend it: two literals name two elements, while any other
 // index could spell one a literal names, so a write through it has no key and
 // invalidates everything under its root.
 func narrowKeyOf(e ir.Expr) (narrowKey, bool) {
@@ -107,6 +110,12 @@ func narrowKeyOf(e ir.Expr) (narrowKey, bool) {
 			if from == nil || from.Kind != ir.TypeOption || len(from.Elems) != 1 || !from.Elems[0].Equal(n.Type) {
 				return narrowKey{}, false
 			}
+			e = n.Operand
+		case *ir.Unary:
+			if n.Op != ast.UnaryDeref {
+				return narrowKey{}, false
+			}
+			segs = append(segs, "*")
 			e = n.Operand
 		case *ir.Ident:
 			switch n.Sym.Raw.(type) {
@@ -268,8 +277,15 @@ func narrowSpelling(k narrowKey) string {
 	if k.root != nil {
 		name = k.root.SymName()
 	}
-	if k.path == "" {
+	switch k.path {
+	case "":
 		return name
+	case "*":
+		return "*" + name
+	}
+	// A field is read through a reference without the `*`.
+	if field, ok := strings.CutPrefix(k.path, "*."); ok {
+		return strings.ReplaceAll(name+"."+field, ".[", "[")
 	}
 	return strings.ReplaceAll(name+"."+k.path, ".[", "[")
 }
@@ -405,10 +421,24 @@ func (v *narrowValidator) report(pos ast.Pos, what string) {
 // one; any other shape rooted at the same symbol -- an index, a deref, a
 // receiver -- is taken conservatively.
 func (v *narrowValidator) invalidatedBy(target ir.Expr) bool {
-	if key, ok := narrowKeyOf(target); ok {
-		return key.root == v.chk.key.root && pathPrefixOf(key.path, v.chk.key.path)
+	if key, ok := narrowKeyOf(target); ok && key.root == v.chk.key.root {
+		return pathPrefixOf(key.path, v.chk.key.path)
 	}
-	return rootSymbolOf(target) == v.chk.key.root
+	root := rootSymbolOf(target)
+	return root != nil && v.c.refRoot(root) == v.c.refRoot(v.chk.key.root)
+}
+
+// refRoot is the symbol whose storage sym names: the root of the list an `&`
+// loop binds an element of, and otherwise sym itself. A write to the list, or
+// through another loop's reference into it, may be a write to the element.
+func (c *checker) refRoot(sym ir.Symbol) ir.Symbol {
+	for {
+		lv, ok := sym.(*ir.LoopVar)
+		if !ok || c.refLoopList[lv] == nil {
+			return sym
+		}
+		sym = c.refLoopList[lv]
+	}
 }
 
 func rootSymbolOf(e ir.Expr) ir.Symbol {
@@ -489,13 +519,19 @@ func (v *narrowValidator) visitCall(x *ir.Call) {
 	// A callee can only reach the narrowed value if it is reactive state -- a
 	// package or component var. A local, parameter or loop variable is
 	// unreachable from a callee unless it was passed by reference, which the
-	// UnaryAddr case above already refuses.
+	// UnaryAddr case above already refuses, or is a reference handed on.
 	//
 	// The question asked of the callee is its transitive Purity rather than
 	// its Writes set: the fixed point in checkBodies propagates purity and not
 	// Writes, so a function that writes the var only through a callee has an
 	// empty Writes of its own.
-	root, ok := v.chk.key.root.(*ir.Var)
+	for _, a := range x.Args {
+		if id, ok := a.Value.(*ir.Ident); ok && id.Type != nil && id.Type.Kind == ir.TypeRef && v.invalidatedBy(id) {
+			v.report(callPos(x, v.chk.fact.pos), "taken by reference in this branch")
+			return
+		}
+	}
+	root, ok := v.c.refRoot(v.chk.key.root).(*ir.Var)
 	if !ok {
 		return
 	}
