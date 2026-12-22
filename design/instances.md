@@ -556,7 +556,7 @@ props it reads (`propsRead`), an `@unmount` that reads a prop, a loop's variable
 or a function or handler of the component is held in `rememberUpdatedState`
 (`holdUnmount`), and the readers a test build registers are registered again
 when a prop they read changes. A computed reading a `#[macro.untracked]` var is
-not remembered at all, so it is made again with the props. A copy told
+not remembered at all: each composition makes it over the props it holds. A copy told
 apart by its position said goodbye to the element it mounted with
 (`cmd/sngl/testdata/copy_reads_the_prop_it_holds_runs.txt`).
 
