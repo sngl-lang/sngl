@@ -247,13 +247,11 @@ func init() {
 	// --- color ---
 	regImp("color.hex", []string{"duckfam.us/sngl/pkg/go/snglcolor"}, func(a []string) string { return "snglcolor.Hex(" + a[0] + ")" })
 
-	// --- File ---
+	// --- Alert ---
 	// Alert.* is deliberately absent: GoIRContext.evalAlertCall owns it, so a
 	// platform can replace it (gtk4 writes to os.Stderr) and the default
 	// appends to m.toasts. An emitter here would win over both — the platform
 	// would keep declaring the "os" import for a call that no longer used it.
-	reg("File.pick", func(a []string) string { return `""` })
-	reg("File.pickFolder", func(a []string) string { return `""` })
 
 	// --- intl (locale-aware formatting) ---
 	// Each maps to the same-named entry point in the Go i18n runtime; the

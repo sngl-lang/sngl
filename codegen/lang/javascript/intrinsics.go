@@ -221,7 +221,7 @@ func init() {
 			`.map(v => v.toString(16).padStart(2, "0")).join(""))(` + a[0] + ")"
 	})
 
-	// --- Alert and File ---
+	// --- Alert ---
 	reg("Alert.toast", func(a []string) string {
 		return `(function(){var __d=document.createElement("div");__d.textContent=` + a[0] + `;__d.style.cssText="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:12px 24px;border-radius:8px;color:#fff;z-index:9999;background:#333";document.body.appendChild(__d);setTimeout(function(){__d.remove()},3000)})()`
 	})
@@ -234,10 +234,6 @@ func init() {
 		}
 		return "((__h, __m) => __h != null ? __h(__m) : confirm(__m))(" + a[1] + ", " + a[0] + ")"
 	})
-	// A file dialog has no synchronous form in a browser; answer as the Go
-	// backend does rather than emit something that cannot return a path.
-	reg("File.pick", func(a []string) string { return `""` })
-	reg("File.pickFolder", func(a []string) string { return `""` })
 
 	reg("list.push", func(a []string) string { return a[0] + ".push(" + a[1] + ")" })
 	// splice reads a negative index as an offset from the end; an out-of-range
