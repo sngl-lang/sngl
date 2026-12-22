@@ -337,6 +337,12 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 		ctx.Fail(err)
 	}
 	info.screen = screen
+	for _, o := range ir.Owners(pkg) {
+		if v := ir.ViewUntracked(pkg, o.Stmts()); v != nil {
+			ctx.Fail(ir.Decline("bubbletea", "a view reads %q, which is #[macro.untracked], and a terminal draws the whole view again after every event, so it would show a write that redraws nothing; keep what a view shows in a var that is tracked", v.WrittenName()))
+			break
+		}
+	}
 
 	for _, path := range golang.BaseImports(pkg) {
 		gc.RequireImport(path)

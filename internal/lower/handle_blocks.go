@@ -45,7 +45,7 @@ func lowerHandleBlocks(pkg *ir.Package, caps Features, _ Options) error {
 	if pkg == nil || !caps.InstanceState {
 		return nil
 	}
-	st := &slotChildSynth{pkg: pkg, reactive: collectReactiveVars(pkg), cells: map[ir.Symbol]bool{}, owned: ownedFuncs(pkg)}
+	st := &slotChildSynth{pkg: pkg, reactive: programVars(pkg), cells: map[ir.Symbol]bool{}, owned: ownedFuncs(pkg)}
 	for _, c := range pkg.Components {
 		for _, p := range c.Props {
 			st.cells[p.Sym] = true

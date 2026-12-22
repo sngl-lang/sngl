@@ -605,6 +605,21 @@ func add() {
 
 What a function builds is its own to write, so a function may fill a local list and return it.
 
+`#[macro.untracked]` is the way out, and it goes on one of two things. On a var, it says the var is bookkeeping no view follows: a cache, a counter that hands out ids, a handle kept for later. Any function may write it, and a write redraws nothing, so keep what a view shows in an ordinary var. On a function, it lets the function answer a value and write state that does redraw, which is what a host callback such as `onKeyUp` needs:
+
+<!-- SNGL-component -->
+
+```sngl
+#[macro.untracked]
+var issued = 0
+func next() int {
+    issued += 1
+    return issued
+}
+```
+
+Prefer the mark on the var. A marked function's writes land where the target evaluates the call, so call one in a statement of its own and never as an index beside what it writes.
+
 ### Type methods
 
 Attach a function to a type with a dotted name. The first parameter is the receiver:

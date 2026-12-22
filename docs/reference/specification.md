@@ -1251,6 +1251,9 @@ Both forms have a grouped variant — `const ( … )` and `var ( … )` — that
 several specifications inside parentheses. A `var` takes no handler: code that
 runs after a write to one is an [effect](#effects) keyed on it.
 
+A `var` marked `#[macro.untracked]` is ordinary storage and takes no part in
+[reactivity](#untracked-variables).
+
 ### The const prefix
 
 `const` says *this is known at compile time*, and so takes no part in
@@ -1379,8 +1382,12 @@ with memory the overflow wrote.
 Every function is classified by its effect on state:
 
 - **pure** — reads neither variables nor state, only its parameters;
-- **read-only** — reads state but assigns to none;
+- **read-only** — reads variables but writes no state;
 - **mutating** — writes at least one state variable.
+
+An [untracked variable](#untracked-variables) is not state, so writing one
+does not make a function mutating; a function that reads or writes one is
+read-only and never pure.
 
 The classification follows from the body and what it calls. It is *inferred*,
 and promises nothing to a caller: a change to the body changes it.
@@ -1423,6 +1430,17 @@ request sent, a random number drawn -- and a function that returns a value may
 call it. A call of one is taken to write each `ref` it is handed, and to run
 each function. Which of two host effects in one expression comes first is the
 target's to say.
+
+**A function marked `#[macro.untracked]` is exempt**: it may return a value and
+write state, for a counter that hands out the number it issued or a method a
+host calls and wants an answer from. Its writes are writes like any other and
+update what depends on them; the exemption is from the rule alone. What it
+gives up is the rule's guarantee. A caller is not told that it writes, and
+`slots[at] = next()`, where `next` is marked and writes `at`, writes the slot
+the target's order of evaluation picks. Ordering such a call is the author's
+to do, by making it a statement of its own: `var n = next()`. The mark goes on
+a function or a method, and on no function literal, which is judged by the rule
+wherever it is written.
 
 ### Const functions
 
@@ -2497,6 +2515,41 @@ keeps current. Use `var` for state and `func` for anything derived from it.
 A handler runs when its event fires. What a handler reads does not subscribe
 it to anything; only node properties, conditions, loop heads and computed
 functions are re-evaluated because of what they read.
+
+### Untracked variables
+
+`#[macro.untracked]` on a `var` of the package, of a component or of a view's
+block makes it storage and not state:
+
+```sngl
+#[macro.untracked]
+var issued = 0
+
+func next() int {
+    issued += 1
+    return issued
+}
+```
+
+A read is the value it holds when it is read. A write updates nothing: it
+redraws no node, makes no derived value answer again and fires no effect. Any
+function may write one, a function that returns a value included, directly,
+through a `ref` or by a mutating method.
+
+A view may read one, directly or through a function, and shows the value it
+held when that part of the view was last drawn. Which writes draw it again is
+the target's to say, beyond that a write of a reactive variable the same
+expression reads always does, and that a write of the untracked one never does.
+A target that draws its whole view after every event cannot keep to that, and
+refuses such a view: `bubbletea` does. So does a compiled target asked, through
+an `#id`, for a node's property that shows one, since the node shows what the
+variable held and the target has no way to read it back.
+
+What would have to follow the variable's writes is an error: an effect's `on`
+that reads one, a two-way property bound to one, and a `for var &x` in a view
+over one. So is the mark on anything else: a constant, a component's
+parameter, a field, a type, a component, or a variable of a function's body,
+which is no state to begin with.
 
 ### References in loops
 

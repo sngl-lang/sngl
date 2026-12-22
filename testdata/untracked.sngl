@@ -1,6 +1,7 @@
 // `#[macro.untracked]` makes a var storage rather than state, so a function
 // that returns a value may write it, and lets a marked function write state and
 // return a value.
+// SKIP(codegen) "a terminal refuses the view that shows one, and no per-platform harness registers sngl:platform/none; the interpreter runs it and untracked_runs.txt covers each target"
 
 import "sngl:platform/none"
 import macro "sngl:macro"

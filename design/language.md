@@ -77,15 +77,49 @@ functions, unless it is const or `readonly`.
 
 **A target's package is the host**, so its functions are natives to the rule
 and exempt from it: win32's constructors answer the window they record in
-`_ctls`, and a window procedure answers C. A program has no such exemption,
-so a callback a host wants an answer from -- a `GSourceFunc`, a
-`#[kt.override]` func answering a bool -- may not write state either
-(`testdata/error_value_func_writes.sngl`, `error_value_method_writes.sngl`,
-`value_func_effects.sngl`).
+`_ctls`, and a window procedure answers C. A program's callback a host wants
+an answer from -- a `GSourceFunc`, a `#[kt.override]` func answering a bool --
+is held to it unless its func says `#[macro.untracked]`, which the error on a
+`#[kt.override]` func suggests (`testdata/error_value_func_writes.sngl`,
+`error_value_method_writes.sngl`, `value_func_effects.sngl`,
+`android_kt_override_untracked.txtar`). The mark on a func (`Func.Untracked`)
+is read by the rule and by nothing else: its writes are state's, redraw as any
+write does, and give it `PurityMutates`. Nothing orders a marked call within a
+statement; the order is the author's.
+
+**An untracked var is storage** (`ir.Var.Untracked`, `#[macro.untracked]` on a
+var). One field says it for every target: `collectReactiveVars` leaves it out,
+so no pass writes an updater, a key or a memo for it, and a splice's copy of
+the var carries it. `programVars` is the set with it in, for a pass that asks
+something else: what an off-loop write must post to the UI thread, what a slot
+lifted into an instance must be handed, which branch may not be decided at
+build time. Writing one sets `Func.WritesUntracked` and not `PurityMutates`,
+and raises a pure function to read-only, so nothing folds, merges or inlines a
+call of it (`cmd/sngl/testdata/untracked_runs.txt`, twice).
+
+What shows one is as it was last drawn. html, fyne, gtk4 and win32 get that from
+having no updater. On Compose the var is a plain property of the state class, or
+a `SnglUntracked` cell `remember`ed by a component composed on its own, and a
+computed over one is read each time rather than by `derivedStateOf`, which would
+keep its first answer (`testdata/untracked.txtar`, `untracked_view.txtar`). The
+interpreter mounts the whole view after everything that runs, so it holds what
+an expression over one evaluated to until state is next written
+(`internal/interp/held.go`). Bubble Tea redraws the frame after every message
+and has nowhere to hold it, so it declines a view that shows one
+(`ir.ViewUntracked`); a function a view calls that writes the var itself, a
+cache, is not showing it. A test's or a program's read of such a prop through an
+`#id` is answered with the prop's expression on a compiled target, which would
+read the var now, so it is declined (`declineUntrackedRead`); a test asks a
+func the view calls what it answered instead (`untracked_runs.txt`, drawn).
+
+Refused at check are the places that would have to follow a write
+(`checkUntrackedInViews`, `testdata/error_untracked.sngl`): an effect's `on`, a
+two-way binding -- a Compose field shows what its state holds, so typing in one
+showed nothing -- and a `&` loop in a view.
 
 **Inferred purity counts a call it knows nothing about.** An undeclared
 native's `Purity` is `PurityUnknown`, which ranks *below* pure, so
-`highestCalledPurity` used to let it through: a function whose body only calls
+`calledEffects` used to let it through: a function whose body only calls
 one came out pure, and passCSE merged `roll() + roll()` into one roll
 (`testdata/cse_unknown_native_not_shared.txtar`). Such a call now counts as
 read-only -- the host may answer differently each time, and it has no way to

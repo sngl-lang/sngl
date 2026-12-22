@@ -147,7 +147,7 @@ func (h *navHrefs) checkPage(pg *navPage) error {
 //
 // A stack navigating in place is not a document's, and is left out (skip).
 func refuseStacksUnderReactiveIf(pkg *ir.Package, skip func(*ir.NodeInst) bool) error {
-	fx := &effectState{pkg: pkg, reactive: collectReactiveVars(pkg)}
+	fx := &effectState{pkg: pkg, reactive: programVars(pkg)}
 	var walk func(stmts []ir.Stmt, reactive bool) error
 	walk = func(stmts []ir.Stmt, reactive bool) error {
 		for _, s := range stmts {
