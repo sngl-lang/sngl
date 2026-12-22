@@ -837,7 +837,11 @@ func (env *Env) evalI18nPrimitiveCall(method string, args []ir.CallArg) (any, bo
 		if err != nil {
 			return nil, true, err
 		}
-		return tr.Tr(fmt.Sprintf("%v", keyV), fmt.Sprintf("%v", tmplV), toStringAnyMap(argsV)), true, nil
+		fields, err := env.translationArgs(argsV)
+		if err != nil {
+			return nil, true, err
+		}
+		return tr.Tr(fmt.Sprintf("%v", keyV), fmt.Sprintf("%v", tmplV), fields), true, nil
 	case "i18n._format":
 		if len(args) < 3 {
 			return nil, true, fmt.Errorf("%s requires 3 arguments", method)
@@ -850,7 +854,11 @@ func (env *Env) evalI18nPrimitiveCall(method string, args []ir.CallArg) (any, bo
 		if err != nil {
 			return nil, true, err
 		}
-		return tr.Format(fmt.Sprintf("%v", tmplV), toStringAnyMap(argsV)), true, nil
+		fields, err := env.translationArgs(argsV)
+		if err != nil {
+			return nil, true, err
+		}
+		return tr.Format(fmt.Sprintf("%v", tmplV), fields), true, nil
 	case "i18n._numberInt":
 		if len(args) < 3 {
 			return nil, true, fmt.Errorf("%s requires 3 arguments", method)
@@ -991,7 +999,10 @@ func (env *Env) evalI18nCall(funcName string, args []ir.CallArg) (any, bool, err
 			return nil, true, err
 		}
 		key := fmt.Sprintf("%v", keyVal)
-		argsMap := toStringAnyMap(argsVal)
+		argsMap, err := env.translationArgs(argsVal)
+		if err != nil {
+			return nil, true, err
+		}
 		return tr.Tr(key, key, argsMap), true, nil
 
 	case "format":
@@ -1007,7 +1018,10 @@ func (env *Env) evalI18nCall(funcName string, args []ir.CallArg) (any, bool, err
 			return nil, true, err
 		}
 		tmpl := fmt.Sprintf("%v", tmplVal)
-		argsMap := toStringAnyMap(argsVal)
+		argsMap, err := env.translationArgs(argsVal)
+		if err != nil {
+			return nil, true, err
+		}
 		return tr.Format(tmpl, argsMap), true, nil
 
 	case "numberInt":
@@ -1114,6 +1128,29 @@ func toStringAnyMap(v any) map[string]any {
 		return m
 	}
 	return map[string]any{}
+}
+
+// translationArgs is the record a translation reads its placeholders from, by
+// field name. A unit is the text its type's format writes; the value prints
+// itself as the format the compiler declares does.
+func (env *Env) translationArgs(v any) (map[string]any, error) {
+	args := maps.Clone(toStringAnyMap(v))
+	for name, val := range args {
+		u, ok := val.(unitValue)
+		if !ok || u.Table == nil || u.Table.Decl == nil || env.Pkg == nil || env.Pkg.Symbols == nil {
+			continue
+		}
+		fn, _, ok := ir.ResolveMethod(nil, env.Pkg.Symbols.Root, u.Table.Decl.SymType(), "format")
+		if !ok || ir.IsDefaultFormat(fn) {
+			continue
+		}
+		text, err := env.callUserFuncArgValues(fn, []ir.CallArg{{}}, []any{val})
+		if err != nil {
+			return nil, err
+		}
+		args[name] = text
+	}
+	return args, nil
 }
 
 // toStringStringMap coerces a runtime value to map[string]string.
