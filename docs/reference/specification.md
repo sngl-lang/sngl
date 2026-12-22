@@ -340,9 +340,14 @@ A macro attribute begins with `#[` and ends with the matching `]`. It decorates
 what follows it: a declaration, a statement, a function parameter or a
 component prop.
 
-```
+<!-- BEGIN GENERATED: grammar-macro-attributes -->
+
+```ebnf
 MacroAttr = "#[" ( IDENT [ "." ( IDENT | "component" ) ] | "component" ) [ "(" [ ArgList ] ")" ] "]"
+
 ```
+
+<!-- END GENERATED: grammar-macro-attributes -->
 
 A mark's name may be the keyword `component` (`#[android.component(activity)]`),
 which is why a func may be declared with that name; only a macro may, since a
@@ -408,13 +413,16 @@ attributes and a slashdash prefix, and optionally followed by a semicolon
 <!-- BEGIN GENERATED: grammar-document -->
 
 ```ebnf
-Document = native_value Expr [ ";" ] | { [ "/-" ] { MacroAttr } Stmt [ ";" ] }
+Document = NATIVE_VALUE Expr [ ";" ] | { [ "/-" ] { MacroAttr } Stmt [ ";" ] }
 
 StmtBlock = "{" { [ "/-" ] { MacroAttr } Stmt [ ";" ] } "}"
 
 ```
 
 <!-- END GENERATED: grammar-document -->
+
+The lexer produces `NATIVE_VALUE` only for a value the compiler encoded itself,
+never from a source file, so a file is always the second form.
 
 The top level admits the same statement forms as a block (see
 [Statements](#statements)); in practice a file consists of imports, type
@@ -432,6 +440,37 @@ listed below are predeclared; `struct`, `enum`, and `unit` introduce
 user-defined types. A type is written with a type's name: a var's, a const's,
 a function's or a parameter's names a value, and so does `null`, and writing
 one where a type goes is an error.
+
+<!-- BEGIN GENERATED: grammar-types -->
+
+```ebnf
+Type = 
+    IDENT [ "." IDENT [ TypeArgs ] | TypeArgs ]
+    | "func"      [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | StructDecl
+    | EnumDecl
+    | UnitDecl
+
+TypeArgs = "[" TypeList "]"
+
+TypeList = Type { "," Type }
+
+FuncTypeParamList = FuncTypeParam { "," FuncTypeParam }
+
+FuncTypeParam = 
+    IDENT [ "." IDENT [ TypeArgs ] | TypeArgs | Type ]
+    | "func"      [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | StructDecl
+    | EnumDecl
+    | UnitDecl
+
+```
+
+<!-- END GENERATED: grammar-types -->
 
 ### Predeclared types
 
@@ -498,6 +537,31 @@ and returned, and a `null` is assignable to any function type (calling it
 yields the result type's zero value).
 
 ### Struct, enum, and unit types
+
+<!-- BEGIN GENERATED: grammar-type-declarations -->
+
+```ebnf
+StructDecl = "struct" [ IDENT ] [ TypeParamList ] ( "{" { StructBodyItem [ ";" ] } "}" | "=" Type )
+
+StructBodyItem = { MacroAttr } StructBodyDecl
+
+StructBodyDecl = FuncDecl | "const" FuncDecl | StructField
+
+StructField = IdentList Type [ "=" Expr ]
+
+EnumDecl = "enum" [ IDENT ] [ TypeParamList ] ( "{" [ EnumBodyItem { ("," | ";") EnumBodyItem } [ "," | ";" ] ] "}" | "=" Type )
+
+EnumBodyItem = { MacroAttr } EnumBodyDecl
+
+EnumBodyDecl = FuncDecl | "const" FuncDecl | EnumMember
+
+EnumMember = IDENT [ Type ] [ "=" Expr ]
+
+UnitDecl = "unit" [ IDENT ] ( "{" [ ArgList ] "}" | "=" Type )
+
+```
+
+<!-- END GENERATED: grammar-type-declarations -->
 
 `struct`, `enum`, and `unit` declare named types. Each may also appear
 *anonymously* in a type position — `var p struct { x int; y int }` gives `p`
@@ -1295,13 +1359,31 @@ FuncBodyTail =
 
 FuncName = ( IDENT | "component" ) { "." IDENT | "[" IDENT FuncNameBracket }
 
+FuncNameBracket = 
+    "]"
+    | "," IDENT { "," IDENT } "]"
+    | "." IDENT "]"
+    | TypeParamRest
+
+TypeParamRest = Type [ "=" Type ] { "," TypeParam } "]"
+
 TypeParamList = "[" TypeParam { "," TypeParam } "]"
 
 TypeParam = IDENT Type [ "=" Type ]
 
+TargetIndex = "[" IDENT [ "." IDENT ] "]"
+
 ParamList = Param { "," Param } [ "," ]
 
 Param = { MacroAttr } ( ":" IDENT [ Type ] | "@" IDENT [ EventParams | Type ] | "const" IDENT [ Type ] | IDENT [ Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
+
+KeywordType = 
+    "func"      [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | StructDecl
+    | EnumDecl
+    | UnitDecl
 
 EventParams = "(" [ ParamList ] ")"
 
@@ -1485,6 +1567,8 @@ PrimaryExpr =
     | ImportExpr StructLitBody
     | IDENT [ StructLitBody ]
 
+ImportExpr = "import" "(" STRING ")" "." IDENT
+
 ExprPostfixOp = 
     "." IDENT [ StructLitBody ]
     | "[" IndexList "]" [ StructLitBody ]
@@ -1496,6 +1580,15 @@ StmtPostfixOp =
     | "[" IndexList "]"
     | "(" [ ArgList ] ")"
     | [ "(" [ ArgList ] ")" ] StmtBlock
+
+IndexList = IndexElem { "," IndexElem }
+
+IndexElem = 
+    Expr
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | EnumDecl
+    | UnitDecl
 
 ```
 
@@ -1618,7 +1711,9 @@ A primary expression may be followed by postfix operators:
 - `.field` or `.method` — member selection (a named node is addressed the same
   way, `c.id.value`, and an event invoked through a reference, `c.inc.click()`,
   is an ordinary call — neither carries a sigil);
-- `[index]` — indexing into a list, by an `int`, or a map, by its key type;
+- `[index]` — indexing into a list, by an `int`, or a map, by its key type; on
+  a generic declaration the brackets hold its type arguments instead,
+  `Box[int]`, one or more separated by commas;
 - `(args)` — a call.
 
 The exact set of admissible postfix operators depends on context: in expression
@@ -1667,6 +1762,25 @@ ArgExprCont =
     { "&&" EqExpr }
     { "||" AndExpr }
     [ "?" Expr ":" Expr ]
+
+NonIdentPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | AnonStructLit
+    | FuncLit
 
 ```
 
@@ -1759,11 +1873,71 @@ I18nTriple = I18N_TRIPLE_START I18nPlaceholder { I18N_STR_RESUME I18nPlaceholder
 
 I18nPlaceholder = Expr [ "," IDENT [ "," I18nThirdArg ] ]
 
+I18nThirdArg = IDENT [ MsgBodyTail ] | "=" INT MsgBody { MsgCase }
+
+MsgBodyTail = MsgBody { MsgCase }
+
+MsgCase = Selector MsgBody
+
+Selector = IDENT | "=" INT
+
+MsgBody = 
+    I18N_CASE_FULL
+    | I18N_CASE_START I18nPlaceholder { I18N_STR_RESUME I18nPlaceholder } I18N_CASE_END
+
 ```
 
 <!-- END GENERATED: grammar-string-interpolation -->
 
 ### Condition expressions
+
+<!-- BEGIN GENERATED: grammar-condition-expressions -->
+
+```ebnf
+CondExpr = CondOrExpr [ "?" Expr ":" CondExpr ]
+
+CondOrExpr = CondAndExpr  { "||"  CondAndExpr  }
+
+CondAndExpr = CondEqExpr   { "&&" CondEqExpr   }
+
+CondEqExpr = CondCmpExpr  { EqOp  CondCmpExpr  }
+
+CondCmpExpr = CondAddExpr  { CmpOp CondAddExpr  }
+
+CondAddExpr = CondMulExpr  { AddOp CondMulExpr  }
+
+CondMulExpr = CondUnaryExpr { MulOp CondUnaryExpr }
+
+CondUnaryExpr = CondPostfixExpr | "!" CondUnaryExpr | "-" CondUnaryExpr | "&" CondUnaryExpr | "*" CondUnaryExpr | "const" CondUnaryExpr
+
+CondPostfixExpr = CondPrimary { CondPostfixOp }
+
+CondPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | IDENT
+
+CondPostfixOp = 
+    "." IDENT
+    | "[" IndexList "]"
+    | "(" [ ArgList ] ")"
+
+```
+
+<!-- END GENERATED: grammar-condition-expressions -->
 
 In the condition of an `if`, the iterator of a `for` and the subject of a
 `match`, a `{` begins the statement block that follows, so the expression
@@ -1800,6 +1974,26 @@ Stmt =
     | VisualOrStmt
 
 VisualOrStmt = StatementPrimary { StmtPostfixOp } [ AssignOp Expr | "!!" | IncDecOp ]
+
+StatementPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | AnonStructLit
+    | IDENT
+    | "*" StatementPrimary
 
 IfNode = "if" CondExpr StmtBlock [ "else" ( IfNode | StmtBlock ) ]
 
@@ -2147,6 +2341,8 @@ ComponentDecl =
     "component" ( ( "var" | "const" ) IDENT [ Type ] [ "=" Expr ]
     | IDENT [ "." IDENT ] [ NameBracket ] [ "(" [ ParamList ] ")" ] [ Type ] [ StmtBlock ] )
 
+NameBracket = "[" IDENT ( [ "." IDENT ] "]" | TypeParamRest [ TargetIndex ] )
+
 ```
 
 <!-- END GENERATED: grammar-components -->
@@ -2394,6 +2590,8 @@ statements form its children, which fill the component's rest slot, and a
 `component` declaration directly in the block populates a named slot. Every
 child must belong to the family the slot it lands in accepts. A node may be
 labeled with an element reference, `Name #id(args)`, naming it for later use.
+The block ends the statement: a second block, or anything else after it on its
+line, is an error.
 `Name` that names a value, such as an `int` const, a `string` var or a node
 already made through its `#id`, is an error: a value is no component, and
 nothing renders it. Nor does a node's own `#id` name what it renders.
@@ -3425,9 +3623,14 @@ The complete grammar, assembled from `internal/parser/sngl.ebnf`:
 <!-- BEGIN GENERATED: grammar-full -->
 
 ```ebnf
-Document = native_value Expr [ ";" ] | { [ "/-" ] { MacroAttr } Stmt [ ";" ] }
+Document = NATIVE_VALUE Expr [ ";" ] | { [ "/-" ] { MacroAttr } Stmt [ ";" ] }
 
 StmtBlock = "{" { [ "/-" ] { MacroAttr } Stmt [ ";" ] } "}"
+
+```
+
+```ebnf
+MacroAttr = "#[" ( IDENT [ "." ( IDENT | "component" ) ] | "component" ) [ "(" [ ArgList ] ")" ] "]"
 
 ```
 
@@ -3451,6 +3654,26 @@ Stmt =
 
 VisualOrStmt = StatementPrimary { StmtPostfixOp } [ AssignOp Expr | "!!" | IncDecOp ]
 
+StatementPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | AnonStructLit
+    | IDENT
+    | "*" StatementPrimary
+
 IfNode = "if" CondExpr StmtBlock [ "else" ( IfNode | StmtBlock ) ]
 
 ForNode = "for" ( "var" [ "&" ] IDENT [ "," [ "&" ] IDENT ] "=" CondExpr | [ CondExpr ] ) StmtBlock [ "else" StmtBlock ]
@@ -3473,9 +3696,19 @@ ImportDecl = "import" [ IDENT | "." ] STRING [ "=>" STRING ]
 ```ebnf
 StructDecl = "struct" [ IDENT ] [ TypeParamList ] ( "{" { StructBodyItem [ ";" ] } "}" | "=" Type )
 
+StructBodyItem = { MacroAttr } StructBodyDecl
+
+StructBodyDecl = FuncDecl | "const" FuncDecl | StructField
+
 StructField = IdentList Type [ "=" Expr ]
 
 EnumDecl = "enum" [ IDENT ] [ TypeParamList ] ( "{" [ EnumBodyItem { ("," | ";") EnumBodyItem } [ "," | ";" ] ] "}" | "=" Type )
+
+EnumBodyItem = { MacroAttr } EnumBodyDecl
+
+EnumBodyDecl = FuncDecl | "const" FuncDecl | EnumMember
+
+EnumMember = IDENT [ Type ] [ "=" Expr ]
 
 UnitDecl = "unit" [ IDENT ] ( "{" [ ArgList ] "}" | "=" Type )
 
@@ -3515,13 +3748,31 @@ FuncBodyTail =
 
 FuncName = ( IDENT | "component" ) { "." IDENT | "[" IDENT FuncNameBracket }
 
+FuncNameBracket = 
+    "]"
+    | "," IDENT { "," IDENT } "]"
+    | "." IDENT "]"
+    | TypeParamRest
+
+TypeParamRest = Type [ "=" Type ] { "," TypeParam } "]"
+
 TypeParamList = "[" TypeParam { "," TypeParam } "]"
 
 TypeParam = IDENT Type [ "=" Type ]
 
+TargetIndex = "[" IDENT [ "." IDENT ] "]"
+
 ParamList = Param { "," Param } [ "," ]
 
 Param = { MacroAttr } ( ":" IDENT [ Type ] | "@" IDENT [ EventParams | Type ] | "const" IDENT [ Type ] | IDENT [ Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
+
+KeywordType = 
+    "func"      [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | StructDecl
+    | EnumDecl
+    | UnitDecl
 
 EventParams = "(" [ ParamList ] ")"
 
@@ -3531,6 +3782,8 @@ EventParams = "(" [ ParamList ] ")"
 ComponentDecl = 
     "component" ( ( "var" | "const" ) IDENT [ Type ] [ "=" Expr ]
     | IDENT [ "." IDENT ] [ NameBracket ] [ "(" [ ParamList ] ")" ] [ Type ] [ StmtBlock ] )
+
+NameBracket = "[" IDENT ( [ "." IDENT ] "]" | TypeParamRest [ TargetIndex ] )
 
 ```
 
@@ -3592,6 +3845,8 @@ PrimaryExpr =
     | ImportExpr StructLitBody
     | IDENT [ StructLitBody ]
 
+ImportExpr = "import" "(" STRING ")" "." IDENT
+
 ExprPostfixOp = 
     "." IDENT [ StructLitBody ]
     | "[" IndexList "]" [ StructLitBody ]
@@ -3603,6 +3858,59 @@ StmtPostfixOp =
     | "[" IndexList "]"
     | "(" [ ArgList ] ")"
     | [ "(" [ ArgList ] ")" ] StmtBlock
+
+IndexList = IndexElem { "," IndexElem }
+
+IndexElem = 
+    Expr
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | EnumDecl
+    | UnitDecl
+
+```
+
+```ebnf
+CondExpr = CondOrExpr [ "?" Expr ":" CondExpr ]
+
+CondOrExpr = CondAndExpr  { "||"  CondAndExpr  }
+
+CondAndExpr = CondEqExpr   { "&&" CondEqExpr   }
+
+CondEqExpr = CondCmpExpr  { EqOp  CondCmpExpr  }
+
+CondCmpExpr = CondAddExpr  { CmpOp CondAddExpr  }
+
+CondAddExpr = CondMulExpr  { AddOp CondMulExpr  }
+
+CondMulExpr = CondUnaryExpr { MulOp CondUnaryExpr }
+
+CondUnaryExpr = CondPostfixExpr | "!" CondUnaryExpr | "-" CondUnaryExpr | "&" CondUnaryExpr | "*" CondUnaryExpr | "const" CondUnaryExpr
+
+CondPostfixExpr = CondPrimary { CondPostfixOp }
+
+CondPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | IDENT
+
+CondPostfixOp = 
+    "." IDENT
+    | "[" IndexList "]"
+    | "(" [ ArgList ] ")"
 
 ```
 
@@ -3637,6 +3945,25 @@ ArgExprCont =
     { "||" AndExpr }
     [ "?" Expr ":" Expr ]
 
+NonIdentPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | AnonStructLit
+    | FuncLit
+
 ```
 
 ```ebnf
@@ -3669,6 +3996,18 @@ I18nTriple = I18N_TRIPLE_START I18nPlaceholder { I18N_STR_RESUME I18nPlaceholder
 
 I18nPlaceholder = Expr [ "," IDENT [ "," I18nThirdArg ] ]
 
+I18nThirdArg = IDENT [ MsgBodyTail ] | "=" INT MsgBody { MsgCase }
+
+MsgBodyTail = MsgBody { MsgCase }
+
+MsgCase = Selector MsgBody
+
+Selector = IDENT | "=" INT
+
+MsgBody = 
+    I18N_CASE_FULL
+    | I18N_CASE_START I18nPlaceholder { I18N_STR_RESUME I18nPlaceholder } I18N_CASE_END
+
 ```
 
 ```ebnf
@@ -3680,6 +4019,8 @@ Type =
     | StructDecl
     | EnumDecl
     | UnitDecl
+
+TypeArgs = "[" TypeList "]"
 
 TypeList = Type { "," Type }
 

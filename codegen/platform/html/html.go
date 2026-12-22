@@ -1474,7 +1474,7 @@ func (g *htmlGen) generate() (string, error) {
 	if script := scriptBuf.String(); strings.Contains(script, navPageMarker) {
 		decl := ""
 		if g.testMode || strings.Contains(script, "globalThis."+navPageGlobal) {
-			decl = fmt.Sprintf("globalThis.%s = %s;\n", navPageGlobal, g.literalToJS(g.page.Record))
+			decl = fmt.Sprintf("globalThis.%s = %s;\n", navPageGlobal, g.exprToJS(g.page.Record))
 		}
 		scriptBuf.Reset()
 		scriptBuf.WriteString(strings.Replace(script, navPageMarker, decl, 1))
@@ -2385,7 +2385,7 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 		if g.sharesConst(c) {
 			continue
 		}
-		fmt.Fprintf(b, "const %s = %s;\n", c.Name, g.literalToJS(c.Init))
+		fmt.Fprintf(b, "const %s = %s;\n", c.Name, g.exprToJS(c.Init))
 		ownConsts = append(ownConsts, c.Name)
 	}
 	if len(consts) > 0 {
@@ -2406,7 +2406,7 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	var deferredInits []struct{ name, value string }
 	stateVars := g.stateVars()
 	for _, dv := range stateVars {
-		val := g.literalToJS(dv.Init())
+		val := g.exprToJS(dv.Init())
 		if g.irWindow != nil && dv.Sym == ir.Symbol(g.irWindow.Params) {
 			if read := routeParamsJS(g.pkg, g.routePath, g.irWindow.Params.Type, val); read != "" {
 				stateFields = append(stateFields, dv.Name()+": null")
@@ -3851,43 +3851,6 @@ func (g *htmlGen) exprToJSReactiveCollect(expr ir.Expr) (string, codegen.Require
 		Helpers:       jc.Ctx.Helpers,
 		NativeImports: jc.Ctx.NativeImports,
 	}
-}
-
-func (g *htmlGen) literalToJS(expr ir.Expr) string {
-	if expr == nil {
-		return `""`
-	}
-	if lit, ok := expr.(*ir.Literal); ok {
-		if lit.Type != nil {
-			switch lit.Type.Kind {
-			case ir.TypeString:
-				if s, ok := codegen.IRLiteralString(expr); ok {
-					return fmt.Sprintf("%q", s)
-				}
-			case ir.TypeInt, ir.TypeFloat:
-				// Shared with the JS lang translator so sized-width rendering
-				// (BigInt for 64-bit, Math.fround for float32) can't drift.
-				if s, ok := javascript.NumericLiteral(lit); ok {
-					return s
-				}
-			case ir.TypeBool:
-				return lit.Value
-			case ir.TypeNull:
-				return "null"
-			case ir.TypeUnit:
-				// Shared with the JS lang translator: a unit value is its
-				// magnitude per base. The CSS spelling is applied where the
-				// value reaches a style property, not here.
-				return javascript.UnitLiteral(g.pkg, lit)
-			case ir.TypeStruct:
-				if ir.StringReprStruct(lit.Type) {
-					return fmt.Sprintf("%q", lit.Value)
-				}
-			}
-		}
-		return lit.Value
-	}
-	return g.exprToJS(expr)
 }
 
 func (g *htmlGen) evalStaticString(props map[string]ir.Expr, key string) string {

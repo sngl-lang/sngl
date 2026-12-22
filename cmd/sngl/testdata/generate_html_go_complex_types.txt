@@ -2,7 +2,7 @@
 # slice and struct params/returns through the syscall/js boundary instead of
 # passing raw js.Value where typed Go values are expected.
 #
-# Before the fix, .sngl-wasm-<pkg>/main.go contained
+# Before the fix, the bridge's main.go contained
 #   a0 := args[0]
 #   pkg.Init(a0)        // cannot use js.Value as pkg.Config
 #   result := pkg.Search(...)  // 2-value return assigned to 1 variable

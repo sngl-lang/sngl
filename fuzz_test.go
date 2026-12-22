@@ -31,6 +31,9 @@ import (
 //  3. The original IR satisfies the structural invariants the rest of the
 //     pipeline assumes (every Var/Param/Field has a Type, every Expr has a
 //     non-nil ExprType, every named decl has a Name, etc.).
+//
+// Any input that parses, checked clean or not, formats to source that parses
+// and that formatting again leaves alone.
 func FuzzDocument(f *testing.F) {
 	for _, src := range loadTestdataSeeds() {
 		f.Add(src)
@@ -41,6 +44,8 @@ func FuzzDocument(f *testing.F) {
 		if !ok {
 			t.Skip("parse failed")
 		}
+		assertFormatSettles(t, src, doc1)
+
 		pkg1, diags := checker.Check(doc1, &checker.Config{IsMain: true, PrivateLibrary: true})
 		if hasError(diags) {
 			t.Skip("check failed")
@@ -87,6 +92,18 @@ func FuzzDocument(f *testing.F) {
 				err, src, convSrc)
 		}
 	})
+}
+
+func assertFormatSettles(t *testing.T, src string, doc *ast.Document) {
+	t.Helper()
+	once := parser.Format(doc)
+	again, err := parser.Parse("fuzz.fmt.sngl", []byte(once))
+	if err != nil {
+		t.Fatalf("formatter output failed to parse: %v\n--- original ---\n%s\n--- formatted ---\n%s", err, src, once)
+	}
+	if twice := parser.Format(again); twice != once {
+		t.Fatalf("formatter is not idempotent: %s\n--- original ---\n%s\n--- formatted ---\n%s", firstDiff(once, twice), src, once)
+	}
 }
 
 // FuzzExpression wraps the fuzzed string as the body of an expression-bodied

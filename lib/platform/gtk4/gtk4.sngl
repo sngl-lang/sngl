@@ -6700,9 +6700,15 @@ const component ui.menu[platform](style, open, items) {
 }
 
 const component ui.toolbar[platform](style, controls) {
-    GtkBox(orientation=horizontal, look=boxLookOf(style, 4)) {
+    GtkBox #bar(orientation=horizontal, look=toolbarLookOf(style)) {
         controls
     }
+    effect(on=bar, @mount(b) { markToolbar(b) })
+}
+
+// Names w a toolbar to the theme, which pads it and draws its buttons flat.
+func markToolbar(w ui.node) {
+    _addCssClass(_handle(w), "toolbar")
 }
 
 // GtkPaned holds exactly two panes, so the panes share a box evenly instead

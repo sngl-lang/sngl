@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"strings"
@@ -10,7 +11,7 @@ import (
 
 // Format formats a parsed document back to source.
 func Format(doc *ast.Document) string {
-	var buf strings.Builder
+	var buf bytes.Buffer
 	f := newFormatter(&buf)
 	f.formatDocument(doc)
 	return alignTrailingComments(buf.String(), f.trailing)
@@ -18,7 +19,7 @@ func Format(doc *ast.Document) string {
 
 // FormatTo writes the formatted document to w.
 func FormatTo(doc *ast.Document, w io.Writer) (int, error) {
-	var buf strings.Builder
+	var buf bytes.Buffer
 	f := newFormatter(&buf)
 	f.formatDocument(doc)
 	return io.WriteString(w, alignTrailingComments(buf.String(), f.trailing))
@@ -30,7 +31,7 @@ func FormatTypeParams(ps []ast.TypeParam) string {
 	if len(ps) == 0 {
 		return ""
 	}
-	var buf strings.Builder
+	var buf bytes.Buffer
 	f := newFormatter(&buf)
 	f.writeTypeParams(ps)
 	return buf.String()
@@ -38,7 +39,7 @@ func FormatTypeParams(ps []ast.TypeParam) string {
 
 // FormatExpr formats a single expression.
 func FormatExpr(e ast.Expr) string {
-	var buf strings.Builder
+	var buf bytes.Buffer
 	f := newFormatter(&buf)
 	f.writeExpr(e)
 	return buf.String()
@@ -49,7 +50,7 @@ func FormatType(te ast.TypeExpr) string {
 	if te == nil {
 		return ""
 	}
-	var buf strings.Builder
+	var buf bytes.Buffer
 	f := newFormatter(&buf)
 	f.writeType(te)
 	return buf.String()
@@ -60,7 +61,7 @@ func FormatType(te ast.TypeExpr) string {
 // `(index int, label string)` for `@pick(index int, label string)`, and
 // nothing for a bare `@tick`.
 func FormatEventSignature(e ast.EventDecl) string {
-	var buf strings.Builder
+	var buf bytes.Buffer
 	f := newFormatter(&buf)
 	f.writePropOrEvent(ast.EventDecl{Params: e.Params, HasParens: e.HasParens}, false)
 	return strings.TrimSpace(strings.TrimPrefix(buf.String(), "@"))
@@ -71,7 +72,7 @@ func FormatEventSignature(e ast.EventDecl) string {
 const indentStr = "    " // 4 spaces
 
 type formatter struct {
-	buf          *strings.Builder
+	buf          *bytes.Buffer
 	indent       int
 	atLineStart  bool
 	pendingBlank bool
@@ -87,12 +88,15 @@ type formatter struct {
 	line      int
 	lineStart int
 	trailing  []trailingMark
+	// spread holds the keys of what writeIf dropped.
+	spread map[any]bool
 }
 
-func newFormatter(buf *strings.Builder) *formatter {
+func newFormatter(buf *bytes.Buffer) *formatter {
 	return &formatter{
 		buf:         buf,
 		atLineStart: true,
+		spread:      map[any]bool{},
 	}
 }
 
@@ -102,6 +106,11 @@ func (f *formatter) write(s string) {
 		f.atLineStart = false
 	}
 	f.buf.WriteString(s)
+	// A string can span lines.
+	if n := strings.Count(s, "\n"); n > 0 {
+		f.line += n
+		f.lineStart = f.buf.Len() - (len(s) - 1 - strings.LastIndexByte(s, '\n'))
+	}
 }
 
 func (f *formatter) writef(format string, args ...any) {
@@ -359,17 +368,15 @@ func (f *formatter) formatStmt(s ast.Stmt) {
 // --- imports ---
 
 func (f *formatter) writeImport(imp *ast.Import) {
+	f.write("import ")
 	// The alias slot already holds either an identifier or the dot.
-	prefix := imp.Alias
-	switch {
-	case imp.Replace != "" && prefix != "":
-		f.writef("import %s %q => %q", prefix, imp.Path, imp.Replace)
-	case imp.Replace != "":
-		f.writef("import %q => %q", imp.Path, imp.Replace)
-	case prefix != "":
-		f.writef("import %s %q", prefix, imp.Path)
-	default:
-		f.writef("import %q", imp.Path)
+	if imp.Alias != "" {
+		f.write(imp.Alias + " ")
+	}
+	// A path holds its string's text as written, escapes and all.
+	f.write(`"` + imp.Path + `"`)
+	if imp.Replace != "" {
+		f.write(` => "` + imp.Replace + `"`)
 	}
 }
 
@@ -1046,7 +1053,7 @@ func (f *formatter) writeMatch(m *ast.Match) {
 	for _, arm := range m.Arms {
 		oneLine = oneLine && len(arm.Leading) == 0 && arm.Trailing == nil
 	}
-	if oneLine {
+	if oneLine && f.writeOnOneLine(m, func() {
 		f.write(" ")
 		for i, arm := range m.Arms {
 			if i > 0 {
@@ -1055,6 +1062,7 @@ func (f *formatter) writeMatch(m *ast.Match) {
 			f.writeMatchArm(arm)
 		}
 		f.write(" }")
+	}) {
 		return
 	}
 	f.writeTrailing(m.Head)
@@ -1147,32 +1155,69 @@ func (f *formatter) writeReturnStmt(s *ast.ReturnStmt) {
 func (f *formatter) writeBlock(block *ast.StmtBlock) {
 	f.write("{")
 	stmts := block.Stmts
-	if block.IsMultiline {
+	switch {
+	case !block.IsMultiline && len(stmts) == 0:
+	case !block.IsMultiline && len(stmts) == 1 && f.writeOnOneLine(&stmts[0], func() {
+		f.write(" ")
+		f.formatStmt(stmts[0])
+		f.write(" ")
+	}):
+	default:
 		stmts = takeHeaderComment(f, stmts)
 		f.newline()
 		f.indent++
 		f.formatStmtSeq(stmts)
 		f.indent--
-		f.write("}")
-	} else {
-		if len(block.Stmts) > 0 {
-			f.write(" ")
-			for i, s := range block.Stmts {
-				if i > 0 {
-					f.write("; ")
-				}
-				f.formatStmt(s)
-			}
-			f.write(" ")
-		}
-		f.write("}")
 	}
+	f.write("}")
+}
+
+// writeOnOneLine runs write and keeps what it wrote if that took one line, as
+// a mark or a grouped const does not. The caller writes its form across lines
+// otherwise, since that is what a reader of the first form's output sees.
+func (f *formatter) writeOnOneLine(key any, write func()) bool {
+	return f.writeIf(key, func() bool {
+		line := f.line
+		write()
+		return f.line == line
+	})
+}
+
+// writeIf runs write and drops what it wrote if write reports false. The answer
+// is kept under key, or nested blocks would each double the work.
+func (f *formatter) writeIf(key any, write func() bool) bool {
+	if f.spread[key] {
+		return false
+	}
+	before, written := *f, f.buf.Len()
+	if write() {
+		return true
+	}
+	*f = before
+	f.buf.Truncate(written)
+	f.spread[key] = true
+	return false
 }
 
 // --- args ---
 
 func (f *formatter) writeArgs(args ast.ArgList) {
-	if args.IsMultiline {
+	if len(args.Args) == 0 {
+		return
+	}
+	// Only the last argument may span lines: one after it would start on a
+	// later line, which is how a list written across lines reads.
+	if args.IsMultiline || !f.writeIf(&args.Args[0], func() bool {
+		line, fits := f.line, true
+		for i, a := range args.Args {
+			if i > 0 {
+				f.write(", ")
+			}
+			fits = fits && f.line == line
+			f.writeArgOrHandler(a)
+		}
+		return fits
+	}) {
 		f.newline()
 		f.indent++
 		for i, a := range args.Args {
@@ -1187,13 +1232,6 @@ func (f *formatter) writeArgs(args ast.ArgList) {
 			f.newline()
 		}
 		f.indent--
-	} else {
-		for i, a := range args.Args {
-			if i > 0 {
-				f.write(", ")
-			}
-			f.writeArgOrHandler(a)
-		}
 	}
 }
 
@@ -1588,20 +1626,14 @@ func (f *formatter) writeStructExpr(x *ast.StructExpr) {
 		f.writeStructDef(x.Anon)
 	}
 	f.write("{")
-	if x.Multiline {
+	if x.Multiline && len(x.Fields) > 0 {
 		f.newline()
 		f.indent++
-		for i, field := range x.Fields {
-			if i > 0 {
-				f.write(",")
-				f.newline()
-			}
+		for _, field := range x.Fields {
 			f.writeStructFieldLit(field, true)
-		}
-		if len(x.Fields) > 0 {
 			f.write(",")
+			f.newline()
 		}
-		f.newline()
 		f.indent--
 		f.write("}")
 	} else {

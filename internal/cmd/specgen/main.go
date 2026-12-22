@@ -173,28 +173,43 @@ type section struct {
 
 var sections = []section{
 	{"document", []string{"Document", "StmtBlock"}},
-	{"statements", []string{"Stmt", "VisualOrStmt", "IfNode", "ForNode", "Match", "MatchArm", "AssignOp", "IncDecOp"}},
+	{"macro-attributes", []string{"MacroAttr"}},
+	{"statements", []string{"Stmt", "VisualOrStmt", "StatementPrimary", "IfNode", "ForNode", "Match", "MatchArm", "AssignOp", "IncDecOp"}},
 	{"imports", []string{"ImportDecl"}},
-	{"type-declarations", []string{"StructDecl", "StructField", "EnumDecl", "UnitDecl"}},
+	{"type-declarations", []string{
+		"StructDecl", "StructBodyItem", "StructBodyDecl", "StructField",
+		"EnumDecl", "EnumBodyItem", "EnumBodyDecl", "EnumMember",
+		"UnitDecl",
+	}},
 	{"constants-variables", []string{
 		"ConstDecl", "ConstSpec", "IdentList",
 		"VarDecl", "VarSpec", "VarHandler",
 	}},
-	{"functions", []string{"FuncDecl", "FuncTail", "FuncBodyTail", "FuncName", "TypeParamList", "TypeParam", "ParamList", "Param", "EventParams"}},
-	{"components", []string{"ComponentDecl"}},
+	{"functions", []string{
+		"FuncDecl", "FuncTail", "FuncBodyTail", "FuncName", "FuncNameBracket",
+		"TypeParamRest", "TypeParamList", "TypeParam", "TargetIndex",
+		"ParamList", "Param", "KeywordType", "EventParams",
+	}},
+	{"components", []string{"ComponentDecl", "NameBracket"}},
 	{"expressions", []string{
 		"Expr", "TernaryExpr", "OrExpr", "AndExpr",
 		"EqExpr", "CmpExpr", "AddExpr", "MulExpr",
 		"EqOp", "CmpOp", "AddOp", "MulOp",
 		"UnaryExpr", "PostfixExpr", "PrimaryExpr",
-		"ExprPostfixOp", "StmtPostfixOp",
+		"ImportExpr",
+		"ExprPostfixOp", "StmtPostfixOp", "IndexList", "IndexElem",
 	}},
-	{"argument-lists", []string{"ArgList", "Arg", "EventArg", "IdentArgCont", "ArgExprCont"}},
+	{"condition-expressions", []string{
+		"CondExpr", "CondOrExpr", "CondAndExpr",
+		"CondEqExpr", "CondCmpExpr", "CondAddExpr", "CondMulExpr",
+		"CondUnaryExpr", "CondPostfixExpr", "CondPrimary", "CondPostfixOp",
+	}},
+	{"argument-lists", []string{"ArgList", "Arg", "EventArg", "IdentArgCont", "ArgExprCont", "NonIdentPrimary"}},
 	{"literals", []string{
 		"ListBody", "ListElem", "StructLitBody", "AnonStructLit", "AnonField", "FuncLit",
 	}},
-	{"string-interpolation", []string{"InterpStr", "TripleInterp", "InterpField", "I18nInterpStr", "I18nTriple", "I18nPlaceholder"}},
-	{"types", []string{"Type", "TypeList", "FuncTypeParamList", "FuncTypeParam"}},
+	{"string-interpolation", []string{"InterpStr", "TripleInterp", "InterpField", "I18nInterpStr", "I18nTriple", "I18nPlaceholder", "I18nThirdArg", "MsgBodyTail", "MsgCase", "Selector", "MsgBody"}},
+	{"types", []string{"Type", "TypeArgs", "TypeList", "FuncTypeParamList", "FuncTypeParam"}},
 }
 
 type generator struct {
@@ -267,6 +282,8 @@ var tokenReplacements = map[string]string{
 	"i18n_str_start": "I18N_STR_START", "i18n_str_end": "I18N_STR_END",
 	"i18n_str_resume":   "I18N_STR_RESUME",
 	"i18n_triple_start": "I18N_TRIPLE_START", "i18n_triple_end": "I18N_TRIPLE_END",
+	"i18n_case_full": "I18N_CASE_FULL", "i18n_case_start": "I18N_CASE_START", "i18n_case_end": "I18N_CASE_END",
+	"attr_open": `"#["`, "native_value": "NATIVE_VALUE",
 }
 
 var tokenRE = regexp.MustCompile(`\b[a-z][a-z0-9_]*\b`)

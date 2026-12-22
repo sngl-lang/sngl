@@ -648,16 +648,23 @@ const component Select(
     }
 }
 
-// `widget.Hyperlink` exposes its text and its URL as struct fields rather than
-// as setters, and a URL is a `*url.Parse` result rather than an expression this
-// package can spell, so the link renders empty.
-const component Hyperlink(style ui.Style = ui.Style{}) ui.node {
+const component Hyperlink(
+    text  string = "",
+    href  string = "",
+    style ui.Style = ui.Style{},
+) ui.node {
     Widget(
         spec = Spec{
             new = Native{path="duckfam.us/sngl/pkg/go/fynelayout", name="NewHyperlink"},
             args = [Arg{raw=`""`}],
             goType = Native{path="duckfam.us/sngl/pkg/go/fynelayout", name="*Hyperlink"},
+            setters = [
+                Setter{prop="text", call="SetText"},
+                Setter{prop="placeholder", call="SetHref"},
+            ],
         },
+        text = text,
+        placeholder = href,
         look = lookOf(style),
     ) {}
 }
@@ -1092,9 +1099,8 @@ const component ui.iconButton[platform](icon, variant, disabled, focusable, styl
     }
 }
 
-// `href` and `text` are not forwarded — see the Hyperlink declaration.
-const component ui.link[platform](style) {
-    Hyperlink(style=style) {}
+const component ui.link[platform](text, href, style) {
+    Hyperlink(text=text, href=href, style=style) {}
 }
 
 // --- Images ---

@@ -333,11 +333,14 @@ func RequireIntrinsicFallback(pkg *ir.Package, lang string, c *ir.Call) {
 }
 
 // UnemittedIntrinsic declines c, a call of an intrinsic with no body that lang
-// has no implementation of.
+// has no implementation of, or has one of for calls of another shape.
 func UnemittedIntrinsic(pkg *ir.Package, lang string, c *ir.Call) *ir.TargetDeclined {
 	at := ""
 	if c.AST != nil && c.AST.Pos.IsValid() {
 		at = c.AST.Pos.String() + ": "
+	}
+	if id := c.Func.In(pkg).Intrinsic; LangImplements(lang, id) {
+		return ir.Decline(lang, "%s%s cannot write intrinsic %s where this call is", at, lang, id)
 	}
 	return ir.Decline(lang, "%sintrinsic %s has no %s implementation", at, c.Func.In(pkg).Intrinsic, lang)
 }
