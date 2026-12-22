@@ -503,19 +503,7 @@ if [ ! -x "$GRADLE_BIN" ]; then
         echo "Error: curl or wget required to download Gradle" >&2
         exit 1
     fi
-    if command -v unzip >/dev/null 2>&1; then
-        unzip -q -o "$DIST_ZIP" -d "$GRADLE_CACHE"
-    else
-        JAR="${JAVA_HOME:+$JAVA_HOME/bin/}jar"
-        command -v "$JAR" >/dev/null 2>&1 || JAR=jar
-        if ! command -v "$JAR" >/dev/null 2>&1; then
-            echo "Error: unzip or a JDK's jar required to unpack Gradle" >&2
-            exit 1
-        fi
-        (cd "$GRADLE_CACHE" && "$JAR" xf "${DIST_ZIP##*/}")
-        # jar drops the zip's executable bits.
-        chmod +x "$GRADLE_BIN"
-    fi
+    unzip -q -o "$DIST_ZIP" -d "$GRADLE_CACHE"
     rm -f "$DIST_ZIP"
 fi
 
