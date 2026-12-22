@@ -525,3 +525,19 @@ func indent(s string) string {
 	}
 	return strings.Join(lines, "")
 }
+
+// confirm asks through the platform's dialog, on the work's stack the call
+// waits on, or through the call's hook where one is set.
+func (c *Context) confirm(n *ir.Call) string {
+	ask, _, ok := codegen.EmitIntrinsicCall(c.Ctx.Pkg, langC, c.platform(), n, c.EvalExpr)
+	if !ok {
+		codegen.RequireIntrinsicFallback(c.Ctx.Pkg, langC, n)
+	}
+	c.file.works = true
+	hook := codegen.ConfirmHook(n)
+	if hook == nil {
+		return ask
+	}
+	h := c.EvalExpr(hook)
+	return "(" + h + ".ok ? " + c.callValue(h+".value", []string{c.EvalExpr(n.Args[0].Value)}) + " : " + ask + ")"
+}

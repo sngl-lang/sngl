@@ -16,6 +16,12 @@ func init() {
 		}
 		return "snglPost(" + tr(args[0]) + ")", nil
 	})
+	codegen.RegisterPlatformLangIntrinsic(platformName, "go", ir.AlertConfirmID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+		return "snglConfirm(" + tr(args[0]) + ")", nil
+	})
+	codegen.RegisterPlatformLangIntrinsic(platformName, "c", ir.AlertConfirmID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+		return "sngl_work_ask(sngl_ask, sngl_ask_answer, " + tr(args[0]) + ")", nil
+	})
 	// A Go test waiting for what the loop drives runs the loop while it
 	// waits, since the test runs on the loop's own thread, as C's does.
 	codegen.RegisterPlatformLangIntrinsic(platformName, "go", ir.TestWaitID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {

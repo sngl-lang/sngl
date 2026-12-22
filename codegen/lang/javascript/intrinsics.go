@@ -228,7 +228,12 @@ func init() {
 	reg("Alert.info", func(a []string) string { return "alert(" + a[0] + ")" })
 	reg("Alert.warn", func(a []string) string { return `alert("Warning: " + ` + a[0] + ")" })
 	reg("Alert.error", func(a []string) string { return `alert("Error: " + ` + a[0] + ")" })
-	reg("Alert.confirm", func(a []string) string { return "confirm(" + a[0] + ")" })
+	reg(ir.AlertConfirmID, func(a []string) string {
+		if a[1] == "null" {
+			return "confirm(" + a[0] + ")"
+		}
+		return "((__h, __m) => __h != null ? __h(__m) : confirm(__m))(" + a[1] + ", " + a[0] + ")"
+	})
 	// A file dialog has no synchronous form in a browser; answer as the Go
 	// backend does rather than emit something that cannot return a path.
 	reg("File.pick", func(a []string) string { return `""` })

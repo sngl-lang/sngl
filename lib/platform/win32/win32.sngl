@@ -158,6 +158,7 @@ component platform(
         "snglWin32Snapshot",
         "snglWin32CarryFile",
         "snglPost",
+        "snglConfirm",
         "sngl_build",
         "sngl_main",
         "main",
@@ -2250,6 +2251,22 @@ func _rtPost(
     #[c.context] ctx c.pointer,
     #[c.type("sngl_win32_release")] #[c.release] rel c.pointer,
 )
+
+// Puts message up in the host's dialog over the window in use, on the loop's
+// thread, and runs `answered` once the user has: how `Alert.confirm` asks.
+// `_rtAskAnswer` is, while it runs, whether they confirmed.
+#[c.native("sngl_ask")]
+#[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglAsk")]
+func _rtAsk(
+    message string,
+    #[c.type("sngl_win32_fn")] answered func(),
+    #[c.context] ctx c.pointer,
+    #[c.type("sngl_win32_release")] #[c.release] rel c.pointer,
+)
+
+#[c.native("sngl_ask_answer")]
+#[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglAskAnswer")]
+func _rtAskAnswer() int
 
 // Draws the toplevel shown last at width by height into the file path
 // names, which the entry a program is built with for `sngl snapshot` calls;

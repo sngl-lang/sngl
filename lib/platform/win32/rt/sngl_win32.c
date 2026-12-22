@@ -2553,6 +2553,38 @@ void sngl_post(void (*fn)(void *ctx), void *ctx, void (*release)(void *ctx)) {
 	}
 }
 
+/* --- A question --- */
+
+static int ask_yes;
+
+int sngl_ask_answer(void) {
+	return ask_yes;
+}
+
+void sngl_ask(const char *message, sngl_win32_fn answered, void *ctx, sngl_win32_release release) {
+	HWND over = GetActiveWindow();
+	if (over == NULL) {
+		over = sngl_win32_shown();
+	}
+	int yes = 0;
+	if (over != NULL) {
+		WCHAR title[256] = {0};
+		GetWindowTextW(over, title, 256);
+		int n = MultiByteToWideChar(CP_UTF8, 0, message, -1, NULL, 0);
+		WCHAR *text = calloc((size_t)n + 1, sizeof *text);
+		MultiByteToWideChar(CP_UTF8, 0, message, -1, text, n);
+		yes = MessageBoxW(over, text, title, MB_OKCANCEL | MB_ICONQUESTION) == IDOK;
+		free(text);
+	}
+	int outer = ask_yes;
+	ask_yes = yes;
+	answered(ctx);
+	ask_yes = outer;
+	if (release != NULL) {
+		release(ctx);
+	}
+}
+
 int sngl_win32_every(int ms, sngl_win32_fn fn, void *ctx, sngl_win32_release release) {
 	sngl_win32_init();
 	if (ntimers == captimers) {

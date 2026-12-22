@@ -9258,7 +9258,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:54c66d1ac7e174aac39057d060b71519
+pass sha256:b953af36763f5f4db57a175f360978be
 -- run/go/bubbletea --
 pass sha256:70c9eae368036e501b7452dd79c9e7db
 -- run/go/fyne --

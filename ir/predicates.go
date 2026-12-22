@@ -86,6 +86,10 @@ func IsErrorRaiseFunc(fn *Func) bool {
 	return fn.RecvName() == "error" && fn.Name == "raise"
 }
 
+// AlertConfirmID is sngl:dialog's Alert.confirm, the one call of Alert's that
+// waits for an answer.
+const AlertConfirmID = "Alert.confirm"
+
 // The ids sngl:test's methods are marked with. No language emits them as calls:
 // each test harness answers them where it lowers a test body.
 const (

@@ -68,6 +68,7 @@ component platform(
         "main",
         "snglGtkCarryFile",
         "snglPost",
+        "snglConfirm",
     ],
 ) build.platform
 
@@ -9042,6 +9043,22 @@ func _rtPost(
     #[c.context] ctx c.pointer,
     #[c.type("GDestroyNotify")] #[c.release] rel c.pointer,
 )
+
+// Puts message up in the host's dialog over the window in use, on the loop's
+// thread, and runs `answered` once the user has: how `Alert.confirm` asks.
+// `_rtAskAnswer` is, while it runs, whether they confirmed.
+#[c.native("sngl_ask")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglAsk")]
+func _rtAsk(
+    message string,
+    #[c.type("SnglFn")] answered func(),
+    #[c.context] ctx c.pointer,
+    #[c.type("GDestroyNotify")] #[c.release] rel c.pointer,
+)
+
+#[c.native("sngl_ask_answer")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglAskAnswer")]
+func _rtAskAnswer() int
 
 // What a press of a widget runs, which a drawing area or a label has no
 // signal of its own for: the handler held on it, which a second replaces,

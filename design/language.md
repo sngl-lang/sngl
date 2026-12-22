@@ -893,6 +893,25 @@ The general things it needed, each of its own:
   waiting statement's waiting calls to an `__async_argN` ahead of the
   goroutine, which read `m.__effect0_key` -- what the next settle overwrites --
   off the thread that owns it (`testdata/async_query_go.txtar`).
+- **What follows a wait is a closure, wherever the wait stands**
+  (`offloadState.transform`). A wait in an `if` or `match` head or in a branch,
+  a second after statements of its own, and a void function a handler calls are
+  each split, what follows bound to a local (`__async_thenN`) where two paths
+  end in it, and a function's `__then` copy taking what its caller does next.
+  Such a function used to run whole on the goroutine: a race on fyne and
+  gtk4, and on bubbletea its writes went to the snapshot and were lost. A
+  `&&` or `||` becomes nested branches (`choose`) rather than a local the
+  closures share, since C's closures hold a local by value; one of the
+  program's own written across a wait is boxed there (`boxAcrossWaits`). A
+  loop that waits is declined, as is a block that catches what it raises, and
+  a function called for its value or through a raise still waits whole
+  (`testdata/dialog_confirm.sngl`). A C function with a `#[c.release]`
+  parameter calls what it is handed later, from the loop, so a wait in a
+  C timer's tick is split as one behind Go's `schedules` is.
+- **A view cannot ask** (`refuseAsyncEffectsInViews`): a call both async and
+  mutating is refused in a var's initializer, a prop, a view's `if`, `match` or
+  `for` head and a provided value. Zero-parameter ones were accepted and drew
+  the stub's answer (`testdata/error_dialog_confirm_in_view.sngl`).
 - **A function literal called where it stands waits where its function does**
   (`ir.CallsAsyncValue`): an adapter's `fetch=func(k K) => call(k)` is
   substituted into the mount as `(lambda)(key)`, which was neither awaited nor

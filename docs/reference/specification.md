@@ -1501,6 +1501,17 @@ are permitted in event handlers and ordinary function bodies. Constructing a
 function literal is not calling it: a body that only builds a closure over an
 asynchronous call is not itself asynchronous.
 
+A call that both waits for an answer and acts on the user or the world to get
+it, as `Alert.confirm` of `sngl:dialog` does, may not be made while a view is
+drawn: neither a variable's initializer, a property, the head of a view's
+`if`, `match` or `for`, nor the value a context is provided with may make it,
+directly or through a function. An event handler that calls one is suspended
+until the answer arrives, while the program goes on drawing and handling other
+events, and then runs from the call on. What it calls after a wait, in a
+branch or in a function it calls included, runs on the thread that draws. A
+target whose language cannot suspend a function refuses to build a program
+that waits inside a loop.
+
 ## Expressions
 
 An expression denotes a value. Operators combine sub-expressions according to

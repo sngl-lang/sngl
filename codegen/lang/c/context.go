@@ -735,6 +735,9 @@ func (c *Context) Call(n *ir.Call) string {
 	if n.Func.In(c.Ctx.Pkg).Intrinsic == ir.ValueCopyIntrinsic && len(n.Args) == 1 {
 		return c.copyValue(n.Args[0].Value.ExprType(), c.EvalExpr(n.Args[0].Value))
 	}
+	if n.Func.In(c.Ctx.Pkg).Intrinsic == ir.AlertConfirmID {
+		return c.confirm(n)
+	}
 	if out, _, ok := codegen.EmitIntrinsicCall(c.Ctx.Pkg, langC, c.platform(), n, c.EvalExpr); ok {
 		return out
 	}

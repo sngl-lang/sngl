@@ -41,12 +41,12 @@ func init() {
 }
 
 // UsesCodec reports whether pkg calls a codec intrinsic anywhere, tests
-// included, pathEscape, a lifetime id, a gRPC method or a sngl:sql
-// statement: what makes android write SnglCodec.
+// included, pathEscape, a lifetime id, a gRPC method, a sngl:sql statement
+// or Alert.confirm, whose callers SnglCodec starts: what makes android write SnglCodec.
 func UsesCodec(pkg *ir.Package) bool {
 	found := false
 	_ = ir.Walk(pkg, func(n ir.Node) error {
-		if c, ok := n.(*ir.Call); ok && (codegen.IsCodecCall(pkg, c) || codegen.IsLifetimeCall(pkg, c) || c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == "http.pathEscape" || ir.IsGRPC(c.Func.In(pkg)) || ir.IsSQL(c.Func.In(pkg))) {
+		if c, ok := n.(*ir.Call); ok && (codegen.IsCodecCall(pkg, c) || codegen.IsLifetimeCall(pkg, c) || c.Func.In(pkg) != nil && (c.Func.In(pkg).Intrinsic == "http.pathEscape" || c.Func.In(pkg).Intrinsic == ir.AlertConfirmID) || ir.IsGRPC(c.Func.In(pkg)) || ir.IsSQL(c.Func.In(pkg))) {
 			found = true
 		}
 		return nil

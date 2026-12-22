@@ -1,0 +1,25 @@
+// A question to the user waits for an answer, so nothing a render works out may
+// ask one, itself or through a function it calls.
+import dialog "sngl:dialog"
+import ui "sngl:ui"
+
+func sure() => dialog.Alert.confirm("computed?")
+
+component main ui.node {
+    var n = dialog.Alert.confirm("init?") ? 1 : 0 // ERROR(check) "Alert.confirm waits for an answer, which a view cannot"
+
+    ui.text(value=sure() ? "a" : "b")                        // ERROR(check) "Alert.confirm waits for an answer, which a view cannot"
+    ui.text(value=dialog.Alert.confirm("prop?") ? "a" : "b") // ERROR(check) "Alert.confirm waits for an answer, which a view cannot"
+    if dialog.Alert.confirm("view?") {                       // ERROR(check) "Alert.confirm waits for an answer, which a view cannot"
+        ui.text(value="{n}")
+    }
+    ui.button(text="ok", @click {
+        if sure() {
+            n = 0
+        }
+    })
+}
+
+ui.app {
+    main
+}

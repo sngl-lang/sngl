@@ -301,8 +301,6 @@ func placedAlert(gc *GoIRContext, method string, args []ir.CallArg) []string {
 			variant = gc.EvalExpr(args[1].Value)
 		}
 	case "info", "warn", "error":
-	case "confirm":
-		return []string{"true"}
 	default:
 		return []string{"// unsupported Alert." + method}
 	}

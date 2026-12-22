@@ -2220,7 +2220,7 @@ func (env *Env) evalTypeMethodCall(call *ir.Call) (any, error) {
 	case "Alert.info", "Alert.warn", "Alert.error":
 		return env.logAlertSingle(method, call.Args)
 	case "Alert.confirm":
-		return env.logAlertConfirm(call.Args)
+		return env.evalAlertConfirm(call)
 	case "File.pick":
 		env.Log = append(env.Log, "[File.pick]")
 		return "/mock/file.txt", nil
@@ -3163,16 +3163,28 @@ func (env *Env) logAlertSingle(method string, args []ir.CallArg) (any, error) {
 	return nil, nil
 }
 
-func (env *Env) logAlertConfirm(args []ir.CallArg) (any, error) {
-	if len(args) < 1 {
-		return true, nil
-	}
-	v, err := env.Eval(args[0].Value)
+// evalAlertConfirm answers with the call's hook. A run with none has nobody
+// to ask, and an unanswered question is not confirmed.
+func (env *Env) evalAlertConfirm(call *ir.Call) (any, error) {
+	values, err := env.evalCallArgs(call.Args)
 	if err != nil {
 		return nil, err
 	}
-	env.Log = append(env.Log, fmt.Sprintf("[confirm] %v", v))
-	return true, nil
+	args, err := env.boundArgValues(call.Func.Raw, call.Args, values)
+	if err != nil {
+		return nil, err
+	}
+	env.Log = append(env.Log, fmt.Sprintf("[confirm] %v", args[0]))
+	if len(args) < 2 || args[1] == nil {
+		return false, nil
+	}
+	switch fn := args[1].(type) {
+	case *LambdaValue:
+		return fn.Call(args[:1])
+	case *ir.Func:
+		return env.CallUserFuncValues(fn, args[:1])
+	}
+	return nil, fmt.Errorf("Alert.confirm: an answer of %T is no function", args[1])
 }
 
 // --- helpers ---

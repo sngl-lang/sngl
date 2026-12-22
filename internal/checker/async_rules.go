@@ -11,7 +11,7 @@ import (
 // checkAsyncRules runs post-analyzeAsync validation rules that reject code
 // patterns the lowering passes cannot handle.
 //
-// Three rules are checked:
+// Four rules are checked:
 //
 //  1. Reserved-prefix names: any user-declared func or var whose name starts
 //     with "__async_" or "__hoist_" is rejected.  Those prefixes are reserved
@@ -32,6 +32,11 @@ import (
 //     async function may go wherever a function may: a func-typed slot is
 //     colored by what flows into it (colorAsyncSlots), and a call through it
 //     waits.
+//
+//  4. A question in a render: an intrinsic that waits and mutates, as
+//     Alert.confirm does, called while a view or a var's starting value is
+//     worked out (refuseAsyncEffectsInViews). The settled state rule 2 allows
+//     would put the dialog up again each time what it reads changes.
 func (c *checker) checkAsyncRules() {
 	pkg := c.pkg
 	if pkg == nil {
@@ -67,6 +72,9 @@ func (c *checker) checkAsyncRules() {
 	// Rule 3: an async function into a host's callback.
 	c.refuseAsyncIntoHostCallbacks()
 
+	// Rule 4: a question in a render.
+	c.refuseAsyncEffectsInViews()
+
 	// Rule 2: parameterized async functions called from a reactive context.
 	// Collect all funcs directly referenced inside reactive prop expressions.
 	reactive := collectReactiveCallees(pkg)
@@ -76,6 +84,89 @@ func (c *checker) checkAsyncRules() {
 				c.error(fn.AST.Pos, "async expression not allowed in parameterized reactive context")
 			}
 		}
+	}
+}
+
+func (c *checker) refuseAsyncEffectsInViews() {
+	known := map[*ir.Func]*ir.Func{}
+	// effectOf is the async intrinsic with an effect that a call of fn makes,
+	// or nil.
+	var effectOf func(fn *ir.Func) *ir.Func
+	effectOf = func(fn *ir.Func) *ir.Func {
+		if fn == nil {
+			return nil
+		}
+		if found, ok := known[fn]; ok {
+			return found
+		}
+		known[fn] = nil
+		if fn.Intrinsic != "" {
+			if fn.IsAsync && fn.Purity == ir.PurityMutates {
+				known[fn] = fn
+			}
+			return known[fn]
+		}
+		_ = ir.Walk(fn.Block, func(n ir.Node) error {
+			switch x := n.(type) {
+			case *ir.Lambda:
+				return ir.SkipDir
+			case *ir.Call:
+				if found := effectOf(x.Func.In(c.pkg)); found != nil {
+					known[fn] = found
+					return ir.SkipAll
+				}
+			}
+			return nil
+		})
+		return known[fn]
+	}
+	refuse := func(e ir.Expr) {
+		if e == nil {
+			return
+		}
+		_ = ir.Walk(e, func(n ir.Node) error {
+			switch x := n.(type) {
+			case *ir.Lambda:
+				return ir.SkipDir
+			case *ir.Call:
+				if fn := effectOf(x.Func.In(c.pkg)); fn != nil && x.AST != nil {
+					name := fn.Name
+					if recv := fn.RecvName(); recv != "" {
+						name = recv + "." + name
+					}
+					c.error(x.AST.Pos, "%s waits for an answer, which a view cannot: call it from an event handler", name)
+				}
+			}
+			return nil
+		})
+	}
+	var view func(stmts []ir.Stmt)
+	view = func(stmts []ir.Stmt) {
+		for _, s := range stmts {
+			switch n := s.(type) {
+			case *ir.NodeInst:
+				for _, p := range n.Props {
+					refuse(p.Value)
+				}
+			case *ir.If:
+				refuse(n.Cond)
+			case *ir.Match:
+				refuse(n.Subject)
+			case *ir.For:
+				refuse(n.Iter)
+			case *ir.ContextProvider:
+				refuse(n.Value)
+			}
+			for _, b := range ir.ViewBlocks(s) {
+				view(*b)
+			}
+		}
+	}
+	for _, o := range ir.Owners(c.pkg) {
+		for _, v := range o.Vars {
+			refuse(v.Init)
+		}
+		view(o.Stmts())
 	}
 }
 

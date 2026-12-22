@@ -249,7 +249,13 @@ func init() {
 	reg("Alert.info", longToast)
 	reg("Alert.warn", longToast)
 	reg("Alert.error", longToast)
-	reg("Alert.confirm", func(a []string) string { return "true" })
+	// SnglConfirm is confirm.kt, which android ships with a program that asks.
+	reg(ir.AlertConfirmID, func(a []string) string {
+		if a[1] == "null" {
+			return "SnglConfirm.ask(" + a[0] + ")"
+		}
+		return "((" + a[1] + ")?.invoke(" + a[0] + ") ?: SnglConfirm.ask(" + a[0] + "))"
+	})
 	reg("File.pick", func(a []string) string { return `""` })
 	reg("File.pickFolder", func(a []string) string { return `""` })
 

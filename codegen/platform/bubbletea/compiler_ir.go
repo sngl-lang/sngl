@@ -822,7 +822,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 	posts := usesPosts(ctx.Pkg)
 	if posts {
 		gc.RequireImport("time")
-		emitPostDecls(&b)
+		emitPostDecls(&b, ctx.Pkg.UsesConfirm)
 		widgetInits = append(widgetInits, awaitPost)
 	}
 	if info.wakes() {
@@ -1078,6 +1078,9 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 	b.WriteString("\tvar cmds []tea.Cmd\n")
 	b.WriteString("\tvar cmd tea.Cmd\n")
 	b.WriteString("\t_ = cmd\n")
+	if ctx.Pkg.UsesConfirm {
+		fmt.Fprintf(b, "\tif %s.Hear(msg) {\n\t\treturn m, nil\n\t}\n", questionsVar)
+	}
 	info.keyType = windowKeyType(info, ctx.Pkg)
 	emitScreenKeyFirst(ctx.Pkg, b, info)
 	emitScreenSearchKeys(b, info, gc)

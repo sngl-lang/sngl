@@ -1336,6 +1336,9 @@ func emitScreenComposable(body *strings.Builder, v activityView, sc screenCompos
 			cc.renderStmt(s)
 		}
 	}
+	if ctx.Pkg.UsesConfirm {
+		body.WriteString("    SnglConfirm.Dialog()\n")
+	}
 
 	body.WriteString("}\n")
 	return screen

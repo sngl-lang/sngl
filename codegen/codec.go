@@ -125,6 +125,15 @@ func ResponseFieldTypes(t *ir.Type) (status, headers, body *ir.Type) {
 	return fieldType(rt, "status"), fieldType(rt, "headers"), fieldType(rt, "body")
 }
 
+// ConfirmHook is sngl:dialog's answer where a call of Alert.confirm has one,
+// nil where it is null, which is every build that ships, as HTTPHook's is.
+func ConfirmHook(n *ir.Call) ir.Expr {
+	if h := n.ArgFor("hook"); h != nil && !ir.IsNullLiteral(h) {
+		return h
+	}
+	return nil
+}
+
 // HTTPHook is what a request call hands sngl:http's answer where the call has
 // one: the hook, and the Request it is handed, whose url is the one the
 // target spelled with the query, url. Nil where the hook is null, which is

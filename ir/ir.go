@@ -201,7 +201,7 @@ type Package struct {
 	// in contexts where no single source file applies.
 	SourcePath string
 
-	// UsesI18n, UsesAlert, and UsesErrorHandling are stamped by the
+	// UsesI18n, UsesAlert, UsesConfirm, and UsesErrorHandling are stamped by the
 	// passStampUsage lowering pass (always-on, runs last) so codegen reads a
 	// field instead of re-walking the whole package. They reflect the
 	// fully-lowered IR for the active target — i18n in particular must be
@@ -210,6 +210,7 @@ type Package struct {
 	// before generating, so readers never observe the unstamped state.
 	UsesI18n          bool
 	UsesAlert         bool
+	UsesConfirm       bool
 	UsesErrorHandling bool
 	// NoTernary says lowering hoisted every ternary into statements, for a
 	// target that writes none, so nothing after it may put one back: the
