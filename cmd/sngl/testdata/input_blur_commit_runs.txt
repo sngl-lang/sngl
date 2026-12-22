@@ -4,9 +4,9 @@
 # nothing to commit. A test's focus() focuses the field as a click or Tab
 # does, so the field it leaves loses its focus as a user's does. Only the
 # targets whose test can move the focus: fyne's and bubbletea's are their
-# packages' Go run tests (input_blur_commit_run_test.go), the interpreter has
-# no focus to move, and gtk4's input still commits only at Enter. fyne,
-# win32 and bubbletea committed only at Enter.
+# packages' Go run tests (input_blur_commit_run_test.go), and the interpreter
+# has no focus to move. fyne, win32, bubbletea and gtk4 committed only at
+# Enter.
 
 sngl test --platform=html app.sngl
 stdout 'ok   4 tests, 0 failures'
@@ -14,9 +14,14 @@ sngl test --platform=android app.sngl
 stdout 'ok   4 tests, 0 failures'
 sngl test --target cwin32 app.sngl
 stdout 'ok   4 tests, 0 failures'
+sngl test --target cgtk4 app.sngl
+stdout 'ok   4 tests, 0 failures'
+sngl test --platform=gtk4 app.sngl
+stdout 'ok   4 tests, 0 failures'
 
 -- app.sngl --
 import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
 import win32 "sngl:platform/win32"
 import . "sngl:test"
 import ui "sngl:ui"
@@ -91,8 +96,60 @@ c.main #cwin32 {
         }
     }
 }
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
+}
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:39288bad7e64288150280f41c954b5e4
+{
+  "results": [
+    {
+      "Desc": "ChangeThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "EditThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteThenBlurCommitsNothing",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:488cc2e5ad20d0562f7a47a3abed3ec2
+{
+  "results": [
+    {
+      "Desc": "EditThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "EnterThenBlurCommitsOnce",
+      "Passed": true
+    },
+    {
+      "Desc": "ProgramWriteThenBlurCommitsNothing",
+      "Passed": true
+    },
+    {
+      "Desc": "ChangeThenBlurCommitsOnce",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:1ec70be508d7fe9487d0624ee2f07745
 {
   "results": [
     {

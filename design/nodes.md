@@ -1629,7 +1629,7 @@ loop's copy there (#318).
 
 The focus leaving an input commits through the same mark, so Enter and then the
 focus leaving commits once (`cmd/sngl/testdata/input_blur_commit_runs.txt` on
-html, android and win32). fyne, win32 and bubbletea committed only at Enter.
+html, android, win32 and gtk4). fyne, win32 and bubbletea committed only at Enter.
 fyne's is `@leave`, the runtime `Entry`'s `OnFocusLost`; win32's is the edit's
 EN_KILLFOCUS, Edit's `@leave`; bubbletea's is the focus sync that blurs a field
 marked edited, outside a loop; html's is a `blur` listener dispatching `change`
@@ -1638,11 +1638,12 @@ script's write; it reads the event's target, since a handler reading `#field`
 rebuilt the element at every keystroke
 (`html_construct_patches_contents.txtar`), so html's `@blur` takes the event. A
 test's `focus` moves the focus on html (the element's `focus`), win32
-(`SetFocus`) and android; fyne's and bubbletea's are Go run tests
-(`input_blur_commit_run_test.go`). gtk4's input still commits only at Enter: a
-GtkEventControllerFocus on the entry heard no `leave` when a test's
-`gtk_widget_grab_focus` moved the focus under cage, so nothing could pin it,
-and the interpreter has no focus to move.
+(`SetFocus`), gtk4 (`gtk_widget_grab_focus`) and android; fyne's and
+bubbletea's are Go run tests (`input_blur_commit_run_test.go`). gtk4's is a
+GtkEventControllerFocus's `leave` on the entry (`_rtOnLeave`). Only a widget in
+a window takes the focus, and a test's toplevel has none until a snapshot draws
+it, so a test's `focus` makes that window first (`_rtFocus`); before, the grab
+did nothing and no `leave` was heard. The interpreter has no focus to move.
 
 bubbletea's textarea, where Enter is a line of the text, commits the same way
 (`commitsOnBlur`): an Update that changes the forwarded widget's value marks it

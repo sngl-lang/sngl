@@ -729,6 +729,17 @@ func ConnectContentsKids(instance Pointer, signal string, handler func(Pointer, 
 	return __ret1
 }
 
+// ConnectFocusLeave calls g_signal_connect_object.
+func ConnectFocusLeave(instance Pointer, signal string, handler func(Pointer, Pointer), gobject Pointer, flags int) int {
+	__rel0 := C.CString(signal)
+	var __ret1 int = int(C.g_signal_connect_object(instance, __rel0, func() *[0]byte {
+		snglStatic__connectFocusLeave_handlerFn = handler
+		return snglStatic__connectFocusLeave_handlerPtr()
+	}(), gobject, C.GConnectFlags(flags)))
+	free(__rel0)
+	return __ret1
+}
+
 // ConnectKeyBack calls g_signal_connect_object.
 func ConnectKeyBack(instance Pointer, signal string, handler func(Pointer, int, int, int, Pointer) bool, gobject Pointer, flags int) int {
 	__rel0 := C.CString(signal)
@@ -2162,6 +2173,11 @@ func GtkEntryNew() Widget {
 	return C.gtk_entry_new()
 }
 
+// GtkEventControllerFocusNew calls gtk_event_controller_focus_new.
+func GtkEventControllerFocusNew() Controller {
+	return C.gtk_event_controller_focus_new()
+}
+
 // GtkEventControllerKeyGetImContext calls gtk_event_controller_key_get_im_context.
 func GtkEventControllerKeyGetImContext(c KeyController) *IMContext {
 	return func() **C.GtkIMContext {
@@ -2975,6 +2991,11 @@ func GtkWidgetGetVexpandSet(w Widget) bool {
 // GtkWidgetGetVisible calls gtk_widget_get_visible.
 func GtkWidgetGetVisible(w Widget) bool {
 	return (C.gtk_widget_get_visible(w) != 0)
+}
+
+// GtkWidgetGrabFocus calls gtk_widget_grab_focus.
+func GtkWidgetGrabFocus(w Widget) bool {
+	return (C.gtk_widget_grab_focus(w) != 0)
 }
 
 // GtkWidgetInsertActionGroup calls gtk_widget_insert_action_group.

@@ -1722,7 +1722,12 @@ func _captureWindow(width int, height int) option[Widget] {
         return _dataWidget(_object(box), "sngl-window")
     }
     if _isWidget(_parentWidget(box)) {
-        return null
+        var held = _toplevelWindow(box)
+        if held != null {
+            _setDefaultSize(held, width, height)
+            _windowPresent(held)
+        }
+        return _dataWidget(_object(box), "sngl-window")
     }
     _ref(_pointer(wrapped))
     _boxRemove(_boxOf(box), wrapped)
@@ -4719,7 +4724,7 @@ const component ui.checkbox[platform](label, checked, focusable, style, @change)
 // overflowed. Only a value the entry does not already show is written.
 //
 // Enter commits only an edit made since the last commit, then submits, as
-// android's keyboard action does.
+// android's keyboard action does, and the focus leaving commits the same.
 const component ui.input[platform](value, focusable, style, @input, @change, @submit) {
     var edited = false
     func commit(v string) {
@@ -4744,6 +4749,13 @@ const component ui.input[platform](value, focusable, style, @input, @change, @su
             submit()
         },
     ) {}
+    effect(@mount {
+        _rtOnLeave(entry, func() {
+            if edited {
+                commit(entryText(entry))
+            }
+        })
+    })
     effect(on=value, @mount(v) {
         if entryText(entry) != v {
             setEntryText(entry, v)
@@ -4757,6 +4769,16 @@ func ui.input.change[platform](value) {
 
 func ui.input.submit[platform]() {
     _rtSignalEmit(entry, "activate")
+}
+
+#[c.native("gtk_widget_grab_focus")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkWidgetGrabFocus")]
+func _grabFocus(w Widget) bool
+
+// A test moves the focus as a click or Tab does, so the entry it leaves
+// hears it go.
+func ui.input.focus[platform]() {
+    _rtFocus(entry)
 }
 
 // gtk4 has no lightweight multi-line entry; map textarea to GtkEntry so
@@ -9075,6 +9097,64 @@ func _clickPressed(g _Pointer, n int, x float, y float, w _Pointer) {
 
 func _clickRun(w Widget) {
     var s = _heldClick(_object(w), "sngl-click")
+    if s != null {
+        var run = s.run
+        run()
+    }
+}
+
+// Focuses w. Only a window holds a focus, so a test's toplevel, which has
+// none until one draws it, is given it here.
+func _rtFocus(w ui.node) {
+    var h = _handle(w)
+    var top = _topmost(h)
+    if _toplevelOf(top) != null {
+        _toplevelCreate(top)
+    }
+    _grabFocus(h)
+}
+
+func _topmost(w Widget) Widget {
+    var p = _parentWidget(w)
+    if _isWidget(p) {
+        return _topmost(p)
+    }
+    return w
+}
+
+// What the focus leaving a widget runs, held on it as a click's handler is.
+struct _LeaveState {
+    run func() = func() {}
+}
+
+#[c.native("g_object_set_data_full")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GObjectSetDataFull")]
+func _holdLeave(o _Object, key string, #[c.type("gpointer")] s c.held[_LeaveState], #[c.type("GDestroyNotify")] #[c.release] rel c.pointer)
+
+#[c.native("g_object_get_data")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GObjectGetData")]
+func _heldLeave(o _Object, key string) option[c.held[_LeaveState]]
+
+#[c.native("gtk_event_controller_focus_new")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.GtkEventControllerFocusNew")]
+func _focusControllerNew() _Controller
+
+#[c.native("g_signal_connect_object")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.ConnectFocusLeave")]
+func _connectFocusLeave(instance _Pointer, signal string, #[c.type("GCallback")] #[c.static] handler func(c _Pointer, w _Pointer), gobject _Pointer, flags _ConnectFlags) _Handler
+
+// Runs fn as the focus leaves w and what it holds: an entry's is on the
+// GtkText inside it, whose leaving the entry's controller hears.
+func _rtOnLeave(w ui.node, fn func()) {
+    var h = _handle(w)
+    _holdLeave(_object(h), "sngl-leave", _LeaveState{run=fn})
+    var c = _focusControllerNew()
+    _connectFocusLeave(_controllerPointer(c), "leave", _focusLeft, _pointer(h), _ConnectFlags(0))
+    _addController(h, c)
+}
+
+func _focusLeft(c _Pointer, w _Pointer) {
+    var s = _heldLeave(_object(_pointed(w)), "sngl-leave")
     if s != null {
         var run = s.run
         run()
