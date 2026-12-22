@@ -6562,7 +6562,10 @@ const component ui.stack[platform](style, layers) {
 // GtkPositionType, so it is unreachable for the same reason as divider's
 // orientation.
 const component ui.popover[platform](style, open, @close, content) {
-    GtkPopover(visible=open && shown(style), autohide=true, look=lookBesideVisible(style), @closed { close() }) {
+    GtkPopover(visible=open && shown(style), autohide=true, look=lookBesideVisible(style), @closed {
+        open = false
+        close()
+    }) {
         content
     }
 }

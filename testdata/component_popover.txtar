@@ -12,7 +12,7 @@ import . "sngl:test"
 // or hides the popover panel.
 component main node {
     var visible = false
-    popover(open=visible, position="bottom", openOn="click") {
+    popover(:open=visible, position="bottom", openOn="click") {
         button(text="toggle")
     }
 }
@@ -568,6 +568,10 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["visible"] {
 		m.visible = false
 	}
+}
+
+func (m *Model) __n0_open_handler(__open bool) {
+	m.visible = __open
 }
 
 func (m *Model) __n1_click_handler() {
@@ -3454,6 +3458,17 @@ func __wrote_visible() {
 	}()))
 }
 
+func __n0_closed_handler() {
+	m.visible = false
+	cgo.GtkWidgetSetVisible((cgo.PGtkWidget)(unsafe.Pointer(m.__n0)), cgo.CGboolean(func() int {
+		if m.visible {
+			return 1
+		} else {
+			return 0
+		}
+	}()))
+}
+
 func snglInit() {
 	m = &snglState{}
 	m._attached = []cgo.Widget{}
@@ -3475,6 +3490,7 @@ func snglBuild() {
 	}()))
 	cgo.GtkPopoverSetAutohide((cgo.PGtkPopover)(unsafe.Pointer(m.__n0)), cgo.CGboolean(1))
 	_applyLook(m.__n0, Look{})
+	_rtSignalConnect(m.__n0, "closed", __n0_closed_handler)
 	m.__n1 = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.__n1)), "toggle")
 	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.__n1)), cgo.CGboolean(1))
@@ -3687,7 +3703,7 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div style="position:relative">
+<div id="$0" style="position:relative">
   <button>
     <span>toggle</span>
   </button>
@@ -3717,6 +3733,10 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
+  var $0 = document.getElementById("$0");
+  $0.addEventListener("open", function(e) {
+    state.visible = e;
+  });
 })();
 };
 </script>
@@ -3724,13 +3744,13 @@ window.__sngl_boot = () => {
 -- run/go/bubbletea --
 pass sha256:00cf371bfe193d6ed9d3fb35768a0aee
 -- run/go/fyne --
-pass sha256:fb7e368339f222bb73669c4232461c03
+pass sha256:f74726c4fb6faed4f483e697d4679c50
 -- run/go/gtk4 --
-pass sha256:3dda02b4cfc244b5bf31c5629927327a
+pass sha256:ddb670cb7819a511cdb98c614d5fae22
 -- run/kotlin/android --
 pass sha256:dacb736387edb7f6e70119e9adec94ae
 -- run/none/html --
-pass sha256:6baa7c2934e5d4e1492dccafc236c59d
+pass sha256:06c383aadc2c6cd5667cc5d8cd75065d
 -- testrun/html/none/component_popover.sngl/main/1 --
 sha256:c91fd77f099564b1e3d1b25af75415b0
 {
