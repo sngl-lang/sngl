@@ -187,7 +187,7 @@ func lowerTestStmt(pkg *ir.Package, s ir.Stmt, jc *JsIRContext) []string {
 	if recv, _, ok := codegen.TestMount(s); ok {
 		return []string{mountLine(recv)}
 	}
-	if line, ok := lowerTestAssert(pkg, s, jc); ok {
+	if line, ok := lowerTestAssert(pkg, s, "t", jc); ok {
 		return []string{line}
 	}
 	if line, ok := lowerTestSnapshot(pkg, s, jc); ok {
@@ -258,20 +258,20 @@ func testSetContext(pkg *ir.Package, s ir.Stmt) (string, bool) {
 }
 
 // lowerTestAssert intercepts `t.assert(expr)` and `t.must(expr)` call
-// statements and routes them through the agent T so failures land in the
-// JSON-RPC test report: an assert through assertTrue(b, msg), a must through
-// fatal, which stops the test. Mirrors lowerTestAssert in the Go/Kotlin
+// statements and routes them through t, the agent's T, so failures land in the
+// JSON-RPC test report: an assert through error, a must through fatal, which
+// stops the test. Mirrors lowerTestAssert in the Go/Kotlin
 // testlowers.
-func lowerTestAssert(pkg *ir.Package, s ir.Stmt, jc *JsIRContext) (string, bool) {
+func lowerTestAssert(pkg *ir.Package, s ir.Stmt, t string, jc *JsIRContext) (string, bool) {
 	cs, ok := s.(*ir.CallStmt)
 	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || len(cs.Call.Args) != 2 {
 		return "", false
 	}
 	switch {
 	case ir.IsTestCall(cs.Call, ir.TestAssertID):
-		return fmt.Sprintf("if (!(%s)) t.error(%s)", jc.EvalExpr(cs.Call.Args[1].Value), assertMessage(cs, "assert", jc)), true
+		return fmt.Sprintf("if (!(%s)) %s.error(%s)", jc.EvalExpr(cs.Call.Args[1].Value), t, assertMessage(cs, "assert", jc)), true
 	case ir.IsTestCall(cs.Call, ir.TestMustID):
-		return fmt.Sprintf("if (!(%s)) t.fatal(%s)", jc.EvalExpr(cs.Call.Args[1].Value), assertMessage(cs, "must", jc)), true
+		return fmt.Sprintf("if (!(%s)) %s.fatal(%s)", jc.EvalExpr(cs.Call.Args[1].Value), t, assertMessage(cs, "must", jc)), true
 	}
 	return "", false
 }

@@ -408,8 +408,7 @@ These rules keep them agreeing:
   second time, only once the assertion failed. It writes a string, int, float
   or bool; for any other type, and for a comparison lowering or folding
   rewrote, it reports the assertion's source
-  (`cmd/sngl/testdata/test_assert_sides_runs.txt`). Kotlin still reports its
-  condition as generated.
+  (`cmd/sngl/testdata/test_assert_sides_runs.txt`).
 - **Test bodies are checked last**, after every component and window body:
   an unannotated component var has no type until its body is read.
 - **A call of an instance's method carries the instance in front of its

@@ -1,8 +1,7 @@
 # A failed t.assert says what it wanted and what it got on a compiled target
-# as on the interpreter: the generated Go, JavaScript and C each printed the
-# condition alone, in their own spelling. A side no language writes itself, a
-# struct, leaves the assertion's source. Android's Kotlin still prints its
-# condition.
+# as on the interpreter: the generated Go, JavaScript, C and Kotlin each
+# printed the condition alone, in their own spelling. A side no language
+# writes itself, a struct, leaves the assertion's source.
 
 ! sngl test --format=json --platform=html app.sngl
 stdout 'assert failed: wanted 4, got 3 \(m.n\)'
@@ -27,6 +26,17 @@ stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
 stdout 'assert failed: wanted true, got false \(m.at == point'
 stdout 'must failed: wanted true, got false \(m.on\)'
 ! sngl test --format=json --platform=fyne app.sngl
+stdout 'assert failed: wanted 4, got 3 \(m.n\)'
+stdout 'assert failed: didn.t want 3 \(m.n\)'
+stdout 'assert failed: wanted 3 \(m.n\) .{1,6} 4 \(m.n \+ 1\)'
+stdout 'assert failed: wanted .{1,2}ab.{1,2}, got .{1,2}a%d\$x.{1,2} \(m.s\)'
+stdout 'assert failed: wanted 2.5, got 1.5 \(m.f\)'
+stdout 'assert failed: didn.t want true \(m.n == 3\)'
+stdout 'assert failed: wanted true, got false \(m.n == 4 .* m.f == 1.5\)'
+stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
+stdout 'assert failed: wanted true, got false \(m.at == point'
+stdout 'must failed: wanted true, got false \(m.on\)'
+! sngl test --format=json --platform=android app.sngl
 stdout 'assert failed: wanted 4, got 3 \(m.n\)'
 stdout 'assert failed: didn.t want 3 \(m.n\)'
 stdout 'assert failed: wanted 3 \(m.n\) .{1,6} 4 \(m.n \+ 1\)'
@@ -99,6 +109,60 @@ func testSides(t test.Test, m main) {
     t.assert(m.xs.length == 5)
     t.assert(m.at == point{x=2})
     t.must(m.on)
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:bcf9a1c3a69a7053828b49e24a73c79f
+{
+  "results": [
+    {
+      "Desc": "Sides",
+      "Error": "assert failed: wanted 4, got 3 (m.n)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 4, got 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: didn't want 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)"
+        },
+        {
+          "Message": "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)"
+        },
+        {
+          "Message": "assert failed: wanted 2.5, got 1.5 (m.f)"
+        },
+        {
+          "Message": "assert failed: didn't want true (m.n == 3)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)"
+        },
+        {
+          "Message": "assert failed: wanted 5, got 2 (m.xs.length)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.at == point{x=2})"
+        },
+        {
+          "Message": "must failed: wanted true, got false (m.on)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 4, got 3 (m.n)",
+        "assert failed: didn't want 3 (m.n)",
+        "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)",
+        "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)",
+        "assert failed: wanted 2.5, got 1.5 (m.f)",
+        "assert failed: didn't want true (m.n == 3)",
+        "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)",
+        "assert failed: wanted 5, got 2 (m.xs.length)",
+        "assert failed: wanted true, got false (m.at == point{x=2})",
+        "must failed: wanted true, got false (m.on)"
+      ]
+    }
+  ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
 sha256:423e11f41d85e0c7b40deeb5ee9a70c5
