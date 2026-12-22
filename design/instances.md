@@ -541,13 +541,29 @@ the instance's own, or on android a parameter, so `passInstancePlaces` writes a
 copy and reports that, after the inliners have settled which components are
 built: rewritten before them, a spliced component's `push` became a
 replacement, and the caller's `@insert` heard an `@update`. A component built at
-run time still reports one, since what crosses is a value. A write inside what
-the block assigned the prop last, `tags = []; tags.push(x)`, is a write of the
-local holding it, so passPropBindings reports that one wherever the body ends
-up. Kotlin's generator already rebuilds a data class to write a field and
-reports a prop's, so a struct's field takes the copy there only where the
-block reads the prop again: two writes in a row otherwise both started from
-the parameter (`cmd/sngl/testdata/two_way_list_in_place_runs.txt`).
+run time still reports one, since what crosses is a value.
+
+**The local holding a write stands in for the prop only where nothing else can
+write it.** Each write is reported as it is made, and the caller answers before
+the next statement, so the prop -- the caller's place, or the instance's cell --
+is what the next one reads. passPropBindings holds a written value in a local
+for the reads after it all the same, which a control given a one-way value
+needs, and a statement that may itself write the prop ends that: a write in a
+block it holds, a call of a function of the component that writes one or of a
+closure that may, a wait (`writtenUnder`). A closure never reads the local,
+since it may run after a later write. Carried past those, a push after a call of
+`addOne` lost what `addOne` pushed, and a push under an `if` changed the local
+alone. C lifts a lambda out of the component before passInstancePlaces, so
+there the places one writes are reported with the bindings.
+
+On android the parameter holds the old value until the next composition, so a
+composable one of whose bodies may read the prop after writing it
+(`readAfterWrite`, noted in `Package.HeldProps`) shadows the parameter with a
+`mutableStateOf` cell, set from it at each composition, and its write-back with
+one that writes the cell first (`emitHeldProps`). Kotlin's generator rebuilds a
+`go:` record to write a field and reports a prop's, so one of those takes the
+copy only where the block reads the prop again
+(`cmd/sngl/testdata/two_way_list_in_place_runs.txt`).
 
 **What a composable remembers reads the props it holds now.** A prop on android
 is a parameter, which no snapshot observes, so whatever outlives a composition

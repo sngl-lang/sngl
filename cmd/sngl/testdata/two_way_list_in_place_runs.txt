@@ -13,6 +13,13 @@
 #
 # record.sngl writes a field and then a list in one of a struct bound two-way,
 # each reaching the caller, the second written over the first.
+#
+# order.sngl writes the prop more than once in one handler, with something
+# between that can write it too: a call of a function of the component, a
+# branch, a loop, a match arm, a closure. Each write starts from the one
+# before. A local held the first, and what followed it wrote over the call's
+# or changed the local alone. waits.sngl has another handler write while one
+# waits.
 
 sngl test --platform=none app.sngl
 stdout '^ok +4 tests, 0 failures$'
@@ -72,6 +79,48 @@ sngl test --platform=gtk4 record.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 sngl test --platform=android record.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=none order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=html order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=bubbletea order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=fyne order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=gtk4 order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=win32 order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --target cgtk4 order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=android order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=none waits.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html waits.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea waits.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne waits.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 waits.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android waits.sngl
 stdout '^ok +1 tests, 0 failures$'
 
 -- app.sngl --
@@ -223,8 +272,291 @@ func testFields(t test.Test, c page) {
 ui.app {
     page()
 }
+-- order.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+enum side { left, right }
+
+struct box {
+    id int
+    xs list[int]
+}
+
+component row(:xs list[int]) ui.node {
+    var taps = 0
+    var at = side.left
+    func addOne() {
+        xs.push(100)
+    }
+    func total() int {
+        var n = 0
+        for var x = xs {
+            n += x
+        }
+        return n
+    }
+    ui.text #n(value="{xs.length()} {total()}")
+    ui.button #call(text="call", @click {
+        xs.push(7)
+        addOne()
+        xs.push(8)
+    })
+    ui.button #branch(text="branch", @click {
+        xs.push(1)
+        if xs.length() == 2 {
+            xs.push(2)
+        }
+    })
+    ui.button #rounds(text="rounds", @click {
+        xs.push(0)
+        for var i = [1, 2, 3, 4] {
+            if i == 2 {
+                continue
+            }
+            if i == 4 {
+                break
+            }
+            xs.push(i)
+        }
+    })
+    ui.button #loop(text="loop", @click {
+        for var i = [1, 2, 3] {
+            xs.push(i)
+        }
+    })
+    ui.button #replaced(text="replaced", @click {
+        xs = [5]
+        if taps == 0 {
+            xs.push(6)
+        }
+        addOne()
+        xs.push(7)
+    })
+    ui.button #arms(text="arms", @click {
+        xs.push(1)
+        match at {
+            left { xs.push(2) }
+            right { xs.push(3) }
+        }
+        xs[0] = 8
+    })
+    ui.button #early(text="early", @click {
+        xs.push(1)
+        if xs.length() == 2 {
+            xs.push(2)
+            return
+        }
+        xs.push(3)
+    })
+    ui.button #nested(text="nested", @click {
+        xs = [4]
+        if taps == 0 {
+            xs = [5]
+            addOne()
+        }
+        xs.remove(0)
+        xs.push(total())
+    })
+    ui.button #closure(text="closure", @click {
+        var f = func() {
+            xs.push(1)
+        }
+        f()
+        f()
+    })
+}
+
+struct job {
+    n    int
+    tags list[string]
+}
+
+component sheet(:j job, :m map[string, int]) ui.node {
+    func stamp() {
+        j.n += 10
+    }
+    ui.button #fields(text="{j.n} {j.tags.length()}", @click {
+        j.n = 1
+        stamp()
+        for var i = [1, 2] {
+            j.n += i
+        }
+        if j.n == 14 {
+            j.tags.push("x")
+        }
+        j.tags.push("y")
+    })
+    ui.button #entries(text="{m.length()}", @click {
+        m["a"] = 1
+        if m.length() == 1 {
+            m["b"] = 2
+        }
+        m["a"] = m["a"] + m.length()
+    })
+}
+
+struct desk {
+    j job
+    m map[string, int]
+}
+
+component page ui.node {
+    var desks = [desk{}, desk{}]
+    var bs = [box{id=1, xs=[3]}, box{id=2, xs=[9]}]
+    var one = [9]
+    for var &b = bs {
+        row #r(:xs=b.xs)
+    }
+    for var &d = desks {
+        sheet #h(:j=d.j, :m=d.m)
+    }
+    row #s(:xs=one)
+}
+
+func testCall(t test.Test, c page) {
+    c.r[1].call.click()
+    t.assert(c.bs[1].xs == [9, 7, 100, 8])
+    t.assert(c.bs[0].xs == [3])
+    c.s.call.click()
+    t.assert(c.one == [9, 7, 100, 8])
+}
+
+func testBranch(t test.Test, c page) {
+    c.r[1].branch.click()
+    t.assert(c.bs[1].xs == [9, 1, 2])
+    t.assert(c.bs[0].xs == [3])
+    c.s.branch.click()
+    t.assert(c.one == [9, 1, 2])
+}
+
+func testRounds(t test.Test, c page) {
+    c.r[1].rounds.click()
+    t.assert(c.bs[1].xs == [9, 0, 1, 3])
+    t.assert(c.bs[0].xs == [3])
+    c.s.rounds.click()
+    t.assert(c.one == [9, 0, 1, 3])
+}
+
+func testLoop(t test.Test, c page) {
+    c.r[1].loop.click()
+    t.assert(c.bs[1].xs == [9, 1, 2, 3])
+    t.assert(c.bs[0].xs == [3])
+    c.s.loop.click()
+    t.assert(c.one == [9, 1, 2, 3])
+}
+
+func testReplaced(t test.Test, c page) {
+    c.r[1].replaced.click()
+    t.assert(c.bs[1].xs == [5, 6, 100, 7])
+    t.assert(c.bs[0].xs == [3])
+    c.s.replaced.click()
+    t.assert(c.one == [5, 6, 100, 7])
+}
+
+func testArms(t test.Test, c page) {
+    c.r[1].arms.click()
+    t.assert(c.bs[1].xs == [8, 1, 2])
+    t.assert(c.bs[0].xs == [3])
+    c.s.arms.click()
+    t.assert(c.one == [8, 1, 2])
+}
+
+func testEarly(t test.Test, c page) {
+    c.r[1].early.click()
+    t.assert(c.bs[1].xs == [9, 1, 2])
+    t.assert(c.bs[0].xs == [3])
+    c.s.early.click()
+    t.assert(c.one == [9, 1, 2])
+}
+
+func testNested(t test.Test, c page) {
+    c.r[1].nested.click()
+    t.assert(c.bs[1].xs == [100, 100])
+    t.assert(c.bs[0].xs == [3])
+    c.s.nested.click()
+    t.assert(c.one == [100, 100])
+}
+
+func testClosure(t test.Test, c page) {
+    c.r[1].closure.click()
+    t.assert(c.bs[1].xs == [9, 1, 1])
+    t.assert(c.bs[0].xs == [3])
+    c.s.closure.click()
+    t.assert(c.one == [9, 1, 1])
+}
+
+func testARecordAndAMap(t test.Test, c page) {
+    c.h[1].fields.click()
+    t.assert(c.desks[1].j.n == 14)
+    t.assert(c.desks[1].j.tags == ["x", "y"])
+    c.h[1].entries.click()
+    t.assert(c.desks[1].m["a"] == 3)
+    t.assert(c.desks[1].m["b"] == 2)
+    t.assert(c.desks[0].m.length() == 0)
+}
+
+func testARowShowsWhatItWrote(t test.Test, c page) {
+    c.s.call.click()
+    c.s.loop.click()
+    t.assert(c.s.n.value == "7 130")
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- waits.sngl --
+import http "sngl:http"
+import test "sngl:test"
+import ui "sngl:ui"
+
+func answer(r http.Request) option[http.Response] {
+    return http.Response{status=200, headers={}, body=r.url}
+}
+
+component row(:xs list[int]) ui.node {
+    ui.button #slow(text="slow", @click {
+        xs.push(1)
+        var r = http.get("http://dex/k")
+        xs.push(2)
+    })
+    ui.button #quick(text="quick", @click { xs.push(3) })
+}
+
+struct box {
+    xs list[int]
+}
+
+component page ui.node {
+    var bs = [box{xs=[9]}]
+    for var &b = bs {
+        row #r(:xs=b.xs)
+    }
+}
+
+func testAWaitLosesNoWrite(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.r[0].slow.click()
+    c.r[0].quick.click()
+    t.wait(func() => c.bs[0].xs.length() == 4, 2000)
+    t.assert(c.bs[0].xs.contains(1) && c.bs[0].xs.contains(2) && c.bs[0].xs.contains(3))
+}
+
+ui.app {
+    page()
+}
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:734c95814bd7dc20b925e9c86c0e0ca5
+sha256:572b753f47f45534ac809d7196c3a6b2
 {
   "results": [
     {
@@ -246,7 +578,7 @@ sha256:734c95814bd7dc20b925e9c86c0e0ca5
   ]
 }
 -- testrun/android/kotlin/heard.sngl/page/1 --
-sha256:981b86d91ca044f7d36de04355bb696f
+sha256:642ed831c39f5864bcbd4521d862505f
 {
   "results": [
     {
@@ -255,8 +587,58 @@ sha256:981b86d91ca044f7d36de04355bb696f
     }
   ]
 }
+-- testrun/android/kotlin/order.sngl/page/1 --
+sha256:88874b6e2a4e36cf351c12101545f774
+{
+  "results": [
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/android/kotlin/record.sngl/page/1 --
-sha256:a3e26d10e432b477fbda64423c51d4da
+sha256:8618a238ebc3dc2400df0228fa52b3ca
 {
   "results": [
     {
@@ -265,8 +647,18 @@ sha256:a3e26d10e432b477fbda64423c51d4da
     }
   ]
 }
+-- testrun/android/kotlin/waits.sngl/page/1 --
+sha256:ee1da38142b12970d6efe86c97fb8bed
+{
+  "results": [
+    {
+      "Desc": "AWaitLosesNoWrite",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:4b0bb8730c79cded8e1d8a18f7153ebf
+sha256:a3565a578f30dfca2d6039779e2d9bb8
 {
   "results": [
     {
@@ -288,7 +680,7 @@ sha256:4b0bb8730c79cded8e1d8a18f7153ebf
   ]
 }
 -- testrun/bubbletea/go/heard.sngl/page/1 --
-sha256:8ff7ac9c287ef7b93c830254ae36cc07
+sha256:574cacd4de2735d72dec9f93129e901f
 {
   "results": [
     {
@@ -297,8 +689,58 @@ sha256:8ff7ac9c287ef7b93c830254ae36cc07
     }
   ]
 }
+-- testrun/bubbletea/go/order.sngl/page/1 --
+sha256:fb764c17b7badb76c61e267ddf66ee8f
+{
+  "results": [
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/bubbletea/go/record.sngl/page/1 --
-sha256:f67fd486139664aac4c56a0ae548c64f
+sha256:c16ca4e2539c9881f0b7cb7af279c32d
 {
   "results": [
     {
@@ -307,8 +749,18 @@ sha256:f67fd486139664aac4c56a0ae548c64f
     }
   ]
 }
+-- testrun/bubbletea/go/waits.sngl/page/1 --
+sha256:b97cd56893f971dd22a8fa1ac046be3f
+{
+  "results": [
+    {
+      "Desc": "AWaitLosesNoWrite",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:8733188907b4db51012f767464e47853
+sha256:392f4fe7bf4bdcde5c57e160db7d282a
 {
   "results": [
     {
@@ -330,7 +782,7 @@ sha256:8733188907b4db51012f767464e47853
   ]
 }
 -- testrun/fyne/go/heard.sngl/page/1 --
-sha256:15ccde47139a923a93a31456d527d1ab
+sha256:9928a63febe6ced10707a7959a4dada1
 {
   "results": [
     {
@@ -339,8 +791,58 @@ sha256:15ccde47139a923a93a31456d527d1ab
     }
   ]
 }
+-- testrun/fyne/go/order.sngl/page/1 --
+sha256:2dc5a54324901392522bfa9ceed81662
+{
+  "results": [
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/fyne/go/record.sngl/page/1 --
-sha256:0667a07296dbd7804ac80f7b0ac829fa
+sha256:a6211105c09ce5b834e5a1a65c6abb4a
 {
   "results": [
     {
@@ -349,8 +851,18 @@ sha256:0667a07296dbd7804ac80f7b0ac829fa
     }
   ]
 }
+-- testrun/fyne/go/waits.sngl/page/1 --
+sha256:a0f3e6895568689cf44a0f2ab9cd8ed8
+{
+  "results": [
+    {
+      "Desc": "AWaitLosesNoWrite",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:d8ebd6e48e409d68a33a571db190f1ab
+sha256:8c078181861d3848c9596efcf470d516
 {
   "results": [
     {
@@ -371,8 +883,58 @@ sha256:d8ebd6e48e409d68a33a571db190f1ab
     }
   ]
 }
+-- testrun/gtk4/c/order.sngl/page/1 --
+sha256:629ac72718bd961d4629275697ff9754
+{
+  "results": [
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:2ba26add5b8f9d4415c680e0a4528a0f
+sha256:57f75ae9808ca99a52db675c8fb6689e
 {
   "results": [
     {
@@ -394,7 +956,7 @@ sha256:2ba26add5b8f9d4415c680e0a4528a0f
   ]
 }
 -- testrun/gtk4/go/heard.sngl/page/1 --
-sha256:892aa9f1675d68659d31306f2b313ff3
+sha256:e6cddc67a75d0b652bdcd97661dbb878
 {
   "results": [
     {
@@ -403,8 +965,58 @@ sha256:892aa9f1675d68659d31306f2b313ff3
     }
   ]
 }
+-- testrun/gtk4/go/order.sngl/page/1 --
+sha256:a0c0da525c8e92be1b6b062b10c2e0d6
+{
+  "results": [
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/gtk4/go/record.sngl/page/1 --
-sha256:9833c8ea2f4195a2d15702554e058a96
+sha256:02b9c8432f7fe9b35eea13d017b1af11
 {
   "results": [
     {
@@ -413,8 +1025,18 @@ sha256:9833c8ea2f4195a2d15702554e058a96
     }
   ]
 }
+-- testrun/gtk4/go/waits.sngl/page/1 --
+sha256:3ece388715452cb688b02282daac7e51
+{
+  "results": [
+    {
+      "Desc": "AWaitLosesNoWrite",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/html/none/app.sngl/page/1 --
-sha256:8c230305d7243e8236e32dfa5ac11501
+sha256:ed11239f0a340e7b893f3fb19ad8cd79
 {
   "results": [
     {
@@ -436,7 +1058,7 @@ sha256:8c230305d7243e8236e32dfa5ac11501
   ]
 }
 -- testrun/html/none/heard.sngl/page/1 --
-sha256:dea97e57a4719c630643a41c4247930d
+sha256:e308bea9f937b2411599753443f02c6d
 {
   "results": [
     {
@@ -445,8 +1067,58 @@ sha256:dea97e57a4719c630643a41c4247930d
     }
   ]
 }
+-- testrun/html/none/order.sngl/page/1 --
+sha256:038661b81d7781bf3c78c512e363d333
+{
+  "results": [
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/html/none/record.sngl/page/1 --
-sha256:290983c357d0579f7f76d976d9fc4da5
+sha256:de9cb20035d9d29c7c21b650f253195a
 {
   "results": [
     {
@@ -455,8 +1127,18 @@ sha256:290983c357d0579f7f76d976d9fc4da5
     }
   ]
 }
+-- testrun/html/none/waits.sngl/page/1 --
+sha256:70c7b35da6e5097224154c220f61b90e
+{
+  "results": [
+    {
+      "Desc": "AWaitLosesNoWrite",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/win32/go/app.sngl/page/1 --
-sha256:9e26a75f8b2039cda9e725e6d579fcaf
+sha256:97858b22878b4fb07e87586a47321142
 {
   "results": [
     {
@@ -473,6 +1155,56 @@ sha256:9e26a75f8b2039cda9e725e6d579fcaf
     },
     {
       "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/order.sngl/page/1 --
+sha256:c4aada39ef2157b1813cb6469658cd8d
+{
+  "results": [
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
       "Passed": true
     }
   ]
