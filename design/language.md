@@ -963,14 +963,38 @@ The general things it needed, each of its own:
   `&&` or `||` becomes nested branches (`choose`) rather than a local the
   closures share, since C's closures hold a local by value; one of the
   program's own written across a wait is boxed there (`boxAcrossWaits`). A
-  loop that waits is declined, as is a block that catches what it raises, and
-  a function called for its value or through a raise still waits whole
-  (`testdata/dialog_confirm.sngl`). A C function with a `#[c.release]`
+  loop that waits is declined, as is a block that catches what it raises
+  (`testdata/dialog_confirm.sngl`). A parameter written across a wait becomes
+  such a local first (`localParams`,
+  `cmd/sngl/testdata/dialog_confirm_parameter_written_runs.txt`). The instance
+  a component's method takes is never bound to a temp: it is the Model itself
+  (`cmd/sngl/testdata/dialog_confirm_method_answer_runs.txt`). A C function with a `#[c.release]`
   parameter calls what it is handed later, from the loop, so a wait in a
   C timer's tick is split as one behind Go's `schedules` is.
+- **A function that waits, answers and writes hands its answer on**
+  (`answersToSplit`, `answerCall`). One that only waits runs whole on its
+  caller's goroutine; an untracked one may also write state, which is lost
+  there on bubbletea and a race on fyne and gtk4. Its `__then` copy is a void
+  function taking what to do with the answer, and `lift` gives each such call
+  in an expression a statement of its own, in the order the expression
+  evaluates. Posting the writes instead was not enough: `n += 1` before
+  `confirm("{n}")` asked with the old `n`. One that may raise is declined
+  (`cmd/sngl/testdata/dialog_confirm_answer_writes_runs.txt`).
+- **A function called through a value runs whole, and posts what it writes**
+  (`postWrites`). Its type leaves no room for what follows it, so the caller
+  waits on the goroutine, and the caller's tail is posted after the writes. The
+  `__off` copy of a named function does the same. A read of what such a
+  function has written would come before the post, so it is declined
+  (`readsItsWrite`). The checker colors the literal or the name itself where
+  the slot it fills waits (`colorAsyncSlots`): C's lifted literal split itself
+  and Kotlin's opened a coroutine of its own, so neither was waited for
+  (`cmd/sngl/testdata/dialog_confirm_func_value_runs.txt`). A void function
+  called where its raise is caught still runs whole and unposted: on
+  bubbletea it runs on the goroutine's snapshot, and its writes are lost.
 - **A view cannot ask** (`refuseAsyncEffectsInViews`): a call both async and
-  mutating is refused in a var's initializer, a prop, a view's `if`, `match` or
-  `for` head and a provided value. Zero-parameter ones were accepted and drew
+  mutating is refused wherever a view evaluates it (`ir.WalkView`,
+  `ir.RenderCalls`) or a var starts from it, through any function or function
+  value it reaches (`testdata/error_dialog_confirm_in_view_reached.sngl`). Zero-parameter ones were accepted and drew
   the stub's answer (`testdata/error_dialog_confirm_in_view.sngl`).
 - **A function literal called where it stands waits where its function does**
   (`ir.CallsAsyncValue`): an adapter's `fetch=func(k K) => call(k)` is

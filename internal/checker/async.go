@@ -71,114 +71,19 @@ func (c *checker) analyzeAsync() {
 }
 
 // allFuncsAndLambdas extends allFuncs with the *ir.Func backing every
-// *ir.Lambda reachable from the package's top-level statements and func
-// bodies. Async coloring needs to set IsAsync on lambda funcs so codegen
-// emits `async () => ...` when the body awaits.
+// *ir.Lambda in the package, one written in a handler or a prop included.
 func allFuncsAndLambdas(pkg *ir.Package) []*ir.Func {
 	funcs := allFuncs(pkg)
 	seen := make(map[*ir.Func]bool, len(funcs))
 	for _, fn := range funcs {
 		seen[fn] = true
 	}
-	for _, fn := range append([]*ir.Func(nil), funcs...) {
-		collectLambdaFuncs(fn.Block, &funcs, seen)
-	}
+	_ = ir.Walk(pkg, func(n ir.Node) error {
+		if l, ok := n.(*ir.Lambda); ok && l.Func != nil && !seen[l.Func] {
+			seen[l.Func] = true
+			funcs = append(funcs, l.Func)
+		}
+		return nil
+	})
 	return funcs
-}
-
-func collectLambdaFuncs(stmts []ir.Stmt, out *[]*ir.Func, seen map[*ir.Func]bool) {
-	for _, s := range stmts {
-		switch x := s.(type) {
-		case *ir.Assign:
-			collectLambdasInExpr(x.Value, out, seen)
-		case *ir.LocalVar:
-			if x.Init != nil {
-				collectLambdasInExpr(x.Init, out, seen)
-			}
-		case *ir.Return:
-			if x.Value != nil {
-				collectLambdasInExpr(x.Value, out, seen)
-			}
-		case *ir.CallStmt:
-			if x.Call != nil {
-				collectLambdasInExpr(x.Call, out, seen)
-			}
-		case *ir.If:
-			collectLambdasInExpr(x.Cond, out, seen)
-			collectLambdaFuncs(x.Body, out, seen)
-			collectLambdaFuncs(x.Else, out, seen)
-		case *ir.Match:
-			collectLambdasInExpr(x.Subject, out, seen)
-			for _, arm := range x.Arms {
-				collectLambdaFuncs(arm.Body, out, seen)
-			}
-		case *ir.For:
-			collectLambdasInExpr(x.Iter, out, seen)
-			collectLambdaFuncs(x.Body, out, seen)
-		case *ir.Emit:
-			for _, a := range x.Args {
-				collectLambdasInExpr(a.Value, out, seen)
-			}
-		}
-	}
-}
-
-func collectLambdasInExpr(e ir.Expr, out *[]*ir.Func, seen map[*ir.Func]bool) {
-	if e == nil {
-		return
-	}
-	switch x := e.(type) {
-	case *ir.Lambda:
-		if x.Func != nil && !seen[x.Func] {
-			seen[x.Func] = true
-			*out = append(*out, x.Func)
-			collectLambdaFuncs(x.Func.Block, out, seen)
-		}
-	case *ir.Binary:
-		collectLambdasInExpr(x.Left, out, seen)
-		collectLambdasInExpr(x.Right, out, seen)
-	case *ir.Unary:
-		collectLambdasInExpr(x.Operand, out, seen)
-	case *ir.Ternary:
-		collectLambdasInExpr(x.Cond, out, seen)
-		collectLambdasInExpr(x.Then, out, seen)
-		collectLambdasInExpr(x.Else, out, seen)
-	case *ir.MatchExpr:
-		collectLambdasInExpr(x.Subject, out, seen)
-		for _, arm := range x.Arms {
-			collectLambdasInExpr(arm.Value, out, seen)
-		}
-	case *ir.Select:
-		collectLambdasInExpr(x.Operand, out, seen)
-	case *ir.Index:
-		collectLambdasInExpr(x.Operand, out, seen)
-		collectLambdasInExpr(x.Idx, out, seen)
-	case *ir.Call:
-		if x.Receiver != nil {
-			collectLambdasInExpr(x.Receiver, out, seen)
-		}
-		if x.Callee != nil {
-			collectLambdasInExpr(x.Callee, out, seen)
-		}
-		for _, a := range x.Args {
-			collectLambdasInExpr(a.Value, out, seen)
-		}
-	case *ir.Conversion:
-		collectLambdasInExpr(x.Operand, out, seen)
-	case *ir.StructLit:
-		for _, f := range x.Fields {
-			collectLambdasInExpr(f.Value, out, seen)
-		}
-	case *ir.ListLit:
-		for _, el := range x.Elems {
-			collectLambdasInExpr(el, out, seen)
-		}
-	case *ir.MapLitIR:
-		for _, ent := range x.Entries {
-			collectLambdasInExpr(ent.Key, out, seen)
-			collectLambdasInExpr(ent.Value, out, seen)
-		}
-	case *ir.Spread:
-		collectLambdasInExpr(x.Operand, out, seen)
-	}
 }

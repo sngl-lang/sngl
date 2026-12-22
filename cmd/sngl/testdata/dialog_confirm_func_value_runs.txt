@@ -1,0 +1,429 @@
+# A function that asks, called through a value -- a literal handed on, a name
+# held in a var, a name handed on -- ends before its caller goes on. The
+# literal was not waited for on C and android, and the name did not compile in
+# a test, or hung on html.
+
+sngl test --platform=none app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '5 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '5 tests, 0 failures'
+
+# A build has no test's answer to supply, so the name is handed on as it is.
+exec sh -c 'root="${SNGL_HOST_GO_MOD%/go.mod}"; sed "s|^module .*|module example.com/app|" "$root/go.mod" > go.mod; printf "\nrequire duckfam.us/sngl v0.0.0\n\nreplace duckfam.us/sngl => %s\n" "$root" >> go.mod; cp "$root/go.sum" go.sum'
+sngl generate --platform fyne -o fyne app.sngl
+sngl generate --platform bubbletea -o bubbletea app.sngl
+gobuild ./...
+
+# Such a function writes once it has ended, so one reading what it wrote is
+# declined where a wait is split.
+! sngl generate --platform bubbletea -o out reads.sngl
+stderr 'reads.sngl:20:17: this reads what the function wrote before it'
+! sngl generate --platform gtk4 --language c -o out reads.sngl
+stderr 'reads.sngl:20:17: this reads what the function wrote before it'
+sngl test --platform=html reads.sngl
+stdout '1 tests, 0 failures'
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component page ui.node {
+    var n = 0
+    var log = ""
+    var done = false
+
+    func note(what string) {
+        log += "{what},"
+    }
+
+    func act() {
+        dialog.Alert.confirm("act")
+        n += 1
+    }
+
+    func ask(what string) {
+        if dialog.Alert.confirm(what) {
+            note("yes " + what)
+        } else {
+            note("no " + what)
+        }
+    }
+
+    func run(f func()) {
+        f()
+        note("ran {n}")
+        n += 10
+    }
+
+    func each(f func(what string)) {
+        f("a")
+        f("b")
+        done = true
+    }
+
+    ui.button #literal(text="b", @click {
+        run(func() {
+            dialog.Alert.confirm("lit")
+            n += 1
+        })
+        done = true
+    })
+    ui.button #named(text="b", @click {
+        var f = act
+        f()
+        note("ran {n}")
+        done = true
+    })
+    ui.button #handed(text="b", @click {
+        run(act)
+        done = true
+    })
+    ui.button #given(text="b", @click { each(ask) })
+    ui.button #calls(text="b", @click {
+        run(func() {
+            ask("in")
+            note("after")
+            act()
+        })
+        done = true
+    })
+    ui.text(value="{n} {log}")
+}
+
+func testALiteralHandedOn(t test.Test, c page) {
+    c.literal.click()
+    t.wait(func() => c.done, 2000)
+    t.assert(c.log == "ran 1,")
+    t.assert(c.n == 11)
+}
+
+func testAFunctionInAVar(t test.Test, c page) {
+    c.named.click()
+    t.wait(func() => c.done, 2000)
+    t.assert(c.log == "ran 1,")
+}
+
+func testAFunctionHandedOn(t test.Test, c page) {
+    c.handed.click()
+    t.wait(func() => c.done, 2000)
+    t.assert(c.log == "ran 1,")
+    t.assert(c.n == 11)
+}
+
+func testTakingWhatItIsAsked(t test.Test, c page) {
+    t.setContext(dialog.answer, func(q string) => q == "b")
+    c.given.click()
+    t.wait(func() => c.done, 2000)
+    t.assert(c.log == "no a,yes b,")
+}
+
+func testALiteralCallingOthers(t test.Test, c page) {
+    t.setContext(dialog.answer, func(q string) => q == "in")
+    c.calls.click()
+    t.wait(func() => c.done, 2000)
+    t.assert(c.log == "yes in,after,ran 1,")
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+-- reads.sngl --
+import dialog "sngl:dialog"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component page ui.node {
+    var n = 0
+    var log = ""
+    func note(what string) {
+        log = what
+    }
+    func run(f func()) {
+        f()
+        log = "{n}"
+        n += 10
+    }
+    ui.button #b(text="b", @click {
+        run(func() {
+            dialog.Alert.confirm("lit")
+            n += 1
+            note("at {n}")
+        })
+    })
+    ui.text(value="{n}{log}")
+}
+
+func testLiteral(t test.Test, c page) {
+    c.b.click()
+    t.wait(func() => c.n == 11, 2000)
+    t.assert(c.n == 11)
+    t.assert(c.log == "1")
+}
+
+ui.app {
+    page
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:19c010cecdde003ceacc447d9ba4c47e
+{
+  "results": [
+    {
+      "Desc": "AFunctionHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionInAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralCallingOthers",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "TakingWhatItIsAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:5c72494475a102a9a4c32374caf9a034
+{
+  "results": [
+    {
+      "Desc": "AFunctionHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionInAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralCallingOthers",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "TakingWhatItIsAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:889fcc08a88746a3cfd3f64f0e5b8a9b
+{
+  "results": [
+    {
+      "Desc": "AFunctionHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionInAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralCallingOthers",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "TakingWhatItIsAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gobuild/.../1 --
+sha256:d6c32ca3c516952bbfd327aad340c5e0
+{}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:cff882e07a9e0247e56ae6fcc23a26d4
+{
+  "results": [
+    {
+      "Desc": "ALiteralHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionInAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "TakingWhatItIsAsked",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralCallingOthers",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:40f475f30b89b47272e14f3669cf631a
+{
+  "results": [
+    {
+      "Desc": "AFunctionHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionInAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralCallingOthers",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "TakingWhatItIsAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:54e5eb187578273de09c8d06406833fe
+{
+  "results": [
+    {
+      "Desc": "AFunctionHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionInAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralCallingOthers",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "TakingWhatItIsAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/reads.sngl/page/1 --
+sha256:cb23c881584f903573d925195e206267
+{
+  "results": [
+    {
+      "Desc": "Literal",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:95f5ec81a3e19a1793eca98da1c40c0d
+{
+  "results": [
+    {
+      "Desc": "ALiteralHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionInAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "TakingWhatItIsAsked",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralCallingOthers",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:43588712a274bc85036d14ecec37aa27
+{
+  "results": [
+    {
+      "Desc": "AFunctionHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "AFunctionInAVar",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralCallingOthers",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralHandedOn",
+      "Passed": true
+    },
+    {
+      "Desc": "TakingWhatItIsAsked",
+      "Passed": true
+    }
+  ]
+}

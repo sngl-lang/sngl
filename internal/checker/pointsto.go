@@ -11,6 +11,7 @@ type constraint struct {
 	dst   ir.PointsToKey
 	funcs []*ir.Func       // direct candidates
 	srcs  []ir.PointsToKey // pts(src) ⊆ pts(dst) for each
+	value ir.Expr
 }
 
 // collectConstraints walks the IR and emits subset constraints capturing
@@ -219,11 +220,19 @@ func (w *pointsToWalker) walkCall(c *ir.Call) {
 	// async function is refused where it matters (checkAsyncRules), and its
 	// body is never the program's to emit.
 	if c.Func.Raw != nil && !c.Func.Raw.Frozen {
+		params := c.Func.Raw.Params
+		// A component's method is called without the instance it takes first.
+		if len(params) > 0 && params[0].Type != nil && params[0].Type.Kind == ir.TypeComponent && len(c.Args) < len(params) {
+			params = params[1:]
+		}
 		for i, a := range c.Args {
-			if i >= len(c.Func.Raw.Params) {
+			if at := slices.IndexFunc(params, func(p *ir.Param) bool { return a.Name != "" && p.Name == a.Name }); at >= 0 {
+				i = at
+			}
+			if i >= len(params) {
 				break
 			}
-			p := c.Func.Raw.Params[i]
+			p := params[i]
 			if !isFuncType(p.Type) {
 				continue
 			}
@@ -244,7 +253,7 @@ func (w *pointsToWalker) bindRHS(dst ir.PointsToKey, rhs ir.Expr) {
 	case *ir.Ident:
 		switch sym := x.Sym.Raw.(type) {
 		case *ir.Func:
-			*w.out = append(*w.out, constraint{dst: dst, funcs: []*ir.Func{sym}})
+			*w.out = append(*w.out, constraint{dst: dst, funcs: []*ir.Func{sym}, value: x})
 		case *ir.Var:
 			*w.out = append(*w.out, constraint{dst: dst, srcs: []ir.PointsToKey{ir.SlotVarKey(sym)}})
 		case *ir.Param:
@@ -252,7 +261,7 @@ func (w *pointsToWalker) bindRHS(dst ir.PointsToKey, rhs ir.Expr) {
 		}
 	case *ir.Lambda:
 		if x.Func != nil {
-			*w.out = append(*w.out, constraint{dst: dst, funcs: []*ir.Func{x.Func}})
+			*w.out = append(*w.out, constraint{dst: dst, funcs: []*ir.Func{x.Func}, value: x})
 		}
 	case *ir.Call:
 		if x.Func.Raw != nil {
@@ -341,6 +350,11 @@ func analyzePointsTo(pkg *ir.Package) *ir.PointsToInfo {
 	pkg.PointsTo = info
 
 	cs := collectConstraints(pkg)
+	for _, c := range cs {
+		if c.value != nil {
+			info.Values = append(info.Values, ir.SlotValue{Slot: c.dst, Value: c.value})
+		}
+	}
 
 	for {
 		changed := false
@@ -385,8 +399,8 @@ func analyzePointsTo(pkg *ir.Package) *ir.PointsToInfo {
 
 // colorAsyncSlots stamps ColorAsync on the signature of every parameter --
 // a component's prop among them --, var and struct field an async function
-// may flow into,
-// and reports whether it stamped one it had not. The color is inferred and
+// may flow into, and on a function written there, whose caller then
+// waits for it. It reports whether it stamped a slot it had not. The color is inferred and
 // never written: what it buys is that it travels with the type, so a call
 // through the slot is still known to wait after a lowering has moved it into
 // a declaration points-to never saw.
@@ -396,21 +410,47 @@ func colorAsyncSlots(info *ir.PointsToInfo) bool {
 		if !slices.ContainsFunc(fns, func(f *ir.Func) bool { return f.IsAsync }) {
 			continue
 		}
-		var t *ir.Type
-		switch key.Kind {
-		case ir.SlotParam:
-			t = key.Param.Type
-		case ir.SlotVar:
-			t = key.Var.Type
-		case ir.SlotField:
-			t = unfrozenFieldType(key.Type, key.Field)
-		}
-		if t != nil && t.Sig != nil && t.Sig.Color != ir.ColorAsync {
+		if t := slotType(key); t != nil && t.Sig != nil && t.Sig.Color != ir.ColorAsync {
 			t.Sig.Color = ir.ColorAsync
 			changed = true
 		}
 	}
+	for _, v := range info.Values {
+		if !ir.WaitedFor(slotType(v.Slot)) {
+			continue
+		}
+		switch x := v.Value.(type) {
+		case *ir.Lambda:
+			x.Type = waitedFor(x.Type)
+		case *ir.Ident:
+			x.Type = waitedFor(x.Type)
+		}
+	}
 	return changed
+}
+
+func waitedFor(t *ir.Type) *ir.Type {
+	if t == nil || t.Sig == nil || ir.WaitedFor(t) {
+		return t
+	}
+	out, sig := *t, *t.Sig
+	sig.Color = ir.ColorAsync
+	out.Sig = &sig
+	return &out
+}
+
+func slotType(key ir.PointsToKey) *ir.Type {
+	switch key.Kind {
+	case ir.SlotParam:
+		return key.Param.Type
+	case ir.SlotVar:
+		return key.Var.Type
+	case ir.SlotReturn:
+		return key.Func.Return
+	case ir.SlotField:
+		return unfrozenFieldType(key.Type, key.Field)
+	}
+	return nil
 }
 
 // unfrozenFieldType is the type of t's field name, where the check declaring
