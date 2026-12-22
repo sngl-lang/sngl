@@ -1315,11 +1315,18 @@ func (env *Env) evalIdent(e *ir.Ident) (any, error) {
 	if env.hasRecv && readsReceiver(e) {
 		return env.recv, nil
 	}
+	// Named where a function is wanted, `async.start(work)`, one taking nothing
+	// is the function; read, `{total}`, it is a computed's answer.
+	if fn, ok := e.Sym.Raw.(*ir.Func); ok && isFuncType(e.Type) && !isFuncType(fn.Return) {
+		return funcValue(fn, env), nil
+	}
 	if e.Sym.Raw != nil {
 		return env.lookup(e.Sym.Raw)
 	}
 	return nil, fmt.Errorf("undefined variable %q", e.Name)
 }
+
+func isFuncType(t *ir.Type) bool { return t != nil && t.Kind == ir.TypeFunc }
 
 // readsReceiver reports whether e reads the implicit component receiver: a
 // resolved `this` param, or the bare name for a reference the test harness
