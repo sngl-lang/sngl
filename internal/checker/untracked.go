@@ -8,7 +8,6 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// markUntracked implements #[untracked].
 func markUntracked(m *mark) error {
 	switch d := m.sym.(type) {
 	case *ir.Var:
@@ -29,7 +28,6 @@ func markUntracked(m *mark) error {
 	return fmt.Errorf("#[untracked] cannot mark %s; only a var and a function write or are written", ast.DeclFormName(m.decl))
 }
 
-// blockVarMarks are the marks a var declared in a block may carry.
 var blockVarMarks = map[markKey]bool{{"macro", "untracked"}: true}
 
 func (c *checker) applyLocalMarks(decl *ast.VarDecl, v *ir.Var) {
@@ -41,8 +39,6 @@ func (c *checker) applyLocalMarks(decl *ast.VarDecl, v *ir.Var) {
 	}
 }
 
-// refuseUntrackedLocals refuses the mark on a local of a function or a
-// handler, which is no state. One declared in a block of a view is.
 func (c *checker) refuseUntrackedLocals(pkg *ir.Package) {
 	if len(c.untrackedLocals) == 0 {
 		return
@@ -59,12 +55,10 @@ func (c *checker) refuseUntrackedLocals(pkg *ir.Package) {
 	c.untrackedLocals = nil
 }
 
-// hasEffect reports whether calling fn twice differs from calling it once.
 func hasEffect(fn *ir.Func) bool {
 	return fn.Purity >= ir.PurityMutates || fn.WritesUntracked
 }
 
-// mayWrite reports whether a call of fn may write v, a var of the program.
 func mayWrite(fn *ir.Func, v *ir.Var) bool {
 	if v.Untracked && fn.WritesUntracked {
 		return true
@@ -72,16 +66,13 @@ func mayWrite(fn *ir.Func, v *ir.Var) bool {
 	return fn.Purity >= ir.PurityMutates
 }
 
-// checkUntrackedInViews refuses an untracked var where a view would have to
-// follow its writes: an effect's key, a two-way binding, and a loop binding a
-// place in it.
 func (c *checker) checkUntrackedInViews(pkg *ir.Package) {
 	view := func(stmts []ir.Stmt) {
 		_ = ir.Walk(stmts, func(n ir.Node) error {
 			switch x := n.(type) {
 			case *ir.NodeInst:
 				for _, b := range x.Bindings {
-					if v := untrackedRoot(b.Target); v != nil {
+					if v := ir.RootVar(pkg, b.Target); v != nil && v.Untracked {
 						c.error(ir.StmtPos(x), "cannot bind :%s to %q: it is #[macro.untracked], so nothing redraws what is bound to it", b.PropName, v.Name)
 					}
 				}
@@ -100,7 +91,7 @@ func (c *checker) checkUntrackedInViews(pkg *ir.Package) {
 				if !x.RefElem {
 					return nil
 				}
-				if v := untrackedRoot(x.Iter); v != nil {
+				if v := ir.RootVar(pkg, x.Iter); v != nil && v.Untracked {
 					c.error(ir.StmtPos(x), "a loop in a view cannot bind its element with & over %q: it is #[macro.untracked], so nothing redraws what the loop writes", v.Name)
 				}
 			case *ir.Lambda:
@@ -111,23 +102,5 @@ func (c *checker) checkUntrackedInViews(pkg *ir.Package) {
 	}
 	for _, o := range ir.Owners(pkg) {
 		view(o.Stmts())
-	}
-}
-
-func untrackedRoot(e ir.Expr) *ir.Var {
-	for {
-		switch x := e.(type) {
-		case *ir.Select:
-			e = x.Operand
-		case *ir.Index:
-			e = x.Operand
-		case *ir.Ident:
-			if v, ok := x.Sym.Raw.(*ir.Var); ok && v.Untracked {
-				return v
-			}
-			return nil
-		default:
-			return nil
-		}
 	}
 }

@@ -4516,12 +4516,7 @@ func (e *PatternPageError) Error() string { return e.msg }
 // DeclinedBy makes a pattern page an ir.Declined.
 func (*PatternPageError) DeclinedBy() string { return "html" }
 
-// declineGoNatives declines a page whose script came out naming what a
-// `#[go.native]` declaration is: a function it calls or hands on, or a const
-// it reads. The page runs JavaScript whatever the language, and which of a
-// program's calls a server answers is known only once both sides are written,
-// so what is asked is what the script recorded. A go: import is not this: html
-// bridges it to wasm.
+// The script recorded these: which calls a server answers is known only now.
 func declineGoNatives(pkg *ir.Package, ctx *codegen.ExprCtx) error {
 	if pkg == nil {
 		return nil

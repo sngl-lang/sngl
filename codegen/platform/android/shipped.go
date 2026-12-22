@@ -101,9 +101,6 @@ var iconButtonKt string
 //go:embed chip.kt
 var chipKt string
 
-// confirmKt is SnglConfirm's source, the dialog Alert.confirm asks in, which
-// every screen of a program that asks draws.
-//
 //go:embed confirm.kt
 var confirmKt string
 

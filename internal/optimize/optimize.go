@@ -386,9 +386,7 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 // the build does not have.
 //
 // html is the exception for both: its handlers are JavaScript whatever the
-// language, and it bridges go: to wasm. android bridges a go: import to golib,
-// and refuses what the bridge cannot carry itself; a `#[go.native]` declaration
-// has no bridge.
+// language, and it bridges go: to wasm. android bridges go: imports to golib.
 func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 	scheme := map[*ir.Func]string{}
 	varScheme := map[*ir.Var]string{}
@@ -514,8 +512,6 @@ func declineUnrunnableNative(pkg *ir.Package, cfg *Config) error {
 	return declined
 }
 
-// unreadDefaults adds to out the names and calls in the default of each
-// context of pkg nothing reads.
 func unreadDefaults(pkg *ir.Package, out map[ir.Node]bool) {
 	read := map[*ir.Context]bool{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {

@@ -2537,8 +2537,6 @@ const FloatStringDecl = `fun ` + FloatStringFn + `(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
 `
 
-// colorKtType names the Kotlin class SNGL's `color` is carried as, which
-// pkg/kotlin/snglcolor declares.
 const colorKtType = "Color"
 
 // hostValueIdent resolves a reference to a const or var that *is* a Kotlin

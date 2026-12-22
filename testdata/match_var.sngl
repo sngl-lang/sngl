@@ -4,6 +4,7 @@
 // is the subject, and the subject's element where the subject is an option
 // the arm is not taken on null.
 
+import macro "sngl:macro"
 import . "sngl:test"
 import . "sngl:ui"
 
@@ -15,10 +16,16 @@ func name(s Status) => match s {
     pending => "waiting"
 }
 
-func roll(times int) => times * 7
+var rolls = 0
+
+#[macro.untracked]
+func roll() int {
+    rolls = rolls + 1
+    return rolls * 7
+}
 
 // A subject that calls something is called once, and the name reads that.
-func describe(times int) => match var n = roll(times) {
+func describe() => match var n = roll() {
     7 => "seven"
     else => "rolled {n}"
 }
@@ -63,9 +70,10 @@ component panel node {
     button #set(text="Set", @click { maybe = Status.pending })
 }
 
-func testCall(t Test, c panel) {
-    t.assert(describe(1) == "seven")
-    t.assert(describe(2) == "rolled 14")
+func testOnce(t Test, c panel) {
+    t.assert(describe() == "seven")
+    t.assert(describe() == "rolled 14")
+    t.assert(rolls == 2)
 }
 
 func testNarrow(t Test, c panel) {

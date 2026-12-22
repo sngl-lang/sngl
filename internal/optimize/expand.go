@@ -98,9 +98,7 @@ func findLoopVar(pkg *ir.Package, fs *ir.For, name string) *ir.LoopVar {
 	return found
 }
 
-// keepsLoop reports whether a loop has to stay one: a handler's or a func's,
-// whose body declares a local, which each copy would declare again in the
-// scope around the loop, or leaves the loop early.
+// A local would be declared again by each copy, in the scope around the loop.
 func keepsLoop(fs *ir.For) bool {
 	return !drawsNodes(fs.Body) && hasStmt(fs.Body, func(s ir.Stmt) bool {
 		switch s.(type) {
@@ -111,9 +109,7 @@ func keepsLoop(fs *ir.For) bool {
 	})
 }
 
-// spliced is branch, the arm a constant condition took, ready to stand in the
-// block it was nested in, after out and among block. An arm declaring a name
-// that block declares too keeps a scope of its own.
+// An arm declaring a name its block declares too keeps a scope of its own.
 func spliced(out, block, branch []ir.Stmt) []ir.Stmt {
 	clash := false
 	for _, s := range branch {

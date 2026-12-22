@@ -1,14 +1,10 @@
 package ir
 
-// UntrackedRead is an untracked var evaluating e in a view shows, read by e or
-// by what it calls, or nil. One a function it calls also writes is that
-// function's own -- a cache it fills -- and shows nothing by itself.
+// UntrackedRead leaves out a var that a called function also writes: its cache.
 func UntrackedRead(pkg *Package, e Expr) *Var {
 	return readsOfUntracked(pkg, e).shown()
 }
 
-// ViewUntracked is UntrackedRead for whatever rendering a view's statements
-// evaluates.
 func ViewUntracked(pkg *Package, stmts []Stmt) *Var {
 	var found *Var
 	WalkView(stmts, func(s Stmt) bool {
@@ -35,8 +31,6 @@ func ViewUntracked(pkg *Package, stmts []Stmt) *Var {
 	return found
 }
 
-// ReadsUntracked reports whether evaluating e reads an untracked var. A func
-// value is read when it is called, so one e only names reads nothing.
 func ReadsUntracked(pkg *Package, e Expr) bool {
 	switch e.(type) {
 	case nil, *Literal, *Lambda:
@@ -98,19 +92,24 @@ func (r *untrackedReads) shown() *Var {
 }
 
 func (r *untrackedReads) write(target Expr) {
+	if v := RootVar(r.pkg, target); v != nil {
+		r.written[v] = true
+	}
+}
+
+// RootVar is the var a place is rooted at: `xs` of `xs[i].name`.
+func RootVar(pkg *Package, e Expr) *Var {
 	for {
-		switch x := target.(type) {
+		switch x := e.(type) {
 		case *Select:
-			target = x.Operand
+			e = x.Operand
 		case *Index:
-			target = x.Operand
+			e = x.Operand
 		case *Ident:
-			if v, ok := x.Sym.In(r.pkg).(*Var); ok {
-				r.written[v] = true
-			}
-			return
+			v, _ := x.Sym.In(pkg).(*Var)
+			return v
 		default:
-			return
+			return nil
 		}
 	}
 }

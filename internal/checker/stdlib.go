@@ -1441,8 +1441,6 @@ func (c *checker) checkOverride(pe pendingExtension, libBodyScope *ir.Scope) {
 	}
 }
 
-// raiseToCalled gives fn the effects of what it calls, and reports whether it
-// lacked any.
 func raiseToCalled(fn *ir.Func) bool {
 	p, writesUntracked := calledEffects(fn)
 	raised := p > fn.Purity || writesUntracked && !fn.WritesUntracked

@@ -10,17 +10,7 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// checkValueFuncWrites refuses a function that returns a value and writes
-// state, directly or through what it calls. A host's own effect is not the
-// program's state, so a native that has one is callable anywhere, and what a
-// call of one can write is what it is handed: a `ref`, or a func it runs.
-//
-// A target's package is that host written in SNGL -- a window procedure
-// answers what C asks of it and records the window it was asked about -- so
-// its functions are natives here and what they keep is the host's.
-//
-// A value function is taken at its word by its callers, so each write is
-// reported once, at the function nearest to it.
+// A target package's functions are natives to this rule: see design/language.md.
 func (c *checker) checkValueFuncWrites(pkg *ir.Package, funcs []*ir.Func) {
 	if isTargetPackage(pkg) {
 		return
@@ -40,7 +30,6 @@ func (c *checker) checkValueFuncWrites(pkg *ir.Package, funcs []*ir.Func) {
 			if p, ok := e.root.(*ir.Param); ok && e.runs && slices.Contains(fn.Params, p) {
 				continue
 			}
-			// checkConstFuncs has reported any other write of a const func.
 			if _, ok := e.root.(*ir.Param); !ok && fn.Const {
 				return
 			}
@@ -99,8 +88,6 @@ func isTargetPackage(pkg *ir.Package) bool {
 	return ok
 }
 
-// declaredFuncs is every func pkg declares, an override's body included, a
-// program's overrides of another package's component among them.
 func (c *checker) declaredFuncs(pkg *ir.Package) []*ir.Func {
 	funcs := slices.Clone(pkg.Funcs)
 	for _, comp := range pkg.Components {
@@ -122,8 +109,6 @@ func returnsValue(t *ir.Type) bool {
 	return t != nil && t.Kind != ir.TypeVoid && t.Kind != ir.TypeInvalid
 }
 
-// overridesIn is the per-target bodies sym has in pkg: its declaration's and
-// the ones pkg adds.
 func overridesIn(pkg *ir.Package, sym ir.Symbol) []ir.Override {
 	var out []ir.Override
 	for _, o := range []*ir.Overrides{ir.OverridesOf(sym), pkg.Overlay.Overrides[sym]} {
@@ -135,8 +120,6 @@ func overridesIn(pkg *ir.Package, sym ir.Symbol) []ir.Override {
 	return out
 }
 
-// bodies is every body fn runs: its own, unless that only describes a host's
-// function, and each target's override.
 func (w *writeFinder) bodies(fn *ir.Func) [][]ir.Stmt {
 	if isTargetPackage(fn.Pkg) {
 		return nil
@@ -164,10 +147,7 @@ func sortedOverrides(m map[string]ir.Override) []ir.Override {
 	return out
 }
 
-// writeEffect is one write a body makes outside itself. root is what it is
-// reached through: a var, a parameter, or nil for state no expression names.
-// runs says it is what a func held by the parameter root does, which only a
-// caller can say.
+// root is nil for state no expression names; runs is a write a func param root makes.
 type writeEffect struct {
 	root         ir.Symbol
 	runs         bool
@@ -182,14 +162,10 @@ type writeSummary struct {
 }
 
 type writeFinder struct {
-	pkg  *ir.Package
-	sums map[*ir.Func]*writeSummary
-	// inits is each local's initializer and what is assigned it whole, which
-	// is where a local holding a ref or a func got it.
-	inits map[ir.Symbol][]ir.Expr
-	pass  int
-	// partial says a summary was read while it was being computed, so the
-	// pass is repeated until none grows.
+	pkg           *ir.Package
+	sums          map[*ir.Func]*writeSummary
+	inits         map[ir.Symbol][]ir.Expr
+	pass          int
 	partial, grew bool
 }
 
@@ -233,12 +209,9 @@ func (w *writeFinder) visit(fn *ir.Func) *writeSummary {
 	return s
 }
 
-// writeBody reads one function's bodies, or a func literal's, for the writes
-// that land outside it.
 type writeBody struct {
 	*writeFinder
-	sum *writeSummary
-	// kept says sum outlives the pass, as a declared function's does.
+	sum  *writeSummary
 	kept bool
 	own  map[ir.Symbol]bool
 }
@@ -316,9 +289,6 @@ func writePos(target ir.Expr, at ast.Stmt) ast.Pos {
 	return ast.Pos{}
 }
 
-// add keeps e unless it stays inside the function: a write of the function's
-// own local, or of a parameter that is a copy. A write of an untracked var is
-// no write of state.
 func (b *writeBody) add(e writeEffect) {
 	if v, ok := e.root.(*ir.Var); ok && v.Untracked {
 		return
@@ -337,14 +307,10 @@ func (b *writeBody) add(e writeEffect) {
 	b.grew = b.grew || b.kept
 }
 
-// passedByRef reports whether a write of p is a write of what the caller
-// holds: a `ref`, or the ambient receiver of a method written in its type.
 func passedByRef(p *ir.Param) bool {
 	return p.Type != nil && p.Type.Kind == ir.TypeRef || p.Receiver && p.Ambient
 }
 
-// found is what a walk to a write's root reports: the root, and how the
-// place is named.
 type found func(root ir.Symbol, name string)
 
 func (b *writeBody) writeAt(pos ast.Pos) found {
@@ -353,8 +319,7 @@ func (b *writeBody) writeAt(pos ast.Pos) found {
 	}
 }
 
-// place reports what a write to e writes. seen stops a local whose
-// initializers name each other.
+// seen stops locals whose initializers name each other.
 func (b *writeBody) place(e ir.Expr, report found, seen []ir.Symbol) {
 	var operand ir.Expr
 	switch x := e.(type) {
@@ -398,8 +363,7 @@ func (b *writeBody) place(e ir.Expr, report found, seen []ir.Symbol) {
 
 func isRef(t *ir.Type) bool { return t != nil && t.Kind == ir.TypeRef }
 
-// pointee reports what a write through e, a ref, writes. A ref whose origin
-// is not in sight may be to anything.
+// A ref whose origin is not in sight may be to anything.
 func (b *writeBody) pointee(e ir.Expr, report found, seen []ir.Symbol) {
 	switch x := e.(type) {
 	case *ir.Unary:
@@ -507,7 +471,6 @@ func argFor(x *ir.Call, f *ir.Func, p *ir.Param) ir.Expr {
 			return a.Value
 		}
 	}
-	// Aligned from the front, past a receiver the parameters do not list.
 	if x.ReceiverArg {
 		i++
 	}
@@ -517,8 +480,6 @@ func argFor(x *ir.Call, f *ir.Func, p *ir.Param) ir.Expr {
 	return p.Default
 }
 
-// hostArgs is what a call with no body to read can write: a `ref` it is
-// handed is taken as filled, and a func as run.
 func (b *writeBody) hostArgs(x *ir.Call, pos ast.Pos) {
 	f := x.Func.Raw
 	reads := f != nil && (f.Purity == ir.PurityPure || f.Purity == ir.PurityReadonly)
@@ -530,7 +491,6 @@ func (b *writeBody) hostArgs(x *ir.Call, pos ast.Pos) {
 	}
 }
 
-// runsWithin runs each func value written in e.
 func (b *writeBody) runsWithin(e ir.Expr, pos ast.Pos) {
 	switch x := e.(type) {
 	case *ir.StructLit:
@@ -555,8 +515,6 @@ func exprTypeOf(e ir.Expr) *ir.Type {
 	return e.ExprType()
 }
 
-// runs reports what running the func value e, or a func a value of e holds,
-// can write. One that returns a value writes nothing, by the rule itself.
 func (b *writeBody) runs(e ir.Expr, pos ast.Pos, seen []ir.Symbol) {
 	t := exprTypeOf(e)
 	if t != nil && t.Kind == ir.TypeFunc && t.Sig != nil && returnsValue(t.Sig.Return) {

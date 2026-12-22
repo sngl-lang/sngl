@@ -50,10 +50,8 @@ type effectWalker struct {
 	readOrder, writeOrder []*ir.Var
 	// locals are the vars the function declares itself and starts from a value
 	// nothing else holds (freshValue), so writing into one is no effect.
-	locals  map[*ir.Var]struct{}
-	mutates bool
-	// writesUntracked says the body writes an untracked var, which is in
-	// neither mutates nor writes.
+	locals          map[*ir.Var]struct{}
+	mutates         bool
 	writesUntracked bool
 }
 

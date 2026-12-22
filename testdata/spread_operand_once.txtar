@@ -1,20 +1,22 @@
 A spread's operand is evaluated once, whatever number of fields it fills.
-`add(...next(1))` expands to named arguments, each a read of one field, and
-each read used to evaluate the operand again: next(1) ran twice. passSpreadOnce
+`add(...next())` expands to named arguments, each a read of one field, and
+each read used to evaluate the operand again: next() ran twice, so got was
+201 where the interpreter's reading of the program is 101. passSpreadOnce
 binds a computed operand to a temp ahead of the statement, which is where the
 interpreter evaluates it too; a plain path like `...p` is read in place.
 
 The nested spread shows the order: the inner operand is bound first, then the
 outer one that reads it.
 
-deny out/go/bubbletea/model.go `next\w*\(1\)\.X` -- the operand is bound once, not read per field
-deny out/none/html/index.html `next\(state, 1\)\.x` -- the same on JavaScript
+deny out/go/bubbletea/model.go `next\w*\(\)\.X` -- the operand is bound once, not read per field
+deny out/none/html/index.html `next\w*\(\w*\)\.x` -- the same on JavaScript
 
 targets bubbletea fyne html android
 
 -- spread.sngl --
-import . "sngl:ui"
+import macro "sngl:macro"
 import . "sngl:test"
+import . "sngl:ui"
 
 struct Pair {
     x int
@@ -22,20 +24,24 @@ struct Pair {
 }
 
 component panel node {
-    var n = 1
+    var n = 0
     var got = 0
     var p = Pair{x=3, y=4}
-    func next(k int) => Pair{x=n * k, y=n * 100}
+    #[macro.untracked]
+    func next() Pair {
+        n = n + 1
+        return Pair{x=n, y=n * 100}
+    }
     func add(x int, y int) => x + y
     func swap(x int, y int) => Pair{x=y, y=x}
     button #once(text="once", @click {
-        got = add(...next(1))
+        got = add(...next())
     })
     button #path(text="path", @click {
         got = add(...p)
     })
     button #nested(text="nested", @click {
-        got = add(...swap(...next(1)))
+        got = add(...swap(...next()))
     })
     text(value="{got}")
 }
@@ -43,6 +49,7 @@ component panel node {
 func testOperandOnce(t Test, c panel) {
     c.once.click()
     t.assert(c.got == 101)
+    t.assert(c.n == 1)
 }
 
 func testPathInPlace(t Test, c panel) {
@@ -53,6 +60,7 @@ func testPathInPlace(t Test, c panel) {
 func testNestedOnce(t Test, c panel) {
     c.nested.click()
     t.assert(c.got == 101)
+    t.assert(c.n == 1)
 }
 
 app {
@@ -179,7 +187,7 @@ func New() Model {
 
 func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["n"] {
-		m.n = 1
+		m.n = 0
 	}
 	if !preset["got"] {
 		m.got = 0
@@ -199,8 +207,9 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) next(k int) Pair {
-	return Pair{X: (m.n * k), Y: (m.n * 100)}
+func (m *Model) next() Pair {
+	m.n = (m.n + 1)
+	return Pair{X: m.n, Y: (m.n * 100)}
 }
 
 func (m *Model) add(x int, y int) int {
@@ -569,12 +578,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			__spread0 := m.next(1)
+			__spread0 := m.next()
 			m.got = (__spread0.X + __spread0.Y)
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
 			m.got = (m.p.X + m.p.Y)
 		case msg.Code == tea.KeyEnter && m.__focusID == 2:
-			__spread1 := m.next(1)
+			__spread1 := m.next()
 			__spread2 := Pair{X: __spread1.Y, Y: __spread1.X}
 			m.got = (__spread2.X + __spread2.Y)
 		}
@@ -690,7 +699,8 @@ func TestOperandOnce(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.onceClick()
-	if !((c.got == 101)) { t.Errorf("assert failed: %s", "(c.got == 101)") }
+	if !((c.got == 101)) { t.Errorf("assert failed: wanted %v, got %v (c.got)", 101, c.got) }
+	if !((c.n == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.n)", 1, c.n) }
 }
 
 func TestPathInPlace(t *testing.T) {
@@ -698,7 +708,7 @@ func TestPathInPlace(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.pathClick()
-	if !((c.got == 7)) { t.Errorf("assert failed: %s", "(c.got == 7)") }
+	if !((c.got == 7)) { t.Errorf("assert failed: wanted %v, got %v (c.got)", 7, c.got) }
 }
 
 func TestNestedOnce(t *testing.T) {
@@ -706,7 +716,8 @@ func TestNestedOnce(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.nestedClick()
-	if !((c.got == 101)) { t.Errorf("assert failed: %s", "(c.got == 101)") }
+	if !((c.got == 101)) { t.Errorf("assert failed: wanted %v, got %v (c.got)", 101, c.got) }
+	if !((c.n == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.n)", 1, c.n) }
 }
 
 
@@ -761,7 +772,7 @@ func New() *Model {
 
 func (m *Model) __init(preset map[string]bool) {
 	if !preset["n"] {
-		m.n = 1
+		m.n = 0
 	}
 	if !preset["got"] {
 		m.got = 0
@@ -771,8 +782,9 @@ func (m *Model) __init(preset map[string]bool) {
 	}
 }
 
-func (m *Model) next(k int) Pair {
-	return Pair{X: (m.n * k), Y: (m.n * 100)}
+func (m *Model) next() Pair {
+	m.n = (m.n + 1)
+	return Pair{X: m.n, Y: (m.n * 100)}
 }
 
 func (m *Model) add(x int, y int) int {
@@ -784,7 +796,7 @@ func (m *Model) swap(x int, y int) Pair {
 }
 
 func (m *Model) once_click_handler() {
-	__spread0 := m.next(1)
+	__spread0 := m.next()
 	m.got = m.add(__spread0.X, __spread0.Y)
 	m.__n0.SetText(fmt.Sprint(m.got))
 }
@@ -795,7 +807,7 @@ func (m *Model) path_click_handler() {
 }
 
 func (m *Model) nested_click_handler() {
-	__spread1 := m.next(1)
+	__spread1 := m.next()
 	__spread2 := m.swap(__spread1.X, __spread1.Y)
 	m.got = m.add(__spread2.X, __spread2.Y)
 	m.__n0.SetText(fmt.Sprint(m.got))
@@ -886,7 +898,8 @@ func TestOperandOnce(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.onceClick()
-	if !((c.got == 101)) { t.Errorf("assert failed: %s", "(c.got == 101)") }
+	if !((c.got == 101)) { t.Errorf("assert failed: wanted %v, got %v (c.got)", 101, c.got) }
+	if !((c.n == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.n)", 1, c.n) }
 }
 
 func TestPathInPlace(t *testing.T) {
@@ -894,7 +907,7 @@ func TestPathInPlace(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.pathClick()
-	if !((c.got == 7)) { t.Errorf("assert failed: %s", "(c.got == 7)") }
+	if !((c.got == 7)) { t.Errorf("assert failed: wanted %v, got %v (c.got)", 7, c.got) }
 }
 
 func TestNestedOnce(t *testing.T) {
@@ -902,7 +915,8 @@ func TestNestedOnce(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.nestedClick()
-	if !((c.got == 101)) { t.Errorf("assert failed: %s", "(c.got == 101)") }
+	if !((c.got == 101)) { t.Errorf("assert failed: wanted %v, got %v (c.got)", 101, c.got) }
+	if !((c.n == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.n)", 1, c.n) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -965,10 +979,13 @@ private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T
     if (key in pre) pre[key] as T else init()
 
 class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
-    var n by mutableStateOf(__snglPre(__pre, "n") { 1 })
+    var n by mutableStateOf(__snglPre(__pre, "n") { 0 })
     var got by mutableStateOf(__snglPre(__pre, "got") { 0 })
     var p by mutableStateOf(__snglPre(__pre, "p") { Pair(x = 3, y = 4) })
-    fun next(k: Int): Pair = Pair(x = (n * k), y = (n * 100))
+    fun next(): Pair {
+        n = (n + 1)
+        return Pair(x = n, y = (n * 100))
+    }
     fun add(x: Int, y: Int): Int = (x + y)
     fun swap(x: Int, y: Int): Pair = Pair(x = y, y = x)
 }
@@ -994,7 +1011,7 @@ object SnglProcess {
 fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
         Button(onClick = {
-            var __spread0 = state.next(1)
+            var __spread0 = state.next()
             state.got = state.add(__spread0.x, __spread0.y)
         }, modifier = Modifier.testTag("once").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
             Text(text = "once", modifier = Modifier)
@@ -1005,7 +1022,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
             Text(text = "path", modifier = Modifier)
         }
         Button(onClick = {
-            var __spread1 = state.next(1)
+            var __spread1 = state.next()
             var __spread2 = state.swap(__spread1.x, __spread1.y)
             state.got = state.add(__spread2.x, __spread2.y)
         }, modifier = Modifier.testTag("nested").safeDrawingPadding(), enabled = true, colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Unspecified, contentColor = androidx.compose.ui.graphics.Color.Unspecified), shape = CircleShape) {
@@ -1043,7 +1060,8 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("once")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.got == 101)", (c.got == 101))
+        if (!((c.got == 101))) org.junit.Assert.fail("assert failed: wanted " + (101) + ", got " + (c.got) + " (c.got)")
+        if (!((c.n == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.n) + " (c.n)")
     }
 
     @Test fun testPathInPlace() {
@@ -1052,7 +1070,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("path")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.got == 7)", (c.got == 7))
+        if (!((c.got == 7))) org.junit.Assert.fail("assert failed: wanted " + (7) + ", got " + (c.got) + " (c.got)")
     }
 
     @Test fun testNestedOnce() {
@@ -1061,7 +1079,8 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("nested")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.got == 101)", (c.got == 101))
+        if (!((c.got == 101))) org.junit.Assert.fail("assert failed: wanted " + (101) + ", got " + (c.got) + " (c.got)")
+        if (!((c.n == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.n) + " (c.n)")
     }
 
 }
@@ -1108,7 +1127,7 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { n: 1, got: 0, p: null };
+  var state = { n: 0, got: 0, p: null };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (!("p" in __snglPre)) state.p = { x: 3, y: 4 };
@@ -1118,8 +1137,9 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
-  function panel_next(state2, k) {
-    return { x: state2.n * k, y: state2.n * 100 };
+  function panel_next(state2) {
+    state2.n = state2.n + 1;
+    return { x: state2.n, y: state2.n * 100 };
   }
   function panel_add(state2, x, y) {
     return x + y;
@@ -1138,7 +1158,7 @@ window.__sngl_boot = () => {
   var $2 = document.getElementById("$2");
   var __n0 = document.querySelector('[data-sngl-id="__n0"]');
   $0.addEventListener("click", function() {
-    let __spread0 = panel_next(state, 1);
+    let __spread0 = panel_next(state);
     state.got = __spread0.x + __spread0.y;
     __n0.textContent = String(state.got);
   });
@@ -1147,7 +1167,7 @@ window.__sngl_boot = () => {
     __n0.textContent = String(state.got);
   });
   $2.addEventListener("click", function() {
-    let __spread1 = panel_next(state, 1);
+    let __spread1 = panel_next(state);
     let __spread2 = { x: __spread1.y, y: __spread1.x };
     state.got = __spread2.x + __spread2.y;
     __n0.textContent = String(state.got);
@@ -1161,10 +1181,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:f7d40071c835e4f7a323369329de2742
+pass sha256:186517f105d4c46a08f4e9321bb04c3e
 -- run/go/fyne --
-pass sha256:bd1272a64747290bf5159c2a2a4c7e8e
+pass sha256:de2ae98ace069a215bb53066e7adcdd3
 -- run/kotlin/android --
-pass sha256:d7bc322aff292092b8b8055c3e45bd62
+pass sha256:caebdf5f911b803401b111afac6ce849
 -- run/none/html --
-pass sha256:ffa608a11abd440406d1af8547d3c24b
+pass sha256:a409334766150b717d962a7b82695dc5

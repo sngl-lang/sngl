@@ -655,8 +655,7 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 	}
 }
 
-// boundMethod spells a component's function named as a value, which is
-// emitted taking the instance's state first, as an arrow handing it over.
+// boundMethod is an arrow because the function takes the instance's state first.
 func (jc *JsIRContext) boundMethod(n *ir.Ident) (string, bool) {
 	fn, ok := n.Sym.In(jc.Ctx.Pkg).(*ir.Func)
 	if !ok || !fn.OnComponent() || n.Type == nil || n.Type.Kind != ir.TypeFunc {

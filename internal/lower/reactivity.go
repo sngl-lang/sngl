@@ -710,16 +710,12 @@ func (st *reactivityState) findSlotVar(name string) *ir.Var {
 	return nil
 }
 
-// collectReactiveVars is the vars a write of which updates what reads them.
 func collectReactiveVars(pkg *ir.Package) map[*ir.Var]bool {
 	out := programVars(pkg)
 	maps.DeleteFunc(out, func(v *ir.Var, _ bool) bool { return v.Untracked })
 	return out
 }
 
-// programVars is the vars that hold something else later, an untracked one
-// included: what a pass asks that must read one where it is kept, or cannot
-// decide a branch on it.
 func programVars(pkg *ir.Package) map[*ir.Var]bool {
 	out := make(map[*ir.Var]bool)
 	add := func(vars []*ir.Var) {
