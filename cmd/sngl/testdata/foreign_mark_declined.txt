@@ -1,0 +1,225 @@
+# A declaration marked as one language's own is declined, where the program
+# uses it, by every build that writes another: a call, a view's call, the
+# function handed on, a const read and a type held. Android took each and
+# emitted the name (`upper(…)`, `mutableStateOf<*time.Ticker?>`), since a go:
+# import has a bridge there and a mark has none; a Go html build wrote
+# `strings.ToUpper(…)` in the page's script; and a const or a type was
+# declined for Kotlin's alone.
+
+! sngl generate --platform=android --out=bad gocall.sngl
+stderr 'gocall.sngl:9:\d+: upper is go''s, and a "kotlin" build cannot call it at run time'
+! sngl generate --platform=android --out=bad goview.sngl
+stderr 'goview.sngl:9:\d+: upper is go''s, and a "kotlin" build cannot call it at run time'
+! sngl generate --platform=android --out=bad govalue.sngl
+stderr 'govalue.sngl:9:\d+: upper is go''s, and a "kotlin" build cannot call it at run time'
+! sngl generate --platform=android --out=bad jscall.sngl
+stderr 'jscall.sngl:9:\d+: upper is js''s, and a "kotlin" build cannot call it at run time'
+
+# html under Go: the page runs JavaScript, and its script is where these land.
+! sngl generate --lang=go --platform=html --out=bad gocall.sngl
+stderr 'gocall.sngl:9:\d+: upper is go''s, and the page''s script, which is JavaScript, cannot call it at run time'
+! sngl generate --lang=go --platform=html --out=bad goview.sngl
+stderr 'goview.sngl:9:\d+: upper is go''s, and the page''s script, which is JavaScript, cannot call it at run time'
+! sngl generate --lang=go --platform=html --out=bad govalue.sngl
+stderr 'govalue.sngl:9:\d+: upper is go''s, and the page''s script, which is JavaScript, cannot call it at run time'
+sngl generate --lang=go --platform=html --out=ok jscall.sngl
+
+# A const the host declares.
+! sngl generate --platform=android --out=bad goread.sngl
+stderr 'goread.sngl:9:\d+: limit is go''s, and a "kotlin" build cannot read it at run time'
+! sngl generate --platform=bubbletea --out=bad jsread.sngl
+stderr 'jsread.sngl:9:\d+: limit is js''s, and a "go" build cannot read it at run time'
+! sngl generate --platform=html --out=bad ktread.sngl
+stderr 'ktread.sngl:9:\d+: limit is kotlin''s, and a "none" build cannot read it at run time'
+! sngl generate --lang=c --platform=gtk4 --out=bad goread.sngl
+stderr 'goread.sngl:9:\d+: limit is go''s, and a "c" build cannot read it at run time'
+
+# A type, which a build writing none of its language cannot name.
+! sngl generate --platform=android --out=bad gotype.sngl
+stderr 'the Go type \*time.Ticker \(#\[go.native\]\), and this build emits kotlin'
+! sngl generate --platform=bubbletea --out=bad jstype.sngl
+stderr 'the JavaScript type Event \(#\[js.native\]\), and this build emits go'
+! sngl generate --platform=android --out=bad ctype.sngl
+stderr 'the C type say_t \* \(#\[c.native\]\), and this build emits kotlin'
+
+# A C function handed on is a call of it, which these write none of.
+! sngl generate --platform=android --out=bad cvalue.sngl
+stderr 'cvalue.sngl:11:\d+: upper is the C function say, and kotlin on android writes no call to C'
+! sngl generate --platform=html --out=bad cvalue.sngl
+stderr 'cvalue.sngl:11:\d+: upper is the C function say, and none on html writes no call to C'
+
+-- gocall.sngl --
+import x "sngl:language/go"
+import ui "sngl:ui"
+
+#[x.native("strings", "strings.ToUpper")]
+func upper(s string) string
+
+component main ui.node {
+    var a = "x"
+    ui.button(text=a, @click { a = upper(a) })
+}
+
+ui.app(title="t") {
+    main()
+}
+-- goview.sngl --
+import x "sngl:language/go"
+import ui "sngl:ui"
+
+#[x.native("strings", "strings.ToUpper")]
+func upper(s string) string
+
+component main ui.node {
+    var a = "x"
+    ui.button(text=upper(a), @click { a = a + "y" })
+}
+
+ui.app(title="t") {
+    main()
+}
+-- govalue.sngl --
+import x "sngl:language/go"
+import ui "sngl:ui"
+
+#[x.native("strings", "strings.ToUpper")]
+func upper(s string) string
+
+component main ui.node {
+    var a = ["x"]
+    ui.button(text=a.format(","), @click { a = a.map(upper) })
+}
+
+ui.app(title="t") {
+    main()
+}
+-- jscall.sngl --
+import x "sngl:language/js"
+import ui "sngl:ui"
+
+#[x.native("btoa")]
+func upper(s string) string
+
+component main ui.node {
+    var a = "x"
+    ui.button(text=a, @click { a = upper(a) })
+}
+
+ui.app(title="t") {
+    main()
+}
+-- goread.sngl --
+import x "sngl:language/go"
+import ui "sngl:ui"
+
+#[x.native("os", "os.DevNull")]
+const limit string
+
+component main ui.node {
+    var a = "x"
+    ui.button(text=a, @click { a = a + limit })
+}
+
+ui.app(title="t") {
+    main()
+}
+-- jsread.sngl --
+import x "sngl:language/js"
+import ui "sngl:ui"
+
+#[x.native("origin")]
+const limit string
+
+component main ui.node {
+    var a = "x"
+    ui.button(text=a, @click { a = a + limit })
+}
+
+ui.app(title="t") {
+    main()
+}
+-- ktread.sngl --
+import x "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[x.native("android.os.Build.MODEL")]
+const limit string
+
+component main ui.node {
+    var a = "x"
+    ui.button(text=a, @click { a = a + limit })
+}
+
+ui.app(title="t") {
+    main()
+}
+-- gotype.sngl --
+import x "sngl:language/go"
+import ui "sngl:ui"
+
+#[x.native("time", "*time.Ticker")]
+struct Handle {}
+
+component main ui.node {
+    var h option[Handle] = null
+    var a = "x"
+    ui.button(text=a, @click { if h != null { a = "y" } })
+}
+
+ui.app(title="t") {
+    main()
+}
+-- jstype.sngl --
+import x "sngl:language/js"
+import ui "sngl:ui"
+
+#[x.native("Event")]
+struct Handle {}
+
+component main ui.node {
+    var h option[Handle] = null
+    var a = "x"
+    ui.button(text=a, @click { if h != null { a = "y" } })
+}
+
+ui.app(title="t") {
+    main()
+}
+-- ctype.sngl --
+import x "sngl:language/c"
+import ui "sngl:ui"
+
+#[x.native("say_t *")]
+struct Handle {}
+
+component main ui.node {
+    var h option[Handle] = null
+    var a = "x"
+    ui.button(text=a, @click { if h != null { a = "y" } })
+}
+
+ui.app(title="t") {
+    main()
+}
+-- cvalue.sngl --
+import x "sngl:language/c"
+import ui "sngl:ui"
+
+x.link(include="say.h", sources=["say.c", "say.h"])
+
+#[x.native("say")]
+func upper(s string) string
+
+component main ui.node {
+    var a = ["x"]
+    ui.button(text=a.format(","), @click { a = a.map(upper) })
+}
+
+ui.app(title="t") {
+    main()
+}
+-- say.h --
+char *say(char *s);
+-- say.c --
+#include "say.h"
+char *say(char *s) { return s; }

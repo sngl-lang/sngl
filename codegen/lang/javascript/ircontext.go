@@ -609,6 +609,9 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 	if host, ok := jc.hostValueIdent(n); ok {
 		return host
 	}
+	if fn, ok := n.Sym.In(jc.Ctx.Pkg).(*ir.Func); ok && fn.Foreign.Name != "" && jc.Ctx.Helpers != nil {
+		jc.Ctx.Helpers["native:"+fn.Foreign.Name] = true
+	}
 	name := n.Name
 	if jc.EventVar != "" && jc.EventParam != nil && n.Sym.In(jc.Ctx.Pkg) == jc.EventParam {
 		return jc.EventVar
