@@ -404,8 +404,10 @@ These rules keep them agreeing:
   fatal, so html stopped at an assert too (`cmd/sngl/testdata/test_must_runs.txt`).
 - **A failed assertion reports both sides**, in one wording:
   `internal/assertmsg` reads the comparison and hands the interpreter and each
-  emitter the message as text and operands. An emitter evaluates an operand a
-  second time, only once the assertion failed. It writes a string, int, float
+  emitter the message as text and operands. An emitter reads an operand
+  again only once the assertion failed; where one calls anything not pure,
+  `passAssertOperands` binds both sides to locals first, in order, so the
+  message holds what was compared and a call's writes happen once. It writes a string, int, float
   or bool; for any other type, and for a comparison lowering or folding
   rewrote, it reports the assertion's source
   (`cmd/sngl/testdata/test_assert_sides_runs.txt`).

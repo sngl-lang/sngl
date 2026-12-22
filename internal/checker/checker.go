@@ -1196,8 +1196,6 @@ func compDeclPos(comp *ir.Component) ast.Pos {
 	return ast.Pos{}
 }
 
-// claimVar rules on a var's name in the scope registerVars binds it in: the
-// package's, or a body's, where any name already bound is a duplicate.
 func (c *checker) claimVar(pos ast.Pos, name string) bool {
 	if c.scope == c.symtab.Root {
 		return c.claimTopLevel(name, pos, bindDecl, "")

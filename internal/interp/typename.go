@@ -2,9 +2,7 @@ package interp
 
 import "duckfam.us/sngl/ir"
 
-// typeNameOf names the type of v, what e evaluated to, as SNGL writes it. The
-// checker's type says a list's element and an instance's component, which the
-// value does not carry; where it settled none, the value answers.
+// v alone does not say a list's element type or an instance's component.
 func typeNameOf(e ir.Expr, v any) string {
 	if v == nil {
 		return "null"
@@ -17,8 +15,6 @@ func typeNameOf(e ir.Expr, v any) string {
 	return ValueTypeName(v)
 }
 
-// ValueTypeName names the type v has on its own evidence, for a diagnostic
-// saying a value is not of the type the checker gave it.
 func ValueTypeName(v any) string {
 	switch x := v.(type) {
 	case nil:

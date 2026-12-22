@@ -88,8 +88,7 @@ type formatter struct {
 	line      int
 	lineStart int
 	trailing  []trailingMark
-	// spread holds the keys of what writeIf dropped.
-	spread map[any]bool
+	spread    map[any]bool
 }
 
 func newFormatter(buf *bytes.Buffer) *formatter {
@@ -106,7 +105,6 @@ func (f *formatter) write(s string) {
 		f.atLineStart = false
 	}
 	f.buf.WriteString(s)
-	// A string can span lines.
 	if n := strings.Count(s, "\n"); n > 0 {
 		f.line += n
 		f.lineStart = f.buf.Len() - (len(s) - 1 - strings.LastIndexByte(s, '\n'))
@@ -373,7 +371,6 @@ func (f *formatter) writeImport(imp *ast.Import) {
 	if imp.Alias != "" {
 		f.write(imp.Alias + " ")
 	}
-	// A path holds its string's text as written, escapes and all.
 	f.write(`"` + imp.Path + `"`)
 	if imp.Replace != "" {
 		f.write(` => "` + imp.Replace + `"`)
@@ -607,9 +604,7 @@ func (f *formatter) writeEnumDef(e *ast.EnumDef) {
 	f.write(" }")
 }
 
-// enumNeedsLines reports whether a body cannot be written on one line: a
-// method and a mark each take their own, and an atom listed with a member
-// carrying a payload would take its type.
+// On one line, an atom listed before a member with a payload takes its type.
 func enumNeedsLines(body []ast.EnumBodyItem) bool {
 	atom, payload := false, false
 	for _, item := range body {
@@ -623,9 +618,7 @@ func enumNeedsLines(body []ast.EnumBodyItem) bool {
 	return atom && payload
 }
 
-// memberList is the names written before the type the member at i shares,
-// `a, b` of `a, b int`, and the index of the last. A comment or a mark among
-// them ends the list, and the type is written again after it.
+// memberList ends at a comment or a mark, after which the type is written again.
 func memberList(body []ast.EnumBodyItem, i int) (head string, last int) {
 	m, ok := body[i].(*ast.EnumMember)
 	if !ok {
@@ -644,8 +637,6 @@ func memberList(body []ast.EnumBodyItem, i int) (head string, last int) {
 	return head, i
 }
 
-// writeEnumMember writes the names head and what m, the last of them, holds,
-// the payload's type aligned at width as a struct field's is.
 func (f *formatter) writeEnumMember(head string, m *ast.EnumMember, width int) {
 	f.write(head)
 	if m.Payload != nil {
@@ -1172,9 +1163,6 @@ func (f *formatter) writeBlock(block *ast.StmtBlock) {
 	f.write("}")
 }
 
-// writeOnOneLine runs write and keeps what it wrote if that took one line, as
-// a mark or a grouped const does not. The caller writes its form across lines
-// otherwise, since that is what a reader of the first form's output sees.
 func (f *formatter) writeOnOneLine(key any, write func()) bool {
 	return f.writeIf(key, func() bool {
 		line := f.line
@@ -1183,8 +1171,7 @@ func (f *formatter) writeOnOneLine(key any, write func()) bool {
 	})
 }
 
-// writeIf runs write and drops what it wrote if write reports false. The answer
-// is kept under key, or nested blocks would each double the work.
+// writeIf keeps a refusal under key, or nested blocks would each double the work.
 func (f *formatter) writeIf(key any, write func() bool) bool {
 	if f.spread[key] {
 		return false
@@ -1205,8 +1192,7 @@ func (f *formatter) writeArgs(args ast.ArgList) {
 	if len(args.Args) == 0 {
 		return
 	}
-	// Only the last argument may span lines: one after it would start on a
-	// later line, which is how a list written across lines reads.
+	// An argument after one that spans lines would read as a multi-line list.
 	if args.IsMultiline || !f.writeIf(&args.Args[0], func() bool {
 		line, fits := f.line, true
 		for i, a := range args.Args {

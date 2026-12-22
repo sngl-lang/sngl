@@ -56,8 +56,7 @@ func (gc *GoIRContext) selectLines(n *ir.CallStmt) ([]string, bool) {
 	if c == nil || c.Func.In(gc.Ctx.Pkg) == nil || c.Func.In(gc.Ctx.Pkg).Intrinsic != chanSelectIntrinsic || len(c.Args) != 1 {
 		return nil, false
 	}
-	// A list not written at the call falls through to the named-call path,
-	// which declines it (codegen.RequireIntrinsicFallback).
+	// The named-call path declines a list not written at the call.
 	list, ok := c.Args[0].Value.(*ir.ListLit)
 	if !ok {
 		return nil, false

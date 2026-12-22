@@ -64,7 +64,6 @@ func (env *Env) assertCompare(top ir.Expr, e *ir.Binary) (*AssertError, error) {
 	return &AssertError{Expr: top, Got: false, Msg: msg}, nil
 }
 
-// message is parts with each operand's value written out.
 func message(parts []assertmsg.Part, values map[ir.Expr]any) string {
 	var b strings.Builder
 	for _, p := range parts {

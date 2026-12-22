@@ -235,8 +235,6 @@ func testCall(pkg *ir.Package, ctx *Context, n *ir.Call, step string, written as
 	return "", false
 }
 
-// assertMessage is what an assertion of e reports when it fails, as a string
-// expression.
 func assertMessage(ctx *Context, e ir.Expr, written ast.Expr, name string) string {
 	out, text := "", name+" failed: "
 	add := func(s string) {
@@ -246,7 +244,7 @@ func assertMessage(ctx *Context, e ir.Expr, written ast.Expr, name string) strin
 		}
 		out = "sngl_concat(" + out + ", " + s + ")"
 	}
-	for _, p := range assertmsg.Of(e, written, assertmsg.Scalar) {
+	for _, p := range assertmsg.Of(e, written) {
 		if p.Value == nil {
 			text += p.Text
 			continue

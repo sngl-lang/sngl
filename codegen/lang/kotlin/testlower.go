@@ -311,20 +311,17 @@ func lowerTestAssert(call *ir.CallStmt, surf TestSurface, compRecvs map[string]b
 	if must {
 		name, fail = "must", "t.fatal"
 	}
-	// Native (Robolectric @Test) mode has only junit's fail, which stops the
-	// test at an assert as at a must.
+	// junit has no failure that lets the test go on.
 	if mode != TestEmitAgent {
 		fail = "org.junit.Assert.fail"
 	}
 	return fmt.Sprintf("if (!(%s)) %s(%s)", expr, fail, assertMessage(call, name, surf, compRecvs)), true
 }
 
-// assertMessage is what the assertion call reports when it fails, as a string
-// expression.
 func assertMessage(call *ir.CallStmt, name string, surf TestSurface, compRecvs map[string]bool) string {
 	out := name + " failed: "
 	var parts []string
-	for _, p := range assertmsg.Of(call.Call.Args[1].Value, assertmsg.Written(call.AST), assertmsg.Scalar) {
+	for _, p := range assertmsg.Of(call.Call.Args[1].Value, assertmsg.Written(call.AST)) {
 		if p.Value == nil {
 			out += p.Text
 			continue

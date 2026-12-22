@@ -74,9 +74,7 @@ func BuildDir(kind string, key ...string) (dir string, release func(), err error
 	return WorkDir(kind)
 }
 
-// WorkDir returns an empty directory of the caller's own, beside kind's build
-// directories, and a release func that removes it. One a killed process left
-// is swept as an unused build directory is.
+// WorkDir's directory is swept with kind's build ones if a killed process leaves it.
 func WorkDir(kind string) (dir string, release func(), err error) {
 	root, err := buildRoot(kind)
 	if err != nil {

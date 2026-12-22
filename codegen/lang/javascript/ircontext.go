@@ -261,7 +261,6 @@ func (jc *JsIRContext) CallStmtLines(n *ir.CallStmt) []string {
 			return lines
 		}
 	}
-	// A helper handed a Test asserts through its own parameter.
 	if n.Call != nil && (ir.IsTestCall(n.Call, ir.TestAssertID) || ir.IsTestCall(n.Call, ir.TestMustID)) {
 		if line, ok := lowerTestAssert(jc.Ctx.Pkg, n, jc.EvalExpr(n.Call.Args[0].Value), jc); ok {
 			return []string{line}

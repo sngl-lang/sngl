@@ -1,0 +1,114 @@
+# An assertion on a call that awaits waits for it once: its answer is bound
+# where the assertion stands, and the message reads what was bound.
+
+! sngl test --format=json --platform=html app.sngl
+stdout 'assert failed: wanted .{1,2}ok2.{1,2}, got .{1,2}ok1.{1,2} \(status\(\)\)'
+stdout 'assert failed: didn.t want .{1,2}ok2.{1,2} \(status\(\)\)'
+! sngl test --format=json --platform=bubbletea app.sngl
+stdout 'assert failed: wanted .{1,2}ok2.{1,2}, got .{1,2}ok1.{1,2} \(status\(\)\)'
+stdout 'assert failed: didn.t want .{1,2}ok2.{1,2} \(status\(\)\)'
+! sngl test --format=json --platform=android app.sngl
+stdout 'assert failed: wanted .{1,2}ok2.{1,2}, got .{1,2}ok1.{1,2} \(status\(\)\)'
+stdout 'assert failed: didn.t want .{1,2}ok2.{1,2} \(status\(\)\)'
+
+-- app.sngl --
+import macro "sngl:macro"
+import async "sngl:async"
+import http "sngl:http"
+import test "sngl:test"
+import ui "sngl:ui"
+
+#[macro.untracked]
+var asked = 0
+
+func status() string {
+    asked += 1
+    return kindOf(http.get(url="http://127.0.0.1:1/x")) + "{asked}"
+}
+
+func kindOf(r async.Result[http.Response]) string {
+    match var got = r {
+        failed { return "{got.kind}" }
+        ok { return "ok" }
+    }
+}
+
+func everything(r http.Request) option[http.Response] {
+    return http.Response{status=200, headers={}, body="answered"}
+}
+
+func testStatus(t test.Test) {
+    t.setContext(http.answer, everything)
+    t.assert(status() == "ok2")
+    t.assert(status() != "ok2")
+}
+
+ui.app {
+    ui.text(value="x")
+}
+-- testrun/android/kotlin/app.sngl/_/1 --
+sha256:3afabaf37bd4aedd5d63cb36b89753eb
+{
+  "results": [
+    {
+      "Desc": "Status",
+      "Error": "assert failed: wanted \"ok2\", got \"ok1\" (status())",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted \"ok2\", got \"ok1\" (status())"
+        },
+        {
+          "Message": "assert failed: didn't want \"ok2\" (status())"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted \"ok2\", got \"ok1\" (status())",
+        "assert failed: didn't want \"ok2\" (status())"
+      ]
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/_/1 --
+sha256:38fb5ad18ff645361fa82eac04960afe
+{
+  "results": [
+    {
+      "Desc": "Status",
+      "Error": "assert failed: wanted \"ok2\", got \"ok1\" (status())",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted \"ok2\", got \"ok1\" (status())"
+        },
+        {
+          "Message": "assert failed: didn't want \"ok2\" (status())"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted \"ok2\", got \"ok1\" (status())",
+        "assert failed: didn't want \"ok2\" (status())"
+      ]
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/_/1 --
+sha256:0eacf4aa72a67e449f04dd40fe61f06d
+{
+  "results": [
+    {
+      "Desc": "Status",
+      "Error": "assert failed: wanted \"ok2\", got \"ok1\" (status())",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted \"ok2\", got \"ok1\" (status())"
+        },
+        {
+          "Message": "assert failed: didn't want \"ok2\" (status())"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted \"ok2\", got \"ok1\" (status())",
+        "assert failed: didn't want \"ok2\" (status())"
+      ]
+    }
+  ]
+}

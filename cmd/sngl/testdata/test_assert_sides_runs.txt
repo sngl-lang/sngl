@@ -1,7 +1,9 @@
 # A failed t.assert says what it wanted and what it got on a compiled target
 # as on the interpreter: the generated Go, JavaScript, C and Kotlin each
 # printed the condition alone, in their own spelling. A side no language
-# writes itself, a struct, leaves the assertion's source.
+# writes itself, a struct, leaves the assertion's source. A side is
+# evaluated once: the message made each call again, so it held a value the
+# assertion never compared.
 
 ! sngl test --format=json --platform=html app.sngl
 stdout 'assert failed: wanted 4, got 3 \(m.n\)'
@@ -14,6 +16,10 @@ stdout 'assert failed: wanted true, got false \(m.n == 4 .* m.f == 1.5\)'
 stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
 stdout 'assert failed: wanted true, got false \(m.at == point'
 stdout 'must failed: wanted true, got false \(m.on\)'
+stdout 'assert failed: wanted 5, got 1 \(next\(\)\)'
+stdout 'assert failed: wanted 2 \(next\(\)\) .{1,6} 3 \(next\(\)\)'
+stdout 'assert failed: wanted .{1,2}k.{1,2}, got .{1,2}k4.{1,2} \(label\(\)\)'
+stdout 'assert failed: wanted 6, got 4 \(calls\)'
 ! sngl test --format=json --platform=bubbletea app.sngl
 stdout 'assert failed: wanted 4, got 3 \(m.n\)'
 stdout 'assert failed: didn.t want 3 \(m.n\)'
@@ -25,6 +31,10 @@ stdout 'assert failed: wanted true, got false \(m.n == 4 .* m.f == 1.5\)'
 stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
 stdout 'assert failed: wanted true, got false \(m.at == point'
 stdout 'must failed: wanted true, got false \(m.on\)'
+stdout 'assert failed: wanted 5, got 1 \(next\(\)\)'
+stdout 'assert failed: wanted 2 \(next\(\)\) .{1,6} 3 \(next\(\)\)'
+stdout 'assert failed: wanted .{1,2}k.{1,2}, got .{1,2}k4.{1,2} \(label\(\)\)'
+stdout 'assert failed: wanted 6, got 4 \(calls\)'
 ! sngl test --format=json --platform=fyne app.sngl
 stdout 'assert failed: wanted 4, got 3 \(m.n\)'
 stdout 'assert failed: didn.t want 3 \(m.n\)'
@@ -36,6 +46,10 @@ stdout 'assert failed: wanted true, got false \(m.n == 4 .* m.f == 1.5\)'
 stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
 stdout 'assert failed: wanted true, got false \(m.at == point'
 stdout 'must failed: wanted true, got false \(m.on\)'
+stdout 'assert failed: wanted 5, got 1 \(next\(\)\)'
+stdout 'assert failed: wanted 2 \(next\(\)\) .{1,6} 3 \(next\(\)\)'
+stdout 'assert failed: wanted .{1,2}k.{1,2}, got .{1,2}k4.{1,2} \(label\(\)\)'
+stdout 'assert failed: wanted 6, got 4 \(calls\)'
 ! sngl test --format=json --platform=android app.sngl
 stdout 'assert failed: wanted 4, got 3 \(m.n\)'
 stdout 'assert failed: didn.t want 3 \(m.n\)'
@@ -47,6 +61,10 @@ stdout 'assert failed: wanted true, got false \(m.n == 4 .* m.f == 1.5\)'
 stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
 stdout 'assert failed: wanted true, got false \(m.at == point'
 stdout 'must failed: wanted true, got false \(m.on\)'
+stdout 'assert failed: wanted 5, got 1 \(next\(\)\)'
+stdout 'assert failed: wanted 2 \(next\(\)\) .{1,6} 3 \(next\(\)\)'
+stdout 'assert failed: wanted .{1,2}k.{1,2}, got .{1,2}k4.{1,2} \(label\(\)\)'
+stdout 'assert failed: wanted 6, got 4 \(calls\)'
 [!gtk4] skip 'gtk4 needs its development libraries to build'
 ! sngl test --format=json --platform=gtk4 app.sngl
 stdout 'assert failed: wanted 4, got 3 \(m.n\)'
@@ -59,6 +77,10 @@ stdout 'assert failed: wanted true, got false \(m.n == 4 .* m.f == 1.5\)'
 stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
 stdout 'assert failed: wanted true, got false \(m.at == point'
 stdout 'must failed: wanted true, got false \(m.on\)'
+stdout 'assert failed: wanted 5, got 1 \(next\(\)\)'
+stdout 'assert failed: wanted 2 \(next\(\)\) .{1,6} 3 \(next\(\)\)'
+stdout 'assert failed: wanted .{1,2}k.{1,2}, got .{1,2}k4.{1,2} \(label\(\)\)'
+stdout 'assert failed: wanted 6, got 4 \(calls\)'
 ! sngl test --format=json --platform=gtk4 --lang=c app.sngl
 stdout 'assert failed: wanted 4, got 3 \(m.n\)'
 stdout 'assert failed: didn.t want 3 \(m.n\)'
@@ -70,13 +92,30 @@ stdout 'assert failed: wanted true, got false \(m.n == 4 .* m.f == 1.5\)'
 stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
 stdout 'assert failed: wanted true, got false \(m.at == point'
 stdout 'must failed: wanted true, got false \(m.on\)'
+stdout 'assert failed: wanted 5, got 1 \(next\(\)\)'
+stdout 'assert failed: wanted 2 \(next\(\)\) .{1,6} 3 \(next\(\)\)'
+stdout 'assert failed: wanted .{1,2}k.{1,2}, got .{1,2}k4.{1,2} \(label\(\)\)'
+stdout 'assert failed: wanted 6, got 4 \(calls\)'
 
 -- app.sngl --
+import macro "sngl:macro"
 import test "sngl:test"
 import ui "sngl:ui"
 
 struct point {
     x int
+}
+
+#[macro.untracked]
+var calls = 0
+
+func next() int {
+    calls += 1
+    return calls
+}
+
+func label() string {
+    return "k{next()}"
 }
 
 component main ui.node {
@@ -109,6 +148,44 @@ func testSides(t test.Test, m main) {
     t.assert(m.xs.length == 5)
     t.assert(m.at == point{x=2})
     t.must(m.on)
+}
+
+func testCallsOnce(t test.Test) {
+    calls = 0
+    t.assert(next() == 5)
+    t.assert(next() > next())
+    t.assert(label() == "k")
+    t.assert(calls == 6)
+}
+-- testrun/android/kotlin/app.sngl/_/1 --
+sha256:f8f10344d6718716584e891bf00fad2f
+{
+  "results": [
+    {
+      "Desc": "CallsOnce",
+      "Error": "assert failed: wanted 5, got 1 (next())",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 5, got 1 (next())"
+        },
+        {
+          "Message": "assert failed: wanted 2 (next()) \u003e 3 (next())"
+        },
+        {
+          "Message": "assert failed: wanted \"k\", got \"k4\" (label())"
+        },
+        {
+          "Message": "assert failed: wanted 6, got 4 (calls)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 5, got 1 (next())",
+        "assert failed: wanted 2 (next()) \u003e 3 (next())",
+        "assert failed: wanted \"k\", got \"k4\" (label())",
+        "assert failed: wanted 6, got 4 (calls)"
+      ]
+    }
+  ]
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
 sha256:bcf9a1c3a69a7053828b49e24a73c79f
@@ -160,6 +237,36 @@ sha256:bcf9a1c3a69a7053828b49e24a73c79f
         "assert failed: wanted 5, got 2 (m.xs.length)",
         "assert failed: wanted true, got false (m.at == point{x=2})",
         "must failed: wanted true, got false (m.on)"
+      ]
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/_/1 --
+sha256:688bbc1ccc397424635130f0f55a8b94
+{
+  "results": [
+    {
+      "Desc": "CallsOnce",
+      "Error": "assert failed: wanted 5, got 1 (next())",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 5, got 1 (next())"
+        },
+        {
+          "Message": "assert failed: wanted 2 (next()) \u003e 3 (next())"
+        },
+        {
+          "Message": "assert failed: wanted \"k\", got \"k4\" (label())"
+        },
+        {
+          "Message": "assert failed: wanted 6, got 4 (calls)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 5, got 1 (next())",
+        "assert failed: wanted 2 (next()) \u003e 3 (next())",
+        "assert failed: wanted \"k\", got \"k4\" (label())",
+        "assert failed: wanted 6, got 4 (calls)"
       ]
     }
   ]
@@ -218,6 +325,36 @@ sha256:423e11f41d85e0c7b40deeb5ee9a70c5
     }
   ]
 }
+-- testrun/fyne/go/app.sngl/_/1 --
+sha256:8c97a5146e8710f16382d356537c6a59
+{
+  "results": [
+    {
+      "Desc": "CallsOnce",
+      "Error": "assert failed: wanted 5, got 1 (next())",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 5, got 1 (next())"
+        },
+        {
+          "Message": "assert failed: wanted 2 (next()) \u003e 3 (next())"
+        },
+        {
+          "Message": "assert failed: wanted \"k\", got \"k4\" (label())"
+        },
+        {
+          "Message": "assert failed: wanted 6, got 4 (calls)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 5, got 1 (next())",
+        "assert failed: wanted 2 (next()) \u003e 3 (next())",
+        "assert failed: wanted \"k\", got \"k4\" (label())",
+        "assert failed: wanted 6, got 4 (calls)"
+      ]
+    }
+  ]
+}
 -- testrun/fyne/go/app.sngl/main/1 --
 sha256:a773d3ea62c8d8d0873cfd8aaa5fbd91
 {
@@ -272,8 +409,38 @@ sha256:a773d3ea62c8d8d0873cfd8aaa5fbd91
     }
   ]
 }
+-- testrun/gtk4/c/app.sngl/_/1 --
+sha256:dff62c98271bcfbc79c32aa6e0f5ddb5
+{
+  "results": [
+    {
+      "Desc": "CallsOnce",
+      "Error": "assert failed: wanted 5, got 1 (next())",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 5, got 1 (next())"
+        },
+        {
+          "Message": "assert failed: wanted 2 (next()) \u003e 3 (next())"
+        },
+        {
+          "Message": "assert failed: wanted \"k\", got \"k4\" (label())"
+        },
+        {
+          "Message": "assert failed: wanted 6, got 4 (calls)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 5, got 1 (next())",
+        "assert failed: wanted 2 (next()) \u003e 3 (next())",
+        "assert failed: wanted \"k\", got \"k4\" (label())",
+        "assert failed: wanted 6, got 4 (calls)"
+      ]
+    }
+  ]
+}
 -- testrun/gtk4/c/app.sngl/main/1 --
-sha256:f391f945f78edef8983cd6567622190d
+sha256:efb90ee6bcd8c4a2079567e405964fef
 {
   "results": [
     {
@@ -322,6 +489,36 @@ sha256:f391f945f78edef8983cd6567622190d
         "assert failed: wanted 5, got 2 (m.xs.length)",
         "assert failed: wanted true, got false (m.at == point{x=2})",
         "must failed: wanted true, got false (m.on)"
+      ]
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/_/1 --
+sha256:fd73ffe683c93c73c89d7462df976eec
+{
+  "results": [
+    {
+      "Desc": "CallsOnce",
+      "Error": "assert failed: wanted 5, got 1 (next())",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 5, got 1 (next())"
+        },
+        {
+          "Message": "assert failed: wanted 2 (next()) \u003e 3 (next())"
+        },
+        {
+          "Message": "assert failed: wanted \"k\", got \"k4\" (label())"
+        },
+        {
+          "Message": "assert failed: wanted 6, got 4 (calls)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 5, got 1 (next())",
+        "assert failed: wanted 2 (next()) \u003e 3 (next())",
+        "assert failed: wanted \"k\", got \"k4\" (label())",
+        "assert failed: wanted 6, got 4 (calls)"
       ]
     }
   ]
@@ -376,6 +573,36 @@ sha256:03bbebb9d2633fc26069fe41a49a7387
         "assert failed: wanted 5, got 2 (m.xs.length)",
         "assert failed: wanted true, got false (m.at == point{x=2})",
         "must failed: wanted true, got false (m.on)"
+      ]
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/_/1 --
+sha256:bd6ffd59263e78b76d400a7e81e851dc
+{
+  "results": [
+    {
+      "Desc": "CallsOnce",
+      "Error": "assert failed: wanted 5, got 1 (next())",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 5, got 1 (next())"
+        },
+        {
+          "Message": "assert failed: wanted 2 (next()) \u003e 3 (next())"
+        },
+        {
+          "Message": "assert failed: wanted \"k\", got \"k4\" (label())"
+        },
+        {
+          "Message": "assert failed: wanted 6, got 4 (calls)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 5, got 1 (next())",
+        "assert failed: wanted 2 (next()) \u003e 3 (next())",
+        "assert failed: wanted \"k\", got \"k4\" (label())",
+        "assert failed: wanted 6, got 4 (calls)"
       ]
     }
   ]

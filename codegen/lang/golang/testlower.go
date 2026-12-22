@@ -343,7 +343,7 @@ func lowerTestAssert(call *ir.CallStmt, gc *GoIRContext) (string, bool) {
 		return "", false
 	}
 	format, args := name+" failed: ", ""
-	for _, p := range assertmsg.Of(c.Args[1].Value, assertmsg.Written(call.AST), assertmsg.Scalar) {
+	for _, p := range assertmsg.Of(c.Args[1].Value, assertmsg.Written(call.AST)) {
 		if p.Value == nil {
 			format += strings.ReplaceAll(p.Text, "%", "%%")
 			continue

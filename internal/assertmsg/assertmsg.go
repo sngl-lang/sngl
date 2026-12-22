@@ -1,5 +1,4 @@
-// Package assertmsg reads the shape of a test's assertion and says what its
-// failure reports, for the interpreter and every compiled target alike.
+// Package assertmsg words a failed assertion alike for every target.
 package assertmsg
 
 import (
@@ -10,22 +9,17 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// Part is a piece of a failed assertion's message: text, or, where Value is
-// set, what that operand evaluated to.
 type Part struct {
 	Text  string
 	Value ir.Expr
 }
 
-// side is one operand of an assertion: its value, and what it was written as,
-// which is all that is left of a literal once lowering has replaced it.
+// src tells a literal once lowering has replaced value.
 type side struct {
 	value ir.Expr
 	src   ast.Expr
 }
 
-// Compare is the message of a comparison that did not hold. A literal is the
-// side that was wanted; the other carries its source after its value.
 func Compare(e *ir.Binary) []Part {
 	left, right := side{e.Left, ir.ExprAST(e.Left)}, side{e.Right, ir.ExprAST(e.Right)}
 	if e.AST != nil {
@@ -43,8 +37,6 @@ func Compare(e *ir.Binary) []Part {
 	return join(text("wanted "), left.parts(), text(" "+opSymbol[e.Op]+" "), right.parts())
 }
 
-// unwanted is the source of two sides that were equal and should not have
-// been: the one that is no literal, or both.
 func unwanted(left, right side) string {
 	l, r := left.source(), right.source()
 	if l == "" || r == "" {
@@ -53,30 +45,17 @@ func unwanted(left, right side) string {
 	return l + " == " + r
 }
 
-// Contains is the message of a list or string that did not hold needle.
 func Contains(container, needle ir.Expr) []Part {
 	return join(text("wanted "), side{container, ir.ExprAST(container)}.parts(), text(" to contain "), side{needle, ir.ExprAST(needle)}.parts())
 }
 
-// Not is the message of a `!x` whose x was true.
 func Not(e *ir.Unary) string { return "didn't want true" + parens(source(ir.ExprAST(e.Operand))) }
 
-// Plain is the message of an assertion that only says it was false.
 func Plain(src ast.Expr) string { return "wanted true, got false" + parens(source(src)) }
 
-// Of is the message of a compiled target's assertion of e, written in the
-// source as written. shows says whether the target can write a value of a
-// type. An expression lowering rewrote no longer has the shape its source had,
-// so it is reported by the source alone.
-func Of(e ir.Expr, written ast.Expr, shows func(*ir.Type) bool) []Part {
-	if b, ok := e.(*ir.Binary); ok && opSymbol[b.Op] != "" && b.AST != nil && ast.Expr(b.AST) == written {
-		parts := Compare(b)
-		for _, p := range parts {
-			if p.Value != nil && !shows(p.Value.ExprType()) {
-				return text(Plain(written))
-			}
-		}
-		return parts
+func Of(e ir.Expr, written ast.Expr) []Part {
+	if b, ok := e.(*ir.Binary); ok && ShowsOperands(b, written) {
+		return Compare(b)
 	}
 	if u, ok := written.(*ast.UnaryExpr); ok && u.Op == ast.UnaryNot {
 		return text("didn't want true" + parens(source(u.Operand)))
@@ -84,8 +63,12 @@ func Of(e ir.Expr, written ast.Expr, shows func(*ir.Type) bool) []Part {
 	return text(Plain(written))
 }
 
-// Written is the expression stmt's assertion was written with, or nil for one
-// the compiler made.
+// Lowering may have rewritten e, whose operands are then not what was written.
+func ShowsOperands(e *ir.Binary, written ast.Expr) bool {
+	return opSymbol[e.Op] != "" && e.AST != nil && ast.Expr(e.AST) == written &&
+		scalar(e.Left.ExprType()) && scalar(e.Right.ExprType())
+}
+
 func Written(stmt ast.Stmt) ast.Expr {
 	call, ok := stmt.(*ast.CallStmt)
 	if !ok || call.Call == nil || len(call.Call.Args.Args) != 1 {
@@ -95,8 +78,7 @@ func Written(stmt ast.Stmt) ast.Expr {
 	return arg.Value
 }
 
-// Scalar says whether t is a type every language writes a value of itself.
-func Scalar(t *ir.Type) bool {
+func scalar(t *ir.Type) bool {
 	if t == nil {
 		return false
 	}
@@ -135,7 +117,6 @@ func (s side) literal() bool {
 
 func text(s string) []Part { return []Part{{Text: s}} }
 
-// parens is src after a value, or nothing where it spans lines.
 func parens(src string) string {
 	if src == "" || strings.ContainsRune(src, '\n') {
 		return ""

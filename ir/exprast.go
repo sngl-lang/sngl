@@ -2,8 +2,7 @@ package ir
 
 import "duckfam.us/sngl/ast"
 
-// ExprAST is the expression e was checked from, or nil for one the compiler
-// made.
+// ExprAST is nil for an expression the compiler made.
 func ExprAST(e Expr) ast.Expr {
 	switch x := e.(type) {
 	case *Literal:

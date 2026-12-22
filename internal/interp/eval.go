@@ -3214,7 +3214,7 @@ func (env *Env) evalAlertConfirm(call *ir.Call) (any, error) {
 	case *ir.Func:
 		return env.CallUserFuncValues(fn, args[:1])
 	}
-	return nil, fmt.Errorf("Alert.confirm: an answer of %T is no function", args[1])
+	return nil, fmt.Errorf("Alert.confirm: an answer of %s is no function", ValueTypeName(args[1]))
 }
 
 // --- helpers ---
