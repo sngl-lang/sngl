@@ -63,7 +63,7 @@ component shell ui.surface {
                 ui.text(value="own", style={color=#00ff00})
                 ui.button(text="inner")
             }
-            ui.popover #pop(open=opened, style={background=#ffff00, color=#0000ff}) {
+            ui.popover #pop(:open=opened, style={background=#ffff00, color=#0000ff}) {
                 ui.text(value="popped")
             }
         }
@@ -295,8 +295,10 @@ typedef struct sngl_opt_string sngl_opt_string;
 typedef struct s_platform_gtk4___Allocation s_platform_gtk4___Allocation;
 typedef struct sngl_lambda65_env sngl_lambda65_env;
 typedef struct s___lambda0_caps s___lambda0_caps;
+typedef struct s___lambda1_caps s___lambda1_caps;
 typedef struct sngl_lambda72_env sngl_lambda72_env;
 typedef struct s___lambda0_caps__env s___lambda0_caps__env;
+typedef struct s___lambda1_caps__env s___lambda1_caps__env;
 
 typedef struct s___ref_bool {
 	bool value;
@@ -772,6 +774,10 @@ typedef struct s___lambda0_caps {
 	s___ref_bool * visible__inst0;
 } s___lambda0_caps;
 
+typedef struct s___lambda1_caps {
+	s___ref_bool * opened;
+} s___lambda1_caps;
+
 typedef struct sngl_lambda72_env {
 	sngl_env hdr;
 } sngl_lambda72_env;
@@ -780,6 +786,11 @@ typedef struct s___lambda0_caps__env {
 	sngl_env hdr;
 	s___lambda0_caps caps;
 } s___lambda0_caps__env;
+
+typedef struct s___lambda1_caps__env {
+	sngl_env hdr;
+	s___lambda1_caps caps;
+} s___lambda1_caps__env;
 
 
 static int64_t s_platform_gtk4___main(sngl_fn_void__void build);
@@ -986,6 +997,7 @@ static void s___after_sngl_platform_gtk4__toplevelAttach(void);
 static void s___snglTeardown(void);
 static void s_language_c__free(char * s);
 static void s___lambda0(s___lambda0_caps state, bool __visible);
+static void s___lambda1(s___lambda1_caps state);
 static void s___ref_bool__release(void *p);
 static void s___ref_bool__rekeep(void *p);
 static sngl_list_GtkWidget_p sngl_list_GtkWidget_p__keep(sngl_list_GtkWidget_p v);
@@ -997,6 +1009,13 @@ static void *s___lambda0_caps__env__keep(const void *p);
 static void s___lambda0_caps__env__release(void *p);
 static void s___lambda0_caps__env__rekeep(void *p);
 static void s___lambda0_caps__env__visit(void *p, sngl_visit fn);
+static s___lambda1_caps s___lambda1_caps__keep(s___lambda1_caps v);
+static void s___lambda1_caps__drop(s___lambda1_caps v);
+static void s___lambda1_caps__visit(s___lambda1_caps v, sngl_visit fn);
+static void *s___lambda1_caps__env__keep(const void *p);
+static void s___lambda1_caps__env__release(void *p);
+static void s___lambda1_caps__env__rekeep(void *p);
+static void s___lambda1_caps__env__visit(void *p, sngl_visit fn);
 
 static void sngl_list_GtkWidget_p__unshare(sngl_list_GtkWidget_p *l) {
 	if (!sngl_shared(l->data)) {
@@ -1966,6 +1985,50 @@ static void s___lambda0__fn(void *env, bool a0) {
 	s___lambda0(((s___lambda0_caps__env *)env)->caps, a0);
 }
 
+static s___lambda1_caps s___lambda1_caps__keep(s___lambda1_caps v) {
+	v.opened = ((s___ref_bool *)sngl_counted_retain(v.opened));
+	return v;
+}
+
+static void s___lambda1_caps__drop(s___lambda1_caps v) {
+	sngl_counted_release(v.opened);
+}
+
+static void s___lambda1_caps__visit(s___lambda1_caps v, sngl_visit fn) {
+	if ((v.opened) != NULL) {
+		fn(v.opened);
+	}
+}
+
+static void s___lambda1_caps__env__release(void *p) {
+	s___lambda1_caps__env *e = p;
+	s___lambda1_caps__drop(e->caps);
+	(void)e;
+}
+
+static void s___lambda1_caps__env__rekeep(void *p) {
+	s___lambda1_caps__env *e = p;
+	e->caps = s___lambda1_caps__keep(e->caps);
+	(void)e;
+}
+
+static void s___lambda1_caps__env__visit(void *p, sngl_visit fn) {
+	s___lambda1_caps__env *e = p;
+	s___lambda1_caps__visit(e->caps, fn);
+	(void)e;
+}
+
+static void *s___lambda1_caps__env__keep(const void *p) {
+	s___lambda1_caps__env *e = sngl_counted_new(p, sizeof(s___lambda1_caps__env), s___lambda1_caps__env__release, s___lambda1_caps__env__rekeep, s___lambda1_caps__env__visit);
+	e->hdr.counted = true;
+	s___lambda1_caps__env__rekeep(e);
+	return e;
+}
+
+static void s___lambda1__fn(void *env) {
+	s___lambda1(((s___lambda1_caps__env *)env)->caps);
+}
+
 static char * s___rel_09853527;
 static char * s___rel_c976b3e4;
 static char * s___rel_0a28f1ee;
@@ -2017,7 +2080,7 @@ static char * s___rel_c48ee446;
 static char * s___rel_8bc2199e;
 static int64_t s_ticks;
 static bool s_flip;
-static bool s_opened;
+static s___ref_bool * s_opened;
 static SnglSchedule * s_handle__inst0__inst0;
 static s___ref_bool * s_visible__inst0;
 static sngl_list_GtkWidget_p s_platform_gtk4___attached;
@@ -4566,6 +4629,11 @@ static void s___lambda0(s___lambda0_caps state, bool __visible) {
 	s_platform_gtk4___rtToplevelSetVisible(s_main__r0, state.visible__inst0->value);
 }
 
+static void s___lambda1(s___lambda1_caps state) {
+	state.opened->value = false;
+	gtk_widget_set_visible((GtkWidget *)((void *)(s_pop)), (gboolean)((int)((state.opened->value ? 1 : 0))));
+}
+
 static void sngl_init(void) {
 	s___rel_09853527 = sngl_cstring(SNGL_STR("sngl-window"));
 	s___rel_c976b3e4 = sngl_cstring(SNGL_STR("sngl-toplevel"));
@@ -4618,7 +4686,7 @@ static void sngl_init(void) {
 	s___rel_8bc2199e = sngl_cstring(SNGL_STR("popped"));
 	s_ticks = 0;
 	s_flip = false;
-	s_opened = false;
+	s_opened = ((s___ref_bool *)sngl_counted_retain(((s___ref_bool *)sngl_counted_new(&(s___ref_bool[]){(s___ref_bool){.value = false}}, sizeof(s___ref_bool), s___ref_bool__release, s___ref_bool__rekeep, NULL))));
 	s_visible__inst0 = ((s___ref_bool *)sngl_counted_retain(((s___ref_bool *)sngl_counted_new(&(s___ref_bool[]){(s___ref_bool){.value = true}}, sizeof(s___ref_bool), s___ref_bool__release, s___ref_bool__rekeep, NULL))));
 	s_platform_gtk4___attached = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
 	s_platform_gtk4___heard = s_platform_gtk4___HeardState__keep((s_platform_gtk4___HeardState){.hearing = false, .key = SNGL_STR(""), .ctrl = false, .alt = false, .shift = false, .meta = false, .editing = false, .stopped = false, .then = ((sngl_fn_void__void){sngl_lambda72, NULL})});
@@ -4687,9 +4755,10 @@ static void sngl_build(void) {
 	s_platform_gtk4___rtBoxAppend((GtkWidget *)(s___n5), (GtkWidget *)(s___n10));
 	s_platform_gtk4___rtBoxAppend((GtkWidget *)(s___n2), (GtkWidget *)(s___n5));
 	s_pop = gtk_popover_new();
-	gtk_widget_set_visible((GtkWidget *)((void *)(s_pop)), (gboolean)((int)((s_opened ? 1 : 0))));
+	gtk_widget_set_visible((GtkWidget *)((void *)(s_pop)), (gboolean)((int)((s_opened->value ? 1 : 0))));
 	gtk_popover_set_autohide((GtkPopover *)((void *)(s_pop)), (gboolean)((int)(1)));
 	s_platform_gtk4___applyLook((GtkWidget *)(s_pop), (s_platform_gtk4__Look){.css = SNGL_STR("color: #0000ff; background: #ffff00; "), .width = 0.0, .height = 0.0, .grow = 0.0, .cross = 0, .textAlign = 0, .lines = 0, .wrap = 0, .hidden = false, .cursor = SNGL_STR(""), .justify = 0, .spaced = false, .spacing = 0, .grid = false, .columns = 0});
+	s_platform_gtk4___rtSignalConnect(s_pop, SNGL_STR("closed"), ((sngl_fn_void__void){s___lambda1__fn, sngl_alloc_copy(&(s___lambda1_caps__env[]){{{s___lambda1_caps__env__keep, false}, (s___lambda1_caps){.opened = s_opened}}}, sizeof(s___lambda1_caps__env))}));
 	s___n11 = s_platform_gtk4___rtTextNew();
 	gtk_label_set_label((GtkLabel *)((GtkWidget *)(s___n11)), s___rel_8bc2199e);
 	s_platform_gtk4___applyLook((GtkWidget *)(s___n11), (s_platform_gtk4__Look){.css = SNGL_STR(""), .width = 0.0, .height = 0.0, .grow = 0.0, .cross = 0, .textAlign = 0, .lines = 0, .wrap = 0, .hidden = false, .cursor = SNGL_STR(""), .justify = 0, .spaced = false, .spacing = 0, .grid = false, .columns = 0});
@@ -4766,8 +4835,8 @@ static void sngl_lambda63(void *env_) {
 static void sngl_lambda65(void *env_) {
 	s_ticks += 1;
 	if (s_ticks == 1) {
-		s_opened = true;
-		gtk_widget_set_visible((GtkWidget *)((void *)(s_pop)), (gboolean)((int)((s_opened ? 1 : 0))));
+		s_opened->value = true;
+		gtk_widget_set_visible((GtkWidget *)((void *)(s_pop)), (gboolean)((int)((s_opened->value ? 1 : 0))));
 	}
 	if (s_ticks == 3) {
 		puts(s___rel_53b4cf01);
@@ -8240,6 +8309,17 @@ func Main__r0_visible_handler(__visible bool) {
 	_rtToplevelSetVisible(m.main__r0, m.visible__inst0)
 }
 
+func Pop_closed_handler() {
+	m.opened = false
+	cgo.GtkWidgetSetVisible((cgo.PGtkWidget)(unsafe.Pointer(m.pop)), cgo.CGboolean(func() int {
+		if m.opened {
+			return 1
+		} else {
+			return 0
+		}
+	}()))
+}
+
 func snglInit() {
 	m = &snglState{}
 	m.ticks = 0
@@ -8335,6 +8415,7 @@ func snglBuild() {
 	}()))
 	cgo.GtkPopoverSetAutohide((cgo.PGtkPopover)(unsafe.Pointer(m.pop)), cgo.CGboolean(1))
 	_applyLook(m.pop, Look{Css: "color: #0000ff; background: #ffff00; "})
+	_rtSignalConnect(m.pop, "closed", Pop_closed_handler)
 	m.__n11 = _rtTextNew()
 	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n11)), "popped")
 	_applyLook(m.__n11, Look{})
@@ -8408,6 +8489,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:08687a9d728b01e5fa2ba5954ac66296
+pass sha256:9d0845f7632df45443c70829e16b5c13
 -- run/go/gtk4 --
-pass sha256:4190538074a0991cad49a1b9def975b8
+pass sha256:8f519892695a5903226ce52e647e736c
