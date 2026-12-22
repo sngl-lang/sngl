@@ -1364,7 +1364,7 @@ sha256:bb78213d66c5f8924ab3cf323f3a6b3e
   ]
 }
 -- testrun/gtk4/c/records.sngl/population/1 --
-sha256:0e0548567de48d08934dd650d7661a64
+sha256:c13caf6c35d3d00a7c41718c73749462
 {
   "results": [
     {
@@ -1384,7 +1384,7 @@ sha256:e42f67acc93234091e70dff7123df539
   ]
 }
 -- testrun/gtk4/c/rows.sngl/main/1 --
-sha256:f98c01a95c4e04337c50a1b01b0801ec
+sha256:2b88bc483d1fa922603143c4bfc0d6b6
 {
   "results": [
     {

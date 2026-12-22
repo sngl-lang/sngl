@@ -155,7 +155,7 @@ ui.app {
     main()
 }
 -- testrun/android/kotlin/loop.sngl/main/1 --
-sha256:b8133bcb00d2e822a07d554eb888d1a6
+sha256:ddb0a9faed339e25548b493aa6b8cb80
 {
   "results": [
     {

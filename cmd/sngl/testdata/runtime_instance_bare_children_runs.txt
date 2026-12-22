@@ -436,7 +436,7 @@ sha256:0fba477cc713ac49aad46e2eaacc5cd0
   ]
 }
 -- testrun/gtk4/go/nosnap.sngl/main/1 --
-sha256:2a48b7823fcd43e760d557e9c7a15c39
+sha256:08c47fdaa9864389343a56cf6b25761a
 {
   "results": [
     {
