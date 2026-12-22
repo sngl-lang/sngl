@@ -106,6 +106,19 @@ The gtk4 platform reads its widget set from the system's `Gtk-4.0.gir`. Without
 one it falls back to a bundled subset of the widgets SNGL wraps, which is enough
 to check and generate a program; building it still needs GTK 4 installed.
 
+## Files SNGL Writes
+
+Beside what a command is asked to write, `sngl` keeps files in three places:
+
+| Place                                        | Holds                                                                                                                                      |
+|----------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| `$XDG_CACHE_HOME/sngl`, or `~/.cache/sngl`   | Fetched imports, downloaded toolchains and the directories programs are built in. `sngl pkg cache clear` removes it, and it is made again. |
+| `$XDG_CONFIG_HOME/sngl`, or `~/.config/sngl` | What you have granted projects (`trust.sngl`).                                                                                             |
+| `.tmp/sngl` in a project's module            | The program that evaluates a `go:` function at build time, which has to be in the module it imports. It holds a `.gitignore` of its own.   |
+
+On macOS and Windows the configuration, and part of the cache, are in those
+systems' own directories.
+
 ## Editor Support
 
 An LSP server provides diagnostics, hover, and completion:

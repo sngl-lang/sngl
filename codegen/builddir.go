@@ -41,11 +41,10 @@ var buildDirLocks sync.Map // dir -> *sync.Mutex
 // lang, test group, …). The directory is emptied before it is returned, so
 // callers always start from a clean tree; only the path is reused.
 func BuildDir(kind string, key ...string) (dir string, release func(), err error) {
-	root := filepath.Join(SnglCacheDir(), "build", kind)
-	if err := os.MkdirAll(root, 0o755); err != nil {
+	root, err := buildRoot(kind)
+	if err != nil {
 		return "", nil, err
 	}
-	pruneBuildDirs(root)
 
 	sum := sha256.Sum256([]byte(strings.Join(key, "\x00")))
 	base := hex.EncodeToString(sum[:10])
@@ -72,11 +71,31 @@ func BuildDir(kind string, key ...string) (dir string, release func(), err error
 	}
 
 	// Every slot is busy — fall back to a throwaway dir rather than block.
-	d, err := os.MkdirTemp("", "sngl-"+kind+"-*")
+	return WorkDir(kind)
+}
+
+// WorkDir returns an empty directory of the caller's own, beside kind's build
+// directories, and a release func that removes it. One a killed process left
+// is swept as an unused build directory is.
+func WorkDir(kind string) (dir string, release func(), err error) {
+	root, err := buildRoot(kind)
+	if err != nil {
+		return "", nil, err
+	}
+	d, err := os.MkdirTemp(root, "tmp-*")
 	if err != nil {
 		return "", nil, err
 	}
 	return d, func() { os.RemoveAll(d) }, nil
+}
+
+func buildRoot(kind string) (string, error) {
+	root := filepath.Join(SnglCacheDir(), "build", kind)
+	if err := os.MkdirAll(root, 0o755); err != nil {
+		return "", err
+	}
+	pruneBuildDirs(root)
+	return root, nil
 }
 
 // tryLockBuildDir takes the in-process and cross-process locks for dir,

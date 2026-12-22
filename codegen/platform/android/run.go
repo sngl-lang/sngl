@@ -368,11 +368,11 @@ func installedIsDebug(adb, pkg string) (bool, string) {
 	if remote == "" {
 		return false, "its APK could not be found"
 	}
-	dir, err := os.MkdirTemp("", "sngl-installed-")
+	dir, release, err := codegen.WorkDir("run")
 	if err != nil {
 		return false, err.Error()
 	}
-	defer os.RemoveAll(dir)
+	defer release()
 	local := filepath.Join(dir, "base.apk")
 	if err := exec.Command(adb, "pull", remote, local).Run(); err != nil {
 		return false, "its APK could not be read"
