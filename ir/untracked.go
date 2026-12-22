@@ -97,7 +97,6 @@ func (r *untrackedReads) write(target Expr) {
 	}
 }
 
-// RootVar is the var a place is rooted at: `xs` of `xs[i].name`.
 func RootVar(pkg *Package, e Expr) *Var {
 	for {
 		switch x := e.(type) {

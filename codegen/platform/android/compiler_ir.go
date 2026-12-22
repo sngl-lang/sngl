@@ -920,8 +920,6 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	// nothing.
 	body.WriteString(kotlin.EmitUnitDataClasses(info.Units))
 
-	// Data classes. The built-in `color` is skipped: it is carried as
-	// the runtime's Color, aliased below.
 	declaredStructs := map[string]struct{}{}
 	for _, sd := range info.Structs {
 		if sd.Builtin == ir.BuiltinColor {
