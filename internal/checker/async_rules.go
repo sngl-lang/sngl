@@ -33,10 +33,8 @@ import (
 //     colored by what flows into it (colorAsyncSlots), and a call through it
 //     waits.
 //
-//  4. A question in a render: an intrinsic that waits and mutates, as
-//     Alert.confirm does, called while a view or a var's starting value is
-//     worked out (refuseAsyncEffectsInViews). The settled state rule 2 allows
-//     would put the dialog up again each time what it reads changes.
+//  4. A question in a render (refuseAsyncEffectsInViews): each redraw would
+//     put the dialog up again.
 func (c *checker) checkAsyncRules() {
 	pkg := c.pkg
 	if pkg == nil {
@@ -72,7 +70,6 @@ func (c *checker) checkAsyncRules() {
 	// Rule 3: an async function into a host's callback.
 	c.refuseAsyncIntoHostCallbacks()
 
-	// Rule 4: a question in a render.
 	c.refuseAsyncEffectsInViews()
 
 	// Rule 2: parameterized async functions called from a reactive context.
@@ -89,87 +86,89 @@ func (c *checker) checkAsyncRules() {
 
 func (c *checker) refuseAsyncEffectsInViews() {
 	known := map[*ir.Func]*ir.Func{}
-	// effectOf is the async intrinsic with an effect that a call of fn makes,
-	// or nil.
-	var effectOf func(fn *ir.Func) *ir.Func
-	effectOf = func(fn *ir.Func) *ir.Func {
-		if fn == nil {
-			return nil
-		}
-		if found, ok := known[fn]; ok {
-			return found
-		}
-		known[fn] = nil
-		if fn.Intrinsic != "" {
-			if fn.IsAsync && fn.Purity == ir.PurityMutates {
-				known[fn] = fn
-			}
-			return known[fn]
-		}
-		_ = ir.Walk(fn.Block, func(n ir.Node) error {
-			switch x := n.(type) {
-			case *ir.Lambda:
-				return ir.SkipDir
-			case *ir.Call:
-				if found := effectOf(x.Func.In(c.pkg)); found != nil {
-					known[fn] = found
-					return ir.SkipAll
-				}
-			}
-			return nil
-		})
-		return known[fn]
-	}
 	reported := map[ast.Pos]bool{}
-	refuse := func(e ir.Expr) {
-		if e == nil {
+	refuse := func(call *ir.Call) {
+		if call.AST == nil || reported[call.AST.Pos] {
 			return
 		}
-		_ = ir.Walk(e, func(n ir.Node) error {
-			switch x := n.(type) {
-			case *ir.Lambda:
-				return ir.SkipDir
-			case *ir.Call:
-				if fn := effectOf(x.Func.In(c.pkg)); fn != nil && x.AST != nil && !reported[x.AST.Pos] {
-					reported[x.AST.Pos] = true
-					name := fn.Name
-					if recv := fn.RecvName(); recv != "" {
-						name = recv + "." + name
-					}
-					c.error(x.AST.Pos, "%s waits for an answer, which a view cannot: call it from an event handler", name)
-				}
+		for _, fn := range c.calledBy(call) {
+			asks, ok := known[fn]
+			if !ok {
+				asks = c.asyncEffectOf(fn, map[*ir.Func]bool{})
+				known[fn] = asks
 			}
-			return nil
-		})
-	}
-	var view func(stmts []ir.Stmt)
-	view = func(stmts []ir.Stmt) {
-		for _, s := range stmts {
-			switch n := s.(type) {
-			case *ir.NodeInst:
-				for _, p := range n.Props {
-					refuse(p.Value)
-				}
-			case *ir.If:
-				refuse(n.Cond)
-			case *ir.Match:
-				refuse(n.Subject)
-			case *ir.For:
-				refuse(n.Iter)
-			case *ir.ContextProvider:
-				refuse(n.Value)
+			if asks == nil {
+				continue
 			}
-			for _, b := range ir.ViewBlocks(s) {
-				view(*b)
+			reported[call.AST.Pos] = true
+			name := asks.Name
+			if recv := asks.RecvName(); recv != "" {
+				name = recv + "." + name
 			}
+			c.error(call.AST.Pos, "%s waits for an answer, which a view cannot: call it from an event handler", name)
+			return
 		}
 	}
 	for _, o := range ir.Owners(c.pkg) {
 		for _, v := range o.Vars {
-			refuse(v.Init)
+			callsMade(v.Init, func(call *ir.Call) bool { refuse(call); return true })
 		}
-		view(o.Stmts())
+		ir.WalkView(o.Stmts(), func(s ir.Stmt) bool {
+			ir.RenderCalls(s, refuse)
+			return true
+		})
 	}
+}
+
+func (c *checker) asyncEffectOf(fn *ir.Func, seen map[*ir.Func]bool) *ir.Func {
+	if fn == nil || !fn.IsAsync || seen[fn] {
+		return nil
+	}
+	seen[fn] = true
+	if fn.Intrinsic != "" {
+		if fn.Purity == ir.PurityMutates {
+			return fn
+		}
+		return nil
+	}
+	var found *ir.Func
+	callsMade(fn.Block, func(call *ir.Call) bool {
+		for _, callee := range c.calledBy(call) {
+			if found = c.asyncEffectOf(callee, seen); found != nil {
+				return false
+			}
+		}
+		return true
+	})
+	return found
+}
+
+func (c *checker) calledBy(call *ir.Call) []*ir.Func {
+	if fn := call.Func.In(c.pkg); fn != nil {
+		return []*ir.Func{fn}
+	}
+	if l, ok := call.Callee.(*ir.Lambda); ok {
+		return []*ir.Func{l.Func}
+	}
+	if k, ok := ir.CalleeSlotKey(call.Callee); ok && c.pkg.PointsTo != nil {
+		return c.pkg.PointsTo.Candidates(k)
+	}
+	return nil
+}
+
+// callsMade leaves out a lambda's calls, and stops where f returns false.
+func callsMade(root any, f func(*ir.Call) bool) {
+	_ = ir.Walk(root, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.Lambda:
+			return ir.SkipDir
+		case *ir.Call:
+			if !f(x) {
+				return ir.SkipAll
+			}
+		}
+		return nil
+	})
 }
 
 // collectReactiveCallees returns the set of *ir.Func directly called from
