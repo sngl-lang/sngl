@@ -215,7 +215,7 @@ func handleNodeOf(pkg *ir.Package, e ir.Expr, handles map[*ir.Var]*ir.NodeInst) 
 func nodePropExpr(pkg *ir.Package, n *ir.NodeInst, name string) ir.Expr {
 	for i := range n.Props {
 		if n.Props[i].Name == name {
-			return n.Props[i].Value
+			return n.Props[i].Read()
 		}
 	}
 	if n.Component.In(pkg) == nil {

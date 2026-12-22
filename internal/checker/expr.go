@@ -5391,7 +5391,7 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 	if !args.Pos.IsSet() {
 		args.Pos = vn.Pos
 	}
-	props, handlers, bindings := c.checkAndSplitArgs(args, spec)
+	props, handlers := c.checkAndSplitArgs(args, spec)
 	c.ownArgsID = outerArgsID
 
 	emitName := name
@@ -5405,7 +5405,6 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		Component: ir.RefTo(comp),
 		Props:     props,
 		Handlers:  handlers,
-		Bindings:  bindings,
 		Children:  children,
 		Slots:     slotContent,
 		ID:        vn.ID,
@@ -5644,14 +5643,13 @@ func (c *checker) validateVisualNodeProps(vn *ast.VisualNode, comp *ir.Component
 // checkAndSplitArgs checks values and splits a checked ArgList into IR property
 // assignments and event handlers. Unlike splitNodeArgs, this re-checks values
 // to produce ir.Expr rather than using ast.Expr.
-func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.Arg, []ir.EventHandler, []ir.PropBinding) {
+func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.Arg, []ir.EventHandler) {
 	var props []ir.Arg
 	var handlers []ir.EventHandler
 	seen := make(map[string]ast.Pos)
 
 	argNames := argPropNames(args, comp)
 	boundProps := make(map[string]bool)
-	var bindings []ir.PropBinding
 	// Entries a wildcard prop collected, keyed by the prop's own name. Built
 	// alongside props and appended as one map arg once every name is in.
 	var wildcardEntries map[string][]ir.MapEntry
@@ -5704,7 +5702,7 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 					continue // spread expands to named props; not a positional arg
 				}
 				c.error(*arg.Value.ExprPos(), "positional argument after named argument")
-				return nil, nil, nil
+				return nil, nil
 			}
 		}
 	}
@@ -5786,7 +5784,7 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 					continue
 				}
 				if bound {
-					bindings = c.bindProp(bindings, resolvedName, arg, val)
+					val = c.bindProp(resolvedName, arg, val)
 				}
 			}
 			if comp != nil && resolvedName != "" {
@@ -5916,19 +5914,19 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 		}
 	}
 
-	c.refuseUnboundConstProps(args.Pos, comp, bindings)
-	return props, handlers, bindings
+	c.refuseUnboundConstProps(args.Pos, comp, props)
+	return props, handlers
 }
 
 // refuseUnboundConstProps holds a const component's two-way props to a
 // binding. One left unbound is state of the instance (ir.UnboundProps), and a
 // const component keeps none: its render depends only on its props. A
 // one-way value is no answer, since all it says is where the cell starts.
-func (c *checker) refuseUnboundConstProps(pos ast.Pos, comp *ir.Component, bindings []ir.PropBinding) {
+func (c *checker) refuseUnboundConstProps(pos ast.Pos, comp *ir.Component, props []ir.Arg) {
 	if comp == nil || !comp.Const {
 		return
 	}
-	for _, p := range ir.UnboundProps(comp, bindings) {
+	for _, p := range ir.UnboundProps(comp, &ir.NodeInst{Props: props}) {
 		c.error(pos, "%s is const, so it keeps no state of its own: bind it, %s=&…", comp.DisplayName(), p.Name)
 	}
 }

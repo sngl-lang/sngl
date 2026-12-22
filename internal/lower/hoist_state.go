@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
 )
 
@@ -278,9 +279,10 @@ func (st *blockState) wrap(o *stateOwner, stmts []ir.Stmt, host *ir.Component) i
 		params[sym] = p
 		w.Props = append(w.Props, &ir.Prop{Name: pn, Type: t, Bidirectional: twoWay, Sym: p})
 		arg := &ir.Ident{Name: name, Type: t, Sym: ir.RefTo(sym)}
-		site.Props = append(site.Props, ir.Arg{Name: pn, Value: arg})
 		if twoWay {
-			site.Bindings = append(site.Bindings, ir.PropBinding{PropName: pn, Target: &ir.Ident{Name: name, Type: t, Sym: ir.RefTo(sym)}})
+			site.Props = append(site.Props, ir.Bind(pn, ast.Pos{}, arg))
+		} else {
+			site.Props = append(site.Props, ir.Arg{Name: pn, Value: arg})
 		}
 		return p
 	}

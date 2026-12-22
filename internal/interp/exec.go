@@ -797,13 +797,10 @@ func (env *Env) writeBound(sym ir.Symbol, val any) error {
 	if prop == nil {
 		return nil
 	}
-	for _, b := range env.inst.Bindings {
-		if b.PropName != prop.Name {
-			continue
-		}
+	if target := env.inst.Binding(prop.Name); target != nil {
 		tmp := &ir.Param{Name: "__bound"}
 		env.parent.Set(tmp, val)
-		err := env.parent.execAssign(&ir.Assign{Target: b.Target, Op: ast.AssignSet, Value: &ir.Ident{Name: tmp.Name, Sym: ir.SymRef(tmp)}})
+		err := env.parent.execAssign(&ir.Assign{Target: target, Op: ast.AssignSet, Value: &ir.Ident{Name: tmp.Name, Sym: ir.SymRef(tmp)}})
 		env.parent.vals.del(tmp)
 		// The scope the node was mounted from may be a loop iteration's copy
 		// of the caller's, which the write landed in. A handler's emit

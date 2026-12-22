@@ -1026,9 +1026,6 @@ func (x *indexer) nodeInst(v *ir.NodeInst) {
 			x.named(a.NamePos, a.Name, prop(a.Name), KindField)
 		}
 	}
-	for _, b := range v.Bindings {
-		x.named(b.NamePos, b.PropName, prop(b.PropName), KindField)
-	}
 	for _, h := range v.Handlers {
 		if h.AST == nil {
 			continue

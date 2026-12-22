@@ -319,13 +319,7 @@ func instArgs(inst *ir.NodeInst) map[string]rebuildArg {
 		if _, dup := out[name]; dup {
 			continue
 		}
-		out[name] = rebuildArg{value: a.Value, pos: a.NamePos}
-	}
-	for _, b := range inst.Bindings {
-		if _, dup := out[b.PropName]; dup {
-			continue
-		}
-		out[b.PropName] = rebuildArg{value: b.Target, pos: b.NamePos}
+		out[name] = rebuildArg{value: a.Read(), pos: a.NamePos}
 	}
 	return out
 }

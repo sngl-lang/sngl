@@ -68,7 +68,6 @@ type NodeInst struct {
 	Component Ref[*Component] // non-nil for user component; nil for platform element
 	Props     []Arg           // property assignments (positional and named)
 	Handlers  []EventHandler  // inline event handlers
-	Bindings  []PropBinding   // first-class bidi prop bindings; consumed by lowering
 	Children  []Stmt          // type-checked body
 	// Slots is the content supplied per named slot; Children go to the rest
 	// slot.
@@ -172,7 +171,7 @@ func (n *NodeInst) Prop(name string) Expr {
 	}
 	for _, p := range n.Props {
 		if p.Name == name {
-			return p.Value
+			return p.Read()
 		}
 	}
 	return nil
@@ -198,12 +197,17 @@ func (n *NodeInst) Binding(name string) Expr {
 	if n == nil {
 		return nil
 	}
-	for _, b := range n.Bindings {
-		if b.PropName == name {
-			return b.Target
+	for _, a := range n.Props {
+		if t := a.Bound(); t != nil && a.Name == name {
+			return t
 		}
 	}
 	return nil
+}
+
+// HasBindings reports whether the call site binds any two-way prop.
+func (n *NodeInst) HasBindings() bool {
+	return slices.ContainsFunc(n.Props, func(a Arg) bool { return a.Bound() != nil })
 }
 
 // SlotContent is what a call site supplies for one named slot. Params are the
@@ -222,27 +226,41 @@ type SlotContent struct {
 type Arg struct {
 	Name    string // empty for positional
 	NamePos ast.Pos
-	Value   Expr // checked expression
+	// Value is the checked expression: `&place` where the call site binds a
+	// two-way prop, until passPropBindings makes the binding a handler.
+	Value Expr
 }
 
-// PropBinding is a first-class bidirectional prop binding at a NodeInst call
-// site. PropName names the component's declared :prop; Target is the lvalue
-// in the parent scope to which child mutations hoist. The lowering phase
-// transforms PropBindings into @event+handler pairs so codegen sees normal IR.
-type PropBinding struct {
-	PropName string
-	NamePos  ast.Pos
-	Target   Expr // must satisfy isAssignableTarget in checker
+// Bind is the argument that binds a two-way prop to the place target reads.
+func Bind(name string, at ast.Pos, target Expr) Arg {
+	return Arg{Name: name, NamePos: at, Value: &Unary{Type: RefOf(target.ExprType()), Op: ast.UnaryAddr, Operand: target}}
 }
 
-// UnboundProps is each two-way prop of comp that bindings leave unbound.
+// Bound is the place a binds a two-way prop to, or nil where a gives a value.
+func (a Arg) Bound() Expr {
+	if u, ok := a.Value.(*Unary); ok && u.Op == ast.UnaryAddr {
+		return u.Operand
+	}
+	return nil
+}
+
+// Read is the value a gives its prop: what a binding's place holds, or the
+// expression itself.
+func (a Arg) Read() Expr {
+	if t := a.Bound(); t != nil {
+		return t
+	}
+	return a.Value
+}
+
+// UnboundProps is each two-way prop of comp that n leaves unbound.
 //
 // Such a prop is state of the instance: a cell that starts from the value the
 // call site gave the prop -- a one-way value says where it starts, not what it
 // holds -- or from the prop's default, and that the host's reports write, as
 // if comp had declared a `var` for it. So a checkbox nobody binds keeps what
 // it is clicked to, and a read of `box.checked` reads that cell.
-func UnboundProps(comp *Component, bindings []PropBinding) []*Prop {
+func UnboundProps(comp *Component, n *NodeInst) []*Prop {
 	if comp == nil {
 		return nil
 	}
@@ -251,14 +269,7 @@ func UnboundProps(comp *Component, bindings []PropBinding) []*Prop {
 		if !p.Bidirectional || p.Wildcard != "" {
 			continue
 		}
-		bound := false
-		for _, b := range bindings {
-			if b.PropName == p.Name {
-				bound = true
-				break
-			}
-		}
-		if !bound {
+		if n.Binding(p.Name) == nil {
 			out = append(out, p)
 		}
 	}

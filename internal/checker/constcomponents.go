@@ -62,10 +62,7 @@ func (r *renderCheck) stmt(s ir.Stmt, at ast.Pos) {
 			if r.skipConstProps && propDeclaredConst(n.Component.Raw, a.Name) {
 				continue
 			}
-			r.expr(a.Value, at)
-		}
-		for _, b := range n.Bindings {
-			r.expr(b.Target, at)
+			r.expr(a.Read(), at)
 		}
 		r.expr(n.Key, at)
 		r.stmts(n.Children, at)

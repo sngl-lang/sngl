@@ -94,7 +94,7 @@ func (st *inlineCompState) recordInstance(n *ir.NodeInst, symRenames map[ir.Symb
 	}
 	for _, a := range n.Props {
 		if a.Name != "" {
-			si.props[a.Name] = a.Value
+			si.props[a.Name] = a.Read()
 		}
 	}
 	st.insts = append(st.insts, splice{handle: n.Handle, inst: si})

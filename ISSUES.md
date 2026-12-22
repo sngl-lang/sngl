@@ -688,6 +688,14 @@ service, showing a native widget, a slider — not media-specific.
 
 ## Compiler and runtime bugs
 
+- **A mount effect in a recursion's run-time level cannot write a prop up on
+  html** (*reproduced*). `effect(@mount { *count = 7 })` in the level a
+  recursion makes last, `step(depth=depth + 1, count=count)`, throws
+  "Cannot read properties of undefined (reading '__set_count')": the write
+  reports to a parent whose own instance is still being built, before it is in
+  the parent's list. A write after the mount arrives
+  (`cmd/sngl/testdata/recursion_two_way_runs.txt`), and fyne and android are
+  right either way.
 - **gtk4: a window's menu that reads the page through a func is not
   redrawn on a page change.** Cog Feed's menu was `if shownMenu() != 0 { … }`,
   `shownMenu()` a func of the app returning

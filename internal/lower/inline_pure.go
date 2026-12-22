@@ -226,13 +226,10 @@ func viewReadVars(pkg *ir.Package, comp *ir.Component) map[*ir.Var]bool {
 		for _, s := range stmts {
 			switch n := s.(type) {
 			case *ir.NodeInst:
-				// The props and bindings are the rendered reads. Handlers are
+				// The props are the rendered reads. Handlers are
 				// deliberately not walked: that is the whole distinction.
 				for _, a := range n.Props {
 					read(a.Value)
-				}
-				for _, b := range n.Bindings {
-					read(b.Target)
 				}
 				visit(n.Children)
 				for _, name := range ir.SlotNames(n.Slots) {
@@ -1784,17 +1781,6 @@ func deepCloneStmt(s ir.Stmt) ir.Stmt {
 			pc.Value = deepCloneExpr(p.Value)
 			clone.Props[i] = pc
 		}
-		// A binding's target is renamed with the rest of the copy, so a copy
-		// sharing it renamed every other copy's too: two instances of one
-		// body bound one `value=&fruit`, and the second named a var the
-		// first had renamed away.
-		if n.Bindings != nil {
-			clone.Bindings = make([]ir.PropBinding, len(n.Bindings))
-			for i, b := range n.Bindings {
-				b.Target = deepCloneExpr(b.Target)
-				clone.Bindings[i] = b
-			}
-		}
 		clone.Key = deepCloneExpr(n.Key)
 		clone.Ref = deepCloneExpr(n.Ref)
 		return &clone
@@ -2342,7 +2328,7 @@ func dropEmptyLoops(pkg *ir.Package, body []ir.Stmt) []ir.Stmt {
 				// reactivity reads it, rather than by the fold after: an
 				// element it built for a branch the fold then dropped was
 				// numbered and updated all the same.
-				if b, ok := literalCondition(x.Cond); ok && x.Catch == nil && x.Finally == nil {
+				if b, ok := foldedBool(pkg, x.Cond); ok && x.Catch == nil && x.Finally == nil {
 					if b {
 						out = append(out, x.Body...)
 					} else {
@@ -2355,69 +2341,6 @@ func dropEmptyLoops(pkg *ir.Package, body []ir.Stmt) []ir.Stmt {
 		}
 		return out
 	})
-}
-
-// literalCondition is the value of a condition its literals settle,
-// `false || 0 > 0` or `canGoBack || 2 > 0`, where they do.
-func literalCondition(e ir.Expr) (bool, bool) {
-	switch x := e.(type) {
-	case *ir.Literal:
-		if x.Type != nil && x.Type.Kind == ir.TypeBool {
-			return x.Value == "true", true
-		}
-	case *ir.Unary:
-		if v, ok := literalCondition(x.Operand); ok && x.Op == ast.UnaryNot {
-			return !v, true
-		}
-	case *ir.Binary:
-		switch x.Op {
-		case ast.BinOr, ast.BinAnd:
-			// A literal side that decides it decides it whatever the other
-			// says: `canGoBack || true`.
-			l, lok := literalCondition(x.Left)
-			r, rok := literalCondition(x.Right)
-			decides := x.Op == ast.BinOr
-			if lok && l == decides || rok && r == decides {
-				return decides, true
-			}
-			if !lok || !rok {
-				return false, false
-			}
-			if x.Op == ast.BinOr {
-				return l || r, true
-			}
-			return l && r, true
-		case ast.BinGt, ast.BinLt, ast.BinGte, ast.BinLte, ast.BinEq, ast.BinNeq:
-			l, lok := literalInt(x.Left)
-			r, rok := literalInt(x.Right)
-			if !lok || !rok {
-				return false, false
-			}
-			switch x.Op {
-			case ast.BinGt:
-				return l > r, true
-			case ast.BinLt:
-				return l < r, true
-			case ast.BinGte:
-				return l >= r, true
-			case ast.BinLte:
-				return l <= r, true
-			case ast.BinEq:
-				return l == r, true
-			}
-			return l != r, true
-		}
-	}
-	return false, false
-}
-
-func literalInt(e ir.Expr) (int, bool) {
-	lit, ok := e.(*ir.Literal)
-	if !ok || lit.Type == nil || lit.Type.Kind != ir.TypeInt {
-		return 0, false
-	}
-	n, err := strconv.Atoi(lit.Value)
-	return n, err == nil
 }
 
 // ownMethods is how many of c's funcs are its own methods rather than

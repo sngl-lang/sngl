@@ -1072,14 +1072,16 @@ func tabsPast(pkg *ir.Package, stmts []ir.Stmt) bool {
 }
 
 // foldedBool is what e says where the build can read it here: a literal, the
-// negation of one, or an equality between two members of one enum, or two int
-// or bool literals -- what an override's `style.display != ui.Display.none`
-// is once a Style literal's field is read into it, and on C once passEnum has
-// made the members ints. The optimizer folds the rest, after the lowering.
+// negation of one, an `&&` or `||` a literal side decides, a comparison of
+// two ints or bools its literals settle, or an equality between two members
+// of one enum -- what an override's `style.display != ui.Display.none` is once
+// a Style literal's field is read into it, and on C once passEnum has made the
+// members ints; and what a recursion's `depth < 2` is, spliced at its last
+// level. The optimizer folds the rest, after the lowering.
 func foldedBool(pkg *ir.Package, e ir.Expr) (value, known bool) {
 	switch x := e.(type) {
 	case *ir.Literal:
-		if x.Type != nil && x.Type.Equal(ir.TypBool) {
+		if x.Type != nil && x.Type.Kind == ir.TypeBool {
 			return x.Value == "true", true
 		}
 	case *ir.Unary:
@@ -1088,40 +1090,82 @@ func foldedBool(pkg *ir.Package, e ir.Expr) (value, known bool) {
 			return !v, ok
 		}
 	case *ir.Binary:
-		if x.Op != ast.BinEq && x.Op != ast.BinNeq {
-			return false, false
+		switch x.Op {
+		case ast.BinOr, ast.BinAnd:
+			// A literal side that decides it decides it whatever the other
+			// says: `canGoBack || true`.
+			l, lok := foldedBool(pkg, x.Left)
+			r, rok := foldedBool(pkg, x.Right)
+			decides := x.Op == ast.BinOr
+			if lok && l == decides || rok && r == decides {
+				return decides, true
+			}
+			return !decides, lok && rok
+		case ast.BinEq, ast.BinNeq, ast.BinLt, ast.BinLte, ast.BinGt, ast.BinGte:
+			return foldedComparison(pkg, x)
 		}
-		if same, ok := sameLiteral(x.Left, x.Right); ok {
-			return same == (x.Op == ast.BinEq), true
-		}
-		l, lok := enumMember(pkg, x.Left)
-		r, rok := enumMember(pkg, x.Right)
-		if !lok || !rok || !x.Left.ExprType().Equal(x.Right.ExprType()) {
-			return false, false
-		}
-		return (l == r) == (x.Op == ast.BinEq), true
 	}
 	return false, false
 }
 
-// sameLiteral is whether a and b hold one value, where both are literals of
-// one int or bool type: the two members of an equality passEnum has already
-// made ints, on C.
-func sameLiteral(a, b ir.Expr) (same, known bool) {
-	l, lok := a.(*ir.Literal)
-	r, rok := b.(*ir.Literal)
-	if !lok || !rok || l.Type == nil || !l.Type.Equal(r.Type) {
+// foldedComparison is foldedBool of a comparison.
+func foldedComparison(pkg *ir.Package, x *ir.Binary) (value, known bool) {
+	if l, ok := foldedInt(x.Left); ok {
+		r, ok := foldedInt(x.Right)
+		if !ok {
+			return false, false
+		}
+		switch x.Op {
+		case ast.BinLt:
+			return l < r, true
+		case ast.BinLte:
+			return l <= r, true
+		case ast.BinGt:
+			return l > r, true
+		case ast.BinGte:
+			return l >= r, true
+		}
+		return (l == r) == (x.Op == ast.BinEq), true
+	}
+	if x.Op != ast.BinEq && x.Op != ast.BinNeq {
 		return false, false
 	}
-	switch l.Type.Kind {
-	case ir.TypeBool:
-		return l.Value == r.Value, true
-	case ir.TypeInt:
-		lv, lerr := strconv.ParseInt(l.Value, 10, 64)
-		rv, rerr := strconv.ParseInt(r.Value, 10, 64)
-		return lv == rv, lerr == nil && rerr == nil
+	if l, ok := foldedBool(pkg, x.Left); ok {
+		r, ok := foldedBool(pkg, x.Right)
+		return (l == r) == (x.Op == ast.BinEq), ok
 	}
-	return false, false
+	l, lok := enumMember(pkg, x.Left)
+	r, rok := enumMember(pkg, x.Right)
+	if !lok || !rok || !x.Left.ExprType().Equal(x.Right.ExprType()) {
+		return false, false
+	}
+	return (l == r) == (x.Op == ast.BinEq), true
+}
+
+// foldedInt is the int e's literals settle: one, or a sum or difference of
+// them, as a recursion's `depth + 1` is once spliced.
+func foldedInt(e ir.Expr) (int, bool) {
+	switch x := e.(type) {
+	case *ir.Literal:
+		if x.Type != nil && x.Type.Kind == ir.TypeInt {
+			n, err := strconv.Atoi(x.Value)
+			return n, err == nil
+		}
+	case *ir.Binary:
+		if x.Op != ast.BinAdd && x.Op != ast.BinSub {
+			return 0, false
+		}
+		l, lok := foldedInt(x.Left)
+		r, rok := foldedInt(x.Right)
+		if !lok || !rok {
+			return 0, false
+		}
+		if x.Op == ast.BinSub {
+			return l - r, true
+		}
+		return l + r, true
+	}
+	return 0, false
 }
 
 // enumMember is the member e names, where e names one of a plain enum.

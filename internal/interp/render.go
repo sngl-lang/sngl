@@ -60,7 +60,7 @@ func (env *Env) ResolveElementRef(id string) (any, error) {
 // rebinding it would put back what the call site wrote over what the user did.
 func bindProps(caller, child *Env, comp *ir.Component, inst *ir.NodeInst, first bool) {
 	cells := map[string]bool{}
-	for _, p := range ir.UnboundProps(comp, inst.Bindings) {
+	for _, p := range ir.UnboundProps(comp, inst) {
 		cells[p.Name] = true
 	}
 	for _, p := range comp.Props {
@@ -80,7 +80,7 @@ func bindProps(caller, child *Env, comp *ir.Component, inst *ir.NodeInst, first 
 		if sym == nil {
 			continue
 		}
-		v, err := caller.Eval(arg.Value)
+		v, err := caller.Eval(arg.Read())
 		if err == nil {
 			child.Set(sym, v)
 		}
@@ -271,7 +271,7 @@ func (env *Env) renderNodeProps(node *ir.NodeInst) map[string]any {
 		if p.Name == "" {
 			continue
 		}
-		if v, err := env.Eval(p.Value); err == nil {
+		if v, err := env.Eval(p.Read()); err == nil {
 			m[p.Name] = v
 		}
 	}

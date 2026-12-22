@@ -151,7 +151,7 @@ func refuseStateIntoBuildCalls(pkg *ir.Package) error {
 			if !want[a.Name] {
 				continue
 			}
-			if v := stateRead(pkg, a.Value); v != nil {
+			if v := stateRead(pkg, a.Read()); v != nil {
 				pos := a.NamePos
 				if !pos.IsValid() {
 					pos = ir.NodePos(node)

@@ -90,7 +90,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// a cell passImplicitState gives the instance. Spliced here, gtk4's
 	// `ui.tabs` read its `selected` as the default it folded to and wrote it
 	// in a tab's handler, naming nothing.
-	if len(ir.UnboundProps(comp, n.Bindings)) > 0 {
+	if len(ir.UnboundProps(comp, n)) > 0 {
 		return nil
 	}
 	// A body calling a method of one of its own nodes keeps its boundary.
@@ -149,7 +149,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// than bound as its value, so the body's own reads of it stay references.
 	propRefs := map[string]ir.Expr{}
 	for _, p := range n.Props {
-		v := foldPropArg(n, p.Name, p.Value, ctx)
+		v := foldPropArg(n, p.Name, p.Read(), ctx)
 		if val, ok := evalExpr(v, ctx); ok {
 			propValues[p.Name] = val
 			if ctx.keepsReference(v, val) {
@@ -267,7 +267,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	// before foldStmts so a substituted expr that turns out constant still folds.
 	subs := make(map[*ir.Param]ir.Expr)
 	for _, p := range n.Props {
-		value := p.Value
+		value := p.Read()
 		if ref, ok := propRefs[p.Name]; ok {
 			value = ref
 		} else if _, isConst := propValues[p.Name]; isConst {
@@ -475,7 +475,7 @@ func bodyHasFoldableParamUse(pkg *ir.Package, stmts []ir.Stmt, propNames map[str
 				visitStmts(n.Else)
 			case *ir.NodeInst:
 				for _, p := range n.Props {
-					visitExpr(p.Value)
+					visitExpr(p.Read())
 					if found {
 						return
 					}

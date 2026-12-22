@@ -165,9 +165,6 @@ func deadAtSite(pkg *ir.Package, comp *ir.Component, n *ir.NodeInst, p *ir.Prop)
 				return lit.Value == "true", true
 			}
 		}
-		if slices.ContainsFunc(n.Bindings, func(b ir.PropBinding) bool { return b.PropName == name }) {
-			return false, false
-		}
 		d := declaredPropOf(comp, name)
 		if d == nil {
 			return false, false
@@ -214,7 +211,7 @@ func deadAtSite(pkg *ir.Package, comp *ir.Component, n *ir.NodeInst, p *ir.Prop)
 		case *ir.Literal:
 			named = named || x.Value == p.Name
 		case *ir.NodeInst:
-			named = named || slices.ContainsFunc(x.Bindings, func(b ir.PropBinding) bool { return b.PropName == p.Name })
+			named = named || x.Binding(p.Name) != nil
 		}
 		if named {
 			return ir.SkipAll
@@ -315,7 +312,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	if comp == nil {
 		return nil, nil
 	}
-	unbound := ir.UnboundProps(comp, n.Bindings)
+	unbound := ir.UnboundProps(comp, n)
 	if n.Handle == nil && n.ID == "" {
 		unbound = slices.DeleteFunc(unbound, func(p *ir.Prop) bool { return !hostReports(comp, p) })
 	}
@@ -385,15 +382,17 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		}
 		w.Vars = append(w.Vars, cell)
 		cells[p.Name] = cell
-		inner.Props = append(inner.Props, ir.Arg{Name: p.Name, Value: &ir.Ident{Name: cell.Name, Type: cell.Type, Sym: ir.SymRef(cell)}})
-		inner.Bindings = append(inner.Bindings, ir.PropBinding{PropName: p.Name, Target: &ir.Ident{Name: cell.Name, Type: cell.Type, Sym: ir.SymRef(cell)}})
+		inner.Props = append(inner.Props, ir.Bind(p.Name, ast.Pos{}, &ir.Ident{Name: cell.Name, Type: cell.Type, Sym: ir.SymRef(cell)}))
 	}
 	// A two-way prop the call site did bind is the wrapper's own, bound to
 	// what the call site bound and bound through to the node, as an override
 	// binds a prop of its base through to the primitive it renders.
 	through := map[string]bool{}
-	for _, b := range n.Bindings {
-		decl := comp.PropNamed(b.PropName)
+	for _, a := range n.Props {
+		if a.Bound() == nil {
+			continue
+		}
+		decl := comp.PropNamed(a.Name)
 		if decl == nil || decl.Wildcard != "" {
 			continue
 		}
@@ -402,8 +401,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		wp.Sym = &ir.Param{Name: wp.Name, Type: typ}
 		w.Props = append(w.Props, wp)
 		through[decl.Name] = true
-		inner.Props = append(inner.Props, ir.Arg{Name: decl.Name, Value: &ir.Ident{Name: wp.Name, Type: typ, Sym: ir.SymRef(wp.Sym)}})
-		inner.Bindings = append(inner.Bindings, ir.PropBinding{PropName: decl.Name, Target: &ir.Ident{Name: wp.Name, Type: typ, Sym: ir.SymRef(wp.Sym)}})
+		inner.Props = append(inner.Props, ir.Bind(decl.Name, ast.Pos{}, &ir.Ident{Name: wp.Name, Type: typ, Sym: ir.SymRef(wp.Sym)}))
 	}
 
 	// What the call site gave every other prop travels in as a prop of the
@@ -509,7 +507,6 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		Component: ir.RefTo(w),
 		TypeArgs:  typeArgs,
 		Props:     site,
-		Bindings:  n.Bindings,
 		Handlers:  n.Handlers,
 		Children:  n.Children,
 		Slots:     n.Slots,

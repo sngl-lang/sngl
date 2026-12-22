@@ -551,8 +551,8 @@ func (c *converter) convertNodeInst(n *NodeInst) *ast.VisualNode {
 
 	var args []ast.ArgOrEventHandler
 	for _, a := range n.Props {
-		value := c.convertExpr(a.Value)
-		if slices.ContainsFunc(n.Bindings, func(b PropBinding) bool { return b.PropName == a.Name }) {
+		value := c.convertExpr(a.Read())
+		if a.Bound() != nil {
 			value = refTo(value)
 		}
 		args = append(args, ast.Arg{Name: a.Name, Value: value})

@@ -767,7 +767,7 @@ func (m *mounter) nodeInst(env *Env, inst *ir.NodeInst, path string) ([]*Node, e
 		m.byEnv[child] = node
 		// An unbound two-way prop shows the instance's cell rather than the
 		// argument, which only says where the cell started.
-		for _, p := range ir.UnboundProps(inst.Component.Raw, inst.Bindings) {
+		for _, p := range ir.UnboundProps(inst.Component.Raw, inst) {
 			if p.Sym == nil {
 				continue
 			}
@@ -1142,7 +1142,7 @@ func latePropsOf(env *Env, inst *ir.NodeInst, node *Node) {
 		if _, ok := node.Props[p.Name]; ok {
 			continue
 		}
-		if v, err := env.Eval(p.Value); err == nil {
+		if v, err := env.Eval(p.Read()); err == nil {
 			node.Props[p.Name] = v
 			node.PropOrder = append(node.PropOrder, p.Name)
 		}
@@ -1156,7 +1156,7 @@ func evalProps(env *Env, props []ir.Arg) (map[string]any, []string) {
 		if p.Name == "" {
 			continue
 		}
-		v, err := env.Eval(p.Value)
+		v, err := env.Eval(p.Read())
 		if err != nil {
 			continue
 		}

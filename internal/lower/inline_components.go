@@ -1232,7 +1232,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 				switch {
 				case hc.Kind == "activity":
 					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make; render it under that target's root", nodePos(n), comp.Name, ir.HostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
-				case st.handleRead(st.spliceHandle(n)) || len(n.Bindings) > 0 || n.Ref != nil:
+				case st.handleRead(st.spliceHandle(n)) || n.HasBindings() || n.Ref != nil:
 					return nil, false, ir.Decline(st.platform, "%s: component %s is the %s %s %s, a class of another target, which a %s build has no host to make, and the program reads it here; read it only where that target is built", nodePos(n), comp.Name, ir.HostClassLanguage(st.pkg, hc), hc.Kind, hc.Name, st.platform)
 				}
 				return nil, true, nil
@@ -1246,7 +1246,7 @@ func (st *inlineCompState) inlineStmtCtx(s ir.Stmt, rc reactiveCtx) ([]ir.Stmt, 
 				return []ir.Stmt{n}, chCh || anyHandlerCh, nil
 			}
 			if inst := st.classSpliced[comp]; inst != nil {
-				if len(n.Props) > 0 || len(n.Slots) > 0 || len(n.Children) > 0 || len(n.Handlers) > 0 || len(n.Bindings) > 0 || n.Ref != nil {
+				if len(n.Props) > 0 || len(n.Slots) > 0 || len(n.Children) > 0 || len(n.Handlers) > 0 || n.Ref != nil {
 					return nil, false, ir.Decline(st.platform, "%s: component %s is the host class %s, one instance for the process, rendered already; a second render hands it props, content or handlers the one instance would not have: render it once", nodePos(n), comp.Name, comp.HostClass.Name)
 				}
 				if h := st.spliceHandle(n); h != nil {

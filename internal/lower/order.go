@@ -140,7 +140,7 @@ var orderConstraints = []orderConstraint{
 	{"ImplicitState", "NoInlineComponents",
 		"the cell is a var of the component this pass wraps the node in, and the inliner is what gives that var a copy per instance"},
 	{"PropBindings", "RefLoop",
-		"a bound prop is still an ir.Bindings entry until this pass makes it an @event handler, and RefLoop rewrites what the handler assigns to"},
+		"a bound prop is still an `&` argument until this pass makes it an @event handler, and RefLoop rewrites what the handler assigns to"},
 	{"PropBindings", "NoToggle",
 		"the same, for a binding whose handler toggles its target: NoToggle rewrites the Toggle stmt PropBindings emits"},
 

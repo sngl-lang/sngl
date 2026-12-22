@@ -440,10 +440,10 @@ func (w *depExtractor) walkStmt(s ir.Stmt) {
 		}
 	case *ir.NodeInst:
 		for _, p := range n.Props {
-			w.walkExpr(p.Value)
-		}
-		for i := range n.Bindings {
-			w.recordWrite(n.Bindings[i].Target)
+			w.walkExpr(p.Read())
+			if t := p.Bound(); t != nil {
+				w.recordWrite(t)
+			}
 		}
 		for _, c := range n.Children {
 			w.walkStmt(c)
