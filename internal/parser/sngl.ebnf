@@ -723,7 +723,8 @@ FuncLit = kw_func [ lparen [ ParamList ] rparen ] FuncBodyTail .
 # ── Argument list (unified: positional, named, binding, event) ────────────────
 #
 # Named args (foo=value) → struct literal syntax: Foo(x=1, y=2)
-# Binding args (:field)  → visual node prop binding
+# Binding args (:field)  → visual node prop binding; the type is parsed so the
+#                          builder can refuse it where it stands
 # Event args (@event { }) → event handlers, via EventArg below
 #
 # Left-factored on 'ident' to resolve the predict conflict between:

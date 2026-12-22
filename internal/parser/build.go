@@ -3542,30 +3542,24 @@ func (b *builder) buildArg(it nodeIter) ast.ArgOrEventHandler {
 		tok := it.token()
 		switch tok.Type {
 		case COLON:
-			// Binding param: colon ident [Type] [assign Expr]
 			it.skip() // colon
-			nameTok := it.shift()
-			p := ast.Param{
-				Pos:           ast.Pos(b.posFromToken(nameTok)),
-				Name:          nameTok.Literal,
-				Bidirectional: true,
+			if it.done() {
+				return nil
 			}
+			nameTok := it.shift()
+			pos := ast.Pos(b.posFromToken(nameTok))
+			var value ast.Expr = &ast.IdentExpr{Pos: pos, Name: nameTok.Literal}
 			if !it.done() && it.isNonTerminal() && it.symbol() == Type {
-				p.Type = b.buildType(it.enter())
+				t := b.buildType(it.enter())
+				b.errorf(*t.ExprPos(), "binding :%s takes no type: the prop it binds is typed where its component declares it", nameTok.Literal)
 			}
 			if !it.done() && !it.isNonTerminal() && it.tokenType() == ASSIGN {
 				it.skip()
 				if !it.done() && it.isNonTerminal() {
-					p.Default = b.buildExpr(it.enter())
+					value = b.buildExpr(it.enter())
 				}
 			}
-			// Return as named arg with binding semantics.
-			// Use explicit =Expr if provided, otherwise default to same-name ident.
-			var value ast.Expr = &ast.IdentExpr{Pos: ast.Pos(b.posFromToken(nameTok)), Name: nameTok.Literal}
-			if p.Default != nil {
-				value = p.Default
-			}
-			return ast.Arg{Name: ":" + nameTok.Literal, NamePos: ast.Pos(b.posFromToken(nameTok)), Value: value}
+			return ast.Arg{Name: ":" + nameTok.Literal, NamePos: pos, Value: value}
 		case ELLIPSIS:
 			it.skip() // ellipsis
 			var val ast.Expr
