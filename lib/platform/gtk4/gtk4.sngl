@@ -68,6 +68,7 @@ component platform(
         "main",
         "snglGtkCarryFile",
         "snglPost",
+        "snglAlert",
         "snglConfirm",
     ],
 ) build.platform
@@ -9059,6 +9060,12 @@ func _rtAsk(
 #[c.native("sngl_ask_answer")]
 #[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglAskAnswer")]
 func _rtAskAnswer() int
+
+// Tells the user message, from any thread, and returns at once: `how` is 1
+// for a dialog of `severity`, 2 for a toast of it and 0 for a line on stderr.
+#[c.native("sngl_alert")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglAlert")]
+func _rtAlert(how int, severity string, message string)
 
 // What a press of a widget runs, which a drawing area or a label has no
 // signal of its own for: the handler held on it, which a second replaces,

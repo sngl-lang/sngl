@@ -251,9 +251,8 @@ func init() {
 
 	// --- Alert ---
 	// Alert.* is deliberately absent: GoIRContext.evalAlertCall owns it, so a
-	// platform can replace it (gtk4 writes to os.Stderr) and the default
-	// appends to m.toasts. An emitter here would win over both — the platform
-	// would keep declaring the "os" import for a call that no longer used it.
+	// platform can replace it and the default appends to m.toasts. An emitter
+	// here would win over both.
 
 	// --- intl (locale-aware formatting) ---
 	// Each maps to the same-named entry point in the Go i18n runtime; the

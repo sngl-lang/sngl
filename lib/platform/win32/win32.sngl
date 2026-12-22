@@ -158,6 +158,7 @@ component platform(
         "snglWin32Snapshot",
         "snglWin32CarryFile",
         "snglPost",
+        "snglAlert",
         "snglConfirm",
         "sngl_build",
         "sngl_main",
@@ -2267,6 +2268,12 @@ func _rtAsk(
 #[c.native("sngl_ask_answer")]
 #[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglAskAnswer")]
 func _rtAskAnswer() int
+
+// Tells the user message, from any thread, and returns at once: `how` is 1
+// for a dialog of `severity`, 2 for a toast of it and 0 for a line on stderr.
+#[c.native("sngl_alert")]
+#[go.native("duckfam.us/sngl/lib/platform/win32/cgo", "cgo.SnglAlert")]
+func _rtAlert(how int, severity string, message string)
 
 // Draws the toplevel shown last at width by height into the file path
 // names, which the entry a program is built with for `sngl snapshot` calls;

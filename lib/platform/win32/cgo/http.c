@@ -2,6 +2,6 @@
 
 //go:build windows
 
-// The C sources, as a change to them builds this package again: 0e12db341cfbcdd1d5fae58f
+// The C sources, as a change to them builds this package again: 6d6b1774079f53e7e3cfec1d
 
 #include "../rt/http.c"

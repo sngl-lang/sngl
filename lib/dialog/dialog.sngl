@@ -1,10 +1,13 @@
 import marks "sngl:internal/marks"
 
-// Receiver type for transient user notifications. Access methods
+// Receiver type for what a program tells or asks its user. Access methods
 // via `Alert.toast(...)`, `Alert.info(...)`, `Alert.warn(...)`,
-// `Alert.error(...)`, and `Alert.confirm(...)`. Each call routes
-// to the platform's native notification mechanism (toast, snackbar,
-// dialog) with an appropriate severity.
+// `Alert.error(...)`, and `Alert.confirm(...)`.
+//
+// All but `Alert.confirm` tell the user and answer nothing: the handler goes
+// on at once, except on html, where `info`, `warn` and `error` are the
+// browser's own `alert`, which holds the page until it is closed. gtk4 and
+// win32 write one to stderr where no window is on screen, and in a test.
 struct Alert {}
 
 // Receiver type for file-system interactions. Access methods via
@@ -22,20 +25,19 @@ struct File {}
 #[marks.intrinsic("Alert.toast", mutates)]
 func Alert.toast(message string, variant string)
 
-// Shows an informational alert. Equivalent to `Alert.toast(message,
-// "info")` on platforms that render toasts, or a modeless info
-// dialog on desktop platforms.
+// Shows an informational alert: a dialog of its own over the window in use on
+// gtk4 and win32, which stays until the user closes it, the browser's on
+// html, and a toast on the other targets.
 #[marks.intrinsic("Alert.info", mutates)]
 func Alert.info(message string)
 
-// Shows a warning alert. The rendering elevates severity compared
-// to `Alert.info` — a colored toast or a dismissible warning
-// dialog depending on the platform.
+// Shows a warning alert, where `Alert.info` would show, with the host's
+// warning icon on gtk4 and win32.
 #[marks.intrinsic("Alert.warn", mutates)]
 func Alert.warn(message string)
 
-// Shows an error alert. Rendered with the platform's error styling
-// and typically stays visible until dismissed.
+// Shows an error alert, where `Alert.info` would show, with the host's error
+// icon on gtk4 and win32.
 #[marks.intrinsic("Alert.error", mutates)]
 func Alert.error(message string)
 

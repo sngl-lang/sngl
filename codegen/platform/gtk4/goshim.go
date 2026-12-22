@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/ir"
 )
 
 // shimFile is the Go file holding the runtime calls a Go program's posting
@@ -82,13 +83,12 @@ func snglGtkCarryFile(name, data string, n int) {
 
 // shim is shimFile's text for a program that calls C directly or not, in the
 // package the program is written in.
-func shim(direct, confirms bool, pkgName string) string {
+func shim(pkg *ir.Package, pkgName string) string {
+	direct := pkg.CCalls == ir.CCallsDirect
 	text := strings.TrimSpace(shimWrapper) + "\n"
 	if direct {
 		text = shimDirect
 	}
-	if confirms {
-		text += codegen.ConfirmShim(direct)
-	}
+	text += codegen.DialogShim(pkg)
 	return strings.Replace(text, "\npackage main\n", "\npackage "+pkgName+"\n", 1)
 }
