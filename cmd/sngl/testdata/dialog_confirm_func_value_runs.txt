@@ -285,10 +285,10 @@ sha256:889fcc08a88746a3cfd3f64f0e5b8a9b
   ]
 }
 -- testrun/gobuild/.../1 --
-sha256:d6c32ca3c516952bbfd327aad340c5e0
+sha256:99748b1b94a35f83cf710e1af060d694
 {}
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:cff882e07a9e0247e56ae6fcc23a26d4
+sha256:ac9fceb423332749e0d7a5fd9f711784
 {
   "results": [
     {
@@ -376,7 +376,7 @@ sha256:cb23c881584f903573d925195e206267
   ]
 }
 -- testrun/win32/c/app.sngl/page/1 --
-sha256:95f5ec81a3e19a1793eca98da1c40c0d
+sha256:148866656e7b81c8bf198c34387185ac
 {
   "results": [
     {
