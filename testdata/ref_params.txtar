@@ -1,14 +1,12 @@
 passRefParams: a method's ambient `this` and a `ref[T]` parameter are passed
 by reference, by copy-in and copy-out. A function writing one returns what it
-wrote -- in a record beside its own result where it has one, `Stack_pop__result`
-
-targets bubbletea html android
-
--- and each call assigns that back to the place it passed: `st = add(st, 1)`,
+wrote and each call assigns that back to the place it passed: `st = add(st, 1)`,
 `all[i] = add(all[i], 5)` through a `&` loop, `k = setTo(k, 4)` for `&k`. A copy
 is taken at entry only where the body writes inside the value; one that only
 replaces it whole, as a write-back does, binds it uncopied. A parameter passed
 by reference that the function only reads is a plain value, and `&` comes off.
+
+targets bubbletea html android
 
 deny out/go/bubbletea/model.go `this__own := func[^\n]*\n[^\n]*this__own = StackAdd` -- a method that only hands `this` on copies nothing at entry
 deny * `-&|\*&|-m\.|\(-` -- no reference reaches a target as an operator
@@ -43,15 +41,13 @@ struct Stack {
         add(x)
     }
 
-    // A method that writes `this` and returns a value of its own.
-    func pop() int {
-        var top = this.items[this.items.length() - 1]
+    func pop() {
         this.items.remove(this.items.length() - 1)
-        return top
     }
 
     // One that only reads `this` writes nothing back.
     func size() => this.items.length()
+    func top() => this.items[this.items.length() - 1]
 }
 
 // A named parameter is a value; `ref[T]` is the caller's cell.
@@ -110,7 +106,8 @@ component box ui.node {
     func methods() {
         st.add(1)
         st.addTwice(2)
-        var top = st.pop()
+        var top = st.top()
+        st.pop()
         out = "{st.items.length()} {st.pushes} {top} {st.size()}"
     }
 
@@ -191,11 +188,6 @@ type Counter struct {
 
 type Box__string struct {
 	Value string
-}
-
-type Stack_pop__result struct {
-	Result int
-	Out0   Stack
 }
 
 type Style struct {
@@ -310,13 +302,12 @@ func StackAddTwice(this Stack, x int) Stack {
 	return this__own
 }
 
-func StackPop(this Stack) Stack_pop__result {
+func StackPop(this Stack) Stack {
 	this__own := func(_s1 Stack) Stack { _s1.Items = slices.Clone(_s1.Items); return _s1 }(this)
-	var top int = this__own.Items[(len(this__own.Items) - 1)]
 	if __i := (len(this__own.Items) - 1); __i >= 0 && __i < len(this__own.Items) {
 		this__own.Items = append(this__own.Items[:__i], this__own.Items[__i+1:]...)
 	}
-	return Stack_pop__result{Result: top, Out0: this__own}
+	return this__own
 }
 
 func Fill(s Stack) Stack {
@@ -364,9 +355,8 @@ func Box__stringSet__string(this Box__string, v__l0 string) Box__string {
 func (m *Model) methods__inst0() {
 	m.st__inst0 = StackAdd(m.st__inst0, 1)
 	m.st__inst0 = StackAddTwice(m.st__inst0, 2)
-	__ref0 := StackPop(m.st__inst0)
-	m.st__inst0 = __ref0.Out0
-	var top int = __ref0.Result
+	var top int = m.st__inst0.Items[(len(m.st__inst0.Items) - 1)]
+	m.st__inst0 = StackPop(m.st__inst0)
 	var __cse0 int = len(m.st__inst0.Items)
 	m.out__inst0 = ((((((fmt.Sprint(__cse0) + " ") + fmt.Sprint(m.st__inst0.Pushes)) + " ") + fmt.Sprint(top)) + " ") + fmt.Sprint(__cse0))
 }
@@ -940,11 +930,6 @@ data class Box__string(
     var value: String = ""
 )
 
-data class Stack_pop__result(
-    var result: Int = 0,
-    var out0: Stack = Stack()
-)
-
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
 
@@ -962,9 +947,8 @@ class MainScreenState {
     fun methods__inst0() {
         st__inst0 = st__inst0.add(1)
         st__inst0 = st__inst0.addTwice(2)
-        var __ref0 = st__inst0.pop()
-        st__inst0 = __ref0.out0
-        var top = __ref0.result
+        var top = st__inst0.items[(st__inst0.items.size - 1)]
+        st__inst0 = st__inst0.pop()
         var __cse0 = st__inst0.items.size
         out__inst0 = ((((((__cse0.toString() + " ") + st__inst0.pushes.toString()) + " ") + top.toString()) + " ") + __cse0.toString())
     }
@@ -1105,11 +1089,10 @@ fun Stack.addTwice(x: Int): Stack {
     return this__own
 }
 
-fun Stack.pop(): Stack_pop__result {
+fun Stack.pop(): Stack {
     var this__own = this.let { _s1 -> _s1.copy(items = _s1.items.toMutableList()) }
-    var top = this__own.items[(this__own.items.size - 1)]
     this__own = this__own.copy(items = this__own.items.toMutableList().also { run { val __l = it; val __i = (this__own.items.size - 1); if (__i >= 0 && __i < __l.size) __l.removeAt(__i) } })
-    return Stack_pop__result(result = top, out0 = this__own)
+    return this__own
 }
 
 fun fill(s: Stack): Stack {
@@ -1205,11 +1188,10 @@ body { font-family: system-ui, sans-serif; }
   }
   function Stack_pop(this__l0) {
     let this__own = ((_s1) => ({ ..._s1, items: [..._s1.items] }))(this__l0);
-    let top = this__own.items[this__own.items.length - 1];
     ((__l, __i) => {
       if (__i >= 0 && __i < __l.length) __l.splice(__i, 1);
     })(this__own.items, this__own.items.length - 1);
-    return { result: top, out0: this__own };
+    return this__own;
   }
   function fill(s) {
     let s__own = s;
@@ -1249,9 +1231,8 @@ body { font-family: system-ui, sans-serif; }
   function methods__inst0() {
     state.st__inst0 = Stack_add(state.st__inst0, 1);
     state.st__inst0 = Stack_addTwice(state.st__inst0, 2);
-    let __ref0 = Stack_pop(state.st__inst0);
-    state.st__inst0 = __ref0.out0;
-    let top = __ref0.result;
+    let top = state.st__inst0.items[state.st__inst0.items.length - 1];
+    state.st__inst0 = Stack_pop(state.st__inst0);
     let __cse0 = state.st__inst0.items.length;
     state.out__inst0 = String(__cse0) + " " + String(state.st__inst0.pushes) + " " + String(top) + " " + String(__cse0);
     $0.textContent = state.out__inst0;
@@ -1313,8 +1294,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:640d2e70d950a8552a400e122e066e2e
+pass sha256:d059c21d09f97a4956e4a8f0704113bf
 -- run/kotlin/android --
-pass sha256:5d7f796f0f64dc6def7aba3ddd51857b
+pass sha256:09254b5cf660cd6ee644ab40c4a14674
 -- run/none/html --
-pass sha256:037a64e8b445de384b81c6ffe41a1e5d
+pass sha256:c98b9ea6697f6fc65034a576d653fc32

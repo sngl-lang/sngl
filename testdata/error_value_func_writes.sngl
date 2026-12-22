@@ -1,0 +1,175 @@
+// A function that returns a value may not write what the program holds, in its
+// body or through what it calls: `slots[at] = bump()` would otherwise write a
+// slot that depends on the order a target evaluates the two in. The error is at
+// the write, or at the call that reaches it.
+import async "sngl:async"
+import http "sngl:http"
+import ui "sngl:ui"
+
+var n = 0
+var log list[int] = []
+
+func next() int {
+    n += 1 // ERROR(check) "func next returns a value, so it may not write \"n\""
+    return n
+}
+
+func toggled() bool {
+    flags["a"]!! // ERROR(check) "func toggled returns a value, so it may not write \"flags\""
+    return true
+}
+
+var flags map[string, bool] = {"a"=false}
+
+func pushes() int {
+    log.push(1) // ERROR(check) "func pushes returns a value, so it may not write \"log\""
+    return log.length()
+}
+
+func reset() {
+    n = 0
+}
+
+func both() {
+    reset()
+}
+
+func throughACall() int {
+    both() // ERROR(check) "func throughACall returns a value, so it may not call both, which calls reset, which writes \"n\""
+    return 1
+}
+
+// Two actions calling each other are read to a fixed point.
+func ping(k int) {
+    if k > 0 {
+        pong(k - 1)
+    }
+}
+
+func pong(k int) {
+    ping(k)
+    n = k
+}
+
+func throughACycle() int {
+    ping(3) // ERROR(check) "func throughACycle returns a value, so it may not call ping, which calls pong, which writes \"n\""
+    return 1
+}
+
+func throughARef(x ref[int]) int {
+    *x = 3 // ERROR(check) "func throughARef returns a value, so it may not write \"x\""
+    return 1
+}
+
+func set(x ref[int], v int) {
+    *x = v
+}
+
+func handsItsRef() int {
+    set(&n, 4) // ERROR(check) "func handsItsRef returns a value, so it may not call set, which writes \"n\""
+    return 1
+}
+
+func throughALocalRef() int {
+    var r = &n
+    *r = 2 // ERROR(check) "func throughALocalRef returns a value, so it may not write \"n\""
+    return 1
+}
+
+func throughALoop() int {
+    for var &x = log {
+        x = 2 // ERROR(check) "func throughALoop returns a value, so it may not write \"log\""
+    }
+    return 1
+}
+
+struct Stack {
+    items list[int] = []
+
+    func add(x int) {
+        items.push(x)
+    }
+}
+
+func Stack.take(s ref[Stack]) int {
+    s.add(1) // ERROR(check) "func Stack.take returns a value, so it may not call Stack.add, which writes \"s\""
+    return 1
+}
+
+// A func value that returns nothing is an action, and running one here is
+// running whatever it writes.
+var hook func() = reset
+
+func runsAHook() int {
+    hook() // ERROR(check) "func runsAHook returns a value, so it may not call \"hook\", a func value that returns nothing and so may write state"
+    return 1
+}
+
+func run(f func()) int {
+    f()
+    return 1
+}
+
+func handsAnAction() int {
+    return run(reset) // ERROR(check) "func handsAnAction returns a value, so it may not call reset, which writes \"n\""
+}
+
+func handsALiteral() => run(func() { n = 2 }) // ERROR(check) "func handsALiteral returns a value, so it may not write \"n\""
+
+// A host runs what it is handed.
+func later() int {
+    async.start(func() { n = 2 }) // ERROR(check) "func later returns a value, so it may not write \"n\""
+    return 1
+}
+
+var cached = ""
+
+func load(url string) string {
+    var r = http.get(url)
+    cached = "seen" // ERROR(check) "func load returns a value, so it may not write \"cached\""
+    return cached
+}
+
+// A literal that returns a value is held to it too, the variable it captures
+// being somebody else's.
+func counter() func() int {
+    var i = 0
+    return func() int {
+        i += 1 // ERROR(check) "func literal returns a value, so it may not write \"i\""
+        return i
+    }
+}
+
+component field(:text string, @done) ui.node {
+    var edits = 0
+
+    func edit() int {
+        edits += 1 // ERROR(check) "func field.edit returns a value, so it may not write \"edits\""
+        return edits
+    }
+
+    func fill() string {
+        text = "x" // ERROR(check) "func field.fill returns a value, so it may not write \"text\""
+        return text
+    }
+
+    func finish() bool {
+        done() // ERROR(check) "func field.finish returns a value, so it may not emit \"done\""
+        return true
+    }
+
+    func check() bool {
+        box.checked = true // ERROR(check) "func field.check returns a value, so it may not write \"checked\""
+        return true
+    }
+
+    ui.checkbox #box
+    ui.text(value="{[1, 2].map(func(k int) int {
+        edits = k // ERROR(check) "func literal returns a value, so it may not write \"edits\""
+        return k
+    }).length()}")
+}
+
+ui.app {
+    field
+}

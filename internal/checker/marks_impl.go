@@ -1272,6 +1272,9 @@ func markIntrinsic(m *mark) error {
 	case slices.Contains(flags, flagReadonly):
 		fn.Purity = ir.PurityReadonly
 	}
+	if fn.MutatesReceiver && returnsValue(fn.Return) {
+		return fmt.Errorf("#[intrinsic(%q)] on %s says it mutates its receiver, which a func that returns a value may not", id, fn.Name)
+	}
 	if fn.Const && fn.Purity > ir.PurityPure {
 		return fmt.Errorf("#[intrinsic(%q)] on const func %s says it reads or writes state, which a const func does not", id, fn.Name)
 	}

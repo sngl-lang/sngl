@@ -8,11 +8,11 @@ import (
 
 // passOffLoopWrites posts back each write of an owner's state that work run
 // off the drawing thread makes: `async.start`'s, among them the goroutine
-// passAsyncOffload gives a call that waits. A query's fetch is called there,
-// so `fetch=func(k) { var r = get(k); mon = "b"; return r }` wrote `mon` from
-// the goroutine -- a race on fyne and gtk4, and on bubbletea a write of the
-// snapshot the goroutine reads, which nothing shows and nothing rekeys, where
-// every other target writes the page's `mon`. Each such write is made on the
+// passAsyncOffload gives a call that waits. The `mon = "b"` of
+// `@click { var r = get(k); mon = "b" }` was written from the goroutine -- a
+// race on fyne and gtk4, and on bubbletea a write of the snapshot the
+// goroutine reads, which nothing shows and nothing rekeys, where every other
+// target writes the page's `mon`. Each such write is made on the
 // loop instead, its value computed where it was written:
 //
 //	var __offw0 = "b"

@@ -24,14 +24,12 @@
 # runs only the undecided half, since a test's call of its component's method
 # under a `&&` or a ternary does not compile there on main either). Each branch
 # of an `if`, and a for-else's else, starts from the state before it
-# (branches), and an expression moves what it moves before the operands after
-# it read it (order). An unread argument of a type Go cannot compare is read
-# into `_` (unused4), and a ternary's branches each start from the state
-# before them (ternary); neither runs on android, where #270 keeps a test's
-# call of its component's method under a literal or a ternary from compiling.
-# A condition is read again after a body that moves (condloop), and a
-# function literal that moves has moved from where it is written (literal), and a
-# loop with no head whose body moves asks no condition again (headless).
+# (branches). An unread argument of a type Go cannot compare is read into `_`
+# (unused4); it does not run on android, where #270 keeps a test's call of its
+# component's method under a literal from compiling. A condition is read again
+# after a body that moves (condloop), and a function literal that moves has
+# moved from where it is written (literal), and a loop with no head whose body
+# moves asks no condition again (headless).
 
 sngl test --platform=none chain.sngl
 stdout 'ok   1 tests, 0 failures'
@@ -351,24 +349,6 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=android branches.sngl
 stdout 'ok   2 tests, 0 failures'
 
-sngl test --platform=none order.sngl
-stdout 'ok   1 tests, 0 failures'
-
-! sngl test --platform=html order.sngl
-stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
-
-! sngl test --platform=bubbletea order.sngl
-stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
-
-! sngl test --platform=fyne order.sngl
-stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
-
-! sngl test --platform=gtk4 order.sngl
-stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
-
-! sngl test --platform=android order.sngl
-stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
-
 sngl test --platform=none unused4.sngl
 stdout 'ok   1 tests, 0 failures'
 
@@ -382,21 +362,6 @@ sngl test --platform=fyne unused4.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=gtk4 unused4.sngl
-stdout 'ok   1 tests, 0 failures'
-
-sngl test --platform=none ternary.sngl
-stdout 'ok   1 tests, 0 failures'
-
-sngl test --platform=html ternary.sngl
-stdout 'ok   1 tests, 0 failures'
-
-sngl test --platform=bubbletea ternary.sngl
-stdout 'ok   1 tests, 0 failures'
-
-sngl test --platform=fyne ternary.sngl
-stdout 'ok   1 tests, 0 failures'
-
-sngl test --platform=gtk4 ternary.sngl
 stdout 'ok   1 tests, 0 failures'
 
 sngl test --platform=none condloop.sngl
@@ -781,11 +746,7 @@ component step(depth int, @hit(n int)) node {
 
 component main node {
     var last = -1
-    var count = 0
-    func bump() int {
-        count = count + 1
-        return count
-    }
+    func bump() => last + 2
     vbox {
         step #s(depth=0, @hit(n) {
             last = n
@@ -797,7 +758,6 @@ func testChain(t Test, c main) {
     if c.s.next != null {
         c.s.next.hit(c.bump())
         t.assert(c.last == 1)
-        t.assert(c.count == 1)
     }
 }
 
@@ -903,10 +863,8 @@ func testChain(t Test, c main) {
     if c.s.next != null {
         c.s.next.hit(4)
         t.assert(c.last == 13)
-        t.assert(c.count == 1)
         c.s.next.hit(99)
         t.assert(c.last == 0)
-        t.assert(c.count == 2)
         c.s.next.hit(4)
         t.assert(c.count == 3)
     }
@@ -1074,11 +1032,7 @@ component step(depth int, @hit(n int)) node {
 
 component main node {
     var last = -1
-    var count = 0
-    func bump() int {
-        count = count + 1
-        return count
-    }
+    func bump() => last + 2
     vbox {
         step #s(depth=0, @hit(n) {
             last = n
@@ -1090,7 +1044,6 @@ func testChain(t Test, c main) {
     if c.s.next != null {
         c.s.next.hit(c.bump() + 1)
         t.assert(c.last == 1)
-        t.assert(c.count == 1)
     }
 }
 
@@ -1098,7 +1051,6 @@ func testDecided(t Test, c main) {
     if c.s.next != null {
         c.s.next.hit([c.bump() > 0 && c.bump() > 0].length())
         t.assert(c.last == 1)
-        t.assert(c.count == 2)
     }
 }
 
@@ -1141,31 +1093,6 @@ func testElseLoop(t Test, c main) {
 app {
     main
 }
--- order.sngl --
-import . "sngl:ui"
-import . "sngl:test"
-
-component main node {
-    var shown = false
-    func show() bool {
-        shown = true
-        return true
-    }
-    vbox {
-        if shown {
-            text #t(value="x")
-        }
-    }
-}
-
-func testOrder(t Test, c main) {
-    var v = c.t
-    t.assert(c.show() && v == null)
-}
-
-app {
-    main
-}
 -- unused4.sngl --
 import . "sngl:ui"
 import . "sngl:test"
@@ -1183,11 +1110,7 @@ component step(depth int, @hit(xs list[int])) node {
 
 component main node {
     var last = -1
-    var count = 0
-    func bump() int {
-        count = count + 1
-        return count
-    }
+    func bump() => last + 2
     vbox {
         step #s(depth=0, @hit(xs) {
             last = xs.length()
@@ -1199,34 +1122,7 @@ func testChain(t Test, c main) {
     if c.s.next != null {
         c.s.next.hit([c.bump()].filter(func(x int) => x > 0))
         t.assert(c.last == 1)
-        t.assert(c.count == 1)
     }
-}
-
-app {
-    main
-}
--- ternary.sngl --
-import . "sngl:ui"
-import . "sngl:test"
-
-component main node {
-    var shown = false
-    var pick = false
-    func show() bool {
-        shown = true
-        return true
-    }
-    vbox {
-        if shown {
-            text #t(value="x")
-        }
-    }
-}
-
-func testTernary(t Test, c main) {
-    var v = c.t
-    t.assert(c.pick ? c.show() : v == null)
 }
 
 app {
@@ -1273,10 +1169,10 @@ component main node {
 
 func testLambda(t Test, c main) {
     var v = c.t
-    t.assert([1].map(func(x int) int {
+    var show = func() {
         c.shown = true
-        return x
-    }).length() == 1)
+    }
+    show()
     t.assert(v == null)
 }
 
@@ -1414,7 +1310,7 @@ sha256:c95462ef83b50cadbfc12cab25bc60a8
   ]
 }
 -- testrun/android/kotlin/ret2.sngl/main/1 --
-sha256:191a6cc24552af06ea5cd236483284e3
+sha256:4c9072387cdf02e4987b20944ac8e959
 {
   "results": [
     {
@@ -1464,7 +1360,7 @@ sha256:50c9f934f9c842301337b9d5d7f7927b
   ]
 }
 -- testrun/android/kotlin/unused2.sngl/main/1 --
-sha256:1211ad4c12be9103b796877ac0ef8c45
+sha256:90483b2bb3e2f75a85388dd2e7f8af1b
 {
   "results": [
     {
@@ -1474,7 +1370,7 @@ sha256:1211ad4c12be9103b796877ac0ef8c45
   ]
 }
 -- testrun/android/kotlin/unused3.sngl/main/1 --
-sha256:cf14dbf93d28f1da419aaa98e207efbf
+sha256:f6563d6ea2affbdf50db92d57a8aebba
 {
   "results": [
     {
@@ -1590,7 +1486,7 @@ sha256:6d1a461d2159a49e9a3bf91aefe18889
   ]
 }
 -- testrun/bubbletea/go/ret2.sngl/main/1 --
-sha256:5e0e5da34926f37b2e1f058993d26221
+sha256:87113b8b3fd2e5f7dba46ec68434bfce
 {
   "results": [
     {
@@ -1609,16 +1505,6 @@ sha256:ba902ba9ad74c01f8a9a13ae9fb13ee8
     }
   ]
 }
--- testrun/bubbletea/go/ternary.sngl/main/1 --
-sha256:e98e79e1ff72ddc425bb9ddfdfbc794a
-{
-  "results": [
-    {
-      "Desc": "Ternary",
-      "Passed": true
-    }
-  ]
-}
 -- testrun/bubbletea/go/unused.sngl/main/1 --
 sha256:d7aed9b13f304eca8bfbbea82d21088c
 {
@@ -1630,7 +1516,7 @@ sha256:d7aed9b13f304eca8bfbbea82d21088c
   ]
 }
 -- testrun/bubbletea/go/unused2.sngl/main/1 --
-sha256:ced1cabfe9108afa6128e255b5711bf9
+sha256:305d580e85cabc8a0756a23ffa02b9b6
 {
   "results": [
     {
@@ -1640,7 +1526,7 @@ sha256:ced1cabfe9108afa6128e255b5711bf9
   ]
 }
 -- testrun/bubbletea/go/unused3.sngl/main/1 --
-sha256:308a88c87ed0ea1031d26a7830d5ad4c
+sha256:90af1501df5e5eda76af91b18b542f47
 {
   "results": [
     {
@@ -1654,7 +1540,7 @@ sha256:308a88c87ed0ea1031d26a7830d5ad4c
   ]
 }
 -- testrun/bubbletea/go/unused4.sngl/main/1 --
-sha256:204d909f743620087909cd0903c93a95
+sha256:e0fe866d14e1c445eae8bf9838bb792a
 {
   "results": [
     {
@@ -1770,7 +1656,7 @@ sha256:4582ac30efc2565d87ea5e5ef2f05a2e
   ]
 }
 -- testrun/fyne/go/ret2.sngl/main/1 --
-sha256:9c6e02716a8b2f25d01f73bd855153ef
+sha256:2380fdd4b73654ca4abf43dede479e4f
 {
   "results": [
     {
@@ -1799,16 +1685,6 @@ sha256:73141f58893b08e0ada6d263954d55de
     }
   ]
 }
--- testrun/fyne/go/ternary.sngl/main/1 --
-sha256:9b2ec69bb86d5fc934b98bf7f1a2bfaf
-{
-  "results": [
-    {
-      "Desc": "Ternary",
-      "Passed": true
-    }
-  ]
-}
 -- testrun/fyne/go/twoway.sngl/main/1 --
 sha256:f464e771ef80e5d838d05bec7410403a
 {
@@ -1830,7 +1706,7 @@ sha256:50e4cae38f8394960c1f38e76465ffea
   ]
 }
 -- testrun/fyne/go/unused2.sngl/main/1 --
-sha256:f2776701e06771ff08526bb3db9c334a
+sha256:cbafaa173d0c6b34ad9eaed3593e86e2
 {
   "results": [
     {
@@ -1840,7 +1716,7 @@ sha256:f2776701e06771ff08526bb3db9c334a
   ]
 }
 -- testrun/fyne/go/unused3.sngl/main/1 --
-sha256:36adf61bc1e2056e1bccbea4f6640452
+sha256:c873a82a857187cdc9f8095ba138a436
 {
   "results": [
     {
@@ -1854,7 +1730,7 @@ sha256:36adf61bc1e2056e1bccbea4f6640452
   ]
 }
 -- testrun/fyne/go/unused4.sngl/main/1 --
-sha256:dc4763d0ebad423c5026994726cd37b1
+sha256:42ba952816ffd818bd46663c1f41ca63
 {
   "results": [
     {
@@ -1970,7 +1846,7 @@ sha256:c117e594a9466433f0e51751f1488e8f
   ]
 }
 -- testrun/gtk4/go/ret2.sngl/main/1 --
-sha256:34d247e68a9bbde84149cabf52a5d566
+sha256:f009d250835f47ba2787f497ad5f8ba9
 {
   "results": [
     {
@@ -1999,16 +1875,6 @@ sha256:839841897304aae1e43d681a4ea49809
     }
   ]
 }
--- testrun/gtk4/go/ternary.sngl/main/1 --
-sha256:ca56a18777216b741603da8839af2295
-{
-  "results": [
-    {
-      "Desc": "Ternary",
-      "Passed": true
-    }
-  ]
-}
 -- testrun/gtk4/go/twoway.sngl/main/1 --
 sha256:54c853837938bd8af86f4c8db40e80a4
 {
@@ -2030,7 +1896,7 @@ sha256:48ba1d11ae357d1e0dcf1b272e293f52
   ]
 }
 -- testrun/gtk4/go/unused2.sngl/main/1 --
-sha256:139d03e55dc16c4ab5fd38eb1da3950a
+sha256:bcfd0c9b196dc50a768c6efbc4ed5088
 {
   "results": [
     {
@@ -2040,7 +1906,7 @@ sha256:139d03e55dc16c4ab5fd38eb1da3950a
   ]
 }
 -- testrun/gtk4/go/unused3.sngl/main/1 --
-sha256:9a935cf34f56a73d7d4b2da41d1239a5
+sha256:b2339c8f815e08809f38c9510f47b04e
 {
   "results": [
     {
@@ -2054,7 +1920,7 @@ sha256:9a935cf34f56a73d7d4b2da41d1239a5
   ]
 }
 -- testrun/gtk4/go/unused4.sngl/main/1 --
-sha256:708f4dfbeab5438f241144c3fc6d7b21
+sha256:c0853855bac7a498f6669353847fb6b2
 {
   "results": [
     {
@@ -2170,7 +2036,7 @@ sha256:43f26d3e5df88bbf6c2b729ff5bdfd0d
   ]
 }
 -- testrun/html/none/ret2.sngl/main/1 --
-sha256:fd4cad931efc26334e0e4fc4d28d1820
+sha256:8224a82baa45a88e7354346807aebba2
 {
   "results": [
     {
@@ -2199,16 +2065,6 @@ sha256:09a26fa0fabeac606981f3d706664e69
     }
   ]
 }
--- testrun/html/none/ternary.sngl/main/1 --
-sha256:0e6cc3fbec1e3cd676c9bfb549a2cbf2
-{
-  "results": [
-    {
-      "Desc": "Ternary",
-      "Passed": true
-    }
-  ]
-}
 -- testrun/html/none/twoway.sngl/main/1 --
 sha256:e9354c4f602d305f4a0b90d2812265b9
 {
@@ -2230,7 +2086,7 @@ sha256:60f48c8b35a09787cb1d9ca8d5bf362b
   ]
 }
 -- testrun/html/none/unused2.sngl/main/1 --
-sha256:be8346f2d74e08836e94fc6d3e427bd3
+sha256:088e0329126e29de46f68bb10542822a
 {
   "results": [
     {
@@ -2240,7 +2096,7 @@ sha256:be8346f2d74e08836e94fc6d3e427bd3
   ]
 }
 -- testrun/html/none/unused3.sngl/main/1 --
-sha256:b027e5c1961223c8d9084f82087f37f5
+sha256:0f9a0df3f06ea29ceef745d56f471826
 {
   "results": [
     {
@@ -2254,7 +2110,7 @@ sha256:b027e5c1961223c8d9084f82087f37f5
   ]
 }
 -- testrun/html/none/unused4.sngl/main/1 --
-sha256:7753521a3cf31d1936d3cfd14efa5c5b
+sha256:8f801541be35960e8e5d613c2d07a5e7
 {
   "results": [
     {

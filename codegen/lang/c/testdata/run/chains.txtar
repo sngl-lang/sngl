@@ -7,21 +7,19 @@ from the heap, so neither overflows the C stack, which a walk recursing a
 frame or more for each link does long before the chain ends.
 
 -- app.sngl --
-func zero(n int) int {
-    return 0
-}
+func zero(n int) {}
 
-func link(prev func(int) int) func(int) int {
+func link(prev func(int)) func(int) {
     var held = prev
-    return func(n int) int {
+    return func(n int) {
         if n < 0 {
             held = zero
         }
-        return 1 + held(n)
+        held(n)
     }
 }
 
-func start() func(int) int {
+func start() func(int) {
     return zero
 }
 -- main.c --
@@ -30,11 +28,11 @@ func start() func(int) int {
 
 int main(void) {
 	sngl_turn_enter();
-	sngl_fn_int__int f = s_start();
+	sngl_fn_int__void f = s_start();
 	for (int i = 0; i < 100000; i++) {
 		f = s_link(f);
 	}
-	sngl_fn_int__int a = f, b = f;
+	sngl_fn_int__void a = f, b = f;
 	a.env = sngl_env_keep(a.env);
 	b.env = sngl_env_keep(b.env);
 	sngl_turn_leave();

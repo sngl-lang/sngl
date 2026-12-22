@@ -20,8 +20,9 @@ func close(f file) {
     log.push("close {f.fd}")
 }
 
+// A retain answers the value it was handed, so it may not write the log: what
+// says each holder retained is the tracker, as each releases its own.
 func dup(f file) file {
-    log.push("dup {f.fd}")
     return f
 }
 
@@ -64,53 +65,69 @@ component holders ui.node {
     ui.text(value="{f.fd}")
 }
 
-func testEachHolderRetains(t test.Test, c holders) {
-    t.assert(log == ["dup 1", "dup 1", "dup 1", "dup 1"])
-}
-
-func testAssignmentRetainsThenReleasesTheReplaced(t test.Test, c holders) {
-    c.again()
-    t.assert(log == ["dup 1", "dup 1", "dup 1", "dup 1", "dup 1", "close 1"])
-}
-
-func testPushRetains(t test.Test, c holders) {
-    c.keep()
-    t.assert(c.fs.length == 2)
-    t.assert(log == ["dup 1", "dup 1", "dup 1", "dup 1", "dup 1"])
-}
-
-func testAnAliasRetains(t test.Test, c holders) {
-    c.alias()
-    t.assert(c.fs.length == 2)
-    t.assert(log == ["dup 1", "dup 1", "dup 1", "dup 1", "dup 1"])
-}
-
-func testALocalMovesIn(t test.Test, c holders) {
-    c.fresh(2)
-    t.assert(c.fs.length == 2)
-    t.assert(log == ["dup 1", "dup 1", "dup 1", "dup 1"])
-}
-
-func testFieldAssignmentRetains(t test.Test, c holders) {
-    c.refile()
-    t.assert(log == ["dup 1", "dup 1", "dup 1", "dup 1", "dup 1", "close 1"])
-}
-
 component page ui.node {
     var show = true
 
     if show {
-        holders
+        holders #h
     }
 }
 
 func testEachHolderReleasesItsOwn(t test.Test, c page) {
-    t.assert(log == ["dup 1", "dup 1", "dup 1", "dup 1"])
+    t.assert(log.length() == 0)
     c.show = false
-    t.assert(log == ["dup 1", "dup 1", "dup 1", "dup 1", "close 1", "close 1", "close 1", "close 1", "close 1"])
+    t.assert(log == ["close 1", "close 1", "close 1", "close 1", "close 1"])
 }
 
-func testAHolderLeftIsALeak(t test.Test) { // ERROR(test) "leak: the file allocated at owned_retain.sngl:28:22 has 1 of its 2 holders left"
+func testAssignmentRetainsThenReleasesTheReplaced(t test.Test, c page) {
+    if c.h != null {
+        c.h.again()
+    }
+    t.assert(log == ["close 1"])
+    c.show = false
+    t.assert(log.length() == 6)
+}
+
+func testPushRetains(t test.Test, c page) {
+    if c.h != null {
+        c.h.keep()
+        t.assert(c.h.fs.length == 2)
+    }
+    t.assert(log.length() == 0)
+    c.show = false
+    t.assert(log.length() == 6)
+}
+
+func testAnAliasRetains(t test.Test, c page) {
+    if c.h != null {
+        c.h.alias()
+        t.assert(c.h.fs.length == 2)
+    }
+    t.assert(log.length() == 0)
+    c.show = false
+    t.assert(log.length() == 6)
+}
+
+func testALocalMovesIn(t test.Test, c page) {
+    if c.h != null {
+        c.h.fresh(2)
+        t.assert(c.h.fs.length == 2)
+    }
+    t.assert(log.length() == 0)
+    c.show = false
+    t.assert(log.length() == 6)
+}
+
+func testFieldAssignmentRetains(t test.Test, c page) {
+    if c.h != null {
+        c.h.refile()
+    }
+    t.assert(log == ["close 1"])
+    c.show = false
+    t.assert(log.length() == 6)
+}
+
+func testAHolderLeftIsALeak(t test.Test) { // ERROR(test) "leak: the file allocated at owned_retain.sngl:29:22 has 1 of its 2 holders left"
     var f = open(3)
     var kept = dup(f)
     close(f)
@@ -132,7 +149,7 @@ component twice ui.node {
     ui.text(value="{b.fd}")
 }
 
-func testWithoutARetainAValueStoredTwiceIsReleasedTwice(t test.Test, c twice) { // ERROR(test) "raw released twice: allocated at owned_retain.sngl:129:13, released where the compiler releases it and again where the compiler releases it"
+func testWithoutARetainAValueStoredTwiceIsReleasedTwice(t test.Test, c twice) { // ERROR(test) "raw released twice: allocated at owned_retain.sngl:146:13, released where the compiler releases it and again where the compiler releases it"
     t.assert(c.b.fd == 1)
 }
 

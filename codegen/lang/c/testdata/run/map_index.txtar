@@ -217,13 +217,18 @@ func fields() string {
     return "{m[3].name} {m[5].n} {m[7].tags} {m[99].name.length} {m[99].n} {m[99].tags.length}"
 }
 
+struct Steps {
+    take   func(int)
+    answer func() string
+}
+
 // The steps main takes, a turn each, over maps the closure holds.
-func steps() func(int) string {
+func steps() Steps {
     var a map[int, string] = {}
     var b map[int, string] = {}
     var c map[int, string] = {}
     var d map[int, string] = {}
-    return func(step int) string {
+    var take = func(step int) {
         if step == 0 {
             for var i = seq.count(50) {
                 a[i] = "a{i}"
@@ -261,8 +266,8 @@ func steps() func(int) string {
         } else if step == 7 {
             a = {}
         }
-        return "{d.get(17, "-")} {d.contains(30)} {c.length} {c.get(120, "-")} {c.get(200, "-")} {c.contains(149)} {a.length} {b.length} {a.get(7, "-")} {b.get(7, "-")} {a.contains(8)} {b.contains(8)} {a.contains(9)} {b.contains(9)} {a.get(60, "-")} {b.get(60, "-")} {a.get(120, "-")} {b.get(49, "-")}"
     }
+    return Steps{take=take, answer=func() => "{d.get(17, "-")} {d.contains(30)} {c.length} {c.get(120, "-")} {c.get(200, "-")} {c.contains(149)} {a.length} {b.length} {a.get(7, "-")} {b.get(7, "-")} {a.contains(8)} {b.contains(8)} {a.contains(9)} {b.contains(9)} {a.get(60, "-")} {b.get(60, "-")} {a.get(120, "-")} {b.get(49, "-")}"}
 }
 -- main.c --
 #include <stdint.h>
@@ -280,11 +285,12 @@ static test_win *test_win_at(int64_t i) { return &test_wins[i]; }
 
 static void print(sngl_string s) { printf("%.*s\n", (int)s.len, s.ptr); }
 
-static sngl_fn_int__string step;
+static s_Steps steps;
 
 static void take(int n) {
 	sngl_turn_enter();
-	print(step.fn(step.env, n));
+	steps.take.fn(steps.take.env, n);
+	print(steps.answer.fn(steps.answer.env));
 	sngl_turn_leave();
 }
 
@@ -300,8 +306,9 @@ int main(void) {
 	print(s_literal());
 	print(s_snapshot());
 	print(s_fields());
-	step = s_steps();
-	step.env = sngl_env_keep(step.env);
+	steps = s_steps();
+	steps.take.env = sngl_env_keep(steps.take.env);
+	steps.answer.env = sngl_env_keep(steps.answer.env);
 	sngl_turn_leave();
 	take(0);
 	take(1);

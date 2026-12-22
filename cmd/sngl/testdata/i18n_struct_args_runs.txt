@@ -1,6 +1,6 @@
 # i18n.tr and i18n.format take their arguments as a struct and format them on
 # every target as the interpreter does: each runtime is handed the map keyed by
-# field name it always took, and a computed argument is evaluated once
+# field name it always took
 # (testdata/i18n_struct_args.txtar is the code).
 
 sngl test --platform none app.sngl
@@ -35,12 +35,8 @@ struct Who {
 
 component Greeter node {
     var who = Who{name="Ada", count=3}
-    var calls = 0
 
-    func next() Who {
-        calls = calls + 1
-        return who
-    }
+    func next() => who
 
     func literal() => i18n.format(`Hello, {name}!`, {name=who.name})
     func named() => i18n.format(`{name} has {count, plural, one{# item} other{# items}}`, who)
@@ -59,10 +55,9 @@ func testNamedStruct(t Test, c Greeter) {
     t.assert(c.named() == "Ada has 3 items")
 }
 
-func testComputedOnce(t Test, c Greeter) {
+func testComputed(t Test, c Greeter) {
     t.setContext(i18n.locale, "en")
     t.assert(c.computed() == "Ada:3")
-    t.assert(c.calls == 1)
 }
 
 func testTranslated(t Test, c Greeter) {
@@ -90,11 +85,11 @@ c.main #cwin32 {
     }
 }
 -- testrun/bubbletea/go/app.sngl/Greeter/1 --
-sha256:529a274b5c7bc4b9ad7b031b0c773b2e
+sha256:f67a3f4e4c80f2d9882687994df58cd6
 {
   "results": [
     {
-      "Desc": "ComputedOnce",
+      "Desc": "Computed",
       "Passed": true
     },
     {
@@ -112,7 +107,7 @@ sha256:529a274b5c7bc4b9ad7b031b0c773b2e
   ]
 }
 -- testrun/gtk4/c/app.sngl/Greeter/1 --
-sha256:96eb48c8d3ddffc9d2932198251c896a
+sha256:38bf3019c98d2d6c9f7efdda9c2a2a79
 {
   "results": [
     {
@@ -124,7 +119,7 @@ sha256:96eb48c8d3ddffc9d2932198251c896a
       "Passed": true
     },
     {
-      "Desc": "ComputedOnce",
+      "Desc": "Computed",
       "Passed": true
     },
     {
@@ -134,11 +129,11 @@ sha256:96eb48c8d3ddffc9d2932198251c896a
   ]
 }
 -- testrun/html/none/app.sngl/Greeter/1 --
-sha256:c73cf209e52f1910488e29af90694620
+sha256:90b8a2aeb293f699ae9912a6b9ebe2d7
 {
   "results": [
     {
-      "Desc": "ComputedOnce",
+      "Desc": "Computed",
       "Passed": true
     },
     {
@@ -156,7 +151,7 @@ sha256:c73cf209e52f1910488e29af90694620
   ]
 }
 -- testrun/win32/c/app.sngl/Greeter/1 --
-sha256:7c1e2d1455e561d0ca3e31ba5bbea412
+sha256:923d314c0e824472df824ee4f2d5d602
 {
   "results": [
     {
@@ -168,7 +163,7 @@ sha256:7c1e2d1455e561d0ca3e31ba5bbea412
       "Passed": true
     },
     {
-      "Desc": "ComputedOnce",
+      "Desc": "Computed",
       "Passed": true
     },
     {

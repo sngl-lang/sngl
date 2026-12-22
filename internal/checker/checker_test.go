@@ -1266,13 +1266,12 @@ import . "sngl:ui"
 var n = 0
 var flag = false
 
-func bump() int {
+func bump() {
 	n = 5
 	n += 1
 	n++
 	n--
 	flag!!
-	return n
 }
 
 component main node {

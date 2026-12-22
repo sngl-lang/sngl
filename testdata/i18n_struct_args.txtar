@@ -2,15 +2,15 @@ i18n.tr and i18n.format take their arguments as a struct, a field per
 placeholder, and every runtime is handed the map keyed by field name it always
 took: lower.RecordArgs writes a literal's fields as the entries, and reads any
 other operand a field at a time. A computed operand is bound once ahead of the
-statement, as a spread's is, so next() runs once however many placeholders it
+statement, as a spread's is, so next(1) runs once however many placeholders it
 fills.
 
 The record is converted before the shake, so the anonymous struct a literal
 interned is declared by no target.
 
-deny out/go/bubbletea/model.go `next\(\)\.` -- the operand is bound once, not read per field
-deny out/none/html/index.html `next\(\)\.` -- the same on JavaScript
-deny out/kotlin/android/MainScreen.kt `next\(\)\.` -- the same on Kotlin
+deny out/go/bubbletea/model.go `next\w*\(\d*\)\.` -- the operand is bound once, not read per field
+deny out/none/html/index.html `next\w*\(\d*\)\.` -- the same on JavaScript
+deny out/kotlin/android/MainScreen.kt `next\w*\(\d*\)\.` -- the same on Kotlin
 deny * `__anon` -- the record's struct is converted away before anything declares it
 
 targets bubbletea html android
@@ -26,16 +26,12 @@ struct Who {
 
 component main node {
     var who = Who{name="Ada", count=3}
-    var calls = 0
 
-    func next() Who {
-        calls = calls + 1
-        return who
-    }
+    func next(by int) => Who{name=who.name, count=who.count + by}
 
     func literal() => i18n.format(`Hello, {name}!`, {name=who.name})
     func named() => i18n.format(`{name}:{count}`, who)
-    func computed() => i18n.format(`{name}:{count}`, next())
+    func computed() => i18n.format(`{name}:{count}`, next(1))
     func translated() => i18n.tr(`Hi {name}`, {name="Bo"})
     var inline = $"Hello, {who.name}"
 
@@ -146,7 +142,6 @@ type Model struct {
 type modelState struct {
 	__ctx_locale__inst0 string
 	who__inst0          Who
-	calls__inst0        int
 	inline__inst0       string
 	visible__inst0      bool
 
@@ -158,7 +153,6 @@ func New() Model {
 	m := Model{&modelState{}}
 	m.__ctx_locale__inst0 = i18n.DefaultLocale()
 	m.who__inst0 = Who{Name: "Ada", Count: 3}
-	m.calls__inst0 = 0
 	m.inline__inst0 = i18n.Translate(m.__ctx_locale__inst0, "Hello, {arg0}", "Hello, {arg0}", map[string]any{"arg0": m.who__inst0.Name})
 	m.visible__inst0 = true
 	return m
@@ -170,9 +164,8 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) next__inst0() Who {
-	m.calls__inst0 = (m.calls__inst0 + 1)
-	return m.who__inst0
+func (m *Model) next__inst0(by int) Who {
+	return Who{Name: m.who__inst0.Name, Count: (m.who__inst0.Count + by)}
 }
 
 func (m *Model) literal__inst0(__ctx_locale string) string {
@@ -184,7 +177,7 @@ func (m *Model) named__inst0(__ctx_locale string) string {
 }
 
 func (m *Model) computed__inst0(__ctx_locale string) string {
-	__spread0 := m.next__inst0()
+	__spread0 := m.next__inst0(1)
 	return i18n.Format(__ctx_locale, "{name}:{count}", map[string]any{"name": __spread0.Name, "count": __spread0.Count})
 }
 
@@ -455,21 +448,6 @@ func SetWho__inst0Cmd(v Who) tea.Cmd {
 	return func() tea.Msg { return setWho__inst0Msg{value: v} }
 }
 
-func (m Model) Calls__inst0() int {
-	return m.calls__inst0
-}
-
-func (m Model) SetCalls__inst0(v int) Model {
-	m.calls__inst0 = v
-	return m
-}
-
-type setCalls__inst0Msg struct{ value int }
-
-func SetCalls__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCalls__inst0Msg{value: v} }
-}
-
 func (m Model) Inline__inst0() string {
 	return m.inline__inst0
 }
@@ -511,8 +489,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case setWho__inst0Msg:
 		m = m.SetWho__inst0(msg.value)
-	case setCalls__inst0Msg:
-		m = m.SetCalls__inst0(msg.value)
 	case setInline__inst0Msg:
 		m = m.SetInline__inst0(msg.value)
 	case setVisible__inst0Msg:
@@ -1102,19 +1078,15 @@ fun _snglSplit(s: String, sep: String): List<String> =
 class MainScreenState {
     var __ctx_locale__inst0 by mutableStateOf(I18n.defaultLocale())
     var who__inst0 by mutableStateOf(Who(name = "Ada", count = 3))
-    var calls__inst0 by mutableStateOf(0)
     var inline__inst0 by mutableStateOf(I18n.translate(__ctx_locale__inst0, "Hello, {arg0}", "Hello, {arg0}", mapOf("arg0" to who__inst0.name)))
     var visible__inst0 by mutableStateOf(true)
     var __live_self__inst1: ComponentActivity? = null
     val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun next__inst0(): Who {
-        calls__inst0 = (calls__inst0 + 1)
-        return who__inst0
-    }
+    fun next__inst0(by: Int): Who = Who(name = who__inst0.name, count = (who__inst0.count + by))
     fun literal__inst0(__ctx_locale: String): String = I18n.format(__ctx_locale, "Hello, {name}!", mapOf("name" to who__inst0.name))
     fun named__inst0(__ctx_locale: String): String = I18n.format(__ctx_locale, "{name}:{count}", mapOf("name" to who__inst0.name, "count" to who__inst0.count))
     fun computed__inst0(__ctx_locale: String): String {
-        var __spread0 = next__inst0()
+        var __spread0 = next__inst0(1)
         return I18n.format(__ctx_locale, "{name}:{count}", mapOf("name" to __spread0.name, "count" to __spread0.count))
     }
     fun created__inst0(saved: android.os.Bundle?) {
@@ -1749,13 +1721,11 @@ body { font-family: system-ui, sans-serif; }
     }
     return __toCommonJS(i18n_entry_exports);
   })();
-  var state = { who__inst0: null, calls__inst0: 0, inline__inst0: null, visible__inst0: true };
+  var state = { who__inst0: null, inline__inst0: null, visible__inst0: true };
   state.who__inst0 = { name: "Ada", count: 3 };
   state.inline__inst0 = i18n.translate(__ctx_locale__inst0, "Hello, {arg0}", "Hello, {arg0}", /* @__PURE__ */ new Map([["arg0", state.who__inst0.name]]));
-  function next__inst0() {
-    state.calls__inst0 = state.calls__inst0 + 1;
-    __n3.textContent = computed__inst0(__ctx_locale__inst0);
-    return state.who__inst0;
+  function next__inst0(by) {
+    return { name: state.who__inst0.name, count: state.who__inst0.count + by };
   }
   function literal__inst0(__ctx_locale) {
     return i18n.format(__ctx_locale, "Hello, {name}!", /* @__PURE__ */ new Map([["name", state.who__inst0.name]]));
@@ -1764,7 +1734,7 @@ body { font-family: system-ui, sans-serif; }
     return i18n.format(__ctx_locale, "{name}:{count}", /* @__PURE__ */ new Map([["name", state.who__inst0.name], ["count", state.who__inst0.count]]));
   }
   function computed__inst0(__ctx_locale) {
-    let __spread0 = next__inst0();
+    let __spread0 = next__inst0(1);
     return i18n.format(__ctx_locale, "{name}:{count}", /* @__PURE__ */ new Map([["name", __spread0.name], ["count", __spread0.count]]));
   }
   var __ctx_locale__inst0 = i18n.defaultLocale();
@@ -1785,8 +1755,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:91989cf8af03c10755630bfba166a6fd
+pass sha256:1adda9d76dcb0c6c833c091bfd21ef1e
 -- run/kotlin/android --
-pass sha256:9cae0eeb8868e5c9405783e167f4d532
+pass sha256:cd7f5f36f2adfdcec178cefa1074c1f3
 -- run/none/html --
-pass sha256:44b5c773501ee79cc37b753ad0bc6178
+pass sha256:c8f2794fac97fb6ec1a8cd150323fa74

@@ -587,7 +587,23 @@ func increment(n int) {
 
 Declare an action where its state lives: inside the component or window whose vars it writes, or at the top level when it writes package state.
 
-Keep the two kinds apart. A function you read from a view -- a zero-arg derived value, a formatter -- should only read; a function that writes should be called from a handler. The compiler infers which is which from the body, and a read-only function is what it can re-evaluate freely.
+The two kinds are kept apart: a function that returns a value may not write state, directly or through an action it calls. Where you want both, write an action and read the state after it:
+
+<!-- SNGL-component -->
+
+```sngl
+var last = 0
+var ids list[int] = []
+func issue() {
+    last += 1
+}
+func add() {
+    issue()
+    ids.push(last)
+}
+```
+
+What a function builds is its own to write, so a function may fill a local list and return it.
 
 ### Type methods
 

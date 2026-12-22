@@ -16,17 +16,13 @@ struct file {
     fd int
 }
 
-var opened list[int] = []
 var closed list[int] = []
 
 func close(f file) {
     closed.push(f.fd)
 }
 
-func open(fd int) file {
-    opened.push(fd)
-    return file{fd=fd}
-}
+func open(fd int) => file{fd=fd}
 
 #[c.native("view_show")]
 func show(#[macro.retains] f file)
@@ -42,10 +38,8 @@ component clicks ui.node {
 
 func testHandlerReplacesTheLastValue(t test.Test, c clicks) {
     c.next.click()
-    t.assert(opened == [1])
     t.assert(closed.length == 0)
     c.next.click()
-    t.assert(opened == [1, 2])
     t.assert(closed == [1])
 }
 
@@ -69,7 +63,6 @@ component toggles ui.node {
 func testTickReplacesTheLastValue(t test.Test, c toggles) {
     t.tick()
     t.tick()
-    t.assert(opened == [1, 2])
     t.assert(closed == [1])
 }
 
@@ -95,7 +88,6 @@ component calls ui.node {
 func testFunctionReplacesTheLastValue(t test.Test, c calls) {
     c.run.click()
     c.refresh()
-    t.assert(opened == [1, 2])
     t.assert(closed == [1])
 }
 

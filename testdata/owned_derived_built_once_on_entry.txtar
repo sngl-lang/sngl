@@ -19,14 +19,10 @@ struct file {
     fd int
 }
 
-var opened = 0
 var closed = 0
 var updates = 0
 
-func open(fd int) file {
-    opened += 1
-    return file{fd=fd}
-}
+func open(fd int) => file{fd=fd}
 
 func close(f file) {
     closed += 1
@@ -65,14 +61,12 @@ component screen ui.node {
 func testBuiltOnceOnReentry(t test.Test, c screen) {
     c.hide.click()
     c.show.click()
-    t.assert(opened == 2)
     t.assert(closed == 1)
     t.assert(updates == 0)
 }
 
 func testRebuiltOnAWriteWhileShown(t test.Test, c screen) {
     c.bump.click()
-    t.assert(opened == 2)
     t.assert(closed == 1)
     t.assert(updates == 1)
 }
@@ -189,7 +183,6 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	opened              int
 	closed              int
 	updates             int
 	shown               bool
@@ -221,9 +214,6 @@ func New() Model {
 }
 
 func (m Model) __mount(preset map[string]bool) Model {
-	if !preset["opened"] {
-		m.opened = 0
-	}
 	if !preset["closed"] {
 		m.closed = 0
 	}
@@ -292,11 +282,6 @@ func (m Model) __mount(preset map[string]bool) Model {
 func (m *Model) SetTerminalSize(w, h int) {
 	m.width = w
 	m.height = h
-}
-
-func (m *Model) open(fd int) File {
-	m.opened += 1
-	return File{Fd: fd}
 }
 
 func (m *Model) close__r0(f File) {
@@ -563,7 +548,7 @@ func (m *Model) __effect0_enter() {
 			__effect0_fresh = (m.__effect0_live[len(m.__effect0_desired)] != true)
 		}
 		if __effect0_fresh {
-			m.label__inst0 = m.open(m.n)
+			m.label__inst0 = File{Fd: m.n}
 		}
 		m.__effect0_desired = append(m.__effect0_desired, true)
 	}
@@ -603,7 +588,7 @@ func (m *Model) __effect1_teardown() {
 }
 
 func (m *Model) __effect2_update() {
-	__new0 := m.open(m.n)
+	__new0 := File{Fd: m.n}
 	__old1 := m.label__inst0
 	m.label__inst0 = __new0
 	m.close__r0(__old1)
@@ -699,21 +684,6 @@ func (m *Model) __focusPrev() {
 	}
 }
 
-func (m Model) Opened() int {
-	return m.opened
-}
-
-func (m Model) SetOpened(v int) Model {
-	m.opened = v
-	return m
-}
-
-type setOpenedMsg struct{ value int }
-
-func SetOpenedCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setOpenedMsg{value: v} }
-}
-
 func (m Model) Closed() int {
 	return m.closed
 }
@@ -783,8 +753,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setOpenedMsg:
-		m = m.SetOpened(msg.value)
 	case setClosedMsg:
 		m = m.SetClosed(msg.value)
 	case setUpdatesMsg:
@@ -949,7 +917,6 @@ func TestBuiltOnceOnReentry(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.hideClick()
 	c.showClick()
-	if !((c.opened == 2)) { t.Errorf("assert failed: %s", "(c.opened == 2)") }
 	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
 	if !((c.updates == 0)) { t.Errorf("assert failed: %s", "(c.updates == 0)") }
 }
@@ -959,7 +926,6 @@ func TestRebuiltOnAWriteWhileShown(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.bumpClick()
-	if !((c.opened == 2)) { t.Errorf("assert failed: %s", "(c.opened == 2)") }
 	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
 	if !((c.updates == 1)) { t.Errorf("assert failed: %s", "(c.updates == 1)") }
 }
@@ -1001,7 +967,6 @@ type Test struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	opened              int
 	closed              int
 	updates             int
 	shown               bool
@@ -1034,9 +999,6 @@ func New() *Model {
 }
 
 func (m *Model) __init(preset map[string]bool) {
-	if !preset["opened"] {
-		m.opened = 0
-	}
 	if !preset["closed"] {
 		m.closed = 0
 	}
@@ -1088,11 +1050,6 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["__renderAgain0"] {
 		m.__renderAgain0 = false
 	}
-}
-
-func (m *Model) open(fd int) File {
-	m.opened += 1
-	return File{Fd: fd}
 }
 
 func (m *Model) close__r0(f File) {
@@ -1242,14 +1199,6 @@ func (m *Model) showClick() {
 	}
 }
 
-func (m *Model) Opened() int {
-	return m.opened
-}
-
-func (m *Model) SetOpened(v int) {
-	m.opened = v
-}
-
 func (m *Model) Closed() int {
 	return m.closed
 }
@@ -1354,7 +1303,7 @@ func newHolderInstance(__model *Model, __a_n int) *HolderInstance {
 	c := &HolderInstance{}
 	c.__model = __model
 	c.__prop_n = __a_n
-	c.label = c.__model.open(c.__prop_n)
+	c.label = File{Fd: c.__prop_n}
 	c.__effect0_live = []bool{}
 	c.__effect0_desired = []bool{}
 	c.__effect1_key = 0
@@ -1402,7 +1351,7 @@ func (c *HolderInstance) __effect0_teardown() {
 }
 
 func (c *HolderInstance) __effect1_update() {
-	__new0 := c.__model.open(c.__prop_n)
+	__new0 := File{Fd: c.__prop_n}
 	__old1 := c.label
 	c.label = __new0
 	c.__n0.SetText(fmt.Sprint(c.label.Fd))
@@ -1471,7 +1420,6 @@ func TestBuiltOnceOnReentry(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.hideClick()
 	c.showClick()
-	if !((c.opened == 2)) { t.Errorf("assert failed: %s", "(c.opened == 2)") }
 	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
 	if !((c.updates == 0)) { t.Errorf("assert failed: %s", "(c.updates == 0)") }
 }
@@ -1481,7 +1429,6 @@ func TestRebuiltOnAWriteWhileShown(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.bumpClick()
-	if !((c.opened == 2)) { t.Errorf("assert failed: %s", "(c.opened == 2)") }
 	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
 	if !((c.updates == 1)) { t.Errorf("assert failed: %s", "(c.updates == 1)") }
 }
@@ -1729,7 +1676,6 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	opened              int
 	closed              int
 	updates             int
 	_attached           []cgo.Widget
@@ -1757,11 +1703,6 @@ type snglState struct {
 }
 
 var m = &snglState{}
-
-func Open(fd int) File {
-	m.opened += 1
-	return File{Fd: fd}
-}
 
 func Close__r0(f File) {
 	m.closed += 1
@@ -4487,7 +4428,7 @@ func __after_sngl_platform_gtk4__hear() {
 
 func Holder__new(n int) *Holder__inst {
 	__self := &Holder__inst{__prop_n: n, __effect0_live: []bool{}, __effect0_desired: []bool{}}
-	__self.Label = Open(__self.__prop_n)
+	__self.Label = File{Fd: __self.__prop_n}
 	__self.__n0 = _rtTextNew()
 	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__self.__n0)), fmt.Sprint(__self.Label.Fd))
 	_applyLook(__self.__n0, Look{})
@@ -4529,7 +4470,7 @@ func Holder__effect0_teardown(__self *Holder__inst) {
 }
 
 func Holder__effect1_update(__self *Holder__inst) {
-	__new0 := Open(__self.__prop_n)
+	__new0 := File{Fd: __self.__prop_n}
 	__old1 := __self.Label
 	__self.Label = __new0
 	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__self.__n0)), fmt.Sprint(__self.Label.Fd))
@@ -4722,7 +4663,6 @@ func Show_clicked_handler() {
 
 func snglInit() {
 	m = &snglState{}
-	m.opened = 0
 	m.closed = 0
 	m.updates = 0
 	m._attached = []cgo.Widget{}
@@ -4886,7 +4826,6 @@ private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T
 
 class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     init { state = this }
-    var opened by mutableStateOf(__snglPre(__pre, "opened") { 0 })
     var closed by mutableStateOf(__snglPre(__pre, "closed") { 0 })
     var updates by mutableStateOf(__snglPre(__pre, "updates") { 0 })
     var __ctx_flexShare by mutableStateOf<(Float) -> androidx.compose.ui.Modifier>(__snglPre(__pre, "__ctx_flexShare") { snglFlexShare })
@@ -4899,10 +4838,6 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     var __effects0_pending by mutableStateOf(__snglPre(__pre, "__effects0_pending") { false })
     var __effects0_torn by mutableStateOf(__snglPre(__pre, "__effects0_torn") { false })
     var __effects0_steps by mutableStateOf(__snglPre(__pre, "__effects0_steps") { 0 })
-    fun open(fd: Int): File {
-        opened += 1
-        return File(fd = fd)
-    }
     fun close(f: File) {
         closed += 1
     }
@@ -4994,7 +4929,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
 
 @Composable
 fun __holder_state0(n: Int, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare) {
-    var label__inst0 by remember { mutableStateOf(state.open(n)) }
+    var label__inst0 by remember { mutableStateOf(File(fd = n)) }
     var __effect2_key by remember { mutableStateOf(0) }
     var __effect2_dirty by remember { mutableStateOf(false) }
     var __effects1_settling by remember { mutableStateOf(false) }
@@ -5003,7 +4938,7 @@ fun __holder_state0(n: Int, __ctx_flexShare: (Float) -> androidx.compose.ui.Modi
     var __effects1_steps by remember { mutableStateOf(0) }
 
     fun __effect2_update() {
-        var __new0 = state.open(n)
+        var __new0 = File(fd = n)
         var __old1 = label__inst0
         label__inst0 = __new0
         state.close(__old1)
@@ -5229,7 +5164,6 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hide")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("show")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.opened == 2)", (c.opened == 2))
         org.junit.Assert.assertTrue("(c.closed == 1)", (c.closed == 1))
         org.junit.Assert.assertTrue("(c.updates == 0)", (c.updates == 0))
     }
@@ -5240,7 +5174,6 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("bump")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.opened == 2)", (c.opened == 2))
         org.junit.Assert.assertTrue("(c.closed == 1)", (c.closed == 1))
         org.junit.Assert.assertTrue("(c.updates == 1)", (c.updates == 1))
     }
@@ -5290,7 +5223,7 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { opened: 0, closed: 0, updates: 0, shown: true, n: 1 };
+  var state = { closed: 0, updates: 0, shown: true, n: 1 };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   state.hideClick = () => $0.click();
@@ -5298,10 +5231,6 @@ window.__sngl_boot = () => {
   state.showClick = () => $2.click();
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
-  }
-  function open(fd) {
-    state.opened += 1;
-    return { fd };
   }
   function close(f) {
     state.closed += 1;
@@ -5319,14 +5248,14 @@ window.__sngl_boot = () => {
     __inst1_live = [];
   }
   if (typeof window !== "undefined") {
-    Object.assign(window, { open, close, __effect2_update, __snglTeardown });
+    Object.assign(window, { close, __effect2_update, __snglTeardown });
   }
   function __cf_holder(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
     let n = props.n ?? 0;
     let __prop_n = n;
-    let label = open(__prop_n);
+    let label = { fd: __prop_n };
     let __effect0_live = [];
     let __effect0_desired = [];
     let __effect1_key = 0;
@@ -5362,7 +5291,7 @@ window.__sngl_boot = () => {
       __effect0_live = [];
     }
     function __effect1_update() {
-      let __new0 = open(__prop_n);
+      let __new0 = { fd: __prop_n };
       let __old1 = label;
       label = __new0;
       __n0.textContent = String(label.fd);
@@ -5562,12 +5491,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:88fcfd9a882f86e6bc415a96fdbd8ae6
+pass sha256:066da9bae08659ab531d7e248cbd33e6
 -- run/go/fyne --
-pass sha256:63082f74fa534f1dcaef82df75722e15
+pass sha256:fba70d7a93aab391ad71386fc30e4013
 -- run/go/gtk4 --
-pass sha256:69552e1e6328d63fa93e0431a90c3858
+pass sha256:1ebb744da307f554513ec8c1a2e43754
 -- run/kotlin/android --
-pass sha256:7109252c7270558b1ef2a9a1ce19d9c5
+pass sha256:87029f2862696f95ba7f11abd1d75a4a
 -- run/none/html --
-pass sha256:3daf54719706951231e0de0c836f2f49
+pass sha256:529a5efee3017e06880c58387703e86b

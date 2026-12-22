@@ -66,35 +66,6 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html alias.sngl
 stdout 'ok   2 tests, 0 failures'
 
-# twice.sngl: an argument that does something is evaluated once, where the
-# event is raised, whether its handler reads it twice or not at all.
-
-sngl test --platform=none twice.sngl
-stdout 'ok   1 tests, 0 failures'
-
-sngl test --platform=html twice.sngl
-stdout 'ok   1 tests, 0 failures'
-
-sngl test --platform=bubbletea --language=go twice.sngl
-stdout 'ok   1 tests, 0 failures'
-
-sngl test --platform=fyne --language=go twice.sngl
-stdout 'ok   1 tests, 0 failures'
-
-# order.sngl: a handler reading its parameter beside a call that moves the
-# argument's state, `record(bump(), at)` and `slots[at] = bump()`. Go
-# evaluates the call before the index, JavaScript after, so the parameter is
-# a temp declared where the event is raised, never the argument again.
-
-sngl test --platform=none order.sngl
-stdout 'ok   2 tests, 0 failures'
-
-sngl test --platform=html order.sngl
-stdout 'ok   2 tests, 0 failures'
-
-sngl test --platform=bubbletea --language=go order.sngl
-stdout 'ok   2 tests, 0 failures'
-
 # closure.sngl: a local of the raising function is no value when a closure
 # can store to it -- one the raising function made, which the handler calls,
 # or the raising function itself after the raise, read by a closure the
@@ -384,85 +355,6 @@ func testRefLoopVar(t test.Test, c main) {
 ui.app {
     main
 }
--- twice.sngl --
-import test "sngl:test"
-import ui "sngl:ui"
-
-var counter = 0
-
-func bump() int {
-    counter = counter + 1
-    return counter
-}
-
-component row(@pick(at int)) ui.node {
-    ui.button #hit(text="x", @click { pick(bump()) })
-}
-
-component main ui.node {
-    var got = 0
-    var other = 0
-    ui.vbox {
-        row #r(@pick(at) { got = at + at })
-        row #s(@pick(at) { other = 1 })
-    }
-}
-
-func testTwice(t test.Test, c main) {
-    c.r.hit.click()
-    t.assert(c.got == 2)
-    c.s.hit.click()
-    t.assert(counter == 2)
-}
-
-ui.app {
-    main
-}
--- order.sngl --
-import test "sngl:test"
-import ui "sngl:ui"
-
-struct entry {
-    n int
-}
-
-var items = [entry{n=0}]
-var slots = [0, 0, 0]
-var got = 0
-
-func bump() int {
-    items[0] = entry{n=items[0].n + 1}
-    return 5
-}
-
-func record(a int, b int) {
-    got = b
-}
-
-component row(@pick(at int)) ui.node {
-    ui.button #hit(text="x", @click { pick(items[0].n) })
-}
-
-component main ui.node {
-    ui.vbox {
-        row #a(@pick(at) { record(bump(), at) })
-        row #b(@pick(at) { slots[at] = bump() })
-    }
-}
-
-func testSiblingCall(t test.Test, c main) {
-    c.a.hit.click()
-    t.assert(got == 0)
-}
-
-func testIndexBeforeCall(t test.Test, c main) {
-    c.b.hit.click()
-    t.assert(slots[0] == 5)
-}
-
-ui.app {
-    main
-}
 -- assign.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
@@ -698,20 +590,6 @@ sha256:bbccfd4356dc641c4a3d9ee3b0b0245e
     }
   ]
 }
--- testrun/bubbletea/go/order.sngl/main/1 --
-sha256:c886e0d55dc9229473d08b09cf4987cb
-{
-  "results": [
-    {
-      "Desc": "IndexBeforeCall",
-      "Passed": true
-    },
-    {
-      "Desc": "SiblingCall",
-      "Passed": true
-    }
-  ]
-}
 -- testrun/bubbletea/go/rows.sngl/page/1 --
 sha256:11cbfd24c52ecbf67790d71770abf4b2
 {
@@ -722,16 +600,6 @@ sha256:11cbfd24c52ecbf67790d71770abf4b2
     },
     {
       "Desc": "ARowRaisesTheItemItWasDrawnWith",
-      "Passed": true
-    }
-  ]
-}
--- testrun/bubbletea/go/twice.sngl/main/1 --
-sha256:df2e4f6419546eb8842f83bd6e468e68
-{
-  "results": [
-    {
-      "Desc": "Twice",
       "Passed": true
     }
   ]
@@ -756,16 +624,6 @@ sha256:dd2db3017d8b5a30b6206a9f840f53d3
     },
     {
       "Desc": "ARowRaisesTheItemItWasDrawnWith",
-      "Passed": true
-    }
-  ]
-}
--- testrun/fyne/go/twice.sngl/main/1 --
-sha256:5d94559582ec95a3abcefcb4cea854a3
-{
-  "results": [
-    {
-      "Desc": "Twice",
       "Passed": true
     }
   ]
@@ -852,20 +710,6 @@ sha256:0799ee8bbdfea7a89ca839eec06e9fe1
     }
   ]
 }
--- testrun/html/none/order.sngl/main/1 --
-sha256:60840d4838ad341bd499c7a4cec637ec
-{
-  "results": [
-    {
-      "Desc": "IndexBeforeCall",
-      "Passed": true
-    },
-    {
-      "Desc": "SiblingCall",
-      "Passed": true
-    }
-  ]
-}
 -- testrun/html/none/rows.sngl/page/1 --
 sha256:184847ba8dd4bf40bb44207932c23917
 {
@@ -876,16 +720,6 @@ sha256:184847ba8dd4bf40bb44207932c23917
     },
     {
       "Desc": "ARowRaisesTheItemItWasDrawnWith",
-      "Passed": true
-    }
-  ]
-}
--- testrun/html/none/twice.sngl/main/1 --
-sha256:a282ed5e9d3c60c9981c39d01ba36daf
-{
-  "results": [
-    {
-      "Desc": "Twice",
       "Passed": true
     }
   ]

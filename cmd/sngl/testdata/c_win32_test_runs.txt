@@ -88,12 +88,6 @@ stdout 'ok +4 tests, 0 failures'
 ! sngl generate --platform=win32 --language=go --opt cgo=cgo -o out app.sngl
 stderr '--opt cgo="cgo": cgo is no member of Cgo: wrapper, direct or purego'
 
-# A write to an element of a list C holds keeps the value before it takes
-# the element's address: working the value out grows the list, which moves
-# its elements, and the write lands in the list as it is after.
-
-sngl test --target cwin32 store.sngl
-stdout 'ok +1 tests, 0 failures'
 
 # A closure C calls back writes a local through its address, and what it
 # writes is a copy that lasts the turn: the callback's call gives back the
@@ -320,38 +314,6 @@ func testARefCallFillsItsStruct(t test.Test, c shown) {
 ui.app(title="x") {
     shown()
 }
--- store.sngl --
-import c "sngl:language/c"
-import win32 "sngl:platform/win32"
-import test "sngl:test"
-import ui "sngl:ui"
-
-var held list[string] = ["a"]
-
-func grow() string {
-    held.push("b")
-    held.push("c")
-    held.push("d")
-    held.push("e")
-    return "z"
-}
-
-ui.app {
-    ui.text("{held.length()}")
-}
-
-func testAWriteLandsAfterTheGrowth(t test.Test) {
-    held[0] = grow()
-    t.assert(held[0] == "z")
-}
-
-c.main #cwin32 {
-    win32.app {
-        ui.window {
-            ui.text("{held.length()}")
-        }
-    }
-}
 -- callback.sngl --
 import win32 "sngl:platform/win32"
 import c "sngl:language/c"
@@ -545,16 +507,6 @@ sha256:0910c4f24844d996489ff23e25a04693
   "results": [
     {
       "Desc": "AKeptClosureWritesTheLocalItOutlived",
-      "Passed": true
-    }
-  ]
-}
--- testrun/win32/c/store.sngl/_/1 --
-sha256:995d8a4bb3c356755047bda717820275
-{
-  "results": [
-    {
-      "Desc": "AWriteLandsAfterTheGrowth",
       "Passed": true
     }
   ]

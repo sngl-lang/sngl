@@ -333,7 +333,7 @@ func (c *checker) reportImpureMatchSubjects() {
 			return nil
 		})
 		if culprit != nil {
-			c.error(ms.pos, "a match here reads its subject once for each arm it tests, and %s writes state, so the subject must be free of side effects: bind it to a var and match that", culprit.Name)
+			c.error(ms.pos, "a match here reads its subject once for each arm it tests, and %s has an effect, so the subject must be free of side effects: bind it to a var and match that", culprit.Name)
 		}
 	}
 }

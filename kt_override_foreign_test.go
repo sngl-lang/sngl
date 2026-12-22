@@ -41,8 +41,7 @@ component keys ui.node {
 
     #[kt.override("onKeyUp", super=never)]
     func keyUp(code int) bool {
-        down = false
-        return code == 4
+        return !down && code == 4
     }
 `
 	cases := []struct {

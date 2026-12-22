@@ -24,15 +24,20 @@ func keyed(m map[string, list[string]]) string {
     return out
 }
 
+struct Steps {
+    take   func(int)
+    answer func() string
+}
+
 // The steps main takes, a turn each, over vars the closure holds.
-func steps() func(int) string {
+func steps() Steps {
     var a list[string] = []
     var b list[string] = []
     var grid list[list[string]] = []
     var other list[list[string]] = []
     var names map[string, list[string]] = {}
     var seen map[string, list[string]] = {}
-    return func(step int) string {
+    var take = func(step int) {
         if step == 0 {
             a = ["x", "y"]
             b = ["q"]
@@ -55,18 +60,19 @@ func steps() func(int) string {
             a.clear()
             b = view
         }
-        return "{a._join(",")} / {b._join(",")} / {rows(grid)} {rows(other)} / {keyed(names)}/ {keyed(seen)}"
     }
+    return Steps{take=take, answer=func() => "{a._join(",")} / {b._join(",")} / {rows(grid)} {rows(other)} / {keyed(names)}/ {keyed(seen)}"}
 }
 -- main.c --
 #include "program.c"
 #include <stdio.h>
 
-static sngl_fn_int__string step;
+static s_Steps steps;
 
 static void take(int n, int show) {
 	sngl_turn_enter();
-	sngl_string s = step.fn(step.env, n);
+	steps.take.fn(steps.take.env, n);
+	sngl_string s = steps.answer.fn(steps.answer.env);
 	if (show) {
 		printf("%.*s\n", (int)s.len, s.ptr);
 	}
@@ -75,8 +81,9 @@ static void take(int n, int show) {
 
 int main(void) {
 	sngl_turn_enter();
-	step = s_steps();
-	step.env = sngl_env_keep(step.env);
+	steps = s_steps();
+	steps.take.env = sngl_env_keep(steps.take.env);
+	steps.answer.env = sngl_env_keep(steps.answer.env);
 	sngl_turn_leave();
 	take(0, 0);
 	int64_t before = sngl_kept_blocks();

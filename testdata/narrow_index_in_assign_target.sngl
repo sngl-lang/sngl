@@ -27,15 +27,12 @@ func flip(i option[int]) {
     }
 }
 
-func climb(start option[int]) int {
+func climb(start option[int]) {
     var at = start
-    var steps = 0
     for at != null {
         nodes[at].hits += 10
-        steps += 1
         at = nodes[at].parent
     }
-    return steps
 }
 
 func testANarrowedKeyIndexesATarget(t test.Test) {
@@ -53,7 +50,8 @@ func testANarrowedIndexIndexesAToggle(t test.Test) {
 }
 
 func testALoopHeadNarrowsATarget(t test.Test) {
-    t.assert(climb(3) == 3)
+    climb(3)
+    t.assert(nodes[2].hits == 10)
     t.assert(nodes[1].hits == 10)
     t.assert(nodes[3].hits == 10)
 }

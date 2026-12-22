@@ -4189,6 +4189,7 @@ func (c *checker) finishDeclarations(pkg *ir.Package) {
 	}
 
 	c.checkConstFuncs(allFuncs)
+	c.checkValueFuncWrites(pkg, c.declaredFuncs(pkg))
 	c.checkApplicationFuncs(pkg)
 	c.reportImpureViewSpreads()
 	c.reportImpureMatchSubjects()

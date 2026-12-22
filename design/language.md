@@ -58,6 +58,31 @@ bodyless one is pure only when it is `const func`. So the builtin methods,
 value are marked, and a side-effecting native (a draw call, a timer,
 `error.raise`, `async.start`) is not — it used to be pure by default.
 
+**A function that returns a value may not mutate** (`checkValueFuncWrites`,
+`internal/checker/value_writes.go`), so no target's evaluation order shows in
+the program's state (#328: `slots[at] = bump()` wrote one slot on html and
+another on the interpreter). It was the rule of the first design and was
+documented as a compile error, but nothing checked it, and the documents that
+said so were dropped while `Purity` went on describing three kinds.
+
+`Purity` cannot answer it: `PurityMutates` is also a host's effect, which a
+value function may have. The check asks for the *writes* a body makes outside
+itself, each with the symbol it is reached through, so a caller can answer
+what a callee cannot: a `ref` parameter is judged by what the call hands it,
+and an action parameter by the action. A function kept to its own locals
+through `set(&x, 4)` or `s.add(1)` is therefore no writer. A value function is
+taken at its word where it is called, so a write is reported once, at the
+function nearest to it. A native writes the `ref`s it is handed and runs the
+functions, unless it is const or `readonly`.
+
+**A target's package is the host**, so its functions are natives to the rule
+and exempt from it: win32's constructors answer the window they record in
+`_ctls`, and a window procedure answers C. A program has no such exemption,
+so a callback a host wants an answer from -- a `GSourceFunc`, a
+`#[kt.override]` func answering a bool -- may not write state either
+(`testdata/error_value_func_writes.sngl`, `error_value_method_writes.sngl`,
+`value_func_effects.sngl`).
+
 **Inferred purity counts a call it knows nothing about.** An undeclared
 native's `Purity` is `PurityUnknown`, which ranks *below* pure, so
 `highestCalledPurity` used to let it through: a function whose body only calls
@@ -282,7 +307,8 @@ itself, since Go refuses a local nothing reads. An earlier version substituted
 where the handler read the parameter "before it writes anything", and each
 refinement of that was a hole, since the targets order a statement's operands
 differently (Go evaluates `bump()` before the index in `slots[at] = bump()`,
-JavaScript after). A payload built in place is held field by field, or whole
+JavaScript after). A value function writes no state since #328, so what is left
+of that is a host's effect and an action the handler runs first. A payload built in place is held field by field, or whole
 where it spreads or the handler writes it. A library wrapper is still spliced
 in strict mode whatever it reads, and passNoInlineComponents still splices a
 program's component outside a reactive position; on the Go targets and html a
@@ -716,7 +742,7 @@ first, and a count kept for the whole check gave `settings.load` one name in
 position evaluated only some of the time -- the right of `&&`/`||`, a ternary's
 branch, a match's own arms, a condition loop's head -- has no such place
 (`noPrelude`), and neither has a view body: there the subject is read again per
-arm tested, and `reportImpureMatchSubjects` refuses one that writes state,
+arm tested, and `reportImpureMatchSubjects` refuses one with a host effect,
 after the purity fixed point. Binding ahead of the statement evaluates the
 subject before the rest of the statement, as a spread's operand is.
 `testdata/match.sngl`, `match_fold.sngl`, `error_match.sngl`,

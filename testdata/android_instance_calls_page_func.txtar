@@ -23,15 +23,18 @@ func note(s string) {
     log += s
 }
 
-func open() int {
+func open() {
     opened += 1
     note("o")
-    return opened
 }
 
 component holder ui.node {
-    var fd = open()
+    var fd = 0
 
+    effect(@mount {
+        open()
+        fd = opened
+    })
     ui.text #shows(value="{fd}")
 }
 
@@ -170,6 +173,8 @@ type modelState struct {
 	fd__inst0           int
 	__effect0_live      []bool
 	__effect0_desired   []bool
+	__effect1_live      []bool
+	__effect1_desired   []bool
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
@@ -204,6 +209,12 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["__effect0_desired"] {
 		m.__effect0_desired = []bool{}
 	}
+	if !preset["__effect1_live"] {
+		m.__effect1_live = []bool{}
+	}
+	if !preset["__effect1_desired"] {
+		m.__effect1_desired = []bool{}
+	}
 	if !preset["__effects0_settling"] {
 		m.__effects0_settling = false
 	}
@@ -233,10 +244,9 @@ func (m *Model) note(s string) {
 	m.log += s
 }
 
-func (m *Model) open() int {
+func (m *Model) open() {
 	m.opened += 1
 	m.note("o")
-	return m.opened
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -499,11 +509,36 @@ func (m *Model) __effect0_enter() {
 			__effect0_fresh = (m.__effect0_live[len(m.__effect0_desired)] != true)
 		}
 		if __effect0_fresh {
-			m.fd__inst0 = m.open()
+			m.fd__inst0 = 0
 		}
 		m.__effect0_desired = append(m.__effect0_desired, true)
 	}
 	m.__effect0_live = m.__effect0_desired
+}
+
+func (m *Model) __effect1_mount() {
+	m.open()
+	m.fd__inst0 = m.opened
+}
+
+func (m *Model) __effect1_down() {
+	m.__effect1_desired = []bool{}
+	if m.shown {
+		m.__effect1_desired = append(m.__effect1_desired, true)
+	}
+}
+
+func (m *Model) __effect1_up() {
+	for __effect1_i, __effect1_k := range m.__effect1_desired {
+		if __effect1_i >= len(m.__effect1_live) {
+			m.__effect1_mount()
+		} else {
+			if m.__effect1_live[__effect1_i] != __effect1_k {
+				m.__effect1_mount()
+			}
+		}
+	}
+	m.__effect1_live = m.__effect1_desired
 }
 
 func (m *Model) __effects0_settle() {
@@ -518,6 +553,8 @@ func (m *Model) __effects0_settle() {
 				m.__effects0_pending = false
 				m.__effects0_steps = (m.__effects0_steps + 1)
 				m.__effect0_enter()
+				m.__effect1_down()
+				m.__effect1_up()
 			}
 			m.__effects0_settling = false
 			if m.__effects0_pending {
@@ -752,6 +789,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
 
@@ -782,10 +820,9 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     fun note(s: String) {
         log += s
     }
-    fun open(): Int {
+    fun open() {
         opened += 1
         note("o")
-        return opened
     }
 }
 
@@ -822,8 +859,14 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
 
 @Composable
 fun Holder(__ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare) {
-    var fd by remember { mutableStateOf(state.open()) }
+    var fd by remember { mutableStateOf(0) }
 
+    DisposableEffect(Unit) {
+        state.open()
+        fd = state.opened
+        onDispose {
+        }
+    }
     Text(text = fd.toString(), modifier = Modifier.testTag("shows"), style = LocalTextStyle.current.merge(TextStyle.Default))
 }
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFlexShare.kt --
@@ -1065,7 +1108,6 @@ window.__sngl_boot = () => {
   function open() {
     state.opened += 1;
     note("o");
-    return state.opened;
   }
   function __snglTeardown() {
     for (const [__inst1_live_di, _] of __inst1_live.entries()) {
@@ -1082,10 +1124,59 @@ window.__sngl_boot = () => {
   function __cf_holder(props) {
     const __root = document.createElement("div");
     __root.style.display = "contents";
-    let fd = open();
+    let fd = 0;
+    let __effect0_live = [];
+    let __effect0_desired = [];
+    let __effects0_settling = false;
+    let __effects0_pending = false;
+    let __effects0_torn = false;
+    let __effects0_steps = 0;
+    function __effect0_mount() {
+      open();
+      fd = state.opened;
+      shows.textContent = String(fd);
+    }
+    function __effect0_down() {
+      __effect0_desired = [];
+      __effect0_desired.push(true);
+    }
+    function __effect0_up() {
+      for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
+        if (__effect0_i >= __effect0_live.length) {
+          __effect0_mount();
+        } else {
+          if (__effect0_live[__effect0_i] !== __effect0_k) {
+            __effect0_mount();
+          }
+        }
+      }
+      __effect0_live = __effect0_desired;
+    }
+    function __effects0_settle() {
+      if (!__effects0_torn) {
+        if (__effects0_settling) {
+          __effects0_pending = true;
+        } else {
+          __effects0_settling = true;
+          __effects0_pending = true;
+          __effects0_steps = 0;
+          while (__effects0_pending && __effects0_steps < 512) {
+            __effects0_pending = false;
+            __effects0_steps = __effects0_steps + 1;
+            __effect0_down();
+            __effect0_up();
+          }
+          __effects0_settling = false;
+          if (__effects0_pending) {
+            throw Object.assign(new Error("effects did not settle in 512 passes; an effect is rekeying itself"), { kind: "effect" });
+          }
+        }
+      }
+    }
     let shows = document.createElement("span");
     shows.setAttribute("data-sngl-id", "shows");
     shows.textContent = String(fd);
+    __effects0_settle();
     __root.appendChild(shows);
     return {
       __root,
@@ -1176,8 +1267,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:5ae92098c14c7a1de582920837168c5a
+pass sha256:6f0ababd8e1156c267b83c0759228cd1
 -- run/kotlin/android --
-pass sha256:351552fa9a04565fb2ba6f868e7da720
+pass sha256:fa2cd6f67c090a7944baa8014d578d35
 -- run/none/html --
-pass sha256:cf913f0fc13cdf60e2fd4a8842302404
+pass sha256:2dbfb3bcbc0646ce8f72e9eb77e14b54

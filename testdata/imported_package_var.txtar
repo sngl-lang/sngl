@@ -8,12 +8,6 @@ target, a ReferenceError on html, and the text reading it drawn empty there.
 The var is promoted beside the funcs now, before reactivity, so it is state
 like the program's own and the text follows it.
 
-Emitting `bump` also found a second defect, on fyne alone: a zero-parameter
-func returning a value was taken for a computed, and a computed's body is
-built by the getter emitter, which does not translate the updater a write
-needs -- `__n0.Text = …`, a field no Go type has. A func that writes state is
-an action and is no longer one.
-
 targets bubbletea fyne html
 
 -- app.sngl --
@@ -28,9 +22,8 @@ import ui "sngl:ui"
 
 var calls = 0
 
-func bump() int {
+func bump() {
     calls += 1
-    return calls
 }
 
 component article ui.node {
@@ -159,9 +152,8 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) bump() int {
+func (m *Model) bump() {
 	m.calls += 1
-	return m.calls
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -583,10 +575,9 @@ func New() *Model {
 	return m
 }
 
-func (m *Model) bump() int {
+func (m *Model) bump() {
 	m.calls += 1
 	m.__n1.SetText(("calls " + fmt.Sprint(m.calls)))
-	return m.calls
 }
 
 func (m *Model) __n0_closed_handler() {
@@ -677,7 +668,6 @@ body { font-family: system-ui, sans-serif; }
   function bump() {
     state.calls += 1;
     __n1.textContent = "calls " + String(state.calls);
-    return state.calls;
   }
   function String(v) {
     return "" + v;
@@ -695,8 +685,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:ab9179d5fd64e34549f376e355e60d21
+pass sha256:272597fb47c98a020f6759d99c31b4d0
 -- run/go/fyne --
-pass sha256:23d11a79d6ccd2b3973b66c15445e14a
+pass sha256:8e4f01a5a19d037602557134f687dc9f
 -- run/none/html --
-pass sha256:99ff2ab48ea8ea122e0e123a443d0805
+pass sha256:bf683cc23778ccad0f83bfce807a1f47
