@@ -2887,21 +2887,18 @@ type anonFieldResult struct {
 func (b *builder) buildAnonStructLit(it nodeIter) ast.Expr {
 	// AnonStructLit = lbrace [ AnonField { (comma | semi) AnonField } ] rbrace .
 	var pos ast.Pos
-	var fields []ast.StructFieldLit
-	var entries []ast.MapEntry
+	var items []anonFieldResult
 	anyNonIdent, multiline := false, false
 	openLine := 0
 	for !it.done() {
 		if it.isNonTerminal() && it.symbol() == AnonField {
 			r := b.buildAnonField(it.enter())
+			items = append(items, r)
 			if r.IsMap {
 				anyNonIdent = true
-				entries = append(entries, r.MapEntry)
 				if !pos.IsSet() {
 					pos = r.MapEntry.Pos
 				}
-			} else {
-				fields = append(fields, r.StructField)
 			}
 		} else {
 			switch tok := it.token(); tok.Type {
@@ -2922,19 +2919,31 @@ func (b *builder) buildAnonStructLit(it nodeIter) ast.Expr {
 			it.skip() // lbrace, rbrace, comma, semi
 		}
 	}
-	// If ANY key is non-ident, produce a MapLit. Convert any already-collected
-	// ident struct fields (parsed before the first non-ident was seen) into
-	// MapEntry values, then append the non-ident entries.
-	if anyNonIdent {
-		var allEntries []ast.MapEntry
-		for _, f := range fields {
-			allEntries = append(allEntries, ast.MapEntry{Key: &ast.IdentExpr{Name: f.Name}, Value: f.Value})
+	if !anyNonIdent {
+		s := &ast.StructExpr{Pos: pos, Multiline: multiline}
+		for _, r := range items {
+			s.Fields = append(s.Fields, r.StructField)
 		}
-		allEntries = append(allEntries, entries...)
-		return &ast.MapLit{Pos: pos, Entries: allEntries, Multiline: multiline}
+		return s
 	}
-	s := &ast.StructExpr{Pos: pos, Fields: fields, Multiline: multiline}
-	return s
+	// One key that is no bare name makes the literal a map, in which a bare
+	// name is a key too.
+	m := &ast.MapLit{Pos: pos, Multiline: multiline}
+	for _, r := range items {
+		switch f := r.StructField; {
+		case r.IsMap:
+			m.Entries = append(m.Entries, r.MapEntry)
+		case f.Spread:
+			at := pos
+			if f.Value != nil {
+				at = *f.Value.ExprPos()
+			}
+			b.errorf(at, "spread not supported in map literal")
+		case f.Name != "":
+			m.Entries = append(m.Entries, ast.MapEntry{Pos: f.NamePos, Key: &ast.IdentExpr{Pos: f.NamePos, Name: f.Name}, Value: f.Value})
+		}
+	}
+	return m
 }
 
 func (b *builder) buildAnonField(it nodeIter) anonFieldResult {

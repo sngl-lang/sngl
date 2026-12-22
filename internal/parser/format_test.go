@@ -424,3 +424,26 @@ component show(
 ) {}
 `)
 }
+
+// Each of these once changed again when its formatted form was formatted.
+func TestFormatSettles(t *testing.T) {
+	for _, tc := range []struct{ name, src, want string }{
+		{"two statements on one line", "A { x() y() }", "A {\n    x()\n    y()\n}\n"},
+		{"a mark in a one-line block", "A { #[m] var x = 1 }", "A {\n    #[m]\n    var x = 1\n}\n"},
+		{"a grouped const in a one-line block", "A { const (b = 1) }", "A {\n    const (\n        b = 1\n    )\n}\n"},
+		{"nested one-line blocks", "A { B { const (b = 1) } }", "A {\n    B {\n        const (\n            b = 1\n        )\n    }\n}\n"},
+		{"a bare name between a map's keys", `var m = {"a"=1, b=2, "c"=3}`, `var m = {"a"=1, b=2, "c"=3}` + "\n"},
+		{"an escape in an import path", `import "a\\b"`, `import "a\\b"` + "\n"},
+		{"comments aligned below a string that spans lines", "var a = `1\n2`\nvar b = 1 // b\nvar cc = 1 // c\n", "var a = `1\n2`\nvar b = 1  // b\nvar cc = 1 // c\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := roundTrip(t, tc.src)
+			if got != tc.want {
+				t.Errorf("formatted to\n%s\nwant\n%s", got, tc.want)
+			}
+			if again := roundTrip(t, got); again != got {
+				t.Errorf("formatted again to\n%s\nwas\n%s", again, got)
+			}
+		})
+	}
+}

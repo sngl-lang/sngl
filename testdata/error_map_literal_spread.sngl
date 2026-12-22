@@ -1,0 +1,9 @@
+import ui "sngl:ui"
+
+const base map[string, int] = {"z"=1}
+
+const all map[string, int] = {"a"=1, ...base} // ERROR(parse) "spread not supported in map literal"
+
+ui.app {
+    ui.text("{all.length}")
+}

@@ -87,12 +87,15 @@ type formatter struct {
 	line      int
 	lineStart int
 	trailing  []trailingMark
+	// spread holds the blocks writeOnOneLine found not to fit.
+	spread map[any]bool
 }
 
 func newFormatter(buf *strings.Builder) *formatter {
 	return &formatter{
 		buf:         buf,
 		atLineStart: true,
+		spread:      map[any]bool{},
 	}
 }
 
@@ -102,6 +105,11 @@ func (f *formatter) write(s string) {
 		f.atLineStart = false
 	}
 	f.buf.WriteString(s)
+	// A string can span lines.
+	if n := strings.Count(s, "\n"); n > 0 {
+		f.line += n
+		f.lineStart = f.buf.Len() - (len(s) - 1 - strings.LastIndexByte(s, '\n'))
+	}
 }
 
 func (f *formatter) writef(format string, args ...any) {
@@ -359,17 +367,15 @@ func (f *formatter) formatStmt(s ast.Stmt) {
 // --- imports ---
 
 func (f *formatter) writeImport(imp *ast.Import) {
+	f.write("import ")
 	// The alias slot already holds either an identifier or the dot.
-	prefix := imp.Alias
-	switch {
-	case imp.Replace != "" && prefix != "":
-		f.writef("import %s %q => %q", prefix, imp.Path, imp.Replace)
-	case imp.Replace != "":
-		f.writef("import %q => %q", imp.Path, imp.Replace)
-	case prefix != "":
-		f.writef("import %s %q", prefix, imp.Path)
-	default:
-		f.writef("import %q", imp.Path)
+	if imp.Alias != "" {
+		f.write(imp.Alias + " ")
+	}
+	// A path holds its string's text as written, escapes and all.
+	f.write(`"` + imp.Path + `"`)
+	if imp.Replace != "" {
+		f.write(` => "` + imp.Replace + `"`)
 	}
 }
 
@@ -1017,7 +1023,7 @@ func (f *formatter) writeMatch(m *ast.Match) {
 	for _, arm := range m.Arms {
 		oneLine = oneLine && len(arm.Leading) == 0 && arm.Trailing == nil
 	}
-	if oneLine {
+	if oneLine && f.writeOnOneLine(m, func() {
 		f.write(" ")
 		for i, arm := range m.Arms {
 			if i > 0 {
@@ -1026,6 +1032,7 @@ func (f *formatter) writeMatch(m *ast.Match) {
 			f.writeMatchArm(arm)
 		}
 		f.write(" }")
+	}) {
 		return
 	}
 	f.writeTrailing(m.Head)
@@ -1118,26 +1125,42 @@ func (f *formatter) writeReturnStmt(s *ast.ReturnStmt) {
 func (f *formatter) writeBlock(block *ast.StmtBlock) {
 	f.write("{")
 	stmts := block.Stmts
-	if block.IsMultiline {
+	switch {
+	case !block.IsMultiline && len(stmts) == 0:
+	case !block.IsMultiline && len(stmts) == 1 && f.writeOnOneLine(&stmts[0], func() {
+		f.write(" ")
+		f.formatStmt(stmts[0])
+		f.write(" ")
+	}):
+	default:
 		stmts = takeHeaderComment(f, stmts)
 		f.newline()
 		f.indent++
 		f.formatStmtSeq(stmts)
 		f.indent--
-		f.write("}")
-	} else {
-		if len(block.Stmts) > 0 {
-			f.write(" ")
-			for i, s := range block.Stmts {
-				if i > 0 {
-					f.write("; ")
-				}
-				f.formatStmt(s)
-			}
-			f.write(" ")
-		}
-		f.write("}")
 	}
+	f.write("}")
+}
+
+// writeOnOneLine runs write and keeps what it wrote if that took one line, as
+// a mark or a grouped const does not. The caller writes its form across lines
+// otherwise, since that is what a reader of the first form's output sees.
+// The answer is kept under key, or nested blocks would each double the work.
+func (f *formatter) writeOnOneLine(key any, write func()) bool {
+	if f.spread[key] {
+		return false
+	}
+	before := *f
+	f.buf = &strings.Builder{}
+	write()
+	if f.line == before.line {
+		before.buf.WriteString(f.buf.String())
+		f.buf = before.buf
+		return true
+	}
+	*f = before
+	f.spread[key] = true
+	return false
 }
 
 // --- args ---
