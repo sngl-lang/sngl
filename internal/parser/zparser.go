@@ -3188,7 +3188,10 @@ state2:
 
 // EnumDecl grammar:
 //
-//	# Enum body accepts members and nested funcs, separated by comma or semi.
+//	# Enum body accepts members and nested funcs, separated by comma or semi. The
+//	# two differ: members between commas are one list, in which names sharing a
+//	# type write it once, after the last, as a StructField's do. The builder reads
+//	# it, since where a list ends shows only once it has.
 //	EnumDecl = kw_enum [ ident ] [ TypeParamList ] ( lbrace [ EnumBodyItem { (comma | semi) EnumBodyItem } [ comma | semi ] ] rbrace | assign Type ) .
 //
 //	State 0
@@ -3322,7 +3325,8 @@ state7:
 
 // EnumMember grammar:
 //
-//	# A member may carry a type, its payload; one that does takes no value.
+//	# A member may carry a type, its payload; one that does takes no value. In one
+//	# comma list every member has a type or none does.
 //	EnumMember = ident [ Type ] [ assign Expr ] .
 //
 //	State 0

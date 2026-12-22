@@ -626,7 +626,7 @@ func interleaveComments[T any](b *builder, openLine, closeLine int, items []T, l
 	}
 	out := make([]T, 0, len(items))
 	prev := openLine
-	for _, item := range items {
+	for i, item := range items {
 		at := line(item)
 		if at == 0 {
 			out = append(out, item)
@@ -636,8 +636,11 @@ func interleaveComments[T any](b *builder, openLine, closeLine int, items []T, l
 			out = append(out, wrap(c))
 		}
 		out = append(out, item)
-		if c := b.claimInlineComment(at); c != nil {
-			out = append(out, wrap(c))
+		// Items sharing a line share its comment: the last one's.
+		if i+1 == len(items) || line(items[i+1]) != at {
+			if c := b.claimInlineComment(at); c != nil {
+				out = append(out, wrap(c))
+			}
 		}
 		prev = at + 1
 	}
@@ -746,16 +749,27 @@ func (b *builder) buildEnumDecl(it nodeIter) *ast.EnumDef {
 		return e
 	}
 	it.skip() // lbrace
+	var list []*ast.EnumMember
+	endList := func() {
+		b.shareEnumPayloads(list)
+		list = nil
+	}
 	for !it.done() {
 		if it.isNonTerminal() && it.symbol() == EnumBodyItem {
 			if item := b.buildEnumBodyItem(it.enter()); item != nil {
 				e.Body = append(e.Body, item)
+				if m, ok := item.(*ast.EnumMember); ok {
+					list = append(list, m)
+				} else {
+					endList()
+				}
 			}
 		} else {
 			if !it.isNonTerminal() {
 				switch tok := it.token(); tok.Type {
 				case SEMICOLON:
 					e.IsMultiline = true
+					endList()
 				case RBRACE:
 					rbraceLine = tok.Line
 				}
@@ -763,6 +777,7 @@ func (b *builder) buildEnumDecl(it nodeIter) *ast.EnumDef {
 			it.skip() // comma or semi or rbrace
 		}
 	}
+	endList()
 	e.Body = interleaveComments(b, lbraceLine, rbraceLine, e.Body,
 		func(i ast.EnumBodyItem) int { return bodyItemLine(i) },
 		func(c *ast.Comment) ast.EnumBodyItem { return c })
@@ -773,6 +788,25 @@ func (b *builder) buildEnumDecl(it nodeIter) *ast.EnumDef {
 		}
 	}
 	return e
+}
+
+// shareEnumPayloads gives each name of one comma list the type written after
+// the next one that has it, so `a, b int` is `a int, b int`.
+func (b *builder) shareEnumPayloads(list []*ast.EnumMember) {
+	if !slices.ContainsFunc(list, func(m *ast.EnumMember) bool { return m.Payload != nil }) {
+		return
+	}
+	var payload ast.TypeExpr
+	for _, m := range slices.Backward(list) {
+		switch {
+		case m.Payload != nil:
+			payload = m.Payload
+		case payload == nil || m.Value != nil:
+			b.errorf(m.Pos, "member %s has no type in a list where others do: write it on its own line or after a `;`", m.Name)
+		default:
+			m.Payload, m.SharesPayload = payload, true
+		}
+	}
 }
 
 func (b *builder) buildEnumBodyItem(it nodeIter) ast.EnumBodyItem {

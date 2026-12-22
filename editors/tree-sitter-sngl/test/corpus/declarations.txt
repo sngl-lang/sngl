@@ -470,6 +470,23 @@ func greet(#[marks.pure] n int) string
       (identifier))))
 
 ================
+Enum members sharing a payload
+================
+enum Edge { from, to int }
+
+---
+
+(source_file
+  (enum_declaration
+    (identifier)
+    (enum_member
+      (identifier))
+    (enum_member
+      (identifier)
+      (type_identifier
+        (identifier)))))
+
+================
 An enum's payloads, values and methods
 ================
 

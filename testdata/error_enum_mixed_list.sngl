@@ -1,0 +1,9 @@
+// A comma list is all atoms or all typed. An atom listed after a type has
+// none to take, and one with a value cannot take the type it is listed before.
+// NOFMT "the formatter refuses a file that does not parse"
+
+enum Trailing { ok int, none } // ERROR(parse) "member none has no type in a list where others do: write it on its own line or after a `;`"
+
+enum Valued { one = 1, many int } // ERROR(parse) "member one has no type in a list where others do"
+
+enum Fine { ok int; none }

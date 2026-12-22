@@ -562,6 +562,11 @@ enum Result[T any] {
 }
 ```
 
+- Names listed with commas share the type written after them, as a struct's
+  fields do: `a, b int` is `a int, b int`, and `ok T, failed Failure` gives
+  each its own. A comma list is all atoms or all typed, so an atom beside a
+  member with a payload goes on its own line or after a semicolon:
+  `{ none; some int }`. A mark is written on one member and marks that one.
 - A value is built as a struct literal naming one member,
   `Result[int]{ok=2}`, or `{ok=2}` where the type is expected. A member with
   no payload is written as any member is, `Shape.empty`.
