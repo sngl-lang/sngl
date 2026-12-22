@@ -13,8 +13,7 @@ import (
 // passNoInlineComponents inlines every non-recursive, non-native user-defined
 // component other than a harness root into the body that instantiates it.
 // After the pass, codegen sees only the harness root, the components built at
-// run time, and any recursive cycles. See
-// docs/superpowers/specs/2026-05-16-component-inlining-design.md.
+// run time, and any recursive cycles.
 var passNoInlineComponents = pass{
 	name:    "NoInlineComponents",
 	enabled: func(c Features) bool { return !c.InlineComponents },
