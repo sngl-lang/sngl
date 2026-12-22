@@ -889,6 +889,7 @@ type Page__inst struct {
 	__effects0_torn     bool
 	__effects0_steps    int
 	__root              cgo.Widget
+	__ticket            string
 	__n4                cgo.Widget
 	Frame               cgo.Widget
 	__n0                cgo.Widget
@@ -1079,6 +1080,9 @@ type snglState struct {
 	__inst1_live   []*Page__inst
 	__rendering0   bool
 	__renderAgain0 bool
+	__building     bool
+	__heldTickets  int
+	__held_page    map[string]*Page__inst
 	__n1           cgo.Widget
 	__n3           cgo.Widget
 	__n5           cgo.Widget
@@ -4532,7 +4536,13 @@ func Page__new() *Page__inst {
 	_rtImageUrlSetPicture(__self.__n0, __self.Picture__inst0)
 	_rtBoxAppend(__self.Frame, __self.__n0)
 	_rtBoxAppend(__self.__n4, __self.Frame)
-	Page__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_page[__self.__ticket] = __self
+	} else {
+		Page__effects0_settle(__self)
+	}
 	__self.__root = __self.__n4
 	return __self
 }
@@ -4608,8 +4618,23 @@ func Page__snglTeardown(__self *Page__inst) {
 }
 
 func Page__destroy(__self *Page__inst) {
+	delete(m.__held_page, __self.__ticket)
 	Page__snglTeardown(__self)
 	return
+}
+
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_page[__key]; return __ok }() {
+			__inst := m.__held_page[__key]
+			delete(m.__held_page, __key)
+			Page__effects0_settle(__inst)
+		}
+	}
 }
 
 func snglInit() {
@@ -4625,9 +4650,13 @@ func snglInit() {
 	m.__inst1_live = []*Page__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_page = map[string]*Page__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n1 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.__n1, "t")
 	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
@@ -4645,6 +4674,7 @@ func snglBuild() {
 	_rtBoxAppend(m.__n3, m.__n5)
 	_rtBoxAppend(m.__n1, m.__n3)
 	_appAttach(m.__n1)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -4714,4 +4744,4 @@ pass sha256:2d1a356b93d9f646286a2b0266399bb2
 -- run/go/fyne --
 pass sha256:8d31e7739c5c5b522f9ac8586461464e
 -- run/go/gtk4 --
-pass sha256:6ccbc17ac83e017f013c049f76cefeca
+pass sha256:c48608197c5c003f6186c4f1ce242c47

@@ -720,6 +720,7 @@ type Counter__inst struct {
 	__effects1_torn     bool
 	__effects1_steps    int
 	__root              cgo.Widget
+	__ticket            string
 	__n0                cgo.Widget
 }
 
@@ -915,6 +916,9 @@ type snglState struct {
 	__inst1_live        []*__window_state1__slot0__inst
 	__rendering0        bool
 	__renderAgain0      bool
+	__building          bool
+	__heldTickets       int
+	__held_counter      map[string]*Counter__inst
 	main__r0            cgo.Widget
 	__n2                cgo.Widget
 }
@@ -3979,7 +3983,13 @@ func Counter__new() *Counter__inst {
 	_applyLook(__self.__n0, Look{})
 	_rtOnClick(__self.__n0, func() {
 	})
-	Counter__effects1_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_counter[__self.__ticket] = __self
+	} else {
+		Counter__effects1_settle(__self)
+	}
 	__self.__root = __self.__n0
 	return __self
 }
@@ -4057,6 +4067,7 @@ func Counter__snglTeardown(__self *Counter__inst) {
 }
 
 func Counter__destroy(__self *Counter__inst) {
+	delete(m.__held_counter, __self.__ticket)
 	Counter__snglTeardown(__self)
 	return
 }
@@ -4110,6 +4121,20 @@ func __window_state1__slot0__destroy(__self *__window_state1__slot0__inst) {
 	return
 }
 
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_counter[__key]; return __ok }() {
+			__inst := m.__held_counter[__key]
+			delete(m.__held_counter, __key)
+			Counter__effects1_settle(__inst)
+		}
+	}
+}
+
 func snglInit() {
 	m = &snglState{}
 	m.details = false
@@ -4131,9 +4156,13 @@ func snglInit() {
 	m.__inst1_live = []*__window_state1__slot0__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_counter = map[string]*Counter__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.main__r0 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.main__r0, "Main")
 	_rtToplevelSetVisible(m.main__r0, m.visible__inst0)
@@ -4145,6 +4174,7 @@ func snglBuild() {
 	_appAttach(m.main__r0)
 	__renderSlot0(nil)
 	__effects0_settle()
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -4212,4 +4242,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
 pass sha256:fe1ca49689712fc58b9e6c34fbfcf20c
 -- run/go/gtk4 --
-pass sha256:4ff8586b2d1d0c6adf53c4ae009129a2
+pass sha256:b9ef9a6907a5b6f80c62269d79226130

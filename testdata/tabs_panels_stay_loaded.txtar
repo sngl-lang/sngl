@@ -2218,6 +2218,7 @@ type Later__inst struct {
 	__effects0_torn     bool
 	__effects0_steps    int
 	__root              cgo.Widget
+	__ticket            string
 	__n3                cgo.Widget
 }
 
@@ -2421,6 +2422,9 @@ type snglState struct {
 	__inst1_live          map[string]*__child0__inst
 	__rendering0          bool
 	__renderAgain0        bool
+	__building            bool
+	__heldTickets         int
+	__held_later          map[string]*Later__inst
 	strip                 cgo.Widget
 	c__held               **Counter__inst
 	strip__change__held   *cgo.Widget
@@ -5432,7 +5436,13 @@ func Later__new() *Later__inst {
 	_applyLook(__self.__n3, Look{})
 	_rtOnClick(__self.__n3, func() {
 	})
-	Later__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_later[__self.__ticket] = __self
+	} else {
+		Later__effects0_settle(__self)
+	}
 	__self.__root = __self.__n3
 	return __self
 }
@@ -5482,6 +5492,7 @@ func Later__effects0_settle(__self *Later__inst) {
 }
 
 func Later__destroy(__self *Later__inst) {
+	delete(m.__held_later, __self.__ticket)
 	return
 }
 
@@ -5885,6 +5896,20 @@ func __snglTeardown() {
 	m.__inst1_live = map[string]*__child0__inst{}
 }
 
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_later[__key]; return __ok }() {
+			__inst := m.__held_later[__key]
+			delete(m.__held_later, __key)
+			Later__effects0_settle(__inst)
+		}
+	}
+}
+
 func snglInit() {
 	m = &snglState{}
 	m.mounts = 0
@@ -5901,14 +5926,19 @@ func snglInit() {
 	m.__inst1_live = map[string]*__child0__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_later = map[string]*Later__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.strip = _rtTabsNew()
 	_rtTabsSetSelected(m.strip, m.idx)
 	_applyLook(m.strip, Look{})
 	__renderSlot0(m.strip)
 	_appAttach(m.strip)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -7319,7 +7349,7 @@ pass sha256:99e32c65b3ec7bc1d34b6e4386c3c911
 -- run/go/fyne --
 pass sha256:4eb406a49b13c3111e6c36c2123db22e
 -- run/go/gtk4 --
-pass sha256:74b953caa2246b9c6f305e19f46d4107
+pass sha256:3885fce822c8496784d515c026f33596
 -- run/kotlin/android --
 pass sha256:c107d98c2f15a321df0d9a6c26e001fe
 -- run/none/html --

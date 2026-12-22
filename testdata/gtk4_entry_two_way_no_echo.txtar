@@ -99,6 +99,7 @@ type Search__inst struct {
 	__effects0_torn     bool
 	__effects0_steps    int
 	__root              cgo.Widget
+	__ticket            string
 	__n4                cgo.Widget
 	Box                 cgo.Widget
 	__n0                cgo.Widget
@@ -291,6 +292,9 @@ type snglState struct {
 	__inst1_live   map[string]*Search__inst
 	__rendering0   bool
 	__renderAgain0 bool
+	__building     bool
+	__heldTickets  int
+	__held_Search  map[string]*Search__inst
 	__n1           cgo.Widget
 	__n3           cgo.Widget
 	__drawing0     cgo.Widget
@@ -3369,7 +3373,13 @@ func Search__new() *Search__inst {
 	_rtOnClick(__self.__n0, func() {
 	})
 	_rtBoxAppend(__self.__n4, __self.__n0)
-	Search__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_Search[__self.__ticket] = __self
+	} else {
+		Search__effects0_settle(__self)
+	}
 	__self.__root = __self.__n4
 	return __self
 }
@@ -3430,7 +3440,22 @@ func Search__effects0_settle(__self *Search__inst) {
 }
 
 func Search__destroy(__self *Search__inst) {
+	delete(m.__held_Search, __self.__ticket)
 	return
+}
+
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_Search[__key]; return __ok }() {
+			__inst := m.__held_Search[__key]
+			delete(m.__held_Search, __key)
+			Search__effects0_settle(__inst)
+		}
+	}
 }
 
 func snglInit() {
@@ -3445,9 +3470,13 @@ func snglInit() {
 	m.__inst1_live = map[string]*Search__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_Search = map[string]*Search__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n1 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.__n1, "")
 	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
@@ -3465,6 +3494,7 @@ func snglBuild() {
 	__renderSlot0(m.__n3)
 	_rtBoxAppend(m.__n1, m.__n3)
 	_appAttach(m.__n1)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -3530,4 +3560,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:da63027e2666936263eb0910001b752f
+pass sha256:fbca5934d288ac350c32ea7577b90b73

@@ -2060,6 +2060,7 @@ type Card__slot0__inst struct {
 	__inst3_live        map[string]*__child0__inst
 	__rendering1        bool
 	__renderAgain1      bool
+	__ticket            string
 	__n4                cgo.Widget
 	__n9                cgo.Widget
 }
@@ -2236,24 +2237,27 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	_attached      []cgo.Widget
-	_heard         _HeardState
-	_holding       bool
-	_started       bool
-	items          []int
-	mounted        string
-	__slot2        []cgo.Widget
-	__anchor2      cgo.Widget
-	__inst5_live   map[string]*Card__slot0__inst
-	__rendering2   bool
-	__renderAgain2 bool
-	__slot3        []cgo.Widget
-	__anchor3      cgo.Widget
-	__inst7_live   map[string]*Card__inst
-	__rendering3   bool
-	__renderAgain3 bool
-	__n7           cgo.Widget
-	add            cgo.Widget
+	_attached          []cgo.Widget
+	_heard             _HeardState
+	_holding           bool
+	_started           bool
+	items              []int
+	mounted            string
+	__slot2            []cgo.Widget
+	__anchor2          cgo.Widget
+	__inst5_live       map[string]*Card__slot0__inst
+	__rendering2       bool
+	__renderAgain2     bool
+	__slot3            []cgo.Widget
+	__anchor3          cgo.Widget
+	__inst7_live       map[string]*Card__inst
+	__rendering3       bool
+	__renderAgain3     bool
+	__building         bool
+	__heldTickets      int
+	__held_Card__slot0 map[string]*Card__slot0__inst
+	__n7               cgo.Widget
+	add                cgo.Widget
 }
 
 var m = &snglState{}
@@ -5176,7 +5180,13 @@ func Card__slot0__new(start int, __p0 __anon_id_elem_cdfd47, __on0 func(string))
 	})
 	_rtBoxAppend(__self.__n4, __self.__n9)
 	Card__slot0__renderSlot1(__self, __self.__n4)
-	Card__slot0__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_Card__slot0[__self.__ticket] = __self
+	} else {
+		Card__slot0__effects0_settle(__self)
+	}
 	__self.__root = __self.__n4
 	return __self
 }
@@ -5358,6 +5368,7 @@ func Card__slot0__snglTeardown(__self *Card__slot0__inst) {
 }
 
 func Card__slot0__destroy(__self *Card__slot0__inst) {
+	delete(m.__held_Card__slot0, __self.__ticket)
 	Card__slot0__snglTeardown(__self)
 	return
 }
@@ -5599,6 +5610,20 @@ func Add_clicked_handler() {
 	__renderSlot3(m.__n7)
 }
 
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_Card__slot0[__key]; return __ok }() {
+			__inst := m.__held_Card__slot0[__key]
+			delete(m.__held_Card__slot0, __key)
+			Card__slot0__effects0_settle(__inst)
+		}
+	}
+}
+
 func snglInit() {
 	m = &snglState{}
 	m._attached = []cgo.Widget{}
@@ -5616,9 +5641,13 @@ func snglInit() {
 	m.__inst7_live = map[string]*Card__inst{}
 	m.__rendering3 = false
 	m.__renderAgain3 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_Card__slot0 = map[string]*Card__slot0__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n7 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n7)), cgo.CGtkOrientation(1))
 	_applyLook(m.__n7, Look{Spaced: true, Spacing: 6})
@@ -5631,6 +5660,7 @@ func snglBuild() {
 	__renderSlot2(m.__n7)
 	__renderSlot3(m.__n7)
 	_appAttach(m.__n7)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -6677,7 +6707,7 @@ pass sha256:9a39b297247f52205c3aa0e1ad77e918
 -- run/go/fyne --
 pass sha256:0edfea225cb311430e4245b0db1e981b
 -- run/go/gtk4 --
-pass sha256:0dd7a27650b748b4d6e25d296b21067e
+pass sha256:1acc8818cdfc802ffcf4c0ed158fefb6
 -- run/kotlin/android --
 pass sha256:cc87c54d7bfa20355f92f7c6dc7c0a00
 -- run/none/html --

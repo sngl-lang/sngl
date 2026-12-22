@@ -926,6 +926,7 @@ type Card__inst struct {
 	__effects1_torn     bool
 	__effects1_steps    int
 	__root              cgo.Widget
+	__ticket            string
 	__n0                cgo.Widget
 }
 
@@ -1115,6 +1116,9 @@ type snglState struct {
 	__inst1_live        map[string]*Card__inst
 	__rendering0        bool
 	__renderAgain0      bool
+	__building          bool
+	__heldTickets       int
+	__held_card         map[string]*Card__inst
 	__n1                cgo.Widget
 	__n2                cgo.Widget
 	__n3                cgo.Widget
@@ -4344,7 +4348,13 @@ func Card__new(name string) *Card__inst {
 	_applyLook(__self.__n0, Look{})
 	_rtOnClick(__self.__n0, func() {
 	})
-	Card__effects1_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_card[__self.__ticket] = __self
+	} else {
+		Card__effects1_settle(__self)
+	}
 	__self.__root = __self.__n0
 	return __self
 }
@@ -4486,8 +4496,23 @@ func Card__set_name(__self *Card__inst, __v string) {
 }
 
 func Card__destroy(__self *Card__inst) {
+	delete(m.__held_card, __self.__ticket)
 	Card__snglTeardown(__self)
 	return
+}
+
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_card[__key]; return __ok }() {
+			__inst := m.__held_card[__key]
+			delete(m.__held_card, __key)
+			Card__effects1_settle(__inst)
+		}
+	}
 }
 
 func snglInit() {
@@ -4518,9 +4543,13 @@ func snglInit() {
 	m.__inst1_live = map[string]*Card__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_card = map[string]*Card__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n1 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.__n1, "")
 	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
@@ -4571,6 +4600,7 @@ func snglBuild() {
 	_rtBoxAppend(m.__n1, m.__n8)
 	_appAttach(m.__n1)
 	__effects0_settle()
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -4638,4 +4668,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
 pass sha256:647f9cfa1ce8e18be0e1bfed1a9c7845
 -- run/go/gtk4 --
-pass sha256:ff0a97c67b45a4481459d6c89fc7189e
+pass sha256:771a091085d1af0c4ac59d7e0c85f7e4

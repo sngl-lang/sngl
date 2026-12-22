@@ -265,6 +265,37 @@ func copyKeyLocal(fn *ir.Func) *ir.Var {
 	return nil
 }
 
+// dropUnreadCopyKeys drops what keyEffectsByCopy had a handler start with and
+// it never reads: Go refuses to declare a local nothing reads. Not where it is
+// written, since an enclosing component's splice reads the same local.
+func dropUnreadCopyKeys(pkg *ir.Package, stmts []ir.Stmt) {
+	_ = ir.WalkStmts(stmts, func(s ir.Stmt) error {
+		n, ok := s.(*ir.NodeInst)
+		if !ok || !isEffectNode(pkg, n) || !keyedByCopy(n) {
+			return nil
+		}
+		for _, h := range n.Handlers {
+			if h.Func == nil {
+				continue
+			}
+			block := h.Func.Block
+			for i := 0; i < len(block); {
+				lv, ok := block[i].(*ir.LocalVar)
+				if !ok || lv.Sym == nil || !lv.Sym.Synthesized {
+					break
+				}
+				if readsSym(pkg, block[i+1:], lv.Sym) || !ir.Reevaluable(lv.Init) {
+					i++
+					continue
+				}
+				block = slices.Delete(slices.Clone(block), i, i+1)
+			}
+			h.Func.Block = block
+		}
+		return nil
+	})
+}
+
 // keyedByCopy reports whether a splice already keyed n's handlers by the copy.
 func keyedByCopy(n *ir.NodeInst) bool {
 	for _, h := range n.Handlers {

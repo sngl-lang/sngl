@@ -881,12 +881,15 @@ at their anchors, from a factory too (`rewriteSlotCallsToAnchors`), and
 Kotlin writes a map entry in a field of a state struct by copying the path
 back to the state, as a field write is (`AssignText`), since an entry
 assigned in place recomposed nothing
-(`cmd/sngl/testdata/instance_writes_page_state_runs.txt`). On fyne and gtk4
-an instance built inside the page's first build holds its first settle until
-the build ends (`golang.HoldMountsDuring`), as a component's own first settle
-runs after its body: a mount answering at once patched a node the build had
-not made yet
-(`cmd/sngl/testdata/instance_mount_during_first_build_runs.txt`). On android the page's state is a class,
+(`cmd/sngl/testdata/instance_writes_page_state_runs.txt`). An
+instance built inside the page's first build holds its first settle until the
+build ends, as a component's own first settle runs after its body: a mount
+answering at once patched a node the build had not made yet
+(`cmd/sngl/testdata/instance_mount_during_first_build_runs.txt`). fyne's
+generator holds them (`golang.HoldMountsDuring`); on gtk4 and win32, in Go
+and in C, passPlacement does (`heldMounts`), settling them in the order they
+were built, and a record destroyed while it waits leaves the wait
+(`cmd/sngl/testdata/instance_mount_writes_named_node_runs.txt`). On android the page's state is a class,
 `MainScreenState`: an app's process holds one (`SnglProcess`) and a test
 makes its own. A composable other than MainScreen is handed none, so where
 one reads page state (`sharedPageState`), or calls a package function that

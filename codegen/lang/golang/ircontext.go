@@ -923,7 +923,11 @@ func (gc *GoIRContext) MutTargetField(n *ir.Select) string {
 // One function for both paths, because two was the bug.
 func (gc *GoIRContext) modelField(n *ir.Select) (string, bool) {
 	id, ok := n.Operand.(*ir.Ident)
-	if !ok || id.Name != gc.RecvName() {
+	if !ok {
+		return "", false
+	}
+	outer := gc.Ctx != nil && gc.Ctx.OuterReceiver != "" && id.Name == gc.Ctx.OuterReceiver
+	if id.Name != gc.RecvName() && !outer {
 		return "", false
 	}
 	// And it has to *be* the receiver. A binding that merely shares its name
