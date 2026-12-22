@@ -4095,7 +4095,7 @@ pass sha256:fc4e1bfb1b392e954a6835c4d5343bfe
 -- run/none/html --
 pass sha256:817ea2f2e61100da0c3471373638f62f
 -- testrun/html/none/component_nested_func.sngl/main/1 --
-sha256:c5a32d75c962a38157ac6dde3f834c68
+sha256:0f8a9a52e5cc3924f53bbf5c3c2a127c
 {
   "results": [
     {
