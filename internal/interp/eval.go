@@ -2911,15 +2911,10 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 		// Each call has a scope of its own for its parameters and locals,
 		// which a closure it makes keeps after it returns, so a function
 		// value that captured a local reads and writes it for as long as
-		// it lives (testdata/closure_captures_variable.sngl). One returning
-		// nothing writes its caller's bindings in place; one returning a
-		// value writes a snapshot, carried back as it returns.
-		var execEnv *Env
-		if !isPure {
-			execEnv = env.Frame()
-		} else {
-			execEnv = env.Snapshot()
-		}
+		// it lives (testdata/closure_captures_variable.sngl). What such a
+		// closure writes of the program's state lands in the caller's scope,
+		// where a snapshot would keep it from a call made after this returns.
+		execEnv := env.Frame()
 
 		// If the function declares a leading `this` receiver but the caller
 		// supplied one-fewer arguments (intra-component method calls compile
@@ -2933,20 +2928,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 			argIdx := i - argOffset
 			if argIdx >= 0 && argIdx < len(args) {
 				execEnv.Set(p, bindArg(args[argIdx], p))
-			}
-		}
-		var localVars []ir.Symbol
-		restoreVoid := func() {
-			if isPure {
-				// A return type does not make a body pure: what it wrote to
-				// state outside its own frame has to reach the caller.
-				for _, p := range params {
-					delete(execEnv.assigned, p)
-				}
-				for _, sym := range localVars {
-					delete(execEnv.assigned, sym)
-				}
-				env.RebindFrom(execEnv)
 			}
 		}
 
@@ -2969,7 +2950,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 				if lv.Init != nil {
 					var err error
 					if v, err = execEnv.Eval(lv.Init); err != nil {
-						restoreVoid()
 						return nil, err
 					}
 				}
@@ -2977,7 +2957,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 					v = copyOf(v, lv.Init.ExprType())
 				}
 				execEnv.Set(lv.Sym, v)
-				localVars = append(localVars, lv.Sym)
 				continue
 			}
 			if err := execEnv.Exec(stmt); err != nil {
@@ -2985,24 +2964,20 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 					nested, nestedResult = true, ret.value
 					break
 				}
-				restoreVoid()
 				return nil, err
 			}
 		}
 
 		if nested {
-			restoreVoid()
 			return nestedResult, nil
 		}
 
 		if tailExpr == nil {
-			restoreVoid()
 			return nil, nil
 		}
 
 		if isPure {
 			result, newArgs, isTail, err := execEnv.evalTailAware(tailExpr, fn)
-			restoreVoid()
 			if err != nil {
 				return nil, err
 			}
@@ -3014,7 +2989,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 		}
 
 		result, err := execEnv.Eval(tailExpr)
-		restoreVoid()
 		return result, err
 	}
 }
