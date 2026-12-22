@@ -1,0 +1,181 @@
+# A test calls its component's own method where only a branch or a second
+# operand reaches it, and reads and writes the component's state inside a
+# function literal. The translator a ternary, a `&&` or a literal's body falls
+# to spelled the method as a function taking its receiver on android, and
+# assigned to an accessor's result on the Go targets.
+
+sngl test --platform=none app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '4 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component page ui.node {
+    var count = 1
+    func above(n int) bool {
+        return count > n
+    }
+    func plus(n int) int {
+        return count + n
+    }
+    ui.text(value="{count}")
+}
+
+func testATernarysBranchCallsAMethod(t test.Test, c page) {
+    var v = c.above(0) ? c.plus(1) : c.plus(10)
+    t.assert(v == 2)
+}
+
+func testADecidedOperandCallsAMethod(t test.Test, c page) {
+    var both = c.above(0) && c.above(5)
+    t.assert(!both)
+    t.assert([c.above(0) || c.above(5)].length() == 1)
+}
+
+func testALiteralWritesState(t test.Test, c page) {
+    var set = func() { c.count = 7 }
+    set()
+    t.assert(c.count == 7)
+}
+
+func testALiteralReadsState(t test.Test, c page) {
+    c.count = 3
+    var sums = [1, 2].map(func(x int) int {
+        if x == 1 {
+            return c.count
+        }
+        return c.plus(x)
+    })
+    t.assert(sums[0] == 3)
+    t.assert(sums[1] == 5)
+}
+
+ui.app {
+    page()
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:940d3ba38c7ef9c538358488533d0ab5
+{
+  "results": [
+    {
+      "Desc": "ADecidedOperandCallsAMethod",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralReadsState",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralWritesState",
+      "Passed": true
+    },
+    {
+      "Desc": "ATernarysBranchCallsAMethod",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:8da8a78c9ea29d3c8573942a084e8458
+{
+  "results": [
+    {
+      "Desc": "ADecidedOperandCallsAMethod",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralReadsState",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralWritesState",
+      "Passed": true
+    },
+    {
+      "Desc": "ATernarysBranchCallsAMethod",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:235f3c05b813ede3743eb3f87ccc4f6b
+{
+  "results": [
+    {
+      "Desc": "ADecidedOperandCallsAMethod",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralReadsState",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralWritesState",
+      "Passed": true
+    },
+    {
+      "Desc": "ATernarysBranchCallsAMethod",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:bb87bb8b09a5c40c7521b8d94ce178e5
+{
+  "results": [
+    {
+      "Desc": "ADecidedOperandCallsAMethod",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralReadsState",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralWritesState",
+      "Passed": true
+    },
+    {
+      "Desc": "ATernarysBranchCallsAMethod",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:6e8d1d12ec23bab8e41774c54984c0d8
+{
+  "results": [
+    {
+      "Desc": "ADecidedOperandCallsAMethod",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralReadsState",
+      "Passed": true
+    },
+    {
+      "Desc": "ALiteralWritesState",
+      "Passed": true
+    },
+    {
+      "Desc": "ATernarysBranchCallsAMethod",
+      "Passed": true
+    }
+  ]
+}
