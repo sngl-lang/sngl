@@ -36,7 +36,7 @@ func (w *irLitWalker) component(c *ir.Component) {
 	if c == nil {
 		return
 	}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		w.expr(p.Default)
 	}
 	for _, v := range c.Vars {

@@ -214,9 +214,6 @@ func (s *stripper) stripComponent(c *Component) {
 	if c.Props == nil {
 		c.Props = []*Prop{}
 	}
-	if c.Events == nil {
-		c.Events = []*EventDecl{}
-	}
 	if c.Vars == nil {
 		c.Vars = []*Var{}
 	}
@@ -230,11 +227,6 @@ func (s *stripper) stripComponent(c *Component) {
 		p.Type = nil
 		p.Sym = nil // cross-reference
 		s.stripExpr(p.Default)
-	}
-	for _, e := range c.Events {
-		for _, p := range e.Params {
-			p.Type = nil
-		}
 	}
 	c.ChildrenType = nil
 	for _, v := range c.Vars {

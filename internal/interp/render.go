@@ -63,7 +63,7 @@ func bindProps(caller, child *Env, comp *ir.Component, inst *ir.NodeInst, first 
 	for _, p := range ir.UnboundProps(comp, inst) {
 		cells[p.Name] = true
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Default == nil || p.Sym == nil || !first && cells[p.Name] {
 			continue
 		}

@@ -185,7 +185,7 @@ the `T`), and a call site's binding is an argument whose value is `&x`
 (`ir.Arg.Bound`; `Arg.Read` is the value either way). `passPropBindings` is
 where both end: the binding becomes a handler writing the place, the prop the
 plain `T` it holds, and the component's writes an event of the prop's name,
-marked `EventDecl.Report`, so no later pass or backend meets a reference. The
+marked `Prop.Report`, so no later pass or backend meets a reference. The
 handler writes a **copy** of the place: sharing the node's own identifier, a
 recursion handing its prop down had the inner handler's target renamed with
 the outer level's (`cmd/sngl/testdata/recursion_two_way_runs.txt`).
@@ -207,11 +207,12 @@ the grammar has no place for it inside one.
 
 An event is a `func` parameter with no result that a caller may leave out,
 `pick func(index int, label string) = null`. That form, which `null` alone
-says since no func type holds it, fills an `ir.EventDecl` (`isEventType`), and
-every lowering reads the event from there. A no-result `func` prop **with no
-default** is required and stays an `ir.Prop`, as android's `onClick func()` is:
-`@name { … }` hands it a func literal (`handledProp`) where it gives an event an
-`ir.EventHandler`. `ast.Param.EventType` answers the same question of the
+says since no func type holds it, is an `ir.Prop` like any other, told apart by
+`Prop.IsEvent`: `Component.Events` is those, `Component.ValueProps` the rest, and
+`EventNamed` and `PropNamed` look a name up in each. A no-result `func` prop
+**with no default** is required and is no event, as android's `onClick func()`
+is: `@name { … }` hands it a func literal (`handledProp`) where it gives an event
+an `ir.EventHandler`. `ast.Param.EventType` answers the same question of the
 source, for the tools that read no IR. `ir.Convert` names a parameter a pass
 left unnamed `v<i>`.
 

@@ -23,7 +23,7 @@ var passTestRootEvents = pass{
 	enabled: func(Features) bool { return true },
 	apply: func(pkg *ir.Package, _ Features, opts Options) error {
 		root := rootComponent(pkg, opts)
-		if pkg == nil || !opts.Tests || root == nil || len(root.Events) == 0 {
+		if pkg == nil || !opts.Tests || root == nil || !root.HasEvents() {
 			return nil
 		}
 		ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
@@ -51,5 +51,5 @@ var passTestRootEvents = pass{
 // rootRaise reports whether s raises one of root's events.
 func rootRaise(s ir.Stmt, root *ir.Component) bool {
 	e, ok := s.(*ir.Emit)
-	return ok && slices.ContainsFunc(root.Events, func(d *ir.EventDecl) bool { return d.Name == e.Name })
+	return ok && root.EventNamed(e.Name) != nil
 }

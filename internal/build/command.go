@@ -119,7 +119,7 @@ func (c *command) bind(t Target) (*interp.Env, error) {
 		return nil, err
 	}
 	env.SetBuildHost(&commandHost{opts: t.Options, release: t.Release})
-	for _, p := range c.node.Props {
+	for p := range c.node.ValueProps() {
 		var v any
 		if e, ok := codegen.OptionField(t.Options, p.Name); ok {
 			v, err = env.Eval(e)
@@ -148,7 +148,7 @@ func ResolveOptions(pkg *ir.Package, t Target) (*ir.StructLit, error) {
 	if err != nil || lang.node == nil {
 		return out, err
 	}
-	for _, p := range lang.node.Props {
+	for p := range lang.node.ValueProps() {
 		v, set := codegen.OptionField(out, p.Name)
 		_, isText := v.(*ir.Literal)
 		if !set || !isText || p.Holds() == nil || p.Holds().Kind != ir.TypeEnum {
@@ -165,7 +165,7 @@ func ResolveOptions(pkg *ir.Package, t Target) (*ir.StructLit, error) {
 	if err != nil {
 		return nil, err
 	}
-	for _, p := range lang.node.Props {
+	for p := range lang.node.ValueProps() {
 		if _, set := codegen.OptionField(out, p.Name); set || p.Default == nil {
 			continue
 		}

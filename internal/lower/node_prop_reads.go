@@ -221,7 +221,7 @@ func nodePropExpr(pkg *ir.Package, n *ir.NodeInst, name string) ir.Expr {
 	if n.Component.In(pkg) == nil {
 		return nil
 	}
-	for _, p := range n.Component.In(pkg).Props {
+	for p := range n.Component.In(pkg).ValueProps() {
 		if p.Name != name {
 			continue
 		}
@@ -260,7 +260,7 @@ func propHolds(pkg *ir.Package, n *ir.NodeInst, field string) ir.Expr {
 	if n.Component.In(pkg) == nil {
 		return nil
 	}
-	for _, p := range n.Component.In(pkg).Props {
+	for p := range n.Component.In(pkg).ValueProps() {
 		if p.Name != field {
 			continue
 		}
@@ -1103,7 +1103,7 @@ func rebaseKeeping(pkg *ir.Package, e ir.Expr, comp *ir.Component, inst ir.Expr,
 	for _, v := range comp.Vars {
 		own[v] = true
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Sym != nil {
 			own[p.Sym] = true
 		}

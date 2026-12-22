@@ -120,7 +120,7 @@ func propRenames(pkg *ir.Package, comp *ir.Component, node *ir.NodeInst) map[str
 		return nil
 	}
 	own := map[ir.Symbol]string{}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Sym != nil {
 			own[p.Sym] = p.Name
 		}

@@ -124,7 +124,7 @@ strip drawn from the records (`testdata/family_data_content.sngl`,
 `component_tabs.txtar`, `cmd/sngl/testdata/tabs_runs.txt`).
 
 **A data component's events are functions of its record**
-(`ir.EventFuncType`): `component action(label string, run func() = null) action` is a
+(`Prop.Type`): `component action(label string, run func() = null) action` is a
 record with a `run func()` field, which the container calls where it means the
 record was acted on -- `a.run()` in its own handler. The call site's handler
 is that function, a lambda closing over the call site's scope, and one nobody

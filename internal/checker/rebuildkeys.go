@@ -104,7 +104,7 @@ func (w *rebuildWalker) node(inst *ir.NodeInst, scope rebuildScope) {
 		return
 	}
 	args := instArgs(inst)
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		a, supplied := args[p.Name]
 		if !supplied {
 			continue
@@ -164,7 +164,7 @@ func (w *rebuildWalker) descend(inst *ir.NodeInst, args map[string]rebuildArg, s
 // parameter was bound to, which is what makes the answer transitive.
 func (w *rebuildWalker) bindings(comp *ir.Component, args map[string]rebuildArg, env map[string]*ir.Type) map[string]*ir.Type {
 	out := map[string]*ir.Type{}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if !p.Holds().HasTypeParam() {
 			continue
 		}
@@ -298,7 +298,7 @@ type rebuildArg struct {
 func instArgs(inst *ir.NodeInst) map[string]rebuildArg {
 	comp := inst.Component.Raw
 	var ordered []*ir.Prop
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Wildcard == "" {
 			ordered = append(ordered, p)
 		}

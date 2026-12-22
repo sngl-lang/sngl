@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -226,13 +227,13 @@ component Counter(label string, count ref[int] = 0, click func() = null) node {
 	if comp.Name != "Counter" {
 		t.Errorf("name = %q, want Counter", comp.Name)
 	}
-	if len(comp.Props) != 2 {
-		t.Errorf("got %d props, want 2", len(comp.Props))
+	if len(slices.Collect(comp.ValueProps())) != 2 {
+		t.Errorf("got %d props, want 2", len(slices.Collect(comp.ValueProps())))
 	}
-	if len(comp.Events) != 1 {
-		t.Errorf("got %d events, want 1", len(comp.Events))
+	if len(slices.Collect(comp.Events())) != 1 {
+		t.Errorf("got %d events, want 1", len(slices.Collect(comp.Events())))
 	}
-	if !comp.Props[1].TwoWay() {
+	if !slices.Collect(comp.ValueProps())[1].TwoWay() {
 		t.Error("count should be bidirectional")
 	}
 }

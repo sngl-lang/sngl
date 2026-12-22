@@ -213,8 +213,8 @@ func NoteReachedMarks(pkg *Package) {
 				// constant as the prop is.
 				forced := true
 				if name := c.LibraryProps.JVM; name != "" {
-					if i := slices.IndexFunc(c.Props, func(p *Prop) bool { return p.Name == name }); i >= 0 {
-						lib.JVM, forced = constBool(pkg, x.PropValue(c.Props[i]), nil)
+					if p := c.PropNamed(name); p != nil {
+						lib.JVM, forced = constBool(pkg, x.PropValue(p), nil)
 					}
 				}
 				if x.AST != nil {
@@ -293,7 +293,7 @@ func (mr *manifestReach) held(e *ManifestElement, stmts []Stmt, in *manifestScop
 		case cc != nil && !in.expanding(cc) && manifestWrapper(pkg, cc, nil):
 			// What the wrapper holds is e's, its props what child gives them.
 			bound := make(map[*Param]boundProp, len(cc.Props))
-			for _, p := range cc.Props {
+			for p := range cc.ValueProps() {
 				if p.Sym != nil {
 					bound[p.Sym] = boundProp{value: child.PropValue(p), written: propWritten(child, p.Name)}
 				}
@@ -330,7 +330,7 @@ func (mr *manifestReach) element(x *NodeInst, c *Component, parent *ManifestElem
 			e.Pos = *pos
 		}
 	}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		// A bool the node leaves out says nothing, as an empty string does:
 		// its default, false, is no answer to a library's true. So does one a
 		// wrapper's prop hands it that the wrapper's node leaves out.

@@ -615,7 +615,7 @@ func (kc *KtIRContext) bindingProp(e ir.Expr) string {
 // a caller binds it (passPropBindings declared the event its writes report),
 // or "".
 func BindingProp(comp *ir.Component, p *ir.Param) string {
-	for _, prop := range comp.Props {
+	for prop := range comp.ValueProps() {
 		if prop.Sym == p && comp.Reports(prop.Name) != nil {
 			return prop.Name
 		}

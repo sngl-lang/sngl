@@ -745,9 +745,9 @@ func (st *releaseTemps) eventType() *ir.Type {
 			if c.Builtin != ir.BuiltinErrorBoundary {
 				continue
 			}
-			for _, e := range c.Events {
-				if e.Name == "error" && len(e.Params) == 1 {
-					st.event = e.Params[0].Type
+			for e := range c.Events() {
+				if e.Name == "error" && len(e.Params()) == 1 {
+					st.event = e.Params()[0].Type
 					return
 				}
 			}

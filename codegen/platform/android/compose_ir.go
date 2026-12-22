@@ -320,7 +320,7 @@ func (cc *irComposeContext) isUserComponent(comp *ir.Component) bool {
 func (cc *irComposeContext) renderUserComponent(n *ir.NodeInst) {
 	var args []string
 	if n.Component.In(cc.kc.Ctx.Pkg) != nil {
-		for _, p := range n.Component.In(cc.kc.Ctx.Pkg).Props {
+		for p := range n.Component.In(cc.kc.Ctx.Pkg).ValueProps() {
 			propVal := codegen.NodeProp(cc.kc.Ctx.Pkg, n, p.Name)
 			if propVal != nil {
 				args = append(args, p.Name+" = "+cc.kc.EvalExpr(propVal))
@@ -620,7 +620,7 @@ func (cc *irComposeContext) renderIntrinsic(n *ir.NodeInst, comp *ir.Component, 
 		composable = cc.kc.NativeName(comp.Foreign.Path, comp.Foreign.Name)
 	}
 	var args []string
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		switch {
 		case p.Name == "then":
 		case p.Name == "modifier":

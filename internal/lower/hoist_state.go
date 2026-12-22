@@ -122,7 +122,7 @@ func (st *blockState) componentOwner(c *ir.Component) *stateOwner {
 	for _, v := range c.Vars {
 		o.names[v.Name] = true
 	}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		o.names[p.Name] = true
 	}
 	for _, f := range c.Funcs {

@@ -197,7 +197,7 @@ func walkVar(v *ir.Var, fns walkFuncs) {
 }
 
 func walkComponent(c *ir.Component, fns walkFuncs, done map[*ir.Func]bool) {
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if fns.expr != nil && p.Default != nil {
 			p.Default = fns.expr(p.Default)
 		}

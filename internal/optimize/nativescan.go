@@ -77,7 +77,7 @@ func pkgHasNativeCall(pkg *ir.Package, cfg *Config) bool {
 	}
 	scanStmts(pkg.Body, visit)
 	for _, comp := range pkg.Components {
-		for _, p := range comp.Props {
+		for p := range comp.ValueProps() {
 			scanExprs(p.Default)
 		}
 		for _, v := range comp.Vars {

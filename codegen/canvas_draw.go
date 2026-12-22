@@ -239,7 +239,7 @@ func enumMemberAt(pkg *ir.Package, n *ir.NodeInst, name string, lit *ir.Literal)
 	if n.Component.In(pkg) == nil || lit.Type == nil || lit.Type.Kind != ir.TypeInt {
 		return "", false
 	}
-	for _, p := range n.Component.In(pkg).Props {
+	for p := range n.Component.In(pkg).ValueProps() {
 		if p.Name != name || p.Holds() == nil || p.Holds().Kind != ir.TypeEnum {
 			continue
 		}

@@ -47,19 +47,14 @@ func rewriteEventTrigger(pkg *ir.Package, call *ir.Call, opts Options) {
 			trig = fn
 		}
 	}
-	var event *ir.EventDecl
-	for _, e := range comp.Events {
-		if e.Name == call.Event {
-			event = e
-		}
-	}
+	event := comp.EventNamed(call.Event)
 	if trig == nil || event == nil {
 		return
 	}
 	// The test hands the event's arguments by position; the override
 	// selected some of its parameters by name.
 	at := map[string]int{}
-	for i, p := range event.Params {
+	for i, p := range event.Params() {
 		at[p.Name] = i
 	}
 	if opts.triggers != nil {

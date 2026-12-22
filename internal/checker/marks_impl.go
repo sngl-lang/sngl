@@ -144,21 +144,21 @@ func markAndroidLibraryFrom(m *mark) error {
 	}
 	names := [2]string{m.args.String("coord"), m.args.String("sha256")}
 	for _, name := range names {
-		i := slices.IndexFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == name })
-		if i < 0 {
+		p := comp.PropNamed(name)
+		if p == nil {
 			return fmt.Errorf("#[android.libraryFrom]: %s declares no prop %q", comp.Name, name)
 		}
-		if p := comp.Props[i]; !p.Const || p.Holds() == nil || p.Holds().Kind != ir.TypeString {
+		if !p.Const || p.Holds() == nil || p.Holds().Kind != ir.TypeString {
 			return fmt.Errorf("#[android.libraryFrom]: the prop %q is a const string, which a build reads where the node is written", name)
 		}
 	}
 	jvm := m.args.String("jvm")
 	if jvm != "" {
-		i := slices.IndexFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == jvm })
-		if i < 0 {
+		p := comp.PropNamed(jvm)
+		if p == nil {
 			return fmt.Errorf("#[android.libraryFrom]: %s declares no prop %q", comp.Name, jvm)
 		}
-		if p := comp.Props[i]; !p.Const || p.Holds() == nil || p.Holds().Kind != ir.TypeBool {
+		if !p.Const || p.Holds() == nil || p.Holds().Kind != ir.TypeBool {
 			return fmt.Errorf("#[android.libraryFrom]: the prop %q is a const bool, which a build reads where the node is written", jvm)
 		}
 	}
@@ -179,7 +179,7 @@ func markManifestElement(m *mark) error {
 	if tag == "" {
 		return fmt.Errorf("#[manifest.element] requires a non-empty tag")
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if !p.Const || p.Holds() == nil || p.Holds().Kind != ir.TypeString && p.Holds().Kind != ir.TypeBool && p.Holds().Kind != ir.TypeInt {
 			return fmt.Errorf("#[manifest.element]: the prop %q is a const string, bool or int, which a build reads where the node is written", p.Name)
 		}
@@ -1526,23 +1526,22 @@ func markWildcard(m *mark) error {
 		if d.Wildcard != "" {
 			return fmt.Errorf("#[wildcard(%q)]: already a wildcard for %q", pat, d.Wildcard)
 		}
+		if m.args.Has("into") && d.IsEvent() {
+			return fmt.Errorf("#[wildcard(%q)]: `into` names where a matched name is bound, which only a component's mark has to say; a handler already carries the name it was written under", pat)
+		}
 		if m.args.Has("into") {
 			return fmt.Errorf("#[wildcard(%q)]: `into` names where a matched name is bound, which only a component's mark has to say; a prop's matched names are its own keys", pat)
+		}
+		// No map for an event: a handler is bound under its own name in the
+		// IR, so the names a wildcard event matched are already distinct
+		// without being collected anywhere.
+		if d.IsEvent() {
+			d.Wildcard = pat
+			return nil
 		}
 		if err := checkWildcardPropType(d); err != nil {
 			return fmt.Errorf("#[wildcard(%q)] on prop %q: %w", pat, d.Name, err)
 		}
-		d.Wildcard = pat
-	case *ir.EventDecl:
-		if d.Wildcard != "" {
-			return fmt.Errorf("#[wildcard(%q)]: already a wildcard for %q", pat, d.Wildcard)
-		}
-		if m.args.Has("into") {
-			return fmt.Errorf("#[wildcard(%q)]: `into` names where a matched name is bound, which only a component's mark has to say; a handler already carries the name it was written under", pat)
-		}
-		// No map, unlike a prop: a handler is bound under its own name in the
-		// IR, so the names a wildcard event matched are already distinct
-		// without being collected anywhere.
 		d.Wildcard = pat
 	default:
 		return fmt.Errorf("#[wildcard(%q)] cannot mark %s; only a component, one of its props or one of its events stands for names nobody declared", pat, ast.DeclFormName(m.decl))
@@ -1573,7 +1572,7 @@ func checkWildcardInto(comp *ir.Component, into string) error {
 	if into == "" {
 		return nil
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Name != into {
 			continue
 		}
@@ -1863,10 +1862,10 @@ func markGenConnects(m *mark) error {
 	if name == "" {
 		return fmt.Errorf("#[gen.connects] names the event as its host knows it, and the name is empty")
 	}
-	evt, ok := m.sym.(*ir.EventDecl)
-	if !ok {
+	evt, prop := m.sym.(*ir.Prop)
+	if !evt.IsEvent() {
 		what := ast.DeclFormName(m.decl)
-		if _, prop := m.sym.(*ir.Prop); prop {
+		if prop {
 			what = "a parameter"
 		}
 		return fmt.Errorf("#[gen.connects] cannot mark %s; it marks an event", what)

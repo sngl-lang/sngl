@@ -450,7 +450,7 @@ func (w *walker) walkMember(ni *ir.NodeInst) ([]emittedNode, error) {
 		return nil, posErr(at, "%s is written into a file at build time, which has nothing to handle an event or fill a slot", comp.Name)
 	}
 	props := map[*ir.Prop]any{}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		var (
 			v   any
 			err error
@@ -596,7 +596,7 @@ func templateArg(env *interp.Env, ni *ir.NodeInst, name string) (string, error) 
 func nodeArg(env *interp.Env, ni *ir.NodeInst, name string) (any, error) {
 	e := argNamed(ni.Props, name)
 	if e == nil {
-		for _, p := range ni.Component.In(env.Pkg).Props {
+		for p := range ni.Component.In(env.Pkg).ValueProps() {
 			if p.Name == name && p.Default != nil {
 				e = p.Default
 			}

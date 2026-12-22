@@ -356,6 +356,9 @@ func (w *walker) component(c *Component) {
 	base := w.scope
 	defer func() { w.scope = base }()
 	for _, p := range c.Props {
+		if p.IsEvent() {
+			continue
+		}
 		w.expr(p.Default)
 	}
 	for _, v := range c.Vars {

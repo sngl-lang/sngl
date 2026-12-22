@@ -150,7 +150,7 @@ func colorAsyncProps(pkg *ir.Package, c *ir.Component, waits map[string]bool) {
 		return
 	}
 	colored := map[ir.Symbol]*ir.Type{}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if p == nil || p.Sym == nil || !waits[p.Name] || p.Type == nil || p.Type.Sig == nil {
 			continue
 		}
@@ -302,7 +302,7 @@ func contextProps(pkg *ir.Package, c *ir.Component) {
 // promoteProps turns each of c's props into a var initialized from the
 // parameter, rewrites the body to read the var, and gives each one a setter.
 func promoteProps(pkg *ir.Package, c *ir.Component) []*ir.Func {
-	if c == nil || len(c.Props) == 0 {
+	if c == nil || !c.HasValueProps() {
 		return nil
 	}
 	symRenames := make(map[ir.Symbol]ir.Symbol, len(c.Props))
@@ -310,7 +310,7 @@ func promoteProps(pkg *ir.Package, c *ir.Component) []*ir.Func {
 	vars := make([]*ir.Var, 0, len(c.Props))
 	setters := make([]*ir.Func, 0, len(c.Props))
 
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if p == nil || p.Sym == nil {
 			continue
 		}

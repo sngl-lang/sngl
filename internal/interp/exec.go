@@ -789,7 +789,7 @@ func (env *Env) writeBound(sym ir.Symbol, val any) error {
 		return nil
 	}
 	var prop *ir.Prop
-	for _, p := range env.Comp.Props {
+	for p := range env.Comp.ValueProps() {
 		if p.TwoWay() && p.Sym != nil && ir.Symbol(p.Sym) == sym {
 			prop = p
 		}
@@ -855,7 +855,7 @@ func writeThroughHandle(m map[string]any, field string, val any) error {
 		return nil
 	}
 	var prop *ir.Prop
-	for _, p := range inst.Component.Raw.Props {
+	for p := range inst.Component.Raw.ValueProps() {
 		if p.Name == field && p.TwoWay() {
 			prop = p
 		}

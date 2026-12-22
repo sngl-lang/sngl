@@ -573,7 +573,7 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 		return nil, fmt.Errorf("%s: a test fires @%s on `#%s`, whose handler reads something a test cannot name -- a slot's parameter, a local of the view -- so the test cannot run it through the instance", handleCallPos(at), event, writtenID(site))
 	}
 	declares := func(name string) bool {
-		return slices.ContainsFunc(owner.Events, func(e *ir.EventDecl) bool { return e.Name == name })
+		return owner.EventNamed(name) != nil
 	}
 	var bad error
 	block = ir.RewriteBlocks(block, func(list []ir.Stmt) []ir.Stmt {

@@ -430,13 +430,6 @@ func (v *irValidator) walkComponent(c *ir.Component) {
 		}
 		v.pop()
 	}
-	for i, e := range c.Events {
-		v.push(fmt.Sprintf("events[%d]", i))
-		if e.Name == "" {
-			v.fail("event has no name")
-		}
-		v.pop()
-	}
 	for i, va := range c.Vars {
 		v.push(fmt.Sprintf("vars[%d]", i))
 		v.walkVar(va, va.IsConst)

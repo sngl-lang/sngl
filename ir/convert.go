@@ -273,7 +273,7 @@ func (c *converter) convertComponent(comp *Component) *ast.ComponentDecl {
 
 	// Build prop list.
 	var props []ast.Param
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		param := ast.Param{
 			Name:  p.Name,
 			Type:  c.convertType(p.Type),
@@ -284,8 +284,8 @@ func (c *converter) convertComponent(comp *Component) *ast.ComponentDecl {
 		}
 		props = append(props, param)
 	}
-	for _, e := range comp.Events {
-		props = append(props, c.convertEventDecl(e))
+	for e := range comp.Events() {
+		props = append(props, c.convertEvent(e))
 	}
 	for _, s := range comp.Slots {
 		ct := c.slotType(s)
@@ -1298,12 +1298,12 @@ func (c *converter) convertParamList(params []*Param) ast.ParamList {
 	return pl
 }
 
-// convertEventDecl spells an event as the `func` parameter it is,
+// convertEvent spells an event as the `func` parameter it is,
 // `done func() = null`. A parameter the IR carries without a name -- one a
 // pass synthesized -- is given one, as a declaration's have.
-func (c *converter) convertEventDecl(e *EventDecl) ast.Param {
+func (c *converter) convertEvent(e *Prop) ast.Param {
 	ft := &ast.FuncType{}
-	for i, p := range c.convertParamList(e.Params).Params {
+	for i, p := range c.convertParamList(e.Params()).Params {
 		if p.Name == "" {
 			p.Name = fmt.Sprintf("v%d", i)
 		}

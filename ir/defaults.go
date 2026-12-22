@@ -293,7 +293,7 @@ func normalizeComponent(c *Component) {
 	if c == nil {
 		return
 	}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if p.Default == nil {
 			p.Default = ZeroExpr(p.Holds())
 		} else {

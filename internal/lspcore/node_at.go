@@ -220,9 +220,9 @@ func nodeEventItems(n *ir.NodeInst, used map[string]bool) []CompletionItem {
 }
 
 // irEventSignature spells an event's parameter list as it is declared.
-func irEventSignature(e *ir.EventDecl) string {
-	parts := make([]string, len(e.Params))
-	for i, p := range e.Params {
+func irEventSignature(e *ir.Prop) string {
+	parts := make([]string, len(e.Params()))
+	for i, p := range e.Params() {
 		parts[i] = strings.TrimSpace(p.Name + " " + p.Type.String())
 	}
 	return "(" + strings.Join(parts, ", ") + ")"

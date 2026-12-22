@@ -119,9 +119,6 @@ func (r *Reached) decl(sym Symbol) {
 			r.typ(p.Type)
 			r.expr(p.Default)
 		}
-		for _, e := range d.Events {
-			r.params(e.Params)
-		}
 		for _, s := range d.Slots {
 			r.slot(s)
 		}

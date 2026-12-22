@@ -74,7 +74,7 @@ func CapturesEnclosingState(nested *Component, owners map[*Component]*Component)
 				enclosing[fn] = true
 			}
 		})
-		for _, p := range owner.Props {
+		for p := range owner.ValueProps() {
 			// Sym is minted on the first reference, so a prop nothing names
 			// has none.
 			if p.Sym != nil {

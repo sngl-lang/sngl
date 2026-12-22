@@ -753,7 +753,7 @@ func declaresEvent(pkg *ir.Package, t *ir.Type, name string) bool {
 	if !ok {
 		return true
 	}
-	return slices.ContainsFunc(comp.Events, func(e *ir.EventDecl) bool { return e.Name == name })
+	return comp.EventNamed(name) != nil
 }
 
 // handedTheNode is handler as a connect taking want hands it: where want

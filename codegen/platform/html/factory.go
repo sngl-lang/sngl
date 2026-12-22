@@ -218,7 +218,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 	// bare identifier rather than `state.x` -- which is what makes the closure
 	// the record.
 	names := make([]string, 0, len(comp.Props)+len(comp.Vars))
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		names = append(names, p.Name)
 	}
 	for _, v := range comp.Vars {
@@ -228,7 +228,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 	// A prop keeps the name its call sites bind (passReservedNames), so one
 	// JavaScript reserves -- settings.kept's `default` -- is a local of
 	// another spelling.
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if local := javascript.SafeIdent(p.Name); local != p.Name {
 			ctx = ctx.WithRenamedLocal(p.Name, local)
 		}
@@ -245,7 +245,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 	fmt.Fprintf(b, "\tconst %s = document.createElement(\"div\");\n", instanceRootLocal)
 	fmt.Fprintf(b, "\t%s.style.display = \"contents\";\n", instanceRootLocal)
 
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		read := fmt.Sprintf("props.%s", p.Name)
 		if p.Default != nil {
 			// Parenthesized: an arrow function binds looser than `??`, so a
@@ -380,7 +380,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 	}
 	fmt.Fprintf(b, "\t\t%s: %s,\n", instanceRootField, instanceRootLocal)
 	fmt.Fprintf(b, "\t\t%s() { %s },\n", instanceDestroyMethod, instanceTeardownCall(comp))
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		setter := ir.ComponentSetter(p.Name)
 		if !componentHasFunc(comp, setter) {
 			continue
@@ -391,7 +391,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 	// which a write of it hands on (lower's page_refresh.go).
 	for _, f := range comp.Funcs {
 		prop, ok := strings.CutPrefix(f.Name, ir.ComponentSetter(""))
-		if !ok || slices.ContainsFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == prop }) {
+		if !ok || comp.PropNamed(prop) != nil {
 			continue
 		}
 		fmt.Fprintf(b, "\t\t%s: %s,\n", instanceUpdateMethod(prop), f.Name)

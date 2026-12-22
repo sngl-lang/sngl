@@ -122,7 +122,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	}
 
 	propNames := make(map[string]bool, len(comp.Props))
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		propNames[p.Name] = true
 	}
 
@@ -215,7 +215,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 	for _, p := range n.Props {
 		written[p.Name] = true
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if written[p.Name] {
 			continue
 		}

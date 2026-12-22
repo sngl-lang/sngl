@@ -428,7 +428,7 @@ func (d *dataFamilies) method(recv ir.Expr, name string, ret *ir.Type, fn *ir.La
 // population renders.
 func (d *dataFamilies) record(fam *ir.Component, n *ir.NodeInst, depth int) ir.Expr {
 	lit := &ir.StructLit{Type: d.recordType(fam), Def: ir.RefTo(fam.Record.In(d.pkg))}
-	for _, fp := range fam.Props {
+	for fp := range fam.ValueProps() {
 		if slot := fam.DataSlotOf(fp); slot != nil {
 			if list := d.slotList(n, slot, depth+1); list != nil {
 				lit.Fields = append(lit.Fields, ir.FieldInit{Name: fp.Name, Value: list})
@@ -447,7 +447,7 @@ func (d *dataFamilies) record(fam *ir.Component, n *ir.NodeInst, depth int) ir.E
 		}
 		lit.Fields = append(lit.Fields, ir.FieldInit{Name: fp.Name, Value: v})
 	}
-	for _, e := range fam.Events {
+	for e := range fam.Events() {
 		lit.Fields = append(lit.Fields, ir.FieldInit{Name: e.Name, Value: d.eventFunc(e, n)})
 	}
 	if cs := fam.ContentSlot(); cs != nil {
@@ -500,8 +500,8 @@ func (d *dataFamilies) readsLoopVar(body []ir.Stmt) string {
 // eventFunc is what a record's event field holds: the handler n's call site
 // wrote, as a function taking every parameter the event declares -- a handler
 // may bind fewer -- or, where none was written, one that does nothing.
-func (d *dataFamilies) eventFunc(e *ir.EventDecl, n *ir.NodeInst) *ir.Lambda {
-	typ := ir.EventFuncType(e)
+func (d *dataFamilies) eventFunc(e *ir.Prop, n *ir.NodeInst) *ir.Lambda {
+	typ := e.Type
 	fn := &ir.Func{}
 	for _, h := range n.Handlers {
 		if h.Name == e.Name && h.Func != nil {
@@ -509,8 +509,8 @@ func (d *dataFamilies) eventFunc(e *ir.EventDecl, n *ir.NodeInst) *ir.Lambda {
 			break
 		}
 	}
-	params := make([]*ir.Param, len(e.Params))
-	for i, p := range e.Params {
+	params := make([]*ir.Param, len(e.Params()))
+	for i, p := range e.Params() {
 		if i < len(fn.Params) {
 			params[i] = fn.Params[i]
 			continue

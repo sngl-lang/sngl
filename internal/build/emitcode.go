@@ -202,7 +202,7 @@ func (w *codeWalker) walkMember(ni *ir.NodeInst) ([]codeStmt, error) {
 			return nil, posErr(at, "%s contributes a value to its family's code, which has nowhere to put children", comp.Name)
 		}
 		m := &codeMember{decl: w.table.decl(comp), props: map[string]exprRef{}, events: map[string]handlerRef{}}
-		for _, p := range comp.Props {
+		for p := range comp.ValueProps() {
 			switch arg := argNamed(ni.Props, p.Name); {
 			case arg != nil:
 				m.props[p.Name] = w.table.expr(w.subst(arg))
@@ -227,7 +227,7 @@ func (w *codeWalker) walkMember(ni *ir.NodeInst) ([]codeStmt, error) {
 		return nil, posErr(at, "%s renders itself, which a generated family's content cannot: nothing in it is decided before the program runs", comp.Name)
 	}
 	frame := map[ir.Symbol]ir.Expr{}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		var e ir.Expr
 		switch arg := argNamed(ni.Props, p.Name); {
 		case arg != nil:
@@ -424,7 +424,7 @@ func (r *snglRunner) member(at ast.Pos, m *codeMember) (ir.Stmt, error) {
 		return nil, posErr(at, "the %s family generates code for %s, and %s's gen.node gives no value to contribute", r.family.Name, describe(r.t), comp.Name)
 	}
 	props := map[ir.Symbol]ir.Expr{}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if ref, ok := m.props[p.Name]; ok && p.Sym != nil {
 			props[p.Sym] = r.table.exprs[ref]
 		}

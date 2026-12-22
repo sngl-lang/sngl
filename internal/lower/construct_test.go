@@ -107,7 +107,7 @@ func TestUnwritableUnmarkedPropIsReported(t *testing.T) {
 	if err := lowerComponentProps(pkg, without("reactivity"), Options{}); err != nil {
 		t.Fatalf("lower props: %v", err)
 	}
-	for _, p := range cardComponent(t, pkg).Props {
+	for p := range cardComponent(t, pkg).ValueProps() {
 		p.Construct = false
 	}
 	err := lowerReactivity(pkg, without("reactivity"), Options{})

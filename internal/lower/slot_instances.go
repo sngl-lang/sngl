@@ -323,7 +323,7 @@ func propIsConst(comp *ir.Component, prop string) bool {
 	if comp == nil {
 		return false
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p != nil && p.Name == prop {
 			return p.Const
 		}
@@ -333,26 +333,14 @@ func propIsConst(comp *ir.Component, prop string) bool {
 
 // propIsConstruct reports whether comp declared prop with #[construct].
 func propIsConstruct(comp *ir.Component, prop string) bool {
-	if comp == nil {
-		return false
-	}
-	for _, p := range comp.Props {
-		if p != nil && p.Name == prop {
-			return p.Construct
-		}
-	}
-	return false
+	p := comp.PropNamed(prop)
+	return p != nil && p.Construct
 }
 
 // propValueType is the declared type of one of comp's props.
 func propValueType(comp *ir.Component, prop string) *ir.Type {
-	if comp == nil {
-		return nil
-	}
-	for _, p := range comp.Props {
-		if p != nil && p.Name == prop {
-			return p.Holds()
-		}
+	if p := comp.PropNamed(prop); p != nil {
+		return p.Holds()
 	}
 	return nil
 }

@@ -397,7 +397,7 @@ func bindRootProps(pkg *ir.Package, comp *ir.Component) {
 	}
 	vars := map[ir.Symbol]*ir.Var{}
 	var bound []*ir.Var
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Sym == nil {
 			continue
 		}
@@ -418,7 +418,7 @@ func bindRootProps(pkg *ir.Package, comp *ir.Component) {
 	}
 	// Ahead of the component's own, whose initializers may read them.
 	comp.Vars = append(bound, comp.Vars...)
-	comp.Props = nil
+	comp.Props = slices.Collect(comp.Events())
 	_ = ir.Walk(comp, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok && id.Sym.In(pkg) != nil {
 			if v, ok := vars[id.Sym.In(pkg)]; ok {

@@ -961,7 +961,7 @@ func nodeEffectiveFocusable(pkg *ir.Package, n *ir.NodeInst) bool {
 	if n.Component.In(pkg) == nil {
 		return false
 	}
-	for _, p := range n.Component.In(pkg).Props {
+	for p := range n.Component.In(pkg).ValueProps() {
 		if p.Name == "focusable" && p.Default != nil {
 			if lit, ok := p.Default.(*ir.Literal); ok {
 				return lit.Value == "true"

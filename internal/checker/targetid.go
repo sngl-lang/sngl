@@ -171,8 +171,6 @@ func (c *checker) overrideSelection(decl *ast.ComponentDecl, base *ir.Component)
 		switch prop := props[pd.Name]; {
 		case prop != nil:
 			want, found = prop.Type, true
-		case base.EventNamed(pd.Name) != nil:
-			want, found = ir.EventFuncType(base.EventNamed(pd.Name)), true
 		case slots[pd.Name]:
 			found = true
 			if pd.Type != nil {

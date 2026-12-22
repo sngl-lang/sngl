@@ -2,7 +2,6 @@ package checker
 
 import (
 	"fmt"
-	"slices"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
@@ -145,7 +144,7 @@ func (c *checker) bindPlatformOp(pm protocolMark) {
 // parameter is named as.
 func (c *checker) bindSet(pm protocolMark, comp *ir.Component) {
 	prop := pm.fn.Params[1].Name
-	if !slices.ContainsFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == prop }) {
+	if comp.PropNamed(prop) == nil {
 		c.error(pm.pos, "#[gen.protocol(set)] sets the prop its value parameter is named as, and %s has no prop %s", comp.Name, prop)
 		return
 	}
@@ -164,8 +163,8 @@ func (c *checker) bindSet(pm protocolMark, comp *ir.Component) {
 // node as an event of the prop's name.
 func (c *checker) bindOn(pm protocolMark, comp *ir.Component) {
 	event := pm.fn.Params[1].Name
-	isEvent := slices.ContainsFunc(comp.Events, func(e *ir.EventDecl) bool { return e.Name == event })
-	isReport := slices.ContainsFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == event && p.TwoWay() })
+	isEvent := comp.EventNamed(event) != nil
+	isReport := comp.PropNamed(event).TwoWay()
 	if !isEvent && !isReport {
 		c.error(pm.pos, "#[gen.protocol(on)] connects the event its handler parameter is named as, and %s has no event @%s nor two-way prop %s", comp.Name, event, event)
 		return
@@ -184,8 +183,8 @@ func (c *checker) bindOn(pm protocolMark, comp *ir.Component) {
 // names, or to a two-way prop's report, as bindOn does.
 func (c *checker) bindFire(pm protocolMark, comp *ir.Component) {
 	event := pm.event
-	isEvent := slices.ContainsFunc(comp.Events, func(e *ir.EventDecl) bool { return e.Name == event })
-	isReport := slices.ContainsFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == event && p.TwoWay() })
+	isEvent := comp.EventNamed(event) != nil
+	isReport := comp.PropNamed(event).TwoWay()
 	if !isEvent && !isReport {
 		c.error(pm.pos, "#[gen.fires(%q)] fires an event of %s, which has no event @%s nor two-way prop %s", event, comp.Name, event, event)
 		return

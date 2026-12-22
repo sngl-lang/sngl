@@ -71,7 +71,7 @@ func lowerAllPropBindings(pkg *ir.Package, _ Features, _ Options) error {
 
 // holdValues makes each two-way prop of c the plain prop of what it holds.
 func holdValues(c *ir.Component) {
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if p.TwoWay() {
 			p.Type = p.Holds()
 			if p.Sym != nil {
@@ -95,9 +95,9 @@ func rewritePropBindingStmts(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	return stmts
 }
 
-// lowerPropBindings transforms every binding on inst into EventDecl +
+// lowerPropBindings transforms every binding on inst into an event +
 // EventHandler pairs. For `count=&steps`:
-//  1. Adds EventDecl{Name:"count", Params:[prop.Type]} to the child component (idempotent).
+//  1. Adds an event `count func(v T)` to the child component (idempotent).
 //  2. Rewrites count+=1 / count=x / count!! in the component body/funcs to
 //     ir.Emit{Name:"count", Args:[newVal]}. A platform override reports what
 //     its control holds the same way, by writing the prop in the handler of
@@ -128,13 +128,11 @@ func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 			continue
 		}
 
-		// 1. Add synthetic EventDecl to component (idempotent).
+		// 1. Add the reporting event to the component (idempotent).
 		if !hasBindingEvent(comp, name) {
-			comp.Events = append(comp.Events, &ir.EventDecl{
-				Name:   name,
-				Report: true,
-				Params: []*ir.Param{{Name: name, Type: prop.Holds()}},
-			})
+			report := ir.NewEvent(name, []*ir.Param{{Name: name, Type: prop.Holds()}})
+			report.Report = true
+			comp.Props = append(comp.Props, report)
 			// 2. Rewrite prop assignments/toggles → emit in component. A body
 			// handing the prop on to what it renders -- an override's
 			// `Toplevel(visible=visible)` -- writes it through that binding,
@@ -183,7 +181,7 @@ func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 // in comp.Body and comp.Funcs to emit the corresponding event instead.
 func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName string, propType *ir.Type) {
 	prop := propRef{pkg: pkg, name: propName}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Name == propName {
 			prop.sym = p.Sym
 		}
@@ -370,12 +368,7 @@ func findBidiProp(comp *ir.Component, name string) *ir.Prop {
 // (to keep the operation idempotent when a component is used at multiple
 // binding sites).
 func hasBindingEvent(comp *ir.Component, name string) bool {
-	for _, e := range comp.Events {
-		if e.Name == name {
-			return true
-		}
-	}
-	return false
+	return comp.EventNamed(name) != nil
 }
 
 // wroteMark is in the name of every local propMutation and relayWrites hold

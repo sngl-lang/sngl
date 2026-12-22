@@ -265,7 +265,7 @@ func UnboundProps(comp *Component, n *NodeInst) []*Prop {
 		return nil
 	}
 	var out []*Prop
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if !p.TwoWay() || p.Wildcard != "" {
 			continue
 		}

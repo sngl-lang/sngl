@@ -51,7 +51,7 @@ func lowerInstanceEvents(pkg *ir.Package, _ Features, opts Options) error {
 	// order.
 	syms := map[*ir.Component]map[string]*ir.Param{}
 	for _, c := range pkg.Components {
-		if c == nil || c == root || !ir.RuntimeInstance(pkg, c) || len(c.Events) == 0 {
+		if c == nil || c == root || !ir.RuntimeInstance(pkg, c) || !c.HasEvents() {
 			continue
 		}
 		if m := eventProps(c); len(m) > 0 {
@@ -85,8 +85,8 @@ func lowerInstanceEvents(pkg *ir.Package, _ Features, opts Options) error {
 // so the prop holding its handler is `__on_<prop>`. Skipped once that prop
 // exists, which keeps running the pass twice a no-op.
 func eventProps(c *ir.Component) map[string]*ir.Param {
-	byName := make(map[string]*ir.Param, len(c.Events))
-	for _, e := range c.Events {
+	byName := make(map[string]*ir.Param, len(c.Props))
+	for e := range c.Events() {
 		if e == nil || byName[e.Name] != nil {
 			continue
 		}
@@ -116,28 +116,23 @@ func eventProps(c *ir.Component) map[string]*ir.Param {
 
 // eventParams is the signature an event's handler is called with: the
 // event's declared parameters, each given a name the lambda can bind.
-func eventParams(e *ir.EventDecl) []*ir.Param {
-	if e == nil || len(e.Params) == 0 {
+func eventParams(e *ir.Prop) []*ir.Param {
+	if e == nil || len(e.Params()) == 0 {
 		return nil
 	}
-	out := make([]*ir.Param, len(e.Params))
-	for i, p := range e.Params {
+	out := make([]*ir.Param, len(e.Params()))
+	for i, p := range e.Params() {
 		out[i] = &ir.Param{Name: fmt.Sprintf("__e%d", i), Type: p.Type}
 	}
 	return out
 }
 
 // eventNamed is comp's declaration of that event, or nil.
-func eventNamed(comp *ir.Component, name string) *ir.EventDecl {
+func eventNamed(comp *ir.Component, name string) *ir.Prop {
 	if comp == nil {
 		return nil
 	}
-	for _, e := range comp.Events {
-		if e != nil && e.Name == name {
-			return e
-		}
-	}
-	return nil
+	return comp.EventNamed(name)
 }
 
 // padParams and padArgs make both ends of an event agree with the declaration.
@@ -198,7 +193,7 @@ func rewriteEmits(c *ir.Component, byName map[string]*ir.Param) {
 // is why the declaration's parameter name is never the one that matters.
 func handlersToProps(pkg *ir.Package, n *ir.NodeInst, byName map[string]*ir.Param) {
 	declared := map[string]bool{}
-	for _, e := range n.Component.In(pkg).Events {
+	for e := range n.Component.In(pkg).Events() {
 		if e != nil {
 			declared[e.Name] = true
 		}

@@ -2,6 +2,7 @@ package codegen
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 
 	"duckfam.us/sngl/ir"
@@ -23,7 +24,6 @@ type ViewCtx struct {
 type ComponentCtx struct {
 	Component *ir.Component
 	Props     []*ir.Prop
-	Events    []*ir.EventDecl
 	Vars      []*ir.Var
 	Funcs     []*ir.Func
 	Body      []ir.Stmt
@@ -59,8 +59,7 @@ func componentsFor(comps []*ir.Component) []*ComponentCtx {
 		}
 		cc := &ComponentCtx{
 			Component: c,
-			Props:     c.Props,
-			Events:    c.Events,
+			Props:     slices.Collect(c.ValueProps()),
 			Vars:      c.Vars,
 			Funcs:     c.Funcs,
 			Body:      c.Stmts,

@@ -18,8 +18,8 @@ func TestInstanceEventsRewritesAnEmitInSlotContent(t *testing.T) {
 	// A handler on a node inside slot content the body supplies, one inside a
 	// context provider, and one in a lifted lambda.
 	picker := &ir.Component{
-		Name:   "picker",
-		Events: []*ir.EventDecl{{Name: "pick"}},
+		Name:  "picker",
+		Props: []*ir.Prop{ir.NewEvent("pick", nil)},
 		Stmts: []ir.Stmt{
 			&ir.NodeInst{Name: "panel", Slots: map[string]*ir.SlotContent{
 				"header": {Body: []ir.Stmt{&ir.NodeInst{

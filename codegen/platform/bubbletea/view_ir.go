@@ -1588,7 +1588,7 @@ func (vc *irViewContext) renderUserComponent(n *ir.NodeInst, resultVar string) {
 
 	var args []string
 	if n.Component.In(vc.gc.Ctx.Pkg) != nil {
-		for _, p := range n.Component.In(vc.gc.Ctx.Pkg).Props {
+		for p := range n.Component.In(vc.gc.Ctx.Pkg).ValueProps() {
 			propVal := codegen.NodeProp(vc.gc.Ctx.Pkg, n, p.Name)
 			if propVal != nil {
 				args = append(args, vc.gc.EvalExpr(propVal))

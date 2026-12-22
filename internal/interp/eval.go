@@ -3565,9 +3565,9 @@ func (env *Env) runTrigger(m map[string]any, n *Node, fn *ir.Func, args func() (
 	// The test hands the event's arguments, by position; the override
 	// selected some of the event's parameters, by name.
 	at := map[string]int{}
-	for _, e := range n.Component.Events {
+	for e := range n.Component.Events() {
 		if e.Name == fn.Trigger {
-			for i, p := range e.Params {
+			for i, p := range e.Params() {
 				at[p.Name] = i
 			}
 		}

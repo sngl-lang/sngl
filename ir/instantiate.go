@@ -157,10 +157,8 @@ func ownComponentDecls(c *Component) map[uintptr]bool {
 		if p != nil && p.Sym != nil {
 			add(p.Sym)
 		}
-	}
-	for _, e := range c.Events {
-		if e != nil {
-			params(e.Params)
+		if p.IsEvent() {
+			params(p.Params())
 		}
 	}
 	var slots func([]*SlotDecl)

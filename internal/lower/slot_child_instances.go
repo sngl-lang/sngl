@@ -212,7 +212,7 @@ func (st *slotChildSynth) synthesize(n *ir.NodeInst) *ir.NodeInst {
 	}
 	st.liftConstructProps(n, l, local)
 	st.liftValues(n, l, local)
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if !p.Construct {
 			st.cells[p.Sym] = true
 		}
@@ -374,15 +374,15 @@ func liftHandler(pkg *ir.Package, h *ir.EventHandler, l *lift, bound []*ir.Param
 		reads = append(reads, p)
 		emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: v.SymName(), Type: v.SymType(), Sym: ir.RefTo(v)}})
 	}
-	decl := &ir.EventDecl{Name: name}
+	var params []*ir.Param
 	lifted := h.Func
 	if len(emit.Args) > 0 {
 		moved := *h.Func
 		moved.Params = append(slices.Clip(h.Func.Params), reads...)
 		lifted = &moved
-		decl.Params = moved.Params
+		params = moved.Params
 	}
-	l.comp.Events = append(l.comp.Events, decl)
+	l.comp.Props = append(l.comp.Props, ir.NewEvent(name, params))
 	l.inst.Handlers = append(l.inst.Handlers, ir.EventHandler{Name: name, Func: lifted})
 	// What is left on the node inside the component is the emit: the
 	// host event still fires, and firing it is what calls out.

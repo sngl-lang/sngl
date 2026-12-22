@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"iter"
 	"maps"
 	"slices"
 	"strings"
@@ -408,7 +409,36 @@ func (p *Package) NoteFamilyKind(f *Component) {
 	p.FamilyKinds[f] = true
 }
 
-// PropNamed is c's prop declared with that name, or nil. A wildcard prop
+// ValueProps ranges over c's props but for its events, in declaration order:
+// what a call site gives a value and a body reads.
+func (c *Component) ValueProps() iter.Seq[*Prop] { return c.propsThat(false) }
+
+// Events ranges over c's props a caller may hand a handler or leave out
+// (Prop.IsEvent), in declaration order.
+func (c *Component) Events() iter.Seq[*Prop] { return c.propsThat(true) }
+
+// HasEvents reports whether c declares an event.
+func (c *Component) HasEvents() bool {
+	return c != nil && slices.ContainsFunc(c.Props, (*Prop).IsEvent)
+}
+
+// HasValueProps reports whether c declares a prop that is no event.
+func (c *Component) HasValueProps() bool {
+	return c != nil && slices.ContainsFunc(c.Props, func(p *Prop) bool { return !p.IsEvent() })
+}
+
+func (c *Component) propsThat(event bool) iter.Seq[*Prop] {
+	return func(yield func(*Prop) bool) {
+		for _, p := range c.Props {
+			if p.IsEvent() == event && !yield(p) {
+				return
+			}
+		}
+	}
+}
+
+// PropNamed is c's prop declared with that name, or nil; an event is
+// EventNamed's to find. A wildcard prop
 // (Prop.Wildcard) is found by its own name only; the names its pattern
 // accepts are the caller's to match. Nil-safe on the receiver.
 func (c *Component) PropNamed(name string) *Prop {
@@ -416,7 +446,7 @@ func (c *Component) PropNamed(name string) *Prop {
 		return nil
 	}
 	for _, p := range c.Props {
-		if p != nil && p.Name == name {
+		if p != nil && p.Name == name && !p.IsEvent() {
 			return p
 		}
 	}
@@ -449,19 +479,16 @@ func (c *Component) ContentSlot() *SlotDecl {
 }
 
 // EventNamed is the event c declares by name, nil where it declares none.
-func (c *Component) EventNamed(name string) *EventDecl {
-	for _, e := range c.Events {
-		if e.Name == name {
+func (c *Component) EventNamed(name string) *Prop {
+	if c == nil {
+		return nil
+	}
+	for _, e := range c.Props {
+		if e.Name == name && e.IsEvent() {
 			return e
 		}
 	}
 	return nil
-}
-
-// EventFuncType is the function a data component's event is a field of its
-// record as: one taking the event's parameters and returning nothing.
-func EventFuncType(e *EventDecl) *Type {
-	return &Type{Kind: TypeFunc, Sig: &FuncSig{Params: e.Params}}
 }
 
 // IsDataMember reports whether c is a data component (Component.Data): a
@@ -482,11 +509,11 @@ func IsFamilyValue(c *Component) bool {
 	if c == nil || c.Family.Raw == nil {
 		return false
 	}
-	if len(c.Family.Raw.Props) == 0 {
+	if !c.Family.Raw.HasValueProps() {
 		return true
 	}
-	for _, fp := range c.Family.Raw.Props {
-		for _, p := range c.Props {
+	for fp := range c.Family.Raw.ValueProps() {
+		for p := range c.ValueProps() {
 			if p.Name == fp.Name {
 				return true
 			}
@@ -1741,7 +1768,6 @@ type Component struct {
 	// arguments.
 	TypeParams []TypeParam `json:",omitempty"`
 	Props      []*Prop
-	Events     []*EventDecl
 	Slots      []*SlotDecl `json:",omitempty"`
 
 	ChildrenType *Type
@@ -1801,17 +1827,6 @@ type Prop struct {
 	// Frozen says the checked package holds it, shared by every build
 	// (FreezeShared). A build's copy is not.
 	Frozen bool `json:"-"`
-	Name   string
-	// Type is the declared type: `ref[T]` for a two-way prop, until
-	// passPropBindings leaves it the T it holds and an event reporting its
-	// writes (EventDecl.Report).
-	Type    *Type
-	Default Expr // nil if no default
-	// Wildcard is the RE2 pattern from #[platforms.wildcard] written on the
-	// prop: a prop name nobody declared is accepted at a call site when the
-	// pattern matches it whole, and its value checked against Type. Empty for
-	// an ordinary prop, which only its own name binds.
-	Wildcard string `json:",omitempty"`
 	// Construct is the #[macro.construct] mark: the prop is read while the
 	// instance is being built and never again, so writing it afterwards would
 	// reach nothing. Lowering gives such a prop no setter and rebuilds the
@@ -1821,14 +1836,31 @@ type Prop struct {
 	// Const is the `const` prefix: the argument at every call site is a
 	// compile-time value, and so is the default. Sym.Const mirrors it.
 	Const bool `json:",omitempty"`
-	// Doc is the comment written on the prop in its declaration
-	// (ast.CommentDoc).
-	Doc string `json:",omitempty"`
+	// Report says passPropBindings declared the event, to report each write of
+	// the two-way prop it is named for.
+	Report bool `json:",omitempty"`
 	// DefaultWritten records that the declaration gave this prop a default,
 	// from registration on. Default itself is checked with the declaring
 	// component's body, so a call checked first sees nil there; what makes
 	// the prop optional is that one was written.
 	DefaultWritten bool `json:",omitempty"`
+	Name           string
+	// Type is the declared type: `ref[T]` for a two-way prop, until
+	// passPropBindings leaves it the T it holds and an event reporting its
+	// writes (Report).
+	Type    *Type
+	Default Expr // nil if no default
+	// Wildcard is the RE2 pattern from #[platforms.wildcard] written on the
+	// prop: a prop name nobody declared is accepted at a call site when the
+	// pattern matches it whole, and its value checked against Type. Empty for
+	// an ordinary prop, which only its own name binds.
+	Wildcard string `json:",omitempty"`
+	// Connects is the name the host knows the event by, from #[gen.connects];
+	// empty where it is the event's own.
+	Connects string `json:",omitempty"`
+	// Doc is the comment written on the prop in its declaration
+	// (ast.CommentDoc).
+	Doc string `json:",omitempty"`
 	// Sym is the Param that Idents referring to this prop inside the
 	// component body resolve to. A prop is declared into the body's scope as
 	// a parameter; the checker visits a component's bodies more than once, so
@@ -1848,39 +1880,46 @@ func (p *Prop) Holds() *Type {
 	return p.Type
 }
 
+// NewEvent is an event of that name whose handler receives params.
+func NewEvent(name string, params []*Param) *Prop {
+	return EventOf(name, FuncOf(params, nil))
+}
+
+// EventOf is an event of that name and func type.
+func EventOf(name string, typ *Type) *Prop {
+	return &Prop{Name: name, Type: typ, Default: &Literal{Type: TypNull, Value: "null"}, DefaultWritten: true}
+}
+
+// IsEvent reports whether p is an event: a func with no result that defaults
+// to null, so a caller may leave it out and calling it then does nothing.
+func (p *Prop) IsEvent() bool {
+	if p == nil || p.Const || p.Type == nil || p.Type.Kind != TypeFunc || p.Type.Sig == nil {
+		return false
+	}
+	if r := p.Type.Sig.Return; r != nil && r.Kind != TypeVoid {
+		return false
+	}
+	lit, ok := p.Default.(*Literal)
+	return ok && lit.Type != nil && lit.Type.Kind == TypeNull
+}
+
+// Params are what a handler of the event p receives, in order. A handler
+// binds them by position and may stop short, so the names are documentation
+// rather than contract, and one a pass made carries none.
+func (p *Prop) Params() []*Param {
+	if p == nil || p.Type == nil || p.Type.Sig == nil {
+		return nil
+	}
+	return p.Type.Sig.Params
+}
+
 // Reports is the event passPropBindings declared to report the writes of c's
 // two-way prop name, or nil.
-func (c *Component) Reports(name string) *EventDecl {
+func (c *Component) Reports(name string) *Prop {
 	if e := c.EventNamed(name); e != nil && e.Report {
 		return e
 	}
 	return nil
-}
-
-// EventDecl is a resolved event declaration on a component.
-type EventDecl struct {
-	// Frozen says the checked package holds it, shared by every build
-	// (FreezeShared). A build's copy is not.
-	Frozen bool `json:"-"`
-	Name   string
-	// Params are what a handler receives, in order: the FuncSig shape. A
-	// handler binds them by position, the way a func literal binds its
-	// parameters, and may stop short -- so unlike a slot's, the names here are
-	// documentation rather than contract, and an entry with none carries "".
-	// They are declared as a function's are, so each written one is named;
-	// `@done()` and a bare `@tick` are none.
-	Params []*Param `json:",omitempty"`
-	// Wildcard is the pattern this event answers to beyond its own name, from
-	// #[wildcard]. Empty for an ordinary event.
-	Wildcard string `json:",omitempty"`
-	// Report says passPropBindings declared the event, to report each write of
-	// the two-way prop it is named for.
-	Report bool `json:",omitempty"`
-	// Doc is the comment written on the event in its declaration.
-	Doc string `json:",omitempty"`
-	// Connects is the name the host knows the event by, from #[gen.connects];
-	// empty where it is the event's own.
-	Connects string `json:",omitempty"`
 }
 
 // SlotDecl is a resolved slot declaration: a parameter whose type is a

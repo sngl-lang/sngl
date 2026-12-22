@@ -2,7 +2,6 @@ package android
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 
 	"duckfam.us/sngl/codegen/lang/kotlin"
@@ -112,9 +111,9 @@ func eventParamName(e string) string { return "on" + strings.ToUpper(e[:1]) + e[
 
 func eventParams(pkg *ir.Package, comp *ir.Component) []string {
 	var out []string
-	for _, e := range comp.Events {
-		types := make([]string, len(e.Params))
-		for i, p := range e.Params {
+	for e := range comp.Events() {
+		types := make([]string, len(e.Params()))
+		for i, p := range e.Params() {
 			types[i] = kotlin.IRTypeToKt(pkg, p.Type)
 		}
 		out = append(out, eventParamName(e.Name)+": (("+strings.Join(types, ", ")+") -> Unit)? = null")
@@ -125,11 +124,11 @@ func eventParams(pkg *ir.Package, comp *ir.Component) []string {
 func (cc *irComposeContext) handlerArgs(n *ir.NodeInst) []string {
 	var out []string
 	for _, h := range n.Handlers {
-		i := slices.IndexFunc(n.Component.In(cc.kc.Ctx.Pkg).Events, func(e *ir.EventDecl) bool { return e.Name == h.Name })
-		if h.Func == nil || i < 0 {
+		event := n.Component.In(cc.kc.Ctx.Pkg).EventNamed(h.Name)
+		if h.Func == nil || event == nil {
 			continue
 		}
-		out = append(out, cc.lambdaArg(eventParamName(h.Name), &ir.Lambda{Func: h.Func}, len(n.Component.In(cc.kc.Ctx.Pkg).Events[i].Params)))
+		out = append(out, cc.lambdaArg(eventParamName(h.Name), &ir.Lambda{Func: h.Func}, len(event.Params())))
 	}
 	return out
 }

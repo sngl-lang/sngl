@@ -379,7 +379,7 @@ func shapeBody(pkg *ir.Package, ni *ir.NodeInst) []ir.Stmt {
 		return nil
 	}
 	bindings := map[string]ir.Expr{}
-	for _, p := range ni.Component.In(pkg).Props {
+	for p := range ni.Component.In(pkg).ValueProps() {
 		switch {
 		case p.Default != nil:
 			bindings[p.Name] = p.Default

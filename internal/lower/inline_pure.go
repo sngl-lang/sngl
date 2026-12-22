@@ -724,7 +724,7 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 	// how a body reading `style.fontSize` off a prop the call site left out
 	// gets 16 rather than nothing.
 	bindings := map[string]ir.Expr{}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if val := callsite.PropValue(p); val != nil {
 			bindings[p.Name] = val
 		}

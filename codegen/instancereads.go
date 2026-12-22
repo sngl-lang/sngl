@@ -156,7 +156,7 @@ func instanceRead(pkg *ir.Package, n ir.Node, runtime map[string]*ir.Component) 
 		}
 		return InstanceRead{}, false
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Name != member {
 			continue
 		}

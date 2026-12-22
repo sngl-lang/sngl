@@ -90,7 +90,7 @@ func collectRecords(pkg *ir.Package) map[*ir.Component]*record {
 		r := &record{comp: comp, sd: sd, typ: &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(sd)}}
 		r.new = &ir.Func{Name: comp.Name + "__new", Return: r.typ}
 		r.destroy = &ir.Func{Name: comp.Name + "__destroy", Return: ir.TypVoid, Params: []*ir.Param{{Name: recordSelf, Type: r.typ}}, Frees: true}
-		for _, p := range comp.Props {
+		for p := range comp.ValueProps() {
 			param := p.Sym
 			if param == nil {
 				param = &ir.Param{Name: p.Name, Type: p.Holds()}
@@ -176,7 +176,7 @@ func (p *placement) instanceOp(call *ir.Call) (ir.Expr, bool) {
 		r := p.records[comp]
 		lit, _ := arg(1).(*ir.StructLit)
 		var args []ir.CallArg
-		for _, prop := range comp.Props {
+		for prop := range comp.ValueProps() {
 			var v ir.Expr
 			if lit != nil {
 				for _, f := range lit.Fields {

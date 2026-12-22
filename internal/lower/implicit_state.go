@@ -445,18 +445,18 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		if decl == nil {
 			continue
 		}
-		fwd := &ir.EventDecl{Name: decl.Name}
+		var params []*ir.Param
 		relay := &ir.Func{Synthesized: true}
 		emit := &ir.Emit{Name: decl.Name}
-		for j, p := range decl.Params {
+		for j, p := range decl.Params() {
 			pt := p.Type.Substitute(bound)
 			fp := &ir.Param{Name: "__" + decl.Name + strconv.Itoa(j), Type: pt}
-			fwd.Params = append(fwd.Params, &ir.Param{Name: p.Name, Type: pt})
+			params = append(params, &ir.Param{Name: p.Name, Type: pt})
 			relay.Params = append(relay.Params, fp)
 			emit.Args = append(emit.Args, ir.CallArg{Value: &ir.Ident{Name: fp.Name, Type: fp.Type, Sym: ir.SymRef(fp)}})
 		}
 		relay.Block = []ir.Stmt{emit}
-		w.Events = append(w.Events, fwd)
+		w.Props = append(w.Props, ir.NewEvent(decl.Name, params))
 		inner.Handlers = append(inner.Handlers, ir.EventHandler{Name: decl.Name, Func: relay})
 	}
 	// Bare children stay at the call site, written in its scope, and the
@@ -572,7 +572,7 @@ func wrapperFamily(pkg *ir.Package, comp *ir.Component, bound map[string]*ir.Typ
 // declaredPropOf is the component's own prop named name, a wildcard catch-all
 // excluded: a concrete declaration, never the spread that would swallow it.
 func declaredPropOf(comp *ir.Component, name string) *ir.Prop {
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Name == name && p.Wildcard == "" {
 			return p
 		}
@@ -580,13 +580,8 @@ func declaredPropOf(comp *ir.Component, name string) *ir.Prop {
 	return nil
 }
 
-func eventDeclOf(comp *ir.Component, name string) *ir.EventDecl {
-	for _, e := range comp.Events {
-		if e.Name == name {
-			return e
-		}
-	}
-	return nil
+func eventDeclOf(comp *ir.Component, name string) *ir.Prop {
+	return comp.EventNamed(name)
 }
 
 // identSafe is name with anything an identifier cannot hold replaced.

@@ -116,7 +116,7 @@ func refuseStateIntoBuildCalls(pkg *ir.Package) error {
 		m := map[string]bool{}
 		props[c] = m
 		syms := map[*ir.Param]string{}
-		for _, p := range c.Props {
+		for p := range c.ValueProps() {
 			if p.Sym != nil {
 				syms[p.Sym] = p.Name
 			}

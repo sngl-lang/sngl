@@ -252,7 +252,7 @@ func (c *checker) settle(p *ir.Package) {
 		c.resolveMacroSig(p, fn)
 	}
 	for _, comp := range p.Components {
-		for _, prop := range comp.Props {
+		for prop := range comp.ValueProps() {
 			if prop.Sym == nil {
 				propParam(prop)
 			}

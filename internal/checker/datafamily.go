@@ -40,7 +40,7 @@ func (c *checker) bindDataFamily(comp *ir.Component) {
 		if f == nil || !f.Data || f.Record.In(c.pkg) == nil {
 			continue
 		}
-		if comp.AST != nil && slices.ContainsFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == slot.Name }) {
+		if comp.AST != nil && comp.PropNamed(slot.Name) != nil {
 			c.error(comp.AST.Pos, "component %s: slot %q is read as a list of %s by its name, which a prop already declares", comp.Name, slot.Name, f.Name)
 			continue
 		}
@@ -60,7 +60,7 @@ func (c *checker) bindDataFamily(comp *ir.Component) {
 	}
 	comp.Slots = append(comp.Slots, shows...)
 	if comp.Data {
-		for _, p := range comp.Props {
+		for p := range comp.ValueProps() {
 			comp.Record.In(c.pkg).Fields = append(comp.Record.In(c.pkg).Fields, &ir.StructField{Name: p.Name, Type: p.Holds()})
 		}
 		if comp.ContentSlot() != nil {
@@ -68,12 +68,12 @@ func (c *checker) bindDataFamily(comp *ir.Component) {
 		}
 		// An event is a function of the record taking the event's
 		// parameters: the call site's handler, which the container calls.
-		for _, e := range comp.Events {
-			if slices.ContainsFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == e.Name }) {
+		for e := range comp.Events() {
+			if comp.PropNamed(e.Name) != nil {
 				c.error(comp.AST.Pos, "component %s: event @%s is a field of its record, which a prop of that name already is", comp.Name, e.Name)
 				continue
 			}
-			comp.Record.In(c.pkg).Fields = append(comp.Record.In(c.pkg).Fields, &ir.StructField{Name: e.Name, Type: ir.EventFuncType(e)})
+			comp.Record.In(c.pkg).Fields = append(comp.Record.In(c.pkg).Fields, &ir.StructField{Name: e.Name, Type: e.Type})
 		}
 		c.declPkg().Structs = append(c.declPkg().Structs, comp.Record.In(c.pkg))
 		c.checkDataComponent(comp)

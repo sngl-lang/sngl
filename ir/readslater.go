@@ -151,14 +151,14 @@ func HasEffects(e Expr) bool {
 // A prop args leave out is bound to its default, which is the declaration's
 // and is asked the same question. A two-way prop is not asked.
 func ReadsLiveLater(c *Component, args []Arg) bool {
-	if c == nil || len(c.Props) == 0 {
+	if c == nil || !c.HasValueProps() {
 		return false
 	}
 	later := ReadsLater(c.Stmts)
 	if len(later) == 0 {
 		return false
 	}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		// A two-way prop names the caller's own place, which the body writes
 		// back as well as reads: reading it is reading that place.
 		if !later[p.Name] || p.TwoWay() || c.Reports(p.Name) != nil {

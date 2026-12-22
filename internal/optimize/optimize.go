@@ -1009,7 +1009,7 @@ func foldVar(v *ir.Var, ctx *evalCtx) {
 }
 
 func foldComponent(comp *ir.Component, ctx *evalCtx) {
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Default != nil {
 			p.Default = foldOwned(p.Default, ctx)
 		}
@@ -1125,7 +1125,7 @@ func isPrimitiveDecl(c *ir.Component) bool {
 // one is a cell the host writes, which the expression its call site gave
 // only starts.
 func oneWayProp(c *ir.Component, field string) bool {
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if p.Name == field {
 			return !p.TwoWay() && c.Reports(field) == nil
 		}

@@ -47,7 +47,7 @@ func lowerHandleBlocks(pkg *ir.Package, caps Features, _ Options) error {
 	}
 	st := &slotChildSynth{pkg: pkg, reactive: collectReactiveVars(pkg), cells: map[ir.Symbol]bool{}, owned: ownedFuncs(pkg)}
 	for _, c := range pkg.Components {
-		for _, p := range c.Props {
+		for p := range c.ValueProps() {
 			st.cells[p.Sym] = true
 		}
 	}
@@ -352,7 +352,7 @@ func relayWrites(pkg *ir.Package, fn *ir.Func, l *lift, local map[ir.Symbol]bool
 			raise := func(params []*ir.Param, site []ir.Stmt, args []ir.CallArg) *ir.Emit {
 				name := "__on" + strconv.Itoa(l.events)
 				l.events++
-				l.comp.Events = append(l.comp.Events, &ir.EventDecl{Name: name, Params: params})
+				l.comp.Props = append(l.comp.Props, ir.NewEvent(name, params))
 				l.inst.Handlers = append(l.inst.Handlers, ir.EventHandler{Name: name, Func: &ir.Func{Params: params, Block: site}})
 				e := &ir.Emit{Name: name, Args: args}
 				ours[e] = true

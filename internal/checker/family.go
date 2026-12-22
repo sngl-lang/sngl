@@ -63,7 +63,7 @@ func (c *checker) bindFamily(decl *ast.ComponentDecl, comp *ir.Component, pkg *i
 		// What a family declares a member has to, and the family is
 		// registered ahead of it (familiesFirst) but the member's siblings
 		// are not all registered yet, so the check waits for the package.
-		if len(f.Props) > 0 {
+		if f.HasValueProps() {
 			c.familyMembers = append(c.familyMembers, comp)
 		}
 		return named
@@ -148,7 +148,7 @@ func (c *checker) finishFamilyMarks(decl *ast.ComponentDecl, comp *ir.Component,
 	// A family that says its members raise nothing (#[tree.eventless]):
 	// a handler written for one would never run. A platform primitive is
 	// exempt, its event being the target calling in.
-	if f.Eventless && len(comp.Events) > 0 && !comp.Primitive() {
+	if f.Eventless && comp.HasEvents() && !comp.Primitive() {
 		c.error(decl.Pos, "component %s: a member of %s raises no events, so it declares none", comp.Name, f.Name)
 	}
 }
@@ -207,14 +207,14 @@ func (c *checker) checkFamilyMember(comp *ir.Component) {
 	if comp.AST == nil || f == nil || comp.IsFamily() || f.Data {
 		return
 	}
-	if len(f.Props) > 0 && !slices.ContainsFunc(f.Props, func(fp *ir.Prop) bool {
-		return slices.ContainsFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == fp.Name })
+	if f.HasValueProps() && !slices.ContainsFunc(f.Props, func(fp *ir.Prop) bool {
+		return !fp.IsEvent() && comp.PropNamed(fp.Name) != nil
 	}) {
 		return
 	}
-	for _, fp := range f.Props {
+	for fp := range f.ValueProps() {
 		var mp *ir.Prop
-		for _, p := range comp.Props {
+		for p := range comp.ValueProps() {
 			if p.Name == fp.Name {
 				mp = p
 				break

@@ -809,7 +809,7 @@ func statefulCalleeDecline(pkg *ir.Package, found *ir.NodeInst, c *ir.Component)
 // propReadingFunc is a function c declares that reads one of c's props.
 func propReadingFunc(pkg *ir.Package, c *ir.Component) *ir.Func {
 	props := map[ir.Symbol]bool{}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if p != nil && p.Sym != nil {
 			props[p.Sym] = true
 		}
@@ -1704,7 +1704,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	st.pointSpliceCalls(comp, symRenames, body, (*hoist.funcs)[funcStart:])
 
 	bindings := map[string]ir.Expr{}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		// A prop left out with no default is bound to its zero, not left
 		// unbound: the parameter's name would stand in the inlined body, and
 		// a platform override reading one -- `style` on a `rect(x, y, w, h)`
@@ -2110,7 +2110,7 @@ func calleeReadsInContent(pkg *ir.Package, body []ir.Stmt, props map[ir.Symbol]i
 // param the prop is read by.
 func calleeProps(comp *ir.Component, bindings map[string]ir.Expr) map[ir.Symbol]ir.Expr {
 	props := map[ir.Symbol]ir.Expr{}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if v, ok := bindings[p.Name]; ok && p.Sym != nil {
 			props[p.Sym] = v
 		}

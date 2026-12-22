@@ -1467,7 +1467,7 @@ func (gc *GoIRContext) evalCreateComponent(n *ir.Call) (string, bool) {
 	}
 	var pargs []string
 	lit, _ := n.Args[1].Value.(*ir.StructLit)
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		var val ir.Expr
 		if lit != nil {
 			for _, f := range lit.Fields {

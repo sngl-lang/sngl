@@ -41,7 +41,7 @@ func (c *checker) refuseBuilderState() {
 		for _, v := range comp.Vars {
 			refuse(varPos(v), "var "+v.Name, v.Type)
 		}
-		for _, p := range comp.Props {
+		for p := range comp.ValueProps() {
 			refuse(compDeclPos(comp), "prop "+p.Name+" of "+comp.Name, p.Holds())
 		}
 		viewLocals(comp.Stmts)

@@ -221,7 +221,7 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	// constructor spells each one's type as a signature does.
 	for _, c := range pkg.Components {
 		if c != nil && ir.RuntimeInstance(pkg, c) {
-			for _, p := range c.Props {
+			for p := range c.ValueProps() {
 				if !namesBuiltinStruct(pkg, p.Holds()) {
 					want(p.Holds())
 				}
@@ -478,8 +478,8 @@ func handlerPayloadTypes(pkg *ir.Package) []*ir.Type {
 			// declares, whether or not the program subscribes. The emitters
 			// prune what nothing reads.
 			if v.Component.In(pkg) != nil && v.Handle != nil {
-				for _, e := range v.Component.In(pkg).Events {
-					for _, p := range e.Params {
+				for e := range v.Component.In(pkg).Events() {
+					for _, p := range e.Params() {
 						out = append(out, p.Type)
 					}
 				}
@@ -528,8 +528,8 @@ func handlerPayloadTypes(pkg *ir.Package) []*ir.Type {
 		if c == nil {
 			continue
 		}
-		for _, e := range c.Events {
-			for _, p := range e.Params {
+		for e := range c.Events() {
+			for _, p := range e.Params() {
 				out = append(out, p.Type)
 			}
 		}
@@ -707,7 +707,7 @@ func collectUsedSymbols(pkg *ir.Package, documents bool) (used, build map[ir.Sym
 				walkType(pkg, p.Type, used, walk)
 			}
 		case *ir.Component:
-			for _, p := range s.Props {
+			for p := range s.ValueProps() {
 				walkType(pkg, p.Type, used, walk)
 				if p.Default != nil {
 					walkExpr(pkg, p.Default, used, walk)

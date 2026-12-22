@@ -87,7 +87,7 @@ func (st *inlineCompState) recordInstance(n *ir.NodeInst, symRenames map[ir.Symb
 	si.nodes = bodyNodes(body)
 	si.handles = bodyHandles(body)
 	si.props = map[string]ir.Expr{}
-	for _, pr := range n.Component.In(st.pkg).Props {
+	for pr := range n.Component.In(st.pkg).ValueProps() {
 		if pr.Default != nil {
 			si.props[pr.Name] = pr.Default
 		}

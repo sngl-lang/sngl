@@ -2,6 +2,7 @@ package lsp
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -59,10 +60,10 @@ func TestLookupComponentProp(t *testing.T) {
 	if comp == nil {
 		t.Skip("vbox not present")
 	}
-	if len(comp.Props) == 0 {
+	if len(slices.Collect(comp.ValueProps())) == 0 {
 		t.Skip("vbox has no props")
 	}
-	propName := comp.Props[0].Name
+	propName := slices.Collect(comp.ValueProps())[0].Name
 	md, ok := lookupComponentProp(pkg, "vbox", propName)
 	if !ok {
 		t.Fatalf("vbox.%s not found", propName)
