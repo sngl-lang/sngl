@@ -636,7 +636,6 @@ func interleaveComments[T any](b *builder, openLine, closeLine int, items []T, l
 			out = append(out, wrap(c))
 		}
 		out = append(out, item)
-		// Items sharing a line share its comment: the last one's.
 		if i+1 == len(items) || line(items[i+1]) != at {
 			if c := b.claimInlineComment(at); c != nil {
 				out = append(out, wrap(c))
@@ -790,8 +789,7 @@ func (b *builder) buildEnumDecl(it nodeIter) *ast.EnumDef {
 	return e
 }
 
-// shareEnumPayloads gives each name of one comma list the type written after
-// the next one that has it, so `a, b int` is `a int, b int`.
+// shareEnumPayloads makes `a, b int` mean `a int, b int`.
 func (b *builder) shareEnumPayloads(list []*ast.EnumMember) {
 	if !slices.ContainsFunc(list, func(m *ast.EnumMember) bool { return m.Payload != nil }) {
 		return
@@ -1936,8 +1934,7 @@ func splitTypeArgs(e ast.Expr) (ast.Expr, []ast.Expr) {
 	return e, nil
 }
 
-// bodyIsLast refuses what follows a node's body, which the grammar admits and
-// the statement built from it has nowhere to keep the body beside.
+// bodyIsLast refuses what follows a node's body, which the grammar admits.
 func (b *builder) bodyIsLast(body *ast.StmtBlock) {
 	if body != nil {
 		b.errorf(body.EndPos, "a node's body ends it: nothing follows on its line")
@@ -2971,8 +2968,6 @@ func (b *builder) buildAnonStructLit(it nodeIter) ast.Expr {
 		}
 		return s
 	}
-	// One key that is no bare name makes the literal a map, in which a bare
-	// name is a key too.
 	m := &ast.MapLit{Pos: pos, Multiline: multiline}
 	for _, r := range items {
 		switch f := r.StructField; {

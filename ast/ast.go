@@ -116,8 +116,7 @@ type EnumMember struct {
 	Pos     Pos
 	Name    string
 	Payload TypeExpr `json:",omitempty"`
-	// SharesPayload is set on a member whose Payload is written after a later
-	// name of its list: a of `a, b int`, whose type is the one node b holds.
+	// SharesPayload is set on the a of `a, b int`: its Payload is b's node.
 	SharesPayload bool        `json:",omitempty"`
 	Value         Expr        // nil for bare members
 	Attrs         []MacroAttr `json:",omitempty"`

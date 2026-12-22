@@ -257,11 +257,7 @@ func testSetContext(pkg *ir.Package, s ir.Stmt) (string, bool) {
 	return name, ok
 }
 
-// lowerTestAssert intercepts `t.assert(expr)` and `t.must(expr)` call
-// statements and routes them through t, the agent's T, so failures land in the
-// JSON-RPC test report: an assert through error, a must through fatal, which
-// stops the test. Mirrors lowerTestAssert in the Go/Kotlin
-// testlowers.
+// lowerTestAssert mirrors the Go and Kotlin testlowers'. t is the agent's T.
 func lowerTestAssert(pkg *ir.Package, s ir.Stmt, t string, jc *JsIRContext) (string, bool) {
 	cs, ok := s.(*ir.CallStmt)
 	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || len(cs.Call.Args) != 2 {
@@ -276,8 +272,6 @@ func lowerTestAssert(pkg *ir.Package, s ir.Stmt, t string, jc *JsIRContext) (str
 	return "", false
 }
 
-// assertMessage is what the assertion cs reports when it fails, as a string
-// expression.
 func assertMessage(cs *ir.CallStmt, name string, jc *JsIRContext) string {
 	out := name + " failed: "
 	var parts []string

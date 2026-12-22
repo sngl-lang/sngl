@@ -5371,8 +5371,7 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		})
 	}
 	c.ownArgsID = vn.ID
-	// What an empty argument list omits is reported at the node, which may
-	// have been written without one.
+	// A node written without parentheses has no list to report at.
 	args := vn.Args
 	if len(args.Args) == 0 {
 		args.Pos = vn.Pos
