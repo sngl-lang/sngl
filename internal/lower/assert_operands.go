@@ -7,8 +7,7 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// passAssertOperands binds both sides of an assertion that calls something,
-// since a failure's message reads them again.
+// A failed assertion's message reads both sides again, so a call is bound first.
 var passAssertOperands = pass{
 	name:    "AssertOperands",
 	enabled: func(Features) bool { return true },

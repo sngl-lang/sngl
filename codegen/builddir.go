@@ -74,8 +74,7 @@ func BuildDir(kind string, key ...string) (dir string, release func(), err error
 	return WorkDir(kind)
 }
 
-// WorkDir's directory sits beside kind's build directories so that one a killed
-// process left is swept with them.
+// WorkDir's directory is swept with kind's build ones if a killed process leaves it.
 func WorkDir(kind string) (dir string, release func(), err error) {
 	root, err := buildRoot(kind)
 	if err != nil {

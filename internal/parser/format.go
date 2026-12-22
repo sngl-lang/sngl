@@ -371,7 +371,6 @@ func (f *formatter) writeImport(imp *ast.Import) {
 	if imp.Alias != "" {
 		f.write(imp.Alias + " ")
 	}
-	// Path keeps its escapes as written.
 	f.write(`"` + imp.Path + `"`)
 	if imp.Replace != "" {
 		f.write(` => "` + imp.Replace + `"`)

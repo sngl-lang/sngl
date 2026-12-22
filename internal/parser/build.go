@@ -789,7 +789,6 @@ func (b *builder) buildEnumDecl(it nodeIter) *ast.EnumDef {
 	return e
 }
 
-// shareEnumPayloads makes `a, b int` mean `a int, b int`.
 func (b *builder) shareEnumPayloads(list []*ast.EnumMember) {
 	if !slices.ContainsFunc(list, func(m *ast.EnumMember) bool { return m.Payload != nil }) {
 		return
@@ -1934,7 +1933,6 @@ func splitTypeArgs(e ast.Expr) (ast.Expr, []ast.Expr) {
 	return e, nil
 }
 
-// bodyIsLast refuses what follows a node's body, which the grammar admits.
 func (b *builder) bodyIsLast(body *ast.StmtBlock) {
 	if body != nil {
 		b.errorf(body.EndPos, "a node's body ends it: nothing follows on its line")

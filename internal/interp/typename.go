@@ -2,8 +2,7 @@ package interp
 
 import "duckfam.us/sngl/ir"
 
-// typeNameOf prefers e's checked type, which holds a list's element and an
-// instance's component where v does not.
+// v alone does not say a list's element type or an instance's component.
 func typeNameOf(e ir.Expr, v any) string {
 	if v == nil {
 		return "null"

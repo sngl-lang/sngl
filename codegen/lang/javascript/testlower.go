@@ -257,7 +257,6 @@ func testSetContext(pkg *ir.Package, s ir.Stmt) (string, bool) {
 	return name, ok
 }
 
-// lowerTestAssert mirrors the Go and Kotlin testlowers'. t is the agent's T.
 func lowerTestAssert(pkg *ir.Package, s ir.Stmt, t string, jc *JsIRContext) (string, bool) {
 	cs, ok := s.(*ir.CallStmt)
 	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || len(cs.Call.Args) != 2 {

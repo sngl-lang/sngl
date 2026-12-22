@@ -1,5 +1,4 @@
-// Package assertmsg words a failed assertion for the interpreter and every
-// compiled target.
+// Package assertmsg words a failed assertion alike for every target.
 package assertmsg
 
 import (
@@ -64,8 +63,7 @@ func Of(e ir.Expr, written ast.Expr) []Part {
 	return text(Plain(written))
 }
 
-// ShowsOperands refuses a comparison lowering rewrote: its operands are not
-// the ones written.
+// Lowering may have rewritten e, whose operands are then not what was written.
 func ShowsOperands(e *ir.Binary, written ast.Expr) bool {
 	return opSymbol[e.Op] != "" && e.AST != nil && ast.Expr(e.AST) == written &&
 		scalar(e.Left.ExprType()) && scalar(e.Right.ExprType())
