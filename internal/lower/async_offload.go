@@ -3,6 +3,7 @@ package lower
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
@@ -47,7 +48,9 @@ const (
 //	    })
 //	})
 //
-// The two closures nest, so a value the answer is bound to crosses the split
+// A body with several waits, or one in a condition, a branch or a function it
+// calls, is split at each (transform), what follows a wait always the closure
+// posted back from it. The two closures nest, so a value the answer is bound to crosses the split
 // by being captured, and nothing has to be plumbed through a channel or a
 // callback parameter. That is also why a blocking call keeps its ordinary
 // shape in the IR: `x = fetch(u)` is still an assignment, and it is the
@@ -80,7 +83,74 @@ func applyAsyncOffload(pkg *ir.Package, caps Features, opts Options) error {
 		}
 		fn.Block = block
 	}
+	// A closure holds a local by reference only where it is boxed.
+	if !caps.Ref {
+		boxAcrossWaits(pkg, append(entries, st.copies...))
+	}
 	return nil
+}
+
+// boxAcrossWaits boxes, as passNoRef does one a program's own lambda writes,
+// each local of fns written after it is declared that a closure transform
+// made reads: the closure runs once the body that declared it has returned.
+func boxAcrossWaits(pkg *ir.Package, fns []*ir.Func) {
+	reg := newBoxRegistry(pkg)
+	for _, sd := range pkg.Structs {
+		if elem, ok := strings.CutPrefix(sd.Name, "__ref_"); ok && sd.RefBox {
+			reg.byElem[elem] = sd
+		}
+	}
+	boxes := map[ir.Symbol]*ir.StructDef{}
+	elems := map[ir.Symbol]*ir.Type{}
+	seen := map[ir.Symbol]bool{}
+	for _, fn := range fns {
+		var locals []*ir.LocalVar
+		_ = ir.Walk(fn.Block, func(n ir.Node) error {
+			if lv, ok := n.(*ir.LocalVar); ok && lv.Sym != nil {
+				locals = append(locals, lv)
+			}
+			return nil
+		})
+		for _, lv := range locals {
+			if !seen[lv.Sym] {
+				seen[lv.Sym] = true
+				if writesTo(pkg, fn.Block, lv.Sym) != paramUnwritten && readInLambda(pkg, fn.Block, lv.Sym) {
+					boxes[lv.Sym], elems[lv.Sym] = reg.boxFor(lv.Type), lv.Type
+					lv.Sym.Type = &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(boxes[lv.Sym])}
+				}
+			}
+		}
+		_ = ir.RewriteExprs(fn.Block, func(e ir.Expr) (ir.Expr, error) {
+			id, ok := e.(*ir.Ident)
+			if !ok || boxes[id.Sym.In(pkg)] == nil || id.Type == id.Sym.In(pkg).SymType() {
+				return e, nil
+			}
+			sym := id.Sym.In(pkg)
+			return &ir.Select{Operand: &ir.Ident{Name: id.Name, Type: sym.SymType(), Sym: id.Sym}, Field: "value", Type: elems[sym]}, nil
+		})
+		for _, lv := range locals {
+			if def := boxes[lv.Sym]; def != nil {
+				lv.Type = lv.Sym.Type
+				lv.Init = &ir.StructLit{Type: lv.Type, Def: ir.RefTo(def), Fields: []ir.FieldInit{{Name: "value", Value: orNullLiteral(lv.Init, elems[lv.Sym])}}}
+			}
+		}
+	}
+}
+
+func readInLambda(pkg *ir.Package, block []ir.Stmt, sym ir.Symbol) bool {
+	found := false
+	_ = ir.Walk(block, func(n ir.Node) error {
+		if l, ok := n.(*ir.Lambda); ok {
+			_ = ir.Walk(l.Func.Block, func(n ir.Node) error {
+				id, ok := n.(*ir.Ident)
+				found = found || ok && id.Sym.In(pkg) == sym
+				return nil
+			})
+			return ir.SkipDir
+		}
+		return nil
+	})
+	return found
 }
 
 // refuseAsyncOffload reports the first blocking call in a build whose target
@@ -342,14 +412,40 @@ func (st *offloadState) afterCall(fn *ir.Func) (*ir.Func, error) {
 	}
 	cp := st.copyOf(fn, "__then")
 	st.thens[fn] = cp
+	st.copies = append(st.copies, cp)
 	done := &ir.Param{Name: doneParam, Type: thunkType()}
 	cp.Params = append(cp.Params, done)
-	block, err := st.transform(cp.Block, func() []ir.Stmt { return []ir.Stmt{callValue(doneParam, done)} })
+	end := func() []ir.Stmt { return []ir.Stmt{callValue(doneParam, done)} }
+	block, err := st.transform(beforeReturns(cp.Block, end), end)
 	if err != nil {
 		return nil, err
 	}
 	cp.Block = block
 	return cp, nil
+}
+
+// beforeReturns is block with end run ahead of each `return` that leaves it.
+func beforeReturns(block []ir.Stmt, end after) []ir.Stmt {
+	leaves := map[ir.Stmt]bool{}
+	_ = ir.Walk(block, func(n ir.Node) error {
+		switch n := n.(type) {
+		case *ir.Lambda:
+			return ir.SkipDir
+		case *ir.Return:
+			leaves[n] = true
+		}
+		return nil
+	})
+	return ir.RewriteBlocks(block, func(stmts []ir.Stmt) []ir.Stmt {
+		var out []ir.Stmt
+		for _, s := range stmts {
+			if leaves[s] {
+				out = append(out, end()...)
+			}
+			out = append(out, s)
+		}
+		return out
+	})
 }
 
 // offloadableFuncs is every body the target may enter from its own thread: the
@@ -440,7 +536,13 @@ func nativeCallbackFuncs(pkg *ir.Package, add func(*ir.Func)) {
 // standing before this pass runs are read, so the posts it goes on to generate
 // are not candidates.
 func schedulesItsCallback(fn *ir.Func) bool {
-	return fn.NativeSchedules || fn.Intrinsic == AsyncDoIntrinsic
+	return fn.NativeSchedules || fn.Intrinsic == AsyncDoIntrinsic || keepsItsCallback(fn)
+}
+
+// keepsItsCallback reports whether fn is a C function that calls what it is
+// handed after it has returned, which a parameter marked #[c.release] says.
+func keepsItsCallback(fn *ir.Func) bool {
+	return slices.ContainsFunc(fn.Params, func(p *ir.Param) bool { return p.CRelease })
 }
 
 // LeavesTheLoop reports whether a call of fn runs a function it is handed
@@ -474,6 +576,8 @@ func callbackFunc(pkg *ir.Package, e ir.Expr) *ir.Func {
 		case *ir.Closure:
 			return x.Func.In(pkg)
 		case *ir.Conversion:
+			e = x.Operand
+		case *ir.CConvert:
 			e = x.Operand
 		default:
 			return nil
@@ -539,9 +643,11 @@ type offloadState struct {
 	// that is split held before it was.
 	owners map[*ir.Func]ir.Owner
 	bodies map[*ir.Func][]ir.Stmt
-	// thens and waits are the copies afterCall and waitingCopy made.
-	thens map[*ir.Func]*ir.Func
-	waits map[*ir.Func]*ir.Func
+	// thens and waits are the copies afterCall and waitingCopy made, and
+	// copies what thens holds in the order made.
+	copies []*ir.Func
+	thens  map[*ir.Func]*ir.Func
+	waits  map[*ir.Func]*ir.Func
 }
 
 func (st *offloadState) fresh() string {
@@ -585,19 +691,20 @@ func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error
 			return nil, st.declineSplit(n, "a block of its own that catches what it raises")
 		}
 		if st.exprWaits(n.Cond) {
-			// Asked only where the left side holds, with nothing to share
-			// between two branches.
-			if b, ok := n.Cond.(*ir.Binary); ok && b.Op == ast.BinAnd && len(n.Else) == 0 {
-				inner := *n
-				inner.Cond = b.Right
-				outer := *n
-				outer.Cond, outer.Body = b.Left, []ir.Stmt{&inner}
-				return again(&outer)
+			pre, then, err := st.sharedTail(rest, then)
+			if err != nil {
+				return nil, err
 			}
-			pre, cond := st.settleCond(n.Cond)
-			settled := *n
-			settled.Cond = cond
-			return again(append(pre, &settled)...)
+			yes, err := st.transform(n.Body, then)
+			if err != nil {
+				return nil, err
+			}
+			no, err := st.transform(n.Else, then)
+			if err != nil {
+				return nil, err
+			}
+			chosen, err := st.choose(n, n.Cond, yes, no)
+			return append(append(out, pre...), chosen...), err
 		}
 		pre, then, err := st.sharedTail(rest, then)
 		if err != nil {
@@ -726,42 +833,66 @@ func (st *offloadState) sharedTail(rest []ir.Stmt, then after) ([]ir.Stmt, after
 	if err != nil {
 		return nil, nil, err
 	}
-	name := "__async_then" + strconv.Itoa(st.conts)
-	st.conts++
-	sym := &ir.Var{Name: name, Type: thunkType(), Synthesized: true}
-	decl := &ir.LocalVar{Name: name, Type: sym.Type, Init: thunk(tail), Sym: sym}
-	return []ir.Stmt{decl}, func() []ir.Stmt { return []ir.Stmt{callValue(name, sym)} }, nil
+	pre, then := st.shared(tail)
+	return pre, then, nil
 }
 
-// settleCond is e worked out ahead of the statement that tests it, each side
-// of a `&&` or `||` only where the other leaves it to be asked, and what the
-// statement tests in its place.
-func (st *offloadState) settleCond(e ir.Expr) ([]ir.Stmt, ir.Expr) {
-	if !st.exprWaits(e) {
-		return nil, e
+// choose is `if cond { yes } else { no }`, written as n is, where cond waits:
+// each side of a `&&` or `||` is asked only where the other leaves it to be,
+// and yes and no follow from the answer, so no answer is written to a local
+// two of the closures share.
+func (st *offloadState) choose(n *ir.If, cond ir.Expr, yes, no []ir.Stmt) ([]ir.Stmt, error) {
+	branch := func(cond ir.Expr) []ir.Stmt {
+		b := *n
+		b.Cond, b.Body, b.Else = cond, yes, no
+		return []ir.Stmt{&b}
 	}
-	switch x := e.(type) {
+	if !st.exprWaits(cond) {
+		return branch(cond), nil
+	}
+	switch x := cond.(type) {
 	case *ir.Unary:
-		pre, operand := st.settleCond(x.Operand)
-		negated := *x
-		negated.Operand = operand
-		return pre, &negated
+		if x.Op == ast.UnaryNot {
+			return st.choose(n, x.Operand, no, yes)
+		}
 	case *ir.Binary:
 		if x.Op != ast.BinAnd && x.Op != ast.BinOr {
 			break
 		}
-		pre, left := st.settleCond(x.Left)
-		decl, got := st.bindLocal(left)
-		ask, right := st.settleCond(x.Right)
-		var asks ir.Expr = got
-		if x.Op == ast.BinOr {
-			asks = &ir.Unary{Op: ast.UnaryNot, Type: ir.TypBool, Operand: got}
+		var pre, right []ir.Stmt
+		var err error
+		if x.Op == ast.BinAnd {
+			var other after
+			pre, other = st.shared(no)
+			if right, err = st.choose(n, x.Right, yes, other()); err != nil {
+				return nil, err
+			}
+			yes, no = right, other()
+		} else {
+			var other after
+			pre, other = st.shared(yes)
+			if right, err = st.choose(n, x.Right, other(), no); err != nil {
+				return nil, err
+			}
+			yes, no = other(), right
 		}
-		write := &ir.Assign{Target: ir.CloneExprSharingDecls(got), Value: right}
-		return append(pre, decl, &ir.If{Cond: asks, Body: append(ask, write)}), ir.CloneExprSharingDecls(got)
+		left, err := st.choose(n, x.Left, yes, no)
+		return append(pre, left...), err
 	}
-	decl, got := st.bindLocal(e)
-	return []ir.Stmt{decl}, got
+	decl, got := st.bindLocal(cond)
+	return st.transform([]ir.Stmt{decl}, func() []ir.Stmt { return branch(got) })
+}
+
+// shared is block written once for two paths that both end in it.
+func (st *offloadState) shared(block []ir.Stmt) ([]ir.Stmt, after) {
+	if len(block) == 0 {
+		return nil, func() []ir.Stmt { return nil }
+	}
+	name := "__async_then" + strconv.Itoa(st.conts)
+	st.conts++
+	sym := &ir.Var{Name: name, Type: thunkType(), Synthesized: true}
+	decl := &ir.LocalVar{Name: name, Type: sym.Type, Init: thunk(block), Sym: sym}
+	return []ir.Stmt{decl}, func() []ir.Stmt { return []ir.Stmt{callValue(name, sym)} }
 }
 
 func (st *offloadState) bindLocal(e ir.Expr) (ir.Stmt, ir.Expr) {

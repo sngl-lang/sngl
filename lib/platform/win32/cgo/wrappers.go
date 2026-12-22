@@ -2,7 +2,7 @@
 
 //go:build windows
 
-// The C sources, as a change to them builds this package again: 3d1eb581d3f54152aa220c87
+// The C sources, as a change to them builds this package again: 0e12db341cfbcdd1d5fae58f
 
 package cgo
 
@@ -1470,6 +1470,18 @@ func ShellExecuteW(w *Found, op string, file string, params *string, dir *string
 // ShowWindow calls ShowWindow.
 func ShowWindow(hWnd HWND, nCmdShow int) int {
 	return int(C.ShowWindow(hWnd, C.int(nCmdShow)))
+}
+
+// SnglAsk calls sngl_ask.
+func SnglAsk(message string, answered func()) {
+	__rel0 := C.CString(message)
+	C.sngl_ask(__rel0, snglCallback_void__voidPtr(), snglContext(answered), snglReleasePtr())
+	free(__rel0)
+}
+
+// SnglAskAnswer calls sngl_ask_answer.
+func SnglAskAnswer() int {
+	return int(C.sngl_ask_answer())
 }
 
 // SnglPost calls sngl_post.

@@ -25,6 +25,8 @@ const (
 	// points it at that Model (emitSettleHook).
 	settleVar   = "__snglSettle"
 	settleModel = "__snglSettleModel"
+	// questionsVar holds the confirmations waiting for the user.
+	questionsVar = "__snglQuestions"
 )
 
 // A test waiting for a request's answer runs on the goroutine that owns the
@@ -39,6 +41,9 @@ func init() {
 		}
 		return golang.PostFunc + "(" + tr(args[0]) + ")", nil
 	})
+	codegen.RegisterPlatformLangIntrinsic("bubbletea", "go", ir.AlertConfirmID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+		return questionsVar + ".Ask(" + golang.PostFunc + ", " + tr(args[0]) + ")", []string{tuiImportPath}
+	})
 	codegen.RegisterPlatformIntrinsic("bubbletea", ir.TestWaitID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 3 {
 			return "", nil
@@ -49,10 +54,13 @@ func init() {
 
 // usesPosts reports whether anything in the lowered program posts back to
 // the loop -- a program's own async.do, or the tail passAsyncOffload moved
-// after a blocking call -- or a test waits, which runs what was posted
+// after a blocking call --, a question put to the user, or a test waits, which runs what was posted
 // whether or not anything can be. A catch block in spawned work posts its
 // handler, which only If.Catch reaches.
 func usesPosts(pkg *ir.Package) bool {
+	if pkg.UsesConfirm {
+		return true
+	}
 	found := false
 	var visit func(ir.Node) error
 	visit = func(node ir.Node) error {
@@ -78,12 +86,18 @@ func usesPosts(pkg *ir.Package) bool {
 
 // emitPostDecls declares the channel, the post, the command that waits for
 // one, and what a test runs them with.
-func emitPostDecls(b *strings.Builder) {
+func emitPostDecls(b *strings.Builder, confirms bool) {
 	b.WriteString(`
 // ` + postsVar + ` holds the closures work off the event loop posted back to
 // it (async.do), each carrying the Model it writes.
 var ` + postsVar + ` = make(chan func(), 64)
-
+`)
+	if confirms {
+		b.WriteString(`
+var ` + questionsVar + ` tui.Questions
+`)
+	}
+	b.WriteString(`
 // ` + golang.PostFunc + ` hands f to the event loop.
 func ` + golang.PostFunc + `(f func()) { ` + postsVar + ` <- f }
 

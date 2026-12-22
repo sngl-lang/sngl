@@ -1272,6 +1272,9 @@ func (gc *GoIRContext) evalCall(n *ir.Call) string {
 	if out, ok := gc.sqlCall(n); ok {
 		return out
 	}
+	if fn := n.Func.In(gc.Ctx.Pkg); fn != nil && fn.Intrinsic == ir.AlertConfirmID {
+		return gc.evalConfirm(n)
+	}
 	// Dispatch by intrinsic ID, never by method name. An unregistered ID falls
 	// through to the paths below.
 	if out, imports, ok := codegen.EmitIntrinsicCall(gc.Ctx.Pkg, langGo, gc.Ctx.Platform, n, gc.EvalExpr); ok {
@@ -1871,6 +1874,23 @@ func (gc *GoIRContext) emitHandlerInvoke(evt string, handler *ir.EventHandler) [
 	return lines
 }
 
+// evalConfirm asks through the platform's dialog, or through the call's hook
+// where one is set.
+func (gc *GoIRContext) evalConfirm(n *ir.Call) string {
+	ask, imports, ok := codegen.EmitIntrinsicCall(gc.Ctx.Pkg, langGo, gc.Ctx.Platform, n, gc.EvalExpr)
+	if !ok {
+		codegen.RequireIntrinsicFallback(gc.Ctx.Pkg, langGo, n)
+	}
+	for _, imp := range imports {
+		gc.RequireImport(imp)
+	}
+	hook := codegen.ConfirmHook(n)
+	if hook == nil {
+		return ask
+	}
+	return fmt.Sprintf("func() bool { if __snglH := %s; __snglH != nil { return (*__snglH)(%s) }; return %s }()", gc.EvalExpr(hook), gc.EvalExpr(n.Args[0].Value), ask)
+}
+
 func (gc *GoIRContext) evalAlertCall(method string, args []ir.CallArg) string {
 	if gc.AlertFunc != nil {
 		return strings.Join(gc.AlertFunc(gc, method, args), "; ")
@@ -1886,8 +1906,6 @@ func (gc *GoIRContext) evalAlertCall(method string, args []ir.CallArg) string {
 	case "info", "warn", "error":
 		msg := gc.EvalExpr(args[0].Value)
 		return fmt.Sprintf("m.toasts = append(m.toasts, snglToast{%s, %q})", msg, method)
-	case "confirm":
-		return "true"
 	}
 	return "// unsupported Alert." + method
 }

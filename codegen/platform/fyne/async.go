@@ -87,6 +87,9 @@ func init() {
 		}
 		return postFunc + "(" + tr(args[0]) + ")", nil
 	})
+	codegen.RegisterPlatformLangIntrinsic("fyne", "go", ir.AlertConfirmID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+		return "fynelayout.Confirm(" + postFunc + ", " + tr(args[0]) + ")", []string{fyneLayoutImportPath}
+	})
 	codegen.RegisterPlatformIntrinsic("fyne", ir.TestWaitID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 3 {
 			return "", nil
@@ -96,10 +99,14 @@ func init() {
 }
 
 // usesPosts reports whether anything posts back to the driver: a program's
-// async.do, or the tail passAsyncOffload moved after a blocking call.
+// async.do, the tail passAsyncOffload moved after a blocking call, or a
+// question put to the user.
 func usesPosts(pkg *ir.Package) bool {
 	if pkg == nil {
 		return false
+	}
+	if pkg.UsesConfirm {
+		return true
 	}
 	found := false
 	_ = ir.Walk(pkg, func(node ir.Node) error {

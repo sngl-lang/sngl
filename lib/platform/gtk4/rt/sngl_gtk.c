@@ -63,6 +63,72 @@ void sngl_post(void (*fn)(void *ctx), void *ctx, void (*release)(void *ctx)) {
     g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, sngl_idle_run, h, sngl_idle_free);
 }
 
+/* --- A question ---
+ *
+ * GtkAlertDialog is 4.10's, which deprecates the GtkMessageDialog before
+ * it, and its answer is a GAsyncResult only a callback reads. */
+
+static int sngl_ask_yes;
+
+static void sngl_ask_done(SnglHandler *h, int yes) {
+    int outer = sngl_ask_yes;
+    sngl_ask_yes = yes;
+    h->fn(h->ctx);
+    sngl_ask_yes = outer;
+    sngl_idle_free(h);
+}
+
+int sngl_ask_answer(void) { return sngl_ask_yes; }
+
+static GtkWindow *sngl_window_in_use(void) {
+    GtkWindow *found = NULL;
+    GListModel *all = gtk_window_get_toplevels();
+    for (guint i = 0; i < g_list_model_get_n_items(all); i++) {
+        GtkWindow *w = g_list_model_get_item(all, i);
+        g_object_unref(w);
+        if (!gtk_widget_get_visible(GTK_WIDGET(w))) continue;
+        if (gtk_window_is_active(w)) return w;
+        if (!found) found = w;
+    }
+    return found;
+}
+
+#if GTK_CHECK_VERSION(4, 10, 0)
+static void sngl_ask_chosen(GObject *dialog, GAsyncResult *result, gpointer data) {
+    sngl_ask_done(data, gtk_alert_dialog_choose_finish(GTK_ALERT_DIALOG(dialog), result, NULL) == 1);
+}
+#else
+static void sngl_ask_response(GtkDialog *dialog, int response, gpointer data) {
+    gtk_window_destroy(GTK_WINDOW(dialog));
+    sngl_ask_done(data, response == GTK_RESPONSE_OK);
+}
+#endif
+
+void sngl_ask(const char *message, SnglFn answered, void *ctx, GDestroyNotify release) {
+    SnglHandler *h = g_new0(SnglHandler, 1);
+    h->fn = answered;
+    h->ctx = ctx;
+    h->release = release;
+    GtkWindow *over = sngl_window_in_use();
+    if (!over) {
+        sngl_ask_done(h, 0);
+        return;
+    }
+#if GTK_CHECK_VERSION(4, 10, 0)
+    const char *buttons[] = {g_dgettext("gtk40", "_Cancel"), g_dgettext("gtk40", "_OK"), NULL};
+    GtkAlertDialog *dialog = gtk_alert_dialog_new("%s", message);
+    gtk_alert_dialog_set_buttons(dialog, buttons);
+    gtk_alert_dialog_set_cancel_button(dialog, 0);
+    gtk_alert_dialog_set_default_button(dialog, 1);
+    gtk_alert_dialog_choose(dialog, over, NULL, sngl_ask_chosen, h);
+    g_object_unref(dialog);
+#else
+    GtkWidget *dialog = gtk_message_dialog_new(over, GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION, GTK_BUTTONS_OK_CANCEL, "%s", message);
+    g_signal_connect(dialog, "response", G_CALLBACK(sngl_ask_response), h);
+    gtk_window_present(GTK_WINDOW(dialog));
+#endif
+}
+
 struct SnglSchedule {
     guint id;
     SnglFn fn;

@@ -135,7 +135,7 @@ The tiers, and the split between them is the whole point of the system:
   See **SQL** below.
 - **`lib/store/settings/` → `sngl:store/settings`** — values an app keeps from one run to the next: `kept`, which binds a var to a stored value, `load` and `save`, and the `store` context saying where. See **Settings** below.
 - **`lib/store/secret/` → `sngl:store/secret`** — a named secret kept in the platform's secure store: `save`, `load` and `forget`, `available` saying whether one is reachable, and the `store` context saying where. See **Secret** below.
-- **`lib/dialog/` → `sngl:dialog`** — `Alert` and `File`: host-native modal surfaces. Not components — a component is placed in a tree and rendered, whereas `Alert.confirm` hands control to the host and returns what the user chose.
+- **`lib/dialog/` → `sngl:dialog`** — `Alert` and `File`: host-native modal surfaces. Not components — a component is placed in a tree and rendered, whereas `Alert.confirm` hands control to the host and returns what the user chose. See **A question to the user** below.
 - **`lib/test/` → `sngl:test`** — `Test`, the receiver a test function's first parameter carries.
 - **`lib/test/browser/` → `sngl:test/browser`** — what a page shows, read in the browser a test runs in: an element's text, attribute, markup and computed style, how many elements a node renders, and a pixel it paints. Each takes the node a test reaches by its `#id` and is answered by html's JavaScript alone, so a fixture importing it builds for html only -- `sngl:test` stays portable, and a question about the document is asked where only a document answers it.
 - **`lib/test/mobile/` → `sngl:test/mobile`** — what a person does to a phone, done by a test: `swipe` across a node, answered by android's Compose test and by html as a phone's browser has it, so a fixture importing it builds for those two. A gesture is not an event a component declares but the platform's to turn into one -- a swipe across a `ui.tabs`' panels chooses a tab -- and the system back, a relaunch and the lifecycle are what it is for next.
@@ -783,6 +783,36 @@ waits for what `start` began. A test
 waits for what a handler's request writes with `t.wait`, which Go now lowers
 too (gtk4 pumping its loop meanwhile and bubbletea running what was posted,
 `golang.LowerTestFile` being handed the platform).
+
+### A question to the user
+
+`Alert.confirm` was `true` on every target but html, so the action it guarded
+ran unasked. It is an async intrinsic now, waited on as a request is, and a
+target with no emitter for it declines the build at the call
+(`RequireIntrinsicFallback`): nothing answers in the user's place.
+
+- **fyne** `fynelayout.Confirm`, a `dialog.ShowConfirm` over the window in use,
+  posted from the goroutine that then waits on a channel.
+- **gtk4 and win32**, in both languages, the runtime's `sngl_ask`: a
+  GtkAlertDialog (GtkMessageDialog before 4.10) or a `MessageBoxW`, whose own
+  loop goes on handling the program's messages. Go waits on a channel
+  (`snglConfirm`, the shim); C gives the loop back until it is answered
+  (`sngl_work_ask`).
+- **bubbletea** `tui.Questions`, a modal the program's View draws over the
+  content and whose keys its Update hands over first, ctrl+c aside. The
+  questions are the program's and not the Model's, since a handler waits
+  holding a snapshot of the Model.
+- **android** `SnglConfirm` (`confirm.kt`), questions every screen draws as an
+  AlertDialog, `ask` suspending until one is answered.
+- **html** `confirm()`, which blocks the page, as the browser means it to.
+
+No window on screen to ask in answers no. A test answers through the context
+`dialog.answer` (`#[builtin("dialogAnswer")]`), handed to each call as its
+`hook` as `http.answer` is and set by the same pass (`ir.TestAnswers`): a test
+starts out cancelling, so one of the confirmed path says so, and `dialog.ask`
+puts the dialog up. `cmd/sngl/testdata/dialog_confirm_runs.txt` answers from a
+test on every target, and `dialog_confirm_asks_runs.txt` presses the buttons of
+the dialogs themselves.
 `cmd/sngl/testdata/http_runs.txt` runs requests, a waiting handler and an
 `async.query` over a request on six targets against the
 server the script harness runs at `127.0.0.1:47819`

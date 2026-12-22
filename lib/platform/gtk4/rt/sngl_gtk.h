@@ -22,6 +22,12 @@ typedef void (*SnglFn)(void *ctx);
  * widgets from the loop's thread. */
 void sngl_post(SnglFn fn, void *ctx, GDestroyNotify release);
 
+/* sngl_ask puts message up in a dialog over the window in use, on the loop's
+ * thread, and runs answered once the user has; sngl_ask_answer is, while it
+ * runs, whether they confirmed. No window to ask in answers no. */
+void sngl_ask(const char *message, SnglFn answered, void *ctx, GDestroyNotify release);
+int sngl_ask_answer(void);
+
 /* What of a widget's look gtk4.sngl does not write itself: a
  * widget kept on o under key without a reference, NULL once it is
  * finalized; and a CSS provider loaded as the GTK built against takes it. */
