@@ -62,7 +62,7 @@ func (c *checker) registerRootContextDecl(d *ast.ContextDecl) {
 	// line -- and where an outer `depth` existed it quietly read that one;
 	// reportSelfReferentialDefault reports the self-read.
 	c.bindDeclared(claimed, ctx)
-	// A context a test starts otherwise is found by its mark (ir.TestAnswers).
+	// A test's answer is found by its mark (ir.TestAnswers).
 	c.applyMarks(d, ctx)
 	// Checked once every declaration is registered and marked, with the
 	// package's other initializers. A type written between the name and `=`

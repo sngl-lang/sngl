@@ -6,17 +6,8 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// passTestAnswer starts each test with every context of ir.TestAnswers the
-// program reads set as its library says: as if the first statement of a test
-// of a program that makes requests were `t.setContext(http.answer,
-// http._closed)`. So no test reaches the network, or waits for a user, unless
-// a later statement of its own says so. Each is found by its mark, and the
-// context through the reads passCallDefaults wrote at each call, so a program
-// that makes none is left alone.
-//
-// After passCallDefaults, which writes the reads, and before
-// passUnprovidedContext, which would fold a context only a test sets to its
-// default, and passContext, which lowers the setting.
+// passTestAnswer starts each test with every context of ir.TestAnswers set as
+// its library says, so none reaches the network or waits for a user.
 var passTestAnswer = pass{
 	name:    "TestAnswer",
 	enabled: func(Features) bool { return true },

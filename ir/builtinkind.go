@@ -206,8 +206,7 @@ const (
 	// says so (lower.passTestAnswer).
 	BuiltinHTTPAnswer BuiltinKind = "httpAnswer"
 	BuiltinHTTPClosed BuiltinKind = "httpClosed"
-	// DialogAnswer and DialogCancel are the same pair in sngl:dialog, for
-	// Alert.confirm.
+	// DialogAnswer and DialogCancel are the same pair in sngl:dialog.
 	BuiltinDialogAnswer BuiltinKind = "dialogAnswer"
 	BuiltinDialogCancel BuiltinKind = "dialogCancel"
 
@@ -376,7 +375,6 @@ type TestAnswer struct {
 	Context, Start BuiltinKind
 }
 
-// TestAnswers are the library's.
 var TestAnswers = []TestAnswer{
 	{BuiltinHTTPAnswer, BuiltinHTTPClosed},
 	{BuiltinDialogAnswer, BuiltinDialogCancel},

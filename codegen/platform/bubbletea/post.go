@@ -23,9 +23,8 @@ const (
 	// settleVar is what a waiting test calls each turn to run the commands
 	// the Model it holds asks for (settleModel): a no-op until a test build
 	// points it at that Model (emitSettleHook).
-	settleVar   = "__snglSettle"
-	settleModel = "__snglSettleModel"
-	// questionsVar holds the confirmations waiting for the user.
+	settleVar    = "__snglSettle"
+	settleModel  = "__snglSettleModel"
 	questionsVar = "__snglQuestions"
 )
 
@@ -53,10 +52,10 @@ func init() {
 }
 
 // usesPosts reports whether anything in the lowered program posts back to
-// the loop -- a program's own async.do, the tail passAsyncOffload moved after
-// a blocking call, or a question put to the user -- or a test waits, which
-// runs what was posted whether or not anything can be. A catch block in
-// spawned work posts its handler, which only If.Catch reaches.
+// the loop -- a program's own async.do, or the tail passAsyncOffload moved
+// after a blocking call -- or a test waits, which runs what was posted
+// whether or not anything can be. A catch block in spawned work posts its
+// handler, which only If.Catch reaches.
 func usesPosts(pkg *ir.Package) bool {
 	if pkg.UsesConfirm {
 		return true

@@ -8,9 +8,8 @@ import (
 )
 
 // Confirm asks message in a dialog over the window in use and answers whether
-// the user confirmed it, false where no window is on screen to ask in. It
-// waits, so it is called off the goroutine that owns the widgets, which post
-// hands work to.
+// the user confirmed it, false where no window is on screen. It waits, so it
+// is called off the goroutine that owns the widgets.
 func Confirm(post func(func()), message string) bool {
 	answer := make(chan bool, 1)
 	post(func() {

@@ -99,8 +99,7 @@ func init() {
 }
 
 // usesPosts reports whether anything posts back to the driver: a program's
-// async.do, the tail passAsyncOffload moved after a blocking call, or a
-// question put to the user.
+// async.do, or the tail passAsyncOffload moved after a blocking call.
 func usesPosts(pkg *ir.Package) bool {
 	if pkg == nil {
 		return false

@@ -3189,8 +3189,7 @@ func (env *Env) logAlertSingle(method string, args []ir.CallArg) (any, error) {
 	return nil, nil
 }
 
-// evalAlertConfirm answers with the call's hook. A run with none has nobody
-// to ask, and an unanswered question is not confirmed.
+// An unanswered question is not confirmed.
 func (env *Env) evalAlertConfirm(call *ir.Call) (any, error) {
 	values, err := env.evalCallArgs(call.Args)
 	if err != nil {

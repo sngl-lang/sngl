@@ -120,8 +120,7 @@ func (jc *JsIRContext) Index(n *ir.Index, operand, idx string) string {
 	return operand + "[" + idx + "]"
 }
 
-// mapEntry reads a map's missing key as its value type's zero, where Map's
-// own get answers undefined.
+// Map's own get answers undefined for a missing key.
 func (jc *JsIRContext) mapEntry(t *ir.Type, m, key string) string {
 	return "(" + m + ".get(" + key + ") ?? " + jc.mapZero(t) + ")"
 }
@@ -472,8 +471,7 @@ func (jc *JsIRContext) shadowedState(n *ir.Ident) (string, bool) {
 	return jc.stateRecv() + "." + n.Name, true
 }
 
-// MutTargetIndex is an element to write into: a map's missing key gets its
-// value type's zero as its entry first, so the write is kept.
+// A missing key gets its entry first, so a write into it is kept.
 func (jc *JsIRContext) MutTargetIndex(n *ir.Index, operand, idx string) string {
 	if t := n.Operand.ExprType(); t != nil && t.Kind == ir.TypeMap {
 		return "(" + operand + ".get(" + idx + ") ?? " + operand + ".set(" + idx + ", " + jc.mapZero(t) + ").get(" + idx + "))"
@@ -481,7 +479,6 @@ func (jc *JsIRContext) MutTargetIndex(n *ir.Index, operand, idx string) string {
 	return operand + "[" + idx + "]"
 }
 
-// writtenReceiver renders the receiver a call writes in place.
 func (jc *JsIRContext) writtenReceiver(e ir.Expr) string {
 	for at := e; ; {
 		switch n := at.(type) {

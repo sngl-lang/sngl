@@ -125,8 +125,7 @@ func ResponseFieldTypes(t *ir.Type) (status, headers, body *ir.Type) {
 	return fieldType(rt, "status"), fieldType(rt, "headers"), fieldType(rt, "body")
 }
 
-// ConfirmHook is sngl:dialog's answer where a call of Alert.confirm has one,
-// nil where it is null, which is every build that ships, as HTTPHook's is.
+// ConfirmHook is HTTPHook for Alert.confirm.
 func ConfirmHook(n *ir.Call) ir.Expr {
 	if h := n.ArgFor("hook"); h != nil && !ir.IsNullLiteral(h) {
 		return h
