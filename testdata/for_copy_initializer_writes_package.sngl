@@ -1,4 +1,4 @@
-// A var initializer that writes package state writes it whichever view
+// A var initializer running an action that writes package state writes it whichever view
 // construct mounts the instance. A `for` mounts each copy in a snapshot of
 // its scope, and the count a copy's initializer made stayed in that snapshot:
 // `opened` read 0 after the mount and every copy opened fd 1. The copies' own
@@ -12,13 +12,13 @@ struct file {
 
 var opened = 0
 
-func open() file {
-    opened += 1
+func open(count func()) file {
+    count()
     return file{fd=opened}
 }
 
 component child ui.node {
-    var f = open()
+    var f = open(func() { opened += 1 })
     var clicks = 0
 
     ui.text(value="{f.fd}")

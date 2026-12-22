@@ -79,6 +79,7 @@ func SetComponentVar(s *Session, name string, v any) bool {
 	for _, sym := range s.Env.Comp.Vars {
 		if sym.SymName() == name {
 			s.Env.Set(sym, v)
+			s.Env.NoteReplace(sym)
 			return true
 		}
 	}

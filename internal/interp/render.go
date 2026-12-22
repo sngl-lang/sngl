@@ -98,7 +98,7 @@ func bindProps(caller, child *Env, comp *ir.Component, inst *ir.NodeInst, first 
 		if sym == nil {
 			continue
 		}
-		v, err := caller.Eval(arg.Value)
+		v, err := caller.view(arg.Value)
 		if err == nil {
 			child.Set(sym, v)
 		}
@@ -225,7 +225,7 @@ func (env *Env) renderCallStmtProps(cs *ir.CallStmt, elemName string) map[string
 		if arg.Name == "" {
 			continue
 		}
-		if v, err := env.Eval(arg.Value); err == nil {
+		if v, err := env.view(arg.Value); err == nil {
 			m[arg.Name] = v
 		}
 	}
@@ -264,7 +264,7 @@ func (env *Env) componentEnvFromCall(comp *ir.Component, call *ir.Call) *Env {
 			if a.Name == "" {
 				continue
 			}
-			if v, err := env.Eval(a.Value); err == nil {
+			if v, err := env.view(a.Value); err == nil {
 				child.Set(propSym(comp, a.Name), v)
 			}
 		}
@@ -289,7 +289,7 @@ func (env *Env) renderNodeProps(node *ir.NodeInst) map[string]any {
 		if p.Name == "" {
 			continue
 		}
-		if v, err := env.Eval(p.Value); err == nil {
+		if v, err := env.view(p.Value); err == nil {
 			m[p.Name] = v
 		}
 	}

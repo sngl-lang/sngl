@@ -1,3 +1,4 @@
+import dialog "sngl:dialog"
 import . "sngl:ui"
 
 struct Row {
@@ -5,12 +6,7 @@ struct Row {
     count int
 }
 
-var n = 0
-
-func next() Row {
-    n = n + 1
-    return Row{title="t", count=n}
-}
+func next() => Row{title="t", count=dialog.Alert.confirm("More?") ? 1 : 0}
 
 func row(i int) => Row{title="r", count=i}
 
@@ -20,12 +16,12 @@ component cell(title string, count int) node {
 
 component list(r Row, item component(title string, count int)) node {
     item(...r)
-    item(...next()) // ERROR(check) "a spread in a view body reads its operand once per field, and next writes state"
+    item(...next()) // ERROR(check) "a spread in a view body reads its operand once per field, and next has an effect"
 }
 
 component panel node {
     var held = next()
-    cell(...next()) // ERROR(check) "a spread in a view body reads its operand once per field, and next writes state"
+    cell(...next()) // ERROR(check) "a spread in a view body reads its operand once per field, and next has an effect"
     cell(...row(2))
     cell(...held)
     list(r=row(1)) {

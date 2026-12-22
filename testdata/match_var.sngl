@@ -15,15 +15,10 @@ func name(s Status) => match s {
     pending => "waiting"
 }
 
-var rolls = 0
-
-func roll() int {
-    rolls = rolls + 1
-    return rolls * 7
-}
+func roll(times int) => times * 7
 
 // A subject that calls something is called once, and the name reads that.
-func describe() => match var n = roll() {
+func describe(times int) => match var n = roll(times) {
     7 => "seven"
     else => "rolled {n}"
 }
@@ -68,10 +63,9 @@ component panel node {
     button #set(text="Set", @click { maybe = Status.pending })
 }
 
-func testOnce(t Test, c panel) {
-    t.assert(describe() == "seven")
-    t.assert(describe() == "rolled 14")
-    t.assert(rolls == 2)
+func testCall(t Test, c panel) {
+    t.assert(describe(1) == "seven")
+    t.assert(describe(2) == "rolled 14")
 }
 
 func testNarrow(t Test, c panel) {

@@ -75,7 +75,7 @@ func lowerSlotChildInstances(pkg *ir.Package, caps Features, opts Options) error
 	if pkg == nil {
 		return nil
 	}
-	st := &slotChildSynth{pkg: pkg, reactive: collectReactiveVars(pkg)}
+	st := &slotChildSynth{pkg: pkg, reactive: programVars(pkg)}
 	st.cells = runtimeProps(pkg, rootComponent(pkg, opts))
 	st.readHandles = readNodeHandles(pkg)
 	st.handleReads = handleReads(pkg, pkg)

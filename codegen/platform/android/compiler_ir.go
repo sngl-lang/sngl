@@ -359,6 +359,9 @@ type irAndroidBind struct {
 	// whose initializer is one variant: inferred from it, the state could
 	// hold that variant and no other.
 	sealed bool
+	// untracked says the var is #[macro.untracked]: a plain property, no
+	// state Compose reads.
+	untracked bool
 }
 
 // stateTypeArg returns an explicit type argument ("<String?>") for
@@ -392,19 +395,77 @@ func stateTypeArg(bind irAndroidBind, initVal string) string {
 // listStateInitKt renders the right-hand side of a list-typed state
 // declaration: a SnapshotStateList built from the var's initializer.
 func listStateInitKt(kc *kotlin.KtIRContext, bind irAndroidBind, initVal string) string {
+	listOf := func() string {
+		if bind.untracked {
+			return "mutableListOf"
+		}
+		return kc.Name(ktMutableStateListOf)
+	}
 	if ll, ok := bind.initEx.(*ir.ListLit); ok && len(ll.Elems) == 0 {
-		return kc.Name(ktMutableStateListOf) + "<" + listElementTypeKt(bind.ktType) + ">()"
+		return listOf() + "<" + listElementTypeKt(bind.ktType) + ">()"
 	}
 	elems := initVal
 	if strings.HasPrefix(elems, "listOf(") && strings.HasSuffix(elems, ")") {
 		elems = elems[len("listOf(") : len(elems)-1]
 	} else if bind.initEx != nil && strings.TrimSpace(initVal) != "" {
+		if bind.untracked {
+			return initVal + ".toMutableList()"
+		}
 		return initVal + "." + kc.Name(ktToMutableStateList) + "()"
 	}
 	if elems == "" {
-		return kc.Name(ktMutableStateListOf) + "<" + listElementTypeKt(bind.ktType) + ">()"
+		return listOf() + "<" + listElementTypeKt(bind.ktType) + ">()"
 	}
-	return kc.Name(ktMutableStateListOf) + "(" + elems + ")"
+	return listOf() + "(" + elems + ")"
+}
+
+// untrackedCellKt holds an untracked var of a component composed on its own,
+// where a plain local would start again at each recomposition, and
+// untrackedReadKt answers one of its computeds reading such a var, which
+// derivedStateOf would keep the first answer of.
+const (
+	untrackedCellKt = "SnglUntracked"
+	untrackedReadKt = "SnglUntrackedRead"
+	untrackedKtDecl = `class ` + untrackedCellKt + `<T>(private var v: T) {
+    operator fun getValue(owner: Any?, property: kotlin.reflect.KProperty<*>): T = v
+    operator fun setValue(owner: Any?, property: kotlin.reflect.KProperty<*>, value: T) { v = value }
+}
+
+class ` + untrackedReadKt + `<T>(private val read: () -> T) {
+    operator fun getValue(owner: Any?, property: kotlin.reflect.KProperty<*>): T = read()
+}
+
+`
+)
+
+// composesUntracked reports whether a component composed on its own declares
+// or computes over an untracked var.
+func composesUntracked(ctx *codegen.CodegenCtx) bool {
+	for _, cc := range ctx.NonRootComponents() {
+		if slices.ContainsFunc(cc.Vars, func(v *ir.Var) bool { return v.Untracked }) ||
+			slices.ContainsFunc(cc.Computeds, func(fn *ir.Func) bool { return readsUntracked(ctx.Pkg, fn) }) {
+			return true
+		}
+	}
+	return false
+}
+
+func readsUntracked(pkg *ir.Package, fn *ir.Func) bool {
+	return ir.ReadsUntracked(pkg, &ir.Call{Func: ir.RefTo(fn)})
+}
+
+func untrackedTypeKt(bind irAndroidBind) string {
+	if bind.isList {
+		return "MutableList<" + listElementTypeKt(bind.ktType) + ">"
+	}
+	return bind.ktType
+}
+
+func untrackedInitKt(kc *kotlin.KtIRContext, bind irAndroidBind, initVal string) string {
+	if bind.isList {
+		return listStateInitKt(kc, bind, initVal)
+	}
+	return initVal
 }
 
 // computedCalcKt renders the whole `derivedStateOf(...)` call for a computed,
@@ -420,16 +481,20 @@ func listStateInitKt(kc *kotlin.KtIRContext, bind irAndroidBind, initVal string)
 // keeps `return` local, so a body with a local var, an `if`, a `for` or an
 // early return emits as `derivedStateOf(fun(): T { ... })`.
 func computedCalcKt(comp irAndroidComputed, cfg Config, kc *kotlin.KtIRContext, indent string) string {
+	derived := untrackedReadKt + "<" + comp.ktType + ">"
+	if comp.fn == nil || !readsUntracked(kc.Ctx.Pkg, comp.fn) {
+		derived = kc.Name(ktDerivedStateOf)
+	}
 	// Only a computed the gomobile module actually emits is called through it;
 	// a component's computed is rendered here from Compose state, because that
 	// module has no Model for its body to read component state through.
 	if comp.fn == nil || len(comp.fn.Block) == 0 {
-		return kc.Name(ktDerivedStateOf) + " { " + ktComputedZero(kc.Ctx.Pkg, comp) + " }"
+		return derived + " { " + ktComputedZero(kc.Ctx.Pkg, comp) + " }"
 	}
 	if len(comp.fn.Block) == 1 {
 		if ret, ok := comp.fn.Block[0].(*ir.Return); ok && ret.Value != nil {
 			if v := kc.EvalExpr(ret.Value); v != "" {
-				return kc.Name(ktDerivedStateOf) + " { " + v + " }"
+				return derived + " { " + v + " }"
 			}
 		}
 	}
@@ -438,7 +503,7 @@ func computedCalcKt(comp irAndroidComputed, cfg Config, kc *kotlin.KtIRContext, 
 		retType = "Any"
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s(fun(): %s {\n", kc.Name(ktDerivedStateOf), retType)
+	fmt.Fprintf(&b, "%s(fun(): %s {\n", derived, retType)
 	for _, stmt := range comp.fn.Block {
 		for _, line := range kc.EvalStmt(stmt) {
 			fmt.Fprintf(&b, "%s    %s\n", indent, line)
@@ -497,7 +562,9 @@ type irAndroidComputed struct {
 // component's binds and by a surviving component's own vars, which are the
 // same declaration reached through a different scope.
 func bindForVar(pkg *ir.Package, v *ir.Var) irAndroidBind {
-	return bindFor(pkg, v.Name, v.Type, v.Init)
+	bind := bindFor(pkg, v.Name, v.Type, v.Init)
+	bind.untracked = v.Untracked
+	return bind
 }
 
 // bindFor is bindForVar for a binding with no declaration behind it --
@@ -561,7 +628,9 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAndroidAnalysis {
 			}
 			continue
 		}
-		info.binds = append(info.binds, bindFor(ctx.Pkg, ov.Name(), ov.Type(), ov.Init()))
+		bind := bindFor(ctx.Pkg, ov.Name(), ov.Type(), ov.Init())
+		bind.untracked = ov.Var() != nil && ov.Var().Untracked
+		info.binds = append(info.binds, bind)
 	}
 	info.application, info.secondApplication = appApplication(applications)
 	info.shared = sharedPageState(ctx)
@@ -959,6 +1028,10 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	body.WriteString(kotlin.SplitDecl)
 	body.WriteString("\n")
 
+	if composesUntracked(ctx) {
+		body.WriteString(untrackedKtDecl)
+	}
+
 	// Struct-merge helpers for opaque spreads (flatten_struct_spread lowering).
 	if mf := kotlin.EmitMergeFuncs(ctx.Pkg, ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets); mf != "" {
 		body.WriteString(mf)
@@ -1056,6 +1129,10 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 				initVal = initKC.EvalExpr(bind.initEx)
 			}
 			switch {
+			case bind.untracked && testMode:
+				fmt.Fprintf(&body, "    var %s: %s = __snglPre(__pre, %q) { %s }\n", bind.name, untrackedTypeKt(bind), bind.name, untrackedInitKt(kc, bind, initVal))
+			case bind.untracked:
+				fmt.Fprintf(&body, "    var %s: %s = %s\n", bind.name, untrackedTypeKt(bind), untrackedInitKt(kc, bind, initVal))
 			case bind.isList && testMode:
 				elem := listElementTypeKt(bind.ktType)
 				fmt.Fprintf(&body, "    val %s = if (%q in __pre) (__pre[%q] as List<%s>).%s() else %s\n", bind.name, bind.name, bind.name, elem, kc.Name(ktToMutableStateList), listStateInitKt(kc, bind, initVal))
@@ -1406,7 +1483,9 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		if bind.initEx != nil {
 			initVal = compKC.EvalExpr(bind.initEx)
 		}
-		if bind.isList {
+		if bind.untracked {
+			fmt.Fprintf(b, "    var %s by %s<%[3]s<%[4]s>> { %[3]s<%[4]s>(%[5]s) }\n", bind.name, kc.Name(ktRemember), untrackedCellKt, untrackedTypeKt(bind), untrackedInitKt(kc, bind, initVal))
+		} else if bind.isList {
 			fmt.Fprintf(b, "    val %s = %s { %s }\n", bind.name, kc.Name(ktRemember), listStateInitKt(kc, bind, initVal))
 		} else {
 			stateDelegate(kc)
@@ -1419,7 +1498,11 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 	for _, fn := range cc.Computeds {
 		comp := irAndroidComputed{name: fn.Name, ktType: irFuncReturnKt(ctx.Pkg, fn), fn: fn}
 		stateDelegate(kc)
-		fmt.Fprintf(b, "    val %s by %s { %s }\n", comp.name, kc.Name(ktRemember), computedCalcKt(comp, cfg, compKC, "    "))
+		calc := computedCalcKt(comp, cfg, compKC, "    ")
+		if !readsUntracked(ctx.Pkg, fn) {
+			calc = kc.Name(ktRemember) + " { " + calc + " }"
+		}
+		fmt.Fprintf(b, "    val %s by %s\n", comp.name, calc)
 		decls++
 	}
 	for _, fn := range calleesFirst(ctx.Pkg, cc.Funcs) {

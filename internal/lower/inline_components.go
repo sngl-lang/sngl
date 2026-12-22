@@ -36,7 +36,7 @@ func lowerInlineComponents(pkg *ir.Package, feats Features, opts Options) error 
 		return nil
 	}
 	cycles := findRecursiveCycles(pkg, opts)
-	reactive := collectReactiveVars(pkg)
+	reactive := programVars(pkg)
 	onList := make(map[*ir.Component]bool, len(pkg.Components))
 	for _, c := range pkg.Components {
 		onList[c] = true

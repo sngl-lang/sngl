@@ -352,7 +352,7 @@ func effectOf(inst *ir.NodeInst, env *Env, key Key) (MountedEffect, bool) {
 		if arg.Name != effectKeyProp {
 			continue
 		}
-		v, err := env.Eval(arg.Value)
+		v, err := env.view(arg.Value)
 		if err != nil {
 			// A key that will not evaluate is not a reason to lose the
 			// bracket: the lifetime still has to end when the node goes.

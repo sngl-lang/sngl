@@ -141,6 +141,7 @@ func (tv *testingT) CallMethod(env *interp.Env, method string, args []ir.Expr) (
 			return nil, err
 		}
 		env.SetContext(cr.Ref.Raw, val)
+		env.Redraws()
 		tv.locale = env.Locale // sync locale field if "locale" context was set
 		if tv.contextOverrides == nil {
 			tv.contextOverrides = make(map[*ir.Context]any)
@@ -177,6 +178,7 @@ func (tv *testingT) CallMethod(env *interp.Env, method string, args []ir.Expr) (
 		}
 		tv.locale = loc
 		env.Locale = loc
+		env.Redraws()
 		return nil, nil
 
 	case "snapshot":

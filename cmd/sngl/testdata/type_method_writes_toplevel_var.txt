@@ -19,38 +19,40 @@ struct Calc {
     base int
 }
 
-func Calc.pending(k Calc) int {
-    log = log + "!"
-    return k.base * 2
+func Calc.pending(k Calc) {
+    log = log + "{k.base}"
 }
 
-func Calc.doubled(k Calc) => k.pending() * 2
+func Calc.doubled(k Calc) {
+    k.pending()
+    k.pending()
+}
 
-func viaCalc(k Calc) => k.doubled() + 1
+func viaCalc(k Calc) {
+    k.doubled()
+}
 
 component main node {
     var calc Calc = {base=3}
-    var out = 0
     var note = ""
 
     effect(@mount {
-        out = viaCalc(calc)
+        viaCalc(calc)
         note = log
     })
 
-    text(value="{out}{note}")
+    text(value="{note}")
 }
 
 func testTypeMethodWritesTopLevelVar(t Test, c main) {
-    t.assert(c.out == 13)
-    t.assert(c.note == "!")
+    t.assert(c.note == "33")
 }
 
 app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:2721b1a86c3aa1d6d36d08503851bb8e
+sha256:0dfcaec82849cd90c4ad5f264dbeba54
 {
   "results": [
     {

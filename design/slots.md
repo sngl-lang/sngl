@@ -91,7 +91,7 @@ statement evaluates unconditionally. `passSpreadOnce` binds each to a
 point, so both evaluate the operand before the rest of the statement. A site
 under `&&`, `||`, a ternary branch or a lambda, or in a condition loop's head,
 is not bound and still reads per field. A view body cannot hold the temp, so a
-view-body spread whose operand writes state is refused
+view-body spread whose operand has an effect is refused
 (`reportImpureViewSpreads`, after the purity fixpoint); a pure one is read per
 field there (`spread_operand_once.txtar`, `error_spread_view_impure.sngl`).
 

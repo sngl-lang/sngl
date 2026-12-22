@@ -522,7 +522,9 @@ its own package declares anywhere, with no registration order to arrange, and
 a check that reads a mark is queued behind it: the intrinsic-with-a-body rule,
 a const with no value, and what `finishFamilyMarks` asks of
 `family.eventless` and the gen marks. Outside pass1's registration a mark runs
-where it is met. Two things registration cannot wait for, and both are read
+where it is met: a var of a view's block runs its own as it is declared
+(`applyLocalMarks`), which refuses any but `#[macro.untracked]` where it used to
+ignore them all. Two things registration cannot wait for, and both are read
 off the source rather than by running a mark. A struct's or family's
 `#[builtin]` **kind** (`writtenBuiltinKind`, stamped by `stampBuiltinKind`):
 `list[T]` in sngl:builtin's own signatures resolves to the kind's

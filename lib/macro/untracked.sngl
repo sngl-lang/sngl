@@ -1,0 +1,17 @@
+// The `#[untracked]` mark: storage the program keeps for itself, and a function
+// that writes state and answers a value.
+import ir "sngl:internal/ir"
+
+// On a var of a package or a component, makes it ordinary storage rather than
+// state. A read is the value it holds; a write redraws nothing, derives nothing
+// again and fires no effect, and any function may make one, a function that
+// returns a value included. A view that reads it shows the value it held when
+// that view was last drawn.
+//
+// On a function or a method, lets it return a value and write the program's
+// state, which a function that returns a value may not otherwise do. What it
+// writes redraws as any write does. Its callers are not held to what it writes,
+// and where an operand or an index calls it, whether its write comes before or
+// after the rest of the statement is read differs between targets: the author
+// orders the two.
+func untracked() ir.Macro

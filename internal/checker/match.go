@@ -327,13 +327,13 @@ func (c *checker) reportImpureMatchSubjects() {
 	for _, ms := range c.matchSubjects {
 		var culprit *ir.Func
 		_ = ir.WalkExprs(ms.operand, func(e ir.Expr) error {
-			if call, ok := e.(*ir.Call); ok && call.Func.In(c.pkg) != nil && call.Func.In(c.pkg).Purity >= ir.PurityMutates && culprit == nil {
+			if call, ok := e.(*ir.Call); ok && call.Func.In(c.pkg) != nil && hasEffect(call.Func.In(c.pkg)) && culprit == nil {
 				culprit = call.Func.In(c.pkg)
 			}
 			return nil
 		})
 		if culprit != nil {
-			c.error(ms.pos, "a match here reads its subject once for each arm it tests, and %s writes state, so the subject must be free of side effects: bind it to a var and match that", culprit.Name)
+			c.error(ms.pos, "a match here reads its subject once for each arm it tests, and %s has an effect, so the subject must be free of side effects: bind it to a var and match that", culprit.Name)
 		}
 	}
 }

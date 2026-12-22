@@ -200,6 +200,7 @@ func navGo(stack *Env, to any, params any) error {
 		target.navParams = &navParams{v: params}
 	}
 	stack.nav.current = to
+	stack.Redraws()
 	return nil
 }
 
@@ -246,6 +247,7 @@ func navBack(stack *Env) error {
 		page.navParams = last.params
 	}
 	stack.nav.current = last.page
+	stack.Redraws()
 	return nil
 }
 

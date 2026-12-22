@@ -1320,6 +1320,9 @@ Both forms have a grouped variant — `const ( … )` and `var ( … )` — that
 several specifications inside parentheses. A `var` takes no handler: code that
 runs after a write to one is an [effect](#effects) keyed on it.
 
+A `var` marked `#[macro.untracked]` is ordinary storage and takes no part in
+[reactivity](#untracked-variables).
+
 ### The const prefix
 
 `const` says *this is known at compile time*, and so takes no part in
@@ -1399,6 +1402,9 @@ A function has one of two bodies, and no third form exists:
 - an **expression body** — `func name(params) => expr` — whose result type is
   always inferred and which therefore may not carry a return type annotation.
 
+A function that returns a value may not mutate the program's state; see
+[Purity](#purity).
+
 The form `func name(params) -> Type` is not valid syntax, and `->` appears
 nowhere in the grammar: a function type writes its result type directly after
 the parameter list, `func(int) string`.
@@ -1463,14 +1469,65 @@ with memory the overflow wrote.
 Every function is classified by its effect on state:
 
 - **pure** — reads neither variables nor state, only its parameters;
-- **read-only** — reads state but assigns to none;
-- **mutating** — assigns to at least one state variable.
+- **read-only** — reads variables but writes no state;
+- **mutating** — writes at least one state variable.
 
-The classification follows from the body and constrains observable behavior: a
-pure or read-only computed yields the same result for the same inputs and may
-be re-evaluated on demand, whereas a mutating function runs exactly once per
-call. It is *inferred*, and promises nothing to a caller: a change to the body
-changes it.
+An [untracked variable](#untracked-variables) is not state, so writing one
+does not make a function mutating; a function that reads or writes one is
+read-only and never pure.
+
+The classification follows from the body and what it calls. It is *inferred*,
+and promises nothing to a caller: a change to the body changes it.
+
+**A function that returns a value may not mutate.** A function, a method or a
+function literal whose result is a value is pure or read-only, and one that
+writes is an *action*, which returns nothing and so is called as a statement.
+The order in which the parts of an expression are evaluated therefore does not
+show in the program's state: `slots[at] = next()` writes one slot whichever of
+`at` and `next()` is evaluated first.
+
+What a function may not write is anything that outlives the call or belongs to
+its caller: a variable of the package or of a component, a two-way prop, a
+prop of a node, what a `ref` parameter points to, the receiver of a method
+written in its type's body, or a variable a function literal captured. It may
+not emit an event, whose handler may write. Nor may it do any of these through
+an action it calls, or through a function value that returns nothing and that
+it runs. The error is at the write, or at the call that reaches it.
+
+What a function declares is its own. It may write its locals, and its
+parameters, which are copies, directly or by calling an action on them:
+
+```sngl
+func sorted(xs list[int]) list[int] {
+    xs.sort()
+    return xs
+}
+```
+
+Making a function literal is not running it, so a function may return an action
+that writes. A function that runs an action it is handed mutates what that
+action does, which is judged where it is handed one: `run(f)` is an error in a
+function that returns a value if `f` writes state, and an event handler may
+make the call. Handed such an action, a call is best a statement of its own:
+beside others in an expression, when its writes land is the target's to say.
+
+An effect of the host is not the program's state. A native, an intrinsic or an
+imported function may return a value and have one -- a dialog answered, a
+request sent, a random number drawn -- and a function that returns a value may
+call it. A call of one is taken to write each `ref` it is handed, and to run
+each function. Which of two host effects in one expression comes first is the
+target's to say.
+
+**A function marked `#[macro.untracked]` is exempt**: it may return a value and
+write state, for a counter that hands out the number it issued or a method a
+host calls and wants an answer from. Its writes are writes like any other and
+update what depends on them; the exemption is from the rule alone. What it
+gives up is the rule's guarantee. A caller is not told that it writes, and
+`slots[at] = next()`, where `next` is marked and writes `at`, writes the slot
+the target's order of evaluation picks. Ordering such a call is the author's
+to do, by making it a statement of its own: `var n = next()`. The mark goes on
+a function or a method, and on no function literal, which is judged by the rule
+wherever it is written.
 
 ### Const functions
 
@@ -2672,6 +2729,41 @@ keeps current. Use `var` for state and `func` for anything derived from it.
 A handler runs when its event fires. What a handler reads does not subscribe
 it to anything; only node properties, conditions, loop heads and computed
 functions are re-evaluated because of what they read.
+
+### Untracked variables
+
+`#[macro.untracked]` on a `var` of the package, of a component or of a view's
+block makes it storage and not state:
+
+```sngl
+#[macro.untracked]
+var issued = 0
+
+func next() int {
+    issued += 1
+    return issued
+}
+```
+
+A read is the value it holds when it is read. A write updates nothing: it
+redraws no node, makes no derived value answer again and fires no effect. Any
+function may write one, a function that returns a value included, directly,
+through a `ref` or by a mutating method.
+
+A view may read one, directly or through a function, and shows the value it
+held when that part of the view was last drawn. Which writes draw it again is
+the target's to say, beyond that a write of a reactive variable the same
+expression reads always does, and that a write of the untracked one never does.
+A target that draws its whole view after every event cannot keep to that, and
+refuses such a view: `bubbletea` does. So does a compiled target asked, through
+an `#id`, for a node's property that shows one, since the node shows what the
+variable held and the target has no way to read it back.
+
+What would have to follow the variable's writes is an error: an effect's `on`
+that reads one, a two-way property bound to one, and a `for var &x` in a view
+over one. So is the mark on anything else: a constant, a component's
+parameter, a field, a type, a component, or a variable of a function's body,
+which is no state to begin with.
 
 ### References in loops
 

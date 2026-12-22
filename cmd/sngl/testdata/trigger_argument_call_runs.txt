@@ -1,10 +1,7 @@
-# A test's trigger evaluates its argument once on every target. The
-# interpreter evaluated a one-argument trigger's arguments to ask whether the
-# event presses a copy of a loop (a tab of a strip), and again to fire it when
-# it does not, so `c.pick.change(next())` ran `next` twice there and once on
-# every compiled target. And android's test spelled the argument with no
-# receiver, so `next`, a function of the page the state class holds, was an
-# unresolved reference; it is read as an assertion reads its expression.
+# A test's trigger takes an argument that calls a function of the program on
+# every target. Android's test spelled the argument with no receiver, so
+# `next`, a function of the page the state class holds, was an unresolved
+# reference; it is read as an assertion reads its expression.
 
 sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
@@ -23,12 +20,9 @@ stdout 'ok +1 tests, 0 failures'
 import test "sngl:test"
 import ui "sngl:ui"
 
-var asked = 0
+var after = "a"
 
-func next() string {
-    asked += 1
-    return "b"
-}
+func next() => after
 
 component page ui.node {
     var picked = "a"
@@ -39,61 +33,61 @@ component page ui.node {
     }
 }
 
-func testATriggersArgumentRunsOnce(t test.Test, c page) {
+func testATriggersArgumentCalls(t test.Test, c page) {
+    after = "b"
     c.pick.change(next())
     t.assert(c.picked == "b")
-    t.assert(asked == 1)
 }
 
 ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:b635c854ba0ab34d046c2f62e38cf360
+sha256:faffe9ac063da9fca4f0267f4eb6687e
 {
   "results": [
     {
-      "Desc": "ATriggersArgumentRunsOnce",
+      "Desc": "ATriggersArgumentCalls",
       "Passed": true
     }
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:d391e9bdbc2cffd8b587e2a78741fb85
+sha256:26ee32b7069cac1a94a46e0578fca24f
 {
   "results": [
     {
-      "Desc": "ATriggersArgumentRunsOnce",
+      "Desc": "ATriggersArgumentCalls",
       "Passed": true
     }
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:1f38efc7f3f017272dd92e40a5a7e53b
+sha256:fe65cdd129546bb97db64714f221db12
 {
   "results": [
     {
-      "Desc": "ATriggersArgumentRunsOnce",
+      "Desc": "ATriggersArgumentCalls",
       "Passed": true
     }
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:57014a1aa42b5ad68186ea43a8b91857
+sha256:7324b5811fb0b9bd55fc4b192b1e16bf
 {
   "results": [
     {
-      "Desc": "ATriggersArgumentRunsOnce",
+      "Desc": "ATriggersArgumentCalls",
       "Passed": true
     }
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:79a94d0d88302f47a61d21ac3350a5aa
+sha256:67a23bdad5b72d36d3d9d50d9def1f5c
 {
   "results": [
     {
-      "Desc": "ATriggersArgumentRunsOnce",
+      "Desc": "ATriggersArgumentCalls",
       "Passed": true
     }
   ]

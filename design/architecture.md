@@ -114,7 +114,7 @@ target with no way to say a field is meant for one.
   shows, so each write of the program's state it makes in place -- in its
   literal, or in a function literal it calls there, as a query's fetch is
   once spliced -- is posted back with what lowering put after it
-  (`passOffLoopWrites`): a fetch's `mon = "b"` wrote the copy and nothing
+  (`passOffLoopWrites`): a waiting handler's `mon = "b"` wrote the copy and nothing
   rekeyed, and fyne and gtk4 wrote the Model off the thread that draws it
   (`cmd/sngl/testdata/fetch_writes_the_page_runs.txt`). Work reaches the
   program by **posting back**: `async.do` is a closure sent on

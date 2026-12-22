@@ -7,23 +7,14 @@
 
 import . "sngl:test"
 
-func counter() func() int {
-    var n = 0
-    return func() int {
-        n += 1
-        return n
-    }
+struct Counter {
+    bump func()
+    read func() int
 }
 
-func pair() list[func() int] {
-    var n = 0
-    return [
-        func() int {
-            n += 1
-            return n
-        },
-        func() => n,
-    ]
+func counter(from int = 0) Counter {
+    var n = from
+    return Counter{bump=func() { n += 1 }, read=func() => n}
 }
 
 func testALaterWriteIsRead(t Test) {
@@ -43,39 +34,37 @@ func testTheLiteralsWriteIsRead(t Test) {
 }
 
 func testItOutlivesTheCall(t Test) {
-    var next = counter()
-    t.assert(next() == 1)
-    t.assert(next() == 2)
+    var one = counter()
+    one.bump()
+    t.assert(one.read() == 1)
+    one.bump()
+    t.assert(one.read() == 2)
     var other = counter()
-    t.assert(other() == 1)
-}
-
-func testTwoLiteralsShareIt(t Test) {
-    var fs = pair()
-    t.assert(fs[0]() == 1)
-    t.assert(fs[0]() == 2)
-    t.assert(fs[1]() == 2)
+    t.assert(other.read() == 0)
 }
 
 func testACopySharesIt(t Test) {
     var a = counter()
     var b = a
-    t.assert(a() == 1)
-    t.assert(b() == 2)
+    a.bump()
+    b.bump()
+    t.assert(a.read() == 2)
+    t.assert(b.read() == 2)
 }
 
 // A function returning nothing hands the literal out through a reference.
-func install(slot ref[func() int]) {
+func install(bump ref[func()], read ref[func() int]) {
     var n = 10
-    *slot = func() int {
-        n += 1
-        return n
-    }
+    *bump = func() { n += 1 }
+    *read = func() => n
 }
 
 func testItOutlivesACallReturningNothing(t Test) {
-    var f = func() => 0
-    install(&f)
-    t.assert(f() == 11)
-    t.assert(f() == 12)
+    var bump = func() {}
+    var read = func() => 0
+    install(&bump, &read)
+    bump()
+    t.assert(read() == 11)
+    bump()
+    t.assert(read() == 12)
 }
