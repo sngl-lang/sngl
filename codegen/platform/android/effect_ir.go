@@ -68,10 +68,8 @@ func (cc *irComposeContext) renderEffect(n *ir.NodeInst) {
 	cc.line("}")
 }
 
-// holdUnmount keeps an @unmount as the latest composition wrote it, and
-// answers the state holding it: the effect outlives that composition, and a
-// copy at a loop's position is handed another element while it lives, where
-// onDispose captured the one it entered with.
+// holdUnmount names the state holding the latest composition's @unmount: a
+// loop's copy may be handed another element while its effect lives.
 func (cc *irComposeContext) holdUnmount(h *ir.EventHandler) string {
 	cc.unmountSeq++
 	name := fmt.Sprintf("__unmount%d", cc.unmountSeq)
@@ -87,9 +85,6 @@ func (cc *irComposeContext) holdUnmount(h *ir.EventHandler) string {
 	return name
 }
 
-// readsComposition reports whether fn reads what one composition of its
-// composable holds -- a prop, a loop's variable, a function or a handler
-// closing over either -- rather than only state, which is read live.
 func readsComposition(pkg *ir.Package, fn *ir.Func) bool {
 	found := false
 	nested := func(f *ir.Func) bool {

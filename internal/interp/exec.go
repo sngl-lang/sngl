@@ -823,8 +823,6 @@ func (env *Env) writeBound(sym ir.Symbol, val any) error {
 	return nil
 }
 
-// writeBoundList is writeBound for a list one of its own methods changed, so
-// that an effect on the caller's list hears the change the method made.
 func (env *Env) writeBoundList(sym ir.Symbol, list []any, kind writeKind, index int, item any) error {
 	if env.inst == nil || env.Comp == nil || env.parent == nil {
 		return nil

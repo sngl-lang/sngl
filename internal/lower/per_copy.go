@@ -265,9 +265,8 @@ func copyKeyLocal(fn *ir.Func) *ir.Var {
 	return nil
 }
 
-// dropUnreadCopyKeys drops what keyEffectsByCopy had a handler start with and
-// it never reads: Go refuses to declare a local nothing reads. Not where it is
-// written, since an enclosing component's splice reads the same local.
+// dropUnreadCopyKeys runs once splicing is done, since an enclosing
+// component's splice reads the key a handler does not.
 func dropUnreadCopyKeys(pkg *ir.Package, stmts []ir.Stmt) {
 	_ = ir.WalkStmts(stmts, func(s ir.Stmt) error {
 		n, ok := s.(*ir.NodeInst)

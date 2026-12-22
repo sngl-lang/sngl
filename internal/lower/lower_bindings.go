@@ -21,11 +21,8 @@ var passPropBindings = pass{
 	apply:   lowerAllPropBindings,
 }
 
-// passInstancePlaces reports a write inside a two-way prop -- `tags.push(x)`,
-// `tags[0] = x` -- from a component built at run time. Spliced, the prop is
-// the caller's state and the write lands in it; built, it is a cell of the
-// instance's own, or on android a parameter Kotlin will not write, and the
-// caller heard nothing.
+// passInstancePlaces reports a write inside a two-way prop, `tags.push(x)`,
+// from a component built at run time.
 var passInstancePlaces = pass{
 	name:    "InstancePlaces",
 	enabled: func(Features) bool { return true },
@@ -39,8 +36,7 @@ var passInstancePlaces = pass{
 					continue
 				}
 				at := reportPlaces
-				// Kotlin's generator rebuilds a data class to write a field
-				// of one, and reports a prop's (rebuildStructPath).
+				// Kotlin's generator reports a field write (rebuildStructPath).
 				if opts.Language == "kotlin" && p.Type != nil && p.Type.Kind == ir.TypeStruct {
 					at = reportPlacesReadAfter
 				}
@@ -181,9 +177,6 @@ func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 	inst.Bindings = nil
 }
 
-// placeWrites is what rewritePropMutationsToEmit does with a write inside the
-// prop: leaves it, reports it, or reports it where the block reads the prop
-// after it.
 type placeWrites int
 
 const (
@@ -234,10 +227,6 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 				}
 				continue
 			}
-			// A write inside what the block wrote last is a write of a local,
-			// so it reports here; inside the prop itself it is left a place,
-			// which a spliced body writes the caller's own state through and
-			// passInstancePlaces reports for the rest.
 			if at == reportPlaces || wrote != nil || at == reportPlacesReadAfter && readsProp(stmts[i+1:], prop) {
 				if tmp, report, ok := propPlaceMutation(s, comp.Name, prop, propType, wrote, &n); ok {
 					out = append(out, report...)
@@ -292,9 +281,6 @@ func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, w
 		true
 }
 
-// propPlaceMutation is the report a write inside propName becomes --
-// `tags.push(x)`, `tags[0] = x`, `item.done = true`: a copy of the value,
-// written, and the emit of it.
 func propPlaceMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, wrote *ir.Var, n *int) (*ir.Var, []ir.Stmt, bool) {
 	place := placeWritten(s)
 	if cs, ok := s.(*ir.CallStmt); ok {
@@ -310,7 +296,6 @@ func propPlaceMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Ty
 			break
 		}
 	}
-	// readWritten has left a write's own root the prop, whatever wrote it last.
 	if place == nil || !prop.is(root) && (wrote == nil || !isVarRef(prop.pkg, root, wrote)) {
 		return nil, nil, false
 	}

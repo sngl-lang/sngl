@@ -541,8 +541,13 @@ the instance's own, or on android a parameter, so `passInstancePlaces` writes a
 copy and reports that, after the inliners have settled which components are
 built: rewritten before them, a spliced component's `push` became a
 replacement, and the caller's `@insert` heard an `@update`. A component built at
-run time still reports one, since what crosses is a value
-(`cmd/sngl/testdata/two_way_list_in_place_runs.txt`).
+run time still reports one, since what crosses is a value. A write inside what
+the block assigned the prop last, `tags = []; tags.push(x)`, is a write of the
+local holding it, so passPropBindings reports that one wherever the body ends
+up. Kotlin's generator already rebuilds a data class to write a field and
+reports a prop's, so a struct's field takes the copy there only where the
+block reads the prop again: two writes in a row otherwise both started from
+the parameter (`cmd/sngl/testdata/two_way_list_in_place_runs.txt`).
 
 **What a composable remembers reads the props it holds now.** A prop on android
 is a parameter, which no snapshot observes, so whatever outlives a composition
@@ -550,7 +555,8 @@ captures the props of the one that wrote it: a computed is remembered by the
 props it reads (`propsRead`), an `@unmount` that reads a prop, a loop's variable
 or a function or handler of the component is held in `rememberUpdatedState`
 (`holdUnmount`), and the readers a test build registers are registered again
-when a prop they read changes. A copy told
+when a prop they read changes. A computed reading a `#[macro.untracked]` var is
+not remembered at all, so it is made again with the props. A copy told
 apart by its position said goodbye to the element it mounted with
 (`cmd/sngl/testdata/copy_reads_the_prop_it_holds_runs.txt`).
 
@@ -908,7 +914,10 @@ answering at once patched a node the build had not made yet
 (`cmd/sngl/testdata/instance_mount_during_first_build_runs.txt`). fyne's
 generator holds them (`golang.HoldMountsDuring`); on gtk4 and win32, in Go
 and in C, passPlacement does (`heldMounts`), settling them in the order they
-were built, and a record destroyed while it waits leaves the wait
+were built and after the page's own, as the interpreter mounts them. Each
+constructor takes a ticket and waits in a map of its record's type, since no
+language holds two types in one list, and a record destroyed while it waits
+leaves the map, since C has given its memory back
 (`cmd/sngl/testdata/instance_mount_writes_named_node_runs.txt`). On android the page's state is a class,
 `MainScreenState`: an app's process holds one (`SnglProcess`) and a test
 makes its own. A composable other than MainScreen is handed none, so where
