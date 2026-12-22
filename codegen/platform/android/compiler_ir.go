@@ -395,9 +395,9 @@ func stateTypeArg(bind irAndroidBind, initVal string) string {
 // listStateInitKt renders the right-hand side of a list-typed state
 // declaration: a SnapshotStateList built from the var's initializer.
 func listStateInitKt(kc *kotlin.KtIRContext, bind irAndroidBind, initVal string) string {
-	listOf, toList := "mutableListOf", "toMutableList"
+	listOf := "mutableListOf"
 	if !bind.untracked {
-		listOf, toList = kc.Name(ktMutableStateListOf), kc.Name(ktToMutableStateList)
+		listOf = kc.Name(ktMutableStateListOf)
 	}
 	if ll, ok := bind.initEx.(*ir.ListLit); ok && len(ll.Elems) == 0 {
 		return listOf + "<" + listElementTypeKt(bind.ktType) + ">()"
@@ -406,7 +406,10 @@ func listStateInitKt(kc *kotlin.KtIRContext, bind irAndroidBind, initVal string)
 	if strings.HasPrefix(elems, "listOf(") && strings.HasSuffix(elems, ")") {
 		elems = elems[len("listOf(") : len(elems)-1]
 	} else if bind.initEx != nil && strings.TrimSpace(initVal) != "" {
-		return initVal + "." + toList + "()"
+		if bind.untracked {
+			return initVal + ".toMutableList()"
+		}
+		return initVal + "." + kc.Name(ktToMutableStateList) + "()"
 	}
 	if elems == "" {
 		return listOf + "<" + listElementTypeKt(bind.ktType) + ">()"
