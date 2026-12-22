@@ -22,10 +22,10 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.count == 0)", (c.count == 0))
-        org.junit.Assert.assertTrue("(c.label != \"\")", (c.label != ""))
+        if (!((c.count == 0))) org.junit.Assert.fail("assert failed: wanted " + (0) + ", got " + (c.count) + " (c.count)")
+        if (!((c.label != ""))) org.junit.Assert.fail("assert failed: didn't want \"" + (c.label).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.label())")
         var msg = I18n.getTranslator().tr("Saved at {arg0, plural, one{# entry} other{# entries}}", "Saved at {arg0, plural, one{# entry} other{# entries}}", mapOf("arg0" to c.count))
-        org.junit.Assert.assertTrue("(msg != \"\")", (msg != ""))
+        if (!((msg != ""))) org.junit.Assert.fail("assert failed: didn't want \"" + (msg).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (msg)")
     }
 
 }
@@ -44,10 +44,10 @@ fun testFieldMethodAndI18n(t: T) {
     val __snglTestComponent = newTestComponent()
     setCurrentTestModel(__snglTestComponent)
     val c = __snglTestComponent
-    t.assertTrue((c.count == 0), "(c.count == 0)")
-    t.assertTrue((c.label != ""), "(c.label != \"\")")
+    if (!((c.count == 0))) t.error("assert failed: wanted " + (0) + ", got " + (c.count) + " (c.count)")
+    if (!((c.label != ""))) t.error("assert failed: didn't want \"" + (c.label).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.label())")
     var msg = I18n.getTranslator().tr("Saved at {arg0, plural, one{# entry} other{# entries}}", "Saved at {arg0, plural, one{# entry} other{# entries}}", mapOf("arg0" to c.count))
-    t.assertTrue((msg != ""), "(msg != \"\")")
+    if (!((msg != ""))) t.error("assert failed: didn't want \"" + (msg).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (msg)")
 }
 
 object SnglTestRegistration {
