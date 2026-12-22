@@ -83,12 +83,6 @@ data class Choice__record__string(
     var value: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     var name by mutableStateOf("")
     var fruit by mutableStateOf("")
@@ -108,12 +102,10 @@ class MainScreenState {
     fun commit__inst0(v: String) {
         value__inst0 = v
         edited__inst0 = false
-        __after_sngl_platform_android_commit__inst0()
     }
     fun commit__inst1(v: String) {
         value__inst1 = v
         edited__inst1 = false
-        __after_sngl_platform_android_commit__inst1()
     }
     fun choose__inst0(label: String) {
         open__inst0 = false
@@ -127,20 +119,10 @@ class MainScreenState {
         	var __held_value = listOf(Choice__record__string(label = "Apple", value = "Apple"), Choice__record__string(label = "Banana", value = "Banana"))[at].value
         	value__inst2 = __held_value
         }
-        __after_sngl_platform_android_choose__inst0()
     }
     fun created__inst0(saved: android.os.Bundle?) {
         edgeToEdge(self__inst1)
         SnglProcess.start(self__inst1)
-    }
-    fun __after_sngl_platform_android_commit__inst0() {
-        return
-    }
-    fun __after_sngl_platform_android_commit__inst1() {
-        return
-    }
-    fun __after_sngl_platform_android_choose__inst0() {
-        return
     }
 }
 
@@ -263,12 +245,10 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
                 return 0.2f
             }, modifier = Modifier.safeDrawingPadding())
             SnglDateField(value = state.value__inst3, label = "Birthday", enabled = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
-                var __held_value: String? = v
-                state.value__inst3 = __held_value
+                state.value__inst3 = v
             })
             SnglDateField(value = state.value__inst4, label = "", enabled = true, modifier = Modifier.safeDrawingPadding(), onValueChange = { v ->
-                var __held_value: String? = v
-                state.value__inst4 = __held_value
+                state.value__inst4 = v
             })
         }
     }
@@ -536,4 +516,4 @@ private class SnglCommitOnBlurNode(var commit: SnglCommit) : Modifier.Node(), Fo
     }
 }
 -- run/kotlin/android --
-pass sha256:566b38e7e406413a56fee9242c664ec6
+pass sha256:8eee831965b2c41aeb96a3d242b2a6ae

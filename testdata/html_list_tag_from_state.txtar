@@ -70,18 +70,14 @@ body { font-family: system-ui, sans-serif; }
   state.lists = [{ ordered: true, start: 3 }, { ordered: false, start: 1 }];
   function __snglTeardown() {
     for (const [__inst3_live_di, _] of __inst3_live.entries()) {
-      ;
       let __inst3_live_dj = __inst3_live.length - 1 - __inst3_live_di;
       __inst3_live[__inst3_live_dj].__destroy();
     }
-    ;
     __inst3_live = [];
     for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      ;
       let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
       __inst1_live[__inst1_live_dj].__destroy();
     }
-    ;
     __inst1_live = [];
   }
   function __cf___child0(props) {
@@ -314,4 +310,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:c317ffa971d04bdd1195f233836f9eb2
+pass sha256:65e1e8c9f3aa07c759f5cef096e11dc5

@@ -50,7 +50,6 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
-	"os"
 	"time"
 )
 
@@ -94,7 +93,7 @@ func New() *Model {
 	m.visible__inst0 = true
 	m.__effect0_live = []bool{}
 	m.__effect0_desired = []bool{}
-	m.__effect1_key = (time.Duration(0) * time.Millisecond)
+	m.__effect1_key = time.Duration(0) * time.Millisecond
 	m.__effect1_dirty = false
 	m.__effect1_absent = false
 	m.__effects0_settling = false
@@ -117,10 +116,10 @@ func __snglDo(f func()) {
 }
 
 func (m *Model) __effect0_mount() {
-	m.gen__inst0 = (m.gen__inst0 + 1)
+	m.gen__inst0 = m.gen__inst0 + 1
 	var mine int = m.gen__inst0
-	m.period__inst0 = (time.Duration(1000) * time.Millisecond)
-	m.handle__inst0 = time.NewTicker((time.Duration(1000) * time.Millisecond))
+	m.period__inst0 = time.Duration(1000) * time.Millisecond
+	m.handle__inst0 = time.NewTicker(time.Duration(1000) * time.Millisecond)
 	m.done__inst0 = make(chan bool)
 	stopped := m.done__inst0
 	ticker := m.handle__inst0
@@ -132,7 +131,7 @@ func (m *Model) __effect0_mount() {
 					if m.gen__inst0 != mine {
 						return
 					}
-					m.n = (m.n + 1)
+					m.n = m.n + 1
 					m.__n1.SetText(fmt.Sprint(m.n))
 				})
 			case <-stopped:
@@ -143,7 +142,7 @@ func (m *Model) __effect0_mount() {
 }
 
 func (m *Model) __effect0_unmount() {
-	m.gen__inst0 = (m.gen__inst0 + 1)
+	m.gen__inst0 = m.gen__inst0 + 1
 	m.handle__inst0.Stop()
 	close(m.done__inst0)
 }
@@ -152,13 +151,11 @@ func (m *Model) __effect0_down() {
 	m.__effect0_desired = []bool{}
 	m.__effect0_desired = append(m.__effect0_desired, true)
 	for __effect0_i, _ := range m.__effect0_live {
-		var __effect0_j int = ((len(m.__effect0_live) - 1) - __effect0_i)
+		var __effect0_j int = len(m.__effect0_live) - 1 - __effect0_i
 		if __effect0_j >= len(m.__effect0_desired) {
 			m.__effect0_unmount()
-		} else {
-			if m.__effect0_desired[__effect0_j] != m.__effect0_live[__effect0_j] {
-				m.__effect0_unmount()
-			}
+		} else if m.__effect0_desired[__effect0_j] != m.__effect0_live[__effect0_j] {
+			m.__effect0_unmount()
 		}
 	}
 }
@@ -167,10 +164,8 @@ func (m *Model) __effect0_up() {
 	for __effect0_i, __effect0_k := range m.__effect0_desired {
 		if __effect0_i >= len(m.__effect0_live) {
 			m.__effect0_mount()
-		} else {
-			if m.__effect0_live[__effect0_i] != __effect0_k {
-				m.__effect0_mount()
-			}
+		} else if m.__effect0_live[__effect0_i] != __effect0_k {
+			m.__effect0_mount()
 		}
 	}
 	m.__effect0_live = m.__effect0_desired
@@ -184,7 +179,7 @@ func (m *Model) __effect0_teardown() {
 }
 
 func (m *Model) __effect1_update() {
-	if (m.__effect1_key > (time.Duration(0) * time.Millisecond)) && (m.__effect1_key != m.period__inst0) {
+	if m.__effect1_key > time.Duration(0)*time.Millisecond && m.__effect1_key != m.period__inst0 {
 		m.period__inst0 = m.__effect1_key
 		m.handle__inst0.Reset(m.__effect1_key)
 	}
@@ -198,14 +193,14 @@ func (m *Model) __effects0_settle() {
 			m.__effects0_settling = true
 			m.__effects0_pending = true
 			m.__effects0_steps = 0
-			for m.__effects0_pending && (m.__effects0_steps < 512) {
+			for m.__effects0_pending && m.__effects0_steps < 512 {
 				m.__effects0_pending = false
-				m.__effects0_steps = (m.__effects0_steps + 1)
+				m.__effects0_steps = m.__effects0_steps + 1
 				__effect1_seen := false
 				if m.__effect1_dirty {
 					m.__effect1_dirty = false
 					if !m.__effect1_absent {
-						m.__effect1_key = (time.Duration(1000) * time.Millisecond)
+						m.__effect1_key = time.Duration(1000) * time.Millisecond
 						m.__effect1_update()
 					}
 				}
@@ -240,7 +235,7 @@ func (m *Model) __n0_visible_handler(__visible bool) {
 
 func (m *Model) __n2_click_handler() {
 	__snglDo(func() {
-		m.n = (m.n + 1)
+		m.n = m.n + 1
 		m.__n1.SetText(fmt.Sprint(m.n))
 	})
 }
@@ -322,7 +317,6 @@ func main() {
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
 	m.__snglTeardown()
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:acf916c4d07fcd846b291dda0ce13a01
+pass sha256:485ddce488f96121c238e6a006142e62

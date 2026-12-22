@@ -71,10 +71,8 @@ import (
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
-	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
 	"image/color"
-	"os"
 	"strings"
 )
 
@@ -199,15 +197,10 @@ func __identified1(__xs []string) []__anon_id_elem_c6a818 {
 	__out := []__anon_id_elem_c6a818{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
-		var __n int = func() int {
-			if __v, __ok := __seen[__id]; __ok {
-				return __v
-			}
-			return 0
-		}()
-		__seen[__id] = (__n + 1)
+		var __n int = __seen[__id]
+		__seen[__id] = __n + 1
 		if __n > 0 {
-			__id = ((__id + "#") + fmt.Sprint(__n))
+			__id = __id + "#" + fmt.Sprint(__n)
 		}
 		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
 	}
@@ -315,43 +308,43 @@ func LookOf(s Style) fynelayout.Look {
 	if s.Width == nil {
 		__lt16 = 0.0
 	} else {
-		__lt16 = float32(max(((*(s.Width)).Px + (14.0 * ((*(s.Width)).Em + (*(s.Width)).Rem))), 0.0))
+		__lt16 = float32(max((*s.Width).Px+14.0*((*s.Width).Em+(*s.Width).Rem), 0.0))
 	}
 	var __lt17 float32
 	if s.Height == nil {
 		__lt17 = 0.0
 	} else {
-		__lt17 = float32(max(((*(s.Height)).Px + (14.0 * ((*(s.Height)).Em + (*(s.Height)).Rem))), 0.0))
+		__lt17 = float32(max((*s.Height).Px+14.0*((*s.Height).Em+(*s.Height).Rem), 0.0))
 	}
 	var __lt18 float32
 	if s.MinWidth == nil {
 		__lt18 = 0.0
 	} else {
-		__lt18 = float32(max(((*(s.MinWidth)).Px + (14.0 * ((*(s.MinWidth)).Em + (*(s.MinWidth)).Rem))), 0.0))
+		__lt18 = float32(max((*s.MinWidth).Px+14.0*((*s.MinWidth).Em+(*s.MinWidth).Rem), 0.0))
 	}
 	var __lt19 float32
 	if s.MaxWidth == nil {
 		__lt19 = 0.0
 	} else {
-		__lt19 = float32(max(((*(s.MaxWidth)).Px + (14.0 * ((*(s.MaxWidth)).Em + (*(s.MaxWidth)).Rem))), 0.0))
+		__lt19 = float32(max((*s.MaxWidth).Px+14.0*((*s.MaxWidth).Em+(*s.MaxWidth).Rem), 0.0))
 	}
 	var __lt20 float32
 	if s.MaxHeight == nil {
 		__lt20 = 0.0
 	} else {
-		__lt20 = float32(max(((*(s.MaxHeight)).Px + (14.0 * ((*(s.MaxHeight)).Em + (*(s.MaxHeight)).Rem))), 0.0))
+		__lt20 = float32(max((*s.MaxHeight).Px+14.0*((*s.MaxHeight).Em+(*s.MaxHeight).Rem), 0.0))
 	}
 	var __lt21 float32
 	if s.Flex == nil {
 		__lt21 = 0.0
 	} else {
-		__lt21 = float32((*(s.Flex)))
+		__lt21 = float32(*s.Flex)
 	}
 	var __lt22 float32
 	if s.Gap == nil {
 		__lt22 = 0.0
 	} else {
-		__lt22 = float32(max(((*(s.Gap)).Px + (14.0 * ((*(s.Gap)).Em + (*(s.Gap)).Rem))), 0.0))
+		__lt22 = float32(max((*s.Gap).Px+14.0*((*s.Gap).Em+(*s.Gap).Rem), 0.0))
 	}
 	var __lt23 int
 	switch s.AlignItems {
@@ -383,37 +376,37 @@ func LookOf(s Style) fynelayout.Look {
 	if s.Background == nil {
 		__lt25 = color.NRGBA{}
 	} else {
-		__lt25 = (*(s.Background))
+		__lt25 = *s.Background
 	}
 	var __lt26 color.NRGBA
 	if s.BorderColor == nil {
 		__lt26 = color.NRGBA{}
 	} else {
-		__lt26 = (*(s.BorderColor))
+		__lt26 = *s.BorderColor
 	}
 	var __lt27 float32
 	if s.BorderWidth == nil {
 		__lt27 = 0.0
 	} else {
-		__lt27 = float32(max(((*(s.BorderWidth)).Px + (14.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem))), 0.0))
+		__lt27 = float32(max((*s.BorderWidth).Px+14.0*((*s.BorderWidth).Em+(*s.BorderWidth).Rem), 0.0))
 	}
 	var __lt28 float32
 	if s.BorderRadius == nil {
 		__lt28 = 0.0
 	} else {
-		__lt28 = float32(max(((*(s.BorderRadius)).Px + (14.0 * ((*(s.BorderRadius)).Em + (*(s.BorderRadius)).Rem))), 0.0))
+		__lt28 = float32(max((*s.BorderRadius).Px+14.0*((*s.BorderRadius).Em+(*s.BorderRadius).Rem), 0.0))
 	}
 	var __lt29 color.NRGBA
 	if s.Color == nil {
 		__lt29 = color.NRGBA{}
 	} else {
-		__lt29 = (*(s.Color))
+		__lt29 = *s.Color
 	}
 	var __lt30 float32
 	if s.FontSize == nil {
 		__lt30 = 0.0
 	} else {
-		__lt30 = float32(max(((*(s.FontSize)).Px + (14.0 * ((*(s.FontSize)).Em + (*(s.FontSize)).Rem))), 0.0))
+		__lt30 = float32(max((*s.FontSize).Px+14.0*((*s.FontSize).Em+(*s.FontSize).Rem), 0.0))
 	}
 	var __lt31 int
 	switch s.TextAlign {
@@ -454,7 +447,7 @@ func LookOf(s Style) fynelayout.Look {
 	default:
 		__lt33 = 1
 	}
-	look := fynelayout.Look{MarginTop: Inset(__lt1), MarginRight: Inset(__lt3), MarginBottom: Inset(__lt5), MarginLeft: Inset(__lt7), PaddingTop: Inset(__lt9), PaddingRight: Inset(__lt11), PaddingBottom: Inset(__lt13), PaddingLeft: Inset(__lt15), Width: __lt16, Height: __lt17, MinWidth: __lt18, MaxWidth: __lt19, MaxHeight: __lt20, Grow: __lt21, Gap: __lt22, Cross: __lt23, Justify: __lt24, Fill: __lt25, Stroke: __lt26, StrokeWidth: __lt27, Radius: __lt28, TextColor: __lt29, TextSize: __lt30, Bold: ((s.FontWeight == "bold") || (s.FontWeight == "bolder")), Italic: ((s.FontStyle == "italic") || (s.FontStyle == "oblique")), Monospace: (s.FontFamily == "monospace"), TextAlign: __lt31, Wrap: __lt32, Cursor: __lt33, Hidden: (s.Display == "none")}
+	look := fynelayout.Look{MarginTop: Inset(__lt1), MarginRight: Inset(__lt3), MarginBottom: Inset(__lt5), MarginLeft: Inset(__lt7), PaddingTop: Inset(__lt9), PaddingRight: Inset(__lt11), PaddingBottom: Inset(__lt13), PaddingLeft: Inset(__lt15), Width: __lt16, Height: __lt17, MinWidth: __lt18, MaxWidth: __lt19, MaxHeight: __lt20, Grow: __lt21, Gap: __lt22, Cross: __lt23, Justify: __lt24, Fill: __lt25, Stroke: __lt26, StrokeWidth: __lt27, Radius: __lt28, TextColor: __lt29, TextSize: __lt30, Bold: s.FontWeight == "bold" || s.FontWeight == "bolder", Italic: s.FontStyle == "italic" || s.FontStyle == "oblique", Monospace: s.FontFamily == "monospace", TextAlign: __lt31, Wrap: __lt32, Cursor: __lt33, Hidden: s.Display == "none"}
 	return look
 }
 
@@ -463,7 +456,7 @@ func Inset(m__l0 *Measurement) float32 {
 	if m__l0 == nil {
 		__lt0 = 0.0
 	} else {
-		__lt0 = float32(max(((*(m__l0)).Px + (14.0 * ((*(m__l0)).Em + (*(m__l0)).Rem))), 0.0))
+		__lt0 = float32(max((*m__l0).Px+14.0*((*m__l0).Em+(*m__l0).Rem), 0.0))
 	}
 	return __lt0
 }
@@ -487,36 +480,18 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				m.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)
 				__inst0_next := map[string]*RowInstance{}
 				__inst0_seen := map[string]int{}
-				for _, it := range []__anon_id_elem_c6a818{__anon_id_elem_c6a818{Id: "a", Elem: "a"}, __anon_id_elem_c6a818{Id: "b", Elem: "b"}} {
+				for _, it := range []__anon_id_elem_c6a818{{Id: "a", Elem: "a"}, {Id: "b", Elem: "b"}} {
 					var __n5 *RowInstance
 					__key1 := fmt.Sprint(it.Id)
-					var __key1_n int = func() int {
-						if __v, __ok := __inst0_seen[__key1]; __ok {
-							return __v
-						}
-						return 0
-					}()
-					__inst0_seen[__key1] = (__key1_n + 1)
+					var __key1_n int = __inst0_seen[__key1]
+					__inst0_seen[__key1] = __key1_n + 1
 					if __key1_n > 0 {
-						__key1 = ((__key1 + "#") + fmt.Sprint(__key1_n))
+						__key1 = __key1 + "#" + fmt.Sprint(__key1_n)
 					}
 					if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
-						__n5 = func() *RowInstance {
-							if __v, __ok := m.__inst0_live[__key1]; __ok {
-								return __v
-							}
-							return nil
-						}()
+						__n5 = m.__inst0_live[__key1]
 						__n5.SetLabel(it.Elem)
 					} else {
-						if func() bool { _, __ok := m.__inst0_live[__key1]; return __ok }() {
-							func() *RowInstance {
-								if __v, __ok := m.__inst0_live[__key1]; __ok {
-									return __v
-								}
-								return nil
-							}().Destroy()
-						}
 						__n5__made := newRowInstance(m, it.Elem)
 						__n5 = __n5__made
 					}
@@ -558,34 +533,16 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 				for _, t := range __identified1(m.tags) {
 					var __n6 *__child0Instance
 					__key2 := fmt.Sprint(t.Id)
-					var __key2_n int = func() int {
-						if __v, __ok := __inst1_seen[__key2]; __ok {
-							return __v
-						}
-						return 0
-					}()
-					__inst1_seen[__key2] = (__key2_n + 1)
+					var __key2_n int = __inst1_seen[__key2]
+					__inst1_seen[__key2] = __key2_n + 1
 					if __key2_n > 0 {
-						__key2 = ((__key2 + "#") + fmt.Sprint(__key2_n))
+						__key2 = __key2 + "#" + fmt.Sprint(__key2_n)
 					}
 					if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() {
-						__n6 = func() *__child0Instance {
-							if __v, __ok := m.__inst1_live[__key2]; __ok {
-								return __v
-							}
-							return nil
-						}()
+						__n6 = m.__inst1_live[__key2]
 						__n6.Set__p0(t)
 						__n6.Set__p1(m.active)
 					} else {
-						if func() bool { _, __ok := m.__inst1_live[__key2]; return __ok }() {
-							func() *__child0Instance {
-								if __v, __ok := m.__inst1_live[__key2]; __ok {
-									return __v
-								}
-								return nil
-							}().Destroy()
-						}
 						__n6__made := new__child0Instance(m, t, m.active)
 						__n6 = __n6__made
 					}
@@ -632,7 +589,7 @@ func (m *Model) __n7_click_handler() {
 	} else {
 		__lt0 = color.NRGBA{R: 51, G: 51, B: 51, A: 128}
 	}
-	m.__n3__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt0), FontSize: snglSome(Measurement{Px: Measurement{Px: 1}.Px * float64(((m.active * 4) + 12)), Em: Measurement{Px: 1}.Em * float64(((m.active * 4) + 12)), Rem: Measurement{Px: 1}.Rem * float64(((m.active * 4) + 12))}), FontWeight: "unset", FontStyle: "italic", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.__n3__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt0), FontSize: snglSome(Measurement{Px: Measurement{Px: 1}.Px * float64(m.active*4+12), Em: Measurement{Px: 1}.Em * float64(m.active*4+12), Rem: Measurement{Px: 1}.Rem * float64(m.active*4+12)}), FontWeight: "unset", FontStyle: "italic", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 	m.__n4__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{R: 16, G: 16, B: 16, A: 255}), BorderRadius: snglSome(Measurement{Px: Measurement{Px: 2}.Px * float64(m.active), Em: Measurement{Px: 2}.Em * float64(m.active), Rem: Measurement{Px: 2}.Rem * float64(m.active)}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 	for _, __inst1_live_uv := range m.__inst1_live {
 		__inst1_live_uv.Set__p1(m.active)
@@ -695,7 +652,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n3 = widget.NewLabel("")
 	m.__n3__box = fynelayout.NewBox(m.__n3)
 	m.__n3.SetText("hint")
-	m.__n3__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt1), FontSize: snglSome(Measurement{Px: Measurement{Px: 1}.Px * float64(((m.active * 4) + 12)), Em: Measurement{Px: 1}.Em * float64(((m.active * 4) + 12)), Rem: Measurement{Px: 1}.Rem * float64(((m.active * 4) + 12))}), FontWeight: "unset", FontStyle: "italic", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	m.__n3__box.SetLook(LookOf(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(__lt1), FontSize: snglSome(Measurement{Px: Measurement{Px: 1}.Px * float64(m.active*4+12), Em: Measurement{Px: 1}.Em * float64(m.active*4+12), Rem: Measurement{Px: 1}.Rem * float64(m.active*4+12)}), FontWeight: "unset", FontStyle: "italic", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 	m.__n2.Add(m.__n3__box)
 	m.__n4 = fynelayout.NewVBox()
 	m.__n4__box = fynelayout.NewBox(m.__n4)
@@ -703,7 +660,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n9 = widget.NewLabel("")
 	m.__n9__box = fynelayout.NewBox(m.__n9)
 	m.__n9.SetText("static")
-	m.__n9__box.SetLook(fynelayout.Look{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, TextColor: color.NRGBA{G: 255, A: 255}})
+	m.__n9__box.SetLook(fynelayout.Look{TextColor: color.NRGBA{G: 255, A: 255}})
 	m.__n4.Add(m.__n9__box)
 	m.__renderSlot0(m.__n4)
 	m.__n2.Add(m.__n4__box)
@@ -718,7 +675,6 @@ type RowInstance struct {
 	__model      *Model
 	__prop_label string
 	on           bool
-	__root       *fyne.Container
 	__n0         *fynelayout.Button
 	__n0__box    *fynelayout.Box
 }
@@ -728,7 +684,6 @@ func newRowInstance(__model *Model, __a_label string) *RowInstance {
 	c.__model = __model
 	c.__prop_label = __a_label
 	c.on = false
-	c.__root = container.NewVBox()
 	var __lt0 string
 	if c.on {
 		__lt0 = "bold"
@@ -781,7 +736,6 @@ type __child0Instance struct {
 	__model     *Model
 	__prop___p0 __anon_id_elem_c6a818
 	__prop___p1 int
-	__root      *fyne.Container
 	__n1        *widget.Label
 	__n1__box   *fynelayout.Box
 }
@@ -791,7 +745,6 @@ func new__child0Instance(__model *Model, __a___p0 __anon_id_elem_c6a818, __a___p
 	c.__model = __model
 	c.__prop___p0 = __a___p0
 	c.__prop___p1 = __a___p1
-	c.__root = container.NewVBox()
 	var __lt1 color.NRGBA
 	if c.__prop___p1 == 0 {
 		__lt1 = color.NRGBA{R: 255, A: 255}
@@ -836,7 +789,6 @@ func main() {
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
 	m.__snglTeardown()
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:cf2cdba178c179f2171c42d9e40694b8
+pass sha256:c00055ee01867fffe157c41a41b2750d

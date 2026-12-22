@@ -93,12 +93,6 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     val todos = gostore.Load(10).toMutableStateList()
     var top by mutableStateOf(Pinned(todo = gostore.Todo()))
@@ -566,4 +560,4 @@ go 1.23
 
 require duckfam.us/sngl v0.0.0-00010101000000-000000000000
 -- run/kotlin/android --
-pass sha256:010d76e58b7756ee8a99e39a0609bea8
+pass sha256:6ad1d106bc69369981b191db6e8404e0

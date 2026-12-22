@@ -476,225 +476,169 @@ window.__sngl_boot = () => {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __identified1(__xs) {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __identified2(__xs) {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __identified3(__xs) {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __identified4(__xs) {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __identified5(__xs) {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __identified6(__xs) {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __identified7(__xs) {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __identified8(__xs) {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = String(__x).replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __snglTeardown() {
     for (const [__inst19_live_dk, __inst19_live_dv] of __inst19_live.entries()) {
-      ;
       __inst19_live_dv.__destroy();
     }
-    ;
     __inst19_live = /* @__PURE__ */ new Map([]);
     for (const [__inst17_live_dk, __inst17_live_dv] of __inst17_live.entries()) {
-      ;
       __inst17_live_dv.__destroy();
     }
-    ;
     __inst17_live = /* @__PURE__ */ new Map([]);
     for (const [__inst15_live_dk, __inst15_live_dv] of __inst15_live.entries()) {
-      ;
       __inst15_live_dv.__destroy();
     }
-    ;
     __inst15_live = /* @__PURE__ */ new Map([]);
     for (const [__inst13_live_dk, __inst13_live_dv] of __inst13_live.entries()) {
-      ;
       __inst13_live_dv.__destroy();
     }
-    ;
     __inst13_live = /* @__PURE__ */ new Map([]);
     for (const [__inst11_live_di, _] of __inst11_live.entries()) {
-      ;
       let __inst11_live_dj = __inst11_live.length - 1 - __inst11_live_di;
       __inst11_live[__inst11_live_dj].__destroy();
     }
-    ;
     __inst11_live = [];
     for (const [__inst9_live_dk, __inst9_live_dv] of __inst9_live.entries()) {
-      ;
       __inst9_live_dv.__destroy();
     }
-    ;
     __inst9_live = /* @__PURE__ */ new Map([]);
     for (const [__inst7_live_dk, __inst7_live_dv] of __inst7_live.entries()) {
-      ;
       __inst7_live_dv.__destroy();
     }
-    ;
     __inst7_live = /* @__PURE__ */ new Map([]);
     for (const [__inst5_live_dk, __inst5_live_dv] of __inst5_live.entries()) {
-      ;
       __inst5_live_dv.__destroy();
     }
-    ;
     __inst5_live = /* @__PURE__ */ new Map([]);
     for (const [__inst3_live_dk, __inst3_live_dv] of __inst3_live.entries()) {
-      ;
       __inst3_live_dv.__destroy();
     }
-    ;
     __inst3_live = /* @__PURE__ */ new Map([]);
     for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
-      ;
       __inst1_live_dv.__destroy();
     }
-    ;
     __inst1_live = /* @__PURE__ */ new Map([]);
   }
   if (typeof window !== "undefined") {
@@ -1259,9 +1203,6 @@ window.__sngl_boot = () => {
               b.__set_label(n.elem);
               b.__set___copy(String(__copy0));
             } else {
-              if (__inst1_live.has(__key2)) {
-                (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
-              }
               let b__made = __cf_badge__site0({ label: n.elem, __copy: String(__copy0) });
               b = b__made;
             }
@@ -1323,9 +1264,6 @@ window.__sngl_boot = () => {
               b__1.__set_label(n.elem + state.tag__inst0);
               b__1.__set___copy(String(__copy0));
             } else {
-              if (__inst3_live.has(__key4)) {
-                (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
-              }
               let b__1__made = __cf_badge__site1({ label: n.elem + state.tag__inst0, __copy: String(__copy0) });
               b__1 = b__1__made;
             }
@@ -1387,9 +1325,6 @@ window.__sngl_boot = () => {
               b__2.__set_label(n.elem);
               b__2.__set___copy(String(__copy0));
             } else {
-              if (__inst5_live.has(__key6)) {
-                (__inst5_live.has(__key6) ? __inst5_live.get(__key6) : null).__destroy();
-              }
               let b__2__made = __cf_badge__site2({ label: n.elem, __copy: String(__copy0) });
               b__2 = b__2__made;
             }
@@ -1451,9 +1386,6 @@ window.__sngl_boot = () => {
               b__3.__set_label(n.elem);
               b__3.__set___copy(String(__copy0));
             } else {
-              if (__inst7_live.has(__key8)) {
-                (__inst7_live.has(__key8) ? __inst7_live.get(__key8) : null).__destroy();
-              }
               let b__3__made = __cf_badge__site3({ label: n.elem, __copy: String(__copy0) });
               b__3 = b__3__made;
             }
@@ -1515,9 +1447,6 @@ window.__sngl_boot = () => {
               b__4.__set_label(n.elem);
               b__4.__set___copy(String(__copy0));
             } else {
-              if (__inst9_live.has(__key10)) {
-                (__inst9_live.has(__key10) ? __inst9_live.get(__key10) : null).__destroy();
-              }
               let b__4__made = __cf_badge__site4({ label: n.elem, __copy: String(__copy0) });
               b__4 = b__4__made;
             }
@@ -1572,9 +1501,6 @@ window.__sngl_boot = () => {
               inner = __inst11_live[__inst11_i];
               inner.__set_label("i");
             } else {
-              if (__inst11_live.length > __inst11_i) {
-                __inst11_live[__inst11_i].__destroy();
-              }
               let inner__made = __cf_badge__site5({ label: "i" });
               inner = inner__made;
             }
@@ -1642,9 +1568,6 @@ window.__sngl_boot = () => {
               r.__set_label(item.elem);
               r.__set___copy(String(__copy0));
             } else {
-              if (__inst13_live.has(__key14)) {
-                (__inst13_live.has(__key14) ? __inst13_live.get(__key14) : null).__destroy();
-              }
               let r__made = __cf_row({ label: item.elem, __copy: String(__copy0), pick: (_) => {
                 state.picked__inst0 = item.elem;
                 __n9.textContent = "picked=" + state.picked__inst0;
@@ -1713,9 +1636,6 @@ window.__sngl_boot = () => {
               ch.__set_label(item.elem);
               ch.__set___copy(String(__copy0));
             } else {
-              if (__inst15_live.has(__key16)) {
-                (__inst15_live.has(__key16) ? __inst15_live.get(__key16) : null).__destroy();
-              }
               let ch__made = __cf_choice({ label: item.elem, onpick: (s) => {
                 state.picked__inst1 = s;
                 $6.textContent = "picked=" + state.picked__inst1;
@@ -1847,9 +1767,6 @@ window.__sngl_boot = () => {
               g.__set_level(l.elem);
               g.__set___copy(String(__copy0));
             } else {
-              if (__inst19_live.has(__key20)) {
-                (__inst19_live.has(__key20) ? __inst19_live.get(__key20) : null).__destroy();
-              }
               let g__made = __cf_gauge({ level: l.elem, __copy: String(__copy0) });
               g = g__made;
             }
@@ -1997,7 +1914,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:ea2b13c74cb12846604752900d59ff2d
+pass sha256:f8f590c56504e27b68929e707822bde6
 -- testrun/html/none/component_browser_runtime.sngl/branch/1 --
 sha256:60a11ec573cc9c6304c7a18e7b20ae89
 {

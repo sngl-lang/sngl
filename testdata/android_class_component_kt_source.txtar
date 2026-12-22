@@ -127,12 +127,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import us.x.cls.ui.theme.appBarStyle
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     var visible__inst0 by mutableStateOf(true)
     var __live_self__inst2: Service? = null
@@ -270,4 +264,4 @@ object PlayHooks {
     fun created(s: Service) {}
 }
 -- run/kotlin/android --
-pass sha256:c81cf5ca7990011d3c95d741b9ea811b
+pass sha256:3fbd43a5a6db0ba9c31f013254480ac0

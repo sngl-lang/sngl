@@ -160,7 +160,7 @@ window.__sngl_boot = () => {
   }
   function refresh__inst1() {
     state.refreshes__inst1 += 1;
-    __after_sngl_async_refresh__inst1();
+    __effects0_settle();
   }
   function Lifetime_end(life) {
     _snglEnd(life._id);
@@ -170,24 +170,19 @@ window.__sngl_boot = () => {
     state.attempt__inst1 += 1;
     let mine = state.attempt__inst1;
     if (__effect0_mount_key.n === state.asked__inst1) {
-      ;
       state.failure__inst0 = null;
     }
-    ;
     state.asked__inst1 = __effect0_mount_key.n;
     state.loading__inst0 = true;
     $1.textContent = String(state.loading__inst0);
     state.life__inst1 = { _id: _snglBegin() };
     let r = await lookup(__effect0_mount_key.key, state.life__inst1);
     if (mine !== state.attempt__inst1 || __effect0_mount_key.key !== state.name__inst0 || __effect0_mount_key.n !== state.refreshes__inst1) {
-      ;
       return;
     }
-    ;
     state.loading__inst0 = false;
     $1.textContent = String(state.loading__inst0);
     if (r.tag === "ok") {
-      ;
       let got = r.value;
       let __held_value = got;
       state.length__inst0 = __held_value;
@@ -195,12 +190,10 @@ window.__sngl_boot = () => {
       state.failure__inst0 = null;
       state.loads__inst0 += 1;
     } else {
-      ;
       let got = r.value;
       let __held_failure = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
       state.failure__inst0 = __held_failure;
     }
-    ;
   }
   function __effect0_unmount() {
     state.attempt__inst1 += 1;
@@ -211,33 +204,26 @@ window.__sngl_boot = () => {
     state.attempt__inst0__inst0 += 1;
     let mine = state.attempt__inst0__inst0;
     if (__effect2_mount_key.n === state.asked__inst0__inst0) {
-      ;
       state.failure__inst1 = null;
     }
-    ;
     state.asked__inst0__inst0 = __effect2_mount_key.n;
     state.pending__inst0 = true;
     state.life__inst0__inst0 = { _id: _snglBegin() };
     let r = await lookup(__effect2_mount_key.key, state.life__inst0__inst0);
     if (mine !== state.attempt__inst0__inst0 || __effect2_mount_key.key !== "slow" || __effect2_mount_key.n !== state.refreshes__inst0__inst0) {
-      ;
       return;
     }
-    ;
     state.pending__inst0 = false;
     if (r.tag === "ok") {
-      ;
       let got = r.value;
       state.value__inst0 = got;
       state.failure__inst1 = null;
       state.loads__inst1 += 1;
     } else {
-      ;
       let got = r.value;
       let __held_failure = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
       state.failure__inst1 = __held_failure;
     }
-    ;
   }
   function __effect2_unmount() {
     state.attempt__inst0__inst0 += 1;
@@ -271,11 +257,9 @@ window.__sngl_boot = () => {
       if (__effect0_j >= __effect0_desired.length) {
         __effect0_key = __effect0_live[__effect0_j];
         __effect0_unmount();
-      } else {
-        if (__effect0_desired[__effect0_j].key !== __effect0_live[__effect0_j].key || __effect0_desired[__effect0_j].n !== __effect0_live[__effect0_j].n) {
-          __effect0_key = __effect0_live[__effect0_j];
-          __effect0_unmount();
-        }
+      } else if (__effect0_desired[__effect0_j].key !== __effect0_live[__effect0_j].key || __effect0_desired[__effect0_j].n !== __effect0_live[__effect0_j].n) {
+        __effect0_key = __effect0_live[__effect0_j];
+        __effect0_unmount();
       }
     }
   }
@@ -284,11 +268,9 @@ window.__sngl_boot = () => {
       if (__effect0_i >= __effect0_live.length) {
         __effect0_key = __effect0_k;
         __effect0_mount();
-      } else {
-        if (__effect0_live[__effect0_i].key !== __effect0_k.key || __effect0_live[__effect0_i].n !== __effect0_k.n) {
-          __effect0_key = __effect0_k;
-          __effect0_mount();
-        }
+      } else if (__effect0_live[__effect0_i].key !== __effect0_k.key || __effect0_live[__effect0_i].n !== __effect0_k.n) {
+        __effect0_key = __effect0_k;
+        __effect0_mount();
       }
     }
     __effect0_live = __effect0_desired;
@@ -330,11 +312,9 @@ window.__sngl_boot = () => {
       if (__effect2_j >= __effect2_desired.length) {
         __effect2_key = __effect2_live[__effect2_j];
         __effect2_unmount();
-      } else {
-        if (__effect2_desired[__effect2_j].key !== __effect2_live[__effect2_j].key || __effect2_desired[__effect2_j].n !== __effect2_live[__effect2_j].n) {
-          __effect2_key = __effect2_live[__effect2_j];
-          __effect2_unmount();
-        }
+      } else if (__effect2_desired[__effect2_j].key !== __effect2_live[__effect2_j].key || __effect2_desired[__effect2_j].n !== __effect2_live[__effect2_j].n) {
+        __effect2_key = __effect2_live[__effect2_j];
+        __effect2_unmount();
       }
     }
   }
@@ -343,11 +323,9 @@ window.__sngl_boot = () => {
       if (__effect2_i >= __effect2_live.length) {
         __effect2_key = __effect2_k;
         __effect2_mount();
-      } else {
-        if (__effect2_live[__effect2_i].key !== __effect2_k.key || __effect2_live[__effect2_i].n !== __effect2_k.n) {
-          __effect2_key = __effect2_k;
-          __effect2_mount();
-        }
+      } else if (__effect2_live[__effect2_i].key !== __effect2_k.key || __effect2_live[__effect2_i].n !== __effect2_k.n) {
+        __effect2_key = __effect2_k;
+        __effect2_mount();
       }
     }
     __effect2_live = __effect2_desired;
@@ -382,9 +360,6 @@ window.__sngl_boot = () => {
         }
       }
     }
-  }
-  function __after_sngl_async_refresh__inst1() {
-    __effects0_settle();
   }
   function _snglCodecFail(m) {
     const e = new Error(m);
@@ -619,7 +594,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:7cf66dd72fc83e7b2c54909854d2a4c4
+pass sha256:91920f421e15abc8b2ee5a2059229b4e
 -- testrun/html/none/component_async_query.sngl/dropped/1 --
 sha256:040cde71a5f84be4538bfd6d7b1fc51e
 {

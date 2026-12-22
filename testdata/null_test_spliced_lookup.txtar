@@ -60,7 +60,6 @@ import (
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
-	"os"
 	"slices"
 )
 
@@ -138,19 +137,19 @@ func (m *Model) __init(preset map[string]bool) {
 }
 
 func (m *Model) wanted(key string) bool {
-	return !(slices.Index(m.asked, key) >= 0)
+	return slices.Index(m.asked, key) < 0
 }
 
 func (m *Model) __effect0_mount() {
-	m.asked = append(m.asked, ("habitat/" + m.__effect0_key))
+	m.asked = append(m.asked, "habitat/"+m.__effect0_key)
 	m.__effects0_settle()
 }
 
 func (m *Model) __effect0_down() {
 	m.__effect0_desired = []string{}
 	if m.about.Habitat != nil {
-		if m.wanted(("habitat/" + (*(m.about.Habitat)).Name)) {
-			m.__effect0_desired = append(m.__effect0_desired, (*(m.about.Habitat)).Name)
+		if m.wanted("habitat/" + (*m.about.Habitat).Name) {
+			m.__effect0_desired = append(m.__effect0_desired, (*m.about.Habitat).Name)
 		}
 	}
 }
@@ -160,11 +159,9 @@ func (m *Model) __effect0_up() {
 		if __effect0_i >= len(m.__effect0_live) {
 			m.__effect0_key = __effect0_k
 			m.__effect0_mount()
-		} else {
-			if m.__effect0_live[__effect0_i] != __effect0_k {
-				m.__effect0_key = __effect0_k
-				m.__effect0_mount()
-			}
+		} else if m.__effect0_live[__effect0_i] != __effect0_k {
+			m.__effect0_key = __effect0_k
+			m.__effect0_mount()
 		}
 	}
 	m.__effect0_live = m.__effect0_desired
@@ -178,9 +175,9 @@ func (m *Model) __effects0_settle() {
 			m.__effects0_settling = true
 			m.__effects0_pending = true
 			m.__effects0_steps = 0
-			for m.__effects0_pending && (m.__effects0_steps < 512) {
+			for m.__effects0_pending && m.__effects0_steps < 512 {
 				m.__effects0_pending = false
-				m.__effects0_steps = (m.__effects0_steps + 1)
+				m.__effects0_steps = m.__effects0_steps + 1
 				m.__effect0_down()
 				m.__effect0_up()
 			}
@@ -196,7 +193,7 @@ func (m *Model) found_click_handler() {
 	m.about = About{Habitat: snglSome(Place{Name: "forest"})}
 	var __lt1 string
 	if m.about.Habitat != nil {
-		__lt1 = (*(m.about.Habitat)).Name
+		__lt1 = (*m.about.Habitat).Name
 	} else {
 		__lt1 = "Unknown"
 	}
@@ -231,7 +228,7 @@ func (m *Model) SetAbout(v About) {
 func (m *Model) BuildUI() fyne.CanvasObject {
 	var __lt0 string
 	if m.about.Habitat != nil {
-		__lt0 = (*(m.about.Habitat)).Name
+		__lt0 = (*m.about.Habitat).Name
 	} else {
 		__lt0 = "Unknown"
 	}
@@ -254,7 +251,6 @@ func main() {
 	w.SetContent(m.BuildUI())
 	w.Resize(fyne.NewSize(480, 640))
 	w.ShowAndRun()
-	_ = os.Stderr
 }
 -- out/go/fyne/model_test.go --
 package main
@@ -339,12 +335,6 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 @Suppress("UNCHECKED_CAST")
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
@@ -352,7 +342,7 @@ private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T
 class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     val asked = if ("asked" in __pre) (__pre["asked"] as List<String>).toMutableStateList() else mutableStateListOf<String>()
     var about by mutableStateOf(__snglPre(__pre, "about") { About() })
-    fun wanted(key: String): Boolean = !(asked.indexOf(key) >= 0)
+    fun wanted(key: String): Boolean = (asked.indexOf(key) < 0)
 }
 
 object SnglProcess {
@@ -377,10 +367,10 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
         if ((state.about.habitat != null)) {
             if (state.wanted(("habitat/" + state.about.habitat!!.name))) {
-                DisposableEffect(state.about.habitat!!.name) {
-                    val __snglEffectKey = state.about.habitat!!.name
+                val __snglEffectKey1 = state.about.habitat!!.name
+                DisposableEffect(__snglEffectKey1) {
                     run {
-                        val s = __snglEffectKey
+                        val s = __snglEffectKey1
                         state.asked.add(("habitat/" + s))
                     }
                     onDispose {
@@ -396,6 +386,30 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
         }
     }
 }
+fun _snglFloatStr(v: Double): String =
+    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+private val _snglIntText = Regex("^[+-]?[0-9A-Za-z]+$")
+
+fun _snglParseInt(s: String, base: Int): Int? =
+    if (base !in 2..36 || !_snglIntText.matches(s)) null else s.toIntOrNull(base)
+
+private val _snglFloatText = Regex("^[+-]?(([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?|(?i:inf|infinity|nan))$")
+
+fun _snglParseFloat(s: String): Double? =
+    if (!_snglFloatText.matches(s)) {
+        null
+    } else {
+        when (s.lowercase().trimStart('+', '-')) {
+            "nan" -> Double.NaN
+            "inf", "infinity" -> if (s.startsWith("-")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
+            else -> s.toDouble().takeIf { it.isFinite() }
+        }
+    }
+
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
 
@@ -478,7 +492,7 @@ window.__sngl_boot = () => {
     window.__sngl_state = state;
   }
   function wanted(key) {
-    return !(state.asked.indexOf(key) >= 0);
+    return state.asked.indexOf(key) < 0;
   }
   function __effect0_mount() {
     state.asked.push("habitat/" + __effect0_key);
@@ -507,11 +521,9 @@ window.__sngl_boot = () => {
       if (__effect0_i >= __effect0_live.length) {
         __effect0_key = __effect0_k;
         __effect0_mount();
-      } else {
-        if (__effect0_live[__effect0_i] !== __effect0_k) {
-          __effect0_key = __effect0_k;
-          __effect0_mount();
-        }
+      } else if (__effect0_live[__effect0_i] !== __effect0_k) {
+        __effect0_key = __effect0_k;
+        __effect0_mount();
       }
     }
     __effect0_live = __effect0_desired;
@@ -554,8 +566,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:5cffa044cc79771cf2cfa33d43b73a18
+pass sha256:095d6ae01b52af08f0034748861f5747
 -- run/kotlin/android --
-pass sha256:34a3a9c63a1e9f37c9ab6c35c2003206
+pass sha256:4a3785f67d0a1c5d64fa1e765dc341b7
 -- run/none/html --
-pass sha256:8a75f3004c1161fc018222578998149d
+pass sha256:89a08ad57b489fdfcd59da9f6392dc3f

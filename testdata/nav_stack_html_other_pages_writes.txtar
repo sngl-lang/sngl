@@ -70,37 +70,26 @@ body { font-family: system-ui, sans-serif; }
   function pickLabel__inst0(l) {
     let at = choiceLabeled([{ label: "plain", value: "plain" }, { label: "loud", value: "loud" }], l);
     if (at >= 0 && [{ label: "plain", value: "plain" }, { label: "loud", value: "loud" }][at].value !== state.picked__inst0) {
-      ;
       state.picked__inst0 = [{ label: "plain", value: "plain" }, { label: "loud", value: "loud" }][at].value;
       $1.textContent = state.picked__inst0 === "loud" ? "items!" : "items";
       for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-        ;
         __inst1_live[__inst1_live_ui].__set___p1(state.picked__inst0);
       }
-      ;
     }
-    ;
-    __after_sngl_platform_html_pickLabel__inst0();
   }
   function choiceLabeled(options, label) {
     for (const [i, o] of options.entries()) {
-      ;
       if (o.label === label) {
-        ;
         return i;
       }
-      ;
     }
-    ;
     return -1;
   }
   function __snglTeardown() {
     for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      ;
       let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
       __inst1_live[__inst1_live_dj].__destroy();
     }
-    ;
     __inst1_live = [];
   }
   function __cf___child0(props) {
@@ -140,9 +129,6 @@ body { font-family: system-ui, sans-serif; }
   var __inst1_live = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
-  function __after_sngl_platform_html_pickLabel__inst0() {
-    return;
-  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -164,9 +150,6 @@ body { font-family: system-ui, sans-serif; }
               __n2.__set___p0(opt);
               __n2.__set___p1(state.picked__inst0);
             } else {
-              if (__inst1_live.length > __inst1_i) {
-                __inst1_live[__inst1_i].__destroy();
-              }
               let __n2__made = __cf___child0({ __p0: opt, __p1: state.picked__inst0 });
               __n2 = __n2__made;
             }
@@ -247,37 +230,26 @@ body { font-family: system-ui, sans-serif; }
   function pickLabel__inst0(l) {
     let at = choiceLabeled([{ label: "plain", value: "plain" }, { label: "loud", value: "loud" }], l);
     if (at >= 0 && [{ label: "plain", value: "plain" }, { label: "loud", value: "loud" }][at].value !== state.picked__inst0) {
-      ;
       state.picked__inst0 = [{ label: "plain", value: "plain" }, { label: "loud", value: "loud" }][at].value;
       $1.textContent = state.picked__inst0 === "loud" ? "first!" : "first";
       for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-        ;
         __inst1_live[__inst1_live_ui].__set___p1(state.picked__inst0);
       }
-      ;
     }
-    ;
-    __after_sngl_platform_html_pickLabel__inst0();
   }
   function choiceLabeled(options, label) {
     for (const [i, o] of options.entries()) {
-      ;
       if (o.label === label) {
-        ;
         return i;
       }
-      ;
     }
-    ;
     return -1;
   }
   function __snglTeardown() {
     for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      ;
       let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
       __inst1_live[__inst1_live_dj].__destroy();
     }
-    ;
     __inst1_live = [];
   }
   function __cf___child0(props) {
@@ -317,9 +289,6 @@ body { font-family: system-ui, sans-serif; }
   var __inst1_live = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
-  function __after_sngl_platform_html_pickLabel__inst0() {
-    return;
-  }
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -341,9 +310,6 @@ body { font-family: system-ui, sans-serif; }
               __n2.__set___p0(opt);
               __n2.__set___p1(state.picked__inst0);
             } else {
-              if (__inst1_live.length > __inst1_i) {
-                __inst1_live[__inst1_i].__destroy();
-              }
               let __n2__made = __cf___child0({ __p0: opt, __p1: state.picked__inst0 });
               __n2 = __n2__made;
             }
@@ -395,4 +361,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:36056bbcd4c35ca52e4774f418e1ba40
+pass sha256:7aecf3129f7a5470e14d19e78cca80f1

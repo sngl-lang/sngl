@@ -50,8 +50,8 @@ body { font-family: system-ui, sans-serif; }
   // sngl-entry.js
   var state = { visible__inst0: true };
   function paintStyle(ctx, style) {
-    ctx.fillStyle = "rgba(" + String(style.fill.r) + "," + String(style.fill.g) + "," + String(style.fill.b) + "," + String(parseFloat(style.fill.a) / 255) + ")";
-    ctx.strokeStyle = "rgba(" + String(style.stroke.r) + "," + String(style.stroke.g) + "," + String(style.stroke.b) + "," + String(parseFloat(style.stroke.a) / 255) + ")";
+    ctx.fillStyle = "rgba(" + String(style.fill.r) + "," + String(style.fill.g) + "," + String(style.fill.b) + "," + String(style.fill.a / 255) + ")";
+    ctx.strokeStyle = "rgba(" + String(style.stroke.r) + "," + String(style.stroke.g) + "," + String(style.stroke.b) + "," + String(style.stroke.a / 255) + ")";
     ctx.lineWidth = style.strokeWidth;
   }
   function _canvasDraw0(ctx) {
@@ -110,4 +110,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:557ddc7a21f3b14f15cc8953fa3629fb
+pass sha256:82c2c9bd38da87b031004225b2c49a6c

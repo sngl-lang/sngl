@@ -89,12 +89,6 @@ data class MenuSection(
     var entries: List<MenuItem__record> = listOf()
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     var unread__inst0 by mutableStateOf(false)
     var editing__inst0 by mutableStateOf(false)
@@ -557,68 +551,46 @@ body { font-family: system-ui, sans-serif; }
   function menuEntries(items) {
     let out = [];
     for (const it of items) {
-      ;
       if (it.group) {
-        ;
         out = [...out, ...menuEntries(it.children)];
       } else {
-        ;
         out = [...out, it];
       }
-      ;
     }
-    ;
     return out;
   }
   function menuSections(items) {
     let out = [];
     let run = [];
     for (const it of items) {
-      ;
       if (it.group) {
-        ;
         if (run.length > 0) {
-          ;
           out = [...out, { label: "", entries: run }];
           run = [];
         }
-        ;
         let entries = menuEntries(it.children);
         if (entries.length > 0) {
-          ;
           out = [...out, { label: it.label, entries }];
         }
-        ;
       } else {
-        ;
         run = [...run, it];
       }
-      ;
     }
-    ;
     if (run.length > 0) {
-      ;
       out = [...out, { label: "", entries: run }];
     }
-    ;
     return out;
   }
   function menuDividerBefore(items, k) {
     if (!_drawsEntries(items[k])) {
-      ;
       return false;
     }
-    ;
     let last = -1;
     for (const [i, it] of items.entries()) {
-      ;
       if (i < k && (!it.group || menuEntries(it.children).length > 0)) {
-        ;
         last = i;
       }
-      ;
     }
-    ;
     return last >= 0 && (items[k].group || items[last].group);
   }
   function _drawsEntries(it) {
@@ -823,6 +795,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/kotlin/android --
-pass sha256:14f9bfd10faa020e7fbe8e7077745d8a
+pass sha256:880ca04e1165fecc825c9544a65ced6c
 -- run/none/html --
-pass sha256:8b1d437fa3964418078c3b8a24d45307
+pass sha256:7e13af4a8bcd97630afa4e4c3953879d

@@ -55,7 +55,6 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
-	"os"
 )
 
 // Model holds the state for this SNGL UI.
@@ -125,7 +124,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:b4bc376bf017cb4dac3b146a7e2f9128
+pass sha256:94e512557171199e27b771c5ff6c50b4

@@ -57,9 +57,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglhttp"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
-	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
-	"os"
 )
 
 func snglSome[T any](v T) *T {
@@ -148,7 +146,7 @@ func __snglDo(f func()) {
 
 func Lookup(key string, life Lifetime, __ctx_server string) Result__string {
 	__match0 := func() Result__Response {
-		__snglR, __snglF := snglhttp.Send(snglasync.Context(life._id), "GET", ((__ctx_server + "/") + key), nil, nil)
+		__snglR, __snglF := snglhttp.Send(snglasync.Context(life._id), "GET", __ctx_server+"/"+key, nil, nil)
 		if __snglF != nil {
 			if __snglF.Cancelled {
 				return Result__Response{tag: 1, Failed: Failure{Kind: "cancelled", Message: __snglF.Message}}
@@ -161,7 +159,7 @@ func Lookup(key string, life Lifetime, __ctx_server string) Result__string {
 		return Result__Response{tag: 0, Ok: Response{Status: __snglR.Status, Headers: __snglR.Headers, Body: __snglR.Body}}
 	}()
 	switch {
-	case (__match0.tag == 0):
+	case __match0.tag == 0:
 		r := __match0.Ok
 		return Result__string{tag: 0, Ok: r.Body}
 	default:
@@ -200,20 +198,17 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 						__n2.SetKey("one")
 						__n2.Set__ctx_server(m.where__inst0)
 					} else {
-						if len(m.__inst0_live) > __inst0_i {
-							m.__inst0_live[__inst0_i].Destroy()
-						}
 						__n2__made := newAskerInstance(m, "one", m.where__inst0)
 						__n2 = __n2__made
 					}
 					__inst0_next = append(__inst0_next, __n2)
-					__inst0_i = (__inst0_i + 1)
+					__inst0_i = __inst0_i + 1
 					__n2__el := __n2.Root
 					fynelayout.InsertBefore(__parent, m.__slot0_at, __n2__el)
 					m.__slot0 = append(m.__slot0, __n2__el)
 				}
 				for __inst0_i_d, _ := range m.__inst0_live {
-					var __inst0_i_j int = ((len(m.__inst0_live) - 1) - __inst0_i_d)
+					var __inst0_i_j int = len(m.__inst0_live) - 1 - __inst0_i_d
 					if __inst0_i_j >= __inst0_i {
 						m.__inst0_live[__inst0_i_j].Destroy()
 					}
@@ -226,7 +221,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 
 func (m *Model) __snglTeardown() {
 	for __inst0_live_di, _ := range m.__inst0_live {
-		var __inst0_live_dj int = ((len(m.__inst0_live) - 1) - __inst0_live_di)
+		var __inst0_live_dj int = len(m.__inst0_live) - 1 - __inst0_live_di
 		m.__inst0_live[__inst0_live_dj].Destroy()
 	}
 	m.__inst0_live = []*AskerInstance{}
@@ -340,7 +335,6 @@ type AskerInstance struct {
 	__effects0_pending  bool
 	__effects0_torn     bool
 	__effects0_steps    int
-	__root              *fyne.Container
 	__n0                *widget.Label
 }
 
@@ -363,10 +357,9 @@ func newAskerInstance(__model *Model, __a_key string, __a___ctx_server string) *
 	c.__effects0_pending = false
 	c.__effects0_torn = false
 	c.__effects0_steps = 0
-	c.__root = container.NewVBox()
 	var __lt1 string
 	if c.got != nil {
-		__lt1 = (*(c.got))
+		__lt1 = *c.got
 	} else {
 		__lt1 = "…"
 	}
@@ -393,26 +386,23 @@ func (c *AskerInstance) __effect0_mount() {
 	c.pending__inst0 = true
 	c.life__inst0 = Lifetime{_id: snglasync.Begin()}
 	__async_arg0 := __effect0_mount_key.Key
-	_ = __async_arg0
 	__async_arg1 := c.life__inst0
-	_ = __async_arg1
 	__async_read0 := c.__prop___ctx_server
-	_ = __async_read0
 	go func() {
 		r := Lookup(__async_arg0, __async_arg1, __async_read0)
 		__snglDo(func() {
-			if ((mine != c.attempt__inst0) || (__effect0_mount_key.Key != c.__prop_key)) || (__effect0_mount_key.N != c.refreshes__inst0) {
+			if mine != c.attempt__inst0 || __effect0_mount_key.Key != c.__prop_key || __effect0_mount_key.N != c.refreshes__inst0 {
 				return
 			}
 			c.pending__inst0 = false
 			switch {
-			case (r.tag == 0):
+			case r.tag == 0:
 				got__l0 := r.Ok
 				__held_value := snglSome(got__l0)
 				c.got = __held_value
 				var __lt0 string
 				if c.got != nil {
-					__lt0 = (*(c.got))
+					__lt0 = *c.got
 				} else {
 					__lt0 = "…"
 				}
@@ -442,15 +432,13 @@ func (c *AskerInstance) __effect0_down() {
 	c.__effect0_desired = []__anon_key_n_a1dba7{}
 	c.__effect0_desired = append(c.__effect0_desired, __anon_key_n_a1dba7{Key: c.__prop_key, N: c.refreshes__inst0})
 	for __effect0_i, _ := range c.__effect0_live {
-		var __effect0_j int = ((len(c.__effect0_live) - 1) - __effect0_i)
+		var __effect0_j int = len(c.__effect0_live) - 1 - __effect0_i
 		if __effect0_j >= len(c.__effect0_desired) {
 			c.__effect0_key = c.__effect0_live[__effect0_j]
 			c.__effect0_unmount()
-		} else {
-			if (c.__effect0_desired[__effect0_j].Key != c.__effect0_live[__effect0_j].Key) || (c.__effect0_desired[__effect0_j].N != c.__effect0_live[__effect0_j].N) {
-				c.__effect0_key = c.__effect0_live[__effect0_j]
-				c.__effect0_unmount()
-			}
+		} else if c.__effect0_desired[__effect0_j].Key != c.__effect0_live[__effect0_j].Key || c.__effect0_desired[__effect0_j].N != c.__effect0_live[__effect0_j].N {
+			c.__effect0_key = c.__effect0_live[__effect0_j]
+			c.__effect0_unmount()
 		}
 	}
 }
@@ -460,11 +448,9 @@ func (c *AskerInstance) __effect0_up() {
 		if __effect0_i >= len(c.__effect0_live) {
 			c.__effect0_key = __effect0_k
 			c.__effect0_mount()
-		} else {
-			if (c.__effect0_live[__effect0_i].Key != __effect0_k.Key) || (c.__effect0_live[__effect0_i].N != __effect0_k.N) {
-				c.__effect0_key = __effect0_k
-				c.__effect0_mount()
-			}
+		} else if c.__effect0_live[__effect0_i].Key != __effect0_k.Key || c.__effect0_live[__effect0_i].N != __effect0_k.N {
+			c.__effect0_key = __effect0_k
+			c.__effect0_mount()
 		}
 	}
 	c.__effect0_live = c.__effect0_desired
@@ -472,7 +458,7 @@ func (c *AskerInstance) __effect0_up() {
 
 func (c *AskerInstance) __effect0_teardown() {
 	for __effect0_ti, _ := range c.__effect0_live {
-		c.__effect0_key = c.__effect0_live[((len(c.__effect0_live) - 1) - __effect0_ti)]
+		c.__effect0_key = c.__effect0_live[len(c.__effect0_live)-1-__effect0_ti]
 		c.__effect0_unmount()
 	}
 	c.__effect0_live = []__anon_key_n_a1dba7{}
@@ -486,9 +472,9 @@ func (c *AskerInstance) __effects0_settle() {
 			c.__effects0_settling = true
 			c.__effects0_pending = true
 			c.__effects0_steps = 0
-			for c.__effects0_pending && (c.__effects0_steps < 512) {
+			for c.__effects0_pending && c.__effects0_steps < 512 {
 				c.__effects0_pending = false
-				c.__effects0_steps = (c.__effects0_steps + 1)
+				c.__effects0_steps = c.__effects0_steps + 1
 				c.__effect0_down()
 				c.__effect0_up()
 			}
@@ -527,7 +513,6 @@ func main() {
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
 	m.__snglTeardown()
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:59da7fe90731a4d2b745c27aabad11df
+pass sha256:2acf7efff3ed8efe5bfd67a56b3eb724

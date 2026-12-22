@@ -144,12 +144,6 @@ data class Failure(
     var code: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 enum class Kind(private val sngl: String) {
     UNKNOWN("unknown"),
     PAPERBACK("paperback");
@@ -1210,4 +1204,4 @@ object SnglProto {
     }
 }
 -- run/kotlin/android --
-pass sha256:2cc882d6f3f9feb7d43f14a5adddc53d
+pass sha256:7003bb945f31eb93e69f255a63aeead4

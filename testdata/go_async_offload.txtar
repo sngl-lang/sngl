@@ -189,7 +189,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:d88ca116dbf6e2f42f85179534b1c33b
+pass sha256:2fd7a756494826b3b669e4c45d1e6d6c

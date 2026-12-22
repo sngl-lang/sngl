@@ -107,12 +107,12 @@ var _canvasSurface0 snglcanvas.Surface
 func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 	if m.big__inst0 {
 		ctx.Save()
-		ApplyStyle(ctx, Style{Fill: color.NRGBA{R: 255, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+		ApplyStyle(ctx, Style{Fill: color.NRGBA{R: 255, A: 255}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 		ctx.Rect(0.0, 0.0, 10.0, 5.0)
 		ctx.Restore()
 	} else {
 		ctx.Save()
-		ApplyStyle(ctx, Style{Fill: color.NRGBA{B: 255, A: 255}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+		ApplyStyle(ctx, Style{Fill: color.NRGBA{B: 255, A: 255}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 		ctx.Circle(5.0, 5.0, 2.0)
 		ctx.Restore()
 	}
@@ -191,7 +191,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.visible__inst0 {
 				m.visible__inst0 = false
 			}
-			if !(m.visible__inst0) {
+			if !m.visible__inst0 {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -244,8 +244,8 @@ body { font-family: system-ui, sans-serif; }
   // sngl-entry.js
   var state = { big__inst0: true, visible__inst0: true };
   function paintStyle(ctx, style) {
-    ctx.fillStyle = "rgba(" + String(style.fill.r) + "," + String(style.fill.g) + "," + String(style.fill.b) + "," + String(parseFloat(style.fill.a) / 255) + ")";
-    ctx.strokeStyle = "rgba(" + String(style.stroke.r) + "," + String(style.stroke.g) + "," + String(style.stroke.b) + "," + String(parseFloat(style.stroke.a) / 255) + ")";
+    ctx.fillStyle = "rgba(" + String(style.fill.r) + "," + String(style.fill.g) + "," + String(style.fill.b) + "," + String(style.fill.a / 255) + ")";
+    ctx.strokeStyle = "rgba(" + String(style.stroke.r) + "," + String(style.stroke.g) + "," + String(style.stroke.b) + "," + String(style.stroke.a / 255) + ")";
     ctx.lineWidth = style.strokeWidth;
   }
   function _canvasDraw0(ctx) {
@@ -307,6 +307,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:e73c2303fe7018ed4dabcdd9f07d6d54
+pass sha256:4e4b402b267ef135bcb38bd6c953b877
 -- run/none/html --
-pass sha256:9b63349a5902ce18bb97f6800d0cb2b0
+pass sha256:3aa19c0dec15775f7eef0a76f53b783c

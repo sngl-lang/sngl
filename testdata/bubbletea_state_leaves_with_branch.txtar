@@ -96,26 +96,11 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
-	"image/color"
 	"os"
 	"strings"
 )
-
-func snglOptEqual[T comparable](p, q *T) bool {
-	if p == nil || q == nil {
-		return p == q
-	}
-	return *p == *q
-}
-
-type Measurement struct {
-	Px  float64
-	Em  float64
-	Rem float64
-}
 
 type File struct {
 	Fd int
@@ -132,60 +117,6 @@ type __anon_id_elem_cdfd47 struct {
 type __anon_copy_v0_2d5b73 struct {
 	Copy string
 	V0   string
-}
-
-type Style struct {
-	Padding        *Measurement
-	PaddingTop     *Measurement
-	PaddingRight   *Measurement
-	PaddingBottom  *Measurement
-	PaddingLeft    *Measurement
-	PaddingX       *Measurement
-	PaddingY       *Measurement
-	Margin         *Measurement
-	MarginTop      *Measurement
-	MarginRight    *Measurement
-	MarginBottom   *Measurement
-	MarginLeft     *Measurement
-	MarginX        *Measurement
-	MarginY        *Measurement
-	Gap            *Measurement
-	Width          *Measurement
-	MinWidth       *Measurement
-	Height         *Measurement
-	MaxWidth       *Measurement
-	MaxHeight      *Measurement
-	Flex           *float64
-	FlexDirection  string
-	AlignItems     string
-	JustifyContent string
-	Position       string
-	Top            *Measurement
-	Bottom         *Measurement
-	Left           *Measurement
-	Right          *Measurement
-	ZIndex         *int
-	Color          *color.NRGBA
-	FontSize       *Measurement
-	FontFamily     string
-	FontWeight     string
-	FontStyle      string
-	TextAlign      string
-	MaxLines       *int
-	WhiteSpace     string
-	Background     *color.NRGBA
-	BorderRadius   *Measurement
-	BorderColor    *color.NRGBA
-	BorderWidth    *Measurement
-	Border         string
-	BorderBottom   string
-	BorderLeft     string
-	BorderCollapse string
-	BorderStyle    string
-	Opacity        *float64
-	Cursor         string
-	Display        string
-	ListStyleType  string
 }
 
 type ErrorEvent struct {
@@ -492,7 +423,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func (m *Model) close__r0(f File) {
-	m.log += (("close " + fmt.Sprint(f.Fd)) + "; ")
+	m.log += "close " + fmt.Sprint(f.Fd) + "; "
 }
 
 func __identified0(__xs []int) []__anon_id_elem_cdfd47 {
@@ -500,271 +431,14 @@ func __identified0(__xs []int) []__anon_id_elem_cdfd47 {
 	__out := []__anon_id_elem_cdfd47{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(fmt.Sprint(__x), "#", "##")
-		var __n int = func() int {
-			if __v, __ok := __seen[__id]; __ok {
-				return __v
-			}
-			return 0
-		}()
-		__seen[__id] = (__n + 1)
+		var __n int = __seen[__id]
+		__seen[__id] = __n + 1
 		if __n > 0 {
-			__id = ((__id + "#") + fmt.Sprint(__n))
+			__id = __id + "#" + fmt.Sprint(__n)
 		}
 		__out = append(__out, __anon_id_elem_cdfd47{Id: __id, Elem: __x})
 	}
 	return __out
-}
-
-func BoxLook(s Style, words bool) lipgloss.Style {
-	if func(_a1, _b2 Style) bool {
-		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
-	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
-		return lipgloss.NewStyle()
-	}
-	l := lipgloss.NewStyle()
-	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
-	}
-	if s.Background != nil {
-		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
-	}
-	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
-		l = l.Bold(true)
-	}
-	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
-		l = l.Faint(true)
-	}
-	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
-		l = l.Italic(true)
-	}
-	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		var __lt0 lipgloss.Position
-		switch s.TextAlign {
-		case "center":
-			__lt0 = lipgloss.Center
-		case "right":
-			__lt0 = lipgloss.Right
-		default:
-			__lt0 = lipgloss.Left
-		}
-		l = l.AlignHorizontal(__lt0)
-	}
-	var __lt2 bool
-	if s.BorderWidth != nil {
-		var __lt1 float64
-		if s.BorderWidth == nil {
-			__lt1 = 0.0
-		} else {
-			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
-		}
-		__lt2 = (__lt1 > 0.0)
-	} else {
-		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
-	}
-	if __lt2 {
-		var __lt3 lipgloss.Border
-		switch s.BorderStyle {
-		case "double":
-			__lt3 = lipgloss.DoubleBorder()
-		case "dashed", "dotted":
-			__lt3 = tui.DashedBorder()
-		default:
-			var __lt4 lipgloss.Border
-			if s.BorderRadius != nil {
-				__lt4 = lipgloss.RoundedBorder()
-			} else {
-				__lt4 = lipgloss.NormalBorder()
-			}
-			__lt3 = __lt4
-		}
-		l = l.Border(__lt3)
-		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
-		}
-	}
-	var __lt6 *Measurement
-	if s.MarginTop != nil {
-		__lt6 = s.MarginTop
-	} else {
-		var __lt5 *Measurement
-		if s.MarginY != nil {
-			__lt5 = s.MarginY
-		} else {
-			__lt5 = s.Margin
-		}
-		__lt6 = __lt5
-	}
-	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
-	var __lt8 *Measurement
-	if s.MarginRight != nil {
-		__lt8 = s.MarginRight
-	} else {
-		var __lt7 *Measurement
-		if s.MarginX != nil {
-			__lt7 = s.MarginX
-		} else {
-			__lt7 = s.Margin
-		}
-		__lt8 = __lt7
-	}
-	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
-	var __lt10 *Measurement
-	if s.MarginBottom != nil {
-		__lt10 = s.MarginBottom
-	} else {
-		var __lt9 *Measurement
-		if s.MarginY != nil {
-			__lt9 = s.MarginY
-		} else {
-			__lt9 = s.Margin
-		}
-		__lt10 = __lt9
-	}
-	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
-	var __lt12 *Measurement
-	if s.MarginLeft != nil {
-		__lt12 = s.MarginLeft
-	} else {
-		var __lt11 *Measurement
-		if s.MarginX != nil {
-			__lt11 = s.MarginX
-		} else {
-			__lt11 = s.Margin
-		}
-		__lt12 = __lt11
-	}
-	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
-	var __lt14 *Measurement
-	if s.PaddingTop != nil {
-		__lt14 = s.PaddingTop
-	} else {
-		var __lt13 *Measurement
-		if s.PaddingY != nil {
-			__lt13 = s.PaddingY
-		} else {
-			__lt13 = s.Padding
-		}
-		__lt14 = __lt13
-	}
-	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
-	var __lt16 *Measurement
-	if s.PaddingRight != nil {
-		__lt16 = s.PaddingRight
-	} else {
-		var __lt15 *Measurement
-		if s.PaddingX != nil {
-			__lt15 = s.PaddingX
-		} else {
-			__lt15 = s.Padding
-		}
-		__lt16 = __lt15
-	}
-	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
-	var __lt18 *Measurement
-	if s.PaddingBottom != nil {
-		__lt18 = s.PaddingBottom
-	} else {
-		var __lt17 *Measurement
-		if s.PaddingY != nil {
-			__lt17 = s.PaddingY
-		} else {
-			__lt17 = s.Padding
-		}
-		__lt18 = __lt17
-	}
-	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
-	var __lt20 *Measurement
-	if s.PaddingLeft != nil {
-		__lt20 = s.PaddingLeft
-	} else {
-		var __lt19 *Measurement
-		if s.PaddingX != nil {
-			__lt19 = s.PaddingX
-		} else {
-			__lt19 = s.Padding
-		}
-		__lt20 = __lt19
-	}
-	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
-	if s.Width != nil {
-		l = l.Width(CellsOf(s.Width))
-	}
-	if s.Height != nil {
-		l = l.Height(RowsOf(s.Height))
-	}
-	if s.MaxWidth != nil {
-		l = l.MaxWidth(CellsOf(s.MaxWidth))
-	}
-	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt21 int
-		if s.MaxLines == nil {
-			__lt21 = 0
-		} else {
-			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
-		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
-	}
-	return l
-}
-
-func PxOf(m__l0 *Measurement) float64 {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	return __lt0
-}
-
-func CellsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 8))
-	}
-	return __lt1
-}
-
-func RowsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 16))
-	}
-	return __lt1
-}
-
-func LineCap(height__l0 int, lines int) int {
-	var __lt1 int
-	if height__l0 == 0 {
-		__lt1 = lines
-	} else {
-		var __lt0 int
-		if lines == 0 {
-			__lt0 = height__l0
-		} else {
-			__lt0 = min(height__l0, lines)
-		}
-		__lt1 = __lt0
-	}
-	return __lt1
 }
 
 func (m *Model) __effect0_enter() {
@@ -772,7 +446,7 @@ func (m *Model) __effect0_enter() {
 	if m.on {
 		__effect0_fresh := true
 		if len(m.__effect0_desired) < len(m.__effect0_live) {
-			__effect0_fresh = (m.__effect0_live[len(m.__effect0_desired)] != true)
+			__effect0_fresh = m.__effect0_live[len(m.__effect0_desired)] != true
 		}
 		if __effect0_fresh {
 			m.k__inst0 = 0
@@ -793,13 +467,11 @@ func (m *Model) __effect1_down() {
 		m.__effect1_desired = append(m.__effect1_desired, true)
 	}
 	for __effect1_i, _ := range m.__effect1_live {
-		var __effect1_j int = ((len(m.__effect1_live) - 1) - __effect1_i)
+		var __effect1_j int = len(m.__effect1_live) - 1 - __effect1_i
 		if __effect1_j >= len(m.__effect1_desired) {
 			m.__effect1_unmount()
-		} else {
-			if m.__effect1_desired[__effect1_j] != m.__effect1_live[__effect1_j] {
-				m.__effect1_unmount()
-			}
+		} else if m.__effect1_desired[__effect1_j] != m.__effect1_live[__effect1_j] {
+			m.__effect1_unmount()
 		}
 	}
 }
@@ -816,7 +488,7 @@ func (m *Model) __effect1_teardown() {
 }
 
 func (m *Model) __effect2_unmount() {
-	m.log += (("left at " + fmt.Sprint(m.k__inst0)) + "; ")
+	m.log += "left at " + fmt.Sprint(m.k__inst0) + "; "
 }
 
 func (m *Model) __effect2_down() {
@@ -825,13 +497,11 @@ func (m *Model) __effect2_down() {
 		m.__effect2_desired = append(m.__effect2_desired, true)
 	}
 	for __effect2_i, _ := range m.__effect2_live {
-		var __effect2_j int = ((len(m.__effect2_live) - 1) - __effect2_i)
+		var __effect2_j int = len(m.__effect2_live) - 1 - __effect2_i
 		if __effect2_j >= len(m.__effect2_desired) {
 			m.__effect2_unmount()
-		} else {
-			if m.__effect2_desired[__effect2_j] != m.__effect2_live[__effect2_j] {
-				m.__effect2_unmount()
-			}
+		} else if m.__effect2_desired[__effect2_j] != m.__effect2_live[__effect2_j] {
+			m.__effect2_unmount()
 		}
 	}
 }
@@ -852,7 +522,7 @@ func (m *Model) __effect3_enter() {
 	if m.at == 0 {
 		__effect3_fresh := true
 		if len(m.__effect3_desired) < len(m.__effect3_live) {
-			__effect3_fresh = (m.__effect3_live[len(m.__effect3_desired)] != true)
+			__effect3_fresh = m.__effect3_live[len(m.__effect3_desired)] != true
 		}
 		if __effect3_fresh {
 			m.k__inst1 = 0
@@ -873,13 +543,11 @@ func (m *Model) __effect4_down() {
 		m.__effect4_desired = append(m.__effect4_desired, true)
 	}
 	for __effect4_i, _ := range m.__effect4_live {
-		var __effect4_j int = ((len(m.__effect4_live) - 1) - __effect4_i)
+		var __effect4_j int = len(m.__effect4_live) - 1 - __effect4_i
 		if __effect4_j >= len(m.__effect4_desired) {
 			m.__effect4_unmount()
-		} else {
-			if m.__effect4_desired[__effect4_j] != m.__effect4_live[__effect4_j] {
-				m.__effect4_unmount()
-			}
+		} else if m.__effect4_desired[__effect4_j] != m.__effect4_live[__effect4_j] {
+			m.__effect4_unmount()
 		}
 	}
 }
@@ -896,7 +564,7 @@ func (m *Model) __effect4_teardown() {
 }
 
 func (m *Model) __effect5_unmount() {
-	m.log += (("left at " + fmt.Sprint(m.k__inst1)) + "; ")
+	m.log += "left at " + fmt.Sprint(m.k__inst1) + "; "
 }
 
 func (m *Model) __effect5_down() {
@@ -905,13 +573,11 @@ func (m *Model) __effect5_down() {
 		m.__effect5_desired = append(m.__effect5_desired, true)
 	}
 	for __effect5_i, _ := range m.__effect5_live {
-		var __effect5_j int = ((len(m.__effect5_live) - 1) - __effect5_i)
+		var __effect5_j int = len(m.__effect5_live) - 1 - __effect5_i
 		if __effect5_j >= len(m.__effect5_desired) {
 			m.__effect5_unmount()
-		} else {
-			if m.__effect5_desired[__effect5_j] != m.__effect5_live[__effect5_j] {
-				m.__effect5_unmount()
-			}
+		} else if m.__effect5_desired[__effect5_j] != m.__effect5_live[__effect5_j] {
+			m.__effect5_unmount()
 		}
 	}
 }
@@ -940,27 +606,13 @@ func (m *Model) __effect6_enter() {
 			return -1
 		}()
 		if __effect6_at >= 0 {
-			__effect6_fresh = (m.__effect6_live[__effect6_at] != x.Id)
+			__effect6_fresh = m.__effect6_live[__effect6_at] != x.Id
 		}
 		m.__effect6_pathAt[x.Id] = len(m.__effect6_paths)
 		m.__effect6_paths = append(m.__effect6_paths, x.Id)
 		if __effect6_fresh {
-			var __cell1_k__inst2 int = func() int {
-				if __v, __ok := m.k__inst2[x.Id]; __ok {
-					return __v
-				}
-				return 0
-			}()
-			__cell1_k__inst2 = 0
-			m.k__inst2[x.Id] = __cell1_k__inst2
-			__cell2_f__inst2 := func() File {
-				if __v, __ok := m.f__inst2[x.Id]; __ok {
-					return __v
-				}
-				return File{}
-			}()
-			__cell2_f__inst2 = File{Fd: x.Elem}
-			m.f__inst2[x.Id] = __cell2_f__inst2
+			m.k__inst2[x.Id] = 0
+			m.f__inst2[x.Id] = File{Fd: x.Elem}
 		}
 		m.__effect6_desired = append(m.__effect6_desired, x.Id)
 	}
@@ -995,11 +647,9 @@ func (m *Model) __effect7_up() {
 		if __effect7_at < 0 {
 			m.__effect7_key = __effect7_k
 			m.__effect7_mount()
-		} else {
-			if (m.__effect7_live[__effect7_at].Copy != __effect7_k.Copy) || (m.__effect7_live[__effect7_at].V0 != __effect7_k.V0) {
-				m.__effect7_key = __effect7_k
-				m.__effect7_mount()
-			}
+		} else if m.__effect7_live[__effect7_at].Copy != __effect7_k.Copy || m.__effect7_live[__effect7_at].V0 != __effect7_k.V0 {
+			m.__effect7_key = __effect7_k
+			m.__effect7_mount()
 		}
 	}
 	m.__effect7_live = m.__effect7_desired
@@ -1009,18 +659,8 @@ func (m *Model) __effect7_up() {
 
 func (m *Model) __effect8_unmount() {
 	__copyKey := m.__effect8_key
-	__copied0 := func() __anon_copy_v0_2d5b73 {
-		if __v, __ok := m.__copied__inst0[__copyKey]; __ok {
-			return __v
-		}
-		return __anon_copy_v0_2d5b73{}
-	}().V0
-	m.close__r0(func() File {
-		if __v, __ok := m.f__inst2[__copied0]; __ok {
-			return __v
-		}
-		return File{}
-	}())
+	__copied0 := m.__copied__inst0[__copyKey].V0
+	m.close__r0(m.f__inst2[__copied0])
 }
 
 func (m *Model) __effect8_down() {
@@ -1033,7 +673,7 @@ func (m *Model) __effect8_down() {
 		m.__effect8_paths = append(m.__effect8_paths, x.Id)
 	}
 	for __effect8_i, _ := range m.__effect8_live {
-		var __effect8_j int = ((len(m.__effect8_live) - 1) - __effect8_i)
+		var __effect8_j int = len(m.__effect8_live) - 1 - __effect8_i
 		var __effect8_at int = func() int {
 			if __v, __ok := m.__effect8_pathAt[m.__effect8_livePaths[__effect8_j]]; __ok {
 				return __v
@@ -1043,11 +683,9 @@ func (m *Model) __effect8_down() {
 		if __effect8_at < 0 {
 			m.__effect8_key = m.__effect8_live[__effect8_j]
 			m.__effect8_unmount()
-		} else {
-			if m.__effect8_desired[__effect8_at] != m.__effect8_live[__effect8_j] {
-				m.__effect8_key = m.__effect8_live[__effect8_j]
-				m.__effect8_unmount()
-			}
+		} else if m.__effect8_desired[__effect8_at] != m.__effect8_live[__effect8_j] {
+			m.__effect8_key = m.__effect8_live[__effect8_j]
+			m.__effect8_unmount()
 		}
 	}
 }
@@ -1060,7 +698,7 @@ func (m *Model) __effect8_up() {
 
 func (m *Model) __effect8_teardown() {
 	for __effect8_ti, _ := range m.__effect8_live {
-		m.__effect8_key = m.__effect8_live[((len(m.__effect8_live) - 1) - __effect8_ti)]
+		m.__effect8_key = m.__effect8_live[len(m.__effect8_live)-1-__effect8_ti]
 		m.__effect8_unmount()
 	}
 	m.__effect8_live = []string{}
@@ -1094,11 +732,9 @@ func (m *Model) __effect9_up() {
 		if __effect9_at < 0 {
 			m.__effect9_key = __effect9_k
 			m.__effect9_mount()
-		} else {
-			if (m.__effect9_live[__effect9_at].Copy != __effect9_k.Copy) || (m.__effect9_live[__effect9_at].V0 != __effect9_k.V0) {
-				m.__effect9_key = __effect9_k
-				m.__effect9_mount()
-			}
+		} else if m.__effect9_live[__effect9_at].Copy != __effect9_k.Copy || m.__effect9_live[__effect9_at].V0 != __effect9_k.V0 {
+			m.__effect9_key = __effect9_k
+			m.__effect9_mount()
 		}
 	}
 	m.__effect9_live = m.__effect9_desired
@@ -1108,18 +744,8 @@ func (m *Model) __effect9_up() {
 
 func (m *Model) __effect10_unmount() {
 	__copyKey := m.__effect10_key
-	__copied0 := func() __anon_copy_v0_2d5b73 {
-		if __v, __ok := m.__copied__inst1[__copyKey]; __ok {
-			return __v
-		}
-		return __anon_copy_v0_2d5b73{}
-	}().V0
-	m.log += (("left at " + fmt.Sprint(func() int {
-		if __v, __ok := m.k__inst2[__copied0]; __ok {
-			return __v
-		}
-		return 0
-	}())) + "; ")
+	__copied0 := m.__copied__inst1[__copyKey].V0
+	m.log += "left at " + fmt.Sprint(m.k__inst2[__copied0]) + "; "
 }
 
 func (m *Model) __effect10_down() {
@@ -1132,7 +758,7 @@ func (m *Model) __effect10_down() {
 		m.__effect10_paths = append(m.__effect10_paths, x.Id)
 	}
 	for __effect10_i, _ := range m.__effect10_live {
-		var __effect10_j int = ((len(m.__effect10_live) - 1) - __effect10_i)
+		var __effect10_j int = len(m.__effect10_live) - 1 - __effect10_i
 		var __effect10_at int = func() int {
 			if __v, __ok := m.__effect10_pathAt[m.__effect10_livePaths[__effect10_j]]; __ok {
 				return __v
@@ -1142,11 +768,9 @@ func (m *Model) __effect10_down() {
 		if __effect10_at < 0 {
 			m.__effect10_key = m.__effect10_live[__effect10_j]
 			m.__effect10_unmount()
-		} else {
-			if m.__effect10_desired[__effect10_at] != m.__effect10_live[__effect10_j] {
-				m.__effect10_key = m.__effect10_live[__effect10_j]
-				m.__effect10_unmount()
-			}
+		} else if m.__effect10_desired[__effect10_at] != m.__effect10_live[__effect10_j] {
+			m.__effect10_key = m.__effect10_live[__effect10_j]
+			m.__effect10_unmount()
 		}
 	}
 }
@@ -1159,7 +783,7 @@ func (m *Model) __effect10_up() {
 
 func (m *Model) __effect10_teardown() {
 	for __effect10_ti, _ := range m.__effect10_live {
-		m.__effect10_key = m.__effect10_live[((len(m.__effect10_live) - 1) - __effect10_ti)]
+		m.__effect10_key = m.__effect10_live[len(m.__effect10_live)-1-__effect10_ti]
 		m.__effect10_unmount()
 	}
 	m.__effect10_live = []string{}
@@ -1175,9 +799,9 @@ func (m *Model) __effects0_settle() {
 			m.__effects0_settling = true
 			m.__effects0_pending = true
 			m.__effects0_steps = 0
-			for m.__effects0_pending && (m.__effects0_steps < 512) {
+			for m.__effects0_pending && m.__effects0_steps < 512 {
 				m.__effects0_pending = false
-				m.__effects0_steps = (m.__effects0_steps + 1)
+				m.__effects0_steps = m.__effects0_steps + 1
 				m.__effect0_enter()
 				m.__effect3_enter()
 				m.__effect6_enter()
@@ -1219,7 +843,7 @@ func (m *Model) __snglTeardown() {
 func (m *Model) __focusLoop2_len() int {
 	var __focusCount int = 0
 	for range __identified0(m.xs) {
-		__focusCount = (__focusCount + 1)
+		__focusCount = __focusCount + 1
 	}
 	return __focusCount
 }
@@ -1229,7 +853,7 @@ func (m *Model) __focusShown() bool {
 		return m.on
 	}
 	if m.__focusID == 2 {
-		return (m.__focusLoop2_len() > 0)
+		return m.__focusLoop2_len() > 0
 	}
 	return true
 }
@@ -1237,19 +861,15 @@ func (m *Model) __focusShown() bool {
 func (m *Model) __focusStepNext() {
 	if m.__focusID == 0 {
 		m.__focusID = 1
-	} else {
-		if m.__focusID == 1 {
-			m.__focusID = 2
-			m.__focusLoop2_cursor = 0
+	} else if m.__focusID == 1 {
+		m.__focusID = 2
+		m.__focusLoop2_cursor = 0
+	} else if m.__focusID == 2 {
+		var __focusLen int = m.__focusLoop2_len()
+		if m.__focusLoop2_cursor+1 < __focusLen {
+			m.__focusLoop2_cursor = m.__focusLoop2_cursor + 1
 		} else {
-			if m.__focusID == 2 {
-				var __focusLen int = m.__focusLoop2_len()
-				if (m.__focusLoop2_cursor + 1) < __focusLen {
-					m.__focusLoop2_cursor = (m.__focusLoop2_cursor + 1)
-				} else {
-					m.__focusID = 0
-				}
-			}
+			m.__focusID = 0
 		}
 	}
 }
@@ -1258,18 +878,14 @@ func (m *Model) __focusStepPrev() {
 	if m.__focusID == 0 {
 		var __focusLen int = m.__focusLoop2_len()
 		m.__focusID = 2
-		m.__focusLoop2_cursor = (__focusLen - 1)
-	} else {
-		if m.__focusID == 1 {
-			m.__focusID = 0
+		m.__focusLoop2_cursor = __focusLen - 1
+	} else if m.__focusID == 1 {
+		m.__focusID = 0
+	} else if m.__focusID == 2 {
+		if m.__focusLoop2_cursor > 0 {
+			m.__focusLoop2_cursor = m.__focusLoop2_cursor - 1
 		} else {
-			if m.__focusID == 2 {
-				if m.__focusLoop2_cursor > 0 {
-					m.__focusLoop2_cursor = (m.__focusLoop2_cursor - 1)
-				} else {
-					m.__focusID = 1
-				}
-			}
+			m.__focusID = 1
 		}
 	}
 }
@@ -1522,18 +1138,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyEnter && m.__focusID == 2 && (m.__pressing || m.__focusShown()):
 			func() {
 				__focusPos2 := 0
-				for __copy0, x := range __identified0(m.xs) {
-					_ = __copy0
-					_ = x
+				for _, x := range __identified0(m.xs) {
 					if m.__focusLoop2_cursor == __focusPos2 {
-						var __cell3_k__inst2 int = func() int {
-							if __v, __ok := m.k__inst2[x.Id]; __ok {
-								return __v
-							}
-							return 0
-						}()
-						__cell3_k__inst2 += 1
-						m.k__inst2[x.Id] = __cell3_k__inst2
+						var __cell1_k__inst2 int = m.k__inst2[x.Id]
+						__cell1_k__inst2 += 1
+						m.k__inst2[x.Id] = __cell1_k__inst2
 						return
 					}
 					__focusPos2++
@@ -1606,9 +1215,7 @@ func (m *Model) b__reach2Click() {
 			pos int
 		}
 		__focusPos2 := 0
-		for __copy0, x := range __identified0(m.xs) {
-			_ = __copy0
-			_ = x
+		for __copy0 := range __identified0(m.xs) {
 			__at = append(__at, struct {
 				key string
 				pos int
@@ -1646,9 +1253,7 @@ func (m *Model) b__reach2ClickAt(key string) {
 			pos int
 		}
 		__focusPos2 := 0
-		for __copy0, x := range __identified0(m.xs) {
-			_ = __copy0
-			_ = x
+		for __copy0 := range __identified0(m.xs) {
 			__at = append(__at, struct {
 				key string
 				pos int
@@ -1684,13 +1289,13 @@ func (m Model) View() tea.View {
 	var part0Children []string
 	var part0_0 string
 	if m.on {
-		part0_0Focused := (m.__focusID == 0) && m.__focusShown()
+		part0_0Focused := m.__focusID == 0 && m.__focusShown()
 		part0_0Prefix := " "
 		if part0_0Focused {
 			part0_0Prefix = ">"
 		}
-		part0_0Text := part0_0Prefix + " " + fmt.Sprint(((fmt.Sprint(m.k__inst0) + " ") + fmt.Sprint(m.f__inst0.Fd)))
-		part0_0 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_0Focused), tui.Avail(m.width), part0_0Text).Render(part0_0Text)
+		part0_0Text := part0_0Prefix + " " + (fmt.Sprint(m.k__inst0) + " " + fmt.Sprint(m.f__inst0.Fd))
+		part0_0 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_0Focused), tui.Avail(m.width), part0_0Text).Render(part0_0Text)
 		part0_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_0)
 	}
 	if part0_0 != "" {
@@ -1699,13 +1304,13 @@ func (m Model) View() tea.View {
 	var part0_1 string
 	switch m.at {
 	case 0:
-		part0_1Focused := (m.__focusID == 1) && m.__focusShown()
+		part0_1Focused := m.__focusID == 1 && m.__focusShown()
 		part0_1Prefix := " "
 		if part0_1Focused {
 			part0_1Prefix = ">"
 		}
-		part0_1Text := part0_1Prefix + " " + fmt.Sprint(((fmt.Sprint(m.k__inst1) + " ") + fmt.Sprint(m.f__inst1.Fd)))
-		part0_1 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_1Focused), tui.Avail(m.width), part0_1Text).Render(part0_1Text)
+		part0_1Text := part0_1Prefix + " " + (fmt.Sprint(m.k__inst1) + " " + fmt.Sprint(m.f__inst1.Fd))
+		part0_1 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_1Focused), tui.Avail(m.width), part0_1Text).Render(part0_1Text)
 		part0_1 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_1)
 	default:
 	}
@@ -1714,29 +1319,16 @@ func (m Model) View() tea.View {
 	}
 	var part0_2 string
 	__focusPos2 := 0
-	_ = __focusPos2
 	var part0_2Items []string
-	for __copy0, x := range __identified0(m.xs) {
-		_ = __copy0
-		_ = x
+	for _, x := range __identified0(m.xs) {
 		var part0_2Item string
-		part0_2ItemFocused := ((m.__focusID == 2) && (m.__focusLoop2_cursor == __focusPos2)) && m.__focusShown()
+		part0_2ItemFocused := m.__focusID == 2 && m.__focusLoop2_cursor == __focusPos2 && m.__focusShown()
 		part0_2ItemPrefix := " "
 		if part0_2ItemFocused {
 			part0_2ItemPrefix = ">"
 		}
-		part0_2ItemText := part0_2ItemPrefix + " " + fmt.Sprint(((fmt.Sprint(func() int {
-			if __v, __ok := m.k__inst2[x.Id]; __ok {
-				return __v
-			}
-			return 0
-		}()) + " ") + fmt.Sprint(func() File {
-			if __v, __ok := m.f__inst2[x.Id]; __ok {
-				return __v
-			}
-			return File{}
-		}().Fd)))
-		part0_2Item = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_2ItemFocused), tui.Avail(m.width), part0_2ItemText).Render(part0_2ItemText)
+		part0_2ItemText := part0_2ItemPrefix + " " + (fmt.Sprint(m.k__inst2[x.Id]) + " " + fmt.Sprint(m.f__inst2[x.Id].Fd))
+		part0_2Item = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_2ItemFocused), tui.Avail(m.width), part0_2ItemText).Render(part0_2ItemText)
 		part0_2Item = m.__clicks.Mark(snglStop{slot: 2, pos: __focusPos2, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_2Item)
 		__focusPos2++
 		part0_2Items = append(part0_2Items, part0_2Item)
@@ -1828,4 +1420,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:34766dbaff577db6206d663f51fa6b26
+pass sha256:1c91a4f3f276fb671aacaa789ab39049

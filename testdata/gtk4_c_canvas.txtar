@@ -242,10 +242,10 @@ typedef struct sngl_list_float {
 typedef struct s_dot__inst {
 	s___ref_float * __prop_r;
 	s___ref_int * n;
-	GtkWidget * __root;
 	GtkWidget * __n3;
 	GtkWidget * __drawing0;
 	GtkWidget * __n4;
+	GtkWidget * __root;
 } s_dot__inst;
 
 typedef struct s___ref_float {
@@ -276,8 +276,8 @@ typedef struct s___canvas0__inst {
 	s___ref___anon_id_elem_4ccb28 * __prop___p0;
 	s___ref_int * __prop___p1;
 	s___ref_func * __prop___on0;
-	GtkWidget * __root;
 	GtkWidget * __drawing2;
+	GtkWidget * __root;
 } s___canvas0__inst;
 
 typedef struct s___anon_id_elem_4ccb28 {
@@ -1038,13 +1038,6 @@ static void s_platform_gtk4___menuActivate(gpointer action, gpointer parameter, 
 static sngl_list_int s_platform_gtk4___distribute(int64_t extra, sngl_list_int minimums, sngl_list_int naturals);
 static void s_platform_gtk4___menuEntrySelect(GtkWidget * w);
 static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int minimums, sngl_list_int naturals);
-static void s___after_sngl_platform_gtk4__hold(void);
-static void s___after_sngl_platform_gtk4__present(void);
-static void s___after_sngl_platform_gtk4__reset(void);
-static void s___after_sngl_platform_gtk4__toplevelDetach(void);
-static void s___after_sngl_platform_gtk4__appActivated(void);
-static void s___after_sngl_platform_gtk4__toplevelAttach(void);
-static void s___after_sngl_platform_gtk4__hear(void);
 static void s_language_c__free(char * s);
 static void s_platform_gtk4____drawing1_paint_handler(cairo_t * ctx);
 static s_dot__inst * s_dot__new(double r);
@@ -2982,12 +2975,10 @@ static void s_platform_gtk4___init(void) {
 
 static void s_platform_gtk4___hold(void) {
 	s_platform_gtk4___holding = true;
-	s___after_sngl_platform_gtk4__hold();
 }
 
 static void s_platform_gtk4___present(void) {
 	s_platform_gtk4___holding = false;
-	s___after_sngl_platform_gtk4__present();
 }
 
 static int64_t s_platform_gtk4___run(void) {
@@ -3008,7 +2999,6 @@ static void s_platform_gtk4___reset(void) {
 			sngl_list_GtkWidget_p_remove_kept(&(s_platform_gtk4___attached), 0);
 		}
 	}
-	s___after_sngl_platform_gtk4__reset();
 }
 
 static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height) {
@@ -3192,7 +3182,6 @@ static void s_platform_gtk4___toplevelDetach(GtkWidget * box) {
 			}
 		}
 	}
-	s___after_sngl_platform_gtk4__toplevelDetach();
 }
 
 static void s_platform_gtk4___toplevelCreate(GtkWidget * box) {
@@ -3371,20 +3360,16 @@ static void s_platform_gtk4___applyLook(GtkWidget * w, s_platform_gtk4__Look loo
 	if (look.hidden && !h.hidden) {
 		h.visible0 = (gtk_widget_get_visible(w) != 0);
 		gtk_widget_set_visible(w, (int)(0));
-	} else {
-		if (!look.hidden && h.hidden) {
-			gtk_widget_set_visible(w, (int)((h.visible0 ? 1 : 0)));
-		}
+	} else if (!look.hidden && h.hidden) {
+		gtk_widget_set_visible(w, (int)((h.visible0 ? 1 : 0)));
 	}
 	h.hidden = look.hidden;
 	if (!sngl_string_eq(look.cursor, SNGL_STR(""))) {
 		char * __rel0 = sngl_cstring(look.cursor);
 		gtk_widget_set_cursor_from_name(w, __rel0);
 		s_language_c__free(__rel0);
-	} else {
-		if (h.cursor) {
-			gtk_widget_set_cursor_from_name(w, NULL);
-		}
+	} else if (h.cursor) {
+		gtk_widget_set_cursor_from_name(w, NULL);
 	}
 	h.cursor = !sngl_string_eq(look.cursor, SNGL_STR(""));
 	s_platform_gtk4___setLookState(w, h);
@@ -3404,13 +3389,11 @@ static void s_platform_gtk4___canvasDraw(GtkWidget * area, cairo_t * cr, int64_t
 				sx = sy;
 			}
 			sy = sx;
-		} else {
-			if (s.mode != 3) {
-				if (sy < sx) {
-					sx = sy;
-				}
-				sy = sx;
+		} else if (s.mode != 3) {
+			if (sy < sx) {
+				sx = sy;
 			}
+			sy = sx;
 		}
 		cairo_scale(cr, (double)(sx), (double)(sy));
 	}
@@ -3520,7 +3503,6 @@ static void s_platform_gtk4___appActivated(GtkApplication * app, sngl_fn_void__v
 		s_platform_gtk4___toplevelShow(box);
 		i += 1;
 	}
-	s___after_sngl_platform_gtk4__appActivated();
 }
 
 static bool s_platform_gtk4___onSignal(gpointer data) {
@@ -3851,14 +3833,10 @@ static void s_platform_gtk4___boxUpdate(GtkWidget * box) {
 						gtk_widget_set_layout_manager(box, gtk_custom_layout_new((GtkCustomRequestModeFunc)(void (*)(void))sngl_static_s_platform_gtk4___flexMode, (GtkCustomMeasureFunc)(void (*)(void))sngl_static_s_platform_gtk4___flexMeasure, (GtkCustomAllocateFunc)(void (*)(void))sngl_static_s_platform_gtk4___flexAllocate));
 					}
 				}
-			} else {
-				if (!need && ours) {
-					s_platform_gtk4___boxRelease(box);
-				} else {
-					if (ours) {
-						gtk_widget_queue_resize(box);
-					}
-				}
+			} else if (!need && ours) {
+				s_platform_gtk4___boxRelease(box);
+			} else if (ours) {
+				gtk_widget_queue_resize(box);
 			}
 		}
 	}
@@ -3896,10 +3874,8 @@ static void s_platform_gtk4___lookSetGrid(GtkWidget * box, bool grid, int64_t co
 				}
 			}
 			gtk_widget_set_layout_manager(box, gtk_custom_layout_new((GtkCustomRequestModeFunc)(void (*)(void))sngl_static_s_platform_gtk4___gridMode, (GtkCustomMeasureFunc)(void (*)(void))sngl_static_s_platform_gtk4___gridMeasure, (GtkCustomAllocateFunc)(void (*)(void))sngl_static_s_platform_gtk4___gridAllocate));
-		} else {
-			if (changed) {
-				gtk_widget_queue_resize(box);
-			}
+		} else if (changed) {
+			gtk_widget_queue_resize(box);
 		}
 	}
 }
@@ -3913,11 +3889,9 @@ static void s_platform_gtk4___lookSetCross(GtkWidget * w, int64_t cross) {
 			GListModel * m = gtk_widget_observe_children(w);
 			l.kidsHandler = (int64_t)g_signal_connect_object((gpointer)(m), s___rel_88a3f6b3, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___lookKidsChanged, (gpointer)(w), (GConnectFlags)(0));
 			g_object_set_data_full((GObject *)(w), s___rel_04489a82, (gpointer)(m), (GDestroyNotify)(void (*)(void))sngl_static_s_platform_gtk4___unrefData);
-		} else {
-			if ((cross == 0) && (kids != NULL)) {
-				g_signal_handler_disconnect(kids, (gulong)(l.kidsHandler));
-				g_object_set_data((GObject *)(w), s___rel_04489a82, NULL);
-			}
+		} else if ((cross == 0) && (kids != NULL)) {
+			g_signal_handler_disconnect(kids, (gulong)(l.kidsHandler));
+			g_object_set_data((GObject *)(w), s___rel_04489a82, NULL);
 		}
 		s_platform_gtk4___setLookState(w, l);
 		s_platform_gtk4___placeKids(w);
@@ -3927,14 +3901,12 @@ static void s_platform_gtk4___lookSetCross(GtkWidget * w, int64_t cross) {
 static void s_platform_gtk4___lookSetText(GtkWidget * w, int64_t align, int64_t lines, int64_t wrap) {
 	if ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_label_get_type())) != 0) || (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_editable_get_type())) != 0)) {
 		s_platform_gtk4___lookText(w, w, align, lines, wrap);
-	} else {
-		if ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_button_get_type())) != 0) || (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_check_button_get_type())) != 0)) {
-			bool done = false;
-			for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop7 = {s_platform_gtk4___childrenOf(w, false), 0}; __loop7.i < __loop7.l.len; __loop7.i++) { GtkWidget * c = __loop7.l.data[__loop7.i];
-				if (!done && (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(c)), (GType)((int64_t)gtk_label_get_type())) != 0)) {
-					done = true;
-					s_platform_gtk4___lookText(w, c, align, lines, wrap);
-				}
+	} else if ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_button_get_type())) != 0) || (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_check_button_get_type())) != 0)) {
+		bool done = false;
+		for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop7 = {s_platform_gtk4___childrenOf(w, false), 0}; __loop7.i < __loop7.l.len; __loop7.i++) { GtkWidget * c = __loop7.l.data[__loop7.i];
+			if (!done && (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(c)), (GType)((int64_t)gtk_label_get_type())) != 0)) {
+				done = true;
+				s_platform_gtk4___lookText(w, c, align, lines, wrap);
 			}
 		}
 	}
@@ -3967,23 +3939,17 @@ static GtkWidget * s_platform_gtk4___slotHost(GtkWidget * w) {
 	}
 	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_scrolled_window_get_type())) != 0) {
 		gtk_scrolled_window_set_child((GtkScrolledWindow *)(w), b);
+	} else if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_frame_get_type())) != 0) {
+		gtk_frame_set_child((GtkFrame *)(w), b);
+	} else if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_button_get_type())) != 0) {
+		gtk_button_set_child((GtkButton *)(w), b);
+	} else if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_window_get_type())) != 0) {
+		gtk_window_set_child((GtkWindow *)(w), b);
 	} else {
-		if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_frame_get_type())) != 0) {
-			gtk_frame_set_child((GtkFrame *)(w), b);
-		} else {
-			if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_button_get_type())) != 0) {
-				gtk_button_set_child((GtkButton *)(w), b);
-			} else {
-				if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_window_get_type())) != 0) {
-					gtk_window_set_child((GtkWindow *)(w), b);
-				} else {
-					char * __rel0 = sngl_cstring(sngl_concat(sngl_concat(SNGL_STR("a slot renders into a "), sngl_string_copy(g_type_name_from_instance((GTypeInstance *)((gpointer)(w))))), SNGL_STR(", which holds no box")));
-					g_log(NULL, (GLogLevelFlags)(8), s___rel_51b5522e, __rel0);
-					s_language_c__free(__rel0);
-					return w;
-				}
-			}
-		}
+		char * __rel0 = sngl_cstring(sngl_concat(sngl_concat(SNGL_STR("a slot renders into a "), sngl_string_copy(g_type_name_from_instance((GTypeInstance *)((gpointer)(w))))), SNGL_STR(", which holds no box")));
+		g_log(NULL, (GLogLevelFlags)(8), s___rel_51b5522e, __rel0);
+		s_language_c__free(__rel0);
+		return w;
 	}
 	return b;
 }
@@ -4011,7 +3977,6 @@ static void s_platform_gtk4___toplevelAttach(GtkWidget * box) {
 			}
 		}
 	}
-	s___after_sngl_platform_gtk4__toplevelAttach();
 }
 
 static GtkWidget * s_platform_gtk4___wrapNew(GtkWidget * box) {
@@ -4027,22 +3992,16 @@ static void s_platform_gtk4___menuMoved(GtkWidget * box, GtkWidget * child) {
 		if (g_object_get_data((GObject *)(box), s___rel_c976b3e4) != NULL) {
 			s_platform_gtk4___barApply(box);
 		}
-	} else {
-		if (sngl_search_is(child) != 0) {
-			if (g_object_get_data((GObject *)(box), s___rel_c976b3e4) != NULL) {
-				s_platform_gtk4___barApply(box);
-				sngl_search_apply(box);
-			}
-		} else {
-			if ((sngl_held__MenuEntryState(g_object_get_data((GObject *)(child), s___rel_19f9bfe9))).ok) {
-				if (g_object_get_data((GObject *)(box), s___rel_c976b3e4) != NULL) {
-					s_platform_gtk4___menuApply(box);
-				} else {
-					if ((sngl_held__MenuEntryState(g_object_get_data((GObject *)(box), s___rel_19f9bfe9))).ok) {
-						s_platform_gtk4___entryChanged(box);
-					}
-				}
-			}
+	} else if (sngl_search_is(child) != 0) {
+		if (g_object_get_data((GObject *)(box), s___rel_c976b3e4) != NULL) {
+			s_platform_gtk4___barApply(box);
+			sngl_search_apply(box);
+		}
+	} else if ((sngl_held__MenuEntryState(g_object_get_data((GObject *)(child), s___rel_19f9bfe9))).ok) {
+		if (g_object_get_data((GObject *)(box), s___rel_c976b3e4) != NULL) {
+			s_platform_gtk4___menuApply(box);
+		} else if ((sngl_held__MenuEntryState(g_object_get_data((GObject *)(box), s___rel_19f9bfe9))).ok) {
+			s_platform_gtk4___entryChanged(box);
 		}
 	}
 }
@@ -4192,11 +4151,9 @@ static int64_t s_platform_gtk4___menuLeavesFrom(GtkWidget * c, GMenu * sub, GSim
 		if ((e).ok) {
 			if (!(e).value.group) {
 				next = s_platform_gtk4___menuAdd(sub, group, n, c, checkable);
-			} else {
-				if (s_platform_gtk4___leavesFrom(gtk_widget_get_first_child(c)) > 0) {
-					GtkWidget * inner = gtk_widget_get_first_child(c);
-					next = s_platform_gtk4___menuSection(sub, (e).value.label, ((sngl_fn_GMenu_p__int){sngl_lambda9, sngl_alloc_copy(&(sngl_lambda9_env[]){{.hdr = {sngl_lambda9_env__keep, false}, .inner = inner, .group = group, .n = n, .checkable = checkable}}, sizeof(sngl_lambda9_env))}));
-				}
+			} else if (s_platform_gtk4___leavesFrom(gtk_widget_get_first_child(c)) > 0) {
+				GtkWidget * inner = gtk_widget_get_first_child(c);
+				next = s_platform_gtk4___menuSection(sub, (e).value.label, ((sngl_fn_GMenu_p__int){sngl_lambda9, sngl_alloc_copy(&(sngl_lambda9_env[]){{.hdr = {sngl_lambda9_env__keep, false}, .inner = inner, .group = group, .n = n, .checkable = checkable}}, sizeof(sngl_lambda9_env))}));
 			}
 		}
 		return s_platform_gtk4___menuLeavesFrom(gtk_widget_get_next_sibling(c), sub, group, next, checkable);
@@ -4241,18 +4198,16 @@ static int64_t s_platform_gtk4___menuItemsFrom(GtkWidget * c, GMenu * menu, GSim
 				GtkWidget * inner = gtk_widget_get_first_child(c);
 				next = s_platform_gtk4___menuSection(menu, (e).value.label, ((sngl_fn_GMenu_p__int){sngl_lambda10, sngl_alloc_copy(&(sngl_lambda10_env[]){{.hdr = {sngl_lambda10_env__keep, false}, .inner = inner, .group = group, .n = n}}, sizeof(sngl_lambda10_env))}));
 			}
-		} else {
-			if ((e).ok) {
-				if (s_platform_gtk4___leavesFrom(gtk_widget_get_first_child(c)) == 0) {
-					next = s_platform_gtk4___menuAdd(menu, group, n, c, (e).value.checked);
-				} else {
-					GMenu * sub = g_menu_new();
-					next = s_platform_gtk4___menuLeavesFrom(s_platform_gtk4___sectionless(gtk_widget_get_first_child(c)), sub, group, n, s_platform_gtk4___checkedFrom(gtk_widget_get_first_child(c)));
-					char * __rel0 = sngl_cstring((e).value.label);
-					g_menu_append_submenu(menu, __rel0, (GMenuModel *)(sub));
-					s_language_c__free(__rel0);
-					g_object_unref((gpointer)(sub));
-				}
+		} else if ((e).ok) {
+			if (s_platform_gtk4___leavesFrom(gtk_widget_get_first_child(c)) == 0) {
+				next = s_platform_gtk4___menuAdd(menu, group, n, c, (e).value.checked);
+			} else {
+				GMenu * sub = g_menu_new();
+				next = s_platform_gtk4___menuLeavesFrom(s_platform_gtk4___sectionless(gtk_widget_get_first_child(c)), sub, group, n, s_platform_gtk4___checkedFrom(gtk_widget_get_first_child(c)));
+				char * __rel0 = sngl_cstring((e).value.label);
+				g_menu_append_submenu(menu, __rel0, (GMenuModel *)(sub));
+				s_language_c__free(__rel0);
+				g_object_unref((gpointer)(sub));
 			}
 		}
 		return s_platform_gtk4___menuItemsFrom(gtk_widget_get_next_sibling(c), menu, group, next);
@@ -4303,7 +4258,7 @@ static s_ui_draw__Point s_ui_draw__Point_polar(s_ui_draw__Point center, double r
 static bool s_platform_gtk4___windowAdd(GtkWidget * box, GtkWidget * child) {
 	bool __arm0 = !(g_type_check_instance_is_a((GTypeInstance *)((gpointer)(box)), (GType)((int64_t)gtk_widget_get_type())) != 0);
 	if (!__arm0) {
-		__arm0 = !(g_object_get_data((GObject *)(child), s___rel_c976b3e4) != NULL);
+		__arm0 = (g_object_get_data((GObject *)(child), s___rel_c976b3e4) == NULL);
 	}
 	if (__arm0) {
 		return false;
@@ -4340,7 +4295,7 @@ static bool s_platform_gtk4___tabsAdd(GtkWidget * box, GtkWidget * page) {
 static bool s_platform_gtk4___imageAdopt(GtkWidget * box, GtkWidget * child) {
 	bool __arm0 = !(sngl_held__ImageSourceState(g_object_get_data((GObject *)(child), s___rel_91bd6722))).ok;
 	if (!__arm0) {
-		__arm0 = !(g_object_get_data((GObject *)(box), s___rel_c976b3e4) != NULL);
+		__arm0 = (g_object_get_data((GObject *)(box), s___rel_c976b3e4) == NULL);
 	}
 	if (__arm0) {
 		return false;
@@ -4487,18 +4442,12 @@ static void s_platform_gtk4___setAlignOn(GtkWidget * w, int64_t axis, int64_t al
 static int64_t s_platform_gtk4___crossAlign(int64_t cross) {
 	if (cross == 1) {
 		return 1;
-	} else {
-		if (cross == 2) {
-			return 3;
-		} else {
-			if (cross == 3) {
-				return 2;
-			} else {
-				if (cross == 4) {
-					return 4;
-				}
-			}
-		}
+	} else if (cross == 2) {
+		return 3;
+	} else if (cross == 3) {
+		return 2;
+	} else if (cross == 4) {
+		return 4;
 	}
 	return 0;
 }
@@ -4512,14 +4461,10 @@ static bool s_platform_gtk4___weightsUneven(GtkWidget * box) {
 		double w = s_platform_gtk4___lookWeight(c, o);
 		if (w <= 0.0) {
 			carried = (carried || (gtk_widget_compute_expand(c, (GtkOrientation)(o)) != 0));
-		} else {
-			if (first == 0.0) {
-				first = w;
-			} else {
-				if (w != first) {
-					uneven = true;
-				}
-			}
+		} else if (first == 0.0) {
+			first = w;
+		} else if (w != first) {
+			uneven = true;
 		}
 	}
 	return (uneven || (carried && (first > 0.0)));
@@ -4539,10 +4484,8 @@ static int64_t s_platform_gtk4___flexMode(GtkWidget * box) {
 		int64_t mode = (int64_t)gtk_widget_get_request_mode((*sngl_list_GtkWidget_p_at(kids, i)));
 		if (mode == 0) {
 			heightForWidth += 1;
-		} else {
-			if (mode == 1) {
-				widthForHeight += 1;
-			}
+		} else if (mode == 1) {
+			widthForHeight += 1;
 		}
 		i += 1;
 	}
@@ -4584,27 +4527,19 @@ static void s_platform_gtk4___flexAllocate(GtkWidget * box, int64_t width, int64
 		int64_t justify = s_platform_gtk4___lookOf(box).justify;
 		if (justify == 1) {
 			lead = sngl_div(spare, 2);
-		} else {
-			if (justify == 2) {
-				lead = spare;
-			} else {
-				if (justify == 3) {
-					if (n > 1) {
-						between = sngl_div(spare, (n - 1));
-						rest = sngl_mod(spare, (n - 1));
-					}
-				} else {
-					if (justify == 4) {
-						lead = sngl_div(spare, (2 * n));
-						between = sngl_div(spare, n);
-					} else {
-						if (justify == 5) {
-							lead = sngl_div(spare, (n + 1));
-							between = lead;
-						}
-					}
-				}
+		} else if (justify == 2) {
+			lead = spare;
+		} else if (justify == 3) {
+			if (n > 1) {
+				between = sngl_div(spare, (n - 1));
+				rest = sngl_mod(spare, (n - 1));
 			}
+		} else if (justify == 4) {
+			lead = sngl_div(spare, (2 * n));
+			between = sngl_div(spare, n);
+		} else if (justify == 5) {
+			lead = sngl_div(spare, (n + 1));
+			between = lead;
 		}
 		bool rtl = (row && ((int64_t)gtk_widget_get_direction(box) == 2));
 		int64_t spacing = s_platform_gtk4___boxSpacing(box);
@@ -4678,23 +4613,21 @@ static s_platform_gtk4__Measured s_platform_gtk4___gridMeasure(GtkWidget * box, 
 			natural = ((natural < asked) ? natural : asked);
 			natural = ((minimum > natural) ? minimum : natural);
 		}
-	} else {
-		if (n > 0) {
-			int64_t width = forSize;
-			if (width < 0) {
-				width = s_platform_gtk4___gridMeasure(box, 0, -1).natural;
-			}
-			sngl_list_int heights = s_platform_gtk4___gridHeights(kids, s_platform_gtk4___gridRows(box, width, kids));
-			int64_t r = 0;
-			while (r < (heights).len) {
-				minimum += (*sngl_list_int_at(heights, r));
-				r += 1;
-			}
-			if ((heights).len > 1) {
-				minimum += (gap * ((heights).len - 1));
-			}
-			natural = minimum;
+	} else if (n > 0) {
+		int64_t width = forSize;
+		if (width < 0) {
+			width = s_platform_gtk4___gridMeasure(box, 0, -1).natural;
 		}
+		sngl_list_int heights = s_platform_gtk4___gridHeights(kids, s_platform_gtk4___gridRows(box, width, kids));
+		int64_t r = 0;
+		while (r < (heights).len) {
+			minimum += (*sngl_list_int_at(heights, r));
+			r += 1;
+		}
+		if ((heights).len > 1) {
+			minimum += (gap * ((heights).len - 1));
+		}
+		natural = minimum;
 	}
 	return (s_platform_gtk4__Measured){.minimum = minimum, .natural = natural, .minimumBaseline = -1, .naturalBaseline = -1};
 }
@@ -4756,31 +4689,21 @@ static void s_platform_gtk4___lookText(GtkWidget * w, GtkWidget * t, int64_t ali
 		double x = l.xalign0;
 		if (align == 1) {
 			x = 0.5;
-		} else {
-			if (align == 2) {
-				x = 1.0;
-			} else {
-				if ((align == 3) || (align == 4)) {
-					x = 0.0;
-				}
-			}
+		} else if (align == 2) {
+			x = 1.0;
+		} else if ((align == 3) || (align == 4)) {
+			x = 0.0;
 		}
 		if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(t)), (GType)((int64_t)gtk_label_get_type())) != 0) {
 			int64_t justify = l.justify0;
 			if (align == 1) {
 				justify = 2;
-			} else {
-				if (align == 2) {
-					justify = 1;
-				} else {
-					if (align == 3) {
-						justify = 3;
-					} else {
-						if (align == 4) {
-							justify = 0;
-						}
-					}
-				}
+			} else if (align == 2) {
+				justify = 1;
+			} else if (align == 3) {
+				justify = 3;
+			} else if (align == 4) {
+				justify = 0;
 			}
 			GtkLabel * lb = (GtkLabel *)(t);
 			gtk_label_set_xalign(lb, (float)((double)(x)));
@@ -4931,7 +4854,6 @@ static sngl_string s_platform_gtk4___keyName(int64_t keyval, int64_t state) {
 static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, bool alt, bool shift, bool meta, bool editing, sngl_fn_void__void then) {
 	sngl_opt__KeyState k = sngl_held__KeyState(g_object_get_data((GObject *)(box), s___rel_0a28f1ee));
 	if (!(k).ok) {
-		s___after_sngl_platform_gtk4__hear();
 		return false;
 	}
 	s_platform_gtk4___HeardState outer = s_platform_gtk4___heard;
@@ -4950,7 +4872,6 @@ static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, 
 	s_platform_gtk4___HeardState__drop(*__slot21);
 	*__slot21 = __kept21;
 }
-	s___after_sngl_platform_gtk4__hear();
 	return stopped;
 }
 
@@ -5460,34 +5381,6 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 	return ((ga > gb) || ((ga == gb) && (a > b)));
 }
 
-static void s___after_sngl_platform_gtk4__hold(void) {
-	return;
-}
-
-static void s___after_sngl_platform_gtk4__present(void) {
-	return;
-}
-
-static void s___after_sngl_platform_gtk4__reset(void) {
-	return;
-}
-
-static void s___after_sngl_platform_gtk4__toplevelDetach(void) {
-	return;
-}
-
-static void s___after_sngl_platform_gtk4__appActivated(void) {
-	return;
-}
-
-static void s___after_sngl_platform_gtk4__toplevelAttach(void) {
-	return;
-}
-
-static void s___after_sngl_platform_gtk4__hear(void) {
-	return;
-}
-
 static void s_language_c__free(char * s) {
 	free((void *)(s));
 }
@@ -5680,12 +5573,10 @@ static void s___renderSlot0(GtkWidget * parent) {
 						}
 						if (__place0_i_ref0 == pic__l0) {
 							__place0_i = (__place0_i + 1);
+						} else if (__place0_i_ref0 == NULL) {
+							s_platform_gtk4___rtBoxAppend((GtkWidget *)(parent), (GtkWidget *)(pic__l0));
 						} else {
-							if (__place0_i_ref0 == NULL) {
-								s_platform_gtk4___rtBoxAppend((GtkWidget *)(parent), (GtkWidget *)(pic__l0));
-							} else {
-								s_platform_gtk4___rtBoxInsertBefore((GtkWidget *)(parent), (GtkWidget *)(__place0_i_ref0), (GtkWidget *)(pic__l0));
-							}
+							s_platform_gtk4___rtBoxInsertBefore((GtkWidget *)(parent), (GtkWidget *)(__place0_i_ref0), (GtkWidget *)(pic__l0));
 						}
 						sngl_list_GtkWidget_p_push_kept(&(s___slot0), pic__l0);
 					}
@@ -5744,9 +5635,6 @@ static void s___renderSlot1(GtkWidget * parent) {
 							__n0 = sngl_map_string__dot__inst_get(s___inst2_live, __key3, NULL);
 							s_dot__set_r(__n0, r.elem);
 						} else {
-							if (sngl_map_string__dot__inst_find(s___inst2_live, __key3) >= 0) {
-								s_dot__destroy(sngl_map_string__dot__inst_get(s___inst2_live, __key3, NULL));
-							}
 							s_dot__inst * __n0__made = s_dot__new(r.elem);
 							__n0 = __n0__made;
 						}
@@ -5758,12 +5646,10 @@ static void s___renderSlot1(GtkWidget * parent) {
 						}
 						if (__place1_i_ref0 == __n0__el) {
 							__place1_i = (__place1_i + 1);
+						} else if (__place1_i_ref0 == NULL) {
+							s_platform_gtk4___rtBoxAppend((GtkWidget *)(parent), (GtkWidget *)(__n0__el));
 						} else {
-							if (__place1_i_ref0 == NULL) {
-								s_platform_gtk4___rtBoxAppend((GtkWidget *)(parent), (GtkWidget *)(__n0__el));
-							} else {
-								s_platform_gtk4___rtBoxInsertBefore((GtkWidget *)(parent), (GtkWidget *)(__place1_i_ref0), (GtkWidget *)(__n0__el));
-							}
+							s_platform_gtk4___rtBoxInsertBefore((GtkWidget *)(parent), (GtkWidget *)(__place1_i_ref0), (GtkWidget *)(__n0__el));
 						}
 						sngl_list_GtkWidget_p_push_kept(&(s___slot1), __n0__el);
 						s___canvas0__inst * __n1 = NULL;
@@ -5779,9 +5665,6 @@ static void s___renderSlot1(GtkWidget * parent) {
 							s___canvas0__set___p0(__n1, r);
 							s___canvas0__set___p1(__n1, s_hits->value);
 						} else {
-							if (sngl_map_string____canvas0__inst_find(s___inst3_live->value, __key4) >= 0) {
-								s___canvas0__destroy(sngl_map_string____canvas0__inst_get(s___inst3_live->value, __key4, NULL));
-							}
 							s___canvas0__inst * __n1__made = s___canvas0__new(r, s_hits->value, ((sngl_fn_void__void){sngl_lambda37, NULL}));
 							__n1 = __n1__made;
 						}
@@ -5793,12 +5676,10 @@ static void s___renderSlot1(GtkWidget * parent) {
 						}
 						if (__place1_i_ref1 == __n1__el) {
 							__place1_i = (__place1_i + 1);
+						} else if (__place1_i_ref1 == NULL) {
+							s_platform_gtk4___rtBoxAppend((GtkWidget *)(parent), (GtkWidget *)(__n1__el));
 						} else {
-							if (__place1_i_ref1 == NULL) {
-								s_platform_gtk4___rtBoxAppend((GtkWidget *)(parent), (GtkWidget *)(__n1__el));
-							} else {
-								s_platform_gtk4___rtBoxInsertBefore((GtkWidget *)(parent), (GtkWidget *)(__place1_i_ref1), (GtkWidget *)(__n1__el));
-							}
+							s_platform_gtk4___rtBoxInsertBefore((GtkWidget *)(parent), (GtkWidget *)(__place1_i_ref1), (GtkWidget *)(__n1__el));
 						}
 						sngl_list_GtkWidget_p_push_kept(&(s___slot1), __n1__el);
 					}
@@ -6124,4 +6005,4 @@ const SnglAsset sngl_assets[] = {
 	{NULL, NULL, 0},
 };
 -- run/c/gtk4 --
-pass sha256:78e1eaf551aedacfa129ff9ae476eb44
+pass sha256:4f0213c3792ad2426bd1cda917530487

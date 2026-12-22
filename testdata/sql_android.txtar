@@ -125,13 +125,6 @@ data class Executed(
     var lastId: Long = 0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
-
 sealed class SnglResult__string {
     data class Ok(val value: String) : SnglResult__string()
     data class Failed(val value: Failure) : SnglResult__string()
@@ -204,9 +197,6 @@ class MainScreenState {
         edgeToEdge(self__inst1)
         SnglProcess.start(self__inst1)
     }
-    fun __after_sngl_async_refresh__inst1() {
-        return
-    }
 }
 
 object SnglProcess {
@@ -278,10 +268,10 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
         }
         Column {
-            DisposableEffect(__anon_key_n_a1dba7(key = "%a%", n = state.refreshes__inst0)) {
-                val __snglEffectKey = __anon_key_n_a1dba7(key = "%a%", n = state.refreshes__inst0)
+            val __snglEffectKey1 = __anon_key_n_a1dba7(key = "%a%", n = state.refreshes__inst0)
+            DisposableEffect(__snglEffectKey1) {
                 run {
-                    val k = __snglEffectKey
+                    val k = __snglEffectKey1
                     SnglCodec.start {
                     	state.attempt__inst0 += 1
                     	var mine = state.attempt__inst0
@@ -301,17 +291,14 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
                     		(r is SnglResult__list_FindRow.Ok) -> {
                     			var got = (r as SnglResult__list_FindRow.Ok).value
                     			var __held_value2: List<FindRow>? = got
-                    			var __held_value1: List<FindRow>? = __held_value2
-                    			var __held_value: List<FindRow>? = __held_value1
-                    			state.found__inst0 = __held_value
+                    			state.found__inst0 = __held_value2
                     			var __held_failure1: Failure? = null
                     			state.failure__inst0 = __held_failure1
                     		}
                     		else -> {
                     			var got = (r as SnglResult__list_FindRow.Failed).value
                     			var __held_failure3: Failure? = got
-                    			var __held_failure2: Failure? = __held_failure3
-                    			state.failure__inst0 = __held_failure2
+                    			state.failure__inst0 = __held_failure3
                     		}
                     	}
                     }
@@ -472,34 +459,22 @@ fun classify(f: Failure): Failure {
     		var __cse0 = c.substring(0, 11)
     		if (((__cse0 == "SQLITE_AUTH") || (__cse0 == "SQLITE_PERM"))) {
     			kind = SnglFailureKind.AUTH
-    		} else {
-    			if (((c.substring(0, 15) == "SQLITE_CANTOPEN") || (c.substring(0, 13) == "SQLITE_NOTADB"))) {
-    				kind = SnglFailureKind.TRANSPORT
-    			} else {
-    				if ((c.substring(0, 16) == "SQLITE_INTERRUPT")) {
-    					kind = SnglFailureKind.CANCELLED
-    				}
-    			}
+    		} else if (((c.substring(0, 15) == "SQLITE_CANTOPEN") || (c.substring(0, 13) == "SQLITE_NOTADB"))) {
+    			kind = SnglFailureKind.TRANSPORT
+    		} else if ((c.substring(0, 16) == "SQLITE_INTERRUPT")) {
+    			kind = SnglFailureKind.CANCELLED
     		}
     	}
-    } else {
-    	if ((c.length == 5)) {
-    		var class__l0 = c.substring(0, 2)
-    		if ((class__l0 == "08")) {
-    			kind = SnglFailureKind.TRANSPORT
-    		} else {
-    			if (((class__l0 == "28") || ((class__l0 == "42") && (c == "42501")))) {
-    				kind = SnglFailureKind.AUTH
-    			} else {
-    				if ((c == "57014")) {
-    					kind = SnglFailureKind.CANCELLED
-    				} else {
-    					if (((((((class__l0 == "02") || (class__l0 == "21")) || (class__l0 == "22")) || (class__l0 == "23")) || (class__l0 == "42")) || (class__l0 == "44"))) {
-    						kind = SnglFailureKind.REQUEST
-    					}
-    				}
-    			}
-    		}
+    } else if ((c.length == 5)) {
+    	var class__l0 = c.substring(0, 2)
+    	if ((class__l0 == "08")) {
+    		kind = SnglFailureKind.TRANSPORT
+    	} else if (((class__l0 == "28") || ((class__l0 == "42") && (c == "42501")))) {
+    		kind = SnglFailureKind.AUTH
+    	} else if ((c == "57014")) {
+    		kind = SnglFailureKind.CANCELLED
+    	} else if (((((((class__l0 == "02") || (class__l0 == "21")) || (class__l0 == "22")) || (class__l0 == "23")) || (class__l0 == "42")) || (class__l0 == "44"))) {
+    		kind = SnglFailureKind.REQUEST
     	}
     }
     return Failure(kind = kind, message = f.message, code = c)
@@ -1165,4 +1140,4 @@ object SnglSql {
     }
 }
 -- run/kotlin/android --
-pass sha256:43cddadde92d1efa08d9f249e4595832
+pass sha256:81ce92ddee621df98d94e3452639b4a6

@@ -675,6 +675,9 @@ func (gc *GoIRContext) structLitParts(n *ir.StructLit, fieldStrs []string) []str
 		if f.Spread {
 			panic("golang: struct spread must be lowered by flatten_struct_spread")
 		}
+		if gc.OmitsField(f) {
+			continue
+		}
 		parts = append(parts, goFieldName(gc.Ctx.Pkg, n.Type, f.Name)+": "+fieldStrs[i])
 	}
 	return parts
@@ -2285,13 +2288,15 @@ func (gc *GoIRContext) evalLambda(n *ir.Lambda) string {
 		delete(gc.OffLoop.lambdas, n)
 		nested := gc.LiveModel != ""
 		body := gc.withLiveModel(n)
-		if !readsModel(body) && (nested || !gc.ModelIsValue) {
-			if nested {
-				return body
-			}
+		reads := readsModel(body)
+		posts := strings.Contains(body, liveModelVar)
+		if !reads && (nested || !posts) {
+			return body
+		}
+		if !reads && !gc.ModelIsValue {
 			return strings.ReplaceAll(body, "\n\t\t"+postedModel, "")
 		}
-		gc.OffLoop.Used = true
+		gc.OffLoop.Used = gc.OffLoop.Used || reads
 		snap := SnapshotRefMethod
 		if gc.ModelIsValue {
 			snap = SnapshotMethod
@@ -2302,15 +2307,15 @@ func (gc *GoIRContext) evalLambda(n *ir.Lambda) string {
 		}
 		ft := "func(" + strings.Join(params, ", ") + ")" + goReturnType(n.Func.Return, gc.site())
 		m := codegen.ModelReceiver
-		snapshot := m + " := " + m + "." + snap + "()\n\t\t"
+		snapshot := ""
+		if reads {
+			snapshot = m + " := " + m + "." + snap + "()\n\t\t"
+		}
 		// Only a body that posts reads the Model it was made from. One made
 		// inside another's reads the name the outer one bound: its own m is
 		// already a snapshot, which a post would write to no effect.
-		if !nested && strings.Contains(body, liveModelVar) {
+		if !nested && posts {
 			snapshot = liveModelVar + " := " + m + "\n\t\t" + snapshot
-		}
-		if !readsModel(body) {
-			snapshot += "_ = " + m + "\n\t\t"
 		}
 		return "func() " + ft + " {\n\t\t" + snapshot + "return " + body + "\n\t}()"
 	}

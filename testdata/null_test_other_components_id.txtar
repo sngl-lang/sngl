@@ -62,7 +62,6 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
-	"os"
 )
 
 type ErrorEvent struct {
@@ -174,7 +173,6 @@ func (m *Model) __n2_click_handler() {
 			if !__ok {
 				panic(__r)
 			}
-			_ = e
 			m.problem__inst0 = e.Message
 		}()
 		Check__inst0()
@@ -252,7 +250,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- out/go/fyne/model_test.go --
 package main
@@ -392,17 +389,13 @@ window.__sngl_boot = () => {
   __renderSlot0(__slotAnchor_0);
   $1.addEventListener("click", function() {
     try {
-      ;
       check__inst0();
     } catch (__e) {
-      ;
       if (__e?.kind === void 0) throw __e;
-      ;
       let e = { message: __e.message, kind: __e.kind };
       void e;
       state.problem__inst0 = e.message;
     }
-    ;
   });
   $0.addEventListener("click", function() {
     state.shown__inst0 = true;
@@ -413,6 +406,6 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:2c07efade92f7f4f7fe9faf38098fa6f
+pass sha256:c547b517cdc8277d9bb5de67fe27ea22
 -- run/none/html --
-pass sha256:c387bfc07e9be6c2796143a7adfd0960
+pass sha256:7189e21f87fd706f77ccdb1c9a62d192

@@ -72,11 +72,9 @@ body { font-family: system-ui, sans-serif; }
   var state = { shown__inst0: false, visible__inst0: true };
   function __snglTeardown() {
     for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      ;
       let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
       __inst1_live[__inst1_live_dj].__destroy();
     }
-    ;
     __inst1_live = [];
   }
   function __cf_Car(props) {
@@ -108,11 +106,9 @@ body { font-family: system-ui, sans-serif; }
         if (__effect0_j >= __effect0_desired.length) {
           __effect0_key = __effect0_live[__effect0_j];
           __effect0_unmount();
-        } else {
-          if (__effect0_desired[__effect0_j] !== __effect0_live[__effect0_j]) {
-            __effect0_key = __effect0_live[__effect0_j];
-            __effect0_unmount();
-          }
+        } else if (__effect0_desired[__effect0_j] !== __effect0_live[__effect0_j]) {
+          __effect0_key = __effect0_live[__effect0_j];
+          __effect0_unmount();
         }
       }
     }
@@ -121,11 +117,9 @@ body { font-family: system-ui, sans-serif; }
         if (__effect0_i >= __effect0_live.length) {
           __effect0_key = __effect0_k;
           __effect0_mount();
-        } else {
-          if (__effect0_live[__effect0_i] !== __effect0_k) {
-            __effect0_key = __effect0_k;
-            __effect0_mount();
-          }
+        } else if (__effect0_live[__effect0_i] !== __effect0_k) {
+          __effect0_key = __effect0_k;
+          __effect0_mount();
         }
       }
       __effect0_live = __effect0_desired;
@@ -196,9 +190,6 @@ body { font-family: system-ui, sans-serif; }
             if (__inst1_live.length > __inst1_i) {
               __n2 = __inst1_live[__inst1_i];
             } else {
-              if (__inst1_live.length > __inst1_i) {
-                __inst1_live[__inst1_i].__destroy();
-              }
               let __n2__made = __cf_Car({});
               __n2 = __n2__made;
             }
@@ -246,4 +237,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:6ad87cfd1f8aab595f2bfa520423ae91
+pass sha256:807a817ef8b8a2e68c2e73593fe2114a

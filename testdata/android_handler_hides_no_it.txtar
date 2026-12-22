@@ -74,12 +74,6 @@ data class __anon_id_elem_c6a818(
     var elem: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 val SnglCopy = SemanticsPropertyKey<String>("SnglCopy")
 
 @Suppress("UNCHECKED_CAST")
@@ -170,6 +164,30 @@ fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
     }
     return __out
 }
+fun _snglFloatStr(v: Double): String =
+    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+private val _snglIntText = Regex("^[+-]?[0-9A-Za-z]+$")
+
+fun _snglParseInt(s: String, base: Int): Int? =
+    if (base !in 2..36 || !_snglIntText.matches(s)) null else s.toIntOrNull(base)
+
+private val _snglFloatText = Regex("^[+-]?(([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?|(?i:inf|infinity|nan))$")
+
+fun _snglParseFloat(s: String): Double? =
+    if (!_snglFloatText.matches(s)) {
+        null
+    } else {
+        when (s.lowercase().trimStart('+', '-')) {
+            "nan" -> Double.NaN
+            "inf", "infinity" -> if (s.startsWith("-")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
+            else -> s.toDouble().takeIf { it.isFinite() }
+        }
+    }
+
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFlexShare.kt --
 package test.sngl.app
 
@@ -354,4 +372,4 @@ class MainScreenTest {
 
 }
 -- run/kotlin/android --
-pass sha256:e858d2a255a90f8b32b6cf5508f550c9
+pass sha256:b0c89828b9342a0217079015ef43f5de

@@ -35,7 +35,6 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
-	"os"
 	"strings"
 )
 
@@ -76,15 +75,10 @@ func __identified0(__xs []string) []__anon_id_elem_c6a818 {
 	__out := []__anon_id_elem_c6a818{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
-		var __n int = func() int {
-			if __v, __ok := __seen[__id]; __ok {
-				return __v
-			}
-			return 0
-		}()
-		__seen[__id] = (__n + 1)
+		var __n int = __seen[__id]
+		__seen[__id] = __n + 1
 		if __n > 0 {
-			__id = ((__id + "#") + fmt.Sprint(__n))
+			__id = __id + "#" + fmt.Sprint(__n)
 		}
 		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
 	}
@@ -111,7 +105,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 				for _, it := range __identified0(m.items) {
 					__n1 := fynelayout.NewHBox()
 					__n2 := widget.NewLabel("")
-					__n2.SetText(("row " + it.Elem))
+					__n2.SetText("row " + it.Elem)
 					__n1.Add(__n2)
 					fynelayout.InsertBefore(__parent, m.__slot0_at, __n1)
 					m.__slot0 = append(m.__slot0, __n1)
@@ -176,7 +170,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:46c11c70754a5a0cebdc8d12eb7f2c11
+pass sha256:295c6372c3ef75c63cfb00c217721f98

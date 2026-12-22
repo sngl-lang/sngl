@@ -139,10 +139,8 @@ body { font-family: system-ui, sans-serif; }
     for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
       if (__effect0_i >= __effect0_live.length) {
         __effect0_mount();
-      } else {
-        if (__effect0_live[__effect0_i] !== __effect0_k) {
-          __effect0_mount();
-        }
+      } else if (__effect0_live[__effect0_i] !== __effect0_k) {
+        __effect0_mount();
       }
     }
     __effect0_live = __effect0_desired;
@@ -155,10 +153,8 @@ body { font-family: system-ui, sans-serif; }
     for (const [__effect1_i, __effect1_k] of __effect1_desired.entries()) {
       if (__effect1_i >= __effect1_live.length) {
         __effect1_mount();
-      } else {
-        if (__effect1_live[__effect1_i] !== __effect1_k) {
-          __effect1_mount();
-        }
+      } else if (__effect1_live[__effect1_i] !== __effect1_k) {
+        __effect1_mount();
       }
     }
     __effect1_live = __effect1_desired;
@@ -171,10 +167,8 @@ body { font-family: system-ui, sans-serif; }
     for (const [__effect2_i, __effect2_k] of __effect2_desired.entries()) {
       if (__effect2_i >= __effect2_live.length) {
         __effect2_mount();
-      } else {
-        if (__effect2_live[__effect2_i] !== __effect2_k) {
-          __effect2_mount();
-        }
+      } else if (__effect2_live[__effect2_i] !== __effect2_k) {
+        __effect2_mount();
       }
     }
     __effect2_live = __effect2_desired;
@@ -214,4 +208,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:1e2175f1ac059bd09988d1c2bfd212ec
+pass sha256:1b4860f23fcbc620b28acc379e693c42

@@ -246,12 +246,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func (m *Model) load__string(name string, __ctx_store Store) *string {
-	text := func() string {
-		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
-			return __v
-		}
-		return ""
-	}()
+	text := m.memory[_scope(__ctx_store)+"/"+name]
 	if text == "" {
 		return nil
 	}
@@ -263,7 +258,7 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
+	case __match0.tag == 0:
 		got := __match0.Ok
 		return snglSome(got)
 	default:
@@ -273,23 +268,16 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 
 func (m *Model) save__int(name string, value int, __ctx_store Store) {
 	text := sngljson.Encode[int](value, &sngljson.Codec{Kind: sngljson.Int})
-	m.memory[((_scope(__ctx_store) + "/") + name)] = text
-	m.__after_sngl_store_settings_save__int()
+	m.memory[_scope(__ctx_store)+"/"+name] = text
 }
 
 func (m *Model) save__string(name string, value string, __ctx_store Store) {
 	text := sngljson.Encode[string](value, &sngljson.Codec{Kind: sngljson.String})
-	m.memory[((_scope(__ctx_store) + "/") + name)] = text
-	m.__after_sngl_store_settings_save__string()
+	m.memory[_scope(__ctx_store)+"/"+name] = text
 }
 
 func (m *Model) load__int(name string, __ctx_store Store) *int {
-	text := func() string {
-		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
-			return __v
-		}
-		return ""
-	}()
+	text := m.memory[_scope(__ctx_store)+"/"+name]
 	if text == "" {
 		return nil
 	}
@@ -301,7 +289,7 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
+	case __match0.tag == 0:
 		var got int = __match0.Ok
 		return snglSome(got)
 	default:
@@ -312,19 +300,11 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 func _scope(s Store) string {
 	var __lt0 string
 	if s.Scope != nil {
-		__lt0 = (*(s.Scope))
+		__lt0 = *s.Scope
 	} else {
 		__lt0 = ""
 	}
 	return __lt0
-}
-
-func (m *Model) __after_sngl_store_settings_save__int() {
-	return
-}
-
-func (m *Model) __after_sngl_store_settings_save__string() {
-	return
 }
 
 func (m *Model) __effect0_enter() {
@@ -332,7 +312,7 @@ func (m *Model) __effect0_enter() {
 	if m.shown {
 		__effect0_fresh := true
 		if len(m.__effect0_desired) < len(m.__effect0_live) {
-			__effect0_fresh = (m.__effect0_live[len(m.__effect0_desired)] != true)
+			__effect0_fresh = m.__effect0_live[len(m.__effect0_desired)] != true
 		}
 		if __effect0_fresh {
 			m.held__inst0 = nil
@@ -368,18 +348,16 @@ func (m *Model) __effect1_up() {
 	for __effect1_i, __effect1_k := range m.__effect1_desired {
 		if __effect1_i >= len(m.__effect1_live) {
 			m.__effect1_mount()
-		} else {
-			if m.__effect1_live[__effect1_i] != __effect1_k {
-				m.__effect1_mount()
-			}
+		} else if m.__effect1_live[__effect1_i] != __effect1_k {
+			m.__effect1_mount()
 		}
 	}
 	m.__effect1_live = m.__effect1_desired
 }
 
 func (m *Model) __effect2_update() {
-	if (m.__effect2_key != nil) && !snglOptEq(m.held__inst0, (*(m.__effect2_key))) {
-		m.save__string("language", (*(m.__effect2_key)), m.__ctx_store)
+	if m.__effect2_key != nil && !snglOptEq(m.held__inst0, *m.__effect2_key) {
+		m.save__string("language", *m.__effect2_key, m.__ctx_store)
 		m.held__inst0 = m.__effect2_key
 	}
 }
@@ -389,7 +367,7 @@ func (m *Model) __effect3_enter() {
 	if m.shown {
 		__effect3_fresh := true
 		if len(m.__effect3_desired) < len(m.__effect3_live) {
-			__effect3_fresh = (m.__effect3_live[len(m.__effect3_desired)] != true)
+			__effect3_fresh = m.__effect3_live[len(m.__effect3_desired)] != true
 		}
 		if __effect3_fresh {
 			m.held__inst1 = nil
@@ -425,18 +403,16 @@ func (m *Model) __effect4_up() {
 	for __effect4_i, __effect4_k := range m.__effect4_desired {
 		if __effect4_i >= len(m.__effect4_live) {
 			m.__effect4_mount()
-		} else {
-			if m.__effect4_live[__effect4_i] != __effect4_k {
-				m.__effect4_mount()
-			}
+		} else if m.__effect4_live[__effect4_i] != __effect4_k {
+			m.__effect4_mount()
 		}
 	}
 	m.__effect4_live = m.__effect4_desired
 }
 
 func (m *Model) __effect5_update() {
-	if (m.__effect5_key != nil) && !snglOptEq(m.held__inst1, (*(m.__effect5_key))) {
-		m.save__int("count", (*(m.__effect5_key)), m.__ctx_store)
+	if m.__effect5_key != nil && !snglOptEq(m.held__inst1, *m.__effect5_key) {
+		m.save__int("count", *m.__effect5_key, m.__ctx_store)
 		m.held__inst1 = m.__effect5_key
 	}
 }
@@ -449,9 +425,9 @@ func (m *Model) __effects0_settle() {
 			m.__effects0_settling = true
 			m.__effects0_pending = true
 			m.__effects0_steps = 0
-			for m.__effects0_pending && (m.__effects0_steps < 512) {
+			for m.__effects0_pending && m.__effects0_steps < 512 {
 				m.__effects0_pending = false
-				m.__effects0_steps = (m.__effects0_steps + 1)
+				m.__effects0_steps = m.__effects0_steps + 1
 				__effect2_seen := false
 				if m.shown {
 					if m.__effect2_dirty {
@@ -730,7 +706,6 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
-	"os"
 )
 
 func snglSome[T any](v T) *T {
@@ -886,12 +861,7 @@ func (m *Model) __init(preset map[string]bool) {
 }
 
 func (m *Model) load__string(name string, __ctx_store Store) *string {
-	text := func() string {
-		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
-			return __v
-		}
-		return ""
-	}()
+	text := m.memory[_scope(__ctx_store)+"/"+name]
 	if text == "" {
 		return nil
 	}
@@ -903,7 +873,7 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
+	case __match0.tag == 0:
 		got := __match0.Ok
 		return snglSome(got)
 	default:
@@ -913,23 +883,16 @@ func (m *Model) load__string(name string, __ctx_store Store) *string {
 
 func (m *Model) save__int(name string, value int, __ctx_store Store) {
 	text := sngljson.Encode[int](value, &sngljson.Codec{Kind: sngljson.Int})
-	m.memory[((_scope(__ctx_store) + "/") + name)] = text
-	m.__after_sngl_store_settings_save__int()
+	m.memory[_scope(__ctx_store)+"/"+name] = text
 }
 
 func (m *Model) save__string(name string, value string, __ctx_store Store) {
 	text := sngljson.Encode[string](value, &sngljson.Codec{Kind: sngljson.String})
-	m.memory[((_scope(__ctx_store) + "/") + name)] = text
-	m.__after_sngl_store_settings_save__string()
+	m.memory[_scope(__ctx_store)+"/"+name] = text
 }
 
 func (m *Model) load__int(name string, __ctx_store Store) *int {
-	text := func() string {
-		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
-			return __v
-		}
-		return ""
-	}()
+	text := m.memory[_scope(__ctx_store)+"/"+name]
 	if text == "" {
 		return nil
 	}
@@ -941,7 +904,7 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
+	case __match0.tag == 0:
 		var got int = __match0.Ok
 		return snglSome(got)
 	default:
@@ -952,19 +915,11 @@ func (m *Model) load__int(name string, __ctx_store Store) *int {
 func _scope(s Store) string {
 	var __lt0 string
 	if s.Scope != nil {
-		__lt0 = (*(s.Scope))
+		__lt0 = *s.Scope
 	} else {
 		__lt0 = ""
 	}
 	return __lt0
-}
-
-func (m *Model) __after_sngl_store_settings_save__int() {
-	return
-}
-
-func (m *Model) __after_sngl_store_settings_save__string() {
-	return
 }
 
 func (m *Model) __effect4_enter() {
@@ -972,7 +927,7 @@ func (m *Model) __effect4_enter() {
 	if m.shown {
 		__effect4_fresh := true
 		if len(m.__effect4_desired) < len(m.__effect4_live) {
-			__effect4_fresh = (m.__effect4_live[len(m.__effect4_desired)] != true)
+			__effect4_fresh = m.__effect4_live[len(m.__effect4_desired)] != true
 		}
 		if __effect4_fresh {
 			m.held__inst0__inst0 = nil
@@ -1009,18 +964,16 @@ func (m *Model) __effect5_up() {
 	for __effect5_i, __effect5_k := range m.__effect5_desired {
 		if __effect5_i >= len(m.__effect5_live) {
 			m.__effect5_mount()
-		} else {
-			if m.__effect5_live[__effect5_i] != __effect5_k {
-				m.__effect5_mount()
-			}
+		} else if m.__effect5_live[__effect5_i] != __effect5_k {
+			m.__effect5_mount()
 		}
 	}
 	m.__effect5_live = m.__effect5_desired
 }
 
 func (m *Model) __effect6_update() {
-	if (m.__effect6_key != nil) && !snglOptEq(m.held__inst0__inst0, (*(m.__effect6_key))) {
-		m.save__string("language", (*(m.__effect6_key)), m.__ctx_store)
+	if m.__effect6_key != nil && !snglOptEq(m.held__inst0__inst0, *m.__effect6_key) {
+		m.save__string("language", *m.__effect6_key, m.__ctx_store)
 		m.held__inst0__inst0 = m.__effect6_key
 	}
 }
@@ -1051,18 +1004,16 @@ func (m *Model) __effect7_up() {
 	for __effect7_i, __effect7_k := range m.__effect7_desired {
 		if __effect7_i >= len(m.__effect7_live) {
 			m.__effect7_mount()
-		} else {
-			if m.__effect7_live[__effect7_i] != __effect7_k {
-				m.__effect7_mount()
-			}
+		} else if m.__effect7_live[__effect7_i] != __effect7_k {
+			m.__effect7_mount()
 		}
 	}
 	m.__effect7_live = m.__effect7_desired
 }
 
 func (m *Model) __effect8_update() {
-	if (m.__effect8_key != nil) && !snglOptEq(m.held__inst1__inst0, (*(m.__effect8_key))) {
-		m.save__int("count", (*(m.__effect8_key)), m.__ctx_store)
+	if m.__effect8_key != nil && !snglOptEq(m.held__inst1__inst0, *m.__effect8_key) {
+		m.save__int("count", *m.__effect8_key, m.__ctx_store)
 		m.held__inst1__inst0 = m.__effect8_key
 	}
 }
@@ -1075,9 +1026,9 @@ func (m *Model) __effects1_settle() {
 			m.__effects1_settling = true
 			m.__effects1_pending = true
 			m.__effects1_steps = 0
-			for m.__effects1_pending && (m.__effects1_steps < 512) {
+			for m.__effects1_pending && m.__effects1_steps < 512 {
 				m.__effects1_pending = false
-				m.__effects1_steps = (m.__effects1_steps + 1)
+				m.__effects1_steps = m.__effects1_steps + 1
 				__effect6_seen := false
 				if m.shown {
 					if m.__effect6_dirty {
@@ -1283,18 +1234,16 @@ func (c *PrefsInstance) __effect0_up() {
 	for __effect0_i, __effect0_k := range c.__effect0_desired {
 		if __effect0_i >= len(c.__effect0_live) {
 			c.__effect0_mount()
-		} else {
-			if c.__effect0_live[__effect0_i] != __effect0_k {
-				c.__effect0_mount()
-			}
+		} else if c.__effect0_live[__effect0_i] != __effect0_k {
+			c.__effect0_mount()
 		}
 	}
 	c.__effect0_live = c.__effect0_desired
 }
 
 func (c *PrefsInstance) __effect1_update() {
-	if (c.__effect1_key != nil) && !snglOptEq(c.held__inst0, (*(c.__effect1_key))) {
-		c.__model.save__string("language", (*(c.__effect1_key)), c.__prop___ctx_store)
+	if c.__effect1_key != nil && !snglOptEq(c.held__inst0, *c.__effect1_key) {
+		c.__model.save__string("language", *c.__effect1_key, c.__prop___ctx_store)
 		c.held__inst0 = c.__effect1_key
 	}
 }
@@ -1323,18 +1272,16 @@ func (c *PrefsInstance) __effect2_up() {
 	for __effect2_i, __effect2_k := range c.__effect2_desired {
 		if __effect2_i >= len(c.__effect2_live) {
 			c.__effect2_mount()
-		} else {
-			if c.__effect2_live[__effect2_i] != __effect2_k {
-				c.__effect2_mount()
-			}
+		} else if c.__effect2_live[__effect2_i] != __effect2_k {
+			c.__effect2_mount()
 		}
 	}
 	c.__effect2_live = c.__effect2_desired
 }
 
 func (c *PrefsInstance) __effect3_update() {
-	if (c.__effect3_key != nil) && !snglOptEq(c.held__inst1, (*(c.__effect3_key))) {
-		c.__model.save__int("count", (*(c.__effect3_key)), c.__prop___ctx_store)
+	if c.__effect3_key != nil && !snglOptEq(c.held__inst1, *c.__effect3_key) {
+		c.__model.save__int("count", *c.__effect3_key, c.__prop___ctx_store)
 		c.held__inst1 = c.__effect3_key
 	}
 }
@@ -1347,9 +1294,9 @@ func (c *PrefsInstance) __effects0_settle() {
 			c.__effects0_settling = true
 			c.__effects0_pending = true
 			c.__effects0_steps = 0
-			for c.__effects0_pending && (c.__effects0_steps < 512) {
+			for c.__effects0_pending && c.__effects0_steps < 512 {
 				c.__effects0_pending = false
-				c.__effects0_steps = (c.__effects0_steps + 1)
+				c.__effects0_steps = c.__effects0_steps + 1
 				if c.__effect1_dirty {
 					c.__effect1_dirty = false
 					c.__effect1_key = c.__prop___on_language
@@ -1374,7 +1321,7 @@ func (c *PrefsInstance) __effects0_settle() {
 }
 
 func (c *PrefsInstance) Set__ctx_store(__v Store) {
-	if func(_a1, _b2 Store) bool { return snglOptEqual(_a1.Scope, _b2.Scope) && (_a1.Place == _b2.Place) }(c.__prop___ctx_store, __v) {
+	if func(_a1, _b2 Store) bool { return snglOptEqual(_a1.Scope, _b2.Scope) && _a1.Place == _b2.Place }(c.__prop___ctx_store, __v) {
 		return
 	}
 	c.__prop___ctx_store = __v
@@ -1408,7 +1355,6 @@ func main() {
 	w.SetContent(m.BuildUI())
 	w.Resize(fyne.NewSize(480, 640))
 	w.ShowAndRun()
-	_ = os.Stderr
 }
 -- out/go/fyne/model_test.go --
 package main
@@ -1640,12 +1586,7 @@ type snglState struct {
 var m = &snglState{}
 
 func Load__string(name string, __ctx_store Store) *string {
-	text := func() string {
-		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
-			return __v
-		}
-		return ""
-	}()
+	text := m.memory[_scope(__ctx_store)+"/"+name]
 	if text == "" {
 		return nil
 	}
@@ -1657,7 +1598,7 @@ func Load__string(name string, __ctx_store Store) *string {
 		return Result__string{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
+	case __match0.tag == 0:
 		got := __match0.Ok
 		return snglSome(got)
 	default:
@@ -1667,23 +1608,16 @@ func Load__string(name string, __ctx_store Store) *string {
 
 func Save__int(name string, value int, __ctx_store Store) {
 	text := sngljson.Encode[int](value, &sngljson.Codec{Kind: sngljson.Int})
-	m.memory[((_scope(__ctx_store) + "/") + name)] = text
-	__after_sngl_store_settings_save__int()
+	m.memory[_scope(__ctx_store)+"/"+name] = text
 }
 
 func Save__string(name string, value string, __ctx_store Store) {
 	text := sngljson.Encode[string](value, &sngljson.Codec{Kind: sngljson.String})
-	m.memory[((_scope(__ctx_store) + "/") + name)] = text
-	__after_sngl_store_settings_save__string()
+	m.memory[_scope(__ctx_store)+"/"+name] = text
 }
 
 func Load__int(name string, __ctx_store Store) *int {
-	text := func() string {
-		if __v, __ok := m.memory[((_scope(__ctx_store) + "/") + name)]; __ok {
-			return __v
-		}
-		return ""
-	}()
+	text := m.memory[_scope(__ctx_store)+"/"+name]
 	if text == "" {
 		return nil
 	}
@@ -1695,7 +1629,7 @@ func Load__int(name string, __ctx_store Store) *int {
 		return Result__int{tag: 0, Ok: __snglV}
 	}()
 	switch {
-	case (__match0.tag == 0):
+	case __match0.tag == 0:
 		var got int = __match0.Ok
 		return snglSome(got)
 	default:
@@ -1713,12 +1647,10 @@ func _init() {
 
 func _hold() {
 	m._holding = true
-	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
-	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -1736,13 +1668,12 @@ func _reset() {
 	for len(m._attached) > 0 {
 		box := m._attached[0]
 		_toplevelDetach(box)
-		if (len(m._attached) > 0) && (m._attached[0] == box) {
+		if len(m._attached) > 0 && m._attached[0] == box {
 			if __i := 0; __i >= 0 && __i < len(m._attached) {
 				m._attached = append(m._attached[:__i], m._attached[__i+1:]...)
 			}
 		}
 	}
-	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -1750,45 +1681,45 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return nil
 	}
 	box := m._attached[0]
-	wrapped := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-wraps")
+	wrapped := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-wraps")
 	if wrapped == nil {
-		if cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window") == nil {
+		if cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window") == nil {
 			_toplevelCreate(box)
-			made := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+			made := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 			if made != nil {
-				cgo.GtkWindowSetDefaultSize((*(made)), width, height)
+				cgo.GtkWindowSetDefaultSize(*made, width, height)
 			}
 		}
-		win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		win := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 		if win != nil {
-			cgo.GtkWindowPresent((*(win)))
+			cgo.GtkWindowPresent(*win)
 		}
-		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		return cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 	}
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
+		held := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 		if held != nil {
-			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
-			cgo.GtkWindowPresent((*(held)))
+			cgo.GtkWindowSetDefaultSize(*held, width, height)
+			cgo.GtkWindowPresent(*held)
 		}
-		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		return cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 	}
-	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
-	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
-	_captureAlone(width, height, (*(wrapped)), box)
-	return cgo.DataWidget((cgo.Object)(unsafe.Pointer((*(wrapped)))), "sngl-capture-window")
+	cgo.GObjectRef(cgo.Pointer(*wrapped))
+	cgo.BoxRemove(cgo.PGtkBox(unsafe.Pointer(box)), *wrapped)
+	_captureAlone(width, height, *wrapped, box)
+	return cgo.DataWidget(cgo.Object(unsafe.Pointer(*wrapped)), "sngl-capture-window")
 }
 
 func _captureDone(win cgo.Widget) {
-	root := cgo.DataWidget((cgo.Object)(unsafe.Pointer(win)), "sngl-capture-root")
+	root := cgo.DataWidget(cgo.Object(unsafe.Pointer(win)), "sngl-capture-root")
 	if root != nil {
-		wrapper := cgo.DataWidget((cgo.Object)(unsafe.Pointer(win)), "sngl-capture-wrapper")
-		cgo.SetData((cgo.Object)(unsafe.Pointer((*(root)))), "sngl-capture-window", nil)
-		cgo.WindowUnsetChild((cgo.Window)(unsafe.Pointer(win)), nil)
-		cgo.GtkWindowDestroy((cgo.Window)(unsafe.Pointer(win)))
+		wrapper := cgo.DataWidget(cgo.Object(unsafe.Pointer(win)), "sngl-capture-wrapper")
+		cgo.SetData(cgo.Object(unsafe.Pointer(*root)), "sngl-capture-window", nil)
+		cgo.WindowUnsetChild(cgo.Window(unsafe.Pointer(win)), nil)
+		cgo.GtkWindowDestroy(cgo.Window(unsafe.Pointer(win)))
 		if wrapper != nil {
-			cgo.GtkBoxAppend((cgo.PGtkBox)(unsafe.Pointer((*(wrapper)))), (*(root)))
-			cgo.GObjectUnref(cgo.Pointer((*(root))))
+			cgo.GtkBoxAppend(cgo.PGtkBox(unsafe.Pointer(*wrapper)), *root)
+			cgo.GObjectUnref(cgo.Pointer(*root))
 		}
 	}
 }
@@ -1797,7 +1728,7 @@ func _captureFile(path string, width int, height int) int {
 	win := _captureWindow(width, height)
 	var status int = cgo.SnglDrawFile(win, path, width, height)
 	if win != nil {
-		_captureDone((*(win)))
+		_captureDone(*win)
 	}
 	return status
 }
@@ -1809,7 +1740,7 @@ func _appRun(build func()) int {
 	}, 0)
 	var sigint int = cgo.SnglSignalWatch(0, _onSignal, nil)
 	var sigterm int = cgo.SnglSignalWatch(1, _onSignal, nil)
-	var status int = cgo.GApplicationRun((cgo.GApplication)(unsafe.Pointer(app)), 0, nil)
+	var status int = cgo.GApplicationRun(cgo.GApplication(unsafe.Pointer(app)), 0, nil)
 	if int(sigint) != 0 {
 		cgo.GSourceRemove(sigint)
 	}
@@ -1826,49 +1757,48 @@ func _toplevelDetach(box cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel"))
 	if t != nil {
-		if (*(t)).Attached {
-			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Visible: (*(t)).Visible, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
+		if (*t).Attached {
+			_setToplevel(box, _ToplevelState{Title: (*t).Title, Titled: (*t).Titled, Visible: (*t).Visible, Closed: (*t).Closed, Shown: (*t).Shown})
 			var at int = slices.Index(m._attached, box)
 			if at >= 0 {
 				if __i := at; __i >= 0 && __i < len(m._attached) {
 					m._attached = append(m._attached[:__i], m._attached[__i+1:]...)
 				}
 			}
-			win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+			win := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 			if win != nil {
-				cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-window", nil)
+				cgo.SetData(cgo.Object(unsafe.Pointer(box)), "sngl-window", nil)
 				cgo.GObjectRef(cgo.Pointer(box))
-				cgo.WindowUnsetChild((*(win)), nil)
-				cgo.GtkWindowDestroy((*(win)))
+				cgo.WindowUnsetChild(*win, nil)
+				cgo.GtkWindowDestroy(*win)
 				_barForget(box)
 				cgo.GObjectUnref(cgo.Pointer(box))
 			}
 		}
 	}
-	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
-	if cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window") == nil {
-		win := (cgo.Window)(unsafe.Pointer(_windowFor(cgo.GApplicationGetDefault())))
+	if cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window") == nil {
+		win := cgo.Window(unsafe.Pointer(_windowFor(cgo.GApplicationGetDefault())))
 		cgo.GtkWindowSetDefaultSize(win, 480, 640)
 		t := func(h any) *_ToplevelState {
 			if v, ok := h.(_ToplevelState); ok {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel"))
 		if t != nil {
-			if (*(t)).Titled {
-				cgo.GtkWindowSetTitle(win, (*(t)).Title)
+			if (*t).Titled {
+				cgo.GtkWindowSetTitle(win, (*t).Title)
 			}
 		}
 		cgo.WindowSetChild(win, box)
-		cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-window", cgo.Pointer(win))
+		cgo.GObjectSetData(cgo.Object(unsafe.Pointer(box)), "sngl-window", cgo.Pointer(win))
 		cgo.ConnectCloseRequest(cgo.Pointer(win), "close-request", _closeRequest, cgo.Pointer(box), 0)
-		_keysWatch((cgo.Widget)(unsafe.Pointer(win)))
+		_keysWatch(cgo.Widget(unsafe.Pointer(win)))
 		_menuApply(box)
 		_iconRefresh(box)
 	}
@@ -1878,19 +1808,19 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	if cgo.GObjectIsFloating(cgo.Pointer(root)) {
 		cgo.GObjectRefSink(cgo.Pointer(root))
 	}
-	win := (cgo.Window)(unsafe.Pointer(cgo.GtkWindowNew()))
+	win := cgo.Window(unsafe.Pointer(cgo.GtkWindowNew()))
 	cgo.GtkWindowSetDefaultSize(win, width, height)
 	cgo.WindowSetChild(win, root)
-	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(win)))), "sngl-capture-root", cgo.Pointer(root))
-	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(win)))), "sngl-capture-wrapper", cgo.Pointer(wrapper))
-	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(root)), "sngl-capture-window", cgo.Pointer(win))
+	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(cgo.Widget(unsafe.Pointer(win)))), "sngl-capture-root", cgo.Pointer(root))
+	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(cgo.Widget(unsafe.Pointer(win)))), "sngl-capture-wrapper", cgo.Pointer(wrapper))
+	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(root)), "sngl-capture-window", cgo.Pointer(win))
 	cgo.GtkWindowPresent(win)
 }
 
 func _scope(s Store) string {
 	var __lt0 string
 	if s.Scope != nil {
-		__lt0 = (*(s.Scope))
+		__lt0 = *s.Scope
 	} else {
 		__lt0 = ""
 	}
@@ -1904,7 +1834,7 @@ func _rtSignalConnect(w cgo.Widget, signal string, fn func()) {
 }
 
 func _appActivated(app cgo.Application, build func()) {
-	cgo.GApplicationHold((cgo.GApplication)(unsafe.Pointer(app)))
+	cgo.GApplicationHold(cgo.GApplication(unsafe.Pointer(app)))
 	build()
 	m._started = true
 	var i int = 0
@@ -1917,7 +1847,6 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
-	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -1926,37 +1855,37 @@ func _onSignal(data cgo.Pointer) bool {
 }
 
 func _setToplevel(box cgo.Widget, t _ToplevelState) {
-	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel", t)
+	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel", t)
 }
 
 func _barForget(box cgo.Widget) {
-	if cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header") != nil {
-		cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-back", nil)
+	if cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header") != nil {
+		cgo.SetData(cgo.Object(unsafe.Pointer(box)), "sngl-header-back", nil)
 	}
-	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header", nil)
-	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu", nil)
-	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided", nil)
+	cgo.SetData(cgo.Object(unsafe.Pointer(box)), "sngl-header", nil)
+	cgo.SetData(cgo.Object(unsafe.Pointer(box)), "sngl-header-menu", nil)
+	cgo.SetData(cgo.Object(unsafe.Pointer(box)), "sngl-header-decided", nil)
 	cgo.SnglSearchForget(box)
 }
 
 func _windowFor(app *cgo.GApplication) cgo.Widget {
 	if app != nil {
-		return cgo.GtkApplicationWindowNew((cgo.Application)(unsafe.Pointer((*(app)))))
+		return cgo.GtkApplicationWindowNew(cgo.Application(unsafe.Pointer(*app)))
 	}
 	return cgo.GtkWindowNew()
 }
 
 func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
-	cgo.SetVisible((cgo.Widget)(unsafe.Pointer(win)), false)
-	_toplevelHidden((cgo.Widget)(unsafe.Pointer(box)))
+	cgo.SetVisible(cgo.Widget(unsafe.Pointer(win)), false)
+	_toplevelHidden(cgo.Widget(unsafe.Pointer(box)))
 	t := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(box)))), "sngl-toplevel"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(cgo.Widget(unsafe.Pointer(box)))), "sngl-toplevel"))
 	if t != nil {
-		closed := (*(t)).Closed
+		closed := (*t).Closed
 		closed()
 	}
 	if !_anyOnScreen() {
@@ -1978,9 +1907,9 @@ func _keysWatch(win cgo.Widget) {
 
 func _menuApply(box cgo.Widget) {
 	_barApply(box)
-	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+	win := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 	if win != nil {
-		button := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu")
+		button := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header-menu")
 		if button != nil {
 			menu := cgo.GMenuNew()
 			group := cgo.GSimpleActionGroupNew()
@@ -1991,13 +1920,13 @@ func _menuApply(box cgo.Widget) {
 				__lt0 = nil
 			}
 			only := __lt0
-			if (only != nil) && (_entriesFrom(cgo.GtkWidgetGetFirstChild((*(only)))) > 0) {
-				_menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(only)))), menu, group, 0, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(only)))))
+			if only != nil && _entriesFrom(cgo.GtkWidgetGetFirstChild(*only)) > 0 {
+				_menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild(*only)), menu, group, 0, _checkedFrom(cgo.GtkWidgetGetFirstChild(*only)))
 			} else {
 				_menuItemsFrom(_sectionless(cgo.GtkWidgetGetFirstChild(box)), menu, group, 0)
 			}
-			cgo.GtkWidgetInsertActionGroup((cgo.Widget)(unsafe.Pointer((*(win)))), "sngl", (cgo.Actions)(unsafe.Pointer(group)))
-			cgo.GtkMenuButtonSetPopover((cgo.MenuButton)(unsafe.Pointer((*(button)))), cgo.GtkPopoverMenuNewFromModel((cgo.MenuModel)(unsafe.Pointer(menu))))
+			cgo.GtkWidgetInsertActionGroup(cgo.Widget(unsafe.Pointer(*win)), "sngl", cgo.Actions(unsafe.Pointer(group)))
+			cgo.GtkMenuButtonSetPopover(cgo.MenuButton(unsafe.Pointer(*button)), cgo.GtkPopoverMenuNewFromModel(cgo.MenuModel(unsafe.Pointer(menu))))
 			cgo.GObjectUnref(cgo.Pointer(group))
 			cgo.GObjectUnref(cgo.Pointer(menu))
 		}
@@ -2005,9 +1934,9 @@ func _menuApply(box cgo.Widget) {
 }
 
 func _iconRefresh(box cgo.Widget) {
-	source := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
+	source := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-icon")
 	if source != nil {
-		_iconApply(box, (*(source)))
+		_iconApply(box, *source)
 	}
 }
 
@@ -2017,11 +1946,11 @@ func _toplevelHidden(box cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel"))
 	if t != nil {
-		if (*(t)).Visible {
-			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Attached: (*(t)).Attached, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
-			shown := (*(t)).Shown
+		if (*t).Visible {
+			_setToplevel(box, _ToplevelState{Title: (*t).Title, Titled: (*t).Titled, Attached: (*t).Attached, Closed: (*t).Closed, Shown: (*t).Shown})
+			shown := (*t).Shown
 			shown(false)
 		}
 	}
@@ -2033,11 +1962,11 @@ func _toplevelShow(box cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
-	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
-	if (t != nil) && (win != nil) {
-		if (*(t)).Visible {
-			cgo.GtkWindowPresent((*(win)))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel"))
+	win := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
+	if t != nil && win != nil {
+		if (*t).Visible {
+			cgo.GtkWindowPresent(*win)
 		}
 	}
 }
@@ -2045,16 +1974,16 @@ func _toplevelShow(box cgo.Widget) {
 func _appQuit() {
 	app := cgo.GApplicationGetDefault()
 	if app != nil {
-		cgo.GApplicationQuit((*(app)))
+		cgo.GApplicationQuit(*app)
 	}
 }
 
 func _anyOnScreen() bool {
 	var i int = 0
 	for i < len(m._attached) {
-		win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(m._attached[i])), "sngl-window")
+		win := cgo.DataWindow(cgo.Object(unsafe.Pointer(m._attached[i])), "sngl-window")
 		if win != nil {
-			if cgo.GtkWidgetGetVisible((cgo.Widget)(unsafe.Pointer((*(win))))) {
+			if cgo.GtkWidgetGetVisible(cgo.Widget(unsafe.Pointer(*win))) {
 				return true
 			}
 		}
@@ -2064,62 +1993,62 @@ func _anyOnScreen() bool {
 }
 
 func _keysPressed(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
-	win := (cgo.Widget)(unsafe.Pointer(data))
-	box := cgo.GtkWindowGetChild((cgo.Window)(unsafe.Pointer(win)))
+	win := cgo.Widget(unsafe.Pointer(data))
+	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(win)))
 	if box == nil {
 		return false
 	}
 	editing := false
-	f := cgo.GtkRootGetFocus((cgo.Root)(unsafe.Pointer(win)))
-	for (f != nil) && ((*(f)) != win) {
-		if _composing((*(f))) {
+	f := cgo.GtkRootGetFocus(cgo.Root(unsafe.Pointer(win)))
+	for f != nil && *f != win {
+		if _composing(*f) {
 			return false
 		}
-		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(f))))), cgo.GtkEditableGetType()) || cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(f))))), cgo.GtkTextViewGetType()) {
+		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*f))), cgo.GtkEditableGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*f))), cgo.GtkTextViewGetType()) {
 			editing = true
 		}
-		f = cgo.ParentOf((*(f)))
+		f = cgo.ParentOf(*f)
 	}
 	name := _keyName(keyval, state)
 	if name == "" {
 		return false
 	}
-	return _hear((*(box)), name, (((state / 4) % 2) != 0), (((state / 8) % 2) != 0), (((state / 1) % 2) != 0), ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)), editing, func() {
+	return _hear(*box, name, state/4%2 != 0, state/8%2 != 0, state/1%2 != 0, state/268435456%2 != 0 || state/67108864%2 != 0, editing, func() {
 	})
 }
 
 func _keysBack(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
-	box := cgo.GtkWindowGetChild((cgo.Window)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(data)))))
-	if ((box == nil) || (keyval != 65307)) || (((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0))) {
+	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(cgo.Widget(unsafe.Pointer(data)))))
+	if box == nil || keyval != 65307 || (state/4%2 != 0 || state/8%2 != 0 || (state/268435456%2 != 0 || state/67108864%2 != 0)) {
 		return false
 	}
-	return (cgo.SnglSearchClose((*(box))) || _windowBack((*(box))))
+	return cgo.SnglSearchClose(*box) || _windowBack(*box)
 }
 
 func _barApply(box cgo.Widget) {
-	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+	win := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 	if win != nil {
-		_barApplyTo(box, (*(win)))
+		_barApplyTo(box, *win)
 	}
 }
 
 func _leavesFrom(c *cgo.Widget) int {
 	if c != nil {
-		var rest int = _leavesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		var rest int = _leavesFrom(cgo.GtkWidgetGetNextSibling(*c))
 		e := func(h any) *_MenuEntryState {
 			if v, ok := h.(_MenuEntryState); ok {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry"))
 		if e != nil {
 			var __lt0 int
-			if (*(e)).Group {
-				__lt0 = _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			if (*e).Group {
+				__lt0 = _leavesFrom(cgo.GtkWidgetGetFirstChild(*c))
 			} else {
 				__lt0 = 1
 			}
-			return (rest + __lt0)
+			return rest + __lt0
 		}
 		return rest
 	}
@@ -2133,31 +2062,31 @@ func _firstLeafFrom(c *cgo.Widget) *cgo.Widget {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry"))
 		if e != nil {
-			if !(*(e)).Group {
+			if !(*e).Group {
 				return c
 			}
-			inner := _firstLeafFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			inner := _firstLeafFrom(cgo.GtkWidgetGetFirstChild(*c))
 			if inner != nil {
 				return inner
 			}
 		}
-		return _firstLeafFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		return _firstLeafFrom(cgo.GtkWidgetGetNextSibling(*c))
 	}
 	return nil
 }
 
 func _entriesFrom(c *cgo.Widget) int {
 	if c != nil {
-		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling(*c))
 		if func(h any) *_MenuEntryState {
 			if v, ok := h.(_MenuEntryState); ok {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
-			return (rest + 1)
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry")) != nil {
+			return rest + 1
 		}
 		return rest
 	}
@@ -2172,33 +2101,31 @@ func _menuLeavesFrom(c *cgo.Widget, sub cgo.Menu, group cgo.ActionGroup, n int, 
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry"))
 		if e != nil {
-			if !(*(e)).Group {
-				next = _menuAdd(sub, group, n, (*(c)), checkable)
-			} else {
-				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
-					inner := cgo.GtkWidgetGetFirstChild((*(c)))
-					next = _menuSection(sub, (*(e)).Label, func(sec cgo.Menu) int { return _menuLeavesFrom(inner, sec, group, n, checkable) })
-				}
+			if !(*e).Group {
+				next = _menuAdd(sub, group, n, *c, checkable)
+			} else if _leavesFrom(cgo.GtkWidgetGetFirstChild(*c)) > 0 {
+				inner := cgo.GtkWidgetGetFirstChild(*c)
+				next = _menuSection(sub, (*e).Label, func(sec cgo.Menu) int { return _menuLeavesFrom(inner, sec, group, n, checkable) })
 			}
 		}
-		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling((*(c))), sub, group, next, checkable)
+		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling(*c), sub, group, next, checkable)
 	}
 	return n
 }
 
 func _sectionless(c *cgo.Widget) *cgo.Widget {
 	first := _firstEntryFrom(c)
-	if (first != nil) && (_entriesFrom(c) == 1) {
+	if first != nil && _entriesFrom(c) == 1 {
 		e := func(h any) *_MenuEntryState {
 			if v, ok := h.(_MenuEntryState); ok {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(first)))), "sngl-menu-entry"))
-		if ((e != nil) && (*(e)).Group) && ((*(e)).Label == "") {
-			return _sectionless(cgo.GtkWidgetGetFirstChild((*(first))))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*first)), "sngl-menu-entry"))
+		if e != nil && (*e).Group && (*e).Label == "" {
+			return _sectionless(cgo.GtkWidgetGetFirstChild(*first))
 		}
 	}
 	return c
@@ -2211,11 +2138,11 @@ func _checkedFrom(c *cgo.Widget) bool {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
-		if (e != nil) && ((*(e)).Checked || ((*(e)).Group && _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))) {
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry"))
+		if e != nil && ((*e).Checked || (*e).Group && _checkedFrom(cgo.GtkWidgetGetFirstChild(*c))) {
 			return true
 		}
-		return _checkedFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		return _checkedFrom(cgo.GtkWidgetGetNextSibling(*c))
 	}
 	return false
 }
@@ -2228,34 +2155,32 @@ func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) 
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
-		if (e != nil) && (*(e)).Group {
-			if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
-				inner := cgo.GtkWidgetGetFirstChild((*(c)))
-				next = _menuSection(menu, (*(e)).Label, func(sec cgo.Menu) int { return _menuItemsFrom(inner, sec, group, n) })
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry"))
+		if e != nil && (*e).Group {
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild(*c)) > 0 {
+				inner := cgo.GtkWidgetGetFirstChild(*c)
+				next = _menuSection(menu, (*e).Label, func(sec cgo.Menu) int { return _menuItemsFrom(inner, sec, group, n) })
 			}
-		} else {
-			if e != nil {
-				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) == 0 {
-					next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
-				} else {
-					sub := cgo.GMenuNew()
-					next = _menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(c)))), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))
-					cgo.GMenuAppendSubmenu(menu, (*(e)).Label, (cgo.MenuModel)(unsafe.Pointer(sub)))
-					cgo.GObjectUnref(cgo.Pointer(sub))
-				}
+		} else if e != nil {
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild(*c)) == 0 {
+				next = _menuAdd(menu, group, n, *c, (*e).Checked)
+			} else {
+				sub := cgo.GMenuNew()
+				next = _menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild(*c)), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild(*c)))
+				cgo.GMenuAppendSubmenu(menu, (*e).Label, cgo.MenuModel(unsafe.Pointer(sub)))
+				cgo.GObjectUnref(cgo.Pointer(sub))
 			}
 		}
-		return _menuItemsFrom(cgo.GtkWidgetGetNextSibling((*(c))), menu, group, next)
+		return _menuItemsFrom(cgo.GtkWidgetGetNextSibling(*c), menu, group, next)
 	}
 	return n
 }
 
 func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
-	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(toplevel)), "sngl-window")
-	tex := cgo.Data((cgo.Object)(unsafe.Pointer(source)), "sngl-texture")
-	if (win != nil) && (tex != nil) {
-		display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
+	win := cgo.DataWindow(cgo.Object(unsafe.Pointer(toplevel)), "sngl-window")
+	tex := cgo.Data(cgo.Object(unsafe.Pointer(source)), "sngl-texture")
+	if win != nil && tex != nil {
+		display := cgo.Object(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
 		dir := _iconDir(display)
 		if dir != "" {
 			var count int = 1
@@ -2266,12 +2191,12 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 				return nil
 			}(cgo.GObjectGetData(display, "sngl-icons"))
 			if icons != nil {
-				count = ((*(icons)).Count + 1)
+				count = (*icons).Count + 1
 			}
 			cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: dir})
-			name := ((("sngl-icon-" + fmt.Sprint(cgo.Getpid())) + "-") + fmt.Sprint(count))
-			if cgo.GdkTextureSaveToPng((cgo.Texture)(unsafe.Pointer((*(tex)))), (((dir + "/") + name) + ".png")) {
-				cgo.GtkWindowSetIconName((*(win)), name)
+			name := "sngl-icon-" + fmt.Sprint(cgo.Getpid()) + "-" + fmt.Sprint(count)
+			if cgo.GdkTextureSaveToPng(cgo.Texture(unsafe.Pointer(*tex)), dir+"/"+name+".png") {
+				cgo.GtkWindowSetIconName(*win, name)
 			}
 		}
 	}
@@ -2282,14 +2207,14 @@ func _composing(w cgo.Widget) bool {
 	var n int = int(cgo.GListModelGetNItems(controllers))
 	composing := false
 	var i int = 0
-	for (i < n) && !composing {
+	for i < n && !composing {
 		c := cgo.GListModelGetItem(controllers, int(i))
-		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(c)), cgo.GtkEventControllerKeyGetType()) {
-			im := cgo.GtkEventControllerKeyGetImContext((cgo.KeyController)(unsafe.Pointer(c)))
+		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(c)), cgo.GtkEventControllerKeyGetType()) {
+			im := cgo.GtkEventControllerKeyGetImContext(cgo.KeyController(unsafe.Pointer(c)))
 			if im != nil {
 				text := ""
-				text = cgo.GtkImContextGetPreeditString((*(im)), text, nil, nil)
-				composing = (text != "")
+				text = cgo.GtkImContextGetPreeditString(*im, text, nil, nil)
+				composing = text != ""
 			}
 		}
 		cgo.GObjectUnref(c)
@@ -2300,18 +2225,18 @@ func _composing(w cgo.Widget) bool {
 }
 
 func _keyName(keyval int, state int) string {
-	for _, k := range []_NamedKey{_NamedKey{Keyval: 65293, Name: "Enter"}, _NamedKey{Keyval: 65421, Name: "Enter"}, _NamedKey{Keyval: 65076, Name: "Enter"}, _NamedKey{Keyval: 65289, Name: "Tab"}, _NamedKey{Keyval: 65417, Name: "Tab"}, _NamedKey{Keyval: 65056, Name: "Tab"}, _NamedKey{Keyval: 65307, Name: "Escape"}, _NamedKey{Keyval: 65288, Name: "Backspace"}, _NamedKey{Keyval: 65535, Name: "Delete"}, _NamedKey{Keyval: 65439, Name: "Delete"}, _NamedKey{Keyval: 65379, Name: "Insert"}, _NamedKey{Keyval: 65438, Name: "Insert"}, _NamedKey{Keyval: 65362, Name: "ArrowUp"}, _NamedKey{Keyval: 65431, Name: "ArrowUp"}, _NamedKey{Keyval: 65364, Name: "ArrowDown"}, _NamedKey{Keyval: 65433, Name: "ArrowDown"}, _NamedKey{Keyval: 65361, Name: "ArrowLeft"}, _NamedKey{Keyval: 65430, Name: "ArrowLeft"}, _NamedKey{Keyval: 65363, Name: "ArrowRight"}, _NamedKey{Keyval: 65432, Name: "ArrowRight"}, _NamedKey{Keyval: 65360, Name: "Home"}, _NamedKey{Keyval: 65429, Name: "Home"}, _NamedKey{Keyval: 65367, Name: "End"}, _NamedKey{Keyval: 65436, Name: "End"}, _NamedKey{Keyval: 65365, Name: "PageUp"}, _NamedKey{Keyval: 65434, Name: "PageUp"}, _NamedKey{Keyval: 65366, Name: "PageDown"}, _NamedKey{Keyval: 65435, Name: "PageDown"}, _NamedKey{Keyval: 65470, Name: "F1"}, _NamedKey{Keyval: 65471, Name: "F2"}, _NamedKey{Keyval: 65472, Name: "F3"}, _NamedKey{Keyval: 65473, Name: "F4"}, _NamedKey{Keyval: 65474, Name: "F5"}, _NamedKey{Keyval: 65475, Name: "F6"}, _NamedKey{Keyval: 65476, Name: "F7"}, _NamedKey{Keyval: 65477, Name: "F8"}, _NamedKey{Keyval: 65478, Name: "F9"}, _NamedKey{Keyval: 65479, Name: "F10"}, _NamedKey{Keyval: 65480, Name: "F11"}, _NamedKey{Keyval: 65481, Name: "F12"}} {
+	for _, k := range []_NamedKey{{Keyval: 65293, Name: "Enter"}, {Keyval: 65421, Name: "Enter"}, {Keyval: 65076, Name: "Enter"}, {Keyval: 65289, Name: "Tab"}, {Keyval: 65417, Name: "Tab"}, {Keyval: 65056, Name: "Tab"}, {Keyval: 65307, Name: "Escape"}, {Keyval: 65288, Name: "Backspace"}, {Keyval: 65535, Name: "Delete"}, {Keyval: 65439, Name: "Delete"}, {Keyval: 65379, Name: "Insert"}, {Keyval: 65438, Name: "Insert"}, {Keyval: 65362, Name: "ArrowUp"}, {Keyval: 65431, Name: "ArrowUp"}, {Keyval: 65364, Name: "ArrowDown"}, {Keyval: 65433, Name: "ArrowDown"}, {Keyval: 65361, Name: "ArrowLeft"}, {Keyval: 65430, Name: "ArrowLeft"}, {Keyval: 65363, Name: "ArrowRight"}, {Keyval: 65432, Name: "ArrowRight"}, {Keyval: 65360, Name: "Home"}, {Keyval: 65429, Name: "Home"}, {Keyval: 65367, Name: "End"}, {Keyval: 65436, Name: "End"}, {Keyval: 65365, Name: "PageUp"}, {Keyval: 65434, Name: "PageUp"}, {Keyval: 65366, Name: "PageDown"}, {Keyval: 65435, Name: "PageDown"}, {Keyval: 65470, Name: "F1"}, {Keyval: 65471, Name: "F2"}, {Keyval: 65472, Name: "F3"}, {Keyval: 65473, Name: "F4"}, {Keyval: 65474, Name: "F5"}, {Keyval: 65475, Name: "F6"}, {Keyval: 65476, Name: "F7"}, {Keyval: 65477, Name: "F8"}, {Keyval: 65478, Name: "F9"}, {Keyval: 65479, Name: "F10"}, {Keyval: 65480, Name: "F11"}, {Keyval: 65481, Name: "F12"}} {
 		if k.Keyval == keyval {
 			return k.Name
 		}
 	}
 	var r int = int(cgo.GdkKeyvalToUnicode(int(keyval)))
-	if (((r < 32) || (r == 127)) || ((r >= 128) && (r < 160))) || !cgo.GUnicharValidate(int(r)) {
+	if r < 32 || r == 127 || r >= 128 && r < 160 || !cgo.GUnicharValidate(int(r)) {
 		return ""
 	}
-	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
+	if state/4%2 != 0 || state/8%2 != 0 || (state/268435456%2 != 0 || state/67108864%2 != 0) {
 		var __lt0 int
-		if ((state / 1) % 2) != 0 {
+		if state/1%2 != 0 {
 			__lt0 = int(cgo.GUnicharToupper(int(r)))
 		} else {
 			__lt0 = int(cgo.GUnicharTolower(int(r)))
@@ -2332,25 +2257,23 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
-		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
 	m._heard = _HeardState{Hearing: true, Key: key, Ctrl: ctrl, Alt: alt, Shift: shift, Meta: meta, Editing: editing, Then: then}
-	run := (*(k)).Run
+	run := (*k).Run
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
-	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
 func _windowBack(box cgo.Widget) bool {
 	b := _backFrom(cgo.GtkWidgetGetFirstChild(box))
 	if b != nil {
-		_backPress((*(b)))
+		_backPress(*b)
 		return true
 	}
 	return false
@@ -2358,40 +2281,40 @@ func _windowBack(box cgo.Widget) bool {
 
 func _barApplyTo(box cgo.Widget, win cgo.Window) {
 	var entries int = _entriesFrom(cgo.GtkWidgetGetFirstChild(box))
-	canBack := (_backFrom(cgo.GtkWidgetGetFirstChild(box)) != nil)
-	if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided") == nil {
-		cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided", cgo.Pointer(box))
-		if ((entries > 0) || canBack) || cgo.SnglSearchHas(box) {
+	canBack := _backFrom(cgo.GtkWidgetGetFirstChild(box)) != nil
+	if cgo.Data(cgo.Object(unsafe.Pointer(box)), "sngl-header-decided") == nil {
+		cgo.GObjectSetData(cgo.Object(unsafe.Pointer(box)), "sngl-header-decided", cgo.Pointer(box))
+		if entries > 0 || canBack || cgo.SnglSearchHas(box) {
 			made := cgo.GtkHeaderBarNew()
 			_setBarPart(box, "sngl-header", made)
 			cgo.GtkWindowSetTitlebar(win, made)
 			button := cgo.GtkMenuButtonNew()
 			_setBarPart(box, "sngl-header-menu", button)
-			cgo.GtkMenuButtonSetIconName((cgo.MenuButton)(unsafe.Pointer(button)), "open-menu-symbolic")
-			cgo.GtkHeaderBarPackEnd((cgo.HeaderBar)(unsafe.Pointer(made)), button)
+			cgo.GtkMenuButtonSetIconName(cgo.MenuButton(unsafe.Pointer(button)), "open-menu-symbolic")
+			cgo.GtkHeaderBarPackEnd(cgo.HeaderBar(unsafe.Pointer(made)), button)
 		}
 	}
-	if (cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-back") == nil) && canBack {
+	if cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header-back") == nil && canBack {
 		button := cgo.GtkButtonNewFromIconName("go-previous-symbolic")
 		_setBarPart(box, "sngl-header-back", button)
-		_rtSignalConnect((cgo.Widget)(unsafe.Pointer(button)), "clicked", func() {
+		_rtSignalConnect(cgo.Widget(unsafe.Pointer(button)), "clicked", func() {
 			_windowBack(box)
 		})
-		header := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header")
+		header := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header")
 		if header != nil {
-			cgo.GtkHeaderBarPackStart((cgo.HeaderBar)(unsafe.Pointer((*(header)))), button)
+			cgo.GtkHeaderBarPackStart(cgo.HeaderBar(unsafe.Pointer(*header)), button)
 		} else {
 			cgo.GtkWidgetSetHalign(button, 1)
-			cgo.GtkBoxPrepend((cgo.PGtkBox)(unsafe.Pointer(box)), button)
+			cgo.GtkBoxPrepend(cgo.PGtkBox(unsafe.Pointer(box)), button)
 		}
 	}
-	back := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-back")
+	back := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header-back")
 	if back != nil {
-		cgo.SetVisible((*(back)), canBack)
+		cgo.SetVisible(*back, canBack)
 	}
-	menu := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu")
+	menu := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header-menu")
 	if menu != nil {
-		cgo.SetVisible((*(menu)), (entries > 0))
+		cgo.SetVisible(*menu, entries > 0)
 	}
 	cgo.SnglSearchApply(box)
 }
@@ -2402,26 +2325,26 @@ func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkab
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-menu-entry"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-menu-entry"))
 	if e != nil {
-		name := ("e" + fmt.Sprint(n))
+		name := "e" + fmt.Sprint(n)
 		a := cgo.GSimpleActionNew(name, nil)
 		if checkable {
-			a = cgo.GSimpleActionNewStateful(name, nil, cgo.GVariantNewBoolean((*(e)).Checked))
+			a = cgo.GSimpleActionNewStateful(name, nil, cgo.GVariantNewBoolean((*e).Checked))
 		}
-		cgo.GSimpleActionSetEnabled(a, !(*(e)).Disabled)
+		cgo.GSimpleActionSetEnabled(a, !(*e).Disabled)
 		cgo.ConnectActivate(cgo.Pointer(a), "activate", _menuActivate, cgo.Pointer(w), 0)
-		cgo.GActionMapAddAction((cgo.ActionMap)(unsafe.Pointer(group)), (cgo.Action)(unsafe.Pointer(a)))
+		cgo.GActionMapAddAction(cgo.ActionMap(unsafe.Pointer(group)), cgo.Action(unsafe.Pointer(a)))
 		cgo.GObjectUnref(cgo.Pointer(a))
-		cgo.GMenuAppend(menu, (*(e)).Label, ("sngl." + name))
+		cgo.GMenuAppend(menu, (*e).Label, "sngl."+name)
 	}
-	return (n + 1)
+	return n + 1
 }
 
 func _menuSection(menu cgo.Menu, label string, fill func(cgo.Menu) int) int {
 	sec := cgo.GMenuNew()
 	var next int = fill(sec)
-	cgo.SnglMenuAppendSection(menu, label, (cgo.MenuModel)(unsafe.Pointer(sec)))
+	cgo.SnglMenuAppendSection(menu, label, cgo.MenuModel(unsafe.Pointer(sec)))
 	cgo.GObjectUnref(cgo.Pointer(sec))
 	return next
 }
@@ -2433,10 +2356,10 @@ func _firstEntryFrom(c *cgo.Widget) *cgo.Widget {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry")) != nil {
 			return c
 		}
-		return _firstEntryFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		return _firstEntryFrom(cgo.GtkWidgetGetNextSibling(*c))
 	}
 	return nil
 }
@@ -2450,18 +2373,18 @@ func _iconDir(display cgo.Object) string {
 	}(cgo.GObjectGetData(display, "sngl-icons"))
 	var count int = 0
 	if icons != nil {
-		if (*(icons)).Dir != "" {
-			return (*(icons)).Dir
+		if (*icons).Dir != "" {
+			return (*icons).Dir
 		}
-		count = (*(icons)).Count
+		count = (*icons).Count
 	}
 	dir := cgo.GDirMakeTmp("sngl-icons-XXXXXX", nil)
 	if dir == nil {
 		return ""
 	}
-	cgo.GtkIconThemeAddSearchPath(cgo.GtkIconThemeGetForDisplay(cgo.GdkDisplayGetDefault()), (*(dir)))
-	cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: (*(dir))})
-	return (*(dir))
+	cgo.GtkIconThemeAddSearchPath(cgo.GtkIconThemeGetForDisplay(cgo.GdkDisplayGetDefault()), *dir)
+	cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: *dir})
+	return *dir
 }
 
 func _backFrom(c *cgo.Widget) *cgo.Widget {
@@ -2471,10 +2394,10 @@ func _backFrom(c *cgo.Widget) *cgo.Widget {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-back")) != nil {
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-back")) != nil {
 			return c
 		}
-		return _backFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		return _backFrom(cgo.GtkWidgetGetNextSibling(*c))
 	}
 	return nil
 }
@@ -2485,18 +2408,18 @@ func _backPress(w cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-back"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-back"))
 	if b != nil {
-		(*(b)).Press()
+		(*b).Press()
 	}
 }
 
 func _setBarPart(box cgo.Widget, key string, w cgo.Widget) {
-	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), key, cgo.Pointer(w))
+	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(box)), key, cgo.Pointer(w))
 }
 
 func _menuActivate(action cgo.Pointer, parameter cgo.Pointer, entry cgo.Pointer) {
-	_menuEntrySelect((cgo.Widget)(unsafe.Pointer(entry)))
+	_menuEntrySelect(cgo.Widget(unsafe.Pointer(entry)))
 }
 
 func _menuEntrySelect(w cgo.Widget) {
@@ -2505,48 +2428,12 @@ func _menuEntrySelect(w cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-menu-entry"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-menu-entry"))
 	if e != nil {
-		if !(*(e)).Disabled {
-			(*(e)).Select()
+		if !(*e).Disabled {
+			(*e).Select()
 		}
 	}
-}
-
-func __after_sngl_store_settings_save__int() {
-	return
-}
-
-func __after_sngl_store_settings_save__string() {
-	return
-}
-
-func __after_sngl_platform_gtk4__hold() {
-	return
-}
-
-func __after_sngl_platform_gtk4__present() {
-	return
-}
-
-func __after_sngl_platform_gtk4__reset() {
-	return
-}
-
-func __after_sngl_platform_gtk4__toplevelDetach() {
-	return
-}
-
-func __after_sngl_platform_gtk4__appActivated() {
-	return
-}
-
-func __after_sngl_platform_gtk4__toplevelAttach() {
-	return
-}
-
-func __after_sngl_platform_gtk4__hear() {
-	return
 }
 
 func __effect4_enter() {
@@ -2554,7 +2441,7 @@ func __effect4_enter() {
 	if m.shown {
 		__effect4_fresh := true
 		if len(m.__effect4_desired) < len(m.__effect4_live) {
-			__effect4_fresh = (m.__effect4_live[len(m.__effect4_desired)] != true)
+			__effect4_fresh = m.__effect4_live[len(m.__effect4_desired)] != true
 		}
 		if __effect4_fresh {
 			m.held__inst0__inst0 = nil
@@ -2591,18 +2478,16 @@ func __effect5_up() {
 	for __effect5_i, __effect5_k := range m.__effect5_desired {
 		if __effect5_i >= len(m.__effect5_live) {
 			__effect5_mount()
-		} else {
-			if m.__effect5_live[__effect5_i] != __effect5_k {
-				__effect5_mount()
-			}
+		} else if m.__effect5_live[__effect5_i] != __effect5_k {
+			__effect5_mount()
 		}
 	}
 	m.__effect5_live = m.__effect5_desired
 }
 
 func __effect6_update() {
-	if (m.__effect6_key != nil) && !snglOptEq(m.held__inst0__inst0, (*(m.__effect6_key))) {
-		Save__string("language", (*(m.__effect6_key)), m.__ctx_store)
+	if m.__effect6_key != nil && !snglOptEq(m.held__inst0__inst0, *m.__effect6_key) {
+		Save__string("language", *m.__effect6_key, m.__ctx_store)
 		m.held__inst0__inst0 = m.__effect6_key
 	}
 }
@@ -2633,18 +2518,16 @@ func __effect7_up() {
 	for __effect7_i, __effect7_k := range m.__effect7_desired {
 		if __effect7_i >= len(m.__effect7_live) {
 			__effect7_mount()
-		} else {
-			if m.__effect7_live[__effect7_i] != __effect7_k {
-				__effect7_mount()
-			}
+		} else if m.__effect7_live[__effect7_i] != __effect7_k {
+			__effect7_mount()
 		}
 	}
 	m.__effect7_live = m.__effect7_desired
 }
 
 func __effect8_update() {
-	if (m.__effect8_key != nil) && !snglOptEq(m.held__inst1__inst0, (*(m.__effect8_key))) {
-		Save__int("count", (*(m.__effect8_key)), m.__ctx_store)
+	if m.__effect8_key != nil && !snglOptEq(m.held__inst1__inst0, *m.__effect8_key) {
+		Save__int("count", *m.__effect8_key, m.__ctx_store)
 		m.held__inst1__inst0 = m.__effect8_key
 	}
 }
@@ -2657,9 +2540,9 @@ func __effects1_settle() {
 			m.__effects1_settling = true
 			m.__effects1_pending = true
 			m.__effects1_steps = 0
-			for m.__effects1_pending && (m.__effects1_steps < 512) {
+			for m.__effects1_pending && m.__effects1_steps < 512 {
 				m.__effects1_pending = false
-				m.__effects1_steps = (m.__effects1_steps + 1)
+				m.__effects1_steps = m.__effects1_steps + 1
 				__effect6_seen := false
 				if m.shown {
 					if m.__effect6_dirty {
@@ -2840,12 +2723,6 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 enum class SnglPlace(private val sngl: String) {
     PLATFORM("platform"),
     MEMORY("memory");
@@ -2919,12 +2796,10 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     fun save__int(name: String, value: Int, __ctx_store: Store) {
         var text = SnglCodec.encode(value, SnglCodec.int())
         memory = memory + ((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name) to text)
-        __after_sngl_store_settings_save__int()
     }
     fun save__string(name: String, value: String, __ctx_store: Store) {
         var text = SnglCodec.encode(value, SnglCodec.string())
         memory = memory + ((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name) to text)
-        __after_sngl_store_settings_save__string()
     }
     fun load__int(name: String, __ctx_store: Store): Int? {
         var text = memory.getOrDefault((((if ((__ctx_store.scope != null)) __ctx_store.scope!! else "") + "/") + name), "")
@@ -2941,12 +2816,6 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
         		return null
         	}
         }
-    }
-    fun __after_sngl_store_settings_save__int() {
-        return
-    }
-    fun __after_sngl_store_settings_save__string() {
-        return
     }
     fun __effect6_update() {
         if (((__effect6_key != null) && (__effect6_key!! != held__inst0__inst0))) {
@@ -3161,6 +3030,30 @@ fun Prefs(__ctx_store: Store = Store(), __on_language: String?, __on_count: Int?
         }
     }
 }
+fun _snglFloatStr(v: Double): String =
+    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+private val _snglIntText = Regex("^[+-]?[0-9A-Za-z]+$")
+
+fun _snglParseInt(s: String, base: Int): Int? =
+    if (base !in 2..36 || !_snglIntText.matches(s)) null else s.toIntOrNull(base)
+
+private val _snglFloatText = Regex("^[+-]?(([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?|(?i:inf|infinity|nan))$")
+
+fun _snglParseFloat(s: String): Double? =
+    if (!_snglFloatText.matches(s)) {
+        null
+    } else {
+        when (s.lowercase().trimStart('+', '-')) {
+            "nan" -> Double.NaN
+            "inf", "infinity" -> if (s.startsWith("-")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
+            else -> s.toDouble().takeIf { it.isFinite() }
+        }
+    }
+
 -- out/kotlin/android/app/src/main/java/test/sngl/settings/SnglCodec.kt --
 package test.sngl.settings
 
@@ -3774,48 +3667,36 @@ window.__sngl_boot = () => {
   function load__string(name, __ctx_store2) {
     let text = ((__m, __k) => __m.has(__k) ? __m.get(__k) : "")(state.memory, (__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name);
     if (text === "") {
-      ;
       return null;
     }
-    ;
     let __match0 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "str" }));
     if (__match0.tag === "ok") {
-      ;
       let got = __match0.value;
       return got;
     } else {
-      ;
       return null;
     }
-    ;
   }
   function save__int(name, value, __ctx_store2) {
     let text = _snglJSONEncode(value, { k: "i" });
     state.memory.set((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
-    __after_sngl_store_settings_save__int();
   }
   function save__string(name, value, __ctx_store2) {
     let text = _snglJSONEncode(value, { k: "str" });
     state.memory.set((__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name, text);
-    __after_sngl_store_settings_save__string();
   }
   function load__int(name, __ctx_store2) {
     let text = ((__m, __k) => __m.has(__k) ? __m.get(__k) : "")(state.memory, (__ctx_store2.scope !== null ? __ctx_store2.scope : "") + "/" + name);
     if (text === "") {
-      ;
       return null;
     }
-    ;
     let __match0 = ((__r) => __r.e !== void 0 ? { tag: "failed", value: { kind: "decode", message: __r.e, code: "" } } : { tag: "ok", value: __r.v })(_snglJSONDecode(text, { k: "i" }));
     if (__match0.tag === "ok") {
-      ;
       let got = __match0.value;
       return got;
     } else {
-      ;
       return null;
     }
-    ;
   }
   function __effect5_mount() {
     let got = load__string("language", __ctx_store);
@@ -3827,11 +3708,9 @@ window.__sngl_boot = () => {
   }
   function __effect6_update() {
     if (__effect6_key !== null && __effect6_key !== state.held__inst0__inst0) {
-      ;
       save__string("language", __effect6_key, __ctx_store);
       state.held__inst0__inst0 = __effect6_key;
     }
-    ;
   }
   function __effect7_mount() {
     let got = load__int("count", __ctx_store);
@@ -3843,11 +3722,9 @@ window.__sngl_boot = () => {
   }
   function __effect8_update() {
     if (__effect8_key !== null && __effect8_key !== state.held__inst1__inst0) {
-      ;
       save__int("count", __effect8_key, __ctx_store);
       state.held__inst1__inst0 = __effect8_key;
     }
-    ;
   }
   if (typeof window !== "undefined") {
     Object.assign(window, { load__string, save__int, save__string, load__int, __effect5_mount, __effect6_update, __effect7_mount, __effect8_update });
@@ -3869,12 +3746,6 @@ window.__sngl_boot = () => {
   var __effects1_pending = false;
   var __effects1_torn = false;
   var __effects1_steps = 0;
-  function __after_sngl_store_settings_save__int() {
-    return;
-  }
-  function __after_sngl_store_settings_save__string() {
-    return;
-  }
   function __effect4_enter() {
     __effect4_desired = [];
     if (state.shown) {
@@ -3900,10 +3771,8 @@ window.__sngl_boot = () => {
     for (const [__effect5_i, __effect5_k] of __effect5_desired.entries()) {
       if (__effect5_i >= __effect5_live.length) {
         __effect5_mount();
-      } else {
-        if (__effect5_live[__effect5_i] !== __effect5_k) {
-          __effect5_mount();
-        }
+      } else if (__effect5_live[__effect5_i] !== __effect5_k) {
+        __effect5_mount();
       }
     }
     __effect5_live = __effect5_desired;
@@ -3918,10 +3787,8 @@ window.__sngl_boot = () => {
     for (const [__effect7_i, __effect7_k] of __effect7_desired.entries()) {
       if (__effect7_i >= __effect7_live.length) {
         __effect7_mount();
-      } else {
-        if (__effect7_live[__effect7_i] !== __effect7_k) {
-          __effect7_mount();
-        }
+      } else if (__effect7_live[__effect7_i] !== __effect7_k) {
+        __effect7_mount();
       }
     }
     __effect7_live = __effect7_desired;
@@ -4197,12 +4064,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:1d7b57d64ed98ef2b6268063322d95f7
+pass sha256:95660ac374f5bd498b3b48efeec7f03b
 -- run/go/fyne --
-pass sha256:c07510ad282adf3fa4dda7fc6316fa85
+pass sha256:a796720c09e6cf89bec167b4541e6905
 -- run/go/gtk4 --
-pass sha256:6f86fed17f09aa58920ad33aa1a57cc7
+pass sha256:32110ead40cd9d4acde2e39cde3e40d5
 -- run/kotlin/android --
-pass sha256:0cc50270ff68a3e6ad31ed5e969994a6
+pass sha256:5251a39d1a55f2e77177267c69035634
 -- run/none/html --
-pass sha256:f5d51eec554537ace0297fb348524e60
+pass sha256:139c2a79b65ee55ec95674756f27c070

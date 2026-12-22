@@ -113,12 +113,6 @@ data class Pinned(
     var todo: records.Todo = records.Todo()
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     val todos = records.Load().toMutableStateList()
     var top by mutableStateOf(Pinned(todo = records.Todo()))
@@ -539,4 +533,4 @@ go 1.23
 
 require duckfam.us/sngl v0.0.0-00010101000000-000000000000
 -- run/kotlin/android --
-pass sha256:3ed3425e5785757ab92e54b55623cd9e
+pass sha256:f0f808c199e54f556b992a9c55d824bb

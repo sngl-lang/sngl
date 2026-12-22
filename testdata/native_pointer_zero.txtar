@@ -54,7 +54,6 @@ import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
-	"os"
 	"time"
 )
 
@@ -137,7 +136,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:b6307d080f6da995bdb86f93b5329ae9
+pass sha256:dbc61c19f2c76873239be9b3b6e2116e

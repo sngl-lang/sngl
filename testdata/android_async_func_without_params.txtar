@@ -76,12 +76,6 @@ data class Failure(
     var code: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 enum class SnglMethod(private val sngl: String) {
     GET("get"),
     HEAD("head"),
@@ -678,4 +672,4 @@ class SnglCodecArgs(private val values: List<Any?>) {
     fun <F> at(i: Int): F = values[i] as F
 }
 -- run/kotlin/android --
-pass sha256:d167a108d3d1944bf5122f88f1b22661
+pass sha256:e484c8a1021ee7e399fa7039bfbb0f85

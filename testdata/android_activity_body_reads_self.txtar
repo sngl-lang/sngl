@@ -74,12 +74,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     var visible__inst0 by mutableStateOf(true)
     var __live_self__inst1: ComponentActivity? = null
@@ -169,4 +163,4 @@ fun Layers(activity: ComponentActivity, content: @Composable () -> Unit) {
     Box { content() }
 }
 -- run/kotlin/android --
-pass sha256:1b382c35899395187a32c3cfd5bf9669
+pass sha256:ebd05b90f5fb46ecf206397a91700db7

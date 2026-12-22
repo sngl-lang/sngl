@@ -60,12 +60,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     var visible__inst0 by mutableStateOf(true)
     var __live_self__inst1: ComponentActivity? = null
@@ -157,4 +151,4 @@ object Greeter {
     fun greet(name: String): String = "hello " + name
 }
 -- run/kotlin/android --
-pass sha256:46b5e11ee885a0c5813a1db098ba0af6
+pass sha256:5e5e6f02fa7b202d04f1a3189ea2664e

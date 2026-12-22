@@ -92,25 +92,19 @@ body { font-family: system-ui, sans-serif; }
   var state = { big: false, name: "", numbered: false, label: "a", k: 0, visible__inst0: true };
   function __snglTeardown() {
     for (const [__inst5_live_di, _] of __inst5_live.entries()) {
-      ;
       let __inst5_live_dj = __inst5_live.length - 1 - __inst5_live_di;
       __inst5_live[__inst5_live_dj].__destroy();
     }
-    ;
     __inst5_live = [];
     for (const [__inst3_live_di, _] of __inst3_live.entries()) {
-      ;
       let __inst3_live_dj = __inst3_live.length - 1 - __inst3_live_di;
       __inst3_live[__inst3_live_dj].__destroy();
     }
-    ;
     __inst3_live = [];
     for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      ;
       let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
       __inst1_live[__inst1_live_dj].__destroy();
     }
-    ;
     __inst1_live = [];
   }
   function __cf_seeded(props) {
@@ -378,40 +372,28 @@ body { font-family: system-ui, sans-serif; }
               __n9.__set___on0((e) => {
                 state.name = e.currentTarget.value;
                 for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                  ;
                   __inst1_live[__inst1_live_ui].__set___p1(state.name);
                 }
-                ;
                 for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                  ;
                   __inst5_live[__inst5_live_ui].__set___p1(state.name);
                 }
-                ;
                 _snglMarkEdited(e.currentTarget);
               });
               __n9.__set___on1((e) => {
                 if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.name) {
-                  ;
                   state.name = e.currentTarget.value;
                   for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                    ;
                     __inst1_live[__inst1_live_ui].__set___p1(state.name);
                   }
-                  ;
                   for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                    ;
                     __inst5_live[__inst5_live_ui].__set___p1(state.name);
                   }
-                  ;
                 }
-                ;
               });
               __n9.__set___on2((e) => {
                 if (e.key === "Enter") {
-                  ;
                   _snglCommitEdit(e.currentTarget);
                 }
-                ;
               });
               __n9.__set___on3((e) => {
                 _snglCommitEdit(e.currentTarget);
@@ -424,38 +406,26 @@ body { font-family: system-ui, sans-serif; }
               let __n9__made = __cf___child0({ __p0: state.big ? "section" : "div", __p1: state.name, __on0: (e) => {
                 state.name = e.currentTarget.value;
                 for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                  ;
                   __inst1_live[__inst1_live_ui].__set___p1(state.name);
                 }
-                ;
                 for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                  ;
                   __inst5_live[__inst5_live_ui].__set___p1(state.name);
                 }
-                ;
                 _snglMarkEdited(e.currentTarget);
               }, __on1: (e) => {
                 if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.name) {
-                  ;
                   state.name = e.currentTarget.value;
                   for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                    ;
                     __inst1_live[__inst1_live_ui].__set___p1(state.name);
                   }
-                  ;
                   for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                    ;
                     __inst5_live[__inst5_live_ui].__set___p1(state.name);
                   }
-                  ;
                 }
-                ;
               }, __on2: (e) => {
                 if (e.key === "Enter") {
-                  ;
                   _snglCommitEdit(e.currentTarget);
                 }
-                ;
               }, __on3: (e) => {
                 _snglCommitEdit(e.currentTarget);
               } });
@@ -578,40 +548,28 @@ body { font-family: system-ui, sans-serif; }
               __n11.__set___on0((e) => {
                 state.name = e.currentTarget.value;
                 for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                  ;
                   __inst1_live[__inst1_live_ui].__set___p1(state.name);
                 }
-                ;
                 for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                  ;
                   __inst5_live[__inst5_live_ui].__set___p1(state.name);
                 }
-                ;
                 _snglMarkEdited(e.currentTarget);
               });
               __n11.__set___on1((e) => {
                 if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.name) {
-                  ;
                   state.name = e.currentTarget.value;
                   for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                    ;
                     __inst1_live[__inst1_live_ui].__set___p1(state.name);
                   }
-                  ;
                   for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                    ;
                     __inst5_live[__inst5_live_ui].__set___p1(state.name);
                   }
-                  ;
                 }
-                ;
               });
               __n11.__set___on2((e) => {
                 if (e.key === "Enter") {
-                  ;
                   _snglCommitEdit(e.currentTarget);
                 }
-                ;
               });
               __n11.__set___on3((e) => {
                 _snglCommitEdit(e.currentTarget);
@@ -619,44 +577,29 @@ body { font-family: system-ui, sans-serif; }
               __n11.__set___p0(state.k);
               __n11.__set___p1(state.name);
             } else {
-              if (__inst5_live.length > __inst5_i) {
-                __inst5_live[__inst5_i].__destroy();
-              }
               let __n11__made = __cf___child2({ __p0: state.k, __p1: state.name, __on0: (e) => {
                 state.name = e.currentTarget.value;
                 for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                  ;
                   __inst1_live[__inst1_live_ui].__set___p1(state.name);
                 }
-                ;
                 for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                  ;
                   __inst5_live[__inst5_live_ui].__set___p1(state.name);
                 }
-                ;
                 _snglMarkEdited(e.currentTarget);
               }, __on1: (e) => {
                 if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.name) {
-                  ;
                   state.name = e.currentTarget.value;
                   for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-                    ;
                     __inst1_live[__inst1_live_ui].__set___p1(state.name);
                   }
-                  ;
                   for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-                    ;
                     __inst5_live[__inst5_live_ui].__set___p1(state.name);
                   }
-                  ;
                 }
-                ;
               }, __on2: (e) => {
                 if (e.key === "Enter") {
-                  ;
                   _snglCommitEdit(e.currentTarget);
                 }
-                ;
               }, __on3: (e) => {
                 _snglCommitEdit(e.currentTarget);
               } });
@@ -727,22 +670,18 @@ body { font-family: system-ui, sans-serif; }
   $2.addEventListener("click", function() {
     state.label = state.label + "x";
     for (const [__inst3_live_ui, _] of __inst3_live.entries()) {
-      ;
       __inst3_live[__inst3_live_ui].__set___p2(state.label);
     }
-    ;
   });
   $3.addEventListener("click", function() {
     state.k = state.k + 1;
     for (const [__inst5_live_ui, _] of __inst5_live.entries()) {
-      ;
       __inst5_live[__inst5_live_ui].__set___p0(state.k);
     }
-    ;
   });
   window.addEventListener("pagehide", __snglTeardown);
 })();
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:666cdd276710f093e098183e4b44c92f
+pass sha256:24ab9113844780e9c414b2bfba9245ff

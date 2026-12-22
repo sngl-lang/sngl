@@ -63,7 +63,6 @@ import (
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
 	"math"
-	"os"
 	"strings"
 	"unicode/utf8"
 )
@@ -157,7 +156,7 @@ func __int_appendFormat(x int, out []byte, base int, width int, pad string) []by
 }
 
 func _baseText(x int, base int) string {
-	if (base < 2) || (base > 36) {
+	if base < 2 || base > 36 {
 		return fmt.Sprint(x)
 	}
 	if x == 0 {
@@ -171,13 +170,13 @@ func _baseText(x int, base int) string {
 		return x
 	}(x)
 	for m__l0 > 0 {
-		var d int = (m__l0 % base)
-		out = (string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:(d+1)]) + out)
-		m__l0 = (m__l0 / base)
+		var d int = m__l0 % base
+		out = string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:d+1]) + out
+		m__l0 = m__l0 / base
 	}
 	var __lt0 string
 	if x < 0 {
-		__lt0 = ("-" + out)
+		__lt0 = "-" + out
 	} else {
 		__lt0 = out
 	}
@@ -188,21 +187,21 @@ func _fixedText(x float64, places int) string {
 	var scale int = 1
 	var i int = 0
 	for i < places {
-		scale = (scale * 10)
-		i = (i + 1)
+		scale = scale * 10
+		i = i + 1
 	}
-	var r int = int(math.Round((math.Abs(x) * float64(scale))))
+	var r int = int(math.Round(math.Abs(x) * float64(scale)))
 	var __lt0 string
-	if (x < 0.0) && (r != 0) {
+	if x < 0.0 && r != 0 {
 		__lt0 = "-"
 	} else {
 		__lt0 = ""
 	}
 	sign := __lt0
 	if places == 0 {
-		return (sign + fmt.Sprint(r))
+		return sign + fmt.Sprint(r)
 	}
-	return (((sign + fmt.Sprint((r / scale))) + ".") + _fill(fmt.Sprint((r%scale)), places, "0"))
+	return sign + fmt.Sprint(r/scale) + "." + _fill(fmt.Sprint(r%scale), places, "0")
 }
 
 func _padded(text string, width int, pad string) string {
@@ -217,7 +216,7 @@ func _padded(text string, width int, pad string) string {
 
 func _fill(text string, width int, pad string) string {
 	var __lt0 string
-	if (pad == "0") && (string([]rune(text)[0:1]) == "-") {
+	if pad == "0" && string([]rune(text)[0:1]) == "-" {
 		__lt0 = "-"
 	} else {
 		__lt0 = ""
@@ -225,22 +224,22 @@ func _fill(text string, width int, pad string) string {
 	sign := __lt0
 	digits := string([]rune(text)[utf8.RuneCountInString(sign):utf8.RuneCountInString(text)])
 	fill := ""
-	for (pad != "") && (((utf8.RuneCountInString(sign) + utf8.RuneCountInString(fill)) + utf8.RuneCountInString(digits)) < width) {
-		fill = (fill + pad)
+	for pad != "" && utf8.RuneCountInString(sign)+utf8.RuneCountInString(fill)+utf8.RuneCountInString(digits) < width {
+		fill = fill + pad
 	}
-	return ((sign + fill) + digits)
+	return sign + fill + digits
 }
 
 func (m *Model) grow_click_handler() {
 	m.xs = append(m.xs, 255)
-	m.out.SetText(((((strings.Join(func() []string {
+	m.out.SetText(strings.Join(func() []string {
 		__src := m.xs
 		__out := make([]string, len(__src))
 		for __i, __item := range __src {
 			__out[__i] = func(x int) string { return _baseText(x, 16) }(__item)
 		}
 		return __out
-	}(), "; ") + " ") + strings.Join(func() []string {
+	}(), "; ") + " " + strings.Join(func() []string {
 		__src := m.ys
 		__out := make([]string, len(__src))
 		for __i, __item := range __src {
@@ -249,30 +248,30 @@ func (m *Model) grow_click_handler() {
 				if x == nil {
 					__lt0 = "-"
 				} else {
-					__lt0 = _fixedText((*(x)), 2)
+					__lt0 = _fixedText(*x, 2)
 				}
 				return __lt0
 			}(__item)
 		}
 		return __out
-	}(), ", ")) + " ") + strings.Join(func() []string {
+	}(), ", ") + " " + strings.Join(func() []string {
 		__src := m.hs
 		__out := make([]string, len(__src))
 		for __i, __item := range __src {
 			__out[__i] = func(x string) string { return x }(__item)
 		}
 		return __out
-	}(), ", ")))
+	}(), ", "))
 	m.built.SetText(Joined(m.xs, m.hs))
 	m.hs = append(m.hs, "green")
-	m.out.SetText(((((strings.Join(func() []string {
+	m.out.SetText(strings.Join(func() []string {
 		__src := m.xs
 		__out := make([]string, len(__src))
 		for __i, __item := range __src {
 			__out[__i] = func(x int) string { return _baseText(x, 16) }(__item)
 		}
 		return __out
-	}(), "; ") + " ") + strings.Join(func() []string {
+	}(), "; ") + " " + strings.Join(func() []string {
 		__src := m.ys
 		__out := make([]string, len(__src))
 		for __i, __item := range __src {
@@ -281,20 +280,20 @@ func (m *Model) grow_click_handler() {
 				if x == nil {
 					__lt0 = "-"
 				} else {
-					__lt0 = _fixedText((*(x)), 2)
+					__lt0 = _fixedText(*x, 2)
 				}
 				return __lt0
 			}(__item)
 		}
 		return __out
-	}(), ", ")) + " ") + strings.Join(func() []string {
+	}(), ", ") + " " + strings.Join(func() []string {
 		__src := m.hs
 		__out := make([]string, len(__src))
 		for __i, __item := range __src {
 			__out[__i] = func(x string) string { return x }(__item)
 		}
 		return __out
-	}(), ", ")))
+	}(), ", "))
 	m.built.SetText(Joined(m.xs, m.hs))
 }
 
@@ -332,14 +331,14 @@ func (m *Model) SetHs(v []string) {
 // BuildUI creates the widget tree. Call once; widgets are updated selectively.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	m.out = widget.NewLabel("")
-	m.out.SetText(((((strings.Join(func() []string {
+	m.out.SetText(strings.Join(func() []string {
 		__src := m.xs
 		__out := make([]string, len(__src))
 		for __i, __item := range __src {
 			__out[__i] = func(x int) string { return _baseText(x, 16) }(__item)
 		}
 		return __out
-	}(), "; ") + " ") + strings.Join(func() []string {
+	}(), "; ") + " " + strings.Join(func() []string {
 		__src := m.ys
 		__out := make([]string, len(__src))
 		for __i, __item := range __src {
@@ -348,20 +347,20 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 				if x == nil {
 					__lt0 = "-"
 				} else {
-					__lt0 = _fixedText((*(x)), 2)
+					__lt0 = _fixedText(*x, 2)
 				}
 				return __lt0
 			}(__item)
 		}
 		return __out
-	}(), ", ")) + " ") + strings.Join(func() []string {
+	}(), ", ") + " " + strings.Join(func() []string {
 		__src := m.hs
 		__out := make([]string, len(__src))
 		for __i, __item := range __src {
 			__out[__i] = func(x string) string { return x }(__item)
 		}
 		return __out
-	}(), ", ")))
+	}(), ", "))
 	m.built = widget.NewLabel("")
 	m.built.SetText(Joined(m.xs, m.hs))
 	m.grow = fynelayout.NewButton("", nil)
@@ -381,7 +380,6 @@ func main() {
 	w.SetContent(m.BuildUI())
 	w.Resize(fyne.NewSize(480, 640))
 	w.ShowAndRun()
-	_ = os.Stderr
 }
 -- out/go/fyne/model_test.go --
 package main
@@ -502,12 +500,6 @@ class Builder {
     override fun hashCode() = 0
     override fun toString() = "Builder()"
 }
-
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
 enum class Hue(private val sngl: String) {
     RED("red"),
@@ -636,6 +628,30 @@ fun _fill(text: String, width: Int, pad: String): String {
     }
     return ((sign + fill) + digits)
 }
+fun _snglFloatStr(v: Double): String =
+    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+private val _snglIntText = Regex("^[+-]?[0-9A-Za-z]+$")
+
+fun _snglParseInt(s: String, base: Int): Int? =
+    if (base !in 2..36 || !_snglIntText.matches(s)) null else s.toIntOrNull(base)
+
+private val _snglFloatText = Regex("^[+-]?(([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?|(?i:inf|infinity|nan))$")
+
+fun _snglParseFloat(s: String): Double? =
+    if (!_snglFloatText.matches(s)) {
+        null
+    } else {
+        when (s.lowercase().trimStart('+', '-')) {
+            "nan" -> Double.NaN
+            "inf", "infinity" -> if (s.startsWith("-")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
+            else -> s.toDouble().takeIf { it.isFinite() }
+        }
+    }
+
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
 // Code generated by sngl (android) from format_list.sngl; DO NOT EDIT.
 
@@ -730,29 +746,21 @@ window.__sngl_boot = () => {
   function __list_appendFormat__list_int(this__l0, out, sep, _item) {
     let out__own = out;
     for (const [i, x] of this__l0.entries()) {
-      ;
       if (i > 0) {
-        ;
         out__own += sep;
       }
-      ;
       out__own = __int_appendFormat(x, out__own, _item.base, _item.width, _item.pad);
     }
-    ;
     return out__own;
   }
   function __list_appendFormat__list_Hue(this__l0, out, sep, _item) {
     let out__own = out;
     for (const [i, x] of this__l0.entries()) {
-      ;
       if (i > 0) {
-        ;
         out__own += sep;
       }
-      ;
       out__own += String(x);
     }
-    ;
     return out__own;
   }
   function __int_appendFormat(x, out, base, width, pad) {
@@ -762,42 +770,32 @@ window.__sngl_boot = () => {
   }
   function _baseText(x, base) {
     if (base < 2 || base > 36) {
-      ;
       return String(x);
     }
-    ;
     if (x === 0) {
-      ;
       return "0";
     }
-    ;
     let out = "";
     let m = Math.abs(x);
     while (m > 0) {
-      ;
       let d = m % base;
       out = "0123456789abcdefghijklmnopqrstuvwxyz".substring(d, d + 1) + out;
       m = Math.trunc(m / base);
     }
-    ;
     return x < 0 ? "-" + out : out;
   }
   function _fixedText(x, places) {
     let scale = 1;
     let i = 0;
     while (i < places) {
-      ;
       scale = scale * 10;
       i = i + 1;
     }
-    ;
-    let r = Math.trunc(Math.round(Math.abs(x) * parseFloat(scale)));
+    let r = Math.trunc(Math.round(Math.abs(x) * scale));
     let sign = x < 0 && r !== 0 ? "-" : "";
     if (places === 0) {
-      ;
       return sign + String(r);
     }
-    ;
     return sign + String(Math.trunc(r / scale)) + "." + _fill(String(r % scale), places, "0");
   }
   function _padded(text, width, pad) {
@@ -808,10 +806,8 @@ window.__sngl_boot = () => {
     let digits = text.substring(sign.length, text.length);
     let fill = "";
     while (pad !== "" && sign.length + fill.length + digits.length < width) {
-      ;
       fill = fill + pad;
     }
-    ;
     return sign + fill + digits;
   }
   if (typeof window !== "undefined") {
@@ -838,8 +834,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:7ed2aab12c80a2cfdafdacd2c056eaa4
+pass sha256:ef06c8a5193abe0394167bf6f52ded6e
 -- run/kotlin/android --
-pass sha256:0139b45d701d5c889e6c7ac21a488375
+pass sha256:bda55e19e10cfbe85947cf872eb5030e
 -- run/none/html --
-pass sha256:4245592b7996d7a78e955437d0777ac8
+pass sha256:578dd7402a9a63f16f121a6eee8bc22e

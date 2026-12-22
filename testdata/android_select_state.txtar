@@ -170,12 +170,6 @@ data class Color(
         if (a < 255u) "rgba($r,$g,$b,${a.toInt() / 255.0})" else String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 enum class SnglFlexDirection(private val sngl: String) {
     UNSET("unset"),
     ROW("row"),
@@ -316,14 +310,10 @@ class MainScreenState {
         	var __held_value = listOf(Choice__record__string(label = "x", value = "x"))[at].value
         	one = __held_value
         }
-        __after_sngl_platform_android_choose__inst0()
     }
     fun created__inst0(saved: android.os.Bundle?) {
         edgeToEdge(self__inst1)
         SnglProcess.start(self__inst1)
-    }
-    fun __after_sngl_platform_android_choose__inst0() {
-        return
     }
 }
 
@@ -805,4 +795,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:fea69de2529f4e10a5f3957042d8668a
+pass sha256:4cb959113c8b74d75c17379d267226ff

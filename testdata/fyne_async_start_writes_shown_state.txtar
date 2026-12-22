@@ -36,7 +36,6 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
-	"os"
 )
 
 // Model holds the state for this SNGL UI.
@@ -80,9 +79,8 @@ func (m *Model) __n0_visible_handler(__visible bool) {
 
 func (m *Model) __n2_click_handler() {
 	var __async_read0 int = m.n__inst0
-	_ = __async_read0
 	go func() {
-		var __offw0 int = (__async_read0 + 1)
+		var __offw0 int = __async_read0 + 1
 		__snglDo(func() {
 			m.n__inst0 = __offw0
 			m.__n1.SetText(fmt.Sprint(m.n__inst0))
@@ -132,7 +130,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:19e640389003084393b470ec2d4b2ddc
+pass sha256:5726d011a87d17e4abb5697677d80bdc

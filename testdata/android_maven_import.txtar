@@ -55,12 +55,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     var visible__inst0 by mutableStateOf(true)
     var __live_self__inst1: ComponentActivity? = null
@@ -229,7 +223,7 @@ const component library[F any] F {
     manifest.receiver(name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver", exported=false, enabled="true", directBootAware=false, from="androidx.work:work-runtime:2.10.0")
 }
 -- run/kotlin/android --
-pass sha256:70398ce347af817cbda27055b68bc7a9
+pass sha256:7c923b21099fdaabdf83dbc7070c2deb
 -- testrun/maven/1 --
 sha256:1ff38ed71cd398bcc5de09be5f0cfbcf
 {

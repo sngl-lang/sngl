@@ -94,11 +94,9 @@ body { font-family: system-ui, sans-serif; }
       if (__effect0_j >= __effect0_desired.length) {
         __effect0_key = __effect0_live[__effect0_j];
         __effect0_unmount();
-      } else {
-        if (__effect0_desired[__effect0_j] !== __effect0_live[__effect0_j]) {
-          __effect0_key = __effect0_live[__effect0_j];
-          __effect0_unmount();
-        }
+      } else if (__effect0_desired[__effect0_j] !== __effect0_live[__effect0_j]) {
+        __effect0_key = __effect0_live[__effect0_j];
+        __effect0_unmount();
       }
     }
   }
@@ -107,11 +105,9 @@ body { font-family: system-ui, sans-serif; }
       if (__effect0_i >= __effect0_live.length) {
         __effect0_key = __effect0_k;
         __effect0_mount();
-      } else {
-        if (__effect0_live[__effect0_i] !== __effect0_k) {
-          __effect0_key = __effect0_k;
-          __effect0_mount();
-        }
+      } else if (__effect0_live[__effect0_i] !== __effect0_k) {
+        __effect0_key = __effect0_k;
+        __effect0_mount();
       }
     }
     __effect0_live = __effect0_desired;
@@ -163,4 +159,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:4933ca4109457646829e2a032e1c5695
+pass sha256:2ded0d1ba0510d03a92d8d3cedab5fec

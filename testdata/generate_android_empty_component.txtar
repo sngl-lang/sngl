@@ -61,12 +61,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     var visible__inst0 by mutableStateOf(true)
     var __live_self__inst1: ComponentActivity? = null
@@ -278,4 +272,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:f9e0b20e38b309fb1e42aabb2b60fcbf
+pass sha256:689dfd0e6c6f4e6f29491e0619ad1ca1

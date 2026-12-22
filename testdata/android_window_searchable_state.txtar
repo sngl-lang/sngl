@@ -52,12 +52,6 @@ import androidx.compose.material3.Text
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     var home__inst0 by mutableStateOf(true)
     var open__inst0 by mutableStateOf(false)
@@ -382,4 +376,4 @@ fun SnglMenuEntry(label: String, enabled: Boolean, checked: Boolean, modifier: M
     )
 }
 -- run/kotlin/android --
-pass sha256:53177c9a3d23c71deab0c67dfed1452b
+pass sha256:9d1cb6b54e015d5ec9fc3dcea4559a2b

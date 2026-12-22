@@ -102,11 +102,11 @@ var _canvasSurface0 snglcanvas.Surface
 
 func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style{StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Text(1.0, 1.0, "hi")
 	ctx.Restore()
 	ctx.Save()
-	ApplyStyle(ctx, Style{Fill: color.NRGBA{}, Stroke: color.NRGBA{}, StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
+	ApplyStyle(ctx, Style{StrokeWidth: 1.0, LineCap: "butt", LineJoin: "miter", FontSize: 16.0, FontFamily: "sans-serif"})
 	ctx.Rect(0.0, 0.0, 10.0, 5.0)
 	ctx.Restore()
 }
@@ -167,7 +167,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.visible__inst0 {
 				m.visible__inst0 = false
 			}
-			if !(m.visible__inst0) {
+			if !m.visible__inst0 {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -270,6 +270,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:d15987d431e055726cea4b3ccb75cbdc
+pass sha256:7a8960e8e643dbd0b72d5fc20f7ee82f
 -- run/none/html --
 pass sha256:6223c82047b9a1d1c29598fe527dcfae

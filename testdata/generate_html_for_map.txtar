@@ -48,11 +48,9 @@ body { font-family: system-ui, sans-serif; }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", function() {
     for (const [k, v] of state.scores__inst0.entries()) {
-      ;
       state.total__inst0 = state.total__inst0 + v;
       __n1.textContent = String(state.total__inst0);
     }
-    ;
   });
   function __sngl_init() {
     __n1.textContent = String(state.total__inst0);
@@ -62,4 +60,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:6d0a1c7ac2bf636c898116ed42fc4b56
+pass sha256:96a41969b7d0b55741da0d7b01b7643a

@@ -209,57 +209,43 @@ window.__sngl_boot = () => {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __identified1(__xs) {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function __snglTeardown() {
     for (const [__inst5_live_dk, __inst5_live_dv] of __inst5_live.entries()) {
-      ;
       __inst5_live_dv.__destroy();
     }
-    ;
     __inst5_live = /* @__PURE__ */ new Map([]);
     for (const [__inst3_live_dk, __inst3_live_dv] of __inst3_live.entries()) {
-      ;
       __inst3_live_dv.__destroy();
     }
-    ;
     __inst3_live = /* @__PURE__ */ new Map([]);
     for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      ;
       let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
       __inst1_live[__inst1_live_dj].__destroy();
     }
-    ;
     __inst1_live = [];
   }
   if (typeof window !== "undefined") {
@@ -294,11 +280,9 @@ window.__sngl_boot = () => {
         if (__effect0_j >= __effect0_desired.length) {
           __effect0_key = __effect0_live[__effect0_j];
           __effect0_unmount();
-        } else {
-          if (__effect0_desired[__effect0_j] !== __effect0_live[__effect0_j]) {
-            __effect0_key = __effect0_live[__effect0_j];
-            __effect0_unmount();
-          }
+        } else if (__effect0_desired[__effect0_j] !== __effect0_live[__effect0_j]) {
+          __effect0_key = __effect0_live[__effect0_j];
+          __effect0_unmount();
         }
       }
     }
@@ -307,11 +291,9 @@ window.__sngl_boot = () => {
         if (__effect0_i >= __effect0_live.length) {
           __effect0_key = __effect0_k;
           __effect0_mount();
-        } else {
-          if (__effect0_live[__effect0_i] !== __effect0_k) {
-            __effect0_key = __effect0_k;
-            __effect0_mount();
-          }
+        } else if (__effect0_live[__effect0_i] !== __effect0_k) {
+          __effect0_key = __effect0_k;
+          __effect0_mount();
         }
       }
       __effect0_live = __effect0_desired;
@@ -471,9 +453,6 @@ window.__sngl_boot = () => {
               __n5 = __inst1_live[__inst1_i];
               __n5.__set_label("x");
             } else {
-              if (__inst1_live.length > __inst1_i) {
-                __inst1_live[__inst1_i].__destroy();
-              }
               let __n5__made = __cf_row({ label: "x" });
               __n5 = __n5__made;
             }
@@ -536,9 +515,6 @@ window.__sngl_boot = () => {
               __n6.__set___p0(it);
               __n6.__set___p1(decorate__inst0());
             } else {
-              if (__inst3_live.has(__key4)) {
-                (__inst3_live.has(__key4) ? __inst3_live.get(__key4) : null).__destroy();
-              }
               let __n6__made = __cf___child0({ __p0: it, __p1: decorate__inst0() });
               __n6 = __n6__made;
             }
@@ -602,9 +578,6 @@ window.__sngl_boot = () => {
               });
               __n7.__set_label(item.elem);
             } else {
-              if (__inst5_live.has(__key6)) {
-                (__inst5_live.has(__key6) ? __inst5_live.get(__key6) : null).__destroy();
-              }
               let __n7__made = __cf_pick({ label: item.elem, onpick: (s) => {
                 state.picked__inst0 = s;
                 __n4.textContent = "picked=" + state.picked__inst0;
@@ -663,10 +636,8 @@ window.__sngl_boot = () => {
   $5.addEventListener("click", function() {
     state.suffix__inst0 = "?";
     for (const [__inst3_live_uk, __inst3_live_uv] of __inst3_live.entries()) {
-      ;
       __inst3_live_uv.__set___p1(decorate__inst0());
     }
-    ;
   });
   function __sngl_init() {
     __n3.textContent = state.lbl__inst0;
@@ -679,7 +650,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:664736eee9087b22ea332758f971fb4e
+pass sha256:0fd0f18a48cafe9d30747748e618abca
 -- testrun/html/none/component_browser_instances.sngl/decorated/1 --
 sha256:c9591cef77417ec20fe4ba1221d4280e
 {

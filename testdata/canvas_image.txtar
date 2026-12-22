@@ -148,7 +148,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.visible__inst0 {
 				m.visible__inst0 = false
 			}
-			if !(m.visible__inst0) {
+			if !m.visible__inst0 {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -263,6 +263,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:0b06c5c70be4082c9e2831c669e144c3
+pass sha256:5e27c92d7357d4a7c1a7decb4e741164
 -- run/none/html --
 pass sha256:c058555c64d5cf850d825d767895d013

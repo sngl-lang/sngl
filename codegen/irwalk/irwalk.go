@@ -127,19 +127,17 @@ func EvalExpr(r Renderer, e ir.Expr) string {
 		// out, and spells the rest. One it omits is not evaluated, which would
 		// ask for the imports it names.
 		omits := func(ir.FieldInit) bool { return false }
-		if o, ok := r.(interface{ OmitsField(ir.FieldInit) bool }); ok {
+		if o, ok := r.(interface{ OmitsField(ir.FieldInit) bool }); ok && !isEnumLit(n) {
 			omits = o.OmitsField
 		}
 		full := *n
 		full.Fields = make([]ir.FieldInit, 0, len(n.Fields))
-		n.EachField(func(f ir.FieldInit) {
-			if !omits(f) {
-				full.Fields = append(full.Fields, f)
-			}
-		})
+		n.EachField(func(f ir.FieldInit) { full.Fields = append(full.Fields, f) })
 		fieldStrs := make([]string, len(full.Fields))
 		for i, f := range full.Fields {
-			fieldStrs[i] = EvalExpr(r, f.Value)
+			if !omits(f) {
+				fieldStrs[i] = EvalExpr(r, f.Value)
+			}
 		}
 		return r.StructLit(&full, fieldStrs)
 	case *ir.Spread:
@@ -404,4 +402,9 @@ func EvalMutTarget(r Renderer, e ir.Expr) string {
 	default:
 		return EvalExpr(r, e)
 	}
+}
+
+func isEnumLit(n *ir.StructLit) bool {
+	_, _, ok := ir.EnumLitMember(n)
+	return ok
 }

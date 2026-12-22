@@ -138,12 +138,6 @@ data class _page__value(
     var meta: Meta = Meta()
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 inline fun <reified T> snglNavType(): NavType<T> = object : NavType<T>(isNullableAllowed = false) {
     override fun get(bundle: Bundle, key: String): T? = bundle.getString(key)?.let { Json.decodeFromString<T>(it) }
     override fun parseValue(value: String): T = Json.decodeFromString<T>(Uri.decode(value))
@@ -462,4 +456,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:2f33ed0ee0bc6a60be0e51fb81a5479f
+pass sha256:feff939e96e1e1556fd51e50212d66bb

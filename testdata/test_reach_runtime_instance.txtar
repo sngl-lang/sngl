@@ -122,26 +122,11 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
-	"image/color"
 	"os"
 	"strings"
 )
-
-func snglOptEqual[T comparable](p, q *T) bool {
-	if p == nil || q == nil {
-		return p == q
-	}
-	return *p == *q
-}
-
-type Measurement struct {
-	Px  float64
-	Em  float64
-	Rem float64
-}
 
 type Test struct {
 }
@@ -149,60 +134,6 @@ type Test struct {
 type __anon_id_elem_c6a818 struct {
 	Id   string
 	Elem string
-}
-
-type Style struct {
-	Padding        *Measurement
-	PaddingTop     *Measurement
-	PaddingRight   *Measurement
-	PaddingBottom  *Measurement
-	PaddingLeft    *Measurement
-	PaddingX       *Measurement
-	PaddingY       *Measurement
-	Margin         *Measurement
-	MarginTop      *Measurement
-	MarginRight    *Measurement
-	MarginBottom   *Measurement
-	MarginLeft     *Measurement
-	MarginX        *Measurement
-	MarginY        *Measurement
-	Gap            *Measurement
-	Width          *Measurement
-	MinWidth       *Measurement
-	Height         *Measurement
-	MaxWidth       *Measurement
-	MaxHeight      *Measurement
-	Flex           *float64
-	FlexDirection  string
-	AlignItems     string
-	JustifyContent string
-	Position       string
-	Top            *Measurement
-	Bottom         *Measurement
-	Left           *Measurement
-	Right          *Measurement
-	ZIndex         *int
-	Color          *color.NRGBA
-	FontSize       *Measurement
-	FontFamily     string
-	FontWeight     string
-	FontStyle      string
-	TextAlign      string
-	MaxLines       *int
-	WhiteSpace     string
-	Background     *color.NRGBA
-	BorderRadius   *Measurement
-	BorderColor    *color.NRGBA
-	BorderWidth    *Measurement
-	Border         string
-	BorderBottom   string
-	BorderLeft     string
-	BorderCollapse string
-	BorderStyle    string
-	Opacity        *float64
-	Cursor         string
-	Display        string
-	ListStyleType  string
 }
 
 type ErrorEvent struct {
@@ -329,275 +260,18 @@ func __identified0(__xs []string) []__anon_id_elem_c6a818 {
 	__out := []__anon_id_elem_c6a818{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
-		var __n int = func() int {
-			if __v, __ok := __seen[__id]; __ok {
-				return __v
-			}
-			return 0
-		}()
-		__seen[__id] = (__n + 1)
+		var __n int = __seen[__id]
+		__seen[__id] = __n + 1
 		if __n > 0 {
-			__id = ((__id + "#") + fmt.Sprint(__n))
+			__id = __id + "#" + fmt.Sprint(__n)
 		}
 		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
 	}
 	return __out
 }
 
-func BoxLook(s Style, words bool) lipgloss.Style {
-	if func(_a1, _b2 Style) bool {
-		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
-	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
-		return lipgloss.NewStyle()
-	}
-	l := lipgloss.NewStyle()
-	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
-	}
-	if s.Background != nil {
-		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
-	}
-	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
-		l = l.Bold(true)
-	}
-	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
-		l = l.Faint(true)
-	}
-	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
-		l = l.Italic(true)
-	}
-	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		var __lt0 lipgloss.Position
-		switch s.TextAlign {
-		case "center":
-			__lt0 = lipgloss.Center
-		case "right":
-			__lt0 = lipgloss.Right
-		default:
-			__lt0 = lipgloss.Left
-		}
-		l = l.AlignHorizontal(__lt0)
-	}
-	var __lt2 bool
-	if s.BorderWidth != nil {
-		var __lt1 float64
-		if s.BorderWidth == nil {
-			__lt1 = 0.0
-		} else {
-			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
-		}
-		__lt2 = (__lt1 > 0.0)
-	} else {
-		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
-	}
-	if __lt2 {
-		var __lt3 lipgloss.Border
-		switch s.BorderStyle {
-		case "double":
-			__lt3 = lipgloss.DoubleBorder()
-		case "dashed", "dotted":
-			__lt3 = tui.DashedBorder()
-		default:
-			var __lt4 lipgloss.Border
-			if s.BorderRadius != nil {
-				__lt4 = lipgloss.RoundedBorder()
-			} else {
-				__lt4 = lipgloss.NormalBorder()
-			}
-			__lt3 = __lt4
-		}
-		l = l.Border(__lt3)
-		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
-		}
-	}
-	var __lt6 *Measurement
-	if s.MarginTop != nil {
-		__lt6 = s.MarginTop
-	} else {
-		var __lt5 *Measurement
-		if s.MarginY != nil {
-			__lt5 = s.MarginY
-		} else {
-			__lt5 = s.Margin
-		}
-		__lt6 = __lt5
-	}
-	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
-	var __lt8 *Measurement
-	if s.MarginRight != nil {
-		__lt8 = s.MarginRight
-	} else {
-		var __lt7 *Measurement
-		if s.MarginX != nil {
-			__lt7 = s.MarginX
-		} else {
-			__lt7 = s.Margin
-		}
-		__lt8 = __lt7
-	}
-	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
-	var __lt10 *Measurement
-	if s.MarginBottom != nil {
-		__lt10 = s.MarginBottom
-	} else {
-		var __lt9 *Measurement
-		if s.MarginY != nil {
-			__lt9 = s.MarginY
-		} else {
-			__lt9 = s.Margin
-		}
-		__lt10 = __lt9
-	}
-	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
-	var __lt12 *Measurement
-	if s.MarginLeft != nil {
-		__lt12 = s.MarginLeft
-	} else {
-		var __lt11 *Measurement
-		if s.MarginX != nil {
-			__lt11 = s.MarginX
-		} else {
-			__lt11 = s.Margin
-		}
-		__lt12 = __lt11
-	}
-	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
-	var __lt14 *Measurement
-	if s.PaddingTop != nil {
-		__lt14 = s.PaddingTop
-	} else {
-		var __lt13 *Measurement
-		if s.PaddingY != nil {
-			__lt13 = s.PaddingY
-		} else {
-			__lt13 = s.Padding
-		}
-		__lt14 = __lt13
-	}
-	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
-	var __lt16 *Measurement
-	if s.PaddingRight != nil {
-		__lt16 = s.PaddingRight
-	} else {
-		var __lt15 *Measurement
-		if s.PaddingX != nil {
-			__lt15 = s.PaddingX
-		} else {
-			__lt15 = s.Padding
-		}
-		__lt16 = __lt15
-	}
-	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
-	var __lt18 *Measurement
-	if s.PaddingBottom != nil {
-		__lt18 = s.PaddingBottom
-	} else {
-		var __lt17 *Measurement
-		if s.PaddingY != nil {
-			__lt17 = s.PaddingY
-		} else {
-			__lt17 = s.Padding
-		}
-		__lt18 = __lt17
-	}
-	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
-	var __lt20 *Measurement
-	if s.PaddingLeft != nil {
-		__lt20 = s.PaddingLeft
-	} else {
-		var __lt19 *Measurement
-		if s.PaddingX != nil {
-			__lt19 = s.PaddingX
-		} else {
-			__lt19 = s.Padding
-		}
-		__lt20 = __lt19
-	}
-	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
-	if s.Width != nil {
-		l = l.Width(CellsOf(s.Width))
-	}
-	if s.Height != nil {
-		l = l.Height(RowsOf(s.Height))
-	}
-	if s.MaxWidth != nil {
-		l = l.MaxWidth(CellsOf(s.MaxWidth))
-	}
-	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt21 int
-		if s.MaxLines == nil {
-			__lt21 = 0
-		} else {
-			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
-		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
-	}
-	return l
-}
-
-func PxOf(m__l0 *Measurement) float64 {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	return __lt0
-}
-
-func CellsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 8))
-	}
-	return __lt1
-}
-
-func RowsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 16))
-	}
-	return __lt1
-}
-
-func LineCap(height__l0 int, lines int) int {
-	var __lt1 int
-	if height__l0 == 0 {
-		__lt1 = lines
-	} else {
-		var __lt0 int
-		if lines == 0 {
-			__lt0 = height__l0
-		} else {
-			__lt0 = min(height__l0, lines)
-		}
-		__lt1 = __lt0
-	}
-	return __lt1
-}
-
 func (m *Model) __fire_r_tapped__t0(k int, __copy0 int) {
-	m.log = (m.log + ((m.names[__copy0] + fmt.Sprint(k)) + ";"))
+	m.log = m.log + (m.names[__copy0] + fmt.Sprint(k) + ";")
 }
 
 func (m *Model) reset__inst0() {
@@ -609,7 +283,7 @@ func (m *Model) __effect0_enter() {
 	if m.show {
 		__effect0_fresh := true
 		if len(m.__effect0_desired) < len(m.__effect0_live) {
-			__effect0_fresh = (m.__effect0_live[len(m.__effect0_desired)] != true)
+			__effect0_fresh = m.__effect0_live[len(m.__effect0_desired)] != true
 		}
 		if __effect0_fresh {
 			m.hits__inst0 = 0
@@ -632,19 +306,12 @@ func (m *Model) __effect1_enter() {
 			return -1
 		}()
 		if __effect1_at >= 0 {
-			__effect1_fresh = (m.__effect1_live[__effect1_at] != n.Id)
+			__effect1_fresh = m.__effect1_live[__effect1_at] != n.Id
 		}
 		m.__effect1_pathAt[n.Id] = len(m.__effect1_paths)
 		m.__effect1_paths = append(m.__effect1_paths, n.Id)
 		if __effect1_fresh {
-			var __cell1_taps__inst0 int = func() int {
-				if __v, __ok := m.taps__inst0[n.Id]; __ok {
-					return __v
-				}
-				return 0
-			}()
-			__cell1_taps__inst0 = 0
-			m.taps__inst0[n.Id] = __cell1_taps__inst0
+			m.taps__inst0[n.Id] = 0
 		}
 		m.__effect1_desired = append(m.__effect1_desired, n.Id)
 	}
@@ -661,9 +328,9 @@ func (m *Model) __effects0_settle() {
 			m.__effects0_settling = true
 			m.__effects0_pending = true
 			m.__effects0_steps = 0
-			for m.__effects0_pending && (m.__effects0_steps < 512) {
+			for m.__effects0_pending && m.__effects0_steps < 512 {
 				m.__effects0_pending = false
-				m.__effects0_steps = (m.__effects0_steps + 1)
+				m.__effects0_steps = m.__effects0_steps + 1
 				m.__effect0_enter()
 				m.__effect1_enter()
 			}
@@ -678,7 +345,7 @@ func (m *Model) __effects0_settle() {
 func (m *Model) __focusLoop1_len() int {
 	var __focusCount int = 0
 	for range __identified0(m.names) {
-		__focusCount = (__focusCount + 1)
+		__focusCount = __focusCount + 1
 	}
 	return __focusCount
 }
@@ -688,7 +355,7 @@ func (m *Model) __focusShown() bool {
 		return m.show
 	}
 	if m.__focusID == 1 {
-		return (m.__focusLoop1_len() > 0)
+		return m.__focusLoop1_len() > 0
 	}
 	return true
 }
@@ -697,39 +364,31 @@ func (m *Model) __focusStepNext() {
 	if m.__focusID == 0 {
 		m.__focusID = 1
 		m.__focusLoop1_cursor = 0
-	} else {
-		if m.__focusID == 1 {
-			var __focusLen int = m.__focusLoop1_len()
-			if (m.__focusLoop1_cursor + 1) < __focusLen {
-				m.__focusLoop1_cursor = (m.__focusLoop1_cursor + 1)
-			} else {
-				m.__focusID = 2
-			}
+	} else if m.__focusID == 1 {
+		var __focusLen int = m.__focusLoop1_len()
+		if m.__focusLoop1_cursor+1 < __focusLen {
+			m.__focusLoop1_cursor = m.__focusLoop1_cursor + 1
 		} else {
-			if m.__focusID == 2 {
-				m.__focusID = 0
-			}
+			m.__focusID = 2
 		}
+	} else if m.__focusID == 2 {
+		m.__focusID = 0
 	}
 }
 
 func (m *Model) __focusStepPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 2
-	} else {
-		if m.__focusID == 1 {
-			if m.__focusLoop1_cursor > 0 {
-				m.__focusLoop1_cursor = (m.__focusLoop1_cursor - 1)
-			} else {
-				m.__focusID = 0
-			}
+	} else if m.__focusID == 1 {
+		if m.__focusLoop1_cursor > 0 {
+			m.__focusLoop1_cursor = m.__focusLoop1_cursor - 1
 		} else {
-			if m.__focusID == 2 {
-				var __focusLen int = m.__focusLoop1_len()
-				m.__focusID = 1
-				m.__focusLoop1_cursor = (__focusLen - 1)
-			}
+			m.__focusID = 0
 		}
+	} else if m.__focusID == 2 {
+		var __focusLen int = m.__focusLoop1_len()
+		m.__focusID = 1
+		m.__focusLoop1_cursor = __focusLen - 1
 	}
 }
 
@@ -873,34 +532,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0 && (m.__pressing || m.__focusShown()):
-			m.hits__inst0 = (m.hits__inst0 + 1)
+			m.hits__inst0 = m.hits__inst0 + 1
 		case msg.Code == tea.KeyEnter && m.__focusID == 1 && (m.__pressing || m.__focusShown()):
 			func() {
 				__focusPos1 := 0
-				for i, n := range __identified0(m.names) {
-					_ = i
-					_ = n
+				for _, n := range __identified0(m.names) {
 					if m.__focusLoop1_cursor == __focusPos1 {
-						var __cell2_taps__inst0 int = func() int {
-							if __v, __ok := m.taps__inst0[n.Id]; __ok {
-								return __v
-							}
-							return 0
-						}()
-						__cell2_taps__inst0 = (func() int {
-							if __v, __ok := m.taps__inst0[n.Id]; __ok {
-								return __v
-							}
-							return 0
-						}() + 1)
-						m.taps__inst0[n.Id] = __cell2_taps__inst0
-						var __held_k int = func() int {
-							if __v, __ok := m.taps__inst0[n.Id]; __ok {
-								return __v
-							}
-							return 0
-						}()
-						m.log = (m.log + ((n.Elem + fmt.Sprint(__held_k)) + ";"))
+						m.taps__inst0[n.Id] = m.taps__inst0[n.Id] + 1
+						var __held_k int = m.taps__inst0[n.Id]
+						m.log = m.log + (n.Elem + fmt.Sprint(__held_k) + ";")
 						return
 					}
 					__focusPos1++
@@ -963,9 +603,7 @@ func (m *Model) tapClick() {
 			pos int
 		}
 		__focusPos1 := 0
-		for i, n := range __identified0(m.names) {
-			_ = i
-			_ = n
+		for i := range __identified0(m.names) {
 			__at = append(__at, struct {
 				key string
 				pos int
@@ -1003,9 +641,7 @@ func (m *Model) tapClickAt(key string) {
 			pos int
 		}
 		__focusPos1 := 0
-		for i, n := range __identified0(m.names) {
-			_ = i
-			_ = n
+		for i := range __identified0(m.names) {
 			__at = append(__at, struct {
 				key string
 				pos int
@@ -1059,12 +695,7 @@ func (m *Model) donePresent() bool {
 
 func (m *Model) finPresentAt(key string) bool {
 	for i, n := range __identified0(m.names) {
-		if func() int {
-			if __v, __ok := m.taps__inst0[n.Id]; __ok {
-				return __v
-			}
-			return 0
-		}() >= 2 {
+		if m.taps__inst0[n.Id] >= 2 {
 			if key == fmt.Sprint(i) {
 				return true
 			}
@@ -1083,23 +714,23 @@ func (m Model) View() tea.View {
 	if m.show {
 		var part0_0Parts []string
 		var part0_0Part_0 string
-		part0_0Part_0Text := fmt.Sprint((("[one:" + fmt.Sprint(m.hits__inst0)) + "]"))
-		part0_0Part_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_0Part_0Text).Render(part0_0Part_0Text)
+		part0_0Part_0Text := "[one:" + fmt.Sprint(m.hits__inst0) + "]"
+		part0_0Part_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_0Part_0Text).Render(part0_0Part_0Text)
 		part0_0Parts = append(part0_0Parts, part0_0Part_0)
 		var part0_0Part_1 string
-		part0_0Part_1Focused := (m.__focusID == 0) && m.__focusShown()
+		part0_0Part_1Focused := m.__focusID == 0 && m.__focusShown()
 		part0_0Part_1Prefix := " "
 		if part0_0Part_1Focused {
 			part0_0Part_1Prefix = ">"
 		}
-		part0_0Part_1Text := part0_0Part_1Prefix + " " + fmt.Sprint("hit")
-		part0_0Part_1 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_0Part_1Focused), tui.Avail(m.width), part0_0Part_1Text).Render(part0_0Part_1Text)
+		part0_0Part_1Text := part0_0Part_1Prefix + " " + "hit"
+		part0_0Part_1 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_0Part_1Focused), tui.Avail(m.width), part0_0Part_1Text).Render(part0_0Part_1Text)
 		part0_0Part_1 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_0Part_1)
 		part0_0Parts = append(part0_0Parts, part0_0Part_1)
 		var part0_0Part_2 string
 		if m.hits__inst0 >= 2 {
-			part0_0Part_2Text := fmt.Sprint("done")
-			part0_0Part_2 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_0Part_2Text).Render(part0_0Part_2Text)
+			part0_0Part_2Text := "done"
+			part0_0Part_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_0Part_2Text).Render(part0_0Part_2Text)
 		}
 		if part0_0Part_2 != "" {
 			part0_0Parts = append(part0_0Parts, part0_0Part_2)
@@ -1111,40 +742,27 @@ func (m Model) View() tea.View {
 	}
 	var part0_1 string
 	__focusPos1 := 0
-	_ = __focusPos1
 	var part0_1Items []string
 	for i, n := range __identified0(m.names) {
-		_ = i
-		_ = n
 		var part0_1Item_0 string
-		part0_1Item_0Text := fmt.Sprint((((("<" + (fmt.Sprint(i) + n.Elem)) + ":") + fmt.Sprint(func() int {
-			if __v, __ok := m.taps__inst0[n.Id]; __ok {
-				return __v
-			}
-			return 0
-		}())) + ">"))
-		part0_1Item_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_1Item_0Text).Render(part0_1Item_0Text)
+		part0_1Item_0Text := "<" + (fmt.Sprint(i) + n.Elem) + ":" + fmt.Sprint(m.taps__inst0[n.Id]) + ">"
+		part0_1Item_0 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_1Item_0Text).Render(part0_1Item_0Text)
 		part0_1Items = append(part0_1Items, part0_1Item_0)
 		var part0_1Item_1 string
-		part0_1Item_1Focused := ((m.__focusID == 1) && (m.__focusLoop1_cursor == __focusPos1)) && m.__focusShown()
+		part0_1Item_1Focused := m.__focusID == 1 && m.__focusLoop1_cursor == __focusPos1 && m.__focusShown()
 		part0_1Item_1Prefix := " "
 		if part0_1Item_1Focused {
 			part0_1Item_1Prefix = ">"
 		}
-		part0_1Item_1Text := part0_1Item_1Prefix + " " + fmt.Sprint("tap")
-		part0_1Item_1 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_1Item_1Focused), tui.Avail(m.width), part0_1Item_1Text).Render(part0_1Item_1Text)
+		part0_1Item_1Text := part0_1Item_1Prefix + " " + "tap"
+		part0_1Item_1 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_1Item_1Focused), tui.Avail(m.width), part0_1Item_1Text).Render(part0_1Item_1Text)
 		part0_1Item_1 = m.__clicks.Mark(snglStop{slot: 1, pos: __focusPos1, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_1Item_1)
 		__focusPos1++
 		part0_1Items = append(part0_1Items, part0_1Item_1)
 		var part0_1Item_2 string
-		if func() int {
-			if __v, __ok := m.taps__inst0[n.Id]; __ok {
-				return __v
-			}
-			return 0
-		}() >= 2 {
-			part0_1Item_2Text := fmt.Sprint("fin")
-			part0_1Item_2 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part0_1Item_2Text).Render(part0_1Item_2Text)
+		if m.taps__inst0[n.Id] >= 2 {
+			part0_1Item_2Text := "fin"
+			part0_1Item_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0_1Item_2Text).Render(part0_1Item_2Text)
 		}
 		if part0_1Item_2 != "" {
 			part0_1Items = append(part0_1Items, part0_1Item_2)
@@ -1155,13 +773,13 @@ func (m Model) View() tea.View {
 		part0Children = append(part0Children, part0_1)
 	}
 	var part0_2 string
-	part0_2Focused := (m.__focusID == 2) && m.__focusShown()
+	part0_2Focused := m.__focusID == 2 && m.__focusShown()
 	part0_2Prefix := " "
 	if part0_2Focused {
 		part0_2Prefix = ">"
 	}
-	part0_2Text := part0_2Prefix + " " + fmt.Sprint("t")
-	part0_2 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0_2Focused), tui.Avail(m.width), part0_2Text).Render(part0_2Text)
+	part0_2Text := part0_2Prefix + " " + "t"
+	part0_2 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0_2Focused), tui.Avail(m.width), part0_2Text).Render(part0_2Text)
 	part0_2 = m.__clicks.Mark(snglStop{slot: 2, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0_2)
 	part0Children = append(part0Children, part0_2)
 	part0 = lipgloss.JoinVertical(lipgloss.Left, part0Children...)
@@ -1218,10 +836,10 @@ func TestReachesOneCopy(t *testing.T) {
 	if (1 < len(c.names)) {
 		if !(!c.finPresentAt("1")) { t.Errorf("assert failed: %s", "!c.finPresentAt(\"1\")") }
 		c.tapClickAt("1")
-		if !((func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }() == 1)) { t.Errorf("assert failed: %s", "(func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }() == 1)") }
-		if !((func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[0].Id]; __ok { return __v }; return 0 }() == 0)) { t.Errorf("assert failed: %s", "(func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[0].Id]; __ok { return __v }; return 0 }() == 0)") }
+		if !((c.taps__inst0[__identified0(c.names)[1].Id] == 1)) { t.Errorf("assert failed: %s", "(c.taps__inst0[__identified0(c.names)[1].Id] == 1)") }
+		if !((c.taps__inst0[__identified0(c.names)[0].Id] == 0)) { t.Errorf("assert failed: %s", "(c.taps__inst0[__identified0(c.names)[0].Id] == 0)") }
 		if !((("1" + c.names[1]) == "1b")) { t.Errorf("assert failed: %s", "((\"1\" + c.names[1]) == \"1b\")") }
-		if !(((((("<" + ("1" + c.names[1])) + ":") + fmt.Sprint(func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }())) + ">") == "<1b:1>")) { t.Errorf("assert failed: %s", "(((((\"<\" + (\"1\" + c.names[1])) + \":\") + fmt.Sprint(func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }())) + \">\") == \"<1b:1>\")") }
+		if !(((((("<" + ("1" + c.names[1])) + ":") + fmt.Sprint(c.taps__inst0[__identified0(c.names)[1].Id])) + ">") == "<1b:1>")) { t.Errorf("assert failed: %s", "(((((\"<\" + (\"1\" + c.names[1])) + \":\") + fmt.Sprint(c.taps__inst0[__identified0(c.names)[1].Id])) + \">\") == \"<1b:1>\")") }
 		c.tapClickAt("1")
 		if !(c.finPresentAt("1")) { t.Errorf("assert failed: %s", "c.finPresentAt(\"1\")") }
 		if !(!c.finPresentAt("0")) { t.Errorf("assert failed: %s", "!c.finPresentAt(\"0\")") }
@@ -1237,7 +855,7 @@ func TestFiresACopysEvent(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.__fire_r_tapped__t0(7, 0)
 	if !((c.log == "a7;")) { t.Errorf("assert failed: %s", "(c.log == \"a7;\")") }
-	if !((func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[0].Id]; __ok { return __v }; return 0 }() == 0)) { t.Errorf("assert failed: %s", "(func() int { if __v, __ok := c.taps__inst0[__identified0(c.names)[0].Id]; __ok { return __v }; return 0 }() == 0)") }
+	if !((c.taps__inst0[__identified0(c.names)[0].Id] == 0)) { t.Errorf("assert failed: %s", "(c.taps__inst0[__identified0(c.names)[0].Id] == 0)") }
 }
 
 
@@ -1260,7 +878,6 @@ import (
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/widget"
-	"os"
 	"strings"
 )
 
@@ -1277,7 +894,6 @@ type Model struct {
 	show           bool
 	names          []string
 	log            string
-	__root         *fyne.Container
 	__slot2        []fyne.CanvasObject
 	__slot2_at     fyne.CanvasObject
 	__inst1_live   []*BadgeInstance
@@ -1318,9 +934,6 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["log"] {
 		m.log = ""
 	}
-	if !preset["__root"] {
-		m.__root = container.NewVBox()
-	}
 	if !preset["__slot2"] {
 		m.__slot2 = nil
 	}
@@ -1358,15 +971,10 @@ func __identified0(__xs []string) []__anon_id_elem_c6a818 {
 	__out := []__anon_id_elem_c6a818{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
-		var __n int = func() int {
-			if __v, __ok := __seen[__id]; __ok {
-				return __v
-			}
-			return 0
-		}()
-		__seen[__id] = (__n + 1)
+		var __n int = __seen[__id]
+		__seen[__id] = __n + 1
 		if __n > 0 {
-			__id = ((__id + "#") + fmt.Sprint(__n))
+			__id = __id + "#" + fmt.Sprint(__n)
 		}
 		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
 	}
@@ -1374,7 +982,7 @@ func __identified0(__xs []string) []__anon_id_elem_c6a818 {
 }
 
 func (m *Model) __fire_r_tapped__t0(k int, __copy0 int) {
-	m.log = (m.log + ((m.names[__copy0] + fmt.Sprint(k)) + ";"))
+	m.log = m.log + (m.names[__copy0] + fmt.Sprint(k) + ";")
 }
 
 func (m *Model) __renderSlot2(__parent *fyne.Container) {
@@ -1402,21 +1010,18 @@ func (m *Model) __renderSlot2(__parent *fyne.Container) {
 						b = m.__inst1_live[__inst1_i]
 						b.SetLabel("one")
 					} else {
-						if len(m.__inst1_live) > __inst1_i {
-							m.__inst1_live[__inst1_i].Destroy()
-						}
 						b__made := newBadgeInstance(m, "one")
 						b = b__made
 					}
 					__inst1_next = append(__inst1_next, b)
-					__inst1_i = (__inst1_i + 1)
+					__inst1_i = __inst1_i + 1
 					b__el := b.Root
 					m.__inst_b = b
 					fynelayout.InsertBefore(__parent, m.__slot2_at, b__el)
 					m.__slot2 = append(m.__slot2, b__el)
 				}
 				for __inst1_i_d, _ := range m.__inst1_live {
-					var __inst1_i_j int = ((len(m.__inst1_live) - 1) - __inst1_i_d)
+					var __inst1_i_j int = len(m.__inst1_live) - 1 - __inst1_i_d
 					if __inst1_i_j >= __inst1_i {
 						m.__inst1_live[__inst1_i_j].Destroy()
 					}
@@ -1449,39 +1054,21 @@ func (m *Model) __renderSlot3(__parent *fyne.Container) {
 				for i, n := range __identified0(m.names) {
 					var r *TileInstance
 					__key3 := fmt.Sprint(n.Id)
-					var __key3_n int = func() int {
-						if __v, __ok := __inst2_seen[__key3]; __ok {
-							return __v
-						}
-						return 0
-					}()
-					__inst2_seen[__key3] = (__key3_n + 1)
+					var __key3_n int = __inst2_seen[__key3]
+					__inst2_seen[__key3] = __key3_n + 1
 					if __key3_n > 0 {
-						__key3 = ((__key3 + "#") + fmt.Sprint(__key3_n))
+						__key3 = __key3 + "#" + fmt.Sprint(__key3_n)
 					}
 					if func() bool { _, __ok := m.__inst2_live[__key3]; return __ok }() {
-						r = func() *TileInstance {
-							if __v, __ok := m.__inst2_live[__key3]; __ok {
-								return __v
-							}
-							return nil
-						}()
+						r = m.__inst2_live[__key3]
 						r.SetTapped(func(k int) {
-							m.log = (m.log + ((n.Elem + fmt.Sprint(k)) + ";"))
+							m.log = m.log + (n.Elem + fmt.Sprint(k) + ";")
 						})
-						r.SetLabel((fmt.Sprint(i) + n.Elem))
+						r.SetLabel(fmt.Sprint(i) + n.Elem)
 						r.Set__copy(fmt.Sprint(i))
 					} else {
-						if func() bool { _, __ok := m.__inst2_live[__key3]; return __ok }() {
-							func() *TileInstance {
-								if __v, __ok := m.__inst2_live[__key3]; __ok {
-									return __v
-								}
-								return nil
-							}().Destroy()
-						}
-						r__made := newTileInstance(m, (fmt.Sprint(i) + n.Elem), fmt.Sprint(i), func(k int) {
-							m.log = (m.log + ((n.Elem + fmt.Sprint(k)) + ";"))
+						r__made := newTileInstance(m, fmt.Sprint(i)+n.Elem, fmt.Sprint(i), func(k int) {
+							m.log = m.log + (n.Elem + fmt.Sprint(k) + ";")
 						})
 						r = r__made
 					}
@@ -1509,7 +1096,7 @@ func (m *Model) __snglTeardown() {
 	}
 	m.__inst2_live = map[string]*TileInstance{}
 	for __inst1_live_di, _ := range m.__inst1_live {
-		var __inst1_live_dj int = ((len(m.__inst1_live) - 1) - __inst1_live_di)
+		var __inst1_live_dj int = len(m.__inst1_live) - 1 - __inst1_live_di
 		m.__inst1_live[__inst1_live_dj].Destroy()
 	}
 	m.__inst1_live = []*BadgeInstance{}
@@ -1706,12 +1293,12 @@ func newBadgeInstance(__model *Model, __a_label string) *BadgeInstance {
 	c.__rendering0 = false
 	c.__renderAgain0 = false
 	c.shown = widget.NewLabel("")
-	c.shown.SetText((((("[" + c.__prop_label) + ":") + fmt.Sprint(c.hits)) + "]"))
+	c.shown.SetText("[" + c.__prop_label + ":" + fmt.Sprint(c.hits) + "]")
 	c.hit = fynelayout.NewButton("", nil)
 	c.hit.SetText("hit")
 	c.hit.OnTapped = func() {
-		c.hits = (c.hits + 1)
-		c.shown.SetText((((("[" + c.__prop_label) + ":") + fmt.Sprint(c.hits)) + "]"))
+		c.hits = c.hits + 1
+		c.shown.SetText("[" + c.__prop_label + ":" + fmt.Sprint(c.hits) + "]")
 		c.__renderSlot0(c.__root)
 	}
 	c.__root.Add(c.shown)
@@ -1724,7 +1311,7 @@ func newBadgeInstance(__model *Model, __a_label string) *BadgeInstance {
 
 func (c *BadgeInstance) reset() {
 	c.hits = 0
-	c.shown.SetText((((("[" + c.__prop_label) + ":") + fmt.Sprint(c.hits)) + "]"))
+	c.shown.SetText("[" + c.__prop_label + ":" + fmt.Sprint(c.hits) + "]")
 	c.__renderSlot0(c.__root)
 }
 
@@ -1733,7 +1320,7 @@ func (c *BadgeInstance) SetLabel(__v string) {
 		return
 	}
 	c.__prop_label = __v
-	c.shown.SetText((((("[" + c.__prop_label) + ":") + fmt.Sprint(c.hits)) + "]"))
+	c.shown.SetText("[" + c.__prop_label + ":" + fmt.Sprint(c.hits) + "]")
 }
 
 func (c *BadgeInstance) __renderSlot0(__parent *fyne.Container) {
@@ -1808,13 +1395,13 @@ func newTileInstance(__model *Model, __a_label string, __a___copy string, __a_ta
 	c.__rendering1 = false
 	c.__renderAgain1 = false
 	c.face = widget.NewLabel("")
-	c.face.SetText((((("<" + c.__prop_label) + ":") + fmt.Sprint(c.taps)) + ">"))
+	c.face.SetText("<" + c.__prop_label + ":" + fmt.Sprint(c.taps) + ">")
 	c.tap = fynelayout.NewButton("", nil)
 	c.tap.SetText("tap")
 	c.__model.__list_tap(c.__prop___copy, c.tap)
 	c.tap.OnTapped = func() {
-		c.taps = (c.taps + 1)
-		c.face.SetText((((("<" + c.__prop_label) + ":") + fmt.Sprint(c.taps)) + ">"))
+		c.taps = c.taps + 1
+		c.face.SetText("<" + c.__prop_label + ":" + fmt.Sprint(c.taps) + ">")
 		c.__renderSlot1(c.__root)
 		c.__prop_tapped(c.taps)
 	}
@@ -1831,7 +1418,7 @@ func (c *TileInstance) SetLabel(__v string) {
 		return
 	}
 	c.__prop_label = __v
-	c.face.SetText((((("<" + c.__prop_label) + ":") + fmt.Sprint(c.taps)) + ">"))
+	c.face.SetText("<" + c.__prop_label + ":" + fmt.Sprint(c.taps) + ">")
 }
 
 func (c *TileInstance) Set__copy(__v string) {
@@ -1874,20 +1461,17 @@ func (c *TileInstance) __renderSlot1(__parent *fyne.Container) {
 						__n0 = c.__inst0_live[__inst0_i]
 						__n0.Set__p0(c.__prop___copy)
 					} else {
-						if len(c.__inst0_live) > __inst0_i {
-							c.__inst0_live[__inst0_i].Destroy()
-						}
 						__n0__made := new__child0Instance(c.__model, c.__prop___copy)
 						__n0 = __n0__made
 					}
 					__inst0_next = append(__inst0_next, __n0)
-					__inst0_i = (__inst0_i + 1)
+					__inst0_i = __inst0_i + 1
 					__n0__el := __n0.Root
 					fynelayout.InsertBefore(__parent, c.__slot1_at, __n0__el)
 					c.__slot1 = append(c.__slot1, __n0__el)
 				}
 				for __inst0_i_d, _ := range c.__inst0_live {
-					var __inst0_i_j int = ((len(c.__inst0_live) - 1) - __inst0_i_d)
+					var __inst0_i_j int = len(c.__inst0_live) - 1 - __inst0_i_d
 					if __inst0_i_j >= __inst0_i {
 						c.__inst0_live[__inst0_i_j].Destroy()
 					}
@@ -1907,7 +1491,7 @@ func (c *TileInstance) Destroy() {
 		}
 	}
 	for __inst0_live_di, _ := range c.__inst0_live {
-		var __inst0_live_dj int = ((len(c.__inst0_live) - 1) - __inst0_live_di)
+		var __inst0_live_dj int = len(c.__inst0_live) - 1 - __inst0_live_di
 		c.__inst0_live[__inst0_live_dj].Destroy()
 	}
 	c.__inst0_live = []*__child0Instance{}
@@ -1926,7 +1510,6 @@ type __child0Instance struct {
 	Root        fyne.CanvasObject
 	__model     *Model
 	__prop___p0 string
-	__root      *fyne.Container
 	fin         *widget.Label
 }
 
@@ -1934,7 +1517,6 @@ func new__child0Instance(__model *Model, __a___p0 string) *__child0Instance {
 	c := &__child0Instance{}
 	c.__model = __model
 	c.__prop___p0 = __a___p0
-	c.__root = container.NewVBox()
 	c.fin = widget.NewLabel("")
 	c.fin.SetText("fin")
 	c.__model.__list_fin(c.__prop___p0, c.fin)
@@ -1970,7 +1552,6 @@ func main() {
 	w.Resize(fyne.NewSize(480, 640))
 	w.ShowAndRun()
 	m.__snglTeardown()
-	_ = os.Stderr
 }
 -- out/go/fyne/model_test.go --
 package main
@@ -2129,8 +1710,8 @@ type Tile__inst struct {
 
 type __child0__inst struct {
 	__prop___p0 string
-	__root      cgo.Widget
 	Fin         cgo.Widget
+	__root      cgo.Widget
 }
 
 type _NamedKey struct {
@@ -2326,7 +1907,7 @@ var m = &snglState{}
 
 func Badge__reset(this *Badge__inst) {
 	this.Hits = 0
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(this.Shown)), (((("[" + this.__prop_label) + ":") + fmt.Sprint(this.Hits)) + "]"))
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(this.Shown)), "["+this.__prop_label+":"+fmt.Sprint(this.Hits)+"]")
 	Badge__renderSlot0(this, this.__root)
 }
 
@@ -2335,15 +1916,10 @@ func __identified0(__xs []string) []__anon_id_elem_c6a818 {
 	__out := []__anon_id_elem_c6a818{}
 	for _, __x := range __xs {
 		__id := strings.ReplaceAll(__x, "#", "##")
-		var __n int = func() int {
-			if __v, __ok := __seen[__id]; __ok {
-				return __v
-			}
-			return 0
-		}()
-		__seen[__id] = (__n + 1)
+		var __n int = __seen[__id]
+		__seen[__id] = __n + 1
 		if __n > 0 {
-			__id = ((__id + "#") + fmt.Sprint(__n))
+			__id = __id + "#" + fmt.Sprint(__n)
 		}
 		__out = append(__out, __anon_id_elem_c6a818{Id: __id, Elem: __x})
 	}
@@ -2360,12 +1936,10 @@ func _init() {
 
 func _hold() {
 	m._holding = true
-	__after_sngl_platform_gtk4__hold()
 }
 
 func _present() {
 	m._holding = false
-	__after_sngl_platform_gtk4__present()
 }
 
 func _run() int {
@@ -2383,13 +1957,12 @@ func _reset() {
 	for len(m._attached) > 0 {
 		box := m._attached[0]
 		_toplevelDetach(box)
-		if (len(m._attached) > 0) && (m._attached[0] == box) {
+		if len(m._attached) > 0 && m._attached[0] == box {
 			if __i := 0; __i >= 0 && __i < len(m._attached) {
 				m._attached = append(m._attached[:__i], m._attached[__i+1:]...)
 			}
 		}
 	}
-	__after_sngl_platform_gtk4__reset()
 }
 
 func _captureWindow(width int, height int) *cgo.Widget {
@@ -2397,45 +1970,45 @@ func _captureWindow(width int, height int) *cgo.Widget {
 		return nil
 	}
 	box := m._attached[0]
-	wrapped := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-wraps")
+	wrapped := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-wraps")
 	if wrapped == nil {
-		if cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window") == nil {
+		if cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window") == nil {
 			_toplevelCreate(box)
-			made := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+			made := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 			if made != nil {
-				cgo.GtkWindowSetDefaultSize((*(made)), width, height)
+				cgo.GtkWindowSetDefaultSize(*made, width, height)
 			}
 		}
-		win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		win := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 		if win != nil {
-			cgo.GtkWindowPresent((*(win)))
+			cgo.GtkWindowPresent(*win)
 		}
-		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		return cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 	}
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
-		held := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(box)))), cgo.GtkWidgetGetType()) {
+		held := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 		if held != nil {
-			cgo.GtkWindowSetDefaultSize((*(held)), width, height)
-			cgo.GtkWindowPresent((*(held)))
+			cgo.GtkWindowSetDefaultSize(*held, width, height)
+			cgo.GtkWindowPresent(*held)
 		}
-		return cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+		return cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 	}
-	cgo.GObjectRef(cgo.Pointer((*(wrapped))))
-	cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), (*(wrapped)))
-	_captureAlone(width, height, (*(wrapped)), box)
-	return cgo.DataWidget((cgo.Object)(unsafe.Pointer((*(wrapped)))), "sngl-capture-window")
+	cgo.GObjectRef(cgo.Pointer(*wrapped))
+	cgo.BoxRemove(cgo.PGtkBox(unsafe.Pointer(box)), *wrapped)
+	_captureAlone(width, height, *wrapped, box)
+	return cgo.DataWidget(cgo.Object(unsafe.Pointer(*wrapped)), "sngl-capture-window")
 }
 
 func _captureDone(win cgo.Widget) {
-	root := cgo.DataWidget((cgo.Object)(unsafe.Pointer(win)), "sngl-capture-root")
+	root := cgo.DataWidget(cgo.Object(unsafe.Pointer(win)), "sngl-capture-root")
 	if root != nil {
-		wrapper := cgo.DataWidget((cgo.Object)(unsafe.Pointer(win)), "sngl-capture-wrapper")
-		cgo.SetData((cgo.Object)(unsafe.Pointer((*(root)))), "sngl-capture-window", nil)
-		cgo.WindowUnsetChild((cgo.Window)(unsafe.Pointer(win)), nil)
-		cgo.GtkWindowDestroy((cgo.Window)(unsafe.Pointer(win)))
+		wrapper := cgo.DataWidget(cgo.Object(unsafe.Pointer(win)), "sngl-capture-wrapper")
+		cgo.SetData(cgo.Object(unsafe.Pointer(*root)), "sngl-capture-window", nil)
+		cgo.WindowUnsetChild(cgo.Window(unsafe.Pointer(win)), nil)
+		cgo.GtkWindowDestroy(cgo.Window(unsafe.Pointer(win)))
 		if wrapper != nil {
-			cgo.GtkBoxAppend((cgo.PGtkBox)(unsafe.Pointer((*(wrapper)))), (*(root)))
-			cgo.GObjectUnref(cgo.Pointer((*(root))))
+			cgo.GtkBoxAppend(cgo.PGtkBox(unsafe.Pointer(*wrapper)), *root)
+			cgo.GObjectUnref(cgo.Pointer(*root))
 		}
 	}
 }
@@ -2444,41 +2017,41 @@ func _captureFile(path string, width int, height int) int {
 	win := _captureWindow(width, height)
 	var status int = cgo.SnglDrawFile(win, path, width, height)
 	if win != nil {
-		_captureDone((*(win)))
+		_captureDone(*win)
 	}
 	return status
 }
 
 func _rtTextNew() cgo.Widget {
 	l := cgo.GtkLabelNew(nil)
-	cgo.GtkLabelSetXalign((cgo.PGtkLabel)(unsafe.Pointer(l)), cgo.CFloat(0.0))
-	return (cgo.Widget)(unsafe.Pointer(l))
+	cgo.GtkLabelSetXalign(cgo.PGtkLabel(unsafe.Pointer(l)), cgo.CFloat(0.0))
+	return cgo.Widget(unsafe.Pointer(l))
 }
 
 func _rtOnClick(w cgo.Widget, fn func()) {
 	h := w
-	had := (func(h any) *_ClickState {
+	had := func(h any) *_ClickState {
 		if v, ok := h.(_ClickState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(h)), "sngl-click")) != nil)
-	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(h)), "sngl-click", _ClickState{Run: fn})
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(h)), "sngl-click")) != nil
+	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(h)), "sngl-click", _ClickState{Run: fn})
 	if !had {
 		g := cgo.GtkGestureClickNew()
 		cgo.ConnectClickPressed(cgo.Pointer(g), "pressed", _clickPressed, cgo.Pointer(h), 0)
-		cgo.GtkWidgetAddController(h, (cgo.Controller)(unsafe.Pointer(g)))
+		cgo.GtkWidgetAddController(h, cgo.Controller(unsafe.Pointer(g)))
 	}
 }
 
 func _rtContents() cgo.Widget {
 	box := cgo.BoxNew(1, 6)
-	_setLookState(box, _LookState{Given: Look{}, GrowAxis: -1, Contents: true})
+	_setLookState(box, _LookState{GrowAxis: -1, Contents: true})
 	kids := cgo.GtkWidgetObserveChildren(box)
 	cgo.ConnectContentsKids(cgo.Pointer(kids), "items-changed", _contentsKids, cgo.Pointer(box), 0)
-	cgo.HoldData((cgo.Object)(unsafe.Pointer(box)), "sngl-contents-kids", cgo.Pointer(kids), _unrefData)
+	cgo.HoldData(cgo.Object(unsafe.Pointer(box)), "sngl-contents-kids", cgo.Pointer(kids), _unrefData)
 	cgo.SetVisible(box, false)
-	return (cgo.Widget)(unsafe.Pointer(box))
+	return cgo.Widget(unsafe.Pointer(box))
 }
 
 func _appRun(build func()) int {
@@ -2488,7 +2061,7 @@ func _appRun(build func()) int {
 	}, 0)
 	var sigint int = cgo.SnglSignalWatch(0, _onSignal, nil)
 	var sigterm int = cgo.SnglSignalWatch(1, _onSignal, nil)
-	var status int = cgo.GApplicationRun((cgo.GApplication)(unsafe.Pointer(app)), 0, nil)
+	var status int = cgo.GApplicationRun(cgo.GApplication(unsafe.Pointer(app)), 0, nil)
 	if int(sigint) != 0 {
 		cgo.GSourceRemove(sigint)
 	}
@@ -2505,49 +2078,48 @@ func _toplevelDetach(box cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel"))
 	if t != nil {
-		if (*(t)).Attached {
-			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Visible: (*(t)).Visible, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
+		if (*t).Attached {
+			_setToplevel(box, _ToplevelState{Title: (*t).Title, Titled: (*t).Titled, Visible: (*t).Visible, Closed: (*t).Closed, Shown: (*t).Shown})
 			var at int = slices.Index(m._attached, box)
 			if at >= 0 {
 				if __i := at; __i >= 0 && __i < len(m._attached) {
 					m._attached = append(m._attached[:__i], m._attached[__i+1:]...)
 				}
 			}
-			win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+			win := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 			if win != nil {
-				cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-window", nil)
+				cgo.SetData(cgo.Object(unsafe.Pointer(box)), "sngl-window", nil)
 				cgo.GObjectRef(cgo.Pointer(box))
-				cgo.WindowUnsetChild((*(win)), nil)
-				cgo.GtkWindowDestroy((*(win)))
+				cgo.WindowUnsetChild(*win, nil)
+				cgo.GtkWindowDestroy(*win)
 				_barForget(box)
 				cgo.GObjectUnref(cgo.Pointer(box))
 			}
 		}
 	}
-	__after_sngl_platform_gtk4__toplevelDetach()
 }
 
 func _toplevelCreate(box cgo.Widget) {
-	if cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window") == nil {
-		win := (cgo.Window)(unsafe.Pointer(_windowFor(cgo.GApplicationGetDefault())))
+	if cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window") == nil {
+		win := cgo.Window(unsafe.Pointer(_windowFor(cgo.GApplicationGetDefault())))
 		cgo.GtkWindowSetDefaultSize(win, 480, 640)
 		t := func(h any) *_ToplevelState {
 			if v, ok := h.(_ToplevelState); ok {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel"))
 		if t != nil {
-			if (*(t)).Titled {
-				cgo.GtkWindowSetTitle(win, (*(t)).Title)
+			if (*t).Titled {
+				cgo.GtkWindowSetTitle(win, (*t).Title)
 			}
 		}
 		cgo.WindowSetChild(win, box)
-		cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-window", cgo.Pointer(win))
+		cgo.GObjectSetData(cgo.Object(unsafe.Pointer(box)), "sngl-window", cgo.Pointer(win))
 		cgo.ConnectCloseRequest(cgo.Pointer(win), "close-request", _closeRequest, cgo.Pointer(box), 0)
-		_keysWatch((cgo.Widget)(unsafe.Pointer(win)))
+		_keysWatch(cgo.Widget(unsafe.Pointer(win)))
 		_menuApply(box)
 		_iconRefresh(box)
 	}
@@ -2557,26 +2129,26 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	if cgo.GObjectIsFloating(cgo.Pointer(root)) {
 		cgo.GObjectRefSink(cgo.Pointer(root))
 	}
-	win := (cgo.Window)(unsafe.Pointer(cgo.GtkWindowNew()))
+	win := cgo.Window(unsafe.Pointer(cgo.GtkWindowNew()))
 	cgo.GtkWindowSetDefaultSize(win, width, height)
 	cgo.WindowSetChild(win, root)
-	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(win)))), "sngl-capture-root", cgo.Pointer(root))
-	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(win)))), "sngl-capture-wrapper", cgo.Pointer(wrapper))
-	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(root)), "sngl-capture-window", cgo.Pointer(win))
+	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(cgo.Widget(unsafe.Pointer(win)))), "sngl-capture-root", cgo.Pointer(root))
+	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(cgo.Widget(unsafe.Pointer(win)))), "sngl-capture-wrapper", cgo.Pointer(wrapper))
+	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(root)), "sngl-capture-window", cgo.Pointer(win))
 	cgo.GtkWindowPresent(win)
 }
 
 func _applyLook(w cgo.Widget, look Look) {
-	var width int = int((look.Width + 0.5))
-	var height int = int((look.Height + 0.5))
-	if (((((((((((!(func(h any) *_LookState {
+	var width int = int(look.Width + 0.5)
+	var height int = int(look.Height + 0.5)
+	if func(h any) *_LookState {
 		if v, ok := h.(_LookState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil) && (look.Css == "")) && (width == 0)) && (height == 0)) && (look.Grow <= 0.0)) && (look.Cross == 0)) && (look.TextAlign == 0)) && (look.Lines == 0)) && (look.Wrap == 0)) && !look.Hidden) && (look.Cursor == "")) && (look.Justify == 0)) && !look.Grid {
-		if look.Spaced && cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType()) {
-			cgo.GtkBoxSetSpacing((cgo.PGtkBox)(unsafe.Pointer(w)), look.Spacing)
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-look")) == nil && look.Css == "" && width == 0 && height == 0 && look.Grow <= 0.0 && look.Cross == 0 && look.TextAlign == 0 && look.Lines == 0 && look.Wrap == 0 && !look.Hidden && look.Cursor == "" && look.Justify == 0 && !look.Grid {
+		if look.Spaced && cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType()) {
+			cgo.GtkBoxSetSpacing(cgo.PGtkBox(unsafe.Pointer(w)), look.Spacing)
 		}
 		return
 	}
@@ -2584,7 +2156,7 @@ func _applyLook(w cgo.Widget, look Look) {
 	given.Width = float64(width)
 	given.Height = float64(height)
 	l := _lookOf(w)
-	if l.IsGiven && (l.Given == given) {
+	if l.IsGiven && l.Given == given {
 		return
 	}
 	l.Given = given
@@ -2592,7 +2164,7 @@ func _applyLook(w cgo.Widget, look Look) {
 	_setLookState(w, l)
 	_lookSetCss(w, look.Css)
 	s := _lookOf(w)
-	if ((width != 0) || (height != 0)) && !s.Sized {
+	if (width != 0 || height != 0) && !s.Sized {
 		s.Sized = true
 		var width0 int = 0
 		var height0 int = 0
@@ -2621,13 +2193,13 @@ func _applyLook(w cgo.Widget, look Look) {
 	s.Height = height
 	s.Grow = look.Grow
 	_setLookState(w, s)
-	if ((look.Grow > 0.0) || (width != 0)) || (height != 0) {
+	if look.Grow > 0.0 || width != 0 || height != 0 {
 		_watchParent(w)
 	}
 	_lookPlace(w)
-	box := cgo.SnglWeak((cgo.Object)(unsafe.Pointer(w)), "sngl-grow-box")
+	box := cgo.SnglWeak(cgo.Object(unsafe.Pointer(w)), "sngl-grow-box")
 	if box != nil {
-		_boxUpdate((*(box)))
+		_boxUpdate(*box)
 	}
 	_lookSetSpacing(w, look.Spaced, look.Spacing)
 	j := _lookOf(w)
@@ -2642,25 +2214,21 @@ func _applyLook(w cgo.Widget, look Look) {
 	if look.Hidden && !h.Hidden {
 		h.Visible0 = cgo.GtkWidgetGetVisible(w)
 		cgo.SetVisible(w, false)
-	} else {
-		if !look.Hidden && h.Hidden {
-			cgo.SetVisible(w, h.Visible0)
-		}
+	} else if !look.Hidden && h.Hidden {
+		cgo.SetVisible(w, h.Visible0)
 	}
 	h.Hidden = look.Hidden
 	if look.Cursor != "" {
 		cgo.GtkWidgetSetCursorFromName(w, look.Cursor)
-	} else {
-		if h.Cursor {
-			cgo.ClearCursorName(w, nil)
-		}
+	} else if h.Cursor {
+		cgo.ClearCursorName(w, nil)
 	}
-	h.Cursor = (look.Cursor != "")
+	h.Cursor = look.Cursor != ""
 	_setLookState(w, h)
 }
 
 func _clickPressed(g cgo.Pointer, n int, x float64, y float64, w cgo.Pointer) {
-	_clickRun((cgo.Widget)(unsafe.Pointer(w)))
+	_clickRun(cgo.Widget(unsafe.Pointer(w)))
 }
 
 func _clickRun(w cgo.Widget) {
@@ -2669,15 +2237,15 @@ func _clickRun(w cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-click"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-click"))
 	if s != nil {
-		run := (*(s)).Run
+		run := (*s).Run
 		run()
 	}
 }
 
 func _rtBoxAppend(box cgo.Widget, child cgo.Widget) {
-	moved := (cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) && _movedFrom(box, child))
+	moved := cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) && _movedFrom(box, child)
 	_boxPut(box, child)
 	if moved {
 		cgo.GObjectUnref(cgo.Pointer(child))
@@ -2685,7 +2253,7 @@ func _rtBoxAppend(box cgo.Widget, child cgo.Widget) {
 }
 
 func _rtBoxInsertBefore(box cgo.Widget, anchor cgo.Widget, child cgo.Widget) {
-	moved := (cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) && _movedFrom(box, child))
+	moved := cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) && _movedFrom(box, child)
 	_boxInsert(box, anchor, child)
 	if moved {
 		cgo.GObjectUnref(cgo.Pointer(child))
@@ -2693,18 +2261,18 @@ func _rtBoxInsertBefore(box cgo.Widget, anchor cgo.Widget, child cgo.Widget) {
 }
 
 func _setLookState(w cgo.Widget, l _LookState) {
-	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(w)), "sngl-look", l)
+	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(w)), "sngl-look", l)
 }
 
 func _contentsKids(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	var i int = at
-	for i < (at + added) {
-		c := cgo.GListModelGetItem((cgo.Model)(unsafe.Pointer(m__l0)), int(i))
+	for i < at+added {
+		c := cgo.GListModelGetItem(cgo.Model(unsafe.Pointer(m__l0)), int(i))
 		cgo.ConnectChildShown(c, "notify::visible", _contentsChildShown, box, 0)
 		cgo.GObjectUnref(c)
 		i += 1
 	}
-	_contentsShown((cgo.Widget)(unsafe.Pointer(box)))
+	_contentsShown(cgo.Widget(unsafe.Pointer(box)))
 }
 
 func _unrefData(p cgo.Pointer) {
@@ -2712,27 +2280,27 @@ func _unrefData(p cgo.Pointer) {
 }
 
 func _slotAnchor(parent cgo.Widget, anchor cgo.Widget) cgo.Widget {
-	if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(parent))), cgo.GtkWidgetGetType()) {
-		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(anchor))), cgo.GtkWidgetGetType()) {
+	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(parent))), cgo.GtkWidgetGetType()) {
+		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(anchor))), cgo.GtkWidgetGetType()) {
 			cgo.GObjectUnref(cgo.Pointer(anchor))
 		}
 		return parent
 	}
 	box := _slotHost(parent)
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(anchor))), cgo.GtkWidgetGetType()) {
+	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(anchor))), cgo.GtkWidgetGetType()) {
 		if cgo.GtkWidgetGetParent(anchor) == box {
 			return anchor
 		}
 		cgo.GObjectUnref(cgo.Pointer(anchor))
 	}
-	if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkBoxGetType()) && !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkStackGetType()) {
-		return (cgo.Widget)(unsafe.Pointer(cgo.DataPointer((cgo.Object)(unsafe.Pointer(box)), "sngl-no-anchor")))
+	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkBoxGetType()) && !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkStackGetType()) {
+		return cgo.Widget(unsafe.Pointer(cgo.DataPointer(cgo.Object(unsafe.Pointer(box)), "sngl-no-anchor")))
 	}
 	w := cgo.GtkLabelNew(nil)
 	cgo.GObjectRefSink(cgo.Pointer(w))
 	cgo.SetVisible(w, false)
 	if !_stackPutLast(box, w) {
-		cgo.GtkBoxAppend((cgo.PGtkBox)(unsafe.Pointer(box)), w)
+		cgo.GtkBoxAppend(cgo.PGtkBox(unsafe.Pointer(box)), w)
 	}
 	return w
 }
@@ -2744,70 +2312,70 @@ func _rtSignalConnect(w cgo.Widget, signal string, fn func()) {
 }
 
 func _appAttach(box cgo.Widget) {
-	if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel") != nil {
+	if cgo.Data(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel") != nil {
 		_toplevelAttach(box)
 		return
 	}
-	ws := cgo.DataStore((cgo.Object)(unsafe.Pointer(box)), "sngl-windows")
+	ws := cgo.DataStore(cgo.Object(unsafe.Pointer(box)), "sngl-windows")
 	if ws != nil {
-		if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-app-holds") == nil {
+		if cgo.Data(cgo.Object(unsafe.Pointer(box)), "sngl-app-holds") == nil {
 			cgo.GObjectRefSink(cgo.Pointer(box))
-			cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-app-holds", cgo.Pointer(box))
+			cgo.GObjectSetData(cgo.Object(unsafe.Pointer(box)), "sngl-app-holds", cgo.Pointer(box))
 		}
 		var i int = 0
-		for i < int(cgo.GListModelGetNItems((cgo.Model)(unsafe.Pointer((*(ws)))))) {
-			w := cgo.GListModelGetItem((cgo.Model)(unsafe.Pointer((*(ws)))), int(i))
-			_appAttach((cgo.Widget)(unsafe.Pointer(w)))
+		for i < int(cgo.GListModelGetNItems(cgo.Model(unsafe.Pointer(*ws)))) {
+			w := cgo.GListModelGetItem(cgo.Model(unsafe.Pointer(*ws)), int(i))
+			_appAttach(cgo.Widget(unsafe.Pointer(w)))
 			cgo.GObjectUnref(w)
 			i += 1
 		}
 		return
 	}
-	top := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-wrapper")
+	top := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-wrapper")
 	if top != nil {
-		_toplevelAttach((*(top)))
+		_toplevelAttach(*top)
 	} else {
 		_toplevelAttach(_wrapNew(box))
 	}
 }
 
 func _appDetach(box cgo.Widget) {
-	if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel") != nil {
+	if cgo.Data(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel") != nil {
 		_toplevelDetach(box)
 		return
 	}
-	ws := cgo.DataStore((cgo.Object)(unsafe.Pointer(box)), "sngl-windows")
+	ws := cgo.DataStore(cgo.Object(unsafe.Pointer(box)), "sngl-windows")
 	if ws != nil {
 		var i int = 0
-		for i < int(cgo.GListModelGetNItems((cgo.Model)(unsafe.Pointer((*(ws)))))) {
-			w := cgo.GListModelGetItem((cgo.Model)(unsafe.Pointer((*(ws)))), int(i))
-			_appDetach((cgo.Widget)(unsafe.Pointer(w)))
+		for i < int(cgo.GListModelGetNItems(cgo.Model(unsafe.Pointer(*ws)))) {
+			w := cgo.GListModelGetItem(cgo.Model(unsafe.Pointer(*ws)), int(i))
+			_appDetach(cgo.Widget(unsafe.Pointer(w)))
 			cgo.GObjectUnref(w)
 			i += 1
 		}
-		if cgo.StealData((cgo.Object)(unsafe.Pointer(box)), "sngl-app-holds") != nil {
+		if cgo.StealData(cgo.Object(unsafe.Pointer(box)), "sngl-app-holds") != nil {
 			cgo.GObjectUnref(cgo.Pointer(box))
 		}
 		return
 	}
-	top := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-wrapper")
+	top := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-wrapper")
 	if top != nil {
-		_toplevelDetach((*(top)))
+		_toplevelDetach(*top)
 	}
 }
 
 func _boxTake(parent cgo.Widget, child cgo.Widget) {
-	if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(parent))), cgo.GtkWidgetGetType()) {
+	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(parent))), cgo.GtkWidgetGetType()) {
 		_appDetach(child)
 		return
 	}
 	cgo.GObjectRef(cgo.Pointer(child))
-	if (!_windowRemove(parent, child) && !_tabsRemove(parent, child)) && !_imageUnadopt(parent, child) {
+	if !_windowRemove(parent, child) && !_tabsRemove(parent, child) && !_imageUnadopt(parent, child) {
 		box := _slotHost(parent)
-		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkStackGetType()) {
-			cgo.GtkStackRemove((cgo.PGtkStack)(unsafe.Pointer(box)), child)
+		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkStackGetType()) {
+			cgo.GtkStackRemove(cgo.PGtkStack(unsafe.Pointer(box)), child)
 		} else {
-			cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(box)), child)
+			cgo.BoxRemove(cgo.PGtkBox(unsafe.Pointer(box)), child)
 			_menuMoved(box, child)
 		}
 	}
@@ -2815,7 +2383,7 @@ func _boxTake(parent cgo.Widget, child cgo.Widget) {
 }
 
 func _appActivated(app cgo.Application, build func()) {
-	cgo.GApplicationHold((cgo.GApplication)(unsafe.Pointer(app)))
+	cgo.GApplicationHold(cgo.GApplication(unsafe.Pointer(app)))
 	build()
 	m._started = true
 	var i int = 0
@@ -2828,7 +2396,6 @@ func _appActivated(app cgo.Application, build func()) {
 		_toplevelShow(box)
 		i += 1
 	}
-	__after_sngl_platform_gtk4__appActivated()
 }
 
 func _onSignal(data cgo.Pointer) bool {
@@ -2837,37 +2404,37 @@ func _onSignal(data cgo.Pointer) bool {
 }
 
 func _setToplevel(box cgo.Widget, t _ToplevelState) {
-	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel", t)
+	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel", t)
 }
 
 func _barForget(box cgo.Widget) {
-	if cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header") != nil {
-		cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-back", nil)
+	if cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header") != nil {
+		cgo.SetData(cgo.Object(unsafe.Pointer(box)), "sngl-header-back", nil)
 	}
-	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header", nil)
-	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu", nil)
-	cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided", nil)
+	cgo.SetData(cgo.Object(unsafe.Pointer(box)), "sngl-header", nil)
+	cgo.SetData(cgo.Object(unsafe.Pointer(box)), "sngl-header-menu", nil)
+	cgo.SetData(cgo.Object(unsafe.Pointer(box)), "sngl-header-decided", nil)
 	cgo.SnglSearchForget(box)
 }
 
 func _windowFor(app *cgo.GApplication) cgo.Widget {
 	if app != nil {
-		return cgo.GtkApplicationWindowNew((cgo.Application)(unsafe.Pointer((*(app)))))
+		return cgo.GtkApplicationWindowNew(cgo.Application(unsafe.Pointer(*app)))
 	}
 	return cgo.GtkWindowNew()
 }
 
 func _closeRequest(win cgo.Pointer, box cgo.Pointer) bool {
-	cgo.SetVisible((cgo.Widget)(unsafe.Pointer(win)), false)
-	_toplevelHidden((cgo.Widget)(unsafe.Pointer(box)))
+	cgo.SetVisible(cgo.Widget(unsafe.Pointer(win)), false)
+	_toplevelHidden(cgo.Widget(unsafe.Pointer(box)))
 	t := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(box)))), "sngl-toplevel"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(cgo.Widget(unsafe.Pointer(box)))), "sngl-toplevel"))
 	if t != nil {
-		closed := (*(t)).Closed
+		closed := (*t).Closed
 		closed()
 	}
 	if !_anyOnScreen() {
@@ -2889,9 +2456,9 @@ func _keysWatch(win cgo.Widget) {
 
 func _menuApply(box cgo.Widget) {
 	_barApply(box)
-	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+	win := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 	if win != nil {
-		button := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu")
+		button := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header-menu")
 		if button != nil {
 			menu := cgo.GMenuNew()
 			group := cgo.GSimpleActionGroupNew()
@@ -2902,13 +2469,13 @@ func _menuApply(box cgo.Widget) {
 				__lt0 = nil
 			}
 			only := __lt0
-			if (only != nil) && (_entriesFrom(cgo.GtkWidgetGetFirstChild((*(only)))) > 0) {
-				_menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(only)))), menu, group, 0, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(only)))))
+			if only != nil && _entriesFrom(cgo.GtkWidgetGetFirstChild(*only)) > 0 {
+				_menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild(*only)), menu, group, 0, _checkedFrom(cgo.GtkWidgetGetFirstChild(*only)))
 			} else {
 				_menuItemsFrom(_sectionless(cgo.GtkWidgetGetFirstChild(box)), menu, group, 0)
 			}
-			cgo.GtkWidgetInsertActionGroup((cgo.Widget)(unsafe.Pointer((*(win)))), "sngl", (cgo.Actions)(unsafe.Pointer(group)))
-			cgo.GtkMenuButtonSetPopover((cgo.MenuButton)(unsafe.Pointer((*(button)))), cgo.GtkPopoverMenuNewFromModel((cgo.MenuModel)(unsafe.Pointer(menu))))
+			cgo.GtkWidgetInsertActionGroup(cgo.Widget(unsafe.Pointer(*win)), "sngl", cgo.Actions(unsafe.Pointer(group)))
+			cgo.GtkMenuButtonSetPopover(cgo.MenuButton(unsafe.Pointer(*button)), cgo.GtkPopoverMenuNewFromModel(cgo.MenuModel(unsafe.Pointer(menu))))
 			cgo.GObjectUnref(cgo.Pointer(group))
 			cgo.GObjectUnref(cgo.Pointer(menu))
 		}
@@ -2916,9 +2483,9 @@ func _menuApply(box cgo.Widget) {
 }
 
 func _iconRefresh(box cgo.Widget) {
-	source := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
+	source := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-icon")
 	if source != nil {
-		_iconApply(box, (*(source)))
+		_iconApply(box, *source)
 	}
 }
 
@@ -2928,11 +2495,11 @@ func _lookOf(w cgo.Widget) _LookState {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-look"))
 	if l != nil {
-		return (*(l))
+		return *l
 	}
-	return _LookState{Given: Look{}, GrowAxis: -1}
+	return _LookState{GrowAxis: -1}
 }
 
 func _lookSetCss(w cgo.Widget, decls string) {
@@ -2941,7 +2508,7 @@ func _lookSetCss(w cgo.Widget, decls string) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-look-class"))
 	var __lt0 string
 	if decls == "" {
 		__lt0 = ""
@@ -2949,19 +2516,19 @@ func _lookSetCss(w cgo.Widget, decls string) {
 		__lt0 = _lookRule(w, "*", decls)
 	}
 	key := __lt0
-	if (held != nil) && ((*(held)).Key == key) {
+	if held != nil && (*held).Key == key {
 		return
 	}
 	if held != nil {
-		cgo.GtkWidgetRemoveCssClass(w, (*(held)).Name)
-		cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", nil)
-		cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", nil)
+		cgo.GtkWidgetRemoveCssClass(w, (*held).Name)
+		cgo.SetData(cgo.Object(unsafe.Pointer(w)), "sngl-look-css", nil)
+		cgo.SetData(cgo.Object(unsafe.Pointer(w)), "sngl-look-class", nil)
 	}
 	if key == "" {
 		return
 	}
-	display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
-	css := cgo.DataCss(display, ("sngl-look:" + key))
+	display := cgo.Object(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
+	css := cgo.DataCss(display, "sngl-look:"+key)
 	name := ""
 	if css != nil {
 		share := func(h any) *_LookCssState {
@@ -2969,41 +2536,41 @@ func _lookSetCss(w cgo.Widget, decls string) {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(css)))), "sngl-look-share"))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*css)), "sngl-look-share"))
 		refs := func(h any) *_LooksState {
 			if v, ok := h.(_LooksState); ok {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(css)))), "sngl-look-refs"))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*css)), "sngl-look-refs"))
 		var __lt1 string
 		if share != nil {
-			__lt1 = (*(share)).Name
+			__lt1 = (*share).Name
 		} else {
 			__lt1 = ""
 		}
 		name = __lt1
 		var __lt2 int
 		if refs != nil {
-			__lt2 = (*(refs)).Count
+			__lt2 = (*refs).Count
 		} else {
 			__lt2 = 0
 		}
-		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer((*(css)))), "sngl-look-refs", _LooksState{Count: (__lt2 + 1)})
-		cgo.GObjectRef(cgo.Pointer((*(css))))
-		cgo.HoldCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", cgo.Pointer((*(css))), _cssShareGone)
+		cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(*css)), "sngl-look-refs", _LooksState{Count: __lt2 + 1})
+		cgo.GObjectRef(cgo.Pointer(*css))
+		cgo.HoldCss(cgo.Object(unsafe.Pointer(w)), "sngl-look-css", cgo.Pointer(*css), _cssShareGone)
 	} else {
 		name = _lookClass()
 		made := cgo.GtkCssProviderNew()
 		cgo.SnglCssLoad(made, _lookRule(w, name, decls))
-		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(made)), "sngl-look-share", _LookCssState{Name: name, Key: key})
-		cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(made)), "sngl-look-refs", _LooksState{Count: 1})
-		cgo.HoldCss(display, ("sngl-look:" + key), cgo.Pointer(made), _cssGone)
-		cgo.GtkStyleContextAddProviderForDisplay(cgo.GdkDisplayGetDefault(), (cgo.StyleProvider)(unsafe.Pointer(made)), 600)
+		cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(made)), "sngl-look-share", _LookCssState{Name: name, Key: key})
+		cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(made)), "sngl-look-refs", _LooksState{Count: 1})
+		cgo.HoldCss(display, "sngl-look:"+key, cgo.Pointer(made), _cssGone)
+		cgo.GtkStyleContextAddProviderForDisplay(cgo.GdkDisplayGetDefault(), cgo.StyleProvider(unsafe.Pointer(made)), 600)
 		cgo.GObjectRef(cgo.Pointer(made))
-		cgo.HoldCss((cgo.Object)(unsafe.Pointer(w)), "sngl-look-css", cgo.Pointer(made), _cssShareGone)
+		cgo.HoldCss(cgo.Object(unsafe.Pointer(w)), "sngl-look-css", cgo.Pointer(made), _cssShareGone)
 	}
-	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(w)), "sngl-look-class", _LookCssState{Name: name, Key: key})
+	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(w)), "sngl-look-class", _LookCssState{Name: name, Key: key})
 	cgo.GtkWidgetAddCssClass(w, name)
 }
 
@@ -3021,29 +2588,29 @@ func _lookPlace(w cgo.Widget) {
 	var mainAxis int = -1
 	var cross int = 0
 	if parent != nil {
-		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(parent))))), cgo.GtkOrientableGetType()) {
+		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*parent))), cgo.GtkOrientableGetType()) {
 			var __lt0 int
-			if int(_boxAxis((*(parent)))) == 0 {
+			if int(_boxAxis(*parent)) == 0 {
 				__lt0 = 0
 			} else {
 				__lt0 = 1
 			}
 			mainAxis = __lt0
 		}
-		cross = _lookOf((*(parent))).Cross
+		cross = _lookOf(*parent).Cross
 	}
 	if func(h any) *_LookState {
 		if v, ok := h.(_LookState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil {
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-look")) != nil {
 		l := _lookOf(w)
-		if (l.GrowAxis >= 0) && ((l.Grow <= 0.0) || (l.GrowAxis != mainAxis)) {
+		if l.GrowAxis >= 0 && (l.Grow <= 0.0 || l.GrowAxis != mainAxis) {
 			_restoreExpand(w)
 		}
 		g := _lookOf(w)
-		if (((g.Grow > 0.0) && (mainAxis >= 0)) && (g.GrowAxis < 0)) && (parent != nil) {
+		if g.Grow > 0.0 && mainAxis >= 0 && g.GrowAxis < 0 && parent != nil {
 			g.GrowAxis = mainAxis
 			var __lt1 bool
 			if mainAxis == 0 {
@@ -3061,18 +2628,18 @@ func _lookPlace(w cgo.Widget) {
 			g.ExpandSet0 = __lt2
 			_setLookState(w, g)
 			_setExpand(w, mainAxis, true)
-			_pin((*(parent)), w, mainAxis)
+			_pin(*parent, w, mainAxis)
 		}
 	}
 	l := _lookOf(w)
 	var __lt3 bool
 	if mainAxis == 1 {
-		__lt3 = (l.Width > 0)
+		__lt3 = l.Width > 0
 	} else {
-		__lt3 = (l.Height > 0)
+		__lt3 = l.Height > 0
 	}
 	fixed := __lt3
-	if (mainAxis < 0) || ((cross == 0) && !fixed) {
+	if mainAxis < 0 || cross == 0 && !fixed {
 		_unalign(w)
 	} else {
 		var __lt4 int
@@ -3084,7 +2651,7 @@ func _lookPlace(w cgo.Widget) {
 		var axis int = __lt4
 		_lookEnsure(w)
 		_watchParent(w)
-		if _lookOf(w).Aligned && (_lookOf(w).AlignAxis != axis) {
+		if _lookOf(w).Aligned && _lookOf(w).AlignAxis != axis {
 			_unalign(w)
 		}
 		a := _lookOf(w)
@@ -3111,75 +2678,69 @@ func _lookPlace(w cgo.Widget) {
 }
 
 func _boxUpdate(box cgo.Widget) {
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkBoxGetType()) {
+	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkBoxGetType()) {
 		l := _lookOf(box)
-		ours := (cgo.DataLayout((cgo.Object)(unsafe.Pointer(box)), "sngl-box-layout") != nil)
+		ours := cgo.DataLayout(cgo.Object(unsafe.Pointer(box)), "sngl-box-layout") != nil
 		if l.Grid {
 			cgo.GtkWidgetQueueResize(box)
 		} else {
-			need := ((((l.Justify != 0) || (l.Width > 0)) || (l.Height > 0)) || _weightsUneven(box))
+			need := l.Justify != 0 || l.Width > 0 || l.Height > 0 || _weightsUneven(box)
 			if need && !ours {
 				own := cgo.GtkWidgetGetLayoutManager(box)
 				if own != nil {
-					if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(own))))), cgo.GtkBoxLayoutGetType()) {
+					if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*own))), cgo.GtkBoxLayoutGetType()) {
 						_lookEnsure(box)
-						_keepBoxLayout(box, (*(own)))
+						_keepBoxLayout(box, *own)
 						cgo.GtkWidgetSetLayoutManager(box, cgo.FlexLayout(_flexMode, func(a0 cgo.Widget, a1 int, a2 int) cgo.FlexLayoutMeasure {
 							return cgo.FlexLayoutMeasure(_flexMeasure(a0, a1, a2))
 						}, _flexAllocate))
 					}
 				}
-			} else {
-				if !need && ours {
-					_boxRelease(box)
-				} else {
-					if ours {
-						cgo.GtkWidgetQueueResize(box)
-					}
-				}
+			} else if !need && ours {
+				_boxRelease(box)
+			} else if ours {
+				cgo.GtkWidgetQueueResize(box)
 			}
 		}
 	}
 }
 
 func _lookSetSpacing(w cgo.Widget, spaced bool, spacing int) {
-	if spaced && cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType()) {
+	if spaced && cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType()) {
 		l := _lookOf(w)
 		l.Spaced = true
 		l.Spacing = spacing
 		_setLookState(w, l)
-		if cgo.DataLayout((cgo.Object)(unsafe.Pointer(w)), "sngl-box-layout") != nil {
+		if cgo.DataLayout(cgo.Object(unsafe.Pointer(w)), "sngl-box-layout") != nil {
 			cgo.GtkWidgetQueueResize(w)
 		} else {
-			cgo.GtkBoxSetSpacing((cgo.PGtkBox)(unsafe.Pointer(w)), spacing)
+			cgo.GtkBoxSetSpacing(cgo.PGtkBox(unsafe.Pointer(w)), spacing)
 		}
 	}
 }
 
 func _lookSetGrid(box cgo.Widget, grid bool, columns int) {
-	if grid && cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkBoxGetType()) {
+	if grid && cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkBoxGetType()) {
 		l := _lookOf(box)
-		changed := (l.Columns != columns)
+		changed := l.Columns != columns
 		was := l.Grid
 		l.Columns = columns
 		l.Grid = true
 		_setLookState(box, l)
 		if !was {
-			if cgo.DataLayout((cgo.Object)(unsafe.Pointer(box)), "sngl-box-layout") == nil {
+			if cgo.DataLayout(cgo.Object(unsafe.Pointer(box)), "sngl-box-layout") == nil {
 				own := cgo.GtkWidgetGetLayoutManager(box)
 				if own != nil {
-					if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(own))))), cgo.GtkBoxLayoutGetType()) {
-						_keepBoxLayout(box, (*(own)))
+					if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*own))), cgo.GtkBoxLayoutGetType()) {
+						_keepBoxLayout(box, *own)
 					}
 				}
 			}
 			cgo.GtkWidgetSetLayoutManager(box, cgo.GridLayout(_gridMode, func(a0 cgo.Widget, a1 int, a2 int) cgo.GridLayoutMeasure {
 				return cgo.GridLayoutMeasure(_gridMeasure(a0, a1, a2))
 			}, _gridAllocate))
-		} else {
-			if changed {
-				cgo.GtkWidgetQueueResize(box)
-			}
+		} else if changed {
+			cgo.GtkWidgetQueueResize(box)
 		}
 	}
 }
@@ -3188,16 +2749,14 @@ func _lookSetCross(w cgo.Widget, cross int) {
 	l := _lookOf(w)
 	if cross != l.Cross {
 		l.Cross = cross
-		kids := cgo.Data((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids")
-		if (cross != 0) && (kids == nil) {
+		kids := cgo.Data(cgo.Object(unsafe.Pointer(w)), "sngl-look-kids")
+		if cross != 0 && kids == nil {
 			m__l0 := cgo.GtkWidgetObserveChildren(w)
 			l.KidsHandler = int(cgo.ConnectKidsChanged(cgo.Pointer(m__l0), "items-changed", _lookKidsChanged, cgo.Pointer(w), 0))
-			cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
-		} else {
-			if (cross == 0) && (kids != nil) {
-				cgo.GSignalHandlerDisconnect((*(kids)), int(l.KidsHandler))
-				cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look-kids", nil)
-			}
+			cgo.HoldData(cgo.Object(unsafe.Pointer(w)), "sngl-look-kids", cgo.Pointer(m__l0), _unrefData)
+		} else if cross == 0 && kids != nil {
+			cgo.GSignalHandlerDisconnect(*kids, int(l.KidsHandler))
+			cgo.SetData(cgo.Object(unsafe.Pointer(w)), "sngl-look-kids", nil)
 		}
 		_setLookState(w, l)
 		_placeKids(w)
@@ -3205,16 +2764,14 @@ func _lookSetCross(w cgo.Widget, cross int) {
 }
 
 func _lookSetText(w cgo.Widget, align int, lines int, wrap int) {
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkLabelGetType()) || cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkEditableGetType()) {
+	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkLabelGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkEditableGetType()) {
 		_lookText(w, w, align, lines, wrap)
-	} else {
-		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) || cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkCheckButtonGetType()) {
-			done := false
-			for _, c := range _childrenOf(w, false) {
-				if !done && cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(c))), cgo.GtkLabelGetType()) {
-					done = true
-					_lookText(w, c, align, lines, wrap)
-				}
+	} else if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkCheckButtonGetType()) {
+		done := false
+		for _, c := range _childrenOf(w, false) {
+			if !done && cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(c))), cgo.GtkLabelGetType()) {
+				done = true
+				_lookText(w, c, align, lines, wrap)
 			}
 		}
 	}
@@ -3222,7 +2779,7 @@ func _lookSetText(w cgo.Widget, align int, lines int, wrap int) {
 
 func _lookSizeLabel(w cgo.Widget, wrap int) {
 	l := _lookOf(w)
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkLabelGetType()) && (((l.Width != 0) || (l.Height != 0)) || l.LabelSized) {
+	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkLabelGetType()) && (l.Width != 0 || l.Height != 0 || l.LabelSized) {
 		if !l.LabelSized {
 			l.LabelSized = true
 			cgo.GtkWidgetSetLayoutManager(w, cgo.GtkCustomLayoutNew(_labelMode, func(a0 cgo.Widget, a1 int, a2 int) cgo.GtkCustomLayoutNewMeasure {
@@ -3232,8 +2789,8 @@ func _lookSizeLabel(w cgo.Widget, wrap int) {
 		l.LabelWidth = l.Width
 		l.LabelHeight = l.Height
 		_setLookState(w, l)
-		if (l.Width > 0) && (wrap != 1) {
-			cgo.GtkLabelSetWrap((cgo.PGtkLabel)(unsafe.Pointer(w)), true)
+		if l.Width > 0 && wrap != 1 {
+			cgo.GtkLabelSetWrap(cgo.PGtkLabel(unsafe.Pointer(w)), true)
 		}
 		cgo.GtkWidgetQueueResize(w)
 	}
@@ -3241,28 +2798,28 @@ func _lookSizeLabel(w cgo.Widget, wrap int) {
 
 func _movedFrom(box cgo.Widget, child cgo.Widget) bool {
 	old := cgo.GtkWidgetGetParent(child)
-	if (!cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(old))), cgo.GtkWidgetGetType()) || (old == box)) || (old == (cgo.Widget)(unsafe.Pointer(cgo.DataPointer((cgo.Object)(unsafe.Pointer(box)), "sngl-slot-box")))) {
+	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(old))), cgo.GtkWidgetGetType()) || old == box || old == cgo.Widget(unsafe.Pointer(cgo.DataPointer(cgo.Object(unsafe.Pointer(box)), "sngl-slot-box"))) {
 		return false
 	}
-	if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(old))), cgo.GtkBoxGetType()) && (!cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(old))), cgo.GtkStackGetType()) || (cgo.GtkWidgetGetAncestor(old, cgo.GtkNotebookGetType()) != nil)) {
+	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(old))), cgo.GtkBoxGetType()) && (!cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(old))), cgo.GtkStackGetType()) || cgo.GtkWidgetGetAncestor(old, cgo.GtkNotebookGetType()) != nil) {
 		return false
 	}
 	cgo.GObjectRef(cgo.Pointer(child))
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(old))), cgo.GtkStackGetType()) {
-		cgo.GtkStackRemove((cgo.PGtkStack)(unsafe.Pointer(old)), child)
+	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(old))), cgo.GtkStackGetType()) {
+		cgo.GtkStackRemove(cgo.PGtkStack(unsafe.Pointer(old)), child)
 	} else {
-		cgo.BoxRemove((cgo.PGtkBox)(unsafe.Pointer(old)), child)
+		cgo.BoxRemove(cgo.PGtkBox(unsafe.Pointer(old)), child)
 		_menuMoved(old, child)
 	}
 	return true
 }
 
 func _boxPut(parent cgo.Widget, child cgo.Widget) {
-	if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(parent))), cgo.GtkWidgetGetType()) {
+	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(parent))), cgo.GtkWidgetGetType()) {
 		_appAttach(child)
 		return
 	}
-	if (_windowAdd(parent, child) || _tabsAdd(parent, child)) || _imageAdopt(parent, child) {
+	if _windowAdd(parent, child) || _tabsAdd(parent, child) || _imageAdopt(parent, child) {
 		return
 	}
 	box := _slotHost(parent)
@@ -3272,10 +2829,10 @@ func _boxPut(parent cgo.Widget, child cgo.Widget) {
 	if cgo.GtkWidgetGetParent(child) == box {
 		last := cgo.GtkWidgetGetLastChild(box)
 		if child != last {
-			cgo.GtkBoxReorderChildAfter((cgo.PGtkBox)(unsafe.Pointer(box)), child, last)
+			cgo.GtkBoxReorderChildAfter(cgo.PGtkBox(unsafe.Pointer(box)), child, last)
 		}
 	} else {
-		cgo.GtkBoxAppend((cgo.PGtkBox)(unsafe.Pointer(box)), child)
+		cgo.GtkBoxAppend(cgo.PGtkBox(unsafe.Pointer(box)), child)
 	}
 	_menuMoved(box, child)
 }
@@ -3285,38 +2842,38 @@ func _boxInsert(parent cgo.Widget, anchor cgo.Widget, child cgo.Widget) {
 		return
 	}
 	box := _slotHost(parent)
-	if (!cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) || !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(anchor))), cgo.GtkWidgetGetType())) || (cgo.GtkWidgetGetParent(anchor) != box) {
+	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) || !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(anchor))), cgo.GtkWidgetGetType()) || cgo.GtkWidgetGetParent(anchor) != box {
 		_boxPut(box, child)
 		return
 	}
-	if (_tabsAdd(box, child) || _imageAdopt(box, child)) || _stackPut(box, child, anchor) {
+	if _tabsAdd(box, child) || _imageAdopt(box, child) || _stackPut(box, child, anchor) {
 		return
 	}
 	after := cgo.GtkWidgetGetPrevSibling(anchor)
 	if cgo.GtkWidgetGetParent(child) == box {
-		if (child != anchor) && (child != after) {
-			cgo.GtkBoxReorderChildAfter((cgo.PGtkBox)(unsafe.Pointer(box)), child, after)
+		if child != anchor && child != after {
+			cgo.GtkBoxReorderChildAfter(cgo.PGtkBox(unsafe.Pointer(box)), child, after)
 		}
 	} else {
-		cgo.GtkBoxInsertChildAfter((cgo.PGtkBox)(unsafe.Pointer(box)), child, after)
+		cgo.GtkBoxInsertChildAfter(cgo.PGtkBox(unsafe.Pointer(box)), child, after)
 	}
 	_menuMoved(box, child)
 }
 
 func _contentsChildShown(c cgo.Pointer, spec cgo.Pointer, box cgo.Pointer) {
-	_contentsShown((cgo.Widget)(unsafe.Pointer(box)))
+	_contentsShown(cgo.Widget(unsafe.Pointer(box)))
 }
 
 func _contentsShown(box cgo.Widget) {
-	if (func(h any) *_LookState {
+	if func(h any) *_LookState {
 		if v, ok := h.(_LookState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-look")) != nil) && !_lookOf(box).Hidden {
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-look")) != nil && !_lookOf(box).Hidden {
 		any__l0 := false
 		for _, c := range _childrenOf(box, false) {
-			any__l0 = (any__l0 || cgo.GtkWidgetGetVisible(c))
+			any__l0 = any__l0 || cgo.GtkWidgetGetVisible(c)
 		}
 		if cgo.GtkWidgetGetVisible(box) != any__l0 {
 			cgo.SetVisible(box, any__l0)
@@ -3325,40 +2882,34 @@ func _contentsShown(box cgo.Widget) {
 }
 
 func _slotHost(w cgo.Widget) cgo.Widget {
-	if (!cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkWidgetGetType()) || cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType())) || cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkStackGetType()) {
+	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkWidgetGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkBoxGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkStackGetType()) {
 		return w
 	}
 	b := _slotBox(w)
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(b)))), cgo.GtkWidgetGetType()) {
+	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(cgo.GtkWidgetGetParent(b)))), cgo.GtkWidgetGetType()) {
 		return b
 	}
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkScrolledWindowGetType()) {
-		cgo.ScrolledSetBox((cgo.PGtkScrolledWindow)(unsafe.Pointer(w)), b)
+	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkScrolledWindowGetType()) {
+		cgo.ScrolledSetBox(cgo.PGtkScrolledWindow(unsafe.Pointer(w)), b)
+	} else if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkFrameGetType()) {
+		cgo.FrameSetChild(cgo.PGtkFrame(unsafe.Pointer(w)), b)
+	} else if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) {
+		cgo.ButtonSetChild(cgo.PGtkButton(unsafe.Pointer(w)), b)
+	} else if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkWindowGetType()) {
+		cgo.WindowSetChild(cgo.Window(unsafe.Pointer(w)), b)
 	} else {
-		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkFrameGetType()) {
-			cgo.FrameSetChild((cgo.PGtkFrame)(unsafe.Pointer(w)), b)
-		} else {
-			if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) {
-				cgo.ButtonSetChild((cgo.PGtkButton)(unsafe.Pointer(w)), b)
-			} else {
-				if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkWindowGetType()) {
-					cgo.WindowSetChild((cgo.Window)(unsafe.Pointer(w)), b)
-				} else {
-					cgo.GLog(nil, 8, "%s", (("a slot renders into a " + cgo.GTypeNameFromInstance((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))))) + ", which holds no box"))
-					return w
-				}
-			}
-		}
+		cgo.GLog(nil, 8, "%s", "a slot renders into a "+cgo.GTypeNameFromInstance(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))))+", which holds no box")
+		return w
 	}
 	return b
 }
 
 func _stackPutLast(box cgo.Widget, child cgo.Widget) bool {
-	if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkStackGetType()) {
+	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkStackGetType()) {
 		return false
 	}
 	if cgo.GtkWidgetGetParent(child) != box {
-		cgo.StackAdd((cgo.PGtkStack)(unsafe.Pointer(box)), child)
+		cgo.StackAdd(cgo.PGtkStack(unsafe.Pointer(box)), child)
 	}
 	cgo.InsertLast(child, box, nil)
 	return true
@@ -3370,10 +2921,10 @@ func _toplevelAttach(box cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel"))
 	if t != nil {
-		if !(*(t)).Attached {
-			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Visible: (*(t)).Visible, Attached: true, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
+		if !(*t).Attached {
+			_setToplevel(box, _ToplevelState{Title: (*t).Title, Titled: (*t).Titled, Visible: (*t).Visible, Attached: true, Closed: (*t).Closed, Shown: (*t).Shown})
 			m._attached = append(m._attached, box)
 			if m._started {
 				_toplevelCreate(box)
@@ -3381,29 +2932,28 @@ func _toplevelAttach(box cgo.Widget) {
 			}
 		}
 	}
-	__after_sngl_platform_gtk4__toplevelAttach()
 }
 
 func _wrapNew(box cgo.Widget) cgo.Widget {
 	top := _rtToplevelNew()
 	_rtBoxAppend(top, box)
-	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-wrapper", cgo.Pointer(top))
-	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(top)), "sngl-wraps", cgo.Pointer(box))
+	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(box)), "sngl-wrapper", cgo.Pointer(top))
+	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(top)), "sngl-wraps", cgo.Pointer(box))
 	return top
 }
 
 func _windowRemove(box cgo.Widget, child cgo.Widget) bool {
-	if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) || !(cgo.Data((cgo.Object)(unsafe.Pointer(child)), "sngl-toplevel") != nil) {
+	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) || cgo.Data(cgo.Object(unsafe.Pointer(child)), "sngl-toplevel") == nil {
 		return false
 	}
-	ws := cgo.DataStore((cgo.Object)(unsafe.Pointer(box)), "sngl-windows")
+	ws := cgo.DataStore(cgo.Object(unsafe.Pointer(box)), "sngl-windows")
 	if ws != nil {
 		var at int = 0
-		__ref0 := _storeFind__result(cgo.GListStoreFind((*(ws)), cgo.Pointer(child), at))
+		__ref0 := _storeFind__result(cgo.GListStoreFind(*ws, cgo.Pointer(child), at))
 		at = __ref0.Out2
 		if __ref0.Result {
 			_appDetach(child)
-			cgo.GListStoreRemove((*(ws)), at)
+			cgo.GListStoreRemove(*ws, at)
 			return true
 		}
 	}
@@ -3412,18 +2962,18 @@ func _windowRemove(box cgo.Widget, child cgo.Widget) bool {
 
 func _tabsRemove(box cgo.Widget, page cgo.Widget) bool {
 	nb := cgo.GtkWidgetGetFirstChild(box)
-	if (func(h any) *_TabsState {
+	if func(h any) *_TabsState {
 		if v, ok := h.(_TabsState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-tabs")) != nil) && (nb != nil) {
-		var at int = cgo.GtkNotebookPageNum((cgo.Notebook)(unsafe.Pointer((*(nb)))), page)
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-tabs")) != nil && nb != nil {
+		var at int = cgo.GtkNotebookPageNum(cgo.Notebook(unsafe.Pointer(*nb)), page)
 		if at >= 0 {
 			_tabsQuiet(box, true)
-			cgo.GtkNotebookRemovePage((cgo.Notebook)(unsafe.Pointer((*(nb)))), at)
+			cgo.GtkNotebookRemovePage(cgo.Notebook(unsafe.Pointer(*nb)), at)
 			_tabsQuiet(box, false)
-			_tabsSensitive((cgo.Notebook)(unsafe.Pointer((*(nb)))))
+			_tabsSensitive(cgo.Notebook(unsafe.Pointer(*nb)))
 			_tabsShow(box)
 		}
 		return true
@@ -3432,17 +2982,17 @@ func _tabsRemove(box cgo.Widget, page cgo.Widget) bool {
 }
 
 func _imageUnadopt(box cgo.Widget, child cgo.Widget) bool {
-	icon := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-icon")
-	if (icon != nil) && (func(h any) *_ImageSourceState {
+	icon := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-icon")
+	if icon != nil && func(h any) *_ImageSourceState {
 		if v, ok := h.(_ImageSourceState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(child)), "sngl-source")) != nil) {
-		if (*(icon)) == child {
-			cgo.SetData((cgo.Object)(unsafe.Pointer(child)), "sngl-icon-of", nil)
-			cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-icon", nil)
-			cgo.SetData((cgo.Object)(unsafe.Pointer(box)), "sngl-icon-widget", nil)
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(child)), "sngl-source")) != nil {
+		if *icon == child {
+			cgo.SetData(cgo.Object(unsafe.Pointer(child)), "sngl-icon-of", nil)
+			cgo.SetData(cgo.Object(unsafe.Pointer(box)), "sngl-icon", nil)
+			cgo.SetData(cgo.Object(unsafe.Pointer(box)), "sngl-icon-widget", nil)
 			return true
 		}
 	}
@@ -3455,36 +3005,30 @@ func _menuMoved(box cgo.Widget, child cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(child)), "sngl-back")) != nil {
-		if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel") != nil {
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(child)), "sngl-back")) != nil {
+		if cgo.Data(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel") != nil {
 			_barApply(box)
 		}
-	} else {
-		if cgo.SnglSearchIs(child) {
-			if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel") != nil {
-				_barApply(box)
-				cgo.SnglSearchApply(box)
+	} else if cgo.SnglSearchIs(child) {
+		if cgo.Data(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel") != nil {
+			_barApply(box)
+			cgo.SnglSearchApply(box)
+		}
+	} else if func(h any) *_MenuEntryState {
+		if v, ok := h.(_MenuEntryState); ok {
+			return &v
+		}
+		return nil
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(child)), "sngl-menu-entry")) != nil {
+		if cgo.Data(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel") != nil {
+			_menuApply(box)
+		} else if func(h any) *_MenuEntryState {
+			if v, ok := h.(_MenuEntryState); ok {
+				return &v
 			}
-		} else {
-			if func(h any) *_MenuEntryState {
-				if v, ok := h.(_MenuEntryState); ok {
-					return &v
-				}
-				return nil
-			}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(child)), "sngl-menu-entry")) != nil {
-				if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel") != nil {
-					_menuApply(box)
-				} else {
-					if func(h any) *_MenuEntryState {
-						if v, ok := h.(_MenuEntryState); ok {
-							return &v
-						}
-						return nil
-					}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-menu-entry")) != nil {
-						_entryChanged(box)
-					}
-				}
-			}
+			return nil
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-menu-entry")) != nil {
+			_entryChanged(box)
 		}
 	}
 }
@@ -3495,11 +3039,11 @@ func _toplevelHidden(box cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel"))
 	if t != nil {
-		if (*(t)).Visible {
-			_setToplevel(box, _ToplevelState{Title: (*(t)).Title, Titled: (*(t)).Titled, Attached: (*(t)).Attached, Closed: (*(t)).Closed, Shown: (*(t)).Shown})
-			shown := (*(t)).Shown
+		if (*t).Visible {
+			_setToplevel(box, _ToplevelState{Title: (*t).Title, Titled: (*t).Titled, Attached: (*t).Attached, Closed: (*t).Closed, Shown: (*t).Shown})
+			shown := (*t).Shown
 			shown(false)
 		}
 	}
@@ -3511,11 +3055,11 @@ func _toplevelShow(box cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel"))
-	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
-	if (t != nil) && (win != nil) {
-		if (*(t)).Visible {
-			cgo.GtkWindowPresent((*(win)))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel"))
+	win := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
+	if t != nil && win != nil {
+		if (*t).Visible {
+			cgo.GtkWindowPresent(*win)
 		}
 	}
 }
@@ -3523,16 +3067,16 @@ func _toplevelShow(box cgo.Widget) {
 func _appQuit() {
 	app := cgo.GApplicationGetDefault()
 	if app != nil {
-		cgo.GApplicationQuit((*(app)))
+		cgo.GApplicationQuit(*app)
 	}
 }
 
 func _anyOnScreen() bool {
 	var i int = 0
 	for i < len(m._attached) {
-		win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(m._attached[i])), "sngl-window")
+		win := cgo.DataWindow(cgo.Object(unsafe.Pointer(m._attached[i])), "sngl-window")
 		if win != nil {
-			if cgo.GtkWidgetGetVisible((cgo.Widget)(unsafe.Pointer((*(win))))) {
+			if cgo.GtkWidgetGetVisible(cgo.Widget(unsafe.Pointer(*win))) {
 				return true
 			}
 		}
@@ -3542,62 +3086,62 @@ func _anyOnScreen() bool {
 }
 
 func _keysPressed(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
-	win := (cgo.Widget)(unsafe.Pointer(data))
-	box := cgo.GtkWindowGetChild((cgo.Window)(unsafe.Pointer(win)))
+	win := cgo.Widget(unsafe.Pointer(data))
+	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(win)))
 	if box == nil {
 		return false
 	}
 	editing := false
-	f := cgo.GtkRootGetFocus((cgo.Root)(unsafe.Pointer(win)))
-	for (f != nil) && ((*(f)) != win) {
-		if _composing((*(f))) {
+	f := cgo.GtkRootGetFocus(cgo.Root(unsafe.Pointer(win)))
+	for f != nil && *f != win {
+		if _composing(*f) {
 			return false
 		}
-		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(f))))), cgo.GtkEditableGetType()) || cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer((*(f))))), cgo.GtkTextViewGetType()) {
+		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*f))), cgo.GtkEditableGetType()) || cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(*f))), cgo.GtkTextViewGetType()) {
 			editing = true
 		}
-		f = cgo.ParentOf((*(f)))
+		f = cgo.ParentOf(*f)
 	}
 	name := _keyName(keyval, state)
 	if name == "" {
 		return false
 	}
-	return _hear((*(box)), name, (((state / 4) % 2) != 0), (((state / 8) % 2) != 0), (((state / 1) % 2) != 0), ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)), editing, func() {
+	return _hear(*box, name, state/4%2 != 0, state/8%2 != 0, state/1%2 != 0, state/268435456%2 != 0 || state/67108864%2 != 0, editing, func() {
 	})
 }
 
 func _keysBack(c cgo.Pointer, keyval int, keycode int, state int, data cgo.Pointer) bool {
-	box := cgo.GtkWindowGetChild((cgo.Window)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(data)))))
-	if ((box == nil) || (keyval != 65307)) || (((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0))) {
+	box := cgo.GtkWindowGetChild(cgo.Window(unsafe.Pointer(cgo.Widget(unsafe.Pointer(data)))))
+	if box == nil || keyval != 65307 || (state/4%2 != 0 || state/8%2 != 0 || (state/268435456%2 != 0 || state/67108864%2 != 0)) {
 		return false
 	}
-	return (cgo.SnglSearchClose((*(box))) || _windowBack((*(box))))
+	return cgo.SnglSearchClose(*box) || _windowBack(*box)
 }
 
 func _barApply(box cgo.Widget) {
-	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(box)), "sngl-window")
+	win := cgo.DataWindow(cgo.Object(unsafe.Pointer(box)), "sngl-window")
 	if win != nil {
-		_barApplyTo(box, (*(win)))
+		_barApplyTo(box, *win)
 	}
 }
 
 func _leavesFrom(c *cgo.Widget) int {
 	if c != nil {
-		var rest int = _leavesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		var rest int = _leavesFrom(cgo.GtkWidgetGetNextSibling(*c))
 		e := func(h any) *_MenuEntryState {
 			if v, ok := h.(_MenuEntryState); ok {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry"))
 		if e != nil {
 			var __lt0 int
-			if (*(e)).Group {
-				__lt0 = _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			if (*e).Group {
+				__lt0 = _leavesFrom(cgo.GtkWidgetGetFirstChild(*c))
 			} else {
 				__lt0 = 1
 			}
-			return (rest + __lt0)
+			return rest + __lt0
 		}
 		return rest
 	}
@@ -3611,31 +3155,31 @@ func _firstLeafFrom(c *cgo.Widget) *cgo.Widget {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry"))
 		if e != nil {
-			if !(*(e)).Group {
+			if !(*e).Group {
 				return c
 			}
-			inner := _firstLeafFrom(cgo.GtkWidgetGetFirstChild((*(c))))
+			inner := _firstLeafFrom(cgo.GtkWidgetGetFirstChild(*c))
 			if inner != nil {
 				return inner
 			}
 		}
-		return _firstLeafFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		return _firstLeafFrom(cgo.GtkWidgetGetNextSibling(*c))
 	}
 	return nil
 }
 
 func _entriesFrom(c *cgo.Widget) int {
 	if c != nil {
-		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		var rest int = _entriesFrom(cgo.GtkWidgetGetNextSibling(*c))
 		if func(h any) *_MenuEntryState {
 			if v, ok := h.(_MenuEntryState); ok {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
-			return (rest + 1)
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry")) != nil {
+			return rest + 1
 		}
 		return rest
 	}
@@ -3650,33 +3194,31 @@ func _menuLeavesFrom(c *cgo.Widget, sub cgo.Menu, group cgo.ActionGroup, n int, 
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry"))
 		if e != nil {
-			if !(*(e)).Group {
-				next = _menuAdd(sub, group, n, (*(c)), checkable)
-			} else {
-				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
-					inner := cgo.GtkWidgetGetFirstChild((*(c)))
-					next = _menuSection(sub, (*(e)).Label, func(sec cgo.Menu) int { return _menuLeavesFrom(inner, sec, group, n, checkable) })
-				}
+			if !(*e).Group {
+				next = _menuAdd(sub, group, n, *c, checkable)
+			} else if _leavesFrom(cgo.GtkWidgetGetFirstChild(*c)) > 0 {
+				inner := cgo.GtkWidgetGetFirstChild(*c)
+				next = _menuSection(sub, (*e).Label, func(sec cgo.Menu) int { return _menuLeavesFrom(inner, sec, group, n, checkable) })
 			}
 		}
-		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling((*(c))), sub, group, next, checkable)
+		return _menuLeavesFrom(cgo.GtkWidgetGetNextSibling(*c), sub, group, next, checkable)
 	}
 	return n
 }
 
 func _sectionless(c *cgo.Widget) *cgo.Widget {
 	first := _firstEntryFrom(c)
-	if (first != nil) && (_entriesFrom(c) == 1) {
+	if first != nil && _entriesFrom(c) == 1 {
 		e := func(h any) *_MenuEntryState {
 			if v, ok := h.(_MenuEntryState); ok {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(first)))), "sngl-menu-entry"))
-		if ((e != nil) && (*(e)).Group) && ((*(e)).Label == "") {
-			return _sectionless(cgo.GtkWidgetGetFirstChild((*(first))))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*first)), "sngl-menu-entry"))
+		if e != nil && (*e).Group && (*e).Label == "" {
+			return _sectionless(cgo.GtkWidgetGetFirstChild(*first))
 		}
 	}
 	return c
@@ -3689,11 +3231,11 @@ func _checkedFrom(c *cgo.Widget) bool {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
-		if (e != nil) && ((*(e)).Checked || ((*(e)).Group && _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))) {
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry"))
+		if e != nil && ((*e).Checked || (*e).Group && _checkedFrom(cgo.GtkWidgetGetFirstChild(*c))) {
 			return true
 		}
-		return _checkedFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		return _checkedFrom(cgo.GtkWidgetGetNextSibling(*c))
 	}
 	return false
 }
@@ -3706,34 +3248,32 @@ func _menuItemsFrom(c *cgo.Widget, menu cgo.Menu, group cgo.ActionGroup, n int) 
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry"))
-		if (e != nil) && (*(e)).Group {
-			if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) > 0 {
-				inner := cgo.GtkWidgetGetFirstChild((*(c)))
-				next = _menuSection(menu, (*(e)).Label, func(sec cgo.Menu) int { return _menuItemsFrom(inner, sec, group, n) })
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry"))
+		if e != nil && (*e).Group {
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild(*c)) > 0 {
+				inner := cgo.GtkWidgetGetFirstChild(*c)
+				next = _menuSection(menu, (*e).Label, func(sec cgo.Menu) int { return _menuItemsFrom(inner, sec, group, n) })
 			}
-		} else {
-			if e != nil {
-				if _leavesFrom(cgo.GtkWidgetGetFirstChild((*(c)))) == 0 {
-					next = _menuAdd(menu, group, n, (*(c)), (*(e)).Checked)
-				} else {
-					sub := cgo.GMenuNew()
-					next = _menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild((*(c)))), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild((*(c)))))
-					cgo.GMenuAppendSubmenu(menu, (*(e)).Label, (cgo.MenuModel)(unsafe.Pointer(sub)))
-					cgo.GObjectUnref(cgo.Pointer(sub))
-				}
+		} else if e != nil {
+			if _leavesFrom(cgo.GtkWidgetGetFirstChild(*c)) == 0 {
+				next = _menuAdd(menu, group, n, *c, (*e).Checked)
+			} else {
+				sub := cgo.GMenuNew()
+				next = _menuLeavesFrom(_sectionless(cgo.GtkWidgetGetFirstChild(*c)), sub, group, n, _checkedFrom(cgo.GtkWidgetGetFirstChild(*c)))
+				cgo.GMenuAppendSubmenu(menu, (*e).Label, cgo.MenuModel(unsafe.Pointer(sub)))
+				cgo.GObjectUnref(cgo.Pointer(sub))
 			}
 		}
-		return _menuItemsFrom(cgo.GtkWidgetGetNextSibling((*(c))), menu, group, next)
+		return _menuItemsFrom(cgo.GtkWidgetGetNextSibling(*c), menu, group, next)
 	}
 	return n
 }
 
 func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
-	win := cgo.DataWindow((cgo.Object)(unsafe.Pointer(toplevel)), "sngl-window")
-	tex := cgo.Data((cgo.Object)(unsafe.Pointer(source)), "sngl-texture")
-	if (win != nil) && (tex != nil) {
-		display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
+	win := cgo.DataWindow(cgo.Object(unsafe.Pointer(toplevel)), "sngl-window")
+	tex := cgo.Data(cgo.Object(unsafe.Pointer(source)), "sngl-texture")
+	if win != nil && tex != nil {
+		display := cgo.Object(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
 		dir := _iconDir(display)
 		if dir != "" {
 			var count int = 1
@@ -3744,31 +3284,31 @@ func _iconApply(toplevel cgo.Widget, source cgo.Widget) {
 				return nil
 			}(cgo.GObjectGetData(display, "sngl-icons"))
 			if icons != nil {
-				count = ((*(icons)).Count + 1)
+				count = (*icons).Count + 1
 			}
 			cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: dir})
-			name := ((("sngl-icon-" + fmt.Sprint(cgo.Getpid())) + "-") + fmt.Sprint(count))
-			if cgo.GdkTextureSaveToPng((cgo.Texture)(unsafe.Pointer((*(tex)))), (((dir + "/") + name) + ".png")) {
-				cgo.GtkWindowSetIconName((*(win)), name)
+			name := "sngl-icon-" + fmt.Sprint(cgo.Getpid()) + "-" + fmt.Sprint(count)
+			if cgo.GdkTextureSaveToPng(cgo.Texture(unsafe.Pointer(*tex)), dir+"/"+name+".png") {
+				cgo.GtkWindowSetIconName(*win, name)
 			}
 		}
 	}
 }
 
 func _lookRule(w cgo.Widget, class string, decls string) string {
-	node := ((cgo.GtkWidgetGetCssName(w) + ".") + class)
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkPopoverGetType()) {
-		return (((((node + " > contents, ") + node) + " > arrow { ") + decls) + " }")
+	node := cgo.GtkWidgetGetCssName(w) + "." + class
+	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkPopoverGetType()) {
+		return node + " > contents, " + node + " > arrow { " + decls + " }"
 	}
-	rule := (((node + " { ") + decls) + " }")
-	if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) && (strings.Index(decls, "background") >= 0) {
-		rule = (rule + ((((((" " + node) + ":hover { background-image: image(alpha(currentColor, 0.1)); } ") + node) + ":active, ") + node) + ":checked { background-image: image(alpha(currentColor, 0.2)); }"))
+	rule := node + " { " + decls + " }"
+	if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(w))), cgo.GtkButtonGetType()) && strings.Index(decls, "background") >= 0 {
+		rule = rule + (" " + node + ":hover { background-image: image(alpha(currentColor, 0.1)); } " + node + ":active, " + node + ":checked { background-image: image(alpha(currentColor, 0.2)); }")
 	}
 	return rule
 }
 
 func _cssShareGone(p cgo.Pointer) {
-	css := (cgo.Object)(unsafe.Pointer((cgo.CssProvider)(unsafe.Pointer(p))))
+	css := cgo.Object(unsafe.Pointer(cgo.CssProvider(unsafe.Pointer(p))))
 	refs := func(h any) *_LooksState {
 		if v, ok := h.(_LooksState); ok {
 			return &v
@@ -3777,7 +3317,7 @@ func _cssShareGone(p cgo.Pointer) {
 	}(cgo.GObjectGetData(css, "sngl-look-refs"))
 	var __lt0 int
 	if refs != nil {
-		__lt0 = ((*(refs)).Count - 1)
+		__lt0 = (*refs).Count - 1
 	} else {
 		__lt0 = 0
 	}
@@ -3792,14 +3332,14 @@ func _cssShareGone(p cgo.Pointer) {
 			return nil
 		}(cgo.GObjectGetData(css, "sngl-look-share"))
 		if share != nil {
-			cgo.SetData((cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault())), ("sngl-look:" + (*(share)).Key), nil)
+			cgo.SetData(cgo.Object(unsafe.Pointer(cgo.GdkDisplayGetDefault())), "sngl-look:"+(*share).Key, nil)
 		}
 	}
 	cgo.GObjectUnref(p)
 }
 
 func _lookClass() string {
-	display := (cgo.Object)(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
+	display := cgo.Object(unsafe.Pointer(cgo.GdkDisplayGetDefault()))
 	looks := func(h any) *_LooksState {
 		if v, ok := h.(_LooksState); ok {
 			return &v
@@ -3808,27 +3348,27 @@ func _lookClass() string {
 	}(cgo.GObjectGetData(display, "sngl-looks"))
 	var n int = 1
 	if looks != nil {
-		n = ((*(looks)).Count + 1)
+		n = (*looks).Count + 1
 	}
 	cgo.GObjectSetDataFull(display, "sngl-looks", _LooksState{Count: n})
-	return ("sngl-look-" + fmt.Sprint(n))
+	return "sngl-look-" + fmt.Sprint(n)
 }
 
 func _cssGone(p cgo.Pointer) {
-	cgo.GtkStyleContextRemoveProviderForDisplay(cgo.GdkDisplayGetDefault(), (cgo.StyleProvider)(unsafe.Pointer((cgo.CssProvider)(unsafe.Pointer(p)))))
+	cgo.GtkStyleContextRemoveProviderForDisplay(cgo.GdkDisplayGetDefault(), cgo.StyleProvider(unsafe.Pointer(cgo.CssProvider(unsafe.Pointer(p)))))
 	cgo.GObjectUnref(p)
 }
 
 func _lookParentChanged(o cgo.Pointer, spec cgo.Pointer, data cgo.Pointer) {
-	_lookPlace((cgo.Widget)(unsafe.Pointer(o)))
+	_lookPlace(cgo.Widget(unsafe.Pointer(o)))
 }
 
 func _boxAxis(box cgo.Widget) int {
-	own := cgo.DataLayout((cgo.Object)(unsafe.Pointer(box)), "sngl-box-layout")
+	own := cgo.DataLayout(cgo.Object(unsafe.Pointer(box)), "sngl-box-layout")
 	if own != nil {
-		return cgo.GtkOrientableGetOrientation((cgo.Orientable)(unsafe.Pointer((*(own)))))
+		return cgo.GtkOrientableGetOrientation(cgo.Orientable(unsafe.Pointer(*own)))
 	}
-	return cgo.GtkOrientableGetOrientation((cgo.Orientable)(unsafe.Pointer(box)))
+	return cgo.GtkOrientableGetOrientation(cgo.Orientable(unsafe.Pointer(box)))
 }
 
 func _restoreExpand(w cgo.Widget) {
@@ -3874,7 +3414,7 @@ func _pin(box cgo.Widget, w cgo.Widget, axis int) {
 	}
 	bl.Growers += 1
 	_setLookState(box, bl)
-	cgo.SnglWeakSet((cgo.Object)(unsafe.Pointer(w)), "sngl-grow-box", box)
+	cgo.SnglWeakSet(cgo.Object(unsafe.Pointer(w)), "sngl-grow-box", box)
 	_boxUpdate(box)
 	_contentsUpdate(box)
 }
@@ -3889,13 +3429,13 @@ func _unalign(w cgo.Widget) {
 }
 
 func _lookEnsure(w cgo.Widget) {
-	if !(func(h any) *_LookState {
+	if func(h any) *_LookState {
 		if v, ok := h.(_LookState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-look")) != nil) {
-		_setLookState(w, _LookState{Given: Look{}, GrowAxis: -1})
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-look")) == nil {
+		_setLookState(w, _LookState{GrowAxis: -1})
 	}
 }
 
@@ -3910,18 +3450,12 @@ func _setAlignOn(w cgo.Widget, axis int, align int) {
 func _crossAlign(cross int) int {
 	if cross == 1 {
 		return 1
-	} else {
-		if cross == 2 {
-			return 3
-		} else {
-			if cross == 3 {
-				return 2
-			} else {
-				if cross == 4 {
-					return 4
-				}
-			}
-		}
+	} else if cross == 2 {
+		return 3
+	} else if cross == 3 {
+		return 2
+	} else if cross == 4 {
+		return 4
 	}
 	return 0
 }
@@ -3934,23 +3468,19 @@ func _weightsUneven(box cgo.Widget) bool {
 	for _, c := range _childrenOf(box, true) {
 		var w float64 = _lookWeight(c, o)
 		if w <= 0.0 {
-			carried = (carried || cgo.GtkWidgetComputeExpand(c, o))
-		} else {
-			if first == 0.0 {
-				first = w
-			} else {
-				if w != first {
-					uneven = true
-				}
-			}
+			carried = carried || cgo.GtkWidgetComputeExpand(c, o)
+		} else if first == 0.0 {
+			first = w
+		} else if w != first {
+			uneven = true
 		}
 	}
-	return (uneven || (carried && (first > 0.0)))
+	return uneven || carried && first > 0.0
 }
 
 func _keepBoxLayout(box cgo.Widget, own cgo.LayoutManager) {
 	cgo.GObjectRef(cgo.Pointer(own))
-	cgo.HoldData((cgo.Object)(unsafe.Pointer(box)), "sngl-box-layout", cgo.Pointer(own), _unrefData)
+	cgo.HoldData(cgo.Object(unsafe.Pointer(box)), "sngl-box-layout", cgo.Pointer(own), _unrefData)
 }
 
 func _flexMode(box cgo.Widget) int {
@@ -3962,14 +3492,12 @@ func _flexMode(box cgo.Widget) int {
 		var mode int = cgo.GtkWidgetGetRequestMode(kids[i])
 		if mode == 0 {
 			heightForWidth += 1
-		} else {
-			if mode == 1 {
-				widthForHeight += 1
-			}
+		} else if mode == 1 {
+			widthForHeight += 1
 		}
 		i += 1
 	}
-	if (heightForWidth == 0) && (widthForHeight == 0) {
+	if heightForWidth == 0 && widthForHeight == 0 {
 		return 2
 	}
 	var __lt0 int
@@ -3998,7 +3526,7 @@ func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 	}
 	var across int = __lt1
 	var at int = forSize
-	if (at < 0) && (across > 0) {
+	if at < 0 && across > 0 {
 		var __lt2 int
 		if orientation == 0 {
 			__lt2 = 1
@@ -4029,7 +3557,7 @@ func _flexMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 
 func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 	var axis int = int(_boxAxis(box))
-	row := (axis == 0)
+	row := axis == 0
 	var __lt0 int
 	if row {
 		__lt0 = width
@@ -4054,30 +3582,22 @@ func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 		var rest int = 0
 		var justify int = _lookOf(box).Justify
 		if justify == 1 {
-			lead = (spare / 2)
-		} else {
-			if justify == 2 {
-				lead = spare
-			} else {
-				if justify == 3 {
-					if n > 1 {
-						between = (spare / (n - 1))
-						rest = (spare % (n - 1))
-					}
-				} else {
-					if justify == 4 {
-						lead = (spare / (2 * n))
-						between = (spare / n)
-					} else {
-						if justify == 5 {
-							lead = (spare / (n + 1))
-							between = lead
-						}
-					}
-				}
+			lead = spare / 2
+		} else if justify == 2 {
+			lead = spare
+		} else if justify == 3 {
+			if n > 1 {
+				between = spare / (n - 1)
+				rest = spare % (n - 1)
 			}
+		} else if justify == 4 {
+			lead = spare / (2 * n)
+			between = spare / n
+		} else if justify == 5 {
+			lead = spare / (n + 1)
+			between = lead
 		}
-		rtl := (row && (int(cgo.GtkWidgetGetDirection(box)) == 2))
+		rtl := row && int(cgo.GtkWidgetGetDirection(box)) == 2
 		var spacing int = _boxSpacing(box)
 		var pos int = lead
 		var i int = 0
@@ -4089,11 +3609,11 @@ func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 				} else {
 					__lt2 = 0
 				}
-				pos += ((spacing + between) + __lt2)
+				pos += spacing + between + __lt2
 			}
 			var __lt3 int
 			if rtl {
-				__lt3 = ((along - pos) - sizes[i])
+				__lt3 = along - pos - sizes[i]
 			} else {
 				__lt3 = pos
 			}
@@ -4110,13 +3630,13 @@ func _flexAllocate(box cgo.Widget, width int, height int, baseline int) {
 }
 
 func _boxRelease(box cgo.Widget) {
-	own := cgo.GObjectStealData((cgo.Object)(unsafe.Pointer(box)), "sngl-box-layout")
+	own := cgo.GObjectStealData(cgo.Object(unsafe.Pointer(box)), "sngl-box-layout")
 	if own != nil {
 		l := _lookOf(box)
 		if l.Spaced {
-			cgo.GtkBoxLayoutSetSpacing((cgo.BoxLayout)(unsafe.Pointer((*(own)))), int(l.Spacing))
+			cgo.GtkBoxLayoutSetSpacing(cgo.BoxLayout(unsafe.Pointer(*own)), int(l.Spacing))
 		}
-		cgo.GtkWidgetSetLayoutManager(box, (*(own)))
+		cgo.GtkWidgetSetLayoutManager(box, *own)
 	}
 }
 
@@ -4169,22 +3689,22 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 			var across int = __lt2
 			var __lt3 int
 			if across > 1 {
-				__lt3 = (gap * (across - 1))
+				__lt3 = gap * (across - 1)
 			} else {
 				__lt3 = 0
 			}
 			var gaps int = __lt3
-			minimum = ((widest * across) + gaps)
-			natural = ((widestNatural * across) + gaps)
+			minimum = widest*across + gaps
+			natural = widestNatural*across + gaps
 		} else {
 			minimum = widest
 			var __lt4 int
 			if n > 1 {
-				__lt4 = (gap * (n - 1))
+				__lt4 = gap * (n - 1)
 			} else {
 				__lt4 = 0
 			}
-			natural = (sum + __lt4)
+			natural = sum + __lt4
 		}
 		var asked int = _lookOf(box).Width
 		if asked > 0 {
@@ -4203,23 +3723,21 @@ func _gridMeasure(box cgo.Widget, orientation int, forSize int) Measured {
 			}
 			natural = __lt6
 		}
-	} else {
-		if n > 0 {
-			var width int = forSize
-			if width < 0 {
-				width = _gridMeasure(box, 0, -1).Natural
-			}
-			heights := _gridHeights(kids, _gridRows(box, width, kids))
-			var r int = 0
-			for r < len(heights) {
-				minimum += heights[r]
-				r += 1
-			}
-			if len(heights) > 1 {
-				minimum += (gap * (len(heights) - 1))
-			}
-			natural = minimum
+	} else if n > 0 {
+		var width int = forSize
+		if width < 0 {
+			width = _gridMeasure(box, 0, -1).Natural
 		}
+		heights := _gridHeights(kids, _gridRows(box, width, kids))
+		var r int = 0
+		for r < len(heights) {
+			minimum += heights[r]
+			r += 1
+		}
+		if len(heights) > 1 {
+			minimum += gap * (len(heights) - 1)
+		}
+		natural = minimum
 	}
 	return Measured{Minimum: minimum, Natural: natural, MinimumBaseline: -1, NaturalBaseline: -1}
 }
@@ -4229,7 +3747,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 	if len(kids) > 0 {
 		rows := _gridRows(box, width, kids)
 		heights := _gridHeights(kids, rows)
-		rtl := (int(cgo.GtkWidgetGetDirection(box)) == 2)
+		rtl := int(cgo.GtkWidgetGetDirection(box)) == 2
 		var gap int = _boxSpacing(box)
 		var y int = 0
 		var start int = 0
@@ -4240,15 +3758,15 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 			for i < rows.Ends[r] {
 				var __lt0 int
 				if rtl {
-					__lt0 = ((width - x) - rows.Widths[i])
+					__lt0 = width - x - rows.Widths[i]
 				} else {
 					__lt0 = x
 				}
 				_place(kids[i], __lt0, y, rows.Widths[i], heights[r])
-				x += (rows.Widths[i] + gap)
+				x += rows.Widths[i] + gap
 				i += 1
 			}
-			y += (heights[r] + gap)
+			y += heights[r] + gap
 			start = rows.Ends[r]
 			r += 1
 		}
@@ -4257,7 +3775,7 @@ func _gridAllocate(box cgo.Widget, width int, height int, baseline int) {
 
 func _lookKidsChanged(m__l0 cgo.Pointer, at int, removed int, added int, box cgo.Pointer) {
 	if added > 0 {
-		_placeKids((cgo.Widget)(unsafe.Pointer(box)))
+		_placeKids(cgo.Widget(unsafe.Pointer(box)))
 	}
 }
 
@@ -4269,51 +3787,41 @@ func _placeKids(box cgo.Widget) {
 
 func _lookText(w cgo.Widget, t cgo.Widget, align int, lines int, wrap int) {
 	l := _lookOf(w)
-	if ((l.TextSaved || (align != 0)) || (lines != 0)) || (wrap != 0) {
+	if l.TextSaved || align != 0 || lines != 0 || wrap != 0 {
 		if !l.TextSaved {
 			l.TextSaved = true
-			if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(t))), cgo.GtkLabelGetType()) {
-				lb := (cgo.PGtkLabel)(unsafe.Pointer(t))
+			if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(t))), cgo.GtkLabelGetType()) {
+				lb := cgo.PGtkLabel(unsafe.Pointer(t))
 				l.Xalign0 = cgo.GtkLabelGetXalign(lb)
 				l.Justify0 = int(cgo.GtkLabelGetJustify(lb))
 				l.Wrap0 = cgo.GtkLabelGetWrap(lb)
 				l.Lines0 = cgo.GtkLabelGetLines(lb)
 				l.Ellipsize0 = int(cgo.GtkLabelGetEllipsize(lb))
 			} else {
-				l.Xalign0 = cgo.GtkEditableGetAlignment((cgo.Editable)(unsafe.Pointer(t)))
+				l.Xalign0 = cgo.GtkEditableGetAlignment(cgo.Editable(unsafe.Pointer(t)))
 			}
 			_setLookState(w, l)
 		}
 		var x float64 = l.Xalign0
 		if align == 1 {
 			x = 0.5
-		} else {
-			if align == 2 {
-				x = 1.0
-			} else {
-				if (align == 3) || (align == 4) {
-					x = 0.0
-				}
-			}
+		} else if align == 2 {
+			x = 1.0
+		} else if align == 3 || align == 4 {
+			x = 0.0
 		}
-		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(t))), cgo.GtkLabelGetType()) {
+		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(t))), cgo.GtkLabelGetType()) {
 			var justify int = l.Justify0
 			if align == 1 {
 				justify = 2
-			} else {
-				if align == 2 {
-					justify = 1
-				} else {
-					if align == 3 {
-						justify = 3
-					} else {
-						if align == 4 {
-							justify = 0
-						}
-					}
-				}
+			} else if align == 2 {
+				justify = 1
+			} else if align == 3 {
+				justify = 3
+			} else if align == 4 {
+				justify = 0
 			}
-			lb := (cgo.PGtkLabel)(unsafe.Pointer(t))
+			lb := cgo.PGtkLabel(unsafe.Pointer(t))
 			cgo.GtkLabelSetXalign(lb, cgo.CFloat(x))
 			cgo.GtkLabelSetJustify(lb, int(justify))
 			var __lt0 int
@@ -4331,7 +3839,7 @@ func _lookText(w cgo.Widget, t cgo.Widget, align int, lines int, wrap int) {
 			}
 			cgo.GtkLabelSetEllipsize(lb, int(__lt1))
 			var __lt3 bool
-			if (lines > 0) || (wrap == 2) {
+			if lines > 0 || wrap == 2 {
 				__lt3 = true
 			} else {
 				var __lt2 bool
@@ -4344,7 +3852,7 @@ func _lookText(w cgo.Widget, t cgo.Widget, align int, lines int, wrap int) {
 			}
 			cgo.GtkLabelSetWrap(lb, __lt3)
 		} else {
-			cgo.GtkEditableSetAlignment((cgo.Editable)(unsafe.Pointer(t)), cgo.CFloat(x))
+			cgo.GtkEditableSetAlignment(cgo.Editable(unsafe.Pointer(t)), cgo.CFloat(x))
 		}
 	}
 }
@@ -4362,14 +3870,14 @@ func _labelMode(w cgo.Widget) int {
 func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 	l := _lookOf(w)
 	var at int = forSize
-	if (orientation == 1) && (l.LabelWidth > 0) {
+	if orientation == 1 && l.LabelWidth > 0 {
 		at = l.LabelWidth
 	}
 	var minimum int = 0
 	var natural int = 0
 	var minimumBaseline int = -1
 	var naturalBaseline int = -1
-	__ref0 := _classMeasure__result(cgo.GtkWidgetClassMeasure((cgo.WidgetClass)(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
+	__ref0 := _classMeasure__result(cgo.GtkWidgetClassMeasure(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, int(orientation), at, minimum, natural, minimumBaseline, naturalBaseline))
 	minimum = __ref0.Out4
 	natural = __ref0.Out5
 	minimumBaseline = __ref0.Out6
@@ -4389,11 +3897,11 @@ func _labelMeasure(w cgo.Widget, orientation int, forSize int) Measured {
 }
 
 func _labelAllocate(w cgo.Widget, width int, height int, baseline int) {
-	cgo.GtkWidgetClassSizeAllocate((cgo.WidgetClass)(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, width, height, baseline)
+	cgo.GtkWidgetClassSizeAllocate(cgo.WidgetClass(unsafe.Pointer(cgo.GTypeClassPeek(cgo.GtkLabelGetType()))), w, width, height, baseline)
 }
 
 func _windowAdd(box cgo.Widget, child cgo.Widget) bool {
-	if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) || !(cgo.Data((cgo.Object)(unsafe.Pointer(child)), "sngl-toplevel") != nil) {
+	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkWidgetGetType()) || cgo.Data(cgo.Object(unsafe.Pointer(child)), "sngl-toplevel") == nil {
 		return false
 	}
 	ws := _windowsMade(box)
@@ -4406,25 +3914,25 @@ func _windowAdd(box cgo.Widget, child cgo.Widget) bool {
 
 func _tabsAdd(box cgo.Widget, page cgo.Widget) bool {
 	nb := cgo.GtkWidgetGetFirstChild(box)
-	if (func(h any) *_TabsState {
+	if func(h any) *_TabsState {
 		if v, ok := h.(_TabsState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-tabs")) != nil) && (nb != nil) {
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-tabs")) != nil && nb != nil {
 		s := func(h any) *_TabPageState {
 			if v, ok := h.(_TabPageState); ok {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(page)), "sngl-tab-page"))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(page)), "sngl-tab-page"))
 		if s != nil {
-			if cgo.GtkNotebookPageNum((cgo.Notebook)(unsafe.Pointer((*(nb)))), page) < 0 {
+			if cgo.GtkNotebookPageNum(cgo.Notebook(unsafe.Pointer(*nb)), page) < 0 {
 				_tabsQuiet(box, true)
-				cgo.GtkNotebookAppendPage((cgo.Notebook)(unsafe.Pointer((*(nb)))), page, nil)
+				cgo.GtkNotebookAppendPage(cgo.Notebook(unsafe.Pointer(*nb)), page, nil)
 				_tabsQuiet(box, false)
-				cgo.GtkNotebookSetTabLabelText((cgo.Notebook)(unsafe.Pointer((*(nb)))), page, (*(s)).Title)
-				_tabsSensitive((cgo.Notebook)(unsafe.Pointer((*(nb)))))
+				cgo.GtkNotebookSetTabLabelText(cgo.Notebook(unsafe.Pointer(*nb)), page, (*s).Title)
+				_tabsSensitive(cgo.Notebook(unsafe.Pointer(*nb)))
 				_tabsShow(box)
 			}
 		}
@@ -4434,28 +3942,28 @@ func _tabsAdd(box cgo.Widget, page cgo.Widget) bool {
 }
 
 func _imageAdopt(box cgo.Widget, child cgo.Widget) bool {
-	if (func(h any) *_ImageSourceState {
+	if func(h any) *_ImageSourceState {
 		if v, ok := h.(_ImageSourceState); ok {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(child)), "sngl-source")) == nil) || !(cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-toplevel") != nil) {
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(child)), "sngl-source")) == nil || cgo.Data(cgo.Object(unsafe.Pointer(box)), "sngl-toplevel") == nil {
 		return false
 	}
 	cgo.GObjectRef(cgo.Pointer(child))
-	cgo.HoldData((cgo.Object)(unsafe.Pointer(box)), "sngl-icon-widget", cgo.Pointer(child), _unrefData)
-	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-icon", cgo.Pointer(child))
-	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(child)), "sngl-icon-of", cgo.Pointer(box))
+	cgo.HoldData(cgo.Object(unsafe.Pointer(box)), "sngl-icon-widget", cgo.Pointer(child), _unrefData)
+	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(box)), "sngl-icon", cgo.Pointer(child))
+	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(child)), "sngl-icon-of", cgo.Pointer(box))
 	_iconApply(box, child)
 	return true
 }
 
 func _stackPut(box cgo.Widget, child cgo.Widget, before cgo.Widget) bool {
-	if !cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkStackGetType()) {
+	if !cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(cgo.Pointer(box))), cgo.GtkStackGetType()) {
 		return false
 	}
 	if cgo.GtkWidgetGetParent(child) != box {
-		cgo.StackAdd((cgo.PGtkStack)(unsafe.Pointer(box)), child)
+		cgo.StackAdd(cgo.PGtkStack(unsafe.Pointer(box)), child)
 	}
 	if child != before {
 		cgo.GtkWidgetInsertBefore(child, box, before)
@@ -4464,13 +3972,13 @@ func _stackPut(box cgo.Widget, child cgo.Widget, before cgo.Widget) bool {
 }
 
 func _slotBox(w cgo.Widget) cgo.Widget {
-	made := cgo.DataWidget((cgo.Object)(unsafe.Pointer(w)), "sngl-slot-box")
+	made := cgo.DataWidget(cgo.Object(unsafe.Pointer(w)), "sngl-slot-box")
 	if made != nil {
-		return (*(made))
+		return *made
 	}
 	b := cgo.BoxNew(1, 6)
 	cgo.GObjectRefSink(cgo.Pointer(b))
-	cgo.HoldData((cgo.Object)(unsafe.Pointer(w)), "sngl-slot-box", cgo.Pointer(b), _unrefData)
+	cgo.HoldData(cgo.Object(unsafe.Pointer(w)), "sngl-slot-box", cgo.Pointer(b), _unrefData)
 	return b
 }
 
@@ -4479,7 +3987,7 @@ func _rtToplevelNew() cgo.Widget {
 	_setToplevel(box, _ToplevelState{Visible: true, Closed: func() {
 	}, Shown: func(visible bool) {
 	}})
-	return (cgo.Widget)(unsafe.Pointer(box))
+	return cgo.Widget(unsafe.Pointer(box))
 }
 
 func _tabsQuiet(box cgo.Widget, quiet bool) {
@@ -4488,9 +3996,9 @@ func _tabsQuiet(box cgo.Widget, quiet bool) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-tabs"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-tabs"))
 	if t != nil {
-		_setTabs(box, _TabsState{Selected: (*(t)).Selected, Quiet: quiet})
+		_setTabs(box, _TabsState{Selected: (*t).Selected, Quiet: quiet})
 	}
 }
 
@@ -4505,10 +4013,10 @@ func _tabsSensitive(nb cgo.Notebook) {
 					return &v
 				}
 				return nil
-			}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(page)))), "sngl-tab-page"))
-			label := cgo.GtkNotebookGetTabLabel(nb, (*(page)))
+			}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*page)), "sngl-tab-page"))
+			label := cgo.GtkNotebookGetTabLabel(nb, *page)
 			if label != nil {
-				cgo.SetSensitive((*(label)), !((s != nil) && (*(s)).Disabled))
+				cgo.SetSensitive(*label, !(s != nil && (*s).Disabled))
 			}
 		}
 		i += 1
@@ -4521,12 +4029,12 @@ func _tabsShow(box cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-tabs"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-tabs"))
 	nb := cgo.GtkWidgetGetFirstChild(box)
-	if (t != nil) && (nb != nil) {
-		if ((*(t)).Selected >= 0) && ((*(t)).Selected < cgo.GtkNotebookGetNPages((cgo.Notebook)(unsafe.Pointer((*(nb)))))) {
+	if t != nil && nb != nil {
+		if (*t).Selected >= 0 && (*t).Selected < cgo.GtkNotebookGetNPages(cgo.Notebook(unsafe.Pointer(*nb))) {
 			_tabsQuiet(box, true)
-			cgo.GtkNotebookSetCurrentPage((cgo.Notebook)(unsafe.Pointer((*(nb)))), (*(t)).Selected)
+			cgo.GtkNotebookSetCurrentPage(cgo.Notebook(unsafe.Pointer(*nb)), (*t).Selected)
 			_tabsQuiet(box, false)
 		}
 	}
@@ -4535,7 +4043,7 @@ func _tabsShow(box cgo.Widget) {
 func _entryChanged(w cgo.Widget) {
 	host := _menuHostFrom(cgo.ParentOf(w))
 	if host != nil {
-		_menuApply((*(host)))
+		_menuApply(*host)
 	}
 }
 
@@ -4544,14 +4052,14 @@ func _composing(w cgo.Widget) bool {
 	var n int = int(cgo.GListModelGetNItems(controllers))
 	composing := false
 	var i int = 0
-	for (i < n) && !composing {
+	for i < n && !composing {
 		c := cgo.GListModelGetItem(controllers, int(i))
-		if cgo.GTypeCheckInstanceIsA((cgo.Instance)(unsafe.Pointer(c)), cgo.GtkEventControllerKeyGetType()) {
-			im := cgo.GtkEventControllerKeyGetImContext((cgo.KeyController)(unsafe.Pointer(c)))
+		if cgo.GTypeCheckInstanceIsA(cgo.Instance(unsafe.Pointer(c)), cgo.GtkEventControllerKeyGetType()) {
+			im := cgo.GtkEventControllerKeyGetImContext(cgo.KeyController(unsafe.Pointer(c)))
 			if im != nil {
 				text := ""
-				text = cgo.GtkImContextGetPreeditString((*(im)), text, nil, nil)
-				composing = (text != "")
+				text = cgo.GtkImContextGetPreeditString(*im, text, nil, nil)
+				composing = text != ""
 			}
 		}
 		cgo.GObjectUnref(c)
@@ -4562,18 +4070,18 @@ func _composing(w cgo.Widget) bool {
 }
 
 func _keyName(keyval int, state int) string {
-	for _, k := range []_NamedKey{_NamedKey{Keyval: 65293, Name: "Enter"}, _NamedKey{Keyval: 65421, Name: "Enter"}, _NamedKey{Keyval: 65076, Name: "Enter"}, _NamedKey{Keyval: 65289, Name: "Tab"}, _NamedKey{Keyval: 65417, Name: "Tab"}, _NamedKey{Keyval: 65056, Name: "Tab"}, _NamedKey{Keyval: 65307, Name: "Escape"}, _NamedKey{Keyval: 65288, Name: "Backspace"}, _NamedKey{Keyval: 65535, Name: "Delete"}, _NamedKey{Keyval: 65439, Name: "Delete"}, _NamedKey{Keyval: 65379, Name: "Insert"}, _NamedKey{Keyval: 65438, Name: "Insert"}, _NamedKey{Keyval: 65362, Name: "ArrowUp"}, _NamedKey{Keyval: 65431, Name: "ArrowUp"}, _NamedKey{Keyval: 65364, Name: "ArrowDown"}, _NamedKey{Keyval: 65433, Name: "ArrowDown"}, _NamedKey{Keyval: 65361, Name: "ArrowLeft"}, _NamedKey{Keyval: 65430, Name: "ArrowLeft"}, _NamedKey{Keyval: 65363, Name: "ArrowRight"}, _NamedKey{Keyval: 65432, Name: "ArrowRight"}, _NamedKey{Keyval: 65360, Name: "Home"}, _NamedKey{Keyval: 65429, Name: "Home"}, _NamedKey{Keyval: 65367, Name: "End"}, _NamedKey{Keyval: 65436, Name: "End"}, _NamedKey{Keyval: 65365, Name: "PageUp"}, _NamedKey{Keyval: 65434, Name: "PageUp"}, _NamedKey{Keyval: 65366, Name: "PageDown"}, _NamedKey{Keyval: 65435, Name: "PageDown"}, _NamedKey{Keyval: 65470, Name: "F1"}, _NamedKey{Keyval: 65471, Name: "F2"}, _NamedKey{Keyval: 65472, Name: "F3"}, _NamedKey{Keyval: 65473, Name: "F4"}, _NamedKey{Keyval: 65474, Name: "F5"}, _NamedKey{Keyval: 65475, Name: "F6"}, _NamedKey{Keyval: 65476, Name: "F7"}, _NamedKey{Keyval: 65477, Name: "F8"}, _NamedKey{Keyval: 65478, Name: "F9"}, _NamedKey{Keyval: 65479, Name: "F10"}, _NamedKey{Keyval: 65480, Name: "F11"}, _NamedKey{Keyval: 65481, Name: "F12"}} {
+	for _, k := range []_NamedKey{{Keyval: 65293, Name: "Enter"}, {Keyval: 65421, Name: "Enter"}, {Keyval: 65076, Name: "Enter"}, {Keyval: 65289, Name: "Tab"}, {Keyval: 65417, Name: "Tab"}, {Keyval: 65056, Name: "Tab"}, {Keyval: 65307, Name: "Escape"}, {Keyval: 65288, Name: "Backspace"}, {Keyval: 65535, Name: "Delete"}, {Keyval: 65439, Name: "Delete"}, {Keyval: 65379, Name: "Insert"}, {Keyval: 65438, Name: "Insert"}, {Keyval: 65362, Name: "ArrowUp"}, {Keyval: 65431, Name: "ArrowUp"}, {Keyval: 65364, Name: "ArrowDown"}, {Keyval: 65433, Name: "ArrowDown"}, {Keyval: 65361, Name: "ArrowLeft"}, {Keyval: 65430, Name: "ArrowLeft"}, {Keyval: 65363, Name: "ArrowRight"}, {Keyval: 65432, Name: "ArrowRight"}, {Keyval: 65360, Name: "Home"}, {Keyval: 65429, Name: "Home"}, {Keyval: 65367, Name: "End"}, {Keyval: 65436, Name: "End"}, {Keyval: 65365, Name: "PageUp"}, {Keyval: 65434, Name: "PageUp"}, {Keyval: 65366, Name: "PageDown"}, {Keyval: 65435, Name: "PageDown"}, {Keyval: 65470, Name: "F1"}, {Keyval: 65471, Name: "F2"}, {Keyval: 65472, Name: "F3"}, {Keyval: 65473, Name: "F4"}, {Keyval: 65474, Name: "F5"}, {Keyval: 65475, Name: "F6"}, {Keyval: 65476, Name: "F7"}, {Keyval: 65477, Name: "F8"}, {Keyval: 65478, Name: "F9"}, {Keyval: 65479, Name: "F10"}, {Keyval: 65480, Name: "F11"}, {Keyval: 65481, Name: "F12"}} {
 		if k.Keyval == keyval {
 			return k.Name
 		}
 	}
 	var r int = int(cgo.GdkKeyvalToUnicode(int(keyval)))
-	if (((r < 32) || (r == 127)) || ((r >= 128) && (r < 160))) || !cgo.GUnicharValidate(int(r)) {
+	if r < 32 || r == 127 || r >= 128 && r < 160 || !cgo.GUnicharValidate(int(r)) {
 		return ""
 	}
-	if ((((state / 4) % 2) != 0) || (((state / 8) % 2) != 0)) || ((((state / 268435456) % 2) != 0) || (((state / 67108864) % 2) != 0)) {
+	if state/4%2 != 0 || state/8%2 != 0 || (state/268435456%2 != 0 || state/67108864%2 != 0) {
 		var __lt0 int
-		if ((state / 1) % 2) != 0 {
+		if state/1%2 != 0 {
 			__lt0 = int(cgo.GUnicharToupper(int(r)))
 		} else {
 			__lt0 = int(cgo.GUnicharTolower(int(r)))
@@ -4594,25 +4102,23 @@ func _hear(box cgo.Widget, key string, ctrl bool, alt bool, shift bool, meta boo
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(box)), "sngl-key"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(box)), "sngl-key"))
 	if k == nil {
-		__after_sngl_platform_gtk4__hear()
 		return false
 	}
 	outer := m._heard
 	m._heard = _HeardState{Hearing: true, Key: key, Ctrl: ctrl, Alt: alt, Shift: shift, Meta: meta, Editing: editing, Then: then}
-	run := (*(k)).Run
+	run := (*k).Run
 	run()
 	stopped := m._heard.Stopped
 	m._heard = outer
-	__after_sngl_platform_gtk4__hear()
 	return stopped
 }
 
 func _windowBack(box cgo.Widget) bool {
 	b := _backFrom(cgo.GtkWidgetGetFirstChild(box))
 	if b != nil {
-		_backPress((*(b)))
+		_backPress(*b)
 		return true
 	}
 	return false
@@ -4620,40 +4126,40 @@ func _windowBack(box cgo.Widget) bool {
 
 func _barApplyTo(box cgo.Widget, win cgo.Window) {
 	var entries int = _entriesFrom(cgo.GtkWidgetGetFirstChild(box))
-	canBack := (_backFrom(cgo.GtkWidgetGetFirstChild(box)) != nil)
-	if cgo.Data((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided") == nil {
-		cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), "sngl-header-decided", cgo.Pointer(box))
-		if ((entries > 0) || canBack) || cgo.SnglSearchHas(box) {
+	canBack := _backFrom(cgo.GtkWidgetGetFirstChild(box)) != nil
+	if cgo.Data(cgo.Object(unsafe.Pointer(box)), "sngl-header-decided") == nil {
+		cgo.GObjectSetData(cgo.Object(unsafe.Pointer(box)), "sngl-header-decided", cgo.Pointer(box))
+		if entries > 0 || canBack || cgo.SnglSearchHas(box) {
 			made := cgo.GtkHeaderBarNew()
 			_setBarPart(box, "sngl-header", made)
 			cgo.GtkWindowSetTitlebar(win, made)
 			button := cgo.GtkMenuButtonNew()
 			_setBarPart(box, "sngl-header-menu", button)
-			cgo.GtkMenuButtonSetIconName((cgo.MenuButton)(unsafe.Pointer(button)), "open-menu-symbolic")
-			cgo.GtkHeaderBarPackEnd((cgo.HeaderBar)(unsafe.Pointer(made)), button)
+			cgo.GtkMenuButtonSetIconName(cgo.MenuButton(unsafe.Pointer(button)), "open-menu-symbolic")
+			cgo.GtkHeaderBarPackEnd(cgo.HeaderBar(unsafe.Pointer(made)), button)
 		}
 	}
-	if (cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-back") == nil) && canBack {
+	if cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header-back") == nil && canBack {
 		button := cgo.GtkButtonNewFromIconName("go-previous-symbolic")
 		_setBarPart(box, "sngl-header-back", button)
-		_rtSignalConnect((cgo.Widget)(unsafe.Pointer(button)), "clicked", func() {
+		_rtSignalConnect(cgo.Widget(unsafe.Pointer(button)), "clicked", func() {
 			_windowBack(box)
 		})
-		header := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header")
+		header := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header")
 		if header != nil {
-			cgo.GtkHeaderBarPackStart((cgo.HeaderBar)(unsafe.Pointer((*(header)))), button)
+			cgo.GtkHeaderBarPackStart(cgo.HeaderBar(unsafe.Pointer(*header)), button)
 		} else {
 			cgo.GtkWidgetSetHalign(button, 1)
-			cgo.GtkBoxPrepend((cgo.PGtkBox)(unsafe.Pointer(box)), button)
+			cgo.GtkBoxPrepend(cgo.PGtkBox(unsafe.Pointer(box)), button)
 		}
 	}
-	back := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-back")
+	back := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header-back")
 	if back != nil {
-		cgo.SetVisible((*(back)), canBack)
+		cgo.SetVisible(*back, canBack)
 	}
-	menu := cgo.DataWidget((cgo.Object)(unsafe.Pointer(box)), "sngl-header-menu")
+	menu := cgo.DataWidget(cgo.Object(unsafe.Pointer(box)), "sngl-header-menu")
 	if menu != nil {
-		cgo.SetVisible((*(menu)), (entries > 0))
+		cgo.SetVisible(*menu, entries > 0)
 	}
 	cgo.SnglSearchApply(box)
 }
@@ -4664,26 +4170,26 @@ func _menuAdd(menu cgo.Menu, group cgo.ActionGroup, n int, w cgo.Widget, checkab
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-menu-entry"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-menu-entry"))
 	if e != nil {
-		name := ("e" + fmt.Sprint(n))
+		name := "e" + fmt.Sprint(n)
 		a := cgo.GSimpleActionNew(name, nil)
 		if checkable {
-			a = cgo.GSimpleActionNewStateful(name, nil, cgo.GVariantNewBoolean((*(e)).Checked))
+			a = cgo.GSimpleActionNewStateful(name, nil, cgo.GVariantNewBoolean((*e).Checked))
 		}
-		cgo.GSimpleActionSetEnabled(a, !(*(e)).Disabled)
+		cgo.GSimpleActionSetEnabled(a, !(*e).Disabled)
 		cgo.ConnectActivate(cgo.Pointer(a), "activate", _menuActivate, cgo.Pointer(w), 0)
-		cgo.GActionMapAddAction((cgo.ActionMap)(unsafe.Pointer(group)), (cgo.Action)(unsafe.Pointer(a)))
+		cgo.GActionMapAddAction(cgo.ActionMap(unsafe.Pointer(group)), cgo.Action(unsafe.Pointer(a)))
 		cgo.GObjectUnref(cgo.Pointer(a))
-		cgo.GMenuAppend(menu, (*(e)).Label, ("sngl." + name))
+		cgo.GMenuAppend(menu, (*e).Label, "sngl."+name)
 	}
-	return (n + 1)
+	return n + 1
 }
 
 func _menuSection(menu cgo.Menu, label string, fill func(cgo.Menu) int) int {
 	sec := cgo.GMenuNew()
 	var next int = fill(sec)
-	cgo.SnglMenuAppendSection(menu, label, (cgo.MenuModel)(unsafe.Pointer(sec)))
+	cgo.SnglMenuAppendSection(menu, label, cgo.MenuModel(unsafe.Pointer(sec)))
 	cgo.GObjectUnref(cgo.Pointer(sec))
 	return next
 }
@@ -4695,10 +4201,10 @@ func _firstEntryFrom(c *cgo.Widget) *cgo.Widget {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-menu-entry")) != nil {
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-menu-entry")) != nil {
 			return c
 		}
-		return _firstEntryFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		return _firstEntryFrom(cgo.GtkWidgetGetNextSibling(*c))
 	}
 	return nil
 }
@@ -4712,38 +4218,38 @@ func _iconDir(display cgo.Object) string {
 	}(cgo.GObjectGetData(display, "sngl-icons"))
 	var count int = 0
 	if icons != nil {
-		if (*(icons)).Dir != "" {
-			return (*(icons)).Dir
+		if (*icons).Dir != "" {
+			return (*icons).Dir
 		}
-		count = (*(icons)).Count
+		count = (*icons).Count
 	}
 	dir := cgo.GDirMakeTmp("sngl-icons-XXXXXX", nil)
 	if dir == nil {
 		return ""
 	}
-	cgo.GtkIconThemeAddSearchPath(cgo.GtkIconThemeGetForDisplay(cgo.GdkDisplayGetDefault()), (*(dir)))
-	cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: (*(dir))})
-	return (*(dir))
+	cgo.GtkIconThemeAddSearchPath(cgo.GtkIconThemeGetForDisplay(cgo.GdkDisplayGetDefault()), *dir)
+	cgo.GObjectSetDataFull(display, "sngl-icons", _IconsState{Count: count, Dir: *dir})
+	return *dir
 }
 
 func _unpin(w cgo.Widget, axis int) {
-	box := cgo.SnglWeak((cgo.Object)(unsafe.Pointer(w)), "sngl-grow-box")
+	box := cgo.SnglWeak(cgo.Object(unsafe.Pointer(w)), "sngl-grow-box")
 	if box != nil {
-		cgo.SetData((cgo.Object)(unsafe.Pointer(w)), "sngl-grow-box", nil)
+		cgo.SetData(cgo.Object(unsafe.Pointer(w)), "sngl-grow-box", nil)
 		if func(h any) *_LookState {
 			if v, ok := h.(_LookState); ok {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(box)))), "sngl-look")) != nil {
-			_boxUpdate((*(box)))
-			bl := _lookOf((*(box)))
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*box)), "sngl-look")) != nil {
+			_boxUpdate(*box)
+			bl := _lookOf(*box)
 			bl.Growers -= 1
-			_setLookState((*(box)), bl)
-			_contentsUpdate((*(box)))
+			_setLookState(*box, bl)
+			_contentsUpdate(*box)
 			if bl.Growers <= 0 {
-				_setExpand((*(box)), axis, bl.BoxExpand0)
-				_setExpandSet((*(box)), axis, bl.BoxExpandSet0)
+				_setExpand(*box, axis, bl.BoxExpand0)
+				_setExpandSet(*box, axis, bl.BoxExpandSet0)
 			}
 		}
 	}
@@ -4763,9 +4269,9 @@ func _contentsUpdate(box cgo.Widget) {
 		var grow float64 = 0.0
 		for _, c := range _childrenOf(box, false) {
 			cl := _lookOf(c)
-			in := cgo.SnglWeak((cgo.Object)(unsafe.Pointer(c)), "sngl-grow-box")
+			in := cgo.SnglWeak(cgo.Object(unsafe.Pointer(c)), "sngl-grow-box")
 			if in != nil {
-				if ((*(in)) == box) && (cl.Grow > grow) {
+				if *in == box && cl.Grow > grow {
 					grow = cl.Grow
 				}
 			}
@@ -4777,9 +4283,9 @@ func _contentsUpdate(box cgo.Widget) {
 				_watchParent(box)
 			}
 			_lookPlace(box)
-			up := cgo.SnglWeak((cgo.Object)(unsafe.Pointer(box)), "sngl-grow-box")
+			up := cgo.SnglWeak(cgo.Object(unsafe.Pointer(box)), "sngl-grow-box")
 			if up != nil {
-				_boxUpdate((*(up)))
+				_boxUpdate(*up)
 			}
 		}
 	}
@@ -4825,11 +4331,11 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 			i += 1
 		}
 		if n > 1 {
-			minimum += (_boxSpacing(box) * (n - 1))
-			natural += (_boxSpacing(box) * (n - 1))
+			minimum += _boxSpacing(box) * (n - 1)
+			natural += _boxSpacing(box) * (n - 1)
 		}
 	} else {
-		sized := ((forSize >= 0) && (n > 0))
+		sized := forSize >= 0 && n > 0
 		sizes := []int{}
 		if sized {
 			sizes = _flexSizes(box, axis, forSize, -1, kids).Sizes
@@ -4868,7 +4374,7 @@ func _flexMeasureKids(box cgo.Widget, orientation int, forSize int) Measured {
 
 func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget) _FlexSizes {
 	var n int = len(kids)
-	var spare int = (along - (_boxSpacing(box) * (n - 1)))
+	var spare int = along - _boxSpacing(box)*(n-1)
 	var weights float64 = 0.0
 	minimums := []int{}
 	naturals := []int{}
@@ -4896,7 +4402,7 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 	spare = extra
 	i = 0
 	for i < n {
-		spare -= (sizes[i] - minimums[i])
+		spare -= sizes[i] - minimums[i]
 		i += 1
 	}
 	i = 0
@@ -4908,10 +4414,10 @@ func _flexSizes(box cgo.Widget, o int, along int, across int, kids []cgo.Widget)
 				if w == weights {
 					__lt1 = spare
 				} else {
-					__lt1 = int((((float64(spare) * w) / weights) + 0.5))
+					__lt1 = int(float64(spare)*w/weights + 0.5)
 				}
 				var share int = __lt1
-				sizes[i] = (sizes[i] + share)
+				sizes[i] = sizes[i] + share
 				spare -= share
 				weights -= w
 			}
@@ -4932,11 +4438,11 @@ func _boxSpacing(box cgo.Widget) int {
 	if l.Spaced {
 		return l.Spacing
 	}
-	own := cgo.DataLayout((cgo.Object)(unsafe.Pointer(box)), "sngl-box-layout")
+	own := cgo.DataLayout(cgo.Object(unsafe.Pointer(box)), "sngl-box-layout")
 	if own != nil {
-		return int(cgo.GtkBoxLayoutGetSpacing((cgo.BoxLayout)(unsafe.Pointer((*(own))))))
+		return int(cgo.GtkBoxLayoutGetSpacing(cgo.BoxLayout(unsafe.Pointer(*own))))
 	}
-	return cgo.GtkBoxGetSpacing((cgo.PGtkBox)(unsafe.Pointer(box)))
+	return cgo.GtkBoxGetSpacing(cgo.PGtkBox(unsafe.Pointer(box)))
 }
 
 func _place(w cgo.Widget, x int, y int, width int, height int) {
@@ -4981,19 +4487,19 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 	widths := []int{}
 	ends := []int{}
 	var asked int = _lookOf(box).Width
-	if (asked > 0) && ((width < 0) || (width > asked)) {
+	if asked > 0 && (width < 0 || width > asked) {
 		width = asked
 	}
 	var i int = 0
 	if columns > 0 {
-		var column int = ((width - (gap * (columns - 1))) / columns)
+		var column int = (width - gap*(columns-1)) / columns
 		if column < 0 {
 			column = 0
 		}
 		for i < n {
 			widths = append(widths, column)
-			if (((i + 1) % columns) == 0) || (i == (n - 1)) {
-				ends = append(ends, (i + 1))
+			if (i+1)%columns == 0 || i == n-1 {
+				ends = append(ends, i+1)
 			}
 			i += 1
 		}
@@ -5024,7 +4530,7 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 			w = __lt1
 		}
 		widths = append(widths, w)
-		if ((run > 0) && (width >= 0)) && (((run + gap) + w) > width) {
+		if run > 0 && width >= 0 && run+gap+w > width {
 			ends = append(ends, i)
 			run = 0
 		}
@@ -5034,7 +4540,7 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 		} else {
 			__lt2 = 0
 		}
-		run += (__lt2 + w)
+		run += __lt2 + w
 		i += 1
 	}
 	if n > 0 {
@@ -5046,31 +4552,31 @@ func _gridRows(box cgo.Widget, room int, kids []cgo.Widget) _GridRows {
 func _childrenInto(kids []cgo.Widget, c *cgo.Widget, laidOut bool) []cgo.Widget {
 	kids__own := slices.Clone(kids)
 	if c != nil {
-		if !laidOut || cgo.GtkWidgetShouldLayout((*(c))) {
-			kids__own = append(kids__own, (*(c)))
+		if !laidOut || cgo.GtkWidgetShouldLayout(*c) {
+			kids__own = append(kids__own, *c)
 		}
-		kids__own = _childrenInto(kids__own, cgo.GtkWidgetGetNextSibling((*(c))), laidOut)
+		kids__own = _childrenInto(kids__own, cgo.GtkWidgetGetNextSibling(*c), laidOut)
 	}
 	return kids__own
 }
 
 func _windowsMade(box cgo.Widget) cgo.Store {
-	ws := cgo.DataStore((cgo.Object)(unsafe.Pointer(box)), "sngl-windows")
+	ws := cgo.DataStore(cgo.Object(unsafe.Pointer(box)), "sngl-windows")
 	if ws != nil {
-		return (*(ws))
+		return *ws
 	}
 	made := cgo.GListStoreNew(cgo.GObjectGetType())
-	cgo.HoldData((cgo.Object)(unsafe.Pointer(box)), "sngl-windows", cgo.Pointer((cgo.Widget)(unsafe.Pointer(made))), _unrefData)
+	cgo.HoldData(cgo.Object(unsafe.Pointer(box)), "sngl-windows", cgo.Pointer(cgo.Widget(unsafe.Pointer(made))), _unrefData)
 	return made
 }
 
 func _setTabs(box cgo.Widget, t _TabsState) {
-	cgo.GObjectSetDataFull((cgo.Object)(unsafe.Pointer(box)), "sngl-tabs", t)
+	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(box)), "sngl-tabs", t)
 }
 
 func _menuHostFrom(p *cgo.Widget) *cgo.Widget {
 	if p != nil {
-		if cgo.Data((cgo.Object)(unsafe.Pointer((*(p)))), "sngl-toplevel") != nil {
+		if cgo.Data(cgo.Object(unsafe.Pointer(*p)), "sngl-toplevel") != nil {
 			return p
 		}
 		if func(h any) *_MenuEntryState {
@@ -5078,10 +4584,10 @@ func _menuHostFrom(p *cgo.Widget) *cgo.Widget {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(p)))), "sngl-menu-entry")) == nil {
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*p)), "sngl-menu-entry")) == nil {
 			return nil
 		}
-		return _menuHostFrom(cgo.ParentOf((*(p))))
+		return _menuHostFrom(cgo.ParentOf(*p))
 	}
 	return nil
 }
@@ -5093,10 +4599,10 @@ func _backFrom(c *cgo.Widget) *cgo.Widget {
 				return &v
 			}
 			return nil
-		}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer((*(c)))), "sngl-back")) != nil {
+		}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(*c)), "sngl-back")) != nil {
 			return c
 		}
-		return _backFrom(cgo.GtkWidgetGetNextSibling((*(c))))
+		return _backFrom(cgo.GtkWidgetGetNextSibling(*c))
 	}
 	return nil
 }
@@ -5107,18 +4613,18 @@ func _backPress(w cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-back"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-back"))
 	if b != nil {
-		(*(b)).Press()
+		(*b).Press()
 	}
 }
 
 func _setBarPart(box cgo.Widget, key string, w cgo.Widget) {
-	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(box)), key, cgo.Pointer(w))
+	cgo.GObjectSetData(cgo.Object(unsafe.Pointer(box)), key, cgo.Pointer(w))
 }
 
 func _menuActivate(action cgo.Pointer, parameter cgo.Pointer, entry cgo.Pointer) {
-	_menuEntrySelect((cgo.Widget)(unsafe.Pointer(entry)))
+	_menuEntrySelect(cgo.Widget(unsafe.Pointer(entry)))
 }
 
 func _distribute(extra int, minimums []int, naturals []int) []int {
@@ -5127,7 +4633,7 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 	var i int = 0
 	for i < n {
 		var at int = 0
-		for (at < len(order)) && _spreadsBefore(order[at], i, minimums, naturals) {
+		for at < len(order) && _spreadsBefore(order[at], i, minimums, naturals) {
 			at += 1
 		}
 		if __i := at; __i >= 0 && __i <= len(order) {
@@ -5142,11 +4648,11 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 		i += 1
 	}
 	var left int = extra
-	i = (n - 1)
-	for (left > 0) && (i >= 0) {
+	i = n - 1
+	for left > 0 && i >= 0 {
 		var k int = order[i]
-		var glue int = ((left + i) / (i + 1))
-		var gap int = (naturals[k] - minimums[k])
+		var glue int = (left + i) / (i + 1)
+		var gap int = naturals[k] - minimums[k]
 		var __lt0 int
 		if glue < gap {
 			__lt0 = glue
@@ -5154,7 +4660,7 @@ func _distribute(extra int, minimums []int, naturals []int) []int {
 			__lt0 = gap
 		}
 		var add int = __lt0
-		sizes[k] = (sizes[k] + add)
+		sizes[k] = sizes[k] + add
 		left -= add
 		i -= 1
 	}
@@ -5167,72 +4673,44 @@ func _menuEntrySelect(w cgo.Widget) {
 			return &v
 		}
 		return nil
-	}(cgo.GObjectGetData((cgo.Object)(unsafe.Pointer(w)), "sngl-menu-entry"))
+	}(cgo.GObjectGetData(cgo.Object(unsafe.Pointer(w)), "sngl-menu-entry"))
 	if e != nil {
-		if !(*(e)).Disabled {
-			(*(e)).Select()
+		if !(*e).Disabled {
+			(*e).Select()
 		}
 	}
 }
 
 func _spreadsBefore(a int, b int, minimums []int, naturals []int) bool {
-	var ga int = (naturals[a] - minimums[a])
-	var gb int = (naturals[b] - minimums[b])
+	var ga int = naturals[a] - minimums[a]
+	var gb int = naturals[b] - minimums[b]
 	if ga < 0 {
 		ga = 0
 	}
 	if gb < 0 {
 		gb = 0
 	}
-	return ((ga > gb) || ((ga == gb) && (a > b)))
-}
-
-func __after_sngl_platform_gtk4__hold() {
-	return
-}
-
-func __after_sngl_platform_gtk4__present() {
-	return
-}
-
-func __after_sngl_platform_gtk4__reset() {
-	return
-}
-
-func __after_sngl_platform_gtk4__toplevelDetach() {
-	return
-}
-
-func __after_sngl_platform_gtk4__appActivated() {
-	return
-}
-
-func __after_sngl_platform_gtk4__toplevelAttach() {
-	return
-}
-
-func __after_sngl_platform_gtk4__hear() {
-	return
+	return ga > gb || ga == gb && a > b
 }
 
 func Badge__new(label string) *Badge__inst {
 	__self := &Badge__inst{__prop_label: label, __slot0: []cgo.Widget{}}
 	__self.__root = _rtContents()
 	__self.Shown = _rtTextNew()
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__self.Shown)), (((("[" + __self.__prop_label) + ":") + fmt.Sprint(__self.Hits)) + "]"))
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Shown)), "["+__self.__prop_label+":"+fmt.Sprint(__self.Hits)+"]")
 	_applyLook(__self.Shown, Look{})
 	_rtOnClick(__self.Shown, func() {
 	})
 	__self.Hit = cgo.GtkButtonNew()
 	m.hit__held = snglSome(__self.Hit)
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(__self.Hit)), "hit")
-	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(__self.Hit)), cgo.CGboolean(1))
+	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.Hit)), "hit")
+	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(__self.Hit)), cgo.CGboolean(1))
 	_applyLook(__self.Hit, Look{})
 	_rtBoxAppend(__self.__root, __self.Shown)
 	_rtBoxAppend(__self.__root, __self.Hit)
 	_rtSignalConnect(__self.Hit, "clicked", func() {
-		__self.Hits = (__self.Hits + 1)
-		cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__self.Shown)), (((("[" + __self.__prop_label) + ":") + fmt.Sprint(__self.Hits)) + "]"))
+		__self.Hits = __self.Hits + 1
+		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Shown)), "["+__self.__prop_label+":"+fmt.Sprint(__self.Hits)+"]")
 		Badge__renderSlot0(__self, __self.__root)
 	})
 	Badge__renderSlot0(__self, __self.__root)
@@ -5244,11 +4722,11 @@ func Badge__set_label(__self *Badge__inst, __v string) {
 		return
 	}
 	__self.__prop_label = __v
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__self.Shown)), (((("[" + __self.__prop_label) + ":") + fmt.Sprint(__self.Hits)) + "]"))
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Shown)), "["+__self.__prop_label+":"+fmt.Sprint(__self.Hits)+"]")
 }
 
 func Badge__renderSlot0(__self *Badge__inst, parent cgo.Widget) {
-	if ((m.done__held != nil) && (__self.Done__held__mine != nil)) && ((*(m.done__held)) == (*(__self.Done__held__mine))) {
+	if m.done__held != nil && __self.Done__held__mine != nil && *m.done__held == *__self.Done__held__mine {
 		m.done__held = nil
 	}
 	__self.Done__held__mine = nil
@@ -5263,7 +4741,7 @@ func Badge__renderSlot0(__self *Badge__inst, parent cgo.Widget) {
 			}()
 			for __self.__renderAgain0 {
 				__self.__renderAgain0 = false
-				__self.__anchor0 = (cgo.Widget)(unsafe.Pointer(_slotAnchor(parent, __self.__anchor0)))
+				__self.__anchor0 = cgo.Widget(unsafe.Pointer(_slotAnchor(parent, __self.__anchor0)))
 				__place0_prev := __self.__slot0
 				var __place0_i int = 0
 				__self.__slot0 = []cgo.Widget{}
@@ -5271,7 +4749,7 @@ func Badge__renderSlot0(__self *Badge__inst, parent cgo.Widget) {
 					done := _rtTextNew()
 					m.done__held = snglSome(done)
 					__self.Done__held__mine = snglSome(done)
-					cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(done)), "done")
+					cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(done)), "done")
 					_applyLook(done, Look{})
 					_rtOnClick(done, func() {
 					})
@@ -5280,13 +4758,11 @@ func Badge__renderSlot0(__self *Badge__inst, parent cgo.Widget) {
 						__place0_i_ref0 = snglSome(__place0_prev[__place0_i])
 					}
 					if snglOptEq(__place0_i_ref0, done) {
-						__place0_i = (__place0_i + 1)
+						__place0_i = __place0_i + 1
+					} else if __place0_i_ref0 == nil {
+						_rtBoxAppend(parent, done)
 					} else {
-						if __place0_i_ref0 == nil {
-							_rtBoxAppend(parent, done)
-						} else {
-							_rtBoxInsertBefore(parent, (*(__place0_i_ref0)), done)
-						}
+						_rtBoxInsertBefore(parent, *__place0_i_ref0, done)
 					}
 					__self.__slot0 = append(__self.__slot0, done)
 				}
@@ -5301,14 +4777,14 @@ func Badge__renderSlot0(__self *Badge__inst, parent cgo.Widget) {
 }
 
 func Badge__snglTeardown(__self *Badge__inst) {
-	__self.__anchor0 = (cgo.Widget)(unsafe.Pointer(_slotAnchor((cgo.Widget)(unsafe.Pointer(nil)), __self.__anchor0)))
+	__self.__anchor0 = cgo.Widget(unsafe.Pointer(_slotAnchor(cgo.Widget(unsafe.Pointer(nil)), __self.__anchor0)))
 }
 
 func Badge__destroy(__self *Badge__inst) {
-	if (m.hit__held != nil) && ((*(m.hit__held)) == __self.Hit) {
+	if m.hit__held != nil && *m.hit__held == __self.Hit {
 		m.hit__held = nil
 	}
-	if (m.b__held != nil) && ((*(m.b__held)) == __self) {
+	if m.b__held != nil && *m.b__held == __self {
 		m.b__held = nil
 	}
 	Badge__snglTeardown(__self)
@@ -5319,21 +4795,21 @@ func Tile__new(label string, __copy string, tapped func(int)) *Tile__inst {
 	__self := &Tile__inst{__prop_label: label, __prop___copy: __copy, __prop_tapped: tapped, __slot1: []cgo.Widget{}, __inst2_live: []*__child0__inst{}}
 	__self.__root = _rtContents()
 	__self.Face = _rtTextNew()
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__self.Face)), (((("<" + __self.__prop_label) + ":") + fmt.Sprint(__self.Taps)) + ">"))
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Face)), "<"+__self.__prop_label+":"+fmt.Sprint(__self.Taps)+">")
 	_applyLook(__self.Face, Look{})
 	_rtOnClick(__self.Face, func() {
 	})
 	__self.Tap = cgo.GtkButtonNew()
 	m.tap__held = snglSome(__self.Tap)
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(__self.Tap)), "tap")
-	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(__self.Tap)), cgo.CGboolean(1))
+	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(__self.Tap)), "tap")
+	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(__self.Tap)), cgo.CGboolean(1))
 	_applyLook(__self.Tap, Look{})
 	m.tap__copies[__self.__prop___copy] = __self.Tap
 	_rtBoxAppend(__self.__root, __self.Face)
 	_rtBoxAppend(__self.__root, __self.Tap)
 	_rtSignalConnect(__self.Tap, "clicked", func() {
-		__self.Taps = (__self.Taps + 1)
-		cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__self.Face)), (((("<" + __self.__prop_label) + ":") + fmt.Sprint(__self.Taps)) + ">"))
+		__self.Taps = __self.Taps + 1
+		cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Face)), "<"+__self.__prop_label+":"+fmt.Sprint(__self.Taps)+">")
 		Tile__renderSlot1(__self, __self.__root)
 		__self.__prop_tapped(__self.Taps)
 	})
@@ -5346,7 +4822,7 @@ func Tile__set_label(__self *Tile__inst, __v string) {
 		return
 	}
 	__self.__prop_label = __v
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__self.Face)), (((("<" + __self.__prop_label) + ":") + fmt.Sprint(__self.Taps)) + ">"))
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Face)), "<"+__self.__prop_label+":"+fmt.Sprint(__self.Taps)+">")
 }
 
 func Tile__set___copy(__self *Tile__inst, __v string) {
@@ -5377,7 +4853,7 @@ func Tile__renderSlot1(__self *Tile__inst, parent cgo.Widget) {
 			}()
 			for __self.__renderAgain1 {
 				__self.__renderAgain1 = false
-				__self.__anchor1 = (cgo.Widget)(unsafe.Pointer(_slotAnchor(parent, __self.__anchor1)))
+				__self.__anchor1 = cgo.Widget(unsafe.Pointer(_slotAnchor(parent, __self.__anchor1)))
 				__place1_prev := __self.__slot1
 				var __place1_i int = 0
 				__self.__slot1 = []cgo.Widget{}
@@ -5389,32 +4865,27 @@ func Tile__renderSlot1(__self *Tile__inst, parent cgo.Widget) {
 						__n0 = __self.__inst2_live[__inst2_i]
 						__child0__set___p0(__n0, __self.__prop___copy)
 					} else {
-						if len(__self.__inst2_live) > __inst2_i {
-							__child0__destroy(__self.__inst2_live[__inst2_i])
-						}
 						__n0__made := __child0__new(__self.__prop___copy)
 						__n0 = __n0__made
 					}
 					__inst2_next = append(__inst2_next, __n0)
-					__inst2_i = (__inst2_i + 1)
+					__inst2_i = __inst2_i + 1
 					__n0__el := __n0.__root
 					__place1_i_ref0 := snglSome(__self.__anchor1)
 					if __place1_i < len(__place1_prev) {
 						__place1_i_ref0 = snglSome(__place1_prev[__place1_i])
 					}
 					if snglOptEq(__place1_i_ref0, __n0__el) {
-						__place1_i = (__place1_i + 1)
+						__place1_i = __place1_i + 1
+					} else if __place1_i_ref0 == nil {
+						_rtBoxAppend(parent, __n0__el)
 					} else {
-						if __place1_i_ref0 == nil {
-							_rtBoxAppend(parent, __n0__el)
-						} else {
-							_rtBoxInsertBefore(parent, (*(__place1_i_ref0)), __n0__el)
-						}
+						_rtBoxInsertBefore(parent, *__place1_i_ref0, __n0__el)
 					}
 					__self.__slot1 = append(__self.__slot1, __n0__el)
 				}
 				for __inst2_i_d, _ := range __self.__inst2_live {
-					var __inst2_i_j int = ((len(__self.__inst2_live) - 1) - __inst2_i_d)
+					var __inst2_i_j int = len(__self.__inst2_live) - 1 - __inst2_i_d
 					if __inst2_i_j >= __inst2_i {
 						__child0__destroy(__self.__inst2_live[__inst2_i_j])
 					}
@@ -5432,18 +4903,18 @@ func Tile__renderSlot1(__self *Tile__inst, parent cgo.Widget) {
 
 func Tile__snglTeardown(__self *Tile__inst) {
 	for __inst2_live_di, _ := range __self.__inst2_live {
-		var __inst2_live_dj int = ((len(__self.__inst2_live) - 1) - __inst2_live_di)
+		var __inst2_live_dj int = len(__self.__inst2_live) - 1 - __inst2_live_di
 		__child0__destroy(__self.__inst2_live[__inst2_live_dj])
 	}
 	__self.__inst2_live = []*__child0__inst{}
-	__self.__anchor1 = (cgo.Widget)(unsafe.Pointer(_slotAnchor((cgo.Widget)(unsafe.Pointer(nil)), __self.__anchor1)))
+	__self.__anchor1 = cgo.Widget(unsafe.Pointer(_slotAnchor(cgo.Widget(unsafe.Pointer(nil)), __self.__anchor1)))
 }
 
 func Tile__destroy(__self *Tile__inst) {
-	if (m.tap__held != nil) && ((*(m.tap__held)) == __self.Tap) {
+	if m.tap__held != nil && *m.tap__held == __self.Tap {
 		m.tap__held = nil
 	}
-	if func() bool { _, __ok := m.tap__copies[__self.__prop___copy]; return __ok }() && (m.tap__copies[__self.__prop___copy] == __self.Tap) {
+	if func() bool { _, __ok := m.tap__copies[__self.__prop___copy]; return __ok }() && m.tap__copies[__self.__prop___copy] == __self.Tap {
 		tap__copies__kept := map[string]cgo.Widget{}
 		for _, tap__copies__k := range func() []string {
 			__m := m.tap__copies
@@ -5467,7 +4938,7 @@ func __child0__new(__p0 string) *__child0__inst {
 	__self := &__child0__inst{__prop___p0: __p0}
 	__self.Fin = _rtTextNew()
 	m.fin__held = snglSome(__self.Fin)
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(__self.Fin)), "fin")
+	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(__self.Fin)), "fin")
 	_applyLook(__self.Fin, Look{})
 	m.fin__copies[__self.__prop___p0] = __self.Fin
 	_rtOnClick(__self.Fin, func() {
@@ -5486,10 +4957,10 @@ func __child0__set___p0(__self *__child0__inst, __v string) {
 }
 
 func __child0__destroy(__self *__child0__inst) {
-	if (m.fin__held != nil) && ((*(m.fin__held)) == __self.Fin) {
+	if m.fin__held != nil && *m.fin__held == __self.Fin {
 		m.fin__held = nil
 	}
-	if func() bool { _, __ok := m.fin__copies[__self.__prop___p0]; return __ok }() && (m.fin__copies[__self.__prop___p0] == __self.Fin) {
+	if func() bool { _, __ok := m.fin__copies[__self.__prop___p0]; return __ok }() && m.fin__copies[__self.__prop___p0] == __self.Fin {
 		fin__copies__kept := map[string]cgo.Widget{}
 		for _, fin__copies__k := range func() []string {
 			__m := m.fin__copies
@@ -5509,7 +4980,7 @@ func __child0__destroy(__self *__child0__inst) {
 }
 
 func __fire_r_tapped__t0(k int, __copy0 int) {
-	m.log = (m.log + ((m.names[__copy0] + fmt.Sprint(k)) + ";"))
+	m.log = m.log + (m.names[__copy0] + fmt.Sprint(k) + ";")
 }
 
 func __renderSlot2(parent cgo.Widget) {
@@ -5525,7 +4996,7 @@ func __renderSlot2(parent cgo.Widget) {
 			}()
 			for m.__renderAgain2 {
 				m.__renderAgain2 = false
-				m.__anchor2 = (cgo.Widget)(unsafe.Pointer(_slotAnchor(parent, m.__anchor2)))
+				m.__anchor2 = cgo.Widget(unsafe.Pointer(_slotAnchor(parent, m.__anchor2)))
 				__place3_prev := m.__slot2
 				var __place3_i int = 0
 				m.__slot2 = []cgo.Widget{}
@@ -5539,33 +5010,28 @@ func __renderSlot2(parent cgo.Widget) {
 						m.b__held = snglSome(b)
 						Badge__set_label(b, "one")
 					} else {
-						if len(m.__inst4_live) > __inst4_i {
-							Badge__destroy(m.__inst4_live[__inst4_i])
-						}
 						b__made := Badge__new("one")
 						b = b__made
 						m.b__held = snglSome(b)
 					}
 					__inst4_next = append(__inst4_next, b)
-					__inst4_i = (__inst4_i + 1)
+					__inst4_i = __inst4_i + 1
 					b__el := b.__root
 					__place3_i_ref0 := snglSome(m.__anchor2)
 					if __place3_i < len(__place3_prev) {
 						__place3_i_ref0 = snglSome(__place3_prev[__place3_i])
 					}
 					if snglOptEq(__place3_i_ref0, b__el) {
-						__place3_i = (__place3_i + 1)
+						__place3_i = __place3_i + 1
+					} else if __place3_i_ref0 == nil {
+						_rtBoxAppend(parent, b__el)
 					} else {
-						if __place3_i_ref0 == nil {
-							_rtBoxAppend(parent, b__el)
-						} else {
-							_rtBoxInsertBefore(parent, (*(__place3_i_ref0)), b__el)
-						}
+						_rtBoxInsertBefore(parent, *__place3_i_ref0, b__el)
 					}
 					m.__slot2 = append(m.__slot2, b__el)
 				}
 				for __inst4_i_d, _ := range m.__inst4_live {
-					var __inst4_i_j int = ((len(m.__inst4_live) - 1) - __inst4_i_d)
+					var __inst4_i_j int = len(m.__inst4_live) - 1 - __inst4_i_d
 					if __inst4_i_j >= __inst4_i {
 						Badge__destroy(m.__inst4_live[__inst4_i_j])
 					}
@@ -5573,7 +5039,7 @@ func __renderSlot2(parent cgo.Widget) {
 				m.__inst4_live = __inst4_next
 				for _, __place3_prev_e := range __place3_prev {
 					if slices.Index(m.__slot2, __place3_prev_e) < 0 {
-						cgo.GtkBoxRemove((cgo.PGtkBox)(unsafe.Pointer(parent)), (cgo.PGtkWidget)(unsafe.Pointer(__place3_prev_e)))
+						cgo.GtkBoxRemove(cgo.PGtkBox(unsafe.Pointer(parent)), cgo.PGtkWidget(unsafe.Pointer(__place3_prev_e)))
 					}
 				}
 			}
@@ -5595,7 +5061,7 @@ func __renderSlot3(parent cgo.Widget) {
 			}()
 			for m.__renderAgain3 {
 				m.__renderAgain3 = false
-				m.__anchor3 = (cgo.Widget)(unsafe.Pointer(_slotAnchor(parent, m.__anchor3)))
+				m.__anchor3 = cgo.Widget(unsafe.Pointer(_slotAnchor(parent, m.__anchor3)))
 				__place5_prev := m.__slot3
 				var __place5_i int = 0
 				m.__slot3 = []cgo.Widget{}
@@ -5604,39 +5070,21 @@ func __renderSlot3(parent cgo.Widget) {
 				for i, n := range __identified0(m.names) {
 					var r *Tile__inst
 					__key7 := fmt.Sprint(n.Id)
-					var __key7_n int = func() int {
-						if __v, __ok := __inst6_seen[__key7]; __ok {
-							return __v
-						}
-						return 0
-					}()
-					__inst6_seen[__key7] = (__key7_n + 1)
+					var __key7_n int = __inst6_seen[__key7]
+					__inst6_seen[__key7] = __key7_n + 1
 					if __key7_n > 0 {
-						__key7 = ((__key7 + "#") + fmt.Sprint(__key7_n))
+						__key7 = __key7 + "#" + fmt.Sprint(__key7_n)
 					}
 					if func() bool { _, __ok := m.__inst6_live[__key7]; return __ok }() {
-						r = func() *Tile__inst {
-							if __v, __ok := m.__inst6_live[__key7]; __ok {
-								return __v
-							}
-							return nil
-						}()
+						r = m.__inst6_live[__key7]
 						Tile__set_tapped(r, func(k int) {
-							m.log = (m.log + ((n.Elem + fmt.Sprint(k)) + ";"))
+							m.log = m.log + (n.Elem + fmt.Sprint(k) + ";")
 						})
-						Tile__set_label(r, (fmt.Sprint(i) + n.Elem))
+						Tile__set_label(r, fmt.Sprint(i)+n.Elem)
 						Tile__set___copy(r, fmt.Sprint(i))
 					} else {
-						if func() bool { _, __ok := m.__inst6_live[__key7]; return __ok }() {
-							Tile__destroy(func() *Tile__inst {
-								if __v, __ok := m.__inst6_live[__key7]; __ok {
-									return __v
-								}
-								return nil
-							}())
-						}
-						r__made := Tile__new((fmt.Sprint(i) + n.Elem), fmt.Sprint(i), func(k int) {
-							m.log = (m.log + ((n.Elem + fmt.Sprint(k)) + ";"))
+						r__made := Tile__new(fmt.Sprint(i)+n.Elem, fmt.Sprint(i), func(k int) {
+							m.log = m.log + (n.Elem + fmt.Sprint(k) + ";")
 						})
 						r = r__made
 					}
@@ -5648,13 +5096,11 @@ func __renderSlot3(parent cgo.Widget) {
 						__place5_i_ref0 = snglSome(__place5_prev[__place5_i])
 					}
 					if snglOptEq(__place5_i_ref0, r__el) {
-						__place5_i = (__place5_i + 1)
+						__place5_i = __place5_i + 1
+					} else if __place5_i_ref0 == nil {
+						_rtBoxAppend(parent, r__el)
 					} else {
-						if __place5_i_ref0 == nil {
-							_rtBoxAppend(parent, r__el)
-						} else {
-							_rtBoxInsertBefore(parent, (*(__place5_i_ref0)), r__el)
-						}
+						_rtBoxInsertBefore(parent, *__place5_i_ref0, r__el)
 					}
 					m.__slot3 = append(m.__slot3, r__el)
 				}
@@ -5666,7 +5112,7 @@ func __renderSlot3(parent cgo.Widget) {
 				m.__inst6_live = __inst6_next
 				for _, __place5_prev_e := range __place5_prev {
 					if slices.Index(m.__slot3, __place5_prev_e) < 0 {
-						cgo.GtkBoxRemove((cgo.PGtkBox)(unsafe.Pointer(parent)), (cgo.PGtkWidget)(unsafe.Pointer(__place5_prev_e)))
+						cgo.GtkBoxRemove(cgo.PGtkBox(unsafe.Pointer(parent)), cgo.PGtkWidget(unsafe.Pointer(__place5_prev_e)))
 					}
 				}
 			}
@@ -5680,7 +5126,7 @@ func __snglTeardown() {
 	}
 	m.__inst6_live = map[string]*Tile__inst{}
 	for __inst4_live_di, _ := range m.__inst4_live {
-		var __inst4_live_dj int = ((len(m.__inst4_live) - 1) - __inst4_live_di)
+		var __inst4_live_dj int = len(m.__inst4_live) - 1 - __inst4_live_di
 		Badge__destroy(m.__inst4_live[__inst4_live_dj])
 	}
 	m.__inst4_live = []*Badge__inst{}
@@ -5716,13 +5162,13 @@ func snglInit() {
 
 func snglBuild() {
 	m.__n1 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
-	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n1)), cgo.CGtkOrientation(1))
+	cgo.GtkOrientableSetOrientation(cgo.PGtkOrientable(unsafe.Pointer(m.__n1)), cgo.CGtkOrientation(1))
 	_applyLook(m.__n1, Look{Spaced: true, Spacing: 6})
 	__renderSlot2(m.__n1)
 	__renderSlot3(m.__n1)
 	m.toggle = cgo.GtkButtonNew()
-	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.toggle)), "t")
-	cgo.GtkWidgetSetCanFocus((cgo.PGtkWidget)(unsafe.Pointer(m.toggle)), cgo.CGboolean(1))
+	cgo.GtkButtonSetLabel(cgo.PGtkButton(unsafe.Pointer(m.toggle)), "t")
+	cgo.GtkWidgetSetCanFocus(cgo.PGtkWidget(unsafe.Pointer(m.toggle)), cgo.CGboolean(1))
 	_applyLook(m.toggle, Look{})
 	_rtSignalConnect(m.toggle, "clicked", Toggle_clicked_handler)
 	_rtBoxAppend(m.__n1, m.toggle)
@@ -5832,12 +5278,6 @@ data class __anon_id_elem_c6a818(
     var id: String = "",
     var elem: String = ""
 )
-
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
 val SnglCopy = SemanticsPropertyKey<String>("SnglCopy")
 
@@ -5965,6 +5405,30 @@ fun __identified0(__xs: List<String>): List<__anon_id_elem_c6a818> {
     }
     return __out
 }
+fun _snglFloatStr(v: Double): String =
+    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+private val _snglIntText = Regex("^[+-]?[0-9A-Za-z]+$")
+
+fun _snglParseInt(s: String, base: Int): Int? =
+    if (base !in 2..36 || !_snglIntText.matches(s)) null else s.toIntOrNull(base)
+
+private val _snglFloatText = Regex("^[+-]?(([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?|(?i:inf|infinity|nan))$")
+
+fun _snglParseFloat(s: String): Double? =
+    if (!_snglFloatText.matches(s)) {
+        null
+    } else {
+        when (s.lowercase().trimStart('+', '-')) {
+            "nan" -> Double.NaN
+            "inf", "infinity" -> if (s.startsWith("-")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
+            else -> s.toDouble().takeIf { it.isFinite() }
+        }
+    }
+
 -- out/kotlin/android/app/src/main/java/test/sngl/app/SnglFlexShare.kt --
 package test.sngl.app
 
@@ -6275,18 +5739,14 @@ window.__sngl_boot = () => {
     let __seen = /* @__PURE__ */ new Map([]);
     let __out = [];
     for (const __x of __xs) {
-      ;
       let __id = __x.replaceAll("#", "##");
       let __n = __seen.has(__id) ? __seen.get(__id) : 0;
       __seen.set(__id, __n + 1);
       if (__n > 0) {
-        ;
         __id = __id + "#" + String(__n);
       }
-      ;
       __out.push({ id: __id, elem: __x });
     }
-    ;
     return __out;
   }
   function main___fire_r_tapped__t0(state2, k, __copy0) {
@@ -6294,17 +5754,13 @@ window.__sngl_boot = () => {
   }
   function __snglTeardown() {
     for (const [__inst6_live_dk, __inst6_live_dv] of __inst6_live.entries()) {
-      ;
       __inst6_live_dv.__destroy();
     }
-    ;
     __inst6_live = /* @__PURE__ */ new Map([]);
     for (const [__inst4_live_di, _] of __inst4_live.entries()) {
-      ;
       let __inst4_live_dj = __inst4_live.length - 1 - __inst4_live_di;
       __inst4_live[__inst4_live_dj].__destroy();
     }
-    ;
     __inst4_live = [];
   }
   if (typeof window !== "undefined") {
@@ -6457,9 +5913,6 @@ window.__sngl_boot = () => {
                 __n0 = __inst2_live[__inst2_i];
                 __n0.__set___p0(__prop___copy);
               } else {
-                if (__inst2_live.length > __inst2_i) {
-                  __inst2_live[__inst2_i].__destroy();
-                }
                 let __n0__made = __cf___child0({ __p0: __prop___copy });
                 __n0 = __n0__made;
               }
@@ -6591,9 +6044,6 @@ window.__sngl_boot = () => {
               b = __inst4_live[__inst4_i];
               b.__set_label("one");
             } else {
-              if (__inst4_live.length > __inst4_i) {
-                __inst4_live[__inst4_i].__destroy();
-              }
               let b__made = __cf_badge({ label: "one" });
               b = b__made;
             }
@@ -6660,9 +6110,6 @@ window.__sngl_boot = () => {
               r.__set_label(String(i) + n.elem);
               r.__set___copy(String(i));
             } else {
-              if (__inst6_live.has(__key7)) {
-                (__inst6_live.has(__key7) ? __inst6_live.get(__key7) : null).__destroy();
-              }
               let r__made = __cf_tile({ label: String(i) + n.elem, __copy: String(i), tapped: (k) => {
                 state.log = state.log + (n.elem + String(k) + ";");
               } });
@@ -6715,12 +6162,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:a141d77252e6e9edd31d2d99103cb31c
+pass sha256:fd26763a03c987e886f1548769c8b467
 -- run/go/fyne --
-pass sha256:8cc1e52fad46a0645f60fc495c4d512c
+pass sha256:3fe6b2eed52dfda2faabf310cb0c0f7d
 -- run/go/gtk4 --
-pass sha256:ae54740d82b7f64c56ba4cae53ae6583
+pass sha256:6c70116b82b2bf14029dac25ff73cc9b
 -- run/kotlin/android --
-pass sha256:19db1341149fd62d2da338981c19bcef
+pass sha256:2e3ae09a126892bac7764bc363c34555
 -- run/none/html --
-pass sha256:10e1d34467bf4cb9e1bebc30f10b1e0b
+pass sha256:3538569a908c4dc3c819be79e41fc911

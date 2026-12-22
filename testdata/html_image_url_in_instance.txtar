@@ -91,11 +91,9 @@ window.__sngl_boot = () => {
   }
   function __snglTeardown() {
     for (const [__inst1_live_di, _] of __inst1_live.entries()) {
-      ;
       let __inst1_live_dj = __inst1_live.length - 1 - __inst1_live_di;
       __inst1_live[__inst1_live_dj].__destroy();
     }
-    ;
     __inst1_live = [];
   }
   if (typeof window !== "undefined") {
@@ -168,9 +166,6 @@ window.__sngl_boot = () => {
               __n1 = __inst1_live[__inst1_i];
               __n1.__set_url(state.u);
             } else {
-              if (__inst1_live.length > __inst1_i) {
-                __inst1_live[__inst1_i].__destroy();
-              }
               let __n1__made = __cf_card({ url: state.u });
               __n1 = __n1__made;
             }
@@ -212,10 +207,8 @@ window.__sngl_boot = () => {
   $0.addEventListener("click", function() {
     state.u = "b.png";
     for (const [__inst1_live_ui, _] of __inst1_live.entries()) {
-      ;
       __inst1_live[__inst1_live_ui].__set_url(state.u);
     }
-    ;
   });
   window.addEventListener("pagehide", __snglTeardown);
 })();
@@ -223,4 +216,4 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:5dab4a8777bd0bdaa9683253f6c9d256
+pass sha256:24a94c6ec28996a7c8a1f0babcb1a738

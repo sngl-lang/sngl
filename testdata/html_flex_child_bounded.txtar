@@ -68,10 +68,8 @@ body { display: flex; flex-direction: column; }
   var state = { shown__inst0: 30, visible__inst0: true };
   function __snglTeardown() {
     for (const [__inst1_live_dk, __inst1_live_dv] of __inst1_live.entries()) {
-      ;
       __inst1_live_dv.__destroy();
     }
-    ;
     __inst1_live = /* @__PURE__ */ new Map([]);
   }
   function __cf___child0(props) {
@@ -126,9 +124,6 @@ body { display: flex; flex-direction: column; }
               __n2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
               __n2.__set___p0(i);
             } else {
-              if (__inst1_live.has(__key2)) {
-                (__inst1_live.has(__key2) ? __inst1_live.get(__key2) : null).__destroy();
-              }
               let __n2__made = __cf___child0({ __p0: i });
               __n2 = __n2__made;
             }
@@ -219,4 +214,4 @@ body { display: flex; flex-direction: column; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:14566af0d945aab720d2d672de971099
+pass sha256:b40e8ccbfd3aecc0ad9b3814da660e9f

@@ -739,13 +739,6 @@ static void s_platform_gtk4___menuActivate(gpointer action, gpointer parameter, 
 static sngl_list_int s_platform_gtk4___distribute(int64_t extra, sngl_list_int minimums, sngl_list_int naturals);
 static void s_platform_gtk4___menuEntrySelect(GtkWidget * w);
 static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int minimums, sngl_list_int naturals);
-static void s___after_sngl_platform_gtk4__hold(void);
-static void s___after_sngl_platform_gtk4__present(void);
-static void s___after_sngl_platform_gtk4__reset(void);
-static void s___after_sngl_platform_gtk4__toplevelDetach(void);
-static void s___after_sngl_platform_gtk4__appActivated(void);
-static void s___after_sngl_platform_gtk4__toplevelAttach(void);
-static void s___after_sngl_platform_gtk4__hear(void);
 static void s___snglTeardown(void);
 static void s_language_c__free(char * s);
 static void s___lambda0(s___lambda0_caps state);
@@ -1746,12 +1739,10 @@ static void s_platform_gtk4___init(void) {
 
 static void s_platform_gtk4___hold(void) {
 	s_platform_gtk4___holding = true;
-	s___after_sngl_platform_gtk4__hold();
 }
 
 static void s_platform_gtk4___present(void) {
 	s_platform_gtk4___holding = false;
-	s___after_sngl_platform_gtk4__present();
 }
 
 static int64_t s_platform_gtk4___run(void) {
@@ -1772,7 +1763,6 @@ static void s_platform_gtk4___reset(void) {
 			sngl_list_GtkWidget_p_remove_kept(&(s_platform_gtk4___attached), 0);
 		}
 	}
-	s___after_sngl_platform_gtk4__reset();
 }
 
 static GtkWidget * s_platform_gtk4___captureWindow(int64_t width, int64_t height) {
@@ -1920,7 +1910,6 @@ static void s_platform_gtk4___toplevelDetach(GtkWidget * box) {
 			}
 		}
 	}
-	s___after_sngl_platform_gtk4__toplevelDetach();
 }
 
 static void s_platform_gtk4___toplevelCreate(GtkWidget * box) {
@@ -2031,20 +2020,16 @@ static void s_platform_gtk4___applyLook(GtkWidget * w, s_platform_gtk4__Look loo
 	if (look.hidden && !h.hidden) {
 		h.visible0 = (gtk_widget_get_visible(w) != 0);
 		gtk_widget_set_visible(w, (int)(0));
-	} else {
-		if (!look.hidden && h.hidden) {
-			gtk_widget_set_visible(w, (int)((h.visible0 ? 1 : 0)));
-		}
+	} else if (!look.hidden && h.hidden) {
+		gtk_widget_set_visible(w, (int)((h.visible0 ? 1 : 0)));
 	}
 	h.hidden = look.hidden;
 	if (!sngl_string_eq(look.cursor, SNGL_STR(""))) {
 		char * __rel0 = sngl_cstring(look.cursor);
 		gtk_widget_set_cursor_from_name(w, __rel0);
 		s_language_c__free(__rel0);
-	} else {
-		if (h.cursor) {
-			gtk_widget_set_cursor_from_name(w, NULL);
-		}
+	} else if (h.cursor) {
+		gtk_widget_set_cursor_from_name(w, NULL);
 	}
 	h.cursor = !sngl_string_eq(look.cursor, SNGL_STR(""));
 	s_platform_gtk4___setLookState(w, h);
@@ -2125,7 +2110,6 @@ static void s_platform_gtk4___appActivated(GtkApplication * app, sngl_fn_void__v
 		s_platform_gtk4___toplevelShow(box);
 		i += 1;
 	}
-	s___after_sngl_platform_gtk4__appActivated();
 }
 
 static bool s_platform_gtk4___onSignal(gpointer data) {
@@ -2363,14 +2347,10 @@ static void s_platform_gtk4___boxUpdate(GtkWidget * box) {
 						gtk_widget_set_layout_manager(box, gtk_custom_layout_new((GtkCustomRequestModeFunc)(void (*)(void))sngl_static_s_platform_gtk4___flexMode, (GtkCustomMeasureFunc)(void (*)(void))sngl_static_s_platform_gtk4___flexMeasure, (GtkCustomAllocateFunc)(void (*)(void))sngl_static_s_platform_gtk4___flexAllocate));
 					}
 				}
-			} else {
-				if (!need && ours) {
-					s_platform_gtk4___boxRelease(box);
-				} else {
-					if (ours) {
-						gtk_widget_queue_resize(box);
-					}
-				}
+			} else if (!need && ours) {
+				s_platform_gtk4___boxRelease(box);
+			} else if (ours) {
+				gtk_widget_queue_resize(box);
 			}
 		}
 	}
@@ -2408,10 +2388,8 @@ static void s_platform_gtk4___lookSetGrid(GtkWidget * box, bool grid, int64_t co
 				}
 			}
 			gtk_widget_set_layout_manager(box, gtk_custom_layout_new((GtkCustomRequestModeFunc)(void (*)(void))sngl_static_s_platform_gtk4___gridMode, (GtkCustomMeasureFunc)(void (*)(void))sngl_static_s_platform_gtk4___gridMeasure, (GtkCustomAllocateFunc)(void (*)(void))sngl_static_s_platform_gtk4___gridAllocate));
-		} else {
-			if (changed) {
-				gtk_widget_queue_resize(box);
-			}
+		} else if (changed) {
+			gtk_widget_queue_resize(box);
 		}
 	}
 }
@@ -2425,11 +2403,9 @@ static void s_platform_gtk4___lookSetCross(GtkWidget * w, int64_t cross) {
 			GListModel * m = gtk_widget_observe_children(w);
 			l.kidsHandler = (int64_t)g_signal_connect_object((gpointer)(m), s___rel_88a3f6b3, (GCallback)(void (*)(void))sngl_static_s_platform_gtk4___lookKidsChanged, (gpointer)(w), (GConnectFlags)(0));
 			g_object_set_data_full((GObject *)(w), s___rel_04489a82, (gpointer)(m), (GDestroyNotify)(void (*)(void))sngl_static_s_platform_gtk4___unrefData);
-		} else {
-			if ((cross == 0) && (kids != NULL)) {
-				g_signal_handler_disconnect(kids, (gulong)(l.kidsHandler));
-				g_object_set_data((GObject *)(w), s___rel_04489a82, NULL);
-			}
+		} else if ((cross == 0) && (kids != NULL)) {
+			g_signal_handler_disconnect(kids, (gulong)(l.kidsHandler));
+			g_object_set_data((GObject *)(w), s___rel_04489a82, NULL);
 		}
 		s_platform_gtk4___setLookState(w, l);
 		s_platform_gtk4___placeKids(w);
@@ -2439,14 +2415,12 @@ static void s_platform_gtk4___lookSetCross(GtkWidget * w, int64_t cross) {
 static void s_platform_gtk4___lookSetText(GtkWidget * w, int64_t align, int64_t lines, int64_t wrap) {
 	if ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_label_get_type())) != 0) || (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_editable_get_type())) != 0)) {
 		s_platform_gtk4___lookText(w, w, align, lines, wrap);
-	} else {
-		if ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_button_get_type())) != 0) || (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_check_button_get_type())) != 0)) {
-			bool done = false;
-			for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop4 = {s_platform_gtk4___childrenOf(w, false), 0}; __loop4.i < __loop4.l.len; __loop4.i++) { GtkWidget * c = __loop4.l.data[__loop4.i];
-				if (!done && (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(c)), (GType)((int64_t)gtk_label_get_type())) != 0)) {
-					done = true;
-					s_platform_gtk4___lookText(w, c, align, lines, wrap);
-				}
+	} else if ((g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_button_get_type())) != 0) || (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_check_button_get_type())) != 0)) {
+		bool done = false;
+		for (struct { sngl_list_GtkWidget_p l; int64_t i; } __loop4 = {s_platform_gtk4___childrenOf(w, false), 0}; __loop4.i < __loop4.l.len; __loop4.i++) { GtkWidget * c = __loop4.l.data[__loop4.i];
+			if (!done && (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(c)), (GType)((int64_t)gtk_label_get_type())) != 0)) {
+				done = true;
+				s_platform_gtk4___lookText(w, c, align, lines, wrap);
 			}
 		}
 	}
@@ -2495,23 +2469,17 @@ static GtkWidget * s_platform_gtk4___slotHost(GtkWidget * w) {
 	}
 	if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_scrolled_window_get_type())) != 0) {
 		gtk_scrolled_window_set_child((GtkScrolledWindow *)(w), b);
+	} else if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_frame_get_type())) != 0) {
+		gtk_frame_set_child((GtkFrame *)(w), b);
+	} else if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_button_get_type())) != 0) {
+		gtk_button_set_child((GtkButton *)(w), b);
+	} else if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_window_get_type())) != 0) {
+		gtk_window_set_child((GtkWindow *)(w), b);
 	} else {
-		if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_frame_get_type())) != 0) {
-			gtk_frame_set_child((GtkFrame *)(w), b);
-		} else {
-			if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_button_get_type())) != 0) {
-				gtk_button_set_child((GtkButton *)(w), b);
-			} else {
-				if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(w)), (GType)((int64_t)gtk_window_get_type())) != 0) {
-					gtk_window_set_child((GtkWindow *)(w), b);
-				} else {
-					char * __rel0 = sngl_cstring(sngl_concat(sngl_concat(SNGL_STR("a slot renders into a "), sngl_string_copy(g_type_name_from_instance((GTypeInstance *)((gpointer)(w))))), SNGL_STR(", which holds no box")));
-					g_log(NULL, (GLogLevelFlags)(8), s___rel_51b5522e, __rel0);
-					s_language_c__free(__rel0);
-					return w;
-				}
-			}
-		}
+		char * __rel0 = sngl_cstring(sngl_concat(sngl_concat(SNGL_STR("a slot renders into a "), sngl_string_copy(g_type_name_from_instance((GTypeInstance *)((gpointer)(w))))), SNGL_STR(", which holds no box")));
+		g_log(NULL, (GLogLevelFlags)(8), s___rel_51b5522e, __rel0);
+		s_language_c__free(__rel0);
+		return w;
 	}
 	return b;
 }
@@ -2539,7 +2507,6 @@ static void s_platform_gtk4___toplevelAttach(GtkWidget * box) {
 			}
 		}
 	}
-	s___after_sngl_platform_gtk4__toplevelAttach();
 }
 
 static GtkWidget * s_platform_gtk4___wrapNew(GtkWidget * box) {
@@ -2600,22 +2567,16 @@ static void s_platform_gtk4___menuMoved(GtkWidget * box, GtkWidget * child) {
 		if (g_object_get_data((GObject *)(box), s___rel_c976b3e4) != NULL) {
 			s_platform_gtk4___barApply(box);
 		}
-	} else {
-		if (sngl_search_is(child) != 0) {
-			if (g_object_get_data((GObject *)(box), s___rel_c976b3e4) != NULL) {
-				s_platform_gtk4___barApply(box);
-				sngl_search_apply(box);
-			}
-		} else {
-			if ((sngl_held__MenuEntryState(g_object_get_data((GObject *)(child), s___rel_19f9bfe9))).ok) {
-				if (g_object_get_data((GObject *)(box), s___rel_c976b3e4) != NULL) {
-					s_platform_gtk4___menuApply(box);
-				} else {
-					if ((sngl_held__MenuEntryState(g_object_get_data((GObject *)(box), s___rel_19f9bfe9))).ok) {
-						s_platform_gtk4___entryChanged(box);
-					}
-				}
-			}
+	} else if (sngl_search_is(child) != 0) {
+		if (g_object_get_data((GObject *)(box), s___rel_c976b3e4) != NULL) {
+			s_platform_gtk4___barApply(box);
+			sngl_search_apply(box);
+		}
+	} else if ((sngl_held__MenuEntryState(g_object_get_data((GObject *)(child), s___rel_19f9bfe9))).ok) {
+		if (g_object_get_data((GObject *)(box), s___rel_c976b3e4) != NULL) {
+			s_platform_gtk4___menuApply(box);
+		} else if ((sngl_held__MenuEntryState(g_object_get_data((GObject *)(box), s___rel_19f9bfe9))).ok) {
+			s_platform_gtk4___entryChanged(box);
 		}
 	}
 }
@@ -2765,11 +2726,9 @@ static int64_t s_platform_gtk4___menuLeavesFrom(GtkWidget * c, GMenu * sub, GSim
 		if ((e).ok) {
 			if (!(e).value.group) {
 				next = s_platform_gtk4___menuAdd(sub, group, n, c, checkable);
-			} else {
-				if (s_platform_gtk4___leavesFrom(gtk_widget_get_first_child(c)) > 0) {
-					GtkWidget * inner = gtk_widget_get_first_child(c);
-					next = s_platform_gtk4___menuSection(sub, (e).value.label, ((sngl_fn_GMenu_p__int){sngl_lambda7, sngl_alloc_copy(&(sngl_lambda7_env[]){{.hdr = {sngl_lambda7_env__keep, false}, .inner = inner, .group = group, .n = n, .checkable = checkable}}, sizeof(sngl_lambda7_env))}));
-				}
+			} else if (s_platform_gtk4___leavesFrom(gtk_widget_get_first_child(c)) > 0) {
+				GtkWidget * inner = gtk_widget_get_first_child(c);
+				next = s_platform_gtk4___menuSection(sub, (e).value.label, ((sngl_fn_GMenu_p__int){sngl_lambda7, sngl_alloc_copy(&(sngl_lambda7_env[]){{.hdr = {sngl_lambda7_env__keep, false}, .inner = inner, .group = group, .n = n, .checkable = checkable}}, sizeof(sngl_lambda7_env))}));
 			}
 		}
 		return s_platform_gtk4___menuLeavesFrom(gtk_widget_get_next_sibling(c), sub, group, next, checkable);
@@ -2814,18 +2773,16 @@ static int64_t s_platform_gtk4___menuItemsFrom(GtkWidget * c, GMenu * menu, GSim
 				GtkWidget * inner = gtk_widget_get_first_child(c);
 				next = s_platform_gtk4___menuSection(menu, (e).value.label, ((sngl_fn_GMenu_p__int){sngl_lambda8, sngl_alloc_copy(&(sngl_lambda8_env[]){{.hdr = {sngl_lambda8_env__keep, false}, .inner = inner, .group = group, .n = n}}, sizeof(sngl_lambda8_env))}));
 			}
-		} else {
-			if ((e).ok) {
-				if (s_platform_gtk4___leavesFrom(gtk_widget_get_first_child(c)) == 0) {
-					next = s_platform_gtk4___menuAdd(menu, group, n, c, (e).value.checked);
-				} else {
-					GMenu * sub = g_menu_new();
-					next = s_platform_gtk4___menuLeavesFrom(s_platform_gtk4___sectionless(gtk_widget_get_first_child(c)), sub, group, n, s_platform_gtk4___checkedFrom(gtk_widget_get_first_child(c)));
-					char * __rel0 = sngl_cstring((e).value.label);
-					g_menu_append_submenu(menu, __rel0, (GMenuModel *)(sub));
-					s_language_c__free(__rel0);
-					g_object_unref((gpointer)(sub));
-				}
+		} else if ((e).ok) {
+			if (s_platform_gtk4___leavesFrom(gtk_widget_get_first_child(c)) == 0) {
+				next = s_platform_gtk4___menuAdd(menu, group, n, c, (e).value.checked);
+			} else {
+				GMenu * sub = g_menu_new();
+				next = s_platform_gtk4___menuLeavesFrom(s_platform_gtk4___sectionless(gtk_widget_get_first_child(c)), sub, group, n, s_platform_gtk4___checkedFrom(gtk_widget_get_first_child(c)));
+				char * __rel0 = sngl_cstring((e).value.label);
+				g_menu_append_submenu(menu, __rel0, (GMenuModel *)(sub));
+				s_language_c__free(__rel0);
+				g_object_unref((gpointer)(sub));
 			}
 		}
 		return s_platform_gtk4___menuItemsFrom(gtk_widget_get_next_sibling(c), menu, group, next);
@@ -2990,18 +2947,12 @@ static void s_platform_gtk4___setAlignOn(GtkWidget * w, int64_t axis, int64_t al
 static int64_t s_platform_gtk4___crossAlign(int64_t cross) {
 	if (cross == 1) {
 		return 1;
-	} else {
-		if (cross == 2) {
-			return 3;
-		} else {
-			if (cross == 3) {
-				return 2;
-			} else {
-				if (cross == 4) {
-					return 4;
-				}
-			}
-		}
+	} else if (cross == 2) {
+		return 3;
+	} else if (cross == 3) {
+		return 2;
+	} else if (cross == 4) {
+		return 4;
 	}
 	return 0;
 }
@@ -3015,14 +2966,10 @@ static bool s_platform_gtk4___weightsUneven(GtkWidget * box) {
 		double w = s_platform_gtk4___lookWeight(c, o);
 		if (w <= 0.0) {
 			carried = (carried || (gtk_widget_compute_expand(c, (GtkOrientation)(o)) != 0));
-		} else {
-			if (first == 0.0) {
-				first = w;
-			} else {
-				if (w != first) {
-					uneven = true;
-				}
-			}
+		} else if (first == 0.0) {
+			first = w;
+		} else if (w != first) {
+			uneven = true;
 		}
 	}
 	return (uneven || (carried && (first > 0.0)));
@@ -3042,10 +2989,8 @@ static int64_t s_platform_gtk4___flexMode(GtkWidget * box) {
 		int64_t mode = (int64_t)gtk_widget_get_request_mode((*sngl_list_GtkWidget_p_at(kids, i)));
 		if (mode == 0) {
 			heightForWidth += 1;
-		} else {
-			if (mode == 1) {
-				widthForHeight += 1;
-			}
+		} else if (mode == 1) {
+			widthForHeight += 1;
 		}
 		i += 1;
 	}
@@ -3087,27 +3032,19 @@ static void s_platform_gtk4___flexAllocate(GtkWidget * box, int64_t width, int64
 		int64_t justify = s_platform_gtk4___lookOf(box).justify;
 		if (justify == 1) {
 			lead = sngl_div(spare, 2);
-		} else {
-			if (justify == 2) {
-				lead = spare;
-			} else {
-				if (justify == 3) {
-					if (n > 1) {
-						between = sngl_div(spare, (n - 1));
-						rest = sngl_mod(spare, (n - 1));
-					}
-				} else {
-					if (justify == 4) {
-						lead = sngl_div(spare, (2 * n));
-						between = sngl_div(spare, n);
-					} else {
-						if (justify == 5) {
-							lead = sngl_div(spare, (n + 1));
-							between = lead;
-						}
-					}
-				}
+		} else if (justify == 2) {
+			lead = spare;
+		} else if (justify == 3) {
+			if (n > 1) {
+				between = sngl_div(spare, (n - 1));
+				rest = sngl_mod(spare, (n - 1));
 			}
+		} else if (justify == 4) {
+			lead = sngl_div(spare, (2 * n));
+			between = sngl_div(spare, n);
+		} else if (justify == 5) {
+			lead = sngl_div(spare, (n + 1));
+			between = lead;
 		}
 		bool rtl = (row && ((int64_t)gtk_widget_get_direction(box) == 2));
 		int64_t spacing = s_platform_gtk4___boxSpacing(box);
@@ -3181,23 +3118,21 @@ static s_platform_gtk4__Measured s_platform_gtk4___gridMeasure(GtkWidget * box, 
 			natural = ((natural < asked) ? natural : asked);
 			natural = ((minimum > natural) ? minimum : natural);
 		}
-	} else {
-		if (n > 0) {
-			int64_t width = forSize;
-			if (width < 0) {
-				width = s_platform_gtk4___gridMeasure(box, 0, -1).natural;
-			}
-			sngl_list_int heights = s_platform_gtk4___gridHeights(kids, s_platform_gtk4___gridRows(box, width, kids));
-			int64_t r = 0;
-			while (r < (heights).len) {
-				minimum += (*sngl_list_int_at(heights, r));
-				r += 1;
-			}
-			if ((heights).len > 1) {
-				minimum += (gap * ((heights).len - 1));
-			}
-			natural = minimum;
+	} else if (n > 0) {
+		int64_t width = forSize;
+		if (width < 0) {
+			width = s_platform_gtk4___gridMeasure(box, 0, -1).natural;
 		}
+		sngl_list_int heights = s_platform_gtk4___gridHeights(kids, s_platform_gtk4___gridRows(box, width, kids));
+		int64_t r = 0;
+		while (r < (heights).len) {
+			minimum += (*sngl_list_int_at(heights, r));
+			r += 1;
+		}
+		if ((heights).len > 1) {
+			minimum += (gap * ((heights).len - 1));
+		}
+		natural = minimum;
 	}
 	return (s_platform_gtk4__Measured){.minimum = minimum, .natural = natural, .minimumBaseline = -1, .naturalBaseline = -1};
 }
@@ -3259,31 +3194,21 @@ static void s_platform_gtk4___lookText(GtkWidget * w, GtkWidget * t, int64_t ali
 		double x = l.xalign0;
 		if (align == 1) {
 			x = 0.5;
-		} else {
-			if (align == 2) {
-				x = 1.0;
-			} else {
-				if ((align == 3) || (align == 4)) {
-					x = 0.0;
-				}
-			}
+		} else if (align == 2) {
+			x = 1.0;
+		} else if ((align == 3) || (align == 4)) {
+			x = 0.0;
 		}
 		if (g_type_check_instance_is_a((GTypeInstance *)((gpointer)(t)), (GType)((int64_t)gtk_label_get_type())) != 0) {
 			int64_t justify = l.justify0;
 			if (align == 1) {
 				justify = 2;
-			} else {
-				if (align == 2) {
-					justify = 1;
-				} else {
-					if (align == 3) {
-						justify = 3;
-					} else {
-						if (align == 4) {
-							justify = 0;
-						}
-					}
-				}
+			} else if (align == 2) {
+				justify = 1;
+			} else if (align == 3) {
+				justify = 3;
+			} else if (align == 4) {
+				justify = 0;
 			}
 			GtkLabel * lb = (GtkLabel *)(t);
 			gtk_label_set_xalign(lb, (float)((double)(x)));
@@ -3354,7 +3279,7 @@ static GtkWidget * s_platform_gtk4___rtToplevelNew(void) {
 static bool s_platform_gtk4___windowAdd(GtkWidget * box, GtkWidget * child) {
 	bool __arm0 = !(g_type_check_instance_is_a((GTypeInstance *)((gpointer)(box)), (GType)((int64_t)gtk_widget_get_type())) != 0);
 	if (!__arm0) {
-		__arm0 = !(g_object_get_data((GObject *)(child), s___rel_c976b3e4) != NULL);
+		__arm0 = (g_object_get_data((GObject *)(child), s___rel_c976b3e4) == NULL);
 	}
 	if (__arm0) {
 		return false;
@@ -3391,7 +3316,7 @@ static bool s_platform_gtk4___tabsAdd(GtkWidget * box, GtkWidget * page) {
 static bool s_platform_gtk4___imageAdopt(GtkWidget * box, GtkWidget * child) {
 	bool __arm0 = !(sngl_held__ImageSourceState(g_object_get_data((GObject *)(child), s___rel_91bd6722))).ok;
 	if (!__arm0) {
-		__arm0 = !(g_object_get_data((GObject *)(box), s___rel_c976b3e4) != NULL);
+		__arm0 = (g_object_get_data((GObject *)(box), s___rel_c976b3e4) == NULL);
 	}
 	if (__arm0) {
 		return false;
@@ -3487,7 +3412,6 @@ static sngl_string s_platform_gtk4___keyName(int64_t keyval, int64_t state) {
 static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, bool alt, bool shift, bool meta, bool editing, sngl_fn_void__void then) {
 	sngl_opt__KeyState k = sngl_held__KeyState(g_object_get_data((GObject *)(box), s___rel_0a28f1ee));
 	if (!(k).ok) {
-		s___after_sngl_platform_gtk4__hear();
 		return false;
 	}
 	s_platform_gtk4___HeardState outer = s_platform_gtk4___heard;
@@ -3506,7 +3430,6 @@ static bool s_platform_gtk4___hear(GtkWidget * box, sngl_string key, bool ctrl, 
 	s_platform_gtk4___HeardState__drop(*__slot19);
 	*__slot19 = __kept19;
 }
-	s___after_sngl_platform_gtk4__hear();
 	return stopped;
 }
 
@@ -4016,34 +3939,6 @@ static bool s_platform_gtk4___spreadsBefore(int64_t a, int64_t b, sngl_list_int 
 	return ((ga > gb) || ((ga == gb) && (a > b)));
 }
 
-static void s___after_sngl_platform_gtk4__hold(void) {
-	return;
-}
-
-static void s___after_sngl_platform_gtk4__present(void) {
-	return;
-}
-
-static void s___after_sngl_platform_gtk4__reset(void) {
-	return;
-}
-
-static void s___after_sngl_platform_gtk4__toplevelDetach(void) {
-	return;
-}
-
-static void s___after_sngl_platform_gtk4__appActivated(void) {
-	return;
-}
-
-static void s___after_sngl_platform_gtk4__toplevelAttach(void) {
-	return;
-}
-
-static void s___after_sngl_platform_gtk4__hear(void) {
-	return;
-}
-
 static void s___snglTeardown(void) {
 	s_language_c__free(s___rel_e57de5fc);
 	s_language_c__free(s___rel_2a9c94b9);
@@ -4244,10 +4139,8 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
-	"image/color"
 	"os"
 )
 
@@ -4255,74 +4148,7 @@ func snglSome[T any](v T) *T {
 	return &v
 }
 
-func snglOptEqual[T comparable](p, q *T) bool {
-	if p == nil || q == nil {
-		return p == q
-	}
-	return *p == *q
-}
-
-type Measurement struct {
-	Px  float64
-	Em  float64
-	Rem float64
-}
-
 type Test struct {
-}
-
-type Style struct {
-	Padding        *Measurement
-	PaddingTop     *Measurement
-	PaddingRight   *Measurement
-	PaddingBottom  *Measurement
-	PaddingLeft    *Measurement
-	PaddingX       *Measurement
-	PaddingY       *Measurement
-	Margin         *Measurement
-	MarginTop      *Measurement
-	MarginRight    *Measurement
-	MarginBottom   *Measurement
-	MarginLeft     *Measurement
-	MarginX        *Measurement
-	MarginY        *Measurement
-	Gap            *Measurement
-	Width          *Measurement
-	MinWidth       *Measurement
-	Height         *Measurement
-	MaxWidth       *Measurement
-	MaxHeight      *Measurement
-	Flex           *float64
-	FlexDirection  string
-	AlignItems     string
-	JustifyContent string
-	Position       string
-	Top            *Measurement
-	Bottom         *Measurement
-	Left           *Measurement
-	Right          *Measurement
-	ZIndex         *int
-	Color          *color.NRGBA
-	FontSize       *Measurement
-	FontFamily     string
-	FontWeight     string
-	FontStyle      string
-	TextAlign      string
-	MaxLines       *int
-	WhiteSpace     string
-	Background     *color.NRGBA
-	BorderRadius   *Measurement
-	BorderColor    *color.NRGBA
-	BorderWidth    *Measurement
-	Border         string
-	BorderBottom   string
-	BorderLeft     string
-	BorderCollapse string
-	BorderStyle    string
-	Opacity        *float64
-	Cursor         string
-	Display        string
-	ListStyleType  string
 }
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
@@ -4369,8 +4195,8 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func After(i int, count int) *int {
-	if (i + 1) < count {
-		return snglSome((i + 1))
+	if i+1 < count {
+		return snglSome(i + 1)
 	}
 	return nil
 }
@@ -4379,274 +4205,10 @@ func Names(start *int, xs []string) string {
 	out := ""
 	n := start
 	for n != nil {
-		out = (out + xs[(*(n))])
-		n = After((*(n)), len(xs))
+		out = out + xs[*n]
+		n = After(*n, len(xs))
 	}
 	return out
-}
-
-func BoxLook(s Style, words bool) lipgloss.Style {
-	if func(_a1, _b2 Style) bool {
-		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
-	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
-		return lipgloss.NewStyle()
-	}
-	l := lipgloss.NewStyle()
-	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
-	}
-	if s.Background != nil {
-		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
-	}
-	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
-		l = l.Bold(true)
-	}
-	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
-		l = l.Faint(true)
-	}
-	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
-		l = l.Italic(true)
-	}
-	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		var __lt0 lipgloss.Position
-		switch s.TextAlign {
-		case "center":
-			__lt0 = lipgloss.Center
-		case "right":
-			__lt0 = lipgloss.Right
-		default:
-			__lt0 = lipgloss.Left
-		}
-		l = l.AlignHorizontal(__lt0)
-	}
-	var __lt2 bool
-	if s.BorderWidth != nil {
-		var __lt1 float64
-		if s.BorderWidth == nil {
-			__lt1 = 0.0
-		} else {
-			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
-		}
-		__lt2 = (__lt1 > 0.0)
-	} else {
-		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
-	}
-	if __lt2 {
-		var __lt3 lipgloss.Border
-		switch s.BorderStyle {
-		case "double":
-			__lt3 = lipgloss.DoubleBorder()
-		case "dashed", "dotted":
-			__lt3 = tui.DashedBorder()
-		default:
-			var __lt4 lipgloss.Border
-			if s.BorderRadius != nil {
-				__lt4 = lipgloss.RoundedBorder()
-			} else {
-				__lt4 = lipgloss.NormalBorder()
-			}
-			__lt3 = __lt4
-		}
-		l = l.Border(__lt3)
-		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
-		}
-	}
-	var __lt6 *Measurement
-	if s.MarginTop != nil {
-		__lt6 = s.MarginTop
-	} else {
-		var __lt5 *Measurement
-		if s.MarginY != nil {
-			__lt5 = s.MarginY
-		} else {
-			__lt5 = s.Margin
-		}
-		__lt6 = __lt5
-	}
-	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
-	var __lt8 *Measurement
-	if s.MarginRight != nil {
-		__lt8 = s.MarginRight
-	} else {
-		var __lt7 *Measurement
-		if s.MarginX != nil {
-			__lt7 = s.MarginX
-		} else {
-			__lt7 = s.Margin
-		}
-		__lt8 = __lt7
-	}
-	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
-	var __lt10 *Measurement
-	if s.MarginBottom != nil {
-		__lt10 = s.MarginBottom
-	} else {
-		var __lt9 *Measurement
-		if s.MarginY != nil {
-			__lt9 = s.MarginY
-		} else {
-			__lt9 = s.Margin
-		}
-		__lt10 = __lt9
-	}
-	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
-	var __lt12 *Measurement
-	if s.MarginLeft != nil {
-		__lt12 = s.MarginLeft
-	} else {
-		var __lt11 *Measurement
-		if s.MarginX != nil {
-			__lt11 = s.MarginX
-		} else {
-			__lt11 = s.Margin
-		}
-		__lt12 = __lt11
-	}
-	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
-	var __lt14 *Measurement
-	if s.PaddingTop != nil {
-		__lt14 = s.PaddingTop
-	} else {
-		var __lt13 *Measurement
-		if s.PaddingY != nil {
-			__lt13 = s.PaddingY
-		} else {
-			__lt13 = s.Padding
-		}
-		__lt14 = __lt13
-	}
-	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
-	var __lt16 *Measurement
-	if s.PaddingRight != nil {
-		__lt16 = s.PaddingRight
-	} else {
-		var __lt15 *Measurement
-		if s.PaddingX != nil {
-			__lt15 = s.PaddingX
-		} else {
-			__lt15 = s.Padding
-		}
-		__lt16 = __lt15
-	}
-	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
-	var __lt18 *Measurement
-	if s.PaddingBottom != nil {
-		__lt18 = s.PaddingBottom
-	} else {
-		var __lt17 *Measurement
-		if s.PaddingY != nil {
-			__lt17 = s.PaddingY
-		} else {
-			__lt17 = s.Padding
-		}
-		__lt18 = __lt17
-	}
-	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
-	var __lt20 *Measurement
-	if s.PaddingLeft != nil {
-		__lt20 = s.PaddingLeft
-	} else {
-		var __lt19 *Measurement
-		if s.PaddingX != nil {
-			__lt19 = s.PaddingX
-		} else {
-			__lt19 = s.Padding
-		}
-		__lt20 = __lt19
-	}
-	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
-	if s.Width != nil {
-		l = l.Width(CellsOf(s.Width))
-	}
-	if s.Height != nil {
-		l = l.Height(RowsOf(s.Height))
-	}
-	if s.MaxWidth != nil {
-		l = l.MaxWidth(CellsOf(s.MaxWidth))
-	}
-	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt21 int
-		if s.MaxLines == nil {
-			__lt21 = 0
-		} else {
-			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
-		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
-	}
-	return l
-}
-
-func PxOf(m__l0 *Measurement) float64 {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	return __lt0
-}
-
-func CellsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 8))
-	}
-	return __lt1
-}
-
-func RowsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 16))
-	}
-	return __lt1
-}
-
-func LineCap(height__l0 int, lines int) int {
-	var __lt1 int
-	if height__l0 == 0 {
-		__lt1 = lines
-	} else {
-		var __lt0 int
-		if lines == 0 {
-			__lt0 = height__l0
-		} else {
-			__lt0 = min(height__l0, lines)
-		}
-		__lt1 = __lt0
-	}
-	return __lt1
-}
-
-func (m *Model) __focusNext() {
-	if m.__focusID == 0 {
-		m.__focusID = 0
-	}
-}
-
-func (m *Model) __focusPrev() {
-	if m.__focusID == 0 {
-		m.__focusID = 0
-	}
 }
 
 func (m Model) Said() string {
@@ -4688,13 +4250,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
 			return m, tea.Quit
-		case msg.Code == tea.KeyTab && msg.Mod == 0:
-			m.__focusNext()
-		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
-			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			xs := []string{"a", "b", "c"}
-			m.said = (((("0 5 -1 6 23 " + Names(snglSome(0), xs)) + " [") + Names(nil, xs)) + "]")
+			m.said = "0 5 -1 6 23 " + Names(snglSome(0), xs) + " [" + Names(nil, xs) + "]"
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -4727,18 +4285,18 @@ func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var parts []string
 	var part0 string
-	part0Focused := (m.__focusID == 0)
+	part0Focused := m.__focusID == 0
 	part0Prefix := " "
 	if part0Focused {
 		part0Prefix = ">"
 	}
-	part0Text := part0Prefix + " " + fmt.Sprint("read")
-	part0 = tui.Within(tui.Focused(tui.ButtonLook(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)), part0Focused), tui.Avail(m.width), part0Text).Render(part0Text)
+	part0Text := part0Prefix + " " + "read"
+	part0 = tui.Within(tui.Focused(tui.ButtonLook(lipgloss.NewStyle()), part0Focused), tui.Avail(m.width), part0Text).Render(part0Text)
 	part0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: true, key: tea.KeyPressMsg{Code: tea.KeyEnter}}, part0)
 	parts = append(parts, part0)
 	var part1 string
-	part1Text := fmt.Sprint(m.said)
-	part1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), part1Text).Render(part1Text)
+	part1Text := m.said
+	part1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part1Text).Render(part1Text)
 	parts = append(parts, part1)
 	content := lipgloss.JoinVertical(lipgloss.Left, parts...)
 	content = m.__clicks.Scan(content, 0, 0)
@@ -4806,12 +4364,6 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 @Suppress("UNCHECKED_CAST")
 private fun <T> __snglPre(pre: Map<String, Any?>, key: String, init: () -> T): T =
     if (key in pre) pre[key] as T else init()
@@ -4866,6 +4418,30 @@ fun names(start: Int?, xs: List<String>): String {
     }
     return out
 }
+fun _snglFloatStr(v: Double): String =
+    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+
+fun _snglSplit(s: String, sep: String): List<String> =
+    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
+
+private val _snglIntText = Regex("^[+-]?[0-9A-Za-z]+$")
+
+fun _snglParseInt(s: String, base: Int): Int? =
+    if (base !in 2..36 || !_snglIntText.matches(s)) null else s.toIntOrNull(base)
+
+private val _snglFloatText = Regex("^[+-]?(([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?|(?i:inf|infinity|nan))$")
+
+fun _snglParseFloat(s: String): Double? =
+    if (!_snglFloatText.matches(s)) {
+        null
+    } else {
+        when (s.lowercase().trimStart('+', '-')) {
+            "nan" -> Double.NaN
+            "inf", "infinity" -> if (s.startsWith("-")) Double.NEGATIVE_INFINITY else Double.POSITIVE_INFINITY
+            else -> s.toDouble().takeIf { it.isFinite() }
+        }
+    }
+
 -- out/kotlin/android/app/src/test/kotlin/test/sngl/app/MainScreenTest.kt --
 // Code generated by sngl (android) from app.sngl; DO NOT EDIT.
 
@@ -4945,21 +4521,17 @@ window.__sngl_boot = () => {
   }
   function after(i, count) {
     if (i + 1 < count) {
-      ;
       return i + 1;
     }
-    ;
     return null;
   }
   function names(start, xs) {
     let out = "";
     let n = start;
     while (n !== null) {
-      ;
       out = out + xs[n];
       n = after(n, xs.length);
     }
-    ;
     return out;
   }
   if (typeof window !== "undefined") {
@@ -4981,10 +4553,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:51907e42a6320f570568ae13ad65e6a0
+pass sha256:a9eb71593eece68915469431b9585635
 -- run/go/bubbletea --
-pass sha256:0c4d04beead9d2002293c64c2cd8e220
+pass sha256:86329c662a5d06fb7acf9b93865982e1
 -- run/kotlin/android --
-pass sha256:cabb1eba08c5d18a055497eab8469228
+pass sha256:5aad76227cc53b44c296994a9522143a
 -- run/none/html --
-pass sha256:9be749af620bfbca7d06713bd301e993
+pass sha256:ac4033453d7a4a49e271cd1ab4e11314

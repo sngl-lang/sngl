@@ -97,10 +97,8 @@ body { font-family: system-ui, sans-serif; }
     for (const [__effect0_i, __effect0_k] of __effect0_desired.entries()) {
       if (__effect0_i >= __effect0_live.length) {
         __effect0_mount();
-      } else {
-        if (__effect0_live[__effect0_i] !== __effect0_k) {
-          __effect0_mount();
-        }
+      } else if (__effect0_live[__effect0_i] !== __effect0_k) {
+        __effect0_mount();
       }
     }
     __effect0_live = __effect0_desired;
@@ -136,4 +134,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:967d0bde6986b4a5ef996a72384d7400
+pass sha256:4c7423231151080bdc8ed46c90727484

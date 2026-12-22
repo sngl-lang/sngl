@@ -80,68 +80,46 @@ body { font-family: system-ui, sans-serif; }
   function menuEntries(items) {
     let out = [];
     for (const it of items) {
-      ;
       if (it.group) {
-        ;
         out = [...out, ...menuEntries(it.children)];
       } else {
-        ;
         out = [...out, it];
       }
-      ;
     }
-    ;
     return out;
   }
   function menuSections(items) {
     let out = [];
     let run = [];
     for (const it of items) {
-      ;
       if (it.group) {
-        ;
         if (run.length > 0) {
-          ;
           out = [...out, { label: "", entries: run }];
           run = [];
         }
-        ;
         let entries = menuEntries(it.children);
         if (entries.length > 0) {
-          ;
           out = [...out, { label: it.label, entries }];
         }
-        ;
       } else {
-        ;
         run = [...run, it];
       }
-      ;
     }
-    ;
     if (run.length > 0) {
-      ;
       out = [...out, { label: "", entries: run }];
     }
-    ;
     return out;
   }
   function menuDividerBefore(items, k) {
     if (!_drawsEntries(items[k])) {
-      ;
       return false;
     }
-    ;
     let last = -1;
     for (const [i, it] of items.entries()) {
-      ;
       if (i < k && (!it.group || menuEntries(it.children).length > 0)) {
-        ;
         last = i;
       }
-      ;
     }
-    ;
     return last >= 0 && (items[k].group || items[last].group);
   }
   function _drawsEntries(it) {
@@ -369,68 +347,46 @@ body { font-family: system-ui, sans-serif; }
   function menuEntries(items) {
     let out = [];
     for (const it of items) {
-      ;
       if (it.group) {
-        ;
         out = [...out, ...menuEntries(it.children)];
       } else {
-        ;
         out = [...out, it];
       }
-      ;
     }
-    ;
     return out;
   }
   function menuSections(items) {
     let out = [];
     let run = [];
     for (const it of items) {
-      ;
       if (it.group) {
-        ;
         if (run.length > 0) {
-          ;
           out = [...out, { label: "", entries: run }];
           run = [];
         }
-        ;
         let entries = menuEntries(it.children);
         if (entries.length > 0) {
-          ;
           out = [...out, { label: it.label, entries }];
         }
-        ;
       } else {
-        ;
         run = [...run, it];
       }
-      ;
     }
-    ;
     if (run.length > 0) {
-      ;
       out = [...out, { label: "", entries: run }];
     }
-    ;
     return out;
   }
   function menuDividerBefore(items, k) {
     if (!_drawsEntries(items[k])) {
-      ;
       return false;
     }
-    ;
     let last = -1;
     for (const [i, it] of items.entries()) {
-      ;
       if (i < k && (!it.group || menuEntries(it.children).length > 0)) {
-        ;
         last = i;
       }
-      ;
     }
-    ;
     return last >= 0 && (items[k].group || items[last].group);
   }
   function _drawsEntries(it) {
@@ -615,4 +571,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:ca4474c9f57e1aa502087554f3ba1696
+pass sha256:347f8e44c0d031dd5bf7d69f685d0669

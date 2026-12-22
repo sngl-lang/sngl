@@ -79,18 +79,14 @@ body { font-family: system-ui, sans-serif; }
   });
   __n1.addEventListener("change", function(e) {
     if (_snglTakeEdit(e.currentTarget) || e.currentTarget.value !== state.value__inst0) {
-      ;
       state.value__inst0 = e.currentTarget.value;
       __n1.value = state.value__inst0;
     }
-    ;
   });
   __n1.addEventListener("keydown", function(e) {
     if (e.key === "Enter") {
-      ;
       _snglCommitEdit(e.currentTarget);
     }
-    ;
   });
   __n1.addEventListener("blur", function(e) {
     _snglCommitEdit(e.currentTarget);
@@ -104,4 +100,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:7b0c007835af69e087bece61fe9d110e
+pass sha256:13b0dff50b4d8a6aed29de485872bee6

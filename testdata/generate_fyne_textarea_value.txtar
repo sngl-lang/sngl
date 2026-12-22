@@ -38,7 +38,6 @@ import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
-	"os"
 )
 
 // Model holds the state for this SNGL UI.
@@ -67,11 +66,6 @@ func (m *Model) commit__inst0(v string) {
 	m.content__r0 = v
 	m.__n0.SetText(m.content__r0)
 	m.edited__inst0 = false
-	m.__after_sngl_platform_fyne_commit__inst0()
-}
-
-func (m *Model) __after_sngl_platform_fyne_commit__inst0() {
-	return
 }
 
 func (m *Model) app__r0_closed_handler() {
@@ -179,7 +173,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:eeebdd457436f631894121d03508a658
+pass sha256:12a10a05172208af441785fcdd7842be

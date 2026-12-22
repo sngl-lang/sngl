@@ -70,12 +70,6 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     var caught__inst0 by mutableStateOf("")
     var got__inst0 by mutableStateOf(0)
@@ -206,27 +200,21 @@ body { font-family: system-ui, sans-serif; }
   var state = { caught__inst0: "", got__inst0: 0, visible__inst0: true };
   function ratio(n) {
     if (n > 5) {
-      ;
       throw Object.assign(new Error("too big"), { kind: "range" });
     }
-    ;
     return Math.trunc(10 / n);
   }
   var $0 = document.getElementById("$0");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $0.addEventListener("click", function() {
     try {
-      ;
       ratio(0);
     } catch (__err) {
-      ;
       if (__err?.kind === void 0) throw __err;
-      ;
       let e = { message: __err?.message ?? String(__err), kind: __err?.kind ?? "" };
       state.caught__inst0 = e.message;
       __n1.textContent = state.caught__inst0 + String(state.got__inst0);
     }
-    ;
   });
   function __sngl_init() {
     __n1.textContent = state.caught__inst0 + String(state.got__inst0);
@@ -236,6 +224,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/kotlin/android --
-pass sha256:1473ddb39e9d30736f599ab78148060a
+pass sha256:28ebdac3d8fa4fcec820c3c800e24b7f
 -- run/none/html --
-pass sha256:6f75699f77b894fdeb33f9ca01053908
+pass sha256:5bfa3e0a52c3dd8815de63857e49b2ee

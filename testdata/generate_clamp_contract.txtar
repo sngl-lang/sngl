@@ -52,12 +52,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     var raw__inst0 by mutableStateOf(42)
     var v__inst0 by mutableStateOf(maxOf(0, minOf(raw__inst0, 10)))
@@ -174,6 +168,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/kotlin/android --
-pass sha256:64cddf9f0b3f610a1605e505605cd115
+pass sha256:2e454cbc4f029409230365c6154a9d98
 -- run/none/html --
 pass sha256:a934ab00f59163c6cdf61a5fe9e50efa

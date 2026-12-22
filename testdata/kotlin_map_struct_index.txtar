@@ -62,12 +62,6 @@ data class Fact(
     var pages: Int? = null
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     var facts__inst0 by mutableStateOf(mapOf<String, Fact>())
     var visible__inst0 by mutableStateOf(true)
@@ -161,4 +155,4 @@ fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
 }
 -- run/kotlin/android --
-pass sha256:bd2ed681b860ccb17b9cdf5148b19738
+pass sha256:6a66dd8a354c2e9adc78e4001e0ff49a

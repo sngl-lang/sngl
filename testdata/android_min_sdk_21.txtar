@@ -71,12 +71,6 @@ data class __anon_id_elem_cdfd47(
     var elem: Int = 0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-
-fun _snglSplit(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-
 class MainScreenState {
     var count__inst0 by mutableStateOf(0)
     val seen__inst0 = mutableStateListOf<Int>()
@@ -316,4 +310,4 @@ private class FlexedNode : Modifier.Node() {
     }
 }
 -- run/kotlin/android --
-pass sha256:551ede1872e9a0801b3fa75c22e82e8c
+pass sha256:a81cc2c4fe91002d3165201927bb7373

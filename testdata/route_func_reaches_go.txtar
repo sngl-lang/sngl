@@ -151,7 +151,7 @@ func (s *handleIndexState) Bump() {
 func renderHandleIndex(s *handleIndexState) string {
 	var __b strings.Builder
 	__b.WriteString("<span>")
-	__b.WriteString(html.EscapeString(((fmt.Sprint(s.N) + " ") + s.S)))
+	__b.WriteString(html.EscapeString(fmt.Sprint(s.N) + " " + s.S))
 	__b.WriteString("</span><form method=\"post\"><input type=\"hidden\" name=\"_action\" value=\"0\"><button><span>go</span></button></form>")
 	return __b.String()
 }
@@ -194,4 +194,4 @@ func main() {
 	log.Fatal(http.Serve(ln, Handler()))
 }
 -- run/go/html --
-pass sha256:38c38f9efc6c1d37d4e8a70730075475
+pass sha256:c4d07decebf49667dccaad90c0e52107

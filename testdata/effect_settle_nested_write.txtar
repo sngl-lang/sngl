@@ -81,10 +81,8 @@ body { font-family: system-ui, sans-serif; }
       state.seconds__inst0 -= 1;
       __n1.textContent = String(state.seconds__inst0) + " s";
       if (state.seconds__inst0 <= 0) {
-        ;
         state.running__inst0 = false;
       }
-      ;
       __effects0_settle();
     }, __effect0_key);
   }
@@ -112,11 +110,9 @@ body { font-family: system-ui, sans-serif; }
       if (__effect0_j >= __effect0_desired.length) {
         __effect0_key = __effect0_live[__effect0_j];
         __effect0_unmount();
-      } else {
-        if (__effect0_desired[__effect0_j] !== __effect0_live[__effect0_j]) {
-          __effect0_key = __effect0_live[__effect0_j];
-          __effect0_unmount();
-        }
+      } else if (__effect0_desired[__effect0_j] !== __effect0_live[__effect0_j]) {
+        __effect0_key = __effect0_live[__effect0_j];
+        __effect0_unmount();
       }
     }
   }
@@ -125,11 +121,9 @@ body { font-family: system-ui, sans-serif; }
       if (__effect0_i >= __effect0_live.length) {
         __effect0_key = __effect0_k;
         __effect0_mount();
-      } else {
-        if (__effect0_live[__effect0_i] !== __effect0_k) {
-          __effect0_key = __effect0_k;
-          __effect0_mount();
-        }
+      } else if (__effect0_live[__effect0_i] !== __effect0_k) {
+        __effect0_key = __effect0_k;
+        __effect0_mount();
       }
     }
     __effect0_live = __effect0_desired;
@@ -166,10 +160,8 @@ body { font-family: system-ui, sans-serif; }
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
   $1.addEventListener("click", function() {
     if (state.seconds__inst0 > 0) {
-      ;
       state.running__inst0 = !state.running__inst0;
     }
-    ;
     __effects0_settle();
   });
   function __sngl_init() {
@@ -182,4 +174,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:97bec12b3e42b9e37a02d4a1f9cec476
+pass sha256:ad31f21d2f6dfb8ba5dd44f8348c3531

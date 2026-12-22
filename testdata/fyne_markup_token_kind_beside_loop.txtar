@@ -50,7 +50,6 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"image/color"
-	"os"
 )
 
 type Run struct {
@@ -91,7 +90,7 @@ type Model struct {
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.runs = []Run{Run{Kind: "keyword", Text: "func"}}
+	m.runs = []Run{{Kind: "keyword", Text: "func"}}
 	m.flag = false
 	m.visible__inst0 = true
 	m.__slot0 = nil
@@ -156,7 +155,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 					__n1 := fynetext.NewFlow()
 					for _, r := range m.runs {
 						__n2 := fynetext.NewSpan(fynetext.Style().WithToken(r.Kind))
-						__n2.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, r.Kind))
+						__n2.SetColor(TokenColor(Palette{}, r.Kind))
 						__n3 := fynetext.NewSpan(fynetext.Style())
 						__n3.SetText(r.Text)
 						__n2.Add(__n3)
@@ -176,7 +175,7 @@ func (m *Model) __renderSlot0(__parent *fyne.Container) {
 					} else {
 						__lt1 = "type"
 					}
-					__n4.SetColor(TokenColor(Palette{Plain: color.NRGBA{}, Keyword: color.NRGBA{}, Type: color.NRGBA{}, Function: color.NRGBA{}, Variable: color.NRGBA{}, Constant: color.NRGBA{}, String: color.NRGBA{}, Number: color.NRGBA{}, Comment: color.NRGBA{}, Operator: color.NRGBA{}, Punctuation: color.NRGBA{}}, __lt1))
+					__n4.SetColor(TokenColor(Palette{}, __lt1))
 					__n5 := fynetext.NewSpan(fynetext.Style())
 					__n5.SetText("t")
 					__n4.Add(__n5)
@@ -253,7 +252,6 @@ func main() {
 	m := New()
 	m.BuildUI()
 	fynelayout.RunWindows(a, true)
-	_ = os.Stderr
 }
 -- run/go/fyne --
-pass sha256:acf615ca28e0094d8621bf742b48fed8
+pass sha256:b57f37aa50a1de5013099397f431c5a7
