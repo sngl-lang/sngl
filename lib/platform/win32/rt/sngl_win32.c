@@ -2653,7 +2653,11 @@ static void alert_dialog(HWND over, const alert *a, const WCHAR *text) {
 	GetWindowRect(over, &at);
 	AdjustWindowRectEx(&size, (DWORD)GetWindowLongPtrW(w, GWL_STYLE), FALSE, (DWORD)GetWindowLongPtrW(w, GWL_EXSTYLE));
 	int ww = size.right - size.left, wh = size.bottom - size.top;
-	SetWindowPos(w, NULL, (at.left + at.right - ww) / 2, (at.top + at.bottom - wh) / 2, ww, wh, SWP_NOZORDER | SWP_NOACTIVATE);
+	MONITORINFO screen = {.cbSize = sizeof screen};
+	GetMonitorInfoW(MonitorFromWindow(over, MONITOR_DEFAULTTONEAREST), &screen);
+	int x = max(min((at.left + at.right - ww) / 2, screen.rcWork.right - ww), screen.rcWork.left);
+	int y = max(min((at.top + at.bottom - wh) / 2, screen.rcWork.bottom - wh), screen.rcWork.top);
+	SetWindowPos(w, NULL, x, y, ww, wh, SWP_NOZORDER | SWP_NOACTIVATE);
 	MessageBeep(sound);
 	ShowWindow(w, SW_SHOW);
 	SetFocus(ok);

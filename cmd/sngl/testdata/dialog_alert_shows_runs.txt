@@ -306,7 +306,7 @@ sha256:93236a17ea6b03a0669bb4f79bcda225
   "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
 }
 -- testrun/run/win32/c/cwin32/c_win32.sngl/1 --
-sha256:c033388248fef40e421ad54493042830
+sha256:3a5d91966bd4e2a46fb45fea718dbcb2
 {
   "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
 }
@@ -316,7 +316,7 @@ sha256:a8643a6b16ee49539218077f07634f49
   "stdout": "went on, none up yet: true\ninfo true, warning true, error true, toasts true true\npressed: info false, warning false, error false, toasts true true\nlater: toasts false false\nagain: info true, toast true\nclosing\n"
 }
 -- testrun/win32/c/c_win32.sngl/_/1 --
-sha256:a45e85de9eef04905891f0d90ffe6c84
+sha256:be0fdcfccba40639b5c0730ed7fe1349
 {
   "results": [
     {

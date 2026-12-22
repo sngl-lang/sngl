@@ -2,7 +2,7 @@
 
 //go:build windows
 
-// The C sources, as a change to them builds this package again: 6d6b1774079f53e7e3cfec1d
+// The C sources, as a change to them builds this package again: d2edc8df1bda53006c5526e3
 
 package cgo
 
