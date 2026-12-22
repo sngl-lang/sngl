@@ -1993,6 +1993,7 @@ func (b *builder) applyStmtPostfixOp(it nodeIter, base ast.Expr, lastBlock *ast.
 		call := &ast.CallExpr{
 			Pos:  ast.Pos(b.posFromToken(tok)),
 			Func: base,
+			Args: ast.ArgList{Pos: ast.Pos(b.posFromToken(tok))},
 		}
 		if !it.done() && it.isNonTerminal() && it.symbol() == ArgList {
 			call.Args = b.buildArgList(it.enter(), tok.Line)
@@ -2679,7 +2680,7 @@ func (b *builder) buildExprPostfixOp(it nodeIter, base ast.Expr) ast.Expr {
 		return ix
 	case LPAREN:
 		it.skip() // lparen
-		call := &ast.CallExpr{Pos: ast.Pos(b.posFromToken(tok)), Func: base}
+		call := &ast.CallExpr{Pos: ast.Pos(b.posFromToken(tok)), Func: base, Args: ast.ArgList{Pos: ast.Pos(b.posFromToken(tok))}}
 		if !it.done() && it.isNonTerminal() && it.symbol() == ArgList {
 			call.Args = b.buildArgList(it.enter(), tok.Line)
 		}
