@@ -40,11 +40,29 @@ func Alert.warn(message string)
 #[marks.intrinsic("Alert.error", mutates)]
 func Alert.error(message string)
 
-// Prompts the user to confirm or cancel. Blocks until a choice is
-// made and returns true on confirm, false on cancel. On platforms
-// without a native confirm dialog, falls back to a modal overlay.
-#[marks.intrinsic("Alert.confirm", mutates)]
-func Alert.confirm(message string) bool
+// Answers each `Alert.confirm` in place of the user, handed the message it
+// asks. Unset, the host's dialog asks. A test starts with it cancelling every
+// one, so a test of the confirmed path says so, and one that means to put the
+// dialog up sets it to `ask`:
+//
+//     t.setContext(dialog.answer, func(message string) => true)
+#[marks.builtin("dialogAnswer")]
+component var answer option[func(message string) bool] = null
+
+// What a program answers outside a test: nothing, so each question is asked.
+const ask option[func(message string) bool] = null
+
+// What a test answers until it sets another.
+#[marks.builtin("dialogCancel")]
+func _cancel(message string) => false
+
+// Asks the user to confirm or cancel in the host's own dialog, and answers
+// true only where they confirmed: a dialog closed any other way cancels. The
+// handler asking waits for the answer while the program goes on drawing, and
+// the rest of it runs once the user has answered. Where `hook` is set --
+// `answer`, unless the call says otherwise -- it answers in the user's place.
+#[marks.intrinsic("Alert.confirm", mutates, async)]
+func Alert.confirm(message string, hook option[func(message string) bool] = answer) bool
 
 // --- File ---
 

@@ -89,11 +89,12 @@ func runTestFunc(pkg *ir.Package, fn *ir.Func, simulate string) *codegen.TestRes
 		env.Set(fn.Params[1], cVal)
 	}
 
-	// No test reaches the network unless it says so: sngl:http's answer
-	// starts as its closed one, as passTestAnswer has a compiled test start.
-	if ctx, closed := testAnswer(pkg); ctx != nil {
-		if v, err := env.Eval(&ir.Ident{Name: closed.Name, Type: closed.SymType(), Sym: ir.SymRef(closed)}); err == nil {
-			env.SetContext(ctx, v)
+	// As passTestAnswer has a compiled test start.
+	for _, a := range ir.TestAnswers {
+		if ctx, start := testAnswer(pkg, a); ctx != nil {
+			if v, err := env.Eval(&ir.Ident{Name: start.Name, Type: start.SymType(), Sym: ir.SymRef(start)}); err == nil {
+				env.SetContext(ctx, v)
+			}
 		}
 	}
 
@@ -348,9 +349,9 @@ func (cv *componentValue) mount() {
 	cv.settle()
 }
 
-// testAnswer is sngl:http's answer and the function a test starts it as,
-// where the program imports sngl:http, found by their marks.
-func testAnswer(pkg *ir.Package) (*ir.Context, *ir.Func) {
+// testAnswer is a's context and the function a test starts it as, where the
+// program imports the package declaring them.
+func testAnswer(pkg *ir.Package, a ir.TestAnswer) (*ir.Context, *ir.Func) {
 	seen := map[*ir.Package]bool{}
 	var visit func(p *ir.Package) (*ir.Context, *ir.Func)
 	visit = func(p *ir.Package) (*ir.Context, *ir.Func) {
@@ -359,11 +360,11 @@ func testAnswer(pkg *ir.Package) (*ir.Context, *ir.Func) {
 		}
 		seen[p] = true
 		for _, c := range p.Contexts {
-			if c.Builtin != ir.BuiltinHTTPAnswer {
+			if c.Builtin != a.Context {
 				continue
 			}
 			for _, f := range p.Funcs {
-				if f.Builtin == ir.BuiltinHTTPClosed {
+				if f.Builtin == a.Start {
 					return c, f
 				}
 			}

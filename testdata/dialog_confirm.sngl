@@ -1,0 +1,82 @@
+import . "sngl:test"
+import dialog "sngl:dialog"
+import ui "sngl:ui"
+
+// A handler asking the user goes on from the answer, and a test chooses it: it
+// starts out cancelling.
+component main ui.node {
+    var (
+        n = 0
+        asked = ""
+        after = 0
+    )
+
+    func removeOne(what string) {
+        if dialog.Alert.confirm("Remove {what}?") {
+            n += 1
+        }
+        after += 1
+    }
+
+    ui.button #del(text="delete", @click {
+        if dialog.Alert.confirm("sure?") {
+            n += 1
+        }
+    })
+    ui.button #named(text="named", @click {
+        removeOne("it")
+        asked = "named"
+    })
+    ui.button #twice(text="twice", @click {
+        if n == 0 && dialog.Alert.confirm("first") {
+            if !dialog.Alert.confirm("second") {
+                asked = "second refused"
+                return
+            }
+            n += 10
+        } else {
+            asked = "first refused"
+        }
+        after += 1
+    })
+    ui.text(value="{n} {asked} {after}")
+}
+
+func testATestStartsCancelling(t Test, c main) {
+    c.del.click()
+    c.named.click()
+    t.wait(func() => c.asked == "named", 2000)
+    t.assert(c.asked == "named")
+    t.assert(c.after == 1)
+    t.assert(c.n == 0)
+}
+
+func testAccepting(t Test, c main) {
+    t.setContext(dialog.answer, func(message string) => message != "Remove it?")
+    c.del.click()
+    t.wait(func() => c.n == 1, 2000)
+    t.assert(c.n == 1)
+    c.named.click()
+    t.wait(func() => c.asked == "named", 2000)
+    t.assert(c.n == 1)
+}
+
+func testAskingTwice(t Test, c main) {
+    t.setContext(dialog.answer, func(message string) => message == "first")
+    c.twice.click()
+    t.wait(func() => c.asked != "", 2000)
+    t.assert(c.asked == "second refused")
+    t.assert(c.after == 0)
+    t.assert(c.n == 0)
+    t.setContext(dialog.answer, func(message string) => true)
+    c.twice.click()
+    t.wait(func() => c.after == 1, 2000)
+    t.assert(c.n == 10)
+    c.twice.click()
+    t.wait(func() => c.after == 2, 2000)
+    t.assert(c.asked == "first refused")
+}
+
+ui.app {
+    main
+}
