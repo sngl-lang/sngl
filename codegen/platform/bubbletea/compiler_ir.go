@@ -414,7 +414,7 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 		if s, ok := codegen.IRLiteralString(bp.Placeholder); ok {
 			placeholder = s
 		}
-		// A `:value` bind lowers to a handler named after the prop, and an
+		// A `value` bind lowers to a handler named after the prop, and an
 		// explicit @input/@change handler carries the same write; take the
 		// first whose body assigns to a var, prop-named handler first.
 		var binds []widgetBind
@@ -1811,7 +1811,7 @@ func emitWidgetPayloadHandlers(pkg *ir.Package, b *strings.Builder, info *irAnal
 			b.WriteString("}\n\n")
 		}
 		// A widget whose only subscriber is its binding -- a cell the call
-		// site left unbound, or a `:value` with no handler -- still takes a
+		// site left unbound, or a `value` with no handler -- still takes a
 		// test's value: into the widget, and back into the var the way
 		// Update writes it.
 		named := w.node.ID != "" && !strings.HasPrefix(w.node.ID, "__n")

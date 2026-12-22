@@ -1534,7 +1534,7 @@ html.input(type="checkbox", checked=checked, @change(e) {
 ```
 
 The write is what `passPropBindings` already makes of a body writing its own
-two-way prop -- the `@checked` report a `:checked` binding's handler answers --
+two-way prop -- the `@checked` report a `checked` binding's handler answers --
 so nothing guesses which event reports a prop or which of its values does.
 There used to be such a guess (`injectNativeEmit`): candidate event names by
 the prop's type, a payload field matched by type, and a toggle where none
@@ -1710,7 +1710,7 @@ key reaches -- runs the handler directly (`emitBtDirectInvokers`)
 (`testdata/card_click.txtar`, `testdata/scroll_reach_end.txtar`).
 
 **A slider reports a commit, and its value is one-way.** `ui.slider`'s
-`value` is not a `:` prop: a two-way prop given a one-way value only starts
+`value` is no `ref`: a two-way prop given a plain value only starts
 from it (see *unbound two-way props* in `instances.md`), and a seek bar's
 `value=playing.position` must follow the position. So each override keeps the
 thumb the user is dragging apart from `value`, drops a program write while a
@@ -1790,7 +1790,7 @@ choice, and fyne's Check reports -- fires nothing
 fyne's `OnChanged` an enum's name where it knew a label, and an int did not
 compile.
 bubbletea's binds write the call site's var from Go, so its override holds
-the label as state the widget binds (`Widget`'s `:choice`) and converts in its
+the label as state the widget binds (`Widget`'s `choice`) and converts in its
 `@change` (`testdata/select_typed_choices.sngl`).
 
 A select laid out as one widget
@@ -2153,7 +2153,7 @@ state the prop reads instead.
 **A two-way prop may be** (Jonathan's call): it is already a cell the host
 writes -- a checkbox reports its clicks through it -- so a write from the
 program is one more writer of that cell and lands where the host's report does.
-`passHandleParams` makes `bound.checked = false` under `:checked=shown` a write
+`passHandleParams` makes `*bound.checked = false` under `checked=&shown` a write
 of `shown`, and inlines a call handing a handle to a function that writes one
 through the parameter (`details.open()`); an unbound one is left to
 `passImplicitState`, which names the instance's cell. The interpreter writes

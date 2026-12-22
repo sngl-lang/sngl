@@ -177,8 +177,8 @@ func (c *checker) overrideSelection(decl *ast.ComponentDecl, base *ir.Component)
 			switch prop := props[pd.Name]; {
 			case prop != nil:
 				want, found = prop.Type, true
-				if pd.Bidirectional && !prop.Bidirectional {
-					c.error(pd.Pos, "override %q selects %q as two-way, but %s declares it one-way", decl.Name, pd.Name, decl.Name)
+				if prop.Bidirectional {
+					want = ir.RefOf(want)
 				}
 			case slots[pd.Name]:
 				found = true

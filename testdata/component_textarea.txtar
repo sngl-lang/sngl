@@ -12,7 +12,7 @@ import . "sngl:test"
 // var propagates to the textarea editor.
 component main node {
     var text = ""
-    textarea(:value=text, placeholder="Notes", rows=4)
+    textarea(value=&text, placeholder="Notes", rows=4)
 }
 
 func testTextareaValueMutates(t Test, c main) {

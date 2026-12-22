@@ -167,7 +167,7 @@ func (c *checker) bindOn(pm protocolMark, comp *ir.Component) {
 	isEvent := slices.ContainsFunc(comp.Events, func(e *ir.EventDecl) bool { return e.Name == event })
 	isReport := slices.ContainsFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == event && p.Bidirectional })
 	if !isEvent && !isReport {
-		c.error(pm.pos, "#[gen.protocol(on)] connects the event its handler parameter is named as, and %s has no event @%s nor two-way prop :%s", comp.Name, event, event)
+		c.error(pm.pos, "#[gen.protocol(on)] connects the event its handler parameter is named as, and %s has no event @%s nor two-way prop %s", comp.Name, event, event)
 		return
 	}
 	if prev := comp.Protocol.Handler(event); prev != nil {
@@ -187,7 +187,7 @@ func (c *checker) bindFire(pm protocolMark, comp *ir.Component) {
 	isEvent := slices.ContainsFunc(comp.Events, func(e *ir.EventDecl) bool { return e.Name == event })
 	isReport := slices.ContainsFunc(comp.Props, func(p *ir.Prop) bool { return p.Name == event && p.Bidirectional })
 	if !isEvent && !isReport {
-		c.error(pm.pos, "#[gen.fires(%q)] fires an event of %s, which has no event @%s nor two-way prop :%s", event, comp.Name, event, event)
+		c.error(pm.pos, "#[gen.fires(%q)] fires an event of %s, which has no event @%s nor two-way prop %s", event, comp.Name, event, event)
 		return
 	}
 	if prev := comp.Protocol.Firer(event); prev != nil {

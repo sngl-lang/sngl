@@ -105,7 +105,7 @@ component homePage(@open(name string)) ui.node {
             }
             lookupsError #namesFailed()
         }
-        ui.input #searchBox(placeholder=$"Search this Pokédex", :value=search)
+        ui.input #searchBox(placeholder=$"Search this Pokédex", value=&search)
         if namesPending() {
             ui.spinner #namesLoading(label=$"Loading names")
         }
@@ -113,8 +113,8 @@ component homePage(@open(name string)) ui.node {
             asked #dexAsk(
                 on = dexName,
                 fetch = func(id string, life async.Lifetime) => poke.pokedexRetrieveCall(id=id, life=life),
-                :value = chosenDex,
-                :pending = loading,
+                value = &chosenDex,
+                pending = &loading,
                 say = couldNotLoadDex,
             )
         }

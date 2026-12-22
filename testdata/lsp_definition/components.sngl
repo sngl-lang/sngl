@@ -1,9 +1,9 @@
 import ui "sngl:ui"
 
-component Counter(label string, :count int = 0, @bumped(n int)) ui.node {
+component Counter(label string, count ref[int] = 0, @bumped(n int)) ui.node {
     func bump() {
-        count += 1
-        bumped(count)
+        *count += 1
+        bumped(*count)
     }
 
     ui.button #inc(text=label, @click { bump() })
@@ -11,13 +11,13 @@ component Counter(label string, :count int = 0, @bumped(n int)) ui.node {
 
 ui.app(title="t") {
     var total = 0
-    Counter(label="a", :count=total, @bumped(n) {})
+    Counter(label="a", count=&total, @bumped(n) {})
 }
 
 // DEFINITION(^Counter(label) "component ^Counter"
 // DEFINITION(Counter(^label=) "component Counter(^label"
-// DEFINITION(:^count=total) "component Counter(label string, :^count"
-// DEFINITION(=total, @^bumped) "@^bumped"
+// DEFINITION(^count=&total) "component Counter(label string, ^count"
+// DEFINITION(=&total, @^bumped) "@^bumped"
 // DEFINITION({ ^bump() "func ^bump"
 // DEFINITION(text=^label) "component Counter(^label"
 // DEFINITION(ui.^button) "ui/form.sngl: component ^button"
@@ -25,5 +25,5 @@ ui.app(title="t") {
 // DEFINITION(@^click {) "ui/form.sngl: @^click"
 // DEFINITION(ui.^node {) "ui/tree.sngl: component ^node"
 // DEFINITION(^ui.app) "import ^ui"
-// REFERENCES(:^count int) "3:34 5:9 6:16 14:25"
-// REFERENCES(^bumped(n int) "3:50 6:9 14:39"
+// REFERENCES(^count ref) "3:33 5:10 6:17 14:24"
+// REFERENCES(^bumped(n int) "3:54 6:9 14:39"

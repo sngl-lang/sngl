@@ -27,7 +27,7 @@ component %[1]s() ui.node {
     for var t = tags%[1]s {
         ui.text(value=t)
     }
-    ui.select {
+    ui.select(value="") {
         ui.choice(label="a", value="a")
     }
 }

@@ -916,7 +916,7 @@ naming why (`build.Refused`, `cmd/sngl/testdata/error_sql_target.txt`).
 ## Settings
 
 **A setting is an option var a component binds** (`lib/store/settings/settings.sngl`):
-`settings.kept(name="language", default="English", :value=language)` leaves
+`settings.kept(name="language", default="English", value=&language)` leaves
 the var null until the store answers, loads the stored value, or `default`
 where none is, on mount, and saves from `@update` only what differs from what
 it last loaded or saved (`held`), so loading writes nothing back and a reader

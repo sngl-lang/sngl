@@ -29,9 +29,9 @@ component detail node {
     async.query #q(
         on = name,
         fetch = lookup,
-        :value = length,
-        :pending = loading,
-        :failure = failure,
+        value = &length,
+        pending = &loading,
+        failure = &failure,
         @load { loads += 1 },
     )
 
@@ -54,7 +54,7 @@ func lookupNoting(name string, life async.Lifetime) async.Result[int] {
 component noting node {
     var name = ""
 
-    async.query #q(on=name, fetch=lookupNoting, :failure=standing)
+    async.query #q(on=name, fetch=lookupNoting, failure=&standing)
     button #retry(text="Retry", @click { q.refresh() })
     button #next(text="Next", @click { name = "kiwi" })
 }

@@ -622,7 +622,11 @@ func (c *checker) inferIdent(x *ast.IdentExpr) ir.Expr {
 		t = TypInvalid
 	}
 	c.reportCountedHandleRead(x, sym, t)
-	return &ir.Ident{AST: x, Type: t, Name: x.Name, Sym: ir.RefTo(sym)}
+	ident := &ir.Ident{AST: x, Type: t, Name: x.Name, Sym: ir.RefTo(sym)}
+	if p, ok := sym.(*ir.Param); ok && p.TwoWay {
+		return refToProp(ident)
+	}
+	return ident
 }
 
 // reportCountedHandleRead reports a node handle read from outside the scope it
@@ -1178,7 +1182,7 @@ func (c *checker) inferUnary(x *ast.UnaryExpr) ir.Expr {
 			c.error(x.Pos, "cannot dereference non-ref type %s", operand)
 			typ = TypInvalid
 		} else {
-			typ = operand.Elems[0]
+			return derefExpr(operandExpr, operand.Elems[0], x)
 		}
 	default:
 		panic(fmt.Sprintf("sngl: no type rule for unary operator %v", x.Op))
@@ -1856,9 +1860,9 @@ func (c *checker) inferMethodCallOn(sel *ast.SelectExpr, call *ast.CallExpr, rec
 	receiverExpr, receiver = callComputedOperand(receiverExpr, receiver)
 	// A method of what a reference refers to is called through it, as a
 	// field of it is read: `s.add(7)` with s a `ref[Stack]` is (*s).add(7).
-	if receiver != nil && receiver.Kind == ir.TypeRef && len(receiver.Elems) > 0 {
-		receiver = receiver.Elems[0]
-		receiverExpr = &ir.Unary{Type: receiver, Op: ast.UnaryDeref, Operand: receiverExpr}
+	if _, isRef := refElem(receiver); isRef {
+		receiverExpr = c.derefOf(receiverExpr)
+		receiver = exprType(receiverExpr)
 	}
 
 	typeName := receiver.String()
@@ -2467,14 +2471,9 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 	// Auto-deref through Select: if the operand is `ref[T]`, treat the field
 	// access as if the operand were dereferenced first. The IR carries an
 	// explicit Unary{Deref} so downstream passes never need a special case.
-	if operand != nil && operand.Kind == ir.TypeRef && len(operand.Elems) > 0 {
-		operandExpr = &ir.Unary{
-			AST:     nil, // synthesized — no source position
-			Type:    operand.Elems[0],
-			Op:      ast.UnaryDeref,
-			Operand: operandExpr,
-		}
-		operand = operand.Elems[0]
+	if _, isRef := refElem(operand); isRef {
+		operandExpr = c.derefOf(operandExpr)
+		operand = exprType(operandExpr)
 	}
 
 	// A field read through `option[Struct]` reads off a value that may not be
@@ -2600,7 +2599,11 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 						if bindings != nil {
 							typ = typ.Substitute(bindings)
 						}
-						return &ir.Select{AST: x, Type: typ, Operand: operandExpr, Field: x.Field}
+						read := &ir.Select{AST: x, Type: typ, Operand: operandExpr, Field: x.Field}
+						if p.Bidirectional {
+							return refToProp(read)
+						}
+						return read
 					}
 				}
 				// Nested component methods live in the symtab method table keyed
@@ -3298,7 +3301,7 @@ func (c *checker) interpolateFormat(part ast.Expr) ir.Expr {
 	// What the format's arguments are refused for is said where the field
 	// is: `"{xs}"` has no argument list to point at.
 	args.Pos = pos
-	expr := c.checkExpr(valueAST)
+	expr := c.derefOf(c.checkExpr(valueAST))
 	t := exprType(expr)
 	// Implicit call: `{fn}` where fn returns T becomes `{fn()}`. Re-check via
 	// the ast layer so Func resolution (plain / method / namespace) runs.
@@ -5604,14 +5607,9 @@ func (c *checker) validateVisualNodeProps(vn *ast.VisualNode, comp *ir.Component
 			if arg.Name == "" {
 				continue
 			}
-			// Strip : prefix for bidirectional binding lookup.
-			name := arg.Name
-			if strings.HasPrefix(name, ":") {
-				name = name[1:]
-			}
-			if _, err := componentWildcardProp(comp, name); err != nil {
+			if _, err := componentWildcardProp(comp, arg.Name); err != nil {
 				c.error(vn.Pos, "%s", err)
-			} else if !componentHasProp(comp, name) && !componentDeclaresEventNamed(comp, name) {
+			} else if !componentHasProp(comp, arg.Name) && !componentDeclaresEventNamed(comp, arg.Name) {
 				c.error(vn.Pos, "unknown prop %q on component %s", arg.Name, comp.DisplayName())
 			}
 		case ast.EventHandler:
@@ -5634,6 +5632,7 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 
 	argNames := argPropNames(args, comp)
 	boundProps := make(map[string]bool)
+	var bindings []ir.PropBinding
 	// Entries a wildcard prop collected, keyed by the prop's own name. Built
 	// alongside props and appended as one map arg once every name is in.
 	var wildcardEntries map[string][]ir.MapEntry
@@ -5679,7 +5678,7 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 	seenNamed := false
 	for _, a := range args.Args {
 		if arg, ok := a.(ast.Arg); ok {
-			if arg.Name != "" && !strings.HasPrefix(arg.Name, ":") {
+			if arg.Name != "" {
 				seenNamed = true
 			} else if arg.Name == "" && seenNamed && arg.Value != nil {
 				if _, isSpr := arg.Value.(*ast.SpreadExpr); isSpr {
@@ -5733,54 +5732,53 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 				}
 			} else {
 				resolvedName = arg.Name
-				propName := resolvedName
-				if strings.HasPrefix(propName, ":") {
-					propName = propName[1:]
-				}
 				if comp != nil {
-					expected = componentPropType(comp, propName)
+					expected = componentPropType(comp, resolvedName)
 				}
 			}
 
 			var val ir.Expr
 			if arg.Value != nil {
-				mismatched := false
-				val = c.checkExprAs(arg.Value, expected, slot{later: true, mismatch: func(want, got string) string {
+				mismatched, bound := false, false
+				s := slot{later: true, mismatch: func(want, got string) string {
 					mismatched = true
-					return fmt.Sprintf("cannot use %s as %s for prop %q%s", got, want, strings.TrimPrefix(resolvedName, ":"), onComponent(comp))
-				}})
+					return fmt.Sprintf("cannot use %s as %s for prop %q%s", got, want, resolvedName, onComponent(comp))
+				}}
+				if isTwoWay(comp, resolvedName) {
+					s.bound = &bound
+				}
+				val = c.checkExprAs(arg.Value, expected, s)
 				// A mismatched value binds nothing: wrapped, it reached lowering
 				// as a cast to a struct, which the language does not have. The
 				// prop was written all the same, so it is not also missing.
 				if mismatched {
-					boundProps[strings.TrimPrefix(resolvedName, ":")] = true
+					boundProps[resolvedName] = true
 					continue
+				}
+				if bound {
+					bindings = c.bindProp(bindings, resolvedName, arg, val)
 				}
 			}
 			if comp != nil && resolvedName != "" {
-				propName := resolvedName
-				if strings.HasPrefix(propName, ":") {
-					propName = propName[1:]
-				}
 				pos := args.Pos
 				if arg.Value != nil {
 					pos = *arg.Value.ExprPos()
 				}
-				if boundProps[propName] {
-					c.error(pos, "prop %q already provided on component %s", propName, comp.Name)
+				if boundProps[resolvedName] {
+					c.error(pos, "prop %q already provided on component %s", resolvedName, comp.Name)
 					continue
 				}
-				boundProps[propName] = true
-				noteDirect(propName, pos)
+				boundProps[resolvedName] = true
+				noteDirect(resolvedName, pos)
 			}
 			// A wildcard prop collects the names it matched rather than
 			// being one: the value is an entry keyed by the written name,
 			// and every match on this call site lands in the same map.
 			if arg.Value != nil {
-				c.deferConstProp(*arg.Value.ExprPos(), val, comp, strings.TrimPrefix(resolvedName, ":"))
+				c.deferConstProp(*arg.Value.ExprPos(), val, comp, resolvedName)
 			}
-			if wc := wildcardTarget(comp, strings.TrimPrefix(resolvedName, ":")); wc != nil {
-				collectWildcard(wc, strings.TrimPrefix(resolvedName, ":"), val)
+			if wc := wildcardTarget(comp, resolvedName); wc != nil {
+				collectWildcard(wc, resolvedName, val)
 				continue
 			}
 			props = append(props, ir.Arg{Name: resolvedName, NamePos: arg.NamePos, Value: val})
@@ -5859,11 +5857,6 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 			if p.Wildcard != "" {
 				continue
 			}
-			// A two-way prop left unbound is a cell of the instance, which
-			// starts from its default or its type's zero: nothing is missing.
-			if p.Bidirectional {
-				continue
-			}
 			if !boundProps[p.Name] && p.Default == nil && !p.DefaultWritten && !comp.RendersFromDeclaration() {
 				c.error(args.Pos, "missing required prop %q on component %s", p.Name, comp.Name)
 			}
@@ -5890,7 +5883,6 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 		}
 	}
 
-	props, handlers, bindings := c.extractBindings(comp, props, handlers)
 	c.refuseUnboundConstProps(args.Pos, comp, bindings)
 	return props, handlers, bindings
 }
@@ -5904,7 +5896,7 @@ func (c *checker) refuseUnboundConstProps(pos ast.Pos, comp *ir.Component, bindi
 		return
 	}
 	for _, p := range ir.UnboundProps(comp, bindings) {
-		c.error(pos, "%s is const, so it keeps no state of its own: bind :%s", comp.DisplayName(), p.Name)
+		c.error(pos, "%s is const, so it keeps no state of its own: bind it, %s=&…", comp.DisplayName(), p.Name)
 	}
 }
 
@@ -5961,31 +5953,27 @@ func (c *checker) checkComponentCallArgs(call *ast.CallExpr, comp *ir.Component)
 				positional++
 			} else {
 				resolvedName = arg.Name
-				propName := resolvedName
-				if strings.HasPrefix(propName, ":") {
-					propName = propName[1:]
-				}
-				if !componentHasProp(comp, propName) && !componentDeclaresEventNamed(comp, propName) {
+				if !componentHasProp(comp, arg.Name) && !componentDeclaresEventNamed(comp, arg.Name) {
 					c.error(*call.Func.ExprPos(), "unknown prop %q on component %s", arg.Name, comp.DisplayName())
 					continue
 				}
-				expected = componentPropType(comp, propName)
+				expected = componentPropType(comp, arg.Name)
 			}
 
 			if arg.Value != nil {
-				boundKey := resolvedName
-				if strings.HasPrefix(boundKey, ":") {
-					boundKey = boundKey[1:]
-				}
-				if boundKey != "" && boundProps[boundKey] {
+				if resolvedName != "" && boundProps[resolvedName] {
 					c.error(arg.NamePos, "prop %q already provided on component %s", resolvedName, comp.Name)
 					continue
 				}
-				argExpr := c.checkExprAs(arg.Value, expected, passSlot())
-				c.deferConstProp(*arg.Value.ExprPos(), argExpr, comp, boundKey)
+				s := passSlot()
+				if isTwoWay(comp, resolvedName) {
+					s.bound = new(bool)
+				}
+				argExpr := c.checkExprAs(arg.Value, expected, s)
+				c.deferConstProp(*arg.Value.ExprPos(), argExpr, comp, resolvedName)
 				result = append(result, ir.CallArg{Name: resolvedName, NamePos: arg.NamePos, Value: argExpr})
-				if boundKey != "" {
-					boundProps[boundKey] = true
+				if resolvedName != "" {
+					boundProps[resolvedName] = true
 				}
 			}
 
@@ -6021,11 +6009,6 @@ func (c *checker) checkComponentCallArgs(call *ast.CallExpr, comp *ir.Component)
 			if p.Wildcard != "" {
 				continue
 			}
-			// A two-way prop left unbound is a cell of the instance, which
-			// starts from its default or its type's zero: nothing is missing.
-			if p.Bidirectional {
-				continue
-			}
 			if !boundProps[p.Name] && p.Default == nil && !p.DefaultWritten {
 				c.error(argsPos, "missing required prop %q on component %s", p.Name, comp.Name)
 			}
@@ -6044,13 +6027,9 @@ func (c *checker) validateCallStmtComponentArgs(call *ast.CallExpr, comp *ir.Com
 			if arg.Name == "" {
 				continue
 			}
-			propName := arg.Name
-			if strings.HasPrefix(propName, ":") {
-				propName = propName[1:]
-			}
-			if _, err := componentWildcardProp(comp, propName); err != nil {
+			if _, err := componentWildcardProp(comp, arg.Name); err != nil {
 				c.error(*call.Func.ExprPos(), "%s", err)
-			} else if !componentHasProp(comp, propName) && !componentDeclaresEventNamed(comp, propName) {
+			} else if !componentHasProp(comp, arg.Name) && !componentDeclaresEventNamed(comp, arg.Name) {
 				c.error(*call.Func.ExprPos(), "unknown prop %q on component %s", arg.Name, comp.DisplayName())
 			}
 		case ast.EventHandler:
@@ -6733,10 +6712,6 @@ func (c *checker) checkSlotContent(cd *ast.ComponentDecl, decl *ir.SlotDecl, own
 		a, ok := entry.(ast.Param)
 		if !ok {
 			c.error(cd.Pos, "slot %q: a population binds plain names", cd.Name)
-			continue
-		}
-		if a.Bidirectional {
-			c.error(a.Pos, "slot %q: a population binds plain names", cd.Name)
 			continue
 		}
 		c.refuseConstParams([]ast.Param{a}, "a slot population's")

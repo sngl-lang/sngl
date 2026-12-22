@@ -13,7 +13,7 @@ component sized(n int) build.family
 
 component defaulted(n int = 1) build.family
 
-component bound(:n int) build.family // ERROR(check) "component bound is a family, which declares the props its members share and nothing else: \"n\" is two-way"
+component bound(n ref[int] = 0) build.family // ERROR(check) "component bound is a family, which declares the props its members share and nothing else: \"n\" is two-way"
 
 component fixed(n const int) build.family // ERROR(check) "component fixed is a family, which declares the props its members share and nothing else: \"n\" is const"
 

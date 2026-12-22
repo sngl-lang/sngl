@@ -9,7 +9,7 @@ import (
 
 // passHandleParams lands a program's write of a node's two-way prop where the
 // host's report of it lands. Written through the handle, `bound.checked =
-// false` under `:checked=shown` is `shown = false`; and a call that hands a
+// false` under `checked=&shown` is `shown = false`; and a call that hands a
 // node's `#id` to a function writing one of the node's two-way props through
 // the parameter is inlined, so its writes are such writes:
 // `details.open()`, where sngl:ui declares
@@ -21,7 +21,7 @@ import (
 // A method written outside its component's block reads the component only
 // through the receiver it is passed, so `w.visible = true` is a write of the
 // instance's prop, and it lands where a write through the handle would: the
-// var the call site bound (`:visible=shown` writes `shown`), or, left as
+// var the call site bound (`visible=&shown` writes `shown`), or, left as
 // `details.visible`, the instance's own cell, which passImplicitState names.
 // Called, the function would hold a handle no target can write a prop through.
 // A read goes the same way: a local initialized from a `#id` is that `#id`
@@ -95,7 +95,7 @@ func lowerHandleParams(pkg *ir.Package, _ Features, _ Options) error {
 
 // boundTarget is what a write of target lands on when target is a two-way
 // prop read through a node's handle and the node binds it: `bound.checked`
-// under `:checked=shown` is `shown`. Unbound, it is nil and the write is left
+// under `checked=&shown` is `shown`. Unbound, it is nil and the write is left
 // standing for passImplicitState, which names the instance's cell.
 func (st *handleParams) boundTarget(target ir.Expr) ir.Expr {
 	sel, ok := target.(*ir.Select)

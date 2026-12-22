@@ -13,12 +13,12 @@ targets gtk4
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-component bar(:level float, @picked(v float)) ui.node {
+component bar(level ref[float] = 0, @picked(v float)) ui.node {
     var shown = true
     ui.vbox {
         if shown {
-            ui.slider #s(value=level, max=2, label="Level {level}", @change(v) {
-                level = v
+            ui.slider #s(value=*level, max=2, label="Level {level}", @change(v) {
+                *level = v
                 picked(v)
             })
         }
@@ -31,7 +31,7 @@ component main ui.node {
     var seen = "none"
     ui.vbox {
         if open {
-            bar(:level=level, @picked(v) { seen = "picked {v}" })
+            bar(level=&level, @picked(v) { seen = "picked {v}" })
         }
         ui.text(value=seen)
     }

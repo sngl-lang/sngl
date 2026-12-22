@@ -27,7 +27,7 @@ ui.app(@key(e, stop) { if e.key == "q" { on = false } }) {
     var names = ["a", "b"]
     var n = 0
     for var i, name = names {
-        ui.input(:value=names[i])
+        ui.input(value=&names[i])
         ui.input(value=name)
     }
     if on {

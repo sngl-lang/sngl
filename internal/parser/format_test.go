@@ -163,8 +163,8 @@ func TestParseEventTypeShorthand(t *testing.T) {
 
 func TestFormatComponent(t *testing.T) {
 	assertFormat(t,
-		"component Counter(label string, :count int, @click) {\n}",
-		"component Counter(label string, :count int, @click) {\n}")
+		"component Counter(label string, count ref[int], @click) {\n}",
+		"component Counter(label string, count ref[int], @click) {\n}")
 }
 
 func TestFormatVisualNode(t *testing.T) {

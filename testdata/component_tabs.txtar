@@ -14,7 +14,7 @@ import . "sngl:test"
 component main node {
     var idx = 0
     var changed = -1
-    tabs(:selected=idx, @change(i) {
+    tabs(selected=&idx, @change(i) {
         changed = i
     }) {
         tab(label="Overview") {

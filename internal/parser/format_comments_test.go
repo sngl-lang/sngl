@@ -116,8 +116,8 @@ func TestFormatAlignsDeclarationColumns(t *testing.T) {
 		name, src, want string
 	}{
 		{"component props and events",
-			"component c(\n    label string,\n    :checked bool,\n    size const int = 1,\n    @click(e ClickEvent),\n    @done(),\n) {}",
-			"component c(\n    label    string,\n    :checked bool,\n    size     const int = 1,\n    @click(e ClickEvent),\n    @done(),\n) {}"},
+			"component c(\n    label string,\n    checked ref[bool],\n    size const int = 1,\n    @click(e ClickEvent),\n    @done(),\n) {}",
+			"component c(\n    label   string,\n    checked ref[bool],\n    size    const int = 1,\n    @click(e ClickEvent),\n    @done(),\n) {}"},
 		{"a blank line ends a run",
 			"func f(\n    a int,\n    bb int,\n\n    longer string,\n) {}",
 			"func f(\n    a  int,\n    bb int,\n\n    longer string,\n) {}"},

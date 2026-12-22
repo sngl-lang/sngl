@@ -58,7 +58,7 @@ component panel node {
     var key = "a"
     var answer option[Echo] = null
     var sent = 0
-    async.query(on=key, fetch=lookup, :value=answer)
+    async.query(on=key, fetch=lookup, value=&answer)
     text(value=answer != null ? json.encode(answer) : "-")
     button(text="Send", @click {
         match var r = http.send(method=http.Method.post, url="{server}/echo", headers={"X-Sngl"="on"}, body=json.encode(Echo{method="m", query=null, kind=Kind.hardcover})) {

@@ -33,8 +33,8 @@ component latest node {
     async.query #q(
         on = name,
         fetch = lookup,
-        :value = length,
-        :pending = loading,
+        value = &length,
+        pending = &loading,
         @load { loads += 1 },
     )
 

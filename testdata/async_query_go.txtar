@@ -33,7 +33,7 @@ component detail node {
     var loading = false
     var failure option[async.Failure] = null
 
-    async.query #q(on=name, fetch=lookup, :value=length, :pending=loading, :failure=failure)
+    async.query #q(on=name, fetch=lookup, value=&length, pending=&loading, failure=&failure)
 
     text(value=length != null ? "{length}" : "-")
     text(value="{loading}")
@@ -44,7 +44,7 @@ component detail node {
 
 component card(name string) node {
     var length option[int] = null
-    async.query(on=name, fetch=func(k string, life async.Lifetime) => lookup(k, life), :value=length)
+    async.query(on=name, fetch=func(k string, life async.Lifetime) => lookup(k, life), value=&length)
     text(value=length != null ? "{name} {length}" : name)
 }
 

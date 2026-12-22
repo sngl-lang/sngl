@@ -10,7 +10,7 @@ ui.app {
     var renames = 0
 
     effect(on=name, @update { renames += 1 })
-    ui.input(:value=name)
+    ui.input(value=&name)
 }
 `
 

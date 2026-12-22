@@ -426,11 +426,11 @@ ParamList = Param { comma Param } [ comma ] .
 # parameters, a lambda's, a handler's, a component's props, and the names a slot
 # population binds.
 #
-# Param first tokens: colon → a bidirectional prop binding, at → an event,
-# ident → an ordinary parameter. Which of the three a given list admits is the
-# checker's to say -- a lambda has neither sigil, a component declaration has
-# both -- and so is whether a type is required, optional or forbidden there.
-# Attrs are hoisted ahead of the alternation so all three forms accept them.
+# Param first tokens: at → an event, ident → an ordinary parameter. Which of
+# the two a given list admits is the checker's to say -- a lambda has no
+# events, a component declaration does -- and so is whether a type is
+# required, optional or forbidden there. Attrs are hoisted ahead of the
+# alternation so both forms accept them.
 #
 # An event declares the parameters its handlers receive, and its list is a
 # function's: `@pick(index int, label string)`, read by the same production
@@ -444,7 +444,7 @@ ParamList = Param { comma Param } [ comma ] .
 # call site. It heads the parameter's type and is part of no Type, so nothing
 # nested in one can say it, and `tag const = "x"` infers the rest. The grammar admits it in every list; the checker refuses it where it means nothing
 # (a lambda, a handler, a slot population).
-Param = { MacroAttr } ( colon ident [ Type ] | at ident [ EventParams | Type ] | ident [ kw_const [ Type ] | Type | dot ident [ TypeArgs ] | TypeArgs ] | KeywordType ) [ assign Expr ] .
+Param = { MacroAttr } ( at ident [ EventParams | Type ] | ident [ kw_const [ Type ] | Type | dot ident [ TypeArgs ] | TypeArgs ] | KeywordType ) [ assign Expr ] .
 
 # A parameter that is a type and no name -- `list[int]`, `ui.Style`,
 # `func(int) bool`, `struct {}` -- is what a func literal with no body lists,
@@ -521,7 +521,9 @@ StatementPrimary =
 
 # `star StatementPrimary` is a write through a reference, `*x = 9`: what a
 # `ref[T]` parameter holding a scalar, or a whole struct, is assigned with. A
-# field of one is written without it (`p.n = 5`). No statement can otherwise
+# field of one is written without it (`p.n = 5`). It takes the postfixes after
+# it, as in an expression: `*box.checked = true` writes `*(box.checked)`. No
+# statement can otherwise
 # begin with `*`, which has no left operand there.
 
 
@@ -717,10 +719,9 @@ AnonField =
 # Inline function literal: func(params) => Expr  or  func(params) [ReturnType] { … }
 FuncLit = kw_func [ lparen [ ParamList ] rparen ] FuncBodyTail .
 
-# ── Argument list (unified: positional, named, binding, event) ────────────────
+# ── Argument list (unified: positional, named, event) ────────────────
 #
 # Named args (foo=value) → struct literal syntax: Foo(x=1, y=2)
-# Binding args (:field)  → visual node prop binding
 # Event args (@event { }) → event handlers, via EventArg below
 #
 # Left-factored on 'ident' to resolve the predict conflict between:
@@ -730,8 +731,7 @@ FuncLit = kw_func [ lparen [ ParamList ] rparen ] FuncBodyTail .
 ArgList = Arg { (comma | semi) Arg } [ comma | semi ] .
 
 Arg =
-      colon ident [ Type ] [ assign Expr ]
-    | ellipsis Expr
+      ellipsis Expr
     | EventArg
     | ident IdentArgCont
     | bang UnaryExpr ArgExprCont

@@ -1968,7 +1968,7 @@ type EventHandler struct {
 	// widget's event. See FuncLowering.ComponentEvents, which it feeds.
 	ComponentEvents []string `json:"-"`
 	// WriteBack says passPropBindings synthesized this handler to write a
-	// two-way prop's report back to the var its `:prop` bound: no event a
+	// two-way prop's report back to the var its `prop` bound: no event a
 	// program wrote, so not one a test names.
 	WriteBack bool `json:"-"`
 	// CanError is set by effect analysis when the handler body may raise
@@ -2095,6 +2095,10 @@ type Param struct {
 	// Const is the `const` prefix: the argument is a compile-time value at
 	// every call site, so a read of the parameter is one too (IsConst).
 	Const bool `json:",omitempty"`
+	// TwoWay marks the Param a two-way prop is read through in its
+	// component's body. Type is what the prop refers to, and the source
+	// writes the reference: `*value` is this parameter, `value` is `&value`.
+	TwoWay bool `json:",omitempty"`
 	// Context is the context whose value the parameter carries, where the
 	// context lowering added it (`__ctx_<name>`); nil for one written. A
 	// caller the lowering never sees -- a host calling an override -- hands

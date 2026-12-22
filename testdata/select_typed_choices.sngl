@@ -12,12 +12,12 @@ component chooser ui.node {
     var heard list[Method] = []
     var size = 2
 
-    ui.select #pick(:value=method, @change(m) { heard.push(m) }) {
+    ui.select #pick(value=&method, @change(m) { heard.push(m) }) {
         for var m = Method {
             ui.choice(label="By {m}", value=m)
         }
     }
-    ui.radio #sizes(:value=size) {
+    ui.radio #sizes(value=&size) {
         ui.choice(label="Small", value=1)
         ui.choice(label="Medium", value=2)
         ui.choice(label="Large", value=3)

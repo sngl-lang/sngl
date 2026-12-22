@@ -173,7 +173,7 @@ func (c *checker) checkFamilyDecl(decl *ast.ComponentDecl, comp *ir.Component) {
 			switch {
 			case func() bool { _, _, isSlot := ast.SlotType(pd.Type); return isSlot }():
 				refuse(pd.Name + " is a slot")
-			case pd.Bidirectional:
+			case isTwoWay(comp, pd.Name):
 				refuse(fmt.Sprintf("%q is two-way", pd.Name))
 			case pd.Const:
 				refuse(fmt.Sprintf("%q is const", pd.Name))

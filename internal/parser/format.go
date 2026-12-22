@@ -1246,7 +1246,7 @@ func (f *formatter) writeParam(p ast.Param, multiline bool) {
 func (f *formatter) writeParamPadded(p ast.Param, multiline bool, width int) {
 	f.writeLeadingComments(p.Leading)
 	f.writeParamAttrs(p.Attrs, p.Pos, multiline)
-	head := paramHead(p)
+	head := p.Name
 	f.write(head)
 	if p.Const || p.Type != nil {
 		f.write(strings.Repeat(" ", max(1, width-len(head)+1)))
@@ -1291,26 +1291,17 @@ func marksInline(attrs []ast.MacroAttr, declPos ast.Pos) bool {
 	return false
 }
 
-// alignedHead is paramHead for an item of a list written across lines, or
+// alignedHead is the name of an item of a list written across lines, or
 // empty for one whose head does not start the line -- a mark written before
 // it on its line -- since padding it would line nothing up.
 func alignedHead(p ast.Param) string {
 	if p.Type == nil && !p.Const || marksInline(p.Attrs, p.Pos) {
 		return ""
 	}
-	return paramHead(p)
-}
-
-// paramHead is what a parameter writes before its type: the binding colon
-// and the name.
-func paramHead(p ast.Param) string {
-	if p.Bidirectional {
-		return ":" + p.Name
-	}
 	return p.Name
 }
 
-// propHead is paramHead for a component prop. It is empty for an event, whose
+// propHead is alignedHead for a component prop. It is empty for an event, whose
 // parameters follow its name in parens and so take no part in lining types up.
 func propHead(p ast.ParamOrEventDecl) string {
 	if v, ok := p.(ast.Param); ok {

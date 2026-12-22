@@ -12,7 +12,7 @@ import . "sngl:test"
 // changes the selected radio option.
 component main node {
     var sel = "medium"
-    radio(:value=sel, direction=horizontal) {
+    radio(value=&sel, direction=horizontal) {
         choice(label="small", value="small")
         choice(label="medium", value="medium")
         choice(label="large", value="large")

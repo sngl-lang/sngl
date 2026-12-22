@@ -20,6 +20,16 @@ var passUnreadLocals = pass{
 	apply:   lowerUnreadLocals,
 }
 
+// DropUnreadLocals is passUnreadLocals again, for a local the fold after
+// lowering left unread: a slot whose condition folded to false places nothing,
+// and the cursor it would have placed by is read nowhere.
+func DropUnreadLocals(pkg *ir.Package, f Features) error {
+	if !passUnreadLocals.enabled(f) {
+		return nil
+	}
+	return passUnreadLocals.apply(pkg, f, Options{})
+}
+
 func lowerUnreadLocals(pkg *ir.Package, _ Features, _ Options) error {
 	ir.RewriteBlocks(pkg, func(stmts []ir.Stmt) []ir.Stmt {
 		out := stmts[:0:0]

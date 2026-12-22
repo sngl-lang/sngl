@@ -27,7 +27,7 @@ func lookup(key string, life async.Lifetime) async.Result[string] {
 component asker(key string) node {
     var got option[string] = null
 
-    async.query(on=key, fetch=lookup, :value=got)
+    async.query(on=key, fetch=lookup, value=&got)
     text(value=got != null ? got : "…")
 }
 

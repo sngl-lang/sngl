@@ -8,7 +8,7 @@ import "sngl:platform/none"
 import ui "sngl:ui"
 
 component main ui.node {
-    component dial(:value int) ui.node {
+    component dial(value ref[int] = 0) ui.node {
         ui.text(value="{value}")
     }
 

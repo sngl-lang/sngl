@@ -56,7 +56,7 @@ component tab(
 // puts it above or below the panels where a target can move it (android,
 // html); bubbletea, gtk4, fyne and win32 keep theirs on top.
 component tabs(
-    :selected int,
+    selected  ref[int] = 0,
     variant   TabsVariant = TabsVariant.underline,
     placement TabsPlacement = TabsPlacement.top,
     style     Style = Style{},
@@ -70,16 +70,16 @@ component tabs(
                 button(
                     text = t.label,
                     disabled = t.disabled,
-                    style = {fontWeight=k == selected ? FontWeight.bold : FontWeight.normal},
+                    style = {fontWeight=k == *selected ? FontWeight.bold : FontWeight.normal},
                     @click {
-                        selected = k
+                        *selected = k
                         change(k)
                     },
                 )
             }
         }
         for var k, t = items {
-            vbox(style={display=k == selected ? Display.flex : Display.none}) {
+            vbox(style={display=k == *selected ? Display.flex : Display.none}) {
                 t.content
             }
         }
@@ -116,7 +116,7 @@ component pager[T any](
 component _example_tabs node {
     var selected = 0
     vbox(style={padding=16px}) {
-        tabs(:selected=selected) {
+        tabs(selected=&selected) {
             tab(label="Overview") {
                 text(value="Overview content")
             }

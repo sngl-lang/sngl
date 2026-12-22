@@ -10,12 +10,12 @@ import ui "sngl:ui"
 component card(label string, content ...component ui.node) card
 
 // Shows the content of the card at `shown`, and a button per card.
-component deck(:shown int, cards ...component card) ui.node {
+component deck(shown ref[int] = 0, cards ...component card) ui.node {
     for var c = cards {
         ui.button(text=c.label)
     }
     for var k, c = cards {
-        if k == shown {
+        if k == *shown {
             c.content
         }
     }
@@ -25,7 +25,7 @@ component app ui.node {
     var shown = 0
     var hits = 0
     var extra = false
-    deck #d(:shown=shown) {
+    deck #d(shown=&shown) {
         card(label="one") {
             ui.text #first(value="first")
         }

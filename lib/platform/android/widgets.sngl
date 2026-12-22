@@ -22,8 +22,8 @@ import . "sngl:internal/marks"
 // presses the keyboard's search action. Its search state is named only under
 // `if searchable`, so a window that is not keeps no cell for it.
 const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu, actions) {
-    Screen(visible=visible, title=title, canGoBack=canGoBack, onUp=func() { back() }, onKey=func(e ui.KeyPress, stop func()) { key(e, stop) }, onBack=func() {
-        visible = false
+    Screen(visible=*visible, title=title, canGoBack=canGoBack, onUp=func() { back() }, onKey=func(e ui.KeyPress, stop func()) { key(e, stop) }, onBack=func() {
+        *visible = false
         closed()
     }) {
         boundary(@error(e) { error(e) }) {
@@ -38,7 +38,7 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
         }
         component search {
             if searchable {
-                SnglSearch(searching=searching, query=query, hint=searchHint, onSearching=func(open bool) { searching = open }, onQuery=func(text string) { query = text }, onSearch=func(text string) { search(text) })
+                SnglSearch(searching=*searching, query=*query, hint=searchHint, onSearching=func(open bool) { *searching = open }, onQuery=func(text string) { *query = text }, onSearch=func(text string) { search(text) })
             }
         }
         component actions {
@@ -294,12 +294,12 @@ const component shapes.image[platform](width, height, shapes) {
 const component ui.input[platform](placeholder, readonly, value, disabled, type, maxLength, focusable, autofocus, style, @input, @change, @focus, @blur, @submit) {
     var edited = false
     func commit(v string) {
-        value = v
+        *value = v
         edited = false
         change(v)
     }
     SnglTextField(
-        value = value,
+        value = *value,
         placeholder = placeholder,
         minLines = 1,
         readOnly = readonly,
@@ -310,13 +310,13 @@ const component ui.input[platform](placeholder, readonly, value, disabled, type,
         modifier = focusOf(modifierOf(style, flexShare), focusable).snglAutofocus(autofocus).snglFocusReport(onFocus=func() { focus() }, onBlur=func() { blur() }),
         onValueChange = func(v) {
             var t = maxLength > 0 && v.length() > maxLength ? v.substring(0, maxLength) : v
-            value = t
+            *value = t
             edited = true
             input(t)
         },
         onCommit = func() {
             if edited {
-                commit(value)
+                commit(*value)
             }
         },
         onSubmit = func() { submit() },
@@ -355,8 +355,8 @@ const component ui.checkbox[platform](label, checked, focusable, style, @change)
         horizontalArrangement = rowArrangement(style),
         verticalAlignment = alignCenterVertically,
     ) {
-        Checkbox(checked=checked, modifier=focusOf(modifier, focusable), onCheckedChange=func(on) {
-            checked = on
+        Checkbox(checked=*checked, modifier=focusOf(modifier, focusable), onCheckedChange=func(on) {
+            *checked = on
             change(on)
         }) {}
         if label != "" {
@@ -374,8 +374,8 @@ const component ui.checkbox[platform](label, checked, focusable, style, @change)
 const component ui.radio[platform](value, direction, style, @change, options) {
     // A choice of the option holding `v`, a button's or a test's.
     func pickValue(v T) {
-        if v != value {
-            value = v
+        if v != *value {
+            *value = v
             change(v)
         }
     }
@@ -387,7 +387,7 @@ const component ui.radio[platform](value, direction, style, @change, options) {
         ) {
             for var opt = options {
                 Row(verticalAlignment=alignCenterVertically) {
-                    RadioButton(selected=(value == opt.value), onClick=func() { pickValue(opt.value) }) {}
+                    RadioButton(selected=(*value == opt.value), onClick=func() { pickValue(opt.value) }) {}
                     Text(text=opt.label) {}
                 }
             }
@@ -400,7 +400,7 @@ const component ui.radio[platform](value, direction, style, @change, options) {
         ) {
             for var opt = options {
                 Row(verticalAlignment=alignCenterVertically) {
-                    RadioButton(selected=(value == opt.value), onClick=func() { pickValue(opt.value) }) {}
+                    RadioButton(selected=(*value == opt.value), onClick=func() { pickValue(opt.value) }) {}
                     Text(text=opt.label) {}
                 }
             }
@@ -421,8 +421,8 @@ const component ui.toggle[platform](label, checked, focusable, style, @change) {
         horizontalArrangement = style.gap == null ? rowSpacing(style.justifyContent, dpOf(12.0)) : rowArrangement(style),
         verticalAlignment = alignCenterVertically,
     ) {
-        Switch(checked=checked, modifier=focusOf(modifier, focusable), onCheckedChange=func(on) {
-            checked = on
+        Switch(checked=*checked, modifier=focusOf(modifier, focusable), onCheckedChange=func(on) {
+            *checked = on
             change(on)
         }) {}
         if label != "" {
@@ -466,14 +466,14 @@ component ui.select[platform](placeholder, value, disabled, focusable, style, @c
                 at = i
             }
         }
-        if at >= 0 && options[at].value != value {
-            value = options[at].value
+        if at >= 0 && options[at].value != *value {
+            *value = options[at].value
             change(options[at].value)
         }
     }
     Box(modifier=modifierOf(style, flexShare).snglChooses(func(v string) { choose(v) })) {
         OutlinedTextField(
-            value = ui.choiceLabel(options, value),
+            value = ui.choiceLabel(options, *value),
             readOnly = true,
             enabled = disabled == false,
             singleLine = true,
@@ -512,12 +512,12 @@ func ui.select[T].change[platform](value) {
 const component ui.textarea[platform](placeholder, readonly, value, style, @input, @change) {
     var edited = false
     func commit(v string) {
-        value = v
+        *value = v
         edited = false
         change(v)
     }
     SnglTextField(
-        value = value,
+        value = *value,
         placeholder = placeholder,
         minLines = 3,
         readOnly = readonly,
@@ -527,13 +527,13 @@ const component ui.textarea[platform](placeholder, readonly, value, style, @inpu
         visualTransformation = showsText,
         modifier = modifierOf(style, flexShare),
         onValueChange = func(v) {
-            value = v
+            *value = v
             edited = true
             input(v)
         },
         onCommit = func() {
             if edited {
-                commit(value)
+                commit(*value)
             }
         },
         onSubmit = func() {},
@@ -551,12 +551,12 @@ func ui.textarea.change[platform](value) {
 // year one.
 const component ui.datepicker[platform](placeholder, value, disabled, style, @change) {
     SnglDateField(
-        value = value,
+        value = *value,
         label = placeholder,
         enabled = disabled == false,
         modifier = modifierOf(style, flexShare),
         onValueChange = func(v) {
-            value = v
+            *value = v
             change(v)
         },
     ) {}
@@ -678,12 +678,12 @@ const component ui.link[platform](text, href, disabled, focusable, style, @click
 const component ui.tabs[platform](selected, placement, style, @change, items) {
     SnglTabs(
         modifier = modifierOf(style, flexShare),
-        selected = selected,
+        selected = *selected,
         disabled = items.map(func(t ui.tab) => t.disabled),
         ids = items.map(func(t ui.tab) => t.__id),
         bottom = placement == ui.TabsPlacement.bottom,
         onSelect = func(chosen int) {
-            selected = chosen
+            *selected = chosen
             change(chosen)
         },
     ) {
@@ -691,7 +691,7 @@ const component ui.tabs[platform](selected, placement, style, @change, items) {
             for var i, t = items {
                 if i == k {
                     Tab(selected=showing, enabled=!t.disabled, unselectedContentColor=onSurfaceVariantColor, onClick=func() {
-                        selected = k
+                        *selected = k
                         change(k)
                     }) {
                         component text {

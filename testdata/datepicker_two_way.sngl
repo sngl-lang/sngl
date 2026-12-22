@@ -8,7 +8,7 @@ component picker node {
     var picked option[time.date] = null
     var changes = 0
     vbox {
-        datepicker #d(:value=picked, @change { changes += 1 })
+        datepicker #d(value=&picked, @change { changes += 1 })
         text(value=picked != null ? string(picked) : "none")
     }
 }

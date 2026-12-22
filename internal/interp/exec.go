@@ -777,7 +777,7 @@ func (env *Env) execCatch(s *ir.If) error {
 func (env *Env) WriteBound(sym ir.Symbol, val any) error { return env.writeBound(sym, val) }
 
 // writeBound carries a write of one of this instance's two-way props out to
-// the var its call site bound it to, `:checked=on`: a component writing its
+// the var its call site bound it to, `checked=&on`: a component writing its
 // own prop -- an override reporting what its control now holds -- writes the
 // caller's state, as every compiled target's lowering makes it do. A prop the
 // call site left unbound is the instance's own cell, which the write already

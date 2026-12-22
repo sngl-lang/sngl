@@ -275,10 +275,12 @@ func (c *converter) convertComponent(comp *Component) *ast.ComponentDecl {
 	var props []ast.ParamOrEventDecl
 	for _, p := range comp.Props {
 		param := ast.Param{
-			Name:          p.Name,
-			Type:          c.convertType(p.Type),
-			Bidirectional: p.Bidirectional,
-			Const:         p.Const,
+			Name:  p.Name,
+			Type:  c.convertType(p.Type),
+			Const: p.Const,
+		}
+		if p.Bidirectional {
+			param.Type = &ast.NamedType{Name: "ref", TypeArgs: []ast.TypeExpr{param.Type}}
 		}
 		if p.Default != nil {
 			param.Default = c.convertExpr(p.Default)
@@ -549,10 +551,11 @@ func (c *converter) convertNodeInst(n *NodeInst) *ast.VisualNode {
 
 	var args []ast.ArgOrEventHandler
 	for _, a := range n.Props {
-		args = append(args, ast.Arg{
-			Name:  a.Name,
-			Value: c.convertExpr(a.Value),
-		})
+		value := c.convertExpr(a.Value)
+		if slices.ContainsFunc(n.Bindings, func(b PropBinding) bool { return b.PropName == a.Name }) {
+			value = refTo(value)
+		}
+		args = append(args, ast.Arg{Name: a.Name, Value: value})
 	}
 	for _, h := range n.Handlers {
 		args = append(args, c.convertEventHandler(&h))
@@ -786,6 +789,9 @@ func (c *converter) convertExpr(e Expr) ast.Expr {
 			Right: parenIfLowerPrec(c.convertExpr(e.Right), e.Op, true),
 		}
 	case *Unary:
+		if e.Op == ast.UnaryAddr {
+			return refTo(c.convertExpr(e.Operand))
+		}
 		return &ast.UnaryExpr{
 			Op:      e.Op,
 			Operand: c.convertExpr(e.Operand),
@@ -833,13 +839,25 @@ func (c *converter) convertExpr(e Expr) ast.Expr {
 		if e.Via != nil {
 			operand = e.Via
 		}
-		return &ast.SelectExpr{
-			Operand: c.convertExpr(operand),
+		sel := &ast.SelectExpr{
+			Operand: throughRef(c.convertExpr(operand)),
 			Field:   e.Field,
 		}
+		if t := operand.ExprType(); t != nil && t.Kind == TypeComponent {
+			if comp, ok := t.Decl.Raw.(*Component); ok {
+				if p := comp.PropNamed(e.Field); p != nil && p.Bidirectional {
+					return &ast.UnaryExpr{Op: ast.UnaryDeref, Operand: sel}
+				}
+			}
+		}
+		return sel
 	case *Index:
+		operand := c.convertExpr(e.Operand)
+		if u, ok := operand.(*ast.UnaryExpr); ok {
+			operand = &ast.ParenExpr{Inner: u}
+		}
 		return &ast.IndexExpr{
-			Operand: c.convertExpr(e.Operand),
+			Operand: operand,
 			Indices: []ast.Expr{c.convertExpr(e.Idx)},
 		}
 	case *StructLit:
@@ -918,7 +936,28 @@ func (c *converter) convertIdent(id *Ident) ast.Expr {
 	if id.Qualifier != nil {
 		return &ast.SelectExpr{Operand: &ast.IdentExpr{Name: id.Qualifier.Name}, Field: id.Name}
 	}
+	if p, ok := id.Sym.Raw.(*Param); ok && p.TwoWay {
+		return &ast.UnaryExpr{Op: ast.UnaryDeref, Operand: &ast.IdentExpr{Name: id.Name}}
+	}
 	return &ast.IdentExpr{Name: id.Name}
+}
+
+// refTo is the reference to the place e spells: the reference itself where e
+// is what one refers to.
+func refTo(e ast.Expr) ast.Expr {
+	if u, ok := e.(*ast.UnaryExpr); ok && u.Op == ast.UnaryDeref {
+		return u.Operand
+	}
+	return &ast.UnaryExpr{Op: ast.UnaryAddr, Operand: e}
+}
+
+// throughRef is e as the operand of a field read or a method call, which go
+// through a reference without a `*`.
+func throughRef(e ast.Expr) ast.Expr {
+	if u, ok := e.(*ast.UnaryExpr); ok && u.Op == ast.UnaryDeref {
+		return u.Operand
+	}
+	return e
 }
 
 func (c *converter) convertCallExpr(call *Call) *ast.CallExpr {
@@ -943,7 +982,7 @@ func (c *converter) convertCallExpr(call *Call) *ast.CallExpr {
 	} else if call.Receiver != nil && call.Func.Raw != nil {
 		// Method call: receiver.method(args)
 		funcExpr = &ast.SelectExpr{
-			Operand: c.convertExpr(call.Receiver),
+			Operand: throughRef(c.convertExpr(call.Receiver)),
 			Field:   call.Func.Raw.Name,
 		}
 	} else if call.Receiver != nil {
@@ -967,7 +1006,7 @@ func (c *converter) convertCallExpr(call *Call) *ast.CallExpr {
 		// receiver passed unnamed where `int.abs(x=n)` names it -- printed
 		// as `int.abs(n)` it read back as the second, a different call.
 		if len(call.Args) > 0 && (call.ReceiverArg || call.Args[0].Name == "" && takesReceiver(call.Func.Raw)) {
-			recv := c.convertExpr(call.Args[0].Value)
+			recv := throughRef(c.convertExpr(call.Args[0].Value))
 			// A brace may not open an `if` or `for` head, so a literal
 			// before the dot is parenthesized wherever it stands, and so is
 			// an operator, which would otherwise take the call as its operand.

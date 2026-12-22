@@ -82,7 +82,11 @@ func derefHint(written ast.Expr, got *ir.Type) string {
 	if got == nil || got.Kind != ir.TypeRef {
 		return ""
 	}
-	switch written.(type) {
+	switch x := written.(type) {
+	case *ast.UnaryExpr:
+		if x.Op == ast.UnaryAddr {
+			return "; leave out the & to give the value"
+		}
 	case *ast.IdentExpr, *ast.SelectExpr:
 		return "; write *" + exprSpelling(written) + " for the value it refers to"
 	}
@@ -99,15 +103,73 @@ func (c *checker) refuseHeldRef(init ir.Expr, t *ir.Type, at ast.Pos) bool {
 	switch x := init.(type) {
 	case *ir.Unary:
 		if x.Op == ast.UnaryAddr {
-			return false
+			if x.AST != nil {
+				return false
+			}
+			written = writtenPlace(x.Operand)
 		}
-	case *ir.Ident:
-		if x.AST != nil {
-			written = x.AST
-		}
+	default:
+		written = writtenPlace(x)
 	}
 	c.error(at, "a declaration holds a value, and this is a %s%s", t, derefHint(written, t))
 	return true
+}
+
+// writtenPlace is the source of a name or a field read, or nil.
+func writtenPlace(e ir.Expr) ast.Expr {
+	switch x := e.(type) {
+	case *ir.Ident:
+		if x.AST != nil {
+			return x.AST
+		}
+	case *ir.Select:
+		if x.AST != nil {
+			return x.AST
+		}
+	}
+	return nil
+}
+
+// A two-way prop is declared `value ref[T]`, and the IR holds it as a prop of
+// type T that a binding may write (ir.Prop.Bidirectional). The two meet here:
+// naming the prop is `&` of the T it reads, and a `*` takes that `&` away
+// again. So `*value` reaches the IR as the plain read of the prop, and
+// `value` as what a binding or a `ref` parameter is handed.
+
+// refElem is what t refers to, and whether t is a reference; a type that is
+// none is itself.
+func refElem(t *ir.Type) (*ir.Type, bool) {
+	if t != nil && t.Kind == ir.TypeRef && len(t.Elems) == 1 {
+		return t.Elems[0], true
+	}
+	return t, false
+}
+
+// refToProp is the reference a two-way prop's name stands for, given the read
+// of what it refers to.
+func refToProp(read ir.Expr) ir.Expr {
+	t := exprType(read)
+	if t == nil || t.Kind == ir.TypeInvalid {
+		return read
+	}
+	return &ir.Unary{Type: ir.RefOf(t), Op: ast.UnaryAddr, Operand: read}
+}
+
+// derefOf is what the reference e refers to, a null test on it applied. e is
+// itself where it is no reference.
+func (c *checker) derefOf(e ir.Expr) ir.Expr {
+	elem, ok := refElem(exprType(e))
+	if !ok {
+		return e
+	}
+	return c.applyNarrowing(derefExpr(e, elem, nil))
+}
+
+func derefExpr(e ir.Expr, elem *ir.Type, written *ast.UnaryExpr) ir.Expr {
+	if u, ok := e.(*ir.Unary); ok && u.Op == ast.UnaryAddr {
+		return u.Operand
+	}
+	return &ir.Unary{AST: written, Type: elem, Op: ast.UnaryDeref, Operand: e}
 }
 
 // paramOwners maps each parameter to the function that declares it.

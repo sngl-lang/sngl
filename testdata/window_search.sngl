@@ -12,7 +12,7 @@ component app ui.surface {
     var typed = ""
     var asked list[string] = []
 
-    ui.window #main(title="Feeds", searchable=true, :searching=open, :query=typed, searchHint="Find a feed", @search(text) {
+    ui.window #main(title="Feeds", searchable=true, searching=&open, query=&typed, searchHint="Find a feed", @search(text) {
         asked.push(text)
     }) {
         ui.text(value=open ? "searching for {typed}" : "browsing")
@@ -30,6 +30,6 @@ func testASearchOpensTheFieldAndSubmitsIt(t Test, c app) {
 func testTheProgramClosesTheField(t Test, c app) {
     c.main.search("dogs")
     c.open = false
-    t.assert(!c.main.searching)
-    t.assert(c.main.query == "dogs")
+    t.assert(!*c.main.searching)
+    t.assert(*c.main.query == "dogs")
 }

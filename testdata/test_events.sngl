@@ -17,10 +17,10 @@ component Counter(label = "", @save(v int)) node {
 }
 
 // Component with bidirectional param
-component Stepper(:count = 0) node {
-    button(text="+", @click { count += 1 })
-    button(text="-", @click { count -= 1 })
-    text(value=string(count))
+component Stepper(count ref[int] = 0) node {
+    button(text="+", @click { *count += 1 })
+    button(text="-", @click { *count -= 1 })
+    text(value=string(*count))
 }
 
 component main node {
@@ -32,7 +32,7 @@ component main node {
     // Use event handler
     Counter(label="Score", @save(e) { score = e })
     // Use bidirectional binding
-    Stepper(:count=steps)
+    Stepper(count=&steps)
     text(value="Score: {score}, Steps: {steps}")
 }
 

@@ -15,7 +15,7 @@ import (
 // A bubbles model a loop renders -- a text input per row -- is one model per
 // copy. The Model holds them in a map keyed as a cell of the copy is
 // (lower.CopyKey) and builds each the first time View renders it; the copy's
-// value lives in the per-copy cell its `:value` writes back to, which the copy
+// value lives in the per-copy cell its `value` writes back to, which the copy
 // is set from whenever the two differ. Update hands a message to the copy the
 // loop slot's cursor names, found by walking the loop as View counts it, and
 // runs that copy's write-back and handlers there, the loop's variables bound.

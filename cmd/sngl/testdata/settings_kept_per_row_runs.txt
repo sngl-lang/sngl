@@ -41,7 +41,7 @@ component app ui.node {
 
     if shown {
         for var &row = rows {
-            settings.kept(name=row.name, default=0, :value=row.count)
+            settings.kept(name=row.name, default=0, value=&row.count)
         }
     }
 }

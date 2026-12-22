@@ -35,7 +35,7 @@ struct pinned {
     todo records.Todo
 }
 
-component row(:todo records.Todo) {
+component row(todo ref[records.Todo]) {
     var taps = 0
 
     ui.button(text="{todo.text} {taps}", @click {
@@ -65,10 +65,10 @@ ui.app(title="Writes") {
         grid[0][0].done = true
     })
     for var &item = box.items {
-        ui.checkbox(:checked=item.done, label=item.text)
+        ui.checkbox(checked=&item.done, label=item.text)
     }
     for var &item = todos {
-        row(:todo=*item)
+        row(todo=item)
     }
 }
 -- out/kotlin/android/MainScreen.kt --

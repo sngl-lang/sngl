@@ -695,7 +695,7 @@ component strip ui.node {
     var fruit = "Apple"
 
     ui.vbox {
-        ui.tabs #tabs(:selected=idx, @change(i) {
+        ui.tabs #tabs(selected=&idx, @change(i) {
             changed = i
         }) {
             ui.tab(label="One") {
@@ -710,8 +710,8 @@ component strip ui.node {
                 }
             }
         }
-        ui.datepicker #day(:value=picked, @change(value) { seen = value == null ? "no day" : "day" })
-        ui.select #fruits(:value=fruit) {
+        ui.datepicker #day(value=&picked, @change(value) { seen = value == null ? "no day" : "day" })
+        ui.select #fruits(value=&fruit) {
             ui.choice(label="Apple", value="Apple")
             ui.choice(label="Banana", value="Banana")
         }
@@ -976,10 +976,10 @@ func testACopyPerRow(t test.Test, c rows) {
 
 // Each instance renders its slot before an anchor of its own: one an
 // instance destroyed held is no other's.
-component sign(:msg string = "inner") ui.node {
+component sign(msg ref[string] = "inner") ui.node {
     ui.vbox {
-        ui.text(msg)
-        ui.button(text="again", @click { msg = "again" })
+        ui.text(*msg)
+        ui.button(text="again", @click { *msg = "again" })
     }
 }
 
@@ -1069,7 +1069,7 @@ component strip ui.node {
     var changed = -1
     var extra = false
 
-    ui.tabs #tabs(:selected=idx, @change(i) { changed = i }) {
+    ui.tabs #tabs(selected=&idx, @change(i) { changed = i }) {
         ui.tab(label="One") {
             ui.text(value="first panel")
         }

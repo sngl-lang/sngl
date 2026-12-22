@@ -44,7 +44,7 @@ component shown(name string) ui.node {
 component site ui.node {
     var picked = "plain"
 
-    ui.select #pick(:value=picked) {
+    ui.select #pick(value=&picked) {
         ui.choice(label="plain", value="plain")
         ui.choice(label="loud", value="loud")
     }
@@ -96,7 +96,7 @@ component shown(name string) ui.node {
 component site ui.node {
     var picked = "plain"
 
-    ui.select #pick(:value=picked) {
+    ui.select #pick(value=&picked) {
         ui.choice(label="plain", value="plain")
         ui.choice(label="loud", value="loud")
     }

@@ -219,11 +219,11 @@ func (s Symbol) String() string {
 var errorSets = [...][]Symbol{
 	{},
 	{ident, amp},
-	{NonIdentPrimary, EventArg, Arg, FuncLit, AnonStructLit, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, rbrace, raw_str, minus, lparen, lbracket, lbrace, kw_func, kw_const, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, ellipsis, colon, bang, at, amp},
-	{NonIdentPrimary, EventArg, Arg, FuncLit, AnonStructLit, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, rparen, raw_str, minus, lparen, lbracket, lbrace, kw_func, kw_const, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, ellipsis, colon, bang, at, amp},
-	{NonIdentPrimary, EventArg, Arg, FuncLit, AnonStructLit, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, raw_str, minus, lparen, lbracket, lbrace, kw_func, kw_const, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, ellipsis, colon, bang, at, amp},
-	{NonIdentPrimary, EventArg, FuncLit, AnonStructLit, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, raw_str, minus, lparen, lbracket, lbrace, kw_func, kw_const, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, ellipsis, colon, bang, at, amp},
-	{FuncLit, AnonStructLit, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, raw_str, minus, lparen, lbracket, lbrace, kw_func, kw_const, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, ellipsis, colon, bang, at, amp},
+	{NonIdentPrimary, EventArg, Arg, FuncLit, AnonStructLit, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, rbrace, raw_str, minus, lparen, lbracket, lbrace, kw_func, kw_const, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, ellipsis, bang, at, amp},
+	{NonIdentPrimary, EventArg, Arg, FuncLit, AnonStructLit, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, rparen, raw_str, minus, lparen, lbracket, lbrace, kw_func, kw_const, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, ellipsis, bang, at, amp},
+	{NonIdentPrimary, EventArg, Arg, FuncLit, AnonStructLit, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, raw_str, minus, lparen, lbracket, lbrace, kw_func, kw_const, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, ellipsis, bang, at, amp},
+	{NonIdentPrimary, EventArg, FuncLit, AnonStructLit, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, raw_str, minus, lparen, lbracket, lbrace, kw_func, kw_const, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, ellipsis, bang, at, amp},
+	{FuncLit, AnonStructLit, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, raw_str, minus, lparen, lbracket, lbrace, kw_func, kw_const, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, ellipsis, bang, at, amp},
 	{FuncLit, AnonStructLit, ImportExpr, PrimaryExpr, IndexElem, PostfixExpr, UnaryExpr, MulExpr, AddExpr, CmpExpr, EqExpr, AndExpr, OrExpr, TernaryExpr, Expr, Match, UnitDecl, EnumDecl, StructDecl, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, raw_str, minus, lparen, lbracket, lbrace, kw_unit, kw_struct, kw_match, kw_import, kw_func, kw_enum, kw_const, kw_component, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, ellipsis, bang, amp},
 	{FuncLit, AnonStructLit, ImportExpr, PrimaryExpr, PostfixExpr, UnaryExpr, MulExpr, AddExpr, CmpExpr, EqExpr, AndExpr, OrExpr, TernaryExpr, Expr, Match, UnitDecl, EnumDecl, StructDecl, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, raw_str, minus, lparen, lbracket, lbrace, kw_unit, kw_struct, kw_match, kw_import, kw_func, kw_enum, kw_const, kw_component, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, ellipsis, bang, amp},
 	{FuncLit, AnonStructLit, ImportExpr, PrimaryExpr, PostfixExpr, UnaryExpr, MulExpr, AddExpr, CmpExpr, EqExpr, AndExpr, OrExpr, TernaryExpr, Match, StructDecl, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, raw_str, minus, lparen, lbracket, lbrace, kw_unit, kw_struct, kw_match, kw_import, kw_func, kw_enum, kw_const, kw_component, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, ellipsis, bang, amp},
@@ -320,9 +320,9 @@ var errorSets = [...][]Symbol{
 	{ident},
 	{int_lit},
 	{assign},
-	{KeywordType, Param, UnitDecl, EnumDecl, StructDecl, MacroAttr, rparen, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, colon, attr_open, at},
-	{KeywordType, UnitDecl, EnumDecl, StructDecl, MacroAttr, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, colon, attr_open, at},
-	{UnitDecl, EnumDecl, StructDecl, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, colon, attr_open, at},
+	{KeywordType, Param, UnitDecl, EnumDecl, StructDecl, MacroAttr, rparen, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, attr_open, at},
+	{KeywordType, UnitDecl, EnumDecl, StructDecl, MacroAttr, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, attr_open, at},
+	{UnitDecl, EnumDecl, StructDecl, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, attr_open, at},
 	{kw_component},
 	{kw_const},
 	{kw_else},
@@ -1275,8 +1275,7 @@ state3:
 // Arg grammar:
 //
 //	Arg =
-//	      colon ident [ Type ] [ assign Expr ]
-//	    | ellipsis Expr
+//	      ellipsis Expr
 //	    | EventArg
 //	    | ident IdentArgCont
 //	    | bang UnaryExpr ArgExprCont
@@ -1290,16 +1289,14 @@ state3:
 //	State 0
 //		on  amp, bang, kw_const, minus, star
 //			shift and goto state 1
-//		on  colon
-//			shift and goto state 4
 //		on  ellipsis
-//			shift and goto state 6
+//			shift and goto state 4
 //		on  ident
-//			shift and goto state 8
+//			shift and goto state 5
 //		on  at
 //			call EventArg and goto state 3
 //		on  float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, int_lit, kw_func, lbrace, lbracket, lparen, raw_str, str_full, str_start, triple_full, triple_start, unit_lit
-//			call NonIdentPrimary and goto state 9
+//			call NonIdentPrimary and goto state 6
 //	State 1
 //		on  amp, bang, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, kw_import, kw_match, kw_struct, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
 //			call UnaryExpr and goto state 2
@@ -1310,29 +1307,16 @@ state3:
 //	State 3
 //		Accept
 //	State 4
-//		on  ident
-//			shift and goto state 5
-//	State 5
-//		Accept
-//		on  assign
-//			shift and goto state 6
-//		on  ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
-//			call Type and goto state 7
-//	State 6
 //		on  amp, bang, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, kw_import, kw_match, kw_struct, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
 //			call Expr and goto state 3
-//	State 7
-//		Accept
-//		on  assign
-//			shift and goto state 6
-//	State 8
+//	State 5
 //		Accept
 //		on  assign, dot, eq, gt, gte, land, lbrace, lbracket, lor, lparen, lt, lte, minus, neq, percent, plus, question, slash, star
 //			call IdentArgCont and goto state 3
-//	State 9
+//	State 6
 //		Accept
 //		on  dot, hash, lbrace, lbracket, lparen
-//			call StmtPostfixOp and goto state 9
+//			call StmtPostfixOp and goto state 6
 //		on  eq, gt, gte, land, lor, lt, lte, minus, neq, percent, plus, question, slash, star
 //			call ArgExprCont and goto state 3
 //
@@ -1346,21 +1330,18 @@ func (p *Parser) Arg() []int32 {
 	case amp, bang, kw_const, minus, star:
 		p.push(p.shift())
 		goto state1
-	case colon:
-		p.push(p.shift())
-		goto state4
 	case ellipsis:
 		p.push(p.shift())
-		goto state6
+		goto state4
 	case ident:
 		p.push(p.shift())
-		goto state8
+		goto state5
 	case at:
 		p.EventArg()
 		goto state3
 	case float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, int_lit, kw_func, lbrace, lbracket, lparen, raw_str, str_full, str_start, triple_full, triple_start, unit_lit:
 		p.NonIdentPrimary()
-		goto state9
+		goto state6
 	}
 	return p.stop(start, accept, errorSet)
 state1:
@@ -1383,25 +1364,6 @@ state3:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 100
-	switch Symbol(p.tok.Ch) {
-	case ident:
-		p.push(p.shift())
-		goto state5
-	}
-	return p.stop(start, accept, errorSet)
-state5:
-	accept, errorSet = true, 72
-	switch Symbol(p.tok.Ch) {
-	case assign:
-		p.push(p.shift())
-		goto state6
-	case ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
-		p.Type()
-		goto state7
-	}
-	return p.stop(start, accept, errorSet)
-state6:
 	accept, errorSet = false, 18
 	switch Symbol(p.tok.Ch) {
 	case amp, bang, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, kw_import, kw_match, kw_struct, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
@@ -1409,15 +1371,7 @@ state6:
 		goto state3
 	}
 	return p.stop(start, accept, errorSet)
-state7:
-	accept, errorSet = true, 102
-	switch Symbol(p.tok.Ch) {
-	case assign:
-		p.push(p.shift())
-		goto state6
-	}
-	return p.stop(start, accept, errorSet)
-state8:
+state5:
 	accept, errorSet = true, 87
 	switch Symbol(p.tok.Ch) {
 	case assign, dot, eq, gt, gte, land, lbrace, lbracket, lor, lparen, lt, lte, minus, neq, percent, plus, question, slash, star:
@@ -1425,12 +1379,12 @@ state8:
 		goto state3
 	}
 	return p.stop(start, accept, errorSet)
-state9:
+state6:
 	accept, errorSet = true, 167
 	switch Symbol(p.tok.Ch) {
 	case dot, hash, lbrace, lbracket, lparen:
 		p.StmtPostfixOp()
-		goto state9
+		goto state6
 	case eq, gt, gte, land, lor, lt, lte, minus, neq, percent, plus, question, slash, star:
 		p.ArgExprCont()
 		goto state3
@@ -1784,10 +1738,9 @@ state16:
 
 // ArgList grammar:
 //
-//	# ── Argument list (unified: positional, named, binding, event) ────────────────
+//	# ── Argument list (unified: positional, named, event) ────────────────
 //	#
 //	# Named args (foo=value) → struct literal syntax: Foo(x=1, y=2)
-//	# Binding args (:field)  → visual node prop binding
 //	# Event args (@event { }) → event handlers, via EventArg below
 //	#
 //	# Left-factored on 'ident' to resolve the predict conflict between:
@@ -1797,7 +1750,7 @@ state16:
 //	ArgList = Arg { (comma | semi) Arg } [ comma | semi ] .
 //
 //	State 0
-//		on  amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
+//		on  amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
 //			call Arg and goto state 1
 //	State 1
 //		Accept
@@ -1805,7 +1758,7 @@ state16:
 //			shift and goto state 2
 //	State 2
 //		Accept
-//		on  amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
+//		on  amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
 //			call Arg and goto state 1
 //
 // ArgList is used internally from Parse.
@@ -1815,7 +1768,7 @@ func (p *Parser) ArgList() []int32 {
 	// state0:
 	accept, errorSet = false, 5
 	switch Symbol(p.tok.Ch) {
-	case amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
+	case amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
 		p.Arg()
 		goto state1
 	}
@@ -1831,7 +1784,7 @@ state1:
 state2:
 	accept, errorSet = true, 5
 	switch Symbol(p.tok.Ch) {
-	case amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
+	case amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
 		p.Arg()
 		goto state1
 	}
@@ -1977,7 +1930,7 @@ state1:
 //	State 5
 //		on  rparen
 //			shift and goto state 6
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 9
 //	State 6
 //		Accept
@@ -2093,7 +2046,7 @@ state5:
 	case rparen:
 		p.push(p.shift())
 		goto state6
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state9
 	}
@@ -2526,7 +2479,7 @@ state1:
 //	State 5
 //		on  rparen
 //			shift and goto state 2
-//		on  amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
+//		on  amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
 //			call ArgList and goto state 6
 //	State 6
 //		on  rparen
@@ -2583,7 +2536,7 @@ state5:
 	case rparen:
 		p.push(p.shift())
 		goto state2
-	case amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
+	case amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
 		p.ArgList()
 		goto state6
 	}
@@ -3471,7 +3424,7 @@ state1:
 //	State 3
 //		on  rparen
 //			shift and goto state 4
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 6
 //	State 4
 //		on  lbrace
@@ -3519,7 +3472,7 @@ state3:
 	case rparen:
 		p.push(p.shift())
 		goto state4
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state6
 	}
@@ -3555,7 +3508,7 @@ state6:
 //	State 1
 //		on  rparen
 //			shift and goto state 2
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 3
 //	State 2
 //		Accept
@@ -3581,7 +3534,7 @@ state1:
 	case rparen:
 		p.push(p.shift())
 		goto state2
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state3
 	}
@@ -3664,7 +3617,7 @@ state1:
 //	State 6
 //		on  rparen
 //			shift and goto state 3
-//		on  amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
+//		on  amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
 //			call ArgList and goto state 7
 //	State 7
 //		on  rparen
@@ -3729,7 +3682,7 @@ state6:
 	case rparen:
 		p.push(p.shift())
 		goto state3
-	case amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
+	case amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
 		p.ArgList()
 		goto state7
 	}
@@ -4067,7 +4020,7 @@ state3:
 //	State 2
 //		on  rparen
 //			shift and goto state 3
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 5
 //	State 3
 //		Accept
@@ -4108,7 +4061,7 @@ state2:
 	case rparen:
 		p.push(p.shift())
 		goto state3
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state5
 	}
@@ -4348,7 +4301,7 @@ state5:
 //	State 1
 //		on  rparen
 //			shift and goto state 2
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 4
 //	State 2
 //		Accept
@@ -4381,7 +4334,7 @@ state1:
 	case rparen:
 		p.push(p.shift())
 		goto state2
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state4
 	}
@@ -4998,7 +4951,9 @@ state1:
 //
 //	# `star StatementPrimary` is a write through a reference, `*x = 9`: what a
 //	# `ref[T]` parameter holding a scalar, or a whole struct, is assigned with. A
-//	# field of one is written without it (`p.n = 5`). No statement can otherwise
+//	# field of one is written without it (`p.n = 5`). It takes the postfixes after
+//	# it, as in an expression: `*box.checked = true` writes `*(box.checked)`. No
+//	# statement can otherwise
 //	# begin with `*`, which has no left operand there.
 //
 //
@@ -5446,7 +5401,7 @@ state1:
 //		on  comma
 //			shift and goto state 2
 //	State 2
-//		on  amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
+//		on  amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
 //			call ArgList and goto state 3
 //	State 3
 //		Accept
@@ -5474,7 +5429,7 @@ state1:
 state2:
 	accept, errorSet = false, 4
 	switch Symbol(p.tok.Ch) {
-	case amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
+	case amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
 		p.ArgList()
 		goto state3
 	}
@@ -5796,7 +5751,7 @@ state2:
 //	State 5
 //		on  rparen
 //			shift and goto state 6
-//		on  amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
+//		on  amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
 //			call ArgList and goto state 8
 //	State 6
 //		on  rbracket
@@ -5869,7 +5824,7 @@ state5:
 	case rparen:
 		p.push(p.shift())
 		goto state6
-	case amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
+	case amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
 		p.ArgList()
 		goto state8
 	}
@@ -6629,11 +6584,11 @@ state1:
 //	# parameters, a lambda's, a handler's, a component's props, and the names a slot
 //	# population binds.
 //	#
-//	# Param first tokens: colon → a bidirectional prop binding, at → an event,
-//	# ident → an ordinary parameter. Which of the three a given list admits is the
-//	# checker's to say -- a lambda has neither sigil, a component declaration has
-//	# both -- and so is whether a type is required, optional or forbidden there.
-//	# Attrs are hoisted ahead of the alternation so all three forms accept them.
+//	# Param first tokens: at → an event, ident → an ordinary parameter. Which of
+//	# the two a given list admits is the checker's to say -- a lambda has no
+//	# events, a component declaration does -- and so is whether a type is
+//	# required, optional or forbidden there. Attrs are hoisted ahead of the
+//	# alternation so both forms accept them.
 //	#
 //	# An event declares the parameters its handlers receive, and its list is a
 //	# function's: `@pick(index int, label string)`, read by the same production
@@ -6647,19 +6602,17 @@ state1:
 //	# call site. It heads the parameter's type and is part of no Type, so nothing
 //	# nested in one can say it, and `tag const = "x"` infers the rest. The grammar admits it in every list; the checker refuses it where it means nothing
 //	# (a lambda, a handler, a slot population).
-//	Param = { MacroAttr } ( colon ident [ Type ] | at ident [ EventParams | Type ] | ident [ kw_const [ Type ] | Type | dot ident [ TypeArgs ] | TypeArgs ] | KeywordType ) [ assign Expr ] .
+//	Param = { MacroAttr } ( at ident [ EventParams | Type ] | ident [ kw_const [ Type ] | Type | dot ident [ TypeArgs ] | TypeArgs ] | KeywordType ) [ assign Expr ] .
 //
 //	State 0
 //		on  at
 //			shift and goto state 1
-//		on  colon
-//			shift and goto state 6
 //		on  ident
-//			shift and goto state 8
+//			shift and goto state 6
 //		on  ellipsis, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call KeywordType and goto state 5
 //		on  attr_open
-//			call MacroAttr and goto state 11
+//			call MacroAttr and goto state 10
 //	State 1
 //		on  ident
 //			shift and goto state 2
@@ -6681,46 +6634,41 @@ state1:
 //		on  assign
 //			shift and goto state 3
 //	State 6
-//		on  ident
-//			shift and goto state 7
-//	State 7
 //		Accept
 //		on  assign
 //			shift and goto state 3
-//		on  ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
-//			call Type and goto state 5
-//	State 8
-//		Accept
-//		on  assign
-//			shift and goto state 3
-//		on  kw_const
-//			shift and goto state 7
 //		on  dot
+//			shift and goto state 7
+//		on  kw_const
 //			shift and goto state 9
 //		on  ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call Type and goto state 5
 //		on  lbracket
 //			call TypeArgs and goto state 5
-//	State 9
+//	State 7
 //		on  ident
-//			shift and goto state 10
-//	State 10
+//			shift and goto state 8
+//	State 8
 //		Accept
 //		on  assign
 //			shift and goto state 3
 //		on  lbracket
 //			call TypeArgs and goto state 5
-//	State 11
+//	State 9
+//		Accept
+//		on  assign
+//			shift and goto state 3
+//		on  ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//			call Type and goto state 5
+//	State 10
 //		on  at
 //			shift and goto state 1
-//		on  colon
-//			shift and goto state 6
 //		on  ident
-//			shift and goto state 8
+//			shift and goto state 6
 //		on  ellipsis, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call KeywordType and goto state 5
 //		on  attr_open
-//			call MacroAttr and goto state 11
+//			call MacroAttr and goto state 10
 //
 // Param is used internally from Parse.
 func (p *Parser) Param() []int32 {
@@ -6732,18 +6680,15 @@ func (p *Parser) Param() []int32 {
 	case at:
 		p.push(p.shift())
 		goto state1
-	case colon:
-		p.push(p.shift())
-		goto state6
 	case ident:
 		p.push(p.shift())
-		goto state8
+		goto state6
 	case ellipsis, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.KeywordType()
 		goto state5
 	case attr_open:
 		p.MacroAttr()
-		goto state11
+		goto state10
 	}
 	return p.stop(start, accept, errorSet)
 state1:
@@ -6788,34 +6733,15 @@ state5:
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = false, 100
-	switch Symbol(p.tok.Ch) {
-	case ident:
-		p.push(p.shift())
-		goto state7
-	}
-	return p.stop(start, accept, errorSet)
-state7:
-	accept, errorSet = true, 72
-	switch Symbol(p.tok.Ch) {
-	case assign:
-		p.push(p.shift())
-		goto state3
-	case ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
-		p.Type()
-		goto state5
-	}
-	return p.stop(start, accept, errorSet)
-state8:
 	accept, errorSet = true, 86
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
 		goto state3
-	case kw_const:
+	case dot:
 		p.push(p.shift())
 		goto state7
-	case dot:
+	case kw_const:
 		p.push(p.shift())
 		goto state9
 	case ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
@@ -6826,15 +6752,15 @@ state8:
 		goto state5
 	}
 	return p.stop(start, accept, errorSet)
-state9:
+state7:
 	accept, errorSet = false, 100
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
-		goto state10
+		goto state8
 	}
 	return p.stop(start, accept, errorSet)
-state10:
+state8:
 	accept, errorSet = true, 81
 	switch Symbol(p.tok.Ch) {
 	case assign:
@@ -6845,24 +6771,32 @@ state10:
 		goto state5
 	}
 	return p.stop(start, accept, errorSet)
-state11:
+state9:
+	accept, errorSet = true, 72
+	switch Symbol(p.tok.Ch) {
+	case assign:
+		p.push(p.shift())
+		goto state3
+	case ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+		p.Type()
+		goto state5
+	}
+	return p.stop(start, accept, errorSet)
+state10:
 	accept, errorSet = false, 105
 	switch Symbol(p.tok.Ch) {
 	case at:
 		p.push(p.shift())
 		goto state1
-	case colon:
-		p.push(p.shift())
-		goto state6
 	case ident:
 		p.push(p.shift())
-		goto state8
+		goto state6
 	case ellipsis, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.KeywordType()
 		goto state5
 	case attr_open:
 		p.MacroAttr()
-		goto state11
+		goto state10
 	}
 	return p.stop(start, accept, errorSet)
 }
@@ -6872,7 +6806,7 @@ state11:
 //	ParamList = Param { comma Param } [ comma ] .
 //
 //	State 0
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call Param and goto state 1
 //	State 1
 //		Accept
@@ -6880,7 +6814,7 @@ state11:
 //			shift and goto state 2
 //	State 2
 //		Accept
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call Param and goto state 1
 //
 // ParamList is used internally from Parse.
@@ -6890,7 +6824,7 @@ func (p *Parser) ParamList() []int32 {
 	// state0:
 	accept, errorSet = false, 104
 	switch Symbol(p.tok.Ch) {
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.Param()
 		goto state1
 	}
@@ -6906,7 +6840,7 @@ state1:
 state2:
 	accept, errorSet = true, 104
 	switch Symbol(p.tok.Ch) {
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.Param()
 		goto state1
 	}
@@ -7598,7 +7532,7 @@ state4:
 //	State 5
 //		on  rparen
 //			shift and goto state 6
-//		on  amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
+//		on  amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
 //			call ArgList and goto state 7
 //	State 6
 //		Accept
@@ -7665,7 +7599,7 @@ state5:
 	case rparen:
 		p.push(p.shift())
 		goto state6
-	case amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
+	case amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
 		p.ArgList()
 		goto state7
 	}
@@ -8805,7 +8739,7 @@ state2:
 //	State 5
 //		on  rbrace
 //			shift and goto state 3
-//		on  amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
+//		on  amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
 //			call ArgList and goto state 6
 //	State 6
 //		on  rbrace
@@ -8865,7 +8799,7 @@ state5:
 	case rbrace:
 		p.push(p.shift())
 		goto state3
-	case amp, at, bang, colon, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
+	case amp, at, bang, ellipsis, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
 		p.ArgList()
 		goto state6
 	}
@@ -8989,7 +8923,7 @@ state4:
 //	State 3
 //		on  rparen
 //			shift and goto state 4
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 6
 //	State 4
 //		on  lbrace
@@ -9037,7 +8971,7 @@ state3:
 	case rparen:
 		p.push(p.shift())
 		goto state4
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state6
 	}

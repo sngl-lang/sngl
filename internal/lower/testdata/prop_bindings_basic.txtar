@@ -1,25 +1,25 @@
 -- input.sngl --
 import . "sngl:ui"
 
-component Stepper(:count = 0) node {
-    button(text="+", @click { count += 1 })
-    button(text="-", @click { count -= 1 })
-    text(value=string(count))
+component Stepper(count ref[int] = 0) node {
+    button(text="+", @click { *count += 1 })
+    button(text="-", @click { *count -= 1 })
+    text(value=string(*count))
 }
 
 component main node {
     var steps = 0
-    Stepper(:count=steps)
+    Stepper(count=&steps)
     text(value="steps={steps}")
 }
 -- expected.sngl --
 import . "sngl:ui"
-component Stepper(:count int = 0, @count(count int)) node {
+component Stepper(count ref[int] = 0, @count(count int)) node {
     button(text="+", @click {
-        count(count + 1)
+        count(*count + 1)
     })
     button(text="-", @click {
-        count(count - 1)
+        count(*count - 1)
     })
     text(value=count.format(base=10, width=0, pad=" "))
 }

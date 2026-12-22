@@ -20,8 +20,8 @@ ui.app {
             }
         }
         ui.button(text="reset", @click { pressed = "reset" })
-        ui.checkbox(label="sure", :checked=checked)
-        ui.input(placeholder="who", :value=name)
+        ui.checkbox(label="sure", checked=&checked)
+        ui.input(placeholder="who", value=&name)
         ui.text(value="pressed {pressed}")
     }
 }
@@ -326,13 +326,13 @@ ui.app {
     ui.vbox(style={flex=1}) {
         ui.text(value="method {method}")
         ui.scroll(style={flex=1}) {
-            ui.tabs(:selected=tab) {
+            ui.tabs(selected=&tab) {
                 ui.tab(label="About") {
                     ui.button(text="about", @click { method = Method.machine })
                 }
                 ui.tab(label="Moves") {
                     ui.vbox {
-                        ui.select #pick(:value=method) {
+                        ui.select #pick(value=&method) {
                             for var m = Method {
                                 ui.choice(label="by {m}", value=m)
                             }

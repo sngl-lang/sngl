@@ -167,7 +167,7 @@ func (b *builder) buildMacroAttr(it nodeIter) ast.MacroAttr {
 
 // buildMarkArgs builds a mark's argument list, which is a call's: positional
 // or by name. A mark is read at check time, so what a call's list holds beyond
-// values -- a binding, a spread, a handler -- has nothing to mean here and is
+// values -- a spread, a handler -- has nothing to mean here and is
 // refused where it is written.
 func (b *builder) buildMarkArgs(it nodeIter, openLine int) []ast.Arg {
 	var args []ast.Arg
@@ -177,8 +177,6 @@ func (b *builder) buildMarkArgs(it nodeIter, openLine int) []ast.Arg {
 			b.errorf(v.Pos, "a mark takes values, not a handler")
 		case ast.Arg:
 			switch {
-			case strings.HasPrefix(v.Name, ":"):
-				b.errorf(v.NamePos, "a mark takes values, not a binding")
 			case isSpread(v.Value):
 				b.errorf(*v.Value.ExprPos(), "a mark's arguments cannot be spread")
 			default:
@@ -1399,9 +1397,9 @@ func (b *builder) buildTypeParam(it nodeIter) ast.TypeParam {
 }
 
 // buildParamList is the ParamList production read where only ordinary
-// parameters are legal — a function, a lambda, a handler. The `:name` and
-// `@name` forms the production also admits are refused here, since neither
-// binds a name the body can read.
+// parameters are legal — a function, a lambda, a handler. The `@name` form the
+// production also admits is refused here, since it binds no name the body can
+// read.
 func (b *builder) buildParamList(it nodeIter, openLine int) ast.ParamList {
 	var pl ast.ParamList
 	var lines []int
@@ -1410,10 +1408,6 @@ func (b *builder) buildParamList(it nodeIter, openLine int) ast.ParamList {
 		if !ok {
 			e := entry.(ast.EventDecl)
 			b.errorf(ast.Pos(e.Pos), "an event is declared on a component, not in this parameter list")
-			continue
-		}
-		if p.Bidirectional {
-			b.errorf(p.Pos, "a prop binding is declared on a component, not in this parameter list")
 			continue
 		}
 		if !pl.Pos.IsSet() {
@@ -1427,7 +1421,7 @@ func (b *builder) buildParamList(it nodeIter, openLine int) ast.ParamList {
 }
 
 // buildPropList is the ParamList production read as a component's declaration,
-// where all three forms mean something.
+// where both forms mean something.
 func (b *builder) buildPropList(it nodeIter, openLine int) ast.PropList {
 	var pl ast.PropList
 	var lines []int
@@ -1458,7 +1452,7 @@ func (b *builder) buildParamEntries(it nodeIter, openLine int, multiline *bool, 
 }
 
 func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
-	// Param = { MacroAttr } ( colon ident [ Type ] | at ident [ EventParams | Type ] | ident [ kw_const [ Type ] | Type | dot ident [ TypeArgs ] | TypeArgs ] | KeywordType ) [ assign Expr ] .
+	// Param = { MacroAttr } ( at ident [ EventParams | Type ] | ident [ kw_const [ Type ] | Type | dot ident [ TypeArgs ] | TypeArgs ] | KeywordType ) [ assign Expr ] .
 	attrs := b.buildParamAttrs(&it)
 	if it.done() {
 		return ast.Param{Attrs: attrs}
@@ -1468,26 +1462,20 @@ func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
 		t := b.buildType(it.enter())
 		return b.unnamedParam(&it, ast.Param{Pos: *t.ExprPos(), Type: t, Attrs: attrs})
 	}
-	bidi, event := false, false
-	switch it.tokenType() {
-	case COLON:
-		bidi = true
-		it.skip()
-	case AT:
-		event = true
+	event := it.tokenType() == AT
+	if event {
 		it.skip()
 	}
-	// `func f(:)`: recovery leaves the marker with no name after it, and the
+	// `func f(@)`: recovery leaves the marker with no name after it, and the
 	// parse error already says so.
 	if it.done() {
 		return ast.Param{Attrs: attrs}
 	}
 	nameTok := it.shift()
 	p := ast.Param{
-		Pos:           ast.Pos(b.posFromToken(nameTok)),
-		Name:          nameTok.Literal,
-		Bidirectional: bidi,
-		Attrs:         attrs,
+		Pos:   ast.Pos(b.posFromToken(nameTok)),
+		Name:  nameTok.Literal,
+		Attrs: attrs,
 	}
 	// A name-led type with no name: `ui.Style`, `list[int]`.
 	if !it.done() && !it.isNonTerminal() && it.tokenType() == DOT {
@@ -1756,6 +1744,16 @@ func (b *builder) buildVisualOrStmt(it nodeIter) ast.Stmt {
 	if base == nil {
 		return nil
 	}
+	// A leading `*` takes the whole place written after it, as in an
+	// expression: `*box.checked = true` is a write of `*(box.checked)`.
+	var stars []*ast.UnaryExpr
+	for {
+		u, ok := base.(*ast.UnaryExpr)
+		if !ok || u.Op != ast.UnaryDeref || u.Operand == nil {
+			break
+		}
+		stars, base = append(stars, u), u.Operand
+	}
 
 	// Apply postfix ops
 	var lastBlock *ast.StmtBlock
@@ -1775,6 +1773,10 @@ func (b *builder) buildVisualOrStmt(it nodeIter) ast.Stmt {
 		if call, ok := base.(*ast.CallExpr); ok {
 			call.ID = elemID
 		}
+	}
+	for _, star := range slices.Backward(stars) {
+		star.Operand = base
+		base = star
 	}
 
 	// Check for trailing assign or toggle
@@ -3489,8 +3491,7 @@ func argPos(a ast.ArgOrEventHandler) ast.Pos {
 }
 
 func (b *builder) buildArg(it nodeIter) ast.ArgOrEventHandler {
-	// Arg = colon ident [Type] [assign Expr]
-	//     | ellipsis Expr
+	// Arg = ellipsis Expr
 	//     | EventArg
 	//     | ident IdentArgCont
 	//     | bang UnaryExpr ArgExprCont
@@ -3507,31 +3508,6 @@ func (b *builder) buildArg(it nodeIter) ast.ArgOrEventHandler {
 	if !it.isNonTerminal() {
 		tok := it.token()
 		switch tok.Type {
-		case COLON:
-			// Binding param: colon ident [Type] [assign Expr]
-			it.skip() // colon
-			nameTok := it.shift()
-			p := ast.Param{
-				Pos:           ast.Pos(b.posFromToken(nameTok)),
-				Name:          nameTok.Literal,
-				Bidirectional: true,
-			}
-			if !it.done() && it.isNonTerminal() && it.symbol() == Type {
-				p.Type = b.buildType(it.enter())
-			}
-			if !it.done() && !it.isNonTerminal() && it.tokenType() == ASSIGN {
-				it.skip()
-				if !it.done() && it.isNonTerminal() {
-					p.Default = b.buildExpr(it.enter())
-				}
-			}
-			// Return as named arg with binding semantics.
-			// Use explicit =Expr if provided, otherwise default to same-name ident.
-			var value ast.Expr = &ast.IdentExpr{Pos: ast.Pos(b.posFromToken(nameTok)), Name: nameTok.Literal}
-			if p.Default != nil {
-				value = p.Default
-			}
-			return ast.Arg{Name: ":" + nameTok.Literal, NamePos: ast.Pos(b.posFromToken(nameTok)), Value: value}
 		case ELLIPSIS:
 			it.skip() // ellipsis
 			var val ast.Expr

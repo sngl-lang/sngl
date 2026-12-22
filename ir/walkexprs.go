@@ -347,7 +347,7 @@ func (w *rewriter) stmt(s Stmt) Stmt {
 		for i := range n.Props {
 			n.Props[i].Value = w.expr(n.Props[i].Value)
 		}
-		// A `:prop=x` binding names its target here until passPropBindings
+		// A `prop=&x` binding names its target here until passPropBindings
 		// makes it a write-back: a rename skipping it left a component's copy
 		// writing the original's var.
 		for i := range n.Bindings {

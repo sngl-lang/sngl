@@ -235,7 +235,7 @@ component ui.app[platform](name, icon, description, version, id, color, title, c
         #[family.crosses]
         application()
         activity {
-            ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+            ui.window(title=title, visible=&visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
                 content
             }
         }

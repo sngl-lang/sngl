@@ -14,65 +14,65 @@ import html "sngl:platform/html"
 import test "sngl:test"
 import ui "sngl:ui"
 
-component dial(:value int, @change(to int)) ui.node
+component dial(value ref[int] = 0, @change(to int)) ui.node
 
 component dial[html.platform](value, @change) {
     ui.button(text="{value}", @click {
-        value += 1
-        change(value)
+        *value += 1
+        change(*value)
     })
 }
 
 func dial.change[html.platform](to) {
-    this.value = to
+    *this.value = to
     change(to)
 }
 
 component dial[fyne.platform](value, @change) {
     ui.button(text="{value}", @click {
-        value += 1
-        change(value)
+        *value += 1
+        change(*value)
     })
 }
 
 func dial.change[fyne.platform](to) {
-    this.value = to
+    *this.value = to
     change(to)
 }
 
 component dial[gtk4.platform](value, @change) {
     ui.button(text="{value}", @click {
-        value += 1
-        change(value)
+        *value += 1
+        change(*value)
     })
 }
 
 func dial.change[gtk4.platform](to) {
-    this.value = to
+    *this.value = to
     change(to)
 }
 
 component dial[bubbletea.platform](value, @change) {
     ui.button(text="{value}", @click {
-        value += 1
-        change(value)
+        *value += 1
+        change(*value)
     })
 }
 
 func dial.change[bubbletea.platform](to) {
-    this.value = to
+    *this.value = to
     change(to)
 }
 
 component dial[android.platform](value, @change) {
     ui.button(text="{value}", @click {
-        value += 1
-        change(value)
+        *value += 1
+        change(*value)
     })
 }
 
 func dial.change[android.platform](to) {
-    this.value = to
+    *this.value = to
     change(to)
 }
 
@@ -80,7 +80,7 @@ component page ui.node {
     var n = 0
     var heard = 0
 
-    dial #d(:value=n, @change(to) { heard = to })
+    dial #d(value=&n, @change(to) { heard = to })
 }
 
 func testTheOverrideWritesThroughThis(t test.Test, c page) {

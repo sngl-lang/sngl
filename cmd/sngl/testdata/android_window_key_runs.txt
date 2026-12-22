@@ -37,7 +37,7 @@ component app ui.surface {
         ui.vbox {
             ui.input #shown(value="shown", readonly=true)
             ui.button #go(text="go", @click { pressed += 1 })
-            ui.input #field(:value=text)
+            ui.input #field(value=&text)
             ui.text(value=heard)
         }
     }

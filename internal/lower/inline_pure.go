@@ -1786,7 +1786,7 @@ func deepCloneStmt(s ir.Stmt) ir.Stmt {
 		}
 		// A binding's target is renamed with the rest of the copy, so a copy
 		// sharing it renamed every other copy's too: two instances of one
-		// body bound one `:value=fruit`, and the second named a var the
+		// body bound one `value=&fruit`, and the second named a var the
 		// first had renamed away.
 		if n.Bindings != nil {
 			clone.Bindings = make([]ir.PropBinding, len(n.Bindings))
@@ -2188,7 +2188,7 @@ func callsiteNames(pkg *ir.Package, callsite *ir.NodeInst) map[string]bool {
 // Kotlin lambda parameter captured the component's `var on` -- and the
 // body's is the one renamed, since the call site's is the program's. A local
 // is the same collision: `async.query`'s `match var got = r` beside a
-// `:value=got` the call site bound wrote `got = got` on html, fyne and gtk4
+// `value=&got` the call site bound wrote `got = got` on html, fyne and gtk4
 // once the query was spliced into a component they build at run time
 // (`cmd/sngl/testdata/spliced_local_shadows_runs.txt`).
 func freshenShadowingParams(pkg *ir.Package, body []ir.Stmt, taken map[string]bool, names renamer) []ir.Stmt {

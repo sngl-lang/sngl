@@ -3364,10 +3364,11 @@ func (c *checker) registerComponentDecl(comp *ast.ComponentDecl, bodyLocal bool)
 				irComp.Slots = append(irComp.Slots, c.buildSlotDecl(pd, ct, rest))
 				continue
 			}
+			typ, twoWay := refElem(c.resolveType(pd.Type))
 			prop := &ir.Prop{
 				Name:           pd.Name,
-				Type:           c.resolveType(pd.Type),
-				Bidirectional:  pd.Bidirectional,
+				Type:           typ,
+				Bidirectional:  twoWay,
 				Const:          pd.Const,
 				Doc:            pd.Doc(),
 				DefaultWritten: pd.Default != nil,
@@ -4581,6 +4582,9 @@ func propParam(p *ir.Prop) *ir.Param {
 	}
 	if p.Sym.Const != p.Const {
 		p.Sym.Const = p.Const
+	}
+	if p.Sym.TwoWay != p.Bidirectional {
+		p.Sym.TwoWay = p.Bidirectional
 	}
 	return p.Sym
 }

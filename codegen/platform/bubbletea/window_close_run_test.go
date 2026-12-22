@@ -19,7 +19,7 @@ var (
 )
 
 component shell ui.surface {
-    ui.window #main(title="Main", :visible=shown, @closed {
+    ui.window #main(title="Main", visible=&shown, @closed {
         closes += 1
         if closes < 2 {
             main.open()

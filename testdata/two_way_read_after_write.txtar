@@ -9,13 +9,13 @@ targets fyne html android
 import test "sngl:test"
 import ui "sngl:ui"
 
-component picker(:value string = "", @change(v string)) ui.node {
+component picker(value ref[string] = "", @change(v string)) ui.node {
     var taps = 0
 
     ui.button #pick(text="pick", @click {
         taps += 1
-        value = "b"
-        change(value)
+        *value = "b"
+        change(*value)
     })
 }
 
@@ -25,7 +25,7 @@ component page ui.node {
     var on = true
 
     if on {
-        picker #p(:value=chosen, @change(v) { heard = v })
+        picker #p(value=&chosen, @change(v) { heard = v })
     }
 }
 

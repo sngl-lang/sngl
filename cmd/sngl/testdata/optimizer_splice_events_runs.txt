@@ -52,7 +52,7 @@ func testTheCallSitesHandlerRuns(t Test, c app) {
 // declares none.
 component plain ui.node {
     var idx = 0
-    ui.tabs(:selected=idx) {
+    ui.tabs(selected=&idx) {
         ui.tab(label="one")
     }
 }

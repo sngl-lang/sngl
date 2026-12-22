@@ -9,7 +9,7 @@ ui.app {
     var memo = ""
 
     ui.vbox {
-        ui.input(:value=memo)
+        ui.input(value=&memo)
         ui.button(text="set", @click { memo = "abc" })
     }
 }

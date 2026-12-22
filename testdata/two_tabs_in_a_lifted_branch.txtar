@@ -21,7 +21,7 @@ component panes ui.node {
         nav.page #home(href="/", title="t") {
             ui.vbox {
                 if wide {
-                    ui.tabs #sides(:selected=side) {
+                    ui.tabs #sides(selected=&side) {
                         ui.tab(label="One") {
                             ui.text(value="one")
                         }
@@ -30,7 +30,7 @@ component panes ui.node {
                         }
                     }
                 } else {
-                    ui.tabs #tabs(:selected=tab) {
+                    ui.tabs #tabs(selected=&tab) {
                         ui.tab(label="Three") {
                             ui.text(value="three")
                         }

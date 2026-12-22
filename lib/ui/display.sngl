@@ -232,7 +232,7 @@ component table[T any](
     style         Style = Style{},
     items         _list[T],                           // a row for each
     selectable    bool = false,                       // lets the user select a row
-    :selected     int,                                // the selected row's index from 0
+    selected      ref[int] = 0,                       // the selected row's index from 0
     sortable      bool = false,                       // lets the user re-order by a column
     sortColumn    string = "",                        // the title of the column the rows are sorted by
     sortDirection SortDirection = SortDirection.none, // which way the sorted column runs
@@ -260,10 +260,10 @@ component table[T any](
             divider
         }
         component row(item, i) {
-            hbox(style={gap=8px, paddingY=4px, alignItems=center, background=selectable && i == selected ? #0066CC33 : #00000000}) {
+            hbox(style={gap=8px, paddingY=4px, alignItems=center, background=selectable && i == *selected ? #0066CC33 : #00000000}) {
                 if selectable {
-                    button(text=i == selected ? "●" : "○", @click {
-                        selected = i
+                    button(text=i == *selected ? "●" : "○", @click {
+                        *selected = i
                         select()
                     })
                 }
@@ -316,13 +316,13 @@ component treeItem(
 // children, each a `treeItem`, under an `if` or a `for` where they depend on
 // something.
 component tree(
-    style     Style = Style{},
-    :selected string,          // the label of the selected row
-    expanded  _list[int] = [], // the indices of the expanded nodes, in traversal order
+    style    Style = Style{},
+    selected ref[string] = "", // the label of the selected row
+    expanded _list[int] = [],  // the indices of the expanded nodes, in traversal order
     @select(),                 // a row was picked
     @expand(),                 // the user expanded or collapsed a node
     // The top-level nodes, in order.
-    items     ...component treeItem,
+    items    ...component treeItem,
 ) node
 
 component _example_tree node {

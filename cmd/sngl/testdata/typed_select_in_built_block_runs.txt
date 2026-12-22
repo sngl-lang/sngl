@@ -36,7 +36,7 @@ component branch ui.node {
 
     ui.vbox {
         if on {
-            ui.select #fruit(:value=pick) {
+            ui.select #fruit(value=&pick) {
                 ui.choice(label="Apple", value=Fruit.apple)
                 ui.choice(label="Banana", value=Fruit.banana)
                 ui.choice(label="Cherry", value=Fruit.cherry)
@@ -57,12 +57,12 @@ component panel ui.node {
     var at = 1
     var pick = 1
 
-    ui.tabs(:selected=at) {
+    ui.tabs(selected=&at) {
         ui.tab(label="One") {
             ui.text("first")
         }
         ui.tab(label="Two") {
-            ui.select #size(:value=pick) {
+            ui.select #size(value=&pick) {
                 ui.choice(label="Small", value=1)
                 ui.choice(label="Large", value=2)
             }

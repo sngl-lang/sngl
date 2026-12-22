@@ -43,7 +43,7 @@ component app ui.surface {
     var backs = 0
     var heard = 0
 
-    ui.window #main(title="Feeds", canGoBack=depth > 0, searchable=true, :searching=open, :query=typed, searchHint="Find a feed", @back {
+    ui.window #main(title="Feeds", canGoBack=depth > 0, searchable=true, searching=&open, query=&typed, searchHint="Find a feed", @back {
         backs += 1
         depth -= 1
     }, @search(text) {
@@ -106,7 +106,7 @@ component app ui.surface {
     var backs = 0
     var heard = 0
 
-    ui.window #main(title="Feeds", canGoBack=depth > 0, searchable=true, :searching=open, :query=typed, searchHint="Find a feed", @back {
+    ui.window #main(title="Feeds", canGoBack=depth > 0, searchable=true, searching=&open, query=&typed, searchHint="Find a feed", @back {
         backs += 1
         depth -= 1
     }, @search(text) {
@@ -164,7 +164,7 @@ component app ui.surface {
     var depth = 1
     var backs = 0
 
-    ui.window #main(title="Feeds", canGoBack=depth > 0, searchable=true, :searching=open, :query=typed, searchHint="Find a feed", @back {
+    ui.window #main(title="Feeds", canGoBack=depth > 0, searchable=true, searching=&open, query=&typed, searchHint="Find a feed", @back {
         backs += 1
         depth -= 1
     }, @search(text) {
@@ -221,7 +221,7 @@ component app ui.surface {
     var asked = ""
     var heard = 0
 
-    ui.window #main(title="Feeds", searchable=true, :searching=open, :query=typed, @search(text) {
+    ui.window #main(title="Feeds", searchable=true, searching=&open, query=&typed, @search(text) {
         asked = asked + "[" + text + "]"
     }, @key(e, stop) {
         heard += 1
@@ -254,7 +254,7 @@ component app ui.surface {
     var asked = ""
     var heard = 0
 
-    ui.window #main(title="Feeds", searchable=true, :searching=open, :query=typed, searchHint="Find a feed", @search(text) {
+    ui.window #main(title="Feeds", searchable=true, searching=&open, query=&typed, searchHint="Find a feed", @search(text) {
         asked = asked + "[" + text + "]"
     }, @key(e, stop) {
         heard += 1
@@ -294,7 +294,7 @@ component app ui.surface {
     var typed = ""
     var asked list[string] = []
 
-    ui.window #main(title="Feeds", searchable=true, :searching=open, :query=typed, searchHint="Find a feed", @search(text) {
+    ui.window #main(title="Feeds", searchable=true, searching=&open, query=&typed, searchHint="Find a feed", @search(text) {
         asked.push(text)
     }) {
         ui.text(value=open ? "searching for {typed}" : "browsing")
@@ -312,8 +312,8 @@ func testASearchOpensTheFieldAndSubmitsIt(t Test, c app) {
 func testTheProgramClosesTheField(t Test, c app) {
     c.main.search("dogs")
     c.open = false
-    t.assert(!c.main.searching)
-    t.assert(c.main.query == "dogs")
+    t.assert(!*c.main.searching)
+    t.assert(*c.main.query == "dogs")
 }
 -- testrun/android/kotlin/android.sngl/app/1 --
 sha256:b47347613e40450beebd6817ca9f91d7

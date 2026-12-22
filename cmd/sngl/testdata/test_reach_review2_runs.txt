@@ -598,22 +598,22 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component box(:count int) node {
+component box(count ref[int] = 0) node {
     text #shown(value="{count}")
 }
 
 func box.twice(b box) int {
-    return b.count * 2
+    return *b.count * 2
 }
 
 func box.reset(b box) {
-    b.count = 0
+    *b.count = 0
 }
 
 component main node {
     var total = 3
     vbox {
-        box #b(:count=total)
+        box #b(count=&total)
         button #go(text="r", @click {
             b.reset()
         })
@@ -679,13 +679,13 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, :count int, @hit(n int)) node {
+component step(depth int, count ref[int] = 0, @hit(n int)) node {
     vbox {
         button #b(text="{depth}:{count}", @click {
-            count = count + 1
+            *count = *count + 1
         })
         if depth < 2 {
-            step #next(depth=depth + 1, :count=count)
+            step #next(depth=depth + 1, count=count)
         }
     }
 }
@@ -693,7 +693,7 @@ component step(depth int, :count int, @hit(n int)) node {
 component main node {
     var total = 0
     vbox {
-        step #s(depth=0, :count=total)
+        step #s(depth=0, count=&total)
     }
 }
 
@@ -702,7 +702,7 @@ func testTwoWay(t Test, c main) {
     t.assert(c.total == 1)
     if c.s.next != null {
         c.s.next.b.click()
-        t.assert(c.s.count == 2)
+        t.assert(*c.s.count == 2)
         t.assert(c.total == 2)
     }
 }
@@ -955,20 +955,20 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component box(:count int = 3) node {
+component box(count ref[int] = 3) node {
     text #shown(value="{count}")
 }
 
 func box.twice(b box) int {
-    return b.count * 2
+    return *b.count * 2
 }
 
 func box.reset(b box) {
-    b.count = 0
+    *b.count = 0
 }
 
 func box.bump(b box) {
-    b.count = b.count + 5
+    *b.count = *b.count + 5
 }
 
 component main node {
@@ -982,12 +982,12 @@ component main node {
 
 func testA(t Test, c main) {
     c.b.bump()
-    t.assert(c.b.count == 8)
+    t.assert(*c.b.count == 8)
 }
 
 func testB(t Test, c main) {
     c.go.click()
-    t.assert(c.b.count == 0)
+    t.assert(*c.b.count == 0)
 }
 
 func testC(t Test, c main) {

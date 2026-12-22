@@ -8,7 +8,7 @@
 import "sngl:platform/none"
 import ui "sngl:ui"
 
-component pick[T any](:value T, @change(to T)) ui.node
+component pick[T any](value ref[T], @change(to T)) ui.node
 
 component pick[none.platform](value, @change) {
     ui.vbox {}
@@ -17,7 +17,7 @@ component pick[none.platform](value, @change) {
 func pick.change[none.platform](to) { // ERROR(check) "override \"pick.change\" names its receiver as pick declares it: pick[T]"
 }
 
-component dial(:value int, @change(to int)) ui.node
+component dial(value ref[int] = 0, @change(to int)) ui.node
 
 component dial[none.platform](value, @change) {
     ui.vbox {}

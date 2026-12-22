@@ -28,7 +28,7 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, @
     var visible = true
     go.main(name=name, icon=icon, description=description, version=version) {
         program {
-            ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+            ui.window(title=title, visible=&visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
                 content
             }
         }
@@ -237,7 +237,7 @@ component Widget(
     max     float,
     // The label a tui.Select holds, which a select's override converts to
     // and from its value: the widget knows its choices by label.
-    :choice string = "",
+    choice  ref[string] = "",
     // A choice made, by its label.
     @change(value string),
 ) ui.node
@@ -309,12 +309,12 @@ component SearchLine(
 // how a test reaches the line itself. Its search state is named only under
 // `if searchable`, so a window that is not keeps no cell for it.
 const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, actions) {
-    Screen(visible=visible, title=title, canGoBack=canGoBack, @back { back() }, @key(e, stop) { key(e, stop) }, @closed {
-        visible = false
+    Screen(visible=*visible, title=title, canGoBack=canGoBack, @back { back() }, @key(e, stop) { key(e, stop) }, @closed {
+        *visible = false
         closed()
     }) {
         if searchable {
-            SearchLine(searching=searching, query=query, hint=searchHint, @searchOpen(open) { searching = open }, @searchInput(text) { query = text }, @search(text) { search(text) })
+            SearchLine(searching=*searching, query=*query, hint=searchHint, @searchOpen(open) { *searching = open }, @searchInput(text) { *query = text }, @search(text) { search(text) })
         }
         if actions.length() > 0 {
             ui.hbox(style={gap=4px, justifyContent=end}) {
@@ -330,8 +330,8 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
 }
 
 func ui.window.search[platform](text) {
-    searching = true
-    query = text
+    *searching = true
+    *query = text
     search(text)
 }
 
@@ -459,9 +459,9 @@ const component ui.tabs[platform](selected, variant, style, @change, items) {
                     content = t.label,
                     focus = Focus{enabled=!t.disabled},
                     events = [Event{on="click", key="enter"}],
-                    look = tabLook(k == selected, k == 0, t.disabled, string(variant)),
+                    look = tabLook(k == *selected, k == 0, t.disabled, string(variant)),
                     @click {
-                        selected = k
+                        *selected = k
                         change(k)
                     },
                 ) {}
@@ -473,7 +473,7 @@ const component ui.tabs[platform](selected, variant, style, @change, items) {
         Layout(join=JoinDir.horizontal, look=newStyle(), boxed=false) {
             Layout(join=JoinDir.vertical, look=tabPanel(string(variant)), grow=1.0) {
                 for var k, t = items {
-                    Layout(join=JoinDir.vertical, look=newStyle(), boxed=false, fit=Fit{hidden=k != selected}) {
+                    Layout(join=JoinDir.vertical, look=newStyle(), boxed=false, fit=Fit{hidden=k != *selected}) {
                         t.content
                     }
                 }
@@ -535,15 +535,15 @@ const component ui.input[platform](placeholder, focusable, style) {
 
 const component ui.checkbox[platform](label, checked, focusable, style, @change) {
     Styled(
-        content = (checked ? "[x]" : "[ ]") + (label == "" ? "" : " " + label),
+        content = (*checked ? "[x]" : "[ ]") + (label == "" ? "" : " " + label),
         focus = Focus{enabled=style.display != ui.Display.none, tab=focusable},
         events = [Event{on="change", key="space"}],
         look = lookOf(style),
         fit = fitOf(style.whiteSpace, style.display),
         grow = growOf(style.flex, style.display),
         @change {
-            checked = !checked
-            change(checked)
+            *checked = !*checked
+            change(*checked)
         },
     ) {}
 }
@@ -556,8 +556,8 @@ const component ui.checkbox[platform](label, checked, focusable, style, @change)
 const component ui.radio[platform](value, disabled, direction, style, @change, options) {
     // A choice of the option holding `v`, a row's or a test's.
     func pickValue(v T) {
-        if v != value {
-            value = v
+        if v != *value {
+            *value = v
             change(v)
         }
     }
@@ -566,7 +566,7 @@ const component ui.radio[platform](value, disabled, direction, style, @change, o
         Layout(join=JoinDir.horizontal, look=lookOf(style), boxed=drawsBox(style), fit=fitOf(style.whiteSpace, style.display), grow=growOf(style.flex, style.display), align=crossOf(style.alignItems), justify=justifyOf(style.justifyContent), spacing=spaceOf(style.gap, false)) {
             for var opt = options {
                 Styled(
-                    content = (opt.value == value ? "(•) " : "( ) ") + opt.label,
+                    content = (opt.value == *value ? "(•) " : "( ) ") + opt.label,
                     focus = Focus{enabled=!disabled && style.display != ui.Display.none, tab=true},
                     events = [Event{on="change", key="space"}],
                     @change { pickValue(opt.value) },
@@ -577,7 +577,7 @@ const component ui.radio[platform](value, disabled, direction, style, @change, o
         Layout(join=JoinDir.vertical, look=lookOf(style), boxed=drawsBox(style), fit=fitOf(style.whiteSpace, style.display), grow=growOf(style.flex, style.display), align=crossOf(style.alignItems), justify=justifyOf(style.justifyContent), spacing=spaceOf(style.gap, false)) {
             for var opt = options {
                 Styled(
-                    content = (opt.value == value ? "(•) " : "( ) ") + opt.label,
+                    content = (opt.value == *value ? "(•) " : "( ) ") + opt.label,
                     focus = Focus{enabled=!disabled && style.display != ui.Display.none, tab=true},
                     events = [Event{on="change", key="space"}],
                     @change { pickValue(opt.value) },
@@ -601,8 +601,8 @@ const component ui.toggle[platform](label, checked, focusable, style, @change) {
         fit = fitOf(style.whiteSpace, style.display),
         grow = growOf(style.flex, style.display),
         @change {
-            checked = !checked
-            change(checked)
+            *checked = !*checked
+            change(*checked)
         },
     ) {}
 }
@@ -665,14 +665,14 @@ const func _sliderStep(value float, min float, max float, step float, dir float)
 // label it shows: the program's value is written to it, and a choice of a
 // label writes the value of the choice labeled so.
 component ui.select[platform](value, focusable, style, @change, options) {
-    var label = ui.choiceLabel(options, value)
+    var label = ui.choiceLabel(options, *value)
     // A choice of the label `l`, the widget's or a test's: the widget shows
     // it, and the value of the choice labeled so is the program's.
     func choose(l string) {
         label = l
         var at = ui.choiceLabeled(options, l)
-        if at >= 0 && options[at].value != value {
-            value = options[at].value
+        if at >= 0 && options[at].value != *value {
+            *value = options[at].value
             change(options[at].value)
         }
     }
@@ -688,15 +688,15 @@ component ui.select[platform](value, focusable, style, @change, options) {
         events = [Event{on="open", key="enter"}],
         binds = [Bind{prop="choice", get=".Value()", set=".SetValue"}],
         options = options.map(func(o) => o.label),
-        :choice = label,
+        choice = &label,
         look = lookOf(style),
         fit = fitOf(style.whiteSpace, style.display),
         grow = growOf(style.flex, style.display),
         @change(l) { choose(l) },
     ) {}
     // After the widget, which the call site's `#id` names.
-    effect(on={v=value, labels=options.map(func(o) => o.label).format("\n")}, @mount {
-        label = ui.choiceLabel(options, value)
+    effect(on={v=*value, labels=options.map(func(o) => o.label).format("\n")}, @mount {
+        label = ui.choiceLabel(options, *value)
     })
 }
 

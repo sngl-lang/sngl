@@ -103,7 +103,7 @@ func quick(name string, life async.Lifetime) async.Result[int] {
 component row(name string) node {
     var length option[int] = null
 
-    async.query(on=name, fetch=quick, :value=length)
+    async.query(on=name, fetch=quick, value=&length)
     text(value=name)
 }
 
@@ -116,7 +116,7 @@ component rows node {
     for var n = names {
         var length option[int] = null
 
-        async.query(on=n, fetch=quick, :value=length)
+        async.query(on=n, fetch=quick, value=&length)
         text(value=n)
     }
 }

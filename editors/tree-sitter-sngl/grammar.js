@@ -276,15 +276,14 @@ module.exports = grammar({
 
     // One list for every param-like site: a function's parameters, a lambda's,
     // a handler's, a component's props, and the names a slot population binds.
-    // The `:` and `@` forms are legal only in a component declaration, which
-    // the compiler says rather than the grammar.
+    // The `@` form is legal only in a component declaration, which the compiler
+    // says rather than the grammar.
     _param_list: ($) =>
       seq($.func_param, repeat(seq(",", $.func_param)), optional(",")),
 
     func_param: ($) =>
       prec.right(seq(repeat($.attribute), choice(
       seq(
-        optional(":"),
         field("name", $.identifier),
         optional("const"),
         optional(field("type", $.type_identifier)),
@@ -610,19 +609,10 @@ module.exports = grammar({
 
     _arg: ($) =>
       choice(
-        $.binding_arg,
         $.event_arg,
         $.named_arg,
         $.spread_expression,
         $._expression,
-      ),
-
-    binding_arg: ($) =>
-      seq(
-        ":",
-        field("name", $.identifier),
-        optional(field("type", $.type_identifier)),
-        optional(seq("=", field("default", $._expression))),
       ),
 
     // Same production as var_handler: the block is not optional, and `@click`

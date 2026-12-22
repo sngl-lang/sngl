@@ -46,7 +46,7 @@ ui.app(title="Hello") {
 
 Static text is boring — applications need state that changes. SNGL declares mutable state with `var` inside a window or a component. Every `var` is reactive: when it changes, any UI that reads it updates automatically.
 
-String interpolation with `{expr}` embeds the current value of `name` into a string. The `:value=name` prefix on `input` is a two-way binding — the input both reads from and writes to the variable. When the user types, `name` updates with no handler needed.
+String interpolation with `{expr}` embeds the current value of `name` into a string. The `&` in `value=&name` hands `input` a reference to `name`, a two-way binding — the input both reads from and writes to the variable. When the user types, `name` updates with no handler needed.
 
 ```sngl
 import ui "sngl:ui"
@@ -55,7 +55,7 @@ ui.app {
     var name = "world"
     ui.vbox(style={gap=8px, padding=16px}) {
         ui.text(value="Hello, {name}!", style={fontSize=24px})
-        ui.input(:value=name, placeholder="Type a name")
+        ui.input(value=&name, placeholder="Type a name")
     }
 }
 ```
@@ -74,7 +74,7 @@ ui.app {
     func isLong() => name.length > 3
     ui.vbox(style={gap=8px, padding=16px}) {
         ui.text(value="Hello, {name}!")
-        ui.input(:value=name, placeholder="Name")
+        ui.input(value=&name, placeholder="Name")
         if isLong {
             ui.text(value="That's a long name.", style={color=#667788})
         }
@@ -251,7 +251,7 @@ ui.app {
     var next = ""
     ui.vbox(style={gap=8px, padding=16px}) {
         ui.hbox(style={gap=8px}) {
-            ui.input(:value=next, placeholder="Add an item", style={flex=1})
+            ui.input(value=&next, placeholder="Add an item", style={flex=1})
             ui.button(text="Add", @click {
                 items.push(next)
                 next = ""
@@ -392,10 +392,10 @@ ui.app {
     ui.vbox(style={gap=6px, padding=16px}) {
         ui.text(value="{tasks.length} tasks; {remainingCount} remaining", style={fontWeight=bold})
         for var &t = tasks {
-            ui.checkbox(:checked=t.done, label=t.label)
+            ui.checkbox(checked=&t.done, label=t.label)
         }
         ui.hbox(style={gap=6px}) {
-            ui.input(:value=next, placeholder="New task", style={flex=1})
+            ui.input(value=&next, placeholder="New task", style={flex=1})
             ui.button(text="Add", @click {
                 tasks.push(Task{label=next})
                 next = ""
@@ -993,9 +993,9 @@ ui.app {
 
 ## Two-Way Binding Recap
 
-The `:prop=stateVar` shorthand does two things at once: it reads `stateVar` into the prop, and it writes back to `stateVar` whenever the component reports a change. It's the same as writing the read and the change handler by hand, just shorter.
+`prop=&stateVar` does two things at once: it reads `stateVar` into the prop, and it writes back to `stateVar` whenever the component reports a change. It's the same as writing the read and the change handler by hand, just shorter.
 
-A prop supports it when its declaration carries the leading `:` — `ui.input`'s `:value`, `ui.checkbox`'s and `ui.toggle`'s `:checked`, `ui.select`'s and `ui.textarea`'s `:value`. Your own components can declare `:` props the same way.
+A prop supports it when its declared type is a `ref` — `ui.input`'s `value`, `ui.checkbox`'s and `ui.toggle`'s `checked`, `ui.select`'s and `ui.textarea`'s `value`. Your own components can declare `ref` props the same way, reading and writing the value as `*prop`.
 
 ```sngl
 import ui "sngl:ui"
@@ -1006,9 +1006,9 @@ ui.app {
     var subscribed = false
     func fullName() => string.trim(first + " " + last)
     ui.vbox(style={gap=8px, padding=16px}) {
-        ui.input(:value=first, placeholder="First name")
-        ui.input(:value=last, placeholder="Last name")
-        ui.checkbox(:checked=subscribed, label="Subscribe to the newsletter")
+        ui.input(value=&first, placeholder="First name")
+        ui.input(value=&last, placeholder="Last name")
+        ui.checkbox(checked=&subscribed, label="Subscribe to the newsletter")
         ui.text(value="Hi, {fullName}!", style={fontSize=20px})
         ui.text(value=subscribed ? "You're on the list." : "You'll stay off the list.")
     }

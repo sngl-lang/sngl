@@ -1,0 +1,6 @@
+// `:name` is no form of a parameter or an argument.
+import ui "sngl:ui"
+
+component toggle(:on bool) ui.node { // ERROR(parse) "unexpected \":\""
+    ui.checkbox(checked=on)
+}

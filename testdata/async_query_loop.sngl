@@ -17,7 +17,7 @@ func lookup(name string, life async.Lifetime) async.Result[int] {
 // caches per argument.
 component card(name string) node {
     var length option[int] = null
-    async.query(on=name, fetch=lookup, :value=length)
+    async.query(on=name, fetch=lookup, value=&length)
     text #len(value=length != null ? "{name} {length}" : name)
 }
 

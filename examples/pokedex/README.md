@@ -71,7 +71,7 @@ go where the test said and ask for the Pokémon it named.
 the answer:
 
 ```sngl
-poke.pokemonRetrieve(id=name, :value=mon, :pending=loading, :failure=failure)
+poke.pokemonRetrieve(id=name, value=&mon, pending=&loading, failure=&failure)
 ```
 
 `poke.pokemonRetrieve` is `async.query` keyed on `id`. It asks when the page
@@ -91,7 +91,7 @@ moves the key and starts the grid again:
 
 ```sngl
 poke.pokedexList(limit=dexLimit, offset=0, @load(page) { dexes = page.results })
-poke.pokedexRetrieve(id=dexName, :value=chosenDex, :pending=loading, :failure=failure)
+poke.pokedexRetrieve(id=dexName, value=&chosenDex, pending=&loading, failure=&failure)
 ```
 
 Over the grid are the dex's name, its region ("every region" for the National
@@ -142,7 +142,7 @@ its failure and the sign, and says why with what `say` makes of it:
 asked(
     on = shown(),
     fetch = func(id string, life async.Lifetime) => poke.pokemonRetrieveCall(id=id, life=life),
-    :value = mon,
+    value = &mon,
     say = func(why string) => couldNotLoadMon(display(name), why),
 )
 ```
@@ -180,9 +180,9 @@ deoxys is the Pokémon deoxys-normal. So the page asks for the species, and
 then for its default variety:
 
 ```sngl
-poke.pokemonSpeciesRetrieve(id=name, :value=about, :pending=loading, :failure=failure)
+poke.pokemonSpeciesRetrieve(id=name, value=&about, pending=&loading, failure=&failure)
 if about != null {
-    poke.pokemonRetrieve(id=defaultVariety(about.varieties, about.name), :value=mon)
+    poke.pokemonRetrieve(id=defaultVariety(about.varieties, about.name), value=&mon)
 }
 ```
 
@@ -230,7 +230,7 @@ lives on a resource of its own -- an ability, a habitat, an egg group, a stat
 keyed on the chain's id out of the species' `evolution_chain` URL:
 
 ```sngl
-poke.evolutionChainRetrieve(id=idOf(about.evolutionChain.url), :value=evolution)
+poke.evolutionChainRetrieve(id=idOf(about.evolutionChain.url), value=&evolution)
 ```
 
 A chain is a tree, and the tab draws it as rows, one for each line from its
@@ -262,7 +262,7 @@ form's name or which artwork is its own, so the card is a request of its own,
 built once per copy under the `for`:
 
 ```sngl
-poke.pokemonFormRetrieve(id=form, :value=got)
+poke.pokemonFormRetrieve(id=form, value=&got)
 ```
 
 The answer names the form in each language, picked by `inLanguage` like every
@@ -280,7 +280,7 @@ fourth request keyed on the Pokémon's first form:
 
 ```sngl
 if shapeName() != "" {
-    asked(on=shapeName(), fetch=func(id string, life async.Lifetime) => poke.pokemonFormRetrieveCall(id=id, life=life), :value=shape)
+    asked(on=shapeName(), fetch=func(id string, life async.Lifetime) => poke.pokemonFormRetrieveCall(id=id, life=life), value=&shape)
 }
 ```
 
@@ -383,8 +383,8 @@ The language and the dex outlive the process. `sngl:store/settings` binds each t
 a name, loads what was kept when the window mounts, and keeps every change:
 
 ```sngl
-settings.kept(name="language", default=offered(null), :value=language)
-settings.kept(name="dexName", default="national", :value=dexName)
+settings.kept(name="language", default=offered(null), value=&language)
+settings.kept(name="dexName", default="national", value=&dexName)
 ```
 
 Each target keeps them where it keeps an app's settings: SharedPreferences on
@@ -493,7 +493,7 @@ machine's moves still shows them, under "CT"; `methodSlug` is PokéAPI's name
 for the way. Learn methods are therefore never asked for.
 
 ```sngl
-ui.select #methodPick(:value=method) {
+ui.select #methodPick(value=&method) {
     for var m = LearnMethod {
         ui.choice(label=methodLabel(m), value=m)
     }

@@ -89,7 +89,7 @@ component detailPage(name string, form = "", @open(name string, form string)) ui
         return evolution != null ? evolutionRows(evolution.chain, names.answers) : []
     }
 
-    poke.pokemonSpeciesRetrieve #aboutAsk(id=name, :value=about, :pending=loading, :failure=failure, @load(got) { names.answers["species/{got.name}"] = localNames(got.names) })
+    poke.pokemonSpeciesRetrieve #aboutAsk(id=name, value=&about, pending=&loading, failure=&failure, @load(got) { names.answers["species/{got.name}"] = localNames(got.names) })
 
     ui.vbox(style={gap=8px, padding=8px, flex=1}) {
         ui.scroll(style={flex=1}) {
@@ -108,12 +108,12 @@ component detailPage(name string, form = "", @open(name string, form string)) ui
                     asked(
                         on = shown(),
                         fetch = func(id string, life async.Lifetime) => poke.pokemonRetrieveCall(id=id, life=life),
-                        :value = mon,
+                        value = &mon,
                         say = func(why string) => couldNotLoadMon(display(name), why),
                     )
                     // And the form it shows, for the title's name.
                     if shapeName() != "" {
-                        asked(on=shapeName(), fetch=func(id string, life async.Lifetime) => poke.pokemonFormRetrieveCall(id=id, life=life), :value=shape)
+                        asked(on=shapeName(), fetch=func(id string, life async.Lifetime) => poke.pokemonFormRetrieveCall(id=id, life=life), value=&shape)
                     }
                     ui.hbox(style={gap=16px, alignItems=center}) {
                         ui.image(alt=about.name, style={width=192px, height=192px}) {
@@ -136,7 +136,7 @@ component detailPage(name string, form = "", @open(name string, form string)) ui
                             }
                         }
                     }
-                    ui.tabs #tabs(:selected=tab, @change(i) {
+                    ui.tabs #tabs(selected=&tab, @change(i) {
                         if i == 4 {
                             movesShown = true
                         }
@@ -205,7 +205,7 @@ component detailPage(name string, form = "", @open(name string, form string)) ui
                                 asked(
                                     on = chainId(),
                                     fetch = func(id string, life async.Lifetime) => poke.evolutionChainRetrieveCall(id=id, life=life),
-                                    :value = evolution,
+                                    value = &evolution,
                                     say = couldNotLoadChain,
                                 )
                                 for var slug = chainSlugs(`item`) {
@@ -287,7 +287,7 @@ component detailPage(name string, form = "", @open(name string, form string)) ui
                                             key = "move/{slug}",
                                             fetch = func(life async.Lifetime) => poke.moveRetrieveCall(id=slug, life=life),
                                             keep = func(got poke.MoveDetail) => localNames(got.names),
-                                            :cache = names,
+                                            cache = &names,
                                             @load(got) { moveFacts[got.name] = moveFactOf(got) },
                                         )
                                     }
@@ -295,7 +295,7 @@ component detailPage(name string, form = "", @open(name string, form string)) ui
                                         lookup(kind=`type`, slug=slug)
                                     }
                                 }
-                                ui.select #methodPick(:value=method) {
+                                ui.select #methodPick(value=&method) {
                                     for var m = LearnMethod {
                                         ui.choice(label=methodLabel(m), value=m)
                                     }
@@ -383,7 +383,7 @@ component formCard(form string, @open(pokemon string)) ui.node {
 
     // Every two-way prop bound, so the request is the card's own node and
     // its sign's retry names it.
-    poke.pokemonFormRetrieve #ask(id=form, :value=got, :pending=asking, :failure=failure)
+    poke.pokemonFormRetrieve #ask(id=form, value=&got, pending=&asking, failure=&failure)
 
     ui.vbox(style={gap=4px, alignItems=center, width=112px}) {
         if failure != null {

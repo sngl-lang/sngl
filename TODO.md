@@ -6,7 +6,7 @@ the `design/` files it touches.
 
 - [X] `const` before a parameter's type
 - [X] `for var &x` is a `ref[T]`, and `*` narrows
-- [ ] `:name` becomes `ref[T]` and `&`
+- [X] `:name` becomes `ref[T]` and `&`
   - The checker gives the prop's name the type `ref[T]` and makes `*value` the
     plain read the IR has today, so `ir.Prop.Bidirectional`, `ir.PropBinding`
     and every lowering stay as they are and no golden moves.

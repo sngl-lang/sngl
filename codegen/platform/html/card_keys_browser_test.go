@@ -28,7 +28,7 @@ component App() ui.node {
     var typed = ""
     ui.card(clickable=true, @click { hits = hits + 1 }) {
         ui.text(value="hits {hits}")
-        ui.input(:value=typed)
+        ui.input(value=&typed)
         ui.button(text="inner {inner}", @click { inner = inner + 1 })
     }
     ui.card(@click { plain = plain + 1 }) {

@@ -62,14 +62,14 @@ component app ui.node {
     var changed = -1
     var rows = [1, 2, 3]
     var fruit = "Apple"
-    ui.tabs #strip(:selected=idx, @change(i) {
+    ui.tabs #strip(selected=&idx, @change(i) {
         changed = i
     }) {
         ui.tab(label="One") {
             ui.button #hit(text="hit", @click {
                 hits = hits + 1
             })
-            ui.select(:value=fruit, @change(v) {
+            ui.select(value=&fruit, @change(v) {
                 hits = 100
             }) {
                 ui.choice(label="Apple", value="Apple")

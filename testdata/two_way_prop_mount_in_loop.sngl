@@ -5,16 +5,16 @@ import ui "sngl:ui"
 // bound, from a node placed under a `for` in a component that is not the
 // root: the iteration mounts in a copy of the component's scope, and the
 // write is carried back from it as a handler's is.
-component setter(:value option[int] = null) ui.node {
-    effect(on=1, @mount(k) { value = 2 })
-    ui.button #set(text="Set", @click { value = 3 })
+component setter(value ref[option[int]] = null) ui.node {
+    effect(on=1, @mount(k) { *value = 2 })
+    ui.button #set(text="Set", @click { *value = 3 })
 }
 
 component page ui.node {
     var m option[int] = null
 
     for var k = [0] {
-        setter #s(:value=m)
+        setter #s(value=&m)
     }
 }
 

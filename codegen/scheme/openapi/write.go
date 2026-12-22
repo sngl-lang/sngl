@@ -194,9 +194,9 @@ func (w *writer) adapter(op Operation) {
 	for _, p := range op.Params {
 		w.line("%s %s,", p.Name, declared(p))
 	}
-	w.line(":value option[%s] = null,", result)
-	w.line(":pending bool = false,")
-	w.line(":failure option[async.Failure] = null,")
+	w.line("value ref[option[%s]] = null,", result)
+	w.line("pending ref[bool] = false,")
+	w.line("failure ref[option[async.Failure]] = null,")
 	w.line("@load(value %s),", result)
 	w.line("@fail(f async.Failure),")
 	w.line(") F {")
@@ -223,9 +223,9 @@ func (w *writer) adapter(op Operation) {
 		w.line("on={%s},", strings.Join(on, ", "))
 		w.line("fetch=func(k struct { %s }, life async.Lifetime) => %s(%s, life=life),", strings.Join(fields, "; "), op.Func, strings.Join(passed, ", "))
 	}
-	w.line(":value=value,")
-	w.line(":pending=pending,")
-	w.line(":failure=failure,")
+	w.line("value=value,")
+	w.line("pending=pending,")
+	w.line("failure=failure,")
 	w.line("@load { load() },")
 	w.line("@fail { fail() },")
 	w.line(")")

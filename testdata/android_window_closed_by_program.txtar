@@ -13,7 +13,7 @@ import ui "sngl:ui"
 var shown = true
 
 android.app #phone {
-    ui.window(:visible=shown) {
+    ui.window(visible=&shown) {
         ui.button(text="Quit", @click {
             shown = false
         })

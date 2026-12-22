@@ -30,7 +30,7 @@ func lowerAllPropBindings(pkg *ir.Package, _ Features, _ Options) error {
 	})
 	// A library component's body is no body of the package's, and a binding
 	// written there -- an override handing its own two-way prop on to the
-	// primitive it renders, `Toplevel(:visible=visible)` -- is spliced into
+	// primitive it renders, `Toplevel(visible=visible)` -- is spliced into
 	// the program with the rest of that body, after this pass. So each one
 	// the program renders is lowered here too, and the bodies those render.
 	// Idempotent, as it has to be for a declaration every build shares:
@@ -108,7 +108,7 @@ func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 			})
 			// 2. Rewrite prop assignments/toggles → emit in component. A body
 			// handing the prop on to what it renders -- an override's
-			// `Toplevel(:visible=visible)` -- writes it through that binding,
+			// `Toplevel(visible=visible)` -- writes it through that binding,
 			// which is lowered first so the write it becomes is one of these:
 			// left for later, it was a second report of the prop beside the
 			// emit, and the node carried the handler twice.
@@ -225,7 +225,7 @@ func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, w
 		cur = &ir.Ident{Name: wrote.Name, Type: propType, Sym: ir.SymRef(wrote), Synthesized: true}
 	}
 	// Named for the component as well as the prop: a component forwarding
-	// its own `:pending` to a query reports it from the handler the query's
+	// its own `pending` to a query reports it from the handler the query's
 	// report is spliced into, and two `__pending_wrote0`s met in one scope.
 	tmp := &ir.Var{Name: "__" + compName + "_" + prop.name + wroteMark + strconv.Itoa(*n), Type: propType, Synthesized: true}
 	*n++

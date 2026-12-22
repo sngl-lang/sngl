@@ -261,7 +261,7 @@ import ui "sngl:ui"
 
 component panel ui.node {
     var selected = 0
-    ui.tabs(:selected=selected) {
+    ui.tabs(selected=&selected) {
         ui.tab(label="One") {
             var taps = 0
             ui.button #tap(text="{taps}", @click { taps += 1 })

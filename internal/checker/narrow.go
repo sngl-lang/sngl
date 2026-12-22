@@ -277,6 +277,9 @@ func narrowSpelling(k narrowKey) string {
 	if k.root != nil {
 		name = k.root.SymName()
 	}
+	if p, ok := k.root.(*ir.Param); ok && p.TwoWay && k.path == "" {
+		return "*" + name
+	}
 	switch k.path {
 	case "":
 		return name

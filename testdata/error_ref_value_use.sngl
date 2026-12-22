@@ -42,7 +42,7 @@ component main ui.node {
         }
         for var &on = flags {
             ui.checkbox(disabled=on) // ERROR(check) "cannot use ref[bool] as bool for prop \"disabled\" on component checkbox; write *on for the value it refers to"
-            ui.checkbox(disabled=*on, :checked=*on)
+            ui.checkbox(disabled=*on, checked=on)
         }
     }
 }

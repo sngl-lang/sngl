@@ -133,7 +133,7 @@ func Cache[V].retry(this ref[Cache[V]]) {
     this.round += 1
 }
 
-component cached[T any, V any, F any](key string, fetch func(async.Lifetime) async.Result[T], keep func(T) V, :cache Cache[V]) F {
+component cached[T any, V any, F any](key string, fetch func(async.Lifetime) async.Result[T], keep func(T) V, cache ref[Cache[V]]) F {
     if cache.wanted(key) {
         async.query(
             on = key,
@@ -162,7 +162,7 @@ var names = Cache[int]{answers={}, failures={}, round=0}
 component lookup(kind string, slug string) ui.node {
     var key = "{kind}/{slug}"
 
-    cached(key=key, fetch=func(life async.Lifetime) => lookupCall(slug, life), keep=func(got int) => got, :cache=names)
+    cached(key=key, fetch=func(life async.Lifetime) => lookupCall(slug, life), keep=func(got int) => got, cache=&names)
 }
 
 component sign(@retry()) ui.node {

@@ -9,11 +9,11 @@ targets bubbletea fyne gtk4 html android
 import test "sngl:test"
 import ui "sngl:ui"
 
-component asked(:value string = "") ui.node {
+component asked(value ref[string] = "") ui.node {
     var shown = true
 
     if shown {
-        ui.button #set(text=value, @click { value = "b" })
+        ui.button #set(text=*value, @click { *value = "b" })
     }
 }
 
@@ -24,7 +24,7 @@ component page ui.node {
     if on {
         ui.vbox {
             ui.text #seen(shape)
-            asked(:value=shape)
+            asked(value=&shape)
         }
     }
 }

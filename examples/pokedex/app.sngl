@@ -127,9 +127,9 @@ component Pokedex ui.surface {
                     }
                 }
             }
-            settings.kept(name="language", default=offered(null), :value=language)
-            settings.kept(name="dexName", default="national", :value=dexName)
-            poke.pokedexList #dexesAsk(limit=dexLimit, offset=0, :failure=dexesFailure, @load(page) { dexes = page.results })
+            settings.kept(name="language", default=offered(null), value=&language)
+            settings.kept(name="dexName", default="national", value=&dexName)
+            poke.pokedexList #dexesAsk(limit=dexLimit, offset=0, failure=&dexesFailure, @load(page) { dexes = page.results })
             nav.stack #pages {
                 nav.page #variety(
                     href = `/pokemon/{name}/{form}`,

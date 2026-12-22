@@ -54,7 +54,7 @@ component h[html.platform](@pick(index int)) { // ERROR(check) "its parameters b
 
 component k(on bool) ui.node
 
-component k[html.platform](:on) { // ERROR(check) "selects \"on\" as two-way, but k declares it one-way"
+component k[html.platform](on ref[bool]) { // ERROR(check) "cannot use ref[bool] as bool for parameter \"on\" of override \"k\""
     ui.text(value="k")
 }
 

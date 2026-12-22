@@ -412,7 +412,7 @@ wants every expression -- props, handlers, lambdas, slot arguments -- is
 statement kinds is how each of these walks went wrong, one member at a time,
 and the members missed were always the same few: a slot entry's population, a
 boundary's fallback and own handler, a provider, a for's else. Each was a
-silent loss reachable from a program -- a for-else's else, a `:value=`
+silent loss reachable from a program -- a for-else's else, a `value=&`
 binding's write-back, a `var`'s hoist, a function the fallback calls, a prop
 the fallback reads (`view_for_else_slot_entry`, `prop_binding_in_slot_population`,
 `view_block_state_slot_entry`, `boundary_fallback_keeps_what_it_names`,

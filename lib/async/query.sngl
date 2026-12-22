@@ -62,15 +62,15 @@ enum FailureKind { transport, timeout, auth, request, server, decode, cancelled 
 // It renders nothing, so it goes in any tree: a layout, a drawing or a menu.
 component query[K any, T any, F any](
     // What the request is about. A change asks again.
-    on       K,
+    on      K,
     // The adapter's call, handed the key and the attempt's lifetime.
-    fetch    func(K, Lifetime) Result[T],
+    fetch   func(K, Lifetime) Result[T],
     // The last answer.
-    :value   option[T] = null,
+    value   ref[option[T]] = null,
     // An attempt is in flight.
-    :pending bool = false,
+    pending ref[bool] = false,
     // How the last attempt failed.
-    :failure option[Failure] = null,
+    failure ref[option[Failure]] = null,
     // An answer arrived.
     @load(value T),
     // An attempt failed.
@@ -97,24 +97,24 @@ component query[K any, T any, F any](
             attempt += 1
             var mine = attempt
             if k.n == asked {
-                failure = null
+                *failure = null
             }
             asked = k.n
-            pending = true
+            *pending = true
             life = begin()
             var r = fetch(k.key, life)
             if mine != attempt || k.key != on || k.n != refreshes {
                 return
             }
-            pending = false
+            *pending = false
             match var got = r {
                 ok {
-                    value = got
-                    failure = null
+                    *value = got
+                    *failure = null
                     load(got)
                 }
                 failed {
-                    failure = got
+                    *failure = got
                     fail(got)
                 }
             }

@@ -361,10 +361,6 @@
           "named": true
         },
         {
-          "type": "binding_arg",
-          "named": true
-        },
-        {
           "type": "event_arg",
           "named": true
         },
@@ -464,42 +460,6 @@
     }
   },
   {
-    "type": "binding_arg",
-    "named": true,
-    "fields": {
-      "default": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "_expression",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "type": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "type_identifier",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "call_expression",
     "named": true,
     "fields": {
@@ -520,10 +480,6 @@
       "types": [
         {
           "type": "_expression",
-          "named": true
-        },
-        {
-          "type": "binding_arg",
           "named": true
         },
         {
@@ -1438,10 +1394,6 @@
           "named": true
         },
         {
-          "type": "binding_arg",
-          "named": true
-        },
-        {
           "type": "event_arg",
           "named": true
         },
@@ -1626,10 +1578,6 @@
       "types": [
         {
           "type": "_expression",
-          "named": true
-        },
-        {
-          "type": "binding_arg",
           "named": true
         },
         {
@@ -2047,10 +1995,6 @@
           "named": true
         },
         {
-          "type": "binding_arg",
-          "named": true
-        },
-        {
           "type": "event_arg",
           "named": true
         },
@@ -2210,10 +2154,6 @@
       "types": [
         {
           "type": "_expression",
-          "named": true
-        },
-        {
-          "type": "binding_arg",
           "named": true
         },
         {

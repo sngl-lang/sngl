@@ -350,7 +350,7 @@ component Tour ui.node {
                     label = "Dark mode",
                     @change { darkMode!! },
                 )
-                ui.toggle(:checked=toggleOn, label="Notifications")
+                ui.toggle(checked=&toggleOn, label="Notifications")
                 ui.radio(direction=horizontal, value=selectedRadio) {
                     ui.choice(label="small", value="small")
                     ui.choice(label="medium", value="medium")
@@ -376,7 +376,7 @@ component Tour ui.node {
                 ui.spinner(label="Loading...")
             }
             ui.text(value="Tabs", style={fontSize=20px, fontWeight=bold})
-            ui.tabs(:selected=selectedTab) {
+            ui.tabs(selected=&selectedTab) {
                 ui.tab(label="Overview") {
                     ui.text(value="This is the overview content.")
                 }

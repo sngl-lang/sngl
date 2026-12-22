@@ -7,7 +7,7 @@
 // a function per operation, and a component per `GET` over `async.query` --
 // and each screen is that component written where its answer is wanted:
 //
-//	poke.pokemonRetrieve(id=name, :value=mon, :pending=loading, :failure=failure)
+//	poke.pokemonRetrieve(id=name, value=&mon, pending=&loading, failure=failure)
 //
 // asks when the page mounts and again whenever `name` changes, keeps the last
 // answer while it does, and drops one that arrives after the page is gone.

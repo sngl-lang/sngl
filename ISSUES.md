@@ -52,7 +52,7 @@ reports.
    struct Item { done bool = false }
    ui.window {
        var items list[Item] = [Item{}]
-       for var &item = items { ui.checkbox(:checked=item.done) }
+       for var &item = items { ui.checkbox(checked=&item.done) }
    }
    ```
 
@@ -97,7 +97,7 @@ reports.
    - An `input` in an `hbox` is padded to the terminal width, so the sibling
      button is off-screen (todo app "Add", Tour 10, 15). Tab+Enter still
      presses it.
-   - Assigning `""` to a `:value`-bound var doesn't clear the text input, and
+   - Assigning `""` to a `value`-bound var doesn't clear the text input, and
      the stale text writes back on refocus.
    - A checkbox draws no checked/unchecked glyph; Space toggles state that is
      never shown.
@@ -410,7 +410,7 @@ service, showing a native widget, a slider — not media-specific.
 
 ## Widgets
 
-- **`ui.slider`** — `:value float`, `min`, `max`, `step`, `@change` on
+- **`ui.slider`** — `value ref[float]`, `min`, `max`, `step`, `@change` on
   release and `@input` while dragging, and display-only `marks` (ranges
   with a variant) so a seek bar can show skip and mute ranges. html
   `<input type=range>`, gtk4 `GtkScale`, android `Slider`, fyne
@@ -445,7 +445,7 @@ service, showing a native widget, a slider — not media-specific.
 
 ## Window search
 
-`ui.window`'s `searchable`, `:searching`, `:query`, `searchHint` and
+`ui.window`'s `searchable`, `searching`, `query`, `searchHint` and
 `@search` (design/windows.md) left these:
 
 - **A test's search presses the button only on android.** Elsewhere
@@ -469,7 +469,7 @@ service, showing a native widget, a slider — not media-specific.
 
 ## bubbletea
 
-- [X] Assigning `""` to a `:value`-bound var does not clear the input
+- [X] Assigning `""` to a `value`-bound var does not clear the input
   (`cmd/sngl/testdata/input_cleared_by_write_runs.txt`): the handler's resync
   of the widgets it writes asked `MutatedFields` with no tracker, which
   answers nothing, so no handler ever called `SetValue`.
@@ -570,7 +570,7 @@ service, showing a native widget, a slider — not media-specific.
   Cog Feed's seek slider was rebuilt on every player poll. A test's read of
   the handle still keeps the node in its slot.
 - **An override's loop variable collides with a var bound to its prop
-  in C.** `var k = 0` handed to gtk4's `ui.tabs` as `:selected=k` meets the
+  in C.** `var k = 0` handed to gtk4's `ui.tabs` as `selected=&k` meets the
   override's `for var k, t = items`, whose handler writes `selected = k`:
   the C target captures both as `k` (`.k = s_k, .k = s_k`) and assigns the
   ref to its own value (`state.k->value = state.k`), which gcc refuses. Go
@@ -597,7 +597,7 @@ service, showing a native widget, a slider — not media-specific.
   match with no subject whose conditions read the value is the guard, as the
   spec now says.
 - A generic component's type argument is inferred from an empty literal
-  before a two-way prop: `settings.kept(name="todos", default=[], :value=todos)`
+  before a two-way prop: `settings.kept(name="todos", default=[], value=&todos)`
   over `var todos option[list[Todo]]` is "cannot bind :value: … target must be
   assignable"; `settings.kept[list[Todo]](…)` or `default=[Todo{}]` checks.
 - A map's `==` is the host's on every target: html compares references
@@ -625,7 +625,7 @@ service, showing a native widget, a slider — not media-specific.
   itself is reached through its nodes (`cmd/sngl/testdata/list_runs.txt`).
 - **html: a test's read answered with a spliced library node's bound
   prop is left standing.** `two_way_prop_read_through_id_runs.txt` expects
-  html to fail its first test: `grid` holds `ui.table #t(:selected=sel)`
+  html to fail its first test: `grid` holds `ui.table #t(selected=&sel)`
   beside `ui.text #shown(value="{t.selected}")`, and is built at run time
   under a loop. The optimizer splices the table's body into `grid` (its
   two-way prop is bound), so `t` is the body's `list` and no longer carries

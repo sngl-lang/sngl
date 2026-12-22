@@ -26,6 +26,7 @@ import (
 func main() {
 	write := flag.Bool("w", false, "write the files rather than list them")
 	flag.Parse()
+	loadLibrary("lib")
 	for _, root := range flag.Args() {
 		err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
@@ -66,6 +67,11 @@ func fixFile(path string, write bool) error {
 		return err
 	}
 	src := string(data)
+	if filepath.Ext(path) == ".sngl" {
+		around = siblings(path)
+	} else {
+		around = newDecls()
+	}
 	out := fix(path, src)
 	if out == src {
 		return nil
@@ -85,6 +91,17 @@ var sectionLine = regexp.MustCompile(`(?m)^-- (.+) --\n`)
 
 func fixArchive(path, src string) string {
 	heads := sectionLine.FindAllStringSubmatchIndex(src, -1)
+	around = newDecls()
+	defer func() { around = newDecls() }()
+	for i, h := range heads {
+		end := len(src)
+		if i+1 < len(heads) {
+			end = heads[i+1][0]
+		}
+		if strings.HasSuffix(src[h[2]:h[3]], ".sngl") {
+			around.add(src[h[1]:end])
+		}
+	}
 	var out strings.Builder
 	last := 0
 	for i, h := range heads {
@@ -143,6 +160,30 @@ func fixGo(path, src string) string {
 	return out.String()
 }
 
+// around is what the sources beside the one being rewritten declare: the
+// other files of its directory, or of its archive.
+var around = newDecls()
+
+// siblings is what the sources of path's directory declare. The fixtures of
+// one directory are programs of their own, so a name path declares itself is
+// path's.
+func siblings(path string) *decls {
+	d := newDecls()
+	files, _ := filepath.Glob(filepath.Join(filepath.Dir(path), "*.sngl"))
+	for _, f := range files {
+		if f == path || filepath.Base(filepath.Dir(path)) == "testdata" {
+			continue
+		}
+		if data, err := os.ReadFile(f); err == nil {
+			d.add(string(data))
+		}
+	}
+	if data, err := os.ReadFile(path); err == nil {
+		d.add(string(data))
+	}
+	return d
+}
+
 // edit replaces src[at:end] with text.
 type edit struct {
 	at, end int
@@ -156,10 +197,16 @@ func fixSNGL(path, src string) string {
 	}
 	toks, _ := parser.Tokenize(src)
 	edits := constEdits(path, src, toks)
+	here := around
+	if len(here.twoWay)+len(here.ids) == 0 {
+		here = newDecls()
+		here.add(src)
+	}
+	edits = append(edits, twoWayEdits(path, src, toks, here)...)
 	if len(edits) == 0 {
 		return src
 	}
-	sort.Slice(edits, func(i, j int) bool { return edits[i].at < edits[j].at })
+	sort.SliceStable(edits, func(i, j int) bool { return edits[i].at < edits[j].at })
 	var out strings.Builder
 	last := 0
 	for _, e := range edits {

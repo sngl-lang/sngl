@@ -337,11 +337,10 @@ func (i *Import) IsDot() bool { return i.Alias == "." }
 
 // Param is a parameter in a function, component, or lambda definition.
 type Param struct {
-	Pos           Pos
-	Name          string
-	Type          TypeExpr
-	Default       Expr
-	Bidirectional bool // :name — component binding param
+	Pos     Pos
+	Name    string
+	Type    TypeExpr
+	Default Expr
 	// Const is the `const` prefix: the argument at every call site, and the
 	// default, is known at compile time.
 	Const bool `json:",omitempty"`

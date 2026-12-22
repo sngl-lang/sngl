@@ -100,7 +100,7 @@ func TestParseParamAttrForms(t *testing.T) {
 		{"bare", `component c(#[m] a) node {}`, false},
 		{"typed", `component c(#[m] a int) node {}`, false},
 		{"default", `component c(#[m] a = 1) node {}`, false},
-		{"binding", `component c(#[m] :a int) node {}`, false},
+		{"binding", `component c(#[m] a ref[int] = 0) node {}`, false},
 		{"multiple", `component c(#[m] #[n("x")] a int) node {}`, false},
 		{"lambda", `func f() => func(#[m] a int) => a`, false},
 		{"event", `component c(#[m] @click) node {}`, false},
@@ -139,8 +139,8 @@ func TestFormatParamAttrs(t *testing.T) {
 		"component element(\n    #[some.mark(\"^data-\")]\n    attributes map[string, string],\n) {}")
 
 	assertFormat(t,
-		`component c(#[m] #[n(1)] :a int = 2) node {}`,
-		`component c(#[m] #[n(1)] :a int = 2) node {}`)
+		`component c(#[m] #[n(1)] a ref[int] = 2) node {}`,
+		`component c(#[m] #[n(1)] a ref[int] = 2) node {}`)
 
 	assertFormat(t,
 		`func f() => func(#[m] a int) => a`,
