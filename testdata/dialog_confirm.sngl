@@ -1,5 +1,5 @@
-import . "sngl:test"
 import dialog "sngl:dialog"
+import test "sngl:test"
 import ui "sngl:ui"
 
 // A handler asking the user goes on from the answer, and a test chooses it: it
@@ -63,7 +63,7 @@ component main ui.node {
     ui.text(value="{n} {asked} {after}")
 }
 
-func testATestStartsCancelling(t Test, c main) {
+func testATestStartsCancelling(t test.Test, c main) {
     c.del.click()
     c.named.click()
     t.wait(func() => c.asked == "named", 2000)
@@ -72,7 +72,7 @@ func testATestStartsCancelling(t Test, c main) {
     t.assert(c.n == 0)
 }
 
-func testAccepting(t Test, c main) {
+func testAccepting(t test.Test, c main) {
     t.setContext(dialog.answer, func(message string) => message != "Remove it?")
     c.del.click()
     t.wait(func() => c.n == 1, 2000)
@@ -82,7 +82,7 @@ func testAccepting(t Test, c main) {
     t.assert(c.n == 1)
 }
 
-func testRefusingTheSecond(t Test, c main) {
+func testRefusingTheSecond(t test.Test, c main) {
     t.setContext(dialog.answer, func(message string) => message == "first")
     c.twice.click()
     t.wait(func() => c.asked != "", 2000)
@@ -91,7 +91,7 @@ func testRefusingTheSecond(t Test, c main) {
     t.assert(c.n == 0)
 }
 
-func testAcceptingTwice(t Test, c main) {
+func testAcceptingTwice(t test.Test, c main) {
     t.setContext(dialog.answer, func(message string) => true)
     c.twice.click()
     t.wait(func() => c.after == 1, 2000)
@@ -101,7 +101,7 @@ func testAcceptingTwice(t Test, c main) {
     t.assert(c.asked == "first refused")
 }
 
-func testRefusingTheFirst(t Test, c main) {
+func testRefusingTheFirst(t test.Test, c main) {
     t.setContext(dialog.answer, func(message string) => message == "second")
     c.twice.click()
     t.wait(func() => c.after == 1, 2000)
@@ -113,13 +113,13 @@ func testRefusingTheFirst(t Test, c main) {
     t.assert(c.after == 2)
 }
 
-func testALocalIsKeptAcrossTheAnswer(t Test, c main) {
+func testALocalIsKeptAcrossTheAnswer(t test.Test, c main) {
     c.kept.click()
     t.wait(func() => c.asked != "", 2000)
     t.assert(c.asked == "nothing")
 }
 
-func testReturningAfterTheAnswer(t Test, c main) {
+func testReturningAfterTheAnswer(t test.Test, c main) {
     c.left.click()
     t.wait(func() => c.after == 1, 2000)
     t.assert(c.asked == "left")
