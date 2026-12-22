@@ -1,3 +1,4 @@
+// SKIP(codegen) "html and android have no way to start work without waiting for it; the interpreter runs it"
 import async "sngl:async"
 import test "sngl:test"
 import ui "sngl:ui"
