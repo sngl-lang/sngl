@@ -483,6 +483,9 @@ struct literal by the expected type at its position. The key type `K` must be
 *comparable*: primitives, enums, units, and named structs are comparable;
 lists, maps, and functions are not.
 
+Reading a key the map does not hold, `m[k]`, yields the zero value of `V` and
+adds nothing to the map; a compound write of one, `m[k] += v`, starts from it.
+
 An entry is set by assigning to it, `m[k] = v`, and taken out by
 `m.remove(k)`; removing a key the map does not hold leaves it unchanged. Like
 a list's `push` and `remove`, `remove` writes its receiver in place and

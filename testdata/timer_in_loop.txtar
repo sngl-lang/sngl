@@ -4158,7 +4158,7 @@ body { font-family: system-ui, sans-serif; }
             if (__key2_n > 0) {
               __key2 = __key2 + "#" + String(__key2_n);
             }
-            if (__inst1_live.has(__key2) && __inst1_was_interval.get(__key2) === p.elem) {
+            if (__inst1_live.has(__key2) && (__inst1_was_interval.get(__key2) ?? 0) === p.elem) {
               __n2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
               __n2.__set_tick(() => {
                 state.n__inst0 += 1;
@@ -4225,4 +4225,4 @@ pass sha256:abda5ec747ea10f52ff54e8d4f4dfd34
 -- run/go/gtk4 --
 pass sha256:c50b58d04f3e183fb68e594b821d6bf3
 -- run/none/html --
-pass sha256:905ba1e32e05a0a371dec6ea3e5370b3
+pass sha256:ae6d66c74021de687b9b654a1b2b1afe

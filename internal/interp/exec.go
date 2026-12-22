@@ -420,7 +420,9 @@ func (env *Env) execAssign(s *ir.Assign) error {
 			key := fmt.Sprintf("%v", idx)
 			old, present := m[key]
 			if !present {
-				old = zeroValueFor(target.ExprType())
+				if old, err = env.zeroOf(target.ExprType()); err != nil {
+					return err
+				}
 			}
 			nv, err := ApplyOp(s.Op, old, val, target.ExprType())
 			if err != nil {

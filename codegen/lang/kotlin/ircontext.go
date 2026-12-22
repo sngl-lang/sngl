@@ -1892,6 +1892,9 @@ func ktZeroFor(pkg *ir.Package, t *ir.Type) string {
 		}
 		return "0"
 	case ir.TypeFloat:
+		if t.Bits == 32 {
+			return "0.0f"
+		}
 		return "0.0"
 	case ir.TypeBool:
 		return "false"
@@ -2506,7 +2509,7 @@ func ktMapValZero(pkg *ir.Package, t *ir.Type) string {
 			}
 		}
 	}
-	return ktZeroFor(pkg, t.Elems[1])
+	return KtFieldZero(pkg, t.Elems[1])
 }
 
 // FloatStringFn names the helper `string(<float>)` lowers to, and
