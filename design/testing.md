@@ -402,6 +402,14 @@ These rules keep them agreeing:
   agent T's `fatal` on Kotlin and JavaScript): Go and Kotlin wrote a comment
   in its place, so android ran on past it, and html's agent `assertTrue` was
   fatal, so html stopped at an assert too (`cmd/sngl/testdata/test_must_runs.txt`).
+- **A failed assertion reports both sides**, in one wording:
+  `internal/assertmsg` reads the comparison and hands the interpreter and each
+  emitter the message as text and operands. An emitter evaluates an operand a
+  second time, only once the assertion failed. It writes a string, int, float
+  or bool; for any other type, and for a comparison lowering or folding
+  rewrote, it reports the assertion's source
+  (`cmd/sngl/testdata/test_assert_sides_runs.txt`). Kotlin still reports its
+  condition as generated.
 - **Test bodies are checked last**, after every component and window body:
   an unannotated component var has no type until its body is read.
 - **A call of an instance's method carries the instance in front of its

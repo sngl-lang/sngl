@@ -2,9 +2,11 @@ package javascript
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/assertmsg"
 	"duckfam.us/sngl/ir"
 )
 
@@ -267,13 +269,34 @@ func lowerTestAssert(pkg *ir.Package, s ir.Stmt, jc *JsIRContext) (string, bool)
 	}
 	switch {
 	case ir.IsTestCall(cs.Call, ir.TestAssertID):
-		expr := jc.EvalExpr(cs.Call.Args[1].Value)
-		return fmt.Sprintf("t.assertTrue(%s, %q)", expr, expr), true
+		return fmt.Sprintf("if (!(%s)) t.error(%s)", jc.EvalExpr(cs.Call.Args[1].Value), assertMessage(cs, "assert", jc)), true
 	case ir.IsTestCall(cs.Call, ir.TestMustID):
-		expr := jc.EvalExpr(cs.Call.Args[1].Value)
-		return fmt.Sprintf("if (!(%s)) t.fatal(%q)", expr, expr), true
+		return fmt.Sprintf("if (!(%s)) t.fatal(%s)", jc.EvalExpr(cs.Call.Args[1].Value), assertMessage(cs, "must", jc)), true
 	}
 	return "", false
+}
+
+// assertMessage is what the assertion cs reports when it fails, as a string
+// expression.
+func assertMessage(cs *ir.CallStmt, name string, jc *JsIRContext) string {
+	out := name + " failed: "
+	var parts []string
+	for _, p := range assertmsg.Of(cs.Call.Args[1].Value, assertmsg.Written(cs.AST), assertmsg.Scalar) {
+		if p.Value == nil {
+			out += p.Text
+			continue
+		}
+		text := "String"
+		if p.Value.ExprType().Kind == ir.TypeString {
+			text = "JSON.stringify"
+		}
+		parts = append(parts, strconv.Quote(out), text+"("+jc.EvalExpr(p.Value)+")")
+		out = ""
+	}
+	if out != "" {
+		parts = append(parts, strconv.Quote(out))
+	}
+	return strings.Join(parts, " + ")
 }
 
 // lowerTestSnapshot intercepts `t.snapshot(name)` call statements and

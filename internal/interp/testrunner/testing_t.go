@@ -291,7 +291,7 @@ func (tv *testingT) recordFailure(ae *interp.AssertError, fatal bool) {
 		return
 	}
 	line := 0
-	if a := interp.IRASTOf(ae.Expr); a != nil {
+	if a := ir.ExprAST(ae.Expr); a != nil {
 		line = a.ExprPos().Line
 	}
 	tv.result.Failures = append(tv.result.Failures, codegen.TestFailure{
