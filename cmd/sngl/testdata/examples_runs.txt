@@ -1062,7 +1062,7 @@ sha256:b3371146e8fb9d0863b64f1e3fefe2fd
   ]
 }
 -- testrun/fyne/go/app.sngl/Tour/1 --
-sha256:2f15d38fdde0651372079ccf198b0a30
+sha256:42b6e3e472d4eb57aa905177817fc1a8
 {
   "results": [
     {
@@ -1564,7 +1564,7 @@ sha256:459d2c8cb3d802eeee79702efc28c9bb
   ]
 }
 -- testrun/gtk4/go/app.sngl/Tour/1 --
-sha256:5617412af977dcfabaa1407ae233cdc8
+sha256:1912788a86561549a433512ca4350431
 {
   "results": [
     {
