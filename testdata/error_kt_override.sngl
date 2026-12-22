@@ -34,6 +34,14 @@ component c ui.node {
     #[kt.override("onKeyDown", super=after)] // ERROR(check) "#[kt.override(\"onKeyDown\")] returns a value, so super cannot run after it; say super=before or super=never"
     func down(code int) => code == 4
 
+    var held = false
+
+    #[kt.override("onKeyLongPress", super=never)]
+    func long(code int) bool {
+        held = true // ERROR(check) "one the host calls may where it is marked #[macro.untracked]"
+        return code == 4
+    }
+
     ui.text(value="x")
 }
 

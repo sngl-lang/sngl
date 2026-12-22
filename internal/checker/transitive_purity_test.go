@@ -87,7 +87,7 @@ component main node {
 }
 
 // Transitive purity must see impure calls nested inside container statements,
-// not just top-level call statements. Regression: highestCalledPurity's walker
+// not just top-level call statements. Regression: calledEffects's walker
 // had no case for the container it was written with, so the call was never
 // seen and the wrapper stayed PurityPure (const-foldable).
 func TestTransitivePurityThroughIfBranch(t *testing.T) {

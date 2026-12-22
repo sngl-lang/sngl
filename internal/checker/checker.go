@@ -466,8 +466,11 @@ type checker struct {
 	propDefaultsChecked map[*ir.Component]bool
 	// selfMarks and componentMarks are what #[kt.self] and
 	// #[android.component] said, held for checkHostClass to pair.
-	selfMarks      map[*ir.Var]selfMark
-	componentMarks map[*ir.Component]componentMark
+	selfMarks map[*ir.Var]selfMark
+	// untrackedLocals are the vars declared in a block that are marked
+	// #[macro.untracked], which is refused in a body that is no view.
+	untrackedLocals []*ir.Var
+	componentMarks  map[*ir.Component]componentMark
 	// filterMarks are the intent filters #[android.intentFilter] and
 	// #[android.launcher] said of each component, in the order written, held
 	// for checkHostClass to put on its class. Made at the first.
@@ -4181,8 +4184,7 @@ func (c *checker) finishDeclarations(pkg *ir.Package) {
 			if !hasDeclaredBody(fn) {
 				continue
 			}
-			if p := highestCalledPurity(fn); p > fn.Purity {
-				fn.Purity = p
+			if raiseToCalled(fn) {
 				changed = true
 			}
 		}
@@ -4196,6 +4198,8 @@ func (c *checker) finishDeclarations(pkg *ir.Package) {
 
 	// After the fixpoint, because the rule reads what a handler writes through
 	// the functions it calls and those sets are only complete now.
+	c.refuseUntrackedLocals(pkg)
+	c.checkUntrackedInViews(pkg)
 	c.checkEffectSelfRekey(pkg)
 	c.checkEffectChanges(pkg)
 

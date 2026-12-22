@@ -63,7 +63,7 @@ func timerOf(inst *ir.NodeInst, env *Env, key Key) (MountedTimer, bool) {
 		if arg.Name != tickIntervalProp {
 			continue
 		}
-		v, err := env.Eval(arg.Value)
+		v, err := env.view(arg.Value)
 		if err != nil {
 			return MountedTimer{}, false
 		}

@@ -87,7 +87,7 @@ func (c *checker) reportImpureViewSpreads() {
 	for _, vs := range c.viewSpreads {
 		var culprit *ir.Func
 		_ = ir.WalkExprs(vs.operand, func(e ir.Expr) error {
-			if call, ok := e.(*ir.Call); ok && call.Func.In(c.pkg) != nil && call.Func.In(c.pkg).Purity >= ir.PurityMutates && culprit == nil {
+			if call, ok := e.(*ir.Call); ok && call.Func.In(c.pkg) != nil && hasEffect(call.Func.In(c.pkg)) && culprit == nil {
 				culprit = call.Func.In(c.pkg)
 			}
 			return nil

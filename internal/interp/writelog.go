@@ -63,6 +63,8 @@ type writeLog struct {
 	// watching is how many running effects read the log. With none, nothing is
 	// recorded: a program with no `@update` pays for no log.
 	watching int
+	// held is what the program's views keep of the untracked vars they read.
+	held heldViews
 }
 
 func (l *writeLog) end() int { return l.base + len(l.entries) }
@@ -107,6 +109,7 @@ func (env *Env) canonical() *Env {
 
 // noteWrite records a write to target, if anything is watching.
 func (env *Env) noteWrite(target ir.Expr, kind writeKind, index int, item any) {
+	env.wroteState(target)
 	l := env.writes()
 	if l.watching == 0 {
 		return
@@ -121,6 +124,9 @@ func (env *Env) noteWrite(target ir.Expr, kind writeKind, index int, item any) {
 // NoteReplace records that a harness replaced sym's value in this scope -- a
 // test's `c.n = 1`, which reaches the binding without an assignment statement.
 func (env *Env) NoteReplace(sym ir.Symbol) {
+	if !isUntracked(sym) {
+		env.Redraws()
+	}
 	l := env.writes()
 	if l.watching == 0 {
 		return

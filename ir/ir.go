@@ -1080,7 +1080,14 @@ type Func struct {
 	// Const makes a call a compile-time value (IsConst).
 	Purity Purity
 	Const  bool `json:",omitempty"`
-	IsTest bool
+	// Untracked says the declaration may write state and return a value
+	// (#[macro.untracked]).
+	Untracked bool `json:",omitempty"`
+	// WritesUntracked says a call writes an untracked var, which Purity
+	// leaves out: such a function is Readonly, and calling it twice still
+	// differs from calling it once.
+	WritesUntracked bool `json:",omitempty"`
+	IsTest          bool
 	// KtOverride is the host method `#[kt.override(…)]` says runs this func,
 	// written in a component's body: android's Activity overrides the method
 	// and calls it. Empty for every other function.
@@ -1537,6 +1544,10 @@ type Var struct {
 	// reads: its call site sets it, as it sets a prop, so it is no state of
 	// the instance.
 	Provided bool `json:"-"`
+
+	// Untracked says the var is storage and not state (#[macro.untracked]): a
+	// write of it redraws, derives and fires nothing. Copied with the var.
+	Untracked bool `json:",omitempty"`
 
 	// SelfOf is the host class whose `this` the var is: a #[kt.self] var.
 	// Copied with the var, so the build's copy and each splice's (`__instN`)

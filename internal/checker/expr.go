@@ -4172,6 +4172,7 @@ func (c *checker) checkLocalVarDecl(decl *ast.VarDecl) []ir.Stmt {
 				Name: name,
 				Type: typ,
 			}
+			c.applyLocalMarks(decl, sym)
 			c.refuseVarHandlers(spec, name)
 			c.declare(decl.Pos, sym)
 			c.noteHandleLocal(sym, initExpr)

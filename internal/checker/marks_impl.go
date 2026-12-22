@@ -41,6 +41,7 @@ var markImpls = map[markKey]markImpl{
 	{"language/c", "outs"}:                   markCOuts,
 	{"language/c", "frees"}:                  markCFrees,
 	{"macro", "unusable"}:                    markUnusable,
+	{"macro", "untracked"}:                   markUntracked,
 	{"language/kotlin", "native"}:            markKotlinNative,
 	{"language/kotlin", "source"}:            markKotlinSource,
 	{"language/kotlin", "override"}:          markKotlinOverride,

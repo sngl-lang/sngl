@@ -33,7 +33,7 @@ func (c *checker) checkValueFuncWrites(pkg *ir.Package, funcs []*ir.Func) {
 			return
 		}
 		seen[fn] = true
-		if !returnsValue(fn.Return) {
+		if fn.Untracked || !returnsValue(fn.Return) {
 			return
 		}
 		for _, e := range w.of(fn).effects {
@@ -49,7 +49,11 @@ func (c *checker) checkValueFuncWrites(pkg *ir.Package, funcs []*ir.Func) {
 			}
 			if !reported[pos] {
 				reported[pos] = true
-				c.error(pos, "%s returns a value, so it may not %s %s", label, e.verb, e.object)
+				hint := ""
+				if fn.KtOverride != "" {
+					hint = "; one the host calls may where it is marked #[macro.untracked]"
+				}
+				c.error(pos, "%s returns a value, so it may not %s %s%s", label, e.verb, e.object, hint)
 			}
 			return
 		}
@@ -313,8 +317,12 @@ func writePos(target ir.Expr, at ast.Stmt) ast.Pos {
 }
 
 // add keeps e unless it stays inside the function: a write of the function's
-// own local, or of a parameter that is a copy.
+// own local, or of a parameter that is a copy. A write of an untracked var is
+// no write of state.
 func (b *writeBody) add(e writeEffect) {
+	if v, ok := e.root.(*ir.Var); ok && v.Untracked {
+		return
+	}
 	if e.root != nil && b.own[e.root] && !e.runs {
 		if p, ok := e.root.(*ir.Param); !ok || !passedByRef(p) {
 			return

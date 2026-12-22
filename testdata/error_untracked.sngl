@@ -1,0 +1,69 @@
+// `#[macro.untracked]` marks a var or a function, and an untracked var is
+// refused where a view would have to follow its writes.
+
+import "sngl:platform/none"
+import macro "sngl:macro"
+import ui "sngl:ui"
+
+#[macro.untracked] // ERROR(check) "#[untracked] cannot mark a const"
+const limit = 3
+
+#[macro.untracked] // ERROR(check) "#[untracked] cannot mark a struct"
+struct Row {
+    #[macro.untracked] // ERROR(check) "#[untracked] cannot mark a struct field"
+    name string
+}
+
+#[macro.untracked] // ERROR(check) "#[untracked] cannot mark a component"
+component marked ui.node {
+    ui.text(value="x")
+}
+
+#[macro.untracked] // ERROR(check) "#[untracked] cannot mark an enum"
+enum Side {
+    left
+    right
+}
+
+#[macro.untracked] // ERROR(check) "#[untracked] cannot mark a const func, which writes nothing"
+const func double(n int) => n * 2
+
+#[macro.untracked]
+var kept = 0
+
+#[macro.untracked]
+var draft = ""
+
+#[macro.untracked]
+var rows list[Row]
+
+var tracked = 0
+
+func current() => kept
+
+func plain() int {
+    #[macro.untracked] // ERROR(check) "#[untracked] cannot mark \"n\", a local of a function"
+    var n = 0
+    n += 1
+    tracked += n // ERROR(check) "func plain returns a value, so it may not write \"tracked\""
+    return n
+}
+
+component field(
+    #[macro.untracked] label string,  // ERROR(check) "#[untracked] cannot mark prop \"label\""
+    #[macro.untracked] :value string, // ERROR(check) "#[untracked] cannot mark prop \"value\""
+) ui.node {
+    ui.input(:value=value)
+}
+
+component page ui.node {
+    effect(on=kept, @mount { tracked = 1 })      // ERROR(check) "an effect's `on` reads \"kept\", which is #[macro.untracked]"
+    effect(on=current(), @mount { tracked = 1 }) // ERROR(check) "an effect's `on` reads \"kept\", which is #[macro.untracked]"
+    ui.input(:value=draft)                       // ERROR(check) "cannot bind :value to \"draft\""
+    for var &row = rows {                        // ERROR(check) "cannot bind its element with & over \"rows\""
+        #[macro.untracked]
+        var clicks = 0
+
+        ui.button(text=row.name, @click { row.name = "x" })
+    }
+}

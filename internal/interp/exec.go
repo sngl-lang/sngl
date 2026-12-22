@@ -879,6 +879,7 @@ func writeThroughHandle(m map[string]any, field string, val any) error {
 	}
 	if ce, _ := m["__compEnv"].(*Env); ce != nil && prop.Sym != nil {
 		ce.Set(prop.Sym, val)
+		ce.Redraws()
 	}
 	return nil
 }

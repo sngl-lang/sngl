@@ -480,6 +480,9 @@ type Env struct {
 	// platform runs the checked IR without lowering, the same reason the
 	// interpreter honors For.Else itself, so it answers the question here.
 	caught map[*ir.EventHandler]bool
+	// viewAt is the iterations of its view's loops this scope is inside of,
+	// which tells the copies of one expression apart (heldKey).
+	viewAt string
 	// inst is the instantiation this component scope was entered through, or
 	// nil at the root and for the children-less call form. It is what an emit
 	// needs: the handlers a call site supplied are written there, and the scope
@@ -701,6 +704,7 @@ func (env *Env) scopeCopy() *Env {
 		childEnvs:     childEnvs, // shared reference — cached child envs persist through scope changes
 		callChildEnvs: env.callChildEnvs,
 		parent:        env.parent,
+		viewAt:        env.viewAt,
 		// The instantiation this scope belongs to. A snapshot of a frame is
 		// still that frame, and dropping it broke the one thing that reads it:
 		// an emit finds the nearest enclosing instantiation to know whose
@@ -1413,6 +1417,7 @@ func (env *Env) markCaught(h *ir.EventHandler) {
 	for e := env; e != nil; e = e.parent {
 		if _, ok := e.caught[h]; ok {
 			e.caught[h] = true
+			env.Redraws()
 			return
 		}
 	}
@@ -3400,7 +3405,7 @@ func zeroValueFor(t *ir.Type) any {
 // without this a provider's value was never evaluated at all and every read
 // beneath one answered the context's default.
 func (env *Env) pushContext(ctx *ir.Context, value ir.Expr) (func(), error) {
-	v, err := env.Eval(value)
+	v, err := env.view(value)
 	if err != nil {
 		return func() {}, err
 	}

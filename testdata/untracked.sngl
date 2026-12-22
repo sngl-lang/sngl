@@ -1,0 +1,99 @@
+// `#[macro.untracked]` makes a var storage rather than state, so a function
+// that returns a value may write it, and lets a marked function write state and
+// return a value.
+
+import "sngl:platform/none"
+import macro "sngl:macro"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct Seen {
+    names list[string]
+    last  string
+}
+
+#[macro.untracked]
+var drawn = 0
+
+#[macro.untracked]
+var (
+    seen Seen
+    spare = [0]
+)
+
+var tickets = 0
+
+func bump(n ref[int]) {
+    *n += 1
+}
+
+func next() int {
+    drawn += 1
+    return drawn
+}
+
+func note(name string) bool {
+    if seen.names.contains(name) {
+        return false
+    }
+    seen.names.push(name)
+    seen.last = name
+    bump(&drawn)
+    return true
+}
+
+#[macro.untracked]
+func ticket() int {
+    tickets += 1
+    return tickets
+}
+
+// A caller is not held to what a marked function writes.
+func label() => "no. {ticket()}"
+
+component counter ui.node {
+    #[macro.untracked]
+    var hits = 0
+
+    var shown = 0
+
+    func hit() int {
+        hits += 1
+        return hits
+    }
+
+    #[macro.untracked]
+    func show() int {
+        shown = hits
+        return shown
+    }
+
+    ui.text #lab(value="{hits} {shown}")
+    ui.button #add(text="hit", @click { hit() })
+    ui.button #sync(text="show", @click { show() })
+}
+
+func testStorageIsReadAsItIs(t test.Test) {
+    t.assert(next() == 1)
+    t.assert(next() == 2)
+    t.assert(note("a"))
+    t.assert(!note("a"))
+    t.assert(seen.last == "a")
+    t.assert(drawn == 3)
+    spare[0] = 4
+    t.assert(spare[0] == 4)
+}
+
+func testAMarkedFuncWritesState(t test.Test) {
+    t.assert(label() == "no. 1")
+    t.assert(tickets == 1)
+}
+
+func testTheViewKeepsWhatItDrew(t test.Test, c counter) {
+    t.assert(c.lab.value == "0 0")
+    c.add.click()
+    c.add.click()
+    t.assert(c.lab.value == "0 0")
+    c.sync.click()
+    t.assert(c.lab.value == "2 2")
+}
