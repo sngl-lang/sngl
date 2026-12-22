@@ -400,7 +400,13 @@ node of a slot body that reads state into a synthesized component
 reads becomes a prop, read at the site as the subtree wrote it (`liftValues`) -- a
 synthesized var such as the context lowering's `__ctx_locale` stays one, which
 html binds on the page rather than on `state` -- and the slot keeps the instances across renders as it
-keeps any other. passReactivity's `registerSlotBodyDeps` then subscribes such
+keeps any other. What it reads of an `&` loop's element (`ir.Index.LoopElem`) is
+one prop, `jobs[i].n`, and never the list and the index: each prop has a setter
+of its own, and a copy kept past a removal was handed the shorter list while it
+held its old index (`cmd/sngl/testdata/loop_identity_runs.txt`). An index the
+program wrote is still lifted read by read, since it may stand under a test of
+its range that the site does not make, and a component handed a list and an
+index into it by its caller is still set one prop at a time. passReactivity's `registerSlotBodyDeps` then subscribes such
 an instance's props to the vars they read rather than the slot to them, and a
 write hands every live instance at the site the new value through its setter
 (`liveUpdaters`, a loop over the site's registry). A prop reading something
@@ -541,13 +547,29 @@ the instance's own, or on android a parameter, so `passInstancePlaces` writes a
 copy and reports that, after the inliners have settled which components are
 built: rewritten before them, a spliced component's `push` became a
 replacement, and the caller's `@insert` heard an `@update`. A component built at
-run time still reports one, since what crosses is a value. A write inside what
-the block assigned the prop last, `tags = []; tags.push(x)`, is a write of the
-local holding it, so passPropBindings reports that one wherever the body ends
-up. Kotlin's generator already rebuilds a data class to write a field and
-reports a prop's, so a struct's field takes the copy there only where the
-block reads the prop again: two writes in a row otherwise both started from
-the parameter (`cmd/sngl/testdata/two_way_list_in_place_runs.txt`).
+run time still reports one, since what crosses is a value.
+
+**The local holding a write stands in for the prop only where nothing else can
+write it.** Each write is reported as it is made, and the caller answers before
+the next statement, so the prop -- the caller's place, or the instance's cell --
+is what the next one reads. passPropBindings holds a written value in a local
+for the reads after it all the same, which a control given a one-way value
+needs, and a statement that may itself write the prop ends that: a write in a
+block it holds, a call of a function of the component that writes one or of a
+closure that may, a wait (`writtenUnder`). A closure never reads the local,
+since it may run after a later write. Carried past those, a push after a call of
+`addOne` lost what `addOne` pushed, and a push under an `if` changed the local
+alone. C lifts a lambda out of the component before passInstancePlaces, so
+there the places one writes are reported with the bindings.
+
+On android the parameter holds the old value until the next composition, so a
+composable one of whose bodies may read the prop after writing it
+(`readAfterWrite`, noted in `Package.HeldProps`) shadows the parameter with a
+`mutableStateOf` cell, set from it at each composition, and its write-back with
+one that writes the cell first (`emitHeldProps`). Kotlin's generator rebuilds a
+`go:` record to write a field and reports a prop's, so one of those takes the
+copy only where the block reads the prop again
+(`cmd/sngl/testdata/two_way_list_in_place_runs.txt`).
 
 **What a composable remembers reads the props it holds now.** A prop on android
 is a parameter, which no snapshot observes, so whatever outlives a composition
@@ -913,8 +935,10 @@ build ends, as a component's own first settle runs after its body: a mount
 answering at once patched a node the build had not made yet
 (`cmd/sngl/testdata/instance_mount_during_first_build_runs.txt`). fyne's
 generator holds them (`golang.HoldMountsDuring`); on gtk4 and win32, in Go
-and in C, passPlacement does (`heldMounts`), settling them in the order they
-were built and after the page's own, as the interpreter mounts them. Each
+and in C, passPlacement does (`heldMounts`), settling them after the page's own and siblings in the order
+the page places them, as the interpreter mounts them. A child built inside
+another instance is not a sibling: the interpreter mounts the row first, and
+these targets the child, which finishes building first. Each
 constructor takes a ticket and waits in a map of its record's type, since no
 language holds two types in one list, and a record destroyed while it waits
 leaves the map, since C has given its memory back

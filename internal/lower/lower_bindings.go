@@ -21,8 +21,6 @@ var passPropBindings = pass{
 	apply:   lowerAllPropBindings,
 }
 
-// passInstancePlaces reports a write inside a two-way prop, `tags.push(x)`,
-// from a component built at run time.
 var passInstancePlaces = pass{
 	name:    "InstancePlaces",
 	enabled: func(Features) bool { return true },
@@ -36,18 +34,33 @@ var passInstancePlaces = pass{
 					continue
 				}
 				at := reportPlaces
-				// Kotlin's generator reports a field write (rebuildStructPath).
-				if opts.Language == "kotlin" && p.Type != nil && p.Type.Kind == ir.TypeStruct {
+				// Kotlin's generator reports a write of a bridge record's field
+				// (rebuildStructPath).
+				if opts.Language == "kotlin" && goRecord(pkg, p.Type) {
 					at = reportPlacesReadAfter
 				}
-				rewritePropMutationsToEmit(pkg, c, p.Name, p.Type, at)
+				prop := rewritePropMutationsToEmit(pkg, c, p.Name, p.Type, at)
+				if opts.Language == "kotlin" && prop.readAfterWrite(c) {
+					if pkg.HeldProps == nil {
+						pkg.HeldProps = map[*ir.Param]bool{}
+					}
+					pkg.HeldProps[p.Sym] = true
+				}
 			}
 		}
 		return nil
 	},
 }
 
-func lowerAllPropBindings(pkg *ir.Package, _ Features, _ Options) error {
+func goRecord(pkg *ir.Package, t *ir.Type) bool {
+	if t == nil || t.Kind != ir.TypeStruct {
+		return false
+	}
+	sd, ok := t.Decl.In(pkg).(*ir.StructDef)
+	return ok && sd.Foreign.Name != "" && sd.Foreign.Scheme == "" && !sd.Foreign.Marked
+}
+
+func lowerAllPropBindings(pkg *ir.Package, caps Features, _ Options) error {
 	if pkg == nil {
 		return nil
 	}
@@ -84,6 +97,18 @@ func lowerAllPropBindings(pkg *ir.Package, _ Features, _ Options) error {
 		})
 	}
 	visit(pkg)
+	if caps.Lambda {
+		return nil
+	}
+	// passLambda lifts a lambda out of the component before
+	// passInstancePlaces looks for the places it writes.
+	for _, c := range pkg.Components {
+		for _, p := range c.Props {
+			if p.Bidirectional && hasBindingEvent(c, p.Name) {
+				rewritePropMutationsToEmit(pkg, c, p.Name, p.Type, reportLambdaPlaces)
+			}
+		}
+	}
 	return nil
 }
 
@@ -181,19 +206,21 @@ type placeWrites int
 
 const (
 	leavePlaces placeWrites = iota
+	reportLambdaPlaces
 	reportPlaces
 	reportPlacesReadAfter
 )
 
 // rewritePropMutationsToEmit rewrites every Assign/Toggle targeting propName
 // in comp.Body and comp.Funcs to emit the corresponding event instead.
-func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName string, propType *ir.Type, at placeWrites) {
+func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName string, propType *ir.Type, at placeWrites) propRef {
 	prop := propRef{pkg: pkg, name: propName}
 	for _, p := range comp.Props {
 		if p.Name == propName {
 			prop.sym = p.Sym
 		}
 	}
+	prop.callees(comp)
 	n := 0
 	_ = ir.Walk(comp, func(nd ir.Node) error {
 		if lv, ok := nd.(*ir.LocalVar); ok && strings.Contains(lv.Name, "_"+propName+wroteMark) {
@@ -204,15 +231,13 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 	var walk func([]ir.Stmt) []ir.Stmt
 	walk = func(stmts []ir.Stmt) []ir.Stmt {
 		out := make([]ir.Stmt, 0, len(stmts))
-		// What the body wrote last, which a read after it in this block
-		// reads: the write is a report the caller answers in its own time,
-		// and a component built at run time on android, whose caller writes
-		// the prop back at its next recomposition, read in `value = x;
-		// change(value)` the value it held before.
-		// Held in a local only where something after it reads it, since a
-		// handler's local is declared again wherever the handler is spliced.
+		// What this block wrote last, which stands in for the prop in the
+		// statements after it that cannot write the prop themselves.
 		var wrote *ir.Var
 		for i, s := range stmts {
+			if wrote != nil && prop.writtenUnder(s) {
+				wrote = nil
+			}
 			if wrote != nil {
 				readWritten(s, prop, wrote)
 			}
@@ -234,6 +259,14 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 					continue
 				}
 			}
+			for _, f := range lambdaBodiesIn(s) {
+				outer := at
+				if at == reportLambdaPlaces {
+					at = reportPlaces
+				}
+				f.Block = walk(f.Block)
+				at = outer
+			}
 			out = append(out, rewriteStmtPropMutation(s, walk))
 		}
 		return out
@@ -242,7 +275,7 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 	for _, fn := range comp.Funcs {
 		fn.Block = walk(fn.Block)
 	}
-	// Walk timer handler blocks.
+	return prop
 }
 
 // propMutation is the report an Assign or Toggle of propName becomes: the new
@@ -286,16 +319,7 @@ func propPlaceMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Ty
 	if cs, ok := s.(*ir.CallStmt); ok {
 		place = mutatingCallReceiver(prop.pkg, cs.Call)
 	}
-	root := place
-	for {
-		if sel, ok := root.(*ir.Select); ok {
-			root = sel.Operand
-		} else if ix, ok := root.(*ir.Index); ok {
-			root = ix.Operand
-		} else {
-			break
-		}
-	}
+	root := placeRoot(place)
 	if place == nil || !prop.is(root) && (wrote == nil || !isVarRef(prop.pkg, root, wrote)) {
 		return nil, nil, false
 	}
@@ -318,6 +342,19 @@ func propPlaceMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Ty
 	}, true
 }
 
+func placeRoot(place ir.Expr) ir.Expr {
+	for {
+		switch x := place.(type) {
+		case *ir.Select:
+			place = x.Operand
+		case *ir.Index:
+			place = x.Operand
+		default:
+			return place
+		}
+	}
+}
+
 func isVarRef(pkg *ir.Package, e ir.Expr, v *ir.Var) bool {
 	id, ok := e.(*ir.Ident)
 	return ok && id.Sym.In(pkg) == ir.Symbol(v)
@@ -337,7 +374,8 @@ func readsProp(stmts []ir.Stmt, prop propRef) bool {
 }
 
 // readWritten points s's reads of prop at wrote, the value the block wrote
-// it last. A write's target is no read.
+// it last. A write's target is no read, and a lambda's may run after a later
+// write.
 func readWritten(s ir.Stmt, prop propRef, wrote *ir.Var) {
 	targets := map[ir.Expr]bool{}
 	_ = ir.Walk(s, func(n ir.Node) error {
@@ -347,6 +385,9 @@ func readWritten(s ir.Stmt, prop propRef, wrote *ir.Var) {
 		return nil
 	})
 	_ = ir.Walk(s, func(n ir.Node) error {
+		if _, ok := n.(*ir.Lambda); ok {
+			return ir.SkipDir
+		}
 		if id, ok := n.(*ir.Ident); ok && prop.is(id) && !targets[id] {
 			id.Name, id.Sym = wrote.Name, ir.SymRef(wrote)
 		}
@@ -362,6 +403,12 @@ type propRef struct {
 	pkg  *ir.Package
 	name string
 	sym  *ir.Param
+	// writers and readers are the component's funcs that write the prop or
+	// read it, themselves or through one they call.
+	writers, readers map[*ir.Func]bool
+	// lambdaWrites says a lambda of the component writes it, so a call of a
+	// func value may.
+	lambdaWrites bool
 }
 
 func (p propRef) is(e ir.Expr) bool {
@@ -375,8 +422,142 @@ func (p propRef) is(e ir.Expr) bool {
 	return p.sym != nil && id.Sym.In(p.pkg) == ir.Symbol(p.sym)
 }
 
+func (p *propRef) callees(comp *ir.Component) {
+	p.writers, p.readers = map[*ir.Func]bool{}, map[*ir.Func]bool{}
+	_ = ir.Walk(comp, func(n ir.Node) error {
+		if l, ok := n.(*ir.Lambda); ok && l.Func != nil && !p.lambdaWrites {
+			_ = ir.Walk(l.Func.Block, func(n ir.Node) error {
+				p.lambdaWrites = p.lambdaWrites || p.written(n)
+				return nil
+			})
+		}
+		return nil
+	})
+	for grown := true; grown; {
+		grown = false
+		for _, fn := range comp.Funcs {
+			_ = ir.Walk(fn.Block, func(n ir.Node) error {
+				if !p.writers[fn] && p.writes(n) {
+					p.writers[fn], grown = true, true
+				}
+				if !p.readers[fn] && p.reads(n) {
+					p.readers[fn], grown = true, true
+				}
+				return nil
+			})
+		}
+	}
+}
+
+// written reports whether n itself writes the prop, or a place inside it.
+func (p propRef) written(n ir.Node) bool {
+	place := placeWritten(n)
+	switch x := n.(type) {
+	case *ir.Emit:
+		return x.Name == p.name
+	case *ir.Call:
+		place = mutatingCallReceiver(p.pkg, x)
+	}
+	return place != nil && p.is(placeRoot(place))
+}
+
+func (p propRef) writes(n ir.Node) bool {
+	if c, ok := n.(*ir.Call); ok && (p.writers[c.Func.In(p.pkg)] || c.Callee != nil && p.lambdaWrites) {
+		return true
+	}
+	return p.written(n)
+}
+
+func (p propRef) reads(n ir.Node) bool {
+	switch x := n.(type) {
+	case *ir.Call:
+		return p.readers[x.Func.In(p.pkg)]
+	case *ir.Ident:
+		return p.is(x)
+	}
+	return false
+}
+
+// writtenUnder reports whether running s may write the prop other than as s
+// itself does: in a block or a lambda it holds, by a call, or while it waits.
+func (p propRef) writtenUnder(s ir.Stmt) bool {
+	if ir.StmtHasAsyncCall(s) {
+		return true
+	}
+	own, _ := s.(*ir.CallStmt)
+	found := false
+	_ = ir.Walk(s, func(n ir.Node) error {
+		if n == ir.Node(s) || own != nil && n == ir.Node(own.Call) && p.written(n) {
+			return nil
+		}
+		if p.writes(n) {
+			found = true
+			return ir.SkipAll
+		}
+		return nil
+	})
+	return found
+}
+
+// readAfterWrite reports whether a body of comp may read the prop after
+// writing it: later in the body, in the next round of a loop or the next call
+// of a lambda, or once a wait is over.
+func (p propRef) readAfterWrite(comp *ir.Component) bool {
+	found := false
+	both := func(n ir.Node) bool {
+		var reads, writes bool
+		_ = ir.Walk(n, func(n ir.Node) error {
+			reads, writes = reads || p.reads(n), writes || p.writes(n)
+			return nil
+		})
+		return reads && writes
+	}
+	body := func(stmts []ir.Stmt) {
+		// A write reads what it is made from first, so it counts from the
+		// next statement on.
+		wrote, writing := false, false
+		_ = ir.Walk(stmts, func(n ir.Node) error {
+			if _, ok := n.(ir.Stmt); ok {
+				wrote = wrote || writing
+			}
+			switch x := n.(type) {
+			case *ir.Lambda, *ir.For:
+				found = found || both(x)
+			case *ir.Call:
+				wrote = wrote || len(p.writers) > 0 && ir.ExprHasAsyncCall(x)
+			}
+			found = found || wrote && p.reads(n)
+			writing = writing || p.writes(n)
+			return nil
+		})
+	}
+	for _, fn := range comp.Funcs {
+		body(fn.Block)
+	}
+	_ = ir.Walk(comp.Stmts, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.NodeInst:
+			for _, h := range x.Handlers {
+				if h.Func != nil {
+					body(h.Func.Block)
+				}
+			}
+		case *ir.ErrorBoundary:
+			if x.Handler != nil && x.Handler.Func != nil {
+				body(x.Handler.Func.Block)
+			}
+		case *ir.Lambda:
+			if x.Func != nil {
+				body(x.Func.Block)
+			}
+		}
+		return nil
+	})
+	return found
+}
+
 // rewriteStmtPropMutation converts Assign/Toggle targeting propName nested in
-// s into an Emit, recursing into nested blocks.
+// s into an Emit, recursing into nested blocks but no lambda.
 func rewriteStmtPropMutation(s ir.Stmt, walk func([]ir.Stmt) []ir.Stmt) ir.Stmt {
 	// Every block of the view (ir.ViewBlocks), a population of a node's slot
 	// among them: a table writes its `selected` from the row its list's
@@ -393,9 +574,6 @@ func rewriteStmtPropMutation(s ir.Stmt, walk func([]ir.Stmt) []ir.Stmt) ir.Stmt 
 			if x.Handlers[j].Func != nil {
 				x.Handlers[j].Func.Block = walk(x.Handlers[j].Func.Block)
 			}
-		}
-		for _, f := range propLambdas(x) {
-			f.Block = walk(f.Block)
 		}
 	case *ir.ErrorBoundary:
 		if x.Handler != nil && x.Handler.Func != nil {

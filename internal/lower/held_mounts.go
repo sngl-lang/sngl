@@ -7,8 +7,6 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// heldMounts holds an instance's first settle until the page's first build
-// ends (design/instances.md).
 type heldMounts struct {
 	building *ir.Var
 	tickets  *ir.Var

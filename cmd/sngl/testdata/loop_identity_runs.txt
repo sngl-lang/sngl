@@ -9,6 +9,11 @@
 # keyed_ref.sngl binds the element by `&` where its type has a `key()`, which
 # is still the copy's identity. The key read a variable the lowering had
 # replaced with an index into the list, and named nothing on any target.
+#
+# drawn.sngl draws a node straight from such an element. The copy a removal kept
+# was handed the shorter list and then its new index, and read past the end in
+# between. Its board is a component spliced into the page, where the loop was
+# given its identities a second time and did not compile.
 
 sngl test --platform=none app.sngl
 stdout '^ok +6 tests, 0 failures$'
@@ -45,6 +50,30 @@ stdout '^ok +2 tests, 0 failures$'
 
 sngl test --platform=android keyed_ref.sngl
 stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=none drawn.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=html drawn.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=bubbletea drawn.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=fyne drawn.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=gtk4 drawn.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=win32 drawn.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --target cgtk4 drawn.sngl
+stdout '^ok +6 tests, 0 failures$'
+
+sngl test --platform=android drawn.sngl
+stdout '^ok +6 tests, 0 failures$'
 
 -- app.sngl --
 // A copy of a view loop's body is told from the others by its element's
@@ -203,8 +232,104 @@ func testACopyFollowsItsKey(t test.Test, c page) {
 ui.app {
     page
 }
+-- drawn.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct job {
+    id   int
+    n    int
+    tags list[string]
+
+    func key() => id
+}
+
+component board(:rows list[job]) ui.node {
+    for var i, &r = rows {
+        ui.button #q(text="{i}:{r.n}:{r.tags.length() > 0 ? r.tags[0] : "-"}", @click { r.n += 1 })
+    }
+}
+
+component page ui.node {
+    var jobs = [job{id=1, n=10}, job{id=2, n=20, tags=["b"]}, job{id=3, n=30}]
+    for var &x = jobs {
+        ui.button #p(text="{x.n}", @click { x.n += 1 })
+    }
+    board #b(:rows=jobs)
+    ui.text(value="{jobs.length()}")
+}
+
+func testRemoveTheFirst(t test.Test, c page) {
+    c.jobs.remove(0)
+    t.assert(c.p[0].text == "20")
+    t.assert(c.p[1].text == "30")
+    t.assert(c.b.q[0].text == "0:20:b")
+    c.p[0].click()
+    c.b.q[1].click()
+    t.assert(c.jobs[0].n == 21)
+    t.assert(c.jobs[1].n == 31)
+    t.assert(c.p[1].text == "31")
+}
+
+func testRemoveTheMiddle(t test.Test, c page) {
+    c.jobs.remove(1)
+    t.assert(c.p[0].text == "10")
+    t.assert(c.p[1].text == "30")
+    t.assert(c.b.q[1].text == "1:30:-")
+    c.p[1].click()
+    t.assert(c.jobs[1].n == 31)
+}
+
+func testRemoveTheLast(t test.Test, c page) {
+    c.jobs.remove(2)
+    t.assert(c.p[1].text == "20")
+    t.assert(c.b.q[1].text == "1:20:b")
+    c.p[1].click()
+    t.assert(c.b.q[1].text == "1:21:b")
+}
+
+func testInsertAtTheFront(t test.Test, c page) {
+    c.jobs.insert(0, job{id=4, n=40})
+    t.assert(c.p[0].text == "40")
+    t.assert(c.p[1].text == "10")
+    t.assert(c.p[3].text == "30")
+    t.assert(c.b.q[2].text == "2:20:b")
+    c.p[3].click()
+    t.assert(c.jobs[3].n == 31)
+}
+
+func testReorder(t test.Test, c page) {
+    c.jobs = [c.jobs[2], c.jobs[0], c.jobs[1]]
+    t.assert(c.p[0].text == "30")
+    t.assert(c.p[1].text == "10")
+    t.assert(c.b.q[2].text == "2:20:b")
+    c.p[0].click()
+    t.assert(c.jobs[0].n == 31)
+}
+
+func testClear(t test.Test, c page) {
+    c.jobs.clear()
+    c.jobs.push(job{id=5, n=50})
+    t.assert(c.p[0].text == "50")
+    c.b.q[0].click()
+    t.assert(c.p[0].text == "51")
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:021f30d43cd604845ecd50546156c43a
+sha256:42b1d3b123fd86d6344fbdfcfc45080b
 {
   "results": [
     {
@@ -233,8 +358,38 @@ sha256:021f30d43cd604845ecd50546156c43a
     }
   ]
 }
+-- testrun/android/kotlin/drawn.sngl/page/1 --
+sha256:e7fd3d128fc70a8ffcb1a48549ab10d2
+{
+  "results": [
+    {
+      "Desc": "Clear",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertAtTheFront",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheLast",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheMiddle",
+      "Passed": true
+    },
+    {
+      "Desc": "Reorder",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/android/kotlin/keyed_ref.sngl/page/1 --
-sha256:08507fcd05249e67f98eb1addb2a176b
+sha256:2eb8ced7fbd37331cefabf99770c82e2
 {
   "results": [
     {
@@ -248,7 +403,7 @@ sha256:08507fcd05249e67f98eb1addb2a176b
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:92fbfde6db7a0a769ae566df469121fb
+sha256:a00451ba09dc59cc2d1487c65c4efac8
 {
   "results": [
     {
@@ -277,8 +432,38 @@ sha256:92fbfde6db7a0a769ae566df469121fb
     }
   ]
 }
+-- testrun/bubbletea/go/drawn.sngl/page/1 --
+sha256:dac20eca286e43843f923498f58aafee
+{
+  "results": [
+    {
+      "Desc": "Clear",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertAtTheFront",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheLast",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheMiddle",
+      "Passed": true
+    },
+    {
+      "Desc": "Reorder",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/bubbletea/go/keyed_ref.sngl/page/1 --
-sha256:e1b8e0382626ffdeb7552b91f14634d3
+sha256:b916350b388097758139d0552cc48fdd
 {
   "results": [
     {
@@ -292,7 +477,7 @@ sha256:e1b8e0382626ffdeb7552b91f14634d3
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:622804983e59a53fb6afde00097a92f2
+sha256:f7d2e9dc99aab82332bdcb075e9cfd1d
 {
   "results": [
     {
@@ -321,8 +506,38 @@ sha256:622804983e59a53fb6afde00097a92f2
     }
   ]
 }
+-- testrun/fyne/go/drawn.sngl/page/1 --
+sha256:8a7838c769bfa2976f01c51584cb4e27
+{
+  "results": [
+    {
+      "Desc": "Clear",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertAtTheFront",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheLast",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheMiddle",
+      "Passed": true
+    },
+    {
+      "Desc": "Reorder",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/fyne/go/keyed_ref.sngl/page/1 --
-sha256:a74c341792b98095801511066d7f672e
+sha256:26dd5b07eec55752bc550db74e00c700
 {
   "results": [
     {
@@ -335,8 +550,38 @@ sha256:a74c341792b98095801511066d7f672e
     }
   ]
 }
+-- testrun/gtk4/c/drawn.sngl/page/1 --
+sha256:1fc01bb48f3627f1cdb95241aaa792ed
+{
+  "results": [
+    {
+      "Desc": "RemoveTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheMiddle",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheLast",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertAtTheFront",
+      "Passed": true
+    },
+    {
+      "Desc": "Reorder",
+      "Passed": true
+    },
+    {
+      "Desc": "Clear",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:471407f5f23bbce7ce4b755c3f3e5d8c
+sha256:44dd16f0ef6621205c87f38bc6c93715
 {
   "results": [
     {
@@ -365,8 +610,38 @@ sha256:471407f5f23bbce7ce4b755c3f3e5d8c
     }
   ]
 }
+-- testrun/gtk4/go/drawn.sngl/page/1 --
+sha256:4e9e618ca21d73fde57dfef09a7c36fc
+{
+  "results": [
+    {
+      "Desc": "Clear",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertAtTheFront",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheLast",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheMiddle",
+      "Passed": true
+    },
+    {
+      "Desc": "Reorder",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/gtk4/go/keyed_ref.sngl/page/1 --
-sha256:5f338d7f703e0ac495a63e73a46785b7
+sha256:174cbc6c87eec598526bcd0ba05d82bd
 {
   "results": [
     {
@@ -380,7 +655,7 @@ sha256:5f338d7f703e0ac495a63e73a46785b7
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:3f81f2b4c2fed3733499140aa5569a3d
+sha256:6bb95552b403185b3d4ea1fec5ef1624
 {
   "results": [
     {
@@ -409,8 +684,38 @@ sha256:3f81f2b4c2fed3733499140aa5569a3d
     }
   ]
 }
+-- testrun/html/none/drawn.sngl/page/1 --
+sha256:bbe1a13eda11ce36ddc8d112b45d47f0
+{
+  "results": [
+    {
+      "Desc": "Clear",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertAtTheFront",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheLast",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheMiddle",
+      "Passed": true
+    },
+    {
+      "Desc": "Reorder",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/html/none/keyed_ref.sngl/page/1 --
-sha256:1cc8f4146900749638c979001c640b5d
+sha256:4f4673fc47c566f981fa4f29459ad830
 {
   "results": [
     {
@@ -419,6 +724,36 @@ sha256:1cc8f4146900749638c979001c640b5d
     },
     {
       "Desc": "AWriteReachesItsElement",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/drawn.sngl/page/1 --
+sha256:3476a6d9343d7bf331d57ead6b56c873
+{
+  "results": [
+    {
+      "Desc": "Clear",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertAtTheFront",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheLast",
+      "Passed": true
+    },
+    {
+      "Desc": "RemoveTheMiddle",
+      "Passed": true
+    },
+    {
+      "Desc": "Reorder",
       "Passed": true
     }
   ]

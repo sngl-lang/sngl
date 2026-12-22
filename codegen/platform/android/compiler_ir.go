@@ -1417,6 +1417,10 @@ func emitScreenComposable(body *strings.Builder, v activityView, sc screenCompos
 
 func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx *codegen.CodegenCtx, kc *kotlin.KtIRContext, cfg Config, combo androidtc.Combo, screen *codegen.Screen, nav *androidNav, present map[string]bool, reads []codegen.InstanceRead) {
 	fmt.Fprintf(b, "\n@%s\n", kc.Name(ktComposable))
+	held := slices.DeleteFunc(slices.Clone(cc.Props), func(p *ir.Prop) bool { return !ctx.Pkg.HeldProps[p.Sym] })
+	if len(held) > 0 {
+		b.WriteString("@Suppress(\"NAME_SHADOWING\")\n")
+	}
 	var params []string
 	for _, p := range cc.Props {
 		ktType := kotlin.IRTypeToKt(ctx.Pkg, p.Type)
@@ -1448,6 +1452,7 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		params = append(params, testTagParam+`: String = ""`)
 	}
 	fmt.Fprintf(b, "fun %s(%s) {\n", exportName(cc.Component.Name), strings.Join(params, ", "))
+	emitHeldProps(b, ctx.Pkg, held, kc)
 
 	// Its signature is written outside it, and what it holds inside, where
 	// a read of the activity is of the one it is composed in (composedKC).
@@ -1545,6 +1550,19 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 	}
 
 	b.WriteString("}\n")
+}
+
+// emitHeldProps shadows each held prop with a cell set to the parameter at
+// every composition, and its write-back with one that writes the cell first.
+func emitHeldProps(b *strings.Builder, pkg *ir.Package, held []*ir.Prop, kc *kotlin.KtIRContext) {
+	for _, p := range held {
+		stateDelegate(kc)
+		t, on, cell := kotlin.IRTypeToKt(pkg, p.Type), eventParamName(p.Name), "__held_"+p.Name
+		fmt.Fprintf(b, "    val %s = %s { %s<%s>(%s) }\n", cell, kc.Name(ktRemember), kc.Name(ktMutableStateOf), t, p.Name)
+		fmt.Fprintf(b, "    %s.value = %s\n", cell, p.Name)
+		fmt.Fprintf(b, "    val %s by %s\n", p.Name, cell)
+		fmt.Fprintf(b, "    val %s: ((%s) -> Unit)? = { __v ->\n        %s.value = __v\n        %s?.invoke(__v)\n    }\n", on, t, cell, on)
+	}
 }
 
 // readsOf is each distinct member reads reads or calls through an instance of

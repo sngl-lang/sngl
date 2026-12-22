@@ -1021,6 +1021,9 @@ func (kc *KtIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 					return "var " + n.Name + " = mutableMapOf" + rest
 				}
 			}
+			if ir.IsValueCopy(n.Init) {
+				return "var " + n.Name + " = " + strings.TrimSuffix(initStr, ".toMap()") + ".toMutableMap()"
+			}
 		}
 		// A variant's class is narrower than the sealed class a later write
 		// may hold another variant of, `null` alone infers `Nothing?`, and a
