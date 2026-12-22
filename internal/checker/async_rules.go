@@ -120,6 +120,7 @@ func (c *checker) refuseAsyncEffectsInViews() {
 		})
 		return known[fn]
 	}
+	reported := map[ast.Pos]bool{}
 	refuse := func(e ir.Expr) {
 		if e == nil {
 			return
@@ -129,7 +130,8 @@ func (c *checker) refuseAsyncEffectsInViews() {
 			case *ir.Lambda:
 				return ir.SkipDir
 			case *ir.Call:
-				if fn := effectOf(x.Func.In(c.pkg)); fn != nil && x.AST != nil {
+				if fn := effectOf(x.Func.In(c.pkg)); fn != nil && x.AST != nil && !reported[x.AST.Pos] {
+					reported[x.AST.Pos] = true
 					name := fn.Name
 					if recv := fn.RecvName(); recv != "" {
 						name = recv + "." + name

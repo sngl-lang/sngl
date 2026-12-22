@@ -3,6 +3,17 @@
 import dialog "sngl:dialog"
 import ui "sngl:ui"
 
+struct Pair {
+    a bool
+    b bool
+}
+
+func pair() => Pair{a=sure(), b=false}
+
+component both(a bool, b bool) ui.node {
+    ui.text(value="{a}{b}")
+}
+
 func sure() => dialog.Alert.confirm("computed?")
 
 component main ui.node {
@@ -13,6 +24,7 @@ component main ui.node {
     if dialog.Alert.confirm("view?") {                       // ERROR(check) "Alert.confirm waits for an answer, which a view cannot"
         ui.text(value="{n}")
     }
+    both(...pair()) // ERROR(check) "Alert.confirm waits for an answer, which a view cannot" // ERROR(check) "a spread in a view body reads its operand once per field, and pair has an effect"
     ui.button(text="ok", @click {
         if sure() {
             n = 0

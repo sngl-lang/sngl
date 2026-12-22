@@ -1,4 +1,4 @@
-import dialog "sngl:dialog"
+import macro "sngl:macro"
 import . "sngl:ui"
 
 struct Row {
@@ -6,7 +6,13 @@ struct Row {
     count int
 }
 
-func next() => Row{title="t", count=dialog.Alert.confirm("More?") ? 1 : 0}
+var drawn = 0
+
+#[macro.untracked]
+func next() Row {
+    drawn += 1
+    return Row{title="t", count=drawn}
+}
 
 func row(i int) => Row{title="r", count=i}
 
