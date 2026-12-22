@@ -1285,6 +1285,23 @@ component main node {
 `)
 }
 
+func TestAValueFuncMayAskTheHost(t *testing.T) {
+	expectNoErrors(t, `
+import dialog "sngl:dialog"
+import . "sngl:ui"
+
+func sure() bool {
+	return dialog.Alert.confirm("Delete?")
+}
+
+component main node {
+	var kept = true
+
+	button(text="{kept}", @click { kept = !sure() })
+}
+`)
+}
+
 func TestAnonymousWindowHasEmptyName(t *testing.T) {
 	src, err := os.ReadFile("../../testdata/window_anonymous_no_synthetic.sngl")
 	if err != nil {

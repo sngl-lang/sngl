@@ -2,7 +2,6 @@
 // directly or through an action it calls, hand out an action it does not run,
 // and have an effect that is the host's rather than the program's.
 import async "sngl:async"
-import dialog "sngl:dialog"
 import http "sngl:http"
 import "sngl:test"
 import ui "sngl:ui"
@@ -61,10 +60,6 @@ func setter(v int) func() {
     return func() { n = v }
 }
 
-func sure() bool {
-    return dialog.Alert.confirm("Delete?")
-}
-
 func load(url string) async.Result[http.Response] {
     var life = async.begin()
     var r = http.get(url, life=life)
@@ -75,11 +70,7 @@ func load(url string) async.Result[http.Response] {
 component page ui.node {
     var body = ""
 
-    ui.button #del(text="Delete", @click {
-        if sure() {
-            body = ""
-        }
-    })
+    ui.button #del(text="Delete", @click { body = "" })
     ui.text(value=body)
 }
 
