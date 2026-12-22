@@ -3358,7 +3358,7 @@ func (c *checker) registerComponentDecl(comp *ast.ComponentDecl, bodyLocal bool)
 			irComp.Slots = append(irComp.Slots, c.buildSlotDecl(pd, ct, rest))
 			continue
 		}
-		typ, twoWay := refElem(c.resolveType(pd.Type))
+		typ := c.resolveType(pd.Type)
 		if isEventType(typ, pd) {
 			evt := &ir.EventDecl{Name: pd.Name, Params: eventParams(typ), Doc: pd.Doc()}
 			c.applyEventMarks(pd, evt)
@@ -3368,7 +3368,6 @@ func (c *checker) registerComponentDecl(comp *ast.ComponentDecl, bodyLocal bool)
 		prop := &ir.Prop{
 			Name:           pd.Name,
 			Type:           typ,
-			Bidirectional:  twoWay,
 			Const:          pd.Const,
 			Doc:            pd.Doc(),
 			DefaultWritten: pd.Default != nil,
@@ -4568,14 +4567,14 @@ func propParam(p *ir.Prop) *ir.Param {
 	// Only what changed: an override is checked on a copy of a library
 	// declaration whose props are the library's, which other checks and
 	// builds are reading.
-	if p.Sym.Type != p.Type {
-		p.Sym.Type = p.Type
+	if p.Sym.Type != p.Holds() {
+		p.Sym.Type = p.Holds()
 	}
 	if p.Sym.Const != p.Const {
 		p.Sym.Const = p.Const
 	}
-	if p.Sym.TwoWay != p.Bidirectional {
-		p.Sym.TwoWay = p.Bidirectional
+	if p.Sym.TwoWay != p.TwoWay() {
+		p.Sym.TwoWay = p.TwoWay()
 	}
 	return p.Sym
 }
@@ -4659,7 +4658,7 @@ func (c *checker) checkPropDefaults(comp *ir.Component, declBindings map[string]
 					// parameter with no default of its own leaves the prop type
 					// standing, and then the declaration says nothing the
 					// default could disagree with.
-					want := prop.Type.Substitute(declBindings)
+					want := prop.Holds().Substitute(declBindings)
 					// `T{}` is the zero of whatever T is bound to, the default
 					// T's own default makes it here included.
 					s := defaultSlot(comp.AST.Pos)

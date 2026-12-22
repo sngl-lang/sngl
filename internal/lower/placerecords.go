@@ -93,7 +93,7 @@ func collectRecords(pkg *ir.Package) map[*ir.Component]*record {
 		for _, p := range comp.Props {
 			param := p.Sym
 			if param == nil {
-				param = &ir.Param{Name: p.Name, Type: p.Type}
+				param = &ir.Param{Name: p.Name, Type: p.Holds()}
 			}
 			r.new.Params = append(r.new.Params, param)
 		}
@@ -190,7 +190,7 @@ func (p *placement) instanceOp(call *ir.Call) (ir.Expr, bool) {
 				v = ir.CloneExprSharingDecls(prop.Default)
 			}
 			if v == nil {
-				v = ir.ZeroExpr(prop.Type)
+				v = ir.ZeroExpr(prop.Holds())
 			}
 			args = append(args, ir.CallArg{Value: v})
 		}

@@ -230,7 +230,7 @@ func nodePropExpr(pkg *ir.Package, n *ir.NodeInst, name string) ir.Expr {
 		}
 		// What a stdlib prop with no written default means, and the same
 		// answer shapeBody gives when it splices a body.
-		return ir.ZeroExpr(p.Type)
+		return ir.ZeroExpr(p.Holds())
 	}
 	return nil
 }
@@ -264,7 +264,7 @@ func propHolds(pkg *ir.Package, n *ir.NodeInst, field string) ir.Expr {
 		if p.Name != field {
 			continue
 		}
-		if !p.Bidirectional {
+		if !p.TwoWay() {
 			return nodePropExpr(pkg, n, field)
 		}
 		return n.Binding(field)

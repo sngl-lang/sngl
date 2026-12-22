@@ -12,7 +12,7 @@ func isTwoWay(comp *ir.Component, name string) bool {
 		return false
 	}
 	p := comp.PropNamed(name)
-	return p != nil && p.Bidirectional
+	return p.TwoWay()
 }
 
 // bindProp is the value that binds a two-way prop to target, what the

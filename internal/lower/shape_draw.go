@@ -390,7 +390,7 @@ func shapeBody(pkg *ir.Package, ni *ir.NodeInst) []ir.Stmt {
 			// so an override reading a prop the call site omitted -- `style`
 			// on a `rect(x, y, w, h)` -- emitted an identifier nothing
 			// declares and the generated code did not compile.
-			if z := ir.ZeroExpr(p.Type); z != nil {
+			if z := ir.ZeroExpr(p.Holds()); z != nil {
 				bindings[p.Name] = z
 			}
 		}

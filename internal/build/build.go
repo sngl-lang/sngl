@@ -403,11 +403,11 @@ func bindRootProps(pkg *ir.Package, comp *ir.Component) {
 		}
 		init := p.Default
 		if init == nil {
-			init = ir.ZeroExpr(p.Type)
+			init = ir.ZeroExpr(p.Holds())
 		} else {
 			init = ir.CloneExprSharingDecls(init)
 		}
-		v := &ir.Var{Type: p.Type, Init: init, IsConst: p.Const}
+		v := &ir.Var{Type: p.Holds(), Init: init, IsConst: p.Const}
 		v.Name = p.Name
 		v.Pkg = comp.Pkg
 		vars[p.Sym] = v

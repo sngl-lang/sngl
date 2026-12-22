@@ -115,7 +115,7 @@ func (w *pointsToWalker) walkStmt(s ir.Stmt) {
 					continue
 				}
 				for _, p := range x.Component.Raw.Props {
-					if p.Name == a.Name && p.Sym != nil && isFuncType(p.Type) {
+					if p.Name == a.Name && p.Sym != nil && isFuncType(p.Holds()) {
 						w.bindRHS(ir.SlotParamKey(p.Sym), a.Value)
 					}
 				}

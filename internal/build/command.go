@@ -151,10 +151,10 @@ func ResolveOptions(pkg *ir.Package, t Target) (*ir.StructLit, error) {
 	for _, p := range lang.node.Props {
 		v, set := codegen.OptionField(out, p.Name)
 		_, isText := v.(*ir.Literal)
-		if !set || !isText || p.Type == nil || p.Type.Kind != ir.TypeEnum {
+		if !set || !isText || p.Holds() == nil || p.Holds().Kind != ir.TypeEnum {
 			continue
 		}
-		member, err := enumOption(pkg, p.Name, codegen.OptionString(out, p.Name), p.Type)
+		member, err := enumOption(pkg, p.Name, codegen.OptionString(out, p.Name), p.Holds())
 		if err != nil {
 			return nil, err
 		}

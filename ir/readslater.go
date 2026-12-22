@@ -161,7 +161,7 @@ func ReadsLiveLater(c *Component, args []Arg) bool {
 	for _, p := range c.Props {
 		// A two-way prop names the caller's own place, which the body writes
 		// back as well as reads: reading it is reading that place.
-		if !later[p.Name] || p.Bidirectional {
+		if !later[p.Name] || p.TwoWay() || c.Reports(p.Name) != nil {
 			continue
 		}
 		val := p.Default

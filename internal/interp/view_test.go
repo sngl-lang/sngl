@@ -374,7 +374,7 @@ func unboundTwoWay(inst *ir.NodeInst) []string {
 	}
 	var out []string
 	for _, p := range inst.Component.Raw.Props {
-		if !p.Bidirectional || inst.Prop(p.Name) != nil {
+		if !p.TwoWay() || inst.Prop(p.Name) != nil {
 			continue
 		}
 		if inst.Binding(p.Name) == nil {

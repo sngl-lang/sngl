@@ -790,7 +790,7 @@ func (env *Env) writeBound(sym ir.Symbol, val any) error {
 	}
 	var prop *ir.Prop
 	for _, p := range env.Comp.Props {
-		if p.Bidirectional && p.Sym != nil && ir.Symbol(p.Sym) == sym {
+		if p.TwoWay() && p.Sym != nil && ir.Symbol(p.Sym) == sym {
 			prop = p
 		}
 	}
@@ -856,7 +856,7 @@ func writeThroughHandle(m map[string]any, field string, val any) error {
 	}
 	var prop *ir.Prop
 	for _, p := range inst.Component.Raw.Props {
-		if p.Name == field && p.Bidirectional {
+		if p.Name == field && p.TwoWay() {
 			prop = p
 		}
 	}

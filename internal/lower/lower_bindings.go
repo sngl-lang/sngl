@@ -58,7 +58,27 @@ func lowerAllPropBindings(pkg *ir.Package, _ Features, _ Options) error {
 		})
 	}
 	visit(pkg)
+	// Every binding is a handler now, so what each prop is from here on is the
+	// value it holds, whether or not a call site bound it.
+	for c := range seen {
+		holdValues(c)
+	}
+	for _, c := range pkg.Components {
+		holdValues(c)
+	}
 	return nil
+}
+
+// holdValues makes each two-way prop of c the plain prop of what it holds.
+func holdValues(c *ir.Component) {
+	for _, p := range c.Props {
+		if p.TwoWay() {
+			p.Type = p.Holds()
+			if p.Sym != nil {
+				p.Sym.TwoWay = false
+			}
+		}
+	}
 }
 
 // rewritePropBindingStmts lowers every node in a view that binds a prop,
@@ -112,7 +132,8 @@ func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 		if !hasBindingEvent(comp, name) {
 			comp.Events = append(comp.Events, &ir.EventDecl{
 				Name:   name,
-				Params: []*ir.Param{{Name: name, Type: prop.Type}},
+				Report: true,
+				Params: []*ir.Param{{Name: name, Type: prop.Holds()}},
 			})
 			// 2. Rewrite prop assignments/toggles → emit in component. A body
 			// handing the prop on to what it renders -- an override's
@@ -121,7 +142,7 @@ func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 			// left for later, it was a second report of the prop beside the
 			// emit, and the node carried the handler twice.
 			comp.Stmts = rewritePropBindingStmts(pkg, comp.Stmts)
-			rewritePropMutationsToEmit(pkg, comp, name, prop.Type)
+			rewritePropMutationsToEmit(pkg, comp, name, prop.Holds())
 		}
 
 		// 3. Synthesize handler on this NodeInst -- unless step 2 already
@@ -135,7 +156,7 @@ func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 		paramName := "__" + name
 		// The handler is the call site's, so its parameter has the type the
 		// site binds: `T` erased to `any` on a copy built at run time.
-		pt := prop.Type
+		pt := prop.Holds()
 		if tb := ir.ComponentBindings(inst); tb != nil {
 			pt = pt.Substitute(tb)
 		}
@@ -339,7 +360,7 @@ func computeAssignNewVal(target ir.Expr, op ast.AssignOp, value ir.Expr, typ *ir
 
 // findBidiProp finds a bidirectional prop by name on comp.
 func findBidiProp(comp *ir.Component, name string) *ir.Prop {
-	if p := comp.PropNamed(name); p != nil && p.Bidirectional {
+	if p := comp.PropNamed(name); p.TwoWay() {
 		return p
 	}
 	return nil

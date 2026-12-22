@@ -277,9 +277,11 @@ func (st *blockState) wrap(o *stateOwner, stmts []ir.Stmt, host *ir.Component) i
 		propNames[pn] = true
 		p := &ir.Param{Name: pn, Type: t}
 		params[sym] = p
-		w.Props = append(w.Props, &ir.Prop{Name: pn, Type: t, Bidirectional: twoWay, Sym: p})
+		prop := &ir.Prop{Name: pn, Type: t, Sym: p}
+		w.Props = append(w.Props, prop)
 		arg := &ir.Ident{Name: name, Type: t, Sym: ir.RefTo(sym)}
 		if twoWay {
+			prop.Type = ir.RefOf(t)
 			site.Props = append(site.Props, ir.Bind(pn, ast.Pos{}, arg))
 		} else {
 			site.Props = append(site.Props, ir.Arg{Name: pn, Value: arg})

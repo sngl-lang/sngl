@@ -14,12 +14,12 @@ component main node {
 }
 -- expected.sngl --
 import . "sngl:ui"
-component Stepper(count ref[int] = 0, count func(count int) = null) node {
+component Stepper(count int = 0, count func(count int) = null) node {
     button(text="+", @click {
-        count(*count + 1)
+        count(count + 1)
     })
     button(text="-", @click {
-        count(*count - 1)
+        count(count - 1)
     })
     text(value=count.format(base=10, width=0, pad=" "))
 }

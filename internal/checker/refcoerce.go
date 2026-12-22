@@ -130,8 +130,8 @@ func writtenPlace(e ir.Expr) ast.Expr {
 	return nil
 }
 
-// A two-way prop is declared `value ref[T]`, and the IR holds it as a prop of
-// type T that a binding may write (ir.Prop.Bidirectional). The two meet here:
+// A two-way prop is declared `value ref[T]`, and is a prop of that type
+// whose body reads the T it holds (ir.Prop.Holds). The two meet here:
 // naming the prop is `&` of the T it reads, and a `*` takes that `&` away
 // again. So `*value` reaches the IR as the plain read of the prop, and
 // `value` as what a binding or a `ref` parameter is handed.

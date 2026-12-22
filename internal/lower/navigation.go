@@ -546,8 +546,8 @@ func (nv *navigation) family(f *ir.Component, args []*ir.Type) *navFamily {
 			cp.Type = cp.Type.Substitute(bindings)
 		}
 		props[i] = &cp
-		def.Fields = append(def.Fields, &ir.StructField{Name: p.Name, Type: cp.Type})
-		nv.adoptAnon(cp.Type)
+		def.Fields = append(def.Fields, &ir.StructField{Name: p.Name, Type: cp.Holds()})
+		nv.adoptAnon(cp.Holds())
 	}
 	nv.pkg.Structs = append(nv.pkg.Structs, def)
 	fam := &navFamily{comp: f, props: props, record: def, typ: &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(def)}}
@@ -590,7 +590,7 @@ func pageArgs(pkg *ir.Package, n *ir.NodeInst) []*ir.Type {
 	for i, tp := range comp.TypeParams {
 		out[i] = tp.Default
 		for _, p := range comp.Props {
-			if p.Type == nil || p.Type.Kind != ir.TypeTypeParam || p.Type.ParamName != tp.Name {
+			if p.Holds() == nil || p.Holds().Kind != ir.TypeTypeParam || p.Holds().ParamName != tp.Name {
 				continue
 			}
 			if t := typeOf(n.Prop(p.Name)); t != nil {

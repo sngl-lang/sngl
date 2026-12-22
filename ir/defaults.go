@@ -295,7 +295,7 @@ func normalizeComponent(c *Component) {
 	}
 	for _, p := range c.Props {
 		if p.Default == nil {
-			p.Default = ZeroExpr(p.Type)
+			p.Default = ZeroExpr(p.Holds())
 		} else {
 			normalizeExpr(p.Default)
 		}

@@ -180,15 +180,23 @@ A component parameter list has no form of its own: a two-way prop is
 the same things a second way, and the prefix changed what a call meant when it
 was left out: `checkbox(checked=item.done)` seeded a cell nothing else saw.
 
-The IR keeps a two-way prop as a prop of type `T` a binding may write
-(`ir.Prop.Bidirectional`, `ir.PropBinding`), so no lowering knows of the
-spelling. The checker is where the two meet (`internal/checker/refcoerce.go`):
-naming the prop is `&` of the `T` it reads (`refToProp`), and `*` takes that
-`&` away again (`derefExpr`), so `*value` reaches the IR as the plain read and
-`value` as what a binding or a `ref` parameter is handed. A null test narrows
-`*value`, whose key is the prop's (`narrowSpelling` prints the `*`), and
-`ir.Convert` writes the `*` back where `Param.TwoWay` says so. The variable of
-`for var &x = xs` is a `ref[T]` the same way
+A two-way prop's `Type` is that `ref[T]` (`ir.Prop.TwoWay`, `Prop.Holds` for
+the `T`), and a call site's binding is an argument whose value is `&x`
+(`ir.Arg.Bound`; `Arg.Read` is the value either way). `passPropBindings` is
+where both end: the binding becomes a handler writing the place, the prop the
+plain `T` it holds, and the component's writes an event of the prop's name,
+marked `EventDecl.Report`, so no later pass or backend meets a reference. The
+handler writes a **copy** of the place: sharing the node's own identifier, a
+recursion handing its prop down had the inner handler's target renamed with
+the outer level's (`cmd/sngl/testdata/recursion_two_way_runs.txt`).
+
+A body reads the prop as the `T` (`Param.TwoWay`,
+`internal/checker/refcoerce.go`): naming it is `&` of what it holds
+(`refToProp`), and `*` takes that `&` away again (`derefExpr`), so `*value`
+reaches the IR as the plain read and `value` as what a binding or a `ref`
+parameter is handed. A null test narrows `*value`, whose key is the prop's
+(`narrowSpelling` prints the `*`), and `ir.Convert` writes the `*` back. The
+variable of `for var &x = xs` is a `ref[T]` the same way
 (`testdata/ref_props.sngl`, `testdata/error_ref_prop.sngl`).
 
 `const` heads a parameter's type without being part of it: `ast.Param` holds it

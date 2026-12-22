@@ -231,10 +231,10 @@ func (c *checker) checkFamilyMember(comp *ir.Component) {
 			t.inheritedProps[inherited] = fp
 		case mp == nil:
 			c.error(comp.AST.Pos, "component %s is a member of %s, which declares prop %q: declare %s %s",
-				comp.Name, f.Name, fp.Name, fp.Name, fp.Type)
-		case mp.Type == nil || fp.Type == nil || !mp.Type.Equal(familyPropType(f, comp, fp)):
+				comp.Name, f.Name, fp.Name, fp.Name, fp.Holds())
+		case mp.Holds() == nil || fp.Holds() == nil || !mp.Holds().Equal(familyPropType(f, comp, fp)):
 			c.error(comp.AST.Pos, "component %s declares prop %q as %s, and its family %s declares it %s",
-				comp.Name, fp.Name, mp.Type, familyName(f, comp), familyPropType(f, comp, fp))
+				comp.Name, fp.Name, mp.Holds(), familyName(f, comp), familyPropType(f, comp, fp))
 		}
 	}
 }
@@ -268,14 +268,14 @@ func familyArgsWritten(f *ir.Component, written []*ir.Type) []*ir.Type {
 // so the family's defaults bind it, as a written `_page` with no arguments
 // would.
 func familyPropType(f, member *ir.Component, fp *ir.Prop) *ir.Type {
-	if fp.Type == nil || len(f.TypeParams) == 0 {
-		return fp.Type
+	if fp.Holds() == nil || len(f.TypeParams) == 0 {
+		return fp.Holds()
 	}
 	args := member.FamilyTypeArgs
 	if len(args) == 0 {
 		args = familyArgsWritten(f, nil)
 	}
-	return fp.Type.Substitute(familyBindings(f, args))
+	return fp.Holds().Substitute(familyBindings(f, args))
 }
 
 // familyBindings binds a generic family's type parameters to args.
@@ -414,7 +414,7 @@ func (c *checker) refuseInheritedProps(pos ast.Pos, comp *ir.Component, bound ma
 	for _, p := range comp.Props {
 		if fp := c.inheritedFrom(p); fp != nil && bound[p.Name] {
 			c.error(pos, "component %s takes %q from its family %s, which gives it a default and no call site a say: declare %s %s on %s to set it",
-				comp.Name, p.Name, comp.Family.In(c.pkg).Name, fp.Name, fp.Type, comp.Name)
+				comp.Name, p.Name, comp.Family.In(c.pkg).Name, fp.Name, fp.Holds(), comp.Name)
 		}
 	}
 }

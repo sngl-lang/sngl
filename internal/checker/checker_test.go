@@ -232,7 +232,7 @@ component Counter(label string, count ref[int] = 0, click func() = null) node {
 	if len(comp.Events) != 1 {
 		t.Errorf("got %d events, want 1", len(comp.Events))
 	}
-	if comp.Props[1].Bidirectional != true {
+	if !comp.Props[1].TwoWay() {
 		t.Error("count should be bidirectional")
 	}
 }

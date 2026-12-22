@@ -163,7 +163,7 @@ func (r *Reached) slot(s *SlotDecl) {
 	r.params(s.Params)
 	r.typ(s.Content)
 	if s.Values != nil {
-		r.typ(s.Values.Type)
+		r.typ(s.Values.Holds())
 		r.expr(s.Values.Default)
 	}
 	for _, e := range s.Slots {

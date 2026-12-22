@@ -316,10 +316,10 @@ func promoteProps(pkg *ir.Package, c *ir.Component) []*ir.Func {
 		}
 		v := &ir.Var{
 			Name: PropCell(p.Name),
-			Type: p.Type,
+			Type: p.Holds(),
 			// The parameter still carries the value in: promoting the prop
 			// gives it somewhere writable to live, not a second way to arrive.
-			Init:        &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p.Sym)},
+			Init:        &ir.Ident{Name: p.Name, Type: p.Holds(), Sym: ir.SymRef(p.Sym)},
 			Synthesized: true,
 		}
 		vars = append(vars, v)
@@ -365,11 +365,11 @@ func promoteProps(pkg *ir.Package, c *ir.Component) []*ir.Func {
 // and the Pokédex's 237 move rows each re-rendered for every move's answer
 // that arrived, though one row at most had changed.
 func propSetter(pkg *ir.Package, p *ir.Prop, v *ir.Var) *ir.Func {
-	param := &ir.Param{Name: "__v", Type: p.Type}
+	param := &ir.Param{Name: "__v", Type: p.Holds()}
 	cell := func() *ir.Ident { return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true} }
 	arg := func() *ir.Ident { return &ir.Ident{Name: param.Name, Type: param.Type, Sym: ir.SymRef(param)} }
 	var block []ir.Stmt
-	if comparedByValue(pkg, p.Type, map[*ir.StructDef]bool{}) {
+	if comparedByValue(pkg, p.Holds(), map[*ir.StructDef]bool{}) {
 		block = append(block, &ir.If{
 			Cond: &ir.Binary{Op: ast.BinEq, Left: cell(), Right: arg(), Type: ir.TypBool},
 			Body: []ir.Stmt{&ir.Return{}},

@@ -188,7 +188,7 @@ func (n *NodeInst) PropValue(p *Prop) Expr {
 	if p.Default != nil {
 		return p.Default
 	}
-	return ZeroExpr(p.Type)
+	return ZeroExpr(p.Holds())
 }
 
 // Binding is what the call site bound the two-way prop name to, or nil where
@@ -266,7 +266,7 @@ func UnboundProps(comp *Component, n *NodeInst) []*Prop {
 	}
 	var out []*Prop
 	for _, p := range comp.Props {
-		if !p.Bidirectional || p.Wildcard != "" {
+		if !p.TwoWay() || p.Wildcard != "" {
 			continue
 		}
 		if n.Binding(p.Name) == nil {

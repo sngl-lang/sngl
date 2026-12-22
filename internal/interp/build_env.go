@@ -87,7 +87,7 @@ func InitComponentState(env *Env, comp *ir.Component, preset map[ir.Symbol]bool)
 		}
 		init := p.Default
 		if init == nil {
-			init = ir.ZeroExpr(p.Type)
+			init = ir.ZeroExpr(p.Holds())
 		}
 		env.Set(p.Sym, evalInit(env, init))
 	}

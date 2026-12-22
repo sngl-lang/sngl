@@ -227,7 +227,7 @@ func inlineComponentCall(n *ir.NodeInst, ctx *evalCtx) []ir.Stmt {
 		// `style.fontSize` off an omitted prop gets what the declaration says.
 		def := p.Default
 		if def == nil {
-			def = ir.ZeroExpr(p.Type)
+			def = ir.ZeroExpr(p.Holds())
 		}
 		if def == nil {
 			continue

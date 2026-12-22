@@ -92,7 +92,7 @@ func eventProps(c *ir.Component) map[string]*ir.Param {
 		}
 		name := e.Name
 		if p := c.PropNamed(name); p != nil {
-			if !p.Bidirectional {
+			if !e.Report {
 				continue
 			}
 			name = "__on_" + e.Name

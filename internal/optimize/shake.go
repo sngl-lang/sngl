@@ -222,8 +222,8 @@ func promoteForeignStructs(pkg *ir.Package) error {
 	for _, c := range pkg.Components {
 		if c != nil && ir.RuntimeInstance(pkg, c) {
 			for _, p := range c.Props {
-				if !namesBuiltinStruct(pkg, p.Type) {
-					want(p.Type)
+				if !namesBuiltinStruct(pkg, p.Holds()) {
+					want(p.Holds())
 				}
 			}
 		}

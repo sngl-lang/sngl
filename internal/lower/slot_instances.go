@@ -351,7 +351,7 @@ func propValueType(comp *ir.Component, prop string) *ir.Type {
 	}
 	for _, p := range comp.Props {
 		if p != nil && p.Name == prop {
-			return p.Type
+			return p.Holds()
 		}
 	}
 	return nil

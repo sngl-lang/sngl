@@ -1127,7 +1127,7 @@ func isPrimitiveDecl(c *ir.Component) bool {
 func oneWayProp(c *ir.Component, field string) bool {
 	for _, p := range c.Props {
 		if p.Name == field {
-			return !p.Bidirectional
+			return !p.TwoWay() && c.Reports(field) == nil
 		}
 	}
 	return false

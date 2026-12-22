@@ -1800,11 +1800,13 @@ func (c *Component) IsExported() bool { return isExportedName(c.Name) }
 type Prop struct {
 	// Frozen says the checked package holds it, shared by every build
 	// (FreezeShared). A build's copy is not.
-	Frozen        bool `json:"-"`
-	Name          string
-	Type          *Type
-	Default       Expr // nil if no default
-	Bidirectional bool
+	Frozen bool `json:"-"`
+	Name   string
+	// Type is the declared type: `ref[T]` for a two-way prop, until
+	// passPropBindings leaves it the T it holds and an event reporting its
+	// writes (EventDecl.Report).
+	Type    *Type
+	Default Expr // nil if no default
 	// Wildcard is the RE2 pattern from #[platforms.wildcard] written on the
 	// prop: a prop name nobody declared is accepted at a call site when the
 	// pattern matches it whole, and its value checked against Type. Empty for
@@ -1834,6 +1836,27 @@ type Prop struct {
 	Sym *Param `json:"-"`
 }
 
+// TwoWay reports whether p is a two-way prop, declared `ref[T]`: a cell the
+// call site may bind and the component writes.
+func (p *Prop) TwoWay() bool { return p != nil && p.Type != nil && p.Type.Kind == TypeRef }
+
+// Holds is the type of the value p holds: T for a `ref[T]`.
+func (p *Prop) Holds() *Type {
+	if p.TwoWay() && len(p.Type.Elems) == 1 {
+		return p.Type.Elems[0]
+	}
+	return p.Type
+}
+
+// Reports is the event passPropBindings declared to report the writes of c's
+// two-way prop name, or nil.
+func (c *Component) Reports(name string) *EventDecl {
+	if e := c.EventNamed(name); e != nil && e.Report {
+		return e
+	}
+	return nil
+}
+
 // EventDecl is a resolved event declaration on a component.
 type EventDecl struct {
 	// Frozen says the checked package holds it, shared by every build
@@ -1850,6 +1873,9 @@ type EventDecl struct {
 	// Wildcard is the pattern this event answers to beyond its own name, from
 	// #[wildcard]. Empty for an ordinary event.
 	Wildcard string `json:",omitempty"`
+	// Report says passPropBindings declared the event, to report each write of
+	// the two-way prop it is named for.
+	Report bool `json:",omitempty"`
 	// Doc is the comment written on the event in its declaration.
 	Doc string `json:",omitempty"`
 	// Connects is the name the host knows the event by, from #[gen.connects];

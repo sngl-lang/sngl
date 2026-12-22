@@ -31,7 +31,7 @@ func (c *checker) bindComponentTypeParams(pos ast.Pos, comp *ir.Component, args 
 		bindings = map[string]*ir.Type{}
 	}
 	for _, p := range comp.Props {
-		if p.Type == nil || !p.Type.HasTypeParam() {
+		if p.Holds() == nil || !p.Holds().HasTypeParam() {
 			continue
 		}
 		argType := c.propArgType(args, comp, p)
@@ -41,7 +41,7 @@ func (c *checker) bindComponentTypeParams(pos ast.Pos, comp *ir.Component, args 
 		if argType == nil || argType.Kind == ir.TypeInvalid {
 			continue
 		}
-		ir.BindTypeParams(p.Type, argType, bindings)
+		ir.BindTypeParams(p.Holds(), argType, bindings)
 	}
 	bindEffectChanges(comp, bindings)
 	c.bindFromHandlers(comp, args, bindings)

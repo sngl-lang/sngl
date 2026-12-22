@@ -335,18 +335,18 @@ func (mr *manifestReach) element(x *NodeInst, c *Component, parent *ManifestElem
 		// its default, false, is no answer to a library's true. So does one a
 		// wrapper's prop hands it that the wrapper's node leaves out.
 		v := x.PropValue(p)
-		if p.Type != nil && p.Type.Kind == TypeBool && (!propWritten(x, p.Name) || !in.written(pkg, v)) {
+		if p.Holds() != nil && p.Holds().Kind == TypeBool && (!propWritten(x, p.Name) || !in.written(pkg, v)) {
 			continue
 		}
 		var value string
 		var ok bool
 		switch {
-		case p.Type == nil:
-		case p.Type.Kind == TypeBool:
+		case p.Holds() == nil:
+		case p.Holds().Kind == TypeBool:
 			var b bool
 			b, ok = constBool(pkg, v, in)
 			value = strconv.FormatBool(b)
-		case p.Type.Kind == TypeInt:
+		case p.Holds().Kind == TypeInt:
 			var i int
 			i, ok = constIntOf(pkg, v, in)
 			value = strconv.Itoa(i)

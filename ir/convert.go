@@ -279,9 +279,6 @@ func (c *converter) convertComponent(comp *Component) *ast.ComponentDecl {
 			Type:  c.convertType(p.Type),
 			Const: p.Const,
 		}
-		if p.Bidirectional {
-			param.Type = &ast.NamedType{Name: "ref", TypeArgs: []ast.TypeExpr{param.Type}}
-		}
 		if p.Default != nil {
 			param.Default = c.convertExpr(p.Default)
 		}
@@ -845,7 +842,7 @@ func (c *converter) convertExpr(e Expr) ast.Expr {
 		}
 		if t := operand.ExprType(); t != nil && t.Kind == TypeComponent {
 			if comp, ok := t.Decl.Raw.(*Component); ok {
-				if p := comp.PropNamed(e.Field); p != nil && p.Bidirectional {
+				if p := comp.PropNamed(e.Field); p != nil && p.TwoWay() {
 					return &ast.UnaryExpr{Op: ast.UnaryDeref, Operand: sel}
 				}
 			}

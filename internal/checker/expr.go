@@ -2570,7 +2570,7 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 				// them is reachable through it.
 				for _, p := range comp.Props {
 					if p.Name == x.Field {
-						typ := p.Type
+						typ := p.Holds()
 						if len(operand.Elems) > 0 && typ != nil {
 							typ = typ.Substitute(familyBindings(comp, operand.Elems))
 						}
@@ -2594,12 +2594,12 @@ func (c *checker) inferSelect(x *ast.SelectExpr) ir.Expr {
 				}
 				for _, p := range comp.Props {
 					if p.Name == x.Field {
-						typ := p.Type
+						typ := p.Holds()
 						if bindings != nil {
 							typ = typ.Substitute(bindings)
 						}
 						read := &ir.Select{AST: x, Type: typ, Operand: operandExpr, Field: x.Field}
-						if p.Bidirectional {
+						if p.TwoWay() {
 							return refToProp(read)
 						}
 						return read
@@ -5514,7 +5514,7 @@ func structDeclOf(t *ir.Type) (*ir.StructDef, bool) {
 
 func componentPropType(comp *ir.Component, name string) *ir.Type {
 	if p := comp.PropNamed(name); p != nil {
-		return p.Type
+		return p.Holds()
 	}
 	// A name nobody declared still has a type when a wildcard prop covers it,
 	// which is what makes its value checkable. The prop is a map keyed by the
@@ -5531,10 +5531,10 @@ func componentPropType(comp *ir.Component, name string) *ir.Type {
 // against: its map's value type. A wildcard prop that is not a map is a
 // declaration error reported where it was written, and types nothing here.
 func wildcardValueType(p *ir.Prop) *ir.Type {
-	if p == nil || p.Type == nil || p.Type.Kind != ir.TypeMap || len(p.Type.Elems) != 2 {
+	if p == nil || p.Holds() == nil || p.Holds().Kind != ir.TypeMap || len(p.Holds().Elems) != 2 {
 		return nil
 	}
-	return p.Type.Elems[1]
+	return p.Holds().Elems[1]
 }
 
 // wildcardTarget is the wildcard prop a written prop name is collected into,
@@ -5580,7 +5580,7 @@ func componentEventParams(comp *ir.Component, name string) []*ir.Param {
 		}
 	}
 	if p := handledProp(comp, name); p != nil {
-		return nonNilParams(p.Type.Sig.Params)
+		return nonNilParams(p.Holds().Sig.Params)
 	}
 	if e, ok, _ := wildcardEvent(comp, name); ok {
 		return nonNilParams(e.Params)
@@ -5595,7 +5595,7 @@ func handledProp(comp *ir.Component, name string) *ir.Prop {
 	if comp == nil {
 		return nil
 	}
-	if p := comp.PropNamed(name); p != nil && answersNothing(p.Type) {
+	if p := comp.PropNamed(name); p != nil && answersNothing(p.Holds()) {
 		return p
 	}
 	return nil
@@ -5842,8 +5842,8 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 				for i := len(fn.Params); i < len(want); i++ {
 					fn.Params = append(fn.Params, &ir.Param{Name: forwardedName(i), Type: want[i].Type})
 				}
-				fn.Return, fn.Purity = prop.Type.Sig.Return, ir.PurityMutates
-				props = append(props, ir.Arg{Name: arg.Name, NamePos: arg.Pos, Value: &ir.Lambda{Type: prop.Type, Func: fn}})
+				fn.Return, fn.Purity = prop.Holds().Sig.Return, ir.PurityMutates
+				props = append(props, ir.Arg{Name: arg.Name, NamePos: arg.Pos, Value: &ir.Lambda{Type: prop.Holds(), Func: fn}})
 				continue
 			}
 			handlers = append(handlers, ir.EventHandler{
@@ -5872,7 +5872,7 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 					p.Name, comp.Name, wildcardFirstName[p.Name])
 				continue
 			}
-			props = append(props, ir.Arg{Name: p.Name, Value: &ir.MapLitIR{Type: p.Type, Entries: entries}})
+			props = append(props, ir.Arg{Name: p.Name, Value: &ir.MapLitIR{Type: p.Holds(), Entries: entries}})
 			boundProps[p.Name] = true
 		}
 	}
@@ -5907,10 +5907,10 @@ func (c *checker) checkAndSplitArgs(args ast.ArgList, comp *ir.Component) ([]ir.
 			if p.Default == nil || boundProps[p.Name] || comp.DataSlotOf(p) != nil {
 				continue
 			}
-			if fromDecl && (!holdsTypeParamZero(p.Default) || p.Type.HasTypeParam()) {
+			if fromDecl && (!holdsTypeParamZero(p.Default) || p.Holds().HasTypeParam()) {
 				continue
 			}
-			props = append(props, ir.Arg{Name: p.Name, Value: typeParamZeroFor(p.Default, p.Type)})
+			props = append(props, ir.Arg{Name: p.Name, Value: typeParamZeroFor(p.Default, p.Holds())})
 		}
 	}
 
@@ -5980,7 +5980,7 @@ func (c *checker) checkComponentCallArgs(call *ast.CallExpr, comp *ir.Component)
 				}
 				p := comp.Props[positional]
 				resolvedName = p.Name
-				expected = p.Type
+				expected = p.Holds()
 				positional++
 			} else {
 				resolvedName = arg.Name
@@ -7069,7 +7069,7 @@ func (c *checker) refuseNodePropAssign(target ir.Expr, pos ast.Pos, verb string)
 	oneWay := false
 	for _, p := range comp.Props {
 		if p.Name == sel.Field {
-			oneWay = !p.Bidirectional
+			oneWay = !p.TwoWay()
 		}
 	}
 	if !oneWay {

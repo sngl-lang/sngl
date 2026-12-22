@@ -1442,7 +1442,7 @@ sha256:bfb6bc2d985a8656276e734f4bc224ac
   ]
 }
 -- testrun/android/kotlin/twoway.sngl/main/1 --
-sha256:f95f3199991beada2ba6b4e1f6bd53f3
+sha256:0722450f8e94dcec2763d64ff7b2924e
 {
   "results": [
     {

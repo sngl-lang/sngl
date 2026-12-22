@@ -213,7 +213,7 @@ func (d *dataFamilies) slotList(n *ir.NodeInst, slot *ir.SlotDecl, depth int) ir
 		return nil
 	}
 	outer := d.rec
-	d.rec = slot.Values.Type.Elems[0]
+	d.rec = slot.Values.Holds().Elems[0]
 	if len(n.TypeArgs) == len(n.Component.In(d.pkg).TypeParams) && len(n.TypeArgs) > 0 {
 		bindings := make(map[string]*ir.Type, len(n.TypeArgs))
 		for i, tp := range n.Component.In(d.pkg).TypeParams {

@@ -85,7 +85,7 @@ func collectUsedEnums(pkg *ir.Package) []*ir.EnumDef {
 	}
 	for _, c := range pkg.Components {
 		for _, p := range c.Props {
-			add(p.Type)
+			add(p.Holds())
 		}
 		slots(c.Slots)
 		vars(c.Vars)

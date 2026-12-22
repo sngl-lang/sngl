@@ -61,7 +61,7 @@ func (c *checker) bindDataFamily(comp *ir.Component) {
 	comp.Slots = append(comp.Slots, shows...)
 	if comp.Data {
 		for _, p := range comp.Props {
-			comp.Record.In(c.pkg).Fields = append(comp.Record.In(c.pkg).Fields, &ir.StructField{Name: p.Name, Type: p.Type})
+			comp.Record.In(c.pkg).Fields = append(comp.Record.In(c.pkg).Fields, &ir.StructField{Name: p.Name, Type: p.Holds()})
 		}
 		if comp.ContentSlot() != nil {
 			comp.Record.In(c.pkg).Fields = append(comp.Record.In(c.pkg).Fields, &ir.StructField{Name: ir.RecordID, Type: TypInt})

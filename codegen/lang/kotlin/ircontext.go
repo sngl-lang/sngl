@@ -616,13 +616,8 @@ func (kc *KtIRContext) bindingProp(e ir.Expr) string {
 // or "".
 func BindingProp(comp *ir.Component, p *ir.Param) string {
 	for _, prop := range comp.Props {
-		if prop.Sym != p || !prop.Bidirectional {
-			continue
-		}
-		for _, ev := range comp.Events {
-			if ev.Name == prop.Name {
-				return prop.Name
-			}
+		if prop.Sym == p && comp.Reports(prop.Name) != nil {
+			return prop.Name
 		}
 	}
 	return ""

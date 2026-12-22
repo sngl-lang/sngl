@@ -152,7 +152,7 @@ func outputOptions(schema []*ir.Component, nodes ...*ir.NodeInst) *ir.StructLit 
 		}
 		for _, p := range comp.Props {
 			if findField(def, p.Name) == nil {
-				def.Fields = append(def.Fields, &ir.StructField{Name: p.Name, Type: p.Type, Default: p.Default})
+				def.Fields = append(def.Fields, &ir.StructField{Name: p.Name, Type: p.Holds(), Default: p.Default})
 			}
 		}
 	}

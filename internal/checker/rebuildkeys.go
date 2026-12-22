@@ -165,7 +165,7 @@ func (w *rebuildWalker) descend(inst *ir.NodeInst, args map[string]rebuildArg, s
 func (w *rebuildWalker) bindings(comp *ir.Component, args map[string]rebuildArg, env map[string]*ir.Type) map[string]*ir.Type {
 	out := map[string]*ir.Type{}
 	for _, p := range comp.Props {
-		if !p.Type.HasTypeParam() {
+		if !p.Holds().HasTypeParam() {
 			continue
 		}
 		a, supplied := args[p.Name]
@@ -178,7 +178,7 @@ func (w *rebuildWalker) bindings(comp *ir.Component, args map[string]rebuildArg,
 		if t == nil || t.Kind == ir.TypeInvalid || t.HasTypeParam() {
 			continue
 		}
-		ir.BindTypeParams(p.Type, t, out)
+		ir.BindTypeParams(p.Holds(), t, out)
 	}
 	for _, tp := range comp.TypeParams {
 		if tp.Default == nil {

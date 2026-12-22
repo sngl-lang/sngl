@@ -366,7 +366,7 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 	}
 	cells := map[string]*ir.Var{}
 	for _, p := range unbound {
-		typ := p.Type.Substitute(bound)
+		typ := p.Holds().Substitute(bound)
 		start := ir.InstantiateExpr(p.Default, bound)
 		if start == nil {
 			start = ir.ZeroExpr(typ)
@@ -396,8 +396,8 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 		if decl == nil || decl.Wildcard != "" {
 			continue
 		}
-		typ := decl.Type.Substitute(bound)
-		wp := &ir.Prop{Name: decl.Name, Type: typ, Bidirectional: true}
+		typ := decl.Holds().Substitute(bound)
+		wp := &ir.Prop{Name: decl.Name, Type: ir.RefOf(typ)}
 		wp.Sym = &ir.Param{Name: wp.Name, Type: typ}
 		w.Props = append(w.Props, wp)
 		through[decl.Name] = true
@@ -431,10 +431,10 @@ func (st *implicitState) wrap(n *ir.NodeInst, hosted *ir.Component, inLoop, inBr
 			inner.Props = append(inner.Props, a)
 			continue
 		}
-		p := &ir.Prop{Name: a.Name, Type: decl.Type.Substitute(bound), Construct: decl.Construct}
-		p.Sym = &ir.Param{Name: p.Name, Type: p.Type}
+		p := &ir.Prop{Name: a.Name, Type: decl.Holds().Substitute(bound), Construct: decl.Construct}
+		p.Sym = &ir.Param{Name: p.Name, Type: p.Holds()}
 		w.Props = append(w.Props, p)
-		inner.Props = append(inner.Props, ir.Arg{Name: a.Name, Value: &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p.Sym)}})
+		inner.Props = append(inner.Props, ir.Arg{Name: a.Name, Value: &ir.Ident{Name: p.Name, Type: p.Holds(), Sym: ir.SymRef(p.Sym)}})
 		site = append(site, a)
 	}
 

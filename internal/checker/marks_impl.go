@@ -148,7 +148,7 @@ func markAndroidLibraryFrom(m *mark) error {
 		if i < 0 {
 			return fmt.Errorf("#[android.libraryFrom]: %s declares no prop %q", comp.Name, name)
 		}
-		if p := comp.Props[i]; !p.Const || p.Type == nil || p.Type.Kind != ir.TypeString {
+		if p := comp.Props[i]; !p.Const || p.Holds() == nil || p.Holds().Kind != ir.TypeString {
 			return fmt.Errorf("#[android.libraryFrom]: the prop %q is a const string, which a build reads where the node is written", name)
 		}
 	}
@@ -158,7 +158,7 @@ func markAndroidLibraryFrom(m *mark) error {
 		if i < 0 {
 			return fmt.Errorf("#[android.libraryFrom]: %s declares no prop %q", comp.Name, jvm)
 		}
-		if p := comp.Props[i]; !p.Const || p.Type == nil || p.Type.Kind != ir.TypeBool {
+		if p := comp.Props[i]; !p.Const || p.Holds() == nil || p.Holds().Kind != ir.TypeBool {
 			return fmt.Errorf("#[android.libraryFrom]: the prop %q is a const bool, which a build reads where the node is written", jvm)
 		}
 	}
@@ -180,7 +180,7 @@ func markManifestElement(m *mark) error {
 		return fmt.Errorf("#[manifest.element] requires a non-empty tag")
 	}
 	for _, p := range comp.Props {
-		if !p.Const || p.Type == nil || p.Type.Kind != ir.TypeString && p.Type.Kind != ir.TypeBool && p.Type.Kind != ir.TypeInt {
+		if !p.Const || p.Holds() == nil || p.Holds().Kind != ir.TypeString && p.Holds().Kind != ir.TypeBool && p.Holds().Kind != ir.TypeInt {
 			return fmt.Errorf("#[manifest.element]: the prop %q is a const string, bool or int, which a build reads where the node is written", p.Name)
 		}
 	}
@@ -1555,7 +1555,7 @@ func markWildcard(m *mark) error {
 // many times; a scalar has room for one of them, and the rest were being
 // accepted and then dropped on the floor.
 func checkWildcardPropType(p *ir.Prop) error {
-	t := p.Type
+	t := p.Holds()
 	if t == nil || t.Kind != ir.TypeMap || len(t.Elems) != 2 || t.Elems[0].Kind != ir.TypeString {
 		got := "no type"
 		if t != nil {
@@ -1577,7 +1577,7 @@ func checkWildcardInto(comp *ir.Component, into string) error {
 		if p.Name != into {
 			continue
 		}
-		if p.Type == nil || p.Type.Kind != ir.TypeString {
+		if p.Holds() == nil || p.Holds().Kind != ir.TypeString {
 			return fmt.Errorf("#[wildcard(..., %q)] on component %s: the matched name is a name, so %q holds a string", into, comp.Name, p.Name)
 		}
 		return nil
@@ -1619,7 +1619,7 @@ func markConstruct(m *mark) error {
 	// Refused, the prop is an ordinary one: leaving Construct set would have
 	// lowering build the memory and the comparison for a value it has just
 	// been told it cannot compare.
-	if why := ir.RebuildIncomparable(p.Type); why != "" {
+	if why := ir.RebuildIncomparable(p.Holds()); why != "" {
 		return fmt.Errorf("#[construct] on prop %q: the instance is rebuilt when this value changes, "+
 			"so it must compare alike on every target, and %s does not", p.Name, why)
 	}

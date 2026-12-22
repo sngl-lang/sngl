@@ -36,7 +36,7 @@ func (r InstanceRead) Type() *ir.Type {
 	case r.Func != nil:
 		return r.Func.Return
 	case r.Prop != nil:
-		return r.Prop.Type
+		return r.Prop.Holds()
 	case r.Var != nil:
 		return r.Var.Type
 	}
