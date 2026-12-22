@@ -28,6 +28,11 @@ void sngl_post(SnglFn fn, void *ctx, GDestroyNotify release);
 void sngl_ask(const char *message, SnglFn answered, void *ctx, GDestroyNotify release);
 int sngl_ask_answer(void);
 
+/* sngl_alert tells the user message from any thread and returns at once: how
+ * is 1 for a dialog of severity (info, warn, error), 2 for a toast of it, and
+ * 0 for a line on stderr, which either is where no window is on screen. */
+void sngl_alert(int how, const char *severity, const char *message);
+
 /* What of a widget's look gtk4.sngl does not write itself: a
  * widget kept on o under key without a reference, NULL once it is
  * finalized; and a CSS provider loaded as the GTK built against takes it. */

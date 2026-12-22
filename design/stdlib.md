@@ -846,6 +846,32 @@ puts the dialog up. `cmd/sngl/testdata/dialog_confirm_runs.txt` answers from a
 test on every target, and `dialog_confirm_asks_runs.txt` presses the buttons of
 the dialogs themselves.
 
+### Telling the user
+
+`Alert.toast`, `info`, `warn` and `error` answer nothing, so a handler goes on
+past one. gtk4 and win32 printed them to stderr in Go and declined them in C;
+both now call the runtime's `sngl_alert`, which copies the message and posts
+itself, so work off the drawing thread may call it (`codegen.RegisterShimDialogs`).
+
+- **A dialog is a window of the runtime's own, without a loop.** GtkAlertDialog
+  shows no icon, and `MessageBoxW` runs a loop until it is answered, so a
+  second one would hold the first open. gtk4's is a GtkWindow destroyed with
+  the one it is over, win32's a dialog it owns, so neither outlives it.
+- **A dialog is put over the program's window, never over another dialog**
+  (`sngl_window_in_use`, `window_in_use`), which would take it along when it is
+  answered.
+- **A toast goes after three seconds**, as fyne's and html's do: a GtkPopover,
+  or win32's tooltip control. Each is one of its own above the last. A popover
+  that grew once mapped was taken down by GTK, and one left on a hidden window
+  hung the program when the window was shown again, so it goes as its window is
+  unmapped.
+- **With no window on screen, and in a test, it is a line on stderr.** The
+  build decides for a test (`codegen.BuildsTests`): a win32 test's window is
+  shown, if on no display.
+
+`cmd/sngl/testdata/dialog_alert_shows_runs.txt` reads each off the screen in
+both languages.
+
 `File.pick` and `File.pickFolder` answered `""` everywhere without asking, so
 they have no emitter and decline the same way
 (`cmd/sngl/testdata/file_pick_declined.txt`).

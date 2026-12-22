@@ -87,10 +87,13 @@ static GtkWindow *sngl_window_in_use(void) {
         GtkWindow *w = g_list_model_get_item(all, i);
         g_object_unref(w);
         if (!gtk_widget_get_visible(GTK_WIDGET(w))) continue;
-        if (gtk_window_is_active(w)) return w;
-        if (!found) found = w;
+        if (!found || gtk_window_is_active(w)) found = w;
     }
-    return found;
+    /* A dialog goes with the window it is over, and takes what is over it. */
+    while (found && gtk_window_get_destroy_with_parent(found) && gtk_window_get_transient_for(found)) {
+        found = gtk_window_get_transient_for(found);
+    }
+    return found && gtk_widget_get_visible(GTK_WIDGET(found)) ? found : NULL;
 }
 
 #if GTK_CHECK_VERSION(4, 10, 0)
@@ -127,6 +130,134 @@ void sngl_ask(const char *message, SnglFn answered, void *ctx, GDestroyNotify re
     g_signal_connect(dialog, "response", G_CALLBACK(sngl_ask_response), h);
     gtk_window_present(GTK_WINDOW(dialog));
 #endif
+}
+
+/* --- An alert (design/stdlib.md) --- */
+
+#define SNGL_TOAST_MS 3000
+
+typedef struct {
+    int how;
+    char *severity, *message;
+} SnglAlert;
+
+static GtkWidget *sngl_alert_icon(const char *severity, int size) {
+    const char *name = "dialog-information-symbolic", *look = "accent";
+    if (g_str_has_prefix(severity, "warn")) {
+        name = "dialog-warning-symbolic";
+        look = "warning";
+    } else if (strcmp(severity, "error") == 0) {
+        name = "dialog-error-symbolic";
+        look = "error";
+    } else if (strcmp(severity, "success") == 0) {
+        name = "object-select-symbolic";
+        look = "success";
+    }
+    GtkWidget *icon = gtk_image_new_from_icon_name(name);
+    gtk_image_set_pixel_size(GTK_IMAGE(icon), size);
+    gtk_widget_add_css_class(icon, look);
+    return icon;
+}
+
+static GtkWidget *sngl_alert_row(const SnglAlert *a, int icon) {
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget *label = gtk_label_new(a->message);
+    gtk_label_set_wrap(GTK_LABEL(label), TRUE);
+    gtk_label_set_max_width_chars(GTK_LABEL(label), 60);
+    gtk_label_set_xalign(GTK_LABEL(label), 0);
+    gtk_box_append(GTK_BOX(row), sngl_alert_icon(a->severity, icon));
+    gtk_box_append(GTK_BOX(row), label);
+    return row;
+}
+
+static void sngl_alert_dialog(GtkWindow *over, const SnglAlert *a) {
+    const char *title = g_str_has_prefix(a->severity, "warn") ? "Warning" : strcmp(a->severity, "error") == 0 ? "Error" : "Information";
+    GtkWidget *dialog = g_object_new(GTK_TYPE_WINDOW, "accessible-role", GTK_ACCESSIBLE_ROLE_ALERT_DIALOG, "title", title,
+                                     "transient-for", over, "destroy-with-parent", TRUE, "resizable", FALSE, NULL);
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 18);
+    gtk_widget_set_margin_top(box, 18);
+    gtk_widget_set_margin_bottom(box, 18);
+    gtk_widget_set_margin_start(box, 18);
+    gtk_widget_set_margin_end(box, 18);
+    GtkWidget *ok = gtk_button_new_with_mnemonic(g_dgettext("gtk40", "_OK"));
+    gtk_widget_set_halign(ok, GTK_ALIGN_END);
+    g_signal_connect_swapped(ok, "clicked", G_CALLBACK(gtk_window_destroy), dialog);
+    gtk_box_append(GTK_BOX(box), sngl_alert_row(a, 32));
+    gtk_box_append(GTK_BOX(box), ok);
+    gtk_window_set_child(GTK_WINDOW(dialog), box);
+    gtk_window_set_default_widget(GTK_WINDOW(dialog), ok);
+    GtkEventController *keys = gtk_shortcut_controller_new();
+    gtk_shortcut_controller_add_shortcut(GTK_SHORTCUT_CONTROLLER(keys), gtk_shortcut_new(gtk_keyval_trigger_new(GDK_KEY_Escape, 0), gtk_named_action_new("window.close")));
+    gtk_widget_add_controller(dialog, keys);
+    gtk_window_present(GTK_WINDOW(dialog));
+}
+
+static void sngl_toast_drop(GtkWidget *popover) {
+    if (gtk_widget_get_parent(popover)) gtk_widget_unparent(popover);
+}
+
+static gboolean sngl_toast_over(gpointer popover) {
+    sngl_toast_drop(popover);
+    return G_SOURCE_REMOVE;
+}
+
+/* A popover that grows once mapped is taken down; left on a hidden window it
+ * hangs that window's next map. */
+static void sngl_toast(GtkWindow *over, const SnglAlert *a) {
+    GdkRectangle at = {gtk_widget_get_width(GTK_WIDGET(over)) / 2, gtk_widget_get_height(GTK_WIDGET(over)) - 16, 1, 1};
+    GtkWidget *last = sngl_weak(G_OBJECT(over), "sngl-toast");
+    if (last && gtk_widget_get_parent(last)) {
+        GdkRectangle under;
+        int high;
+        gtk_popover_get_pointing_to(GTK_POPOVER(last), &under);
+        gtk_widget_measure(last, GTK_ORIENTATION_VERTICAL, -1, NULL, &high, NULL, NULL);
+        if (under.y > 2 * high) at.y = under.y - high;
+    }
+    GtkWidget *popover = gtk_popover_new();
+    gtk_popover_set_autohide(GTK_POPOVER(popover), FALSE);
+    gtk_popover_set_has_arrow(GTK_POPOVER(popover), FALSE);
+    gtk_popover_set_position(GTK_POPOVER(popover), GTK_POS_TOP);
+    gtk_popover_set_pointing_to(GTK_POPOVER(popover), &at);
+    gtk_popover_set_child(GTK_POPOVER(popover), sngl_alert_row(a, 16));
+    gtk_widget_set_can_focus(popover, FALSE);
+    gtk_widget_set_parent(popover, GTK_WIDGET(over));
+    g_signal_connect_object(over, "unmap", G_CALLBACK(sngl_toast_drop), popover, G_CONNECT_SWAPPED);
+    g_signal_connect_object(over, "destroy", G_CALLBACK(sngl_toast_drop), popover, G_CONNECT_SWAPPED);
+    sngl_weak_set(G_OBJECT(over), "sngl-toast", popover);
+    g_timeout_add_full(G_PRIORITY_DEFAULT, SNGL_TOAST_MS, sngl_toast_over, g_object_ref(popover), g_object_unref);
+    gtk_popover_popup(GTK_POPOVER(popover));
+}
+
+static void sngl_alert_show(void *ctx) {
+    SnglAlert *a = ctx;
+    GtkWindow *over = a->how ? sngl_window_in_use() : NULL;
+    if (!over) {
+        g_printerr("%s: %s\n", a->severity, a->message);
+    } else if (a->how == 2) {
+        sngl_toast(over, a);
+    } else {
+        sngl_alert_dialog(over, a);
+    }
+}
+
+static void sngl_alert_free(void *ctx) {
+    SnglAlert *a = ctx;
+    g_free(a->severity);
+    g_free(a->message);
+    g_free(a);
+}
+
+void sngl_alert(int how, const char *severity, const char *message) {
+    SnglAlert *a = g_new0(SnglAlert, 1);
+    a->how = how;
+    a->severity = g_strdup(severity ? severity : "");
+    a->message = g_strdup(message ? message : "");
+    if (how) {
+        sngl_post(sngl_alert_show, a, sngl_alert_free);
+        return;
+    }
+    sngl_alert_show(a);
+    sngl_alert_free(a);
 }
 
 struct SnglSchedule {

@@ -41,6 +41,11 @@ void sngl_post(sngl_win32_fn fn, void *ctx, sngl_win32_release release);
 void sngl_ask(const char *message, sngl_win32_fn answered, void *ctx, sngl_win32_release release);
 int sngl_ask_answer(void);
 
+/* sngl_alert tells the user message from any thread and returns at once: how
+ * is 1 for a dialog of severity (info, warn, error), 2 for a toast of it, and
+ * 0 for a line on stderr, which either is where no window is on screen. */
+void sngl_alert(int how, const char *severity, const char *message);
+
 /* sngl_win32_init registers the runtime's window classes and makes the
  * hidden window every node starts under. Each sngl_win32_* below calls it
  * first, so a program need not. */

@@ -2561,18 +2561,30 @@ int sngl_ask_answer(void) {
 	return ask_yes;
 }
 
-void sngl_ask(const char *message, sngl_win32_fn answered, void *ctx, sngl_win32_release release) {
-	HWND over = GetActiveWindow();
-	if (over == NULL) {
-		over = sngl_win32_shown();
+static HWND window_in_use(void) {
+	HWND w = GetActiveWindow();
+	WCHAR class[8];
+	/* A dialog goes with the window it is over, and takes what is over it. */
+	while (w != NULL && GetClassNameW(w, class, 8) && wcscmp(class, L"#32770") == 0) {
+		w = GetWindow(w, GW_OWNER);
 	}
+	return w != NULL && IsWindowVisible(w) ? w : sngl_win32_shown();
+}
+
+static WCHAR *wide(const char *s) {
+	int n = MultiByteToWideChar(CP_UTF8, 0, s, -1, NULL, 0);
+	WCHAR *out = calloc((size_t)n + 1, sizeof *out);
+	MultiByteToWideChar(CP_UTF8, 0, s, -1, out, n);
+	return out;
+}
+
+void sngl_ask(const char *message, sngl_win32_fn answered, void *ctx, sngl_win32_release release) {
+	HWND over = window_in_use();
 	int yes = 0;
 	if (over != NULL) {
 		WCHAR title[256] = {0};
 		GetWindowTextW(over, title, 256);
-		int n = MultiByteToWideChar(CP_UTF8, 0, message, -1, NULL, 0);
-		WCHAR *text = calloc((size_t)n + 1, sizeof *text);
-		MultiByteToWideChar(CP_UTF8, 0, message, -1, text, n);
+		WCHAR *text = wide(message);
 		yes = MessageBoxW(over, text, title, MB_OKCANCEL | MB_ICONQUESTION) == IDOK;
 		free(text);
 	}
@@ -2583,6 +2595,134 @@ void sngl_ask(const char *message, sngl_win32_fn answered, void *ctx, sngl_win32
 	if (release != NULL) {
 		release(ctx);
 	}
+}
+
+/* --- An alert (design/stdlib.md) --- */
+
+enum { TOAST_MS = 3000, TOAST_TIMER = 0x736e };
+
+typedef struct {
+	int how;
+	char *severity, *message;
+} alert;
+
+static INT_PTR CALLBACK alert_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
+	(void)lp;
+	if (msg == WM_COMMAND && (LOWORD(wp) == IDOK || LOWORD(wp) == IDCANCEL)) {
+		DestroyWindow(w);
+		return TRUE;
+	}
+	return FALSE;
+}
+
+static void alert_dialog(HWND over, const alert *a, const WCHAR *text) {
+	LPCWSTR icon = (LPCWSTR)IDI_INFORMATION, title = L"Information";
+	UINT sound = MB_ICONINFORMATION;
+	if (strncmp(a->severity, "warn", 4) == 0) {
+		icon = (LPCWSTR)IDI_WARNING, title = L"Warning", sound = MB_ICONWARNING;
+	} else if (strcmp(a->severity, "error") == 0) {
+		icon = (LPCWSTR)IDI_ERROR, title = L"Error", sound = MB_ICONERROR;
+	}
+	HINSTANCE inst = GetModuleHandleW(NULL);
+	struct {
+		DLGTEMPLATE t;
+		WORD menu, class, title;
+	} empty = {.t = {.style = WS_POPUP | WS_CAPTION | WS_SYSMENU | DS_MODALFRAME}};
+	HWND w = CreateDialogIndirectParamW(inst, &empty.t, over, alert_proc, 0);
+	if (w == NULL) {
+		return;
+	}
+	SetWindowTextW(w, title);
+	int dpi = dpi_of(over), gap = px(12, dpi), side = px(32, dpi), bw = px(80, dpi), bh = px(26, dpi);
+	HFONT font = message_font(dpi);
+	RECT r = {0, 0, px(400, dpi), 0};
+	HDC dc = GetDC(w);
+	HGDIOBJ old = SelectObject(dc, font);
+	DrawTextW(dc, text, -1, &r, DT_CALCRECT | DT_WORDBREAK | DT_NOPREFIX | DT_EXPANDTABS);
+	SelectObject(dc, old);
+	ReleaseDC(w, dc);
+	int tw = r.right, th = r.bottom, row = th > side ? th : side;
+	int cw = gap * 3 + side + (tw > bw ? tw : bw), ch = gap * 3 + row + bh;
+	HWND image = CreateWindowExW(0, L"STATIC", NULL, WS_CHILD | WS_VISIBLE | SS_ICON, gap, gap, side, side, w, NULL, inst, NULL);
+	SendMessageW(image, STM_SETICON, (WPARAM)LoadIconW(NULL, icon), 0);
+	HWND label = CreateWindowExW(0, L"STATIC", text, WS_CHILD | WS_VISIBLE | SS_NOPREFIX, gap * 2 + side, gap + (row - th) / 2, tw, th, w, NULL, inst, NULL);
+	HWND ok = CreateWindowExW(0, L"BUTTON", L"OK", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON, cw - gap - bw, gap * 2 + row, bw, bh, w, (HMENU)IDOK, inst, NULL);
+	SendMessageW(label, WM_SETFONT, (WPARAM)font, FALSE);
+	SendMessageW(ok, WM_SETFONT, (WPARAM)font, FALSE);
+	RECT at, size = {0, 0, cw, ch};
+	GetWindowRect(over, &at);
+	AdjustWindowRectEx(&size, (DWORD)GetWindowLongPtrW(w, GWL_STYLE), FALSE, (DWORD)GetWindowLongPtrW(w, GWL_EXSTYLE));
+	int ww = size.right - size.left, wh = size.bottom - size.top;
+	SetWindowPos(w, NULL, (at.left + at.right - ww) / 2, (at.top + at.bottom - wh) / 2, ww, wh, SWP_NOZORDER | SWP_NOACTIVATE);
+	MessageBeep(sound);
+	ShowWindow(w, SW_SHOW);
+	SetFocus(ok);
+}
+
+static void CALLBACK toast_over(HWND w, UINT msg, UINT_PTR id, DWORD now) {
+	(void)msg, (void)id, (void)now;
+	DestroyWindow(w);
+}
+
+static void toast(HWND over, WCHAR *text) {
+	static HWND last;
+	HWND w = CreateWindowExW(WS_EX_NOACTIVATE, TOOLTIPS_CLASSW, NULL, WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP, 0, 0, 0, 0, over, NULL, GetModuleHandleW(NULL), NULL);
+	if (w == NULL) {
+		return;
+	}
+	int dpi = dpi_of(over);
+	/* The version before 6 has no lpReserved, and 5 refuses a larger size. */
+	TTTOOLINFOW tool = {.cbSize = TTTOOLINFOW_V1_SIZE, .uFlags = TTF_TRACK | TTF_ABSOLUTE, .hwnd = over, .lpszText = text};
+	SendMessageW(w, TTM_SETMAXTIPWIDTH, 0, px(400, dpi));
+	SendMessageW(w, TTM_ADDTOOLW, 0, (LPARAM)&tool);
+	RECT at, r;
+	GetWindowRect(over, &at);
+	int foot = at.bottom - px(16, dpi);
+	if (last != NULL && IsWindow(last) && GetWindow(last, GW_OWNER) == over && GetWindowRect(last, &r) && r.top - px(80, dpi) > at.top) {
+		foot = r.top - px(8, dpi);
+	}
+	SendMessageW(w, TTM_TRACKPOSITION, 0, MAKELPARAM(at.left, at.top));
+	SendMessageW(w, TTM_TRACKACTIVATE, TRUE, (LPARAM)&tool);
+	GetWindowRect(w, &r);
+	SendMessageW(w, TTM_TRACKPOSITION, 0, MAKELPARAM((at.left + at.right - (r.right - r.left)) / 2, foot - (r.bottom - r.top)));
+	SetTimer(w, TOAST_TIMER, TOAST_MS, toast_over);
+	last = w;
+}
+
+static void alert_show(void *ctx) {
+	alert *a = ctx;
+	HWND over = a->how ? window_in_use() : NULL;
+	if (over == NULL) {
+		fprintf(stderr, "%s: %s\n", a->severity, a->message);
+		return;
+	}
+	WCHAR *text = wide(a->message);
+	if (a->how == 2) {
+		toast(over, text);
+	} else {
+		alert_dialog(over, a, text);
+	}
+	free(text);
+}
+
+static void alert_free(void *ctx) {
+	alert *a = ctx;
+	free(a->severity);
+	free(a->message);
+	free(a);
+}
+
+void sngl_alert(int how, const char *severity, const char *message) {
+	alert *a = calloc(1, sizeof *a);
+	a->how = how;
+	a->severity = _strdup(severity ? severity : "");
+	a->message = _strdup(message ? message : "");
+	if (how) {
+		sngl_post(alert_show, a, alert_free);
+		return;
+	}
+	alert_show(a);
+	alert_free(a);
 }
 
 int sngl_win32_every(int ms, sngl_win32_fn fn, void *ctx, sngl_win32_release release) {
