@@ -1310,9 +1310,7 @@ TypeParam = IDENT Type [ "=" Type ]
 
 ParamList = Param { "," Param } [ "," ]
 
-Param = { MacroAttr } ( "@" IDENT [ EventParams | Type ] | IDENT [ "const" [ Type ] | Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
-
-EventParams = "(" [ ParamList ] ")"
+Param = { MacroAttr } ( IDENT [ "const" [ Type ] | Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
 
 ```
 
@@ -1550,8 +1548,8 @@ on `bool`), `-` (numeric or unit negation), `&` (reference), `*`
 Operands are literals, identifiers, parenthesized expressions, list literals,
 struct and map literals, function literals, interpolated and translatable
 strings, and color and unit literals. An event name is not an operand: the
-`@` sigil belongs to an event's declaration, its handler and a `var`
-handler, and an event is referred to in an expression by its bare name. An
+`@` sigil belongs to an event's handler and a `var` handler, and an event is
+referred to by its bare name. An
 element reference (`#id`) is not an operand either; it appears only as a
 postfix declaration tag (see [Element references](#element-references-1)).
 A type's name is no value either: it is written only to be called, as a
@@ -2236,23 +2234,24 @@ A component parameter is one of four kinds:
   parameter holding that handle (`*box.checked = true`): the write lands where
   the component's own does. Writing a regular parameter that way is an error,
   since what it shows is the expression the caller wrote;
-- an **event parameter** — `@name(a A, b B)` — an outgoing event the
-  component fires by calling its name (`name(x, y)`) and the caller handles
-  with `@name(a, b) { … }`. The list is a function's, each parameter named
-  and typed, and as with a function the parens may be left off when there is
-  none: `@name` and `@name()` both pass nothing. A control's event reports what
+- an **event parameter** — `name func(a A, b B) = null` — a function with no
+  result, which the component calls (`name(x, y)`) to report something and the
+  caller answers with a handler, `@name(a, b) { … }`. The `= null` lets a caller
+  leave it out, and calling it then does nothing; one with no default is
+  required, as any parameter is. A control's event reports what
   the user, or a test's trigger, did: a write the program makes to a two-way
   parameter fires none of its events;
 - a **slot** — `name component …` — a region of UI the caller supplies,
   described next.
 
-A caller supplies a handler as an event argument, `@name { … }` or
-`@name(a, b) { … }`. A handler binds the parameters by position and may leave
-trailing ones unbound; binding more than the event passes, or annotating a
-type other than its position's, is an error. A call of the event supplies
-every parameter, or none, which forwards what the handler it is written in
-received. There is no value form of an event reference: `@name` alone is not
-an argument.
+A handler, `@name { … }` or `@name(a, b) { … }`, is a function written for the
+parameter `name`, which is any `func` parameter with no result. It binds what is
+passed by position, with the types the declaration gives, and may leave trailing
+parameters unbound; binding more than are passed, or annotating a type other
+than its position's, is an error. `name = fn` gives a function by name instead,
+one of the component's own events among them (`Entry(input = input)`), and that
+one takes everything the parameter passes. A call of an event is a call: it
+supplies every parameter.
 
 The arguments of a call of an event are values, evaluated where the call is,
 when the component raises it, and the handler's parameters hold them: a
@@ -2267,7 +2266,7 @@ struct entry {
     index int
 }
 
-component row(index int, @play(at int)) ui.node {
+component row(index int, play func(at int) = null) ui.node {
     ui.button(text="▶", @click { play(index) })
 }
 
@@ -3341,7 +3340,7 @@ ui.app {
 ```
 
 An override's parameter list selects by name the parameters of the declaration it overrides — props,
-slots and `@events` of a component, parameters of a function — so every name
+slots and events of a component, parameters of a function — so every name
 the body reads is written in its header; a body that reads none writes no list,
 or `()`, which is the same. An entry may restate a parameter's
 type only where it matches the declaration's, and takes no default, `const` or
@@ -3369,9 +3368,9 @@ which are never implied:
 import none "sngl:platform/none"
 import ui "sngl:ui"
 
-component dial(value ref[int] = 0, @change(to int)) ui.node
+component dial(value ref[int] = 0, change func(to int) = null) ui.node
 
-component dial[none.platform](value, @change) {
+component dial[none.platform](value, change) {
     ui.button #up(text="{value}", @click {
         *value += 1
         change(*value)
@@ -3533,9 +3532,7 @@ TypeParam = IDENT Type [ "=" Type ]
 
 ParamList = Param { "," Param } [ "," ]
 
-Param = { MacroAttr } ( "@" IDENT [ EventParams | Type ] | IDENT [ "const" [ Type ] | Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
-
-EventParams = "(" [ ParamList ] ")"
+Param = { MacroAttr } ( IDENT [ "const" [ Type ] | Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
 
 ```
 

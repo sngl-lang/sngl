@@ -126,7 +126,7 @@ func testBoundaryHandlerRaisesOutward(t Test, c rethrow) {
     t.assert(c.outer == "again")
 }
 
-component emitter(@pick()) node {
+component emitter(pick func() = null) node {
     var after = false
     button #go(text="go", @click {
         pick()

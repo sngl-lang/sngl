@@ -62,18 +62,16 @@ import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
-component pick(@chose(a int, b string)) node {
+component pick(chose func(a int, b string) = null) node {
     button #go(text="go", @click {
         chose(1, "x")
     })
 }
 
-component wrap(@picked(a int, b string)) node {
+component wrap(picked func(a int, b string) = null) node {
     var on = true
     if on {
-        pick #p(@chose {
-            picked()
-        })
+        pick #p(chose=picked)
     }
 }
 
@@ -110,7 +108,7 @@ import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
-component tile(label string, @tapped(n int)) node {
+component tile(label string, tapped func(n int) = null) node {
     var taps = 0
     button #tap(text="tap", @click {
         taps = taps + 1
@@ -395,7 +393,7 @@ import win32 "sngl:platform/win32"
 import . "sngl:ui"
 import . "sngl:test"
 
-component tile(label string, @tapped(n int)) node {
+component tile(label string, tapped func(n int) = null) node {
     var taps = 0
     text #face(value="<{label}:{taps}>")
     button #tap(text="tap", @click {

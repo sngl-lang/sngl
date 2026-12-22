@@ -433,7 +433,7 @@ struct DrawEvent {
 }
 
 #[marks.intrinsic("go:draw")]
-component draw(@draw(e DrawEvent)) shapes.shape
+component draw(draw func(e DrawEvent) = null) shapes.shape
 
 // What a `drawSource` paints a carried or fetched image with: the context, and
 // the URL its source names.
@@ -448,9 +448,9 @@ struct SourceEvent {
 // and clips to it, and `@leave`. The size in their payload is the drawing's.
 #[marks.intrinsic("go:drawSource")]
 component drawSource(
-    @url(e SourceEvent),
-    @enter(e DrawEvent),
-    @leave(e DrawEvent),
+    url    func(e SourceEvent) = null,
+    enter  func(e DrawEvent) = null,
+    leave  func(e DrawEvent) = null,
     source ...component family.one[ui.imageSource],
 ) shapes.shape
 

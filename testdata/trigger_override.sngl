@@ -8,9 +8,9 @@ import "sngl:test"
 // event names the component it belongs to, the target and the event's
 // parameters, and its body reads the target's override of the component --
 // its props and the nodes it named. A test's `c.d.change(3)` runs it.
-component dial(value ref[int] = 0, @change(to int)) ui.node
+component dial(value ref[int] = 0, change func(to int) = null) ui.node
 
-component dial[none.platform](value, @change) {
+component dial[none.platform](value, change) {
     ui.button #up(text="{value}", @click {
         *value += 1
         change(*value)
@@ -24,9 +24,9 @@ func dial.change[none.platform](to) {
 
 // A generic component's event is overridden on the receiver written with its
 // parameters, `pick[T]`.
-component pick[T any](value ref[T], @change(to T)) ui.node
+component pick[T any](value ref[T], change func(to T) = null) ui.node
 
-component pick[none.platform](value, @change) {
+component pick[none.platform](value, change) {
     ui.vbox {}
 }
 

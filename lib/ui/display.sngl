@@ -4,7 +4,7 @@ component text(
     value      string,       // the text shown
     selectable bool = false, // lets the platform offer copy
     style      Style = Style{},
-    @click(), // a tap or click, for text used as an action
+    click      func() = null, // a tap or click, for text used as an action
 ) node
 
 component _example_text node {
@@ -43,8 +43,8 @@ component chip(
     disabled  bool = false,
     focusable bool = true,
     style     Style = Style{},
-    @click(),
-    @remove(), // the remove affordance was used
+    click     func() = null,
+    remove    func() = null, // the remove affordance was used
 ) node {
     hbox(style={
         alignItems = center,
@@ -90,7 +90,7 @@ component avatar(
     variant  AvatarVariant = AvatarVariant.circle, // the outline it is clipped to
     alt      string = "",                          // the image's accessibility label
     style    Style = Style{},
-    @click(),
+    click    func() = null,
     src      option[component option[imageSource]], // the picture, populated by name
     fallback option[component node],                // what stands in for the picture
 ) node {
@@ -236,9 +236,9 @@ component table[T any](
     sortable      bool = false,                       // lets the user re-order by a column
     sortColumn    string = "",                        // the title of the column the rows are sorted by
     sortDirection SortDirection = SortDirection.none, // which way the sorted column runs
-    @select(),                                        // the selection changed
-    @sort(column string),                             // the user chose a column's heading, by its title
-    @reachEnd(),                                      // the end of the rows came into view
+    select        func() = null,                      // the selection changed
+    sort          func(column string) = null,         // the user chose a column's heading, by its title
+    reachEnd      func() = null,                      // the end of the rows came into view
     // The columns, in the order they are shown.
     columns       ...component column[T],
 ) node {
@@ -319,8 +319,8 @@ component tree(
     style    Style = Style{},
     selected ref[string] = "", // the label of the selected row
     expanded _list[int] = [],  // the indices of the expanded nodes, in traversal order
-    @select(),                 // a row was picked
-    @expand(),                 // the user expanded or collapsed a node
+    select   func() = null,    // a row was picked
+    expand   func() = null,    // the user expanded or collapsed a node
     // The top-level nodes, in order.
     items    ...component treeItem,
 ) node

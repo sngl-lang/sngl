@@ -394,7 +394,7 @@ func Cache[V].fail(this ref[Cache[V]], key string, f async.Failure) {
 // answer or why it failed. It renders nothing, so it goes wherever the answer
 // is shown, as many times as it is: once answered, none asks again. `load`
 // hands on the whole answer, for a caller that keeps more of it.
-component cached[T any, V any, F any](key string, fetch func(async.Lifetime) async.Result[T], keep func(T) V, cache ref[Cache[V]], @load(got T)) F {
+component cached[T any, V any, F any](key string, fetch func(async.Lifetime) async.Result[T], keep func(T) V, cache ref[Cache[V]], load func(got T) = null) F {
     if cache.wanted(key) {
         async.query(
             on = key,
@@ -437,7 +437,7 @@ component lookup(kind string, slug string) ui.node {
 
 // A request that failed: a sign whose tooltip says why, which asks again
 // when clicked.
-component loadError(why string, @retry()) ui.node {
+component loadError(why string, retry func() = null) ui.node {
     ui.tooltip(text=why) {
         ui.button #sign(text="⚠", @click { retry() })
     }
@@ -447,11 +447,11 @@ component loadError(why string, @retry()) ui.node {
 // failed, what `say` makes of why beside a sign that asks again, the sign
 // alone where it makes "".
 component asked[K any, T any](
-    on    K,
-    fetch func(K, async.Lifetime) async.Result[T],
-    value ref[option[T]] = null,
+    on      K,
+    fetch   func(K, async.Lifetime) async.Result[T],
+    value   ref[option[T]] = null,
     pending ref[bool] = false,
-    say   func(string) string = func(why string) => "",
+    say     func(string) string = func(why string) => "",
 ) ui.node {
     var failure option[async.Failure] = null
 

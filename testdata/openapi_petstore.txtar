@@ -7746,8 +7746,8 @@ component petList[F any](
     value   ref[option[PaginatedPetSummaryList]] = null,
     pending ref[bool] = false,
     failure ref[option[async.Failure]] = null,
-    @load(value PaginatedPetSummaryList),
-    @fail(f async.Failure),
+    load    func(value PaginatedPetSummaryList) = null,
+    fail    func(f async.Failure) = null,
 ) F {
     // Asks again without a change of key: a retry.
     func refresh() {
@@ -7763,8 +7763,8 @@ component petList[F any](
         value = value,
         pending = pending,
         failure = failure,
-        @load { load() },
-        @fail { fail() },
+        load = load,
+        fail = fail,
     )
 }
 
@@ -7776,8 +7776,8 @@ component petRetrieve[F any](
     value   ref[option[PetDetail]] = null,
     pending ref[bool] = false,
     failure ref[option[async.Failure]] = null,
-    @load(value PetDetail),
-    @fail(f async.Failure),
+    load    func(value PetDetail) = null,
+    fail    func(f async.Failure) = null,
 ) F {
     // Asks again without a change of key: a retry.
     func refresh() {
@@ -7790,8 +7790,8 @@ component petRetrieve[F any](
         value = value,
         pending = pending,
         failure = failure,
-        @load { load() },
-        @fail { fail() },
+        load = load,
+        fail = fail,
     )
 }
 
@@ -7803,8 +7803,8 @@ component petBreedRetrieve[F any](
     value   ref[option[PetBreedDetail]] = null,
     pending ref[bool] = false,
     failure ref[option[async.Failure]] = null,
-    @load(value PetBreedDetail),
-    @fail(f async.Failure),
+    load    func(value PetBreedDetail) = null,
+    fail    func(f async.Failure) = null,
 ) F {
     // Asks again without a change of key: a retry.
     func refresh() {
@@ -7817,8 +7817,8 @@ component petBreedRetrieve[F any](
         value = value,
         pending = pending,
         failure = failure,
-        @load { load() },
-        @fail { fail() },
+        load = load,
+        fail = fail,
     )
 }
 -- run/go/fyne --

@@ -74,7 +74,7 @@ func named(label string) string {
     return "red"
 }
 
-component page(name string, form = "", @back(), @open(name string, form string)) ui.node {
+component page(name string, form = "", back func() = null, open func(name string, form string) = null) ui.node {
     var book option[Book] = null
     var tab = 0
     var kind = $"Red"

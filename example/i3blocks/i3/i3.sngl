@@ -27,7 +27,7 @@ component text(
     align      Align = Align.left,
     // Draw i3bar's separator after this block. The protocol's default is on.
     separator  bool = true,
-    @click(button int, x int, y int),
+    click      func(button int, x int, y int) = null,
 ) block
 
 // Space between two blocks, with no separator line drawn.

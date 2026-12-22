@@ -78,9 +78,9 @@ func int.nosuch[html.platform]() { // ERROR(check) "override names unknown funct
 func nope[html.platform]() { // ERROR(check) "override names unknown function \"nope\""
 }
 
-component knob(@turn(by int)) ui.node
+component knob(turn func(by int) = null) ui.node
 
-component knob[html.platform](@turn) {
+component knob[html.platform](turn) {
     ui.vbox {}
 }
 

@@ -49,7 +49,7 @@ stdout 'ok   1 tests, 0 failures'
 import . "sngl:test"
 import ui "sngl:ui"
 
-component Mirror(text ref[string] = "", on ref[bool] = false, pick ref[string] = "", @fired()) ui.node {
+component Mirror(text ref[string] = "", on ref[bool] = false, pick ref[string] = "", fired func() = null) ui.node {
     ui.vbox {
         ui.input(value=text, @input(v) { fired() }, @change(v) { fired() })
         ui.textarea(value=text, @input(v) { fired() }, @change(v) { fired() })

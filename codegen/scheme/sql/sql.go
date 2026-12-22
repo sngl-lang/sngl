@@ -710,8 +710,8 @@ func (w *writer) adapter(q *query) {
 	w.line("value ref[%s] = null,", value)
 	w.line("pending ref[bool] = false,")
 	w.line("failure ref[option[async.Failure]] = null,")
-	w.line("@load(value %s),", result)
-	w.line("@fail(f async.Failure),")
+	w.line("load func(value %s) = null,", result)
+	w.line("fail func(f async.Failure) = null,")
 	w.line(") F {")
 	w.line("// Asks again without a change of key: a retry.")
 	w.line("func refresh() {")
@@ -747,9 +747,9 @@ func (w *writer) adapter(q *query) {
 		w.line("load(got)")
 		w.line("},")
 	} else {
-		w.line("@load { load() },")
+		w.line("load=load,")
 	}
-	w.line("@fail { fail() },")
+	w.line("fail=fail,")
 	w.line(")")
 	w.line("}")
 }

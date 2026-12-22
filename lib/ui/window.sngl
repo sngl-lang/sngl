@@ -110,11 +110,11 @@ component window(
     searching  ref[bool] = false,
     query      ref[string] = "",
     searchHint string = "Search",
-    @error(e error),
-    @closed(),
-    @back(),
-    @key(e KeyPress, stop func()),
-    @search(text string),
+    error      func(e error) = null,
+    closed     func() = null,
+    back       func() = null,
+    key        func(e KeyPress, stop func()) = null,
+    search     func(text string) = null,
     content    ...component node,
     favicon    option[component option[imageSource]],
     menu       component menuItem,
@@ -128,7 +128,7 @@ component windowAction(
     icon     Icon,
     label    string,
     disabled bool = false,
-    @click(),
+    click    func() = null,
 ) windowAction
 
 // A key pressed in a window, as its `@key` hears it. `key` is named as a

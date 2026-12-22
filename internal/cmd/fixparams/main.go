@@ -25,6 +25,7 @@ import (
 
 func main() {
 	write := flag.Bool("w", false, "write the files rather than list them")
+	flag.BoolVar(&onlyEvents, "events", false, "rewrite only `@name(...)` declarations and forwarded events")
 	flag.Parse()
 	loadLibrary("lib")
 	for _, root := range flag.Args() {
@@ -195,6 +196,14 @@ func fixSNGL(path, src string) string {
 	if strings.Contains(src, "ERROR(parse") {
 		return src
 	}
+	was := src
+	src = declareEvents(path, forwardEvents(path, src))
+	if onlyEvents {
+		if src == was {
+			return src
+		}
+		return realign(path, src)
+	}
 	toks, _ := parser.Tokenize(src)
 	edits := constEdits(path, src, toks)
 	here := around
@@ -204,8 +213,16 @@ func fixSNGL(path, src string) string {
 	}
 	edits = append(edits, twoWayEdits(path, src, toks, here)...)
 	if len(edits) == 0 {
-		return src
+		if src == was {
+			return src
+		}
+		return realign(path, src)
 	}
+	return realign(path, apply(src, edits))
+}
+
+// apply makes edits, none of which overlap, to src.
+func apply(src string, edits []edit) string {
 	sort.SliceStable(edits, func(i, j int) bool { return edits[i].at < edits[j].at })
 	var out strings.Builder
 	last := 0
@@ -215,7 +232,7 @@ func fixSNGL(path, src string) string {
 		last = e.end
 	}
 	out.WriteString(src[last:])
-	return realign(path, out.String())
+	return out.String()
 }
 
 // realign returns src as the formatter writes it where that only moves the

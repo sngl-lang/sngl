@@ -21,7 +21,7 @@ import . "sngl:internal/marks"
 // test's search presses the bar's search action, types into the field and
 // presses the keyboard's search action. Its search state is named only under
 // `if searchable`, so a window that is not keeps no cell for it.
-const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu, actions) {
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, error, closed, back, key, search, content, favicon, menu, actions) {
     Screen(visible=*visible, title=title, canGoBack=canGoBack, onUp=func() { back() }, onKey=func(e ui.KeyPress, stop func()) { key(e, stop) }, onBack=func() {
         *visible = false
         closed()
@@ -138,7 +138,7 @@ const component ui.spacer[platform](style) {
     Spacer(modifier=modifierOf({flex=1, ...style}, flexShare)) {}
 }
 
-const component ui.scroll[platform](style, direction, @reachEnd, content) {
+const component ui.scroll[platform](style, direction, reachEnd, content) {
     SnglScroll(modifier=modifierOf(style, flexShare), direction=string(direction), onReachEnd=func() { reachEnd() }) {
         flexShare(func(w float32) => modifier.weight(w).fillMaxWidth().snglFlexed()) {
             content
@@ -152,7 +152,7 @@ const component ui.scroll[platform](style, direction, @reachEnd, content) {
 // copies, and the header, the footer and what stands in for no rows an item
 // each. The style's padding is the content's, inside what scrolls. An item is
 // a column, so a child's flex is a share of it, as in a vbox.
-const component ui.list[platform](style, items, @reachEnd, header, footer, empty, row) {
+const component ui.list[platform](style, items, reachEnd, header, footer, empty, row) {
     SnglList(
         modifier = modifierOf(withoutPadding(style), flexShare),
         gap = style.gap == null ? dpOf(0.0) : length(style.gap),
@@ -207,7 +207,7 @@ const component ui.text[platform](value, selectable, style) {
 // window instead.
 const func focusOf(m Modifier, focusable bool) => focusable ? m : m.snglUnfocusable()
 
-const component ui.button[platform](text, disabled, focusable, style, @click) {
+const component ui.button[platform](text, disabled, focusable, style, click) {
     Button(
         onClick = func() { click() },
         modifier = focusOf(surfaceModifierOf(style, flexShare), focusable),
@@ -221,7 +221,7 @@ const component ui.button[platform](text, disabled, focusable, style, @click) {
 
 // A Material icon button paints its own surface, as a Button does, so the
 // style's background and color go to it rather than to the modifier.
-const component ui.iconButton[platform](icon, label, variant, disabled, focusable, style, @click) {
+const component ui.iconButton[platform](icon, label, variant, disabled, focusable, style, click) {
     SnglIconButton(
         icon = string(icon),
         label = label,
@@ -241,7 +241,7 @@ const component ui.iconButton[platform](icon, label, variant, disabled, focusabl
 // app (codegen/platform/android/assets.kt) -- the first reads the app's
 // assets, the second fetches off the main thread, since Compose has no image
 // loader in the box. A drawing is a Canvas, and reports neither.
-const component ui.image[platform](fit, style, @load, @error, src) {
+const component ui.image[platform](fit, style, load, error, src) {
     SnglImage(modifier=modifierOf(style, flexShare), fit="{fit}", onLoad=func() { load() }, onError=func(m string) {
         error({message=m, kind="image"})
     }) {
@@ -291,7 +291,7 @@ const component shapes.image[platform](width, height, shapes) {
 // made since the last commit. `type` is the keyboard asked for, and a password is
 // shown masked. Text longer than `maxLength` is cut to it as it arrives, a
 // paste included, as html's maxlength cuts it.
-const component ui.input[platform](placeholder, readonly, value, disabled, type, maxLength, focusable, autofocus, style, @input, @change, @focus, @blur, @submit) {
+const component ui.input[platform](placeholder, readonly, value, disabled, type, maxLength, focusable, autofocus, style, input, change, focus, blur, submit) {
     var edited = false
     func commit(v string) {
         *value = v
@@ -349,7 +349,7 @@ const func imeActionOf(t ui.InputType) ImeAction {
     }
 }
 
-const component ui.checkbox[platform](label, checked, focusable, style, @change) {
+const component ui.checkbox[platform](label, checked, focusable, style, change) {
     Row(
         modifier = modifierOf(style, flexShare),
         horizontalArrangement = rowArrangement(style),
@@ -371,7 +371,7 @@ const component ui.checkbox[platform](label, checked, focusable, style, @change)
 // container is the direction the prop asks for and each option is a button
 // beside its label. onClick is passed nothing, so the override reports the
 // option it looped over.
-const component ui.radio[platform](value, direction, style, @change, options) {
+const component ui.radio[platform](value, direction, style, change, options) {
     // A choice of the option holding `v`, a button's or a test's.
     func pickValue(v T) {
         if v != *value {
@@ -415,7 +415,7 @@ func ui.radio[T].change[platform](value) {
 
 // A Switch, unlike a Checkbox, has no touch padding around it: without a
 // gap of its own its label touches it.
-const component ui.toggle[platform](label, checked, focusable, style, @change) {
+const component ui.toggle[platform](label, checked, focusable, style, change) {
     Row(
         modifier = modifierOf(style, flexShare),
         horizontalArrangement = style.gap == null ? rowSpacing(style.justifyContent, dpOf(12.0)) : rowArrangement(style),
@@ -433,7 +433,7 @@ const component ui.toggle[platform](label, checked, focusable, style, @change) {
 
 // A test sets the slider's progress, which Material reports as a drag that
 // ended there: SnglSlider commits it.
-const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, @change) {
+const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, change) {
     SnglSlider(
         value = value,
         min = min,
@@ -456,7 +456,7 @@ const component ui.slider[platform](value, min, max, step, label, disabled, focu
 // of the select -- one in a block built at run time, which raises the event
 // through the invoker -- sets the text to the value it chose, written out,
 // so a text that is no label chooses the choice whose value it spells.
-component ui.select[platform](placeholder, value, disabled, focusable, style, @change, options) {
+component ui.select[platform](placeholder, value, disabled, focusable, style, change, options) {
     var open = false
     func choose(label string) {
         open = false
@@ -509,7 +509,7 @@ func ui.select[T].change[platform](value) {
 }
 
 // Enter is a line of the text, so only the focus leaving commits it.
-const component ui.textarea[platform](placeholder, readonly, value, style, @input, @change) {
+const component ui.textarea[platform](placeholder, readonly, value, style, input, change) {
     var edited = false
     func commit(v string) {
         *value = v
@@ -549,7 +549,7 @@ func ui.textarea.change[platform](value) {
 // SnglDateField's own, in Kotlin. An unpicked date shows nothing -- the
 // `option` is what distinguishes that from the zero date, the first day of
 // year one.
-const component ui.datepicker[platform](placeholder, value, disabled, style, @change) {
+const component ui.datepicker[platform](placeholder, value, disabled, style, change) {
     SnglDateField(
         value = *value,
         label = placeholder,
@@ -611,7 +611,7 @@ const component ui.badge[platform](value, style) {
     }
 }
 
-const component ui.chip[platform](label, variant, removable, selected, disabled, focusable, style, @click, @remove) {
+const component ui.chip[platform](label, variant, removable, selected, disabled, focusable, style, click, remove) {
     SnglChip(
         label = label,
         variant = variant,
@@ -641,7 +641,7 @@ const component ui.divider[platform](style) {
 // A Card paints its own surface, so its padding is the content's, inside the
 // surface as CSS's is: on the Card's modifier it would inset the surface. The
 // gap is the content's too.
-const component ui.card[platform](style, clickable, @click, content) {
+const component ui.card[platform](style, clickable, click, content) {
     if clickable {
         Card(onClick=func() { click() }, modifier=modifierOf(withoutPadding(style), flexShare)) {
             Column(modifier=styleModifier(paddingOnly(style), true), verticalArrangement=columnArrangement(style)) {
@@ -661,7 +661,7 @@ const component ui.card[platform](style, clickable, @click, content) {
     }
 }
 
-const component ui.link[platform](text, href, disabled, focusable, style, @click) {
+const component ui.link[platform](text, href, disabled, focusable, style, click) {
     SnglLink(
         text = text,
         href = href,
@@ -675,7 +675,7 @@ const component ui.link[platform](text, href, disabled, focusable, style, @click
 
 // Material's TabRow of a Tab per tab over a pager of their panels, which a
 // swipe moves between as a press of a tab does.
-const component ui.tabs[platform](selected, placement, style, @change, items) {
+const component ui.tabs[platform](selected, placement, style, change, items) {
     SnglTabs(
         modifier = modifierOf(style, flexShare),
         selected = *selected,
@@ -715,7 +715,7 @@ const component ui.tabs[platform](selected, placement, style, @change, items) {
 
 // A page is the column a vbox would be, filling the pager, so a page that
 // scrolls is bounded by it.
-const component ui.pager[platform](selected, style, items, @change, page) {
+const component ui.pager[platform](selected, style, items, change, page) {
     SnglPager(
         modifier = modifierOf(style, flexShare),
         selected = selected,
@@ -734,7 +734,7 @@ const component ui.pager[platform](selected, style, items, @change, page) {
     }
 }
 
-const component ui.modal[platform](open, title, @close, content) {
+const component ui.modal[platform](open, title, close, content) {
     if open {
         Dialog(onDismissRequest=func() { close() }) {
             Surface(shape=mediumShape) {
@@ -751,7 +751,7 @@ const component ui.modal[platform](open, title, @close, content) {
     }
 }
 
-const component ui.drawer[platform](style, open, side, size, @close, content) {
+const component ui.drawer[platform](style, open, side, size, close, content) {
     SnglDrawer(open=open, side=side, size=size, modifier=styleModifier(style, true), onClose=func() { close() }) {
         content
     }
@@ -831,9 +831,9 @@ const component ui.toolbar[platform](style, controls) {
 component Timer[F any](
     interval time.duration,
     enabled  bool,
-    @tick,
+    tick     func() = null,
 ) F
 
-const component time.timer[platform](interval, enabled, @tick) {
+const component time.timer[platform](interval, enabled, tick) {
     Timer(interval=interval, enabled=enabled, @tick { tick() }) {}
 }

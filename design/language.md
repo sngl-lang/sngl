@@ -175,30 +175,18 @@ body and a call checked first would see none.
 
 ## Event syntax
 
-An event declares the parameters its handlers receive **as a function
-declares its own**: `@pick(index int, label string)`, `@change(checked bool)`.
-It is the same list read by the same code -- `EventParams` is `lparen [ ParamList ] rparen` in the grammar, the builder reads it with
-`buildParamList`, and the checker resolves it with `buildParams` -- so each
-parameter is named and typed, and `ir.EventDecl.Params` is that list. The
-names are documentation rather than contract, since a handler binds by
-position. As a function may, an event leaves its parens off when there are
-none: `@tick` and `@done()` both pass nothing, and `ir.Convert` prints the
-second. What a function's parameter may carry and an event's may not -- a
-default, `const`, `...` -- is refused in `eventParams`
-(`testdata/error_event_param_forms.sngl`).
+An event is a `func` parameter with no result that a caller may leave out,
+`pick func(index int, label string) = null`. That form, which `null` alone
+says since no func type holds it, fills an `ir.EventDecl` (`isEventType`), and
+every lowering reads the event from there. A no-result `func` prop **with no
+default** is required and stays an `ir.Prop`, as android's `onClick func()` is:
+`@name { … }` hands it a func literal (`handledProp`) where it gives an event an
+`ir.EventHandler`. `ast.Param.EventType` answers the same question of the
+source, for the tools that read no IR. `ir.Convert` names a parameter a pass
+left unnamed `v<i>`.
 
-There used to be a func *type's* list here, names optional, and a shorthand
-for a list of one, `@change T`. The shorthand is refused naming the list
-(`testdata/error_event_type_shorthand.sngl`): the grammar still admits it so
-that the builder can say `@change(v T)` rather than "unexpected identifier".
-Most bare events meant none -- a timer's tick, a DOM event SNGL cannot name a
-payload for -- which is what took the `func(any)` and the `nil` every tick
-handed it out of a timer instance's generated code. In an **override's** prop
-list a bare `@click` selects one of the base's events rather than declaring
-one, and `ast.EventDecl.HasParens` is what tells it from `@click()`, which the
-selection refuses. An event a lowering pass synthesizes names its parameter
-too -- a two-way prop's write-back is `@count(count int)` -- and `ir.Convert`
-names one that arrives unnamed `v<i>`, since the list it prints must parse.
+`@` marks a handler and nothing else: `@click` in a declaration's list, or an
+override's, is a parse error (`testdata/error_event_type_shorthand.sngl`).
 
 A handler binds **by position**, the way a func literal does, and its
 parameters take their types from the declaration it implements, as a
@@ -207,11 +195,13 @@ alone or annotate them. It may leave trailing
 parameters unbound; binding more than the event passes, or annotating
 one with a type other than its position's, is a positioned error
 (`bindParams`). An emit supplies every declared parameter
-(`checkEmitArgs`) — or **none at all, which forwards**: written in a handler,
-`click()` hands on what that handler received, position for position
-(`bindEventParams`), and it is how every platform override re-fires its host
-widget's event. An event used as a callback (`eventAsFunc`) takes the event's
-parameters exactly, or none.
+(`checkEmitArgs`). `name=fn` is a handler that calls `fn` with everything the
+event passes (`handlerByName`), and is how a platform override re-fires its
+host widget's event, `Entry(input=input)`. On a primitive that handler binds
+nothing and its emit carries no arguments, which each backend reads as "what
+the host reported" (`testdata/event_func_props.sngl`,
+`cmd/sngl/testdata/event_func_props_runs.txt`). An event used as a callback (`eventAsFunc`) takes the event's
+parameters exactly.
 
 **An event's parameters are what it carries; there are no payload structs.**
 `sngl:ui` declares each event as a function declares its parameters:

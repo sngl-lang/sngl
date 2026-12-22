@@ -457,13 +457,11 @@ stdout 'ok   1 tests, 0 failures'
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(n int)) node {
+component step(depth int, hit func(n int) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
-            step #next(depth=depth + 1, @hit(n) {
-                hit()
-            })
+            step #next(depth=depth + 1, hit=hit)
         }
     }
 }
@@ -491,7 +489,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(n int)) node {
+component step(depth int, hit func(n int) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
@@ -525,7 +523,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(n int)) node {
+component step(depth int, hit func(n int) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
@@ -679,7 +677,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, count ref[int] = 0, @hit(n int)) node {
+component step(depth int, count ref[int] = 0, hit func(n int) = null) node {
     vbox {
         button #b(text="{depth}:{count}", @click {
             *count = *count + 1
@@ -768,7 +766,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(n int)) node {
+component step(depth int, hit func(n int) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
@@ -868,7 +866,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(n int)) node {
+component step(depth int, hit func(n int) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
@@ -919,7 +917,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component outer(@named(s int)) node {
+component outer(named func(s int) = null) node {
     var later func() = func() {}
     vbox {
         button #a(text="a", @click {
@@ -1061,7 +1059,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(n int)) node {
+component step(depth int, hit func(n int) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
@@ -1170,7 +1168,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(xs list[int])) node {
+component step(depth int, hit func(xs list[int]) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
@@ -1322,7 +1320,7 @@ sha256:9eef29fed1c0d082169d46ee85cffd37
   ]
 }
 -- testrun/android/kotlin/chain.sngl/main/1 --
-sha256:9bda0265405a05744c60521fdd26b2dc
+sha256:2ec2e76bed8f9e3c9b19e506652ed8dd
 {
   "results": [
     {
@@ -1498,7 +1496,7 @@ sha256:50ec39f91262a6a1639e5d40b29c2d21
   ]
 }
 -- testrun/bubbletea/go/chain.sngl/main/1 --
-sha256:a3da564750f16e0bba90e9338cd9f392
+sha256:b05c64bb3e31877a8fa2483d238dd4ac
 {
   "results": [
     {
@@ -1678,7 +1676,7 @@ sha256:3d0c3db90a5547ba3568a7a13d512a3d
   ]
 }
 -- testrun/fyne/go/chain.sngl/main/1 --
-sha256:f7f0cd6a13cf2d0a5717efaa6242908b
+sha256:852fef09da861b536b7095eb77380699
 {
   "results": [
     {
@@ -1878,7 +1876,7 @@ sha256:e0baeee9786604381afa952ad7e9a096
   ]
 }
 -- testrun/gtk4/go/chain.sngl/main/1 --
-sha256:55b3a5442be61328f9a8e7f1f589a52f
+sha256:478ea660d59100d6fc9efef148992e70
 {
   "results": [
     {
@@ -2078,7 +2076,7 @@ sha256:797da04ccc1e94dffe73b693b75c33a8
   ]
 }
 -- testrun/html/none/chain.sngl/main/1 --
-sha256:e44cb2a33189c9f968a5339344f36846
+sha256:64fa6062e5827f52812b853014eba339
 {
   "results": [
     {

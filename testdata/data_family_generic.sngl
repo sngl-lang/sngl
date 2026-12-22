@@ -9,7 +9,7 @@ enum Method { levelUp, machine, egg }
 
 component pick[T any](label string, value T) pick[T]
 
-component chooser[T any](value ref[T], @change(value T), options ...component pick[T]) ui.node {
+component chooser[T any](value ref[T], change func(value T) = null, options ...component pick[T]) ui.node {
     for var o = options {
         ui.button #opt(text=o.label, @click {
             *value = o.value

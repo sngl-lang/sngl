@@ -17,7 +17,7 @@ deny out/kotlin/android/MainScreen.kt `: Any = null` -- an event field is a func
 -- app.sngl --
 import . "sngl:ui"
 
-component action(label string, @run(), @pick(n int)) action
+component action(label string, run func() = null, pick func(n int) = null) action
 
 // Runs every record's handlers: the container acting on what it was handed,
 // under a boundary of its own.

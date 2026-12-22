@@ -32,8 +32,8 @@ component app(
     color       const string = "",
     title       string = "",
     canGoBack   bool = false,
-    @error(e error),
-    @back(),
-    @key(e KeyPress, stop func()),
+    error       func(e error) = null,
+    back        func() = null,
+    key         func(e KeyPress, stop func()) = null,
     content     ...component node,
 ) root

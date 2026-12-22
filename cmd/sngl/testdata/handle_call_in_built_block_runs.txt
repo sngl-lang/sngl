@@ -106,7 +106,7 @@ func testACallInATabReachesItsNode(t test.Test, c panel) {
     t.wait(func() => c.loads == 2, 2000)
 }
 
-component asked(value ref[option[string]] = null, @loaded()) ui.node {
+component asked(value ref[option[string]] = null, loaded func() = null) ui.node {
     async.query #ask(on="a", fetch=look, value=value, @load(v) { loaded() })
     if *value != null {
         ui.button #again(text="Again", @click { ask.refresh() })

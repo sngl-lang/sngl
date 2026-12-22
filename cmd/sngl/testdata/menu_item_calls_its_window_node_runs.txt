@@ -45,7 +45,7 @@ func look(k string, life async.Lifetime) async.Result[string] {
 }
 
 // A request with a method of its own, as an adapter openapi writes is.
-component lister(failure ref[option[async.Failure]] = null, @loaded(v string)) ui.node {
+component lister(failure ref[option[async.Failure]] = null, loaded func(v string) = null) ui.node {
     async.query #ask(on="a", fetch=look, failure=failure, @load(v) { loaded(v) })
 
     func refresh() {

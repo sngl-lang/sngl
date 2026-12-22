@@ -652,35 +652,20 @@ func mapComponent(c *ComponentDetail) ComponentDetailView {
 		}
 	}
 	if c.AST != nil {
-		for _, p := range c.AST.Props.Props {
-			switch pd := p.(type) {
-			case ast.Param:
+		for _, pd := range c.AST.Props.Props {
+			view := PropView{Name: pd.Name, Doc: pd.Doc()}
+			list := &v.Props
+			if ft, isEvent := pd.EventType(); isEvent {
+				list = &v.Events
+				view.IsEvent, view.Payload = true, parser.FormatEventSignature(ft)
+			} else {
 				if pd.IsSlot() {
-					if !hasProp(v.Slots, pd.Name) {
-						v.Slots = append(v.Slots, PropView{
-							Name: pd.Name,
-							Type: formatType(pd.Type),
-							Doc:  pd.Doc(),
-						})
-					}
-					continue
+					list = &v.Slots
 				}
-				if !hasProp(v.Props, pd.Name) {
-					v.Props = append(v.Props, PropView{
-						Name: pd.Name,
-						Type: formatType(pd.Type),
-						Doc:  pd.Doc(),
-					})
-				}
-			case ast.EventDecl:
-				if !hasProp(v.Events, pd.Name) {
-					v.Events = append(v.Events, PropView{
-						Name:    pd.Name,
-						IsEvent: true,
-						Payload: parser.FormatEventSignature(pd),
-						Doc:     pd.Doc(),
-					})
-				}
+				view.Type = formatType(pd.Type)
+			}
+			if !hasProp(*list, pd.Name) {
+				*list = append(*list, view)
 			}
 		}
 		if v.Children == "" && c.AST.ChildrenType != nil {

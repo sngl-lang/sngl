@@ -32,14 +32,14 @@ import fyne "sngl:platform/fyne"
 import test "sngl:test"
 import ui "sngl:ui"
 
-component dial(value ref[int] = 0, @change(to int)) ui.node {
+component dial(value ref[int] = 0, change func(to int) = null) ui.node {
     ui.button #up(text="{value}", @click {
         *value += 1
         change(*value)
     })
 }
 
-component dial[html.platform](value, @change) {
+component dial[html.platform](value, change) {
     ui.button #up(text="{value}", @click {
         *value += 1
         change(*value)
@@ -51,7 +51,7 @@ func dial.change[html.platform](to) {
     change(to)
 }
 
-component dial[fyne.platform](value, @change) {
+component dial[fyne.platform](value, change) {
     ui.button #up(text="{value}", @click {
         *value += 1
         change(*value)
@@ -63,7 +63,7 @@ func dial.change[fyne.platform](to) {
     change(to)
 }
 
-component dial[bubbletea.platform](value, @change) {
+component dial[bubbletea.platform](value, change) {
     ui.button #up(text="{value}", @click {
         *value += 1
         change(*value)
@@ -75,7 +75,7 @@ func dial.change[bubbletea.platform](to) {
     change(to)
 }
 
-component dial[android.platform](value, @change) {
+component dial[android.platform](value, change) {
     ui.button #up(text="{value}", @click {
         *value += 1
         change(*value)
@@ -87,7 +87,7 @@ func dial.change[android.platform](to) {
     change(to)
 }
 
-component dial[gtk4.platform](value, @change) {
+component dial[gtk4.platform](value, change) {
     ui.button #up(text="{value}", @click {
         *value += 1
         change(*value)
@@ -99,7 +99,7 @@ func dial.change[gtk4.platform](to) {
     change(to)
 }
 
-component dial[none.platform](value, @change) {
+component dial[none.platform](value, change) {
     ui.button #up(text="{value}", @click {
         *value += 1
         change(*value)

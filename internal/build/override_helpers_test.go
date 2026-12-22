@@ -27,12 +27,12 @@ func TestTargetOverrideDeclarationsAreGenerated(t *testing.T) {
 	}
 	blip := parse("blip.sngl", `import ui "sngl:ui"
 
-component chip(label string, @hit()) ui.node
+component chip(label string, hit func() = null) ui.node
 `)
 	override := parse("blipchip.sngl", `import ui "sngl:ui"
 import blip "sngl:blip"
 
-const component blip.chip[platform](label, @hit) {
+const component blip.chip[platform](label, hit) {
     struct ChipTag {
         label string
     }

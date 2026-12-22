@@ -46,9 +46,9 @@ component g[html.platform](content ...component ui.node) { // ERROR(check) "a sl
     content
 }
 
-component h(@pick(index int)) ui.node
+component h(pick func(index int) = null) ui.node
 
-component h[html.platform](@pick(index int)) { // ERROR(check) "its parameters belong to the declaration"
+component h[html.platform](pick func(index string)) { // ERROR(check) "cannot use func(string) as func(int) for parameter \"pick\" of override \"h\""
     ui.text(value="h")
 }
 

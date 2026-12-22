@@ -13,7 +13,7 @@ targets gtk4
 -- app.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
-component bar(level ref[float] = 0, @picked(v float)) ui.node {
+component bar(level ref[float] = 0, picked func(v float) = null) ui.node {
     var shown = true
     ui.vbox {
         if shown {

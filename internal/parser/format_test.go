@@ -143,28 +143,18 @@ func TestFormatMethod(t *testing.T) {
 		`func int.double(x int) => x + x`)
 }
 
-// An event's parameter list is a function's, and as a function may it leaves
-// the parens off when there are none; both spellings are kept.
+// An event is a func parameter with no result, `= null` where it may be left
+// out.
 func TestFormatEventParams(t *testing.T) {
 	assertFormat(t,
-		"component c(@pick(index int, label string), @done(), @tick) {\n}",
-		"component c(@pick(index int, label string), @done(), @tick) {\n}")
-}
-
-// `@change T` was a list of one shortened to its type, which a function's
-// list has no form for; it is refused naming the list.
-func TestParseEventTypeShorthand(t *testing.T) {
-	_, err := Parse("test.sngl", []byte("component c(@change map[string, int]) {}"))
-	want := `event "change" declares its parameters as a function does: @change(v map[string, int])`
-	if err == nil || !strings.Contains(err.Error(), want) {
-		t.Errorf("got %v, want %q", err, want)
-	}
+		"component c(pick func(index int, label string) = null, done func() = null) {\n}",
+		"component c(pick func(index int, label string) = null, done func() = null) {\n}")
 }
 
 func TestFormatComponent(t *testing.T) {
 	assertFormat(t,
-		"component Counter(label string, count ref[int], @click) {\n}",
-		"component Counter(label string, count ref[int], @click) {\n}")
+		"component Counter(label string, count ref[int], click func() = null) {\n}",
+		"component Counter(label string, count ref[int], click func() = null) {\n}")
 }
 
 func TestFormatVisualNode(t *testing.T) {
@@ -408,19 +398,19 @@ func TestFormatParamsSplitOnTheirFirstLine(t *testing.T) {
 
 component show(xs list[int], w struct {
     v int
-}, @chose(w struct {
+}, chose func(w struct {
     v int
-})) {}
+}) = null) {}
 `, `var n = 1
 
 component show(
-    xs list[int],
-    w  struct {
+    xs    list[int],
+    w     struct {
         v int
     },
-    @chose(w struct {
+    chose func(w struct {
         v int
-    }),
+    }) = null,
 ) {}
 `)
 }

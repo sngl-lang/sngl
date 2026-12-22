@@ -29,7 +29,7 @@ func clicked() {}
 component pressable(
     // ERROR(check:31) "#[gen.connects] names the event as its host knows it, and the name is empty"
     #[gen.connects("")]
-    @pressed,
+    pressed func() = null,
 ) ui.node {
     ui.text(value="press")
 }

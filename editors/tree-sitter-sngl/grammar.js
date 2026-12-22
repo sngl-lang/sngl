@@ -276,8 +276,6 @@ module.exports = grammar({
 
     // One list for every param-like site: a function's parameters, a lambda's,
     // a handler's, a component's props, and the names a slot population binds.
-    // The `@` form is legal only in a component declaration, which the compiler
-    // says rather than the grammar.
     _param_list: ($) =>
       seq($.func_param, repeat(seq(",", $.func_param)), optional(",")),
 
@@ -289,21 +287,10 @@ module.exports = grammar({
         optional(field("type", $.type_identifier)),
         optional(seq("=", field("default", $._expression)))
       ),
-      // An event declares the parameters its handlers receive as a function
-      // declares its own: `@pick(index int, label string)`. As a function's,
-      // the parens may be left off when there are none.
-      seq(
-        "@",
-        field("name", $.identifier),
-        optional(field("params", $.event_params))
-      ),
       // A parameter that is a type and no name: a func type's, written as a
       // func literal with no body.
       field("type", choice($.func_type, $.component_type, $.variadic_type, $.struct_declaration, $.enum_declaration)),
     ))),
-
-    event_params: ($) =>
-      seq("(", optional($._param_list), ")"),
 
     // prec.right resolves the shift/reduce conflict the optional block creates
     // at `component X • {` in favor of the shift; without it

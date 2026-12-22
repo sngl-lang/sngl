@@ -55,15 +55,16 @@ func FormatType(te ast.TypeExpr) string {
 	return buf.String()
 }
 
-// FormatEventSignature formats what follows an event's name in its
-// declaration, for documentation and hover: the parameter list, as
-// `(index int, label string)` for `@pick(index int, label string)`, and
-// nothing for a bare `@tick`.
-func FormatEventSignature(e ast.EventDecl) string {
+// FormatEventSignature formats the parameters an event passes, for
+// documentation and hover: `(index int, label string)` for
+// `pick func(index int, label string) = null`.
+func FormatEventSignature(e *ast.FuncType) string {
 	var buf strings.Builder
 	f := newFormatter(&buf)
-	f.writePropOrEvent(ast.EventDecl{Params: e.Params, HasParens: e.HasParens}, false)
-	return strings.TrimSpace(strings.TrimPrefix(buf.String(), "@"))
+	f.write("(")
+	f.writeFuncTypeParams(e.Params)
+	f.write(")")
+	return buf.String()
 }
 
 // --- formatter ---
@@ -428,17 +429,6 @@ func leadLine(line int, leading []*ast.Comment, attrs []ast.MacroAttr) int {
 		return attrs[0].Pos.Line
 	}
 	return line
-}
-
-// propLeadLine is leadLine for a component prop, whichever form it takes.
-func propLeadLine(p ast.ParamOrEventDecl) int {
-	switch v := p.(type) {
-	case ast.Param:
-		return leadLine(v.Pos.Line, v.Leading, v.Attrs)
-	case ast.EventDecl:
-		return leadLine(v.Pos.Line, v.Leading, v.Attrs)
-	}
-	return 0
 }
 
 // blankBeforeBodyItem keeps the blank line the source left above a struct or
@@ -1268,17 +1258,6 @@ func (f *formatter) writeParamPadded(p ast.Param, multiline bool, width int) {
 
 // --- props (component params) ---
 
-// propComment is the comment written after a component prop on its line.
-func propComment(p ast.ParamOrEventDecl) *ast.Comment {
-	switch v := p.(type) {
-	case ast.Param:
-		return v.Trailing
-	case ast.EventDecl:
-		return v.Trailing
-	}
-	return nil
-}
-
 // marksInline reports whether any of a declaration's marks is written on the
 // declaration's own line, which writeParamAttrs decides for a list written
 // across lines.
@@ -1299,15 +1278,6 @@ func alignedHead(p ast.Param) string {
 		return ""
 	}
 	return p.Name
-}
-
-// propHead is alignedHead for a component prop. It is empty for an event, whose
-// parameters follow its name in parens and so take no part in lining types up.
-func propHead(p ast.ParamOrEventDecl) string {
-	if v, ok := p.(ast.Param); ok {
-		return alignedHead(v)
-	}
-	return ""
 }
 
 // columnWidths is, for each item of a list written across lines, the width its
@@ -1356,56 +1326,7 @@ func (f *formatter) writeLeadingComments(comments []*ast.Comment) {
 }
 
 func (f *formatter) writeProps(pl ast.PropList) {
-	if pl.IsMultiline {
-		f.newline()
-		f.indent++
-		heads := make([]string, len(pl.Props))
-		lines := make([]int, len(pl.Props))
-		for i, p := range pl.Props {
-			heads[i] = propHead(p)
-			lines[i] = propLeadLine(p)
-		}
-		widths := f.columnWidths(heads, lines)
-		for i, p := range pl.Props {
-			if f.blankBeforeListItem(lines, i) {
-				f.blankLine()
-			}
-			f.writePropOrEventPadded(p, true, widths[i])
-			f.write(",")
-			f.writeTrailing(propComment(p))
-			f.newline()
-		}
-		f.indent--
-	} else {
-		for i, p := range pl.Props {
-			if i > 0 {
-				f.write(", ")
-			}
-			f.writePropOrEvent(p, false)
-		}
-	}
-}
-
-func (f *formatter) writePropOrEvent(p ast.ParamOrEventDecl, multiline bool) {
-	f.writePropOrEventPadded(p, multiline, 0)
-}
-
-func (f *formatter) writePropOrEventPadded(p ast.ParamOrEventDecl, multiline bool, width int) {
-	switch v := p.(type) {
-	case ast.Param:
-		f.writeParamPadded(v, multiline, width)
-	case ast.EventDecl:
-		f.writeLeadingComments(v.Leading)
-		f.writeParamAttrs(v.Attrs, v.Pos, multiline)
-		f.write("@")
-		f.write(v.Name)
-		if !v.HasParens && len(v.Params.Params) == 0 {
-			return
-		}
-		f.write("(")
-		f.writeParams(v.Params)
-		f.write(")")
-	}
+	f.writeParams(ast.ParamList{Pos: pl.Pos, IsMultiline: pl.IsMultiline, Params: pl.Props})
 }
 
 // writeFuncTypeParams writes a func type's parameter list, which an event

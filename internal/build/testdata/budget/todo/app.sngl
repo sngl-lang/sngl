@@ -7,7 +7,7 @@ struct Todo {
 
 const func plural(n int) => n == 1 ? "item" : "items"
 
-component row(item Todo, @toggle) {
+component row(item Todo, toggle func() = null) {
     ui.hbox(style={gap=8px, alignItems=center}) {
         ui.checkbox(checked=item.done, label=item.text, @change { toggle() })
         if item.done {

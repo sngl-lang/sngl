@@ -83,14 +83,8 @@ func commentTexts(doc *ast.Document) []string {
 	}
 	props := func(pl ast.PropList) {
 		for _, p := range pl.Props {
-			switch v := p.(type) {
-			case ast.Param:
-				take(v.Leading...)
-				take(v.Trailing)
-			case ast.EventDecl:
-				take(v.Leading...)
-				take(v.Trailing)
-			}
+			take(p.Leading...)
+			take(p.Trailing)
 		}
 	}
 	params := func(pl ast.ParamList) {

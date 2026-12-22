@@ -448,6 +448,16 @@ func (c *Component) ContentSlot() *SlotDecl {
 	return nil
 }
 
+// EventNamed is the event c declares by name, nil where it declares none.
+func (c *Component) EventNamed(name string) *EventDecl {
+	for _, e := range c.Events {
+		if e.Name == name {
+			return e
+		}
+	}
+	return nil
+}
+
 // EventFuncType is the function a data component's event is a field of its
 // record as: one taking the event's parameters and returning nothing.
 func EventFuncType(e *EventDecl) *Type {

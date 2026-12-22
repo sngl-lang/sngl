@@ -43,7 +43,7 @@ func wildcardProp(comp *ir.Component, name string) (*ir.Prop, bool, error) {
 // applyEventMarks runs the marks written on a component's event declaration.
 // An event sits in the prop list, so the marks legal there are the same ones,
 // and applyMark is told so.
-func (c *checker) applyEventMarks(e ast.EventDecl, evt *ir.EventDecl) {
+func (c *checker) applyEventMarks(e ast.Param, evt *ir.EventDecl) {
 	if len(e.MacroAttrs()) == 0 {
 		return
 	}

@@ -19,10 +19,12 @@ import (
 type decls struct {
 	twoWay map[string]map[string]bool
 	ids    map[string]string
+	// events is how many parameters each component's events pass.
+	events map[string]map[string]int
 }
 
 func newDecls() *decls {
-	return &decls{twoWay: map[string]map[string]bool{}, ids: map[string]string{}}
+	return &decls{twoWay: map[string]map[string]bool{}, ids: map[string]string{}, events: map[string]map[string]int{}}
 }
 
 // library is what lib/ declares, by a component's bare name.
@@ -40,6 +42,8 @@ func loadLibrary(root string) {
 }
 
 func (d *decls) add(src string) {
+	d.addEvents(src)
+	src = declareEvents("", src)
 	toks, _ := parser.Tokenize(src)
 	marks := colonMarks(src, toks)
 	doc, err := sngl.Parse("", strings.NewReader(blank(src, marks)))
@@ -54,11 +58,11 @@ func (d *decls) add(src string) {
 				return
 			}
 			for _, p := range x.Props.Props {
-				if pd, ok := p.(ast.Param); ok && isTwoWay(pd, src, lines, marks) {
+				if isTwoWay(p, src, lines, marks) {
 					if d.twoWay[x.Name] == nil {
 						d.twoWay[x.Name] = map[string]bool{}
 					}
-					d.twoWay[x.Name][pd.Name] = true
+					d.twoWay[x.Name][p.Name] = true
 				}
 			}
 		case *ast.VisualNode:
@@ -248,11 +252,7 @@ func (r *twoWay) component(x *ast.ComponentDecl) {
 		self = ""
 	}
 	r.bind("this", binding{comp: self})
-	for _, p := range x.Props.Props {
-		pd, ok := p.(ast.Param)
-		if !ok {
-			continue
-		}
+	for _, pd := range x.Props.Props {
 		at := posOffset(r.src, r.lines, pd.Pos)
 		colon, marked := r.marks[at]
 		if marked {

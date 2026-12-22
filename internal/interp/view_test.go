@@ -510,7 +510,7 @@ component chip(label string, onPick func()) node {
     })
 }
 
-component strip(@change(index int)) node {
+component strip(change func(index int) = null) node {
     vbox {
         for var k, l = ["a", "b", "c"] {
             button(text=l, @click {
@@ -520,7 +520,7 @@ component strip(@change(index int)) node {
     }
 }
 
-component reporting(@change(value string)) node {
+component reporting(change func(value string) = null) node {
     select(value="a", @change(v) {
         change(v)
     }) {
@@ -534,7 +534,7 @@ component reporting(@change(value string)) node {
     }
 }
 
-component byValue(@change(index int)) node {
+component byValue(change func(index int) = null) node {
     vbox {
         for var n = [5, 6, 7] {
             button(text="{n}", @click {
@@ -544,7 +544,7 @@ component byValue(@change(index int)) node {
     }
 }
 
-component calling(@pick(index int)) node {
+component calling(pick func(index int) = null) node {
     vbox {
         for var k, l = ["a", "b", "c"] {
             chip(label=l, onPick=func() {

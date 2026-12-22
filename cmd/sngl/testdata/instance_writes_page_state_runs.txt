@@ -69,7 +69,7 @@ component writer(key string) ui.node {
     })
 }
 
-component sign(@retry()) ui.node {
+component sign(retry func() = null) ui.node {
     ui.button #b(text="again", @click { retry() })
 }
 
@@ -165,7 +165,7 @@ component lookup(kind string, slug string) ui.node {
     cached(key=key, fetch=func(life async.Lifetime) => lookupCall(slug, life), keep=func(got int) => got, cache=&names)
 }
 
-component sign(@retry()) ui.node {
+component sign(retry func() = null) ui.node {
     ui.button #b(text="again", @click { retry() })
 }
 

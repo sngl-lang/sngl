@@ -5,7 +5,7 @@
 
 import . "sngl:ui"
 
-component inner(@go) node {
+component inner(go func() = null) node {
     button(text="go", @click {
         go()
     })

@@ -16,7 +16,7 @@ const maxStat = 255
 // Every name the page shows of a resource of its own -- a type, an ability,
 // a move -- is a request keyed on it, made where the name is shown, and
 // `names` keeps each answer's names in every language.
-component detailPage(name string, form = "", @open(name string, form string)) ui.node {
+component detailPage(name string, form = "", open func(name string, form string) = null) ui.node {
     var about option[poke.PokemonSpeciesDetail] = null
     var mon option[poke.PokemonDetail] = null
     var shape option[poke.PokemonFormDetail] = null
@@ -361,7 +361,7 @@ component fact(label string, value ...component ui.node) ui.node {
 // One stage of an evolution chain: its artwork and `label`, its name in the
 // reader's language, which opens its page. Its picture comes from the species
 // id, so a card asks for nothing.
-component stageCard(stage Stage, label string, @open()) ui.node {
+component stageCard(stage Stage, label string, open func() = null) ui.node {
     ui.vbox(style={gap=4px, alignItems=center, width=112px}) {
         ui.image(alt=stage.name, style={width=96px, height=96px}) {
             ui.remote(url=artworkOf(artwork, stage.id))
@@ -376,7 +376,7 @@ component stageCard(stage Stage, label string, @open()) ui.node {
 // artwork is its own: the card asks for the form, named as PokéAPI names a
 // variety's form after the Pokémon, and the answer names the Pokémon whose
 // number the artwork is.
-component formCard(form string, @open(pokemon string)) ui.node {
+component formCard(form string, open func(pokemon string) = null) ui.node {
     var got option[poke.PokemonFormDetail] = null
     var asking = false
     var failure option[async.Failure] = null

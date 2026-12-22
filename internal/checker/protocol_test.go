@@ -17,9 +17,9 @@ import (
 // error_gen_protocol_append.sngl hold the rules a program can break, as do
 // the connect, set and on fixtures.
 func TestGenProtocolPlacement(t *testing.T) {
-	const otherSrc = "import sngl \"sngl:ui\"\nimport marks \"sngl:internal/marks\"\n\n#[marks.intrinsic(\"other:Other\")]\ncomponent Other(@tap) sngl.node\n"
+	const otherSrc = "import sngl \"sngl:ui\"\nimport marks \"sngl:internal/marks\"\n\n#[marks.intrinsic(\"other:Other\")]\ncomponent Other(tap func() = null) sngl.node\n"
 	const head = "\nimport sngl \"sngl:ui\"\nimport marks \"sngl:internal/marks\"\nimport macro \"sngl:macro\"\nimport gen \"sngl:x/gen\"\nimport c \"sngl:language/c\"\nimport other \"sngl:x/protocolother\"\nimport draw \"sngl:ui/draw\"\n\n" +
-		"#[marks.intrinsic(\"extstub:Thing\")]\ncomponent Thing(x int, shown ref[bool] = false, @tap) sngl.node\n\n" +
+		"#[marks.intrinsic(\"extstub:Thing\")]\ncomponent Thing(x int, shown ref[bool] = false, tap func() = null) sngl.node\n\n" +
 		"#[marks.intrinsic(\"extstub:Pad\")]\ncomponent Pad(shapes ...component draw.shape) sngl.node\n\n" +
 		"component Plain() sngl.node {}\n\n" +
 		"#[c.native(\"thing_new\")]\nfunc thingNew() Thing\n\n" +
@@ -61,7 +61,7 @@ func TestGenProtocolPlacement(t *testing.T) {
 		{"a redraw of one taking no shapes", "#[gen.protocol(redraw)]\nfunc _redraw(w Thing) {}\n", "#[gen.protocol(redraw)] asks a canvas to paint again, and Thing takes no shapes"},
 		{"a redraw of two", "#[gen.protocol(redraw)]\nfunc _redraw(w Pad, again Pad) {}\n", "#[gen.protocol(redraw)] takes the #[intrinsic] canvas it asks to paint again"},
 		{"a redraw twice", "#[gen.protocol(redraw)]\nfunc _a(w Pad) {}\n\n#[gen.protocol(redraw)]\nfunc _b(w Pad) {}\n", "#[gen.protocol(redraw)]: Pad already has _a"},
-		{"connects on an event", "#[marks.intrinsic(\"extstub:Press\")]\ncomponent Press(\n    #[gen.connects(\"button-press\")]\n    @pressed,\n) sngl.node\n", ""},
+		{"connects on an event", "#[marks.intrinsic(\"extstub:Press\")]\ncomponent Press(\n    #[gen.connects(\"button-press\")]\n    pressed func() = null,\n) sngl.node\n", ""},
 		{"connects on a prop", "#[marks.intrinsic(\"extstub:Press\")]\ncomponent Press(\n    #[gen.connects(\"press\")]\n    x int,\n) sngl.node\n", "#[gen.connects] cannot mark a parameter; it marks an event"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

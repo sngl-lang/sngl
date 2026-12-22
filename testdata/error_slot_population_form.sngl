@@ -24,7 +24,7 @@ component main node {
             }
         }
         table(rows=[]) {
-            component cell(@row) { // ERROR(check) "a population binds plain names"
+            component cell(row func() = null) { // ERROR(check) "parameter \"row\" takes no default value"
                 text(value="x")
             }
         }

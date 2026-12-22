@@ -144,69 +144,68 @@ const (
 	ParamList         = Symbol(122) // ParamList
 	Param             = Symbol(123) // Param
 	KeywordType       = Symbol(124) // KeywordType
-	EventParams       = Symbol(125) // EventParams
-	ComponentDecl     = Symbol(126) // ComponentDecl
-	VisualOrStmt      = Symbol(127) // VisualOrStmt
-	IncDecOp          = Symbol(128) // IncDecOp
-	StatementPrimary  = Symbol(129) // StatementPrimary
-	IfNode            = Symbol(130) // IfNode
-	ForNode           = Symbol(131) // ForNode
-	Match             = Symbol(132) // Match
-	MatchArm          = Symbol(133) // MatchArm
-	AssignOp          = Symbol(134) // AssignOp
-	Expr              = Symbol(135) // Expr
-	TernaryExpr       = Symbol(136) // TernaryExpr
-	OrExpr            = Symbol(137) // OrExpr
-	AndExpr           = Symbol(138) // AndExpr
-	EqExpr            = Symbol(139) // EqExpr
-	CmpExpr           = Symbol(140) // CmpExpr
-	AddExpr           = Symbol(141) // AddExpr
-	MulExpr           = Symbol(142) // MulExpr
-	EqOp              = Symbol(143) // EqOp
-	CmpOp             = Symbol(144) // CmpOp
-	AddOp             = Symbol(145) // AddOp
-	MulOp             = Symbol(146) // MulOp
-	UnaryExpr         = Symbol(147) // UnaryExpr
-	PostfixExpr       = Symbol(148) // PostfixExpr
-	CondExpr          = Symbol(149) // CondExpr
-	CondOrExpr        = Symbol(150) // CondOrExpr
-	CondAndExpr       = Symbol(151) // CondAndExpr
-	CondEqExpr        = Symbol(152) // CondEqExpr
-	CondCmpExpr       = Symbol(153) // CondCmpExpr
-	CondAddExpr       = Symbol(154) // CondAddExpr
-	CondMulExpr       = Symbol(155) // CondMulExpr
-	CondUnaryExpr     = Symbol(156) // CondUnaryExpr
-	CondPostfixExpr   = Symbol(157) // CondPostfixExpr
-	CondPrimary       = Symbol(158) // CondPrimary
-	CondPostfixOp     = Symbol(159) // CondPostfixOp
-	ExprPostfixOp     = Symbol(160) // ExprPostfixOp
-	StmtPostfixOp     = Symbol(161) // StmtPostfixOp
-	IndexList         = Symbol(162) // IndexList
-	IndexElem         = Symbol(163) // IndexElem
-	PrimaryExpr       = Symbol(164) // PrimaryExpr
-	ImportExpr        = Symbol(165) // ImportExpr
-	ListBody          = Symbol(166) // ListBody
-	ListElem          = Symbol(167) // ListElem
-	StructLitBody     = Symbol(168) // StructLitBody
-	AnonStructLit     = Symbol(169) // AnonStructLit
-	AnonField         = Symbol(170) // AnonField
-	FuncLit           = Symbol(171) // FuncLit
-	ArgList           = Symbol(172) // ArgList
-	Arg               = Symbol(173) // Arg
-	EventArg          = Symbol(174) // EventArg
-	IdentArgCont      = Symbol(175) // IdentArgCont
-	ArgExprCont       = Symbol(176) // ArgExprCont
-	NonIdentPrimary   = Symbol(177) // NonIdentPrimary
-	Type              = Symbol(178) // Type
-	TypeArgs          = Symbol(179) // TypeArgs
-	TypeList          = Symbol(180) // TypeList
-	FuncTypeParamList = Symbol(181) // FuncTypeParamList
-	FuncTypeParam     = Symbol(182) // FuncTypeParam
+	ComponentDecl     = Symbol(125) // ComponentDecl
+	VisualOrStmt      = Symbol(126) // VisualOrStmt
+	IncDecOp          = Symbol(127) // IncDecOp
+	StatementPrimary  = Symbol(128) // StatementPrimary
+	IfNode            = Symbol(129) // IfNode
+	ForNode           = Symbol(130) // ForNode
+	Match             = Symbol(131) // Match
+	MatchArm          = Symbol(132) // MatchArm
+	AssignOp          = Symbol(133) // AssignOp
+	Expr              = Symbol(134) // Expr
+	TernaryExpr       = Symbol(135) // TernaryExpr
+	OrExpr            = Symbol(136) // OrExpr
+	AndExpr           = Symbol(137) // AndExpr
+	EqExpr            = Symbol(138) // EqExpr
+	CmpExpr           = Symbol(139) // CmpExpr
+	AddExpr           = Symbol(140) // AddExpr
+	MulExpr           = Symbol(141) // MulExpr
+	EqOp              = Symbol(142) // EqOp
+	CmpOp             = Symbol(143) // CmpOp
+	AddOp             = Symbol(144) // AddOp
+	MulOp             = Symbol(145) // MulOp
+	UnaryExpr         = Symbol(146) // UnaryExpr
+	PostfixExpr       = Symbol(147) // PostfixExpr
+	CondExpr          = Symbol(148) // CondExpr
+	CondOrExpr        = Symbol(149) // CondOrExpr
+	CondAndExpr       = Symbol(150) // CondAndExpr
+	CondEqExpr        = Symbol(151) // CondEqExpr
+	CondCmpExpr       = Symbol(152) // CondCmpExpr
+	CondAddExpr       = Symbol(153) // CondAddExpr
+	CondMulExpr       = Symbol(154) // CondMulExpr
+	CondUnaryExpr     = Symbol(155) // CondUnaryExpr
+	CondPostfixExpr   = Symbol(156) // CondPostfixExpr
+	CondPrimary       = Symbol(157) // CondPrimary
+	CondPostfixOp     = Symbol(158) // CondPostfixOp
+	ExprPostfixOp     = Symbol(159) // ExprPostfixOp
+	StmtPostfixOp     = Symbol(160) // StmtPostfixOp
+	IndexList         = Symbol(161) // IndexList
+	IndexElem         = Symbol(162) // IndexElem
+	PrimaryExpr       = Symbol(163) // PrimaryExpr
+	ImportExpr        = Symbol(164) // ImportExpr
+	ListBody          = Symbol(165) // ListBody
+	ListElem          = Symbol(166) // ListElem
+	StructLitBody     = Symbol(167) // StructLitBody
+	AnonStructLit     = Symbol(168) // AnonStructLit
+	AnonField         = Symbol(169) // AnonField
+	FuncLit           = Symbol(170) // FuncLit
+	ArgList           = Symbol(171) // ArgList
+	Arg               = Symbol(172) // Arg
+	EventArg          = Symbol(173) // EventArg
+	IdentArgCont      = Symbol(174) // IdentArgCont
+	ArgExprCont       = Symbol(175) // ArgExprCont
+	NonIdentPrimary   = Symbol(176) // NonIdentPrimary
+	Type              = Symbol(177) // Type
+	TypeArgs          = Symbol(178) // TypeArgs
+	TypeList          = Symbol(179) // TypeList
+	FuncTypeParamList = Symbol(180) // FuncTypeParamList
+	FuncTypeParam     = Symbol(181) // FuncTypeParam
 )
 
-const SymbolNames = "EOFampassignatattr_openbangbangbangcoloncommadotellipsiseqfat_arrowfloat_litgtgtehashi18n_case_endi18n_case_fulli18n_case_starti18n_str_endi18n_str_fulli18n_str_resumei18n_str_starti18n_triple_endi18n_triple_fulli18n_triple_startidentint_litkw_breakkw_componentkw_constkw_continuekw_elsekw_enumkw_forkw_funckw_ifkw_importkw_matchkw_returnkw_structkw_unitkw_varlandlbracelbracketlorlparenltlteminusminus_assignminus_minusnative_valueneqpct_assignpercentplusplus_assignplus_plusquestionraw_strrbracerbracketrparensemislashslash_assignslashdashstarstar_assignstr_endstr_fullstr_resumestr_starttriple_endtriple_fulltriple_startunit_litwhite_spaceInterpStrTripleInterpInterpFieldI18nInterpStrI18nTripleI18nPlaceholderI18nThirdArgMsgBodyTailMsgCaseSelectorMsgBodyMacroAttrDocumentStmtStmtBlockImportDeclStructDeclStructBodyItemStructBodyDeclStructFieldEnumDeclEnumBodyItemEnumBodyDeclEnumMemberUnitDeclConstDeclConstSpecIdentListVarDeclVarSpecVarHandlerFuncDeclTargetIndexFuncTailFuncBodyTailFuncNameFuncNameBracketTypeParamRestNameBracketTypeParamListTypeParamParamListParamKeywordTypeEventParamsComponentDeclVisualOrStmtIncDecOpStatementPrimaryIfNodeForNodeMatchMatchArmAssignOpExprTernaryExprOrExprAndExprEqExprCmpExprAddExprMulExprEqOpCmpOpAddOpMulOpUnaryExprPostfixExprCondExprCondOrExprCondAndExprCondEqExprCondCmpExprCondAddExprCondMulExprCondUnaryExprCondPostfixExprCondPrimaryCondPostfixOpExprPostfixOpStmtPostfixOpIndexListIndexElemPrimaryExprImportExprListBodyListElemStructLitBodyAnonStructLitAnonFieldFuncLitArgListArgEventArgIdentArgContArgExprContNonIdentPrimaryTypeTypeArgsTypeListFuncTypeParamListFuncTypeParam"
+const SymbolNames = "EOFampassignatattr_openbangbangbangcoloncommadotellipsiseqfat_arrowfloat_litgtgtehashi18n_case_endi18n_case_fulli18n_case_starti18n_str_endi18n_str_fulli18n_str_resumei18n_str_starti18n_triple_endi18n_triple_fulli18n_triple_startidentint_litkw_breakkw_componentkw_constkw_continuekw_elsekw_enumkw_forkw_funckw_ifkw_importkw_matchkw_returnkw_structkw_unitkw_varlandlbracelbracketlorlparenltlteminusminus_assignminus_minusnative_valueneqpct_assignpercentplusplus_assignplus_plusquestionraw_strrbracerbracketrparensemislashslash_assignslashdashstarstar_assignstr_endstr_fullstr_resumestr_starttriple_endtriple_fulltriple_startunit_litwhite_spaceInterpStrTripleInterpInterpFieldI18nInterpStrI18nTripleI18nPlaceholderI18nThirdArgMsgBodyTailMsgCaseSelectorMsgBodyMacroAttrDocumentStmtStmtBlockImportDeclStructDeclStructBodyItemStructBodyDeclStructFieldEnumDeclEnumBodyItemEnumBodyDeclEnumMemberUnitDeclConstDeclConstSpecIdentListVarDeclVarSpecVarHandlerFuncDeclTargetIndexFuncTailFuncBodyTailFuncNameFuncNameBracketTypeParamRestNameBracketTypeParamListTypeParamParamListParamKeywordTypeComponentDeclVisualOrStmtIncDecOpStatementPrimaryIfNodeForNodeMatchMatchArmAssignOpExprTernaryExprOrExprAndExprEqExprCmpExprAddExprMulExprEqOpCmpOpAddOpMulOpUnaryExprPostfixExprCondExprCondOrExprCondAndExprCondEqExprCondCmpExprCondAddExprCondMulExprCondUnaryExprCondPostfixExprCondPrimaryCondPostfixOpExprPostfixOpStmtPostfixOpIndexListIndexElemPrimaryExprImportExprListBodyListElemStructLitBodyAnonStructLitAnonFieldFuncLitArgListArgEventArgIdentArgContArgExprContNonIdentPrimaryTypeTypeArgsTypeListFuncTypeParamListFuncTypeParam"
 
-var SymbolIndex = [...]uint16{0, 3, 6, 12, 14, 23, 27, 35, 40, 45, 48, 56, 58, 67, 76, 78, 81, 85, 98, 112, 127, 139, 152, 167, 181, 196, 212, 229, 234, 241, 249, 261, 269, 280, 287, 294, 300, 307, 312, 321, 329, 338, 347, 354, 360, 364, 370, 378, 381, 387, 389, 392, 397, 409, 420, 432, 435, 445, 452, 456, 467, 476, 484, 491, 497, 505, 511, 515, 520, 532, 541, 545, 556, 563, 571, 581, 590, 600, 611, 623, 631, 642, 651, 663, 674, 687, 697, 712, 724, 735, 742, 750, 757, 766, 774, 778, 787, 797, 807, 821, 835, 846, 854, 866, 878, 888, 896, 905, 914, 923, 930, 937, 947, 955, 966, 974, 986, 994, 1009, 1022, 1033, 1046, 1055, 1064, 1069, 1080, 1091, 1104, 1116, 1124, 1140, 1146, 1153, 1158, 1166, 1174, 1178, 1189, 1195, 1202, 1208, 1215, 1222, 1229, 1233, 1238, 1243, 1248, 1257, 1268, 1276, 1286, 1297, 1307, 1318, 1329, 1340, 1353, 1368, 1379, 1392, 1405, 1418, 1427, 1436, 1447, 1457, 1465, 1473, 1486, 1499, 1508, 1515, 1522, 1525, 1533, 1545, 1556, 1571, 1575, 1583, 1591, 1608, 1621}
+var SymbolIndex = [...]uint16{0, 3, 6, 12, 14, 23, 27, 35, 40, 45, 48, 56, 58, 67, 76, 78, 81, 85, 98, 112, 127, 139, 152, 167, 181, 196, 212, 229, 234, 241, 249, 261, 269, 280, 287, 294, 300, 307, 312, 321, 329, 338, 347, 354, 360, 364, 370, 378, 381, 387, 389, 392, 397, 409, 420, 432, 435, 445, 452, 456, 467, 476, 484, 491, 497, 505, 511, 515, 520, 532, 541, 545, 556, 563, 571, 581, 590, 600, 611, 623, 631, 642, 651, 663, 674, 687, 697, 712, 724, 735, 742, 750, 757, 766, 774, 778, 787, 797, 807, 821, 835, 846, 854, 866, 878, 888, 896, 905, 914, 923, 930, 937, 947, 955, 966, 974, 986, 994, 1009, 1022, 1033, 1046, 1055, 1064, 1069, 1080, 1093, 1105, 1113, 1129, 1135, 1142, 1147, 1155, 1163, 1167, 1178, 1184, 1191, 1197, 1204, 1211, 1218, 1222, 1227, 1232, 1237, 1246, 1257, 1265, 1275, 1286, 1296, 1307, 1318, 1329, 1342, 1357, 1368, 1381, 1394, 1407, 1416, 1425, 1436, 1446, 1454, 1462, 1475, 1488, 1497, 1504, 1511, 1514, 1522, 1534, 1545, 1560, 1564, 1572, 1580, 1597, 1610}
 
 func (s Symbol) String() string {
 	idx := int(s) - 0
@@ -288,7 +287,6 @@ var errorSets = [...][]Symbol{
 	{i18n_str_resume, i18n_case_end},
 	{MsgBody, i18n_case_start, i18n_case_full},
 	{i18n_case_start, i18n_case_full},
-	{UnitDecl, EnumDecl, StructDecl, lparen, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, assign},
 	{UnitDecl, EnumDecl, StructDecl, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, assign},
 	{lbracket, lbrace, ident, assign},
 	{lbrace, ident, assign},
@@ -320,9 +318,6 @@ var errorSets = [...][]Symbol{
 	{ident},
 	{int_lit},
 	{assign},
-	{KeywordType, Param, UnitDecl, EnumDecl, StructDecl, MacroAttr, rparen, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, attr_open, at},
-	{KeywordType, UnitDecl, EnumDecl, StructDecl, MacroAttr, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, attr_open, at},
-	{UnitDecl, EnumDecl, StructDecl, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, attr_open, at},
 	{kw_component},
 	{kw_const},
 	{kw_else},
@@ -334,6 +329,9 @@ var errorSets = [...][]Symbol{
 	{kw_import},
 	{kw_match},
 	{at},
+	{KeywordType, Param, UnitDecl, EnumDecl, StructDecl, MacroAttr, rparen, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, attr_open},
+	{KeywordType, UnitDecl, EnumDecl, StructDecl, MacroAttr, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, attr_open},
+	{UnitDecl, EnumDecl, StructDecl, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, attr_open},
 	{AnonStructLit, Match, ForNode, IfNode, StatementPrimary, VisualOrStmt, ComponentDecl, FuncDecl, VarDecl, ConstDecl, UnitDecl, EnumDecl, StructDecl, ImportDecl, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, slashdash, raw_str, native_value, lparen, lbracket, lbrace, kw_var, kw_unit, kw_struct, kw_return, kw_match, kw_import, kw_if, kw_func, kw_for, kw_enum, kw_continue, kw_const, kw_component, kw_break, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, attr_open},
 	{AnonStructLit, Match, ForNode, IfNode, StatementPrimary, VisualOrStmt, ComponentDecl, FuncDecl, VarDecl, ConstDecl, UnitDecl, EnumDecl, StructDecl, ImportDecl, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, slashdash, semi, rbrace, raw_str, lparen, lbracket, lbrace, kw_var, kw_unit, kw_struct, kw_return, kw_match, kw_import, kw_if, kw_func, kw_for, kw_enum, kw_continue, kw_const, kw_component, kw_break, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, attr_open},
 	{AnonStructLit, Match, ForNode, IfNode, StatementPrimary, VisualOrStmt, ComponentDecl, FuncDecl, VarDecl, ConstDecl, UnitDecl, EnumDecl, StructDecl, ImportDecl, I18nTriple, I18nInterpStr, TripleInterp, InterpStr, unit_lit, triple_start, triple_full, str_start, str_full, star, slashdash, rbrace, raw_str, lparen, lbracket, lbrace, kw_var, kw_unit, kw_struct, kw_return, kw_match, kw_import, kw_if, kw_func, kw_for, kw_enum, kw_continue, kw_const, kw_component, kw_break, int_lit, ident, i18n_triple_start, i18n_triple_full, i18n_str_start, i18n_str_full, hash, float_lit, attr_open},
@@ -1081,7 +1079,7 @@ state0:
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 141
+	accept, errorSet = true, 140
 	switch Symbol(p.tok.Ch) {
 	case minus, plus:
 		p.AddOp()
@@ -1105,7 +1103,7 @@ func (p *Parser) AddOp() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(AddOp))
 	// state0:
-	accept, errorSet = false, 141
+	accept, errorSet = false, 140
 	switch Symbol(p.tok.Ch) {
 	case minus, plus:
 		p.push(p.shift())
@@ -1142,7 +1140,7 @@ state0:
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 132
+	accept, errorSet = true, 131
 	switch Symbol(p.tok.Ch) {
 	case land:
 		p.push(p.shift())
@@ -1203,7 +1201,7 @@ state2:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = true, 102
+	accept, errorSet = true, 101
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -1238,7 +1236,7 @@ func (p *Parser) AnonStructLit() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(AnonStructLit))
 	// state0:
-	accept, errorSet = false, 134
+	accept, errorSet = false, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.push(p.shift())
@@ -1260,7 +1258,7 @@ state2:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 158
+	accept, errorSet = false, 157
 	switch Symbol(p.tok.Ch) {
 	case comma, semi:
 		p.push(p.shift())
@@ -1372,7 +1370,7 @@ state4:
 	}
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = true, 87
+	accept, errorSet = true, 86
 	switch Symbol(p.tok.Ch) {
 	case assign, dot, eq, gt, gte, land, lbrace, lbracket, lor, lparen, lt, lte, minus, neq, percent, plus, question, slash, star:
 		p.IdentArgCont()
@@ -1380,7 +1378,7 @@ state5:
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = true, 167
+	accept, errorSet = true, 166
 	switch Symbol(p.tok.Ch) {
 	case dot, hash, lbrace, lbracket, lparen:
 		p.StmtPostfixOp()
@@ -1557,7 +1555,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = true, 131
+	accept, errorSet = true, 130
 	switch Symbol(p.tok.Ch) {
 	case land:
 		p.push(p.shift())
@@ -1579,7 +1577,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = true, 136
+	accept, errorSet = true, 135
 	switch Symbol(p.tok.Ch) {
 	case lor:
 		p.push(p.shift())
@@ -1598,7 +1596,7 @@ state5:
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = false, 155
+	accept, errorSet = false, 154
 	switch Symbol(p.tok.Ch) {
 	case colon:
 		p.push(p.shift())
@@ -1774,7 +1772,7 @@ func (p *Parser) ArgList() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 160
+	accept, errorSet = true, 159
 	switch Symbol(p.tok.Ch) {
 	case comma, semi:
 		p.push(p.shift())
@@ -1806,7 +1804,7 @@ func (p *Parser) AssignOp() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(AssignOp))
 	// state0:
-	accept, errorSet = false, 82
+	accept, errorSet = false, 81
 	switch Symbol(p.tok.Ch) {
 	case assign, minus_assign, pct_assign, plus_assign, slash_assign, star_assign:
 		p.push(p.shift())
@@ -1930,7 +1928,7 @@ state1:
 //	State 5
 //		on  rparen
 //			shift and goto state 6
-//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 9
 //	State 6
 //		Accept
@@ -1977,7 +1975,7 @@ func (p *Parser) ComponentDecl() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(ComponentDecl))
 	// state0:
-	accept, errorSet = false, 106
+	accept, errorSet = false, 102
 	switch Symbol(p.tok.Ch) {
 	case kw_component:
 		p.push(p.shift())
@@ -1985,7 +1983,7 @@ func (p *Parser) ComponentDecl() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 97
+	accept, errorSet = false, 96
 	switch Symbol(p.tok.Ch) {
 	case kw_const, kw_var:
 		p.push(p.shift())
@@ -1996,7 +1994,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = true, 164
+	accept, errorSet = true, 163
 	switch Symbol(p.tok.Ch) {
 	case dot:
 		p.push(p.shift())
@@ -2016,7 +2014,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -2041,12 +2039,12 @@ state4:
 	}
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = false, 103
+	accept, errorSet = false, 113
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
 		goto state6
-	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state9
 	}
@@ -2066,7 +2064,7 @@ state7:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state8:
-	accept, errorSet = true, 134
+	accept, errorSet = true, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.StmtBlock()
@@ -2074,7 +2072,7 @@ state8:
 	}
 	return p.stop(start, accept, errorSet)
 state9:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -2096,7 +2094,7 @@ state10:
 	}
 	return p.stop(start, accept, errorSet)
 state11:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -2104,7 +2102,7 @@ state11:
 	}
 	return p.stop(start, accept, errorSet)
 state12:
-	accept, errorSet = true, 72
+	accept, errorSet = true, 71
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -2123,7 +2121,7 @@ state13:
 	}
 	return p.stop(start, accept, errorSet)
 state14:
-	accept, errorSet = true, 102
+	accept, errorSet = true, 101
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -2157,7 +2155,7 @@ state0:
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 141
+	accept, errorSet = true, 140
 	switch Symbol(p.tok.Ch) {
 	case minus, plus:
 		p.AddOp()
@@ -2191,7 +2189,7 @@ state0:
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 132
+	accept, errorSet = true, 131
 	switch Symbol(p.tok.Ch) {
 	case land:
 		p.push(p.shift())
@@ -2310,7 +2308,7 @@ func (p *Parser) CondExpr() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 144
+	accept, errorSet = true, 143
 	switch Symbol(p.tok.Ch) {
 	case question:
 		p.push(p.shift())
@@ -2326,7 +2324,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 155
+	accept, errorSet = false, 154
 	switch Symbol(p.tok.Ch) {
 	case colon:
 		p.push(p.shift())
@@ -2371,7 +2369,7 @@ state0:
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 143
+	accept, errorSet = true, 142
 	switch Symbol(p.tok.Ch) {
 	case percent, slash, star:
 		p.MulOp()
@@ -2405,7 +2403,7 @@ state0:
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 137
+	accept, errorSet = true, 136
 	switch Symbol(p.tok.Ch) {
 	case lor:
 		p.push(p.shift())
@@ -2439,7 +2437,7 @@ func (p *Parser) CondPostfixExpr() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 171
+	accept, errorSet = true, 170
 	switch Symbol(p.tok.Ch) {
 	case dot, lbracket, lparen:
 		p.CondPostfixOp()
@@ -2490,7 +2488,7 @@ func (p *Parser) CondPostfixOp() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(CondPostfixOp))
 	// state0:
-	accept, errorSet = false, 171
+	accept, errorSet = false, 170
 	switch Symbol(p.tok.Ch) {
 	case dot:
 		p.push(p.shift())
@@ -2504,7 +2502,7 @@ func (p *Parser) CondPostfixOp() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -2523,7 +2521,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 147
+	accept, errorSet = false, 146
 	switch Symbol(p.tok.Ch) {
 	case rbracket:
 		p.push(p.shift())
@@ -2542,7 +2540,7 @@ state5:
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -2654,7 +2652,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 147
+	accept, errorSet = false, 146
 	switch Symbol(p.tok.Ch) {
 	case rbracket:
 		p.push(p.shift())
@@ -2670,7 +2668,7 @@ state4:
 	}
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -2770,7 +2768,7 @@ func (p *Parser) ConstDecl() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(ConstDecl))
 	// state0:
-	accept, errorSet = false, 107
+	accept, errorSet = false, 103
 	switch Symbol(p.tok.Ch) {
 	case kw_const:
 		p.push(p.shift())
@@ -2778,7 +2776,7 @@ func (p *Parser) ConstDecl() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 93
+	accept, errorSet = false, 92
 	switch Symbol(p.tok.Ch) {
 	case lparen:
 		p.push(p.shift())
@@ -2795,7 +2793,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 99
+	accept, errorSet = false, 98
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -2809,7 +2807,7 @@ state3:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 157
+	accept, errorSet = false, 156
 	switch Symbol(p.tok.Ch) {
 	case comma, semi:
 		p.push(p.shift())
@@ -2852,7 +2850,7 @@ func (p *Parser) ConstSpec() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(ConstSpec))
 	// state0:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.IdentList()
@@ -2860,7 +2858,7 @@ func (p *Parser) ConstSpec() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 72
+	accept, errorSet = true, 71
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -2882,7 +2880,7 @@ state3:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = true, 102
+	accept, errorSet = true, 101
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -2946,7 +2944,7 @@ func (p *Parser) Document() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(Document))
 	// state0:
-	accept, errorSet = true, 117
+	accept, errorSet = true, 116
 	switch Symbol(p.tok.Ch) {
 	case native_value:
 		p.push(p.shift())
@@ -2971,7 +2969,7 @@ state1:
 	}
 	goto stop
 state2:
-	accept, errorSet = true, 149
+	accept, errorSet = true, 148
 	switch Symbol(p.tok.Ch) {
 	case semi:
 		p.push(p.shift())
@@ -2982,7 +2980,7 @@ state3:
 	accept, errorSet = true, 0
 	goto stop
 state4:
-	accept, errorSet = false, 122
+	accept, errorSet = false, 121
 	switch Symbol(p.tok.Ch) {
 	case attr_open:
 		p.MacroAttr()
@@ -2993,7 +2991,7 @@ state4:
 	}
 	goto stop
 state5:
-	accept, errorSet = true, 120
+	accept, errorSet = true, 119
 	switch Symbol(p.tok.Ch) {
 	case slashdash:
 		p.push(p.shift())
@@ -3010,7 +3008,7 @@ state5:
 	}
 	goto stop
 state6:
-	accept, errorSet = true, 121
+	accept, errorSet = true, 120
 	switch Symbol(p.tok.Ch) {
 	case slashdash:
 		p.push(p.shift())
@@ -3065,7 +3063,7 @@ func (p *Parser) EnumBodyDecl() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(EnumBodyDecl))
 	// state0:
-	accept, errorSet = false, 96
+	accept, errorSet = false, 95
 	switch Symbol(p.tok.Ch) {
 	case kw_const:
 		p.push(p.shift())
@@ -3079,7 +3077,7 @@ func (p *Parser) EnumBodyDecl() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 111
+	accept, errorSet = false, 107
 	switch Symbol(p.tok.Ch) {
 	case kw_func:
 		p.FuncDecl()
@@ -3113,7 +3111,7 @@ func (p *Parser) EnumBodyItem() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(EnumBodyItem))
 	// state0:
-	accept, errorSet = false, 124
+	accept, errorSet = false, 123
 	switch Symbol(p.tok.Ch) {
 	case ident, kw_const, kw_func:
 		p.EnumBodyDecl()
@@ -3124,7 +3122,7 @@ func (p *Parser) EnumBodyItem() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 124
+	accept, errorSet = false, 123
 	switch Symbol(p.tok.Ch) {
 	case ident, kw_const, kw_func:
 		p.EnumBodyDecl()
@@ -3189,7 +3187,7 @@ func (p *Parser) EnumDecl() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(EnumDecl))
 	// state0:
-	accept, errorSet = false, 109
+	accept, errorSet = false, 105
 	switch Symbol(p.tok.Ch) {
 	case kw_enum:
 		p.push(p.shift())
@@ -3197,7 +3195,7 @@ func (p *Parser) EnumDecl() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 73
+	accept, errorSet = false, 72
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -3225,7 +3223,7 @@ state3:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 79
+	accept, errorSet = false, 78
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -3239,7 +3237,7 @@ state4:
 	}
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = false, 126
+	accept, errorSet = false, 125
 	switch Symbol(p.tok.Ch) {
 	case rbrace:
 		p.push(p.shift())
@@ -3250,7 +3248,7 @@ state5:
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = false, 158
+	accept, errorSet = false, 157
 	switch Symbol(p.tok.Ch) {
 	case rbrace:
 		p.push(p.shift())
@@ -3261,7 +3259,7 @@ state6:
 	}
 	return p.stop(start, accept, errorSet)
 state7:
-	accept, errorSet = false, 80
+	accept, errorSet = false, 79
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -3302,7 +3300,7 @@ func (p *Parser) EnumMember() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(EnumMember))
 	// state0:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -3310,7 +3308,7 @@ func (p *Parser) EnumMember() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 72
+	accept, errorSet = true, 71
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -3332,7 +3330,7 @@ state3:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = true, 102
+	accept, errorSet = true, 101
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -3424,7 +3422,7 @@ state1:
 //	State 3
 //		on  rparen
 //			shift and goto state 4
-//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 6
 //	State 4
 //		on  lbrace
@@ -3440,7 +3438,7 @@ func (p *Parser) EventArg() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(EventArg))
 	// state0:
-	accept, errorSet = false, 116
+	accept, errorSet = false, 112
 	switch Symbol(p.tok.Ch) {
 	case at:
 		p.push(p.shift())
@@ -3448,7 +3446,7 @@ func (p *Parser) EventArg() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -3456,7 +3454,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 133
+	accept, errorSet = false, 132
 	switch Symbol(p.tok.Ch) {
 	case lparen:
 		p.push(p.shift())
@@ -3467,18 +3465,18 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 103
+	accept, errorSet = false, 113
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
 		goto state4
-	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state6
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 134
+	accept, errorSet = false, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.StmtBlock()
@@ -3489,65 +3487,11 @@ state5:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
 		goto state4
-	}
-	return p.stop(start, accept, errorSet)
-}
-
-// EventParams grammar:
-//
-//	EventParams = lparen [ ParamList ] rparen .
-//
-//	State 0
-//		on  lparen
-//			shift and goto state 1
-//	State 1
-//		on  rparen
-//			shift and goto state 2
-//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
-//			call ParamList and goto state 3
-//	State 2
-//		Accept
-//	State 3
-//		on  rparen
-//			shift and goto state 2
-//
-// EventParams is used internally from Parse.
-func (p *Parser) EventParams() []int32 {
-	accept, errorSet := false, 0
-	start := p.open(-int32(EventParams))
-	// state0:
-	accept, errorSet = false, 139
-	switch Symbol(p.tok.Ch) {
-	case lparen:
-		p.push(p.shift())
-		goto state1
-	}
-	return p.stop(start, accept, errorSet)
-state1:
-	accept, errorSet = false, 103
-	switch Symbol(p.tok.Ch) {
-	case rparen:
-		p.push(p.shift())
-		goto state2
-	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
-		p.ParamList()
-		goto state3
-	}
-	return p.stop(start, accept, errorSet)
-state2:
-	accept, errorSet = true, 0
-	return p.stop(start, accept, errorSet)
-state3:
-	accept, errorSet = false, 148
-	switch Symbol(p.tok.Ch) {
-	case rparen:
-		p.push(p.shift())
-		goto state2
 	}
 	return p.stop(start, accept, errorSet)
 }
@@ -3628,7 +3572,7 @@ func (p *Parser) ExprPostfixOp() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(ExprPostfixOp))
 	// state0:
-	accept, errorSet = false, 171
+	accept, errorSet = false, 170
 	switch Symbol(p.tok.Ch) {
 	case dot:
 		p.push(p.shift())
@@ -3642,7 +3586,7 @@ func (p *Parser) ExprPostfixOp() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -3650,7 +3594,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = true, 134
+	accept, errorSet = true, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.StructLitBody()
@@ -3669,7 +3613,7 @@ state4:
 	}
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = false, 147
+	accept, errorSet = false, 146
 	switch Symbol(p.tok.Ch) {
 	case rbracket:
 		p.push(p.shift())
@@ -3688,7 +3632,7 @@ state6:
 	}
 	return p.stop(start, accept, errorSet)
 state7:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -3761,7 +3705,7 @@ func (p *Parser) ForNode() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(ForNode))
 	// state0:
-	accept, errorSet = false, 110
+	accept, errorSet = false, 106
 	switch Symbol(p.tok.Ch) {
 	case kw_for:
 		p.push(p.shift())
@@ -3794,7 +3738,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -3802,7 +3746,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 85
+	accept, errorSet = false, 84
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -3821,7 +3765,7 @@ state5:
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = false, 134
+	accept, errorSet = false, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.StmtBlock()
@@ -3829,7 +3773,7 @@ state6:
 	}
 	return p.stop(start, accept, errorSet)
 state7:
-	accept, errorSet = true, 108
+	accept, errorSet = true, 104
 	switch Symbol(p.tok.Ch) {
 	case kw_else:
 		p.push(p.shift())
@@ -3837,7 +3781,7 @@ state7:
 	}
 	return p.stop(start, accept, errorSet)
 state8:
-	accept, errorSet = false, 134
+	accept, errorSet = false, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.StmtBlock()
@@ -3859,7 +3803,7 @@ state10:
 	}
 	return p.stop(start, accept, errorSet)
 state11:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -3867,7 +3811,7 @@ state11:
 	}
 	return p.stop(start, accept, errorSet)
 state12:
-	accept, errorSet = false, 102
+	accept, errorSet = false, 101
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -3936,7 +3880,7 @@ state2:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = true, 134
+	accept, errorSet = true, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.StmtBlock()
@@ -3975,7 +3919,7 @@ func (p *Parser) FuncDecl() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(FuncDecl))
 	// state0:
-	accept, errorSet = false, 111
+	accept, errorSet = false, 107
 	switch Symbol(p.tok.Ch) {
 	case kw_func:
 		p.push(p.shift())
@@ -3983,7 +3927,7 @@ func (p *Parser) FuncDecl() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 94
+	accept, errorSet = false, 93
 	switch Symbol(p.tok.Ch) {
 	case ident, kw_component:
 		p.FuncName()
@@ -4020,7 +3964,7 @@ state3:
 //	State 2
 //		on  rparen
 //			shift and goto state 3
-//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 5
 //	State 3
 //		Accept
@@ -4037,7 +3981,7 @@ func (p *Parser) FuncLit() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(FuncLit))
 	// state0:
-	accept, errorSet = false, 111
+	accept, errorSet = false, 107
 	switch Symbol(p.tok.Ch) {
 	case kw_func:
 		p.push(p.shift())
@@ -4056,12 +4000,12 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 103
+	accept, errorSet = false, 113
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
 		goto state3
-	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state5
 	}
@@ -4078,7 +4022,7 @@ state4:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -4145,7 +4089,7 @@ func (p *Parser) FuncName() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(FuncName))
 	// state0:
-	accept, errorSet = false, 94
+	accept, errorSet = false, 93
 	switch Symbol(p.tok.Ch) {
 	case ident, kw_component:
 		p.push(p.shift())
@@ -4153,7 +4097,7 @@ func (p *Parser) FuncName() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 172
+	accept, errorSet = true, 171
 	switch Symbol(p.tok.Ch) {
 	case dot:
 		p.push(p.shift())
@@ -4164,7 +4108,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -4172,7 +4116,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -4180,7 +4124,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 161
+	accept, errorSet = false, 160
 	switch Symbol(p.tok.Ch) {
 	case comma, dot, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit, rbracket:
 		p.FuncNameBracket()
@@ -4229,7 +4173,7 @@ func (p *Parser) FuncNameBracket() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(FuncNameBracket))
 	// state0:
-	accept, errorSet = false, 162
+	accept, errorSet = false, 161
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -4246,7 +4190,7 @@ func (p *Parser) FuncNameBracket() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -4254,7 +4198,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 159
+	accept, errorSet = false, 158
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -4268,7 +4212,7 @@ state3:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -4276,7 +4220,7 @@ state4:
 	}
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = false, 147
+	accept, errorSet = false, 146
 	switch Symbol(p.tok.Ch) {
 	case rbracket:
 		p.push(p.shift())
@@ -4301,7 +4245,7 @@ state5:
 //	State 1
 //		on  rparen
 //			shift and goto state 2
-//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 4
 //	State 2
 //		Accept
@@ -4329,12 +4273,12 @@ func (p *Parser) FuncTail() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 103
+	accept, errorSet = false, 113
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
 		goto state2
-	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state4
 	}
@@ -4351,7 +4295,7 @@ state3:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -4463,7 +4407,7 @@ state2:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = true, 165
+	accept, errorSet = true, 164
 	switch Symbol(p.tok.Ch) {
 	case dot:
 		p.push(p.shift())
@@ -4477,7 +4421,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -4485,7 +4429,7 @@ state4:
 	}
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = true, 135
+	accept, errorSet = true, 134
 	switch Symbol(p.tok.Ch) {
 	case lbracket:
 		p.TypeArgs()
@@ -4523,7 +4467,7 @@ state8:
 	}
 	return p.stop(start, accept, errorSet)
 state9:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -4557,7 +4501,7 @@ state0:
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 163
+	accept, errorSet = true, 162
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -4591,7 +4535,7 @@ func (p *Parser) I18nInterpStr() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(I18nInterpStr))
 	// state0:
-	accept, errorSet = false, 91
+	accept, errorSet = false, 90
 	switch Symbol(p.tok.Ch) {
 	case i18n_str_start:
 		p.push(p.shift())
@@ -4607,7 +4551,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 89
+	accept, errorSet = false, 88
 	switch Symbol(p.tok.Ch) {
 	case i18n_str_resume:
 		p.push(p.shift())
@@ -4660,7 +4604,7 @@ func (p *Parser) I18nPlaceholder() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 163
+	accept, errorSet = true, 162
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -4668,7 +4612,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -4676,7 +4620,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = true, 163
+	accept, errorSet = true, 162
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -4684,7 +4628,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 76
+	accept, errorSet = false, 75
 	switch Symbol(p.tok.Ch) {
 	case assign, ident:
 		p.I18nThirdArg()
@@ -4733,7 +4677,7 @@ func (p *Parser) I18nThirdArg() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(I18nThirdArg))
 	// state0:
-	accept, errorSet = false, 76
+	accept, errorSet = false, 75
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -4744,7 +4688,7 @@ func (p *Parser) I18nThirdArg() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 101
+	accept, errorSet = false, 100
 	switch Symbol(p.tok.Ch) {
 	case int_lit:
 		p.push(p.shift())
@@ -4760,7 +4704,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = true, 75
+	accept, errorSet = true, 74
 	switch Symbol(p.tok.Ch) {
 	case assign, ident:
 		p.MsgCase()
@@ -4803,7 +4747,7 @@ func (p *Parser) I18nTriple() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(I18nTriple))
 	// state0:
-	accept, errorSet = false, 92
+	accept, errorSet = false, 91
 	switch Symbol(p.tok.Ch) {
 	case i18n_triple_start:
 		p.push(p.shift())
@@ -4819,7 +4763,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 90
+	accept, errorSet = false, 89
 	switch Symbol(p.tok.Ch) {
 	case i18n_str_resume:
 		p.push(p.shift())
@@ -4873,7 +4817,7 @@ func (p *Parser) IdentArgCont() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(IdentArgCont))
 	// state0:
-	accept, errorSet = true, 88
+	accept, errorSet = true, 87
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -4901,7 +4845,7 @@ state2:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = true, 168
+	accept, errorSet = true, 167
 	switch Symbol(p.tok.Ch) {
 	case dot, lbracket, lparen:
 		p.ExprPostfixOp()
@@ -4930,7 +4874,7 @@ func (p *Parser) IdentList() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(IdentList))
 state0:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -4938,7 +4882,7 @@ state0:
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 163
+	accept, errorSet = true, 162
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -4987,7 +4931,7 @@ func (p *Parser) IfNode() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(IfNode))
 	// state0:
-	accept, errorSet = false, 113
+	accept, errorSet = false, 109
 	switch Symbol(p.tok.Ch) {
 	case kw_if:
 		p.push(p.shift())
@@ -5003,7 +4947,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 134
+	accept, errorSet = false, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.StmtBlock()
@@ -5011,7 +4955,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = true, 108
+	accept, errorSet = true, 104
 	switch Symbol(p.tok.Ch) {
 	case kw_else:
 		p.push(p.shift())
@@ -5019,7 +4963,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 112
+	accept, errorSet = false, 108
 	switch Symbol(p.tok.Ch) {
 	case kw_if:
 		p.IfNode()
@@ -5066,7 +5010,7 @@ func (p *Parser) ImportDecl() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(ImportDecl))
 	// state0:
-	accept, errorSet = false, 114
+	accept, errorSet = false, 110
 	switch Symbol(p.tok.Ch) {
 	case kw_import:
 		p.push(p.shift())
@@ -5074,7 +5018,7 @@ func (p *Parser) ImportDecl() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 170
+	accept, errorSet = false, 169
 	switch Symbol(p.tok.Ch) {
 	case dot, ident:
 		p.push(p.shift())
@@ -5085,7 +5029,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 151
+	accept, errorSet = false, 150
 	switch Symbol(p.tok.Ch) {
 	case str_full:
 		p.push(p.shift())
@@ -5101,7 +5045,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 151
+	accept, errorSet = false, 150
 	switch Symbol(p.tok.Ch) {
 	case str_full:
 		p.push(p.shift())
@@ -5146,7 +5090,7 @@ func (p *Parser) ImportExpr() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(ImportExpr))
 	// state0:
-	accept, errorSet = false, 114
+	accept, errorSet = false, 110
 	switch Symbol(p.tok.Ch) {
 	case kw_import:
 		p.push(p.shift())
@@ -5154,7 +5098,7 @@ func (p *Parser) ImportExpr() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 139
+	accept, errorSet = false, 138
 	switch Symbol(p.tok.Ch) {
 	case lparen:
 		p.push(p.shift())
@@ -5162,7 +5106,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 151
+	accept, errorSet = false, 150
 	switch Symbol(p.tok.Ch) {
 	case str_full:
 		p.push(p.shift())
@@ -5170,7 +5114,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -5178,7 +5122,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 175
+	accept, errorSet = false, 174
 	switch Symbol(p.tok.Ch) {
 	case dot:
 		p.push(p.shift())
@@ -5186,7 +5130,7 @@ state4:
 	}
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -5213,7 +5157,7 @@ func (p *Parser) IncDecOp() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(IncDecOp))
 	// state0:
-	accept, errorSet = false, 142
+	accept, errorSet = false, 141
 	switch Symbol(p.tok.Ch) {
 	case minus_minus, plus_plus:
 		p.push(p.shift())
@@ -5340,7 +5284,7 @@ state5:
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -5378,7 +5322,7 @@ state0:
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 163
+	accept, errorSet = true, 162
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -5419,7 +5363,7 @@ func (p *Parser) InterpField() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 163
+	accept, errorSet = true, 162
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -5464,7 +5408,7 @@ func (p *Parser) InterpStr() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(InterpStr))
 	// state0:
-	accept, errorSet = false, 153
+	accept, errorSet = false, 152
 	switch Symbol(p.tok.Ch) {
 	case str_start:
 		p.push(p.shift())
@@ -5480,7 +5424,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 150
+	accept, errorSet = false, 149
 	switch Symbol(p.tok.Ch) {
 	case str_resume:
 		p.push(p.shift())
@@ -5613,7 +5557,7 @@ state5:
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -5652,7 +5596,7 @@ func (p *Parser) ListBody() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 163
+	accept, errorSet = true, 162
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -5767,7 +5711,7 @@ func (p *Parser) MacroAttr() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(MacroAttr))
 	// state0:
-	accept, errorSet = false, 140
+	accept, errorSet = false, 139
 	switch Symbol(p.tok.Ch) {
 	case attr_open:
 		p.push(p.shift())
@@ -5775,7 +5719,7 @@ func (p *Parser) MacroAttr() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 94
+	accept, errorSet = false, 93
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -5786,7 +5730,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 173
+	accept, errorSet = false, 172
 	switch Symbol(p.tok.Ch) {
 	case dot:
 		p.push(p.shift())
@@ -5800,7 +5744,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 94
+	accept, errorSet = false, 93
 	switch Symbol(p.tok.Ch) {
 	case ident, kw_component:
 		p.push(p.shift())
@@ -5808,7 +5752,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 138
+	accept, errorSet = false, 137
 	switch Symbol(p.tok.Ch) {
 	case lparen:
 		p.push(p.shift())
@@ -5830,7 +5774,7 @@ state5:
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = false, 147
+	accept, errorSet = false, 146
 	switch Symbol(p.tok.Ch) {
 	case rbracket:
 		p.push(p.shift())
@@ -5841,7 +5785,7 @@ state7:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state8:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -5918,7 +5862,7 @@ func (p *Parser) Match() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(Match))
 	// state0:
-	accept, errorSet = false, 115
+	accept, errorSet = false, 111
 	switch Symbol(p.tok.Ch) {
 	case kw_match:
 		p.push(p.shift())
@@ -5940,7 +5884,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -5948,7 +5892,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 102
+	accept, errorSet = false, 101
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -5964,7 +5908,7 @@ state4:
 	}
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = false, 134
+	accept, errorSet = false, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.push(p.shift())
@@ -6000,7 +5944,7 @@ state8:
 	}
 	return p.stop(start, accept, errorSet)
 state9:
-	accept, errorSet = false, 145
+	accept, errorSet = false, 144
 	switch Symbol(p.tok.Ch) {
 	case semi:
 		p.push(p.shift())
@@ -6094,7 +6038,7 @@ state3:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 156
+	accept, errorSet = false, 155
 	switch Symbol(p.tok.Ch) {
 	case fat_arrow:
 		p.push(p.shift())
@@ -6203,7 +6147,7 @@ func (p *Parser) MsgBodyTail() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 75
+	accept, errorSet = true, 74
 	switch Symbol(p.tok.Ch) {
 	case assign, ident:
 		p.MsgCase()
@@ -6231,7 +6175,7 @@ func (p *Parser) MsgCase() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(MsgCase))
 	// state0:
-	accept, errorSet = false, 76
+	accept, errorSet = false, 75
 	switch Symbol(p.tok.Ch) {
 	case assign, ident:
 		p.Selector()
@@ -6276,7 +6220,7 @@ state0:
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 143
+	accept, errorSet = true, 142
 	switch Symbol(p.tok.Ch) {
 	case percent, slash, star:
 		p.MulOp()
@@ -6300,7 +6244,7 @@ func (p *Parser) MulOp() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(MulOp))
 	// state0:
-	accept, errorSet = false, 143
+	accept, errorSet = false, 142
 	switch Symbol(p.tok.Ch) {
 	case percent, slash, star:
 		p.push(p.shift())
@@ -6351,7 +6295,7 @@ func (p *Parser) NameBracket() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(NameBracket))
 	// state0:
-	accept, errorSet = false, 135
+	accept, errorSet = false, 134
 	switch Symbol(p.tok.Ch) {
 	case lbracket:
 		p.push(p.shift())
@@ -6359,7 +6303,7 @@ func (p *Parser) NameBracket() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -6367,7 +6311,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 166
+	accept, errorSet = false, 165
 	switch Symbol(p.tok.Ch) {
 	case dot:
 		p.push(p.shift())
@@ -6381,7 +6325,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -6389,7 +6333,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 147
+	accept, errorSet = false, 146
 	switch Symbol(p.tok.Ch) {
 	case rbracket:
 		p.push(p.shift())
@@ -6400,7 +6344,7 @@ state5:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = true, 135
+	accept, errorSet = true, 134
 	switch Symbol(p.tok.Ch) {
 	case lbracket:
 		p.TargetIndex()
@@ -6519,7 +6463,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 147
+	accept, errorSet = false, 146
 	switch Symbol(p.tok.Ch) {
 	case rbracket:
 		p.push(p.shift())
@@ -6535,7 +6479,7 @@ state4:
 	}
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -6569,7 +6513,7 @@ state0:
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 137
+	accept, errorSet = true, 136
 	switch Symbol(p.tok.Ch) {
 	case lor:
 		p.push(p.shift())
@@ -6584,219 +6528,166 @@ state1:
 //	# parameters, a lambda's, a handler's, a component's props, and the names a slot
 //	# population binds.
 //	#
-//	# Param first tokens: at → an event, ident → an ordinary parameter. Which of
-//	# the two a given list admits is the checker's to say -- a lambda has no
-//	# events, a component declaration does -- and so is whether a type is
-//	# required, optional or forbidden there. Attrs are hoisted ahead of the
-//	# alternation so both forms accept them.
-//	#
-//	# An event declares the parameters its handlers receive, and its list is a
-//	# function's: `@pick(index int, label string)`, read by the same production
-//	# and the same code. As a function may, it may leave the parens off, and
-//	# `@tick` then declares none, as `@tick()` does. The Type alternative is not a
-//	# spelling: it is admitted so that `@change T`, which a list used to be
-//	# shortened to, is refused naming `@change(v T)` rather than reported as an
-//	# unexpected token. `lparen` cannot begin a Type, so the two are LL(1).
+//	# Whether a type is required, optional or forbidden in a given list is the
+//	# checker's to say. An event is a component's func parameter with no result,
+//	# `pick func(index int) = null`, and has no form of its own here.
 //	#
 //	# kw_const, after the name → a parameter whose argument is constant at every
 //	# call site. It heads the parameter's type and is part of no Type, so nothing
 //	# nested in one can say it, and `tag const = "x"` infers the rest. The grammar admits it in every list; the checker refuses it where it means nothing
 //	# (a lambda, a handler, a slot population).
-//	Param = { MacroAttr } ( at ident [ EventParams | Type ] | ident [ kw_const [ Type ] | Type | dot ident [ TypeArgs ] | TypeArgs ] | KeywordType ) [ assign Expr ] .
+//	Param = { MacroAttr } ( ident [ kw_const [ Type ] | Type | dot ident [ TypeArgs ] | TypeArgs ] | KeywordType ) [ assign Expr ] .
 //
 //	State 0
-//		on  at
+//		on  ident
 //			shift and goto state 1
-//		on  ident
-//			shift and goto state 6
 //		on  ellipsis, kw_component, kw_enum, kw_func, kw_struct, kw_unit
-//			call KeywordType and goto state 5
+//			call KeywordType and goto state 6
 //		on  attr_open
-//			call MacroAttr and goto state 10
+//			call MacroAttr and goto state 8
 //	State 1
-//		on  ident
-//			shift and goto state 2
-//	State 2
 //		Accept
 //		on  assign
-//			shift and goto state 3
-//		on  lparen
-//			call EventParams and goto state 5
+//			shift and goto state 2
+//		on  dot
+//			shift and goto state 4
+//		on  kw_const
+//			shift and goto state 7
 //		on  ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
-//			call Type and goto state 5
-//	State 3
+//			call Type and goto state 6
+//		on  lbracket
+//			call TypeArgs and goto state 6
+//	State 2
 //		on  amp, bang, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, kw_import, kw_match, kw_struct, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit
-//			call Expr and goto state 4
-//	State 4
+//			call Expr and goto state 3
+//	State 3
 //		Accept
+//	State 4
+//		on  ident
+//			shift and goto state 5
 //	State 5
 //		Accept
 //		on  assign
-//			shift and goto state 3
+//			shift and goto state 2
+//		on  lbracket
+//			call TypeArgs and goto state 6
 //	State 6
 //		Accept
 //		on  assign
-//			shift and goto state 3
-//		on  dot
-//			shift and goto state 7
-//		on  kw_const
-//			shift and goto state 9
-//		on  ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
-//			call Type and goto state 5
-//		on  lbracket
-//			call TypeArgs and goto state 5
+//			shift and goto state 2
 //	State 7
-//		on  ident
-//			shift and goto state 8
-//	State 8
 //		Accept
 //		on  assign
-//			shift and goto state 3
-//		on  lbracket
-//			call TypeArgs and goto state 5
-//	State 9
-//		Accept
-//		on  assign
-//			shift and goto state 3
+//			shift and goto state 2
 //		on  ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
-//			call Type and goto state 5
-//	State 10
-//		on  at
-//			shift and goto state 1
+//			call Type and goto state 6
+//	State 8
 //		on  ident
-//			shift and goto state 6
+//			shift and goto state 1
 //		on  ellipsis, kw_component, kw_enum, kw_func, kw_struct, kw_unit
-//			call KeywordType and goto state 5
+//			call KeywordType and goto state 6
 //		on  attr_open
-//			call MacroAttr and goto state 10
+//			call MacroAttr and goto state 8
 //
 // Param is used internally from Parse.
 func (p *Parser) Param() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(Param))
 	// state0:
-	accept, errorSet = false, 105
+	accept, errorSet = false, 115
 	switch Symbol(p.tok.Ch) {
-	case at:
-		p.push(p.shift())
-		goto state1
 	case ident:
 		p.push(p.shift())
-		goto state6
+		goto state1
 	case ellipsis, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.KeywordType()
-		goto state5
+		goto state6
 	case attr_open:
 		p.MacroAttr()
-		goto state10
+		goto state8
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 100
-	switch Symbol(p.tok.Ch) {
-	case ident:
-		p.push(p.shift())
-		goto state2
-	}
-	return p.stop(start, accept, errorSet)
-state2:
-	accept, errorSet = true, 71
+	accept, errorSet = true, 85
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
-		goto state3
-	case lparen:
-		p.EventParams()
-		goto state5
+		goto state2
+	case dot:
+		p.push(p.shift())
+		goto state4
+	case kw_const:
+		p.push(p.shift())
+		goto state7
 	case ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.Type()
-		goto state5
+		goto state6
+	case lbracket:
+		p.TypeArgs()
+		goto state6
 	}
 	return p.stop(start, accept, errorSet)
-state3:
+state2:
 	accept, errorSet = false, 18
 	switch Symbol(p.tok.Ch) {
 	case amp, bang, float_lit, hash, i18n_str_full, i18n_str_start, i18n_triple_full, i18n_triple_start, ident, int_lit, kw_const, kw_func, kw_import, kw_match, kw_struct, lbrace, lbracket, lparen, minus, raw_str, star, str_full, str_start, triple_full, triple_start, unit_lit:
 		p.Expr()
-		goto state4
+		goto state3
 	}
 	return p.stop(start, accept, errorSet)
-state4:
+state3:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
+state4:
+	accept, errorSet = false, 99
+	switch Symbol(p.tok.Ch) {
+	case ident:
+		p.push(p.shift())
+		goto state5
+	}
+	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = true, 102
+	accept, errorSet = true, 80
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
-		goto state3
+		goto state2
+	case lbracket:
+		p.TypeArgs()
+		goto state6
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = true, 86
+	accept, errorSet = true, 101
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
-		goto state3
-	case dot:
-		p.push(p.shift())
-		goto state7
-	case kw_const:
-		p.push(p.shift())
-		goto state9
-	case ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
-		p.Type()
-		goto state5
-	case lbracket:
-		p.TypeArgs()
-		goto state5
+		goto state2
 	}
 	return p.stop(start, accept, errorSet)
 state7:
-	accept, errorSet = false, 100
+	accept, errorSet = true, 71
 	switch Symbol(p.tok.Ch) {
-	case ident:
+	case assign:
 		p.push(p.shift())
-		goto state8
+		goto state2
+	case ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+		p.Type()
+		goto state6
 	}
 	return p.stop(start, accept, errorSet)
 state8:
-	accept, errorSet = true, 81
+	accept, errorSet = false, 115
 	switch Symbol(p.tok.Ch) {
-	case assign:
-		p.push(p.shift())
-		goto state3
-	case lbracket:
-		p.TypeArgs()
-		goto state5
-	}
-	return p.stop(start, accept, errorSet)
-state9:
-	accept, errorSet = true, 72
-	switch Symbol(p.tok.Ch) {
-	case assign:
-		p.push(p.shift())
-		goto state3
-	case ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
-		p.Type()
-		goto state5
-	}
-	return p.stop(start, accept, errorSet)
-state10:
-	accept, errorSet = false, 105
-	switch Symbol(p.tok.Ch) {
-	case at:
-		p.push(p.shift())
-		goto state1
 	case ident:
 		p.push(p.shift())
-		goto state6
+		goto state1
 	case ellipsis, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.KeywordType()
-		goto state5
+		goto state6
 	case attr_open:
 		p.MacroAttr()
-		goto state10
+		goto state8
 	}
 	return p.stop(start, accept, errorSet)
 }
@@ -6806,7 +6697,7 @@ state10:
 //	ParamList = Param { comma Param } [ comma ] .
 //
 //	State 0
-//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call Param and goto state 1
 //	State 1
 //		Accept
@@ -6814,7 +6705,7 @@ state10:
 //			shift and goto state 2
 //	State 2
 //		Accept
-//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call Param and goto state 1
 //
 // ParamList is used internally from Parse.
@@ -6822,15 +6713,15 @@ func (p *Parser) ParamList() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(ParamList))
 	// state0:
-	accept, errorSet = false, 104
+	accept, errorSet = false, 114
 	switch Symbol(p.tok.Ch) {
-	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.Param()
 		goto state1
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 163
+	accept, errorSet = true, 162
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -6838,9 +6729,9 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = true, 104
+	accept, errorSet = true, 114
 	switch Symbol(p.tok.Ch) {
-	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.Param()
 		goto state1
 	}
@@ -6872,7 +6763,7 @@ func (p *Parser) PostfixExpr() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 171
+	accept, errorSet = true, 170
 	switch Symbol(p.tok.Ch) {
 	case dot, lbracket, lparen:
 		p.ExprPostfixOp()
@@ -7010,7 +6901,7 @@ state1:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = true, 134
+	accept, errorSet = true, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.StructLitBody()
@@ -7029,7 +6920,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 147
+	accept, errorSet = false, 146
 	switch Symbol(p.tok.Ch) {
 	case rbracket:
 		p.push(p.shift())
@@ -7045,7 +6936,7 @@ state5:
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -7053,7 +6944,7 @@ state6:
 	}
 	return p.stop(start, accept, errorSet)
 state7:
-	accept, errorSet = false, 134
+	accept, errorSet = false, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.StructLitBody()
@@ -7082,7 +6973,7 @@ func (p *Parser) Selector() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(Selector))
 	// state0:
-	accept, errorSet = false, 76
+	accept, errorSet = false, 75
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -7093,7 +6984,7 @@ func (p *Parser) Selector() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 101
+	accept, errorSet = false, 100
 	switch Symbol(p.tok.Ch) {
 	case int_lit:
 		p.push(p.shift())
@@ -7218,7 +7109,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 147
+	accept, errorSet = false, 146
 	switch Symbol(p.tok.Ch) {
 	case rbracket:
 		p.push(p.shift())
@@ -7234,7 +7125,7 @@ state4:
 	}
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -7434,7 +7325,7 @@ func (p *Parser) StmtBlock() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(StmtBlock))
 	// state0:
-	accept, errorSet = false, 134
+	accept, errorSet = false, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.push(p.shift())
@@ -7442,7 +7333,7 @@ func (p *Parser) StmtBlock() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 119
+	accept, errorSet = false, 118
 	switch Symbol(p.tok.Ch) {
 	case rbrace:
 		p.push(p.shift())
@@ -7462,7 +7353,7 @@ state2:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 122
+	accept, errorSet = false, 121
 	switch Symbol(p.tok.Ch) {
 	case attr_open:
 		p.MacroAttr()
@@ -7473,7 +7364,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 118
+	accept, errorSet = false, 117
 	switch Symbol(p.tok.Ch) {
 	case semi:
 		p.push(p.shift())
@@ -7547,7 +7438,7 @@ func (p *Parser) StmtPostfixOp() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(StmtPostfixOp))
 	// state0:
-	accept, errorSet = false, 169
+	accept, errorSet = false, 168
 	switch Symbol(p.tok.Ch) {
 	case dot:
 		p.push(p.shift())
@@ -7567,7 +7458,7 @@ func (p *Parser) StmtPostfixOp() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -7586,7 +7477,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 147
+	accept, errorSet = false, 146
 	switch Symbol(p.tok.Ch) {
 	case rbracket:
 		p.push(p.shift())
@@ -7605,7 +7496,7 @@ state5:
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = true, 134
+	accept, errorSet = true, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.StmtBlock()
@@ -7613,7 +7504,7 @@ state6:
 	}
 	return p.stop(start, accept, errorSet)
 state7:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -7646,7 +7537,7 @@ func (p *Parser) StructBodyDecl() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(StructBodyDecl))
 	// state0:
-	accept, errorSet = false, 95
+	accept, errorSet = false, 94
 	switch Symbol(p.tok.Ch) {
 	case kw_const:
 		p.push(p.shift())
@@ -7660,7 +7551,7 @@ func (p *Parser) StructBodyDecl() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 111
+	accept, errorSet = false, 107
 	switch Symbol(p.tok.Ch) {
 	case kw_func:
 		p.FuncDecl()
@@ -7694,7 +7585,7 @@ func (p *Parser) StructBodyItem() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(StructBodyItem))
 	// state0:
-	accept, errorSet = false, 123
+	accept, errorSet = false, 122
 	switch Symbol(p.tok.Ch) {
 	case attr_open:
 		p.MacroAttr()
@@ -7705,7 +7596,7 @@ func (p *Parser) StructBodyItem() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 123
+	accept, errorSet = false, 122
 	switch Symbol(p.tok.Ch) {
 	case attr_open:
 		p.MacroAttr()
@@ -7776,7 +7667,7 @@ func (p *Parser) StructDecl() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(StructDecl))
 	// state0:
-	accept, errorSet = false, 128
+	accept, errorSet = false, 127
 	switch Symbol(p.tok.Ch) {
 	case kw_struct:
 		p.push(p.shift())
@@ -7784,7 +7675,7 @@ func (p *Parser) StructDecl() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 73
+	accept, errorSet = false, 72
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -7812,7 +7703,7 @@ state3:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 79
+	accept, errorSet = false, 78
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -7826,7 +7717,7 @@ state4:
 	}
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = false, 127
+	accept, errorSet = false, 126
 	switch Symbol(p.tok.Ch) {
 	case rbrace:
 		p.push(p.shift())
@@ -7837,7 +7728,7 @@ state5:
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = false, 125
+	accept, errorSet = false, 124
 	switch Symbol(p.tok.Ch) {
 	case rbrace:
 		p.push(p.shift())
@@ -7851,7 +7742,7 @@ state6:
 	}
 	return p.stop(start, accept, errorSet)
 state7:
-	accept, errorSet = false, 80
+	accept, errorSet = false, 79
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -7888,7 +7779,7 @@ func (p *Parser) StructField() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(StructField))
 	// state0:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.IdentList()
@@ -7904,7 +7795,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = true, 102
+	accept, errorSet = true, 101
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -7951,7 +7842,7 @@ func (p *Parser) StructLitBody() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(StructLitBody))
 	// state0:
-	accept, errorSet = false, 134
+	accept, errorSet = false, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.push(p.shift())
@@ -7973,7 +7864,7 @@ state2:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 158
+	accept, errorSet = false, 157
 	switch Symbol(p.tok.Ch) {
 	case comma, semi:
 		p.push(p.shift())
@@ -8018,7 +7909,7 @@ func (p *Parser) TargetIndex() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(TargetIndex))
 	// state0:
-	accept, errorSet = false, 135
+	accept, errorSet = false, 134
 	switch Symbol(p.tok.Ch) {
 	case lbracket:
 		p.push(p.shift())
@@ -8026,7 +7917,7 @@ func (p *Parser) TargetIndex() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -8034,7 +7925,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 174
+	accept, errorSet = false, 173
 	switch Symbol(p.tok.Ch) {
 	case dot:
 		p.push(p.shift())
@@ -8045,7 +7936,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -8053,7 +7944,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 147
+	accept, errorSet = false, 146
 	switch Symbol(p.tok.Ch) {
 	case rbracket:
 		p.push(p.shift())
@@ -8101,7 +7992,7 @@ func (p *Parser) TernaryExpr() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 144
+	accept, errorSet = true, 143
 	switch Symbol(p.tok.Ch) {
 	case question:
 		p.push(p.shift())
@@ -8117,7 +8008,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 155
+	accept, errorSet = false, 154
 	switch Symbol(p.tok.Ch) {
 	case colon:
 		p.push(p.shift())
@@ -8160,7 +8051,7 @@ func (p *Parser) TripleInterp() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(TripleInterp))
 	// state0:
-	accept, errorSet = false, 154
+	accept, errorSet = false, 153
 	switch Symbol(p.tok.Ch) {
 	case triple_start:
 		p.push(p.shift())
@@ -8176,7 +8067,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 152
+	accept, errorSet = false, 151
 	switch Symbol(p.tok.Ch) {
 	case str_resume:
 		p.push(p.shift())
@@ -8306,7 +8197,7 @@ state2:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = true, 172
+	accept, errorSet = true, 171
 	switch Symbol(p.tok.Ch) {
 	case dot:
 		p.push(p.shift())
@@ -8317,7 +8208,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -8325,7 +8216,7 @@ state4:
 	}
 	return p.stop(start, accept, errorSet)
 state5:
-	accept, errorSet = true, 135
+	accept, errorSet = true, 134
 	switch Symbol(p.tok.Ch) {
 	case lbracket:
 		p.TypeArgs()
@@ -8363,7 +8254,7 @@ state8:
 	}
 	return p.stop(start, accept, errorSet)
 state9:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -8393,7 +8284,7 @@ func (p *Parser) TypeArgs() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(TypeArgs))
 	// state0:
-	accept, errorSet = false, 135
+	accept, errorSet = false, 134
 	switch Symbol(p.tok.Ch) {
 	case lbracket:
 		p.push(p.shift())
@@ -8409,7 +8300,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 147
+	accept, errorSet = false, 146
 	switch Symbol(p.tok.Ch) {
 	case rbracket:
 		p.push(p.shift())
@@ -8446,7 +8337,7 @@ state0:
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 163
+	accept, errorSet = true, 162
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -8484,7 +8375,7 @@ func (p *Parser) TypeParam() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(TypeParam))
 	// state0:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -8500,7 +8391,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = true, 102
+	accept, errorSet = true, 101
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -8543,7 +8434,7 @@ func (p *Parser) TypeParamList() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(TypeParamList))
 	// state0:
-	accept, errorSet = false, 135
+	accept, errorSet = false, 134
 	switch Symbol(p.tok.Ch) {
 	case lbracket:
 		p.push(p.shift())
@@ -8551,7 +8442,7 @@ func (p *Parser) TypeParamList() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.TypeParam()
@@ -8559,7 +8450,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 159
+	accept, errorSet = false, 158
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -8616,7 +8507,7 @@ func (p *Parser) TypeParamRest() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 84
+	accept, errorSet = false, 83
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -8638,7 +8529,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 159
+	accept, errorSet = false, 158
 	switch Symbol(p.tok.Ch) {
 	case comma:
 		p.push(p.shift())
@@ -8649,7 +8540,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.TypeParam()
@@ -8750,7 +8641,7 @@ func (p *Parser) UnitDecl() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(UnitDecl))
 	// state0:
-	accept, errorSet = false, 129
+	accept, errorSet = false, 128
 	switch Symbol(p.tok.Ch) {
 	case kw_unit:
 		p.push(p.shift())
@@ -8758,7 +8649,7 @@ func (p *Parser) UnitDecl() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 74
+	accept, errorSet = false, 73
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -8783,7 +8674,7 @@ state3:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 80
+	accept, errorSet = false, 79
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -8805,7 +8696,7 @@ state5:
 	}
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = false, 146
+	accept, errorSet = false, 145
 	switch Symbol(p.tok.Ch) {
 	case rbrace:
 		p.push(p.shift())
@@ -8851,7 +8742,7 @@ func (p *Parser) VarDecl() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(VarDecl))
 	// state0:
-	accept, errorSet = false, 130
+	accept, errorSet = false, 129
 	switch Symbol(p.tok.Ch) {
 	case kw_var:
 		p.push(p.shift())
@@ -8859,7 +8750,7 @@ func (p *Parser) VarDecl() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 98
+	accept, errorSet = false, 97
 	switch Symbol(p.tok.Ch) {
 	case lparen:
 		p.push(p.shift())
@@ -8870,7 +8761,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 99
+	accept, errorSet = false, 98
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -8884,7 +8775,7 @@ state3:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 157
+	accept, errorSet = false, 156
 	switch Symbol(p.tok.Ch) {
 	case comma, semi:
 		p.push(p.shift())
@@ -8923,7 +8814,7 @@ state4:
 //	State 3
 //		on  rparen
 //			shift and goto state 4
-//		on  at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
+//		on  attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 6
 //	State 4
 //		on  lbrace
@@ -8939,7 +8830,7 @@ func (p *Parser) VarHandler() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(VarHandler))
 	// state0:
-	accept, errorSet = false, 116
+	accept, errorSet = false, 112
 	switch Symbol(p.tok.Ch) {
 	case at:
 		p.push(p.shift())
@@ -8947,7 +8838,7 @@ func (p *Parser) VarHandler() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.push(p.shift())
@@ -8955,7 +8846,7 @@ state1:
 	}
 	return p.stop(start, accept, errorSet)
 state2:
-	accept, errorSet = false, 133
+	accept, errorSet = false, 132
 	switch Symbol(p.tok.Ch) {
 	case lparen:
 		p.push(p.shift())
@@ -8966,18 +8857,18 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = false, 103
+	accept, errorSet = false, 113
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
 		goto state4
-	case at, attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
+	case attr_open, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state6
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = false, 134
+	accept, errorSet = false, 133
 	switch Symbol(p.tok.Ch) {
 	case lbrace:
 		p.StmtBlock()
@@ -8988,7 +8879,7 @@ state5:
 	accept, errorSet = true, 0
 	return p.stop(start, accept, errorSet)
 state6:
-	accept, errorSet = false, 148
+	accept, errorSet = false, 147
 	switch Symbol(p.tok.Ch) {
 	case rparen:
 		p.push(p.shift())
@@ -9031,7 +8922,7 @@ func (p *Parser) VarSpec() []int32 {
 	accept, errorSet := false, 0
 	start := p.open(-int32(VarSpec))
 	// state0:
-	accept, errorSet = false, 100
+	accept, errorSet = false, 99
 	switch Symbol(p.tok.Ch) {
 	case ident:
 		p.IdentList()
@@ -9039,7 +8930,7 @@ func (p *Parser) VarSpec() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 77
+	accept, errorSet = true, 76
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -9061,7 +8952,7 @@ state2:
 	}
 	return p.stop(start, accept, errorSet)
 state3:
-	accept, errorSet = true, 116
+	accept, errorSet = true, 112
 	switch Symbol(p.tok.Ch) {
 	case at:
 		p.VarHandler()
@@ -9069,7 +8960,7 @@ state3:
 	}
 	return p.stop(start, accept, errorSet)
 state4:
-	accept, errorSet = true, 78
+	accept, errorSet = true, 77
 	switch Symbol(p.tok.Ch) {
 	case assign:
 		p.push(p.shift())
@@ -9135,7 +9026,7 @@ func (p *Parser) VisualOrStmt() []int32 {
 	}
 	return p.stop(start, accept, errorSet)
 state1:
-	accept, errorSet = true, 83
+	accept, errorSet = true, 82
 	switch Symbol(p.tok.Ch) {
 	case bangbang:
 		p.push(p.shift())

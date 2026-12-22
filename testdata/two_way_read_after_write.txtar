@@ -9,7 +9,7 @@ targets fyne html android
 import test "sngl:test"
 import ui "sngl:ui"
 
-component picker(value ref[string] = "", @change(v string)) ui.node {
+component picker(value ref[string] = "", change func(v string) = null) ui.node {
     var taps = 0
 
     ui.button #pick(text="pick", @click {

@@ -229,7 +229,7 @@ const component app(
 
 // The generic root on android: the application, showing one window. Its `id`
 // is the package.
-component ui.app[platform](name, icon, description, version, id, color, title, canGoBack, @error, @back, @key, content) {
+component ui.app[platform](name, icon, description, version, id, color, title, canGoBack, error, back, key, content) {
     var visible = true
     app(name=name, icon=icon, description=description, version=version, package=id, color=color) {
         #[family.crosses]

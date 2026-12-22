@@ -17,13 +17,13 @@ import gen "sngl:x/gen"
 component app(
     // The process start, wrapped: `run` presents the windows and runs the
     // loop.
-    @run(args list[string], run func()),
+    run      func(args list[string], run func()) = null,
     surfaces ...component ui.surface,
 ) build.program {}
 
 // The generic root on fyne: a Go binary running this platform, showing one
 // window.
-component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
+component ui.app[platform](name, icon, description, version, title, canGoBack, error, back, key, content) {
     var visible = true
     go.main(name=name, icon=icon, description=description, version=version) {
         app {
@@ -66,7 +66,7 @@ component platform(
     // effects, posted work -- with no window on screen. The application has
     // torn down when `run` returns, and a second call ends the process. `args`
     // is the command line after the program's name.
-    @run(args list[string], run func()),
+    run           func(args list[string], run func()) = null,
     // What its generated code introduces beside a program's names: the packages
     // it imports, an instance record's receiver, the Model's own members, and
     // the locals BuildUI declares around the nodes a program names.
@@ -117,8 +117,8 @@ component platform(
 component Toplevel(
     title   string,
     visible ref[bool] = true,
-    @closed(),
-    @key(e ui.KeyPress, stop func()),
+    closed  func() = null,
+    key     func(e ui.KeyPress, stop func()) = null,
     content ...component ui.node,
 ) ui.surface
 
@@ -126,7 +126,7 @@ component Toplevel(
 // written, among the window's content, it has the window show a back button
 // over the content, which presses it.
 #[intrinsic("fyne:Back")]
-component Back(@press()) ui.node
+component Back(press func() = null) ui.node
 
 // One entry of a window's main menu, and its submenu's entries: drawn
 // nowhere where it is written, among the window's content, and built into the
@@ -138,7 +138,7 @@ component MenuEntry(
     disabled bool = false,
     checked  bool = false,
     group    bool = false,
-    @select(),
+    select   func() = null,
     entries  ...component ui.node,
 ) ui.node
 
@@ -158,7 +158,7 @@ component Tabs(
 component TabPage(
     title    string,
     disabled bool = false,
-    @change(),
+    change   func() = null,
     content  ...component ui.node,
 ) ui.node
 
@@ -176,7 +176,7 @@ component TabPage(
 // which the window hears before the field does, closes it. A window not searchable draws no row, the `if`
 // folding away. A test's search is what the field does: opened, given the
 // text and submitted.
-const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu, actions) {
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, error, closed, back, key, search, content, favicon, menu, actions) {
     Toplevel(title=title, visible=visible, @closed { closed() }, @key(e, stop) {
         if searchable {
             var stopped = false
@@ -386,16 +386,16 @@ component Widget(
     high        float,
     stride      float,
     look        Look,
-    @click(),
-    @change(text string),
-    @input(text string),
-    @submit(text string),
-    @toggle(flag bool),
-    @adjust(number int),
-    @pick(date option[time.date]),
+    click       func() = null,
+    change      func(text string) = null,
+    input       func(text string) = null,
+    submit      func(text string) = null,
+    toggle      func(flag bool) = null,
+    adjust      func(number int) = null,
+    pick        func(date option[time.date]) = null,
     // A slider's commit, of the value chosen.
-    @slide(amount float),
-    @leave(),
+    slide       func(amount float) = null,
+    leave       func() = null,
 ) ui.node
 
 #[gen.renders(identity)]
@@ -408,9 +408,9 @@ component Container(
     flag        bool,
     options     list[string],
     look        Look,
-    @click(),
-    @change(text string),
-    @input(text string),
+    click       func() = null,
+    change      func(text string) = null,
+    input       func(text string) = null,
     children    ...component,
 ) ui.node
 
@@ -424,10 +424,10 @@ component Wrapper(
     flag        bool,
     options     list[string],
     look        Look,
-    @click(),
-    @change(text string),
-    @input(text string),
-    @reachEnd(),
+    click       func() = null,
+    change      func(text string) = null,
+    input       func(text string) = null,
+    reachEnd    func() = null,
     content     ...component option[ui.node],
 ) ui.node
 
@@ -454,7 +454,7 @@ const component Label(text string = "", style ui.Style = ui.Style{}) ui.node {
 
 // A button is fynelayout's Button, whose keys its window hears first; one that
 // is not `focusable` is its NoTabButton, which Tab passes over.
-const component Button(text string = "", focusable bool = true, style ui.Style = ui.Style{}, @click()) ui.node {
+const component Button(text string = "", focusable bool = true, style ui.Style = ui.Style{}, click func() = null) ui.node {
     if focusable {
         Widget(
             spec = Spec{
@@ -488,10 +488,10 @@ const component Entry(
     text        string = "",
     placeholder string = "",
     style       ui.Style = ui.Style{},
-    @input(text string),
-    @change(text string),
-    @submit(text string),
-    @leave(),
+    input       func(text string) = null,
+    change      func(text string) = null,
+    submit      func(text string) = null,
+    leave       func() = null,
 ) ui.node {
     Widget(
         spec = Spec{
@@ -511,9 +511,9 @@ const component Entry(
         text = text,
         placeholder = placeholder,
         look = lookOf(style),
-        @input { input() },
-        @change { change() },
-        @submit { submit() },
+        input = input,
+        change = change,
+        submit = submit,
         @leave { leave() },
     ) {}
 }
@@ -523,9 +523,9 @@ const component MultiLineEntry(
     placeholder string = "",
     rows        int = 0,
     style       ui.Style = ui.Style{},
-    @input(text string),
-    @change(text string),
-    @leave(),
+    input       func(text string) = null,
+    change      func(text string) = null,
+    leave       func() = null,
 ) ui.node {
     Widget(
         spec = Spec{
@@ -546,8 +546,8 @@ const component MultiLineEntry(
         placeholder = placeholder,
         number = rows,
         look = lookOf(style),
-        @input { input() },
-        @change { change() },
+        input = input,
+        change = change,
         @leave { leave() },
     ) {}
 }
@@ -560,7 +560,7 @@ const component Check(
     checked   bool = false,
     focusable bool = true,
     style     ui.Style = ui.Style{},
-    @change(checked bool),
+    change    func(checked bool) = null,
 ) ui.node {
     if focusable {
         Widget(
@@ -577,7 +577,7 @@ const component Check(
             text = text,
             flag = checked,
             look = lookOf(style),
-            @toggle { change() },
+            toggle = change,
         ) {}
     } else {
         Widget(
@@ -594,7 +594,7 @@ const component Check(
             text = text,
             flag = checked,
             look = lookOf(style),
-            @toggle { change() },
+            toggle = change,
         ) {}
     }
 }
@@ -609,7 +609,7 @@ const component Select(
     options   list[string] = [],
     focusable bool = true,
     style     ui.Style = ui.Style{},
-    @change(value string),
+    change    func(value string) = null,
 ) ui.node {
     if focusable {
         Widget(
@@ -626,7 +626,7 @@ const component Select(
             options = options,
             text = selected,
             look = lookOf(style),
-            @change { change() },
+            change = change,
         ) {}
     } else {
         Widget(
@@ -643,7 +643,7 @@ const component Select(
             options = options,
             text = selected,
             look = lookOf(style),
-            @change { change() },
+            change = change,
         ) {}
     }
 }
@@ -747,7 +747,7 @@ const component VScroll(style ui.Style = ui.Style{}, content ...component option
 const component ReachScroll(
     style     ui.Style = ui.Style{},
     direction ui.ScrollDirection = ui.ScrollDirection.vertical,
-    @reachEnd(),
+    reachEnd  func() = null,
     content   ...component option[ui.node],
 ) ui.node {
     Wrapper(
@@ -806,7 +806,7 @@ const component ui.stack[platform](style, layers) {
     }
 }
 
-const component ui.tabs[platform](selected, style, @change, items) {
+const component ui.tabs[platform](selected, style, change, items) {
     Tabs(selected=*selected, look=lookOf(style)) {
         for var k, t = items {
             TabPage(title=t.label, disabled=t.disabled, @change {
@@ -819,7 +819,7 @@ const component ui.tabs[platform](selected, style, @change, items) {
     }
 }
 
-const component ui.scroll[platform](style, direction, @reachEnd, content) {
+const component ui.scroll[platform](style, direction, reachEnd, content) {
     ReachScroll(style=style, direction=direction, @reachEnd { reachEnd() }) {
         content
     }
@@ -831,7 +831,7 @@ const component ui.spacer[platform](style) {
 
 // A clickable card is its box shown in a fynelayout.Tap, the widget Fyne hands
 // a tap to: a box is drawn and never tapped.
-const component ui.card[platform](style, clickable, @click, content) {
+const component ui.card[platform](style, clickable, click, content) {
     if clickable {
         Wrapper(
             spec = Spec{
@@ -930,7 +930,7 @@ const component ui.tree[platform](style) {
 // knows its options by label and reports one, where a choice's value is of
 // whatever type the choices hold. A choice checked writes its value; one
 // unchecked writes nothing, since a radio's choice is undone only by another.
-const component ui.radio[platform](value, direction, style, @change, options) {
+const component ui.radio[platform](value, direction, style, change, options) {
     // A choice of the option holding `v`, a check's or a test's.
     func pickValue(v T) {
         if v != *value {
@@ -1008,7 +1008,7 @@ const component DateEntry(
     value       option[time.date] = null,
     placeholder string = "",
     style       ui.Style = ui.Style{},
-    @change(date option[time.date]),
+    change      func(date option[time.date]) = null,
 ) ui.node {
     Widget(
         spec = Spec{
@@ -1023,11 +1023,11 @@ const component DateEntry(
         date = value,
         placeholder = placeholder,
         look = lookOf(style),
-        @pick { change() },
+        pick = change,
     ) {}
 }
 
-const component ui.datepicker[platform](placeholder, value, style, @change) {
+const component ui.datepicker[platform](placeholder, value, style, change) {
     DateEntry(value=*value, placeholder=placeholder, style=style, @change(d) {
         if d != *value {
             *value = d
@@ -1041,7 +1041,7 @@ const component ui.datepicker[platform](placeholder, value, style, @change) {
 // A button written `focusable=false` is one Tab passes over. No button takes
 // focus when clicked on this platform, so a click leaves the keys to the
 // window's `@key` either way.
-const component ui.button[platform](text, focusable, style, @click) {
+const component ui.button[platform](text, focusable, style, click) {
     Button(text=text, focusable=focusable, style=style, @click { click() }) {}
 }
 
@@ -1050,7 +1050,7 @@ const component ui.button[platform](text, focusable, style, @click) {
 // `filled` one is of high importance, on the theme's primary color, and a
 // `plain` one of low. Fyne gives a widget no accessible name or tooltip, so
 // `label` reaches nothing.
-const component ui.iconButton[platform](icon, variant, disabled, focusable, style, @click) {
+const component ui.iconButton[platform](icon, variant, disabled, focusable, style, click) {
     if focusable {
         Widget(
             spec = Spec{
@@ -1108,9 +1108,9 @@ const component ui.link[platform](style) {
 component Image(
     fit     string,
     look    Look,
-    @click(),
-    @load(),
-    @failed(message string),
+    click   func() = null,
+    load    func() = null,
+    failed  func(message string) = null,
     content ...component option[ui.imageSource],
 ) ui.node
 
@@ -1120,7 +1120,7 @@ component ImageUrl(url string) ui.imageSource
 #[intrinsic("fyne:ImageDrawing")]
 component ImageDrawing(width float, height float, shapes ...component shapes.shape) ui.imageSource
 
-const component ui.image[platform](fit, style, @click, @load, @error, src) {
+const component ui.image[platform](fit, style, click, load, error, src) {
     Image(
         fit = string(fit),
         look = lookOf(style),
@@ -1152,7 +1152,7 @@ const component shapes.image[platform](width, height, shapes) {
     }
 }
 
-const component ui.checkbox[platform](label, checked, focusable, style, @change) {
+const component ui.checkbox[platform](label, checked, focusable, style, change) {
     Check(text=label, checked=*checked, focusable=focusable, style=style, @change(on) {
         if on != *checked {
             *checked = on
@@ -1163,7 +1163,7 @@ const component ui.checkbox[platform](label, checked, focusable, style, @change)
 
 // Fyne's Check is the switch affordance too: `widget.Switch` is not in the
 // widget set this platform builds from.
-const component ui.toggle[platform](label, checked, focusable, style, @change) {
+const component ui.toggle[platform](label, checked, focusable, style, change) {
     Check(text=label, checked=*checked, focusable=focusable, style=style, @change(on) {
         if on != *checked {
             *checked = on
@@ -1185,7 +1185,7 @@ const component Slider(
     disabled  bool = false,
     focusable bool = true,
     style     ui.Style = ui.Style{},
-    @change(value float),
+    change    func(value float) = null,
 ) ui.node {
     if focusable {
         Widget(
@@ -1207,7 +1207,7 @@ const component Slider(
             amount = value,
             flag = disabled,
             look = lookOf(style),
-            @slide { change() },
+            slide = change,
         ) {}
     } else {
         Widget(
@@ -1229,7 +1229,7 @@ const component Slider(
             amount = value,
             flag = disabled,
             look = lookOf(style),
-            @slide { change() },
+            slide = change,
         ) {}
     }
 }
@@ -1238,7 +1238,7 @@ const component Slider(
 #[go.native("duckfam.us/sngl/pkg/go/fynelayout", "fynelayout.Slider.Commit", method)]
 func Slider.commit(value float)
 
-const component ui.slider[platform](value, min, max, step, disabled, focusable, style, @change) {
+const component ui.slider[platform](value, min, max, step, disabled, focusable, style, change) {
     Slider #s(value=value, min=min, max=max, step=step, disabled=disabled, focusable=focusable, style=style, @change(v) { change(v) }) {}
 }
 
@@ -1253,7 +1253,7 @@ func ui.slider.change[platform](value) {
 #[go.native("duckfam.us/sngl/pkg/go/fynelayout", "fynelayout.Select.SetSelected", method)]
 func Select.setSelected(label string)
 
-const component ui.select[platform](value, focusable, style, @change, options) {
+const component ui.select[platform](value, focusable, style, change, options) {
     Select #sel(selected=ui.choiceLabel(options, *value), options=options.map(func(o) => o.label), focusable=focusable, style=style, @change(v) {
         var at = ui.choiceLabeled(options, v)
         if at >= 0 && options[at].value != *value {
@@ -1275,7 +1275,7 @@ func ui.select[T].change[platform](value) {
 // and Enter then submits, as android's keyboard action does. SetText reports
 // the program's write as OnChanged, which the guard keeps from marking an
 // edit.
-const component ui.input[platform](placeholder, value, style, @input, @change, @submit) {
+const component ui.input[platform](placeholder, value, style, input, change, submit) {
     var edited = false
     func commit(v string) {
         *value = v
@@ -1310,7 +1310,7 @@ const component ui.input[platform](placeholder, value, style, @input, @change, @
 
 // The focus leaving commits only an edit made since the last commit; Enter is
 // a line of the text, as on android.
-const component ui.textarea[platform](placeholder, value, rows, style, @input, @change) {
+const component ui.textarea[platform](placeholder, value, rows, style, input, change) {
     var edited = false
     func commit(v string) {
         *value = v
@@ -1384,7 +1384,7 @@ func Schedule.reset(d time.duration)
 // stays parked for the life of the process. `done` is the second arm that ends
 // it, and `go.select` is what makes the two a choice rather than a sequence --
 // two receives in a row would take the tick before ever looking at `done`.
-const component time.timer[platform](interval, enabled, @tick) {
+const component time.timer[platform](interval, enabled, tick) {
     var handle Schedule
     var done go.chan[bool]
     var period time.duration

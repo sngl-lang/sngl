@@ -583,7 +583,7 @@ ui.app {
 
 ## Events
 
-Events use the `@name` prefix. The library's components declare `@click`, `@input`, `@change`, and friends; the handler is a statement block that can mutate `var`s and call functions. An event declares the parameters its handlers receive, as a function does -- `input` declares `@input(value string)` -- and a handler that wants them names them: `@input(text) { query = text }` binds the field's text to `text`.
+A handler is written `@name { … }`. The library's components report `click`, `input`, `change`, and friends; the handler is a statement block that can mutate `var`s and call functions. An event is declared as the function it calls -- `ui.input` declares `input func(value string) = null` -- and a handler that wants what it passes names it: `@input(text) { query = text }` binds the field's text to `text`.
 
 ```sngl
 import ui "sngl:ui"
@@ -609,14 +609,14 @@ ui.app {
 
 ## Custom Events
 
-A component declares its own events in its parameter list, each with the parameters it passes: `@moved(x int, y int)` passes two, `@changed(v int)` one, and `@reset()` passes nothing -- each parameter named and typed, as a function's are. Inside the component, firing one is calling it — `changed(value + 1)` — and the parent's handler binds what it passes by position.
+A component declares its own events as `func` parameters with no result: `moved func(x int, y int) = null` passes two values, and `reset func() = null` nothing. The `= null` lets a caller leave the event out. Inside the component, firing one is calling it — `changed(value + 1)` — and the parent's handler binds what it passes by position.
 
 This is how state flows back up: the parent owns `quantity`, the stepper reports changes, and the parent decides what to do with them.
 
 ```sngl
 import ui "sngl:ui"
 
-component Stepper(value = 0, @changed(v int), @reset()) ui.node {
+component Stepper(value = 0, changed func(v int) = null, reset func() = null) ui.node {
     ui.hbox(style={gap=8px, alignItems=center}) {
         ui.button(text="-", @click { changed(value - 1) })
         ui.text(value="{value}", style={fontFamily="monospace"})

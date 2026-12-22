@@ -1146,7 +1146,7 @@ func selectParams(comp *ir.Component, selection []string) ([]*ir.Prop, []*ir.Slo
 		// A content slot is the compiler's (SlotDecl.Shows), named by no list,
 		// and is what `t.content` inserts.
 		slices.DeleteFunc(slices.Clone(comp.Slots), func(s *ir.SlotDecl) bool { return s.Shows == nil && !want[s.Name] }),
-		slices.DeleteFunc(slices.Clone(comp.Events), func(e *ir.EventDecl) bool { return !want["@"+e.Name] })
+		slices.DeleteFunc(slices.Clone(comp.Events), func(e *ir.EventDecl) bool { return !want[e.Name] })
 }
 
 // collectExtensionDecls pre-registers what a platform extension body declares

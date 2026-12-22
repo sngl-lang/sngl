@@ -2,4 +2,4 @@
 // read on past the end, and the panic surfaced as "parser panic: index out of
 // range" beside the real errors.
 
-func f(@) {} // ERROR(parse) "unexpected \")\", expected identifier"
+func f(@) {} // ERROR(parse) "unexpected \"@\""

@@ -967,7 +967,7 @@ ui.button(text="Add", @click {
 })
 ```
 
-Available events depend on the component (check its declaration with `sngl doc`). An event declares its parameters as a function does -- `@input(value string)` -- and a handler names the ones it reads, by position: `@input(text) { ... text }`. There is no ambient `event` identifier.
+Available events depend on the component (check its declaration with `sngl doc`). An event is declared as the function it calls -- `input func(value string) = null` -- and a handler names the ones it reads, by position: `@input(text) { ... text }`. There is no ambient `event` identifier.
 
 ### Two-way bindings
 
@@ -1300,16 +1300,18 @@ ui.button(text="Largest first", @click { items.sortBy(func(a, b) => a > b) })
 
 ### Component events
 
-A component notifies its parent through an event. The event is declared on the
-component with `@name` and the parameters it passes -- `@save()` passes none,
-`@moved(x int, y int)` two, `@changed(v int)` one, each named and typed as a
-function's parameters are -- and firing it is an ordinary call on that name.
-The handler binds what the event passes by position, `@moved(x, y) { … }`:
+A component notifies its parent through an event. An event is a
+`func` parameter with no result, `= null` where a caller may leave it out:
+`save func() = null` passes nothing, `moved func(x int, y int) = null` two
+values. Firing it is an ordinary call, which does nothing where nobody handles
+it. The handler binds what is passed by position, `@moved(x, y) { … }`, and a
+component that wraps another hands its own event on by name,
+`ui.input(change=change)`:
 
 ```sngl
 import ui "sngl:ui"
 
-component SaveButton(label = "Save", @save()) ui.node {
+component SaveButton(label = "Save", save func() = null) ui.node {
     ui.button(text=label, @click { save() })
 }
 

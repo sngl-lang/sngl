@@ -1,17 +1,15 @@
-// A handler that forwards hands on what it was handed, so each parameter has
-// to fit the event it forwards to.
+// An event handed another by name takes what that one passes, so each
+// parameter has to fit.
 import . "sngl:ui"
 
-component inner(@hit(n int)) node {
+component inner(hit func(n int) = null) node {
     button #b(text="b", @click {
         hit(3)
     })
 }
 
-component outer(@named(s string)) node {
-    inner #i(@hit(n) {
-        named() // ERROR(check) "named() forwards what @hit was handed, and its parameter 1 is int where named takes string"
-    })
+component outer(named func(s string) = null) node {
+    inner #i(hit=named) // ERROR(check) "cannot use func(string) as func(int) for event \"hit\" on component inner"
 }
 
 app {

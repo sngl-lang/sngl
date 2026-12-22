@@ -10,4 +10,4 @@ func Box[T any = int].d() {} // ERROR(parse) "a receiver's type parameter has no
 func e[html.platform][T any]() {} // ERROR(parse) "own type parameters come once"
 func f[html.platform][gtk4.platform]() {} // ERROR(parse) "a declaration overrides one target"
 func g[A, B]() {} // ERROR(parse) "a list of names after a function's name is a receiver's"
-func h(@tick) {} // ERROR(parse) "an event is declared on a component"
+func h(@tick) {} // ERROR(parse) "unexpected \"@\""

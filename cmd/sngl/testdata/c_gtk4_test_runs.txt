@@ -901,7 +901,7 @@ import "sngl:test"
 // An instance a record's body makes is attached to the box around it by
 // its root, and a record whose body is a slot renders it into a box it
 // makes first, after the widgets written ahead of it.
-component counter(tag string, @seen(v string)) ui.node {
+component counter(tag string, seen func(v string) = null) ui.node {
     var n = 0
 
     ui.vbox {

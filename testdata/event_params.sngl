@@ -12,7 +12,7 @@ func both(f func(int, string)) {
     f(1, "one")
 }
 
-component picker(@pick(index int, label string), @done(), @named(v int)) node {
+component picker(pick func(index int, label string) = null, done func() = null, named func(v int) = null) node {
     button(text="a", @click { pick(0, "a") })
     button(text="b", @click { pick(1, "b") })
     button(text="done", @click { done() })

@@ -1550,15 +1550,15 @@ matched. Each target reads its host its own way, in its own `.sngl`:
   innermost control already
   (`cmd/sngl/testdata/card_click_stays_with_its_control_runs.txt`).
 - **fyne**'s primitives declare an event vocabulary by type, as their props
-  are -- `@change(text string)`, `@toggle(flag bool)`, `@adjust(number int)`,
-  `@pick(date option[time.date])` -- and a `Handler` names the Go callback
+  are -- `change func(text string)`, `toggle func(flag bool)`, `adjust func(number int)`,
+  `pick func(date option[time.date])` -- and a `Handler` names the Go callback
   whose `signature` spells the same parameters in Go. The promoted handler
   takes the SNGL handler's own parameters (`namedAsHandler`), the declaration
   and not a copy, so its body reads them by symbol; a Go lambda scopes its
   parameters as locals (`evalLambda`), or one named like a component's var
   read the var.
 - **gtk4**'s GIR signals hand their callback the instance they fired on, which
-  is what every generated event now declares, `@toggled(self GtkCheckButton)`; a component may name itself in its own signature for this.
+  is what every generated event now declares, `toggled func(self GtkCheckButton) = null`; a component may name itself in its own signature for this.
   The override reads that widget with a getter `gtk4.sngl` declares --
   `checkActive`, `switchActive`, `entryText`, `calendarDate` -- SNGL calling
   GTK's own getters on the widget a node is, which each language calls as it

@@ -17,13 +17,13 @@ targets fyne gtk4 html android
 import ui "sngl:ui"
 
 component show[T any](
-    xs list[T],
-    w  struct {
+    xs    list[T],
+    w     struct {
         v T
     },
-    @chose(w struct {
+    chose func(w struct {
         v T
-    }),
+    }) = null,
 ) {
     var held = w
     var hits = 0

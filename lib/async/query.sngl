@@ -72,9 +72,9 @@ component query[K any, T any, F any](
     // How the last attempt failed.
     failure ref[option[Failure]] = null,
     // An answer arrived.
-    @load(value T),
+    load    func(value T) = null,
     // An attempt failed.
-    @fail(f Failure),
+    fail    func(f Failure) = null,
 ) F {
     var attempt = 0
     var refreshes = 0

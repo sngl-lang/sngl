@@ -272,7 +272,7 @@ func (c *converter) convertComponent(comp *Component) *ast.ComponentDecl {
 	}
 
 	// Build prop list.
-	var props []ast.ParamOrEventDecl
+	var props []ast.Param
 	for _, p := range comp.Props {
 		param := ast.Param{
 			Name:  p.Name,
@@ -580,7 +580,7 @@ func (c *converter) convertNodeInst(n *NodeInst) *ast.VisualNode {
 		vn.Block.Stmts = []ast.Stmt{&ast.ComponentDecl{
 			Name:      restSlotName(n),
 			HasParens: true,
-			Props:     ast.PropList{Props: []ast.ParamOrEventDecl{ast.Param{Name: n.Params.Name}}},
+			Props:     ast.PropList{Props: []ast.Param{{Name: n.Params.Name}}},
 			Body:      ast.StmtBlock{IsMultiline: true, Stmts: vn.Block.Stmts, Pos: ast.Pos{Line: 1}},
 		}}
 	}
@@ -1301,18 +1301,18 @@ func (c *converter) convertParamList(params []*Param) ast.ParamList {
 	return pl
 }
 
-// convertEventDecl spells an event as a function's parameter list, `@done()`
-// for none. A parameter the IR carries without a name -- one a pass
-// synthesized -- is given one, since the list a declaration writes names
-// each.
-func (c *converter) convertEventDecl(e *EventDecl) ast.EventDecl {
-	ed := ast.EventDecl{Name: e.Name, HasParens: true, Params: c.convertParamList(e.Params)}
-	for i := range ed.Params.Params {
-		if ed.Params.Params[i].Name == "" {
-			ed.Params.Params[i].Name = fmt.Sprintf("v%d", i)
+// convertEventDecl spells an event as the `func` parameter it is,
+// `done func() = null`. A parameter the IR carries without a name -- one a
+// pass synthesized -- is given one, as a declaration's have.
+func (c *converter) convertEventDecl(e *EventDecl) ast.Param {
+	ft := &ast.FuncType{}
+	for i, p := range c.convertParamList(e.Params).Params {
+		if p.Name == "" {
+			p.Name = fmt.Sprintf("v%d", i)
 		}
+		ft.Params = append(ft.Params, ast.FuncTypeParam{Name: p.Name, Type: p.Type})
 	}
-	return ed
+	return ast.Param{Name: e.Name, Type: ft, Default: &ast.IdentExpr{Name: "null"}}
 }
 
 func (c *converter) convertEventHandler(h *EventHandler) ast.EventHandler {

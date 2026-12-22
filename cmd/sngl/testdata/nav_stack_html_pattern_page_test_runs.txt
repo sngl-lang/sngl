@@ -32,7 +32,7 @@ component var tone = "plain"
 
 func shout(s string) => tone == "loud" ? "{s}!" : s
 
-component list(@open(name string)) ui.node {
+component list(open func(name string) = null) ui.node {
     ui.text #heading(value=shout("items"))
     ui.button #first(text="first", @click { open("first") })
 }
@@ -84,7 +84,7 @@ component var tone = "plain"
 
 func shout(s string) => tone == "loud" ? "{s}!" : s
 
-component list(@open(name string)) ui.node {
+component list(open func(name string) = null) ui.node {
     ui.text #heading(value=shout("items"))
     ui.button #first(text="first", @click { open("first") })
 }

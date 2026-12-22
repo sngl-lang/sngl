@@ -1,0 +1,72 @@
+// An event is a func parameter with no result, `= null` where a caller may
+// leave it out. `@name(…) { … }` gives one a handler, which may stop short of
+// what the event passes; `name=fn` gives it a function, or the enclosing
+// component's own event, which takes everything it passes. Called with nothing
+// given it, it does nothing. One with no default is required, and takes either
+// form too.
+import test "sngl:test"
+import ui "sngl:ui"
+
+component stepper(change func(n int, up bool) = null, done func() = null) ui.node {
+    var n = 0
+    ui.button #up(text="+", @click {
+        n += 1
+        change(n, true)
+    })
+    ui.button #end(text="end", click=done)
+}
+
+component wrapped(change func(n int, up bool) = null) ui.node {
+    stepper #inner(change=change)
+}
+
+component picker(pick func(n int, s string)) ui.node {
+    ui.button #go(text="go", @click { pick(4, "x") })
+}
+
+component main ui.node {
+    var log = ""
+
+    func note(n int, up bool) {
+        log = "{log}n{n}"
+    }
+
+    func ended() {
+        log = "{log}!"
+    }
+
+    stepper #named(change=note, done=ended)
+    stepper #short(@change(n) { log = "{log}s{n}" })
+    stepper #none(change=null)
+    wrapped #through(@change(n, up) { log = "{log}w{n}" })
+    picker #block(@pick(n) { log = "{log}p{n}" })
+    picker #value(pick=func(n int, s string) { log = "{log}{s}" })
+}
+
+func testByName(t test.Test, c main) {
+    c.named.up.click()
+    c.named.end.click()
+    t.assert(c.log == "n1!")
+}
+
+func testHandlerStopsShort(t test.Test, c main) {
+    c.short.up.click()
+    c.none.up.click()
+    c.none.end.click()
+    t.assert(c.log == "s1")
+}
+
+func testForwardedByName(t test.Test, c main) {
+    c.through.inner.up.click()
+    t.assert(c.log == "w1")
+}
+
+func testRequired(t test.Test, c main) {
+    c.block.go.click()
+    c.value.go.click()
+    t.assert(c.log == "p4x")
+}
+
+ui.app {
+    main
+}

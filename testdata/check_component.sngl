@@ -1,6 +1,6 @@
 import . "sngl:ui"
 
-component Counter(label string, count ref[int] = 0, @click) node {
+component Counter(label string, count ref[int] = 0, click func() = null) node {
     var internal int
 
     func increment() {
