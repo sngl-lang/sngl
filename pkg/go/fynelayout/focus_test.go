@@ -37,3 +37,25 @@ func TestTabPassesOverANoTabWidget(t *testing.T) {
 		t.Fatalf("after a tap the check is %v and %T is focused", checked, c.Focused())
 	}
 }
+
+// A link's words and address are set after it is built, and an address no URL
+// can be read from clears the one before it.
+func TestHyperlinkIsSetAfterItIsBuilt(t *testing.T) {
+	fynetest.NewApp()
+	link := fynelayout.NewHyperlink("")
+	w := fynetest.NewWindow(link)
+	defer w.Close()
+
+	empty := link.MinSize().Width
+	link.SetText("Example")
+	link.SetHref("https://example.com/a")
+	if link.MinSize().Width <= empty {
+		t.Errorf("the link is %v wide with its text, %v without", link.MinSize().Width, empty)
+	}
+	if link.URL == nil || link.URL.String() != "https://example.com/a" {
+		t.Errorf("the link leads to %v", link.URL)
+	}
+	if link.SetHref("http://[::1"); link.URL != nil {
+		t.Errorf("an address that is no URL leads to %v", link.URL)
+	}
+}

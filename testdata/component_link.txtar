@@ -507,8 +507,12 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0.OnVisible = m.__n0_visible_handler
 	m.__n1 = fynelayout.NewHBox()
 	m.__n2 = fynelayout.NewHyperlink("")
+	m.__n2.SetText("Example")
+	m.__n2.SetHref("https://example.com")
 	m.__n1.Add(m.__n2)
 	m.__n3 = fynelayout.NewHyperlink("")
+	m.__n3.SetText("New tab")
+	m.__n3.SetHref("https://example.com")
 	m.__n1.Add(m.__n3)
 	m.__n0.Add(m.__n1)
 	fynelayout.AppAttach(m.__n0)
@@ -3839,7 +3843,7 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:a82189266f44280cbd3a278234e7ed1f
 -- run/go/fyne --
-pass sha256:6b58fd09e024f52b6df4c04931a07a40
+pass sha256:b19fbc567c783a34340a276e5451fa5f
 -- run/go/gtk4 --
 pass sha256:53dc0123e1fbd24ff08ae93ae5d011c7
 -- run/kotlin/android --
