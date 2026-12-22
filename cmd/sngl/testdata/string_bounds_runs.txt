@@ -73,3 +73,111 @@ func testCharacters(t test.Test, m main) {
     m.p = "$&"
     t.assert(m.swapped.value == "a.$&")
 }
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:35235860d6151bc56a47f5514abc470d
+{
+  "results": [
+    {
+      "Desc": "Bounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Characters",
+      "Passed": true
+    },
+    {
+      "Desc": "ShorterThanAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:e970f94a7c8176a4241e4daf4be58854
+{
+  "results": [
+    {
+      "Desc": "Bounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Characters",
+      "Passed": true
+    },
+    {
+      "Desc": "ShorterThanAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:b0090626ab01bd177288364d74dae963
+{
+  "results": [
+    {
+      "Desc": "Bounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Characters",
+      "Passed": true
+    },
+    {
+      "Desc": "ShorterThanAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:6d6d826c562e6167cb815699ba7ab505
+{
+  "results": [
+    {
+      "Desc": "ShorterThanAsked",
+      "Passed": true
+    },
+    {
+      "Desc": "Bounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Characters",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:e0d887c1c7ce16408e4c559c7ca158c9
+{
+  "results": [
+    {
+      "Desc": "Bounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Characters",
+      "Passed": true
+    },
+    {
+      "Desc": "ShorterThanAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:a807a4b5567da36b5e189b1c941c3b8f
+{
+  "results": [
+    {
+      "Desc": "Bounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Characters",
+      "Passed": true
+    },
+    {
+      "Desc": "ShorterThanAsked",
+      "Passed": true
+    }
+  ]
+}

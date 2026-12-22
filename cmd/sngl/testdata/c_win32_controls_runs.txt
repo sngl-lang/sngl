@@ -699,7 +699,7 @@ sha256:965848b52e6b0757e1f9a1a06093b458
   ]
 }
 -- testrun/win32/go/data.sngl/main/1 --
-sha256:d85400c3a7d183a1552b85ba3e34e9af
+sha256:26f6ca534afb8dd0441535a5cd0415e3
 {
   "results": [
     {
