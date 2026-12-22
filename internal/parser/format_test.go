@@ -433,6 +433,8 @@ func TestFormatSettles(t *testing.T) {
 		{"a grouped const in a one-line block", "A { const (b = 1) }", "A {\n    const (\n        b = 1\n    )\n}\n"},
 		{"nested one-line blocks", "A { B { const (b = 1) } }", "A {\n    B {\n        const (\n            b = 1\n        )\n    }\n}\n"},
 		{"a bare name between a map's keys", `var m = {"a"=1, b=2, "c"=3}`, `var m = {"a"=1, b=2, "c"=3}` + "\n"},
+		{"an argument that spreads before another", "A { f(@click { x() y() }, 3) }", "A {\n    f(\n        @click {\n            x()\n            y()\n        },\n        3,\n    )\n}\n"},
+		{"a last argument that spreads", "A { f(3, @click { x() y() }) }", "A {\n    f(3, @click {\n        x()\n        y()\n    })\n}\n"},
 		{"an empty literal across lines", "A {\n    f({\n    })\n}", "A {\n    f({})\n}\n"},
 		{"a comment in an empty literal", "A{f({//\n//\n})()}", "A { //\n    //\n    f({})()\n}\n"},
 		{"an escape in an import path", `import "a\\b"`, `import "a\\b"` + "\n"},
