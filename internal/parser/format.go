@@ -1582,20 +1582,14 @@ func (f *formatter) writeStructExpr(x *ast.StructExpr) {
 		f.writeStructDef(x.Anon)
 	}
 	f.write("{")
-	if x.Multiline {
+	if x.Multiline && len(x.Fields) > 0 {
 		f.newline()
 		f.indent++
-		for i, field := range x.Fields {
-			if i > 0 {
-				f.write(",")
-				f.newline()
-			}
+		for _, field := range x.Fields {
 			f.writeStructFieldLit(field, true)
-		}
-		if len(x.Fields) > 0 {
 			f.write(",")
+			f.newline()
 		}
-		f.newline()
 		f.indent--
 		f.write("}")
 	} else {
