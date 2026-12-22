@@ -104,6 +104,7 @@ func boxAcrossWaits(pkg *ir.Package, fns []*ir.Func) {
 	elems := map[ir.Symbol]*ir.Type{}
 	seen := map[ir.Symbol]bool{}
 	for _, fn := range fns {
+		localParams(pkg, fn)
 		var locals []*ir.LocalVar
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
 			if lv, ok := n.(*ir.LocalVar); ok && lv.Sym != nil {
@@ -134,6 +135,30 @@ func boxAcrossWaits(pkg *ir.Package, fns []*ir.Func) {
 				lv.Init = &ir.StructLit{Type: lv.Type, Def: ir.RefTo(def), Fields: []ir.FieldInit{{Name: "value", Value: orNullLiteral(lv.Init, elems[lv.Sym])}}}
 			}
 		}
+	}
+}
+
+// localParams moves each such parameter to a local: a parameter's own type is
+// its callers'.
+func localParams(pkg *ir.Package, fn *ir.Func) {
+	_, lifted := pkg.LiftedCaptures[fn]
+	for i, p := range slices.Backward(fn.Params) {
+		// A lifted literal's first is the references it captured.
+		if lifted && i == 0 {
+			continue
+		}
+		if writesTo(pkg, fn.Block, p) == paramUnwritten || !readInLambda(pkg, fn.Block, p) {
+			continue
+		}
+		sym := &ir.Var{Name: "__kept_" + p.Name, Type: p.Type, Synthesized: true}
+		_ = ir.RewriteExprs(fn.Block, func(e ir.Expr) (ir.Expr, error) {
+			if id, ok := e.(*ir.Ident); ok && id.Sym.In(pkg) == ir.Symbol(p) {
+				return &ir.Ident{Name: sym.Name, Type: id.Type, Sym: ir.SymRef(sym)}, nil
+			}
+			return e, nil
+		})
+		init := &ir.Ident{Name: p.Name, Type: p.Type, Sym: ir.SymRef(p)}
+		fn.Block = slices.Insert(fn.Block, 0, ir.Stmt(&ir.LocalVar{Name: sym.Name, Type: p.Type, Init: init, Sym: sym}))
 	}
 }
 
