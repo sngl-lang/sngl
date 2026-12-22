@@ -593,6 +593,8 @@ func lowerTestExpr(e ir.Expr, surf TestSurface, compRecvs map[string]bool) strin
 			return "!" + lowerTestExpr(n.Operand, surf, compRecvs)
 		}
 		return narrowed(n.ExprType(), "-"+lowerTestExpr(n.Operand, surf, compRecvs))
+	case *ir.Ternary:
+		return surf.translator().Ternary(n, lowerTestExpr(n.Cond, surf, compRecvs), lowerTestExpr(n.Then, surf, compRecvs), lowerTestExpr(n.Else, surf, compRecvs))
 	case *ir.Literal:
 		if ir.StringReprStruct(n.Type) {
 			return Quote(n.Value)
