@@ -6,6 +6,8 @@ reference to nothing, unnoticed because Validate exempted any identifier called
 
 targets html bubbletea
 
+deny out/go/bubbletea/model.go `_ = m\.View\(\)` -- a handler outside a test leaves the drawing to the program's loop
+
 -- app.sngl --
 import ui "sngl:ui"
 
@@ -547,7 +549,6 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m *Model) __widget0_input(__v string) {
 	__input0 := __v
 	_ = __input0
-	_ = m.View()
 }
 
 func (m Model) View() tea.View {
@@ -648,6 +649,6 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:b77f57c92523bdf50ace01226e451981
+pass sha256:b5c107cca4b51778200598b1a897ff5e
 -- run/none/html --
 pass sha256:3406081209b5987204f2af9eb294e4ad

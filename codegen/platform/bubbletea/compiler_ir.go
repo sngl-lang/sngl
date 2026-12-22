@@ -1862,7 +1862,6 @@ func emitWidgetPayloadHandlers(pkg *ir.Package, b *strings.Builder, info *irAnal
 				}
 			}
 			syncMutatedInputs(b, h.Func.Block, info)
-			drawAfterUpdate(b)
 			b.WriteString("}\n\n")
 			if w.node.ID == "" || strings.HasPrefix(w.node.ID, "__n") || !info.tests {
 				continue
@@ -1880,7 +1879,9 @@ func emitWidgetPayloadHandlers(pkg *ir.Package, b *strings.Builder, info *irAnal
 			if ev.name == "input" && marksEdits(w) {
 				fmt.Fprintf(b, "\tm.%s = true\n", editedField(w))
 			}
-			fmt.Fprintf(b, "\tm.%s(v)\n}\n\n", widgetEventMethod(w, ev.name))
+			fmt.Fprintf(b, "\tm.%s(v)\n", widgetEventMethod(w, ev.name))
+			drawAfterUpdate(b)
+			b.WriteString("}\n\n")
 		}
 		if entersToCommit(w) && w.loop == nil {
 			emitEnter(b, w, info, gc)
@@ -1902,7 +1903,6 @@ func emitEnter(b *strings.Builder, w widgetInfo, info *irAnalysis, gc *golang.Go
 			}
 		}
 		syncMutatedInputs(b, h.Func.Block, info)
-		drawAfterUpdate(b)
 		b.WriteString("}\n\n")
 	}
 	fmt.Fprintf(b, "func (m *Model) %s() {\n", widgetEventMethod(w, "enter"))
@@ -1917,7 +1917,9 @@ func emitEnter(b *strings.Builder, w widgetInfo, info *irAnalysis, gc *golang.Go
 		return
 	}
 	fmt.Fprintf(b, "// %sSubmit presses Enter in the #%s widget; for tests.\n", w.node.ID, w.node.ID)
-	fmt.Fprintf(b, "func (m *Model) %sSubmit() {\n\tm.%s()\n}\n\n", w.node.ID, widgetEventMethod(w, "enter"))
+	fmt.Fprintf(b, "func (m *Model) %sSubmit() {\n\tm.%s()\n", w.node.ID, widgetEventMethod(w, "enter"))
+	drawAfterUpdate(b)
+	b.WriteString("}\n\n")
 }
 
 func teaKeyGuard(key string) string {
