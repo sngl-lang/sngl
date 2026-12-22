@@ -7,18 +7,8 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// heldMounts holds the first settle of an instance built inside the page's
-// first build until that build ends: its mount may patch a node of the page
-// the build has not made yet, as golang.HoldMountsDuring says of fyne.
-//
-//	__building = true
-//	…                                  // the build, each record's constructor
-//	                                   // taking a ticket for its settle
-//	__settleHeld()                     // every ticket in the order taken
-//
-// Each kind of record waits in a map of its own, since no language holds two
-// in one list, and a record destroyed while it waits leaves it: a target that
-// gives a destroyed record back would settle freed memory.
+// heldMounts holds an instance's first settle until the page's first build
+// ends (design/instances.md).
 type heldMounts struct {
 	building *ir.Var
 	tickets  *ir.Var
@@ -38,7 +28,6 @@ func newHeldMounts() *heldMounts {
 	}
 }
 
-// heldMount is one record's part: the ticket it holds, and what it waits in.
 type heldMount struct {
 	held   *heldMounts
 	kind   heldKind
@@ -46,8 +35,6 @@ type heldMount struct {
 	at     int
 }
 
-// of is r's, or nil where its body settles nothing. The ticket is a var of
-// the component's, so buildRecord makes it a field.
 func (h *heldMounts) of(pkg *ir.Package, r *record) *heldMount {
 	at := slices.IndexFunc(r.comp.Stmts, func(s ir.Stmt) bool { return isMount(pkg, s) })
 	if at < 0 {
@@ -70,8 +57,6 @@ func isMount(pkg *ir.Package, s ir.Stmt) bool {
 	return ok && cs.Call != nil && slices.Contains(pkg.Mounts, cs.Call.Func.In(pkg))
 }
 
-// hold replaces the settle in the constructor's stmts, where self is the
-// record it builds.
 func (m *heldMount) hold(stmts []ir.Stmt, self ir.Expr) {
 	h := m.held
 	stmts[m.at] = &ir.If{
@@ -85,13 +70,12 @@ func (m *heldMount) hold(stmts []ir.Stmt, self ir.Expr) {
 	}
 }
 
-// drop is what the record's destroy does first.
 func (m *heldMount) drop(self ir.Expr) ir.Stmt {
 	return callMapRemove(varRef(m.kind.waiting), &ir.Select{Type: ir.TypString, Operand: self, Field: m.ticket.Name})
 }
 
-// wrap brackets the package body, the page's own first settles included: the
-// interpreter mounts a page before the instances it renders.
+// wrap brackets the page's own first settles too: the interpreter mounts a
+// page before the instances it renders.
 func (h *heldMounts) wrap(pkg *ir.Package) {
 	if len(h.kinds) == 0 {
 		return

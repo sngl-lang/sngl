@@ -111,7 +111,7 @@ func reportsFor(e MountedEffect, w *watchState, writes []cellWrite) []changeRepo
 			unanswered = true
 		}
 	}
-	// A prop's own change, reported above, comes back as the caller's value.
+	// A prop's change reported above comes back as the caller's value.
 	if !unanswered && len(out) == 0 && e.Untracked && !reflect.DeepEqual(w.on, e.On) {
 		unanswered = true
 	}

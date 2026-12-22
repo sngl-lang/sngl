@@ -223,9 +223,8 @@ func (p *placement) hoistNodes(pkg *ir.Package) {
 			_ = ir.Rewrite(fn, bind)
 			continue
 		}
-		// What a record's function reads of the record is a field by now, so
-		// a ref it makes no local for is the page's: a row's mount patching
-		// the page's `#sum`.
+		// A record's own nodes are fields by now, so a ref left here with no
+		// local is the page's.
 		own := map[string]bool{}
 		_ = ir.Walk(fn.Block, func(n ir.Node) error {
 			if lv, ok := n.(*ir.LocalVar); ok {

@@ -1356,7 +1356,7 @@ func (env *Env) evalIdent(e *ir.Ident) (any, error) {
 		return env.recv, nil
 	}
 	// Named where a function is wanted, `async.start(work)`, one taking nothing
-	// is the function; read, `{total}`, it is a computed's answer.
+	// is the function rather than a computed's answer.
 	if fn, ok := e.Sym.Raw.(*ir.Func); ok && isFuncType(e.Type) && !isFuncType(fn.Return) {
 		return funcValue(fn, env), nil
 	}

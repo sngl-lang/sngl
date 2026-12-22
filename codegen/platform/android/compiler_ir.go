@@ -1576,7 +1576,6 @@ func emitInstanceRegistration(b *strings.Builder, reads []codegen.InstanceRead, 
 	// The entry is removed only while it is this composition's: a copy a
 	// keyed loop moved registers under the name another copy is leaving,
 	// whose dispose may run after it.
-	// Registered again when a prop its readers captured changes.
 	keys := []string{key}
 	for _, r := range reads {
 		var props []string
@@ -2066,10 +2065,8 @@ func composedRoots(ctx *codegen.CodegenCtx) []any {
 	return roots
 }
 
-// propsRead is the props of cc that fn reads, itself or through the
-// component's functions it calls. A prop is a parameter of the composable, no
-// state derivedStateOf observes, so a computed remembered without them kept
-// answering from the props its copy was first composed with.
+// propsRead is what a remembered reader of fn is keyed on: a prop is a
+// parameter, which derivedStateOf does not observe.
 func propsRead(pkg *ir.Package, cc *codegen.ComponentCtx, fn *ir.Func) []string {
 	read := map[ir.Symbol]bool{}
 	seen := map[*ir.Func]bool{fn: true}

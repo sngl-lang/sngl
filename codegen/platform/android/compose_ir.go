@@ -54,8 +54,7 @@ type irComposeContext struct {
 	slotReceivers map[*ir.SlotDecl]string
 	// tickSeq names each timer's handler uniquely within a composable, so
 	// two timers' don't collide.
-	tickSeq int
-	// unmountSeq does the same for each effect's held @unmount.
+	tickSeq    int
 	unmountSeq int
 	// content is the node the activity's composable, contentScreen, is
 	// composed in place of, where its body is written around it
