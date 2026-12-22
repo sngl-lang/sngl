@@ -1,0 +1,39 @@
+// string.repeat, string.padStart and string.padEnd at their edges. A width is
+// in characters, as string.length is, so an emoji is one.
+
+import "sngl:test"
+
+func testRepeat(t test.Test) {
+    t.assert("ab".repeat(3) == "ababab")
+    t.assert(string.repeat("é😀", 2) == "é😀é😀")
+    t.assert("ab".repeat(1) == "ab")
+    t.assert("ab".repeat(0) == "")
+    t.assert("ab".repeat(-2) == "")
+    t.assert("".repeat(5) == "")
+}
+
+func testPadStart(t test.Test) {
+    t.assert("7".padStart(3) == "  7")
+    t.assert("7".padStart(3, "0") == "007")
+    t.assert("7".padStart(4, "ab") == "aba7")
+    t.assert("7".padStart(3, "abcdef") == "ab7")
+    t.assert("😀".padStart(3, "é") == "éé😀")
+    t.assert("7".padStart(3, "😀x") == "😀x7")
+    t.assert("".padStart(2, "-") == "--")
+}
+
+func testPadEnd(t test.Test) {
+    t.assert("7".padEnd(3) == "7  ")
+    t.assert("7".padEnd(4, "ab") == "7aba")
+    t.assert("7".padEnd(3, "abcdef") == "7ab")
+    t.assert("😀".padEnd(3, "é") == "😀éé")
+}
+
+func testNothingToFill(t test.Test) {
+    t.assert("seven".padStart(5, "-") == "seven")
+    t.assert("seven".padEnd(3, "-") == "seven")
+    t.assert("seven".padStart(0) == "seven")
+    t.assert("seven".padEnd(-4) == "seven")
+    t.assert("7".padStart(3, "") == "7")
+    t.assert("7".padEnd(3, "") == "7")
+}
