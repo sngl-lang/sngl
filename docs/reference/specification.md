@@ -290,6 +290,9 @@ or message body — following ICU MessageFormat conventions for plurals and
 selects.
 An `option` value in a field is its value where it holds one and the empty
 string where it is null: `$"Hello {name}!"` with `name` null is `"Hello !"`.
+A unit or a color is the text it is in an interpolated string: `$"takes {d}"`
+with `d` `1100ms` is `"takes 1100ms"`, and `$"in {c}"` with `c` `#fff` is
+`"in #ffffff"`. Neither has a number a format keyword could read.
 
 ### Color literals
 

@@ -155,15 +155,7 @@ data class Style(
     var listStyleType: SnglListStyle = SnglListStyle.UNSET
 )
 
-data class Color(
-    var r: UByte = 0u,
-    var g: UByte = 0u,
-    var b: UByte = 0u,
-    var a: UByte = 255u
-) {
-    override fun toString(): String =
-        if (a < 255u) "rgba($r,$g,$b,${a.toInt() / 255.0})" else String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
-}
+typealias Color = us.duckfam.git.jonathan.sngl.snglcolor.Color
 
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
@@ -474,6 +466,26 @@ fun flexed(m: androidx.compose.ui.Modifier, flex: Double?, share: (Float) -> and
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
 
 fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
+-- out/kotlin/android/SnglColor.kt --
+// Kotlin runtime for SNGL's built-in `color`, the counterpart of
+// pkg/go/snglcolor.
+
+package us.duckfam.git.jonathan.sngl.snglcolor
+
+// Color's channels are the UByte its uint8 fields are, so the standard
+// library's arithmetic on them wraps as it does everywhere else.
+data class Color(
+    var r: UByte = 0u,
+    var g: UByte = 0u,
+    var b: UByte = 0u,
+    var a: UByte = 255u
+) {
+    // hex is SNGL's color.hex: `#rrggbb`, or `#rrggbbaa` when it is not opaque.
+    fun hex(): String {
+        val opaque = String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
+        return if (a == 255.toUByte()) opaque else opaque + String.format("%02x", a.toInt())
+    }
+}
 -- out/kotlin/android/SnglFlexShare.kt --
 package test.sngl.app
 
@@ -499,4 +511,4 @@ val snglFlexShare: (Float) -> Modifier = { w ->
     Modifier.composed { LocalFlexShare.current?.invoke(w) ?: Modifier.fillMaxSize() }
 }
 -- run/kotlin/android --
-pass sha256:53eca7f05d8cd6bc9603428a78b88320
+pass sha256:22f268de367d5c3bf2a5ec51dda5a57c

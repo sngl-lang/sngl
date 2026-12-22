@@ -1,0 +1,158 @@
+# A function a `#[go.native]` mark names, held in a var and handed to a list's
+# map, is the host's function: no target emits the declaration, and the value
+# was its bare name, which nothing declared. And a var whose initializer is a
+# function literal holds it on Go, where only a literal's body was read and any
+# other became "".
+
+sngl test --platform=html js.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea go.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=fyne go.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=gtk4 go.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=android kt.sngl
+stdout 'ok   1 tests, 0 failures'
+
+-- js.sngl --
+import x "sngl:language/js"
+import test "sngl:test"
+import ui "sngl:ui"
+
+#[x.native("btoa")]
+func upper(s string) string
+
+component main ui.node {
+    var held func(string) string = upper
+    var shout func(string) string = func(s string) string { return s + "!" }
+    var a = "x"
+    ui.button #run(text=a, @click { a = held(a) })
+    ui.button #each(text="each", @click { a = [a].map(upper).format(",") })
+    ui.button #loud(text="loud", @click { a = shout(a) })
+}
+
+ui.app(title="t") {
+    main()
+}
+
+func testNativeAsValue(t test.Test, m main) {
+    m.run.click()
+    t.assert(m.a == "eA==")
+    m.each.click()
+    t.assert(m.a == "ZUE9PQ==")
+    m.loud.click()
+    t.assert(m.a == "ZUE9PQ==!")
+}
+-- go.sngl --
+import x "sngl:language/go"
+import test "sngl:test"
+import ui "sngl:ui"
+
+#[x.native("strings", "strings.ToUpper")]
+func upper(s string) string
+
+component main ui.node {
+    var held func(string) string = upper
+    var shout func(string) string = func(s string) string { return s + "!" }
+    var a = "x"
+    ui.button #run(text=a, @click { a = held(a) })
+    ui.button #each(text="each", @click { a = [a].map(upper).format(",") })
+    ui.button #loud(text="loud", @click { a = shout(a) })
+}
+
+ui.app(title="t") {
+    main()
+}
+
+func testNativeAsValue(t test.Test, m main) {
+    m.run.click()
+    t.assert(m.a == "X")
+    m.each.click()
+    t.assert(m.a == "X")
+    m.loud.click()
+    t.assert(m.a == "X!")
+}
+-- kt.sngl --
+import x "sngl:language/kotlin"
+import test "sngl:test"
+import ui "sngl:ui"
+
+#[x.native("java.net.URLEncoder.encode")]
+func upper(s string) string
+
+component main ui.node {
+    var held func(string) string = upper
+    var shout func(string) string = func(s string) string { return s + "!" }
+    var a = "x"
+    ui.button #run(text=a, @click { a = held(a) })
+    ui.button #each(text="each", @click { a = [a].map(upper).format(",") })
+    ui.button #loud(text="loud", @click { a = shout(a) })
+}
+
+ui.app(title="t") {
+    main()
+}
+
+func testNativeAsValue(t test.Test, m main) {
+    m.run.click()
+    t.assert(m.a == "x")
+    m.each.click()
+    t.assert(m.a == "x")
+    m.loud.click()
+    t.assert(m.a == "x!")
+}
+-- testrun/android/kotlin/kt.sngl/main/1 --
+sha256:be831cd5ff4e63c40f19dcbaa3a17cb5
+{
+  "results": [
+    {
+      "Desc": "NativeAsValue",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/go.sngl/main/1 --
+sha256:8839b6eab7c3dc1686366c074a94f42a
+{
+  "results": [
+    {
+      "Desc": "NativeAsValue",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/go.sngl/main/1 --
+sha256:e205822171c14498f5d537bc515082a1
+{
+  "results": [
+    {
+      "Desc": "NativeAsValue",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/go.sngl/main/1 --
+sha256:e1b2fcc2365bd688f85cb483c01dd242
+{
+  "results": [
+    {
+      "Desc": "NativeAsValue",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/js.sngl/main/1 --
+sha256:97d0a2e7919c81136465192f3567c5c5
+{
+  "results": [
+    {
+      "Desc": "NativeAsValue",
+      "Passed": true
+    }
+  ]
+}

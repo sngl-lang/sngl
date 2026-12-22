@@ -67,7 +67,7 @@ body { font-family: system-ui, sans-serif; }
   var $1 = document.getElementById("$1");
   var $2 = document.getElementById("$2");
   $0.addEventListener("click", function() {
-    state.handler__inst0 = syncFetch();
+    state.handler__inst0 = syncFetch;
   });
   $1.addEventListener("click", function() {
     state.handler__inst0 = fetchHello;
@@ -79,4 +79,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:0fb689bea191e504455c5eff5334bb40
+pass sha256:859555a27a9504c54a7bd27076e37739

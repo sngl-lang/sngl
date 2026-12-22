@@ -1,6 +1,8 @@
 package optimize
 
 import (
+	"slices"
+
 	"duckfam.us/sngl/ir"
 )
 
@@ -90,6 +92,63 @@ func findLoopVar(pkg *ir.Package, fs *ir.For, name string) *ir.LoopVar {
 			if lv, ok := id.Sym.In(pkg).(*ir.LoopVar); ok && lv.Name == name {
 				found = lv
 			}
+		}
+		return nil
+	})
+	return found
+}
+
+// keepsLoop reports whether a loop has to stay one: a handler's or a func's,
+// whose body declares a local, which each copy would declare again in the
+// scope around the loop, or leaves the loop early.
+func keepsLoop(fs *ir.For) bool {
+	return !drawsNodes(fs.Body) && hasStmt(fs.Body, func(s ir.Stmt) bool {
+		switch s.(type) {
+		case *ir.LocalVar, *ir.Break, *ir.Continue:
+			return true
+		}
+		return false
+	})
+}
+
+// spliced is branch, the arm a constant condition took, ready to stand in the
+// block it was nested in, after out and among block. An arm declaring a name
+// that block declares too keeps a scope of its own.
+func spliced(out, block, branch []ir.Stmt) []ir.Stmt {
+	clash := false
+	for _, s := range branch {
+		lv, ok := s.(*ir.LocalVar)
+		if !ok {
+			continue
+		}
+		declares := func(o ir.Stmt) bool {
+			other, ok := o.(*ir.LocalVar)
+			return ok && other != lv && other.Name == lv.Name
+		}
+		clash = clash || slices.ContainsFunc(out, declares) || slices.ContainsFunc(block, declares)
+	}
+	if !clash || drawsNodes(branch) {
+		return branch
+	}
+	return []ir.Stmt{&ir.If{Cond: &ir.Literal{Type: ir.TypBool, Value: "true"}, Body: branch}}
+}
+
+func drawsNodes(stmts []ir.Stmt) bool {
+	return hasStmt(stmts, func(s ir.Stmt) bool {
+		switch s.(type) {
+		case *ir.NodeInst, *ir.SlotInst, *ir.ContextProvider, *ir.ErrorBoundary:
+			return true
+		}
+		return false
+	})
+}
+
+func hasStmt(stmts []ir.Stmt, is func(ir.Stmt) bool) bool {
+	found := false
+	_ = ir.WalkStmts(stmts, func(s ir.Stmt) error {
+		if is(s) {
+			found = true
+			return ir.SkipAll
 		}
 		return nil
 	})

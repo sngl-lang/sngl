@@ -65,7 +65,10 @@ func init() {
 
 	reg("string.length", func(a []string) string { return a[0] + ".length" })
 	reg("string.indexOf", func(a []string) string { return a[0] + ".indexOf(" + a[1] + ")" })
-	reg("string.substring", func(a []string) string { return a[0] + ".substring(" + a[1] + ", " + a[2] + ")" })
+	// Kotlin's substring throws on a bound out of range.
+	reg("string.substring", func(a []string) string {
+		return "run { val __s = " + a[0] + "; val __a = (" + a[1] + ").coerceIn(0, __s.length); __s.substring(__a, (" + a[2] + ").coerceIn(__a, __s.length)) }"
+	})
 	// Character.toChars throws past U+10FFFF and answers a lone surrogate
 	// half as it is: both are U+FFFD.
 	reg("string.fromCodePoint", func(a []string) string {
@@ -224,16 +227,7 @@ func init() {
 	}
 
 	// --- color ---
-	// let keeps the operand from being evaluated three times, and
-	// String.format takes no UByte.
-	// The operand is the Color data class the android platform declares, not
-	// a String — IRTypeToKt maps a color struct to String for an *annotation*
-	// while values emit as Color(r=…, g=…, b=…, a=…), which is a discrepancy
-	// of its own and the reason this looked like a String.
-	reg("color.hex", func(a []string) string {
-		return a[0] + `.let { if (it.a == 255.toUByte()) String.format("#%02x%02x%02x", it.r.toInt(), it.g.toInt(), it.b.toInt()) ` +
-			`else String.format("#%02x%02x%02x%02x", it.r.toInt(), it.g.toInt(), it.b.toInt(), it.a.toInt()) }`
-	})
+	reg("color.hex", func(a []string) string { return a[0] + ".hex()" })
 
 	// --- Alert and File ---
 	// Alert.* is an Android Toast. `context` is in scope because the android

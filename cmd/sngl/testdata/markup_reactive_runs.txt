@@ -157,7 +157,7 @@ sha256:a45ebe2fd51cd1c95c2f5decc85fc77b
   ]
 }
 -- testrun/gtk4/go/para.sngl/main/1 --
-sha256:878675cd40cd0840837700aeb1f3d41e
+sha256:2962a5e6179cabc056dc2a50673aca71
 {
   "results": [
     {

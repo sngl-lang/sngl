@@ -2,6 +2,7 @@ package interp
 
 import (
 	"duckfam.us/sngl/pkg/go/snglparse"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"math"
 	"strings"
@@ -138,22 +139,7 @@ var intrinsics = map[string]nativeFunc{
 		return out, nil
 	},
 	"string.substring": func(args []any) (any, error) {
-		// Rune (Unicode code point) semantics: indices count code points,
-		// not bytes, so a multi-byte rune is never split into invalid
-		// UTF-8. Matches SNGL's string-is-runes model (bugs.md #16).
-		runes := []rune(fmt.Sprintf("%v", args[0]))
-		start := ToInt(args[1])
-		end := ToInt(args[2])
-		if start < 0 {
-			start = 0
-		}
-		if end > len(runes) {
-			end = len(runes)
-		}
-		if start > end {
-			return "", nil
-		}
-		return string(runes[start:end]), nil
+		return snglstring.Substring(fmt.Sprintf("%v", args[0]), ToInt(args[1]), ToInt(args[2])), nil
 	},
 
 	// --- string/list length (native, replaces size()) ---

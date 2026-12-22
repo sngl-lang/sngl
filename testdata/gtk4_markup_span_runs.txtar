@@ -4902,6 +4902,7 @@ import "C"
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"os"
 	"runtime"
@@ -5661,13 +5662,13 @@ func _spanChanged(from cgo.Widget) {
 
 func _fill(text string, width int, pad string) string {
 	var __lt0 string
-	if (pad == "0") && (string([]rune(text)[0:1]) == "-") {
+	if (pad == "0") && (snglstring.Substring(text, 0, 1) == "-") {
 		__lt0 = "-"
 	} else {
 		__lt0 = ""
 	}
 	sign := __lt0
-	digits := string([]rune(text)[utf8.RuneCountInString(sign):utf8.RuneCountInString(text)])
+	digits := snglstring.Substring(text, utf8.RuneCountInString(sign), utf8.RuneCountInString(text))
 	fill := ""
 	for (pad != "") && (((utf8.RuneCountInString(sign) + utf8.RuneCountInString(fill)) + utf8.RuneCountInString(digits)) < width) {
 		fill = (fill + pad)
@@ -5691,7 +5692,7 @@ func _baseText(x int, base int) string {
 	}(x)
 	for m__l0 > 0 {
 		var d int = (m__l0 % base)
-		out = (string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:(d+1)]) + out)
+		out = (snglstring.Substring("0123456789abcdefghijklmnopqrstuvwxyz", d, (d+1)) + out)
 		m__l0 = (m__l0 / base)
 	}
 	var __lt0 string
@@ -8411,4 +8412,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
 pass sha256:2add2206bf60c2f8e3e6ad94a55dc6db
 -- run/go/gtk4 --
-pass sha256:ab5ee821528128afdfb45848f9cac6a3
+pass sha256:bcb08a42797cc487f56980c6dd56aac5

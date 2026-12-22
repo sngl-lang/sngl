@@ -140,6 +140,8 @@ var alwaysOn = []string{
 	// them on one without Navigation, and on one with it the stacks in a
 	// surface other than the document (html's dialogs), which the pass finds
 	// by the package rather than by a capability.
+	// No target emits a native's declaration for its name to reach.
+	"NativeValues",
 	"Navigation",
 	// What a page is read as a value is the same on every target; only what
 	// shows it differs (passNavigation, or the target's own codegen).

@@ -45,6 +45,15 @@ The tiers, and the split between them is the whole point of the system:
   (`testdata/string_from_code_point.sngl`, its FOLD lines and tests;
   `string_from_code_point_runs.txtar` in C, Go, Kotlin and JavaScript).
 
+  **A string's bounds are clamped and count characters**, whatever the host
+  does with one out of range: Kotlin's `substring` throws, Go's slice panics,
+  and JavaScript's swaps two out of order. `startsWith` and `endsWith` are
+  SNGL over `substring`, so they threw for text shorter than what they were
+  asked about. `pkg/go/snglstring` is the rule for Go, the interpreter and the
+  fold (`cmd/sngl/testdata/string_bounds_runs.txt`). JavaScript and Kotlin count
+  UTF-16 units, so a character outside the BMP is still two there, and
+  `indexOf` still counts bytes on Go, the interpreter and the fold.
+
   **`m.remove(k)` is the one map method that writes its receiver**,
   declared as a list's `remove` is: `#[_intrinsic("map.remove", mutates, mutatesReceiver)]` on `this ref[map[K, V]]`, so the checker, purity,
   reactivity and the value-copy pass treat it as they treat `push`, and a
@@ -606,7 +615,13 @@ Notable stdlib packages:
   rather than the emitted code: Go's (and the interpreter's, which is Go's)
   `optionValues` dereferences a pointer and blanks a nil, JavaScript's
   `argGet` blanks a null, and Kotlin's `?: ""` already did
-  (`testdata/i18n_option_arg.txtar`).
+  (`testdata/i18n_option_arg.txtar`). A **unit or a color** is not left to them:
+  RecordArgs makes the field the text `"{d}"` is (`ir.DisplayText`), and the
+  literal the anonymous struct of the fields it then has, which C declares.
+  Each runtime was given the target's own value and wrote it as the host
+  does, `1.1s` for `1100ms`
+  (`cmd/sngl/testdata/i18n_unit_text_runs.txt`), and a translucent color as
+  CSS's `rgba(…)`, a struct or a map (`color_string_runs.txt`).
   **A template is written in backticks**, or with its braces escaped: a
   double-quoted string is interpolated where it is written, so `{name}` was
   gone before i18n read it and the arguments were read by nothing. An

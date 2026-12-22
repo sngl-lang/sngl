@@ -1520,6 +1520,9 @@ func (g *htmlGen) generate() (string, error) {
 		script = preamble.String() + script
 	}
 
+	if err := declineGoNatives(g.pkg, g.ctx); err != nil {
+		return "", err
+	}
 	if strings.TrimSpace(script) != "" {
 		// Convert the JS translator's `/*@SNGL:file:line@*/` markers to an
 		// inline sourceMappingURL now, so esbuild chains through to a
@@ -1538,9 +1541,6 @@ func (g *htmlGen) generate() (string, error) {
 				mods = append(mods, m)
 			}
 			sort.Strings(mods)
-			if err := declineGoModules(g.pkg, mods); err != nil {
-				return "", err
-			}
 			for _, m := range mods {
 				fmt.Fprintf(&preludeBuf, "import * as %s from %q;\n", codegen.NativeAlias(m), m)
 			}
@@ -4516,53 +4516,56 @@ func (e *PatternPageError) Error() string { return e.msg }
 // DeclinedBy makes a pattern page an ir.Declined.
 func (*PatternPageError) DeclinedBy() string { return "html" }
 
-// declineGoModules declines a page whose script names a Go package: a
-// `#[go.native]` declaration read or called where the page runs it, which is
-// JavaScript whatever the language -- `syscall.SIGTERM` came out an import of
-// a module named "syscall" that nothing serves. A go: import is not this:
-// html bridges it to wasm.
-func declineGoModules(pkg *ir.Package, mods []string) error {
+// declineGoNatives declines a page whose script came out naming what a
+// `#[go.native]` declaration is: a function it calls or hands on, or a const
+// it reads. The page runs JavaScript whatever the language, and which of a
+// program's calls a server answers is known only once both sides are written,
+// so what is asked is what the script recorded. A go: import is not this: html
+// bridges it to wasm.
+func declineGoNatives(pkg *ir.Package, ctx *codegen.ExprCtx) error {
 	if pkg == nil {
 		return nil
 	}
-	goPkg := map[string]bool{}
-	note := func(f ir.Foreign) {
-		if f.Scheme == "go" && !f.Marked && f.Path != "" && f.In("js") == nil {
-			goPkg[f.Path] = true
+	goOnly := func(f *ir.Foreign) bool {
+		return f.Scheme == "go" && !f.Marked && f.In("js") == nil
+	}
+	at := func(x *ir.Ident) string {
+		switch {
+		case x.SelAST != nil:
+			return x.SelAST.Pos.String() + ": "
+		case x.AST != nil && x.AST.Pos.IsValid():
+			return x.AST.Pos.String() + ": "
+		}
+		return ""
+	}
+	var declined error
+	fn := func(f *ir.Func, pos string) {
+		if f != nil && goOnly(&f.Foreign) && ctx.Helpers["native:"+f.Foreign.Name] {
+			declined = ir.Decline("html", "%s%s is go's, and the page's script, which is JavaScript, cannot call it at run time", pos, f.Name)
 		}
 	}
-	// What the program names, rather than what it declares: a host value
-	// and a native struct are off the lists a backend emits from by now.
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.Call:
-			if x.Func.In(pkg) != nil {
-				note(x.Func.In(pkg).Foreign)
+			pos := ""
+			if x.AST != nil && x.AST.Func != nil && x.AST.Func.ExprPos().IsValid() {
+				pos = x.AST.Func.ExprPos().String() + ": "
 			}
+			fn(x.Func.In(pkg), pos)
 		case *ir.Ident:
 			switch d := x.Sym.In(pkg).(type) {
 			case *ir.Var:
-				note(d.Foreign)
+				if goOnly(&d.Foreign) && ctx.NativeImports[d.Foreign.Path] != nil {
+					declined = ir.Decline("html", "%sthe page's script names %s, a Go package, and the page runs JavaScript", at(x), d.Foreign.Path)
+				}
 			case *ir.Func:
-				note(d.Foreign)
+				fn(d, at(x))
 			}
 		}
-		if e, ok := n.(ir.Expr); ok {
-			if t := e.ExprType(); t != nil {
-				t.Any(func(t *ir.Type) bool {
-					if sd, ok := t.Decl.In(pkg).(*ir.StructDef); ok {
-						note(sd.Foreign)
-					}
-					return false
-				})
-			}
+		if declined != nil {
+			return ir.SkipAll
 		}
 		return nil
 	})
-	for _, m := range mods {
-		if goPkg[m] {
-			return ir.Decline("html", "the page's script names %s, a Go package, and the page runs JavaScript", m)
-		}
-	}
-	return nil
+	return declined
 }

@@ -1,0 +1,161 @@
+# A unit in a translation is the text `"{d}"` writes for it on every target,
+# through its type's format where the program declares one. Handed to a runtime
+# as the target's own value it was written as the host writes one: `1100ms` was
+# `1.1s` on Go and `1100` on html, and C declined it.
+
+sngl test --platform=none app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=gtk4 --lang=c app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=win32 --lang=c app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+-- app.sngl --
+import i18n "sngl:i18n"
+import test "sngl:test"
+import time "sngl:time"
+import ui "sngl:ui"
+
+unit heat { c, f = 2c }
+
+func heat.format(h heat, after string = " degrees") => "{int(h / 1c)}{after}"
+
+struct Trip {
+    took time.duration
+    size ui.measurement
+    name string
+}
+
+const lasting time.duration = 1100ms
+
+component main ui.node {
+    var d time.duration = 1100ms
+    var long time.duration = 90s
+    var none time.duration = 0s
+    var size ui.measurement = 3px + 2em
+    var warm heat = 3f
+    var maybe option[time.duration] = null
+    var trip = Trip{took=61s, size=2rem, name="up"}
+    var said = ""
+    ui.button #run(text="run", @click { said = $"takes {d}|{long}|{none}" })
+    ui.button #fixed(text="fixed", @click { said = $"lasts {lasting}" })
+    ui.button #sized(text="sized", @click { said = $"is {size}" })
+    ui.button #warmed(text="warmed", @click { said = $"at {warm}" })
+    ui.button #opt(text="opt", @click { said = $"maybe {maybe}" })
+    ui.button #have(text="have", @click { maybe = 1500ms })
+    ui.button #tripped(text="tripped", @click { said = i18n.format(`{name} {took} {size}`, trip) })
+    ui.button #wrote(text="wrote", @click { said = i18n.tr(`in {took}`, {took=trip.took}) })
+    ui.text(value=said)
+}
+
+ui.app(title="t") {
+    main()
+}
+
+func testUnitsPrintAsTheyDisplay(t test.Test, m main) {
+    m.run.click()
+    t.assert(m.said == "takes {m.d}|{m.long}|{m.none}")
+    t.assert(m.said == "takes 1100ms|90000ms|0ms")
+    m.fixed.click()
+    t.assert(m.said == "lasts 1100ms")
+    m.sized.click()
+    t.assert(m.said == "is 3px + 2em")
+    m.warmed.click()
+    t.assert(m.said == "at {m.warm}")
+    m.opt.click()
+    t.assert(m.said == "maybe ")
+    m.have.click()
+    m.opt.click()
+    t.assert(m.said == "maybe 1500ms")
+    m.tripped.click()
+    t.assert(m.said == "up 61000ms 2rem")
+    m.wrote.click()
+    t.assert(m.said == "in 61000ms")
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:692b48c938d08004b0433cf4691cdd92
+{
+  "results": [
+    {
+      "Desc": "UnitsPrintAsTheyDisplay",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:e9564c715fd4c3155eb8658a1fa3c5b6
+{
+  "results": [
+    {
+      "Desc": "UnitsPrintAsTheyDisplay",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:7d7f1ad1d5236a160e57e215cd1e661b
+{
+  "results": [
+    {
+      "Desc": "UnitsPrintAsTheyDisplay",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:12b0606ab2665e2f41c1ac10cdfdf290
+{
+  "results": [
+    {
+      "Desc": "UnitsPrintAsTheyDisplay",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:04c21fca057ac170d6d9dde271bd0eaa
+{
+  "results": [
+    {
+      "Desc": "UnitsPrintAsTheyDisplay",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:66cd48f2d946cf75e1cd24f21a85834d
+{
+  "results": [
+    {
+      "Desc": "UnitsPrintAsTheyDisplay",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/main/1 --
+sha256:07f130cc117cf0b18cf06f2cd74eee27
+{
+  "results": [
+    {
+      "Desc": "UnitsPrintAsTheyDisplay",
+      "Passed": true
+    }
+  ]
+}

@@ -1148,7 +1148,7 @@ sha256:e9c0bc2091bca033ae53098ba39dc822
   ]
 }
 -- testrun/win32/go/app.sngl/controls/1 --
-sha256:4a0946e7d29d14a73e286d750f5af114
+sha256:7c370c8ae395d994cbedf30746f1d759
 {
   "results": [
     {
@@ -1158,7 +1158,7 @@ sha256:4a0946e7d29d14a73e286d750f5af114
   ]
 }
 -- testrun/win32/go/app.sngl/controls/2 --
-sha256:40b8e5faa2a29dfb445c7be0a60dc812
+sha256:06e7035fea2c6845df7ece7f9cddc78a
 {
   "results": [
     {

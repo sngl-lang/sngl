@@ -231,11 +231,9 @@ func LowerBindInit(pkg *ir.Package, t *ir.Type, init ir.Expr, gc *GoIRContext) s
 	// model-field reads route through `m.<field>` and enum members
 	// emit as quoted strings.
 	if gc != nil {
-		switch v.Init.(type) {
-		case *ir.Literal, *ir.Lambda:
-			// Fall through to IRLiteralToGo: a scalar literal carries no
-			// sub-expression, and a lambda body is emitted by its own path.
-		default:
+		lam, _ := v.Init.(*ir.Lambda)
+		_, scalar := v.Init.(*ir.Literal)
+		if !scalar && (lam == nil || lam.Func != nil && len(lam.Func.Block) > 0) {
 			// A composite literal is literal-SHAPED, not literal: every
 			// element is an arbitrary expression. Sent to the literal-only
 			// translator, an element that is not itself a literal reached its
