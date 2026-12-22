@@ -823,6 +823,33 @@ func (env *Env) writeBound(sym ir.Symbol, val any) error {
 	return nil
 }
 
+// writeBoundList is writeBound for a list one of its own methods changed, so
+// that an effect on the caller's list hears the change the method made.
+func (env *Env) writeBoundList(sym ir.Symbol, list []any, kind writeKind, index int, item any) error {
+	if env.inst == nil || env.Comp == nil || env.parent == nil {
+		return nil
+	}
+	for _, p := range env.Comp.Props {
+		if !p.Bidirectional || p.Sym == nil || ir.Symbol(p.Sym) != sym {
+			continue
+		}
+		target := env.inst.Binding(p.Name)
+		switch t := target.(type) {
+		case *ir.Ident:
+			if _, isRef := env.parentValue(t.Sym.Raw).(*listRef); isRef {
+				return env.writeBound(sym, list)
+			}
+		case *ir.Select, *ir.Index:
+		default:
+			return env.writeBound(sym, list)
+		}
+		_, err := env.parent.writeBackList(target, list, kind, index, item)
+		env.parent.writeBackMountCopies()
+		return err
+	}
+	return nil
+}
+
 // parentValue is sym's value in the scope env was mounted from, or nil.
 func (env *Env) parentValue(sym ir.Symbol) any {
 	if env.parent == nil {

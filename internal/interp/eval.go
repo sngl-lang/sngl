@@ -2654,6 +2654,9 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 			// which the effect fixtures caught the moment they stopped spelling
 			// it `xs = xs.push(v)`, an ir.Assign that noted itself.
 			owner.noteAssigned(t.Sym.Raw)
+			if err := owner.writeBoundList(t.Sym.Raw, newList, kind, index, item); err != nil {
+				return nil, err
+			}
 		} else {
 			env.Set(t.Sym.Raw, newList)
 			env.noteAssigned(t.Sym.Raw)

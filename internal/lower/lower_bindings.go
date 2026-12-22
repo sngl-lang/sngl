@@ -21,6 +21,36 @@ var passPropBindings = pass{
 	apply:   lowerAllPropBindings,
 }
 
+// passInstancePlaces reports a write inside a two-way prop -- `tags.push(x)`,
+// `tags[0] = x` -- from a component built at run time. Spliced, the prop is
+// the caller's state and the write lands in it; built, it is a cell of the
+// instance's own, or on android a parameter Kotlin will not write, and the
+// caller heard nothing.
+var passInstancePlaces = pass{
+	name:    "InstancePlaces",
+	enabled: func(Features) bool { return true },
+	apply: func(pkg *ir.Package, _ Features, opts Options) error {
+		if pkg == nil {
+			return nil
+		}
+		for _, c := range pkg.Components {
+			for _, p := range c.Props {
+				if !p.Bidirectional || !hasBindingEvent(c, p.Name) {
+					continue
+				}
+				at := reportPlaces
+				// Kotlin's generator rebuilds a data class to write a field
+				// of one, and reports a prop's (rebuildStructPath).
+				if opts.Language == "kotlin" && p.Type != nil && p.Type.Kind == ir.TypeStruct {
+					at = reportPlacesReadAfter
+				}
+				rewritePropMutationsToEmit(pkg, c, p.Name, p.Type, at)
+			}
+		}
+		return nil
+	},
+}
+
 func lowerAllPropBindings(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg == nil {
 		return nil
@@ -113,7 +143,7 @@ func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 			// left for later, it was a second report of the prop beside the
 			// emit, and the node carried the handler twice.
 			comp.Stmts = rewritePropBindingStmts(pkg, comp.Stmts)
-			rewritePropMutationsToEmit(pkg, comp, b.PropName, prop.Type)
+			rewritePropMutationsToEmit(pkg, comp, b.PropName, prop.Type, leavePlaces)
 		}
 
 		// 3. Synthesize handler on this NodeInst -- unless step 2 already
@@ -151,9 +181,20 @@ func lowerPropBindings(pkg *ir.Package, inst *ir.NodeInst) {
 	inst.Bindings = nil
 }
 
+// placeWrites is what rewritePropMutationsToEmit does with a write inside the
+// prop: leaves it, reports it, or reports it where the block reads the prop
+// after it.
+type placeWrites int
+
+const (
+	leavePlaces placeWrites = iota
+	reportPlaces
+	reportPlacesReadAfter
+)
+
 // rewritePropMutationsToEmit rewrites every Assign/Toggle targeting propName
 // in comp.Body and comp.Funcs to emit the corresponding event instead.
-func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName string, propType *ir.Type) {
+func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName string, propType *ir.Type, at placeWrites) {
 	prop := propRef{pkg: pkg, name: propName}
 	for _, p := range comp.Props {
 		if p.Name == propName {
@@ -161,6 +202,12 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 		}
 	}
 	n := 0
+	_ = ir.Walk(comp, func(nd ir.Node) error {
+		if lv, ok := nd.(*ir.LocalVar); ok && strings.Contains(lv.Name, "_"+propName+wroteMark) {
+			n++
+		}
+		return nil
+	})
 	var walk func([]ir.Stmt) []ir.Stmt
 	walk = func(stmts []ir.Stmt) []ir.Stmt {
 		out := make([]ir.Stmt, 0, len(stmts))
@@ -186,6 +233,17 @@ func rewritePropMutationsToEmit(pkg *ir.Package, comp *ir.Component, propName st
 					wrote = nil
 				}
 				continue
+			}
+			// A write inside what the block wrote last is a write of a local,
+			// so it reports here; inside the prop itself it is left a place,
+			// which a spliced body writes the caller's own state through and
+			// passInstancePlaces reports for the rest.
+			if at == reportPlaces || wrote != nil || at == reportPlacesReadAfter && readsProp(stmts[i+1:], prop) {
+				if tmp, report, ok := propPlaceMutation(s, comp.Name, prop, propType, wrote, &n); ok {
+					out = append(out, report...)
+					wrote = tmp
+					continue
+				}
 			}
 			out = append(out, rewriteStmtPropMutation(s, walk))
 		}
@@ -232,6 +290,52 @@ func propMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, w
 	return &ir.LocalVar{Name: tmp.Name, Type: propType, Init: newVal(cur), Sym: tmp},
 		&ir.Emit{Name: prop.name, Args: []ir.CallArg{{Value: &ir.Ident{Name: tmp.Name, Type: propType, Sym: ir.SymRef(tmp), Synthesized: true}}}},
 		true
+}
+
+// propPlaceMutation is the report a write inside propName becomes --
+// `tags.push(x)`, `tags[0] = x`, `item.done = true`: a copy of the value,
+// written, and the emit of it.
+func propPlaceMutation(s ir.Stmt, compName string, prop propRef, propType *ir.Type, wrote *ir.Var, n *int) (*ir.Var, []ir.Stmt, bool) {
+	place := placeWritten(s)
+	if cs, ok := s.(*ir.CallStmt); ok {
+		place = mutatingCallReceiver(prop.pkg, cs.Call)
+	}
+	root := place
+	for {
+		if sel, ok := root.(*ir.Select); ok {
+			root = sel.Operand
+		} else if ix, ok := root.(*ir.Index); ok {
+			root = ix.Operand
+		} else {
+			break
+		}
+	}
+	// readWritten has left a write's own root the prop, whatever wrote it last.
+	if place == nil || !prop.is(root) && (wrote == nil || !isVarRef(prop.pkg, root, wrote)) {
+		return nil, nil, false
+	}
+	var cur ir.Expr = &ir.Ident{Name: prop.name, Type: propType, Sym: ir.SymRef(prop.sym)}
+	if wrote != nil {
+		cur = varRef(wrote)
+	}
+	tmp := &ir.Var{Name: "__" + compName + "_" + prop.name + wroteMark + strconv.Itoa(*n), Type: propType, Synthesized: true}
+	*n++
+	_ = ir.Rewrite(s, func(nd ir.Node) (ir.Node, error) {
+		if id, ok := nd.(*ir.Ident); ok && (prop.is(id) || wrote != nil && isVarRef(prop.pkg, id, wrote)) {
+			return varRef(tmp), nil
+		}
+		return nd, nil
+	})
+	return tmp, []ir.Stmt{
+		&ir.LocalVar{Name: tmp.Name, Type: propType, Init: ir.ValueCopy(cur), Sym: tmp},
+		s,
+		&ir.Emit{Name: prop.name, Args: []ir.CallArg{{Value: varRef(tmp)}}},
+	}, true
+}
+
+func isVarRef(pkg *ir.Package, e ir.Expr, v *ir.Var) bool {
+	id, ok := e.(*ir.Ident)
+	return ok && id.Sym.In(pkg) == ir.Symbol(v)
 }
 
 // readsProp reports whether stmts read prop.

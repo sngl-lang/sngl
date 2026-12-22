@@ -534,6 +534,16 @@ leave that the downs saw stay, and the next pass began the copy's cells
 afresh under its query still running, which then answered stale
 (`cmd/sngl/testdata/effect_report_between_enter_and_down_runs.txt`).
 
+**A write inside a two-way prop writes the caller's value** -- `tags.push(x)`,
+`tags[0] = x` -- as an assignment of the prop does. Spliced, the prop is the
+caller's state and the place is the caller's. Built at run time it is a cell of
+the instance's own, or on android a parameter, so `passInstancePlaces` writes a
+copy and reports that, after the inliners have settled which components are
+built: rewritten before them, a spliced component's `push` became a
+replacement, and the caller's `@insert` heard an `@update`. A component built at
+run time still reports one, since what crosses is a value
+(`cmd/sngl/testdata/two_way_list_in_place_runs.txt`).
+
 **A two-way prop the caller leaves unbound is state of the instance**
 (`ir.UnboundProps`): a cell that starts from what the call site gave the prop,
 or its default, or its type's zero, and that the host's reports write, as if

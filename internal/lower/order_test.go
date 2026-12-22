@@ -117,6 +117,7 @@ var alwaysOn = []string{
 	"ImplicitState",
 	"IndexedIter",
 	"InlinePure",
+	"InstancePlaces",
 	"IterKind",
 	// A helper a `sngl:` package declares and an emitted body calls has to be
 	// in pkg.Funcs for any target, because that is what every backend emits

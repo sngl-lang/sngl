@@ -1,0 +1,479 @@
+# A component's in-place write of a two-way list -- push, remove, insert, clear,
+# an element's assignment -- writes the caller's list, whether the component is
+# spliced (`#e`) or built at run time (`#p`, bound to a field of the loop's
+# element). Built, it changed the instance's own copy: the caller's list stayed
+# as it was on fyne, gtk4 panicked, and android called `add` on the read-only
+# List its parameter is. The interpreter changed the instance's own copy for
+# either. A push after `tags = [...]` in one block went to the local that held
+# the assignment.
+#
+# heard.sngl is the caller's own effect, which hears the insertion the method
+# made. Only a spliced component's is told apart so: one built at run time hands
+# back a list, and the caller's effect reports `@update`.
+#
+# record.sngl writes a field and then a list in one of a struct bound two-way,
+# each reaching the caller, the second written over the first.
+
+sngl test --platform=none app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=fyne app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=win32 app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=none heard.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html heard.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea heard.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne heard.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 heard.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android heard.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=none record.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html record.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea record.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne record.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 record.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android record.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component editor(:tags list[string]) ui.node {
+    var taps = 0
+    ui.text #n(value="{tags.format(",")} {taps}")
+    ui.button #add(text="add", @click {
+        tags.push("n{taps}")
+        taps += 1
+    })
+    ui.button #cut(text="cut", @click {
+        var i = tags.indexOf("b")
+        if i >= 0 {
+            tags.remove(i)
+        }
+    })
+    ui.button #put(text="put", @click { tags.insert(0, "first") })
+    ui.button #set(text="set", @click { tags[0] = "zero" })
+    ui.button #reset(text="reset", @click {
+        tags = ["z"]
+        tags.push("y")
+        taps = tags.length()
+    })
+    ui.button #wipe(text="wipe", @click { tags.clear() })
+}
+
+struct post {
+    tags list[string]
+}
+
+component page ui.node {
+    var one = ["a", "b"]
+    var posts = [post{tags=["x", "b"]}, post{tags=["y"]}]
+    editor #e(:tags=one)
+    for var &p = posts {
+        editor #p(:tags=p.tags)
+    }
+}
+
+func testPushAndRemove(t test.Test, c page) {
+    c.e.add.click()
+    t.assert(c.one == ["a", "b", "n0"])
+    c.e.cut.click()
+    t.assert(c.one == ["a", "n0"])
+    t.assert(c.e.n.value == "a,n0 1")
+}
+
+func testInsertSetAndClear(t test.Test, c page) {
+    c.e.put.click()
+    t.assert(c.one == ["first", "a", "b"])
+    c.e.set.click()
+    t.assert(c.one == ["zero", "a", "b"])
+    c.e.wipe.click()
+    t.assert(c.one.length() == 0)
+}
+
+func testReplacedThenPushed(t test.Test, c page) {
+    c.e.reset.click()
+    t.assert(c.one == ["z", "y"])
+    t.assert(c.e.n.value == "z,y 2")
+    c.p[1].reset.click()
+    t.assert(c.posts[1].tags == ["z", "y"])
+}
+
+func testAnElementsField(t test.Test, c page) {
+    c.p[0].add.click()
+    c.p[0].cut.click()
+    t.assert(c.posts[0].tags == ["x", "n0"])
+    t.assert(c.posts[1].tags == ["y"])
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- heard.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component editor(:tags list[string]) ui.node {
+    var seen = 0
+    effect(on=tags, @update(v) { seen += 100 }, @insert(i, v) { seen += 1 })
+    ui.text #n(value="{seen}")
+    ui.button #add(text="add", @click { tags.push("n") })
+}
+
+component page ui.node {
+    var one = ["a", "b"]
+    var log list[string]
+    effect(on=one, @update(v) { log.push("u") }, @insert(i, v) { log.push("+{i}{v}") }, @remove(i, v) { log.push("-{i}{v}") })
+    editor #e(:tags=one)
+}
+
+func testAnInsertIsReported(t test.Test, c page) {
+    c.e.add.click()
+    t.assert(c.one.length() == 3)
+    t.assert(c.log == ["+2n"])
+    t.assert(c.e.seen == 1)
+}
+
+ui.app {
+    page()
+}
+-- record.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct item {
+    done bool
+    tags list[string]
+}
+
+component row(:it item) ui.node {
+    var taps = 0
+    ui.button #b(text="{it.done} {it.tags.length()} {taps}", @click {
+        it.done = true
+        it.tags.push("t")
+        taps += 1
+    })
+}
+
+component page ui.node {
+    var items = [item{done=false, tags=[]}, item{done=false, tags=[]}]
+    for var &i = items {
+        row #r(:it=i)
+    }
+}
+
+func testFields(t test.Test, c page) {
+    c.r[1].b.click()
+    t.assert(c.items[1].done)
+    t.assert(c.items[1].tags.length() == 1)
+    t.assert(!c.items[0].done)
+    t.assert(c.r[1].b.text == "true 1 1")
+}
+
+ui.app {
+    page()
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:734c95814bd7dc20b925e9c86c0e0ca5
+{
+  "results": [
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/heard.sngl/page/1 --
+sha256:981b86d91ca044f7d36de04355bb696f
+{
+  "results": [
+    {
+      "Desc": "AnInsertIsReported",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/record.sngl/page/1 --
+sha256:a3e26d10e432b477fbda64423c51d4da
+{
+  "results": [
+    {
+      "Desc": "Fields",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:4b0bb8730c79cded8e1d8a18f7153ebf
+{
+  "results": [
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/heard.sngl/page/1 --
+sha256:8ff7ac9c287ef7b93c830254ae36cc07
+{
+  "results": [
+    {
+      "Desc": "AnInsertIsReported",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/record.sngl/page/1 --
+sha256:f67fd486139664aac4c56a0ae548c64f
+{
+  "results": [
+    {
+      "Desc": "Fields",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:8733188907b4db51012f767464e47853
+{
+  "results": [
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/heard.sngl/page/1 --
+sha256:15ccde47139a923a93a31456d527d1ab
+{
+  "results": [
+    {
+      "Desc": "AnInsertIsReported",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/record.sngl/page/1 --
+sha256:0667a07296dbd7804ac80f7b0ac829fa
+{
+  "results": [
+    {
+      "Desc": "Fields",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:d8ebd6e48e409d68a33a571db190f1ab
+{
+  "results": [
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    },
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:2ba26add5b8f9d4415c680e0a4528a0f
+{
+  "results": [
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/heard.sngl/page/1 --
+sha256:892aa9f1675d68659d31306f2b313ff3
+{
+  "results": [
+    {
+      "Desc": "AnInsertIsReported",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/record.sngl/page/1 --
+sha256:9833c8ea2f4195a2d15702554e058a96
+{
+  "results": [
+    {
+      "Desc": "Fields",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:8c230305d7243e8236e32dfa5ac11501
+{
+  "results": [
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/heard.sngl/page/1 --
+sha256:dea97e57a4719c630643a41c4247930d
+{
+  "results": [
+    {
+      "Desc": "AnInsertIsReported",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/record.sngl/page/1 --
+sha256:290983c357d0579f7f76d976d9fc4da5
+{
+  "results": [
+    {
+      "Desc": "Fields",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:9e26a75f8b2039cda9e725e6d579fcaf
+{
+  "results": [
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
