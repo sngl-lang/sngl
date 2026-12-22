@@ -22,6 +22,9 @@ stdout 'ok   1 tests, 0 failures'
 sngl test --platform=gtk4 app.sngl
 stdout 'ok   1 tests, 0 failures'
 
+sngl test --platform=gtk4 --lang=c app.sngl
+stdout 'ok   1 tests, 0 failures'
+
 sngl test --platform=android app.sngl
 stdout 'ok   1 tests, 0 failures'
 
@@ -118,6 +121,16 @@ sha256:6abea49ecb355f28d57d5281f3ddb86b
 }
 -- testrun/fyne/go/app.sngl/main/1 --
 sha256:97e50d34badaf4fbcd8188513b1589ef
+{
+  "results": [
+    {
+      "Desc": "AFuncNamedIsTheFunc",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:0c6953355e8235babcca0766e47d2fb6
 {
   "results": [
     {
