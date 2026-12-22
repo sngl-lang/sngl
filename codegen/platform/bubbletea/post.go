@@ -53,10 +53,10 @@ func init() {
 }
 
 // usesPosts reports whether anything in the lowered program posts back to
-// the loop -- a program's own async.do, or the tail passAsyncOffload moved
-// after a blocking call --, a question put to the user, or a test waits, which runs what was posted
-// whether or not anything can be. A catch block in spawned work posts its
-// handler, which only If.Catch reaches.
+// the loop -- a program's own async.do, the tail passAsyncOffload moved after
+// a blocking call, or a question put to the user -- or a test waits, which
+// runs what was posted whether or not anything can be. A catch block in
+// spawned work posts its handler, which only If.Catch reaches.
 func usesPosts(pkg *ir.Package) bool {
 	if pkg.UsesConfirm {
 		return true

@@ -4138,6 +4138,6 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/c/win32 --
-pass sha256:4bd047ba963f7cb697f3d74109e72e7e
+pass sha256:efae8bfe5e65de2fd66a373d6d90bd8f
 -- run/go/bubbletea --
 pass sha256:7c41837fe513e783ab3734eccfda1f11

@@ -140,7 +140,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/gtk4/c/flex.sngl/main/1 --
-sha256:4ff76ebe57da9c72180d55aca4ef2d8e
+sha256:faa418b6e12e626e7c24cddb11844143
 {
   "results": [
     {
@@ -153,7 +153,7 @@ sha256:4ff76ebe57da9c72180d55aca4ef2d8e
   }
 }
 -- testrun/gtk4/c/pictures.sngl/pictures/1 --
-sha256:d2ee53b6df39a0abc263d01ab7313499
+sha256:152ade4211acedb6e6061f494819e159
 {
   "results": [
     {

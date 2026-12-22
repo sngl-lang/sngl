@@ -213,7 +213,7 @@ int peek_day(HWND any) {
 	return st.wDay;
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:ed0f3692b661e5133cf226ead3df4eb3
+sha256:ed24bdf8bebe60726029799a583e3780
 {
   "results": [
     {
@@ -239,7 +239,7 @@ sha256:ed0f3692b661e5133cf226ead3df4eb3
   ]
 }
 -- testrun/win32/c/app.sngl/main/2 --
-sha256:41c26c6df4b98b5a8df14487941ec3dc
+sha256:2479b836ac3136071f4d3ee820ee1898
 {
   "results": [
     {
@@ -317,7 +317,7 @@ sha256:cb3d055c35461d446076f3685de8399d
   ]
 }
 -- testrun/win32/go/app.sngl/main/3 --
-sha256:999b0f1b948064e2091f1372dc487d3e
+sha256:1eec934ca2e57ade59ac13b2daf1395c
 {
   "results": [
     {

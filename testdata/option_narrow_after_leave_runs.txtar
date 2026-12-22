@@ -4971,7 +4971,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:5570e9450091121573d1a5a12da84465
+pass sha256:352dc2f20908b2c49e6427d2c242cc55
 -- run/go/bubbletea --
 pass sha256:0c4d04beead9d2002293c64c2cd8e220
 -- run/kotlin/android --

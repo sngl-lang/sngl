@@ -4,9 +4,8 @@
 # question is up, since nothing waits on the thread that draws; in the C
 # interop program it is the timer that presses the button.
 #
-# android has no device here: its dialog is compiled
-# (testdata/dialog_confirm.txtar), and dialog_confirm_runs.txt answers it from
-# a test. html's is the browser's own.
+# dialog_confirm_android_runs.txt does it for android, and html's is the
+# browser's own.
 
 [toolchain] [!headless] skip 'running it needs the headless compositor go tool verify provides'
 

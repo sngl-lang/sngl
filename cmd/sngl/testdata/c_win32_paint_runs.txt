@@ -89,7 +89,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/win32/c/paint.sngl/main/1 --
-sha256:64ffffff544646bb004981850168e2d0
+sha256:d56b5766e0d5b5e8e6b1be1ad3449331
 {
   "results": [
     {
@@ -102,7 +102,7 @@ sha256:64ffffff544646bb004981850168e2d0
   }
 }
 -- testrun/win32/c/paint.sngl/main/2 --
-sha256:a70ac72f708b005dfa9b5126f736edab
+sha256:682683a0613cc154d7145338b5c5c316
 {
   "results": [
     {
@@ -122,7 +122,7 @@ sha256:563c54e27bded22ddd8aa859acae82d2
   ]
 }
 -- testrun/win32/go/paint.sngl/main/2 --
-sha256:96eb80189a075c1a84bdc1031ec7112d
+sha256:f4e28eabe6798dc1dabf1a01b1704b97
 {
   "results": [
     {

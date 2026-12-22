@@ -536,13 +536,7 @@ func nativeCallbackFuncs(pkg *ir.Package, add func(*ir.Func)) {
 // standing before this pass runs are read, so the posts it goes on to generate
 // are not candidates.
 func schedulesItsCallback(fn *ir.Func) bool {
-	return fn.NativeSchedules || fn.Intrinsic == AsyncDoIntrinsic || keepsItsCallback(fn)
-}
-
-// keepsItsCallback reports whether fn is a C function that calls what it is
-// handed after it has returned, which a parameter marked #[c.release] says.
-func keepsItsCallback(fn *ir.Func) bool {
-	return slices.ContainsFunc(fn.Params, func(p *ir.Param) bool { return p.CRelease })
+	return fn.NativeSchedules || fn.Intrinsic == AsyncDoIntrinsic
 }
 
 // LeavesTheLoop reports whether a call of fn runs a function it is handed
@@ -558,8 +552,7 @@ func LeavesTheLoop(fn *ir.Func) bool {
 // Matching a bare *ir.Lambda is what this did, and the whole failure mode of
 // missing one is silent: the tick stops being an entry point and a blocking
 // call in it goes back onto the drawing thread with the generated code still
-// compiling. Nothing wraps one today -- Go sets neither NoLambda nor a
-// conversion at an argument position -- so this is the guard rather than a fix.
+// compiling. C wraps the tick of its timers in an ir.CConvert.
 //
 // A callback passed *by name* is the case this does not cover, and the flag
 // then protects nothing: an *ir.Ident bound to a func var is none of the three.

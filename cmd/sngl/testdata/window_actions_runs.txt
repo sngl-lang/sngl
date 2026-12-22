@@ -100,7 +100,7 @@ sha256:09ae53e73769a027dd7cfffa14cc530b
   ]
 }
 -- testrun/win32/c/app.sngl/app/1 --
-sha256:6e01aa6cf00779b21c26438bff7f363d
+sha256:bb6976ec1012596664f0056a27fd0e74
 {
   "results": [
     {

@@ -4,7 +4,7 @@ fyne's and GTK's dialogs, win32's message box, and on bubbletea a modal the
 model draws and takes the keys of.
 
 deny * `if \(?true\)? \{` -- the stub answered for the user (#87)
-deny * `not supported in` -- the same, on fyne, where it was a comment in an expression's place
+deny * `__async_got\d+ := true` -- the same, once the wait is off the thread that draws
 
 targets html android fyne bubbletea gtk4 win32
 
@@ -11941,12 +11941,12 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
-func snglAsk(message string, fn func()) { cgo.SnglAsk(message, fn) }
-func snglAskAnswer() bool { return cgo.SnglAskAnswer() != 0 }
 
 func snglConfirm(message string) bool {
 	answer := make(chan bool, 1)
-	snglPost(func() { snglAsk(message, func() { answer <- snglAskAnswer() }) })
+	snglPost(func() {
+		cgo.SnglAsk(message, func() { answer <- cgo.SnglAskAnswer() != 0 })
+	})
 	return <-answer
 }
 -- out/go/win32/main.go --
@@ -14857,12 +14857,12 @@ func snglWin32Step()                                 { cgo.SnglWin32Step() }
 func snglWin32Snapshot(path string, w, h int) int    { return cgo.SnglWin32Snapshot(path, w, h) }
 func snglWin32CarryFile(name, data string, n int)    { cgo.SnglWin32CarryFile(name, data, n) }
 func snglPost(fn func())                             { cgo.SnglPost(fn) }
-func snglAsk(message string, fn func()) { cgo.SnglAsk(message, fn) }
-func snglAskAnswer() bool { return cgo.SnglAskAnswer() != 0 }
 
 func snglConfirm(message string) bool {
 	answer := make(chan bool, 1)
-	snglPost(func() { snglAsk(message, func() { answer <- snglAskAnswer() }) })
+	snglPost(func() {
+		cgo.SnglAsk(message, func() { answer <- cgo.SnglAskAnswer() != 0 })
+	})
 	return <-answer
 }
 -- out/kotlin/android/MainScreen.kt --
@@ -15534,9 +15534,9 @@ pass sha256:b73a0b87be69a6fe05b2d0e79e9a73b6
 -- run/go/fyne --
 pass sha256:57cee1a4d5179cd9a871d268f86a6d6f
 -- run/go/gtk4 --
-pass sha256:6e204ae877447297979c6f5a10cfd44b
+pass sha256:de3468bba559da00d41a05f3c24df84e
 -- run/go/win32 --
-pass sha256:f1645168dd4c541da024bcaa83247bc6
+pass sha256:f6d9e3830c541109ca4b832b67b59960
 -- run/kotlin/android --
 pass sha256:69d58ecbd912de2653df5bf5900287e0
 -- run/none/html --
