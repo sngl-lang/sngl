@@ -6055,19 +6055,19 @@ window.__sngl_boot = () => {
     window.__sngl_state = state;
   }
   function touch(k) {
-    state.nodes[k].seen = true;
-    state.nodes[k].hits += 2;
-    state.nodes.get(k).kids.push(k * 10);
-    state.nodes[k].marks.set("a", 1);
-    state.nodes[k].marks.set("a", state.nodes[k].marks.get("a") + 1);
+    (state.nodes.get(k) ?? state.nodes.set(k, { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get(k)).seen = true;
+    (state.nodes.get(k) ?? state.nodes.set(k, { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get(k)).hits += 2;
+    (state.nodes.get(k) ?? state.nodes.set(k, { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get(k)).kids.push(k * 10);
+    (state.nodes.get(k) ?? state.nodes.set(k, { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get(k)).marks.set("a", 1);
+    (state.nodes.get(k) ?? state.nodes.set(k, { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get(k)).marks.set("a", ((state.nodes.get(k) ?? state.nodes.set(k, { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get(k)).marks.get("a") ?? 0) + 1);
   }
   function local() {
     let m = /* @__PURE__ */ new Map([["x", { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }]]);
-    m["x"].hits = 7;
-    m["x"].seen = !m["x"].seen;
+    (m.get("x") ?? m.set("x", { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get("x")).hits = 7;
+    (m.get("x") ?? m.set("x", { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get("x")).seen = !(m.get("x") ?? m.set("x", { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get("x")).seen;
     let copy = new Map([...m].map(([_k1, _e2]) => [_k1, ((_s3) => ({ ..._s3, kids: [..._s3.kids], marks: new Map(_s3.marks) }))(_e2)]));
-    copy["x"].hits = 9;
-    return String(m.get("x").hits) + " " + String(m.get("x").seen) + " " + String(copy.get("x").hits);
+    (copy.get("x") ?? copy.set("x", { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get("x")).hits = 9;
+    return String((m.get("x") ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).hits) + " " + String((m.get("x") ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).seen) + " " + String((copy.get("x") ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).hits);
   }
   if (typeof window !== "undefined") {
     Object.assign(window, { touch, local });
@@ -6080,9 +6080,9 @@ window.__sngl_boot = () => {
   $0.addEventListener("click", function() {
     touch(1);
     touch(2);
-    state.held.get("a").kids.push(3);
-    state.held["b"].hits = 4;
-    state.said = String(state.nodes.get(1).seen) + " " + String(state.nodes.get(1).hits) + " " + state.nodes.get(1).kids.map((x) => String(x)).join(", ") + " " + String(state.nodes.get(1).marks.get("a")) + " " + String(state.nodes.size) + " " + state.nodes.get(2).kids.map((x) => String(x)).join(", ") + "|" + local() + "|" + state.held.get("a").kids.map((x) => String(x)).join(", ") + " " + String(state.held.get("b").hits) + " " + String(state.held.size);
+    (state.held.get("a") ?? state.held.set("a", { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get("a")).kids.push(3);
+    (state.held.get("b") ?? state.held.set("b", { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).get("b")).hits = 4;
+    state.said = String((state.nodes.get(1) ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).seen) + " " + String((state.nodes.get(1) ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).hits) + " " + (state.nodes.get(1) ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).kids.map((x) => String(x)).join(", ") + " " + String((state.nodes.get(1) ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).marks.get("a") ?? 0) + " " + String(state.nodes.size) + " " + (state.nodes.get(2) ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).kids.map((x) => String(x)).join(", ") + "|" + local() + "|" + (state.held.get("a") ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).kids.map((x) => String(x)).join(", ") + " " + String((state.held.get("b") ?? { seen: false, hits: 0, kids: [], marks: /* @__PURE__ */ new Map([]) }).hits) + " " + String(state.held.size);
     __n0.textContent = state.said;
   });
   function __sngl_init() {
@@ -6100,4 +6100,4 @@ pass sha256:1248975aaf1c0141f09a014afe3602b0
 -- run/kotlin/android --
 pass sha256:48606ba1d554d26445dacaa95c17e953
 -- run/none/html --
-pass sha256:1c1d4c74b66ea45a469530c02d523891
+pass sha256:3991500b040783b0249288c842470512

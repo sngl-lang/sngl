@@ -10,8 +10,7 @@ struct Alert {}
 // Receiver type for file-system interactions. Access methods via
 // `File.pick()` to prompt for a single file and `File.pickFolder()`
 // to prompt for a directory. Both return the selected path or
-// empty string on cancellation. Availability and dialog style are
-// platform-defined.
+// empty string on cancellation.
 struct File {}
 
 // --- Alert ---
@@ -68,8 +67,9 @@ func Alert.confirm(message string, hook option[func(message string) bool] = answ
 
 // Opens a file-picker dialog and returns the chosen path, or an
 // empty string if canceled. The dialog style (native, in-app) is
-// platform-defined. Not all platforms expose a file system — web
-// platforms may return a synthetic handle.
+// platform-defined. No target puts one up yet, so a build of a program that
+// calls it is refused; in a test run by the interpreter it answers a made-up
+// path.
 #[marks.intrinsic("File.pick", readonly)]
 func File.pick() string
 

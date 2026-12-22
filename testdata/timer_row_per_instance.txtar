@@ -235,7 +235,7 @@ body { font-family: system-ui, sans-serif; }
             if (__key2_n > 0) {
               __key2 = __key2 + "#" + String(__key2_n);
             }
-            if (__inst1_live.has(__key2) && __inst1_was_interval.get(__key2) === p.elem) {
+            if (__inst1_live.has(__key2) && (__inst1_was_interval.get(__key2) ?? 0) === p.elem) {
               __n2 = __inst1_live.has(__key2) ? __inst1_live.get(__key2) : null;
               __n2.__set_tick(() => {
                 state.ticks__inst0 += 1;
@@ -303,4 +303,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:965c28e3690f741fca9d3f457f4ce99b
+pass sha256:4a5b9e80ba7b0b9edc071df60ca94f46

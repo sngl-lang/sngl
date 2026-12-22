@@ -39,6 +39,15 @@ func SlotLocalKey(lv *LocalVar) PointsToKey { return PointsToKey{Kind: SlotLocal
 type PointsToInfo struct {
 	Sites     map[PointsToKey][]*Func
 	SlotColor map[PointsToKey]Color
+	// Values is each function literal or name written into a slot.
+	Values []SlotValue
+}
+
+// SlotValue is a function written where Slot is filled: a *Lambda, or the
+// *Ident of a declared one.
+type SlotValue struct {
+	Slot  PointsToKey
+	Value Expr
 }
 
 // NewPointsToInfo returns an empty PointsToInfo with all maps initialized.

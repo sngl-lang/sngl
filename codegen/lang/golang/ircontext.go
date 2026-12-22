@@ -1874,8 +1874,6 @@ func (gc *GoIRContext) emitHandlerInvoke(evt string, handler *ir.EventHandler) [
 	return lines
 }
 
-// evalConfirm asks through the platform's dialog, or through the call's hook
-// where one is set.
 func (gc *GoIRContext) evalConfirm(n *ir.Call) string {
 	ask, imports, ok := codegen.EmitIntrinsicCall(gc.Ctx.Pkg, langGo, gc.Ctx.Platform, n, gc.EvalExpr)
 	if !ok {

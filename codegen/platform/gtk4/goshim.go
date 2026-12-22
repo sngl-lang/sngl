@@ -1,6 +1,10 @@
 package gtk4
 
-import "strings"
+import (
+	"strings"
+
+	"duckfam.us/sngl/codegen"
+)
 
 // shimFile is the Go file holding the runtime calls a Go program's posting
 // and its carried files make, each a function of the program's own, written
@@ -76,40 +80,15 @@ func snglGtkCarryFile(name, data string, n int) {
 }
 `
 
-// confirmWrapper and confirmDirect are what shimFile holds besides where the
-// program asks the user: the question put up on the loop, and the goroutine
-// asking waiting for the answer.
-const confirmWrapper = `
-func snglConfirm(message string) bool {
-	answer := make(chan bool, 1)
-	snglPost(func() {
-		cgo.SnglAsk(message, func() { answer <- cgo.SnglAskAnswer() != 0 })
-	})
-	return <-answer
-}
-`
-
-const confirmDirect = `
-func snglConfirm(message string) bool {
-	answer := make(chan bool, 1)
-	snglPost(func() {
-		m := C.CString(message)
-		defer C.free(unsafe.Pointer(m))
-		C.sngl_ask(m, (*[0]byte)(C.snglShimCall), snglShimContext(func() { answer <- C.sngl_ask_answer() != 0 }), (*[0]byte)(C.snglShimRelease))
-	})
-	return <-answer
-}
-`
-
 // shim is shimFile's text for a program that calls C directly or not, in the
 // package the program is written in.
 func shim(direct, confirms bool, pkgName string) string {
-	text, confirm := strings.TrimSpace(shimWrapper)+"\n", confirmWrapper
+	text := strings.TrimSpace(shimWrapper) + "\n"
 	if direct {
-		text, confirm = shimDirect, confirmDirect
+		text = shimDirect
 	}
 	if confirms {
-		text += confirm
+		text += codegen.ConfirmShim(direct)
 	}
 	return strings.Replace(text, "\npackage main\n", "\npackage "+pkgName+"\n", 1)
 }

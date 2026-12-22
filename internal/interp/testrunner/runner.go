@@ -89,7 +89,6 @@ func runTestFunc(pkg *ir.Package, fn *ir.Func, simulate string) *codegen.TestRes
 		env.Set(fn.Params[1], cVal)
 	}
 
-	// As passTestAnswer has a compiled test start.
 	for _, a := range ir.TestAnswers {
 		if ctx, start := testAnswer(pkg, a); ctx != nil {
 			if v, err := env.Eval(&ir.Ident{Name: start.Name, Type: start.SymType(), Sym: ir.SymRef(start)}); err == nil {
@@ -349,8 +348,6 @@ func (cv *componentValue) mount() {
 	cv.settle()
 }
 
-// testAnswer is a's context and the function a test starts it as, where the
-// program imports the package declaring them.
 func testAnswer(pkg *ir.Package, a ir.TestAnswer) (*ir.Context, *ir.Func) {
 	seen := map[*ir.Package]bool{}
 	var visit func(p *ir.Package) (*ir.Context, *ir.Func)

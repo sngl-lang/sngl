@@ -323,7 +323,7 @@ func liftLambdas(e ir.Expr, l *lifter) ir.Expr {
 		// and lift them inline (with the outer frame on the stack), so that
 		// nested closures can reuse the outer's already-ref-typed capture
 		// fields.
-		return l.Lift(x.Func.Block, x.Func.Params, x.Func.Return, x.AST)
+		return l.liftLambda(x)
 	case *ir.Binary:
 		x.Left = liftLambdas(x.Left, l)
 		x.Right = liftLambdas(x.Right, l)
@@ -518,6 +518,14 @@ type scopeFrame struct {
 	captureField map[ir.Symbol]ir.Expr
 	// captureMutable[sym] is true iff the captured field is ref[T].
 	captureMutable map[ir.Symbol]bool
+}
+
+func (l *lifter) liftLambda(x *ir.Lambda) *ir.Closure {
+	cl := l.Lift(x.Func.Block, x.Func.Params, x.Func.Return, x.AST)
+	if ir.WaitedFor(x.Type) {
+		cl.Type.Sig.Color = ir.ColorAsync
+	}
+	return cl
 }
 
 // Lift converts a closure-shaped (body, params, return) into a top-level Func
@@ -832,7 +840,7 @@ func (l *lifter) rewriteExpr(e ir.Expr, captureField map[ir.Symbol]ir.Expr, capt
 		// the outer's bare Select for any Sym both lambdas capture. An outer
 		// lambda holding one that emits emits too, so is never lifted with
 		// this one inside it.
-		return l.Lift(x.Func.Block, x.Func.Params, x.Func.Return, x.AST)
+		return l.liftLambda(x)
 	case *ir.Closure:
 		// Already lifted; do not descend.
 		return x

@@ -419,8 +419,10 @@ func (env *Env) execAssign(s *ir.Assign) error {
 		if m, ok := obj.(map[string]any); ok {
 			key := fmt.Sprintf("%v", idx)
 			old, present := m[key]
-			if !present {
-				old = zeroValueFor(target.ExprType())
+			if !present && s.Op != ast.AssignSet {
+				if old, err = env.zeroOf(target.ExprType()); err != nil {
+					return err
+				}
 			}
 			nv, err := ApplyOp(s.Op, old, val, target.ExprType())
 			if err != nil {

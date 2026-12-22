@@ -777,7 +777,7 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 		}
 
 	case *ir.Ident:
-		if fn, ok := x.Sym.In(l.pkg).(*ir.Func); ok && ir.Expr(x) != l.bareCallee && len(l.pc.hidden.funcs[fn]) > 0 && !fn.IsMethod() {
+		if fn, ok := x.Sym.In(l.pkg).(*ir.Func); ok && ir.Expr(x) != l.bareCallee && len(l.pc.hidden.funcs[fn]) > 0 && (!fn.IsMethod() || methodOfComponent(l.pkg, fn)) {
 			return funcValueUnder(l.pkg, x, fn, s, l.pc), ir.SkipDir
 		}
 
@@ -906,7 +906,7 @@ func funcValueUnder(pkg *ir.Package, id *ir.Ident, fn *ir.Func, s ir.DynScope, p
 	wrapper := &ir.Func{Return: fn.Return, Purity: fn.Purity, CanError: fn.CanError, IsAsync: fn.IsAsync}
 	call := &ir.Call{Type: fn.Return, Func: ir.RefTo(fn)}
 	for i, p := range fn.Params {
-		if hidden[p] {
+		if hidden[p] || i == 0 && isInstanceArg(p.Type) {
 			continue
 		}
 		// A name of its own: the lambda stands where the function was taken,
@@ -924,6 +924,13 @@ func funcValueUnder(pkg *ir.Package, id *ir.Ident, fn *ir.Func, s ir.DynScope, p
 		wrapper.Block = []ir.Stmt{&ir.Return{Value: call}}
 	}
 	return &ir.Lambda{Type: id.Type, Func: wrapper}
+}
+
+// methodOfComponent reports whether fn is a component's, whose instance a call
+// leaves for passNoImplicitRecv to write.
+func methodOfComponent(pkg *ir.Package, fn *ir.Func) bool {
+	_, ok := fn.RecvDecl(pkg).(*ir.Component)
+	return ok && fn.IsMethod()
 }
 
 // hasArgNamed reports whether props already contains a named arg with the

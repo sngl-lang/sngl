@@ -800,6 +800,21 @@ waits for what `start` began. A test
 waits for what a handler's request writes with `t.wait`, which Go now lowers
 too (gtk4 pumping its loop meanwhile and bubbletea running what was posted,
 `golang.LowerTestFile` being handed the platform).
+`cmd/sngl/testdata/http_runs.txt` runs requests, a waiting handler and an
+`async.query` over a request on six targets against the
+server the script harness runs at `127.0.0.1:47819`
+(`internal/testhttp`), and `testdata/http_json.txtar` is the code.
+
+Three general things it needed. A method a library declares on a struct of
+its own is promoted into the program like a library helper (`passLibFuncs`),
+and `ExprCtx.Resolve` never answers a bare name with a struct's or an enum's
+method, which made a local `checked` a Model field. **A generic library body
+spliced at bound types names enum instantiations Monomorphize never saw**,
+so `MonomorphizeEnums` copies them after the inliners, finding a copy the
+first run made through `EnumDef.InstanceOf`. And a generic call's arguments
+are inferred from what they state rather than under the call's own expected
+type, an argument whose parameter names no type parameter binding nothing
+(`testdata/generic_call_argument_unexpected.sngl`).
 
 ### A question to the user
 
@@ -830,21 +845,10 @@ starts out cancelling, so one of the confirmed path says so, and `dialog.ask`
 puts the dialog up. `cmd/sngl/testdata/dialog_confirm_runs.txt` answers from a
 test on every target, and `dialog_confirm_asks_runs.txt` presses the buttons of
 the dialogs themselves.
-`cmd/sngl/testdata/http_runs.txt` runs requests, a waiting handler and an
-`async.query` over a request on six targets against the
-server the script harness runs at `127.0.0.1:47819`
-(`internal/testhttp`), and `testdata/http_json.txtar` is the code.
 
-Three general things it needed. A method a library declares on a struct of
-its own is promoted into the program like a library helper (`passLibFuncs`),
-and `ExprCtx.Resolve` never answers a bare name with a struct's or an enum's
-method, which made a local `checked` a Model field. **A generic library body
-spliced at bound types names enum instantiations Monomorphize never saw**,
-so `MonomorphizeEnums` copies them after the inliners, finding a copy the
-first run made through `EnumDef.InstanceOf`. And a generic call's arguments
-are inferred from what they state rather than under the call's own expected
-type, an argument whose parameter names no type parameter binding nothing
-(`testdata/generic_call_argument_unexpected.sngl`).
+`File.pick` and `File.pickFolder` answered `""` everywhere without asking, so
+they have no emitter and decline the same way
+(`cmd/sngl/testdata/file_pick_declined.txt`).
 
 ## gRPC
 

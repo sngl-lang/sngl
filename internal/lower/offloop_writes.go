@@ -59,7 +59,9 @@ type offLoopWrites struct {
 	pkg *ir.Package
 
 	state map[*ir.Var]bool
-	n     int
+	// writes replaces writesState, where set.
+	writes func(ir.Stmt) bool
+	n      int
 }
 
 // block is stmts with each write of state posted.
@@ -76,7 +78,7 @@ func (w *offLoopWrites) block(stmts []ir.Stmt) []ir.Stmt {
 			continue
 		}
 		post := []ir.Stmt{s}
-		for i+1 < len(stmts) && (synthesizedCall(w.pkg, stmts[i+1]) || writesNodeProp(stmts[i+1])) {
+		for i+1 < len(stmts) && followsWrite(w.pkg, stmts[i+1]) {
 			i++
 			post = append(post, stmts[i])
 		}
@@ -90,7 +92,31 @@ func (w *offLoopWrites) block(stmts []ir.Stmt) []ir.Stmt {
 			back.Value = &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(sym), Synthesized: true}
 			post[0] = &back
 		}
+		if cs, ok := s.(*ir.CallStmt); ok && w.writes != nil {
+			out = append(out, w.bindArgs(cs.Call)...)
+		}
 		out = append(out, callStmt(AsyncDoIntrinsic, closure(post)))
+	}
+	return out
+}
+
+// followsWrite is an updater or a settle, which runs where the write lands.
+func followsWrite(pkg *ir.Package, s ir.Stmt) bool {
+	return synthesizedCall(pkg, s) || writesNodeProp(s)
+}
+
+func (w *offLoopWrites) bindArgs(c *ir.Call) []ir.Stmt {
+	var out []ir.Stmt
+	written := mutatingCallReceiver(w.pkg, c)
+	for i, a := range c.Args {
+		if a.Value == nil || a.Value == written || isConstLeaf(a.Value) || isInstanceArg(a.Value.ExprType()) {
+			continue
+		}
+		name := "__offw" + strconv.Itoa(w.n)
+		w.n++
+		sym := &ir.Var{Name: name, Type: a.Value.ExprType(), Synthesized: true}
+		out = append(out, &ir.LocalVar{Name: name, Type: sym.Type, Init: a.Value, Sym: sym})
+		c.Args[i].Value = &ir.Ident{Name: name, Type: sym.Type, Sym: ir.SymRef(sym), Synthesized: true}
 	}
 	return out
 }
@@ -130,6 +156,9 @@ func (w *offLoopWrites) inPlace(s ir.Stmt) {
 // writesState reports whether s writes an owner's state: assigns it, toggles
 // it, or calls a method mutating it, `log.push(x)`.
 func (w *offLoopWrites) writesState(s ir.Stmt) bool {
+	if w.writes != nil {
+		return w.writes(s)
+	}
 	n := ir.Node(s)
 	if cs, ok := s.(*ir.CallStmt); ok {
 		n = cs.Call

@@ -1,0 +1,288 @@
+# A key a map does not hold reads as its value type's zero in JavaScript and
+# Kotlin too: a Map's own get answers undefined, so `m[k] == ""` was false on
+# html, and Kotlin named no zero for a map, a string-like struct or a float32.
+# A write into such a value makes the entry. testdata/map_missing_key.sngl and
+# map_missing_key_write.sngl are the same on the interpreter.
+
+sngl test --platform=html app.sngl
+stdout '12 tests, 0 failures'
+sngl test --platform=html write.sngl
+stdout '3 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '12 tests, 0 failures'
+
+-- app.sngl --
+// A key a map does not hold reads as the zero of what the map holds, whatever
+// that is, and a write through one starts there.
+
+import test "sngl:test"
+import time "sngl:time"
+import ui "sngl:ui"
+
+enum Mood {
+    calm
+    busy
+}
+
+enum Shape {
+    dot
+    disc int
+}
+
+struct Point {
+    x    int
+    name string = "origin"
+}
+
+component main ui.node {
+    var words map[string, string] = {a="x"}
+    var counts map[string, int] = {a=1}
+    var sizes map[string, float] = {a=1.5}
+    var flags map[string, bool] = {a=true}
+    var moods map[string, Mood] = {a=Mood.busy}
+    var shapes map[string, Shape] = {a=Shape{disc=2}}
+    var points map[string, Point] = {a=Point{x=1, name="one"}}
+    var lists map[string, list[int]] = {a=[1]}
+    var named map[string, Point] = {}
+    var maps map[string, map[string, int]] = {a={b=1}}
+    var maybes map[string, option[int]] = {a=null}
+    var waits map[string, time.duration] = {a=1s}
+    var small map[string, uint8] = {a=uint8(1)}
+    var single map[string, float32] = {a=float32(1)}
+    var paints map[string, color] = {a=#ff0000}
+    var black color = #000000
+    var still time.duration = 0s
+    var key = "none"
+
+    ui.text(value="{words[key]}|{counts[key]}")
+    ui.button #write(text="Write", @click {
+        named[key].x = 6
+    })
+}
+
+func testAString(t test.Test, c main) {
+    t.assert(c.words[c.key] == "")
+    t.assert(c.words["a"] == "x")
+}
+
+func testNumbers(t test.Test, c main) {
+    t.assert(c.counts[c.key] == 0)
+    t.assert(c.sizes[c.key] == 0.0)
+    t.assert(c.small[c.key] == uint8(0))
+    t.assert(c.single[c.key] == float32(0))
+    t.assert(c.waits[c.key] == c.still)
+}
+
+func testABool(t test.Test, c main) {
+    t.assert(c.flags[c.key] == false)
+}
+
+func testAnEnum(t test.Test, c main) {
+    t.assert(c.moods[c.key] == Mood.calm)
+}
+
+func testAPayloadEnum(t test.Test, c main) {
+    t.assert(c.shapes[c.key] == Shape.dot)
+}
+
+func testAStruct(t test.Test, c main) {
+    t.assert(c.points[c.key].x == 0)
+}
+
+func testAStructsDefault(t test.Test, c main) {
+    t.assert(c.points[c.key].name == "origin")
+}
+
+func testAColor(t test.Test, c main) {
+    t.assert(c.paints[c.key] == c.black)
+    t.assert(c.paints[c.key].hex() == "#000000")
+}
+
+func testAListAndAMap(t test.Test, c main) {
+    t.assert(c.lists[c.key].length() == 0)
+    t.assert(c.maps[c.key].length() == 0)
+}
+
+func testAnOption(t test.Test, c main) {
+    t.assert(c.maybes[c.key] == null)
+}
+
+func testACompoundWrite(t test.Test, c main) {
+    c.counts[c.key] += 2
+    t.assert(c.counts[c.key] == 2)
+    c.words[c.key] += "y"
+    t.assert(c.words[c.key] == "y")
+}
+
+func testAWriteThroughOneMakesTheEntry(t test.Test, c main) {
+    c.write.click()
+    t.assert(c.named[c.key].x == 6)
+}
+
+ui.app {
+    main
+}
+-- write.sngl --
+// A write into the value under a key the map does not hold makes the entry, from
+// the value type's zero, rather than writing a value nothing keeps.
+
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct Node {
+    x    int
+    kids list[int]
+}
+
+component main ui.node {
+    var nodes map[string, Node] = {}
+    var lists map[string, list[int]] = {}
+    var k = "a"
+    ui.text(value=k)
+}
+
+func testPushNested(t test.Test, c main) {
+    c.nodes[c.k].kids.push(1)
+    t.assert(c.nodes.length() == 1)
+}
+
+func testPush(t test.Test, c main) {
+    c.lists[c.k].push(1)
+    t.assert(c.lists.length() == 1)
+}
+
+func testField(t test.Test, c main) {
+    c.nodes[c.k].x = 1
+    t.assert(c.nodes.length() == 1)
+}
+
+ui.app {
+    main
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:6a341a96309a044ee3ff73ee965771f1
+{
+  "results": [
+    {
+      "Desc": "ABool",
+      "Passed": true
+    },
+    {
+      "Desc": "AColor",
+      "Passed": true
+    },
+    {
+      "Desc": "ACompoundWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "AListAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "APayloadEnum",
+      "Passed": true
+    },
+    {
+      "Desc": "AString",
+      "Passed": true
+    },
+    {
+      "Desc": "AStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "AStructsDefault",
+      "Passed": true
+    },
+    {
+      "Desc": "AWriteThroughOneMakesTheEntry",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEnum",
+      "Passed": true
+    },
+    {
+      "Desc": "AnOption",
+      "Passed": true
+    },
+    {
+      "Desc": "Numbers",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:b610dd8dc34f61ecc060fa6c11057bbe
+{
+  "results": [
+    {
+      "Desc": "ABool",
+      "Passed": true
+    },
+    {
+      "Desc": "AColor",
+      "Passed": true
+    },
+    {
+      "Desc": "ACompoundWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "AListAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "APayloadEnum",
+      "Passed": true
+    },
+    {
+      "Desc": "AString",
+      "Passed": true
+    },
+    {
+      "Desc": "AStruct",
+      "Passed": true
+    },
+    {
+      "Desc": "AStructsDefault",
+      "Passed": true
+    },
+    {
+      "Desc": "AWriteThroughOneMakesTheEntry",
+      "Passed": true
+    },
+    {
+      "Desc": "AnEnum",
+      "Passed": true
+    },
+    {
+      "Desc": "AnOption",
+      "Passed": true
+    },
+    {
+      "Desc": "Numbers",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/write.sngl/main/1 --
+sha256:93e3923385464e28edd56ea3a6008ecf
+{
+  "results": [
+    {
+      "Desc": "Field",
+      "Passed": true
+    },
+    {
+      "Desc": "Push",
+      "Passed": true
+    },
+    {
+      "Desc": "PushNested",
+      "Passed": true
+    }
+  ]
+}

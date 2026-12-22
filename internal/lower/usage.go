@@ -36,9 +36,8 @@ type usage struct {
 	// i18n: an i18n entry-point call (ir.IsI18nCall), or a bare
 	// i18n.<pluralKey> Select surviving in a plural-map literal.
 	i18n bool
-	// alert: a call that shows one of the Alert stdlib namespace's messages.
-	alert bool
-	// confirm: a call of Alert.confirm.
+	// alert: a call whose receiver is the Alert stdlib namespace, but confirm.
+	alert   bool
 	confirm bool
 }
 

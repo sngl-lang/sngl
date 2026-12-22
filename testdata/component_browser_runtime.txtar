@@ -1776,7 +1776,7 @@ window.__sngl_boot = () => {
             if (__key18_n > 0) {
               __key18 = __key18 + "#" + String(__key18_n);
             }
-            if (__inst17_live.has(__key18) && __inst17_was_start.get(__key18) === state.base__inst0) {
+            if (__inst17_live.has(__key18) && (__inst17_was_start.get(__key18) ?? 0) === state.base__inst0) {
               b__5 = __inst17_live.has(__key18) ? __inst17_live.get(__key18) : null;
               b__5.__set_label(nm.elem + state.tag__inst1);
               b__5.__set___copy(String(__copy0));
@@ -2000,7 +2000,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:b3c823362f730c52c04378e404125a7a
+pass sha256:000fe6dbfc3bf1a05b0d0b9cd739d83e
 -- testrun/html/none/component_browser_runtime.sngl/branch/1 --
 sha256:747c426adb1e8664d2c0c0547e2044a7
 {
@@ -2086,7 +2086,7 @@ sha256:c8eb81ace9c2badf19211fa3b096c631
   ]
 }
 -- testrun/html/none/component_browser_runtime.sngl/rebased/1 --
-sha256:587f3b5a630d82b44f34d2d2878e1c01
+sha256:2d79af7ee850b93ed6ee10e3035e4fab
 {
   "results": [
     {

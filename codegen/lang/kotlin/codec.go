@@ -41,8 +41,8 @@ func init() {
 }
 
 // UsesCodec reports whether pkg calls a codec intrinsic anywhere, tests
-// included, pathEscape, a lifetime id, a gRPC method, a sngl:sql statement
-// or Alert.confirm, whose callers SnglCodec starts: what makes android write SnglCodec.
+// included, pathEscape, a lifetime id, a gRPC method, a sngl:sql
+// statement or Alert.confirm: what makes android write SnglCodec.
 func UsesCodec(pkg *ir.Package) bool {
 	found := false
 	_ = ir.Walk(pkg, func(n ir.Node) error {

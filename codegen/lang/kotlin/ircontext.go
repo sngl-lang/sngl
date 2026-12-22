@@ -1030,7 +1030,8 @@ func (kc *KtIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 		// An option holding a value at first infers the value's type, which
 		// a later `null` does not fit; `null` alone infers `Nothing?`.
 		option := n.Type != nil && n.Type.Kind == ir.TypeOption
-		if ir.PayloadEnum(kc.Ctx.Pkg, n.Type) != nil || option || host && sd.Foreign.Scheme == "kotlin" {
+		// A lambda is a suspend one only where a type says so.
+		if ir.PayloadEnum(kc.Ctx.Pkg, n.Type) != nil || option || ir.WaitedFor(n.Type) || host && sd.Foreign.Scheme == "kotlin" {
 			return "var " + n.Name + ": " + IRTypeToKt(kc.Ctx.Pkg, n.Type) + " = " + kc.valueCopyFor(n, initStr)
 		}
 		return "var " + n.Name + " = " + kc.valueCopyFor(n, initStr)
@@ -1896,6 +1897,9 @@ func ktZeroFor(pkg *ir.Package, t *ir.Type) string {
 		}
 		return "0"
 	case ir.TypeFloat:
+		if t.Bits == 32 {
+			return "0.0f"
+		}
 		return "0.0"
 	case ir.TypeBool:
 		return "false"
@@ -2012,7 +2016,7 @@ func (kc *KtIRContext) evalLambda(n *ir.Lambda) string {
 	}
 	// A handler that waits is started rather than run: the host calls it
 	// with nowhere to wait, so its body is a coroutine of its own.
-	if ir.BlockHasAsyncCall(n.Func.Block) && (n.Func.Return == nil || n.Func.Return.Kind == ir.TypeVoid) {
+	if !ir.WaitedFor(n.Type) && ir.BlockHasAsyncCall(n.Func.Block) && (n.Func.Return == nil || n.Func.Return.Kind == ir.TypeVoid) {
 		var b strings.Builder
 		b.WriteString("{ " + strings.Join(params, ", ") + " ->\n")
 		for _, line := range kc.Coroutine(n.Func.Block) {
@@ -2512,7 +2516,7 @@ func ktMapValZero(pkg *ir.Package, t *ir.Type) string {
 			}
 		}
 	}
-	return ktZeroFor(pkg, t.Elems[1])
+	return KtFieldZero(pkg, t.Elems[1])
 }
 
 // FloatStringFn names the helper `string(<float>)` lowers to, and

@@ -134,7 +134,7 @@ func loadEveryPackage(t *testing.T) {
 // target's implementation of the id, so an id nothing implements is a build
 // emitting a call to a function that does not exist.
 //
-// Four ways an id is legitimately absent from the language emitter registry,
+// Five ways an id is legitimately absent from the language emitter registry,
 // each read off the declaration rather than off a list of names:
 //
 //   - a written body says it computes the same answer, so a backend may emit
@@ -146,6 +146,8 @@ func loadEveryPackage(t *testing.T) {
 //     all, which ir.IsErrorRaiseFunc is the compiler's own statement of.
 //   - the `build` flag says only the build's evaluator answers it, so no target
 //     emits a call at all: sngl:x/gen's host API.
+//   - no target has the thing it asks for, and a build is declined at the
+//     call (declinedEverywhere).
 func TestEveryIntrinsicIsImplemented(t *testing.T) {
 	loadEveryPackage(t)
 	langs := codegen.Langs()
@@ -174,6 +176,12 @@ func TestEveryIntrinsicIsImplemented(t *testing.T) {
 		// Either side may answer. A language emitter, a platform emitter, or a
 		// platform declaring the package it implements: the question is whether
 		// a build can emit the call at all, not which half of the target does.
+		if declinedEverywhere[def.Name] {
+			if codegen.AnyTargetImplements(def) {
+				t.Errorf("%s has an implementation: take it out of declinedEverywhere", def.Name)
+			}
+			continue
+		}
 		if !codegen.AnyTargetImplements(def) {
 			t.Errorf("#[intrinsic(%q)] is implemented by no language or platform and has no body to fall back to; "+
 				"a build reaching it emits a call to a function that does not exist", def.Name)
@@ -185,6 +193,9 @@ func TestEveryIntrinsicIsImplemented(t *testing.T) {
 }
 
 const errorRaiseID = "error.raise"
+
+// cmd/sngl/testdata/file_pick_declined.txt holds each target to declining.
+var declinedEverywhere = map[string]bool{"File.pick": true, "File.pickFolder": true}
 
 // intrinsicDecl finds the declaration carrying an id, for the facts the
 // registry does not record.

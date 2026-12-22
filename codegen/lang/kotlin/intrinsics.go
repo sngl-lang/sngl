@@ -229,7 +229,7 @@ func init() {
 	// --- color ---
 	reg("color.hex", func(a []string) string { return a[0] + ".hex()" })
 
-	// --- Alert and File ---
+	// --- Alert ---
 	// Alert.* is an Android Toast. `context` is in scope because the android
 	// backend gates `val context = LocalContext.current` on
 	// CommonAnalysis.NeedsToast, and these calls sit inside @Composable
@@ -249,8 +249,6 @@ func init() {
 		}
 		return "((" + a[1] + ")?.invoke(" + a[0] + ") ?: SnglConfirm.ask(" + a[0] + "))"
 	})
-	reg("File.pick", func(a []string) string { return `""` })
-	reg("File.pickFolder", func(a []string) string { return `""` })
 
 	// --- html placement directives (GitLab #27) ---
 	// html.frontend(v)/html.backend(v) are identity directives consumed by the

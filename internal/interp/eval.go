@@ -1664,8 +1664,11 @@ func (env *Env) evalIndex(e *ir.Index) (any, error) {
 		if v, ok := m[key]; ok {
 			return v, nil
 		}
-		// Miss → the zero value of the map's element type.
-		return zeroValueFor(e.Type), nil
+		// Nobody acquired an owned type's zero, so nobody owes its release.
+		held := env.handles
+		env.handles = nil
+		defer func() { env.handles = held }()
+		return env.zeroOf(e.Type)
 	}
 	return nil, fmt.Errorf("cannot index %s", typeNameOf(e.Operand, obj))
 }
@@ -2701,7 +2704,7 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 			env.noteAssigned(t.Sym.Raw)
 		}
 	case *ir.Select:
-		obj, err := env.Eval(t.Operand)
+		obj, err := env.selectTarget(t.Operand)
 		if err != nil {
 			return nil, err
 		}
@@ -3184,6 +3187,7 @@ func (env *Env) logAlertSingle(method string, args []ir.CallArg) (any, error) {
 	return nil, nil
 }
 
+// An unanswered question is not confirmed.
 func (env *Env) evalAlertConfirm(call *ir.Call) (any, error) {
 	values, err := env.evalCallArgs(call.Args)
 	if err != nil {
