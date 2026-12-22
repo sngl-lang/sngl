@@ -11,6 +11,15 @@ func run(f func()) {
     f()
 }
 
+func seven() func() int {
+    return func() => 7
+}
+
+func answerOf(make func() func() int) int {
+    var answer = make()
+    return answer()
+}
+
 component page ui.node {
     var n = 0
     func work() {
@@ -29,4 +38,10 @@ func testANamedFuncIsStarted(t test.Test, c page) {
 func testANamedFuncIsHandedOn(t test.Test, c page) {
     c.twice.click()
     t.assert(c.n == 2)
+}
+
+func testANamedFuncAnsweringAFunc(t test.Test) {
+    t.assert(answerOf(seven) == 7)
+    var made = seven()
+    t.assert(made() == 7)
 }
