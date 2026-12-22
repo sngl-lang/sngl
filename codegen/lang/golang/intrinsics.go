@@ -204,16 +204,16 @@ func init() {
 		if len(ts) > 1 && ts[1] != nil && ts[1].Sig != nil && ts[1].Sig.Return != nil {
 			out = IRTypeToGo(pkg, ts[1].Sig.Return)
 		}
-		return "func() []" + out + " { __out := make([]" + out + ", len(" + a[0] + ")); for __i, __item := range " + a[0] + " { __out[__i] = " + a[1] + "(__item) }; return __out }()"
+		return "func() []" + out + " { __src := " + a[0] + "; __out := make([]" + out + ", len(__src)); for __i, __item := range __src { __out[__i] = " + a[1] + "(__item) }; return __out }()"
 	})
 	reg("map.length", func(a []string) string { return "len(" + a[0] + ")" })
 	regTyped("map.keys", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
 		k := goKey(pkg, ts[0])
-		return "func() []" + k + " { __ks := make([]" + k + ", 0, len(" + a[0] + ")); for __k := range " + a[0] + " { __ks = append(__ks, __k) }; return __ks }()"
+		return "func() []" + k + " { __m := " + a[0] + "; __ks := make([]" + k + ", 0, len(__m)); for __k := range __m { __ks = append(__ks, __k) }; return __ks }()"
 	})
 	regTyped("map.values", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
 		v := goVal(pkg, ts[0])
-		return "func() []" + v + " { __vs := make([]" + v + ", 0, len(" + a[0] + ")); for _, __v := range " + a[0] + " { __vs = append(__vs, __v) }; return __vs }()"
+		return "func() []" + v + " { __m := " + a[0] + "; __vs := make([]" + v + ", 0, len(__m)); for _, __v := range __m { __vs = append(__vs, __v) }; return __vs }()"
 	})
 	reg("map.contains", func(a []string) string {
 		return "func() bool { _, __ok := " + a[0] + "[" + a[1] + "]; return __ok }()"

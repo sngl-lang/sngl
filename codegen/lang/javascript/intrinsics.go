@@ -1,6 +1,7 @@
 package javascript
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -164,6 +165,9 @@ func init() {
 	// Map.delete answers whether the key was there, which a statement drops.
 	reg("map.remove", func(a []string) string { return a[0] + ".delete(" + a[1] + ")" })
 	reg("map.get", func(a []string) string {
+		if !jsPath.MatchString(a[0]) || !jsPath.MatchString(a[1]) {
+			return "((__m, __k) => __m.has(__k) ? __m.get(__k) : " + a[2] + ")(" + a[0] + ", " + a[1] + ")"
+		}
 		return "(" + a[0] + ".has(" + a[1] + ") ? " + a[0] + ".get(" + a[1] + ") : " + a[2] + ")"
 	})
 
@@ -283,6 +287,10 @@ func init() {
 		reg(id, func(a []string) string { return call + "(" + strings.Join(a, ", ") + ")" })
 	}
 }
+
+// jsPath is an operand that may be written twice: a name, a field path or a
+// plain literal, which reads the same each time.
+var jsPath = regexp.MustCompile(`^(?:[\w$]+(?:\.[\w$]+)*|"[^"\\]*")$`)
 
 // regVariadicMinMax emits Math.min and Math.max with a literal rest written
 // out, and any other spread into the call.
