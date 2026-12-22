@@ -1127,8 +1127,11 @@ func (st *offloadState) bindArgs(s ir.Stmt) []ir.Stmt {
 			if a.Value == nil || st.exprWaits(a.Value) || isConstLeaf(a.Value) {
 				continue
 			}
-			name := st.freshArg()
 			t := a.Value.ExprType()
+			if isInstanceArg(t) {
+				continue
+			}
+			name := st.freshArg()
 			sym := &ir.Var{Name: name, Type: t, Synthesized: true}
 			// Read into `_` too: the optimizer reduces a call of a function
 			// literal ignoring its parameter to the literal's body, and the
@@ -1142,6 +1145,11 @@ func (st *offloadState) bindArgs(s ir.Stmt) []ir.Stmt {
 	}
 	visit(*root)
 	return pre
+}
+
+// isInstanceArg is a method's receiver: the model itself, which no temp holds.
+func isInstanceArg(t *ir.Type) bool {
+	return t != nil && (t.Kind == ir.TypeComponent || t.Kind == ir.TypeInstance)
 }
 
 // isConstLeaf is a value reading nothing: a literal.

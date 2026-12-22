@@ -1106,7 +1106,11 @@ func (jc *JsIRContext) evalTypeMethodCall(n *ir.Call) string {
 	// answer as a method on its Model rather than as a free function.
 	if jc.Ctx != nil {
 		if _, ok := codegen.OwnerMethod(jc.Ctx.Pkg, receiverName, method); ok {
-			return receiverName + "_" + method + "(" + strings.Join(args, ", ") + ")"
+			call := receiverName + "_" + method + "(" + strings.Join(args, ", ") + ")"
+			if n.Func.In(jc.Ctx.Pkg).IsAsync && !n.Detached {
+				call = "await " + call
+			}
+			return call
 		}
 	}
 

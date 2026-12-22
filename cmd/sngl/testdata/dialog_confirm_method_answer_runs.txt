@@ -1,0 +1,162 @@
+# A component's method that asks and answers with what the user said, called
+# for its answer: bubbletea and C bound the instance it runs on to a temp and
+# did not compile, and an html test took the promise for a yes.
+
+sngl test --platform=none app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '1 tests, 0 failures'
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component page ui.node {
+    var asked = ""
+
+    func sure(w string) bool {
+        var ok = dialog.Alert.confirm(w)
+        return ok
+    }
+
+    ui.button #b(text="b", @click {
+        if sure("a") {
+            asked = "yes"
+        } else {
+            asked = "no"
+        }
+    })
+    ui.text(value=asked)
+}
+
+func testAsks(t test.Test, c page) {
+    c.b.click()
+    t.wait(func() => c.asked != "", 2000)
+    t.assert(c.asked == "no")
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:65fed812ea1ba808e12f46f71ec0483d
+{
+  "results": [
+    {
+      "Desc": "Asks",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:240b0250b821aaa24631f20d5ad0f2d2
+{
+  "results": [
+    {
+      "Desc": "Asks",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:9bc65a4c9362c2d698fdeebcf1df524b
+{
+  "results": [
+    {
+      "Desc": "Asks",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:60dfc79d7ea35fcd98fb284ea79ea4aa
+{
+  "results": [
+    {
+      "Desc": "Asks",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:30504d7cc23b3ce8532b3ffb90a2bfc0
+{
+  "results": [
+    {
+      "Desc": "Asks",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:d26b05ff7b311d68084547c2da7c140c
+{
+  "results": [
+    {
+      "Desc": "Asks",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:4ecfb02c90ae0c27bcb65aa32d0245c9
+{
+  "results": [
+    {
+      "Desc": "Asks",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:52aa4dd503270b87309af0fe9437524a
+{
+  "results": [
+    {
+      "Desc": "Asks",
+      "Passed": true
+    }
+  ]
+}
