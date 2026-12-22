@@ -117,7 +117,7 @@ func (env *Env) assertNot(top ir.Expr, e *ir.Unary) (*AssertError, error) {
 	}
 	b, ok := v.(bool)
 	if !ok {
-		return nil, fmt.Errorf("! requires bool operand, got %T", v)
+		return nil, fmt.Errorf("! requires bool operand, got %s", ValueTypeName(v))
 	}
 	if !b {
 		return nil, nil
@@ -158,7 +158,7 @@ func (env *Env) assertDefault(expr ir.Expr) (*AssertError, error) {
 	}
 	b, ok := v.(bool)
 	if !ok {
-		return nil, fmt.Errorf("t.assert() requires bool argument, got %T (%v)", v, v)
+		return nil, fmt.Errorf("t.assert() requires bool argument, got %s (%v)", ValueTypeName(v), v)
 	}
 	if b {
 		return nil, nil

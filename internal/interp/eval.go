@@ -1205,7 +1205,7 @@ func (env *Env) Eval(e ir.Expr) (any, error) {
 		}
 		b, ok := cond.(bool)
 		if !ok {
-			return nil, fmt.Errorf("ternary condition must be bool, got %T", cond)
+			return nil, fmt.Errorf("ternary condition must be bool, got %s", ValueTypeName(cond))
 		}
 		if b {
 			return env.Eval(n.Then)
@@ -1528,7 +1528,7 @@ func (env *Env) evalSelect(e *ir.Select) (any, error) {
 			return intrinsics["list.length"]([]any{obj})
 		}
 	}
-	return nil, fmt.Errorf("cannot select field %q on %T", e.Field, obj)
+	return nil, fmt.Errorf("cannot select field %q on %s", e.Field, typeNameOf(e.Operand, obj))
 }
 
 // instanceVar is the var named field of the instance a node handle m names,
@@ -1621,7 +1621,7 @@ func (env *Env) evalIndex(e *ir.Index) (any, error) {
 		// Miss → the zero value of the map's element type.
 		return zeroValueFor(e.Type), nil
 	}
-	return nil, fmt.Errorf("cannot index %T", obj)
+	return nil, fmt.Errorf("cannot index %s", typeNameOf(e.Operand, obj))
 }
 
 func (env *Env) evalConversion(e *ir.Conversion) (any, error) {
@@ -1923,14 +1923,14 @@ func (env *Env) binaryValues(e *ir.Binary, left, right any) (any, error) {
 		lb, ok1 := left.(bool)
 		rb, ok2 := right.(bool)
 		if !ok1 || !ok2 {
-			return nil, fmt.Errorf("&& requires bool operands, got %T and %T", left, right)
+			return nil, fmt.Errorf("&& requires bool operands, got %s and %s", ValueTypeName(left), ValueTypeName(right))
 		}
 		return lb && rb, nil
 	case ast.BinOr:
 		lb, ok1 := left.(bool)
 		rb, ok2 := right.(bool)
 		if !ok1 || !ok2 {
-			return nil, fmt.Errorf("|| requires bool operands, got %T and %T", left, right)
+			return nil, fmt.Errorf("|| requires bool operands, got %s and %s", ValueTypeName(left), ValueTypeName(right))
 		}
 		return lb || rb, nil
 	case ast.BinLt, ast.BinLte, ast.BinGt, ast.BinGte:
@@ -1980,7 +1980,7 @@ func (env *Env) evalUnary(e *ir.Unary) (any, error) {
 	case ast.UnaryNot:
 		b, ok := v.(bool)
 		if !ok {
-			return nil, fmt.Errorf("! requires bool operand, got %T", v)
+			return nil, fmt.Errorf("! requires bool operand, got %s", ValueTypeName(v))
 		}
 		return !b, nil
 	case ast.UnaryNeg:
@@ -2469,7 +2469,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		if list, ok := recv.([]any); ok && len(rest) == 1 {
 			lv, ok := rest[0].(*LambdaValue)
 			if !ok {
-				return nil, fmt.Errorf("filter requires a lambda, got %T", rest[0])
+				return nil, fmt.Errorf("filter requires a lambda, got %s", ValueTypeName(rest[0]))
 			}
 			var out []any
 			for _, item := range list {
@@ -2490,7 +2490,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		if list, ok := recv.([]any); ok && len(rest) == 1 {
 			lv, ok := rest[0].(*LambdaValue)
 			if !ok {
-				return nil, fmt.Errorf("map requires a lambda, got %T", rest[0])
+				return nil, fmt.Errorf("map requires a lambda, got %s", ValueTypeName(rest[0]))
 			}
 			out := make([]any, len(list))
 			for i, item := range list {
@@ -2541,7 +2541,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		if list, ok := recv.([]any); ok && len(rest) == 1 {
 			lv, ok := rest[0].(*LambdaValue)
 			if !ok {
-				return nil, fmt.Errorf("sortBy requires a lambda, got %T", rest[0])
+				return nil, fmt.Errorf("sortBy requires a lambda, got %s", ValueTypeName(rest[0]))
 			}
 			sorted := slices.Clone(list)
 			var failed error
@@ -2588,7 +2588,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		}
 		return mapMethodResult(method, m, rest)
 	}
-	return nil, fmt.Errorf("unsupported method %q on %T", method, recv)
+	return nil, fmt.Errorf("unsupported method %q on %s", method, typeNameOf(recvExpr, recv))
 }
 
 // isListMutation is whether method is one of list's in-place mutations, which
@@ -2688,7 +2688,7 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 		case map[string]any:
 			o[fmt.Sprintf("%v", idx)] = newList
 		default:
-			return nil, fmt.Errorf("testrunner.writeBackList: cannot index %T", obj)
+			return nil, fmt.Errorf("cannot index %s", typeNameOf(t.Operand, obj))
 		}
 	default:
 		return nil, fmt.Errorf("testrunner.writeBackList: unhandled target ir.Expr %T", target)
@@ -3063,7 +3063,7 @@ func (env *Env) evalTailAware(e ir.Expr, fn *ir.Func) (any, []any, bool, error) 
 		}
 		b, ok := cond.(bool)
 		if !ok {
-			return nil, nil, false, fmt.Errorf("ternary condition must be bool, got %T", cond)
+			return nil, nil, false, fmt.Errorf("ternary condition must be bool, got %s", ValueTypeName(cond))
 		}
 		if b {
 			return env.evalTailAware(n.Then, fn)

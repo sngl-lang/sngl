@@ -62,7 +62,7 @@ func (env *Env) evalGRPCCall(call *ir.Call) (any, bool, error) {
 func (env *Env) grpcStream(rt *ir.Type, server, method string, requests, each, life any, req, resp *ir.Type) (any, bool, error) {
 	fn, ok := each.(*LambdaValue)
 	if !ok {
-		return nil, true, fmt.Errorf("grpc.stream: each is a %T, not a function", each)
+		return nil, true, fmt.Errorf("grpc.stream: each is a %s, not a function", ValueTypeName(each))
 	}
 	reqPlan := ir.PlanCodec(env.boundType(req), ir.CodecProto).Root
 	respPlan := ir.PlanCodec(env.boundType(resp), ir.CodecProto).Root
