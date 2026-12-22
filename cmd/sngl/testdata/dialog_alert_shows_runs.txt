@@ -9,24 +9,24 @@
 exec sh -c 'cat native.sngl go.txt > go_win32.sngl; cat native.sngl c.txt > c_win32.sngl; for l in go c; do sed "s/sources=/pkgConfig=[\"gtk4\"], sources=/" ${l}_win32.sngl > ${l}_gtk4.sngl; done'
 sngl run --platform win32 go_win32.sngl
 cmp stdout want.txt
-stderr 'error: nobody sees'
+[toolchain] stderr 'error: nobody sees'
 sngl test --platform win32 go_win32.sngl
 stdout '1 tests, 0 failures'
 sngl run --target cwin32 c_win32.sngl
 cmp stdout want.txt
-stderr 'error: nobody sees'
+[toolchain] stderr 'error: nobody sees'
 sngl test --target cwin32 c_win32.sngl
 stdout '1 tests, 0 failures'
 
 [!gtk4] skip 'gtk4 needs its development libraries to build'
 sngl run --platform gtk4 go_gtk4.sngl
 cmp stdout want.txt
-stderr 'error: nobody sees'
+[toolchain] stderr 'error: nobody sees'
 sngl test --platform gtk4 go_gtk4.sngl
 stdout '1 tests, 0 failures'
 sngl run --target cgtk4 c_gtk4.sngl
 cmp stdout want.txt
-stderr 'error: nobody sees'
+[toolchain] stderr 'error: nobody sees'
 sngl test --target cgtk4 c_gtk4.sngl
 stdout '1 tests, 0 failures'
 
