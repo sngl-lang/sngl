@@ -66,6 +66,37 @@ stdout 'ok   2 tests, 0 failures'
 sngl test --platform=html alias.sngl
 stdout 'ok   2 tests, 0 failures'
 
+# twice.sngl: an argument that does something is evaluated once, where the
+# event is raised, whether its handler reads it twice or not at all.
+
+sngl test --platform=none twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=fyne --language=go twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+# order.sngl: a handler reading its parameter beside a call that moves the
+# argument's state, `record(bump(), at)` and `slots[at] = bump()`. Go
+# evaluates the call before the index, JavaScript after, so the parameter is
+# a temp declared where the event is raised, never the argument again.
+# Neither statement depends on that order: a parameter reads what was raised,
+# and bump writes the state the argument read, not the parameter.
+
+sngl test --platform=none order.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=html order.sngl
+stdout 'ok   2 tests, 0 failures'
+
+sngl test --platform=bubbletea --language=go order.sngl
+stdout 'ok   2 tests, 0 failures'
+
 # closure.sngl: a local of the raising function is no value when a closure
 # can store to it -- one the raising function made, which the handler calls,
 # or the raising function itself after the raise, read by a closure the
@@ -355,6 +386,89 @@ func testRefLoopVar(t test.Test, c main) {
 ui.app {
     main
 }
+-- twice.sngl --
+import macro "sngl:macro"
+import test "sngl:test"
+import ui "sngl:ui"
+
+var counter = 0
+
+#[macro.untracked]
+func bump() int {
+    counter = counter + 1
+    return counter
+}
+
+component row(@pick(at int)) ui.node {
+    ui.button #hit(text="x", @click { pick(bump()) })
+}
+
+component main ui.node {
+    var got = 0
+    var other = 0
+    ui.vbox {
+        row #r(@pick(at) { got = at + at })
+        row #s(@pick(at) { other = 1 })
+    }
+}
+
+func testTwice(t test.Test, c main) {
+    c.r.hit.click()
+    t.assert(c.got == 2)
+    c.s.hit.click()
+    t.assert(counter == 2)
+}
+
+ui.app {
+    main
+}
+-- order.sngl --
+import macro "sngl:macro"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct entry {
+    n int
+}
+
+var items = [entry{n=0}]
+var slots = [0, 0, 0]
+var got = 0
+
+#[macro.untracked]
+func bump() int {
+    items[0] = entry{n=items[0].n + 1}
+    return 5
+}
+
+func record(a int, b int) {
+    got = b
+}
+
+component row(@pick(at int)) ui.node {
+    ui.button #hit(text="x", @click { pick(items[0].n) })
+}
+
+component main ui.node {
+    ui.vbox {
+        row #a(@pick(at) { record(bump(), at) })
+        row #b(@pick(at) { slots[at] = bump() })
+    }
+}
+
+func testSiblingCall(t test.Test, c main) {
+    c.a.hit.click()
+    t.assert(got == 0)
+}
+
+func testIndexBeforeCall(t test.Test, c main) {
+    c.b.hit.click()
+    t.assert(slots[0] == 5)
+}
+
+ui.app {
+    main
+}
 -- assign.sngl --
 import test "sngl:test"
 import ui "sngl:ui"
@@ -513,7 +627,7 @@ ui.app {
     page
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:3b12d9daebcd06f5e58d4d1e308296ee
+sha256:78f6b8eb9268f7d0c5bb6cd870088219
 {
   "results": [
     {
@@ -523,7 +637,7 @@ sha256:3b12d9daebcd06f5e58d4d1e308296ee
   ]
 }
 -- testrun/android/kotlin/moved.sngl/main/1 --
-sha256:ba629f4a099c2e320f5d33e7df826e90
+sha256:c89c80dc32cf9ad66d389d268019b17a
 {
   "results": [
     {
@@ -537,7 +651,7 @@ sha256:ba629f4a099c2e320f5d33e7df826e90
   ]
 }
 -- testrun/android/kotlin/nested.sngl/main/1 --
-sha256:4bf6cbdd7336af1451bf2e2cb2b6e3b7
+sha256:6b03a1d7d2412411c5695d93bfb065bf
 {
   "results": [
     {
@@ -547,7 +661,7 @@ sha256:4bf6cbdd7336af1451bf2e2cb2b6e3b7
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:116774b766951dad4f88eaae13bd1a8e
+sha256:ad5b10bec9a3e2767abb147fb8fab527
 {
   "results": [
     {
@@ -557,7 +671,7 @@ sha256:116774b766951dad4f88eaae13bd1a8e
   ]
 }
 -- testrun/bubbletea/go/assign.sngl/main/1 --
-sha256:9339dab05d0f48c98b9816ba6060d196
+sha256:b6eaf8f0dc76a29c07838dd2d1e1df9d
 {
   "results": [
     {
@@ -567,7 +681,7 @@ sha256:9339dab05d0f48c98b9816ba6060d196
   ]
 }
 -- testrun/bubbletea/go/closure.sngl/main/1 --
-sha256:0f1d95774af66827ba071165f362f0c6
+sha256:6a5b7a860ee161e9359330eb01dd64df
 {
   "results": [
     {
@@ -581,7 +695,7 @@ sha256:0f1d95774af66827ba071165f362f0c6
   ]
 }
 -- testrun/bubbletea/go/nested.sngl/main/1 --
-sha256:bbccfd4356dc641c4a3d9ee3b0b0245e
+sha256:1417c9817a9a45c709f0182808a36a55
 {
   "results": [
     {
@@ -590,8 +704,22 @@ sha256:bbccfd4356dc641c4a3d9ee3b0b0245e
     }
   ]
 }
+-- testrun/bubbletea/go/order.sngl/main/1 --
+sha256:bf1e39211989223496d10bdfff146dfe
+{
+  "results": [
+    {
+      "Desc": "IndexBeforeCall",
+      "Passed": true
+    },
+    {
+      "Desc": "SiblingCall",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/bubbletea/go/rows.sngl/page/1 --
-sha256:11cbfd24c52ecbf67790d71770abf4b2
+sha256:191bc0673eb99be2c72215e8dcbe23e6
 {
   "results": [
     {
@@ -604,8 +732,18 @@ sha256:11cbfd24c52ecbf67790d71770abf4b2
     }
   ]
 }
+-- testrun/bubbletea/go/twice.sngl/main/1 --
+sha256:4e5c1f3f250d10a094c281792bb6dfbf
+{
+  "results": [
+    {
+      "Desc": "Twice",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:ad4a89ebdea9c555507530e371498220
+sha256:75b4d7f3f5ba465076fbc4779d5bede9
 {
   "results": [
     {
@@ -615,7 +753,7 @@ sha256:ad4a89ebdea9c555507530e371498220
   ]
 }
 -- testrun/fyne/go/rows.sngl/page/1 --
-sha256:dd2db3017d8b5a30b6206a9f840f53d3
+sha256:11031bfe4beeedf63a0778c4f2c54b34
 {
   "results": [
     {
@@ -628,8 +766,18 @@ sha256:dd2db3017d8b5a30b6206a9f840f53d3
     }
   ]
 }
+-- testrun/fyne/go/twice.sngl/main/1 --
+sha256:299b8361b4ea0ece89179250840b0b86
+{
+  "results": [
+    {
+      "Desc": "Twice",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:dcf2d0b994cf77c1ab8ea04da74acc30
+sha256:ec94e31d47a18b1114ad38e11c626836
 {
   "results": [
     {
@@ -639,7 +787,7 @@ sha256:dcf2d0b994cf77c1ab8ea04da74acc30
   ]
 }
 -- testrun/gtk4/go/rows.sngl/page/1 --
-sha256:0b4744959562f269c7bc91f707b12e9e
+sha256:3f603edba325f9efa2568f2fb378f923
 {
   "results": [
     {
@@ -653,7 +801,7 @@ sha256:0b4744959562f269c7bc91f707b12e9e
   ]
 }
 -- testrun/html/none/alias.sngl/main/1 --
-sha256:2412bab46e5fbecb272b79e18b598500
+sha256:b3fa2100ede13418334c7f4a072cfeab
 {
   "results": [
     {
@@ -667,7 +815,7 @@ sha256:2412bab46e5fbecb272b79e18b598500
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:02957731a55026a973a13008c28fec2a
+sha256:7b1b01651a16670866aea72a6768f91c
 {
   "results": [
     {
@@ -677,7 +825,7 @@ sha256:02957731a55026a973a13008c28fec2a
   ]
 }
 -- testrun/html/none/assign.sngl/main/1 --
-sha256:02c1a645b281541018c40bf5a7970a14
+sha256:22adc069e5da1b77bc20af624a1d06bb
 {
   "results": [
     {
@@ -687,7 +835,7 @@ sha256:02c1a645b281541018c40bf5a7970a14
   ]
 }
 -- testrun/html/none/closure.sngl/main/1 --
-sha256:36b10ae976a49a8463cc4269622bfa8c
+sha256:85d68abecb07089ee6cfa8ae533a737e
 {
   "results": [
     {
@@ -701,7 +849,7 @@ sha256:36b10ae976a49a8463cc4269622bfa8c
   ]
 }
 -- testrun/html/none/nested.sngl/main/1 --
-sha256:0799ee8bbdfea7a89ca839eec06e9fe1
+sha256:92ec54758ea869ed1f8ca0a39b3ca647
 {
   "results": [
     {
@@ -710,8 +858,22 @@ sha256:0799ee8bbdfea7a89ca839eec06e9fe1
     }
   ]
 }
+-- testrun/html/none/order.sngl/main/1 --
+sha256:6a0dfd9307abbb2f1b8ccb4c36e310f7
+{
+  "results": [
+    {
+      "Desc": "IndexBeforeCall",
+      "Passed": true
+    },
+    {
+      "Desc": "SiblingCall",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/html/none/rows.sngl/page/1 --
-sha256:184847ba8dd4bf40bb44207932c23917
+sha256:f87a6a7edd34ada7f2b4957fe0eb62e1
 {
   "results": [
     {
@@ -720,6 +882,16 @@ sha256:184847ba8dd4bf40bb44207932c23917
     },
     {
       "Desc": "ARowRaisesTheItemItWasDrawnWith",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/twice.sngl/main/1 --
+sha256:45d1057cc947675ba171ede125ea1de2
+{
+  "results": [
+    {
+      "Desc": "Twice",
       "Passed": true
     }
   ]

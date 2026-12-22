@@ -1,4 +1,5 @@
-# `match var v = subject` on every target: a subject that calls, an option narrows to its element past the null arm, the name is a
+# `match var v = subject` on every target: a subject that calls is called
+# once, an option narrows to its element past the null arm, the name is a
 # writable local in a block run imperatively, and is read in place in a view.
 
 sngl test --platform=none app.sngl
@@ -26,6 +27,7 @@ stdout '4 tests, 0 failures'
 // is the subject, and the subject's element where the subject is an option
 // the arm is not taken on null.
 
+import macro "sngl:macro"
 import . "sngl:test"
 import . "sngl:ui"
 
@@ -37,10 +39,16 @@ func name(s Status) => match s {
     pending => "waiting"
 }
 
-func roll(times int) => times * 7
+var rolls = 0
+
+#[macro.untracked]
+func roll() int {
+    rolls = rolls + 1
+    return rolls * 7
+}
 
 // A subject that calls something is called once, and the name reads that.
-func describe(times int) => match var n = roll(times) {
+func describe() => match var n = roll() {
     7 => "seven"
     else => "rolled {n}"
 }
@@ -85,9 +93,10 @@ component panel node {
     button #set(text="Set", @click { maybe = Status.pending })
 }
 
-func testCall(t Test, c panel) {
-    t.assert(describe(1) == "seven")
-    t.assert(describe(2) == "rolled 14")
+func testOnce(t Test, c panel) {
+    t.assert(describe() == "seven")
+    t.assert(describe() == "rolled 14")
+    t.assert(rolls == 2)
 }
 
 func testNarrow(t Test, c panel) {
@@ -111,19 +120,19 @@ func testView(t Test, c panel) {
     t.assert(c.named != null)
 }
 -- testrun/android/kotlin/app.sngl/panel/1 --
-sha256:747e0a67461095c37033584a33bedf06
+sha256:ad568d08d291070af5f235b315fe7493
 {
   "results": [
-    {
-      "Desc": "Call",
-      "Passed": true
-    },
     {
       "Desc": "Local",
       "Passed": true
     },
     {
       "Desc": "Narrow",
+      "Passed": true
+    },
+    {
+      "Desc": "Once",
       "Passed": true
     },
     {
@@ -133,19 +142,19 @@ sha256:747e0a67461095c37033584a33bedf06
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panel/1 --
-sha256:ea1d64e53be566d0a302e1f235ca7e27
+sha256:c78e831c2eaffd35d51d8d0f93c64b8e
 {
   "results": [
-    {
-      "Desc": "Call",
-      "Passed": true
-    },
     {
       "Desc": "Local",
       "Passed": true
     },
     {
       "Desc": "Narrow",
+      "Passed": true
+    },
+    {
+      "Desc": "Once",
       "Passed": true
     },
     {
@@ -155,19 +164,19 @@ sha256:ea1d64e53be566d0a302e1f235ca7e27
   ]
 }
 -- testrun/fyne/go/app.sngl/panel/1 --
-sha256:b704319e4b8dd7c12652dce179d076be
+sha256:b93ee68007e1c7554ec88407ac2c2886
 {
   "results": [
-    {
-      "Desc": "Call",
-      "Passed": true
-    },
     {
       "Desc": "Local",
       "Passed": true
     },
     {
       "Desc": "Narrow",
+      "Passed": true
+    },
+    {
+      "Desc": "Once",
       "Passed": true
     },
     {
@@ -177,19 +186,19 @@ sha256:b704319e4b8dd7c12652dce179d076be
   ]
 }
 -- testrun/gtk4/go/app.sngl/panel/1 --
-sha256:500be48ef8d9bf81c8a5a8aeb8165a37
+sha256:2f346f01f4a67f6626cd7c1772dfc9a8
 {
   "results": [
-    {
-      "Desc": "Call",
-      "Passed": true
-    },
     {
       "Desc": "Local",
       "Passed": true
     },
     {
       "Desc": "Narrow",
+      "Passed": true
+    },
+    {
+      "Desc": "Once",
       "Passed": true
     },
     {
@@ -199,19 +208,19 @@ sha256:500be48ef8d9bf81c8a5a8aeb8165a37
   ]
 }
 -- testrun/html/none/app.sngl/panel/1 --
-sha256:a4db3f592b11b08c9a2267e03a76c33d
+sha256:693a773b1be893c0f5552a1bee618812
 {
   "results": [
-    {
-      "Desc": "Call",
-      "Passed": true
-    },
     {
       "Desc": "Local",
       "Passed": true
     },
     {
       "Desc": "Narrow",
+      "Passed": true
+    },
+    {
+      "Desc": "Once",
       "Passed": true
     },
     {

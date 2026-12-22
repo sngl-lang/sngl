@@ -1,6 +1,7 @@
-import . "sngl:ui"
-import . "sngl:test"
 import "sngl:i18n"
+import macro "sngl:macro"
+import . "sngl:test"
+import . "sngl:ui"
 
 // i18n.tr and i18n.format take their arguments as a struct whose fields are
 // the template's placeholders, and the template as written.
@@ -11,8 +12,13 @@ struct Who {
 
 component Greeter node {
     var who = Who{name="Ada", count=3}
+    var calls = 0
 
-    func next() => Who{name=who.name, count=who.count + 1}
+    #[macro.untracked]
+    func next() Who {
+        calls = calls + 1
+        return who
+    }
 
     func literal() => i18n.format(`Hello, {name}!`, {name=who.name})
     func named() => i18n.format(`{name} has {count, plural, one{# item} other{# items}}`, who)
@@ -31,9 +37,10 @@ func testNamedStruct(t Test, c Greeter) {
     t.assert(c.named() == "Ada has 3 items")
 }
 
-func testComputed(t Test, c Greeter) {
+func testComputedOnce(t Test, c Greeter) {
     t.setContext(i18n.locale, "en")
-    t.assert(c.computed() == "Ada:4")
+    t.assert(c.computed() == "Ada:3")
+    t.assert(c.calls == 1)
 }
 
 func testTranslated(t Test, c Greeter) {
