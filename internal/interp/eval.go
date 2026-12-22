@@ -1618,6 +1618,10 @@ func (env *Env) evalIndex(e *ir.Index) (any, error) {
 		if v, ok := m[key]; ok {
 			return v, nil
 		}
+		// Nobody acquired an owned type's zero, so nobody owes its release.
+		held := env.handles
+		env.handles = nil
+		defer func() { env.handles = held }()
 		return env.zeroOf(e.Type)
 	}
 	return nil, fmt.Errorf("cannot index %T", obj)
