@@ -395,12 +395,14 @@ func stateTypeArg(bind irAndroidBind, initVal string) string {
 // listStateInitKt renders the right-hand side of a list-typed state
 // declaration: a SnapshotStateList built from the var's initializer.
 func listStateInitKt(kc *kotlin.KtIRContext, bind irAndroidBind, initVal string) string {
-	listOf := "mutableListOf"
-	if !bind.untracked {
-		listOf = kc.Name(ktMutableStateListOf)
+	listOf := func() string {
+		if bind.untracked {
+			return "mutableListOf"
+		}
+		return kc.Name(ktMutableStateListOf)
 	}
 	if ll, ok := bind.initEx.(*ir.ListLit); ok && len(ll.Elems) == 0 {
-		return listOf + "<" + listElementTypeKt(bind.ktType) + ">()"
+		return listOf() + "<" + listElementTypeKt(bind.ktType) + ">()"
 	}
 	elems := initVal
 	if strings.HasPrefix(elems, "listOf(") && strings.HasSuffix(elems, ")") {
@@ -412,9 +414,9 @@ func listStateInitKt(kc *kotlin.KtIRContext, bind irAndroidBind, initVal string)
 		return initVal + "." + kc.Name(ktToMutableStateList) + "()"
 	}
 	if elems == "" {
-		return listOf + "<" + listElementTypeKt(bind.ktType) + ">()"
+		return listOf() + "<" + listElementTypeKt(bind.ktType) + ">()"
 	}
-	return listOf + "(" + elems + ")"
+	return listOf() + "(" + elems + ")"
 }
 
 // untrackedCellKt holds an untracked var of a component composed on its own,
