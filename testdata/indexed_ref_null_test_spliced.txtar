@@ -2552,7 +2552,7 @@ fun Step(n: Int = 0, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = 
 @Composable
 fun __block_state0(n: String, skip: String, __ctx_flexShare: (Float) -> androidx.compose.ui.Modifier = snglFlexShare, onSkip: ((String) -> Unit)? = null) {
     var local by remember { mutableStateOf(0) }
-    val shout__inst1 by remember { derivedStateOf { (n + "!") } }
+    val shout__inst1 by remember(n) { derivedStateOf { (n + "!") } }
 
     Text(text = local.toString(), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
     if ((n != skip)) {
@@ -3737,6 +3737,6 @@ pass sha256:55abc6dec0084b968bedd3d91c7b3708
 -- run/go/fyne --
 pass sha256:7e1467ec69dc3f8a997862034182067b
 -- run/kotlin/android --
-pass sha256:8078767ec2a93d26f5fceb65b3f74b7a
+pass sha256:a6f177a9ae347e2e56be7e365bf85bd5
 -- run/none/html --
 pass sha256:7f876d18de043a2f99b707f9e33f24f0

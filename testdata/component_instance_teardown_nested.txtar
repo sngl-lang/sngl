@@ -667,6 +667,7 @@ type Nest__inst struct {
 	__inst1_live        map[string]*Nest__inst
 	__rendering0        bool
 	__renderAgain0      bool
+	__ticket            string
 	__n0                cgo.Widget
 }
 
@@ -842,6 +843,9 @@ type snglState struct {
 	__inst3_live   map[string]*Nest__inst
 	__rendering1   bool
 	__renderAgain1 bool
+	__building     bool
+	__heldTickets  int
+	__held_nest    map[string]*Nest__inst
 	drop           cgo.Widget
 	__n1           cgo.Widget
 }
@@ -3765,7 +3769,13 @@ func Nest__new(tag string, depth int, note func(string), __depth int) *Nest__ins
 	})
 	_rtBoxAppend(__self.__root, __self.__n0)
 	Nest__renderSlot0(__self, __self.__root)
-	Nest__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_nest[__self.__ticket] = __self
+	} else {
+		Nest__effects0_settle(__self)
+	}
 	return __self
 }
 
@@ -3961,6 +3971,7 @@ func Nest__renderSlot0(__self *Nest__inst, parent cgo.Widget) {
 }
 
 func Nest__destroy(__self *Nest__inst) {
+	delete(m.__held_nest, __self.__ticket)
 	Nest__snglTeardown(__self)
 	return
 }
@@ -4070,6 +4081,20 @@ func Drop_clicked_handler() {
 	__renderSlot1(m.__root)
 }
 
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_nest[__key]; return __ok }() {
+			__inst := m.__held_nest[__key]
+			delete(m.__held_nest, __key)
+			Nest__effects0_settle(__inst)
+		}
+	}
+}
+
 func snglInit() {
 	m = &snglState{}
 	m._attached = []cgo.Widget{}
@@ -4083,9 +4108,13 @@ func snglInit() {
 	m.__inst3_live = map[string]*Nest__inst{}
 	m.__rendering1 = false
 	m.__renderAgain1 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_nest = map[string]*Nest__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__root = _rtContents()
 	m.drop = cgo.GtkButtonNew()
 	cgo.GtkButtonSetLabel((cgo.PGtkButton)(unsafe.Pointer(m.drop)), "drop")
@@ -4099,6 +4128,7 @@ func snglBuild() {
 	_rtBoxAppend(m.__root, m.__n1)
 	__renderSlot1(m.__root)
 	_appAttach(m.__root)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -4188,6 +4218,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.DisposableEffect
 
 class Test {
@@ -4260,9 +4291,12 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
 fun Nest(tag: String = "", depth: Int = 0, note: (String) -> Unit, __depth: Int = 0) {
     val kids = remember { ((if ((depth > 0)) listOf((tag + "-")) else listOf<String>())).toMutableList().toMutableStateList() }
 
+    val __unmount1 = rememberUpdatedState({
+        note(tag)
+    })
     DisposableEffect(tag) {
         onDispose {
-            note(tag)
+            __unmount1.value()
         }
     }
     Text(text = (("[" + tag) + "]"), modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
@@ -4730,9 +4764,9 @@ window.__sngl_boot = () => {
 -- run/go/fyne --
 pass sha256:cd4c6e33a54416af2cce586e553c47ab
 -- run/go/gtk4 --
-pass sha256:4d8d531f93eb7a9d32769662bafd4085
+pass sha256:882f96a22f8e67dc573e2b145e575a4b
 -- run/kotlin/android --
-pass sha256:78eb129be082357890c94ed004922b39
+pass sha256:cf222ef2338044c9225800706201f5d9
 -- run/none/html --
 pass sha256:751fe481347347021a6c3f51c4ff9a82
 -- testrun/html/none/component_instance_teardown_nested.sngl/main/1 --

@@ -59,7 +59,7 @@ func TestSurvivingComponentRemembersItsOwnState(t *testing.T) {
 	for _, want := range []string{
 		"var clicks by remember { mutableStateOf(0) }",
 		`val tags = remember { mutableStateListOf("a") }`,
-		"val label by remember { derivedStateOf {",
+		"val label by remember(name) { derivedStateOf {",
 		"fun bump() {",
 	} {
 		if !strings.Contains(cardFn, want) {

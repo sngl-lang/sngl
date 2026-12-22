@@ -544,6 +544,16 @@ replacement, and the caller's `@insert` heard an `@update`. A component built at
 run time still reports one, since what crosses is a value
 (`cmd/sngl/testdata/two_way_list_in_place_runs.txt`).
 
+**What a composable remembers reads the props it holds now.** A prop on android
+is a parameter, which no snapshot observes, so whatever outlives a composition
+captures the props of the one that wrote it: a computed is remembered by the
+props it reads (`propsRead`), an `@unmount` that reads a prop, a loop's variable
+or a function or handler of the component is held in `rememberUpdatedState`
+(`holdUnmount`), and the readers a test build registers are registered again
+when a prop they read changes. A copy told
+apart by its position said goodbye to the element it mounted with
+(`cmd/sngl/testdata/copy_reads_the_prop_it_holds_runs.txt`).
+
 **A two-way prop the caller leaves unbound is state of the instance**
 (`ir.UnboundProps`): a cell that starts from what the call site gave the prop,
 or its default, or its type's zero, and that the host's reports write, as if
