@@ -424,3 +424,22 @@ component show(
 ) {}
 `)
 }
+
+// Names listed before a type share it, so an atom the source set apart from
+// a payload with a `;` is never printed in its list.
+func TestFormatEnumSharedPayload(t *testing.T) {
+	for _, tc := range []struct{ name, src, want string }{
+		{"one line", "enum E { a, b int }", "enum E { a, b int }"},
+		{"each its own", "enum E { ok T, failed Failure }", "enum E { ok T, failed Failure }"},
+		{"atom after a semicolon", "enum E { a; b int }", "enum E {\n    a\n    b int\n}"},
+		{"list across lines", "enum E {\n    a,\n    b int\n    long string\n    c\n}", "enum E {\n    a, b int\n    long string\n    c\n}"},
+		{"aligned", "enum E {\n    a, b int // both\n    long string // one\n}", "enum E {\n    a, b int    // both\n    long string // one\n}"},
+		{"comment among the names", "enum E {\n    a, // first\n    b int\n}", "enum E {\n    a int // first\n    b int\n}"},
+		{"mark among the names", "enum E {\n    a,\n    #[m.x]\n    b int\n}", "enum E {\n    a int\n    #[m.x]\n    b int\n}"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			assertFormat(t, tc.src, tc.want)
+			assertFormat(t, tc.want, tc.want)
+		})
+	}
+}

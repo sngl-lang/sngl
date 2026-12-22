@@ -1,0 +1,49 @@
+// Names listed with commas share the type written after the last of them, as
+// a struct's fields do. An atom is written on its own line or after a `;`.
+
+import "sngl:test"
+
+struct Failure {
+    message string
+}
+
+enum Event {
+    idle
+    moved, dragged int
+    renamed        string
+    lost           Failure
+}
+
+enum Edge { from, to int }
+
+enum Both { ok int, failed string }
+
+enum Turn { left, right }
+
+func distance(e Event) => match var v = e {
+    idle => 0
+    moved => v
+    dragged => v * 10
+    renamed => v.length
+    lost => v.message.length
+}
+
+func testShared(t test.Test) {
+    t.assert(distance({moved=3}) == 3)
+    t.assert(distance({dragged=3}) == 30)
+    t.assert(distance({renamed="abcd"}) == 4)
+    t.assert(distance({lost={message="ab"}}) == 2)
+    t.assert(distance(Event.idle) == 0)
+}
+
+func testOneLine(t test.Test) {
+    var edge = Edge{from=4}
+    t.assert(edge.from == 4)
+    t.assert(edge.to == null)
+    t.assert(Turn.left != Turn.right)
+}
+
+func testEachItsOwn(t test.Test) {
+    t.assert(Both{ok=2}.ok == 2)
+    t.assert(Both{failed="no"}.failed == "no")
+}

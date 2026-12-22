@@ -393,7 +393,7 @@ func (env *Env) execAssign(s *ir.Assign) error {
 			m[target.Field] = nv
 			return nil
 		}
-		return fmt.Errorf("cannot assign to field on %T", obj)
+		return fmt.Errorf("cannot assign to field %q on %s", target.Field, typeNameOf(target.Operand, obj))
 	case *ir.Index:
 		obj, err := env.Eval(target.Operand)
 		if err != nil {
@@ -430,7 +430,7 @@ func (env *Env) execAssign(s *ir.Assign) error {
 			env.noteWrite(target, writeReplace, 0, nil)
 			return nil
 		}
-		return fmt.Errorf("cannot index-assign to %T", obj)
+		return fmt.Errorf("cannot index-assign to %s", typeNameOf(target.Operand, obj))
 	case *ir.Unary:
 		// `*n = val` — whole-element write through an &-bound loop element
 		// (`for var &n = list { n = … }`). The operand is a listRef; write back.
@@ -448,7 +448,7 @@ func (env *Env) execAssign(s *ir.Assign) error {
 				env.noteWrite(target, writeReplace, 0, nil)
 				return nil
 			}
-			return fmt.Errorf("cannot deref-assign to %T", obj)
+			return fmt.Errorf("cannot deref-assign to %s", typeNameOf(target.Operand, obj))
 		}
 	}
 	return fmt.Errorf("invalid assignment target %T", s.Target)
@@ -586,7 +586,7 @@ func (env *Env) execFor(s *ir.For) error {
 		// of the two produced it, and neither is walked by building the other.
 		n, at, isIterable := asIterable(iter)
 		if !isIterable {
-			return fmt.Errorf("for iterator must be list or map, got %T", iter)
+			return fmt.Errorf("for iterator must be list or map, got %s", ValueTypeName(iter))
 		}
 		if n == 0 {
 			return env.execStmts(s.Else)
@@ -627,7 +627,7 @@ func (env *Env) execLoop(s *ir.For, cond ir.Expr) error {
 			}
 			ok, isBool := v.(bool)
 			if !isBool {
-				return fmt.Errorf("for condition must be bool, got %T", v)
+				return fmt.Errorf("for condition must be bool, got %s", ValueTypeName(v))
 			}
 			if !ok {
 				// The body never ran: that is what the else case is.

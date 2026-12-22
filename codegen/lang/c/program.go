@@ -7,6 +7,7 @@ import (
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/assertmsg"
 	"duckfam.us/sngl/ir"
 )
 
@@ -99,8 +100,17 @@ func strayClosures(pkg *ir.Package, root any, write func(*ir.Func)) {
 func WriteTests(fe *FileEmitter, pkg *ir.Package, step, reset string) error {
 	ctx := fe.Context()
 	prev, prevTypes := ctx.Native, ctx.Types
+	written := map[*ir.Call]ast.Expr{}
+	for _, fn := range pkg.Funcs {
+		_ = ir.Walk(fn, func(n ir.Node) error {
+			if cs, ok := n.(*ir.CallStmt); ok {
+				written[cs.Call] = assertmsg.Written(cs.AST)
+			}
+			return nil
+		})
+	}
 	ctx.Native = func(c *Context, n *ir.Call) (string, bool) {
-		if out, ok := testCall(pkg, c, n, step); ok {
+		if out, ok := testCall(pkg, c, n, step, written[n]); ok {
 			return out, true
 		}
 		if prev != nil {
@@ -196,7 +206,7 @@ func mounts(fn *ir.Func) bool {
 
 // testCall is n as the test being written makes it, or false where n is no
 // call only a test makes.
-func testCall(pkg *ir.Package, ctx *Context, n *ir.Call, step string) (string, bool) {
+func testCall(pkg *ir.Package, ctx *Context, n *ir.Call, step string, written ast.Expr) (string, bool) {
 	// The test a call is made through: the test's own, or a helper's
 	// parameter it was handed.
 	t := func() string { return ctx.EvalExpr(n.Args[0].Value) }
@@ -209,7 +219,7 @@ func testCall(pkg *ir.Package, ctx *Context, n *ir.Call, step string) (string, b
 		if ir.IsTestCall(n, ir.TestMustID) {
 			fail, word = "sngl_test_fail_now", "must"
 		}
-		return "((" + cond + ") ? (void)0 : " + fail + "(" + t() + ", " + StringLiteral(word+" failed: "+cond) + "))", true
+		return "((" + cond + ") ? (void)0 : " + fail + "(" + t() + ", " + assertMessage(ctx, n.Args[1].Value, written, word) + "))", true
 	case ir.IsTestCall(n, ir.TestWaitID):
 		pred := n.Args[1].Value
 		fnT := ctx.TypeName(pred.ExprType())
@@ -223,6 +233,46 @@ func testCall(pkg *ir.Package, ctx *Context, n *ir.Call, step string) (string, b
 		return "(void)0", true
 	}
 	return "", false
+}
+
+// assertMessage is what an assertion of e reports when it fails, as a string
+// expression.
+func assertMessage(ctx *Context, e ir.Expr, written ast.Expr, name string) string {
+	out, text := "", name+" failed: "
+	add := func(s string) {
+		if out == "" {
+			out = s
+			return
+		}
+		out = "sngl_concat(" + out + ", " + s + ")"
+	}
+	for _, p := range assertmsg.Of(e, written, assertmsg.Scalar) {
+		if p.Value == nil {
+			text += p.Text
+			continue
+		}
+		value := ctx.EvalExpr(p.Value)
+		switch p.Value.ExprType().Kind {
+		case ir.TypeString:
+			text += "\""
+		case ir.TypeInt:
+			value = "sngl_int_format(" + value + ")"
+		case ir.TypeFloat:
+			value = "sngl_float_format(" + value + ")"
+		case ir.TypeBool:
+			value = "sngl_bool_format(" + value + ")"
+		}
+		add(StringLiteral(text))
+		add(value)
+		text = ""
+		if p.Value.ExprType().Kind == ir.TypeString {
+			text = "\""
+		}
+	}
+	if text != "" {
+		add(StringLiteral(text))
+	}
+	return out
 }
 
 // SetContexts is stmts with each `t.setContext(name, v)` the write of v to the

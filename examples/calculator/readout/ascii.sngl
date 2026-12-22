@@ -45,7 +45,7 @@ func rowOf(lit list[Glyph], row int) string {
 // The box is a function of the entry and nothing else, so these are top-level
 // funcs rather than computeds on the component below: the component's only job
 // is to place the five lines.
-func rule() => repeat(BOX_H, calc.WIDTH * CELL_COLS + 2)
+func rule() => BOX_H.repeat(calc.WIDTH * CELL_COLS + 2)
 
 func boxTop() => BOX_TL + rule() + BOX_TR
 

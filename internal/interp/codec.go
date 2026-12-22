@@ -149,7 +149,7 @@ func (env *Env) answerRequest(call *ir.Call, hook any, method, url string, heade
 	case *ir.Func:
 		got, err = env.CallUserFuncValues(fn, []any{req})
 	default:
-		return nil, true, fmt.Errorf("http: an answer of %T is no function", hook)
+		return nil, true, fmt.Errorf("http: an answer of %s is no function", ValueTypeName(hook))
 	}
 	if err != nil {
 		return nil, true, err

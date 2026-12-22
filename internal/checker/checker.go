@@ -1193,6 +1193,20 @@ func compDeclPos(comp *ir.Component) ast.Pos {
 	return ast.Pos{}
 }
 
+// claimVar rules on a var's name in the scope registerVars binds it in: the
+// package's, or a body's, where any name already bound is a duplicate.
+func (c *checker) claimVar(pos ast.Pos, name string) bool {
+	if c.scope == c.symtab.Root {
+		return c.claimTopLevel(name, pos, bindDecl, "")
+	}
+	c.rejectReservedName(pos, name)
+	prev, dup := c.scope.LookupLocal(name)
+	if dup {
+		c.error(pos, "%q redeclared in this scope (previous declaration at %s)", name, declPos(prev))
+	}
+	return !dup
+}
+
 // bindVar binds a var or const from a registration path that serves both file
 // scope and a component or window body. At file scope the one-name rule
 // applies, so shadowing a lifted name stays legal; inside a body any name
@@ -2724,8 +2738,7 @@ func (c *checker) registerVars(decl *ast.VarDecl) {
 		anyAt := c.holdAny(decl, func() { typ = c.varSpecType(spec.Pos, spec.Names, spec.Type, spec.Default) })
 		var vars []*ir.Var
 		for _, name := range spec.Names {
-			if _, exists := c.scope.LookupLocal(name); exists {
-				c.error(decl.Pos, "duplicate declaration of %q", name)
+			if !c.claimVar(decl.Pos, name) {
 				continue
 			}
 			v := &ir.Var{
@@ -2737,7 +2750,7 @@ func (c *checker) registerVars(decl *ast.VarDecl) {
 			c.applyMarks(decl, v)
 			c.refuseVarHandlers(spec, name)
 			c.declPkg().Vars = append(c.declPkg().Vars, v)
-			c.bindVar(decl.Pos, v)
+			c.bindDeclared(true, v)
 			vars = append(vars, v)
 		}
 		if len(vars) > 0 {

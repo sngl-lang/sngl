@@ -36,7 +36,7 @@ func (env *Env) matchArm(m *ir.MatchArms) (int, error) {
 			}
 			b, ok := v.(bool)
 			if !ok {
-				return -1, fmt.Errorf("match arm test must be bool, got %T", v)
+				return -1, fmt.Errorf("match arm test must be bool, got %s", ValueTypeName(v))
 			}
 			if b {
 				return i, nil

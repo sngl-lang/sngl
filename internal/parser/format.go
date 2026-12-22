@@ -546,21 +546,8 @@ func (f *formatter) writeEnumDef(e *ast.EnumDef) {
 		return
 	}
 	f.write("{")
-	// Funcs in the body force multiline form regardless of IsMultiline, and
-	// so does a mark, which takes a line of its own.
-	hasFuncs := false
-	for _, it := range e.Body {
-		if _, ok := it.(*ast.FuncDef); ok {
-			hasFuncs = true
-			break
-		}
-		if m, ok := it.(*ast.EnumMember); ok && len(m.Attrs) > 0 {
-			hasFuncs = true
-			break
-		}
-	}
 	body := e.Body
-	if e.IsMultiline || hasFuncs {
+	if e.IsMultiline || enumNeedsLines(body) {
 		body = takeHeaderComment(f, body)
 		widths := f.memberWidths(body)
 		f.newline()
@@ -571,6 +558,8 @@ func (f *formatter) writeEnumDef(e *ast.EnumDef) {
 				continue
 			}
 			item, width := body[i], widths[i]
+			head, last := memberList(body, i)
+			i = last
 			var trailer *ast.Comment
 			if i+1 < len(body) {
 				if c, ok := body[i+1].(*ast.Comment); ok && c.Inline {
@@ -583,7 +572,7 @@ func (f *formatter) writeEnumDef(e *ast.EnumDef) {
 			}
 			switch it := item.(type) {
 			case *ast.EnumMember:
-				f.writeEnumMember(it, width)
+				f.writeEnumMember(head, body[last].(*ast.EnumMember), width)
 			case *ast.FuncDef:
 				f.writeFuncDef(it)
 			}
@@ -595,27 +584,65 @@ func (f *formatter) writeEnumDef(e *ast.EnumDef) {
 		return
 	}
 	// Single-line form: members only (no funcs by construction).
-	members := e.Members()
-	if len(members) == 0 {
+	if len(body) == 0 {
 		f.write("}")
 		return
 	}
 	f.write(" ")
-	for i, m := range members {
+	for i := 0; i < len(body); i++ {
 		if i > 0 {
 			f.write(", ")
 		}
-		f.writeEnumMember(m, 0)
+		head, last := memberList(body, i)
+		i = last
+		f.writeEnumMember(head, body[last].(*ast.EnumMember), 0)
 	}
 	f.write(" }")
 }
 
-// writeEnumMember writes a member, its payload's type aligned at width as a
-// struct field's is.
-func (f *formatter) writeEnumMember(m *ast.EnumMember, width int) {
-	f.write(m.Name)
+// enumNeedsLines reports whether a body cannot be written on one line: a
+// method and a mark each take their own, and an atom listed with a member
+// carrying a payload would take its type.
+func enumNeedsLines(body []ast.EnumBodyItem) bool {
+	atom, payload := false, false
+	for _, item := range body {
+		m, ok := item.(*ast.EnumMember)
+		if !ok || len(m.Attrs) > 0 {
+			return true
+		}
+		atom = atom || m.Payload == nil
+		payload = payload || m.Payload != nil
+	}
+	return atom && payload
+}
+
+// memberList is the names written before the type the member at i shares,
+// `a, b` of `a, b int`, and the index of the last. A comment or a mark among
+// them ends the list, and the type is written again after it.
+func memberList(body []ast.EnumBodyItem, i int) (head string, last int) {
+	m, ok := body[i].(*ast.EnumMember)
+	if !ok {
+		return "", i
+	}
+	head = m.Name
+	for m.SharesPayload && i+1 < len(body) {
+		next, ok := body[i+1].(*ast.EnumMember)
+		if !ok || len(next.Attrs) > 0 {
+			break
+		}
+		head += ", " + next.Name
+		m = next
+		i++
+	}
+	return head, i
+}
+
+// writeEnumMember writes the names head and what m, the last of them, holds,
+// the payload's type aligned at width as a struct field's is.
+func (f *formatter) writeEnumMember(head string, m *ast.EnumMember, width int) {
+	f.write(head)
 	if m.Payload != nil {
-		f.write(strings.Repeat(" ", max(1, width-len(m.Name)+1)))
+		f.write(strings.Repeat(" ", max(1, width-len(head)+1)))
 		f.writeType(m.Payload)
 	}
 	if m.Value != nil {
@@ -632,9 +659,11 @@ func (f *formatter) memberWidths(body []ast.EnumBodyItem) []int {
 	start := 0
 	flush := func(end int) {
 		w := 0
-		for _, item := range body[start:end] {
-			if m, ok := item.(*ast.EnumMember); ok && m.Payload != nil {
-				w = max(w, len(m.Name))
+		for i := start; i < end; i++ {
+			if m, ok := body[i].(*ast.EnumMember); ok && m.Payload != nil {
+				head, last := memberList(body, i)
+				w = max(w, len(head))
+				i = last
 			}
 		}
 		for i := start; i < end; i++ {

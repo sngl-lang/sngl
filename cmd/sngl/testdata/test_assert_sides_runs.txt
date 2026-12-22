@@ -1,0 +1,436 @@
+# A failed t.assert says what it wanted and what it got on a compiled target
+# as on the interpreter: the generated Go, JavaScript, C and Kotlin each
+# printed the condition alone, in their own spelling. A side no language
+# writes itself, a struct, leaves the assertion's source.
+
+! sngl test --format=json --platform=html app.sngl
+stdout 'assert failed: wanted 4, got 3 \(m.n\)'
+stdout 'assert failed: didn.t want 3 \(m.n\)'
+stdout 'assert failed: wanted 3 \(m.n\) .{1,6} 4 \(m.n \+ 1\)'
+stdout 'assert failed: wanted .{1,2}ab.{1,2}, got .{1,2}a%d\$x.{1,2} \(m.s\)'
+stdout 'assert failed: wanted 2.5, got 1.5 \(m.f\)'
+stdout 'assert failed: didn.t want true \(m.n == 3\)'
+stdout 'assert failed: wanted true, got false \(m.n == 4 .* m.f == 1.5\)'
+stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
+stdout 'assert failed: wanted true, got false \(m.at == point'
+stdout 'must failed: wanted true, got false \(m.on\)'
+! sngl test --format=json --platform=bubbletea app.sngl
+stdout 'assert failed: wanted 4, got 3 \(m.n\)'
+stdout 'assert failed: didn.t want 3 \(m.n\)'
+stdout 'assert failed: wanted 3 \(m.n\) .{1,6} 4 \(m.n \+ 1\)'
+stdout 'assert failed: wanted .{1,2}ab.{1,2}, got .{1,2}a%d\$x.{1,2} \(m.s\)'
+stdout 'assert failed: wanted 2.5, got 1.5 \(m.f\)'
+stdout 'assert failed: didn.t want true \(m.n == 3\)'
+stdout 'assert failed: wanted true, got false \(m.n == 4 .* m.f == 1.5\)'
+stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
+stdout 'assert failed: wanted true, got false \(m.at == point'
+stdout 'must failed: wanted true, got false \(m.on\)'
+! sngl test --format=json --platform=fyne app.sngl
+stdout 'assert failed: wanted 4, got 3 \(m.n\)'
+stdout 'assert failed: didn.t want 3 \(m.n\)'
+stdout 'assert failed: wanted 3 \(m.n\) .{1,6} 4 \(m.n \+ 1\)'
+stdout 'assert failed: wanted .{1,2}ab.{1,2}, got .{1,2}a%d\$x.{1,2} \(m.s\)'
+stdout 'assert failed: wanted 2.5, got 1.5 \(m.f\)'
+stdout 'assert failed: didn.t want true \(m.n == 3\)'
+stdout 'assert failed: wanted true, got false \(m.n == 4 .* m.f == 1.5\)'
+stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
+stdout 'assert failed: wanted true, got false \(m.at == point'
+stdout 'must failed: wanted true, got false \(m.on\)'
+! sngl test --format=json --platform=android app.sngl
+stdout 'assert failed: wanted 4, got 3 \(m.n\)'
+stdout 'assert failed: didn.t want 3 \(m.n\)'
+stdout 'assert failed: wanted 3 \(m.n\) .{1,6} 4 \(m.n \+ 1\)'
+stdout 'assert failed: wanted .{1,2}ab.{1,2}, got .{1,2}a%d\$x.{1,2} \(m.s\)'
+stdout 'assert failed: wanted 2.5, got 1.5 \(m.f\)'
+stdout 'assert failed: didn.t want true \(m.n == 3\)'
+stdout 'assert failed: wanted true, got false \(m.n == 4 .* m.f == 1.5\)'
+stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
+stdout 'assert failed: wanted true, got false \(m.at == point'
+stdout 'must failed: wanted true, got false \(m.on\)'
+[!gtk4] skip 'gtk4 needs its development libraries to build'
+! sngl test --format=json --platform=gtk4 app.sngl
+stdout 'assert failed: wanted 4, got 3 \(m.n\)'
+stdout 'assert failed: didn.t want 3 \(m.n\)'
+stdout 'assert failed: wanted 3 \(m.n\) .{1,6} 4 \(m.n \+ 1\)'
+stdout 'assert failed: wanted .{1,2}ab.{1,2}, got .{1,2}a%d\$x.{1,2} \(m.s\)'
+stdout 'assert failed: wanted 2.5, got 1.5 \(m.f\)'
+stdout 'assert failed: didn.t want true \(m.n == 3\)'
+stdout 'assert failed: wanted true, got false \(m.n == 4 .* m.f == 1.5\)'
+stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
+stdout 'assert failed: wanted true, got false \(m.at == point'
+stdout 'must failed: wanted true, got false \(m.on\)'
+! sngl test --format=json --platform=gtk4 --lang=c app.sngl
+stdout 'assert failed: wanted 4, got 3 \(m.n\)'
+stdout 'assert failed: didn.t want 3 \(m.n\)'
+stdout 'assert failed: wanted 3 \(m.n\) .{1,6} 4 \(m.n \+ 1\)'
+stdout 'assert failed: wanted .{1,2}ab.{1,2}, got .{1,2}a%d\$x.{1,2} \(m.s\)'
+stdout 'assert failed: wanted 2.5, got 1.5 \(m.f\)'
+stdout 'assert failed: didn.t want true \(m.n == 3\)'
+stdout 'assert failed: wanted true, got false \(m.n == 4 .* m.f == 1.5\)'
+stdout 'assert failed: wanted 5, got 2 \(m.xs.length\)'
+stdout 'assert failed: wanted true, got false \(m.at == point'
+stdout 'must failed: wanted true, got false \(m.on\)'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct point {
+    x int
+}
+
+component main ui.node {
+    var n = 0
+    var s = ""
+    var f = 0.0
+    var xs = [0]
+    var on = true
+    var at = point{x=0}
+
+    ui.button #go(text="go", @click {
+        n = 3
+        s = "a%d$x"
+        f = 1.5
+        xs = [1, 2]
+        on = false
+        at = point{x=1}
+    })
+}
+
+func testSides(t test.Test, m main) {
+    m.go.click()
+    t.assert(m.n == 4)
+    t.assert(m.n != 3)
+    t.assert(m.n > m.n + 1)
+    t.assert(m.s == "ab")
+    t.assert(m.f == 2.5)
+    t.assert(!(m.n == 3))
+    t.assert(m.n == 4 && m.f == 1.5)
+    t.assert(m.xs.length == 5)
+    t.assert(m.at == point{x=2})
+    t.must(m.on)
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:bcf9a1c3a69a7053828b49e24a73c79f
+{
+  "results": [
+    {
+      "Desc": "Sides",
+      "Error": "assert failed: wanted 4, got 3 (m.n)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 4, got 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: didn't want 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)"
+        },
+        {
+          "Message": "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)"
+        },
+        {
+          "Message": "assert failed: wanted 2.5, got 1.5 (m.f)"
+        },
+        {
+          "Message": "assert failed: didn't want true (m.n == 3)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)"
+        },
+        {
+          "Message": "assert failed: wanted 5, got 2 (m.xs.length)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.at == point{x=2})"
+        },
+        {
+          "Message": "must failed: wanted true, got false (m.on)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 4, got 3 (m.n)",
+        "assert failed: didn't want 3 (m.n)",
+        "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)",
+        "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)",
+        "assert failed: wanted 2.5, got 1.5 (m.f)",
+        "assert failed: didn't want true (m.n == 3)",
+        "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)",
+        "assert failed: wanted 5, got 2 (m.xs.length)",
+        "assert failed: wanted true, got false (m.at == point{x=2})",
+        "must failed: wanted true, got false (m.on)"
+      ]
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:423e11f41d85e0c7b40deeb5ee9a70c5
+{
+  "results": [
+    {
+      "Desc": "Sides",
+      "Error": "assert failed: wanted 4, got 3 (m.n)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 4, got 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: didn't want 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)"
+        },
+        {
+          "Message": "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)"
+        },
+        {
+          "Message": "assert failed: wanted 2.5, got 1.5 (m.f)"
+        },
+        {
+          "Message": "assert failed: didn't want true (m.n == 3)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)"
+        },
+        {
+          "Message": "assert failed: wanted 5, got 2 (m.xs.length)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.at == point{x=2})"
+        },
+        {
+          "Message": "must failed: wanted true, got false (m.on)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 4, got 3 (m.n)",
+        "assert failed: didn't want 3 (m.n)",
+        "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)",
+        "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)",
+        "assert failed: wanted 2.5, got 1.5 (m.f)",
+        "assert failed: didn't want true (m.n == 3)",
+        "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)",
+        "assert failed: wanted 5, got 2 (m.xs.length)",
+        "assert failed: wanted true, got false (m.at == point{x=2})",
+        "must failed: wanted true, got false (m.on)"
+      ]
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:a773d3ea62c8d8d0873cfd8aaa5fbd91
+{
+  "results": [
+    {
+      "Desc": "Sides",
+      "Error": "assert failed: wanted 4, got 3 (m.n)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 4, got 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: didn't want 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)"
+        },
+        {
+          "Message": "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)"
+        },
+        {
+          "Message": "assert failed: wanted 2.5, got 1.5 (m.f)"
+        },
+        {
+          "Message": "assert failed: didn't want true (m.n == 3)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)"
+        },
+        {
+          "Message": "assert failed: wanted 5, got 2 (m.xs.length)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.at == point{x=2})"
+        },
+        {
+          "Message": "must failed: wanted true, got false (m.on)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 4, got 3 (m.n)",
+        "assert failed: didn't want 3 (m.n)",
+        "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)",
+        "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)",
+        "assert failed: wanted 2.5, got 1.5 (m.f)",
+        "assert failed: didn't want true (m.n == 3)",
+        "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)",
+        "assert failed: wanted 5, got 2 (m.xs.length)",
+        "assert failed: wanted true, got false (m.at == point{x=2})",
+        "must failed: wanted true, got false (m.on)"
+      ]
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:f391f945f78edef8983cd6567622190d
+{
+  "results": [
+    {
+      "Desc": "Sides",
+      "Error": "assert failed: wanted 4, got 3 (m.n)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 4, got 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: didn't want 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)"
+        },
+        {
+          "Message": "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)"
+        },
+        {
+          "Message": "assert failed: wanted 2.5, got 1.5 (m.f)"
+        },
+        {
+          "Message": "assert failed: didn't want true (m.n == 3)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)"
+        },
+        {
+          "Message": "assert failed: wanted 5, got 2 (m.xs.length)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.at == point{x=2})"
+        },
+        {
+          "Message": "must failed: wanted true, got false (m.on)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 4, got 3 (m.n)",
+        "assert failed: didn't want 3 (m.n)",
+        "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)",
+        "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)",
+        "assert failed: wanted 2.5, got 1.5 (m.f)",
+        "assert failed: didn't want true (m.n == 3)",
+        "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)",
+        "assert failed: wanted 5, got 2 (m.xs.length)",
+        "assert failed: wanted true, got false (m.at == point{x=2})",
+        "must failed: wanted true, got false (m.on)"
+      ]
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:03bbebb9d2633fc26069fe41a49a7387
+{
+  "results": [
+    {
+      "Desc": "Sides",
+      "Error": "assert failed: wanted 4, got 3 (m.n)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 4, got 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: didn't want 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)"
+        },
+        {
+          "Message": "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)"
+        },
+        {
+          "Message": "assert failed: wanted 2.5, got 1.5 (m.f)"
+        },
+        {
+          "Message": "assert failed: didn't want true (m.n == 3)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)"
+        },
+        {
+          "Message": "assert failed: wanted 5, got 2 (m.xs.length)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.at == point{x=2})"
+        },
+        {
+          "Message": "must failed: wanted true, got false (m.on)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 4, got 3 (m.n)",
+        "assert failed: didn't want 3 (m.n)",
+        "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)",
+        "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)",
+        "assert failed: wanted 2.5, got 1.5 (m.f)",
+        "assert failed: didn't want true (m.n == 3)",
+        "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)",
+        "assert failed: wanted 5, got 2 (m.xs.length)",
+        "assert failed: wanted true, got false (m.at == point{x=2})",
+        "must failed: wanted true, got false (m.on)"
+      ]
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:2a528de394585d4bdc8359ef7a6ed711
+{
+  "results": [
+    {
+      "Desc": "Sides",
+      "Error": "assert failed: wanted 4, got 3 (m.n)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 4, got 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: didn't want 3 (m.n)"
+        },
+        {
+          "Message": "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)"
+        },
+        {
+          "Message": "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)"
+        },
+        {
+          "Message": "assert failed: wanted 2.5, got 1.5 (m.f)"
+        },
+        {
+          "Message": "assert failed: didn't want true (m.n == 3)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)"
+        },
+        {
+          "Message": "assert failed: wanted 5, got 2 (m.xs.length)"
+        },
+        {
+          "Message": "assert failed: wanted true, got false (m.at == point{x=2})"
+        },
+        {
+          "Message": "must failed: wanted true, got false (m.on)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 4, got 3 (m.n)",
+        "assert failed: didn't want 3 (m.n)",
+        "assert failed: wanted 3 (m.n) \u003e 4 (m.n + 1)",
+        "assert failed: wanted \"ab\", got \"a%d$x\" (m.s)",
+        "assert failed: wanted 2.5, got 1.5 (m.f)",
+        "assert failed: didn't want true (m.n == 3)",
+        "assert failed: wanted true, got false (m.n == 4 \u0026\u0026 m.f == 1.5)",
+        "assert failed: wanted 5, got 2 (m.xs.length)",
+        "assert failed: wanted true, got false (m.at == point{x=2})",
+        "must failed: wanted true, got false (m.on)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+# string.repeat, string.padStart and string.padEnd are SNGL in the library, so
+# every target runs the one body, here over state, which nothing folds. The
+# letters are two bytes each and one character.
+
+sngl test --platform=none app.sngl
+stdout 'ok +2 tests, 0 failures'
+sngl test --platform=html app.sngl
+stdout 'ok +2 tests, 0 failures'
+sngl test --platform=bubbletea app.sngl
+stdout 'ok +2 tests, 0 failures'
+sngl test --target cgtk4 app.sngl
+stdout 'ok +2 tests, 0 failures'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component main ui.node {
+    var counts = [3, 1, 0, -2]
+    var word = "é"
+    var pad = "ñx"
+    var said = ""
+    ui.button #repeats(text="repeat", @click {
+        for var n = counts {
+            said = said + "ab".repeat(n) + "|"
+        }
+    })
+    ui.button #fills(text="fill", @click {
+        said = [word.padStart(4, pad), word.padEnd(3, pad), word.padStart(1, pad), word.padEnd(5, ""), word.padEnd(3) + "."].format("|")
+    })
+    ui.text(value=said)
+}
+
+ui.app(title="t") {
+    main()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window(title="t") {
+            main()
+        }
+    }
+}
+
+func testRepeats(t test.Test, c main) {
+    c.repeats.click()
+    t.assert(c.said == "ababab|ab|||")
+}
+
+func testFills(t test.Test, c main) {
+    c.fills.click()
+    t.assert(c.said == "ñxñé|éñx|é|é|é  .")
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:58db9ae245ce6393cb58dc718c7ea056
+{
+  "results": [
+    {
+      "Desc": "Fills",
+      "Passed": true
+    },
+    {
+      "Desc": "Repeats",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:2215040bfed81b8a79d4261820f34c24
+{
+  "results": [
+    {
+      "Desc": "Repeats",
+      "Passed": true
+    },
+    {
+      "Desc": "Fills",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:53282df759b7aa42fa641f5dccc2cd5a
+{
+  "results": [
+    {
+      "Desc": "Fills",
+      "Passed": true
+    },
+    {
+      "Desc": "Repeats",
+      "Passed": true
+    }
+  ]
+}

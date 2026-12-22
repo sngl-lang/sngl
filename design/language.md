@@ -738,6 +738,16 @@ payload's type at a value's type arguments. A top-level enum's payloads
 resolve after every type's shell, as a struct's fields do
 (`resolveEnumBody`).
 
+**A comma list shares a type as a struct's fields do**: `a, b int` is
+`a int, b int`. It used to be an atom `a` beside `b int`, the one place a list
+of names did not. The builder resolves it (`shareEnumPayloads`), giving each
+name the one type node and marking all but the owner `SharesPayload`, which
+the checker reads to resolve it once. A list
+that mixes atoms and types is a parse error, so the formatter, which writes a
+body holding both across lines, never prints an atom into a list that would
+give it a type (`TestFormatEnumSharedPayload`,
+`testdata/enum_shared_payload.sngl`).
+
 The IR spells what a program does with one in constructs every walk already
 reaches (`ir/enums.go`), so no pass learned a node:
 
