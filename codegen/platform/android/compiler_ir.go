@@ -1507,7 +1507,11 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		stateDelegate(kc)
 		calc := computedCalcKt(comp, cfg, compKC, "    ")
 		if !readsUntracked(ctx.Pkg, fn) {
-			calc = kc.Name(ktRemember) + " { " + calc + " }"
+			keys := ""
+			if props := propsRead(ctx.Pkg, cc, fn); len(props) > 0 {
+				keys = "(" + strings.Join(props, ", ") + ")"
+			}
+			calc = kc.Name(ktRemember) + keys + " { " + calc + " }"
 		}
 		fmt.Fprintf(b, "    val %s by %s\n", comp.name, calc)
 		decls++
@@ -1531,7 +1535,7 @@ func emitIRComponentComposable(b *strings.Builder, cc *codegen.ComponentCtx, ctx
 		b.WriteString("\n")
 	}
 	emitPropReports(b, cc, ctx.Pkg.PropReports, kc)
-	emitInstanceRegistration(b, own, kc)
+	emitInstanceRegistration(b, own, cc, kc)
 
 	vc := &irComposeContext{
 		nav:     nav,
@@ -1575,7 +1579,7 @@ func readsOf(reads []codegen.InstanceRead, comp *ir.Component) []codegen.Instanc
 // register a closure for each in kotlin.InstanceRegistry while it is
 // composed, under the entry its call site hands it: its state is the
 // composable's own, which nothing outside the composition can name.
-func emitInstanceRegistration(b *strings.Builder, reads []codegen.InstanceRead, kc *kotlin.KtIRContext) {
+func emitInstanceRegistration(b *strings.Builder, reads []codegen.InstanceRead, cc *codegen.ComponentCtx, kc *kotlin.KtIRContext) {
 	if len(reads) == 0 {
 		return
 	}
@@ -1583,7 +1587,23 @@ func emitInstanceRegistration(b *strings.Builder, reads []codegen.InstanceRead, 
 	// The entry is removed only while it is this composition's: a copy a
 	// keyed loop moved registers under the name another copy is leaving,
 	// whose dispose may run after it.
-	fmt.Fprintf(b, "    %s(%s) {\n", kc.Name(ktDisposableEffect), key)
+	// Registered again when a prop its readers captured changes.
+	keys := []string{key}
+	for _, r := range reads {
+		var props []string
+		switch {
+		case r.Func != nil:
+			props = propsRead(kc.Ctx.Pkg, cc, r.Func)
+		case r.Var == nil:
+			props = []string{r.Member}
+		}
+		for _, p := range props {
+			if !slices.Contains(keys, p) {
+				keys = append(keys, p)
+			}
+		}
+	}
+	fmt.Fprintf(b, "    %s(%s) {\n", kc.Name(ktDisposableEffect), strings.Join(keys, ", "))
 	fmt.Fprintf(b, "        val __entry = mapOf<String, (List<Any?>) -> Any?>(\n")
 	for _, r := range reads {
 		// A computed is a derived value the composable remembers, read by
@@ -2055,6 +2075,39 @@ func composedRoots(ctx *codegen.CodegenCtx) []any {
 		}
 	}
 	return roots
+}
+
+// propsRead is the props of cc that fn reads, itself or through the
+// component's functions it calls. A prop is a parameter of the composable, no
+// state derivedStateOf observes, so a computed remembered without them kept
+// answering from the props its copy was first composed with.
+func propsRead(pkg *ir.Package, cc *codegen.ComponentCtx, fn *ir.Func) []string {
+	read := map[ir.Symbol]bool{}
+	seen := map[*ir.Func]bool{fn: true}
+	queue := []*ir.Func{fn}
+	for len(queue) > 0 {
+		at := queue[0]
+		queue = queue[1:]
+		_ = ir.Walk(at.Block, func(n ir.Node) error {
+			switch x := n.(type) {
+			case *ir.Ident:
+				read[x.Sym.In(pkg)] = true
+			case *ir.Call:
+				if f := x.Func.In(pkg); f != nil && !seen[f] && slices.Contains(cc.Component.Funcs, f) {
+					seen[f] = true
+					queue = append(queue, f)
+				}
+			}
+			return nil
+		})
+	}
+	var out []string
+	for _, p := range cc.Component.Props {
+		if p.Sym != nil && read[p.Sym] {
+			out = append(out, p.Name)
+		}
+	}
+	return out
 }
 
 // composedCallees is every package function a composable other than MainScreen

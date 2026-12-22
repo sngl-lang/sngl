@@ -808,7 +808,7 @@ func loopBindings(pkg *ir.Package, loops []*ir.For, idxs []ir.Expr) map[ir.Symbo
 	env := map[ir.Symbol]ir.Expr{}
 	for i, f := range loops {
 		elem, ord := f.KeySym, (*ir.LoopVar)(nil)
-		if f.ValueSym != nil {
+		if f.Value != "" {
 			elem, ord = f.ValueSym, f.KeySym
 		}
 		if ord != nil {

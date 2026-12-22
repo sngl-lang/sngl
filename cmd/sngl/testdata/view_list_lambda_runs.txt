@@ -8,6 +8,9 @@
 # On C, passLambda lifts the filter's body before reactivity runs, and the
 # lifted body reads `prefix` through its state param; the slot's deps are
 # what that state is built from, or setting `prefix` re-renders nothing.
+#
+# count.sngl filters in a function a node's prop calls, which a test reading
+# the prop calls too. fyne's test named a Model member nothing declares.
 
 sngl test --platform=none app.sngl
 stdout '2 tests, 0 failures'
@@ -34,6 +37,24 @@ sngl test --target cwin32 app.sngl
 stdout '2 tests, 0 failures'
 sngl test --platform=win32 app.sngl
 stdout '2 tests, 0 failures'
+
+sngl test --platform=none count.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=html count.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=bubbletea count.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=fyne count.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=gtk4 count.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=android count.sngl
+stdout '1 tests, 0 failures'
 
 -- app.sngl --
 import c "sngl:language/c"
@@ -100,6 +121,27 @@ c.main #cwin32 {
         }
     }
 }
+-- count.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+func countOf(names list[string], prefix string) int {
+    return names.filter(func(n string) => string.startsWith(n, prefix)).length()
+}
+
+component names ui.node {
+    var all = ["ab", "abc", "b", "bcd"]
+    var prefix = "a"
+    ui.text #count(value="{countOf(all, prefix)}")
+}
+
+func testCount(t test.Test, c names) {
+    t.assert(c.count.value == "2")
+}
+
+ui.app {
+    names()
+}
 -- testrun/android/kotlin/app.sngl/names/1 --
 sha256:caeb6b28c7c40edaa25485f9350bd93f
 {
@@ -110,6 +152,16 @@ sha256:caeb6b28c7c40edaa25485f9350bd93f
     },
     {
       "Desc": "TheLoopFollowsWhatItFilters",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/count.sngl/names/1 --
+sha256:8913163325982740a6f678ba40c35f48
+{
+  "results": [
+    {
+      "Desc": "Count",
       "Passed": true
     }
   ]
@@ -128,6 +180,16 @@ sha256:c8f4de44ba4c0866817138740a16b6cc
     }
   ]
 }
+-- testrun/bubbletea/go/count.sngl/names/1 --
+sha256:3cec8c9585ea479c8c8fec645dd18692
+{
+  "results": [
+    {
+      "Desc": "Count",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/fyne/go/app.sngl/names/1 --
 sha256:23f94dae31a3806ab503dd371e691f90
 {
@@ -138,6 +200,16 @@ sha256:23f94dae31a3806ab503dd371e691f90
     },
     {
       "Desc": "TheLoopFollowsWhatItFilters",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/count.sngl/names/1 --
+sha256:abfee3213407138ab033b11b0aa26bab
+{
+  "results": [
+    {
+      "Desc": "Count",
       "Passed": true
     }
   ]
@@ -170,6 +242,16 @@ sha256:975916ef5bfec8f65172df53554edcdd
     }
   ]
 }
+-- testrun/gtk4/go/count.sngl/names/1 --
+sha256:c86963dd7c2eec8121173045466bac78
+{
+  "results": [
+    {
+      "Desc": "Count",
+      "Passed": true
+    }
+  ]
+}
 -- testrun/html/none/app.sngl/names/1 --
 sha256:6d3a1077ccee650090753442d0c75746
 {
@@ -180,6 +262,16 @@ sha256:6d3a1077ccee650090753442d0c75746
     },
     {
       "Desc": "TheLoopFollowsWhatItFilters",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/count.sngl/names/1 --
+sha256:80a07a041d423f90a1333e12df22840b
+{
+  "results": [
+    {
+      "Desc": "Count",
       "Passed": true
     }
   ]

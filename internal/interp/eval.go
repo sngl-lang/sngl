@@ -1360,7 +1360,9 @@ func (env *Env) evalIdent(e *ir.Ident) (any, error) {
 	if env.hasRecv && readsReceiver(e) {
 		return env.recv, nil
 	}
-	if fn, ok := e.Sym.Raw.(*ir.Func); ok && e.Type != nil && e.Type.Kind == ir.TypeFunc {
+	// Named where a function is wanted, `async.start(work)`, one taking nothing
+	// is the function; read, `{total}`, it is a computed's answer.
+	if fn, ok := e.Sym.Raw.(*ir.Func); ok && isFuncType(e.Type) && !isFuncType(fn.Return) {
 		return funcValue(fn, env), nil
 	}
 	if e.Sym.Raw != nil {
@@ -1368,6 +1370,8 @@ func (env *Env) evalIdent(e *ir.Ident) (any, error) {
 	}
 	return nil, fmt.Errorf("undefined variable %q", e.Name)
 }
+
+func isFuncType(t *ir.Type) bool { return t != nil && t.Kind == ir.TypeFunc }
 
 // readsReceiver reports whether e reads the implicit component receiver: a
 // resolved `this` param, or the bare name for a reference the test harness
@@ -2696,6 +2700,9 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 			// which the effect fixtures caught the moment they stopped spelling
 			// it `xs = xs.push(v)`, an ir.Assign that noted itself.
 			owner.noteAssigned(t.Sym.Raw)
+			if err := owner.writeBoundList(t.Sym.Raw, newList, kind, index, item); err != nil {
+				return nil, err
+			}
 		} else {
 			env.Set(t.Sym.Raw, newList)
 			env.noteAssigned(t.Sym.Raw)

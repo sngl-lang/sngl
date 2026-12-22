@@ -57,6 +57,7 @@ func lowerEffects(pkg *ir.Package, feats Features, _ Options) error {
 	}
 	st := &effectState{pkg: pkg, native: feats.Effects, reactive: collectReactiveVars(pkg), byVar: map[*ir.Var][]*loweredEffect{}, dirtyBy: map[*ir.Var][]*loweredEffect{}, rekeyBy: map[*ir.Var][]*loweredEffect{}, cellBy: map[*ir.Var][]*loweredEffect{}}
 	for _, o := range ir.Owners(pkg) {
+		dropUnreadCopyKeys(pkg, o.Stmts())
 		if err := st.owner(o); err != nil {
 			return err
 		}

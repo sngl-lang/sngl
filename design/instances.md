@@ -534,6 +534,26 @@ leave that the downs saw stay, and the next pass began the copy's cells
 afresh under its query still running, which then answered stale
 (`cmd/sngl/testdata/effect_report_between_enter_and_down_runs.txt`).
 
+**A write inside a two-way prop writes the caller's value** -- `tags.push(x)`,
+`tags[0] = x` -- as an assignment of the prop does. Spliced, the prop is the
+caller's state and the place is the caller's. Built at run time it is a cell of
+the instance's own, or on android a parameter, so `passInstancePlaces` writes a
+copy and reports that, after the inliners have settled which components are
+built: rewritten before them, a spliced component's `push` became a
+replacement, and the caller's `@insert` heard an `@update`. A component built at
+run time still reports one, since what crosses is a value
+(`cmd/sngl/testdata/two_way_list_in_place_runs.txt`).
+
+**What a composable remembers reads the props it holds now.** A prop on android
+is a parameter, which no snapshot observes, so whatever outlives a composition
+captures the props of the one that wrote it: a computed is remembered by the
+props it reads (`propsRead`), an `@unmount` that reads a prop, a loop's variable
+or a function or handler of the component is held in `rememberUpdatedState`
+(`holdUnmount`), and the readers a test build registers are registered again
+when a prop they read changes. A copy told
+apart by its position said goodbye to the element it mounted with
+(`cmd/sngl/testdata/copy_reads_the_prop_it_holds_runs.txt`).
+
 **A two-way prop the caller leaves unbound is state of the instance**
 (`ir.UnboundProps`): a cell that starts from what the call site gave the prop,
 or its default, or its type's zero, and that the host's reports write, as if
@@ -881,12 +901,15 @@ at their anchors, from a factory too (`rewriteSlotCallsToAnchors`), and
 Kotlin writes a map entry in a field of a state struct by copying the path
 back to the state, as a field write is (`AssignText`), since an entry
 assigned in place recomposed nothing
-(`cmd/sngl/testdata/instance_writes_page_state_runs.txt`). On fyne and gtk4
-an instance built inside the page's first build holds its first settle until
-the build ends (`golang.HoldMountsDuring`), as a component's own first settle
-runs after its body: a mount answering at once patched a node the build had
-not made yet
-(`cmd/sngl/testdata/instance_mount_during_first_build_runs.txt`). On android the page's state is a class,
+(`cmd/sngl/testdata/instance_writes_page_state_runs.txt`). An
+instance built inside the page's first build holds its first settle until the
+build ends, as a component's own first settle runs after its body: a mount
+answering at once patched a node the build had not made yet
+(`cmd/sngl/testdata/instance_mount_during_first_build_runs.txt`). fyne's
+generator holds them (`golang.HoldMountsDuring`); on gtk4 and win32, in Go
+and in C, passPlacement does (`heldMounts`), settling them in the order they
+were built, and a record destroyed while it waits leaves the wait
+(`cmd/sngl/testdata/instance_mount_writes_named_node_runs.txt`). On android the page's state is a class,
 `MainScreenState`: an app's process holds one (`SnglProcess`) and a test
 makes its own. A composable other than MainScreen is handed none, so where
 one reads page state (`sharedPageState`), or calls a package function that

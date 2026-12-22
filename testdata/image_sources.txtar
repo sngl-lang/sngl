@@ -1298,6 +1298,7 @@ type __remote_state0__inst struct {
 	__effects1_torn     bool
 	__effects1_steps    int
 	__root              cgo.Widget
+	__ticket            string
 	__n0                cgo.Widget
 }
 
@@ -1517,48 +1518,51 @@ type _BackState struct {
 }
 
 type snglState struct {
-	radius__inst0         float64
-	url__inst0            string
-	hasPhoto__inst0       bool
-	picture__inst0__inst0 cgo.Picture
-	picture__inst1__inst0 cgo.Picture
-	picture__inst2__inst0 cgo.Picture
-	visible__inst0        bool
-	failed__inst0         bool
-	_attached             []cgo.Widget
-	_heard                _HeardState
-	_holding              bool
-	_started              bool
-	__effect0_live        []bool
-	__effect0_desired     []bool
-	__effect1_key         string
-	__effect1_dirty       bool
-	__effect2_live        []bool
-	__effect2_desired     []bool
-	__effect3_key         string
-	__effect3_dirty       bool
-	__effects0_settling   bool
-	__effects0_pending    bool
-	__effects0_torn       bool
-	__effects0_steps      int
-	__slot1               []cgo.Widget
-	__anchor1             cgo.Widget
-	__inst3_live          []*__child0__inst
-	__rendering1          bool
-	__renderAgain1        bool
-	__n1                  cgo.Widget
-	__n7                  cgo.Widget
-	frame                 cgo.Widget
-	__n2                  cgo.Widget
-	frame__1              cgo.Widget
-	__n3                  cgo.Widget
-	frame__2              cgo.Widget
-	__drawing0            cgo.Widget
-	__drawing1            cgo.Widget
-	__n8                  cgo.Widget
-	__n9                  cgo.Widget
-	__n10                 cgo.Widget
-	__n11                 cgo.Widget
+	radius__inst0          float64
+	url__inst0             string
+	hasPhoto__inst0        bool
+	picture__inst0__inst0  cgo.Picture
+	picture__inst1__inst0  cgo.Picture
+	picture__inst2__inst0  cgo.Picture
+	visible__inst0         bool
+	failed__inst0          bool
+	_attached              []cgo.Widget
+	_heard                 _HeardState
+	_holding               bool
+	_started               bool
+	__effect0_live         []bool
+	__effect0_desired      []bool
+	__effect1_key          string
+	__effect1_dirty        bool
+	__effect2_live         []bool
+	__effect2_desired      []bool
+	__effect3_key          string
+	__effect3_dirty        bool
+	__effects0_settling    bool
+	__effects0_pending     bool
+	__effects0_torn        bool
+	__effects0_steps       int
+	__slot1                []cgo.Widget
+	__anchor1              cgo.Widget
+	__inst3_live           []*__child0__inst
+	__rendering1           bool
+	__renderAgain1         bool
+	__building             bool
+	__heldTickets          int
+	__held___remote_state0 map[string]*__remote_state0__inst
+	__n1                   cgo.Widget
+	__n7                   cgo.Widget
+	frame                  cgo.Widget
+	__n2                   cgo.Widget
+	frame__1               cgo.Widget
+	__n3                   cgo.Widget
+	frame__2               cgo.Widget
+	__drawing0             cgo.Widget
+	__drawing1             cgo.Widget
+	__n8                   cgo.Widget
+	__n9                   cgo.Widget
+	__n10                  cgo.Widget
+	__n11                  cgo.Widget
 }
 
 var m = &snglState{}
@@ -5721,7 +5725,13 @@ func __remote_state0__new(url__l0 string) *__remote_state0__inst {
 	__self.__n0 = (cgo.Widget)(unsafe.Pointer(_imageSourceNew()))
 	_rtImageUrlSetUrl(__self.__n0, __self.__prop_url)
 	_rtImageUrlSetPicture(__self.__n0, __self.Picture__inst4)
-	__remote_state0__effects1_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held___remote_state0[__self.__ticket] = __self
+	} else {
+		__remote_state0__effects1_settle(__self)
+	}
 	__self.__root = __self.__n0
 	return __self
 }
@@ -5807,6 +5817,7 @@ func __remote_state0__set_url(__self *__remote_state0__inst, __v string) {
 }
 
 func __remote_state0__destroy(__self *__remote_state0__inst) {
+	delete(m.__held___remote_state0, __self.__ticket)
 	__remote_state0__snglTeardown(__self)
 	return
 }
@@ -5931,6 +5942,20 @@ func __child0__destroy(__self *__child0__inst) {
 	return
 }
 
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held___remote_state0[__key]; return __ok }() {
+			__inst := m.__held___remote_state0[__key]
+			delete(m.__held___remote_state0, __key)
+			__remote_state0__effects1_settle(__inst)
+		}
+	}
+}
+
 func snglInit() {
 	m = &snglState{}
 	m.radius__inst0 = 4.0
@@ -5962,9 +5987,13 @@ func snglInit() {
 	m.__inst3_live = []*__child0__inst{}
 	m.__rendering1 = false
 	m.__renderAgain1 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held___remote_state0 = map[string]*__remote_state0__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n1 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.__n1, "Images")
 	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
@@ -6023,6 +6052,7 @@ func snglBuild() {
 	_rtBoxAppend(m.__n1, m.__n7)
 	_appAttach(m.__n1)
 	__effects0_settle()
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -7231,7 +7261,7 @@ pass sha256:61a462a395a696e5efc24111237981cf
 -- run/go/fyne --
 pass sha256:717c78a308c3e56b942c1c9724a6e5d2
 -- run/go/gtk4 --
-pass sha256:e5dd599dc7d35a1ed44d9ea05d4ec04c
+pass sha256:9f0c8809406c48eca3d35c29233e654b
 -- run/kotlin/android --
 pass sha256:44d79f2b81e196982eb04ce22274f927
 -- run/none/html --

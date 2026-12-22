@@ -2485,7 +2485,8 @@ A component parameter is one of four kinds:
   wherever the component is declared, and an override may restate the type;
 - a **binding parameter** — `:name Type` — a two-way bound property: the caller
   passes an lvalue with `:name = target`, and an assignment the component makes
-  to `name` is written back to that lvalue, so parent and child stay in sync.
+  to `name`, or inside it (`name.push(x)`, `name[0] = x`), is written back to
+  that lvalue, so parent and child stay in sync.
   Left unbound, it is a cell of the instance. Unlike a regular parameter it may
   also be written from outside, through the node's `#id` or a parameter holding
   that handle (`box.checked = true`): the write lands where the component's own

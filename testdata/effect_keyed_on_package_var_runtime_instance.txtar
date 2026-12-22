@@ -1735,6 +1735,7 @@ type Gauge__inst struct {
 	__effects0_torn     bool
 	__effects0_steps    int
 	__root              cgo.Widget
+	__ticket            string
 	Shown               cgo.Widget
 }
 
@@ -1917,6 +1918,9 @@ type snglState struct {
 	__inst3_live   map[string]*Gauge__inst
 	__rendering1   bool
 	__renderAgain1 bool
+	__building     bool
+	__heldTickets  int
+	__held_gauge   map[string]*Gauge__inst
 	__n0           cgo.Widget
 	raise          cgo.Widget
 	g__held        **Gauge__inst
@@ -4669,7 +4673,13 @@ func Gauge__new(__copy string, __on_level int) *Gauge__inst {
 	_applyLook(__self.Shown, Look{})
 	_rtOnClick(__self.Shown, func() {
 	})
-	Gauge__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_gauge[__self.__ticket] = __self
+	} else {
+		Gauge__effects0_settle(__self)
+	}
 	__self.__root = __self.Shown
 	return __self
 }
@@ -4750,6 +4760,7 @@ func Gauge__destroy(__self *Gauge__inst) {
 	if (m.g__held != nil) && ((*(m.g__held)) == __self) {
 		m.g__held = nil
 	}
+	delete(m.__held_gauge, __self.__ticket)
 	return
 }
 
@@ -4931,6 +4942,20 @@ func Raise_clicked_handler() {
 	}
 }
 
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_gauge[__key]; return __ok }() {
+			__inst := m.__held_gauge[__key]
+			delete(m.__held_gauge, __key)
+			Gauge__effects0_settle(__inst)
+		}
+	}
+}
+
 func snglInit() {
 	m = &snglState{}
 	m.level = 0
@@ -4951,9 +4976,13 @@ func snglInit() {
 	m.__inst3_live = map[string]*Gauge__inst{}
 	m.__rendering1 = false
 	m.__renderAgain1 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_gauge = map[string]*Gauge__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n0 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n0)), cgo.CGtkOrientation(1))
 	_applyLook(m.__n0, Look{Spaced: true, Spacing: 6})
@@ -4966,6 +4995,7 @@ func snglBuild() {
 	__renderSlot0(m.__n0)
 	__renderSlot1(m.__n0)
 	_appAttach(m.__n0)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -5755,7 +5785,7 @@ pass sha256:ffc6fb6444d1cd33cedc36b9872d9c23
 -- run/go/fyne --
 pass sha256:10069b9cf5390c0136a6df498ed9d831
 -- run/go/gtk4 --
-pass sha256:c1faa2154fff35f293aca1a75cb86bf2
+pass sha256:39622241a1a7a14cd1e9c57d2b8f0160
 -- run/kotlin/android --
 pass sha256:b78c1be4945c7e0cd3efb20712355c09
 -- run/none/html --

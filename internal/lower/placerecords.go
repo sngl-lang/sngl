@@ -292,6 +292,7 @@ func shareRecordNodes(pkg *ir.Package, comp *ir.Component, fields map[string]*ir
 
 func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 	comp := r.comp
+	mount := p.mounts.of(pkg, r)
 	// The fields: the component's vars, then the nodes its body makes.
 	fields := map[string]*ir.StructField{}
 	vars := map[*ir.Var]bool{}
@@ -417,6 +418,9 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 		return &ir.Ident{Name: recordRoot, Type: r.nodeType, IsElementRef: true, Synthesized: true}
 	}
 	stmts := comp.Stmts
+	if mount != nil {
+		mount.hold(stmts, local())
+	}
 	single := len(r.tops) == 1 && !usesRoot(comp)
 	if !single {
 		var ok bool
@@ -473,8 +477,14 @@ func (p *placement) buildRecord(pkg *ir.Package, r *record) {
 	// The destroy: its teardown, where it has one. A return besides, so the
 	// function has a body for what holdRead adds before it.
 	self := r.destroy.Params[0]
+	destroyed := func() ir.Expr {
+		return &ir.Ident{Name: self.Name, Sym: ir.SymRef(self), Type: r.typ, Synthesized: true}
+	}
+	if mount != nil {
+		r.destroy.Block = append(r.destroy.Block, mount.drop(destroyed()))
+	}
 	if r.teardown != nil {
-		r.destroy.Block = append(r.destroy.Block, &ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(r.teardown), Args: []ir.CallArg{{Value: &ir.Ident{Name: self.Name, Sym: ir.SymRef(self), Type: r.typ, Synthesized: true}}}, Type: ir.TypVoid}})
+		r.destroy.Block = append(r.destroy.Block, &ir.CallStmt{Call: &ir.Call{Func: ir.RefTo(r.teardown), Args: []ir.CallArg{{Value: destroyed()}}, Type: ir.TypVoid}})
 	}
 	r.destroy.Block = append(r.destroy.Block, &ir.Return{})
 	pkg.Funcs = append(pkg.Funcs, r.destroy)

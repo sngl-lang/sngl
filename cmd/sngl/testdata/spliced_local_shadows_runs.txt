@@ -99,7 +99,7 @@ sha256:32dd21e574405f2a29468751636a8a5a
   ]
 }
 -- testrun/gtk4/go/app.sngl/cards/1 --
-sha256:c96b49f9105755cf52ad7f0d27ebabc2
+sha256:77761666fe70e1fe1f8948f6b38643d2
 {
   "results": [
     {

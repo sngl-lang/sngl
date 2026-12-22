@@ -635,7 +635,10 @@ writes, since every target keeps a copy's state in a map keyed by string. An
 expression on the loop rather than a decl pointer, so every walk, clone and
 rename the loop's variables go through reaches it, and the reach analyses keep
 a `key` method nothing else calls. A pass that rebuilds a loop around new
-statements carries it over (`positionBlock`, `shape_draw`, the slot render).
+statements carries it over (`positionBlock`, `shape_draw`, the slot render), and
+one that replaces the loop's variables rewrites it with the body: an element
+bound with `&` still has its type's `key()`, which `passRefLoop` left reading
+the variable it had replaced with `list[idx]`.
 
 `lower.CopyIdentity(loops)` is the copy's key as its state and lifetimes know
 it: each loop's identity, or its index where it has none, joined by

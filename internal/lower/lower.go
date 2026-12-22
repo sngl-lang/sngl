@@ -118,6 +118,9 @@ var passes = []pass{
 	passCanvasInstances,
 	// After every pass that elects or copies a component built at run time.
 	passCopyKeys,
+	// After the same, whose writes inside a two-way prop are no place of the
+	// caller's; before passEffect and passReactivity, which read each write.
+	passInstancePlaces,
 	// After the inliners, which splice a generic library body at bound types.
 	passMonomorphizeEnums,
 	// After every pass that copies a body at bound types, and before any that

@@ -2489,6 +2489,7 @@ type __input_state1__inst struct {
 	__effects0_torn      bool
 	__effects0_steps     int
 	__root               cgo.Widget
+	__ticket             string
 	Field                cgo.Widget
 }
 
@@ -2656,27 +2657,30 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	_attached            []cgo.Widget
-	_heard               _HeardState
-	_holding             bool
-	_started             bool
-	field__state__copies map[string]*__input_state1__inst
-	box__copies          map[string]cgo.Widget
-	tap__copies          map[string]cgo.Widget
-	items                []string
-	log                  string
-	__slot0              []cgo.Widget
-	__anchor0            cgo.Widget
-	__inst1_live         map[string]*__child0__inst
-	__inst2_live         map[string]*__checkbox_state0__inst
-	__inst3_live         map[string]*__input_state1__inst
-	__rendering0         bool
-	__renderAgain0       bool
-	__n3                 cgo.Widget
-	swap                 cgo.Widget
-	__n0                 cgo.Widget
-	box__held            *cgo.Widget
-	tap__held            *cgo.Widget
+	_attached             []cgo.Widget
+	_heard                _HeardState
+	_holding              bool
+	_started              bool
+	field__state__copies  map[string]*__input_state1__inst
+	box__copies           map[string]cgo.Widget
+	tap__copies           map[string]cgo.Widget
+	items                 []string
+	log                   string
+	__slot0               []cgo.Widget
+	__anchor0             cgo.Widget
+	__inst1_live          map[string]*__child0__inst
+	__inst2_live          map[string]*__checkbox_state0__inst
+	__inst3_live          map[string]*__input_state1__inst
+	__rendering0          bool
+	__renderAgain0        bool
+	__building            bool
+	__heldTickets         int
+	__held___input_state1 map[string]*__input_state1__inst
+	__n3                  cgo.Widget
+	swap                  cgo.Widget
+	__n0                  cgo.Widget
+	box__held             *cgo.Widget
+	tap__held             *cgo.Widget
 }
 
 var m = &snglState{}
@@ -5531,7 +5535,13 @@ func __input_state1__new(__start_value string, __copy string, change func(string
 			}
 		}(__self.Field)
 	})
-	__input_state1__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held___input_state1[__self.__ticket] = __self
+	} else {
+		__input_state1__effects0_settle(__self)
+	}
 	__self.__root = __self.Field
 	return __self
 }
@@ -5614,6 +5624,7 @@ func __input_state1__set_change(__self *__input_state1__inst, __v func(string)) 
 }
 
 func __input_state1__destroy(__self *__input_state1__inst) {
+	delete(m.__held___input_state1, __self.__ticket)
 	return
 }
 
@@ -5919,6 +5930,20 @@ func Swap_clicked_handler() {
 	__renderSlot0(m.__n3)
 }
 
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held___input_state1[__key]; return __ok }() {
+			__inst := m.__held___input_state1[__key]
+			delete(m.__held___input_state1, __key)
+			__input_state1__effects0_settle(__inst)
+		}
+	}
+}
+
 func snglInit() {
 	m = &snglState{}
 	m._attached = []cgo.Widget{}
@@ -5937,9 +5962,13 @@ func snglInit() {
 	m.__inst3_live = map[string]*__input_state1__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held___input_state1 = map[string]*__input_state1__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n3 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n3)), cgo.CGtkOrientation(1))
 	_applyLook(m.__n3, Look{Spaced: true, Spacing: 6})
@@ -5955,6 +5984,7 @@ func snglBuild() {
 	_applyLook(m.__n0, Look{})
 	_rtBoxAppend(m.__n3, m.__n0)
 	_appAttach(m.__n3)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -7072,7 +7102,7 @@ pass sha256:d9f999935e503209f5ffaef076719057
 -- run/go/fyne --
 pass sha256:66346b54f0449da9be907d6424ce1526
 -- run/go/gtk4 --
-pass sha256:2001927a4309d117f1c9a938f602c727
+pass sha256:8e43a57fb154f409412eb36eeb3254e5
 -- run/kotlin/android --
 pass sha256:42281cc32bbd116fbc3613711cdc64dc
 -- run/none/html --

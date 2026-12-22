@@ -376,7 +376,7 @@ sha256:083b3fe6f30763dc2e83f38670586dfb
   ]
 }
 -- testrun/win32/c/rows.sngl/main/1 --
-sha256:c37376ce54db2fb2f76f75b6c0697036
+sha256:ab653d3fb4ce629fe5a24db1b20b50d7
 {
   "results": [
     {
@@ -452,7 +452,7 @@ sha256:83ecc9c51f052b444db3e2de8fd2e53d
   ]
 }
 -- testrun/win32/go/rows.sngl/main/1 --
-sha256:696d5cf5117862b5843bfabdb33eef11
+sha256:8a40bb84fbe3c7a8655010ea568911a2
 {
   "results": [
     {

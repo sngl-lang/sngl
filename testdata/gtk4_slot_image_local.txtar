@@ -96,6 +96,7 @@ type __file_state0__inst struct {
 	__effects0_torn     bool
 	__effects0_steps    int
 	__root              cgo.Widget
+	__ticket            string
 	__n0                cgo.Widget
 }
 
@@ -273,21 +274,24 @@ type _BackState struct {
 }
 
 type snglState struct {
-	shown          bool
-	clicks         int
-	visible__inst0 bool
-	_attached      []cgo.Widget
-	_heard         _HeardState
-	_holding       bool
-	_started       bool
-	__slot0        []cgo.Widget
-	__anchor0      cgo.Widget
-	__inst1_live   []*__file_state0__inst
-	__rendering0   bool
-	__renderAgain0 bool
-	__n1           cgo.Widget
-	__n3           cgo.Widget
-	__n4           cgo.Widget
+	shown                bool
+	clicks               int
+	visible__inst0       bool
+	_attached            []cgo.Widget
+	_heard               _HeardState
+	_holding             bool
+	_started             bool
+	__slot0              []cgo.Widget
+	__anchor0            cgo.Widget
+	__inst1_live         []*__file_state0__inst
+	__rendering0         bool
+	__renderAgain0       bool
+	__building           bool
+	__heldTickets        int
+	__held___file_state0 map[string]*__file_state0__inst
+	__n1                 cgo.Widget
+	__n3                 cgo.Widget
+	__n4                 cgo.Widget
 }
 
 var m = &snglState{}
@@ -3736,7 +3740,13 @@ func __file_state0__new(path string) *__file_state0__inst {
 	__self.__n0 = (cgo.Widget)(unsafe.Pointer(_imageSourceNew()))
 	_rtImageUrlSetUrl(__self.__n0, __self.__prop_path)
 	_rtImageUrlSetPicture(__self.__n0, __self.Picture__inst0)
-	__file_state0__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held___file_state0[__self.__ticket] = __self
+	} else {
+		__file_state0__effects0_settle(__self)
+	}
 	__self.__root = __self.__n0
 	return __self
 }
@@ -3822,8 +3832,23 @@ func __file_state0__set_path(__self *__file_state0__inst, __v string) {
 }
 
 func __file_state0__destroy(__self *__file_state0__inst) {
+	delete(m.__held___file_state0, __self.__ticket)
 	__file_state0__snglTeardown(__self)
 	return
+}
+
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held___file_state0[__key]; return __ok }() {
+			__inst := m.__held___file_state0[__key]
+			delete(m.__held___file_state0, __key)
+			__file_state0__effects0_settle(__inst)
+		}
+	}
 }
 
 func snglInit() {
@@ -3840,9 +3865,13 @@ func snglInit() {
 	m.__inst1_live = []*__file_state0__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held___file_state0 = map[string]*__file_state0__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n1 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.__n1, "t")
 	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
@@ -3860,6 +3889,7 @@ func snglBuild() {
 	_rtBoxAppend(m.__n3, m.__n4)
 	_rtBoxAppend(m.__n1, m.__n3)
 	_appAttach(m.__n1)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -3925,4 +3955,4 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/gtk4 --
-pass sha256:8902b6951493b1d2d33a0f3e831eb90a
+pass sha256:58d45d4501b6f529f26020c10616f1da

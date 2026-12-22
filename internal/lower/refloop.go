@@ -128,6 +128,7 @@ func (st *refLoopState) lowerFor(n *ir.For) {
 	for i := range n.Else {
 		n.Else[i] = r.stmt(n.Else[i])
 	}
+	n.Identity = r.expr(n.Identity)
 	// Desugar into an ordinary two-var loop over indices: Key=index,
 	// Value="_" (the element binding is discarded — every element use was
 	// rewritten to iter[index]). Downstream reactivity and codegen treat this

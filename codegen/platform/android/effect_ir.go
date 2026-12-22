@@ -1,7 +1,11 @@
 package android
 
 import (
+	"fmt"
+	"slices"
+
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/codegen/lang/kotlin"
 	"duckfam.us/sngl/ir"
 )
 
@@ -32,6 +36,10 @@ func (cc *irComposeContext) renderEffect(n *ir.NodeInst) {
 		key = cc.kc.EvalExpr(on)
 	}
 
+	leaving := ""
+	if unmount != nil && unmount.Func != nil && readsComposition(cc.kc.Ctx.Pkg, unmount.Func) {
+		leaving = cc.holdUnmount(unmount)
+	}
 	cc.line("%s(%s) {", cc.kc.Name(ktDisposableEffect), key)
 	cc.indent++
 	// Bound once, on the way in, and read by both halves. onDispose runs when
@@ -46,11 +54,66 @@ func (cc *irComposeContext) renderEffect(n *ir.NodeInst) {
 	cc.emitEffectBody(mount)
 	cc.line("onDispose {")
 	cc.indent++
-	cc.emitEffectBody(unmount)
+	switch {
+	case leaving == "":
+		cc.emitEffectBody(unmount)
+	case wantsKey(unmount):
+		cc.line("%s.value(%s)", leaving, effectKeyLocal)
+	default:
+		cc.line("%s.value()", leaving)
+	}
 	cc.indent--
 	cc.line("}")
 	cc.indent--
 	cc.line("}")
+}
+
+// holdUnmount keeps an @unmount as the latest composition wrote it, and
+// answers the state holding it: the effect outlives that composition, and a
+// copy at a loop's position is handed another element while it lives, where
+// onDispose captured the one it entered with.
+func (cc *irComposeContext) holdUnmount(h *ir.EventHandler) string {
+	cc.unmountSeq++
+	name := fmt.Sprintf("__unmount%d", cc.unmountSeq)
+	head := ""
+	if wantsKey(h) {
+		head = fmt.Sprintf(" %s: %s ->", effectKeyLocal, kotlin.IRTypeToKt(cc.kc.Ctx.Pkg, h.Func.Params[0].Type))
+	}
+	cc.line("val %s = %s({%s", name, cc.kc.Name(ktRememberUpdated), head)
+	cc.indent++
+	cc.emitEffectBody(h)
+	cc.indent--
+	cc.line("})")
+	return name
+}
+
+// readsComposition reports whether fn reads what one composition of its
+// composable holds -- a prop, a loop's variable, a function or a handler
+// closing over either -- rather than only state, which is read live.
+func readsComposition(pkg *ir.Package, fn *ir.Func) bool {
+	found := false
+	nested := func(f *ir.Func) bool {
+		return f != nil && slices.ContainsFunc(pkg.Components, func(c *ir.Component) bool { return slices.Contains(c.Funcs, f) })
+	}
+	_ = ir.Walk(fn.Block, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.Ident:
+			switch sym := x.Sym.In(pkg).(type) {
+			case *ir.Param:
+				found = found || !slices.Contains(fn.Params, sym)
+			case *ir.LoopVar:
+				found = true
+			case *ir.Func:
+				found = found || nested(sym)
+			}
+		case *ir.Emit:
+			found = true
+		case *ir.Call:
+			found = found || nested(x.Func.In(pkg))
+		}
+		return nil
+	})
+	return found
 }
 
 // effectKeyLocal holds the value the running lifetime is keyed on, for as long
