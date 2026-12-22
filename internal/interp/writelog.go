@@ -63,8 +63,7 @@ type writeLog struct {
 	// watching is how many running effects read the log. With none, nothing is
 	// recorded: a program with no `@update` pays for no log.
 	watching int
-	// held is what the program's views keep of the untracked vars they read.
-	held heldViews
+	held     heldViews
 }
 
 func (l *writeLog) end() int { return l.base + len(l.entries) }

@@ -99,8 +99,7 @@ func init() {
 
 	reg("string.length", func(a []string) string { return a[0] + ".length" })
 	reg("string.indexOf", func(a []string) string { return a[0] + ".indexOf(" + a[1] + ")" })
-	// JavaScript's substring clamps its bounds and swaps them where they are
-	// out of order, which a start of 0 never is.
+	// JavaScript's substring swaps bounds that are out of order.
 	reg("string.substring", func(a []string) string {
 		if a[1] == "0" {
 			return a[0] + ".substring(0, " + a[2] + ")"
@@ -115,8 +114,7 @@ func init() {
 	reg("string.upper", func(a []string) string { return a[0] + ".toUpperCase()" })
 	reg("string.lower", func(a []string) string { return a[0] + ".toLowerCase()" })
 	reg("string.trim", func(a []string) string { return a[0] + ".trim()" })
-	// A replacement's `$&` is a pattern to JavaScript, except in what a
-	// function returns.
+	// `$&` is a pattern in a replacement string, not in what a function returns.
 	reg("string.replace", func(a []string) string {
 		with := a[2]
 		var lit string

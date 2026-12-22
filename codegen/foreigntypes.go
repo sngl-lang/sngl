@@ -6,8 +6,6 @@ import (
 	"duckfam.us/sngl/ir"
 )
 
-// foreignType says what a struct marked as each language's own is, and with
-// which mark.
 var foreignType = map[string]string{
 	"kotlin": "the Kotlin class %s (#[kt.native])",
 	"go":     "the Go type %s (#[go.native])",
@@ -15,14 +13,7 @@ var foreignType = map[string]string{
 	"c":      "the C type %s (#[c.native])",
 }
 
-// declineForeignTypes declines a build whose program reaches a struct marked
-// as another language's (`#[kt.native]`) with no spelling in its own: a
-// reached func taking or returning one, or a var holding one. Only a build
-// writing that language can name it, and a Go generator spelling a Kotlin
-// class `*android.os.Bundle` was a compiler fault rather than an answer. The
-// build is shaken by now, so what is left is what the program reaches: a
-// #[kt.override] func nothing calls is gone, and one something calls is an
-// ordinary func.
+// Run once the build is shaken, so only what the program reaches is refused.
 func declineForeignTypes(plat PlatformGenerator, req *Request) error {
 	if req.Pkg == nil {
 		return nil

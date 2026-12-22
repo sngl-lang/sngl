@@ -466,9 +466,7 @@ type checker struct {
 	propDefaultsChecked map[*ir.Component]bool
 	// selfMarks and componentMarks are what #[kt.self] and
 	// #[android.component] said, held for checkHostClass to pair.
-	selfMarks map[*ir.Var]selfMark
-	// untrackedLocals are the vars declared in a block that are marked
-	// #[macro.untracked], which is refused in a body that is no view.
+	selfMarks       map[*ir.Var]selfMark
 	untrackedLocals []*ir.Var
 	componentMarks  map[*ir.Component]componentMark
 	// filterMarks are the intent filters #[android.intentFilter] and

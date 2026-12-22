@@ -30,9 +30,8 @@ var passRecordArgs = pass{
 // statement, as it does a spread argument's. The interpreter reads a struct as
 // the map itself and needs no rewrite.
 //
-// A unit or a color is handed over as the text `"{d}"` is: a runtime given the
-// target's own duration or record wrote it as the host does, `1.1s` for
-// `1100ms`.
+// A unit or a color goes as its display text: a runtime handed the target's own
+// value writes it as the host does, `1.1s` for `1100ms`.
 func RecordArgs(pkg *ir.Package) error {
 	return ir.RewriteExprs(pkg, func(e ir.Expr) (ir.Expr, error) {
 		call, ok := e.(*ir.Call)
@@ -53,8 +52,6 @@ func RecordArgs(pkg *ir.Package) error {
 	})
 }
 
-// displayFieldsText makes each unit and color lit holds the text it displays
-// as, and lit's type the struct of what its fields then are.
 func displayFieldsText(pkg *ir.Package, lit *ir.StructLit) {
 	changed := false
 	for i, f := range lit.Fields {
@@ -75,9 +72,7 @@ func displayFieldsText(pkg *ir.Package, lit *ir.StructLit) {
 	lit.Type, lit.Def = sd.SymType(), ir.RefTo(sd)
 }
 
-// displayFieldText is v as the text it displays as where v is a unit or a
-// color, or an option of one, whose null is the empty string every runtime
-// writes for one.
+// A null option of one is the empty string every runtime writes for it.
 func displayFieldText(pkg *ir.Package, v ir.Expr) ir.Expr {
 	if v == nil || v.ExprType() == nil {
 		return v
@@ -107,7 +102,6 @@ func displayFieldText(pkg *ir.Package, v ir.Expr) ir.Expr {
 	return v
 }
 
-// textual reports whether a translation is handed a t as its text.
 func textual(t *ir.Type) bool {
 	return t != nil && (t.Kind == ir.TypeUnit || ir.IsColorStruct(t))
 }

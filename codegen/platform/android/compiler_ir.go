@@ -302,8 +302,7 @@ type ktSource struct {
 	// application is the class of the application component the body
 	// declares, "" for none.
 	application string
-	// color is whether the body names the color runtime.
-	color bool
+	color       bool
 }
 
 // write emits src as the file name in sink.
@@ -360,9 +359,7 @@ type irAndroidBind struct {
 	// sealed says the type is a sealed class, an enum carrying payloads,
 	// whose initializer is one variant: inferred from it, the state could
 	// hold that variant and no other.
-	sealed bool
-	// untracked says the var is #[macro.untracked]: a plain property, no
-	// state Compose reads.
+	sealed    bool
 	untracked bool
 }
 
@@ -421,10 +418,8 @@ func listStateInitKt(kc *kotlin.KtIRContext, bind irAndroidBind, initVal string)
 	return listOf() + "(" + elems + ")"
 }
 
-// untrackedCellKt holds an untracked var of a component composed on its own,
-// where a plain local would start again at each recomposition, and
-// untrackedReadKt answers one of its computeds reading such a var, which
-// derivedStateOf would keep the first answer of.
+// A plain local would start again at each recomposition, and derivedStateOf
+// keep its first answer over a var that is no state.
 const (
 	untrackedCellKt = "SnglUntracked"
 	untrackedReadKt = "SnglUntrackedRead"
@@ -440,8 +435,6 @@ class ` + untrackedReadKt + `<T>(private val read: () -> T) {
 `
 )
 
-// composesUntracked reports whether a component composed on its own declares
-// or computes over an untracked var.
 func composesUntracked(ctx *codegen.CodegenCtx) bool {
 	for _, cc := range ctx.NonRootComponents() {
 		if slices.ContainsFunc(cc.Vars, func(v *ir.Var) bool { return v.Untracked }) ||
@@ -928,8 +921,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	body.WriteString(kotlin.EmitUnitDataClasses(info.Units))
 
 	// Data classes. The built-in `color` is skipped: it is carried as
-	// the runtime's Color, aliased below. Emitting the
-	// declaration too left two `data class Color` in one file.
+	// the runtime's Color, aliased below.
 	declaredStructs := map[string]struct{}{}
 	for _, sd := range info.Structs {
 		if sd.Builtin == ir.BuiltinColor {
@@ -989,10 +981,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		body.WriteString(")\n\n")
 	}
 
-	// The runtime's Color, by the name this package's files spell it, when
-	// the program names the type: a canvas draws with it, and promoteForeignStructs puts it in info.Structs
-	// when a surviving signature names it. ComposeColor is the aliased
-	// framework color import; Color is SNGL's.
+	// Color is SNGL's; ComposeColor is the aliased framework import.
 	//
 	// declaredStructs is keyed by *emitted* name, because that is where the
 	// collision is: SNGL's own struct is `color`, so a switch over the source

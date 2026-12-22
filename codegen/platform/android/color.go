@@ -7,9 +7,8 @@ import (
 	"duckfam.us/sngl/pkg/kotlin/snglcolor"
 )
 
-// colorPackage is the Kotlin package the build's color runtime is in. A
-// sources-only build puts it below the program's own: a host project holding
-// two of them would declare one package's class twice.
+// A sources-only build puts it below the program's own package: a host project
+// holding two of them would declare the class twice.
 func colorPackage(cfg Config) string {
 	if cfg.Main {
 		return snglcolor.Package
@@ -17,7 +16,6 @@ func colorPackage(cfg Config) string {
 	return cfg.Package + ".snglcolor"
 }
 
-// emitColorRuntimeFile writes the Kotlin color runtime into sink.
 func emitColorRuntimeFile(sink codegen.Sink, cfg Config) error {
 	src, path := snglcolor.Source, "SnglColor.kt"
 	switch {

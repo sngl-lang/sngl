@@ -113,9 +113,7 @@ func lowerNodePropReads(pkg *ir.Package, _ Features, opts Options) error {
 	}
 }
 
-// declineUntrackedRead refuses answer, sel's as an expression, where it shows
-// an untracked var: the node shows what the var held when it was last drawn,
-// which no target asks it for, and the expression reads what it holds now.
+// answer reads the var as it is now, not as the node last drew it.
 func declineUntrackedRead(pkg *ir.Package, sel *ir.Select, answer ir.Expr, opts Options) error {
 	v := ir.UntrackedRead(pkg, answer)
 	if v == nil {

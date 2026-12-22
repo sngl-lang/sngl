@@ -1079,14 +1079,11 @@ type Func struct {
 	// the optimizer. Const is what the declaration says: `const func`, a
 	// contract the checker holds the body to and callers may rely on. Only
 	// Const makes a call a compile-time value (IsConst).
-	Purity Purity
-	Const  bool `json:",omitempty"`
-	// Untracked says the declaration may write state and return a value
-	// (#[macro.untracked]).
+	Purity    Purity
+	Const     bool `json:",omitempty"`
 	Untracked bool `json:",omitempty"`
-	// WritesUntracked says a call writes an untracked var, which Purity
-	// leaves out: such a function is Readonly, and calling it twice still
-	// differs from calling it once.
+	// WritesUntracked is what Purity leaves out: such a function is Readonly, yet
+	// calling it twice differs from calling it once.
 	WritesUntracked bool `json:",omitempty"`
 	IsTest          bool
 	// KtOverride is the host method `#[kt.override(…)]` says runs this func,
@@ -1546,8 +1543,6 @@ type Var struct {
 	// the instance.
 	Provided bool `json:"-"`
 
-	// Untracked says the var is storage and not state (#[macro.untracked]): a
-	// write of it redraws, derives and fires nothing. Copied with the var.
 	Untracked bool `json:",omitempty"`
 
 	// SelfOf is the host class whose `this` the var is: a #[kt.self] var.

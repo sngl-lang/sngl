@@ -243,7 +243,6 @@ func init() {
 	reg("Alert.info", longToast)
 	reg("Alert.warn", longToast)
 	reg("Alert.error", longToast)
-	// SnglConfirm is confirm.kt, which android ships with a program that asks.
 	reg(ir.AlertConfirmID, func(a []string) string {
 		if a[1] == "null" {
 			return "SnglConfirm.ask(" + a[0] + ")"

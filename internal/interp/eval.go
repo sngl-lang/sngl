@@ -480,8 +480,6 @@ type Env struct {
 	// platform runs the checked IR without lowering, the same reason the
 	// interpreter honors For.Else itself, so it answers the question here.
 	caught map[*ir.EventHandler]bool
-	// viewAt is the iterations of its view's loops this scope is inside of,
-	// which tells the copies of one expression apart (heldKey).
 	viewAt string
 	// inst is the instantiation this component scope was entered through, or
 	// nil at the root and for the children-less call form. It is what an emit
@@ -1134,9 +1132,6 @@ func toStringAnyMap(v any) map[string]any {
 	return map[string]any{}
 }
 
-// translationArgs is the record a translation reads its placeholders from, by
-// field name. A color is its hex(), and a unit the text its type's format writes; the value prints
-// itself as the format the compiler declares does.
 func (env *Env) translationArgs(v any) (map[string]any, error) {
 	args := maps.Clone(toStringAnyMap(v))
 	for name, val := range args {
@@ -2960,9 +2955,7 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 		// Each call has a scope of its own for its parameters and locals,
 		// which a closure it makes keeps after it returns, so a function
 		// value that captured a local reads and writes it for as long as
-		// it lives (testdata/closure_captures_variable.sngl). What such a
-		// closure writes of the program's state lands in the caller's scope,
-		// where a snapshot would keep it from a call made after this returns.
+		// it lives (testdata/closure_captures_variable.sngl).
 		execEnv := env.Frame()
 
 		// If the function declares a leading `this` receiver but the caller
@@ -3186,8 +3179,6 @@ func (env *Env) logAlertSingle(method string, args []ir.CallArg) (any, error) {
 	return nil, nil
 }
 
-// evalAlertConfirm answers with the call's hook. A run with none has nobody
-// to ask, and an unanswered question is not confirmed.
 func (env *Env) evalAlertConfirm(call *ir.Call) (any, error) {
 	values, err := env.evalCallArgs(call.Args)
 	if err != nil {
