@@ -259,6 +259,8 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 	if err := refuseBuildOnlyCalls(tpkg, target, codegen.PlatformRendersViewStatically(target.Platform, target.Lang)); err != nil {
 		return Result{}, err
 	}
+	lower.SettleTemps(tpkg)
+	lower.DropEmptyFuncs(tpkg)
 	lower.SnapshotOffloadedReads(tpkg)
 	slog.Info("optimize2", "dir", o.Dir, "lang", target.Lang, "platform", target.Platform, "duration", time.Since(start))
 

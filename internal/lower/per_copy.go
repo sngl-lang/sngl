@@ -1000,6 +1000,16 @@ func rewriteCells(pkg *ir.Package, stmts []ir.Stmt, cells map[*ir.Var]ir.Expr, k
 			if v == nil {
 				return nd, nil
 			}
+			if set, ok := x.(*ir.Assign); ok && set.Op == ast.AssignSet {
+				// A cell that starts at something else says so where it is
+				// written: a platform reads what a copy shows off its write-back.
+				zero, known := ir.ZeroKnown(cells[v])
+				if _, whole := set.Target.(*ir.Ident); whole && zero && known {
+					set.Target = &ir.Index{Type: v.Type.Elems[1], Operand: cellIdent(v), Idx: key()}
+					set.Value = rewriteCellExpr(pkg, set.Value, cells, keyed, temps, key)
+					return set, ir.SkipDir
+				}
+			}
 			// The statement against a temporary holding the copy's value, then
 			// stored back: the three reach the fold after lowering as an `if
 			// true`, which it splices into the list the write was in -- so each

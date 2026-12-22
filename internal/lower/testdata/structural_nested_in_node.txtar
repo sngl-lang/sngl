@@ -15,7 +15,6 @@ component main node {
 import . "sngl:ui"
 component main node {
     var visible bool = true
-    var __root node
     var __slot0 list[text] = []
     var __rendering0 bool = false
     var __renderAgain0 bool = false

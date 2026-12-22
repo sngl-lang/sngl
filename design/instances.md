@@ -465,7 +465,10 @@ the hook is a function of the build whose body is the settles of the groups
 that function's writes reach, or a bare return: a function with an empty
 block is one with no body, which no target emits. A second block of one
 function -- a lambda's -- takes the name with a count. The hook mutates and
-returns nothing, so the optimizer neither inlines nor drops it. A program's
+returns nothing, so the optimizer neither inlines nor drops it. After the
+second optimize, `lower.DropEmptyFuncs` calls a hook that is one settle as
+that settle, and removes one that is only a return, with its calls: most
+programs give a hook no body, and hello on win32 had 46 of them. A program's
 own function still calls its settles directly. Not yet the same for every
 program: a flag an `@update` key sets after the one write it reads
 (`markInto`), and the hook of a generic function's instance, whose name
@@ -854,14 +857,15 @@ the stop takes, so the copy a loop renders reads its own variables and an
 overlay's freeze holds a click as it holds a key; a stop Tab passes over gives
 focus back after. A text field has no key, and a click only focuses it.
 
-**A gtk4 record's `__root` is made only where a render names it.** It is the
-box a slot at the top of the body renders into (`instanceRootVar`); a body
-whose top is one node binds that node as the record's Root instead, and the
-constructor made the box all the same, so one GtkBox was leaked per instance
-built -- never parented, never sunk, never unreferenced -- which the ASan
-check in design/ownership.md counted in the hundreds over a pokedex run. The
-constructor skips it where `RootSlotRenders` finds no render into it
-(`testdata/gtk4_instance_root_box.txtar`).
+**A record has a `__root` only where a render names it.** It is the box a slot
+at the top of the body renders into; a body whose top is one node binds that
+node as the record's Root instead. The reactivity pass gives every owner the
+var while it still may meet such a slot, and `dropUnusedRoots` takes it back
+from each no render reached: kept, gtk4 leaked one GtkBox per instance built
+-- never parented, never sunk, never unreferenced -- which the ASan check in
+design/ownership.md counted in the hundreds over a pokedex run, and fyne built
+a VBox per instance and dropped it (`testdata/gtk4_instance_root_box.txtar`,
+`testdata/fyne_instance_root_box.txtar`).
 
 **An instance reaches the page through what holds it.** A fyne or gtk4 record
 holds its Model (`__model`), and a name its component does not declare -- the

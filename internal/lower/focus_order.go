@@ -95,6 +95,9 @@ func lowerFocusInOwner(pkg *ir.Package, stmts []ir.Stmt, vars *[]*ir.Var, funcs 
 
 	shown := focusShownExprs(pkg, stmts, slots)
 	if !slices.ContainsFunc(shown, func(e ir.Expr) bool { return e != nil }) {
+		if len(slots) == 1 && !slots[0].isLoop {
+			return
+		}
 		*funcs = append(*funcs,
 			buildFocusNav("__focusNext", slots, focusIDIdent, true),
 			buildFocusNav("__focusPrev", slots, focusIDIdent, false),

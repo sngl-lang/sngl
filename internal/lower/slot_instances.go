@@ -466,7 +466,7 @@ func callMapContains(m, key ir.Expr, valueType *ir.Type) *ir.Call {
 //	    <id> = <live>[<idx>]
 //	    lower.UpdateComponent(<id>, "<prop>", <expr>)   // one per settable prop
 //	} else {
-//	    if list.length(<live>) > <idx> { lower.DestroyComponent(<live>[<idx>]) }
+//	    if list.length(<live>) > <idx> { lower.DestroyComponent(<live>[<idx>]) } // with a #[construct] prop
 //	    var <id>__made <Comp> = lower.CreateComponent(...)
 //	    <id> = <id>__made
 //	}
@@ -584,23 +584,25 @@ func (st *reactivityState) reuseOrCreate(si *slotInstance, n *ir.NodeInst, declS
 		&ir.Assign{Target: curRef(), Op: ast.AssignSet, Value: varRef(fresh)},
 	}
 	// An instance the position still holds but can no longer describe goes
-	// away before its replacement is built. The guard is the same question the
-	// reuse branch asked first, so nothing is destroyed at a position that
-	// held nothing. close() cannot do this: it destroys what the render
-	// described past, and this position is one the render described.
-	discard := &ir.If{
-		Cond: has(),
-		Body: []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
-			Type: ir.TypVoid,
-			Func: ir.RefTo(st.intrinsics[ir.NodeOpDestroyComponent]),
-			Args: []ir.CallArg{{Value: held()}},
-		}}},
+	// away before its replacement is built, and only a construct prop tells
+	// the two apart: without one, a position that got here holds nothing.
+	// close() cannot do this: it destroys what the render described past, and
+	// this position is one the render described.
+	if len(si.ctor) > 0 {
+		create = append([]ir.Stmt{&ir.If{
+			Cond: has(),
+			Body: []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
+				Type: ir.TypVoid,
+				Func: ir.RefTo(st.intrinsics[ir.NodeOpDestroyComponent]),
+				Args: []ir.CallArg{{Value: held()}},
+			}}},
+		}}, create...)
 	}
 
 	out = append(out, &ir.If{
 		Cond: si.reusable(st.pkg, has, entry),
 		Body: reuse,
-		Else: append([]ir.Stmt{discard}, create...),
+		Else: create,
 	})
 
 	// What this render leaves for the next one: the instance at this identity,

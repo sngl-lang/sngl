@@ -757,8 +757,8 @@ and neither the translator's strings:
   not the body had such a slot; a body whose top is one node binds that node
   as the Root, so the box was never parented, never sunk and never
   unreferenced -- a leak LSan sees once nothing in Go points at the record.
-  The constructor makes it only where a render names it
-  (`instance.go`, `testdata/gtk4_instance_root_box.txtar`). Bisected with
+  The record has it only where a render names it
+  (`dropUnusedRoots`, `testdata/gtk4_instance_root_box.txtar`). Bisected with
   small programs under the same harness: a toggled instance, a `for` of
   cards, a dropdown, a `nav.stack`, tabs and remote pictures were each clean
   until the Go heap was collected before the check: a dead record still held

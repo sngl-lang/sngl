@@ -1977,11 +1977,13 @@ func (st *effectState) writesState(stmts []ir.Stmt, own map[*[]ir.Stmt]bool) boo
 	return false
 }
 
+const settleHookPrefix = "__after_"
+
 // settleHook is a new hook for one block of fn, numbered within fn: its body,
 // and each lambda's inside it, is a block of its own.
 func (st *effectState) settleHook(fn *ir.Func, n map[*ir.Func]int) *ir.Func {
 	var name strings.Builder
-	name.WriteString("__after_")
+	name.WriteString(settleHookPrefix)
 	for _, r := range fn.PkgPath() {
 		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' {
 			name.WriteRune(r)

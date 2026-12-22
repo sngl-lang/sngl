@@ -359,6 +359,7 @@ func lowerReactivity(pkg *ir.Package, caps Features, opts Options) error {
 	st.fillPageRefresh()
 	st.destroyHeld()
 	st.memo.apply()
+	dropUnusedRoots(pkg)
 	if st.err == nil && st.slotDeclSt != nil {
 		st.err = st.slotDeclSt.err
 	}
@@ -669,6 +670,27 @@ func (st *reactivityState) synthesizeRootVar() {
 		Synthesized: true,
 	}
 	st.owner.addVar(v)
+}
+
+// dropUnusedRoots removes each root var no render names: an owner has one for
+// any reactive slot, and only a slot at the top of its body renders into it.
+func dropUnusedRoots(pkg *ir.Package) {
+	isRoot := func(v *ir.Var) bool { return v.Synthesized && v.Name == recordRoot }
+	for _, comp := range pkg.Components {
+		if slices.ContainsFunc(comp.Vars, isRoot) && !usesRoot(comp) {
+			comp.Vars = slices.DeleteFunc(comp.Vars, isRoot)
+		}
+	}
+	if !slices.ContainsFunc(pkg.Vars, isRoot) {
+		return
+	}
+	owned := ownedFuncs(pkg)
+	if slices.ContainsFunc(pkg.Body, rendersInto) || slices.ContainsFunc(pkg.Funcs, func(f *ir.Func) bool {
+		return !owned[f] && slices.ContainsFunc(f.Block, rendersInto)
+	}) {
+		return
+	}
+	pkg.Vars = slices.DeleteFunc(pkg.Vars, isRoot)
 }
 
 // rootName is the var the owner's top-level render slots are parented to: a

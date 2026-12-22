@@ -71,7 +71,7 @@ func (r *record) funcs() []*ir.Func {
 // collectRecords is a record for each component the program builds at run
 // time, its struct and constructor declared and filled in later
 // (buildRecords): the calls the node operations become need them first.
-func collectRecords(pkg *ir.Package) map[*ir.Component]*record {
+func collectRecords(pkg *ir.Package, plat *ir.NodeProtocol) map[*ir.Component]*record {
 	out := map[*ir.Component]*record{}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		call, ok := n.(*ir.Call)
@@ -103,6 +103,9 @@ func collectRecords(pkg *ir.Package) map[*ir.Component]*record {
 			}
 		}
 		r.tops, r.nodeType = bodyTops(pkg, comp)
+		if contents := plat.Op(ir.ProtocolContents); r.nodeType == nil && contents != nil {
+			r.nodeType = contents.Return
+		}
 		out[comp] = r
 		return nil
 	})

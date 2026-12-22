@@ -58,7 +58,7 @@ func lowerPlacement(pkg *ir.Package, feats Features, opts Options) error {
 			ir.RewriteTypes(c, func(t *ir.Type) *ir.Type { return t.Substitute(bound) })
 		}
 	}
-	p := &placement{plat: plat, records: collectRecords(pkg), pkg: pkg, language: feats.language, platform: opts.Platform, places: placesRead(pkg)}
+	p := &placement{plat: plat, records: collectRecords(pkg, plat), pkg: pkg, language: feats.language, platform: opts.Platform, places: placesRead(pkg)}
 	// Read off the node operations, which the rewrite below makes calls.
 	if root := pkg.RootDecl(); root != nil {
 		p.rootTops, p.rootType = bodyTops(pkg, root)
