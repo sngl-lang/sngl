@@ -174,14 +174,38 @@ const func boxLook(s ui.Style, words bool) Look {
             l = l.borderForeground(hue(s.borderColor))
         }
     }
-    l = l.marginTop(side(s.margin, s.marginY, s.marginTop, false))
-    l = l.marginRight(side(s.margin, s.marginX, s.marginRight, true))
-    l = l.marginBottom(side(s.margin, s.marginY, s.marginBottom, false))
-    l = l.marginLeft(side(s.margin, s.marginX, s.marginLeft, true))
-    l = l.paddingTop(side(s.padding, s.paddingY, s.paddingTop, false))
-    l = l.paddingRight(side(s.padding, s.paddingX, s.paddingRight, true))
-    l = l.paddingBottom(side(s.padding, s.paddingY, s.paddingBottom, false))
-    l = l.paddingLeft(side(s.padding, s.paddingX, s.paddingLeft, true))
+    var marginTop = side(s.margin, s.marginY, s.marginTop, false)
+    if marginTop != 0 {
+        l = l.marginTop(marginTop)
+    }
+    var marginRight = side(s.margin, s.marginX, s.marginRight, true)
+    if marginRight != 0 {
+        l = l.marginRight(marginRight)
+    }
+    var marginBottom = side(s.margin, s.marginY, s.marginBottom, false)
+    if marginBottom != 0 {
+        l = l.marginBottom(marginBottom)
+    }
+    var marginLeft = side(s.margin, s.marginX, s.marginLeft, true)
+    if marginLeft != 0 {
+        l = l.marginLeft(marginLeft)
+    }
+    var paddingTop = side(s.padding, s.paddingY, s.paddingTop, false)
+    if paddingTop != 0 {
+        l = l.paddingTop(paddingTop)
+    }
+    var paddingRight = side(s.padding, s.paddingX, s.paddingRight, true)
+    if paddingRight != 0 {
+        l = l.paddingRight(paddingRight)
+    }
+    var paddingBottom = side(s.padding, s.paddingY, s.paddingBottom, false)
+    if paddingBottom != 0 {
+        l = l.paddingBottom(paddingBottom)
+    }
+    var paddingLeft = side(s.padding, s.paddingX, s.paddingLeft, true)
+    if paddingLeft != 0 {
+        l = l.paddingLeft(paddingLeft)
+    }
     if s.width != null {
         l = l.width(cellsOf(s.width))
     }

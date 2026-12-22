@@ -1,6 +1,7 @@
 package html
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"html"
@@ -2653,6 +2654,7 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	if g.ctx.Helpers[dialogHelper] {
 		b.WriteString(dialogHelperJS + "\n")
 	}
+	g.emitParseHelpers(b)
 	// A test calling a codec intrinsic runs in a module bundled beside the
 	// page, which finds the runtime on window.
 	testCodec := g.testsCallCodec()
@@ -2839,6 +2841,43 @@ func (g *htmlGen) emitSynthesizedSlots(b *strings.Builder) {
 	}
 	g.exportTestCalled(b, synthFuncs)
 
+}
+
+// emitParseHelpers writes the number parsers the script calls, and publishes
+// on window the ones a test calls, as the codecs are.
+func (g *htmlGen) emitParseHelpers(b *strings.Builder) {
+	inTests := g.testIntrinsics()
+	for _, id := range slices.Sorted(maps.Keys(javascript.ParseHelpers)) {
+		h := javascript.ParseHelpers[id]
+		if !g.ctx.Helpers[h.Name] && !inTests[id] {
+			continue
+		}
+		openDecl(b, h.Name)
+		fmt.Fprintf(b, "const %s = %s;\n\n", h.Name, h.JS)
+		closeDecl(b)
+		if inTests[id] {
+			fmt.Fprintf(b, "if (typeof window !== 'undefined') { window.%s = %s; }\n\n", h.Name, h.Name)
+		}
+	}
+}
+
+func (g *htmlGen) testIntrinsics() map[string]bool {
+	called := map[string]bool{}
+	if !g.testMode {
+		return called
+	}
+	for _, fn := range g.pkg.Funcs {
+		if !fn.IsTest {
+			continue
+		}
+		_ = ir.Walk(fn.Block, func(n ir.Node) error {
+			if c, ok := n.(*ir.Call); ok && c.Func.In(g.pkg) != nil {
+				called[c.Func.In(g.pkg).Intrinsic] = true
+			}
+			return nil
+		})
+	}
+	return called
 }
 
 // testsCallCodec reports whether, in test mode, a test calls json.decode,
@@ -3091,8 +3130,18 @@ func (g *htmlGen) collectReferencedIDs() []string {
 		addID(id)
 	}
 
-	sort.Strings(ids)
+	slices.SortFunc(ids, compareElemIDs)
 	return ids
+}
+
+// compareElemIDs orders generated ids (`$2`, `$10`) by number, the rest by name.
+func compareElemIDs(a, b string) int {
+	an, aGen := strings.CutPrefix(a, "$")
+	bn, bGen := strings.CutPrefix(b, "$")
+	if aGen && bGen && allDigits(an) && allDigits(bn) {
+		return cmp.Or(cmp.Compare(len(an), len(bn)), strings.Compare(an, bn))
+	}
+	return strings.Compare(a, b)
 }
 
 func allDigits(s string) bool {
@@ -3492,7 +3541,7 @@ func (g *htmlGen) translateBlockWithJC(jc *javascript.JsIRContext, body []ir.Stm
 	for _, s := range fragments {
 		g.collectLoweredRefs(s)
 		for _, ln := range jc.EvalStmt(s) {
-			lines = append(lines, ln+";")
+			lines = append(lines, javascript.Terminated(ln))
 		}
 	}
 	for _, rs := range redraws {
@@ -3799,7 +3848,7 @@ func (g *htmlGen) emitJSFunc(b *strings.Builder, fn *ir.Func) {
 	for _, s := range lowered {
 		g.collectLoweredRefs(s)
 		for _, line := range jc.EvalStmt(s) {
-			fmt.Fprintf(b, "  %s;\n", line)
+			fmt.Fprintf(b, "  %s\n", javascript.Terminated(line))
 		}
 	}
 	b.WriteString("}\n")

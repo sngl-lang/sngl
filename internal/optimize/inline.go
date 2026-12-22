@@ -94,7 +94,7 @@ func inlineCall(call *ir.Call, ctx *evalCtx) ir.Expr {
 	}
 	value, ok := ctx.inlinedBody(f)
 	if !ok {
-		return nil // only inline single-expression functions
+		return reducedCall(call, f, ctx)
 	}
 	ret := &ir.Return{Value: value}
 	if callsFunc(ctx.pkg, ret.Value, f) {
@@ -635,6 +635,8 @@ func cheapToCopy(e ir.Expr) bool {
 			return cheap(x.Operand)
 		case *ir.Binary:
 			return cheap(x.Left) && cheap(x.Right)
+		case *ir.StructLit:
+			return cheapToCopy(x)
 		}
 		return false
 	}

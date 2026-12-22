@@ -923,7 +923,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 		gc.RequireImport("charm.land/lipgloss/v2")
 	}
 
-	return body, gc.Imports()
+	return body, gc.ImportsRead(body)
 }
 
 // emitIRTypeMethod emits a method on a user type through the shared Go
@@ -1192,14 +1192,24 @@ func emitIRUpdate(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx,
 		caseGuard = " && !overlayOpen"
 	}
 	if info.hasFocus {
-		fmt.Fprintf(b, "\t\tcase msg.Code == tea.KeyTab && msg.Mod == 0%s:\n", caseGuard)
-		b.WriteString("\t\t\tm.__focusNext()\n")
-		emitScrollFollow(b, info, "\t\t\t")
-		emitIRFocusSync(b, info.widgets)
-		fmt.Fprintf(b, "\t\tcase msg.Code == tea.KeyTab && msg.Mod == tea.ModShift%s:\n", caseGuard)
-		b.WriteString("\t\t\tm.__focusPrev()\n")
-		emitScrollFollow(b, info, "\t\t\t")
-		emitIRFocusSync(b, info.widgets)
+		var follow strings.Builder
+		emitScrollFollow(&follow, info, "\t\t\t")
+		step := func(mod, name string) {
+			moves := slices.ContainsFunc(ctx.AllFuncs(), func(f *ir.Func) bool { return f.Name == name })
+			if !moves && follow.Len() == 0 {
+				return
+			}
+			fmt.Fprintf(b, "\t\tcase msg.Code == tea.KeyTab && msg.Mod == %s%s:\n", mod, caseGuard)
+			if moves {
+				fmt.Fprintf(b, "\t\t\tm.%s()\n", name)
+			}
+			b.WriteString(follow.String())
+			if moves {
+				emitIRFocusSync(b, info.widgets)
+			}
+		}
+		step("0", "__focusNext")
+		step("tea.ModShift", "__focusPrev")
 	}
 
 	// Button/checkbox enter handlers from IR. The overlay guard is appended to

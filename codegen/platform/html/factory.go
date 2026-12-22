@@ -353,7 +353,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 			continue
 		}
 		for _, line := range jc.EvalStmt(stmt) {
-			b.WriteString("\t" + line + "\n")
+			b.WriteString("\t" + javascript.Terminated(line) + "\n")
 		}
 	}
 	for _, id := range tr.topLevel {
@@ -369,7 +369,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 	// After the attach, because the helper sizes the backing store from the
 	// box the element was laid out in.
 	for _, line := range g.canvasInitLines(tr, jc) {
-		b.WriteString("\t" + line + "\n")
+		b.WriteString("\t" + javascript.Terminated(line) + "\n")
 	}
 
 	reads := g.instanceReadsOf(comp)

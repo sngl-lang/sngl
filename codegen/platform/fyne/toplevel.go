@@ -124,6 +124,5 @@ func emitIRAppMain(b *strings.Builder, cfg Config, pkg *ir.Package) {
 	golang.EmitAppStart(b, pkg, "os.Args[1:]", func(show bool) string {
 		return fmt.Sprintf("fynelayout.RunWindows(a, %t)", show)
 	}, "fynelayout.RefuseRunAgain")
-	b.WriteString("\t_ = os.Stderr\n")
 	b.WriteString("}\n")
 }

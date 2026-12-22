@@ -1,8 +1,10 @@
 package golang
 
 import (
+	"cmp"
 	"fmt"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -291,6 +293,18 @@ func (gc *GoIRContext) Imports() []string {
 	return out
 }
 
+// ImportsRead is Imports less what body, the Go written so far, never names: a
+// view evaluates an expression it then draws nothing of, or takes back.
+func (gc *GoIRContext) ImportsRead(body string) []string {
+	return slices.DeleteFunc(gc.Imports(), func(path string) bool {
+		if path == "C" || gc.IsBlankImport(path) {
+			return false
+		}
+		name := cmp.Or(gc.imports.aliases[path], gc.imports.named[path], goAliasFor(path))
+		return !regexp.MustCompile(`\b` + regexp.QuoteMeta(name) + `\.`).MatchString(body)
+	})
+}
+
 // IsBlankImport reports whether the given path was registered as a
 // blank import.
 func (gc *GoIRContext) IsBlankImport(path string) bool {
@@ -535,15 +549,14 @@ func (gc *GoIRContext) ListLit(n *ir.ListLit, elems []string) string {
 }
 
 // atGoZero reports whether f holds Go's own zero for it -- nil for an
-// option, a zero number, false, "" -- which is what a composite literal
-// gives a field it leaves out. A struct is spelled whatever it holds: its
-// fields were spelled first, and asked for the imports they name.
+// option, a zero number, false, "", a struct of those -- which is what a
+// composite literal gives a field it leaves out.
 func atGoZero(pkg *ir.Package, f ir.FieldInit) bool {
 	if ir.IsNullLiteral(f.Value) {
 		return true
 	}
-	if lit, ok := f.Value.(*ir.StructLit); ok && len(lit.Fields) == 0 && opaqueC(pkg, lit.Type) {
-		return true
+	if lit, ok := f.Value.(*ir.StructLit); ok {
+		return structAtGoZero(pkg, lit)
 	}
 	lit, ok := f.Value.(*ir.Literal)
 	if !ok || lit.Type == nil {
@@ -559,6 +572,23 @@ func atGoZero(pkg *ir.Package, f ir.FieldInit) bool {
 		return err == nil && n == 0
 	}
 	return false
+}
+
+func structAtGoZero(pkg *ir.Package, lit *ir.StructLit) bool {
+	if _, _, ok := ir.EnumLitMember(lit); ok || lit.Type == nil {
+		return false
+	}
+	if sd, ok := lit.Type.Decl.In(pkg).(*ir.StructDef); ok && sd.RefBox {
+		return false
+	}
+	zero := true
+	lit.EachField(func(f ir.FieldInit) { zero = zero && !f.Spread && atGoZero(pkg, f) })
+	return zero
+}
+
+// OmitsField reports whether a composite literal leaves f to Go's zero.
+func (gc *GoIRContext) OmitsField(f ir.FieldInit) bool {
+	return !f.Spread && atGoZero(gc.Ctx.Pkg, f)
 }
 
 // opaqueC reports whether t is a type a `c:` import declares without its
@@ -638,16 +668,12 @@ func (gc *GoIRContext) StructLit(n *ir.StructLit, fieldStrs []string) string {
 	return name + "{" + strings.Join(gc.structLitParts(n, fieldStrs), ", ") + "}"
 }
 
-// structLitParts are n's fields as a composite literal names them, less
-// those at their zero.
+// structLitParts are n's fields as a composite literal names them.
 func (gc *GoIRContext) structLitParts(n *ir.StructLit, fieldStrs []string) []string {
 	parts := make([]string, 0, len(n.Fields))
 	for i, f := range n.Fields {
 		if f.Spread {
 			panic("golang: struct spread must be lowered by flatten_struct_spread")
-		}
-		if atGoZero(gc.Ctx.Pkg, f) {
-			continue
 		}
 		parts = append(parts, goFieldName(gc.Ctx.Pkg, n.Type, f.Name)+": "+fieldStrs[i])
 	}
@@ -1201,12 +1227,12 @@ const (
 const liveModelVar = "__live"
 
 // withLiveModel translates an off-loop literal's body with LiveModel naming
-// the Model it was made from, and returns that name and the body.
-func (gc *GoIRContext) withLiveModel(n *ir.Lambda) (string, string) {
+// the Model it was made from.
+func (gc *GoIRContext) withLiveModel(n *ir.Lambda) string {
 	prev := gc.LiveModel
 	gc.LiveModel = liveModelVar
 	defer func() { gc.LiveModel = prev }()
-	return liveModelVar, gc.evalLambda(n)
+	return gc.evalLambda(n)
 }
 
 // PostFunc is what a platform whose event loop owns the Model
@@ -1234,12 +1260,11 @@ func (gc *GoIRContext) evalPost(n *ir.Call) (string, bool) {
 	inner := *gc
 	inner.LiveModel = ""
 	body := inner.evalLambda(l)
-	m := codegen.ModelReceiver
 	head, rest, ok := strings.Cut(body, "{")
 	if !ok || head != "func() " {
 		return PostFunc + "(" + body + ")", true
 	}
-	return PostFunc + "(func() {\n\t\t" + m + " := " + gc.LiveModel + "\n\t\t_ = " + m + rest + ")", true
+	return PostFunc + "(func() {\n\t\t" + postedModel + rest + ")", true
 }
 
 func (gc *GoIRContext) evalCall(n *ir.Call) string {
@@ -2254,9 +2279,18 @@ func (gc *GoIRContext) evalLambda(n *ir.Lambda) string {
 		return "func() any { return nil }"
 	}
 	if gc.OffLoop != nil && gc.OffLoop.lambdas[n] && (gc.Ctx == nil || gc.Ctx.StateReceiver == "") && gc.RecvName() == codegen.ModelReceiver {
-		// Made on the event loop, run off it: the literal closes over a
-		// copy of the Model taken here rather than the state the loop owns.
+		// Made on the event loop, run off it: a literal that reads the Model
+		// closes over a copy of it taken here rather than the state the loop
+		// owns.
 		delete(gc.OffLoop.lambdas, n)
+		nested := gc.LiveModel != ""
+		body := gc.withLiveModel(n)
+		if !readsModel(body) && (nested || !gc.ModelIsValue) {
+			if nested {
+				return body
+			}
+			return strings.ReplaceAll(body, "\n\t\t"+postedModel, "")
+		}
 		gc.OffLoop.Used = true
 		snap := SnapshotRefMethod
 		if gc.ModelIsValue {
@@ -2268,14 +2302,15 @@ func (gc *GoIRContext) evalLambda(n *ir.Lambda) string {
 		}
 		ft := "func(" + strings.Join(params, ", ") + ")" + goReturnType(n.Func.Return, gc.site())
 		m := codegen.ModelReceiver
-		live, body := gc.withLiveModel(n)
-		// A body may not read the snapshot at all (`async.start(func {})`),
-		// so it is marked used.
-		snapshot := m + " := " + m + "." + snap + "()\n\t\t_ = " + m + "\n\t\t"
-		// Only a body that posts reads the Model it was made from, and its
-		// post may be all that names the Model, which it shadows.
-		if strings.Contains(body, live) {
-			snapshot = live + " := " + m + "\n\t\t" + snapshot
+		snapshot := m + " := " + m + "." + snap + "()\n\t\t"
+		// Only a body that posts reads the Model it was made from. One made
+		// inside another's reads the name the outer one bound: its own m is
+		// already a snapshot, which a post would write to no effect.
+		if !nested && strings.Contains(body, liveModelVar) {
+			snapshot = liveModelVar + " := " + m + "\n\t\t" + snapshot
+		}
+		if !readsModel(body) {
+			snapshot += "_ = " + m + "\n\t\t"
 		}
 		return "func() " + ft + " {\n\t\t" + snapshot + "return " + body + "\n\t}()"
 	}

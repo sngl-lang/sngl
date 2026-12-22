@@ -34,7 +34,7 @@ type loopWidget struct {
 	temps []ir.Stmt
 	lf    loopFocus
 	// cell reads the copy's current value, off the write-back handler's read
-	// of its per-copy cell; nil for a widget nothing binds.
+	// or write of its per-copy cell; nil for a widget nothing binds.
 	cell ir.Expr
 	// bind is the write-back handler, named after the bound prop.
 	bind *ir.EventHandler
@@ -86,9 +86,21 @@ func newLoopWidget(pkg *ir.Package, n *ir.NodeInst, loops []*ir.For, bindProp st
 	if h := codegen.NodeHandler(n, bindProp); h != nil && h.Func != nil {
 		lw.bind = h
 		_ = ir.Walk(h.Func.Block, func(x ir.Node) error {
-			if lv, ok := x.(*ir.LocalVar); ok && lw.cell == nil && lv.Init != nil {
-				lw.cell = lv.Init
-				return ir.SkipAll
+			switch s := x.(type) {
+			case *ir.LocalVar:
+				if s.Init != nil {
+					lw.cell = s.Init
+					return ir.SkipAll
+				}
+			case *ir.Assign:
+				if at, ok := s.Target.(*ir.Index); ok && at.Operand.ExprType().Kind == ir.TypeMap {
+					lw.cell = &ir.Call{
+						Type: at.Type,
+						Func: ir.RefTo(ir.IntrinsicMethod("get", "map.get", at.Operand.ExprType(), at.Type)),
+						Args: []ir.CallArg{{Value: at.Operand}, {Value: at.Idx}, {Value: ir.ZeroExpr(at.Type)}},
+					}
+					return ir.SkipAll
+				}
 			}
 			return nil
 		})

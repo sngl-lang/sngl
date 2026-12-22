@@ -55,6 +55,8 @@ type irComposeContext struct {
 	// tickSeq names each timer's handler uniquely within a composable, so
 	// two timers' don't collide.
 	tickSeq int
+	// effectSeq does the same for the keys effects are bound to.
+	effectSeq int
 	// content is the node the activity's composable, contentScreen, is
 	// composed in place of, where its body is written around it
 	// (activityBodyKt).

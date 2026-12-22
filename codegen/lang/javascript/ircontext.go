@@ -39,6 +39,15 @@ func (jc *JsIRContext) EvalExpr(e ir.Expr) string { return irwalk.EvalExpr(jc, e
 
 func (jc *JsIRContext) EvalStmt(s ir.Stmt) []string { return irwalk.EvalStmt(jc, s) }
 
+// Terminated is a line EvalStmt wrote with the semicolon a script gives it. A
+// line that opens or closes a block takes none.
+func Terminated(line string) string {
+	if t := strings.TrimSpace(line); t == "" || t == "}" || strings.HasSuffix(t, "{") || strings.HasSuffix(t, ";") {
+		return line
+	}
+	return line + ";"
+}
+
 // stateRecv is the object state vars are fields of: the page's `state`, or
 // the instance a test module was handed, which cannot see the page's closure.
 func (jc *JsIRContext) stateRecv() string {
@@ -688,6 +697,9 @@ func (jc *JsIRContext) evalCall(n *ir.Call) string {
 	if out, ok := jc.lifetimeCall(n); ok {
 		return out
 	}
+	if out, ok := jc.parseCall(n); ok {
+		return out
+	}
 	if out, _, ok := codegen.EmitIntrinsicCall(jc.Ctx.Pkg, langJS, jc.Ctx.Platform, n, jc.EvalExpr); ok {
 		// The style intrinsic's expansion names a page helper. Recorded here
 		// because the expansion is a package-level registration with no access
@@ -1149,7 +1161,7 @@ func (jc *JsIRContext) evalLambda(n *ir.Lambda) string {
 	b.WriteString(asyncPrefix + "(" + strings.Join(params, ", ") + ") => {\n")
 	for _, stmt := range n.Func.Block {
 		for _, line := range bodyJC.EvalStmt(stmt) {
-			b.WriteString("  " + line + ";\n")
+			b.WriteString("  " + Terminated(line) + "\n")
 		}
 	}
 	b.WriteString("}")
@@ -1313,7 +1325,7 @@ func (jc *JsIRContext) EmitFuncDef(fn *ir.Func) []string {
 	}
 	for _, stmt := range fn.Block {
 		for _, line := range bodyJC.EvalStmt(stmt) {
-			lines = append(lines, "\t"+line)
+			lines = append(lines, "\t"+Terminated(line))
 		}
 	}
 
@@ -1342,25 +1354,20 @@ func (jc *JsIRContext) hostValueIdent(n *ir.Ident) (string, bool) {
 // so its declarations are its own. A headless match is the if chain it means:
 // a switch compares, and there is nothing to compare with.
 //
-// The switch opens on the line of its first case, and an arm's cases share a
-// line: a caller ends every line with a semicolon, and a switch's body holds
-// nothing but case clauses.
+// An arm's cases share a line, so that every line but a statement opens or
+// closes a block (Terminated).
 func (jc *JsIRContext) Match(n *ir.Match, subject string, patterns, bodies [][]string) []string {
 	if n.Subject == nil {
 		return nil
 	}
 	in := jc.Indent()
-	var lines []string
+	lines := []string{"switch (" + subject + ") {"}
 	for i, arm := range n.Arms {
 		head := "default: {"
 		if !n.Unasked(i) {
 			head = "case " + strings.Join(patterns[i], ": case ") + ": {"
 		}
-		if i == 0 {
-			lines = append(lines, "switch ("+subject+") { "+head)
-		} else {
-			lines = append(lines, in+head)
-		}
+		lines = append(lines, in+head)
 		lines = append(lines, irwalk.IndentLines(in+in, bodies[i])...)
 		if i < len(n.Arms)-1 && !endsInJump(arm.Body) {
 			lines = append(lines, in+in+"break")

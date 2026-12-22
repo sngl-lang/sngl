@@ -952,13 +952,6 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		body.WriteString("class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)\n\n")
 	}
 
-	// string(float) is a helper rather than a method call: Kotlin's own
-	// Double.toString writes a fraction a whole number does not have.
-	body.WriteString(kotlin.FloatStringDecl)
-	body.WriteString("\n")
-	body.WriteString(kotlin.SplitDecl)
-	body.WriteString("\n")
-
 	// Struct-merge helpers for opaque spreads (flatten_struct_spread lowering).
 	if mf := kotlin.EmitMergeFuncs(ctx.Pkg, ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets); mf != "" {
 		body.WriteString(mf)
@@ -1226,6 +1219,8 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	if err := checkIntents(ctx.Pkg, classes, cfg); err != nil {
 		ctx.Fail(err)
 	}
+
+	body.WriteString(kotlin.HelperDecls(body.String(), testMode))
 
 	// The imports were collected during pass 1 and dynamically during pass 2;
 	// the FileEmitter puts them and the package clause above the body.

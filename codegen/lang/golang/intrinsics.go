@@ -223,6 +223,9 @@ func init() {
 	reg("map.remove", func(a []string) string { return "delete(" + a[0] + ", " + a[1] + ")" })
 	regTyped("map.get", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
 		v := goVal(pkg, ts[0])
+		if isZeroValue(v, a[2]) {
+			return a[0] + "[" + a[1] + "]"
+		}
 		return "func() " + v + " { if __v, __ok := " + a[0] + "[" + a[1] + "]; __ok { return __v }; return " + a[2] + " }()"
 	})
 
@@ -397,4 +400,26 @@ func regVariadicMinMax(id, builtin string) {
 		return "func(__m " + t + ", __xs []" + t + ") " + t + " { for _, __x := range __xs { __m = " + builtin + "(__m, __x) }; return __m }(" +
 			tr(args[0]) + ", " + tr(codegen.VariadicRest(args[1])) + ")", nil
 	})
+}
+
+// isZeroValue reports whether value, as written, is what Go gives a missing
+// key of a map of typ. An empty list or map is not: the zero of one is nil.
+func isZeroValue(typ, value string) bool {
+	switch {
+	case strings.HasPrefix(typ, "[]"), strings.HasPrefix(typ, "map["):
+		return false
+	case strings.HasPrefix(typ, "*"):
+		return value == "nil"
+	}
+	switch typ {
+	case "any":
+		return false
+	case "string":
+		return value == `""`
+	case "bool":
+		return value == "false"
+	case "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64", "float32", "float64":
+		return value == "0" || value == "0.0"
+	}
+	return value == typ+"{}"
 }

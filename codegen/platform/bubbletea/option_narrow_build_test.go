@@ -31,7 +31,7 @@ app {
 }
 `
 	model := generateBubbleteaModel(t, src)
-	if !strings.Contains(model, "*(m.maybe)") {
+	if !strings.Contains(model, "*m.maybe") {
 		t.Errorf("expected a dereference of the narrowed option; got:\n%s", model)
 	}
 	buildGeneratedGo(t, "optnarrow", model)

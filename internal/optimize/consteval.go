@@ -208,6 +208,9 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 		return evalExpr(unprovidedDefault(x, ctx), ctx)
 	case *ir.Binary:
 		left, lok := evalExpr(x.Left, ctx)
+		if b, isBool := left.(bool); lok && isBool && (x.Op == ast.BinOr && b || x.Op == ast.BinAnd && !b) {
+			return b, true
+		}
 		right, rok := evalExpr(x.Right, ctx)
 		if !lok || !rok {
 			return nil, false

@@ -3,7 +3,6 @@ package golang
 import (
 	"bytes"
 	"fmt"
-	"go/format"
 	"slices"
 	"sort"
 	"strconv"
@@ -92,7 +91,7 @@ func (t *Translator) CompileHTTP(req *codegen.HTTPRequest) ([]*codegen.OutputFil
 
 	// The route path assembles bytes by hand rather than through fileEmitter,
 	// and each handler writes a trailing blank gofmt would otherwise strip.
-	formatted, err := format.Source(body.Bytes())
+	formatted, err := formatFile(body.Bytes())
 	if err != nil {
 		return nil, fmt.Errorf("golang: format server.go: %w\n%s", err, body.Bytes())
 	}

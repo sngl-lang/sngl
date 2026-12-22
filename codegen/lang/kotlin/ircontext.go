@@ -2509,28 +2509,6 @@ func ktMapValZero(pkg *ir.Package, t *ir.Type) string {
 	return ktZeroFor(pkg, t.Elems[1])
 }
 
-// FloatStringFn names the helper `string(<float>)` lowers to, and
-// FloatStringDecl is its declaration. Kotlin's own Double.toString always
-// writes a fraction; Go's fmt.Sprint and JavaScript's String both drop it for
-// a whole number, and SNGL follows them.
-const FloatStringFn = "_snglFloatStr"
-
-// SplitFn names the helper `string.split` lowers to, and SplitDecl is its
-// declaration. Kotlin's own split returns a leading and a trailing empty
-// string for an empty separator; Go and JavaScript return the characters.
-const SplitFn = "_snglSplit"
-
-// The character walk matches JavaScript, which splits by UTF-16 unit. Go
-// splits an empty separator by rune, so a non-BMP character already differs
-// between those two; this follows the nearer of the pair.
-const SplitDecl = `fun ` + SplitFn + `(s: String, sep: String): List<String> =
-    if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
-`
-
-const FloatStringDecl = `fun ` + FloatStringFn + `(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
-`
-
 // colorKtType names the Kotlin class SNGL's `color` is carried as, and
 // ColorDecl is its declaration -- the counterpart of Go's color.NRGBA. Its channels are the UByte its uint8 fields are,
 // so the stdlib's arithmetic on them wraps as everywhere else; what hands one

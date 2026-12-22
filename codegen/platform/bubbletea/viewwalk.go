@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/codegen/lang/golang"
@@ -36,18 +38,90 @@ func (w *viewWalk) holds(stmts []ir.Stmt) bool {
 	return found
 }
 
+// viewTemp is where a walk wrote a statement computing one of its block's
+// locals.
+type viewTemp struct {
+	start, end int
+	name       string
+}
+
+// dropUnreadTemps takes back the temps nothing written after them names: the
+// view read them for what the walk does not write.
+func (w *viewWalk) dropUnreadTemps(temps []viewTemp) {
+	text := w.b.String()
+	kept := text
+	for _, t := range slices.Backward(temps) {
+		if !namesIdent(kept[t.end:], t.name) {
+			kept = kept[:t.start] + kept[t.end:]
+		}
+	}
+	if len(kept) != len(text) {
+		w.b.Reset()
+		w.b.WriteString(kept)
+	}
+}
+
+func namesIdent(src, name string) bool {
+	inIdent := func(r rune) bool { return r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r) }
+	for {
+		i := strings.Index(src, name)
+		if i < 0 {
+			return false
+		}
+		before, _ := utf8.DecodeLastRuneInString(src[:i])
+		src = src[i+len(name):]
+		after, _ := utf8.DecodeRuneInString(src)
+		if !inIdent(before) && !inIdent(after) {
+			return true
+		}
+	}
+}
+
+// writtenLocal is the one local a view's temp s writes, or "".
+func writtenLocal(s ir.Stmt) string {
+	names := map[string]bool{}
+	_ = ir.Walk([]ir.Stmt{s}, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.LocalVar:
+			names[x.Name] = true
+		case *ir.Assign:
+			if id, ok := x.Target.(*ir.Ident); ok {
+				names[id.Name] = true
+			} else {
+				names[""] = true
+			}
+		}
+		return nil
+	})
+	if len(names) != 1 {
+		return ""
+	}
+	for name := range names {
+		return name
+	}
+	return ""
+}
+
 func (w *viewWalk) stmts(stmts []ir.Stmt, gc *golang.GoIRContext) {
+	var temps []viewTemp
+	own := map[string]bool{}
+	defer func() { w.dropUnreadTemps(temps) }()
 	for _, st := range stmts {
 		// A view's locals and its writes of them stay -- a ternary's temp a
 		// condition reads, the counter passIndexedIter puts beside a loop --
 		// each local read once, since what read it may be gone.
 		if keepsTemps(st) {
+			start := w.b.Len()
 			for _, l := range gc.EvalStmt(st) {
 				w.line("%s", l)
 			}
 			if lv, ok := st.(*ir.LocalVar); ok {
 				w.declare(lv.Name)
 				w.line("_ = %s", lv.Name)
+				own[lv.Name] = true
+			}
+			if name := writtenLocal(st); own[name] {
+				temps = append(temps, viewTemp{start: start, end: w.b.Len(), name: name})
 			}
 			continue
 		}

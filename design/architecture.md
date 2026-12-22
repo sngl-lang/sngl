@@ -65,15 +65,20 @@ asks a minimum before it gives one, takes the rows of the width it last laid
 out at and refreshes where that changes. `cmd/sngl/testdata/grid_runs.txt`
 pins every target.
 
-**A literal Style is translated at run time on bubbletea and android**
-(`BoxLook(Style{…}, true)`, `styleModifier(Style(…), true)`), and stays so.
-fyne's and gtk4's `lookOf` build a host record or CSS text in plain SNGL,
-which the optimizer interprets and spells back as a literal; bubbletea's and
-android's builders call `#[go.native]` and `#[kt.native]` const funcs, which
-`interpretFunc` refuses, and the inliner splices a single `return` only and
-never copies a native call read twice (`cheapToCopy`). Folding them would take
-a value standing for a host call in the const interpreter, or an inliner that
-folds a block body to one expression.
+**A literal Style is translated at build time on every target.** fyne's and
+gtk4's `lookOf` build a host record or CSS text in plain SNGL, which the
+optimizer interprets and spells back as a literal. bubbletea's `boxLook` and
+android's `styleModifier` call `#[go.native]` and `#[kt.native]` const funcs,
+which `interpretFunc` refuses, so `reducedCall` (`internal/optimize/reduce.go`)
+runs the body on expressions instead: with the arguments bound, each branch is
+settled and the builder comes to the one chain it returns,
+`lipgloss.NewStyle().Foreground(…).PaddingTop(1)`. A branch the build cannot
+settle leaves the call, and so does a computed value the chain would read
+twice. A builder therefore holds what it tests and then uses in a local
+(`var top = side(…); if top != 0 { l = l.paddingTop(top) }`), and does nothing
+but declare locals, assign, branch and return. Only library functions that
+reach a native call reduce: a program's own function stays the function it
+wrote (`testdata/literal_style_is_the_chain_it_builds.txtar`).
 
 **`ui.spacer` is `flex: 1` on every platform**, its own `flex` a share in
 its place: each override writes `{flex=1, ...style}` (bubbletea, reading

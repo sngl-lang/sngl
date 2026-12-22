@@ -444,6 +444,9 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 	}
 
 	if cfg.Main {
+		if ctx.Pkg.Run != nil && len(ctx.Pkg.Run.Block) > 0 {
+			gc.RequireImport("os")
+		}
 		if codegen.UsesSettings(ctx.Pkg) {
 			gc.RequireImport(golang.SettingsImportPath)
 			gc.RequireImport(golang.FyneSettingsImportPath)
@@ -480,7 +483,6 @@ func newIRTemplateData(info *irAnalysis, cfg Config, widgetFields []irWidgetFiel
 	// sites and unioned in emitIR.
 	td.Imports = map[string]bool{}
 	if cfg.Main {
-		td.Imports["os"] = true
 		td.Imports["fyne.io/fyne/v2/app"] = true
 	}
 	for _, p := range info.gc.Imports() {
@@ -843,7 +845,6 @@ func emitIRMain(b *strings.Builder, cfg Config, info *irAnalysis, pkg *ir.Packag
 		// effect's teardown is written knowing that.
 		fmt.Fprintf(b, "\tm.%s()\n", pkg.Teardown.Name)
 	}
-	b.WriteString("\t_ = os.Stderr\n")
 	b.WriteString("}\n")
 }
 
@@ -865,7 +866,6 @@ func emitIRRunMain(b *strings.Builder, cfg Config, pkg *ir.Package) {
 		}
 		return "a.Run()"
 	}, "fynelayout.RefuseRunAgain")
-	b.WriteString("\t_ = os.Stderr\n")
 	b.WriteString("}\n")
 }
 

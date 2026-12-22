@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"duckfam.us/sngl/ast"
+	"duckfam.us/sngl/internal/interp"
 	"duckfam.us/sngl/ir"
 )
 
@@ -76,6 +77,9 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 		if lit := settledNullTest(ctx.pkg, x); lit != nil {
 			return lit
 		}
+		if lit := settledStructTest(x, ctx); lit != nil {
+			return lit
+		}
 		if settled := settledLogic(ctx.pkg, x); settled != nil {
 			return settled
 		}
@@ -100,6 +104,9 @@ func foldExpr(e ir.Expr, ctx *evalCtx) ir.Expr {
 			return e
 		}
 		x.Operand = foldExpr(x.Operand, ctx)
+		if n := negated(x); n != nil {
+			return n
+		}
 	case *ir.Ternary:
 		x.Cond = foldExpr(x.Cond, ctx)
 		// Short-circuit if cond folded to literal bool.
@@ -672,6 +679,47 @@ func settledNullTest(pkg *ir.Package, x *ir.Binary) *ir.Literal {
 	return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(x.Op == ast.BinNeq)}
 }
 
+// settledStructTest answers a struct literal compared with a constant where a
+// field the build does know differs: `{color=m.shade, gap=4px} == {}`.
+func settledStructTest(x *ir.Binary, ctx *evalCtx) *ir.Literal {
+	if x.Op != ast.BinEq && x.Op != ast.BinNeq {
+		return nil
+	}
+	lit, other := x.Left, x.Right
+	if !isStructLit(lit) {
+		lit, other = other, lit
+	}
+	sl, ok := lit.(*ir.StructLit)
+	if !ok || slices.ContainsFunc(sl.Fields, func(f ir.FieldInit) bool { return f.Spread || !effectFree(ctx.pkg, f.Value) }) {
+		return nil
+	}
+	val, ok := evalExpr(other, ctx)
+	if !ok {
+		return nil
+	}
+	against, ok := val.(*interp.Struct)
+	if !ok || !fillOmittedFields(against, against.Def, ctx) {
+		return nil
+	}
+	for _, f := range sl.Fields {
+		want, ok := against.Get(f.Name)
+		if !ok {
+			continue
+		}
+		differs := false
+		if conv, ok := f.Value.(*ir.Conversion); ok && want == nil {
+			differs = putsValueInOption(conv)
+		} else if got, ok := evalExpr(f.Value, ctx); ok {
+			same, ok := evalBinaryOp(ast.BinEq, got, want, numKindOf(f.Value.ExprType()))
+			differs = ok && same == false
+		}
+		if differs {
+			return &ir.Literal{Type: ir.TypBool, Value: strconv.FormatBool(x.Op == ast.BinNeq)}
+		}
+	}
+	return nil
+}
+
 // settledLogic answers `&&` and `||` where one operand folded to a bool and
 // the other did not: a literal that cannot decide the answer leaves the other
 // operand as the whole of it (`x && true` is `x`), and one that decides it is
@@ -700,6 +748,48 @@ func settledLogic(pkg *ir.Package, x *ir.Binary) ir.Expr {
 		if droppable(pkg, x.Left) {
 			return x.Right
 		}
+	}
+	return nil
+}
+
+// negated is the comparison `!` of one asks, and the operand of a `!!`, or
+// nil. An ordering of floats is left: a NaN is neither less nor not less.
+func negated(x *ir.Unary) ir.Expr {
+	if x.Op != ast.UnaryNot {
+		return nil
+	}
+	switch o := x.Operand.(type) {
+	case *ir.Unary:
+		if o.Op == ast.UnaryNot {
+			return o.Operand
+		}
+	case *ir.Binary:
+		op := o.Op
+		switch op {
+		case ast.BinEq:
+			op = ast.BinNeq
+		case ast.BinNeq:
+			op = ast.BinEq
+		default:
+			if t := o.Left.ExprType(); t == nil || t.Kind != ir.TypeInt || !t.Equal(o.Right.ExprType()) {
+				return nil
+			}
+			switch op {
+			case ast.BinLt:
+				op = ast.BinGte
+			case ast.BinGte:
+				op = ast.BinLt
+			case ast.BinGt:
+				op = ast.BinLte
+			case ast.BinLte:
+				op = ast.BinGt
+			default:
+				return nil
+			}
+		}
+		cp := *o
+		cp.Op = op
+		return &cp
 	}
 	return nil
 }

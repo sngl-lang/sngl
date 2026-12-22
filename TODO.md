@@ -30,15 +30,15 @@ Each gets a fixture that fails before the fix.
   (`codegen/platform/bubbletea/post.go:174`) is called unconditionally from
   `compiler_ir.go:1540-1905`, so each keystroke renders the view an extra time, and resets
   `__clicks` mid-Update. Decide whether a non-test build needs it; gate on tests if not.
-- [ ] **win32: `boxLookOf` is not folded.** `lib/platform/win32/style.sngl:123` (a `var`
+- [x] **win32: `boxLookOf` is not folded.** `lib/platform/win32/style.sngl:123` (a `var`
   plus an `if`) stays a runtime `BoxLookOf(Style{…})` call; gtk4's single-expression
   version folds to a `Look{…}` literal. 28 of 30 calls in showcase are all-literal. This is
   a fold gap in `internal/optimize` for a const func with a block body: fix it there, with
   a `FOLD` fixture, rather than rewriting the SNGL.
-- [ ] **fyne: an unused `__root` container in every instance constructor.** 60
+- [x] **fyne: an unused `__root` container in every instance constructor.** 60
   constructors, 6 use it (`codegen/platform/fyne/instance.go:424-430`). Gate on
   `codegen.RootSlotRenders`, as gtk4 does (`gtk4_instance_root_box.txtar`).
-- [ ] **fyne (suspected): a reused checkbox row keeps the previous item's check** when
+- [x] **fyne (suspected): a reused checkbox row keeps the previous item's check** when
   bookshelf's `found` shifts. Rows are reused by position and `Set__start_checked` only
   stores the prop. Check against the interpreter first.
 
@@ -79,7 +79,7 @@ Unexported names can still say what they are.
   `__anon_key_n_a1dba7`, `Cache__list_NamedKeep__list_Named_1`.
 - [ ] Name result-struct fields after their outputs, not `Out3`/`Out4` from a global
   counter (`_measureWidget__result`).
-- [ ] html: declare `$N` in numeric order, not string order (`$10` before `$2`).
+- [x] html: declare `$N` in numeric order, not string order (`$10` before `$2`).
 
 ## 2. Shake the SNGL standard library harder
 
@@ -96,7 +96,7 @@ hello/android.
   `snglEntry*` for hold, present, step, reset and capture) only for test, snapshot and
   library builds (`codegen/lang/golang/program.go:127-140`), about 160–195 lines per gtk4
   program.
-- [ ] android: write `_snglFloatStr`/`_snglSplit` only when called
+- [x] android: write `_snglFloatStr`/`_snglSplit` only when called
   (`codegen/platform/android/compiler_ir.go:955-960`); shake the style runtime the same
   way.
 - [ ] html: stop disabling tree-shaking for compiler helpers (`jsbundle.go:63` keeps
@@ -165,7 +165,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   calculator (`codegen/lang/kotlin/intrinsics.go:59,63`). JS inlines an 8-line
   `float.parse` IIFE four times (`codegen/lang/javascript/intrinsics.go:95`). Emit each as
   one helper, written when used.
-- [ ] JS converts int to float with `parseFloat(x)`; it is the identity
+- [x] JS converts int to float with `parseFloat(x)`; it is the identity
   (`codegen/lang/javascript/numeric.go:129`). Calculator's canvas does it 8 times per
   digit cell per redraw.
 - [ ] Every async request deep-copies the whole bubbletea Model via `snapshotRef()`; 38 of
@@ -176,7 +176,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   identical, copied per request by `__w.Write([]byte(lit))`
   (`codegen/lang/golang/http.go:493`). Share the script, use `io.WriteString`, drop the
   unused `Form`/`Mon` param structs (`http.go:147`).
-- [ ] Dead `Destroy` guard in the create branch repeats the `if`'s own condition: 52 sites
+- [x] Dead `Destroy` guard in the create branch repeats the `if`'s own condition: 52 sites
   on fyne, 14 in html showcase (`internal/lower/slot_instances.go:589-603`, `discard`'s
   `has()` equals `reusable()` with no construct props).
 - [ ] android: `refresh__inst3`…`refresh__inst11` are never called; `value`, `pending`,
@@ -201,30 +201,30 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
 
 ## 5. Lowering leftovers
 
-- [ ] Drop an empty settle hook and its call sites once the build has filled the bodies:
+- [x] Drop an empty settle hook and its call sites once the build has filled the bodies:
   46 in hello/win32, 11 with no caller, some in `_measure`; 8 on gtk4;
   `__after_…_commit__inst0() { return }` on fyne and android
   (`internal/lower/effect.go:1951-2005`, `settleHook`). Empty handlers like
   `__n0_closed_handler` go too.
 - [ ] Copy-propagate `__held_*` alias chains (`var a2 = got; var a1 = a2; var a = a1`):
   158 in android pokedex (`internal/lower/inline_pure.go:1475`).
-- [ ] Write a per-copy cell directly instead of read, overwrite and store: 490 sites in
+- [x] Write a per-copy cell directly instead of read, overwrite and store: 490 sites in
   bubbletea pokedex (`internal/lower/per_copy.go:1003-1018`).
 - [ ] Ternaries become `__ltN` temp chains; spliced const funcs leave 12-line nests
   (`side(s.margin, s.marginY, s.marginTop)` in fyne `LookOf`, `internal/lower/ternary.go`).
   `cmp.Or` has `??`'s semantics for Go option pointers.
 - [ ] Inline a plain-expression lambda instead of an IIFE per element: 38 sites in fyne;
   JS `stop()` becomes `(() => { e.preventDefault(); })();`.
-- [ ] Go `map.get` with the zero default is a closure, 1104 in bubbletea pokedex; emit
+- [x] Go `map.get` with the zero default is a closure, 1104 in bubbletea pokedex; emit
   `m[k]` (`codegen/lang/golang/intrinsics.go:224-227`).
-- [ ] Go `fmt.Sprint` around a string, 578 in pokedex (`codegen/platform/bubbletea/view_ir.go:846,1656,1659`,
+- [x] Go `fmt.Sprint` around a string, 578 in pokedex (`codegen/platform/bubbletea/view_ir.go:846,1656,1659`,
   `markup.go:323`).
 - [ ] An unset enum is the string `"unset"`, so every `Style` literal spells out 11 of them
   (1611 in showcase on bubbletea). Make unset the target's zero value. Spell out no
   zero-valued field (`Fill: color.NRGBA{}`), and drop zero assignments after `&T{}`.
 - [ ] Use `!drawsBox(s)` instead of bubbletea's 50-field `s == blank` closure
   (`lib/platform/bubbletea/style.sngl:146`).
-- [ ] JS: no empty `;` statements. Callers append `;` to every line `EvalStmt` returns,
+- [x] JS: no empty `;` statements. Callers append `;` to every line `EvalStmt` returns,
   including `if (…) {` and `}`: 14% of calculator's lines (`html.go:3503,3810`,
   `codegen/lang/javascript/ircontext.go:1159`, `html/canvas.go:100`,
   `html/factory.go:355`).
@@ -244,7 +244,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   null test (`ircontext.go:1819`, 207 in pokedex); `val` where nothing reassigns
   (`compiler_ir.go:915`); `21u`/`12f` literals; no cast after an `is` that smart-casts; no
   `.copy()` on a call's result (`codegen/lang/kotlin/valuecopy.go:83`).
-- [ ] Go: `[]Todo{{…}}`, not `[]Todo{Todo{…}}`.
+- [x] Go: `[]Todo{{…}}`, not `[]Todo{Todo{…}}`.
 - [ ] i18n: don't pass the key twice; pass no map for a message without arguments; hoist the
   locale (`codegen/lang/golang/golang.go:58-64`, `codegen/lang/javascript/ircontext.go:1260`).
 - [ ] JS: target ES2022 so static class fields stay `static named = …`
