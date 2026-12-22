@@ -33,15 +33,15 @@ component platform(
     // a library: it has no main, and a host's own main calls its `Run() int`,
     // which runs the application and returns its exit status. `sngl run`,
     // `sngl build` and `sngl test` build package main whatever is named.
-    const package       string,
+    package       const string,
     // Where `sngl generate` writes this target's files, under its --out
     // directory; an absolute path is used as is. Unset writes them to --out
     // itself. `sngl run` and `sngl build` build in a directory of their own
     // and ignore it.
-    const out           string,
+    out           const string,
     // Unused: a program is a library when `package` names one, and a
     // standalone program otherwise.
-    const main          bool,
+    main          const bool,
     // The process start, wrapped: what the handler does before calling `run`
     // happens before the event loop, and what it does after, once the loop
     // has exited. `run` presents the windows and runs the loop. A handler
@@ -55,12 +55,12 @@ component platform(
     // unset to probe the system locations and fall back to the bundled
     // subset. The platform's own widgets are the bundled subset's whatever
     // it says.
-    const gir           string,
+    gir           const string,
     // What its generated code introduces beside a program's names: the
     // runtime's prefix, the program's entry, and the runtime calls a Go
     // program makes as functions of its own (codegen/platform/gtk4's
     // shimFile).
-    const reservedNames list[string] = [
+    reservedNames const list[string] = [
         "sngl_gtk",
         "sngl_app",
         "sngl_build",
@@ -79,11 +79,11 @@ component platform(
 component app(
     // Which introspection data a program's `gir:Gtk-4.0` import is declared
     // from; see the platform node's.
-    const gir string,
+    gir      const string,
     // The process start, wrapped: `run` presents the windows and runs the
     // loop.
     @run(args list[string], run func()),
-    surfaces  ...component ui.surface,
+    surfaces ...component ui.surface,
 ) build.program {}
 
 // The generic root on gtk4: a Go binary running this platform, showing one

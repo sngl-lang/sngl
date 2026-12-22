@@ -19,7 +19,7 @@ component notAName(name int) ui.node {
 }
 
 component seeded(
-    #[macro.construct] const start int, // ERROR(check) "drop #[construct]"
+    #[macro.construct] start const int, // ERROR(check) "drop #[construct]"
 ) ui.node {
     ui.text(value=string(start))
 }

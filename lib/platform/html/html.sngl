@@ -25,24 +25,24 @@ func serve(dir string, listen string)
 #[gen.name("html", language="none")]
 const component site(
     // Display name for the app; the document's title where a window gives none.
-    const name        string,
+    name        const string,
     // Path to a favicon (SVG or PNG), relative to the project dir.
-    const icon        string,
+    icon        const string,
     // Short description, the page's `<meta description>`.
-    const description string,
+    description const string,
     // Semantic version string.
-    const version     string,
+    version     const string,
     // Relative path to a CSS file included in every page.
-    const stylesheet  string,
+    stylesheet  const string,
     // Host:port `sngl run` serves the site on, ":0" when empty.
-    const listen      string,
+    listen      const string,
     // Minify emitted HTML and inline JS via esbuild.
-    const minify      bool,
+    minify      const bool,
     // Disable content-hash filenames for emitted assets.
-    const noCacheBust bool,
+    noCacheBust const bool,
     // Write a source map inline at the end of the page's script.
-    const maps        bool,
-    surfaces          ...component ui.surface,
+    maps        const bool,
+    surfaces    ...component ui.surface,
 ) root {
     // A site is served from the directory it was written to.
     gen.run(@run(dir, args) {
@@ -68,16 +68,16 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, @
 #[gen.name("html")]
 component server(
     // HTTP framework (default "net/http").
-    const framework   string,
+    framework   const string,
     // Host:port the server listens on, ":8080" when empty.
-    const listen      string,
+    listen      const string,
     // Relative path to a CSS file included in every page.
-    const stylesheet  string,
+    stylesheet  const string,
     // Minify emitted HTML and inline JS via esbuild.
-    const minify      bool,
+    minify      const bool,
     // Disable content-hash filenames for emitted assets.
-    const noCacheBust bool,
-    surfaces          ...component ui.surface,
+    noCacheBust const bool,
+    surfaces    ...component ui.surface,
 ) build.program {}
 
 // html's options and capabilities: the node a build of this platform reads
@@ -115,36 +115,36 @@ component server(
 #[gen.native("html")]
 component platform(
     // Render in preview mode (iframe-friendly; stable element IDs for live reload).
-    const preview       bool,
+    preview       const bool,
     // Emit a test harness instead of the normal app bundle.
-    const test          bool,
+    test          const bool,
     // Relative path to a CSS file included in every page.
-    const stylesheet    string,
+    stylesheet    const string,
     // Absolute path to the project root. Set automatically by `sngl generate`; used to resolve relative asset paths.
-    const projectDir    string,
+    projectDir    const string,
     // Route mode: target Go package name (default "ui", or "main" when main=true).
-    const package       string,
+    package       const string,
     // Where `sngl generate` writes this target's files, under its --out
     // directory; an absolute path is used as is. Unset writes them to --out
     // itself. `sngl run` and `sngl build` build in a directory of their own
     // and ignore it.
-    const out           string,
+    out           const string,
     // Route mode: emit a main() that calls ListenAndServe.
-    const main          bool,
+    main          const bool,
     // Route mode: HTTP framework (default "net/http").
-    const framework     string,
+    framework     const string,
     // Host:port `sngl run` listens on: the static server's, ":0" when
     // empty, or the route server's, ":8080" when empty.
-    const listen        string,
+    listen        const string,
     // Minify emitted HTML and inline JS via esbuild.
-    const minify        bool,
+    minify        const bool,
     // Disable content-hash filenames for emitted assets; produce stable paths.
-    const noCacheBust   bool,
+    noCacheBust   const bool,
     // Its page script is JavaScript whatever the language, so it reserves
     // JavaScript's words, and beside them what the script introduces: the
     // `state` object a page's vars live in, a factory's `props`, the `String`
     // it redefines, and the browser globals it calls.
-    const reservedNames list[string] = [
+    reservedNames const list[string] = [
         ...js.words,
         "state",
         "props",

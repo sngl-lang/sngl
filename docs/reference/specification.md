@@ -1254,21 +1254,25 @@ runs after a write to one is an [effect](#effects) keyed on it.
 ### The const prefix
 
 `const` says *this is known at compile time*, and so takes no part in
-reactivity. Before a name it declares a constant. Before another declaration it
-says the same thing of what that declaration produces:
+reactivity. Before a name it declares a constant. Before another declaration, or
+before the type of a parameter, it says the same thing of what that declaration
+produces or that parameter takes:
 
 | Written                              | Means                                                                  |
 |--------------------------------------|------------------------------------------------------------------------|
 | `const func f(…)`                    | [f is pure](#const-functions): its value depends only on its arguments |
 | `const component c(…)`               | [c's render depends only on its props](#const-components)              |
-| `const name T` (a parameter or prop) | the argument is constant at every call site                            |
-| `const name component(…)` (a slot)   | every population of the slot is a const render                         |
+| `name const T` (a parameter or prop) | the argument is constant at every call site                            |
+| `name const component(…)` (a slot)   | every population of the slot is a const render                         |
 
 A **const parameter** — of a function or a component — requires every call
 site's argument, and the default, to be a constant expression; inside the body
 a read of the parameter is one, so it may flow into `const(…)`, a constant
 initializer, or another const parameter. The build then folds the argument to a
-literal and reports one it cannot fold. `const` is refused on a lambda's, a
+literal and reports one it cannot fold. `const` heads the parameter's type and
+is not part of it: a parameter with no written type is `name const = value`, no
+type nested in another may say it, and `f const func(int) int` says that the
+argument is constant, not that the function is pure. `const` is refused on a lambda's, a
 handler's, or a slot population's parameter, since what supplies those is not a
 call site; on a binding parameter (`:name`); and beside `#[construct]`, which it
 already implies.
@@ -1296,7 +1300,7 @@ TypeParam = IDENT Type [ "=" Type ]
 
 ParamList = Param { "," Param } [ "," ]
 
-Param = { MacroAttr } ( ":" IDENT [ Type ] | "@" IDENT [ EventParams | Type ] | "const" IDENT [ Type ] | IDENT [ Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
+Param = { MacroAttr } ( ":" IDENT [ Type ] | "@" IDENT [ EventParams | Type ] | IDENT [ "const" [ Type ] | Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
 
 EventParams = "(" [ ParamList ] ")"
 
@@ -2206,7 +2210,7 @@ A component parameter is one of four kinds:
 
 - a **regular parameter** — `name Type = default` — an input supplied by the
   caller, with an optional default, and constant at every call site when
-  written `const name Type` (see [the const prefix](#the-const-prefix)). One
+  written `name const Type` (see [the const prefix](#the-const-prefix)). One
   written `name = default` takes its default's type, and is typed exactly as
   if that type were written: a call site gives an argument the same context,
   so `style={fontWeight=bold}` is a `ui.Style` for `style = ui.Style{}`,
@@ -3516,7 +3520,7 @@ TypeParam = IDENT Type [ "=" Type ]
 
 ParamList = Param { "," Param } [ "," ]
 
-Param = { MacroAttr } ( ":" IDENT [ Type ] | "@" IDENT [ EventParams | Type ] | "const" IDENT [ Type ] | IDENT [ Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
+Param = { MacroAttr } ( ":" IDENT [ Type ] | "@" IDENT [ EventParams | Type ] | IDENT [ "const" [ Type ] | Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
 
 EventParams = "(" [ ParamList ] ")"
 

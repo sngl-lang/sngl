@@ -51,14 +51,14 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, @
 #[gen.native("fyne")]
 component platform(
     // Go package name for the generated files.
-    const package       string,
+    package       const string,
     // Where `sngl generate` writes this target's files, under its --out
     // directory; an absolute path is used as is. Unset writes them to --out
     // itself. `sngl run` and `sngl build` build in a directory of their own
     // and ignore it.
-    const out           string,
+    out           const string,
     // Emit a standalone main() or a library-style module.
-    const main          bool,
+    main          const bool,
     // The process start, wrapped: what the handler does before calling `run`
     // happens before the event loop, and what it does after, once the loop
     // has exited. `run` presents the windows and runs the loop. A handler
@@ -70,7 +70,7 @@ component platform(
     // What its generated code introduces beside a program's names: the packages
     // it imports, an instance record's receiver, the Model's own members, and
     // the locals BuildUI declares around the nodes a program names.
-    const reservedNames list[string] = [
+    reservedNames const list[string] = [
         "fyne",
         "app",
         "canvas",
@@ -372,7 +372,7 @@ struct Look {
 #[gen.renders(identity)]
 #[intrinsic("fyne:Widget")]
 component Widget(
-    const spec  Spec,
+    spec        const Spec,
     text        string,
     placeholder string,
     number      int,
@@ -401,7 +401,7 @@ component Widget(
 #[gen.renders(identity)]
 #[intrinsic("fyne:Container")]
 component Container(
-    const spec  Spec,
+    spec        const Spec,
     text        string,
     placeholder string,
     number      int,
@@ -417,7 +417,7 @@ component Container(
 #[gen.renders(identity)]
 #[intrinsic("fyne:Wrapper")]
 component Wrapper(
-    const spec  Spec,
+    spec        const Spec,
     text        string,
     placeholder string,
     number      int,

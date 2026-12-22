@@ -303,7 +303,7 @@ var errorSets = [...][]Symbol{
 	{StmtBlock, star_assign, slash_assign, plus_plus, plus_assign, pct_assign, minus_minus, minus_assign, lparen, lbracket, lbrace, hash, dot, bangbang, assign},
 	{rbracket, comma, assign},
 	{comma, assign},
-	{UnitDecl, EnumDecl, StructDecl, lbracket, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, dot, assign},
+	{UnitDecl, EnumDecl, StructDecl, lbracket, kw_unit, kw_struct, kw_func, kw_enum, kw_const, kw_component, ident, ellipsis, dot, assign},
 	{ArgExprCont, StructLitBody, ExprPostfixOp, MulOp, AddOp, CmpOp, EqOp, star, slash, question, plus, percent, neq, minus, lte, lt, lparen, lor, lbracket, lbrace, land, gte, gt, eq, dot, assign},
 	{MulOp, AddOp, CmpOp, EqOp, star, slash, question, plus, percent, neq, minus, lte, lt, lparen, lor, lbracket, lbrace, land, gte, gt, eq, dot, assign},
 	{i18n_str_resume, i18n_str_end},
@@ -320,9 +320,9 @@ var errorSets = [...][]Symbol{
 	{ident},
 	{int_lit},
 	{assign},
-	{KeywordType, Param, UnitDecl, EnumDecl, StructDecl, MacroAttr, rparen, kw_unit, kw_struct, kw_func, kw_enum, kw_const, kw_component, ident, ellipsis, colon, attr_open, at},
-	{KeywordType, UnitDecl, EnumDecl, StructDecl, MacroAttr, kw_unit, kw_struct, kw_func, kw_enum, kw_const, kw_component, ident, ellipsis, colon, attr_open, at},
-	{UnitDecl, EnumDecl, StructDecl, kw_unit, kw_struct, kw_func, kw_enum, kw_const, kw_component, ident, ellipsis, colon, attr_open, at},
+	{KeywordType, Param, UnitDecl, EnumDecl, StructDecl, MacroAttr, rparen, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, colon, attr_open, at},
+	{KeywordType, UnitDecl, EnumDecl, StructDecl, MacroAttr, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, colon, attr_open, at},
+	{UnitDecl, EnumDecl, StructDecl, kw_unit, kw_struct, kw_func, kw_enum, kw_component, ident, ellipsis, colon, attr_open, at},
 	{kw_component},
 	{kw_const},
 	{kw_else},
@@ -1977,7 +1977,7 @@ state1:
 //	State 5
 //		on  rparen
 //			shift and goto state 6
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 9
 //	State 6
 //		Accept
@@ -2093,7 +2093,7 @@ state5:
 	case rparen:
 		p.push(p.shift())
 		goto state6
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state9
 	}
@@ -3471,7 +3471,7 @@ state1:
 //	State 3
 //		on  rparen
 //			shift and goto state 4
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 6
 //	State 4
 //		on  lbrace
@@ -3519,7 +3519,7 @@ state3:
 	case rparen:
 		p.push(p.shift())
 		goto state4
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state6
 	}
@@ -3555,7 +3555,7 @@ state6:
 //	State 1
 //		on  rparen
 //			shift and goto state 2
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 3
 //	State 2
 //		Accept
@@ -3581,7 +3581,7 @@ state1:
 	case rparen:
 		p.push(p.shift())
 		goto state2
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state3
 	}
@@ -4067,7 +4067,7 @@ state3:
 //	State 2
 //		on  rparen
 //			shift and goto state 3
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 5
 //	State 3
 //		Accept
@@ -4108,7 +4108,7 @@ state2:
 	case rparen:
 		p.push(p.shift())
 		goto state3
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state5
 	}
@@ -4348,7 +4348,7 @@ state5:
 //	State 1
 //		on  rparen
 //			shift and goto state 2
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 4
 //	State 2
 //		Accept
@@ -4381,7 +4381,7 @@ state1:
 	case rparen:
 		p.push(p.shift())
 		goto state2
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state4
 	}
@@ -6643,15 +6643,16 @@ state1:
 //	# shortened to, is refused naming `@change(v T)` rather than reported as an
 //	# unexpected token. `lparen` cannot begin a Type, so the two are LL(1).
 //	#
-//	# kw_const → a parameter whose argument is constant at every call site. The
-//	# grammar admits it in every list; the checker refuses it where it means nothing
+//	# kw_const, after the name → a parameter whose argument is constant at every
+//	# call site. It heads the parameter's type and is part of no Type, so nothing
+//	# nested in one can say it, and `tag const = "x"` infers the rest. The grammar admits it in every list; the checker refuses it where it means nothing
 //	# (a lambda, a handler, a slot population).
-//	Param = { MacroAttr } ( colon ident [ Type ] | at ident [ EventParams | Type ] | kw_const ident [ Type ] | ident [ Type | dot ident [ TypeArgs ] | TypeArgs ] | KeywordType ) [ assign Expr ] .
+//	Param = { MacroAttr } ( colon ident [ Type ] | at ident [ EventParams | Type ] | ident [ kw_const [ Type ] | Type | dot ident [ TypeArgs ] | TypeArgs ] | KeywordType ) [ assign Expr ] .
 //
 //	State 0
 //		on  at
 //			shift and goto state 1
-//		on  colon, kw_const
+//		on  colon
 //			shift and goto state 6
 //		on  ident
 //			shift and goto state 8
@@ -6692,6 +6693,8 @@ state1:
 //		Accept
 //		on  assign
 //			shift and goto state 3
+//		on  kw_const
+//			shift and goto state 7
 //		on  dot
 //			shift and goto state 9
 //		on  ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
@@ -6710,7 +6713,7 @@ state1:
 //	State 11
 //		on  at
 //			shift and goto state 1
-//		on  colon, kw_const
+//		on  colon
 //			shift and goto state 6
 //		on  ident
 //			shift and goto state 8
@@ -6729,7 +6732,7 @@ func (p *Parser) Param() []int32 {
 	case at:
 		p.push(p.shift())
 		goto state1
-	case colon, kw_const:
+	case colon:
 		p.push(p.shift())
 		goto state6
 	case ident:
@@ -6809,6 +6812,9 @@ state8:
 	case assign:
 		p.push(p.shift())
 		goto state3
+	case kw_const:
+		p.push(p.shift())
+		goto state7
 	case dot:
 		p.push(p.shift())
 		goto state9
@@ -6845,7 +6851,7 @@ state11:
 	case at:
 		p.push(p.shift())
 		goto state1
-	case colon, kw_const:
+	case colon:
 		p.push(p.shift())
 		goto state6
 	case ident:
@@ -6866,7 +6872,7 @@ state11:
 //	ParamList = Param { comma Param } [ comma ] .
 //
 //	State 0
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call Param and goto state 1
 //	State 1
 //		Accept
@@ -6874,7 +6880,7 @@ state11:
 //			shift and goto state 2
 //	State 2
 //		Accept
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call Param and goto state 1
 //
 // ParamList is used internally from Parse.
@@ -6884,7 +6890,7 @@ func (p *Parser) ParamList() []int32 {
 	// state0:
 	accept, errorSet = false, 104
 	switch Symbol(p.tok.Ch) {
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.Param()
 		goto state1
 	}
@@ -6900,7 +6906,7 @@ state1:
 state2:
 	accept, errorSet = true, 104
 	switch Symbol(p.tok.Ch) {
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.Param()
 		goto state1
 	}
@@ -8983,7 +8989,7 @@ state4:
 //	State 3
 //		on  rparen
 //			shift and goto state 4
-//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit
+//		on  at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit
 //			call ParamList and goto state 6
 //	State 4
 //		on  lbrace
@@ -9031,7 +9037,7 @@ state3:
 	case rparen:
 		p.push(p.shift())
 		goto state4
-	case at, attr_open, colon, ellipsis, ident, kw_component, kw_const, kw_enum, kw_func, kw_struct, kw_unit:
+	case at, attr_open, colon, ellipsis, ident, kw_component, kw_enum, kw_func, kw_struct, kw_unit:
 		p.ParamList()
 		goto state6
 	}

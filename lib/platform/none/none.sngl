@@ -29,7 +29,7 @@ component platform(
     // Where `sngl generate` writes this target's files, under its --out
     // directory; an absolute path is used as is. Unset writes them to --out
     // itself.
-    const out string,
+    out const string,
 ) build.platform
 
 // A deadline that recurs. The interpreter's clock finds these in the rendered

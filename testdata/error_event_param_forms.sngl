@@ -10,7 +10,7 @@ import . "sngl:ui"
 component picker(
     @change(ChangeEvent), // ERROR(check) "type annotation required for parameter \"ChangeEvent\""
     @pick(index int = 0), // ERROR(check) "parameter \"index\" of event @pick takes no default value: the emit supplies it"
-    @keep(const n int),   // ERROR(check) "parameter \"n\" of event @keep cannot be const: a handler receives what the emit passed"
+    @keep(n const int),   // ERROR(check) "parameter \"n\" of event @keep cannot be const: a handler receives what the emit passed"
     @many(xs ...int),     // ERROR(check) "parameter \"xs\" of event @many cannot collect the rest: a handler binds an event's parameters by position"
     @tick,
 ) node {

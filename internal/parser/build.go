@@ -1458,7 +1458,7 @@ func (b *builder) buildParamEntries(it nodeIter, openLine int, multiline *bool, 
 }
 
 func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
-	// Param = { MacroAttr } ( colon ident [ Type ] | at ident [ EventParams | Type ] | kw_const ident [ Type ] | ident [ Type ] ) [ assign Expr ] .
+	// Param = { MacroAttr } ( colon ident [ Type ] | at ident [ EventParams | Type ] | ident [ kw_const [ Type ] | Type | dot ident [ TypeArgs ] | TypeArgs ] | KeywordType ) [ assign Expr ] .
 	attrs := b.buildParamAttrs(&it)
 	if it.done() {
 		return ast.Param{Attrs: attrs}
@@ -1468,7 +1468,7 @@ func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
 		t := b.buildType(it.enter())
 		return b.unnamedParam(&it, ast.Param{Pos: *t.ExprPos(), Type: t, Attrs: attrs})
 	}
-	bidi, event, isConst := false, false, false
+	bidi, event := false, false
 	switch it.tokenType() {
 	case COLON:
 		bidi = true
@@ -1476,12 +1476,9 @@ func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
 	case AT:
 		event = true
 		it.skip()
-	case KW_CONST:
-		isConst = true
-		it.skip()
 	}
-	// `func f(const)`: recovery leaves the marker with no name after it, and
-	// the parse error already says so.
+	// `func f(:)`: recovery leaves the marker with no name after it, and the
+	// parse error already says so.
 	if it.done() {
 		return ast.Param{Attrs: attrs}
 	}
@@ -1490,7 +1487,6 @@ func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
 		Pos:           ast.Pos(b.posFromToken(nameTok)),
 		Name:          nameTok.Literal,
 		Bidirectional: bidi,
-		Const:         isConst,
 		Attrs:         attrs,
 	}
 	// A name-led type with no name: `ui.Style`, `list[int]`.
@@ -1519,6 +1515,10 @@ func (b *builder) buildParam(it nodeIter) ast.ParamOrEventDecl {
 		if !inner.done() && inner.isNonTerminal() && inner.symbol() == ParamList {
 			evParams = b.buildParamList(inner.enter(), open.Line)
 		}
+	}
+	if !it.done() && !it.isNonTerminal() && it.tokenType() == KW_CONST {
+		p.Const = true
+		it.skip()
 	}
 	if !it.done() && it.isNonTerminal() && it.symbol() == Type {
 		p.Type = b.buildType(it.enter())

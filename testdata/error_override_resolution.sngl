@@ -22,7 +22,7 @@ component mybox[ui.text] { // ERROR(check) "ui.text is not a target identity: an
     ui.text(value="a")
 }
 
-component mybox[html.platform](const name) { // ERROR(check) "override \"mybox\" selects \"name\", which takes no `const` here"
+component mybox[html.platform](name const) { // ERROR(check) "override \"mybox\" selects \"name\", which takes no `const` here"
     ui.text(value="a")
 }
 

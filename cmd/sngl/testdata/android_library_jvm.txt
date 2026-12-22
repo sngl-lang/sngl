@@ -95,7 +95,7 @@ ui.app {
 import android "sngl:platform/android"
 import ui "sngl:ui"
 
-component needs(const j bool) ui.node {
+component needs(j const bool) ui.node {
     android.library(coord="g:a:1.0", sha256="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", jvm=j)
     ui.text(value="x")
 }
@@ -108,7 +108,7 @@ import android "sngl:platform/android"
 import ui "sngl:ui"
 
 #[android.libraryFrom("coord", "sha256", jvm="slow")]
-const component lib(const coord string, const sha256 string = "", const slow bool = true) ui.node {}
+const component lib(coord const string, sha256 const string = "", slow const bool = true) ui.node {}
 
 ui.app {
     lib(coord="g:slow:1.0", sha256="none")

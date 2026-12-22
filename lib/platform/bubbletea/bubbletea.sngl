@@ -15,11 +15,11 @@ import gen "sngl:x/gen"
 #[gen.name("bubbletea")]
 component program(
     // Emit companion test files.
-    const tests         bool,
+    tests         const bool,
     // The names its generated code keeps from the program's, in place of the
     // platform's own list.
-    const reservedNames list[string],
-    surfaces            ...component ui.surface,
+    reservedNames const list[string],
+    surfaces      ...component ui.surface,
 ) build.program {}
 
 // The generic root on bubbletea: a Go binary running this platform, drawing
@@ -49,22 +49,22 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, @
 #[gen.native("bubbletea")]
 component platform(
     // Go package name for the generated files.
-    const package       string,
+    package       const string,
     // Where `sngl generate` writes this target's files, under its --out
     // directory; an absolute path is used as is. Unset writes them to --out
     // itself. `sngl run` and `sngl build` build in a directory of their own
     // and ignore it.
-    const out           string,
+    out           const string,
     // Emit a standalone main() or a library-style module.
-    const main          bool,
+    main          const bool,
     // Emit companion test files (default: true; set "false" to skip).
-    const tests         bool,
+    tests         const bool,
     // What its generated code introduces beside a program's names: the packages
     // it imports, the Model's own fields and the getters and setters a var
     // named `view`, `update`, `init` or `terminalSize` would collide with, and
     // the locals Update and View declare around the handler and view code they
     // hold.
-    const reservedNames list[string] = [
+    reservedNames const list[string] = [
         "tea",
         "lipgloss",
         "textinput",
@@ -160,7 +160,7 @@ struct Event {
 #[gen.renders(identity)]
 #[intrinsic("bubbletea:Layout")]
 component Layout(
-    const join JoinDir,
+    join       const JoinDir,
     look       Look,
     // Whether look draws anything (drawsBox): a Layout whose Style asks for
     // only a gap, a flex or where its children sit hands on the block it
@@ -197,12 +197,12 @@ component Layout(
 #[gen.renders(identity)]
 #[intrinsic("bubbletea:Styled")]
 component Styled(
-    content      string,
-    focus        Focus,
-    const events list[Event],
-    look         Look,
-    fit          Fit,
-    grow         float,
+    content string,
+    focus   Focus,
+    events  const list[Event],
+    look    Look,
+    fit     Fit,
+    grow    float,
     // Fired by the key an `events` record maps "change" to. A key press
     // carries nothing, so the override says here what the press reports.
     @change,
@@ -215,16 +215,16 @@ component Styled(
 #[gen.renders(identity)]
 #[intrinsic("bubbletea:Widget")]
 component Widget(
-    const model  Model,
-    focus        Focus,
-    const binds  list[Bind],
+    model       const Model,
+    focus       Focus,
+    binds       const list[Bind],
     // The key a click on the widget presses, as a Styled's: a select's opens
     // it. A widget given none, a text field, is only focused by one.
-    const events list[Event] = [],
-    placeholder  string,
-    look         Look,
-    fit          Fit,
-    grow         float,
+    events      const list[Event] = [],
+    placeholder string,
+    look        Look,
+    fit         Fit,
+    grow        float,
 
     // Operands for the `$\{name\}` tokens in this widget's Model strings. A
     // token names one of these props, so the set grows with the templates

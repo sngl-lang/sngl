@@ -37,6 +37,9 @@ module.exports = grammar({
     [$._expression, $.visual_node, $.struct_literal],
     [$.func_name, $.type_identifier],
     [$.func_name],
+    // `func component(` names a mark's func or opens a func type whose result
+    // is a component.
+    [$.func_name, $.component_type],
     // `func(` in a bracket opens a func literal or a func type, and only the
     // body after the list tells them apart.
     [$.func_param, $.type_identifier],
@@ -80,7 +83,13 @@ module.exports = grammar({
     attribute: ($) =>
       seq(
         "#[",
-        field("name", choice($.qualified_name, $.identifier)),
+        // A mark may be named by the keyword: `#[android.component(…)]`.
+        field("name", choice(
+          $.qualified_name,
+          $.identifier,
+          seq($.identifier, ".", alias("component", $.identifier)),
+          alias("component", $.identifier),
+        )),
         optional(seq("(", optional($._arg_list), ")")),
         "]",
       ),
@@ -236,7 +245,7 @@ module.exports = grammar({
         ".",
         field("name", $.identifier),
       ),
-      field("name", $.identifier)
+      field("name", choice($.identifier, alias("component", $.identifier)))
     ),
 
     // A receiver's list restates the receiver's names, `func list[T].map[U
@@ -275,8 +284,9 @@ module.exports = grammar({
     func_param: ($) =>
       prec.right(seq(repeat($.attribute), choice(
       seq(
-        optional(choice(":", "const")),
+        optional(":"),
         field("name", $.identifier),
+        optional("const"),
         optional(field("type", $.type_identifier)),
         optional(seq("=", field("default", $._expression)))
       ),
@@ -876,7 +886,7 @@ module.exports = grammar({
     // Color literals must take precedence over element_ref when the
     // content is exactly 6 or 8 hex digits (e.g. #ff0000 also matches
     // element_ref since 'ff0000' satisfies [a-zA-Z][a-zA-Z0-9]*).
-    color_literal: (_$) => token(prec(1, /#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?/)),
+    color_literal: (_$) => token(prec(1, /#([0-9][0-9a-fA-F]*|[0-9a-fA-F]{6}([0-9a-fA-F]{2})?)/)),
 
     unit_literal: (_$) => /[0-9][0-9_]*(\.[0-9][0-9_]*)?[a-zA-Z]+/,
 

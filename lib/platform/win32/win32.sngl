@@ -93,12 +93,12 @@ const salMacros = [
 #[gen.name("win32")]
 component app(
     // Go package name for the generated files.
-    const package string,
+    package  const string,
     // The architecture the program is built for: `amd64`, or `386`.
-    const arch    string = "amd64",
+    arch     const string = "amd64",
     // The process start, wrapped: `run` shows the windows and runs the loop.
     @run(args list[string], run func()),
-    surfaces      ...component ui.surface,
+    surfaces ...component ui.surface,
 ) build.program {}
 
 // The generic root on win32: a Go binary running this platform, showing one
@@ -133,9 +133,9 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, @
 #[gen.native("win32")]
 component platform(
     // Go package name for the generated files.
-    const package       string,
+    package       const string,
     // Emit a standalone main() or a library-style module.
-    const main          bool,
+    main          const bool,
     // The process start, wrapped: what the handler does before calling `run`
     // happens before the message loop, and what it does after, once the loop
     // has exited. `run` shows the windows and runs the loop. `args` is the
@@ -144,12 +144,12 @@ component platform(
     // The architecture the program is built for: `amd64`, or `386` for
     // 32-bit Windows. Off Windows, the build cross-compiles with MinGW's
     // compiler for it, and `sngl run` runs the program under Wine.
-    const arch          string = "amd64",
+    arch          const string = "amd64",
     // What its generated code introduces beside a program's names: the
     // runtime's prefix, the program's entry, the runtime calls a Go program
     // makes as functions of its own (codegen/platform/win32's shimFile), and
     // the annotations windows.h defines as macros.
-    const reservedNames list[string] = [
+    reservedNames const list[string] = [
         "sngl_win32",
         "snglWin32Hold",
         "snglWin32Present",
