@@ -173,6 +173,28 @@ override reads the declaration's defaults itself. `Prop.DefaultWritten` is what
 makes a prop optional, because `Default` is only checked with its component's
 body and a call checked first would see none.
 
+## Two-way props
+
+A component parameter list has no form of its own: a two-way prop is
+`value ref[T]`, and an event a `func` (below). `:name T` and `@name(…)` said
+the same things a second way, and the prefix changed what a call meant when it
+was left out: `checkbox(checked=item.done)` seeded a cell nothing else saw.
+
+The IR keeps a two-way prop as a prop of type `T` a binding may write
+(`ir.Prop.Bidirectional`, `ir.PropBinding`), so no lowering knows of the
+spelling. The checker is where the two meet (`internal/checker/refcoerce.go`):
+naming the prop is `&` of the `T` it reads (`refToProp`), and `*` takes that
+`&` away again (`derefExpr`), so `*value` reaches the IR as the plain read and
+`value` as what a binding or a `ref` parameter is handed. A null test narrows
+`*value`, whose key is the prop's (`narrowSpelling` prints the `*`), and
+`ir.Convert` writes the `*` back where `Param.TwoWay` says so. The variable of
+`for var &x = xs` is a `ref[T]` the same way
+(`testdata/ref_props.sngl`, `testdata/error_ref_prop.sngl`).
+
+`const` heads a parameter's type without being part of it: `ast.Param` holds it
+beside the type, so a `T` inferred from a `const int` parameter is `int`, and
+the grammar has no place for it inside one.
+
 ## Event syntax
 
 An event is a `func` parameter with no result that a caller may leave out,

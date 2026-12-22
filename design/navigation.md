@@ -314,8 +314,8 @@ What it needed from the checker is general:
   `T{}` inside it that type's zero; it used to evaluate to `{}`
   (`testdata/generic_default_zero.sngl`). A generic signature's defaults see
   its type parameters.
-- **A two-way prop is never required**: unbound, it starts from its default
-  or its type's zero.
+- **A two-way prop left unbound starts from its default**, and one that
+  declares none is required.
 - **A window's own props see its body's handles uncounted**, so
   `title="App - {pages.current.title}"` reads one node rather than an option.
 - **`==` on two handles needs one declaration.**
