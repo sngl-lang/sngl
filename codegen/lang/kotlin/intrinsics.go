@@ -65,7 +65,10 @@ func init() {
 
 	reg("string.length", func(a []string) string { return a[0] + ".length" })
 	reg("string.indexOf", func(a []string) string { return a[0] + ".indexOf(" + a[1] + ")" })
-	reg("string.substring", func(a []string) string { return a[0] + ".substring(" + a[1] + ", " + a[2] + ")" })
+	// Kotlin's substring throws on a bound out of range.
+	reg("string.substring", func(a []string) string {
+		return "run { val __s = " + a[0] + "; val __a = (" + a[1] + ").coerceIn(0, __s.length); __s.substring(__a, (" + a[2] + ").coerceIn(__a, __s.length)) }"
+	})
 	// Character.toChars throws past U+10FFFF and answers a lone surrogate
 	// half as it is: both are U+FFFD.
 	reg("string.fromCodePoint", func(a []string) string {

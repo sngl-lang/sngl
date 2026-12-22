@@ -67,6 +67,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -156,7 +157,7 @@ func _baseText(x int, base int) string {
 	}(x)
 	for m__l0 > 0 {
 		var d int = (m__l0 % base)
-		out = (string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:(d+1)]) + out)
+		out = (snglstring.Substring("0123456789abcdefghijklmnopqrstuvwxyz", d, (d+1)) + out)
 		m__l0 = (m__l0 / base)
 	}
 	var __lt0 string
@@ -371,7 +372,7 @@ fun _baseText(x: Int, base: Int): String {
     var m = kotlin.math.abs(x)
     while ((m > 0)) {
     	var d = (m % base)
-    	out = ("0123456789abcdefghijklmnopqrstuvwxyz".substring(d, (d + 1)) + out)
+    	out = (run { val __s = "0123456789abcdefghijklmnopqrstuvwxyz"; val __a = (d).coerceIn(0, __s.length); __s.substring(__a, ((d + 1)).coerceIn(__a, __s.length)) } + out)
     	m = (m / base)
     }
     return (if ((x < 0)) ("-" + out) else out)
@@ -500,7 +501,7 @@ window.__sngl_boot = () => {
     while (m > 0) {
       ;
       let d = m % base;
-      out = "0123456789abcdefghijklmnopqrstuvwxyz".substring(d, d + 1) + out;
+      out = ((s, a, b) => a < b ? s.substring(a, b) : "")("0123456789abcdefghijklmnopqrstuvwxyz", d, d + 1) + out;
       m = Math.trunc(m / base);
     }
     ;
@@ -534,8 +535,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:cd73dd7c6a2fac3b2d74cdcdad935b37
+pass sha256:7a6648a04115789ea775fb05d4496fe7
 -- run/kotlin/android --
-pass sha256:3c252eb0333c41af4c2498d3a1d56fb9
+pass sha256:27d87967f547a195a02bebaab64d2d54
 -- run/none/html --
-pass sha256:854ba5b8cf3c93f5b849f64722b2d0ae
+pass sha256:ee245589459e11cbcfe04f1fa6ac20e1

@@ -278,7 +278,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             SnglTextField(value = state.pin, placeholder = "", minLines = 1, readOnly = false, enabled = true, commitsOnDone = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), visualTransformation = VisualTransformation.None, modifier = Modifier.snglAutofocus(false).snglFocusReport({  ->
 }, {  ->
 }), onValueChange = { v ->
-                var t = (if ((v.length > 4)) v.substring(0, 4) else v)
+                var t = (if ((v.length > 4)) run { val __s = v; val __a = (0).coerceIn(0, __s.length); __s.substring(__a, (4).coerceIn(__a, __s.length)) } else v)
                 state.pin = t
                 state.edited__inst4 = true
             }, onCommit = {
@@ -585,4 +585,4 @@ import androidx.compose.ui.focus.focusProperties
 // lambda with a receiver, which SNGL has no way to write.
 fun Modifier.snglUnfocusable(): Modifier = focusProperties { canFocus = false }
 -- run/kotlin/android --
-pass sha256:d70bd0fed0e5bae1337a07763b7ba675
+pass sha256:395fe5983782ce85e0538c890647799a

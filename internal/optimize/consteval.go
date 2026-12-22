@@ -17,6 +17,7 @@ import (
 	"duckfam.us/sngl/internal/interp"
 	"duckfam.us/sngl/internal/opeval"
 	"duckfam.us/sngl/ir"
+	"duckfam.us/sngl/pkg/go/snglstring"
 )
 
 // unprovidedDefault is the default a read of a compile-time context folds to
@@ -1222,11 +1223,7 @@ func evalQualifiedMethod(qualName string, args []any) (any, bool) {
 		start, stok := toInt(args[1])
 		end, eok := toInt(args[2])
 		if sok && stok && eok {
-			// Rune indices, not byte indices (bugs.md #16).
-			runes := []rune(s)
-			if start >= 0 && end <= len(runes) && start <= end {
-				return string(runes[start:end]), true
-			}
+			return snglstring.Substring(s, start, end), true
 		}
 	case "string.startsWith":
 		s, sok := args[0].(string)

@@ -45,6 +45,15 @@ The tiers, and the split between them is the whole point of the system:
   (`testdata/string_from_code_point.sngl`, its FOLD lines and tests;
   `string_from_code_point_runs.txtar` in C, Go, Kotlin and JavaScript).
 
+  **A string's bounds are clamped and count characters**, whatever the host
+  does with one out of range: Kotlin's `substring` throws, Go's slice panics,
+  and JavaScript's swaps two out of order. `startsWith` and `endsWith` are
+  SNGL over `substring`, so they threw for text shorter than what they were
+  asked about. `pkg/go/snglstring` is the rule for Go, the interpreter and the
+  fold (`cmd/sngl/testdata/string_bounds_runs.txt`). JavaScript and Kotlin count
+  UTF-16 units, so a character outside the BMP is still two there, and
+  `indexOf` still counts bytes on Go, the interpreter and the fold.
+
   **`m.remove(k)` is the one map method that writes its receiver**,
   declared as a list's `remove` is: `#[_intrinsic("map.remove", mutates, mutatesReceiver)]` on `this ref[map[K, V]]`, so the checker, purity,
   reactivity and the value-copy pass treat it as they treat `push`, and a
