@@ -1292,7 +1292,7 @@ func (kc *KtIRContext) evalIdent(n *ir.Ident) string {
 		return rewritten
 	}
 	if rewritten, ok := kc.identRewrite(name); ok && !isParamRef(kc.Ctx.Pkg, n) {
-		return funcReference(n.Sym.In(kc.Ctx.Pkg), rewritten)
+		return kc.funcReference(n, rewritten)
 	}
 	if p, ok := n.Sym.In(kc.Ctx.Pkg).(*ir.Param); ok {
 		if kc.receiver != nil && p == kc.receiver {
@@ -1307,15 +1307,23 @@ func (kc *KtIRContext) evalIdent(n *ir.Ident) string {
 	case codegen.NameLocal:
 		return SafeIdent(kc.Ctx.RenamedName(name))
 	default:
-		return funcReference(n.Sym.In(kc.Ctx.Pkg), SafeIdent(name))
+		return kc.funcReference(n, SafeIdent(name))
 	}
 }
 
 // funcReference spells a function named as a value as Kotlin's reference to
-// it, `::f` or `state::f`; anything else is returned as spelled.
-func funcReference(sym ir.Symbol, spelled string) string {
-	if !takesArgs(sym) {
+// it, `::f` or `state::f`, and one emitted as a property as a lambda reading
+// it; anything else is returned as spelled.
+func (kc *KtIRContext) funcReference(n *ir.Ident, spelled string) string {
+	fn, ok := n.Sym.In(kc.Ctx.Pkg).(*ir.Func)
+	if !ok {
 		return spelled
+	}
+	if t := n.ExprType(); !takesArgs(fn) && (t == nil || t.Kind != ir.TypeFunc) {
+		return spelled
+	}
+	if kc.isScopeComputed(n.Name, fn) {
+		return "{ " + spelled + " }"
 	}
 	if i := strings.LastIndexByte(spelled, '.'); i >= 0 {
 		return spelled[:i] + "::" + spelled[i+1:]
@@ -1323,14 +1331,10 @@ func funcReference(sym ir.Symbol, spelled string) string {
 	return "::" + spelled
 }
 
-// takesArgs reports whether sym is a function a bare name can only be a
+// takesArgs reports whether fn is a function a bare name can only be a
 // reference to: one with a parameter past its receiver, which no implicit
 // call reads as a getter.
-func takesArgs(sym ir.Symbol) bool {
-	fn, ok := sym.(*ir.Func)
-	if !ok {
-		return false
-	}
+func takesArgs(fn *ir.Func) bool {
 	params := fn.Params
 	if len(params) > 0 && params[0].Receiver {
 		params = params[1:]

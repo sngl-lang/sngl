@@ -616,11 +616,17 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 	if field, ok := jc.shadowedState(n); ok {
 		return field
 	}
+	if method, ok := jc.boundMethod(n); ok {
+		return method
+	}
 	sym, kind := jc.Ctx.Resolve(name)
 	switch kind {
 	case codegen.NameLocal:
 		return jc.Ctx.RenamedName(name)
 	case codegen.NameComputed:
+		if t := n.ExprType(); t != nil && t.Kind == ir.TypeFunc {
+			return name
+		}
 		return name + "()"
 	case codegen.NameStateVar:
 		return jc.stateRecv() + "." + name
@@ -639,6 +645,29 @@ func (jc *JsIRContext) evalIdent(n *ir.Ident) string {
 	default:
 		return name
 	}
+}
+
+// boundMethod spells a component's function named as a value, which is
+// emitted taking the instance's state first, as an arrow handing it over.
+func (jc *JsIRContext) boundMethod(n *ir.Ident) (string, bool) {
+	fn, ok := n.Sym.In(jc.Ctx.Pkg).(*ir.Func)
+	if !ok || !fn.OnComponent() || n.Type == nil || n.Type.Kind != ir.TypeFunc {
+		return "", false
+	}
+	if jc.Ctx.ClosureMethods && jc.Ctx.Component != nil && slices.Contains(jc.Ctx.Component.Funcs, fn) {
+		return "", false
+	}
+	if _, ok := codegen.OwnerMethod(jc.Ctx.Pkg, fn.RecvName(), fn.Name); !ok {
+		return "", false
+	}
+	var params []string
+	for _, p := range fn.Params {
+		if !p.Receiver {
+			params = append(params, p.Name)
+		}
+	}
+	args := append([]string{"state"}, params...)
+	return "((" + strings.Join(params, ", ") + ") => " + fn.RecvName() + "_" + fn.Name + "(" + strings.Join(args, ", ") + "))", true
 }
 
 // nativeEnumMemberJS returns the JavaScript a member of t erases to in the

@@ -1,0 +1,148 @@
+# A function with no parameters stored in a var, handed to a function and
+# called later is the function, never what one call of it answered: `handler =
+# hello` left the handler a string that nothing could call, on the interpreter,
+# html and android. Four kinds are named: one that answers a value and reads as
+# a computed, a component's own reading its state, which answers what the state
+# holds when it is called, one that writes state, and one with a parameter. A
+# component's own reached html by its bare name, where it is a function taking
+# the instance's state.
+
+sngl test --platform=none app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout 'ok   1 tests, 0 failures'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+func hello() string {
+    return "hello"
+}
+
+func bye() string {
+    return "bye"
+}
+
+func call(f func() string) string {
+    return f() + "!"
+}
+
+component main ui.node {
+    var handler func() string = hello
+    var said = ""
+    var count = 0
+    func label() string {
+        return "n{count}"
+    }
+    func bump() {
+        count += 1
+    }
+    func above(n int) bool {
+        return n > count - 1
+    }
+    func twice(f func()) {
+        f()
+        f()
+    }
+    ui.button #store(text="store", @click { handler = bye })
+    ui.button #run(text="run", @click { said = handler() })
+    ui.button #pass(text="pass", @click { said = call(hello) })
+    ui.button #own(text="own", @click { handler = label })
+    ui.button #bumps(text="bumps", @click { twice(bump) })
+    ui.button #kept(text="kept", @click { said = "{[1, 2, 3].filter(above).length}" })
+    ui.text(value=said)
+}
+
+ui.app(title="t") {
+    main()
+}
+
+c.main {
+    gtk4.app {
+        ui.window(title="t") {
+            main()
+        }
+    }
+}
+
+func testAFuncNamedIsTheFunc(t test.Test, m main) {
+    m.run.click()
+    t.assert(m.said == "hello")
+    m.store.click()
+    m.run.click()
+    t.assert(m.said == "bye")
+    m.pass.click()
+    t.assert(m.said == "hello!")
+    m.own.click()
+    m.bumps.click()
+    m.run.click()
+    t.assert(m.said == "n2")
+    m.kept.click()
+    t.assert(m.said == "2")
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:ed856cc245e6b57e958f651fd7d781c8
+{
+  "results": [
+    {
+      "Desc": "AFuncNamedIsTheFunc",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:6abea49ecb355f28d57d5281f3ddb86b
+{
+  "results": [
+    {
+      "Desc": "AFuncNamedIsTheFunc",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:97e50d34badaf4fbcd8188513b1589ef
+{
+  "results": [
+    {
+      "Desc": "AFuncNamedIsTheFunc",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:cd7fc8741e110bfa73a4adf80c36f811
+{
+  "results": [
+    {
+      "Desc": "AFuncNamedIsTheFunc",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:8f281054b641636254afeb0398c37b67
+{
+  "results": [
+    {
+      "Desc": "AFuncNamedIsTheFunc",
+      "Passed": true
+    }
+  ]
+}

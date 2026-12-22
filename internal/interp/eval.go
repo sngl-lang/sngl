@@ -1315,6 +1315,9 @@ func (env *Env) evalIdent(e *ir.Ident) (any, error) {
 	if env.hasRecv && readsReceiver(e) {
 		return env.recv, nil
 	}
+	if fn, ok := e.Sym.Raw.(*ir.Func); ok && e.Type != nil && e.Type.Kind == ir.TypeFunc {
+		return funcValue(fn, env), nil
+	}
 	if e.Sym.Raw != nil {
 		return env.lookup(e.Sym.Raw)
 	}

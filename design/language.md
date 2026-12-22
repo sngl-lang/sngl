@@ -1110,6 +1110,18 @@ a `sngl:` method whose first parameter is a bare type parameter took its
 operand as that parameter, since every operand fits one, so such a parameter
 receives the operand only where it is marked the receiver (`receivesOperand`).
 
+## A function named as a value
+
+The checker writes the call an elided one stands for, so an `ir.Ident` whose
+sym is a function and whose type is a func is always the function, and no
+emitter asks where it is read. Each target spells it as its declaration was
+emitted: Go a method value, Kotlin `::f`, or a lambda reading the property a
+computed is (`KtIRContext.funcReference`), and JavaScript the name, or for a
+component's function, which takes the instance's state first, an arrow handing
+it over (`JsIRContext.boundMethod`). The interpreter, html and android each
+called a computed instead, storing its result where the function was wanted
+(`cmd/sngl/testdata/func_named_as_value_runs.txt`).
+
 ## Formatting an interpolated field
 
 **A field is its value's `format`, checked as a call** (`interpolateFormat`):
