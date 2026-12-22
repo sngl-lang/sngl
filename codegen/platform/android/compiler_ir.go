@@ -302,6 +302,8 @@ type ktSource struct {
 	// application is the class of the application component the body
 	// declares, "" for none.
 	application string
+	// color is whether the body names the color runtime.
+	color bool
 }
 
 // write emits src as the file name in sink.
@@ -857,7 +859,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	body.WriteString(kotlin.EmitUnitDataClasses(info.Units))
 
 	// Data classes. The built-in `color` is skipped: it is carried as
-	// kotlin.ColorDecl below, which prints as SNGL's color does. Emitting the
+	// the runtime's Color, aliased below. Emitting the
 	// declaration too left two `data class Color` in one file.
 	declaredStructs := map[string]struct{}{}
 	for _, sd := range info.Structs {
@@ -918,17 +920,21 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		body.WriteString(")\n\n")
 	}
 
-	// The SNGL `color` data class, emitted when the program names the type:
-	// a canvas draws with it, and promoteForeignStructs puts it in info.Structs
+	// The runtime's Color, by the name this package's files spell it, when
+	// the program names the type: a canvas draws with it, and promoteForeignStructs puts it in info.Structs
 	// when a surviving signature names it. ComposeColor is the aliased
-	// framework color import; Color is our SNGL `color` data class.
+	// framework color import; Color is SNGL's.
 	//
 	// declaredStructs is keyed by *emitted* name, because that is where the
 	// collision is: SNGL's own struct is `color`, so a switch over the source
 	// spelling matched nothing and the class was emitted twice.
 	hasCanvas := packageHasCanvas(ctx.Canvases)
+	colorRuntime := false
 	if hasCanvas || namesColor(info.Structs) || programNamesColor(ctx.Pkg) {
-		body.WriteString(colorKotlinDecl(declaredStructs))
+		if _, ok := declaredStructs["Color"]; !ok {
+			colorRuntime = true
+			fmt.Fprintf(&body, "typealias Color = %s.Color\n\n", colorPackage(cfg))
+		}
 	}
 
 	// The objects a `go:` import is reached through (gobridge/SnglGo.kt),
@@ -1235,6 +1241,7 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 		body:        kotlin.PruneLibraryDataClasses(body.String(), ctx.Pkg),
 		activities:  activities,
 		application: application,
+		color:       colorRuntime,
 	}, testRewrites
 }
 

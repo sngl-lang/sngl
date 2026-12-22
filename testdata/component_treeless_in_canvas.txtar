@@ -17342,15 +17342,7 @@ data class Measurement(
     val rem: Double = 0.0
 )
 
-data class Color(
-    var r: UByte = 0u,
-    var g: UByte = 0u,
-    var b: UByte = 0u,
-    var a: UByte = 255u
-) {
-    override fun toString(): String =
-        if (a < 255u) "rgba($r,$g,$b,${a.toInt() / 255.0})" else String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
-}
+typealias Color = us.duckfam.git.jonathan.sngl.snglcolor.Color
 
 data class Style(
     var fill: Color = Color(a = 0u),
@@ -17678,6 +17670,26 @@ fun SnglRemoteImage(url: String) {
     val shown = bmp ?: return
     Image(bitmap = shown, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
+-- out/kotlin/android/SnglColor.kt --
+// Kotlin runtime for SNGL's built-in `color`, the counterpart of
+// pkg/go/snglcolor.
+
+package us.duckfam.git.jonathan.sngl.snglcolor
+
+// Color's channels are the UByte its uint8 fields are, so the standard
+// library's arithmetic on them wraps as it does everywhere else.
+data class Color(
+    var r: UByte = 0u,
+    var g: UByte = 0u,
+    var b: UByte = 0u,
+    var a: UByte = 255u
+) {
+    // hex is SNGL's color.hex: `#rrggbb`, or `#rrggbbaa` when it is not opaque.
+    fun hex(): String {
+        val opaque = String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
+        return if (a == 255.toUByte()) opaque else opaque + String.format("%02x", a.toInt())
+    }
+}
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
 
@@ -17999,6 +18011,6 @@ pass sha256:aab2330c9cb16b605c429eb330566584
 -- run/go/win32 --
 pass sha256:3b709fd737d845f5956ada193fa8ea32
 -- run/kotlin/android --
-pass sha256:6877901f3fc357b0602eb9e2eab1f081
+pass sha256:2b363b5fe63493fe1d1f39e368adcabf
 -- run/none/html --
 pass sha256:83680adbbd56437aec9c51fb38dae394

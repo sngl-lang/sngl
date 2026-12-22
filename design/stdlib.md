@@ -604,12 +604,13 @@ Notable stdlib packages:
   rather than the emitted code: Go's (and the interpreter's, which is Go's)
   `optionValues` dereferences a pointer and blanks a nil, JavaScript's
   `argGet` blanks a null, and Kotlin's `?: ""` already did
-  (`testdata/i18n_option_arg.txtar`). A **unit** is not left to them:
+  (`testdata/i18n_option_arg.txtar`). A **unit or a color** is not left to them:
   RecordArgs makes the field the text `"{d}"` is (`ir.DisplayText`), and the
   literal the anonymous struct of the fields it then has, which C declares.
   Each runtime was given the target's own value and wrote it as the host
   does, `1.1s` for `1100ms`
-  (`cmd/sngl/testdata/i18n_unit_text_runs.txt`).
+  (`cmd/sngl/testdata/i18n_unit_text_runs.txt`), and a translucent color as
+  CSS's `rgba(…)`, a struct or a map (`color_string_runs.txt`).
   **A template is written in backticks**, or with its braces escaped: a
   double-quoted string is interpolated where it is written, so `{name}` was
   gone before i18n read it and the arguments were read by nothing. An

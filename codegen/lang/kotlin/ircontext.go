@@ -2503,7 +2503,9 @@ func ktMapValZero(pkg *ir.Package, t *ir.Type) string {
 	// A struct the program declares is a data class whose every field has a
 	// default, so its zero is the class called with none. `null` was no value
 	// of it: `(facts[m] ?: null).kind` did not compile.
-	if v := t.Elems[1]; v.Kind == ir.TypeStruct && !ir.IsColorStruct(v) && !ir.StringReprStruct(v) {
+	if v := t.Elems[1]; ir.IsColorStruct(v) {
+		return colorKtType + "()"
+	} else if v.Kind == ir.TypeStruct && !ir.StringReprStruct(v) {
 		if sd, ok := v.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.Name == "" {
 			if name := IRTypeToKt(pkg, v); name != "String" {
 				return name + "()"
@@ -2535,24 +2537,9 @@ const FloatStringDecl = `fun ` + FloatStringFn + `(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
 `
 
-// colorKtType names the Kotlin class SNGL's `color` is carried as, and
-// ColorDecl is its declaration -- the counterpart of Go's color.NRGBA. Its channels are the UByte its uint8 fields are,
-// so the stdlib's arithmetic on them wraps as everywhere else; what hands one
-// to Compose converts it to the Int Compose takes.
+// colorKtType names the Kotlin class SNGL's `color` is carried as, which
+// pkg/kotlin/snglcolor declares.
 const colorKtType = "Color"
-
-// toString mirrors Go's snglcolor.String: a color is its complete value, so
-// a translucent one keeps its alpha rather than printing as an opaque one.
-const ColorDecl = `data class ` + colorKtType + `(
-    var r: UByte = 0u,
-    var g: UByte = 0u,
-    var b: UByte = 0u,
-    var a: UByte = 255u
-) {
-    override fun toString(): String =
-        if (a < 255u) "rgba($r,$g,$b,${a.toInt() / 255.0})" else String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
-}
-`
 
 // hostValueIdent resolves a reference to a const or var that *is* a Kotlin
 // identifier -- `StrokeCap.Round`, a property with no call form at all -- to

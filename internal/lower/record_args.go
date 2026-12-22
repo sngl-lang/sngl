@@ -30,8 +30,9 @@ var passRecordArgs = pass{
 // statement, as it does a spread argument's. The interpreter reads a struct as
 // the map itself and needs no rewrite.
 //
-// A unit is handed over as the text `"{d}"` is: a runtime given the target's
-// own duration or record wrote it as the host does, `1.1s` for `1100ms`.
+// A unit or a color is handed over as the text `"{d}"` is: a runtime given the
+// target's own duration or record wrote it as the host does, `1.1s` for
+// `1100ms`.
 func RecordArgs(pkg *ir.Package) error {
 	return ir.RewriteExprs(pkg, func(e ir.Expr) (ir.Expr, error) {
 		call, ok := e.(*ir.Call)
@@ -46,18 +47,18 @@ func RecordArgs(pkg *ir.Package) error {
 			call.Args[i].Value = lit
 		}
 		if lit, ok := call.Args[i].Value.(*ir.StructLit); ok {
-			unitFieldsText(pkg, lit)
+			displayFieldsText(pkg, lit)
 		}
 		return e, nil
 	})
 }
 
-// unitFieldsText makes each unit lit holds the text it displays as, and lit's
-// type the struct of what its fields then are.
-func unitFieldsText(pkg *ir.Package, lit *ir.StructLit) {
+// displayFieldsText makes each unit and color lit holds the text it displays
+// as, and lit's type the struct of what its fields then are.
+func displayFieldsText(pkg *ir.Package, lit *ir.StructLit) {
 	changed := false
 	for i, f := range lit.Fields {
-		if text := unitText(pkg, f.Value); text != f.Value {
+		if text := displayFieldText(pkg, f.Value); text != f.Value {
 			lit.Fields[i].Value = text
 			changed = true
 		}
@@ -74,9 +75,10 @@ func unitFieldsText(pkg *ir.Package, lit *ir.StructLit) {
 	lit.Type, lit.Def = sd.SymType(), ir.RefTo(sd)
 }
 
-// unitText is v as the text it displays as where v is a unit, or an option of
-// one, whose null is the empty string every runtime writes for one.
-func unitText(pkg *ir.Package, v ir.Expr) ir.Expr {
+// displayFieldText is v as the text it displays as where v is a unit or a
+// color, or an option of one, whose null is the empty string every runtime
+// writes for one.
+func displayFieldText(pkg *ir.Package, v ir.Expr) ir.Expr {
 	if v == nil || v.ExprType() == nil {
 		return v
 	}
@@ -84,13 +86,14 @@ func unitText(pkg *ir.Package, v ir.Expr) ir.Expr {
 	if pkg.Symbols != nil {
 		scope = pkg.Symbols.Root
 	}
-	switch t := v.ExprType(); {
-	case t.Kind == ir.TypeUnit:
-		if text, ok := ir.DisplayText(pkg, scope, v); ok {
+	t := v.ExprType()
+	if textual(t) {
+		if text, ok := fieldText(pkg, scope, v); ok {
 			return text
 		}
-	case t.Kind == ir.TypeOption && len(t.Elems) == 1 && t.Elems[0].Kind == ir.TypeUnit:
-		text, ok := ir.DisplayText(pkg, scope, &ir.Conversion{Type: t.Elems[0], Operand: v})
+	}
+	if t.Kind == ir.TypeOption && len(t.Elems) == 1 && textual(t.Elems[0]) {
+		text, ok := fieldText(pkg, scope, &ir.Conversion{Type: t.Elems[0], Operand: v})
 		if !ok {
 			return v
 		}
@@ -102,6 +105,18 @@ func unitText(pkg *ir.Package, v ir.Expr) ir.Expr {
 		}
 	}
 	return v
+}
+
+// textual reports whether a translation is handed a t as its text.
+func textual(t *ir.Type) bool {
+	return t != nil && (t.Kind == ir.TypeUnit || ir.IsColorStruct(t))
+}
+
+func fieldText(pkg *ir.Package, scope *ir.Scope, v ir.Expr) (ir.Expr, bool) {
+	if ir.IsColorStruct(v.ExprType()) {
+		return &ir.Conversion{Type: ir.TypString, Operand: v}, true
+	}
+	return ir.DisplayText(pkg, scope, v)
 }
 
 // recordLiteral is the struct literal standing for a struct value, field by

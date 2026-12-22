@@ -1131,11 +1131,15 @@ func toStringAnyMap(v any) map[string]any {
 }
 
 // translationArgs is the record a translation reads its placeholders from, by
-// field name. A unit is the text its type's format writes; the value prints
+// field name. A color is its hex(), and a unit the text its type's format writes; the value prints
 // itself as the format the compiler declares does.
 func (env *Env) translationArgs(v any) (map[string]any, error) {
 	args := maps.Clone(toStringAnyMap(v))
 	for name, val := range args {
+		if s, ok := val.(*Struct); ok && s.Def != nil && s.Def.Builtin == ir.BuiltinColor {
+			args[name] = colorHex(s)
+			continue
+		}
 		u, ok := val.(unitValue)
 		if !ok || u.Table == nil || u.Table.Decl == nil || env.Pkg == nil || env.Pkg.Symbols == nil {
 			continue
