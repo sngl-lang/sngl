@@ -91,7 +91,7 @@ ui.app {
     ui.text(value="{held.x}")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:dec6666910000a227a0aaa04406871d6
+sha256:374640a1bc625709b3d8a32dc03bb3b0
 {
   "results": [
     {

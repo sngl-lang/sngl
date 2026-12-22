@@ -322,12 +322,14 @@ ui.app(title="x") {
 }
 -- store.sngl --
 import c "sngl:language/c"
+import macro "sngl:macro"
 import win32 "sngl:platform/win32"
 import test "sngl:test"
 import ui "sngl:ui"
 
 var held list[string] = ["a"]
 
+#[macro.untracked]
 func grow() string {
     held.push("b")
     held.push("c")

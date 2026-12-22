@@ -41,16 +41,17 @@ func pkgCheckErrors(docs []*ast.Document) []string {
 // package-wide name. A method is not one of them: its name lives under its
 // receiver, and declareMethod rules on it there.
 func TestRedeclaredAcrossFiles(t *testing.T) {
-	cases := []struct{ kind, a, b, want string }{
-		{"struct", "struct N {\n    x int\n}", "struct N {\n    y int\n}", ""},
-		{"enum", "enum N { p, q }", "enum N { r, s }", ""},
-		{"unit", "unit N { px }", "unit N { em }", ""},
-		{"func", "func N() => 1", "func N() => 2", ""},
-		{"const", "const N = 1", "const N = 2", ""},
-		{"component", "component N node {\n    text(value=\"a\")\n}", "component N node {\n    text(value=\"b\")\n}", ""},
-		// A top-level var is caught before claimTopLevel sees it, by the
-		// package-scope lookup registerVars does for the component-body case.
-		{"var", "var N int = 1", "var N int = 2", `duplicate declaration of "N"`},
+	cases := []struct{ kind, a, b string }{
+		{"struct", "struct N {\n    x int\n}", "struct N {\n    y int\n}"},
+		{"enum", "enum N { p, q }", "enum N { r, s }"},
+		{"unit", "unit N { px }", "unit N { em }"},
+		{"func", "func N() => 1", "func N() => 2"},
+		{"const", "const N = 1", "const N = 2"},
+		{"component", "component N node {\n    text(value=\"a\")\n}", "component N node {\n    text(value=\"b\")\n}"},
+		{"var", "var N int = 1", "var N int = 2"},
+		{"context", "component var N = 1", "component var N = 2"},
+		{"context and func", "component var N = 1", "func N() => 2"},
+		{"context and const", "component var N = 1", "const N = 2"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.kind, func(t *testing.T) {
@@ -60,11 +61,7 @@ func TestRedeclaredAcrossFiles(t *testing.T) {
 				t.Fatalf("want one diagnostic, got %d: %v", len(errs), errs)
 			}
 			got := errs[0]
-			wants := []string{"b.sngl:", `"N" redeclared in this package`, "previous declaration at a.sngl:"}
-			if tc.want != "" {
-				wants = []string{"b.sngl:", tc.want}
-			}
-			for _, want := range wants {
+			for _, want := range []string{"b.sngl:", `"N" redeclared in this package`, "previous declaration at a.sngl:"} {
 				if !strings.Contains(got, want) {
 					t.Errorf("diagnostic %q does not contain %q", got, want)
 				}

@@ -1787,7 +1787,8 @@ state16:
 //	# ── Argument list (unified: positional, named, binding, event) ────────────────
 //	#
 //	# Named args (foo=value) → struct literal syntax: Foo(x=1, y=2)
-//	# Binding args (:field)  → visual node prop binding
+//	# Binding args (:field)  → visual node prop binding; the type is parsed so the
+//	#                          builder can refuse it where it stands
 //	# Event args (@event { }) → event handlers, via EventArg below
 //	#
 //	# Left-factored on 'ident' to resolve the predict conflict between:
@@ -3188,7 +3189,10 @@ state2:
 
 // EnumDecl grammar:
 //
-//	# Enum body accepts members and nested funcs, separated by comma or semi.
+//	# Enum body accepts members and nested funcs, separated by comma or semi. The
+//	# two differ: members between commas are one list, in which names sharing a
+//	# type write it once, after the last, as a StructField's do. The builder reads
+//	# it, since where a list ends shows only once it has.
 //	EnumDecl = kw_enum [ ident ] [ TypeParamList ] ( lbrace [ EnumBodyItem { (comma | semi) EnumBodyItem } [ comma | semi ] ] rbrace | assign Type ) .
 //
 //	State 0
@@ -3322,7 +3326,8 @@ state7:
 
 // EnumMember grammar:
 //
-//	# A member may carry a type, its payload; one that does takes no value.
+//	# A member may carry a type, its payload; one that does takes no value. In one
+//	# comma list every member has a type or none does.
 //	EnumMember = ident [ Type ] [ assign Expr ] .
 //
 //	State 0

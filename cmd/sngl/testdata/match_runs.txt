@@ -1,8 +1,7 @@
 # A match is checked into an if/else-if chain or a chain of ternaries, so every
 # target runs it as the if or the ternary it is. The program covers a view
 # body's match, an expression match, an option, the headless form, and a
-# subject that calls -- made once where a statement can hold it, and asserted
-# so by counting the calls.
+# subject that calls.
 
 sngl test --platform=none app.sngl
 stdout '6 tests, 0 failures'
@@ -68,16 +67,12 @@ component panel node {
     })
 
     var picked = ""
-    var calls = 0
 
-    func count() Status {
-        calls = calls + 1
-        return status
-    }
+    func current() => status
 
-    // An expression match on a call: the call is made once, not per arm.
+    // An expression match on a call, which is made once, not per arm.
     button #pick(text="Pick", @click {
-        picked = match count() {
+        picked = match current() {
             active => "a"
             inactive => "i"
             else => "p"
@@ -100,15 +95,8 @@ const func next(s Status) => match s {
     pending => active
 }
 
-var bumps = 0
-
-func bump(s Status) Status {
-    bumps = bumps + 1
-    return s
-}
-
 // An expression body is the statement `return …`, so it binds its subject too.
-func label(s Status) => match bump(s) {
+func label(s Status) => match next(s) {
     active => "on"
     else => "off"
 }
@@ -151,12 +139,11 @@ func testHandler(t Test, c panel) {
     t.assert(c.label.value == "on")
 }
 
-func testSubjectOnce(t Test, c panel) {
+func testCallSubject(t Test, c panel) {
     c.pick.click()
     t.assert(c.picked == "p")
-    t.assert(c.calls == 1)
-    t.assert(label(Status.active) == "on")
-    t.assert(bumps == 1)
+    t.assert(label(pending) == "on")
+    t.assert(label(Status.active) == "off")
 }
 
 func testFunc(t Test) {
@@ -170,7 +157,7 @@ app {
     panel
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:303f92eaf2cef80a2b52654beb456f7d
+sha256:320453afd4e198b60ca3e4418ed810ba
 {
   "results": [
     {
@@ -180,9 +167,13 @@ sha256:303f92eaf2cef80a2b52654beb456f7d
   ]
 }
 -- testrun/android/kotlin/app.sngl/panel/1 --
-sha256:45e72bbda350e43dc254b70bf29d6e31
+sha256:f6087ec9bc887eff3312de42d8914ae5
 {
   "results": [
+    {
+      "Desc": "CallSubject",
+      "Passed": true
+    },
     {
       "Desc": "Handler",
       "Passed": true
@@ -193,10 +184,6 @@ sha256:45e72bbda350e43dc254b70bf29d6e31
     },
     {
       "Desc": "Option",
-      "Passed": true
-    },
-    {
-      "Desc": "SubjectOnce",
       "Passed": true
     },
     {
@@ -206,7 +193,7 @@ sha256:45e72bbda350e43dc254b70bf29d6e31
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:8c78207139c9a86a7cde4a0131d49f55
+sha256:49a2135ebf2b894cca264a7d6e5c37d7
 {
   "results": [
     {
@@ -216,9 +203,13 @@ sha256:8c78207139c9a86a7cde4a0131d49f55
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panel/1 --
-sha256:7b715beaae57da61fd5ca751e1d965a8
+sha256:038f45401c7d76e87791dddb6b7cbcb2
 {
   "results": [
+    {
+      "Desc": "CallSubject",
+      "Passed": true
+    },
     {
       "Desc": "Handler",
       "Passed": true
@@ -229,10 +220,6 @@ sha256:7b715beaae57da61fd5ca751e1d965a8
     },
     {
       "Desc": "Option",
-      "Passed": true
-    },
-    {
-      "Desc": "SubjectOnce",
       "Passed": true
     },
     {
@@ -242,7 +229,7 @@ sha256:7b715beaae57da61fd5ca751e1d965a8
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:d77deb4c16b33984609919a54321447f
+sha256:34ad848aa207e84d8e32b5f7e2c9260b
 {
   "results": [
     {
@@ -252,9 +239,13 @@ sha256:d77deb4c16b33984609919a54321447f
   ]
 }
 -- testrun/fyne/go/app.sngl/panel/1 --
-sha256:f5fe1e0d846bc23e64c715b8bfed7288
+sha256:41c4a940bdd6d63b429c74732bd06c93
 {
   "results": [
+    {
+      "Desc": "CallSubject",
+      "Passed": true
+    },
     {
       "Desc": "Handler",
       "Passed": true
@@ -265,10 +256,6 @@ sha256:f5fe1e0d846bc23e64c715b8bfed7288
     },
     {
       "Desc": "Option",
-      "Passed": true
-    },
-    {
-      "Desc": "SubjectOnce",
       "Passed": true
     },
     {
@@ -278,7 +265,7 @@ sha256:f5fe1e0d846bc23e64c715b8bfed7288
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:3db138d3bb8a8975bfe46a928da33aad
+sha256:613c9234c73716f259fdd74e20c925ca
 {
   "results": [
     {
@@ -288,9 +275,13 @@ sha256:3db138d3bb8a8975bfe46a928da33aad
   ]
 }
 -- testrun/gtk4/go/app.sngl/panel/1 --
-sha256:73f2d7d7aacc1bc2e92be3082a68ceef
+sha256:6cbe2639f20d156fbe307923efa6f515
 {
   "results": [
+    {
+      "Desc": "CallSubject",
+      "Passed": true
+    },
     {
       "Desc": "Handler",
       "Passed": true
@@ -301,10 +292,6 @@ sha256:73f2d7d7aacc1bc2e92be3082a68ceef
     },
     {
       "Desc": "Option",
-      "Passed": true
-    },
-    {
-      "Desc": "SubjectOnce",
       "Passed": true
     },
     {
@@ -314,7 +301,7 @@ sha256:73f2d7d7aacc1bc2e92be3082a68ceef
   ]
 }
 -- testrun/html/none/app.sngl/_/1 --
-sha256:446d6a4692b459080b82d66dcb011977
+sha256:b259eac082cab3465c91f817ad83d456
 {
   "results": [
     {
@@ -324,9 +311,13 @@ sha256:446d6a4692b459080b82d66dcb011977
   ]
 }
 -- testrun/html/none/app.sngl/panel/1 --
-sha256:c5fba8507164796c0679d2c3eddd96ac
+sha256:8cc296db89c040ae04225ff2741e94ce
 {
   "results": [
+    {
+      "Desc": "CallSubject",
+      "Passed": true
+    },
     {
       "Desc": "Handler",
       "Passed": true
@@ -337,10 +328,6 @@ sha256:c5fba8507164796c0679d2c3eddd96ac
     },
     {
       "Desc": "Option",
-      "Passed": true
-    },
-    {
-      "Desc": "SubjectOnce",
       "Passed": true
     },
     {

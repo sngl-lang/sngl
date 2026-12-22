@@ -1,0 +1,40 @@
+// NOFMT "sngl fmt moves a comment in a struct's method to its closing brace"
+// A method written in its type's body writes the caller's value through
+// `this`, so one that returns a value may not. One that only reads `this`, or
+// writes a copy, may return what it likes.
+import "sngl:test"
+import ui "sngl:ui"
+
+struct Stack {
+    items list[int] = []
+
+    func pop() int {
+        var top = items[0]
+        items.remove(0) // ERROR(check) "func Stack.pop returns a value, so it may not write \"items\""
+        return top
+    }
+
+    func clear() int {
+        add(1) // ERROR(check) "func Stack.clear returns a value, so it may not call Stack.add, which writes \"this\""
+        return 0
+    }
+
+    func add(x int) {
+        items.push(x)
+    }
+
+    func top() => items[0]
+
+    func with(x int) Stack {
+        var copy = this
+        copy.add(x)
+        return copy
+    }
+}
+
+func testReads(t test.Test) {
+    t.assert(Stack{items=[1]}.with(2).top() == 1)
+}
+
+ui.app {
+}

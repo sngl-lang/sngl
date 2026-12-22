@@ -1,0 +1,27 @@
+# A go: function called with html.frontend is compiled to WebAssembly from a
+# program written in the project's scratch directory, which git ignores.
+
+sngl generate --platform html --out out app.sngl
+exec sh -c 'ls out/assets'
+stdout '^api\.[0-9a-f]+\.wasm$'
+exists .tmp/sngl/.gitignore
+! exists .tmp/sngl/wasm-api
+
+-- go.mod --
+module example.com/w
+
+go 1.23
+-- api/api.go --
+package api
+
+func Shout(s string) string { return s + "!" }
+-- app.sngl --
+import api "go:example.com/w/api"
+import html "sngl:platform/html"
+import ui "sngl:ui"
+
+ui.app {
+    var s = "a"
+    ui.text(s)
+    ui.button(text="go", @click { s = html.frontend(api.Shout(s)) })
+}

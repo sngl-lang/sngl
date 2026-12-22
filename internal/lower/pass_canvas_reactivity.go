@@ -32,11 +32,11 @@ func lowerCanvasReactivity(pkg *ir.Package, _ Features, _ Options) error {
 }
 
 // mutableVars is the set of vars a body may write: every declared one that is
-// not a const.
+// not a const, nor untracked, a write of which redraws nothing.
 func mutableVars(vars []*ir.Var) map[*ir.Var]bool {
 	out := make(map[*ir.Var]bool, len(vars))
 	for _, v := range vars {
-		if !v.IsConst {
+		if !v.IsConst && !v.Untracked {
 			out[v] = true
 		}
 	}

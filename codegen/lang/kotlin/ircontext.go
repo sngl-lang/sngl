@@ -1292,7 +1292,7 @@ func (kc *KtIRContext) evalIdent(n *ir.Ident) string {
 		return rewritten
 	}
 	if rewritten, ok := kc.identRewrite(name); ok && !isParamRef(kc.Ctx.Pkg, n) {
-		return funcReference(n.Sym.In(kc.Ctx.Pkg), rewritten)
+		return kc.funcReference(n, rewritten)
 	}
 	if p, ok := n.Sym.In(kc.Ctx.Pkg).(*ir.Param); ok {
 		if kc.receiver != nil && p == kc.receiver {
@@ -1307,15 +1307,23 @@ func (kc *KtIRContext) evalIdent(n *ir.Ident) string {
 	case codegen.NameLocal:
 		return SafeIdent(kc.Ctx.RenamedName(name))
 	default:
-		return funcReference(n.Sym.In(kc.Ctx.Pkg), SafeIdent(name))
+		return kc.funcReference(n, SafeIdent(name))
 	}
 }
 
 // funcReference spells a function named as a value as Kotlin's reference to
-// it, `::f` or `state::f`; anything else is returned as spelled.
-func funcReference(sym ir.Symbol, spelled string) string {
-	if !takesArgs(sym) {
+// it, `::f` or `state::f`, and one emitted as a property as a lambda reading
+// it; anything else is returned as spelled.
+func (kc *KtIRContext) funcReference(n *ir.Ident, spelled string) string {
+	fn, ok := n.Sym.In(kc.Ctx.Pkg).(*ir.Func)
+	if !ok {
 		return spelled
+	}
+	if t := n.ExprType(); !takesArgs(fn) && (t == nil || t.Kind != ir.TypeFunc) {
+		return spelled
+	}
+	if kc.isScopeComputed(n.Name, fn) {
+		return "{ " + spelled + " }"
 	}
 	if i := strings.LastIndexByte(spelled, '.'); i >= 0 {
 		return spelled[:i] + "::" + spelled[i+1:]
@@ -1323,14 +1331,10 @@ func funcReference(sym ir.Symbol, spelled string) string {
 	return "::" + spelled
 }
 
-// takesArgs reports whether sym is a function a bare name can only be a
+// takesArgs reports whether fn is a function a bare name can only be a
 // reference to: one with a parameter past its receiver, which no implicit
 // call reads as a getter.
-func takesArgs(sym ir.Symbol) bool {
-	fn, ok := sym.(*ir.Func)
-	if !ok {
-		return false
-	}
+func takesArgs(fn *ir.Func) bool {
 	params := fn.Params
 	if len(params) > 0 && params[0].Receiver {
 		params = params[1:]
@@ -2502,7 +2506,9 @@ func ktMapValZero(pkg *ir.Package, t *ir.Type) string {
 	// A struct the program declares is a data class whose every field has a
 	// default, so its zero is the class called with none. `null` was no value
 	// of it: `(facts[m] ?: null).kind` did not compile.
-	if v := t.Elems[1]; v.Kind == ir.TypeStruct && !ir.IsColorStruct(v) && !ir.StringReprStruct(v) {
+	if v := t.Elems[1]; ir.IsColorStruct(v) {
+		return colorKtType + "()"
+	} else if v.Kind == ir.TypeStruct && !ir.StringReprStruct(v) {
 		if sd, ok := v.Decl.In(pkg).(*ir.StructDef); ok && sd.Foreign.Name == "" {
 			if name := IRTypeToKt(pkg, v); name != "String" {
 				return name + "()"
@@ -2534,24 +2540,9 @@ const FloatStringDecl = `fun ` + FloatStringFn + `(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
 `
 
-// colorKtType names the Kotlin class SNGL's `color` is carried as, and
-// ColorDecl is its declaration -- the counterpart of Go's color.NRGBA. Its channels are the UByte its uint8 fields are,
-// so the stdlib's arithmetic on them wraps as everywhere else; what hands one
-// to Compose converts it to the Int Compose takes.
+// colorKtType names the Kotlin class SNGL's `color` is carried as, which
+// pkg/kotlin/snglcolor declares.
 const colorKtType = "Color"
-
-// toString mirrors Go's snglcolor.String: a color is its complete value, so
-// a translucent one keeps its alpha rather than printing as an opaque one.
-const ColorDecl = `data class ` + colorKtType + `(
-    var r: UByte = 0u,
-    var g: UByte = 0u,
-    var b: UByte = 0u,
-    var a: UByte = 255u
-) {
-    override fun toString(): String =
-        if (a < 255u) "rgba($r,$g,$b,${a.toInt() / 255.0})" else String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
-}
-`
 
 // hostValueIdent resolves a reference to a const or var that *is* a Kotlin
 // identifier -- `StrokeCap.Round`, a property with no call form at all -- to

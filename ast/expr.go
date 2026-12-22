@@ -472,6 +472,7 @@ type StmtBlock struct {
 
 // ArgList is an ordered list of arguments (positional, named, binding, event).
 type ArgList struct {
+	// Pos is the first argument's, or the parenthesis of a call given none.
 	Pos         Pos
 	IsMultiline bool
 	Args        []ArgOrEventHandler

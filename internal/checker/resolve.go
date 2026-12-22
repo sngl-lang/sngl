@@ -677,11 +677,20 @@ func (c *checker) buildEnumDef(e *ast.EnumDef) *ir.EnumDef {
 func (c *checker) resolveEnumBody(ed *ir.EnumDef) {
 	defer pushTypeParams(c, ed.AST.TypeParams)()
 	ed.TypeParams = c.resolveTypeParams(ed.AST.TypeParams)
+	shared := 0
 	for i, m := range ed.AST.Members() {
 		if m.Payload == nil {
 			continue
 		}
-		ed.Members[i].Payload = c.resolveType(m.Payload)
+		if m.SharesPayload {
+			shared++
+			continue
+		}
+		payload := c.resolveType(m.Payload)
+		for ; shared > 0; shared-- {
+			ed.Members[i-shared].Payload = payload
+		}
+		ed.Members[i].Payload = payload
 		if m.Value != nil {
 			c.error(m.Pos, "member %s carries a payload, so it takes no value", m.Name)
 			ed.Members[i].Value = nil

@@ -384,7 +384,7 @@ func testAnswer(pkg *ir.Package, a ir.TestAnswer) (*ir.Context, *ir.Func) {
 // errors it falls back to the enclosing statement's position when known.
 func errorLine(err error, stmt ir.Stmt) int {
 	if ae, ok := err.(*interp.AssertError); ok && ae != nil {
-		if a := interp.IRASTOf(ae.Expr); a != nil {
+		if a := ir.ExprAST(ae.Expr); a != nil {
 			return a.ExprPos().Line
 		}
 	}

@@ -26,11 +26,11 @@ func (g *Generator) Snapshot(irPkg *ir.Package, lang codegen.LangTranslator, wid
 
 	const appPkg = "sngl.snapshot.app"
 
-	tmpDir, err := os.MkdirTemp("", "sngl-android-snapshot-*")
+	tmpDir, release, err := codegen.WorkDir("snapshot")
 	if err != nil {
 		return nil, fmt.Errorf("creating temp dir: %w", err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer release()
 
 	opts := codegen.OptionsFromMap(map[string]any{
 		"main":    true,

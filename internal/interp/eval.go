@@ -480,6 +480,9 @@ type Env struct {
 	// platform runs the checked IR without lowering, the same reason the
 	// interpreter honors For.Else itself, so it answers the question here.
 	caught map[*ir.EventHandler]bool
+	// viewAt is the iterations of its view's loops this scope is inside of,
+	// which tells the copies of one expression apart (heldKey).
+	viewAt string
 	// inst is the instantiation this component scope was entered through, or
 	// nil at the root and for the children-less call form. It is what an emit
 	// needs: the handlers a call site supplied are written there, and the scope
@@ -701,6 +704,7 @@ func (env *Env) scopeCopy() *Env {
 		childEnvs:     childEnvs, // shared reference — cached child envs persist through scope changes
 		callChildEnvs: env.callChildEnvs,
 		parent:        env.parent,
+		viewAt:        env.viewAt,
 		// The instantiation this scope belongs to. A snapshot of a frame is
 		// still that frame, and dropping it broke the one thing that reads it:
 		// an emit finds the nearest enclosing instantiation to know whose
@@ -837,7 +841,11 @@ func (env *Env) evalI18nPrimitiveCall(method string, args []ir.CallArg) (any, bo
 		if err != nil {
 			return nil, true, err
 		}
-		return tr.Tr(fmt.Sprintf("%v", keyV), fmt.Sprintf("%v", tmplV), toStringAnyMap(argsV)), true, nil
+		fields, err := env.translationArgs(argsV)
+		if err != nil {
+			return nil, true, err
+		}
+		return tr.Tr(fmt.Sprintf("%v", keyV), fmt.Sprintf("%v", tmplV), fields), true, nil
 	case "i18n._format":
 		if len(args) < 3 {
 			return nil, true, fmt.Errorf("%s requires 3 arguments", method)
@@ -850,7 +858,11 @@ func (env *Env) evalI18nPrimitiveCall(method string, args []ir.CallArg) (any, bo
 		if err != nil {
 			return nil, true, err
 		}
-		return tr.Format(fmt.Sprintf("%v", tmplV), toStringAnyMap(argsV)), true, nil
+		fields, err := env.translationArgs(argsV)
+		if err != nil {
+			return nil, true, err
+		}
+		return tr.Format(fmt.Sprintf("%v", tmplV), fields), true, nil
 	case "i18n._numberInt":
 		if len(args) < 3 {
 			return nil, true, fmt.Errorf("%s requires 3 arguments", method)
@@ -991,7 +1003,10 @@ func (env *Env) evalI18nCall(funcName string, args []ir.CallArg) (any, bool, err
 			return nil, true, err
 		}
 		key := fmt.Sprintf("%v", keyVal)
-		argsMap := toStringAnyMap(argsVal)
+		argsMap, err := env.translationArgs(argsVal)
+		if err != nil {
+			return nil, true, err
+		}
 		return tr.Tr(key, key, argsMap), true, nil
 
 	case "format":
@@ -1007,7 +1022,10 @@ func (env *Env) evalI18nCall(funcName string, args []ir.CallArg) (any, bool, err
 			return nil, true, err
 		}
 		tmpl := fmt.Sprintf("%v", tmplVal)
-		argsMap := toStringAnyMap(argsVal)
+		argsMap, err := env.translationArgs(argsVal)
+		if err != nil {
+			return nil, true, err
+		}
 		return tr.Format(tmpl, argsMap), true, nil
 
 	case "numberInt":
@@ -1116,6 +1134,33 @@ func toStringAnyMap(v any) map[string]any {
 	return map[string]any{}
 }
 
+// translationArgs is the record a translation reads its placeholders from, by
+// field name. A color is its hex(), and a unit the text its type's format writes; the value prints
+// itself as the format the compiler declares does.
+func (env *Env) translationArgs(v any) (map[string]any, error) {
+	args := maps.Clone(toStringAnyMap(v))
+	for name, val := range args {
+		if s, ok := val.(*Struct); ok && s.Def != nil && s.Def.Builtin == ir.BuiltinColor {
+			args[name] = colorHex(s)
+			continue
+		}
+		u, ok := val.(unitValue)
+		if !ok || u.Table == nil || u.Table.Decl == nil || env.Pkg == nil || env.Pkg.Symbols == nil {
+			continue
+		}
+		fn, _, ok := ir.ResolveMethod(nil, env.Pkg.Symbols.Root, u.Table.Decl.SymType(), "format")
+		if !ok || ir.IsDefaultFormat(fn) {
+			continue
+		}
+		text, err := env.callUserFuncArgValues(fn, []ir.CallArg{{}}, []any{val})
+		if err != nil {
+			return nil, err
+		}
+		args[name] = text
+	}
+	return args, nil
+}
+
 // toStringStringMap coerces a runtime value to map[string]string.
 func toStringStringMap(v any) map[string]string {
 	m := map[string]string{}
@@ -1205,7 +1250,7 @@ func (env *Env) Eval(e ir.Expr) (any, error) {
 		}
 		b, ok := cond.(bool)
 		if !ok {
-			return nil, fmt.Errorf("ternary condition must be bool, got %T", cond)
+			return nil, fmt.Errorf("ternary condition must be bool, got %s", ValueTypeName(cond))
 		}
 		if b {
 			return env.Eval(n.Then)
@@ -1315,6 +1360,9 @@ func (env *Env) evalIdent(e *ir.Ident) (any, error) {
 	if env.hasRecv && readsReceiver(e) {
 		return env.recv, nil
 	}
+	if fn, ok := e.Sym.Raw.(*ir.Func); ok && e.Type != nil && e.Type.Kind == ir.TypeFunc {
+		return funcValue(fn, env), nil
+	}
 	if e.Sym.Raw != nil {
 		return env.lookup(e.Sym.Raw)
 	}
@@ -1413,6 +1461,7 @@ func (env *Env) markCaught(h *ir.EventHandler) {
 	for e := env; e != nil; e = e.parent {
 		if _, ok := e.caught[h]; ok {
 			e.caught[h] = true
+			env.Redraws()
 			return
 		}
 	}
@@ -1528,7 +1577,7 @@ func (env *Env) evalSelect(e *ir.Select) (any, error) {
 			return intrinsics["list.length"]([]any{obj})
 		}
 	}
-	return nil, fmt.Errorf("cannot select field %q on %T", e.Field, obj)
+	return nil, fmt.Errorf("cannot select field %q on %s", e.Field, typeNameOf(e.Operand, obj))
 }
 
 // instanceVar is the var named field of the instance a node handle m names,
@@ -1624,7 +1673,7 @@ func (env *Env) evalIndex(e *ir.Index) (any, error) {
 		defer func() { env.handles = held }()
 		return env.zeroOf(e.Type)
 	}
-	return nil, fmt.Errorf("cannot index %T", obj)
+	return nil, fmt.Errorf("cannot index %s", typeNameOf(e.Operand, obj))
 }
 
 func (env *Env) evalConversion(e *ir.Conversion) (any, error) {
@@ -1926,14 +1975,14 @@ func (env *Env) binaryValues(e *ir.Binary, left, right any) (any, error) {
 		lb, ok1 := left.(bool)
 		rb, ok2 := right.(bool)
 		if !ok1 || !ok2 {
-			return nil, fmt.Errorf("&& requires bool operands, got %T and %T", left, right)
+			return nil, fmt.Errorf("&& requires bool operands, got %s and %s", ValueTypeName(left), ValueTypeName(right))
 		}
 		return lb && rb, nil
 	case ast.BinOr:
 		lb, ok1 := left.(bool)
 		rb, ok2 := right.(bool)
 		if !ok1 || !ok2 {
-			return nil, fmt.Errorf("|| requires bool operands, got %T and %T", left, right)
+			return nil, fmt.Errorf("|| requires bool operands, got %s and %s", ValueTypeName(left), ValueTypeName(right))
 		}
 		return lb || rb, nil
 	case ast.BinLt, ast.BinLte, ast.BinGt, ast.BinGte:
@@ -1983,7 +2032,7 @@ func (env *Env) evalUnary(e *ir.Unary) (any, error) {
 	case ast.UnaryNot:
 		b, ok := v.(bool)
 		if !ok {
-			return nil, fmt.Errorf("! requires bool operand, got %T", v)
+			return nil, fmt.Errorf("! requires bool operand, got %s", ValueTypeName(v))
 		}
 		return !b, nil
 	case ast.UnaryNeg:
@@ -2472,7 +2521,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		if list, ok := recv.([]any); ok && len(rest) == 1 {
 			lv, ok := rest[0].(*LambdaValue)
 			if !ok {
-				return nil, fmt.Errorf("filter requires a lambda, got %T", rest[0])
+				return nil, fmt.Errorf("filter requires a lambda, got %s", ValueTypeName(rest[0]))
 			}
 			var out []any
 			for _, item := range list {
@@ -2493,7 +2542,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		if list, ok := recv.([]any); ok && len(rest) == 1 {
 			lv, ok := rest[0].(*LambdaValue)
 			if !ok {
-				return nil, fmt.Errorf("map requires a lambda, got %T", rest[0])
+				return nil, fmt.Errorf("map requires a lambda, got %s", ValueTypeName(rest[0]))
 			}
 			out := make([]any, len(list))
 			for i, item := range list {
@@ -2544,7 +2593,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		if list, ok := recv.([]any); ok && len(rest) == 1 {
 			lv, ok := rest[0].(*LambdaValue)
 			if !ok {
-				return nil, fmt.Errorf("sortBy requires a lambda, got %T", rest[0])
+				return nil, fmt.Errorf("sortBy requires a lambda, got %s", ValueTypeName(rest[0]))
 			}
 			sorted := slices.Clone(list)
 			var failed error
@@ -2591,7 +2640,7 @@ func (env *Env) evalBuiltinMethodFromRecv(recvExpr ir.Expr, method string, recv 
 		}
 		return mapMethodResult(method, m, rest)
 	}
-	return nil, fmt.Errorf("unsupported method %q on %T", method, recv)
+	return nil, fmt.Errorf("unsupported method %q on %s", method, typeNameOf(recvExpr, recv))
 }
 
 // isListMutation is whether method is one of list's in-place mutations, which
@@ -2691,7 +2740,7 @@ func (env *Env) writeBackList(target ir.Expr, newList []any, kind writeKind, ind
 		case map[string]any:
 			o[fmt.Sprintf("%v", idx)] = newList
 		default:
-			return nil, fmt.Errorf("testrunner.writeBackList: cannot index %T", obj)
+			return nil, fmt.Errorf("cannot index %s", typeNameOf(t.Operand, obj))
 		}
 	default:
 		return nil, fmt.Errorf("testrunner.writeBackList: unhandled target ir.Expr %T", target)
@@ -2914,15 +2963,10 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 		// Each call has a scope of its own for its parameters and locals,
 		// which a closure it makes keeps after it returns, so a function
 		// value that captured a local reads and writes it for as long as
-		// it lives (testdata/closure_captures_variable.sngl). One returning
-		// nothing writes its caller's bindings in place; one returning a
-		// value writes a snapshot, carried back as it returns.
-		var execEnv *Env
-		if !isPure {
-			execEnv = env.Frame()
-		} else {
-			execEnv = env.Snapshot()
-		}
+		// it lives (testdata/closure_captures_variable.sngl). What such a
+		// closure writes of the program's state lands in the caller's scope,
+		// where a snapshot would keep it from a call made after this returns.
+		execEnv := env.Frame()
 
 		// If the function declares a leading `this` receiver but the caller
 		// supplied one-fewer arguments (intra-component method calls compile
@@ -2936,20 +2980,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 			argIdx := i - argOffset
 			if argIdx >= 0 && argIdx < len(args) {
 				execEnv.Set(p, bindArg(args[argIdx], p))
-			}
-		}
-		var localVars []ir.Symbol
-		restoreVoid := func() {
-			if isPure {
-				// A return type does not make a body pure: what it wrote to
-				// state outside its own frame has to reach the caller.
-				for _, p := range params {
-					delete(execEnv.assigned, p)
-				}
-				for _, sym := range localVars {
-					delete(execEnv.assigned, sym)
-				}
-				env.RebindFrom(execEnv)
 			}
 		}
 
@@ -2972,7 +3002,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 				if lv.Init != nil {
 					var err error
 					if v, err = execEnv.Eval(lv.Init); err != nil {
-						restoreVoid()
 						return nil, err
 					}
 				}
@@ -2980,7 +3009,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 					v = copyOf(v, lv.Init.ExprType())
 				}
 				execEnv.Set(lv.Sym, v)
-				localVars = append(localVars, lv.Sym)
 				continue
 			}
 			if err := execEnv.Exec(stmt); err != nil {
@@ -2988,24 +3016,20 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 					nested, nestedResult = true, ret.value
 					break
 				}
-				restoreVoid()
 				return nil, err
 			}
 		}
 
 		if nested {
-			restoreVoid()
 			return nestedResult, nil
 		}
 
 		if tailExpr == nil {
-			restoreVoid()
 			return nil, nil
 		}
 
 		if isPure {
 			result, newArgs, isTail, err := execEnv.evalTailAware(tailExpr, fn)
-			restoreVoid()
 			if err != nil {
 				return nil, err
 			}
@@ -3017,7 +3041,6 @@ func (env *Env) runUserFunc(fn *ir.Func, args []any) (any, error) {
 		}
 
 		result, err := execEnv.Eval(tailExpr)
-		restoreVoid()
 		return result, err
 	}
 }
@@ -3066,7 +3089,7 @@ func (env *Env) evalTailAware(e ir.Expr, fn *ir.Func) (any, []any, bool, error) 
 		}
 		b, ok := cond.(bool)
 		if !ok {
-			return nil, nil, false, fmt.Errorf("ternary condition must be bool, got %T", cond)
+			return nil, nil, false, fmt.Errorf("ternary condition must be bool, got %s", ValueTypeName(cond))
 		}
 		if b {
 			return env.evalTailAware(n.Then, fn)
@@ -3441,7 +3464,7 @@ func zeroValueFor(t *ir.Type) any {
 // without this a provider's value was never evaluated at all and every read
 // beneath one answered the context's default.
 func (env *Env) pushContext(ctx *ir.Context, value ir.Expr) (func(), error) {
-	v, err := env.Eval(value)
+	v, err := env.view(value)
 	if err != nil {
 		return func() {}, err
 	}

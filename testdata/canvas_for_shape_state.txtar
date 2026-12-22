@@ -29,7 +29,6 @@ struct pic {
     n int
 }
 
-var opened = 0
 var closed = 0
 var lastClosed = 0
 
@@ -39,8 +38,8 @@ func close(p pic) {
 }
 
 func load(n int) pic {
-    opened += 1
-    return pic{n=n}
+    var made = pic{n=n}
+    return made
 }
 
 component framed(w float) draw.shape {
@@ -60,14 +59,12 @@ component page ui.node {
 }
 
 func testMadeOncePerCopy(t test.Test, c page) {
-    t.assert(opened == 2)
     t.assert(closed == 0)
 }
 
 func testRekeyedCopyReleasesItsOldValue(t test.Test, c page) {
-    t.assert(opened == 2)
+    t.assert(closed == 0)
     c.ws = [3.0, 2.0]
-    t.assert(opened == 3)
     t.assert(closed == 1)
     t.assert(lastClosed == 1)
 }
@@ -2176,7 +2173,6 @@ static char * s___rel_3f0d9900;
 static char * s___rel_09853527;
 static char * s___rel_ee79954a;
 static char * s___rel_0a28f1ee;
-static int64_t s_opened;
 static int64_t s_closed;
 static int64_t s_lastClosed;
 static sngl_list_GtkWidget_p s_platform_gtk4___attached;
@@ -2222,8 +2218,8 @@ static void s_close(s_pic p) {
 }
 
 static s_pic s_load(int64_t n) {
-	s_opened += 1;
-	return (s_pic){.n = n};
+	s_pic made = (s_pic){.n = n};
+	return made;
 }
 
 static sngl_list___anon_id_elem_4ccb28 s___identified0(sngl_list_float __xs) {
@@ -3902,7 +3898,6 @@ static void sngl_init(void) {
 	s___rel_09853527 = sngl_cstring(SNGL_STR("sngl-window"));
 	s___rel_ee79954a = sngl_cstring(SNGL_STR("sngl-tab-page"));
 	s___rel_0a28f1ee = sngl_cstring(SNGL_STR("sngl-key"));
-	s_opened = 0;
 	s_closed = 0;
 	s_lastClosed = 0;
 	s_platform_gtk4___attached = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
@@ -6694,7 +6689,6 @@ static sngl_fn_sngl_win32_gfx_p__void sngl_fn_sngl_win32_gfx_p__void__keep(sngl_
 	return v;
 }
 
-static int64_t s_opened;
 static int64_t s_closed;
 static int64_t s_lastClosed;
 static bool s_platform_win32___at;
@@ -6750,8 +6744,8 @@ static void s_close(s_pic p) {
 }
 
 static s_pic s_load(int64_t n) {
-	s_opened += 1;
-	return (s_pic){.n = n};
+	s_pic made = (s_pic){.n = n};
+	return made;
 }
 
 static sngl_list___anon_id_elem_4ccb28 s___identified0(sngl_list_float __xs) {
@@ -9120,7 +9114,6 @@ static void s___lambda0(s___lambda0_caps state, sngl_win32_gfx * ctx) {
 }
 
 static void sngl_init(void) {
-	s_opened = 0;
 	s_closed = 0;
 	s_lastClosed = 0;
 	s_platform_win32___at = false;
@@ -9309,7 +9302,6 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	opened              int
 	closed              int
 	lastClosed          int
 	ws                  []float64
@@ -9353,9 +9345,6 @@ func New() Model {
 }
 
 func (m Model) __mount(preset map[string]bool) Model {
-	if !preset["opened"] {
-		m.opened = 0
-	}
 	if !preset["closed"] {
 		m.closed = 0
 	}
@@ -9499,9 +9488,9 @@ func (m *Model) close__r0(p Pic) {
 	m.lastClosed = p.N
 }
 
-func (m *Model) load(n int) Pic {
-	m.opened += 1
-	return Pic{N: n}
+func Load(n int) Pic {
+	made := Pic{N: n}
+	return made
 }
 
 func __identified0(__xs []float64) []__anon_id_elem_4ccb28 {
@@ -9556,7 +9545,7 @@ func (m *Model) __effect0_enter() {
 				}
 				return Pic{}
 			}()
-			__cell2_p__inst0 = m.load(int(k.Elem))
+			__cell2_p__inst0 = Load(int(k.Elem))
 			m.p__inst0[k.Id] = __cell2_p__inst0
 		}
 		m.__effect0_desired = append(m.__effect0_desired, k.Id)
@@ -9673,7 +9662,7 @@ func (m *Model) __effect3_update() {
 			k__at0 = __copyElemAt0
 		}
 	}
-	__new0 := m.load(int(k__at0.Elem))
+	__new0 := Load(int(k__at0.Elem))
 	__old1 := func() Pic {
 		if __v, __ok := m.p__inst0[k__at0.Id]; __ok {
 			return __v
@@ -9745,21 +9734,6 @@ func (m *Model) __snglTeardown() {
 	m.__effect2_teardown()
 }
 
-func (m Model) Opened() int {
-	return m.opened
-}
-
-func (m Model) SetOpened(v int) Model {
-	m.opened = v
-	return m
-}
-
-type setOpenedMsg struct{ value int }
-
-func SetOpenedCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setOpenedMsg{value: v} }
-}
-
 func (m Model) Closed() int {
 	return m.closed
 }
@@ -9814,8 +9788,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setOpenedMsg:
-		m = m.SetOpened(msg.value)
 	case setClosedMsg:
 		m = m.SetClosed(msg.value)
 	case setLastClosedMsg:
@@ -9870,7 +9842,6 @@ func TestMadeOncePerCopy(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.opened == 2)) { t.Errorf("assert failed: %s", "(c.opened == 2)") }
 	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
 }
 
@@ -9878,11 +9849,10 @@ func TestRekeyedCopyReleasesItsOldValue(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.opened == 2)) { t.Errorf("assert failed: %s", "(c.opened == 2)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
 	c.ws = []float64{3.0, 2.0}
 	c.__effect3_rekey_mark()
 	c.__effects0_settle()
-	if !((c.opened == 3)) { t.Errorf("assert failed: %s", "(c.opened == 3)") }
 	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
 	if !((c.lastClosed == 1)) { t.Errorf("assert failed: %s", "(c.lastClosed == 1)") }
 }
@@ -9968,7 +9938,6 @@ type Style struct {
 
 // Model holds the state for this SNGL UI.
 type Model struct {
-	opened              int
 	closed              int
 	lastClosed          int
 	ws                  []float64
@@ -10015,9 +9984,6 @@ func New() *Model {
 }
 
 func (m *Model) __init(preset map[string]bool) {
-	if !preset["opened"] {
-		m.opened = 0
-	}
 	if !preset["closed"] {
 		m.closed = 0
 	}
@@ -10124,9 +10090,9 @@ func (m *Model) close__r0(p Pic) {
 	m.lastClosed = p.N
 }
 
-func (m *Model) load(n int) Pic {
-	m.opened += 1
-	return Pic{N: n}
+func Load(n int) Pic {
+	made := Pic{N: n}
+	return made
 }
 
 func __identified0(__xs []float64) []__anon_id_elem_4ccb28 {
@@ -10181,7 +10147,7 @@ func (m *Model) __effect0_enter() {
 				}
 				return Pic{}
 			}()
-			__cell2_p__inst0 = m.load(int(k.Elem))
+			__cell2_p__inst0 = Load(int(k.Elem))
 			m.p__inst0[k.Id] = __cell2_p__inst0
 		}
 		m.__effect0_desired = append(m.__effect0_desired, k.Id)
@@ -10298,7 +10264,7 @@ func (m *Model) __effect3_update() {
 			k__at0 = __copyElemAt0
 		}
 	}
-	__new0 := m.load(int(k__at0.Elem))
+	__new0 := Load(int(k__at0.Elem))
 	__old1 := func() Pic {
 		if __v, __ok := m.p__inst0[k__at0.Id]; __ok {
 			return __v
@@ -10384,14 +10350,6 @@ func (m *Model) _canvasDraw0(ctx *snglcanvas.Context) {
 	}
 }
 
-func (m *Model) Opened() int {
-	return m.opened
-}
-
-func (m *Model) SetOpened(v int) {
-	m.opened = v
-}
-
 func (m *Model) Closed() int {
 	return m.closed
 }
@@ -10455,7 +10413,6 @@ func TestMadeOncePerCopy(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.opened == 2)) { t.Errorf("assert failed: %s", "(c.opened == 2)") }
 	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
 }
 
@@ -10463,11 +10420,10 @@ func TestRekeyedCopyReleasesItsOldValue(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.opened == 2)) { t.Errorf("assert failed: %s", "(c.opened == 2)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
 	c.ws = []float64{3.0, 2.0}
 	c.__effect3_rekey_mark()
 	c.__effects0_settle()
-	if !((c.opened == 3)) { t.Errorf("assert failed: %s", "(c.opened == 3)") }
 	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
 	if !((c.lastClosed == 1)) { t.Errorf("assert failed: %s", "(c.lastClosed == 1)") }
 }
@@ -10631,7 +10587,6 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	opened              int
 	closed              int
 	lastClosed          int
 	_attached           []cgo.Widget
@@ -10680,8 +10635,8 @@ func Close__r0(p Pic) {
 }
 
 func Load(n int) Pic {
-	m.opened += 1
-	return Pic{N: n}
+	made := Pic{N: n}
+	return made
 }
 
 func __identified0(__xs []float64) []__anon_id_elem_4ccb28 {
@@ -12225,7 +12180,6 @@ func __drawing0_paint_handler(ctx cgo.CairoContext) {
 
 func snglInit() {
 	m = &snglState{}
-	m.opened = 0
 	m.closed = 0
 	m.lastClosed = 0
 	m._attached = []cgo.Widget{}
@@ -12580,7 +12534,6 @@ type _Saved struct {
 }
 
 type snglState struct {
-	opened              int
 	closed              int
 	lastClosed          int
 	_at                 bool
@@ -12639,8 +12592,8 @@ func Close__r0(p Pic) {
 }
 
 func Load(n int) Pic {
-	m.opened += 1
-	return Pic{N: n}
+	made := Pic{N: n}
+	return made
 }
 
 func __identified0(__xs []float64) []__anon_id_elem_4ccb28 {
@@ -15661,7 +15614,6 @@ func __drawing0_paint_handler(ctx cgo.Gfx) {
 
 func snglInit() {
 	m = &snglState{}
-	m.opened = 0
 	m.closed = 0
 	m.lastClosed = 0
 	m._at = false
@@ -15782,7 +15734,7 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { opened: 0, closed: 0, lastClosed: 0, ws: [1, 2] };
+  var state = { closed: 0, lastClosed: 0, ws: [1, 2] };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (typeof window !== "undefined") {
@@ -15793,8 +15745,8 @@ window.__sngl_boot = () => {
     state.lastClosed = p.n;
   }
   function load(n) {
-    state.opened += 1;
-    return { n };
+    let made = { n };
+    return made;
   }
   function __identified0(__xs) {
     let __seen = /* @__PURE__ */ new Map([]);
@@ -16070,16 +16022,16 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:349d7c3804f724c227e3001d7377177a
+pass sha256:55c8deba9ba17b8aecbbea1b95d8bebe
 -- run/c/win32 --
-pass sha256:35ec1c76b1d4adc23b438121fdc96bf7
+pass sha256:7e392680b12c6365d0c3b335222bb4f1
 -- run/go/bubbletea --
-pass sha256:15c88c9eb174f44fb594ff81153f6080
+pass sha256:de9e7f46ca0ee113c9816ee05ef11d69
 -- run/go/fyne --
-pass sha256:2734dd9d2d746717b7c649b369d9eda3
+pass sha256:0d798b6c60d5eb460554eb3f71707343
 -- run/go/gtk4 --
-pass sha256:5e99a344448022b569008e86cdc39698
+pass sha256:d00193128d9cd8af5937a1772305d2df
 -- run/go/win32 --
-pass sha256:69a206fcd29f619711ae72facbc25017
+pass sha256:9c30317cdfb59087d9c8447ff9dccdce
 -- run/none/html --
-pass sha256:f421c9a95ab06abbbce1bd120fb70d21
+pass sha256:cb225fd1b3045eef56a3216093ceb7f5

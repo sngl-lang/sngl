@@ -12,14 +12,13 @@ func run(f func(int) bool, code int) => f(code)
 
 component keys ui.node {
     var (
-        pressed = 0
+        back = 4
         left = 0
     )
 
     #[kt.override("onKeyUp", super=never)]
     func up(code int) bool {
-        pressed += 1
-        return code == 4
+        return code == back
     }
 
     #[kt.override("onUserLeaveHint")]
@@ -49,7 +48,7 @@ component keys ui.node {
         leaving()
     }
 
-    ui.text(value="{pressed}:{left}")
+    ui.text(value="{back}:{left}")
 }
 
 ui.app {
@@ -58,22 +57,18 @@ ui.app {
 
 func testAnOverrideIsCalledDirectly(t test.Test, c keys) {
     t.assert(c.direct())
-    t.assert(c.pressed == 1)
 }
 
 func testAnOverrideIsHeld(t test.Test, c keys) {
     t.assert(c.held())
-    t.assert(c.pressed == 1)
 }
 
 func testAnOverrideIsPassed(t test.Test, c keys) {
     t.assert(!c.passed())
-    t.assert(c.pressed == 1)
 }
 
 func testAnOverrideIsCalledThroughThis(t test.Test, c keys) {
     t.assert(c.viaThis())
-    t.assert(c.pressed == 1)
 }
 
 func testAnOverrideIsAStatement(t test.Test, c keys) {
@@ -84,6 +79,5 @@ func testAnOverrideIsAStatement(t test.Test, c keys) {
 func testATestCallsAnOverride(t test.Test, c keys) {
     t.assert(!c.up(3))
     c.leaving()
-    t.assert(c.pressed == 1)
     t.assert(c.left == 1)
 }

@@ -1,0 +1,183 @@
+# A string method answers on every target for text shorter than it was asked
+# about: `substring` clamps its bounds to the text, and one that ends before it
+# starts is empty. Android and Go cut the text at the bounds as given, so
+# `"abc".startsWith("abcde")` threw StringIndexOutOfBoundsException on one and
+# panicked on the other, and JavaScript swapped bounds out of order. And
+# `$&` in a replacement is itself, where JavaScript put the match.
+
+sngl test --platform=none app.sngl
+stdout 'ok   3 tests, 0 failures'
+sngl test --platform=html app.sngl
+stdout 'ok   3 tests, 0 failures'
+sngl test --platform=bubbletea app.sngl
+stdout 'ok   3 tests, 0 failures'
+sngl test --platform=fyne app.sngl
+stdout 'ok   3 tests, 0 failures'
+sngl test --platform=gtk4 app.sngl
+stdout 'ok   3 tests, 0 failures'
+sngl test --lang=c --platform=gtk4 app.sngl
+stdout 'ok   3 tests, 0 failures'
+sngl test --platform=android app.sngl
+stdout 'ok   3 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component main ui.node {
+    var s = "abc"
+    var p = "abcde"
+    var a = 2
+    var b = 1
+
+    ui.text #starts(value="{s.startsWith(p)}")
+    ui.text #ends(value="{s.endsWith(p)}")
+    ui.text #cut(value="[{s.substring(a, b)}]")
+    ui.text #swapped(value=s.replace("b", p))
+}
+
+ui.app(title="t") {
+    main()
+}
+
+func testShorterThanAsked(t test.Test, m main) {
+    t.assert(m.starts.value == "false")
+    t.assert(m.ends.value == "false")
+    m.s = ""
+    t.assert(m.starts.value == "false")
+    t.assert(m.ends.value == "false")
+    m.p = ""
+    t.assert(m.starts.value == "true")
+    t.assert(m.ends.value == "true")
+}
+
+func testBounds(t test.Test, m main) {
+    t.assert(m.cut.value == "[]")
+    m.a = -2
+    m.b = 99
+    t.assert(m.cut.value == "[abc]")
+    m.a = 5
+    t.assert(m.cut.value == "[]")
+    m.a = 1
+    m.b = -1
+    t.assert(m.cut.value == "[]")
+}
+
+func testCharacters(t test.Test, m main) {
+    m.s = "héllo"
+    m.p = "l"
+    m.a = 1
+    m.b = 3
+    t.assert(m.cut.value == "[él]")
+    m.s = "a.b"
+    m.p = "$&"
+    t.assert(m.swapped.value == "a.$&")
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:35235860d6151bc56a47f5514abc470d
+{
+  "results": [
+    {
+      "Desc": "Bounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Characters",
+      "Passed": true
+    },
+    {
+      "Desc": "ShorterThanAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:e970f94a7c8176a4241e4daf4be58854
+{
+  "results": [
+    {
+      "Desc": "Bounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Characters",
+      "Passed": true
+    },
+    {
+      "Desc": "ShorterThanAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:b0090626ab01bd177288364d74dae963
+{
+  "results": [
+    {
+      "Desc": "Bounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Characters",
+      "Passed": true
+    },
+    {
+      "Desc": "ShorterThanAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:6d6d826c562e6167cb815699ba7ab505
+{
+  "results": [
+    {
+      "Desc": "ShorterThanAsked",
+      "Passed": true
+    },
+    {
+      "Desc": "Bounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Characters",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:e0d887c1c7ce16408e4c559c7ca158c9
+{
+  "results": [
+    {
+      "Desc": "Bounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Characters",
+      "Passed": true
+    },
+    {
+      "Desc": "ShorterThanAsked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:a807a4b5567da36b5e189b1c941c3b8f
+{
+  "results": [
+    {
+      "Desc": "Bounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Characters",
+      "Passed": true
+    },
+    {
+      "Desc": "ShorterThanAsked",
+      "Passed": true
+    }
+  ]
+}

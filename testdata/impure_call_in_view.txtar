@@ -1,7 +1,7 @@
-A view reading a call that writes state renders the call's value.
+A view reading a call that has a host effect renders the call's value.
 
 `deeper(0)` reads nothing, so it has no dependency for an updater to follow,
-and it writes state, so the build cannot evaluate it either. html's static
+and the host answers for part of it, so the build cannot evaluate it either. html's static
 render wrote nothing for it, and its updater was pruned as one with no
 dependencies -- which is safe only where the static render already wrote the
 value. The span came out empty on every page, with no diagnostic. It is now
@@ -14,12 +14,12 @@ deny out/none/html/index.html `<span>\s*</span>` -- the words are written, at st
 targets bubbletea fyne gtk4 html android
 
 -- main.sngl --
+import async "sngl:async"
 import ui "sngl:ui"
 
-var calls = 0
-
 func deeper(d int) int {
-    calls += 1
+    var life = async.begin()
+    life.end()
     return d + 1
 }
 
@@ -34,6 +34,7 @@ package main
 import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
@@ -52,6 +53,10 @@ type Measurement struct {
 	Px  float64
 	Em  float64
 	Rem float64
+}
+
+type Lifetime struct {
+	_id int
 }
 
 type Style struct {
@@ -115,7 +120,6 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	calls          int
 	visible__inst0 bool
 
 	width, height int
@@ -124,7 +128,6 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.calls = 0
 	m.visible__inst0 = true
 	return m
 }
@@ -135,9 +138,14 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) deeper(d int) int {
-	m.calls += 1
+func Deeper(d int) int {
+	life := Lifetime{_id: snglasync.Begin()}
+	LifetimeEnd(life)
 	return (d + 1)
+}
+
+func LifetimeEnd(life Lifetime) {
+	snglasync.End(life._id)
 }
 
 func BoxLook(s Style, words bool) lipgloss.Style {
@@ -392,21 +400,6 @@ func LineCap(height__l0 int, lines int) int {
 	return __lt1
 }
 
-func (m Model) Calls() int {
-	return m.calls
-}
-
-func (m Model) SetCalls(v int) Model {
-	m.calls = v
-	return m
-}
-
-type setCallsMsg struct{ value int }
-
-func SetCallsCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setCallsMsg{value: v} }
-}
-
 func (m Model) Visible__inst0() bool {
 	return m.visible__inst0
 }
@@ -431,8 +424,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setCallsMsg:
-		m = m.SetCalls(msg.value)
 	case setVisible__inst0Msg:
 		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
@@ -456,7 +447,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m Model) View() tea.View {
 	var content string
 	if m.visible__inst0 {
-		contentText := fmt.Sprint(("depth " + fmt.Sprint(m.deeper(0))))
+		contentText := fmt.Sprint(("depth " + fmt.Sprint(Deeper(0))))
 		content = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentText).Render(contentText)
 	}
 	v := tea.NewView(content)
@@ -479,6 +470,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -486,9 +478,12 @@ import (
 	"os"
 )
 
+type Lifetime struct {
+	_id int
+}
+
 // Model holds the state for this SNGL UI.
 type Model struct {
-	calls          int
 	visible__inst0 bool
 
 	__n0    *fynelayout.Toplevel
@@ -499,14 +494,18 @@ type Model struct {
 // New creates a Model with default values.
 func New() *Model {
 	m := &Model{}
-	m.calls = 0
 	m.visible__inst0 = true
 	return m
 }
 
-func (m *Model) deeper(d int) int {
-	m.calls += 1
+func Deeper(d int) int {
+	life := Lifetime{_id: snglasync.Begin()}
+	LifetimeEnd(life)
 	return (d + 1)
+}
+
+func LifetimeEnd(life Lifetime) {
+	snglasync.End(life._id)
 }
 
 func (m *Model) __n0_closed_handler() {
@@ -515,14 +514,6 @@ func (m *Model) __n0_closed_handler() {
 func (m *Model) __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
 	m.__n0.SetVisible(m.visible__inst0)
-}
-
-func (m *Model) Calls() int {
-	return m.calls
-}
-
-func (m *Model) SetCalls(v int) {
-	m.calls = v
 }
 
 func (m *Model) Visible__inst0() bool {
@@ -545,7 +536,7 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0.OnClosed = m.__n0_closed_handler
 	m.__n0.OnVisible = m.__n0_visible_handler
 	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText(("depth " + fmt.Sprint(m.deeper(0))))
+	m.__n1.SetText(("depth " + fmt.Sprint(Deeper(0))))
 	m.__n0.Add(m.__n1)
 	fynelayout.AppAttach(m.__n0)
 	return m.__n0.Container
@@ -565,6 +556,7 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
+	"duckfam.us/sngl/pkg/go/snglasync"
 	"fmt"
 	"os"
 	"runtime"
@@ -573,6 +565,10 @@ import (
 	"unicode/utf8"
 	"unsafe"
 )
+
+type Lifetime struct {
+	_id int
+}
 
 type _sizeRequest__result struct {
 	Out1 int
@@ -747,7 +743,6 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	calls          int
 	visible__inst0 bool
 	_attached      []cgo.Widget
 	_heard         _HeardState
@@ -760,7 +755,8 @@ type snglState struct {
 var m = &snglState{}
 
 func Deeper(d int) int {
-	m.calls += 1
+	life := Lifetime{_id: snglasync.Begin()}
+	LifetimeEnd(life)
 	return (d + 1)
 }
 
@@ -1008,6 +1004,10 @@ func _captureAlone(width int, height int, root cgo.Widget, wrapper cgo.Widget) {
 	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer((cgo.Widget)(unsafe.Pointer(win)))), "sngl-capture-wrapper", cgo.Pointer(wrapper))
 	cgo.GObjectSetData((cgo.Object)(unsafe.Pointer(root)), "sngl-capture-window", cgo.Pointer(win))
 	cgo.GtkWindowPresent(win)
+}
+
+func LifetimeEnd(life Lifetime) {
+	snglasync.End(life._id)
 }
 
 func _rtKeyHeard() string {
@@ -3482,7 +3482,6 @@ func __n0_visible_handler(__visible bool) {
 
 func snglInit() {
 	m = &snglState{}
-	m.calls = 0
 	m.visible__inst0 = true
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
@@ -3592,6 +3591,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
+data class Lifetime(
+    var _id: Int = 0
+)
+
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
 
@@ -3599,14 +3602,9 @@ fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
 
 class MainScreenState {
-    var calls by mutableStateOf(0)
     var visible__inst0 by mutableStateOf(true)
     var __live_self__inst1: ComponentActivity? = null
     val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun deeper(d: Int): Int {
-        calls += 1
-        return (d + 1)
-    }
     fun created__inst0(saved: android.os.Bundle?) {
         edgeToEdge(self__inst1)
         SnglProcess.start(self__inst1)
@@ -3680,12 +3678,465 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
                 __activity.finish()
             }
         }
-        Text(text = ("depth " + state.deeper(0).toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+        Text(text = ("depth " + deeper(0).toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
     }
+}
+
+fun deeper(d: Int): Int {
+    var life = Lifetime(_id = SnglCodec.begin())
+    life.end()
+    return (d + 1)
+}
+
+fun Lifetime.end() {
+    SnglCodec.end(this._id)
 }
 
 fun edgeToEdge(a: androidx.activity.ComponentActivity) {
     a.enableEdgeToEdge(statusBarStyle = appBarStyle(), navigationBarStyle = appBarStyle())
+}
+-- out/kotlin/android/SnglCodec.kt --
+package test.sngl.app
+
+// The runtime behind sngl:json and sngl:http, written beside MainScreen.kt
+// when a program reaches either. The compiler hands each call a Codec it
+// wrote from the SNGL type -- how to build and read each struct, the name each
+// field and enum member travels under -- and the rules and the words are
+// pkg/go/sngljson's: a key the type does not name is ignored, a missing key
+// fails unless its field is an option, a value of the wrong kind fails naming
+// where it was, writing leaves an absent option's key out, and a map's keys are
+// visited in order so a failure names the same one everywhere.
+//
+// A codec is typed by the value it reads and writes, SnglCodec<T>, and built
+// from the factories below, so the code the compiler writes holds no cast: a
+// struct is built from SnglCodecArgs.at, whose type each constructor
+// parameter gives. The JSON in between is untyped, and the one cast back to T
+// is here, in at and Decoded.value, where the codec is what makes it sound.
+
+import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
+import java.net.URL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import org.json.JSONTokener
+
+class SnglCodec<T>(val kind: Int) {
+    var elem: SnglCodec<*>? = null
+    var fields: List<SnglCodecField> = emptyList()
+    var make: ((SnglCodecArgs) -> T)? = null
+    var read: ((T) -> List<Any?>)? = null
+    var wires: List<String> = emptyList()
+    var values: List<Any> = emptyList()
+
+    // An integer's range, and how it is made from a Long: every width and
+    // sign of SNGL integer is one kind. Each is written by its toString,
+    // which is its decimal value -- a ULong past Long.MAX_VALUE included.
+    var lo: Long = Long.MIN_VALUE
+    var hi: Long = Long.MAX_VALUE
+    var fromLong: (Long) -> Any = { it }
+    var fromDouble: (Double) -> Any = { it }
+
+    class Decoded<T>(private val v: Any?, val error: String?) {
+        @Suppress("UNCHECKED_CAST")
+        val value: T get() = v as T
+    }
+
+    class Response(
+        val status: Int,
+        val headers: Map<String, String>,
+        val body: String,
+        val failed: Boolean,
+        val timeout: Boolean,
+        val message: String,
+        val cancelled: Boolean = false,
+    )
+
+    private class Fail(message: String) : Exception(message)
+
+    companion object {
+        const val BOOL = 0
+        const val INT = 1
+        const val FLOAT = 3
+        const val STRING = 4
+        const val DATE = 5
+        const val DATETIME = 6
+        const val OPTION = 7
+        const val LIST = 8
+        const val MAP = 9
+        const val ENUM = 10
+        const val STRUCT = 11
+
+        private val dateRE = Regex("""^\d{4}-\d{2}-\d{2}$""")
+        private val datetimeRE = Regex("""^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$""")
+
+        fun bool(): SnglCodec<Boolean> = SnglCodec(BOOL)
+        fun string(): SnglCodec<String> = SnglCodec(STRING)
+        fun date(): SnglCodec<String> = SnglCodec(DATE)
+        fun datetime(): SnglCodec<String> = SnglCodec(DATETIME)
+        fun float(): SnglCodec<Double> = SnglCodec(FLOAT)
+        fun float32(): SnglCodec<Float> = SnglCodec<Float>(FLOAT).also { it.fromDouble = { d -> d.toFloat() } }
+
+        private fun <T : Any> integer(lo: Long, hi: Long, from: (Long) -> T): SnglCodec<T> =
+            SnglCodec<T>(INT).also {
+                it.lo = lo
+                it.hi = hi
+                it.fromLong = from
+            }
+
+        fun int(): SnglCodec<Int> = integer(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong()) { it.toInt() }
+        fun long(): SnglCodec<Long> = integer(Long.MIN_VALUE, Long.MAX_VALUE) { it }
+        fun short(): SnglCodec<Short> = integer(Short.MIN_VALUE.toLong(), Short.MAX_VALUE.toLong()) { it.toShort() }
+        fun byte(): SnglCodec<Byte> = integer(Byte.MIN_VALUE.toLong(), Byte.MAX_VALUE.toLong()) { it.toByte() }
+        fun ubyte(): SnglCodec<UByte> = integer(0, 0xff) { it.toUByte() }
+        fun ushort(): SnglCodec<UShort> = integer(0, 0xffff) { it.toUShort() }
+        fun uint(): SnglCodec<UInt> = integer(0, 0xffffffffL) { it.toUInt() }
+        // Read through a Long, so a ULong past Long.MAX_VALUE is refused on
+        // the way in; it is still written exactly.
+        fun ulong(): SnglCodec<ULong> = integer(0, Long.MAX_VALUE) { it.toULong() }
+
+        fun <E> option(e: SnglCodec<E>): SnglCodec<E?> = SnglCodec<E?>(OPTION).also { it.elem = e }
+        fun <E> list(e: SnglCodec<E>): SnglCodec<List<E>> = SnglCodec<List<E>>(LIST).also { it.elem = e }
+        fun <E> map(e: SnglCodec<E>): SnglCodec<Map<String, E>> = SnglCodec<Map<String, E>>(MAP).also { it.elem = e }
+
+        private val scope = kotlinx.coroutines.MainScope()
+
+        // How many bodies start began are still running: a test waits for none
+        // before it reads what they wrote.
+        val active = java.util.concurrent.atomic.AtomicInteger()
+
+        // Starts a body that waits -- a handler, an effect's mount -- on the
+        // thread the target draws on, which a wait leaves and comes back to.
+        fun start(block: suspend () -> Unit) {
+            active.incrementAndGet()
+            scope.launch {
+                try {
+                    block()
+                } finally {
+                    active.decrementAndGet()
+                }
+            }
+        }
+
+        fun <T> decode(text: String, c: SnglCodec<T>): Decoded<T> {
+            val v: Any? = try {
+                val t = JSONTokener(text)
+                val parsed = t.nextValue()
+                if (t.nextClean() != '\u0000') throw Fail("not JSON")
+                parsed
+            } catch (e: Exception) {
+                return Decoded(null, "not JSON")
+            }
+            return try {
+                Decoded(dec(if (v == JSONObject.NULL) null else v, c, "$"), null)
+            } catch (e: Fail) {
+                Decoded(null, e.message)
+            }
+        }
+
+        private fun describe(c: SnglCodec<*>): String = when (c.kind) {
+            BOOL -> "a boolean"
+            INT -> "an integer"
+            FLOAT -> "a number"
+            STRING -> "a string"
+            DATE -> "a date"
+            DATETIME -> "a datetime"
+            OPTION -> describe(c.elem!!)
+            LIST -> "an array"
+            ENUM -> "one of " + c.wires.joinToString(", ")
+            else -> "an object"
+        }
+
+        private fun integral(v: Any?): Long? {
+            if (v !is Number) return null
+            val d = v.toDouble()
+            if (v is Double || v is Float) {
+                if (d.isNaN() || d.isInfinite() || d != Math.floor(d) || Math.abs(d) > 9.223372036854776E18) return null
+                return d.toLong()
+            }
+            return v.toLong()
+        }
+
+        private fun dec(v: Any?, c: SnglCodec<*>, path: String): Any? {
+            fun want(): Fail = Fail(path + ": want " + describe(c))
+            when (c.kind) {
+                OPTION -> return if (v == null) null else dec(v, c.elem!!, path)
+                BOOL -> return v as? Boolean ?: throw want()
+                INT -> {
+                    val n = integral(v) ?: throw want()
+                    if (n < c.lo || n > c.hi) throw want()
+                    return c.fromLong(n)
+                }
+                FLOAT -> return c.fromDouble((v as? Number)?.toDouble() ?: throw want())
+                STRING -> return v as? String ?: throw want()
+                DATE -> {
+                    val s = v as? String ?: throw want()
+                    if (!dateRE.matches(s)) throw want()
+                    try { java.time.LocalDate.parse(s) } catch (e: Exception) { throw want() }
+                    return s
+                }
+                DATETIME -> {
+                    val s = v as? String ?: throw want()
+                    if (!datetimeRE.matches(s)) throw want()
+                    try { java.time.OffsetDateTime.parse(s.uppercase()) } catch (e: Exception) { throw want() }
+                    return s
+                }
+                ENUM -> {
+                    val i = if (v is String) c.wires.indexOf(v) else -1
+                    if (i < 0) throw want()
+                    return c.values[i]
+                }
+                LIST -> {
+                    val a = v as? JSONArray ?: throw want()
+                    val out = ArrayList<Any?>(a.length())
+                    for (i in 0 until a.length()) out.add(dec(unwrap(a.get(i)), c.elem!!, "$path[$i]"))
+                    return out
+                }
+                MAP -> {
+                    val o = v as? JSONObject ?: throw want()
+                    val out = LinkedHashMap<String, Any?>()
+                    for (k in o.keys().asSequence().toList().sorted()) out[k] = dec(unwrap(o.get(k)), c.elem!!, "$path.$k")
+                    return out
+                }
+                STRUCT -> {
+                    val o = v as? JSONObject ?: throw want()
+                    val args = ArrayList<Any?>(c.fields.size)
+                    for (f in c.fields) {
+                        val present = o.has(f.wire)
+                        if (!present && f.codec.kind != OPTION) throw Fail("$path.${f.wire}: missing")
+                        args.add(dec(if (present) unwrap(o.get(f.wire)) else null, f.codec, "$path.${f.wire}"))
+                    }
+                    return c.make!!(SnglCodecArgs(args))
+                }
+            }
+            throw want()
+        }
+
+        private fun unwrap(v: Any?): Any? = if (v == JSONObject.NULL) null else v
+
+        fun <T> encode(v: T, c: SnglCodec<T>): String = StringBuilder().also { enc(it, v, c) }.toString()
+
+        // The fields of v, a value c reads.
+        @Suppress("UNCHECKED_CAST")
+        private fun readFields(c: SnglCodec<*>, v: Any?): List<Any?> = (c as SnglCodec<Any?>).read!!(v)
+
+        private fun enc(b: StringBuilder, v: Any?, c: SnglCodec<*>) {
+            when (c.kind) {
+                OPTION -> if (v == null) b.append("null") else enc(b, v, c.elem!!)
+                BOOL -> b.append(if (v == true) "true" else "false")
+                INT -> b.append(v.toString())
+                FLOAT -> b.append(number((v as Number).toDouble()))
+                STRING, DATE, DATETIME -> quote(b, v as String)
+                ENUM -> quote(b, enumWire(c, v))
+                LIST -> {
+                    b.append('[')
+                    (v as List<*>).forEachIndexed { i, x ->
+                        if (i > 0) b.append(',')
+                        enc(b, x, c.elem!!)
+                    }
+                    b.append(']')
+                }
+                MAP -> {
+                    val m = v as Map<*, *>
+                    b.append('{')
+                    m.keys.map { it as String }.sorted().forEachIndexed { i, k ->
+                        if (i > 0) b.append(',')
+                        quote(b, k)
+                        b.append(':')
+                        enc(b, m[k], c.elem!!)
+                    }
+                    b.append('}')
+                }
+                STRUCT -> {
+                    val vals = readFields(c, v)
+                    b.append('{')
+                    var first = true
+                    c.fields.forEachIndexed { i, f ->
+                        val x = vals[i]
+                        if (f.codec.kind == OPTION && x == null) return@forEachIndexed
+                        if (!first) b.append(',')
+                        first = false
+                        quote(b, f.wire)
+                        b.append(':')
+                        enc(b, x, f.codec)
+                    }
+                    b.append('}')
+                }
+            }
+        }
+
+        private fun enumWire(c: SnglCodec<*>, v: Any?): String {
+            val i = c.values.indexOf(v)
+            return if (i < 0) v.toString() else c.wires[i]
+        }
+
+        // A float as JSON and JavaScript write one: the shortest decimal that
+        // reads back as the same value, with no fraction for a whole number and
+        // an exponent from 1e21 up and below 1e-6.
+        fun number(d: Double): String {
+            if (d.isNaN() || d.isInfinite()) return "null"
+            if (d == 0.0) return "0"
+            val bd = java.math.BigDecimal(d.toString()).stripTrailingZeros()
+            val a = Math.abs(d)
+            if (a >= 1e-6 && a < 1e21) return bd.toPlainString()
+            val digits = bd.unscaledValue().abs().toString()
+            val exp = digits.length - 1 - bd.scale()
+            val mant = if (digits.length > 1) digits[0] + "." + digits.substring(1) else digits
+            return (if (d < 0) "-" else "") + mant + "e" + (if (exp >= 0) "+" else "-") + Math.abs(exp)
+        }
+
+        private fun quote(b: StringBuilder, s: String) {
+            b.append('"')
+            for (ch in s) {
+                when (ch) {
+                    '"' -> b.append("\\\"")
+                    '\\' -> b.append("\\\\")
+                    '\b' -> b.append("\\b")
+                    '\u000C' -> b.append("\\f")
+                    '\n' -> b.append("\\n")
+                    '\r' -> b.append("\\r")
+                    '\t' -> b.append("\\t")
+                    else -> if (ch < ' ') b.append(String.format("\\u%04x", ch.code)) else b.append(ch)
+                }
+            }
+            b.append('"')
+        }
+
+        fun escape(s: String): String {
+            val hex = "0123456789ABCDEF"
+            val b = StringBuilder()
+            for (byte in s.toByteArray(Charsets.UTF_8)) {
+                val c = byte.toInt() and 0xff
+                val ch = c.toChar()
+                if (ch in 'A'..'Z' || ch in 'a'..'z' || ch in '0'..'9' || ch == '-' || ch == '.' || ch == '_' || ch == '~') {
+                    b.append(ch)
+                } else {
+                    b.append('%').append(hex[c shr 4]).append(hex[c and 15])
+                }
+            }
+            return b.toString()
+        }
+
+        private fun queryValues(v: Any?, c: SnglCodec<*>): List<String> = when (c.kind) {
+            OPTION -> if (v == null) emptyList() else queryValues(v, c.elem!!)
+            LIST -> (v as List<*>).flatMap { queryValues(it, c.elem!!) }
+            BOOL -> listOf(if (v == true) "true" else "false")
+            INT -> listOf(v.toString())
+            FLOAT -> listOf(number((v as Number).toDouble()))
+            ENUM -> listOf(enumWire(c, v))
+            else -> listOf(v.toString())
+        }
+
+        fun <T> withQuery(url: String, q: T, c: SnglCodec<T>): String {
+            val vals = readFields(c, q)
+            val parts = ArrayList<String>()
+            c.fields.forEachIndexed { i, f ->
+                for (s in queryValues(vals[i], f.codec)) parts.add(escape(f.wire) + "=" + escape(s))
+            }
+            if (parts.isEmpty()) return url
+            return url + (if (url.contains('?')) "&" else "?") + parts.joinToString("&")
+        }
+
+        // sngl:async's lifetimes, by number: each live one holds how to stop
+        // the requests made under it, and 0 -- forever -- is never held.
+        private val lives = java.util.concurrent.ConcurrentHashMap<Int, java.util.concurrent.CopyOnWriteArrayList<() -> Unit>>()
+        private val nextLife = java.util.concurrent.atomic.AtomicInteger()
+
+        fun begin(): Int {
+            val id = nextLife.incrementAndGet()
+            lives[id] = java.util.concurrent.CopyOnWriteArrayList()
+            return id
+        }
+
+        fun end(id: Int) {
+            lives.remove(id)?.forEach { it() }
+        }
+
+        fun ended(id: Int): Boolean = id != 0 && !lives.containsKey(id)
+
+        // sngl:async's queues, by number, as lifetimes are: each is held until
+        // its reader reads it closed and empty, and a number not held is one
+        // that is.
+        private val queues = java.util.concurrent.ConcurrentHashMap<Int, Channel<Any?>>()
+        private val nextQueue = java.util.concurrent.atomic.AtomicInteger()
+
+        fun queueOpen(): Int {
+            val id = nextQueue.incrementAndGet()
+            queues[id] = Channel(Channel.UNLIMITED)
+            return id
+        }
+
+        fun queueSend(id: Int, item: Any?) {
+            val q = queues[id]
+            if (q == null || q.trySend(item).isClosed) throw IllegalStateException("send to a closed queue")
+        }
+
+        fun queueClose(id: Int) {
+            queues[id]?.close()
+        }
+
+        suspend fun queueReceive(id: Int): Any? {
+            val q = queues[id] ?: return null
+            val r = q.receiveCatching()
+            if (r.isClosed) queues.remove(id)
+            return r.getOrNull()
+        }
+
+        private fun cancelled(): Response = Response(0, emptyMap(), "", true, false, "cancelled", true)
+
+        // Sends one request on a thread of its own and waits for its answer
+        // there: a failure only where no response arrived, or `life` ended
+        // first, which disconnects it.
+        suspend fun send(method: String, url: String, headers: Map<String, String>, body: String?, life: Int): Response {
+            if (ended(life)) return cancelled()
+            return withContext(Dispatchers.IO) {
+                val conn = try {
+                    URL(url).openConnection() as HttpURLConnection
+                } catch (e: Exception) {
+                    return@withContext Response(0, emptyMap(), "", true, false, e.toString())
+                }
+                val abort: () -> Unit = { conn.disconnect() }
+                lives[life]?.add(abort)
+                try {
+                    conn.requestMethod = method.uppercase()
+                    for (k in headers.keys.sorted()) conn.setRequestProperty(k, headers[k])
+                    if (body != null) {
+                        conn.doOutput = true
+                        conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                    }
+                    val status = conn.responseCode
+                    val stream = if (status >= 400) conn.errorStream else conn.inputStream
+                    val text = stream?.use { it.readBytes().toString(Charsets.UTF_8) } ?: ""
+                    val hs = LinkedHashMap<String, String>()
+                    for ((k, vs) in conn.headerFields) {
+                        if (k != null) hs[k.lowercase()] = vs.joinToString(", ")
+                    }
+                    conn.disconnect()
+                    // A response that arrived is the answer, whenever the
+                    // lifetime ended: a failure is only where none did.
+                    Response(status, hs, text, false, false, "")
+                } catch (e: SocketTimeoutException) {
+                    if (ended(life)) cancelled() else Response(0, emptyMap(), "", true, true, e.toString())
+                } catch (e: Exception) {
+                    if (ended(life)) cancelled() else Response(0, emptyMap(), "", true, false, e.toString())
+                } finally {
+                    lives[life]?.remove(abort)
+                }
+            }
+        }
+    }
+}
+
+class SnglCodecField(val wire: String, val codec: SnglCodec<*>)
+
+// The fields of a struct being decoded, in its codec's order. at gives each
+// the type of the constructor parameter it is passed to.
+class SnglCodecArgs(private val values: List<Any?>) {
+    @Suppress("UNCHECKED_CAST")
+    fun <F> at(i: Int): F = values[i] as F
 }
 -- out/none/html/index.html --
 <!-- Code generated by sngl (html) from main.sngl; DO NOT EDIT. -->
@@ -3707,13 +4158,222 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { calls: 0, visible__inst0: true };
+  var state = { visible__inst0: true };
   function deeper(d) {
-    state.calls += 1;
+    let life = { _id: _snglBegin() };
+    Lifetime_end(life);
     return d + 1;
+  }
+  function Lifetime_end(life) {
+    _snglEnd(life._id);
   }
   function String(v) {
     return "" + v;
+  }
+  function _snglCodecFail(m) {
+    const e = new Error(m);
+    e._snglCodec = true;
+    return e;
+  }
+  function _snglDescribe(c) {
+    switch (c.k) {
+      case "b":
+        return "a boolean";
+      case "i":
+        return "an integer";
+      case "f":
+        return "a number";
+      case "str":
+        return "a string";
+      case "d":
+        return "a date";
+      case "dt":
+        return "a datetime";
+      case "o":
+        return _snglDescribe(c.e);
+      case "l":
+        return "an array";
+      case "e":
+        return "one of " + c.w.join(", ");
+    }
+    return "an object";
+  }
+  var _snglDateRE = /^\d{4}-\d{2}-\d{2}$/;
+  var _snglDatetimeRE = /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/;
+  function _snglValidDate(s) {
+    const y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.slice(8, 10);
+    const t = /* @__PURE__ */ new Date(0);
+    t.setUTCFullYear(y, m - 1, d);
+    return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+  }
+  function _snglValidDatetime(s) {
+    const h = +s.slice(11, 13), mi = +s.slice(14, 16), se = +s.slice(17, 19);
+    return _snglValidDate(s) && h < 24 && mi < 60 && se < 60;
+  }
+  function _snglIsObject(v) {
+    return v !== null && typeof v === "object" && !Array.isArray(v);
+  }
+  function _snglDec(v, c, path) {
+    const want = () => _snglCodecFail(path + ": want " + _snglDescribe(c));
+    switch (c.k) {
+      case "o":
+        return v === null ? null : _snglDec(v, c.e, path);
+      case "b":
+        if (typeof v !== "boolean") throw want();
+        return v;
+      case "i":
+        if (typeof v !== "number" || !Number.isInteger(v)) throw want();
+        return v;
+      case "f":
+        if (typeof v !== "number") throw want();
+        return v;
+      case "str":
+        if (typeof v !== "string") throw want();
+        return v;
+      case "d":
+        if (typeof v !== "string" || !_snglDateRE.test(v) || !_snglValidDate(v)) throw want();
+        return v;
+      case "dt":
+        if (typeof v !== "string" || !_snglDatetimeRE.test(v) || !_snglValidDatetime(v)) throw want();
+        return v;
+      case "e": {
+        const i = typeof v === "string" ? c.w.indexOf(v) : -1;
+        if (i < 0) throw want();
+        return c.n[i];
+      }
+      case "l":
+        if (!Array.isArray(v)) throw want();
+        return v.map((x, i) => _snglDec(x, c.e, path + "[" + i + "]"));
+      case "m": {
+        if (!_snglIsObject(v)) throw want();
+        const out = /* @__PURE__ */ new Map();
+        for (const k of Object.keys(v).sort()) out.set(k, _snglDec(v[k], c.e, path + "." + k));
+        return out;
+      }
+      case "s": {
+        if (!_snglIsObject(v)) throw want();
+        const out = {};
+        for (const [key, wire, fc] of c.f) {
+          const present = Object.prototype.hasOwnProperty.call(v, wire);
+          if (!present && fc.k !== "o") throw _snglCodecFail(path + "." + wire + ": missing");
+          out[key] = _snglDec(present ? v[wire] : null, fc, path + "." + wire);
+        }
+        return out;
+      }
+    }
+    throw want();
+  }
+  function _snglJSONDecode(text, c) {
+    let v;
+    try {
+      v = JSON.parse(text);
+    } catch (e) {
+      return { e: "not JSON" };
+    }
+    try {
+      return { v: _snglDec(v, c, "$") };
+    } catch (e) {
+      if (e && e._snglCodec) return { e: e.message };
+      throw e;
+    }
+  }
+  function _snglEnumWire(c, v) {
+    const i = c.n.indexOf(v);
+    return i < 0 ? v : c.w[i];
+  }
+  function _snglEnc(v, c) {
+    switch (c.k) {
+      case "o":
+        return v === null || v === void 0 ? "null" : _snglEnc(v, c.e);
+      case "b":
+        return v ? "true" : "false";
+      case "i":
+      case "f":
+        return JSON.stringify(v);
+      case "str":
+      case "d":
+      case "dt":
+        return JSON.stringify(v);
+      case "e":
+        return JSON.stringify(_snglEnumWire(c, v));
+      case "l":
+        return "[" + v.map((x) => _snglEnc(x, c.e)).join(",") + "]";
+      case "m":
+        return "{" + [...v.keys()].sort().map((k) => JSON.stringify(k) + ":" + _snglEnc(v.get(k), c.e)).join(",") + "}";
+      case "s": {
+        const parts = [];
+        for (const [key, wire, fc] of c.f) {
+          const x = v[key];
+          if (fc.k === "o" && (x === null || x === void 0)) continue;
+          parts.push(JSON.stringify(wire) + ":" + _snglEnc(x, fc));
+        }
+        return "{" + parts.join(",") + "}";
+      }
+    }
+    return "null";
+  }
+  function _snglJSONEncode(v, c) {
+    return _snglEnc(v, c);
+  }
+  function _snglEscape(s) {
+    return encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  }
+  function _snglQueryValues(v, c) {
+    switch (c.k) {
+      case "o":
+        return v === null || v === void 0 ? [] : _snglQueryValues(v, c.e);
+      case "l":
+        return v.flatMap((x) => _snglQueryValues(x, c.e));
+      case "b":
+        return [v ? "true" : "false"];
+      case "i":
+      case "f":
+        return [JSON.stringify(v)];
+      case "e":
+        return [_snglEnumWire(c, v)];
+    }
+    return [String(v)];
+  }
+  function _snglWithQuery(url, q, c) {
+    const parts = [];
+    for (const [key, wire, fc] of c.f) for (const s of _snglQueryValues(q[key], fc)) parts.push(_snglEscape(wire) + "=" + _snglEscape(s));
+    if (parts.length === 0) return url;
+    return url + (url.includes("?") ? "&" : "?") + parts.join("&");
+  }
+  var _snglLives = { n: 0, m: /* @__PURE__ */ new Map() };
+  function _snglBegin() {
+    const id = ++_snglLives.n;
+    _snglLives.m.set(id, new AbortController());
+    return id;
+  }
+  function _snglEnd(id) {
+    const c = _snglLives.m.get(id);
+    if (c) {
+      _snglLives.m.delete(id);
+      c.abort();
+    }
+  }
+  function _snglEnded(id) {
+    return id !== 0 && !_snglLives.m.has(id);
+  }
+  async function _snglHTTPSend(method, url, headers, body, life) {
+    if (_snglEnded(life)) return { f: true, c: true, m: "cancelled" };
+    const init = { method: String(method).toUpperCase(), headers: {} };
+    if (headers) for (const [k, v] of headers) init.headers[k] = v;
+    if (body !== null && body !== void 0) init.body = body;
+    const c = _snglLives.m.get(life);
+    if (c) init.signal = c.signal;
+    let resp, text;
+    try {
+      resp = await fetch(url, init);
+      text = await resp.text();
+    } catch (e) {
+      if (_snglEnded(life)) return { f: true, c: true, m: "cancelled" };
+      return { f: true, t: !!e && e.name === "TimeoutError", m: String(e && e.message || e) };
+    }
+    const h = /* @__PURE__ */ new Map();
+    resp.headers.forEach((v, k) => h.set(k.toLowerCase(), v));
+    return { s: resp.status, h, b: text };
   }
   var $0 = document.getElementById("$0");
   function __sngl_init() {
@@ -3724,12 +4384,12 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:a397f06acc01458846a7b0907f5a1161
+pass sha256:208ed77925a22abf49f9dffe553dc96f
 -- run/go/fyne --
-pass sha256:b76e310b55b6a05abb5318fcb0d28a18
+pass sha256:ad603473f4c32a0fad1237dec9069f0c
 -- run/go/gtk4 --
-pass sha256:c0f121838a940c0d9391d3d0b94d9439
+pass sha256:b1a19390fd40d4b8e27c4538741f7d10
 -- run/kotlin/android --
-pass sha256:9561de73a788fe857c5225dc2fe58df5
+pass sha256:b9c31be76bcd509b08351f1dc86f4997
 -- run/none/html --
-pass sha256:3509037b67a6963354773defc18ee4ba
+pass sha256:25327fdf88c94791b3e607ba5309d4ac

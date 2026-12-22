@@ -1,0 +1,586 @@
+# An untracked var is storage: a click writing one draws nothing, and the click
+# writing the tracked var beside it draws both (drawn). What a view shows is
+# read back through a func it calls, which writes down what it answered.
+# Handlers read each write as it is made, through a list and an instance's own
+# var (store). A func marked for it writes tracked state and answers a value,
+# and what it writes draws as any write does (store, marked). A func reading or
+# writing one runs at every call, twice in one statement included, and may keep
+# what a view shows in one (twice). A terminal draws its whole view after every
+# event, so it refuses a view showing one, and no compiled target reads a
+# node's prop back as it was drawn (view).
+
+sngl test --platform=none drawn.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html drawn.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=fyne drawn.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=gtk4 drawn.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=win32 drawn.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=android drawn.sngl
+stdout 'ok   1 tests, 0 failures'
+
+! sngl test --platform=bubbletea drawn.sngl
+stderr 'a view reads "hits", which is #\[macro.untracked\], and a terminal draws the whole view again after every event'
+
+sngl test --platform=none store.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html store.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea store.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=fyne store.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=gtk4 store.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=win32 store.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=android store.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=none twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=fyne twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=gtk4 twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=win32 twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=android twice.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=none marked.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=html marked.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=bubbletea marked.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=fyne marked.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=gtk4 marked.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=win32 marked.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=android marked.sngl
+stdout 'ok   1 tests, 0 failures'
+
+sngl test --platform=none view.sngl
+stdout 'ok   1 tests, 0 failures'
+
+! sngl test --platform=html view.sngl
+stderr '`value` shows "hits", which is #\[macro.untracked\], as it was when the node was last drawn, and html has no way to read that back'
+
+-- drawn.sngl --
+import macro "sngl:macro"
+import test "sngl:test"
+import ui "sngl:ui"
+
+#[macro.untracked]
+var hits = 0
+
+#[macro.untracked]
+var log = ["a"]
+
+#[macro.untracked]
+var drew = ""
+
+var shown = 0
+
+func hit() int {
+    hits += 1
+    log.push("b")
+    return hits
+}
+
+func drawn() string {
+    drew = "{hits} {log.length} {shown}"
+    return drew
+}
+
+component page() ui.node {
+    ui.text(value=drawn())
+    ui.button #add(text="hit", @click {
+        hits += 1
+        log.push("b")
+    })
+    ui.button #show(text="show", @click { shown += 1 })
+}
+
+ui.app {
+    page()
+}
+
+func testDrawn(t test.Test, c page) {
+    t.assert(drew == "0 1 0")
+    c.add.click()
+    hit()
+    t.assert(hits == 2)
+    t.assert(drew == "0 1 0")
+    c.show.click()
+    t.assert(drew == "2 3 1")
+}
+
+-- store.sngl --
+import macro "sngl:macro"
+import test "sngl:test"
+import ui "sngl:ui"
+
+#[macro.untracked]
+var hits = 0
+
+#[macro.untracked]
+var log = ["a"]
+
+var shown = ""
+var total = 0
+
+func hit() int {
+    hits += 1
+    log.push("b")
+    return hits
+}
+
+#[macro.untracked]
+func next() int {
+    total += 1
+    return total * 10
+}
+
+component page() ui.node {
+    #[macro.untracked]
+    var presses = 0
+
+    ui.text #lab(value="{shown} {total}")
+    ui.button #add(text="hit", @click { hit() })
+    ui.button #show(text="show", @click { shown = "{hits} {log.length} {presses}" })
+    ui.button #press(text="press", @click { presses += 1 })
+    ui.button #step(text="step", @click {
+        var v = next()
+        shown = "{v}"
+    })
+}
+
+ui.app {
+    page()
+}
+
+func testStore(t test.Test, c page) {
+    c.add.click()
+    c.add.click()
+    c.press.click()
+    c.show.click()
+    t.assert(c.lab.value == "2 3 1 0")
+    c.step.click()
+    t.assert(c.lab.value == "10 1")
+}
+
+-- twice.sngl --
+import macro "sngl:macro"
+import test "sngl:test"
+import ui "sngl:ui"
+
+#[macro.untracked]
+var hits = 0
+
+#[macro.untracked]
+var known list[string] = []
+
+var shown = ""
+var sizes = [0, 1, 2]
+
+func hit() int {
+    hits += 1
+    return hits
+}
+
+func peek() => hits * 10
+
+func label(n int) string {
+    if n >= known.length {
+        known.push("#{n} {hit()}")
+    }
+    return known[n]
+}
+
+component page() ui.node {
+    ui.text(value=shown)
+    for var i = sizes {
+        ui.text(value=label(i))
+    }
+    ui.button #twice(text="twice", @click { shown = "{hit()} {hit()}" })
+    ui.button #around(text="around", @click {
+        var a = peek()
+        hits += 1
+        var b = peek()
+        shown = "{a} {b}"
+    })
+    ui.button #grow(text="grow", @click { sizes.push(3) })
+}
+
+ui.app {
+    page()
+}
+
+func testTwice(t test.Test, c page) {
+    t.assert(hits == 3)
+    c.twice.click()
+    t.assert(shown == "4 5")
+    c.around.click()
+    t.assert(shown == "50 60")
+    t.assert(label(1) == "#1 2")
+    c.grow.click()
+    t.assert(label(3) == "#3 7")
+    t.assert(hits == 7)
+}
+
+-- marked.sngl --
+import macro "sngl:macro"
+import test "sngl:test"
+import ui "sngl:ui"
+
+#[macro.untracked]
+var drew = ""
+
+var total = 0
+
+#[macro.untracked]
+func next() int {
+    total += 1
+    return total * 10
+}
+
+func drawn() string {
+    drew = "total {total}"
+    return drew
+}
+
+component page() ui.node {
+    ui.text(value=drawn())
+    ui.button #step(text="step", @click { next() })
+    ui.button #hold(text="hold", @click {
+        var n = next()
+        total += n
+    })
+}
+
+ui.app {
+    page()
+}
+
+func testMarked(t test.Test, c page) {
+    c.step.click()
+    t.assert(drew == "total 1")
+    c.hold.click()
+    t.assert(drew == "total 22")
+}
+
+-- view.sngl --
+import macro "sngl:macro"
+import test "sngl:test"
+import ui "sngl:ui"
+
+#[macro.untracked]
+var hits = 0
+
+#[macro.untracked]
+var log = ["a"]
+
+var shown = 0
+
+func hit() int {
+    hits += 1
+    log.push("b")
+    return hits
+}
+
+func size() => log.length
+
+component page() ui.node {
+    #[macro.untracked]
+    var presses = 0
+
+    var turns = 0
+
+    ui.text #lab(value="{hits} {size()} {shown}")
+    ui.text #own(value="{presses} {turns}")
+    ui.button #add(text="hit", @click { hit() })
+    ui.button #show(text="show", @click { shown += 1 })
+    ui.button #press(text="press", @click { presses += 1 })
+    ui.button #turn(text="turn", @click { turns += 1 })
+}
+
+ui.app {
+    page()
+}
+
+func testUntracked(t test.Test, c page) {
+    c.add.click()
+    c.add.click()
+    t.assert(hits == 2)
+    t.assert(c.lab.value == "0 1 0")
+    c.show.click()
+    t.assert(c.lab.value == "2 3 1")
+    c.press.click()
+    t.assert(c.own.value == "0 0")
+    c.turn.click()
+    t.assert(c.own.value == "1 1")
+}
+-- testrun/android/kotlin/drawn.sngl/page/1 --
+sha256:f23cd452a67f1a184df7e533dc879bf4
+{
+  "results": [
+    {
+      "Desc": "Drawn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/marked.sngl/page/1 --
+sha256:6d3fcaad2e3c9f9805d13581246886db
+{
+  "results": [
+    {
+      "Desc": "Marked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/store.sngl/page/1 --
+sha256:06920fc5afff360b5a0fd181d5aff91f
+{
+  "results": [
+    {
+      "Desc": "Store",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/twice.sngl/page/1 --
+sha256:69f5d53d884419241aa82d50bc2fb5a2
+{
+  "results": [
+    {
+      "Desc": "Twice",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/marked.sngl/page/1 --
+sha256:99f6a7ffe27ac83ce0785f9c487ce219
+{
+  "results": [
+    {
+      "Desc": "Marked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/store.sngl/page/1 --
+sha256:cf7caa7426cc4bc7ab606f2b6e6fc25f
+{
+  "results": [
+    {
+      "Desc": "Store",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/twice.sngl/page/1 --
+sha256:db99b760386455dbce9bac02fe5d95ec
+{
+  "results": [
+    {
+      "Desc": "Twice",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/drawn.sngl/page/1 --
+sha256:858af00e36acb062ec5069e00dd4e608
+{
+  "results": [
+    {
+      "Desc": "Drawn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/marked.sngl/page/1 --
+sha256:a17b7e9b335a9671d0fe376f71369fe1
+{
+  "results": [
+    {
+      "Desc": "Marked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/store.sngl/page/1 --
+sha256:6d17346c9eac54b2bc8441325b79bb26
+{
+  "results": [
+    {
+      "Desc": "Store",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/twice.sngl/page/1 --
+sha256:13ddc394540905f8676aba7062a388a6
+{
+  "results": [
+    {
+      "Desc": "Twice",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/drawn.sngl/page/1 --
+sha256:8de659fcde0b4ad0c079e2b83a58763b
+{
+  "results": [
+    {
+      "Desc": "Drawn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/marked.sngl/page/1 --
+sha256:549f708ec4e4f7bd5965077b1ff4e817
+{
+  "results": [
+    {
+      "Desc": "Marked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/store.sngl/page/1 --
+sha256:7b44a777e369f89a7497ce0b2d405b8d
+{
+  "results": [
+    {
+      "Desc": "Store",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/twice.sngl/page/1 --
+sha256:bdfd88573722d20150341f95229351dc
+{
+  "results": [
+    {
+      "Desc": "Twice",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/drawn.sngl/page/1 --
+sha256:d48d03c0d82d5c957be0b1d44ebbff7e
+{
+  "results": [
+    {
+      "Desc": "Drawn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/marked.sngl/page/1 --
+sha256:5876d453844001c22cf78aa07327639a
+{
+  "results": [
+    {
+      "Desc": "Marked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/store.sngl/page/1 --
+sha256:1cf7e6960d307d6caeb1d0d0a8689260
+{
+  "results": [
+    {
+      "Desc": "Store",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/twice.sngl/page/1 --
+sha256:34bd99c80e346d8da7c4520ecbcf229a
+{
+  "results": [
+    {
+      "Desc": "Twice",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/drawn.sngl/page/1 --
+sha256:358f51b1ced722a4924ce7257a8bb2af
+{
+  "results": [
+    {
+      "Desc": "Drawn",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/marked.sngl/page/1 --
+sha256:519e74036a42df347d0fd791983703d2
+{
+  "results": [
+    {
+      "Desc": "Marked",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/store.sngl/page/1 --
+sha256:4b77fe3162e146838b7bc11cb5b071e7
+{
+  "results": [
+    {
+      "Desc": "Store",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/twice.sngl/page/1 --
+sha256:ae8da6ff6523f8a2e4c8764ea7875bd9
+{
+  "results": [
+    {
+      "Desc": "Twice",
+      "Passed": true
+    }
+  ]
+}

@@ -80,20 +80,20 @@ type viewSpread struct {
 }
 
 // reportImpureViewSpreads refuses a view-body spread whose operand calls
-// something that writes: each field it fills would call it again. It runs
+// something with an effect: each field it fills would call it again. It runs
 // after purity has propagated, since the operand may call a function
 // declared further down.
 func (c *checker) reportImpureViewSpreads() {
 	for _, vs := range c.viewSpreads {
 		var culprit *ir.Func
 		_ = ir.WalkExprs(vs.operand, func(e ir.Expr) error {
-			if call, ok := e.(*ir.Call); ok && call.Func.In(c.pkg) != nil && call.Func.In(c.pkg).Purity >= ir.PurityMutates && culprit == nil {
+			if call, ok := e.(*ir.Call); ok && call.Func.In(c.pkg) != nil && hasEffect(call.Func.In(c.pkg)) && culprit == nil {
 				culprit = call.Func.In(c.pkg)
 			}
 			return nil
 		})
 		if culprit != nil {
-			c.error(vs.pos, "a spread in a view body reads its operand once per field, and %s writes state: bind the value to a var and spread that", culprit.Name)
+			c.error(vs.pos, "a spread in a view body reads its operand once per field, and %s has an effect: bind the value to a var and spread that", culprit.Name)
 		}
 	}
 }

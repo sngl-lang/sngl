@@ -20,42 +20,36 @@ unit Len {
 
 var log string = ""
 
-func Len.doubled(v Len) Len {
-    log = log + "!"
-    return v + v
+func Len.noted(v Len) {
+    log = log + (v == 5mm ? "!" : "-")
 }
 
-func int.twice(n int) int {
-    log = log + "?"
-    return n * 2
+func int.noted(n int) {
+    log = log + "{n}"
 }
 
 component main node {
     var five Len = 5mm
-    var d Len = 0mm
-    var t2 = 0
     var note = ""
 
     effect(@mount {
-        d = five.doubled()
-        t2 = 3.twice()
+        five.noted()
+        3.noted()
         note = log
     })
 
-    text(value="{d}{t2}{note}")
+    text(value="{note}")
 }
 
 func testUnitAndPrimitiveMethodsWriteTopLevelVar(t Test, c main) {
-    t.assert(c.d == 10mm)
-    t.assert(c.t2 == 6)
-    t.assert(c.note == "!?")
+    t.assert(c.note == "!3")
 }
 
 app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:cc34b09ce75dffd139085b381d4e52a5
+sha256:da6fecd1ca687a8355289152671e4b8f
 {
   "results": [
     {

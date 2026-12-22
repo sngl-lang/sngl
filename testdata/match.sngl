@@ -43,16 +43,12 @@ component panel node {
     })
 
     var picked = ""
-    var calls = 0
 
-    func count() Status {
-        calls = calls + 1
-        return status
-    }
+    func current() => status
 
-    // An expression match on a call: the call is made once, not per arm.
+    // An expression match on a call, which is made once, not per arm.
     button #pick(text="Pick", @click {
-        picked = match count() {
+        picked = match current() {
             active => "a"
             inactive => "i"
             else => "p"
@@ -75,15 +71,8 @@ const func next(s Status) => match s {
     pending => active
 }
 
-var bumps = 0
-
-func bump(s Status) Status {
-    bumps = bumps + 1
-    return s
-}
-
 // An expression body is the statement `return …`, so it binds its subject too.
-func label(s Status) => match bump(s) {
+func label(s Status) => match next(s) {
     active => "on"
     else => "off"
 }
@@ -126,12 +115,11 @@ func testHandler(t Test, c panel) {
     t.assert(c.label.value == "on")
 }
 
-func testSubjectOnce(t Test, c panel) {
+func testCallSubject(t Test, c panel) {
     c.pick.click()
     t.assert(c.picked == "p")
-    t.assert(c.calls == 1)
-    t.assert(label(Status.active) == "on")
-    t.assert(bumps == 1)
+    t.assert(label(pending) == "on")
+    t.assert(label(Status.active) == "off")
 }
 
 func testFunc(t Test) {

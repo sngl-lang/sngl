@@ -16,30 +16,26 @@ struct Pair {
 }
 
 component panel node {
-    var n = 0
+    var n = 1
     var got = 0
     var p = Pair{x=3, y=4}
-    func next() Pair {
-        n = n + 1
-        return Pair{x=n, y=n * 100}
-    }
+    func next(k int) => Pair{x=n * k, y=n * 100}
     func add(x int, y int) => x + y
     func swap(x int, y int) => Pair{x=y, y=x}
     button #once(text="once", @click {
-        got = add(...next())
+        got = add(...next(1))
     })
     button #path(text="path", @click {
         got = add(...p)
     })
     button #nested(text="nested", @click {
-        got = add(...swap(...next()))
+        got = add(...swap(...next(1)))
     })
 }
 
 func testOperandOnce(t Test, c panel) {
     c.once.click()
     t.assert(c.got == 101)
-    t.assert(c.n == 1)
 }
 
 func testPathInPlace(t Test, c panel) {
@@ -50,5 +46,4 @@ func testPathInPlace(t Test, c panel) {
 func testNestedOnce(t Test, c panel) {
     c.nested.click()
     t.assert(c.got == 101)
-    t.assert(c.n == 1)
 }

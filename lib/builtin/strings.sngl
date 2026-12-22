@@ -74,6 +74,40 @@ const func string.startsWith(s string, prefix string) bool { return string.subst
 // True if s ends with suffix. An empty suffix always matches.
 const func string.endsWith(s string, suffix string) bool { return string.substring(s, string.length(s) - string.length(suffix), string.length(s)) == suffix }
 
+// s written n times over, or an empty string where n is zero or negative.
+const func string.repeat(s string, n int) string {
+    var out = ""
+    // Doubled rather than added n times, each of which would copy out again.
+    var run = s
+    var left = n
+    for left > 0 {
+        if left % 2 == 1 {
+            out = out + run
+        }
+        run = run + run
+        left = left / 2
+    }
+    return out
+}
+
+// s filled at its start with pad until it is width characters long, counted as
+// `string.length` counts them. pad is written over from its beginning and cut
+// where the last copy does not fit, so `"7".padStart(4, "ab")` is "aba7". One
+// already that long, or an empty pad, leaves s as it was.
+const func string.padStart(s string, width int, pad string = " ") => string._padding(width - s.length(), pad) + s
+
+// s filled at its end with pad, as `string.padStart` fills its start:
+// `"7".padEnd(4, "ab")` is "7aba".
+const func string.padEnd(s string, width int, pad string = " ") => s + string._padding(width - s.length(), pad)
+
+// pad repeated to exactly n characters.
+const func string._padding(n int, pad string) string {
+    if n <= 0 || pad == "" {
+        return ""
+    }
+    return string.substring(string.repeat(pad, n / pad.length() + 1), 0, n)
+}
+
 // Text built a piece at a time. `add` puts a string on the end, in place, and
 // `string()` is what has been built:
 //

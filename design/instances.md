@@ -755,7 +755,7 @@ variables and the population's parameters are bound. What the mount writes to
 a binding that scope holds is carried back once the copy has mounted
 (`writeBackMountCopies`), as a handler's writes are when it returns
 (`runHandler`), and the next copy's snapshot is taken after that. Nothing
-carried it before: a var initializer counting in a package var left the count
+carried it before: a var initializer whose action counts in a package var left the count
 at 0, and every copy got the first value. A copy's own state is its
 component's scope, cached by the copy's path, which no snapshot holds, so it
 stays per copy (`testdata/for_copy_initializer_writes_package.sngl`).

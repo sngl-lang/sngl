@@ -36,10 +36,7 @@ struct Calc {
     base int
 }
 
-func Calc.pending(k Calc) int {
-    log = log + "!"
-    return k.base * 2
-}
+func Calc.pending(k Calc) => k.base * 2 + log.length()
 
 func Calc.doubled(k Calc) => k.pending() * 2
 
@@ -59,6 +56,7 @@ component main node {
 
     button(text="go", @click {
         out = calc.pending() + viaCalc(calc)
+        log = log + "!"
     })
     text(value="{out}{calc.plain(n)}")
 }
@@ -79,6 +77,7 @@ import (
 	"fmt"
 	"image/color"
 	"os"
+	"unicode/utf8"
 )
 
 func snglOptEqual[T comparable](p, q *T) bool {
@@ -197,8 +196,7 @@ func (m *Model) SetTerminalSize(w, h int) {
 }
 
 func CalcPending(k Calc, m *Model) int {
-	m.log = (m.log + "!")
-	return (k.Base * 2)
+	return ((k.Base * 2) + utf8.RuneCountInString(m.log))
 }
 
 func CalcDoubled(k Calc, m *Model) int {
@@ -599,6 +597,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
 			m.out__inst0 = (CalcPending(m.calc__inst0, &m) + m.viaCalc(m.calc__inst0))
+			m.log = (m.log + "!")
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -664,6 +663,7 @@ import (
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
 	"os"
+	"unicode/utf8"
 )
 
 type Calc struct {
@@ -696,8 +696,7 @@ func New() *Model {
 }
 
 func CalcPending(k Calc, m *Model) int {
-	m.log = (m.log + "!")
-	return (k.Base * 2)
+	return ((k.Base * 2) + utf8.RuneCountInString(m.log))
 }
 
 func CalcDoubled(k Calc, m *Model) int {
@@ -726,6 +725,7 @@ func (m *Model) __n0_visible_handler(__visible bool) {
 func (m *Model) __n2_click_handler() {
 	m.out__inst0 = (CalcPending(m.calc__inst0, m) + m.viaCalc(m.calc__inst0))
 	m.__n1.SetText((fmt.Sprint(m.out__inst0) + fmt.Sprint(CalcPlain(m.calc__inst0, m.n__inst0))))
+	m.log = (m.log + "!")
 }
 
 func (m *Model) Log() string {
@@ -797,6 +797,6 @@ func main() {
 	_ = os.Stderr
 }
 -- run/go/bubbletea --
-pass sha256:cd48f0c0d373304ab625304d8a0a66f9
+pass sha256:b147d5a5ebbc3c7e1df99ddebdced3e6
 -- run/go/fyne --
-pass sha256:f5d994ef9207adb1c764fff0caea2824
+pass sha256:7a596dd1a9d3a50edf4f7a529c01ee32

@@ -4,7 +4,6 @@
 // Glyph into rectangles and `ascii.sngl` turns the same Glyph into three rows
 // of characters; neither of them knows what a digit looks like.
 
-import "sngl:seq"
 import "../calc"
 
 // One cell of the readout. The segments carry their traditional letters:
@@ -28,16 +27,6 @@ struct Glyph {
     f     bool = false
     g     bool = false
     point bool = false
-}
-
-// `s` repeated `n` times. A loop that binds nothing, over the sequence
-// `sngl:seq` counts out: the body needs how many times, not which time.
-func repeat(s string, n int) string {
-    var out = ""
-    for seq.count(n) {
-        out = out + s
-    }
-    return out
 }
 
 // The character a cell shows. An unknown character lights nothing, which is
@@ -92,7 +81,7 @@ func cellsWide(entry string) int {
 // readout is, with each point folded onto the cell to its left.
 func cells(entry string) list[Glyph] {
     var out list[Glyph] = []
-    for var ch = string.split(repeat(" ", calc.WIDTH - cellsWide(entry)) + entry, "") {
+    for var ch = string.split(" ".repeat(calc.WIDTH - cellsWide(entry)) + entry, "") {
         if ch == "." && out.length() > 0 {
             out[out.length() - 1].point = true
         } else {

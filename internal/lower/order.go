@@ -166,6 +166,8 @@ var orderConstraints = []orderConstraint{
 	{"DirectCalls", "NoReactivity",
 		"the same, for a render slot whose condition calls through a name"},
 
+	{"NativeValues", "CMarshal",
+		"a C function handed on as a value is a call only once NativeValues has made one of it, and CMarshal is what converts the call's arguments, or declines it"},
 	{"RecordArgs", "SpreadOnce",
 		"a computed record handed to an i18n entry point is read a field at a time under a spread site, which SpreadOnce binds once ahead of the statement; after it, the operand is evaluated once per placeholder"},
 	{"SpreadOnce", "NoAsyncCalls",

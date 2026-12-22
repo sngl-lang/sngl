@@ -925,6 +925,7 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"os"
 	"runtime"
@@ -1715,13 +1716,13 @@ func _spanChanged(from cgo.Widget) {
 
 func _fill(text string, width int, pad string) string {
 	var __lt0 string
-	if (pad == "0") && (string([]rune(text)[0:1]) == "-") {
+	if (pad == "0") && (snglstring.Substring(text, 0, 1) == "-") {
 		__lt0 = "-"
 	} else {
 		__lt0 = ""
 	}
 	sign := __lt0
-	digits := string([]rune(text)[utf8.RuneCountInString(sign):utf8.RuneCountInString(text)])
+	digits := snglstring.Substring(text, utf8.RuneCountInString(sign), utf8.RuneCountInString(text))
 	fill := ""
 	for (pad != "") && (((utf8.RuneCountInString(sign) + utf8.RuneCountInString(fill)) + utf8.RuneCountInString(digits)) < width) {
 		fill = (fill + pad)
@@ -1745,7 +1746,7 @@ func _baseText(x int, base int) string {
 	}(x)
 	for m__l0 > 0 {
 		var d int = (m__l0 % base)
-		out = (string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:(d+1)]) + out)
+		out = (snglstring.Substring("0123456789abcdefghijklmnopqrstuvwxyz", d, (d+1)) + out)
 		m__l0 = (m__l0 / base)
 	}
 	var __lt0 string
@@ -4481,15 +4482,7 @@ data class Style(
     var listStyleType: SnglListStyle = SnglListStyle.UNSET
 )
 
-data class Color(
-    var r: UByte = 0u,
-    var g: UByte = 0u,
-    var b: UByte = 0u,
-    var a: UByte = 255u
-) {
-    override fun toString(): String =
-        if (a < 255u) "rgba($r,$g,$b,${a.toInt() / 255.0})" else String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
-}
+typealias Color = us.duckfam.git.jonathan.sngl.snglcolor.Color
 
 fun _snglFloatStr(v: Double): String =
     if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
@@ -4816,6 +4809,26 @@ fun styleModifier(s: Style, paints: Boolean): androidx.compose.ui.Modifier {
 fun nonNegative(v: Double): Double = (if ((v < 0.0)) 0.0 else v)
 
 fun composeOf(c: Color): androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(red = c.r.toInt(), green = c.g.toInt(), blue = c.b.toInt(), alpha = c.a.toInt())
+-- out/kotlin/android/SnglColor.kt --
+// Kotlin runtime for SNGL's built-in `color`, the counterpart of
+// pkg/go/snglcolor.
+
+package us.duckfam.git.jonathan.sngl.snglcolor
+
+// Color's channels are the UByte its uint8 fields are, so the standard
+// library's arithmetic on them wraps as it does everywhere else.
+data class Color(
+    var r: UByte = 0u,
+    var g: UByte = 0u,
+    var b: UByte = 0u,
+    var a: UByte = 255u
+) {
+    // hex is SNGL's color.hex: `#rrggbb`, or `#rrggbbaa` when it is not opaque.
+    fun hex(): String {
+        val opaque = String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
+        return if (a == 255.toUByte()) opaque else opaque + String.format("%02x", a.toInt())
+    }
+}
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
 
@@ -4993,10 +5006,10 @@ pass sha256:01a4392e4016978d10b81965fb35f4c4
 -- run/go/fyne --
 pass sha256:4c8dad14dddda44e5f9dfe7af62cabb1
 -- run/go/gtk4 --
-pass sha256:e44c5a339e3edb348c38ea721e5f7abf
+pass sha256:dd27579a119bee6ad463b9065fdd6299
 -- run/go/html --
 pass sha256:ff3ee7ae0bdef39c4e7530e5952a41f4
 -- run/kotlin/android --
-pass sha256:a2d3f996d98d88b5271adfb9ecaad0ce
+pass sha256:eb120c6807729a38593dc2fa3ab914f0
 -- run/none/html --
 pass sha256:c60dd4a9391c715c6e137b1beeac8e94

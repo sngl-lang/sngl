@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	"duckfam.us/sngl/codegen"
 	"duckfam.us/sngl/internal/checker"
 	"duckfam.us/sngl/internal/snapshot"
 	"github.com/spf13/cobra"
@@ -132,11 +133,11 @@ func snapshotUnit(u unit, flagPlatforms []string, outOverride string, width, hei
 		return err
 	}
 
-	tmpDir, err := os.MkdirTemp("", "sngl-snapshot-*")
+	tmpDir, release, err := codegen.WorkDir("snapshot")
 	if err != nil {
 		return err
 	}
-	defer os.RemoveAll(tmpDir)
+	defer release()
 
 	var docs []snapshot.DocEntry
 

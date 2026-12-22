@@ -1228,6 +1228,7 @@ package main
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"image/color"
 	"os"
@@ -2769,18 +2770,18 @@ func _setPictureState(pic cgo.Object, s _PictureState) {
 }
 
 func _pictureRead(url__l0 string, pic cgo.Object) {
-	if (string([]rune(url__l0)[0:7]) == "http://") || (string([]rune(url__l0)[0:8]) == "https://") {
+	if (snglstring.Substring(url__l0, 0, 7) == "http://") || (snglstring.Substring(url__l0, 0, 8) == "https://") {
 		_pictureFetch(url__l0, pic)
 		return
 	}
 	var __lt0 string
-	if string([]rune(url__l0)[0:1]) == "/" {
-		__lt0 = string([]rune(url__l0)[1:utf8.RuneCountInString(url__l0)])
+	if snglstring.Substring(url__l0, 0, 1) == "/" {
+		__lt0 = snglstring.Substring(url__l0, 1, utf8.RuneCountInString(url__l0))
 	} else {
 		__lt0 = url__l0
 	}
 	name := __lt0
-	if string([]rune(url__l0)[0:5]) == "file:" {
+	if snglstring.Substring(url__l0, 0, 5) == "file:" {
 		var uriErr *cgo.Error
 		__ref0 := _filenameFromUri__result(cgo.GFilenameFromUri(url__l0, nil, uriErr))
 		uriErr = __ref0.Out2
@@ -6207,15 +6208,7 @@ data class Style(
     var listStyleType: SnglListStyle = SnglListStyle.UNSET
 )
 
-data class Color(
-    var r: UByte = 0u,
-    var g: UByte = 0u,
-    var b: UByte = 0u,
-    var a: UByte = 255u
-) {
-    override fun toString(): String =
-        if (a < 255u) "rgba($r,$g,$b,${a.toInt() / 255.0})" else String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
-}
+typealias Color = us.duckfam.git.jonathan.sngl.snglcolor.Color
 
 fun DrawScope.snglDrawText(content: String, x: Float, y: Float, c: ComposeColor, size: Float, family: String) {
     drawContext.canvas.nativeCanvas.drawText(content, x, y, android.graphics.Paint().apply {
@@ -6742,6 +6735,26 @@ fun SnglRemoteImage(url: String) {
     val shown = bmp ?: return
     Image(bitmap = shown, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
+-- out/kotlin/android/SnglColor.kt --
+// Kotlin runtime for SNGL's built-in `color`, the counterpart of
+// pkg/go/snglcolor.
+
+package us.duckfam.git.jonathan.sngl.snglcolor
+
+// Color's channels are the UByte its uint8 fields are, so the standard
+// library's arithmetic on them wraps as it does everywhere else.
+data class Color(
+    var r: UByte = 0u,
+    var g: UByte = 0u,
+    var b: UByte = 0u,
+    var a: UByte = 255u
+) {
+    // hex is SNGL's color.hex: `#rrggbb`, or `#rrggbbaa` when it is not opaque.
+    fun hex(): String {
+        val opaque = String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
+        return if (a == 255.toUByte()) opaque else opaque + String.format("%02x", a.toInt())
+    }
+}
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
 
@@ -7218,8 +7231,8 @@ pass sha256:61a462a395a696e5efc24111237981cf
 -- run/go/fyne --
 pass sha256:717c78a308c3e56b942c1c9724a6e5d2
 -- run/go/gtk4 --
-pass sha256:14f2c06261f07a1ecec85e0c2cafbf2c
+pass sha256:e5dd599dc7d35a1ed44d9ea05d4ec04c
 -- run/kotlin/android --
-pass sha256:3f4fffcc7326fe098208b468c8a24df4
+pass sha256:44d79f2b81e196982eb04ce22274f927
 -- run/none/html --
 pass sha256:6f40763c8b2a33f9546514c5cd007213

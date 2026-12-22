@@ -6781,6 +6781,7 @@ import "C"
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"image/color"
 	"os"
@@ -7999,18 +8000,18 @@ func _setPictureState(pic cgo.Object, s _PictureState) {
 }
 
 func _pictureRead(url__l0 string, pic cgo.Object) {
-	if (string([]rune(url__l0)[0:7]) == "http://") || (string([]rune(url__l0)[0:8]) == "https://") {
+	if (snglstring.Substring(url__l0, 0, 7) == "http://") || (snglstring.Substring(url__l0, 0, 8) == "https://") {
 		_pictureFetch(url__l0, pic)
 		return
 	}
 	var __lt0 string
-	if string([]rune(url__l0)[0:1]) == "/" {
-		__lt0 = string([]rune(url__l0)[1:utf8.RuneCountInString(url__l0)])
+	if snglstring.Substring(url__l0, 0, 1) == "/" {
+		__lt0 = snglstring.Substring(url__l0, 1, utf8.RuneCountInString(url__l0))
 	} else {
 		__lt0 = url__l0
 	}
 	name := __lt0
-	if string([]rune(url__l0)[0:5]) == "file:" {
+	if snglstring.Substring(url__l0, 0, 5) == "file:" {
 		var uriErr *cgo.Error
 		__ref0 := _filenameFromUri__result(cgo.GFilenameFromUri(url__l0, nil, uriErr))
 		uriErr = __ref0.Out2
@@ -11174,4 +11175,4 @@ func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
 pass sha256:b0df65ad50b3d0074eca44c78222d1c7
 -- run/go/gtk4 --
-pass sha256:119b4c2134c8cb225b08ee55f209969c
+pass sha256:f84699ca96faa773b8200d84101df870

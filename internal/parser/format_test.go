@@ -424,3 +424,49 @@ component show(
 ) {}
 `)
 }
+
+// Names listed before a type share it, so an atom the source set apart from
+// a payload with a `;` is never printed in its list.
+func TestFormatEnumSharedPayload(t *testing.T) {
+	for _, tc := range []struct{ name, src, want string }{
+		{"one line", "enum E { a, b int }", "enum E { a, b int }"},
+		{"each its own", "enum E { ok T, failed Failure }", "enum E { ok T, failed Failure }"},
+		{"atom after a semicolon", "enum E { a; b int }", "enum E {\n    a\n    b int\n}"},
+		{"list across lines", "enum E {\n    a,\n    b int\n    long string\n    c\n}", "enum E {\n    a, b int\n    long string\n    c\n}"},
+		{"aligned", "enum E {\n    a, b int // both\n    long string // one\n}", "enum E {\n    a, b int    // both\n    long string // one\n}"},
+		{"comment among the names", "enum E {\n    a, // first\n    b int\n}", "enum E {\n    a int // first\n    b int\n}"},
+		{"mark among the names", "enum E {\n    a,\n    #[m.x]\n    b int\n}", "enum E {\n    a int\n    #[m.x]\n    b int\n}"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			assertFormat(t, tc.src, tc.want)
+			assertFormat(t, tc.want, tc.want)
+		})
+	}
+}
+
+// Each of these once changed again when its formatted form was formatted.
+func TestFormatSettles(t *testing.T) {
+	for _, tc := range []struct{ name, src, want string }{
+		{"two statements on one line", "A { x() y() }", "A {\n    x()\n    y()\n}\n"},
+		{"a mark in a one-line block", "A { #[m] var x = 1 }", "A {\n    #[m]\n    var x = 1\n}\n"},
+		{"a grouped const in a one-line block", "A { const (b = 1) }", "A {\n    const (\n        b = 1\n    )\n}\n"},
+		{"nested one-line blocks", "A { B { const (b = 1) } }", "A {\n    B {\n        const (\n            b = 1\n        )\n    }\n}\n"},
+		{"a bare name between a map's keys", `var m = {"a"=1, b=2, "c"=3}`, `var m = {"a"=1, b=2, "c"=3}` + "\n"},
+		{"an argument that spreads before another", "A { f(@click { x() y() }, 3) }", "A {\n    f(\n        @click {\n            x()\n            y()\n        },\n        3,\n    )\n}\n"},
+		{"a last argument that spreads", "A { f(3, @click { x() y() }) }", "A {\n    f(3, @click {\n        x()\n        y()\n    })\n}\n"},
+		{"an empty literal across lines", "A {\n    f({\n    })\n}", "A {\n    f({})\n}\n"},
+		{"a comment in an empty literal", "A{f({//\n//\n})()}", "A { //\n    //\n    f({})()\n}\n"},
+		{"an escape in an import path", `import "a\\b"`, `import "a\\b"` + "\n"},
+		{"comments aligned below a string that spans lines", "var a = `1\n2`\nvar b = 1 // b\nvar cc = 1 // c\n", "var a = `1\n2`\nvar b = 1  // b\nvar cc = 1 // c\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := roundTrip(t, tc.src)
+			if got != tc.want {
+				t.Errorf("formatted to\n%s\nwant\n%s", got, tc.want)
+			}
+			if again := roundTrip(t, got); again != got {
+				t.Errorf("formatted again to\n%s\nwas\n%s", again, got)
+			}
+		})
+	}
+}

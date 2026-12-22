@@ -355,19 +355,19 @@ sngl test --platform=none order.sngl
 stdout 'ok   1 tests, 0 failures'
 
 ! sngl test --platform=html order.sngl
-stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
+stderr 'order.sngl:21:26: `v` holds a ref read when it was declared'
 
 ! sngl test --platform=bubbletea order.sngl
-stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
+stderr 'order.sngl:21:26: `v` holds a ref read when it was declared'
 
 ! sngl test --platform=fyne order.sngl
-stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
+stderr 'order.sngl:21:26: `v` holds a ref read when it was declared'
 
 ! sngl test --platform=gtk4 order.sngl
-stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
+stderr 'order.sngl:21:26: `v` holds a ref read when it was declared'
 
 ! sngl test --platform=android order.sngl
-stderr 'order.sngl:19:26: `v` holds a ref read when it was declared'
+stderr 'order.sngl:21:26: `v` holds a ref read when it was declared'
 
 sngl test --platform=none unused4.sngl
 stdout 'ok   1 tests, 0 failures'
@@ -767,6 +767,7 @@ app {
 -- unused2.sngl --
 import . "sngl:ui"
 import . "sngl:test"
+import macro "sngl:macro"
 
 component step(depth int, @hit(n int)) node {
     vbox {
@@ -782,6 +783,7 @@ component step(depth int, @hit(n int)) node {
 component main node {
     var last = -1
     var count = 0
+    #[macro.untracked]
     func bump() int {
         count = count + 1
         return count
@@ -1060,6 +1062,7 @@ app {
 -- unused3.sngl --
 import . "sngl:ui"
 import . "sngl:test"
+import macro "sngl:macro"
 
 component step(depth int, @hit(n int)) node {
     vbox {
@@ -1075,6 +1078,7 @@ component step(depth int, @hit(n int)) node {
 component main node {
     var last = -1
     var count = 0
+    #[macro.untracked]
     func bump() int {
         count = count + 1
         return count
@@ -1144,9 +1148,11 @@ app {
 -- order.sngl --
 import . "sngl:ui"
 import . "sngl:test"
+import macro "sngl:macro"
 
 component main node {
     var shown = false
+    #[macro.untracked]
     func show() bool {
         shown = true
         return true
@@ -1169,6 +1175,7 @@ app {
 -- unused4.sngl --
 import . "sngl:ui"
 import . "sngl:test"
+import macro "sngl:macro"
 
 component step(depth int, @hit(xs list[int])) node {
     vbox {
@@ -1184,6 +1191,7 @@ component step(depth int, @hit(xs list[int])) node {
 component main node {
     var last = -1
     var count = 0
+    #[macro.untracked]
     func bump() int {
         count = count + 1
         return count
@@ -1209,10 +1217,12 @@ app {
 -- ternary.sngl --
 import . "sngl:ui"
 import . "sngl:test"
+import macro "sngl:macro"
 
 component main node {
     var shown = false
     var pick = false
+    #[macro.untracked]
     func show() bool {
         shown = true
         return true
@@ -1273,10 +1283,10 @@ component main node {
 
 func testLambda(t Test, c main) {
     var v = c.t
-    t.assert([1].map(func(x int) int {
+    var show = func() {
         c.shown = true
-        return x
-    }).length() == 1)
+    }
+    show()
     t.assert(v == null)
 }
 

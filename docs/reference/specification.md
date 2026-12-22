@@ -290,6 +290,9 @@ or message body — following ICU MessageFormat conventions for plurals and
 selects.
 An `option` value in a field is its value where it holds one and the empty
 string where it is null: `$"Hello {name}!"` with `name` null is `"Hello !"`.
+A unit or a color is the text it is in an interpolated string: `$"takes {d}"`
+with `d` `1100ms` is `"takes 1100ms"`, and `$"in {c}"` with `c` `#fff` is
+`"in #ffffff"`. Neither has a number a format keyword could read.
 
 ### Color literals
 
@@ -340,9 +343,14 @@ A macro attribute begins with `#[` and ends with the matching `]`. It decorates
 what follows it: a declaration, a statement, a function parameter or a
 component prop.
 
-```
+<!-- BEGIN GENERATED: grammar-macro-attributes -->
+
+```ebnf
 MacroAttr = "#[" ( IDENT [ "." ( IDENT | "component" ) ] | "component" ) [ "(" [ ArgList ] ")" ] "]"
+
 ```
+
+<!-- END GENERATED: grammar-macro-attributes -->
 
 A mark's name may be the keyword `component` (`#[android.component(activity)]`),
 which is why a func may be declared with that name; only a macro may, since a
@@ -408,13 +416,16 @@ attributes and a slashdash prefix, and optionally followed by a semicolon
 <!-- BEGIN GENERATED: grammar-document -->
 
 ```ebnf
-Document = native_value Expr [ ";" ] | { [ "/-" ] { MacroAttr } Stmt [ ";" ] }
+Document = NATIVE_VALUE Expr [ ";" ] | { [ "/-" ] { MacroAttr } Stmt [ ";" ] }
 
 StmtBlock = "{" { [ "/-" ] { MacroAttr } Stmt [ ";" ] } "}"
 
 ```
 
 <!-- END GENERATED: grammar-document -->
+
+The lexer produces `NATIVE_VALUE` only for a value the compiler encoded itself,
+never from a source file, so a file is always the second form.
 
 The top level admits the same statement forms as a block (see
 [Statements](#statements)); in practice a file consists of imports, type
@@ -432,6 +443,37 @@ listed below are predeclared; `struct`, `enum`, and `unit` introduce
 user-defined types. A type is written with a type's name: a var's, a const's,
 a function's or a parameter's names a value, and so does `null`, and writing
 one where a type goes is an error.
+
+<!-- BEGIN GENERATED: grammar-types -->
+
+```ebnf
+Type = 
+    IDENT [ "." IDENT [ TypeArgs ] | TypeArgs ]
+    | "func"      [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | StructDecl
+    | EnumDecl
+    | UnitDecl
+
+TypeArgs = "[" TypeList "]"
+
+TypeList = Type { "," Type }
+
+FuncTypeParamList = FuncTypeParam { "," FuncTypeParam }
+
+FuncTypeParam = 
+    IDENT [ "." IDENT [ TypeArgs ] | TypeArgs | Type ]
+    | "func"      [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | StructDecl
+    | EnumDecl
+    | UnitDecl
+
+```
+
+<!-- END GENERATED: grammar-types -->
 
 ### Predeclared types
 
@@ -502,6 +544,31 @@ yields the result type's zero value).
 
 ### Struct, enum, and unit types
 
+<!-- BEGIN GENERATED: grammar-type-declarations -->
+
+```ebnf
+StructDecl = "struct" [ IDENT ] [ TypeParamList ] ( "{" { StructBodyItem [ ";" ] } "}" | "=" Type )
+
+StructBodyItem = { MacroAttr } StructBodyDecl
+
+StructBodyDecl = FuncDecl | "const" FuncDecl | StructField
+
+StructField = IdentList Type [ "=" Expr ]
+
+EnumDecl = "enum" [ IDENT ] [ TypeParamList ] ( "{" [ EnumBodyItem { ("," | ";") EnumBodyItem } [ "," | ";" ] ] "}" | "=" Type )
+
+EnumBodyItem = { MacroAttr } EnumBodyDecl
+
+EnumBodyDecl = FuncDecl | "const" FuncDecl | EnumMember
+
+EnumMember = IDENT [ Type ] [ "=" Expr ]
+
+UnitDecl = "unit" [ IDENT ] ( "{" [ ArgList ] "}" | "=" Type )
+
+```
+
+<!-- END GENERATED: grammar-type-declarations -->
+
 `struct`, `enum`, and `unit` declare named types. Each may also appear
 *anonymously* in a type position — `var p struct { x int; y int }` gives `p`
 an anonymous struct type — but a name may only be bound at the point of
@@ -565,6 +632,11 @@ enum Result[T any] {
 }
 ```
 
+- Names listed with commas share the type written after them, as a struct's
+  fields do: `a, b int` is `a int, b int`, and `ok T, failed Failure` gives
+  each its own. A comma list is all atoms or all typed, so an atom beside a
+  member with a payload goes on its own line or after a semicolon:
+  `{ none; some int }`. A mark is written on one member and marks that one.
 - A value is built as a struct literal naming one member,
   `Result[int]{ok=2}`, or `{ok=2}` where the type is expected. A member with
   no payload is written as any member is, `Shape.empty`.
@@ -1254,6 +1326,9 @@ Both forms have a grouped variant — `const ( … )` and `var ( … )` — that
 several specifications inside parentheses. A `var` takes no handler: code that
 runs after a write to one is an [effect](#effects) keyed on it.
 
+A `var` marked `#[macro.untracked]` is ordinary storage and takes no part in
+[reactivity](#untracked-variables).
+
 ### The const prefix
 
 `const` says *this is known at compile time*, and so takes no part in
@@ -1293,13 +1368,31 @@ FuncBodyTail =
 
 FuncName = ( IDENT | "component" ) { "." IDENT | "[" IDENT FuncNameBracket }
 
+FuncNameBracket = 
+    "]"
+    | "," IDENT { "," IDENT } "]"
+    | "." IDENT "]"
+    | TypeParamRest
+
+TypeParamRest = Type [ "=" Type ] { "," TypeParam } "]"
+
 TypeParamList = "[" TypeParam { "," TypeParam } "]"
 
 TypeParam = IDENT Type [ "=" Type ]
 
+TargetIndex = "[" IDENT [ "." IDENT ] "]"
+
 ParamList = Param { "," Param } [ "," ]
 
 Param = { MacroAttr } ( ":" IDENT [ Type ] | "@" IDENT [ EventParams | Type ] | "const" IDENT [ Type ] | IDENT [ Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
+
+KeywordType = 
+    "func"      [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | StructDecl
+    | EnumDecl
+    | UnitDecl
 
 EventParams = "(" [ ParamList ] ")"
 
@@ -1314,6 +1407,9 @@ A function has one of two bodies, and no third form exists:
   a `return` with a value in one that writes none is an error;
 - an **expression body** — `func name(params) => expr` — whose result type is
   always inferred and which therefore may not carry a return type annotation.
+
+A function that returns a value may not mutate the program's state; see
+[Purity](#purity).
 
 The form `func name(params) -> Type` is not valid syntax, and `->` appears
 nowhere in the grammar: a function type writes its result type directly after
@@ -1379,14 +1475,65 @@ with memory the overflow wrote.
 Every function is classified by its effect on state:
 
 - **pure** — reads neither variables nor state, only its parameters;
-- **read-only** — reads state but assigns to none;
-- **mutating** — assigns to at least one state variable.
+- **read-only** — reads variables but writes no state;
+- **mutating** — writes at least one state variable.
 
-The classification follows from the body and constrains observable behavior: a
-pure or read-only computed yields the same result for the same inputs and may
-be re-evaluated on demand, whereas a mutating function runs exactly once per
-call. It is *inferred*, and promises nothing to a caller: a change to the body
-changes it.
+An [untracked variable](#untracked-variables) is not state, so writing one
+does not make a function mutating; a function that reads or writes one is
+read-only and never pure.
+
+The classification follows from the body and what it calls. It is *inferred*,
+and promises nothing to a caller: a change to the body changes it.
+
+**A function that returns a value may not mutate.** A function, a method or a
+function literal whose result is a value is pure or read-only, and one that
+writes is an *action*, which returns nothing and so is called as a statement.
+The order in which the parts of an expression are evaluated therefore does not
+show in the program's state: `slots[at] = next()` writes one slot whichever of
+`at` and `next()` is evaluated first.
+
+What a function may not write is anything that outlives the call or belongs to
+its caller: a variable of the package or of a component, a two-way prop, a
+prop of a node, what a `ref` parameter points to, the receiver of a method
+written in its type's body, or a variable a function literal captured. It may
+not emit an event, whose handler may write. Nor may it do any of these through
+an action it calls, or through a function value that returns nothing and that
+it runs. The error is at the write, or at the call that reaches it.
+
+What a function declares is its own. It may write its locals, and its
+parameters, which are copies, directly or by calling an action on them:
+
+```sngl
+func sorted(xs list[int]) list[int] {
+    xs.sort()
+    return xs
+}
+```
+
+Making a function literal is not running it, so a function may return an action
+that writes. A function that runs an action it is handed mutates what that
+action does, which is judged where it is handed one: `run(f)` is an error in a
+function that returns a value if `f` writes state, and an event handler may
+make the call. Handed such an action, a call is best a statement of its own:
+beside others in an expression, when its writes land is the target's to say.
+
+An effect of the host is not the program's state. A native, an intrinsic or an
+imported function may return a value and have one -- a dialog answered, a
+request sent, a random number drawn -- and a function that returns a value may
+call it. A call of one is taken to write each `ref` it is handed, and to run
+each function. Which of two host effects in one expression comes first is the
+target's to say.
+
+**A function marked `#[macro.untracked]` is exempt**: it may return a value and
+write state, for a counter that hands out the number it issued or a method a
+host calls and wants an answer from. Its writes are writes like any other and
+update what depends on them; the exemption is from the rule alone. What it
+gives up is the rule's guarantee. A caller is not told that it writes, and
+`slots[at] = next()`, where `next` is marked and writes `at`, writes the slot
+the target's order of evaluation picks. Ordering such a call is the author's
+to do, by making it a statement of its own: `var n = next()`. The mark goes on
+a function or a method, and on no function literal, which is judged by the rule
+wherever it is written.
 
 ### Const functions
 
@@ -1494,6 +1641,8 @@ PrimaryExpr =
     | ImportExpr StructLitBody
     | IDENT [ StructLitBody ]
 
+ImportExpr = "import" "(" STRING ")" "." IDENT
+
 ExprPostfixOp = 
     "." IDENT [ StructLitBody ]
     | "[" IndexList "]" [ StructLitBody ]
@@ -1505,6 +1654,15 @@ StmtPostfixOp =
     | "[" IndexList "]"
     | "(" [ ArgList ] ")"
     | [ "(" [ ArgList ] ")" ] StmtBlock
+
+IndexList = IndexElem { "," IndexElem }
+
+IndexElem = 
+    Expr
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | EnumDecl
+    | UnitDecl
 
 ```
 
@@ -1627,7 +1785,9 @@ A primary expression may be followed by postfix operators:
 - `.field` or `.method` — member selection (a named node is addressed the same
   way, `c.id.value`, and an event invoked through a reference, `c.inc.click()`,
   is an ordinary call — neither carries a sigil);
-- `[index]` — indexing into a list, by an `int`, or a map, by its key type;
+- `[index]` — indexing into a list, by an `int`, or a map, by its key type; on
+  a generic declaration the brackets hold its type arguments instead,
+  `Box[int]`, one or more separated by commas;
 - `(args)` — a call.
 
 The exact set of admissible postfix operators depends on context: in expression
@@ -1676,6 +1836,25 @@ ArgExprCont =
     { "&&" EqExpr }
     { "||" AndExpr }
     [ "?" Expr ":" Expr ]
+
+NonIdentPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | AnonStructLit
+    | FuncLit
 
 ```
 
@@ -1768,11 +1947,71 @@ I18nTriple = I18N_TRIPLE_START I18nPlaceholder { I18N_STR_RESUME I18nPlaceholder
 
 I18nPlaceholder = Expr [ "," IDENT [ "," I18nThirdArg ] ]
 
+I18nThirdArg = IDENT [ MsgBodyTail ] | "=" INT MsgBody { MsgCase }
+
+MsgBodyTail = MsgBody { MsgCase }
+
+MsgCase = Selector MsgBody
+
+Selector = IDENT | "=" INT
+
+MsgBody = 
+    I18N_CASE_FULL
+    | I18N_CASE_START I18nPlaceholder { I18N_STR_RESUME I18nPlaceholder } I18N_CASE_END
+
 ```
 
 <!-- END GENERATED: grammar-string-interpolation -->
 
 ### Condition expressions
+
+<!-- BEGIN GENERATED: grammar-condition-expressions -->
+
+```ebnf
+CondExpr = CondOrExpr [ "?" Expr ":" CondExpr ]
+
+CondOrExpr = CondAndExpr  { "||"  CondAndExpr  }
+
+CondAndExpr = CondEqExpr   { "&&" CondEqExpr   }
+
+CondEqExpr = CondCmpExpr  { EqOp  CondCmpExpr  }
+
+CondCmpExpr = CondAddExpr  { CmpOp CondAddExpr  }
+
+CondAddExpr = CondMulExpr  { AddOp CondMulExpr  }
+
+CondMulExpr = CondUnaryExpr { MulOp CondUnaryExpr }
+
+CondUnaryExpr = CondPostfixExpr | "!" CondUnaryExpr | "-" CondUnaryExpr | "&" CondUnaryExpr | "*" CondUnaryExpr | "const" CondUnaryExpr
+
+CondPostfixExpr = CondPrimary { CondPostfixOp }
+
+CondPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | IDENT
+
+CondPostfixOp = 
+    "." IDENT
+    | "[" IndexList "]"
+    | "(" [ ArgList ] ")"
+
+```
+
+<!-- END GENERATED: grammar-condition-expressions -->
 
 In the condition of an `if`, the iterator of a `for` and the subject of a
 `match`, a `{` begins the statement block that follows, so the expression
@@ -1809,6 +2048,26 @@ Stmt =
     | VisualOrStmt
 
 VisualOrStmt = StatementPrimary { StmtPostfixOp } [ AssignOp Expr | "!!" | IncDecOp ]
+
+StatementPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | AnonStructLit
+    | IDENT
+    | "*" StatementPrimary
 
 IfNode = "if" CondExpr StmtBlock [ "else" ( IfNode | StmtBlock ) ]
 
@@ -2156,6 +2415,8 @@ ComponentDecl =
     "component" ( ( "var" | "const" ) IDENT [ Type ] [ "=" Expr ]
     | IDENT [ "." IDENT ] [ NameBracket ] [ "(" [ ParamList ] ")" ] [ Type ] [ StmtBlock ] )
 
+NameBracket = "[" IDENT ( [ "." IDENT ] "]" | TypeParamRest [ TargetIndex ] )
+
 ```
 
 <!-- END GENERATED: grammar-components -->
@@ -2403,6 +2664,8 @@ statements form its children, which fill the component's rest slot, and a
 `component` declaration directly in the block populates a named slot. Every
 child must belong to the family the slot it lands in accepts. A node may be
 labeled with an element reference, `Name #id(args)`, naming it for later use.
+The block ends the statement: a second block, or anything else after it on its
+line, is an error.
 `Name` that names a value, such as an `int` const, a `string` var or a node
 already made through its `#id`, is an error: a value is no component, and
 nothing renders it. Nor does a node's own `#id` name what it renders.
@@ -2472,6 +2735,41 @@ keeps current. Use `var` for state and `func` for anything derived from it.
 A handler runs when its event fires. What a handler reads does not subscribe
 it to anything; only node properties, conditions, loop heads and computed
 functions are re-evaluated because of what they read.
+
+### Untracked variables
+
+`#[macro.untracked]` on a `var` of the package, of a component or of a view's
+block makes it storage and not state:
+
+```sngl
+#[macro.untracked]
+var issued = 0
+
+func next() int {
+    issued += 1
+    return issued
+}
+```
+
+A read is the value it holds when it is read. A write updates nothing: it
+redraws no node, makes no derived value answer again and fires no effect. Any
+function may write one, a function that returns a value included, directly,
+through a `ref` or by a mutating method.
+
+A view may read one, directly or through a function, and shows the value it
+held when that part of the view was last drawn. Which writes draw it again is
+the target's to say, beyond that a write of a reactive variable the same
+expression reads always does, and that a write of the untracked one never does.
+A target that draws its whole view after every event cannot keep to that, and
+refuses such a view: `bubbletea` does. So does a compiled target asked, through
+an `#id`, for a node's property that shows one, since the node shows what the
+variable held and the target has no way to read it back.
+
+What would have to follow the variable's writes is an error: an effect's `on`
+that reads one, a two-way property bound to one, and a `for var &x` in a view
+over one. So is the mark on anything else: a constant, a component's
+parameter, a field, a type, a component, or a variable of a function's body,
+which is no state to begin with.
 
 ### References in loops
 
@@ -3434,9 +3732,14 @@ The complete grammar, assembled from `internal/parser/sngl.ebnf`:
 <!-- BEGIN GENERATED: grammar-full -->
 
 ```ebnf
-Document = native_value Expr [ ";" ] | { [ "/-" ] { MacroAttr } Stmt [ ";" ] }
+Document = NATIVE_VALUE Expr [ ";" ] | { [ "/-" ] { MacroAttr } Stmt [ ";" ] }
 
 StmtBlock = "{" { [ "/-" ] { MacroAttr } Stmt [ ";" ] } "}"
+
+```
+
+```ebnf
+MacroAttr = "#[" ( IDENT [ "." ( IDENT | "component" ) ] | "component" ) [ "(" [ ArgList ] ")" ] "]"
 
 ```
 
@@ -3460,6 +3763,26 @@ Stmt =
 
 VisualOrStmt = StatementPrimary { StmtPostfixOp } [ AssignOp Expr | "!!" | IncDecOp ]
 
+StatementPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | AnonStructLit
+    | IDENT
+    | "*" StatementPrimary
+
 IfNode = "if" CondExpr StmtBlock [ "else" ( IfNode | StmtBlock ) ]
 
 ForNode = "for" ( "var" [ "&" ] IDENT [ "," [ "&" ] IDENT ] "=" CondExpr | [ CondExpr ] ) StmtBlock [ "else" StmtBlock ]
@@ -3482,9 +3805,19 @@ ImportDecl = "import" [ IDENT | "." ] STRING [ "=>" STRING ]
 ```ebnf
 StructDecl = "struct" [ IDENT ] [ TypeParamList ] ( "{" { StructBodyItem [ ";" ] } "}" | "=" Type )
 
+StructBodyItem = { MacroAttr } StructBodyDecl
+
+StructBodyDecl = FuncDecl | "const" FuncDecl | StructField
+
 StructField = IdentList Type [ "=" Expr ]
 
 EnumDecl = "enum" [ IDENT ] [ TypeParamList ] ( "{" [ EnumBodyItem { ("," | ";") EnumBodyItem } [ "," | ";" ] ] "}" | "=" Type )
+
+EnumBodyItem = { MacroAttr } EnumBodyDecl
+
+EnumBodyDecl = FuncDecl | "const" FuncDecl | EnumMember
+
+EnumMember = IDENT [ Type ] [ "=" Expr ]
 
 UnitDecl = "unit" [ IDENT ] ( "{" [ ArgList ] "}" | "=" Type )
 
@@ -3524,13 +3857,31 @@ FuncBodyTail =
 
 FuncName = ( IDENT | "component" ) { "." IDENT | "[" IDENT FuncNameBracket }
 
+FuncNameBracket = 
+    "]"
+    | "," IDENT { "," IDENT } "]"
+    | "." IDENT "]"
+    | TypeParamRest
+
+TypeParamRest = Type [ "=" Type ] { "," TypeParam } "]"
+
 TypeParamList = "[" TypeParam { "," TypeParam } "]"
 
 TypeParam = IDENT Type [ "=" Type ]
 
+TargetIndex = "[" IDENT [ "." IDENT ] "]"
+
 ParamList = Param { "," Param } [ "," ]
 
 Param = { MacroAttr } ( ":" IDENT [ Type ] | "@" IDENT [ EventParams | Type ] | "const" IDENT [ Type ] | IDENT [ Type | "." IDENT [ TypeArgs ] | TypeArgs ] | KeywordType ) [ "=" Expr ]
+
+KeywordType = 
+    "func"      [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | StructDecl
+    | EnumDecl
+    | UnitDecl
 
 EventParams = "(" [ ParamList ] ")"
 
@@ -3540,6 +3891,8 @@ EventParams = "(" [ ParamList ] ")"
 ComponentDecl = 
     "component" ( ( "var" | "const" ) IDENT [ Type ] [ "=" Expr ]
     | IDENT [ "." IDENT ] [ NameBracket ] [ "(" [ ParamList ] ")" ] [ Type ] [ StmtBlock ] )
+
+NameBracket = "[" IDENT ( [ "." IDENT ] "]" | TypeParamRest [ TargetIndex ] )
 
 ```
 
@@ -3601,6 +3954,8 @@ PrimaryExpr =
     | ImportExpr StructLitBody
     | IDENT [ StructLitBody ]
 
+ImportExpr = "import" "(" STRING ")" "." IDENT
+
 ExprPostfixOp = 
     "." IDENT [ StructLitBody ]
     | "[" IndexList "]" [ StructLitBody ]
@@ -3612,6 +3967,59 @@ StmtPostfixOp =
     | "[" IndexList "]"
     | "(" [ ArgList ] ")"
     | [ "(" [ ArgList ] ")" ] StmtBlock
+
+IndexList = IndexElem { "," IndexElem }
+
+IndexElem = 
+    Expr
+    | "component" [ "(" [ FuncTypeParamList ] ")" ] [ Type ]
+    | "..." Type
+    | EnumDecl
+    | UnitDecl
+
+```
+
+```ebnf
+CondExpr = CondOrExpr [ "?" Expr ":" CondExpr ]
+
+CondOrExpr = CondAndExpr  { "||"  CondAndExpr  }
+
+CondAndExpr = CondEqExpr   { "&&" CondEqExpr   }
+
+CondEqExpr = CondCmpExpr  { EqOp  CondCmpExpr  }
+
+CondCmpExpr = CondAddExpr  { CmpOp CondAddExpr  }
+
+CondAddExpr = CondMulExpr  { AddOp CondMulExpr  }
+
+CondMulExpr = CondUnaryExpr { MulOp CondUnaryExpr }
+
+CondUnaryExpr = CondPostfixExpr | "!" CondUnaryExpr | "-" CondUnaryExpr | "&" CondUnaryExpr | "*" CondUnaryExpr | "const" CondUnaryExpr
+
+CondPostfixExpr = CondPrimary { CondPostfixOp }
+
+CondPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | IDENT
+
+CondPostfixOp = 
+    "." IDENT
+    | "[" IndexList "]"
+    | "(" [ ArgList ] ")"
 
 ```
 
@@ -3646,6 +4054,25 @@ ArgExprCont =
     { "||" AndExpr }
     [ "?" Expr ":" Expr ]
 
+NonIdentPrimary = 
+    INT
+    | FLOAT
+    | UNIT
+    | STRING
+    | TRIPLE_STRING
+    | RAW_STRING
+    | InterpStr
+    | TripleInterp
+    | I18N_STR_FULL
+    | I18N_TRIPLE_FULL
+    | I18nInterpStr
+    | I18nTriple
+    | HASH
+    | "(" Expr ")"
+    | "[" ListBody "]"
+    | AnonStructLit
+    | FuncLit
+
 ```
 
 ```ebnf
@@ -3678,6 +4105,18 @@ I18nTriple = I18N_TRIPLE_START I18nPlaceholder { I18N_STR_RESUME I18nPlaceholder
 
 I18nPlaceholder = Expr [ "," IDENT [ "," I18nThirdArg ] ]
 
+I18nThirdArg = IDENT [ MsgBodyTail ] | "=" INT MsgBody { MsgCase }
+
+MsgBodyTail = MsgBody { MsgCase }
+
+MsgCase = Selector MsgBody
+
+Selector = IDENT | "=" INT
+
+MsgBody = 
+    I18N_CASE_FULL
+    | I18N_CASE_START I18nPlaceholder { I18N_STR_RESUME I18nPlaceholder } I18N_CASE_END
+
 ```
 
 ```ebnf
@@ -3689,6 +4128,8 @@ Type =
     | StructDecl
     | EnumDecl
     | UnitDecl
+
+TypeArgs = "[" TypeList "]"
 
 TypeList = Type { "," Type }
 

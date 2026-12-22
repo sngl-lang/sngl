@@ -115,9 +115,12 @@ func (d *Document) BlankBefore(line int) bool {
 type EnumMember struct {
 	Pos     Pos
 	Name    string
-	Payload TypeExpr    `json:",omitempty"`
-	Value   Expr        // nil for bare members
-	Attrs   []MacroAttr `json:",omitempty"`
+	Payload TypeExpr `json:",omitempty"`
+	// SharesPayload is set on a member whose Payload is written after a later
+	// name of its list: a of `a, b int`, whose type is the one node b holds.
+	SharesPayload bool        `json:",omitempty"`
+	Value         Expr        // nil for bare members
+	Attrs         []MacroAttr `json:",omitempty"`
 }
 
 // EnumBodyItem is one element inside an enum body — a member or a nested func.

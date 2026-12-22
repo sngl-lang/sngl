@@ -20,10 +20,12 @@ stdout 'PASS'
 -- app.sngl --
 import . "sngl:ui"
 import . "sngl:test"
+import macro "sngl:macro"
 
 component panel node {
     var n = 0
     var got = 0
+    #[macro.untracked]
     func next() int {
         n = n + 1
         return n

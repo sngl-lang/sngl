@@ -4172,6 +4172,7 @@ func (c *checker) checkLocalVarDecl(decl *ast.VarDecl) []ir.Stmt {
 				Name: name,
 				Type: typ,
 			}
+			c.applyLocalMarks(decl, sym)
 			c.refuseVarHandlers(spec, name)
 			c.declare(decl.Pos, sym)
 			c.noteHandleLocal(sym, initExpr)
@@ -5370,10 +5371,10 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		})
 	}
 	c.ownArgsID = vn.ID
-	// An empty argument list has no position of its own; what it omits is
-	// reported at the node.
+	// What an empty argument list omits is reported at the node, which may
+	// have been written without one.
 	args := vn.Args
-	if !args.Pos.IsSet() {
+	if len(args.Args) == 0 {
 		args.Pos = vn.Pos
 	}
 	props, handlers, bindings := c.checkAndSplitArgs(args, spec)
@@ -5991,7 +5992,7 @@ func (c *checker) checkComponentCallArgs(call *ast.CallExpr, comp *ir.Component)
 	}
 
 	argsPos := call.Args.Pos
-	if !argsPos.IsSet() {
+	if len(call.Args.Args) == 0 {
 		argsPos = *call.Func.ExprPos()
 	}
 	c.refuseInheritedProps(argsPos, comp, boundProps)

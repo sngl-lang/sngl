@@ -1,0 +1,11 @@
+// A binding argument names a prop its component typed already, so a type
+// written on one has nothing to say. It used to be read and dropped, and
+// `sngl fmt` deleted it from the file.
+// NOFMT "the formatter refuses a file that does not parse"
+
+import "sngl:ui"
+
+component form ui.node {
+    var name = ""
+    ui.input(:value nosuchtype = name) // ERROR(parse) "binding :value takes no type"
+}

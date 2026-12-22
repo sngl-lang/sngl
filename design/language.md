@@ -58,9 +58,68 @@ bodyless one is pure only when it is `const func`. So the builtin methods,
 value are marked, and a side-effecting native (a draw call, a timer,
 `error.raise`, `async.start`) is not — it used to be pure by default.
 
+**A function that returns a value may not mutate** (`checkValueFuncWrites`,
+`internal/checker/value_writes.go`), so no target's evaluation order shows in
+the program's state (#328: `slots[at] = bump()` wrote one slot on html and
+another on the interpreter). It was the rule of the first design and was
+documented as a compile error, but nothing checked it, and the documents that
+said so were dropped while `Purity` went on describing three kinds.
+
+`Purity` cannot answer it: `PurityMutates` is also a host's effect, which a
+value function may have. The check asks for the *writes* a body makes outside
+itself, each with the symbol it is reached through, so a caller can answer
+what a callee cannot: a `ref` parameter is judged by what the call hands it,
+and an action parameter by the action. A function kept to its own locals
+through `set(&x, 4)` or `s.add(1)` is therefore no writer. A value function is
+taken at its word where it is called, so a write is reported once, at the
+function nearest to it. A native writes the `ref`s it is handed and runs the
+functions, unless it is const or `readonly`.
+
+**A target's package is the host**, so its functions are natives to the rule
+and exempt from it: win32's constructors answer the window they record in
+`_ctls`, and a window procedure answers C. A program's callback a host wants
+an answer from -- a `GSourceFunc`, a `#[kt.override]` func answering a bool --
+is held to it unless its func says `#[macro.untracked]`, which the error on a
+`#[kt.override]` func suggests (`testdata/error_value_func_writes.sngl`,
+`error_value_method_writes.sngl`, `value_func_effects.sngl`,
+`android_kt_override_untracked.txtar`). The mark on a func (`Func.Untracked`)
+is read by the rule and by nothing else: its writes are state's, redraw as any
+write does, and give it `PurityMutates`. Nothing orders a marked call within a
+statement; the order is the author's.
+
+**An untracked var is storage** (`ir.Var.Untracked`, `#[macro.untracked]` on a
+var). One field says it for every target: `collectReactiveVars` leaves it out,
+so no pass writes an updater, a key or a memo for it, and a splice's copy of
+the var carries it. `programVars` is the set with it in, for a pass that asks
+something else: what an off-loop write must post to the UI thread, what a slot
+lifted into an instance must be handed, which branch may not be decided at
+build time. Writing one sets `Func.WritesUntracked` and not `PurityMutates`,
+and raises a pure function to read-only, so nothing folds, merges or inlines a
+call of it (`cmd/sngl/testdata/untracked_runs.txt`, twice).
+
+What shows one is as it was last drawn. html, fyne, gtk4 and win32 get that from
+having no updater. On Compose the var is a plain property of the state class, or
+a `SnglUntracked` cell `remember`ed by a component composed on its own, and a
+computed over one is read each time rather than by `derivedStateOf`, which would
+keep its first answer (`testdata/untracked.txtar`, `untracked_view.txtar`). The
+interpreter mounts the whole view after everything that runs, so it holds what
+an expression over one evaluated to until state is next written
+(`internal/interp/held.go`). Bubble Tea redraws the frame after every message
+and has nowhere to hold it, so it declines a view that shows one
+(`ir.ViewUntracked`); a function a view calls that writes the var itself, a
+cache, is not showing it. A test's or a program's read of such a prop through an
+`#id` is answered with the prop's expression on a compiled target, which would
+read the var now, so it is declined (`declineUntrackedRead`); a test asks a
+func the view calls what it answered instead (`untracked_runs.txt`, drawn).
+
+Refused at check are the places that would have to follow a write
+(`checkUntrackedInViews`, `testdata/error_untracked.sngl`): an effect's `on`, a
+two-way binding -- a Compose field shows what its state holds, so typing in one
+showed nothing -- and a `&` loop in a view.
+
 **Inferred purity counts a call it knows nothing about.** An undeclared
 native's `Purity` is `PurityUnknown`, which ranks *below* pure, so
-`highestCalledPurity` used to let it through: a function whose body only calls
+`calledEffects` used to let it through: a function whose body only calls
 one came out pure, and passCSE merged `roll() + roll()` into one roll
 (`testdata/cse_unknown_native_not_shared.txtar`). Such a call now counts as
 read-only -- the host may answer differently each time, and it has no way to
@@ -282,7 +341,8 @@ itself, since Go refuses a local nothing reads. An earlier version substituted
 where the handler read the parameter "before it writes anything", and each
 refinement of that was a hole, since the targets order a statement's operands
 differently (Go evaluates `bump()` before the index in `slots[at] = bump()`,
-JavaScript after). A payload built in place is held field by field, or whole
+JavaScript after). A value function writes no state since #328, so what is left
+of that is a host's effect and an action the handler runs first. A payload built in place is held field by field, or whole
 where it spreads or the handler writes it. A library wrapper is still spliced
 in strict mode whatever it reads, and passNoInlineComponents still splices a
 program's component outside a reactive position; on the Go targets and html a
@@ -716,7 +776,7 @@ first, and a count kept for the whole check gave `settings.load` one name in
 position evaluated only some of the time -- the right of `&&`/`||`, a ternary's
 branch, a match's own arms, a condition loop's head -- has no such place
 (`noPrelude`), and neither has a view body: there the subject is read again per
-arm tested, and `reportImpureMatchSubjects` refuses one that writes state,
+arm tested, and `reportImpureMatchSubjects` refuses one with a host effect,
 after the purity fixed point. Binding ahead of the statement evaluates the
 subject before the rest of the statement, as a spread's operand is.
 `testdata/match.sngl`, `match_fold.sngl`, `error_match.sngl`,
@@ -737,6 +797,16 @@ the question "does this one carry anything", and `ir.MemberPayload` the
 payload's type at a value's type arguments. A top-level enum's payloads
 resolve after every type's shell, as a struct's fields do
 (`resolveEnumBody`).
+
+**A comma list shares a type as a struct's fields do**: `a, b int` is
+`a int, b int`. It used to be an atom `a` beside `b int`, the one place a list
+of names did not. The builder resolves it (`shareEnumPayloads`), giving each
+name the one type node and marking all but the owner `SharesPayload`, which
+the checker reads to resolve it once. A list
+that mixes atoms and types is a parse error, so the formatter, which writes a
+body holding both across lines, never prints an atom into a list that would
+give it a type (`TestFormatEnumSharedPayload`,
+`testdata/enum_shared_payload.sngl`).
 
 The IR spells what a program does with one in constructs every walk already
 reaches (`ir/enums.go`), so no pass learned a node:
@@ -1128,6 +1198,18 @@ and a first argument that is not a context is a positioned error
 a `sngl:` method whose first parameter is a bare type parameter took its
 operand as that parameter, since every operand fits one, so such a parameter
 receives the operand only where it is marked the receiver (`receivesOperand`).
+
+## A function named as a value
+
+The checker writes the call an elided one stands for, so an `ir.Ident` whose
+sym is a function and whose type is a func is always the function, and no
+emitter asks where it is read. Each target spells it as its declaration was
+emitted: Go a method value, Kotlin `::f`, or a lambda reading the property a
+computed is (`KtIRContext.funcReference`), and JavaScript the name, or for a
+component's function, which takes the instance's state first, an arrow handing
+it over (`JsIRContext.boundMethod`). The interpreter, html and android each
+called a computed instead, storing its result where the function was wanted
+(`cmd/sngl/testdata/func_named_as_value_runs.txt`).
 
 ## Formatting an interpolated field
 

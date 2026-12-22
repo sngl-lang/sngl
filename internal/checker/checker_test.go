@@ -1266,13 +1266,12 @@ import . "sngl:ui"
 var n = 0
 var flag = false
 
-func bump() int {
+func bump() {
 	n = 5
 	n += 1
 	n++
 	n--
 	flag!!
-	return n
 }
 
 component main node {
@@ -1282,6 +1281,23 @@ component main node {
 
 	effect(@mount { n = 1 })
 	button(text="go", @click { flag!! })
+}
+`)
+}
+
+func TestAValueFuncMayAskTheHost(t *testing.T) {
+	expectNoErrors(t, `
+import dialog "sngl:dialog"
+import . "sngl:ui"
+
+func sure() bool {
+	return dialog.Alert.confirm("Delete?")
+}
+
+component main node {
+	var kept = true
+
+	button(text="{kept}", @click { kept = !sure() })
 }
 `)
 }

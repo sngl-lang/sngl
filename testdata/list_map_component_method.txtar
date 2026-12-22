@@ -874,7 +874,7 @@ window.__sngl_boot = () => {
   var $0 = document.getElementById("$0");
   var __n0 = document.querySelector('[data-sngl-id="__n0"]');
   $0.addEventListener("click", function() {
-    state.got__inst0 = [4, 5].map(tag__inst0).join(",");
+    state.got__inst0 = [4, 5].map(((x) => main_tag__inst0(state, x))).join(",");
     __n0.textContent = state.got__inst0;
   });
   function __sngl_init() {
@@ -892,4 +892,4 @@ pass sha256:785e19e11f7eba6111e5d4417a55f88a
 -- run/kotlin/android --
 pass sha256:e9301cbcbd2580255fbaff9b405aadb2
 -- run/none/html --
-pass sha256:919c6761dfc6216ed94908902e568bdd
+pass sha256:a00c5cae024089c3577adfa49ff67db6

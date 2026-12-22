@@ -52,6 +52,7 @@ var passes = []pass{
 	// what the program wrote. After passHoistState, which turns a view block's
 	// local into a var whose initializer it reaches.
 	passValueCopy,
+	passNativeValues,
 	passForeignPrimitive,
 	passNavigationValues,
 	passNavigationHrefs,

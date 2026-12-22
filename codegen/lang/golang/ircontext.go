@@ -41,12 +41,8 @@ type GoIRContext struct {
 
 	// FreeFuncScope makes calls to component/window-scoped user funcs and
 	// computeds render as free, exported package-level functions
-	// (`Fib(n-1)`) rather than Model-receiver methods (`m.fib(n-1)`). Set by
-	// hosts that emit user funcs as free functions in a separate package —
-	// today only the android `go { android() }` go-lib (gomobile bind)
-	// module. Without it a recursive or mutually-recursive go-lib func
-	// renders its call with an `m.` receiver that has no binding in the free
-	// function, producing Go that does not compile.
+	// (`Fib(n-1)`) rather than Model-receiver methods (`m.fib(n-1)`), as in a
+	// program with no model to hold them (WriteProgram).
 	FreeFuncScope bool
 
 	// Wrapping is the import path of the package of Go wrappers of C

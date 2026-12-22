@@ -13,7 +13,7 @@ targets bubbletea fyne gtk4 html android
 // the emitted name and not by the written one; `sum` recurses; `outer` reaches
 // a second level down. None of them is pure, because passInlinePure folds a
 // pure nested func into its caller and hides the whole question -- `log` is
-// there to be written and not to be read back.
+// there to be read.
 
 import . "sngl:test"
 import . "sngl:ui"
@@ -24,16 +24,14 @@ component main node {
 
     func step(a int) int {
         func mark(k int) int {
-            log = log + "!"
-            return k * 2
+            return k * 2 + log.length()
         }
         return mark(a) + 1
     }
 
     func reset(a int) int {
         func mark(k int) int {
-            log = log + "?"
-            return k - 1
+            return k - 1 - log.length()
         }
         return mark(a)
     }
@@ -41,8 +39,7 @@ component main node {
     func outer(a int) int {
         func sum(k int) int {
             func note(j int) int {
-                log = log + "."
-                return j
+                return j + log.length()
             }
             if k <= 0 {
                 return 0
@@ -54,6 +51,7 @@ component main node {
 
     effect(@mount {
         total = step(3) + reset(10) + outer(3)
+        log = "!"
     })
 
     text(value="{log}{total}")
@@ -81,6 +79,7 @@ import (
 	"fmt"
 	"image/color"
 	"os"
+	"unicode/utf8"
 )
 
 func snglOptEqual[T comparable](p, q *T) bool {
@@ -482,18 +481,15 @@ func LineCap(height__l0 int, lines int) int {
 }
 
 func (m *Model) step__mark(k int) int {
-	m.log = (m.log + "!")
-	return (k * 2)
+	return ((k * 2) + utf8.RuneCountInString(m.log))
 }
 
 func (m *Model) reset__mark(k int) int {
-	m.log = (m.log + "?")
-	return (k - 1)
+	return ((k - 1) - utf8.RuneCountInString(m.log))
 }
 
 func (m *Model) outer__sum__note(j int) int {
-	m.log = (m.log + ".")
-	return j
+	return (j + utf8.RuneCountInString(m.log))
 }
 
 func (m *Model) outer__sum(k int) int {
@@ -505,6 +501,7 @@ func (m *Model) outer__sum(k int) int {
 
 func (m *Model) __effect0_mount() {
 	m.total = ((m.step(3) + m.reset(10)) + m.outer(3))
+	m.log = "!"
 }
 
 func (m *Model) __effect0_down() {
@@ -653,6 +650,7 @@ import (
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/widget"
 	"os"
+	"unicode/utf8"
 )
 
 type ErrorEvent struct {
@@ -724,21 +722,15 @@ func (m *Model) outer(a int) int {
 }
 
 func (m *Model) step__mark(k int) int {
-	m.log = (m.log + "!")
-	m.__n0.SetText((m.log + fmt.Sprint(m.total)))
-	return (k * 2)
+	return ((k * 2) + utf8.RuneCountInString(m.log))
 }
 
 func (m *Model) reset__mark(k int) int {
-	m.log = (m.log + "?")
-	m.__n0.SetText((m.log + fmt.Sprint(m.total)))
-	return (k - 1)
+	return ((k - 1) - utf8.RuneCountInString(m.log))
 }
 
 func (m *Model) outer__sum__note(j int) int {
-	m.log = (m.log + ".")
-	m.__n0.SetText((m.log + fmt.Sprint(m.total)))
-	return j
+	return (j + utf8.RuneCountInString(m.log))
 }
 
 func (m *Model) outer__sum(k int) int {
@@ -750,6 +742,8 @@ func (m *Model) outer__sum(k int) int {
 
 func (m *Model) __effect0_mount() {
 	m.total = ((m.step(3) + m.reset(10)) + m.outer(3))
+	m.__n0.SetText((m.log + fmt.Sprint(m.total)))
+	m.log = "!"
 	m.__n0.SetText((m.log + fmt.Sprint(m.total)))
 }
 
@@ -3696,21 +3690,15 @@ func __after_sngl_platform_gtk4__hear() {
 }
 
 func Step__mark(k int) int {
-	m.log = (m.log + "!")
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), (m.log + fmt.Sprint(m.total)))
-	return (k * 2)
+	return ((k * 2) + utf8.RuneCountInString(m.log))
 }
 
 func Reset__mark(k int) int {
-	m.log = (m.log + "?")
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), (m.log + fmt.Sprint(m.total)))
-	return (k - 1)
+	return ((k - 1) - utf8.RuneCountInString(m.log))
 }
 
 func Outer__sum__note(j int) int {
-	m.log = (m.log + ".")
-	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), (m.log + fmt.Sprint(m.total)))
-	return j
+	return (j + utf8.RuneCountInString(m.log))
 }
 
 func Outer__sum(k int) int {
@@ -3722,6 +3710,8 @@ func Outer__sum(k int) int {
 
 func __effect0_mount() {
 	m.total = ((Step(3) + Reset(10)) + Outer(3))
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), (m.log + fmt.Sprint(m.total)))
+	m.log = "!"
 	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.__n0)), (m.log + fmt.Sprint(m.total)))
 }
 
@@ -3893,18 +3883,9 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
     fun step(a: Int): Int = (step__mark(a) + 1)
     fun reset(a: Int): Int = reset__mark(a)
     fun outer(a: Int): Int = outer__sum(a)
-    fun step__mark(k: Int): Int {
-        log = (log + "!")
-        return (k * 2)
-    }
-    fun reset__mark(k: Int): Int {
-        log = (log + "?")
-        return (k - 1)
-    }
-    fun outer__sum__note(j: Int): Int {
-        log = (log + ".")
-        return j
-    }
+    fun step__mark(k: Int): Int = ((k * 2) + log.length)
+    fun reset__mark(k: Int): Int = ((k - 1) - log.length)
+    fun outer__sum__note(j: Int): Int = (j + log.length)
     fun outer__sum(k: Int): Int {
         if ((k <= 0)) {
         	return 0
@@ -3935,6 +3916,7 @@ fun MainScreen(state: MainScreenState = remember { MainScreenState() }) {
     Column {
         DisposableEffect(Unit) {
             state.total = ((state.step(3) + state.reset(10)) + state.outer(3))
+            state.log = "!"
             onDispose {
             }
         }
@@ -4021,19 +4003,13 @@ window.__sngl_boot = () => {
     return outer__sum(a);
   }
   function step__mark(k) {
-    state.log = state.log + "!";
-    __n0.textContent = state.log + String(state.total);
-    return k * 2;
+    return k * 2 + state.log.length;
   }
   function reset__mark(k) {
-    state.log = state.log + "?";
-    __n0.textContent = state.log + String(state.total);
-    return k - 1;
+    return k - 1 - state.log.length;
   }
   function outer__sum__note(j) {
-    state.log = state.log + ".";
-    __n0.textContent = state.log + String(state.total);
-    return j;
+    return j + state.log.length;
   }
   function outer__sum(k) {
     if (k <= 0) {
@@ -4045,6 +4021,8 @@ window.__sngl_boot = () => {
   }
   function __effect0_mount() {
     state.total = main_step(state, 3) + main_reset(state, 10) + main_outer(state, 3);
+    __n0.textContent = state.log + String(state.total);
+    state.log = "!";
     __n0.textContent = state.log + String(state.total);
   }
   if (typeof window !== "undefined") {
@@ -4107,17 +4085,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:be3f0940dac086e565cbfca400f7b291
+pass sha256:4e7c029ce5cc1d63689e724b712c7b9f
 -- run/go/fyne --
-pass sha256:24d88d295148fd8f908044f152cc4f1c
+pass sha256:ff8a2beb466bd245bdfb3cc1d29b2afc
 -- run/go/gtk4 --
-pass sha256:29d75d539734c9cf048316f9344ff82d
+pass sha256:b5e2267f62c448f5e4d24fb5f3dbafbb
 -- run/kotlin/android --
-pass sha256:6bf3b96227a844e239257094f5c3c725
+pass sha256:fc4e1bfb1b392e954a6835c4d5343bfe
 -- run/none/html --
-pass sha256:ec9582d646c8ca2e5e3729f7da834c67
+pass sha256:817ea2f2e61100da0c3471373638f62f
 -- testrun/html/none/component_nested_func.sngl/main/1 --
-sha256:c5a32d75c962a38157ac6dde3f834c68
+sha256:0f8a9a52e5cc3924f53bbf5c3c2a127c
 {
   "results": [
     {

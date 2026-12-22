@@ -1410,6 +1410,7 @@ import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
 	"duckfam.us/sngl/pkg/go/snglopt"
 	"duckfam.us/sngl/pkg/go/snglparse"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"os"
 	"runtime"
@@ -1789,7 +1790,7 @@ func _rtFireDay(c cgo.Widget, day string) {
 	if day != "" {
 		at := ParseDate(day)
 		if at != nil {
-			SelectDay(c, snglopt.Or(snglparse.Int(string([]rune((*(at)).Format("2006-01-02"))[0:4]), 10), 0), snglopt.Or(snglparse.Int(string([]rune((*(at)).Format("2006-01-02"))[5:7]), 10), 0), snglopt.Or(snglparse.Int(string([]rune((*(at)).Format("2006-01-02"))[8:10]), 10), 0))
+			SelectDay(c, snglopt.Or(snglparse.Int(snglstring.Substring((*(at)).Format("2006-01-02"), 0, 4), 10), 0), snglopt.Or(snglparse.Int(snglstring.Substring((*(at)).Format("2006-01-02"), 5, 7), 10), 0), snglopt.Or(snglparse.Int(snglstring.Substring((*(at)).Format("2006-01-02"), 8, 10), 10), 0))
 		}
 	}
 	_rtSignalEmit(c, "day-selected")
@@ -2009,15 +2010,15 @@ func _applyLook(w cgo.Widget, look Look) {
 
 func ParseDate(s string) *time.Time {
 	var unset *time.Time
-	if ((utf8.RuneCountInString(s) != 10) || (string([]rune(s)[4:5]) != "-")) || (string([]rune(s)[7:8]) != "-") {
+	if ((utf8.RuneCountInString(s) != 10) || (snglstring.Substring(s, 4, 5) != "-")) || (snglstring.Substring(s, 7, 8) != "-") {
 		return unset
 	}
-	if !_digits(((string([]rune(s)[0:4]) + string([]rune(s)[5:7])) + string([]rune(s)[8:10]))) {
+	if !_digits(((snglstring.Substring(s, 0, 4) + snglstring.Substring(s, 5, 7)) + snglstring.Substring(s, 8, 10))) {
 		return unset
 	}
-	var y int = snglopt.Or(snglparse.Int(string([]rune(s)[0:4]), 10), 0)
-	var m__l0 int = snglopt.Or(snglparse.Int(string([]rune(s)[5:7]), 10), 0)
-	var d int = snglopt.Or(snglparse.Int(string([]rune(s)[8:10]), 10), 0)
+	var y int = snglopt.Or(snglparse.Int(snglstring.Substring(s, 0, 4), 10), 0)
+	var m__l0 int = snglopt.Or(snglparse.Int(snglstring.Substring(s, 5, 7), 10), 0)
+	var d int = snglopt.Or(snglparse.Int(snglstring.Substring(s, 8, 10), 10), 0)
 	if (((m__l0 < 1) || (m__l0 > 12)) || (d < 1)) || (d > _daysIn(y, m__l0)) {
 		return unset
 	}
@@ -2543,7 +2544,7 @@ func _digits(t string) bool {
 	if t == "" {
 		return true
 	}
-	return ((strings.Index("0123456789", string([]rune(t)[0:1])) >= 0) && _digits(string([]rune(t)[1:utf8.RuneCountInString(t)])))
+	return ((strings.Index("0123456789", snglstring.Substring(t, 0, 1)) >= 0) && _digits(snglstring.Substring(t, 1, utf8.RuneCountInString(t))))
 }
 
 func _daysIn(y int, m__l0 int) int {
@@ -4422,7 +4423,7 @@ func __effect0_up() {
 
 func __effect1_mount() {
 	if m.__effect1_key != nil {
-		SelectDay(m.day, snglopt.Or(snglparse.Int(string([]rune((*(m.__effect1_key)).Format("2006-01-02"))[0:4]), 10), 0), snglopt.Or(snglparse.Int(string([]rune((*(m.__effect1_key)).Format("2006-01-02"))[5:7]), 10), 0), snglopt.Or(snglparse.Int(string([]rune((*(m.__effect1_key)).Format("2006-01-02"))[8:10]), 10), 0))
+		SelectDay(m.day, snglopt.Or(snglparse.Int(snglstring.Substring((*(m.__effect1_key)).Format("2006-01-02"), 0, 4), 10), 0), snglopt.Or(snglparse.Int(snglstring.Substring((*(m.__effect1_key)).Format("2006-01-02"), 5, 7), 10), 0), snglopt.Or(snglparse.Int(snglstring.Substring((*(m.__effect1_key)).Format("2006-01-02"), 8, 10), 10), 0))
 	}
 }
 
@@ -5460,7 +5461,7 @@ pass sha256:f0dc849dfd2f6330819bea06151e2945
 -- run/go/fyne --
 pass sha256:4787dec1ae8c8727b720225475330cb7
 -- run/go/gtk4 --
-pass sha256:20f995dd1e576eaed3668620be1fd5a2
+pass sha256:160c9c463a700760f9857df0818d4053
 -- run/kotlin/android --
 pass sha256:918b0aff47b791cb7c593a80a0a7bed5
 -- run/none/html --

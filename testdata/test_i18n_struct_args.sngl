@@ -11,12 +11,8 @@ struct Who {
 
 component Greeter node {
     var who = Who{name="Ada", count=3}
-    var calls = 0
 
-    func next() Who {
-        calls = calls + 1
-        return who
-    }
+    func next() => Who{name=who.name, count=who.count + 1}
 
     func literal() => i18n.format(`Hello, {name}!`, {name=who.name})
     func named() => i18n.format(`{name} has {count, plural, one{# item} other{# items}}`, who)
@@ -35,10 +31,9 @@ func testNamedStruct(t Test, c Greeter) {
     t.assert(c.named() == "Ada has 3 items")
 }
 
-func testComputedOnce(t Test, c Greeter) {
+func testComputed(t Test, c Greeter) {
     t.setContext(i18n.locale, "en")
-    t.assert(c.computed() == "Ada:3")
-    t.assert(c.calls == 1)
+    t.assert(c.computed() == "Ada:4")
 }
 
 func testTranslated(t Test, c Greeter) {

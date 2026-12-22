@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/buildhost"
 )
 
 // BuildWASM compiles a Go package to WASM with JS bindings for the specified functions.
@@ -22,8 +23,11 @@ func (t *Translator) BuildWASM(projectDir, importPath string, funcs []codegen.WA
 	if err != nil {
 		return nil, err
 	}
-	dirName := ".sngl-wasm-" + filepath.Base(importPath)
-	tmpDir := filepath.Join(absProject, dirName)
+	scratch, err := buildhost.Scratch(absProject)
+	if err != nil {
+		return nil, err
+	}
+	tmpDir := filepath.Join(scratch, "wasm-"+filepath.Base(importPath))
 	if err := os.MkdirAll(tmpDir, 0o755); err != nil {
 		return nil, fmt.Errorf("creating wasm temp dir: %w", err)
 	}
@@ -39,7 +43,7 @@ func (t *Translator) BuildWASM(projectDir, importPath string, funcs []codegen.WA
 	defer cancel()
 
 	slog.Info("exec", "cmd", "go build (wasm)", "pkg", importPath, "dir", absProject)
-	cmd := exec.CommandContext(ctx, "go", "build", "-o", wasmPath, "./"+dirName+"/")
+	cmd := exec.CommandContext(ctx, "go", "build", "-o", wasmPath, "./"+buildhost.ScratchDir+"/"+filepath.Base(tmpDir))
 	cmd.Dir = absProject
 	cmd.Env = append(os.Environ(), "GOOS=js", "GOARCH=wasm")
 	if out, err := cmd.CombinedOutput(); err != nil {

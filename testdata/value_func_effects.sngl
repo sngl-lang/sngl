@@ -1,0 +1,97 @@
+// What a function that returns a value may still do: write what is its own,
+// directly or through an action it calls, hand out an action it does not run,
+// and have an effect that is the host's rather than the program's.
+import async "sngl:async"
+import http "sngl:http"
+import "sngl:test"
+import ui "sngl:ui"
+
+var n = 0
+
+struct Stack {
+    items  list[int] = []
+    pushes int = 0
+
+    func add(x int) {
+        items.push(x)
+        pushes += 1
+    }
+}
+
+func set(x ref[int], v int) {
+    *x = v
+}
+
+func own() int {
+    var x = 0
+    set(&x, 4)
+    var xs = [1, 2]
+    xs.push(3)
+    xs[0] = 5
+    for var &e = xs {
+        e += 1
+    }
+    var s = Stack{}
+    s.add(x)
+    s.items[0] += 1
+    s.pushes += 10
+    return xs[0] + xs.length() + s.items[0] + s.pushes
+}
+
+func grown(xs list[int]) list[int] {
+    xs.push(9)
+    return xs
+}
+
+func run(f func()) int {
+    f()
+    return 1
+}
+
+func runsItsOwn() int {
+    var x = 0
+    var ran = run(func() { x = 3 })
+    var again = func() { x += 1 }
+    again()
+    return x + ran
+}
+
+func setter(v int) func() {
+    return func() { n = v }
+}
+
+func load(url string) async.Result[http.Response] {
+    var life = async.begin()
+    var r = http.get(url, life=life)
+    life.end()
+    return r
+}
+
+component page ui.node {
+    var body = ""
+
+    ui.button #del(text="Delete", @click { body = "" })
+    ui.text(value=body)
+}
+
+func testItsOwn(t test.Test) {
+    t.assert(own() == 6 + 3 + 5 + 11)
+    t.assert(runsItsOwn() == 5)
+}
+
+func testAParameterIsACopy(t test.Test) {
+    var xs = [1]
+    t.assert(grown(xs).length() == 2)
+    t.assert(xs.length() == 1)
+}
+
+func testAnActionHandedOut(t test.Test) {
+    var f = setter(7)
+    t.assert(n == 0)
+    f()
+    t.assert(n == 7)
+}
+
+ui.app {
+    page
+}

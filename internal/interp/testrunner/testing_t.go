@@ -67,7 +67,7 @@ func (tv *testingT) CallMethod(env *interp.Env, method string, args []ir.Expr) (
 		}
 		lv, ok := predVal.(*interp.LambdaValue)
 		if !ok {
-			return nil, fmt.Errorf("t.wait() first argument must be a function, got %T", predVal)
+			return nil, fmt.Errorf("t.wait() first argument must be a function, got %s", interp.ValueTypeName(predVal))
 		}
 		timeoutVal, err := env.Eval(args[1])
 		if err != nil {
@@ -134,13 +134,14 @@ func (tv *testingT) CallMethod(env *interp.Env, method string, args []ir.Expr) (
 		// position. Extract the *ir.Context handle without evaluating it.
 		cr, ok := args[0].(*ir.ContextRead)
 		if !ok {
-			return nil, fmt.Errorf("t.setContext() first argument must be a context name, got %T", args[0])
+			return nil, fmt.Errorf("t.setContext() first argument must be a context name")
 		}
 		val, err := env.Eval(args[1])
 		if err != nil {
 			return nil, err
 		}
 		env.SetContext(cr.Ref.Raw, val)
+		env.Redraws()
 		tv.locale = env.Locale // sync locale field if "locale" context was set
 		if tv.contextOverrides == nil {
 			tv.contextOverrides = make(map[*ir.Context]any)
@@ -173,10 +174,11 @@ func (tv *testingT) CallMethod(env *interp.Env, method string, args []ir.Expr) (
 		}
 		loc, ok := locVal.(string)
 		if !ok {
-			return nil, fmt.Errorf("t.setLocale() argument must be a string, got %T", locVal)
+			return nil, fmt.Errorf("t.setLocale() argument must be a string, got %s", interp.ValueTypeName(locVal))
 		}
 		tv.locale = loc
 		env.Locale = loc
+		env.Redraws()
 		return nil, nil
 
 	case "snapshot":
@@ -189,7 +191,7 @@ func (tv *testingT) CallMethod(env *interp.Env, method string, args []ir.Expr) (
 		}
 		name, ok := nameVal.(string)
 		if !ok {
-			return nil, fmt.Errorf("t.snapshot() argument must be a string, got %T", nameVal)
+			return nil, fmt.Errorf("t.snapshot() argument must be a string, got %s", interp.ValueTypeName(nameVal))
 		}
 		// Locate the component instance under test.
 		cv := tv.comp
@@ -243,7 +245,7 @@ func (tv *testingT) CallMethod(env *interp.Env, method string, args []ir.Expr) (
 		}
 		lv, ok := fn.(*interp.LambdaValue)
 		if !ok {
-			return nil, fmt.Errorf("t.test() second argument must be a function, got %T", fn)
+			return nil, fmt.Errorf("t.test() second argument must be a function, got %s", interp.ValueTypeName(fn))
 		}
 
 		start := time.Now()
@@ -291,7 +293,7 @@ func (tv *testingT) recordFailure(ae *interp.AssertError, fatal bool) {
 		return
 	}
 	line := 0
-	if a := interp.IRASTOf(ae.Expr); a != nil {
+	if a := ir.ExprAST(ae.Expr); a != nil {
 		line = a.ExprPos().Line
 	}
 	tv.result.Failures = append(tv.result.Failures, codegen.TestFailure{

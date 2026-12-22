@@ -51,15 +51,13 @@ struct Stack {
         add(x)
     }
 
-    // A method that writes `this` and returns a value of its own.
-    func pop() int {
-        var top = this.items[this.items.length() - 1]
+    func pop() {
         this.items.remove(this.items.length() - 1)
-        return top
     }
 
     // One that only reads `this` writes nothing back.
     func size() => this.items.length()
+    func top() => this.items[this.items.length() - 1]
 }
 
 // A named parameter is a value; `ref[T]` is the caller's cell.
@@ -118,7 +116,8 @@ component box ui.node {
     func methods() {
         st.add(1)
         st.addTwice(2)
-        var top = st.pop()
+        var top = st.top()
+        st.pop()
         out = "{st.items.length()} {st.pushes} {top} {st.size()}"
     }
 
@@ -181,7 +180,7 @@ ui.app {
     box
 }
 -- testrun/android/kotlin/app.sngl/box/1 --
-sha256:e264bdd374eb0cf796845252e54294a5
+sha256:ff1153d298e17a723a87aad0df7ca2b5
 {
   "results": [
     {
@@ -207,7 +206,7 @@ sha256:e264bdd374eb0cf796845252e54294a5
   ]
 }
 -- testrun/bubbletea/go/app.sngl/box/1 --
-sha256:a94e55fc00ae0c3edd602da4e2b3afe9
+sha256:8509afa09cc1db951c869798399ce55b
 {
   "results": [
     {
@@ -233,7 +232,7 @@ sha256:a94e55fc00ae0c3edd602da4e2b3afe9
   ]
 }
 -- testrun/fyne/go/app.sngl/box/1 --
-sha256:240c09c645d9503447d16883241b3768
+sha256:36f0c6baab19455c5e7207734d252256
 {
   "results": [
     {
@@ -259,7 +258,7 @@ sha256:240c09c645d9503447d16883241b3768
   ]
 }
 -- testrun/gtk4/go/app.sngl/box/1 --
-sha256:20e7c248d4a1568cdb91f5a934574d01
+sha256:86fe5b2cfa2aa97aebc6fada900bb429
 {
   "results": [
     {
@@ -285,7 +284,7 @@ sha256:20e7c248d4a1568cdb91f5a934574d01
   ]
 }
 -- testrun/html/none/app.sngl/box/1 --
-sha256:269bad77b893fbddb8d6a0e0d4403a25
+sha256:3ffa872e6a69b5868f9d5a3b4459206c
 {
   "results": [
     {

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/assertmsg"
 	"duckfam.us/sngl/ir"
 )
 
@@ -341,8 +342,20 @@ func lowerTestAssert(call *ir.CallStmt, gc *GoIRContext) (string, bool) {
 	if len(c.Args) != 2 {
 		return "", false
 	}
-	exprGo := gc.EvalExpr(c.Args[1].Value)
-	return fmt.Sprintf("if !(%s) { %s.%s(\"%s failed: %%s\", %q) }", exprGo, testRecv(c, gc), method, name, exprGo), true
+	format, args := name+" failed: ", ""
+	for _, p := range assertmsg.Of(c.Args[1].Value, assertmsg.Written(call.AST), assertmsg.Scalar) {
+		if p.Value == nil {
+			format += strings.ReplaceAll(p.Text, "%", "%%")
+			continue
+		}
+		verb := "%v"
+		if p.Value.ExprType().Kind == ir.TypeString {
+			verb = "%q"
+		}
+		format += verb
+		args += ", " + gc.EvalExpr(p.Value)
+	}
+	return fmt.Sprintf("if !(%s) { %s.%s(%q%s) }", gc.EvalExpr(c.Args[1].Value), testRecv(c, gc), method, format, args), true
 }
 
 // testInstanceVar names the component a test drives. Deliberately not a name

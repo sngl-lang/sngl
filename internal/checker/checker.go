@@ -466,8 +466,11 @@ type checker struct {
 	propDefaultsChecked map[*ir.Component]bool
 	// selfMarks and componentMarks are what #[kt.self] and
 	// #[android.component] said, held for checkHostClass to pair.
-	selfMarks      map[*ir.Var]selfMark
-	componentMarks map[*ir.Component]componentMark
+	selfMarks map[*ir.Var]selfMark
+	// untrackedLocals are the vars declared in a block that are marked
+	// #[macro.untracked], which is refused in a body that is no view.
+	untrackedLocals []*ir.Var
+	componentMarks  map[*ir.Component]componentMark
 	// filterMarks are the intent filters #[android.intentFilter] and
 	// #[android.launcher] said of each component, in the order written, held
 	// for checkHostClass to put on its class. Made at the first.
@@ -1191,6 +1194,20 @@ func compDeclPos(comp *ir.Component) ast.Pos {
 		return comp.AST.Pos
 	}
 	return ast.Pos{}
+}
+
+// claimVar rules on a var's name in the scope registerVars binds it in: the
+// package's, or a body's, where any name already bound is a duplicate.
+func (c *checker) claimVar(pos ast.Pos, name string) bool {
+	if c.scope == c.symtab.Root {
+		return c.claimTopLevel(name, pos, bindDecl, "")
+	}
+	c.rejectReservedName(pos, name)
+	prev, dup := c.scope.LookupLocal(name)
+	if dup {
+		c.error(pos, "%q redeclared in this scope (previous declaration at %s)", name, declPos(prev))
+	}
+	return !dup
 }
 
 // bindVar binds a var or const from a registration path that serves both file
@@ -2724,8 +2741,7 @@ func (c *checker) registerVars(decl *ast.VarDecl) {
 		anyAt := c.holdAny(decl, func() { typ = c.varSpecType(spec.Pos, spec.Names, spec.Type, spec.Default) })
 		var vars []*ir.Var
 		for _, name := range spec.Names {
-			if _, exists := c.scope.LookupLocal(name); exists {
-				c.error(decl.Pos, "duplicate declaration of %q", name)
+			if !c.claimVar(decl.Pos, name) {
 				continue
 			}
 			v := &ir.Var{
@@ -2737,7 +2753,7 @@ func (c *checker) registerVars(decl *ast.VarDecl) {
 			c.applyMarks(decl, v)
 			c.refuseVarHandlers(spec, name)
 			c.declPkg().Vars = append(c.declPkg().Vars, v)
-			c.bindVar(decl.Pos, v)
+			c.bindDeclared(true, v)
 			vars = append(vars, v)
 		}
 		if len(vars) > 0 {
@@ -4181,20 +4197,22 @@ func (c *checker) finishDeclarations(pkg *ir.Package) {
 			if !hasDeclaredBody(fn) {
 				continue
 			}
-			if p := highestCalledPurity(fn); p > fn.Purity {
-				fn.Purity = p
+			if raiseToCalled(fn) {
 				changed = true
 			}
 		}
 	}
 
 	c.checkConstFuncs(allFuncs)
+	c.checkValueFuncWrites(pkg, c.declaredFuncs(pkg))
 	c.checkApplicationFuncs(pkg)
 	c.reportImpureViewSpreads()
 	c.reportImpureMatchSubjects()
 
 	// After the fixpoint, because the rule reads what a handler writes through
 	// the functions it calls and those sets are only complete now.
+	c.refuseUntrackedLocals(pkg)
+	c.checkUntrackedInViews(pkg)
 	c.checkEffectSelfRekey(pkg)
 	c.checkEffectChanges(pkg)
 

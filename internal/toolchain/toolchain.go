@@ -365,11 +365,11 @@ func Exec(ctx context.Context, files map[string][]byte, lang, platform string, r
 			return "", nil, err
 		}
 	}
-	bin, err := os.MkdirTemp("", "sngl-exec")
+	bin, removeBin, err := codegen.WorkDir("exec")
 	if err != nil {
 		return "", nil, err
 	}
-	defer os.RemoveAll(bin)
+	defer removeBin()
 	program := filepath.Join(bin, "app")
 
 	token, err := codegen.AcquireBuildToken(ctx)
