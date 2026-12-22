@@ -68,20 +68,21 @@ func Plain(src ast.Expr) string { return "wanted true, got false" + parens(sourc
 // source as written. shows says whether the target can write a value of a
 // type. An expression lowering rewrote no longer has the shape its source had,
 // so it is reported by the source alone.
-func Of(e ir.Expr, written ast.Expr, shows func(*ir.Type) bool) []Part {
-	if b, ok := e.(*ir.Binary); ok && opSymbol[b.Op] != "" && b.AST != nil && ast.Expr(b.AST) == written {
-		parts := Compare(b)
-		for _, p := range parts {
-			if p.Value != nil && !shows(p.Value.ExprType()) {
-				return text(Plain(written))
-			}
-		}
-		return parts
+func Of(e ir.Expr, written ast.Expr) []Part {
+	if b, ok := e.(*ir.Binary); ok && ShowsOperands(b, written) {
+		return Compare(b)
 	}
 	if u, ok := written.(*ast.UnaryExpr); ok && u.Op == ast.UnaryNot {
 		return text("didn't want true" + parens(source(u.Operand)))
 	}
 	return text(Plain(written))
+}
+
+// ShowsOperands says whether e's message on a compiled target holds its
+// operands' values, rather than its source alone.
+func ShowsOperands(e *ir.Binary, written ast.Expr) bool {
+	return opSymbol[e.Op] != "" && e.AST != nil && ast.Expr(e.AST) == written &&
+		scalar(e.Left.ExprType()) && scalar(e.Right.ExprType())
 }
 
 // Written is the expression stmt's assertion was written with, or nil for one
@@ -96,7 +97,7 @@ func Written(stmt ast.Stmt) ast.Expr {
 }
 
 // Scalar says whether t is a type every language writes a value of itself.
-func Scalar(t *ir.Type) bool {
+func scalar(t *ir.Type) bool {
 	if t == nil {
 		return false
 	}

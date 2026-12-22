@@ -188,6 +188,8 @@ var passes = []pass{
 	// After every pass that makes or reads a node operation, each of which it
 	// writes as the protocol call it carries.
 	passPlacement,
+	// After every inliner, which would put a bound operand back.
+	passAssertOperands,
 	// Last: it reads every body the passes above finished rewriting.
 	passMutatedVars,
 	passCSE,

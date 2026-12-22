@@ -324,7 +324,7 @@ func lowerTestAssert(call *ir.CallStmt, surf TestSurface, compRecvs map[string]b
 func assertMessage(call *ir.CallStmt, name string, surf TestSurface, compRecvs map[string]bool) string {
 	out := name + " failed: "
 	var parts []string
-	for _, p := range assertmsg.Of(call.Call.Args[1].Value, assertmsg.Written(call.AST), assertmsg.Scalar) {
+	for _, p := range assertmsg.Of(call.Call.Args[1].Value, assertmsg.Written(call.AST)) {
 		if p.Value == nil {
 			out += p.Text
 			continue

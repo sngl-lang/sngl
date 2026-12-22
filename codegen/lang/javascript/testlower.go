@@ -281,7 +281,7 @@ func lowerTestAssert(pkg *ir.Package, s ir.Stmt, t string, jc *JsIRContext) (str
 func assertMessage(cs *ir.CallStmt, name string, jc *JsIRContext) string {
 	out := name + " failed: "
 	var parts []string
-	for _, p := range assertmsg.Of(cs.Call.Args[1].Value, assertmsg.Written(cs.AST), assertmsg.Scalar) {
+	for _, p := range assertmsg.Of(cs.Call.Args[1].Value, assertmsg.Written(cs.AST)) {
 		if p.Value == nil {
 			out += p.Text
 			continue

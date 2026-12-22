@@ -246,7 +246,7 @@ func assertMessage(ctx *Context, e ir.Expr, written ast.Expr, name string) strin
 		}
 		out = "sngl_concat(" + out + ", " + s + ")"
 	}
-	for _, p := range assertmsg.Of(e, written, assertmsg.Scalar) {
+	for _, p := range assertmsg.Of(e, written) {
 		if p.Value == nil {
 			text += p.Text
 			continue
