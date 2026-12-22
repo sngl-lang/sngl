@@ -542,7 +542,7 @@ sha256:82a98baeedfe8a5945da4521c7bcc64d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/Calculator/1 --
-sha256:38678088a612d6ec18648eee24c8ee11
+sha256:86f527c6cd7eab0a0b6fa3a81e3c3410
 {
   "results": [
     {
@@ -588,7 +588,7 @@ sha256:0cef2254c443b1148c2effb327c61b8d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/2 --
-sha256:8ab50a116f585f63a3b3b4410e0adeb7
+sha256:81699de3d90acd210d59d1eacdc0d3aa
 {
   "results": [
     {
@@ -1044,7 +1044,7 @@ sha256:c62c431305027145abe251deb8e10c9f
   ]
 }
 -- testrun/fyne/go/app.sngl/Calculator/1 --
-sha256:b3371146e8fb9d0863b64f1e3fefe2fd
+sha256:12ac1b132248a7a30ad5dd1f80c2c794
 {
   "results": [
     {
@@ -1090,7 +1090,7 @@ sha256:3fe4265caf27dbc94b77a0e4aa23759d
   ]
 }
 -- testrun/fyne/go/app.sngl/_/2 --
-sha256:1e5c6de3d9bf28b1ed720ba676352e73
+sha256:f245f96b44d9de8666b4ac46f8bdf331
 {
   "results": [
     {
@@ -1546,7 +1546,7 @@ sha256:d3dece8c635496324e7a222d201ce242
   ]
 }
 -- testrun/gtk4/go/app.sngl/Calculator/1 --
-sha256:459d2c8cb3d802eeee79702efc28c9bb
+sha256:649b416ba75b0fae688a3f5a3d314f87
 {
   "results": [
     {
@@ -1592,7 +1592,7 @@ sha256:fe71100383cc7f7aa95b4d398520d415
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/2 --
-sha256:b54955826891a3062d7d01ad53589968
+sha256:9967bf30f337c0f987b5b5e3479a54ec
 {
   "results": [
     {
@@ -2048,7 +2048,7 @@ sha256:4f590a89fdee0dc9ccf13d06ebb801df
   ]
 }
 -- testrun/html/none/app.sngl/Calculator/1 --
-sha256:a5a8d228aff7751ec1ae900d9820275d
+sha256:e683112e5618cadd1a5661ea388ea7ff
 {
   "results": [
     {
@@ -2080,7 +2080,7 @@ sha256:ff27a3e9a97ab8448cb0e29b6f2ea228
   ]
 }
 -- testrun/html/none/app.sngl/_/1 --
-sha256:63dfc2034f9005d482eee50ca7ca3e01
+sha256:b4b951a41be52d9617cfeae6c4c35d5c
 {
   "results": [
     {
