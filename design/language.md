@@ -638,7 +638,9 @@ a `key` method nothing else calls. A pass that rebuilds a loop around new
 statements carries it over (`positionBlock`, `shape_draw`, the slot render), and
 one that replaces the loop's variables rewrites it with the body: an element
 bound with `&` still has its type's `key()`, which `passRefLoop` left reading
-the variable it had replaced with `list[idx]`.
+the variable it had replaced with `list[idx]`. It walks its indices from there
+on, so a splice that gives a body's loops their identities
+(`bindLoopIdentities`) leaves it alone.
 
 `lower.CopyIdentity(loops)` is the copy's key as its state and lifetimes know
 it: each loop's identity, or its index where it has none, joined by

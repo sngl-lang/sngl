@@ -302,8 +302,12 @@ func (r *refRewriter) rewriteExpr1(e ir.Expr) ir.Expr {
 			}
 			return r.rewriteExpr(x.Operand)
 		case ast.UnaryDeref:
-			// *p becomes p.value.
 			inner := r.rewriteExpr(x.Operand)
+			// A test's read of an `&` loop's element, which is the element.
+			if t := x.Operand.ExprType(); t != nil && t.Kind != ir.TypeRef && t.Equal(x.Type) {
+				return inner
+			}
+			// *p becomes p.value.
 			return &ir.Select{
 				Operand: inner,
 				Field:   "value",

@@ -157,9 +157,10 @@ type refLoopRewriter struct {
 // don't alias).
 func (r *refLoopRewriter) indexAccess() ir.Expr {
 	return &ir.Index{
-		Operand: cloneExpr(r.iter),
-		Idx:     &ir.Ident{Name: r.idxSym.Name, Type: ir.TypInt, Sym: ir.SymRef(r.idxSym)},
-		Type:    r.elemType,
+		Operand:  cloneExpr(r.iter),
+		Idx:      &ir.Ident{Name: r.idxSym.Name, Type: ir.TypInt, Sym: ir.SymRef(r.idxSym)},
+		Type:     r.elemType,
+		LoopElem: true,
 	}
 }
 

@@ -400,7 +400,13 @@ node of a slot body that reads state into a synthesized component
 reads becomes a prop, read at the site as the subtree wrote it (`liftValues`) -- a
 synthesized var such as the context lowering's `__ctx_locale` stays one, which
 html binds on the page rather than on `state` -- and the slot keeps the instances across renders as it
-keeps any other. passReactivity's `registerSlotBodyDeps` then subscribes such
+keeps any other. What it reads of an `&` loop's element (`ir.Index.LoopElem`) is
+one prop, `jobs[i].n`, and never the list and the index: each prop has a setter
+of its own, and a copy kept past a removal was handed the shorter list while it
+held its old index (`cmd/sngl/testdata/loop_identity_runs.txt`). An index the
+program wrote is still lifted read by read, since it may stand under a test of
+its range that the site does not make, and a component handed a list and an
+index into it by its caller is still set one prop at a time. passReactivity's `registerSlotBodyDeps` then subscribes such
 an instance's props to the vars they read rather than the slot to them, and a
 write hands every live instance at the site the new value through its setter
 (`liveUpdaters`, a loop over the site's registry). A prop reading something
