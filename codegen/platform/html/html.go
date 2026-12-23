@@ -2667,14 +2667,8 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	// instance would otherwise be written as an element lookup.
 	g.emitStaticInstances(b)
 
-	// An id can appear in both refs and loweredRefs; prefer the querySelector
-	// form, since emitting both is a duplicate `const __nN` that throws at
-	// parse time.
 	refs := g.collectReferencedIDs()
 	for _, id := range refs {
-		if _, lowered := g.loweredRefs[id]; lowered {
-			continue
-		}
 		if g.isStaticInstanceID(id) {
 			continue
 		}
@@ -3091,14 +3085,16 @@ func (g *htmlGen) collectReferencedIDs() []string {
 		if id == "" || seen[id] {
 			return
 		}
+		if g.pkg.LoweredID(id) {
+			g.loweredRefs[id] = true
+			return
+		}
 		seen[id] = true
 		ids = append(ids, id)
 	}
 
 	for _, u := range g.initWrites {
-		if id := g.updated[u.funcName]; g.pkg.LoweredID(id) {
-			g.loweredRefs[id] = true
-		} else if strings.HasPrefix(id, "$") {
+		if id := g.updated[u.funcName]; g.pkg.LoweredID(id) || strings.HasPrefix(id, "$") {
 			addID(id)
 		}
 		// Some updaters (for-else, if-else) manipulate a different element
