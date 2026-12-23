@@ -254,6 +254,9 @@ type loweredEffect struct {
 	// enter is an Enter bracket's one function (lowerEnter), which has no
 	// down or up.
 	enter *ir.Func
+	// forget drops the cells of the copies enter saw leave, nil where it keeps
+	// them.
+	forget *ir.Func
 	// group is the scope's settle entry point, which calls this bracket's two
 	// halves in their place among the others.
 	group *effectGroup
@@ -407,6 +410,7 @@ func joinEnters(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 		if at >= 0 {
 			into := firsts[at].Handler(ir.EffectMount)
 			into.Block = append(into.Block, n.Handler(ir.EffectMount).Block...)
+			firsts[at].CopyCells = append(firsts[at].CopyCells, n.CopyCells...)
 			continue
 		}
 		firsts = append(firsts, n)
@@ -674,6 +678,7 @@ func (st *effectState) lowerEnter(n *ir.NodeInst, o *ir.Owner, frames []effectFr
 	block := []ir.Stmt{&ir.Assign{Target: st.varIdent(fx.desired), Op: ast.AssignSet, Value: &ir.ListLit{Type: listT}}}
 	block = append(block, st.resetPaths(fx)...)
 	block = append(block, st.positionBlock(prefix, frames, leaf)...)
+	block = append(block, st.forgetCells(o, fx, n.CopyCells)...)
 	block = append(block, &ir.Assign{Target: st.varIdent(fx.live), Op: ast.AssignSet, Value: st.varIdent(fx.desired)})
 	block = append(block, st.keepPaths(fx)...)
 	fx.enter = &ir.Func{
@@ -685,6 +690,62 @@ func (st *effectState) lowerEnter(n *ir.NodeInst, o *ir.Owner, frames []effectFr
 	}
 	st.addFunc(o, fx.enter)
 	st.track(fx, key, frames)
+}
+
+// forgetCells drops the cells of a copy that left its loop, which the enter
+// alone sees go: it lists the copies the position no longer describes, and a
+// function the settle runs last, once the brackets inside them have read their
+// cells to unmount, removes each. Nothing is built for a loop keyed by
+// position, whose cells number no more than its longest list.
+//
+//	for __path = __effectN_livePaths {
+//	    if !__effectN_pathAt.contains(__path) { __effectN_left.push(__path) }
+//	}
+//
+//	func __effectN_forget() {
+//	    for __key = __effectN_left { <cell>.remove(__key) ... }
+//	    __effectN_left = []
+//	}
+func (st *effectState) forgetCells(o *ir.Owner, fx *loweredEffect, cells []*ir.Var) []ir.Stmt {
+	cells = slices.DeleteFunc(slices.Clone(cells), func(v *ir.Var) bool { return !slices.Contains(o.Vars, v) })
+	if len(cells) == 0 || !Keyed(fx.pathLoops) {
+		return nil
+	}
+	listT := ir.ListOf(ir.TypString)
+	left := &ir.Var{Name: fx.prefix + "_left", Type: listT, Init: &ir.ListLit{Type: listT}, Synthesized: true}
+	st.addVar(o, left)
+	ident := func(v *ir.LoopVar) ir.Expr {
+		return &ir.Ident{Name: v.Name, Type: v.Type, Sym: ir.SymRef(v), Synthesized: true}
+	}
+	key := &ir.LoopVar{Name: fx.prefix + "_gone", Type: ir.TypString}
+	var remove []ir.Stmt
+	for _, v := range cells {
+		remove = append(remove, &ir.CallStmt{Call: &ir.Call{
+			Type: ir.TypVoid,
+			Func: ir.RefTo(ir.IntrinsicMethod("remove", "map.remove", v.Type, ir.TypVoid)),
+			Args: []ir.CallArg{{Value: st.varIdent(v)}, {Value: ident(key)}},
+		}})
+	}
+	fx.forget = &ir.Func{
+		Name:        fx.prefix + "_forget",
+		Return:      ir.TypVoid,
+		Purity:      ir.PurityMutates,
+		Synthesized: true,
+		Block: []ir.Stmt{
+			&ir.For{Key: key.Name, KeySym: key, Iter: st.varIdent(left), ElemType: ir.TypString, Body: remove},
+			&ir.Assign{Target: st.varIdent(left), Op: ast.AssignSet, Value: &ir.ListLit{Type: listT}},
+		},
+	}
+	st.addFunc(o, fx.forget)
+
+	path := &ir.LoopVar{Name: fx.prefix + "_path", Type: ir.TypString}
+	return []ir.Stmt{&ir.For{
+		Key: path.Name, KeySym: path, Iter: st.varIdent(fx.livePaths), ElemType: ir.TypString,
+		Body: []ir.Stmt{&ir.If{
+			Cond: &ir.Unary{Type: ir.TypBool, Op: ast.UnaryNot, Operand: callMapContains(st.varIdent(fx.pathAt), ident(path), ir.TypInt)},
+			Body: []ir.Stmt{callListPush(st.varIdent(left), ident(path), ir.TypString)},
+		}},
+	}}
 }
 
 // nativeHalf is what a platform bracketing a lifetime itself is left of an
@@ -1867,6 +1928,11 @@ func (st *effectState) settlePass(g *effectGroup) []ir.Stmt {
 			pass = append(pass, callOf(fx.up))
 		}
 	}
+	for _, fx := range g.fxs {
+		if fx.forget != nil {
+			pass = append(pass, callOf(fx.forget))
+		}
+	}
 	return pass
 }
 
@@ -1995,6 +2061,9 @@ func (st *effectState) injectSettles() {
 	for _, fx := range st.effects {
 		if fx.enter != nil {
 			enters[&fx.enter.Block] = true
+		}
+		if fx.forget != nil {
+			enters[&fx.forget.Block] = true
 		}
 	}
 	tests := map[*[]ir.Stmt]bool{}

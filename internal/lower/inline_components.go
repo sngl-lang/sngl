@@ -2260,8 +2260,9 @@ func (st *inlineCompState) expandPerCopy(n *ir.NodeInst, rc reactiveCtx) ([]ir.S
 	for _, v := range vars {
 		inits[v] = v.Init
 	}
+	var enter *ir.NodeInst
 	if rc.in {
-		if enter := st.restartOnEntry(vars, rc.loops); enter != nil {
+		if enter = st.restartOnEntry(vars, rc.loops); enter != nil {
 			body = append([]ir.Stmt{enter}, body...)
 		}
 	}
@@ -2277,6 +2278,13 @@ func (st *inlineCompState) expandPerCopy(n *ir.NodeInst, rc reactiveCtx) ([]ir.S
 	if err == nil {
 		for v, init := range rec.inits {
 			st.copyCells[v] = copyCell{init: init, start: inits[v], loops: slices.Clone(rc.loops)}
+		}
+		if enter == nil && rc.in && len(rec.vars) > 0 && Keyed(rc.loops) {
+			enter = &ir.NodeInst{Name: "effect", Component: ir.RefTo(st.effect), Enter: true, Props: []ir.Arg{{Name: ir.EffectOn, Value: CopyIdentity(rc.loops)}}}
+			body = append([]ir.Stmt{enter}, body...)
+		}
+		if enter != nil {
+			enter.CopyCells = slices.Concat(vars, rec.vars)
 		}
 	}
 	*st.hoist.vars = append(*st.hoist.vars, rec.vars...)

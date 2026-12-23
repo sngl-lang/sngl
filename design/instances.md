@@ -704,7 +704,12 @@ var of its own (#298,
 `cmd/sngl/testdata/bubbletea_stateless_wrapper_built_instance_runs.txt`).
 Under a `for` it gives each of the spliced vars one cell per copy
 (`perCopyCells`): a map keyed by the loops' indices (`lower.CopyKey`), read as
-`cell.get(key, init)` and written through a temporary stored back. A method
+`cell.get(key, init)` and written through a temporary stored back. Where the
+loop has identities the settle deletes a departed copy's cells
+(`NodeInst.CopyCells`, `testdata/bubbletea_departed_copy_cells.txtar`); keyed
+by position they are bounded by the longest list shown. A sibling reading a
+var through the instance's `#id` is keyed by the copy beside it
+(`keyAliasesByCopy`, `testdata/bubbletea_handle_read_by_copy.txtar`). A method
 of a node the copy renders, called through the node's `#id`, is keyed as a
 cell-touching func is (`nodeMethods`): the node is spliced under the same
 loops, so its own method takes the key, and a caller is handed it; one whose
