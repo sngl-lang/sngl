@@ -8,10 +8,10 @@ unit cell { col, row int, em float }
 const (
     whole time.duration = 1.5s
     exact time.duration = 0.57s
-    part time.duration = 1.5ms           // ERROR(check) "1.5ms is not a whole number of ms, which duration counts in"
-    small time.duration = 0.0001s        // ERROR(check) "0.0001s is not a whole number of ms, which duration counts in"
+    part time.duration = 1.5ms           // ERROR(check) "1.5ms is not a whole number of ms, which counts in int"
+    small time.duration = 0.0001s        // ERROR(check) "0.0001s is not a whole number of ms, which counts in int"
     large time.duration = 9999999999999h // ERROR(check) "9999999999999h is more ms than an int holds on every target"
-    column cell = 1.5col                 // ERROR(check) "1.5col is not a whole number of col, which cell counts in"
+    column cell = 1.5col                 // ERROR(check) "1.5col is not a whole number of col, which counts in int"
     em cell = 1.5em
 )
 

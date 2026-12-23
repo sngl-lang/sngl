@@ -178,6 +178,35 @@ func UnitAmounts(v any) (map[string]float64, bool) {
 	return u.Amounts, true
 }
 
+// UnitAmount is the magnitude v, a unit value, has in base.
+func UnitAmount(v any, base string) (any, bool) {
+	u, ok := v.(unitValue)
+	if !ok {
+		return nil, false
+	}
+	n, err := u.baseAmount(base)
+	return n, err == nil
+}
+
+// UnitOf is the value of mag of ud's one base.
+func UnitOf(ud *ir.UnitDef, mag float64, tables *UnitTables) any {
+	amounts := map[string]float64{}
+	base := ud.Bases()[0].Name
+	if mag != 0 {
+		amounts[base] = mag
+	}
+	return newUnitValue(tables.of(ud), base, amounts)
+}
+
+// UnitNumber is the magnitude of v where v is a value of a single-base unit.
+func UnitNumber(v any) (any, bool) {
+	u, ok := v.(unitValue)
+	if !ok || u.Table == nil || !u.Table.Decl.IsSingleBase() {
+		return nil, false
+	}
+	return UnitAmount(v, u.Table.Decl.Bases()[0].Name)
+}
+
 func isUnitValue(v any) bool {
 	_, ok := v.(unitValue)
 	return ok
@@ -377,7 +406,6 @@ func (u unitValue) Div(divisor float64) unitValue {
 	})
 }
 
-// Mod is what u leaves over divisor, base by base.
 func (u unitValue) Mod(divisor float64) unitValue {
 	return u.each(func(_ string, v float64) float64 { return math.Mod(v, divisor) })
 }
@@ -488,8 +516,7 @@ type unitTable struct {
 	// Bases is ir.UnitDef.Bases in declaration order -- what a record's fields
 	// are, and the order two values are combined and printed in.
 	Bases []string
-	// Ints holds the bases that count in int.
-	Ints map[string]bool
+	Ints  map[string]bool
 }
 
 func (t *unitTable) isInt(base string) bool { return t != nil && t.Ints[base] }

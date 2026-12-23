@@ -14,6 +14,8 @@ package lib
 
 import "time"
 
+var Limit = 1500 * time.Microsecond
+
 type Span struct{ Took time.Duration }
 
 func Half() time.Duration { return 1500 * time.Microsecond }
@@ -36,17 +38,17 @@ component page ui.node {
         b = lib.Try()
         c = lib.Measure().took
     })
-    ui.text #eq(value="{a == 1ms} {b == 2ms} {c == 1ms}")
+    ui.text #eq(value="{a == 1ms} {b == 2ms} {c == 1ms} {lib.Limit == 1ms}")
 }
 
 func testGo(t test.Test, c page) {
-    t.assert(c.eq.value == "true true true")
+    t.assert(c.eq.value == "true true true true")
 }
 ui.app {
     page
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:7bc3df27fab5ef74b49f3a9f275c6c26
+sha256:44832e3f0e3663c6402ed1553e150d07
 {
   "results": [
     {

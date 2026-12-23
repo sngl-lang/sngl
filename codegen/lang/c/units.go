@@ -10,9 +10,10 @@ import (
 
 // A unit is a magnitude per base, as on Go: a single-base unit is a double, or
 // an int64_t where the base counts in int, and one of several bases --
-// sngl:ui's `measurement { px, em, rem }` -- a struct of one per base, which its fields are read off by name
-// (`m.px`). A literal is reduced to its base, and C, which adds no struct,
-// adds and scales one through functions the file defines for the unit.
+// sngl:ui's `measurement { px, em, rem }` -- a struct of one per base,
+// read off by name (`m.px`). A literal is reduced to its base, and C, which
+// adds no struct, adds and scales one through functions the file defines for
+// the unit.
 
 // unitDef is t's unit where C writes it, or nil.
 func unitDef(pkg *ir.Package, t *ir.Type) *ir.UnitDef {
@@ -29,7 +30,6 @@ func multiBase(pkg *ir.Package, t *ir.Type) bool {
 	return ud != nil && !ud.IsSingleBase()
 }
 
-// baseType is the C type b's magnitude is held in.
 func baseType(b *ir.UnitSuffix) string {
 	if b.Integer {
 		return "int64_t"
@@ -173,7 +173,6 @@ func (c *Context) unitFunc(ud *ir.UnitDef, op string) string {
 	return name
 }
 
-// unitTerm is v, a magnitude of base b, as it is displayed.
 func unitTerm(b *ir.UnitSuffix, v string) string {
 	if b.Integer {
 		return fmt.Sprintf("sngl_concat(sngl_int_format(%s), SNGL_STR(%q))", v, b.Name)

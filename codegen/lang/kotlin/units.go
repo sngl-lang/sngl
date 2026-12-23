@@ -1,7 +1,7 @@
 package kotlin
 
 // A unit value in Kotlin is its magnitudes, matching Go and JS. `duration`
-// has one base (ms) so it is a Long of milliseconds; `measurement` has five
+// has one base (ms int) so it is a Long of milliseconds; `measurement` has five
 // so it is a generated data class of Doubles, and a binary op distributes
 // over its fields.
 //
@@ -25,38 +25,28 @@ func UnitKtType(u *ir.UnitDef) string {
 	if !u.IsSingleBase() {
 		return exportName(u.Name)
 	}
-	if u.Builtin == ir.BuiltinDuration {
-		return "Long" // what java.time and delay() take
-	}
 	return baseKtType(u.Bases()[0])
 }
 
-// baseKtType is the Kotlin type b's magnitude is held in.
+// baseKtType holds an int base in a Long, though an int is an Int: a unit counts
+// to 2^53, and java.time and delay() take a Long.
 func baseKtType(b *ir.UnitSuffix) string {
 	if b.Integer {
-		return "Int"
+		return "Long"
 	}
 	return "Double"
 }
 
-// zeroKt is the zero of a number of Kotlin type t.
 func zeroKt(t string) string {
-	switch t {
-	case "Long":
+	if t == "Long" {
 		return "0L"
-	case "Int":
-		return "0"
 	}
 	return "0.0"
 }
 
-// magnitudeKt is mag as a literal of Kotlin type t.
 func magnitudeKt(t string, mag float64) string {
-	switch t {
-	case "Long":
+	if t == "Long" {
 		return ir.FormatUnitMagnitude(mag) + "L"
-	case "Int":
-		return ir.FormatUnitMagnitude(mag)
 	}
 	return ktDouble(mag)
 }
@@ -161,26 +151,26 @@ func multiBaseUnitBinaryKt(pkg *ir.Package, n *ir.Binary, left, right string) (s
 		if leftIsRec {
 			lhs = fmt.Sprintf("(%s).%s", left, b.Name)
 		} else {
-			lhs = scalarKt(b, baseKtType(b), n.Left, left)
+			lhs = scalarKt(b, n.Left, left)
 		}
 		if rightIsRec {
 			rhs = fmt.Sprintf("(%s).%s", right, b.Name)
 		} else {
-			rhs = scalarKt(b, baseKtType(b), n.Right, right)
+			rhs = scalarKt(b, n.Right, right)
 		}
 		parts = append(parts, fmt.Sprintf("%s = %s %s %s", b.Name, lhs, op, rhs))
 	}
 	return fmt.Sprintf("%s(%s)", exportName(ud.Name), strings.Join(parts, ", ")), true
 }
 
-// scalarKt is v, a number a base held in kt is scaled by. An int of another
-// width widens the product past the type of an int base, so it is converted.
-func scalarKt(b *ir.UnitSuffix, kt string, e ir.Expr, v string) string {
+// scalarKt is v, a number b is scaled by. A sized int widens the product past
+// Long or does not mix with one, so it is converted.
+func scalarKt(b *ir.UnitSuffix, e ir.Expr, v string) string {
 	t := e.ExprType()
 	if _, lit := e.(*ir.Literal); lit || !b.Integer || t == nil || t.Kind != ir.TypeInt || t.Bits == 0 {
 		return v
 	}
-	return "(" + v + ").to" + kt + "()"
+	return "(" + v + ").toLong()"
 }
 
 func isMultiBaseUnitKt(pkg *ir.Package, t *ir.Type) bool {

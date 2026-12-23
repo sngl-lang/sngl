@@ -302,7 +302,12 @@ func (gc *GoIRContext) EvalStmt(s ir.Stmt) []string { return irwalk.EvalStmt(gc,
 
 func (gc *GoIRContext) NilExpr() string              { return "nil" }
 func (gc *GoIRContext) Literal(n *ir.Literal) string { return gc.evalLiteral(n) }
-func (gc *GoIRContext) Ident(n *ir.Ident) string     { return gc.evalIdent(n) }
+func (gc *GoIRContext) Ident(n *ir.Ident) string {
+	if s, ok := gc.hostValueIdent(n); ok {
+		return gc.wholeDuration(n.Type, s)
+	}
+	return gc.evalIdent(n)
+}
 
 func (gc *GoIRContext) Binary(n *ir.Binary, left, right string) string {
 	if out, ok := goMultiBaseUnitBinary(gc.Ctx.Pkg, n, left, right); ok {

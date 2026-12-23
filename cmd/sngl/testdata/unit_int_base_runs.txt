@@ -7,22 +7,22 @@
 # build `1.5s` as a number of seconds.
 
 sngl test --platform=none app.sngl
-stdout '^ok +2 tests, 0 failures$'
+stdout '^ok +4 tests, 0 failures$'
 
 sngl test --platform=html app.sngl
-stdout '^ok +2 tests, 0 failures$'
+stdout '^ok +4 tests, 0 failures$'
 
 sngl test --platform=bubbletea app.sngl
-stdout '^ok +2 tests, 0 failures$'
+stdout '^ok +4 tests, 0 failures$'
 
 sngl test --platform=gtk4 app.sngl
-stdout '^ok +2 tests, 0 failures$'
+stdout '^ok +4 tests, 0 failures$'
 
 sngl test --target cgtk4 app.sngl
-stdout '^ok +2 tests, 0 failures$'
+stdout '^ok +4 tests, 0 failures$'
 
 sngl test --platform=android app.sngl
-stdout '^ok +2 tests, 0 failures$'
+stdout '^ok +4 tests, 0 failures$'
 
 -- app.sngl --
 import c "sngl:language/c"
@@ -36,6 +36,7 @@ unit cell { col, row int, em float, wide = 3col }
 unit storage {
     b int
     kb = 1024b
+    gb = 1048576kb
 }
 
 unit loose { mm, cm = 10mm }
@@ -43,7 +44,32 @@ unit loose { mm, cm = 10mm }
 const (
     seventh time.duration = 1s / 7
     share cell = 7col + 1.5em
+    half int = share.col / 2
+    hour time.duration = 1h
 )
+
+struct job {
+    size storage = 4gb
+    columns int = share.col / 2
+}
+
+func left(a time.duration, n int) string {
+    var t = ""
+    for var x = [a, 1001ms] {
+        t = "{t}{x % n},"
+    }
+    return t
+}
+
+func counted(k time.duration) int {
+    var m map[time.duration, int] = {1.5s = 5}
+    return m.get(k, 0)
+}
+
+func sevenths(a time.duration) list[time.duration] {
+    var part = a / 7
+    return [part, 1s / 7]
+}
 
 component page ui.node {
     var d time.duration = 1.5s
@@ -54,6 +80,9 @@ component page ui.node {
     var l loose = 5mm
     var n = 7
     var wide int64 = 7
+    var one = 1
+    var j job = {}
+    var big storage = 3gb
 
     ui.text #literals(value="{d} {exact} {zero} {seventh} {share}")
     ui.text #durations(value="{d / 7} {d / n} {d / wide} {d % n} {d % 7} {d * n} {wide * d} {(zero - d) / n}")
@@ -61,6 +90,9 @@ component page ui.node {
     ui.text #storages(value="{s} {s / n} {s % n} {s * wide} {int(s)} {s / 1kb}")
     ui.text #cells(value="{c} {c / n} {c / 2} {c * n} {c * wide} {c.col / 2} {c.em / 2.0} {c % 2} {c == 3col}")
     ui.text #looses(value="{l} {l / 2} {l * 1.5} {l % 2}")
+    ui.text #folded(value="{half} {share.col / 2} {j.columns} {hour} {hour * one}")
+    ui.text #called(value="{left(1.5s, 7)} {left(1.5s * one, 7)} {counted(1.5s)} {counted(1.5s * one)} {sevenths(1.5s)[0]}")
+    ui.text #large(value="{j.size} {big} {big * 2} {big == 3gb}")
 }
 
 func testCounts(t test.Test, c page) {
@@ -75,6 +107,15 @@ func testOtherUnits(t test.Test, c page) {
     t.assert(c.looses.value == "5mm 2.5mm 7.5mm 1mm")
 }
 
+func testFolded(t test.Test, c page) {
+    t.assert(c.folded.value == "3 3 3 3600000ms 3600000ms")
+    t.assert(c.called.value == "2ms,0ms, 2ms,0ms, 5 5 214ms")
+}
+
+func testLarge(t test.Test, c page) {
+    t.assert(c.large.value == "4294967296b 3221225472b 6442450944b true")
+}
+
 ui.app {
     page
 }
@@ -87,11 +128,19 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:59fa4d5d36f92c661a82eaa5a5ebdb65
+sha256:c5a00ba967abe6a6343ae7b176395f8d
 {
   "results": [
     {
       "Desc": "Counts",
+      "Passed": true
+    },
+    {
+      "Desc": "Folded",
+      "Passed": true
+    },
+    {
+      "Desc": "Large",
       "Passed": true
     },
     {
@@ -101,11 +150,19 @@ sha256:59fa4d5d36f92c661a82eaa5a5ebdb65
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:2ee5ac36c670d6e6162bc13bff9aab75
+sha256:8455c17d43d99d53c24703aae08f64c7
 {
   "results": [
     {
       "Desc": "Counts",
+      "Passed": true
+    },
+    {
+      "Desc": "Folded",
+      "Passed": true
+    },
+    {
+      "Desc": "Large",
       "Passed": true
     },
     {
@@ -115,7 +172,7 @@ sha256:2ee5ac36c670d6e6162bc13bff9aab75
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:b8787f73e523d5acf3ebc3e339a0091e
+sha256:4de6bce6a0d3f93d95ba51de1722d597
 {
   "results": [
     {
@@ -125,15 +182,31 @@ sha256:b8787f73e523d5acf3ebc3e339a0091e
     {
       "Desc": "OtherUnits",
       "Passed": true
+    },
+    {
+      "Desc": "Folded",
+      "Passed": true
+    },
+    {
+      "Desc": "Large",
+      "Passed": true
     }
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:cf5a1eca894b51f97c033a212969b943
+sha256:a470f286d095daf02bdefbe18976fdeb
 {
   "results": [
     {
       "Desc": "Counts",
+      "Passed": true
+    },
+    {
+      "Desc": "Folded",
+      "Passed": true
+    },
+    {
+      "Desc": "Large",
       "Passed": true
     },
     {
@@ -143,11 +216,19 @@ sha256:cf5a1eca894b51f97c033a212969b943
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:c92c9c5f03cd8b2d978e08dc96abc62c
+sha256:5216230ebc27a5c1ebb4d7b16a1e8ebd
 {
   "results": [
     {
       "Desc": "Counts",
+      "Passed": true
+    },
+    {
+      "Desc": "Folded",
+      "Passed": true
+    },
+    {
+      "Desc": "Large",
       "Passed": true
     },
     {

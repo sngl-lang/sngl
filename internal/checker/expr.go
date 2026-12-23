@@ -349,7 +349,7 @@ func (c *checker) inferUnitLiteral(x *ast.UnitLiteral) ir.Expr {
 	if suffix.Integer {
 		switch _, err := ir.UnitCount(num, suffix.Factor); err {
 		case ir.ErrUnitNotWhole:
-			return bad("%s is not a whole number of %s, which %s counts in", x.Raw, suffix.BaseName, ud.Name)
+			return bad("%s is not a whole number of %s, which counts in int", x.Raw, suffix.BaseName)
 		case ir.ErrUnitTooLarge:
 			return bad("%s is more %s than an int holds on every target", x.Raw, suffix.BaseName)
 		}

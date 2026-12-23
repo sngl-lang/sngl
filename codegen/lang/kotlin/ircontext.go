@@ -280,8 +280,8 @@ func (kc *KtIRContext) Binary(n *ir.Binary, left, right string) string {
 		return "(" + left + ".toDouble() / " + right + ".toDouble())"
 	}
 	if ud := ir.UnitDeclOf(kc.Ctx.Pkg, n.ExprType()); ud != nil && n.Op != ast.BinAdd && n.Op != ast.BinSub {
-		left = scalarKt(ud.Bases()[0], UnitKtType(ud), n.Left, left)
-		right = scalarKt(ud.Bases()[0], UnitKtType(ud), n.Right, right)
+		left = scalarKt(ud.Bases()[0], n.Left, left)
+		right = scalarKt(ud.Bases()[0], n.Right, right)
 	}
 	if n.Op == ast.BinEq || n.Op == ast.BinNeq {
 		left, right = comparableList(n.Left, left), comparableList(n.Right, right)
@@ -382,7 +382,11 @@ func (kc *KtIRContext) Select(n *ir.Select, operand string) string {
 	if t := n.Operand.ExprType(); ir.PayloadEnum(kc.Ctx.Pkg, t) != nil {
 		return "(" + operand + " as? " + enumVariant(kc.Ctx.Pkg, t, n.Field) + ")?.value"
 	}
-	return operand + "." + selectField(n)
+	read := operand + "." + selectField(n)
+	if isMultiBaseUnitKt(kc.Ctx.Pkg, n.Operand.ExprType()) && n.Type != nil && n.Type.Kind == ir.TypeInt {
+		return read + ".toInt()"
+	}
+	return read
 }
 
 func (kc *KtIRContext) Index(n *ir.Index, operand, idx string) string {

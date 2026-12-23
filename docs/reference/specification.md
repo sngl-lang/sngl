@@ -692,7 +692,8 @@ be written with a decimal where it converts to a whole number of the base:
   two values of a multi-base unit may each be the larger on a different base,
   so comparing them is an error.
 - **Members.** A multi-base unit has one member per base — `m.px`,
-  `m.em` — reading that base's magnitude, in the type the base counts in. A single-base unit has no members.
+  `m.em` — reading that base's magnitude, in the type the base counts in. A
+  single-base unit has no members.
 - **Conversion.** `int(x)` and `float(x)` read the magnitude of a single-base
   unit, counted in its base; on a multi-base unit they are an error, since
   there is no single number to produce. `string(x)` and interpolation print

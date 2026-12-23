@@ -70,9 +70,9 @@ func (u *UnitDef) HasIntBase() bool {
 // IsIntUnit reports whether a value of u is one int.
 func (u *UnitDef) IsIntUnit() bool { return u.IsSingleBase() && u.HasIntBase() }
 
-// maxUnitCount is the largest count of an int base every target holds
+// MaxUnitCount is the largest count of an int base every target holds
 // exactly: JavaScript's is a double.
-const maxUnitCount = 1 << 53
+const MaxUnitCount = 1 << 53
 
 // ErrUnitNotWhole and ErrUnitTooLarge are why a number of an int base's suffix
 // is no count of the base.
@@ -94,7 +94,7 @@ func UnitCount(num string, factor float64) (float64, error) {
 	switch {
 	case !r.IsInt():
 		return 0, ErrUnitNotWhole
-	case r.Num().CmpAbs(big.NewInt(maxUnitCount)) > 0:
+	case r.Num().CmpAbs(big.NewInt(MaxUnitCount)) > 0:
 		return 0, ErrUnitTooLarge
 	}
 	n, _ := r.Float64()

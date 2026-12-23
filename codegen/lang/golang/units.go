@@ -68,7 +68,6 @@ func isMultiBaseUnitType(pkg *ir.Package, t *ir.Type) bool {
 	return ud != nil && ClassifyUnit(ud) == UnitMultiBase
 }
 
-// baseGoType is the Go type b's magnitude is held in.
 func baseGoType(b *ir.UnitSuffix) string {
 	if b.Integer {
 		return "int"
@@ -133,7 +132,7 @@ func LowerUnitLiteralGo(pkg *ir.Package, lit *ir.Literal) (string, bool) {
 // as `d / time.Duration(1000) * time.Millisecond`, which Go groups as
 // `(d / 1000) * time.Millisecond` and is off by a factor of a million.
 func durationLiteralGo(lit *ir.Literal, mag float64) string {
-	if mag > float64(math.MaxInt64/time.Millisecond) {
+	if math.Abs(mag) > float64(math.MaxInt64/time.Millisecond) {
 		codegen.Refuse(ir.Decline(langGo, "%s%s is longer than Go's time.Duration holds, which is 292 years", lit.Value, lit.Suffix))
 	}
 	if unitExpr, ok := goTimeConst[lit.Suffix]; ok {

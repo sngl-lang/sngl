@@ -220,6 +220,9 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 				}
 			}
 		}
+		if ud := ir.UnitDeclOf(ctx.pkg, x.Type); ud.IsIntUnit() && !countFits(x.Op, left, right) {
+			return nil, false
+		}
 		return evalBinaryOp(x.Op, left, right, numKindOf(x.Type))
 	case *ir.Unary:
 		operand, ok := evalExpr(x.Operand, ctx)
@@ -352,10 +355,7 @@ func evalExpr(e ir.Expr, ctx *evalCtx) (any, bool) {
 			}
 		}
 		// A base of a multi-base unit; one the value does not carry is zero.
-		if amounts, ok := interp.UnitAmounts(recv); ok {
-			return amounts[x.Field], true
-		}
-		return nil, false
+		return interp.UnitAmount(recv, x.Field)
 	case *ir.Index:
 		operand, ok := evalExpr(x.Operand, ctx)
 		if !ok {
@@ -971,6 +971,17 @@ func numKindOf(t *ir.Type) opeval.NumKind {
 		return opeval.NumKind{}
 	}
 	return opeval.NumKind{Bits: t.Bits, Unsigned: t.Unsigned, Float: t.Kind == ir.TypeFloat}
+}
+
+// countFits reports whether left op right, a value of an int unit, is a count
+// every target holds. An int's own arithmetic would wrap it.
+func countFits(op ast.BinaryOp, left, right any) bool {
+	v, err := opeval.Arith(op, left, right, opeval.NumKind{Float: true})
+	if err != nil {
+		return false
+	}
+	f, ok := v.(float64)
+	return ok && math.Abs(f) <= ir.MaxUnitCount
 }
 
 func evalBinaryOp(op ast.BinaryOp, left, right any, kind opeval.NumKind) (any, bool) {

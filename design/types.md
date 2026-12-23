@@ -269,17 +269,22 @@ restatement waits for them (`afterPropDefaults`)
 **Whether a base is an integer is what its declaration says** (`ms int`,
 `ir.UnitSuffix.Integer`), never which unit it is: `time.duration` is a unit
 like a program's own to the checker, the folder and the interpreter. Only a
-generator holding one in a type of its host asks for
-`ir.BuiltinDuration`: Go's `time.Duration` and Kotlin's `Long`, which is what
-`delay` and `java.time` take. A duration was a float of milliseconds, so a var
+generator holding one in a type of its host asks for `ir.BuiltinDuration`, as
+Go does for `time.Duration`. A duration was a float of milliseconds, so a var
 holding `1.5ms` printed so on html and did not build on Go.
 
-- A literal is converted exactly (`ir.UnitCount`, a `big.Rat`), since `0.57 * 1000` is not 570 in a float. `ir.UnitMagnitude` then rounds a literal the
-  checker let through.
-- A count past 2^53 is refused, which is what JavaScript and the interpreter's
-  magnitudes hold exactly.
+- The checker asks exactly whether a literal converts (`ir.UnitCount`, a
+  `big.Rat`), since 0.57 of 1000 is not 570 in a float. Every phase after it
+  reads the literal by `ir.UnitMagnitude`, which rounds.
+- A literal past 2^53 is refused, which is what JavaScript and the
+  interpreter's magnitudes hold exactly. Kotlin's `int` is 32 bits and an int
+  base is a `Long` there, read as an `Int` by its member.
+- The folder holds a single-base unit as its bare magnitude and the interpreter
+  as a unit, so an argument is converted on the way into an interpreted call
+  and its result on the way out (`bindUnits`). It was not, and a call folded
+  from a constant lost the suffix and matched no unit it was compared with.
 - Go's `time.Duration` keeps nanoseconds, so a quotient, `time.between`, and
-  one a `go:` function answers or a `go:` struct holds are cut to the
+  one a `go:` function answers or a `go:` struct or var holds are cut to the
   millisecond where they are read (`wholeDuration`). One inside a list a `go:`
   function answers is not.
 
