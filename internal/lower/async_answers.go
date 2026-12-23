@@ -64,10 +64,27 @@ func (l *waitLifter) lift(e ir.Expr) ([]ir.Stmt, ir.Expr) {
 	return in.pre, e
 }
 
-func (l *waitLifter) operands(slots ...*ir.Expr) []ir.Stmt {
+// within is what f binds, lifting into a lifter of its own.
+func (l *waitLifter) within(f func(*waitLifter)) []ir.Stmt {
 	in := &waitLifter{st: l.st, is: l.is}
-	in.inOrder(slots...)
+	f(in)
 	return in.pre
+// call leaves the place c writes where it is: bound, the write would land in
+// a copy.
+func (l *waitLifter) call(c *ir.Call) {
+	slots := []*ir.Expr{&c.Receiver, &c.Callee}
+	if _, literal := c.Callee.(*ir.Lambda); literal {
+		slots = slots[:1]
+	}
+	written := mutatingCallReceiver(l.st.pkg, c)
+	for i := range c.Args {
+		if c.Args[i].Value != written {
+			slots = append(slots, &c.Args[i].Value)
+		}
+	}
+	l.inOrder(slots...)
+}
+
 }
 
 func (l *waitLifter) bind(e ir.Expr) ir.Expr {
@@ -114,14 +131,7 @@ func (l *waitLifter) expr(e ir.Expr) ir.Expr {
 	}
 	switch x := e.(type) {
 	case *ir.Call:
-		slots := []*ir.Expr{&x.Receiver, &x.Callee}
-		if _, literal := x.Callee.(*ir.Lambda); literal {
-			slots = slots[:1]
-		}
-		for i := range x.Args {
-			slots = append(slots, &x.Args[i].Value)
-		}
-		l.inOrder(slots...)
+		l.call(x)
 		if l.is(x) {
 			return l.bind(x)
 		}

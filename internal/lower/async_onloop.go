@@ -135,7 +135,7 @@ func (st *offloadState) settleCall(l *waitLifter, c *ir.Call) []ir.Stmt {
 		slots = append(slots, &c.Args[i].Value)
 	}
 	if slices.ContainsFunc(slots, func(e *ir.Expr) bool { return *e != nil && st.exprWaits(*e) }) {
-		return l.operands(slots...)
+		return l.within(func(l *waitLifter) { l.call(c) })
 	}
 	var pre []ir.Stmt
 	for _, s := range slots {
