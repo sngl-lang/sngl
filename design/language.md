@@ -1189,6 +1189,17 @@ or a component that takes one (an adapter's `fetch=lookup`) under a provider
 its caller wrote was no reader of the context, was handed no value, and bound
 the default (`testdata/context_func_value_under_provider.txtar`).
 
+**Where it is taken says which provider, not which value.** The lambda reads the
+component's own `__ctx_<name>`, so what a test sets or a provider's state becomes
+after it is made is what the next call reads, as a direct call would. A language
+without lambdas has to keep that read: `passLambda` leaves a lambda reading a
+context, itself or through a function it calls (`readsContext`), for the target
+to lift, as it does one that emits. Lifted before `passContext`, its state held a
+copy, and a function in a list asked for `http.answer` after a test had set one
+answered from the default. The interpreter still keeps the value a context held
+when the function was made
+(`cmd/sngl/testdata/context_func_value_held_runs.txt`).
+
 **An effect handler with no statements is a function that returns**
 (`handlerFunc`): still declared, since `@update {}` decides which handler a
 write reaches, but an empty body is a signature to the Go emitter, which wrote

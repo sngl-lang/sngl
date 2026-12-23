@@ -291,7 +291,7 @@ func lowerLambda(pkg *ir.Package, _ Features, _ Options) error {
 		skip: func(f *ir.Func) bool { return f.IsTest },
 	})
 
-	if err := assertNoLambdaSurvives(pkg); err != nil {
+	if err := assertNoLambdaSurvives(pkg, l); err != nil {
 		return err
 	}
 	return nil
@@ -316,6 +316,12 @@ func liftLambdas(e ir.Expr, l *lifter) ir.Expr {
 		// body, which the inliner splices at each binding: lifted now, its
 		// state would hold the parameter itself, which no target writes.
 		if namesTypeParam(x.Func) {
+			return x
+		}
+		// One that reads a context reads the component's, which a test or a
+		// provider may change after it is made: lifted now, its state would
+		// hold a copy.
+		if l.readsContext(x.Func) {
 			return x
 		}
 		// Lift directly. l.Lift pushes its frame and rewrites the body via
@@ -463,11 +469,11 @@ func liftLambdasInStmt(s ir.Stmt, l *lifter) {
 // *ir.Lambda remains in an initializer or a default, where nothing after this
 // pass answers one. Cheap (one extra walk); failure here means the pass
 // missed a position.
-func assertNoLambdaSurvives(pkg *ir.Package) error {
+func assertNoLambdaSurvives(pkg *ir.Package, l *lifter) error {
 	var found bool
 	walkPackage(pkg, walkFuncs{
 		expr: func(e ir.Expr) ir.Expr {
-			if x, ok := e.(*ir.Lambda); ok && !emits(x.Func) && !namesTypeParam(x.Func) {
+			if x, ok := e.(*ir.Lambda); ok && !emits(x.Func) && !namesTypeParam(x.Func) && !l.readsContext(x.Func) {
 				found = true
 			}
 			return e
@@ -491,6 +497,27 @@ type lifter struct {
 	enclosing []scopeFrame
 	// written is writtenVars(pkg), read on the first Lift.
 	written map[*ir.Var]bool
+	// reach is which functions read a context, worked out on the first ask.
+	reach *Reachable
+}
+
+func (l *lifter) readsContext(f *ir.Func) bool {
+	if len(l.pkg.Contexts) == 0 {
+		return false
+	}
+	if l.reach == nil {
+		reach := computeReachability(l.pkg, collectReachableExternalFuncs(l.pkg))
+		l.reach = &reach
+	}
+	if len(directContextReads(l.pkg, f.Block)) > 0 {
+		return true
+	}
+	calls := callsIn(l.pkg, f.Block)
+	return slices.ContainsFunc(l.pkg.Contexts, func(ctx *ir.Context) bool {
+		return slices.ContainsFunc(calls, func(c callEdge) bool {
+			return c.fn != nil && l.reach.Funcs[ctx][c.fn] && !c.scope.Binds(ctx)
+		})
+	})
 }
 
 // newLifter seeds the name registry from the package as it stands. Seeding
