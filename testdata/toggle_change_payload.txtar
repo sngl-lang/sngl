@@ -699,11 +699,11 @@ func TestCheckboxCarriesChecked(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.boxChange(true)
-	if !((c.seen == "box true true")) { t.Errorf("assert failed: %s", "(c.seen == \"box true true\")") }
-	if !((c.on == true)) { t.Errorf("assert failed: %s", "(c.on == true)") }
+	if !((c.seen == "box true true")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "box true true", c.seen) }
+	if !((c.on == true)) { t.Errorf("assert failed: wanted %v (c.on), got %v (true)", c.on, true) }
 	c.boxChange(false)
-	if !((c.seen == "box false false")) { t.Errorf("assert failed: %s", "(c.seen == \"box false false\")") }
-	if !((c.on == false)) { t.Errorf("assert failed: %s", "(c.on == false)") }
+	if !((c.seen == "box false false")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "box false false", c.seen) }
+	if !((c.on == false)) { t.Errorf("assert failed: wanted %v (c.on), got %v (false)", c.on, false) }
 }
 
 func TestToggleCarriesChecked(t *testing.T) {
@@ -711,11 +711,11 @@ func TestToggleCarriesChecked(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.swChange(true)
-	if !((c.seen == "sw true")) { t.Errorf("assert failed: %s", "(c.seen == \"sw true\")") }
-	if !((c.lit == true)) { t.Errorf("assert failed: %s", "(c.lit == true)") }
+	if !((c.seen == "sw true")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "sw true", c.seen) }
+	if !((c.lit == true)) { t.Errorf("assert failed: wanted %v (c.lit), got %v (true)", c.lit, true) }
 	c.swChange(false)
-	if !((c.seen == "sw false")) { t.Errorf("assert failed: %s", "(c.seen == \"sw false\")") }
-	if !((c.lit == false)) { t.Errorf("assert failed: %s", "(c.lit == false)") }
+	if !((c.seen == "sw false")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "sw false", c.seen) }
+	if !((c.lit == false)) { t.Errorf("assert failed: wanted %v (c.lit), got %v (false)", c.lit, false) }
 }
 
 
@@ -886,11 +886,11 @@ func TestCheckboxCarriesChecked(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.boxChange(true)
-	if !((c.seen == "box true true")) { t.Errorf("assert failed: %s", "(c.seen == \"box true true\")") }
-	if !((c.on == true)) { t.Errorf("assert failed: %s", "(c.on == true)") }
+	if !((c.seen == "box true true")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "box true true", c.seen) }
+	if !((c.on == true)) { t.Errorf("assert failed: wanted %v (c.on), got %v (true)", c.on, true) }
 	c.boxChange(false)
-	if !((c.seen == "box false false")) { t.Errorf("assert failed: %s", "(c.seen == \"box false false\")") }
-	if !((c.on == false)) { t.Errorf("assert failed: %s", "(c.on == false)") }
+	if !((c.seen == "box false false")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "box false false", c.seen) }
+	if !((c.on == false)) { t.Errorf("assert failed: wanted %v (c.on), got %v (false)", c.on, false) }
 }
 
 func TestToggleCarriesChecked(t *testing.T) {
@@ -898,11 +898,11 @@ func TestToggleCarriesChecked(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.swChange(true)
-	if !((c.seen == "sw true")) { t.Errorf("assert failed: %s", "(c.seen == \"sw true\")") }
-	if !((c.lit == true)) { t.Errorf("assert failed: %s", "(c.lit == true)") }
+	if !((c.seen == "sw true")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "sw true", c.seen) }
+	if !((c.lit == true)) { t.Errorf("assert failed: wanted %v (c.lit), got %v (true)", c.lit, true) }
 	c.swChange(false)
-	if !((c.seen == "sw false")) { t.Errorf("assert failed: %s", "(c.seen == \"sw false\")") }
-	if !((c.lit == false)) { t.Errorf("assert failed: %s", "(c.lit == false)") }
+	if !((c.seen == "sw false")) { t.Errorf("assert failed: wanted %q, got %q (c.seen)", "sw false", c.seen) }
+	if !((c.lit == false)) { t.Errorf("assert failed: wanted %v (c.lit), got %v (false)", c.lit, false) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3999,8 +3999,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4246,11 +4248,11 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and (androidx.compose.ui.test.hasTestTag("box") or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("box")))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.seen == \"box true true\")", (c.seen == "box true true"))
-        org.junit.Assert.assertTrue("(c.on == true)", (c.on == true))
+        if (!((c.seen == "box true true"))) org.junit.Assert.fail("assert failed: wanted \"" + ("box true true").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.seen).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.seen)")
+        if (!((c.on == true))) org.junit.Assert.fail("assert failed: wanted " + (c.on) + " (c.on), got " + (true) + " (true)")
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and (androidx.compose.ui.test.hasTestTag("box") or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("box")))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.seen == \"box false false\")", (c.seen == "box false false"))
-        org.junit.Assert.assertTrue("(c.on == false)", (c.on == false))
+        if (!((c.seen == "box false false"))) org.junit.Assert.fail("assert failed: wanted \"" + ("box false false").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.seen).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.seen)")
+        if (!((c.on == false))) org.junit.Assert.fail("assert failed: wanted " + (c.on) + " (c.on), got " + (false) + " (false)")
     }
 
     @Test fun testToggleCarriesChecked() {
@@ -4259,11 +4261,11 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and (androidx.compose.ui.test.hasTestTag("sw") or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("sw")))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.seen == \"sw true\")", (c.seen == "sw true"))
-        org.junit.Assert.assertTrue("(c.lit == true)", (c.lit == true))
+        if (!((c.seen == "sw true"))) org.junit.Assert.fail("assert failed: wanted \"" + ("sw true").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.seen).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.seen)")
+        if (!((c.lit == true))) org.junit.Assert.fail("assert failed: wanted " + (c.lit) + " (c.lit), got " + (true) + " (true)")
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and (androidx.compose.ui.test.hasTestTag("sw") or androidx.compose.ui.test.hasAnyAncestor(androidx.compose.ui.test.hasTestTag("sw")))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.seen == \"sw false\")", (c.seen == "sw false"))
-        org.junit.Assert.assertTrue("(c.lit == false)", (c.lit == false))
+        if (!((c.seen == "sw false"))) org.junit.Assert.fail("assert failed: wanted \"" + ("sw false").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.seen).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.seen)")
+        if (!((c.lit == false))) org.junit.Assert.fail("assert failed: wanted " + (c.lit) + " (c.lit), got " + (false) + " (false)")
     }
 
 }
@@ -4358,14 +4360,14 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:4abfb4325f7e222b28ad48bf051b0810
+pass sha256:f2fa2aa663a4262296a7165507cbd108
 -- run/go/fyne --
-pass sha256:05f334ab69a3387686b076c22ab40163
+pass sha256:26818a80ce574260d2227ef21fac3072
 -- run/go/gtk4 --
 pass sha256:4e67de739a83230932d3da5c990f45d0
 -- run/go/html --
 pass sha256:106c1d24cc879a6a15f423068ca44bfa
 -- run/kotlin/android --
-pass sha256:890ea9112cf33d3104e4088f1fa55d9e
+pass sha256:1f938066393008ffd51237a57bc83b78
 -- run/none/html --
 pass sha256:38de028e7836dcd1147ac4647ff7ef24

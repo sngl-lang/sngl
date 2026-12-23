@@ -129,7 +129,7 @@ func TestDeepens(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.deeperClick()
-	if !((c.depth == 3)) { t.Errorf("assert failed: %s", "(c.depth == 3)") }
+	if !((c.depth == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.depth)", 3, c.depth) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3100,7 +3100,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:2b39fe7dbf37c0aa0b4d61f9938eac63
+pass sha256:4e09cfe963c63b382b4567550b0f888a
 -- run/go/gtk4 --
 pass sha256:128074c5b782e0b59bc1ee5e01f365f5
 -- run/none/html --

@@ -1225,30 +1225,30 @@ func TestSplicedCopies(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(c.thPresentAt("0")) { t.Errorf("assert failed: %s", "c.thPresentAt(\"0\")") }
-	if !(!c.thPresentAt("1")) { t.Errorf("assert failed: %s", "!c.thPresentAt(\"1\")") }
-	if !((1 < len(c.names))) { t.Errorf("assert failed: %s", "(1 < len(c.names))") }
-	if !(!(2 < len(c.names))) { t.Errorf("assert failed: %s", "!(2 < len(c.names))") }
-	if !((1 < len(c.names))) { t.Errorf("assert failed: %s", "(1 < len(c.names))") }
-	if !(!(2 < len(c.names))) { t.Errorf("assert failed: %s", "!(2 < len(c.names))") }
-	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((1 < len(c.names)) && (c.names[1] != c.skip))") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.one != null)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (c.always != null)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (c.r != null)") }
+	if !(c.thPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.th[0] != null)") }
+	if !(!c.thPresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.th[1] == null)") }
+	if !((1 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.w[1] != null)") }
+	if !(!(2 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.w[2] == null)") }
+	if !((1 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.p[1] != null)") }
+	if !(!(2 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.p[2] == null)") }
+	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[0] != null)") }
+	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[1] == null)") }
+	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[0] != null)") }
+	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[1] == null)") }
+	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[0] != null)") }
+	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[1] == null)") }
 	c.moveClick()
-	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((1 < len(c.names)) && (c.names[1] != c.skip))") }
+	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[0] == null)") }
+	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[1] != null)") }
+	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[0] == null)") }
+	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[1] != null)") }
+	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[0] == null)") }
+	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[1] != null)") }
 	c.hideClick()
-	if !(!c.shown) { t.Errorf("assert failed: %s", "!c.shown") }
+	if !(!c.shown) { t.Errorf("assert failed: wanted true, got false (c.one == null)") }
 }
 
 
@@ -2330,30 +2330,30 @@ func TestSplicedCopies(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(c.thPresentAt("0")) { t.Errorf("assert failed: %s", "c.thPresentAt(\"0\")") }
-	if !(!c.thPresentAt("1")) { t.Errorf("assert failed: %s", "!c.thPresentAt(\"1\")") }
-	if !((1 < len(c.names))) { t.Errorf("assert failed: %s", "(1 < len(c.names))") }
-	if !(!(2 < len(c.names))) { t.Errorf("assert failed: %s", "!(2 < len(c.names))") }
-	if !((1 < len(c.names))) { t.Errorf("assert failed: %s", "(1 < len(c.names))") }
-	if !(!(2 < len(c.names))) { t.Errorf("assert failed: %s", "!(2 < len(c.names))") }
-	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((1 < len(c.names)) && (c.names[1] != c.skip))") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.one != null)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (c.always != null)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (c.r != null)") }
+	if !(c.thPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.th[0] != null)") }
+	if !(!c.thPresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.th[1] == null)") }
+	if !((1 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.w[1] != null)") }
+	if !(!(2 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.w[2] == null)") }
+	if !((1 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.p[1] != null)") }
+	if !(!(2 < len(c.names))) { t.Errorf("assert failed: wanted true, got false (c.p[2] == null)") }
+	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[0] != null)") }
+	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[1] == null)") }
+	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[0] != null)") }
+	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[1] == null)") }
+	if !(((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[0] != null)") }
+	if !(!((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[1] == null)") }
 	c.moveClick()
-	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((1 < len(c.names)) && (c.names[1] != c.skip))") }
-	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((0 < len(c.names)) && (c.names[0] != c.skip))") }
-	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((1 < len(c.names)) && (c.names[1] != c.skip))") }
+	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[0] == null)") }
+	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.s[1] != null)") }
+	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[0] == null)") }
+	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.e[1] != null)") }
+	if !(!((0 < len(c.names)) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[0] == null)") }
+	if !(((1 < len(c.names)) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.f[1] != null)") }
 	c.hideClick()
-	if !(!c.shown) { t.Errorf("assert failed: %s", "!c.shown") }
+	if !(!c.shown) { t.Errorf("assert failed: wanted true, got false (c.one == null)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -2423,8 +2423,10 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -2775,30 +2777,30 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("c.shown", c.shown)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("(composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"th\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"0\"))).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"th[\" + \"0\" + \"]\"))", (composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("th") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("th[" + "0" + "]")))
-        org.junit.Assert.assertTrue("!(composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"th\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"1\"))).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"th[\" + \"1\" + \"]\"))", !(composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("th") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("th[" + "1" + "]")))
-        org.junit.Assert.assertTrue("(1 < c.names.size)", (1 < c.names.size))
-        org.junit.Assert.assertTrue("!(2 < c.names.size)", !(2 < c.names.size))
-        org.junit.Assert.assertTrue("(1 < c.names.size)", (1 < c.names.size))
-        org.junit.Assert.assertTrue("!(2 < c.names.size)", !(2 < c.names.size))
-        org.junit.Assert.assertTrue("((0 < c.names.size) && (c.names[0] != c.skip))", ((0 < c.names.size) && (c.names[0] != c.skip)))
-        org.junit.Assert.assertTrue("!((1 < c.names.size) && (c.names[1] != c.skip))", !((1 < c.names.size) && (c.names[1] != c.skip)))
-        org.junit.Assert.assertTrue("((0 < c.names.size) && (c.names[0] != c.skip))", ((0 < c.names.size) && (c.names[0] != c.skip)))
-        org.junit.Assert.assertTrue("!((1 < c.names.size) && (c.names[1] != c.skip))", !((1 < c.names.size) && (c.names[1] != c.skip)))
-        org.junit.Assert.assertTrue("((0 < c.names.size) && (c.names[0] != c.skip))", ((0 < c.names.size) && (c.names[0] != c.skip)))
-        org.junit.Assert.assertTrue("!((1 < c.names.size) && (c.names[1] != c.skip))", !((1 < c.names.size) && (c.names[1] != c.skip)))
+        if (!(c.shown)) org.junit.Assert.fail("assert failed: wanted true, got false (c.one != null)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (c.always != null)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (c.r != null)")
+        if (!((composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("th") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("th[" + "0" + "]")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.th[0] != null)")
+        if (!(!(composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("th") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("th[" + "1" + "]")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.th[1] == null)")
+        if (!((1 < c.names.size))) org.junit.Assert.fail("assert failed: wanted true, got false (c.w[1] != null)")
+        if (!(!(2 < c.names.size))) org.junit.Assert.fail("assert failed: wanted true, got false (c.w[2] == null)")
+        if (!((1 < c.names.size))) org.junit.Assert.fail("assert failed: wanted true, got false (c.p[1] != null)")
+        if (!(!(2 < c.names.size))) org.junit.Assert.fail("assert failed: wanted true, got false (c.p[2] == null)")
+        if (!(((0 < c.names.size) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.s[0] != null)")
+        if (!(!((1 < c.names.size) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.s[1] == null)")
+        if (!(((0 < c.names.size) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.e[0] != null)")
+        if (!(!((1 < c.names.size) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.e[1] == null)")
+        if (!(((0 < c.names.size) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.f[0] != null)")
+        if (!(!((1 < c.names.size) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.f[1] == null)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("move")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("!((0 < c.names.size) && (c.names[0] != c.skip))", !((0 < c.names.size) && (c.names[0] != c.skip)))
-        org.junit.Assert.assertTrue("((1 < c.names.size) && (c.names[1] != c.skip))", ((1 < c.names.size) && (c.names[1] != c.skip)))
-        org.junit.Assert.assertTrue("!((0 < c.names.size) && (c.names[0] != c.skip))", !((0 < c.names.size) && (c.names[0] != c.skip)))
-        org.junit.Assert.assertTrue("((1 < c.names.size) && (c.names[1] != c.skip))", ((1 < c.names.size) && (c.names[1] != c.skip)))
-        org.junit.Assert.assertTrue("!((0 < c.names.size) && (c.names[0] != c.skip))", !((0 < c.names.size) && (c.names[0] != c.skip)))
-        org.junit.Assert.assertTrue("((1 < c.names.size) && (c.names[1] != c.skip))", ((1 < c.names.size) && (c.names[1] != c.skip)))
+        if (!(!((0 < c.names.size) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.s[0] == null)")
+        if (!(((1 < c.names.size) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.s[1] != null)")
+        if (!(!((0 < c.names.size) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.e[0] == null)")
+        if (!(((1 < c.names.size) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.e[1] != null)")
+        if (!(!((0 < c.names.size) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.f[0] == null)")
+        if (!(((1 < c.names.size) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.f[1] != null)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hide")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("!c.shown", !c.shown)
+        if (!(!c.shown)) org.junit.Assert.fail("assert failed: wanted true, got false (c.one == null)")
     }
 
 }
@@ -3733,10 +3735,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:55abc6dec0084b968bedd3d91c7b3708
+pass sha256:6c8ad82e3492b1957e2dd21fc304f7a9
 -- run/go/fyne --
-pass sha256:7e1467ec69dc3f8a997862034182067b
+pass sha256:8c1b4126b3535a015e8c345c687af51b
 -- run/kotlin/android --
-pass sha256:a6f177a9ae347e2e56be7e365bf85bd5
+pass sha256:d6e7b02e2d90acb07fe1b77806aeea78
 -- run/none/html --
 pass sha256:7f876d18de043a2f99b707f9e33f24f0

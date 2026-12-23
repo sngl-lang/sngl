@@ -9842,31 +9842,31 @@ func TestMadeOncePerCopy(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 0, c.closed) }
 }
 
 func TestRekeyedCopyReleasesItsOldValue(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 0, c.closed) }
 	c.ws = []float64{3.0, 2.0}
 	c.__effect3_rekey_mark()
 	c.__effects0_settle()
-	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
-	if !((c.lastClosed == 1)) { t.Errorf("assert failed: %s", "(c.lastClosed == 1)") }
+	if !((c.closed == 1)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 1, c.closed) }
+	if !((c.lastClosed == 1)) { t.Errorf("assert failed: wanted %v, got %v (lastClosed)", 1, c.lastClosed) }
 }
 
 func TestLeavingCopyReleases(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 0, c.closed) }
 	c.ws = []float64{1.0}
 	c.__effect3_rekey_mark()
 	c.__effects0_settle()
-	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
-	if !((c.lastClosed == 2)) { t.Errorf("assert failed: %s", "(c.lastClosed == 2)") }
+	if !((c.closed == 1)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 1, c.closed) }
+	if !((c.lastClosed == 2)) { t.Errorf("assert failed: wanted %v, got %v (lastClosed)", 2, c.lastClosed) }
 }
 
 
@@ -10413,31 +10413,31 @@ func TestMadeOncePerCopy(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 0, c.closed) }
 }
 
 func TestRekeyedCopyReleasesItsOldValue(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 0, c.closed) }
 	c.ws = []float64{3.0, 2.0}
 	c.__effect3_rekey_mark()
 	c.__effects0_settle()
-	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
-	if !((c.lastClosed == 1)) { t.Errorf("assert failed: %s", "(c.lastClosed == 1)") }
+	if !((c.closed == 1)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 1, c.closed) }
+	if !((c.lastClosed == 1)) { t.Errorf("assert failed: wanted %v, got %v (lastClosed)", 1, c.lastClosed) }
 }
 
 func TestLeavingCopyReleases(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 0, c.closed) }
 	c.ws = []float64{1.0}
 	c.__effect3_rekey_mark()
 	c.__effects0_settle()
-	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
-	if !((c.lastClosed == 2)) { t.Errorf("assert failed: %s", "(c.lastClosed == 2)") }
+	if !((c.closed == 1)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 1, c.closed) }
+	if !((c.lastClosed == 2)) { t.Errorf("assert failed: wanted %v, got %v (lastClosed)", 2, c.lastClosed) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -16022,13 +16022,13 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:55c8deba9ba17b8aecbbea1b95d8bebe
+pass sha256:0bfaa77d80810939fed8c0d564f7ed3e
 -- run/c/win32 --
-pass sha256:7e392680b12c6365d0c3b335222bb4f1
+pass sha256:a5c449f96ec7ec52106b9966b0830099
 -- run/go/bubbletea --
-pass sha256:de9e7f46ca0ee113c9816ee05ef11d69
+pass sha256:9ec19add087ce0aba079986ab9aa4639
 -- run/go/fyne --
-pass sha256:0d798b6c60d5eb460554eb3f71707343
+pass sha256:2d9b999a3b1b1441e5ca267bc86951a2
 -- run/go/gtk4 --
 pass sha256:d00193128d9cd8af5937a1772305d2df
 -- run/go/win32 --

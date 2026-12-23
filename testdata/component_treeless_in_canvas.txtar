@@ -17390,8 +17390,10 @@ fun DrawScope.snglDrawLeave() {
     drawContext.canvas.restore()
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -17999,9 +18001,9 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:8960101895d68bc2302694ab1e82cd80
+pass sha256:eb8e1174d5142493e9714ef24e4002ca
 -- run/c/win32 --
-pass sha256:7d350708dd41de7c902375f013068ff5
+pass sha256:5a7e5f3cd5f73a00acbb16a36b5de15e
 -- run/go/bubbletea --
 pass sha256:390846a768fdaa3c3a395772333a53d6
 -- run/go/fyne --
@@ -18011,6 +18013,6 @@ pass sha256:aab2330c9cb16b605c429eb330566584
 -- run/go/win32 --
 pass sha256:3b709fd737d845f5956ada193fa8ea32
 -- run/kotlin/android --
-pass sha256:2b363b5fe63493fe1d1f39e368adcabf
+pass sha256:4d629e56bd79833d088a4877c3ce3625
 -- run/none/html --
 pass sha256:83680adbbd56437aec9c51fb38dae394

@@ -940,7 +940,7 @@ func TestBump(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.bumpClick()
-	if !((c.m__r4 == 2)) { t.Errorf("assert failed: %s", "(c.m__r4 == 2)") }
+	if !((c.m__r4 == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.m)", 2, c.m__r4) }
 }
 
 
@@ -1237,7 +1237,7 @@ func TestBump(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.bumpClick()
-	if !((c.m__r2 == 2)) { t.Errorf("assert failed: %s", "(c.m__r2 == 2)") }
+	if !((c.m__r2 == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.m)", 2, c.m__r2) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4460,8 +4460,8 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:efa6408f1d53df9cf7728916ad9344ed
+pass sha256:61b87400ad64668525aa11cb1fe35e37
 -- run/go/fyne --
-pass sha256:56f54d8deef5233d67238afab01484bc
+pass sha256:f3f9eefec8b955a4ec922ee223aa59fb
 -- run/go/gtk4 --
 pass sha256:e1e199a574c3ec5d709f31d850d065bc

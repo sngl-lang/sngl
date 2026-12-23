@@ -639,7 +639,7 @@ window.__sngl_boot = () => {
 -- run/none/html --
 pass sha256:2da1e12f3edeef1418ac6c69aefbf91c
 -- testrun/html/none/component_async_query.sngl/dropped/1 --
-sha256:68bd7120aba9db5b0c1aa573c2a9d7f5
+sha256:71b5bbcb026f1f7ab8313dfe5fc2f3e6
 {
   "results": [
     {
@@ -649,7 +649,7 @@ sha256:68bd7120aba9db5b0c1aa573c2a9d7f5
   ]
 }
 -- testrun/html/none/component_async_query.sngl/latest/1 --
-sha256:f464ae657f6cb97f74bd2645988b0824
+sha256:5b56ac42612fedf675aceb2266f6f849
 {
   "results": [
     {

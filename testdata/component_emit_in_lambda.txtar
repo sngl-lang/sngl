@@ -551,7 +551,7 @@ func TestTheEmitReachesTheHandler(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.chClick()
-	if !((c.picks == 1)) { t.Errorf("assert failed: %s", "(c.picks == 1)") }
+	if !((c.picks == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.picks)", 1, c.picks) }
 }
 
 
@@ -666,7 +666,7 @@ func TestTheEmitReachesTheHandler(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.chClick()
-	if !((c.picks == 1)) { t.Errorf("assert failed: %s", "(c.picks == 1)") }
+	if !((c.picks == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.picks)", 1, c.picks) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3671,8 +3671,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3748,7 +3750,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("ch")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.picks == 1)", (c.picks == 1))
+        if (!((c.picks == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.picks) + " (c.picks)")
     }
 
 }
@@ -3822,17 +3824,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:878a37c6a9f8b0c4cdb10badaa71f96a
+pass sha256:cb38615ba1b1eeb40e548931b0263c81
 -- run/go/fyne --
-pass sha256:2d6755afd086b4d151b5597ef740d682
+pass sha256:044526895fc417414d3990da50980b83
 -- run/go/gtk4 --
 pass sha256:e595bcac2c33da9f210c8b50d7b1dcc3
 -- run/kotlin/android --
-pass sha256:f8ed78e9229dc80fd583de678263c839
+pass sha256:7ab1e99b34b47c49b04e98624914be43
 -- run/none/html --
 pass sha256:13bae548669b12ec9b65c46e7d8d7b10
 -- testrun/html/none/component_emit_in_lambda.sngl/main/1 --
-sha256:761194d307261e2d5a1336e1e00bc733
+sha256:371c907f74c420cd41c3755dccc185b2
 {
   "results": [
     {

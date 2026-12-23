@@ -504,9 +504,9 @@ func TestADurationIsANumberOfMilliseconds(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((snglStrDuration((c.short + c.long)) == "1100ms")) { t.Errorf("assert failed: %s", "(snglStrDuration((c.short + c.long)) == \"1100ms\")") }
-	if !((fmt.Sprint(int((c.short + c.long) / time.Millisecond)) == "1100")) { t.Errorf("assert failed: %s", "(fmt.Sprint(int((c.short + c.long) / time.Millisecond)) == \"1100\")") }
-	if !((fmt.Sprint(int((c.short * 3) / time.Millisecond)) == "300")) { t.Errorf("assert failed: %s", "(fmt.Sprint(int((c.short * 3) / time.Millisecond)) == \"300\")") }
+	if !((snglStrDuration((c.short + c.long)) == "1100ms")) { t.Errorf("assert failed: wanted %q, got %q (c.sum.value)", "1100ms", snglStrDuration((c.short + c.long))) }
+	if !((fmt.Sprint(int((c.short + c.long) / time.Millisecond)) == "1100")) { t.Errorf("assert failed: wanted %q, got %q (c.trunc.value)", "1100", fmt.Sprint(int((c.short + c.long) / time.Millisecond))) }
+	if !((fmt.Sprint(int((c.short * 3) / time.Millisecond)) == "300")) { t.Errorf("assert failed: wanted %q, got %q (c.scaled.value)", "300", fmt.Sprint(int((c.short * 3) / time.Millisecond))) }
 }
 
 
@@ -620,9 +620,9 @@ func TestADurationIsANumberOfMilliseconds(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((snglStrDuration((c.short + c.long)) == "1100ms")) { t.Errorf("assert failed: %s", "(snglStrDuration((c.short + c.long)) == \"1100ms\")") }
-	if !((fmt.Sprint(int((c.short + c.long) / time.Millisecond)) == "1100")) { t.Errorf("assert failed: %s", "(fmt.Sprint(int((c.short + c.long) / time.Millisecond)) == \"1100\")") }
-	if !((fmt.Sprint(int((c.short * 3) / time.Millisecond)) == "300")) { t.Errorf("assert failed: %s", "(fmt.Sprint(int((c.short * 3) / time.Millisecond)) == \"300\")") }
+	if !((snglStrDuration((c.short + c.long)) == "1100ms")) { t.Errorf("assert failed: wanted %q, got %q (c.sum.value)", "1100ms", snglStrDuration((c.short + c.long))) }
+	if !((fmt.Sprint(int((c.short + c.long) / time.Millisecond)) == "1100")) { t.Errorf("assert failed: wanted %q, got %q (c.trunc.value)", "1100", fmt.Sprint(int((c.short + c.long) / time.Millisecond))) }
+	if !((fmt.Sprint(int((c.short * 3) / time.Millisecond)) == "300")) { t.Errorf("assert failed: wanted %q, got %q (c.scaled.value)", "300", fmt.Sprint(int((c.short * 3) / time.Millisecond))) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3583,8 +3583,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3798,9 +3800,9 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("((((c.short + c.long)).toString() + \"ms\") == \"1100ms\")", ((((c.short + c.long)).toString() + "ms") == "1100ms"))
-        org.junit.Assert.assertTrue("((c.short + c.long).toInt().toString() == \"1100\")", ((c.short + c.long).toInt().toString() == "1100"))
-        org.junit.Assert.assertTrue("((c.short * 3).toInt().toString() == \"300\")", ((c.short * 3).toInt().toString() == "300"))
+        if (!(((((c.short + c.long)).toString() + "ms") == "1100ms"))) org.junit.Assert.fail("assert failed: wanted \"" + ("1100ms").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + ((((c.short + c.long)).toString() + "ms")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.sum.value)")
+        if (!(((c.short + c.long).toInt().toString() == "1100"))) org.junit.Assert.fail("assert failed: wanted \"" + ("1100").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + ((c.short + c.long).toInt().toString()).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.trunc.value)")
+        if (!(((c.short * 3).toInt().toString() == "300"))) org.junit.Assert.fail("assert failed: wanted \"" + ("300").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + ((c.short * 3).toInt().toString()).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.scaled.value)")
     }
 
 }
@@ -3867,17 +3869,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:769d622f19862fbbe767ab1ca5554c29
+pass sha256:15cef7b2f78d22cb1a230b38449f05c9
 -- run/go/fyne --
-pass sha256:c356e21e9e95d315eb726169541728ae
+pass sha256:72a5efe0ea3424a385fca7581da10cc4
 -- run/go/gtk4 --
 pass sha256:cb040d2b8cbf5c336c459c3944d1c924
 -- run/kotlin/android --
-pass sha256:48bc81e70db88f6eadf34d7ba58611fd
+pass sha256:2ca62b451d0074779b297cfd113f148c
 -- run/none/html --
 pass sha256:7ef442777200e3ce6ea4a42b07b0584e
 -- testrun/html/none/component_duration_display.sngl/main/1 --
-sha256:1dfaf3d395f79f8e690f162e177f41e6
+sha256:c96c0fc8289481001b45d6fff491c7a2
 {
   "results": [
     {

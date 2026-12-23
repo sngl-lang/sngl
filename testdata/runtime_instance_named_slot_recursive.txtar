@@ -4484,8 +4484,10 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -5070,6 +5072,6 @@ pass sha256:8f13ff1b3a6bc4a06246cc371c9759df
 -- run/go/gtk4 --
 pass sha256:bbbda9e47f934add595bd7d1700c7974
 -- run/kotlin/android --
-pass sha256:930e79c1964e95c07dc9ed070202c66d
+pass sha256:7ae12e2c59d8313ed0bcb00fa5781a9b
 -- run/none/html --
 pass sha256:53f0d3d874c5aed92a4def95ffb80f5a

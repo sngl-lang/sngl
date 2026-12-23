@@ -263,16 +263,16 @@ func TestOther(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(!c.sPresent()) { t.Errorf("assert failed: %s", "!c.sPresent()") }
+	if !(!c.sPresent()) { t.Errorf("assert failed: wanted true, got false (c.s == null)") }
 	c.tClick()
-	if !(c.sPresent()) { t.Errorf("assert failed: %s", "c.sPresent()") }
+	if !(c.sPresent()) { t.Errorf("assert failed: wanted true, got false (c.s != null)") }
 }
 
 func TestMain(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.problem__inst0 == "none")) { t.Errorf("assert failed: %s", "(c.problem__inst0 == \"none\")") }
+	if !((c.problem__inst0 == "none")) { t.Errorf("assert failed: wanted %q, got %q (c.problem)", "none", c.problem__inst0) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -413,6 +413,6 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:2c07efade92f7f4f7fe9faf38098fa6f
+pass sha256:1f0469b6f81cfa76d40f5001b5421040
 -- run/none/html --
 pass sha256:c387bfc07e9be6c2796143a7adfd0960

@@ -702,10 +702,10 @@ func TestStructsCrossBothWays(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.go__r0Click()
-	if !((c.a == 12)) { t.Errorf("assert failed: %s", "(c.a == 12)") }
-	if !(((((c.r.Left == 0) && (c.r.Top == 1)) && (c.r.Right == 5)) && (c.r.Bottom == 7))) { t.Errorf("assert failed: %s", "((((c.r.Left == 0) && (c.r.Top == 1)) && (c.r.Right == 5)) && (c.r.Bottom == 7))") }
-	if !((c.r.Tag == 8)) { t.Errorf("assert failed: %s", "(c.r.Tag == 8)") }
-	if !(((c.q == 3) && (c.rem == 2))) { t.Errorf("assert failed: %s", "((c.q == 3) && (c.rem == 2))") }
+	if !((c.a == 12)) { t.Errorf("assert failed: wanted %v, got %v (c.a)", 12, c.a) }
+	if !(((((c.r.Left == 0) && (c.r.Top == 1)) && (c.r.Right == 5)) && (c.r.Bottom == 7))) { t.Errorf("assert failed: wanted true, got false (c.r.left == 0 && c.r.top == 1 && c.r.right == 5 && c.r.bottom == 7)") }
+	if !((c.r.Tag == 8)) { t.Errorf("assert failed: wanted %v, got %v (c.r.tag)", 8, c.r.Tag) }
+	if !(((c.q == 3) && (c.rem == 2))) { t.Errorf("assert failed: wanted true, got false (c.q == 3 && c.rem == 2)") }
 }
 
 
@@ -717,4 +717,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:7af6d982007c000567d6911441431985
+pass sha256:e17affd904cf892c94bea4c0487ef9cf

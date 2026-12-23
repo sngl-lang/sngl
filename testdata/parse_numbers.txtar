@@ -481,27 +481,27 @@ func TestParse(t *testing.T) {
 	__snglTestComponent := newTestComponent()
 	_ = __snglTestComponent
 	__snglTestComponent = mountTestComponent(__snglTestComponent, nil)
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (n(\"42\") == 42)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (n(\"-7\") == -7)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (n(\"x\") == -1)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (n(\" 1\") == -1)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (n(\"\") == -1)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (n(\"99999999999999999999\") == -1)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (int.parse(\"ff\", 16).or(0) == 255)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (int.parse(\"FF\", 16).or(0) == 255)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (int.parse(\"12abc\").or(-1) == -1)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (f(\"1.5\") == 1.5)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (f(\"-2e3\") == -2000.0)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (f(\".5\") == 0.5)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (f(\"1.\") == 1.0)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (f(\"abc\") == -1.0)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (f(\"\") == -1.0)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (f(\" 1\") == -1.0)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (f(\"0x10\") == -1.0)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (f(\"1e999\") == -1.0)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (f(\"inf\") > 1000000000.0)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (f(\"-Infinity\") < -1000000000.0)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (f(\"NaN\") != f(\"NaN\"))") }
 }
 
 
@@ -545,8 +545,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -654,27 +656,27 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (n(\"42\") == 42)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (n(\"-7\") == -7)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (n(\"x\") == -1)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (n(\" 1\") == -1)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (n(\"\") == -1)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (n(\"99999999999999999999\") == -1)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (int.parse(\"ff\", 16).or(0) == 255)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (int.parse(\"FF\", 16).or(0) == 255)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (int.parse(\"12abc\").or(-1) == -1)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (f(\"1.5\") == 1.5)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (f(\"-2e3\") == -2000.0)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (f(\".5\") == 0.5)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (f(\"1.\") == 1.0)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (f(\"abc\") == -1.0)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (f(\"\") == -1.0)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (f(\" 1\") == -1.0)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (f(\"0x10\") == -1.0)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (f(\"1e999\") == -1.0)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (f(\"inf\") > 1000000000.0)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (f(\"-Infinity\") < -1000000000.0)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (f(\"NaN\") != f(\"NaN\"))")
     }
 
 }
@@ -722,8 +724,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:9d4d29f806f7a77787185ed0249aef4a
+pass sha256:c635e69308bda7516912f00f15152e8f
 -- run/kotlin/android --
-pass sha256:2293f53724aa08e7d17beb7c844df55c
+pass sha256:b6ec06257b5a3a78d6a218b2c60405a3
 -- run/none/html --
 pass sha256:59d7c62f732b8e023b0fea4a13097a90

@@ -621,8 +621,8 @@ func TestTheOverrideWritesThroughThis(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.change__trigger__inst0(3)
-	if !((c.n == 3)) { t.Errorf("assert failed: %s", "(c.n == 3)") }
-	if !((c.heard == 3)) { t.Errorf("assert failed: %s", "(c.heard == 3)") }
+	if !((c.n == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.n)", 3, c.n) }
+	if !((c.heard == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.heard)", 3, c.heard) }
 }
 
 
@@ -744,8 +744,8 @@ func TestTheOverrideWritesThroughThis(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.change__trigger__inst0(3)
-	if !((c.n == 3)) { t.Errorf("assert failed: %s", "(c.n == 3)") }
-	if !((c.heard == 3)) { t.Errorf("assert failed: %s", "(c.heard == 3)") }
+	if !((c.n == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.n)", 3, c.n) }
+	if !((c.heard == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.heard)", 3, c.heard) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3695,8 +3695,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3771,8 +3773,8 @@ class MainScreenTest {
             c.change__trigger__inst0(3)
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.n == 3)", (c.n == 3))
-        org.junit.Assert.assertTrue("(c.heard == 3)", (c.heard == 3))
+        if (!((c.n == 3))) org.junit.Assert.fail("assert failed: wanted " + (3) + ", got " + (c.n) + " (c.n)")
+        if (!((c.heard == 3))) org.junit.Assert.fail("assert failed: wanted " + (3) + ", got " + (c.heard) + " (c.heard)")
     }
 
 }
@@ -3847,12 +3849,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:94f030749b47784ea183c991fecf5ba1
+pass sha256:d51d9e379ae4e43bd0c62c7959a16341
 -- run/go/fyne --
-pass sha256:8dd63945f2a8e1f5df67b393869ac5eb
+pass sha256:4d7a5eb8da4a6bbc1bd782042fafecb1
 -- run/go/gtk4 --
 pass sha256:bb2a6b73931a74fca5ebdf6314f9eb70
 -- run/kotlin/android --
-pass sha256:6baa8c1411bd6072fa4da2a57b14796a
+pass sha256:971a1f68ec96f30de33a058ac76b1138
 -- run/none/html --
 pass sha256:2cfb70cbfea6c2505a1ba63386f5f84f

@@ -769,7 +769,7 @@ func TestMountRaiseIsCaught(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.caught == "too big;")) { t.Errorf("assert failed: %s", "(c.caught == \"too big;\")") }
+	if !((c.caught == "too big;")) { t.Errorf("assert failed: wanted %q, got %q (c.caught)", "too big;", c.caught) }
 }
 
 func TestHandlerCallIsCaught(t *testing.T) {
@@ -777,8 +777,8 @@ func TestHandlerCallIsCaught(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.stmtClick()
-	if !((c.caught == "too big;too big;")) { t.Errorf("assert failed: %s", "(c.caught == \"too big;too big;\")") }
-	if !((c.after == "")) { t.Errorf("assert failed: %s", "(c.after == \"\")") }
+	if !((c.caught == "too big;too big;")) { t.Errorf("assert failed: wanted %q, got %q (c.caught)", "too big;too big;", c.caught) }
+	if !((c.after == "")) { t.Errorf("assert failed: wanted %q, got %q (c.after)", "", c.after) }
 }
 
 func TestLambdaCallCatchesItsOwn(t *testing.T) {
@@ -786,8 +786,8 @@ func TestLambdaCallCatchesItsOwn(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.lamClick()
-	if !((c.caught == "too big;lam:lam;")) { t.Errorf("assert failed: %s", "(c.caught == \"too big;lam:lam;\")") }
-	if !((c.after == "l")) { t.Errorf("assert failed: %s", "(c.after == \"l\")") }
+	if !((c.caught == "too big;lam:lam;")) { t.Errorf("assert failed: wanted %q, got %q (c.caught)", "too big;lam:lam;", c.caught) }
+	if !((c.after == "l")) { t.Errorf("assert failed: wanted %q, got %q (c.after)", "l", c.after) }
 }
 
 
@@ -866,8 +866,10 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -974,7 +976,7 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.caught == \"too big;\")", (c.caught == "too big;"))
+        if (!((c.caught == "too big;"))) org.junit.Assert.fail("assert failed: wanted \"" + ("too big;").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.caught).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.caught)")
     }
 
     @Test fun testHandlerCallIsCaught() {
@@ -983,8 +985,8 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("stmt")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.caught == \"too big;too big;\")", (c.caught == "too big;too big;"))
-        org.junit.Assert.assertTrue("(c.after == \"\")", (c.after == ""))
+        if (!((c.caught == "too big;too big;"))) org.junit.Assert.fail("assert failed: wanted \"" + ("too big;too big;").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.caught).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.caught)")
+        if (!((c.after == ""))) org.junit.Assert.fail("assert failed: wanted \"" + ("").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.after).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.after)")
     }
 
     @Test fun testLambdaCallCatchesItsOwn() {
@@ -993,8 +995,8 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("lam")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.caught == \"too big;lam:lam;\")", (c.caught == "too big;lam:lam;"))
-        org.junit.Assert.assertTrue("(c.after == \"l\")", (c.after == "l"))
+        if (!((c.caught == "too big;lam:lam;"))) org.junit.Assert.fail("assert failed: wanted \"" + ("too big;lam:lam;").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.caught).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.caught)")
+        if (!((c.after == "l"))) org.junit.Assert.fail("assert failed: wanted \"" + ("l").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.after).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.after)")
     }
 
 }
@@ -1164,10 +1166,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:37784eda31e996d2065cd6a048a50683
+pass sha256:8e3b6ed88dfdf2cfa71005130151ae50
 -- run/go/html --
 pass sha256:4c9bc7f5aa0ec3ed15d0c4e5951cb599
 -- run/kotlin/android --
-pass sha256:83059050f5fea1fcaadf006318cdd1b5
+pass sha256:9787c4fe01ccdcd45d5ebda2326a5831
 -- run/none/html --
 pass sha256:224a7adce2dca6dcc0c4625cb3bf8ad4

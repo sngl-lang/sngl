@@ -333,9 +333,9 @@ func TestSameValuesHoldTheLifetime(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((strings.Join(c.log, ",") == "+")) { t.Errorf("assert failed: %s", "(strings.Join(c.log, \",\") == \"+\")") }
+	if !((strings.Join(c.log, ",") == "+")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+", strings.Join(c.log, ",")) }
 	c.sameClick()
-	if !((strings.Join(c.log, ",") == "+")) { t.Errorf("assert failed: %s", "(strings.Join(c.log, \",\") == \"+\")") }
+	if !((strings.Join(c.log, ",") == "+")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+", strings.Join(c.log, ",")) }
 }
 
 func TestPresenceAndValueRekey(t *testing.T) {
@@ -343,11 +343,11 @@ func TestPresenceAndValueRekey(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.setClick()
-	if !((strings.Join(c.log, ",") == "+,-,+")) { t.Errorf("assert failed: %s", "(strings.Join(c.log, \",\") == \"+,-,+\")") }
+	if !((strings.Join(c.log, ",") == "+,-,+")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+,-,+", strings.Join(c.log, ",")) }
 	c.againClick()
-	if !((strings.Join(c.log, ",") == "+,-,+")) { t.Errorf("assert failed: %s", "(strings.Join(c.log, \",\") == \"+,-,+\")") }
+	if !((strings.Join(c.log, ",") == "+,-,+")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+,-,+", strings.Join(c.log, ",")) }
 	c.clear__r0Click()
-	if !((strings.Join(c.log, ",") == "+,-,+,-,+")) { t.Errorf("assert failed: %s", "(strings.Join(c.log, \",\") == \"+,-,+,-,+\")") }
+	if !((strings.Join(c.log, ",") == "+,-,+,-,+")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+,-,+,-,+", strings.Join(c.log, ",")) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -402,8 +402,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -496,9 +498,9 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.log.joinToString(\",\") == \"+\")", (c.log.joinToString(",") == "+"))
+        if (!((c.log.joinToString(",") == "+"))) org.junit.Assert.fail("assert failed: wanted \"" + ("+").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("same")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log.joinToString(\",\") == \"+\")", (c.log.joinToString(",") == "+"))
+        if (!((c.log.joinToString(",") == "+"))) org.junit.Assert.fail("assert failed: wanted \"" + ("+").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
     }
 
     @Test fun testPresenceAndValueRekey() {
@@ -507,11 +509,11 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("set")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log.joinToString(\",\") == \"+,-,+\")", (c.log.joinToString(",") == "+,-,+"))
+        if (!((c.log.joinToString(",") == "+,-,+"))) org.junit.Assert.fail("assert failed: wanted \"" + ("+,-,+").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("again")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log.joinToString(\",\") == \"+,-,+\")", (c.log.joinToString(",") == "+,-,+"))
+        if (!((c.log.joinToString(",") == "+,-,+"))) org.junit.Assert.fail("assert failed: wanted \"" + ("+,-,+").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("clear")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log.joinToString(\",\") == \"+,-,+,-,+\")", (c.log.joinToString(",") == "+,-,+,-,+"))
+        if (!((c.log.joinToString(",") == "+,-,+,-,+"))) org.junit.Assert.fail("assert failed: wanted \"" + ("+,-,+,-,+").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
     }
 
 }
@@ -685,8 +687,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:3a69039b441c5fe749c32dca099d6af1
+pass sha256:2d1bc4afae65cdb31f0c8c5ba77bbd5b
 -- run/kotlin/android --
-pass sha256:4d0832ddb91a276ac3fe110963e1da86
+pass sha256:3f153191722e01b1107466c48b08d8b3
 -- run/none/html --
 pass sha256:1cb838f4b21fb95eeba447707a8d0f3c

@@ -365,10 +365,14 @@ func (m *Model) refs__inst0() {
 	m.st__inst0 = Fill(m.st__inst0)
 	var n int = len(m.st__inst0.Items)
 	m.k__inst0 = SetTo(m.k__inst0, 4)
-	m.all__inst0[1] = Reset(m.all__inst0[1])
-	m.all__inst0[0] = StackAdd(m.all__inst0[0], 3)
+	__at2 := Reset(m.all__inst0[1])
+	m.all__inst0[1] = __at2
+	__at3 := StackAdd(m.all__inst0[0], 3)
+	m.all__inst0[0] = __at3
 	for __forIdx0, _ := range m.all__inst0 {
-		m.all__inst0[__forIdx0] = StackAdd(m.all__inst0[__forIdx0], 5)
+		__at0 := StackAdd(m.all__inst0[__forIdx0], 5)
+		var __at1 int = __forIdx0
+		m.all__inst0[__at1] = __at0
 	}
 	m.out__inst0 = ((((((((fmt.Sprint(len(m.st__inst0.Items)) + " ") + fmt.Sprint(n)) + " ") + fmt.Sprint(m.k__inst0)) + " ") + fmt.Sprint(len(m.all__inst0[0].Items))) + " ") + fmt.Sprint(len(m.all__inst0[1].Items)))
 }
@@ -930,8 +934,10 @@ data class Box__string(
     var value: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -956,10 +962,14 @@ class MainScreenState {
         st__inst0 = fill(st__inst0)
         var n = st__inst0.items.size
         k__inst0 = setTo(k__inst0, 4)
-        all__inst0[1] = reset(all__inst0[1])
-        all__inst0[0] = all__inst0[0].add(3)
+        var __at2 = reset(all__inst0[1])
+        all__inst0[1] = __at2
+        var __at3 = all__inst0[0].add(3)
+        all__inst0[0] = __at3
         for ((__forIdx0, _) in all__inst0.withIndex()) {
-        	all__inst0[__forIdx0] = all__inst0[__forIdx0].add(5)
+        	var __at0 = all__inst0[__forIdx0].add(5)
+        	var __at1 = __forIdx0
+        	all__inst0[__at1] = __at0
         }
         out__inst0 = ((((((((st__inst0.items.size.toString() + " ") + n.toString()) + " ") + k__inst0.toString()) + " ") + all__inst0[0].items.size.toString()) + " ") + all__inst0[1].items.size.toString())
     }
@@ -1241,11 +1251,15 @@ body { font-family: system-ui, sans-serif; }
     state.st__inst0 = fill(state.st__inst0);
     let n = state.st__inst0.items.length;
     state.k__inst0 = setTo(state.k__inst0, 4);
-    state.all__inst0[1] = reset(state.all__inst0[1]);
-    state.all__inst0[0] = Stack_add(state.all__inst0[0], 3);
+    let __at2 = reset(state.all__inst0[1]);
+    state.all__inst0[1] = __at2;
+    let __at3 = Stack_add(state.all__inst0[0], 3);
+    state.all__inst0[0] = __at3;
     for (const [__forIdx0, _] of state.all__inst0.entries()) {
       ;
-      state.all__inst0[__forIdx0] = Stack_add(state.all__inst0[__forIdx0], 5);
+      let __at0 = Stack_add(state.all__inst0[__forIdx0], 5);
+      let __at1 = __forIdx0;
+      state.all__inst0[__at1] = __at0;
     }
     ;
     state.out__inst0 = String(state.st__inst0.items.length) + " " + String(n) + " " + String(state.k__inst0) + " " + String(state.all__inst0[0].items.length) + " " + String(state.all__inst0[1].items.length);
@@ -1294,8 +1308,8 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:d059c21d09f97a4956e4a8f0704113bf
+pass sha256:f2a27e661b3a406f13386aa390492f9b
 -- run/kotlin/android --
-pass sha256:09254b5cf660cd6ee644ab40c4a14674
+pass sha256:c848896261d54e1d0290471cdad7d071
 -- run/none/html --
-pass sha256:c98b9ea6697f6fc65034a576d653fc32
+pass sha256:4a6f7b16a7dc1fd62a9cb73a00220d7a

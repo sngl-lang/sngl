@@ -519,11 +519,11 @@ func TestPopoverOpenToggles(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.visible == false)) { t.Errorf("assert failed: %s", "(c.visible == false)") }
+	if !((c.visible == false)) { t.Errorf("assert failed: wanted %v (c.visible), got %v (false)", c.visible, false) }
 	c.visible = true
-	if !((c.visible == true)) { t.Errorf("assert failed: %s", "(c.visible == true)") }
+	if !((c.visible == true)) { t.Errorf("assert failed: wanted %v (c.visible), got %v (true)", c.visible, true) }
 	c.visible = false
-	if !((c.visible == false)) { t.Errorf("assert failed: %s", "(c.visible == false)") }
+	if !((c.visible == false)) { t.Errorf("assert failed: wanted %v (c.visible), got %v (false)", c.visible, false) }
 }
 
 
@@ -614,11 +614,11 @@ func TestPopoverOpenToggles(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.visible == false)) { t.Errorf("assert failed: %s", "(c.visible == false)") }
+	if !((c.visible == false)) { t.Errorf("assert failed: wanted %v (c.visible), got %v (false)", c.visible, false) }
 	c.visible = true
-	if !((c.visible == true)) { t.Errorf("assert failed: %s", "(c.visible == true)") }
+	if !((c.visible == true)) { t.Errorf("assert failed: wanted %v (c.visible), got %v (true)", c.visible, true) }
 	c.visible = false
-	if !((c.visible == false)) { t.Errorf("assert failed: %s", "(c.visible == false)") }
+	if !((c.visible == false)) { t.Errorf("assert failed: wanted %v (c.visible), got %v (false)", c.visible, false) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3586,8 +3586,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3676,17 +3678,17 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.visible == false)", (c.visible == false))
+        if (!((c.visible == false))) org.junit.Assert.fail("assert failed: wanted " + (c.visible) + " (c.visible), got " + (false) + " (false)")
         composeTestRule.runOnUiThread {
             c.visible = true
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.visible == true)", (c.visible == true))
+        if (!((c.visible == true))) org.junit.Assert.fail("assert failed: wanted " + (c.visible) + " (c.visible), got " + (true) + " (true)")
         composeTestRule.runOnUiThread {
             c.visible = false
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.visible == false)", (c.visible == false))
+        if (!((c.visible == false))) org.junit.Assert.fail("assert failed: wanted " + (c.visible) + " (c.visible), got " + (false) + " (false)")
     }
 
 }
@@ -3742,17 +3744,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:00cf371bfe193d6ed9d3fb35768a0aee
+pass sha256:66b2bba3bcdc12b5e2242314fc4178bd
 -- run/go/fyne --
-pass sha256:f74726c4fb6faed4f483e697d4679c50
+pass sha256:703bee9b1adbc7f0db5c31894d9e7aae
 -- run/go/gtk4 --
 pass sha256:ddb670cb7819a511cdb98c614d5fae22
 -- run/kotlin/android --
-pass sha256:dacb736387edb7f6e70119e9adec94ae
+pass sha256:7d80b48313b119b148a80b907b24f8fe
 -- run/none/html --
 pass sha256:06c383aadc2c6cd5667cc5d8cd75065d
 -- testrun/html/none/component_popover.sngl/main/1 --
-sha256:c790feafb4dbd5a0e7fd59e771bab50b
+sha256:1f5f658361e72cf6c8ccfb2af2f0a2b1
 {
   "results": [
     {

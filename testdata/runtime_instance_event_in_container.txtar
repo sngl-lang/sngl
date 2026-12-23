@@ -742,7 +742,7 @@ func TestEffectReportsThroughItsEvent(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.total == 3)) { t.Errorf("assert failed: %s", "(c.total == 3)") }
+	if !((c.total == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.total)", 3, c.total) }
 }
 
 
@@ -1106,7 +1106,7 @@ func TestEffectReportsThroughItsEvent(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.total == 3)) { t.Errorf("assert failed: %s", "(c.total == 3)") }
+	if !((c.total == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.total)", 3, c.total) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4434,8 +4434,10 @@ data class __anon_id_elem_cdfd47(
     var elem: Int = 0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4686,7 +4688,7 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.total == 3)", (c.total == 3))
+        if (!((c.total == 3))) org.junit.Assert.fail("assert failed: wanted " + (3) + ", got " + (c.total) + " (c.total)")
     }
 
 }
@@ -4927,12 +4929,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:f2f7944ba63f3daad33818ee150f1f3c
+pass sha256:4c3e0936a4bb26c13fe4b1e77962bf65
 -- run/go/fyne --
-pass sha256:bc5e1f41f8ae264c3148630cf95b42b8
+pass sha256:550387d3c9b3919491a4482234ad9b49
 -- run/go/gtk4 --
 pass sha256:0d617e4851e104a0d654652db82db64d
 -- run/kotlin/android --
-pass sha256:cc4a934878078730c4753510c52124db
+pass sha256:650e5fdc6369249cdeb33af6c263c177
 -- run/none/html --
 pass sha256:6325a7aa72e6e8d309b0663fc4837082

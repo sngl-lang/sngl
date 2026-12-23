@@ -1294,19 +1294,21 @@ func TestEachSiteIsItsOwn(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	if c.show {
 		c.hit__reach0Click()
-		if !((c.hits__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.hits__inst0 == 1)") }
+		if !((c.hits__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.b.hits)", 1, c.hits__inst0) }
 	}
 	if (1 < len(c.names)) {
 		c.hit__reach1ClickAt("1")
 		c.hit__reach1ClickAt("1")
-		if !((func() int { if __v, __ok := c.hits__inst1[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }() == 2)) { t.Errorf("assert failed: %s", "(func() int { if __v, __ok := c.hits__inst1[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }() == 2)") }
-		if !(c.done__reach0PresentAt("1")) { t.Errorf("assert failed: %s", "c.done__reach0PresentAt(\"1\")") }
-		if !(!c.done__reach0PresentAt("0")) { t.Errorf("assert failed: %s", "!c.done__reach0PresentAt(\"0\")") }
-		if !(((((("[" + c.names[1]) + ":") + fmt.Sprint(func() int { if __v, __ok := c.hits__inst1[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }())) + "]") == "[b:2]")) { t.Errorf("assert failed: %s", "(((((\"[\" + c.names[1]) + \":\") + fmt.Sprint(func() int { if __v, __ok := c.hits__inst1[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }())) + \"]\") == \"[b:2]\")") }
+		var __left0 int = func() int { if __v, __ok := c.hits__inst1[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }()
+		if !((__left0 == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.r[1].hits)", 2, __left0) }
+		if !(c.done__reach0PresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.r[1].done != null)") }
+		if !(!c.done__reach0PresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.r[0].done == null)") }
+		__left1 := (((("[" + c.names[1]) + ":") + fmt.Sprint(func() int { if __v, __ok := c.hits__inst1[__identified0(c.names)[1].Id]; __ok { return __v }; return 0 }())) + "]")
+		if !((__left1 == "[b:2]")) { t.Errorf("assert failed: wanted %q, got %q (c.r[1].shown.value)", "[b:2]", __left1) }
 	}
 	if c.show {
-		if !(!c.done__reach1Present()) { t.Errorf("assert failed: %s", "!c.done__reach1Present()") }
-		if !((c.hits__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.hits__inst0 == 1)") }
+		if !(!c.done__reach1Present()) { t.Errorf("assert failed: wanted true, got false (c.b.done == null)") }
+		if !((c.hits__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.b.hits)", 1, c.hits__inst0) }
 	}
 }
 
@@ -1316,15 +1318,15 @@ func TestReachesThroughTwoInstances(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	if c.open__inst0 {
 		c.hit__reach2Click()
-		if !((c.hits__inst2 == 1)) { t.Errorf("assert failed: %s", "(c.hits__inst2 == 1)") }
-		if !(true) { t.Errorf("assert failed: %s", "true") }
-		if !((c.hits__inst3 == 0)) { t.Errorf("assert failed: %s", "(c.hits__inst3 == 0)") }
+		if !((c.hits__inst2 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.p.inner.hits)", 1, c.hits__inst2) }
+		if !(true) { t.Errorf("assert failed: wanted true, got false (c.p.inner.label == \"in\")") }
+		if !((c.hits__inst3 == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.p.fixed.hits)", 0, c.hits__inst3) }
 	} else {
-		if !(false) { t.Errorf("assert failed: %s", "false") }
+		if !(false) { t.Errorf("assert failed: wanted true, got false (false)") }
 	}
 	c.hit__reach3Click()
-	if !((c.hits__inst3 == 1)) { t.Errorf("assert failed: %s", "(c.hits__inst3 == 1)") }
-	if !(((("[fixed:" + fmt.Sprint(c.hits__inst3)) + "]") == "[fixed:1]")) { t.Errorf("assert failed: %s", "(((\"[fixed:\" + fmt.Sprint(c.hits__inst3)) + \"]\") == \"[fixed:1]\")") }
+	if !((c.hits__inst3 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.p.fixed.hits)", 1, c.hits__inst3) }
+	if !(((("[fixed:" + fmt.Sprint(c.hits__inst3)) + "]") == "[fixed:1]")) { t.Errorf("assert failed: wanted %q, got %q (c.p.fixed.shown.value)", "[fixed:1]", (("[fixed:" + fmt.Sprint(c.hits__inst3)) + "]")) }
 }
 
 
@@ -2288,19 +2290,19 @@ func TestEachSiteIsItsOwn(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	if c.show {
 		c.hit__reach0Click()
-		if !((c.bReadHits() == 1)) { t.Errorf("assert failed: %s", "(c.bReadHits() == 1)") }
+		if !((c.bReadHits() == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.b.hits)", 1, c.bReadHits()) }
 	}
 	if (1 < len(c.names)) {
 		c.hit__reach1ClickAt("1")
 		c.hit__reach1ClickAt("1")
-		if !((c.rReadHitsAt("1") == 2)) { t.Errorf("assert failed: %s", "(c.rReadHitsAt(\"1\") == 2)") }
-		if !(c.done__reach0PresentAt("1")) { t.Errorf("assert failed: %s", "c.done__reach0PresentAt(\"1\")") }
-		if !(!c.done__reach0PresentAt("0")) { t.Errorf("assert failed: %s", "!c.done__reach0PresentAt(\"0\")") }
-		if !(((((("[" + c.names[1]) + ":") + fmt.Sprint(c.rReadHitsAt("1"))) + "]") == "[b:2]")) { t.Errorf("assert failed: %s", "(((((\"[\" + c.names[1]) + \":\") + fmt.Sprint(c.rReadHitsAt(\"1\"))) + \"]\") == \"[b:2]\")") }
+		if !((c.rReadHitsAt("1") == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.r[1].hits)", 2, c.rReadHitsAt("1")) }
+		if !(c.done__reach0PresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.r[1].done != null)") }
+		if !(!c.done__reach0PresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.r[0].done == null)") }
+		if !(((((("[" + c.names[1]) + ":") + fmt.Sprint(c.rReadHitsAt("1"))) + "]") == "[b:2]")) { t.Errorf("assert failed: wanted %q, got %q (c.r[1].shown.value)", "[b:2]", (((("[" + c.names[1]) + ":") + fmt.Sprint(c.rReadHitsAt("1"))) + "]")) }
 	}
 	if c.show {
-		if !(!c.done__reach1Present()) { t.Errorf("assert failed: %s", "!c.done__reach1Present()") }
-		if !((c.bReadHits() == 1)) { t.Errorf("assert failed: %s", "(c.bReadHits() == 1)") }
+		if !(!c.done__reach1Present()) { t.Errorf("assert failed: wanted true, got false (c.b.done == null)") }
+		if !((c.bReadHits() == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.b.hits)", 1, c.bReadHits()) }
 	}
 }
 
@@ -2310,15 +2312,15 @@ func TestReachesThroughTwoInstances(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	if c.open__inst0 {
 		c.hit__reach2Click()
-		if !((c.innerReadHits() == 1)) { t.Errorf("assert failed: %s", "(c.innerReadHits() == 1)") }
-		if !(true) { t.Errorf("assert failed: %s", "true") }
-		if !((c.hits__inst0 == 0)) { t.Errorf("assert failed: %s", "(c.hits__inst0 == 0)") }
+		if !((c.innerReadHits() == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.p.inner.hits)", 1, c.innerReadHits()) }
+		if !(true) { t.Errorf("assert failed: wanted true, got false (c.p.inner.label == \"in\")") }
+		if !((c.hits__inst0 == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.p.fixed.hits)", 0, c.hits__inst0) }
 	} else {
-		if !(false) { t.Errorf("assert failed: %s", "false") }
+		if !(false) { t.Errorf("assert failed: wanted true, got false (false)") }
 	}
 	c.hit__reach3Click()
-	if !((c.hits__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.hits__inst0 == 1)") }
-	if !(((("[fixed:" + fmt.Sprint(c.hits__inst0)) + "]") == "[fixed:1]")) { t.Errorf("assert failed: %s", "(((\"[fixed:\" + fmt.Sprint(c.hits__inst0)) + \"]\") == \"[fixed:1]\")") }
+	if !((c.hits__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.p.fixed.hits)", 1, c.hits__inst0) }
+	if !(((("[fixed:" + fmt.Sprint(c.hits__inst0)) + "]") == "[fixed:1]")) { t.Errorf("assert failed: wanted %q, got %q (c.p.fixed.shown.value)", "[fixed:1]", (("[fixed:" + fmt.Sprint(c.hits__inst0)) + "]")) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -6356,8 +6358,10 @@ data class __anon_id_elem_c6a818(
     var elem: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -6688,19 +6692,19 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(c) }
         if (c.show) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hit__reach0")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-            org.junit.Assert.assertTrue("((SnglInstances[\"b\"]!![\"hits\"]!!(listOf()) as Int) == 1)", ((SnglInstances["b"]!!["hits"]!!(listOf()) as Int) == 1))
+            if (!(((SnglInstances["b"]!!["hits"]!!(listOf()) as Int) == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + ((SnglInstances["b"]!!["hits"]!!(listOf()) as Int)) + " (c.b.hits)")
         }
         if ((1 < c.names.size)) {
             composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("hit__reach1") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
             composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("hit__reach1") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-            org.junit.Assert.assertTrue("((SnglInstances[\"r[\" + \"1\" + \"]\"]!![\"hits\"]!!(listOf()) as Int) == 2)", ((SnglInstances["r[" + "1" + "]"]!!["hits"]!!(listOf()) as Int) == 2))
-            org.junit.Assert.assertTrue("composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"done__reach0\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"1\"))).fetchSemanticsNodes().isNotEmpty()", composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("done__reach0") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty())
-            org.junit.Assert.assertTrue("!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"done__reach0\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"0\"))).fetchSemanticsNodes().isNotEmpty()", !composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("done__reach0") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())
-            org.junit.Assert.assertTrue("(((((\"[\" + c.names[1]) + \":\") + (SnglInstances[\"r[\" + \"1\" + \"]\"]!![\"hits\"]!!(listOf()) as Int).toString()) + \"]\") == \"[b:2]\")", ((((("[" + c.names[1]) + ":") + (SnglInstances["r[" + "1" + "]"]!!["hits"]!!(listOf()) as Int).toString()) + "]") == "[b:2]"))
+            if (!(((SnglInstances["r[" + "1" + "]"]!!["hits"]!!(listOf()) as Int) == 2))) org.junit.Assert.fail("assert failed: wanted " + (2) + ", got " + ((SnglInstances["r[" + "1" + "]"]!!["hits"]!!(listOf()) as Int)) + " (c.r[1].hits)")
+            if (!(composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("done__reach0") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty())) org.junit.Assert.fail("assert failed: wanted true, got false (c.r[1].done != null)")
+            if (!(!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("done__reach0") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())) org.junit.Assert.fail("assert failed: wanted true, got false (c.r[0].done == null)")
+            if (!(((((("[" + c.names[1]) + ":") + (SnglInstances["r[" + "1" + "]"]!!["hits"]!!(listOf()) as Int).toString()) + "]") == "[b:2]"))) org.junit.Assert.fail("assert failed: wanted \"" + ("[b:2]").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + ((((("[" + c.names[1]) + ":") + (SnglInstances["r[" + "1" + "]"]!!["hits"]!!(listOf()) as Int).toString()) + "]")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.r[1].shown.value)")
         }
         if (c.show) {
-            org.junit.Assert.assertTrue("!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"done__reach1\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"done__reach1\"))", !(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("done__reach1")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("done__reach1")))
-            org.junit.Assert.assertTrue("((SnglInstances[\"b\"]!![\"hits\"]!!(listOf()) as Int) == 1)", ((SnglInstances["b"]!!["hits"]!!(listOf()) as Int) == 1))
+            if (!(!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("done__reach1")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("done__reach1")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.b.done == null)")
+            if (!(((SnglInstances["b"]!!["hits"]!!(listOf()) as Int) == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + ((SnglInstances["b"]!!["hits"]!!(listOf()) as Int)) + " (c.b.hits)")
         }
     }
 
@@ -6711,15 +6715,15 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(c) }
         if (c.open__inst0) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hit__reach2")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-            org.junit.Assert.assertTrue("((SnglInstances[\"inner\"]!![\"hits\"]!!(listOf()) as Int) == 1)", ((SnglInstances["inner"]!!["hits"]!!(listOf()) as Int) == 1))
-            org.junit.Assert.assertTrue("true", true)
-            org.junit.Assert.assertTrue("(c.hits__inst0 == 0)", (c.hits__inst0 == 0))
+            if (!(((SnglInstances["inner"]!!["hits"]!!(listOf()) as Int) == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + ((SnglInstances["inner"]!!["hits"]!!(listOf()) as Int)) + " (c.p.inner.hits)")
+            if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (c.p.inner.label == \"in\")")
+            if (!((c.hits__inst0 == 0))) org.junit.Assert.fail("assert failed: wanted " + (0) + ", got " + (c.hits__inst0) + " (c.p.fixed.hits)")
         } else {
-            org.junit.Assert.assertTrue("false", false)
+            if (!(false)) org.junit.Assert.fail("assert failed: wanted true, got false (false)")
         }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hit__reach3")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.hits__inst0 == 1)", (c.hits__inst0 == 1))
-        org.junit.Assert.assertTrue("(((\"[fixed:\" + c.hits__inst0.toString()) + \"]\") == \"[fixed:1]\")", ((("[fixed:" + c.hits__inst0.toString()) + "]") == "[fixed:1]"))
+        if (!((c.hits__inst0 == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.hits__inst0) + " (c.p.fixed.hits)")
+        if (!(((("[fixed:" + c.hits__inst0.toString()) + "]") == "[fixed:1]"))) org.junit.Assert.fail("assert failed: wanted \"" + ("[fixed:1]").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + ((("[fixed:" + c.hits__inst0.toString()) + "]")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.p.fixed.shown.value)")
     }
 
 }
@@ -7448,12 +7452,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:2cc8b23940f12bdc139a55ae0acf9cdc
+pass sha256:bd09870f569d296e872927cc835090dd
 -- run/go/fyne --
-pass sha256:e0c41a192c7bce973251bcc7255da4b5
+pass sha256:5851f427dc321b105a22b25e4108ab4b
 -- run/go/gtk4 --
 pass sha256:e7402ad6883aa12dcd32875138aed246
 -- run/kotlin/android --
-pass sha256:7eb2a4fda4cdc83d7925e29999a38952
+pass sha256:651de0db07f2413318ab7421706c80d8
 -- run/none/html --
 pass sha256:965b4987b584a26e599f4c538f709791

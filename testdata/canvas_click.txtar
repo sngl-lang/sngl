@@ -394,9 +394,9 @@ func TestClickCounts(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.boardClick()
-	if !((c.hits == 1)) { t.Errorf("assert failed: %s", "(c.hits == 1)") }
+	if !((c.hits == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.hits)", 1, c.hits) }
 	c.boardClick()
-	if !((c.hits == 2)) { t.Errorf("assert failed: %s", "(c.hits == 2)") }
+	if !((c.hits == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.hits)", 2, c.hits) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4026,7 +4026,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:1527d78a0b3c03aa3d84dd1153039cf3
+pass sha256:c1a4e17c480222e6f1bc2ee69c81cbbc
 -- run/go/gtk4 --
 pass sha256:fcb0c85d36650a73b3f962cbfb5a8f46
 -- run/none/html --

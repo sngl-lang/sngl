@@ -174,7 +174,7 @@ func TestFlip(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.flipClick()
-	if !(!c.on) { t.Errorf("assert failed: %s", "!c.on") }
+	if !(!c.on) { t.Errorf("assert failed: didn't want true (c.on)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3391,6 +3391,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:5f675abb8e1bc6869c3c2845c6ddfb69
+pass sha256:51b47972514515f97c585527c758bfe7
 -- run/go/gtk4 --
 pass sha256:c04dfc34bab2bf587517cd5789d9acec

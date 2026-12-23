@@ -751,13 +751,13 @@ func TestOpensOnEachShow(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.opened == 1)) { t.Errorf("assert failed: %s", "(c.opened == 1)") }
+	if !((c.opened == 1)) { t.Errorf("assert failed: wanted %v, got %v (opened)", 1, c.opened) }
 	c.shown = false
 	c.__effects0_settle()
 	c.shown = true
 	c.__effects0_settle()
-	if !((c.opened == 2)) { t.Errorf("assert failed: %s", "(c.opened == 2)") }
-	if !((c.log == "oo")) { t.Errorf("assert failed: %s", "(c.log == \"oo\")") }
+	if !((c.opened == 2)) { t.Errorf("assert failed: wanted %v, got %v (opened)", 2, c.opened) }
+	if !((c.log == "oo")) { t.Errorf("assert failed: wanted %q, got %q (log)", "oo", c.log) }
 }
 
 
@@ -799,8 +799,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -1043,7 +1045,7 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.opened == 1)", (c.opened == 1))
+        if (!((c.opened == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.opened) + " (opened)")
         composeTestRule.runOnUiThread {
             c.shown = false
         }
@@ -1052,8 +1054,8 @@ class MainScreenTest {
             c.shown = true
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.opened == 2)", (c.opened == 2))
-        org.junit.Assert.assertTrue("(c.log == \"oo\")", (c.log == "oo"))
+        if (!((c.opened == 2))) org.junit.Assert.fail("assert failed: wanted " + (2) + ", got " + (c.opened) + " (opened)")
+        if (!((c.log == "oo"))) org.junit.Assert.fail("assert failed: wanted \"" + ("oo").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (log)")
     }
 
 }
@@ -1267,8 +1269,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:6f0ababd8e1156c267b83c0759228cd1
+pass sha256:a7d42ce3ea78ed5791a009ec818477a8
 -- run/kotlin/android --
-pass sha256:fa2cd6f67c090a7944baa8014d578d35
+pass sha256:476a0d05d0f694fb2d7b0cc982d1d204
 -- run/none/html --
 pass sha256:2dbfb3bcbc0646ce8f72e9eb77e14b54

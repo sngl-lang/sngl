@@ -762,7 +762,7 @@ func TestAPageWithNoTitleOfIsItsTitle(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.pages__current.Title == "Home")) { t.Errorf("assert failed: %s", "(c.pages__current.Title == \"Home\")") }
+	if !((c.pages__current.Title == "Home")) { t.Errorf("assert failed: wanted %q, got %q (c.heading.value)", "Home", c.pages__current.Title) }
 }
 
 func TestTheTitleIsOfTheParamsShowing(t *testing.T) {
@@ -770,13 +770,13 @@ func TestTheTitleIsOfTheParamsShowing(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.toFirstClick()
-	if !((c.pages__current.Title == "Item first")) { t.Errorf("assert failed: %s", "(c.pages__current.Title == \"Item first\")") }
+	if !((c.pages__current.Title == "Item first")) { t.Errorf("assert failed: wanted %q, got %q (c.heading.value)", "Item first", c.pages__current.Title) }
 	c.toSecondClick()
-	if !((c.pages__current.Title == "Item second")) { t.Errorf("assert failed: %s", "(c.pages__current.Title == \"Item second\")") }
+	if !((c.pages__current.Title == "Item second")) { t.Errorf("assert failed: wanted %q, got %q (c.heading.value)", "Item second", c.pages__current.Title) }
 	c.backClick()
-	if !((c.pages__current.Title == "Item first")) { t.Errorf("assert failed: %s", "(c.pages__current.Title == \"Item first\")") }
+	if !((c.pages__current.Title == "Item first")) { t.Errorf("assert failed: wanted %q, got %q (c.heading.value)", "Item first", c.pages__current.Title) }
 	c.backClick()
-	if !((c.pages__current.Title == "Home")) { t.Errorf("assert failed: %s", "(c.pages__current.Title == \"Home\")") }
+	if !((c.pages__current.Title == "Home")) { t.Errorf("assert failed: wanted %q, got %q (c.heading.value)", "Home", c.pages__current.Title) }
 }
 
 func TestThePageItselfIsItsTitle(t *testing.T) {
@@ -784,7 +784,7 @@ func TestThePageItselfIsItsTitle(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.toSecondClick()
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (c.item.title == \"Item\")") }
 }
 
 
@@ -1145,7 +1145,7 @@ func TestAPageWithNoTitleOfIsItsTitle(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.pages__current.Title == "Home")) { t.Errorf("assert failed: %s", "(c.pages__current.Title == \"Home\")") }
+	if !((c.pages__current.Title == "Home")) { t.Errorf("assert failed: wanted %q, got %q (c.heading.value)", "Home", c.pages__current.Title) }
 }
 
 func TestTheTitleIsOfTheParamsShowing(t *testing.T) {
@@ -1153,13 +1153,13 @@ func TestTheTitleIsOfTheParamsShowing(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.toFirstClick()
-	if !((c.pages__current.Title == "Item first")) { t.Errorf("assert failed: %s", "(c.pages__current.Title == \"Item first\")") }
+	if !((c.pages__current.Title == "Item first")) { t.Errorf("assert failed: wanted %q, got %q (c.heading.value)", "Item first", c.pages__current.Title) }
 	c.toSecondClick()
-	if !((c.pages__current.Title == "Item second")) { t.Errorf("assert failed: %s", "(c.pages__current.Title == \"Item second\")") }
+	if !((c.pages__current.Title == "Item second")) { t.Errorf("assert failed: wanted %q, got %q (c.heading.value)", "Item second", c.pages__current.Title) }
 	c.backClick()
-	if !((c.pages__current.Title == "Item first")) { t.Errorf("assert failed: %s", "(c.pages__current.Title == \"Item first\")") }
+	if !((c.pages__current.Title == "Item first")) { t.Errorf("assert failed: wanted %q, got %q (c.heading.value)", "Item first", c.pages__current.Title) }
 	c.backClick()
-	if !((c.pages__current.Title == "Home")) { t.Errorf("assert failed: %s", "(c.pages__current.Title == \"Home\")") }
+	if !((c.pages__current.Title == "Home")) { t.Errorf("assert failed: wanted %q, got %q (c.heading.value)", "Home", c.pages__current.Title) }
 }
 
 func TestThePageItselfIsItsTitle(t *testing.T) {
@@ -1167,7 +1167,7 @@ func TestThePageItselfIsItsTitle(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.toSecondClick()
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (c.item.title == \"Item\")") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4649,8 +4649,10 @@ data class _page__value(
     var meta: __anon_e3b0c4 = __anon_e3b0c4()
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4786,7 +4788,8 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.pages__current.title == \"Home\")", (c.pages__current.title == "Home"))
+        var __left0 = c.pages__current.title
+        if (!((__left0 == "Home"))) org.junit.Assert.fail("assert failed: wanted \"" + ("Home").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (__left0).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.heading.value)")
     }
 
     @Test fun testTheTitleIsOfTheParamsShowing() {
@@ -4795,13 +4798,17 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toFirst")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.pages__current.title == \"Item first\")", (c.pages__current.title == "Item first"))
+        var __left0 = c.pages__current.title
+        if (!((__left0 == "Item first"))) org.junit.Assert.fail("assert failed: wanted \"" + ("Item first").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (__left0).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.heading.value)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toSecond")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.pages__current.title == \"Item second\")", (c.pages__current.title == "Item second"))
+        var __left1 = c.pages__current.title
+        if (!((__left1 == "Item second"))) org.junit.Assert.fail("assert failed: wanted \"" + ("Item second").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (__left1).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.heading.value)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("back")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.pages__current.title == \"Item first\")", (c.pages__current.title == "Item first"))
+        var __left2 = c.pages__current.title
+        if (!((__left2 == "Item first"))) org.junit.Assert.fail("assert failed: wanted \"" + ("Item first").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (__left2).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.heading.value)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("back")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.pages__current.title == \"Home\")", (c.pages__current.title == "Home"))
+        var __left3 = c.pages__current.title
+        if (!((__left3 == "Home"))) org.junit.Assert.fail("assert failed: wanted \"" + ("Home").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (__left3).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.heading.value)")
     }
 
     @Test fun testThePageItselfIsItsTitle() {
@@ -4810,15 +4817,15 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toSecond")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("true", true)
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (c.item.title == \"Item\")")
     }
 
 }
 -- run/go/bubbletea --
-pass sha256:2e6d25c8312f909a5697ed89eb5ead61
+pass sha256:70491cc6bb03634aaf1da814fe7a9214
 -- run/go/fyne --
-pass sha256:cc92d1559a39dfe4ca349132c6d5aa77
+pass sha256:0e650b4b1f6048276ad41666beba062e
 -- run/go/gtk4 --
 pass sha256:62f3ce279991efd1872ad2eed9f690f1
 -- run/kotlin/android --
-pass sha256:a01812542e05c4a290bd33ed753bff73
+pass sha256:2f454fbbef2edb3b3c90b0b66eff625a

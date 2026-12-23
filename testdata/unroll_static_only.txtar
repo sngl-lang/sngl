@@ -585,8 +585,10 @@ data class __anon_id_elem_c6a818(
     var elem: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -836,6 +838,6 @@ pass sha256:058e8a517120a1b9af167e13b8af32bf
 -- run/go/fyne --
 pass sha256:d1ac520963fc7fdf9bbf5f4912570f63
 -- run/kotlin/android --
-pass sha256:2ca8c0f077ccb0c13cfc7c428cd2d5a4
+pass sha256:06b7e0eb2be630558076b03a2a0ed592
 -- run/none/html --
 pass sha256:b3513fe47c3f81b5fb55ebe052d11274

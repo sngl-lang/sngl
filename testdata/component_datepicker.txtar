@@ -562,7 +562,7 @@ func TestDatepickerValueMutates(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	fresh := mustParseDate("0001-01-01")
 	c.d = fresh
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (true)") }
 }
 
 
@@ -686,7 +686,7 @@ func TestDatepickerValueMutates(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	fresh := mustParseDate("0001-01-01")
 	c.d = fresh
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (true)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3774,8 +3774,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3931,7 +3933,7 @@ class MainScreenTest {
             c.d = fresh
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("true", true)
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (true)")
     }
 
 }
@@ -3994,17 +3996,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:cf1763d90fd626c47a8373d3737e1ee7
+pass sha256:07899352553fab40ad550ee40eb6cadf
 -- run/go/fyne --
-pass sha256:1a3081102c4287ebd910b0cd9d9bf067
+pass sha256:38138cbab82eea4cd5359931a2972293
 -- run/go/gtk4 --
 pass sha256:2db44d33360541283125ccfe7d6b5a52
 -- run/kotlin/android --
-pass sha256:fac542d773c1c157f50279fddf5d3a17
+pass sha256:f5e1a9773f0de9e57ccc5329d71da837
 -- run/none/html --
 pass sha256:8904bb99cad93f2e0c6664c233751a79
 -- testrun/html/none/component_datepicker.sngl/main/1 --
-sha256:0f0d8267c418ce4d554d83a71bfc5d36
+sha256:f8053ecf5a3779ab2ce13dcd780d8a3e
 {
   "results": [
     {

@@ -59,7 +59,7 @@ func testPressingTheDialog(t test.Test, c app) {
     t.assert(c.removed == 1)
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:67cdb580fd86ae4aa073357bf9874424
+sha256:e1eb9875e05c06be7b69ee46f1d5d776
 {
   "results": [
     {

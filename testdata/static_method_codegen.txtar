@@ -3640,8 +3640,10 @@ data class Money(
     var cents: Int = 0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3755,4 +3757,4 @@ pass sha256:fcfc120c3ebed054b1bb446b643d6381
 -- run/go/gtk4 --
 pass sha256:59eaef88a3f034978527b57257ab7d8d
 -- run/kotlin/android --
-pass sha256:2c120639dc468e8b167463ed36d6b3ba
+pass sha256:f4cfa109dcfe4ae1ba5f992e022e44d4

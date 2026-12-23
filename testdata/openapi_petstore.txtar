@@ -5827,8 +5827,10 @@ data class Lifetime(
     var _id: Int = 0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -7826,6 +7828,6 @@ pass sha256:623f20b0c415bda572020bf4ca078487
 -- run/go/gtk4 --
 pass sha256:667bf9cc0fae73f9aa657487eb8bce93
 -- run/kotlin/android --
-pass sha256:6593f592c74243aab231f3979ebdc5e2
+pass sha256:b7d244bb1d6831a248a92d54c628529a
 -- run/none/html --
 pass sha256:0073b9cf5ec70d72f9be7400d22d9010

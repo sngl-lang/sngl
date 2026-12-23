@@ -968,8 +968,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -1185,6 +1187,6 @@ pass sha256:186517f105d4c46a08f4e9321bb04c3e
 -- run/go/fyne --
 pass sha256:de2ae98ace069a215bb53066e7adcdd3
 -- run/kotlin/android --
-pass sha256:caebdf5f911b803401b111afac6ce849
+pass sha256:3866af4d5cf331ca7fd86e69cf61e105
 -- run/none/html --
 pass sha256:a409334766150b717d962a7b82695dc5

@@ -527,7 +527,7 @@ func TestGrows(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.addClick()
-	if !((len(c.rs) == 3)) { t.Errorf("assert failed: %s", "(len(c.rs) == 3)") }
+	if !((len(c.rs) == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.rs.length)", 3, len(c.rs)) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4400,7 +4400,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:f8777cef9799402add2a0698455ffbd9
+pass sha256:8e40450df0f33e291abf1050dbec4c06
 -- run/go/gtk4 --
 pass sha256:f852161cb77d0920546641ec459c4da8
 -- run/none/html --

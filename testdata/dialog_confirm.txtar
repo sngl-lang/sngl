@@ -14894,8 +14894,10 @@ import androidx.compose.material3.Text
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -15526,9 +15528,9 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:c5d2dd11e6fa98301ef6d957b8b63db5
+pass sha256:250c4b27f237ab4e00b34748f3b408e8
 -- run/c/win32 --
-pass sha256:ba7d73fca941b27686ce8f5d3658feff
+pass sha256:c15ca07ec0bdb5e7ac46c338d94f5963
 -- run/go/bubbletea --
 pass sha256:b73a0b87be69a6fe05b2d0e79e9a73b6
 -- run/go/fyne --
@@ -15538,6 +15540,6 @@ pass sha256:de3468bba559da00d41a05f3c24df84e
 -- run/go/win32 --
 pass sha256:f6d9e3830c541109ca4b832b67b59960
 -- run/kotlin/android --
-pass sha256:69d58ecbd912de2653df5bf5900287e0
+pass sha256:6333230e36817887c20422d42d45dfac
 -- run/none/html --
 pass sha256:3d6654240f7b81f177dc0fa48a7b5906

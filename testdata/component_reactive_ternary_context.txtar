@@ -553,9 +553,9 @@ func TestThemeToggles(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.dark == false)) { t.Errorf("assert failed: %s", "(c.dark == false)") }
+	if !((c.dark == false)) { t.Errorf("assert failed: wanted %v (c.dark), got %v (false)", c.dark, false) }
 	c.dark = true
-	if !((c.dark == true)) { t.Errorf("assert failed: %s", "(c.dark == true)") }
+	if !((c.dark == true)) { t.Errorf("assert failed: wanted %v (c.dark), got %v (true)", c.dark, true) }
 }
 
 
@@ -695,10 +695,10 @@ func TestThemeToggles(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.dark == false)) { t.Errorf("assert failed: %s", "(c.dark == false)") }
+	if !((c.dark == false)) { t.Errorf("assert failed: wanted %v (c.dark), got %v (false)", c.dark, false) }
 	c.dark = true
 	c.__wrote_dark()
-	if !((c.dark == true)) { t.Errorf("assert failed: %s", "(c.dark == true)") }
+	if !((c.dark == true)) { t.Errorf("assert failed: wanted %v (c.dark), got %v (true)", c.dark, true) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3703,8 +3703,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3921,12 +3923,12 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.dark == false)", (c.dark == false))
+        if (!((c.dark == false))) org.junit.Assert.fail("assert failed: wanted " + (c.dark) + " (c.dark), got " + (false) + " (false)")
         composeTestRule.runOnUiThread {
             c.dark = true
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.dark == true)", (c.dark == true))
+        if (!((c.dark == true))) org.junit.Assert.fail("assert failed: wanted " + (c.dark) + " (c.dark), got " + (true) + " (true)")
     }
 
 }
@@ -4002,17 +4004,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:fa112e7c9a4b8f81244d7a5ddbb37ed0
+pass sha256:4ffbb5caca1dc927dd4736bfcf147d34
 -- run/go/fyne --
-pass sha256:2553b2625d35d774ea40080c5d59c47b
+pass sha256:85d6ab48362eb881ca01dd1f473249c1
 -- run/go/gtk4 --
 pass sha256:2545789c27dc4de571e3c2a29503bd0f
 -- run/kotlin/android --
-pass sha256:f95e3227df8ab8bc6b7123c8a3540e3f
+pass sha256:a06a31b1d5cccc146c18bafae083a582
 -- run/none/html --
 pass sha256:9ba2e4ef2e1721b4793b6cb9c877e04e
 -- testrun/html/none/component_reactive_ternary_context.sngl/main/1 --
-sha256:ac854dc80e15a00d5921bb676387b88e
+sha256:38588cdee32bbe61e7cec881c8ab1970
 {
   "results": [
     {

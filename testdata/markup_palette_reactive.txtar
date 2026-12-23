@@ -4150,8 +4150,10 @@ data class Palette(
 
 typealias Color = us.duckfam.git.jonathan.sngl.snglcolor.Color
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4556,6 +4558,6 @@ pass sha256:6e6bfbcc747633f51634294a357288f9
 -- run/go/gtk4 --
 pass sha256:a3b3867294caa74ed248fe8efa807981
 -- run/kotlin/android --
-pass sha256:34a0742363b7ec02b5689010849cab85
+pass sha256:6b76f680cc512c429df5629cbb668273
 -- run/none/html --
 pass sha256:148fabe48124f0ffaa05cdf2dde32630

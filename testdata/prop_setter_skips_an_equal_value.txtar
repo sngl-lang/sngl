@@ -9138,7 +9138,7 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:aee29a3999dffa5b0ac97126259bde34
+pass sha256:87872751e6ecfdb03d7cbb2a32652891
 -- run/go/gtk4 --
 pass sha256:78c830ca9901aaddadec5d4639c7cf69
 -- run/none/html --

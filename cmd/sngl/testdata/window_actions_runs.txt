@@ -50,7 +50,7 @@ func testActionsPress(t test.Test, c app) {
     t.assert(c.shown.value == "idle")
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:5946c3cc713fdebab721a2146615b7b4
+sha256:e49946a0327a57f6e36eb394abf05bb8
 {
   "results": [
     {
@@ -60,7 +60,7 @@ sha256:5946c3cc713fdebab721a2146615b7b4
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:4928ee5653b68cd7b216c23b178cd32b
+sha256:aa2e86b6c521595870690adca2e8c425
 {
   "results": [
     {
@@ -70,7 +70,7 @@ sha256:4928ee5653b68cd7b216c23b178cd32b
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:d18eafe18eafa6a527f24bee603a4856
+sha256:4beef4f394e15615f0cbffbf2647de26
 {
   "results": [
     {
@@ -80,7 +80,7 @@ sha256:d18eafe18eafa6a527f24bee603a4856
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:4cb6eedbc2bd96189f7ecac6e2721d6e
+sha256:2277638019394a69fb8f1a683d3693e3
 {
   "results": [
     {
@@ -90,7 +90,7 @@ sha256:4cb6eedbc2bd96189f7ecac6e2721d6e
   ]
 }
 -- testrun/html/none/app.sngl/app/1 --
-sha256:09ae53e73769a027dd7cfffa14cc530b
+sha256:d055b563fe586a0b4be4519ae1247aa1
 {
   "results": [
     {
@@ -100,7 +100,7 @@ sha256:09ae53e73769a027dd7cfffa14cc530b
   ]
 }
 -- testrun/win32/c/app.sngl/app/1 --
-sha256:bb6976ec1012596664f0056a27fd0e74
+sha256:bd0a50774954cf8189f5c2e6079bbb60
 {
   "results": [
     {

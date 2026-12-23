@@ -192,7 +192,7 @@ func testAPageNotShowingIsNotMounted(t Test, c site) {
     t.assert(c.aboutMounts == 0)
 }
 -- testrun/android/kotlin/app.sngl/site/1 --
-sha256:efeeec591fd2b74464c051fe0872119d
+sha256:5b38cc542b64fdd04fa3cf4df4ad715c
 {
   "results": [
     {
@@ -218,7 +218,7 @@ sha256:efeeec591fd2b74464c051fe0872119d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/site/1 --
-sha256:f8e8f0121dab65ba6f49e672a43f2e82
+sha256:57cd2cb8ac75ac63dae78001a86736bb
 {
   "results": [
     {
@@ -244,7 +244,7 @@ sha256:f8e8f0121dab65ba6f49e672a43f2e82
   ]
 }
 -- testrun/fyne/go/app.sngl/site/1 --
-sha256:e7eaccc7905c9d12560003b61732f3dd
+sha256:5a379a4678758c8ea0c84f6044cb819c
 {
   "results": [
     {
@@ -270,7 +270,7 @@ sha256:e7eaccc7905c9d12560003b61732f3dd
   ]
 }
 -- testrun/gtk4/c/app.sngl/site/1 --
-sha256:517e4fb1511bebc3ab7fd1e651f0c1f2
+sha256:05af757081f7d129a5d7b7883912b7fa
 {
   "results": [
     {
@@ -296,7 +296,7 @@ sha256:517e4fb1511bebc3ab7fd1e651f0c1f2
   ]
 }
 -- testrun/gtk4/go/app.sngl/site/1 --
-sha256:bbae1df4a4378ca821bf994bb485eaf0
+sha256:4a033f489db140fd94ddef48921a3ea5
 {
   "results": [
     {
@@ -322,7 +322,7 @@ sha256:bbae1df4a4378ca821bf994bb485eaf0
   ]
 }
 -- testrun/html/none/static.sngl/site/1 --
-sha256:fd0e49be96fa27c71a14aecdc76ece9d
+sha256:7592e29c7f703b465b099377cd49555a
 {
   "results": [
     {

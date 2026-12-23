@@ -642,9 +642,9 @@ func TestRowsRender(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.only != null)") }
 	c.hideClick()
-	if !(!c.shown) { t.Errorf("assert failed: %s", "!c.shown") }
+	if !(!c.shown) { t.Errorf("assert failed: wanted true, got false (c.only == null)") }
 }
 
 
@@ -907,9 +907,9 @@ func TestRowsRender(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.only != null)") }
 	c.hideClick()
-	if !(!c.shown) { t.Errorf("assert failed: %s", "!c.shown") }
+	if !(!c.shown) { t.Errorf("assert failed: wanted true, got false (c.only == null)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4137,8 +4137,10 @@ data class __anon_id_elem_c6a818(
     var elem: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4386,9 +4388,9 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("c.shown", c.shown)
+        if (!(c.shown)) org.junit.Assert.fail("assert failed: wanted true, got false (c.only != null)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hide")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("!c.shown", !c.shown)
+        if (!(!c.shown)) org.junit.Assert.fail("assert failed: wanted true, got false (c.only == null)")
     }
 
 }
@@ -4581,17 +4583,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:152884d39eddda3d0d0bb2c9270e5fd2
+pass sha256:ccec411a81c1e5a7d8062ab69d8d78e8
 -- run/go/fyne --
-pass sha256:6569d533ec75cf24627886e8f13f22c9
+pass sha256:34f692ebbabedbc3ad0673fbc4d594ca
 -- run/go/gtk4 --
 pass sha256:fb7c95896b02c52a1196bc4d0b9e0e5e
 -- run/kotlin/android --
-pass sha256:b5bcf8be0440b236addd6311b77121a2
+pass sha256:47c7d8ccbeed41da89ffe57fd0441cb1
 -- run/none/html --
 pass sha256:853414fe5355ff16a7d1c0cffecaa64d
 -- testrun/html/none/component_func_reads_loop_prop.sngl/main/1 --
-sha256:01b0ba653cde91c56e668d33c3a51601
+sha256:70721b5fd05b3601b85d9ae0a538313c
 {
   "results": [
     {

@@ -271,8 +271,8 @@ func TestANullHabitatAsksNothing(t *testing.T) {
 	} else {
 		__lt0 = "Unknown"
 	}
-	if !((__lt0 == "Unknown")) { t.Errorf("assert failed: %s", "(__lt0 == \"Unknown\")") }
-	if !((len(c.asked) == 0)) { t.Errorf("assert failed: %s", "(len(c.asked) == 0)") }
+	if !((__lt0 == "Unknown")) { t.Errorf("assert failed: wanted %q, got %q (c.habitat.value)", "Unknown", __lt0) }
+	if !((len(c.asked) == 0)) { t.Errorf("assert failed: wanted %v, got %v (asked.length())", 0, len(c.asked)) }
 	c.foundClick()
 	var __lt1 string
 	if (c.about.Habitat != nil) {
@@ -280,8 +280,8 @@ func TestANullHabitatAsksNothing(t *testing.T) {
 	} else {
 		__lt1 = "Unknown"
 	}
-	if !((__lt1 == "forest")) { t.Errorf("assert failed: %s", "(__lt1 == \"forest\")") }
-	if !(((len(c.asked) == 1) && (c.asked[0] == "habitat/forest"))) { t.Errorf("assert failed: %s", "((len(c.asked) == 1) && (c.asked[0] == \"habitat/forest\"))") }
+	if !((__lt1 == "forest")) { t.Errorf("assert failed: wanted %q, got %q (c.habitat.value)", "forest", __lt1) }
+	if !(((len(c.asked) == 1) && (c.asked[0] == "habitat/forest"))) { t.Errorf("assert failed: wanted true, got false (asked.length() == 1 && asked[0] == \"habitat/forest\")") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -339,8 +339,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -424,11 +426,11 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("((if ((c.about.habitat != null)) c.about.habitat!!.name else \"Unknown\") == \"Unknown\")", ((if ((c.about.habitat != null)) c.about.habitat!!.name else "Unknown") == "Unknown"))
-        org.junit.Assert.assertTrue("(c.asked.size == 0)", (c.asked.size == 0))
+        if (!(((if ((c.about.habitat != null)) c.about.habitat!!.name else "Unknown") == "Unknown"))) org.junit.Assert.fail("assert failed: wanted \"" + ("Unknown").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + ((if ((c.about.habitat != null)) c.about.habitat!!.name else "Unknown")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.habitat.value)")
+        if (!((c.asked.size == 0))) org.junit.Assert.fail("assert failed: wanted " + (0) + ", got " + (c.asked.size) + " (asked.length())")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("found")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("((if ((c.about.habitat != null)) c.about.habitat!!.name else \"Unknown\") == \"forest\")", ((if ((c.about.habitat != null)) c.about.habitat!!.name else "Unknown") == "forest"))
-        org.junit.Assert.assertTrue("((c.asked.size == 1) && (c.asked[0] == \"habitat/forest\"))", ((c.asked.size == 1) && (c.asked[0] == "habitat/forest")))
+        if (!(((if ((c.about.habitat != null)) c.about.habitat!!.name else "Unknown") == "forest"))) org.junit.Assert.fail("assert failed: wanted \"" + ("forest").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + ((if ((c.about.habitat != null)) c.about.habitat!!.name else "Unknown")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.habitat.value)")
+        if (!(((c.asked.size == 1) && (c.asked[0] == "habitat/forest")))) org.junit.Assert.fail("assert failed: wanted true, got false (asked.length() == 1 && asked[0] == \"habitat/forest\")")
     }
 
 }
@@ -554,8 +556,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:5cffa044cc79771cf2cfa33d43b73a18
+pass sha256:12b69dd66906fe002c4eba61fa1a66f5
 -- run/kotlin/android --
-pass sha256:34a3a9c63a1e9f37c9ab6c35c2003206
+pass sha256:62027d525c612154b893d58507ceab58
 -- run/none/html --
 pass sha256:8a75f3004c1161fc018222578998149d

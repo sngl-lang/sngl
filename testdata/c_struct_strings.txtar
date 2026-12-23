@@ -791,7 +791,7 @@ func TestStringsAndHandlesCrossInAStruct(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.go__r0Click()
-	if !((c.said == "3573 3573 abc héllo 9 0 99 3573 abc héllo 9 0 99")) { t.Errorf("assert failed: %s", "(c.said == \"3573 3573 abc héllo 9 0 99 3573 abc héllo 9 0 99\")") }
+	if !((c.said == "3573 3573 abc héllo 9 0 99 3573 abc héllo 9 0 99")) { t.Errorf("assert failed: wanted %q, got %q (c.said)", "3573 3573 abc héllo 9 0 99 3573 abc héllo 9 0 99", c.said) }
 }
 
 
@@ -818,4 +818,4 @@ static inline test_param snglP_send(int a0, test_item * a1) {
 
 #endif
 -- run/go/bubbletea --
-pass sha256:8c4e176e5c7123a12754032ac40e604d
+pass sha256:4a7e8c5da8498d547827c7f8202834bb

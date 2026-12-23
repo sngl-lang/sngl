@@ -948,11 +948,11 @@ func TestEntryPerCopy(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.heads == "1:5 2:10 ")) { t.Errorf("assert failed: %s", "(c.heads == \"1:5 2:10 \")") }
-	if !((c.contents == "c5 c10 ")) { t.Errorf("assert failed: %s", "(c.contents == \"c5 c10 \")") }
+	if !((c.heads == "1:5 2:10 ")) { t.Errorf("assert failed: wanted %q, got %q (c.heads)", "1:5 2:10 ", c.heads) }
+	if !((c.contents == "c5 c10 ")) { t.Errorf("assert failed: wanted %q, got %q (c.contents)", "c5 c10 ", c.contents) }
 	c.addClick()
-	if !((c.heads == "1:5 2:10 3:15 ")) { t.Errorf("assert failed: %s", "(c.heads == \"1:5 2:10 3:15 \")") }
-	if !((c.contents == "c5 c10 c15 ")) { t.Errorf("assert failed: %s", "(c.contents == \"c5 c10 c15 \")") }
+	if !((c.heads == "1:5 2:10 3:15 ")) { t.Errorf("assert failed: wanted %q, got %q (c.heads)", "1:5 2:10 3:15 ", c.heads) }
+	if !((c.contents == "c5 c10 c15 ")) { t.Errorf("assert failed: wanted %q, got %q (c.contents)", "c5 c10 c15 ", c.contents) }
 }
 
 
@@ -1404,11 +1404,11 @@ func TestEntryPerCopy(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.heads == "1:5 2:10 ")) { t.Errorf("assert failed: %s", "(c.heads == \"1:5 2:10 \")") }
-	if !((c.contents == "c5 c10 ")) { t.Errorf("assert failed: %s", "(c.contents == \"c5 c10 \")") }
+	if !((c.heads == "1:5 2:10 ")) { t.Errorf("assert failed: wanted %q, got %q (c.heads)", "1:5 2:10 ", c.heads) }
+	if !((c.contents == "c5 c10 ")) { t.Errorf("assert failed: wanted %q, got %q (c.contents)", "c5 c10 ", c.contents) }
 	c.addClick()
-	if !((c.heads == "1:5 2:10 3:15 ")) { t.Errorf("assert failed: %s", "(c.heads == \"1:5 2:10 3:15 \")") }
-	if !((c.contents == "c5 c10 c15 ")) { t.Errorf("assert failed: %s", "(c.contents == \"c5 c10 c15 \")") }
+	if !((c.heads == "1:5 2:10 3:15 ")) { t.Errorf("assert failed: wanted %q, got %q (c.heads)", "1:5 2:10 3:15 ", c.heads) }
+	if !((c.contents == "c5 c10 c15 ")) { t.Errorf("assert failed: wanted %q, got %q (c.contents)", "c5 c10 c15 ", c.contents) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4817,8 +4817,10 @@ data class __anon_id_elem_cdfd47(
     var elem: Int = 0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -5093,11 +5095,11 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.heads == \"1:5 2:10 \")", (c.heads == "1:5 2:10 "))
-        org.junit.Assert.assertTrue("(c.contents == \"c5 c10 \")", (c.contents == "c5 c10 "))
+        if (!((c.heads == "1:5 2:10 "))) org.junit.Assert.fail("assert failed: wanted \"" + ("1:5 2:10 ").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.heads).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.heads)")
+        if (!((c.contents == "c5 c10 "))) org.junit.Assert.fail("assert failed: wanted \"" + ("c5 c10 ").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.contents).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.contents)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("add")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.heads == \"1:5 2:10 3:15 \")", (c.heads == "1:5 2:10 3:15 "))
-        org.junit.Assert.assertTrue("(c.contents == \"c5 c10 c15 \")", (c.contents == "c5 c10 c15 "))
+        if (!((c.heads == "1:5 2:10 3:15 "))) org.junit.Assert.fail("assert failed: wanted \"" + ("1:5 2:10 3:15 ").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.heads).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.heads)")
+        if (!((c.contents == "c5 c10 c15 "))) org.junit.Assert.fail("assert failed: wanted \"" + ("c5 c10 c15 ").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.contents).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.contents)")
     }
 
 }
@@ -5402,12 +5404,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:82c816ed272a7b07a17509c00031fdbd
+pass sha256:0b733f3d22f2d58737e67fdc36b07b8c
 -- run/go/fyne --
-pass sha256:3f65075964d03bd2fa5f757035f84f7a
+pass sha256:99067ac75ddb9d1d36a75eeda7fccf24
 -- run/go/gtk4 --
 pass sha256:80d396bf34692b1fca729d6e22c7220b
 -- run/kotlin/android --
-pass sha256:2c897aad927d594dfbae3f60f88a0db5
+pass sha256:46ef8bcac1472dfc77d0bc2006816aa6
 -- run/none/html --
 pass sha256:ea61389edcb612f3c6387ca3a924350f

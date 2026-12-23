@@ -5432,7 +5432,7 @@ func TestRemoveRunsOnEveryLanguage(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.readClick()
-	if !((c.said == "alice, carol|2|b|2 false|6 a, c, e|2 1")) { t.Errorf("assert failed: %s", "(c.said == \"alice, carol|2|b|2 false|6 a, c, e|2 1\")") }
+	if !((c.said == "alice, carol|2|b|2 false|6 a, c, e|2 1")) { t.Errorf("assert failed: wanted %q, got %q (c.said)", "alice, carol|2|b|2 false|6 a, c, e|2 1", c.said) }
 }
 
 
@@ -5476,8 +5476,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -5583,7 +5585,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("read")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.said == \"alice, carol|2|b|2 false|6 a, c, e|2 1\")", (c.said == "alice, carol|2|b|2 false|6 a, c, e|2 1"))
+        if (!((c.said == "alice, carol|2|b|2 false|6 a, c, e|2 1"))) org.junit.Assert.fail("assert failed: wanted \"" + ("alice, carol|2|b|2 false|6 a, c, e|2 1").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.said).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.said)")
     }
 
 }
@@ -5689,10 +5691,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:09dc3fa5cb20ec676e79f48bab123f76
+pass sha256:b02d529f1efe52158e5ba73269de9ade
 -- run/go/bubbletea --
-pass sha256:ba21188760b6c361c1fafdcab07df151
+pass sha256:a955ce57bbe56928f738e2da63660b58
 -- run/kotlin/android --
-pass sha256:66999a519db81059ba53ec0bc03fa286
+pass sha256:55d85250119c9cdfeae2379d46d36645
 -- run/none/html --
 pass sha256:bc59f559029308b6bf41c3dc3e165617

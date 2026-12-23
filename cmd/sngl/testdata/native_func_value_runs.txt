@@ -107,7 +107,7 @@ func testNativeAsValue(t test.Test, m main) {
     t.assert(m.a == "x!")
 }
 -- testrun/android/kotlin/kt.sngl/main/1 --
-sha256:be831cd5ff4e63c40f19dcbaa3a17cb5
+sha256:21f48561ac1fbfd433835b7b1c945d32
 {
   "results": [
     {
@@ -117,7 +117,7 @@ sha256:be831cd5ff4e63c40f19dcbaa3a17cb5
   ]
 }
 -- testrun/bubbletea/go/go.sngl/main/1 --
-sha256:8839b6eab7c3dc1686366c074a94f42a
+sha256:99b700b5e24d7f4aafebca466e0e3b60
 {
   "results": [
     {
@@ -127,7 +127,7 @@ sha256:8839b6eab7c3dc1686366c074a94f42a
   ]
 }
 -- testrun/fyne/go/go.sngl/main/1 --
-sha256:e205822171c14498f5d537bc515082a1
+sha256:ae811674bd47adacdb34464bfff7a78e
 {
   "results": [
     {
@@ -137,7 +137,7 @@ sha256:e205822171c14498f5d537bc515082a1
   ]
 }
 -- testrun/gtk4/go/go.sngl/main/1 --
-sha256:e1b2fcc2365bd688f85cb483c01dd242
+sha256:3132debe56515d783d3a3b55aaeb8bc6
 {
   "results": [
     {
@@ -147,7 +147,7 @@ sha256:e1b2fcc2365bd688f85cb483c01dd242
   ]
 }
 -- testrun/html/none/js.sngl/main/1 --
-sha256:97d0a2e7919c81136465192f3567c5c5
+sha256:2eec7c0063082026d71b39af2987af72
 {
   "results": [
     {

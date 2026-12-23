@@ -575,7 +575,7 @@ func TestBuilds(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.shown)") }
 }
 
 
@@ -697,7 +697,7 @@ func TestBuilds(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.shown)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -744,8 +744,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -814,7 +816,7 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("c.shown", c.shown)
+        if (!(c.shown)) org.junit.Assert.fail("assert failed: wanted true, got false (c.shown)")
     }
 
 }
@@ -886,10 +888,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:b808df06e1a66543d88259af5bc27086
+pass sha256:8039a666849d2bc2a97f925e73bf4947
 -- run/go/fyne --
-pass sha256:785e19e11f7eba6111e5d4417a55f88a
+pass sha256:b6a59a12099e2412de8115a254abfbe0
 -- run/kotlin/android --
-pass sha256:e9301cbcbd2580255fbaff9b405aadb2
+pass sha256:00d04f95edcb4ac5de83317e3d401f03
 -- run/none/html --
 pass sha256:a00c5cae024089c3577adfa49ff67db6

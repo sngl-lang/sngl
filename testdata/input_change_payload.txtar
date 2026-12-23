@@ -430,7 +430,7 @@ func TestChange(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.last == "")) { t.Errorf("assert failed: %s", "(c.last == \"\")") }
+	if !((c.last == "")) { t.Errorf("assert failed: wanted %q, got %q (c.last)", "", c.last) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3911,6 +3911,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:1653c7b94cfcd6ba63096f235d635cd8
+pass sha256:d5d4f6c699395d66e80120a8bf337ea5
 -- run/go/gtk4 --
 pass sha256:2cea64222d92b07c2f4ed7dc9b35f895

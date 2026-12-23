@@ -352,7 +352,7 @@ func TestRows(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((len(c.items) == 2)) { t.Errorf("assert failed: %s", "(len(c.items) == 2)") }
+	if !((len(c.items) == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.items.length)", 2, len(c.items)) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3735,6 +3735,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:d969b23eff4824b66d831bd87ad5d07a
+pass sha256:9d4f6673600c309a83168db424c87f57
 -- run/go/gtk4 --
 pass sha256:5fa024a87103e09a3526ca71e5451cde

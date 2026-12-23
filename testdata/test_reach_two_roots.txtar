@@ -639,9 +639,9 @@ func TestOne(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.bClick()
-	if !((c.a__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.a__inst0 == 1)") }
+	if !((c.a__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.a)", 1, c.a__inst0) }
 	c.reset__inst0()
-	if !((c.a__inst0 == 0)) { t.Errorf("assert failed: %s", "(c.a__inst0 == 0)") }
+	if !((c.a__inst0 == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.a)", 0, c.a__inst0) }
 }
 
 func TestTwo(t *testing.T) {
@@ -649,7 +649,7 @@ func TestTwo(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.b__own0Click()
-	if !((c.z__inst0 == 11)) { t.Errorf("assert failed: %s", "(c.z__inst0 == 11)") }
+	if !((c.z__inst0 == 11)) { t.Errorf("assert failed: wanted %v, got %v (c.z)", 11, c.z__inst0) }
 }
 
 
@@ -803,9 +803,9 @@ func TestOne(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.bClick()
-	if !((c.a__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.a__inst0 == 1)") }
+	if !((c.a__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.a)", 1, c.a__inst0) }
 	c.reset__inst0()
-	if !((c.a__inst0 == 0)) { t.Errorf("assert failed: %s", "(c.a__inst0 == 0)") }
+	if !((c.a__inst0 == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.a)", 0, c.a__inst0) }
 }
 
 func TestTwo(t *testing.T) {
@@ -813,7 +813,7 @@ func TestTwo(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.b__own0Click()
-	if !((c.z__inst0 == 11)) { t.Errorf("assert failed: %s", "(c.z__inst0 == 11)") }
+	if !((c.z__inst0 == 11)) { t.Errorf("assert failed: wanted %v, got %v (c.z)", 11, c.z__inst0) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3889,8 +3889,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4017,12 +4019,12 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("b")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.a__inst0 == 1)", (c.a__inst0 == 1))
+        if (!((c.a__inst0 == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.a__inst0) + " (c.a)")
         composeTestRule.runOnUiThread {
             c.reset__inst0()
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.a__inst0 == 0)", (c.a__inst0 == 0))
+        if (!((c.a__inst0 == 0))) org.junit.Assert.fail("assert failed: wanted " + (0) + ", got " + (c.a__inst0) + " (c.a)")
     }
 
     @Test fun testTwo() {
@@ -4031,7 +4033,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("b__own0")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.z__inst0 == 11)", (c.z__inst0 == 11))
+        if (!((c.z__inst0 == 11))) org.junit.Assert.fail("assert failed: wanted " + (11) + ", got " + (c.z__inst0) + " (c.z)")
     }
 
 }
@@ -4100,12 +4102,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:ae1a04da44f49a7a5b5874ba2d47b49e
+pass sha256:d3afaf9c312654a2d58739aa55f3c5ae
 -- run/go/fyne --
-pass sha256:b9f333b472a31e76fc6c5824a0ff0c3b
+pass sha256:e25f1f68341c540070bc75a2bde400d4
 -- run/go/gtk4 --
 pass sha256:a6acb5d9f78042e2c71d99741be2f99d
 -- run/kotlin/android --
-pass sha256:bb00f1db48f0c617075565ba7497aba2
+pass sha256:7e964d06386b3202e234e5737c9812d7
 -- run/none/html --
 pass sha256:db3b7a19de890fe58fae19b97648e232

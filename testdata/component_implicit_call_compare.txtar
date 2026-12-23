@@ -469,7 +469,7 @@ func TestImplicitCallCompare(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.count() == 3)) { t.Errorf("assert failed: %s", "(c.count() == 3)") }
+	if !((c.count() == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.count)", 3, c.count()) }
 }
 
 
@@ -559,7 +559,7 @@ func TestImplicitCallCompare(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.count() == 3)) { t.Errorf("assert failed: %s", "(c.count() == 3)") }
+	if !((c.count() == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.count)", 3, c.count()) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3506,8 +3506,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3568,7 +3570,7 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.count == 3)", (c.count == 3))
+        if (!((c.count == 3))) org.junit.Assert.fail("assert failed: wanted " + (3) + ", got " + (c.count) + " (c.count)")
     }
 
 }
@@ -3629,17 +3631,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:315ba864f857b7ecd6ed90009e8dd00d
+pass sha256:45efa13a1637738abd9698e3144f4061
 -- run/go/fyne --
-pass sha256:b867ec0966641308da9e889a4171e1f2
+pass sha256:724ff42eaccafb3aa3dfb10888fd66eb
 -- run/go/gtk4 --
 pass sha256:b29532f92c1012f4197183e61262f8bd
 -- run/kotlin/android --
-pass sha256:12a90e13f7ca8b6891f12d04137cad5e
+pass sha256:baa5addd7a79a2f188cec3649a4a0324
 -- run/none/html --
 pass sha256:f2bf51740c4c93d92cbc51cd710a77b9
 -- testrun/html/none/component_implicit_call_compare.sngl/main/1 --
-sha256:7c6c9c8bbfae37537d5d29e1fcdac5dd
+sha256:050ed9d0402c483434078321dce75a6b
 {
   "results": [
     {

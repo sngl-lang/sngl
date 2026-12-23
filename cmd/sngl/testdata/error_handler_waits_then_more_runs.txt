@@ -75,7 +75,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/f1.sngl/page/1 --
-sha256:2850dbfe7c915358817d4df2784b96e9
+sha256:ae1a5cd7eaec82d36a9ce48cb2b57083
 {
   "results": [
     {

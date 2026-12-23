@@ -605,8 +605,8 @@ func TestNestedBodyReadsAndWritesTheOwnersVar(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.seen == 2)) { t.Errorf("assert failed: %s", "(c.seen == 2)") }
-	if !((c.count == 3)) { t.Errorf("assert failed: %s", "(c.count == 3)") }
+	if !((c.seen == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.seen)", 2, c.seen) }
+	if !((c.count == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.count)", 3, c.count) }
 }
 
 
@@ -797,8 +797,8 @@ func TestNestedBodyReadsAndWritesTheOwnersVar(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.seen == 2)) { t.Errorf("assert failed: %s", "(c.seen == 2)") }
-	if !((c.count == 3)) { t.Errorf("assert failed: %s", "(c.count == 3)") }
+	if !((c.seen == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.seen)", 2, c.seen) }
+	if !((c.count == 3)) { t.Errorf("assert failed: wanted %v, got %v (c.count)", 3, c.count) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3859,8 +3859,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3932,8 +3934,8 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.seen == 2)", (c.seen == 2))
-        org.junit.Assert.assertTrue("(c.count == 3)", (c.count == 3))
+        if (!((c.seen == 2))) org.junit.Assert.fail("assert failed: wanted " + (2) + ", got " + (c.seen) + " (c.seen)")
+        if (!((c.count == 3))) org.junit.Assert.fail("assert failed: wanted " + (3) + ", got " + (c.count) + " (c.count)")
     }
 
 }
@@ -4050,17 +4052,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:e676849b6a67dd7e0b79b01e5b245ca9
+pass sha256:f2d493c5c661e3f5389b83c292ef1fe4
 -- run/go/fyne --
-pass sha256:a23e089255b40eadfbabff4b4c7c0fa0
+pass sha256:cd0dc1a64425c73a3b0bbdb65fbe5b89
 -- run/go/gtk4 --
 pass sha256:c0809b5cc07ec24a810c971d402e832b
 -- run/kotlin/android --
-pass sha256:a5754acb420fbb2da76749240ce40287
+pass sha256:3b42bb27502a2a65d224dc4ed3468153
 -- run/none/html --
 pass sha256:debfc900a4527614ada84d5319d2357a
 -- testrun/html/none/component_nested_capture.sngl/main/1 --
-sha256:910bca283ca8823e2c448262261c9966
+sha256:b23807591e6beb861945268687d8ed90
 {
   "results": [
     {

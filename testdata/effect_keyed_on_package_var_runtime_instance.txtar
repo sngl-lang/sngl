@@ -1057,8 +1057,8 @@ func TestAWriteOutsideReachesTheEffect(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.raiseClick()
-	if !((c.open && (c.seen__inst0 == 1))) { t.Errorf("assert failed: %s", "(c.open && (c.seen__inst0 == 1))") }
-	if !(((func() int { if __v, __ok := c.seen__inst1[__identified0(c.copies)[0].Id]; __ok { return __v }; return 0 }() == 1) && (func() int { if __v, __ok := c.seen__inst1[__identified0(c.copies)[1].Id]; __ok { return __v }; return 0 }() == 1))) { t.Errorf("assert failed: %s", "((func() int { if __v, __ok := c.seen__inst1[__identified0(c.copies)[0].Id]; __ok { return __v }; return 0 }() == 1) && (func() int { if __v, __ok := c.seen__inst1[__identified0(c.copies)[1].Id]; __ok { return __v }; return 0 }() == 1))") }
+	if !((c.open && (c.seen__inst0 == 1))) { t.Errorf("assert failed: wanted true, got false (c.g != null && c.g.seen == 1)") }
+	if !(((func() int { if __v, __ok := c.seen__inst1[__identified0(c.copies)[0].Id]; __ok { return __v }; return 0 }() == 1) && (func() int { if __v, __ok := c.seen__inst1[__identified0(c.copies)[1].Id]; __ok { return __v }; return 0 }() == 1))) { t.Errorf("assert failed: wanted true, got false (c.row[0].seen == 1 && c.row[1].seen == 1)") }
 }
 
 func TestAWriteOutsideRemountsAKeyedEffect(t *testing.T) {
@@ -1070,7 +1070,7 @@ func TestAWriteOutsideRemountsAKeyedEffect(t *testing.T) {
 	for _, __item0 := range c.mounts {
 		__list0 = append(__list0, fmt.Sprint(__item0))
 	}
-	if !((strings.Join(__list0, ",") == "0,0,0,1,1,1")) { t.Errorf("assert failed: %s", "(strings.Join(__list0, \",\") == \"0,0,0,1,1,1\")") }
+	if !((strings.Join(__list0, ",") == "0,0,0,1,1,1")) { t.Errorf("assert failed: wanted %q, got %q (mounts.format(\",\"))", "0,0,0,1,1,1", strings.Join(__list0, ",")) }
 }
 
 
@@ -1636,8 +1636,8 @@ func TestAWriteOutsideReachesTheEffect(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.raiseClick()
-	if !((c.open && (c.gReadSeen() == 1))) { t.Errorf("assert failed: %s", "(c.open && (c.gReadSeen() == 1))") }
-	if !(((c.rowReadSeenAt("0") == 1) && (c.rowReadSeenAt("1") == 1))) { t.Errorf("assert failed: %s", "((c.rowReadSeenAt(\"0\") == 1) && (c.rowReadSeenAt(\"1\") == 1))") }
+	if !((c.open && (c.gReadSeen() == 1))) { t.Errorf("assert failed: wanted true, got false (c.g != null && c.g.seen == 1)") }
+	if !(((c.rowReadSeenAt("0") == 1) && (c.rowReadSeenAt("1") == 1))) { t.Errorf("assert failed: wanted true, got false (c.row[0].seen == 1 && c.row[1].seen == 1)") }
 }
 
 func TestAWriteOutsideRemountsAKeyedEffect(t *testing.T) {
@@ -1649,7 +1649,7 @@ func TestAWriteOutsideRemountsAKeyedEffect(t *testing.T) {
 	for _, __item0 := range c.mounts {
 		__list0 = append(__list0, fmt.Sprint(__item0))
 	}
-	if !((strings.Join(__list0, ",") == "0,0,0,1,1,1")) { t.Errorf("assert failed: %s", "(strings.Join(__list0, \",\") == \"0,0,0,1,1,1\")") }
+	if !((strings.Join(__list0, ",") == "0,0,0,1,1,1")) { t.Errorf("assert failed: wanted %q, got %q (mounts.format(\",\"))", "0,0,0,1,1,1", strings.Join(__list0, ",")) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -5104,8 +5104,10 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -5426,8 +5428,8 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("raise")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.open && ((SnglInstances[\"g\"]!![\"seen\"]!!(listOf()) as Int) == 1))", (c.open && ((SnglInstances["g"]!!["seen"]!!(listOf()) as Int) == 1)))
-        org.junit.Assert.assertTrue("(((SnglInstances[\"row[\" + \"0\" + \"]\"]!![\"seen\"]!!(listOf()) as Int) == 1) && ((SnglInstances[\"row[\" + \"1\" + \"]\"]!![\"seen\"]!!(listOf()) as Int) == 1))", (((SnglInstances["row[" + "0" + "]"]!!["seen"]!!(listOf()) as Int) == 1) && ((SnglInstances["row[" + "1" + "]"]!!["seen"]!!(listOf()) as Int) == 1)))
+        if (!((c.open && ((SnglInstances["g"]!!["seen"]!!(listOf()) as Int) == 1)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.g != null && c.g.seen == 1)")
+        if (!((((SnglInstances["row[" + "0" + "]"]!!["seen"]!!(listOf()) as Int) == 1) && ((SnglInstances["row[" + "1" + "]"]!!["seen"]!!(listOf()) as Int) == 1)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.row[0].seen == 1 && c.row[1].seen == 1)")
     }
 
     @Test fun testAWriteOutsideRemountsAKeyedEffect() {
@@ -5436,7 +5438,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("raise")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.mounts.map({ x: Int -> x.toString() }).joinToString(\",\") == \"0,0,0,1,1,1\")", (c.mounts.map({ x: Int -> x.toString() }).joinToString(",") == "0,0,0,1,1,1"))
+        if (!((c.mounts.map({ x: Int -> x.toString() }).joinToString(",") == "0,0,0,1,1,1"))) org.junit.Assert.fail("assert failed: wanted \"" + ("0,0,0,1,1,1").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.mounts.map({ x: Int -> x.toString() }).joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (mounts.format(\",\"))")
     }
 
 }
@@ -5781,12 +5783,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:ffc6fb6444d1cd33cedc36b9872d9c23
+pass sha256:14d9ccbc71b23f7ec8b836b9a2c75896
 -- run/go/fyne --
-pass sha256:10069b9cf5390c0136a6df498ed9d831
+pass sha256:fee8843f7e433f91cbb4c9832200fafb
 -- run/go/gtk4 --
 pass sha256:39622241a1a7a14cd1e9c57d2b8f0160
 -- run/kotlin/android --
-pass sha256:b78c1be4945c7e0cd3efb20712355c09
+pass sha256:d16a378acebb13c2f967c6bcf1b9134b
 -- run/none/html --
 pass sha256:c72af47cd69d5e47cf9c262699337ce8

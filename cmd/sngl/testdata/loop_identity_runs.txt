@@ -329,7 +329,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:42b1d3b123fd86d6344fbdfcfc45080b
+sha256:1e01d51274e36e3457913b77e31f6a2a
 {
   "results": [
     {
@@ -359,7 +359,7 @@ sha256:42b1d3b123fd86d6344fbdfcfc45080b
   ]
 }
 -- testrun/android/kotlin/drawn.sngl/page/1 --
-sha256:e7fd3d128fc70a8ffcb1a48549ab10d2
+sha256:a5558535318dd99688dba90c0add75df
 {
   "results": [
     {
@@ -389,7 +389,7 @@ sha256:e7fd3d128fc70a8ffcb1a48549ab10d2
   ]
 }
 -- testrun/android/kotlin/keyed_ref.sngl/page/1 --
-sha256:2eb8ced7fbd37331cefabf99770c82e2
+sha256:4250f44d790fba640a1d3b0c2ce80648
 {
   "results": [
     {
@@ -551,7 +551,7 @@ sha256:26dd5b07eec55752bc550db74e00c700
   ]
 }
 -- testrun/gtk4/c/drawn.sngl/page/1 --
-sha256:1233741423fd76b7b8bf9618ebb3aa60
+sha256:5841fd82a89869944610578bac0fd866
 {
   "results": [
     {

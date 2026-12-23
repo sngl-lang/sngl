@@ -43,7 +43,7 @@ ui.app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:f632d5d346c6b912a7e38e88a965db31
+sha256:ac57a132e3e74ed9cbe370f610dac593
 {
   "results": [
     {
@@ -53,7 +53,7 @@ sha256:f632d5d346c6b912a7e38e88a965db31
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:06354e49544afbbe6b721834c4151d39
+sha256:b3935b6a8070774d184bbcaef00a3268
 {
   "results": [
     {

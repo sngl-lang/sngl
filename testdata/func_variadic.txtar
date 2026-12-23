@@ -635,16 +635,16 @@ func TestVariadic(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (sum(1) == 1)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (sum(1, 2, 3) == 6)") }
 	xs := []int{2, 3, 4}
-	if !((Sum(1, slices.Concat(xs)) == 10)) { t.Errorf("assert failed: %s", "(Sum(1, slices.Concat(xs)) == 10)") }
-	if !((Sum(1, slices.Concat([]int{2}, xs, []int{5})) == 17)) { t.Errorf("assert failed: %s", "(Sum(1, slices.Concat([]int{2}, xs, []int{5})) == 17)") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !((Sum(1, slices.Concat(xs)) == 10)) { t.Errorf("assert failed: wanted %v, got %v (sum(1, ...xs))", 10, Sum(1, slices.Concat(xs))) }
+	if !((Sum(1, slices.Concat([]int{2}, xs, []int{5})) == 17)) { t.Errorf("assert failed: wanted %v, got %v (sum(1, 2, ...xs, 5))", 17, Sum(1, slices.Concat([]int{2}, xs, []int{5}))) }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (sum(first=1, rest=[2, 3]) == 6)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (count() == 0)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (count(\"a\", \"b\") == 2)") }
 	p := Point{First: 7}
-	if !((Sum(p.First, []int{}) == 7)) { t.Errorf("assert failed: %s", "(Sum(p.First, []int{}) == 7)") }
+	if !((Sum(p.First, []int{}) == 7)) { t.Errorf("assert failed: wanted %v, got %v (sum(...p))", 7, Sum(p.First, []int{})) }
 }
 
 
@@ -803,16 +803,16 @@ func TestVariadic(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (sum(1) == 1)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (sum(1, 2, 3) == 6)") }
 	xs := []int{2, 3, 4}
-	if !((Sum(1, slices.Concat(xs)) == 10)) { t.Errorf("assert failed: %s", "(Sum(1, slices.Concat(xs)) == 10)") }
-	if !((Sum(1, slices.Concat([]int{2}, xs, []int{5})) == 17)) { t.Errorf("assert failed: %s", "(Sum(1, slices.Concat([]int{2}, xs, []int{5})) == 17)") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !((Sum(1, slices.Concat(xs)) == 10)) { t.Errorf("assert failed: wanted %v, got %v (sum(1, ...xs))", 10, Sum(1, slices.Concat(xs))) }
+	if !((Sum(1, slices.Concat([]int{2}, xs, []int{5})) == 17)) { t.Errorf("assert failed: wanted %v, got %v (sum(1, 2, ...xs, 5))", 17, Sum(1, slices.Concat([]int{2}, xs, []int{5}))) }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (sum(first=1, rest=[2, 3]) == 6)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (count() == 0)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (count(\"a\", \"b\") == 2)") }
 	p := Point{First: 7}
-	if !((Sum(p.First, []int{}) == 7)) { t.Errorf("assert failed: %s", "(Sum(p.First, []int{}) == 7)") }
+	if !((Sum(p.First, []int{}) == 7)) { t.Errorf("assert failed: wanted %v, got %v (sum(...p))", 7, Sum(p.First, []int{})) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3819,8 +3819,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4050,16 +4052,16 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (sum(1) == 1)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (sum(1, 2, 3) == 6)")
         var xs = mutableListOf<Int>(2, 3, 4)
-        org.junit.Assert.assertTrue("(sum(1, listOf(*xs.toTypedArray())) == 10)", (sum(1, listOf(*xs.toTypedArray())) == 10))
-        org.junit.Assert.assertTrue("(sum(1, listOf(2, *xs.toTypedArray(), 5)) == 17)", (sum(1, listOf(2, *xs.toTypedArray(), 5)) == 17))
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
-        org.junit.Assert.assertTrue("true", true)
+        if (!((sum(1, listOf(*xs.toTypedArray())) == 10))) org.junit.Assert.fail("assert failed: wanted " + (10) + ", got " + (sum(1, listOf(*xs.toTypedArray()))) + " (sum(1, ...xs))")
+        if (!((sum(1, listOf(2, *xs.toTypedArray(), 5)) == 17))) org.junit.Assert.fail("assert failed: wanted " + (17) + ", got " + (sum(1, listOf(2, *xs.toTypedArray(), 5))) + " (sum(1, 2, ...xs, 5))")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (sum(first=1, rest=[2, 3]) == 6)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (count() == 0)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (count(\"a\", \"b\") == 2)")
         var p = Point(first = 7)
-        org.junit.Assert.assertTrue("(sum(p.first, listOf<Int>()) == 7)", (sum(p.first, listOf<Int>()) == 7))
+        if (!((sum(p.first, listOf<Int>()) == 7))) org.junit.Assert.fail("assert failed: wanted " + (7) + ", got " + (sum(p.first, listOf<Int>())) + " (sum(...p))")
     }
 
 }
@@ -4146,12 +4148,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:32627209603ef74124fdb4eac5728bdf
+pass sha256:5e31c5858a3ea5d0d2b5a6527d33fac8
 -- run/go/fyne --
-pass sha256:b0fe26bd84bb3588e8ef84f70d367fd0
+pass sha256:f3615f9e0362c4807231c4a2c44c317a
 -- run/go/gtk4 --
 pass sha256:29074045b955325ba5b92d452bd3508f
 -- run/kotlin/android --
-pass sha256:f40311571a44b2a2bc80f618bec8eadd
+pass sha256:f8c7140f185ba9d34e1e926c1c201514
 -- run/none/html --
 pass sha256:55d1933076d47662881cc80921feb69e

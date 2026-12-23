@@ -615,9 +615,9 @@ func TestStringsAreCopied(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.readClick()
-	if !((c.first == "née 1")) { t.Errorf("assert failed: %s", "(c.first == \"née 1\")") }
-	if !((c.second == "née 2")) { t.Errorf("assert failed: %s", "(c.second == \"née 2\")") }
-	if !(c.odd) { t.Errorf("assert failed: %s", "c.odd") }
+	if !((c.first == "née 1")) { t.Errorf("assert failed: wanted %q, got %q (c.first)", "née 1", c.first) }
+	if !((c.second == "née 2")) { t.Errorf("assert failed: wanted %q, got %q (c.second)", "née 2", c.second) }
+	if !(c.odd) { t.Errorf("assert failed: wanted true, got false (c.odd)") }
 }
 
 
@@ -629,4 +629,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:c3e00fbeb0fea7e09c30af5ec368cedd
+pass sha256:bfa55aafec7cf3fe4838035e2dbdd87e

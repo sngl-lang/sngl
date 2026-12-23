@@ -1842,8 +1842,10 @@ fun DrawScope.snglDrawLeave() {
     drawContext.canvas.restore()
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -2207,6 +2209,6 @@ pass sha256:0f874bb962af7627824e164d8ce409c5
 -- run/go/gtk4 --
 pass sha256:604846fabf15dcfc72ede270cdfb1c3c
 -- run/kotlin/android --
-pass sha256:9f11c02da0656c5739e3f581d6653097
+pass sha256:98cb1ed5e7f34b29a7dc64ad720a361d
 -- run/none/html --
 pass sha256:1601fc51450b1792904af56ede50ba7e

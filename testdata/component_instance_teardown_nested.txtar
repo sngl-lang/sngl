@@ -569,9 +569,9 @@ func TestWhatARowHoldsIsDestroyedFirst(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.log == "")) { t.Errorf("assert failed: %s", "(c.log == \"\")") }
+	if !((c.log == "")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "", c.log) }
 	c.dropClick()
-	if !((c.log == "b-;b;")) { t.Errorf("assert failed: %s", "(c.log == \"b-;b;\")") }
+	if !((c.log == "b-;b;")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "b-;b;", c.log) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4236,8 +4236,10 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4367,9 +4369,9 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.log == \"\")", (c.log == ""))
+        if (!((c.log == ""))) org.junit.Assert.fail("assert failed: wanted \"" + ("").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("drop")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"b-;b;\")", (c.log == "b-;b;"))
+        if (!((c.log == "b-;b;"))) org.junit.Assert.fail("assert failed: wanted \"" + ("b-;b;").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
     }
 
 }
@@ -4762,15 +4764,15 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:cd4c6e33a54416af2cce586e553c47ab
+pass sha256:12b8ac9b960ce01c27fb52fd591f994a
 -- run/go/gtk4 --
 pass sha256:882f96a22f8e67dc573e2b145e575a4b
 -- run/kotlin/android --
-pass sha256:cf222ef2338044c9225800706201f5d9
+pass sha256:107535fd89e9863ef4c0a636f0ee1bc2
 -- run/none/html --
 pass sha256:751fe481347347021a6c3f51c4ff9a82
 -- testrun/html/none/component_instance_teardown_nested.sngl/main/1 --
-sha256:0ec8d341a8c2140bad6ea06b7a0f9496
+sha256:83978d0bc3754fe1e5a84e627ef6b096
 {
   "results": [
     {

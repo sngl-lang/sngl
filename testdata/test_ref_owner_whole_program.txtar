@@ -1080,10 +1080,10 @@ func TestMain(t *testing.T) {
 	if c.kPresent() {
 		c.kClick()
 	}
-	if !((c.mh__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.mh__inst0 == 1)") }
+	if !((c.mh__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.mh)", 1, c.mh__inst0) }
 	c.tsClick()
-	if !(!c.shown__inst0) { t.Errorf("assert failed: %s", "!c.shown__inst0") }
-	if !(!c.kPresent()) { t.Errorf("assert failed: %s", "!c.kPresent()") }
+	if !(!c.shown__inst0) { t.Errorf("assert failed: wanted true, got false (c.b == null)") }
+	if !(!c.kPresent()) { t.Errorf("assert failed: wanted true, got false (c.k == null)") }
 }
 
 func TestPanel(t *testing.T) {
@@ -1093,10 +1093,10 @@ func TestPanel(t *testing.T) {
 	if c.k__own0Present() {
 		c.k__own0Click()
 	}
-	if !((c.ph__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.ph__inst0 == 1)") }
+	if !((c.ph__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.ph)", 1, c.ph__inst0) }
 	c.tpClick()
-	if !(!c.on__inst0) { t.Errorf("assert failed: %s", "!c.on__inst0") }
-	if !(!c.k__own0Present()) { t.Errorf("assert failed: %s", "!c.k__own0Present()") }
+	if !(!c.on__inst0) { t.Errorf("assert failed: wanted true, got false (c.b == null)") }
+	if !(!c.k__own0Present()) { t.Errorf("assert failed: wanted true, got false (c.k == null)") }
 }
 
 
@@ -1685,10 +1685,10 @@ func TestMain(t *testing.T) {
 	if c.kPresent() {
 		c.kClick()
 	}
-	if !((c.mh__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.mh__inst0 == 1)") }
+	if !((c.mh__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.mh)", 1, c.mh__inst0) }
 	c.tsClick()
-	if !(!c.shown__inst0) { t.Errorf("assert failed: %s", "!c.shown__inst0") }
-	if !(!c.kPresent()) { t.Errorf("assert failed: %s", "!c.kPresent()") }
+	if !(!c.shown__inst0) { t.Errorf("assert failed: wanted true, got false (c.b == null)") }
+	if !(!c.kPresent()) { t.Errorf("assert failed: wanted true, got false (c.k == null)") }
 }
 
 func TestPanel(t *testing.T) {
@@ -1698,10 +1698,10 @@ func TestPanel(t *testing.T) {
 	if c.k__own0Present() {
 		c.k__own0Click()
 	}
-	if !((c.ph__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.ph__inst0 == 1)") }
+	if !((c.ph__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.ph)", 1, c.ph__inst0) }
 	c.tpClick()
-	if !(!c.on__inst0) { t.Errorf("assert failed: %s", "!c.on__inst0") }
-	if !(!c.k__own0Present()) { t.Errorf("assert failed: %s", "!c.k__own0Present()") }
+	if !(!c.on__inst0) { t.Errorf("assert failed: wanted true, got false (c.b == null)") }
+	if !(!c.k__own0Present()) { t.Errorf("assert failed: wanted true, got false (c.k == null)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -5259,8 +5259,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -5572,10 +5574,10 @@ class MainScreenTest {
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k"))) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("k")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         }
-        org.junit.Assert.assertTrue("(c.mh__inst0 == 1)", (c.mh__inst0 == 1))
+        if (!((c.mh__inst0 == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.mh__inst0) + " (c.mh)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("ts")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("!c.shown__inst0", !c.shown__inst0)
-        org.junit.Assert.assertTrue("!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"k\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"k\"))", !(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k")))
+        if (!(!c.shown__inst0)) org.junit.Assert.fail("assert failed: wanted true, got false (c.b == null)")
+        if (!(!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.k == null)")
     }
 
     @Test fun testPanel() {
@@ -5586,10 +5588,10 @@ class MainScreenTest {
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k__own0")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k__own0"))) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("k__own0")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         }
-        org.junit.Assert.assertTrue("(c.ph__inst0 == 1)", (c.ph__inst0 == 1))
+        if (!((c.ph__inst0 == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.ph__inst0) + " (c.ph)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("tp")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("!c.on__inst0", !c.on__inst0)
-        org.junit.Assert.assertTrue("!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"k__own0\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"k__own0\"))", !(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k__own0")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k__own0")))
+        if (!(!c.on__inst0)) org.junit.Assert.fail("assert failed: wanted true, got false (c.b == null)")
+        if (!(!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k__own0")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k__own0")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.k == null)")
     }
 
 }
@@ -6072,12 +6074,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:810b59ad85459881609a145aa489db02
+pass sha256:97dcc612348e6c8cf1bdb7ec0d36ff51
 -- run/go/fyne --
-pass sha256:28cfda2762dcc677b11e8204b87eb29d
+pass sha256:6af78eb9ad5fda74be931b7ea086529a
 -- run/go/gtk4 --
 pass sha256:453030afc4191bf28f22b6dd0ced3d3d
 -- run/kotlin/android --
-pass sha256:e73bf89f15b385fe515ced10523bcde4
+pass sha256:e43c755293991e2b9c206a8a45d01a3d
 -- run/none/html --
 pass sha256:7451c14a3208d2d80a56f2df61164e13

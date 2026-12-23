@@ -917,8 +917,8 @@ func TestBuiltOnceOnReentry(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.hideClick()
 	c.showClick()
-	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
-	if !((c.updates == 0)) { t.Errorf("assert failed: %s", "(c.updates == 0)") }
+	if !((c.closed == 1)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 1, c.closed) }
+	if !((c.updates == 0)) { t.Errorf("assert failed: wanted %v, got %v (updates)", 0, c.updates) }
 }
 
 func TestRebuiltOnAWriteWhileShown(t *testing.T) {
@@ -926,8 +926,8 @@ func TestRebuiltOnAWriteWhileShown(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.bumpClick()
-	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
-	if !((c.updates == 1)) { t.Errorf("assert failed: %s", "(c.updates == 1)") }
+	if !((c.closed == 1)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 1, c.closed) }
+	if !((c.updates == 1)) { t.Errorf("assert failed: wanted %v, got %v (updates)", 1, c.updates) }
 }
 
 
@@ -1420,8 +1420,8 @@ func TestBuiltOnceOnReentry(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.hideClick()
 	c.showClick()
-	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
-	if !((c.updates == 0)) { t.Errorf("assert failed: %s", "(c.updates == 0)") }
+	if !((c.closed == 1)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 1, c.closed) }
+	if !((c.updates == 0)) { t.Errorf("assert failed: wanted %v, got %v (updates)", 0, c.updates) }
 }
 
 func TestRebuiltOnAWriteWhileShown(t *testing.T) {
@@ -1429,8 +1429,8 @@ func TestRebuiltOnAWriteWhileShown(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.bumpClick()
-	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
-	if !((c.updates == 1)) { t.Errorf("assert failed: %s", "(c.updates == 1)") }
+	if !((c.closed == 1)) { t.Errorf("assert failed: wanted %v, got %v (closed)", 1, c.closed) }
+	if !((c.updates == 1)) { t.Errorf("assert failed: wanted %v, got %v (updates)", 1, c.updates) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4842,8 +4842,10 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -5194,8 +5196,8 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("hide")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("show")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.closed == 1)", (c.closed == 1))
-        org.junit.Assert.assertTrue("(c.updates == 0)", (c.updates == 0))
+        if (!((c.closed == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.closed) + " (closed)")
+        if (!((c.updates == 0))) org.junit.Assert.fail("assert failed: wanted " + (0) + ", got " + (c.updates) + " (updates)")
     }
 
     @Test fun testRebuiltOnAWriteWhileShown() {
@@ -5204,8 +5206,8 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("bump")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.closed == 1)", (c.closed == 1))
-        org.junit.Assert.assertTrue("(c.updates == 1)", (c.updates == 1))
+        if (!((c.closed == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.closed) + " (closed)")
+        if (!((c.updates == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.updates) + " (updates)")
     }
 
 }
@@ -5521,12 +5523,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:066da9bae08659ab531d7e248cbd33e6
+pass sha256:b9305af151b410a1e2c80e868523c70e
 -- run/go/fyne --
-pass sha256:fba70d7a93aab391ad71386fc30e4013
+pass sha256:5fe4bbd5f02c03b6f85ac5cac97c970d
 -- run/go/gtk4 --
-pass sha256:52be61b5190679a4139e7b46b8f1d60c
+pass sha256:6d04be71bdcc292e7c8cfb0573e95d21
 -- run/kotlin/android --
-pass sha256:87029f2862696f95ba7f11abd1d75a4a
+pass sha256:01d0f8bb0b813df4dd3c16048621724c
 -- run/none/html --
 pass sha256:529a5efee3017e06880c58387703e86b

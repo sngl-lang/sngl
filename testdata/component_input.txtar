@@ -558,11 +558,11 @@ func TestInputValueMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.name == "World")) { t.Errorf("assert failed: %s", "(c.name == \"World\")") }
+	if !((c.name == "World")) { t.Errorf("assert failed: wanted %q, got %q (c.name)", "World", c.name) }
 	c.name = "SNGL"
-	if !((c.name == "SNGL")) { t.Errorf("assert failed: %s", "(c.name == \"SNGL\")") }
+	if !((c.name == "SNGL")) { t.Errorf("assert failed: wanted %q, got %q (c.name)", "SNGL", c.name) }
 	c.name = (c.name + "!")
-	if !((c.name == "SNGL!")) { t.Errorf("assert failed: %s", "(c.name == \"SNGL!\")") }
+	if !((c.name == "SNGL!")) { t.Errorf("assert failed: wanted %q, got %q (c.name)", "SNGL!", c.name) }
 }
 
 
@@ -704,13 +704,13 @@ func TestInputValueMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.name == "World")) { t.Errorf("assert failed: %s", "(c.name == \"World\")") }
+	if !((c.name == "World")) { t.Errorf("assert failed: wanted %q, got %q (c.name)", "World", c.name) }
 	c.name = "SNGL"
 	c.__wrote_name()
-	if !((c.name == "SNGL")) { t.Errorf("assert failed: %s", "(c.name == \"SNGL\")") }
+	if !((c.name == "SNGL")) { t.Errorf("assert failed: wanted %q, got %q (c.name)", "SNGL", c.name) }
 	c.name = (c.name + "!")
 	c.__wrote_name()
-	if !((c.name == "SNGL!")) { t.Errorf("assert failed: %s", "(c.name == \"SNGL!\")") }
+	if !((c.name == "SNGL!")) { t.Errorf("assert failed: wanted %q, got %q (c.name)", "SNGL!", c.name) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3772,8 +3772,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4134,17 +4136,17 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.name == \"World\")", (c.name == "World"))
+        if (!((c.name == "World"))) org.junit.Assert.fail("assert failed: wanted \"" + ("World").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.name).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.name)")
         composeTestRule.runOnUiThread {
             c.name = "SNGL"
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.name == \"SNGL\")", (c.name == "SNGL"))
+        if (!((c.name == "SNGL"))) org.junit.Assert.fail("assert failed: wanted \"" + ("SNGL").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.name).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.name)")
         composeTestRule.runOnUiThread {
             c.name = (c.name + "!")
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.name == \"SNGL!\")", (c.name == "SNGL!"))
+        if (!((c.name == "SNGL!"))) org.junit.Assert.fail("assert failed: wanted \"" + ("SNGL!").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.name).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.name)")
     }
 
 }
@@ -4246,17 +4248,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:47c4bb1dd80fcf92d2b4743a3601fa39
+pass sha256:a3f297595510f925790f20945a488bc2
 -- run/go/fyne --
-pass sha256:82515dd34321d8cfd6d420229a58cb03
+pass sha256:422607b61510ace7d5e5963a69976937
 -- run/go/gtk4 --
 pass sha256:9f9db831759cfe54da33e572c16e5853
 -- run/kotlin/android --
-pass sha256:a5cecae6ee273e4981831527205e597a
+pass sha256:52791ab5e5904ddc9687b3bbd720933a
 -- run/none/html --
 pass sha256:b36b6451ea44397be58d0e4655dd5493
 -- testrun/html/none/component_input.sngl/main/1 --
-sha256:548fbacf9edd810073ce2d7b37be3900
+sha256:8e61599f7f54c42469391e0953fc33a5
 {
   "results": [
     {

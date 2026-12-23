@@ -1702,11 +1702,11 @@ func TestOneCopy(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.tapClickAt("1")
-	if !((c.log == "b")) { t.Errorf("assert failed: %s", "(c.log == \"b\")") }
+	if !((c.log == "b")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "b", c.log) }
 	c.boxChangeAt("0", true)
-	if !((c.log == "a true")) { t.Errorf("assert failed: %s", "(c.log == \"a true\")") }
+	if !((c.log == "a true")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "a true", c.log) }
 	c.fieldChangeAt("1", "x")
-	if !((c.log == "b=x")) { t.Errorf("assert failed: %s", "(c.log == \"b=x\")") }
+	if !((c.log == "b=x")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "b=x", c.log) }
 }
 
 func TestOneCopyAfterTheLoopRendersAgain(t *testing.T) {
@@ -1715,11 +1715,11 @@ func TestOneCopyAfterTheLoopRendersAgain(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.swapClick()
 	c.tapClickAt("2")
-	if !((c.log == "e")) { t.Errorf("assert failed: %s", "(c.log == \"e\")") }
+	if !((c.log == "e")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "e", c.log) }
 	c.boxChangeAt("1", true)
-	if !((c.log == "d true")) { t.Errorf("assert failed: %s", "(c.log == \"d true\")") }
+	if !((c.log == "d true")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "d true", c.log) }
 	c.fieldChangeAt("0", "y")
-	if !((c.log == "c=y")) { t.Errorf("assert failed: %s", "(c.log == \"c=y\")") }
+	if !((c.log == "c=y")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "c=y", c.log) }
 }
 
 
@@ -2376,11 +2376,11 @@ func TestOneCopy(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.tapClickAt("1")
-	if !((c.log == "b")) { t.Errorf("assert failed: %s", "(c.log == \"b\")") }
+	if !((c.log == "b")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "b", c.log) }
 	c.boxChangeAt("0", true)
-	if !((c.log == "a true")) { t.Errorf("assert failed: %s", "(c.log == \"a true\")") }
+	if !((c.log == "a true")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "a true", c.log) }
 	c.fieldChangeAt("1", "x")
-	if !((c.log == "b=x")) { t.Errorf("assert failed: %s", "(c.log == \"b=x\")") }
+	if !((c.log == "b=x")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "b=x", c.log) }
 }
 
 func TestOneCopyAfterTheLoopRendersAgain(t *testing.T) {
@@ -2389,11 +2389,11 @@ func TestOneCopyAfterTheLoopRendersAgain(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.swapClick()
 	c.tapClickAt("2")
-	if !((c.log == "e")) { t.Errorf("assert failed: %s", "(c.log == \"e\")") }
+	if !((c.log == "e")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "e", c.log) }
 	c.boxChangeAt("1", true)
-	if !((c.log == "d true")) { t.Errorf("assert failed: %s", "(c.log == \"d true\")") }
+	if !((c.log == "d true")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "d true", c.log) }
 	c.fieldChangeAt("0", "y")
-	if !((c.log == "c=y")) { t.Errorf("assert failed: %s", "(c.log == \"c=y\")") }
+	if !((c.log == "c=y")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "c=y", c.log) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -6097,8 +6097,10 @@ data class __anon_id_elem_c6a818(
     var elem: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -6192,7 +6194,7 @@ fun __input_state1(__start_value: String = "", __ctx_flexShare: (Float) -> andro
         commit__inst0(value)
     }
 
-    DisposableEffect(__sngl) {
+    DisposableEffect(__sngl, onChange) {
         val __entry = mapOf<String, (List<Any?>) -> Any?>(
             "change__trigger__inst0" to { a -> change__trigger__inst0(a[0] as String) },
         )
@@ -6538,14 +6540,14 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("tap") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"b\")", (c.log == "b"))
+        if (!((c.log == "b"))) org.junit.Assert.fail("assert failed: wanted \"" + ("b").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and ((androidx.compose.ui.test.hasTestTag("box") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0")) or androidx.compose.ui.test.hasAnyAncestor((androidx.compose.ui.test.hasTestTag("box") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"a true\")", (c.log == "a true"))
+        if (!((c.log == "a true"))) org.junit.Assert.fail("assert failed: wanted \"" + ("a true").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.runOnUiThread {
             SnglInstances["field__state[" + "1" + "]"]!!["change__trigger__inst0"]!!(listOf("x"))
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"b=x\")", (c.log == "b=x"))
+        if (!((c.log == "b=x"))) org.junit.Assert.fail("assert failed: wanted \"" + ("b=x").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
     }
 
     @Test fun testOneCopyAfterTheLoopRendersAgain() {
@@ -6555,14 +6557,14 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("swap")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("tap") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "2"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"e\")", (c.log == "e"))
+        if (!((c.log == "e"))) org.junit.Assert.fail("assert failed: wanted \"" + ("e").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and ((androidx.compose.ui.test.hasTestTag("box") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1")) or androidx.compose.ui.test.hasAnyAncestor((androidx.compose.ui.test.hasTestTag("box") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"d true\")", (c.log == "d true"))
+        if (!((c.log == "d true"))) org.junit.Assert.fail("assert failed: wanted \"" + ("d true").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.runOnUiThread {
             SnglInstances["field__state[" + "0" + "]"]!!["change__trigger__inst0"]!!(listOf("y"))
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"c=y\")", (c.log == "c=y"))
+        if (!((c.log == "c=y"))) org.junit.Assert.fail("assert failed: wanted \"" + ("c=y").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
     }
 
 }
@@ -7098,12 +7100,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:d9f999935e503209f5ffaef076719057
+pass sha256:99a7868e590696943b10216476631dea
 -- run/go/fyne --
-pass sha256:66346b54f0449da9be907d6424ce1526
+pass sha256:b2f9b5e769d0b2b48fd3a5d1b44abb84
 -- run/go/gtk4 --
 pass sha256:8e43a57fb154f409412eb36eeb3254e5
 -- run/kotlin/android --
-pass sha256:42281cc32bbd116fbc3613711cdc64dc
+pass sha256:0a584903515a5d165707698fb391cb2a
 -- run/none/html --
 pass sha256:079811a31c2fbbe79568738f509cf017

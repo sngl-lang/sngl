@@ -648,8 +648,8 @@ func TestStartsAtTheDefaultAndWritesNothing(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: %s", "snglOptEq(c.language, \"English\")") }
-	if !((c.load__string("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: %s", "(c.load__string(\"language\", Store{Place: \"platform\"}) == nil)") }
+	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: wanted true, got false (language == \"English\")") }
+	if !((c.load__string("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == null)") }
 }
 
 func TestAChangeOutlivesARemount(t *testing.T) {
@@ -659,7 +659,7 @@ func TestAChangeOutlivesARemount(t *testing.T) {
 	c.language = snglSome("Deutsch")
 	c.__effect2_mark()
 	c.__effects0_settle()
-	if !(snglOptEq(c.load__string("language", Store{Place: "platform"}), "Deutsch")) { t.Errorf("assert failed: %s", "snglOptEq(c.load__string(\"language\", Store{Place: \"platform\"}), \"Deutsch\")") }
+	if !(snglOptEq(c.load__string("language", Store{Place: "platform"}), "Deutsch")) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == \"Deutsch\")") }
 	c.shown = false
 	c.__effects0_settle()
 	c.language = snglSome("English")
@@ -667,15 +667,15 @@ func TestAChangeOutlivesARemount(t *testing.T) {
 	c.__effects0_settle()
 	c.shown = true
 	c.__effects0_settle()
-	if !(snglOptEq(c.language, "Deutsch")) { t.Errorf("assert failed: %s", "snglOptEq(c.language, \"Deutsch\")") }
+	if !(snglOptEq(c.language, "Deutsch")) { t.Errorf("assert failed: wanted true, got false (language == \"Deutsch\")") }
 }
 
 func TestEachTestStartsWithNone(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.load__string("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: %s", "(c.load__string(\"language\", Store{Place: \"platform\"}) == nil)") }
-	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: %s", "snglOptEq(c.language, \"English\")") }
+	if !((c.load__string("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == null)") }
+	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: wanted true, got false (language == \"English\")") }
 }
 
 func TestASeededValueIsLoaded(t *testing.T) {
@@ -686,7 +686,7 @@ func TestASeededValueIsLoaded(t *testing.T) {
 	c.save__int("count", 7, Store{Place: "platform"})
 	c.shown = true
 	c.__effects0_settle()
-	if !(snglOptEq(c.count, 7)) { t.Errorf("assert failed: %s", "snglOptEq(c.count, 7)") }
+	if !(snglOptEq(c.count, 7)) { t.Errorf("assert failed: wanted true, got false (count == 7)") }
 }
 
 func TestAValueThatNoLongerReadsIsPassedOver(t *testing.T) {
@@ -697,7 +697,7 @@ func TestAValueThatNoLongerReadsIsPassedOver(t *testing.T) {
 	c.save__string("count", "seven", Store{Place: "platform"})
 	c.shown = true
 	c.__effects0_settle()
-	if !(snglOptEq(c.count, 1)) { t.Errorf("assert failed: %s", "snglOptEq(c.count, 1)") }
+	if !(snglOptEq(c.count, 1)) { t.Errorf("assert failed: wanted true, got false (count == 1)") }
 }
 
 func TestAScopeKeepsItsOwn(t *testing.T) {
@@ -706,9 +706,9 @@ func TestAScopeKeepsItsOwn(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.save__string("language", "Español", Store{Place: "platform"})
 	c.__ctx_store = Store{Scope: snglSome("other"), Place: "platform"}
-	if !((c.load__string("language", Store{Scope: snglSome("other"), Place: "platform"}) == nil)) { t.Errorf("assert failed: %s", "(c.load__string(\"language\", Store{Scope: snglSome(\"other\"), Place: \"platform\"}) == nil)") }
+	if !((c.load__string("language", Store{Scope: snglSome("other"), Place: "platform"}) == nil)) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == null)") }
 	c.save__string("language", "Français", Store{Scope: snglSome("other"), Place: "platform"})
-	if !(snglOptEq(c.load__string("language", Store{Scope: snglSome("other"), Place: "platform"}), "Français")) { t.Errorf("assert failed: %s", "snglOptEq(c.load__string(\"language\", Store{Scope: snglSome(\"other\"), Place: \"platform\"}), \"Français\")") }
+	if !(snglOptEq(c.load__string("language", Store{Scope: snglSome("other"), Place: "platform"}), "Français")) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == \"Français\")") }
 }
 
 
@@ -1419,8 +1419,8 @@ func TestStartsAtTheDefaultAndWritesNothing(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: %s", "snglOptEq(c.language, \"English\")") }
-	if !((c.load__string("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: %s", "(c.load__string(\"language\", Store{Place: \"platform\"}) == nil)") }
+	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: wanted true, got false (language == \"English\")") }
+	if !((c.load__string("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == null)") }
 }
 
 func TestAChangeOutlivesARemount(t *testing.T) {
@@ -1430,7 +1430,7 @@ func TestAChangeOutlivesARemount(t *testing.T) {
 	c.language = snglSome("Deutsch")
 	c.__effect6_mark()
 	c.__effects1_settle()
-	if !(snglOptEq(c.load__string("language", Store{Place: "platform"}), "Deutsch")) { t.Errorf("assert failed: %s", "snglOptEq(c.load__string(\"language\", Store{Place: \"platform\"}), \"Deutsch\")") }
+	if !(snglOptEq(c.load__string("language", Store{Place: "platform"}), "Deutsch")) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == \"Deutsch\")") }
 	c.shown = false
 	c.__effects1_settle()
 	c.language = snglSome("English")
@@ -1438,15 +1438,15 @@ func TestAChangeOutlivesARemount(t *testing.T) {
 	c.__effects1_settle()
 	c.shown = true
 	c.__effects1_settle()
-	if !(snglOptEq(c.language, "Deutsch")) { t.Errorf("assert failed: %s", "snglOptEq(c.language, \"Deutsch\")") }
+	if !(snglOptEq(c.language, "Deutsch")) { t.Errorf("assert failed: wanted true, got false (language == \"Deutsch\")") }
 }
 
 func TestEachTestStartsWithNone(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.load__string("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: %s", "(c.load__string(\"language\", Store{Place: \"platform\"}) == nil)") }
-	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: %s", "snglOptEq(c.language, \"English\")") }
+	if !((c.load__string("language", Store{Place: "platform"}) == nil)) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == null)") }
+	if !(snglOptEq(c.language, "English")) { t.Errorf("assert failed: wanted true, got false (language == \"English\")") }
 }
 
 func TestASeededValueIsLoaded(t *testing.T) {
@@ -1457,7 +1457,7 @@ func TestASeededValueIsLoaded(t *testing.T) {
 	c.save__int("count", 7, Store{Place: "platform"})
 	c.shown = true
 	c.__effects1_settle()
-	if !(snglOptEq(c.count, 7)) { t.Errorf("assert failed: %s", "snglOptEq(c.count, 7)") }
+	if !(snglOptEq(c.count, 7)) { t.Errorf("assert failed: wanted true, got false (count == 7)") }
 }
 
 func TestAValueThatNoLongerReadsIsPassedOver(t *testing.T) {
@@ -1468,7 +1468,7 @@ func TestAValueThatNoLongerReadsIsPassedOver(t *testing.T) {
 	c.save__string("count", "seven", Store{Place: "platform"})
 	c.shown = true
 	c.__effects1_settle()
-	if !(snglOptEq(c.count, 1)) { t.Errorf("assert failed: %s", "snglOptEq(c.count, 1)") }
+	if !(snglOptEq(c.count, 1)) { t.Errorf("assert failed: wanted true, got false (count == 1)") }
 }
 
 func TestAScopeKeepsItsOwn(t *testing.T) {
@@ -1477,9 +1477,9 @@ func TestAScopeKeepsItsOwn(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.save__string("language", "Español", Store{Place: "platform"})
 	c.__ctx_store = Store{Scope: snglSome("other"), Place: "platform"}
-	if !((c.load__string("language", Store{Scope: snglSome("other"), Place: "platform"}) == nil)) { t.Errorf("assert failed: %s", "(c.load__string(\"language\", Store{Scope: snglSome(\"other\"), Place: \"platform\"}) == nil)") }
+	if !((c.load__string("language", Store{Scope: snglSome("other"), Place: "platform"}) == nil)) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == null)") }
 	c.save__string("language", "Français", Store{Scope: snglSome("other"), Place: "platform"})
-	if !(snglOptEq(c.load__string("language", Store{Scope: snglSome("other"), Place: "platform"}), "Français")) { t.Errorf("assert failed: %s", "snglOptEq(c.load__string(\"language\", Store{Scope: snglSome(\"other\"), Place: \"platform\"}), \"Français\")") }
+	if !(snglOptEq(c.load__string("language", Store{Scope: snglSome("other"), Place: "platform"}), "Français")) { t.Errorf("assert failed: wanted true, got false (settings.load[string](\"language\") == \"Français\")") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -2835,8 +2835,10 @@ data class ErrorEvent(val message: String = "", val kind: String = "")
 
 class SnglRaise(val event: ErrorEvent) : RuntimeException(event.message)
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3625,8 +3627,8 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.language == \"English\")", (c.language == "English"))
-        org.junit.Assert.assertTrue("(c.load__string(\"language\", Store()) == null)", (c.load__string("language", Store()) == null))
+        if (!((c.language == "English"))) org.junit.Assert.fail("assert failed: wanted true, got false (language == \"English\")")
+        if (!((c.load__string("language", Store()) == null))) org.junit.Assert.fail("assert failed: wanted true, got false (settings.load[string](\"language\") == null)")
     }
 
     @Test fun testAChangeOutlivesARemount() {
@@ -3640,7 +3642,7 @@ class MainScreenTest {
             c.__effects1_settle()
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.load__string(\"language\", Store()) == \"Deutsch\")", (c.load__string("language", Store()) == "Deutsch"))
+        if (!((c.load__string("language", Store()) == "Deutsch"))) org.junit.Assert.fail("assert failed: wanted true, got false (settings.load[string](\"language\") == \"Deutsch\")")
         composeTestRule.runOnUiThread {
             c.shown = false
             c.__effects1_settle()
@@ -3657,7 +3659,7 @@ class MainScreenTest {
             c.__effects1_settle()
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.language == \"Deutsch\")", (c.language == "Deutsch"))
+        if (!((c.language == "Deutsch"))) org.junit.Assert.fail("assert failed: wanted true, got false (language == \"Deutsch\")")
     }
 
     @Test fun testEachTestStartsWithNone() {
@@ -3665,8 +3667,8 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.load__string(\"language\", Store()) == null)", (c.load__string("language", Store()) == null))
-        org.junit.Assert.assertTrue("(c.language == \"English\")", (c.language == "English"))
+        if (!((c.load__string("language", Store()) == null))) org.junit.Assert.fail("assert failed: wanted true, got false (settings.load[string](\"language\") == null)")
+        if (!((c.language == "English"))) org.junit.Assert.fail("assert failed: wanted true, got false (language == \"English\")")
     }
 
     @Test fun testASeededValueIsLoaded() {
@@ -3685,7 +3687,7 @@ class MainScreenTest {
             c.__effects1_settle()
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.count == 7)", (c.count == 7))
+        if (!((c.count == 7))) org.junit.Assert.fail("assert failed: wanted true, got false (count == 7)")
     }
 
     @Test fun testAValueThatNoLongerReadsIsPassedOver() {
@@ -3704,7 +3706,7 @@ class MainScreenTest {
             c.__effects1_settle()
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.count == 1)", (c.count == 1))
+        if (!((c.count == 1))) org.junit.Assert.fail("assert failed: wanted true, got false (count == 1)")
     }
 
     @Test fun testAScopeKeepsItsOwn() {
@@ -3718,12 +3720,12 @@ class MainScreenTest {
         composeTestRule.waitForIdle()
         // t.setContext("store", ...): context override recorded; full mount-time wiring is a TODO.
         @Suppress("UNUSED_VARIABLE") val __test_ctx_store = Store(scope = "other")
-        org.junit.Assert.assertTrue("(c.load__string(\"language\", Store(scope = \"other\")) == null)", (c.load__string("language", Store(scope = "other")) == null))
+        if (!((c.load__string("language", Store(scope = "other")) == null))) org.junit.Assert.fail("assert failed: wanted true, got false (settings.load[string](\"language\") == null)")
         composeTestRule.runOnUiThread {
             c.save__string("language", "Français", Store(scope = "other"))
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.load__string(\"language\", Store(scope = \"other\")) == \"Français\")", (c.load__string("language", Store(scope = "other")) == "Français"))
+        if (!((c.load__string("language", Store(scope = "other")) == "Français"))) org.junit.Assert.fail("assert failed: wanted true, got false (settings.load[string](\"language\") == \"Français\")")
     }
 
 }
@@ -4192,12 +4194,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:1d7b57d64ed98ef2b6268063322d95f7
+pass sha256:45d39dba0d639b8ef40f7520c7bad848
 -- run/go/fyne --
-pass sha256:c07510ad282adf3fa4dda7fc6316fa85
+pass sha256:8d90e55a08775852c1fdeeb889c80e6f
 -- run/go/gtk4 --
 pass sha256:250b3fc6d9a6193d46d4d90e3423a984
 -- run/kotlin/android --
-pass sha256:0cc50270ff68a3e6ad31ed5e969994a6
+pass sha256:cfafb4b9ce305228aa3662c980dca71e
 -- run/none/html --
 pass sha256:ef137ad39ffce50af0a39977c8eda05a

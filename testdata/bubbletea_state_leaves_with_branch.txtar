@@ -1785,7 +1785,7 @@ func TestIf(t *testing.T) {
 	c.__effects0_settle()
 	c.on = false
 	c.__effects0_settle()
-	if !((c.log == "left at 1; close 1; left at 0; close 2; ")) { t.Errorf("assert failed: %s", "(c.log == \"left at 1; close 1; left at 0; close 2; \")") }
+	if !((c.log == "left at 1; close 1; left at 0; close 2; ")) { t.Errorf("assert failed: wanted %q, got %q (log)", "left at 1; close 1; left at 0; close 2; ", c.log) }
 }
 
 func TestArm(t *testing.T) {
@@ -1802,7 +1802,7 @@ func TestArm(t *testing.T) {
 	c.__effects0_settle()
 	c.at = 1
 	c.__effects0_settle()
-	if !((c.log == "left at 1; close 1; left at 0; close 2; ")) { t.Errorf("assert failed: %s", "(c.log == \"left at 1; close 1; left at 0; close 2; \")") }
+	if !((c.log == "left at 1; close 1; left at 0; close 2; ")) { t.Errorf("assert failed: wanted %q, got %q (log)", "left at 1; close 1; left at 0; close 2; ", c.log) }
 }
 
 func TestFor(t *testing.T) {
@@ -1816,7 +1816,7 @@ func TestFor(t *testing.T) {
 	c.__effects0_settle()
 	c.xs = []int{}
 	c.__effects0_settle()
-	if !((c.log == "left at 1; close 1; left at 0; close 2; ")) { t.Errorf("assert failed: %s", "(c.log == \"left at 1; close 1; left at 0; close 2; \")") }
+	if !((c.log == "left at 1; close 1; left at 0; close 2; ")) { t.Errorf("assert failed: wanted %q, got %q (log)", "left at 1; close 1; left at 0; close 2; ", c.log) }
 }
 
 
@@ -1828,4 +1828,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:34766dbaff577db6206d663f51fa6b26
+pass sha256:f891348ceca8c85b3a8ac88c3e141522

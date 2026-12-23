@@ -48,7 +48,7 @@ ui.app {
     page
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:605e6c6d60473e3d94b2d8a14a32be9d
+sha256:7e2221faeeda996f33d23fedb6a21329
 {
   "results": [
     {

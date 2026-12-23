@@ -760,11 +760,11 @@ func TestStaticCallbacks(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.go__r0Click()
-	if !((c.laid == 74510)) { t.Errorf("assert failed: %s", "(c.laid == 74510)") }
-	if !((c.heard == 24)) { t.Errorf("assert failed: %s", "(c.heard == 24)") }
-	if !((c.sum == 6)) { t.Errorf("assert failed: %s", "(c.sum == 6)") }
-	if !((c.ran == 1)) { t.Errorf("assert failed: %s", "(c.ran == 1)") }
-	if !((c.nulled == 1)) { t.Errorf("assert failed: %s", "(c.nulled == 1)") }
+	if !((c.laid == 74510)) { t.Errorf("assert failed: wanted %v, got %v (c.laid)", 74510, c.laid) }
+	if !((c.heard == 24)) { t.Errorf("assert failed: wanted %v, got %v (c.heard)", 24, c.heard) }
+	if !((c.sum == 6)) { t.Errorf("assert failed: wanted %v, got %v (c.sum)", 6, c.sum) }
+	if !((c.ran == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.ran)", 1, c.ran) }
+	if !((c.nulled == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.nulled)", 1, c.nulled) }
 }
 
 
@@ -859,4 +859,4 @@ static inline int snglV_sum3(int a0, int a1, int a2, int a3) {
 
 #endif
 -- run/go/bubbletea --
-pass sha256:47a45eb50793e7669a491fb3da5f30c0
+pass sha256:fe92cde9858f03eafcfc89478828a8d3

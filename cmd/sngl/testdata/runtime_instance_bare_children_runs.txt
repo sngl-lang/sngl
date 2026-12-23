@@ -396,7 +396,7 @@ app {
     main
 }
 -- testrun/fyne/go/nestnosnap.sngl/main/1 --
-sha256:4b050bfb045a0819841d5d57fd598390
+sha256:9748f9e1ea12abf1f4ac42a32c9ae2f0
 {
   "results": [
     {
@@ -406,7 +406,7 @@ sha256:4b050bfb045a0819841d5d57fd598390
   ]
 }
 -- testrun/fyne/go/nosnap.sngl/main/1 --
-sha256:4bf9aca48dd090b1fab69f657e7a9c00
+sha256:69c0caad7bd9ed9e471589999c2aafb7
 {
   "results": [
     {
@@ -416,7 +416,7 @@ sha256:4bf9aca48dd090b1fab69f657e7a9c00
   ]
 }
 -- testrun/fyne/go/recnosnap.sngl/main/1 --
-sha256:00dfe1114f05074a9abe21c38ab5d6be
+sha256:88f1d77d14a051317c07e405ec65cb50
 {
   "results": [
     {
@@ -426,7 +426,7 @@ sha256:00dfe1114f05074a9abe21c38ab5d6be
   ]
 }
 -- testrun/gtk4/go/nestnosnap.sngl/main/1 --
-sha256:0fba477cc713ac49aad46e2eaacc5cd0
+sha256:2a125dd5045422921a89683bac76f10e
 {
   "results": [
     {
@@ -436,7 +436,7 @@ sha256:0fba477cc713ac49aad46e2eaacc5cd0
   ]
 }
 -- testrun/gtk4/go/nosnap.sngl/main/1 --
-sha256:08c47fdaa9864389343a56cf6b25761a
+sha256:f660114cce1f7ae5bb03206eac7c6bf2
 {
   "results": [
     {
@@ -446,7 +446,7 @@ sha256:08c47fdaa9864389343a56cf6b25761a
   ]
 }
 -- testrun/gtk4/go/recnosnap.sngl/main/1 --
-sha256:fb50c6f7be05b40c9cbe5435aa5d53ed
+sha256:782c41014755e3c0e19bce6888c5c3f9
 {
   "results": [
     {
@@ -456,7 +456,7 @@ sha256:fb50c6f7be05b40c9cbe5435aa5d53ed
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:7593e13442e8ae0d5e2233b80b798c36
+sha256:b3b6d84193bc5673620ae45879a50fb9
 {
   "results": [
     {

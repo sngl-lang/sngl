@@ -936,8 +936,8 @@ func TestPressingATabSelectsIt(t *testing.T) {
 	c.extra = true
 	c = mountTestComponent(c, map[string]bool{"extra": true})
 	c.tabs__changeClickAt("2")
-	if !((c.idx == 2)) { t.Errorf("assert failed: %s", "(c.idx == 2)") }
-	if !((c.changed == 2)) { t.Errorf("assert failed: %s", "(c.changed == 2)") }
+	if !((c.idx == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.idx)", 2, c.idx) }
+	if !((c.changed == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.changed)", 2, c.changed) }
 }
 
 
@@ -1199,8 +1199,8 @@ func TestPressingATabSelectsIt(t *testing.T) {
 	c.extra = true
 	c = mountTestComponent(c, map[string]bool{"extra": true})
 	c.tabs__changeChangeAt("2")
-	if !((c.idx == 2)) { t.Errorf("assert failed: %s", "(c.idx == 2)") }
-	if !((c.changed == 2)) { t.Errorf("assert failed: %s", "(c.changed == 2)") }
+	if !((c.idx == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.idx)", 2, c.idx) }
+	if !((c.changed == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.changed)", 2, c.changed) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4623,8 +4623,8 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/bubbletea --
-pass sha256:fac99e3ad82034360ae733758d455a22
+pass sha256:a3d5ea11873bc5c584a1a2ee6f8f34a6
 -- run/go/fyne --
-pass sha256:abcdb133d8c1fa3acc48951d096e28d8
+pass sha256:4db7664c81a2a42118dbe6bbb3392443
 -- run/go/gtk4 --
 pass sha256:93306b17ced6762a8e3eb3231ece28b3

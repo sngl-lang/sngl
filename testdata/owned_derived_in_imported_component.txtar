@@ -677,19 +677,19 @@ func TestMadeOnce(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (p.closed)", 0, c.closed) }
 }
 
 func TestRekeyedReleasesTheOldValue(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (p.closed)", 0, c.closed) }
 	c.n = 2
 	c.__effect1_mark()
 	c.__effects0_settle()
-	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
-	if !((c.lastClosed == 1)) { t.Errorf("assert failed: %s", "(c.lastClosed == 1)") }
+	if !((c.closed == 1)) { t.Errorf("assert failed: wanted %v, got %v (p.closed)", 1, c.closed) }
+	if !((c.lastClosed == 1)) { t.Errorf("assert failed: wanted %v, got %v (p.lastClosed)", 1, c.lastClosed) }
 }
 
 
@@ -937,19 +937,19 @@ func TestMadeOnce(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (p.closed)", 0, c.closed) }
 }
 
 func TestRekeyedReleasesTheOldValue(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (p.closed)", 0, c.closed) }
 	c.n = 2
 	c.__effect1_mark()
 	c.__effects0_settle()
-	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
-	if !((c.lastClosed == 1)) { t.Errorf("assert failed: %s", "(c.lastClosed == 1)") }
+	if !((c.closed == 1)) { t.Errorf("assert failed: wanted %v, got %v (p.closed)", 1, c.closed) }
+	if !((c.lastClosed == 1)) { t.Errorf("assert failed: wanted %v, got %v (p.lastClosed)", 1, c.lastClosed) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4129,9 +4129,9 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:8a5fba42f388d45d9ff1207d47009362
+pass sha256:72ee950a898a011c3cb5fda3f806e1c6
 -- run/go/fyne --
-pass sha256:b0f1b5b70786d1e0f5d0a95fc90d5b9c
+pass sha256:694c3b0e7c360dac9f21a57613065577
 -- run/go/gtk4 --
 pass sha256:9791f3e123d9c742c0621513e9dd7f6d
 -- run/none/html --

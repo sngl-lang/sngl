@@ -43,7 +43,7 @@ func testATestsOwnCallReadsTheHost(t test.Test) {
     t.assert(hostName() != "")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:dcd6adebca8aaea1d29935f9aae8a541
+sha256:940f4136c153d27f7877e3ea4ccd97f1
 {
   "results": [
     {
@@ -53,7 +53,7 @@ sha256:dcd6adebca8aaea1d29935f9aae8a541
   ]
 }
 -- testrun/android/kotlin/app.sngl/probe/1 --
-sha256:8c480448c71acdb3d40d8264dc7e715c
+sha256:57931af679cd2256e4318b979f5c472d
 {
   "results": [
     {

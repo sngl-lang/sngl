@@ -1059,28 +1059,28 @@ func TestDefaultWhereNothingProvides(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.plain == "d1")) { t.Errorf("assert failed: %s", "(c.plain == \"d1\")") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !((c.plain == "d1")) { t.Errorf("assert failed: wanted %q, got %q (c.plain)", "d1", c.plain) }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (show() == \"d1\")") }
 }
 
 func TestCallsReadTheirCallersProvider(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.under == "d5")) { t.Errorf("assert failed: %s", "(c.under == \"d5\")") }
-	if !((c.inner == "d9")) { t.Errorf("assert failed: %s", "(c.inner == \"d9\")") }
-	if !((c.chained == "rd5")) { t.Errorf("assert failed: %s", "(c.chained == \"rd5\")") }
-	if !((c.recursed == "5")) { t.Errorf("assert failed: %s", "(c.recursed == \"5\")") }
-	if !((c.method == "10")) { t.Errorf("assert failed: %s", "(c.method == \"10\")") }
-	if !((c.lambda == "d5")) { t.Errorf("assert failed: %s", "(c.lambda == \"d5\")") }
-	if !((c.mapped == "4:5")) { t.Errorf("assert failed: %s", "(c.mapped == \"4:5\")") }
+	if !((c.under == "d5")) { t.Errorf("assert failed: wanted %q, got %q (c.under)", "d5", c.under) }
+	if !((c.inner == "d9")) { t.Errorf("assert failed: wanted %q, got %q (c.inner)", "d9", c.inner) }
+	if !((c.chained == "rd5")) { t.Errorf("assert failed: wanted %q, got %q (c.chained)", "rd5", c.chained) }
+	if !((c.recursed == "5")) { t.Errorf("assert failed: wanted %q, got %q (c.recursed)", "5", c.recursed) }
+	if !((c.method == "10")) { t.Errorf("assert failed: wanted %q, got %q (c.method)", "10", c.method) }
+	if !((c.lambda == "d5")) { t.Errorf("assert failed: wanted %q, got %q (c.lambda)", "d5", c.lambda) }
+	if !((c.mapped == "4:5")) { t.Errorf("assert failed: wanted %q, got %q (c.mapped)", "4:5", c.mapped) }
 }
 
 func TestAFunctionValueIsBoundWhereItIsTaken(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.taken == "2:1")) { t.Errorf("assert failed: %s", "(c.taken == \"2:1\")") }
+	if !((c.taken == "2:1")) { t.Errorf("assert failed: wanted %q, got %q (c.taken)", "2:1", c.taken) }
 }
 
 func TestHandlersReadTheProviderTheyAreWrittenUnder(t *testing.T) {
@@ -1088,9 +1088,9 @@ func TestHandlersReadTheProviderTheyAreWrittenUnder(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.tapClick()
-	if !((c.clicked == "d5")) { t.Errorf("assert failed: %s", "(c.clicked == \"d5\")") }
+	if !((c.clicked == "d5")) { t.Errorf("assert failed: wanted %q, got %q (c.clicked)", "d5", c.clicked) }
 	c.wrapClick()
-	if !((c.provided == "d7")) { t.Errorf("assert failed: %s", "(c.provided == \"d7\")") }
+	if !((c.provided == "d7")) { t.Errorf("assert failed: wanted %q, got %q (c.provided)", "d7", c.provided) }
 }
 
 
@@ -1501,28 +1501,28 @@ func TestDefaultWhereNothingProvides(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.plain == "d1")) { t.Errorf("assert failed: %s", "(c.plain == \"d1\")") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !((c.plain == "d1")) { t.Errorf("assert failed: wanted %q, got %q (c.plain)", "d1", c.plain) }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (show() == \"d1\")") }
 }
 
 func TestCallsReadTheirCallersProvider(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.under == "d5")) { t.Errorf("assert failed: %s", "(c.under == \"d5\")") }
-	if !((c.inner == "d9")) { t.Errorf("assert failed: %s", "(c.inner == \"d9\")") }
-	if !((c.chained == "rd5")) { t.Errorf("assert failed: %s", "(c.chained == \"rd5\")") }
-	if !((c.recursed == "5")) { t.Errorf("assert failed: %s", "(c.recursed == \"5\")") }
-	if !((c.method == "10")) { t.Errorf("assert failed: %s", "(c.method == \"10\")") }
-	if !((c.lambda == "d5")) { t.Errorf("assert failed: %s", "(c.lambda == \"d5\")") }
-	if !((c.mapped == "4:5")) { t.Errorf("assert failed: %s", "(c.mapped == \"4:5\")") }
+	if !((c.under == "d5")) { t.Errorf("assert failed: wanted %q, got %q (c.under)", "d5", c.under) }
+	if !((c.inner == "d9")) { t.Errorf("assert failed: wanted %q, got %q (c.inner)", "d9", c.inner) }
+	if !((c.chained == "rd5")) { t.Errorf("assert failed: wanted %q, got %q (c.chained)", "rd5", c.chained) }
+	if !((c.recursed == "5")) { t.Errorf("assert failed: wanted %q, got %q (c.recursed)", "5", c.recursed) }
+	if !((c.method == "10")) { t.Errorf("assert failed: wanted %q, got %q (c.method)", "10", c.method) }
+	if !((c.lambda == "d5")) { t.Errorf("assert failed: wanted %q, got %q (c.lambda)", "d5", c.lambda) }
+	if !((c.mapped == "4:5")) { t.Errorf("assert failed: wanted %q, got %q (c.mapped)", "4:5", c.mapped) }
 }
 
 func TestAFunctionValueIsBoundWhereItIsTaken(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.taken == "2:1")) { t.Errorf("assert failed: %s", "(c.taken == \"2:1\")") }
+	if !((c.taken == "2:1")) { t.Errorf("assert failed: wanted %q, got %q (c.taken)", "2:1", c.taken) }
 }
 
 func TestHandlersReadTheProviderTheyAreWrittenUnder(t *testing.T) {
@@ -1530,9 +1530,9 @@ func TestHandlersReadTheProviderTheyAreWrittenUnder(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.tapClick()
-	if !((c.clicked == "d5")) { t.Errorf("assert failed: %s", "(c.clicked == \"d5\")") }
+	if !((c.clicked == "d5")) { t.Errorf("assert failed: wanted %q, got %q (c.clicked)", "d5", c.clicked) }
 	c.wrapClick()
-	if !((c.provided == "d7")) { t.Errorf("assert failed: %s", "(c.provided == \"d7\")") }
+	if !((c.provided == "d7")) { t.Errorf("assert failed: wanted %q, got %q (c.provided)", "d7", c.provided) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4748,8 +4748,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4860,8 +4862,8 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.plain == \"d1\")", (c.plain == "d1"))
-        org.junit.Assert.assertTrue("true", true)
+        if (!((c.plain == "d1"))) org.junit.Assert.fail("assert failed: wanted \"" + ("d1").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.plain).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.plain)")
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (show() == \"d1\")")
     }
 
     @Test fun testCallsReadTheirCallersProvider() {
@@ -4869,13 +4871,13 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.under == \"d5\")", (c.under == "d5"))
-        org.junit.Assert.assertTrue("(c.inner == \"d9\")", (c.inner == "d9"))
-        org.junit.Assert.assertTrue("(c.chained == \"rd5\")", (c.chained == "rd5"))
-        org.junit.Assert.assertTrue("(c.recursed == \"5\")", (c.recursed == "5"))
-        org.junit.Assert.assertTrue("(c.method == \"10\")", (c.method == "10"))
-        org.junit.Assert.assertTrue("(c.lambda == \"d5\")", (c.lambda == "d5"))
-        org.junit.Assert.assertTrue("(c.mapped == \"4:5\")", (c.mapped == "4:5"))
+        if (!((c.under == "d5"))) org.junit.Assert.fail("assert failed: wanted \"" + ("d5").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.under).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.under)")
+        if (!((c.inner == "d9"))) org.junit.Assert.fail("assert failed: wanted \"" + ("d9").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.inner).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.inner)")
+        if (!((c.chained == "rd5"))) org.junit.Assert.fail("assert failed: wanted \"" + ("rd5").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.chained).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.chained)")
+        if (!((c.recursed == "5"))) org.junit.Assert.fail("assert failed: wanted \"" + ("5").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.recursed).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.recursed)")
+        if (!((c.method == "10"))) org.junit.Assert.fail("assert failed: wanted \"" + ("10").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.method).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.method)")
+        if (!((c.lambda == "d5"))) org.junit.Assert.fail("assert failed: wanted \"" + ("d5").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.lambda).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.lambda)")
+        if (!((c.mapped == "4:5"))) org.junit.Assert.fail("assert failed: wanted \"" + ("4:5").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.mapped).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.mapped)")
     }
 
     @Test fun testAFunctionValueIsBoundWhereItIsTaken() {
@@ -4883,7 +4885,7 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.taken == \"2:1\")", (c.taken == "2:1"))
+        if (!((c.taken == "2:1"))) org.junit.Assert.fail("assert failed: wanted \"" + ("2:1").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.taken).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.taken)")
     }
 
     @Test fun testHandlersReadTheProviderTheyAreWrittenUnder() {
@@ -4892,9 +4894,9 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("tap")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.clicked == \"d5\")", (c.clicked == "d5"))
+        if (!((c.clicked == "d5"))) org.junit.Assert.fail("assert failed: wanted \"" + ("d5").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.clicked).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.clicked)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("wrap")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.provided == \"d7\")", (c.provided == "d7"))
+        if (!((c.provided == "d7"))) org.junit.Assert.fail("assert failed: wanted \"" + ("d7").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.provided).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.provided)")
     }
 
 }
@@ -5082,14 +5084,14 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:86e69c3111e3a6bca86be04f207db087
+pass sha256:dd84f80d4bab09613ba188dadee6c5e0
 -- run/go/fyne --
-pass sha256:4f85b7550e8e9470513ace29d8292193
+pass sha256:e61f0da26f289392e3fb3373c8fa5392
 -- run/go/gtk4 --
 pass sha256:c65958b620b4e65c317caca33635c0a2
 -- run/go/html --
 pass sha256:0a67a24dfdfbd1bd4c4d38fa0df40650
 -- run/kotlin/android --
-pass sha256:16839dd0555561688c4552144214a001
+pass sha256:2cf8dfe388abfbb0ef880fa89772434d
 -- run/none/html --
 pass sha256:fee5fa5e1e272c016ac791e37d06ebff

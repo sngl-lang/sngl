@@ -4783,8 +4783,10 @@ data class _page__value(
     var copy: List<Int> = listOf()
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -5350,6 +5352,6 @@ pass sha256:3437b3f1671eebd9a87041add916cfe6
 -- run/go/gtk4 --
 pass sha256:0974e13eeb77706048d9f13b45431dc2
 -- run/kotlin/android --
-pass sha256:7c9c1a7a412c32c75e98a25594cbe262
+pass sha256:90c77244f4225004ee3b5201f8f4e967
 -- run/none/html --
 pass sha256:4353892526306c85dae4350c227c871a

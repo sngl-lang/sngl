@@ -37,19 +37,19 @@ ui.app {
     counter
 }
 -- testrun/html/none/app.sngl/counter/1 --
-sha256:f84f881740381a5e72afb801503b9537
+sha256:a3f352b7e17552a7aacf6fa6fd642a6c
 {
   "results": [
     {
       "Desc": "AHelperFails",
-      "Error": "(got \u003e= want)",
+      "Error": "assert failed: wanted 0 (got) \u003e= 1 (want)",
       "Failures": [
         {
-          "Message": "(got \u003e= want)"
+          "Message": "assert failed: wanted 0 (got) \u003e= 1 (want)"
         }
       ],
       "Log": [
-        "(got \u003e= want)"
+        "assert failed: wanted 0 (got) \u003e= 1 (want)"
       ]
     },
     {

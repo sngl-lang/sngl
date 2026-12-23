@@ -3201,8 +3201,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3360,6 +3362,6 @@ pass sha256:3de2614a277c807e0abea0bed81668a6
 -- run/go/gtk4 --
 pass sha256:ea1efd7fd78cd59c8be34f1fd30c8fd2
 -- run/kotlin/android --
-pass sha256:7d8187b674c71aacda4c55587361c4a1
+pass sha256:e0503f022ab9912eca59441a0b5a065d
 -- run/none/html --
 pass sha256:cefcf4f1c7a2350c4003cbdf8bbbe44b

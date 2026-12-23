@@ -247,7 +247,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:c80c049c901021a67055292d82aa7d17
+sha256:85b7e395f872a86005dc9ded3b44f64f
 {
   "results": [
     {
@@ -373,7 +373,7 @@ sha256:09b19bbba2f2b75ec21e580a78b26496
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:b8bf15ebe894a746cb4742248e74484f
+sha256:2f7b6a6e182346e8ed3c4ed9f9995d2a
 {
   "results": [
     {
@@ -499,7 +499,7 @@ sha256:9e936c9270b434a91a38b2e61ae04677
   ]
 }
 -- testrun/win32/c/app.sngl/page/1 --
-sha256:b37a0c3f8f17e0e5600ab411b7b8365f
+sha256:852a7bc02a971b06184b4d91f721fcb8
 {
   "results": [
     {

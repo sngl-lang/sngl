@@ -4123,10 +4123,10 @@ func TestEnumIndex(t *testing.T) {
 	__snglTestComponent := newTestComponent()
 	_ = __snglTestComponent
 	__snglTestComponent = mountTestComponent(__snglTestComponent, nil)
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !(true) { t.Errorf("assert failed: %s", "true") }
-	if !((int(slices.Index([]string{"butt", "round", "square"}, __snglTestComponent.cap__r0)) == 2)) { t.Errorf("assert failed: %s", "(int(slices.Index([]string{\"butt\", \"round\", \"square\"}, __snglTestComponent.cap__r0)) == 2)") }
-	if !((float64(slices.Index([]string{"butt", "round", "square"}, __snglTestComponent.cap__r0)) == 2.0)) { t.Errorf("assert failed: %s", "(float64(slices.Index([]string{\"butt\", \"round\", \"square\"}, __snglTestComponent.cap__r0)) == 2.0)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (ordinal(Cap.butt) == 0)") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (ordinal(Cap.round) == 1)") }
+	if !((int(slices.Index([]string{"butt", "round", "square"}, __snglTestComponent.cap__r0)) == 2)) { t.Errorf("assert failed: wanted %v, got %v (int(cap))", 2, int(slices.Index([]string{"butt", "round", "square"}, __snglTestComponent.cap__r0))) }
+	if !((float64(slices.Index([]string{"butt", "round", "square"}, __snglTestComponent.cap__r0)) == 2.0)) { t.Errorf("assert failed: wanted %v, got %v (float(cap))", 2.0, float64(slices.Index([]string{"butt", "round", "square"}, __snglTestComponent.cap__r0))) }
 }
 
 
@@ -4138,6 +4138,6 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/c/win32 --
-pass sha256:efae8bfe5e65de2fd66a373d6d90bd8f
+pass sha256:b3ab6784e4ee7c1ad49dcd98f8f24447
 -- run/go/bubbletea --
-pass sha256:7c41837fe513e783ab3734eccfda1f11
+pass sha256:1d439b08b7493bedfcffbdb07777de5b

@@ -81,7 +81,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/gtk4/c/app.sngl/counter/1 --
-sha256:5e88a51ffff539f2a79e18a4a4b06f15
+sha256:949cd225e3f123ab1b68f58006feaa9a
 {
   "results": [
     {
@@ -90,32 +90,32 @@ sha256:5e88a51ffff539f2a79e18a4a4b06f15
     },
     {
       "Desc": "AHelperFails",
-      "Error": "assert failed: (got \u003e= want)",
+      "Error": "assert failed: wanted 0 (got) \u003e= 1 (want)",
       "Failures": [
         {
-          "Message": "assert failed: (got \u003e= want)"
+          "Message": "assert failed: wanted 0 (got) \u003e= 1 (want)"
         }
       ],
       "Log": [
-        "assert failed: (got \u003e= want)"
+        "assert failed: wanted 0 (got) \u003e= 1 (want)"
       ]
     }
   ]
 }
 -- testrun/gtk4/go/app.sngl/counter/1 --
-sha256:b3acd42fcd9738771cafdd31177781c6
+sha256:f22ff739b00194ef068fc508d8f2bbec
 {
   "results": [
     {
       "Desc": "AHelperFails",
-      "Error": "assert failed: (got \u003e= want)",
+      "Error": "assert failed: wanted 0 (got) \u003e= 1 (want)",
       "Failures": [
         {
-          "Message": "assert failed: (got \u003e= want)"
+          "Message": "assert failed: wanted 0 (got) \u003e= 1 (want)"
         }
       ],
       "Log": [
-        "assert failed: (got \u003e= want)"
+        "assert failed: wanted 0 (got) \u003e= 1 (want)"
       ]
     },
     {
@@ -125,7 +125,7 @@ sha256:b3acd42fcd9738771cafdd31177781c6
   ]
 }
 -- testrun/win32/c/app.sngl/counter/1 --
-sha256:88deea3559e32bf53c96e2deb980112c
+sha256:5fa3a305cdb851a5e4f52660566c3fca
 {
   "results": [
     {
@@ -134,32 +134,32 @@ sha256:88deea3559e32bf53c96e2deb980112c
     },
     {
       "Desc": "AHelperFails",
-      "Error": "assert failed: (got \u003e= want)",
+      "Error": "assert failed: wanted 0 (got) \u003e= 1 (want)",
       "Failures": [
         {
-          "Message": "assert failed: (got \u003e= want)"
+          "Message": "assert failed: wanted 0 (got) \u003e= 1 (want)"
         }
       ],
       "Log": [
-        "assert failed: (got \u003e= want)"
+        "assert failed: wanted 0 (got) \u003e= 1 (want)"
       ]
     }
   ]
 }
 -- testrun/win32/go/app.sngl/counter/1 --
-sha256:4326a842681ef424651189b43c38844f
+sha256:5c5f40f5d595e37e76b59ad5b57d5d0c
 {
   "results": [
     {
       "Desc": "AHelperFails",
-      "Error": "assert failed: (got \u003e= want)",
+      "Error": "assert failed: wanted 0 (got) \u003e= 1 (want)",
       "Failures": [
         {
-          "Message": "assert failed: (got \u003e= want)"
+          "Message": "assert failed: wanted 0 (got) \u003e= 1 (want)"
         }
       ],
       "Log": [
-        "assert failed: (got \u003e= want)"
+        "assert failed: wanted 0 (got) \u003e= 1 (want)"
       ]
     },
     {

@@ -842,9 +842,9 @@ func TestRemount(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.log == "ax ")) { t.Errorf("assert failed: %s", "(c.log == \"ax \")") }
+	if !((c.log == "ax ")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "ax ", c.log) }
 	c.bumpClick()
-	if !((c.log == "ax ay ")) { t.Errorf("assert failed: %s", "(c.log == \"ax ay \")") }
+	if !((c.log == "ax ay ")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "ax ay ", c.log) }
 }
 
 
@@ -1237,9 +1237,9 @@ func TestRemount(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.log == "ax ")) { t.Errorf("assert failed: %s", "(c.log == \"ax \")") }
+	if !((c.log == "ax ")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "ax ", c.log) }
 	c.bumpClick()
-	if !((c.log == "ax ay ")) { t.Errorf("assert failed: %s", "(c.log == \"ax ay \")") }
+	if !((c.log == "ax ay ")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "ax ay ", c.log) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4585,8 +4585,10 @@ data class __anon_id_elem_c6a818(
     var elem: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4845,9 +4847,9 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.log == \"ax \")", (c.log == "ax "))
+        if (!((c.log == "ax "))) org.junit.Assert.fail("assert failed: wanted \"" + ("ax ").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("bump")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"ax ay \")", (c.log == "ax ay "))
+        if (!((c.log == "ax ay "))) org.junit.Assert.fail("assert failed: wanted \"" + ("ax ay ").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
     }
 
 }
@@ -5097,12 +5099,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:af78c7dd23bd7ac6665f13f77f9ad26d
+pass sha256:f6763d7854bb76efd54a078c3fbcc526
 -- run/go/fyne --
-pass sha256:ac531b88ec3f3df569af18b6dfa44464
+pass sha256:86a2794018bf0b4475f6b6428ce918c0
 -- run/go/gtk4 --
 pass sha256:61087eb0a792dc8dd4bdb8f31e5594d2
 -- run/kotlin/android --
-pass sha256:4e8eed79c19843d66a7a077c184ba876
+pass sha256:076c0e510d95df6bffefcc86353e72f8
 -- run/none/html --
 pass sha256:7d429f28c71c16f5a3d4b6abb53be621

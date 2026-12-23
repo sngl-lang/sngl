@@ -587,7 +587,7 @@ func TestPickingAnEntryChecksIt(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(("Medium" == c.size)) { t.Errorf("assert failed: %s", "(\"Medium\" == c.size)") }
+	if !(("Medium" == c.size)) { t.Errorf("assert failed: wanted true, got false (c.main.menu[1].children[1].checked)") }
 	[]MenuItem__record{MenuItem__record{Label: "File", Children: []MenuItem__record{MenuItem__record{Label: "Save", Children: []MenuItem__record{}, Select: func() {
 		c.saved += 1
 	}}, MenuItem__record{Label: "Close", Disabled: true, Children: []MenuItem__record{}, Select: func() {
@@ -599,8 +599,8 @@ func TestPickingAnEntryChecksIt(t *testing.T) {
 	slices.Concat(func(_s1 []MenuItem__record) []MenuItem__record { if _s1 == nil { return nil }; _out2 := make([]MenuItem__record, len(_s1)); for _i3, _e4 := range _s1 { _out2[_i3] = func() MenuItem__record { var _copy5 func(MenuItem__record) MenuItem__record; _copy5 = func(_s6 MenuItem__record) MenuItem__record { _s6.Children = func(_s7 []MenuItem__record) []MenuItem__record { if _s7 == nil { return nil }; _out8 := make([]MenuItem__record, len(_s7)); for _i9, _e10 := range _s7 { _out8[_i9] = _copy5(_e10) }; return _out8 }(_s6.Children); return _s6 }; return _copy5(_e4) }() }; return _out2 }(func() []MenuItem__record { __out := make([]MenuItem__record, len(c.sizes)); for __i, __item := range c.sizes { __out[__i] = func(s string) MenuItem__record { return MenuItem__record{Label: s, Checked: (s == c.size), Children: []MenuItem__record{}, Select: func() {
 		c.size = s
 	}} }(__item) }; return __out }()))[2].Select()
-	if !((c.size == "Large")) { t.Errorf("assert failed: %s", "(c.size == \"Large\")") }
-	if !((("Large" == c.size) && !("Medium" == c.size))) { t.Errorf("assert failed: %s", "((\"Large\" == c.size) && !(\"Medium\" == c.size))") }
+	if !((c.size == "Large")) { t.Errorf("assert failed: wanted %q, got %q (c.shown.value)", "Large", c.size) }
+	if !((("Large" == c.size) && !("Medium" == c.size))) { t.Errorf("assert failed: wanted true, got false (c.main.menu[1].children[2].checked && !c.main.menu[1].children[1].checked)") }
 }
 
 func TestAnEntryRunsItsHandler(t *testing.T) {
@@ -619,14 +619,14 @@ func TestAnEntryRunsItsHandler(t *testing.T) {
 		c.saved += 1
 	}}, MenuItem__record{Label: "Close", Disabled: true, Children: []MenuItem__record{}, Select: func() {
 	}}}[0].Select()
-	if !((c.saved == 1)) { t.Errorf("assert failed: %s", "(c.saved == 1)") }
+	if !((c.saved == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.saved)", 1, c.saved) }
 }
 
 func TestADisabledEntryIsShownAndNotPicked(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (c.main.menu[0].children[1].label == \"Close\" && c.main.menu[0].children[1].disabled)") }
 }
 
 
@@ -951,11 +951,11 @@ func TestPickingAnEntryChecksIt(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(("Medium" == c.size)) { t.Errorf("assert failed: %s", "(\"Medium\" == c.size)") }
+	if !(("Medium" == c.size)) { t.Errorf("assert failed: wanted true, got false (c.main.menu[1].children[1].checked)") }
 	c.main__menuSelectAt("1")
 	c.main__menu__childrenSelectAt("1/2")
-	if !((c.size == "Large")) { t.Errorf("assert failed: %s", "(c.size == \"Large\")") }
-	if !((("Large" == c.size) && !("Medium" == c.size))) { t.Errorf("assert failed: %s", "((\"Large\" == c.size) && !(\"Medium\" == c.size))") }
+	if !((c.size == "Large")) { t.Errorf("assert failed: wanted %q, got %q (c.shown.value)", "Large", c.size) }
+	if !((("Large" == c.size) && !("Medium" == c.size))) { t.Errorf("assert failed: wanted true, got false (c.main.menu[1].children[2].checked && !c.main.menu[1].children[1].checked)") }
 }
 
 func TestAnEntryRunsItsHandler(t *testing.T) {
@@ -964,14 +964,14 @@ func TestAnEntryRunsItsHandler(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.main__menuSelectAt("0")
 	c.main__menu__childrenSelectAt("0/0")
-	if !((c.saved == 1)) { t.Errorf("assert failed: %s", "(c.saved == 1)") }
+	if !((c.saved == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.saved)", 1, c.saved) }
 }
 
 func TestADisabledEntryIsShownAndNotPicked(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(true) { t.Errorf("assert failed: %s", "true") }
+	if !(true) { t.Errorf("assert failed: wanted true, got false (c.main.menu[0].children[1].label == \"Close\" && c.main.menu[0].children[1].disabled)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4392,8 +4392,10 @@ data class MenuSection(
     var entries: List<MenuItem__record> = listOf()
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4801,11 +4803,11 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(\"Medium\" == c.size)", ("Medium" == c.size))
+        if (!(("Medium" == c.size))) org.junit.Assert.fail("assert failed: wanted true, got false (c.main.menu[1].children[1].checked)")
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("main__menu") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("main__menu__children") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1/2"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.size == \"Large\")", (c.size == "Large"))
-        org.junit.Assert.assertTrue("((\"Large\" == c.size) && !(\"Medium\" == c.size))", (("Large" == c.size) && !("Medium" == c.size)))
+        if (!((c.size == "Large"))) org.junit.Assert.fail("assert failed: wanted \"" + ("Large").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.size).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.shown.value)")
+        if (!((("Large" == c.size) && !("Medium" == c.size)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.main.menu[1].children[2].checked && !c.main.menu[1].children[1].checked)")
     }
 
     @Test fun testAnEntryRunsItsHandler() {
@@ -4815,7 +4817,7 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("main__menu") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("main__menu__children") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0/0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.saved == 1)", (c.saved == 1))
+        if (!((c.saved == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.saved) + " (c.saved)")
     }
 
     @Test fun testADisabledEntryIsShownAndNotPicked() {
@@ -4823,7 +4825,7 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("true", true)
+        if (!(true)) org.junit.Assert.fail("assert failed: wanted true, got false (c.main.menu[0].children[1].label == \"Close\" && c.main.menu[0].children[1].disabled)")
     }
 
 }
@@ -5150,12 +5152,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:07e8314571d17988105999cbcdc125db
+pass sha256:04272c5c8dc347e31654042ce280821c
 -- run/go/fyne --
-pass sha256:4ba65172f082b266087bd66cf3880159
+pass sha256:f2870f27924d20a793e979702110a855
 -- run/go/gtk4 --
 pass sha256:2d1e66a8e718ea2335232adb0eccb70a
 -- run/kotlin/android --
-pass sha256:bda4d3ba3d9c961acb40cff52572963d
+pass sha256:d0004f9aef6dfca1d04993813461f663
 -- run/none/html --
 pass sha256:8b1c42808e8eff89c11694bdf73d9a20

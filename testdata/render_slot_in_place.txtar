@@ -296,7 +296,7 @@ func TestReRenders(t *testing.T) {
 	c.flipClick()
 	c.flipClick()
 	c.moreClick()
-	if !(c.a) { t.Errorf("assert failed: %s", "c.a") }
+	if !(c.a) { t.Errorf("assert failed: wanted true, got false (c.a)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3572,6 +3572,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:6096eb21f97e383f271d3b3cc8f2bb2a
+pass sha256:416ebe44f1e5794b56870e49d013f7b3
 -- run/go/gtk4 --
 pass sha256:2a5f831eb8108dd33b5eb36fe85c2ce6

@@ -1140,8 +1140,10 @@ data class Tree(
     var kids: List<Tree> = listOf()
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -1534,6 +1536,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:7732673ef1f635ac033ecaed27113b77
 -- run/kotlin/android --
-pass sha256:07c579a622212715a3fe3f26b5a9fe55
+pass sha256:0cd7f783cd5c9e5a0b585c62615a525a
 -- run/none/html --
 pass sha256:df8593510c89f171ce19989d5887393b

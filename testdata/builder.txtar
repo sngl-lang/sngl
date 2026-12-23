@@ -199,7 +199,7 @@ func TestBuilds(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.go__r0Click()
-	if !((c.shown == "x\n# T\n|x\n# T\ny!|a\nb\n|one\n|one\ntwo\n")) { t.Errorf("assert failed: %s", "(c.shown == \"x\\n# T\\n|x\\n# T\\ny!|a\\nb\\n|one\\n|one\\ntwo\\n\")") }
+	if !((c.shown == "x\n# T\n|x\n# T\ny!|a\nb\n|one\n|one\ntwo\n")) { t.Errorf("assert failed: wanted %q, got %q (c.shown)", "x\n# T\n|x\n# T\ny!|a\nb\n|one\n|one\ntwo\n", c.shown) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -257,8 +257,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -363,7 +365,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("go")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.shown == \"x\\n# T\\n|x\\n# T\\ny!|a\\nb\\n|one\\n|one\\ntwo\\n\")", (c.shown == "x\n# T\n|x\n# T\ny!|a\nb\n|one\n|one\ntwo\n"))
+        if (!((c.shown == "x\n# T\n|x\n# T\ny!|a\nb\n|one\n|one\ntwo\n"))) org.junit.Assert.fail("assert failed: wanted \"" + ("x\n# T\n|x\n# T\ny!|a\nb\n|one\n|one\ntwo\n").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.shown).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.shown)")
     }
 
 }
@@ -461,8 +463,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:91c1d7decd3185ac0b85d0a1109f364b
+pass sha256:bd5e6ec6a85522c92fe7d2d921654e11
 -- run/kotlin/android --
-pass sha256:35d45bfa759bbe99e636150a26197204
+pass sha256:0a39fd5e2cd12bbec30e4c6aeaed6cce
 -- run/none/html --
 pass sha256:f9e020a53870862ff5c0fbaa6ad918a2

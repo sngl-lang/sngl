@@ -57,7 +57,7 @@ ui.app {
     cardWithButton
 }
 -- testrun/android/kotlin/app.sngl/cardWithButton/1 --
-sha256:40c9c0b93d9ff2cac1534c7c8ec68f63
+sha256:9a0004254e4aea8b675e611c77cce7ab
 {
   "results": [
     {
@@ -71,7 +71,7 @@ sha256:40c9c0b93d9ff2cac1534c7c8ec68f63
   ]
 }
 -- testrun/bubbletea/go/app.sngl/cardWithButton/1 --
-sha256:5b70f67d2130e7a0f5d3cc09c7801111
+sha256:6e6fc3f967ca4f879204a6ccece240ca
 {
   "results": [
     {
@@ -85,7 +85,7 @@ sha256:5b70f67d2130e7a0f5d3cc09c7801111
   ]
 }
 -- testrun/fyne/go/app.sngl/cardWithButton/1 --
-sha256:7e423a9116ca2851d792a023b70f93fe
+sha256:6c7bf6935ce61c13bd490ab66265b8d0
 {
   "results": [
     {
@@ -99,7 +99,7 @@ sha256:7e423a9116ca2851d792a023b70f93fe
   ]
 }
 -- testrun/gtk4/go/app.sngl/cardWithButton/1 --
-sha256:5f80729a638aa4310d293e8969dacabb
+sha256:9080e496609584e7c75f3b472e29186d
 {
   "results": [
     {
@@ -113,7 +113,7 @@ sha256:5f80729a638aa4310d293e8969dacabb
   ]
 }
 -- testrun/html/none/app.sngl/cardWithButton/1 --
-sha256:5317c9f49e0ec0918f6eee5be24037ac
+sha256:58938e1650558244f00c717f738b79b1
 {
   "results": [
     {

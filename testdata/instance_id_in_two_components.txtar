@@ -977,7 +977,7 @@ func TestBothInstancesRender(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.tsClick()
 	c.toClick()
-	if !(c.other) { t.Errorf("assert failed: %s", "c.other") }
+	if !(c.other) { t.Errorf("assert failed: wanted true, got false (c.other)") }
 }
 
 
@@ -1411,7 +1411,7 @@ func TestBothInstancesRender(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.tsClick()
 	c.toClick()
-	if !(c.other) { t.Errorf("assert failed: %s", "c.other") }
+	if !(c.other) { t.Errorf("assert failed: wanted true, got false (c.other)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4756,8 +4756,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -5015,7 +5017,7 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("ts")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("to")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("c.other", c.other)
+        if (!(c.other)) org.junit.Assert.fail("assert failed: wanted true, got false (c.other)")
     }
 
 }
@@ -5393,12 +5395,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:edce1a23f30240e598550eeabfca8b23
+pass sha256:ab4802f065f4bfb871efb3e0775643e5
 -- run/go/fyne --
-pass sha256:c8b3359b93e70b50e67b568bd9af9704
+pass sha256:2b4d883be64459424f50925921d4b1ef
 -- run/go/gtk4 --
 pass sha256:dfee12548a78c43bcf4ccf0cd9596b51
 -- run/kotlin/android --
-pass sha256:3ce04bd7337dda39bfc81a43bbebb1d9
+pass sha256:6f520fb62233e320aaddd1ae0a1c89f6
 -- run/none/html --
 pass sha256:7f21935815ba26e30029b3b0bafd1bde

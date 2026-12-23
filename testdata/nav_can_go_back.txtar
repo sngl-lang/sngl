@@ -698,8 +698,8 @@ func TestNotAtTheStart(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(!(len(c.pages__history) > 0)) { t.Errorf("assert failed: %s", "!(len(c.pages__history) > 0)") }
-	if !(!(len(c.pages__history) > 0)) { t.Errorf("assert failed: %s", "!(len(c.pages__history) > 0)") }
+	if !(!(len(c.pages__history) > 0)) { t.Errorf("assert failed: didn't want true (c.pages.canGoBack())") }
+	if !(!(len(c.pages__history) > 0)) { t.Errorf("assert failed: didn't want true (c.main.canGoBack)") }
 }
 
 func TestAfterAGo(t *testing.T) {
@@ -707,8 +707,8 @@ func TestAfterAGo(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.toAboutClick()
-	if !((len(c.pages__history) > 0)) { t.Errorf("assert failed: %s", "(len(c.pages__history) > 0)") }
-	if !((len(c.pages__history) > 0)) { t.Errorf("assert failed: %s", "(len(c.pages__history) > 0)") }
+	if !((len(c.pages__history) > 0)) { t.Errorf("assert failed: wanted true, got false (c.pages.canGoBack())") }
+	if !((len(c.pages__history) > 0)) { t.Errorf("assert failed: wanted true, got false (c.main.canGoBack)") }
 }
 
 func TestTheWindowsBackReturns(t *testing.T) {
@@ -717,9 +717,9 @@ func TestTheWindowsBackReturns(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.toAboutClick()
 	c.mainBack()
-	if !((c.backs == 1)) { t.Errorf("assert failed: %s", "(c.backs == 1)") }
-	if !((c.pages__current.Title == "Home")) { t.Errorf("assert failed: %s", "(c.pages__current.Title == \"Home\")") }
-	if !(!(len(c.pages__history) > 0)) { t.Errorf("assert failed: %s", "!(len(c.pages__history) > 0)") }
+	if !((c.backs == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.backs)", 1, c.backs) }
+	if !((c.pages__current.Title == "Home")) { t.Errorf("assert failed: wanted %q, got %q (c.main.title)", "Home", c.pages__current.Title) }
+	if !(!(len(c.pages__history) > 0)) { t.Errorf("assert failed: didn't want true (c.pages.canGoBack())") }
 }
 
 
@@ -1018,8 +1018,8 @@ func TestNotAtTheStart(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(!(len(c.pages__history) > 0)) { t.Errorf("assert failed: %s", "!(len(c.pages__history) > 0)") }
-	if !(!(len(c.pages__history) > 0)) { t.Errorf("assert failed: %s", "!(len(c.pages__history) > 0)") }
+	if !(!(len(c.pages__history) > 0)) { t.Errorf("assert failed: didn't want true (c.pages.canGoBack())") }
+	if !(!(len(c.pages__history) > 0)) { t.Errorf("assert failed: didn't want true (c.main.canGoBack)") }
 }
 
 func TestAfterAGo(t *testing.T) {
@@ -1027,8 +1027,8 @@ func TestAfterAGo(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.toAboutClick()
-	if !((len(c.pages__history) > 0)) { t.Errorf("assert failed: %s", "(len(c.pages__history) > 0)") }
-	if !((len(c.pages__history) > 0)) { t.Errorf("assert failed: %s", "(len(c.pages__history) > 0)") }
+	if !((len(c.pages__history) > 0)) { t.Errorf("assert failed: wanted true, got false (c.pages.canGoBack())") }
+	if !((len(c.pages__history) > 0)) { t.Errorf("assert failed: wanted true, got false (c.main.canGoBack)") }
 }
 
 func TestTheWindowsBackReturns(t *testing.T) {
@@ -1037,9 +1037,9 @@ func TestTheWindowsBackReturns(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.toAboutClick()
 	c.main__backBack()
-	if !((c.backs == 1)) { t.Errorf("assert failed: %s", "(c.backs == 1)") }
-	if !((c.pages__current.Title == "Home")) { t.Errorf("assert failed: %s", "(c.pages__current.Title == \"Home\")") }
-	if !(!(len(c.pages__history) > 0)) { t.Errorf("assert failed: %s", "!(len(c.pages__history) > 0)") }
+	if !((c.backs == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.backs)", 1, c.backs) }
+	if !((c.pages__current.Title == "Home")) { t.Errorf("assert failed: wanted %q, got %q (c.main.title)", "Home", c.pages__current.Title) }
+	if !(!(len(c.pages__history) > 0)) { t.Errorf("assert failed: didn't want true (c.pages.canGoBack())") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4485,8 +4485,10 @@ data class _page__value(
     var meta: __anon_e3b0c4 = __anon_e3b0c4()
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4825,8 +4827,8 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("!(c.pages__nav.previousBackStackEntry != null)", !(c.pages__nav.previousBackStackEntry != null))
-        org.junit.Assert.assertTrue("!(c.pages__nav.previousBackStackEntry != null)", !(c.pages__nav.previousBackStackEntry != null))
+        if (!(!(c.pages__nav.previousBackStackEntry != null))) org.junit.Assert.fail("assert failed: didn't want true (c.pages.canGoBack())")
+        if (!(!(c.pages__nav.previousBackStackEntry != null))) org.junit.Assert.fail("assert failed: didn't want true (c.main.canGoBack)")
     }
 
     @Test fun testAfterAGo() {
@@ -4835,8 +4837,8 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toAbout")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.pages__nav.previousBackStackEntry != null)", (c.pages__nav.previousBackStackEntry != null))
-        org.junit.Assert.assertTrue("(c.pages__nav.previousBackStackEntry != null)", (c.pages__nav.previousBackStackEntry != null))
+        if (!((c.pages__nav.previousBackStackEntry != null))) org.junit.Assert.fail("assert failed: wanted true, got false (c.pages.canGoBack())")
+        if (!((c.pages__nav.previousBackStackEntry != null))) org.junit.Assert.fail("assert failed: wanted true, got false (c.main.canGoBack)")
     }
 
     @Test fun testTheWindowsBackReturns() {
@@ -4846,17 +4848,18 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toAbout")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("main__back").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.backs == 1)", (c.backs == 1))
-        org.junit.Assert.assertTrue("(c.pages__current.title == \"Home\")", (c.pages__current.title == "Home"))
-        org.junit.Assert.assertTrue("!(c.pages__nav.previousBackStackEntry != null)", !(c.pages__nav.previousBackStackEntry != null))
+        if (!((c.backs == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.backs) + " (c.backs)")
+        var __left0 = c.pages__current.title
+        if (!((__left0 == "Home"))) org.junit.Assert.fail("assert failed: wanted \"" + ("Home").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (__left0).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.main.title)")
+        if (!(!(c.pages__nav.previousBackStackEntry != null))) org.junit.Assert.fail("assert failed: didn't want true (c.pages.canGoBack())")
     }
 
 }
 -- run/go/bubbletea --
-pass sha256:3401517bf47bb77aa51b6410b00a8925
+pass sha256:80b8a25a390cfa61e82e5ba3bff7966c
 -- run/go/fyne --
-pass sha256:841fcb8dd5b9127e0c1d0dcb903f6fdd
+pass sha256:9c3f0e4fe49187d201836d5457c4758e
 -- run/go/gtk4 --
 pass sha256:b7834239418be3c67714b92a80e2ac65
 -- run/kotlin/android --
-pass sha256:ce4cc236c65dd928cf63babf327e2147
+pass sha256:0d14e736444f70539f07936527c34427

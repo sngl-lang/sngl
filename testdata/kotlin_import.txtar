@@ -60,8 +60,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -164,7 +166,7 @@ class Counter(val start: Int) {
 
 fun shout(s: String): String = s.uppercase()
 -- run/kotlin/android --
-pass sha256:2759c8913408684922dec49899612a59
+pass sha256:be0c54588437d55eb0eb063f517c819b
 -- testrun/kotlinc/1 --
 sha256:ca79f87bc2e623af7a49b0c37ebddeb6
 {

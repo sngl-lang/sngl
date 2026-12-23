@@ -208,7 +208,7 @@ func TestFlip(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.flipClick()
-	if !(!c.loud) { t.Errorf("assert failed: %s", "!c.loud") }
+	if !(!c.loud) { t.Errorf("assert failed: didn't want true (c.loud)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3664,7 +3664,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:1a8da2581f3355e85a5c4da8982ec75e
+pass sha256:b5e17a8f4270e89c402ad987e32020c2
 -- run/go/gtk4 --
 pass sha256:4b19859833e820ca835805feecd3d95e
 -- run/none/html --

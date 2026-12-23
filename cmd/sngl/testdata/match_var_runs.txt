@@ -120,7 +120,7 @@ func testView(t Test, c panel) {
     t.assert(c.named != null)
 }
 -- testrun/android/kotlin/app.sngl/panel/1 --
-sha256:ad568d08d291070af5f235b315fe7493
+sha256:03fd63eb79391d284b63b36d2f3f2e18
 {
   "results": [
     {
@@ -142,7 +142,7 @@ sha256:ad568d08d291070af5f235b315fe7493
   ]
 }
 -- testrun/bubbletea/go/app.sngl/panel/1 --
-sha256:c78e831c2eaffd35d51d8d0f93c64b8e
+sha256:25de5032409a2aca89f81a4175161656
 {
   "results": [
     {
@@ -164,7 +164,7 @@ sha256:c78e831c2eaffd35d51d8d0f93c64b8e
   ]
 }
 -- testrun/fyne/go/app.sngl/panel/1 --
-sha256:b93ee68007e1c7554ec88407ac2c2886
+sha256:0eb8a65981f2afff396a652bc5b50a9f
 {
   "results": [
     {
@@ -186,7 +186,7 @@ sha256:b93ee68007e1c7554ec88407ac2c2886
   ]
 }
 -- testrun/gtk4/go/app.sngl/panel/1 --
-sha256:2f346f01f4a67f6626cd7c1772dfc9a8
+sha256:33c43665dcefb5a1e23f29120ceb4250
 {
   "results": [
     {
@@ -208,7 +208,7 @@ sha256:2f346f01f4a67f6626cd7c1772dfc9a8
   ]
 }
 -- testrun/html/none/app.sngl/panel/1 --
-sha256:693a773b1be893c0f5552a1bee618812
+sha256:8efa2f889322ef2efc1af31060e6c479
 {
   "results": [
     {

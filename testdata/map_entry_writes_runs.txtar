@@ -5363,10 +5363,16 @@ func (m *Model) touch(k int) {
 	m.nodes[__entryKey4] = __entry5
 	var __entryKey6 int = k
 	__entry7 := m.nodes[__entryKey6]
+	if !func() bool { _, __ok := m.nodes[__entryKey6]; return __ok }() {
+		__entry7 = Node{Kids: []int{}, Marks: map[string]int{}}
+	}
 	__entry7.Marks["a"] = 1
 	m.nodes[__entryKey6] = __entry7
 	var __entryKey8 int = k
 	__entry9 := m.nodes[__entryKey8]
+	if !func() bool { _, __ok := m.nodes[__entryKey8]; return __ok }() {
+		__entry9 = Node{Kids: []int{}, Marks: map[string]int{}}
+	}
 	__entry9.Marks["a"] += 1
 	m.nodes[__entryKey8] = __entry9
 }
@@ -5834,7 +5840,7 @@ func TestEntryWritesLandOnEveryLanguage(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.readClick()
-	if !((c.said == "true 2 10 2 2 20|7 true 9|3 4 2")) { t.Errorf("assert failed: %s", "(c.said == \"true 2 10 2 2 20|7 true 9|3 4 2\")") }
+	if !((c.said == "true 2 10 2 2 20|7 true 9|3 4 2")) { t.Errorf("assert failed: wanted %q, got %q (c.said)", "true 2 10 2 2 20|7 true 9|3 4 2", c.said) }
 }
 
 
@@ -5881,8 +5887,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -5910,10 +5918,16 @@ class MainScreenState(__pre: Map<String, Any?> = emptyMap()) {
         nodes = nodes + (__entryKey4 to __entry5)
         var __entryKey6 = k
         var __entry7 = (nodes[__entryKey6] ?: Node())
+        if (!nodes.containsKey(__entryKey6)) {
+        	__entry7 = Node()
+        }
         __entry7.marks = __entry7.marks + ("a" to 1)
         nodes = nodes + (__entryKey6 to __entry7)
         var __entryKey8 = k
         var __entry9 = (nodes[__entryKey8] ?: Node())
+        if (!nodes.containsKey(__entryKey8)) {
+        	__entry9 = Node()
+        }
         __entry9.marks = __entry9.marks + ("a" to (__entry9.marks["a"] ?: 0) + 1)
         nodes = nodes + (__entryKey8 to __entry9)
     }
@@ -6004,7 +6018,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("read")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.said == \"true 2 10 2 2 20|7 true 9|3 4 2\")", (c.said == "true 2 10 2 2 20|7 true 9|3 4 2"))
+        if (!((c.said == "true 2 10 2 2 20|7 true 9|3 4 2"))) org.junit.Assert.fail("assert failed: wanted \"" + ("true 2 10 2 2 20|7 true 9|3 4 2").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.said).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.said)")
     }
 
 }
@@ -6094,10 +6108,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/gtk4 --
-pass sha256:048ba3d72ad67dede69c0c520e49d566
+pass sha256:52231d5eb71f718d48b25f0ab5f6aac3
 -- run/go/bubbletea --
-pass sha256:1248975aaf1c0141f09a014afe3602b0
+pass sha256:6f7d428ef673ecaf89ce39036c1cc2fb
 -- run/kotlin/android --
-pass sha256:48606ba1d554d26445dacaa95c17e953
+pass sha256:7f418e390c4d9390660ffc23871ac901
 -- run/none/html --
 pass sha256:3991500b040783b0249288c842470512

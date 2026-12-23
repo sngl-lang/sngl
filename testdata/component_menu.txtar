@@ -626,11 +626,11 @@ func TestMenuOpenToggles(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.open == false)) { t.Errorf("assert failed: %s", "(c.open == false)") }
+	if !((c.open == false)) { t.Errorf("assert failed: wanted %v (c.open), got %v (false)", c.open, false) }
 	c.open = true
-	if !((c.open == true)) { t.Errorf("assert failed: %s", "(c.open == true)") }
+	if !((c.open == true)) { t.Errorf("assert failed: wanted %v (c.open), got %v (true)", c.open, true) }
 	c.open = false
-	if !((c.open == false)) { t.Errorf("assert failed: %s", "(c.open == false)") }
+	if !((c.open == false)) { t.Errorf("assert failed: wanted %v (c.open), got %v (false)", c.open, false) }
 }
 
 
@@ -721,11 +721,11 @@ func TestMenuOpenToggles(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.open == false)) { t.Errorf("assert failed: %s", "(c.open == false)") }
+	if !((c.open == false)) { t.Errorf("assert failed: wanted %v (c.open), got %v (false)", c.open, false) }
 	c.open = true
-	if !((c.open == true)) { t.Errorf("assert failed: %s", "(c.open == true)") }
+	if !((c.open == true)) { t.Errorf("assert failed: wanted %v (c.open), got %v (true)", c.open, true) }
 	c.open = false
-	if !((c.open == false)) { t.Errorf("assert failed: %s", "(c.open == false)") }
+	if !((c.open == false)) { t.Errorf("assert failed: wanted %v (c.open), got %v (false)", c.open, false) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -765,8 +765,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -827,17 +829,17 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.open == false)", (c.open == false))
+        if (!((c.open == false))) org.junit.Assert.fail("assert failed: wanted " + (c.open) + " (c.open), got " + (false) + " (false)")
         composeTestRule.runOnUiThread {
             c.open = true
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.open == true)", (c.open == true))
+        if (!((c.open == true))) org.junit.Assert.fail("assert failed: wanted " + (c.open) + " (c.open), got " + (true) + " (true)")
         composeTestRule.runOnUiThread {
             c.open = false
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.open == false)", (c.open == false))
+        if (!((c.open == false))) org.junit.Assert.fail("assert failed: wanted " + (c.open) + " (c.open), got " + (false) + " (false)")
     }
 
 }
@@ -1016,15 +1018,15 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:5dd057ed3bf8397c98575ea3256d0695
+pass sha256:e2245821688091f5755d828e0bc64da5
 -- run/go/fyne --
-pass sha256:475bac35a9ae3f0c06e89f433a4d43b3
+pass sha256:e27699c1271fe3d8602e0f316646298d
 -- run/kotlin/android --
-pass sha256:3fbd32bb6abad6ab65389ddf02e3b6cc
+pass sha256:b6b91082f4680563989c03d18fc773fd
 -- run/none/html --
 pass sha256:013d58d4e48f0d521ac692a77d188f6c
 -- testrun/html/none/component_menu.sngl/main/1 --
-sha256:ce5e74005be453d55f632d4da89779f7
+sha256:7b1ecedece6512acf9463f3e46501d4f
 {
   "results": [
     {

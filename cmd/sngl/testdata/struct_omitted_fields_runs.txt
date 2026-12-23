@@ -91,7 +91,7 @@ ui.app {
     ui.text(value="{held.x}")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:374640a1bc625709b3d8a32dc03bb3b0
+sha256:4f25c6a56e1b6516767b56a669f6f9ea
 {
   "results": [
     {
@@ -113,7 +113,7 @@ sha256:374640a1bc625709b3d8a32dc03bb3b0
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:c2e4ba71ae8e77bb60bf075db16a5b27
+sha256:a8f9e9bdf0e696f1871c641d9bb20dde
 {
   "results": [
     {
@@ -135,7 +135,7 @@ sha256:c2e4ba71ae8e77bb60bf075db16a5b27
   ]
 }
 -- testrun/html/none/app.sngl/_/1 --
-sha256:e2a5286a3eb45bde4ca95f8b42ffec54
+sha256:6facfc081dda4cf7d3f24a585fef3ca3
 {
   "results": [
     {

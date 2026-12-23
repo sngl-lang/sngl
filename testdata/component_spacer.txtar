@@ -3675,8 +3675,10 @@ data class Style(
 
 typealias Color = us.duckfam.git.jonathan.sngl.snglcolor.Color
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4119,6 +4121,6 @@ pass sha256:f1cfa846a04153bf92d43abe2c2798ae
 -- run/go/gtk4 --
 pass sha256:5f7f146f29137ee3b7d964e78f58afaa
 -- run/kotlin/android --
-pass sha256:16ae011783195e382ce325c4ce6198e7
+pass sha256:db830c94c8ad64866aedc0d16c08d3c1
 -- run/none/html --
 pass sha256:60a0e40bc83164b0d0cac9d7d71aaaac

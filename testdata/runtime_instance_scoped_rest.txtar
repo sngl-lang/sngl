@@ -836,9 +836,9 @@ func TestScopedRestPerCopy(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.mounted == "1:10 2:20 ")) { t.Errorf("assert failed: %s", "(c.mounted == \"1:10 2:20 \")") }
+	if !((c.mounted == "1:10 2:20 ")) { t.Errorf("assert failed: wanted %q, got %q (c.mounted)", "1:10 2:20 ", c.mounted) }
 	c.addClick()
-	if !((c.mounted == "1:10 2:20 3:30 ")) { t.Errorf("assert failed: %s", "(c.mounted == \"1:10 2:20 3:30 \")") }
+	if !((c.mounted == "1:10 2:20 3:30 ")) { t.Errorf("assert failed: wanted %q, got %q (c.mounted)", "1:10 2:20 3:30 ", c.mounted) }
 }
 
 
@@ -1232,9 +1232,9 @@ func TestScopedRestPerCopy(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.mounted == "1:10 2:20 ")) { t.Errorf("assert failed: %s", "(c.mounted == \"1:10 2:20 \")") }
+	if !((c.mounted == "1:10 2:20 ")) { t.Errorf("assert failed: wanted %q, got %q (c.mounted)", "1:10 2:20 ", c.mounted) }
 	c.addClick()
-	if !((c.mounted == "1:10 2:20 3:30 ")) { t.Errorf("assert failed: %s", "(c.mounted == \"1:10 2:20 3:30 \")") }
+	if !((c.mounted == "1:10 2:20 3:30 ")) { t.Errorf("assert failed: wanted %q, got %q (c.mounted)", "1:10 2:20 3:30 ", c.mounted) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4596,8 +4596,10 @@ data class __anon_id_elem_cdfd47(
     var elem: Int = 0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4856,9 +4858,9 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.mounted == \"1:10 2:20 \")", (c.mounted == "1:10 2:20 "))
+        if (!((c.mounted == "1:10 2:20 "))) org.junit.Assert.fail("assert failed: wanted \"" + ("1:10 2:20 ").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.mounted).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.mounted)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("add")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.mounted == \"1:10 2:20 3:30 \")", (c.mounted == "1:10 2:20 3:30 "))
+        if (!((c.mounted == "1:10 2:20 3:30 "))) org.junit.Assert.fail("assert failed: wanted \"" + ("1:10 2:20 3:30 ").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.mounted).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.mounted)")
     }
 
 }
@@ -5121,12 +5123,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:6140c2259efbf9419cd503404238ce49
+pass sha256:965bbb00f60daba160a7f6cf83f7fe5e
 -- run/go/fyne --
-pass sha256:3c5b3ee3f6f0c024f0ea240e9186a54a
+pass sha256:ceda08f9f7bda0f5a035fb185860d9ce
 -- run/go/gtk4 --
 pass sha256:eb854a569062bf36952288e380e9ce19
 -- run/kotlin/android --
-pass sha256:fd4e1b712dbfb5723498215ec043cedd
+pass sha256:8cee3f1f834fcb660c4de5e7db433304
 -- run/none/html --
 pass sha256:db98eb4d2ba4a85e3e2691957b3c6083

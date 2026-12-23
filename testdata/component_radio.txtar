@@ -631,11 +631,11 @@ func TestRadioValueMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.sel == "medium")) { t.Errorf("assert failed: %s", "(c.sel == \"medium\")") }
+	if !((c.sel == "medium")) { t.Errorf("assert failed: wanted %q, got %q (c.sel)", "medium", c.sel) }
 	c.sel = "large"
-	if !((c.sel == "large")) { t.Errorf("assert failed: %s", "(c.sel == \"large\")") }
+	if !((c.sel == "large")) { t.Errorf("assert failed: wanted %q, got %q (c.sel)", "large", c.sel) }
 	c.sel = "small"
-	if !((c.sel == "small")) { t.Errorf("assert failed: %s", "(c.sel == \"small\")") }
+	if !((c.sel == "small")) { t.Errorf("assert failed: wanted %q, got %q (c.sel)", "small", c.sel) }
 }
 
 
@@ -879,13 +879,13 @@ func TestRadioValueMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.sel == "medium")) { t.Errorf("assert failed: %s", "(c.sel == \"medium\")") }
+	if !((c.sel == "medium")) { t.Errorf("assert failed: wanted %q, got %q (c.sel)", "medium", c.sel) }
 	c.sel = "large"
 	c.__wrote_sel()
-	if !((c.sel == "large")) { t.Errorf("assert failed: %s", "(c.sel == \"large\")") }
+	if !((c.sel == "large")) { t.Errorf("assert failed: wanted %q, got %q (c.sel)", "large", c.sel) }
 	c.sel = "small"
 	c.__wrote_sel()
-	if !((c.sel == "small")) { t.Errorf("assert failed: %s", "(c.sel == \"small\")") }
+	if !((c.sel == "small")) { t.Errorf("assert failed: wanted %q, got %q (c.sel)", "small", c.sel) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -933,8 +933,10 @@ data class Choice__record__string(
     var value: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -1008,17 +1010,17 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.sel == \"medium\")", (c.sel == "medium"))
+        if (!((c.sel == "medium"))) org.junit.Assert.fail("assert failed: wanted \"" + ("medium").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.sel).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.sel)")
         composeTestRule.runOnUiThread {
             c.sel = "large"
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.sel == \"large\")", (c.sel == "large"))
+        if (!((c.sel == "large"))) org.junit.Assert.fail("assert failed: wanted \"" + ("large").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.sel).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.sel)")
         composeTestRule.runOnUiThread {
             c.sel = "small"
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.sel == \"small\")", (c.sel == "small"))
+        if (!((c.sel == "small"))) org.junit.Assert.fail("assert failed: wanted \"" + ("small").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.sel).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.sel)")
     }
 
 }
@@ -1243,15 +1245,15 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:8d6f2da08e121ee75dc4f6aa7a52ac6b
+pass sha256:bb12d846dbfb88ad332341ef9c680486
 -- run/go/fyne --
-pass sha256:40e1fce5b0090eb221277f944ab572b6
+pass sha256:05d8b69f0cc471d41027d83f8b294ea4
 -- run/kotlin/android --
-pass sha256:2225efedf5f541ba996eb984041d7a2e
+pass sha256:b06866576e06cf84ce839f71272ba8d1
 -- run/none/html --
 pass sha256:2e6e7099bb667ed52d55090c46931d41
 -- testrun/html/none/component_radio.sngl/main/1 --
-sha256:63572b27ec965e77e9a0874cb93a2de3
+sha256:14d3be17ff746aefcf7b724d493f8d3c
 {
   "results": [
     {
