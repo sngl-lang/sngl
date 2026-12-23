@@ -182,7 +182,7 @@ UPDATE books SET lent = ? WHERE id = ?;
 -- name: RemoveBook :exec
 DELETE FROM books WHERE id = ?;
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:54ff176f9f2f2c85680e92d3f4e49f7e
+sha256:32491634ef20cb363b14e9d5a040d4d9
 {
   "results": [
     {
@@ -212,7 +212,7 @@ sha256:54ff176f9f2f2c85680e92d3f4e49f7e
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:08e4a095fab46134131519e09b172ea4
+sha256:8c458f57048a3fa7cb11a9b445c02c21
 {
   "results": [
     {
@@ -242,7 +242,7 @@ sha256:08e4a095fab46134131519e09b172ea4
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:a14f961ac3585cec4dd14746e4de1103
+sha256:49defcac06c0fc45de29aaefea4b72ef
 {
   "results": [
     {
