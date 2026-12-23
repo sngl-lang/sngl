@@ -48,7 +48,7 @@ Generated code has no API. Nothing is exported unless a macro gives it an export
 every synthesized name stays unexported, and none of the predictable-name scaffolding
 from early iterations remains.
 
-- [ ] Drop the per-var getters/setters on the Go targets: fyne `Name()`/`SetName()`,
+- [X] Drop the per-var getters/setters on the Go targets: fyne `Name()`/`SetName()`,
   `Edited__inst0()`, `SetVisible__inst0()` (`codegen/platform/fyne/model_emit.go:135`);
   bubbletea's getter, `SetX`, `SetXCmd` and `setXMsg` per var, 574 getters and 297 setter
   pairs in pokedex (`codegen/platform/bubbletea/compiler_ir.go:~1020-1068`). This also
@@ -60,9 +60,8 @@ from early iterations remains.
 - [ ] Make android's `MainScreenState` members `private`/`internal`: it exposes
   `edited__inst0`, `value__inst3`, `commit__inst0`,
   `__after_sngl_platform_android_commit__inst0`.
-- [ ] Define the macro that names an export and the shape of what it exports per
-  language (there is none yet; `ctx.StateFieldsExported` in `codegen/lang/golang` is the
-  closest).
+- [X] `#[go.export("Name")]` names an export: a func takes the name, a var gets a getter
+  and a setter.
 
 ### Names a reader can follow
 
@@ -115,7 +114,11 @@ hello/android.
 
 The same code is written once per use. Fixing it needs a language generator that knows how
 to emit a generic abstraction; settle that design before implementing.
+The proposal is `design/generics.md`, with the order of work.
 
+- [X] bubbletea wrote three `__effectN_enter` functions per spliced query, one per group of
+  its cells, under the same conditions: 3,490 lines of pokedex. Those at one position are
+  joined (`internal/lower/effect.go` `joinEnters`), which took 2,358 lines off it.
 - [ ] Every `async.query` use gets its own copy: 58 `__effectN_*` sets, about 14.6k lines
   (40%) of bubbletea pokedex; 9 `__query_state5__X_list_Named` types (3184 lines) on fyne;
   9 composables and 16 `SnglResult__X` sealed classes on android; 3 identical 262-line
