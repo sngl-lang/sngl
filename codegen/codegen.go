@@ -214,6 +214,23 @@ func RendersNativeFunc(p PlatformGenerator) func(string) bool {
 	return nil
 }
 
+// EntryCaller is optionally implemented by a PlatformGenerator whose package
+// declares #[gen.entry] functions: which of them the entry it writes for a
+// build calls, by name, so that a program carries no other.
+type EntryCaller interface {
+	CalledEntries(pkg *ir.Package, lang string, options *ir.StructLit) []string
+}
+
+// CalledEntriesFunc returns p's answer for a build in lang with options, or nil
+// when it gives none. Shaped for lower.Options.CalledEntries.
+func CalledEntriesFunc(p PlatformGenerator, lang string, options *ir.StructLit) func(*ir.Package) []string {
+	ec, ok := p.(EntryCaller)
+	if !ok {
+		return nil
+	}
+	return func(pkg *ir.Package) []string { return ec.CalledEntries(pkg, lang, options) }
+}
+
 // PlatformAvailability is optionally implemented by PlatformGenerators whose
 // component vocabulary depends on files outside this repository — today only
 // gtk4 and its GIR file.

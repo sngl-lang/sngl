@@ -1202,8 +1202,8 @@ type Func struct {
 	// otherwise. The component it serves holds it (Component.Protocol).
 	Protocol ProtocolOp `json:",omitempty"`
 	// GenEntry marks a function of a target's package the generated entry
-	// calls, sngl:x/gen's #[entry]: lower.LibFuncs promotes it into every
-	// build for the target (Package.Entries).
+	// calls, sngl:x/gen's #[entry]: lower.LibFuncs promotes it into each
+	// build whose entry calls it (Package.Entries).
 	GenEntry bool `json:",omitempty"`
 }
 

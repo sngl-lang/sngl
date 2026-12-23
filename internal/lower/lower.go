@@ -252,6 +252,10 @@ type Options struct {
 	// platform built on that host can call. Nil means it renders none.
 	RendersNative func(scheme string) bool
 
+	// CalledEntries names the target's #[gen.entry] functions the entry this
+	// build writes calls; LibFuncs promotes no other. Nil promotes each.
+	CalledEntries func(pkg *ir.Package) []string
+
 	// names numbers what the inliners rename: the `__instN` each substituted
 	// component's state and funcs take, and the `__pN` a spliced body's
 	// parameter takes where it would shadow a name the call site's code reads

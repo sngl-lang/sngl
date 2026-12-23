@@ -94,7 +94,7 @@ hello/android.
 - [ ] Find why reach keeps code a program cannot run. On gtk4, `_boxPut`'s generic
   dispatch reaches tabs, menu, image and grid code for a program with none of them. Reach
   should follow the node kinds the program builds, not every case of the switch.
-- [ ] Emit the Go entry forwarders (`snglEntryMain` → `_main` → `_appRun` plus 10
+- [X] Emit the Go entry forwarders (`snglEntryMain` → `_main` → `_appRun` plus 10
   `snglEntry*` for hold, present, step, reset and capture) only for test, snapshot and
   library builds (`codegen/lang/golang/program.go:127-140`), about 160–195 lines per gtk4
   program.

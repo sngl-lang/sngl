@@ -278,8 +278,8 @@ func fires(event string) ir.Macro
 // Says the generated entry calls the function: a function of a target's
 // package, with a body, that no SNGL code calls and the target's generator
 // does, by its name -- an application's loop, run around the program's
-// build. The build keeps it, and what it calls, in every program for the
-// target that starts as the target's own entry does.
+// build. A program keeps it, and what it calls, where the entry written for
+// its build -- an application's, a test's, a snapshot's -- calls it.
 //
 //     #[gen.entry]
 //     func _main(build func()) int {

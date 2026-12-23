@@ -368,6 +368,7 @@ func LowerOptions(pkg *ir.Package, target Target, plat codegen.PlatformGenerator
 		Tests:           optionBool(pkg, target.Options, "test"),
 		ClaimsIntrinsic: codegen.ClaimsIntrinsicFunc(plat),
 		RendersNative:   codegen.RendersNativeFunc(plat),
+		CalledEntries:   codegen.CalledEntriesFunc(plat, target.Lang, target.Options),
 	}
 }
 
