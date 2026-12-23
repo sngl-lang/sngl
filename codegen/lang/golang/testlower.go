@@ -48,7 +48,7 @@ func testIRContext(irPkg *ir.Package, platform string, fn *ir.Func, methodFields
 			ctx.RawFieldAccess[p.Name] = true
 		}
 	}
-	return NewIRContext(ctx.WithLocals(params...))
+	return NewIRContext(ctx.WithLocals(append(params, codegen.BodyLocals(fn.Block)...)...))
 }
 
 // lowerTestStmt translates one statement of a SNGL test body to Go.
