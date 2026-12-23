@@ -1,5 +1,7 @@
 package ir
 
+import "duckfam.us/sngl/ast"
+
 // ConstraintKind is what con, a type parameter's constraint, asks of a type
 // bound to it: the kind of the sngl:builtin constraint it names, BuiltinAny
 // for `any` and for none at all.
@@ -184,33 +186,87 @@ func FormatArgsLit(view View, scope *Scope, t *Type, have *StructLit) *StructLit
 // own parameters, or calls a generic that does with them, remembering each
 // function's answer.
 type BoundReach struct {
-	memo map[*Func]bool
+	// Unbound reports whether a node waits on a type parameter to be bound,
+	// a call BoundCall resolves where it is nil.
+	Unbound func(Node) bool
+
+	memo map[any]bool
 }
 
-// Reaches reports whether fn, a generic function, makes a call of a
-// constraint's function, `_format` or `_appendFormat` at a type naming a type
-// parameter, itself or through the generics it calls.
-func (r *BoundReach) Reaches(fn *Func) bool {
-	if r.memo == nil {
-		r.memo = map[*Func]bool{}
+// ComparesParam reports whether n compares two values of a type naming a type
+// parameter, by `==` or by searching a list for one. A body emitted once with
+// the parameter erased does not know how what it is bound to compares.
+func ComparesParam(n Node) bool {
+	switch x := n.(type) {
+	case *Binary:
+		return (x.Op == ast.BinEq || x.Op == ast.BinNeq) && !isNullType(x.Left.ExprType()) && !isNullType(x.Right.ExprType()) &&
+			(x.Left.ExprType().HasTypeParam() || x.Right.ExprType().HasTypeParam())
+	case *Call:
+		return x.Func.Raw != nil && x.Func.Raw.Intrinsic == "list.indexOf" && len(x.Args) > 0 && x.Args[0].Value.ExprType().HasTypeParam()
 	}
-	if reaches, ok := r.memo[fn]; ok {
+	return false
+}
+
+func isNullType(t *Type) bool { return t != nil && t.Kind == TypeNull }
+
+// ComparesErased reports whether a target comparing two values it knows no
+// type of compares two of t: a scalar, an enum carrying nothing, or a node,
+// which is compared by identity.
+func ComparesErased(v View, t *Type) bool {
+	switch t.Kind {
+	case TypeBool, TypeInt, TypeFloat, TypeString, TypeComponent:
+		return true
+	case TypeEnum:
+		return PayloadEnum(v, t) == nil
+	case TypeUnit:
+		ud := UnitDeclOf(v, t)
+		return ud == nil || ud.IsSingleBase()
+	}
+	return false
+}
+
+// IndexOfElem is the element type of the list call searches with
+// `list.indexOf`, nil for any other call.
+func IndexOfElem(v View, call *Call) *Type {
+	fn := call.Func.In(v)
+	if fn == nil || fn.Intrinsic != "list.indexOf" {
+		return nil
+	}
+	list := call.Receiver
+	if len(call.Args) > 1 {
+		list = call.Args[0].Value
+	}
+	if list == nil || list.ExprType() == nil || len(list.ExprType().Elems) != 1 {
+		return nil
+	}
+	return list.ExprType().Elems[0]
+}
+
+// Reaches reports whether decl, a generic *Func or *Component, holds a node
+// waiting on one of its type parameters -- Unbound says which, by default a
+// call of a constraint's function, `_format` or `_appendFormat` -- itself or
+// through the generics it calls and builds.
+func (r *BoundReach) Reaches(decl any) bool {
+	if r.memo == nil {
+		r.memo = map[any]bool{}
+	}
+	if reaches, ok := r.memo[decl]; ok {
 		return reaches
 	}
 	// A recursion reaches nothing through itself that it does not reach
 	// directly.
-	r.memo[fn] = false
+	r.memo[decl] = false
 	reaches := false
-	_ = Walk(fn, func(n Node) error {
+	_ = Walk(decl, func(n Node) error {
 		if reaches {
 			return nil
 		}
-		if call, ok := n.(*Call); ok && unboundCall(call) {
+		if r.unbound(n) {
 			reaches = true
 			return nil
 		}
 		callee, b := GenericCallee(n)
-		if g, ok := callee.(*Func); ok && g != fn && r.Reaches(g) {
+		if callee != nil && callee != decl && r.Reaches(callee) {
 			for _, t := range b {
 				if t.HasTypeParam() {
 					reaches = true
@@ -219,8 +275,16 @@ func (r *BoundReach) Reaches(fn *Func) bool {
 		}
 		return nil
 	})
-	r.memo[fn] = reaches
+	r.memo[decl] = reaches
 	return reaches
+}
+
+func (r *BoundReach) unbound(n Node) bool {
+	if r.Unbound != nil {
+		return r.Unbound(n)
+	}
+	call, ok := n.(*Call)
+	return ok && unboundCall(call)
 }
 
 // unboundCall reports whether call is one BoundCall resolves once the type

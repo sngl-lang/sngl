@@ -1,0 +1,56 @@
+// Two functions have no equality, however the comparison reaches them: as an
+// option of one, an element of a list or map, or a field of a struct. An option
+// of one against null asks only whether there is one.
+import ui "sngl:ui"
+
+struct hooks {
+    done func()
+}
+
+struct outer {
+    name string
+    in   hooks
+}
+
+struct box[T any] {
+    v T
+}
+
+struct tree {
+    name string
+    kids list[tree]
+}
+
+func noop() {}
+
+component main ui.node {
+    var a func() = null
+    var b func() = null
+    var o option[func()] = null
+    var l list[func()] = []
+    var m map[string, func()] = {}
+    var h = hooks{}
+    var n = outer{}
+    var f = box[func()]{}
+    var i = box[int]{}
+    var t = tree{}
+
+    ui.text(value=a == b ? "a" : "b")    // ERROR(check) "operator == not defined for func() and func(): func() is not comparable"
+    ui.text(value=a != noop ? "a" : "b") // ERROR(check) "operator != not defined for func() and func()"
+    ui.text(value=o == a ? "a" : "b")    // ERROR(check) "func() is not comparable"
+    ui.text(value=a == o ? "a" : "b")    // ERROR(check) "func() is not comparable"
+    ui.text(value=o == o ? "a" : "b")    // ERROR(check) "func() is not comparable"
+    ui.text(value=l == l ? "a" : "b")    // ERROR(check) "func() is not comparable"
+    ui.text(value=m == m ? "a" : "b")    // ERROR(check) "map[string, func()] is not comparable"
+    ui.text(value=h == h ? "a" : "b")    // ERROR(check) "field done of hooks"
+    ui.text(value=n == n ? "a" : "b")    // ERROR(check) "field done of hooks, field in of outer"
+    ui.text(value=f == f ? "a" : "b")    // ERROR(check) "func() is not comparable"
+    ui.text(value=o == null ? "a" : "b")
+    ui.text(value=n.name == "x" ? "a" : "b")
+    ui.text(value=i == i ? "a" : "b")
+    ui.text(value=t.name == t.name ? "a" : "b")
+}
+
+ui.app {
+    main
+}

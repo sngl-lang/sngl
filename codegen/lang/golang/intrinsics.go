@@ -180,7 +180,9 @@ func init() {
 			"for __i, __v := range __src { __parts[__i] = fmt.Sprint(__v) }; " +
 			"return strings.Join(__parts, " + a[1] + ") }()", []string{"strings", "fmt"}
 	})
-	regImp("list.indexOf", []string{"slices"}, func(a []string) string { return "slices.Index(" + a[0] + ", " + a[1] + ")" })
+	regTyped("list.indexOf", []string{"slices"}, func(pkg *ir.Package, a []string, ts []*ir.Type) string {
+		return (&goEqualer{pkg: pkg}).indexOf(ts[0].Elems[0], a[0], a[1])
+	})
 	// A Go slice expression aliases its operand and panics out of range; slice
 	// is documented to copy and to clamp both bounds to [0, length].
 	regTyped("list.slice", nil, func(pkg *ir.Package, a []string, ts []*ir.Type) string {

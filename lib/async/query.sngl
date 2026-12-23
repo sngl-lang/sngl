@@ -60,7 +60,7 @@ enum FailureKind { transport, timeout, auth, request, server, decode, cancelled 
 // then is a settle's to say, and nothing orders a settle against an answer.
 //
 // It renders nothing, so it goes in any tree: a layout, a drawing or a menu.
-component query[K any, T any, F any](
+component query[K comparable, T any, F any](
     // What the request is about. A change asks again.
     on      K,
     // The adapter's call, handed the key and the attempt's lifetime.

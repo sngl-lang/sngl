@@ -391,7 +391,8 @@ func rebuildIncomparable(t *Type, seen []*StructDef) (string, []string) {
 			return "struct " + sd.Name, []string{"which contains itself"}
 		}
 		seen = append(seen, sd)
-		for _, f := range sd.Fields {
+		fields, _ := FieldsOf(t)
+		for _, f := range fields {
 			if f == nil {
 				continue
 			}

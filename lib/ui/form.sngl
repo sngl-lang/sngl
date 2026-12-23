@@ -165,7 +165,7 @@ enum Orientation { vertical, horizontal }
 // selected choice, of whatever type the choices hold, and selects the first
 // choice holding it. `direction` is the axis the choices are laid out along.
 // `@change` fires with the newly selected value on user selection.
-component radio[T any](
+component radio[T comparable](
     value     ref[T],
     disabled  bool = false,
     direction Orientation = Orientation.vertical,
@@ -252,7 +252,7 @@ component choice[T any](label string, value T) choice[T]
 // of an enum. `value` is the selected choice's value, two-way bound, of
 // whatever type the choices hold, and selects the first choice holding it.
 // `placeholder` shows when no choice holds it.
-component select[T any](
+component select[T comparable](
     placeholder string = "",
     value       ref[T],
     disabled    bool = false,
@@ -268,7 +268,7 @@ component select[T any](
 // The label of the first of `options` holding `value`, or "" where none
 // does: what a platform's control, which knows its choices by label, shows
 // selected, and what a test choosing `value` hands it.
-const func choiceLabel[T any](options _list[choice[T]], value T) string {
+const func choiceLabel[T comparable](options _list[choice[T]], value T) string {
     for var o = options {
         if o.value == value {
             return o.label

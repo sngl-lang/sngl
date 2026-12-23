@@ -27,10 +27,6 @@ struct hooks {
     size func(n int) int
 }
 
-func missing[T any](x T) bool {
-    return x == null
-}
-
 component main ui.node {
     var log = ""
     var tell func(n int) = null
@@ -38,18 +34,16 @@ component main ui.node {
     var held option[func(n int)] = null
     var made = hooks{}
     var size = 9
-    var gone = "unasked"
 
     ui.text #state(value=held == null ? "null" : "set")
     ui.text #doubled(value="{twice(4)}")
-    ui.text #sized(value="{size} {gone}")
+    ui.text #sized(value="{size}")
     ui.button #call(text="call", @click { tell(3) })
     ui.button #hold(text="hold", @click { held = tell })
     ui.button #drop(text="drop", @click { held = null })
     ui.button #field(text="field", @click {
         made.done()
         size = made.size(3)
-        gone = "{missing(tell)}"
     })
     ui.button #set(text="set", @click {
         tell = func(n int) { log = "v{n}" }
@@ -77,14 +71,14 @@ func testAnOptionHoldsIt(t test.Test, c main) {
 
 func testFieldLeftOut(t test.Test, c main) {
     c.field.click()
-    t.assert(c.sized.value == "0 false")
+    t.assert(c.sized.value == "0")
 }
 
 ui.app {
     main
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:76b24949e82f2335b988414a819b984d
+sha256:d2c528bd7a1b63f1f764ecaba39f814e
 {
   "results": [
     {
@@ -102,7 +96,7 @@ sha256:76b24949e82f2335b988414a819b984d
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:6738909fed085c177840f9a3d352fc05
+sha256:3f665bc1f17e6b403bf2ac1f59e96a17
 {
   "results": [
     {
@@ -120,7 +114,7 @@ sha256:6738909fed085c177840f9a3d352fc05
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:40c0ef15fec34d04da0c69b821acbaa3
+sha256:da0065210b44ab3569df7d40f1d0189f
 {
   "results": [
     {
@@ -138,7 +132,7 @@ sha256:40c0ef15fec34d04da0c69b821acbaa3
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:157b89ada155193e4391437bb492bf16
+sha256:5e1095c06bf59c4ce76b732a7b408776
 {
   "results": [
     {
@@ -156,7 +150,7 @@ sha256:157b89ada155193e4391437bb492bf16
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:1979a930ba2ecff2c7858f9fbe382272
+sha256:aa9f1482adc934fb70d9915ee4a8872c
 {
   "results": [
     {

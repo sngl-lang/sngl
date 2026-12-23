@@ -176,6 +176,9 @@ func helpersNeeded(pkg *ir.Package) HelperSet {
 			h.needUnitString(UnitStringConversion(pkg, n))
 		case *ir.Call:
 			recordProtoHelpers(&h, n)
+			if t := ir.IndexOfElem(pkg, n); t != nil {
+				(&goEqualer{pkg: pkg, h: &h}).indexOf(t, "a", "b")
+			}
 		case *ir.Binary:
 			if _, _, ok := OptionCompare(n); ok {
 				h.NeedOptEq = true

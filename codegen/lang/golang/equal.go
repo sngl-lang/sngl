@@ -183,6 +183,18 @@ func (e *goEqualer) equal(t *ir.Type, a, b string) string {
 	return "(" + a + " == " + b + ")"
 }
 
+// indexOf is where the list xs first holds v, a value of its element type t,
+// or -1. Each is evaluated once.
+func (e *goEqualer) indexOf(t *ir.Type, xs, v string) string {
+	if goComparesNatively(e.pkg, t) {
+		return "slices.Index(" + xs + ", " + v + ")"
+	}
+	x, y := e.fresh("_a"), e.fresh("_b")
+	goT := IRTypeToGo(e.pkg, t)
+	return "slices.IndexFunc(" + xs + ", func(" + y + " " + goT + ") func(" + goT + ") bool { return func(" + x + " " + goT +
+		") bool { return " + e.equal(t, x, y) + " } }(" + v + "))"
+}
+
 // need records the helper comparing a list or an option, by its elements' ==
 // or by a func.
 func (e *goEqualer) need(kind string, by bool) {

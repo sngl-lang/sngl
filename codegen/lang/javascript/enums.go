@@ -68,6 +68,16 @@ func enumEqualJS(pkg *ir.Package, n *ir.Binary, left, right string) (string, boo
 	return eq, true
 }
 
+// indexOfJS is where the list xs first holds v, a value of its element type t,
+// or -1: Array.indexOf where === is t's ==, and otherwise t's own.
+func indexOfJS(pkg *ir.Package, t *ir.Type, xs, v string) string {
+	ud := ir.UnitDeclOf(pkg, t)
+	if !comparedFieldwiseJS(pkg, t) && (ud == nil || ud.IsSingleBase()) {
+		return xs + ".indexOf(" + v + ")"
+	}
+	return "((xs, v) => xs.findIndex((x) => " + jsEqualExpr(pkg, t, "x", "v") + "))(" + xs + ", " + v + ")"
+}
+
 // comparedFieldwiseJS reports whether t's == is more than JavaScript's ===:
 // a payload enum's, a struct's, a list's, or an option's of one of those.
 func comparedFieldwiseJS(pkg *ir.Package, t *ir.Type) bool {

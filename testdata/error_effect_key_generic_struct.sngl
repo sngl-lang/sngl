@@ -1,0 +1,21 @@
+// An effect's key is judged by its fields as the struct's arguments bind them:
+// a box of a list holds a list, and a box of an int does not.
+import ui "sngl:ui"
+
+struct box[T any] {
+    v T
+}
+
+component main ui.node {
+    var many = box[list[int]]{v=[1]}
+    var one = box[int]{v=1}
+    var n = 0
+
+    effect(on=many, @mount { n += 1 }) // ERROR(check) "list[int] (field v of struct box) does not"
+    effect(on=one, @mount { n += 1 })
+    ui.text(value="{n}")
+}
+
+ui.app {
+    main
+}
