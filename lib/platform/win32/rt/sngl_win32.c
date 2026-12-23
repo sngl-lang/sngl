@@ -2717,7 +2717,8 @@ static void alert_show(void *ctx) {
 	}
 	WCHAR *text = wide(a->message);
 	if (a->how == 2) {
-		toast(over, text);
+		/* A tooltip of no text is never shown. */
+		toast(over, *text ? text : L" ");
 	} else {
 		alert_dialog(over, a, text);
 	}
