@@ -268,8 +268,10 @@ type irAnalysis struct {
 	// keyType is the Go type of the KeyPress the window's `@key` hears, ""
 	// where nothing reads one (windowKeyType).
 	keyType string
-	// settles is true where passFocusOrder declared __focusSettle: some stop
-	// may draw nothing, and focus is moved off one once Update has run.
+	// shows is true where passFocusOrder declared __focusShown: some stop may
+	// draw nothing. settles is where it declared __focusSettle: there is
+	// another stop to move focus to once Update has run.
+	shows   bool
 	settles bool
 	gc      *golang.GoIRContext
 	// loopTimers are the schedules written under a loop (loop_timers.go).
@@ -483,7 +485,10 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 	}
 	info.floats = slices.ContainsFunc(info.widgets, usesFloats)
 	collectScrolls(view, ctx.Pkg, info)
-	info.settles = info.hasFocus && slices.ContainsFunc(ctx.AllFuncs(), func(f *ir.Func) bool { return f.Name == "__focusSettle" })
+	declares := func(name string) bool {
+		return info.hasFocus && slices.ContainsFunc(ctx.AllFuncs(), func(f *ir.Func) bool { return f.Name == name })
+	}
+	info.shows, info.settles = declares("__focusShown"), declares("__focusSettle")
 
 	if info.NeedsToast {
 		gc.RequireImport("time")
@@ -859,7 +864,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 	// ship has none, emits none: the Pokédex shipped twenty-six of them,
 	// some two hundred lines each.
 	if info.tests {
-		emitBtEventInvokers(ctx.Pkg, &b, eventInvokers, codegen.TriggerArgs(ctx.Pkg), usesPosts(ctx.Pkg), info.settles)
+		emitBtEventInvokers(ctx.Pkg, &b, eventInvokers, codegen.TriggerArgs(ctx.Pkg), usesPosts(ctx.Pkg), info.shows)
 	}
 	emitBtDirectInvokers(ctx.Pkg, &b, viewStmts(ctx), eventInvokers, info, gc, codegen.TriggeredEvents(ctx.Pkg))
 	presentIDs, keyedPresent := codegen.NullTestedRefs(ctx.Pkg)
@@ -871,7 +876,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 	emitIRView(&b, info, ctx, gc, cfg)
 
 	for _, cc := range ctx.NonRootComponents() {
-		emitIRComponentMethod(&b, cc, ctx, gc, cfg, info.settles, info)
+		emitIRComponentMethod(&b, cc, ctx, gc, cfg, info.shows, info)
 	}
 
 	if cfg.Main {

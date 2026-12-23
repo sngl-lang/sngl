@@ -889,14 +889,16 @@ func (gc *GoIRContext) forHead(n *ir.For, iter string) string {
 		if n.Key == "" {
 			return fmt.Sprintf("for range %s {", iter)
 		}
-		valueVar := n.Value
-		if valueVar == "" {
-			valueVar = "_"
+		if n.Value == "" || n.Value == "_" {
+			return fmt.Sprintf("for %s := range %s {", n.Key, iter)
 		}
-		return fmt.Sprintf("for %s, %s := range %s {", n.Key, valueVar, iter)
+		return fmt.Sprintf("for %s, %s := range %s {", n.Key, n.Value, iter)
 	case ir.IterIndexed:
 		if n.Key == "" {
 			return fmt.Sprintf("for range %s {", iter)
+		}
+		if n.Value == "_" {
+			return fmt.Sprintf("for %s := range %s {", n.Key, iter)
 		}
 		return fmt.Sprintf("for %s, %s := range %s {", n.Key, n.Value, iter)
 	default:

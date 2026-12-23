@@ -201,7 +201,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   compute once, and delete a removed row's cells.
 - [ ] fyne: `insertBefore` and `placeSlot` are done; `copyInstances` is not. Claim it in `#[gen.can]`
   (`lib/platform/fyne/fyne.sngl:41`).
-- [ ] bubbletea: a key handler rebuilds every row's view text to find the focused item and
+- [X] bubbletea: a key handler rebuilds every row's view text to find the focused item and
   discards it (`_ = __lt0`); index it directly (`focus.go:122`, `loopwidget.go:209`).
 - [ ] html: a timer reruns a whole `__renderSlot6` reconcile for one unconditional instance
   instead of calling its setter.

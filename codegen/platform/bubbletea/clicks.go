@@ -78,7 +78,7 @@ func emitClickDecls(b *strings.Builder) {
 // emitClickFields writes the modelState fields a click reads.
 func emitClickFields(b *strings.Builder, info *irAnalysis) {
 	fmt.Fprintf(b, "\t%s tui.Clicks[%s]\n", clicksField, stopType)
-	if info.settles {
+	if info.shows {
 		fmt.Fprintf(b, "\t%s bool\n", pressingField)
 	}
 }
@@ -119,7 +119,7 @@ func emitPress(b *strings.Builder, info *irAnalysis) {
 	b.WriteString("// focus back once it is pressed.\n")
 	fmt.Fprintf(b, "func (m Model) __press(s %s) tea.Cmd {\n", stopType)
 	saved := append([]string{"__focusID"}, cursors...)
-	if info.settles {
+	if info.shows {
 		fmt.Fprintf(b, "\tprev := [...]int{%s}\n", strings.Join(prefixed("m.", saved), ", "))
 	}
 	b.WriteString("\tm.__focusID = s.slot\n")
@@ -131,14 +131,14 @@ func emitPress(b *strings.Builder, info *irAnalysis) {
 		}
 		b.WriteString("\t}\n")
 	}
-	if info.settles {
+	if info.shows {
 		b.WriteString("\ttabbed := m.__focusShown()\n")
 	}
 	emitFocusSync(b, info, "\t")
 	b.WriteString("\tvar cmd tea.Cmd\n")
 	// The key is the press's and no key the window hears.
 	flags := []string{}
-	if info.settles {
+	if info.shows {
 		flags = append(flags, pressingField)
 	}
 	if screenKeyHandler(info) != nil {
@@ -153,7 +153,7 @@ func emitPress(b *strings.Builder, info *irAnalysis) {
 		fmt.Fprintf(b, "\t\tm.%s = false\n", f)
 	}
 	b.WriteString("\t}\n")
-	if info.settles {
+	if info.shows {
 		b.WriteString("\tif !tabbed {\n")
 		for i, f := range saved {
 			fmt.Fprintf(b, "\t\tm.%s = prev[%d]\n", f, i)
@@ -169,7 +169,7 @@ func emitPress(b *strings.Builder, info *irAnalysis) {
 // be shown: the stop focus is on takes its key while it is, or while a click
 // is pressing it.
 func pressGuard(info *irAnalysis) string {
-	if !info.settles {
+	if !info.shows {
 		return ""
 	}
 	return fmt.Sprintf(" && (m.%s || m.__focusShown())", pressingField)

@@ -94,14 +94,20 @@ func lowerFocusInOwner(pkg *ir.Package, stmts []ir.Stmt, vars *[]*ir.Var, funcs 
 	}
 
 	shown := focusShownExprs(pkg, stmts, slots)
-	if !slices.ContainsFunc(shown, func(e ir.Expr) bool { return e != nil }) {
-		if len(slots) == 1 && !slots[0].isLoop {
-			return
+	someHidden := slices.ContainsFunc(shown, func(e ir.Expr) bool { return e != nil })
+	var shownFn *ir.Func
+	if someHidden {
+		shownFn = buildFocusShown(slots, shown, focusIDIdent)
+		*funcs = append(*funcs, shownFn)
+	}
+	// A lone stop has no other to pass over to, whatever it shows.
+	if lone := len(slots) == 1; lone || !someHidden {
+		if !lone || slots[0].isLoop {
+			*funcs = append(*funcs,
+				buildFocusNav("__focusNext", slots, focusIDIdent, true),
+				buildFocusNav("__focusPrev", slots, focusIDIdent, false),
+			)
 		}
-		*funcs = append(*funcs,
-			buildFocusNav("__focusNext", slots, focusIDIdent, true),
-			buildFocusNav("__focusPrev", slots, focusIDIdent, false),
-		)
 		return
 	}
 	// Some stop may draw nothing, and Tab passes over one that does: a step
@@ -110,11 +116,10 @@ func lowerFocusInOwner(pkg *ir.Package, stmts []ir.Stmt, vars *[]*ir.Var, funcs 
 	// none of them comes back to where it was. Settle moves focus off a stop
 	// that stopped being shown, and says whether it did; the target calls it
 	// once the program has changed what it shows.
-	shownFn := buildFocusShown(slots, shown, focusIDIdent)
 	stepNext := buildFocusNav("__focusStepNext", slots, focusIDIdent, true)
 	stepPrev := buildFocusNav("__focusStepPrev", slots, focusIDIdent, false)
 	next := buildFocusSkip("__focusNext", stepNext, shownFn, len(slots))
-	*funcs = append(*funcs, shownFn, stepNext, stepPrev, next,
+	*funcs = append(*funcs, stepNext, stepPrev, next,
 		buildFocusSkip("__focusPrev", stepPrev, shownFn, len(slots)),
 		&ir.Func{
 			Name:        "__focusSettle",
@@ -282,6 +287,9 @@ func callFocusFunc(f *ir.Func, t *ir.Type) *ir.Call {
 
 // buildFocusShown builds __focusShown, whether the stop focus is on is drawn.
 func buildFocusShown(slots []focusSlot, shown []ir.Expr, focusIDIdent func() *ir.Ident) *ir.Func {
+	if len(slots) == 1 {
+		return &ir.Func{Name: "__focusShown", Return: ir.TypBool, Synthesized: true, Block: []ir.Stmt{&ir.Return{Value: shown[0]}}}
+	}
 	var block []ir.Stmt
 	for i := range slots {
 		if shown[i] == nil {

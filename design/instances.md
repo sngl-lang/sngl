@@ -822,7 +822,9 @@ a single slot whose cursor is an ordinal over those nodes, nested loops and
 taken branches included: the view counts them as it renders (`__focusPosN`),
 `__focusLoopN_len` counts them for Tab, and Update's case for a key walks the
 loop the same way and runs the handler of the node the cursor names
-(`bubbletea/focus.go`). So a component that renders one, in a reactive
+(`bubbletea/focus.go`), except where each element renders exactly one stop,
+always: the cursor is then the element's index, and the case reads it from the
+list (`testdata/bubbletea_loop_key.txtar`). So a component that renders one, in a reactive
 position or under a `for`, is spliced rather than built at run time, as one with
 state is (`rendersFocusStop`, `testdata/bubbletea_focus_component_under_for.txtar`).
 The cursor was the iteration index, so two buttons in
@@ -844,7 +846,8 @@ where any stop may not be, builds
 `__focusShown`: Tab steps again while the stop reached is not shown, at most
 once per other stop, and New and every Update end by settling focus off a stop
 that stopped being shown, telling the widgets only when it moved, since a
-textinput's Focus restarts its blink. A stop under a branch not taken was a
+textinput's Focus restarts its blink. A lone stop has no other to move to, so
+nothing steps or settles for it (`testdata/bubbletea_lone_stop.txtar`). A stop under a branch not taken was a
 stop with nothing drawn, and Enter there ran a hidden button's handler. The
 pass runs before NoTernary, so a condition is still an expression over state
 rather than a temp the view declared; one naming a loop's variable or a local

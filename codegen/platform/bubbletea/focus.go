@@ -206,22 +206,22 @@ func emitLoopSlotHandlers(pkg *ir.Package, b *strings.Builder, f *ir.For, temps 
 			}
 		})
 	}
+	stop := soleStop(pkg, f, temps, isLoopFocus)
 	for _, key := range keys {
 		fmt.Fprintf(b, "\t\tcase %s && m.__focusID == %d%s:\n", key, lf.slot, guard)
+		if stop != nil {
+			if block, _ := nodeKeyHandler(pkg, stop, key); !returns(block) {
+				writeStopHandler(b, f, lf, block, info, gc, isLoopFocus)
+				continue
+			}
+		}
 		b.WriteString("\t\t\tfunc() {\n")
 		w := &viewWalk{b: b, indent: 4, wants: isLoopFocus}
 		w.visit = func(w *viewWalk, n *ir.NodeInst, gc *golang.GoIRContext) {
 			w.counted(n, gc, func() {
 				if block, ok := nodeKeyHandler(pkg, n, key); ok {
 					w.line("if m.%s == %s {", lf.cursor, lf.pos)
-					var body strings.Builder
-					for _, stmt := range block {
-						for _, l := range gc.EvalStmt(stmt) {
-							fmt.Fprintf(&body, "%s%s\n", strings.Repeat("\t", w.indent+1), l)
-						}
-					}
-					syncMutatedInputs(&body, block, info)
-					w.b.WriteString(body.String())
+					w.handler(block, info, gc)
 					w.line("\treturn")
 					w.line("}")
 				}
@@ -232,6 +232,125 @@ func emitLoopSlotHandlers(pkg *ir.Package, b *strings.Builder, f *ir.For, temps 
 		w.stmts(append(slices.Clip(temps), f), gc)
 		b.WriteString("\t\t\t}()\n")
 	}
+}
+
+func (w *viewWalk) handler(block []ir.Stmt, info *irAnalysis, gc *golang.GoIRContext) {
+	var body strings.Builder
+	for _, stmt := range block {
+		for _, l := range gc.EvalStmt(stmt) {
+			fmt.Fprintf(&body, "%s%s\n", strings.Repeat("\t", w.indent+1), l)
+		}
+	}
+	syncMutatedInputs(&body, block, info)
+	w.b.WriteString(body.String())
+}
+
+func returns(block []ir.Stmt) bool {
+	found := false
+	_ = ir.Walk(block, func(n ir.Node) error {
+		switch n.(type) {
+		case *ir.Lambda:
+			return ir.SkipDir
+		case *ir.Return:
+			found = true
+			return ir.SkipAll
+		}
+		return nil
+	})
+	return found
+}
+
+// soleStop is the one focusable node each element of f's list renders, whose
+// ordinal is then the element's index, or nil where the two may differ.
+func soleStop(pkg *ir.Package, f *ir.For, temps []ir.Stmt, isStop func(*ir.NodeInst) bool) *ir.NodeInst {
+	if len(temps) > 0 || loopCounter(pkg, f) != nil || f.Iter == nil || f.Iter.ExprType().Kind != ir.TypeList {
+		return nil
+	}
+	var stops []*ir.NodeInst
+	eachRenderedNode([]ir.Stmt{f}, func(n *ir.NodeInst) {
+		if isStop(n) {
+			stops = append(stops, n)
+		}
+	})
+	if len(stops) != 1 || focusCounted(pkg, stops[0]) != nil {
+		return nil
+	}
+	var always func(stmts []ir.Stmt) bool
+	always = func(stmts []ir.Stmt) bool {
+		for _, s := range stmts {
+			switch n := s.(type) {
+			case *ir.NodeInst:
+				if n == stops[0] {
+					return true
+				}
+				for _, c := range ir.SuppliedContent(n) {
+					if always(c.Body) {
+						return true
+					}
+				}
+			case *ir.ErrorBoundary:
+				if always(n.Children) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	if !always(f.Body) {
+		return nil
+	}
+	return stops[0]
+}
+
+func writeStopHandler(b *strings.Builder, f *ir.For, lf loopFocus, block []ir.Stmt, info *irAnalysis, gc *golang.GoIRContext, isStop func(*ir.NodeInst) bool) {
+	index, elem := f.Key, f.Value
+	if f.IterKind == ir.IterElement {
+		index, elem = "", f.Key
+	}
+	loopGC := gc
+	for _, name := range []string{index, elem} {
+		if name != "" && name != "_" {
+			loopGC = loopGC.WithLocal(name)
+		}
+	}
+	var body strings.Builder
+	w := &viewWalk{b: &body, indent: 4, wants: isStop}
+	w.visit = func(w *viewWalk, _ *ir.NodeInst, gc *golang.GoIRContext) {
+		w.indent--
+		w.handler(block, info, gc)
+		w.indent++
+	}
+	w.stmts(f.Body, loopGC)
+
+	list, at := gc.EvalExpr(f.Iter), "m."+lf.cursor
+	head := &viewWalk{b: b, indent: 3}
+	init := ""
+	if index != "" && index != "_" && namesIdent(body.String(), index) {
+		init, at = index+" := "+at, index
+	}
+	readsElem := elem != "" && elem != "_" && namesIdent(body.String(), elem)
+	switch f.Iter.(type) {
+	case *ir.Ident, *ir.Select:
+	default:
+		if !readsElem {
+			break
+		}
+		if init == "" {
+			init = "__list := " + list
+		} else {
+			init = index + ", __list := m." + lf.cursor + ", " + list
+		}
+		list = "__list"
+	}
+	if init != "" {
+		init += "; "
+	}
+	head.line("if %s%s < len(%s) {", init, at, list)
+	if readsElem {
+		head.line("\t%s := %s[%s]", elem, list, at)
+	}
+	b.WriteString(body.String())
+	head.line("}")
 }
 
 // copyOrdinal is the Go type of one copy of a looped node in loopCopies.

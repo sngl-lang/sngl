@@ -175,7 +175,7 @@ func emitIRView(b *strings.Builder, info *irAnalysis, ctx *codegen.CodegenCtx, g
 	vc := &irViewContext{
 		gc:       gc,
 		ctx:      ctx,
-		shows:    info.settles,
+		shows:    info.shows,
 		unread:   unreadLocals(ctx.Pkg, bodyStmts),
 		widgets:  info.widgets,
 		availW:   "tui.Avail(m.width)",
