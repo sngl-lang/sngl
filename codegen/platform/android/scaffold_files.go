@@ -111,7 +111,10 @@ func applicationElement(d scaffoldData) ir.ManifestElement {
 	}
 	build("theme", "android:theme", windowTheme(d.Theme))
 	always := func(xml, value string) { build(xml, xml, value) }
-	always("android:allowBackup", "true")
+	always("android:allowBackup", strconv.FormatBool(!d.NoBackup))
+	if d.LargeHeap {
+		always("android:largeHeap", "true")
+	}
 	always("android:label", d.AppName)
 	if d.HasIcon {
 		always("android:icon", "@mipmap/ic_launcher")
@@ -122,12 +125,25 @@ func applicationElement(d scaffoldData) ir.ManifestElement {
 }
 
 func writeManifestXML(w io.Writer, d scaffoldData) {
+	// A Gradle build's libraries ask for their own permissions, and only the
+	// merger can leave one out.
+	tools := ""
+	if d.Gradle && len(d.Without) > 0 {
+		tools = `
+    xmlns:tools="http://schemas.android.com/tools"`
+	}
 	fmt.Fprintf(w, `<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"%s
     package="%s"
-    android:versionCode="1"
-    android:versionName="1.0">
-    <uses-sdk android:minSdkVersion="%d" android:targetSdkVersion="%d" />`, d.Package, d.MinSdk, d.TargetSdk)
+    android:versionCode="%d"
+    android:versionName="%s">
+    <uses-sdk android:minSdkVersion="%d" android:targetSdkVersion="%d" />`, tools, d.Package, d.VersionCode, manifestEscaper.Replace(d.VersionName), d.MinSdk, d.TargetSdk)
+	if tools != "" {
+		for _, p := range d.Without {
+			fmt.Fprintf(w, `
+    <uses-permission android:name="%s" tools:node="remove" />`, manifestEscaper.Replace(p))
+		}
+	}
 	// What the app asks for and defines is the manifest's, and the rest of
 	// what it declares is the application's.
 	for _, e := range d.Elements {
@@ -364,8 +380,8 @@ android {
         applicationId = "%[1]s"
         minSdk = %[3]d
         targetSdk = %[4]d
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = %[5]d
+        versionName = %[6]s
     }
 
     buildFeatures {
@@ -379,7 +395,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }`, d.Package, d.CompileSdk, d.MinSdk, d.TargetSdk)
+    }`, d.Package, d.CompileSdk, d.MinSdk, d.TargetSdk, d.VersionCode, kotlin.Quote(d.VersionName))
 	if d.TestMode {
 		io.WriteString(w, `
 

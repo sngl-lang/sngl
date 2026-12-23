@@ -221,8 +221,11 @@ const component app(
     iconMonochrome const string,
     // Short description of the app.
     description    const string,
-    // Semantic version string, the manifest's versionName.
+    // Semantic version string, the manifest's versionName: "1.0" where unset.
     version        const string,
+    // The number Android and the store compare versions by, one higher each
+    // release: the manifest's versionCode.
+    versionCode    const int = 1,
     // Emit tests beside the application code.
     test           const bool,
     // Kotlin package / Android application ID.
@@ -246,6 +249,14 @@ const component app(
     // the manifest's android:usesCleartextTraffic. Off, as the platform is from
     // API 28; set it in source, or `--opt cleartext=true` for a dev build.
     cleartext      const bool,
+    // Whether Android backs the app's data up to the user's account.
+    allowBackup    const bool = true,
+    // Asks for a larger heap than an app has: the manifest's
+    // android:largeHeap.
+    largeHeap      const bool,
+    // Permissions the app does not ask for though something it uses does, by
+    // name: a library's, or a component's of another package.
+    without        const list[string] = [],
     // Whether the app is light, dark, or follows the device.
     theme          const Theme = Theme.system,
     surfaces       ...component ui.surface,

@@ -1,0 +1,91 @@
+# What android.app says of the whole app reaches the manifest: its version, the
+# number it is compared by, whether it is backed up, a larger heap, and the
+# permissions it refuses though something it uses asks for them.
+
+sngl generate --target phone --opt=main=true --opt=gradle=false --out=d app.sngl
+grep 'android:versionCode="42"\n    android:versionName="2.1.0-rc1">' d/AndroidManifest.xml
+grep 'android:allowBackup="false"' d/AndroidManifest.xml
+grep 'android:largeHeap="true"' d/AndroidManifest.xml
+grep 'android.permission.CAMERA' d/AndroidManifest.xml
+! grep 'RECORD_AUDIO|ACCESS_FINE_LOCATION|tools:' d/AndroidManifest.xml
+
+# A Gradle build has them in its build file, which stands over its manifest, and
+# its manifest merger leaves out what a library asks for.
+sngl generate --target phone --opt=main=true --opt=gradle=true --out=g app.sngl
+grep 'versionCode = 42\n        versionName = "2.1.0-rc1"' g/app/build.gradle.kts
+grep 'xmlns:tools="http://schemas.android.com/tools"' g/app/src/main/AndroidManifest.xml
+grep '<uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />' g/app/src/main/AndroidManifest.xml
+
+# An app that says nothing is version 1.0, 1, and backed up.
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=n none.sngl
+grep 'android:versionCode="1"\n    android:versionName="1.0">' n/AndroidManifest.xml
+grep 'android:allowBackup="true"' n/AndroidManifest.xml
+! grep 'largeHeap' n/AndroidManifest.xml
+
+sngl build --target phone app.sngl
+[toolchain] exists phone
+
+# The app cannot ask for what it refuses.
+! sngl generate --target phone --opt=main=true --out=e both.sngl
+stderr 'both.sngl:\d+:\d+: the app asks for android.permission.CAMERA, and its without refuses it; say one'
+! sngl generate --target phone --opt=main=true --opt=versionCode=-1 --out=e both.sngl
+stderr 'versionCode is -1, and an app.s is from 1 to 2100000000'
+
+-- cam/cam.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+component viewport ui.node {
+    manifest.root {
+        manifest.permission(name="android.permission.CAMERA")
+        manifest.permission(name="android.permission.RECORD_AUDIO")
+    }
+    ui.text(value="camera")
+}
+-- app.sngl --
+import android "sngl:platform/android"
+import cam "./cam"
+import kt "sngl:language/kotlin"
+import ui "sngl:ui"
+
+#[android.permission("android.permission.ACCESS_FINE_LOCATION")]
+#[kt.native("java.lang.System.nanoTime")]
+func place() int64
+
+android.app #phone(
+    package="us.x.options",
+    version="2.1.0-rc1",
+    versionCode=42,
+    allowBackup=false,
+    largeHeap=true,
+    without=["android.permission.RECORD_AUDIO", "android.permission.ACCESS_FINE_LOCATION"],
+) {
+    ui.window(title="x") {
+        cam.viewport()
+        ui.text(value="{place()}")
+    }
+}
+-- none.sngl --
+import ui "sngl:ui"
+
+ui.app(name="x") {
+    ui.text(value="x")
+}
+-- both.sngl --
+import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+android.app #phone(package="us.x.both", without=["android.permission.CAMERA"]) {
+    ui.window(title="x") {
+        manifest.root {
+            manifest.permission(name="android.permission.CAMERA")
+        }
+        ui.text(value="x")
+    }
+}
+-- testrun/build/android/kotlin/phone/app.sngl/1 --
+sha256:229df3649a3590f76994175179bcfb7f
+{
+  "stdout": "phone"
+}

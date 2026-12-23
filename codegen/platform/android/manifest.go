@@ -569,6 +569,24 @@ func unreadManifest() error {
 	return ir.Decline("android", "a manifest declaration's props, and the list of a loop it is written in, are constants the build reads where the node is written; write them out, or name a const that does")
 }
 
+// withoutPermissions is els without the permissions without names, which the app
+// refuses whoever asks for them: a mark, an imported package or a library. One
+// the program asks for itself is declined.
+func withoutPermissions(els []ir.ManifestElement, without []string) ([]ir.ManifestElement, error) {
+	if len(without) == 0 {
+		return els, nil
+	}
+	var out []ir.ManifestElement
+	for _, e := range els {
+		if e.Tag != "uses-permission" || !slices.Contains(without, e.Attr("name")) {
+			out = append(out, e)
+		} else if !e.Imported && e.From == "" {
+			return nil, ir.Decline("android", "%s: the app asks for %s, and its without refuses it; say one", e.Pos, e.Attr("name"))
+		}
+	}
+	return out, nil
+}
+
 // manifestElements is everything the manifest declares but its activities,
 // merged and in written order: the permissions the program reaches and
 // extraPermissions, the services its marks declare and the service components it
@@ -685,6 +703,9 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 		}
 	}
 	if err := checkManifestShape(els, ""); err != nil {
+		return nil, err
+	}
+	if els, err = withoutPermissions(els, cfg.Without); err != nil {
 		return nil, err
 	}
 	els, err = mergeManifest(els)

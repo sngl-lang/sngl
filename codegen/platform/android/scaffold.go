@@ -1,6 +1,7 @@
 package android
 
 import (
+	"cmp"
 	"strings"
 
 	"duckfam.us/sngl/codegen"
@@ -27,6 +28,15 @@ type scaffoldData struct {
 	// Cleartext says the application is written with
 	// android:usesCleartextTraffic="true".
 	Cleartext bool
+	// VersionName and VersionCode are the app's version, as shown and as
+	// compared.
+	VersionName string
+	VersionCode int
+	NoBackup    bool
+	LargeHeap   bool
+	// Without are the permissions a Gradle build has the manifest merger
+	// leave out of what the libraries ask for.
+	Without []string
 	// Activities are the manifest's <activity> entries: the build's
 	// (Config.activities), or a batch snapshot's one per doc. Where there
 	// are none, the manifest names Go's MainActivity, the launcher.
@@ -112,6 +122,11 @@ func newScaffoldData(cfg Config) scaffoldData {
 		Activities:      cfg.activities,
 		Application:     cfg.application,
 		Cleartext:       cfg.Cleartext,
+		VersionName:     cmp.Or(cfg.Version, "1.0"),
+		VersionCode:     cmp.Or(cfg.VersionCode, 1),
+		NoBackup:        cfg.AllowBackup != nil && !*cfg.AllowBackup,
+		LargeHeap:       cfg.LargeHeap,
+		Without:         cfg.Without,
 
 		HasSerialization: cfg.Nav || cfg.bridge != nil,
 		GradleVersion:    combo.Gradle,

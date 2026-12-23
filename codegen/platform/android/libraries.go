@@ -38,10 +38,16 @@ func (r reached) wrote(path string) bool {
 	return slices.ContainsFunc(r.Files, func(e appEntry) bool { return e.path == path })
 }
 
+// maxVersionCode is the highest version the store takes.
+const maxVersionCode = 2100000000
+
 // reachedFacts are the facts of a build of pkg under cfg, with
 // extraPermissions asked for beside the ones the program reaches. The error
 // is an ir.Declined: a manifest no one build can write.
 func reachedFacts(pkg *ir.Package, cfg Config, extraPermissions ...string) (reached, error) {
+	if cfg.VersionCode < 0 || cfg.VersionCode > maxVersionCode {
+		return reached{}, ir.Decline("android", "versionCode is %d, and an app's is from 1 to %d", cfg.VersionCode, maxVersionCode)
+	}
 	els, err := manifestElements(pkg, cfg, extraPermissions...)
 	if err != nil {
 		return reached{}, err

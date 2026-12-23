@@ -40,6 +40,11 @@ type Config struct {
 
 	Cleartext bool // android:usesCleartextTraffic on the application
 
+	VersionCode int      // android:versionCode (0 = 1)
+	AllowBackup *bool    // android:allowBackup (nil = true)
+	LargeHeap   bool     // android:largeHeap on the application
+	Without     []string // permissions the app does not ask for, whoever does
+
 	// Set by the build for `sngl build`/`run` and `sngl test`.
 	Executable bool
 	Test       bool

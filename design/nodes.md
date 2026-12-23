@@ -1345,6 +1345,15 @@ declaration itself. Two things about the name that are easy to get wrong:
   (`cmd/sngl/testdata/android_manifest_nodes.txt`, `TestMergeManifest`,
   `TestMergeManifestDeclines`, `TestManifestFollowsSelection`,
   `TestWriteManifestElementEscapes`, `testdata/error_android_library.sngl`).
+- **What an app says of itself as a whole is an option of `android.app`.**
+  `version`, `versionCode`, `allowBackup`, `largeHeap` and `without` are the
+  artifact's props and not nodes, since an app has one of each and no component
+  of it may say another. The writer wrote `1.0`, `1` and `true` whatever
+  `version` said. `without` drops a permission from what is reached before the
+  merge (`withoutPermissions`), so it stands over a mark, an imported package and
+  a library alike, and the program's own node for one it refuses is declined. A
+  Gradle build's libraries are merged by Gradle, so there it is written as
+  `tools:node="remove"` (`cmd/sngl/testdata/android_app_options.txt`).
 - **A resource, an asset and a native library are nodes too, read by the walk
   the manifest's are.** `sngl:platform/android/res` and
   `sngl:platform/android/apk` declare components marked
