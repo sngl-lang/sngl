@@ -402,12 +402,13 @@ func callsIn(pkg *ir.Package, root any) []callEdge {
 // name after a prefix, and a number after that where two packages declare one
 // alike, as sngl:http and sngl:dialog do `answer`.
 func contextNames(pkg *ir.Package) map[*ir.Context]string {
-	out, seen := map[*ir.Context]string{}, map[string]int{}
+	out, taken := map[*ir.Context]string{}, map[string]bool{}
 	for _, ctx := range pkg.Contexts {
 		name := ctx.Name
-		if seen[ctx.Name]++; seen[ctx.Name] > 1 {
-			name += "_" + strconv.Itoa(seen[ctx.Name])
+		for n := 2; taken[name]; n++ {
+			name = ctx.Name + "_" + strconv.Itoa(n)
 		}
+		taken[name] = true
 		out[ctx] = name
 	}
 	return out

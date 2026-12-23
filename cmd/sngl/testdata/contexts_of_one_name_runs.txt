@@ -13,6 +13,14 @@ stdout '1 tests, 0 failures'
 sngl test --platform=bubbletea app.sngl
 stdout '1 tests, 0 failures'
 
+# A program's own context may be named as the second of one name would be.
+sngl test --platform=none numbered.sngl
+stdout '1 tests, 0 failures'
+sngl test --platform=html numbered.sngl
+stdout '1 tests, 0 failures'
+sngl test --platform=bubbletea numbered.sngl
+stdout '1 tests, 0 failures'
+
 -- app.sngl --
 import dialog "sngl:dialog"
 import http "sngl:http"
@@ -48,12 +56,54 @@ func testBothAnswered(t test.Test, c page) {
 ui.app {
     page
 }
+-- numbered.sngl --
+import dialog "sngl:dialog"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component var answer int = 1
+
+component var answer_2 string = "two"
+
+component page ui.node {
+    var said = ""
+
+    ui.button #go(text="go", @click {
+        if dialog.Alert.confirm("sure?") {
+            said = "{answer} {answer_2}"
+        }
+    })
+    ui.text(value=said)
+}
+
+func testEach(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    t.setContext(answer, 5)
+    t.setContext(answer_2, "deux")
+    c.go.click()
+    t.wait(func() => c.said != "", 2000)
+    t.assert(c.said == "5 deux")
+}
+
+ui.app {
+    page
+}
 -- testrun/bubbletea/go/app.sngl/page/1 --
 sha256:35724d9f32532ad006b6135ee132d969
 {
   "results": [
     {
       "Desc": "BothAnswered",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/numbered.sngl/page/1 --
+sha256:24bf78e0483c59c18d79c0e6a00bbf29
+{
+  "results": [
+    {
+      "Desc": "Each",
       "Passed": true
     }
   ]
@@ -74,6 +124,16 @@ sha256:ad315b83023ecb638851f853d3a6fd06
   "results": [
     {
       "Desc": "BothAnswered",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/numbered.sngl/page/1 --
+sha256:1a6b19e91c22357d9a8b77808c52425d
+{
+  "results": [
+    {
+      "Desc": "Each",
       "Passed": true
     }
   ]
