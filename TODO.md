@@ -56,8 +56,10 @@ from early iterations remains.
   and focus settle.
 - [X] Unexport `Commit__inst0`, `Greeting__inst0`, `BoxLookOf`, `LookOf`, `CssOf`, `PxOf`
   and every other generated function on gtk4, win32, bubbletea and fyne.
-- [ ] Unexport the struct and enum types (`BoxLook`). `todo` is `package ui` and its host
-  uses `ui.Todo` with JSON, so this needs `#[go.export]` on a type first.
+- [X] Unexport the struct and enum types (`BoxLook`) of a `go.library`, with
+  `#[go.export("Todo")]` naming one a host writes. In a `package main`, which nothing can
+  import, they keep the capital: lower case met a variable of the same name in a third of
+  the goldens' packages.
 - [X] Make android's `MainScreenState` `internal`, and with it its members: it exposed
   `edited__inst0`, `value__inst3`, `commit__inst0`,
   `__after_sngl_platform_android_commit__inst0`.

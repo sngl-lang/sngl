@@ -215,7 +215,7 @@ func decodeSpec(pkg *ir.Package, tag string, props map[string]ir.Expr) (*fyneSpe
 		return markupSpec(pkg, tag, props)
 	}
 	if tag == toplevelTag {
-		return toplevelSpec(props), nil
+		return toplevelSpec(pkg, props), nil
 	}
 	if sp := imageSpecFor(tag, props); sp != nil {
 		return sp, nil

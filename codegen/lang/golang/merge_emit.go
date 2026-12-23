@@ -15,7 +15,7 @@ func EmitMergeFuncs(pkg *ir.Package, structs []*ir.StructDef, sets []ir.MergeSet
 	var b strings.Builder
 	// A field written after a spread is written whatever it holds.
 	for _, set := range sets {
-		name := ExportName(set.Struct.Name)
+		name := TypeName(pkg, set.Struct.Name)
 		ft := "any"
 		if d := ir.FieldNamed(set.Struct.Fields, set.Field); d != nil {
 			ft = IRTypeToGo(pkg, d.Type)
@@ -23,8 +23,8 @@ func EmitMergeFuncs(pkg *ir.Package, structs []*ir.StructDef, sets []ir.MergeSet
 		fmt.Fprintf(&b, "func %s(base %s, v %s) %s { base.%s = v; return base }\n\n", ir.MergeSetName(set), name, ft, name, ExportName(set.Field))
 	}
 	for _, sd := range structs {
-		name := ExportName(sd.Name)
-		fmt.Fprintf(&b, "func __merge_%s(base, ov %s) %s {\n", name, name, name)
+		name := TypeName(pkg, sd.Name)
+		fmt.Fprintf(&b, "func __merge_%s(base, ov %s) %s {\n", sd.Name, name, name)
 		for _, f := range sd.Fields {
 			fn := ExportName(f.Name)
 			fmt.Fprintf(&b, "\tif %s { base.%s = ov.%s }\n", mergeWrites(pkg, f.Type, "ov."+fn), fn, fn)

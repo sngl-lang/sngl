@@ -436,7 +436,7 @@ func goMultiBaseUnitBinary(pkg *ir.Package, n *ir.Binary, left, right string) (s
 		}
 		parts = append(parts, fmt.Sprintf("%s: %s %s %s", field, lhs, op, rhs))
 	}
-	return fmt.Sprintf("%s{%s}", ExportName(ud.Name), strings.Join(parts, ", ")), true
+	return fmt.Sprintf("%s{%s}", TypeName(pkg, ud.Name), strings.Join(parts, ", ")), true
 }
 
 func (gc *GoIRContext) Unary(n *ir.Unary, operand string) string {
@@ -2251,7 +2251,7 @@ func (gc *GoIRContext) structLitTypeName(n *ir.StructLit) string {
 	if n.Type != nil && n.Type.Kind == ir.TypeStruct && n.Type.Decl.In(gc.Ctx.Pkg) != nil {
 		return typeToGo(n.Type, gc.site())
 	}
-	if name := ExportName(def.Name); name != "" {
+	if name := TypeName(gc.Ctx.Pkg, def.Name); name != "" {
 		return name
 	}
 	if len(def.Fields) == 0 {
@@ -2582,7 +2582,7 @@ func typeToGo(t *ir.Type, at site) string {
 			if sd.Foreign.Name != "" && !sd.Foreign.Marked {
 				return at.named(sd.Foreign.Path, sd.Foreign.Name)
 			}
-			if name := ExportName(sd.Name); name != "" {
+			if name := TypeName(at.pkg, sd.Name); name != "" {
 				// A box is a reference, and Go's struct a value.
 				if sd.RefBox {
 					return "*" + name
@@ -2608,7 +2608,7 @@ func typeToGo(t *ir.Type, at site) string {
 		return "any"
 	case ir.TypeEnum:
 		if ed := ir.PayloadEnum(at.pkg, t); ed != nil {
-			return ExportName(ed.Name)
+			return TypeName(at.pkg, ed.Name)
 		}
 		return "string"
 	case ir.TypeUnit:
@@ -2616,10 +2616,10 @@ func typeToGo(t *ir.Type, at site) string {
 			if ud.Builtin == ir.BuiltinDuration {
 				return "time.Duration"
 			}
-			return ExportName(ud.Name)
+			return TypeName(at.pkg, ud.Name)
 		}
 		if t.Decl.In(at.pkg) != nil {
-			return ExportName(t.Decl.In(at.pkg).SymName())
+			return TypeName(at.pkg, t.Decl.In(at.pkg).SymName())
 		}
 		return "any"
 	case ir.TypeFunc:
@@ -2741,7 +2741,7 @@ func IRLiteralToGo(pkg *ir.Package, e ir.Expr) string {
 		} else if n.Def.In(pkg) != nil {
 			name = IRTypeToGo(pkg, n.Type)
 			if name == "any" || name == "" {
-				name = ExportName(n.Def.In(pkg).Name)
+				name = TypeName(pkg, n.Def.In(pkg).Name)
 			}
 		}
 		var parts []string

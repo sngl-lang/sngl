@@ -38,8 +38,8 @@ type Model struct {
 type modelState struct {
 	newTodo             string
 	todos               []Todo
-	checked__inst0      map[string]bool
-	visible__inst0      bool
+	checked             map[string]bool
+	visible             bool
 	__effect0_live      []string
 	__effect0_desired   []string
 	__effect0_paths     []string
@@ -65,8 +65,8 @@ func New() Model {
 	m := Model{&modelState{}}
 	m.newTodo = ""
 	m.todos = []Todo{{Text: "Buy groceries"}, {Text: "Walk the dog", Done: true}, {Text: "Write SNGL docs"}}
-	m.checked__inst0 = map[string]bool{}
-	m.visible__inst0 = true
+	m.checked = map[string]bool{}
+	m.visible = true
 	m.__effect0_live = []string{}
 	m.__effect0_desired = []string{}
 	m.__effect0_paths = []string{}
@@ -136,7 +136,7 @@ func (m *Model) __effect0_enter() {
 		m.__effect0_pathAt[fmt.Sprint(index)] = len(m.__effect0_paths)
 		m.__effect0_paths = append(m.__effect0_paths, fmt.Sprint(index))
 		if __effect0_fresh {
-			m.checked__inst0[fmt.Sprint(index)] = item.Done
+			m.checked[fmt.Sprint(index)] = item.Done
 		}
 		m.__effect0_desired = append(m.__effect0_desired, fmt.Sprint(index))
 	}
@@ -272,10 +272,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !m.visible__inst0 {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -303,7 +303,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				__focusPos2 := 0
 				for index := range m.todos {
 					if m.__focusLoop2_cursor == __focusPos2 {
-						m.checked__inst0[fmt.Sprint(index)] = !m.checked__inst0[fmt.Sprint(index)]
+						m.checked[fmt.Sprint(index)] = !m.checked[fmt.Sprint(index)]
 						m.todos[index].Done = !m.todos[index].Done
 						m.__effects0_settle()
 						return
@@ -371,7 +371,7 @@ func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var parts []string
 	var part0 string
-	if m.visible__inst0 {
+	if m.visible {
 		part0Look := lipgloss.NewStyle().PaddingTop(1).PaddingRight(2).PaddingBottom(1).PaddingLeft(2)
 		part0W, _ := tui.Inner(part0Look, tui.Avail(m.width), m.height)
 		var part0Children []string
@@ -406,7 +406,7 @@ func (m Model) View() tea.View {
 		for index, item := range m.todos {
 			var part0_2_0Item string
 			var __lt0 string
-			if m.checked__inst0[fmt.Sprint(index)] {
+			if m.checked[fmt.Sprint(index)] {
 				__lt0 = "[x]"
 			} else {
 				__lt0 = "[ ]"

@@ -46,7 +46,7 @@ func EmitEnumTypeDecls(pkg *ir.Package, enums []*ir.EnumDef) string {
 		if !ed.Carries() || len(ed.TypeParams) > 0 {
 			continue
 		}
-		fmt.Fprintf(&b, "type %s struct {\n\ttag int\n", ExportName(ed.Name))
+		fmt.Fprintf(&b, "type %s struct {\n\ttag int\n", TypeName(pkg, ed.Name))
 		for _, m := range ed.Members {
 			if m.Payload != nil {
 				fmt.Fprintf(&b, "\t%s %s\n", ExportName(m.Name), IRTypeToGo(pkg, m.Payload))

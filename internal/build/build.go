@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/codegen/lang/golang"
 	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/internal/optimize"
 	"duckfam.us/sngl/internal/trust"
@@ -277,6 +278,9 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 	// A backend follows references by hand, so every body the build names is
 	// its own before one starts.
 	ir.ResolveLists(tpkg)
+	if target.Lang == "go" {
+		golang.SettleTypeNames(tpkg, target.Output != nil && target.Output.Library)
+	}
 	start = time.Now()
 	files, boilerplate, err := generate(o, tpkg, target, fileAssets, optCfg)
 	if err != nil {

@@ -320,10 +320,12 @@ func markGoAsync(m *mark) error {
 	return nil
 }
 
-// markGoExport implements #[go.export("Name")] on the program's own state and
-// functions, which there is one of: a component's are as many as its renders.
+// markGoExport implements #[go.export("Name")] on the program's own types, and
+// on its state and functions, which there is one of: a component's are as many
+// as its renders.
 func markGoExport(m *mark) error {
 	const where = "it marks a var or a func at the top of a file, or one in the program's body outside any `if`, `for` and named slot"
+	const whereType = "it marks a struct or an enum at the top of a file, not a generic one or an enum whose members carry nothing, which is a string in Go"
 	name := m.args.String("name")
 	if !token.IsIdentifier(name) || !token.IsExported(name) {
 		return fmt.Errorf("#[go.export(%q)]: the name is one Go exports, an identifier beginning with an upper-case letter", name)
@@ -354,6 +356,17 @@ func markGoExport(m *mark) error {
 		}
 		if len(d.TypeParams) > 0 || d.IsTest {
 			return fmt.Errorf("#[go.export] cannot mark func %q, which is generic or a test", d.Name)
+		}
+		d.GoExport = name
+	case *ir.StructDef:
+		if d.BodyOwner != "" || len(d.TypeParams) > 0 {
+			return fmt.Errorf("#[go.export] cannot mark struct %q; %s", d.Name, whereType)
+		}
+		d.GoExport = name
+	case *ir.EnumDef:
+		decl, _ := m.decl.(*ast.EnumDef)
+		if d.BodyOwner != "" || len(d.TypeParams) > 0 || decl == nil || !slices.ContainsFunc(decl.Members(), func(e *ast.EnumMember) bool { return e.Payload != nil }) {
+			return fmt.Errorf("#[go.export] cannot mark enum %q; %s", d.Name, whereType)
 		}
 		d.GoExport = name
 	default:

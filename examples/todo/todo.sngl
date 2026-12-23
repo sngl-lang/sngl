@@ -2,6 +2,7 @@ import go "sngl:language/go"
 import bubbletea "sngl:platform/bubbletea"
 import ui "sngl:ui"
 
+#[go.export("Todo")]
 struct Todo {
     text string = ""
     done bool = false

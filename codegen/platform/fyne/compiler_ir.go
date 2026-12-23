@@ -474,7 +474,7 @@ func newIRTemplateData(info *irAnalysis, cfg Config, widgetFields []irWidgetFiel
 	}
 
 	// `duration` is special-cased to time.Duration.
-	td.UnitDecls = golang.EmitUnitTypeDecls(info.Units) + golang.EmitEnumTypeDecls(ctx.Pkg, info.Enums)
+	td.UnitDecls = golang.EmitUnitTypeDecls(ctx.Pkg, info.Units) + golang.EmitEnumTypeDecls(ctx.Pkg, info.Enums)
 
 	helpers := golang.HelpersNeeded(ctx.Pkg)
 	for _, imp := range helpers.Imports() {
@@ -483,7 +483,7 @@ func newIRTemplateData(info *irAnalysis, cfg Config, widgetFields []irWidgetFiel
 	td.LangHelpers = helpers.Emit() + golang.EmitMergeFuncs(ctx.Pkg, ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets)
 
 	for _, sd := range info.Structs {
-		s := structData{Name: golang.ExportName(sd.Name)}
+		s := structData{Name: golang.TypeName(ctx.Pkg, sd.Name)}
 		for _, f := range sd.Fields {
 			for _, p := range golang.TypeImports(ctx.Pkg, f.Type) {
 				gc.RequireImport(p)

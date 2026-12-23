@@ -67,16 +67,16 @@ func isMultiBaseUnitType(pkg *ir.Package, t *ir.Type) bool {
 // EmitUnitTypeDecls renders Go `type` declarations for every UnitDef in
 // units, skipping the duration special-case. Output is a series of
 // top-level decls joined by blank lines.
-func EmitUnitTypeDecls(units []*ir.UnitDef) string {
+func EmitUnitTypeDecls(pkg *ir.Package, units []*ir.UnitDef) string {
 	var b strings.Builder
 	for _, u := range units {
 		switch ClassifyUnit(u) {
 		case UnitDuration:
 			continue
 		case UnitScalar:
-			fmt.Fprintf(&b, "type %s float64\n\n", ExportName(u.Name))
+			fmt.Fprintf(&b, "type %s float64\n\n", TypeName(pkg, u.Name))
 		case UnitMultiBase:
-			fmt.Fprintf(&b, "type %s struct {\n", ExportName(u.Name))
+			fmt.Fprintf(&b, "type %s struct {\n", TypeName(pkg, u.Name))
 			for _, base := range UnitBases(u) {
 				fmt.Fprintf(&b, "\t%s float64\n", ExportName(base.Name))
 			}
@@ -106,9 +106,9 @@ func LowerUnitLiteralGo(pkg *ir.Package, lit *ir.Literal) (string, bool) {
 	case UnitScalar:
 		// Reduce into the (single) base; the float64-aliased type takes
 		// a single scalar value.
-		return fmt.Sprintf("%s(%s)", ExportName(ud.Name), val), true
+		return fmt.Sprintf("%s(%s)", TypeName(pkg, ud.Name), val), true
 	case UnitMultiBase:
-		return fmt.Sprintf("%s{%s: %s}", ExportName(ud.Name), ExportName(base), val), true
+		return fmt.Sprintf("%s{%s: %s}", TypeName(pkg, ud.Name), ExportName(base), val), true
 	}
 	return "", false
 }

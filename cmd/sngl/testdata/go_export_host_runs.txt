@@ -121,12 +121,12 @@ func show(root fyne.CanvasObject) {
 	fmt.Printf("shown %s, %s\n", entry, label)
 }
 -- testrun/gorun/desk/1 --
-sha256:d89e7921d6c6eddbaf7696660383d53f
+sha256:3af48ae8c57cf2cef3a64ca657a6a076
 {
   "stdout": "state \"before\"\nshown before, draft before\nshown after, draft after\ntook \"after\"\n"
 }
 -- testrun/gorun/term/1 --
-sha256:6c50334196307718bb7755b6ca7891d2
+sha256:c4055468838f2f7d9f0e8cd2de72df28
 {
   "stdout": "state \"before\"\nshown true\ntook \"typed\"\nleft \"\"\n"
 }

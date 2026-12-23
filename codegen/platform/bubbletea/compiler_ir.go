@@ -518,11 +518,11 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config) (string, []st
 	b.WriteString(helpers.Emit())
 	b.WriteString(golang.EmitMergeFuncs(ctx.Pkg, ctx.Pkg.MergeStructs, ctx.Pkg.MergeSets))
 
-	b.WriteString(golang.EmitUnitTypeDecls(info.Units))
+	b.WriteString(golang.EmitUnitTypeDecls(ctx.Pkg, info.Units))
 	b.WriteString(golang.EmitEnumTypeDecls(ctx.Pkg, info.Enums))
 
 	for _, sd := range info.Structs {
-		fmt.Fprintf(&b, "type %s struct {\n", golang.ExportName(sd.Name))
+		fmt.Fprintf(&b, "type %s struct {\n", golang.TypeName(ctx.Pkg, sd.Name))
 		for _, f := range sd.Fields {
 			goType := golang.IRTypeToGo(ctx.Pkg, f.Type)
 			for _, p := range golang.TypeImports(ctx.Pkg, f.Type) {

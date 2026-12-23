@@ -272,6 +272,11 @@ type Package struct {
 	// Exports are the functions the generated Go package exports for its
 	// importer to call, each named as it is exported (DeclInfo.GoExport).
 	Exports []*Func `json:"-"`
+	// GoTypes is the name a Go build settled for the type it emits a
+	// declaration as, by the declaration's. One it does not hold is emitted
+	// under its own name capitalized. It is the build's to write, a library's
+	// declaration being shared by every one.
+	GoTypes map[string]string `json:"-"`
 	// RunPos is where the handler Run was made from is written, which a host
 	// names when the handler calls `run` a second time.
 	RunPos ast.Pos `json:"-"`
@@ -950,8 +955,8 @@ type DeclInfo struct {
 	// is implemented by, read when it was checked: a build that reaches the
 	// declaration compiles them in, and one that does not ships none.
 	KtSources []KtSource `json:",omitempty"`
-	// GoExport is the name `#[go.export(…)]` gives a program's var or func in
-	// the Go package the build generates.
+	// GoExport is the name `#[go.export(…)]` gives a program's var, func or
+	// type in the Go package the build generates.
 	GoExport string `json:",omitempty"`
 	// Foreign is what the declaration corresponds to outside SNGL. The tag is
 	// load-bearing: without it Foreign.Name and Name collide in the encoder

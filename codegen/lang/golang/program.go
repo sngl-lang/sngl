@@ -56,7 +56,7 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 		b.WriteString(ErrorEventDecl)
 	}
 	b.WriteString(EmitMergeFuncs(pkg, pkg.MergeStructs, pkg.MergeSets))
-	b.WriteString(EmitUnitTypeDecls(a.Units))
+	b.WriteString(EmitUnitTypeDecls(pkg, a.Units))
 	b.WriteString(EmitEnumTypeDecls(pkg, a.Enums))
 	structs := a.Structs
 	if pkg.CCalls != ir.CCallsWrapper {
@@ -69,7 +69,7 @@ func WriteProgram(fe codegen.FileEmitter, pkg *ir.Package, platform string) erro
 		}
 	}
 	for _, sd := range structs {
-		fmt.Fprintf(&b, "type %s struct {\n", ExportName(sd.Name))
+		fmt.Fprintf(&b, "type %s struct {\n", TypeName(pkg, sd.Name))
 		for _, fd := range sd.Fields {
 			for _, p := range typeImports(pkg, fd.Type, pkg.CCalls) {
 				gc.RequireImport(p)

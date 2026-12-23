@@ -1590,7 +1590,7 @@ go.library(package="editor") {
 }
 ```
 
-A var is exported as a getter and a setter, a func under the name given, so the host writes `m := editor.New()`, `m.SetDraft("…")` before it starts the program and `m.Draft()` once it has ended. The setter is a write like any other: the input shows it and an effect keyed on it runs. State the host has no business with stays unmarked, and moving it or renaming it breaks nothing.
+A var is exported as a getter and a setter, a func or a type under the name given, so the host writes `m := editor.New()`, `m.SetDraft("…")` before it starts the program and `m.Draft()` once it has ended. The setter is a write like any other: the input shows it and an effect keyed on it runs. Mark a struct the var holds as well, or the host cannot write its type. State the host has no business with stays unmarked, and moving it or renaming it breaks nothing.
 
 **What is released twice.** Nothing the compiler reaches is held, so the shapes to avoid are the ones it releases twice: a var of a component or a package assigned another var's value, a var's value pushed into a list or stored in a field, and a function that answers its argument, since the caller takes the answer for a new value. For a type with a retain the first two are what the retain is for, and the third is written `=> ref(f)`. For one without, make the value where it is held: a second var calls `open` again, a list is pushed what `open` answers, and a function that would hand back a var's value hands back its fields instead. A `#[retains]` call no component encloses is refused outright; the specification's *Owned values* has the rules.
 

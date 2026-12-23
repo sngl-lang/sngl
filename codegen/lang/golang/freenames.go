@@ -25,6 +25,9 @@ type freeNames struct {
 
 func newFreeNames(pkg *ir.Package) *freeNames {
 	n := &freeNames{pkg: pkg, taken: programNames(pkg), funcs: map[string]string{}}
+	for _, d := range typeDecls(pkg) {
+		n.taken[TypeName(pkg, d.Name)] = true
+	}
 	for _, fn := range pkg.Funcs {
 		if fn.IsMethod() && LiftsToFreeFunc(pkg, fn) {
 			n.funcs[liftedKey(fn.RecvName(), fn.Name)] = n.claim(fn.RecvName() + ExportName(fn.Name))
@@ -41,17 +44,65 @@ func (n *freeNames) add(fn *ir.Func) {
 	n.funcs[fn.Name] = n.claim(fn.Name)
 }
 
-func (n *freeNames) claim(name string) string {
+func (n *freeNames) claim(name string) string { return n.claimWith(name, "Func") }
+
+func (n *freeNames) claimWith(name, suffix string) string {
 	name = unexportName(name)
 	for n.taken[name] || emitterNames[name] || token.IsKeyword(name) || types.Universe.Lookup(name) != nil {
-		name += "Func"
+		name += suffix
 	}
 	n.taken[name] = true
 	return name
 }
 
+// SettleTypeNames gives each type pkg declares the Go name a build emits it
+// under: what #[go.export] says, and in a library, whose importer would
+// otherwise see it, its own name unexported.
+//
+// A command keeps the capital, since nothing can import one and a variable is
+// so often named after its type (`look Look`).
+func SettleTypeNames(pkg *ir.Package, library bool) {
+	n := &freeNames{pkg: pkg, taken: programNames(pkg)}
+	pkg.GoTypes = map[string]string{}
+	for _, d := range typeDecls(pkg) {
+		switch {
+		case d.Foreign.Name != "" && !d.Foreign.Marked:
+		case d.GoExport != "":
+			pkg.GoTypes[d.Name] = d.GoExport
+		case library:
+			pkg.GoTypes[d.Name] = n.claimWith(d.Name, "Type")
+		}
+	}
+}
+
+// typeDecls is each type a build of pkg may declare.
+func typeDecls(pkg *ir.Package) []*ir.DeclInfo {
+	var out []*ir.DeclInfo
+	for _, sd := range pkg.Structs {
+		out = append(out, &sd.DeclInfo)
+	}
+	for _, sd := range libraryCStructs(pkg) {
+		out = append(out, &sd.DeclInfo)
+	}
+	for _, ed := range pkg.Enums {
+		out = append(out, &ed.DeclInfo)
+	}
+	for _, ud := range pkg.Units {
+		out = append(out, &ud.DeclInfo)
+	}
+	return out
+}
+
+// TypeName is the Go type a build of pkg emits the declaration name is as.
+func TypeName(pkg *ir.Package, name string) string {
+	if pkg != nil && pkg.GoTypes[name] != "" {
+		return pkg.GoTypes[name]
+	}
+	return ExportName(name)
+}
+
 // programNames is every name pkg's own declarations, locals and imports put in
-// a scope a free function is called from.
+// a scope a free function is called from, its types' aside.
 func programNames(pkg *ir.Package) map[string]bool {
 	out := map[string]bool{}
 	foreign := func(f *ir.Foreign) {
@@ -60,14 +111,7 @@ func programNames(pkg *ir.Package) map[string]bool {
 		}
 	}
 	for _, sd := range pkg.Structs {
-		out[ExportName(sd.Name)] = true
 		foreign(&sd.Foreign)
-	}
-	for _, ed := range pkg.Enums {
-		out[ExportName(ed.Name)] = true
-	}
-	for _, ud := range pkg.Units {
-		out[ExportName(ud.Name)] = true
 	}
 	for _, v := range pkg.Vars {
 		out[v.Name] = true

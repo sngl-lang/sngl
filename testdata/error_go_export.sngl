@@ -37,7 +37,7 @@ var Same = 0
 #[go.export("First")] // ERROR(check) "#[go.export] cannot mark func \"first\", which is generic or a test"
 func first[T any](xs list[T]) => xs[0]
 
-#[go.export("Point")] // ERROR(check) "#[go.export] cannot mark a struct"
+#[go.export("Point")]
 struct Point {
     x int
 
@@ -45,7 +45,28 @@ struct Point {
     func double() => this.x * 2
 }
 
+#[go.export("Point")] // ERROR(check) "#[go.export(\"Point\")]: another #[go.export] already makes Point"
+struct Counted {
+    n int
+}
+
+#[go.export("Box")] // ERROR(check) "#[go.export] cannot mark struct \"Box\""
+struct Box[T any] {
+    held T
+}
+
+#[go.export("Suit")] // ERROR(check) "#[go.export] cannot mark enum \"Suit\"; it marks a struct or an enum at the top of a file, not a generic one or an enum whose members carry nothing"
+enum Suit { hearts, spades }
+
+#[go.export("Answer")]
+enum Answer { yes int, no string }
+
 func local() int {
+    #[go.export("Inner")] // ERROR(check) "#[go.export] cannot mark struct \"Inner\""
+    struct Inner {
+        x int
+    }
+
     #[go.export("Local")] // ERROR(check) "#[go.export] cannot mark var \"n\", which is not there exactly once while the program runs"
     var n = 1
     return n

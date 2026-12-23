@@ -546,6 +546,15 @@ setter's, and gives a marked func the name for its own rather than a wrapper.
 - A name the package declares already declines the build; the checker, which has
   no target, refuses only what no Go package could hold.
 
+A type is unexported in a `go.library` build alone. Nothing imports a
+`package main`, and a type in lower case meets the variables: `look Look` is how
+a third of the goldens' packages read, each wanting a suffix. In a library
+`SettleTypeNames` gives those a `Type` suffix and keeps the names on the build
+(`Package.GoTypes`), a library's declaration being shared by every build. Every
+generator spells a type through `golang.TypeName`; the fields keep their
+capitals, since a host's `encoding/json` reads them. An unmarked struct is still
+usable through a getter (`testdata/go_export_types.txtar`).
+
 A function nothing names begins in lower case, which puts it where Go looks up
 everything else: a func `layout` is shadowed by the package fyne's emitter
 imports, `init` and `len` are Go's own, and a local `total` hides the func a

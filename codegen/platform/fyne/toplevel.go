@@ -22,7 +22,7 @@ const toplevelTag = "Toplevel"
 // KeyPress, which fynelayout cannot name, so it is attached through
 // HearKeys, generic over the struct's shape. A test's key is heard by the
 // handler and then, unless stopped, pressed in the window (PressKey).
-func toplevelSpec(props map[string]ir.Expr) *fyneSpec {
+func toplevelSpec(pkg *ir.Package, props map[string]ir.Expr) *fyneSpec {
 	return &fyneSpec{
 		New:       fyneNative{Path: fyneLayoutImportPath, Name: "NewToplevel"},
 		GoType:    fyneNative{Path: fyneLayoutImportPath, Name: "*Toplevel"},
@@ -35,7 +35,7 @@ func toplevelSpec(props map[string]ir.Expr) *fyneSpec {
 			"visible": {Field: "OnVisible", Signature: "func(visible bool)"},
 			"key": {
 				Field:     "OnKey",
-				Signature: "func(e KeyPress, stop func())",
+				Signature: "func(e " + golang.TypeName(pkg, "KeyPress") + ", stop func())",
 				Set:       fyneNative{Path: fyneLayoutImportPath, Name: "HearKeys"},
 				Press:     fyneNative{Path: fyneLayoutImportPath, Name: "PressKey"},
 			},

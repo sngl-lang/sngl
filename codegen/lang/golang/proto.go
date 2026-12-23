@@ -65,7 +65,7 @@ func recordProtoHelpers(h *HelperSet, e ir.Expr) {
 func protoFuncName(pkg *ir.Package, n *ir.Codec) string {
 	name := IRTypeToGo(pkg, n.Type)
 	if ed, ok := n.Type.Decl.In(pkg).(*ir.EnumDef); ok && !ed.Carries() {
-		name = ExportName(ed.Name)
+		name = TypeName(pkg, ed.Name)
 	}
 	var b strings.Builder
 	for _, r := range name {

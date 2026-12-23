@@ -23,14 +23,33 @@ func installExports(pkg *ir.Package, t Target) error {
 	for _, n := range goPackageNames {
 		taken[n] = true
 	}
+	var types []*ir.DeclInfo
 	for _, sd := range pkg.Structs {
-		taken[golang.ExportName(sd.Name)] = true
+		types = append(types, &sd.DeclInfo)
 	}
 	for _, ed := range pkg.Enums {
-		taken[golang.ExportName(ed.Name)] = true
+		types = append(types, &ed.DeclInfo)
 	}
 	for _, ud := range pkg.Units {
-		taken[golang.ExportName(ud.Name)] = true
+		types = append(types, &ud.DeclInfo)
+	}
+	library := t.Output != nil && t.Output.Library
+	for _, d := range types {
+		if d.GoExport == "" && !library {
+			taken[golang.ExportName(d.Name)] = true
+		}
+	}
+	declines := func(name string) error {
+		return ir.Decline(t.Platform, "#[go.export] names %s, which the generated package declares already; choose another name", name)
+	}
+	for _, d := range types {
+		if d.GoExport == "" {
+			continue
+		}
+		if taken[d.GoExport] {
+			return declines(d.GoExport)
+		}
+		taken[d.GoExport] = true
 	}
 	vars := checker.ProgramVars(pkg)
 	for _, v := range vars {
@@ -43,7 +62,7 @@ func installExports(pkg *ir.Package, t Target) error {
 	}
 	export := func(fn *ir.Func) error {
 		if taken[fn.Name] {
-			return ir.Decline(t.Platform, "#[go.export] names %s, which the generated package declares already; choose another name", fn.Name)
+			return declines(fn.Name)
 		}
 		pkg.Exports = append(pkg.Exports, fn)
 		return nil
