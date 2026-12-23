@@ -2236,7 +2236,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 			g.written = map[string]bool{}
 		}
 		g.written[id] = true
-		fmt.Fprintf(b, " id=%q", id)
+		fmt.Fprintf(b, " %s=%q", g.idAttr(id), id)
 	}
 	for _, rule := range classRules(g.pkg, n) {
 		g.AddStyle(rule)
@@ -2746,7 +2746,7 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	}
 	sort.Strings(loweredRefs)
 	for _, id := range loweredRefs {
-		fmt.Fprintf(b, "const %s = document.getElementById(%q);\n", id, id)
+		fmt.Fprintf(b, "const %s = document.querySelector('[data-sngl-id=%q]');\n", id, id)
 	}
 	if len(refs) > 0 || len(loweredRefs) > 0 {
 		b.WriteString("\n")
@@ -4073,6 +4073,15 @@ func splitJSConcat(s string) []string {
 	return parts
 }
 
+// idAttr is the attribute naming the element id is of. A name the compiler
+// gave, `text1`, may be an `id` the program writes, so it is no `id`.
+func (g *htmlGen) idAttr(id string) string {
+	if g.pkg.LoweredID(id) {
+		return "data-sngl-id"
+	}
+	return "id"
+}
+
 // writeUserAttrs emits a node's user-specified id in test mode. Its class is
 // every build's.
 func (g *htmlGen) writeUserAttrs(b *strings.Builder, internalID string, n *ir.NodeInst) {
@@ -4387,7 +4396,7 @@ func (g *htmlGen) renderDialog(b *strings.Builder, n *ir.NodeInst, depth int) {
 		g.dialogElems[n.ID] = id
 	}
 	title, _ := codegen.IRLiteralString(n.Prop(windowTitle))
-	fmt.Fprintf(b, "%s<dialog id=%q", indent, id)
+	fmt.Fprintf(b, "%s<dialog %s=%q", indent, g.idAttr(id), id)
 	fmt.Fprintf(b, " aria-label=\"%s\">\n", html.EscapeString(title))
 	close := g.nodeID(&ir.NodeInst{Name: "html.button"})
 	fmt.Fprintf(b, "%s  <header>\n%s    <span>%s</span>\n", indent, indent, escapeTextContent(title))

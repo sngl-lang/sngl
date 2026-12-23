@@ -1,14 +1,11 @@
 A page's markup shows what its state starts as, and the script holds only what
 changes it: the first text of a node is written in the markup, not filled in as
-the page starts, an element is found by its `id`, and state nothing in the
-script names is not in it.
+the page starts, and state nothing in the script names is not in it.
 
 targets html
 
 deny out/none/html/index.html `__sngl_init` -- the text is in the markup
-deny out/none/html/index.html `data-sngl-id` -- an element is named once, by its id
 deny out/none/html/index.html `visible` -- the page's window is never hidden, and nothing reads that it is not
-deny out/none/html/index.html `document\.querySelector` -- getElementById finds an id
 
 -- app.sngl --
 import "sngl:ui"
@@ -39,7 +36,7 @@ body { font-family: system-ui, sans-serif; }
 </head><body>
 
 <div style="display:flex;flex-direction:column">
-  <span id="text1">pressed 0 times, &lt;never&gt;</span>
+  <span data-sngl-id="text1">pressed 0 times, &lt;never&gt;</span>
   <button id="$1">
     <span>press</span>
   </button>
@@ -52,7 +49,7 @@ body { font-family: system-ui, sans-serif; }
     clicks: 0
   };
   var $1 = document.getElementById("$1");
-  var text1 = document.getElementById("text1");
+  var text1 = document.querySelector('[data-sngl-id="text1"]');
   $1.addEventListener("click", function() {
     state.clicks = state.clicks + 1;
     text1.textContent = "pressed " + String(state.clicks) + " times, <" + (state.clicks === 0 ? "never" : "yes") + ">";
@@ -61,4 +58,4 @@ body { font-family: system-ui, sans-serif; }
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:cf7150fbe8a71e3c5ce94f002137e6c2
+pass sha256:6dce69b162a86fa9c3257ce1705d6914
