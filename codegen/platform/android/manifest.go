@@ -457,19 +457,14 @@ func selfEntry(e ir.ManifestElement, kind, class string) (ir.ManifestElement, er
 	return out, checkManifestShape(out.Children, kind)
 }
 
-// activitySelves are the entries manifest.self says of each activity among
-// classes, by its class. One the program shows in no activity it writes is
-// the one activity's there is, as a #[kt.override] func is (hostClasses); of
-// several it could be any, and is declined.
-func activitySelves(pkg *ir.Package, classes []hostClass) (map[string][]ir.ManifestElement, error) {
-	if len(pkg.Reached.Selves) == 0 {
+// activitySelves are the entries manifest.self says of each of activities, by
+// its class. One the program shows in no activity it writes is the one
+// activity's there is, as a #[kt.override] func is (hostClasses), or, where the
+// build reaches none, the agent's launcher's; of several it could be any, and
+// is declined.
+func activitySelves(pkg *ir.Package, activities []*ir.HostClass) (map[string][]ir.ManifestElement, error) {
+	if pkg == nil || len(pkg.Reached.Selves) == 0 {
 		return nil, nil
-	}
-	var activities []*ir.HostClass
-	for i := range classes {
-		if classes[i].Decl.Kind == "activity" {
-			activities = append(activities, classes[i].Decl)
-		}
 	}
 	out := map[string][]ir.ManifestElement{}
 	for _, s := range pkg.Reached.Selves {
@@ -477,6 +472,8 @@ func activitySelves(pkg *ir.Package, classes []hostClass) (map[string][]ir.Manif
 		switch {
 		case s.Kind == "" && len(activities) == 1:
 			class = activities[0].Name
+		case s.Kind == "" && len(activities) == 0:
+			class = agentLauncher
 		case s.Kind == "" && len(activities) > 1:
 			return nil, ir.Decline("android", "%s: manifest.self is rendered in no activity, and the app has %d (%s); render it inside the one it speaks of", s.Entry.Pos, len(activities), activityNames(activities))
 		case s.Kind != "" && s.Kind != "activity":
@@ -493,10 +490,9 @@ func activitySelves(pkg *ir.Package, classes []hostClass) (map[string][]ir.Manif
 
 // manifestElements is everything the manifest declares but its activities,
 // merged and in written order: the permissions the program reaches and
-// extraPermissions, the services its marks declare with the filters of each
-// service component, and the manifest
-// declarations it reaches, and what the manifests of the toolchain's own
-// libraries declare (androidtc.LibManifests). A declaration a library
+// extraPermissions, the services its marks declare and the service components it
+// renders, the manifest declarations it reaches, and what the manifests of the
+// toolchain's own libraries declare (androidtc.LibManifests). A declaration a library
 // brought (From) is written only where the build is built with that library
 // at that version, and never by a Gradle build, whose libraries say their
 // own.
@@ -525,7 +521,7 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 		els = append(els, ir.ManifestElement{Tag: "uses-permission", Attrs: []ir.ManifestAttr{{Name: "name", Value: p}}})
 	}
 	// What a manifest.self says of a service component, merged below with the
-	// entry its mark declares. An activity's are its own (activitySelves).
+	// entry its class has where it is rendered. An activity's are its own (activitySelves).
 	speaks := map[string]bool{}
 	for _, s := range pkg.Reached.Selves {
 		if s.Kind == "" || s.Kind == "activity" {
@@ -534,6 +530,9 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 		e, err := selfEntry(s.Entry, s.Kind, s.Class)
 		if err != nil {
 			return nil, err
+		}
+		if isLauncher(e.Children) {
+			return nil, ir.Decline("android", "%s: the launcher starts an activity, and %s is a service", e.Children[0].Pos, s.Class)
 		}
 		speaks["."+s.Class] = true
 		els = append(els, e)
@@ -553,12 +552,6 @@ func manifestElements(pkg *ir.Package, cfg Config, extraPermissions ...string) (
 			e.Children = []ir.ManifestElement{{Tag: "intent-filter", Children: []ir.ManifestElement{
 				{Tag: "action", Attrs: []ir.ManifestAttr{{Name: "name", Value: s.Action}}},
 			}}}
-		}
-		// A service component's own filters, beside its action's.
-		for _, f := range pkg.Reached.Filters {
-			if f.Class == s.Class {
-				e.Children = append(e.Children, f.Filter)
-			}
 		}
 		els = append(els, e)
 	}
@@ -618,7 +611,7 @@ func manifestValue(value, appPackage string) string {
 }
 
 // launcherFilter is the intent filter the launcher starts an activity by:
-// action MAIN, category LAUNCHER (#[android.launcher]).
+// action MAIN, category LAUNCHER (android.launcher).
 func launcherFilter() ir.ManifestElement {
 	return ir.ManifestElement{Tag: "intent-filter", Children: []ir.ManifestElement{
 		{Tag: "action", Attrs: []ir.ManifestAttr{{Name: "name", Value: launcherAction}}},

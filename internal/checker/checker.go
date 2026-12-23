@@ -472,10 +472,6 @@ type checker struct {
 	// #[android.component] said, held for checkHostClass to pair.
 	selfMarks      map[*ir.Var]selfMark
 	componentMarks map[*ir.Component]componentMark
-	// filterMarks are the intent filters #[android.intentFilter] and
-	// #[android.launcher] said of each component, in the order written, held
-	// for checkHostClass to put on its class. Made at the first.
-	filterMarks map[*ir.Component][]filterMark
 	// ktOverrides is where each func's #[kt.override] was written, held for
 	// checkKtOverrides to report at.
 	ktOverrides map[*ir.Func]ast.Pos

@@ -25,12 +25,9 @@ type ReachedMarks struct {
 	// way nothing here reads -- a prop handed down, a call -- for the build
 	// to decline rather than leave the library out.
 	UnreadLibrary bool `json:",omitempty"`
-	// Services are the #[android.service] declarations, and the service
-	// components (HostClass.Service) rendered.
+	// Services are the #[android.service] declarations, and the class of each
+	// service component rendered.
 	Services []AndroidService `json:",omitempty"`
-	// Filters are the intent filters of the service components rendered
-	// (HostClass.Filters), each with the class it is of.
-	Filters []ClassFilter `json:",omitempty"`
 	// Manifest are the manifest declarations reached (a node of a component
 	// marked #[manifest.element]), each as written and in the order found, a
 	// portal's being what it holds: merging the ones that name one entry is the
@@ -179,22 +176,11 @@ func (e ClassEntry) equal(o ClassEntry) bool {
 	return e.Kind == o.Kind && e.Class == o.Class && e.Entry.equal(o.Entry)
 }
 
-// ClassFilter is an intent filter of a service component: Class is the
-// service's, as AndroidService.Class spells it.
-type ClassFilter struct {
-	Class  string
-	Filter ManifestElement
-}
-
-func (f ClassFilter) equal(o ClassFilter) bool {
-	return f.Class == o.Class && f.Filter.equal(o.Filter)
-}
-
 // NoteReachedMarks records on pkg what the declarations its body reaches
 // carry, following each call into the func it calls and each node into the
 // component it instantiates. It adds to what is there, so a later phase may
-// note again.
-func NoteReachedMarks(pkg *Package) {
+// note again. platform and language are the target whose overrides are read.
+func NoteReachedMarks(pkg *Package, platform, language string) {
 	seen := map[Symbol]bool{}
 	var visit func(n Node) error
 	addService := func(s AndroidService) {
@@ -223,6 +209,7 @@ func NoteReachedMarks(pkg *Package) {
 	// Whether a node reached is a manifest declaration, which are then read an
 	// instance at a time.
 	declares := false
+	mr := manifestReach{pkg: pkg, platform: platform, language: language, holds: map[*Component]bool{}, called: map[*Func]bool{}, slots: map[*Component]map[string]*HostClass{}}
 	visit = func(n Node) error {
 		switch x := n.(type) {
 		case *Call:
@@ -279,14 +266,12 @@ func NoteReachedMarks(pkg *Package) {
 				// A service component is its own manifest entry, where it is
 				// rendered: it draws nothing, and the lowering drops the node.
 				if c.HostClass != nil && c.HostClass.Kind == "service" {
-					addService(c.HostClass.Service)
-					for _, f := range c.HostClass.Filters {
-						cf := ClassFilter{Class: c.HostClass.Service.Class, Filter: f}
-						if !slices.ContainsFunc(pkg.Reached.Filters, cf.equal) {
-							pkg.Reached.Filters = append(pkg.Reached.Filters, cf)
-						}
-					}
+					addService(AndroidService{Class: "." + c.HostClass.Name})
 				}
+				// What a target's override calls is read once it is lowered: a
+				// branch of it that folds away needs no permission. Only what it
+				// declares, whose nodes lowering drops, is read here.
+				declares = declares || len(c.Stmts) == 0 && mr.reaches(c)
 				return Walk(c.Stmts, visit)
 			}
 		}
@@ -303,7 +288,6 @@ func NoteReachedMarks(pkg *Package) {
 	}
 	from(visit)
 	if declares {
-		mr := manifestReach{pkg: pkg, holds: map[*Component]bool{}, called: map[*Func]bool{}, slots: map[*Component]map[string]*HostClass{}}
 		from(mr.visit(nil, nil))
 	}
 }
@@ -314,12 +298,25 @@ func NoteReachedMarks(pkg *Package) {
 // entries.
 type manifestReach struct {
 	pkg *Package
+	// platform and language are the target whose overrides are read.
+	platform, language string
 	// holds memoizes reaches.
 	holds map[*Component]bool
 	// called are the funcs walked: a call binds nothing a declaration reads.
 	called map[*Func]bool
 	// slots memoizes slotClasses.
 	slots map[*Component]map[string]*HostClass
+}
+
+// body is what c renders on the target: its own body, or for a component with
+// none its override there, which it is handed only as it is lowered.
+func (mr *manifestReach) body(c *Component) []Stmt {
+	if len(c.Stmts) == 0 {
+		if ov, ok := ComponentOverride(c, mr.platform, mr.language); ok {
+			return ov.Stmts
+		}
+	}
+	return c.Stmts
 }
 
 // visit is the callback of a walk of statements whose props in binds. A
@@ -377,7 +374,7 @@ func (mr *manifestReach) visit(in *manifestScope, class *HostClass) func(Node) e
 					if c.HostClass != nil {
 						own = c.HostClass
 					}
-					_ = Walk(c.Stmts, mr.visit(in.bind(pkg, x, c), own))
+					_ = Walk(mr.body(c), mr.visit(in.bind(pkg, x, c), own))
 				}
 				shown := mr.slotClasses(c)
 				if len(shown) == 0 {
@@ -481,7 +478,7 @@ func (mr *manifestReach) slotClasses(c *Component) map[string]*HostClass {
 			return nil
 		}
 	}
-	_ = Walk(c.Stmts, visit(c.HostClass))
+	_ = Walk(mr.body(c), visit(c.HostClass))
 	mr.slots[c] = out
 	return out
 }
@@ -554,12 +551,12 @@ func (mr *manifestReach) reaches(c *Component) bool {
 			}
 			if !known && !walked[cc] {
 				walked[cc] = true
-				return Walk(cc.Stmts, visit)
+				return Walk(mr.body(cc), visit)
 			}
 		}
 		return nil
 	}
-	_ = Walk(c.Stmts, visit)
+	_ = Walk(mr.body(c), visit)
 	mr.holds[c] = found
 	if !found {
 		for sym := range walked {

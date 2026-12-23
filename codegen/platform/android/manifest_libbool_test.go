@@ -45,7 +45,7 @@ func manifestOf(t *testing.T, components []string, body string) ([]ir.ManifestEl
 		t.Fatalf("check: %s\n%s", firstError(diags), src)
 	}
 	b := ir.BuildOf(pkg, "android", "kotlin")
-	ir.NoteReachedMarks(b)
+	ir.NoteReachedMarks(b, "android", "kotlin")
 	gradle := false
 	return manifestElements(b, Config{Package: "test.sngl.app", Gradle: &gradle}.withDefaults())
 }

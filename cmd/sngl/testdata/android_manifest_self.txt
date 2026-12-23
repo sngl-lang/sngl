@@ -33,12 +33,12 @@ import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
 #[android.component(activity)]
-#[android.launcher]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self("MainActivity")]
     var self android.ComponentActivity
 
     manifest.self(configChanges="orientation|screenSize", supportsPictureInPicture=true)
+    android.launcher()
     android.host(self) { android.theme { surfaces } }
 }
 

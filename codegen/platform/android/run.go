@@ -411,7 +411,7 @@ func launchComponent(dir, pkg string) (string, error) {
 		}
 		break
 	}
-	return "", ir.Decline("android", "the app has no launcher: no activity in %s carries the MAIN/LAUNCHER intent filter; add #[android.launcher] to the activity component to start", pkg)
+	return "", ir.Decline("android", "the app has no launcher: no activity in %s carries the MAIN/LAUNCHER intent filter; write android.launcher() in the activity to start", pkg)
 }
 
 // launcherActivity is the android:name of the manifest's activity with an

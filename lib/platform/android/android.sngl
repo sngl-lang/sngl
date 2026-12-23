@@ -6,6 +6,7 @@ import build "sngl:build"
 import shapes "sngl:ui/draw"
 import kt "sngl:language/kotlin"
 import gen "sngl:x/gen"
+import manifest "sngl:platform/android/manifest"
 import ir "sngl:internal/ir"
 
 // A service the app declares in its manifest wherever the marked declaration
@@ -22,14 +23,12 @@ func service(class string, foregroundServiceType string = "", action string = ""
 enum ComponentKind { activity, service, application }
 
 // Says which Android app component the class a component is (`#[kt.self]`)
-// is, which is how it is built and what the manifest says of it. An
-// `activity`'s body is its content. A `service` draws nothing, so its body
-// holds only nodes that declare; its manifest entry is written from the other arguments, as
-// `#[service]`'s is, which an activity does not take. An `application` is the
-// app's `Application`: it draws nothing and holds no state but its self, and
-// its funcs run before the process's state is made, so one reads and writes no
-// state and calls none that does (a `#[kt.native]` func and `appContext()` are
-// fine). It takes no arguments but the kind.
+// is, which is how it is built. An `activity`'s body is its content. A
+// `service` draws nothing, so its body holds only nodes that declare. An
+// `application` is the app's `Application`: it draws nothing and holds no state
+// but its self, and its funcs run before the process's state is made, so one
+// reads and writes no state and calls none that does (a `#[kt.native]` func and
+// `appContext()` are fine).
 //
 //     #[android.component(application)]
 //     component app ui.node {
@@ -42,28 +41,31 @@ enum ComponentKind { activity, service, application }
 //         }
 //     }
 //
-//     #[android.component(service, foregroundServiceType="mediaPlayback",
-//                         action="androidx.media3.session.MediaSessionService")]
+// What the manifest says of an activity or a service is a `manifest.self` in
+// it (`sngl:platform/android/manifest`), or in what it shows:
+//
+//     #[android.component(service)]
 //     component playbackService ui.node {
 //         #[kt.self]
 //         var self MediaSessionService
+//
+//         manifest.self(foregroundServiceType="mediaPlayback") {
+//             manifest.intentFilter {
+//                 manifest.action(name="androidx.media3.session.MediaSessionService")
+//             }
+//         }
 //         …
 //     }
 //
-// An activity takes `exported`, `launchMode`, `configChanges` and
-// `supportsPictureInPicture`, its manifest entry's own; a service takes
-// `foregroundServiceType`, `action` and `exported`, and an application none.
 // An activity is exported where it says so, or says nothing and has an intent
-// filter. `android.app`'s launchMode, configChanges and
-// supportsPictureInPicture are the launcher's where its mark leaves one
-// unset.
+// filter, and a service only where it says so.
 //
 // The mark and the `#[kt.self]` var go together: one without the other is an
 // error. A service is in the app where it is rendered, as `library` is: one
 // never rendered has no class and no entry, and one rendered in two places is
 // the process's one instance. A build declines one rendered under an `if` or
 // a `for`, which would be one per showing.
-func component(kind ComponentKind, foregroundServiceType string = "", action string = "", exported bool = false, launchMode string = "", configChanges string = "", supportsPictureInPicture bool = false) ir.Macro
+func component(kind ComponentKind) ir.Macro
 
 // Says a component's instances each name a Maven library: its coordinate in
 // the one prop named and the SHA-256 of its file in the other, which is what
@@ -72,28 +74,34 @@ func component(kind ComponentKind, foregroundServiceType string = "", action str
 // the library needs the JVM tools, as `library`'s does.
 func libraryFrom(coord string, sha256 string, jvm string = "") ir.Macro
 
-// An intent filter of the activity or service component it marks: one mark,
-// one `<intent-filter>`, holding an `<action>` for each of `actions` (one or
-// more), a `<category>` for each of `categories`, and a `<data>` for each
-// scheme, host, path, path prefix and MIME type, each holding that one
-// attribute. A deep link opens the activity for a web address:
-//
-//     #[android.component(activity)]
-//     #[android.launcher]
-//     #[android.intentFilter(actions=["android.intent.action.VIEW"],
-//                            categories=["android.intent.category.DEFAULT", "android.intent.category.BROWSABLE"],
-//                            schemes=["https"], hosts=["example.com"])]
-//     component main(surfaces ...component ui.surface) ui.surface { … }
-//
-// An activity with a filter is exported, and one with none is not. A
-// service's filters stand beside the one its `action` says. Two marks that
-// say the same filter are one.
-func intentFilter(actions list[string], categories list[string] = [], schemes list[string] = [], hosts list[string] = [], paths list[string] = [], pathPrefixes list[string] = [], mimeTypes list[string] = []) ir.Macro
+// Says the component it marks makes the activity around it the one the
+// launcher starts: what an `app` holding no activity of the program's own puts
+// in the library's.
+func launches() ir.Macro
 
-// The activity it marks is the one the launcher starts: the MAIN/LAUNCHER
-// intent filter, by name. `activity` carries it, and a program's own
-// activity that is to be launched says so.
-func launcher() ir.Macro
+// Makes the activity around it the one the launcher starts, by the intent
+// filter the launcher asks for:
+//
+//     android.app #phone(package="us.example.player") {
+//         android.activity {
+//             android.launcher()
+//             ui.window(title="Player") { … }
+//         }
+//         settings { ui.window(title="Settings") { … } }
+//     }
+//
+// `ui.app`, and an `android.app` with no activity written in it, hold it
+// already. An app has one, and a build of an app with none has nothing for
+// `sngl run` to start.
+#[launches]
+const component launcher[F any] F {
+    manifest.self {
+        manifest.intentFilter {
+            manifest.action(name="android.intent.action.MAIN")
+            manifest.category(name="android.intent.category.LAUNCHER")
+        }
+    }
+}
 
 // A Maven library the app is built with, by its coordinate and the SHA-256
 // of its file:
@@ -149,7 +157,8 @@ const component library[F any](
 // The host tells the activity, which the component overrides to hear
 // (`#[kt.override]`), and the content is written against the value like any
 // other, so what to show in picture-in-picture is the program's to decide.
-// The app says it may be shown so with `supportsPictureInPicture`. It is a
+// The activity says it may be shown so with
+// `manifest.self(supportsPictureInPicture=true)`. It is a
 // node in the window rather than part of `activity`, so a test, which
 // composes the window and not the activity, reaches it.
 component pictureInPicture(content component(pictureInPictureMode bool) ui.node) ui.node {
@@ -172,52 +181,42 @@ component pictureInPicture(content component(pictureInPictureMode bool) ui.node)
 #[gen.name("android", language="kotlin")]
 const component app(
     // Display name for the app.
-    name                     const string,
+    name           const string,
     // Path to a launcher icon (SVG or PNG), relative to the project dir.
-    icon                     const string,
+    icon           const string,
     // Path of an SVG drawn for the themed icon, relative to the project dir;
     // unset, the icon's own foreground is tinted.
-    iconMonochrome           const string,
+    iconMonochrome const string,
     // Short description of the app.
-    description              const string,
+    description    const string,
     // Semantic version string, the manifest's versionName.
-    version                  const string,
+    version        const string,
     // Emit tests beside the application code.
-    test                     const bool,
+    test           const bool,
     // Kotlin package / Android application ID.
-    package                  const string,
+    package        const string,
     // Theme accent color (hex).
-    color                    const string,
+    color          const string,
     // Build through Gradle (true), without it (false), or choose (null).
-    gradle                   const option[bool] = null,
+    gradle         const option[bool] = null,
     // Build with the JVM compilers (true), the native ones (false), or
     // choose (null).
-    jvm                      const option[bool] = null,
+    jvm            const option[bool] = null,
     // Toolchain combo, "stable" (default) or "next".
-    toolchain                const string,
+    toolchain      const string,
     // Override compileSdk / targetSdk (0 = combo default).
-    sdk                      const int,
+    sdk            const int,
     // Override minSdk (0 = default 26).
-    minSdk                   const int,
+    minSdk         const int,
     // Override the Gradle distribution version.
-    gradleVersion            const string,
-    // Whether the activity may be shown picture-in-picture: the manifest's
-    // android:supportsPictureInPicture.
-    supportsPictureInPicture const bool,
-    // The configuration changes the activity handles itself instead of being
-    // made again, as the manifest joins them:
-    // "orientation|screenSize|smallestScreenSize|screenLayout".
-    configChanges            const string,
-    // How the activity is launched: the manifest's android:launchMode
-    // ("singleTask", "singleTop").
-    launchMode               const string,
+    gradleVersion  const string,
     // Lets the app's Kotlin HTTP stacks (OkHttp, Media3, Coil) load `http://`:
     // the manifest's android:usesCleartextTraffic. Off, as the platform is from
     // API 28; set it in source, or `--opt cleartext=true` for a dev build.
-    cleartext                const bool,
+    cleartext      const bool,
     // Whether the app is light, dark, or follows the device.
-    theme                    const Theme = Theme.system,
-    surfaces                 ...component ui.surface,
+    theme          const Theme = Theme.system,
+    surfaces       ...component ui.surface,
 ) root {
     gen.run(@run(dir, args) {
         install(dir)
@@ -235,6 +234,7 @@ component ui.app[platform](name, icon, description, version, id, color, title, c
         #[family.crosses]
         application()
         activity {
+            launcher()
             ui.window(title=title, visible=&visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
                 content
             }
@@ -253,14 +253,13 @@ component ui.app[platform](name, icon, description, version, id, color, title, c
 // a test makes no activity.
 //
 // Every app has one. `ui.app` holds it, and an `android.app` a program
-// writes holds it around its surfaces unless one of them is an activity of
+// writes holds it around its surfaces, each with `launcher`, unless one of them is an activity of
 // the program's own (`#[android.component(activity)]`), which then writes
 // what this one does -- `edgeToEdge`, `startProcess`, `theme` -- as it
 // chooses. Sources only (`--opt main=false`), the class is
 // `abstract class SnglMainActivity`, carrying the overrides, for the host to
 // extend and set its content.
 #[android.component(activity)]
-#[launcher]
 component activity(surfaces ...component ui.surface) ui.surface {
     #[kt.self("MainActivity")]
     var self ComponentActivity

@@ -705,7 +705,7 @@ declaration itself. Two things about the name that are easy to get wrong:
 - **A component is a host class by two marks, paired once its body is read.**
   `#[kt.self("Name")]` on a component's var says the component subclasses the
   var's type, a `#[kt.native]` struct, with the var its `this`;
-  `#[android.component(kind, …)]` on the component says which Android app
+  `#[android.component(kind)]` on the component says which Android app
   component the class is (`activity` or `service`, a service's manifest
   arguments as `#[android.service]`'s). The two sit on two declarations, so
   neither handler sees both: each records what it said in the checker
@@ -713,7 +713,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   `checkHostClass`, at the end of `checkComponentBody`, pairs them, checks the
   base is a host type, and sets
   `Component.HostClass` (the name defaults to the component's with its first
-  letter raised; a service's `Class` is `"." + Name`). The host type is checked
+  letter raised). The host type is checked
   there rather than in the mark because a struct's `#[kt.native]` may be
   queued after the var's mark. Recording a mark whatever else is wrong with it
   keeps one mistake from being reported again as an unpaired mark. A target's
@@ -722,7 +722,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   is a keyword, so the grammar admits it as a mark's name and as a func's,
   and `registerFunc` refuses it for any func but a macro
   (`testdata/error_kt_self.sngl`, `error_func_named_component.sngl`).
-  An `application` is the third kind: it takes only the kind, its body is
+  An `application` is the third kind: its body is
   empty and it holds no var but its self (`checkHostClass`), and
   `checkApplicationFuncs`, after the purity fixed point, refuses a func that
   writes state, reads a var but the self or calls a func that is neither pure
@@ -874,30 +874,33 @@ declaration itself. Two things about the name that are easy to get wrong:
   that crosses activities (each activity's `NavHost` is its own), and a test
   of an activity that is not the launcher, since a test composes
   `MainScreen`, the launcher's window.
-- **An activity or a service component declares its intent filters with
-  marks, the launcher among them.**
-  `#[android.intentFilter(actions=[…], categories=[…], schemes=[…], hosts=[…], paths=[…], pathPrefixes=[…], mimeTypes=[…])]` is one `<intent-filter>`: an
-  `<action>` per action (one or more), a `<category>` per category, and a
-  `<data>` per value of the data columns holding that one attribute, which the
-  platform joins into one set per attribute as it would one `<data>` of
-  several. Its arguments are `list[string]`, a mark argument form of their
-  own (`argStrings`: a list literal of constant strings, by name or
-  position); a repeated mark is a filter each, and a child node would have
-  had to be written in the activity's body, which is its content.
-  `#[android.launcher]` is the MAIN/LAUNCHER filter by name, and the lib's
-  `activity` carries it. Each mark appends its filter, at the mark, to the
-  checker's `filterMarks`; `checkHostClass` moves them onto
-  `HostClass.Filters` and refuses them on a component that is no activity or
-  service. A service's are put beside its `Service` in
-  `Reached.Filters` (`ir.ClassFilter`, by class) where `NoteReachedMarks`
-  adds it, and `manifestElements` adds them to its `<service>` after its
-  `action`'s. An activity's are its `ManifestActivity.Filters`
-  (`manifestActivity`: merged and sorted as any filter is, so two marks
-  saying one filter are one and filters stand in the order of their
-  content), which `writeManifestXML` writes in the `<activity>`. An activity
-  with a filter is `exported="true"`, one with none `false` and no launcher;
-  `android.app`'s `supportsPictureInPicture`, `configChanges` and
-  `launchMode` are the launcher's (`isLauncher`). Go still writes two
+- **What the manifest says of an activity or a service component is written in
+  it, the launcher among it.** The mark says only which class the component is.
+  Its exported, launchMode, foregroundServiceType and filters are a
+  `manifest.self` in its body or in what it shows, and
+  `android.launcher` is a const component holding one, the MAIN/LAUNCHER
+  filter. They were arguments and marks of the class component
+  (`#[android.launcher]`, `#[android.intentFilter(…)]`) and options of
+  `android.app`, three ways to say one entry with a rule for which won; a
+  component that needs a filter, as one hearing a link does, could not say so
+  of the activity it was shown in. `Reached.Selves` holds them all
+  (`ir.ClassEntry`), `activitySelves` keys an activity's by class and
+  `manifestActivity` merges and sorts them, so two saying one filter are one
+  and filters stand in the order of their content, which
+  `writeManifestXML` writes in the `<activity>`; `manifestElements` does the
+  same for a `<service>`. `android.launcher` in a service is declined there.
+  The launcher's window is found by its selves too (`activityViews`'
+  `launches`), ahead of the classes. The library's launcher is found by the
+  mark `#[android.launches]` (`Component.Launches`), never by name, where the
+  checker adds it (`design/windows.md`). It is written in `ui.app`'s override,
+  which lowering swaps in after the marks are read, so `NoteReachedMarks` reads
+  a bodyless component's override for the target (`manifestReach.body`), for
+  what it declares and nothing else: a permission a branch of an override needs
+  is read once it is lowered, or every app showing rich text asked for INTERNET
+  by an image it had not (`testdata/markup_inline.txtar`); and
+  its body is empty once its node is dropped, which `lowerInlinePure` tells
+  from an unmarked primitive by `Bodyless`. An activity
+  with a filter is `exported="true"`, one with none `false` and no launcher. Go still writes two
   launchers of its own, each `goLauncher`, the filter written through
   `writeManifestElement` byte for byte as the old constant was: a device
   test's `MainActivity` where it reaches no activity (`agentLauncher`), and
@@ -915,20 +918,19 @@ declaration itself. Two things about the name that are easy to get wrong:
   class component's own in its body, and in a slot the class the slot is
   inserted in (`manifestReach.slotClasses`, which crosses a component that
   renders the activity around its own slot), so a service rendered in an
-  activity's window keeps its filters to itself. The library's activity is
-  put around a bare `android.app` later than the walk, so a `self` in no
-  class is the one activity's there is and declined where there are several,
-  the rule a `#[kt.override]` func is held to (`activitySelves`). A prop only
+  activity's window keeps its filters to itself. A `self` in no class is the
+  one activity's there is and declined where there are several, the rule a `#[kt.override]` func is held to (`activitySelves`). A prop only
   one kind has is declined on the other (`selfProps`)
   (`cmd/sngl/testdata/android_manifest_self.txt`).
 - **A service is a class component that draws nothing, reached like a
   library, and spliced once however often it is rendered.** A component
-  marked `#[android.component(service, …)]` holds state and funcs, and no
+  marked `#[android.component(service)]` holds state and funcs, and no
   node but what declares (`ir.DeclaresOnly`: a manifest node, a library, a
   component of those), which `checkDrawsNothing` asks once every body is
   checked. Where the program renders it, `ir.NoteReachedMarks` adds its
-  `HostClass.Service` to `Reached.Services`, so the manifest's `<service>`
-  comes from the marker through the path `#[android.service]` takes, and an
+  class to `Reached.Services`, so the manifest's `<service>`
+  comes from the render through the path `#[android.service]` takes, with what
+  its `manifest.self` says, and an
   unrendered one has neither entry nor class. `passNoInlineComponents`
   splices a class component where it is first rendered and drops every other
   unconditional render (`classSpliced`): the process holds one instance, so

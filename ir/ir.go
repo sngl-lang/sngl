@@ -1662,29 +1662,6 @@ type HostClass struct {
 	// method of the class calls ahead of other components' funcs naming it.
 	// A build's copy of a func keeps its AST, so it is found by that.
 	Own []*ast.FuncDef `json:"-"`
-	// Service is a service's manifest entry, its Class "." + Name. Zero for
-	// an activity.
-	Service AndroidService
-	// Filters are an activity's or a service's intent filters, one per
-	// #[android.intentFilter] or #[android.launcher] in the order written,
-	// each an <intent-filter> holding its actions, then its categories, then
-	// a <data> per value (schemes, hosts, paths, pathPrefixes, mimeTypes);
-	// Pos is the mark's.
-	Filters []ManifestElement `json:",omitempty"`
-	// Activity is an activity's manifest settings, as its mark said them.
-	Activity ActivityOptions `json:",omitzero"`
-}
-
-// ActivityOptions are what #[android.component(activity, …)] says of an
-// activity's manifest entry. A launchMode, configChanges or
-// supportsPictureInPicture it leaves unset is the app's where the activity is
-// the launcher.
-type ActivityOptions struct {
-	// ExportedSet is true where the mark wrote exported; otherwise an
-	// activity is exported where it has an intent filter.
-	ExportedSet, Exported     bool
-	LaunchMode, ConfigChanges string
-	SupportsPictureInPicture  bool
 }
 
 // Component represents a resolved component declaration.
@@ -1693,6 +1670,9 @@ type Component struct {
 	// #[android.libraryFrom], with the one that says a library needs the JVM
 	// tools where the mark names it. Nil for every other component.
 	LibraryProps *LibraryProps `json:",omitempty"`
+	// Launches says the component makes the activity around it the launcher's
+	// (#[android.launches]).
+	Launches bool `json:",omitempty"`
 	// ManifestTag is the XML element #[manifest.element] names, each
 	// instance being one such element of an android app's manifest; ""
 	// otherwise.

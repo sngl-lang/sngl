@@ -38,12 +38,7 @@ type Config struct {
 	MinSdk        int    // override minSdk (0 = default 26)
 	GradleVersion string // override Gradle distribution version
 
-	// What the manifest says of the activity showing the program, each
-	// written only where it is set.
-	SupportsPictureInPicture bool   // android:supportsPictureInPicture
-	ConfigChanges            string // android:configChanges, as the manifest joins them
-	LaunchMode               string // android:launchMode
-	Cleartext                bool   // android:usesCleartextTraffic on the application
+	Cleartext bool // android:usesCleartextTraffic on the application
 
 	// Set by the build for `sngl build`/`run` and `sngl test`.
 	Executable bool
@@ -607,7 +602,13 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 			activityDecls = append(activityDecls, v.SelfOf)
 		}
 	}
-	views, beside, err := buildViews(ctx, activityDecls)
+	selves, err := activitySelves(ctx.Pkg, activityDecls)
+	if err != nil {
+		ctx.Fail(err)
+	}
+	views, beside, err := buildViews(ctx, activityDecls, func(hc *ir.HostClass) bool {
+		return slices.ContainsFunc(selves[hc.Name], func(e ir.ManifestElement) bool { return isLauncher(e.Children) })
+	})
 	if err != nil {
 		ctx.Fail(err)
 		views = []activityView{{Screen: mainScreen}}
@@ -1118,29 +1119,25 @@ func emitIR(info *irAndroidAnalysis, ctx *codegen.CodegenCtx, cfg Config, testMo
 	if app := applicationOf(classes); app != nil {
 		application = app.Decl.Name
 	}
-	selves, err := activitySelves(kc.Ctx.Pkg, classes)
-	if err != nil {
-		ctx.Fail(err)
-	}
 	for i := range classes {
 		if classes[i].Decl.Kind != "activity" {
 			continue
 		}
-		a, err := manifestActivity(classes[i].Decl, selves[classes[i].Decl.Name], cfg)
+		a, err := manifestActivity(classes[i].Decl.Name, selves[classes[i].Decl.Name])
 		if err != nil {
 			ctx.Fail(err)
 		}
 		activities = append(activities, a)
 	}
-	// The agent's launcher, which Go writes, says what the app says of it.
-	// An activity component whose class is named like it says what its mark
-	// does (manifestActivity), so this is the one Go writes, not a name.
+	// The agent's launcher, which Go writes, says what a manifest.self in no
+	// activity does.
 	if len(activities) == 0 && cfg.Main && cfg.deviceAgent {
 		writeAgentLauncherKt(&body, kc, cfg.Package)
-		a := goLauncher(agentLauncher)
-		a.SupportsPictureInPicture = cfg.SupportsPictureInPicture
-		a.ConfigChanges = cfg.ConfigChanges
-		a.LaunchMode = cfg.LaunchMode
+		launched := ir.ManifestElement{Tag: "activity", Attrs: []ir.ManifestAttr{{Name: "name", Value: "." + agentLauncher}}, Children: []ir.ManifestElement{launcherFilter()}}
+		a, err := manifestActivity(agentLauncher, append(slices.Clone(selves[agentLauncher]), launched))
+		if err != nil {
+			ctx.Fail(err)
+		}
 		activities = append(activities, a)
 	}
 

@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"strconv"
 	"strings"
 
 	"duckfam.us/sngl/codegen"
@@ -425,83 +424,39 @@ func applicationOf(classes []hostClass) *hostClass {
 	return nil
 }
 
-// manifestActivity is the manifest's entry for the activity class hc: its
-// mark's settings, its filters merged and sorted, and exported where its mark
-// says so, or says nothing and it has a filter. Every launcher activity (one
-// with a MAIN/LAUNCHER filter) takes android.app's defaults where its mark left
-// them unset -- cfg's launchMode, configChanges and supportsPictureInPicture;
-// no other activity does. A mark's supportsPictureInPicture=false is unset, so
-// it cannot override android.app's true.
-//
-// selves are the manifest.self entries written in it or shown in it
-// (activitySelves), each saying more of the entry: two that say one thing
-// differently, or the mark and one of them, are declined.
-func manifestActivity(hc *ir.HostClass, selves []ir.ManifestElement, cfg Config) (ManifestActivity, error) {
-	o := hc.Activity
-	a := ManifestActivity{
-		Name:                     hc.Name,
-		Exported:                 len(hc.Filters) > 0,
-		SupportsPictureInPicture: o.SupportsPictureInPicture,
-		ConfigChanges:            o.ConfigChanges,
-		LaunchMode:               o.LaunchMode,
+// manifestActivity is the manifest's entry for the activity class named class:
+// what selves, the manifest.self entries written in it or shown in it
+// (activitySelves), say of it together, two that say one thing differently
+// being declined, its children sorted. It is exported where they say so, or say
+// nothing and it has a filter.
+func manifestActivity(class string, selves []ir.ManifestElement) (ManifestActivity, error) {
+	a := ManifestActivity{Name: class}
+	if len(selves) == 0 {
+		return a, nil
 	}
-	if o.ExportedSet {
-		a.Exported = o.Exported
+	merged, err := mergeManifest(selves)
+	if err != nil {
+		return a, err
 	}
-	children := hc.Filters
-	if len(selves) > 0 {
-		// The mark's word is a side of the merge, where it says anything.
-		mark := ir.ManifestElement{Tag: "activity", Attrs: []ir.ManifestAttr{{Name: "name", Value: "." + hc.Name}}}
-		say := func(said bool, name, value string) {
-			if said {
-				mark.Attrs = append(mark.Attrs, ir.ManifestAttr{Name: name, Value: value})
+	e := merged[0]
+	sortManifest(e.Children)
+	a.Filters = e.Children
+	a.Exported = slices.ContainsFunc(e.Children, func(c ir.ManifestElement) bool { return c.Tag == "intent-filter" })
+	for _, at := range e.Attrs {
+		switch at.Name {
+		case "name":
+		case "exported":
+			a.Exported = at.Value == "true"
+		case "supportsPictureInPicture":
+			a.SupportsPictureInPicture = at.Value == "true"
+		case "configChanges":
+			a.ConfigChanges = at.Value
+		case "launchMode":
+			a.LaunchMode = at.Value
+		default:
+			if at.Value != "" {
+				a.More = append(a.More, at)
 			}
-		}
-		say(o.ExportedSet, "exported", strconv.FormatBool(o.Exported))
-		say(o.SupportsPictureInPicture, "supportsPictureInPicture", "true")
-		say(o.ConfigChanges != "", "configChanges", o.ConfigChanges)
-		say(o.LaunchMode != "", "launchMode", o.LaunchMode)
-		merged, err := mergeManifest(append([]ir.ManifestElement{mark}, selves...))
-		if err != nil {
-			return a, err
-		}
-		e := merged[0]
-		children = append(slices.Clone(children), e.Children...)
-		isFilter := func(c ir.ManifestElement) bool { return c.Tag == "intent-filter" }
-		a.Exported = slices.ContainsFunc(children, isFilter)
-		for _, at := range e.Attrs {
-			switch at.Name {
-			case "name":
-			case "exported":
-				a.Exported = at.Value == "true"
-			case "supportsPictureInPicture":
-				a.SupportsPictureInPicture = at.Value == "true"
-			case "configChanges":
-				a.ConfigChanges = at.Value
-			case "launchMode":
-				a.LaunchMode = at.Value
-			default:
-				if at.Value != "" {
-					a.More = append(a.More, at)
-				}
-			}
-		}
-	}
-	if len(children) > 0 {
-		filters, err := mergeManifest(children)
-		if err != nil {
-			return a, err
-		}
-		sortManifest(filters)
-		a.Filters = filters
-	}
-	if isLauncher(a.Filters) {
-		a.SupportsPictureInPicture = a.SupportsPictureInPicture || cfg.SupportsPictureInPicture
-		if a.ConfigChanges == "" {
-			a.ConfigChanges = cfg.ConfigChanges
-		}
-		if a.LaunchMode == "" {
-			a.LaunchMode = cfg.LaunchMode
 		}
 	}
 	return a, nil

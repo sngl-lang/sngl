@@ -21,7 +21,8 @@
 // activities as its slot holds, each a class component marked
 // `#[android.component(activity)]` that one starts from another with
 // `android.start(host, android.intent(p))`, `#p` being the node that renders
-// the other. `#[android.launcher]` and `#[android.intentFilter(…)]` say what
-// the manifest's `<intent-filter>`s hold. The app's `theme` (`system`,
+// the other. `android.launcher()` makes the activity around it the launcher's,
+// and a `manifest.self` (`sngl:platform/android/manifest`) says the rest of its
+// manifest entry, its `<intent-filter>`s among it. The app's `theme` (`system`,
 // `light` or `dark`) is the Compose theme, the system bars and the window
 // before the first frame.

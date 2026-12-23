@@ -1,13 +1,14 @@
-# The activity showing the program takes what the manifest says of it from
-# the target's options, each written only where it is set: an app that says
-# nothing has the activity it always had.
+# The activity showing the program takes what the manifest says of it from the
+# manifest.self the program shows in it, each attribute written only where it is
+# set: an app that says nothing has the activity it always had.
 
-sngl generate --platform=android --language=kotlin --opt=main=true --opt=supportsPictureInPicture=true '--opt=configChanges=orientation|screenSize' --opt=launchMode=singleTask --out=set app.sngl
+sngl generate --platform=android --language=kotlin --opt=main=true --out=set set.sngl
 grep -count=1 'android:supportsPictureInPicture="true"' set/app/src/main/AndroidManifest.xml
 grep 'android:configChanges="orientation\|screenSize"' set/app/src/main/AndroidManifest.xml
 grep 'android:launchMode="singleTask"' set/app/src/main/AndroidManifest.xml
+grep 'android.intent.category.LAUNCHER' set/app/src/main/AndroidManifest.xml
 
-sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --opt=supportsPictureInPicture=true --out=direct app.sngl
+sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=false --out=direct pip.sngl
 grep 'android:supportsPictureInPicture="true"' direct/AndroidManifest.xml
 ! grep 'configChanges' direct/AndroidManifest.xml
 
@@ -18,15 +19,15 @@ sngl generate --platform=android --language=kotlin --opt=main=true --out=unset a
 ! grep 'usesCleartextTraffic' unset/app/src/main/AndroidManifest.xml
 cmp unset/app/src/main/AndroidManifest.xml want_unset.xml
 
-# An artifact says the same of itself, on the activity sngl:platform/android
-# holds its surfaces in.
+# So does an artifact, of the activity sngl:platform/android holds its surfaces
+# in.
 sngl generate --target phone --out=art artifact.sngl
 grep 'android:name=".MainActivity"' art/app/src/main/AndroidManifest.xml
 grep 'class MainActivity : ComponentActivity\(\)' art/app/src/main/java/us/x/pip/MainScreen.kt
 grep 'android:supportsPictureInPicture="true"' art/app/src/main/AndroidManifest.xml
 grep 'android:launchMode="singleTop"' art/app/src/main/AndroidManifest.xml
 
-# An activity says its own settings in its mark; the four of them, with no
+# An activity says its own settings in its body; the four of them, with no
 # filter, are the entry and nothing else.
 sngl generate --target phone --opt=main=true --opt=gradle=true --out=own own.sngl
 cmp own/app/src/main/AndroidManifest.xml want_own.xml
@@ -48,6 +49,26 @@ sngl generate --platform=android --language=kotlin --opt=main=true --opt=gradle=
 sngl generate --target phone --opt=main=true --opt=gradle=false --out=unclear2 artifact3.sngl
 ! grep usesCleartextTraffic unclear2/AndroidManifest.xml
 
+-- set.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+ui.app {
+    manifest.self(supportsPictureInPicture=true, configChanges="orientation|screenSize", launchMode="singleTask")
+    ui.text(value="x")
+}
+-- pip.sngl --
+import manifest "sngl:platform/android/manifest"
+import ui "sngl:ui"
+
+component pip ui.node {
+    manifest.self(supportsPictureInPicture=true)
+    ui.text(value="x")
+}
+
+ui.app {
+    pip()
+}
 -- app.sngl --
 import ui "sngl:ui"
 
@@ -56,6 +77,7 @@ ui.app {
 }
 -- artifact.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import ui "sngl:ui"
 
 component screen ui.surface {
@@ -64,19 +86,22 @@ component screen ui.surface {
     }
 }
 
-android.app #phone(package="us.x.pip", supportsPictureInPicture=true, launchMode="singleTop") {
+android.app #phone(package="us.x.pip") {
+    manifest.self(supportsPictureInPicture=true, launchMode="singleTop")
     screen()
 }
 -- own.sngl --
 import android "sngl:platform/android"
+import manifest "sngl:platform/android/manifest"
 import kt "sngl:language/kotlin"
 import ui "sngl:ui"
 
-#[android.component(activity, exported=true, launchMode="singleTask", configChanges="orientation|screenSize", supportsPictureInPicture=true)]
+#[android.component(activity)]
 component main(surfaces ...component ui.surface) ui.surface {
     #[kt.self]
     var self android.ComponentActivity
 
+    manifest.self(exported=true, launchMode="singleTask", configChanges="orientation|screenSize", supportsPictureInPicture=true)
     android.host(self) { android.theme { surfaces } }
 }
 

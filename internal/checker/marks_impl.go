@@ -68,8 +68,7 @@ var markImpls = map[markKey]markImpl{
 	{"platform/android", "libraryFrom"}:      markAndroidLibraryFrom,
 	{"platform/android", "service"}:          markAndroidService,
 	{"platform/android", "component"}:        markAndroidComponent,
-	{"platform/android", "intentFilter"}:     markAndroidIntentFilter,
-	{"platform/android", "launcher"}:         markAndroidLauncher,
+	{"platform/android", "launches"}:         markAndroidLaunches,
 	{"platform/android/manifest", "element"}: markManifestElement,
 }
 
@@ -526,11 +525,8 @@ type selfMark struct {
 }
 
 type componentMark struct {
-	kind    string
-	service ir.AndroidService
-	// activity is an activity's own settings.
-	activity ir.ActivityOptions
-	pos      ast.Pos
+	kind string
+	pos  ast.Pos
 }
 
 // markKotlinSelf implements #[kt.self("Name")]: the component whose var it
@@ -564,132 +560,28 @@ func markKotlinSelf(m *mark) error {
 	return nil
 }
 
-// markAndroidComponent implements #[android.component(kind, …)]: which
-// Android app component the class a component is (#[kt.self]) is. A
-// service's manifest entry is the rest of the arguments, which an activity's
-// does not take.
+// markAndroidComponent implements #[android.component(kind)]: which Android app
+// component the class a component is (#[kt.self]) is.
 func markAndroidComponent(m *mark) error {
 	comp, ok := m.sym.(*ir.Component)
 	if !ok {
 		return fmt.Errorf("#[android.component] cannot mark %s; only a component is a class", ast.DeclFormName(m.decl))
 	}
-	cm := componentMark{kind: m.args.Ident("kind"), pos: m.attr.Pos}
-	switch cm.kind {
-	case "service":
-		cm.service = ir.AndroidService{
-			ForegroundServiceType: m.args.String("foregroundServiceType"),
-			Action:                m.args.String("action"),
-			Exported:              m.args.Bool("exported"),
-		}
-	case "activity":
-		cm.activity = ir.ActivityOptions{
-			ExportedSet:              m.args.Has("exported"),
-			Exported:                 m.args.Bool("exported"),
-			LaunchMode:               m.args.String("launchMode"),
-			ConfigChanges:            m.args.String("configChanges"),
-			SupportsPictureInPicture: m.args.Bool("supportsPictureInPicture"),
-		}
-	}
 	if m.c.componentMarks == nil {
 		m.c.componentMarks = map[*ir.Component]componentMark{}
 	}
-	m.c.componentMarks[comp] = cm
-	var refused []string
-	switch cm.kind {
-	case "service":
-		refused = []string{"launchMode", "configChanges", "supportsPictureInPicture"}
-	case "activity":
-		refused = []string{"foregroundServiceType", "action"}
-	default:
-		refused = []string{"foregroundServiceType", "action", "exported", "launchMode", "configChanges", "supportsPictureInPicture"}
-	}
-	for _, arg := range refused {
-		if m.args.Has(arg) {
-			switch cm.kind {
-			case "application":
-				return fmt.Errorf("#[android.component(application)]: %s is not an application's", arg)
-			case "service":
-				return fmt.Errorf("#[android.component(service)]: %s is an activity's", arg)
-			}
-			return fmt.Errorf("#[android.component(%s)]: %s is a service's", cm.kind, arg)
-		}
-	}
+	m.c.componentMarks[comp] = componentMark{kind: m.args.Ident("kind"), pos: m.attr.Pos}
 	return nil
 }
 
-// filterMark is an intent filter #[android.intentFilter] or
-// #[android.launcher] said of a component, held for checkHostClass to put on
-// its class: the filter, at the mark, and the mark's name for a diagnostic.
-type filterMark struct {
-	filter ir.ManifestElement
-	mark   string
-}
-
-// filterColumns are the list arguments of #[android.intentFilter] past
-// actions, each value a child of the tag the column is of, holding the one
-// attribute: the filter's categories, and then its data in the row's order.
-var filterColumns = [...]struct{ arg, tag, attr string }{
-	{"categories", "category", "name"},
-	{"schemes", "data", "scheme"},
-	{"hosts", "data", "host"},
-	{"paths", "data", "path"},
-	{"pathPrefixes", "data", "pathPrefix"},
-	{"mimeTypes", "data", "mimeType"},
-}
-
-// markAndroidIntentFilter implements #[android.intentFilter(actions=[…], …)]:
-// one <intent-filter> of the activity or service component it marks, an
-// <action> for each action, a <category> for each category, and a <data> for
-// each value of the data columns, holding that one attribute.
-func markAndroidIntentFilter(m *mark) error {
-	f := ir.ManifestElement{Tag: "intent-filter", Pos: m.attr.Pos}
-	child := func(tag, attr, value string) {
-		f.Children = append(f.Children, ir.ManifestElement{Tag: tag, Attrs: []ir.ManifestAttr{{Name: attr, Value: value}}, Pos: m.attr.Pos})
-	}
-	for _, a := range m.args.Strings("actions") {
-		if a != "" {
-			child("action", "name", a)
-		}
-	}
-	if len(f.Children) == 0 {
-		return fmt.Errorf("#[android.intentFilter] requires an action")
-	}
-	if slices.Contains(m.args.Strings("actions"), "") {
-		return fmt.Errorf("#[android.intentFilter]: actions holds \"\", which names nothing")
-	}
-	for _, col := range filterColumns {
-		for _, v := range m.args.Strings(col.arg) {
-			if v == "" {
-				return fmt.Errorf("#[android.intentFilter]: %s holds \"\", which names nothing", col.arg)
-			}
-			child(col.tag, col.attr, v)
-		}
-	}
-	return m.addFilter(f, "#[android.intentFilter]")
-}
-
-// markAndroidLauncher implements #[android.launcher]: the MAIN/LAUNCHER intent
-// filter, by name, of the activity it marks.
-func markAndroidLauncher(m *mark) error {
-	at := func(e ir.ManifestElement) ir.ManifestElement { e.Pos = m.attr.Pos; return e }
-	f := at(ir.ManifestElement{Tag: "intent-filter", Children: []ir.ManifestElement{
-		at(ir.ManifestElement{Tag: "action", Attrs: []ir.ManifestAttr{{Name: "name", Value: "android.intent.action.MAIN"}}}),
-		at(ir.ManifestElement{Tag: "category", Attrs: []ir.ManifestAttr{{Name: "name", Value: "android.intent.category.LAUNCHER"}}}),
-	}})
-	return m.addFilter(f, "#[android.launcher]")
-}
-
-// addFilter holds f for the component m marks, or refuses a mark on anything
-// else; which kind the component is waits for checkHostClass.
-func (m *mark) addFilter(f ir.ManifestElement, name string) error {
+// markAndroidLaunches implements #[android.launches]: the component makes the
+// activity around it the launcher's (holdInActivity).
+func markAndroidLaunches(m *mark) error {
 	comp, ok := m.sym.(*ir.Component)
 	if !ok {
-		return fmt.Errorf("%s cannot mark %s; only an activity or a service component has intent filters", name, ast.DeclFormName(m.decl))
+		return fmt.Errorf("#[android.launches] cannot mark %s; only a component stands in an activity", ast.DeclFormName(m.decl))
 	}
-	if m.c.filterMarks == nil {
-		m.c.filterMarks = map[*ir.Component][]filterMark{}
-	}
-	m.c.filterMarks[comp] = append(m.c.filterMarks[comp], filterMark{filter: f, mark: name})
+	comp.Launches = true
 	return nil
 }
 
@@ -716,13 +608,6 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 		declared = c.overriddenBase
 	}
 	cm, marked := c.componentMarks[declared]
-	filters := c.filterMarks[declared]
-	if len(filters) > 0 && (!marked || cm.kind != "activity" && cm.kind != "service") {
-		for _, fm := range filters {
-			c.error(fm.filter.Pos, "%s: component %s is no activity or service", fm.mark, comp.Name)
-		}
-		filters = nil
-	}
 	switch {
 	case self == nil && !marked:
 		return
@@ -744,20 +629,10 @@ func (c *checker) checkHostClass(comp *ir.Component) {
 			}
 		}
 	}
-	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, Service: cm.service, Activity: cm.activity, Library: c.inLibSource()}
+	hc := &ir.HostClass{Name: sm.name, Base: self.Type, SelfVar: self, Component: comp.Name, Kind: cm.kind, Library: c.inLibSource()}
 	if hc.Name == "" {
 		r, size := utf8.DecodeRuneInString(comp.Name)
 		hc.Name = string(unicode.ToUpper(r)) + comp.Name[size:]
-	}
-	if hc.Kind == "service" {
-		hc.Service.Class = "." + hc.Name
-	}
-	for _, fm := range filters {
-		if fm.mark == "#[android.launcher]" && cm.kind == "service" {
-			c.error(fm.filter.Pos, "#[android.launcher]: component %s is a service; the launcher starts an activity", comp.Name)
-			continue
-		}
-		hc.Filters = append(hc.Filters, fm.filter)
 	}
 	_ = ir.WalkStmts(comp.Stmts, func(s ir.Stmt) error {
 		if p, ok := s.(*ir.ContextProvider); ok {

@@ -67,7 +67,7 @@ component playback ui.node {
 
 // A service's vars and funcs are process state, and a comment or a disabled
 // node is no node: this one checks clean.
-#[android.component(service, foregroundServiceType="mediaPlayback")]
+#[android.component(service)]
 component quietService ui.node {
     // the session the service holds
     #[kt.self]
@@ -80,20 +80,6 @@ component quietService ui.node {
         started++
     }
     /- ui.text(value="x")
-}
-
-#[android.component(activity, action="x")] // ERROR(check) "action is a service's"
-component filtered ui.node {
-    #[kt.self]
-    var self ComponentActivity
-
-    ui.text(value="x")
-}
-
-#[android.component(service, launchMode="singleTask")] // ERROR(check) "launchMode is an activity's"
-component launchedByMode ui.node {
-    #[kt.self]
-    var self Service
 }
 
 // A class's onCreate and onDestroy are its own: they set and clear its self
@@ -165,10 +151,10 @@ component reads ui.node {
     }
 }
 
-#[android.component(application, exported=true)] // ERROR(check) "exported is not an application's"
+// What the manifest says of a class is a manifest.self, not the mark's.
+#[android.component(service, exported=true)] // ERROR(check) "unknown parameter"
 component argued ui.node {
-    #[kt.self]
-    var self android.Application
+    ui.text(value="x")
 }
 
 #[kt.native("getPackageName", "", method)]
@@ -220,59 +206,6 @@ component listing ui.node {
         var l = [1]
         l.push(2)
     }
-}
-
-// An intent filter is an activity's or a service's: one mark one
-// <intent-filter>, naming one action or more, and no value that names nothing.
-#[android.intentFilter(actions=["x"])] // ERROR(check) "#[android.intentFilter] cannot mark a function; only an activity or a service component has intent filters"
-func filteredFunc() {}
-
-#[android.launcher] // ERROR(check) "#[android.launcher] cannot mark a function; only an activity or a service component has intent filters"
-func launcherFunc() {}
-
-#[android.intentFilter(actions=["x"])] // ERROR(check) "#[android.intentFilter]: component plain is no activity or service"
-component plain ui.node {
-    ui.text(value="x")
-}
-
-#[android.component(application)]
-#[android.intentFilter(actions=["x"])] // ERROR(check) "#[android.intentFilter]: component filteredApp is no activity or service"
-component filteredApp ui.node {
-    #[kt.self]
-    var self android.Application
-}
-
-#[android.component(activity)]
-#[android.intentFilter(actions=[])]                          // ERROR(check) "#[android.intentFilter] requires an action"
-#[android.intentFilter(actions=[""])]                        // ERROR(check) "#[android.intentFilter] requires an action"
-#[android.intentFilter(actions=["x", ""])]                   // ERROR(check) "#[android.intentFilter]: actions holds \"\", which names nothing"
-#[android.intentFilter(actions=["x"], categories=["a", ""])] // ERROR(check) "#[android.intentFilter]: categories holds \"\", which names nothing"
-#[android.intentFilter(actions="x")]                         // ERROR(check) "argument \"actions\": expected a list of strings"
-component badFilters ui.node {
-    #[kt.self]
-    var self ComponentActivity
-
-    ui.text(value="x")
-}
-
-// The launcher starts an activity: a service has none to start.
-#[android.component(service)]
-#[android.launcher] // ERROR(check) "#[android.launcher]: component launchedService is a service; the launcher starts an activity"
-component launchedService ui.node {
-    #[kt.self]
-    var self android.Service
-}
-
-// A list of strings is a list written out; a name for one is not read.
-const someActions = ["x"]
-
-#[android.component(activity)]
-#[android.intentFilter(actions=someActions)] // ERROR(check) "argument \"actions\": expected a list of strings"
-component namedActions ui.node {
-    #[kt.self]
-    var self ComponentActivity
-
-    ui.text(value="x")
 }
 
 ui.app {

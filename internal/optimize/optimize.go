@@ -320,7 +320,7 @@ func Optimize(pkg *ir.Package, cfg *Config) error {
 	if cfg.runs == 0 {
 		cfg.reach = reach
 		// Before a fold or an inlining removes the node that names one.
-		ir.NoteReachedMarks(pkg)
+		ir.NoteReachedMarks(pkg, cfg.Platform, cfg.Language)
 	}
 	// A data family's slot is read as the list its call site's population
 	// renders, built before anything folds: the prop is otherwise unwritten,
