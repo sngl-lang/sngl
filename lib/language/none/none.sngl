@@ -31,7 +31,6 @@ import gen "sngl:x/gen"
     viewMatches,
     optionMatches,
     stringBuilders,
-    unreadLocals,
 )]
 #[gen.name("none")]
 component language(platforms const ...component build.platform) build.language

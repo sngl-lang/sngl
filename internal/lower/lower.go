@@ -106,6 +106,7 @@ var passes = []pass{
 	// at run time or splices it.
 	passHandleBlocks,
 	passNoInlineComponents,
+	passUnreadState,
 	passMonomorphizeCodecs,
 	// Once the inliners have settled every node's ID, before anything copies one.
 	passReservedNodeIDs,

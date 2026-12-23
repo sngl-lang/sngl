@@ -759,7 +759,7 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 			if _, ok := provided[v]; ok {
 				continue
 			}
-			clone := cloneHoistedVar(v, st.names.next(v.Name, "inst"), typeArgs)
+			clone := cloneHoistedVar(comp, v, st.names.next(v.Name, "inst"), typeArgs)
 			renames[v] = clone.Name
 			symRenames[v] = clone
 			*st.hoist = append(*st.hoist, clone)

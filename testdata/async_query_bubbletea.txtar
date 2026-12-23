@@ -63,7 +63,7 @@ func snglSome[T any](v T) *T {
 	return &v
 }
 
-type Result__int struct {
+type ResultInt struct {
 	tag    int
 	Ok     int
 	Failed Failure
@@ -79,7 +79,7 @@ type Failure struct {
 	Code    string
 }
 
-type __anon_key_n_a1dba7 struct {
+type KeyN struct {
 	Key string
 	N   int
 }
@@ -104,18 +104,18 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	name__inst0         string
-	length__inst0       *int
-	loading__inst0      bool
-	failure__inst0      *Failure
-	visible__inst0      bool
-	attempt__inst0      int
-	refreshes__inst0    int
-	asked__inst0        int
-	life__inst0         Lifetime
-	__effect0_key       __anon_key_n_a1dba7
-	__effect0_live      []__anon_key_n_a1dba7
-	__effect0_desired   []__anon_key_n_a1dba7
+	name                string
+	length              *int
+	loading             bool
+	failure             *Failure
+	visible             bool
+	attempt             int
+	refreshes           int
+	asked               int
+	life                Lifetime
+	__effect0_key       KeyN
+	__effect0_live      []KeyN
+	__effect0_desired   []KeyN
 	__effects0_settling bool
 	__effects0_pending  bool
 	__effects0_torn     bool
@@ -129,18 +129,18 @@ type modelState struct {
 // New creates a Model with default bind values.
 func New() Model {
 	m := Model{&modelState{}}
-	m.name__inst0 = "apricot"
-	m.length__inst0 = nil
-	m.loading__inst0 = false
-	m.failure__inst0 = nil
-	m.visible__inst0 = true
-	m.attempt__inst0 = 0
-	m.refreshes__inst0 = 0
-	m.asked__inst0 = -1
-	m.life__inst0 = Lifetime{}
-	m.__effect0_key = __anon_key_n_a1dba7{}
-	m.__effect0_live = []__anon_key_n_a1dba7{}
-	m.__effect0_desired = []__anon_key_n_a1dba7{}
+	m.name = "apricot"
+	m.length = nil
+	m.loading = false
+	m.failure = nil
+	m.visible = true
+	m.attempt = 0
+	m.refreshes = 0
+	m.asked = -1
+	m.life = Lifetime{}
+	m.__effect0_key = KeyN{}
+	m.__effect0_live = []KeyN{}
+	m.__effect0_desired = []KeyN{}
 	m.__effects0_settling = false
 	m.__effects0_pending = false
 	m.__effects0_torn = false
@@ -156,47 +156,47 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func Lookup(name string, life Lifetime) Result__int {
+func lookup(name string, life Lifetime) ResultInt {
 	time.Sleep(1000)
 	if name == "" {
-		return Result__int{tag: 1, Failed: Failure{Kind: "request", Message: "no name", Code: "400"}}
+		return ResultInt{tag: 1, Failed: Failure{Kind: "request", Message: "no name", Code: "400"}}
 	}
-	return Result__int{tag: 0, Ok: utf8.RuneCountInString(name)}
+	return ResultInt{tag: 0, Ok: utf8.RuneCountInString(name)}
 }
 
-func (m *Model) refresh__inst0() {
-	m.refreshes__inst0 += 1
+func (m *Model) refresh() {
+	m.refreshes++
 	m.__effects0_settle()
 }
 
-func LifetimeEnd(life Lifetime) {
+func lifetimeEnd(life Lifetime) {
 	snglasync.End(life._id)
 }
 
 func (m *Model) __effect0_mount() {
 	__effect0_mount_key := m.__effect0_key
-	m.attempt__inst0 += 1
-	var mine int = m.attempt__inst0
-	if __effect0_mount_key.N == m.asked__inst0 {
-		m.failure__inst0 = nil
+	m.attempt++
+	mine := m.attempt
+	if __effect0_mount_key.N == m.asked {
+		m.failure = nil
 	}
-	m.asked__inst0 = __effect0_mount_key.N
-	m.loading__inst0 = true
-	m.life__inst0 = Lifetime{_id: snglasync.Begin()}
+	m.asked = __effect0_mount_key.N
+	m.loading = true
+	m.life = Lifetime{_id: snglasync.Begin()}
 	__async_arg0 := __effect0_mount_key.Key
-	__async_arg1 := m.life__inst0
+	__async_arg1 := m.life
 	go func() {
-		r := Lookup(__async_arg0, __async_arg1)
+		r := lookup(__async_arg0, __async_arg1)
 		__snglPost(func() {
-			if mine != m.attempt__inst0 || __effect0_mount_key.Key != m.name__inst0 || __effect0_mount_key.N != m.refreshes__inst0 {
+			if mine != m.attempt || __effect0_mount_key.Key != m.name || __effect0_mount_key.N != m.refreshes {
 				return
 			}
-			m.loading__inst0 = false
+			m.loading = false
 			switch {
 			case r.tag == 0:
-				var got int = r.Ok
-				m.length__inst0 = snglSome(got)
-				m.failure__inst0 = nil
+				got := r.Ok
+				m.length = snglSome(got)
+				m.failure = nil
 			default:
 				got := r.Failed
 				__held_failure := func(_p1 *Failure) *Failure {
@@ -206,22 +206,22 @@ func (m *Model) __effect0_mount() {
 					_v2 := *_p1
 					return &_v2
 				}(snglSome(got))
-				m.failure__inst0 = __held_failure
+				m.failure = __held_failure
 			}
 		})
 	}()
 }
 
 func (m *Model) __effect0_unmount() {
-	m.attempt__inst0 += 1
-	LifetimeEnd(m.life__inst0)
+	m.attempt++
+	lifetimeEnd(m.life)
 }
 
 func (m *Model) __effect0_down() {
-	m.__effect0_desired = []__anon_key_n_a1dba7{}
-	m.__effect0_desired = append(m.__effect0_desired, __anon_key_n_a1dba7{Key: m.name__inst0, N: m.refreshes__inst0})
+	m.__effect0_desired = []KeyN{}
+	m.__effect0_desired = append(m.__effect0_desired, KeyN{Key: m.name, N: m.refreshes})
 	for __effect0_i, _ := range m.__effect0_live {
-		var __effect0_j int = len(m.__effect0_live) - 1 - __effect0_i
+		__effect0_j := len(m.__effect0_live) - 1 - __effect0_i
 		if __effect0_j >= len(m.__effect0_desired) {
 			m.__effect0_key = m.__effect0_live[__effect0_j]
 			m.__effect0_unmount()
@@ -250,7 +250,7 @@ func (m *Model) __effect0_teardown() {
 		m.__effect0_key = m.__effect0_live[len(m.__effect0_live)-1-__effect0_ti]
 		m.__effect0_unmount()
 	}
-	m.__effect0_live = []__anon_key_n_a1dba7{}
+	m.__effect0_live = []KeyN{}
 }
 
 func (m *Model) __effects0_settle() {
@@ -283,7 +283,7 @@ func (m *Model) __snglTeardown() {
 func (m *Model) __focusNext() {
 	if m.__focusID == 0 {
 		m.__focusID = 1
-	} else if m.__focusID == 1 {
+	} else {
 		m.__focusID = 0
 	}
 }
@@ -291,144 +291,9 @@ func (m *Model) __focusNext() {
 func (m *Model) __focusPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 1
-	} else if m.__focusID == 1 {
+	} else {
 		m.__focusID = 0
 	}
-}
-
-func (m Model) Name__inst0() string {
-	return m.name__inst0
-}
-
-func (m Model) SetName__inst0(v string) Model {
-	m.name__inst0 = v
-	return m
-}
-
-type setName__inst0Msg struct{ value string }
-
-func SetName__inst0Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setName__inst0Msg{value: v} }
-}
-
-func (m Model) Length__inst0() *int {
-	return m.length__inst0
-}
-
-func (m Model) SetLength__inst0(v *int) Model {
-	m.length__inst0 = v
-	return m
-}
-
-type setLength__inst0Msg struct{ value *int }
-
-func SetLength__inst0Cmd(v *int) tea.Cmd {
-	return func() tea.Msg { return setLength__inst0Msg{value: v} }
-}
-
-func (m Model) Loading__inst0() bool {
-	return m.loading__inst0
-}
-
-func (m Model) SetLoading__inst0(v bool) Model {
-	m.loading__inst0 = v
-	return m
-}
-
-type setLoading__inst0Msg struct{ value bool }
-
-func SetLoading__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setLoading__inst0Msg{value: v} }
-}
-
-func (m Model) Failure__inst0() *Failure {
-	return m.failure__inst0
-}
-
-func (m Model) SetFailure__inst0(v *Failure) Model {
-	m.failure__inst0 = v
-	return m
-}
-
-type setFailure__inst0Msg struct{ value *Failure }
-
-func SetFailure__inst0Cmd(v *Failure) tea.Cmd {
-	return func() tea.Msg { return setFailure__inst0Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
-}
-
-func (m Model) Attempt__inst0() int {
-	return m.attempt__inst0
-}
-
-func (m Model) SetAttempt__inst0(v int) Model {
-	m.attempt__inst0 = v
-	return m
-}
-
-type setAttempt__inst0Msg struct{ value int }
-
-func SetAttempt__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setAttempt__inst0Msg{value: v} }
-}
-
-func (m Model) Refreshes__inst0() int {
-	return m.refreshes__inst0
-}
-
-func (m Model) SetRefreshes__inst0(v int) Model {
-	m.refreshes__inst0 = v
-	return m
-}
-
-type setRefreshes__inst0Msg struct{ value int }
-
-func SetRefreshes__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setRefreshes__inst0Msg{value: v} }
-}
-
-func (m Model) Asked__inst0() int {
-	return m.asked__inst0
-}
-
-func (m Model) SetAsked__inst0(v int) Model {
-	m.asked__inst0 = v
-	return m
-}
-
-type setAsked__inst0Msg struct{ value int }
-
-func SetAsked__inst0Cmd(v int) tea.Cmd {
-	return func() tea.Msg { return setAsked__inst0Msg{value: v} }
-}
-
-func (m Model) Life__inst0() Lifetime {
-	return m.life__inst0
-}
-
-func (m Model) SetLife__inst0(v Lifetime) Model {
-	m.life__inst0 = v
-	return m
-}
-
-type setLife__inst0Msg struct{ value Lifetime }
-
-func SetLife__inst0Cmd(v Lifetime) tea.Cmd {
-	return func() tea.Msg { return setLife__inst0Msg{value: v} }
 }
 
 // __snglPosts holds the closures work off the event loop posted back to
@@ -524,24 +389,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	_ = cmd
 	switch msg := msg.(type) {
-	case setName__inst0Msg:
-		m = m.SetName__inst0(msg.value)
-	case setLength__inst0Msg:
-		m = m.SetLength__inst0(msg.value)
-	case setLoading__inst0Msg:
-		m = m.SetLoading__inst0(msg.value)
-	case setFailure__inst0Msg:
-		m = m.SetFailure__inst0(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
-	case setAttempt__inst0Msg:
-		m = m.SetAttempt__inst0(msg.value)
-	case setRefreshes__inst0Msg:
-		m = m.SetRefreshes__inst0(msg.value)
-	case setAsked__inst0Msg:
-		m = m.SetAsked__inst0(msg.value)
-	case setLife__inst0Msg:
-		m = m.SetLife__inst0(msg.value)
 	case __snglPostMsg:
 		msg()
 		__snglDrainPosts()
@@ -558,22 +405,17 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
-			}
-			if !m.visible__inst0 {
-				return m, tea.Quit
-			}
-			return m, nil
+			m.visible = false
+			return m, tea.Quit
 		case msg.Code == tea.KeyTab && msg.Mod == 0:
 			m.__focusNext()
 		case msg.Code == tea.KeyTab && msg.Mod == tea.ModShift:
 			m.__focusPrev()
 		case msg.Code == tea.KeyEnter && m.__focusID == 0:
-			m.name__inst0 = "fig"
+			m.name = "fig"
 			m.__effects0_settle()
 		case msg.Code == tea.KeyEnter && m.__focusID == 1:
-			m.refresh__inst0()
+			m.refresh()
 		}
 	}
 	return m, tea.Batch(cmds...)
@@ -595,11 +437,11 @@ func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var parts []string
 	var part0 string
-	if m.visible__inst0 {
+	if m.visible {
 		var part0Parts []string
 		var __lt0 string
-		if m.length__inst0 != nil {
-			__lt0 = fmt.Sprint(*m.length__inst0)
+		if m.length != nil {
+			__lt0 = fmt.Sprint(*m.length)
 		} else {
 			__lt0 = "-"
 		}
@@ -608,14 +450,12 @@ func (m Model) View() tea.View {
 		part0Part_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0Part_2Text).Render(part0Part_2Text)
 		part0Parts = append(part0Parts, part0Part_2)
 		var part0Part_3 string
-		part0Part_3Text := fmt.Sprint(m.loading__inst0)
+		part0Part_3Text := fmt.Sprint(m.loading)
 		part0Part_3 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), part0Part_3Text).Render(part0Part_3Text)
 		part0Parts = append(part0Parts, part0Part_3)
 		var __lt1 string
-		if m.failure__inst0 != nil {
-			__lt1 = (*m.failure__inst0).Message
-		} else {
-			__lt1 = ""
+		if m.failure != nil {
+			__lt1 = (*m.failure).Message
 		}
 		var part0Part_6 string
 		part0Part_6Text := __lt1
@@ -664,4 +504,4 @@ func main() {
 	}
 }
 -- run/go/bubbletea --
-pass sha256:e98360937052b1689ddcab0a9007dce6
+pass sha256:263161625b976096a95f28df0288f3dd

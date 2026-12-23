@@ -294,7 +294,7 @@ func (g *htmlGen) emitComponentFactory(b *strings.Builder, comp *ir.Component) {
 		walked := &ir.Func{
 			Name:   fn.Name,
 			Params: params,
-			Block:  codegen.WalkLowered(tr.jc.Ctx.Pkg, context.Background(), fn.Block, tr),
+			Block:  codegen.WalkLowered(tr.jc.Ctx.Pkg, context.Background(), codegen.WithoutDeadReturn(fn.Block), tr),
 			// The color the call sites read, as html.go's synthesized funcs
 			// keep it: a waiting query's mount in a component built at run
 			// time lost it, an await in a sync function.

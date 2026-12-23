@@ -563,6 +563,18 @@ leave that the downs saw stay, and the next pass began the copy's cells
 afresh under its query still running, which then answered stale
 (`cmd/sngl/testdata/effect_report_between_enter_and_down_runs.txt`).
 
+**State of a library component nothing reads is not emitted**
+(`passUnreadState`, `internal/lower/unread_state.go`, always on). An
+`async.query` declares `value`, `pending`, `failure` and a `refresh`, and a
+program reads one or two of them; spliced in, the rest were vars every load
+wrote and methods nothing called. The pass runs once the inliner has finished,
+to a fixpoint: a method nobody calls goes, then a var that is only stored to,
+with its stores, and a var nothing writes is its literal. It looks only at
+what a library component was spliced as (`Var.Library`, `FuncLowering.Library`,
+set where the inliner copies them). A program's own unread `var` is left as it
+was written, since the person reading the generated code wrote it
+(`testdata/unread_state_dropped.txtar`).
+
 **A two-way prop the caller leaves unbound is state of the instance**
 (`ir.UnboundProps`): a cell that starts from what the call site gave the prop,
 or its default, and that the host's reports write, as if the component had

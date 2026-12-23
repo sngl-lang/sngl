@@ -1562,7 +1562,7 @@ func emitIRKtMemberFunc(b *strings.Builder, fn *ir.Func, kc *kotlin.KtIRContext)
 
 	if codegen.HasBody(fn) {
 		fmt.Fprintf(b, "    %sfun %s(%s)%s {\n", ktSuspend(fn), fn.Name, paramStr, retType)
-		for _, stmt := range fn.Block {
+		for _, stmt := range codegen.WithoutDeadReturn(fn.Block) {
 			for _, line := range localKC.EvalStmt(stmt) {
 				fmt.Fprintf(b, "        %s\n", line)
 			}
@@ -1662,7 +1662,7 @@ func emitIRKtFunc(b *strings.Builder, fn *ir.Func, kc *kotlin.KtIRContext) {
 	// Block body
 	if codegen.HasBody(fn) {
 		fmt.Fprintf(b, "\n%sfun %s(%s)%s {\n", ktSuspend(fn), fn.Name, paramStr, retType)
-		for _, stmt := range fn.Block {
+		for _, stmt := range codegen.WithoutDeadReturn(fn.Block) {
 			for _, line := range localKC.EvalStmt(stmt) {
 				fmt.Fprintf(b, "    %s\n", line)
 			}

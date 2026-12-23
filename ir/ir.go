@@ -1365,6 +1365,9 @@ type FuncLowering struct {
 	// landed in: a test's call of the trigger follows the copies down to the
 	// one the build keeps, through splices that recorded none.
 	CopyOf *Func
+	// Library says the func is a library component's method, copied onto the
+	// owner its instance was spliced into.
+	Library bool
 	// InstanceOf is the generic func this one is a copy of at bound types.
 	InstanceOf *Func
 	// SlotRender says this is a reactive slot's __renderSlot<N>: a body of
@@ -1599,6 +1602,10 @@ type Var struct {
 	// reads: its call site sets it, as it sets a prop, so it is no state of
 	// the instance.
 	Provided bool `json:"-"`
+
+	// Library says the var is a library component's, copied onto the owner its
+	// instance was spliced into.
+	Library bool `json:"-"`
 
 	// SelfOf is the host class whose `this` the var is: a #[kt.self] var.
 	// Copied with the var, so the build's copy and each splice's (`__instN`)

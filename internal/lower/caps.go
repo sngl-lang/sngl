@@ -184,9 +184,10 @@ type Features struct {
 	// local, the write to the local and the local stored back: Go's map
 	// entry is no place, and Kotlin's map is a read-only Map.
 	EntryWrites bool
-	// UnreadLocals says the language declares a local nothing reads, as
-	// JavaScript and Kotlin do. Withheld, passUnreadLocals makes such a
-	// local the call it was bound to, or drops it: Go refuses one.
+	// UnreadLocals says a local nothing reads is kept. Withheld,
+	// passUnreadLocals makes such a local the call it was bound to, or drops
+	// it: Go refuses one, and in any other language it says something is used
+	// that is not.
 	UnreadLocals bool
 	// ValueTriggers says a test build raises an event the target overrides
 	// with the value the test hands it, wherever the trigger does not reach

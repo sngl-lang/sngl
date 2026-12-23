@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"strconv"
+	"strings"
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
@@ -1554,7 +1555,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 		if _, ok := provided[v]; ok {
 			continue
 		}
-		clone := cloneHoistedVar(v, st.names.next(v.Name, "inst"), typeArgs)
+		clone := cloneHoistedVar(comp, v, st.names.next(v.Name, "inst"), typeArgs)
 		renames[v] = clone.Name
 		symRenames[v] = clone
 		// The clone is as reactive as the original. st.reactive was computed
@@ -1573,6 +1574,7 @@ func (st *inlineCompState) expandCall(n *ir.NodeInst) ([]ir.Stmt, error) {
 	funcStart := len(*hoist.funcs)
 	for _, f := range comp.Funcs {
 		clone := spliceCopy(f, typeArgs)
+		clone.Lowered.Library = f.Lowered.Library || inLibrary(comp)
 		// A #[kt.override] func is a func a Kotlin host class also calls. A
 		// build for a target that emits no Kotlin has no host to call it, so
 		// the clone is an ordinary func there: the shaker no longer roots it,
@@ -2151,11 +2153,14 @@ func splicedBody(comp *ir.Component, typeArgs map[string]*ir.Type) []ir.Stmt {
 	return deepCloneStmts(ir.InstantiateStmts(comp.Stmts, typeArgs))
 }
 
+func inLibrary(comp *ir.Component) bool { return strings.HasPrefix(comp.PkgPath(), "sngl:") }
+
 // cloneHoistedVar is a copy of a component's var to hoist onto the owner
 // splicing it, named name, at typeArgs.
-func cloneHoistedVar(v *ir.Var, name string, typeArgs map[string]*ir.Type) *ir.Var {
+func cloneHoistedVar(comp *ir.Component, v *ir.Var, name string, typeArgs map[string]*ir.Type) *ir.Var {
 	clone := cloneVarShallow(v)
 	clone.Name = name
+	clone.Library = v.Library || inLibrary(comp)
 	clone.Init = deepCloneExpr(v.Init)
 	if typeArgs != nil {
 		clone.Type = v.Type.Substitute(typeArgs)

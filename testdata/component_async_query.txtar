@@ -142,10 +142,10 @@ window.__sngl_boot = () => {
   }
 
   // sngl-entry.js
-  var state = { answered: 0, name__inst0: "slow", length__inst0: null, loading__inst0: false, loads__inst0: 0, shown__inst0: true, loads__inst1: 0, visible__inst0: true, failure__inst0: null, attempt__inst1: 0, refreshes__inst1: 0, asked__inst1: -1, life__inst1: null, value__inst0: null, pending__inst0: false, failure__inst1: null, attempt__inst0__inst0: 0, refreshes__inst0__inst0: 0, asked__inst0__inst0: 0, life__inst0__inst0: null };
+  var state = { answered: 0, name: "slow", length: null, loading: false, loads: 0, shown: true, loads__inst1: 0, visible: true, failure: null, attempt: 0, refreshes: 0, asked: -1, life: null, value: null, pending: false, failure__inst1: null, attempt__inst0__inst0: 0, refreshes__inst0__inst0: 0, asked__inst0__inst0: 0, life__inst0__inst0: null };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
-  if (!("life__inst1" in __snglPre)) state.life__inst1 = { _id: 0 };
+  if (!("life" in __snglPre)) state.life = { _id: 0 };
   if (!("life__inst0__inst0" in __snglPre)) state.life__inst0__inst0 = { _id: 0 };
   state.fastClick = () => $2.click();
   state.againClick = () => $3.click();
@@ -158,8 +158,8 @@ window.__sngl_boot = () => {
     state.answered += 1;
     return { tag: "ok", value: n };
   }
-  function refresh__inst1() {
-    state.refreshes__inst1 += 1;
+  function refresh() {
+    state.refreshes += 1;
     __effects0_settle();
   }
   function Lifetime_end(life) {
@@ -167,37 +167,37 @@ window.__sngl_boot = () => {
   }
   async function __effect0_mount() {
     let __effect0_mount_key = __effect0_key;
-    state.attempt__inst1 += 1;
-    let mine = state.attempt__inst1;
-    if (__effect0_mount_key.n === state.asked__inst1) {
-      state.failure__inst0 = null;
+    state.attempt += 1;
+    let mine = state.attempt;
+    if (__effect0_mount_key.n === state.asked) {
+      state.failure = null;
     }
-    state.asked__inst1 = __effect0_mount_key.n;
-    state.loading__inst0 = true;
-    $1.textContent = String(state.loading__inst0);
-    state.life__inst1 = { _id: _snglBegin() };
-    let r = await lookup(__effect0_mount_key.key, state.life__inst1);
-    if (mine !== state.attempt__inst1 || __effect0_mount_key.key !== state.name__inst0 || __effect0_mount_key.n !== state.refreshes__inst1) {
+    state.asked = __effect0_mount_key.n;
+    state.loading = true;
+    $1.textContent = String(state.loading);
+    state.life = { _id: _snglBegin() };
+    let r = await lookup(__effect0_mount_key.key, state.life);
+    if (mine !== state.attempt || __effect0_mount_key.key !== state.name || __effect0_mount_key.n !== state.refreshes) {
       return;
     }
-    state.loading__inst0 = false;
-    $1.textContent = String(state.loading__inst0);
+    state.loading = false;
+    $1.textContent = String(state.loading);
     if (r.tag === "ok") {
       let got = r.value;
       let __held_value = got;
-      state.length__inst0 = __held_value;
-      $0.textContent = state.length__inst0 !== null ? String(state.length__inst0) : "-";
-      state.failure__inst0 = null;
-      state.loads__inst0 += 1;
+      state.length = __held_value;
+      $0.textContent = state.length !== null ? String(state.length) : "-";
+      state.failure = null;
+      state.loads += 1;
     } else {
       let got = r.value;
       let __held_failure = ((_o1) => _o1 == null ? _o1 : { ..._o1 })(got);
-      state.failure__inst0 = __held_failure;
+      state.failure = __held_failure;
     }
   }
   function __effect0_unmount() {
-    state.attempt__inst1 += 1;
-    Lifetime_end(state.life__inst1);
+    state.attempt += 1;
+    Lifetime_end(state.life);
   }
   async function __effect2_mount() {
     let __effect2_mount_key = __effect2_key;
@@ -207,16 +207,16 @@ window.__sngl_boot = () => {
       state.failure__inst1 = null;
     }
     state.asked__inst0__inst0 = __effect2_mount_key.n;
-    state.pending__inst0 = true;
+    state.pending = true;
     state.life__inst0__inst0 = { _id: _snglBegin() };
     let r = await lookup(__effect2_mount_key.key, state.life__inst0__inst0);
     if (mine !== state.attempt__inst0__inst0 || __effect2_mount_key.key !== "slow" || __effect2_mount_key.n !== state.refreshes__inst0__inst0) {
       return;
     }
-    state.pending__inst0 = false;
+    state.pending = false;
     if (r.tag === "ok") {
       let got = r.value;
-      state.value__inst0 = got;
+      state.value = got;
       state.failure__inst1 = null;
       state.loads__inst1 += 1;
     } else {
@@ -235,7 +235,7 @@ window.__sngl_boot = () => {
     __effect0_teardown();
   }
   if (typeof window !== "undefined") {
-    Object.assign(window, { lookup, refresh__inst1, Lifetime_end, __effect0_mount, __effect0_unmount, __effect2_mount, __effect2_unmount, __snglTeardown });
+    Object.assign(window, { lookup, refresh, Lifetime_end, __effect0_mount, __effect0_unmount, __effect2_mount, __effect2_unmount, __snglTeardown });
   }
   var __effect0_key = { key: "", n: 0 };
   var __effect0_live = [];
@@ -251,7 +251,7 @@ window.__sngl_boot = () => {
   var __effects0_steps = 0;
   function __effect0_down() {
     __effect0_desired = [];
-    __effect0_desired.push({ key: state.name__inst0, n: state.refreshes__inst1 });
+    __effect0_desired.push({ key: state.name, n: state.refreshes });
     for (const [__effect0_i, _] of __effect0_live.entries()) {
       let __effect0_j = __effect0_live.length - 1 - __effect0_i;
       if (__effect0_j >= __effect0_desired.length) {
@@ -284,14 +284,14 @@ window.__sngl_boot = () => {
   }
   function __effect1_enter() {
     __effect1_desired = [];
-    if (state.shown__inst0) {
+    if (state.shown) {
       let __effect1_fresh = true;
       if (__effect1_desired.length < __effect1_live.length) {
         __effect1_fresh = __effect1_live[__effect1_desired.length] !== true;
       }
       if (__effect1_fresh) {
-        state.value__inst0 = null;
-        state.pending__inst0 = false;
+        state.value = null;
+        state.pending = false;
         state.failure__inst1 = null;
         state.attempt__inst0__inst0 = 0;
         state.refreshes__inst0__inst0 = 0;
@@ -304,7 +304,7 @@ window.__sngl_boot = () => {
   }
   function __effect2_down() {
     __effect2_desired = [];
-    if (state.shown__inst0) {
+    if (state.shown) {
       __effect2_desired.push({ key: "slow", n: state.refreshes__inst0__inst0 });
     }
     for (const [__effect2_i, _] of __effect2_live.entries()) {
@@ -572,19 +572,19 @@ window.__sngl_boot = () => {
   var $3 = document.getElementById("$3");
   var $4 = document.getElementById("$4");
   $2.addEventListener("click", function() {
-    state.name__inst0 = "fast";
+    state.name = "fast";
     __effects0_settle();
   });
   $3.addEventListener("click", function() {
-    refresh__inst1();
+    refresh();
   });
   $4.addEventListener("click", function() {
-    state.shown__inst0 = false;
+    state.shown = false;
     __effects0_settle();
   });
   function __sngl_init() {
-    $0.textContent = state.length__inst0 !== null ? String(state.length__inst0) : "-";
-    $1.textContent = String(state.loading__inst0);
+    $0.textContent = state.length !== null ? String(state.length) : "-";
+    $1.textContent = String(state.loading);
   }
   __sngl_init();
   __effects0_settle();
@@ -594,7 +594,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:91920f421e15abc8b2ee5a2059229b4e
+pass sha256:17b551b0245546fd8ef5a749500358c0
 -- testrun/html/none/component_async_query.sngl/dropped/1 --
 sha256:040cde71a5f84be4538bfd6d7b1fc51e
 {

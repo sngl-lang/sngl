@@ -2815,7 +2815,7 @@ func (g *htmlGen) emitSynthesizedSlots(b *strings.Builder) {
 
 	for _, fn := range synthFuncs {
 		tr := g.newHTMLTranslator(jc)
-		body := codegen.WalkLowered(tr.jc.Ctx.Pkg, context.Background(), g.heldWrites(fn.Block), tr)
+		body := codegen.WalkLowered(tr.jc.Ctx.Pkg, context.Background(), g.heldWrites(codegen.WithoutDeadReturn(fn.Block)), tr)
 		synthesized := &ir.Func{
 			Name:   fn.Name,
 			Params: fn.Params,
@@ -3826,7 +3826,7 @@ func (g *htmlGen) emitJSFunc(b *strings.Builder, fn *ir.Func) {
 		jc = jc.WithLocal(name)
 	}
 	tr := g.newHTMLTranslator(jc)
-	lowered := codegen.WalkLowered(g.pkg, context.Background(), g.heldWrites(fn.Block), tr)
+	lowered := codegen.WalkLowered(g.pkg, context.Background(), g.heldWrites(codegen.WithoutDeadReturn(fn.Block)), tr)
 	for _, s := range lowered {
 		g.collectLoweredRefs(s)
 		for _, line := range jc.EvalStmt(s) {
