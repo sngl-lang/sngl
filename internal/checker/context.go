@@ -45,10 +45,11 @@ func (c *checker) buildContextProvider(vn *ast.VisualNode, ctx *ir.Context) *ir.
 func (c *checker) registerRootContextDecl(d *ast.ContextDecl) {
 	name := d.Name
 	ctx := &ir.Context{AST: d, Name: name, Pkg: c.declPkg(), Stdlib: c.inLibSource(), Const: d.Const}
+	claimed := false
 	if name == "" {
 		c.error(d.Pos, "a context declaration needs a name: component var name = default")
-	} else if _, exists := c.scope.LookupLocal(name); exists {
-		c.error(d.Pos, "duplicate declaration of %q", name)
+	} else {
+		claimed = c.claimTopLevel(name, d.Pos, bindDecl, "")
 	}
 	if d.Default == nil {
 		c.error(d.Pos, "a context needs a default value: component var %s = default", name)
@@ -60,10 +61,8 @@ func (c *checker) registerRootContextDecl(d *ast.ContextDecl) {
 	// depth` was an `undefined` naming the context being declared on its own
 	// line -- and where an outer `depth` existed it quietly read that one;
 	// reportSelfReferentialDefault reports the self-read.
-	if name != "" {
-		c.declare(d.Pos, ctx)
-	}
-	// sngl:http's answer is found by its mark (ir.BuiltinHTTPAnswer).
+	c.bindDeclared(claimed, ctx)
+	// A test's answer is found by its mark (ir.TestAnswers).
 	c.applyMarks(d, ctx)
 	// Checked once every declaration is registered and marked, with the
 	// package's other initializers. A type written between the name and `=`

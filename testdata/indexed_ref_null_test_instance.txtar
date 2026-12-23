@@ -982,16 +982,16 @@ func TestInstanceCopy(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(((c.open && (0 < len(c.names))) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((c.open && (0 < len(c.names))) && (c.names[0] != c.skip))") }
-	if !(!((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))") }
-	if !(((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))) { t.Errorf("assert failed: %s", "((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))") }
+	if !(((c.open && (0 < len(c.names))) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[0] != null)") }
+	if !(!((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[1] == null)") }
+	if !(((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[2] != null)") }
 	c.moveClick()
-	if !(!((c.open && (0 < len(c.names))) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((c.open && (0 < len(c.names))) && (c.names[0] != c.skip))") }
-	if !(((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))") }
-	if !(((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))) { t.Errorf("assert failed: %s", "((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))") }
+	if !(!((c.open && (0 < len(c.names))) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[0] == null)") }
+	if !(((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[1] != null)") }
+	if !(((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[2] != null)") }
 	c.shutClick()
-	if !(!((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))") }
-	if !(!((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))) { t.Errorf("assert failed: %s", "!((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))") }
+	if !(!((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[1] == null)") }
+	if !(!((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[2] == null)") }
 }
 
 
@@ -1408,16 +1408,16 @@ func TestInstanceCopy(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(((c.open && (0 < len(c.names))) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "((c.open && (0 < len(c.names))) && (c.names[0] != c.skip))") }
-	if !(!((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))") }
-	if !(((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))) { t.Errorf("assert failed: %s", "((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))") }
+	if !(((c.open && (0 < len(c.names))) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[0] != null)") }
+	if !(!((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[1] == null)") }
+	if !(((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[2] != null)") }
 	c.moveClick()
-	if !(!((c.open && (0 < len(c.names))) && (c.names[0] != c.skip))) { t.Errorf("assert failed: %s", "!((c.open && (0 < len(c.names))) && (c.names[0] != c.skip))") }
-	if !(((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))") }
-	if !(((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))) { t.Errorf("assert failed: %s", "((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))") }
+	if !(!((c.open && (0 < len(c.names))) && (c.names[0] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[0] == null)") }
+	if !(((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[1] != null)") }
+	if !(((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[2] != null)") }
 	c.shutClick()
-	if !(!((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))) { t.Errorf("assert failed: %s", "!((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))") }
-	if !(!((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))) { t.Errorf("assert failed: %s", "!((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))") }
+	if !(!((c.open && (1 < len(c.names))) && (c.names[1] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[1] == null)") }
+	if !(!((c.open && (2 < len(c.names))) && (c.names[2] != c.skip))) { t.Errorf("assert failed: wanted true, got false (c.b[2] == null)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4745,8 +4745,10 @@ data class __anon_id_elem_c6a818(
     var elem: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -5007,16 +5009,16 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("((c.open && (0 < c.names.size)) && (c.names[0] != c.skip))", ((c.open && (0 < c.names.size)) && (c.names[0] != c.skip)))
-        org.junit.Assert.assertTrue("!((c.open && (1 < c.names.size)) && (c.names[1] != c.skip))", !((c.open && (1 < c.names.size)) && (c.names[1] != c.skip)))
-        org.junit.Assert.assertTrue("((c.open && (2 < c.names.size)) && (c.names[2] != c.skip))", ((c.open && (2 < c.names.size)) && (c.names[2] != c.skip)))
+        if (!(((c.open && (0 < c.names.size)) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.b[0] != null)")
+        if (!(!((c.open && (1 < c.names.size)) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.b[1] == null)")
+        if (!(((c.open && (2 < c.names.size)) && (c.names[2] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.b[2] != null)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("move")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("!((c.open && (0 < c.names.size)) && (c.names[0] != c.skip))", !((c.open && (0 < c.names.size)) && (c.names[0] != c.skip)))
-        org.junit.Assert.assertTrue("((c.open && (1 < c.names.size)) && (c.names[1] != c.skip))", ((c.open && (1 < c.names.size)) && (c.names[1] != c.skip)))
-        org.junit.Assert.assertTrue("((c.open && (2 < c.names.size)) && (c.names[2] != c.skip))", ((c.open && (2 < c.names.size)) && (c.names[2] != c.skip)))
+        if (!(!((c.open && (0 < c.names.size)) && (c.names[0] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.b[0] == null)")
+        if (!(((c.open && (1 < c.names.size)) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.b[1] != null)")
+        if (!(((c.open && (2 < c.names.size)) && (c.names[2] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.b[2] != null)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("shut")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("!((c.open && (1 < c.names.size)) && (c.names[1] != c.skip))", !((c.open && (1 < c.names.size)) && (c.names[1] != c.skip)))
-        org.junit.Assert.assertTrue("!((c.open && (2 < c.names.size)) && (c.names[2] != c.skip))", !((c.open && (2 < c.names.size)) && (c.names[2] != c.skip)))
+        if (!(!((c.open && (1 < c.names.size)) && (c.names[1] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.b[1] == null)")
+        if (!(!((c.open && (2 < c.names.size)) && (c.names[2] != c.skip)))) org.junit.Assert.fail("assert failed: wanted true, got false (c.b[2] == null)")
     }
 
 }
@@ -5341,12 +5343,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:c845429ea4ef813b6c0637d928b7a51d
+pass sha256:db121b65d2309d05eb647a0c05c7ba48
 -- run/go/fyne --
-pass sha256:2131e105cdd0eda7f5d55f9838302754
+pass sha256:c5e848a595c6f63de5a349631aa1bf93
 -- run/go/gtk4 --
 pass sha256:4e3d9cba7ca25e9a5f6a6eda6e06f806
 -- run/kotlin/android --
-pass sha256:72941020edb5b02a4875d8d09e08db73
+pass sha256:90d1a87042eee83a286612760e386927
 -- run/none/html --
 pass sha256:b9cdfe5e334da16b9627ad13371c7398

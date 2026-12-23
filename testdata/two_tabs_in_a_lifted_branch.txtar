@@ -1071,8 +1071,8 @@ func TestEachStripSelectsItsOwn(t *testing.T) {
 	if c.sidesPresent() {
 		c.sides__changeClickAt("1")
 	}
-	if !((c.side == 1)) { t.Errorf("assert failed: %s", "(c.side == 1)") }
-	if !((c.tab == 0)) { t.Errorf("assert failed: %s", "(c.tab == 0)") }
+	if !((c.side == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.side)", 1, c.side) }
+	if !((c.tab == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.tab)", 0, c.tab) }
 }
 
 
@@ -1674,8 +1674,8 @@ func TestEachStripSelectsItsOwn(t *testing.T) {
 	if c.sidesPresent() {
 		c.sides__changeChangeAt("1")
 	}
-	if !((c.side == 1)) { t.Errorf("assert failed: %s", "(c.side == 1)") }
-	if !((c.tab == 0)) { t.Errorf("assert failed: %s", "(c.tab == 0)") }
+	if !((c.side == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.side)", 1, c.side) }
+	if !((c.tab == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.tab)", 0, c.tab) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -5521,8 +5521,10 @@ data class __anon_id_elem_d6a140(
     var elem: Tab__record = Tab__record()
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -6028,8 +6030,8 @@ class MainScreenTest {
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("sides")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("sides"))) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("sides")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((1).toString())) }; composeTestRule.waitForIdle()
         }
-        org.junit.Assert.assertTrue("(c.side == 1)", (c.side == 1))
-        org.junit.Assert.assertTrue("(c.tab == 0)", (c.tab == 0))
+        if (!((c.side == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.side) + " (c.side)")
+        if (!((c.tab == 0))) org.junit.Assert.fail("assert failed: wanted " + (0) + ", got " + (c.tab) + " (c.tab)")
     }
 
 }
@@ -7071,12 +7073,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:e728f411bd35cd6c9bcf40890feee375
+pass sha256:1f2189ab5adc3f302c08be4cc0fe7558
 -- run/go/fyne --
-pass sha256:21dd362a1666d84baa66d4b902bb0eef
+pass sha256:33d24c5f79a4cc8f5841256a9e1859c6
 -- run/go/gtk4 --
 pass sha256:2e2c7a3ccd6e4321344ebe6b70de649b
 -- run/kotlin/android --
-pass sha256:e633aebc5e951838e211e4357374ae10
+pass sha256:4b4d01996e279ed6d23cd8b132bc89d5
 -- run/none/html --
 pass sha256:8a02b52447e4a6e51c1a06402d5fe2a6

@@ -685,7 +685,7 @@ func TestPointersCrossAsIntegers(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.go__r0Click()
-	if !((c.said == "5 40 1 5 42 7 -1 42")) { t.Errorf("assert failed: %s", "(c.said == \"5 40 1 5 42 7 -1 42\")") }
+	if !((c.said == "5 40 1 5 42 7 -1 42")) { t.Errorf("assert failed: wanted %q, got %q (c.said)", "5 40 1 5 42 7 -1 42", c.said) }
 }
 
 
@@ -728,4 +728,4 @@ static inline test_thing * snglP_asThing(test_param a0) {
 
 #endif
 -- run/go/bubbletea --
-pass sha256:686a0a43bdeeb398f8fd673914b60b5d
+pass sha256:885f4b38250abe6a9d13e44a803953ca

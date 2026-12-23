@@ -660,10 +660,10 @@ func TestCallbacks(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.go__r0Click()
-	if !((c.n == 5)) { t.Errorf("assert failed: %s", "(c.n == 5)") }
-	if !(c.b) { t.Errorf("assert failed: %s", "c.b") }
-	if !((c.e == 7)) { t.Errorf("assert failed: %s", "(c.e == 7)") }
-	if !((c.d == 9)) { t.Errorf("assert failed: %s", "(c.d == 9)") }
+	if !((c.n == 5)) { t.Errorf("assert failed: wanted %v, got %v (c.n)", 5, c.n) }
+	if !(c.b) { t.Errorf("assert failed: wanted true, got false (c.b)") }
+	if !((c.e == 7)) { t.Errorf("assert failed: wanted %v, got %v (c.e)", 7, c.e) }
+	if !((c.d == 9)) { t.Errorf("assert failed: wanted %v, got %v (c.d)", 9, c.d) }
 }
 
 
@@ -683,10 +683,10 @@ package main
 #include "calls.h"
 #include <stdint.h>
 
-extern void snglCallback_bool__void_4902922e6ff7(int, void *);
-extern int snglCallback_char_p__int_4902922e6ff7(char *, void *);
-extern void snglCallback_int__void_4902922e6ff7(int, void *);
-extern void snglRelease_4902922e6ff7(void *);
+extern void snglCallback_bool__void_39bcf91c1535(int, void *);
+extern int snglCallback_char_p__int_39bcf91c1535(char *, void *);
+extern void snglCallback_int__void_39bcf91c1535(int, void *);
+extern void snglRelease_39bcf91c1535(void *);
 
 static void *sngl_context(uintptr_t i) { return (void *)i; }
 */
@@ -720,25 +720,25 @@ func snglClosure(ctx unsafe.Pointer) any {
 // A value C holds is registered as a closure is, and let go the same way.
 func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }
 
-//export snglRelease_4902922e6ff7
-func snglRelease_4902922e6ff7(ctx unsafe.Pointer) { snglRelease(ctx) }
+//export snglRelease_39bcf91c1535
+func snglRelease_39bcf91c1535(ctx unsafe.Pointer) { snglRelease(ctx) }
 
 // snglReleasePtr is snglRelease as the function pointer C calls.
-func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_4902922e6ff7) }
+func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_39bcf91c1535) }
 
-//export snglCallback_bool__void_4902922e6ff7
-func snglCallback_bool__void_4902922e6ff7(a0 C.int, ctx unsafe.Pointer) {
+//export snglCallback_bool__void_39bcf91c1535
+func snglCallback_bool__void_39bcf91c1535(a0 C.int, ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func(bool))
 	if ok {
 		fn(a0 != 0)
 	}
 }
 
-// snglCallback_bool__voidPtr is snglCallback_bool__void_4902922e6ff7 as the function pointer C calls.
-func snglCallback_bool__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_bool__void_4902922e6ff7) }
+// snglCallback_bool__voidPtr is snglCallback_bool__void_39bcf91c1535 as the function pointer C calls.
+func snglCallback_bool__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_bool__void_39bcf91c1535) }
 
-//export snglCallback_char_p__int_4902922e6ff7
-func snglCallback_char_p__int_4902922e6ff7(a0 *C.char, ctx unsafe.Pointer) C.int {
+//export snglCallback_char_p__int_39bcf91c1535
+func snglCallback_char_p__int_39bcf91c1535(a0 *C.char, ctx unsafe.Pointer) C.int {
 	fn, ok := snglClosure(ctx).(func(*C.char) int)
 	var r C.int
 	if ok {
@@ -747,18 +747,18 @@ func snglCallback_char_p__int_4902922e6ff7(a0 *C.char, ctx unsafe.Pointer) C.int
 	return r
 }
 
-// snglCallback_char_p__intPtr is snglCallback_char_p__int_4902922e6ff7 as the function pointer C calls.
-func snglCallback_char_p__intPtr() *[0]byte { return (*[0]byte)(C.snglCallback_char_p__int_4902922e6ff7) }
+// snglCallback_char_p__intPtr is snglCallback_char_p__int_39bcf91c1535 as the function pointer C calls.
+func snglCallback_char_p__intPtr() *[0]byte { return (*[0]byte)(C.snglCallback_char_p__int_39bcf91c1535) }
 
-//export snglCallback_int__void_4902922e6ff7
-func snglCallback_int__void_4902922e6ff7(a0 C.int, ctx unsafe.Pointer) {
+//export snglCallback_int__void_39bcf91c1535
+func snglCallback_int__void_39bcf91c1535(a0 C.int, ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func(int))
 	if ok {
 		fn(int(a0))
 	}
 }
 
-// snglCallback_int__voidPtr is snglCallback_int__void_4902922e6ff7 as the function pointer C calls.
-func snglCallback_int__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_int__void_4902922e6ff7) }
+// snglCallback_int__voidPtr is snglCallback_int__void_39bcf91c1535 as the function pointer C calls.
+func snglCallback_int__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_int__void_39bcf91c1535) }
 -- run/go/bubbletea --
-pass sha256:59c183bbcae92f4aebe3425f09516448
+pass sha256:cef12994ebd83be6be9e7df969816e83

@@ -57,6 +57,7 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -172,7 +173,7 @@ func _baseText(x int, base int) string {
 	}(x)
 	for m__l0 > 0 {
 		var d int = (m__l0 % base)
-		out = (string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:(d+1)]) + out)
+		out = (snglstring.Substring("0123456789abcdefghijklmnopqrstuvwxyz", d, (d+1)) + out)
 		m__l0 = (m__l0 / base)
 	}
 	var __lt0 string
@@ -217,13 +218,13 @@ func _padded(text string, width int, pad string) string {
 
 func _fill(text string, width int, pad string) string {
 	var __lt0 string
-	if (pad == "0") && (string([]rune(text)[0:1]) == "-") {
+	if (pad == "0") && (snglstring.Substring(text, 0, 1) == "-") {
 		__lt0 = "-"
 	} else {
 		__lt0 = ""
 	}
 	sign := __lt0
-	digits := string([]rune(text)[utf8.RuneCountInString(sign):utf8.RuneCountInString(text)])
+	digits := snglstring.Substring(text, utf8.RuneCountInString(sign), utf8.RuneCountInString(text))
 	fill := ""
 	for (pad != "") && (((utf8.RuneCountInString(sign) + utf8.RuneCountInString(fill)) + utf8.RuneCountInString(digits)) < width) {
 		fill = (fill + pad)
@@ -406,8 +407,9 @@ func TestLists(t *testing.T) {
 	for _, __item2 := range c.hs {
 		__list2 = append(__list2, __item2)
 	}
-	if !((((((strings.Join(__list0, "; ") + " ") + strings.Join(__list1, ", ")) + " ") + strings.Join(__list2, ", ")) == "a; b; c 1.50, - red, green")) { t.Errorf("assert failed: %s", "(((((strings.Join(__list0, \"; \") + \" \") + strings.Join(__list1, \", \")) + \" \") + strings.Join(__list2, \", \")) == \"a; b; c 1.50, - red, green\")") }
-	if !((Joined(c.xs, c.hs) == "10-11-12|red/green")) { t.Errorf("assert failed: %s", "(Joined(c.xs, c.hs) == \"10-11-12|red/green\")") }
+	if !((((((strings.Join(__list0, "; ") + " ") + strings.Join(__list1, ", ")) + " ") + strings.Join(__list2, ", ")) == "a; b; c 1.50, - red, green")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "a; b; c 1.50, - red, green", ((((strings.Join(__list0, "; ") + " ") + strings.Join(__list1, ", ")) + " ") + strings.Join(__list2, ", "))) }
+	__left0 := Joined(c.xs, c.hs)
+	if !((__left0 == "10-11-12|red/green")) { t.Errorf("assert failed: wanted %q, got %q (c.built.value)", "10-11-12|red/green", __left0) }
 	c.growClick()
 	__list3 := []string{}
 	for _, __item3 := range c.xs {
@@ -429,8 +431,9 @@ func TestLists(t *testing.T) {
 	for _, __item5 := range c.hs {
 		__list5 = append(__list5, __item5)
 	}
-	if !((((((strings.Join(__list3, "; ") + " ") + strings.Join(__list4, ", ")) + " ") + strings.Join(__list5, ", ")) == "a; b; c; ff 1.50, - red, green, green")) { t.Errorf("assert failed: %s", "(((((strings.Join(__list3, \"; \") + \" \") + strings.Join(__list4, \", \")) + \" \") + strings.Join(__list5, \", \")) == \"a; b; c; ff 1.50, - red, green, green\")") }
-	if !((Joined(c.xs, c.hs) == "10-11-12-255|red/green/green")) { t.Errorf("assert failed: %s", "(Joined(c.xs, c.hs) == \"10-11-12-255|red/green/green\")") }
+	if !((((((strings.Join(__list3, "; ") + " ") + strings.Join(__list4, ", ")) + " ") + strings.Join(__list5, ", ")) == "a; b; c; ff 1.50, - red, green, green")) { t.Errorf("assert failed: wanted %q, got %q (c.out.value)", "a; b; c; ff 1.50, - red, green, green", ((((strings.Join(__list3, "; ") + " ") + strings.Join(__list4, ", ")) + " ") + strings.Join(__list5, ", "))) }
+	__left1 := Joined(c.xs, c.hs)
+	if !((__left1 == "10-11-12-255|red/green/green")) { t.Errorf("assert failed: wanted %q, got %q (c.built.value)", "10-11-12-255|red/green/green", __left1) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -494,8 +497,10 @@ class Builder {
     override fun toString() = "Builder()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -595,7 +600,7 @@ fun _baseText(x: Int, base: Int): String {
     var m = kotlin.math.abs(x)
     while ((m > 0)) {
     	var d = (m % base)
-    	out = ("0123456789abcdefghijklmnopqrstuvwxyz".substring(d, (d + 1)) + out)
+    	out = (run { val __s = "0123456789abcdefghijklmnopqrstuvwxyz"; val __a = (d).coerceIn(0, __s.length); __s.substring(__a, ((d + 1)).coerceIn(__a, __s.length)) } + out)
     	m = (m / base)
     }
     return (if ((x < 0)) ("-" + out) else out)
@@ -619,8 +624,8 @@ fun _fixedText(x: Double, places: Int): String {
 fun _padded(text: String, width: Int, pad: String): String = (if ((width == 0)) text else _fill(text, width, pad))
 
 fun _fill(text: String, width: Int, pad: String): String {
-    var sign = (if (((pad == "0") && (text.substring(0, 1) == "-"))) "-" else "")
-    var digits = text.substring(sign.length, text.length)
+    var sign = (if (((pad == "0") && (run { val __s = text; val __a = (0).coerceIn(0, __s.length); __s.substring(__a, (1).coerceIn(__a, __s.length)) } == "-"))) "-" else "")
+    var digits = run { val __s = text; val __a = (sign.length).coerceIn(0, __s.length); __s.substring(__a, (text.length).coerceIn(__a, __s.length)) }
     var fill = ""
     while (((pad != "") && (((sign.length + fill.length) + digits.length) < width))) {
     	fill = (fill + pad)
@@ -655,11 +660,13 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString(\"; \") + \" \") + c.ys.map({ x: Double? -> (if ((x == null)) \"-\" else _fixedText(x!!, 2)) }).joinToString(\", \")) + \" \") + c.hs.map({ x: Hue -> x.toString() }).joinToString(\", \")) == \"a; b; c 1.50, - red, green\")", (((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " ") + c.ys.map({ x: Double? -> (if ((x == null)) "-" else _fixedText(x!!, 2)) }).joinToString(", ")) + " ") + c.hs.map({ x: Hue -> x.toString() }).joinToString(", ")) == "a; b; c 1.50, - red, green"))
-        org.junit.Assert.assertTrue("(joined(c.xs, c.hs) == \"10-11-12|red/green\")", (joined(c.xs, c.hs) == "10-11-12|red/green"))
+        if (!((((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " ") + c.ys.map({ x: Double? -> (if ((x == null)) "-" else _fixedText(x!!, 2)) }).joinToString(", ")) + " ") + c.hs.map({ x: Hue -> x.toString() }).joinToString(", ")) == "a; b; c 1.50, - red, green"))) org.junit.Assert.fail("assert failed: wanted \"" + ("a; b; c 1.50, - red, green").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " ") + c.ys.map({ x: Double? -> (if ((x == null)) "-" else _fixedText(x!!, 2)) }).joinToString(", ")) + " ") + c.hs.map({ x: Hue -> x.toString() }).joinToString(", "))).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.out.value)")
+        var __left0 = joined(c.xs, c.hs)
+        if (!((__left0 == "10-11-12|red/green"))) org.junit.Assert.fail("assert failed: wanted \"" + ("10-11-12|red/green").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (__left0).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.built.value)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("grow")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString(\"; \") + \" \") + c.ys.map({ x: Double? -> (if ((x == null)) \"-\" else _fixedText(x!!, 2)) }).joinToString(\", \")) + \" \") + c.hs.map({ x: Hue -> x.toString() }).joinToString(\", \")) == \"a; b; c; ff 1.50, - red, green, green\")", (((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " ") + c.ys.map({ x: Double? -> (if ((x == null)) "-" else _fixedText(x!!, 2)) }).joinToString(", ")) + " ") + c.hs.map({ x: Hue -> x.toString() }).joinToString(", ")) == "a; b; c; ff 1.50, - red, green, green"))
-        org.junit.Assert.assertTrue("(joined(c.xs, c.hs) == \"10-11-12-255|red/green/green\")", (joined(c.xs, c.hs) == "10-11-12-255|red/green/green"))
+        if (!((((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " ") + c.ys.map({ x: Double? -> (if ((x == null)) "-" else _fixedText(x!!, 2)) }).joinToString(", ")) + " ") + c.hs.map({ x: Hue -> x.toString() }).joinToString(", ")) == "a; b; c; ff 1.50, - red, green, green"))) org.junit.Assert.fail("assert failed: wanted \"" + ("a; b; c; ff 1.50, - red, green, green").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (((((c.xs.map({ x: Int -> _baseText(x, 16) }).joinToString("; ") + " ") + c.ys.map({ x: Double? -> (if ((x == null)) "-" else _fixedText(x!!, 2)) }).joinToString(", ")) + " ") + c.hs.map({ x: Hue -> x.toString() }).joinToString(", "))).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.out.value)")
+        var __left1 = joined(c.xs, c.hs)
+        if (!((__left1 == "10-11-12-255|red/green/green"))) org.junit.Assert.fail("assert failed: wanted \"" + ("10-11-12-255|red/green/green").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (__left1).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.built.value)")
     }
 
 }
@@ -767,7 +774,7 @@ window.__sngl_boot = () => {
     while (m > 0) {
       ;
       let d = m % base;
-      out = "0123456789abcdefghijklmnopqrstuvwxyz".substring(d, d + 1) + out;
+      out = ((s, a, b) => a < b ? s.substring(a, b) : "")("0123456789abcdefghijklmnopqrstuvwxyz", d, d + 1) + out;
       m = Math.trunc(m / base);
     }
     ;
@@ -796,7 +803,7 @@ window.__sngl_boot = () => {
   }
   function _fill(text, width, pad) {
     let sign = pad === "0" && text.substring(0, 1) === "-" ? "-" : "";
-    let digits = text.substring(sign.length, text.length);
+    let digits = ((s, a, b) => a < b ? s.substring(a, b) : "")(text, sign.length, text.length);
     let fill = "";
     while (pad !== "" && sign.length + fill.length + digits.length < width) {
       ;
@@ -832,8 +839,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:40c3b2c2c0aea2f1e6b34c24508ef53a
+pass sha256:64499b685098bad2a2cab24e0a6d1933
 -- run/kotlin/android --
-pass sha256:0139b45d701d5c889e6c7ac21a488375
+pass sha256:23b6858b041be76833ee8d4fbb86dd6e
 -- run/none/html --
-pass sha256:06c21d5ed3b2e4573cd7fa5caf103868
+pass sha256:3cc77eecb57cf156ffc3965ee1332337

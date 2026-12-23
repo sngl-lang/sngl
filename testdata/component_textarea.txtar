@@ -542,11 +542,11 @@ func TestTextareaValueMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.text == "")) { t.Errorf("assert failed: %s", "(c.text == \"\")") }
+	if !((c.text == "")) { t.Errorf("assert failed: wanted %q, got %q (c.text)", "", c.text) }
 	c.text = "hello"
-	if !((c.text == "hello")) { t.Errorf("assert failed: %s", "(c.text == \"hello\")") }
+	if !((c.text == "hello")) { t.Errorf("assert failed: wanted %q, got %q (c.text)", "hello", c.text) }
 	c.text = (c.text + " world")
-	if !((c.text == "hello world")) { t.Errorf("assert failed: %s", "(c.text == \"hello world\")") }
+	if !((c.text == "hello world")) { t.Errorf("assert failed: wanted %q, got %q (c.text)", "hello world", c.text) }
 }
 
 
@@ -671,13 +671,13 @@ func TestTextareaValueMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.text == "")) { t.Errorf("assert failed: %s", "(c.text == \"\")") }
+	if !((c.text == "")) { t.Errorf("assert failed: wanted %q, got %q (c.text)", "", c.text) }
 	c.text = "hello"
 	c.__wrote_text()
-	if !((c.text == "hello")) { t.Errorf("assert failed: %s", "(c.text == \"hello\")") }
+	if !((c.text == "hello")) { t.Errorf("assert failed: wanted %q, got %q (c.text)", "hello", c.text) }
 	c.text = (c.text + " world")
 	c.__wrote_text()
-	if !((c.text == "hello world")) { t.Errorf("assert failed: %s", "(c.text == \"hello world\")") }
+	if !((c.text == "hello world")) { t.Errorf("assert failed: wanted %q, got %q (c.text)", "hello world", c.text) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3703,8 +3703,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3872,17 +3874,17 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.text == \"\")", (c.text == ""))
+        if (!((c.text == ""))) org.junit.Assert.fail("assert failed: wanted \"" + ("").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.text).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.text)")
         composeTestRule.runOnUiThread {
             c.text = "hello"
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.text == \"hello\")", (c.text == "hello"))
+        if (!((c.text == "hello"))) org.junit.Assert.fail("assert failed: wanted \"" + ("hello").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.text).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.text)")
         composeTestRule.runOnUiThread {
             c.text = (c.text + " world")
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.text == \"hello world\")", (c.text == "hello world"))
+        if (!((c.text == "hello world"))) org.junit.Assert.fail("assert failed: wanted \"" + ("hello world").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.text).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.text)")
     }
 
 }
@@ -3937,17 +3939,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:023549448c8913241630abe1f7d635b4
+pass sha256:2fdd920a733e0214fd6b2a79add76808
 -- run/go/fyne --
-pass sha256:9418d6a807227626765f9e831e913c15
+pass sha256:309b66856d1f40a8ab956fd1730ac255
 -- run/go/gtk4 --
 pass sha256:7da79b11d0cf70b0af7508fee4be907c
 -- run/kotlin/android --
-pass sha256:5687f76a5886fc1b8395f6db98a0517f
+pass sha256:548961f8fb6851f020c70551fc07c4a1
 -- run/none/html --
 pass sha256:df5432f42bd8b109b957c1aca95738ad
 -- testrun/html/none/component_textarea.sngl/main/1 --
-sha256:33284e517bdadc1430e2ed983e718509
+sha256:1cb8acae628bee830007a905cd662410
 {
   "results": [
     {

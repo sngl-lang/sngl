@@ -477,11 +477,11 @@ func TestMeasurementArithmetic(t *testing.T) {
 	five := Span{Px: 5}
 	six := Span{Px: 6}
 	sixteen := Span{Px: 16}
-	if !((Span{Px: three.Px + Span{Px: 2}.Px, Em: three.Em + Span{Px: 2}.Em, Vw: three.Vw + Span{Px: 2}.Vw, Vh: three.Vh + Span{Px: 2}.Vh, Pct: three.Pct + Span{Px: 2}.Pct} == Span{Px: 5})) { t.Errorf("assert failed: %s", "(Span{Px: three.Px + Span{Px: 2}.Px, Em: three.Em + Span{Px: 2}.Em, Vw: three.Vw + Span{Px: 2}.Vw, Vh: three.Vh + Span{Px: 2}.Vh, Pct: three.Pct + Span{Px: 2}.Pct} == Span{Px: 5})") }
-	if !((Span{Px: sixteen.Px + Span{Em: 2}.Px, Em: sixteen.Em + Span{Em: 2}.Em, Vw: sixteen.Vw + Span{Em: 2}.Vw, Vh: sixteen.Vh + Span{Em: 2}.Vh, Pct: sixteen.Pct + Span{Em: 2}.Pct} == Span{Px: Span{Px: 16}.Px + Span{Em: 2}.Px, Em: Span{Px: 16}.Em + Span{Em: 2}.Em, Vw: Span{Px: 16}.Vw + Span{Em: 2}.Vw, Vh: Span{Px: 16}.Vh + Span{Em: 2}.Vh, Pct: Span{Px: 16}.Pct + Span{Em: 2}.Pct})) { t.Errorf("assert failed: %s", "(Span{Px: sixteen.Px + Span{Em: 2}.Px, Em: sixteen.Em + Span{Em: 2}.Em, Vw: sixteen.Vw + Span{Em: 2}.Vw, Vh: sixteen.Vh + Span{Em: 2}.Vh, Pct: sixteen.Pct + Span{Em: 2}.Pct} == Span{Px: Span{Px: 16}.Px + Span{Em: 2}.Px, Em: Span{Px: 16}.Em + Span{Em: 2}.Em, Vw: Span{Px: 16}.Vw + Span{Em: 2}.Vw, Vh: Span{Px: 16}.Vh + Span{Em: 2}.Vh, Pct: Span{Px: 16}.Pct + Span{Em: 2}.Pct})") }
-	if !((Span{Px: five.Px - Span{Px: 2}.Px, Em: five.Em - Span{Px: 2}.Em, Vw: five.Vw - Span{Px: 2}.Vw, Vh: five.Vh - Span{Px: 2}.Vh, Pct: five.Pct - Span{Px: 2}.Pct} == Span{Px: 3})) { t.Errorf("assert failed: %s", "(Span{Px: five.Px - Span{Px: 2}.Px, Em: five.Em - Span{Px: 2}.Em, Vw: five.Vw - Span{Px: 2}.Vw, Vh: five.Vh - Span{Px: 2}.Vh, Pct: five.Pct - Span{Px: 2}.Pct} == Span{Px: 3})") }
-	if !((Span{Px: 2 * three.Px, Em: 2 * three.Em, Vw: 2 * three.Vw, Vh: 2 * three.Vh, Pct: 2 * three.Pct} == Span{Px: 6})) { t.Errorf("assert failed: %s", "(Span{Px: 2 * three.Px, Em: 2 * three.Em, Vw: 2 * three.Vw, Vh: 2 * three.Vh, Pct: 2 * three.Pct} == Span{Px: 6})") }
-	if !((Span{Px: six.Px / 2, Em: six.Em / 2, Vw: six.Vw / 2, Vh: six.Vh / 2, Pct: six.Pct / 2} == Span{Px: 3})) { t.Errorf("assert failed: %s", "(Span{Px: six.Px / 2, Em: six.Em / 2, Vw: six.Vw / 2, Vh: six.Vh / 2, Pct: six.Pct / 2} == Span{Px: 3})") }
+	if !((Span{Px: three.Px + Span{Px: 2}.Px, Em: three.Em + Span{Px: 2}.Em, Vw: three.Vw + Span{Px: 2}.Vw, Vh: three.Vh + Span{Px: 2}.Vh, Pct: three.Pct + Span{Px: 2}.Pct} == Span{Px: 5})) { t.Errorf("assert failed: wanted true, got false (three + 2px == 5px)") }
+	if !((Span{Px: sixteen.Px + Span{Em: 2}.Px, Em: sixteen.Em + Span{Em: 2}.Em, Vw: sixteen.Vw + Span{Em: 2}.Vw, Vh: sixteen.Vh + Span{Em: 2}.Vh, Pct: sixteen.Pct + Span{Em: 2}.Pct} == Span{Px: Span{Px: 16}.Px + Span{Em: 2}.Px, Em: Span{Px: 16}.Em + Span{Em: 2}.Em, Vw: Span{Px: 16}.Vw + Span{Em: 2}.Vw, Vh: Span{Px: 16}.Vh + Span{Em: 2}.Vh, Pct: Span{Px: 16}.Pct + Span{Em: 2}.Pct})) { t.Errorf("assert failed: wanted true, got false (sixteen + 2em == 2em + 16px)") }
+	if !((Span{Px: five.Px - Span{Px: 2}.Px, Em: five.Em - Span{Px: 2}.Em, Vw: five.Vw - Span{Px: 2}.Vw, Vh: five.Vh - Span{Px: 2}.Vh, Pct: five.Pct - Span{Px: 2}.Pct} == Span{Px: 3})) { t.Errorf("assert failed: wanted true, got false (five - 2px == 3px)") }
+	if !((Span{Px: 2 * three.Px, Em: 2 * three.Em, Vw: 2 * three.Vw, Vh: 2 * three.Vh, Pct: 2 * three.Pct} == Span{Px: 6})) { t.Errorf("assert failed: wanted true, got false (2 * three == 6px)") }
+	if !((Span{Px: six.Px / 2, Em: six.Em / 2, Vw: six.Vw / 2, Vh: six.Vh / 2, Pct: six.Pct / 2} == Span{Px: 3})) { t.Errorf("assert failed: wanted true, got false (six / 2 == 3px)") }
 }
 
 
@@ -573,11 +573,11 @@ func TestMeasurementArithmetic(t *testing.T) {
 	five := Span{Px: 5}
 	six := Span{Px: 6}
 	sixteen := Span{Px: 16}
-	if !((Span{Px: three.Px + Span{Px: 2}.Px, Em: three.Em + Span{Px: 2}.Em, Vw: three.Vw + Span{Px: 2}.Vw, Vh: three.Vh + Span{Px: 2}.Vh, Pct: three.Pct + Span{Px: 2}.Pct} == Span{Px: 5})) { t.Errorf("assert failed: %s", "(Span{Px: three.Px + Span{Px: 2}.Px, Em: three.Em + Span{Px: 2}.Em, Vw: three.Vw + Span{Px: 2}.Vw, Vh: three.Vh + Span{Px: 2}.Vh, Pct: three.Pct + Span{Px: 2}.Pct} == Span{Px: 5})") }
-	if !((Span{Px: sixteen.Px + Span{Em: 2}.Px, Em: sixteen.Em + Span{Em: 2}.Em, Vw: sixteen.Vw + Span{Em: 2}.Vw, Vh: sixteen.Vh + Span{Em: 2}.Vh, Pct: sixteen.Pct + Span{Em: 2}.Pct} == Span{Px: Span{Px: 16}.Px + Span{Em: 2}.Px, Em: Span{Px: 16}.Em + Span{Em: 2}.Em, Vw: Span{Px: 16}.Vw + Span{Em: 2}.Vw, Vh: Span{Px: 16}.Vh + Span{Em: 2}.Vh, Pct: Span{Px: 16}.Pct + Span{Em: 2}.Pct})) { t.Errorf("assert failed: %s", "(Span{Px: sixteen.Px + Span{Em: 2}.Px, Em: sixteen.Em + Span{Em: 2}.Em, Vw: sixteen.Vw + Span{Em: 2}.Vw, Vh: sixteen.Vh + Span{Em: 2}.Vh, Pct: sixteen.Pct + Span{Em: 2}.Pct} == Span{Px: Span{Px: 16}.Px + Span{Em: 2}.Px, Em: Span{Px: 16}.Em + Span{Em: 2}.Em, Vw: Span{Px: 16}.Vw + Span{Em: 2}.Vw, Vh: Span{Px: 16}.Vh + Span{Em: 2}.Vh, Pct: Span{Px: 16}.Pct + Span{Em: 2}.Pct})") }
-	if !((Span{Px: five.Px - Span{Px: 2}.Px, Em: five.Em - Span{Px: 2}.Em, Vw: five.Vw - Span{Px: 2}.Vw, Vh: five.Vh - Span{Px: 2}.Vh, Pct: five.Pct - Span{Px: 2}.Pct} == Span{Px: 3})) { t.Errorf("assert failed: %s", "(Span{Px: five.Px - Span{Px: 2}.Px, Em: five.Em - Span{Px: 2}.Em, Vw: five.Vw - Span{Px: 2}.Vw, Vh: five.Vh - Span{Px: 2}.Vh, Pct: five.Pct - Span{Px: 2}.Pct} == Span{Px: 3})") }
-	if !((Span{Px: 2 * three.Px, Em: 2 * three.Em, Vw: 2 * three.Vw, Vh: 2 * three.Vh, Pct: 2 * three.Pct} == Span{Px: 6})) { t.Errorf("assert failed: %s", "(Span{Px: 2 * three.Px, Em: 2 * three.Em, Vw: 2 * three.Vw, Vh: 2 * three.Vh, Pct: 2 * three.Pct} == Span{Px: 6})") }
-	if !((Span{Px: six.Px / 2, Em: six.Em / 2, Vw: six.Vw / 2, Vh: six.Vh / 2, Pct: six.Pct / 2} == Span{Px: 3})) { t.Errorf("assert failed: %s", "(Span{Px: six.Px / 2, Em: six.Em / 2, Vw: six.Vw / 2, Vh: six.Vh / 2, Pct: six.Pct / 2} == Span{Px: 3})") }
+	if !((Span{Px: three.Px + Span{Px: 2}.Px, Em: three.Em + Span{Px: 2}.Em, Vw: three.Vw + Span{Px: 2}.Vw, Vh: three.Vh + Span{Px: 2}.Vh, Pct: three.Pct + Span{Px: 2}.Pct} == Span{Px: 5})) { t.Errorf("assert failed: wanted true, got false (three + 2px == 5px)") }
+	if !((Span{Px: sixteen.Px + Span{Em: 2}.Px, Em: sixteen.Em + Span{Em: 2}.Em, Vw: sixteen.Vw + Span{Em: 2}.Vw, Vh: sixteen.Vh + Span{Em: 2}.Vh, Pct: sixteen.Pct + Span{Em: 2}.Pct} == Span{Px: Span{Px: 16}.Px + Span{Em: 2}.Px, Em: Span{Px: 16}.Em + Span{Em: 2}.Em, Vw: Span{Px: 16}.Vw + Span{Em: 2}.Vw, Vh: Span{Px: 16}.Vh + Span{Em: 2}.Vh, Pct: Span{Px: 16}.Pct + Span{Em: 2}.Pct})) { t.Errorf("assert failed: wanted true, got false (sixteen + 2em == 2em + 16px)") }
+	if !((Span{Px: five.Px - Span{Px: 2}.Px, Em: five.Em - Span{Px: 2}.Em, Vw: five.Vw - Span{Px: 2}.Vw, Vh: five.Vh - Span{Px: 2}.Vh, Pct: five.Pct - Span{Px: 2}.Pct} == Span{Px: 3})) { t.Errorf("assert failed: wanted true, got false (five - 2px == 3px)") }
+	if !((Span{Px: 2 * three.Px, Em: 2 * three.Em, Vw: 2 * three.Vw, Vh: 2 * three.Vh, Pct: 2 * three.Pct} == Span{Px: 6})) { t.Errorf("assert failed: wanted true, got false (2 * three == 6px)") }
+	if !((Span{Px: six.Px / 2, Em: six.Em / 2, Vw: six.Vw / 2, Vh: six.Vh / 2, Pct: six.Pct / 2} == Span{Px: 3})) { t.Errorf("assert failed: wanted true, got false (six / 2 == 3px)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -596,6 +596,6 @@ func mountTestComponent(m *Model, preset map[string]bool) *Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:93fde9d3ca5a3f8eca11deb595580f01
+pass sha256:d84f470593418062c63534d98ab82a6c
 -- run/go/fyne --
-pass sha256:2529c30dc34a3da6b63244b5a97c40f3
+pass sha256:6648a445f25e5cf7b8b01a786db262db

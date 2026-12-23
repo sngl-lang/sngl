@@ -2,6 +2,7 @@ package gtk4
 
 import (
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/codegen/lang/golang"
 	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/ir"
 )
@@ -16,6 +17,8 @@ func init() {
 		}
 		return "snglPost(" + tr(args[0]) + ")", nil
 	})
+	golang.RegisterRun(platformName, "snglPost")
+	codegen.RegisterShimDialogs(platformName)
 }
 
 // A Go test waiting for what the loop drives runs the loop while it waits,

@@ -1,0 +1,367 @@
+# A copy a `for` tells apart by its position takes the element now at that
+# position as its prop, and what runs later reads the prop it holds then:
+# `[a, b, c]` to `[a, c]` to `[a]` says goodbye to c twice. android's onDispose
+# captured the prop its copy mounted with and said b. gone.sngl reads it through
+# a function of the component and through the handler its call site wrote, which
+# bubbletea refuses under a loop, and beside the key the lifetime began with,
+# which is what `on` hands `@unmount` (bubbletea reads the prop as it was then
+# too).
+#
+# computed.sngl is a function of the component's reading a prop, which android
+# remembers and answered from the prop its first composition was handed.
+
+sngl test --platform=none app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=none gone.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=html gone.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=fyne gone.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=gtk4 gone.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=android gone.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=none computed.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html computed.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea computed.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne computed.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 computed.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android computed.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+var log list[string] = []
+
+struct person {
+    name string
+}
+
+component greeter(name string) ui.node {
+    effect(@mount { log.push("+" + name) }, @unmount { log.push("-" + name) })
+}
+
+component greeters ui.node {
+    var people = [person{name="a"}, person{name="b"}, person{name="c"}]
+    for var p = people {
+        greeter(name=p.name)
+    }
+}
+
+func testAnUnmountReadsThePropItsCopyHolds(t test.Test, c greeters) {
+    t.assert(log.format(",") == "+a,+b,+c")
+    c.people = [person{name="a"}, person{name="c"}]
+    t.assert(log.format(",") == "+a,+b,+c,-c")
+    c.people = [person{name="a"}]
+    t.assert(log.format(",") == "+a,+b,+c,-c,-c")
+}
+
+ui.app {
+    greeters()
+}
+-- gone.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+var log list[string] = []
+
+struct person {
+    name string
+}
+
+component leaver(name string, gone func() = null) ui.node {
+    func farewell() string {
+        return "bye " + name
+    }
+    effect(@unmount {
+        log.push(farewell())
+        gone()
+    })
+}
+
+component leavers ui.node {
+    var people = [person{name="a"}, person{name="b"}, person{name="c"}]
+    for var p = people {
+        leaver(name=p.name, @gone { log.push("gone " + p.name) })
+    }
+}
+
+func testSoDoWhatItCalls(t test.Test, c leavers) {
+    t.assert(log.length() == 0)
+    c.people = [person{name="a"}, person{name="c"}]
+    c.people = [person{name="a"}]
+    t.assert(log.format(",") == "bye c,gone c,bye c,gone c")
+}
+
+component keyed(name string) ui.node {
+    effect(on=name, @unmount(was) { log.push(was + ">" + name) })
+}
+
+component keyeds ui.node {
+    var people = [person{name="a"}, person{name="b"}]
+    for var p = people {
+        keyed(name=p.name)
+    }
+}
+
+func testTheKeyIsTheOneTheLifetimeBeganWith(t test.Test, c keyeds) {
+    t.assert(log.length() == 0)
+    c.people = [person{name="a"}, person{name="d"}]
+    t.assert(log.format(",") == "b>d")
+    c.people = [person{name="a"}]
+    t.assert(log.format(",") == "b>d,d>d")
+}
+
+ui.app {
+    leavers()
+}
+-- computed.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component tag(name string) ui.node {
+    var taps = 0
+    func both() string {
+        var out = name
+        for var i = [1, 2] {
+            out = out + "{taps + i}"
+        }
+        return out
+    }
+    ui.button #b(text=both(), @click { taps += 1 })
+}
+
+component page ui.node {
+    var names = ["a", "b"]
+    for var i, n = names {
+        tag #t(name=n)
+    }
+    var one = "x"
+    if one != "" {
+        tag #o(name=one)
+    }
+}
+
+func testAComputedFollowsItsProp(t test.Test, c page) {
+    t.assert(c.o != null && c.o.b.text == "x12")
+    c.one = "y"
+    t.assert(c.o != null && c.o.b.text == "y12")
+}
+
+ui.app {
+    page()
+}
+-- testrun/android/kotlin/app.sngl/greeters/1 --
+sha256:4f2630050ee48e323b4112bafc5e0645
+{
+  "results": [
+    {
+      "Desc": "AnUnmountReadsThePropItsCopyHolds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/computed.sngl/page/1 --
+sha256:0e37015309a76b9f627ff4079f362ce5
+{
+  "results": [
+    {
+      "Desc": "AComputedFollowsItsProp",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/gone.sngl/keyeds/1 --
+sha256:d4bf03341c56c8ccd8d4f905c4df268f
+{
+  "results": [
+    {
+      "Desc": "TheKeyIsTheOneTheLifetimeBeganWith",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/gone.sngl/leavers/1 --
+sha256:dc9790be5135e07a53e8817d349fcbb5
+{
+  "results": [
+    {
+      "Desc": "SoDoWhatItCalls",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/greeters/1 --
+sha256:a0efb57c2a809074449e29bbb3c0d443
+{
+  "results": [
+    {
+      "Desc": "AnUnmountReadsThePropItsCopyHolds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/computed.sngl/page/1 --
+sha256:3dd04c573dfe37fc3850888c240bee4e
+{
+  "results": [
+    {
+      "Desc": "AComputedFollowsItsProp",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/greeters/1 --
+sha256:ae2b60af314823f3745ec0c2b77b3e22
+{
+  "results": [
+    {
+      "Desc": "AnUnmountReadsThePropItsCopyHolds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/computed.sngl/page/1 --
+sha256:31d1a763a6cc86d77f705f72f23d082e
+{
+  "results": [
+    {
+      "Desc": "AComputedFollowsItsProp",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/gone.sngl/keyeds/1 --
+sha256:331df7ed628403a46d04861f4a978386
+{
+  "results": [
+    {
+      "Desc": "TheKeyIsTheOneTheLifetimeBeganWith",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/gone.sngl/leavers/1 --
+sha256:be0d6d031502a73d5fa7d69233d94f6b
+{
+  "results": [
+    {
+      "Desc": "SoDoWhatItCalls",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/greeters/1 --
+sha256:b67a608ad89ab6c35015d08f81f53247
+{
+  "results": [
+    {
+      "Desc": "AnUnmountReadsThePropItsCopyHolds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/computed.sngl/page/1 --
+sha256:8f58a959ca3fb7e08d91ad34be041266
+{
+  "results": [
+    {
+      "Desc": "AComputedFollowsItsProp",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/gone.sngl/keyeds/1 --
+sha256:0903d789b2c251c2b5e511284a6854d7
+{
+  "results": [
+    {
+      "Desc": "TheKeyIsTheOneTheLifetimeBeganWith",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/gone.sngl/leavers/1 --
+sha256:74b464b1db2d0fe8e76c994005d76658
+{
+  "results": [
+    {
+      "Desc": "SoDoWhatItCalls",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/greeters/1 --
+sha256:40880f7e65a3747f37a5a68826c078a6
+{
+  "results": [
+    {
+      "Desc": "AnUnmountReadsThePropItsCopyHolds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/computed.sngl/page/1 --
+sha256:640097dcc864b956867926ac4933bfe8
+{
+  "results": [
+    {
+      "Desc": "AComputedFollowsItsProp",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/gone.sngl/keyeds/1 --
+sha256:d0181c295d4167a6e96ac67154c713a8
+{
+  "results": [
+    {
+      "Desc": "TheKeyIsTheOneTheLifetimeBeganWith",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/gone.sngl/leavers/1 --
+sha256:627e88ef781df5761e0fadc4e1349de4
+{
+  "results": [
+    {
+      "Desc": "SoDoWhatItCalls",
+      "Passed": true
+    }
+  ]
+}

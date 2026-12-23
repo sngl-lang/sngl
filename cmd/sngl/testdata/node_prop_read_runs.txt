@@ -14,6 +14,10 @@
 # The test reads it a second way: `c.out.value` is "{bar.text}" read through
 # the instance, and the `c.bar` that rebases to is an element ref the next
 # round answers in turn.
+#
+# branches.sngl reads the prop of an instance whose body's root is an `if`,
+# whose `#id` therefore stands on no node: each target but html read a handle
+# nothing declares.
 
 sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
@@ -52,6 +56,24 @@ sngl test --target cwin32 bound.sngl
 stdout 'ok +1 tests, 0 failures'
 sngl test --platform=android bound.sngl
 stdout 'ok +1 tests, 0 failures'
+
+sngl test --platform=none branches.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=html branches.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=bubbletea branches.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=fyne branches.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=gtk4 branches.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=android branches.sngl
+stdout '1 tests, 0 failures'
 
 -- app.sngl --
 import c "sngl:language/c"
@@ -136,8 +158,38 @@ c.main #cwin32 {
         }
     }
 }
+-- branches.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component entry(label string) ui.node {
+    if label == "" {
+        ui.text(value="none")
+    } else {
+        ui.text(value=label)
+    }
+}
+
+component page ui.node {
+    var name = "x"
+    ui.vbox {
+        entry #e(label=name)
+        ui.text #shown(value=e.label)
+        ui.button #go(text="go", @click { name = "y" })
+    }
+}
+
+func testRead(t test.Test, c page) {
+    t.assert(c.shown.value == "x")
+    c.go.click()
+    t.assert(c.shown.value == "y")
+}
+
+ui.app {
+    page()
+}
 -- testrun/android/kotlin/app.sngl/reader/1 --
-sha256:c76483f06c055b1986f4c9d008935573
+sha256:05f1d12dab2a0624378fe7446d8bbc66
 {
   "results": [
     {
@@ -147,7 +199,17 @@ sha256:c76483f06c055b1986f4c9d008935573
   ]
 }
 -- testrun/android/kotlin/bound.sngl/form/1 --
-sha256:20a61455c7c954e54599578d655d590e
+sha256:b64243b9fa51f745c75c6fcd1455d1ad
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/branches.sngl/page/1 --
+sha256:b1cb14b94c64f51d23905d49e8ded316
 {
   "results": [
     {
@@ -157,7 +219,7 @@ sha256:20a61455c7c954e54599578d655d590e
   ]
 }
 -- testrun/bubbletea/go/app.sngl/reader/1 --
-sha256:6e20e8bcd13698576db39ec11ba5ddf5
+sha256:74445f6f57a11a3c9685aaaf2fe70279
 {
   "results": [
     {
@@ -167,7 +229,17 @@ sha256:6e20e8bcd13698576db39ec11ba5ddf5
   ]
 }
 -- testrun/bubbletea/go/bound.sngl/form/1 --
-sha256:44510ecc0a50457bf89f46b6c10d7382
+sha256:031345e72fa50b8bc089509432084fe9
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/branches.sngl/page/1 --
+sha256:dc3e5880a3dbfd5d2f157a78b44a5ed1
 {
   "results": [
     {
@@ -177,7 +249,7 @@ sha256:44510ecc0a50457bf89f46b6c10d7382
   ]
 }
 -- testrun/fyne/go/app.sngl/reader/1 --
-sha256:adaf9d8a1c175150988d7450ebbb9607
+sha256:9f29cad000af955adf82e4530cca113b
 {
   "results": [
     {
@@ -187,7 +259,17 @@ sha256:adaf9d8a1c175150988d7450ebbb9607
   ]
 }
 -- testrun/fyne/go/bound.sngl/form/1 --
-sha256:9cb594d65a49adbaf6b346304f236903
+sha256:a24c9ef03038d013a03c1fb6788560b0
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/branches.sngl/page/1 --
+sha256:92afb80ce55fece07867ecd87e3da50d
 {
   "results": [
     {
@@ -197,7 +279,7 @@ sha256:9cb594d65a49adbaf6b346304f236903
   ]
 }
 -- testrun/gtk4/c/app.sngl/reader/1 --
-sha256:202a970db5461395e562bcd8cf4c1749
+sha256:bba7a46e4a12d3f7d78ee573c531719b
 {
   "results": [
     {
@@ -207,7 +289,7 @@ sha256:202a970db5461395e562bcd8cf4c1749
   ]
 }
 -- testrun/gtk4/c/bound.sngl/form/1 --
-sha256:48e8e5329a44ca1ea06866202671a89c
+sha256:7ae2b8d594053995cad6a1acb3c1f732
 {
   "results": [
     {
@@ -217,7 +299,7 @@ sha256:48e8e5329a44ca1ea06866202671a89c
   ]
 }
 -- testrun/gtk4/go/app.sngl/reader/1 --
-sha256:7923734f8c84de5d42fff3554aae5e54
+sha256:30f3f78218957dff725bb6f8ce3d339d
 {
   "results": [
     {
@@ -227,7 +309,17 @@ sha256:7923734f8c84de5d42fff3554aae5e54
   ]
 }
 -- testrun/gtk4/go/bound.sngl/form/1 --
-sha256:99c848b33f06aaeca668ec8eae1a9c87
+sha256:f06752329c340346328cf35c0d9f98dc
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/branches.sngl/page/1 --
+sha256:936fb30c4ec4e3681325e44e44e9b6ae
 {
   "results": [
     {
@@ -237,7 +329,7 @@ sha256:99c848b33f06aaeca668ec8eae1a9c87
   ]
 }
 -- testrun/html/none/app.sngl/reader/1 --
-sha256:c9df413963cdc695e33f6b9f6c44565f
+sha256:ea0ceb4e9501d8c226f76e5940fa2c06
 {
   "results": [
     {
@@ -247,7 +339,17 @@ sha256:c9df413963cdc695e33f6b9f6c44565f
   ]
 }
 -- testrun/html/none/bound.sngl/form/1 --
-sha256:b74caa20eec19cec954462f54e72510f
+sha256:fe44a5cdd0e6f6a0594c00fb428b00cc
+{
+  "results": [
+    {
+      "Desc": "Read",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/branches.sngl/page/1 --
+sha256:8f74c3d957b43437388184584feca0ab
 {
   "results": [
     {
@@ -257,7 +359,7 @@ sha256:b74caa20eec19cec954462f54e72510f
   ]
 }
 -- testrun/win32/c/app.sngl/reader/1 --
-sha256:876a2ec0bcf3f7c82b7a8a689af3de7d
+sha256:4e65bfc986e5d06c7e70066f82945604
 {
   "results": [
     {
@@ -267,7 +369,7 @@ sha256:876a2ec0bcf3f7c82b7a8a689af3de7d
   ]
 }
 -- testrun/win32/c/bound.sngl/form/1 --
-sha256:dda475d22d4ec91f71ada8808932ffa3
+sha256:cc3499074ba9530bf1a2c0e157a26b0a
 {
   "results": [
     {
@@ -277,7 +379,7 @@ sha256:dda475d22d4ec91f71ada8808932ffa3
   ]
 }
 -- testrun/win32/go/app.sngl/reader/1 --
-sha256:cc8e62f13882cb02a4515f7f587b0536
+sha256:f91dc01f5c67368aa006859372028a6e
 {
   "results": [
     {
@@ -287,7 +389,7 @@ sha256:cc8e62f13882cb02a4515f7f587b0536
   ]
 }
 -- testrun/win32/go/bound.sngl/form/1 --
-sha256:435b7feadadaa3ad943dc085c67f5613
+sha256:9254cd08e9aeaf0d3c37e16f77c5193b
 {
   "results": [
     {

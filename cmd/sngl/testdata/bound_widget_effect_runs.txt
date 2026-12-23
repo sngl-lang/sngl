@@ -61,7 +61,7 @@ func testTypingRunsTheUpdate(t test.Test, c app) {
     t.assert(c.renames == 1)
 }
 -- testrun/android/kotlin/app.sngl/app/1 --
-sha256:b11b4b0d3d1669a5be419131535fe14b
+sha256:5123371cefd6e616e3c80e8e81bee129
 {
   "results": [
     {
@@ -75,7 +75,7 @@ sha256:b11b4b0d3d1669a5be419131535fe14b
   ]
 }
 -- testrun/bubbletea/go/app.sngl/app/1 --
-sha256:be1e15ab3b629ec9529422a3ef5d4a5c
+sha256:4c01640fbfa8e9229b0b035dd2a8ca79
 {
   "results": [
     {
@@ -89,7 +89,7 @@ sha256:be1e15ab3b629ec9529422a3ef5d4a5c
   ]
 }
 -- testrun/fyne/go/app.sngl/app/1 --
-sha256:cb1cc7a28f37e296ba93a01b837c5f03
+sha256:7cd7e5780fad1ba248c69bba5fa12433
 {
   "results": [
     {
@@ -103,7 +103,7 @@ sha256:cb1cc7a28f37e296ba93a01b837c5f03
   ]
 }
 -- testrun/gtk4/go/app.sngl/app/1 --
-sha256:ea13e8c902704d6833d73851bcbc544f
+sha256:1f878a0760883f3296183de64324bb51
 {
   "results": [
     {
@@ -117,7 +117,7 @@ sha256:ea13e8c902704d6833d73851bcbc544f
   ]
 }
 -- testrun/html/none/app.sngl/app/1 --
-sha256:1010e15acabf6aae52b55ca736082191
+sha256:fb062e96706ea3f726f059fea2b59947
 {
   "results": [
     {

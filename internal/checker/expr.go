@@ -1663,14 +1663,15 @@ func (c *checker) inferBuiltinConversion(x *ast.CallExpr, target *ir.Type, name 
 	// `int(fn())` so zero-arg funcs can flow into a cast like any other
 	// value.
 	if arg.Value != nil {
-		argExpr := c.checkExpr(arg.Value)
+		argExpr := c.checkExprExpecting(arg.Value, nil)
 		from := exprType(argExpr)
 		if from != nil && from.Kind == ir.TypeFunc && from.Sig != nil &&
 			len(from.Sig.Params) == 0 && from.Sig.Return != nil {
 			call := &ast.CallExpr{Pos: *arg.Value.ExprPos(), Func: arg.Value}
 			x.Args.Args[0] = ast.Arg{Name: arg.Name, Value: call}
-			argExpr = c.checkExpr(call)
+			argExpr = c.checkExprExpecting(call, nil)
 		}
+		argExpr = c.adaptNumericOperand(argExpr, target, *arg.Value.ExprPos())
 		from = exprType(argExpr)
 		// primitiveConvertible takes the types themselves: color, date, time
 		// and datetime are all TypeStruct, so the kinds alone cannot say which
@@ -4210,6 +4211,7 @@ func (c *checker) checkLocalVarDecl(decl *ast.VarDecl) []ir.Stmt {
 				Name: name,
 				Type: typ,
 			}
+			c.applyLocalMarks(decl, sym)
 			c.refuseVarHandlers(spec, name)
 			c.declare(decl.Pos, sym)
 			c.noteHandleLocal(sym, initExpr)
@@ -5423,10 +5425,9 @@ func (c *checker) checkVisualNode(vn *ast.VisualNode) ir.Stmt {
 		})
 	}
 	c.ownArgsID = vn.ID
-	// An empty argument list has no position of its own; what it omits is
-	// reported at the node.
+	// A node written without parentheses has no list to report at.
 	args := vn.Args
-	if !args.Pos.IsSet() {
+	if len(args.Args) == 0 {
 		args.Pos = vn.Pos
 	}
 	props, handlers := c.checkAndSplitArgs(args, spec)
@@ -6060,7 +6061,7 @@ func (c *checker) checkComponentCallArgs(call *ast.CallExpr, comp *ir.Component)
 	}
 
 	argsPos := call.Args.Pos
-	if !argsPos.IsSet() {
+	if len(call.Args.Args) == 0 {
 		argsPos = *call.Func.ExprPos()
 	}
 	c.refuseInheritedProps(argsPos, comp, boundProps)

@@ -701,11 +701,11 @@ func TestMembersAreReadAndCalled(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.readClick()
-	if !((c.said == "née")) { t.Errorf("assert failed: %s", "(c.said == \"née\")") }
-	if !((c.coded == 7)) { t.Errorf("assert failed: %s", "(c.coded == 7)") }
-	if !((c.doubled == 42)) { t.Errorf("assert failed: %s", "(c.doubled == 42)") }
-	if !((c.tens == 4)) { t.Errorf("assert failed: %s", "(c.tens == 4)") }
-	if !((c.ones == 2)) { t.Errorf("assert failed: %s", "(c.ones == 2)") }
+	if !((c.said == "née")) { t.Errorf("assert failed: wanted %q, got %q (c.said)", "née", c.said) }
+	if !((c.coded == 7)) { t.Errorf("assert failed: wanted %v, got %v (c.coded)", 7, c.coded) }
+	if !((c.doubled == 42)) { t.Errorf("assert failed: wanted %v, got %v (c.doubled)", 42, c.doubled) }
+	if !((c.tens == 4)) { t.Errorf("assert failed: wanted %v, got %v (c.tens)", 4, c.tens) }
+	if !((c.ones == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.ones)", 2, c.ones) }
 }
 
 
@@ -740,4 +740,4 @@ static inline void snglF_split(thing * a0, int a1, int * a2, int * a3) {
 
 #endif
 -- run/go/bubbletea --
-pass sha256:8bf7f172433f9aace1aae3ff4cbcbc95
+pass sha256:a4441ba3083a7185ce8df5febf782795

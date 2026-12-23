@@ -781,6 +781,7 @@ func (st *inlinePureState) substitute(comp *ir.Component, callsite *ir.NodeInst)
 			(*st.hoist)[i].Init = substituteParamsExpr(st.pkg, (*st.hoist)[i].Init, bindings)
 			(*st.hoist)[i].Init = substituteVarsExpr(st.pkg, (*st.hoist)[i].Init, provided)
 			(*st.hoist)[i].Init = renameInExpr(st.pkg, (*st.hoist)[i].Init, renames, symRenames)
+			substituteEventsInInit(st.pkg, (*st.hoist)[i], callsite)
 		}
 		body = renameIdents(st.pkg, body, renames, nil)
 		for _, fn := range triggers {
@@ -1101,6 +1102,12 @@ func substituteEvents(pkg *ir.Package, stmts []ir.Stmt, site *ir.NodeInst) []ir.
 // and the emit passes nothing for is not one this function can take.
 func substituteEventsInFunc(pkg *ir.Package, fn *ir.Func, site *ir.NodeInst) []ir.Stmt {
 	return substituteEventsUnder(pkg, fn.Block, site, nil, nil, fn)
+}
+
+func substituteEventsInInit(pkg *ir.Package, v *ir.Var, site *ir.NodeInst) {
+	for _, f := range lambdaBodiesIn(&ir.LocalVar{Init: v.Init}) {
+		f.Block = substituteEventsInFunc(pkg, f, site)
+	}
 }
 
 // SubstituteEvents is substituteEvents for the optimizer, which splices a
@@ -1637,7 +1644,7 @@ func freshenHeld(pkg *ir.Package, block []ir.Stmt, site map[string]bool) []ir.St
 	symRenames := map[ir.Symbol]ir.Symbol{}
 	_ = ir.Walk(block, func(n ir.Node) error {
 		lv, ok := n.(*ir.LocalVar)
-		if !ok || lv.Sym == nil || !lv.Sym.Synthesized || !strings.HasPrefix(lv.Name, heldPrefix) || !site[lv.Name] {
+		if !ok || lv.Sym == nil || !lv.Sym.Synthesized || !strings.HasPrefix(lv.Name, heldPrefix) && !strings.HasPrefix(lv.Name, placePrefix) || !site[lv.Name] {
 			return nil
 		}
 		fresh := cloneVarShallow(lv.Sym)
@@ -1692,20 +1699,6 @@ func soleFieldGiven(pkg *ir.Package, payload *ir.Type, arg ir.Expr) (string, boo
 		return "", false
 	}
 	return sd.Fields[0].Name, true
-}
-
-// propLambdas are the lambdas a node's arguments carry. A prop declared with a
-// func type takes one, and its body is code written in the component the call
-// site belongs to — so a walk over that component's statements has to reach it
-// or the body is invisible to every rewrite the walk performs.
-func propLambdas(n *ir.NodeInst) []*ir.Func {
-	var out []*ir.Func
-	for p := range n.ValueProps() {
-		if lam, ok := p.Value.(*ir.Lambda); ok && lam.Func != nil {
-			out = append(out, lam.Func)
-		}
-	}
-	return out
 }
 
 // lambdaBodiesIn reports the lambdas one statement holds in its own

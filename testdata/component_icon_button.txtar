@@ -728,9 +728,9 @@ func TestPlayFlips(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.playClick()
-	if !(c.playing) { t.Errorf("assert failed: %s", "c.playing") }
+	if !(c.playing) { t.Errorf("assert failed: wanted true, got false (c.playing)") }
 	c.playClick()
-	if !((c.playing == false)) { t.Errorf("assert failed: %s", "(c.playing == false)") }
+	if !((c.playing == false)) { t.Errorf("assert failed: wanted %v (c.playing), got %v (false)", c.playing, false) }
 }
 
 func TestSkipClicks(t *testing.T) {
@@ -740,7 +740,7 @@ func TestSkipClicks(t *testing.T) {
 	c.nextClick()
 	c.nextClick()
 	c.prevClick()
-	if !((c.at == 1)) { t.Errorf("assert failed: %s", "(c.at == 1)") }
+	if !((c.at == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.at)", 1, c.at) }
 }
 
 
@@ -909,9 +909,9 @@ func TestPlayFlips(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.playClick()
-	if !(c.playing) { t.Errorf("assert failed: %s", "c.playing") }
+	if !(c.playing) { t.Errorf("assert failed: wanted true, got false (c.playing)") }
 	c.playClick()
-	if !((c.playing == false)) { t.Errorf("assert failed: %s", "(c.playing == false)") }
+	if !((c.playing == false)) { t.Errorf("assert failed: wanted %v (c.playing), got %v (false)", c.playing, false) }
 }
 
 func TestSkipClicks(t *testing.T) {
@@ -921,7 +921,7 @@ func TestSkipClicks(t *testing.T) {
 	c.nextClick()
 	c.nextClick()
 	c.prevClick()
-	if !((c.at == 1)) { t.Errorf("assert failed: %s", "(c.at == 1)") }
+	if !((c.at == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.at)", 1, c.at) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3965,8 +3965,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4300,9 +4302,9 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("play")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("c.playing", c.playing)
+        if (!(c.playing)) org.junit.Assert.fail("assert failed: wanted true, got false (c.playing)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("play")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.playing == false)", (c.playing == false))
+        if (!((c.playing == false))) org.junit.Assert.fail("assert failed: wanted " + (c.playing) + " (c.playing), got " + (false) + " (false)")
     }
 
     @Test fun testSkipClicks() {
@@ -4313,7 +4315,7 @@ class MainScreenTest {
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("next")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("next")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("prev")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.at == 1)", (c.at == 1))
+        if (!((c.at == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.at) + " (c.at)")
     }
 
 }
@@ -4410,17 +4412,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:accd9bc03723a7c71a6952a6ea963ced
+pass sha256:795bac4a2f70ae1f5ffe2bfa884f4f7c
 -- run/go/fyne --
-pass sha256:5bf44df810ad875f3e6301baacb49b19
+pass sha256:5ab00fb976464eb01e26d97cfec43da8
 -- run/go/gtk4 --
 pass sha256:712251d216359d04441d41ebbfcc7399
 -- run/kotlin/android --
-pass sha256:f33baeaf4c19821ca96bc94959358a0e
+pass sha256:842b046d57556ed865efafb73c00f798
 -- run/none/html --
 pass sha256:b6e87c3fd83e98fa8e85c71c1fedeef1
 -- testrun/html/none/component_icon_button.sngl/main/1 --
-sha256:2db384d71bc8cd70073ae235ebbfd86c
+sha256:28a30a2f635e9dc9b5c15b18602a7df0
 {
   "results": [
     {

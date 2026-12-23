@@ -87,6 +87,10 @@ func init() {
 		}
 		return postFunc + "(" + tr(args[0]) + ")", nil
 	})
+	golang.RegisterRun("fyne", postFunc)
+	codegen.RegisterPlatformLangIntrinsic("fyne", "go", ir.AlertConfirmID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
+		return "fynelayout.Confirm(" + postFunc + ", " + tr(args[0]) + ")", []string{fyneLayoutImportPath}
+	})
 	codegen.RegisterPlatformIntrinsic("fyne", ir.TestWaitID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		if len(args) != 3 {
 			return "", nil
@@ -101,9 +105,12 @@ func usesPosts(pkg *ir.Package) bool {
 	if pkg == nil {
 		return false
 	}
+	if pkg.UsesConfirm {
+		return true
+	}
 	found := false
 	_ = ir.Walk(pkg, func(node ir.Node) error {
-		if c, ok := node.(*ir.Call); ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == lower.AsyncDoIntrinsic {
+		if c, ok := node.(*ir.Call); ok && lower.IsPost(c.Func.In(pkg)) {
 			found = true
 			return ir.SkipAll
 		}

@@ -10,16 +10,18 @@ func double(n int) int {
     return n * 2
 }
 
-func use() int {
+var used = 0
+
+func use() {
     if maybe != null {
         clear() // ERROR(check) "maybe is reachable by a mutating call in this branch"
-        return double(maybe)
+        used = double(maybe)
     }
-    return 0
 }
 
 component main node {
-    text(value=string(use()))
+    text(value="{used}")
+    button(text="Use", @click { use() })
 }
 
 app {

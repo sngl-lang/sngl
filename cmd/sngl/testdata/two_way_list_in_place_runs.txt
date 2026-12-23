@@ -1,0 +1,1495 @@
+# A component's in-place write of a two-way list -- push, remove, insert, clear,
+# an element's assignment -- writes the caller's list, whether the component is
+# spliced (`#e`) or built at run time (`#p`, bound to a field of the loop's
+# element). Built, it changed the instance's own copy: the caller's list stayed
+# as it was on fyne, gtk4 panicked, and android called `add` on the read-only
+# List its parameter is. The interpreter changed the instance's own copy for
+# either. A push after `tags = [...]` in one block went to the local that held
+# the assignment.
+#
+# heard.sngl is the caller's own effect, which hears the insertion the method
+# made. Only a spliced component's is told apart so: one built at run time hands
+# back a list, and the caller's effect reports `@update`.
+#
+# record.sngl writes a field and then a list in one of a struct bound two-way,
+# each reaching the caller, the second written over the first.
+#
+# order.sngl writes the prop more than once in one handler, with something
+# between that can write it too: a call of a function of the component, a
+# branch, a loop, a match arm, a closure. Each write starts from the one
+# before. A local held the first, and what followed it wrote over the call's
+# or changed the local alone. waits.sngl has another handler write while one
+# waits.
+#
+# deep.sngl and deepmap.sngl push onto a list in an element of a list, and in a
+# map's entry, in a field of the prop: android called `add` on a read-only List,
+# and C handed the push a const entry.
+
+sngl test --platform=none app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=fyne app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=win32 app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=none heard.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html heard.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea heard.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne heard.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 heard.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android heard.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=none record.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html record.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea record.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne record.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 record.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android record.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=none order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=html order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=bubbletea order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=fyne order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=gtk4 order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=win32 order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --target cgtk4 order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=android order.sngl
+stdout '^ok +11 tests, 0 failures$'
+
+sngl test --platform=none waits.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html waits.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea waits.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne waits.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 waits.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android waits.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=none deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=win32 deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --target cgtk4 deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android deep.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=none deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=bubbletea deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=win32 deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --target cgtk4 deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=android deepmap.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component editor(tags ref[list[string]] = []) ui.node {
+    var taps = 0
+    ui.text #n(value="{tags.format(",")} {taps}")
+    ui.button #add(text="add", @click {
+        tags.push("n{taps}")
+        taps += 1
+    })
+    ui.button #cut(text="cut", @click {
+        var i = tags.indexOf("b")
+        if i >= 0 {
+            tags.remove(i)
+        }
+    })
+    ui.button #put(text="put", @click { tags.insert(0, "first") })
+    ui.button #set(text="set", @click { (*tags)[0] = "zero" })
+    ui.button #reset(text="reset", @click {
+        *tags = ["z"]
+        tags.push("y")
+        taps = tags.length()
+    })
+    ui.button #wipe(text="wipe", @click { tags.clear() })
+}
+
+struct post {
+    tags list[string]
+}
+
+component page ui.node {
+    var one = ["a", "b"]
+    var posts = [post{tags=["x", "b"]}, post{tags=["y"]}]
+    editor #e(tags=&one)
+    for var &p = posts {
+        editor #p(tags=&p.tags)
+    }
+}
+
+func testPushAndRemove(t test.Test, c page) {
+    c.e.add.click()
+    t.assert(c.one == ["a", "b", "n0"])
+    c.e.cut.click()
+    t.assert(c.one == ["a", "n0"])
+    t.assert(c.e.n.value == "a,n0 1")
+}
+
+func testInsertSetAndClear(t test.Test, c page) {
+    c.e.put.click()
+    t.assert(c.one == ["first", "a", "b"])
+    c.e.set.click()
+    t.assert(c.one == ["zero", "a", "b"])
+    c.e.wipe.click()
+    t.assert(c.one.length() == 0)
+}
+
+func testReplacedThenPushed(t test.Test, c page) {
+    c.e.reset.click()
+    t.assert(c.one == ["z", "y"])
+    t.assert(c.e.n.value == "z,y 2")
+    c.p[1].reset.click()
+    t.assert(c.posts[1].tags == ["z", "y"])
+}
+
+func testAnElementsField(t test.Test, c page) {
+    c.p[0].add.click()
+    c.p[0].cut.click()
+    t.assert(c.posts[0].tags == ["x", "n0"])
+    t.assert(c.posts[1].tags == ["y"])
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- heard.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component editor(tags ref[list[string]] = []) ui.node {
+    var seen = 0
+    effect(on=*tags, @update(v) { seen += 100 }, @insert(i, v) { seen += 1 })
+    ui.text #n(value="{seen}")
+    ui.button #add(text="add", @click { tags.push("n") })
+}
+
+component page ui.node {
+    var one = ["a", "b"]
+    var log list[string]
+    effect(on=one, @update(v) { log.push("u") }, @insert(i, v) { log.push("+{i}{v}") }, @remove(i, v) { log.push("-{i}{v}") })
+    editor #e(tags=&one)
+}
+
+func testAnInsertIsReported(t test.Test, c page) {
+    c.e.add.click()
+    t.assert(c.one.length() == 3)
+    t.assert(c.log == ["+2n"])
+    t.assert(c.e.seen == 1)
+}
+
+ui.app {
+    page()
+}
+-- record.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct item {
+    done bool
+    tags list[string]
+}
+
+component row(it ref[item]) ui.node {
+    var taps = 0
+    ui.button #b(text="{it.done} {it.tags.length()} {taps}", @click {
+        it.done = true
+        it.tags.push("t")
+        taps += 1
+    })
+}
+
+component page ui.node {
+    var items = [item{done=false, tags=[]}, item{done=false, tags=[]}]
+    for var &i = items {
+        row #r(it=i)
+    }
+}
+
+func testFields(t test.Test, c page) {
+    c.r[1].b.click()
+    t.assert(c.items[1].done)
+    t.assert(c.items[1].tags.length() == 1)
+    t.assert(!c.items[0].done)
+    t.assert(c.r[1].b.text == "true 1 1")
+}
+
+ui.app {
+    page()
+}
+-- order.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+enum side { left, right }
+
+struct box {
+    id int
+    xs list[int]
+}
+
+component row(xs ref[list[int]] = []) ui.node {
+    var taps = 0
+    var at = side.left
+    func addOne() {
+        xs.push(100)
+    }
+    func total() int {
+        var n = 0
+        for var x = *xs {
+            n += x
+        }
+        return n
+    }
+    ui.text #n(value="{xs.length()} {total()}")
+    ui.button #call(text="call", @click {
+        xs.push(7)
+        addOne()
+        xs.push(8)
+    })
+    ui.button #branch(text="branch", @click {
+        xs.push(1)
+        if xs.length() == 2 {
+            xs.push(2)
+        }
+    })
+    ui.button #rounds(text="rounds", @click {
+        xs.push(0)
+        for var i = [1, 2, 3, 4] {
+            if i == 2 {
+                continue
+            }
+            if i == 4 {
+                break
+            }
+            xs.push(i)
+        }
+    })
+    ui.button #loop(text="loop", @click {
+        for var i = [1, 2, 3] {
+            xs.push(i)
+        }
+    })
+    ui.button #replaced(text="replaced", @click {
+        *xs = [5]
+        if taps == 0 {
+            xs.push(6)
+        }
+        addOne()
+        xs.push(7)
+    })
+    ui.button #arms(text="arms", @click {
+        xs.push(1)
+        match at {
+            left { xs.push(2) }
+            right { xs.push(3) }
+        }
+        (*xs)[0] = 8
+    })
+    ui.button #early(text="early", @click {
+        xs.push(1)
+        if xs.length() == 2 {
+            xs.push(2)
+            return
+        }
+        xs.push(3)
+    })
+    ui.button #nested(text="nested", @click {
+        *xs = [4]
+        if taps == 0 {
+            *xs = [5]
+            addOne()
+        }
+        xs.remove(0)
+        xs.push(total())
+    })
+    ui.button #closure(text="closure", @click {
+        var f = func() {
+            xs.push(1)
+        }
+        f()
+        f()
+    })
+}
+
+struct job {
+    n    int
+    tags list[string]
+}
+
+component sheet(j ref[job], m ref[map[string, int]]) ui.node {
+    func stamp() {
+        j.n += 10
+    }
+    ui.button #fields(text="{j.n} {j.tags.length()}", @click {
+        j.n = 1
+        stamp()
+        for var i = [1, 2] {
+            j.n += i
+        }
+        if j.n == 14 {
+            j.tags.push("x")
+        }
+        j.tags.push("y")
+    })
+    ui.button #entries(text="{m.length()}", @click {
+        (*m)["a"] = 1
+        if m.length() == 1 {
+            (*m)["b"] = 2
+        }
+        (*m)["a"] = (*m)["a"] + m.length()
+    })
+}
+
+struct desk {
+    j job
+    m map[string, int]
+}
+
+component page ui.node {
+    var desks = [desk{}, desk{}]
+    var bs = [box{id=1, xs=[3]}, box{id=2, xs=[9]}]
+    var one = [9]
+    for var &b = bs {
+        row #r(xs=&b.xs)
+    }
+    for var &d = desks {
+        sheet #h(j=&d.j, m=&d.m)
+    }
+    row #s(xs=&one)
+}
+
+func testCall(t test.Test, c page) {
+    c.r[1].call.click()
+    t.assert(c.bs[1].xs == [9, 7, 100, 8])
+    t.assert(c.bs[0].xs == [3])
+    c.s.call.click()
+    t.assert(c.one == [9, 7, 100, 8])
+}
+
+func testBranch(t test.Test, c page) {
+    c.r[1].branch.click()
+    t.assert(c.bs[1].xs == [9, 1, 2])
+    t.assert(c.bs[0].xs == [3])
+    c.s.branch.click()
+    t.assert(c.one == [9, 1, 2])
+}
+
+func testRounds(t test.Test, c page) {
+    c.r[1].rounds.click()
+    t.assert(c.bs[1].xs == [9, 0, 1, 3])
+    t.assert(c.bs[0].xs == [3])
+    c.s.rounds.click()
+    t.assert(c.one == [9, 0, 1, 3])
+}
+
+func testLoop(t test.Test, c page) {
+    c.r[1].loop.click()
+    t.assert(c.bs[1].xs == [9, 1, 2, 3])
+    t.assert(c.bs[0].xs == [3])
+    c.s.loop.click()
+    t.assert(c.one == [9, 1, 2, 3])
+}
+
+func testReplaced(t test.Test, c page) {
+    c.r[1].replaced.click()
+    t.assert(c.bs[1].xs == [5, 6, 100, 7])
+    t.assert(c.bs[0].xs == [3])
+    c.s.replaced.click()
+    t.assert(c.one == [5, 6, 100, 7])
+}
+
+func testArms(t test.Test, c page) {
+    c.r[1].arms.click()
+    t.assert(c.bs[1].xs == [8, 1, 2])
+    t.assert(c.bs[0].xs == [3])
+    c.s.arms.click()
+    t.assert(c.one == [8, 1, 2])
+}
+
+func testEarly(t test.Test, c page) {
+    c.r[1].early.click()
+    t.assert(c.bs[1].xs == [9, 1, 2])
+    t.assert(c.bs[0].xs == [3])
+    c.s.early.click()
+    t.assert(c.one == [9, 1, 2])
+}
+
+func testNested(t test.Test, c page) {
+    c.r[1].nested.click()
+    t.assert(c.bs[1].xs == [100, 100])
+    t.assert(c.bs[0].xs == [3])
+    c.s.nested.click()
+    t.assert(c.one == [100, 100])
+}
+
+func testClosure(t test.Test, c page) {
+    c.r[1].closure.click()
+    t.assert(c.bs[1].xs == [9, 1, 1])
+    t.assert(c.bs[0].xs == [3])
+    c.s.closure.click()
+    t.assert(c.one == [9, 1, 1])
+}
+
+func testARecordAndAMap(t test.Test, c page) {
+    c.h[1].fields.click()
+    t.assert(c.desks[1].j.n == 14)
+    t.assert(c.desks[1].j.tags == ["x", "y"])
+    c.h[1].entries.click()
+    t.assert(c.desks[1].m["a"] == 3)
+    t.assert(c.desks[1].m["b"] == 2)
+    t.assert(c.desks[0].m.length() == 0)
+}
+
+func testARowShowsWhatItWrote(t test.Test, c page) {
+    c.s.call.click()
+    c.s.loop.click()
+    t.assert(c.s.n.value == "7 130")
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- waits.sngl --
+import http "sngl:http"
+import test "sngl:test"
+import ui "sngl:ui"
+
+func answer(r http.Request) option[http.Response] {
+    return http.Response{status=200, headers={}, body=r.url}
+}
+
+component row(xs ref[list[int]] = []) ui.node {
+    ui.button #slow(text="slow", @click {
+        xs.push(1)
+        var r = http.get("http://dex/k")
+        xs.push(2)
+    })
+    ui.button #quick(text="quick", @click { xs.push(3) })
+}
+
+struct box {
+    xs list[int]
+}
+
+component page ui.node {
+    var bs = [box{xs=[9]}]
+    for var &b = bs {
+        row #r(xs=&b.xs)
+    }
+}
+
+func testAWaitLosesNoWrite(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.r[0].slow.click()
+    c.r[0].quick.click()
+    t.wait(func() => c.bs[0].xs.length() == 4, 2000)
+    t.assert(c.bs[0].xs.contains(1) && c.bs[0].xs.contains(2) && c.bs[0].xs.contains(3))
+}
+
+ui.app {
+    page()
+}
+-- deep.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct leaf {
+    xs list[int]
+}
+
+struct tree {
+    ks list[leaf]
+}
+
+component row(t ref[tree]) ui.node {
+    var taps = 0
+    ui.button #a(text="{taps}", @click {
+        t.ks[0].xs.push(7)
+        taps += 1
+    })
+}
+
+component page ui.node {
+    var ts = [tree{ks=[leaf{xs=[1]}]}]
+    ui.text(value="{ts.length()}")
+    for var &b = ts {
+        row #r(t=b)
+    }
+}
+
+func testDeep(t test.Test, c page) {
+    c.r[0].a.click()
+    t.assert(c.ts[0].ks[0].xs == [1, 7])
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- deepmap.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct leaf {
+    xs list[int]
+}
+
+struct tree {
+    ks map[string, leaf]
+}
+
+component row(t ref[tree]) ui.node {
+    var taps = 0
+    ui.button #a(text="{taps}", @click {
+        t.ks["a"].xs.push(7)
+        taps += 1
+    })
+}
+
+component page ui.node {
+    var ts = [tree{ks={a=leaf{xs=[1]}}}]
+    ui.text(value="{ts.length()}")
+    for var &b = ts {
+        row #r(t=b)
+    }
+}
+
+func testDeep(t test.Test, c page) {
+    c.r[0].a.click()
+    t.assert(c.ts[0].ks["a"].xs == [1, 7])
+}
+
+ui.app {
+    page()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page()
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:7ffdef014353b796955f12415c2ea052
+{
+  "results": [
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/deep.sngl/page/1 --
+sha256:8245649ceb376fc72b915b7b691d44bd
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/deepmap.sngl/page/1 --
+sha256:e1c70023d1ac71731c7d4fede9145efb
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/heard.sngl/page/1 --
+sha256:22b23336be13cfbe41713fbef8729b7c
+{
+  "results": [
+    {
+      "Desc": "AnInsertIsReported",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/order.sngl/page/1 --
+sha256:c309690a094f8a43a2cfee4f5af0dfb9
+{
+  "results": [
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/record.sngl/page/1 --
+sha256:8b87899a71cdc107f0ad5666b3a20a78
+{
+  "results": [
+    {
+      "Desc": "Fields",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/waits.sngl/page/1 --
+sha256:1a6b95417beca940d947e363c40a6c51
+{
+  "results": [
+    {
+      "Desc": "AWaitLosesNoWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:a3565a578f30dfca2d6039779e2d9bb8
+{
+  "results": [
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/deep.sngl/page/1 --
+sha256:d4bc707f0649b5d22a45076418556212
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/deepmap.sngl/page/1 --
+sha256:a08778f7a7ac55c156abff6762f2e225
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/heard.sngl/page/1 --
+sha256:574cacd4de2735d72dec9f93129e901f
+{
+  "results": [
+    {
+      "Desc": "AnInsertIsReported",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/order.sngl/page/1 --
+sha256:fb764c17b7badb76c61e267ddf66ee8f
+{
+  "results": [
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/record.sngl/page/1 --
+sha256:c16ca4e2539c9881f0b7cb7af279c32d
+{
+  "results": [
+    {
+      "Desc": "Fields",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/waits.sngl/page/1 --
+sha256:b97cd56893f971dd22a8fa1ac046be3f
+{
+  "results": [
+    {
+      "Desc": "AWaitLosesNoWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:392f4fe7bf4bdcde5c57e160db7d282a
+{
+  "results": [
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/deep.sngl/page/1 --
+sha256:a4cdf99e462a6e2eae61c7ccb5b2c288
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/deepmap.sngl/page/1 --
+sha256:e6d2f9c234a1eb213ab457bed1ea2d5d
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/heard.sngl/page/1 --
+sha256:9928a63febe6ced10707a7959a4dada1
+{
+  "results": [
+    {
+      "Desc": "AnInsertIsReported",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/order.sngl/page/1 --
+sha256:2dc5a54324901392522bfa9ceed81662
+{
+  "results": [
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/record.sngl/page/1 --
+sha256:a6211105c09ce5b834e5a1a65c6abb4a
+{
+  "results": [
+    {
+      "Desc": "Fields",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/waits.sngl/page/1 --
+sha256:933b81566d83508b7d7e141d458d8615
+{
+  "results": [
+    {
+      "Desc": "AWaitLosesNoWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:b6daf1b3676a06c27ace093f133725dc
+{
+  "results": [
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    },
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/deep.sngl/page/1 --
+sha256:95d3178523f406c9158132518392dd6c
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/deepmap.sngl/page/1 --
+sha256:fa703de888ebb904272a3b7db5d38978
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/order.sngl/page/1 --
+sha256:17158beac95503dceab2572979f88a91
+{
+  "results": [
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:57f75ae9808ca99a52db675c8fb6689e
+{
+  "results": [
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/deep.sngl/page/1 --
+sha256:f180233fb2f32bac7b679aecb85ab96d
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/deepmap.sngl/page/1 --
+sha256:e7e3138b9673a0a2e40cbc86537f2928
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/heard.sngl/page/1 --
+sha256:e6cddc67a75d0b652bdcd97661dbb878
+{
+  "results": [
+    {
+      "Desc": "AnInsertIsReported",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/order.sngl/page/1 --
+sha256:a0c0da525c8e92be1b6b062b10c2e0d6
+{
+  "results": [
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/record.sngl/page/1 --
+sha256:02b9c8432f7fe9b35eea13d017b1af11
+{
+  "results": [
+    {
+      "Desc": "Fields",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/waits.sngl/page/1 --
+sha256:8a4783eb58efaac29dbe9f39e47e235e
+{
+  "results": [
+    {
+      "Desc": "AWaitLosesNoWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:ed11239f0a340e7b893f3fb19ad8cd79
+{
+  "results": [
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/deep.sngl/page/1 --
+sha256:23aece90a1fbf96c20506326c725e1e5
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/deepmap.sngl/page/1 --
+sha256:1b8c2e880ead5ab5191b84b61f01edb7
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/heard.sngl/page/1 --
+sha256:e308bea9f937b2411599753443f02c6d
+{
+  "results": [
+    {
+      "Desc": "AnInsertIsReported",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/order.sngl/page/1 --
+sha256:205a7c6a7e334662aeaa48a5b38b7fae
+{
+  "results": [
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/record.sngl/page/1 --
+sha256:de9cb20035d9d29c7c21b650f253195a
+{
+  "results": [
+    {
+      "Desc": "Fields",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/waits.sngl/page/1 --
+sha256:70c7b35da6e5097224154c220f61b90e
+{
+  "results": [
+    {
+      "Desc": "AWaitLosesNoWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:97858b22878b4fb07e87586a47321142
+{
+  "results": [
+    {
+      "Desc": "AnElementsField",
+      "Passed": true
+    },
+    {
+      "Desc": "InsertSetAndClear",
+      "Passed": true
+    },
+    {
+      "Desc": "PushAndRemove",
+      "Passed": true
+    },
+    {
+      "Desc": "ReplacedThenPushed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/deep.sngl/page/1 --
+sha256:1a3338c8075655687da2cf15d9fd4e2e
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/deepmap.sngl/page/1 --
+sha256:428c58a63bf2c3cac3792940c838d19c
+{
+  "results": [
+    {
+      "Desc": "Deep",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/order.sngl/page/1 --
+sha256:c4aada39ef2157b1813cb6469658cd8d
+{
+  "results": [
+    {
+      "Desc": "ARecordAndAMap",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowShowsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "Arms",
+      "Passed": true
+    },
+    {
+      "Desc": "Branch",
+      "Passed": true
+    },
+    {
+      "Desc": "Call",
+      "Passed": true
+    },
+    {
+      "Desc": "Closure",
+      "Passed": true
+    },
+    {
+      "Desc": "Early",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Nested",
+      "Passed": true
+    },
+    {
+      "Desc": "Replaced",
+      "Passed": true
+    },
+    {
+      "Desc": "Rounds",
+      "Passed": true
+    }
+  ]
+}

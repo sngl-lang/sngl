@@ -220,7 +220,7 @@ window.__sngl_boot = () => {
 -- run/none/html --
 pass sha256:a0489269787a13e1a1bb9f0442967de1
 -- testrun/html/none/component_browser_paint.sngl/lengths/1 --
-sha256:724b7dfaf2714b0eee8b21e2d0af230d
+sha256:e9194160cd2a32a2444320dec9208f2e
 {
   "results": [
     {
@@ -230,7 +230,7 @@ sha256:724b7dfaf2714b0eee8b21e2d0af230d
   ]
 }
 -- testrun/html/none/component_browser_paint.sngl/sources/1 --
-sha256:c544865fd7fc8b4b8a6bf46dcf7876a8
+sha256:6fd45a8ab48b4978751c6d731b8c32d7
 {
   "results": [
     {

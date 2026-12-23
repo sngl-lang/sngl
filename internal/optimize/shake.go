@@ -299,42 +299,94 @@ func promoteForeignStructs(pkg *ir.Package) error {
 		}
 	}
 	// Promotion is keyed by declaration and every backend emits by name, so a
-	// promoted library struct whose name the program also declares would be a
+	// promoted library type whose name the program also declares would be a
 	// second `type Point struct` in one file -- Go refuses it, and JS takes
 	// whichever came last. The library's is renamed on the build's copy,
 	// taking its package's last segment (gtk4's Look is Look__gtk4 beside the
 	// program's), since nothing outside the build names it. The program's own,
 	// or a directory's, keeps its name: it is the author's, and the one a test
-	// or a host reads it by. Of two library structs the later package's is
+	// or a host reads it by. Of two library types the later package's is
 	// renamed (draw.Style is Style__draw beside ui.Style), so the pair is the
-	// same whichever was promoted first.
+	// same whichever was promoted first. Structs, enums and units are one
+	// namespace: a program's `unit measurement` beside sngl:ui's had Go
+	// declare `Measurement` twice.
+	taken := map[string]*ir.DeclInfo{}
+	for _, sd := range pkg.Structs {
+		taken[sd.Name] = &sd.DeclInfo
+	}
+	for _, ed := range pkg.Enums {
+		taken[ed.Name] = &ed.DeclInfo
+	}
+	for _, ud := range pkg.Units {
+		taken[ud.Name] = &ud.DeclInfo
+	}
+	claim := func(d *ir.DeclInfo, kind string) (bool, error) {
+		other, clash := taken[d.Name]
+		if !clash {
+			taken[d.Name] = d
+			return false, nil
+		}
+		later, kept := d, other
+		if fromLibrary(other) && (!fromLibrary(d) || other.PkgPath() > d.PkgPath()) {
+			later, kept = other, d
+		}
+		if !fromLibrary(later) {
+			return false, ir.Decline("", "%s declares %s %q and so does %s, which this build has to declare and cannot rename -- rename the local one",
+				pkgLabel(other.PkgPath()), kind, d.Name, pkgLabel(d.PkgPath()))
+		}
+		_, rest, _ := strings.Cut(later.PkgPath(), ":")
+		name := d.Name + "__" + strings.Map(identRune, path.Base(rest))
+		if _, clash := taken[name]; clash {
+			return false, ir.Decline("", "%s declares %s %q and so does %s, which this build has to declare as %q, a name %s takes too -- rename the local one",
+				pkgLabel(other.PkgPath()), kind, d.Name, pkgLabel(d.PkgPath()), name, pkgLabel(taken[name].PkgPath()))
+		}
+		taken[d.Name], taken[name] = kept, later
+		later.Name = name
+		return true, nil
+	}
 	canon := map[string]*ir.StructDef{}
 	for _, sd := range added {
 		canon[declKey(sd)] = sd
 	}
 	renamed := false
 	for _, sd := range added {
-		if other, clash := byName[sd.Name]; clash {
-			later, kept := sd, other
-			if fromLibrary(other) && (!fromLibrary(sd) || other.PkgPath() > sd.PkgPath()) {
-				later, kept = other, sd
-			}
-			if !fromLibrary(later) {
-				return ir.Decline("", "%s declares struct %q and so does %s, which this build has to declare and cannot rename -- rename the local one",
-					pkgLabel(other.PkgPath()), sd.Name, pkgLabel(sd.PkgPath()))
-			}
-			_, rest, _ := strings.Cut(later.PkgPath(), ":")
-			name := sd.Name + "__" + strings.Map(identRune, path.Base(rest))
-			if _, taken := byName[name]; taken {
-				return ir.Decline("", "%s declares struct %q and so does %s, which this build has to declare as %q, a name %s takes too -- rename the local one",
-					pkgLabel(other.PkgPath()), sd.Name, pkgLabel(sd.PkgPath()), name, pkgLabel(byName[name].PkgPath()))
-			}
-			later.Name = name
-			byName[sd.Name], byName[name] = kept, later
-			renamed = true
-			continue
+		r, err := claim(&sd.DeclInfo, "struct")
+		if err != nil {
+			return err
 		}
-		byName[sd.Name] = sd
+		renamed = renamed || r
+	}
+	// Either of two that clash may be the one renamed, so each enum and unit
+	// takes its copy before any name is claimed.
+	spelled := map[string]int{}
+	for name := range taken {
+		spelled[name]++
+	}
+	for _, ed := range addedEnums {
+		spelled[ed.Name]++
+	}
+	for _, ud := range addedUnits {
+		spelled[ud.Name]++
+	}
+	for i, ed := range addedEnums {
+		if spelled[ed.Name] > 1 {
+			addedEnums[i] = ir.Of(pkg, ed)
+		}
+	}
+	for i, ud := range addedUnits {
+		if spelled[ud.Name] > 1 {
+			addedUnits[i] = ir.Of(pkg, ud)
+		}
+	}
+	for _, ed := range addedEnums {
+		if _, err := claim(&ed.DeclInfo, "enum"); err != nil {
+			return err
+		}
+	}
+	for _, ud := range addedUnits {
+		if _, err := claim(&ud.DeclInfo, "unit"); err != nil {
+			return err
+		}
 	}
 	pkg.Structs = append(pkg.Structs, added...)
 	pkg.Enums = append(pkg.Enums, addedEnums...)
@@ -985,8 +1037,8 @@ func identRune(r rune) rune {
 	return '_'
 }
 
-func fromLibrary(sd *ir.StructDef) bool {
-	return strings.HasPrefix(sd.PkgPath(), "sngl:") && !sd.Frozen
+func fromLibrary(d *ir.DeclInfo) bool {
+	return strings.HasPrefix(d.PkgPath(), "sngl:") && !d.Frozen
 }
 
 // declKey is a library struct's identity, its package and name.

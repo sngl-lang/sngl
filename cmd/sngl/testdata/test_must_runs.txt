@@ -14,27 +14,27 @@ stdout 'wanted 5, got 1'
 ! stdout 'wanted 3, got 1'
 ! sngl test -v --platform=bubbletea app.sngl
 stdout 'not ok +3 tests, 2 failures'
-stdout 'must failed: \(s.N == 2\)'
-stdout 'assert failed: \(s.N == 5\)'
-! stdout 'assert failed: \(s.N == 3\)'
+stdout 'must failed: wanted 2, got 1 \(s.n\)'
+stdout 'assert failed: wanted 5, got 1 \(s.n\)'
+! stdout 'wanted 3, got 1'
 ! sngl test -v --platform=fyne app.sngl
 stdout 'not ok +3 tests, 2 failures'
-stdout 'must failed: \(s.N == 2\)'
-stdout 'assert failed: \(s.N == 5\)'
-! stdout 'assert failed: \(s.N == 3\)'
+stdout 'must failed: wanted 2, got 1 \(s.n\)'
+stdout 'assert failed: wanted 5, got 1 \(s.n\)'
+! stdout 'wanted 3, got 1'
 ! sngl test -v --platform=gtk4 app.sngl
 stdout 'not ok +3 tests, 2 failures'
-stdout 'must failed: \(s.N == 2\)'
-stdout 'assert failed: \(s.N == 5\)'
-! stdout 'assert failed: \(s.N == 3\)'
+stdout 'must failed: wanted 2, got 1 \(s.n\)'
+stdout 'assert failed: wanted 5, got 1 \(s.n\)'
+! stdout 'wanted 3, got 1'
 ! sngl test -v --platform=html app.sngl
 stdout 'not ok +3 tests, 2 failures'
-stdout '\(s.n === 5\)'
-! stdout '\(s.n === 3\)'
+stdout 'assert failed: wanted 5, got 1 \(s.n\)'
+! stdout 'wanted 3, got 1'
 ! sngl test -v --platform=android app.sngl
 stdout 'not ok +3 tests, 2 failures'
-stdout '\(s.n == 5\)'
-! stdout '\(s.n == 3\)'
+stdout 'assert failed: wanted 5, got 1 \(s.n\)'
+! stdout 'wanted 3, got 1'
 
 -- app.sngl --
 import test "sngl:test"
@@ -65,23 +65,23 @@ ui.app {
     ui.text(value="x")
 }
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:851fc87bb3d7a74bf1a081c85c6abfa3
+sha256:d1c9553aa67d5239d835f99e6e28ab11
 {
   "results": [
     {
       "Desc": "AssertGoesOn",
-      "Error": "(s.n == 4)",
+      "Error": "assert failed: wanted 4, got 1 (s.n)",
       "Failures": [
         {
-          "Message": "(s.n == 4)"
+          "Message": "assert failed: wanted 4, got 1 (s.n)"
         },
         {
-          "Message": "(s.n == 5)"
+          "Message": "assert failed: wanted 5, got 1 (s.n)"
         }
       ],
       "Log": [
-        "(s.n == 4)",
-        "(s.n == 5)"
+        "assert failed: wanted 4, got 1 (s.n)",
+        "assert failed: wanted 5, got 1 (s.n)"
       ]
     },
     {
@@ -90,36 +90,36 @@ sha256:851fc87bb3d7a74bf1a081c85c6abfa3
     },
     {
       "Desc": "MustStops",
-      "Error": "(s.n == 2)",
+      "Error": "must failed: wanted 2, got 1 (s.n)",
       "Failures": [
         {
-          "Message": "(s.n == 2)"
+          "Message": "must failed: wanted 2, got 1 (s.n)"
         }
       ],
       "Log": [
-        "(s.n == 2)"
+        "must failed: wanted 2, got 1 (s.n)"
       ]
     }
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:25775d14bdc1751cf867284e28d92af1
+sha256:474cb8782867195eb41f268b895d3fb1
 {
   "results": [
     {
       "Desc": "AssertGoesOn",
-      "Error": "assert failed: (s.N == 4)",
+      "Error": "assert failed: wanted 4, got 1 (s.n)",
       "Failures": [
         {
-          "Message": "assert failed: (s.N == 4)"
+          "Message": "assert failed: wanted 4, got 1 (s.n)"
         },
         {
-          "Message": "assert failed: (s.N == 5)"
+          "Message": "assert failed: wanted 5, got 1 (s.n)"
         }
       ],
       "Log": [
-        "assert failed: (s.N == 4)",
-        "assert failed: (s.N == 5)"
+        "assert failed: wanted 4, got 1 (s.n)",
+        "assert failed: wanted 5, got 1 (s.n)"
       ]
     },
     {
@@ -128,36 +128,36 @@ sha256:25775d14bdc1751cf867284e28d92af1
     },
     {
       "Desc": "MustStops",
-      "Error": "must failed: (s.N == 2)",
+      "Error": "must failed: wanted 2, got 1 (s.n)",
       "Failures": [
         {
-          "Message": "must failed: (s.N == 2)"
+          "Message": "must failed: wanted 2, got 1 (s.n)"
         }
       ],
       "Log": [
-        "must failed: (s.N == 2)"
+        "must failed: wanted 2, got 1 (s.n)"
       ]
     }
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:8717174595d0aceca834126c9e22dea9
+sha256:2db683587ffb5d4b84a9a2821a0efdbd
 {
   "results": [
     {
       "Desc": "AssertGoesOn",
-      "Error": "assert failed: (s.N == 4)",
+      "Error": "assert failed: wanted 4, got 1 (s.n)",
       "Failures": [
         {
-          "Message": "assert failed: (s.N == 4)"
+          "Message": "assert failed: wanted 4, got 1 (s.n)"
         },
         {
-          "Message": "assert failed: (s.N == 5)"
+          "Message": "assert failed: wanted 5, got 1 (s.n)"
         }
       ],
       "Log": [
-        "assert failed: (s.N == 4)",
-        "assert failed: (s.N == 5)"
+        "assert failed: wanted 4, got 1 (s.n)",
+        "assert failed: wanted 5, got 1 (s.n)"
       ]
     },
     {
@@ -166,36 +166,36 @@ sha256:8717174595d0aceca834126c9e22dea9
     },
     {
       "Desc": "MustStops",
-      "Error": "must failed: (s.N == 2)",
+      "Error": "must failed: wanted 2, got 1 (s.n)",
       "Failures": [
         {
-          "Message": "must failed: (s.N == 2)"
+          "Message": "must failed: wanted 2, got 1 (s.n)"
         }
       ],
       "Log": [
-        "must failed: (s.N == 2)"
+        "must failed: wanted 2, got 1 (s.n)"
       ]
     }
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:e020e455a5b1f02efa0acb7df775f0ac
+sha256:0563496f13e5450b6ffff4e3cbf9ec8b
 {
   "results": [
     {
       "Desc": "AssertGoesOn",
-      "Error": "assert failed: (s.N == 4)",
+      "Error": "assert failed: wanted 4, got 1 (s.n)",
       "Failures": [
         {
-          "Message": "assert failed: (s.N == 4)"
+          "Message": "assert failed: wanted 4, got 1 (s.n)"
         },
         {
-          "Message": "assert failed: (s.N == 5)"
+          "Message": "assert failed: wanted 5, got 1 (s.n)"
         }
       ],
       "Log": [
-        "assert failed: (s.N == 4)",
-        "assert failed: (s.N == 5)"
+        "assert failed: wanted 4, got 1 (s.n)",
+        "assert failed: wanted 5, got 1 (s.n)"
       ]
     },
     {
@@ -204,36 +204,36 @@ sha256:e020e455a5b1f02efa0acb7df775f0ac
     },
     {
       "Desc": "MustStops",
-      "Error": "must failed: (s.N == 2)",
+      "Error": "must failed: wanted 2, got 1 (s.n)",
       "Failures": [
         {
-          "Message": "must failed: (s.N == 2)"
+          "Message": "must failed: wanted 2, got 1 (s.n)"
         }
       ],
       "Log": [
-        "must failed: (s.N == 2)"
+        "must failed: wanted 2, got 1 (s.n)"
       ]
     }
   ]
 }
 -- testrun/html/none/app.sngl/_/1 --
-sha256:bd12c73ca7e13d1000d28369bd0bb601
+sha256:f1769bf8312766eb57b9ab5c53b7fa48
 {
   "results": [
     {
       "Desc": "AssertGoesOn",
-      "Error": "(s.n === 4)",
+      "Error": "assert failed: wanted 4, got 1 (s.n)",
       "Failures": [
         {
-          "Message": "(s.n === 4)"
+          "Message": "assert failed: wanted 4, got 1 (s.n)"
         },
         {
-          "Message": "(s.n === 5)"
+          "Message": "assert failed: wanted 5, got 1 (s.n)"
         }
       ],
       "Log": [
-        "(s.n === 4)",
-        "(s.n === 5)"
+        "assert failed: wanted 4, got 1 (s.n)",
+        "assert failed: wanted 5, got 1 (s.n)"
       ]
     },
     {
@@ -242,14 +242,14 @@ sha256:bd12c73ca7e13d1000d28369bd0bb601
     },
     {
       "Desc": "MustStops",
-      "Error": "(s.n === 2)",
+      "Error": "must failed: wanted 2, got 1 (s.n)",
       "Failures": [
         {
-          "Message": "(s.n === 2)"
+          "Message": "must failed: wanted 2, got 1 (s.n)"
         }
       ],
       "Log": [
-        "(s.n === 2)"
+        "must failed: wanted 2, got 1 (s.n)"
       ]
     }
   ]

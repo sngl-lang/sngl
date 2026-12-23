@@ -99,6 +99,9 @@ func lowerNodePropReads(pkg *ir.Package, _ Features, opts Options) error {
 			if e == nil {
 				return n, nil
 			}
+			if err := declineUntrackedRead(pkg, sel, e, opts); err != nil {
+				return n, err
+			}
 			changed = true
 			// Skipped, not descended: the replacement is answered by the next
 			// round, where every node has been reached. Descending here would
@@ -112,6 +115,15 @@ func lowerNodePropReads(pkg *ir.Package, _ Features, opts Options) error {
 			return nil
 		}
 	}
+}
+
+// answer reads the var as it is now, not as the node last drew it.
+func declineUntrackedRead(pkg *ir.Package, sel *ir.Select, answer ir.Expr, opts Options) error {
+	v := ir.UntrackedRead(pkg, answer)
+	if v == nil {
+		return nil
+	}
+	return ir.Decline(opts.Platform, "%s: `%s` shows %q, which is #[macro.untracked], as it was when the node was last drawn, and %s has no way to read that back; read the var, or keep what the node shows in one that is tracked", exprPos(sel), sel.Field, v.WrittenName(), platformOrThis(opts.Platform))
 }
 
 // nodeHandles maps each `#id` binding to the node it names.
@@ -827,7 +839,7 @@ func loopBindings(pkg *ir.Package, loops []*ir.For, idxs []ir.Expr) map[ir.Symbo
 	env := map[ir.Symbol]ir.Expr{}
 	for i, f := range loops {
 		elem, ord := f.KeySym, (*ir.LoopVar)(nil)
-		if f.ValueSym != nil {
+		if f.Value != "" {
 			elem, ord = f.ValueSym, f.KeySym
 		}
 		if ord != nil {

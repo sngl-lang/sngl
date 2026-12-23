@@ -1020,7 +1020,7 @@ window.__sngl_boot = () => {
 -- run/none/html --
 pass sha256:25f58d31e8e8a475db1bbe382afadf7e
 -- testrun/html/none/component_browser_patches.sngl/app/1 --
-sha256:5dcbcf9d144b8421aa259727771a523a
+sha256:34c0d6640c95233fa86303f105913996
 {
   "results": [
     {
@@ -1030,7 +1030,7 @@ sha256:5dcbcf9d144b8421aa259727771a523a
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/callback/1 --
-sha256:87cfaa0685f023922c4d515628e7e666
+sha256:f6adfec0ab2952c53d00d6769ec21ab1
 {
   "results": [
     {
@@ -1040,7 +1040,7 @@ sha256:87cfaa0685f023922c4d515628e7e666
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/carousel/1 --
-sha256:b2ac4371a4dae4e1b8161864f240bd40
+sha256:2c9ed21566d6b812224adb81154bde6c
 {
   "results": [
     {
@@ -1050,7 +1050,7 @@ sha256:b2ac4371a4dae4e1b8161864f240bd40
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/computed/1 --
-sha256:72feb40224f0772807fc4de6c20e1b2f
+sha256:4c3414ac589ae66d10410211f34eb046
 {
   "results": [
     {
@@ -1060,7 +1060,7 @@ sha256:72feb40224f0772807fc4de6c20e1b2f
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/narrowed/1 --
-sha256:84bec24ecc69429d778389e9a4738c9d
+sha256:57aa237a55268f06cc1c6d3cb2d83ac5
 {
   "results": [
     {
@@ -1070,7 +1070,7 @@ sha256:84bec24ecc69429d778389e9a4738c9d
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/picker/1 --
-sha256:7ac8ba384c98b9512abc765d1bacb240
+sha256:982f7e72247a89d370d2855484b4ccdf
 {
   "results": [
     {
@@ -1080,7 +1080,7 @@ sha256:7ac8ba384c98b9512abc765d1bacb240
   ]
 }
 -- testrun/html/none/component_browser_patches.sngl/slots/1 --
-sha256:844619d884881efe0d8cb6202bd8343d
+sha256:7ede0172cd7c74444d84889302056402
 {
   "results": [
     {

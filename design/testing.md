@@ -190,7 +190,8 @@ wrote, so a Windows build's `app.exe` is printed with nothing built), and compil
 `-verify`, which the `[toolchain]` condition says: a step running the binary
 they built is guarded by it. A script that only checks generated Go compiles
 writes `gobuild <pkgs>` rather than `exec go build`, answered the same way
-(`testrun/gobuild/…`, of the script's whole tree); the go command's telemetry
+(`testrun/gobuild/…`, of the script's whole tree), and `gotest <pkgs>` runs
+their tests under the race detector the same way; the go command's telemetry
 is off in a script's config so its counters do not move that digest. What still
 compiles in a plain run is sngl's own behavior: the `go://` const evaluator
 `trust_eval` runs, and `serve`'s build of sngl. And a package keeping a `testdata/test_run` --
@@ -402,6 +403,15 @@ These rules keep them agreeing:
   agent T's `fatal` on Kotlin and JavaScript): Go and Kotlin wrote a comment
   in its place, so android ran on past it, and html's agent `assertTrue` was
   fatal, so html stopped at an assert too (`cmd/sngl/testdata/test_must_runs.txt`).
+- **A failed assertion reports both sides**, in one wording:
+  `internal/assertmsg` reads the comparison and hands the interpreter and each
+  emitter the message as text and operands. An emitter reads an operand
+  again only once the assertion failed; where one calls anything not pure,
+  `passAssertOperands` binds both sides to locals first, in order, so the
+  message holds what was compared and a call's writes happen once. It writes a string, int, float
+  or bool; for any other type, and for a comparison lowering or folding
+  rewrote, it reports the assertion's source
+  (`cmd/sngl/testdata/test_assert_sides_runs.txt`).
 - **Test bodies are checked last**, after every component and window body:
   an unannotated component var has no type until its body is read.
 - **A call of an instance's method carries the instance in front of its

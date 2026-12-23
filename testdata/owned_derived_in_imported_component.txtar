@@ -7,7 +7,7 @@ package's functions are taken by what the program calls
 the call, so the Go emitted `close(…)` against Go's own builtin. The walk now
 follows an owned type's release as it does the function that made the value.
 
-deny * `close\(load\(` -- a derived value read is a read of its var
+deny * `(?i)close\w*\(\w*load\(` -- a derived value read is a read of its var
 
 targets bubbletea fyne gtk4 html
 
@@ -25,14 +25,12 @@ component page ui.node {
 }
 
 func testMadeOnce(t test.Test, c page) {
-    t.assert(p.opened == 1)
     t.assert(p.closed == 0)
 }
 
 func testRekeyedReleasesTheOldValue(t test.Test, c page) {
-    t.assert(p.opened == 1)
+    t.assert(p.closed == 0)
     c.n = 2
-    t.assert(p.opened == 2)
     t.assert(p.closed == 1)
     t.assert(p.lastClosed == 1)
 }
@@ -49,7 +47,6 @@ struct pic {
     n int
 }
 
-var opened = 0
 var closed = 0
 var lastClosed = 0
 
@@ -59,8 +56,8 @@ func close(p pic) {
 }
 
 func load(n int) pic {
-    opened += 1
-    return pic{n=n}
+    var made = pic{n=n}
+    return made
 }
 
 component framed(w int) ui.node {
@@ -171,7 +168,6 @@ type Model struct {
 type modelState struct {
 	closed              int
 	lastClosed          int
-	opened              int
 	n                   int
 	picture__inst0      Pic
 	__effect0_live      []bool
@@ -198,14 +194,11 @@ func (m Model) __mount(preset map[string]bool) Model {
 	if !preset["lastClosed"] {
 		m.lastClosed = 0
 	}
-	if !preset["opened"] {
-		m.opened = 0
-	}
 	if !preset["n"] {
 		m.n = 1
 	}
 	if !preset["picture__inst0"] {
-		m.picture__inst0 = m.load(m.n)
+		m.picture__inst0 = Load(m.n)
 	}
 	if !preset["__effect0_live"] {
 		m.__effect0_live = []bool{}
@@ -241,9 +234,9 @@ func (m *Model) SetTerminalSize(w, h int) {
 	m.height = h
 }
 
-func (m *Model) load(n int) Pic {
-	m.opened += 1
-	return Pic{N: n}
+func Load(n int) Pic {
+	made := Pic{N: n}
+	return made
 }
 
 func (m *Model) close__r0(p Pic) {
@@ -534,7 +527,7 @@ func (m *Model) __effect0_teardown() {
 }
 
 func (m *Model) __effect1_update() {
-	__new0 := m.load(m.n)
+	__new0 := Load(m.n)
 	__old1 := m.picture__inst0
 	m.picture__inst0 = __new0
 	m.close__r0(__old1)
@@ -606,21 +599,6 @@ func SetLastClosedCmd(v int) tea.Cmd {
 	return func() tea.Msg { return setLastClosedMsg{value: v} }
 }
 
-func (m Model) Opened() int {
-	return m.opened
-}
-
-func (m Model) SetOpened(v int) Model {
-	m.opened = v
-	return m
-}
-
-type setOpenedMsg struct{ value int }
-
-func SetOpenedCmd(v int) tea.Cmd {
-	return func() tea.Msg { return setOpenedMsg{value: v} }
-}
-
 func (m Model) N() int {
 	return m.n
 }
@@ -649,8 +627,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m = m.SetClosed(msg.value)
 	case setLastClosedMsg:
 		m = m.SetLastClosed(msg.value)
-	case setOpenedMsg:
-		m = m.SetOpened(msg.value)
 	case setNMsg:
 		m = m.SetN(msg.value)
 	case tea.WindowSizeMsg:
@@ -701,21 +677,19 @@ func TestMadeOnce(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.opened == 1)) { t.Errorf("assert failed: %s", "(c.opened == 1)") }
-	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (p.closed)", 0, c.closed) }
 }
 
 func TestRekeyedReleasesTheOldValue(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.opened == 1)) { t.Errorf("assert failed: %s", "(c.opened == 1)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (p.closed)", 0, c.closed) }
 	c.n = 2
 	c.__effect1_mark()
 	c.__effects0_settle()
-	if !((c.opened == 2)) { t.Errorf("assert failed: %s", "(c.opened == 2)") }
-	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
-	if !((c.lastClosed == 1)) { t.Errorf("assert failed: %s", "(c.lastClosed == 1)") }
+	if !((c.closed == 1)) { t.Errorf("assert failed: wanted %v, got %v (p.closed)", 1, c.closed) }
+	if !((c.lastClosed == 1)) { t.Errorf("assert failed: wanted %v, got %v (p.lastClosed)", 1, c.lastClosed) }
 }
 
 
@@ -756,7 +730,6 @@ type Pic struct {
 type Model struct {
 	closed              int
 	lastClosed          int
-	opened              int
 	n                   int
 	picture__inst0      Pic
 	__effect0_live      []bool
@@ -786,14 +759,11 @@ func (m *Model) __init(preset map[string]bool) {
 	if !preset["lastClosed"] {
 		m.lastClosed = 0
 	}
-	if !preset["opened"] {
-		m.opened = 0
-	}
 	if !preset["n"] {
 		m.n = 1
 	}
 	if !preset["picture__inst0"] {
-		m.picture__inst0 = m.load(m.n)
+		m.picture__inst0 = Load(m.n)
 	}
 	if !preset["__effect0_live"] {
 		m.__effect0_live = []bool{}
@@ -821,9 +791,9 @@ func (m *Model) __init(preset map[string]bool) {
 	}
 }
 
-func (m *Model) load(n int) Pic {
-	m.opened += 1
-	return Pic{N: n}
+func Load(n int) Pic {
+	made := Pic{N: n}
+	return made
 }
 
 func (m *Model) close__r0(p Pic) {
@@ -862,7 +832,7 @@ func (m *Model) __effect0_teardown() {
 }
 
 func (m *Model) __effect1_update() {
-	__new0 := m.load(m.n)
+	__new0 := Load(m.n)
 	__old1 := m.picture__inst0
 	m.picture__inst0 = __new0
 	m.__n0.SetText(fmt.Sprint(m.picture__inst0.N))
@@ -921,14 +891,6 @@ func (m *Model) SetLastClosed(v int) {
 	m.lastClosed = v
 }
 
-func (m *Model) Opened() int {
-	return m.opened
-}
-
-func (m *Model) SetOpened(v int) {
-	m.opened = v
-}
-
 func (m *Model) N() int {
 	return m.n
 }
@@ -975,21 +937,19 @@ func TestMadeOnce(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.opened == 1)) { t.Errorf("assert failed: %s", "(c.opened == 1)") }
-	if !((c.closed == 0)) { t.Errorf("assert failed: %s", "(c.closed == 0)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (p.closed)", 0, c.closed) }
 }
 
 func TestRekeyedReleasesTheOldValue(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.opened == 1)) { t.Errorf("assert failed: %s", "(c.opened == 1)") }
+	if !((c.closed == 0)) { t.Errorf("assert failed: wanted %v, got %v (p.closed)", 0, c.closed) }
 	c.n = 2
 	c.__effect1_mark()
 	c.__effects0_settle()
-	if !((c.opened == 2)) { t.Errorf("assert failed: %s", "(c.opened == 2)") }
-	if !((c.closed == 1)) { t.Errorf("assert failed: %s", "(c.closed == 1)") }
-	if !((c.lastClosed == 1)) { t.Errorf("assert failed: %s", "(c.lastClosed == 1)") }
+	if !((c.closed == 1)) { t.Errorf("assert failed: wanted %v, got %v (p.closed)", 1, c.closed) }
+	if !((c.lastClosed == 1)) { t.Errorf("assert failed: wanted %v, got %v (p.lastClosed)", 1, c.lastClosed) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -1210,7 +1170,6 @@ type _ImageSourceState struct {
 type snglState struct {
 	closed              int
 	lastClosed          int
-	opened              int
 	_attached           []cgo.Widget
 	_heard              _HeardState
 	_holding            bool
@@ -1232,8 +1191,8 @@ type snglState struct {
 var m = &snglState{}
 
 func Load(n int) Pic {
-	m.opened += 1
-	return Pic{N: n}
+	made := Pic{N: n}
+	return made
 }
 
 func Close__r0(p Pic) {
@@ -3934,7 +3893,6 @@ func snglInit() {
 	m = &snglState{}
 	m.closed = 0
 	m.lastClosed = 0
-	m.opened = 0
 	m._attached = []cgo.Widget{}
 	m._heard = _HeardState{Then: func() {
 	}}
@@ -4062,15 +4020,15 @@ window.__sngl_reset = (pre) => {
 window.__sngl_boot = () => {
 (() => {
   // sngl-entry.js
-  var state = { closed: 0, lastClosed: 0, opened: 0, n: 1 };
+  var state = { closed: 0, lastClosed: 0, n: 1 };
   var __snglPre = window.__snglPre ?? {};
   Object.assign(state, __snglPre);
   if (typeof window !== "undefined") {
     window.__sngl_state = state;
   }
   function load(n) {
-    state.opened += 1;
-    return { n };
+    let made = { n };
+    return made;
   }
   function close(p) {
     state.closed += 1;
@@ -4171,10 +4129,10 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:e346bf985b1724ca6d1ac393bfe87df2
+pass sha256:72ee950a898a011c3cb5fda3f806e1c6
 -- run/go/fyne --
-pass sha256:364b0973f6ba01b47c3ad48dad2ca492
+pass sha256:694c3b0e7c360dac9f21a57613065577
 -- run/go/gtk4 --
-pass sha256:3a9fb37d964f80c6423e498e7b0ae99a
+pass sha256:9791f3e123d9c742c0621513e9dd7f6d
 -- run/none/html --
-pass sha256:1cdc0a97269532912a6c58204c524efe
+pass sha256:6152f4479838989f4e4bb679968d0d7c

@@ -4,8 +4,8 @@
 #
 # program platform bytes allocations
 hello html 5428592 62188
-hello android 4736192 44587
+hello android 4932664 47534
 hello gtk4 17058224 215168
 todo html 7622920 93624
-todo android 6742240 65099
+todo android 6965488 68656
 todo gtk4 19913536 249736

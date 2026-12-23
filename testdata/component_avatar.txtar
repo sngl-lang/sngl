@@ -755,18 +755,12 @@ data class Style(
     var listStyleType: SnglListStyle = SnglListStyle.UNSET
 )
 
-data class Color(
-    var r: UByte = 0u,
-    var g: UByte = 0u,
-    var b: UByte = 0u,
-    var a: UByte = 255u
-) {
-    override fun toString(): String =
-        if (a < 255u) "rgba($r,$g,$b,${a.toInt() / 255.0})" else String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
-}
+typealias Color = us.duckfam.git.jonathan.sngl.snglcolor.Color
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -1218,6 +1212,26 @@ fun SnglRemoteImage(url: String) {
     val shown = bmp ?: return
     Image(bitmap = shown, contentDescription = null, contentScale = LocalSnglImageFit.current, modifier = Modifier)
 }
+-- out/kotlin/android/SnglColor.kt --
+// Kotlin runtime for SNGL's built-in `color`, the counterpart of
+// pkg/go/snglcolor.
+
+package us.duckfam.git.jonathan.sngl.snglcolor
+
+// Color's channels are the UByte its uint8 fields are, so the standard
+// library's arithmetic on them wraps as it does everywhere else.
+data class Color(
+    var r: UByte = 0u,
+    var g: UByte = 0u,
+    var b: UByte = 0u,
+    var a: UByte = 255u
+) {
+    // hex is SNGL's color.hex: `#rrggbb`, or `#rrggbbaa` when it is not opaque.
+    fun hex(): String {
+        val opaque = String.format("#%02x%02x%02x", r.toInt(), g.toInt(), b.toInt())
+        return if (a == 255.toUByte()) opaque else opaque + String.format("%02x", a.toInt())
+    }
+}
 -- out/kotlin/android/SnglFlexible.kt --
 package test.sngl.app
 
@@ -1452,6 +1466,6 @@ pass sha256:5e5e11805bf315939582ae997ae3d525
 -- run/go/fyne --
 pass sha256:a5551d37010dec027018658ce258e45e
 -- run/kotlin/android --
-pass sha256:0003cffdf436bb00a7b4f6790a967747
+pass sha256:54c9eee8330fcff68832fc46fab15aa8
 -- run/none/html --
 pass sha256:7c1ee6f97a02c66302cf3235cfd93b3b

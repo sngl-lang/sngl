@@ -246,7 +246,7 @@ func NoteReachedMarks(pkg *Package, platform, language string) {
 	// instance at a time.
 	declares := false
 	classes := classNames{pkg: pkg}
-	mr := manifestReach{pkg: pkg, platform: platform, language: language, holds: map[*Component]bool{}, called: map[*Func]bool{}, slots: map[*Component]map[string]*HostClass{}}
+	mr := manifestReach{pkg: pkg, platform: platform, language: language, holds: map[Symbol]bool{}, walked: map[Symbol]bool{}, called: map[*Func]bool{}, slots: map[*Component]map[string]*HostClass{}}
 	visit = func(n Node) error {
 		switch x := n.(type) {
 		case *Call:
@@ -347,8 +347,9 @@ type manifestReach struct {
 	pkg *Package
 	// platform and language are the target whose overrides are read.
 	platform, language string
-	// holds memoizes reaches.
-	holds map[*Component]bool
+	// holds memoizes reaches, for the components and the funcs it walks, and
+	// walked is what the walk under way has been through, kept to be reused.
+	holds, walked map[Symbol]bool
 	// called are the funcs walked: a call binds nothing a declaration reads.
 	called map[*Func]bool
 	// slots memoizes slotClasses.
@@ -585,13 +586,19 @@ func (mr *manifestReach) reaches(c *Component) bool {
 	// A component met again on the way answers nothing of itself: what the
 	// walk found is c's alone, and only a walk that found nothing says as much
 	// of every component it went through.
-	walked := map[Symbol]bool{c: true}
+	walked := mr.walked
+	clear(walked)
+	walked[c] = true
 	found := false
 	var visit func(n Node) error
 	visit = func(n Node) error {
 		switch x := n.(type) {
 		case *Call:
-			if fn := x.Func.In(mr.pkg); fn != nil && !walked[fn] {
+			fn := x.Func.In(mr.pkg)
+			if fn == nil || len(fn.Block) == 0 || walked[fn] {
+				break
+			}
+			if _, known := mr.holds[fn]; !known {
 				walked[fn] = true
 				return Walk(fn.Block, visit)
 			}
@@ -616,9 +623,7 @@ func (mr *manifestReach) reaches(c *Component) bool {
 	mr.holds[c] = found
 	if !found {
 		for sym := range walked {
-			if cc, ok := sym.(*Component); ok {
-				mr.holds[cc] = false
-			}
+			mr.holds[sym] = false
 		}
 	}
 	return found

@@ -83,7 +83,7 @@ func testEachBookIsAskedForOnce(t test.Test, c page) {
     t.assert(c.count != null && c.count.value == "2")
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:ca6d68035f66c17386c0fc6985d44d55
+sha256:c16451c1e32155506ff16caec90cd92b
 {
   "results": [
     {
@@ -93,7 +93,7 @@ sha256:ca6d68035f66c17386c0fc6985d44d55
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:b43879f047110d3128375b8184ecb2e4
+sha256:39497a9a0bce580bc560093bf97a5a01
 {
   "results": [
     {
@@ -103,7 +103,7 @@ sha256:b43879f047110d3128375b8184ecb2e4
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:1b41763aa3652dd3f43b68ab54714d18
+sha256:0af23e070f0e052023ebe212c5cd897b
 {
   "results": [
     {
@@ -113,7 +113,7 @@ sha256:1b41763aa3652dd3f43b68ab54714d18
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:08053c13958a4eb01c1fe91e69879ce0
+sha256:611f0915dc01ac5506cccf07a65b32c1
 {
   "results": [
     {
@@ -123,7 +123,7 @@ sha256:08053c13958a4eb01c1fe91e69879ce0
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:c1f1a019125a1570e6df60c57179e8c7
+sha256:497f4b259af30b5d7d0266d0390c6e47
 {
   "results": [
     {

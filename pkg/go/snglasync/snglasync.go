@@ -14,8 +14,10 @@ import (
 var (
 	mu   sync.Mutex
 	next int
-	live = map[int]context.CancelFunc{}
-	ctxs = map[int]context.Context{}
+	// first is the lowest lifetime begun since the last Loop.
+	first int
+	live  = map[int]context.CancelFunc{}
+	ctxs  = map[int]context.Context{}
 )
 
 // Begin is a new lifetime, not yet ended.

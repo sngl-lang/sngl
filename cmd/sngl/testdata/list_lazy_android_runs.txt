@@ -88,7 +88,7 @@ ui.app {
     page
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:1cdeac45132f4ebc3b8fc5f87adc1113
+sha256:da39c62f3616487af15eb8d2ea7e7880
 {
   "results": [
     {
@@ -98,7 +98,7 @@ sha256:1cdeac45132f4ebc3b8fc5f87adc1113
   ]
 }
 -- testrun/android/kotlin/inscroll.sngl/page/1 --
-sha256:f696bfd4f0f02707ddff99c2a932f831
+sha256:dce2658d586270f5f70776372a1fb135
 {
   "results": [
     {

@@ -729,7 +729,7 @@ func TestRefOptionsAreFilled(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.readClick()
-	if !((c.answers == "1 3 0 5 31")) { t.Errorf("assert failed: %s", "(c.answers == \"1 3 0 5 31\")") }
+	if !((c.answers == "1 3 0 5 31")) { t.Errorf("assert failed: wanted %q, got %q (c.answers)", "1 3 0 5 31", c.answers) }
 }
 
 
@@ -741,4 +741,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:c8300a0e1fdacd6b3e2bb7a1ffc27e92
+pass sha256:e5615b6b8c723c27d541dde9eecf29a8

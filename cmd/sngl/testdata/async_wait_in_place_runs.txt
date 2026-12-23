@@ -1,0 +1,584 @@
+# A wait may stand anywhere an expression may: in the index of what is
+# assigned, toggled or pushed onto, in what a match tests or a loop walks, in
+# what an event is raised with, and in the handler of a raise. Each asks once,
+# in the order the interpreter does. An index asked as often as a target
+# spelled it, and html awaited one in a function that was not async.
+
+sngl test --platform=none app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '9 tests, 0 failures'
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import macro "sngl:macro"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct row {
+    on bool
+    n  int
+}
+
+component asker(told func(what string) = null) ui.node {
+    func ask(what string) string {
+        return dialog.Alert.confirm(what) ? "yes" : "no"
+    }
+
+    ui.button #tell(text="tell", @click { told(ask("emit")) })
+}
+
+component page ui.node {
+    var votes map[string, int] = {}
+    var rows list[row] = [{n=1}, {n=2}]
+    var lists map[string, list[string]] = {}
+    var log = ""
+    var name = ""
+    var done = false
+
+    #[macro.untracked]
+    var asked = ""
+
+    #[macro.untracked]
+    func one(what string) int {
+        asked += what + ","
+        return dialog.Alert.confirm(what) ? 1 : 0
+    }
+
+    #[macro.untracked]
+    func yes(what string) string {
+        asked += what + ","
+        return dialog.Alert.confirm(what) ? "yes" : "no"
+    }
+
+    func fail(n int) {
+        if n > 0 {
+            error.raise("bad", "fail")
+        }
+    }
+
+    ui.button #target(text="b", @click {
+        votes[dialog.Alert.confirm("t") ? "yes" : "no"] += 1
+        rows[one("t2")].n = 7
+        rows[one("t3")].n += one("t4")
+        done = true
+    })
+    ui.button #toggled(text="b", @click {
+        rows[one("g")].on!!
+        done = true
+    })
+    ui.button #pushed(text="b", @click {
+        lists[yes("p")].push(yes("p2"))
+        done = true
+    })
+    ui.button #pattern(text="b", @click {
+        match {
+            one("m") == 1 { log += "one" }
+            else { log += "else" }
+        }
+        done = true
+    })
+    ui.button #value(text="b", @click {
+        log = match one("v") {
+            1 => "one"
+            else => "else"
+        }
+        done = true
+    })
+    ui.button #heard(text="b", @click {
+        fail(1, @error(e) {
+            log += yes("h") + e.message
+        })
+        fail(2, @error(e) {
+            if yes("r") == "yes" {
+                log += " " + e.kind
+                return
+            }
+            log += "no"
+        })
+        log += " after"
+        done = true
+    })
+    ui.button #loop(text="b", @click {
+        for var i = [1, 2] {
+            votes[yes("l{i}")] += i
+            rows[one("l")].on!!
+            lists[yes("l")].push(yes("l2"))
+        }
+        done = true
+    })
+    ui.button #count(text="b", @click {
+        for var i = [one("c"), 5] {
+            log += "{i}"
+        } else {
+            log += "none"
+        }
+        done = true
+    })
+    ui.input #field(value=&name, @change {
+        log += yes("c")
+        done = true
+    })
+    asker #a(@told(what) {
+        log += what + yes("told")
+        done = true
+    })
+    ui.text(value="{log} {votes["yes"]}")
+}
+
+func testTarget(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.target.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.votes["yes"] == 1)
+    t.assert(c.rows[1].n == 8)
+    t.assert(c.asked == "t2,t4,t3,")
+}
+
+func testToggled(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.toggled.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.rows[1].on)
+    t.assert(!c.rows[0].on)
+    t.assert(c.asked == "g,")
+}
+
+func testPushed(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.pushed.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.lists["yes"].length() == 1)
+    t.assert(c.asked == "p,p2,")
+}
+
+func testPattern(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.pattern.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "one")
+    t.assert(c.asked == "m,")
+}
+
+func testValue(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.value.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "one")
+    t.assert(c.asked == "v,")
+}
+
+func testHeard(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.heard.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yesbad fail after")
+    t.assert(c.asked == "h,r,")
+}
+
+func testLoop(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.loop.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.votes["yes"] == 3)
+    t.assert(!c.rows[1].on)
+    t.assert(c.lists["yes"].length() == 2)
+    t.assert(c.asked == "l1,l,l,l2,l2,l,l,l2,")
+}
+
+func testCount(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.count.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "15")
+    t.assert(c.asked == "c,")
+}
+
+func testTold(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.a.tell.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yesyes")
+    t.assert(c.asked == "told,")
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:85b7e395f872a86005dc9ded3b44f64f
+{
+  "results": [
+    {
+      "Desc": "Count",
+      "Passed": true
+    },
+    {
+      "Desc": "Heard",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Pattern",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Target",
+      "Passed": true
+    },
+    {
+      "Desc": "Toggled",
+      "Passed": true
+    },
+    {
+      "Desc": "Told",
+      "Passed": true
+    },
+    {
+      "Desc": "Value",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:6f6648860db41a70a67597e4bf6d19ce
+{
+  "results": [
+    {
+      "Desc": "Count",
+      "Passed": true
+    },
+    {
+      "Desc": "Heard",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Pattern",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Target",
+      "Passed": true
+    },
+    {
+      "Desc": "Toggled",
+      "Passed": true
+    },
+    {
+      "Desc": "Told",
+      "Passed": true
+    },
+    {
+      "Desc": "Value",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:09b19bbba2f2b75ec21e580a78b26496
+{
+  "results": [
+    {
+      "Desc": "Count",
+      "Passed": true
+    },
+    {
+      "Desc": "Heard",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Pattern",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Target",
+      "Passed": true
+    },
+    {
+      "Desc": "Toggled",
+      "Passed": true
+    },
+    {
+      "Desc": "Told",
+      "Passed": true
+    },
+    {
+      "Desc": "Value",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:2f7b6a6e182346e8ed3c4ed9f9995d2a
+{
+  "results": [
+    {
+      "Desc": "Target",
+      "Passed": true
+    },
+    {
+      "Desc": "Toggled",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Pattern",
+      "Passed": true
+    },
+    {
+      "Desc": "Value",
+      "Passed": true
+    },
+    {
+      "Desc": "Heard",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Count",
+      "Passed": true
+    },
+    {
+      "Desc": "Told",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:eece519fab3a0050b333f22ddbca46f0
+{
+  "results": [
+    {
+      "Desc": "Count",
+      "Passed": true
+    },
+    {
+      "Desc": "Heard",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Pattern",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Target",
+      "Passed": true
+    },
+    {
+      "Desc": "Toggled",
+      "Passed": true
+    },
+    {
+      "Desc": "Told",
+      "Passed": true
+    },
+    {
+      "Desc": "Value",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:9e936c9270b434a91a38b2e61ae04677
+{
+  "results": [
+    {
+      "Desc": "Count",
+      "Passed": true
+    },
+    {
+      "Desc": "Heard",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Pattern",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Target",
+      "Passed": true
+    },
+    {
+      "Desc": "Toggled",
+      "Passed": true
+    },
+    {
+      "Desc": "Told",
+      "Passed": true
+    },
+    {
+      "Desc": "Value",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:852a7bc02a971b06184b4d91f721fcb8
+{
+  "results": [
+    {
+      "Desc": "Target",
+      "Passed": true
+    },
+    {
+      "Desc": "Toggled",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Pattern",
+      "Passed": true
+    },
+    {
+      "Desc": "Value",
+      "Passed": true
+    },
+    {
+      "Desc": "Heard",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Count",
+      "Passed": true
+    },
+    {
+      "Desc": "Told",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:1287076b49d0783a07540cee7462bd3b
+{
+  "results": [
+    {
+      "Desc": "Count",
+      "Passed": true
+    },
+    {
+      "Desc": "Heard",
+      "Passed": true
+    },
+    {
+      "Desc": "Loop",
+      "Passed": true
+    },
+    {
+      "Desc": "Pattern",
+      "Passed": true
+    },
+    {
+      "Desc": "Pushed",
+      "Passed": true
+    },
+    {
+      "Desc": "Target",
+      "Passed": true
+    },
+    {
+      "Desc": "Toggled",
+      "Passed": true
+    },
+    {
+      "Desc": "Told",
+      "Passed": true
+    },
+    {
+      "Desc": "Value",
+      "Passed": true
+    }
+  ]
+}

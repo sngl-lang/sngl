@@ -1319,9 +1319,9 @@ func TestAPanelKeepsItsStateAcrossASwitch(t *testing.T) {
 	}
 	c.strip__changeClickAt("1")
 	c.strip__changeClickAt("0")
-	if !(c.cPresent()) { t.Errorf("assert failed: %s", "c.cPresent()") }
+	if !(c.cPresent()) { t.Errorf("assert failed: wanted true, got false (c.c != null)") }
 	if c.cPresent() {
-		if !((c.hits__inst0 == 2)) { t.Errorf("assert failed: %s", "(c.hits__inst0 == 2)") }
+		if !((c.hits__inst0 == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.c.hits)", 2, c.hits__inst0) }
 	}
 }
 
@@ -1335,22 +1335,22 @@ func TestABlockKeepsItsStateAcrossASwitch(t *testing.T) {
 	}
 	c.strip__changeClickAt("0")
 	c.strip__changeClickAt("1")
-	if !(c.tapPresent()) { t.Errorf("assert failed: %s", "c.tapPresent()") }
+	if !(c.tapPresent()) { t.Errorf("assert failed: wanted true, got false (c.tap != null)") }
 	if c.tapPresent() {
 		c.tapClick()
 	}
-	if !((c.seen == 2)) { t.Errorf("assert failed: %s", "(c.seen == 2)") }
+	if !((c.seen == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.seen)", 2, c.seen) }
 }
 
 func TestEveryPanelMountsWithTheTabs(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.mounts == 1)) { t.Errorf("assert failed: %s", "(c.mounts == 1)") }
+	if !((c.mounts == 1)) { t.Errorf("assert failed: wanted %v, got %v (mounts)", 1, c.mounts) }
 	c.strip__changeClickAt("2")
 	c.strip__changeClickAt("0")
 	c.strip__changeClickAt("2")
-	if !((c.mounts == 1)) { t.Errorf("assert failed: %s", "(c.mounts == 1)") }
+	if !((c.mounts == 1)) { t.Errorf("assert failed: wanted %v, got %v (mounts)", 1, c.mounts) }
 }
 
 
@@ -2090,9 +2090,9 @@ func TestAPanelKeepsItsStateAcrossASwitch(t *testing.T) {
 	}
 	c.strip__changeChangeAt("1")
 	c.strip__changeChangeAt("0")
-	if !(c.c__r0Present()) { t.Errorf("assert failed: %s", "c.c__r0Present()") }
+	if !(c.c__r0Present()) { t.Errorf("assert failed: wanted true, got false (c.c != null)") }
 	if c.c__r0Present() {
-		if !((c.c__r0ReadHits() == 2)) { t.Errorf("assert failed: %s", "(c.c__r0ReadHits() == 2)") }
+		if !((c.c__r0ReadHits() == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.c.hits)", 2, c.c__r0ReadHits()) }
 	}
 }
 
@@ -2106,22 +2106,22 @@ func TestABlockKeepsItsStateAcrossASwitch(t *testing.T) {
 	}
 	c.strip__changeChangeAt("0")
 	c.strip__changeChangeAt("1")
-	if !(c.tapPresent()) { t.Errorf("assert failed: %s", "c.tapPresent()") }
+	if !(c.tapPresent()) { t.Errorf("assert failed: wanted true, got false (c.tap != null)") }
 	if c.tapPresent() {
 		c.tapClick()
 	}
-	if !((c.seen == 2)) { t.Errorf("assert failed: %s", "(c.seen == 2)") }
+	if !((c.seen == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.seen)", 2, c.seen) }
 }
 
 func TestEveryPanelMountsWithTheTabs(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.mounts == 1)) { t.Errorf("assert failed: %s", "(c.mounts == 1)") }
+	if !((c.mounts == 1)) { t.Errorf("assert failed: wanted %v, got %v (mounts)", 1, c.mounts) }
 	c.strip__changeChangeAt("2")
 	c.strip__changeChangeAt("0")
 	c.strip__changeChangeAt("2")
-	if !((c.mounts == 1)) { t.Errorf("assert failed: %s", "(c.mounts == 1)") }
+	if !((c.mounts == 1)) { t.Errorf("assert failed: wanted %v, got %v (mounts)", 1, c.mounts) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -2218,6 +2218,7 @@ type Later__inst struct {
 	__effects0_torn     bool
 	__effects0_steps    int
 	__root              cgo.Widget
+	__ticket            string
 	__n3                cgo.Widget
 }
 
@@ -2421,6 +2422,9 @@ type snglState struct {
 	__inst1_live          map[string]*__child0__inst
 	__rendering0          bool
 	__renderAgain0        bool
+	__building            bool
+	__heldTickets         int
+	__held_later          map[string]*Later__inst
 	strip                 cgo.Widget
 	c__held               **Counter__inst
 	strip__change__held   *cgo.Widget
@@ -5432,7 +5436,13 @@ func Later__new() *Later__inst {
 	_applyLook(__self.__n3, Look{})
 	_rtOnClick(__self.__n3, func() {
 	})
-	Later__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_later[__self.__ticket] = __self
+	} else {
+		Later__effects0_settle(__self)
+	}
 	__self.__root = __self.__n3
 	return __self
 }
@@ -5482,6 +5492,7 @@ func Later__effects0_settle(__self *Later__inst) {
 }
 
 func Later__destroy(__self *Later__inst) {
+	delete(m.__held_later, __self.__ticket)
 	return
 }
 
@@ -5885,6 +5896,20 @@ func __snglTeardown() {
 	m.__inst1_live = map[string]*__child0__inst{}
 }
 
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_later[__key]; return __ok }() {
+			__inst := m.__held_later[__key]
+			delete(m.__held_later, __key)
+			Later__effects0_settle(__inst)
+		}
+	}
+}
+
 func snglInit() {
 	m = &snglState{}
 	m.mounts = 0
@@ -5901,14 +5926,19 @@ func snglInit() {
 	m.__inst1_live = map[string]*__child0__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_later = map[string]*Later__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.strip = _rtTabsNew()
 	_rtTabsSetSelected(m.strip, m.idx)
 	_applyLook(m.strip, Look{})
 	__renderSlot0(m.strip)
 	_appAttach(m.strip)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -6019,8 +6049,10 @@ data class __anon_id_elem_d6a140(
     var elem: Tab__record = Tab__record()
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -6507,9 +6539,9 @@ class MainScreenTest {
         }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((1).toString())) }; composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((0).toString())) }; composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"c\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"c\"))", (composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("c")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("c")))
+        if (!((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("c")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("c")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.c != null)")
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("c")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("c"))) {
-            org.junit.Assert.assertTrue("((SnglInstances[\"c\"]!![\"hits\"]!!(listOf()) as Int) == 2)", ((SnglInstances["c"]!!["hits"]!!(listOf()) as Int) == 2))
+            if (!(((SnglInstances["c"]!!["hits"]!!(listOf()) as Int) == 2))) org.junit.Assert.fail("assert failed: wanted " + (2) + ", got " + ((SnglInstances["c"]!!["hits"]!!(listOf()) as Int)) + " (c.c.hits)")
         }
     }
 
@@ -6524,11 +6556,11 @@ class MainScreenTest {
         }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((0).toString())) }; composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((1).toString())) }; composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"tap\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"tap\"))", (composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("tap")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("tap")))
+        if (!((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("tap")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("tap")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.tap != null)")
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("tap")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("tap"))) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("tap")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         }
-        org.junit.Assert.assertTrue("(c.seen == 2)", (c.seen == 2))
+        if (!((c.seen == 2))) org.junit.Assert.fail("assert failed: wanted " + (2) + ", got " + (c.seen) + " (c.seen)")
     }
 
     @Test fun testEveryPanelMountsWithTheTabs() {
@@ -6536,11 +6568,11 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.mounts == 1)", (c.mounts == 1))
+        if (!((c.mounts == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.mounts) + " (mounts)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((2).toString())) }; composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((0).toString())) }; composeTestRule.waitForIdle()
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("strip")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString((2).toString())) }; composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.mounts == 1)", (c.mounts == 1))
+        if (!((c.mounts == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.mounts) + " (mounts)")
     }
 
 }
@@ -7315,12 +7347,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:99e32c65b3ec7bc1d34b6e4386c3c911
+pass sha256:bbfd969ab89e89cb49200f5f61027839
 -- run/go/fyne --
-pass sha256:4eb406a49b13c3111e6c36c2123db22e
+pass sha256:55a4fcae0207029f4b4df0b6a2725af2
 -- run/go/gtk4 --
-pass sha256:74b953caa2246b9c6f305e19f46d4107
+pass sha256:3885fce822c8496784d515c026f33596
 -- run/kotlin/android --
-pass sha256:c107d98c2f15a321df0d9a6c26e001fe
+pass sha256:2bf81a5190dacc03fe130e6db22029d2
 -- run/none/html --
 pass sha256:f7463a84b21756d6becc52fc7c0bfa42

@@ -1,0 +1,290 @@
+# An alert's dialog fits the screen whatever it says, its OK within reach: a
+# word wider than it breaks, and a message taller than the screen scrolls. One
+# whose window is hidden does not stand for the program's windows, so the next
+# alert goes over another that is up. A toast of nothing is still shown.
+
+[toolchain] [!headless] skip 'running it needs the headless compositor go tool verify provides'
+
+exec sh -c 'sed "s/sources=/pkgConfig=[\"gtk4\"], sources=/" win32.sngl > gtk4.sngl'
+sngl run --target gowin32 win32.sngl
+cmp stdout want.txt
+sngl run --target cwin32 win32.sngl
+cmp stdout want.txt
+
+[!gtk4] skip 'gtk4 needs its development libraries to build'
+sngl run --target gogtk4 gtk4.sngl
+cmp stdout want.txt
+sngl run --target cgtk4 gtk4.sngl
+cmp stdout want.txt
+
+-- want.txt --
+short: fits true, scrolls false
+wide: fits true, scrolls false
+tall: fits true, scrolls true
+empty toast: true
+owner hidden: true
+-- win32.sngl --
+import dialog "sngl:dialog"
+import c "sngl:language/c"
+import go "sngl:language/go"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import time "sngl:time"
+import ui "sngl:ui"
+
+c.link(include="look.h", sources=["look.h"])
+
+// Whether the dialog titled title is no larger than the screen, nor wider
+// than a line of text is let be, with its OK inside it.
+#[c.native("fits")]
+func fits(title string) bool
+
+// Whether what the dialog titled title says is in something that scrolls, from its top.
+#[c.native("scrolls")]
+func scrolls(title string) bool
+
+#[c.native("toasted")]
+func toasted() bool
+
+// Hides the window the dialog titled title is over, and leaves another up.
+#[c.native("hideOwner")]
+func hideOwner(title string)
+
+// Presses the OK of the dialog titled title.
+#[c.native("press")]
+func press(title string)
+
+#[c.native("say")]
+func say(s string)
+
+#[c.native("quit")]
+func quit()
+
+var ticks = 0
+
+func measure(title string) => "fits {fits(title)}, scrolls {scrolls(title)}"
+
+time.timer(interval=200ms, @tick {
+    ticks += 1
+    if ticks == 3 {
+        dialog.Alert.warn("/a/path/without/a/space".repeat(20))
+        dialog.Alert.error("one line of a hundred\n".repeat(100))
+        dialog.Alert.toast("", "info")
+        dialog.Alert.info("short")
+    }
+    if ticks == 6 {
+        say("short: {measure("Information")}")
+        say("wide: {measure("Warning")}")
+        say("tall: {measure("Error")}")
+        say("empty toast: {toasted()}")
+        press("Information")
+        press("Warning")
+        press("Error")
+    }
+    if ticks == 8 {
+        dialog.Alert.info("over a window soon hidden")
+    }
+    if ticks == 11 {
+        hideOwner("Information")
+        dialog.Alert.error("seen over the other")
+    }
+    if ticks == 14 {
+        say("owner hidden: {fits("Error")}")
+        quit()
+    }
+})
+
+go.main #gogtk4(name="Tells") {
+    gtk4.app {
+        ui.window {
+            ui.text(value="one {ticks}")
+        }
+        ui.window {
+            ui.text(value="two {ticks}")
+        }
+    }
+}
+
+go.main #gowin32(name="Tells") {
+    win32.app {
+        ui.window {
+            ui.text(value="one {ticks}")
+        }
+        ui.window {
+            ui.text(value="two {ticks}")
+        }
+    }
+}
+
+c.main #cgtk4(name="Tells") {
+    gtk4.app {
+        ui.window {
+            ui.text(value="one {ticks}")
+        }
+        ui.window {
+            ui.text(value="two {ticks}")
+        }
+    }
+}
+
+c.main #cwin32(name="Tells") {
+    win32.app {
+        ui.window {
+            ui.text(value="one {ticks}")
+        }
+        ui.window {
+            ui.text(value="two {ticks}")
+        }
+    }
+}
+-- look.h --
+#ifndef LOOK_H
+#define LOOK_H
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static inline void quit(void) { exit(0); }
+
+#ifdef _WIN32
+#include <windows.h>
+#include <commctrl.h>
+#include <fcntl.h>
+#include <io.h>
+
+static inline void say(const char *s) {
+	_setmode(_fileno(stdout), _O_BINARY);
+	puts(s);
+	fflush(stdout);
+}
+
+static inline int fits(const char *title) {
+	HWND w = FindWindowA("#32770", title);
+	RECT ok = {0}, screen;
+	if (w == NULL || !GetWindowRect(GetDlgItem(w, IDOK), &ok)) {
+		return 0;
+	}
+	/* The compositor may size the window itself, so its content is measured. */
+	MapWindowPoints(NULL, w, (POINT *)&ok, 2);
+	SystemParametersInfoW(SPI_GETWORKAREA, 0, &screen, 0);
+	return ok.right < 600 && ok.bottom < screen.bottom - screen.top;
+}
+
+static inline int scrolls(const char *title) {
+	HWND w = FindWindowExA(FindWindowA("#32770", title), NULL, "Edit", NULL);
+	return w != NULL && SendMessageW(w, EM_GETLINECOUNT, 0, 0) > 100 && SendMessageW(w, EM_GETFIRSTVISIBLELINE, 0, 0) == 0;
+}
+
+static inline int toasted(void) {
+	HWND w = FindWindowA(TOOLTIPS_CLASSA, NULL);
+	return w != NULL && IsWindowVisible(w);
+}
+
+static inline void press(const char *title) { SendMessageW(GetDlgItem(FindWindowA("#32770", title), IDOK), BM_CLICK, 0, 0); }
+
+static inline void hideOwner(const char *title) { ShowWindow(GetWindow(FindWindowA("#32770", title), GW_OWNER), SW_HIDE); }
+#else
+#include <gtk/gtk.h>
+
+static inline void say(const char *s) {
+	puts(s);
+	fflush(stdout);
+}
+
+static inline GtkWindow *titled(const char *title) {
+	GListModel *all = gtk_window_get_toplevels();
+	for (guint i = 0; i < g_list_model_get_n_items(all); i++) {
+		GtkWindow *w = g_list_model_get_item(all, i);
+		g_object_unref(w);
+		const char *has = gtk_window_get_title(w);
+		if (gtk_window_get_transient_for(w) != NULL && has != NULL && strcmp(has, title) == 0) {
+			return w;
+		}
+	}
+	return NULL;
+}
+
+static inline GtkWidget *of_type(GtkWidget *w, GType type) {
+	if (G_TYPE_CHECK_INSTANCE_TYPE(w, type)) {
+		return w;
+	}
+	GtkWidget *found = NULL;
+	for (GtkWidget *kid = gtk_widget_get_first_child(w); kid != NULL && found == NULL; kid = gtk_widget_get_next_sibling(kid)) {
+		found = of_type(kid, type);
+	}
+	return found;
+}
+
+static inline int fits(const char *title) {
+	GtkWindow *w = titled(title);
+	GdkRectangle screen;
+	graphene_rect_t ok;
+	if (w == NULL || !gtk_widget_compute_bounds(gtk_window_get_default_widget(w), GTK_WIDGET(w), &ok)) {
+		return 0;
+	}
+	GdkSurface *s = gtk_native_get_surface(GTK_NATIVE(w));
+	gdk_monitor_get_geometry(gdk_display_get_monitor_at_surface(gdk_surface_get_display(s), s), &screen);
+	return ok.origin.x + ok.size.width < 700 && ok.origin.y + ok.size.height < screen.height;
+}
+
+static inline int scrolls(const char *title) {
+	GtkWidget *view = of_type(GTK_WIDGET(titled(title)), GTK_TYPE_SCROLLED_WINDOW);
+	if (view == NULL) {
+		return 0;
+	}
+	GtkAdjustment *at = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(view));
+	return gtk_adjustment_get_upper(at) > gtk_adjustment_get_page_size(at) && gtk_adjustment_get_value(at) == 0;
+}
+
+static inline int toasted(void) {
+	GListModel *all = gtk_window_get_toplevels();
+	for (guint i = 0; i < g_list_model_get_n_items(all); i++) {
+		GtkWidget *w = g_list_model_get_item(all, i);
+		g_object_unref(w);
+		GtkWidget *popover = of_type(w, GTK_TYPE_POPOVER);
+		if (popover != NULL && gtk_widget_get_mapped(popover)) {
+			return 1;
+		}
+	}
+	return 0;
+}
+
+static inline void press(const char *title) { g_signal_emit_by_name(gtk_window_get_default_widget(titled(title)), "clicked"); }
+
+/* No window is active without a keyboard, so the first in GTK's list stands
+ * for the one in use: the window left up is one opened after the dialog. */
+static inline void hideOwner(const char *title) {
+	(void)title;
+	GListModel *all = gtk_window_get_toplevels();
+	for (guint i = 0; i < g_list_model_get_n_items(all); i++) {
+		GtkWindow *w = g_list_model_get_item(all, i);
+		g_object_unref(w);
+		if (gtk_window_get_transient_for(w) == NULL) {
+			gtk_widget_set_visible(GTK_WIDGET(w), false);
+		}
+	}
+	gtk_window_present(GTK_WINDOW(gtk_window_new()));
+}
+#endif
+#endif
+-- testrun/run/gtk4/c/cgtk4/gtk4.sngl/1 --
+sha256:e5a8a21f13bf1a6bc562e9c21e49c48b
+{
+  "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
+}
+-- testrun/run/gtk4/go/gogtk4/gtk4.sngl/1 --
+sha256:348c1e1460eeb859b7bb1b63fa8b7f35
+{
+  "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
+}
+-- testrun/run/win32/c/cwin32/win32.sngl/1 --
+sha256:bb611ec26da3ce6aa2023002c26ba7f4
+{
+  "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
+}
+-- testrun/run/win32/go/gowin32/win32.sngl/1 --
+sha256:b265877ffb37a6aa416fa1833413efaf
+{
+  "stdout": "short: fits true, scrolls false\nwide: fits true, scrolls false\ntall: fits true, scrolls true\nempty toast: true\nowner hidden: true\n"
+}

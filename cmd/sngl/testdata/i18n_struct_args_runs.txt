@@ -19,12 +19,13 @@ sngl test --target cwin32 app.sngl
 stdout 'ok   4 tests, 0 failures'
 
 -- app.sngl --
-import c "sngl:language/c"
-import win32 "sngl:platform/win32"
-import gtk4 "sngl:platform/gtk4"
-import . "sngl:ui"
-import . "sngl:test"
 import "sngl:i18n"
+import c "sngl:language/c"
+import macro "sngl:macro"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import . "sngl:test"
+import . "sngl:ui"
 
 // i18n.tr and i18n.format take their arguments as a struct whose fields are
 // the template's placeholders, and the template as written.
@@ -37,6 +38,7 @@ component Greeter node {
     var who = Who{name="Ada", count=3}
     var calls = 0
 
+    #[macro.untracked]
     func next() Who {
         calls = calls + 1
         return who
@@ -90,7 +92,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/bubbletea/go/app.sngl/Greeter/1 --
-sha256:529a274b5c7bc4b9ad7b031b0c773b2e
+sha256:392411ee6f613bad2afc4a1f6f97e679
 {
   "results": [
     {
@@ -112,7 +114,7 @@ sha256:529a274b5c7bc4b9ad7b031b0c773b2e
   ]
 }
 -- testrun/gtk4/c/app.sngl/Greeter/1 --
-sha256:96eb48c8d3ddffc9d2932198251c896a
+sha256:2df91595d5412362fda829d79842e177
 {
   "results": [
     {
@@ -134,7 +136,7 @@ sha256:96eb48c8d3ddffc9d2932198251c896a
   ]
 }
 -- testrun/html/none/app.sngl/Greeter/1 --
-sha256:c73cf209e52f1910488e29af90694620
+sha256:16d601bd108c461ce42aa33ba732727f
 {
   "results": [
     {
@@ -156,7 +158,7 @@ sha256:c73cf209e52f1910488e29af90694620
   ]
 }
 -- testrun/win32/c/app.sngl/Greeter/1 --
-sha256:7c1e2d1455e561d0ca3e31ba5bbea412
+sha256:ebf07688a8ece20cbfc3f6f7ce559f87
 {
   "results": [
     {

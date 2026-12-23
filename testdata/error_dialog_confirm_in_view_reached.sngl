@@ -1,0 +1,45 @@
+// A question a render reaches some other way than a prop or a condition: a view
+// block's var, a match with no subject, a function value, and two functions
+// that call each other.
+import dialog "sngl:dialog"
+import ui "sngl:ui"
+
+func sure() bool {
+    return dialog.Alert.confirm("sure")
+}
+
+func even(n int) bool {
+    if n > 0 {
+        return odd(n - 1)
+    }
+    return dialog.Alert.confirm("even")
+}
+
+func odd(n int) bool {
+    if n > 0 {
+        return even(n - 1)
+    }
+    return false
+}
+
+component page ui.node {
+    var on = true
+    var held = sure
+    var evens = even(3) // ERROR(check) "Alert.confirm waits for an answer, which a view cannot"
+    var odds = odd(3)   // ERROR(check) "Alert.confirm waits for an answer, which a view cannot"
+
+    if on {
+        var got = dialog.Alert.confirm("block") // ERROR(check) "Alert.confirm waits for an answer, which a view cannot"
+        ui.text(value="{got}{evens}{odds}")
+    }
+    match {
+        dialog.Alert.confirm("head") { ui.text(value="y") } // ERROR(check) "Alert.confirm waits for an answer, which a view cannot"
+        else { ui.text(value="n") }
+    }
+    ui.text(value="{held()}") // ERROR(check) "Alert.confirm waits for an answer, which a view cannot"
+    ui.button(text="b", @click { on = held() })
+}
+
+ui.app {
+    page
+}

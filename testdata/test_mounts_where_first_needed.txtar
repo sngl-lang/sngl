@@ -646,20 +646,20 @@ func TestStartsFromWhatTheTestSet(t *testing.T) {
 	c.name = "b"
 	c.running = false
 	c = mountTestComponent(c, map[string]bool{"__ctx_server": true, "name": true, "running": true})
-	if !((c.asked == "local/b")) { t.Errorf("assert failed: %s", "(c.asked == \"local/b\")") }
-	if !((c.mounts == 1)) { t.Errorf("assert failed: %s", "(c.mounts == 1)") }
-	if !((c.shown == "b")) { t.Errorf("assert failed: %s", "(c.shown == \"b\")") }
-	if !(!c.running) { t.Errorf("assert failed: %s", "!c.running") }
+	if !((c.asked == "local/b")) { t.Errorf("assert failed: wanted %q, got %q (c.asked)", "local/b", c.asked) }
+	if !((c.mounts == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.mounts)", 1, c.mounts) }
+	if !((c.shown == "b")) { t.Errorf("assert failed: wanted %q, got %q (c.shown)", "b", c.shown) }
+	if !(!c.running) { t.Errorf("assert failed: didn't want true (c.running)") }
 }
 
 func TestAWriteAfterTheMountMovesIt(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.asked == "real/a")) { t.Errorf("assert failed: %s", "(c.asked == \"real/a\")") }
+	if !((c.asked == "real/a")) { t.Errorf("assert failed: wanted %q, got %q (c.asked)", "real/a", c.asked) }
 	c.name = "b"
-	if !((c.shown == "a")) { t.Errorf("assert failed: %s", "(c.shown == \"a\")") }
-	if !((c.mounts == 1)) { t.Errorf("assert failed: %s", "(c.mounts == 1)") }
+	if !((c.shown == "a")) { t.Errorf("assert failed: wanted %q, got %q (c.shown)", "a", c.shown) }
+	if !((c.mounts == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.mounts)", 1, c.mounts) }
 }
 
 func TestMountsAtTheEnd(t *testing.T) {
@@ -876,20 +876,20 @@ func TestStartsFromWhatTheTestSet(t *testing.T) {
 	c.name = "b"
 	c.running = false
 	c = mountTestComponent(c, map[string]bool{"__ctx_server": true, "name": true, "running": true})
-	if !((c.asked == "local/b")) { t.Errorf("assert failed: %s", "(c.asked == \"local/b\")") }
-	if !((c.mounts == 1)) { t.Errorf("assert failed: %s", "(c.mounts == 1)") }
-	if !((c.shown == "b")) { t.Errorf("assert failed: %s", "(c.shown == \"b\")") }
-	if !(!c.running) { t.Errorf("assert failed: %s", "!c.running") }
+	if !((c.asked == "local/b")) { t.Errorf("assert failed: wanted %q, got %q (c.asked)", "local/b", c.asked) }
+	if !((c.mounts == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.mounts)", 1, c.mounts) }
+	if !((c.shown == "b")) { t.Errorf("assert failed: wanted %q, got %q (c.shown)", "b", c.shown) }
+	if !(!c.running) { t.Errorf("assert failed: didn't want true (c.running)") }
 }
 
 func TestAWriteAfterTheMountMovesIt(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.asked == "real/a")) { t.Errorf("assert failed: %s", "(c.asked == \"real/a\")") }
+	if !((c.asked == "real/a")) { t.Errorf("assert failed: wanted %q, got %q (c.asked)", "real/a", c.asked) }
 	c.name = "b"
-	if !((c.shown == "a")) { t.Errorf("assert failed: %s", "(c.shown == \"a\")") }
-	if !((c.mounts == 1)) { t.Errorf("assert failed: %s", "(c.mounts == 1)") }
+	if !((c.shown == "a")) { t.Errorf("assert failed: wanted %q, got %q (c.shown)", "a", c.shown) }
+	if !((c.mounts == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.mounts)", 1, c.mounts) }
 }
 
 func TestMountsAtTheEnd(t *testing.T) {
@@ -3909,8 +3909,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3987,10 +3989,10 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.asked == \"local/b\")", (c.asked == "local/b"))
-        org.junit.Assert.assertTrue("(c.mounts == 1)", (c.mounts == 1))
-        org.junit.Assert.assertTrue("(c.shown == \"b\")", (c.shown == "b"))
-        org.junit.Assert.assertTrue("!c.running", !c.running)
+        if (!((c.asked == "local/b"))) org.junit.Assert.fail("assert failed: wanted \"" + ("local/b").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.asked).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.asked)")
+        if (!((c.mounts == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.mounts) + " (c.mounts)")
+        if (!((c.shown == "b"))) org.junit.Assert.fail("assert failed: wanted \"" + ("b").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.shown).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.shown)")
+        if (!(!c.running)) org.junit.Assert.fail("assert failed: didn't want true (c.running)")
     }
 
     @Test fun testAWriteAfterTheMountMovesIt() {
@@ -3998,13 +4000,13 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.asked == \"real/a\")", (c.asked == "real/a"))
+        if (!((c.asked == "real/a"))) org.junit.Assert.fail("assert failed: wanted \"" + ("real/a").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.asked).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.asked)")
         composeTestRule.runOnUiThread {
             c.name = "b"
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.shown == \"a\")", (c.shown == "a"))
-        org.junit.Assert.assertTrue("(c.mounts == 1)", (c.mounts == 1))
+        if (!((c.shown == "a"))) org.junit.Assert.fail("assert failed: wanted \"" + ("a").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.shown).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.shown)")
+        if (!((c.mounts == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.mounts) + " (c.mounts)")
     }
 
     @Test fun testMountsAtTheEnd() {
@@ -4120,12 +4122,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:215dce7b0ad504e5a174f86230d1a2ce
+pass sha256:4c6f1f2d41bf999e6dfd07e2309b586a
 -- run/go/fyne --
-pass sha256:1d1bb6ffc8d8242e816dbebba16f8364
+pass sha256:2bf9f9fa1c400f8cc7655ac5f529d72a
 -- run/go/gtk4 --
 pass sha256:616c848d9bd21d6b0c7af0a96f0f1773
 -- run/kotlin/android --
-pass sha256:d01fd4ecc7609f840b7e3c3ae9939988
+pass sha256:928d360f142eefa1be3f9a529281a34f
 -- run/none/html --
 pass sha256:3af30dee55ea00d3ad6dd0da4584b1be

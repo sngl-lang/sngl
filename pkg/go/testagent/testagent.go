@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"duckfam.us/sngl/internal/testrpc"
+	"duckfam.us/sngl/pkg/go/snglasync"
 )
 
 // T is the per-test handle passed to user test functions. Its method
@@ -356,6 +357,7 @@ func runOne(w *testrpc.Writer, name string) string {
 func runBody(w *testrpc.Writer, name string, t *T, fn func(*T)) string {
 	_ = w.Notify("testStart", map[string]any{"test": name})
 	start := time.Now()
+	snglasync.Loop()
 	func() {
 		defer func() {
 			if r := recover(); r != nil {

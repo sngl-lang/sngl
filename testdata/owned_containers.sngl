@@ -142,6 +142,11 @@ func testMapRemoveOfAnAbsentKeyReleasesNothing(t test.Test, c maps) {
     t.assert(closed.length == 0)
 }
 
+func testReadingAnAbsentKeyHoldsNothing(t test.Test, c maps) {
+    t.assert(c.fs["z"].fd == 0)
+    t.assert(closed.length == 0)
+}
+
 component options ui.node {
     var f option[file] = open(1)
 

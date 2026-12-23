@@ -545,12 +545,12 @@ func (v *narrowValidator) visitCall(x *ir.Call) {
 		if !ok {
 			continue
 		}
-		if f, ok := id.Sym.Raw.(*ir.Func); ok && f.Purity >= ir.PurityMutates && (!v.reach.owned[root] || v.reach.reaches(f)) {
+		if f, ok := id.Sym.Raw.(*ir.Func); ok && mayWrite(f, root) && (!v.reach.owned[root] || v.reach.reaches(f)) {
 			v.report(callPos(x, v.chk.fact.pos), "reachable by a mutating call in this branch")
 			return
 		}
 	}
-	if x.Func.Raw.Purity < ir.PurityMutates {
+	if !mayWrite(x.Func.Raw, root) {
 		return
 	}
 	// A component's var is named by that component's own code alone, so a

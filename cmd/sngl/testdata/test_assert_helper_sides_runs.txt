@@ -1,0 +1,102 @@
+# A function a test hands its `Test` reports both sides of what it asserts, as
+# the test's own body does. html wrote it as the page's function, whose assert
+# was another lowering than the test's.
+
+! sngl test --format=json --platform=html app.sngl
+stdout 'assert failed: wanted 3 \(got\), got 4 \(want\)'
+stdout 'must failed: wanted 3 \(got\), got 5 \(want \+ 1\)'
+
+[!gtk4] skip 'gtk4 needs its development libraries to build'
+
+! sngl test --format=json --platform=gtk4 app.sngl
+stdout 'assert failed: wanted 3 \(got\), got 4 \(want\)'
+stdout 'must failed: wanted 3 \(got\), got 5 \(want \+ 1\)'
+! sngl test --format=json --platform=gtk4 --lang=c app.sngl
+stdout 'assert failed: wanted 3 \(got\), got 4 \(want\)'
+stdout 'must failed: wanted 3 \(got\), got 5 \(want \+ 1\)'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component main ui.node {
+    var n = 0
+
+    ui.button #go(text="go", @click { n = 3 })
+}
+
+func same(ctx test.Test, got int, want int) {
+    ctx.assert(got == want)
+    ctx.must(got == want + 1)
+}
+
+func testHelper(t test.Test, m main) {
+    m.go.click()
+    same(t, m.n, 4)
+}
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:f1c4a587b0ba6935c359598dc8788327
+{
+  "results": [
+    {
+      "Desc": "Helper",
+      "Error": "assert failed: wanted 3 (got), got 4 (want)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 3 (got), got 4 (want)"
+        },
+        {
+          "Message": "must failed: wanted 3 (got), got 5 (want + 1)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 3 (got), got 4 (want)",
+        "must failed: wanted 3 (got), got 5 (want + 1)"
+      ]
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:8c8fab2ab4a665e1bdbc7c4698b47770
+{
+  "results": [
+    {
+      "Desc": "Helper",
+      "Error": "assert failed: wanted 3 (got), got 4 (want)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 3 (got), got 4 (want)"
+        },
+        {
+          "Message": "must failed: wanted 3 (got), got 5 (want + 1)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 3 (got), got 4 (want)",
+        "must failed: wanted 3 (got), got 5 (want + 1)"
+      ]
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:023b977a8296be1a93e91f5844f645af
+{
+  "results": [
+    {
+      "Desc": "Helper",
+      "Error": "assert failed: wanted 3 (got), got 4 (want)",
+      "Failures": [
+        {
+          "Message": "assert failed: wanted 3 (got), got 4 (want)"
+        },
+        {
+          "Message": "must failed: wanted 3 (got), got 5 (want + 1)"
+        }
+      ],
+      "Log": [
+        "assert failed: wanted 3 (got), got 4 (want)",
+        "must failed: wanted 3 (got), got 5 (want + 1)"
+      ]
+    }
+  ]
+}

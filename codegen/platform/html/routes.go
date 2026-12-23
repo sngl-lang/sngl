@@ -79,7 +79,16 @@ func (g *Generator) generateRoutes(req *codegen.Request, sink codegen.Sink, fron
 		actions, actionIdx := collectActions(req.Pkg, win, targets)
 		if len(actions) > 0 {
 			if fn := reactiveSlotFunc(req.Pkg); fn != nil {
-				return ir.Decline("html", "html: route %s has a server-side action, so window %q is rendered per request — but a conditional or loop in it re-renders on the client (%s), and route mode cannot emit both for one window; make the condition depend on the request (a route parameter) rather than on mutable state", path, win.Name, fn.Name)
+				construct, remedy := "conditional", "make the condition depend on"
+				if fn.Lowered.SlotLoop {
+					construct, remedy = "loop", "make what it iterates depend on"
+				}
+				if p := fn.Lowered.SlotPos; p.IsValid() {
+					construct = fmt.Sprintf("the %s at %s", construct, p)
+				} else {
+					construct = "a " + construct
+				}
+				return ir.Decline("html", "html: route %s has a server-side action, so %s is rendered per request — but %s re-renders on the client, and route mode cannot emit both for one window; %s the request (a route parameter) rather than on mutable state", path, routeWindowName(win, title), construct, remedy)
 			}
 		}
 		render, err := buildRenderModel(req.Pkg, win, actionIdx)
@@ -359,6 +368,18 @@ func routeWindowLabel(winName string, idx int) string {
 	return fmt.Sprintf("window %q", winName)
 }
 
+func routeWindowName(win *codegen.ViewCtx, title string) string {
+	switch {
+	case win.Name != "":
+		return fmt.Sprintf("window %q", win.Name)
+	case title != "":
+		return fmt.Sprintf("the window titled %q", title)
+	case win.Surface != nil && ir.NodePos(win.Surface).IsValid():
+		return "the window at " + ir.NodePos(win.Surface).String()
+	}
+	return "the window"
+}
+
 func defaultRoutePath(winName string, idx int) string {
 	if idx == 0 || winName == "" || winName == "index" {
 		return "/"
@@ -514,10 +535,6 @@ func buildNativeFuncMap(pkg *ir.Package, langID string) map[*ir.Func]bool {
 // backend (per handlerPlacement: a transitive non-js: import). Each such
 // handler becomes a server-state form action.
 //
-// Mutations carries the full handler block unchanged; LogicalMutations carries
-// the same body with visual/DOM-patch statements removed, which is what the
-// golang consumer reads.
-//
 // It also returns an index map keyed by each backend handler to its
 // position in the returned slice. This is the SINGLE source of truth for action
 // indexing: the slice index is both the action's identity and the POST switch
@@ -541,7 +558,6 @@ func collectActions(pkg *ir.Package, win *codegen.ViewCtx, targets map[*ir.Func]
 		idx[h] = len(actions)
 		actions = append(actions, codegen.HTTPAction{
 			Name:             fmt.Sprintf("action%d", len(actions)),
-			Mutations:        h.Block,
 			LogicalMutations: codegen.LogicalMutations(h.Block),
 		})
 	}

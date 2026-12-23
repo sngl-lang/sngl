@@ -104,6 +104,7 @@ type pendingMark struct {
 var paramMarks = map[markKey]bool{
 	{"macro", "wildcard"}:  true,
 	{"macro", "construct"}: true,
+	{"macro", "untracked"}: true,
 	{"x/gen", "connects"}:  true,
 }
 

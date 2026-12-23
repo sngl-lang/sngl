@@ -7,8 +7,9 @@ sngl test --platform=none spread.sngl
 stdout '3 tests, 0 failures'
 
 -- spread.sngl --
-import . "sngl:ui"
+import macro "sngl:macro"
 import . "sngl:test"
+import . "sngl:ui"
 
 struct Pair {
     x int
@@ -19,6 +20,7 @@ component panel node {
     var n = 0
     var got = 0
     var p = Pair{x=3, y=4}
+    #[macro.untracked]
     func next() Pair {
         n = n + 1
         return Pair{x=n, y=n * 100}

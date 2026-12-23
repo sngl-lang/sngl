@@ -396,7 +396,7 @@ func TestMore(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.moreClick()
-	if !((len(c.items) == 2)) { t.Errorf("assert failed: %s", "(len(c.items) == 2)") }
+	if !((len(c.items) == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.items.length)", 2, len(c.items)) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3815,6 +3815,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:bc0110f6316060d891b47fa661da1fa3
+pass sha256:8d8b1a42b9da36487f3e854c2d6f9997
 -- run/go/gtk4 --
 pass sha256:bcbe5bdb8be8066967ed9e5c0794f570

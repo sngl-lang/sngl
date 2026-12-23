@@ -87,7 +87,7 @@ func SnapshotOffloadedReads(pkg *ir.Package) {
 // startWork is the function an `async.start` statement runs, or nil.
 func startWork(pkg *ir.Package, s ir.Stmt) *ir.Func {
 	cs, ok := s.(*ir.CallStmt)
-	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || cs.Call.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(cs.Call.Args) != 1 {
+	if !ok || cs.Call == nil || cs.Call.Func.In(pkg) == nil || cs.Call.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(cs.Call.Args) == 0 {
 		return nil
 	}
 	lam, ok := cs.Call.Args[0].Value.(*ir.Lambda)
@@ -97,11 +97,9 @@ func startWork(pkg *ir.Package, s ir.Stmt) *ir.Func {
 	return lam.Func
 }
 
-// postedBack reports whether n is an `async.do`, whose function runs on the
-// drawing thread.
 func postedBack(pkg *ir.Package, n ir.Node) bool {
 	c, ok := n.(*ir.Call)
-	return ok && c.Func.In(pkg) != nil && c.Func.In(pkg).Intrinsic == AsyncDoIntrinsic
+	return ok && IsPost(c.Func.In(pkg))
 }
 
 // offloadedReads is the shared cells block reads off the drawing thread, in

@@ -52,7 +52,7 @@ func testStringsAreOrdered(t test.Test, c main) {
     t.assert(sorted(c.words).format(", ") == "apple, fig, pear")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:3fbed43c57217a2927a5104473ae4cb8
+sha256:d715c1293543ec0bb34450ac103f1984
 {
   "results": [
     {
@@ -62,7 +62,7 @@ sha256:3fbed43c57217a2927a5104473ae4cb8
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:73cd15eafe71c1914700136f60ba4abf
+sha256:c4a13e8b814872bc423d35e1dcdfbcfc
 {
   "results": [
     {
@@ -72,7 +72,7 @@ sha256:73cd15eafe71c1914700136f60ba4abf
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:b32a89c05b2c58b8a8e7780d3c48454f
+sha256:e26ce552225df6afc2d6aee8fa77d4ed
 {
   "results": [
     {
@@ -82,7 +82,7 @@ sha256:b32a89c05b2c58b8a8e7780d3c48454f
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:6e8059029f90887545707c54870f8a97
+sha256:c1b175ec7a07d07ff0e08159a25c3d45
 {
   "results": [
     {
@@ -92,7 +92,7 @@ sha256:6e8059029f90887545707c54870f8a97
   ]
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:0bb64e03e5d7ac0d1166d3909967faec
+sha256:353717020a43ceb2269426d3cafbae7d
 {
   "results": [
     {

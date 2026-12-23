@@ -1,0 +1,415 @@
+# A function that waits, writes and may raise where its raise is caught -- by
+# the app's content, or by the call -- keeps what it wrote. On bubbletea it
+# wrote the snapshot its goroutine was handed, and the writes were lost.
+
+sngl test --platform=none app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '6 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '6 tests, 0 failures'
+
+-- app.sngl --
+import http "sngl:http"
+import c "sngl:language/c"
+import macro "sngl:macro"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component page ui.node {
+    var n = 0
+    var bad = false
+    var seen = ""
+    var caught = ""
+    var done = false
+
+    func save() {
+        n += 1
+        http.get(url="http://x.test/{n}")
+        n += 10
+        if bad {
+            error.raise("bad at {n}", "save")
+        }
+        n += 100
+    }
+
+    #[macro.untracked]
+    func total(by int) int {
+        n += by
+        http.get(url="http://x.test/{n}")
+        if n > 5 {
+            error.raise("over at {n}", "total")
+        }
+        n += by
+        return n
+    }
+
+    var act = save
+
+    boundary(@error(e) {
+        caught = e.message
+        done = true
+    }) {
+        ui.button #saves(text="b", @click {
+            save()
+            seen = "saved {n}"
+            done = true
+        })
+        ui.button #totals(text="b", @click {
+            seen = "{total(1)} {total(2)}"
+            done = true
+        })
+        ui.button #held(text="b", @click {
+            act()
+            seen = "held {n}"
+            done = true
+        })
+        ui.button #heard(text="b", @click {
+            save(@error(e) {
+                seen = "heard {e.message}"
+                n += 1000
+            })
+            seen += " then {n}"
+            done = true
+        })
+    }
+    ui.text(value="{n} {seen} {caught}")
+}
+
+func answer(r http.Request) option[http.Response] {
+    return http.Response{status=200, headers={}, body=r.url}
+}
+
+func testKeepsWhatItWrote(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.saves.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.seen == "saved 111")
+    t.assert(c.caught == "")
+}
+
+func testKeepsWhatItWroteBeforeRaising(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.bad = true
+    c.saves.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.caught == "bad at 11")
+    t.assert(c.n == 11)
+    t.assert(c.seen == "")
+}
+
+func testAnswersWhatItWrote(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.totals.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.seen == "2 6")
+    c.done = false
+    c.totals.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.caught == "over at 7")
+    t.assert(c.n == 7)
+}
+
+func testCallsItThroughAValue(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.held.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.seen == "held 111")
+}
+
+func testRaisesToItsCall(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.bad = true
+    c.heard.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.seen == "heard bad at 11 then 1011")
+}
+
+func testCallsItFromTheTest(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    var run = c.act
+    run()
+    t.assert(c.n == 111)
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:ffd3a72985684fe09d7bcf7c55a0ed12
+{
+  "results": [
+    {
+      "Desc": "AnswersWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItFromTheTest",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWroteBeforeRaising",
+      "Passed": true
+    },
+    {
+      "Desc": "RaisesToItsCall",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:eace92aede119e7a419862de0d2f70b0
+{
+  "results": [
+    {
+      "Desc": "AnswersWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItFromTheTest",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWroteBeforeRaising",
+      "Passed": true
+    },
+    {
+      "Desc": "RaisesToItsCall",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:778e291d0133adc92d03bc431bb21dcc
+{
+  "results": [
+    {
+      "Desc": "AnswersWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItFromTheTest",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWroteBeforeRaising",
+      "Passed": true
+    },
+    {
+      "Desc": "RaisesToItsCall",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:1e592d269efd2568eaae3021ae3f7abc
+{
+  "results": [
+    {
+      "Desc": "KeepsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWroteBeforeRaising",
+      "Passed": true
+    },
+    {
+      "Desc": "AnswersWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "RaisesToItsCall",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItFromTheTest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:a8729fdae61ef86f629be087bc817f5e
+{
+  "results": [
+    {
+      "Desc": "AnswersWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItFromTheTest",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWroteBeforeRaising",
+      "Passed": true
+    },
+    {
+      "Desc": "RaisesToItsCall",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:a4d62e47de91e4bdfaf740348a044431
+{
+  "results": [
+    {
+      "Desc": "AnswersWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItFromTheTest",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWroteBeforeRaising",
+      "Passed": true
+    },
+    {
+      "Desc": "RaisesToItsCall",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:afaf10606ba4b84445de44ebc159d0ab
+{
+  "results": [
+    {
+      "Desc": "KeepsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWroteBeforeRaising",
+      "Passed": true
+    },
+    {
+      "Desc": "AnswersWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "RaisesToItsCall",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItFromTheTest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:4a935a0e6ecf6c8b14c2a1743fc5c5f0
+{
+  "results": [
+    {
+      "Desc": "AnswersWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItFromTheTest",
+      "Passed": true
+    },
+    {
+      "Desc": "CallsItThroughAValue",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "KeepsWhatItWroteBeforeRaising",
+      "Passed": true
+    },
+    {
+      "Desc": "RaisesToItsCall",
+      "Passed": true
+    }
+  ]
+}

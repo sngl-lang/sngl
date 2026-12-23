@@ -48,7 +48,7 @@ func testATimerGatedOnAHoistedTempTicks(t test.Test, c counter) {
     t.assert(c.n >= 5)
 }
 -- testrun/android/kotlin/app.sngl/counter/1 --
-sha256:4020d6e0661161648c449d1d243bc913
+sha256:48fee2343da09f397a1b703779f8c143
 {
   "results": [
     {
@@ -58,7 +58,7 @@ sha256:4020d6e0661161648c449d1d243bc913
   ]
 }
 -- testrun/bubbletea/go/app.sngl/counter/1 --
-sha256:2bd9810289649045cb8a156769feac2b
+sha256:3faef7428dc0f99960ef77760ddf70ca
 {
   "results": [
     {
@@ -68,7 +68,7 @@ sha256:2bd9810289649045cb8a156769feac2b
   ]
 }
 -- testrun/fyne/go/app.sngl/counter/1 --
-sha256:7178a46f9dfe18eec06273ddb8822eac
+sha256:7965684ea35b15b9806e399099faafa6
 {
   "results": [
     {
@@ -78,7 +78,7 @@ sha256:7178a46f9dfe18eec06273ddb8822eac
   ]
 }
 -- testrun/gtk4/go/app.sngl/counter/1 --
-sha256:3d1680823e2c57939e2c64a26c68a2c2
+sha256:9f3ac36d3c16513d7c2161e09170d491
 {
   "results": [
     {
@@ -88,7 +88,7 @@ sha256:3d1680823e2c57939e2c64a26c68a2c2
   ]
 }
 -- testrun/html/none/app.sngl/counter/1 --
-sha256:32e66c669f33092c02b9f5b84b796975
+sha256:8f66e770a2f4d60bc669fe6aa2a4ff52
 {
   "results": [
     {

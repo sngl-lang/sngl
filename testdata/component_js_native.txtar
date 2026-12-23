@@ -101,7 +101,7 @@ window.__sngl_boot = () => {
 -- run/none/html --
 pass sha256:2b9b4856da909bf515b423310f80066e
 -- testrun/html/none/component_js_native.sngl/main/1 --
-sha256:80288e83cb1cd8a32e147e8e02250cd6
+sha256:77b48ebe9526dc17b786d1327d954851
 {
   "results": [
     {

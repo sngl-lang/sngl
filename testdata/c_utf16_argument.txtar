@@ -567,7 +567,7 @@ func TestUnitsAreUTF16(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.countClick()
-	if !((c.n == 29)) { t.Errorf("assert failed: %s", "(c.n == 29)") }
+	if !((c.n == 29)) { t.Errorf("assert failed: wanted %v, got %v (c.n)", 29, c.n) }
 }
 
 
@@ -579,4 +579,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:4ff386735b9e099c65b3d08e929784f8
+pass sha256:c8a336722ed25935ad752fd6a864626c

@@ -52,6 +52,7 @@ var passes = []pass{
 	// what the program wrote. After passHoistState, which turns a view block's
 	// local into a var whose initializer it reaches.
 	passValueCopy,
+	passNativeValues,
 	passForeignPrimitive,
 	passNavigationValues,
 	passNavigationHrefs,
@@ -93,6 +94,7 @@ var passes = []pass{
 	passComputed,
 	passLambda,
 	passNoListLambdas,
+	passPlaceOnce,
 	passToggle,
 	passUnprovidedContext,
 	// Before passContext: a compile-time context folds and specializes rather
@@ -117,6 +119,9 @@ var passes = []pass{
 	passCanvasInstances,
 	// After every pass that elects or copies a component built at run time.
 	passCopyKeys,
+	// After the inliners, which leave a spliced write the caller's own; before
+	// passEffect and passReactivity, which read each write.
+	passInstancePlaces,
 	// After the inliners, which splice a generic library body at bound types.
 	passMonomorphizeEnums,
 	// After every pass that copies a body at bound types, and before any that
@@ -189,6 +194,8 @@ var passes = []pass{
 	// After every pass that makes or reads a node operation, each of which it
 	// writes as the protocol call it carries.
 	passPlacement,
+	// After every inliner, which would put a bound operand back.
+	passAssertOperands,
 	// Last: it reads every body the passes above finished rewriting.
 	passMutatedVars,
 	passCSE,
@@ -277,6 +284,10 @@ type Options struct {
 	// Set by Lower.
 	blockReads blockReads
 
+	// blocks are the components passHoistState made, which passNavigation binds
+	// the cells it declares to.
+	blocks map[*ir.Component]bool
+
 	// handleCells is the cell behind each prop of an unbound two-way node that
 	// a read through the node's `#id` names, by the handle as the program
 	// wrote it: passImplicitState leaves the read standing for the inliner,
@@ -336,6 +347,7 @@ func Lower(pkg *ir.Package, feats Features, opts Options) error {
 	opts.splices = &[]splice{}
 	opts.triggers = map[*ir.Call]ir.Call{}
 	opts.blockReads = blockReads{}
+	opts.blocks = map[*ir.Component]bool{}
 	opts.handleCells = map[*ir.Var]map[string]*ir.Var{}
 	if opts.StopAfter != "" {
 		known := false
@@ -547,7 +559,7 @@ func reachableForeignFuncs(pkg *ir.Package) []*ir.Func {
 		}).stmts(stmts)
 	}
 	visit = func(fn *ir.Func) {
-		if fn == nil || have[fn] || !mine[fn] || fn.Intrinsic != "" || fn.Foreign.Name != "" || len(fn.Block) == 0 && !ir.IsRelease(fn) {
+		if fn == nil || have[fn] || !mine[fn] || fn.Intrinsic != "" || fn.Foreign.Name != "" || len(fn.Block) == 0 && !ir.WroteBody(fn) && !ir.IsRelease(fn) {
 			return
 		}
 		have[fn] = true

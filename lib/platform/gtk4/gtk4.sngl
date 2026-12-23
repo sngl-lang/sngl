@@ -68,6 +68,8 @@ component platform(
         "main",
         "snglGtkCarryFile",
         "snglPost",
+        "snglAlert",
+        "snglConfirm",
     ],
 ) build.platform
 
@@ -6562,7 +6564,10 @@ const component ui.stack[platform](style, layers) {
 // GtkPositionType, so it is unreachable for the same reason as divider's
 // orientation.
 const component ui.popover[platform](style, open, close, content) {
-    GtkPopover(visible=open && shown(style), autohide=true, look=lookBesideVisible(style), @closed { close() }) {
+    GtkPopover(visible=*open && shown(style), autohide=true, look=lookBesideVisible(style), @closed {
+        *open = false
+        close()
+    }) {
         content
     }
 }
@@ -6697,9 +6702,15 @@ const component ui.menu[platform](style, open, items) {
 }
 
 const component ui.toolbar[platform](style, controls) {
-    GtkBox(orientation=horizontal, look=boxLookOf(style, 4)) {
+    GtkBox #bar(orientation=horizontal, look=toolbarLookOf(style)) {
         controls
     }
+    effect(on=bar, @mount(b) { markToolbar(b) })
+}
+
+// Names w a toolbar to the theme, which pads it and draws its buttons flat.
+func markToolbar(w ui.node) {
+    _addCssClass(_handle(w), "toolbar")
 }
 
 // GtkPaned holds exactly two panes, so the panes share a box evenly instead
@@ -9033,6 +9044,28 @@ func _rtPost(
     #[c.context] ctx c.pointer,
     #[c.type("GDestroyNotify")] #[c.release] rel c.pointer,
 )
+
+// Puts message up in the host's dialog over the window in use, on the loop's
+// thread, and runs `answered` once the user has: how `Alert.confirm` asks.
+// `_rtAskAnswer` is, while it runs, whether they confirmed.
+#[c.native("sngl_ask")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglAsk")]
+func _rtAsk(
+    message string,
+    #[c.type("SnglFn")] answered func(),
+    #[c.context] ctx c.pointer,
+    #[c.type("GDestroyNotify")] #[c.release] rel c.pointer,
+)
+
+#[c.native("sngl_ask_answer")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglAskAnswer")]
+func _rtAskAnswer() int
+
+// Tells the user message, from any thread, and returns at once: `how` is 1
+// for a dialog of `severity`, 2 for a toast of it and 0 for a line on stderr.
+#[c.native("sngl_alert")]
+#[go.native("duckfam.us/sngl/lib/platform/gtk4/cgo", "cgo.SnglAlert")]
+func _rtAlert(how int, severity string, message string)
 
 // What a press of a widget runs, which a drawing area or a label has no
 // signal of its own for: the handler held on it, which a second replaces,

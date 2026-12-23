@@ -206,7 +206,7 @@ type Package struct {
 	// in contexts where no single source file applies.
 	SourcePath string
 
-	// UsesI18n, UsesAlert, and UsesErrorHandling are stamped by the
+	// UsesI18n, UsesAlert, UsesConfirm, and UsesErrorHandling are stamped by the
 	// passStampUsage lowering pass (always-on, runs last) so codegen reads a
 	// field instead of re-walking the whole package. They reflect the
 	// fully-lowered IR for the active target — i18n in particular must be
@@ -215,6 +215,7 @@ type Package struct {
 	// before generating, so readers never observe the unstamped state.
 	UsesI18n          bool
 	UsesAlert         bool
+	UsesConfirm       bool
 	UsesErrorHandling bool
 	// NoTernary says lowering hoisted every ternary into statements, for a
 	// target that writes none, so nothing after it may put one back: the
@@ -245,6 +246,10 @@ type Package struct {
 	// lowering while the prop is a parameter nothing writes, and read by
 	// passComponentProps, whose setter is the one write it gets.
 	PropReports map[*Param][]PropReport `json:"-"`
+
+	// HeldProps are the two-way props a composable reads live from its
+	// caller, a parameter being stale until the next composition.
+	HeldProps map[*Param]bool `json:"-"`
 
 	// RecordPicks are the calls in a test that fire an event on a record a
 	// node's data slot holds -- `c.main.menu[1].children[2].select()`, an
@@ -1124,9 +1129,13 @@ type Func struct {
 	// the optimizer. Const is what the declaration says: `const func`, a
 	// contract the checker holds the body to and callers may rely on. Only
 	// Const makes a call a compile-time value (IsConst).
-	Purity Purity
-	Const  bool `json:",omitempty"`
-	IsTest bool
+	Purity    Purity
+	Const     bool `json:",omitempty"`
+	Untracked bool `json:",omitempty"`
+	// WritesUntracked is what Purity leaves out: such a function is Readonly, yet
+	// calling it twice differs from calling it once.
+	WritesUntracked bool `json:",omitempty"`
+	IsTest          bool
 	// KtOverride is the host method `#[kt.override(…)]` says runs this func,
 	// written in a component's body: android's Activity overrides the method
 	// and calls it. Empty for every other function.
@@ -1157,6 +1166,9 @@ type Func struct {
 	HasErrorReturn bool
 	CanError       bool // set by effect analysis; true if body raises or calls a CanError func
 	IsAsync        bool // for native imports: declared async (e.g. TS Promise<T>). For SNGL funcs: set by effect analysis when body transitively calls an IsAsync func.
+	// OffLoop is a function a goroutine runs whole, which hands the drawing
+	// thread what it does with the program's state.
+	OffLoop bool `json:",omitempty"`
 	// NativeMethod is the `method` flag on a native mark: the identifier is
 	// invoked *on* its first argument rather than passed it. A host API is one
 	// shape or the other and the name cannot say which -- cairo takes the
@@ -1366,6 +1378,10 @@ type FuncLowering struct {
 	// at all -- and the platforms that give a slot render a host-typed
 	// container parameter were giving those one as well.
 	SlotRender bool
+	// SlotPos is where a slot render's `if` or `for` is written, and SlotLoop
+	// says it is a `for`: what a diagnostic names instead of __renderSlot<N>.
+	SlotPos  ast.Pos
+	SlotLoop bool
 	// Paints says this is the handler a canvas painted through its
 	// protocol is handed its drawing as (lower's passCanvasPaint): what it
 	// reads is what the canvas redraws for.
@@ -1587,6 +1603,8 @@ type Var struct {
 	// reads: its call site sets it, as it sets a prop, so it is no state of
 	// the instance.
 	Provided bool `json:"-"`
+
+	Untracked bool `json:",omitempty"`
 
 	// SelfOf is the host class whose `this` the var is: a #[kt.self] var.
 	// Copied with the var, so the build's copy and each splice's (`__instN`)
@@ -1994,6 +2012,8 @@ func (c *Component) InsertsOf(slot *SlotDecl) SlotInserts {
 	}
 	return slot.Inserts
 }
+
+const EntryPrefix = "__entry"
 
 // RecordID is the field a data family's record carries when the family
 // declares content: which of the records written at the call site it is, so

@@ -66,6 +66,7 @@ import (
 	"duckfam.us/sngl/pkg/go/snglopt"
 	"duckfam.us/sngl/pkg/go/snglsql"
 	"duckfam.us/sngl/pkg/go/snglsql/sqlite"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"duckfam.us/sngl/pkg/go/tui"
 	"fmt"
 	"image/color"
@@ -443,20 +444,20 @@ func Classify(f Failure) Failure {
 		return f
 	}
 	kind := "server"
-	if string([]rune(c)[0:7]) == "SQLITE_" {
-		__cse1 := string([]rune(c)[0:15])
-		__cse2 := string([]rune(c)[0:12])
-		if (((((string([]rune(c)[0:17]) == "SQLITE_CONSTRAINT") || (__cse1 == "SQLITE_MISMATCH")) || (__cse2 == "SQLITE_RANGE")) || (string([]rune(c)[0:13]) == "SQLITE_TOOBIG")) || (__cse2 == "SQLITE_ERROR")) || (__cse1 == "SQLITE_READONLY") {
+	if snglstring.Substring(c, 0, 7) == "SQLITE_" {
+		__cse1 := snglstring.Substring(c, 0, 15)
+		__cse2 := snglstring.Substring(c, 0, 12)
+		if (((((snglstring.Substring(c, 0, 17) == "SQLITE_CONSTRAINT") || (__cse1 == "SQLITE_MISMATCH")) || (__cse2 == "SQLITE_RANGE")) || (snglstring.Substring(c, 0, 13) == "SQLITE_TOOBIG")) || (__cse2 == "SQLITE_ERROR")) || (__cse1 == "SQLITE_READONLY") {
 			kind = "request"
 		} else {
-			__cse0 := string([]rune(c)[0:11])
+			__cse0 := snglstring.Substring(c, 0, 11)
 			if (__cse0 == "SQLITE_AUTH") || (__cse0 == "SQLITE_PERM") {
 				kind = "auth"
 			} else {
-				if (string([]rune(c)[0:15]) == "SQLITE_CANTOPEN") || (string([]rune(c)[0:13]) == "SQLITE_NOTADB") {
+				if (snglstring.Substring(c, 0, 15) == "SQLITE_CANTOPEN") || (snglstring.Substring(c, 0, 13) == "SQLITE_NOTADB") {
 					kind = "transport"
 				} else {
-					if string([]rune(c)[0:16]) == "SQLITE_INTERRUPT" {
+					if snglstring.Substring(c, 0, 16) == "SQLITE_INTERRUPT" {
 						kind = "cancelled"
 					}
 				}
@@ -464,7 +465,7 @@ func Classify(f Failure) Failure {
 		}
 	} else {
 		if utf8.RuneCountInString(c) == 5 {
-			class := string([]rune(c)[0:2])
+			class := snglstring.Substring(c, 0, 2)
 			if class == "08" {
 				kind = "transport"
 			} else {
@@ -756,7 +757,7 @@ func (m *Model) __effect0_mount() {
 	_ = __async_arg0
 	__async_arg1 := m.life__inst0
 	_ = __async_arg1
-	go func() func() {
+	snglasync.Go(func() func() {
 		__live := m
 		m := m.snapshotRef()
 		_ = m
@@ -792,7 +793,7 @@ func (m *Model) __effect0_mount() {
 				}
 			})
 		}
-	}()()
+	}(), __async_arg1._id)
 }
 
 func (m *Model) __effect0_unmount() {
@@ -1326,4 +1327,4 @@ func (m Model) snapshotRef() *Model {
 	return &s
 }
 -- run/go/bubbletea --
-pass sha256:0551ef962457511a4e91cd78b44492b7
+pass sha256:15fe0dcff97651c9fb7077ab7ac42722

@@ -8,11 +8,11 @@ import (
 
 // passOffLoopWrites posts back each write of an owner's state that work run
 // off the drawing thread makes: `async.start`'s, among them the goroutine
-// passAsyncOffload gives a call that waits. A query's fetch is called there,
-// so `fetch=func(k) { var r = get(k); mon = "b"; return r }` wrote `mon` from
-// the goroutine -- a race on fyne and gtk4, and on bubbletea a write of the
-// snapshot the goroutine reads, which nothing shows and nothing rekeys, where
-// every other target writes the page's `mon`. Each such write is made on the
+// passAsyncOffload gives a call that waits. The `mon = "b"` of
+// `@click { var r = get(k); mon = "b" }` was written from the goroutine -- a
+// race on fyne and gtk4, and on bubbletea a write of the snapshot the
+// goroutine reads, which nothing shows and nothing rekeys, where every other
+// target writes the page's `mon`. Each such write is made on the
 // loop instead, its value computed where it was written:
 //
 //	var __offw0 = "b"
@@ -30,7 +30,7 @@ import (
 // After passAsyncOffload, which makes the goroutines.
 var passOffLoopWrites = pass{
 	name:    "OffLoopWrites",
-	enabled: func(c Features) bool { return !c.AsyncCalls },
+	enabled: func(c Features) bool { return !c.AsyncCalls && !c.WorkOnLoop },
 	apply:   lowerOffLoopWrites,
 }
 
@@ -40,10 +40,10 @@ func lowerOffLoopWrites(pkg *ir.Package, caps Features, _ Options) error {
 	if pkg == nil || !caps.AsyncPost {
 		return nil
 	}
-	w := &offLoopWrites{pkg: pkg, state: collectReactiveVars(pkg)}
+	w := &offLoopWrites{pkg: pkg, state: programVars(pkg)}
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(c.Args) != 1 {
+		if !ok || c.Func.In(pkg) == nil || c.Func.In(pkg).Intrinsic != AsyncStartIntrinsic || len(c.Args) == 0 {
 			return nil
 		}
 		if fn := callbackFunc(pkg, c.Args[0].Value); fn != nil {
@@ -76,7 +76,7 @@ func (w *offLoopWrites) block(stmts []ir.Stmt) []ir.Stmt {
 			continue
 		}
 		post := []ir.Stmt{s}
-		for i+1 < len(stmts) && (synthesizedCall(w.pkg, stmts[i+1]) || writesNodeProp(stmts[i+1])) {
+		for i+1 < len(stmts) && followsWrite(w.pkg, stmts[i+1]) {
 			i++
 			post = append(post, stmts[i])
 		}
@@ -93,6 +93,11 @@ func (w *offLoopWrites) block(stmts []ir.Stmt) []ir.Stmt {
 		out = append(out, callStmt(AsyncDoIntrinsic, closure(post)))
 	}
 	return out
+}
+
+// followsWrite is an updater or a settle, which runs where the write lands.
+func followsWrite(pkg *ir.Package, s ir.Stmt) bool {
+	return synthesizedCall(pkg, s) || writesNodeProp(s)
 }
 
 // writesNodeProp reports whether s is an updater a target without

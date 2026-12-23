@@ -509,12 +509,12 @@ func structFieldType(sd *ir.StructDef, name string) *ir.Type {
 // A call runs in a Frame over it (interpretFunc), and a pure body writes none of it.
 func (ctx *evalCtx) interpEnv() *interp.Env {
 	if ctx.interpEnvs == nil {
-		return interp.BuildBoundedEnv(ctx.pkg, foldMaxIterations)
+		return interp.BuildBoundedEnv(ctx.pkg, foldMaxIterations, ctx.textLanguage())
 	}
 	if env, ok := ctx.interpEnvs[ctx.pkg]; ok {
 		return env
 	}
-	env := interp.BuildBoundedEnv(ctx.pkg, foldMaxIterations)
+	env := interp.BuildBoundedEnv(ctx.pkg, foldMaxIterations, ctx.textLanguage())
 	if ctx.host != nil {
 		env.SetBuildHost(ctx.host)
 	}

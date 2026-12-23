@@ -684,7 +684,7 @@ window.__sngl_boot = () => {
 -- run/none/html --
 pass sha256:1e3d1dc335dda80c9052c53b3b9fecc2
 -- testrun/html/none/component_browser_instances.sngl/decorated/1 --
-sha256:0d3044e5839dd06307ea1dc8d3ca00b8
+sha256:267002fd672c429e57be18d5d8b1dc56
 {
   "results": [
     {
@@ -694,7 +694,7 @@ sha256:0d3044e5839dd06307ea1dc8d3ca00b8
   ]
 }
 -- testrun/html/none/component_browser_instances.sngl/factory/1 --
-sha256:64df499d20895fb4d4273f4437274086
+sha256:0cc5ca321b616598fa0a3b406c000440
 {
   "results": [
     {
@@ -704,7 +704,7 @@ sha256:64df499d20895fb4d4273f4437274086
   ]
 }
 -- testrun/html/none/component_browser_instances.sngl/funcProp/1 --
-sha256:51ac89c55ccc4d3c756ce5dfb172e883
+sha256:d5b3770955cf23529a5bd61e75634ae3
 {
   "results": [
     {
@@ -714,7 +714,7 @@ sha256:51ac89c55ccc4d3c756ce5dfb172e883
   ]
 }
 -- testrun/html/none/component_browser_instances.sngl/recursive/1 --
-sha256:41f41e23d272c52306da493d1157eaf9
+sha256:1452fcbfea22b1ed7a7f3067a6b80950
 {
   "results": [
     {
@@ -724,7 +724,7 @@ sha256:41f41e23d272c52306da493d1157eaf9
   ]
 }
 -- testrun/html/none/component_browser_instances.sngl/unrolled/1 --
-sha256:a94f4e1d6d3cdbfdf3979e8c9515e744
+sha256:c567bc15e2e0d59425e229c7e40c72e6
 {
   "results": [
     {

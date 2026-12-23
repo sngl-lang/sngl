@@ -11,21 +11,51 @@ type constraint struct {
 	dst   ir.PointsToKey
 	funcs []*ir.Func       // direct candidates
 	srcs  []ir.PointsToKey // pts(src) ⊆ pts(dst) for each
+	value ir.Expr
 }
 
 // collectConstraints walks the IR and emits subset constraints capturing
 // every funcvar flow site. The resulting list is consumed by the fixpoint
 // solver.
-func collectConstraints(pkg *ir.Package) []constraint {
-	var out []constraint
-	w := &pointsToWalker{out: &out}
+func collectConstraints(pkg *ir.Package) *pointsToWalker {
+	w := &pointsToWalker{out: &[]constraint{}, held: &heldFuncs{
+		parent: map[any]any{}, made: map[ir.Expr]bool{}, of: map[ir.Expr]any{}, linked: map[heldLink]bool{},
+	}}
 	w.walkPackage(pkg)
+	w.flowsHeld(pkg)
+	return w
+}
+
+// settled are the constraints, each class named by what it was last joined to.
+func (w *pointsToWalker) settled() []constraint {
+	for _, c := range (*w.out)[w.fielded:] {
+		if f := fieldOf(c.dst); f != nil {
+			c.dst, c.value = ir.PointsToKey{Kind: ir.SlotHeld, Held: heldField{f}}, nil
+			*w.out = append(*w.out, c)
+		}
+	}
+	w.fielded = len(*w.out)
+	settle := func(k *ir.PointsToKey) {
+		if k.Kind == ir.SlotHeld {
+			*k = w.held.slot(k.Held)
+		}
+	}
+	out := *w.out
+	for i := range out {
+		settle(&out[i].dst)
+		for j := range out[i].srcs {
+			settle(&out[i].srcs[j])
+		}
+	}
 	return out
 }
 
 type pointsToWalker struct {
-	out *[]constraint
-	fn  *ir.Func // enclosing function for SlotReturn keys
+	out  *[]constraint
+	fn   *ir.Func // enclosing function for SlotReturn keys
+	held *heldFuncs
+	// fielded counts the constraints settled has read for a heldField.
+	fielded int
 }
 
 func (w *pointsToWalker) walkPackage(pkg *ir.Package) {
@@ -217,11 +247,15 @@ func (w *pointsToWalker) walkCall(c *ir.Call) {
 	// async function is refused where it matters (checkAsyncRules), and its
 	// body is never the program's to emit.
 	if c.Func.Raw != nil && !c.Func.Raw.Frozen {
+		params := takenParams(c.Func.Raw, len(c.Args))
 		for i, a := range c.Args {
-			if i >= len(c.Func.Raw.Params) {
+			if at := slices.IndexFunc(params, func(p *ir.Param) bool { return a.Name != "" && p.Name == a.Name }); at >= 0 {
+				i = at
+			}
+			if i >= len(params) {
 				break
 			}
-			p := c.Func.Raw.Params[i]
+			p := params[i]
 			if !isFuncType(p.Type) {
 				continue
 			}
@@ -236,13 +270,22 @@ func (w *pointsToWalker) walkCall(c *ir.Call) {
 	}
 }
 
+// takenParams leaves out the instance a component's method takes first, which
+// a call of it does not write.
+func takenParams(fn *ir.Func, args int) []*ir.Param {
+	if len(fn.Params) > args && fn.Params[0].Type != nil && fn.Params[0].Type.Kind == ir.TypeComponent {
+		return fn.Params[1:]
+	}
+	return fn.Params
+}
+
 // bindRHS emits a constraint binding pts(dst) ⊇ candidates(rhs).
 func (w *pointsToWalker) bindRHS(dst ir.PointsToKey, rhs ir.Expr) {
 	switch x := rhs.(type) {
 	case *ir.Ident:
 		switch sym := x.Sym.Raw.(type) {
 		case *ir.Func:
-			*w.out = append(*w.out, constraint{dst: dst, funcs: []*ir.Func{sym}})
+			*w.out = append(*w.out, constraint{dst: dst, funcs: []*ir.Func{sym}, value: x})
 		case *ir.Var:
 			*w.out = append(*w.out, constraint{dst: dst, srcs: []ir.PointsToKey{ir.SlotVarKey(sym)}})
 		case *ir.Param:
@@ -250,7 +293,7 @@ func (w *pointsToWalker) bindRHS(dst ir.PointsToKey, rhs ir.Expr) {
 		}
 	case *ir.Lambda:
 		if x.Func != nil {
-			*w.out = append(*w.out, constraint{dst: dst, funcs: []*ir.Func{x.Func}})
+			*w.out = append(*w.out, constraint{dst: dst, funcs: []*ir.Func{x.Func}, value: x})
 		}
 	case *ir.Call:
 		if x.Func.Raw != nil {
@@ -271,7 +314,9 @@ func (w *pointsToWalker) bindRHS(dst ir.PointsToKey, rhs ir.Expr) {
 			}
 		}
 	}
-	// Other shapes: skip conservatively.
+	if class := w.classOf(rhs); class != nil {
+		w.flow(dst, ir.PointsToKey{Kind: ir.SlotHeld, Held: class})
+	}
 }
 
 // localVarSlotKey keys a LocalVar by the symbol an Ident referring to it
@@ -334,30 +379,18 @@ func slotListElemKeyForListType(t *ir.Type) (ir.PointsToKey, bool) {
 
 // analyzePointsTo runs the constraint walker, solves to fixpoint, and
 // computes per-slot colors. Mutates pkg.PointsTo in place and returns it.
-func analyzePointsTo(pkg *ir.Package) *ir.PointsToInfo {
+func analyzePointsTo(pkg *ir.Package) (*ir.PointsToInfo, *heldFuncs) {
 	info := ir.NewPointsToInfo()
 	pkg.PointsTo = info
 
-	cs := collectConstraints(pkg)
-
-	for {
-		changed := false
-		for _, c := range cs {
-			for _, fn := range c.funcs {
-				if info.AddCandidate(c.dst, fn) {
-					changed = true
-				}
-			}
-			for _, src := range c.srcs {
-				for _, fn := range info.Candidates(src) {
-					if info.AddCandidate(c.dst, fn) {
-						changed = true
-					}
-				}
-			}
-		}
-		if !changed {
-			break
+	w := collectConstraints(pkg)
+	solve(info, w.settled())
+	for w.link(info) {
+		solve(info, w.settled())
+	}
+	for _, c := range *w.out {
+		if c.value != nil {
+			info.Values = append(info.Values, ir.SlotValue{Slot: c.dst, Value: c.value})
 		}
 	}
 
@@ -378,37 +411,107 @@ func analyzePointsTo(pkg *ir.Package) *ir.PointsToInfo {
 		}
 	}
 
-	return info
+	return info, w.held
+}
+
+func solve(info *ir.PointsToInfo, cs []constraint) {
+	for changed := true; changed; {
+		changed = false
+		for _, c := range cs {
+			for _, fn := range c.funcs {
+				if info.AddCandidate(c.dst, fn) {
+					changed = true
+				}
+			}
+			for _, src := range c.srcs {
+				for _, fn := range info.Candidates(src) {
+					if info.AddCandidate(c.dst, fn) {
+						changed = true
+					}
+				}
+			}
+		}
+	}
+}
+
+func slotWaits(info *ir.PointsToInfo, k ir.PointsToKey) bool {
+	return slices.ContainsFunc(info.Candidates(k), func(f *ir.Func) bool { return f.IsAsync })
 }
 
 // colorAsyncSlots stamps ColorAsync on the signature of every parameter --
 // a component's prop among them --, var and struct field an async function
-// may flow into,
-// and reports whether it stamped one it had not. The color is inferred and
-// never written: what it buys is that it travels with the type, so a call
-// through the slot is still known to wait after a lowering has moved it into
-// a declaration points-to never saw.
-func colorAsyncSlots(info *ir.PointsToInfo) bool {
-	changed := false
+// may flow into, and reports whether it stamped one it had not. The color
+// travels with the type into declarations points-to never saw.
+func colorAsyncSlots(info *ir.PointsToInfo, held *heldFuncs) bool {
+	changed := held.color(info)
 	for key, fns := range info.Sites {
+		if t := slotType(key); t != nil && t.Sig != nil {
+			for _, fn := range fns {
+				changed = waitsAs(t.Sig, fn) || changed
+			}
+		}
 		if !slices.ContainsFunc(fns, func(f *ir.Func) bool { return f.IsAsync }) {
 			continue
 		}
-		var t *ir.Type
-		switch key.Kind {
-		case ir.SlotParam:
-			t = key.Param.Type
-		case ir.SlotVar:
-			t = key.Var.Type
-		case ir.SlotField:
-			t = unfrozenFieldType(key.Type, key.Field)
-		}
-		if t != nil && t.Sig != nil && t.Sig.Color != ir.ColorAsync {
+		if t := slotType(key); t != nil && t.Sig != nil && t.Sig.Color != ir.ColorAsync {
 			t.Sig.Color = ir.ColorAsync
 			changed = true
 		}
 	}
+	for _, v := range info.Values {
+		if !ir.WaitedFor(slotType(v.Slot)) && !(v.Slot.Kind == ir.SlotHeld && slotWaits(info, v.Slot)) {
+			continue
+		}
+		switch x := v.Value.(type) {
+		case *ir.Lambda:
+			x.Type = waitedFor(x.Type)
+		case *ir.Ident:
+			x.Type = waitedFor(x.Type)
+		}
+	}
 	return changed
+}
+
+// waitsAs colors what sig takes and returns as fn, held under it, does.
+func waitsAs(sig *ir.FuncSig, fn *ir.Func) bool {
+	changed := false
+	match := func(t **ir.Type, as *ir.Type) {
+		if carriesFuncs(*t) && !ir.HoldsWaited(*t) && !ir.WaitedFor(*t) && (ir.HoldsWaited(as) || ir.WaitedFor(as)) {
+			*t, changed = holdingWaited(*t), true
+		}
+	}
+	params := takenParams(fn, len(sig.Params))
+	for i, p := range sig.Params {
+		if i < len(params) {
+			match(&p.Type, params[i].Type)
+		}
+	}
+	match(&sig.Return, fn.Return)
+	return changed
+}
+
+func waitedFor(t *ir.Type) *ir.Type {
+	if t == nil || t.Sig == nil || ir.WaitedFor(t) {
+		return t
+	}
+	out, sig := *t, *t.Sig
+	sig.Color = ir.ColorAsync
+	out.Sig = &sig
+	return &out
+}
+
+func slotType(key ir.PointsToKey) *ir.Type {
+	switch key.Kind {
+	case ir.SlotParam:
+		return key.Param.Type
+	case ir.SlotVar:
+		return key.Var.Type
+	case ir.SlotReturn:
+		return key.Func.Return
+	case ir.SlotField:
+		return unfrozenFieldType(key.Type, key.Field)
+	}
+	return nil
 }
 
 // unfrozenFieldType is the type of t's field name, where the check declaring

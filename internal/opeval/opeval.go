@@ -7,7 +7,7 @@
 // interpreted (audit bugs.md #8/#10). Defining the semantics once here makes
 // that class of divergence impossible.
 //
-// It is a leaf package (only ast + math) so both callers can import it;
+// It is a leaf package (only ast + ir) so both callers can import it;
 // internal/optimize already depends on internal/interp, so the shared code
 // cannot live in either.
 package opeval

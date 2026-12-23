@@ -1,0 +1,457 @@
+# Alert.confirm answered from a test, on every target: a test starts out
+# cancelling, and `dialog.answer` chooses otherwise. What follows the answer
+# runs whether the wait stands in a handler, a condition with two of them, a
+# branch, or a function the handler calls; bubbletea lost what such a
+# function wrote.
+
+sngl test --platform=none app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '7 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '7 tests, 0 failures'
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+// A handler asking the user goes on from the answer, and a test chooses it: it
+// starts out cancelling.
+component main ui.node {
+    var (
+        n = 0
+        asked = ""
+        after = 0
+    )
+
+    func removeOne(what string) {
+        if dialog.Alert.confirm("Remove {what}?") {
+            n += 1
+        }
+        after += 1
+    }
+
+    func leaves() {
+        if !dialog.Alert.confirm("second") {
+            asked = "left"
+            return
+        }
+        n += 1
+        asked = "stayed"
+    }
+
+    ui.button #del(text="delete", @click {
+        if dialog.Alert.confirm("sure?") {
+            n += 1
+        }
+    })
+    ui.button #named(text="named", @click {
+        removeOne("it")
+        asked = "named"
+    })
+    ui.button #twice(text="twice", @click {
+        if n == 0 && dialog.Alert.confirm("first") {
+            if !dialog.Alert.confirm("second") {
+                asked = "second refused"
+                return
+            }
+            n += 10
+        } else {
+            asked = "first refused"
+        }
+        after += 1
+    })
+    ui.button #kept(text="kept", @click {
+        var said = "nothing"
+        if dialog.Alert.confirm("first") || dialog.Alert.confirm("second") {
+            said = "yes"
+            after += 1
+        }
+        asked = said
+    })
+    ui.button #left(text="left", @click {
+        leaves()
+        after += 1
+    })
+    ui.text(value="{n} {asked} {after}")
+}
+
+func testATestStartsCancelling(t test.Test, c main) {
+    c.del.click()
+    c.named.click()
+    t.wait(func() => c.asked == "named", 2000)
+    t.assert(c.asked == "named")
+    t.assert(c.after == 1)
+    t.assert(c.n == 0)
+}
+
+func testAccepting(t test.Test, c main) {
+    t.setContext(dialog.answer, func(message string) => message != "Remove it?")
+    c.del.click()
+    t.wait(func() => c.n == 1, 2000)
+    t.assert(c.n == 1)
+    c.named.click()
+    t.wait(func() => c.asked == "named", 2000)
+    t.assert(c.n == 1)
+}
+
+func testRefusingTheSecond(t test.Test, c main) {
+    t.setContext(dialog.answer, func(message string) => message == "first")
+    c.twice.click()
+    t.wait(func() => c.asked != "", 2000)
+    t.assert(c.asked == "second refused")
+    t.assert(c.after == 0)
+    t.assert(c.n == 0)
+}
+
+func testAcceptingTwice(t test.Test, c main) {
+    t.setContext(dialog.answer, func(message string) => true)
+    c.twice.click()
+    t.wait(func() => c.after == 1, 2000)
+    t.assert(c.n == 10)
+    c.twice.click()
+    t.wait(func() => c.after == 2, 2000)
+    t.assert(c.asked == "first refused")
+}
+
+func testRefusingTheFirst(t test.Test, c main) {
+    t.setContext(dialog.answer, func(message string) => message == "second")
+    c.twice.click()
+    t.wait(func() => c.after == 1, 2000)
+    t.assert(c.asked == "first refused")
+    t.assert(c.n == 0)
+    c.kept.click()
+    t.wait(func() => c.asked == "yes", 2000)
+    t.assert(c.asked == "yes")
+    t.assert(c.after == 2)
+}
+
+func testALocalIsKeptAcrossTheAnswer(t test.Test, c main) {
+    c.kept.click()
+    t.wait(func() => c.asked != "", 2000)
+    t.assert(c.asked == "nothing")
+}
+
+func testReturningAfterTheAnswer(t test.Test, c main) {
+    c.left.click()
+    t.wait(func() => c.after == 1, 2000)
+    t.assert(c.asked == "left")
+    t.assert(c.after == 1)
+    t.assert(c.n == 0)
+}
+
+ui.app {
+    main
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            main
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:a221baa17e69940c7cdd8643d6a0386a
+{
+  "results": [
+    {
+      "Desc": "ALocalIsKeptAcrossTheAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "ATestStartsCancelling",
+      "Passed": true
+    },
+    {
+      "Desc": "Accepting",
+      "Passed": true
+    },
+    {
+      "Desc": "AcceptingTwice",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheSecond",
+      "Passed": true
+    },
+    {
+      "Desc": "ReturningAfterTheAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:4970e6ab7b3c3754e309e131b49b7fac
+{
+  "results": [
+    {
+      "Desc": "ALocalIsKeptAcrossTheAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "ATestStartsCancelling",
+      "Passed": true
+    },
+    {
+      "Desc": "Accepting",
+      "Passed": true
+    },
+    {
+      "Desc": "AcceptingTwice",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheSecond",
+      "Passed": true
+    },
+    {
+      "Desc": "ReturningAfterTheAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:52dbc629f2aeed4911442ef48f0416ee
+{
+  "results": [
+    {
+      "Desc": "ALocalIsKeptAcrossTheAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "ATestStartsCancelling",
+      "Passed": true
+    },
+    {
+      "Desc": "Accepting",
+      "Passed": true
+    },
+    {
+      "Desc": "AcceptingTwice",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheSecond",
+      "Passed": true
+    },
+    {
+      "Desc": "ReturningAfterTheAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:74e66bee487ad0a658cc09eeb5f0babe
+{
+  "results": [
+    {
+      "Desc": "ATestStartsCancelling",
+      "Passed": true
+    },
+    {
+      "Desc": "Accepting",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheSecond",
+      "Passed": true
+    },
+    {
+      "Desc": "AcceptingTwice",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "ALocalIsKeptAcrossTheAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "ReturningAfterTheAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:dea09ef4737a0d383207d872bc8ab311
+{
+  "results": [
+    {
+      "Desc": "ALocalIsKeptAcrossTheAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "ATestStartsCancelling",
+      "Passed": true
+    },
+    {
+      "Desc": "Accepting",
+      "Passed": true
+    },
+    {
+      "Desc": "AcceptingTwice",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheSecond",
+      "Passed": true
+    },
+    {
+      "Desc": "ReturningAfterTheAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:f549a59156d1f751079bce8a25756283
+{
+  "results": [
+    {
+      "Desc": "ALocalIsKeptAcrossTheAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "ATestStartsCancelling",
+      "Passed": true
+    },
+    {
+      "Desc": "Accepting",
+      "Passed": true
+    },
+    {
+      "Desc": "AcceptingTwice",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheSecond",
+      "Passed": true
+    },
+    {
+      "Desc": "ReturningAfterTheAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/main/1 --
+sha256:b222e8f99febbf97ae741ff96dcda3bc
+{
+  "results": [
+    {
+      "Desc": "ATestStartsCancelling",
+      "Passed": true
+    },
+    {
+      "Desc": "Accepting",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheSecond",
+      "Passed": true
+    },
+    {
+      "Desc": "AcceptingTwice",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "ALocalIsKeptAcrossTheAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "ReturningAfterTheAnswer",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/main/1 --
+sha256:e7b94dc636a9f82c3f653ab7f89131cf
+{
+  "results": [
+    {
+      "Desc": "ALocalIsKeptAcrossTheAnswer",
+      "Passed": true
+    },
+    {
+      "Desc": "ATestStartsCancelling",
+      "Passed": true
+    },
+    {
+      "Desc": "Accepting",
+      "Passed": true
+    },
+    {
+      "Desc": "AcceptingTwice",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheFirst",
+      "Passed": true
+    },
+    {
+      "Desc": "RefusingTheSecond",
+      "Passed": true
+    },
+    {
+      "Desc": "ReturningAfterTheAnswer",
+      "Passed": true
+    }
+  ]
+}

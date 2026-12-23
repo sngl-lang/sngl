@@ -27,15 +27,13 @@ struct Stack {
         add(x)
     }
 
-    // A method that writes `this` and returns a value of its own.
-    func pop() int {
-        var top = this.items[this.items.length() - 1]
+    func pop() {
         this.items.remove(this.items.length() - 1)
-        return top
     }
 
     // One that only reads `this` writes nothing back.
     func size() => this.items.length()
+    func top() => this.items[this.items.length() - 1]
 }
 
 // A named parameter is a value; `ref[T]` is the caller's cell.
@@ -94,7 +92,8 @@ component box ui.node {
     func methods() {
         st.add(1)
         st.addTwice(2)
-        var top = st.pop()
+        var top = st.top()
+        st.pop()
         out = "{st.items.length()} {st.pushes} {top} {st.size()}"
     }
 

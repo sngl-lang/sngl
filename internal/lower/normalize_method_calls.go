@@ -34,9 +34,10 @@ func lowerNoImplicitRecv(pkg *ir.Package, _ Features, _ Options) error {
 	if pkg == nil {
 		return nil
 	}
-	// Walk the same selective root set as before: component bodies/funcs/timer
-	// handlers, package funcs, window bodies/funcs (not var/const inits). A
-	// callback's error (an injection failure) bubbles straight out of Inspect.
+	// Walk a selective root set: component bodies/funcs/timer
+	// handlers, package funcs, window bodies/funcs, and component vars'
+	// initializers. A callback's error (an injection failure)
+	// bubbles straight out of Inspect.
 	walk := func(stmts []ir.Stmt) error { return ir.Walk(stmts, func(n ir.Node) error { return recvVisit(pkg, n) }) }
 	for _, comp := range pkg.Components {
 		if err := walk(comp.Stmts); err != nil {
@@ -44,6 +45,12 @@ func lowerNoImplicitRecv(pkg *ir.Package, _ Features, _ Options) error {
 		}
 		for _, fn := range comp.Funcs {
 			if err := walk(fn.Block); err != nil {
+				return err
+			}
+		}
+		for _, v := range comp.Vars {
+			err := ir.Walk(v.Init, func(n ir.Node) error { return recvVisit(pkg, n) })
+			if err != nil {
 				return err
 			}
 		}
@@ -61,17 +68,10 @@ func lowerNoImplicitRecv(pkg *ir.Package, _ Features, _ Options) error {
 
 // recvVisit is the shared-visitor callback. It injects the implicit receiver
 // into every method Call (the walker descends into args and receiver for us) and
-// returns any injection error to bubble out. It preserves the original quirk
-// that an Assign's target is not visited — only its value.
+// returns any injection error to bubble out.
 func recvVisit(pkg *ir.Package, n ir.Node) error {
-	switch x := n.(type) {
-	case *ir.Assign:
-		if err := ir.Walk(x.Value, func(n ir.Node) error { return recvVisit(pkg, n) }); err != nil {
-			return err
-		}
-		return ir.SkipDir
-	case *ir.Call:
-		return injectRecv(pkg, x)
+	if c, ok := n.(*ir.Call); ok {
+		return injectRecv(pkg, c)
 	}
 	return nil
 }

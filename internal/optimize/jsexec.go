@@ -77,11 +77,11 @@ func execJSConstEval(dir string, types ir.NativeDecls, reqs []*nativeRequest) (m
 	// node_modules, and the bundle is written outside it: nothing is made in
 	// the project, whose directories go test lists when it decides whether a
 	// test that compiles a const can be replayed.
-	runDir, err := os.MkdirTemp("", "sngl-consteval-js-*")
+	runDir, release, err := codegen.WorkDir("consteval")
 	if err != nil {
 		return nil, nil, fmt.Errorf("creating output dir: %w", err)
 	}
-	defer os.RemoveAll(runDir)
+	defer release()
 	bundlePath := filepath.Join(runDir, "bundle.mjs")
 	if err := bundleJSConstEval(dir, src, bundlePath); err != nil {
 		return nil, nil, err

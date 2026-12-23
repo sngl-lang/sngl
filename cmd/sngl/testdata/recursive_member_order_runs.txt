@@ -1,0 +1,188 @@
+# A component that stays one, being recursive, declares its vars and functions
+# inside a function of the target's, where an initializer may name either. The
+# Kotlin declared each kind in one block, so a function calling a var that
+# holds another did not compile, and html called a member it had not made, or
+# gave it its argument in place of the instance.
+
+sngl test --platform=none app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=fyne app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component level(depth int) ui.node {
+    var hits = 0
+
+    func more() {
+        hits += 1
+    }
+
+    func base(by int) int {
+        var n = depth
+        for n > 10 {
+            n -= by
+        }
+        return n
+    }
+
+    func less() => base(3) - 1
+
+    var start = base(3)
+    var twice = start * 2
+    var under = less()
+    var act func() = more
+    var again func() = act
+
+    func bump() {
+        start += twice
+        again()
+        act()
+        more()
+    }
+
+    ui.button #b(text="b{depth}", @click { bump() })
+    ui.text #st(value="{start} {under} {hits}")
+    if depth > 0 {
+        level #sub(depth=depth - 1)
+    }
+}
+
+component once(depth int) ui.node {
+    func more(by int = 5) int {
+        return depth + by
+    }
+
+    var a = more()
+    var b = more(1)
+
+    ui.button #go(text="g", @click {
+        a = 3
+        b = more(2)
+    })
+    ui.text #st(value="{a} {b}")
+}
+
+component grid(depth int) ui.node {
+    func at(i int) int {
+        return i + depth - depth
+    }
+
+    var cells list[int] = [1, 2, 3]
+
+    ui.button #go(text="g", @click { cells[at(2)] = 9 })
+    ui.text #st(value="{cells[0]} {cells[1]} {cells[2]}")
+    if depth > 1 {
+        grid(depth=depth - 1)
+    }
+}
+
+component page ui.node {
+    grid #cells(depth=2)
+    once #flat(depth=2)
+    level #top(depth=2)
+}
+
+func testIt(t test.Test, c page) {
+    c.top.b.click()
+    t.assert(c.top.st.value == "6 1 3")
+}
+
+func testNotRecursive(t test.Test, c page) {
+    t.assert(c.flat.st.value == "7 3")
+    c.flat.go.click()
+    t.assert(c.flat.st.value == "3 4")
+}
+
+func testCalledInAPlaceWritten(t test.Test, c page) {
+    c.cells.go.click()
+    t.assert(c.cells.st.value == "1 2 9")
+}
+
+ui.app {
+    page
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:e5119cb7603f31b4423f7bad7e0be742
+{
+  "results": [
+    {
+      "Desc": "CalledInAPlaceWritten",
+      "Passed": true
+    },
+    {
+      "Desc": "It",
+      "Passed": true
+    },
+    {
+      "Desc": "NotRecursive",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:79b0f3d6440b14be935a39e84f3ae845
+{
+  "results": [
+    {
+      "Desc": "CalledInAPlaceWritten",
+      "Passed": true
+    },
+    {
+      "Desc": "It",
+      "Passed": true
+    },
+    {
+      "Desc": "NotRecursive",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:de8bdcdcd34ce82c227c19fab3792f5e
+{
+  "results": [
+    {
+      "Desc": "CalledInAPlaceWritten",
+      "Passed": true
+    },
+    {
+      "Desc": "It",
+      "Passed": true
+    },
+    {
+      "Desc": "NotRecursive",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:13e5749a77d972515c81c2117ecfa803
+{
+  "results": [
+    {
+      "Desc": "CalledInAPlaceWritten",
+      "Passed": true
+    },
+    {
+      "Desc": "It",
+      "Passed": true
+    },
+    {
+      "Desc": "NotRecursive",
+      "Passed": true
+    }
+  ]
+}

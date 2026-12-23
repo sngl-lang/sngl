@@ -226,6 +226,12 @@ func (c *compilation) emitKotlin(req *codegen.Request, sink codegen.Sink) error 
 
 	ktOpts := codegen.FileOptions{Source: req.Source, Platform: "android", Maps: req.Maps}
 
+	if src.color {
+		if err := emitColorRuntimeFile(sink, cfg); err != nil {
+			return err
+		}
+	}
+
 	if !effectiveMain {
 		if err := checkResIDs(req.Pkg, cfg, nil); err != nil {
 			return err

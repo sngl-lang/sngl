@@ -322,7 +322,7 @@ func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 			continue
 		}
 		// Only under Documents; see evalCtx.unroll.
-		if fs, ok := s.(*ir.For); ok && ctx.unroll {
+		if fs, ok := s.(*ir.For); ok && ctx.unroll && !keepsLoop(fs) {
 			if expanded := expandForStmt(fs, ctx); expanded != nil {
 				out = append(out, expanded...)
 				continue
@@ -342,7 +342,7 @@ func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 				if ifs.FromTernary {
 					out = initTernaryTemp(ctx.pkg, out, branch)
 				} else {
-					out = append(out, branch...)
+					out = append(out, spliced(out, stmts, branch)...)
 				}
 				continue
 			}
@@ -351,7 +351,7 @@ func foldStmts(stmts []ir.Stmt, ctx *evalCtx) []ir.Stmt {
 		if m, ok := s.(*ir.Match); ok {
 			if i := foldMatchArms(&m.MatchArms, ctx); i >= 0 {
 				branch := foldStmts(m.Arms[i].Body, ctx)
-				out = append(out, ir.HandOnInstances(m, branch)...)
+				out = append(out, spliced(out, stmts, ir.HandOnInstances(m, branch))...)
 				continue
 			}
 		}

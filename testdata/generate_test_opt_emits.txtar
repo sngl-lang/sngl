@@ -527,7 +527,7 @@ func TestInitialCountIsZero(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.count == 0)) { t.Errorf("assert failed: %s", "(c.count == 0)") }
+	if !((c.count == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.count)", 0, c.count) }
 }
 
 
@@ -539,4 +539,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:7bac29f156a3a09ca0323583fe7f1433
+pass sha256:899519d5ccf7e9356c034c91495cc63e

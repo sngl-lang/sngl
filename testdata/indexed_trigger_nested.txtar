@@ -2061,19 +2061,19 @@ func TestOneCopyOfANestedLoop(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.cellClickAt("1/0")
-	if !((c.log == "c")) { t.Errorf("assert failed: %s", "(c.log == \"c\")") }
+	if !((c.log == "c")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "c", c.log) }
 	c.cellClickAt("0/1")
-	if !((c.log == "b")) { t.Errorf("assert failed: %s", "(c.log == \"b\")") }
+	if !((c.log == "b")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "b", c.log) }
 	c.markChangeAt("1/0", true)
-	if !((c.log == "c true")) { t.Errorf("assert failed: %s", "(c.log == \"c true\")") }
+	if !((c.log == "c true")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "c true", c.log) }
 	c.pinClickAt("1/0")
-	if !((c.log == "r")) { t.Errorf("assert failed: %s", "(c.log == \"r\")") }
+	if !((c.log == "r")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "r", c.log) }
 	c.tickClickAt("1/0")
-	if !((c.log == "10")) { t.Errorf("assert failed: %s", "(c.log == \"10\")") }
+	if !((c.log == "10")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "10", c.log) }
 	c.evenClickAt("1")
-	if !((c.log == "2")) { t.Errorf("assert failed: %s", "(c.log == \"2\")") }
+	if !((c.log == "2")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "2", c.log) }
 	c.dotClickAt("1")
-	if !((c.log == "2.")) { t.Errorf("assert failed: %s", "(c.log == \"2.\")") }
+	if !((c.log == "2.")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "2.", c.log) }
 }
 
 func TestAfterTheLoopsRenderAgain(t *testing.T) {
@@ -2082,11 +2082,11 @@ func TestAfterTheLoopsRenderAgain(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.swapClick()
 	c.cellClickAt("1/2")
-	if !((c.log == "g")) { t.Errorf("assert failed: %s", "(c.log == \"g\")") }
+	if !((c.log == "g")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "g", c.log) }
 	c.cellClickAt("0/0")
-	if !((c.log == "d")) { t.Errorf("assert failed: %s", "(c.log == \"d\")") }
+	if !((c.log == "d")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "d", c.log) }
 	c.markChangeAt("1/1", true)
-	if !((c.log == "f true")) { t.Errorf("assert failed: %s", "(c.log == \"f true\")") }
+	if !((c.log == "f true")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "f true", c.log) }
 }
 
 
@@ -2805,19 +2805,19 @@ func TestOneCopyOfANestedLoop(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.cellClickAt("1/0")
-	if !((c.log == "c")) { t.Errorf("assert failed: %s", "(c.log == \"c\")") }
+	if !((c.log == "c")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "c", c.log) }
 	c.cellClickAt("0/1")
-	if !((c.log == "b")) { t.Errorf("assert failed: %s", "(c.log == \"b\")") }
+	if !((c.log == "b")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "b", c.log) }
 	c.markChangeAt("1/0", true)
-	if !((c.log == "c true")) { t.Errorf("assert failed: %s", "(c.log == \"c true\")") }
+	if !((c.log == "c true")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "c true", c.log) }
 	c.pinClickAt("1/0")
-	if !((c.log == "r")) { t.Errorf("assert failed: %s", "(c.log == \"r\")") }
+	if !((c.log == "r")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "r", c.log) }
 	c.tickClickAt("1/0")
-	if !((c.log == "10")) { t.Errorf("assert failed: %s", "(c.log == \"10\")") }
+	if !((c.log == "10")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "10", c.log) }
 	c.evenClickAt("1")
-	if !((c.log == "2")) { t.Errorf("assert failed: %s", "(c.log == \"2\")") }
+	if !((c.log == "2")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "2", c.log) }
 	c.dotClickAt("1")
-	if !((c.log == "2.")) { t.Errorf("assert failed: %s", "(c.log == \"2.\")") }
+	if !((c.log == "2.")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "2.", c.log) }
 }
 
 func TestAfterTheLoopsRenderAgain(t *testing.T) {
@@ -2826,11 +2826,11 @@ func TestAfterTheLoopsRenderAgain(t *testing.T) {
 	c = mountTestComponent(c, nil)
 	c.swapClick()
 	c.cellClickAt("1/2")
-	if !((c.log == "g")) { t.Errorf("assert failed: %s", "(c.log == \"g\")") }
+	if !((c.log == "g")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "g", c.log) }
 	c.cellClickAt("0/0")
-	if !((c.log == "d")) { t.Errorf("assert failed: %s", "(c.log == \"d\")") }
+	if !((c.log == "d")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "d", c.log) }
 	c.markChangeAt("1/1", true)
-	if !((c.log == "f true")) { t.Errorf("assert failed: %s", "(c.log == \"f true\")") }
+	if !((c.log == "f true")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "f true", c.log) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -6572,8 +6572,10 @@ data class __anon_id_elem_c6a818(
     var elem: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -6908,19 +6910,19 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("cell") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1/0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"c\")", (c.log == "c"))
+        if (!((c.log == "c"))) org.junit.Assert.fail("assert failed: wanted \"" + ("c").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("cell") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0/1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"b\")", (c.log == "b"))
+        if (!((c.log == "b"))) org.junit.Assert.fail("assert failed: wanted \"" + ("b").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and ((androidx.compose.ui.test.hasTestTag("mark") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1/0")) or androidx.compose.ui.test.hasAnyAncestor((androidx.compose.ui.test.hasTestTag("mark") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1/0"))))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"c true\")", (c.log == "c true"))
+        if (!((c.log == "c true"))) org.junit.Assert.fail("assert failed: wanted \"" + ("c true").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("pin") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1/0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"r\")", (c.log == "r"))
+        if (!((c.log == "r"))) org.junit.Assert.fail("assert failed: wanted \"" + ("r").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("tick") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1/0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"10\")", (c.log == "10"))
+        if (!((c.log == "10"))) org.junit.Assert.fail("assert failed: wanted \"" + ("10").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("even") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"2\")", (c.log == "2"))
+        if (!((c.log == "2"))) org.junit.Assert.fail("assert failed: wanted \"" + ("2").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("dot") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"2.\")", (c.log == "2."))
+        if (!((c.log == "2."))) org.junit.Assert.fail("assert failed: wanted \"" + ("2.").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
     }
 
     @Test fun testAfterTheLoopsRenderAgain() {
@@ -6930,11 +6932,11 @@ class MainScreenTest {
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("swap")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("cell") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1/2"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"g\")", (c.log == "g"))
+        if (!((c.log == "g"))) org.junit.Assert.fail("assert failed: wanted \"" + ("g").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("cell") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0/0"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"d\")", (c.log == "d"))
+        if (!((c.log == "d"))) org.junit.Assert.fail("assert failed: wanted \"" + ("d").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
         composeTestRule.onNode(androidx.compose.ui.test.isToggleable() and ((androidx.compose.ui.test.hasTestTag("mark") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1/1")) or androidx.compose.ui.test.hasAnyAncestor((androidx.compose.ui.test.hasTestTag("mark") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1/1"))))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log == \"f true\")", (c.log == "f true"))
+        if (!((c.log == "f true"))) org.junit.Assert.fail("assert failed: wanted \"" + ("f true").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
     }
 
 }
@@ -7580,12 +7582,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:8a7714fa61096c3f122458359b0d7ba3
+pass sha256:b197f8fd6efa41dd89e486ad94bb2836
 -- run/go/fyne --
-pass sha256:5377422dc1fa781c93a8a0edcb5243cf
+pass sha256:a29cb7fbb77ddb4feff8efa9c4fa09c8
 -- run/go/gtk4 --
 pass sha256:472616fa3e32babc8dbd53721d1e7376
 -- run/kotlin/android --
-pass sha256:269fd7260d940511c9e470a56c87a793
+pass sha256:799e0f0b3c34cffee035112a708e6c06
 -- run/none/html --
 pass sha256:3d80fb5348b7a26a97aa2a3a83dd6b8a

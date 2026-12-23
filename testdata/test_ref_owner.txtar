@@ -1082,15 +1082,15 @@ func TestOwnB(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.b != null)") }
 	c.toClick()
 	if c.kPresent() {
 		c.kClick()
 	}
-	if !((c.mh == 1)) { t.Errorf("assert failed: %s", "(c.mh == 1)") }
+	if !((c.mh == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.mh)", 1, c.mh) }
 	c.tsClick()
-	if !(!c.shown) { t.Errorf("assert failed: %s", "!c.shown") }
-	if !(!c.kPresent()) { t.Errorf("assert failed: %s", "!c.kPresent()") }
+	if !(!c.shown) { t.Errorf("assert failed: wanted true, got false (c.b == null)") }
+	if !(!c.kPresent()) { t.Errorf("assert failed: wanted true, got false (c.k == null)") }
 }
 
 
@@ -1711,15 +1711,15 @@ func TestOwnB(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.b != null)") }
 	c.toClick()
 	if c.kPresent() {
 		c.kClick()
 	}
-	if !((c.mh == 1)) { t.Errorf("assert failed: %s", "(c.mh == 1)") }
+	if !((c.mh == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.mh)", 1, c.mh) }
 	c.tsClick()
-	if !(!c.shown) { t.Errorf("assert failed: %s", "!c.shown") }
-	if !(!c.kPresent()) { t.Errorf("assert failed: %s", "!c.kPresent()") }
+	if !(!c.shown) { t.Errorf("assert failed: wanted true, got false (c.b == null)") }
+	if !(!c.kPresent()) { t.Errorf("assert failed: wanted true, got false (c.k == null)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -5244,8 +5244,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -5511,15 +5513,15 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("c.shown", c.shown)
+        if (!(c.shown)) org.junit.Assert.fail("assert failed: wanted true, got false (c.b != null)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("to")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         if ((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k"))) {
             composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("k")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         }
-        org.junit.Assert.assertTrue("(c.mh == 1)", (c.mh == 1))
+        if (!((c.mh == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.mh) + " (c.mh)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("ts")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("!c.shown", !c.shown)
-        org.junit.Assert.assertTrue("!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"k\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"k\"))", !(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k")))
+        if (!(!c.shown)) org.junit.Assert.fail("assert failed: wanted true, got false (c.b == null)")
+        if (!(!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("k")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("k")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.k == null)")
     }
 
 }
@@ -6084,12 +6086,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:3cb82c26f7e67ab3760ca5bb08e3b418
+pass sha256:65f7f0c905ec7e21aa7b5cb1a503a238
 -- run/go/fyne --
-pass sha256:65cf794624d619021069b792f7569c76
+pass sha256:be632f96c8ebb5d1196ba22f806d474d
 -- run/go/gtk4 --
 pass sha256:6aeba6167b89235651ff5f31745be4c8
 -- run/kotlin/android --
-pass sha256:bd3e3ee46264496fc343fc1208348202
+pass sha256:3f40edf139d8596bd014d94b99039f64
 -- run/none/html --
 pass sha256:75cdac70ab39124dddcae7208ce3ee2e

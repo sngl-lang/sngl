@@ -6,7 +6,9 @@
 # `{r = 51, g = 102, b = 153, a = 255}`; html as JavaScript's String of the
 # record, `[object Object]`; and Go as snglcolor's CSS form, `rgba(…)` when
 # translucent. C wrote the color's hex() but not a color handed where text
-# goes.
+# goes. A translation's argument was the runtime's own print of what it was
+# handed, `rgba(…)` on android and a struct or a map everywhere else; and
+# android read a map's color as nullable, which did not compile.
 
 sngl test --platform=none app.sngl
 stdout 'ok +1 tests, 0 failures'
@@ -29,6 +31,7 @@ stdout 'ok +1 tests, 0 failures'
 import c "sngl:language/c"
 import win32 "sngl:platform/win32"
 import gtk4 "sngl:platform/gtk4"
+import i18n "sngl:i18n"
 import test "sngl:test"
 import ui "sngl:ui"
 
@@ -37,11 +40,19 @@ const folded = "{#336699}"
 component page ui.node {
     var opaque = #336699
     var clear = #33669980
+    var by map[string, color] = {"a" = #33669980}
+    var some option[color] = #33669980
+    var unset option[color] = null
 
     ui.text #shown(value="{opaque} {clear}")
     ui.text #cast(value=string(clear))
     ui.text #lit(value=folded)
     ui.text #bare(value=clear)
+    ui.text #listed(value="{[opaque, clear]}")
+    ui.text #mapped(value="{by["a"]}")
+    ui.text #held(value="{some}")
+    ui.text #told(value=$"in {opaque} or {clear}")
+    ui.text #maybe(value=$"in {some} or {unset}.")
 }
 
 func testAColorPrintsAsItsHex(t test.Test, c page) {
@@ -49,6 +60,11 @@ func testAColorPrintsAsItsHex(t test.Test, c page) {
     t.assert(c.cast.value == "#33669980")
     t.assert(c.lit.value == "#336699")
     t.assert(c.bare.value == "#33669980")
+    t.assert(c.listed.value == "#336699, #33669980")
+    t.assert(c.mapped.value == "#33669980")
+    t.assert(c.held.value == "#33669980")
+    t.assert(c.told.value == "in #336699 or #33669980")
+    t.assert(c.maybe.value == "in #33669980 or .")
 }
 
 c.main #cgtk4 {
@@ -63,7 +79,7 @@ c.main #cwin32 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:96c3b637797b2aa83f6005efa59676df
+sha256:45ca958ba0a51d638aabee11febe16b7
 {
   "results": [
     {
@@ -73,7 +89,7 @@ sha256:96c3b637797b2aa83f6005efa59676df
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:f8dafc76c05fde102a9dba2ebf13617a
+sha256:aa2c08862da3daa067ce83cbe3af29b8
 {
   "results": [
     {
@@ -83,7 +99,7 @@ sha256:f8dafc76c05fde102a9dba2ebf13617a
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:63e9bbcb36d0246031d3de3a15f0bea9
+sha256:2f50cfd8158ca270fa4791e05e2fde03
 {
   "results": [
     {
@@ -93,7 +109,7 @@ sha256:63e9bbcb36d0246031d3de3a15f0bea9
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:fb989356c761c37f87ada659b0ca046d
+sha256:82f956646f5b47f7085371fa96e5f9a7
 {
   "results": [
     {
@@ -103,7 +119,7 @@ sha256:fb989356c761c37f87ada659b0ca046d
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:db8204230fd4f18352830257b67d45c5
+sha256:9e5b716a1f0a4f97f5eb2c3aa1d7dede
 {
   "results": [
     {
@@ -113,7 +129,7 @@ sha256:db8204230fd4f18352830257b67d45c5
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:7d2d5709c7fa8ec6a1bb57ab865860c3
+sha256:a72085b620548c330fb9f03bf72a9c9e
 {
   "results": [
     {
@@ -123,7 +139,7 @@ sha256:7d2d5709c7fa8ec6a1bb57ab865860c3
   ]
 }
 -- testrun/win32/c/app.sngl/page/1 --
-sha256:154d5755293df8a92ca524536f659fce
+sha256:2e821b30c8b0339c4e07c69ef14737c8
 {
   "results": [
     {

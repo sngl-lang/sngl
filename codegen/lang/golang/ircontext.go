@@ -41,12 +41,8 @@ type GoIRContext struct {
 
 	// FreeFuncScope makes calls to component/window-scoped user funcs and
 	// computeds render as free, exported package-level functions
-	// (`Fib(n-1)`) rather than Model-receiver methods (`m.fib(n-1)`). Set by
-	// hosts that emit user funcs as free functions in a separate package —
-	// today only the android `go { android() }` go-lib (gomobile bind)
-	// module. Without it a recursive or mutually-recursive go-lib func
-	// renders its call with an `m.` receiver that has no binding in the free
-	// function, producing Go that does not compile.
+	// (`Fib(n-1)`) rather than Model-receiver methods (`m.fib(n-1)`), as in a
+	// program with no model to hold them (WriteProgram).
 	FreeFuncScope bool
 
 	// Wrapping is the import path of the package of Go wrappers of C
@@ -923,7 +919,11 @@ func (gc *GoIRContext) MutTargetField(n *ir.Select) string {
 // One function for both paths, because two was the bug.
 func (gc *GoIRContext) modelField(n *ir.Select) (string, bool) {
 	id, ok := n.Operand.(*ir.Ident)
-	if !ok || id.Name != gc.RecvName() {
+	if !ok {
+		return "", false
+	}
+	outer := gc.Ctx != nil && gc.Ctx.OuterReceiver != "" && id.Name == gc.Ctx.OuterReceiver
+	if id.Name != gc.RecvName() && !outer {
 		return "", false
 	}
 	// And it has to *be* the receiver. A binding that merely shares its name
@@ -1218,13 +1218,10 @@ const PostFunc = "__snglPost"
 // was posted: it runs the posts that arrive within a duration.
 const RunPostsFunc = "__snglRunPosts"
 
-// evalPost spells async.do inside an off-loop literal where the event loop
-// owns the Model: the closure runs against the Model the literal was made
-// from rather than the snapshot the literal reads, since what it writes is
-// what the loop shows. Anywhere else the platform's registered emitter
-// spells the post.
+// evalPost spells a post made off the loop: its closure writes the live
+// Model, not the snapshot the code around it reads.
 func (gc *GoIRContext) evalPost(n *ir.Call) (string, bool) {
-	if gc.OffLoop == nil || gc.LiveModel == "" || n.Func.In(gc.Ctx.Pkg) == nil || n.Func.In(gc.Ctx.Pkg).Intrinsic != lower.AsyncDoIntrinsic || len(n.Args) != 1 {
+	if gc.OffLoop == nil || gc.LiveModel == "" || !lower.IsPost(n.Func.In(gc.Ctx.Pkg)) || len(n.Args) != 1 {
 		return "", false
 	}
 	l, ok := n.Args[0].Value.(*ir.Lambda)
@@ -1237,9 +1234,17 @@ func (gc *GoIRContext) evalPost(n *ir.Call) (string, bool) {
 	m := codegen.ModelReceiver
 	head, rest, ok := strings.Cut(body, "{")
 	if !ok || head != "func() " {
-		return PostFunc + "(" + body + ")", true
+		return gc.post(n, body), true
 	}
-	return PostFunc + "(func() {\n\t\t" + m + " := " + gc.LiveModel + "\n\t\t_ = " + m + rest + ")", true
+	return gc.post(n, "func() {\n\t\t"+m+" := "+gc.LiveModel+"\n\t\t_ = "+m+rest), true
+}
+
+func (gc *GoIRContext) post(n *ir.Call, f string) string {
+	if n.Func.In(gc.Ctx.Pkg).Intrinsic != lower.AsyncRunIntrinsic {
+		return PostFunc + "(" + f + ")"
+	}
+	gc.RequireImport(asyncRuntime)
+	return runPosted(PostFunc, f)
 }
 
 func (gc *GoIRContext) evalCall(n *ir.Call) string {
@@ -1271,6 +1276,9 @@ func (gc *GoIRContext) evalCall(n *ir.Call) string {
 	}
 	if out, ok := gc.sqlCall(n); ok {
 		return out
+	}
+	if fn := n.Func.In(gc.Ctx.Pkg); fn != nil && fn.Intrinsic == ir.AlertConfirmID {
+		return gc.evalConfirm(n)
 	}
 	// Dispatch by intrinsic ID, never by method name. An unregistered ID falls
 	// through to the paths below.
@@ -1328,7 +1336,7 @@ func (gc *GoIRContext) evalCall(n *ir.Call) string {
 			// name, which is also what a reference to one as a value renders
 			// (NameFunc below); the Model and instance-record paths keep the
 			// name as written.
-			return gc.recvFor(fsym) + "." + gc.StateFieldName(fname) + "(" + strings.Join(args, ", ") + ")"
+			return gc.liveRecv(n, gc.recvFor(fsym)) + "." + gc.StateFieldName(fname) + "(" + strings.Join(args, ", ") + ")"
 		}
 
 		// A declaration called is never the local or the state a name
@@ -1615,12 +1623,12 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 		// against a receiver no test file declares.
 		name := gc.StateFieldName(method)
 		if len(args) >= 1 && (args[0] == gc.RecvName() || gc.rawFieldAccess(n.Args[0].Value)) {
-			return args[0] + "." + name + "(" + strings.Join(args[1:], ", ") + ")"
+			return gc.liveRecv(n, args[0]) + "." + name + "(" + strings.Join(args[1:], ", ") + ")"
 		}
 		// Inside a component instance record, a method the component does
 		// not declare is the Model's: a write there updating the page calls
 		// the root's functions through what holds the record.
-		return gc.recvFor(n.Func.In(pkg)) + "." + name + "(" + strings.Join(args, ", ") + ")"
+		return gc.liveRecv(n, gc.recvFor(n.Func.In(pkg))) + "." + name + "(" + strings.Join(args, ", ") + ")"
 	}
 
 	// In a test body the component instance is a local — `c := newTestComponent()`
@@ -1635,7 +1643,11 @@ func (gc *GoIRContext) evalTypeMethodCall(n *ir.Call) string {
 	// where args[0] is the first explicit arg rather than a receiver.
 	if resolved {
 		goName := ExportName(receiverName) + ExportName(method)
-		return goName + "(" + strings.Join(gc.withModelArg(n.Func.In(pkg), args), ", ") + ")"
+		args = gc.withModelArg(n.Func.In(pkg), args)
+		for i := range args {
+			args[i] = gc.liveRecv(n, args[i])
+		}
+		return goName + "(" + strings.Join(args, ", ") + ")"
 	}
 
 	codegen.RequireIntrinsicFallback(pkg, langGo, n)
@@ -1871,6 +1883,21 @@ func (gc *GoIRContext) emitHandlerInvoke(evt string, handler *ir.Func) []string 
 	return lines
 }
 
+func (gc *GoIRContext) evalConfirm(n *ir.Call) string {
+	ask, imports, ok := codegen.EmitIntrinsicCall(gc.Ctx.Pkg, langGo, gc.Ctx.Platform, n, gc.EvalExpr)
+	if !ok {
+		codegen.RequireIntrinsicFallback(gc.Ctx.Pkg, langGo, n)
+	}
+	for _, imp := range imports {
+		gc.RequireImport(imp)
+	}
+	hook := codegen.ConfirmHook(n)
+	if hook == nil {
+		return ask
+	}
+	return fmt.Sprintf("func() bool { if __snglH := %s; __snglH != nil { return (*__snglH)(%s) }; return %s }()", gc.EvalExpr(hook), gc.EvalExpr(n.Args[0].Value), ask)
+}
+
 func (gc *GoIRContext) evalAlertCall(method string, args []ir.CallArg) string {
 	if gc.AlertFunc != nil {
 		return strings.Join(gc.AlertFunc(gc, method, args), "; ")
@@ -1886,8 +1913,6 @@ func (gc *GoIRContext) evalAlertCall(method string, args []ir.CallArg) string {
 	case "info", "warn", "error":
 		msg := gc.EvalExpr(args[0].Value)
 		return fmt.Sprintf("m.toasts = append(m.toasts, snglToast{%s, %q})", msg, method)
-	case "confirm":
-		return "true"
 	}
 	return "// unsupported Alert." + method
 }
@@ -2033,6 +2058,9 @@ func (gc *GoIRContext) evalConversion(n *ir.Conversion) string {
 		}
 		gc.RequireImport("fmt")
 		return "fmt.Sprint(" + operand + ")"
+	}
+	if parse := StringToNumberHelper(n); parse != "" {
+		return parse + "(" + operand + ")"
 	}
 	if expr := gc.durationToNumber(n, goType, operand); expr != "" {
 		return expr
@@ -2784,6 +2812,15 @@ func (gc *GoIRContext) StateFieldName(name string) string {
 		return ExportName(name)
 	}
 	return name
+}
+
+// liveRecv is recv, or the live Model's name where recv is the snapshot's and
+// n calls a function that posts what it does to the Model it is called on.
+func (gc *GoIRContext) liveRecv(n *ir.Call, recv string) string {
+	if name := strings.TrimPrefix(recv, "&"); gc.LiveModel != "" && name == codegen.ModelReceiver && n.Func.In(gc.Ctx.Pkg).OffLoop {
+		return strings.TrimSuffix(recv, name) + gc.LiveModel
+	}
+	return recv
 }
 
 func (gc *GoIRContext) RecvName() string {

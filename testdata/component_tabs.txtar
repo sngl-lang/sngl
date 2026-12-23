@@ -725,11 +725,11 @@ func TestTabsSelectedMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.idx == 0)) { t.Errorf("assert failed: %s", "(c.idx == 0)") }
+	if !((c.idx == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.idx)", 0, c.idx) }
 	c.idx = 2
-	if !((c.idx == 2)) { t.Errorf("assert failed: %s", "(c.idx == 2)") }
+	if !((c.idx == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.idx)", 2, c.idx) }
 	c.idx = 1
-	if !((c.idx == 1)) { t.Errorf("assert failed: %s", "(c.idx == 1)") }
+	if !((c.idx == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.idx)", 1, c.idx) }
 }
 
 
@@ -870,13 +870,13 @@ func TestTabsSelectedMutates(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.idx == 0)) { t.Errorf("assert failed: %s", "(c.idx == 0)") }
+	if !((c.idx == 0)) { t.Errorf("assert failed: wanted %v, got %v (c.idx)", 0, c.idx) }
 	c.idx = 2
 	c.__wrote_idx()
-	if !((c.idx == 2)) { t.Errorf("assert failed: %s", "(c.idx == 2)") }
+	if !((c.idx == 2)) { t.Errorf("assert failed: wanted %v, got %v (c.idx)", 2, c.idx) }
 	c.idx = 1
 	c.__wrote_idx()
-	if !((c.idx == 1)) { t.Errorf("assert failed: %s", "(c.idx == 1)") }
+	if !((c.idx == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.idx)", 1, c.idx) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4016,8 +4016,10 @@ data class __anon_id_elem_d6a140(
     var elem: Tab__record = Tab__record()
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4438,17 +4440,17 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.idx == 0)", (c.idx == 0))
+        if (!((c.idx == 0))) org.junit.Assert.fail("assert failed: wanted " + (0) + ", got " + (c.idx) + " (c.idx)")
         composeTestRule.runOnUiThread {
             c.idx = 2
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.idx == 2)", (c.idx == 2))
+        if (!((c.idx == 2))) org.junit.Assert.fail("assert failed: wanted " + (2) + ", got " + (c.idx) + " (c.idx)")
         composeTestRule.runOnUiThread {
             c.idx = 1
         }
         composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.idx == 1)", (c.idx == 1))
+        if (!((c.idx == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.idx) + " (c.idx)")
     }
 
 }
@@ -4952,17 +4954,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:80b21c1c1df40500d8f48e9e528a6f94
+pass sha256:41aa9eae81b3891c33a3226b782c8cc8
 -- run/go/fyne --
-pass sha256:870be3646af45b152796e6a76aac8b26
+pass sha256:88e9431476c38698781c4fbd512f4eea
 -- run/go/gtk4 --
 pass sha256:ea7be24c4d284141920f850885edf2e1
 -- run/kotlin/android --
-pass sha256:ac3a2af3ecb8b2c6a6f7451d0b646756
+pass sha256:a4a453351db34d6868a6db161db9f70a
 -- run/none/html --
 pass sha256:71e2a6275fae81d4c45cceaf9dacd3c9
 -- testrun/html/none/component_tabs.sngl/main/1 --
-sha256:656a8f908c3d3df876a0ebf28131bb65
+sha256:470f4e629d1e939c80af317912fe94ec
 {
   "results": [
     {

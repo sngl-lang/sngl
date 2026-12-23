@@ -54,7 +54,8 @@ type irComposeContext struct {
 	slotReceivers map[*ir.SlotDecl]string
 	// tickSeq names each timer's handler uniquely within a composable, so
 	// two timers' don't collide.
-	tickSeq int
+	tickSeq    int
+	unmountSeq int
 	// content is the node the activity's composable, contentScreen, is
 	// composed in place of, where its body is written around it
 	// (activityBodyKt).
@@ -324,6 +325,9 @@ func (cc *irComposeContext) renderUserComponent(n *ir.NodeInst) {
 			propVal := codegen.NodeProp(cc.kc.Ctx.Pkg, n, p.Name)
 			if propVal != nil {
 				args = append(args, p.Name+" = "+cc.kc.EvalExpr(propVal))
+				if cc.kc.Ctx.Pkg.HeldProps[p.Sym] {
+					args = append(args, liveParam(p.Name)+" = { "+cc.kc.EvalExpr(propVal)+" }")
+				}
 			}
 		}
 	}

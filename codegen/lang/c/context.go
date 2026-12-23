@@ -200,10 +200,14 @@ func literal(n *ir.Literal) string {
 	case ir.TypeString:
 		return stringLiteral(n.Value)
 	case ir.TypeFloat:
-		if !strings.ContainsAny(n.Value, ".eE") {
-			return n.Value + ".0"
+		v := n.Value
+		if !strings.ContainsAny(v, ".eE") {
+			v += ".0"
 		}
-		return n.Value
+		if n.Type.Bits == 32 {
+			v += "f"
+		}
+		return v
 	case ir.TypeInt:
 		return intLiteral(n.Value)
 	case ir.TypeNull:
@@ -669,8 +673,12 @@ func (c *Context) Call(n *ir.Call) string {
 			return c.fail("a call of nothing")
 		}
 		args := make([]string, len(n.Args))
+		t := n.Callee.ExprType()
 		for i, a := range n.Args {
 			args[i] = c.EvalExpr(a.Value)
+			if t != nil && t.Sig != nil && i < len(t.Sig.Params) {
+				args[i] = c.nullAs(t.Sig.Params[i].Type, a.Value, args[i])
+			}
 		}
 		return c.callValue(c.EvalExpr(n.Callee), args)
 	}
@@ -734,6 +742,9 @@ func (c *Context) Call(n *ir.Call) string {
 	}
 	if n.Func.In(c.Ctx.Pkg).Intrinsic == ir.ValueCopyIntrinsic && len(n.Args) == 1 {
 		return c.copyValue(n.Args[0].Value.ExprType(), c.EvalExpr(n.Args[0].Value))
+	}
+	if n.Func.In(c.Ctx.Pkg).Intrinsic == ir.AlertConfirmID {
+		return c.confirm(n)
 	}
 	if out, _, ok := codegen.EmitIntrinsicCall(c.Ctx.Pkg, langC, c.platform(), n, c.EvalExpr); ok {
 		return out
@@ -816,7 +827,7 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 		case ir.TypeInt:
 			return "sngl_int_format((int64_t)(" + operand + "))"
 		case ir.TypeFloat:
-			return "sngl_float_format(" + operand + ")"
+			return floatFormat(from) + "(" + operand + ")"
 		case ir.TypeBool:
 			return "sngl_bool_format(" + operand + ")"
 		case ir.TypeUnit:
@@ -841,6 +852,8 @@ func (c *Context) Conversion(n *ir.Conversion) string {
 		switch from.Kind {
 		case ir.TypeFloat:
 			return fromDouble(operand)
+		case ir.TypeString:
+			return fromDouble("sngl_float_of(" + operand + ")")
 		case ir.TypeInt, ir.TypeBool, ir.TypeEnum:
 			return "(" + c.typeName(to) + ")(" + operand + ")"
 		case ir.TypeUnit:
@@ -1929,4 +1942,11 @@ func (c *Context) isLocalVar(v *ir.Var) bool {
 		}
 	}
 	return c.file.localVars[v]
+}
+
+func floatFormat(t *ir.Type) string {
+	if t.Bits == 32 {
+		return "sngl_float32_format"
+	}
+	return "sngl_float_format"
 }

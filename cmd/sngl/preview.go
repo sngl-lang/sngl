@@ -287,7 +287,9 @@ func (s *previewServer) handleTargets(w http.ResponseWriter, r *http.Request) {
 	} else {
 		for _, plat := range codegen.Platforms() {
 			for _, lang := range codegen.LookupPlatform(plat).SupportedLangs() {
-				add(plat, lang)
+				if codegen.Translates(lang) || codegen.GeneratesUntranslated(plat) {
+					add(plat, lang)
+				}
 			}
 		}
 	}

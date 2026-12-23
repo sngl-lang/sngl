@@ -326,17 +326,18 @@ func CheckPackage(docs []*ast.Document, cfg *Config) (*ir.Package, []ir.Diagnost
 	c.verifyRefCoercions(c.pkg)
 	c.analyzeErrors()
 	c.analyzeAsync()
-	analyzePointsTo(c.pkg)
+	_, c.held = analyzePointsTo(c.pkg)
 	// A slot colored async makes a call through it async, which may make
 	// another function async and so color another slot.
 	for {
 		c.analyzeAsyncWithPointsTo()
-		if !colorAsyncSlots(c.pkg.PointsTo) {
+		if !colorAsyncSlots(c.pkg.PointsTo, c.held) {
 			break
 		}
 		c.analyzeAsync()
 	}
 	c.checkAsyncRules()
+	c.held.forget(c.pkg.PointsTo)
 	c.checkOwnedDerived()
 	c.checkRetainsOutsideNode()
 	c.checkCDeclarations(c.pkg)
@@ -360,6 +361,7 @@ func CheckPackage(docs []*ast.Document, cfg *Config) (*ir.Package, []ir.Diagnost
 }
 
 type checker struct {
+	held *heldFuncs
 	// defaultsResolving is each struct type parameter whose default is
 	// being resolved (typeParamDefault), so one that names its own struct
 	// is reported rather than resolved forever.
@@ -470,8 +472,9 @@ type checker struct {
 	propDefaultsChecked map[*ir.Component]bool
 	// selfMarks and componentMarks are what #[kt.self] and
 	// #[android.component] said, held for checkHostClass to pair.
-	selfMarks      map[*ir.Var]selfMark
-	componentMarks map[*ir.Component]componentMark
+	selfMarks       map[*ir.Var]selfMark
+	untrackedLocals []*ir.Var
+	componentMarks  map[*ir.Component]componentMark
 	// ktOverrides is where each func's #[kt.override] was written, held for
 	// checkKtOverrides to report at.
 	ktOverrides map[*ir.Func]ast.Pos
@@ -1202,6 +1205,18 @@ func compDeclPos(comp *ir.Component) ast.Pos {
 		return comp.AST.Pos
 	}
 	return ast.Pos{}
+}
+
+func (c *checker) claimVar(pos ast.Pos, name string) bool {
+	if c.scope == c.symtab.Root {
+		return c.claimTopLevel(name, pos, bindDecl, "")
+	}
+	c.rejectReservedName(pos, name)
+	prev, dup := c.scope.LookupLocal(name)
+	if dup {
+		c.error(pos, "%q redeclared in this scope (previous declaration at %s)", name, declPos(prev))
+	}
+	return !dup
 }
 
 // bindVar binds a var or const from a registration path that serves both file
@@ -2735,8 +2750,7 @@ func (c *checker) registerVars(decl *ast.VarDecl) {
 		anyAt := c.holdAny(decl, func() { typ = c.varSpecType(spec.Pos, spec.Names, spec.Type, spec.Default) })
 		var vars []*ir.Var
 		for _, name := range spec.Names {
-			if _, exists := c.scope.LookupLocal(name); exists {
-				c.error(decl.Pos, "duplicate declaration of %q", name)
+			if !c.claimVar(decl.Pos, name) {
 				continue
 			}
 			v := &ir.Var{
@@ -2748,7 +2762,7 @@ func (c *checker) registerVars(decl *ast.VarDecl) {
 			c.applyMarks(decl, v)
 			c.refuseVarHandlers(spec, name)
 			c.declPkg().Vars = append(c.declPkg().Vars, v)
-			c.bindVar(decl.Pos, v)
+			c.bindDeclared(true, v)
 			vars = append(vars, v)
 		}
 		if len(vars) > 0 {
@@ -4184,14 +4198,14 @@ func (c *checker) finishDeclarations(pkg *ir.Package) {
 			if !hasDeclaredBody(fn) {
 				continue
 			}
-			if p := highestCalledPurity(fn); p > fn.Purity {
-				fn.Purity = p
+			if raiseToCalled(fn) {
 				changed = true
 			}
 		}
 	}
 
 	c.checkConstFuncs(allFuncs)
+	c.checkValueFuncWrites(pkg, c.declaredFuncs(pkg))
 	c.checkApplicationFuncs(pkg)
 	c.checkDrawsNothing(pkg)
 	c.reportImpureViewSpreads()
@@ -4199,6 +4213,8 @@ func (c *checker) finishDeclarations(pkg *ir.Package) {
 
 	// After the fixpoint, because the rule reads what a handler writes through
 	// the functions it calls and those sets are only complete now.
+	c.refuseUntrackedLocals(pkg)
+	c.checkUntrackedInViews(pkg)
 	c.checkEffectSelfRekey(pkg)
 	c.checkEffectChanges(pkg)
 

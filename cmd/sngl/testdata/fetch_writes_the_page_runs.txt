@@ -42,16 +42,12 @@ component page ui.node {
     var shape option[string] = null
     var seen list[string] = []
 
-    async.query(
-        on = "k",
-        fetch = func(k string, life async.Lifetime) async.Result[string] {
-            var r = http.get("http://dex/{k}")
-            mon = "b"
-            seen.push(k)
-            return {ok=k}
-        },
-        value = &got,
-    )
+    effect(@mount {
+        var r = http.get("http://dex/k")
+        mon = "b"
+        seen.push("k")
+        got = "k"
+    })
     async.query(
         on = mon,
         fetch = func(m string, life async.Lifetime) async.Result[string] {
@@ -76,7 +72,7 @@ ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:5bbb9a58886781c5a88a00056c4e88d6
+sha256:1d07802e91b4c02e10c54879afa74e9f
 {
   "results": [
     {
@@ -86,7 +82,7 @@ sha256:5bbb9a58886781c5a88a00056c4e88d6
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:6a35fd96b71c1f743b56f8b1f006c6a7
+sha256:b1699705ec9c87e4e9dc07f3b4364ecb
 {
   "results": [
     {
@@ -96,7 +92,7 @@ sha256:6a35fd96b71c1f743b56f8b1f006c6a7
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:d3604969de07f51360a14f86f6b0be81
+sha256:bd4c193783b2d542e3f0f59de3426af3
 {
   "results": [
     {
@@ -106,7 +102,7 @@ sha256:d3604969de07f51360a14f86f6b0be81
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:e182eac3c77bd2cabe88443b29ba885c
+sha256:20dfa4f3485c07f83b3df3a005db2131
 {
   "results": [
     {
@@ -116,7 +112,7 @@ sha256:e182eac3c77bd2cabe88443b29ba885c
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:0a886d16faee48642eae611b9f7efa93
+sha256:c72d306fedcd990db9d80b3c340394b7
 {
   "results": [
     {

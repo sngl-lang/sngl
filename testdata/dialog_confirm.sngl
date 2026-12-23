@@ -1,0 +1,132 @@
+import dialog "sngl:dialog"
+import test "sngl:test"
+import ui "sngl:ui"
+
+// A handler asking the user goes on from the answer, and a test chooses it: it
+// starts out cancelling.
+component main ui.node {
+    var (
+        n = 0
+        asked = ""
+        after = 0
+    )
+
+    func removeOne(what string) {
+        if dialog.Alert.confirm("Remove {what}?") {
+            n += 1
+        }
+        after += 1
+    }
+
+    func leaves() {
+        if !dialog.Alert.confirm("second") {
+            asked = "left"
+            return
+        }
+        n += 1
+        asked = "stayed"
+    }
+
+    ui.button #del(text="delete", @click {
+        if dialog.Alert.confirm("sure?") {
+            n += 1
+        }
+    })
+    ui.button #named(text="named", @click {
+        removeOne("it")
+        asked = "named"
+    })
+    ui.button #twice(text="twice", @click {
+        if n == 0 && dialog.Alert.confirm("first") {
+            if !dialog.Alert.confirm("second") {
+                asked = "second refused"
+                return
+            }
+            n += 10
+        } else {
+            asked = "first refused"
+        }
+        after += 1
+    })
+    ui.button #kept(text="kept", @click {
+        var said = "nothing"
+        if dialog.Alert.confirm("first") || dialog.Alert.confirm("second") {
+            said = "yes"
+            after += 1
+        }
+        asked = said
+    })
+    ui.button #left(text="left", @click {
+        leaves()
+        after += 1
+    })
+    ui.text(value="{n} {asked} {after}")
+}
+
+func testATestStartsCancelling(t test.Test, c main) {
+    c.del.click()
+    c.named.click()
+    t.wait(func() => c.asked == "named", 2000)
+    t.assert(c.asked == "named")
+    t.assert(c.after == 1)
+    t.assert(c.n == 0)
+}
+
+func testAccepting(t test.Test, c main) {
+    t.setContext(dialog.answer, func(message string) => message != "Remove it?")
+    c.del.click()
+    t.wait(func() => c.n == 1, 2000)
+    t.assert(c.n == 1)
+    c.named.click()
+    t.wait(func() => c.asked == "named", 2000)
+    t.assert(c.n == 1)
+}
+
+func testRefusingTheSecond(t test.Test, c main) {
+    t.setContext(dialog.answer, func(message string) => message == "first")
+    c.twice.click()
+    t.wait(func() => c.asked != "", 2000)
+    t.assert(c.asked == "second refused")
+    t.assert(c.after == 0)
+    t.assert(c.n == 0)
+}
+
+func testAcceptingTwice(t test.Test, c main) {
+    t.setContext(dialog.answer, func(message string) => true)
+    c.twice.click()
+    t.wait(func() => c.after == 1, 2000)
+    t.assert(c.n == 10)
+    c.twice.click()
+    t.wait(func() => c.after == 2, 2000)
+    t.assert(c.asked == "first refused")
+}
+
+func testRefusingTheFirst(t test.Test, c main) {
+    t.setContext(dialog.answer, func(message string) => message == "second")
+    c.twice.click()
+    t.wait(func() => c.after == 1, 2000)
+    t.assert(c.asked == "first refused")
+    t.assert(c.n == 0)
+    c.kept.click()
+    t.wait(func() => c.asked == "yes", 2000)
+    t.assert(c.asked == "yes")
+    t.assert(c.after == 2)
+}
+
+func testALocalIsKeptAcrossTheAnswer(t test.Test, c main) {
+    c.kept.click()
+    t.wait(func() => c.asked != "", 2000)
+    t.assert(c.asked == "nothing")
+}
+
+func testReturningAfterTheAnswer(t test.Test, c main) {
+    c.left.click()
+    t.wait(func() => c.after == 1, 2000)
+    t.assert(c.asked == "left")
+    t.assert(c.after == 1)
+    t.assert(c.n == 0)
+}
+
+ui.app {
+    main
+}

@@ -998,6 +998,7 @@ type Ticker__inst struct {
 	__effects0_torn     bool
 	__effects0_steps    int
 	__root              cgo.Widget
+	__ticket            string
 	__n0                cgo.Widget
 }
 
@@ -1171,6 +1172,9 @@ type snglState struct {
 	__inst1_live   map[string]*Ticker__inst
 	__rendering0   bool
 	__renderAgain0 bool
+	__building     bool
+	__heldTickets  int
+	__held_ticker  map[string]*Ticker__inst
 	__n1           cgo.Widget
 }
 
@@ -4193,7 +4197,13 @@ func Ticker__new(period time.Duration) *Ticker__inst {
 	_applyLook(__self.__n0, Look{})
 	_rtOnClick(__self.__n0, func() {
 	})
-	Ticker__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_ticker[__self.__ticket] = __self
+	} else {
+		Ticker__effects0_settle(__self)
+	}
 	__self.__root = __self.__n0
 	return __self
 }
@@ -4286,8 +4296,23 @@ func Ticker__set_period(__self *Ticker__inst, __v time.Duration) {
 }
 
 func Ticker__destroy(__self *Ticker__inst) {
+	delete(m.__held_ticker, __self.__ticket)
 	Ticker__snglTeardown(__self)
 	return
+}
+
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_ticker[__key]; return __ok }() {
+			__inst := m.__held_ticker[__key]
+			delete(m.__held_ticker, __key)
+			Ticker__effects0_settle(__inst)
+		}
+	}
 }
 
 func snglInit() {
@@ -4302,9 +4327,13 @@ func snglInit() {
 	m.__inst1_live = map[string]*Ticker__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_ticker = map[string]*Ticker__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n1 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.__n1, "t")
 	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
@@ -4312,6 +4341,7 @@ func snglBuild() {
 	_rtToplevelOnVisible(m.__n1, __n1_visible_handler)
 	__renderSlot0(m.__n1)
 	_appAttach(m.__n1)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -4589,6 +4619,6 @@ pass sha256:cb9aea753fcd96cabe78820c7559c832
 -- run/go/fyne --
 pass sha256:10ace80ec14bb42ae17a9d7a24976b2e
 -- run/go/gtk4 --
-pass sha256:de412d6c1c7fcbe8bd11b392daf3b36e
+pass sha256:5734f61d8b16752a1158c49b0d5edd9d
 -- run/none/html --
 pass sha256:e43f6e18e58c49f6e8ea08afc2c97f4e

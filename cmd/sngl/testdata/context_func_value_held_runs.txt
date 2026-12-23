@@ -1,0 +1,917 @@
+# A function held as a value -- in a var, a struct's field, a list, handed as an
+# argument, or a lambda written there -- reads a context as the component it was
+# made in reads it: what the test sets, http.answer and dialog.answer among
+# them, and its own provider's value where another provider stands over the call.
+# The C targets read what the context held when the value was made.
+#
+# changes.sngl changes the provider's value after the function is made.
+# made.sngl makes one in each place: a handler's reads the value as it is, one
+# made in a called function keeps what the call was given.
+
+sngl test --platform=none app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=fyne app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=win32 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --target cwin32 app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +3 tests, 0 failures$'
+
+sngl test --platform=none changes.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=html changes.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=bubbletea changes.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=fyne changes.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=gtk4 changes.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=win32 changes.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --target cgtk4 changes.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --target cwin32 changes.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=android changes.sngl
+stdout '^ok +2 tests, 0 failures$'
+
+sngl test --platform=none made.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=html made.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=bubbletea made.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=fyne made.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --target cgtk4 made.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+sngl test --platform=android made.sngl
+stdout '^ok +5 tests, 0 failures$'
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import http "sngl:http"
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component var tone = "plain"
+
+struct entry {
+    run func()
+}
+
+struct ask {
+    run func()
+}
+
+component speaker(said ref[string] = "") ui.node {
+    func show() {
+        *said = tone
+    }
+
+    func with(f func()) {
+        f()
+    }
+
+    var held = show
+    var kept = entry{run=show}
+    var list = [entry{run=show}]
+    var written = [entry{run=func() { *said = tone }}]
+    ui.button #direct(text="d", @click { show() })
+    ui.button #byVar(text="v", @click { held() })
+    ui.button #byField(text="f", @click { kept.run() })
+    ui.button #byList(text="l", @click { list[0].run() })
+    ui.button #byLambda(text="w", @click { written[0].run() })
+    ui.button #byArg(text="a", @click { with(show) })
+    tone("other") {
+        ui.button #elsewhere(text="e", @click { held() })
+    }
+}
+
+component page ui.node {
+    var said = ""
+    var mode = "calm"
+    var rows = [1]
+    speaker #plain(said=&said)
+    tone(mode) {
+        speaker #one(said=&said)
+        for var r = rows {
+            speaker #many(said=&said)
+        }
+    }
+}
+
+component asks ui.node {
+    var got = ""
+    var done = false
+
+    func fetch() {
+        match var r = http.get(url="http://x.test/") {
+            ok { got = r.body }
+            failed { got = "failed" }
+        }
+        done = true
+    }
+
+    func confirm() {
+        got = "no"
+        if dialog.Alert.confirm("sure?") {
+            got = "yes"
+        }
+        done = true
+    }
+
+    func with(f func()) {
+        f()
+    }
+
+    var held = fetch
+    var kept = ask{run=fetch}
+    var list = [ask{run=fetch}, ask{run=confirm}]
+    var sure = confirm
+    ui.button #byVar(text="v", @click { held() })
+    ui.button #byField(text="f", @click { kept.run() })
+    ui.button #byList(text="l", @click { list[0].run() })
+    ui.button #byArg(text="a", @click { with(fetch) })
+    ui.button #sureVar(text="s", @click { sure() })
+    ui.button #sureList(text="t", @click { list[1].run() })
+    ui.button #sureArg(text="u", @click { with(confirm) })
+}
+
+component both ui.node {
+    page #p
+    asks #q
+}
+
+func testSetByTheTest(t test.Test, c both) {
+    t.setContext(tone, "set")
+    c.p.plain.direct.click()
+    t.assert(c.p.said == "set")
+    c.p.said = ""
+    c.p.plain.byVar.click()
+    t.assert(c.p.said == "set")
+    c.p.said = ""
+    c.p.plain.byField.click()
+    t.assert(c.p.said == "set")
+    c.p.said = ""
+    c.p.plain.byList.click()
+    t.assert(c.p.said == "set")
+    c.p.said = ""
+    c.p.plain.byLambda.click()
+    t.assert(c.p.said == "set")
+    c.p.said = ""
+    c.p.plain.byArg.click()
+    t.assert(c.p.said == "set")
+    c.p.said = ""
+    c.p.plain.elsewhere.click()
+    t.assert(c.p.said == "set")
+}
+
+func testMadeElsewhere(t test.Test, c both) {
+    c.p.plain.elsewhere.click()
+    t.assert(c.p.said == "plain")
+    c.p.one.elsewhere.click()
+    t.assert(c.p.said == "calm")
+    c.p.many[0].elsewhere.click()
+    t.assert(c.p.said == "calm")
+}
+
+func answer(r http.Request) option[http.Response] {
+    return http.Response{status=200, headers={}, body="answered"}
+}
+
+func testAnswers(t test.Test, c both) {
+    t.setContext(http.answer, answer)
+    t.setContext(dialog.answer, func(q string) => true)
+    c.q.done = false
+    c.q.byVar.click()
+    t.wait(func() => c.q.done, 5000)
+    t.assert(c.q.got == "answered")
+    c.q.done = false
+    c.q.byField.click()
+    t.wait(func() => c.q.done, 5000)
+    t.assert(c.q.got == "answered")
+    c.q.done = false
+    c.q.byList.click()
+    t.wait(func() => c.q.done, 5000)
+    t.assert(c.q.got == "answered")
+    c.q.done = false
+    c.q.byArg.click()
+    t.wait(func() => c.q.done, 5000)
+    t.assert(c.q.got == "answered")
+    c.q.done = false
+    c.q.sureVar.click()
+    t.wait(func() => c.q.done, 5000)
+    t.assert(c.q.got == "yes")
+    c.q.done = false
+    c.q.sureList.click()
+    t.wait(func() => c.q.done, 5000)
+    t.assert(c.q.got == "yes")
+    c.q.done = false
+    c.q.sureArg.click()
+    t.wait(func() => c.q.done, 5000)
+    t.assert(c.q.got == "yes")
+}
+
+ui.app {
+    both
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            both
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            both
+        }
+    }
+}
+-- changes.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component var tone = "plain"
+
+struct entry {
+    run func()
+}
+
+component speaker(said ref[string] = "") ui.node {
+    func show() {
+        *said = tone
+    }
+
+    func with(f func()) {
+        f()
+    }
+
+    var held = show
+    var kept = entry{run=show}
+    var list = [entry{run=show}]
+    var written = [entry{run=func() { *said = tone }}]
+    ui.button #direct(text="d", @click { show() })
+    ui.button #byVar(text="v", @click { held() })
+    ui.button #byField(text="f", @click { kept.run() })
+    ui.button #byList(text="l", @click { list[0].run() })
+    ui.button #byLambda(text="w", @click { written[0].run() })
+    ui.button #byArg(text="a", @click { with(show) })
+    tone("other") {
+        ui.button #elsewhere(text="e", @click { held() })
+    }
+}
+
+component page ui.node {
+    var said = ""
+    var mode = "calm"
+    var rows = [1]
+    speaker #plain(said=&said)
+    tone(mode) {
+        speaker #one(said=&said)
+        for var r = rows {
+            speaker #many(said=&said)
+        }
+    }
+}
+
+func testProviderChanges(t test.Test, c page) {
+    c.mode = "loud"
+    c.one.direct.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.one.byVar.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.one.byField.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.one.byList.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.one.byLambda.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.one.byArg.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.one.elsewhere.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+}
+
+func testProviderChangesInALoop(t test.Test, c page) {
+    c.mode = "loud"
+    c.many[0].direct.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.many[0].byVar.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.many[0].byField.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.many[0].byList.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.many[0].byLambda.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.many[0].byArg.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.many[0].elsewhere.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- made.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component var tone = "plain"
+
+component speaker(said ref[string] = "") ui.node {
+    var inner = "in"
+
+    func show() {
+        *said = tone
+    }
+
+    func idle() {}
+
+    var held = show
+    var late = idle
+    var lit = idle
+
+    func take() {
+        late = show
+        lit = func() { *said = tone }
+    }
+
+    ui.button #direct(text="d", @click { show() })
+    ui.button #byVar(text="v", @click { held() })
+    ui.button #inHandler(text="h", @click {
+        late = show
+        lit = func() { *said = tone }
+    })
+    ui.button #inFunc(text="f", @click { take() })
+    ui.button #byLate(text="l", @click { late() })
+    ui.button #byLit(text="w", @click { lit() })
+    tone(inner) {
+        ui.button #underDirect(text="ud", @click { show() })
+        ui.button #underTake(text="ut", @click { late = show })
+    }
+    ui.button #flip(text="x", @click { inner = "out" })
+}
+
+component page ui.node {
+    var said = ""
+    var mode = "calm"
+    tone(mode) {
+        speaker #one(said=&said)
+    }
+    ui.button #loud(text="loud", @click { mode = "loud" })
+}
+
+func testInit(t test.Test, c page) {
+    c.mode = "loud"
+    c.one.direct.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.one.byVar.click()
+    t.assert(c.said == "loud")
+    c.mode = "soft"
+    c.one.byVar.click()
+    t.assert(c.said == "soft")
+}
+
+func testMadeInHandler(t test.Test, c page) {
+    c.one.inHandler.click()
+    c.loud.click()
+    c.one.byLate.click()
+    t.assert(c.said == "loud")
+    c.said = ""
+    c.one.byLit.click()
+    t.assert(c.said == "loud")
+}
+
+func testMadeInFunc(t test.Test, c page) {
+    c.one.inFunc.click()
+    c.loud.click()
+    c.one.byLate.click()
+    t.assert(c.said == "calm")
+    c.said = ""
+    c.one.byLit.click()
+    t.assert(c.said == "calm")
+}
+
+func testMadeUnderOwnProvider(t test.Test, c page) {
+    c.one.underTake.click()
+    c.one.byLate.click()
+    t.assert(c.said == "in")
+    c.one.flip.click()
+    c.one.underDirect.click()
+    t.assert(c.said == "out")
+    c.said = ""
+    c.one.byLate.click()
+    t.assert(c.said == "out")
+}
+
+func testInATest(t test.Test) {
+    t.setContext(tone, "a")
+    var f = func() => tone
+    t.setContext(tone, "b")
+    t.assert(f() == "a")
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/both/1 --
+sha256:e27cff8fc178a1338f30b35cd7a20f08
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SetByTheTest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/changes.sngl/page/1 --
+sha256:c4997576b34db827c46cd170cf6f2106
+{
+  "results": [
+    {
+      "Desc": "ProviderChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/made.sngl/_/1 --
+sha256:d569943804e366e67d7743133dac4b8e
+{
+  "results": [
+    {
+      "Desc": "InATest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/android/kotlin/made.sngl/page/1 --
+sha256:0e13daa330e1b40968e1f2c65204fab7
+{
+  "results": [
+    {
+      "Desc": "Init",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInFunc",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInHandler",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeUnderOwnProvider",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/both/1 --
+sha256:f3ef6790c77520c8adad62d9f17f9952
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SetByTheTest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/changes.sngl/page/1 --
+sha256:84af02284c06149d07bf698c317baefa
+{
+  "results": [
+    {
+      "Desc": "ProviderChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/made.sngl/_/1 --
+sha256:bbbae092246c552c7f29b3f049520e03
+{
+  "results": [
+    {
+      "Desc": "InATest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/made.sngl/page/1 --
+sha256:21c0f07b2638b9c0b7c2ea0c29469fd0
+{
+  "results": [
+    {
+      "Desc": "Init",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInFunc",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInHandler",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeUnderOwnProvider",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/both/1 --
+sha256:ad683b7c99eb1db9c9651af7696db9f4
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SetByTheTest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/changes.sngl/page/1 --
+sha256:7ea75bd2c790a5abef033c89057640bd
+{
+  "results": [
+    {
+      "Desc": "ProviderChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/made.sngl/_/1 --
+sha256:6e3f8d3c6fd6ff598d21ab716a1de79c
+{
+  "results": [
+    {
+      "Desc": "InATest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/made.sngl/page/1 --
+sha256:18ecc91a45a0f1396d107b027bec5b2c
+{
+  "results": [
+    {
+      "Desc": "Init",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInFunc",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInHandler",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeUnderOwnProvider",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/both/1 --
+sha256:c2bf06ee32009dd19ae6847f9766f0ce
+{
+  "results": [
+    {
+      "Desc": "SetByTheTest",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "Answers",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/changes.sngl/page/1 --
+sha256:fe501260d509d01e42560cf6b265d10c
+{
+  "results": [
+    {
+      "Desc": "ProviderChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/made.sngl/_/1 --
+sha256:4cba660c3a89bb6f4e9fa7b155a4ad0a
+{
+  "results": [
+    {
+      "Desc": "InATest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/made.sngl/page/1 --
+sha256:81fd863b33667e4e1fa277019a264832
+{
+  "results": [
+    {
+      "Desc": "Init",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInHandler",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInFunc",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeUnderOwnProvider",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/both/1 --
+sha256:24cd06a8063d0ea2328272aa6b651f25
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SetByTheTest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/changes.sngl/page/1 --
+sha256:7d6077ce1603e3b719ba2dd0c27d6330
+{
+  "results": [
+    {
+      "Desc": "ProviderChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/both/1 --
+sha256:7503fa43f72aa69960caf6a3b9e11291
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SetByTheTest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/changes.sngl/page/1 --
+sha256:e68cfd2f086a4d1cacbc676e9863c581
+{
+  "results": [
+    {
+      "Desc": "ProviderChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/made.sngl/_/1 --
+sha256:e110e6383bab5d1d8acec562b032b90d
+{
+  "results": [
+    {
+      "Desc": "InATest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/made.sngl/page/1 --
+sha256:45eab40da858666853a85b898cbfbeff
+{
+  "results": [
+    {
+      "Desc": "Init",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInFunc",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeInHandler",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeUnderOwnProvider",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/both/1 --
+sha256:1f03580e0dc0fe59bcfa6a1c5b50c299
+{
+  "results": [
+    {
+      "Desc": "SetByTheTest",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "Answers",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/changes.sngl/page/1 --
+sha256:e45b9aa32da28ecc09a2898d696e09e2
+{
+  "results": [
+    {
+      "Desc": "ProviderChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/both/1 --
+sha256:33cb52d1af398d82d566a074fa35d9e6
+{
+  "results": [
+    {
+      "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "MadeElsewhere",
+      "Passed": true
+    },
+    {
+      "Desc": "SetByTheTest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/changes.sngl/page/1 --
+sha256:bc18a6aac17d487d4d365509458b3ce3
+{
+  "results": [
+    {
+      "Desc": "ProviderChanges",
+      "Passed": true
+    },
+    {
+      "Desc": "ProviderChangesInALoop",
+      "Passed": true
+    }
+  ]
+}

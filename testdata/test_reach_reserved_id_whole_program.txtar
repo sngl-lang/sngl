@@ -623,7 +623,7 @@ func TestClose(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.close__r0Click()
-	if !((c.closed__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.closed__inst0 == 1)") }
+	if !((c.closed__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.closed)", 1, c.closed__inst0) }
 }
 
 func TestOther(t *testing.T) {
@@ -631,7 +631,7 @@ func TestOther(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.incClick()
-	if !((c.n__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.n__inst0 == 1)") }
+	if !((c.n__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.n)", 1, c.n__inst0) }
 }
 
 
@@ -784,7 +784,7 @@ func TestClose(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.close__r0Click()
-	if !((c.closed__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.closed__inst0 == 1)") }
+	if !((c.closed__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.closed)", 1, c.closed__inst0) }
 }
 
 func TestOther(t *testing.T) {
@@ -792,7 +792,7 @@ func TestOther(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.incClick()
-	if !((c.n__inst0 == 1)) { t.Errorf("assert failed: %s", "(c.n__inst0 == 1)") }
+	if !((c.n__inst0 == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.n)", 1, c.n__inst0) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3866,8 +3866,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3991,7 +3993,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("close")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.closed__inst0 == 1)", (c.closed__inst0 == 1))
+        if (!((c.closed__inst0 == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.closed__inst0) + " (c.closed)")
     }
 
     @Test fun testOther() {
@@ -4000,7 +4002,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("inc")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.n__inst0 == 1)", (c.n__inst0 == 1))
+        if (!((c.n__inst0 == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.n__inst0) + " (c.n)")
     }
 
 }
@@ -4077,12 +4079,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:afb3eee9812e002de3af3e2e18802ee1
+pass sha256:66fd82bf0e67264c7732dec52e52498c
 -- run/go/fyne --
-pass sha256:936a952bfd721b15c164fba5a56ca323
+pass sha256:4dccb569cb0d18cb0fe6e0796cad5dd1
 -- run/go/gtk4 --
 pass sha256:b66347070c1ec2c7d06ac324011d4ee7
 -- run/kotlin/android --
-pass sha256:81fb9640e52cc815aab8755887433185
+pass sha256:a15ba2c8c339fca4d0a0d391e3c5d757
 -- run/none/html --
 pass sha256:0fe247f472eac8af2cf3f6a900d2b57a

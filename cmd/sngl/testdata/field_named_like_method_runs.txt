@@ -37,7 +37,7 @@ func testAFieldNamedLikeAMethod(t test.Test, c page) {
     t.assert(c.label[0][1] != null && c.label[0][1].value == "y")
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:756be6337499d7e497f54d1dea960ce4
+sha256:6c7926df2dfb227b3f4b987fce1ba116
 {
   "results": [
     {

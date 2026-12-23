@@ -1,0 +1,160 @@
+# A block holding a `var` is built at run time. What it pushes onto a list of
+# the component around it reaches that component, a `go`'s history included.
+# html loads a document per page, so its `back` is the browser's.
+
+sngl test --platform=none push.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+sngl test --platform=html --run Push push.sngl
+stdout '^ok +1 tests?, 0 failures$'
+
+sngl test --platform=bubbletea push.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+sngl test --platform=fyne push.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+sngl test --target=gtk push.sngl
+stdout '^ok +2 tests?, 0 failures$'
+
+-- push.sngl --
+import go "sngl:language/go"
+import nav "sngl:ui/nav"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component held ui.node {
+    var items = ["a"]
+    var on = true
+
+    if on {
+        var c = 0
+        ui.button #add(text="{c}", @click {
+            c += 1
+            items.push("n{c}")
+        })
+    }
+    ui.text(value="{items.length()}")
+}
+
+component shell ui.node {
+    nav.stack #pages {
+        nav.page #home(href="/", title="Home") {
+            var c = 0
+            ui.button #toAbout(text="About{c}", @click {
+                c += 1
+                pages.go(about)
+            })
+        }
+        nav.page #about(href="/about", title="About") {
+            ui.button #home2(text="back", @click { pages.back() })
+        }
+    }
+    ui.text(value="{pages.canGoBack()}")
+}
+
+func testPush(t test.Test, c held) {
+    if c.add != null {
+        c.add.click()
+    }
+    if c.add != null {
+        c.add.click()
+    }
+    t.assert(c.items == ["a", "n1", "n2"])
+}
+
+func testBack(t test.Test, c shell) {
+    if c.toAbout != null {
+        c.toAbout.click()
+    }
+    t.assert(c.pages.canGoBack())
+    if c.home2 != null {
+        c.home2.click()
+    }
+    t.assert(!c.pages.canGoBack())
+}
+
+ui.app #app {
+    held()
+    shell()
+}
+
+go.main #gtk {
+    gtk4.app {
+        ui.window {
+            held()
+            shell()
+        }
+    }
+}
+-- testrun/bubbletea/go/push.sngl/held/1 --
+sha256:3a8c3fcc252f3c90026d765fb3c2e362
+{
+  "results": [
+    {
+      "Desc": "Push",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/push.sngl/shell/1 --
+sha256:7ff67bdfa719eafc59379f4eb8842396
+{
+  "results": [
+    {
+      "Desc": "Back",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/push.sngl/held/1 --
+sha256:152834c49c01833e9ab2ff241d4c29ca
+{
+  "results": [
+    {
+      "Desc": "Push",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/push.sngl/shell/1 --
+sha256:dd47b853e9de7683e3e997d49d630808
+{
+  "results": [
+    {
+      "Desc": "Back",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/push.sngl/held/1 --
+sha256:7c2a45537a5755b08ea8e8ab9b513663
+{
+  "results": [
+    {
+      "Desc": "Push",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/push.sngl/shell/1 --
+sha256:35ae2c83e3d8b02f15ac0da05c0a6ae6
+{
+  "results": [
+    {
+      "Desc": "Back",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/push.sngl/held/1 --
+sha256:9470da4e6c0f25571d579cea7dda742f
+{
+  "results": [
+    {
+      "Desc": "Push",
+      "Passed": true
+    }
+  ]
+}

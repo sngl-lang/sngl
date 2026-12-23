@@ -1,0 +1,400 @@
+# A row's @mount writes a page var the page's own `#sum`, after the loop, and
+# every other row read. The mount named `#sum` through the row's record:
+# exported on fyne, `c.__model.Sum`, and with no symbol at all in C, so neither
+# built. On gtk4 and win32 the rows were settled inside the page's first build,
+# where the label a mount patched was not made yet, and GTK was handed a null
+# widget. Their first settles are held until the build ends, in the order the
+# rows were built (order.sngl; bubbletea and android settle one effect's copies
+# before the next effect's).
+#
+# greeter's @unmount reads nothing of the copy it is of, where its @mount does:
+# bubbletea's handler declared the copy's key and never read it.
+
+sngl test --platform=none app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=html app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=bubbletea app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=fyne app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=gtk4 app.sngl
+stdout '^ok +4 tests, 0 failures$'
+! stderr 'CRITICAL'
+
+sngl test --target cgtk4 app.sngl
+stdout '^ok +4 tests, 0 failures$'
+! stderr 'CRITICAL'
+
+sngl test --platform=win32 app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --target cwin32 app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=android app.sngl
+stdout '^ok +4 tests, 0 failures$'
+
+sngl test --platform=none order.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=html order.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=fyne order.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --platform=gtk4 order.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+sngl test --target cgtk4 order.sngl
+stdout '^ok +1 tests, 0 failures$'
+
+-- app.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+import win32 "sngl:platform/win32"
+
+var total = 0
+
+component row(name = "") ui.node {
+    var label = name + ":"
+    effect(
+        on = name,
+        @mount { total = total + 1 },
+        @unmount { total = total - 1 },
+    )
+    ui.button #b(text="{label} {total}", @click { total = total + 10 })
+}
+
+var greeted list[string] = []
+
+// Its @mount reads the copy it is of and its @unmount does not.
+component greeter(name = "") ui.node {
+    var taps = 0
+    effect(@mount { greeted.push(name) }, @unmount { total = total - 100 })
+    ui.button #tap(text="{taps}", @click { taps += 1 })
+}
+
+component main ui.node {
+    var labels list[string] = ["a", "b"]
+    ui.vbox {
+        for var l = labels {
+            row #r(name=l)
+            greeter #g(name=l)
+        }
+        ui.text #sum(value="{total}")
+    }
+}
+
+func testLoad(t test.Test, c main) {
+    t.assert(c.sum.value == "2")
+    t.assert(c.r[0].b.text == "a: 2")
+    t.assert(c.r[1].b.text == "b: 2")
+}
+
+func testClick(t test.Test, c main) {
+    c.r[0].b.click()
+    t.assert(c.sum.value == "12")
+    t.assert(c.r[1].b.text == "b: 12")
+    t.assert(c.r[0].b.text == "a: 12")
+}
+
+func testABracketReadsItsCopyInOneHandlerOnly(t test.Test, c main) {
+    t.assert(greeted.format(",") == "a,b")
+    c.labels.remove(1)
+    t.assert(c.sum.value == "-99")
+}
+
+func testARowAddedLaterMounts(t test.Test, c main) {
+    c.labels.push("d")
+    t.assert(c.sum.value == "3")
+    c.labels.remove(0)
+    t.assert(c.sum.value == "-98")
+    t.assert(c.r[0].b.text == "b: -98")
+}
+
+ui.app {
+    main()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main()
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            main()
+        }
+    }
+}
+-- order.sngl --
+import c "sngl:language/c"
+import gtk4 "sngl:platform/gtk4"
+import test "sngl:test"
+import ui "sngl:ui"
+
+var log list[string] = []
+
+component row(name = "") ui.node {
+    var taps = 0
+    effect(@mount { log.push("row " + name) })
+    ui.button #b(text="{taps}", @click { taps += 1 })
+}
+
+component box(name = "") ui.node {
+    var taps = 0
+    effect(@mount { log.push("box " + name) })
+    ui.button #b(text="{taps}", @click { taps += 1 })
+}
+
+component main ui.node {
+    var labels = ["a", "b"]
+    for var l = labels {
+        row(name=l)
+        box(name=l)
+    }
+}
+
+func testMountsRunInOrder(t test.Test, c main) {
+    t.assert(log.format(", ") == "row a, box a, row b, box b")
+}
+
+ui.app {
+    main()
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            main()
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:13c900f2ec61d436700e086d48e22a58
+{
+  "results": [
+    {
+      "Desc": "ABracketReadsItsCopyInOneHandlerOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowAddedLaterMounts",
+      "Passed": true
+    },
+    {
+      "Desc": "Click",
+      "Passed": true
+    },
+    {
+      "Desc": "Load",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:32479aaedb03d6e72e8d1b578d2817a6
+{
+  "results": [
+    {
+      "Desc": "ABracketReadsItsCopyInOneHandlerOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowAddedLaterMounts",
+      "Passed": true
+    },
+    {
+      "Desc": "Click",
+      "Passed": true
+    },
+    {
+      "Desc": "Load",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:802eec01cf9e7c3ba53515a9faefe6f3
+{
+  "results": [
+    {
+      "Desc": "ABracketReadsItsCopyInOneHandlerOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowAddedLaterMounts",
+      "Passed": true
+    },
+    {
+      "Desc": "Click",
+      "Passed": true
+    },
+    {
+      "Desc": "Load",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/order.sngl/main/1 --
+sha256:c42a939a109053b49c19bc6791f8b5c5
+{
+  "results": [
+    {
+      "Desc": "MountsRunInOrder",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/main/1 --
+sha256:92d6a361a6d6c42d00c9c754ccaab5b8
+{
+  "results": [
+    {
+      "Desc": "Load",
+      "Passed": true
+    },
+    {
+      "Desc": "Click",
+      "Passed": true
+    },
+    {
+      "Desc": "ABracketReadsItsCopyInOneHandlerOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowAddedLaterMounts",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/order.sngl/main/1 --
+sha256:02de90c0c9bea3a9ab594f13ff8b357c
+{
+  "results": [
+    {
+      "Desc": "MountsRunInOrder",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:c421a4fc11f71629069eb02cbd2911c0
+{
+  "results": [
+    {
+      "Desc": "ABracketReadsItsCopyInOneHandlerOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowAddedLaterMounts",
+      "Passed": true
+    },
+    {
+      "Desc": "Click",
+      "Passed": true
+    },
+    {
+      "Desc": "Load",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/order.sngl/main/1 --
+sha256:046b27138607da87d5485d0d502d8ee8
+{
+  "results": [
+    {
+      "Desc": "MountsRunInOrder",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:619026fd73980ab0bd6bc7732177770a
+{
+  "results": [
+    {
+      "Desc": "ABracketReadsItsCopyInOneHandlerOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowAddedLaterMounts",
+      "Passed": true
+    },
+    {
+      "Desc": "Click",
+      "Passed": true
+    },
+    {
+      "Desc": "Load",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/order.sngl/main/1 --
+sha256:2b125c1c19f841e1467e98fff6dac49c
+{
+  "results": [
+    {
+      "Desc": "MountsRunInOrder",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/main/1 --
+sha256:9075885b56df6d8b343fff654a3e81ac
+{
+  "results": [
+    {
+      "Desc": "Load",
+      "Passed": true
+    },
+    {
+      "Desc": "Click",
+      "Passed": true
+    },
+    {
+      "Desc": "ABracketReadsItsCopyInOneHandlerOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowAddedLaterMounts",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/main/1 --
+sha256:85c43fb3bd392a16abed647971b8832d
+{
+  "results": [
+    {
+      "Desc": "ABracketReadsItsCopyInOneHandlerOnly",
+      "Passed": true
+    },
+    {
+      "Desc": "ARowAddedLaterMounts",
+      "Passed": true
+    },
+    {
+      "Desc": "Click",
+      "Passed": true
+    },
+    {
+      "Desc": "Load",
+      "Passed": true
+    }
+  ]
+}

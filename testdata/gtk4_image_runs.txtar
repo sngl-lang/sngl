@@ -258,6 +258,7 @@ icon 5 files 1
 #include "sngl_gtk.h"
 #include <string.h>
 #include <stdlib.h>
+#include <stdint.h>
 
 typedef struct s___ref_float s___ref_float;
 typedef struct s_builtin__color s_builtin__color;
@@ -271,6 +272,7 @@ typedef struct sngl_list_int sngl_list_int;
 typedef struct sngl_list_bool sngl_list_bool;
 typedef struct s___file_state0__inst s___file_state0__inst;
 typedef struct sngl_list___file_state0__inst sngl_list___file_state0__inst;
+typedef struct sngl_map_string____file_state0__inst sngl_map_string____file_state0__inst;
 typedef struct sngl_lambda1_env sngl_lambda1_env;
 typedef struct s_platform_gtk4___ImageSourceState s_platform_gtk4___ImageSourceState;
 typedef struct sngl_fn_cairo_t_p__void sngl_fn_cairo_t_p__void;
@@ -351,7 +353,7 @@ typedef struct s___lambda2_caps s___lambda2_caps;
 typedef struct s___lambda3_caps s___lambda3_caps;
 typedef struct s___lambda4_caps s___lambda4_caps;
 typedef struct s___lambda5_caps s___lambda5_caps;
-typedef struct sngl_lambda66_env sngl_lambda66_env;
+typedef struct sngl_lambda67_env sngl_lambda67_env;
 typedef struct s___lambda0_caps__env s___lambda0_caps__env;
 typedef struct s___lambda1_caps__env s___lambda1_caps__env;
 typedef struct s___lambda2_caps__env s___lambda2_caps__env;
@@ -429,6 +431,7 @@ typedef struct s___file_state0__inst {
 	bool __effects1_torn;
 	int64_t __effects1_steps;
 	GtkWidget * __root;
+	sngl_string __ticket;
 	GtkWidget * __n0;
 } s___file_state0__inst;
 
@@ -437,6 +440,14 @@ typedef struct sngl_list___file_state0__inst {
 	int64_t len;
 	int64_t cap;
 } sngl_list___file_state0__inst;
+
+typedef struct sngl_map_string____file_state0__inst {
+	sngl_string *keys;
+	s___file_state0__inst * *vals;
+	int64_t len;
+	int64_t cap;
+	uint32_t *idx;
+} sngl_map_string____file_state0__inst;
 
 typedef struct sngl_lambda1_env {
 	sngl_env hdr;
@@ -913,9 +924,9 @@ typedef struct s___lambda5_caps {
 	s___ref_float * width;
 } s___lambda5_caps;
 
-typedef struct sngl_lambda66_env {
+typedef struct sngl_lambda67_env {
 	sngl_env hdr;
-} sngl_lambda66_env;
+} sngl_lambda67_env;
 
 typedef struct s___lambda0_caps__env {
 	sngl_env hdr;
@@ -1241,6 +1252,7 @@ static void s___renderSlot1(GtkWidget * parent);
 static void sngl_lambda54(void *env_, cairo_t * ctx);
 static void s_language_c__free(char * s);
 static s___file_state0__inst * s___file_state0__new(sngl_string path);
+static void sngl_map_string____file_state0__inst__unshare(sngl_map_string____file_state0__inst *l);
 static void s___file_state0__effect3_unmount(s___file_state0__inst * __self);
 static void s___file_state0__effect3_down(s___file_state0__inst * __self);
 static void s___file_state0__effect3_up(s___file_state0__inst * __self);
@@ -1250,6 +1262,7 @@ static void s___file_state0__effects1_settle(s___file_state0__inst * __self);
 static void s___file_state0__snglTeardown(s___file_state0__inst * __self);
 static void s___file_state0__set_path(s___file_state0__inst * __self, sngl_string __v);
 static void s___file_state0__destroy(s___file_state0__inst * __self);
+static void s___settleHeld(void);
 static void s___lambda0(s___lambda0_caps state, bool __visible);
 static void s___lambda1(s___lambda1_caps state);
 static void s___lambda2(s___lambda2_caps state);
@@ -1264,7 +1277,8 @@ static void s___ref_string__release(void *p);
 static void s___ref_string__rekeep(void *p);
 static void s___ref_bool__release(void *p);
 static void s___ref_bool__rekeep(void *p);
-static void sngl_lambda66(void *env_);
+static void sngl_lambda67(void *env_);
+static sngl_map_string____file_state0__inst sngl_map_string____file_state0__inst__keep(sngl_map_string____file_state0__inst v);
 static s___lambda0_caps s___lambda0_caps__keep(s___lambda0_caps v);
 static void s___lambda0_caps__drop(s___lambda0_caps v);
 static void s___lambda0_caps__visit(s___lambda0_caps v, sngl_visit fn);
@@ -2540,6 +2554,208 @@ static void sngl_list___file_state0__inst_push(sngl_list___file_state0__inst *l,
 	l->data[l->len++] = v;
 }
 
+static uint64_t sngl_mapidx_mix(uint64_t h) {
+	h ^= h >> 33;
+	h *= UINT64_C(0xff51afd7ed558ccd);
+	h ^= h >> 33;
+	h *= UINT64_C(0xc4ceb9fe1a85ec53);
+	h ^= h >> 33;
+	return h;
+}
+
+static uint64_t sngl_mapidx_bytes(const void *p, size_t n) {
+	const unsigned char *b = p;
+	uint64_t h = UINT64_C(14695981039346656037);
+	for (size_t i = 0; i < n; i++) {
+		h ^= b[i];
+		h *= UINT64_C(1099511628211);
+	}
+	return sngl_mapidx_mix(h);
+}
+
+static uint64_t sngl_mapidx_word(const void *p, size_t n) {
+	if (n > sizeof(uint64_t)) {
+		return sngl_mapidx_bytes(p, n);
+	}
+	uint64_t x = 0;
+	memcpy(&x, p, n);
+	return sngl_mapidx_mix(x);
+}
+
+static uint64_t sngl_mapidx_join(uint64_t h, uint64_t x) {
+	return sngl_mapidx_mix(h ^ (x + UINT64_C(0x9e3779b97f4a7c15) + (h << 6) + (h >> 2)));
+}
+
+static uint64_t sngl_mapidx_float(double x) {
+	if (x == 0) {
+		return 0;
+	}
+	return sngl_mapidx_bytes(&x, sizeof x);
+}
+
+static size_t sngl_mapidx_slots(int64_t cap) {
+	if (cap <= 8) {
+		return 0;
+	}
+	size_t n = 32;
+	while (n < (size_t)cap * 2) {
+		n *= 2;
+	}
+	return n;
+}
+
+static size_t sngl_mapidx_at(size_t key, int64_t cap) {
+	return (key * (size_t)(cap + 1) + 7) & ~(size_t)7;
+}
+
+static int64_t sngl_map_string____file_state0__inst_find(sngl_map_string____file_state0__inst m, sngl_string k) {
+	if (m.idx == NULL) {
+		for (int64_t i = 0; i < m.len; i++) {
+			if (sngl_string_eq(m.keys[i], k)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+	uint64_t mask = m.idx[-2];
+	for (uint64_t s = sngl_mapidx_bytes((k).ptr, (k).len) & mask;; s = (s + 1) & mask) {
+		uint32_t p = m.idx[s];
+		if (p == 0) {
+			return -1;
+		}
+		if ((int64_t)p <= m.len && sngl_string_eq(m.keys[p - 1], k)) {
+			return (int64_t)p - 1;
+		}
+	}
+}
+
+static size_t sngl_map_string____file_state0__inst_keys_size(int64_t cap) {
+	size_t n = sngl_mapidx_slots(cap);
+	return sngl_mapidx_at(sizeof(sngl_string), cap) + (n == 0 ? 0 : sizeof(uint32_t) * (2 + n));
+}
+
+static void sngl_map_string____file_state0__inst_index_put(sngl_map_string____file_state0__inst *m, int64_t i) {
+	uint64_t mask = m->idx[-2];
+	if (((uint64_t)m->idx[-1] + 1) * 2 > mask + 1) {
+		m->idx = NULL;
+		return;
+	}
+	m->idx[-1]++;
+	for (uint64_t s = sngl_mapidx_bytes((m->keys[i]).ptr, (m->keys[i]).len) & mask;; s = (s + 1) & mask) {
+		if (m->idx[s] == 0) {
+			m->idx[s] = (uint32_t)(i + 1);
+			return;
+		}
+	}
+}
+
+static void sngl_map_string____file_state0__inst_reindex(sngl_map_string____file_state0__inst *m) {
+	size_t n = sngl_mapidx_slots(m->cap);
+	if (n == 0) {
+		m->idx = NULL;
+		return;
+	}
+	uint32_t *h = (uint32_t *)(void *)((char *)m->keys + sngl_mapidx_at(sizeof(sngl_string), m->cap));
+	memset(h, 0, sizeof(uint32_t) * (2 + n));
+	h[0] = (uint32_t)(n - 1);
+	m->idx = h + 2;
+	for (int64_t i = 0; i < m->len; i++) {
+		sngl_map_string____file_state0__inst_index_put(m, i);
+	}
+}
+
+static void sngl_map_string____file_state0__inst__unshare(sngl_map_string____file_state0__inst *l) {
+	if (!sngl_shared(l->keys)) {
+		return;
+	}
+	sngl_map_string____file_state0__inst v = *l;
+	sngl_let_go_shared_map(v.keys, v.vals);
+	sngl_string *keys = sngl_keep_alloc(sngl_map_string____file_state0__inst_keys_size(v.len));
+	if (v.len > 0) {
+		memcpy(keys, v.keys, sizeof(sngl_string) * (size_t)v.len);
+	}
+	v.keys = keys;
+	sngl_kept_len(keys, v.len);
+	s___file_state0__inst * *vals = sngl_keep_alloc(sizeof(s___file_state0__inst *) * (size_t)(v.len + 1));
+	if (v.len > 0) {
+		memcpy(vals, v.vals, sizeof(s___file_state0__inst *) * (size_t)v.len);
+	}
+	v.vals = vals;
+	sngl_kept_len(vals, v.len);
+	v.cap = v.len;
+	for (int64_t i = 0; i < v.len; i++) {
+		v.keys[i] = sngl_string_keep(v.keys[i]);
+	}
+	sngl_map_string____file_state0__inst_reindex(&v);
+	*l = v;
+}
+
+static s___file_state0__inst * *sngl_map_string____file_state0__inst_slot_kept(sngl_map_string____file_state0__inst *m, sngl_string k) {
+	sngl_map_string____file_state0__inst__unshare(m);
+	int64_t i = sngl_map_string____file_state0__inst_find(*m, k);
+	if (i >= 0) {
+		return &m->vals[i];
+	}
+	if (m->len == m->cap) {
+		int64_t cap = m->cap < 4 ? 4 : m->cap * 2;
+		sngl_string *keys = sngl_keep_alloc(sngl_map_string____file_state0__inst_keys_size(cap));
+		s___file_state0__inst * *vals = sngl_keep_alloc(sizeof(s___file_state0__inst *) * (size_t)cap);
+		if (m->len > 0) {
+			memcpy(keys, m->keys, sizeof(sngl_string) * (size_t)m->len);
+			memcpy(vals, m->vals, sizeof(s___file_state0__inst *) * (size_t)m->len);
+		}
+		sngl_drop(m->keys);
+		sngl_drop(m->vals);
+		m->keys = keys;
+		m->vals = vals;
+		m->cap = cap;
+		sngl_map_string____file_state0__inst_reindex(m);
+	}
+	m->keys[m->len] = sngl_string_keep(k);
+	memset(&m->vals[m->len], 0, sizeof(s___file_state0__inst *));
+	m->len++;
+	if (m->idx != NULL) {
+		sngl_map_string____file_state0__inst_index_put(m, m->len - 1);
+	}
+	sngl_kept_len(m->keys, m->len);
+	sngl_kept_len(m->vals, m->len);
+	return &m->vals[m->len - 1];
+}
+
+static void sngl_map_string____file_state0__inst_remove_kept(sngl_map_string____file_state0__inst *m, sngl_string k) {
+	int64_t i = sngl_map_string____file_state0__inst_find(*m, k);
+	if (i < 0) {
+		return;
+	}
+	sngl_map_string____file_state0__inst__unshare(m);
+	sngl_string *keys = sngl_keep_alloc(sngl_map_string____file_state0__inst_keys_size(m->len));
+	s___file_state0__inst * *vals = sngl_keep_alloc(sizeof(s___file_state0__inst *) * (size_t)m->len);
+	memcpy(keys, m->keys, sizeof(sngl_string) * (size_t)i);
+	memcpy(vals, m->vals, sizeof(s___file_state0__inst *) * (size_t)i);
+	memcpy(keys + i, m->keys + i + 1, sizeof(sngl_string) * (size_t)(m->len - i - 1));
+	memcpy(vals + i, m->vals + i + 1, sizeof(s___file_state0__inst *) * (size_t)(m->len - i - 1));
+	sngl_drop((m->keys[i]).ptr);
+	sngl_drop(m->keys);
+	sngl_drop(m->vals);
+	m->cap = m->len;
+	m->len--;
+	m->keys = keys;
+	m->vals = vals;
+	sngl_map_string____file_state0__inst_reindex(m);
+	sngl_kept_len(m->keys, m->len);
+	sngl_kept_len(m->vals, m->len);
+}
+
+static s___file_state0__inst * sngl_map_string____file_state0__inst_at(sngl_map_string____file_state0__inst m, sngl_string k) {
+	int64_t i = sngl_map_string____file_state0__inst_find(m, k);
+	if (i < 0) {
+		s___file_state0__inst * zero;
+		memset(&zero, 0, sizeof zero);
+		return zero;
+	}
+	return m.vals[i];
+}
+
 static void s___ref_float__release(void *p) {
 	s___ref_float *b = p;
 	(void)b;
@@ -2580,6 +2796,29 @@ static void s___ref_bool__release(void *p) {
 static void s___ref_bool__rekeep(void *p) {
 	s___ref_bool *b = p;
 	(void)b;
+}
+
+static sngl_map_string____file_state0__inst sngl_map_string____file_state0__inst__keep(sngl_map_string____file_state0__inst v) {
+	if (!sngl_share_map(v.keys, v.vals, v.len)) {
+		sngl_string *keys = sngl_keep_alloc(sngl_map_string____file_state0__inst_keys_size(v.len));
+		if (v.len > 0) {
+			memcpy(keys, v.keys, sizeof(sngl_string) * (size_t)v.len);
+		}
+		v.keys = keys;
+		sngl_kept_len(keys, v.len);
+		s___file_state0__inst * *vals = sngl_keep_alloc(sizeof(s___file_state0__inst *) * (size_t)(v.len + 1));
+		if (v.len > 0) {
+			memcpy(vals, v.vals, sizeof(s___file_state0__inst *) * (size_t)v.len);
+		}
+		v.vals = vals;
+		sngl_kept_len(vals, v.len);
+		v.cap = v.len;
+		for (int64_t i = 0; i < v.len; i++) {
+			v.keys[i] = sngl_string_keep(v.keys[i]);
+		}
+		sngl_map_string____file_state0__inst_reindex(&v);
+	}
+	return v;
 }
 
 static s___lambda0_caps s___lambda0_caps__keep(s___lambda0_caps v) {
@@ -2929,6 +3168,9 @@ static sngl_list_GtkWidget_p s___slot1;
 static GtkWidget * s___anchor1;
 static bool s___rendering1;
 static bool s___renderAgain1;
+static bool s___building;
+static int64_t s___heldTickets;
+static sngl_map_string____file_state0__inst s___held___file_state0;
 static GtkWidget * s_main__r0;
 static GtkWidget * s_frame;
 static GtkWidget * s_frame__1;
@@ -6312,12 +6554,23 @@ static void s_language_c__free(char * s) {
 }
 
 static s___file_state0__inst * s___file_state0__new(sngl_string path) {
-	s___file_state0__inst * __self = ((s___file_state0__inst *)sngl_keep_copy(&(s___file_state0__inst[]){(s___file_state0__inst){.__prop_path = sngl_string_keep(path), .__effect3_live = sngl_list_bool__keep(((sngl_list_bool){0})), .__effect3_desired = sngl_list_bool__keep(((sngl_list_bool){0})), .__effect4_key = sngl_string_keep(SNGL_STR("")), .__effect4_dirty = false, .__effects1_settling = false, .__effects1_pending = false, .__effects1_torn = false, .__effects1_steps = 0}}, sizeof(s___file_state0__inst)));
+	s___file_state0__inst * __self = ((s___file_state0__inst *)sngl_keep_copy(&(s___file_state0__inst[]){(s___file_state0__inst){.__prop_path = sngl_string_keep(path), .__effect3_live = sngl_list_bool__keep(((sngl_list_bool){0})), .__effect3_desired = sngl_list_bool__keep(((sngl_list_bool){0})), .__effect4_key = sngl_string_keep(SNGL_STR("")), .__effect4_dirty = false, .__effects1_settling = false, .__effects1_pending = false, .__effects1_torn = false, .__effects1_steps = 0, .__ticket = sngl_string_keep(SNGL_STR(""))}}, sizeof(s___file_state0__inst)));
 	__self->picture__inst1 = s_platform_gtk4__loadPicture(__self->__prop_path);
 	__self->__n0 = (GtkWidget *)(s_platform_gtk4___imageSourceNew());
 	s_platform_gtk4___rtImageUrlSetUrl(__self->__n0, __self->__prop_path);
 	s_platform_gtk4___rtImageUrlSetPicture(__self->__n0, __self->picture__inst1);
-	s___file_state0__effects1_settle(__self);
+	if (s___building) {
+		s___heldTickets = (s___heldTickets + 1);
+		{
+	sngl_string __kept57 = sngl_string_keep(sngl_int_format((int64_t)(s___heldTickets)));
+	sngl_string *__slot57 = &(__self->__ticket);
+	sngl_drop((*__slot57).ptr);
+	*__slot57 = __kept57;
+}
+		(*sngl_map_string____file_state0__inst_slot_kept(&(s___held___file_state0), __self->__ticket)) = __self;
+	} else {
+		s___file_state0__effects1_settle(__self);
+	}
 	__self->__root = __self->__n0;
 	return __self;
 }
@@ -6328,13 +6581,13 @@ static void s___file_state0__effect3_unmount(s___file_state0__inst * __self) {
 
 static void s___file_state0__effect3_down(s___file_state0__inst * __self) {
 	{
-	sngl_list_bool __kept57 = sngl_list_bool__keep(((sngl_list_bool){0}));
-	sngl_list_bool *__slot57 = &(__self->__effect3_desired);
-	sngl_list_bool__drop(*__slot57);
-	*__slot57 = __kept57;
+	sngl_list_bool __kept58 = sngl_list_bool__keep(((sngl_list_bool){0}));
+	sngl_list_bool *__slot58 = &(__self->__effect3_desired);
+	sngl_list_bool__drop(*__slot58);
+	*__slot58 = __kept58;
 }
 	sngl_list_bool_push_kept(&(__self->__effect3_desired), true);
-	for (struct { sngl_list_bool l; int64_t i; } __loop58 = {__self->__effect3_live, 0}; __loop58.i < __loop58.l.len; __loop58.i++) { int64_t __effect3_i = __loop58.i; bool _ = __loop58.l.data[__loop58.i];
+	for (struct { sngl_list_bool l; int64_t i; } __loop59 = {__self->__effect3_live, 0}; __loop59.i < __loop59.l.len; __loop59.i++) { int64_t __effect3_i = __loop59.i; bool _ = __loop59.l.data[__loop59.i];
 		int64_t __effect3_j = (((__self->__effect3_live).len - 1) - __effect3_i);
 		if (__effect3_j >= (__self->__effect3_desired).len) {
 			s___file_state0__effect3_unmount(__self);
@@ -6348,22 +6601,22 @@ static void s___file_state0__effect3_down(s___file_state0__inst * __self) {
 
 static void s___file_state0__effect3_up(s___file_state0__inst * __self) {
 	{
-	sngl_list_bool __kept59 = sngl_list_bool__keep(__self->__effect3_desired);
-	sngl_list_bool *__slot59 = &(__self->__effect3_live);
-	sngl_list_bool__drop(*__slot59);
-	*__slot59 = __kept59;
+	sngl_list_bool __kept60 = sngl_list_bool__keep(__self->__effect3_desired);
+	sngl_list_bool *__slot60 = &(__self->__effect3_live);
+	sngl_list_bool__drop(*__slot60);
+	*__slot60 = __kept60;
 }
 }
 
 static void s___file_state0__effect3_teardown(s___file_state0__inst * __self) {
-	for (struct { sngl_list_bool l; int64_t i; } __loop60 = {__self->__effect3_live, 0}; __loop60.i < __loop60.l.len; __loop60.i++) {
+	for (struct { sngl_list_bool l; int64_t i; } __loop61 = {__self->__effect3_live, 0}; __loop61.i < __loop61.l.len; __loop61.i++) {
 		s___file_state0__effect3_unmount(__self);
 	}
 	{
-	sngl_list_bool __kept61 = sngl_list_bool__keep(((sngl_list_bool){0}));
-	sngl_list_bool *__slot61 = &(__self->__effect3_live);
-	sngl_list_bool__drop(*__slot61);
-	*__slot61 = __kept61;
+	sngl_list_bool __kept62 = sngl_list_bool__keep(((sngl_list_bool){0}));
+	sngl_list_bool *__slot62 = &(__self->__effect3_live);
+	sngl_list_bool__drop(*__slot62);
+	*__slot62 = __kept62;
 }
 }
 
@@ -6389,10 +6642,10 @@ static void s___file_state0__effects1_settle(s___file_state0__inst * __self) {
 				if (__self->__effect4_dirty) {
 					__self->__effect4_dirty = false;
 					{
-	sngl_string __kept62 = sngl_string_keep(__self->__prop_path);
-	sngl_string *__slot62 = &(__self->__effect4_key);
-	sngl_drop((*__slot62).ptr);
-	*__slot62 = __kept62;
+	sngl_string __kept63 = sngl_string_keep(__self->__prop_path);
+	sngl_string *__slot63 = &(__self->__effect4_key);
+	sngl_drop((*__slot63).ptr);
+	*__slot63 = __kept63;
 }
 					s___file_state0__effect4_update(__self);
 				}
@@ -6418,22 +6671,38 @@ static void s___file_state0__set_path(s___file_state0__inst * __self, sngl_strin
 	}
 	__self->__effect4_dirty = true;
 	{
-	sngl_string __kept63 = sngl_string_keep(__v);
-	sngl_string *__slot63 = &(__self->__prop_path);
-	sngl_drop((*__slot63).ptr);
-	*__slot63 = __kept63;
+	sngl_string __kept64 = sngl_string_keep(__v);
+	sngl_string *__slot64 = &(__self->__prop_path);
+	sngl_drop((*__slot64).ptr);
+	*__slot64 = __kept64;
 }
 	s_platform_gtk4___rtImageUrlSetUrl(__self->__n0, __self->__prop_path);
 	s___file_state0__effects1_settle(__self);
 }
 
 static void s___file_state0__destroy(s___file_state0__inst * __self) {
+	sngl_map_string____file_state0__inst_remove_kept(&(s___held___file_state0), __self->__ticket);
 	s___file_state0__snglTeardown(__self);
 	sngl_drop((__self->__prop_path).ptr);
 	sngl_list_bool__drop(__self->__effect3_live);
 	sngl_list_bool__drop(__self->__effect3_desired);
 	sngl_drop((__self->__effect4_key).ptr);
+	sngl_drop((__self->__ticket).ptr);
 	sngl_drop(__self);
+}
+
+static void s___settleHeld(void) {
+	s___building = false;
+	int64_t __at = 0;
+	while (__at < s___heldTickets) {
+		__at = (__at + 1);
+		sngl_string __key = sngl_int_format((int64_t)(__at));
+		if (sngl_map_string____file_state0__inst_find(s___held___file_state0, __key) >= 0) {
+			s___file_state0__inst * __inst = sngl_map_string____file_state0__inst_at(s___held___file_state0, __key);
+			sngl_map_string____file_state0__inst_remove_kept(&(s___held___file_state0), __key);
+			s___file_state0__effects1_settle(__inst);
+		}
+	}
 }
 
 static void s___lambda0(s___lambda0_caps state, bool __visible) {
@@ -6452,20 +6721,20 @@ static void s___lambda2(s___lambda2_caps state) {
 static void s___lambda3(s___lambda3_caps state) {
 	sngl_string __held_e_message = s_platform_gtk4__imageFailure(state.frame);
 	{
-	sngl_string __kept64 = sngl_string_keep(__held_e_message);
-	sngl_string *__slot64 = &(state.failed->value);
-	sngl_drop((*__slot64).ptr);
-	*__slot64 = __kept64;
+	sngl_string __kept65 = sngl_string_keep(__held_e_message);
+	sngl_string *__slot65 = &(state.failed->value);
+	sngl_drop((*__slot65).ptr);
+	*__slot65 = __kept65;
 }
 }
 
 static void s___lambda4(s___lambda4_caps state) {
 	sngl_string __held_e_message = s_platform_gtk4__imageFailure(state.frame__1);
 	{
-	sngl_string __kept65 = sngl_string_keep(__held_e_message);
-	sngl_string *__slot65 = &(state.missing->value);
-	sngl_drop((*__slot65).ptr);
-	*__slot65 = __kept65;
+	sngl_string __kept66 = sngl_string_keep(__held_e_message);
+	sngl_string *__slot66 = &(state.missing->value);
+	sngl_drop((*__slot66).ptr);
+	*__slot66 = __kept66;
 }
 }
 
@@ -6536,7 +6805,7 @@ static void sngl_init(void) {
 	s_platform_gtk4__picture__inst0__inst0 = s_platform_gtk4__loadPicture(SNGL_STR("missing.png"));
 	s_visible__inst0 = ((s___ref_bool *)sngl_counted_retain(((s___ref_bool *)sngl_counted_new(&(s___ref_bool[]){(s___ref_bool){.value = true}}, sizeof(s___ref_bool), s___ref_bool__release, s___ref_bool__rekeep, NULL))));
 	s_platform_gtk4___attached = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
-	s_platform_gtk4___heard = s_platform_gtk4___HeardState__keep((s_platform_gtk4___HeardState){.hearing = false, .key = SNGL_STR(""), .ctrl = false, .alt = false, .shift = false, .meta = false, .editing = false, .stopped = false, .then = ((sngl_fn_void__void){sngl_lambda66, NULL})});
+	s_platform_gtk4___heard = s_platform_gtk4___HeardState__keep((s_platform_gtk4___HeardState){.hearing = false, .key = SNGL_STR(""), .ctrl = false, .alt = false, .shift = false, .meta = false, .editing = false, .stopped = false, .then = ((sngl_fn_void__void){sngl_lambda67, NULL})});
 	s_platform_gtk4___holding = false;
 	s_platform_gtk4___started = false;
 	s___effect0_key = 0;
@@ -6557,9 +6826,13 @@ static void sngl_init(void) {
 	s___slot1 = sngl_list_GtkWidget_p__keep(((sngl_list_GtkWidget_p){0}));
 	s___rendering1 = false;
 	s___renderAgain1 = false;
+	s___building = false;
+	s___heldTickets = 0;
+	s___held___file_state0 = sngl_map_string____file_state0__inst__keep(((sngl_map_string____file_state0__inst){0}));
 }
 
 static void sngl_build(void) {
+	s___building = true;
 	s_main__r0 = s_platform_gtk4___rtToplevelNew();
 	s_platform_gtk4___rtToplevelSetTitle(s_main__r0, SNGL_STR("t"));
 	s_platform_gtk4___rtToplevelSetVisible(s_main__r0, s_visible__inst0->value);
@@ -6593,6 +6866,7 @@ static void sngl_build(void) {
 	s___renderSlot1(s_main__r0);
 	s_platform_gtk4___appAttach((GtkWidget *)(s_main__r0));
 	s___effects0_settle();
+	s___settleHeld();
 }
 
 static void sngl_start(void *env) {
@@ -6752,7 +7026,7 @@ static void sngl_lambda54(void *env_, cairo_t * ctx) {
 	cairo_restore(ctx);
 }
 
-static void sngl_lambda66(void *env_) {
+static void sngl_lambda67(void *env_) {
 }
 -- out/c/gtk4/sngl.build --
 # What this program links, which `sngl build` reads.
@@ -6781,6 +7055,7 @@ import "C"
 
 import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
+	"duckfam.us/sngl/pkg/go/snglstring"
 	"fmt"
 	"image/color"
 	"os"
@@ -6851,6 +7126,7 @@ type __file_state0__inst struct {
 	__effects1_torn     bool
 	__effects1_steps    int
 	__root              cgo.Widget
+	__ticket            string
 	__n0                cgo.Widget
 }
 
@@ -7076,6 +7352,9 @@ type snglState struct {
 	__anchor1             cgo.Widget
 	__rendering1          bool
 	__renderAgain1        bool
+	__building            bool
+	__heldTickets         int
+	__held___file_state0  map[string]*__file_state0__inst
 	main__r0              cgo.Widget
 	frame                 cgo.Widget
 	frame__1              cgo.Widget
@@ -7999,18 +8278,18 @@ func _setPictureState(pic cgo.Object, s _PictureState) {
 }
 
 func _pictureRead(url__l0 string, pic cgo.Object) {
-	if (string([]rune(url__l0)[0:7]) == "http://") || (string([]rune(url__l0)[0:8]) == "https://") {
+	if (snglstring.Substring(url__l0, 0, 7) == "http://") || (snglstring.Substring(url__l0, 0, 8) == "https://") {
 		_pictureFetch(url__l0, pic)
 		return
 	}
 	var __lt0 string
-	if string([]rune(url__l0)[0:1]) == "/" {
-		__lt0 = string([]rune(url__l0)[1:utf8.RuneCountInString(url__l0)])
+	if snglstring.Substring(url__l0, 0, 1) == "/" {
+		__lt0 = snglstring.Substring(url__l0, 1, utf8.RuneCountInString(url__l0))
 	} else {
 		__lt0 = url__l0
 	}
 	name := __lt0
-	if string([]rune(url__l0)[0:5]) == "file:" {
+	if snglstring.Substring(url__l0, 0, 5) == "file:" {
 		var uriErr *cgo.Error
 		__ref0 := _filenameFromUri__result(cgo.GFilenameFromUri(url__l0, nil, uriErr))
 		uriErr = __ref0.Out2
@@ -10943,7 +11222,13 @@ func __file_state0__new(path string) *__file_state0__inst {
 	__self.__n0 = (cgo.Widget)(unsafe.Pointer(_imageSourceNew()))
 	_rtImageUrlSetUrl(__self.__n0, __self.__prop_path)
 	_rtImageUrlSetPicture(__self.__n0, __self.Picture__inst1)
-	__file_state0__effects1_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held___file_state0[__self.__ticket] = __self
+	} else {
+		__file_state0__effects1_settle(__self)
+	}
 	__self.__root = __self.__n0
 	return __self
 }
@@ -11029,8 +11314,23 @@ func __file_state0__set_path(__self *__file_state0__inst, __v string) {
 }
 
 func __file_state0__destroy(__self *__file_state0__inst) {
+	delete(m.__held___file_state0, __self.__ticket)
 	__file_state0__snglTeardown(__self)
 	return
+}
+
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held___file_state0[__key]; return __ok }() {
+			__inst := m.__held___file_state0[__key]
+			delete(m.__held___file_state0, __key)
+			__file_state0__effects1_settle(__inst)
+		}
+	}
 }
 
 func snglInit() {
@@ -11071,9 +11371,13 @@ func snglInit() {
 	m.__slot1 = []cgo.Widget{}
 	m.__rendering1 = false
 	m.__renderAgain1 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held___file_state0 = map[string]*__file_state0__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.main__r0 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.main__r0, "t")
 	_rtToplevelSetVisible(m.main__r0, m.visible__inst0)
@@ -11107,6 +11411,7 @@ func snglBuild() {
 	__renderSlot1(m.main__r0)
 	_appAttach(m.main__r0)
 	__effects0_settle()
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -11172,6 +11477,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:6d094a229ed590100086f4c4f1994885
+pass sha256:23b1bf97504e7a4f707b3d4903877be8
 -- run/go/gtk4 --
-pass sha256:93192c757e31bc9a4664b92b056c1ac7
+pass sha256:296c83f2f2c0938679790b7679d3263d

@@ -11,7 +11,7 @@ import (
 // checkAsyncRules runs post-analyzeAsync validation rules that reject code
 // patterns the lowering passes cannot handle.
 //
-// Three rules are checked:
+// Four rules are checked:
 //
 //  1. Reserved-prefix names: any user-declared func or var whose name starts
 //     with "__async_" or "__hoist_" is rejected.  Those prefixes are reserved
@@ -32,6 +32,9 @@ import (
 //     async function may go wherever a function may: a func-typed slot is
 //     colored by what flows into it (colorAsyncSlots), and a call through it
 //     waits.
+//
+//  4. A question in a render (refuseAsyncEffectsInViews): each redraw would
+//     put the dialog up again.
 func (c *checker) checkAsyncRules() {
 	pkg := c.pkg
 	if pkg == nil {
@@ -67,6 +70,8 @@ func (c *checker) checkAsyncRules() {
 	// Rule 3: an async function into a host's callback.
 	c.refuseAsyncIntoHostCallbacks()
 
+	c.refuseAsyncEffectsInViews()
+
 	// Rule 2: parameterized async functions called from a reactive context.
 	// Collect all funcs directly referenced inside reactive prop expressions.
 	reactive := collectReactiveCallees(pkg)
@@ -77,6 +82,122 @@ func (c *checker) checkAsyncRules() {
 			}
 		}
 	}
+}
+
+func (c *checker) heldWaiting(call *ir.Call) *ir.Func {
+	if call.Func.Raw != nil || c.pkg.PointsTo == nil {
+		return nil
+	}
+	for _, fn := range c.held.calls(c.pkg.PointsTo, call.Callee) {
+		if fn.IsAsync {
+			return fn
+		}
+	}
+	return nil
+}
+
+func (c *checker) refuseAsyncEffectsInViews() {
+	known := map[*ir.Func]asyncEffect{}
+	reported := map[ast.Pos]bool{}
+	refuse := func(call *ir.Call) {
+		if call.AST == nil || reported[call.AST.Pos] {
+			return
+		}
+		for _, fn := range c.calledBy(call) {
+			asks, ok := known[fn]
+			if !ok {
+				asks = c.asyncEffectOf(fn, map[*ir.Func]bool{})
+				known[fn] = asks
+			}
+			if asks.fn == nil {
+				continue
+			}
+			reported[call.AST.Pos] = true
+			name := asks.fn.Name
+			if recv := asks.fn.RecvName(); recv != "" {
+				name = recv + "." + name
+			}
+			if asks.taker != nil {
+				c.error(call.AST.Pos, "%s calls the function it is handed, and the program hands it one that calls %s, which waits for an answer, as a view cannot: give the view a function of its own to call", asks.taker.Name, name)
+				return
+			}
+			c.error(call.AST.Pos, "%s waits for an answer, which a view cannot: call it from an event handler", name)
+			return
+		}
+		if fn := c.heldWaiting(call); fn != nil {
+			reported[call.AST.Pos] = true
+			c.error(call.AST.Pos, "%s, one of the functions this may call, waits, which a view cannot: call it from an event handler and show what it answered", fn.Name)
+		}
+	}
+	for _, o := range ir.Owners(c.pkg) {
+		for _, v := range o.Vars {
+			callsMade(v.Init, func(call *ir.Call) bool { refuse(call); return true })
+		}
+		ir.WalkView(o.Stmts(), func(s ir.Stmt) bool {
+			ir.RenderCalls(s, refuse)
+			return true
+		})
+	}
+}
+
+// asyncEffect is a function that waits on the user, and taker the one that
+// reaches it through a parameter, whichever function a caller hands it.
+type asyncEffect struct{ fn, taker *ir.Func }
+
+func (c *checker) asyncEffectOf(fn *ir.Func, seen map[*ir.Func]bool) asyncEffect {
+	if fn == nil || !fn.IsAsync || seen[fn] {
+		return asyncEffect{}
+	}
+	seen[fn] = true
+	if fn.Intrinsic != "" {
+		if fn.Purity == ir.PurityMutates {
+			return asyncEffect{fn: fn}
+		}
+		return asyncEffect{}
+	}
+	var found asyncEffect
+	callsMade(fn.Block, func(call *ir.Call) bool {
+		for _, callee := range c.calledBy(call) {
+			if found = c.asyncEffectOf(callee, seen); found.fn != nil {
+				if k, ok := ir.CalleeSlotKey(call.Callee); call.Func.IsNil() && ok && k.Kind == ir.SlotParam {
+					found.taker = fn
+				}
+				return false
+			}
+		}
+		return true
+	})
+	return found
+}
+
+func (c *checker) calledBy(call *ir.Call) []*ir.Func {
+	if fn := call.Func.In(c.pkg); fn != nil {
+		return []*ir.Func{fn}
+	}
+	if l, ok := call.Callee.(*ir.Lambda); ok {
+		return []*ir.Func{l.Func}
+	}
+	if c.pkg.PointsTo == nil {
+		return nil
+	}
+	if k, ok := ir.CalleeSlotKey(call.Callee); ok && len(c.pkg.PointsTo.Candidates(k)) > 0 {
+		return c.pkg.PointsTo.Candidates(k)
+	}
+	return c.held.calls(c.pkg.PointsTo, call.Callee)
+}
+
+func callsMade(root any, f func(*ir.Call) bool) {
+	_ = ir.Walk(root, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.Lambda:
+			return ir.SkipDir
+		case *ir.Call:
+			if !f(x) {
+				return ir.SkipAll
+			}
+		}
+		return nil
+	})
 }
 
 // collectReactiveCallees returns the set of *ir.Func directly called from

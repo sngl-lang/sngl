@@ -532,10 +532,14 @@ func TestOptionsCrossAsPointers(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.weighNull() == -1)) { t.Errorf("assert failed: %s", "(c.weighNull() == -1)") }
-	if !((WeighFound(1) == 7)) { t.Errorf("assert failed: %s", "(WeighFound(1) == 7)") }
-	if !((WeighFound(2) == -1)) { t.Errorf("assert failed: %s", "(WeighFound(2) == -1)") }
-	if !((WeighedWrapped(1) == 7)) { t.Errorf("assert failed: %s", "(WeighedWrapped(1) == 7)") }
+	var __left0 int = c.weighNull()
+	if !((__left0 == -1)) { t.Errorf("assert failed: wanted %v, got %v (weighNull())", -1, __left0) }
+	var __left1 int = WeighFound(1)
+	if !((__left1 == 7)) { t.Errorf("assert failed: wanted %v, got %v (weighFound(1))", 7, __left1) }
+	var __left2 int = WeighFound(2)
+	if !((__left2 == -1)) { t.Errorf("assert failed: wanted %v, got %v (weighFound(2))", -1, __left2) }
+	var __left3 int = WeighedWrapped(1)
+	if !((__left3 == 7)) { t.Errorf("assert failed: wanted %v, got %v (weighedWrapped(1))", 7, __left3) }
 }
 
 
@@ -547,4 +551,4 @@ func mountTestComponent(m Model, preset map[string]bool) Model {
 	return m
 }
 -- run/go/bubbletea --
-pass sha256:70a1a4a245704e1911f925b0b6ce5569
+pass sha256:86ad2ddba45a60f8fca79ce935c1370f

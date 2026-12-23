@@ -45,6 +45,15 @@ The tiers, and the split between them is the whole point of the system:
   (`testdata/string_from_code_point.sngl`, its FOLD lines and tests;
   `string_from_code_point_runs.txtar` in C, Go, Kotlin and JavaScript).
 
+  **A string's bounds are clamped and count characters**, whatever the host
+  does with one out of range: Kotlin's `substring` throws, Go's slice panics,
+  and JavaScript's swaps two out of order. `startsWith` and `endsWith` are
+  SNGL over `substring`, so they threw for text shorter than what they were
+  asked about. `pkg/go/snglstring` is the rule for Go, the interpreter and the
+  fold (`cmd/sngl/testdata/string_bounds_runs.txt`). JavaScript and Kotlin count
+  UTF-16 units, so a character outside the BMP is still two there, and
+  `indexOf` still counts bytes on Go, the interpreter and the fold.
+
   **`m.remove(k)` is the one map method that writes its receiver**,
   declared as a list's `remove` is: `#[_intrinsic("map.remove", mutates, mutatesReceiver)]` on `this ref[map[K, V]]`, so the checker, purity,
   reactivity and the value-copy pass treat it as they treat `push`, and a
@@ -71,9 +80,10 @@ The tiers, and the split between them is the whole point of the system:
   place and Kotlin's map a read-only `Map`, so for them `passEntryWrites`
   reads the entry into a local, writes the local and stores it back, root
   of the path first (`internal/lower/entry_writes.go`;
-  `map_entry_writes_runs.txtar`). A key the map lacks reads as the host's
-  zero of the value, so a field write makes the entry, but a write into a
-  map or a list held in that zero is each host's own: Go's nil map panics.
+  `map_entry_writes_runs.txtar`). A key the map lacks reads as the value's
+  zero, which the write makes the entry. Go's own zero of a map is nil and
+  takes no write, so where the write is to a map further along the local is
+  first made SNGL's zero (`map_missing_key_deep_writes_runs.txt`).
 - **`lib/ui/` → `sngl:ui`** — the portable components most applications are built from, the `node` family they belong to, the `window` that is a member of `sngl:builtin`'s `root`, and the vocabulary every one of them refers to: `Style`, the style enums and `measurement`. Those sit here rather than in packages of their own precisely because every component in every package under `sngl:ui/` names them. Reaches user code only through `import <alias> "sngl:ui"` (qualifies) or `import . "sngl:ui"` (flattens).
 - **`lib/ui/draw/` → `sngl:ui/draw`** — `canvas`, the `shape` tree it hosts, and the 2D shapes that are members of it. It is the first *specialized surface* under `sngl:ui/`: a program pays for a drawing canvas only by importing it.
 - **`lib/ui/markup/` → `sngl:ui/markup`** — inline rich text: the `span` family, the `richText` node that shows one flow of it, and the bodied block components a document is written in. The second specialized surface; see **Markup and the `md:` scheme** below.
@@ -135,7 +145,7 @@ The tiers, and the split between them is the whole point of the system:
   See **SQL** below.
 - **`lib/store/settings/` → `sngl:store/settings`** — values an app keeps from one run to the next: `kept`, which binds a var to a stored value, `load` and `save`, and the `store` context saying where. See **Settings** below.
 - **`lib/store/secret/` → `sngl:store/secret`** — a named secret kept in the platform's secure store: `save`, `load` and `forget`, `available` saying whether one is reachable, and the `store` context saying where. See **Secret** below.
-- **`lib/dialog/` → `sngl:dialog`** — `Alert` and `File`: host-native modal surfaces. Not components — a component is placed in a tree and rendered, whereas `Alert.confirm` hands control to the host and returns what the user chose.
+- **`lib/dialog/` → `sngl:dialog`** — `Alert` and `File`: host-native modal surfaces. Not components — a component is placed in a tree and rendered, whereas `Alert.confirm` hands control to the host and returns what the user chose. See **A question to the user** below.
 - **`lib/test/` → `sngl:test`** — `Test`, the receiver a test function's first parameter carries.
 - **`lib/test/browser/` → `sngl:test/browser`** — what a page shows, read in the browser a test runs in: an element's text, attribute, markup and computed style, how many elements a node renders, and a pixel it paints. Each takes the node a test reaches by its `#id` and is answered by html's JavaScript alone, so a fixture importing it builds for html only -- `sngl:test` stays portable, and a question about the document is asked where only a document answers it.
 - **`lib/test/mobile/` → `sngl:test/mobile`** — what a person does to a phone, done by a test: `swipe` across a node, answered by android's Compose test and by html as a phone's browser has it, so a fixture importing it builds for those two. A gesture is not an event a component declares but the platform's to turn into one -- a swipe across a `ui.tabs`' panels chooses a tab -- and the system back, a relaunch and the lifecycle are what it is for next.
@@ -375,7 +385,10 @@ A library struct the build declares (`promoteForeignStructs`) is treated the sam
 way when it is renamed. Every backend emits a struct by its name, so one
 whose name the program also declares is renamed on the build's copy, taking
 its package's last segment (gtk4's `Look` is `Look__gtk4`), and the program's
-keeps its name. Then every type naming any copy of that declaration is
+keeps its name. A promoted enum or unit shares that namespace and is renamed
+the same way, on the build's copy (`ir.Of`): a program's own `measurement`
+beside sngl:ui's had Go declare `Measurement` twice
+(`testdata/bubbletea_unit_named_like_library.txtar`). Then every type naming any copy of that declaration is
 repointed at the one the build declares, a copy of the frozen one where
 that was all it had (`canonicalStructs`). gtk4's `_LookState`, frozen, held
 the original `Look`, so C defined both and Go compared one with the other
@@ -522,7 +535,9 @@ its own package declares anywhere, with no registration order to arrange, and
 a check that reads a mark is queued behind it: the intrinsic-with-a-body rule,
 a const with no value, and what `finishFamilyMarks` asks of
 `family.eventless` and the gen marks. Outside pass1's registration a mark runs
-where it is met. Two things registration cannot wait for, and both are read
+where it is met: a var of a view's block runs its own as it is declared
+(`applyLocalMarks`), which refuses any but `#[macro.untracked]` where it used to
+ignore them all. Two things registration cannot wait for, and both are read
 off the source rather than by running a mark. A struct's or family's
 `#[builtin]` **kind** (`writtenBuiltinKind`, stamped by `stampBuiltinKind`):
 `list[T]` in sngl:builtin's own signatures resolves to the kind's
@@ -602,7 +617,13 @@ Notable stdlib packages:
   rather than the emitted code: Go's (and the interpreter's, which is Go's)
   `optionValues` dereferences a pointer and blanks a nil, JavaScript's
   `argGet` blanks a null, and Kotlin's `?: ""` already did
-  (`testdata/i18n_option_arg.txtar`).
+  (`testdata/i18n_option_arg.txtar`). A **unit or a color** is not left to them:
+  RecordArgs makes the field the text `"{d}"` is (`ir.DisplayText`), and the
+  literal the anonymous struct of the fields it then has, which C declares.
+  Each runtime was given the target's own value and wrote it as the host
+  does, `1.1s` for `1100ms`
+  (`cmd/sngl/testdata/i18n_unit_text_runs.txt`), and a translucent color as
+  CSS's `rgba(…)`, a struct or a map (`color_string_runs.txt`).
   **A template is written in backticks**, or with its braces escaped: a
   double-quoted string is interpolated where it is written, so `{name}` was
   gone before i18n read it and the arguments were read by nothing. An
@@ -796,6 +817,71 @@ first run made through `EnumDef.InstanceOf`. And a generic call's arguments
 are inferred from what they state rather than under the call's own expected
 type, an argument whose parameter names no type parameter binding nothing
 (`testdata/generic_call_argument_unexpected.sngl`).
+
+### A question to the user
+
+`Alert.confirm` was `true` on every target but html, so the action it guarded
+ran unasked. It is an async intrinsic now, waited on as a request is, and a
+target with no emitter for it declines the build at the call
+(`RequireIntrinsicFallback`): nothing answers in the user's place.
+
+- **fyne** `fynelayout.Confirm`, a `dialog.ShowConfirm` over the window in use,
+  posted from the goroutine that then waits on a channel.
+- **gtk4 and win32**, in both languages, the runtime's `sngl_ask`: a
+  GtkAlertDialog (GtkMessageDialog before 4.10) or a `MessageBoxW`, whose own
+  loop goes on handling the program's messages. Go waits on a channel
+  (`snglConfirm`, the shim); C gives the loop back until it is answered
+  (`sngl_work_ask`).
+- **bubbletea** `tui.Questions`, a modal the program's View draws over the
+  content and whose keys its Update hands over first, ctrl+c aside. The
+  questions are the program's and not the Model's, since a handler waits
+  holding a snapshot of the Model.
+- **android** `SnglConfirm` (`confirm.kt`), questions every screen draws as an
+  AlertDialog, `ask` suspending until one is answered.
+- **html** `confirm()`, which blocks the page, as the browser means it to.
+
+No window on screen to ask in answers no. A test answers through the context
+`dialog.answer` (`#[builtin("dialogAnswer")]`), handed to each call as its
+`hook` as `http.answer` is and set by the same pass (`ir.TestAnswers`): a test
+starts out cancelling, so one of the confirmed path says so, and `dialog.ask`
+puts the dialog up. `cmd/sngl/testdata/dialog_confirm_runs.txt` answers from a
+test on every target, and `dialog_confirm_asks_runs.txt` presses the buttons of
+the dialogs themselves.
+
+### Telling the user
+
+`Alert.toast`, `info`, `warn` and `error` answer nothing, so a handler goes on
+past one. gtk4 and win32 printed them to stderr in Go and declined them in C;
+both now call the runtime's `sngl_alert`, which copies the message and posts
+itself, so work off the drawing thread may call it (`codegen.RegisterShimDialogs`).
+
+- **A dialog is a window of the runtime's own, without a loop.** GtkAlertDialog
+  shows no icon, and `MessageBoxW` runs a loop until it is answered, so a
+  second one would hold the first open. gtk4's is a GtkWindow destroyed with
+  the one it is over, win32's a dialog it owns, so neither outlives it.
+- **A dialog is put over the program's window, never over another dialog**
+  (`sngl_window_in_use`, `window_in_use`), which would take it along when it is
+  answered. One whose window is hidden stands for no window: the next goes over
+  another that is up.
+- **A dialog fits the screen, its OK within it**, whatever the message: a word
+  longer than a line breaks, and a message too tall scrolls. win32 asks for the
+  work area; GTK has none to ask for, so gtk4 keeps to two thirds of the
+  monitor.
+- **A toast goes after three seconds**, as fyne's and html's do: a GtkPopover,
+  or win32's tooltip control. Each is one of its own above the last. A popover
+  that grew once mapped was taken down by GTK, and one left on a hidden window
+  hung the program when the window was shown again, so it goes as its window is
+  unmapped.
+- **With no window on screen, and in a test, it is a line on stderr.** The
+  build decides for a test (`codegen.BuildsTests`): a win32 test's window is
+  shown, if on no display.
+
+`cmd/sngl/testdata/dialog_alert_shows_runs.txt` reads each off the screen in
+both languages, and `dialog_alert_long_runs.txt` the ones that would not fit.
+
+`File.pick` and `File.pickFolder` answered `""` everywhere without asking, so
+they have no emitter and decline the same way
+(`cmd/sngl/testdata/file_pick_declined.txt`).
 
 ## gRPC
 

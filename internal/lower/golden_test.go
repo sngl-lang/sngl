@@ -84,12 +84,15 @@ func runGolden(t *testing.T, path string) {
 		}
 	}
 
-	// RootComponent names `main`: these fixtures are about a lowering pass and
-	// not about program shape, so they declare no window and say instead that
-	// the harness renders one component -- the same thing `sngl test` says for
-	// a component under test. Left unset, there is no root to inline into and
-	// every inliner fixture lowered to nothing.
-	lowerErr := Lower(pkg, caps, Options{RootComponent: "main"})
+	// Most fixtures are about a lowering pass and not about program shape, so
+	// they declare no window and the harness renders `main`, as `sngl test`
+	// does a component under test. One headed `root: package` is rooted at the
+	// windows its package body draws, as a program is.
+	root := "main"
+	if headerValue(string(arc.Comment), "root:") == "package" {
+		root = ""
+	}
+	lowerErr := Lower(pkg, caps, Options{RootComponent: root})
 	if wantErr != "" {
 		if lowerErr == nil {
 			t.Fatalf("expected lower error containing %q; got nil", wantErr)
@@ -116,18 +119,20 @@ func runGolden(t *testing.T, path string) {
 	}
 }
 
-// parseExpectedErrorHeader reads an "expected_error:" line from the txtar
-// comment and returns the trimmed substring the test asserts is contained
-// in the lower error. Empty string means no error is expected.
+// parseExpectedErrorHeader is the substring the test asserts the lower error
+// contains, or "" where the fixture expects none.
 func parseExpectedErrorHeader(comment string) string {
+	return headerValue(comment, "expected_error:")
+}
+
+// headerValue is what the archive comment's line starting with key says after
+// it, or "".
+func headerValue(comment, key string) string {
 	for line := range strings.SplitSeq(comment, "\n") {
-		line = strings.TrimSpace(line)
-		line = strings.TrimPrefix(line, "#")
-		line = strings.TrimSpace(line)
-		if !strings.HasPrefix(line, "expected_error:") {
-			continue
+		line = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(line), "#"))
+		if v, ok := strings.CutPrefix(line, key); ok {
+			return strings.TrimSpace(v)
 		}
-		return strings.TrimSpace(strings.TrimPrefix(line, "expected_error:"))
 	}
 	return ""
 }

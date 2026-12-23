@@ -132,7 +132,7 @@ type raiseFrame struct {
 func (env *Env) pushRaiseScope(h *ir.Func) func() {
 	prev, had := env.ContextVals[raiseScope]
 	frames, _ := prev.([]raiseFrame)
-	env.SetContext(raiseScope, append([]raiseFrame{{handler: h, env: env}}, frames...))
+	env.setContext(raiseScope, append([]raiseFrame{{handler: h, env: env}}, frames...))
 	return func() {
 		if had {
 			env.ContextVals[raiseScope] = prev
@@ -310,37 +310,103 @@ func (env *Env) exec(s ir.Stmt) error {
 	}
 }
 
-// selectTarget is what a field write's operand names: a map's entry, where
-// the map holds none under the key, is the value's zero, which the write
-// makes its entry, as every target makes it (testdata/map_entry_writes_runs).
-// Read like any other operand, it was nil, and the write failed.
-func (env *Env) selectTarget(operand ir.Expr) (any, error) {
-	ix, ok := operand.(*ir.Index)
-	if !ok {
-		return env.Eval(operand)
+func (env *Env) placeHeld(e ir.Expr) (any, error) {
+	switch x := e.(type) {
+	case *ir.Select:
+		if !throughIndex(x.Operand) {
+			break
+		}
+		obj, err := env.placeHeld(x.Operand)
+		if err != nil {
+			return nil, err
+		}
+		if st, ok := obj.(*Struct); ok {
+			v, _ := st.Get(x.Field)
+			return v, nil
+		}
+	case *ir.Index:
+		obj, err := env.placeHeld(x.Operand)
+		if err != nil {
+			return nil, err
+		}
+		idx, err := env.Eval(x.Idx)
+		if err != nil {
+			return nil, err
+		}
+		m, ok := obj.(map[string]any)
+		if !ok {
+			return env.indexOf(x, obj, idx)
+		}
+		key := fmt.Sprintf("%v", idx)
+		if v, present := m[key]; present {
+			return v, nil
+		}
+		z, err := env.zeroOf(x.Type)
+		if err != nil {
+			return nil, err
+		}
+		m[key] = z
+		return z, nil
 	}
-	obj, err := env.Eval(ix.Operand)
-	if err != nil {
-		return nil, err
+	return env.Eval(e)
+}
+
+// settledPlace evaluates e's indexes once: a write reads its target more often.
+func (env *Env) settledPlace(e ir.Expr) (ir.Expr, error) {
+	switch x := e.(type) {
+	case *ir.Select:
+		on, err := env.settledPlace(x.Operand)
+		if err != nil || on == x.Operand {
+			return e, err
+		}
+		cp := *x
+		cp.Operand = on
+		return &cp, nil
+	case *ir.Index:
+		on, err := env.settledPlace(x.Operand)
+		if err != nil {
+			return nil, err
+		}
+		if !ir.ExprWaits(x.Idx, func(*ir.Call) bool { return true }) {
+			if on == x.Operand {
+				return e, nil
+			}
+			cp := *x
+			cp.Operand = on
+			return &cp, nil
+		}
+		v, err := env.Eval(x.Idx)
+		if err != nil {
+			return nil, err
+		}
+		l := env.writes()
+		at := l.indexes[x]
+		if at == nil {
+			at = &ir.Var{Name: "index", Type: x.Idx.ExprType(), Synthesized: true}
+			if l.indexes == nil {
+				l.indexes = map[*ir.Index]*ir.Var{}
+			}
+			l.indexes[x] = at
+		}
+		env.Set(at, v)
+		cp := *x
+		cp.Operand, cp.Idx = on, &ir.Ident{Name: at.Name, Type: at.Type, Sym: ir.SymRef(at)}
+		return &cp, nil
 	}
-	m, ok := obj.(map[string]any)
-	if !ok {
-		return env.Eval(operand)
+	return e, nil
+}
+
+func throughIndex(e ir.Expr) bool {
+	for {
+		switch x := e.(type) {
+		case *ir.Select:
+			e = x.Operand
+		case *ir.Index:
+			return true
+		default:
+			return false
+		}
 	}
-	idx, err := env.Eval(ix.Idx)
-	if err != nil {
-		return nil, err
-	}
-	key := fmt.Sprintf("%v", idx)
-	if v, present := m[key]; present {
-		return v, nil
-	}
-	z, err := env.zeroOf(ix.Type)
-	if err != nil {
-		return nil, err
-	}
-	m[key] = z
-	return z, nil
 }
 
 func (env *Env) execAssign(s *ir.Assign) error {
@@ -349,7 +415,11 @@ func (env *Env) execAssign(s *ir.Assign) error {
 		return err
 	}
 	val = copyOf(val, s.Value.ExprType())
-	switch target := s.Target.(type) {
+	place, err := env.settledPlace(s.Target)
+	if err != nil {
+		return err
+	}
+	switch target := place.(type) {
 	case *ir.Ident:
 		owner := env.findVarOwner(target.Sym.Raw)
 		if owner == nil {
@@ -362,9 +432,9 @@ func (env *Env) execAssign(s *ir.Assign) error {
 		owner.vals.set(target.Sym.Raw, nv)
 		owner.noteAssigned(target.Sym.Raw)
 		env.noteWrite(target, writeReplace, 0, nil)
-		return owner.writeBound(target.Sym.Raw, nv)
+		return env.rereadSiblings(owner, owner.writeBound(target.Sym.Raw, nv))
 	case *ir.Select:
-		obj, err := env.selectTarget(target.Operand)
+		obj, err := env.placeHeld(target.Operand)
 		if err != nil {
 			return err
 		}
@@ -394,9 +464,9 @@ func (env *Env) execAssign(s *ir.Assign) error {
 			m[target.Field] = nv
 			return nil
 		}
-		return fmt.Errorf("cannot assign to field on %T", obj)
+		return fmt.Errorf("cannot assign to field %q on %s", target.Field, typeNameOf(target.Operand, obj))
 	case *ir.Index:
-		obj, err := env.Eval(target.Operand)
+		obj, err := env.placeHeld(target.Operand)
 		if err != nil {
 			return err
 		}
@@ -420,8 +490,10 @@ func (env *Env) execAssign(s *ir.Assign) error {
 		if m, ok := obj.(map[string]any); ok {
 			key := fmt.Sprintf("%v", idx)
 			old, present := m[key]
-			if !present {
-				old = zeroValueFor(target.ExprType())
+			if !present && s.Op != ast.AssignSet {
+				if old, err = env.zeroOf(target.ExprType()); err != nil {
+					return err
+				}
 			}
 			nv, err := ApplyOp(s.Op, old, val, target.ExprType())
 			if err != nil {
@@ -431,7 +503,7 @@ func (env *Env) execAssign(s *ir.Assign) error {
 			env.noteWrite(target, writeReplace, 0, nil)
 			return nil
 		}
-		return fmt.Errorf("cannot index-assign to %T", obj)
+		return fmt.Errorf("cannot index-assign to %s", typeNameOf(target.Operand, obj))
 	case *ir.Unary:
 		// `*n = val` — whole-element write through an &-bound loop element
 		// (`for var &n = list { n = … }`). The operand is a listRef; write back.
@@ -449,14 +521,18 @@ func (env *Env) execAssign(s *ir.Assign) error {
 				env.noteWrite(target, writeReplace, 0, nil)
 				return nil
 			}
-			return fmt.Errorf("cannot deref-assign to %T", obj)
+			return fmt.Errorf("cannot deref-assign to %s", typeNameOf(target.Operand, obj))
 		}
 	}
 	return fmt.Errorf("invalid assignment target %T", s.Target)
 }
 
 func (env *Env) execToggle(s *ir.Toggle) error {
-	switch target := s.Target.(type) {
+	place, err := env.settledPlace(s.Target)
+	if err != nil {
+		return err
+	}
+	switch target := place.(type) {
 	case *ir.Ident:
 		owner := env.findVarOwner(target.Sym.Raw)
 		if owner == nil {
@@ -469,9 +545,9 @@ func (env *Env) execToggle(s *ir.Toggle) error {
 		owner.vals.set(target.Sym.Raw, !b)
 		owner.noteAssigned(target.Sym.Raw)
 		env.noteWrite(target, writeReplace, 0, nil)
-		return owner.writeBound(target.Sym.Raw, !b)
+		return env.rereadSiblings(owner, owner.writeBound(target.Sym.Raw, !b))
 	case *ir.Select:
-		obj, err := env.selectTarget(target.Operand)
+		obj, err := env.placeHeld(target.Operand)
 		if err != nil {
 			return err
 		}
@@ -587,7 +663,7 @@ func (env *Env) execFor(s *ir.For) error {
 		// of the two produced it, and neither is walked by building the other.
 		n, at, isIterable := asIterable(iter)
 		if !isIterable {
-			return fmt.Errorf("for iterator must be list or map, got %T", iter)
+			return fmt.Errorf("for iterator must be list or map, got %s", ValueTypeName(iter))
 		}
 		if n == 0 {
 			return env.execStmts(s.Else)
@@ -628,7 +704,7 @@ func (env *Env) execLoop(s *ir.For, cond ir.Expr) error {
 			}
 			ok, isBool := v.(bool)
 			if !isBool {
-				return fmt.Errorf("for condition must be bool, got %T", v)
+				return fmt.Errorf("for condition must be bool, got %s", ValueTypeName(v))
 			}
 			if !ok {
 				// The body never ran: that is what the else case is.
@@ -821,6 +897,31 @@ func (env *Env) writeBound(sym ir.Symbol, val any) error {
 	return nil
 }
 
+func (env *Env) writeBoundList(sym ir.Symbol, list []any, kind writeKind, index int, item any) error {
+	if env.inst == nil || env.Comp == nil || env.parent == nil {
+		return nil
+	}
+	for _, p := range env.Comp.Props {
+		if !p.TwoWay() || p.Sym == nil || ir.Symbol(p.Sym) != sym {
+			continue
+		}
+		target := env.inst.Binding(p.Name)
+		switch t := target.(type) {
+		case *ir.Ident:
+			if _, isRef := env.parentValue(t.Sym.Raw).(*listRef); isRef {
+				return env.writeBound(sym, list)
+			}
+		case *ir.Select, *ir.Index:
+		default:
+			return env.writeBound(sym, list)
+		}
+		_, err := env.parent.writeBackList(target, list, kind, index, item)
+		env.parent.writeBackMountCopies()
+		return err
+	}
+	return nil
+}
+
 // parentValue is sym's value in the scope env was mounted from, or nil.
 func (env *Env) parentValue(sym ir.Symbol) any {
 	if env.parent == nil {
@@ -877,6 +978,7 @@ func writeThroughHandle(m map[string]any, field string, val any) error {
 	}
 	if ce, _ := m["__compEnv"].(*Env); ce != nil && prop.Sym != nil {
 		ce.Set(prop.Sym, val)
+		ce.Redraws()
 	}
 	return nil
 }

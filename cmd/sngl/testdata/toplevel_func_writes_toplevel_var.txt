@@ -14,35 +14,34 @@ import . "sngl:ui"
 
 var log string = ""
 
-func bump(k int) int {
-    log = log + "!"
-    return k * 2
+func bump(k int) {
+    log = log + "{k}"
 }
 
-func viaBump(a int) => bump(a) + 1
+func viaBump(a int) {
+    bump(a + 1)
+}
 
 component main node {
-    var out = 0
     var note = ""
 
     effect(@mount {
-        out = viaBump(3)
+        viaBump(3)
         note = log
     })
 
-    text(value="{out}{note}")
+    text(value="{note}")
 }
 
 func testTopLevelFuncWritesTopLevelVar(t Test, c main) {
-    t.assert(c.out == 7)
-    t.assert(c.note == "!")
+    t.assert(c.note == "4")
 }
 
 app {
     main
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:c7b30fb4eb8b09297dbeaef7e2843905
+sha256:eef5be00568ac4cea534cb383f3cbb05
 {
   "results": [
     {

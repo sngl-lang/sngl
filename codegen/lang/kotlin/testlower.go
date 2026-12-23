@@ -10,6 +10,7 @@ import (
 
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/codegen"
+	"duckfam.us/sngl/internal/assertmsg"
 	"duckfam.us/sngl/ir"
 )
 
@@ -313,17 +314,40 @@ func lowerTestAssert(call *ir.CallStmt, surf TestSurface, compRecvs map[string]b
 		return "", false
 	}
 	expr := lowerTestExpr(c.Args[1].Value, surf, compRecvs)
-	// Agent mode routes assertions through the testagent T receiver so
-	// failures land in the JSON-RPC test report, a must through fatal, which
-	// stops the test; native (Robolectric @Test) mode falls back to junit's
-	// bundled assertTrue, which stops it at either.
-	switch {
-	case mode != TestEmitAgent:
-		return fmt.Sprintf("org.junit.Assert.assertTrue(%s, %s)", Quote(expr), expr), true
-	case must:
-		return fmt.Sprintf("if (!(%s)) t.fatal(%s)", expr, Quote(expr)), true
+	name, fail := "assert", "t.error"
+	if must {
+		name, fail = "must", "t.fatal"
 	}
-	return fmt.Sprintf("t.assertTrue(%s, %s)", expr, Quote(expr)), true
+	// junit has no failure that lets the test go on.
+	if mode != TestEmitAgent {
+		fail = "org.junit.Assert.fail"
+	}
+	return fmt.Sprintf("if (!(%s)) %s(%s)", expr, fail, assertMessage(call, name, surf, compRecvs)), true
+}
+
+func assertMessage(call *ir.CallStmt, name string, surf TestSurface, compRecvs map[string]bool) string {
+	out := name + " failed: "
+	var parts []string
+	for _, p := range assertmsg.Of(call.Call.Args[1].Value, assertmsg.Written(call.AST)) {
+		if p.Value == nil {
+			out += p.Text
+			continue
+		}
+		value, quote := "("+lowerTestExpr(p.Value, surf, compRecvs)+")", ""
+		switch p.Value.ExprType().Kind {
+		case ir.TypeString:
+			value += `.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n")`
+			quote = `"`
+		case ir.TypeFloat:
+			value = FloatStringFn + value
+		}
+		parts = append(parts, Quote(out+quote), value)
+		out = quote
+	}
+	if out != "" {
+		parts = append(parts, Quote(out))
+	}
+	return strings.Join(parts, " + ")
 }
 
 func lowerEventTrigger(call *ir.CallStmt, surf TestSurface, compRecvs map[string]bool) (string, bool) {
@@ -573,6 +597,8 @@ func lowerTestExpr(e ir.Expr, surf TestSurface, compRecvs map[string]bool) strin
 			return "!" + lowerTestExpr(n.Operand, surf, compRecvs)
 		}
 		return narrowed(n.ExprType(), "-"+lowerTestExpr(n.Operand, surf, compRecvs))
+	case *ir.Ternary:
+		return surf.translator().Ternary(n, lowerTestExpr(n.Cond, surf, compRecvs), lowerTestExpr(n.Then, surf, compRecvs), lowerTestExpr(n.Else, surf, compRecvs))
 	case *ir.Literal:
 		if ir.StringReprStruct(n.Type) {
 			return Quote(n.Value)

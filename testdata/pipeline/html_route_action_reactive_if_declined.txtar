@@ -2,7 +2,7 @@ A handler calling a `go:` function makes the window a route rendered per
 request, and an `if` on mutable state in it re-renders on the client: route
 mode cannot emit both for one window, so html declines the program.
 
-declines: has a server-side action, so window
+declines: so the window at main.sngl:11:11 is rendered per request — but the conditional at main.sngl:16:13 re-renders
 
 -- main.sngl --
 import go "sngl:language/go"

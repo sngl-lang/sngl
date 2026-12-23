@@ -270,7 +270,7 @@ DELETE FROM books WHERE id = ?;
 -- name: Logged :many
 SELECT what FROM log WHERE book = ?;
 -- testrun/android/kotlin/app.sngl/_/1 --
-sha256:c584d1afcebeb9f83ce501387fe42c0b
+sha256:c6703d0860ddac71b8787cc5d67fca40
 {
   "results": [
     {
@@ -308,7 +308,7 @@ sha256:c584d1afcebeb9f83ce501387fe42c0b
   ]
 }
 -- testrun/android/kotlin/app.sngl/shelf/1 --
-sha256:573dd588659716972896c74d3a3b78f3
+sha256:9f1699aa4bceadd53e494f44b47f319f
 {
   "results": [
     {
@@ -318,7 +318,7 @@ sha256:573dd588659716972896c74d3a3b78f3
   ]
 }
 -- testrun/bubbletea/go/app.sngl/_/1 --
-sha256:d09c3559a3121026a9b1dfca024db86e
+sha256:f47f11f3fb9110d251a3d3e8e03550dc
 {
   "results": [
     {
@@ -356,7 +356,7 @@ sha256:d09c3559a3121026a9b1dfca024db86e
   ]
 }
 -- testrun/bubbletea/go/app.sngl/shelf/1 --
-sha256:eaf31e9bc7a265e4ebe613465b5e4034
+sha256:138211ecfbcb25ce0e17541483f0fafa
 {
   "results": [
     {
@@ -366,7 +366,7 @@ sha256:eaf31e9bc7a265e4ebe613465b5e4034
   ]
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:8d7f949efbcd8c8218d0add6968b5f76
+sha256:fe36bef2a527b136eb8aac9d7a148c3a
 {
   "results": [
     {
@@ -404,7 +404,7 @@ sha256:8d7f949efbcd8c8218d0add6968b5f76
   ]
 }
 -- testrun/fyne/go/app.sngl/shelf/1 --
-sha256:08267968a598c9f29477ac96e49abfea
+sha256:5c8257b1fa70bbf261435774533cfa0f
 {
   "results": [
     {
@@ -414,7 +414,7 @@ sha256:08267968a598c9f29477ac96e49abfea
   ]
 }
 -- testrun/gtk4/go/app.sngl/_/1 --
-sha256:f9d325fa6c140e0f1362ea2cd49b4e81
+sha256:024e570fa525be23ce183c00beb91866
 {
   "results": [
     {
@@ -452,7 +452,7 @@ sha256:f9d325fa6c140e0f1362ea2cd49b4e81
   ]
 }
 -- testrun/gtk4/go/app.sngl/shelf/1 --
-sha256:221a8397b99f4fc583832f9b9cb540cc
+sha256:a6d32f2194e968f96806025356661126
 {
   "results": [
     {

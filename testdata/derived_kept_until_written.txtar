@@ -78,14 +78,12 @@ typedef struct s___ref_int s___ref_int;
 typedef struct s___anon_id_elem_c6a818 s___anon_id_elem_c6a818;
 typedef struct sngl_list___anon_id_elem_c6a818 sngl_list___anon_id_elem_c6a818;
 typedef struct sngl_map_string__int sngl_map_string__int;
-typedef struct s___lambda1_caps s___lambda1_caps;
-typedef struct s___anon_e3b0c4 s___anon_e3b0c4;
 typedef struct sngl_fn_string__string sngl_fn_string__string;
 typedef struct s___lambda0_caps s___lambda0_caps;
 typedef struct s___lambda0_caps__env s___lambda0_caps__env;
+typedef struct s___anon_e3b0c4 s___anon_e3b0c4;
+typedef struct s___lambda1_caps s___lambda1_caps;
 typedef struct s___lambda1_caps__env s___lambda1_caps__env;
-typedef struct s___lambda2_caps s___lambda2_caps;
-typedef struct s___lambda2_caps__env s___lambda2_caps__env;
 typedef struct sngl_lambda11_env sngl_lambda11_env;
 typedef struct sngl_lambda12_env sngl_lambda12_env;
 typedef struct sngl_fn_bool__void sngl_fn_bool__void;
@@ -145,15 +143,15 @@ typedef struct sngl_lambda29_env sngl_lambda29_env;
 typedef struct sngl_opt_string sngl_opt_string;
 typedef struct s_platform_gtk4___Allocation s_platform_gtk4___Allocation;
 typedef struct sngl_lambda33_env sngl_lambda33_env;
+typedef struct s___lambda2_caps s___lambda2_caps;
 typedef struct s___lambda3_caps s___lambda3_caps;
 typedef struct s___lambda4_caps s___lambda4_caps;
 typedef struct s___lambda5_caps s___lambda5_caps;
-typedef struct s___lambda6_caps s___lambda6_caps;
 typedef struct sngl_lambda38_env sngl_lambda38_env;
+typedef struct s___lambda2_caps__env s___lambda2_caps__env;
 typedef struct s___lambda3_caps__env s___lambda3_caps__env;
 typedef struct s___lambda4_caps__env s___lambda4_caps__env;
 typedef struct s___lambda5_caps__env s___lambda5_caps__env;
-typedef struct s___lambda6_caps__env s___lambda6_caps__env;
 
 typedef struct sngl_list_string {
 	sngl_string *data;
@@ -219,14 +217,6 @@ typedef struct sngl_map_string__int {
 	uint32_t *idx;
 } sngl_map_string__int;
 
-typedef struct s___lambda1_caps {
-	sngl_string __ctx_locale;
-} s___lambda1_caps;
-
-typedef struct s___anon_e3b0c4 {
-	char unused;
-} s___anon_e3b0c4;
-
 typedef struct sngl_fn_string__string {
 	sngl_string (*fn)(void *env, sngl_string);
 	void *env;
@@ -241,19 +231,18 @@ typedef struct s___lambda0_caps__env {
 	s___lambda0_caps caps;
 } s___lambda0_caps__env;
 
+typedef struct s___anon_e3b0c4 {
+	char unused;
+} s___anon_e3b0c4;
+
+typedef struct s___lambda1_caps {
+	s___ref_string * mark;
+} s___lambda1_caps;
+
 typedef struct s___lambda1_caps__env {
 	sngl_env hdr;
 	s___lambda1_caps caps;
 } s___lambda1_caps__env;
-
-typedef struct s___lambda2_caps {
-	s___ref_string * mark;
-} s___lambda2_caps;
-
-typedef struct s___lambda2_caps__env {
-	sngl_env hdr;
-	s___lambda2_caps caps;
-} s___lambda2_caps__env;
 
 typedef struct sngl_lambda11_env {
 	sngl_env hdr;
@@ -619,30 +608,35 @@ typedef struct sngl_lambda33_env {
 	sngl_env hdr;
 } sngl_lambda33_env;
 
-typedef struct s___lambda3_caps {
+typedef struct s___lambda2_caps {
 	s___ref_bool * visible__inst0;
+} s___lambda2_caps;
+
+typedef struct s___lambda3_caps {
+	s___ref_list_string * items__inst0;
+	s___ref_int * __memoEpoch;
+	sngl_string __ctx_locale__inst0;
 } s___lambda3_caps;
 
 typedef struct s___lambda4_caps {
-	s___ref_list_string * items__inst0;
+	s___ref_string * mark__inst0;
 	s___ref_int * __memoEpoch;
 	sngl_string __ctx_locale__inst0;
 } s___lambda4_caps;
 
 typedef struct s___lambda5_caps {
-	s___ref_string * mark__inst0;
-	s___ref_int * __memoEpoch;
-	sngl_string __ctx_locale__inst0;
-} s___lambda5_caps;
-
-typedef struct s___lambda6_caps {
 	s___ref_list_string * chosen__inst0;
 	s___ref_int * __memoEpoch;
-} s___lambda6_caps;
+} s___lambda5_caps;
 
 typedef struct sngl_lambda38_env {
 	sngl_env hdr;
 } sngl_lambda38_env;
+
+typedef struct s___lambda2_caps__env {
+	sngl_env hdr;
+	s___lambda2_caps caps;
+} s___lambda2_caps__env;
 
 typedef struct s___lambda3_caps__env {
 	sngl_env hdr;
@@ -659,14 +653,8 @@ typedef struct s___lambda5_caps__env {
 	s___lambda5_caps caps;
 } s___lambda5_caps__env;
 
-typedef struct s___lambda6_caps__env {
-	sngl_env hdr;
-	s___lambda6_caps caps;
-} s___lambda6_caps__env;
-
 
 static sngl_list___anon_id_elem_c6a818 s___identified0(sngl_list_string __xs);
-static sngl_string s___lambda1(s___lambda1_caps state, sngl_string r);
 static sngl_list_string s_rows__inst0(void);
 static s___lambda0_caps s___lambda0_caps__keep(s___lambda0_caps v);
 static void s___lambda0_caps__drop(s___lambda0_caps v);
@@ -679,20 +667,15 @@ static sngl_list_string sngl_list_string__keep(sngl_list_string v);
 static void sngl_list_string__drop(sngl_list_string v);
 static sngl_string s___lambda0__inst0(s___lambda0_caps state, sngl_string s);
 static sngl_list_string s_greetings__inst0(sngl_string __ctx_locale);
+static sngl_list_string s_picked__inst0(void);
 static s___lambda1_caps s___lambda1_caps__keep(s___lambda1_caps v);
 static void s___lambda1_caps__drop(s___lambda1_caps v);
+static void s___lambda1_caps__visit(s___lambda1_caps v, sngl_visit fn);
 static void *s___lambda1_caps__env__keep(const void *p);
 static void s___lambda1_caps__env__release(void *p);
 static void s___lambda1_caps__env__rekeep(void *p);
-static sngl_list_string s_picked__inst0(void);
-static s___lambda2_caps s___lambda2_caps__keep(s___lambda2_caps v);
-static void s___lambda2_caps__drop(s___lambda2_caps v);
-static void s___lambda2_caps__visit(s___lambda2_caps v, sngl_visit fn);
-static void *s___lambda2_caps__env__keep(const void *p);
-static void s___lambda2_caps__env__release(void *p);
-static void s___lambda2_caps__env__rekeep(void *p);
-static void s___lambda2_caps__env__visit(void *p, sngl_visit fn);
-static sngl_string s___lambda2__inst0(s___lambda2_caps state, sngl_string s);
+static void s___lambda1_caps__env__visit(void *p, sngl_visit fn);
+static sngl_string s___lambda1__inst0(s___lambda1_caps state, sngl_string s);
 static int64_t s_platform_gtk4___main(sngl_fn_void__void build);
 static void s_platform_gtk4___init(void);
 static void s_platform_gtk4___hold(void);
@@ -893,11 +876,11 @@ static void sngl_list_GtkWidget_p__drop(sngl_list_GtkWidget_p v);
 static void sngl_lambda33(void *env_);
 static void s___snglTeardown(void);
 static void s_language_c__free(char * s);
-static void s___lambda3(s___lambda3_caps state, bool __visible);
-static void s___lambda4(s___lambda4_caps state);
+static void s___lambda2(s___lambda2_caps state, bool __visible);
+static void s___lambda3(s___lambda3_caps state);
 static void sngl_list_string__unshare(sngl_list_string *l);
+static void s___lambda4(s___lambda4_caps state);
 static void s___lambda5(s___lambda5_caps state);
-static void s___lambda6(s___lambda6_caps state);
 static void s___ref_list_string__release(void *p);
 static void s___ref_list_string__rekeep(void *p);
 static void s___ref_string__release(void *p);
@@ -907,6 +890,13 @@ static void s___ref_bool__rekeep(void *p);
 static void sngl_lambda38(void *env_);
 static void s___ref_int__release(void *p);
 static void s___ref_int__rekeep(void *p);
+static s___lambda2_caps s___lambda2_caps__keep(s___lambda2_caps v);
+static void s___lambda2_caps__drop(s___lambda2_caps v);
+static void s___lambda2_caps__visit(s___lambda2_caps v, sngl_visit fn);
+static void *s___lambda2_caps__env__keep(const void *p);
+static void s___lambda2_caps__env__release(void *p);
+static void s___lambda2_caps__env__rekeep(void *p);
+static void s___lambda2_caps__env__visit(void *p, sngl_visit fn);
 static s___lambda3_caps s___lambda3_caps__keep(s___lambda3_caps v);
 static void s___lambda3_caps__drop(s___lambda3_caps v);
 static void s___lambda3_caps__visit(s___lambda3_caps v, sngl_visit fn);
@@ -928,13 +918,6 @@ static void *s___lambda5_caps__env__keep(const void *p);
 static void s___lambda5_caps__env__release(void *p);
 static void s___lambda5_caps__env__rekeep(void *p);
 static void s___lambda5_caps__env__visit(void *p, sngl_visit fn);
-static s___lambda6_caps s___lambda6_caps__keep(s___lambda6_caps v);
-static void s___lambda6_caps__drop(s___lambda6_caps v);
-static void s___lambda6_caps__visit(s___lambda6_caps v, sngl_visit fn);
-static void *s___lambda6_caps__env__keep(const void *p);
-static void s___lambda6_caps__env__release(void *p);
-static void s___lambda6_caps__env__rekeep(void *p);
-static void s___lambda6_caps__env__visit(void *p, sngl_visit fn);
 
 static uint64_t sngl_mapidx_mix(uint64_t h) {
 	h ^= h >> 33;
@@ -1102,11 +1085,6 @@ static void sngl_list___anon_id_elem_c6a818_push(sngl_list___anon_id_elem_c6a818
 	l->data[l->len++] = v;
 }
 
-static sngl_string sngl_i18n_translate___anon_e3b0c4(sngl_string locale, sngl_string key, sngl_string tmpl, s___anon_e3b0c4 v) {
-	(void)v;
-	return sngl_i18n_translate(locale, key, tmpl, NULL, 0);
-}
-
 static void sngl_list_string_grow(sngl_list_string *l, int64_t n) {
 	if (l->len + n <= l->cap) {
 		return;
@@ -1200,13 +1178,24 @@ static void sngl_list_string__drop(sngl_list_string v) {
 	}
 }
 
+static sngl_string sngl_i18n_translate___anon_e3b0c4(sngl_string locale, sngl_string key, sngl_string tmpl, s___anon_e3b0c4 v) {
+	(void)v;
+	return sngl_i18n_translate(locale, key, tmpl, NULL, 0);
+}
+
 static s___lambda1_caps s___lambda1_caps__keep(s___lambda1_caps v) {
-	v.__ctx_locale = sngl_string_keep(v.__ctx_locale);
+	v.mark = ((s___ref_string *)sngl_counted_retain(v.mark));
 	return v;
 }
 
 static void s___lambda1_caps__drop(s___lambda1_caps v) {
-	sngl_drop((v.__ctx_locale).ptr);
+	sngl_counted_release(v.mark);
+}
+
+static void s___lambda1_caps__visit(s___lambda1_caps v, sngl_visit fn) {
+	if ((v.mark) != NULL) {
+		fn(v.mark);
+	}
 }
 
 static void s___lambda1_caps__env__release(void *p) {
@@ -1221,59 +1210,21 @@ static void s___lambda1_caps__env__rekeep(void *p) {
 	(void)e;
 }
 
+static void s___lambda1_caps__env__visit(void *p, sngl_visit fn) {
+	s___lambda1_caps__env *e = p;
+	s___lambda1_caps__visit(e->caps, fn);
+	(void)e;
+}
+
 static void *s___lambda1_caps__env__keep(const void *p) {
-	s___lambda1_caps__env *e = sngl_counted_new(p, sizeof(s___lambda1_caps__env), s___lambda1_caps__env__release, s___lambda1_caps__env__rekeep, NULL);
+	s___lambda1_caps__env *e = sngl_counted_new(p, sizeof(s___lambda1_caps__env), s___lambda1_caps__env__release, s___lambda1_caps__env__rekeep, s___lambda1_caps__env__visit);
 	e->hdr.counted = true;
 	s___lambda1_caps__env__rekeep(e);
 	return e;
 }
 
-static sngl_string s___lambda1__fn(void *env, sngl_string a0) {
-	return s___lambda1(((s___lambda1_caps__env *)env)->caps, a0);
-}
-
-static s___lambda2_caps s___lambda2_caps__keep(s___lambda2_caps v) {
-	v.mark = ((s___ref_string *)sngl_counted_retain(v.mark));
-	return v;
-}
-
-static void s___lambda2_caps__drop(s___lambda2_caps v) {
-	sngl_counted_release(v.mark);
-}
-
-static void s___lambda2_caps__visit(s___lambda2_caps v, sngl_visit fn) {
-	if ((v.mark) != NULL) {
-		fn(v.mark);
-	}
-}
-
-static void s___lambda2_caps__env__release(void *p) {
-	s___lambda2_caps__env *e = p;
-	s___lambda2_caps__drop(e->caps);
-	(void)e;
-}
-
-static void s___lambda2_caps__env__rekeep(void *p) {
-	s___lambda2_caps__env *e = p;
-	e->caps = s___lambda2_caps__keep(e->caps);
-	(void)e;
-}
-
-static void s___lambda2_caps__env__visit(void *p, sngl_visit fn) {
-	s___lambda2_caps__env *e = p;
-	s___lambda2_caps__visit(e->caps, fn);
-	(void)e;
-}
-
-static void *s___lambda2_caps__env__keep(const void *p) {
-	s___lambda2_caps__env *e = sngl_counted_new(p, sizeof(s___lambda2_caps__env), s___lambda2_caps__env__release, s___lambda2_caps__env__rekeep, s___lambda2_caps__env__visit);
-	e->hdr.counted = true;
-	s___lambda2_caps__env__rekeep(e);
-	return e;
-}
-
-static sngl_string s___lambda2__inst0__fn(void *env, sngl_string a0) {
-	return s___lambda2__inst0(((s___lambda2_caps__env *)env)->caps, a0);
+static sngl_string s___lambda1__inst0__fn(void *env, sngl_string a0) {
+	return s___lambda1__inst0(((s___lambda1_caps__env *)env)->caps, a0);
 }
 
 static void sngl_list_GtkWidget_p__unshare(sngl_list_GtkWidget_p *l) {
@@ -2256,18 +2207,69 @@ static void s___ref_int__rekeep(void *p) {
 	(void)b;
 }
 
-static s___lambda3_caps s___lambda3_caps__keep(s___lambda3_caps v) {
+static s___lambda2_caps s___lambda2_caps__keep(s___lambda2_caps v) {
 	v.visible__inst0 = ((s___ref_bool *)sngl_counted_retain(v.visible__inst0));
 	return v;
 }
 
-static void s___lambda3_caps__drop(s___lambda3_caps v) {
+static void s___lambda2_caps__drop(s___lambda2_caps v) {
 	sngl_counted_release(v.visible__inst0);
 }
 
-static void s___lambda3_caps__visit(s___lambda3_caps v, sngl_visit fn) {
+static void s___lambda2_caps__visit(s___lambda2_caps v, sngl_visit fn) {
 	if ((v.visible__inst0) != NULL) {
 		fn(v.visible__inst0);
+	}
+}
+
+static void s___lambda2_caps__env__release(void *p) {
+	s___lambda2_caps__env *e = p;
+	s___lambda2_caps__drop(e->caps);
+	(void)e;
+}
+
+static void s___lambda2_caps__env__rekeep(void *p) {
+	s___lambda2_caps__env *e = p;
+	e->caps = s___lambda2_caps__keep(e->caps);
+	(void)e;
+}
+
+static void s___lambda2_caps__env__visit(void *p, sngl_visit fn) {
+	s___lambda2_caps__env *e = p;
+	s___lambda2_caps__visit(e->caps, fn);
+	(void)e;
+}
+
+static void *s___lambda2_caps__env__keep(const void *p) {
+	s___lambda2_caps__env *e = sngl_counted_new(p, sizeof(s___lambda2_caps__env), s___lambda2_caps__env__release, s___lambda2_caps__env__rekeep, s___lambda2_caps__env__visit);
+	e->hdr.counted = true;
+	s___lambda2_caps__env__rekeep(e);
+	return e;
+}
+
+static void s___lambda2__fn(void *env, bool a0) {
+	s___lambda2(((s___lambda2_caps__env *)env)->caps, a0);
+}
+
+static s___lambda3_caps s___lambda3_caps__keep(s___lambda3_caps v) {
+	v.items__inst0 = ((s___ref_list_string *)sngl_counted_retain(v.items__inst0));
+	v.__memoEpoch = ((s___ref_int *)sngl_counted_retain(v.__memoEpoch));
+	v.__ctx_locale__inst0 = sngl_string_keep(v.__ctx_locale__inst0);
+	return v;
+}
+
+static void s___lambda3_caps__drop(s___lambda3_caps v) {
+	sngl_counted_release(v.items__inst0);
+	sngl_counted_release(v.__memoEpoch);
+	sngl_drop((v.__ctx_locale__inst0).ptr);
+}
+
+static void s___lambda3_caps__visit(s___lambda3_caps v, sngl_visit fn) {
+	if ((v.items__inst0) != NULL) {
+		fn(v.items__inst0);
+	}
+	if ((v.__memoEpoch) != NULL) {
+		fn(v.__memoEpoch);
 	}
 }
 
@@ -2296,26 +2298,26 @@ static void *s___lambda3_caps__env__keep(const void *p) {
 	return e;
 }
 
-static void s___lambda3__fn(void *env, bool a0) {
-	s___lambda3(((s___lambda3_caps__env *)env)->caps, a0);
+static void s___lambda3__fn(void *env) {
+	s___lambda3(((s___lambda3_caps__env *)env)->caps);
 }
 
 static s___lambda4_caps s___lambda4_caps__keep(s___lambda4_caps v) {
-	v.items__inst0 = ((s___ref_list_string *)sngl_counted_retain(v.items__inst0));
+	v.mark__inst0 = ((s___ref_string *)sngl_counted_retain(v.mark__inst0));
 	v.__memoEpoch = ((s___ref_int *)sngl_counted_retain(v.__memoEpoch));
 	v.__ctx_locale__inst0 = sngl_string_keep(v.__ctx_locale__inst0);
 	return v;
 }
 
 static void s___lambda4_caps__drop(s___lambda4_caps v) {
-	sngl_counted_release(v.items__inst0);
+	sngl_counted_release(v.mark__inst0);
 	sngl_counted_release(v.__memoEpoch);
 	sngl_drop((v.__ctx_locale__inst0).ptr);
 }
 
 static void s___lambda4_caps__visit(s___lambda4_caps v, sngl_visit fn) {
-	if ((v.items__inst0) != NULL) {
-		fn(v.items__inst0);
+	if ((v.mark__inst0) != NULL) {
+		fn(v.mark__inst0);
 	}
 	if ((v.__memoEpoch) != NULL) {
 		fn(v.__memoEpoch);
@@ -2352,21 +2354,19 @@ static void s___lambda4__fn(void *env) {
 }
 
 static s___lambda5_caps s___lambda5_caps__keep(s___lambda5_caps v) {
-	v.mark__inst0 = ((s___ref_string *)sngl_counted_retain(v.mark__inst0));
+	v.chosen__inst0 = ((s___ref_list_string *)sngl_counted_retain(v.chosen__inst0));
 	v.__memoEpoch = ((s___ref_int *)sngl_counted_retain(v.__memoEpoch));
-	v.__ctx_locale__inst0 = sngl_string_keep(v.__ctx_locale__inst0);
 	return v;
 }
 
 static void s___lambda5_caps__drop(s___lambda5_caps v) {
-	sngl_counted_release(v.mark__inst0);
+	sngl_counted_release(v.chosen__inst0);
 	sngl_counted_release(v.__memoEpoch);
-	sngl_drop((v.__ctx_locale__inst0).ptr);
 }
 
 static void s___lambda5_caps__visit(s___lambda5_caps v, sngl_visit fn) {
-	if ((v.mark__inst0) != NULL) {
-		fn(v.mark__inst0);
+	if ((v.chosen__inst0) != NULL) {
+		fn(v.chosen__inst0);
 	}
 	if ((v.__memoEpoch) != NULL) {
 		fn(v.__memoEpoch);
@@ -2400,55 +2400,6 @@ static void *s___lambda5_caps__env__keep(const void *p) {
 
 static void s___lambda5__fn(void *env) {
 	s___lambda5(((s___lambda5_caps__env *)env)->caps);
-}
-
-static s___lambda6_caps s___lambda6_caps__keep(s___lambda6_caps v) {
-	v.chosen__inst0 = ((s___ref_list_string *)sngl_counted_retain(v.chosen__inst0));
-	v.__memoEpoch = ((s___ref_int *)sngl_counted_retain(v.__memoEpoch));
-	return v;
-}
-
-static void s___lambda6_caps__drop(s___lambda6_caps v) {
-	sngl_counted_release(v.chosen__inst0);
-	sngl_counted_release(v.__memoEpoch);
-}
-
-static void s___lambda6_caps__visit(s___lambda6_caps v, sngl_visit fn) {
-	if ((v.chosen__inst0) != NULL) {
-		fn(v.chosen__inst0);
-	}
-	if ((v.__memoEpoch) != NULL) {
-		fn(v.__memoEpoch);
-	}
-}
-
-static void s___lambda6_caps__env__release(void *p) {
-	s___lambda6_caps__env *e = p;
-	s___lambda6_caps__drop(e->caps);
-	(void)e;
-}
-
-static void s___lambda6_caps__env__rekeep(void *p) {
-	s___lambda6_caps__env *e = p;
-	e->caps = s___lambda6_caps__keep(e->caps);
-	(void)e;
-}
-
-static void s___lambda6_caps__env__visit(void *p, sngl_visit fn) {
-	s___lambda6_caps__env *e = p;
-	s___lambda6_caps__visit(e->caps, fn);
-	(void)e;
-}
-
-static void *s___lambda6_caps__env__keep(const void *p) {
-	s___lambda6_caps__env *e = sngl_counted_new(p, sizeof(s___lambda6_caps__env), s___lambda6_caps__env__release, s___lambda6_caps__env__rekeep, s___lambda6_caps__env__visit);
-	e->hdr.counted = true;
-	s___lambda6_caps__env__rekeep(e);
-	return e;
-}
-
-static void s___lambda6__fn(void *env) {
-	s___lambda6(((s___lambda6_caps__env *)env)->caps);
 }
 
 static char * s___rel_09853527;
@@ -2537,25 +2488,19 @@ static sngl_list___anon_id_elem_c6a818 s___identified0(sngl_list_string __xs) {
 	return __out;
 }
 
-static sngl_string s___lambda1(s___lambda1_caps state, sngl_string r) {
-	sngl_string __snglPart2;
-	sngl_string __snglPart3;
-	return (__snglPart2 = sngl_concat(sngl_i18n_translate___anon_e3b0c4(state.__ctx_locale, SNGL_STR("Hello"), SNGL_STR("Hello"), (s___anon_e3b0c4){0}), SNGL_STR(" ")), __snglPart3 = r, sngl_concat(__snglPart2, __snglPart3));
-}
-
 static sngl_list_string s_rows__inst0(void) {
 	if (s___memoAt_rows__inst0 == s___memoEpoch->value) {
 		return s___memo_rows__inst0;
 	}
 	sngl_list_string __list0 = ((sngl_list_string){0});
-	for (struct { sngl_list_string l; int64_t i; } __loop4 = {s_items__inst0->value, 0}; __loop4.i < __loop4.l.len; __loop4.i++) { sngl_string __item0 = __loop4.l.data[__loop4.i];
+	for (struct { sngl_list_string l; int64_t i; } __loop2 = {s_items__inst0->value, 0}; __loop2.i < __loop2.l.len; __loop2.i++) { sngl_string __item0 = __loop2.l.data[__loop2.i];
 		sngl_list_string_push(&(__list0), (((sngl_fn_string__string){s___lambda0__inst0__fn, sngl_alloc_copy(&(s___lambda0_caps__env[]){{{s___lambda0_caps__env__keep, false}, (s___lambda0_caps){.mark = s_mark__inst0}}}, sizeof(s___lambda0_caps__env))})).fn((((sngl_fn_string__string){s___lambda0__inst0__fn, sngl_alloc_copy(&(s___lambda0_caps__env[]){{{s___lambda0_caps__env__keep, false}, (s___lambda0_caps){.mark = s_mark__inst0}}}, sizeof(s___lambda0_caps__env))})).env, __item0));
 	}
 	{
-	sngl_list_string __kept5 = sngl_list_string__keep(__list0);
-	sngl_list_string *__slot5 = &(s___memo_rows__inst0);
-	sngl_list_string__drop(*__slot5);
-	*__slot5 = __kept5;
+	sngl_list_string __kept3 = sngl_list_string__keep(__list0);
+	sngl_list_string *__slot3 = &(s___memo_rows__inst0);
+	sngl_list_string__drop(*__slot3);
+	*__slot3 = __kept3;
 }
 	s___memoAt_rows__inst0 = s___memoEpoch->value;
 	return s___memo_rows__inst0;
@@ -2570,8 +2515,10 @@ static sngl_list_string s_greetings__inst0(sngl_string __ctx_locale) {
 		return s___memo_greetings__inst0;
 	}
 	sngl_list_string __list1 = ((sngl_list_string){0});
-	for (struct { sngl_list_string l; int64_t i; } __loop6 = {s_rows__inst0(), 0}; __loop6.i < __loop6.l.len; __loop6.i++) { sngl_string __item1 = __loop6.l.data[__loop6.i];
-		sngl_list_string_push(&(__list1), (((sngl_fn_string__string){s___lambda1__fn, sngl_alloc_copy(&(s___lambda1_caps__env[]){{{s___lambda1_caps__env__keep, false}, (s___lambda1_caps){.__ctx_locale = __ctx_locale}}}, sizeof(s___lambda1_caps__env))})).fn((((sngl_fn_string__string){s___lambda1__fn, sngl_alloc_copy(&(s___lambda1_caps__env[]){{{s___lambda1_caps__env__keep, false}, (s___lambda1_caps){.__ctx_locale = __ctx_locale}}}, sizeof(s___lambda1_caps__env))})).env, __item1));
+	for (struct { sngl_list_string l; int64_t i; } __loop4 = {s_rows__inst0(), 0}; __loop4.i < __loop4.l.len; __loop4.i++) { sngl_string __item1 = __loop4.l.data[__loop4.i];
+		sngl_string __snglPart5;
+		sngl_string __snglPart6;
+		sngl_list_string_push(&(__list1), (__snglPart5 = sngl_concat(sngl_i18n_translate___anon_e3b0c4(__ctx_locale, SNGL_STR("Hello"), SNGL_STR("Hello"), (s___anon_e3b0c4){0}), SNGL_STR(" ")), __snglPart6 = __item1, sngl_concat(__snglPart5, __snglPart6)));
 	}
 	{
 	sngl_list_string __kept7 = sngl_list_string__keep(__list1);
@@ -2595,7 +2542,7 @@ static sngl_list_string s_picked__inst0(void) {
 	}
 	sngl_list_string __list2 = ((sngl_list_string){0});
 	for (struct { sngl_list_string l; int64_t i; } __loop9 = {s_chosen__inst0->value, 0}; __loop9.i < __loop9.l.len; __loop9.i++) { sngl_string __item2 = __loop9.l.data[__loop9.i];
-		sngl_list_string_push(&(__list2), (((sngl_fn_string__string){s___lambda2__inst0__fn, sngl_alloc_copy(&(s___lambda2_caps__env[]){{{s___lambda2_caps__env__keep, false}, (s___lambda2_caps){.mark = s_mark__inst0}}}, sizeof(s___lambda2_caps__env))})).fn((((sngl_fn_string__string){s___lambda2__inst0__fn, sngl_alloc_copy(&(s___lambda2_caps__env[]){{{s___lambda2_caps__env__keep, false}, (s___lambda2_caps){.mark = s_mark__inst0}}}, sizeof(s___lambda2_caps__env))})).env, __item2));
+		sngl_list_string_push(&(__list2), (((sngl_fn_string__string){s___lambda1__inst0__fn, sngl_alloc_copy(&(s___lambda1_caps__env[]){{{s___lambda1_caps__env__keep, false}, (s___lambda1_caps){.mark = s_mark__inst0}}}, sizeof(s___lambda1_caps__env))})).fn((((sngl_fn_string__string){s___lambda1__inst0__fn, sngl_alloc_copy(&(s___lambda1_caps__env[]){{{s___lambda1_caps__env__keep, false}, (s___lambda1_caps){.mark = s_mark__inst0}}}, sizeof(s___lambda1_caps__env))})).env, __item2));
 	}
 	{
 	sngl_list_string __kept10 = sngl_list_string__keep(__list2);
@@ -2607,7 +2554,7 @@ static sngl_list_string s_picked__inst0(void) {
 	return s___memo_picked__inst0;
 }
 
-static sngl_string s___lambda2__inst0(s___lambda2_caps state, sngl_string s) {
+static sngl_string s___lambda1__inst0(s___lambda1_caps state, sngl_string s) {
 	return sngl_concat(s, state.mark->value);
 }
 
@@ -5115,12 +5062,12 @@ static void s_language_c__free(char * s) {
 	free((void *)(s));
 }
 
-static void s___lambda3(s___lambda3_caps state, bool __visible) {
+static void s___lambda2(s___lambda2_caps state, bool __visible) {
 	state.visible__inst0->value = __visible;
 	s_platform_gtk4___rtToplevelSetVisible(s___n0, state.visible__inst0->value);
 }
 
-static void s___lambda4(s___lambda4_caps state) {
+static void s___lambda3(s___lambda3_caps state) {
 	sngl_list_string_push_kept(&(state.items__inst0->value), sngl_string_keep(SNGL_STR("b")));
 	state.__memoEpoch->value = (state.__memoEpoch->value + 1);
 	char * __rel0 = sngl_cstring(sngl_int_format((int64_t)((s_rows__inst0()).len)));
@@ -5132,7 +5079,7 @@ static void s___lambda4(s___lambda4_caps state) {
 	s___renderSlot0(s___n4);
 }
 
-static void s___lambda5(s___lambda5_caps state) {
+static void s___lambda4(s___lambda4_caps state) {
 	{
 	sngl_string __kept36 = sngl_string_keep(SNGL_STR("\?"));
 	sngl_string *__slot36 = &(state.mark__inst0->value);
@@ -5149,7 +5096,7 @@ static void s___lambda5(s___lambda5_caps state) {
 	s___renderSlot0(s___n4);
 }
 
-static void s___lambda6(s___lambda6_caps state) {
+static void s___lambda5(s___lambda5_caps state) {
 	{
 	sngl_list_string __kept37 = sngl_list_string__keep(s_picked__inst0());
 	sngl_list_string *__slot37 = &(state.chosen__inst0->value);
@@ -5228,7 +5175,7 @@ static void sngl_build(void) {
 	s___n0 = s_platform_gtk4___rtToplevelNew();
 	s_platform_gtk4___rtToplevelSetTitle(s___n0, SNGL_STR(""));
 	s_platform_gtk4___rtToplevelSetVisible(s___n0, s_visible__inst0->value);
-	s_platform_gtk4___rtToplevelOnVisible(s___n0, ((sngl_fn_bool__void){s___lambda3__fn, sngl_alloc_copy(&(s___lambda3_caps__env[]){{{s___lambda3_caps__env__keep, false}, (s___lambda3_caps){.visible__inst0 = s_visible__inst0}}}, sizeof(s___lambda3_caps__env))}));
+	s_platform_gtk4___rtToplevelOnVisible(s___n0, ((sngl_fn_bool__void){s___lambda2__fn, sngl_alloc_copy(&(s___lambda2_caps__env[]){{{s___lambda2_caps__env__keep, false}, (s___lambda2_caps){.visible__inst0 = s_visible__inst0}}}, sizeof(s___lambda2_caps__env))}));
 	s___n4 = gtk_box_new((GtkOrientation)((int)(0)), (int)(0));
 	gtk_orientable_set_orientation((GtkOrientable *)((void *)(s___n4)), (GtkOrientation)((int)(1)));
 	s_platform_gtk4___applyLook((GtkWidget *)(s___n4), (s_platform_gtk4__Look){.css = SNGL_STR(""), .width = 0.0, .height = 0.0, .grow = 0.0, .cross = 0, .textAlign = 0, .lines = 0, .wrap = 0, .hidden = false, .cursor = SNGL_STR(""), .justify = 0, .spaced = true, .spacing = 6, .grid = false, .columns = 0});
@@ -5249,19 +5196,19 @@ static void sngl_build(void) {
 	gtk_button_set_label((GtkButton *)((void *)(s___n5)), s___rel_562aeba5);
 	gtk_widget_set_can_focus((GtkWidget *)((void *)(s___n5)), (gboolean)((int)(1)));
 	s_platform_gtk4___applyLook((GtkWidget *)(s___n5), (s_platform_gtk4__Look){.css = SNGL_STR(""), .width = 0.0, .height = 0.0, .grow = 0.0, .cross = 0, .textAlign = 0, .lines = 0, .wrap = 0, .hidden = false, .cursor = SNGL_STR(""), .justify = 0, .spaced = false, .spacing = 0, .grid = false, .columns = 0});
-	s_platform_gtk4___rtSignalConnect(s___n5, SNGL_STR("clicked"), ((sngl_fn_void__void){s___lambda4__fn, sngl_alloc_copy(&(s___lambda4_caps__env[]){{{s___lambda4_caps__env__keep, false}, (s___lambda4_caps){.items__inst0 = s_items__inst0, .__memoEpoch = s___memoEpoch, .__ctx_locale__inst0 = s___ctx_locale__inst0}}}, sizeof(s___lambda4_caps__env))}));
+	s_platform_gtk4___rtSignalConnect(s___n5, SNGL_STR("clicked"), ((sngl_fn_void__void){s___lambda3__fn, sngl_alloc_copy(&(s___lambda3_caps__env[]){{{s___lambda3_caps__env__keep, false}, (s___lambda3_caps){.items__inst0 = s_items__inst0, .__memoEpoch = s___memoEpoch, .__ctx_locale__inst0 = s___ctx_locale__inst0}}}, sizeof(s___lambda3_caps__env))}));
 	s_platform_gtk4___rtBoxAppend((GtkWidget *)(s___n4), (GtkWidget *)(s___n5));
 	s___n6 = gtk_button_new();
 	gtk_button_set_label((GtkButton *)((void *)(s___n6)), s___rel_fc279747);
 	gtk_widget_set_can_focus((GtkWidget *)((void *)(s___n6)), (gboolean)((int)(1)));
 	s_platform_gtk4___applyLook((GtkWidget *)(s___n6), (s_platform_gtk4__Look){.css = SNGL_STR(""), .width = 0.0, .height = 0.0, .grow = 0.0, .cross = 0, .textAlign = 0, .lines = 0, .wrap = 0, .hidden = false, .cursor = SNGL_STR(""), .justify = 0, .spaced = false, .spacing = 0, .grid = false, .columns = 0});
-	s_platform_gtk4___rtSignalConnect(s___n6, SNGL_STR("clicked"), ((sngl_fn_void__void){s___lambda5__fn, sngl_alloc_copy(&(s___lambda5_caps__env[]){{{s___lambda5_caps__env__keep, false}, (s___lambda5_caps){.mark__inst0 = s_mark__inst0, .__memoEpoch = s___memoEpoch, .__ctx_locale__inst0 = s___ctx_locale__inst0}}}, sizeof(s___lambda5_caps__env))}));
+	s_platform_gtk4___rtSignalConnect(s___n6, SNGL_STR("clicked"), ((sngl_fn_void__void){s___lambda4__fn, sngl_alloc_copy(&(s___lambda4_caps__env[]){{{s___lambda4_caps__env__keep, false}, (s___lambda4_caps){.mark__inst0 = s_mark__inst0, .__memoEpoch = s___memoEpoch, .__ctx_locale__inst0 = s___ctx_locale__inst0}}}, sizeof(s___lambda4_caps__env))}));
 	s_platform_gtk4___rtBoxAppend((GtkWidget *)(s___n4), (GtkWidget *)(s___n6));
 	s___n7 = gtk_button_new();
 	gtk_button_set_label((GtkButton *)((void *)(s___n7)), s___rel_2af6a357);
 	gtk_widget_set_can_focus((GtkWidget *)((void *)(s___n7)), (gboolean)((int)(1)));
 	s_platform_gtk4___applyLook((GtkWidget *)(s___n7), (s_platform_gtk4__Look){.css = SNGL_STR(""), .width = 0.0, .height = 0.0, .grow = 0.0, .cross = 0, .textAlign = 0, .lines = 0, .wrap = 0, .hidden = false, .cursor = SNGL_STR(""), .justify = 0, .spaced = false, .spacing = 0, .grid = false, .columns = 0});
-	s_platform_gtk4___rtSignalConnect(s___n7, SNGL_STR("clicked"), ((sngl_fn_void__void){s___lambda6__fn, sngl_alloc_copy(&(s___lambda6_caps__env[]){{{s___lambda6_caps__env__keep, false}, (s___lambda6_caps){.chosen__inst0 = s_chosen__inst0, .__memoEpoch = s___memoEpoch}}}, sizeof(s___lambda6_caps__env))}));
+	s_platform_gtk4___rtSignalConnect(s___n7, SNGL_STR("clicked"), ((sngl_fn_void__void){s___lambda5__fn, sngl_alloc_copy(&(s___lambda5_caps__env[]){{{s___lambda5_caps__env__keep, false}, (s___lambda5_caps){.chosen__inst0 = s_chosen__inst0, .__memoEpoch = s___memoEpoch}}}, sizeof(s___lambda5_caps__env))}));
 	s_platform_gtk4___rtBoxAppend((GtkWidget *)(s___n4), (GtkWidget *)(s___n7));
 	s_platform_gtk4___rtBoxAppend((GtkWidget *)(s___n0), (GtkWidget *)(s___n4));
 	s_platform_gtk4___appAttach((GtkWidget *)(s___n0));
@@ -8661,6 +8608,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/c/gtk4 --
-pass sha256:4b63e0415e4f3c57d6a80f1e5873560b
+pass sha256:1aff86c4e60025381d17c6005dc4cf8c
 -- run/go/gtk4 --
 pass sha256:f6fe6e9f62be65c416e1bf6b5ee6ac6f

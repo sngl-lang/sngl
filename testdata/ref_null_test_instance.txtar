@@ -741,14 +741,14 @@ func TestNullTestsFollowTheBranch(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
-	if !(c.labelPresent()) { t.Errorf("assert failed: %s", "c.labelPresent()") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.b != null)") }
+	if !(c.labelPresent()) { t.Errorf("assert failed: wanted true, got false (c.label != null)") }
 	c.toggleClick()
-	if !(!c.shown) { t.Errorf("assert failed: %s", "!c.shown") }
-	if !(!c.labelPresent()) { t.Errorf("assert failed: %s", "!c.labelPresent()") }
+	if !(!c.shown) { t.Errorf("assert failed: wanted true, got false (c.b == null)") }
+	if !(!c.labelPresent()) { t.Errorf("assert failed: wanted true, got false (c.label == null)") }
 	c.toggleClick()
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
-	if !(c.labelPresent()) { t.Errorf("assert failed: %s", "c.labelPresent()") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.b != null)") }
+	if !(c.labelPresent()) { t.Errorf("assert failed: wanted true, got false (c.label != null)") }
 }
 
 
@@ -986,14 +986,14 @@ func TestNullTestsFollowTheBranch(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
-	if !(c.labelPresent()) { t.Errorf("assert failed: %s", "c.labelPresent()") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.b != null)") }
+	if !(c.labelPresent()) { t.Errorf("assert failed: wanted true, got false (c.label != null)") }
 	c.toggleClick()
-	if !(!c.shown) { t.Errorf("assert failed: %s", "!c.shown") }
-	if !(!c.labelPresent()) { t.Errorf("assert failed: %s", "!c.labelPresent()") }
+	if !(!c.shown) { t.Errorf("assert failed: wanted true, got false (c.b == null)") }
+	if !(!c.labelPresent()) { t.Errorf("assert failed: wanted true, got false (c.label == null)") }
 	c.toggleClick()
-	if !(c.shown) { t.Errorf("assert failed: %s", "c.shown") }
-	if !(c.labelPresent()) { t.Errorf("assert failed: %s", "c.labelPresent()") }
+	if !(c.shown) { t.Errorf("assert failed: wanted true, got false (c.b != null)") }
+	if !(c.labelPresent()) { t.Errorf("assert failed: wanted true, got false (c.label != null)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -4203,8 +4203,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4439,14 +4441,14 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("c.shown", c.shown)
-        org.junit.Assert.assertTrue("(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"label\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"label\"))", (composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("label")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("label")))
+        if (!(c.shown)) org.junit.Assert.fail("assert failed: wanted true, got false (c.b != null)")
+        if (!((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("label")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("label")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.label != null)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toggle")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("!c.shown", !c.shown)
-        org.junit.Assert.assertTrue("!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"label\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"label\"))", !(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("label")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("label")))
+        if (!(!c.shown)) org.junit.Assert.fail("assert failed: wanted true, got false (c.b == null)")
+        if (!(!(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("label")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("label")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.label == null)")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toggle")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("c.shown", c.shown)
-        org.junit.Assert.assertTrue("(composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag(\"label\")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue(\"label\"))", (composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("label")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("label")))
+        if (!(c.shown)) org.junit.Assert.fail("assert failed: wanted true, got false (c.b != null)")
+        if (!((composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("label")).fetchSemanticsNodes().isNotEmpty() || SnglPresent.containsValue("label")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.label != null)")
     }
 
 }
@@ -4645,12 +4647,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:5fc72fd6d87e1ef1f2dab1442e4dd862
+pass sha256:ebb5a1311558e2cc183fe92f0ed14ade
 -- run/go/fyne --
-pass sha256:bf9618bf6277747c6b3dc4d14ae90b54
+pass sha256:3e5ddfb504a11bb439e99b43034af87e
 -- run/go/gtk4 --
 pass sha256:a34aa3a5ac9ade0b20a04723fdd204e5
 -- run/kotlin/android --
-pass sha256:7f1b8c24b973fd0c3176e6554f9ad103
+pass sha256:96c84b04dfb6ae53dbc8e7ca5a170a50
 -- run/none/html --
 pass sha256:415c842a4a254d5bd7b44d20f5d9e798

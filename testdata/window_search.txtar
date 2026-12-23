@@ -5306,7 +5306,7 @@ func TestASearchOpensTheFieldAndSubmitsIt(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.search__trigger__inst0__inst0("cats")
-	if !(((c.open && (c.typed == "cats")) && (c.asked == "cats"))) { t.Errorf("assert failed: %s", "((c.open && (c.typed == \"cats\")) && (c.asked == \"cats\"))") }
+	if !(((c.open && (c.typed == "cats")) && (c.asked == "cats"))) { t.Errorf("assert failed: wanted true, got false (c.open && c.typed == \"cats\" && c.asked == \"cats\")") }
 }
 
 
@@ -5756,7 +5756,7 @@ func TestASearchOpensTheFieldAndSubmitsIt(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.search__trigger__inst0__inst0("cats")
-	if !(((c.open && (c.typed == "cats")) && (c.asked == "cats"))) { t.Errorf("assert failed: %s", "((c.open && (c.typed == \"cats\")) && (c.asked == \"cats\"))") }
+	if !(((c.open && (c.typed == "cats")) && (c.asked == "cats"))) { t.Errorf("assert failed: wanted true, got false (c.open && c.typed == \"cats\" && c.asked == \"cats\")") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -8834,8 +8834,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -9145,7 +9147,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         run { if (composeTestRule.onAllNodes(androidx.compose.ui.test.hasTestTag("main__query")).fetchSemanticsNodes().isEmpty()) { composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("main__search")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle() }; composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("main__query")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString("cats")) }; composeTestRule.waitForIdle(); composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("main__query")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnImeAction); composeTestRule.waitForIdle() }
-        org.junit.Assert.assertTrue("((c.open && (c.typed == \"cats\")) && (c.asked == \"cats\"))", ((c.open && (c.typed == "cats")) && (c.asked == "cats")))
+        if (!(((c.open && (c.typed == "cats")) && (c.asked == "cats")))) org.junit.Assert.fail("assert failed: wanted true, got false (c.open && c.typed == \"cats\" && c.asked == \"cats\")")
     }
 
 }
@@ -9457,14 +9459,14 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/c/win32 --
-pass sha256:2dd4140fc3198c78c2bd5b564b703721
+pass sha256:3196a42698051bea0704cab2eeb075b5
 -- run/go/bubbletea --
-pass sha256:b7d0d258d0350019da6df28527883fbe
+pass sha256:9fe72b906d5a71900530c6e23a7b98d3
 -- run/go/fyne --
-pass sha256:9ea5cb3105a70d4915390aed3af7d01f
+pass sha256:1e6bf2b18980f8859dcaac831ce61b20
 -- run/go/gtk4 --
 pass sha256:e8e82516d584ef085e037725aac9f2f8
 -- run/kotlin/android --
-pass sha256:3b3b8f06561ca8bd4832f9b13202731a
+pass sha256:67ad3bb4bcbc9ec4ecfe5e787e4b23d9
 -- run/none/html --
 pass sha256:bdd515e727368dcee5876e6eda413e90

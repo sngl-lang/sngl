@@ -668,7 +668,7 @@ declaration itself. Two things about the name that are easy to get wrong:
   Now a build emitting no Kotlin keeps the clone and clears its
   `KtOverride`, so the shaker roots it no longer: one nothing calls is shaken
   like any func, one the program calls is generated, and one whose signature
-  names a `#[kt.native]` struct is declined by `codegen.declineKotlinTypes`,
+  names a `#[kt.native]` struct is declined by `codegen.declineForeignTypes`,
   where before the Go generator wrote `*android.os.Bundle` and gofmt faulted
   (`TestKtOverrideOffKotlin`). The interpreter (`run`, `test`) never splices,
   so it holds the func as the component's and runs what calls it.
@@ -1433,6 +1433,20 @@ declaration itself. Two things about the name that are easy to get wrong:
   emits its declaration, so `func ToUpper[bubbletea.platform]` over
   `go:strings` is refused where it is written rather than checked and never
   run.
+- **A native handed on as a value is a lambda calling it**
+  (`lower.passNativeValues`), since its declaration is emitted nowhere: `held = upper` and `xs.map(upper)` wrote the SNGL name, which nothing declared
+  (`cmd/sngl/testdata/native_func_value_runs.txt`).
+- **A mark of another language is declined where the program uses it**, on
+  every target: a call, the function handed on or a const read by
+  `optimize.declineUnrunnableNative`, a type by `codegen.declineForeignTypes`,
+  a C function by `passCMarshal`. android was exempt from the first for the
+  sake of `go:` imports, which it bridges, and a mark has no bridge there. An
+  html build under Go cannot be asked until both of its sides are written, so
+  `declineGoNatives` asks what the page's script recorded. A context's default
+  is not a use while nothing reads the context
+  (`cmd/sngl/testdata/foreign_mark_declined.txt`). It is declined when a target
+  is built rather than when the program is checked, since the same declaration
+  is right in another target's override.
 - **`method` says the identifier is invoked *on* its first argument** rather
   than handed it: `c.Circle(1, 2)` where the default is
   `gfx.Context.Circle(c, 1, 2)`. Both are valid Go for the same method, and

@@ -20,11 +20,13 @@ sngl test --platform=android app.sngl
 stdout 'ok +1 tests, 0 failures'
 
 -- app.sngl --
+import macro "sngl:macro"
 import test "sngl:test"
 import ui "sngl:ui"
 
 var asked = 0
 
+#[macro.untracked]
 func next() string {
     asked += 1
     return "b"
@@ -49,7 +51,7 @@ ui.app {
     page()
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:b635c854ba0ab34d046c2f62e38cf360
+sha256:0bc200499611bc3fe0d029c87e3a7e39
 {
   "results": [
     {
@@ -59,7 +61,7 @@ sha256:b635c854ba0ab34d046c2f62e38cf360
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:d391e9bdbc2cffd8b587e2a78741fb85
+sha256:dc01bdb1654f777e9856de233e9f7e18
 {
   "results": [
     {
@@ -69,7 +71,7 @@ sha256:d391e9bdbc2cffd8b587e2a78741fb85
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:1f38efc7f3f017272dd92e40a5a7e53b
+sha256:9ad954ec73d5a2dee392e9828deb5030
 {
   "results": [
     {
@@ -79,7 +81,7 @@ sha256:1f38efc7f3f017272dd92e40a5a7e53b
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:57014a1aa42b5ad68186ea43a8b91857
+sha256:37a37eb9ce172bb035a2e888b4f36cf1
 {
   "results": [
     {
@@ -89,7 +91,7 @@ sha256:57014a1aa42b5ad68186ea43a8b91857
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:79a94d0d88302f47a61d21ac3350a5aa
+sha256:6e6d5049c11a22684215a664d4237e0a
 {
   "results": [
     {

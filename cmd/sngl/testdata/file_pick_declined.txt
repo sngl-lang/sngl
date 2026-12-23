@@ -1,0 +1,71 @@
+# No target has a file dialog behind File.pick or File.pickFolder, and each
+# answered "" without asking, which a program reads as the user having
+# cancelled. A build is refused where the call is written; the interpreter
+# answers a made-up path, so the program's tests still run.
+
+sngl test app.sngl
+stdout '1 tests, 0 failures'
+
+! sngl generate --platform html -o out app.sngl
+stderr 'app.sngl:10:70: intrinsic File.pick has no js implementation'
+! sngl generate --platform fyne -o out app.sngl
+stderr 'app.sngl:10:70: intrinsic File.pick has no go implementation'
+! sngl generate --platform bubbletea -o out app.sngl
+stderr 'app.sngl:10:70: intrinsic File.pick has no go implementation'
+! sngl generate --platform gtk4 -o out app.sngl
+stderr 'app.sngl:10:70: intrinsic File.pick has no go implementation'
+! sngl generate --platform win32 -o out app.sngl
+stderr 'app.sngl:10:70: intrinsic File.pick has no go implementation'
+! sngl generate --platform gtk4 --language c -o out app.sngl
+stderr 'app.sngl:10:70: intrinsic File.pick has no c implementation'
+! sngl generate --platform android -o out app.sngl
+stderr 'app.sngl:10:70: intrinsic File.pick has no kotlin implementation'
+
+! sngl generate --platform html -o out folder.sngl
+stderr 'folder.sngl:11:51: intrinsic File.pickFolder has no js implementation'
+! sngl generate --platform fyne -o out folder.sngl
+stderr 'folder.sngl:11:51: intrinsic File.pickFolder has no go implementation'
+! sngl generate --platform android -o out folder.sngl
+stderr 'folder.sngl:11:51: intrinsic File.pickFolder has no kotlin implementation'
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import test "sngl:test"
+import ui "sngl:ui"
+
+component main ui.node {
+    var path = ""
+
+    ui.vbox {
+        ui.text(value=path)
+        ui.button #open(text="Open", @click { path = dialog.File.pick() })
+    }
+}
+
+func testPicking(t test.Test, c main) {
+    c.open.click()
+    t.assert(c.path != "")
+}
+
+ui.app {
+    main
+}
+-- folder.sngl --
+import dialog "sngl:dialog"
+import ui "sngl:ui"
+
+component main ui.node {
+    var path = ""
+
+    ui.vbox {
+        ui.text(value=path)
+        ui.button(
+            text = "Open",
+            @click { path = dialog.File.pickFolder() },
+        )
+    }
+}
+
+ui.app {
+    main
+}

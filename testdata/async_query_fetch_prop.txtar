@@ -428,7 +428,7 @@ func (c *__query_state0Instance) __effect0_mount() {
 	_ = __async_arg1
 	__async_arg2 := c.life__inst0
 	_ = __async_arg2
-	go func() {
+	snglasync.Go(func() {
 		r := __async_arg0(__async_arg1, __async_arg2)
 		__snglDo(func() {
 			if ((mine != c.attempt__inst0) || (__effect0_mount_key.Key != c.__prop_on)) || (__effect0_mount_key.N != c.refreshes__inst0) {
@@ -453,7 +453,7 @@ func (c *__query_state0Instance) __effect0_mount() {
 				c.failure = __held_failure
 			}
 		})
-	}()
+	}, __async_arg2._id)
 }
 
 func (c *__query_state0Instance) __effect0_unmount() {
@@ -678,6 +678,7 @@ type __query_state0__inst struct {
 	__effects0_torn        bool
 	__effects0_steps       int
 	__root                 cgo.Widget
+	__ticket               string
 }
 
 type _NamedKey struct {
@@ -836,22 +837,25 @@ type _ImageSourceState struct {
 }
 
 type snglState struct {
-	names__inst0   []string
-	total__inst0   int
-	visible__inst0 bool
-	_attached      []cgo.Widget
-	_heard         _HeardState
-	_holding       bool
-	_started       bool
-	__slot0        []cgo.Widget
-	__anchor0      cgo.Widget
-	__inst1_live   map[string]*__query_state0__inst
-	__rendering0   bool
-	__renderAgain0 bool
-	__n0           cgo.Widget
-	__n3           cgo.Widget
-	__n1           cgo.Widget
-	__n4           cgo.Widget
+	names__inst0          []string
+	total__inst0          int
+	visible__inst0        bool
+	_attached             []cgo.Widget
+	_heard                _HeardState
+	_holding              bool
+	_started              bool
+	__slot0               []cgo.Widget
+	__anchor0             cgo.Widget
+	__inst1_live          map[string]*__query_state0__inst
+	__rendering0          bool
+	__renderAgain0        bool
+	__building            bool
+	__heldTickets         int
+	__held___query_state0 map[string]*__query_state0__inst
+	__n0                  cgo.Widget
+	__n3                  cgo.Widget
+	__n1                  cgo.Widget
+	__n4                  cgo.Widget
 }
 
 var m = &snglState{}
@@ -3826,7 +3830,13 @@ func __query_state0__new(__start_value *int, __start_pending bool, __start_failu
 	__self.Pending = __self.__prop___start_pending
 	__self.Failure = __self.__prop___start_failure
 	__self.__root = _rtContents()
-	__query_state0__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held___query_state0[__self.__ticket] = __self
+	} else {
+		__query_state0__effects0_settle(__self)
+	}
 	return __self
 }
 
@@ -3845,7 +3855,7 @@ func __query_state0__effect0_mount(__self *__query_state0__inst) {
 	_ = __async_arg1
 	__async_arg2 := __self.Life__inst0
 	_ = __async_arg2
-	go func() {
+	snglasync.Go(func() {
 		r := __async_arg0(__async_arg1, __async_arg2)
 		snglPost(func() {
 			if ((mine != __self.Attempt__inst0) || (__effect0_mount_key.Key != __self.__prop_on)) || (__effect0_mount_key.N != __self.Refreshes__inst0) {
@@ -3870,7 +3880,7 @@ func __query_state0__effect0_mount(__self *__query_state0__inst) {
 				__self.Failure = __held_failure
 			}
 		})
-	}()
+	}, __async_arg2._id)
 }
 
 func __query_state0__effect0_unmount(__self *__query_state0__inst) {
@@ -3985,8 +3995,23 @@ func __query_state0__set_load(__self *__query_state0__inst, __v func(int)) {
 }
 
 func __query_state0__destroy(__self *__query_state0__inst) {
+	delete(m.__held___query_state0, __self.__ticket)
 	__query_state0__snglTeardown(__self)
 	return
+}
+
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held___query_state0[__key]; return __ok }() {
+			__inst := m.__held___query_state0[__key]
+			delete(m.__held___query_state0, __key)
+			__query_state0__effects0_settle(__inst)
+		}
+	}
 }
 
 func snglInit() {
@@ -4003,9 +4028,13 @@ func snglInit() {
 	m.__inst1_live = map[string]*__query_state0__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held___query_state0 = map[string]*__query_state0__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n0 = _rtToplevelNew()
 	_rtToplevelSetTitle(m.__n0, "")
 	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
@@ -4027,6 +4056,7 @@ func snglBuild() {
 	_rtBoxAppend(m.__n3, m.__n4)
 	_rtBoxAppend(m.__n0, m.__n3)
 	_appAttach(m.__n0)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -4092,6 +4122,6 @@ import "duckfam.us/sngl/lib/platform/gtk4/cgo"
 func snglGtkCarryFile(name, data string, n int) { cgo.SnglGtkCarryFile(name, data, n) }
 func snglPost(fn func())                        { cgo.SnglPost(fn) }
 -- run/go/fyne --
-pass sha256:3f7ee29bbd62c3c4bf44f91a6081fd80
+pass sha256:3784712eea49af25f727e8ab4e977f51
 -- run/go/gtk4 --
-pass sha256:095191295e60772cbff345bdf90a34c0
+pass sha256:bbaf72a8bbfdabdc2c7e0300f6219f06

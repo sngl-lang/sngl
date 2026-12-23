@@ -509,7 +509,7 @@ func (m *Model) __effect0_mount() {
 	_ = __async_arg0
 	__async_arg1 := m.life__inst0
 	_ = __async_arg1
-	go func() func() {
+	snglasync.Go(func() func() {
 		__live := m
 		m := m.snapshotRef()
 		_ = m
@@ -540,7 +540,7 @@ func (m *Model) __effect0_mount() {
 				}
 			})
 		}
-	}()()
+	}(), __async_arg1._id)
 }
 
 func (m *Model) __effect0_unmount() {
@@ -1028,4 +1028,4 @@ func (m Model) snapshotRef() *Model {
 	return &s
 }
 -- run/go/bubbletea --
-pass sha256:10287c2d07291e142a34dc55887dfd29
+pass sha256:0f6250ef9c90dc58a8bb54a7b5b43668

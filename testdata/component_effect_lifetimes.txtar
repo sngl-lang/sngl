@@ -1687,22 +1687,22 @@ func TestBranchIsTheLifetime(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((strings.Join(c.log__inst0, ",") == "in")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst0, \",\") == \"in\")") }
+	if !((strings.Join(c.log__inst0, ",") == "in")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "in", strings.Join(c.log__inst0, ",")) }
 	c.toggleClick()
-	if !((strings.Join(c.log__inst0, ",") == "in,out")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst0, \",\") == \"in,out\")") }
+	if !((strings.Join(c.log__inst0, ",") == "in,out")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "in,out", strings.Join(c.log__inst0, ",")) }
 	c.toggleClick()
-	if !((strings.Join(c.log__inst0, ",") == "in,out,in")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst0, \",\") == \"in,out,in\")") }
+	if !((strings.Join(c.log__inst0, ",") == "in,out,in")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "in,out,in", strings.Join(c.log__inst0, ",")) }
 	c.toggleClick()
-	if !((strings.Join(c.log__inst0, ",") == "in,out,in,out")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst0, \",\") == \"in,out,in,out\")") }
+	if !((strings.Join(c.log__inst0, ",") == "in,out,in,out")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "in,out,in,out", strings.Join(c.log__inst0, ",")) }
 }
 
 func TestEndingsRunNewestFirst(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((strings.Join(c.log__inst1, ",") == "+a,+b,+c")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst1, \",\") == \"+a,+b,+c\")") }
+	if !((strings.Join(c.log__inst1, ",") == "+a,+b,+c")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+a,+b,+c", strings.Join(c.log__inst1, ",")) }
 	c.dropClick()
-	if !((strings.Join(c.log__inst1, ",") == "+a,+b,+c,-c,-b")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst1, \",\") == \"+a,+b,+c,-c,-b\")") }
+	if !((strings.Join(c.log__inst1, ",") == "+a,+b,+c,-c,-b")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+a,+b,+c,-c,-b", strings.Join(c.log__inst1, ",")) }
 }
 
 func TestPushMountsTheNewBracket(t *testing.T) {
@@ -1710,16 +1710,16 @@ func TestPushMountsTheNewBracket(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.addClick()
-	if !((strings.Join(c.log__inst1, ",") == "+a,+b,+c,+d")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst1, \",\") == \"+a,+b,+c,+d\")") }
+	if !((strings.Join(c.log__inst1, ",") == "+a,+b,+c,+d")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+a,+b,+c,+d", strings.Join(c.log__inst1, ",")) }
 }
 
 func TestBothEndBeforeEitherBegins(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((strings.Join(c.log__inst2, ",") == "+A,+B")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst2, \",\") == \"+A,+B\")") }
+	if !((strings.Join(c.log__inst2, ",") == "+A,+B")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+A,+B", strings.Join(c.log__inst2, ",")) }
 	c.rekeyClick()
-	if !((strings.Join(c.log__inst2, ",") == "+A,+B,-B,-A,+A,+B")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst2, \",\") == \"+A,+B,-B,-A,+A,+B\")") }
+	if !((strings.Join(c.log__inst2, ",") == "+A,+B,-B,-A,+A,+B")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+A,+B,-B,-A,+A,+B", strings.Join(c.log__inst2, ",")) }
 }
 
 func TestAFieldWriteRekeys(t *testing.T) {
@@ -1727,7 +1727,7 @@ func TestAFieldWriteRekeys(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.fieldClick()
-	if !((strings.Join(c.log__inst3, ",") == "f+,c+,f-,f+")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst3, \",\") == \"f+,c+,f-,f+\")") }
+	if !((strings.Join(c.log__inst3, ",") == "f+,c+,f-,f+")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "f+,c+,f-,f+", strings.Join(c.log__inst3, ",")) }
 }
 
 func TestACalledKeyRekeys(t *testing.T) {
@@ -1735,7 +1735,7 @@ func TestACalledKeyRekeys(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.calledClick()
-	if !((strings.Join(c.log__inst3, ",") == "f+,c+,c-,c+")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst3, \",\") == \"f+,c+,c-,c+\")") }
+	if !((strings.Join(c.log__inst3, ",") == "f+,c+,c-,c+")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "f+,c+,c-,c+", strings.Join(c.log__inst3, ",")) }
 }
 
 func TestAStructKeyComparesFieldByField(t *testing.T) {
@@ -1743,9 +1743,9 @@ func TestAStructKeyComparesFieldByField(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.sameClick()
-	if !((strings.Join(c.log__inst4, ",") == "m")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst4, \",\") == \"m\")") }
+	if !((strings.Join(c.log__inst4, ",") == "m")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "m", strings.Join(c.log__inst4, ",")) }
 	c.bumpClick()
-	if !((strings.Join(c.log__inst4, ",") == "m,u,m")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst4, \",\") == \"m,u,m\")") }
+	if !((strings.Join(c.log__inst4, ",") == "m,u,m")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "m,u,m", strings.Join(c.log__inst4, ",")) }
 }
 
 
@@ -2703,22 +2703,22 @@ func TestBranchIsTheLifetime(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((strings.Join(c.log__inst0, ",") == "in")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst0, \",\") == \"in\")") }
+	if !((strings.Join(c.log__inst0, ",") == "in")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "in", strings.Join(c.log__inst0, ",")) }
 	c.toggleClick()
-	if !((strings.Join(c.log__inst0, ",") == "in,out")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst0, \",\") == \"in,out\")") }
+	if !((strings.Join(c.log__inst0, ",") == "in,out")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "in,out", strings.Join(c.log__inst0, ",")) }
 	c.toggleClick()
-	if !((strings.Join(c.log__inst0, ",") == "in,out,in")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst0, \",\") == \"in,out,in\")") }
+	if !((strings.Join(c.log__inst0, ",") == "in,out,in")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "in,out,in", strings.Join(c.log__inst0, ",")) }
 	c.toggleClick()
-	if !((strings.Join(c.log__inst0, ",") == "in,out,in,out")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst0, \",\") == \"in,out,in,out\")") }
+	if !((strings.Join(c.log__inst0, ",") == "in,out,in,out")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "in,out,in,out", strings.Join(c.log__inst0, ",")) }
 }
 
 func TestEndingsRunNewestFirst(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((strings.Join(c.log__inst1, ",") == "+a,+b,+c")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst1, \",\") == \"+a,+b,+c\")") }
+	if !((strings.Join(c.log__inst1, ",") == "+a,+b,+c")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+a,+b,+c", strings.Join(c.log__inst1, ",")) }
 	c.dropClick()
-	if !((strings.Join(c.log__inst1, ",") == "+a,+b,+c,-c,-b")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst1, \",\") == \"+a,+b,+c,-c,-b\")") }
+	if !((strings.Join(c.log__inst1, ",") == "+a,+b,+c,-c,-b")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+a,+b,+c,-c,-b", strings.Join(c.log__inst1, ",")) }
 }
 
 func TestPushMountsTheNewBracket(t *testing.T) {
@@ -2726,16 +2726,16 @@ func TestPushMountsTheNewBracket(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.addClick()
-	if !((strings.Join(c.log__inst1, ",") == "+a,+b,+c,+d")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst1, \",\") == \"+a,+b,+c,+d\")") }
+	if !((strings.Join(c.log__inst1, ",") == "+a,+b,+c,+d")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+a,+b,+c,+d", strings.Join(c.log__inst1, ",")) }
 }
 
 func TestBothEndBeforeEitherBegins(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((strings.Join(c.log__inst2, ",") == "+A,+B")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst2, \",\") == \"+A,+B\")") }
+	if !((strings.Join(c.log__inst2, ",") == "+A,+B")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+A,+B", strings.Join(c.log__inst2, ",")) }
 	c.rekeyClick()
-	if !((strings.Join(c.log__inst2, ",") == "+A,+B,-B,-A,+A,+B")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst2, \",\") == \"+A,+B,-B,-A,+A,+B\")") }
+	if !((strings.Join(c.log__inst2, ",") == "+A,+B,-B,-A,+A,+B")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "+A,+B,-B,-A,+A,+B", strings.Join(c.log__inst2, ",")) }
 }
 
 func TestAFieldWriteRekeys(t *testing.T) {
@@ -2743,7 +2743,7 @@ func TestAFieldWriteRekeys(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.fieldClick()
-	if !((strings.Join(c.log__inst3, ",") == "f+,c+,f-,f+")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst3, \",\") == \"f+,c+,f-,f+\")") }
+	if !((strings.Join(c.log__inst3, ",") == "f+,c+,f-,f+")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "f+,c+,f-,f+", strings.Join(c.log__inst3, ",")) }
 }
 
 func TestACalledKeyRekeys(t *testing.T) {
@@ -2751,7 +2751,7 @@ func TestACalledKeyRekeys(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.calledClick()
-	if !((strings.Join(c.log__inst3, ",") == "f+,c+,c-,c+")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst3, \",\") == \"f+,c+,c-,c+\")") }
+	if !((strings.Join(c.log__inst3, ",") == "f+,c+,c-,c+")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "f+,c+,c-,c+", strings.Join(c.log__inst3, ",")) }
 }
 
 func TestAStructKeyComparesFieldByField(t *testing.T) {
@@ -2759,9 +2759,9 @@ func TestAStructKeyComparesFieldByField(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.sameClick()
-	if !((strings.Join(c.log__inst4, ",") == "m")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst4, \",\") == \"m\")") }
+	if !((strings.Join(c.log__inst4, ",") == "m")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "m", strings.Join(c.log__inst4, ",")) }
 	c.bumpClick()
-	if !((strings.Join(c.log__inst4, ",") == "m,u,m")) { t.Errorf("assert failed: %s", "(strings.Join(c.log__inst4, \",\") == \"m,u,m\")") }
+	if !((strings.Join(c.log__inst4, ",") == "m,u,m")) { t.Errorf("assert failed: wanted %q, got %q (c.log.format(\",\"))", "m,u,m", strings.Join(c.log__inst4, ",")) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -6491,8 +6491,10 @@ data class __anon_id_elem_c6a818(
     var elem: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -6730,13 +6732,13 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.log__inst0.joinToString(\",\") == \"in\")", (c.log__inst0.joinToString(",") == "in"))
+        if (!((c.log__inst0.joinToString(",") == "in"))) org.junit.Assert.fail("assert failed: wanted \"" + ("in").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log__inst0.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toggle")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log__inst0.joinToString(\",\") == \"in,out\")", (c.log__inst0.joinToString(",") == "in,out"))
+        if (!((c.log__inst0.joinToString(",") == "in,out"))) org.junit.Assert.fail("assert failed: wanted \"" + ("in,out").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log__inst0.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toggle")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log__inst0.joinToString(\",\") == \"in,out,in\")", (c.log__inst0.joinToString(",") == "in,out,in"))
+        if (!((c.log__inst0.joinToString(",") == "in,out,in"))) org.junit.Assert.fail("assert failed: wanted \"" + ("in,out,in").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log__inst0.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("toggle")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log__inst0.joinToString(\",\") == \"in,out,in,out\")", (c.log__inst0.joinToString(",") == "in,out,in,out"))
+        if (!((c.log__inst0.joinToString(",") == "in,out,in,out"))) org.junit.Assert.fail("assert failed: wanted \"" + ("in,out,in,out").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log__inst0.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
     }
 
     @Test fun testEndingsRunNewestFirst() {
@@ -6744,9 +6746,9 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.log__inst1.joinToString(\",\") == \"+a,+b,+c\")", (c.log__inst1.joinToString(",") == "+a,+b,+c"))
+        if (!((c.log__inst1.joinToString(",") == "+a,+b,+c"))) org.junit.Assert.fail("assert failed: wanted \"" + ("+a,+b,+c").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log__inst1.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("drop")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log__inst1.joinToString(\",\") == \"+a,+b,+c,-c,-b\")", (c.log__inst1.joinToString(",") == "+a,+b,+c,-c,-b"))
+        if (!((c.log__inst1.joinToString(",") == "+a,+b,+c,-c,-b"))) org.junit.Assert.fail("assert failed: wanted \"" + ("+a,+b,+c,-c,-b").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log__inst1.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
     }
 
     @Test fun testPushMountsTheNewBracket() {
@@ -6755,7 +6757,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("add")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log__inst1.joinToString(\",\") == \"+a,+b,+c,+d\")", (c.log__inst1.joinToString(",") == "+a,+b,+c,+d"))
+        if (!((c.log__inst1.joinToString(",") == "+a,+b,+c,+d"))) org.junit.Assert.fail("assert failed: wanted \"" + ("+a,+b,+c,+d").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log__inst1.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
     }
 
     @Test fun testBothEndBeforeEitherBegins() {
@@ -6763,9 +6765,9 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.log__inst2.joinToString(\",\") == \"+A,+B\")", (c.log__inst2.joinToString(",") == "+A,+B"))
+        if (!((c.log__inst2.joinToString(",") == "+A,+B"))) org.junit.Assert.fail("assert failed: wanted \"" + ("+A,+B").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log__inst2.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("rekey")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log__inst2.joinToString(\",\") == \"+A,+B,-B,-A,+A,+B\")", (c.log__inst2.joinToString(",") == "+A,+B,-B,-A,+A,+B"))
+        if (!((c.log__inst2.joinToString(",") == "+A,+B,-B,-A,+A,+B"))) org.junit.Assert.fail("assert failed: wanted \"" + ("+A,+B,-B,-A,+A,+B").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log__inst2.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
     }
 
     @Test fun testAFieldWriteRekeys() {
@@ -6774,7 +6776,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("field")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log__inst3.joinToString(\",\") == \"f+,c+,f-,f+\")", (c.log__inst3.joinToString(",") == "f+,c+,f-,f+"))
+        if (!((c.log__inst3.joinToString(",") == "f+,c+,f-,f+"))) org.junit.Assert.fail("assert failed: wanted \"" + ("f+,c+,f-,f+").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log__inst3.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
     }
 
     @Test fun testACalledKeyRekeys() {
@@ -6783,7 +6785,7 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("called")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log__inst3.joinToString(\",\") == \"f+,c+,c-,c+\")", (c.log__inst3.joinToString(",") == "f+,c+,c-,c+"))
+        if (!((c.log__inst3.joinToString(",") == "f+,c+,c-,c+"))) org.junit.Assert.fail("assert failed: wanted \"" + ("f+,c+,c-,c+").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log__inst3.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
     }
 
     @Test fun testAStructKeyComparesFieldByField() {
@@ -6792,9 +6794,9 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("same")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log__inst4.joinToString(\",\") == \"m\")", (c.log__inst4.joinToString(",") == "m"))
+        if (!((c.log__inst4.joinToString(",") == "m"))) org.junit.Assert.fail("assert failed: wanted \"" + ("m").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log__inst4.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("bump")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.log__inst4.joinToString(\",\") == \"m,u,m\")", (c.log__inst4.joinToString(",") == "m,u,m"))
+        if (!((c.log__inst4.joinToString(",") == "m,u,m"))) org.junit.Assert.fail("assert failed: wanted \"" + ("m,u,m").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log__inst4.joinToString(",")).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log.format(\",\"))")
     }
 
 }
@@ -7362,17 +7364,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:fa5b0a6b3c4466d7e7825e156d323803
+pass sha256:5b5bebc58acafd7c300d1bf98222909d
 -- run/go/fyne --
-pass sha256:5a3c915ece72dfb2fb15ac0f8a39a4f7
+pass sha256:417c8b15da81c67408af7761af41647e
 -- run/go/gtk4 --
 pass sha256:dba02ed87fb5b09c395aafc407cb2526
 -- run/kotlin/android --
-pass sha256:cdc49a5683d190b347e3aacb74012cbf
+pass sha256:685f55223a5037310f3820a0634ecc11
 -- run/none/html --
 pass sha256:e09ec06079f8e6866b988692dca53a1e
 -- testrun/html/none/component_effect_lifetimes.sngl/branch/1 --
-sha256:0533c3b1c4213fac875b26910acc67d4
+sha256:0afa47fb0e17300295ed06f3ab47fef6
 {
   "results": [
     {
@@ -7382,7 +7384,7 @@ sha256:0533c3b1c4213fac875b26910acc67d4
   ]
 }
 -- testrun/html/none/component_effect_lifetimes.sngl/keys/1 --
-sha256:e603ddf762c598fb887bb751f6b1ba35
+sha256:ce7551c413508470f9c9a097a9de7bf7
 {
   "results": [
     {
@@ -7396,7 +7398,7 @@ sha256:e603ddf762c598fb887bb751f6b1ba35
   ]
 }
 -- testrun/html/none/component_effect_lifetimes.sngl/perElement/1 --
-sha256:629a5e33aba0d58cfb6adb1a08711b6b
+sha256:9343cd3b786e476dc8780416713e530c
 {
   "results": [
     {
@@ -7410,7 +7412,7 @@ sha256:629a5e33aba0d58cfb6adb1a08711b6b
   ]
 }
 -- testrun/html/none/component_effect_lifetimes.sngl/structKey/1 --
-sha256:367d1e36ec70008df0eb8e1f7e317950
+sha256:758b32f9307b3d2a957dc7880ce59f71
 {
   "results": [
     {
@@ -7420,7 +7422,7 @@ sha256:367d1e36ec70008df0eb8e1f7e317950
   ]
 }
 -- testrun/html/none/component_effect_lifetimes.sngl/twoPositions/1 --
-sha256:a57145937ba30eb0dc5e9a7a9d9ea977
+sha256:e918a3440cec046458241e8becd28863
 {
   "results": [
     {

@@ -84,7 +84,7 @@ func TestFormatKeepsAMarkOnOneLine(t *testing.T) {
 //
 // It matters because the target packages carry capability lists of seven to
 // twenty names -- exactly where a word per name belongs -- and
-// TestLibrarySourceIsFormatted makes whatever the formatter does the mandatory
+// TestSourceIsFormatted makes whatever the formatter does the mandatory
 // spelling.
 func TestFormatKeepsCommentsAmongMarkArguments(t *testing.T) {
 	for _, tc := range []struct {

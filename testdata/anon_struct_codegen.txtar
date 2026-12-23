@@ -758,8 +758,10 @@ class __anon_e3b0c4 {
     override fun toString() = "__anon_e3b0c4()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -967,6 +969,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:78c88ffaf412e3046a4dfc8ef96c678c
 -- run/kotlin/android --
-pass sha256:8cc938c0b8bea32efa891dbd3145e3c0
+pass sha256:09073ea32e8adfdf02a96db47dc0dffb
 -- run/none/html --
 pass sha256:f7269f1f216c08fb3ba707ae1e711d47

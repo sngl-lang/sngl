@@ -1,0 +1,45 @@
+// A handler placed in a loop and a function its element holds write the same
+// state: each reads what the other wrote. On the interpreter the handler wrote
+// back the copy it had taken before the call.
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct action {
+    name string
+    run  func()
+}
+
+component page ui.node {
+    var n = 0
+    var actions list[action] = [
+        {name="one", run=func() { n += 1 }},
+        {name="ten", run=func() { n += 10 }},
+    ]
+
+    for var a = actions {
+        ui.button #each(text=a.name, @click {
+            n *= 2
+            a.run()
+            n += 100
+        })
+    }
+    ui.button #all(text="all", @click {
+        for var a = actions {
+            a.run()
+        }
+    })
+    ui.text(value="{n}")
+}
+
+func testRun(t test.Test, c page) {
+    c.each[1].click()
+    t.assert(c.n == 110)
+    c.all.click()
+    t.assert(c.n == 121)
+    c.each[0].click()
+    t.assert(c.n == 343)
+}
+
+ui.app {
+    page
+}

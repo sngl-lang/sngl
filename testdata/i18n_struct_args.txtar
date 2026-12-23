@@ -8,16 +8,17 @@ fills.
 The record is converted before the shake, so the anonymous struct a literal
 interned is declared by no target.
 
-deny out/go/bubbletea/model.go `next\(\)\.` -- the operand is bound once, not read per field
-deny out/none/html/index.html `next\(\)\.` -- the same on JavaScript
-deny out/kotlin/android/MainScreen.kt `next\(\)\.` -- the same on Kotlin
+deny out/go/bubbletea/model.go `next\w*\(\w*\)\.` -- the operand is bound once, not read per field
+deny out/none/html/index.html `next\w*\(\w*\)\.` -- the same on JavaScript
+deny out/kotlin/android/MainScreen.kt `next\w*\(\w*\)\.` -- the same on Kotlin
 deny * `__anon` -- the record's struct is converted away before anything declares it
 
 targets bubbletea html android
 
 -- app.sngl --
-import . "sngl:ui"
 import "sngl:i18n"
+import macro "sngl:macro"
+import . "sngl:ui"
 
 struct Who {
     name  string
@@ -28,6 +29,7 @@ component main node {
     var who = Who{name="Ada", count=3}
     var calls = 0
 
+    #[macro.untracked]
     func next() Who {
         calls = calls + 1
         return who
@@ -1093,8 +1095,10 @@ data class Who(
     var count: Int = 0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -1787,6 +1791,6 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:91989cf8af03c10755630bfba166a6fd
 -- run/kotlin/android --
-pass sha256:9cae0eeb8868e5c9405783e167f4d532
+pass sha256:2589c3385e98dcc64238dd4174dcec32
 -- run/none/html --
 pass sha256:44b5c773501ee79cc37b753ad0bc6178

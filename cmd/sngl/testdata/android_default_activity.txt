@@ -179,8 +179,7 @@ component leaving ui.node {
 
     #[kt.override("onDestroy", super=never)]
     func gone() bool {
-        left = true
-        return left
+        return !left
     }
 
     ui.text(value=left ? "left" : "here")

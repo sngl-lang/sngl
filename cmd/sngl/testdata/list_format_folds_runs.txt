@@ -29,7 +29,7 @@ func testFormatFolds(t test.Test) {
     t.assert(langs("ja").format(",") == "ja,ja-hrkt,en" && langs("pt").format(",") == "en")
 }
 -- testrun/fyne/go/app.sngl/_/1 --
-sha256:d803e3a76606ceb60cc5b3243de00deb
+sha256:ed09d6935aecf2c5eb7642a6dbcfd26d
 {
   "results": [
     {
@@ -39,7 +39,7 @@ sha256:d803e3a76606ceb60cc5b3243de00deb
   ]
 }
 -- testrun/html/none/app.sngl/_/1 --
-sha256:bf1237d68087b515feb8b670beb8d944
+sha256:c7df4b74c1fc7be714f5091b106e896b
 {
   "results": [
     {

@@ -573,10 +573,10 @@ func TestIndexWritesReachTheMap(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.putClick()
-	if !((func() int { if __v, __ok := c.counts["a"]; __ok { return __v }; return 0 }() == 7)) { t.Errorf("assert failed: %s", "(func() int { if __v, __ok := c.counts[\"a\"]; __ok { return __v }; return 0 }() == 7)") }
+	if !((func() int { if __v, __ok := c.counts["a"]; __ok { return __v }; return 0 }() == 7)) { t.Errorf("assert failed: wanted %v, got %v (c.counts.get(\"a\", 0))", 7, func() int { if __v, __ok := c.counts["a"]; __ok { return __v }; return 0 }()) }
 	c.bumpClick()
-	if !((func() int { if __v, __ok := c.counts["a"]; __ok { return __v }; return 0 }() == 12)) { t.Errorf("assert failed: %s", "(func() int { if __v, __ok := c.counts[\"a\"]; __ok { return __v }; return 0 }() == 12)") }
-	if !((len(c.counts) == 1)) { t.Errorf("assert failed: %s", "(len(c.counts) == 1)") }
+	if !((func() int { if __v, __ok := c.counts["a"]; __ok { return __v }; return 0 }() == 12)) { t.Errorf("assert failed: wanted %v, got %v (c.counts.get(\"a\", 0))", 12, func() int { if __v, __ok := c.counts["a"]; __ok { return __v }; return 0 }()) }
+	if !((len(c.counts) == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.counts.length())", 1, len(c.counts)) }
 }
 
 
@@ -710,10 +710,10 @@ func TestIndexWritesReachTheMap(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.putClick()
-	if !((func() int { if __v, __ok := c.counts["a"]; __ok { return __v }; return 0 }() == 7)) { t.Errorf("assert failed: %s", "(func() int { if __v, __ok := c.counts[\"a\"]; __ok { return __v }; return 0 }() == 7)") }
+	if !((func() int { if __v, __ok := c.counts["a"]; __ok { return __v }; return 0 }() == 7)) { t.Errorf("assert failed: wanted %v, got %v (c.counts.get(\"a\", 0))", 7, func() int { if __v, __ok := c.counts["a"]; __ok { return __v }; return 0 }()) }
 	c.bumpClick()
-	if !((func() int { if __v, __ok := c.counts["a"]; __ok { return __v }; return 0 }() == 12)) { t.Errorf("assert failed: %s", "(func() int { if __v, __ok := c.counts[\"a\"]; __ok { return __v }; return 0 }() == 12)") }
-	if !((len(c.counts) == 1)) { t.Errorf("assert failed: %s", "(len(c.counts) == 1)") }
+	if !((func() int { if __v, __ok := c.counts["a"]; __ok { return __v }; return 0 }() == 12)) { t.Errorf("assert failed: wanted %v, got %v (c.counts.get(\"a\", 0))", 12, func() int { if __v, __ok := c.counts["a"]; __ok { return __v }; return 0 }()) }
+	if !((len(c.counts) == 1)) { t.Errorf("assert failed: wanted %v, got %v (c.counts.length())", 1, len(c.counts)) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -3739,8 +3739,10 @@ class Test {
     override fun toString() = "Test()"
 }
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -3815,10 +3817,10 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("put")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.counts.getOrDefault(\"a\", 0) == 7)", (c.counts.getOrDefault("a", 0) == 7))
+        if (!((c.counts.getOrDefault("a", 0) == 7))) org.junit.Assert.fail("assert failed: wanted " + (7) + ", got " + (c.counts.getOrDefault("a", 0)) + " (c.counts.get(\"a\", 0))")
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("bump")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("(c.counts.getOrDefault(\"a\", 0) == 12)", (c.counts.getOrDefault("a", 0) == 12))
-        org.junit.Assert.assertTrue("(c.counts.size == 1)", (c.counts.size == 1))
+        if (!((c.counts.getOrDefault("a", 0) == 12))) org.junit.Assert.fail("assert failed: wanted " + (12) + ", got " + (c.counts.getOrDefault("a", 0)) + " (c.counts.get(\"a\", 0))")
+        if (!((c.counts.size == 1))) org.junit.Assert.fail("assert failed: wanted " + (1) + ", got " + (c.counts.size) + " (c.counts.length())")
     }
 
 }
@@ -3882,7 +3884,7 @@ window.__sngl_boot = () => {
     __n0.textContent = String(state.counts.size) + ":" + String(state.counts.has("a") ? state.counts.get("a") : 0);
   });
   $1.addEventListener("click", function() {
-    state.counts.set("a", state.counts.get("a") + 5);
+    state.counts.set("a", (state.counts.get("a") ?? 0) + 5);
     __n0.textContent = String(state.counts.size) + ":" + String(state.counts.has("a") ? state.counts.get("a") : 0);
   });
   function __sngl_init() {
@@ -3894,17 +3896,17 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:6c631c305342893b8077ace57ac01857
+pass sha256:0bd51ada0e99c09135829ada4e155b75
 -- run/go/fyne --
-pass sha256:955d5f240e029f16516e5c59a41a5cd9
+pass sha256:8c1b9aaa04d942b8ddec71e2091517de
 -- run/go/gtk4 --
 pass sha256:a12aebf0d3d6eb53e897b1f2ab641d4e
 -- run/kotlin/android --
-pass sha256:8e91e489c99ed52a0319e4107de434cd
+pass sha256:335e1a4fb6b8c0385cb33d4186aba55f
 -- run/none/html --
-pass sha256:6c759131e81a77412376dc948615b980
+pass sha256:578d2f437e549903564c4e7ed436c4fd
 -- testrun/html/none/component_map_index_write.sngl/main/1 --
-sha256:acc6ac0e98e9aba7552ca7685b88c90c
+sha256:1474d5621c7f7bd0d264ff77b5b5853b
 {
   "results": [
     {

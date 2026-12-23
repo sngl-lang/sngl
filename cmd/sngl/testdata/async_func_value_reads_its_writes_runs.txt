@@ -1,0 +1,639 @@
+# A function that waits and is called through a value, a loop that waits, and
+# what either does with the program's state between waits: it reads what it
+# wrote. Such a function was refused, or read what the state held before.
+
+sngl test --platform=none app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=win32 app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --target cgtk4 app.sngl
+stdout '9 tests, 0 failures'
+
+sngl test --target cwin32 app.sngl
+stdout '9 tests, 0 failures'
+
+# A build has no test's answer to supply and waits on a goroutine for one.
+exec sh -c 'root="${SNGL_HOST_GO_MOD%/go.mod}"; sed "s|^module .*|module example.com/app|" "$root/go.mod" > go.mod; printf "\nrequire duckfam.us/sngl v0.0.0\n\nreplace duckfam.us/sngl => %s\n" "$root" >> go.mod; cp "$root/go.sum" go.sum'
+sngl generate --platform fyne -o fyne app.sngl
+sngl generate --platform bubbletea -o bubbletea app.sngl
+gobuild ./...
+
+-- app.sngl --
+import dialog "sngl:dialog"
+import http "sngl:http"
+import c "sngl:language/c"
+import macro "sngl:macro"
+import gtk4 "sngl:platform/gtk4"
+import win32 "sngl:platform/win32"
+import test "sngl:test"
+import ui "sngl:ui"
+
+struct entry {
+    label string
+    run   func()
+}
+
+func joined(items list[string]) string {
+    var out = ""
+    for var item = items {
+        out += item + " "
+    }
+    return out
+}
+
+component page ui.node {
+    var items list[string] = []
+    var status = ""
+    var page = 0
+    var n = 0
+    var done = false
+
+    func with(f func()) {
+        f()
+    }
+
+    func confirmThen(f func()) {
+        if dialog.Alert.confirm("sure?") {
+            f()
+        }
+        done = true
+    }
+
+    func refresh() {
+        match var r = http.get(url="http://x.test/list") {
+            ok { items = [r.body, "last"] }
+            failed { items = [] }
+        }
+        status = "{items.length()} items"
+    }
+
+    func post(what string) {
+        match var r = http.get(url="http://x.test/{what}") {
+            ok { items.push(r.body) }
+            failed { items.push("lost {what}") }
+        }
+    }
+
+    func seq(f func()) {
+        f()
+        status = joined(items)
+        done = true
+    }
+
+    func stopAt(limit int) {
+        for var i = [1, 2, 3] {
+            n += i
+            var r = http.get(url="http://x.test/{n}")
+            if n >= limit {
+                status = "stopped at {n}"
+                return
+            }
+            items.push("{i}")
+        }
+        status = "ran out"
+    }
+
+    #[macro.untracked]
+    func taken(what string) string {
+        n += 1
+        if n > 5 {
+            return "full"
+        }
+        var r = http.get(url="http://x.test/{n}")
+        n += 1
+        return "{what}{n}"
+    }
+
+    func name(f func(what string) string) {
+        var got = f("a") + f("b")
+        status = "{got} {n}"
+        done = true
+    }
+
+    var actions list[entry] = [{label="refresh", run=refresh}]
+
+    ui.button #own(text="b", @click {
+        with(func() {
+            match var r = http.get(url="http://x.test/own") {
+                ok { items = [r.body] }
+                failed { items = [] }
+            }
+            status = "{items.length()} items"
+        })
+        done = true
+    })
+    ui.button #sibling(text="b", @click {
+        with(func() {
+            match var r = http.get(url="http://x.test/lost") {
+                ok { items = [r.body] }
+                failed { status = "kept {items.length()} items" }
+            }
+        })
+        done = true
+    })
+    ui.button #menu(text="b", @click {
+        actions[0].run()
+        done = true
+    })
+    ui.button #confirmed(text="b", @click {
+        confirmThen(func() {
+            page += 1
+            match var r = http.get(url="http://x.test/{page}") {
+                ok { status = "{page}: {r.body}" }
+                failed { status = "none" }
+            }
+        })
+    })
+    ui.button #several(text="b", @click {
+        seq(func() {
+            post("a")
+            post("b{items.length()}")
+        })
+    })
+    ui.button #loops(text="b", @click {
+        for var what = ["a", "lost", "c"] {
+            n += 1
+            if what == "a" {
+                continue
+            }
+            post("{what}{n}")
+        }
+        status = joined(items)
+        done = true
+    })
+    ui.button #until(text="b", @click {
+        for n < 3 {
+            post("{n}")
+            n += 1
+        } else {
+            status = "never"
+        }
+        done = true
+    })
+    ui.button #leaves(text="b", @click {
+        with(func() {
+            stopAt(3)
+        })
+        done = true
+    })
+    ui.button #values(text="b", @click { name(taken) })
+    ui.text(value="{n} {status} {items.length()}")
+}
+
+func answer(r http.Request) option[http.Response] {
+    if r.url.contains("lost") {
+        return null
+    }
+    return http.Response{status=200, headers={}, body=r.url.replace("http://x.test/", "")}
+}
+
+func testReadsItsOwnWrite(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.own.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.status == "1 items")
+}
+
+func testReadsWhatAnotherArmWrites(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.items = ["a", "b"]
+    c.sibling.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.status == "kept 2 items")
+}
+
+func testAnActionInAList(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.menu.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.status == "2 items")
+}
+
+func testAsksForWhatItWrote(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    t.setContext(dialog.answer, func(q string) => true)
+    c.confirmed.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.status == "1: 1")
+}
+
+func testOneAfterAnother(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.several.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.status == "a b1 ")
+}
+
+func testWaitingInALoop(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.loops.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.status == "lost lost2 c3 ")
+}
+
+func testWaitingInALoopOverAState(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.until.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(joined(c.items) == "0 1 2 ")
+    t.assert(c.status == "")
+    c.done = false
+    c.until.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.status == "never")
+}
+
+func testLeavingALoop(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.leaves.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.status == "stopped at 3")
+    t.assert(joined(c.items) == "1 ")
+}
+
+func testAnsweringAfterAWrite(t test.Test, c page) {
+    t.setContext(http.answer, answer)
+    c.values.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.status == "a2b4 4")
+    c.done = false
+    c.values.click()
+    t.wait(func() => c.done, 5000)
+    t.assert(c.status == "a6full 7")
+}
+
+ui.app {
+    page
+}
+
+c.main #cgtk4 {
+    gtk4.app {
+        ui.window {
+            page
+        }
+    }
+}
+
+c.main #cwin32 {
+    win32.app {
+        ui.window {
+            page
+        }
+    }
+}
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:4f5fd545ba736f4030ce611dfe7db3a5
+{
+  "results": [
+    {
+      "Desc": "AnActionInAList",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringAfterAWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "AsksForWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavingALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsWhatAnotherArmWrites",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoopOverAState",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:4eb024ed0cba26aea83ceedf00dc9dfd
+{
+  "results": [
+    {
+      "Desc": "AnActionInAList",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringAfterAWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "AsksForWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavingALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsWhatAnotherArmWrites",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoopOverAState",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/page/1 --
+sha256:01d0ba6787bb76cff9114a7ec2939169
+{
+  "results": [
+    {
+      "Desc": "AnActionInAList",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringAfterAWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "AsksForWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavingALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsWhatAnotherArmWrites",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoopOverAState",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gobuild/.../1 --
+sha256:48f0f98275d34a447ae895013444f0ea
+{}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:9737fdaa10d47ba1c85eb86ee91bede5
+{
+  "results": [
+    {
+      "Desc": "ReadsItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsWhatAnotherArmWrites",
+      "Passed": true
+    },
+    {
+      "Desc": "AnActionInAList",
+      "Passed": true
+    },
+    {
+      "Desc": "AsksForWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoopOverAState",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavingALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringAfterAWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:67b529ff269ab2938dba45fe3dc35bb5
+{
+  "results": [
+    {
+      "Desc": "AnActionInAList",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringAfterAWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "AsksForWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavingALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsWhatAnotherArmWrites",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoopOverAState",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:65cbda363bc52aaab6ae8c7ae6576ea2
+{
+  "results": [
+    {
+      "Desc": "AnActionInAList",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringAfterAWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "AsksForWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavingALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsWhatAnotherArmWrites",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoopOverAState",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/c/app.sngl/page/1 --
+sha256:e16fdad6e5e86a96c05b1113c0d8beab
+{
+  "results": [
+    {
+      "Desc": "ReadsItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsWhatAnotherArmWrites",
+      "Passed": true
+    },
+    {
+      "Desc": "AnActionInAList",
+      "Passed": true
+    },
+    {
+      "Desc": "AsksForWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoopOverAState",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavingALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringAfterAWrite",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/win32/go/app.sngl/page/1 --
+sha256:b556b7ee0e896783cd9200b074fb53b9
+{
+  "results": [
+    {
+      "Desc": "AnActionInAList",
+      "Passed": true
+    },
+    {
+      "Desc": "AnsweringAfterAWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "AsksForWhatItWrote",
+      "Passed": true
+    },
+    {
+      "Desc": "LeavingALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "OneAfterAnother",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsItsOwnWrite",
+      "Passed": true
+    },
+    {
+      "Desc": "ReadsWhatAnotherArmWrites",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoop",
+      "Passed": true
+    },
+    {
+      "Desc": "WaitingInALoopOverAState",
+      "Passed": true
+    }
+  ]
+}

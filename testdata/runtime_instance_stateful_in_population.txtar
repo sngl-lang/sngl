@@ -861,7 +861,7 @@ func TestMounts(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.foots == "1/2:0 2/4:0 ")) { t.Errorf("assert failed: %s", "(c.foots == \"1/2:0 2/4:0 \")") }
+	if !((c.foots == "1/2:0 2/4:0 ")) { t.Errorf("assert failed: wanted %q, got %q (c.foots)", "1/2:0 2/4:0 ", c.foots) }
 }
 
 
@@ -1282,7 +1282,7 @@ func TestMounts(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !((c.foots == "1/2:0 2/4:0 ")) { t.Errorf("assert failed: %s", "(c.foots == \"1/2:0 2/4:0 \")") }
+	if !((c.foots == "1/2:0 2/4:0 ")) { t.Errorf("assert failed: wanted %q, got %q (c.foots)", "1/2:0 2/4:0 ", c.foots) }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -1366,6 +1366,7 @@ type Counter__inst struct {
 	__effects0_torn     bool
 	__effects0_steps    int
 	__root              cgo.Widget
+	__ticket            string
 	__n5                cgo.Widget
 	__n0                cgo.Widget
 }
@@ -1553,6 +1554,9 @@ type snglState struct {
 	__inst1_live   map[string]*Card__slot0__inst
 	__rendering0   bool
 	__renderAgain0 bool
+	__building     bool
+	__heldTickets  int
+	__held_Counter map[string]*Counter__inst
 	__n4           cgo.Widget
 }
 
@@ -4307,7 +4311,13 @@ func Counter__new(tag string, seen func(string)) *Counter__inst {
 	_rtOnClick(__self.__n0, func() {
 	})
 	_rtBoxAppend(__self.__n5, __self.__n0)
-	Counter__effects0_settle(__self)
+	if m.__building {
+		m.__heldTickets = (m.__heldTickets + 1)
+		__self.__ticket = fmt.Sprint(m.__heldTickets)
+		m.__held_Counter[__self.__ticket] = __self
+	} else {
+		Counter__effects0_settle(__self)
+	}
 	__self.__root = __self.__n5
 	return __self
 }
@@ -4368,6 +4378,7 @@ func Counter__set_tag(__self *Counter__inst, __v string) {
 }
 
 func Counter__destroy(__self *Counter__inst) {
+	delete(m.__held_Counter, __self.__ticket)
 	return
 }
 
@@ -4517,6 +4528,20 @@ func __snglTeardown() {
 	m.__inst1_live = map[string]*Card__slot0__inst{}
 }
 
+func __settleHeld() {
+	m.__building = false
+	var __at int = 0
+	for __at < m.__heldTickets {
+		__at = (__at + 1)
+		__key := fmt.Sprint(__at)
+		if func() bool { _, __ok := m.__held_Counter[__key]; return __ok }() {
+			__inst := m.__held_Counter[__key]
+			delete(m.__held_Counter, __key)
+			Counter__effects0_settle(__inst)
+		}
+	}
+}
+
 func snglInit() {
 	m = &snglState{}
 	m._attached = []cgo.Widget{}
@@ -4530,14 +4555,19 @@ func snglInit() {
 	m.__inst1_live = map[string]*Card__slot0__inst{}
 	m.__rendering0 = false
 	m.__renderAgain0 = false
+	m.__building = false
+	m.__heldTickets = 0
+	m.__held_Counter = map[string]*Counter__inst{}
 }
 
 func snglBuild() {
+	m.__building = true
 	m.__n4 = cgo.GtkBoxNew(cgo.CGtkOrientation(0), 0)
 	cgo.GtkOrientableSetOrientation((cgo.PGtkOrientable)(unsafe.Pointer(m.__n4)), cgo.CGtkOrientation(1))
 	_applyLook(m.__n4, Look{Spaced: true, Spacing: 6})
 	__renderSlot0(m.__n4)
 	_appAttach(m.__n4)
+	__settleHeld()
 }
 
 func snglTeardown() {
@@ -4638,8 +4668,10 @@ data class __anon_id_elem_cdfd47(
     var elem: Int = 0
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -4902,7 +4934,7 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("(c.foots == \"1/2:0 2/4:0 \")", (c.foots == "1/2:0 2/4:0 "))
+        if (!((c.foots == "1/2:0 2/4:0 "))) org.junit.Assert.fail("assert failed: wanted \"" + ("1/2:0 2/4:0 ").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.foots).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.foots)")
     }
 
 }
@@ -5191,12 +5223,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:262e65234f03d232a8862c44b5213ef5
+pass sha256:ae71c56333874df3e46bd7f8978a88ff
 -- run/go/fyne --
-pass sha256:61b1527477928f5efea697c3bd845418
+pass sha256:930cfe8ed6f214f02ca141e2671fd519
 -- run/go/gtk4 --
-pass sha256:0f4cf0cf10067b7ab48ea40ddb8c8366
+pass sha256:8b201789d8df15c18cbfa829ae8024e1
 -- run/kotlin/android --
-pass sha256:9f24a17a33d72d3d47530e38f6dcbbc0
+pass sha256:c2c9d0347c68b7a0932f5785abf3f7eb
 -- run/none/html --
 pass sha256:85748878b98609f790de8ed6e4c31348

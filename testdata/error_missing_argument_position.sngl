@@ -1,0 +1,23 @@
+// A call given no arguments says what it is missing where it is written: it
+// had no argument to point at, and named no file or line at all.
+
+import go "sngl:language/go"
+
+func add(a int, b int) int {
+    return a + b
+}
+
+func same[T any](v T) T {
+    return v
+}
+
+func use() {
+    var channel = go.makeChan[int]() // ERROR(check) "missing required argument \"zero\""
+    var inferred = go.makeChan()     // ERROR(check) "missing required argument \"zero\""
+    var sum = add(1)                 // ERROR(check) "missing required argument \"b\""
+    var generic = same[int]()        // ERROR(check) "missing required argument \"v\""
+    var method = "x".replace()       // ERROR(check) "missing required argument \"old\""
+    var static = string.upper()      // ERROR(check) "missing required argument \"s\""
+    var fn = func(q int) int { return q }
+    var value = fn() // ERROR(check) "missing required argument \"q\""
+}

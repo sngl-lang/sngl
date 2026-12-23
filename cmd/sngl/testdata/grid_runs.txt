@@ -83,7 +83,7 @@ func testGrid(t test.Test, c main) {
     t.snapshot("two")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:92b962a5b15e6dc77feee37a7e384f61
+sha256:882dedc4af02c36baa393e5f836021a1
 {
   "results": [
     {
@@ -97,7 +97,7 @@ sha256:92b962a5b15e6dc77feee37a7e384f61
   }
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:c4e0cf0a0b7940b80048c241b8ee57b0
+sha256:28ddb2d886f7564d0835768331dec2c5
 {
   "results": [
     {
@@ -111,7 +111,7 @@ sha256:c4e0cf0a0b7940b80048c241b8ee57b0
   }
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:8bbb1ed7ff995d844815cdf7d07e6c9c
+sha256:ec74c01dc06a591eab947a96911138f5
 {
   "results": [
     {
@@ -125,7 +125,7 @@ sha256:8bbb1ed7ff995d844815cdf7d07e6c9c
   }
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:2425bbf1c5dbcd2e597104bbe36fea1a
+sha256:dbba2ca2655d416e2ed2384440550ff3
 {
   "results": [
     {
@@ -139,7 +139,7 @@ sha256:2425bbf1c5dbcd2e597104bbe36fea1a
   }
 }
 -- testrun/html/none/app.sngl/main/1 --
-sha256:d3dfe9228f574d92a45be9e21a3ceb01
+sha256:8c34c236dc70bf74b041f5eed37a3e1f
 {
   "results": [
     {

@@ -1277,13 +1277,13 @@ func TestOneCopyIsRendered(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(!c.onlyPresentAt("0")) { t.Errorf("assert failed: %s", "!c.onlyPresentAt(\"0\")") }
-	if !(!c.tickPresentAt("0")) { t.Errorf("assert failed: %s", "!c.tickPresentAt(\"0\")") }
+	if !(!c.onlyPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.only[0] == null)") }
+	if !(!c.tickPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.tick[0] == null)") }
 	if c.onlyPresentAt("1") {
 		c.onlyClickAt("1")
 	}
-	if !((c.log == "b")) { t.Errorf("assert failed: %s", "(c.log == \"b\")") }
-	if !(c.tickPresentAt("2")) { t.Errorf("assert failed: %s", "c.tickPresentAt(\"2\")") }
+	if !((c.log == "b")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "b", c.log) }
+	if !(c.tickPresentAt("2")) { t.Errorf("assert failed: wanted true, got false (c.tick[2] != null)") }
 }
 
 func TestAfterTheBranchChanges(t *testing.T) {
@@ -1291,10 +1291,10 @@ func TestAfterTheBranchChanges(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.changeClick()
-	if !(c.onlyPresentAt("0")) { t.Errorf("assert failed: %s", "c.onlyPresentAt(\"0\")") }
-	if !(!c.onlyPresentAt("1")) { t.Errorf("assert failed: %s", "!c.onlyPresentAt(\"1\")") }
-	if !(!c.tickPresentAt("1")) { t.Errorf("assert failed: %s", "!c.tickPresentAt(\"1\")") }
-	if !(c.tickPresentAt("0")) { t.Errorf("assert failed: %s", "c.tickPresentAt(\"0\")") }
+	if !(c.onlyPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.only[0] != null)") }
+	if !(!c.onlyPresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.only[1] == null)") }
+	if !(!c.tickPresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.tick[1] == null)") }
+	if !(c.tickPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.tick[0] != null)") }
 }
 
 
@@ -1723,13 +1723,13 @@ func TestOneCopyIsRendered(t *testing.T) {
 	c := newTestComponent()
 	_ = c
 	c = mountTestComponent(c, nil)
-	if !(!c.onlyPresentAt("0")) { t.Errorf("assert failed: %s", "!c.onlyPresentAt(\"0\")") }
-	if !(!c.tickPresentAt("0")) { t.Errorf("assert failed: %s", "!c.tickPresentAt(\"0\")") }
+	if !(!c.onlyPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.only[0] == null)") }
+	if !(!c.tickPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.tick[0] == null)") }
 	if c.onlyPresentAt("1") {
 		c.onlyClickAt("1")
 	}
-	if !((c.log == "b")) { t.Errorf("assert failed: %s", "(c.log == \"b\")") }
-	if !(c.tickPresentAt("2")) { t.Errorf("assert failed: %s", "c.tickPresentAt(\"2\")") }
+	if !((c.log == "b")) { t.Errorf("assert failed: wanted %q, got %q (c.log)", "b", c.log) }
+	if !(c.tickPresentAt("2")) { t.Errorf("assert failed: wanted true, got false (c.tick[2] != null)") }
 }
 
 func TestAfterTheBranchChanges(t *testing.T) {
@@ -1737,10 +1737,10 @@ func TestAfterTheBranchChanges(t *testing.T) {
 	_ = c
 	c = mountTestComponent(c, nil)
 	c.changeClick()
-	if !(c.onlyPresentAt("0")) { t.Errorf("assert failed: %s", "c.onlyPresentAt(\"0\")") }
-	if !(!c.onlyPresentAt("1")) { t.Errorf("assert failed: %s", "!c.onlyPresentAt(\"1\")") }
-	if !(!c.tickPresentAt("1")) { t.Errorf("assert failed: %s", "!c.tickPresentAt(\"1\")") }
-	if !(c.tickPresentAt("0")) { t.Errorf("assert failed: %s", "c.tickPresentAt(\"0\")") }
+	if !(c.onlyPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.only[0] != null)") }
+	if !(!c.onlyPresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.only[1] == null)") }
+	if !(!c.tickPresentAt("1")) { t.Errorf("assert failed: wanted true, got false (c.tick[1] == null)") }
+	if !(c.tickPresentAt("0")) { t.Errorf("assert failed: wanted true, got false (c.tick[0] != null)") }
 }
 
 -- out/go/fyne/testcomponent_test.go --
@@ -5054,8 +5054,10 @@ data class __anon_id_elem_c6a818(
     var elem: String = ""
 )
 
-fun _snglFloatStr(v: Double): String =
-    if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else v.toString()
+fun _snglFloatStr(n: Number): String {
+    val v = n.toDouble()
+    return if (v.isFinite() && v == kotlin.math.floor(v) && kotlin.math.abs(v) < 9.007199254740992E15) v.toLong().toString() else n.toString()
+}
 
 fun _snglSplit(s: String, sep: String): List<String> =
     if (sep.isEmpty()) s.map { it.toString() } else s.split(sep)
@@ -5321,13 +5323,13 @@ class MainScreenTest {
         @Suppress("UNUSED_VARIABLE") val composeTestRule = composeRule
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
-        org.junit.Assert.assertTrue("!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"only\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"0\"))).fetchSemanticsNodes().isNotEmpty()", !composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("only") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())
-        org.junit.Assert.assertTrue("!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"tick\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"0\"))).fetchSemanticsNodes().isNotEmpty()", !composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("tick") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())
+        if (!(!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("only") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())) org.junit.Assert.fail("assert failed: wanted true, got false (c.only[0] == null)")
+        if (!(!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("tick") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())) org.junit.Assert.fail("assert failed: wanted true, got false (c.tick[0] == null)")
         if (composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("only") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty()) {
             composeTestRule.onNode((androidx.compose.ui.test.hasTestTag("only") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
         }
-        org.junit.Assert.assertTrue("(c.log == \"b\")", (c.log == "b"))
-        org.junit.Assert.assertTrue("composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"tick\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"2\"))).fetchSemanticsNodes().isNotEmpty()", composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("tick") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "2"))).fetchSemanticsNodes().isNotEmpty())
+        if (!((c.log == "b"))) org.junit.Assert.fail("assert failed: wanted \"" + ("b").replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\", got \"" + (c.log).replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\" (c.log)")
+        if (!(composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("tick") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "2"))).fetchSemanticsNodes().isNotEmpty())) org.junit.Assert.fail("assert failed: wanted true, got false (c.tick[2] != null)")
     }
 
     @Test fun testAfterTheBranchChanges() {
@@ -5336,10 +5338,10 @@ class MainScreenTest {
         SnglProcess.context = composeRule.activity.applicationContext
         composeRule.setContent { MainScreen(c) }
         composeTestRule.onNode(androidx.compose.ui.test.hasTestTag("change")).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); composeTestRule.waitForIdle()
-        org.junit.Assert.assertTrue("composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"only\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"0\"))).fetchSemanticsNodes().isNotEmpty()", composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("only") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())
-        org.junit.Assert.assertTrue("!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"only\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"1\"))).fetchSemanticsNodes().isNotEmpty()", !composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("only") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty())
-        org.junit.Assert.assertTrue("!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"tick\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"1\"))).fetchSemanticsNodes().isNotEmpty()", !composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("tick") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty())
-        org.junit.Assert.assertTrue("composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag(\"tick\") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, \"0\"))).fetchSemanticsNodes().isNotEmpty()", composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("tick") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())
+        if (!(composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("only") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())) org.junit.Assert.fail("assert failed: wanted true, got false (c.only[0] != null)")
+        if (!(!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("only") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty())) org.junit.Assert.fail("assert failed: wanted true, got false (c.only[1] == null)")
+        if (!(!composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("tick") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "1"))).fetchSemanticsNodes().isNotEmpty())) org.junit.Assert.fail("assert failed: wanted true, got false (c.tick[1] == null)")
+        if (!(composeTestRule.onAllNodes((androidx.compose.ui.test.hasTestTag("tick") and androidx.compose.ui.test.SemanticsMatcher.expectValue(SnglCopy, "0"))).fetchSemanticsNodes().isNotEmpty())) org.junit.Assert.fail("assert failed: wanted true, got false (c.tick[0] != null)")
     }
 
 }
@@ -5628,12 +5630,12 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:689b699192a7a001c9e337489f29a288
+pass sha256:81f266923cf7f869fed07dba077b29e3
 -- run/go/fyne --
-pass sha256:0a0a776544a9dbbc15cde234e5e13c69
+pass sha256:f857ee147172da9a8205ad3d2508f627
 -- run/go/gtk4 --
 pass sha256:9747ede5fb4319dbcf5bef5471a5f36e
 -- run/kotlin/android --
-pass sha256:9e7a3cce61e1af5e2de0f9873167d268
+pass sha256:2278df85de77ca1b164edde71a0817ca
 -- run/none/html --
 pass sha256:1ac015ecf2025a6a4d736b5cebf7ae3c
