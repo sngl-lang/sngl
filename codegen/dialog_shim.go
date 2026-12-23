@@ -41,8 +41,6 @@ func snglAlert(how int, severity, message string) {
 }
 `
 
-// DialogShim is the Go of what pkg calls of snglConfirm and snglAlert, for a
-// platform whose C runtime declares sngl_ask and sngl_alert.
 func DialogShim(pkg *ir.Package) string {
 	confirm, alert := confirmWrapper, alertWrapper
 	if pkg.CCalls == ir.CCallsDirect {
@@ -64,7 +62,6 @@ const (
 	alertToast
 )
 
-// RegisterShimDialogs answers sngl:dialog's Alert on such a platform.
 func RegisterShimDialogs(platform string) {
 	RegisterPlatformLangIntrinsic(platform, "go", ir.AlertConfirmID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "snglConfirm(" + tr(args[0]) + ")", nil
