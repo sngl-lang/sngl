@@ -498,8 +498,10 @@ func dropReleasedOnly(pkg *ir.Package) {
 			if !ok || lv.Sym == nil || lv.Init == nil || !silent(pkg, lv.Init) {
 				continue
 			}
+			// A local naming what something else holds is released there for
+			// it, and a release the program wrote may do more than free.
 			release := ir.ReleaseOf(pkg, lv.Type)
-			if release == nil {
+			if !isAllocation(lv.Init) || release == nil || !strings.HasPrefix(release.PkgPath(), "sngl:") {
 				continue
 			}
 			at := slices.IndexFunc(stmts[i+1:], func(s ir.Stmt) bool { return readsSym(pkg, []ir.Stmt{s}, lv.Sym) }) + i + 1
