@@ -445,7 +445,7 @@ func (u unitValue) text(language string) string {
 	var parts []string
 	u.eachBase(nil, func(b string) {
 		if amt := u.amountIn(b); amt != 0 {
-			parts = append(parts, opeval.UnitText(amt, b, language))
+			parts = append(parts, opeval.UnitText(amt, b, u.Table.isInt(b), language))
 		}
 	})
 	if len(parts) == 0 {

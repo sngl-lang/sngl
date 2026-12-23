@@ -23,10 +23,11 @@ func Text(v any, t *ir.Type, language string) string {
 	return floatText(f, bits, language)
 }
 
-// UnitText is mag of base as Text writes it. The interpreter and C write a
-// whole magnitude out in full, and the others as they do any float.
-func UnitText(mag float64, base, language string) string {
-	if language == "" || language == "c" {
+// UnitText is mag of base as Text writes it, one that counts in int as an
+// integer. The interpreter and C write a whole float magnitude out in full, and
+// the others as they do any float.
+func UnitText(mag float64, base string, integer bool, language string) string {
+	if integer || language == "" || language == "c" {
 		return ir.FormatUnitTerm(mag, base)
 	}
 	return floatText(mag, 64, language) + base

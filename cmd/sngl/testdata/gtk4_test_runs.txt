@@ -871,7 +871,7 @@ sha256:4b4f433804967d7b487c8efcf1df7087
   }
 }
 -- testrun/gtk4/c/windows.sngl/app/1 --
-sha256:7b63d9c9b5e4d8580e1214e08358de6e
+sha256:c43ae7af831165c2907e81727947ece8
 {
   "results": [
     {

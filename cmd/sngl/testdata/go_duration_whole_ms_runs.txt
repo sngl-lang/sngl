@@ -3,13 +3,12 @@
 # cut to the millisecond where it is read. Otherwise `half == 1ms` was false
 # for a value that prints `1ms`.
 
+exec sh -c 'root="${SNGL_HOST_GO_MOD%/go.mod}"; sed "s|^module .*|module example.com/app|" "$root/go.mod" > go.mod; printf "\nrequire duckfam.us/sngl v0.0.0\n\nreplace duckfam.us/sngl => %s\n" "$root" >> go.mod; cp "$root/go.sum" go.sum'
+env SNGL_HOST_GO_MOD=$WORK/go.mod
+
 sngl test --platform=bubbletea app.sngl
 stdout '^ok +1 tests, 0 failures$'
 
--- go.mod --
-module example.com/goin
-
-go 1.24
 -- lib/lib.go --
 package lib
 
@@ -23,7 +22,7 @@ func Try() (time.Duration, error) { return 2500 * time.Microsecond, nil }
 
 func Measure() Span { return Span{Took: 1500 * time.Microsecond} }
 -- app.sngl --
-import lib "go:example.com/goin/lib"
+import lib "go:example.com/app/lib"
 import test "sngl:test"
 import time "sngl:time"
 import ui "sngl:ui"
@@ -45,4 +44,14 @@ func testGo(t test.Test, c page) {
 }
 ui.app {
     page
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:7bc3df27fab5ef74b49f3a9f275c6c26
+{
+  "results": [
+    {
+      "Desc": "Go",
+      "Passed": true
+    }
+  ]
 }

@@ -1381,7 +1381,7 @@ func unitConversionString(ctx *evalCtx, conv *ir.Conversion, operand any) (strin
 	default:
 		return "", false
 	}
-	return opeval.UnitText(mag, ud.Bases()[0].Name, ctx.textLanguage()), true
+	return opeval.UnitText(mag, ud.Bases()[0].Name, ud.HasIntBase(), ctx.textLanguage()), true
 }
 
 // multiBaseUnitString displays a constant multi-base unit value, which
@@ -1399,7 +1399,7 @@ func multiBaseUnitString(ctx *evalCtx, e ir.Expr) (string, bool) {
 	var terms []string
 	for _, b := range ud.Bases() {
 		if m := amounts[b.Name]; m != 0 {
-			terms = append(terms, opeval.UnitText(m, b.Name, ctx.textLanguage()))
+			terms = append(terms, opeval.UnitText(m, b.Name, b.Integer, ctx.textLanguage()))
 		}
 	}
 	if len(terms) == 0 {

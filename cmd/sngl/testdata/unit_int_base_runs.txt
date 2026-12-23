@@ -86,3 +86,73 @@ c.main #cgtk4 {
         }
     }
 }
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:59fa4d5d36f92c661a82eaa5a5ebdb65
+{
+  "results": [
+    {
+      "Desc": "Counts",
+      "Passed": true
+    },
+    {
+      "Desc": "OtherUnits",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:2ee5ac36c670d6e6162bc13bff9aab75
+{
+  "results": [
+    {
+      "Desc": "Counts",
+      "Passed": true
+    },
+    {
+      "Desc": "OtherUnits",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:b8787f73e523d5acf3ebc3e339a0091e
+{
+  "results": [
+    {
+      "Desc": "Counts",
+      "Passed": true
+    },
+    {
+      "Desc": "OtherUnits",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:cf5a1eca894b51f97c033a212969b943
+{
+  "results": [
+    {
+      "Desc": "Counts",
+      "Passed": true
+    },
+    {
+      "Desc": "OtherUnits",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:c92c9c5f03cd8b2d978e08dc96abc62c
+{
+  "results": [
+    {
+      "Desc": "Counts",
+      "Passed": true
+    },
+    {
+      "Desc": "OtherUnits",
+      "Passed": true
+    }
+  ]
+}

@@ -1445,7 +1445,7 @@ sha256:6a800fb7d6c5545d10f0cf395227c700
   }
 }
 -- testrun/gtk4/c/timer.sngl/main/1 --
-sha256:7addf3a4dad3b9a527f005bd07df5c2f
+sha256:21aa307d73a03bbbc730fc937efc8530
 {
   "results": [
     {
