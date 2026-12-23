@@ -325,8 +325,9 @@ func (st *offloadState) plan() []*ir.Func {
 		st.bodies[fn] = ir.CloneStmtsSharingDecls(fn.Block)
 	}
 	tests := st.runByTests(awaited, whole, split)
+	st.testRun = tests
 	for _, fn := range whole {
-		if awaited[fn] && !tests[fn] && st.blockWaits(fn.Block) {
+		if awaited[fn] && !tests[fn] && (st.blockWaits(fn.Block) || st.touchesOff(fn)) {
 			st.offLoop = append(st.offLoop, fn)
 		}
 	}
@@ -586,7 +587,14 @@ func offloadableFuncs(pkg *ir.Package) []*ir.Func {
 func nativeCallbackFuncs(pkg *ir.Package, add func(*ir.Func)) {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		c, ok := n.(*ir.Call)
-		if !ok || c.Func.In(pkg) == nil || !schedulesItsCallback(c.Func.In(pkg)) {
+		if !ok || c.Func.In(pkg) == nil {
+			return nil
+		}
+		if id := c.Func.In(pkg).Intrinsic; id == ir.NodeOpCreateComponent || id == ir.NodeOpUpdateComponent {
+			handedToInstance(c, add)
+			return nil
+		}
+		if !schedulesItsCallback(c.Func.In(pkg)) {
 			return nil
 		}
 		for _, a := range c.Args {
@@ -598,10 +606,30 @@ func nativeCallbackFuncs(pkg *ir.Package, add func(*ir.Func)) {
 	})
 }
 
+func handedToInstance(c *ir.Call, add func(*ir.Func)) {
+	for _, a := range c.Args {
+		props := []ir.Expr{a.Value}
+		if lit, ok := a.Value.(*ir.StructLit); ok {
+			props = props[:0]
+			for _, f := range lit.Fields {
+				props = append(props, f.Value)
+			}
+		}
+		for _, p := range props {
+			if l, ok := p.(*ir.Lambda); ok {
+				add(l.Func)
+			}
+		}
+	}
+}
+
 // schedulesItsCallback answers the question the flag exists for, and
 // AsyncDoIntrinsic is the second thing it is true of: a post runs its closure
 // from the loop the platform owns, which is the same thread a native scheduler
 // calls back on.
+//
+// AttachHandler is the third: an instance built at run time attaches its
+// handlers with it, holding no ir.EventHandler for the view walk to find.
 //
 // Named here rather than flagged, because the id has no one declaration to flag
 // -- this pass synthesizes calls to it, and a platform package may declare its
@@ -609,7 +637,7 @@ func nativeCallbackFuncs(pkg *ir.Package, add func(*ir.Func)) {
 // standing before this pass runs are read, so the posts it goes on to generate
 // are not candidates.
 func schedulesItsCallback(fn *ir.Func) bool {
-	return fn.NativeSchedules || fn.Intrinsic == AsyncDoIntrinsic
+	return fn.NativeSchedules || fn.Intrinsic == AsyncDoIntrinsic || fn.Intrinsic == ir.NodeOpAttachHandler
 }
 
 // LeavesTheLoop reports whether a call of fn runs a function it is handed
@@ -694,6 +722,7 @@ func returnsNothing(fn *ir.Func) bool {
 // statement alone: a call through a funcvar names no ir.Func, and the only
 // record of what it may reach is the analysis the checker already ran.
 type offloadState struct {
+	testRun map[*ir.Func]bool
 	// pkg is the package the pass runs over, which references are read under.
 	pkg *ir.Package
 
@@ -832,6 +861,9 @@ func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error
 				*value = lifted
 				return again(append(pre, n)...)
 			}
+			if pre := st.liftOutOfState(value); len(pre) > 0 {
+				return again(append(pre, n)...)
+			}
 			break
 		}
 		if pre := st.settleArgs(c); len(pre) > 0 {
@@ -865,7 +897,7 @@ func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error
 	// A call after one whose answer is written may read it.
 	var bg, post []ir.Stmt
 	end := i
-	for end < len(block) && len(post) == 0 && st.flat(block[end]) {
+	for end < len(block) && len(post) == 0 && st.flat(block[end]) && (end == i || !st.startsFromState(block[end])) {
 		b, p, err := st.split(block[end])
 		if err != nil {
 			return nil, err
@@ -887,6 +919,44 @@ func (st *offloadState) transform(block []ir.Stmt, then after) ([]ir.Stmt, error
 	}
 	out = append(out, st.bindArgs(block[i])...)
 	return append(out, callStmt(AsyncStartIntrinsic, closure(bg))), nil
+}
+
+func (st *offloadState) startsFromState(s ir.Stmt) bool {
+	found := false
+	_ = ir.WalkExprs(s, func(e ir.Expr) error {
+		c, ok := e.(*ir.Call)
+		if !ok || !st.callWaits(c) {
+			return nil
+		}
+		found = found || c.Func.In(st.pkg) == nil && st.stateOf(c.Callee) != nil
+		for _, a := range c.Args {
+			found = found || a.Value != nil && !isInstanceArg(a.Value.ExprType()) && len(st.useOf(a.Value).reads) > 0
+		}
+		return nil
+	})
+	return found
+}
+
+// liftOutOfState binds the calls value waits on ahead of it where it reads
+// state besides, which only the drawing thread may.
+func (st *offloadState) liftOutOfState(value *ir.Expr) []ir.Stmt {
+	reads := false
+	_ = ir.WalkExprs(*value, func(e ir.Expr) error {
+		if c, ok := e.(*ir.Call); ok && st.callWaits(c) {
+			return ir.SkipDir
+		}
+		reads = reads || len(st.useOf(e).reads) > 0 && !st.exprWaits(e)
+		return nil
+	})
+	if !reads || !st.exprWaits(*value) {
+		return nil
+	}
+	pre, lifted := (&waitLifter{st: st, is: func(e ir.Expr) bool {
+		c, ok := e.(*ir.Call)
+		return ok && st.callWaits(c)
+	}}).lift(*value)
+	*value = lifted
+	return pre
 }
 
 func (st *offloadState) flat(s ir.Stmt) bool {
@@ -1255,13 +1325,11 @@ func (st *offloadState) bindArgs(s ir.Stmt) []ir.Stmt {
 		}
 		// So is the value a call through a var calls: a prop's cell, which a
 		// setter on the drawing thread may write while the goroutine reads it.
-		if id, ok := c.Callee.(*ir.Ident); ok && c.Func.In(st.pkg) == nil {
-			if _, isVar := id.Sym.In(st.pkg).(*ir.Var); isVar {
-				name := st.freshArg()
-				sym := &ir.Var{Name: name, Type: id.Type, Synthesized: true}
-				pre = append(pre, &ir.LocalVar{Name: name, Type: id.Type, Init: id, Sym: sym})
-				c.Callee = &ir.Ident{Name: name, Type: id.Type, Sym: ir.SymRef(sym), Synthesized: true}
-			}
+		if c.Func.In(st.pkg) == nil && st.readsPlace(c.Callee) {
+			name, t := st.freshArg(), c.Callee.ExprType()
+			sym := &ir.Var{Name: name, Type: t, Synthesized: true}
+			pre = append(pre, &ir.LocalVar{Name: name, Type: t, Init: c.Callee, Sym: sym})
+			c.Callee = &ir.Ident{Name: name, Type: t, Sym: ir.SymRef(sym), Synthesized: true}
 		}
 		for i, a := range c.Args {
 			if a.Value == nil || st.exprWaits(a.Value) || isConstLeaf(a.Value) {
@@ -1285,6 +1353,19 @@ func (st *offloadState) bindArgs(s ir.Stmt) []ir.Stmt {
 	}
 	visit(*root)
 	return pre
+}
+
+func (st *offloadState) readsPlace(e ir.Expr) bool {
+	switch x := e.(type) {
+	case *ir.Ident:
+		_, isVar := x.Sym.In(st.pkg).(*ir.Var)
+		return isVar
+	case *ir.Index:
+		return st.stateOf(e) != nil && !st.exprWaits(e)
+	case *ir.Select:
+		return st.stateOf(e) != nil && !st.exprWaits(e)
+	}
+	return false
 }
 
 // isInstanceArg is a method's receiver: the model itself, which no temp holds.

@@ -3,6 +3,7 @@ package kotlin
 import (
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 
 	"duckfam.us/sngl/ast"
@@ -399,14 +400,28 @@ func (kc *KtIRContext) ListLit(n *ir.ListLit, elems []string) string {
 	if len(elems) == 0 && n != nil && n.Type != nil && n.Type.Kind == ir.TypeList && len(n.Type.Elems) == 1 && !n.Type.Elems[0].HasTypeParam() {
 		return "listOf<" + IRTypeToKt(kc.Ctx.Pkg, n.Type.Elems[0]) + ">()"
 	}
-	return "listOf(" + strings.Join(elems, ", ") + ")"
+	return "listOf" + kc.waitedElems(n.Type) + "(" + strings.Join(elems, ", ") + ")"
 }
+
+// waitedElems is the type arguments of a literal of t, written only where
+// inference would take a function in it for one nobody waits for.
+func (kc *KtIRContext) waitedElems(t *ir.Type) string {
+	if !ir.HoldsWaited(t) {
+		return ""
+	}
+	args := make([]string, len(t.Elems))
+	for i, e := range t.Elems {
+		args[i] = IRTypeToKt(kc.Ctx.Pkg, e)
+	}
+	return "<" + strings.Join(args, ", ") + ">"
+}
+
 func (kc *KtIRContext) MapLit(n *ir.MapLitIR, keys, vals []string) string {
 	if len(keys) == 0 && n != nil && n.Type != nil && n.Type.Kind == ir.TypeMap && len(n.Type.Elems) == 2 && !slices.ContainsFunc(n.Type.Elems, (*ir.Type).HasTypeParam) {
 		return "mapOf<" + IRTypeToKt(kc.Ctx.Pkg, n.Type.Elems[0]) + ", " + IRTypeToKt(kc.Ctx.Pkg, n.Type.Elems[1]) + ">()"
 	}
 	var b strings.Builder
-	b.WriteString("mapOf(")
+	b.WriteString("mapOf" + kc.waitedElems(n.Type) + "(")
 	for i := range keys {
 		if i > 0 {
 			b.WriteString(", ")
@@ -1014,7 +1029,7 @@ func (kc *KtIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 				if len(ll.Elems) == 0 {
 					return "var " + n.Name + " = mutableListOf<" + elem + ">()"
 				}
-				if rest, cut := strings.CutPrefix(initStr, "listOf("); cut {
+				if rest, cut := strings.CutPrefix(initStr, "listOf"+kc.waitedElems(n.Type)+"("); cut {
 					return "var " + n.Name + " = mutableListOf<" + elem + ">(" + rest
 				}
 			}
@@ -1337,6 +1352,16 @@ func (kc *KtIRContext) funcReference(n *ir.Ident, spelled string) string {
 	}
 	if kc.isScopeComputed(n.Name, fn) {
 		return "{ " + spelled + " }"
+	}
+	if ir.WaitedFor(n.Type) && !fn.IsAsync {
+		// Kotlin takes no reference to a plain function for a suspend one
+		// where the type is a generic's.
+		args := make([]string, len(n.Type.Sig.Params))
+		for i := range args {
+			args[i] = "a" + strconv.Itoa(i)
+		}
+		list := strings.Join(args, ", ")
+		return "{ " + list + " -> " + spelled + "(" + list + ") }"
 	}
 	if i := strings.LastIndexByte(spelled, '.'); i >= 0 {
 		return spelled[:i] + "::" + spelled[i+1:]

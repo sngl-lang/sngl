@@ -27,6 +27,15 @@ component line(r row, gone func(id int) = null) ui.node {
     })
 }
 
+component item(f func(), then func()) ui.node {
+    ui.button(text="item", @click {
+        f()
+        then()
+        f()
+        then()
+    })
+}
+
 component page ui.node {
     var votes map[string, int] = {}
     var rows list[row] = [{id=1}, {id=2}]
@@ -71,6 +80,22 @@ component page ui.node {
         n += 1
     }
 
+    func plain() {
+        n += 1
+    }
+
+    var held list[func()] = []
+    var keyed map[string, list[func()]] = {}
+
+    func bar() {
+        log += "|"
+        done += log == "yes|yes|" ? 1 : 0
+    }
+
+    func fill() {
+        held = [stored, plain]
+    }
+
     effect(@mount {
         votes["mounted " + yes("mount")] += 1
         done += 1
@@ -109,12 +134,26 @@ component page ui.node {
         })
         done += 1
     })
+    ui.button(text="held", @click {
+        fill()
+        for var f = held {
+            f()
+        }
+        keyed["k"] = held
+        keyed["k"].push(plain)
+        keyed["k"][0]()
+        keyed["k"][2]()
+        done += 1
+    })
     for var r = rows {
         line(r=r, @gone(id) {
             rows.remove(0)
             n += id
             done += 1
         })
+    }
+    for var f = held {
+        item(f=f, then=bar)
     }
     ui.text(value="{votes["yes"]} {rows.length()} {xs.length()} {n} {log}")
 }
@@ -204,9 +243,13 @@ func TestReal(t *testing.T) {
 	press(5)
 	answered("caught", func() bool { return m.n__inst0 == 2 && m.log__inst0 == "yesbad" })
 	press(6)
+	answered("held", func() bool { return m.n__inst0 == 6 && m.log__inst0 == "yesyes" })
+	press(7)
 	until("row asks", asking)
 	onLoop(func() { m.rows__inst0 = m.rows__inst0[1:] })
 	answered("row removed", func() bool { return len(m.rows__inst0) == 0 && m.n__inst0 == 1 })
+	press(8)
+	answered("func prop", func() bool { return m.n__inst0 == 4 && m.log__inst0 == "yes|yes|" })
 
 	p.Quit()
 	if err := <-ended; err != nil {
@@ -214,5 +257,5 @@ func TestReal(t *testing.T) {
 	}
 }
 -- testrun/gotest/app/1 --
-sha256:b0e70c8723f12e7e1c725f57fe0e667f
+sha256:13bed69f207d2f969d886d801027d01f
 {}

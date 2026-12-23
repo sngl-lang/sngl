@@ -17,16 +17,30 @@ type constraint struct {
 // collectConstraints walks the IR and emits subset constraints capturing
 // every funcvar flow site. The resulting list is consumed by the fixpoint
 // solver.
-func collectConstraints(pkg *ir.Package) []constraint {
+func collectConstraints(pkg *ir.Package) ([]constraint, *heldFuncs) {
 	var out []constraint
-	w := &pointsToWalker{out: &out}
+	h := &heldFuncs{parent: map[any]any{}, made: map[ir.Expr]bool{}, of: map[ir.Expr]any{}}
+	w := &pointsToWalker{out: &out, held: h}
 	w.walkPackage(pkg)
-	return out
+	w.flowsHeld(pkg)
+	settled := func(k *ir.PointsToKey) {
+		if k.Kind == ir.SlotHeld {
+			*k = h.slot(k.Held)
+		}
+	}
+	for i := range out {
+		settled(&out[i].dst)
+		for j := range out[i].srcs {
+			settled(&out[i].srcs[j])
+		}
+	}
+	return out, h
 }
 
 type pointsToWalker struct {
-	out *[]constraint
-	fn  *ir.Func // enclosing function for SlotReturn keys
+	out  *[]constraint
+	fn   *ir.Func // enclosing function for SlotReturn keys
+	held *heldFuncs
 }
 
 func (w *pointsToWalker) walkPackage(pkg *ir.Package) {
@@ -280,7 +294,9 @@ func (w *pointsToWalker) bindRHS(dst ir.PointsToKey, rhs ir.Expr) {
 			}
 		}
 	}
-	// Other shapes: skip conservatively.
+	if class := w.classOf(rhs); class != nil {
+		w.flow(dst, ir.PointsToKey{Kind: ir.SlotHeld, Held: class})
+	}
 }
 
 // localVarSlotKey keys a LocalVar by the symbol an Ident referring to it
@@ -343,11 +359,11 @@ func slotListElemKeyForListType(t *ir.Type) (ir.PointsToKey, bool) {
 
 // analyzePointsTo runs the constraint walker, solves to fixpoint, and
 // computes per-slot colors. Mutates pkg.PointsTo in place and returns it.
-func analyzePointsTo(pkg *ir.Package) *ir.PointsToInfo {
+func analyzePointsTo(pkg *ir.Package) (*ir.PointsToInfo, *heldFuncs) {
 	info := ir.NewPointsToInfo()
 	pkg.PointsTo = info
 
-	cs := collectConstraints(pkg)
+	cs, held := collectConstraints(pkg)
 	for _, c := range cs {
 		if c.value != nil {
 			info.Values = append(info.Values, ir.SlotValue{Slot: c.dst, Value: c.value})
@@ -392,15 +408,19 @@ func analyzePointsTo(pkg *ir.Package) *ir.PointsToInfo {
 		}
 	}
 
-	return info
+	return info, held
+}
+
+func slotWaits(info *ir.PointsToInfo, k ir.PointsToKey) bool {
+	return slices.ContainsFunc(info.Candidates(k), func(f *ir.Func) bool { return f.IsAsync })
 }
 
 // colorAsyncSlots stamps ColorAsync on the signature of every parameter --
 // a component's prop among them --, var and struct field an async function
 // may flow into, and reports whether it stamped one it had not. The color
 // travels with the type into declarations points-to never saw.
-func colorAsyncSlots(info *ir.PointsToInfo) bool {
-	changed := false
+func colorAsyncSlots(info *ir.PointsToInfo, held *heldFuncs) bool {
+	changed := held.color(info)
 	for key, fns := range info.Sites {
 		if !slices.ContainsFunc(fns, func(f *ir.Func) bool { return f.IsAsync }) {
 			continue
@@ -411,7 +431,7 @@ func colorAsyncSlots(info *ir.PointsToInfo) bool {
 		}
 	}
 	for _, v := range info.Values {
-		if !ir.WaitedFor(slotType(v.Slot)) {
+		if !ir.WaitedFor(slotType(v.Slot)) && !(v.Slot.Kind == ir.SlotHeld && slotWaits(info, v.Slot)) {
 			continue
 		}
 		switch x := v.Value.(type) {

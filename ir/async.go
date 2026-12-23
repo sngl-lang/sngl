@@ -175,6 +175,11 @@ func CallsAsyncValue(call *Call) bool {
 	return WaitedFor(call.Callee.ExprType())
 }
 
+// HoldsWaited is whether t is a container of functions a caller waits for.
+func HoldsWaited(t *Type) bool {
+	return t != nil && t.Kind != TypeFunc && slices.ContainsFunc(t.Elems, func(e *Type) bool { return WaitedFor(e) || HoldsWaited(e) })
+}
+
 func WaitedFor(t *Type) bool {
 	return t != nil && t.Sig != nil && t.Sig.Color == ColorAsync
 }

@@ -1,0 +1,33 @@
+// A view that calls what a container holds waits where one of them asks.
+
+import dialog "sngl:dialog"
+import http "sngl:http"
+import ui "sngl:ui"
+
+component page ui.node {
+    func one() string {
+        return "one"
+    }
+
+    func ask() string {
+        return dialog.Alert.confirm("sure?") ? "yes" : "no"
+    }
+
+    func load() string {
+        var r = http.get("https://example.com")
+        return "loaded"
+    }
+
+    var loads map[string, func() string] = {a=load}
+    var answers list[func() string] = [one, ask]
+
+    ui.text(value=answers[0]()) // ERROR(check) "waits for an answer, which a view cannot"
+    ui.text(value=loads["a"]()) // ERROR(check) "load, one of the functions this may call, waits, which a view cannot"
+    for var f = answers {
+        ui.text(value=f()) // ERROR(check) "waits for an answer, which a view cannot"
+    }
+}
+
+ui.app {
+    page
+}

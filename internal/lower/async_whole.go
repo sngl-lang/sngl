@@ -163,7 +163,7 @@ func (st *offloadState) namesOf(root any, f func(*ir.Ident, *ir.Func)) {
 		if !ok || !ir.WaitedFor(id.Type) {
 			return nil
 		}
-		if fn, ok := id.Sym.In(st.pkg).(*ir.Func); ok && fn.IsAsync {
+		if fn, ok := id.Sym.In(st.pkg).(*ir.Func); ok && (fn.IsAsync || st.touchesOff(fn)) {
 			if _, declared := st.owners[fn]; declared {
 				f(id, fn)
 			}
@@ -184,6 +184,9 @@ func (st *offloadState) runOffLoop(entries []*ir.Func) {
 	}
 	for _, fn := range st.whole {
 		st.namesOf(st.bodies[fn], name)
+		if !st.testRun[fn] {
+			st.namesOf(fn.Block, name)
+		}
 	}
 	for _, fn := range st.offLoop {
 		st.namesOf(fn.Block, name)
@@ -238,7 +241,7 @@ func (st *offloadState) runBody(fn *ir.Func) {
 // has of its own (plan found the original's).
 func (st *offloadState) awaitedIn(block []ir.Stmt) {
 	_ = ir.Walk(block, func(n ir.Node) error {
-		if l, ok := n.(*ir.Lambda); ok && ir.WaitedFor(l.Type) && !st.handedOver(l.Func.Block) && st.blockWaits(l.Func.Block) {
+		if l, ok := n.(*ir.Lambda); ok && ir.WaitedFor(l.Type) && !st.handedOver(l.Func.Block) && (st.blockWaits(l.Func.Block) || st.touchesOff(l.Func)) {
 			st.runBody(l.Func)
 		}
 		return nil
@@ -271,6 +274,12 @@ func (st *offloadState) runLiterals(e ir.Expr) {
 		}
 		return nil
 	})
+}
+
+// A caller may wait on a goroutine for a function that itself waits for
+// nothing: one kept beside others that do.
+func (st *offloadState) touchesOff(fn *ir.Func) bool {
+	return !st.workOnLoop && len(fn.Block) > 0 && st.touches(fn.Block)
 }
 
 func (st *offloadState) needsOff(fn *ir.Func) bool {

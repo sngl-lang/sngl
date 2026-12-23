@@ -1086,6 +1086,34 @@ The general things it needed, each of its own:
   to a local, with what the expression evaluates before it, and one in a
   ternary's or a `match`'s arm makes the arm a branch
   (`cmd/sngl/testdata/dialog_confirm_answer_in_expression_runs.txt`).
+- **A goroutine makes the call and reads nothing else** (`liftOutOfState`):
+  `last = names[key()]` moved whole off the loop raced with a handler writing
+  `names`, so a waiting call standing in an expression that reads state is
+  bound ahead of it (`testdata/async_index_on_loop.txtar`).
+- **A function kept in a container is waited for through its class**
+  (`internal/checker/held_funcs.go`). A list's `*Type` is rebuilt at each
+  literal, copy and loop, so points-to never tied `for var f = stored` to what
+  `stored` was given, and `f()` read as a call that does not wait: a Go program
+  froze on its drawing thread, or went on before the answer, and html showed a
+  promise. Everything that holds a function without being a func-typed slot --
+  a list, map, option, generic struct, event, context -- is joined by
+  union-find with whatever it is given to or taken from, and one waiting
+  function colors every function type of its class. Joining is coarser than
+  points-to and never crosses to an unrelated list of the same type, so nothing
+  changes for a program that keeps no waiting function, and a view may still
+  call from the others (`testdata/held_func_in_view.sngl`). A function of the
+  class that does not wait is called from a goroutine like the rest, so it has
+  an `__off` copy handing its writes over (`touchesOff`); Kotlin wraps it in a
+  lambda, taking no plain reference for a `suspend` type inside a generic
+  (`cmd/sngl/testdata/async_held_func_runs.txt`). A view calling one that waits
+  is refused whatever it waits for
+  (`testdata/error_held_func_in_view.sngl`).
+- **An instance built at run time has entry points too** (`handedToInstance`,
+  `schedulesItsCallback`): it attaches its handlers with `lower.AttachHandler`
+  and holds none for the view walk to find, so a `confirm` in the handler of a
+  row a `for` draws ran on the drawing thread and froze fyne. What such a call
+  reads out of state is bound before the goroutine starts, and a later wait
+  that reads any starts one of its own (`startsFromState`).
 - **A view cannot ask** (`refuseAsyncEffectsInViews`): a call both async and
   mutating is refused wherever a view evaluates it (`ir.WalkView`,
   `ir.RenderCalls`) or a var starts from it, through any function or function

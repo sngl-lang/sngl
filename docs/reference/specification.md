@@ -1583,7 +1583,9 @@ drawn: neither a variable's initializer, a property, the head of a view's
 directly, through a function or through a function value. A parameter that is a
 function counts as each function the program hands it anywhere, so a view may
 not call `apply(plain)` where a handler calls `apply(asks)` and `asks` waits for
-an answer. An event handler that calls one is suspended
+an answer. A function read out of a container counts as each function the
+program puts there, and a view may not call one where any of them waits, whether
+or not it acts on anything. An event handler that calls one is suspended
 until the answer arrives, while the program goes on drawing and handling other
 events, and then runs from the call on. What it calls after a wait, in a
 branch or in a function it calls included, runs on the thread that draws. A
