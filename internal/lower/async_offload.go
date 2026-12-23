@@ -440,11 +440,13 @@ func (st *offloadState) waitingCopy(fn *ir.Func, split map[*ir.Func]bool) *ir.Fu
 	if cp := st.waits[fn]; cp != nil {
 		return cp
 	}
-	cp := st.copyOf(fn, "__wait")
+	cp := st.copyOf(fn, waitSuffix)
 	st.waits[fn] = cp
 	st.callsOf(cp.Block, split, func(c *ir.Call) { c.Func = ir.RefTo(st.waitingCopy(c.Func.In(st.pkg), split)) })
 	return cp
 }
+
+const waitSuffix = "__wait"
 
 func (st *offloadState) copyOf(fn *ir.Func, suffix string) *ir.Func {
 	cp := *fn
@@ -455,6 +457,9 @@ func (st *offloadState) copyOf(fn *ir.Func, suffix string) *ir.Func {
 		body = fn.Block
 	}
 	cp.Block = ir.CloneStmtsSharingDecls(body)
+	if suffix != waitSuffix {
+		st.awaitedIn(cp.Block)
+	}
 	if caps, ok := st.pkg.LiftedCaptures[fn]; ok {
 		st.pkg.LiftedCaptures[&cp] = caps
 	}

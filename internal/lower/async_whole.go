@@ -195,8 +195,7 @@ func (st *offloadState) runOffLoop(entries []*ir.Func) {
 		st.namesOf(o.Stmts(), name)
 	}
 	for _, fn := range st.offLoop {
-		st.runWhole(fn.Block)
-		st.runOnLoop(fn)
+		st.runBody(fn)
 	}
 }
 
@@ -230,6 +229,49 @@ func (st *offloadState) runWhole(block []ir.Stmt) {
 		}
 		return nil
 	})
+func (st *offloadState) runBody(fn *ir.Func) {
+	st.runWhole(fn.Block)
+	st.runOnLoop(fn)
+}
+
+// awaitedIn runs whole each literal of block a caller waits for, which a copy
+// has of its own (plan found the original's).
+func (st *offloadState) awaitedIn(block []ir.Stmt) {
+	_ = ir.Walk(block, func(n ir.Node) error {
+		if l, ok := n.(*ir.Lambda); ok && ir.WaitedFor(l.Type) && !st.handedOver(l.Func.Block) && st.blockWaits(l.Func.Block) {
+			st.runBody(l.Func)
+		}
+		return nil
+	})
+}
+
+func (st *offloadState) handedOver(block []ir.Stmt) bool {
+	found := false
+	_ = ir.Walk(block, func(n ir.Node) error {
+		if c, ok := n.(*ir.Call); ok && c.Func.In(st.pkg) != nil && c.Func.In(st.pkg).Intrinsic == AsyncRunIntrinsic {
+			found = true
+			return ir.SkipAll
+		}
+		return nil
+	})
+	return found
+}
+
+// runLiterals runs whole each literal e, which a goroutine evaluates, calls.
+func (st *offloadState) runLiterals(e ir.Expr) {
+	_ = ir.Walk(e, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.Lambda:
+			return ir.SkipDir
+		case *ir.Call:
+			if l, ok := x.Callee.(*ir.Lambda); ok && !st.handedOver(l.Func.Block) {
+				st.runBody(l.Func)
+			}
+		}
+		return nil
+	})
+}
+
 }
 
 func (st *offloadState) needsOff(fn *ir.Func) bool {
