@@ -23,6 +23,9 @@ import (
 // literal and reports one that does not get there.
 func foldConstArg(value ir.Expr, pos ast.Pos, what string, ctx *evalCtx) ir.Expr {
 	folded := foldOwned(value, ctx)
+	if maps := namedMaps(folded, ctx); maps != nil {
+		folded = foldOwned(maps, ctx)
+	}
 	if IsLiteralTree(ctx.pkg, folded) || namesPending(ctx.pkg, folded) {
 		return folded
 	}
@@ -34,6 +37,36 @@ func foldConstArg(value ir.Expr, pos ast.Pos, what string, ctx *evalCtx) ir.Expr
 		ctx.err = ir.Decline("", "%s%s is const, and its argument does not fold to a literal at build time", at, what)
 	}
 	return folded
+}
+
+// namedMaps is e with each const map it names written out as the const's own
+// literal, or nil where it names none. A map does not fold as a list does: its
+// value has no order, and the entries of a map are read in the order written.
+func namedMaps(e ir.Expr, ctx *evalCtx) ir.Expr {
+	if ctx == nil {
+		return nil
+	}
+	found := false
+	out, err := ir.RewriteExpr(e, func(n ir.Node) (ir.Node, error) {
+		id, ok := n.(*ir.Ident)
+		if !ok {
+			return n, nil
+		}
+		v, ok := id.Sym.In(ctx.pkg).(*ir.Var)
+		if !ok || !v.IsConst {
+			return n, nil
+		}
+		m, ok := v.Init.(*ir.MapLitIR)
+		if !ok {
+			return n, nil
+		}
+		found = true
+		return cloneExpr(m), nil
+	})
+	if err != nil || !found {
+		return nil
+	}
+	return out
 }
 
 // IsLiteralTree reports whether e is a literal all the way down: what a const

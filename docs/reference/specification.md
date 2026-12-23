@@ -1305,6 +1305,8 @@ component whose body holds only those), a variable of a loop over a constant lis
 each iteration, and each iteration declares its own:
 
 ```sngl
+import manifest "sngl:platform/android/manifest"
+
 const component links(schemes const list[string]) manifest.componentEntry {
     manifest.intentFilter {
         manifest.action(name="android.intent.action.VIEW")
