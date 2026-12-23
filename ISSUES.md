@@ -48,8 +48,6 @@ reports. Re-checked against d254ab750; what was fixed by then is gone.
   wrapper jar.
 - Unrelated parse errors (a `:` in a literal) list about fifty expected-token
   names.
-- Generated Go exports internal names (`Visible__inst0`, `SetVisible__inst0`,
-  `Measurement`, `PxOf`, `LookOf`, `Side`).
 
 ## Left over from the build configuration redesign (#289)
 

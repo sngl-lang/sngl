@@ -195,15 +195,16 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
 - [X] android: `DisposableEffect(key(...)) { val __snglEffectKey = key(...)` builds the key
   twice (`codegen/platform/android/effect_ir.go:35,45`). Remove the double
   `state.state__inst0.pending()` call too.
-- [ ] Per-copy keys are `fmt.Sprint(index)`, computed about 5 times per iteration and
+- [X] Per-copy keys are `fmt.Sprint(index)`, computed about 5 times per iteration and
   matched by linear search; cells for removed rows are never deleted
-  (`lower.CopyKey`, `internal/lower/per_copy.go:894`). Use `int` keys for a single loop,
-  compute once, and delete a removed row's cells.
-- [ ] fyne: `insertBefore` and `placeSlot` are done; `copyInstances` is not. Claim it in `#[gen.can]`
+  (`lower.CopyKey`, `internal/lower/per_copy.go:894`). Computed once,
+  and a removed row's cells deleted. They stay text: effect paths, the focus cursor, loop
+  widgets and a test's reads index by the same key, and a list with identities has text ones.
+- [X] fyne: `insertBefore` and `placeSlot` are done; `copyInstances` is not. Claim it in `#[gen.can]`
   (`lib/platform/fyne/fyne.sngl:41`).
 - [X] bubbletea: a key handler rebuilds every row's view text to find the focused item and
   discards it (`_ = __lt0`); index it directly (`focus.go:122`, `loopwidget.go:209`).
-- [ ] html: a timer reruns a whole `__renderSlot6` reconcile for one unconditional instance
+- [X] html: a timer reruns a whole `__renderSlot6` reconcile for one unconditional instance
   instead of calling its setter.
 - [X] Setters for props compared by value return early. One taking a list or a function
   can't: the instance holds the caller's own list, which a write in place changes too.
