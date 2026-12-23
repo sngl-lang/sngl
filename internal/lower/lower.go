@@ -633,10 +633,15 @@ func reachableForeignComponents(pkg *ir.Package, local map[*ir.Component]bool, p
 		// bodiless here. Judged so, it never joined the list, so a node of it
 		// that survived inlining had no declaration for a backend to emit --
 		// html called `__cf_timer(...)`, a factory nothing defined.
+		//
+		// An override that needs no declaration is still walked: ui.window's
+		// reads no context itself, and the ui.iconButton it draws an action
+		// with does.
+		seen[c] = true
 		if len(c.Stmts) == 0 && len(c.Vars) == 0 && len(c.Funcs) == 0 && !overrideNeedsDeclFor(pkg, c, platform) {
+			walkComp(c)
 			return
 		}
-		seen[c] = true
 		out = append(out, c)
 		walkComp(c)
 	}
