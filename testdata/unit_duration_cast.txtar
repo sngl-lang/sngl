@@ -140,7 +140,6 @@ type modelState struct {
 	d__inst0       time.Duration
 	one__inst0     time.Duration
 	n__inst0       int
-	half__inst0    float64
 	visible__inst0 bool
 
 	width, height int
@@ -152,7 +151,6 @@ func New() Model {
 	m.d__inst0 = (time.Duration(500) * time.Millisecond)
 	m.one__inst0 = (time.Duration(1) * time.Millisecond)
 	m.n__inst0 = 3
-	m.half__inst0 = 0.5
 	m.visible__inst0 = true
 	return m
 }
@@ -460,21 +458,6 @@ func SetN__inst0Cmd(v int) tea.Cmd {
 	return func() tea.Msg { return setN__inst0Msg{value: v} }
 }
 
-func (m Model) Half__inst0() float64 {
-	return m.half__inst0
-}
-
-func (m Model) SetHalf__inst0(v float64) Model {
-	m.half__inst0 = v
-	return m
-}
-
-type setHalf__inst0Msg struct{ value float64 }
-
-func SetHalf__inst0Cmd(v float64) tea.Cmd {
-	return func() tea.Msg { return setHalf__inst0Msg{value: v} }
-}
-
 func (m Model) Visible__inst0() bool {
 	return m.visible__inst0
 }
@@ -505,8 +488,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m = m.SetOne__inst0(msg.value)
 	case setN__inst0Msg:
 		m = m.SetN__inst0(msg.value)
-	case setHalf__inst0Msg:
-		m = m.SetHalf__inst0(msg.value)
 	case setVisible__inst0Msg:
 		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
@@ -536,7 +517,7 @@ func (m Model) View() tea.View {
 		contentPart_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_0Text).Render(contentPart_0Text)
 		contentParts = append(contentParts, contentPart_0)
 		var contentPart_1 string
-		contentPart_1Text := fmt.Sprint(("f " + fmt.Sprint(float64(m.d__inst0)/float64(time.Millisecond))))
+		contentPart_1Text := fmt.Sprint(("f " + fmt.Sprint(float64(m.d__inst0/time.Millisecond))))
 		contentPart_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_1Text).Render(contentPart_1Text)
 		contentParts = append(contentParts, contentPart_1)
 		var contentPart_2 string
@@ -556,7 +537,7 @@ func (m Model) View() tea.View {
 		contentPart_5 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_5Text).Render(contentPart_5Text)
 		contentParts = append(contentParts, contentPart_5)
 		var contentPart_6 string
-		contentPart_6Text := fmt.Sprint(((("halved " + fmt.Sprint(float64(time.Duration(float64(m.one__inst0)*m.half__inst0))/float64(time.Millisecond))) + " ") + fmt.Sprint(float64(time.Duration(float64(m.d__inst0)*1.5))/float64(time.Millisecond))))
+		contentPart_6Text := fmt.Sprint(((("divided " + fmt.Sprint(float64((m.one__inst0/time.Duration(m.n__inst0)).Truncate(time.Millisecond)/time.Millisecond))) + " ") + fmt.Sprint(float64(((m.d__inst0*3)/2).Truncate(time.Millisecond)/time.Millisecond))))
 		contentPart_6 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), tui.Avail(m.width), contentPart_6Text).Render(contentPart_6Text)
 		contentParts = append(contentParts, contentPart_6)
 		content = tui.Spaced(false, lipgloss.Left, 0, contentParts...)
@@ -614,7 +595,6 @@ class MainScreenState {
     var d__inst0 by mutableStateOf(500L)
     var one__inst0 by mutableStateOf(1L)
     var n__inst0 by mutableStateOf(3)
-    var half__inst0 by mutableStateOf(0.5)
     var visible__inst0 by mutableStateOf(true)
     var __live_self__inst1: ComponentActivity? = null
     val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
@@ -698,7 +678,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             Text(text = ("secs " + (state.d__inst0 + 1000L).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Text(text = ("scaled " + (state.d__inst0 * 2).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
             Text(text = ("built " + (state.one__inst0 * state.n__inst0).toInt().toString()), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
-            Text(text = ((("halved " + _snglFloatStr((state.one__inst0 * state.half__inst0).toDouble())) + " ") + _snglFloatStr((state.d__inst0 * 1.5).toDouble())), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
+            Text(text = ((("divided " + _snglFloatStr((state.one__inst0 / state.n__inst0).toDouble())) + " ") + _snglFloatStr(((state.d__inst0 * 3) / 2).toDouble())), modifier = Modifier.safeDrawingPadding(), style = LocalTextStyle.current.merge(TextStyle.Default))
         }
     }
 }
@@ -737,7 +717,7 @@ body { font-family: system-ui, sans-serif; }
 <script>
 (() => {
   // sngl-entry.js
-  var state = { d__inst0: 500, one__inst0: 1, n__inst0: 3, half__inst0: 0.5, visible__inst0: true };
+  var state = { d__inst0: 500, one__inst0: 1, n__inst0: 3, visible__inst0: true };
   function String(v) {
     return "" + v;
   }
@@ -755,15 +735,15 @@ body { font-family: system-ui, sans-serif; }
     __n4.textContent = "secs " + String(Math.trunc(state.d__inst0 + 1e3));
     __n5.textContent = "scaled " + String(Math.trunc(state.d__inst0 * 2));
     __n6.textContent = "built " + String(Math.trunc(state.one__inst0 * state.n__inst0));
-    __n7.textContent = "halved " + String(parseFloat(state.one__inst0 * state.half__inst0)) + " " + String(parseFloat(state.d__inst0 * 1.5));
+    __n7.textContent = "divided " + String(parseFloat(Math.trunc(state.one__inst0 / state.n__inst0))) + " " + String(parseFloat(Math.trunc(state.d__inst0 * 3 / 2)));
   }
   __sngl_init();
 })();
 </script>
 </body></html>
 -- run/go/bubbletea --
-pass sha256:233b986c386b2048844db9584e437b30
+pass sha256:e3df7e48542ec5db0eedef3352ab4935
 -- run/kotlin/android --
-pass sha256:3164146fda2a972e3dcae46fb8d8e66b
+pass sha256:f15a89e4aceb9798c78b5ab577b2f290
 -- run/none/html --
-pass sha256:c0172f14de6b2a71b3dd8035c7bd9b05
+pass sha256:863074ab010cd9ad1ab90f77f67018aa
