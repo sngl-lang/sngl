@@ -997,7 +997,10 @@ The general things it needed, each of its own:
 - **A view cannot ask** (`refuseAsyncEffectsInViews`): a call both async and
   mutating is refused wherever a view evaluates it (`ir.WalkView`,
   `ir.RenderCalls`) or a var starts from it, through any function or function
-  value it reaches (`testdata/error_dialog_confirm_in_view_reached.sngl`). Zero-parameter ones were accepted and drew
+  value it reaches (`testdata/error_dialog_confirm_in_view_reached.sngl`).
+  Points-to has no call site, so a parameter is each function any caller hands
+  it, and the error names the function taking it
+  (`testdata/error_dialog_confirm_in_view_handed.sngl`). Zero-parameter ones were accepted and drew
   the stub's answer (`testdata/error_dialog_confirm_in_view.sngl`).
 - **A function literal called where it stands waits where its function does**
   (`ir.CallsAsyncValue`): an adapter's `fetch=func(k K) => call(k)` is

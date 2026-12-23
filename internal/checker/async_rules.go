@@ -85,7 +85,7 @@ func (c *checker) checkAsyncRules() {
 }
 
 func (c *checker) refuseAsyncEffectsInViews() {
-	known := map[*ir.Func]*ir.Func{}
+	known := map[*ir.Func]asyncEffect{}
 	reported := map[ast.Pos]bool{}
 	refuse := func(call *ir.Call) {
 		if call.AST == nil || reported[call.AST.Pos] {
@@ -97,13 +97,17 @@ func (c *checker) refuseAsyncEffectsInViews() {
 				asks = c.asyncEffectOf(fn, map[*ir.Func]bool{})
 				known[fn] = asks
 			}
-			if asks == nil {
+			if asks.fn == nil {
 				continue
 			}
 			reported[call.AST.Pos] = true
-			name := asks.Name
-			if recv := asks.RecvName(); recv != "" {
+			name := asks.fn.Name
+			if recv := asks.fn.RecvName(); recv != "" {
 				name = recv + "." + name
+			}
+			if asks.taker != nil {
+				c.error(call.AST.Pos, "%s calls the function it is handed, and the program hands it one that calls %s, which waits for an answer, as a view cannot: give the view a function of its own to call", asks.taker.Name, name)
+				return
 			}
 			c.error(call.AST.Pos, "%s waits for an answer, which a view cannot: call it from an event handler", name)
 			return
@@ -120,21 +124,28 @@ func (c *checker) refuseAsyncEffectsInViews() {
 	}
 }
 
-func (c *checker) asyncEffectOf(fn *ir.Func, seen map[*ir.Func]bool) *ir.Func {
+// asyncEffect is a function that waits on the user, and taker the one that
+// reaches it through a parameter, whichever function a caller hands it.
+type asyncEffect struct{ fn, taker *ir.Func }
+
+func (c *checker) asyncEffectOf(fn *ir.Func, seen map[*ir.Func]bool) asyncEffect {
 	if fn == nil || !fn.IsAsync || seen[fn] {
-		return nil
+		return asyncEffect{}
 	}
 	seen[fn] = true
 	if fn.Intrinsic != "" {
 		if fn.Purity == ir.PurityMutates {
-			return fn
+			return asyncEffect{fn: fn}
 		}
-		return nil
+		return asyncEffect{}
 	}
-	var found *ir.Func
+	var found asyncEffect
 	callsMade(fn.Block, func(call *ir.Call) bool {
 		for _, callee := range c.calledBy(call) {
-			if found = c.asyncEffectOf(callee, seen); found != nil {
+			if found = c.asyncEffectOf(callee, seen); found.fn != nil {
+				if k, ok := ir.CalleeSlotKey(call.Callee); call.Func.IsNil() && ok && k.Kind == ir.SlotParam {
+					found.taker = fn
+				}
 				return false
 			}
 		}
