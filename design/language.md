@@ -1101,7 +1101,8 @@ providers it was written beneath, though it fires after they have unwound.
 
 `passContext` (`internal/lower/context.go`) states it. Every function that
 transitively reads a context (`contextFuncs`, reachability to a fixed point)
-takes `__ctx_<name>` as a hidden parameter, and every call passes the value
+takes `__ctx_<name>` as a hidden parameter (`__ctx_<name>_2` for the second of
+one name, as `http.answer` and `dialog.answer` are), and every call passes the value
 active where it is written — a provider's, the caller's own parameter, the
 component's entry value, or the default at a root. A test function is a root
 and is not threaded: the harness calls it with the parameters it declares, and
