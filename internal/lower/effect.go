@@ -285,7 +285,7 @@ func (st *effectState) owner(o ir.Owner) error {
 // ever held the effect and passReactivity would otherwise synthesize a slot to
 // re-render an empty body.
 func (st *effectState) stmts(stmts []ir.Stmt, o *ir.Owner, frames []effectFrame) ([]ir.Stmt, error) {
-	stmts = joinEnters(stmts)
+	stmts = joinEnters(st.pkg, stmts)
 	out := make([]ir.Stmt, 0, len(stmts))
 	for _, s := range stmts {
 		switch n := s.(type) {
@@ -372,7 +372,7 @@ func (st *effectState) stmts(stmts []ir.Stmt, o *ir.Owner, frames []effectFrame)
 // under one key, which a splice writes one of per component it splices. Every
 // Enter of a scope runs ahead of its other brackets, so nothing between two of
 // them can tell.
-func joinEnters(stmts []ir.Stmt) []ir.Stmt {
+func joinEnters(pkg *ir.Package, stmts []ir.Stmt) []ir.Stmt {
 	var firsts []*ir.NodeInst
 	out := make([]ir.Stmt, 0, len(stmts))
 	for _, s := range stmts {
@@ -382,7 +382,7 @@ func joinEnters(stmts []ir.Stmt) []ir.Stmt {
 			continue
 		}
 		at := slices.IndexFunc(firsts, func(f *ir.NodeInst) bool {
-			return sameKey(effectKeyExpr(f), effectKeyExpr(n))
+			return sameKey(pkg, effectKeyExpr(f), effectKeyExpr(n))
 		})
 		if at >= 0 {
 			into := firsts[at].Handler(ir.EffectMount)
@@ -397,7 +397,7 @@ func joinEnters(stmts []ir.Stmt) []ir.Stmt {
 
 // sameKey reports whether a and b are one key, of the forms CopyIdentity
 // writes; a loop identity of another form is not known to be the same.
-func sameKey(a, b ir.Expr) bool {
+func sameKey(pkg *ir.Package, a, b ir.Expr) bool {
 	if a == nil || b == nil {
 		return a == nil && b == nil
 	}
@@ -407,13 +407,23 @@ func sameKey(a, b ir.Expr) bool {
 		return ok && x.Sym != (ir.Ref[ir.Symbol]{}) && x.Sym == y.Sym && x.Member == y.Member
 	case *ir.Conversion:
 		y, ok := b.(*ir.Conversion)
-		return ok && x.Type.Equal(y.Type) && sameKey(x.Operand, y.Operand)
+		return ok && x.Type.Equal(y.Type) && sameKey(pkg, x.Operand, y.Operand)
 	case *ir.Binary:
 		y, ok := b.(*ir.Binary)
-		return ok && x.Op == y.Op && sameKey(x.Left, y.Left) && sameKey(x.Right, y.Right)
+		return ok && x.Op == y.Op && sameKey(pkg, x.Left, y.Left) && sameKey(pkg, x.Right, y.Right)
 	case *ir.Select:
 		y, ok := b.(*ir.Select)
-		return ok && x.Field == y.Field && sameKey(x.Operand, y.Operand)
+		return ok && x.Field == y.Field && sameKey(pkg, x.Operand, y.Operand)
+	case *ir.Call:
+		y, ok := b.(*ir.Call)
+		return ok && !x.Func.IsNil() && x.Func == y.Func && x.Func.In(pkg).Purity == ir.PurityPure &&
+			x.Receiver == nil && y.Receiver == nil &&
+			slices.EqualFunc(x.Args, y.Args, func(a, b ir.CallArg) bool {
+				return a.Name == b.Name && sameKey(pkg, a.Value, b.Value)
+			})
+	case *ir.StructLit:
+		y, ok := b.(*ir.StructLit)
+		return ok && x.Type.Equal(y.Type) && len(x.Fields) == 0 && len(y.Fields) == 0
 	}
 	return ir.SameConstant(a, b)
 }

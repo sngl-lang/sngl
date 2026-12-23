@@ -132,8 +132,8 @@ The proposal is `design/generics.md`, with the order of work.
 - [ ] html's render-slot reconciler is inlined in full per slot and factory: 45% of
   showcase, 77% of a pokedex page. Its `indexOf` removal check is quadratic
   (`slot_placement.go`, `callListIndexOf`).
-- [ ] html `__identifiedN` (about 18 lines) is repeated per loop
-  (`internal/lower/loop_identity.go:67/177`).
+- [X] html `__identifiedN` (about 18 lines) is repeated per loop
+  (`internal/lower/loop_identity.go:67/177`). Loops over one type by one identity share it.
 - [ ] Render-slot guard and reverse-destroy loop repeat in all 48 fyne slots
   (`internal/lower/reactivity.go:2222-2258`).
 - [ ] The reuse and create branches of a slot each emit every handler closure and prop

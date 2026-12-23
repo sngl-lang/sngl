@@ -670,7 +670,8 @@ which suffixed `~1`, collided on other lists than the targets did
 (`interp.iterationID`). Built
 from the iterable, every walk that evaluates the head -- a settle's rebuilt
 loops, a handler's scan, a test's read -- sees the identities the render did.
-The function is an ordinary one, not synthesized, since fyne and gtk4 emit a
+Loops over one type of element by one identity share one
+(`testdata/loop_identity_shared.txtar`). The function is an ordinary one, not synthesized, since fyne and gtk4 emit a
 synthesized package func as a render slot's.
 
 An instance a slot keeps under a node of its body (`nestedInstance`) is kept
