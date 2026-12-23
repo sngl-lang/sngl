@@ -551,7 +551,7 @@ sha256:26dd5b07eec55752bc550db74e00c700
   ]
 }
 -- testrun/gtk4/c/drawn.sngl/page/1 --
-sha256:1fc01bb48f3627f1cdb95241aaa792ed
+sha256:1233741423fd76b7b8bf9618ebb3aa60
 {
   "results": [
     {
