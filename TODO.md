@@ -242,15 +242,16 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   `__focusStepNext`; a loop for `__focusNext`; `len(m.todos)`, not a counting `for range`;
   no `if m.__focusID == 0 { m.__focusID = 0 }`; one `syncFocus()`, not the five-line
   focus/blur block after every focus change (30 sites in showcase).
-- [ ] No redundant parentheses (`(("Hello, " + m.name) + "!")`, `(*(x))`, 162 on gtk4).
+- [X] No redundant parentheses (`(("Hello, " + m.name) + "!")`, `(*(x))`, 162 on gtk4).
 - [ ] No `_ = x` silencers (382 in bubbletea pokedex; `_ = os.Stderr`; `var cmd tea.Cmd; _ = cmd`).
 - [ ] win32: one comma-ok map lookup, not an IIFE test followed by a second lookup
   (`if !func() bool { _, __ok := m._ctls[w]; … }()`).
 - [ ] gtk4: call `_isWidget` instead of inlining `GTypeCheckInstanceIsA(…)` 30 times; a
   held-state lookup without an IIFE (45 sites); named cgo constants, not
   `cgo.CGtkOrientation(0)` then a set to `1`.
-- [ ] Kotlin: one indentation (tabs inside 4-space composables, 927 lines in pokedex,
-  `codegen/lang/kotlin/ircontext.go:1113`); empty lambdas not at column 0; no `!!` after a
+- [X] Kotlin: one indentation (tabs inside 4-space composables, 927 lines in pokedex);
+  empty lambdas not at column 0. Every emitted file goes through `kotlin.Format`.
+- [ ] Kotlin: no `!!` after a
   null test (`ircontext.go:1819`, 207 in pokedex); `val` where nothing reassigns
   (`compiler_ir.go:915`); `21u`/`12f` literals; no cast after an `is` that smart-casts; no
   `.copy()` on a call's result (`codegen/lang/kotlin/valuecopy.go:83`).
