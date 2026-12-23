@@ -466,7 +466,10 @@ func (c *Context) listLoop(n *ir.For) string {
 	elem := c.typeName(t.Elems[0])
 	switch {
 	case n.IterKind == ir.IterIndexed && n.Value != "":
-		head += " int64_t " + Local(n.Key) + " = " + v + ".i; " + elem + " " + Local(n.Value) + " = " + v + ".l.data[" + v + ".i];"
+		head += " int64_t " + Local(n.Key) + " = " + v + ".i;"
+		if n.Value != "_" {
+			head += " " + elem + " " + Local(n.Value) + " = " + v + ".l.data[" + v + ".i];"
+		}
 	case n.Key != "":
 		head += " " + elem + " " + Local(n.Key) + " = " + v + ".l.data[" + v + ".i];"
 	}
@@ -1072,10 +1075,10 @@ func (c *Context) mapLoop(n *ir.For) string {
 	m := c.mapType(t)
 	v := fmt.Sprintf("__loop%d", c.file.next())
 	head := "for (struct { " + m + " m; int64_t i; } " + v + " = {" + c.EvalExpr(n.Iter) + ", 0}; " + v + ".i < " + v + ".m.len; " + v + ".i++) {"
-	if n.Key != "" {
+	if n.Key != "" && n.Key != "_" {
 		head += " " + c.typeName(t.Elems[0]) + " " + Local(n.Key) + " = " + v + ".m.keys[" + v + ".i];"
 	}
-	if n.Value != "" {
+	if n.Value != "" && n.Value != "_" {
 		head += " " + c.typeName(t.Elems[1]) + " " + Local(n.Value) + " = " + v + ".m.vals[" + v + ".i];"
 	}
 	return head

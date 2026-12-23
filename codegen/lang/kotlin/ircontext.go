@@ -1117,13 +1117,19 @@ func (kc *KtIRContext) ForHead(n *ir.For, iter string) string {
 		return fmt.Sprintf("for (%s in %s) {", key, progression)
 	case ir.IterMapEntries:
 		// Map iteration: for ((k, v) in m) { ... }
-		if valueVar == "" {
-			valueVar = "_"
+		switch {
+		case valueVar == "" || valueVar == "_":
+			return fmt.Sprintf("for (%s in %s.keys) {", key, iter)
+		case key == "_":
+			return fmt.Sprintf("for (%s in %s.values) {", valueVar, iter)
 		}
 		return fmt.Sprintf("for ((%s, %s) in %s) {", key, valueVar, iter)
 	case ir.IterIndexed:
 		// Two-var list/iter: Key is the index, Value the element.
 		// withIndex() yields (index, element), matching that order.
+		if valueVar == "_" && n.Iter.ExprType().Kind == ir.TypeList {
+			return fmt.Sprintf("for (%s in %s.indices) {", key, iter)
+		}
 		return fmt.Sprintf("for ((%s, %s) in %s.withIndex()) {", key, valueVar, iter)
 	default:
 		// Single-var list / iter[T]: for (x in list) { ... }

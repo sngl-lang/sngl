@@ -27,5 +27,6 @@ func Finish(pkg *ir.Package, cfg *Config, feats lower.Features, opts lower.Optio
 	// A backend follows references by hand, so every body the build names is
 	// its own before one starts.
 	ir.ResolveLists(pkg)
+	lower.DropUnreadLoopNames(pkg)
 	return nil
 }

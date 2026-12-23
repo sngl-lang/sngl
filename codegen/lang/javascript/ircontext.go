@@ -406,12 +406,13 @@ func (jc *JsIRContext) forHead(n *ir.For, iter string) string {
 		// iteration, and SNGL evaluates the iterable once.
 		return fmt.Sprintf("for (let %s = %s, __end = %s; %s %s __end; %s%s) {",
 			key, start, end, key, cmp, key, step)
-	case ir.IterMapEntries:
-		if valueVar == "" {
-			valueVar = "_"
+	case ir.IterMapEntries, ir.IterIndexed:
+		switch {
+		case valueVar == "" || valueVar == "_":
+			return fmt.Sprintf("for (const %s of %s.keys()) {", key, iter)
+		case key == "_":
+			return fmt.Sprintf("for (const %s of %s.values()) {", valueVar, iter)
 		}
-		return fmt.Sprintf("for (const [%s, %s] of %s.entries()) {", key, valueVar, iter)
-	case ir.IterIndexed:
 		return fmt.Sprintf("for (const [%s, %s] of %s.entries()) {", key, valueVar, iter)
 	default:
 		return fmt.Sprintf("for (const %s of %s) {", key, iter)

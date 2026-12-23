@@ -1023,8 +1023,8 @@ func (st *reactivityState) siteInstance(n *ir.NodeInst, owner reactivityOwner) *
 // props that read the var, one loop per site. A site whose slot this update
 // re-renders is left to the render, which hands the value itself.
 //
-//	for <i>, _ = <live> {
-//	    lower.UpdateComponent(<live>[<i>], "<prop>", <expr>)
+//	for var <v> = <live> {
+//	    lower.UpdateComponent(<v>, "<prop>", <expr>)
 //	}
 func (st *reactivityState) liveUpdaters(props []liveProp, slots []reactiveSlot, rewrite map[ir.Symbol]ir.Expr) []ir.Stmt {
 	refired := map[string]bool{}
@@ -1072,15 +1072,11 @@ func (st *reactivityState) liveUpdaters(props []liveProp, slots []reactiveSlot, 
 			})
 			continue
 		}
-		i := &ir.LoopVar{Name: si.live.Name + "_ui", Type: ir.TypInt}
+		v := &ir.LoopVar{Name: si.live.Name + "_uv", Type: si.elem}
 		out = append(out, &ir.For{
-			Key: i.Name, KeySym: i, Value: "_",
+			Key: v.Name, KeySym: v,
 			Iter: varRef(si.live), ElemType: si.elem,
-			Body: update(&ir.Index{
-				Type:    si.elem,
-				Operand: varRef(si.live),
-				Idx:     &ir.Ident{Name: i.Name, Type: ir.TypInt, Sym: ir.SymRef(i), Synthesized: true},
-			}),
+			Body: update(&ir.Ident{Name: v.Name, Type: si.elem, Sym: ir.SymRef(v), Synthesized: true}),
 		})
 	}
 	return out
