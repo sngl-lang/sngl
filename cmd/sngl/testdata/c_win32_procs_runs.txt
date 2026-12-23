@@ -126,7 +126,7 @@ component main ui.node {
         ui.image {
             ui.file(path="missing.png")
         }
-        ui.tree(:selected=node, @expand { expands += 1 }) {
+        ui.tree(selected=&node, @expand { expands += 1 }) {
             ui.treeItem(label="root") {
                 ui.treeItem(label="leaf")
             }
@@ -427,7 +427,7 @@ const char *peek_dpi(HWND any, int dpi, const char *text) {
 	return out;
 }
 -- testrun/win32/c/app.sngl/main/1 --
-sha256:1b5ffb2ab5c5f3af3664a05eb959639b
+sha256:00e871a36192f11f3feaab76a7ee2369
 {
   "results": [
     {
@@ -472,7 +472,7 @@ sha256:1b5ffb2ab5c5f3af3664a05eb959639b
   }
 }
 -- testrun/win32/c/app.sngl/main/2 --
-sha256:6f6863f75117dce2c92db30970cffcd5
+sha256:00c9b13634818e1aea8a1cc4bfd21f9c
 {
   "results": [
     {
@@ -514,7 +514,7 @@ sha256:6f6863f75117dce2c92db30970cffcd5
   ]
 }
 -- testrun/win32/go/app.sngl/main/1 --
-sha256:41f97dc2af9464f530bb9fd632e1c099
+sha256:c607175eae07696fbd49f774a1b657ea
 {
   "results": [
     {
@@ -556,7 +556,7 @@ sha256:41f97dc2af9464f530bb9fd632e1c099
   ]
 }
 -- testrun/win32/go/app.sngl/main/2 --
-sha256:bf91c9c257788ac9691d951ae40718e5
+sha256:b53f516d4ea9d318b751e9a8705948f5
 {
   "results": [
     {
@@ -598,7 +598,7 @@ sha256:bf91c9c257788ac9691d951ae40718e5
   ]
 }
 -- testrun/win32/go/app.sngl/main/3 --
-sha256:85d9da161e9ce2b94f60c3ddc4bac165
+sha256:6b055896f4b7e2c6876090bee6341b07
 {
   "results": [
     {

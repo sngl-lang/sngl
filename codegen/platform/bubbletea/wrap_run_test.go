@@ -17,7 +17,7 @@ component moveLine(level string, name string, kind string) ui.node {
 
 ui.app {
     var tab = 0
-    ui.tabs(:selected=tab) {
+    ui.tabs(selected=&tab) {
         ui.tab(label="About") {
             ui.vbox(style={gap=6px, padding=8px}) {
                 ui.text(value="What appears to be drool is actually sweet honey. It is very sticky and clings stubbornly if touched.")

@@ -114,11 +114,11 @@ func (st *boundaryFailedState) rewrite(n *ir.ErrorBoundary) {
 	n.Failed = nil
 
 	// First, so a handler that raises again leaves the fallback showing.
-	n.Handler.Func.Block = append([]ir.Stmt{&ir.Assign{
+	n.Handler.Block = append([]ir.Stmt{&ir.Assign{
 		Target: read(),
 		Op:     ast.AssignSet,
 		Value:  &ir.Literal{Value: "true", Type: ir.TypBool},
-	}}, n.Handler.Func.Block...)
+	}}, n.Handler.Block...)
 }
 
 // attach hangs this owner's flags on the declaration that owns them. ir.Owner

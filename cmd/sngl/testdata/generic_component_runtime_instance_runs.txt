@@ -108,10 +108,10 @@ import . "sngl:test"
 import ui "sngl:ui"
 
 component show[T any](
-    w struct {
+    w    struct {
         v T
     },
-    @seen(v T),
+    seen func(v T) = null,
 ) {
     var hits = 0
     effect(@mount { seen(w.v) })
@@ -139,7 +139,7 @@ ui.app(title="x") {
 import . "sngl:test"
 import ui "sngl:ui"
 
-component show[T any](xs list[T], @seen(n int)) {
+component show[T any](xs list[T], seen func(n int) = null) {
     var hits = 0
     effect(@mount { seen(xs.length) })
     ui.button(text="{hits}", @click { hits = hits + 1 })
@@ -166,9 +166,9 @@ ui.app(title="x") {
 import . "sngl:test"
 import ui "sngl:ui"
 
-component nest[T any](x T, d int, @seen(w struct {
+component nest[T any](x T, d int, seen func(w struct {
     v T
-})) {
+}) = null) {
     var hits = 0
     effect(@mount { seen({v=x}) })
     ui.vbox {
@@ -200,9 +200,9 @@ ui.app(title="x") {
 import . "sngl:test"
 import ui "sngl:ui"
 
-component pick[T any](x T, @chose(w struct {
+component pick[T any](x T, chose func(w struct {
     v T
-})) {
+}) = null) {
     var hits = 0
     effect(@mount { chose({v=x}) })
     ui.button(text="{hits}", @click {
@@ -232,7 +232,7 @@ ui.app(title="x") {
 import . "sngl:test"
 import ui "sngl:ui"
 
-component keep[T any](x T, @seen(v T)) {
+component keep[T any](x T, seen func(v T) = null) {
     var w = {v=x}
     effect(@mount { seen(w.v) })
     ui.button(text="b", @click { w = {v=x} })
@@ -259,7 +259,7 @@ ui.app(title="x") {
 import . "sngl:test"
 import ui "sngl:ui"
 
-component pick[T any](x T, @chose(v T)) {
+component pick[T any](x T, chose func(v T) = null) {
     var hits = 0
     func boxed() struct {
         v T
@@ -298,7 +298,7 @@ ui.app(title="x") {
 import . "sngl:test"
 import ui "sngl:ui"
 
-component pick[T any](x T, @chose(v T)) {
+component pick[T any](x T, chose func(v T) = null) {
     var hits = 0
     effect(@mount {
         var w = {v=x}

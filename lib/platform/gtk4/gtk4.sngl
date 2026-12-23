@@ -33,15 +33,15 @@ component platform(
     // a library: it has no main, and a host's own main calls its `Run() int`,
     // which runs the application and returns its exit status. `sngl run`,
     // `sngl build` and `sngl test` build package main whatever is named.
-    const package       string,
+    package       const string,
     // Where `sngl generate` writes this target's files, under its --out
     // directory; an absolute path is used as is. Unset writes them to --out
     // itself. `sngl run` and `sngl build` build in a directory of their own
     // and ignore it.
-    const out           string,
+    out           const string,
     // Unused: a program is a library when `package` names one, and a
     // standalone program otherwise.
-    const main          bool,
+    main          const bool,
     // The process start, wrapped: what the handler does before calling `run`
     // happens before the event loop, and what it does after, once the loop
     // has exited. `run` presents the windows and runs the loop. A handler
@@ -49,18 +49,18 @@ component platform(
     // effects, posted work -- with no window on screen, which `quit` ends.
     // The application has torn down when `run` returns, and a second call
     // ends the process. `args` is the command line after the program's name.
-    @run(args list[string], run func()),
+    run           func(args list[string], run func()) = null,
     // Which introspection data a program's `gir:Gtk-4.0` import is declared
     // from: "builtin" for the bundled subset, a path to a `Gtk-4.0.gir`, or
     // unset to probe the system locations and fall back to the bundled
     // subset. The platform's own widgets are the bundled subset's whatever
     // it says.
-    const gir           string,
+    gir           const string,
     // What its generated code introduces beside a program's names: the
     // runtime's prefix, the program's entry, and the runtime calls a Go
     // program makes as functions of its own (codegen/platform/gtk4's
     // shimFile).
-    const reservedNames list[string] = [
+    reservedNames const list[string] = [
         "sngl_gtk",
         "sngl_app",
         "sngl_build",
@@ -81,20 +81,20 @@ component platform(
 component app(
     // Which introspection data a program's `gir:Gtk-4.0` import is declared
     // from; see the platform node's.
-    const gir string,
+    gir      const string,
     // The process start, wrapped: `run` presents the windows and runs the
     // loop.
-    @run(args list[string], run func()),
-    surfaces  ...component ui.surface,
+    run      func(args list[string], run func()) = null,
+    surfaces ...component ui.surface,
 ) build.program {}
 
 // The generic root on gtk4: a Go binary running this platform, showing one
 // window. A program built in C writes `c.main` itself.
-component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
+component ui.app[platform](name, icon, description, version, title, canGoBack, error, back, key, content) {
     var visible = true
     go.main(name=name, icon=icon, description=description, version=version) {
         app {
-            ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+            ui.window(title=title, visible=&visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
                 content
             }
         }
@@ -2296,7 +2296,7 @@ func _rtCancel(s Schedule)
 // `enabled` is where the effect is, not part of its key, so toggling it
 // mounts and unmounts the schedule; a schedule is the same one for as long as
 // its period is.
-const component time.timer[platform](interval, enabled, @tick) {
+const component time.timer[platform](interval, enabled, tick) {
     var handle Schedule
 
     if enabled {
@@ -2323,7 +2323,7 @@ const component time.timer[platform](interval, enabled, @tick) {
 // what it hears is the runtime's to tell while it runs (`_rtKeyHeard`,
 // `_rtKeyHeld`), and `_rtKeyStop` stops it.
 #[marks.intrinsic("gtk4:Toplevel")]
-component Toplevel(title string, :visible bool = true, @closed(), @key(), content ...component ui.node) ui.surface
+component Toplevel(title string, visible ref[bool] = true, closed func() = null, key func() = null, content ...component ui.node) ui.surface
 
 // What a toplevel says, held on its box: its title, set or not, whether the
 // program wants it on screen, whether it is attached to the application,
@@ -3180,7 +3180,7 @@ func _on_Toplevel_key(w Toplevel, key func()) {
 // hidden among the window's content, which has the window show a back button
 // that presses it (see "A window's menu" below).
 #[marks.intrinsic("gtk4:Back")]
-component Back(@press()) ui.node
+component Back(press func() = null) ui.node
 
 #[gen.protocol(create)]
 func _create_Back() Back {
@@ -3210,9 +3210,9 @@ component Search(
     hint      string,
     searching bool = false,
     query     string = "",
-    @toggled(),
-    @edited(),
-    @search(),
+    toggled   func() = null,
+    edited    func() = null,
+    search    func() = null,
 ) ui.node
 
 #[c.native("sngl_search_new")]
@@ -3344,7 +3344,7 @@ component MenuEntry(
     disabled bool = false,
     checked  bool = false,
     group    bool = false,
-    @select(),
+    select   func() = null,
     entries  ...component ui.node,
 ) ui.node
 
@@ -3416,8 +3416,8 @@ func _on_MenuEntry(e MenuEntry, select func()) {
 //
 // The window's `@error` is the outermost boundary of what it renders, and
 // catches whether or not the call site handles one.
-const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu, actions) {
-    Toplevel(title=title, :visible=visible, @closed { closed() }, @key {
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, error, closed, back, key, search, content, favicon, menu, actions) {
+    Toplevel(title=title, visible=visible, @closed { closed() }, @key {
         key(ui.KeyPress{key=_rtKeyHeard(), ctrl=_rtKeyHeld(0), alt=_rtKeyHeld(1), shift=_rtKeyHeld(2), meta=_rtKeyHeld(3), editing=_rtKeyHeld(4)}, func() { _rtKeyStop() })
     }) {
         if actions.length() > 0 {
@@ -3447,14 +3447,14 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
             }
         }
         if searchable {
-            Search(hint=searchHint, searching=searching, query=query, @toggled { searching = _rtSearchHeardOpen() }, @edited { query = _rtSearchHeardText() }, @search { search(_rtSearchHeardText()) })
+            Search(hint=searchHint, searching=*searching, query=*query, @toggled { *searching = _rtSearchHeardOpen() }, @edited { *query = _rtSearchHeardText() }, @search { search(_rtSearchHeardText()) })
         }
     }
 }
 
 func ui.window.search[platform](text) {
-    searching = true
-    query = text
+    *searching = true
+    *query = text
     search(text)
 }
 
@@ -4611,7 +4611,7 @@ func press(w ui.node) {
 // html's does, and pressed through a click gesture, which a label has no
 // signal for.
 #[marks.intrinsic("gtk4:Text")]
-component Text(value string, look Look, @click()) ui.node
+component Text(value string, look Look, click func() = null) ui.node
 
 #[c.native("GtkWidget *", cast)]
 func _asText(w Widget) Text
@@ -4657,7 +4657,7 @@ func _fire_Text_click(w Text) {
     _rtClick(w)
 }
 
-const component ui.text[platform](value, style, @click) {
+const component ui.text[platform](value, style, click) {
     Text(value=value, look=lookOf(style), @click { click() }) {}
 }
 
@@ -4665,7 +4665,7 @@ const component ui.text[platform](value, style, @click) {
 // focus off the widget and off what it holds -- an entry's focus is on the
 // text widget inside it, and a drop-down's on its button -- by Tab and by a
 // click alike, and a click still presses it.
-const component ui.button[platform](text, focusable, style, @click) {
+const component ui.button[platform](text, focusable, style, click) {
     GtkButton(label=text, canFocus=focusable, look=lookOf(style), @clicked { click() }) {}
 }
 
@@ -4673,7 +4673,7 @@ const component ui.button[platform](text, focusable, style, @click) {
 // icon, which every one is drawn at the same size, with `label` its tooltip
 // and its accessible name. A `plain` one is flat, as a toolbar's are, and a
 // `filled` one keeps the button's frame.
-const component ui.iconButton[platform](icon, label, variant, disabled, focusable, style, @click) {
+const component ui.iconButton[platform](icon, label, variant, disabled, focusable, style, click) {
     GtkButton(
         iconName = iconName(icon),
         tooltipText = label,
@@ -4706,11 +4706,11 @@ const func iconName(icon ui.Icon) string {
     }
 }
 
-const component ui.checkbox[platform](label, checked, focusable, style, @change) {
-    GtkCheckButton(label=label, active=checked, canFocus=focusable, look=lookOf(style), @toggled(b) {
-        if checkActive(b) != checked {
-            checked = checkActive(b)
-            change(checked)
+const component ui.checkbox[platform](label, checked, focusable, style, change) {
+    GtkCheckButton(label=label, active=*checked, canFocus=focusable, look=lookOf(style), @toggled(b) {
+        if checkActive(b) != *checked {
+            *checked = checkActive(b)
+            change(*checked)
         }
     }) {}
 }
@@ -4722,10 +4722,10 @@ const component ui.checkbox[platform](label, checked, focusable, style, @change)
 //
 // Enter commits only an edit made since the last commit, then submits, as
 // android's keyboard action does.
-const component ui.input[platform](value, focusable, style, @input, @change, @submit) {
+const component ui.input[platform](value, focusable, style, input, change, submit) {
     var edited = false
     func commit(v string) {
-        value = v
+        *value = v
         edited = false
         change(v)
     }
@@ -4733,10 +4733,10 @@ const component ui.input[platform](value, focusable, style, @input, @change, @su
         canFocus = focusable,
         look = lookOf(style),
         @changed(e) {
-            if entryText(e) != value {
-                value = entryText(e)
+            if entryText(e) != *value {
+                *value = entryText(e)
                 edited = true
-                input(value)
+                input(*value)
             }
         },
         @activate(e) {
@@ -4746,7 +4746,7 @@ const component ui.input[platform](value, focusable, style, @input, @change, @su
             submit()
         },
     ) {}
-    effect(on=value, @mount(v) {
+    effect(on=*value, @mount(v) {
         if entryText(entry) != v {
             setEntryText(entry, v)
         }
@@ -4764,22 +4764,22 @@ func ui.input.submit[platform]() {
 // gtk4 has no lightweight multi-line entry; map textarea to GtkEntry so
 // the value binding + changed handler compile and round-trip. (Rich
 // multi-line GtkTextView support is a future enhancement.)
-const component ui.textarea[platform](value, focusable, style, @input, @change) {
+const component ui.textarea[platform](value, focusable, style, input, change) {
     GtkEntry #entry(
         canFocus = focusable,
         look = lookOf(style),
         @changed(e) {
-            if entryText(e) != value {
-                value = entryText(e)
-                input(value)
+            if entryText(e) != *value {
+                *value = entryText(e)
+                input(*value)
             }
         },
         @activate(e) {
-            value = entryText(e)
-            change(value)
+            *value = entryText(e)
+            change(*value)
         },
     ) {}
-    effect(on=value, @mount(v) {
+    effect(on=*value, @mount(v) {
         if entryText(entry) != v {
             setEntryText(entry, v)
         }
@@ -4819,7 +4819,7 @@ const component ui.grid[platform](columns, style, children) {
 component Scroll(
     direction string,
     look      Look,
-    @reachEnd(),
+    reachEnd  func() = null,
     content   ...component option[ui.node],
 ) ui.node
 
@@ -5867,7 +5867,7 @@ func _fire_Scroll_reachEnd(sw Scroll) {
     _rtScrollReachEnd(sw)
 }
 
-const component ui.scroll[platform](style, direction, @reachEnd, content) {
+const component ui.scroll[platform](style, direction, reachEnd, content) {
     Scroll(direction=string(direction), look=lookOf(style), @reachEnd { reachEnd() }) {
         content
     }
@@ -5891,7 +5891,7 @@ component Tabs(
 component TabPage(
     title    string,
     disabled bool = false,
-    @change(),
+    change   func() = null,
     content  ...component ui.node,
 ) ui.node
 
@@ -6308,11 +6308,11 @@ func _fire_TabPage_change(p TabPage) {
 
 // A tab is a page of a GtkNotebook, which shows a tab for it. `variant` is
 // the notebook's look, which GTK's theme draws.
-const component ui.tabs[platform](selected, style, @change, items) {
-    Tabs(selected=selected, look=lookOf(style)) {
+const component ui.tabs[platform](selected, style, change, items) {
+    Tabs(selected=*selected, look=lookOf(style)) {
         for var k, t = items {
             TabPage(title=t.label, disabled=t.disabled, @change {
-                selected = k
+                *selected = k
                 change(k)
             }) {
                 t.content
@@ -6354,17 +6354,17 @@ const component ui.divider[platform](style) {
     GtkSeparator(look=lookOf(style)) {}
 }
 
-const component ui.link[platform](text, href, disabled, focusable, style, @click) {
+const component ui.link[platform](text, href, disabled, focusable, style, click) {
     GtkLinkButton(uri=href, label=text, sensitive=(disabled == false), canFocus=focusable, look=lookOf(style), @clicked { click() }) {}
 }
 
 // A flip reaches the program through `notify::active`: GtkSwitch's own
 // `state-set` returns a gboolean, which the connect trampoline cannot carry.
-const component ui.toggle[platform](checked, disabled, focusable, style, @change) {
-    GtkSwitch(active=checked, sensitive=(disabled == false), canFocus=focusable, look=lookOf(style), @notifyActive(s) {
-        if switchActive(s) != checked {
-            checked = switchActive(s)
-            change(checked)
+const component ui.toggle[platform](checked, disabled, focusable, style, change) {
+    GtkSwitch(active=*checked, sensitive=(disabled == false), canFocus=focusable, look=lookOf(style), @notifyActive(s) {
+        if switchActive(s) != *checked {
+            *checked = switchActive(s)
+            change(*checked)
         }
     }) {}
 }
@@ -6386,7 +6386,7 @@ component Slider(
     disabled  bool,
     focusable bool,
     look      Look,
-    @commit(),
+    commit    func() = null,
 ) ui.node
 
 #[c.native("sngl_slider_new")]
@@ -6489,7 +6489,7 @@ func _on_Slider(s Slider, commit func()) {
     _rtSliderOnCommit(s, commit)
 }
 
-const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, @change) {
+const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, change) {
     Slider #s(
         value = value,
         min = min,
@@ -6510,12 +6510,12 @@ func ui.slider.change[platform](value) {
 
 // One calendar, which a bound date selects whenever it changes. With no date
 // it shows GTK's own, today: a calendar always has a day selected.
-const component ui.datepicker[platform](value, disabled, style, @change) {
+const component ui.datepicker[platform](value, disabled, style, change) {
     GtkCalendar #cal(sensitive=(disabled == false), look=lookOf(style), @daySelected(c) {
-        value = calendarDate(c)
-        change(value)
+        *value = calendarDate(c)
+        change(*value)
     }) {}
-    effect(on=value, @mount(v) {
+    effect(on=*value, @mount(v) {
         if v != null {
             selectDay(cal, v.year(), v.month(), v.day())
         }
@@ -6538,7 +6538,7 @@ const component ui.tooltip[platform](style, text, trigger) {
 
 // A clickable card is its frame inside a frameless GtkButton, which gives it
 // the hover, the press and the focus stop a button has.
-const component ui.card[platform](style, clickable, @click, content) {
+const component ui.card[platform](style, clickable, click, content) {
     if clickable {
         GtkButton(hasFrame=false, look=lookOf(style), @clicked { click() }) {
             GtkFrame(look=innerFrameLookOf(style)) {
@@ -6563,9 +6563,9 @@ const component ui.stack[platform](style, layers) {
 // popup/popdown is a pair of calls chosen by the value. `position` is a
 // GtkPositionType, so it is unreachable for the same reason as divider's
 // orientation.
-const component ui.popover[platform](style, open, @close, content) {
-    GtkPopover(visible=open && shown(style), autohide=true, look=lookBesideVisible(style), @closed {
-        open = false
+const component ui.popover[platform](style, open, close, content) {
+    GtkPopover(visible=*open && shown(style), autohide=true, look=lookBesideVisible(style), @closed {
+        *open = false
         close()
     }) {
         content
@@ -6594,12 +6594,12 @@ const func _treeRows(items list[ui.treeItem], indent string) list[_TreeRow] {
 
 // Every node is shown, expanded or not: a row cannot be hidden and shown by
 // its parent's state without a var, which a const component has none of.
-const component ui.tree[platform](style, selected, @select, items) {
+const component ui.tree[platform](style, selected, select, items) {
     GtkBox(orientation=vertical, look=boxLookOf(style, 0)) {
         for var row = _treeRows(items, "") {
-            GtkCheckButton(label=row.indent + row.label, active=(row.label == selected), @toggled(b) {
-                if checkActive(b) && selected != row.label {
-                    selected = row.label
+            GtkCheckButton(label=row.indent + row.label, active=(row.label == *selected), @toggled(b) {
+                if checkActive(b) && *selected != row.label {
+                    *selected = row.label
                     select()
                 }
             }) {}
@@ -6607,18 +6607,18 @@ const component ui.tree[platform](style, selected, @select, items) {
     }
 }
 
-const component ui.radio[platform](value, disabled, direction, style, @change, options) {
+const component ui.radio[platform](value, disabled, direction, style, change, options) {
     // A choice of the option holding `v`, a button's or a test's.
     func pickValue(v T) {
-        if v != value {
-            value = v
+        if v != *value {
+            *value = v
             change(v)
         }
     }
     if direction == ui.Orientation.horizontal {
         GtkBox(orientation=horizontal, sensitive=(disabled == false), look=boxLookOf(style, 6)) {
             for var opt = options {
-                GtkCheckButton(label=opt.label, active=(opt.value == value), @toggled(b) {
+                GtkCheckButton(label=opt.label, active=(opt.value == *value), @toggled(b) {
                     if checkActive(b) {
                         pickValue(opt.value)
                     }
@@ -6628,7 +6628,7 @@ const component ui.radio[platform](value, disabled, direction, style, @change, o
     } else {
         GtkBox(orientation=vertical, sensitive=(disabled == false), look=boxLookOf(style, 6)) {
             for var opt = options {
-                GtkCheckButton(label=opt.label, active=(opt.value == value), @toggled(b) {
+                GtkCheckButton(label=opt.label, active=(opt.value == *value), @toggled(b) {
                     if checkActive(b) {
                         pickValue(opt.value)
                     }
@@ -6646,11 +6646,11 @@ func ui.radio[T].change[platform](value) {
 // One drop-down, offered the choices' labels whenever they change and
 // selecting the label of the bound value whenever it does. `placeholder` and
 // the focus events have nothing to reach.
-const component ui.select[platform](value, disabled, focusable, style, @change, options) {
+const component ui.select[platform](value, disabled, focusable, style, change, options) {
     GtkDropDown #drop(sensitive=(disabled == false), canFocus=focusable, look=lookOf(style), @notifySelected(d) {
         var at = ui.choiceLabeled(options, dropDownLabel(d))
-        if at >= 0 && options[at].value != value {
-            value = options[at].value
+        if at >= 0 && options[at].value != *value {
+            *value = options[at].value
             change(options[at].value)
         }
     }) {}
@@ -6658,9 +6658,9 @@ const component ui.select[platform](value, disabled, focusable, style, @change, 
     // the drop-down afresh offers the new one its choices: an effect whose
     // key reads a node mounts again wherever the node is built.
     effect(on={labels=options.map(func(o) => o.label).format("\n"), drop=drop}, @mount(k) {
-        offerChoices(drop, k.labels, ui.choiceLabel(options, value))
+        offerChoices(drop, k.labels, ui.choiceLabel(options, *value))
     })
-    effect(on=value, @mount(v) {
+    effect(on=*value, @mount(v) {
         offerChoices(drop, options.map(func(o) => o.label).format("\n"), ui.choiceLabel(options, v))
     })
 }
@@ -6735,7 +6735,7 @@ const component ui.drawer[platform](style, open, content) {
 
 // Shown in place rather than in a window of its own, as html shows it in the
 // page.
-const component ui.modal[platform](style, open, title, closable, @close, content) {
+const component ui.modal[platform](style, open, title, closable, close, content) {
     GtkFrame(visible=open && shown(style), look=lookBesideVisible(style)) {
         GtkBox(orientation=vertical, spacing=6) {
             if title != "" || closable {
@@ -7286,9 +7286,9 @@ const component markup.image[platform](alt) {
 component Image(
     fit     string,
     look    Look,
-    @click(),
-    @load(),
-    @failed(),
+    click   func() = null,
+    load    func() = null,
+    failed  func() = null,
     content ...component option[ui.imageSource],
 ) ui.node
 
@@ -7380,7 +7380,7 @@ func _set_ImageUrl_picture(w ImageUrl, picture Picture) {
 component ImageDrawing(
     width  float,
     height float,
-    @paint(ctx CairoContext),
+    paint  func(ctx CairoContext) = null,
     shapes ...component draw.shape,
 ) ui.imageSource
 
@@ -8720,7 +8720,7 @@ func _imageUnadopt(box Widget, child Widget) bool {
     return false
 }
 
-const component ui.image[platform](fit, style, @click, @load, @error, src) {
+const component ui.image[platform](fit, style, click, load, error, src) {
     Image #frame(
         fit = string(fit),
         look = lookOf(style),
@@ -8893,7 +8893,7 @@ struct DrawEvent {
 // The primitive every shape below paints through: its handler is spliced
 // into the drawing, written against the canvas's context.
 #[marks.intrinsic("gtk4:draw")]
-component Paint(@draw(e DrawEvent)) draw.shape
+component Paint(draw func(e DrawEvent) = null) draw.shape
 
 // The drawing area a `draw.canvas` is. Its width and height are the space
 // its shapes are placed in, and `scalingMode` how that space is shown in the
@@ -8903,8 +8903,8 @@ component Canvas(
     width       ui.measurement,
     height      ui.measurement,
     scalingMode draw.ScalingMode,
-    @click(),
-    @paint(ctx CairoContext),
+    click       func() = null,
+    paint       func(ctx CairoContext) = null,
     shapes      ...component draw.shape,
 ) ui.node
 
@@ -9229,15 +9229,15 @@ struct SourceEvent {
 // drawing's.
 #[marks.intrinsic("gtk4:drawSource")]
 component drawSource(
-    @url(e SourceEvent),
-    @enter(e DrawEvent),
-    @leave(e DrawEvent),
+    url    func(e SourceEvent) = null,
+    enter  func(e DrawEvent) = null,
+    leave  func(e DrawEvent) = null,
     source ...component family.one[ui.imageSource],
 ) draw.shape
 
 // A canvas's `style` reaches nothing: it is no shape's, and the area's
 // background is its box's.
-const component draw.canvas[platform](width, height, scalingMode, @click, shapes) {
+const component draw.canvas[platform](width, height, scalingMode, click, shapes) {
     Canvas(width=width, height=height, scalingMode=scalingMode, @click { click() }) {
         shapes
     }

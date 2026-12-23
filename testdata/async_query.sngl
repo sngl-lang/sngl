@@ -26,9 +26,9 @@ component detail node {
     async.query #q(
         on = name,
         fetch = lookup,
-        :value = length,
-        :pending = loading,
-        :failure = failure,
+        value = &length,
+        pending = &loading,
+        failure = &failure,
         @load { loads += 1 },
     )
 
@@ -54,7 +54,7 @@ component noting node {
     var name = ""
     var stood option[int] = null
 
-    async.query #q(on=name, fetch=lookupNoting, :value=stood, :failure=standing)
+    async.query #q(on=name, fetch=lookupNoting, value=&stood, failure=&standing)
     text #message(value=standing != null ? standing.message : "")
     button #retry(text="Retry", @click { q.refresh() })
     button #next(text="Next", @click { name = "kiwi" })

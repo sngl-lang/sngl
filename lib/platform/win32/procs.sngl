@@ -17,7 +17,7 @@ import go "sngl:language/go"
 // rather than in it, since a layout copies records by the thousand: a
 // click, a change, an activation (Enter in an edit, a multi-line one's
 // focus leaving it, a tree's node expanded), a close, a scroll's end, a
-// picture loaded and failed, and a toplevel's `:visible`. `clicks` and
+// picture loaded and failed, and a toplevel's `visible`. `clicks` and
 // `activates` say one was connected, which the cursor and Enter ask.
 struct _On {
     click     func() = func() {}
@@ -285,7 +285,7 @@ func _rectBottom(r _RectPtr) int
 // The runtime's messages beyond the layout's: work sngl_post queued, a
 // modal's open applied once it is in the window it shows over, a picture's
 // load reported to its image, a fetch arrived, and a toplevel's
-// `:visible` told.
+// `visible` told.
 const _wmPost = 32770
 
 const _wmOpen = 32772
@@ -722,7 +722,7 @@ func _showModal(m api.HWND) {
 
 // A toplevel's close, the window manager's or a test's: a modal's is its
 // window's, which reports `@closed` where it is closable and leaves hiding
-// it to the program; a toplevel's hides it, which `:visible` hears, and
+// it to the program; a toplevel's hides it, which `visible` hears, and
 // then reports `@closed`.
 func _close(w api.HWND) bool {
     if !_ctls.contains(w) {

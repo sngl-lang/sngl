@@ -262,9 +262,8 @@ func optionsForNode(comp *ir.Component) []OptionDoc {
 // list a comment could otherwise live in.
 func optionDocs(decl *ast.ComponentDecl) []OptionDoc {
 	var out []OptionDoc
-	for _, item := range decl.Props.Props {
-		prop, ok := item.(ast.Param)
-		if !ok {
+	for _, prop := range decl.Props.Props {
+		if _, isEvent := prop.EventType(); isEvent {
 			continue
 		}
 		var lines []string

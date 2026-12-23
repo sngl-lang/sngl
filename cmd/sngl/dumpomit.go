@@ -128,12 +128,13 @@ var (
 // or a map holds what is in it and a single pointer refers to something held
 // elsewhere.
 var ownership = map[reflect.Type]map[string]bool{
-	reflect.TypeFor[ir.LocalVar]():     {"Sym": true},
-	reflect.TypeFor[ir.For]():          {"KeySym": true, "ValueSym": true},
-	reflect.TypeFor[ir.Lambda]():       {"Func": true},
-	reflect.TypeFor[ir.EventHandler](): {"Func": true},
-	reflect.TypeFor[ir.Func]():         {"Reads": false, "Writes": false},
-	reflect.TypeFor[ir.PointsToInfo](): {"Sites": false},
+	reflect.TypeFor[ir.LocalVar]():      {"Sym": true},
+	reflect.TypeFor[ir.For]():           {"KeySym": true, "ValueSym": true},
+	reflect.TypeFor[ir.Lambda]():        {"Func": true},
+	reflect.TypeFor[ir.Call]():          {"ErrorHandler": true},
+	reflect.TypeFor[ir.ErrorBoundary](): {"Handler": true},
+	reflect.TypeFor[ir.Func]():          {"Reads": false, "Writes": false},
+	reflect.TypeFor[ir.PointsToInfo]():  {"Sites": false},
 }
 
 func owns(parent reflect.Type, f jsonFieldInfo) bool {

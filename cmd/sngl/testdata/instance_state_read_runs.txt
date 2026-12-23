@@ -195,15 +195,15 @@ ui.app {
 
 func testEachInputIsItsOwn(t test.Test, c pair) {
     c.one.name.input("a")
-    t.assert(c.one.name.value == "a")
-    t.assert(c.two.name.value == "")
+    t.assert(*c.one.name.value == "a")
+    t.assert(*c.two.name.value == "")
 }
 
 // The component under test is the test's own instance, and nothing splices
 // it: its input's cell is reached through the handles it was written with.
 func testOneInputIsTheTests(t test.Test, c field) {
     c.name.input("a")
-    t.assert(c.name.value == "a")
+    t.assert(*c.name.value == "a")
 }
 
 c.main #cgtk4 {

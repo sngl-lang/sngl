@@ -63,7 +63,7 @@ component shell ui.surface {
     ui.window(title="t") {
         ui.vbox {
             ui.text(value="body")
-            ui.popover #pop(:open=open, @close { closes += 1 }) {
+            ui.popover #pop(open=&open, @close { closes += 1 }) {
                 ui.text(value="inside")
             }
         }

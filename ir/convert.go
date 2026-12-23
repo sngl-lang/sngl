@@ -272,21 +272,20 @@ func (c *converter) convertComponent(comp *Component) *ast.ComponentDecl {
 	}
 
 	// Build prop list.
-	var props []ast.ParamOrEventDecl
-	for _, p := range comp.Props {
+	var props []ast.Param
+	for p := range comp.ValueProps() {
 		param := ast.Param{
-			Name:          p.Name,
-			Type:          c.convertType(p.Type),
-			Bidirectional: p.Bidirectional,
-			Const:         p.Const,
+			Name:  p.Name,
+			Type:  c.convertType(p.Type),
+			Const: p.Const,
 		}
 		if p.Default != nil {
 			param.Default = c.convertExpr(p.Default)
 		}
 		props = append(props, param)
 	}
-	for _, e := range comp.Events {
-		props = append(props, c.convertEventDecl(e))
+	for e := range comp.Events() {
+		props = append(props, c.convertEvent(e))
 	}
 	for _, s := range comp.Slots {
 		ct := c.slotType(s)
@@ -420,14 +419,6 @@ func (c *converter) convertStmt(s Stmt) ast.Stmt {
 		return &ast.ToggleStmt{
 			Target: c.convertExpr(s.Target).(ast.TargetExpr),
 		}
-	case *Emit:
-		// Emits are surfaced as ordinary calls: `event(args)`.
-		return &ast.CallStmt{
-			Call: &ast.CallExpr{
-				Func: &ast.IdentExpr{Name: s.Name},
-				Args: c.convertCallArgList(s.Args),
-			},
-		}
 	case *LocalVar:
 		vs := &ast.VarStmt{
 			Name: s.Name,
@@ -548,14 +539,15 @@ func (c *converter) convertNodeInst(n *NodeInst) *ast.VisualNode {
 	}
 
 	var args []ast.ArgOrEventHandler
-	for _, a := range n.Props {
-		args = append(args, ast.Arg{
-			Name:  a.Name,
-			Value: c.convertExpr(a.Value),
-		})
+	for a := range n.ValueProps() {
+		value := c.convertExpr(a.Read())
+		if a.Bound() != nil {
+			value = refTo(value)
+		}
+		args = append(args, ast.Arg{Name: a.Name, Value: value})
 	}
-	for _, h := range n.Handlers {
-		args = append(args, c.convertEventHandler(&h))
+	for h := range n.Handlers() {
+		args = append(args, c.convertEventHandler(h.Name, h.Func()))
 	}
 	if len(args) > 0 {
 		vn.Args = ast.ArgList{
@@ -577,7 +569,7 @@ func (c *converter) convertNodeInst(n *NodeInst) *ast.VisualNode {
 		vn.Block.Stmts = []ast.Stmt{&ast.ComponentDecl{
 			Name:      restSlotName(n),
 			HasParens: true,
-			Props:     ast.PropList{Props: []ast.ParamOrEventDecl{ast.Param{Name: n.Params.Name}}},
+			Props:     ast.PropList{Props: []ast.Param{{Name: n.Params.Name}}},
 			Body:      ast.StmtBlock{IsMultiline: true, Stmts: vn.Block.Stmts, Pos: ast.Pos{Line: 1}},
 		}}
 	}
@@ -675,7 +667,7 @@ func (c *converter) convertErrorBoundary(n *ErrorBoundary) ast.Stmt {
 	}
 	vn := &ast.VisualNode{Target: &ast.IdentExpr{Name: name}}
 	if n.Handler != nil {
-		vn.Args = ast.ArgList{Args: []ast.ArgOrEventHandler{c.convertEventHandler(n.Handler)}}
+		vn.Args = ast.ArgList{Args: []ast.ArgOrEventHandler{c.convertEventHandler("error", n.Handler)}}
 	}
 	vn.Block = c.convertStmtBlock(n.Children)
 	vn.Block.IsMultiline = true
@@ -786,6 +778,9 @@ func (c *converter) convertExpr(e Expr) ast.Expr {
 			Right: parenIfLowerPrec(c.convertExpr(e.Right), e.Op, true),
 		}
 	case *Unary:
+		if e.Op == ast.UnaryAddr {
+			return refTo(c.convertExpr(e.Operand))
+		}
 		return &ast.UnaryExpr{
 			Op:      e.Op,
 			Operand: c.convertExpr(e.Operand),
@@ -833,13 +828,25 @@ func (c *converter) convertExpr(e Expr) ast.Expr {
 		if e.Via != nil {
 			operand = e.Via
 		}
-		return &ast.SelectExpr{
-			Operand: c.convertExpr(operand),
+		sel := &ast.SelectExpr{
+			Operand: throughRef(c.convertExpr(operand)),
 			Field:   e.Field,
 		}
+		if t := operand.ExprType(); t != nil && t.Kind == TypeComponent {
+			if comp, ok := t.Decl.Raw.(*Component); ok {
+				if p := comp.PropNamed(e.Field); p != nil && p.TwoWay() {
+					return &ast.UnaryExpr{Op: ast.UnaryDeref, Operand: sel}
+				}
+			}
+		}
+		return sel
 	case *Index:
+		operand := c.convertExpr(e.Operand)
+		if u, ok := operand.(*ast.UnaryExpr); ok {
+			operand = &ast.ParenExpr{Inner: u}
+		}
 		return &ast.IndexExpr{
-			Operand: c.convertExpr(e.Operand),
+			Operand: operand,
 			Indices: []ast.Expr{c.convertExpr(e.Idx)},
 		}
 	case *StructLit:
@@ -918,7 +925,28 @@ func (c *converter) convertIdent(id *Ident) ast.Expr {
 	if id.Qualifier != nil {
 		return &ast.SelectExpr{Operand: &ast.IdentExpr{Name: id.Qualifier.Name}, Field: id.Name}
 	}
+	if p, ok := id.Sym.Raw.(*Param); ok && p.TwoWay {
+		return &ast.UnaryExpr{Op: ast.UnaryDeref, Operand: &ast.IdentExpr{Name: id.Name}}
+	}
 	return &ast.IdentExpr{Name: id.Name}
+}
+
+// refTo is the reference to the place e spells: the reference itself where e
+// is what one refers to.
+func refTo(e ast.Expr) ast.Expr {
+	if u, ok := e.(*ast.UnaryExpr); ok && u.Op == ast.UnaryDeref {
+		return u.Operand
+	}
+	return &ast.UnaryExpr{Op: ast.UnaryAddr, Operand: e}
+}
+
+// throughRef is e as the operand of a field read or a method call, which go
+// through a reference without a `*`.
+func throughRef(e ast.Expr) ast.Expr {
+	if u, ok := e.(*ast.UnaryExpr); ok && u.Op == ast.UnaryDeref {
+		return u.Operand
+	}
+	return e
 }
 
 func (c *converter) convertCallExpr(call *Call) *ast.CallExpr {
@@ -943,7 +971,7 @@ func (c *converter) convertCallExpr(call *Call) *ast.CallExpr {
 	} else if call.Receiver != nil && call.Func.Raw != nil {
 		// Method call: receiver.method(args)
 		funcExpr = &ast.SelectExpr{
-			Operand: c.convertExpr(call.Receiver),
+			Operand: throughRef(c.convertExpr(call.Receiver)),
 			Field:   call.Func.Raw.Name,
 		}
 	} else if call.Receiver != nil {
@@ -967,7 +995,7 @@ func (c *converter) convertCallExpr(call *Call) *ast.CallExpr {
 		// receiver passed unnamed where `int.abs(x=n)` names it -- printed
 		// as `int.abs(n)` it read back as the second, a different call.
 		if len(call.Args) > 0 && (call.ReceiverArg || call.Args[0].Name == "" && takesReceiver(call.Func.Raw)) {
-			recv := c.convertExpr(call.Args[0].Value)
+			recv := throughRef(c.convertExpr(call.Args[0].Value))
 			// A brace may not open an `if` or `for` head, so a literal
 			// before the dot is parenthesized wherever it stands, and so is
 			// an operator, which would otherwise take the call as its operand.
@@ -1001,6 +1029,8 @@ func (c *converter) convertCallExpr(call *Call) *ast.CallExpr {
 	} else if call.AST != nil {
 		// Unresolved call — fall back to AST callee expression.
 		funcExpr = call.AST.Func
+	} else if call.Callee != nil {
+		funcExpr = c.convertExpr(call.Callee)
 	} else {
 		funcExpr = &ast.IdentExpr{Name: "_"}
 	}
@@ -1262,27 +1292,27 @@ func (c *converter) convertParamList(params []*Param) ast.ParamList {
 	return pl
 }
 
-// convertEventDecl spells an event as a function's parameter list, `@done()`
-// for none. A parameter the IR carries without a name -- one a pass
-// synthesized -- is given one, since the list a declaration writes names
-// each.
-func (c *converter) convertEventDecl(e *EventDecl) ast.EventDecl {
-	ed := ast.EventDecl{Name: e.Name, HasParens: true, Params: c.convertParamList(e.Params)}
-	for i := range ed.Params.Params {
-		if ed.Params.Params[i].Name == "" {
-			ed.Params.Params[i].Name = fmt.Sprintf("v%d", i)
+// convertEvent spells an event as the `func` parameter it is,
+// `done func() = null`. A parameter the IR carries without a name -- one a
+// pass synthesized -- is given one, as a declaration's have.
+func (c *converter) convertEvent(e *Prop) ast.Param {
+	ft := &ast.FuncType{}
+	for i, p := range c.convertParamList(e.Params()).Params {
+		if p.Name == "" {
+			p.Name = fmt.Sprintf("v%d", i)
 		}
+		ft.Params = append(ft.Params, ast.FuncTypeParam{Name: p.Name, Type: p.Type})
 	}
-	return ed
+	return ast.Param{Name: e.Name, Type: ft, Default: &ast.IdentExpr{Name: "null"}}
 }
 
-func (c *converter) convertEventHandler(h *EventHandler) ast.EventHandler {
+func (c *converter) convertEventHandler(name string, h *Func) ast.EventHandler {
 	eh := ast.EventHandler{
-		Name:   h.Name,
-		Params: c.convertParamList(h.Func.Params),
+		Name:   name,
+		Params: c.convertParamList(h.Params),
 	}
-	if len(h.Func.Block) > 0 {
-		eh.Body = c.convertStmtBlock(h.Func.Block)
+	if len(h.Block) > 0 {
+		eh.Body = c.convertStmtBlock(h.Block)
 	}
 	return eh
 }

@@ -11,7 +11,7 @@ component modal(
     title    string = "",
     closable bool = false,
     size     string = "",
-    @close(),
+    close    func() = null,
     content  option[component],
 ) node
 
@@ -37,7 +37,7 @@ component drawer(
     open    bool = false,
     side    string = "",
     size    string = "",
-    @close(),
+    close   func() = null,
     content option[component],
 ) node
 
@@ -85,17 +85,17 @@ component _example_tooltip node {
 // emits `@close`.
 component popover(
     style    Style = Style{},
-    :open    bool = false,
+    open     ref[bool] = false,
     position string = "",
     openOn   string = "",
-    @close(),
+    close    func() = null,
     content  ...component,
 ) node {}
 
 component _example_popover node {
     var showPop = false
     vbox(style={padding=16px}) {
-        popover(:open=showPop, position="bottom", openOn="click") {
+        popover(open=&showPop, position="bottom", openOn="click") {
             button(text="Toggle", @click { showPop!! })
         }
     }

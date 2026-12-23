@@ -1596,7 +1596,7 @@ func emitCapturedProps(b *strings.Builder, pkg *ir.Package, cc *codegen.Componen
 			}
 			_ = ir.Walk(l.Func.Block, func(n ir.Node) error {
 				if id, ok := n.(*ir.Ident); ok {
-					if p, ok := id.Sym.In(pkg).(*ir.Param); ok && !slices.Contains(l.Func.Params, p) {
+					if p, ok := id.Sym.In(pkg).(*ir.Param); ok && !p.Event && !slices.Contains(l.Func.Params, p) {
 						read[id.Name] = true
 					}
 				}

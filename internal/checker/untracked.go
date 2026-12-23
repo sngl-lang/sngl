@@ -71,15 +71,18 @@ func (c *checker) checkUntrackedInViews(pkg *ir.Package) {
 		_ = ir.Walk(stmts, func(n ir.Node) error {
 			switch x := n.(type) {
 			case *ir.NodeInst:
-				for _, b := range x.Bindings {
-					if v := ir.RootVar(pkg, b.Target); v != nil && v.Untracked {
-						c.error(ir.StmtPos(x), "cannot bind :%s to %q: it is #[macro.untracked], so nothing redraws what is bound to it", b.PropName, v.Name)
+				for p := range x.ValueProps() {
+					if p.Bound() == nil {
+						continue
+					}
+					if v := ir.RootVar(pkg, p.Bound()); v != nil && v.Untracked {
+						c.error(ir.StmtPos(x), "cannot bind %s to %q: it is #[macro.untracked], so nothing redraws what is bound to it", p.Name, v.Name)
 					}
 				}
 				if comp := x.Component.In(pkg); comp == nil || comp.Builtin != ir.BuiltinEffect {
 					return nil
 				}
-				for _, p := range x.Props {
+				for p := range x.ValueProps() {
 					if p.Name != ir.EffectOn {
 						continue
 					}

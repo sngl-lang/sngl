@@ -39,9 +39,9 @@ component pane(seen func()) ui.node {
     var busy = false
     var answer option[string] = null
     var more option[string] = null
-    async.query(on="a", fetch=lookup, :value=answer, :pending=busy, @load(got) { seen() })
+    async.query(on="a", fetch=lookup, value=&answer, pending=&busy, @load(got) { seen() })
     if answer != null {
-        async.query(on=answer + "b", fetch=lookup, :value=more, @load(got) { seen() })
+        async.query(on=answer + "b", fetch=lookup, value=&more, @load(got) { seen() })
     }
     if busy {
         ui.text(value="asking")

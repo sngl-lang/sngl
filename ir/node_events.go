@@ -10,13 +10,13 @@ import (
 // n's call site bound the component's type parameters to: an effect keyed on a
 // list[Todo] reports `@insert(at int, item Todo)`. The declaration's own events
 // where nothing was bound.
-func (n *NodeInst) Events() []*EventDecl {
+func (n *NodeInst) Events() []*Prop {
 	if n == nil || n.Component.Raw == nil {
 		return nil
 	}
 	comp := n.Component.Raw
 	if len(n.TypeArgs) == 0 || len(comp.TypeParams) == 0 {
-		return comp.Events
+		return slices.Collect(comp.Events())
 	}
 	bindings := make(map[string]*Type, len(comp.TypeParams))
 	for i, tp := range comp.TypeParams {
@@ -24,16 +24,11 @@ func (n *NodeInst) Events() []*EventDecl {
 			bindings[tp.Name] = n.TypeArgs[i]
 		}
 	}
-	out := make([]*EventDecl, len(comp.Events))
-	for i, e := range comp.Events {
+	var out []*Prop
+	for e := range comp.Events() {
 		ev := *e
-		ev.Params = make([]*Param, len(e.Params))
-		for j, p := range e.Params {
-			q := *p
-			q.Type = p.Type.Substitute(bindings)
-			ev.Params[j] = &q
-		}
-		out[i] = &ev
+		ev.Type = e.Type.Substitute(bindings)
+		out = append(out, &ev)
 	}
 	return out
 }
@@ -50,7 +45,7 @@ func (n *NodeInst) EventRefusal(event string) string {
 
 // EffectKey is the value an effect's `on` was given, or nil.
 func (n *NodeInst) EffectKey() Expr {
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if p.Name == EffectOn {
 			return p.Value
 		}

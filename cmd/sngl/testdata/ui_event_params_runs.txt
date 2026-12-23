@@ -2,9 +2,9 @@
 # run on every target a test can execute on.
 #
 # testdata/ui_event_params.txtar is the code; this is the answer. A checkbox's
-# trigger writes the var `:checked` bound before the handler reads it, a toggle
+# trigger writes the var `checked` bound before the handler reads it, a toggle
 # nobody binds reports its state, an input's text reaches the bound var and the
-# handler, a datepicker's day writes `:value`, and a click runs its handler.
+# handler, a datepicker's day writes `value`, and a click runs its handler.
 # A trigger's argument is bound as an emit's is, by position or by name.
 
 sngl test --platform=none app.sngl
@@ -38,13 +38,13 @@ component main node {
     var seen = "none"
     var clicks = 0
     vbox {
-        checkbox #box(:checked=on, label="a", @change(checked) { seen = "box {checked} {on}" })
+        checkbox #box(checked=&on, label="a", @change(checked) { seen = "box {checked} {on}" })
         toggle #sw(checked=lit, label="b", @change(checked) {
             lit = checked
             seen = "sw {checked}"
         })
-        input #field(:value=name, @input(value) { seen = "input {value} {name}" })
-        datepicker #day(:value=picked, @change(value) { seen = value == null ? "no day" : "day" })
+        input #field(value=&name, @input(value) { seen = "input {value} {name}" })
+        datepicker #day(value=&picked, @change(value) { seen = value == null ? "no day" : "day" })
         button #press(text="go", @click { clicks += 1 })
         text(value=seen)
     }

@@ -1,6 +1,7 @@
 package lower
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"strconv"
@@ -213,7 +214,7 @@ func (d *dataFamilies) slotList(n *ir.NodeInst, slot *ir.SlotDecl, depth int) ir
 		return nil
 	}
 	outer := d.rec
-	d.rec = slot.Values.Type.Elems[0]
+	d.rec = slot.Values.Holds().Elems[0]
 	if len(n.TypeArgs) == len(n.Component.In(d.pkg).TypeParams) && len(n.TypeArgs) > 0 {
 		bindings := make(map[string]*ir.Type, len(n.TypeArgs))
 		for i, tp := range n.Component.In(d.pkg).TypeParams {
@@ -428,7 +429,7 @@ func (d *dataFamilies) method(recv ir.Expr, name string, ret *ir.Type, fn *ir.La
 // population renders.
 func (d *dataFamilies) record(fam *ir.Component, n *ir.NodeInst, depth int) ir.Expr {
 	lit := &ir.StructLit{Type: d.recordType(fam), Def: ir.RefTo(fam.Record.In(d.pkg))}
-	for _, fp := range fam.Props {
+	for fp := range fam.ValueProps() {
 		if slot := fam.DataSlotOf(fp); slot != nil {
 			if list := d.slotList(n, slot, depth+1); list != nil {
 				lit.Fields = append(lit.Fields, ir.FieldInit{Name: fp.Name, Value: list})
@@ -447,7 +448,7 @@ func (d *dataFamilies) record(fam *ir.Component, n *ir.NodeInst, depth int) ir.E
 		}
 		lit.Fields = append(lit.Fields, ir.FieldInit{Name: fp.Name, Value: v})
 	}
-	for _, e := range fam.Events {
+	for e := range fam.Events() {
 		lit.Fields = append(lit.Fields, ir.FieldInit{Name: e.Name, Value: d.eventFunc(e, n)})
 	}
 	if cs := fam.ContentSlot(); cs != nil {
@@ -500,17 +501,11 @@ func (d *dataFamilies) readsLoopVar(body []ir.Stmt) string {
 // eventFunc is what a record's event field holds: the handler n's call site
 // wrote, as a function taking every parameter the event declares -- a handler
 // may bind fewer -- or, where none was written, one that does nothing.
-func (d *dataFamilies) eventFunc(e *ir.EventDecl, n *ir.NodeInst) *ir.Lambda {
-	typ := ir.EventFuncType(e)
-	fn := &ir.Func{}
-	for _, h := range n.Handlers {
-		if h.Name == e.Name && h.Func != nil {
-			fn = h.Func
-			break
-		}
-	}
-	params := make([]*ir.Param, len(e.Params))
-	for i, p := range e.Params {
+func (d *dataFamilies) eventFunc(e *ir.Prop, n *ir.NodeInst) *ir.Lambda {
+	typ := e.Type
+	fn := cmp.Or(n.Handler(e.Name), &ir.Func{})
+	params := make([]*ir.Param, len(e.Params()))
+	for i, p := range e.Params() {
 		if i < len(fn.Params) {
 			params[i] = fn.Params[i]
 			continue

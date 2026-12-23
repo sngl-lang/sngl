@@ -4,22 +4,22 @@
 # is the program, and testdata/ref_params.txtar the code.
 
 sngl test --platform=none app.sngl
-stdout '5 tests, 0 failures'
+stdout '6 tests, 0 failures'
 
 sngl test --platform=html app.sngl
-stdout '5 tests, 0 failures'
+stdout '6 tests, 0 failures'
 
 sngl test --platform=bubbletea app.sngl
-stdout '5 tests, 0 failures'
+stdout '6 tests, 0 failures'
 
 sngl test --platform=fyne app.sngl
-stdout '5 tests, 0 failures'
+stdout '6 tests, 0 failures'
 
 sngl test --platform=gtk4 app.sngl
-stdout '5 tests, 0 failures'
+stdout '6 tests, 0 failures'
 
 sngl test --platform=android app.sngl
-stdout '5 tests, 0 failures'
+stdout '6 tests, 0 failures'
 
 -- app.sngl --
 // A call passes two parameters by reference: a method's ambient `this`, the
@@ -83,6 +83,10 @@ func touch(s Stack) int {
     return s.items.length()
 }
 
+func double(n ref[int]) {
+    *n *= 2
+}
+
 struct Counter {
     n int
 }
@@ -133,6 +137,25 @@ component box ui.node {
         out = "{st.items.length()} {n} {k} {all[0].items.length()} {all[1].items.length()}"
     }
 
+    // An `&` loop's element is a ref already, so it is handed on bare.
+    func loops() {
+        var ns = [1, 2]
+        for var &n = ns {
+            setTo(&k, *n)
+            double(n)
+            *n += k
+        }
+        var os list[option[string]] = ["ab", null]
+        var len = 0
+        for var &o = os {
+            if *o != null {
+                var s string = *o
+                len += s.length()
+            }
+        }
+        out = "{ns[0]} {ns[1]} {len}"
+    }
+
     func values() {
         var n = touch(st)
         out = "{st.items.length()} {n}"
@@ -161,6 +184,11 @@ func testRefParamIsTheCallersCell(t Test, c box) {
     t.assert(c.o.value == "1 1 4 2 1")
 }
 
+func testLoopRefIsHandedOn(t Test, c box) {
+    c.loops()
+    t.assert(c.o.value == "3 6 2")
+}
+
 func testNamedParamIsAValue(t Test, c box) {
     c.values()
     t.assert(c.o.value == "0 1")
@@ -180,11 +208,15 @@ ui.app {
     box
 }
 -- testrun/android/kotlin/app.sngl/box/1 --
-sha256:ff1153d298e17a723a87aad0df7ca2b5
+sha256:393cfd4a0be29f2219f572584edabb31
 {
   "results": [
     {
       "Desc": "ATestCallsAMethod",
+      "Passed": true
+    },
+    {
+      "Desc": "LoopRefIsHandedOn",
       "Passed": true
     },
     {
@@ -206,11 +238,15 @@ sha256:ff1153d298e17a723a87aad0df7ca2b5
   ]
 }
 -- testrun/bubbletea/go/app.sngl/box/1 --
-sha256:8509afa09cc1db951c869798399ce55b
+sha256:a652ba8c43f9ef11835b1ecd7cc0beba
 {
   "results": [
     {
       "Desc": "ATestCallsAMethod",
+      "Passed": true
+    },
+    {
+      "Desc": "LoopRefIsHandedOn",
       "Passed": true
     },
     {
@@ -232,11 +268,15 @@ sha256:8509afa09cc1db951c869798399ce55b
   ]
 }
 -- testrun/fyne/go/app.sngl/box/1 --
-sha256:36f0c6baab19455c5e7207734d252256
+sha256:9fe6373772131755df88f5a40fd6ebf4
 {
   "results": [
     {
       "Desc": "ATestCallsAMethod",
+      "Passed": true
+    },
+    {
+      "Desc": "LoopRefIsHandedOn",
       "Passed": true
     },
     {
@@ -258,11 +298,15 @@ sha256:36f0c6baab19455c5e7207734d252256
   ]
 }
 -- testrun/gtk4/go/app.sngl/box/1 --
-sha256:86fe5b2cfa2aa97aebc6fada900bb429
+sha256:0f73e5f22e0352b985ba28b0280dba19
 {
   "results": [
     {
       "Desc": "ATestCallsAMethod",
+      "Passed": true
+    },
+    {
+      "Desc": "LoopRefIsHandedOn",
       "Passed": true
     },
     {
@@ -284,11 +328,15 @@ sha256:86fe5b2cfa2aa97aebc6fada900bb429
   ]
 }
 -- testrun/html/none/app.sngl/box/1 --
-sha256:3ffa872e6a69b5868f9d5a3b4459206c
+sha256:50605f9114838f835d062844db421ef1
 {
   "results": [
     {
       "Desc": "ATestCallsAMethod",
+      "Passed": true
+    },
+    {
+      "Desc": "LoopRefIsHandedOn",
       "Passed": true
     },
     {

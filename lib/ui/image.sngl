@@ -33,12 +33,12 @@ component image(
     alt   string = "",                   // the accessibility label
     fit   ObjectFit = ObjectFit.contain, // how the image is scaled into its frame
     style Style = Style{},
-    @click(),
-    @load(), // decoding completed
+    click func() = null,
+    load  func() = null, // decoding completed
     // Fetching or decoding failed. The payload is the ambient `error` --
     // the value `error.raise` throws and a `boundary` catches, because a
     // failure is a failure whoever noticed it.
-    @error(e error),
+    error func(e error) = null,
     src   ...component option[imageSource],
 ) node
 

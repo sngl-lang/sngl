@@ -8,8 +8,7 @@ import (
 )
 
 // Placement classifies where a piece of SNGL code runs in an html build:
-// client-side (Frontend) or server-side (Backend). See GitLab #27 and
-// docs/superpowers/specs/2026-06-04-impure-imports-server-actions-design.md.
+// client-side (Frontend) or server-side (Backend). See GitLab #27.
 //
 // This is a pure analysis: it inspects the IR and emits nothing. Phases 3+
 // consume the classification to drive RenderModel / server-action emission.

@@ -1,0 +1,179 @@
+# A two-way prop handed down a recursion reports each write to the var the
+# outermost call site bound, from whichever level makes it. unrolled.sngl
+# reaches every level by its #id, where the levels are spliced and the last
+# one's `if depth < 2` is settled: the page wrote the node of the level that
+# is never rendered. live.sngl's depth is state, so its levels are instances
+# built at run time, and the inner ones reported to nobody.
+
+sngl test --platform=none unrolled.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=html unrolled.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=fyne unrolled.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=bubbletea unrolled.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=gtk4 unrolled.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=none live.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=html live.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=fyne live.sngl
+stdout '1 tests, 0 failures'
+
+sngl test --platform=android live.sngl
+stdout '1 tests, 0 failures'
+
+-- unrolled.sngl --
+import . "sngl:ui"
+import . "sngl:test"
+
+component step(depth int, count ref[int] = 0, hit func(n int) = null) node {
+    vbox {
+        button #b(text="{depth}:{count}", @click {
+            *count = *count + 1
+        })
+        if depth < 2 {
+            step #next(depth=depth + 1, count=count)
+        }
+    }
+}
+
+component main node {
+    var total = 0
+    vbox {
+        step #s(depth=0, count=&total)
+    }
+}
+
+func testTwoWay(t Test, c main) {
+    c.s.b.click()
+    t.assert(c.total == 1)
+    if c.s.next != null {
+        c.s.next.b.click()
+        t.assert(*c.s.count == 2)
+        t.assert(c.total == 2)
+        if c.s.next.next != null {
+            c.s.next.next.b.click()
+            t.assert(*c.s.next.count == 3)
+            t.assert(c.total == 3)
+        }
+    }
+}
+
+app {
+    main
+}
+
+-- live.sngl --
+import . "sngl:ui"
+import . "sngl:test"
+import time "sngl:time"
+
+component step(depth int, limit int, count ref[int] = 0) node {
+    vbox {
+        if depth == limit {
+            time.timer(interval=20ms, @tick { *count = 7 })
+        }
+        if depth < limit {
+            step #next(depth=depth + 1, limit=limit, count=count)
+        }
+    }
+}
+
+component main node {
+    var total = 0
+    var limit = 2
+
+    vbox {
+        step #s(depth=0, limit=limit, count=&total)
+        text(value="total {total}")
+    }
+}
+
+func testDeepest(t Test, c main) {
+    t.wait(func() => c.total == 7, 3000)
+    t.assert(c.total == 7)
+}
+
+app {
+    main
+}
+-- testrun/android/kotlin/live.sngl/main/1 --
+sha256:17b15aff9985a3f01599db6161efb494
+{
+  "results": [
+    {
+      "Desc": "Deepest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/unrolled.sngl/main/1 --
+sha256:18eaa09311c3ec17c1c31f6331277764
+{
+  "results": [
+    {
+      "Desc": "TwoWay",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/live.sngl/main/1 --
+sha256:a4cbec0a620ca5dedfae72b7541d7054
+{
+  "results": [
+    {
+      "Desc": "Deepest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/unrolled.sngl/main/1 --
+sha256:f18214edc9ed79f8c747d991a3991b92
+{
+  "results": [
+    {
+      "Desc": "TwoWay",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/unrolled.sngl/main/1 --
+sha256:c3860578443a81aded8f2dcc2438a58e
+{
+  "results": [
+    {
+      "Desc": "TwoWay",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/live.sngl/main/1 --
+sha256:633ba2522e869c5a073dd94ccfc6dd9c
+{
+  "results": [
+    {
+      "Desc": "Deepest",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/unrolled.sngl/main/1 --
+sha256:859fec7c5a5503138bb6f05005644eb6
+{
+  "results": [
+    {
+      "Desc": "TwoWay",
+      "Passed": true
+    }
+  ]
+}

@@ -5,22 +5,22 @@ import ui "sngl:ui"
 
 var count = 0
 
-func scale(const factor int, x int) => factor * x
+func scale(factor const int, x int) => factor * x
 
-component badge(const tag string, label string) ui.node {
+component badge(tag const string, label string) ui.node {
     ui.text(value=tag + label)
 }
 
-component seeded(#[macro.construct] const start int) ui.node { // ERROR(check) "prop \"start\" is const, which already says it is read once"
+component seeded(#[macro.construct] start const int) ui.node { // ERROR(check) "prop \"start\" is const, which already says it is read once"
     ui.text(value="{start}")
 }
 
 func forward(n int) => scale(n, 1) // ERROR(check) "param \"factor\" is const: \"n\" is a parameter that is not const"
 
-func late(const k int = count) => k // ERROR(check) "the default of param \"k\" is const: \"count\" is a var"
+func late(k const int = count) => k // ERROR(check) "the default of param \"k\" is const: \"count\" is a var"
 
 ui.app {
     ui.text(value="{scale(count, 2)}")                   // ERROR(check) "param \"factor\" is const: \"count\" is a var"
     badge(tag="{count}", label="ok")                     // ERROR(check) "prop \"tag\" of badge is const: \"count\" is a var"
-    ui.button(text="go", @click(const e) { count += 1 }) // ERROR(check) "a handler's parameter \"e\" cannot be const"
+    ui.button(text="go", @click(e const) { count += 1 }) // ERROR(check) "a handler's parameter \"e\" cannot be const"
 }

@@ -39,22 +39,22 @@ component form ui.node {
     var from option[time.date] = null
     var until option[time.date] = null
 
-    ui.select #sizes(:value=size) {
+    ui.select #sizes(value=&size) {
         ui.choice(label="S", value="S")
         ui.choice(label="M", value="M")
     }
-    ui.select #colors(:value=color) {
+    ui.select #colors(value=&color) {
         ui.choice(label="Red", value="Red")
         ui.choice(label="Blue", value="Blue")
     }
     if shown {
-        ui.select #extras(:value=extra) {
+        ui.select #extras(value=&extra) {
             ui.choice(label="No", value="No")
             ui.choice(label="Yes", value="Yes")
         }
     }
-    ui.datepicker(:value=from)
-    ui.datepicker(:value=until)
+    ui.datepicker(value=&from)
+    ui.datepicker(value=&until)
 }
 
 func testEachSelectChoosesItsOwn(t test.Test, c form) {

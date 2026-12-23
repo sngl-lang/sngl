@@ -131,11 +131,11 @@ func (st *ternState) transformStmt(s ir.Stmt) ([]ir.Stmt, ir.Stmt) {
 		n.Body = st.transformBlock(n.Body)
 		n.Else = st.transformBlock(n.Else)
 	case *ir.NodeInst:
-		for i := range n.Props {
-			if n.Props[i].Value != nil {
-				p, v := st.transformExpr(n.Props[i].Value)
+		for pa := range n.ValueProps() {
+			if pa.Value != nil {
+				p, v := st.transformExpr(pa.Value)
 				pre = append(pre, p...)
-				n.Props[i].Value = v
+				pa.Value = v
 			}
 		}
 		if n.Key != nil {
@@ -149,23 +149,15 @@ func (st *ternState) transformStmt(s ir.Stmt) ([]ir.Stmt, ir.Stmt) {
 			n.Ref = v
 		}
 		n.Children = st.transformBlock(n.Children)
-		for i := range n.Handlers {
-			if n.Handlers[i].Func != nil {
-				n.Handlers[i].Func.Block = st.transformBlock(n.Handlers[i].Func.Block)
-			}
+		for h := range n.Handlers() {
+			h.Func().Block = st.transformBlock(h.Func().Block)
 		}
 	case *ir.SlotInst:
 		n.Children = st.transformBlock(n.Children)
 	case *ir.ErrorBoundary:
 		n.Children = st.transformBlock(n.Children)
-		if n.Handler != nil && n.Handler.Func != nil {
-			n.Handler.Func.Block = st.transformBlock(n.Handler.Func.Block)
-		}
-	case *ir.Emit:
-		for i := range n.Args {
-			p, v := st.transformExpr(n.Args[i].Value)
-			pre = append(pre, p...)
-			n.Args[i].Value = v
+		if n.Handler != nil {
+			n.Handler.Block = st.transformBlock(n.Handler.Block)
 		}
 	case *ir.CallStmt:
 		if n.Call != nil {

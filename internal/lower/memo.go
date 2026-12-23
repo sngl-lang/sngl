@@ -272,7 +272,7 @@ func (sc *stableCheck) check(f *ir.Func) stableResult {
 			case *ir.Func:
 				r.stable = sc.callee(sym, r.reads)
 			}
-		case *ir.ContextRead, *ir.Emit, *ir.Toggle:
+		case *ir.ContextRead, *ir.Toggle:
 			r.stable = false
 		case *ir.Assign:
 			if v := ir.RootVar(sc.pkg, x.Target); v == nil || sc.state[v] {

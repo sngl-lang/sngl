@@ -16,8 +16,8 @@ func add(
 component sums(
     left     int,
     right    int,
-    :total   int = 0,
-    @done(at int),
+    total    ref[int] = 0,
+    done     func(at int) = null,
     children ...component,
 ) node {
     vbox {

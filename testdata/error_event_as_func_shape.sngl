@@ -21,19 +21,19 @@ func takesAnswer(f func() int) {
     f()
 }
 
-component mismatched(@fired(v int)) node {
+component mismatched(fired func(v int) = null) node {
     effect(@mount {
         takesString(fired) // ERROR(check) "cannot be used as"
     })
 }
 
-component tooMany(@fired(v int)) node {
+component tooMany(fired func(v int) = null) node {
     effect(@mount {
         takesTwo(fired) // ERROR(check) "cannot be used as"
     })
 }
 
-component wantsValue(@fired(v int)) node {
+component wantsValue(fired func(v int) = null) node {
     effect(@mount {
         takesAnswer(fired) // ERROR(check) "an event answers nothing"
     })

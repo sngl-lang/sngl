@@ -64,30 +64,30 @@ struct job {
     run func()
 }
 
-component row(:n int) ui.node {
+component row(n ref[int] = 0) ui.node {
     func inc() {
-        n += 1
+        *n += 1
     }
     func twice(f func()) {
         f()
         f()
     }
     ui.button #named(text="named", @click {
-        n = 10
+        *n = 10
         twice(inc)
-        n += 1
+        *n += 1
     })
     ui.button #held(text="held", @click {
         var f = inc
-        n = 10
+        *n = 10
         f()
-        n += 1
+        *n += 1
     })
     ui.button #field(text="field", @click {
         var j = job{run=inc}
-        n = 10
+        *n = 10
         j.run()
-        n += 1
+        *n += 1
     })
 }
 
@@ -99,9 +99,9 @@ component page ui.node {
     var v = 0
     var bs = [box{}, box{}]
     ui.text(value="{v}")
-    row #r(:n=v)
+    row #r(n=&v)
     for var &b = bs {
-        row #p(:n=b.n)
+        row #p(n=&b.n)
     }
 }
 
@@ -147,9 +147,9 @@ struct entry {
     run func()
 }
 
-component speaker(:said string) ui.node {
+component speaker(said ref[string] = "") ui.node {
     func show() {
-        said = "x"
+        *said = "x"
     }
 
     func with(f func()) {
@@ -159,7 +159,7 @@ component speaker(:said string) ui.node {
     var held = show
     var kept = entry{run=show}
     var list = [entry{run=show}]
-    var written = [entry{run=func() { said = "x" }}]
+    var written = [entry{run=func() { *said = "x" }}]
     ui.button #direct(text="d", @click { show() })
     ui.button #byVar(text="v", @click { held() })
     ui.button #byField(text="f", @click { kept.run() })
@@ -174,9 +174,9 @@ component speaker(:said string) ui.node {
 component page ui.node {
     var said = ""
     var rows = [1]
-    speaker #one(:said=said)
+    speaker #one(said=&said)
     for var r = rows {
-        speaker #many(:said=said)
+        speaker #many(said=&said)
     }
 }
 

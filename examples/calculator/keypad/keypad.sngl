@@ -63,7 +63,7 @@ func keyFor(name string) option[Key] {
 // A key takes no focus, as no calculator's key does: the keyboard reaches it
 // by its shortcut, and a key left focused by the last click would take the
 // Enter that means `=`.
-component KeyCap(entry Key, @press(v Key)) ui.node {
+component KeyCap(entry Key, press func(v Key) = null) ui.node {
     ui.button(
         text = entry.label,
         focusable = false,
@@ -80,7 +80,7 @@ component KeyCap(entry Key, @press(v Key)) ui.node {
     )
 }
 
-component Keypad(@press(v Key)) ui.node {
+component Keypad(press func(v Key) = null) ui.node {
     ui.vbox(style={flex=1, gap=0, padding=6px}) {
         for var row = rows() {
             ui.hbox(style={flex=1, gap=0}) {

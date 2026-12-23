@@ -14,7 +14,7 @@ component link(
     disabled  bool = false,
     focusable bool = true,
     style     Style = Style{},
-    @click(),
+    click     func() = null,
 ) node
 
 component _example_link node {
@@ -56,11 +56,11 @@ component tab(
 // puts it above or below the panels where a target can move it (android,
 // html); bubbletea, gtk4, fyne and win32 keep theirs on top.
 component tabs(
-    :selected int,
+    selected  ref[int] = 0,
     variant   TabsVariant = TabsVariant.underline,
     placement TabsPlacement = TabsPlacement.top,
     style     Style = Style{},
-    @change(index int),
+    change    func(index int) = null,
     // The tabs, in the order the strip shows them.
     items     ...component tab,
 ) node {
@@ -70,16 +70,16 @@ component tabs(
                 button(
                     text = t.label,
                     disabled = t.disabled,
-                    style = {fontWeight=k == selected ? FontWeight.bold : FontWeight.normal},
+                    style = {fontWeight=k == *selected ? FontWeight.bold : FontWeight.normal},
                     @click {
-                        selected = k
+                        *selected = k
                         change(k)
                     },
                 )
             }
         }
         for var k, t = items {
-            vbox(style={display=k == selected ? Display.flex : Display.none}) {
+            vbox(style={display=k == *selected ? Display.flex : Display.none}) {
                 t.content
             }
         }
@@ -100,7 +100,7 @@ component pager[T any](
     selected int,
     style    Style = Style{},
     items    _list[T], // a page for each
-    @change(index int),
+    change   func(index int) = null,
     // One page: the item, and its index among the items.
     page     _list[component(item T, index int) node],
 ) node {
@@ -116,7 +116,7 @@ component pager[T any](
 component _example_tabs node {
     var selected = 0
     vbox(style={padding=16px}) {
-        tabs(:selected=selected) {
+        tabs(selected=&selected) {
             tab(label="Overview") {
                 text(value="Overview content")
             }
@@ -137,11 +137,11 @@ component _example_tabs node {
 // of a submenu's entries that is the setting, or an entry that toggles one.
 // Picking an entry does not check it; `@select` writes what `checked` reads.
 component menuItem(
-    label    string,       // what the entry shows
-    disabled bool = false, // shown, but cannot be picked
-    checked  bool = false, // shown chosen
-    group    bool = false, // a section of its menu rather than an entry: what `menuGroup` writes
-    @select(),             // the user picked this entry
+    label    string,        // what the entry shows
+    disabled bool = false,  // shown, but cannot be picked
+    checked  bool = false,  // shown chosen
+    group    bool = false,  // a section of its menu rather than an entry: what `menuGroup` writes
+    select   func() = null, // the user picked this entry
     // The entries of this one's submenu, in order.
     children ...component menuItem,
 ) menuItem
@@ -232,7 +232,7 @@ const func menuEntries(items _list[menuItem]) _list[menuItem] {
 component menu(
     style Style = Style{},
     open  bool = false,
-    @close(),
+    close func() = null,
     // The entries, in order.
     items ...component menuItem,
 ) node

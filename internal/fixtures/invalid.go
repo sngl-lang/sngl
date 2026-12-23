@@ -98,7 +98,7 @@ func InvalidTypes(pkg *ir.Package) []InvalidAt {
 		if comp.AST != nil {
 			pos = comp.AST.Pos
 		}
-		for _, p := range comp.Props {
+		for p := range comp.ValueProps() {
 			visit("component "+comp.Name+" prop "+p.Name, pos, p.Type)
 		}
 		vars("component "+comp.Name+" ", comp.Vars, pos)

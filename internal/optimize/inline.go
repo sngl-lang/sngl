@@ -437,7 +437,7 @@ func callsFuncStmt(pkg *ir.Package, s ir.Stmt, target *ir.Func) bool {
 			}
 		}
 	case *ir.NodeInst:
-		for _, p := range n.Props {
+		for p := range n.ValueProps() {
 			if callsFunc(pkg, p.Value, target) {
 				return true
 			}
@@ -447,12 +447,10 @@ func callsFuncStmt(pkg *ir.Package, s ir.Stmt, target *ir.Func) bool {
 				return true
 			}
 		}
-		for _, h := range n.Handlers {
-			if h.Func != nil {
-				for _, s := range h.Func.Block {
-					if callsFuncStmt(pkg, s, target) {
-						return true
-					}
+		for h := range n.Handlers() {
+			for _, s := range h.Func().Block {
+				if callsFuncStmt(pkg, s, target) {
+					return true
 				}
 			}
 		}
@@ -464,8 +462,6 @@ func callsFuncStmt(pkg *ir.Package, s ir.Stmt, target *ir.Func) bool {
 		}
 	case *ir.LocalVar:
 		return callsFunc(pkg, n.Init, target)
-	case *ir.Emit:
-		return callsFuncInArgs(pkg, n.Args, target)
 	case *ir.Toggle:
 		return callsFunc(pkg, n.Target, target)
 	case *ir.ErrorBoundary:
@@ -930,7 +926,7 @@ func cloneExpr(e ir.Expr) ir.Expr {
 // that the aliases a shared body holds can be repointed once it is copied.
 type stmtCloner struct {
 	shareLoops bool
-	handlers   map[*ir.EventHandler]*ir.EventHandler
+	handlers   map[*ir.Func]*ir.Func
 }
 
 var deepCloner stmtCloner
@@ -944,22 +940,20 @@ func (c *stmtCloner) stmt(s ir.Stmt) ir.Stmt {
 		cp := *n
 		cp.Props = make([]ir.Arg, len(n.Props))
 		for i, p := range n.Props {
-			cp.Props[i] = ir.Arg{Name: p.Name, Value: cloneExpr(p.Value)}
-		}
-		cp.Handlers = make([]ir.EventHandler, len(n.Handlers))
-		for i, h := range n.Handlers {
-			cp.Handlers[i] = h
+			if !p.Event {
+				p.Value = cloneExpr(p.Value)
+				cp.Props[i] = p
+				continue
+			}
 			// The handler's body is folded against whatever the copy is being
 			// made for -- an unrolled loop's iteration, an inlined component's
 			// arguments -- so each copy needs a body of its own. Sharing one
 			// meant the first fold substituted its values into it and every
 			// later copy found nothing left to substitute: twenty keypad keys,
 			// each reporting the press of the first.
-			if h.Func != nil {
-				fn := *h.Func
-				fn.Block = c.stmts(h.Func.Block)
-				cp.Handlers[i].Func = &fn
-			}
+			fn := *p.Func()
+			fn.Block = c.stmts(fn.Block)
+			cp.Props[i] = p.WithFunc(&fn)
 		}
 		cp.Children = c.stmts(n.Children)
 		cp.Slots = c.slots(n.Slots)
@@ -1025,13 +1019,6 @@ func (c *stmtCloner) stmt(s ir.Stmt) ir.Stmt {
 		cp := *n
 		cp.Value = cloneExpr(n.Value)
 		return &cp
-	case *ir.Emit:
-		cp := *n
-		cp.Args = make([]ir.CallArg, len(n.Args))
-		for i, a := range n.Args {
-			cp.Args[i] = ir.CallArg{Name: a.Name, NamePos: a.NamePos, Value: cloneExpr(a.Value)}
-		}
-		return &cp
 	case *ir.Toggle:
 		cp := *n
 		cp.Target = cloneExpr(n.Target)
@@ -1058,16 +1045,12 @@ func (c *stmtCloner) stmt(s ir.Stmt) ir.Stmt {
 		// first copy's bindings wrote the handler every copy runs.
 		if h := n.Handler; h != nil {
 			hc := *h
-			if h.Func != nil {
-				fc := *h.Func
-				fc.Block = c.stmts(h.Func.Block)
-				hc.Func = &fc
-			}
+			hc.Block = c.stmts(h.Block)
 			cp.Handler = &hc
 			if c.shareLoops {
 				c.handlers[h] = &hc
-				repointCopied(cp.Children, map[*ir.EventHandler]*ir.EventHandler{h: &hc}, nil)
-				repointCopied(cp.Failed, map[*ir.EventHandler]*ir.EventHandler{h: &hc}, nil)
+				repointCopied(cp.Children, map[*ir.Func]*ir.Func{h: &hc}, nil)
+				repointCopied(cp.Failed, map[*ir.Func]*ir.Func{h: &hc}, nil)
 			} else {
 				ir.RepointHandler(cp.Children, h, &hc)
 				ir.RepointHandler(cp.Failed, h, &hc)
@@ -1161,7 +1144,7 @@ func repointRedraws(orig, cp []ir.Stmt) {
 		copyOf[n] = to[i]
 	}
 	var repoint func(root any)
-	seen := map[*ir.EventHandler]bool{}
+	seen := map[*ir.Func]bool{}
 	repoint = func(root any) {
 		_ = ir.Walk(root, func(n ir.Node) error {
 			switch x := n.(type) {
@@ -1174,9 +1157,9 @@ func repointRedraws(orig, cp []ir.Stmt) {
 				// follow, and once a fallback-less boundary is spliced away it
 				// is the handler's only route: a redraw a window's @error
 				// makes is in it.
-				if h := x.Catch; h != nil && h.Func != nil && !seen[h] {
+				if h := x.Catch; h != nil && !seen[h] {
 					seen[h] = true
-					repoint(h.Func.Block)
+					repoint(h.Block)
 				}
 			}
 			return nil

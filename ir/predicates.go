@@ -174,10 +174,6 @@ func StmtPos(s Stmt) ast.Pos {
 		if n.Call != nil && n.Call.AST != nil {
 			return n.Call.AST.Pos
 		}
-	case *Emit:
-		if n.AST != nil {
-			return n.AST.Pos
-		}
 	case *LocalVar:
 		if n.AST != nil {
 			return n.AST.Pos
@@ -454,4 +450,14 @@ func isNumericList(t *Type) bool {
 	}
 	k := t.Elems[0].Kind
 	return k == TypeInt || k == TypeFloat
+}
+
+// IsNull reports whether e is null itself: a literal, or an expression of its
+// type, which has no other value.
+func IsNull(e Expr) bool {
+	if e == nil {
+		return false
+	}
+	t := e.ExprType()
+	return t != nil && t.Kind == TypeNull
 }

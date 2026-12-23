@@ -350,7 +350,7 @@ private fun snglGoArgs(vararg args: JsonElement): String = JsonArray(args.toList
 func (b *goBridge) declineParamWrites() error {
 	bound := map[*ir.Param]bool{}
 	for _, comp := range b.pkg.Components {
-		for _, p := range comp.Props {
+		for p := range comp.ValueProps() {
 			if p.Sym != nil && kotlin.BindingProp(comp, p.Sym) != "" {
 				bound[p.Sym] = true
 			}

@@ -83,22 +83,22 @@ enum Optimization {
 #[gen.name("c")]
 const component main(
     // Display name for the app, and the binary's own.
-    const name        string,
+    name        const string,
     // Path to a launcher icon (SVG or PNG), relative to the project dir.
-    const icon        string,
+    icon        const string,
     // Short description of the app.
-    const description string,
+    description const string,
     // Semantic version string.
-    const version     string,
+    version     const string,
     // Emit tests beside the application code.
-    const test        bool,
+    test        const bool,
     // The compiler a build runs.
-    const cc          string,
+    cc          const string,
     // The standard the program is compiled as, `c11` or `c17`.
-    const std         string = "c17",
+    std         const string = "c17",
     // How hard the compiler optimizes.
-    const optimize    Optimization = gen.release() ? Optimization.o2 : Optimization.o0,
-    programs          ...component build.program,
+    optimize    const Optimization = gen.release() ? Optimization.o2 : Optimization.o0,
+    programs    ...component build.program,
 ) root {
     gen.run(@run(dir, args) {
         var cmd = launch(buildProgram(dir, dir + "/app", cc, std, optimize))
@@ -139,18 +139,18 @@ const component main(
 component language(
     // The compiler a build runs: `cc` where it is unset, or `$CC` where the
     // environment names one.
-    const cc            string,
+    cc            const string,
     // The standard the program is compiled as, `c11` or `c17`; it compiles
     // as either.
-    const std           string = "c17",
+    std           const string = "c17",
     // How hard the compiler optimizes. Left unset it is o0, which a debugger
     // reads best, and o2 in a release build (`sngl build --release`); one set
     // is what it says in either.
-    const optimize      Optimization = gen.release() ? Optimization.o2 : Optimization.o0,
+    optimize      const Optimization = gen.release() ? Optimization.o2 : Optimization.o0,
     // Names a program's declaration is renamed away from in generated C: C's
     // keywords and the macros its headers define.
-    const reservedWords list[string] = [...keywords, ...macros],
-    const platforms     ...component build.platform,
+    reservedWords const list[string] = [...keywords, ...macros],
+    platforms     const ...component build.platform,
 ) build.language
 
 // Compiles the program the build wrote to dir into the executable out with

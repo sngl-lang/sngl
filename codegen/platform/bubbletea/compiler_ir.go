@@ -420,18 +420,18 @@ func analyzeIR(ctx *codegen.CodegenCtx) *irAnalysis {
 		if s, ok := codegen.IRLiteralString(bp.Placeholder); ok {
 			placeholder = s
 		}
-		// A `:value` bind lowers to a handler named after the prop, and an
+		// A `value` bind lowers to a handler named after the prop, and an
 		// explicit @input/@change handler carries the same write; take the
 		// first whose body assigns to a var, prop-named handler first.
 		var binds []widgetBind
 		for _, bm := range bp.Binds {
 			bd := widgetBind{get: bm.Get, set: bm.Set, prop: bm.Prop}
 			for _, hname := range []string{bm.Prop, "input", "change", "select"} {
-				if h := codegen.NodeHandler(n, hname); h != nil && h.Func != nil {
-					if t := extractIRAssignTarget(h.Func.Block); t != "" {
+				if h := n.Handler(hname); h != nil {
+					if t := extractIRAssignTarget(h.Block); t != "" {
 						bd.target = t
-						if h.WriteBack && len(h.Func.Block) > 1 {
-							bd.handler = h.Func
+						if h.Lowered.WriteBack && len(h.Block) > 1 {
+							bd.handler = h
 						}
 						break
 					}
@@ -1398,15 +1398,15 @@ func emitIRButtonHandlersWalk(pkg *ir.Package, b *strings.Builder, stmts []ir.St
 			// keyed on the mapped tea.Key* constant.
 			bp := extractBlueprint(pkg, n)
 			for _, ev := range bp.Events {
-				h := codegen.NodeHandler(n, ev.On)
-				if h == nil || h.Func == nil {
+				h := n.Handler(ev.On)
+				if h == nil {
 					continue
 				}
 				guard := teaKeyGuard(ev.Key)
 				if guard == "" {
 					continue
 				}
-				emitNodeCase(n, guard, h.Func.Block)
+				emitNodeCase(n, guard, h.Block)
 				if id := info.triggerID(n); invokerSink != nil && id != nil {
 					if idx := nodeFocusSlotIdx(pkg, n); idx >= 0 {
 						invokerSink(btEventInvoker{IDLabel: id.ID, SnglEvent: ev.On, SlotIdx: idx, KeyExpr: teaKeyMsg(ev.Key)})
@@ -1421,7 +1421,7 @@ func emitIRButtonHandlersWalk(pkg *ir.Package, b *strings.Builder, stmts []ir.St
 			}
 		case *ir.SlotInst:
 			// Slot expansion happens elsewhere; no buttons inside the marker.
-		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 			*ir.Break, *ir.Continue:
 			// Imperative stmts — no nested visual children to walk.
 		default:
@@ -1632,21 +1632,21 @@ func emitBtDirectInvokers(pkg *ir.Package, b *strings.Builder, stmts []ir.Stmt, 
 		if !ok || !programID(n) || extractBlueprint(pkg, n).Kind != bpLayout {
 			return true
 		}
-		for _, h := range n.Handlers {
+		for h := range n.Handlers() {
 			key := n.ID + "." + h.Name
-			if h.Func == nil || len(h.Func.Params) > 0 || !triggered[key] || done[key] {
+			if len(h.Func().Params) > 0 || !triggered[key] || done[key] {
 				continue
 			}
 			done[key] = true
 			name := n.ID + golang.ExportName(h.Name)
 			fmt.Fprintf(b, "// %s runs the #%s node's @%s handler, which no key reaches; for tests.\n", name, n.ID, h.Name)
 			fmt.Fprintf(b, "func (m *Model) %s() {\n", name)
-			for _, stmt := range h.Func.Block {
+			for _, stmt := range h.Func().Block {
 				for _, line := range gc.EvalStmt(stmt) {
 					fmt.Fprintf(b, "\t%s\n", line)
 				}
 			}
-			syncMutatedInputs(b, h.Func.Block, info)
+			syncMutatedInputs(b, h.Func().Block, info)
 			drawAfterUpdate(b)
 			b.WriteString("}\n\n")
 		}
@@ -1722,8 +1722,8 @@ func widgetPayloadEvents(w widgetInfo) (val widgetValue, input, change bool) {
 		return widgetValue{}, false, false
 	}
 	has := func(event string) bool {
-		h := codegen.NodeHandler(w.node, event)
-		return h != nil && h.Func != nil
+		h := w.node.Handler(event)
+		return h != nil
 	}
 	return val, has("input"), has("change") && commits(w)
 }
@@ -1777,8 +1777,8 @@ func submits(w widgetInfo) bool {
 	if w.node == nil || w.model.Type != "textinput.Model" {
 		return false
 	}
-	h := codegen.NodeHandler(w.node, "submit")
-	return h != nil && h.Func != nil
+	h := w.node.Handler("submit")
+	return h != nil
 }
 
 // choosesOnMove reports whether a widget's value is the row its cursor is on,
@@ -1832,7 +1832,7 @@ func emitWidgetPayloadHandlers(pkg *ir.Package, b *strings.Builder, info *irAnal
 			b.WriteString("}\n\n")
 		}
 		// A widget whose only subscriber is its binding -- a cell the call
-		// site left unbound, or a `:value` with no handler -- still takes a
+		// site left unbound, or a `value` with no handler -- still takes a
 		// test's value: into the widget, and back into the var the way
 		// Update writes it.
 		named := w.node.ID != "" && !strings.HasPrefix(w.node.ID, "__n")
@@ -1866,23 +1866,23 @@ func emitWidgetPayloadHandlers(pkg *ir.Package, b *strings.Builder, info *irAnal
 			if !ev.on {
 				continue
 			}
-			h := codegen.NodeHandler(w.node, ev.name)
+			h := w.node.Handler(ev.name)
 			hgc := gc
 			fmt.Fprintf(b, "func (m *Model) %s(__v %s) {\n", widgetEventMethod(w, ev.name), val.goType)
 			if ev.name == "change" && marksEdits(w) {
 				fmt.Fprintf(b, "\tm.%s = false\n", editedField(w))
 			}
-			if len(h.Func.Params) > 0 {
-				name := h.Func.Params[0].Name
+			if len(h.Params) > 0 {
+				name := h.Params[0].Name
 				hgc = gc.WithLocal(name)
 				fmt.Fprintf(b, "\t%s := __v\n\t_ = %s\n", name, name)
 			}
-			for _, stmt := range h.Func.Block {
+			for _, stmt := range h.Block {
 				for _, line := range hgc.EvalStmt(stmt) {
 					fmt.Fprintf(b, "\t%s\n", line)
 				}
 			}
-			syncMutatedInputs(b, h.Func.Block, info)
+			syncMutatedInputs(b, h.Block, info)
 			drawAfterUpdate(b)
 			b.WriteString("}\n\n")
 			if w.node.ID == "" || strings.HasPrefix(w.node.ID, "__n") || !info.tests {
@@ -1915,14 +1915,14 @@ func emitWidgetPayloadHandlers(pkg *ir.Package, b *strings.Builder, info *irAnal
 func emitEnter(b *strings.Builder, w widgetInfo, info *irAnalysis, gc *golang.GoIRContext) {
 	val, _, _ := widgetPayloadEvents(w)
 	if submits(w) {
-		h := codegen.NodeHandler(w.node, "submit")
+		h := w.node.Handler("submit")
 		fmt.Fprintf(b, "func (m *Model) %s() {\n", widgetEventMethod(w, "submit"))
-		for _, stmt := range h.Func.Block {
+		for _, stmt := range h.Block {
 			for _, line := range gc.EvalStmt(stmt) {
 				fmt.Fprintf(b, "\t%s\n", line)
 			}
 		}
-		syncMutatedInputs(b, h.Func.Block, info)
+		syncMutatedInputs(b, h.Block, info)
 		drawAfterUpdate(b)
 		b.WriteString("}\n\n")
 	}
@@ -2120,8 +2120,8 @@ func emitScreenBack(pkg *ir.Package, b *strings.Builder, info *irAnalysis, gc *g
 		return
 	}
 	can := screenGoesBack(pkg, info.screen.Node)
-	h := codegen.NodeHandler(info.screen.Node, "back")
-	if can == nil || h == nil || h.Func == nil {
+	h := info.screen.Node.Handler("back")
+	if can == nil || h == nil {
 		return
 	}
 	guard := ""
@@ -2129,22 +2129,22 @@ func emitScreenBack(pkg *ir.Package, b *strings.Builder, info *irAnalysis, gc *g
 		guard = " && !overlayOpen"
 	}
 	fmt.Fprintf(b, "\t\tcase msg.Code == tea.KeyEsc && (%s)%s:\n", gc.EvalExpr(can), guard)
-	for _, line := range handlerLines(gc, h.Func.Block) {
+	for _, line := range handlerLines(gc, h.Block) {
 		fmt.Fprintf(b, "\t\t\t%s\n", line)
 	}
-	syncMutatedInputs(b, h.Func.Block, info)
+	syncMutatedInputs(b, h.Block, info)
 }
 
 // screenKeyMethod is the Model method running the window's `@key`.
 const screenKeyMethod = "__windowKey"
 
 // screenKeyHandler is the window's `@key`, nil where it handles none.
-func screenKeyHandler(info *irAnalysis) *ir.EventHandler {
+func screenKeyHandler(info *irAnalysis) *ir.Func {
 	if info.screen == nil {
 		return nil
 	}
-	h := codegen.NodeHandler(info.screen.Node, "key")
-	if h == nil || h.Func == nil || len(h.Func.Block) == 0 {
+	h := info.screen.Node.Handler("key")
+	if h == nil || len(h.Block) == 0 {
 		return nil
 	}
 	return h
@@ -2163,7 +2163,7 @@ func windowKeyType(info *irAnalysis, pkg *ir.Package) string {
 	if h == nil {
 		return ""
 	}
-	if ps := h.Func.Params; len(ps) > 0 {
+	if ps := h.Params; len(ps) > 0 {
 		return golang.IRTypeToGo(pkg, ps[0].Type)
 	}
 	for k, ts := range codegen.TriggerArgs(pkg) {
@@ -2243,7 +2243,7 @@ func emitScreenKeyMethod(b *strings.Builder, info *irAnalysis, gc *golang.GoIRCo
 		return
 	}
 	hgc := gc
-	ps := h.Func.Params
+	ps := h.Params
 	param := ""
 	if info.keyType != "" {
 		name := "_"
@@ -2263,26 +2263,26 @@ func emitScreenKeyMethod(b *strings.Builder, info *irAnalysis, gc *golang.GoIRCo
 	// The body is a closure's, so a return in it ends the handler and not
 	// the method, which answers whether it stopped the key.
 	b.WriteString("\tfunc() {\n")
-	for _, stmt := range h.Func.Block {
+	for _, stmt := range h.Block {
 		for _, line := range hgc.EvalStmt(stmt) {
 			fmt.Fprintf(b, "\t\t%s\n", line)
 		}
 	}
 	b.WriteString("\t}()\n")
-	syncMutatedInputs(b, h.Func.Block, info)
+	syncMutatedInputs(b, h.Block, info)
 	b.WriteString("\treturn __stopped\n")
 	b.WriteString("}\n\n")
 }
 
 func emitScreenClosedHandler(b *strings.Builder, n *ir.NodeInst, info *irAnalysis, gc *golang.GoIRContext, indent string) {
-	h := codegen.NodeHandler(n, "closed")
-	if h == nil || h.Func == nil {
+	h := n.Handler("closed")
+	if h == nil {
 		return
 	}
-	for _, line := range handlerLines(gc, h.Func.Block) {
+	for _, line := range handlerLines(gc, h.Block) {
 		fmt.Fprintf(b, "%s%s\n", indent, line)
 	}
-	syncMutatedInputs(b, h.Func.Block, info)
+	syncMutatedInputs(b, h.Block, info)
 }
 
 // searchField is the Model's textinput a searchable window's search line is.
@@ -2367,22 +2367,22 @@ func emitScreenSearchKeys(b *strings.Builder, info *irAnalysis, gc *golang.GoIRC
 // emitScreenParamHandler writes the Screen's handler of event, which takes one
 // parameter, bound to the Go expression arg, in a block of its own.
 func emitScreenParamHandler(b *strings.Builder, n *ir.NodeInst, event, arg string, info *irAnalysis, gc *golang.GoIRContext, indent string) {
-	h := codegen.NodeHandler(n, event)
-	if h == nil || h.Func == nil || len(h.Func.Block) == 0 {
+	h := n.Handler(event)
+	if h == nil || len(h.Block) == 0 {
 		return
 	}
 	hgc := gc
 	fmt.Fprintf(b, "%s{\n", indent)
-	if ps := h.Func.Params; len(ps) > 0 {
+	if ps := h.Params; len(ps) > 0 {
 		hgc = hgc.WithLocal(ps[0].Name)
 		fmt.Fprintf(b, "%s\t%s := %s\n%s\t_ = %s\n", indent, ps[0].Name, arg, indent, ps[0].Name)
 	}
-	for _, stmt := range h.Func.Block {
+	for _, stmt := range h.Block {
 		for _, line := range hgc.EvalStmt(stmt) {
 			fmt.Fprintf(b, "%s\t%s\n", indent, line)
 		}
 	}
-	syncMutatedInputs(b, h.Func.Block, info)
+	syncMutatedInputs(b, h.Block, info)
 	fmt.Fprintf(b, "%s}\n", indent)
 }
 

@@ -331,6 +331,10 @@ func answerTestPropReads(pkg *ir.Package, fn *ir.Func, params map[*ir.Param]bool
 				changed = true
 				return e, ir.SkipDir
 			}
+			if e := callGivenMethod(pkg, n, params, reads); e != nil {
+				changed = true
+				return e, ir.SkipDir
+			}
 			sel, ok := n.(*ir.Select)
 			if !ok {
 				return n, nil
@@ -498,12 +502,7 @@ func (f *reachFlattener) inlineRecursiveFires(fn *ir.Func) error {
 // wrote site, and each emit of one of that instance's own events the
 // handler its own call site wrote for it, in turn.
 func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst, event string, args []ir.Expr, env map[ir.Symbol]ir.Expr) ([]ir.Stmt, error) {
-	var handler *ir.Func
-	for _, h := range site.Handlers {
-		if h.Name == event && h.Func != nil {
-			handler = h.Func
-		}
-	}
+	handler := site.Handler(event)
 	if handler == nil {
 		return nil, fmt.Errorf("%s: the test fires @%s on `#%s`, whose call site handles none of it", handleCallPos(at), event, writtenID(site))
 	}
@@ -560,6 +559,11 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 			if x.ValueSym != nil {
 				keep[x.ValueSym] = true
 			}
+		case *ir.CallStmt:
+			// Answered below, by the handler the event was given.
+			if raised, _ := ir.Raised(x); raised != nil {
+				keep[raised] = true
+			}
 		}
 		return nil
 	})
@@ -576,14 +580,14 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 		return nil, fmt.Errorf("%s: a test fires @%s on `#%s`, whose handler reads something a test cannot name -- a slot's parameter, a local of the view -- so the test cannot run it through the instance", handleCallPos(at), event, writtenID(site))
 	}
 	declares := func(name string) bool {
-		return slices.ContainsFunc(owner.Events, func(e *ir.EventDecl) bool { return e.Name == name })
+		return owner.EventNamed(name) != nil
 	}
 	var bad error
 	block = ir.RewriteBlocks(block, func(list []ir.Stmt) []ir.Stmt {
 		var out []ir.Stmt
 		for _, s := range list {
-			em, ok := s.(*ir.Emit)
-			if !ok || bad != nil || !declares(em.Name) {
+			event, raise := ir.Raised(s)
+			if event == nil || bad != nil || !declares(event.Name) {
 				out = append(out, s)
 				continue
 			}
@@ -600,14 +604,14 @@ func (f *reachFlattener) inlineFire(at *ir.Call, inst ir.Expr, site *ir.NodeInst
 			if psite == nil || len(ploops) != len(pidxs) {
 				continue
 			}
-			if !slices.ContainsFunc(psite.Handlers, func(h ir.EventHandler) bool { return h.Name == em.Name && h.Func != nil }) {
+			if psite.Handler(event.Name) == nil {
 				continue
 			}
-			eargs := make([]ir.Expr, len(em.Args))
-			for i, a := range em.Args {
+			eargs := make([]ir.Expr, len(raise.Args))
+			for i, a := range raise.Args {
 				eargs[i] = a.Value
 			}
-			sub, err := f.inlineFire(at, parent, psite, em.Name, eargs, loopBindings(f.pkg, ploops, pidxs))
+			sub, err := f.inlineFire(at, parent, psite, event.Name, eargs, loopBindings(f.pkg, ploops, pidxs))
 			if err != nil {
 				bad = err
 				continue
@@ -832,12 +836,7 @@ func (f *reachFlattener) fireTriggers(fn *ir.Func) error {
 		if site == nil || site.Component.In(f.pkg) == nil || site.Component.In(f.pkg).PkgPath() != "" || site.Component.In(f.pkg).Primitive() || len(loops) != len(idxs) {
 			return n, nil
 		}
-		var handler *ir.Func
-		for _, h := range site.Handlers {
-			if h.Name == c.Event && h.Func != nil {
-				handler = h.Func
-			}
-		}
+		handler := site.Handler(c.Event)
 		if handler == nil {
 			bad = fmt.Errorf("%s: the test fires @%s on `#%s`, whose call site handles none of it", handleCallPos(c), c.Event, writtenID(site))
 			return n, nil

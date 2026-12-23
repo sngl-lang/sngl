@@ -49,17 +49,17 @@ stdout 'ok   1 tests, 0 failures'
 import . "sngl:test"
 import ui "sngl:ui"
 
-component Mirror(:text string, :on bool, :pick string, @fired()) ui.node {
+component Mirror(text ref[string] = "", on ref[bool] = false, pick ref[string] = "", fired func() = null) ui.node {
     ui.vbox {
-        ui.input(:value=text, @input(v) { fired() }, @change(v) { fired() })
-        ui.textarea(:value=text, @input(v) { fired() }, @change(v) { fired() })
-        ui.checkbox(:checked=on, label="c", @change(c) { fired() })
-        ui.toggle(:checked=on, @change(c) { fired() })
-        ui.radio(:value=pick, @change(v) { fired() }) {
+        ui.input(value=text, @input(v) { fired() }, @change(v) { fired() })
+        ui.textarea(value=text, @input(v) { fired() }, @change(v) { fired() })
+        ui.checkbox(checked=on, label="c", @change(c) { fired() })
+        ui.toggle(checked=on, @change(c) { fired() })
+        ui.radio(value=pick, @change(v) { fired() }) {
             ui.choice(label="a", value="a")
             ui.choice(label="b", value="b")
         }
-        ui.select(:value=pick, @change(v) { fired() }) {
+        ui.select(value=pick, @change(v) { fired() }) {
             ui.choice(label="a", value="a")
             ui.choice(label="b", value="b")
         }
@@ -74,10 +74,10 @@ component main ui.node {
     var changes = 0
 
     ui.vbox {
-        ui.input #field(:value=text, @input(v) { events += 1 }, @change(v) { changes += 1 })
-        ui.textarea #notes(:value=text, @input(v) { events += 1 }, @change(v) { changes += 1 })
-        ui.checkbox #box(:checked=on, label="c", @change(c) { events += 1 })
-        ui.radio(:value=pick, @change(v) { events += 1 }) {
+        ui.input #field(value=&text, @input(v) { events += 1 }, @change(v) { changes += 1 })
+        ui.textarea #notes(value=&text, @input(v) { events += 1 }, @change(v) { changes += 1 })
+        ui.checkbox #box(checked=&on, label="c", @change(c) { events += 1 })
+        ui.radio(value=&pick, @change(v) { events += 1 }) {
             ui.choice(label="a", value="a")
             ui.choice(label="b", value="b")
         }
@@ -87,7 +87,7 @@ component main ui.node {
             pick = "b"
         })
         for var i = [1] {
-            Mirror(:text=text, :on=on, :pick=pick, @fired { events += 1 })
+            Mirror(text=&text, on=&on, pick=&pick, @fired { events += 1 })
         }
     }
 }
@@ -140,7 +140,7 @@ component main ui.node {
     var events = 0
     var changes = 0
 
-    ui.textarea #notes(:value=text, @input(v) { events += 1 }, @change(v) { changes += 1 })
+    ui.textarea #notes(value=&text, @input(v) { events += 1 }, @change(v) { changes += 1 })
 }
 
 func testCommittingFiresChange(t Test, c main) {
@@ -192,7 +192,7 @@ sha256:a7d95dbf5997905b757a65bbe366507f
   ]
 }
 -- testrun/bubbletea/go/app.sngl/main/1 --
-sha256:b60f08d402d02b9a5500ed457a225390
+sha256:de989a58b94896dbe4211211c2d1dfb6
 {
   "results": [
     {
@@ -218,7 +218,7 @@ sha256:b60f08d402d02b9a5500ed457a225390
   ]
 }
 -- testrun/fyne/go/app.sngl/main/1 --
-sha256:64a7146f675391f983e24e392145e1a0
+sha256:161aa32bde005d2dfe93ed1e7691f9e8
 {
   "results": [
     {
@@ -254,7 +254,7 @@ sha256:85d0e225ea1b6ce1b7515a5f8487952a
   ]
 }
 -- testrun/gtk4/go/app.sngl/main/1 --
-sha256:7e311ab683dd31db0dcc66f926a78f9a
+sha256:d5c52f35b00970c7f1ad93bd85c0564f
 {
   "results": [
     {

@@ -32,82 +32,82 @@ import fyne "sngl:platform/fyne"
 import test "sngl:test"
 import ui "sngl:ui"
 
-component dial(:value int, @change(to int)) ui.node {
+component dial(value ref[int] = 0, change func(to int) = null) ui.node {
     ui.button #up(text="{value}", @click {
-        value += 1
-        change(value)
+        *value += 1
+        change(*value)
     })
 }
 
-component dial[html.platform](value, @change) {
+component dial[html.platform](value, change) {
     ui.button #up(text="{value}", @click {
-        value += 1
-        change(value)
+        *value += 1
+        change(*value)
     })
 }
 
 func dial.change[html.platform](to) {
-    value = to
+    *value = to
     change(to)
 }
 
-component dial[fyne.platform](value, @change) {
+component dial[fyne.platform](value, change) {
     ui.button #up(text="{value}", @click {
-        value += 1
-        change(value)
+        *value += 1
+        change(*value)
     })
 }
 
 func dial.change[fyne.platform](to) {
-    value = to
+    *value = to
     change(to)
 }
 
-component dial[bubbletea.platform](value, @change) {
+component dial[bubbletea.platform](value, change) {
     ui.button #up(text="{value}", @click {
-        value += 1
-        change(value)
+        *value += 1
+        change(*value)
     })
 }
 
 func dial.change[bubbletea.platform](to) {
-    value = to
+    *value = to
     change(to)
 }
 
-component dial[android.platform](value, @change) {
+component dial[android.platform](value, change) {
     ui.button #up(text="{value}", @click {
-        value += 1
-        change(value)
+        *value += 1
+        change(*value)
     })
 }
 
 func dial.change[android.platform](to) {
-    value = to
+    *value = to
     change(to)
 }
 
-component dial[gtk4.platform](value, @change) {
+component dial[gtk4.platform](value, change) {
     ui.button #up(text="{value}", @click {
-        value += 1
-        change(value)
+        *value += 1
+        change(*value)
     })
 }
 
 func dial.change[gtk4.platform](to) {
-    value = to
+    *value = to
     change(to)
 }
 
-component dial[none.platform](value, @change) {
+component dial[none.platform](value, change) {
     ui.button #up(text="{value}", @click {
-        value += 1
-        change(value)
+        *value += 1
+        change(*value)
     })
 }
 
 func dial.change[none.platform](to) {
-    value = to
+    *value = to
     change(to)
 }
 
@@ -115,7 +115,7 @@ component main ui.node {
     var n = 0
     var seen list[int] = []
 
-    dial #d(:value=n, @change(v) { seen.push(v) })
+    dial #d(value=&n, @change(v) { seen.push(v) })
     ui.text #shown(value="{n}")
 }
 

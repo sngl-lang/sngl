@@ -216,7 +216,7 @@ func (st *handleParams) specializePropParams(fn *ir.Func, calls []*ir.Call) bool
 			return nil, false
 		}
 		comp := nodeParam(st.pkg, p)
-		if comp == nil || !slices.ContainsFunc(comp.Props, func(q *ir.Prop) bool { return q.Name == sel.Field }) {
+		if comp == nil || comp.PropNamed(sel.Field) == nil {
 			return nil, false
 		}
 		return p, true

@@ -124,15 +124,9 @@ func formatComponentHoverWithDoc(c *ast.ComponentDecl, doc *ast.Document, opts H
 			fmt.Fprintf(&sb, "\n%s\n", d)
 		}
 	}
-	var params []ast.Param
-	for _, p := range c.Props.Props {
-		if param, ok := p.(ast.Param); ok {
-			params = append(params, param)
-		}
-	}
-	if len(params) > 0 {
+	if len(c.Props.Props) > 0 {
 		sb.WriteString("\n**Params:**\n")
-		for _, p := range params {
+		for _, p := range c.Props.Props {
 			hint := typeExprString(p.Type)
 			if hint == "" {
 				hint = "unknown"

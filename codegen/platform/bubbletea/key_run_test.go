@@ -30,7 +30,7 @@ ui.app(@key(e, stop) {
     ui.vbox {
         ui.button(text="go", @click { pressed += 1 })
         if typing {
-            ui.input(:value=text)
+            ui.input(value=&text)
         }
         ui.text(value=heard)
     }

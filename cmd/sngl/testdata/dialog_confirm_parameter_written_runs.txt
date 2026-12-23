@@ -33,7 +33,7 @@ import win32 "sngl:platform/win32"
 import test "sngl:test"
 import ui "sngl:ui"
 
-component chooser(@pick(n int)) ui.node {
+component chooser(pick func(n int) = null) ui.node {
     ui.button #go(text="go", @click { pick(3) })
 }
 

@@ -29,7 +29,7 @@ func own() int {
     xs.push(3)
     xs[0] = 5
     for var &e = xs {
-        e += 1
+        *e += 1
     }
     var s = Stack{}
     s.add(x)

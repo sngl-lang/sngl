@@ -106,9 +106,9 @@ import ui "sngl:ui"
 
 component block build.family
 
-component text(full string, @click()) block
+component text(full string, click func() = null) block
 
-component pair(a string, @click()) block {
+component pair(a string, click func() = null) block {
     text(full=a)
 }
 

@@ -33,7 +33,7 @@ import gen "sngl:x/gen"
 component language(
     // Kotlin's hard keywords, which no declaration may take. A field or a
     // host's parameter keeps its name and is written in backticks.
-    const reservedWords list[string] = [
+    reservedWords const list[string] = [
         "as",
         "break",
         "class",
@@ -63,7 +63,7 @@ component language(
         "when",
         "while",
     ],
-    const platforms     ...component build.platform,
+    platforms     const ...component build.platform,
 ) build.language
 
 // Names the Kotlin identifier a declaration *is*. The counterpart of

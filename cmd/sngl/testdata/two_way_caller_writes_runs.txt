@@ -34,29 +34,29 @@ import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
-component row(:a int, @done(x int)) ui.node {
+component row(a ref[int] = 0, done func(x int) = null) ui.node {
     ui.button #after(text="after", @click {
-        a = 5
-        done(a)
-        a += 1
+        *a = 5
+        done(*a)
+        *a += 1
     })
     ui.button #bare(text="bare", @click {
-        done(a)
-        a += 1
+        done(*a)
+        *a += 1
     })
 }
 
-component pair(:a int, :b int) ui.node {
+component pair(a ref[int] = 0, b ref[int] = 0) ui.node {
     ui.button #both(text="both", @click {
-        a = 1
-        b += 1
-        a += 1
+        *a = 1
+        *b += 1
+        *a += 1
     })
 }
 
-component through(:a int, @done(x int)) ui.node {
+component through(a ref[int] = 0, done func(x int) = null) ui.node {
     var taps = 0
-    row #in(:a=a, @done(x) { done(x) })
+    row #in(a=a, @done(x) { done(x) })
     ui.button #tap(text="{taps}", @click { taps += 1 })
 }
 
@@ -68,12 +68,12 @@ component page ui.node {
     var v = 3
     var bs = [box{n=3}, box{n=3}]
     ui.text(value="{v}")
-    row #r(:a=v, @done(x) { v = x * 2 })
-    pair #q(:a=v, :b=v)
+    row #r(a=&v, @done(x) { v = x * 2 })
+    pair #q(a=&v, b=&v)
     for var &b = bs {
-        row #p(:a=b.n, @done(x) { b.n = x * 2 })
-        pair #o(:a=b.n, :b=b.n)
-        through #h(:a=b.n, @done(x) { b.n = x * 2 })
+        row #p(a=&b.n, @done(x) { b.n = x * 2 })
+        pair #o(a=&b.n, b=&b.n)
+        through #h(a=&b.n, @done(x) { b.n = x * 2 })
     }
 }
 
@@ -114,7 +114,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:0cf5b97fcc1a60bc0807abc2f53a233a
+sha256:e3e04b28994d14f5245412abe59eeb53
 {
   "results": [
     {
@@ -168,7 +168,7 @@ sha256:adc17d0abea06168942d0f1a6b0b6c7a
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:981aad2df97d7e20b6587c9964ff0345
+sha256:247370cd2600abc8fbc4c378ac8e9aec
 {
   "results": [
     {

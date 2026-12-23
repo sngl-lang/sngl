@@ -28,7 +28,7 @@ component main node {
 
     vbox {
         checkbox #box(label="alone")
-        text(value=box.checked ? "on" : "off")
+        text(value=*box.checked ? "on" : "off")
         checkbox(checked=true, label="starts on")
         for var it = items {
             checkbox(label=it)

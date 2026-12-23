@@ -230,10 +230,10 @@ func (o *outliner) component(c *ir.Component) {
 		return
 	}
 	o.decl(c, c.AST.Pos, symClass, "")
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		o.member(p, symProperty, typeDetail(p.Type))
 	}
-	for _, e := range c.Events {
+	for e := range c.Events() {
 		o.member(e, symEvent, "")
 	}
 	for _, v := range c.Vars {

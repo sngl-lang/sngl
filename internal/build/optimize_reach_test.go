@@ -27,7 +27,7 @@ component %[1]s() ui.node {
     for var t = tags%[1]s {
         ui.text(value=t)
     }
-    ui.select {
+    ui.select(value="") {
         ui.choice(label="a", value="a")
     }
 }
@@ -103,7 +103,7 @@ ui.app {
 			t.Errorf("%s: loop head folded = %v, want %v", name, folded, reached)
 		}
 		listed := false
-		for _, p := range sel.Props {
+		for p := range sel.ValueProps() {
 			listed = listed || p.Name == "options"
 		}
 		if listed != reached {

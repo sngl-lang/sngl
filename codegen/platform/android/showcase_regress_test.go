@@ -207,7 +207,7 @@ ui.app {
 
 // TestSelectRadioDatepickerWidgets guards that the select, radio, and
 // datepicker components render real Compose widgets (not the old TODO stubs /
-// bare Text). select must write its two-way :value on selection.
+// bare Text). select must write its two-way value on selection.
 func TestSelectRadioDatepickerWidgets(t *testing.T) {
 	src := `import . "sngl:ui"
 import . "sngl:time"
@@ -218,16 +218,16 @@ ui.app {
     var size = "medium"
     var dob option[date] = date("2000-01-01")
     vbox {
-        select(placeholder="File.pick", :value=fruit) {
+        select(placeholder="File.pick", value=&fruit) {
             choice(label="Apple", value="Apple")
             choice(label="Banana", value="Banana")
         }
-        radio(direction=horizontal, :value=size) {
+        radio(direction=horizontal, value=&size) {
             choice(label="small", value="small")
             choice(label="medium", value="medium")
             choice(label="large", value="large")
         }
-        datepicker(placeholder="Birthday", :value=dob)
+        datepicker(placeholder="Birthday", value=&dob)
     }
 }`
 	out := compileSrc(t, src, false)
@@ -272,7 +272,7 @@ ui.app {
         card(variant="outlined") {
             text(value="in a card")
         }
-        tabs(:selected=idx) {
+        tabs(selected=&idx) {
             tab(label="One") {
                 text(value="one")
             }

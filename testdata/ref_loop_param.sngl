@@ -10,20 +10,20 @@ struct Bag {
 
 func Bag.zeroedCopy(b Bag) Bag {
     for var &x = b.items {
-        x = 0
+        *x = 0
     }
     return b
 }
 
 func Bag.zero(b ref[Bag]) {
     for var &x = b.items {
-        x = 0
+        *x = 0
     }
 }
 
 func zeroed(xs list[int]) list[int] {
     for var &x = xs {
-        x = 0
+        *x = 0
     }
     return xs
 }

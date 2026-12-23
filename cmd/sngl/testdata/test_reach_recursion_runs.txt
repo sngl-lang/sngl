@@ -62,7 +62,7 @@ stderr 'the recursive component "step" declares state of its own'
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, label string, @hit(n int)) node {
+component step(depth int, label string, hit func(n int) = null) node {
     func twice(n int) int {
         return n * 2
     }
@@ -117,7 +117,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(n int)) node {
+component step(depth int, hit func(n int) = null) node {
     var hits = 0
     func bump() {
         hits = hits + 1
@@ -172,7 +172,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, label string, @hit(n int)) node {
+component step(depth int, label string, hit func(n int) = null) node {
     func twice(n int) int {
         return n * 2
     }

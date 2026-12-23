@@ -33,16 +33,16 @@ import macro "sngl:macro"
 import test "sngl:test"
 import ui "sngl:ui"
 
-component row(:v int) ui.node {
+component row(v ref[int] = 0) ui.node {
     var got = 0
 
     #[macro.untracked]
     func setAndGet() int {
-        v += 1
-        return v
+        *v += 1
+        return *v
     }
 
-    ui.button #b(text="{got} {v}", @click { got = setAndGet() + setAndGet() + v })
+    ui.button #b(text="{got} {v}", @click { got = setAndGet() + setAndGet() + *v })
 }
 
 struct box {
@@ -53,9 +53,9 @@ component page ui.node {
     var v = 1
     var bs = [box{n=1}, box{n=1}]
     ui.text(value="{v}")
-    row #r(:v=v)
+    row #r(v=&v)
     for var &b = bs {
-        row #p(:v=b.n)
+        row #p(v=&b.n)
     }
 }
 
@@ -80,7 +80,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:9e56c54196536c247487a50811b5b8c5
+sha256:0e3231aa7b8f5a575fe21d3f997fb6be
 {
   "results": [
     {
@@ -110,7 +110,7 @@ sha256:016ef28862b5bdc3b7f8894b05729bb6
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:fe4ecff9d6aebbc7e212807a52e8ebd2
+sha256:23d261161a43d1b0c96855d73cb367f6
 {
   "results": [
     {

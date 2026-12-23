@@ -162,7 +162,6 @@ func (st *instanceSlots) specialize(n *ir.NodeInst) error {
 	st.copies[key] = append(st.copies[key], slotVariant{shape, copyOf})
 	st.recordOrigins(body, copyOf.Stmts)
 	copyOf.Props = append(copyOf.Props, lifted.Props...)
-	copyOf.Events = append(copyOf.Events, lifted.Events...)
 	copyOf.Stmts = substituteSlotsCloning(st.pkg, copyOf.Stmts, n, st.cloneRecording)
 	n.Children = nil
 	n.Slots = nil
@@ -297,11 +296,9 @@ func declaredWithin(stmts []ir.Stmt) map[ir.Symbol]bool {
 					out[p] = true
 				}
 			}
-			for _, h := range x.Handlers {
-				if h.Func != nil {
-					for _, p := range h.Func.Params {
-						out[p] = true
-					}
+			for h := range x.Handlers() {
+				for _, p := range h.Func().Params {
+					out[p] = true
 				}
 			}
 		case *ir.Lambda:
@@ -373,12 +370,11 @@ func cloneComponent(pkg *ir.Package, comp *ir.Component, name string, body []ir.
 			}
 		}
 	}
-	out.Events = slices.Clone(comp.Events)
 
 	for _, v := range out.Vars {
 		v.Init = renameInExpr(pkg, v.Init, nil, syms)
 	}
-	for _, p := range out.Props {
+	for p := range out.ValueProps() {
 		p.Default = renameInExpr(pkg, p.Default, nil, syms)
 	}
 	for _, f := range out.Funcs {

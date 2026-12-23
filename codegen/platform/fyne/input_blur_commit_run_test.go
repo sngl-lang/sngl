@@ -11,7 +11,7 @@ var order = ""
 
 ui.app {
     ui.vbox {
-        ui.input #field(:value=text, @change(v) {
+        ui.input #field(value=&text, @change(v) {
             changes += 1
             order = order + "c"
         }, @submit { order = order + "s" })

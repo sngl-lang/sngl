@@ -375,8 +375,7 @@ func _run() int {
 }
 
 func _step() {
-	var __lt0 int = 0
-	if !(C.g_main_context_iteration(nil, C.int(__lt0)) != 0) {
+	if !(C.g_main_context_iteration(nil, C.int(0)) != 0) {
 		C.g_usleep(C.gulong(1000))
 	}
 }
@@ -577,8 +576,7 @@ func _rtToplevelSetVisible(w *C.GtkWidget, visible bool) {
 				if visible {
 					C.gtk_window_present((*(win)))
 				} else {
-					var __lt0 int = 0
-					C.gtk_widget_set_visible((*C.GtkWidget)(unsafe.Pointer((*(win)))), C.int(__lt0))
+					C.gtk_widget_set_visible((*C.GtkWidget)(unsafe.Pointer((*(win)))), C.int(0))
 				}
 			}
 		}
@@ -994,17 +992,16 @@ func _applyLook(w *C.GtkWidget, look Look) {
 	h := _lookOf(w)
 	if look.Hidden && !h.Hidden {
 		h.Visible0 = (C.gtk_widget_get_visible(w) != 0)
-		var __lt2 int = 0
-		C.gtk_widget_set_visible(w, C.int(__lt2))
+		C.gtk_widget_set_visible(w, C.int(0))
 	} else {
 		if !look.Hidden && h.Hidden {
-			var __lt3 int
+			var __lt2 int
 			if h.Visible0 {
-				__lt3 = 1
+				__lt2 = 1
 			} else {
-				__lt3 = 0
+				__lt2 = 0
 			}
-			C.gtk_widget_set_visible(w, C.int(__lt3))
+			C.gtk_widget_set_visible(w, C.int(__lt2))
 		}
 	}
 	h.Hidden = look.Hidden
@@ -1283,8 +1280,7 @@ func _windowFor(app **C.GApplication) *C.GtkWidget {
 }
 
 func _closeRequest(win C.gpointer, box C.gpointer) bool {
-	var __lt0 int = 0
-	C.gtk_widget_set_visible((*C.GtkWidget)(unsafe.Pointer(win)), C.int(__lt0))
+	C.gtk_widget_set_visible((*C.GtkWidget)(unsafe.Pointer(win)), C.int(0))
 	_toplevelHidden((*C.GtkWidget)(unsafe.Pointer(box)))
 	t := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {
@@ -1984,8 +1980,7 @@ func _lookSizeLabel(w *C.GtkWidget, wrap int) {
 		l.LabelHeight = l.Height
 		_setLookState(w, l)
 		if (l.Width > 0) && (wrap != 1) {
-			var __lt0 int = 1
-			C.gtk_label_set_wrap((*C.GtkLabel)(unsafe.Pointer(w)), C.int(__lt0))
+			C.gtk_label_set_wrap((*C.GtkLabel)(unsafe.Pointer(w)), C.int(1))
 		}
 		C.gtk_widget_queue_resize(w)
 	}
@@ -4720,9 +4715,9 @@ package main
 #include "sngl_shims.h"
 #include <stdint.h>
 
-extern void snglCallback_gpointer__void_f6f1fad73792(gpointer, void *);
-extern void snglCallback_gpointer_gpointer__void_f6f1fad73792(gpointer, gpointer, void *);
-extern void snglCallback_void__void_f6f1fad73792(void *);
+extern void snglCallback_gpointer__void_04a3aafa182d(gpointer, void *);
+extern void snglCallback_gpointer_gpointer__void_04a3aafa182d(gpointer, gpointer, void *);
+extern void snglCallback_void__void_04a3aafa182d(void *);
 extern void snglStatic__canvasDraw(GtkWidget *, cairo_t *, int, int, gpointer);
 extern void snglStatic__imagePressed(gpointer, int, double, double, gpointer);
 extern int snglStatic__onSignal(gpointer);
@@ -4745,7 +4740,7 @@ extern int snglStatic__labelMode(GtkWidget *);
 extern void snglStatic__labelMeasure(GtkWidget *, int, int, int *, int *, int *, int *);
 extern void snglStatic__labelAllocate(GtkWidget *, int, int, int);
 extern void snglStatic__menuActivate(gpointer, gpointer, gpointer);
-extern void snglRelease_f6f1fad73792(void *);
+extern void snglRelease_04a3aafa182d(void *);
 
 static void *sngl_context(uintptr_t i) { return (void *)i; }
 */
@@ -4779,44 +4774,44 @@ func snglClosure(ctx unsafe.Pointer) any {
 // A value C holds is registered as a closure is, and let go the same way.
 func snglRelease(ctx unsafe.Pointer) { cbind.Release(int(uintptr(ctx)) - snglContextBase) }
 
-//export snglRelease_f6f1fad73792
-func snglRelease_f6f1fad73792(ctx unsafe.Pointer) { snglRelease(ctx) }
+//export snglRelease_04a3aafa182d
+func snglRelease_04a3aafa182d(ctx unsafe.Pointer) { snglRelease(ctx) }
 
 // snglReleasePtr is snglRelease as the function pointer C calls.
-func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_f6f1fad73792) }
+func snglReleasePtr() *[0]byte { return (*[0]byte)(C.snglRelease_04a3aafa182d) }
 
-//export snglCallback_gpointer__void_f6f1fad73792
-func snglCallback_gpointer__void_f6f1fad73792(a0 C.gpointer, ctx unsafe.Pointer) {
+//export snglCallback_gpointer__void_04a3aafa182d
+func snglCallback_gpointer__void_04a3aafa182d(a0 C.gpointer, ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func(C.gpointer))
 	if ok {
 		fn(a0)
 	}
 }
 
-// snglCallback_gpointer__voidPtr is snglCallback_gpointer__void_f6f1fad73792 as the function pointer C calls.
-func snglCallback_gpointer__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_gpointer__void_f6f1fad73792) }
+// snglCallback_gpointer__voidPtr is snglCallback_gpointer__void_04a3aafa182d as the function pointer C calls.
+func snglCallback_gpointer__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_gpointer__void_04a3aafa182d) }
 
-//export snglCallback_gpointer_gpointer__void_f6f1fad73792
-func snglCallback_gpointer_gpointer__void_f6f1fad73792(a0 C.gpointer, a1 C.gpointer, ctx unsafe.Pointer) {
+//export snglCallback_gpointer_gpointer__void_04a3aafa182d
+func snglCallback_gpointer_gpointer__void_04a3aafa182d(a0 C.gpointer, a1 C.gpointer, ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func(C.gpointer, C.gpointer))
 	if ok {
 		fn(a0, a1)
 	}
 }
 
-// snglCallback_gpointer_gpointer__voidPtr is snglCallback_gpointer_gpointer__void_f6f1fad73792 as the function pointer C calls.
-func snglCallback_gpointer_gpointer__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_gpointer_gpointer__void_f6f1fad73792) }
+// snglCallback_gpointer_gpointer__voidPtr is snglCallback_gpointer_gpointer__void_04a3aafa182d as the function pointer C calls.
+func snglCallback_gpointer_gpointer__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_gpointer_gpointer__void_04a3aafa182d) }
 
-//export snglCallback_void__void_f6f1fad73792
-func snglCallback_void__void_f6f1fad73792(ctx unsafe.Pointer) {
+//export snglCallback_void__void_04a3aafa182d
+func snglCallback_void__void_04a3aafa182d(ctx unsafe.Pointer) {
 	fn, ok := snglClosure(ctx).(func())
 	if ok {
 		fn()
 	}
 }
 
-// snglCallback_void__voidPtr is snglCallback_void__void_f6f1fad73792 as the function pointer C calls.
-func snglCallback_void__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void__void_f6f1fad73792) }
+// snglCallback_void__voidPtr is snglCallback_void__void_04a3aafa182d as the function pointer C calls.
+func snglCallback_void__voidPtr() *[0]byte { return (*[0]byte)(C.snglCallback_void__void_04a3aafa182d) }
 
 // snglStatic__canvasDrawFn is the program's function C calls snglStatic__canvasDraw for, which the call handing it to C sets.
 var snglStatic__canvasDrawFn func(*C.GtkWidget, *C.cairo_t, int, int, C.gpointer)
@@ -5184,4 +5179,4 @@ static inline void snglFree_g_free(void *p) {
 
 #endif
 -- run/go/gtk4 --
-pass sha256:2c83c366a24b48182da13d7720b87c0b
+pass sha256:55114c03a6b3c38066243aab6f70f210

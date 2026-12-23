@@ -34,4 +34,4 @@ import gen "sngl:x/gen"
     unreadLocals,
 )]
 #[gen.name("none")]
-component language(const platforms ...component build.platform) build.language
+component language(platforms const ...component build.platform) build.language

@@ -104,7 +104,7 @@ func (w *rebuildWalker) node(inst *ir.NodeInst, scope rebuildScope) {
 		return
 	}
 	args := instArgs(inst)
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		a, supplied := args[p.Name]
 		if !supplied {
 			continue
@@ -164,8 +164,8 @@ func (w *rebuildWalker) descend(inst *ir.NodeInst, args map[string]rebuildArg, s
 // parameter was bound to, which is what makes the answer transitive.
 func (w *rebuildWalker) bindings(comp *ir.Component, args map[string]rebuildArg, env map[string]*ir.Type) map[string]*ir.Type {
 	out := map[string]*ir.Type{}
-	for _, p := range comp.Props {
-		if !p.Type.HasTypeParam() {
+	for p := range comp.ValueProps() {
+		if !p.Holds().HasTypeParam() {
 			continue
 		}
 		a, supplied := args[p.Name]
@@ -178,7 +178,7 @@ func (w *rebuildWalker) bindings(comp *ir.Component, args map[string]rebuildArg,
 		if t == nil || t.Kind == ir.TypeInvalid || t.HasTypeParam() {
 			continue
 		}
-		ir.BindTypeParams(p.Type, t, out)
+		ir.BindTypeParams(p.Holds(), t, out)
 	}
 	for _, tp := range comp.TypeParams {
 		if tp.Default == nil {
@@ -298,14 +298,14 @@ type rebuildArg struct {
 func instArgs(inst *ir.NodeInst) map[string]rebuildArg {
 	comp := inst.Component.Raw
 	var ordered []*ir.Prop
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Wildcard == "" {
 			ordered = append(ordered, p)
 		}
 	}
 	out := make(map[string]rebuildArg, len(inst.Props))
 	positional := 0
-	for _, a := range inst.Props {
+	for a := range inst.ValueProps() {
 		name := a.Name
 		if name == "" {
 			if positional < len(ordered) {
@@ -319,13 +319,7 @@ func instArgs(inst *ir.NodeInst) map[string]rebuildArg {
 		if _, dup := out[name]; dup {
 			continue
 		}
-		out[name] = rebuildArg{value: a.Value, pos: a.NamePos}
-	}
-	for _, b := range inst.Bindings {
-		if _, dup := out[b.PropName]; dup {
-			continue
-		}
-		out[b.PropName] = rebuildArg{value: b.Target, pos: b.NamePos}
+		out[name] = rebuildArg{value: a.Read(), pos: a.NamePos}
 	}
 	return out
 }

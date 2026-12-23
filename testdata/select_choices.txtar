@@ -19,7 +19,7 @@ var pick = "Apple"
 
 ui.app {
     ui.vbox {
-        ui.select(:value=pick, placeholder="Pick") {
+        ui.select(value=&pick, placeholder="Pick") {
             ui.choice(label="None", value="None")
             for var f = fruits {
                 ui.choice(label=f, value=f)

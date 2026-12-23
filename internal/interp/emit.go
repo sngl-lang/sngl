@@ -2,8 +2,8 @@ package interp
 
 import "duckfam.us/sngl/ir"
 
-// emit runs the handler the call site supplied for the event a component
-// emitted.
+// raise runs the handler the call site supplied for the event a component
+// raised.
 //
 // This used to be `return nil // no-op in headless tests`, which is invisible
 // while every component a fixture places is a leaf the interpreter renders
@@ -16,10 +16,7 @@ import "duckfam.us/sngl/ir"
 // The handler belongs to the call site, so it runs in the call site's scope:
 // the emitting component's env is where `tick()` is written, and the enclosing
 // env is where `outer += 1` has to land.
-func (env *Env) emit(n *ir.Emit) error {
-	if n == nil {
-		return nil
-	}
+func (env *Env) raise(event string, args []ir.CallArg) error {
 	for e := env; e != nil; e = e.parent {
 		if e.inst == nil {
 			continue
@@ -29,20 +26,11 @@ func (env *Env) emit(n *ir.Emit) error {
 		// further out named a different declaration's. So this loop finds one
 		// frame and then stops, whether or not it subscribed -- an emit with no
 		// subscriber goes nowhere, which is what passInlinePure does with it.
-		h := handlerNamed(e.inst, n.Name)
-		if h == nil || h.Func == nil || e.parent == nil {
+		h := e.inst.Handler(event)
+		if h == nil || e.parent == nil {
 			return nil
 		}
-		return e.parent.runHandler(h.Func, env, n.Args)
-	}
-	return nil
-}
-
-func handlerNamed(inst *ir.NodeInst, name string) *ir.EventHandler {
-	for i := range inst.Handlers {
-		if inst.Handlers[i].Name == name {
-			return &inst.Handlers[i]
-		}
+		return e.parent.runHandler(h, env, args)
 	}
 	return nil
 }
@@ -62,13 +50,7 @@ func handlerNamed(inst *ir.NodeInst, name string) *ir.EventHandler {
 // Only through mount copies: a test's subtest runs against a snapshot of its
 // parent's state as well, which it must not write back to.
 func (env *Env) runHandler(fn *ir.Func, argEnv *Env, args []ir.CallArg) error {
-	if env.mountCopy {
-		env.writeBackMountCopies()
-		for o := env; o.mountCopy && o.origin != nil; o = o.origin {
-			env.refreshFrom(o.origin)
-		}
-		defer env.writeBackMountCopies()
-	}
+	defer env.enterMountCopy()()
 	for i, p := range fn.Params {
 		if i >= len(args) || args[i].Value == nil {
 			env.Set(p, nil)
@@ -92,6 +74,47 @@ func (env *Env) runHandler(fn *ir.Func, argEnv *Env, args []ir.CallArg) error {
 		}
 	}
 	return nil
+}
+
+// enterMountCopy brings env up to date with the scopes it is a mount copy of,
+// for a body about to run in it, and answers with what hands them back what the
+// body wrote.
+func (env *Env) enterMountCopy() func() {
+	if !env.mountCopy {
+		return func() {}
+	}
+	env.writeBackMountCopies()
+	for o := env; o.mountCopy && o.origin != nil; o = o.origin {
+		env.refreshFrom(o.origin)
+	}
+	return env.writeBackMountCopies
+}
+
+// eventGiven reports whether the call site of the instance this runs in gave
+// its event name a function: a handler it wrote, or one by name that is not
+// null (ir.Arg.Named). The instance is the one raise would answer to.
+func (env *Env) eventGiven(name string) (bool, error) {
+	for e := env; e != nil; e = e.parent {
+		if e.inst == nil {
+			continue
+		}
+		h := e.inst.HandlerArg(name)
+		if h == nil || e.parent == nil {
+			return false, nil
+		}
+		fn := h.Named()
+		if fn == nil {
+			return true, nil
+		}
+		if id, ok := fn.(*ir.Ident); ok {
+			if own, ok := id.Sym.Raw.(*ir.Param); ok && own.Event {
+				return e.parent.eventGiven(own.Name)
+			}
+		}
+		v, err := e.parent.Eval(fn)
+		return v != nil, err
+	}
+	return false, nil
 }
 
 // writeBackMountCopies carries what env wrote to each scope it is a mount copy

@@ -26,7 +26,7 @@ func BlockLoops(s Stmt, b *[]Stmt, loops []*For) []*For {
 func ReportsAtRoot(body []Stmt, event string) bool {
 	for _, s := range body {
 		if n, ok := s.(*NodeInst); ok {
-			return slices.ContainsFunc(n.Handlers, func(h EventHandler) bool { return h.Name == event })
+			return n.Handler(event) != nil
 		}
 	}
 	return false
@@ -77,12 +77,12 @@ func PressedNode(body []Stmt, event string) (node *NodeInst, loop *For, fires st
 // pressFires is what pressing n fires where a handler or a callback taking
 // nothing emits event with index, or "".
 func pressFires(n *NodeInst, event string, index *LoopVar) string {
-	for _, h := range n.Handlers {
-		if h.Func != nil && EmittedIndex(h.Func.Block, event) == index {
+	for h := range n.Handlers() {
+		if EmittedIndex(h.Func().Block, event) == index {
 			return h.Name
 		}
 	}
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if l, ok := p.Value.(*Lambda); ok && l.Func != nil && len(l.Func.Params) == 0 && EmittedIndex(l.Func.Block, event) == index {
 			return "click"
 		}

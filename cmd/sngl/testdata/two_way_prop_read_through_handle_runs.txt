@@ -23,7 +23,7 @@ import test "sngl:test"
 import ui "sngl:ui"
 
 func grab(x ui.input) string {
-    var v = x.value
+    var v = *x.value
     return v
 }
 
@@ -40,14 +40,14 @@ func caption(x ui.text) string {
 }
 
 func shout(x ui.input) {
-    x.value = x.value + "!"
+    *x.value = *x.value + "!"
 }
 
 component row(start string) ui.node {
     var name = start
     var got = "none"
 
-    ui.input #f(:value=name)
+    ui.input #f(value=&name)
     ui.button #read(text="read", @click { got = grab(f) })
     ui.text #seen(value=got)
 }
@@ -57,18 +57,18 @@ component held ui.node {
     var got = "none"
     var typed = "none"
 
-    ui.input #f(:value=name, @input { typed = grab(f) })
+    ui.input #f(value=&name, @input { typed = grab(f) })
     ui.input #g()
     ui.text #t(value="cap {name}")
     ui.button #plain(text="plain", @click {
         var h = f
-        got = h.value
+        got = *h.value
     })
     ui.button #local(text="local", @click {
         var h = f
         if name != "" {
             var h2 = h
-            got = h2.value
+            got = *h2.value
         }
     })
     ui.button #shown(text="shown", @click { got = grab(f) })
@@ -77,8 +77,8 @@ component held ui.node {
     ui.button #text(text="text", @click { got = caption(t) })
     ui.button #write(text="write", @click {
         var h = f
-        h.value = "zed"
-        got = h.value
+        *h.value = "zed"
+        got = *h.value
     })
     ui.button #shouted(text="shouted", @click {
         shout(f)

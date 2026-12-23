@@ -63,7 +63,7 @@ component shell ui.surface {
                 ui.text(value="own", style={color=#00ff00})
                 ui.button(text="inner")
             }
-            ui.popover #pop(:open=opened, style={background=#ffff00, color=#0000ff}) {
+            ui.popover #pop(open=&opened, style={background=#ffff00, color=#0000ff}) {
                 ui.text(value="popped")
             }
         }

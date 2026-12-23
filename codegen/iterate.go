@@ -2,6 +2,7 @@ package codegen
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 
 	"duckfam.us/sngl/ir"
@@ -23,7 +24,6 @@ type ViewCtx struct {
 type ComponentCtx struct {
 	Component *ir.Component
 	Props     []*ir.Prop
-	Events    []*ir.EventDecl
 	Vars      []*ir.Var
 	Funcs     []*ir.Func
 	Body      []ir.Stmt
@@ -59,8 +59,7 @@ func componentsFor(comps []*ir.Component) []*ComponentCtx {
 		}
 		cc := &ComponentCtx{
 			Component: c,
-			Props:     c.Props,
-			Events:    c.Events,
+			Props:     slices.Collect(c.ValueProps()),
 			Vars:      c.Vars,
 			Funcs:     c.Funcs,
 			Body:      c.Stmts,
@@ -154,7 +153,7 @@ func walkVisual(stmts []ir.Stmt, fn func(*ir.NodeInst, int) bool, depth int) {
 					walkVisual(*b, fn, depth+1)
 				}
 			}
-		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 			*ir.Break, *ir.Continue:
 			// Not a visual statement; nothing to visit.
 		default:
@@ -196,7 +195,7 @@ func WildcardProps(pkg *ir.Package, n *ir.NodeInst) map[string]ir.Expr {
 		if dp.Wildcard == "" {
 			continue
 		}
-		for _, p := range n.Props {
+		for p := range n.ValueProps() {
 			if p.Name != dp.Name {
 				continue
 			}
@@ -217,16 +216,6 @@ func WildcardProps(pkg *ir.Package, n *ir.NodeInst) map[string]ir.Expr {
 		}
 	}
 	return out
-}
-
-// NodeHandler returns the event handler with the given name, or nil.
-func NodeHandler(n *ir.NodeInst, name string) *ir.EventHandler {
-	for i := range n.Handlers {
-		if n.Handlers[i].Name == name {
-			return &n.Handlers[i]
-		}
-	}
-	return nil
 }
 
 // StyleField is one entry of a NodeInst's `style=` struct literal. Returned as

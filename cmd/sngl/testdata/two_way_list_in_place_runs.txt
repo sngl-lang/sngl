@@ -181,7 +181,7 @@ import gtk4 "sngl:platform/gtk4"
 import test "sngl:test"
 import ui "sngl:ui"
 
-component editor(:tags list[string]) ui.node {
+component editor(tags ref[list[string]] = []) ui.node {
     var taps = 0
     ui.text #n(value="{tags.format(",")} {taps}")
     ui.button #add(text="add", @click {
@@ -195,9 +195,9 @@ component editor(:tags list[string]) ui.node {
         }
     })
     ui.button #put(text="put", @click { tags.insert(0, "first") })
-    ui.button #set(text="set", @click { tags[0] = "zero" })
+    ui.button #set(text="set", @click { (*tags)[0] = "zero" })
     ui.button #reset(text="reset", @click {
-        tags = ["z"]
+        *tags = ["z"]
         tags.push("y")
         taps = tags.length()
     })
@@ -211,9 +211,9 @@ struct post {
 component page ui.node {
     var one = ["a", "b"]
     var posts = [post{tags=["x", "b"]}, post{tags=["y"]}]
-    editor #e(:tags=one)
+    editor #e(tags=&one)
     for var &p = posts {
-        editor #p(:tags=p.tags)
+        editor #p(tags=&p.tags)
     }
 }
 
@@ -264,9 +264,9 @@ c.main #cgtk4 {
 import test "sngl:test"
 import ui "sngl:ui"
 
-component editor(:tags list[string]) ui.node {
+component editor(tags ref[list[string]] = []) ui.node {
     var seen = 0
-    effect(on=tags, @update(v) { seen += 100 }, @insert(i, v) { seen += 1 })
+    effect(on=*tags, @update(v) { seen += 100 }, @insert(i, v) { seen += 1 })
     ui.text #n(value="{seen}")
     ui.button #add(text="add", @click { tags.push("n") })
 }
@@ -275,7 +275,7 @@ component page ui.node {
     var one = ["a", "b"]
     var log list[string]
     effect(on=one, @update(v) { log.push("u") }, @insert(i, v) { log.push("+{i}{v}") }, @remove(i, v) { log.push("-{i}{v}") })
-    editor #e(:tags=one)
+    editor #e(tags=&one)
 }
 
 func testAnInsertIsReported(t test.Test, c page) {
@@ -297,7 +297,7 @@ struct item {
     tags list[string]
 }
 
-component row(:it item) ui.node {
+component row(it ref[item]) ui.node {
     var taps = 0
     ui.button #b(text="{it.done} {it.tags.length()} {taps}", @click {
         it.done = true
@@ -309,7 +309,7 @@ component row(:it item) ui.node {
 component page ui.node {
     var items = [item{done=false, tags=[]}, item{done=false, tags=[]}]
     for var &i = items {
-        row #r(:it=i)
+        row #r(it=i)
     }
 }
 
@@ -337,7 +337,7 @@ struct box {
     xs list[int]
 }
 
-component row(:xs list[int]) ui.node {
+component row(xs ref[list[int]] = []) ui.node {
     var taps = 0
     var at = side.left
     func addOne() {
@@ -345,7 +345,7 @@ component row(:xs list[int]) ui.node {
     }
     func total() int {
         var n = 0
-        for var x = xs {
+        for var x = *xs {
             n += x
         }
         return n
@@ -380,7 +380,7 @@ component row(:xs list[int]) ui.node {
         }
     })
     ui.button #replaced(text="replaced", @click {
-        xs = [5]
+        *xs = [5]
         if taps == 0 {
             xs.push(6)
         }
@@ -393,7 +393,7 @@ component row(:xs list[int]) ui.node {
             left { xs.push(2) }
             right { xs.push(3) }
         }
-        xs[0] = 8
+        (*xs)[0] = 8
     })
     ui.button #early(text="early", @click {
         xs.push(1)
@@ -404,9 +404,9 @@ component row(:xs list[int]) ui.node {
         xs.push(3)
     })
     ui.button #nested(text="nested", @click {
-        xs = [4]
+        *xs = [4]
         if taps == 0 {
-            xs = [5]
+            *xs = [5]
             addOne()
         }
         xs.remove(0)
@@ -426,7 +426,7 @@ struct job {
     tags list[string]
 }
 
-component sheet(:j job, :m map[string, int]) ui.node {
+component sheet(j ref[job], m ref[map[string, int]]) ui.node {
     func stamp() {
         j.n += 10
     }
@@ -442,11 +442,11 @@ component sheet(:j job, :m map[string, int]) ui.node {
         j.tags.push("y")
     })
     ui.button #entries(text="{m.length()}", @click {
-        m["a"] = 1
+        (*m)["a"] = 1
         if m.length() == 1 {
-            m["b"] = 2
+            (*m)["b"] = 2
         }
-        m["a"] = m["a"] + m.length()
+        (*m)["a"] = (*m)["a"] + m.length()
     })
 }
 
@@ -460,12 +460,12 @@ component page ui.node {
     var bs = [box{id=1, xs=[3]}, box{id=2, xs=[9]}]
     var one = [9]
     for var &b = bs {
-        row #r(:xs=b.xs)
+        row #r(xs=&b.xs)
     }
     for var &d = desks {
-        sheet #h(:j=d.j, :m=d.m)
+        sheet #h(j=&d.j, m=&d.m)
     }
-    row #s(:xs=one)
+    row #s(xs=&one)
 }
 
 func testCall(t test.Test, c page) {
@@ -576,7 +576,7 @@ func answer(r http.Request) option[http.Response] {
     return http.Response{status=200, headers={}, body=r.url}
 }
 
-component row(:xs list[int]) ui.node {
+component row(xs ref[list[int]] = []) ui.node {
     ui.button #slow(text="slow", @click {
         xs.push(1)
         var r = http.get("http://dex/k")
@@ -592,7 +592,7 @@ struct box {
 component page ui.node {
     var bs = [box{xs=[9]}]
     for var &b = bs {
-        row #r(:xs=b.xs)
+        row #r(xs=&b.xs)
     }
 }
 
@@ -621,7 +621,7 @@ struct tree {
     ks list[leaf]
 }
 
-component row(:t tree) ui.node {
+component row(t ref[tree]) ui.node {
     var taps = 0
     ui.button #a(text="{taps}", @click {
         t.ks[0].xs.push(7)
@@ -633,7 +633,7 @@ component page ui.node {
     var ts = [tree{ks=[leaf{xs=[1]}]}]
     ui.text(value="{ts.length()}")
     for var &b = ts {
-        row #r(:t=b)
+        row #r(t=b)
     }
 }
 
@@ -667,7 +667,7 @@ struct tree {
     ks map[string, leaf]
 }
 
-component row(:t tree) ui.node {
+component row(t ref[tree]) ui.node {
     var taps = 0
     ui.button #a(text="{taps}", @click {
         t.ks["a"].xs.push(7)
@@ -679,7 +679,7 @@ component page ui.node {
     var ts = [tree{ks={a=leaf{xs=[1]}}}]
     ui.text(value="{ts.length()}")
     for var &b = ts {
-        row #r(:t=b)
+        row #r(t=b)
     }
 }
 
@@ -700,7 +700,7 @@ c.main #cgtk4 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:572b753f47f45534ac809d7196c3a6b2
+sha256:3fcefe80b2a0ecfbd5f88803bfba7f9b
 {
   "results": [
     {
@@ -722,7 +722,7 @@ sha256:572b753f47f45534ac809d7196c3a6b2
   ]
 }
 -- testrun/android/kotlin/deep.sngl/page/1 --
-sha256:08180da5b833996941d112a7e25e612c
+sha256:26c5b99036a773e32801fc3586786d78
 {
   "results": [
     {
@@ -732,7 +732,7 @@ sha256:08180da5b833996941d112a7e25e612c
   ]
 }
 -- testrun/android/kotlin/deepmap.sngl/page/1 --
-sha256:c1439aa5062a9ff691c8d2942da06831
+sha256:286e933419cf5b3923fb6a83e3f4fea9
 {
   "results": [
     {
@@ -742,7 +742,7 @@ sha256:c1439aa5062a9ff691c8d2942da06831
   ]
 }
 -- testrun/android/kotlin/heard.sngl/page/1 --
-sha256:642ed831c39f5864bcbd4521d862505f
+sha256:ce138b722db8675d936f3d4c3075539d
 {
   "results": [
     {
@@ -752,7 +752,7 @@ sha256:642ed831c39f5864bcbd4521d862505f
   ]
 }
 -- testrun/android/kotlin/order.sngl/page/1 --
-sha256:04835124347149f8c740945866e508c1
+sha256:b704ce68e322cb675728437a756ef03c
 {
   "results": [
     {
@@ -802,7 +802,7 @@ sha256:04835124347149f8c740945866e508c1
   ]
 }
 -- testrun/android/kotlin/record.sngl/page/1 --
-sha256:8618a238ebc3dc2400df0228fa52b3ca
+sha256:d60185548c86282ee8cd76c4cc99e012
 {
   "results": [
     {
@@ -812,7 +812,7 @@ sha256:8618a238ebc3dc2400df0228fa52b3ca
   ]
 }
 -- testrun/android/kotlin/waits.sngl/page/1 --
-sha256:a3a8b839890152c14d7f82513e9a2f31
+sha256:1c5955c3e24975fb11a9af6d7585e906
 {
   "results": [
     {
@@ -1066,7 +1066,7 @@ sha256:a0f3e6895568689cf44a0f2ab9cd8ed8
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:c9b7d6dbe35ae2d3539de4ea0c853dce
+sha256:b6daf1b3676a06c27ace093f133725dc
 {
   "results": [
     {
@@ -1088,7 +1088,7 @@ sha256:c9b7d6dbe35ae2d3539de4ea0c853dce
   ]
 }
 -- testrun/gtk4/c/deep.sngl/page/1 --
-sha256:375709a2f1452023566538e10270b7e7
+sha256:95d3178523f406c9158132518392dd6c
 {
   "results": [
     {
@@ -1098,7 +1098,7 @@ sha256:375709a2f1452023566538e10270b7e7
   ]
 }
 -- testrun/gtk4/c/deepmap.sngl/page/1 --
-sha256:67016232176a821be6d4b189a6f34393
+sha256:fa703de888ebb904272a3b7db5d38978
 {
   "results": [
     {
@@ -1108,7 +1108,7 @@ sha256:67016232176a821be6d4b189a6f34393
   ]
 }
 -- testrun/gtk4/c/order.sngl/page/1 --
-sha256:c565717bc7372171e7a6726ea0409421
+sha256:17158beac95503dceab2572979f88a91
 {
   "results": [
     {

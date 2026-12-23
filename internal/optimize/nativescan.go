@@ -77,7 +77,7 @@ func pkgHasNativeCall(pkg *ir.Package, cfg *Config) bool {
 	}
 	scanStmts(pkg.Body, visit)
 	for _, comp := range pkg.Components {
-		for _, p := range comp.Props {
+		for p := range comp.ValueProps() {
 			scanExprs(p.Default)
 		}
 		for _, v := range comp.Vars {
@@ -121,13 +121,11 @@ func scanStmts(stmts []ir.Stmt, visit func(ir.Expr)) {
 func scanStmt(s ir.Stmt, visit func(ir.Expr)) {
 	switch n := s.(type) {
 	case *ir.NodeInst:
-		for _, p := range n.Props {
+		for p := range n.ValueProps() {
 			scanExpr(p.Value, visit)
 		}
-		for _, h := range n.Handlers {
-			if h.Func != nil {
-				scanStmts(h.Func.Block, visit)
-			}
+		for h := range n.Handlers() {
+			scanStmts(h.Func().Block, visit)
 		}
 		scanExpr(n.Key, visit)
 		scanExpr(n.Ref, visit)
@@ -164,10 +162,6 @@ func scanStmt(s ir.Stmt, visit func(ir.Expr)) {
 		scanStmts(n.Children, visit)
 	case *ir.ErrorBoundary:
 		scanStmts(n.Children, visit)
-	case *ir.Emit:
-		for _, a := range n.Args {
-			scanExpr(a.Value, visit)
-		}
 	case *ir.Toggle:
 		scanExpr(n.Target, visit)
 	}

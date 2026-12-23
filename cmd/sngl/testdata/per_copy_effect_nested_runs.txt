@@ -24,7 +24,7 @@ stdout 'PASS'
 import ui "sngl:ui"
 import "sngl:test"
 
-component inner(@done()) ui.node {
+component inner(done func() = null) ui.node {
     var x = 0
     effect(@mount {
         x = x + 1
@@ -32,7 +32,7 @@ component inner(@done()) ui.node {
     })
 }
 
-component outer(@done(count int)) ui.node {
+component outer(done func(count int) = null) ui.node {
     var count = 0
     ui.vbox {
         for var j = [1, 2] {

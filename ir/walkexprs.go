@@ -50,7 +50,7 @@ var (
 //   - Call.Func — the callee, owned by pkg.Funcs; CConvert.Via — the cast a
 //     conversion was written through, likewise; Closure.Func — the lifted
 //     body, likewise appended to pkg.Funcs by passLambda. Lambda.Func,
-//     Timer.Handler, EventHandler.Func and ErrorBoundary.Handler are owned and
+//     Timer.Handler, Call.ErrorHandler and ErrorBoundary.Handler are owned and
 //     are walked.
 //   - Call.ResolvedHandler, If.Catch — alias Call.ErrorHandler or a handler
 //     owned by an enclosing boundary or window.
@@ -271,7 +271,7 @@ func (w *rewriter) expr(e Expr) Expr {
 		// owned by an enclosing boundary or window, and walking it would visit
 		// that body a second time.
 		if x.ErrorHandler != nil {
-			w.fn(x.ErrorHandler.Func)
+			w.fn(x.ErrorHandler)
 		}
 	case *Conversion:
 		x.Operand = w.expr(x.Operand)
@@ -344,21 +344,13 @@ func (w *rewriter) stmt(s Stmt) Stmt {
 	}
 	switch n := s.(type) {
 	case *NodeInst:
-		for i := range n.Props {
-			n.Props[i].Value = w.expr(n.Props[i].Value)
-		}
-		// A `:prop=x` binding names its target here until passPropBindings
-		// makes it a write-back: a rename skipping it left a component's copy
-		// writing the original's var.
-		for i := range n.Bindings {
-			n.Bindings[i].Target = w.expr(n.Bindings[i].Target)
+		for p := range n.ValueProps() {
+			p.Value = w.expr(p.Value)
 		}
 		outer := w.scope
-		for _, h := range n.Handlers {
-			if h.Func != nil {
-				w.fn(h.Func)
-				w.scope = outer
-			}
+		for h := range n.Handlers() {
+			w.fn(h.Func())
+			w.scope = outer
 		}
 		n.Key = w.expr(n.Key)
 		n.Ref = w.expr(n.Ref)
@@ -391,10 +383,6 @@ func (w *rewriter) stmt(s Stmt) Stmt {
 		n.Value = w.expr(n.Value)
 	case *Toggle:
 		n.Target = w.expr(n.Target)
-	case *Emit:
-		for i := range n.Args {
-			n.Args[i].Value = w.expr(n.Args[i].Value)
-		}
 	case *LocalVar:
 		n.Init = w.expr(n.Init)
 		// See LocalVar.CanvasNode: a flattened canvas keeps the statements that
@@ -437,7 +425,7 @@ func (w *rewriter) stmt(s Stmt) Stmt {
 		// visit it gets. Left out, a read in the handler was invisible to
 		// every pass built on this walk.
 		if n.Handler != nil {
-			w.fn(n.Handler.Func)
+			w.fn(n.Handler)
 		}
 		n.Children = w.stmts(n.Children)
 		n.Failed = w.stmts(n.Failed)
@@ -543,6 +531,9 @@ func (w *rewriter) component(c *Component) {
 	base := w.scope
 	defer func() { w.scope = base }()
 	for _, p := range c.Props {
+		if p.IsEvent() {
+			continue
+		}
 		p.Default = w.expr(p.Default)
 	}
 	for _, v := range c.Vars {

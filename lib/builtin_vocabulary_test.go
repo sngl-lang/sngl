@@ -32,7 +32,7 @@ func TestBuiltinVocabularyIsDeclared(t *testing.T) {
 				}
 			}
 			for _, e := range v.Events {
-				if !slices.ContainsFunc(c.Events, func(x *ir.EventDecl) bool { return x.Name == e }) {
+				if c.EventNamed(e) == nil {
 					t.Errorf("%s (%s) declares no event %q, which the compiler reads", c.Name, c.Builtin, e)
 				}
 			}

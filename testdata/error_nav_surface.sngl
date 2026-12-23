@@ -25,7 +25,7 @@ var picked = Pkg{name="x"}
 
 component site ui.node {
     nav.stack #pages(current=pkg) {                                                              // ERROR(check) "unknown prop \"current\" on component stack"
-        nav.page #pkg(href=`/p/{name}`, title="Package", meta=Meta{label="p"}, :params=picked) { // ERROR(check) "cannot bind :params: page declares params as a one-way prop; write it as `:params` in the declaration to let a caller bind it"
+        nav.page #pkg(href=`/p/{name}`, title="Package", meta=Meta{label="p"}, params=&picked) { // ERROR(check) "cannot use ref[Pkg] as Pkg for prop \"params\" on component page"
             ui.text(value="pkg")
         }
         nav.page #other(href="/o", title="Other", meta=3) { // ERROR(check) "this page is a _page[int], and stack holds _page[Meta]: every member one stack holds is the same type"

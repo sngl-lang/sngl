@@ -8,25 +8,25 @@
 import "sngl:platform/none"
 import ui "sngl:ui"
 
-component pick[T any](:value T, @change(to T)) ui.node
+component pick[T any](value ref[T], change func(to T) = null) ui.node
 
-component pick[none.platform](value, @change) {
+component pick[none.platform](value, change) {
     ui.vbox {}
 }
 
 func pick.change[none.platform](to) { // ERROR(check) "override \"pick.change\" names its receiver as pick declares it: pick[T]"
 }
 
-component dial(:value int, @change(to int)) ui.node
+component dial(value ref[int] = 0, change func(to int) = null) ui.node
 
-component dial[none.platform](value, @change) {
+component dial[none.platform](value, change) {
     ui.vbox {}
 }
 
 func dial.change[none.platform](by) { // ERROR(check) "override \"dial.change\" selects \"by\", which dial.change does not declare"
 }
 
-component knob(@turn(by int)) ui.node {
+component knob(turn func(by int) = null) ui.node {
     ui.vbox {}
 }
 

@@ -5,19 +5,19 @@
 
 import . "sngl:ui"
 
-component form(:draft string) node {
+component form(draft ref[string] = "") node {
     vbox {
         // Name only: the type comes from the declaration.
-        input(value=draft, @change(e) {
-            draft = e
+        input(value=*draft, @change(e) {
+            *draft = e
         })
         // The same position, said out loud.
-        input(value=draft, @change(e string) {
-            draft = e
+        input(value=*draft, @change(e string) {
+            *draft = e
         })
         // A handler that binds no name is unaffected.
         button(text="clear", @click {
-            draft = ""
+            *draft = ""
         })
     }
 }

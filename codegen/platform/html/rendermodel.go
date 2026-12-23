@@ -33,8 +33,8 @@ type renderBuilder struct {
 	chunks    []string
 	holes     []codegen.RouteHole
 	cur       strings.Builder
-	state     map[string]bool          // names of state vars (reactive bindings read these)
-	actionIdx map[*ir.EventHandler]int // backend handler → action index (shared source of truth with collectActions)
+	state     map[string]bool  // names of state vars (reactive bindings read these)
+	actionIdx map[*ir.Func]int // backend handler → action index (shared source of truth with collectActions)
 
 	// err is the first thing the server render could not express. It has no
 	// error return -- it builds a skeleton -- so the failure is carried out and
@@ -95,7 +95,7 @@ func (rb *renderBuilder) finish() *codegen.RouteRender {
 // buildRenderModel walks a route window's visual tree into a RouteRender:
 // static HTML in Chunks, reactive bindings as Holes. Backend handlers (per
 // handlerPlacement) wrap their triggering element in a server-action <form>.
-func buildRenderModel(pkg *ir.Package, win *codegen.ViewCtx, actionIdx map[*ir.EventHandler]int) (*codegen.RouteRender, error) {
+func buildRenderModel(pkg *ir.Package, win *codegen.ViewCtx, actionIdx map[*ir.Func]int) (*codegen.RouteRender, error) {
 	rb := &renderBuilder{
 		pkg:       pkg,
 		state:     stateVarNames(pkg, win),
@@ -164,7 +164,7 @@ func (rb *renderBuilder) walkStmt(s ir.Stmt) {
 		for _, c := range n.Body {
 			rb.walkStmt(c)
 		}
-	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle,
+	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Toggle,
 		*ir.Break, *ir.Continue:
 		// No visual output.
 	}
@@ -312,9 +312,8 @@ func (rb *renderBuilder) walkNode(n *ir.NodeInst) {
 // POST switch case that runs that handler's mutations — never an independently
 // counted value that could drift.
 func (rb *renderBuilder) nodeActionIndex(n *ir.NodeInst) (int, bool) {
-	for i := range n.Handlers {
-		h := &n.Handlers[i]
-		if idx, ok := rb.actionIdx[h]; ok {
+	for h := range n.Handlers() {
+		if idx, ok := rb.actionIdx[h.Func()]; ok {
 			return idx, true
 		}
 	}
@@ -341,8 +340,7 @@ func (rb *renderBuilder) exprIsReactive(e ir.Expr) bool {
 // and appended sorted.
 func (rb *renderBuilder) elementAttrs(n *ir.NodeInst) []*ir.Arg {
 	var out []*ir.Arg
-	for i := range n.Props {
-		p := &n.Props[i]
+	for p := range n.ValueProps() {
 		if p.Name == "" || p.Name == tagProp || p.Name == attrsProp || p.Name == classStyleProp || p.Name == classStyleDarkProp {
 			continue
 		}

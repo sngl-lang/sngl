@@ -45,7 +45,7 @@ struct row {
     n  int
 }
 
-component asker(@told(what string)) ui.node {
+component asker(told func(what string) = null) ui.node {
     func ask(what string) string {
         return dialog.Alert.confirm(what) ? "yes" : "no"
     }
@@ -140,7 +140,7 @@ component page ui.node {
         }
         done = true
     })
-    ui.input #field(:value=name, @change {
+    ui.input #field(value=&name, @change {
         log += yes("c")
         done = true
     })

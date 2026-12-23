@@ -9,7 +9,7 @@
 import gen "sngl:x/gen"
 import ui "sngl:ui"
 
-component box(label string = "", @tap()) ui.node {
+component box(label string = "", tap func() = null) ui.node {
     ui.text(value=label)
 }
 

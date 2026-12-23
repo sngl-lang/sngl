@@ -53,7 +53,7 @@ component page ui.node {
         fetch = func(m string, life async.Lifetime) async.Result[string] {
             return {ok="form of {m}"}
         },
-        :value = shape,
+        value = &shape,
     )
     ui.text(mon)
 }

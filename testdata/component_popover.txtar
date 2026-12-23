@@ -12,7 +12,7 @@ import . "sngl:test"
 // or hides the popover panel.
 component main node {
     var visible = false
-    popover(:open=visible, position="bottom", openOn="click") {
+    popover(open=&visible, position="bottom", openOn="click") {
         button(text="toggle")
     }
 }

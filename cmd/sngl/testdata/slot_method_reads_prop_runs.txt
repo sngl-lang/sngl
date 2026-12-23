@@ -37,7 +37,7 @@ func lookup(name string, life async.Lifetime) async.Result[int] {
 
 component card(name string) ui.node {
     var size option[int] = null
-    async.query(on=name, fetch=lookup, :value=size)
+    async.query(on=name, fetch=lookup, value=&size)
     ui.text #len(value=size != null ? "{name} {size}" : name)
 }
 

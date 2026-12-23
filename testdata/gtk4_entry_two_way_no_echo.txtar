@@ -21,7 +21,7 @@ component Search ui.node {
     var search = ""
 
     ui.vbox {
-        ui.input #box(:value=search)
+        ui.input #box(value=&search)
         ui.text(value=search)
     }
 }

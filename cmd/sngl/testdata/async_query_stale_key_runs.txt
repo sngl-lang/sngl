@@ -53,7 +53,7 @@ component page ui.node {
     var shape option[string] = null
     var failedFor = ""
     async.query(on="m", fetch=species, @load(got) { mon = got })
-    async.query(on=mon == "" ? "a" : mon, fetch=form, :value=shape, @fail {
+    async.query(on=mon == "" ? "a" : mon, fetch=form, value=&shape, @fail {
         failedFor = mon == "" ? "a" : mon
     })
     ui.text(value=shape != null ? shape : "-")

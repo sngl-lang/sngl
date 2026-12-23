@@ -536,9 +536,10 @@ func evalCall(call *ir.Call, ctx *evalCtx) (any, bool) {
 // folds the same Style through css on node after node, and interpreted each
 // time that was the cost that sank translating it in SNGL.
 type interpretKey struct {
-	fn   *ir.Func
-	pkg  *ir.Package
-	args string
+	language string
+	fn       *ir.Func
+	pkg      *ir.Package
+	args     string
 }
 
 type interpretedResult struct {
@@ -584,7 +585,7 @@ func interpretKeyOf(fn *ir.Func, args []any, ctx *evalCtx) (interpretKey, []any,
 			return interpretKey{}, nil, false
 		}
 	}
-	return interpretKey{fn: fn, pkg: ctx.pkg, args: string(b)}, pins, true
+	return interpretKey{fn: fn, pkg: ctx.pkg, language: ctx.textLanguage(), args: string(b)}, pins, true
 }
 
 // maxFoldedSequence bounds what a sequence folds to on a target that does not
@@ -759,7 +760,7 @@ func evalConversion(conv *ir.Conversion, ctx *evalCtx) (any, bool) {
 		return evalExpr(conv.Operand, ctx)
 	}
 	if conv.Type.Kind == ir.TypeString {
-		if s, ok := multiBaseUnitString(ctx.pkg, conv.Operand); ok {
+		if s, ok := multiBaseUnitString(ctx, conv.Operand); ok {
 			return s, true
 		}
 	}
@@ -777,10 +778,10 @@ func evalConversion(conv *ir.Conversion, ctx *evalCtx) (any, bool) {
 		// A folded unit arrives as the bare float64 its magnitude is, so
 		// without this the constant `"{500ms}"` was "500" on every target
 		// while the same read off a var was the target's own spelling.
-		if s, ok := unitConversionString(ctx.pkg, conv, operand); ok {
+		if s, ok := unitConversionString(ctx, conv, operand); ok {
 			return s, true
 		}
-		return opeval.Text(operand, conv.Operand.ExprType()), true
+		return opeval.Text(operand, conv.Operand.ExprType(), ctx.textLanguage()), true
 	case ir.TypeInt:
 		// Numeric operands go through the shared width-aware converter so a
 		// folded int8(x)/uint64(x) matches the interpreter exactly. String
@@ -1350,14 +1351,22 @@ func floatToStr(v float64) string {
 	return fmt.Sprintf("%v", v)
 }
 
-// unitConversionString spells a folded unit value the way every target
+// An html page is JavaScript whatever language serves it.
+func (ctx *evalCtx) textLanguage() string {
+	if ctx.platform == "html" {
+		return "js"
+	}
+	return ctx.language
+}
+
+// unitConversionString spells a folded unit value the way its target
 // displays one. Only a single-base unit reaches it: evalLiteral declines to
 // reduce a multi-base value to a number at all, so one never folds.
-func unitConversionString(pkg *ir.Package, conv *ir.Conversion, operand any) (string, bool) {
+func unitConversionString(ctx *evalCtx, conv *ir.Conversion, operand any) (string, bool) {
 	if conv.Operand == nil {
 		return "", false
 	}
-	ud := ir.UnitDeclOf(pkg, conv.Operand.ExprType())
+	ud := ir.UnitDeclOf(ctx.pkg, conv.Operand.ExprType())
 	if ud == nil || !ud.IsSingleBase() {
 		return "", false
 	}
@@ -1370,25 +1379,25 @@ func unitConversionString(pkg *ir.Package, conv *ir.Conversion, operand any) (st
 	default:
 		return "", false
 	}
-	return ir.FormatUnitTerm(mag, ud.Bases()[0].Name), true
+	return opeval.UnitText(mag, ud.Bases()[0].Name, ctx.textLanguage()), true
 }
 
 // multiBaseUnitString displays a constant multi-base unit value, which
 // evalLiteral declines to reduce to a number and so never reaches
 // unitConversionString.
-func multiBaseUnitString(pkg *ir.Package, e ir.Expr) (string, bool) {
-	ud := ir.UnitDeclOf(pkg, e.ExprType())
+func multiBaseUnitString(ctx *evalCtx, e ir.Expr) (string, bool) {
+	ud := ir.UnitDeclOf(ctx.pkg, e.ExprType())
 	if ud == nil || ud.IsSingleBase() {
 		return "", false
 	}
 	amounts := map[string]float64{}
-	if !unitAmounts(pkg, e, 1, amounts, map[*ir.Var]bool{}) {
+	if !unitAmounts(ctx.pkg, e, 1, amounts, map[*ir.Var]bool{}) {
 		return "", false
 	}
 	var terms []string
 	for _, b := range ud.Bases() {
 		if m := amounts[b.Name]; m != 0 {
-			terms = append(terms, ir.FormatUnitTerm(m, b.Name))
+			terms = append(terms, opeval.UnitText(m, b.Name, ctx.textLanguage()))
 		}
 	}
 	if len(terms) == 0 {

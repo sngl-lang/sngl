@@ -41,7 +41,7 @@ enum Shade {
 }
 
 #[ui.preview]
-component Counter(label string, @bumped(n int)) ui.node {
+component Counter(label string, bumped func(n int) = null) ui.node {
     var count = 0
     func bump() {
         count += 1
@@ -73,7 +73,7 @@ Shade 10 16:1-19:2 @16:6
   dark 22 18:5-18:9 @18:5
 Counter 5 21:1-29:2 @22:11
   label 7 22:19-22:31 @22:19 string
-  bumped 24 22:34-22:47 @22:34
+  bumped 24 22:33-22:58 @22:33
   count 13 23:9-23:18 @23:9 int
   bump 6 24:5-26:6 @24:10
 ui.app #main 19 31:1-33:2 @31:1

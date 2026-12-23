@@ -54,7 +54,6 @@ var irNodeTypes = map[string]reflect.Type{
 	"ErrorBoundary":    reflect.TypeFor[ErrorBoundary](),
 	"Assign":           reflect.TypeFor[Assign](),
 	"Toggle":           reflect.TypeFor[Toggle](),
-	"Emit":             reflect.TypeFor[Emit](),
 	"LocalVar":         reflect.TypeFor[LocalVar](),
 	"Return":           reflect.TypeFor[Return](),
 	"Break":            reflect.TypeFor[Break](),
@@ -69,12 +68,11 @@ var irNodeTypes = map[string]reflect.Type{
 // carrierTypes are the structs that are not Nodes but hold IR the walk has to
 // reach: the package and its declarations, and the small records a node holds.
 var carrierTypes = map[string]reflect.Type{
-	"Package":      reflect.TypeFor[Package](),
-	"Component":    reflect.TypeFor[Component](),
-	"Func":         reflect.TypeFor[Func](),
-	"Var":          reflect.TypeFor[Var](),
-	"EventHandler": reflect.TypeFor[EventHandler](),
-	"SlotContent":  reflect.TypeFor[SlotContent](),
+	"Package":     reflect.TypeFor[Package](),
+	"Component":   reflect.TypeFor[Component](),
+	"Func":        reflect.TypeFor[Func](),
+	"Var":         reflect.TypeFor[Var](),
+	"SlotContent": reflect.TypeFor[SlotContent](),
 }
 
 // referenceSlots name IR owned somewhere else. Descending into one would walk
@@ -125,9 +123,8 @@ var referenceSlots = map[string]bool{
 // the walk must descend into: a statement list, a Func, or an event handler.
 func bodySlots() []string {
 	owned := map[reflect.Type]bool{
-		reflect.TypeFor[Stmt]():          true,
-		reflect.TypeFor[*Func]():         true,
-		reflect.TypeFor[*EventHandler](): true,
+		reflect.TypeFor[Stmt]():  true,
+		reflect.TypeFor[*Func](): true,
 	}
 	var out []string
 	for _, set := range []map[string]reflect.Type{irNodeTypes, carrierTypes} {
@@ -154,7 +151,6 @@ func bodySlots() []string {
 func bodiedPackage() *Package {
 	// fn returns a Func whose body is a marker naming the slot it fills.
 	fn := func(slot string) *Func { return &Func{Block: []Stmt{&Return{Value: mark(slot)}}} }
-	h := func(slot string) *EventHandler { return &EventHandler{Func: fn(slot)} }
 	body := func(slot string) []Stmt { return []Stmt{&Return{Value: mark(slot)}} }
 
 	return &Package{
@@ -165,7 +161,7 @@ func bodiedPackage() *Package {
 				&If{Body: body("If.Body"), Else: body("If.Else"), Finally: body("If.Finally")},
 				&For{Body: body("For.Body"), Else: body("For.Else")},
 				&ErrorBoundary{
-					Handler:  h("ErrorBoundary.Handler"),
+					Handler:  fn("ErrorBoundary.Handler"),
 					Children: body("ErrorBoundary.Children"),
 					Failed:   body("ErrorBoundary.Failed"),
 				},
@@ -173,10 +169,10 @@ func bodiedPackage() *Package {
 				&SlotInst{Children: body("SlotInst.Children")},
 				&NodeInst{
 					Children: body("NodeInst.Children"),
-					Handlers: []EventHandler{*h("NodeInst.Handlers")},
+					Props:    []Arg{Handle("click", fn("NodeInst.Handlers"))},
 					Slots:    map[string]*SlotContent{"s": {Body: body("SlotContent.Body")}},
 				},
-				&Return{Value: &Call{ErrorHandler: h("Call.ErrorHandler")}},
+				&Return{Value: &Call{ErrorHandler: fn("Call.ErrorHandler")}},
 				&Return{Value: &Lambda{Func: fn("Lambda.Func")}},
 			},
 		}},
@@ -204,7 +200,7 @@ func TestRewriteVisitsEveryOwnedBody(t *testing.T) {
 		// whose Func holds each handler marker. Skipping any of them loses the
 		// markers underneath, so they stay covered.
 		reachedThrough := map[string]bool{
-			"Package.Funcs": true, "Func.Block": true, "EventHandler.Func": true,
+			"Package.Funcs": true, "Func.Block": true,
 		}
 		for _, slot := range bodySlots() {
 			if reachedThrough[slot] || seen[slot] {

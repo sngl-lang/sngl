@@ -148,9 +148,9 @@ func formatStdlibFunc(fn *ir.Func) string {
 func formatStdlibComponent(c *ir.Component) string {
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "```sngl\ncomponent %s\n```\n", c.Name)
-	if len(c.Props) > 0 {
+	if c.HasValueProps() {
 		sb.WriteString("\n**Props:**\n")
-		for _, p := range c.Props {
+		for p := range c.ValueProps() {
 			t := typeString(p.Type)
 			if t == "" {
 				t = "unknown"
@@ -203,7 +203,7 @@ func lookupComponentProp(pkg *ir.Package, componentName, propName string) (strin
 	if comp == nil {
 		return "", false
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Name == propName {
 			return formatProp(comp, p), true
 		}

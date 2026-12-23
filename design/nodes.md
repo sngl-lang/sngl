@@ -1548,7 +1548,7 @@ html.input(type="checkbox", checked=checked, @change(e) {
 ```
 
 The write is what `passPropBindings` already makes of a body writing its own
-two-way prop -- the `@checked` report a `:checked` binding's handler answers --
+two-way prop -- the `@checked` report a `checked` binding's handler answers --
 so nothing guesses which event reports a prop or which of its values does.
 There used to be such a guess (`injectNativeEmit`): candidate event names by
 the prop's type, a payload field matched by type, and a toggle where none
@@ -1564,15 +1564,15 @@ matched. Each target reads its host its own way, in its own `.sngl`:
   innermost control already
   (`cmd/sngl/testdata/card_click_stays_with_its_control_runs.txt`).
 - **fyne**'s primitives declare an event vocabulary by type, as their props
-  are -- `@change(text string)`, `@toggle(flag bool)`, `@adjust(number int)`,
-  `@pick(date option[time.date])` -- and a `Handler` names the Go callback
+  are -- `change func(text string)`, `toggle func(flag bool)`, `adjust func(number int)`,
+  `pick func(date option[time.date])` -- and a `Handler` names the Go callback
   whose `signature` spells the same parameters in Go. The promoted handler
   takes the SNGL handler's own parameters (`namedAsHandler`), the declaration
   and not a copy, so its body reads them by symbol; a Go lambda scopes its
   parameters as locals (`evalLambda`), or one named like a component's var
   read the var.
 - **gtk4**'s GIR signals hand their callback the instance they fired on, which
-  is what every generated event now declares, `@toggled(self GtkCheckButton)`; a component may name itself in its own signature for this.
+  is what every generated event now declares, `toggled func(self GtkCheckButton) = null`; a component may name itself in its own signature for this.
   The override reads that widget with a getter `gtk4.sngl` declares --
   `checkActive`, `switchActive`, `entryText`, `calendarDate` -- SNGL calling
   GTK's own getters on the widget a node is, which each language calls as it
@@ -1724,7 +1724,7 @@ key reaches -- runs the handler directly (`emitBtDirectInvokers`)
 (`testdata/card_click.txtar`, `testdata/scroll_reach_end.txtar`).
 
 **A slider reports a commit, and its value is one-way.** `ui.slider`'s
-`value` is not a `:` prop: a two-way prop given a one-way value only starts
+`value` is no `ref`: a two-way prop given a plain value only starts
 from it (see *unbound two-way props* in `instances.md`), and a seek bar's
 `value=playing.position` must follow the position. So each override keeps the
 thumb the user is dragging apart from `value`, drops a program write while a
@@ -1804,7 +1804,7 @@ choice, and fyne's Check reports -- fires nothing
 fyne's `OnChanged` an enum's name where it knew a label, and an int did not
 compile.
 bubbletea's binds write the call site's var from Go, so its override holds
-the label as state the widget binds (`Widget`'s `:choice`) and converts in its
+the label as state the widget binds (`Widget`'s `choice`) and converts in its
 `@change` (`testdata/select_typed_choices.sngl`).
 
 A select laid out as one widget
@@ -2167,7 +2167,7 @@ state the prop reads instead.
 **A two-way prop may be** (Jonathan's call): it is already a cell the host
 writes -- a checkbox reports its clicks through it -- so a write from the
 program is one more writer of that cell and lands where the host's report does.
-`passHandleParams` makes `bound.checked = false` under `:checked=shown` a write
+`passHandleParams` makes `*bound.checked = false` under `checked=&shown` a write
 of `shown`, and inlines a call handing a handle to a function that writes one
 through the parameter (`details.open()`); an unbound one is left to
 `passImplicitState`, which names the instance's cell. The interpreter writes

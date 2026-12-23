@@ -998,11 +998,11 @@ ui.button(text="Add", @click {
 })
 ```
 
-Available events depend on the component (check its declaration with `sngl doc`). An event declares its parameters as a function does -- `@input(value string)` -- and a handler names the ones it reads, by position: `@input(text) { ... text }`. There is no ambient `event` identifier.
+Available events depend on the component (check its declaration with `sngl doc`). An event is declared as the function it calls -- `input func(value string) = null` -- and a handler names the ones it reads, by position: `@input(text) { ... text }`. There is no ambient `event` identifier.
 
-### Bidirectional Bindings
+### Two-way bindings
 
-Input components like `input` and `checkbox` support **bidirectional bindings** using the `:` prefix. A bidirectional binding automatically propagates mutations from the child component to a parent variable without requiring a manually written event handler.
+Input components like `input` and `checkbox` support **two-way bindings**: hand the prop a reference to a variable, `&name`, and what the component writes lands in the variable without a manually written event handler.
 
 Instead of manually wiring an event:
 
@@ -1013,41 +1013,41 @@ var name = ""
 ui.input(value=name, @input(text) { name = text })
 ```
 
-Use a bidirectional binding:
+Bind it:
 
 <!-- SNGL-component -->
 
 ```sngl
 var name = ""
-ui.input(:value=name)
+ui.input(value=&name)
 ```
 
-Bidirectional bindings work with custom components too. Declare a parameter with the `:` prefix:
+Your own components do the same with a `ref` parameter. In the body, `*count` is the value, read or written, and a field, a method and an interpolation go through the reference without the `*`:
 
 ```sngl
 import ui "sngl:ui"
 
-component Stepper(:count = 0) ui.node {
-    ui.button(text="+", @click { count += 1 })
-    ui.text(value=string(count))
+component Stepper(count ref[int] = 0) ui.node {
+    ui.button(text="+", @click { *count += 1 })
+    ui.text(value="{count}")
 }
 
 ui.app {
     var steps = 0
-    Stepper(:count=steps)
+    Stepper(count=&steps)
     ui.text(value="Steps: {steps}")
 }
 ```
 
-When the child assigns `count += 1`, the parent variable `steps` automatically updates. The binding works transparently across component boundaries.
+When the child assigns `*count += 1`, the parent variable `steps` updates. A component hands its own reference on by name, `Stepper(count=count)`.
 
-A two-way prop the caller leaves unbound is state of the instance, as if the component had declared a `var` for it. An unbound checkbox keeps what it is clicked to. A one-way value is only where that state starts: after `ui.checkbox(checked=done)`, a later write to `done` does not reach the box, so bind it with `:checked=done` when it should. Read the state off the node's `#id`:
+A `ref` parameter with no default is required. A two-way prop the caller leaves unbound is state of the instance, as if the component had declared a `var` for it. An unbound checkbox keeps what it is clicked to. A plain value is only where that state starts: after `ui.checkbox(checked=done)`, a later write to `done` does not reach the box, so bind it with `checked=&done` when it should. Read the state off the node's `#id`, where it is a reference too:
 
 <!-- SNGL-component -->
 
 ```sngl
 ui.checkbox #remember(label="Remember me")
-ui.text(value=remember.checked ? "remembered" : "forgotten")
+ui.text(value=*remember.checked ? "remembered" : "forgotten")
 ```
 
 A `const` component keeps no state of its own, so a two-way prop of one must be bound.
@@ -1331,16 +1331,18 @@ ui.button(text="Largest first", @click { items.sortBy(func(a, b) => a > b) })
 
 ### Component events
 
-A component notifies its parent through an event. The event is declared on the
-component with `@name` and the parameters it passes -- `@save()` passes none,
-`@moved(x int, y int)` two, `@changed(v int)` one, each named and typed as a
-function's parameters are -- and firing it is an ordinary call on that name.
-The handler binds what the event passes by position, `@moved(x, y) { … }`:
+A component notifies its parent through an event. An event is a
+`func` parameter with no result, `= null` where a caller may leave it out:
+`save func() = null` passes nothing, `moved func(x int, y int) = null` two
+values. Firing it is an ordinary call, which does nothing where nobody handles
+it. The handler binds what is passed by position, `@moved(x, y) { … }`, and a
+component that wraps another hands its own event on by name,
+`ui.input(change=change)`:
 
 ```sngl
 import ui "sngl:ui"
 
-component SaveButton(label = "Save", @save()) ui.node {
+component SaveButton(label = "Save", save func() = null) ui.node {
     ui.button(text=label, @click { save() })
 }
 
@@ -1395,7 +1397,7 @@ component Room(name string) ui.node {
 
 ui.app {
     var room = "lobby"
-    ui.input(:value=room)
+    ui.input(value=&room)
     Room(name=room)
 }
 ```
@@ -1502,7 +1504,7 @@ component Editor ui.node {
     var path = "notes.txt"
     var current = open(path)
 
-    ui.input(:value=path)
+    ui.input(value=&path)
     ui.button(text="Open", @click { current = open(path) })
     ui.text(value="fd {current.fd}")
 }
@@ -1538,7 +1540,7 @@ component Thumb(url string) ui.node {
 
 ui.app {
     var url = "a.png"
-    ui.input(:value=url)
+    ui.input(value=&url)
     Thumb(url=url)
 }
 ```
@@ -1890,7 +1892,7 @@ ui.app(title="Todos") {
     )
     ui.vbox(style={padding=16px, gap=8px}) {
         ui.hbox(style={gap=8px}) {
-            ui.input(:value=newTodo, placeholder="New todo")
+            ui.input(value=&newTodo, placeholder="New todo")
             ui.button(text="Add", disabled=newTodo == "", @click {
                 todos.push(Todo{id=nextId, text=newTodo})
                 nextId += 1
@@ -1919,7 +1921,7 @@ ui.app {
     var email = ""
     func valid() => email.contains("@") && email.length > 3
     ui.vbox(style={padding=16px, gap=8px}) {
-        ui.input(:value=email, placeholder="Email", type=ui.InputType.email)
+        ui.input(value=&email, placeholder="Email", type=ui.InputType.email)
         if !valid {
             ui.text(value="Enter a valid email", style={color=#CC0000, fontSize=12px})
         }

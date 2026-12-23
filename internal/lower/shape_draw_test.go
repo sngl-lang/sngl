@@ -65,19 +65,16 @@ func buildCanvasPkg(t *testing.T) (*ir.Package, *ir.NodeInst) {
 			{Name: "y", Value: &ir.Literal{Type: ir.TypFloat, Value: "10"}},
 			{Name: "w", Value: &ir.Literal{Type: ir.TypFloat, Value: "100"}},
 			{Name: "h", Value: &ir.Literal{Type: ir.TypFloat, Value: "50"}},
-		},
-		// What the target paints, as an override's `@draw` would have written
-		// it: one call against the context the handler binds.
-		Handlers: []ir.EventHandler{{
-			Name: "draw",
-			Func: &ir.Func{
+			// What the target paints, as an override's `@draw` would have written
+			// it: one call against the context the handler binds.
+			ir.Handle("draw", &ir.Func{
 				Params: []*ir.Param{{Name: "e", Type: ir.NativeNamed("DrawContext")}},
 				Block: []ir.Stmt{&ir.CallStmt{Call: &ir.Call{
 					Type: ir.TypVoid,
 					Func: ir.RefTo(&ir.Func{Name: "paintRect"}),
 				}}},
-			},
-		}},
+			}),
+		},
 	}
 	canvasInst := &ir.NodeInst{
 		Name:      "canvas",

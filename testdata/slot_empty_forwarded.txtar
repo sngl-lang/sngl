@@ -1627,9 +1627,8 @@ func newTree__slot5Instance(__model *Model, __a_d int, __a___depth int) *Tree__s
 	c.__inst1_live = []*Tree__slot5Instance{}
 	c.__rendering1 = false
 	c.__renderAgain1 = false
-	__lt1 := ("empty " + fmt.Sprint(c.__prop_d))
 	c.__n1 = widget.NewLabel("")
-	c.__n1.SetText(__lt1)
+	c.__n1.SetText(("empty " + fmt.Sprint(c.__prop_d)))
 	c.__root.Add(c.__n1)
 	c.__renderSlot1(c.__root)
 	c.Root = c.__root
@@ -1641,8 +1640,7 @@ func (c *Tree__slot5Instance) SetD(__v int) {
 		return
 	}
 	c.__prop_d = __v
-	__lt0 := ("empty " + fmt.Sprint(c.__prop_d))
-	c.__n1.SetText(__lt0)
+	c.__n1.SetText(("empty " + fmt.Sprint(c.__prop_d)))
 	c.__renderSlot1(c.__root)
 }
 
@@ -1741,9 +1739,8 @@ func newTree__slot3Instance(__model *Model, __a_d int, __a___depth int) *Tree__s
 	c.__inst2_live = []*Tree__slot3Instance{}
 	c.__rendering2 = false
 	c.__renderAgain2 = false
-	__lt1 := ("full " + fmt.Sprint(c.__prop_d))
 	c.__n2 = widget.NewLabel("")
-	c.__n2.SetText(__lt1)
+	c.__n2.SetText(("full " + fmt.Sprint(c.__prop_d)))
 	c.__root.Add(c.__n2)
 	c.__renderSlot2(c.__root)
 	c.Root = c.__root
@@ -1755,8 +1752,7 @@ func (c *Tree__slot3Instance) SetD(__v int) {
 		return
 	}
 	c.__prop_d = __v
-	__lt0 := ("full " + fmt.Sprint(c.__prop_d))
-	c.__n2.SetText(__lt0)
+	c.__n2.SetText(("full " + fmt.Sprint(c.__prop_d)))
 	c.__renderSlot2(c.__root)
 }
 
@@ -1855,9 +1851,8 @@ func newTree__slot2Instance(__model *Model, __a_d int, __a___depth int) *Tree__s
 	c.__inst3_live = []*Tree__slot5Instance{}
 	c.__rendering3 = false
 	c.__renderAgain3 = false
-	__lt1 := ("empty " + fmt.Sprint(c.__prop_d))
 	c.__n3 = widget.NewLabel("")
-	c.__n3.SetText(__lt1)
+	c.__n3.SetText(("empty " + fmt.Sprint(c.__prop_d)))
 	c.__root.Add(c.__n3)
 	c.__renderSlot3(c.__root)
 	c.Root = c.__root
@@ -1869,8 +1864,7 @@ func (c *Tree__slot2Instance) SetD(__v int) {
 		return
 	}
 	c.__prop_d = __v
-	__lt0 := ("empty " + fmt.Sprint(c.__prop_d))
-	c.__n3.SetText(__lt0)
+	c.__n3.SetText(("empty " + fmt.Sprint(c.__prop_d)))
 	c.__renderSlot3(c.__root)
 }
 
@@ -1969,9 +1963,8 @@ func newTree__slot0Instance(__model *Model, __a_d int, __a___depth int) *Tree__s
 	c.__inst4_live = []*Tree__slot3Instance{}
 	c.__rendering4 = false
 	c.__renderAgain4 = false
-	__lt1 := ("full " + fmt.Sprint(c.__prop_d))
 	c.__n4 = widget.NewLabel("")
-	c.__n4.SetText(__lt1)
+	c.__n4.SetText(("full " + fmt.Sprint(c.__prop_d)))
 	c.__root.Add(c.__n4)
 	c.__renderSlot4(c.__root)
 	c.Root = c.__root
@@ -1983,8 +1976,7 @@ func (c *Tree__slot0Instance) SetD(__v int) {
 		return
 	}
 	c.__prop_d = __v
-	__lt0 := ("full " + fmt.Sprint(c.__prop_d))
-	c.__n4.SetText(__lt0)
+	c.__n4.SetText(("full " + fmt.Sprint(c.__prop_d)))
 	c.__renderSlot4(c.__root)
 }
 
@@ -2126,9 +2118,8 @@ func newInner__slot4Instance(__model *Model, __a___p0 __anon_id_elem_cdfd47) *In
 	c.__prop___p0 = __a___p0
 	c.n = 0
 	c.__root = container.NewVBox()
-	__lt0 := "has"
 	__n23 := widget.NewLabel("")
-	__n23.SetText(__lt0)
+	__n23.SetText("has")
 	c.__n7 = fynelayout.NewButton("", nil)
 	c.__n7.SetText(fmt.Sprint(c.n))
 	c.__n7.OnTapped = func() {
@@ -3624,7 +3615,7 @@ body { font-family: system-ui, sans-serif; }
 -- run/go/bubbletea --
 pass sha256:0766db02364c6f8cd0d8edf8518ec562
 -- run/go/fyne --
-pass sha256:50994a91f04070ee6d944fec7418dfd5
+pass sha256:4212ba0972db2fd071f43dfeb649a73b
 -- run/kotlin/android --
 pass sha256:f357b0c55888ac62873b433cecf01d33
 -- run/none/html --

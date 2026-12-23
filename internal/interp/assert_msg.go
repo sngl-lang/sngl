@@ -71,7 +71,7 @@ func message(parts []assertmsg.Part, values map[ir.Expr]any) string {
 		if p.Value != nil {
 			v := values[p.Value]
 			if f, ok := v.(float64); ok {
-				b.WriteString(opeval.Text(f, p.Value.ExprType()))
+				b.WriteString(opeval.Text(f, p.Value.ExprType(), ""))
 			} else {
 				b.WriteString(formatValue(v))
 			}

@@ -753,8 +753,8 @@ func (cc *irComposeContext) renderNavLink(n *ir.NodeInst) {
 	st, pg := cc.nav.pageFor(cc.kc.Ctx.Pkg, n.Prop(ir.NavLinkTo))
 	cc.line("%s(onClick = {", cc.kc.Name(ktButton))
 	cc.indent++
-	if h := codegen.NodeHandler(n, ir.NavLinkClick); h != nil && h.Func != nil {
-		for _, stmt := range h.Func.Block {
+	if h := n.Handler(ir.NavLinkClick); h != nil {
+		for _, stmt := range h.Block {
 			for _, l := range cc.kc.EvalStmt(stmt) {
 				cc.line("%s", l)
 			}

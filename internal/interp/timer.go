@@ -59,7 +59,7 @@ func timerOf(inst *ir.NodeInst, env *Env, key Key) (MountedTimer, bool) {
 		return MountedTimer{}, false
 	}
 	t := MountedTimer{Key: key, Env: env}
-	for _, arg := range inst.Props {
+	for arg := range inst.ValueProps() {
 		if arg.Name != tickIntervalProp {
 			continue
 		}
@@ -76,10 +76,6 @@ func timerOf(inst *ir.NodeInst, env *Env, key Key) (MountedTimer, bool) {
 	if t.Interval <= 0 {
 		return MountedTimer{}, false
 	}
-	for _, h := range inst.Handlers {
-		if h.Name == tickEvent {
-			t.Tick = h.Func
-		}
-	}
+	t.Tick = inst.Handler(tickEvent)
 	return t, true
 }

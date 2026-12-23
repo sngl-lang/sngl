@@ -46,7 +46,7 @@ component second(s string) ui.node {
     var first = ""
     var answer option[string] = null
     if first != "" {
-        async.query(on=first, fetch=lookup, :value=answer)
+        async.query(on=first, fetch=lookup, value=&answer)
     }
     ui.button #ask(text="ask", @click { first = s })
     ui.text(value=answer != null ? answer : "-")

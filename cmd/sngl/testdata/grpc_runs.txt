@@ -235,7 +235,7 @@ component shelf ui.node {
     var id int64 = 3
     var found option[library.Book] = null
     library.server(local) {
-        library.getBook(request={id=id}, :value=found)
+        library.getBook(request={id=id}, value=&found)
     }
     ui.text #title(value=found != null ? found.title : "-")
     ui.button #next(text="Next", @click { id += 1 })

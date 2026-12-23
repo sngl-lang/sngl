@@ -184,8 +184,8 @@ func TestExtractor_WriteThroughValueStructParam(t *testing.T) {
 	}
 }
 
-// TestDepsPropBindingTarget verifies that a PropBinding's Target is tracked as
-// a write-dep when walking a NodeInst statement.
+// TestDepsPropBindingTarget verifies that the place a prop is bound to is tracked
+// as a write-dep when walking a NodeInst statement.
 func TestDepsPropBindingTarget(t *testing.T) {
 	steps := makeVar("steps")
 	comp := makeComp("main", steps)
@@ -194,10 +194,8 @@ func TestDepsPropBindingTarget(t *testing.T) {
 
 	target := &ir.Ident{Name: "steps", Sym: ir.SymRef(steps)}
 	n := &ir.NodeInst{
-		Name: "Stepper",
-		Bindings: []ir.PropBinding{
-			{PropName: "count", Target: target},
-		},
+		Name:  "Stepper",
+		Props: []ir.Arg{ir.Bind("count", ast.Pos{}, target)},
 	}
 
 	got := MutatedFields(comp, dt, n)

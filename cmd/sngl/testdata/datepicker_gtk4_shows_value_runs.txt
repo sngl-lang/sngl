@@ -1,4 +1,4 @@
-# gtk4's calendar shows the date `:value` is bound to, and follows it.
+# gtk4's calendar shows the date `value` is bound to, and follows it.
 #
 # The override selects the bound date on the calendar from an effect keyed on
 # it, through the platform's selectDay (gtk_calendar_select_day, which
@@ -23,7 +23,7 @@ import time "sngl:time"
 component main node {
     var picked option[time.date] = "2024-03-05"
     vbox {
-        datepicker(:value=picked)
+        datepicker(value=&picked)
         button #jan(text="January", @click { picked = "2023-01-31" })
     }
 }

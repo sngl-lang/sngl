@@ -78,7 +78,7 @@ func throughALocalRef() int {
 
 func throughALoop() int {
     for var &x = log {
-        x = 2 // ERROR(check) "func throughALoop returns a value, so it may not write \"log\""
+        *x = 2 // ERROR(check) "func throughALoop returns a value, so it may not write \"log\""
     }
     return 1
 }
@@ -140,7 +140,7 @@ func counter() func() int {
     }
 }
 
-component field(:text string, @done) ui.node {
+component field(text ref[string] = "", done func() = null) ui.node {
     var edits = 0
 
     func edit() int {
@@ -149,8 +149,8 @@ component field(:text string, @done) ui.node {
     }
 
     func fill() string {
-        text = "x" // ERROR(check) "func field.fill returns a value, so it may not write \"text\""
-        return text
+        *text = "x" // ERROR(check) "func field.fill returns a value, so it may not write \"text\""
+        return *text
     }
 
     func finish() bool {
@@ -159,7 +159,7 @@ component field(:text string, @done) ui.node {
     }
 
     func check() bool {
-        box.checked = true // ERROR(check) "func field.check returns a value, so it may not write \"checked\""
+        *box.checked = true // ERROR(check) "func field.check returns a value, so it may not write \"checked\""
         return true
     }
 

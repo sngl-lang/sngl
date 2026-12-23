@@ -47,7 +47,7 @@ sngl run hello.sngl --platform html
 ## Reactive state and binding
 
 State is declared with `var` (mutable) or a zero-argument `func` (derived). The
-`:value` prefix on a prop is two-way binding: changes flow both ways. Replace
+`&` in `value=&name` is two-way binding: changes flow both ways. Replace
 the contents of `hello.sngl` with:
 
 ```sngl
@@ -58,7 +58,7 @@ ui.app(title="Hello") {
     func greeting() => "Hello, {name}!"
     ui.vbox(style={gap=8px, padding=16px}) {
         ui.text(value=greeting)
-        ui.input(:value=name)
+        ui.input(value=&name)
     }
 }
 ```
@@ -393,7 +393,7 @@ ui.app(title="Todos") {
     ui.vbox(style={gap=12px, padding=16px}) {
         ui.text(value=status, style={fontWeight=bold, fontSize=24px})
         ui.hbox(style={gap=8px, alignItems=center}) {
-            ui.input(:value=newTodo, placeholder="Buy eggs", style={flex=1})
+            ui.input(value=&newTodo, placeholder="Buy eggs", style={flex=1})
             ui.button(text="Add", @click {
                 todos.push(Todo{text=newTodo})
                 newTodo = ""
@@ -401,7 +401,7 @@ ui.app(title="Todos") {
         }
         ui.vbox(style={gap=4px}) {
             for var &item = todos {
-                ui.checkbox(:checked=item.done, label=item.text)
+                ui.checkbox(checked=&item.done, label=item.text)
             } else {
                 ui.text(value="Nothing to do.", style={color=#888888})
             }
@@ -417,7 +417,7 @@ outside it can touch it.
 
 `@click` is an event handler running a statement block; `todos.push(...)`
 mutates the list, which updates what is rendered. `for var &item` binds each
-element by reference, so the checkbox's `:checked` binding writes straight back
+element by reference, so the checkbox's `checked` binding writes straight back
 into the list. The loop's `else` renders when the list is empty.
 
 ## Persist state with a Go import
@@ -485,14 +485,14 @@ ui.app(title="Todos") {
 
     ui.vbox(style={gap=12px, padding=16px}) {
         ui.hbox(style={gap=8px, alignItems=center}) {
-            ui.input(:value=newTodo, placeholder="Buy eggs", style={flex=1})
+            ui.input(value=&newTodo, placeholder="Buy eggs", style={flex=1})
             ui.button(text="Add", @click {
                 todos.push(store.Todo{text=newTodo})
                 newTodo = ""
             })
         }
         for var &item = todos {
-            ui.checkbox(:checked=item.done, label=item.text)
+            ui.checkbox(checked=&item.done, label=item.text)
         }
     }
 }
@@ -508,7 +508,7 @@ version your `go.mod` requires, the one on your `PATH`, or else fetched) and pas
 its values across as JSON: strings, numbers, bools, and lists and structs of
 them. On html, or to keep a value without a `go:` import, use `sngl:store/settings`,
 which keeps it from one run to the next on every target (`localStorage` on
-html): `settings.kept(name="language", default="English", :value=language)`
+html): `settings.kept(name="language", default="English", value=&language)`
 loads into, and saves from, a `var language option[string] = null`.
 
 ## Embed generated code in a host app

@@ -77,9 +77,9 @@ struct ask {
     run func()
 }
 
-component speaker(:said string) ui.node {
+component speaker(said ref[string] = "") ui.node {
     func show() {
-        said = tone
+        *said = tone
     }
 
     func with(f func()) {
@@ -89,7 +89,7 @@ component speaker(:said string) ui.node {
     var held = show
     var kept = entry{run=show}
     var list = [entry{run=show}]
-    var written = [entry{run=func() { said = tone }}]
+    var written = [entry{run=func() { *said = tone }}]
     ui.button #direct(text="d", @click { show() })
     ui.button #byVar(text="v", @click { held() })
     ui.button #byField(text="f", @click { kept.run() })
@@ -105,11 +105,11 @@ component page ui.node {
     var said = ""
     var mode = "calm"
     var rows = [1]
-    speaker #plain(:said=said)
+    speaker #plain(said=&said)
     tone(mode) {
-        speaker #one(:said=said)
+        speaker #one(said=&said)
         for var r = rows {
-            speaker #many(:said=said)
+            speaker #many(said=&said)
         }
     }
 }
@@ -258,9 +258,9 @@ struct entry {
     run func()
 }
 
-component speaker(:said string) ui.node {
+component speaker(said ref[string] = "") ui.node {
     func show() {
-        said = tone
+        *said = tone
     }
 
     func with(f func()) {
@@ -270,7 +270,7 @@ component speaker(:said string) ui.node {
     var held = show
     var kept = entry{run=show}
     var list = [entry{run=show}]
-    var written = [entry{run=func() { said = tone }}]
+    var written = [entry{run=func() { *said = tone }}]
     ui.button #direct(text="d", @click { show() })
     ui.button #byVar(text="v", @click { held() })
     ui.button #byField(text="f", @click { kept.run() })
@@ -286,11 +286,11 @@ component page ui.node {
     var said = ""
     var mode = "calm"
     var rows = [1]
-    speaker #plain(:said=said)
+    speaker #plain(said=&said)
     tone(mode) {
-        speaker #one(:said=said)
+        speaker #one(said=&said)
         for var r = rows {
-            speaker #many(:said=said)
+            speaker #many(said=&said)
         }
     }
 }

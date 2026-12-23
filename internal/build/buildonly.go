@@ -116,7 +116,7 @@ func refuseStateIntoBuildCalls(pkg *ir.Package) error {
 		m := map[string]bool{}
 		props[c] = m
 		syms := map[*ir.Param]string{}
-		for _, p := range c.Props {
+		for p := range c.ValueProps() {
 			if p.Sym != nil {
 				syms[p.Sym] = p.Name
 			}
@@ -147,11 +147,11 @@ func refuseStateIntoBuildCalls(pkg *ir.Package) error {
 			return nil
 		}
 		want := buildProps(node.Component.In(pkg))
-		for _, a := range node.Props {
+		for a := range node.ValueProps() {
 			if !want[a.Name] {
 				continue
 			}
-			if v := stateRead(pkg, a.Value); v != nil {
+			if v := stateRead(pkg, a.Read()); v != nil {
 				pos := a.NamePos
 				if !pos.IsValid() {
 					pos = ir.NodePos(node)

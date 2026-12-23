@@ -12,24 +12,25 @@ import (
 // call site wrote is in the output nowhere at all, which is the whole failure
 // passInstanceEvents exists to fix.
 func TestInstanceEventsRewritesAnEmitInSlotContent(t *testing.T) {
-	emitIn := func() *ir.Emit { return &ir.Emit{Name: "pick"} }
+	pick := ir.NewEvent("pick", nil)
+	emitIn := func() ir.Stmt { return ir.Raise(pick.Sym) }
 	inSlot, inProvider, inLambda := emitIn(), emitIn(), emitIn()
 
 	// A handler on a node inside slot content the body supplies, one inside a
 	// context provider, and one in a lifted lambda.
 	picker := &ir.Component{
-		Name:   "picker",
-		Events: []*ir.EventDecl{{Name: "pick"}},
+		Name:  "picker",
+		Props: []*ir.Prop{pick},
 		Stmts: []ir.Stmt{
 			&ir.NodeInst{Name: "panel", Slots: map[string]*ir.SlotContent{
 				"header": {Body: []ir.Stmt{&ir.NodeInst{
-					Name:     "button",
-					Handlers: []ir.EventHandler{{Name: "click", Func: &ir.Func{Block: []ir.Stmt{inSlot}}}},
+					Name:  "button",
+					Props: []ir.Arg{ir.Handle("click", &ir.Func{Block: []ir.Stmt{inSlot}})},
 				}}},
 			}},
 			&ir.ContextProvider{Children: []ir.Stmt{&ir.NodeInst{
-				Name:     "button",
-				Handlers: []ir.EventHandler{{Name: "click", Func: &ir.Func{Block: []ir.Stmt{inProvider}}}},
+				Name:  "button",
+				Props: []ir.Arg{ir.Handle("click", &ir.Func{Block: []ir.Stmt{inProvider}})},
 			}}},
 			&ir.LocalVar{Init: &ir.Lambda{Func: &ir.Func{Block: []ir.Stmt{inLambda}}}},
 		},
@@ -43,7 +44,7 @@ func TestInstanceEventsRewritesAnEmitInSlotContent(t *testing.T) {
 
 	left := 0
 	_ = ir.Walk(picker, func(n ir.Node) error {
-		if e, ok := n.(*ir.Emit); ok && e.Name == "pick" {
+		if ir.Raises(n, "pick") {
 			left++
 		}
 		return nil

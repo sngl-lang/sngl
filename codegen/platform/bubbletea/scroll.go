@@ -33,7 +33,7 @@ type scrollInfo struct {
 	loops []*ir.For
 	// reach is the handler of its `@reachEnd`, which Update runs; nil where
 	// none is written, or the scroll is in a loop.
-	reach *ir.EventHandler
+	reach *ir.Func
 }
 
 // scrollAxisOf is the axis a Layout scrolls along, false for one that does
@@ -65,7 +65,7 @@ func collectScrolls(view []ir.Stmt, pkg *ir.Package, info *irAnalysis) {
 			for _, l := range si.loops {
 				l.KeyRead = true
 			}
-		} else if h := codegen.NodeHandler(n, "reachEnd"); h != nil && h.Func != nil && len(h.Func.Block) > 0 {
+		} else if h := n.Handler("reachEnd"); h != nil && len(h.Block) > 0 {
 			si.reach = h
 			info.reaches = true
 		}
@@ -178,7 +178,7 @@ func emitScrollReach(b *strings.Builder, info *irAnalysis, gc goEvaluator) {
 			continue
 		}
 		fmt.Fprintf(b, "\t\tif m.%s.Due(%q) {\n", scrollsField, strconv.Itoa(si.idx))
-		for _, line := range handlerLines(gc, si.reach.Func.Block) {
+		for _, line := range handlerLines(gc, si.reach.Block) {
 			fmt.Fprintf(b, "\t\t\t%s\n", line)
 		}
 		b.WriteString("\t\t}\n")

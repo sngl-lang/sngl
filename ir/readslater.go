@@ -31,17 +31,21 @@ func ReadsLater(stmts []Stmt) map[string]bool {
 	_ = Walk(stmts, func(n Node) error {
 		switch x := n.(type) {
 		case *NodeInst:
-			for _, h := range x.Handlers {
-				own(h.Func)
+			for h := range x.Handlers() {
+				own(h.Func())
 			}
 		case *ErrorBoundary:
 			if x.Handler != nil {
-				own(x.Handler.Func)
+				own(x.Handler)
 			}
 		case *Lambda:
 			own(x.Func)
-		case *Emit:
-			for _, a := range x.Args {
+		case *CallStmt:
+			p, raise := Raised(x)
+			if p == nil {
+				return nil
+			}
+			for _, a := range raise.Args {
 				_ = Walk(a.Value, func(n Node) error {
 					if id, ok := n.(*Ident); ok {
 						if _, ok := id.Sym.Raw.(*Param); ok {
@@ -150,26 +154,23 @@ func HasEffects(e Expr) bool {
 //
 // A prop args leave out is bound to its default, which is the declaration's
 // and is asked the same question. A two-way prop is not asked.
-func ReadsLiveLater(c *Component, args []Arg) bool {
-	if c == nil || len(c.Props) == 0 {
+func ReadsLiveLater(c *Component, n *NodeInst) bool {
+	if c == nil || !c.HasValueProps() {
 		return false
 	}
 	later := ReadsLater(c.Stmts)
 	if len(later) == 0 {
 		return false
 	}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		// A two-way prop names the caller's own place, which the body writes
 		// back as well as reads: reading it is reading that place.
-		if !later[p.Name] || p.Bidirectional {
+		if !later[p.Name] || p.TwoWay() || c.Reports(p.Name) != nil {
 			continue
 		}
 		val := p.Default
-		for _, a := range args {
-			if a.Name == p.Name {
-				val = a.Value
-				break
-			}
+		if a := n.PropArg(p.Name); a != nil {
+			val = a.Value
 		}
 		if !ReadsAlike(val) {
 			return true
