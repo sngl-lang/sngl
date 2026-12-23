@@ -41,8 +41,8 @@ handler that writes its own key.
 A key under a loop is matched by its copy's path instead, so that shape needs a
 second function or keeps its own code. Most brackets are not under a loop.
 
-The same answer covers html's render-slot reconciler, `__identifiedN`, and the
-reverse-destroy loop, and it is the one to reach for first: the code is SNGL,
+The same answer placed a render slot's nodes (`slot_placement.go`) and covers
+the reverse-destroy loop, and it is the one to reach for first: the code is SNGL,
 shaken when unused, and every target gets it. A runtime package is not needed
 for any of them.
 

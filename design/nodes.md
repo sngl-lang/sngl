@@ -141,6 +141,30 @@ whole (`clang.WriteProgram`), so a platform on placement needs no translator:
 win32's generator writes only the program's entry
 (`testdata/win32_c_counter.txtar`, which fails with the pass turned off).
 
+A render slot on a target with `insertBefore` lists the nodes it holds as it
+renders, and one call at its end places them: `__place(parent, prev, next)`,
+a function lowering writes per kind of container (`slot_placement.go`), which
+walks the two lists with one cursor, inserts what is out of order and then
+removes what `next` no longer lists. Each child used to be placed where it was
+built, a dozen lines apiece. A slot's list is typed as its element's family
+rather than the element, so slots of different elements share the function
+(`testdata/slot_placed_once.txtar`).
+
+fyne has the runtime do both, so its slots end in one op rather than a
+generated function: `placeSlot` in `#[gen.can]` lowers to
+`lower.PlaceSlot(parent, prev, next)`, which its translator writes as
+`fynelayout.Place`. The place is an anchor, since fyne's `Add` is an append
+into a slice nothing else orders.
+
+A static instance rebuilt for a `#[construct]` prop is placed by the same
+`insertBefore`, against its `ir.InstancePlaceName`. fyne binds that name as it
+appends the instance. One at the root of a component has no container to bind,
+and one in a scroll is its only child, so either stands in a box of its own
+(`boxTops`, `bindPlace`). What a test reads through the id follows
+`ir.StandsFor`: the replacement's root binding takes over the id, and the
+outgoing one's does not
+(`testdata/construct_static_rebuild_native.txtar`).
+
 **A canvas is placed through its protocol where its component declares a
 `#[gen.protocol(redraw)]`**, a function of the widget asking it to paint again,
 which the checker allows only on a component whose rest slot takes shapes

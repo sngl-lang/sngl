@@ -221,7 +221,7 @@ func emitIR(info *irAnalysis, ctx *codegen.CodegenCtx, cfg Config, lang codegen.
 			withInvokerSink(recordInvoker).withIndexed(indexed, presentIDs, nil)
 		tr.canvasByID, tr.canvasByNode = canvasByID, canvasByNode
 		body := codegen.WalkLowered(tr.gc.Ctx.Pkg, context.Background(), bodyStmts, tr)
-		for _, stmt := range body {
+		for _, stmt := range append(body, tr.boxTops()...) {
 			for _, line := range gc.EvalStmt(stmt) {
 				fmt.Fprintf(&buildBuf, "\t%s\n", line)
 			}
@@ -738,6 +738,7 @@ func renderIRComponentMethod(
 	}, importSink, failSink).withLocalRefs(cc.Component.LocalRefs)
 
 	bodyStmts := codegen.WalkLowered(ctx.Pkg, context.Background(), cc.Body, tr)
+	bodyStmts = append(bodyStmts, tr.boxTops()...)
 
 	tops := tr.topLevel
 	var trailer string

@@ -1,6 +1,8 @@
 package fynelayout
 
 import (
+	"slices"
+
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/theme"
@@ -11,10 +13,9 @@ import (
 // the entries of its submenu as its children. It is drawn nowhere: it stands
 // hidden among the window's content, where the box gives it no room, and the
 // Toplevel builds its main menu from the entries it holds. A render slot
-// inserts and removes entries as it does any node, and InsertBefore, Remove
-// and Add tell the window; an entry's own children are a box whose layout is
-// called as they move, and its setters say when it changed. OnSelect is its
-// `@select`. A group is a section of the menu it is in, holding the section's
+// inserts and removes entries as it does any node, and Place and Add tell the
+// window; an entry's own children are a box whose layout is called as they
+// move, and its setters say when it changed. OnSelect is its `@select`. A group is a section of the menu it is in, holding the section's
 // entries.
 type MenuEntry struct {
 	*fyne.Container
@@ -113,17 +114,22 @@ var toplevels = map[*fyne.Container]*Toplevel{}
 
 // menuMoved tells the window whose content c is that an entry or a Back came
 // or went.
-func menuMoved(c *fyne.Container, o fyne.CanvasObject) {
+func menuMoved(c *fyne.Container, moved ...fyne.CanvasObject) {
 	t := toplevels[c]
 	if t == nil {
 		return
 	}
-	switch o.(type) {
-	case *MenuEntry:
+	if slices.ContainsFunc(moved, isA[*MenuEntry]) {
 		t.applyMenu()
-	case *Back:
+	}
+	if slices.ContainsFunc(moved, isA[*Back]) {
 		t.applyBack()
 	}
+}
+
+func isA[T fyne.CanvasObject](o fyne.CanvasObject) bool {
+	_, ok := o.(T)
+	return ok
 }
 
 // Back is a window's way back, while it can go back: drawn nowhere where it

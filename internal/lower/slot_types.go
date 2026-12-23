@@ -89,6 +89,13 @@ func (st *reactivityState) recordSlotTypes(slotID string, parent *ir.Type, body,
 	hosted := hostedBy(st.pkg, parent)
 	st.eachAttached(body, hosted, func(t *ir.Type) { elem = unifyHandles(st.pkg, elem, t) })
 	st.eachAttached(els, hosted, func(t *ir.Type) { elem = unifyHandles(st.pkg, elem, t) })
+	// Held as its family's, so that every slot of one kind of container is
+	// placed by one func (placeFunc).
+	if elem != nil && st.caps.placesSlots() {
+		if fam := handleFamily(st.pkg, elem); fam != nil {
+			elem = &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(fam)}
+		}
+	}
 	st.slots[slotID] = slotTypes{parent: parent, elem: elem}
 }
 

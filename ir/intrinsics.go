@@ -2,6 +2,7 @@ package ir
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -113,6 +114,10 @@ const (
 	// lowering emits the op only where one does -- so a target without it
 	// keeps the rebuild it has always done, correct and less direct.
 	NodeOpInsertBefore = "InsertBefore"
+	// NodeOpPlaceSlot gives a render slot's parent the entries the slot now
+	// holds, in order: PlaceSlot(parent, prev, next). Emitted only for a
+	// platform declaring the capability that places them itself.
+	NodeOpPlaceSlot = "PlaceSlot"
 	// NodeOpSlotAnchor keeps a render slot's anchor, the hidden node its
 	// entries go before: SlotAnchor(parent, anchor) writes the slot's var
 	// anchor with the platform's #[gen.protocol(anchor)], which hands back
@@ -147,6 +152,49 @@ func ComponentSetter(prop string) string { return "__set_" + prop }
 // the position whether or not the surrounding flow has a container.
 func InstancePlaceName(id string) string { return id + "__pos" }
 
+const (
+	rebuiltInfix  = "__re"
+	replacedInfix = "__prev"
+)
+
+// RebuiltInstanceName is the nth instance built to stand where the instance id
+// does, and ReplacedInstanceName the one it takes the place of.
+func RebuiltInstanceName(id string, n int) string  { return id + rebuiltInfix + strconv.Itoa(n) }
+func ReplacedInstanceName(id string, n int) string { return id + replacedInfix + strconv.Itoa(n) }
+
+// StandsFor is the id of the instance whose root is bound as root: the
+// instance's own, or the one it is built to replace. It is "" for the root of
+// an instance on its way out.
+func StandsFor(root string) string {
+	id := strings.TrimSuffix(root, InstanceRootSuffix)
+	for _, infix := range []string{rebuiltInfix, replacedInfix} {
+		if i := strings.LastIndex(id, infix); i > 0 {
+			if _, err := strconv.Atoi(id[i+len(infix):]); err == nil {
+				if infix == replacedInfix {
+					return ""
+				}
+				return id[:i]
+			}
+		}
+	}
+	return id
+}
+
+// InstancePlacesRead is every InstancePlaceName a handler of pkg reads.
+func InstancePlacesRead(pkg *Package) map[string]bool {
+	out := map[string]bool{}
+	if pkg == nil {
+		return out
+	}
+	_ = Walk(pkg, func(n Node) error {
+		if id, ok := n.(*Ident); ok && id.IsElementRef && strings.HasSuffix(id.Name, InstancePlaceName("")) {
+			out[id.Name] = true
+		}
+		return nil
+	})
+	return out
+}
+
 // SlotVarPrefix names the accumulator a reactive slot keeps: the nodes it
 // attached last render, so the next one can take those back. Minted by
 // passReactivity, matched by every platform's slot machinery, and by the
@@ -170,6 +218,7 @@ var NodeOps = []string{
 	NodeOpAttachHandler,
 	NodeOpDetachHandler,
 	NodeOpInsertBefore,
+	NodeOpPlaceSlot,
 }
 
 // IsNodeOpCall reports whether c is one of the node operations.

@@ -1,6 +1,8 @@
 package lower
 
 import (
+	"strings"
+
 	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
 )
@@ -53,7 +55,8 @@ func dropUnreadLocals(pkg *ir.Package) bool {
 				}
 			}
 			lv, ok := s.(*ir.LocalVar)
-			if !ok || lv.Sym == nil {
+			// A rebuild reads an instance's place by name, from a handler.
+			if !ok || lv.Sym == nil || strings.HasSuffix(lv.Name, ir.InstancePlaceName("")) {
 				out = append(out, s)
 				continue
 			}

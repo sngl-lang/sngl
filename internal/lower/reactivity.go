@@ -72,10 +72,8 @@ type reactivityState struct {
 	// instCounter names the state each component instantiation inside a slot
 	// keeps, so two occurrences in one package never share a list.
 	instCounter int
-	// placement is the slot render currently being built, when the target can
-	// place a child. Held on the state because the body's nodes place
-	// themselves as they are emitted, and the func is assembled around them.
-	placement *slotPlacement
+	// places is the func placing a slot's entries, one per kind of container.
+	places map[placeKey]*ir.Func
 	// platform is the target's identifier, for a diagnostic that has to name
 	// it: whether an instance can be rebuilt where it stands is the platform's
 	// answer, so the refusal says whose.
@@ -250,6 +248,7 @@ func lowerReactivity(pkg *ir.Package, caps Features, opts Options) error {
 		sites:        make(map[*ir.NodeInst]*slotInstance),
 		undriven:     map[string]bool{},
 		intrinsics:   make(map[string]*ir.Func),
+		places:       map[placeKey]*ir.Func{},
 		held:         make(map[*ir.Component][]*slotInstance),
 		anchors:      make(map[*ir.Component][]*ir.Var),
 		root:         rootComponent(pkg, opts),
@@ -2206,13 +2205,10 @@ func (st *reactivityState) synthesizeRenderSlotFunc(slotID string, cond ir.Expr,
 	if st.idCounter > st.slotDeclSt.nextID {
 		st.slotDeclSt.nextID = st.idCounter
 	}
-	// Created before the body, because each node it emits places itself.
 	placement := st.newSlotPlacement(slotID, st.synthesizeSlotVar(slotID), parentRef())
-	st.placement = placement
 	restore := st.slotDeclSt.within(hostedBy(st.pkg, parentParam.Type))
 	body := st.renderSlotBody(st.slotDeclSt, parentParam, slotID, cond, loop, origBody, origElse)
 	restore()
-	st.placement = nil
 	// Propagate the slot's advanced counter back so subsequent
 	// reactivity freshNodeID calls (line 253, line 446) don't reuse
 	// __nN values the slot just claimed.
@@ -2331,11 +2327,11 @@ func (st *reactivityState) renderSlotBody(declSt *declarativeState, parentParam 
 	// were reached: each keeps a list of the instances it holds, opened before
 	// the body and closed after it.
 	var instances []*slotInstance
-	// attach is how a node reaches the parent: placed where the desired order
-	// says, on a target that can place one, and appended on every other.
+	// attach is how a node reaches the parent: where the target can place one,
+	// with the rest of the slot once the render has listed them.
 	attach := func(n *ir.NodeInst) []ir.Stmt {
-		if st.placement != nil {
-			return st.place(st.placement, declSt.attachRef(n))
+		if st.caps.placesSlots() {
+			return nil
 		}
 		return declSt.appendChildStmt(parentRef, n)
 	}

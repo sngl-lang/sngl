@@ -689,14 +689,14 @@ func (si *slotInstance) reusable(pkg *ir.Package, has func() ir.Expr, entry func
 // splice two updaters into the same scope, and one name for both is a
 // redeclaration.
 func (st *reactivityState) recreateStatic(n *ir.NodeInst, declSt *declarativeState, rewrite map[ir.Symbol]ir.Expr) []ir.Stmt {
-	n1 := strconv.Itoa(st.instCounter)
+	n1 := st.instCounter
 	st.instCounter++
 	elem := instanceTypeOf(n.Component.In(st.pkg))
 	cur := &ir.Var{Name: n.ID, Type: elem, Synthesized: true}
-	fresh := &ir.Var{Name: n.ID + "__re" + n1, Type: elem, Synthesized: true}
+	fresh := &ir.Var{Name: ir.RebuiltInstanceName(n.ID, n1), Type: elem, Synthesized: true}
 	root := rendersAsType(st.pkg, n.Component.In(st.pkg), declSt.hosted)
 	freshEl := &ir.Var{Name: fresh.Name + ir.InstanceRootSuffix, Type: root, Synthesized: true}
-	prevEl := &ir.Var{Name: n.ID + "__prev" + n1 + ir.InstanceRootSuffix, Type: root, Synthesized: true}
+	prevEl := &ir.Var{Name: ir.ReplacedInstanceName(n.ID, n1) + ir.InstanceRootSuffix, Type: root, Synthesized: true}
 
 	// The position the instance's root stands in, a node of the same family:
 	// what a platform binds the name to is its answer.

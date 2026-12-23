@@ -310,6 +310,8 @@ var soleGate = map[string][]string{
 	// match and nothing else, so it is only ever asked alongside an instance
 	// runtime. See TestASlotChildNeedsBothCapabilities.
 	"InsertBefore": nil,
+	// Chooses what a placement calls, where one is made.
+	"PlaceSlot": nil,
 	// Read by the test-reach repoint passNoInlineComponents makes, which is no
 	// pass of its own.
 

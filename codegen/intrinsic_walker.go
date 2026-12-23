@@ -95,6 +95,14 @@ type ChildInserter interface {
 	OnInsertBefore(ctx context.Context, parent, child, ref ir.Expr) []ir.Stmt
 }
 
+// SlotPlacer is implemented by a platform that puts a render slot's entries in
+// order itself, and declares the placeSlot capability with it.
+type SlotPlacer interface {
+	// OnPlaceSlot gives parent the entries of next in place of those of prev,
+	// which the slot held before the render.
+	OnPlaceSlot(ctx context.Context, parent, prev, next ir.Expr) []ir.Stmt
+}
+
 // NodeMaker is implemented by a platform whose widgets a
 // #[gen.protocol(create)] function makes: lowering splices the call into the
 // createNode op as its second operand, so the call is IR the passes saw, and
@@ -222,6 +230,14 @@ func walkOne(pkg *ir.Package, ctx context.Context, s ir.Stmt, t IntrinsicTransla
 						" without implementing ChildInserter; the capability and the interface must agree")
 				}
 				return ins.OnInsertBefore(ctx, n.Call.Args[0].Value, n.Call.Args[1].Value, n.Call.Args[2].Value)
+			}
+			if isLowerIntrinsic(pkg, n.Call, ir.NodeOpPlaceSlot) && len(n.Call.Args) == 3 {
+				sp, ok := t.(SlotPlacer)
+				if !ok {
+					panic("codegen: a platform emitted " + ir.NodeOpPlaceSlot +
+						" without implementing SlotPlacer; the capability and the interface must agree")
+				}
+				return sp.OnPlaceSlot(ctx, n.Call.Args[0].Value, n.Call.Args[1].Value, n.Call.Args[2].Value)
 			}
 			// A slot append as a bare call. push mutates its receiver and
 			// returns nothing, so the lowering emits the call rather than an

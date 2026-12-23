@@ -53,21 +53,26 @@ func (t *fyneTranslator) appSlotArg(cs *ir.CallStmt) *ir.CallStmt {
 	if cs.Call == nil || cs.Call.Func.In(t.gc.Ctx.Pkg) == nil || !cs.Call.Func.In(t.gc.Ctx.Pkg).Lowered.SlotRender || len(cs.Call.Args) != 1 {
 		return nil
 	}
-	arg := cs.Call.Args[0].Value
-	var v ir.Expr
-	switch {
-	case ir.IsAppParent(arg):
-		v = &ir.Ident{Name: fyneNative{Path: fyneLayoutImportPath, Name: "App"}.qualify(t.gc), Type: ir.NativeGoPointerOf("fyne.Container")}
-	default:
-		sp := t.specs[codegen.IdentBareName(arg)]
-		if sp == nil || sp.slotBox == "" {
-			return nil
-		}
-		v = &ir.Select{Operand: t.qualifyParentExpr(arg), Field: sp.slotBox, Type: ir.NativeGoPointerOf("fyne.Container")}
+	v := t.boxInside(cs.Call.Args[0].Value)
+	if v == nil {
+		return nil
 	}
 	call := *cs.Call
 	call.Args = []ir.CallArg{{Name: cs.Call.Args[0].Name, Value: v}}
 	return &ir.CallStmt{Call: &call}
+}
+
+// boxInside is the *fyne.Container parent holds its children in, nil where it
+// is one itself.
+func (t *fyneTranslator) boxInside(parent ir.Expr) ir.Expr {
+	if ir.IsAppParent(parent) {
+		return &ir.Ident{Name: fyneNative{Path: fyneLayoutImportPath, Name: "App"}.qualify(t.gc), Type: ir.NativeGoPointerOf("fyne.Container")}
+	}
+	sp := t.specs[codegen.IdentBareName(parent)]
+	if sp == nil || sp.slotBox == "" {
+		return nil
+	}
+	return &ir.Select{Operand: t.qualifyParentExpr(parent), Field: sp.slotBox, Type: ir.NativeGoPointerOf("fyne.Container")}
 }
 
 // appAttach is a node at the root of the package body joining the

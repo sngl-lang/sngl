@@ -103,11 +103,11 @@ func lowerSlotChildInstances(pkg *ir.Package, caps Features, opts Options) error
 	st.owner = ""
 	pkg.Body = st.constructSlots(pkg.Body)
 	st.liftSlotBodies(pkg.Body)
-	if !caps.InsertBefore {
+	if !caps.placesSlots() {
 		return nil
 	}
-	// InsertBefore is what makes converting the rest worth doing: without it
-	// a slot tears its children down and appends them all back, so an
+	// Placing a slot's entries is what makes converting the rest worth doing:
+	// without it a slot tears its children down and appends them all back, so an
 	// identity across renders is one nothing asks about, and the registry
 	// that maintains it would be pure overhead. A synthesized row holds no
 	// state of its own -- retention buys exactly the placement match and

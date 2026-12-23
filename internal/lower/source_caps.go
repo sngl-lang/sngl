@@ -39,6 +39,7 @@ var capabilityField = map[string]func(*Features) *bool{
 	"viewStatements":    func(f *Features) *bool { return &f.ViewStatements },
 	"instanceState":     func(f *Features) *bool { return &f.InstanceState },
 	"insertBefore":      func(f *Features) *bool { return &f.InsertBefore },
+	"placeSlot":         func(f *Features) *bool { return &f.PlaceSlot },
 	"inlineSlots":       func(f *Features) *bool { return &f.InlineSlots },
 	"asyncPost":         func(f *Features) *bool { return &f.AsyncPost },
 	"copyInstances":     func(f *Features) *bool { return &f.CopyInstances },

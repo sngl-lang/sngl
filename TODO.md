@@ -133,9 +133,9 @@ The proposal is `design/generics.md`, with the order of work.
   per `design/instances.md:632`).
 - [ ] Generic components are monomorphized on Go and Kotlin, both of which have generics;
   html already claims `genericComponents`.
-- [ ] html's render-slot reconciler is inlined in full per slot and factory: 45% of
-  showcase, 77% of a pokedex page. Its `indexOf` removal check is quadratic
-  (`slot_placement.go`, `callListIndexOf`).
+- [X] html's render-slot reconciler is inlined in full per slot and factory: 45% of
+  showcase, 77% of a pokedex page. Placing is one function per kind of container. Its
+  `indexOf` removal check is still quadratic (`slot_placement.go`, `callListIndexOf`).
 - [X] html `__identifiedN` (about 18 lines) is repeated per loop
   (`internal/lower/loop_identity.go:67/177`). Loops over one type by one identity share it.
 - [ ] Render-slot guard and reverse-destroy loop repeat in all 48 fyne slots
@@ -199,9 +199,8 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   matched by linear search; cells for removed rows are never deleted
   (`lower.CopyKey`, `internal/lower/per_copy.go:894`). Use `int` keys for a single loop,
   compute once, and delete a removed row's cells.
-- [ ] fyne: claim `insertBefore` (and `copyInstances`) in `#[gen.can]`
-  (`lib/platform/fyne/fyne.sngl:41`), implementing `codegen.ChildInserter` over the
-  existing `fynelayout.InsertBefore`. Every render now removes and re-adds every child.
+- [ ] fyne: `insertBefore` and `placeSlot` are done; `copyInstances` is not. Claim it in `#[gen.can]`
+  (`lib/platform/fyne/fyne.sngl:41`).
 - [ ] bubbletea: a key handler rebuilds every row's view text to find the focused item and
   discards it (`_ = __lt0`); index it directly (`focus.go:122`, `loopwidget.go:209`).
 - [ ] html: a timer reruns a whole `__renderSlot6` reconcile for one unconditional instance

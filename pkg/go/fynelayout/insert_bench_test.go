@@ -26,16 +26,14 @@ func BenchmarkSlotRenderUnderABox(b *testing.B) {
 			} else {
 				box.SetLook(fynelayout.Look{PaddingTop: 1})
 			}
-			anchor := fynelayout.SlotAnchor(c, nil)
+			anchor := fynelayout.Place(c, nil, nil, nil)
 			w := fynetest.NewWindow(box)
 			defer w.Close()
 			w.Resize(fyne.NewSize(400, 800))
 			var rows []fyne.CanvasObject
 			for b.Loop() {
-				for _, r := range rows {
-					fynelayout.Remove(c, r)
-				}
-				rows = rows[:0]
+				placed := rows
+				rows = nil
 				for i := range 15 {
 					row := fynelayout.NewHBox()
 					for j := range 5 {
@@ -47,9 +45,9 @@ func BenchmarkSlotRenderUnderABox(b *testing.B) {
 						}
 						row.Add(cell)
 					}
-					fynelayout.InsertBefore(c, anchor, row)
 					rows = append(rows, row)
 				}
+				fynelayout.Place(c, anchor, placed, rows)
 				fynetest.WidgetRenderer(box).Objects()
 			}
 		})

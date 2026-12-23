@@ -108,11 +108,10 @@ func TestFyneTranslator_OnAppendChild(t *testing.T) {
 func TestFyneTranslator_OnRemoveChild(t *testing.T) {
 	gc := stubGC()
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
-	// "__entry" is the For loop-key (non-synthesized) so stays bare.
-	parent := &ir.Ident{Name: "parent"}
+	parent := &ir.Ident{Name: "c" + ir.InstancePlaceName("")}
 	child := &ir.Ident{Name: "__entry"}
 	got := renderStmts(gc, tr.OnRemoveChild(context.Background(), parent, child))
-	want := "fynelayout.Remove(__parent, __entry)"
+	want := "fynelayout.Remove(c__pos, __entry)"
 	if got != want {
 		t.Errorf("OnRemoveChild: got %q, want %q", got, want)
 	}
@@ -168,30 +167,23 @@ func TestFyneTranslator_OnPropAssign_UnknownProp(t *testing.T) {
 	}
 }
 
-func TestFyneStmtDispatch_SlotTeardownFor(t *testing.T) {
+func TestFyneStmtDispatch_PlaceSlot(t *testing.T) {
 	gc := stubGC()
-	removeChild := &ir.Func{Name: "RemoveChild", Intrinsic: "RemoveChild"}
-	slotVar := &ir.Var{Name: "__slot0", Synthesized: true, Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent})}
-	stmt := &ir.For{
-		Key:  "__entry",
-		Iter: &ir.Ident{Name: "__slot0", Type: ir.ListOf(&ir.Type{Kind: ir.TypeComponent}), Synthesized: true, Sym: ir.SymRef(slotVar)},
-		Body: []ir.Stmt{
-			&ir.CallStmt{Call: &ir.Call{
-				Func: ir.RefTo(removeChild),
-				Args: []ir.CallArg{
-					{Value: &ir.Ident{Name: "parent", IsElementRef: true}},
-					{Value: &ir.Ident{Name: "__entry"}},
-				},
-			}},
+	entries := ir.ListOf(&ir.Type{Kind: ir.TypeComponent})
+	slotVar := &ir.Var{Name: "__slot0", Synthesized: true, Type: entries}
+	stmt := &ir.CallStmt{Call: &ir.Call{
+		Func: ir.RefTo(&ir.Func{Name: ir.NodeOpPlaceSlot, Intrinsic: ir.NodeOpPlaceSlot}),
+		Args: []ir.CallArg{
+			{Value: &ir.Ident{Name: "parent", IsElementRef: true}},
+			{Value: &ir.Ident{Name: "__placed", Type: entries}},
+			{Value: &ir.Ident{Name: "__slot0", Type: entries, Synthesized: true, Sym: ir.SymRef(slotVar)}},
 		},
-	}
-	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
-	got := renderStmts(gc, codegen.WalkLowered(gc.Ctx.Pkg, context.Background(), []ir.Stmt{stmt}, tr))
-	if !strings.Contains(got, "for _, __entry := range m.__slot0") {
-		t.Errorf("expected range over m.__slot0; got:\n%s", got)
-	}
-	if !strings.Contains(got, "fynelayout.Remove(__parent, __entry)") {
-		t.Errorf("expected fynelayout.Remove(__parent, __entry); got:\n%s", got)
+	}}
+	tr := newFyneTranslator(gc, nil, func(_, _ string) {}, nil, nil)
+	got := strings.TrimSpace(renderStmts(gc, codegen.WalkLowered(gc.Ctx.Pkg, context.Background(), []ir.Stmt{stmt}, tr)))
+	want := "m.__slot0_at = fynelayout.Place(__parent, m.__slot0_at, __placed, m.__slot0)"
+	if got != want {
+		t.Errorf("got  %q\nwant %q", got, want)
 	}
 }
 
@@ -233,7 +225,7 @@ func TestFyneStmtDispatch_SlotReset(t *testing.T) {
 	}
 	tr := newFyneTranslator(gc, specsAt(map[string]*fyneSpec{"__n0": labelSpec(), "__n5": labelSpec()}), func(_, _ string) {}, nil, nil)
 	got := renderStmts(gc, codegen.WalkLowered(gc.Ctx.Pkg, context.Background(), []ir.Stmt{stmt}, tr))
-	want := "m.__slot0 = nil\nm.__slot0_at = fynelayout.SlotAnchor(__parent, m.__slot0_at)"
+	want := "m.__slot0 = nil"
 	if strings.TrimSpace(got) != want {
 		t.Errorf("slot reset dispatch:\ngot:  %q\nwant: %q", got, want)
 	}

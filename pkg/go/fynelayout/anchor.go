@@ -11,18 +11,69 @@ import (
 	"fyne.io/fyne/v2/theme"
 )
 
-// SlotAnchor returns the anchor a render slot inserts its entries before: a,
+// Place gives c the entries of a render slot that now holds next in place of
+// prev, before the slot's anchor, and returns the anchor: at, or a new one.
+// An entry in both stays in c, so it keeps its focus and is not measured again.
+func Place(c *fyne.Container, at fyne.CanvasObject, prev, next []fyne.CanvasObject) fyne.CanvasObject {
+	held := make(map[fyne.CanvasObject]bool, len(next))
+	for _, o := range next {
+		held[o] = true
+	}
+	if c == App {
+		for _, o := range prev {
+			if !held[o] {
+				AppDetach(o)
+			}
+		}
+		for _, o := range next {
+			AppAttach(o)
+		}
+		return nil
+	}
+	at = slotAnchor(c, at)
+	was := make(map[fyne.CanvasObject]bool, len(prev))
+	for _, o := range prev {
+		was[o] = true
+	}
+	objects := make([]fyne.CanvasObject, 0, len(c.Objects)+len(next))
+	inside := map[fyne.CanvasObject]bool{}
+	for _, o := range c.Objects {
+		if o == at {
+			objects = append(objects, next...)
+		}
+		if held[o] {
+			inside[o] = true
+		} else if !was[o] {
+			objects = append(objects, o)
+		}
+	}
+	if slices.Equal(objects, c.Objects) {
+		return at
+	}
+	c.Objects = objects
+	var inserted []insertion
+	for _, o := range next {
+		if !inside[o] {
+			Adopt(c, o)
+			inserted = append(inserted, insertion{c, o})
+		}
+	}
+	themeLater.Lock()
+	themeLater.inserted = append(themeLater.inserted, inserted...)
+	themeLater.Unlock()
+	relayout(c)
+	menuMoved(c, append(slices.Clone(prev), next...)...)
+	return at
+}
+
+// slotAnchor returns the anchor a render slot inserts its entries before: a,
 // when c holds it, or a new hidden object added at the end of c.
 //
 // The slot's first render runs while its container is being built, at the
 // position the slot was written, so the end of c is where the anchor belongs.
 // A container built again holds none of the old one's objects, and gets a new
 // anchor the same way.
-func SlotAnchor(c *fyne.Container, a fyne.CanvasObject) fyne.CanvasObject {
-	// The application's children are in no order a window shows.
-	if c == App {
-		return nil
-	}
+func slotAnchor(c *fyne.Container, a fyne.CanvasObject) fyne.CanvasObject {
 	if a != nil && slices.Contains(c.Objects, a) {
 		return a
 	}
@@ -71,7 +122,7 @@ func InsertBefore(c *fyne.Container, anchor, o fyne.CanvasObject) {
 	relayout(c)
 }
 
-// themeLater is what InsertBefore put into a container, to be put under the
+// themeLater is what Place and InsertBefore put into a container, to be put under the
 // theme override the objects beside it are under before the next draw.
 // Fyne's ThemeOverride reaches what is added beneath it only when refreshed,
 // which would refresh all of the container; and applying one clears Fyne's
@@ -88,7 +139,7 @@ type insertion struct {
 	o fyne.CanvasObject
 }
 
-// applyThemes puts what InsertBefore inserted since it last ran under the
+// applyThemes puts what was inserted since it last ran under the
 // override beside it, and lays out again each container one was given to. A
 // Box runs it as a draw walks it, and not as it is measured or laid out: a
 // boxed cell of a row a render builds is measured before the row is inserted,

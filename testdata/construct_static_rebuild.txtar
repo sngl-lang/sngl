@@ -16,8 +16,8 @@ the `bump` handler answers it directly: build from the new value, put the new
 root in before the old one, take the old one out, destroy it, and rebind the
 name. The new root goes in first because that is what keeps `after` after it --
 InsertBefore is the operation, and the whole thing is gated on the platform
-declaring it. fyne and gtk4 do not, and there this program is a positioned
-build error naming the platform rather than a page that drops the write.
+declaring it: one that does not has a positioned build error naming the
+platform rather than a program that drops the write.
 
 `__n1__pos` is why the position is bound at all: the anchor outlives the
 instance it holds. `__n1` is `var` rather than `const` for the same reason.
