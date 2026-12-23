@@ -845,6 +845,9 @@ func parseLiteral(pkg *ir.Package, lit *ir.Literal, cache *EvalCache) any {
 		if err != nil {
 			return 0.0
 		}
+		if lit.Type.Bits == 32 {
+			return float64(float32(f))
+		}
 		return f
 	case ir.TypeString:
 		return lit.Value

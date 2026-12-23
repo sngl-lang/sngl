@@ -381,7 +381,12 @@ func (u unitValue) scale(op ast.BinaryOp, by any) (any, error) {
 		return opeval.Arith(op, 0, 0, opeval.NumKind{})
 	}
 	for b, n := range u.Amounts {
-		v, err := opeval.Arith(op, n, by, numKindOf(u.Table.countType(b)))
+		t := u.Table.countType(b)
+		k := by
+		if t.Kind == ir.TypeFloat {
+			k, _ = opeval.ConvertFloat(by, t.Bits)
+		}
+		v, err := opeval.Arith(op, n, k, numKindOf(t))
 		if err != nil {
 			return nil, err
 		}

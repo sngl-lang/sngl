@@ -83,7 +83,7 @@ func (jc *JsIRContext) Binary(n *ir.Binary, left, right string) string {
 		}
 		return scaleBaseJS(b, n.Op, left, right)
 	}
-	if t := ir.UnitDeclOf(jc.Ctx.Pkg, n.Type).CountType(); t.IsSized() {
+	if t := ir.UnitDeclOf(jc.Ctx.Pkg, n.Type).CountType(); t != nil && t.IsSized() {
 		return jsWrapArith("("+left+" "+binaryOpStr(n.Op)+" "+right+")", t)
 	}
 	if n.Op == ast.BinDiv && isIntIR(n.Left) && isIntIR(n.Right) {
@@ -93,6 +93,10 @@ func (jc *JsIRContext) Binary(n *ir.Binary, left, right string) string {
 			return jsWrapArith("("+left+" / "+right+")", n.Type)
 		}
 		return jsWrapArith("Math.trunc("+left+" / "+right+")", n.Type)
+	}
+	// A product of 32-bit ints is past what a double holds exactly.
+	if n.Op == ast.BinMul && n.Type != nil && n.Type.Kind == ir.TypeInt && n.Type.Bits == 32 {
+		return jsWrapInt("Math.imul("+left+", "+right+")", n.Type)
 	}
 	return jsWrapArith("("+left+" "+binaryOpStr(n.Op)+" "+right+")", n.Type)
 }
@@ -1229,9 +1233,10 @@ func jsZeroFor(t *ir.Type) string {
 	if t == nil {
 		return "null"
 	}
+	if s, ok := NumericLiteral(&ir.Literal{Type: ir.NumberType(nil, t), Value: "0"}); ok {
+		return s
+	}
 	switch t.Kind {
-	case ir.TypeInt, ir.TypeFloat:
-		return "0"
 	case ir.TypeBool:
 		return "false"
 	case ir.TypeString:

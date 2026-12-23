@@ -374,9 +374,11 @@ func (c *checker) scaledUnit(x *ast.BinaryExpr, left, right ir.Expr) (ir.Expr, i
 	}
 	bases := ir.UnitDeclOf(c.pkg, unit).Bases()
 	var strict *ir.UnitSuffix
+	differ := false
 	for _, b := range bases {
 		switch t := b.CountType(); {
 		case t.Kind != ir.TypeInt:
+			differ = differ || !t.Equal(bases[0].CountType())
 			if strict == nil && t.IsSized() {
 				strict = b
 			}
@@ -389,8 +391,13 @@ func (c *checker) scaledUnit(x *ast.BinaryExpr, left, right ir.Expr) (ir.Expr, i
 	if strict == nil {
 		return left, right, unit
 	}
-	if want := strict.CountType(); isUntypedNumericConst(*scalar) && (!strict.Integer() || exprType(*scalar).Kind == ir.TypeInt) {
-		*scalar = c.adaptNumericOperand(*scalar, want, x.Pos)
+	if isUntypedNumericConst(*scalar) {
+		if !strict.Integer() && differ {
+			return left, right, unit
+		}
+		if !strict.Integer() || exprType(*scalar).Kind == ir.TypeInt {
+			*scalar = c.adaptNumericOperand(*scalar, strict.CountType(), x.Pos)
+		}
 	}
 	by := exprType(*scalar)
 	for _, b := range bases {

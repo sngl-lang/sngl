@@ -489,9 +489,10 @@ func (c *Context) Unary(n *ir.Unary, operand string) string {
 }
 
 // narrowed is v, arithmetic on ints of t, wrapped at t's width: C promotes an
-// 8- or 16-bit operand to an int, and the runtime divides 64-bit ones.
+// 8- or 16-bit operand to an int, the runtime divides 64-bit ones, and a
+// literal past 2^31 is one.
 func narrowed(t *ir.Type, v string) string {
-	if t == nil || t.Kind != ir.TypeInt || t.Bits != 8 && t.Bits != 16 {
+	if t == nil || t.Kind != ir.TypeInt || t.Bits == 0 || t.Bits == 64 {
 		return v
 	}
 	return "((" + intType(t) + ")" + v + ")"

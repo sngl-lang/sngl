@@ -129,7 +129,11 @@ func (c *Context) unitFunc(ud *ir.UnitDef, op string) string {
 	scaled := func(b *ir.UnitSuffix, op ast.BinaryOp) string {
 		f := Local(b.Name)
 		n := &ir.Binary{Op: op, Type: b.CountType(), Left: &ir.Ident{Type: b.CountType()}, Right: &ir.Ident{Type: k}}
-		return "." + f + " = " + c.Binary(n, "a."+f, "k")
+		by := "k"
+		if b.CountType().Kind == ir.TypeFloat && b.CountType().Bits == 32 {
+			by = "(float)k"
+		}
+		return "." + f + " = " + c.Binary(n, "a."+f, by)
 	}
 	var each []string
 	for _, base := range ud.Bases() {

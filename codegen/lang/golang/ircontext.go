@@ -353,9 +353,20 @@ func (gc *GoIRContext) Binary(n *ir.Binary, left, right string) string {
 		right = "func() " + typeToGo(n.Right.ExprType(), gc.site()) + " { return " + right + " }()"
 	}
 	if n.Op == ast.BinMod && n.Type != nil && n.Type.Kind == ir.TypeFloat {
+		// An untyped constant converts to the float64 it is written as.
+		if n.Type.Bits == 32 {
+			left, right = float32Operand(n.Left, left), float32Operand(n.Right, right)
+		}
 		return gc.floatMod(n.Type, left, right)
 	}
 	return "(" + left + " " + irBinaryOp(n.Op) + " " + right + ")"
+}
+
+func float32Operand(e ir.Expr, v string) string {
+	if _, ok := e.(*ir.Literal); ok {
+		return "float32(" + v + ")"
+	}
+	return v
 }
 
 // floatMod is `%` on floats, which Go defines only on integers.
@@ -421,7 +432,7 @@ func goMultiBaseUnitBinary(pkg *ir.Package, n *ir.Binary, left, right string) (s
 			rhs = baseScalarGo(base, n.Right, right)
 		}
 		if n.Op == ast.BinMod && !base.Integer() {
-			parts = append(parts, fmt.Sprintf("%s: %s(math.Mod(float64(%s), float64(%s)))", field, baseGoType(base), lhs, rhs))
+			parts = append(parts, fmt.Sprintf("%s: %s(math.Mod(float64(%s), float64(%s)))", field, baseGoType(base), lhs, baseGoType(base)+"("+rhs+")"))
 			continue
 		}
 		parts = append(parts, fmt.Sprintf("%s: %s %s %s", field, lhs, op, rhs))

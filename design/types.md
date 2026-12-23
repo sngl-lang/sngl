@@ -289,6 +289,12 @@ holding `1.5ms` printed so on html and did not build on Go.
 - A number scaling a unit has the base's own type. `duration * int64` was let
   through while every integer scaled an int base, and Kotlin and JavaScript had
   each to convert it.
+- A literal has the type of every base it scales, where a variable has one, so a
+  generator writes it again for each (`ir.UnitSuffix.Scalar`): Kotlin
+  multiplied a `Double` by the `UByte` another base's `2` was.
+- The literal `0` of a unit is a literal of its first base from the checker on
+  (`adaptLiteralZero`). It was a conversion of the int, which html read as a
+  Number and could not add to a `BigInt`.
 - `-x` is written `0 - x` by the checker and `x += y` as the assignment of
   `x + y`, so no generator has either to write.
 - A box a reference is held through is named for what it holds, its width or
@@ -310,7 +316,7 @@ Pinned by `testdata/unit_int_base.sngl`, `error_unit_int_base.sngl`,
 `error_unit_base_type.sngl`, `unit_sized_base.sngl`,
 `error_unit_sized_base.sngl`, `error_unit_compound_assign.sngl`, and on every
 target by `cmd/sngl/testdata/unit_int_base_runs.txt`,
-`unit_sized_base_runs.txt`, `unit_places_runs.txt` and
+`unit_sized_base_runs.txt`, `unit_base_edges_runs.txt`, `unit_places_runs.txt` and
 `go_duration_whole_ms_runs.txt`.
 
 ## Units on C

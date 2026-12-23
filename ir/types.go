@@ -140,18 +140,6 @@ func IterOf(elem *Type) *Type {
 // anonStructString spells an interned anonymous struct structurally. No cycle
 // guard: a field cannot name a type that has no name.
 // A constraint's functions are spelled after its fields, each as declared.
-func anonUnitString(ud *UnitDef) string {
-	suffixes := make([]string, len(ud.Suffixes))
-	for i, s := range ud.Suffixes {
-		if s.IsBase() {
-			suffixes[i] = s.Name + " " + s.CountType().String()
-		} else {
-			suffixes[i] = s.Name + " = " + FormatUnitTerm(s.Factor, &UnitSuffix{Name: s.BaseName})
-		}
-	}
-	return "unit { " + strings.Join(suffixes, ", ") + " }"
-}
-
 func anonStructString(sd *StructDef) string {
 	if len(sd.Fields) == 0 && len(sd.Methods) == 0 {
 		return "struct {}"
@@ -167,6 +155,18 @@ func anonStructString(sd *StructDef) string {
 		parts = append(parts, constraintFuncString(sd.Methods[name]))
 	}
 	return "struct { " + strings.Join(parts, ", ") + " }"
+}
+
+func anonUnitString(ud *UnitDef) string {
+	suffixes := make([]string, len(ud.Suffixes))
+	for i, s := range ud.Suffixes {
+		if s.IsBase() {
+			suffixes[i] = s.Name + " " + s.CountType().String()
+		} else {
+			suffixes[i] = s.Name + " = " + FormatUnitTerm(s.Factor, &UnitSuffix{Name: s.BaseName})
+		}
+	}
+	return "unit { " + strings.Join(suffixes, ", ") + " }"
 }
 
 // constraintFuncString spells fn, a constraint's function, as declared:

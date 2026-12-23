@@ -156,6 +156,10 @@ func scaleBaseJS(b *ir.UnitSuffix, op ast.BinaryOp, left, right string) string {
 // scalarJS is v, a number b is scaled by, in what b is held in: JavaScript
 // multiplies no Number by the BigInt an int64 is.
 func scalarJS(b *ir.UnitSuffix, e ir.Expr, v string) string {
+	if lit := b.Scalar(e); lit != nil {
+		v, _ := NumericLiteral(lit)
+		return v
+	}
 	if jsIsBigInt(e.ExprType()) && !jsIsBigInt(b.CountType()) {
 		return "Number(" + v + ")"
 	}

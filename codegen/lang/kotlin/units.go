@@ -173,6 +173,10 @@ func (kc *KtIRContext) multiBaseUnitBinary(n *ir.Binary, left, right string) (st
 // v an integer: Kotlin multiplies a Double by no unsigned.
 func scalarKt(b *ir.UnitSuffix, e ir.Expr, v string) string {
 	t := e.ExprType()
+	if lit := b.Scalar(e); lit != nil {
+		lit.Type = ktCount(b)
+		return ktLiteral(nil, lit)
+	}
 	if _, lit := e.(*ir.Literal); lit || b.Integer() || t == nil || t.Kind != ir.TypeInt || t.Bits == 0 {
 		return v
 	}

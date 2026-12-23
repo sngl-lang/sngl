@@ -280,7 +280,7 @@ func goScalarUnitScale(pkg *ir.Package, n *ir.Binary, left, right string) (strin
 	kind := ClassifyUnit(ud)
 	goT := IRTypeToGo(pkg, n.ExprType())
 	if n.Op == ast.BinMod && !ud.HasIntBase() {
-		return goT + "(math.Mod(float64(" + left + "), float64(" + right + ")))", true
+		return goT + "(math.Mod(float64(" + left + "), float64(" + baseGoType(ud.Bases()[0]) + "(" + right + "))))", true
 	}
 	if lit, ok := scalar.(*ir.Literal); !ok || lit.Type.IsSized() {
 		if unitLeft {

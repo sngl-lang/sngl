@@ -424,7 +424,7 @@ func (c *checker) resolveAnonUnit(u *ast.UnitDef) *ir.Type {
 	}
 	ud := c.buildUnitDef(u)
 	ud.Anon = true
-	ud.Name = t.anonName(c.declPkg(), ir.AnonUnitBaseName(ud))
+	ud.Name = t.anonName(c.declPkg(), ir.AnonUnitBaseName(c.libPkgName+c.cfg.PkgPath, ud))
 	if t.anonUnits == nil {
 		t.anonUnits = map[*ast.UnitDef]*ir.UnitDef{}
 	}

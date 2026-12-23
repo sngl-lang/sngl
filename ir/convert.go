@@ -1361,13 +1361,6 @@ func literalKindFromType(t *Type) ast.LiteralKind {
 	}
 }
 
-func formatFloat(f float64) string {
-	if f == float64(int64(f)) {
-		return fmt.Sprintf("%d", int64(f))
-	}
-	return fmt.Sprintf("%g", f)
-}
-
 // binaryPrec returns the operator precedence used for paren insertion when
 // converting back to AST. Higher = binds tighter. Mirrors common arithmetic
 // precedence; the formatter never reads this — only the relative ordering

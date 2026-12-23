@@ -65,7 +65,7 @@ func (u *UnitDef) SuffixByName(name string) *UnitSuffix {
 // which is what lets a value of u be a plain number rather than a record.
 func (u *UnitDef) IsSingleBase() bool { return len(u.Bases()) == 1 }
 
-// HasIntBase reports whether any base of u counts in int, which is what keeps
+// HasIntBase reports whether any base of u counts in an integer, which is what keeps
 // a value of u from being scaled by a float.
 func (u *UnitDef) HasIntBase() bool {
 	return u != nil && slices.ContainsFunc(u.Suffixes, func(s *UnitSuffix) bool { return s.Integer() })
@@ -218,6 +218,18 @@ func UnitCountLiteral(lit *Literal) (count *Literal, base *UnitSuffix, ok bool) 
 	return &Literal{Type: t, Value: FormatUnitAmount(n, t)}, base, true
 }
 
+// Scalar is e, a number scaling a unit, as a literal of the type b counts in,
+// or nil where e is no literal or takes no type: a literal has every base's
+// type, where a variable has one.
+func (b *UnitSuffix) Scalar(e Expr) *Literal {
+	lit, ok := e.(*Literal)
+	t := b.CountType()
+	if !ok || !lit.Type.IsNumeric() || !t.IsSized() && !lit.Type.IsSized() {
+		return nil
+	}
+	return &Literal{Type: t, Value: lit.Value}
+}
+
 // Counted is n, arithmetic or a comparison on a unit, as it is on the numbers
 // of base b: each operand of a unit type, and a result of one, has the type b
 // counts in. Its operands are only their types, or a literal scaling the unit.
@@ -252,7 +264,7 @@ func FormatUnitAmount(n any, t *Type) string {
 	if !ok {
 		return fmt.Sprint(n)
 	}
-	if t.Bits == 32 && f != math.Trunc(f) {
+	if t.Bits == 32 && (f != math.Trunc(f) || math.Abs(f) > MaxUnitCount) {
 		return strconv.FormatFloat(f, 'g', -1, 32)
 	}
 	return FormatUnitMagnitude(f)

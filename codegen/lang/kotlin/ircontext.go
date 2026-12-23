@@ -2,6 +2,7 @@ package kotlin
 
 import (
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -1255,6 +1256,10 @@ func ktLiteral(pkg *ir.Package, n *ir.Literal) string {
 		// Nor is it a Long: a literal is an Int wherever its type is
 		// inferred, as `mutableStateOf(3)` infers a holder's.
 		if n.Type.Bits == 64 && !n.Type.Unsigned {
+			// Kotlin reads the minus as an operator on a Long out of range.
+			if n.Value == strconv.FormatInt(math.MinInt64, 10) {
+				return "Long.MIN_VALUE"
+			}
 			return n.Value + "L"
 		}
 		if narrowInt(n.Type) {
