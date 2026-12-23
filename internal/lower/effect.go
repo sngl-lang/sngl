@@ -285,6 +285,7 @@ func (st *effectState) owner(o ir.Owner) error {
 // ever held the effect and passReactivity would otherwise synthesize a slot to
 // re-render an empty body.
 func (st *effectState) stmts(stmts []ir.Stmt, o *ir.Owner, frames []effectFrame) ([]ir.Stmt, error) {
+	stmts = joinEnters(stmts)
 	out := make([]ir.Stmt, 0, len(stmts))
 	for _, s := range stmts {
 		switch n := s.(type) {
@@ -365,6 +366,56 @@ func (st *effectState) stmts(stmts []ir.Stmt, o *ir.Owner, frames []effectFrame)
 		}
 	}
 	return out, nil
+}
+
+// joinEnters makes one bracket of the Enter brackets written at one position
+// under one key, which a splice writes one of per component it splices. Every
+// Enter of a scope runs ahead of its other brackets, so nothing between two of
+// them can tell.
+func joinEnters(stmts []ir.Stmt) []ir.Stmt {
+	var firsts []*ir.NodeInst
+	out := make([]ir.Stmt, 0, len(stmts))
+	for _, s := range stmts {
+		n, ok := s.(*ir.NodeInst)
+		if !ok || !n.Enter {
+			out = append(out, s)
+			continue
+		}
+		at := slices.IndexFunc(firsts, func(f *ir.NodeInst) bool {
+			return sameKey(effectKeyExpr(f), effectKeyExpr(n))
+		})
+		if at >= 0 {
+			into := firsts[at].Handlers[0].Func
+			into.Block = append(into.Block, n.Handlers[0].Func.Block...)
+			continue
+		}
+		firsts = append(firsts, n)
+		out = append(out, s)
+	}
+	return out
+}
+
+// sameKey reports whether a and b are one key, of the forms CopyIdentity
+// writes; a loop identity of another form is not known to be the same.
+func sameKey(a, b ir.Expr) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	switch x := a.(type) {
+	case *ir.Ident:
+		y, ok := b.(*ir.Ident)
+		return ok && x.Sym != (ir.Ref[ir.Symbol]{}) && x.Sym == y.Sym && x.Member == y.Member
+	case *ir.Conversion:
+		y, ok := b.(*ir.Conversion)
+		return ok && x.Type.Equal(y.Type) && sameKey(x.Operand, y.Operand)
+	case *ir.Binary:
+		y, ok := b.(*ir.Binary)
+		return ok && x.Op == y.Op && sameKey(x.Left, y.Left) && sameKey(x.Right, y.Right)
+	case *ir.Select:
+		y, ok := b.(*ir.Select)
+		return ok && x.Field == y.Field && sameKey(x.Operand, y.Operand)
+	}
+	return ir.SameConstant(a, b)
 }
 
 // lowerOne replaces one effect with the state and the functions that run it.
