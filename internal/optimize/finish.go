@@ -19,6 +19,7 @@ func Finish(pkg *ir.Package, cfg *Config, feats lower.Features, opts lower.Optio
 		return err
 	}
 	lower.ShareCopyKeys(pkg)
+	lower.ShareUpdates(pkg, feats, opts)
 	lower.ShareLiterals(pkg, feats, opts)
 	lower.SettleNames(pkg, feats, opts)
 	lower.SnapshotOffloadedReads(pkg)

@@ -911,6 +911,9 @@ type htmlGen struct {
 	// one top-level `const __nN = document.querySelector(...)` in emitScript,
 	// so handlers emit a bare identifier rather than a querySelector per write.
 	loweredRefs map[string]bool
+	// sharedRefs are the ids a synthesized function targets, which a page
+	// looks up only where it keeps the function.
+	sharedRefs map[string]bool
 	// updated is the element id each updater writes, by the updater's name.
 	updated map[string]string
 	// writtenNodes are the elements a lowered write names anywhere in the
@@ -992,6 +995,7 @@ func newHTMLGen(pkg *ir.Package, lang codegen.LangTranslator, opts htmlConfig, s
 		handleReads:    make(map[string]bool),
 		handleVar:      make(map[*ir.Var]string),
 		loweredRefs:    make(map[string]bool),
+		sharedRefs:     make(map[string]bool),
 		updated:        make(map[string]string),
 		loweredLocals:  make(map[string]bool),
 		pageSlots:      make(map[string]bool),
@@ -2748,6 +2752,14 @@ func (g *htmlGen) emitScript(b *strings.Builder) {
 	for _, id := range loweredRefs {
 		fmt.Fprintf(b, "const %s = document.querySelector('[data-sngl-id=%q]');\n", id, id)
 	}
+	for _, id := range slices.Sorted(maps.Keys(g.sharedRefs)) {
+		if g.loweredRefs[id] || g.isStaticInstanceID(id) || g.loweredLocals[id] {
+			continue
+		}
+		openDecl(b, id)
+		fmt.Fprintf(b, "const %s = document.querySelector('[data-sngl-id=%q]');\n", id, id)
+		closeDecl(b)
+	}
 	if len(refs) > 0 || len(loweredRefs) > 0 {
 		b.WriteString("\n")
 	}
@@ -2873,6 +2885,7 @@ func (g *htmlGen) emitSynthesizedSlots(b *strings.Builder) {
 	for _, fn := range synthFuncs {
 		tr := g.newHTMLTranslator(jc)
 		body := codegen.WalkLowered(tr.jc.Ctx.Pkg, context.Background(), g.heldWrites(codegen.WithoutDeadReturn(fn.Block)), tr)
+		g.collectSharedRefs(body)
 		synthesized := &ir.Func{
 			Name:   fn.Name,
 			Params: fn.Params,
@@ -3630,6 +3643,22 @@ func (g *htmlGen) canvasRedrawLine(rs *ir.CanvasRedrawStmt) string {
 		return cs.drawCall()
 	}
 	return ""
+}
+
+// collectSharedRefs registers in g.sharedRefs what collectLoweredRefs would of
+// a synthesized function's body, less the nodes it makes itself.
+func (g *htmlGen) collectSharedRefs(body []ir.Stmt) {
+	refs, locals := g.loweredRefs, g.loweredLocals
+	g.loweredRefs, g.loweredLocals = map[string]bool{}, map[string]bool{}
+	for _, s := range body {
+		g.collectLoweredRefs(s)
+	}
+	for id := range g.loweredRefs {
+		if !g.loweredLocals[id] {
+			g.sharedRefs[id] = true
+		}
+	}
+	g.loweredRefs, g.loweredLocals = refs, locals
 }
 
 // collectLoweredRefs registers every IsElementRef Ident in g.loweredRefs so the

@@ -277,7 +277,7 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
   nothing settles again settles without a guard or a loop.
 - [X] gtk4/win32: read the entry's text once per keystroke, not twice. A commit still
   reads it, since a handler may have put the value back while the field shows the edit.
-- [ ] A derived expression (`"Hello, " + name + "!"`) is written at every write site; emit
+- [X] A derived expression (`"Hello, " + name + "!"`) is written at every write site; emit
   it once as an update function called from each.
 - [X] android: no `FocusRequester` and `LaunchedEffect` for `snglAutofocus(false)`. The
   override's own `edited` stays: a test's `change` commits past the field, and clears it.
