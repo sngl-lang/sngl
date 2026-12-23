@@ -1,0 +1,18 @@
+import ui "sngl:ui"
+
+// A constant operand must fit the type it is converted to, whatever the
+// conversion is wanted as.
+func wanted() uint8 {
+    return uint8(300) // ERROR(check) "overflows uint8"
+}
+
+func unwanted() int {
+    return int(uint8(300)) // ERROR(check) "overflows uint8"
+}
+
+func negative() int {
+    return int(uint8(-1)) // ERROR(check) "overflows uint8"
+}
+
+ui.app {
+}

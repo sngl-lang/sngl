@@ -62,6 +62,11 @@ func applyHoistState(pkg *ir.Package, _ Features, opts Options) error {
 		}
 	}
 	pkg.Components = append(pkg.Components, st.made...)
+	if opts.blocks != nil {
+		for _, w := range st.made {
+			opts.blocks[w] = true
+		}
+	}
 	if st.err != nil {
 		return st.err
 	}
@@ -316,6 +321,106 @@ func (st *blockState) wrap(o *stateOwner, stmts []ir.Stmt, host *ir.Component) i
 		return &ir.Ident{AST: id.AST, Name: p.Name, Type: id.Type, Sym: ir.SymRef(p)}, ir.SkipDir
 	})
 	return site
+}
+
+// bindLateState is what wrap does with a read of its owner's state, for
+// state a pass declares on comp after the blocks were wrapped: a block comp's
+// view instantiates whose body, or a body it instantiates in turn, reads one
+// of cells takes it as a two-way prop bound to what comp reads it as. A copy
+// the inliner splices where it stands, as a link's is, reads what comp does.
+// cells maps each var to that.
+func bindLateState(pkg *ir.Package, comp *ir.Component, blocks map[*ir.Component]bool, cells map[ir.Symbol]ir.Symbol) {
+	ir.WalkView(comp.Stmts, func(s ir.Stmt) bool {
+		site, ok := s.(*ir.NodeInst)
+		if !ok {
+			return true
+		}
+		w := site.Component.In(pkg)
+		if w == nil || w == comp || w.Builtin != ir.BuiltinNone {
+			return true
+		}
+		if !blocks[w] {
+			if !slices.Contains(pkg.Components, w) {
+				rebindReads(pkg, w, cells)
+				bindLateState(pkg, w, blocks, cells)
+			}
+			return true
+		}
+		read := lateStateReads(pkg, w, cells, map[*ir.Component]bool{comp: true})
+		if len(read) == 0 {
+			return true
+		}
+		names := map[string]bool{}
+		for _, p := range w.Props {
+			names[p.Name] = true
+		}
+		for _, v := range w.Vars {
+			names[v.Name] = true
+		}
+		inner := map[ir.Symbol]ir.Symbol{}
+		for _, v := range read {
+			pn := v.Name
+			for i := 1; names[pn]; i++ {
+				pn = v.Name + "__" + strconv.Itoa(i)
+			}
+			names[pn] = true
+			p := &ir.Param{Name: pn, Type: v.Type}
+			inner[v] = p
+			w.Props = append(w.Props, &ir.Prop{Name: pn, Type: ir.RefOf(v.Type), Sym: p})
+			outer := cells[v]
+			site.Props = append(site.Props, ir.Bind(pn, ast.Pos{}, &ir.Ident{Name: outer.SymName(), Type: v.Type, Sym: ir.RefTo(outer)}))
+		}
+		rebindReads(pkg, w, inner)
+		bindLateState(pkg, w, blocks, inner)
+		return true
+	})
+}
+
+// rebindReads points each read in w of a var cells holds at what it maps to.
+func rebindReads(pkg *ir.Package, w *ir.Component, cells map[ir.Symbol]ir.Symbol) {
+	_ = ir.RewriteExprs(w, func(e ir.Expr) (ir.Expr, error) {
+		id, ok := e.(*ir.Ident)
+		if !ok {
+			return e, nil
+		}
+		sym := id.Sym.In(pkg)
+		to, ok := cells[sym]
+		if !ok || to == sym {
+			return e, nil
+		}
+		return &ir.Ident{AST: id.AST, Name: to.SymName(), Type: id.Type, Sym: ir.SymRef(to)}, ir.SkipDir
+	})
+}
+
+// lateStateReads is each of cells w's body reads, or a body it instantiates
+// does, in the order first read.
+func lateStateReads(pkg *ir.Package, w *ir.Component, cells map[ir.Symbol]ir.Symbol, seen map[*ir.Component]bool) []*ir.Var {
+	if seen[w] {
+		return nil
+	}
+	seen[w] = true
+	var out []*ir.Var
+	have := map[*ir.Var]bool{}
+	_ = ir.Walk(w, func(n ir.Node) error {
+		switch x := n.(type) {
+		case *ir.Ident:
+			if v, ok := x.Sym.In(pkg).(*ir.Var); ok && cells[v] != nil && !have[v] {
+				have[v] = true
+				out = append(out, v)
+			}
+		case *ir.NodeInst:
+			if c := x.Component.In(pkg); c != nil && c.Builtin == ir.BuiltinNone {
+				for _, v := range lateStateReads(pkg, c, cells, seen) {
+					if !have[v] {
+						have[v] = true
+						out = append(out, v)
+					}
+				}
+			}
+		}
+		return nil
+	})
+	return out
 }
 
 // blockRead is a test's read of a view block's var, which passTestReach

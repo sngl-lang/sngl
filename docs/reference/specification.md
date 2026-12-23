@@ -825,7 +825,10 @@ func wrapped() int {
 ### Conversions
 
 An explicit conversion is written `T(x)`, naming a type and an operand. The
-permitted conversions among primitives are:
+operand is typed as it would be on its own, whatever the conversion is wanted
+as: in `uint8(n * 85)` with `n` an `int`, `n * 85` is an `int`. A number
+literal written as the whole operand takes `T`, and must fit it (`uint8(300)`
+is an error). The permitted conversions among primitives are:
 
 - to `int` — from `int`, `float` (truncating), `string`, `bool`, an enum
   whose members carry no payload (the index of the member it holds, in the

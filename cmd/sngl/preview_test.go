@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -57,5 +58,8 @@ ui.app {
 `)
 	if len(got) < 2 {
 		t.Errorf("targets = %v, want every platform's", got)
+	}
+	if slices.Contains(got, "fyne/none") {
+		t.Errorf("targets = %v: fyne generates nothing in none", got)
 	}
 }

@@ -1369,6 +1369,10 @@ type FuncLowering struct {
 	// at all -- and the platforms that give a slot render a host-typed
 	// container parameter were giving those one as well.
 	SlotRender bool
+	// SlotPos is where a slot render's `if` or `for` is written, and SlotLoop
+	// says it is a `for`: what a diagnostic names instead of __renderSlot<N>.
+	SlotPos  ast.Pos
+	SlotLoop bool
 	// Paints says this is the handler a canvas painted through its
 	// protocol is handed its drawing as (lower's passCanvasPaint): what it
 	// reads is what the canvas redraws for.

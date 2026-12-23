@@ -25,7 +25,7 @@ func init() {
 	runCmd.Flags().String("language", "", "target language (alias --lang)")
 	runCmd.Flags().Bool("interpret", false, "run the program on the interpreter under --platform's host, without compiling it")
 	runCmd.Flags().String("platform", "", "target platform")
-	runCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
+	runCmd.Flags().StringSlice("opt", nil, optUsage)
 	runCmd.Flags().StringSlice("target", nil, "the roots to run, by #id (default: every one)")
 	addReleaseFlag(runCmd)
 }

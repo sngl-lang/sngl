@@ -536,15 +536,23 @@ func (l *lifter) Lift(body []ir.Stmt, params []*ir.Param, ret *ir.Type, src *ast
 	// Synthesize names.
 	capsName, funcName := l.freshNames()
 
+	// A spliced override's `for var k` and the program's `k` it is handed
+	// are two captures of one spelling, which one struct cannot declare twice.
+	fields := &names.Registry{}
+	fieldNames := make([]string, len(caps))
+	for i, c := range caps {
+		fieldNames[i] = fields.Unique(c.Sym.SymName())
+	}
+
 	// Build the state struct definition.
 	capsDef := &ir.StructDef{Name: capsName}
-	for _, c := range caps {
+	for i, c := range caps {
 		fieldType := c.Sym.SymType()
 		if c.Mutable {
 			fieldType = ir.RefOf(fieldType)
 		}
 		capsDef.Fields = append(capsDef.Fields, &ir.StructField{
-			Name: c.Sym.SymName(),
+			Name: fieldNames[i],
 			Type: fieldType,
 		})
 	}
@@ -568,14 +576,14 @@ func (l *lifter) Lift(body []ir.Stmt, params []*ir.Param, ret *ir.Type, src *ast
 	// to wrap with Unary{Deref} on reads.
 	captureField := make(map[ir.Symbol]ir.Expr, len(caps))
 	captureMutable := make(map[ir.Symbol]bool, len(caps))
-	for _, c := range caps {
+	for i, c := range caps {
 		fieldType := c.Sym.SymType()
 		if c.Mutable {
 			fieldType = ir.RefOf(c.Sym.SymType())
 		}
 		sel := &ir.Select{
 			Operand: &ir.Ident{Name: "state", Sym: ir.SymRef(stateParam), Type: capsType},
-			Field:   c.Sym.SymName(),
+			Field:   fieldNames[i],
 			Type:    fieldType,
 		}
 		captureField[c.Sym] = sel
@@ -596,7 +604,7 @@ func (l *lifter) Lift(body []ir.Stmt, params []*ir.Param, ret *ir.Type, src *ast
 
 	// Build the State StructLit at the original lambda position.
 	state := &ir.StructLit{Type: capsType, Def: ir.RefTo(capsDef)}
-	for _, c := range caps {
+	for i, c := range caps {
 		var fieldValue ir.Expr
 		// If an enclosing frame already aliases this Sym, re-use its access
 		// expression (already a ref[T] read or value access). Otherwise
@@ -622,15 +630,15 @@ func (l *lifter) Lift(body []ir.Stmt, params []*ir.Param, ret *ir.Type, src *ast
 			}
 		}
 		state.Fields = append(state.Fields, ir.FieldInit{
-			Name:  c.Sym.SymName(),
+			Name:  fieldNames[i],
 			Value: fieldValue,
 		})
 	}
 
 	// Record capture names for NoReactivity.
 	capMap := make(map[ir.Symbol]string, len(caps))
-	for _, c := range caps {
-		capMap[c.Sym] = c.Sym.SymName()
+	for i, c := range caps {
+		capMap[c.Sym] = fieldNames[i]
 	}
 	if l.pkg.LiftedCaptures == nil {
 		l.pkg.LiftedCaptures = map[*ir.Func]map[ir.Symbol]string{}

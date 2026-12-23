@@ -71,7 +71,6 @@ func init() {
 	rootCmd.AddCommand(runCmd)
 	rootCmd.AddCommand(checkCmd)
 	rootCmd.AddCommand(versionCmd)
-	rootCmd.AddCommand(stubCmd("lint", "Lint SNGL files"))
 	rootCmd.AddCommand(testCmd)
 	rootCmd.AddCommand(lspCmd)
 	rootCmd.AddCommand(fmtCmd)

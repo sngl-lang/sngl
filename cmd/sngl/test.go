@@ -39,7 +39,7 @@ func init() {
 	testCmd.Flags().String("platform", "", "target platform (e.g. html)")
 	testCmd.Flags().String("language", "", "target language (alias --lang)")
 	testCmd.Flags().String("target", "", "run on the language, platform and options of the root with this #id")
-	testCmd.Flags().StringSlice("opt", nil, "generator options (key=value)")
+	testCmd.Flags().StringSlice("opt", nil, optUsage)
 	testCmd.Flags().StringSlice("skip-platform", nil, "platforms to leave out of --platform=all")
 	testCmd.Flags().String("simulate", "", "run on the interpreter with this platform's overrides, its C natives stubbed")
 	addReleaseFlag(testCmd)
