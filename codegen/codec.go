@@ -125,7 +125,6 @@ func ResponseFieldTypes(t *ir.Type) (status, headers, body *ir.Type) {
 	return fieldType(rt, "status"), fieldType(rt, "headers"), fieldType(rt, "body")
 }
 
-// ConfirmHook is HTTPHook for Alert.confirm.
 func ConfirmHook(n *ir.Call) ir.Expr {
 	if h := n.ArgFor("hook"); h != nil && !ir.IsNullLiteral(h) {
 		return h

@@ -3192,7 +3192,6 @@ func (env *Env) logAlertSingle(method string, args []ir.CallArg) (any, error) {
 	return nil, nil
 }
 
-// An unanswered question is not confirmed.
 func (env *Env) evalAlertConfirm(call *ir.Call) (any, error) {
 	values, err := env.evalCallArgs(call.Args)
 	if err != nil {

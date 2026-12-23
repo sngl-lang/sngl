@@ -167,7 +167,6 @@ func (c *checker) calledBy(call *ir.Call) []*ir.Func {
 	return nil
 }
 
-// callsMade leaves out a lambda's calls, and stops where f returns false.
 func callsMade(root any, f func(*ir.Call) bool) {
 	_ = ir.Walk(root, func(n ir.Node) error {
 		switch x := n.(type) {

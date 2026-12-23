@@ -33,7 +33,6 @@ func ConfirmShim(direct bool) string {
 	return confirmWrapper
 }
 
-// RegisterShimConfirm answers Alert.confirm on such a platform.
 func RegisterShimConfirm(platform string) {
 	RegisterPlatformLangIntrinsic(platform, "go", ir.AlertConfirmID, func(_ *ir.Package, args []ir.Expr, tr func(ir.Expr) string) (string, []string) {
 		return "snglConfirm(" + tr(args[0]) + ")", nil

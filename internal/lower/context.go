@@ -944,8 +944,6 @@ func funcValueUnder(pkg *ir.Package, id *ir.Ident, fn *ir.Func, s ir.DynScope, p
 	return &ir.Lambda{Type: id.Type, Func: wrapper}
 }
 
-// methodOfComponent reports whether fn is a component's, whose instance a call
-// leaves for passNoImplicitRecv to write.
 func methodOfComponent(pkg *ir.Package, fn *ir.Func) bool {
 	_, ok := fn.RecvDecl(pkg).(*ir.Component)
 	return ok && fn.IsMethod()
