@@ -1,7 +1,6 @@
 package kotlin
 
 import (
-	"strconv"
 	"strings"
 
 	"duckfam.us/sngl/codegen"
@@ -66,21 +65,7 @@ func init() {
 
 	reg("string.length", func(a []string) string { return a[0] + ".length" })
 	reg("string.indexOf", func(a []string) string { return a[0] + ".indexOf(" + a[1] + ")" })
-	// A bound past the string is held to it, where Kotlin's substring throws:
-	// take and drop hold the upper one, and refuse a negative count.
-	reg("string.substring", func(a []string) string {
-		count := func(n string) string {
-			if i, err := strconv.Atoi(n); err == nil {
-				return strconv.Itoa(max(i, 0))
-			}
-			return "maxOf(0, " + n + ")"
-		}
-		taken := a[0] + ".take(" + count(a[2]) + ")"
-		if from := count(a[1]); from != "0" {
-			taken += ".drop(" + from + ")"
-		}
-		return taken
-	})
+	reg("string.substring", func(a []string) string { return a[0] + ".substring(" + a[1] + ", " + a[2] + ")" })
 	// Character.toChars throws past U+10FFFF and answers a lone surrogate
 	// half as it is: both are U+FFFD.
 	reg("string.fromCodePoint", func(a []string) string {

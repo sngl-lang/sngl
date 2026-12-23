@@ -57,7 +57,6 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglstr"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -173,7 +172,7 @@ func _baseText(x int, base int) string {
 	}(x)
 	for m__l0 > 0 {
 		var d int = (m__l0 % base)
-		out = (snglstr.Substring("0123456789abcdefghijklmnopqrstuvwxyz", d, (d+1)) + out)
+		out = (string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:(d+1)]) + out)
 		m__l0 = (m__l0 / base)
 	}
 	var __lt0 string
@@ -218,13 +217,13 @@ func _padded(text string, width int, pad string) string {
 
 func _fill(text string, width int, pad string) string {
 	var __lt0 string
-	if (pad == "0") && (snglstr.Substring(text, 0, 1) == "-") {
+	if (pad == "0") && (string([]rune(text)[0:1]) == "-") {
 		__lt0 = "-"
 	} else {
 		__lt0 = ""
 	}
 	sign := __lt0
-	digits := snglstr.Substring(text, utf8.RuneCountInString(sign), utf8.RuneCountInString(text))
+	digits := string([]rune(text)[utf8.RuneCountInString(sign):utf8.RuneCountInString(text)])
 	fill := ""
 	for (pad != "") && (((utf8.RuneCountInString(sign) + utf8.RuneCountInString(fill)) + utf8.RuneCountInString(digits)) < width) {
 		fill = (fill + pad)
@@ -596,7 +595,7 @@ fun _baseText(x: Int, base: Int): String {
     var m = kotlin.math.abs(x)
     while ((m > 0)) {
     	var d = (m % base)
-    	out = ("0123456789abcdefghijklmnopqrstuvwxyz".take(maxOf(0, (d + 1))).drop(maxOf(0, d)) + out)
+    	out = ("0123456789abcdefghijklmnopqrstuvwxyz".substring(d, (d + 1)) + out)
     	m = (m / base)
     }
     return (if ((x < 0)) ("-" + out) else out)
@@ -620,8 +619,8 @@ fun _fixedText(x: Double, places: Int): String {
 fun _padded(text: String, width: Int, pad: String): String = (if ((width == 0)) text else _fill(text, width, pad))
 
 fun _fill(text: String, width: Int, pad: String): String {
-    var sign = (if (((pad == "0") && (text.take(1) == "-"))) "-" else "")
-    var digits = text.take(maxOf(0, text.length)).drop(maxOf(0, sign.length))
+    var sign = (if (((pad == "0") && (text.substring(0, 1) == "-"))) "-" else "")
+    var digits = text.substring(sign.length, text.length)
     var fill = ""
     while (((pad != "") && (((sign.length + fill.length) + digits.length) < width))) {
     	fill = (fill + pad)
@@ -833,8 +832,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:bb080a88e82b0dc14af07ec518c11361
+pass sha256:40c3b2c2c0aea2f1e6b34c24508ef53a
 -- run/kotlin/android --
-pass sha256:43025126048f41a0a3f117eb24f30ad0
+pass sha256:0139b45d701d5c889e6c7ac21a488375
 -- run/none/html --
 pass sha256:06c21d5ed3b2e4573cd7fa5caf103868

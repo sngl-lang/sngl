@@ -47,7 +47,6 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglstr"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -115,13 +114,13 @@ func __fmt0(__v0 Tag, __v1 Tag, __v2 bool, __v3 string) string {
 
 func _fill(text string, width int, pad string) string {
 	var __lt0 string
-	if (pad == "0") && (snglstr.Substring(text, 0, 1) == "-") {
+	if (pad == "0") && (string([]rune(text)[0:1]) == "-") {
 		__lt0 = "-"
 	} else {
 		__lt0 = ""
 	}
 	sign := __lt0
-	digits := snglstr.Substring(text, utf8.RuneCountInString(sign), utf8.RuneCountInString(text))
+	digits := string([]rune(text)[utf8.RuneCountInString(sign):utf8.RuneCountInString(text)])
 	fill := ""
 	for (pad != "") && (((utf8.RuneCountInString(sign) + utf8.RuneCountInString(fill)) + utf8.RuneCountInString(digits)) < width) {
 		fill = (fill + pad)
@@ -312,8 +311,8 @@ fun __fmt0(__v0: Tag, __v1: Tag, __v2: Boolean, __v3: String): String {
 }
 
 fun _fill(text: String, width: Int, pad: String): String {
-    var sign = (if (((pad == "0") && (text.take(1) == "-"))) "-" else "")
-    var digits = text.take(maxOf(0, text.length)).drop(maxOf(0, sign.length))
+    var sign = (if (((pad == "0") && (text.substring(0, 1) == "-"))) "-" else "")
+    var digits = text.substring(sign.length, text.length)
     var fill = ""
     while (((pad != "") && (((sign.length + fill.length) + digits.length) < width))) {
     	fill = (fill + pad)
@@ -446,8 +445,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:b042a9100e32c2b9eb2eee0808883ec3
+pass sha256:59519b16a909c05bb3947066cf20b9de
 -- run/kotlin/android --
-pass sha256:2995579e08f7e3439c2338b532656d9f
+pass sha256:3d2da1be050ffe98d960103c5a294fc4
 -- run/none/html --
 pass sha256:08833b04b1fe3711a8359eb264630a19

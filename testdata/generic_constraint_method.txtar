@@ -67,7 +67,6 @@ package main
 
 import (
 	"duckfam.us/sngl/pkg/go/fynelayout"
-	"duckfam.us/sngl/pkg/go/snglstr"
 	"fmt"
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
@@ -157,7 +156,7 @@ func _baseText(x int, base int) string {
 	}(x)
 	for m__l0 > 0 {
 		var d int = (m__l0 % base)
-		out = (snglstr.Substring("0123456789abcdefghijklmnopqrstuvwxyz", d, (d+1)) + out)
+		out = (string([]rune("0123456789abcdefghijklmnopqrstuvwxyz")[d:(d+1)]) + out)
 		m__l0 = (m__l0 / base)
 	}
 	var __lt0 string
@@ -372,7 +371,7 @@ fun _baseText(x: Int, base: Int): String {
     var m = kotlin.math.abs(x)
     while ((m > 0)) {
     	var d = (m % base)
-    	out = ("0123456789abcdefghijklmnopqrstuvwxyz".take(maxOf(0, (d + 1))).drop(maxOf(0, d)) + out)
+    	out = ("0123456789abcdefghijklmnopqrstuvwxyz".substring(d, (d + 1)) + out)
     	m = (m / base)
     }
     return (if ((x < 0)) ("-" + out) else out)
@@ -535,8 +534,8 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/go/fyne --
-pass sha256:df2055b63e6de9f8c169e0396e88ef9f
+pass sha256:cd73dd7c6a2fac3b2d74cdcdad935b37
 -- run/kotlin/android --
-pass sha256:4b3968c5154c5cdb4250f5f019873cbc
+pass sha256:3c252eb0333c41af4c2498d3a1d56fb9
 -- run/none/html --
 pass sha256:854ba5b8cf3c93f5b849f64722b2d0ae

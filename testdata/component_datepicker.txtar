@@ -713,7 +713,6 @@ import (
 	"duckfam.us/sngl/lib/platform/gtk4/cgo"
 	"duckfam.us/sngl/pkg/go/snglopt"
 	"duckfam.us/sngl/pkg/go/snglparse"
-	"duckfam.us/sngl/pkg/go/snglstr"
 	"fmt"
 	"os"
 	"runtime"
@@ -1221,15 +1220,15 @@ func _applyLook(w cgo.Widget, look Look) {
 
 func ParseDate(s string) *time.Time {
 	var unset *time.Time
-	if ((utf8.RuneCountInString(s) != 10) || (snglstr.Substring(s, 4, 5) != "-")) || (snglstr.Substring(s, 7, 8) != "-") {
+	if ((utf8.RuneCountInString(s) != 10) || (string([]rune(s)[4:5]) != "-")) || (string([]rune(s)[7:8]) != "-") {
 		return unset
 	}
-	if !_digits(((snglstr.Substring(s, 0, 4) + snglstr.Substring(s, 5, 7)) + snglstr.Substring(s, 8, 10))) {
+	if !_digits(((string([]rune(s)[0:4]) + string([]rune(s)[5:7])) + string([]rune(s)[8:10]))) {
 		return unset
 	}
-	var y int = snglopt.Or(snglparse.Int(snglstr.Substring(s, 0, 4), 10), 0)
-	var m__l0 int = snglopt.Or(snglparse.Int(snglstr.Substring(s, 5, 7), 10), 0)
-	var d int = snglopt.Or(snglparse.Int(snglstr.Substring(s, 8, 10), 10), 0)
+	var y int = snglopt.Or(snglparse.Int(string([]rune(s)[0:4]), 10), 0)
+	var m__l0 int = snglopt.Or(snglparse.Int(string([]rune(s)[5:7]), 10), 0)
+	var d int = snglopt.Or(snglparse.Int(string([]rune(s)[8:10]), 10), 0)
 	if (((m__l0 < 1) || (m__l0 > 12)) || (d < 1)) || (d > _daysIn(y, m__l0)) {
 		return unset
 	}
@@ -1722,7 +1721,7 @@ func _digits(t string) bool {
 	if t == "" {
 		return true
 	}
-	return ((strings.Index("0123456789", snglstr.Substring(t, 0, 1)) >= 0) && _digits(snglstr.Substring(t, 1, utf8.RuneCountInString(t))))
+	return ((strings.Index("0123456789", string([]rune(t)[0:1])) >= 0) && _digits(string([]rune(t)[1:utf8.RuneCountInString(t)])))
 }
 
 func _daysIn(y int, m__l0 int) int {
@@ -3610,7 +3609,7 @@ func __after_sngl_platform_gtk4__hear() {
 
 func __effect0_mount() {
 	if m.__effect0_key != nil {
-		SelectDay(m.cal, snglopt.Or(snglparse.Int(snglstr.Substring((*(m.__effect0_key)).Format("2006-01-02"), 0, 4), 10), 0), snglopt.Or(snglparse.Int(snglstr.Substring((*(m.__effect0_key)).Format("2006-01-02"), 5, 7), 10), 0), snglopt.Or(snglparse.Int(snglstr.Substring((*(m.__effect0_key)).Format("2006-01-02"), 8, 10), 10), 0))
+		SelectDay(m.cal, snglopt.Or(snglparse.Int(string([]rune((*(m.__effect0_key)).Format("2006-01-02"))[0:4]), 10), 0), snglopt.Or(snglparse.Int(string([]rune((*(m.__effect0_key)).Format("2006-01-02"))[5:7]), 10), 0), snglopt.Or(snglparse.Int(string([]rune((*(m.__effect0_key)).Format("2006-01-02"))[8:10]), 10), 0))
 	}
 }
 
@@ -3998,7 +3997,7 @@ pass sha256:cf1763d90fd626c47a8373d3737e1ee7
 -- run/go/fyne --
 pass sha256:1a3081102c4287ebd910b0cd9d9bf067
 -- run/go/gtk4 --
-pass sha256:1c762074fcd41388b781933f02d9c860
+pass sha256:b7bd49567ed21768c4baaba3afcc373b
 -- run/kotlin/android --
 pass sha256:fac542d773c1c157f50279fddf5d3a17
 -- run/none/html --
