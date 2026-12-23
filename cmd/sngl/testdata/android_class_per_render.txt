@@ -275,7 +275,7 @@ android.app #phone(package="us.example.many") {
     </application>
 </manifest>
 -- testrun/build/android/kotlin/phone/app.sngl/1 --
-sha256:3baa77df70be2be9c82491d0385d7bae
+sha256:840ee862f2e614d7e4ddc1267dbbf22c
 {
   "stdout": "phone"
 }
