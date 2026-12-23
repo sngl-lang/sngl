@@ -3,6 +3,7 @@ package checker
 import (
 	"slices"
 
+	"duckfam.us/sngl/ast"
 	"duckfam.us/sngl/ir"
 )
 
@@ -127,7 +128,7 @@ func (w *pointsToWalker) flowHeld(n ir.Node, called map[ir.Expr]bool) {
 		}
 	case *ir.Assign:
 		if x.Target != nil {
-			w.gives(w.classOf(x.Target), x.Target.ExprType(), x.Value)
+			w.gives(w.classOf(x.Target), nil, x.Value)
 		}
 	case *ir.For:
 		for _, v := range []*ir.LoopVar{x.KeySym, x.ValueSym} {
@@ -137,10 +138,6 @@ func (w *pointsToWalker) flowHeld(n ir.Node, called map[ir.Expr]bool) {
 			}
 		}
 		h.declares(w.classOf(x.Iter), &x.ElemType)
-	case *ir.Emit:
-		for _, a := range x.Args {
-			w.gives(heldEvent(x.Name), nil, a.Value)
-		}
 	case *ir.ContextProvider:
 		w.gives(x.Ref.Raw, nil, x.Value)
 	case *ir.SlotInst:
@@ -150,6 +147,9 @@ func (w *pointsToWalker) flowHeld(n ir.Node, called map[ir.Expr]bool) {
 			}
 		}
 	case *ir.NodeInst:
+		for a := range x.Handlers() {
+			called[a.Value] = true
+		}
 		w.nodeHeld(x)
 	case ir.Expr:
 		if lit, ok := x.(*ir.StructLit); ok {
@@ -189,11 +189,9 @@ func (w *pointsToWalker) fieldsHeld(lit *ir.StructLit) {
 
 func (w *pointsToWalker) nodeHeld(x *ir.NodeInst) {
 	comp := x.Component.Raw
-	for _, a := range x.Handlers {
-		if a.Func != nil {
-			for _, p := range a.Func.Params {
-				w.takes(p, heldEvent(a.Name))
-			}
+	for a := range x.Handlers() {
+		for _, p := range a.Func().Params {
+			w.takes(p, heldEvent(a.Name))
 		}
 	}
 	if comp == nil {
@@ -216,20 +214,27 @@ func (w *pointsToWalker) nodeHeld(x *ir.NodeInst) {
 			continue
 		}
 		for _, a := range x.Props {
-			if a.Name == p.Name {
-				w.gives(p.Sym, p.Type, a.Value)
-			}
-		}
-		for _, b := range x.Bindings {
-			if b.PropName != p.Name {
+			if a.Name != p.Name {
 				continue
 			}
-			w.gives(p.Sym, p.Type, b.Target)
-			if to, ok := slotKeyForAssignTarget(b.Target); ok && isFuncType(p.Type) {
-				w.bindRHS(ir.SlotParamKey(p.Sym), b.Target)
-				w.flow(to, ir.SlotParamKey(p.Sym))
+			w.gives(p.Sym, p.Type, a.Value)
+			if p.TwoWay() && isFuncType(p.Holds()) {
+				w.writesBack(p.Sym, a.Value)
 			}
 		}
+	}
+}
+
+func (w *pointsToWalker) writesBack(p *ir.Param, site ir.Expr) {
+	if at, ok := site.(*ir.Unary); ok && at.Op == ast.UnaryAddr {
+		site = at.Operand
+	}
+	w.bindRHS(ir.SlotParamKey(p), site)
+	if to, ok := slotKeyForAssignTarget(site); ok {
+		w.flow(to, ir.SlotParamKey(p))
+	}
+	if class := w.classOf(site); class != nil {
+		w.flow(ir.PointsToKey{Kind: ir.SlotHeld, Held: class}, ir.SlotParamKey(p))
 	}
 }
 
@@ -239,8 +244,14 @@ func (w *pointsToWalker) callHeld(c *ir.Call) {
 	h, fn := w.held, c.Func.Raw
 	switch {
 	case fn == nil:
+		var to any = heldApplied{}
+		if id, ok := c.Callee.(*ir.Ident); ok {
+			if p, ok := id.Sym.Raw.(*ir.Param); ok && p.Event {
+				to = heldEvent(p.Name)
+			}
+		}
 		for _, a := range c.Args {
-			w.gives(heldApplied{}, nil, a.Value)
+			w.gives(to, nil, a.Value)
 		}
 	case !fn.Frozen:
 		for i, a := range c.Args {
@@ -379,6 +390,9 @@ func (w *pointsToWalker) classOf(e ir.Expr) any {
 	case *ir.Binary:
 		return among(x.Left, x.Right)
 	case *ir.Unary:
+		if to, ok := slotKeyForAssignTarget(x.Operand); ok && x.Op == ast.UnaryAddr && isFuncType(x.Operand.ExprType()) {
+			w.flow(to, ir.PointsToKey{Kind: ir.SlotHeld, Held: e})
+		}
 		return among(x.Operand)
 	case *ir.Conversion:
 		return among(x.Operand)

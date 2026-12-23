@@ -1,35 +1,35 @@
 # A function that waits is waited for wherever the program kept it: in a list,
 # a map, a struct in a list, an option, a generic struct, a list of lists, a
-# list grown by push, handed on or returned. Its caller read a function's type
+# list grown by push, handed on or returned, or behind a two-way prop. Its caller read a function's type
 # off a list that does not say one of them waits, so html answered a promise,
 # android did not compile and a Go program called it on its drawing thread.
 
 sngl test --platform=none app.sngl
-stdout '9 tests, 0 failures'
+stdout '10 tests, 0 failures'
 
 sngl test --platform=html app.sngl
-stdout '9 tests, 0 failures'
+stdout '10 tests, 0 failures'
 
 sngl test --platform=bubbletea app.sngl
-stdout '9 tests, 0 failures'
+stdout '10 tests, 0 failures'
 
 sngl test --platform=fyne app.sngl
-stdout '9 tests, 0 failures'
+stdout '10 tests, 0 failures'
 
 sngl test --platform=gtk4 app.sngl
-stdout '9 tests, 0 failures'
+stdout '10 tests, 0 failures'
 
 sngl test --platform=win32 app.sngl
-stdout '9 tests, 0 failures'
+stdout '10 tests, 0 failures'
 
 sngl test --platform=android app.sngl
-stdout '9 tests, 0 failures'
+stdout '10 tests, 0 failures'
 
 sngl test --target cgtk4 app.sngl
-stdout '9 tests, 0 failures'
+stdout '10 tests, 0 failures'
 
 sngl test --target cwin32 app.sngl
-stdout '9 tests, 0 failures'
+stdout '10 tests, 0 failures'
 
 -- app.sngl --
 import dialog "sngl:dialog"
@@ -56,6 +56,10 @@ func each(fs list[func()]) {
     for var f = fs {
         f()
     }
+}
+
+component picker(to ref[func()], g func()) ui.node {
+    ui.button #set(text="set", @click { *to = g })
 }
 
 component page ui.node {
@@ -86,6 +90,7 @@ component page ui.node {
     var grown list[func()] = []
     var answers list[func() string] = []
     var nested list[list[func()]] = []
+    var act func() = plain
     var maybe option[func()] = null
     var held = holder[func()]{item=plain}
     var top = menu{acts=[]}
@@ -183,7 +188,24 @@ component page ui.node {
         pick()
         done = true
     })
+    picker #pick(to=&act, g=asks)
+    ui.button #b9(text="b", @click {
+        act()
+        stored = [plain]
+        stored[0] = asks
+        stored[0]()
+        log += "."
+        done = true
+    })
     ui.text(value=log)
+}
+
+func testAssigned(t test.Test, c page) {
+    t.setContext(dialog.answer, func(m string) => true)
+    c.pick.set.click()
+    c.b9.click()
+    t.wait(func() => c.done, 3000)
+    t.assert(c.log == "yesyes.")
 }
 
 func testList(t test.Test, c page) {
@@ -269,11 +291,15 @@ c.main #cwin32 {
     }
 }
 -- testrun/android/kotlin/app.sngl/page/1 --
-sha256:a1f695a27c7aa3a9224876f993a4c773
+sha256:5e5b0015a029f4cb8801caa05a2e0b9f
 {
   "results": [
     {
       "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
       "Passed": true
     },
     {
@@ -311,11 +337,15 @@ sha256:a1f695a27c7aa3a9224876f993a4c773
   ]
 }
 -- testrun/bubbletea/go/app.sngl/page/1 --
-sha256:3c0870b70f13666c1e70192ed4da95e6
+sha256:5f2944a21b3fb17b52c1b5a549741897
 {
   "results": [
     {
       "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
       "Passed": true
     },
     {
@@ -353,11 +383,15 @@ sha256:3c0870b70f13666c1e70192ed4da95e6
   ]
 }
 -- testrun/fyne/go/app.sngl/page/1 --
-sha256:6df86498a83814897a720c5c32412dd0
+sha256:b03e8dadc8717dd016abb12bc189eff8
 {
   "results": [
     {
       "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
       "Passed": true
     },
     {
@@ -395,9 +429,13 @@ sha256:6df86498a83814897a720c5c32412dd0
   ]
 }
 -- testrun/gtk4/c/app.sngl/page/1 --
-sha256:8faa4080f35a91f4149158cf2d08e652
+sha256:8655fe92faa8ed9c8e6e504167da9c43
 {
   "results": [
+    {
+      "Desc": "Assigned",
+      "Passed": true
+    },
     {
       "Desc": "List",
       "Passed": true
@@ -437,11 +475,15 @@ sha256:8faa4080f35a91f4149158cf2d08e652
   ]
 }
 -- testrun/gtk4/go/app.sngl/page/1 --
-sha256:10d84a5c9228e36f5a3c76dbb660da9c
+sha256:5db84fc57a401f6b0ef9d1f01a33f953
 {
   "results": [
     {
       "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
       "Passed": true
     },
     {
@@ -479,11 +521,15 @@ sha256:10d84a5c9228e36f5a3c76dbb660da9c
   ]
 }
 -- testrun/html/none/app.sngl/page/1 --
-sha256:c104e6004dcc3b3d704d392951db6d18
+sha256:ab13a62693c5aa800e765b539c973e8d
 {
   "results": [
     {
       "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
       "Passed": true
     },
     {
@@ -521,9 +567,13 @@ sha256:c104e6004dcc3b3d704d392951db6d18
   ]
 }
 -- testrun/win32/c/app.sngl/page/1 --
-sha256:4d149d15b73a456f3158ac089cc54d4d
+sha256:7d4dc7ca197fffbcac659864704d2d45
 {
   "results": [
+    {
+      "Desc": "Assigned",
+      "Passed": true
+    },
     {
       "Desc": "List",
       "Passed": true
@@ -563,11 +613,15 @@ sha256:4d149d15b73a456f3158ac089cc54d4d
   ]
 }
 -- testrun/win32/go/app.sngl/page/1 --
-sha256:8f763f094771f25262fa3164f9638703
+sha256:09858e33191afdb08d4b37773a969acf
 {
   "results": [
     {
       "Desc": "Answers",
+      "Passed": true
+    },
+    {
+      "Desc": "Assigned",
       "Passed": true
     },
     {
