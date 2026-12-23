@@ -505,7 +505,6 @@ func (p propRef) does(root any) (writes, reads bool) {
 	return writes, reads
 }
 
-// written reports whether n itself writes the prop, or a place inside it.
 func (p propRef) written(n ir.Node) bool {
 	place := placeWritten(n)
 	switch x := n.(type) {
@@ -558,8 +557,7 @@ func (p propRef) reads(n ir.Node) bool {
 	return false
 }
 
-// writtenUnder reports whether running s may write the prop other than as s
-// itself does: in a block or a lambda it holds, by a call, or while it waits.
+// writtenUnder leaves out the write s itself is.
 func (p propRef) writtenUnder(s ir.Stmt) bool {
 	if ir.StmtHasAsyncCall(s) {
 		return true
@@ -579,9 +577,6 @@ func (p propRef) writtenUnder(s ir.Stmt) bool {
 	return found
 }
 
-// readAfterWrite reports whether a body of comp may read the prop after
-// writing it: later in the body, in the next round of a loop or the next call
-// of a lambda, or once a wait is over.
 func (p propRef) readAfterWrite(comp *ir.Component) bool {
 	found := false
 	both := func(n ir.Node) bool {
