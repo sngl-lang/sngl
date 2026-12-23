@@ -56,38 +56,20 @@ func (env *Env) ResolveElementRef(id string) (any, error) {
 // A two-way prop the call site leaves unbound is the instance's own state
 // (ir.UnboundProps), which the host's reports write: its argument is only
 // where the cell starts. So it is bound on the first mount, from the argument,
-// the default or the type's zero, and skipped on every mount after -- where
+// or the default, and skipped on every mount after -- where
 // rebinding it would put back what the call site wrote over what the user did.
-// boundType is t with comp's type parameters as inst bound them: a select's
-// `:value T` holding ints starts from 0.
-func boundType(t *ir.Type, comp *ir.Component, inst *ir.NodeInst) *ir.Type {
-	if len(comp.TypeParams) == 0 || len(inst.TypeArgs) != len(comp.TypeParams) {
-		return t
-	}
-	bindings := make(map[string]*ir.Type, len(comp.TypeParams))
-	for i, tp := range comp.TypeParams {
-		bindings[tp.Name] = inst.TypeArgs[i]
-	}
-	return t.Substitute(bindings)
-}
-
 func bindProps(caller, child *Env, comp *ir.Component, inst *ir.NodeInst, first bool) {
 	cells := map[string]bool{}
-	for _, p := range ir.UnboundProps(comp, inst.Bindings) {
+	for _, p := range ir.UnboundProps(comp, inst) {
 		cells[p.Name] = true
-		if first && p.Default == nil && p.Sym != nil {
-			if z := ir.ZeroExpr(boundType(p.Type, comp, inst)); z != nil {
-				child.Set(p.Sym, evalInit(child, z))
-			}
-		}
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Default == nil || p.Sym == nil || !first && cells[p.Name] {
 			continue
 		}
 		child.Set(p.Sym, evalInit(child, p.Default))
 	}
-	for _, arg := range inst.Props {
+	for arg := range inst.ValueProps() {
 		if arg.Name == "" || !first && cells[arg.Name] {
 			continue
 		}
@@ -98,7 +80,7 @@ func bindProps(caller, child *Env, comp *ir.Component, inst *ir.NodeInst, first 
 		if sym == nil {
 			continue
 		}
-		v, err := caller.Eval(arg.Value)
+		v, err := caller.Eval(arg.Read())
 		if err == nil {
 			child.Set(sym, v)
 		}
@@ -285,16 +267,16 @@ func (env *Env) RenderNodeProps(node *ir.NodeInst) map[string]any {
 
 func (env *Env) renderNodeProps(node *ir.NodeInst) map[string]any {
 	m := map[string]any{"_type": node.Name}
-	for _, p := range node.Props {
+	for p := range node.ValueProps() {
 		if p.Name == "" {
 			continue
 		}
-		if v, err := env.Eval(p.Value); err == nil {
+		if v, err := env.Eval(p.Read()); err == nil {
 			m[p.Name] = v
 		}
 	}
-	for _, h := range node.Handlers {
-		m["@"+h.Name] = h.Func
+	for h := range node.Handlers() {
+		m["@"+h.Name] = h.Func()
 	}
 	m["__ownerEnv"] = env
 	m["__ownerContext"] = capturedContext(env)

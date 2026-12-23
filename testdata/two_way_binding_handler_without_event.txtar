@@ -11,14 +11,14 @@ deny out/go/bubbletea/model.go `_ = m\.View\(\)` -- a handler outside a test lea
 -- app.sngl --
 import ui "sngl:ui"
 
-component field(:value string) ui.node {
-    ui.input(value=value, @input {})
+component field(value ref[string] = "") ui.node {
+    ui.input(value=*value, @input {})
 }
 
 ui.app(title="x") {
     var name string = ""
 
-    field(:value=name)
+    field(value=&name)
     ui.text(value=name)
 }
 -- out/go/bubbletea/model.go --

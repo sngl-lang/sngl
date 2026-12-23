@@ -81,8 +81,8 @@ func collectBlocks(pkg *ir.Package, imperative, views bool) []*[]ir.Stmt {
 					c.add(&x.Func.Block)
 				}
 			case *ir.Call:
-				if x.ErrorHandler != nil && x.ErrorHandler.Func != nil {
-					c.add(&x.ErrorHandler.Func.Block)
+				if x.ErrorHandler != nil {
+					c.add(&x.ErrorHandler.Block)
 				}
 			}
 			return nil
@@ -141,17 +141,15 @@ func (c *blockCollector) viewIn(stmts *[]ir.Stmt) {
 		// order numbers a temp passCSE binds.
 		switch n := s.(type) {
 		case *ir.NodeInst:
-			for _, h := range n.Handlers {
-				if h.Func != nil {
-					c.addImperative(&h.Func.Block)
-				}
+			for h := range n.Handlers() {
+				c.addImperative(&h.Func().Block)
 			}
 		case *ir.ErrorBoundary:
 			// The boundary's own @error handler, which is a handler body like
 			// any other -- ir.Walk reaches it and analyzeCaptures walks it, so
 			// leaving it out here was an inconsistency rather than a rule.
-			if n.Handler != nil && n.Handler.Func != nil {
-				c.addImperative(&n.Handler.Func.Block)
+			if n.Handler != nil {
+				c.addImperative(&n.Handler.Block)
 			}
 		}
 		// Slot content -- a population, a slot insertion's fallback and its
@@ -200,19 +198,17 @@ func newDeclCounter(pkg *ir.Package) *declCounter {
 					mark(&x.Func.Block, key)
 				}
 			case *ir.Call:
-				if x.ErrorHandler != nil && x.ErrorHandler.Func != nil {
-					mark(&x.ErrorHandler.Func.Block, key)
+				if x.ErrorHandler != nil {
+					mark(&x.ErrorHandler.Block, key)
 				}
 			case *ir.NodeInst:
 				mark(&x.Children, key)
-				for _, h := range x.Handlers {
-					if h.Func != nil {
-						mark(&h.Func.Block, key)
-					}
+				for h := range x.Handlers() {
+					mark(&h.Func().Block, key)
 				}
 			case *ir.ErrorBoundary:
-				if x.Handler != nil && x.Handler.Func != nil {
-					mark(&x.Handler.Func.Block, key)
+				if x.Handler != nil {
+					mark(&x.Handler.Block, key)
 				}
 			}
 			return nil

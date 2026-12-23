@@ -100,14 +100,12 @@ func (st *indexedIterState) stmt(s ir.Stmt) (pre []ir.Stmt, out ir.Stmt) {
 	case *ir.For:
 		return st.rewriteFor(n), n
 	case *ir.NodeInst:
-		for _, h := range n.Handlers {
-			if h.Func != nil {
-				h.Func.Block = st.block(h.Func.Block)
-			}
+		for h := range n.Handlers() {
+			h.Func().Block = st.block(h.Func().Block)
 		}
 	case *ir.ErrorBoundary:
-		if h := n.Handler; h != nil && h.Func != nil {
-			h.Func.Block = st.block(h.Func.Block)
+		if h := n.Handler; h != nil {
+			h.Block = st.block(h.Block)
 		}
 	}
 	return nil, s

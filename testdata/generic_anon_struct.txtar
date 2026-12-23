@@ -73,12 +73,12 @@ var plain = {o={v=1}}
 // A generic component spliced where it is written is spliced at the types its
 // call site bound: its state and its method name `struct { v int }`.
 component tally[T any](
-    w struct {
+    w      struct {
         v T
     },
-    @picked(p struct {
+    picked func(p struct {
         v T
-    }),
+    }) = null,
 ) {
     var held struct {
         v T

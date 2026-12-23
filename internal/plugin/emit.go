@@ -28,7 +28,7 @@ type Emit struct {
 	// Handler is the gen.emit's @generate handler, and Pkg the package the
 	// family's override is written in, or nil for a target package's, which
 	// is library source.
-	Handler *ir.EventHandler
+	Handler *ir.Func
 	Pkg     *ir.Package
 	// Program is the package being built: what the handler runs over when
 	// the override is the library's.
@@ -41,7 +41,7 @@ type Emit struct {
 // Emit runs the handler over the members, or replays what it wrote for the
 // same members last time, and returns the files it wrote by path.
 func (r *Runner) Emit(e Emit) (map[string][]byte, error) {
-	fn := e.Handler.Func
+	fn := e.Handler
 	var host *buildhost.Host
 	if e.Pkg == nil {
 		host = buildhost.New(r.Trust, r.Root, e.Program, buildhost.NewOwner(&ir.Package{}, "sngl:", "", "", true))

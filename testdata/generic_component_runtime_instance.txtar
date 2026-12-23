@@ -17,13 +17,13 @@ targets fyne gtk4 html android
 import ui "sngl:ui"
 
 component show[T any](
-    xs list[T],
-    w  struct {
+    xs    list[T],
+    w     struct {
         v T
     },
-    @chose(w struct {
+    chose func(w struct {
         v T
-    }),
+    }) = null,
 ) {
     var held = w
     var hits = 0
@@ -40,11 +40,11 @@ component show[T any](
 }
 
 // Held under an `if`, so it is built at run time.
-component held[T any](:value T, next T) {
+component held[T any](value ref[T], next T) {
     var hits = 0
     ui.button(text="{hits}", @click {
         hits += 1
-        value = next
+        *value = next
     })
 }
 
@@ -63,7 +63,7 @@ ui.app(title="x") {
         show(xs=[s], w={v=s}, @chose(w) { said = w.v })
     }
     if shown {
-        held(:value=n, next=4)
+        held(value=&n, next=4)
     }
 }
 -- out/go/fyne/model.go --

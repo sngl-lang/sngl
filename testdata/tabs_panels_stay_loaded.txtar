@@ -43,7 +43,7 @@ component panels ui.node {
     var seen = 0
     var changes = 0
 
-    ui.tabs #strip(:selected=idx, @change(i) {
+    ui.tabs #strip(selected=&idx, @change(i) {
         changes += 1
     }) {
         ui.tab(label="One") {

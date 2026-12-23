@@ -48,7 +48,7 @@ ui.app {
         return was
     }
 
-    ui.input(:value=draft, placeholder="name")
+    ui.input(value=&draft, placeholder="name")
     ui.text(value="{items.length} {draft} {hidden}")
     total(n=items.length)
     ui.button(text="more", @click { hidden++ })

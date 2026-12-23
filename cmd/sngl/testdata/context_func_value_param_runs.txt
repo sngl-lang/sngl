@@ -38,7 +38,7 @@ func shout(name string, life async.Lifetime) async.Result[string] {
 
 component pick(name string) ui.node {
     var answer option[string] = null
-    async.query(on="key", fetch=shout, :value=answer)
+    async.query(on="key", fetch=shout, value=&answer)
     ui.text(value=answer != null ? answer : name)
 }
 

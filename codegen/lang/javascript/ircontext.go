@@ -296,7 +296,7 @@ func (jc *JsIRContext) raiseFailure(call *ir.Call) []string {
 // ordinary exception.
 func (jc *JsIRContext) catchAtCall(call *ir.Call) []string {
 	handler := ir.CatchingHandler(call)
-	if handler == nil || handler.Func == nil {
+	if handler == nil {
 		return nil
 	}
 	lines := []string{
@@ -307,8 +307,8 @@ func (jc *JsIRContext) catchAtCall(call *ir.Call) []string {
 	if call.Func.In(jc.Ctx.Pkg) == nil || !call.Func.In(jc.Ctx.Pkg).HasErrorReturn {
 		lines = append(lines, "\tif (__err?.kind === undefined) throw __err;")
 	}
-	if len(handler.Func.Params) > 0 {
-		lines = append(lines, fmt.Sprintf("\tlet %s = {message: __err?.message ?? String(__err), kind: __err?.kind ?? \"\"}", handler.Func.Params[0].Name))
+	if len(handler.Params) > 0 {
+		lines = append(lines, fmt.Sprintf("\tlet %s = {message: __err?.message ?? String(__err), kind: __err?.kind ?? \"\"}", handler.Params[0].Name))
 	}
 	lines = append(lines, jc.handlerBody(handler)...)
 	return append(lines, "}")
@@ -317,14 +317,14 @@ func (jc *JsIRContext) catchAtCall(call *ir.Call) []string {
 // handlerBody renders an inlined @error body one indent in. A `return` there
 // ends the handler, not the function it was inlined into, so a body holding
 // one runs as a function of its own.
-func (jc *JsIRContext) handlerBody(handler *ir.EventHandler) []string {
+func (jc *JsIRContext) handlerBody(handler *ir.Func) []string {
 	var body []string
-	for _, stmt := range handler.Func.Block {
+	for _, stmt := range handler.Block {
 		body = append(body, jc.EvalStmt(stmt)...)
 	}
-	if ir.BlockReturns(handler.Func.Block) {
+	if ir.BlockReturns(handler.Block) {
 		open, closeLine := "(() => {", "})()"
-		if ir.BlockHasAsyncCall(handler.Func.Block) {
+		if ir.BlockHasAsyncCall(handler.Block) {
 			open, closeLine = "await (async () => {", "})()"
 		}
 		wrapped := []string{open}
@@ -339,8 +339,8 @@ func (jc *JsIRContext) handlerBody(handler *ir.EventHandler) []string {
 	}
 	return out
 }
-func (jc *JsIRContext) EmitText(n *ir.Emit, argStrs []string) string {
-	return "emit(" + fmt.Sprintf("%q", n.Name) + ", " + strings.Join(argStrs, ", ") + ")"
+func (jc *JsIRContext) EmitText(event string, argStrs []string) string {
+	return "emit(" + fmt.Sprintf("%q", event) + ", " + strings.Join(argStrs, ", ") + ")"
 }
 func (jc *JsIRContext) LocalVarText(n *ir.LocalVar, initStr string) string {
 	if n.Init != nil {
@@ -500,12 +500,12 @@ func (jc *JsIRContext) evalErrorAwareCall(call *ir.Call) []string {
 	case ir.ErrorPropagateNative, ir.ErrorBubble:
 		return []string{throw}
 	case ir.ErrorInvokeAndTerminate:
-		if call.ResolvedHandler == nil || call.ResolvedHandler.Func == nil {
+		if call.ResolvedHandler == nil {
 			return []string{throw}
 		}
 		return jc.emitHandlerInvoke(evt, call.ResolvedHandler)
 	case ir.ErrorPerCall:
-		if call.ErrorHandler == nil || call.ErrorHandler.Func == nil {
+		if call.ErrorHandler == nil {
 			return []string{"void " + evt}
 		}
 		return jc.emitHandlerInvoke(evt, call.ErrorHandler)
@@ -535,11 +535,11 @@ func (jc *JsIRContext) Catch(n *ir.If, body []string) []string {
 		"} catch (__e) {",
 		"\tif (__e?.kind === undefined) throw __e;",
 	)
-	if h.Func != nil && len(h.Func.Params) > 0 {
-		p := h.Func.Params[0].Name
+	if h != nil && len(h.Params) > 0 {
+		p := h.Params[0].Name
 		lines = append(lines, fmt.Sprintf("\tlet %s = {message: __e.message, kind: __e.kind}", p), "\tvoid "+p)
 	}
-	if h.Func != nil {
+	if h != nil {
 		lines = append(lines, jc.handlerBody(h)...)
 	}
 	return append(lines, "}")
@@ -547,10 +547,10 @@ func (jc *JsIRContext) Catch(n *ir.If, body []string) []string {
 
 // emitHandlerInvoke inlines the handler body in a JS block scope, for a raise
 // no catch block covers; see the Go translator's.
-func (jc *JsIRContext) emitHandlerInvoke(evt string, handler *ir.EventHandler) []string {
+func (jc *JsIRContext) emitHandlerInvoke(evt string, handler *ir.Func) []string {
 	paramName := "e"
-	if handler.Func != nil && len(handler.Func.Params) > 0 {
-		paramName = handler.Func.Params[0].Name
+	if handler != nil && len(handler.Params) > 0 {
+		paramName = handler.Params[0].Name
 	}
 	lines := []string{
 		"{",

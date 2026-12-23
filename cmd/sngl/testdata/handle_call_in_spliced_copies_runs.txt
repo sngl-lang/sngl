@@ -62,7 +62,7 @@ component asker(name string) ui.node {
         q.refresh()
     }
 
-    async.query #q(on=name, fetch=lookup, :value=length, :pending=pending, :failure=failure)
+    async.query #q(on=name, fetch=lookup, value=&length, pending=&pending, failure=&failure)
     ui.button #retry(text="Again", @click { again() })
 }
 
@@ -107,7 +107,7 @@ component asker(name string) ui.node {
         q.refresh()
     }
 
-    async.query #q(on=name, fetch=lookup, :value=length)
+    async.query #q(on=name, fetch=lookup, value=&length)
     ui.button #retry(text="Again", @click { again() })
 }
 

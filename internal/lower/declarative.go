@@ -216,7 +216,7 @@ func (st *declarativeState) scanStmts(stmts []ir.Stmt) {
 			st.scanStmts(n.Children)
 		case *ir.ErrorBoundary:
 			st.scanStmts(n.Children)
-		case *ir.Assign, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle, *ir.ContextProvider,
+		case *ir.Assign, *ir.Return, *ir.CallStmt, *ir.Toggle, *ir.ContextProvider,
 			*ir.Break, *ir.Continue, *ir.CanvasRedrawStmt:
 			// Leaf/non-visual stmts — no NodeInst IDs to observe. A redraw
 			// names a canvas declared elsewhere, so its id is already counted;
@@ -294,7 +294,7 @@ func (st *declarativeState) processStmtsForParent(stmts []ir.Stmt, funcs *[]*ir.
 			// stays until passBoundaryPassthrough, because its handler is
 			// reached through it by every pass that still reads one.
 			out = append(out, n)
-		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Emit, *ir.Toggle, *ir.ContextProvider,
+		case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.CallStmt, *ir.Toggle, *ir.ContextProvider,
 			*ir.Break, *ir.Continue:
 			// Leaf stmts — no NodeInsts to lower or nested blocks to recurse.
 			out = append(out, s)
@@ -361,7 +361,7 @@ func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func
 	stmts = append(stmts, lv)
 
 	// 2. props
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		stmts = append(stmts, &ir.Assign{
 			Target: &ir.Select{
 				Type:    propType(st.pkg, n, p.Name, p.Value),
@@ -377,43 +377,38 @@ func (st *declarativeState) lowerNodeIntoStmts(n *ir.NodeInst, funcs *[]*ir.Func
 	// component/window, or (when the body captures outer-scope vars) lift it
 	// into a state-carrying *ir.Closure via the shared lifter. Emit
 	// attachHandler with either a Func ident or the Closure as the third arg.
-	for i := range n.Handlers {
-		h := &n.Handlers[i]
-		if h.Func == nil {
-			continue
-		}
+	for h := range n.Handlers() {
 
 		var handlerArg ir.Expr
 		// Whichever form it takes: a closure is what a handler inside a
 		// component instance becomes, and a test names it by this too.
-		h.Func.Lowered.ComponentEvents = h.ComponentEvents
-		captures := analyzeCaptures(st.pkg, h.Func.Block, h.Func.Params)
+		captures := analyzeCaptures(st.pkg, h.Func().Block, h.Func().Params)
 		switch {
 		case st.liftHandlers && len(captures) > 0:
 			// NoLambda is on and the body has free vars → lift the handler
 			// into a top-level Func + state struct. lifter.Lift appends the
 			// synthesized struct + Func to pkg, so we don't push h.Func into
 			// *funcs ourselves.
-			cl := st.lifter.Lift(h.Func.Block, h.Func.Params, h.Func.Return, nil)
-			cl.Func.In(st.pkg).Lowered.ComponentEvents = h.ComponentEvents
+			cl := st.lifter.Lift(h.Func().Block, h.Func().Params, h.Func().Return, nil)
+			cl.Func.In(st.pkg).Lowered.ComponentEvents = h.Func().Lowered.ComponentEvents
 			handlerArg = cl
 		case st.inlineHandlers || capturesPerIteration(captures):
 			// Closure-supporting target whose handler body reads a
 			// per-iteration binding: emit the handler as an inline closure
 			// attached at the node, so it captures the loop's variable rather
 			// than referencing it from an out-of-scope top-level func.
-			handlerArg = &ir.Lambda{Type: h.Func.SymType(), Func: h.Func}
+			handlerArg = &ir.Lambda{Type: h.Func().SymType(), Func: h.Func()}
 		default:
 			// Nothing the body captures needs a closure to reach: a
 			// component's own state is a field on the model, which a method
 			// on it reads by name. Promote to a named top-level Func.
 			handlerName := id + "_" + h.Name + "_handler"
-			h.Func.Name = handlerName
-			h.Func.Lowered.Tag = n.Name
-			h.Func.Lowered.Event = h.Name
-			h.Func.Lowered.Node = id
-			*funcs = append(*funcs, h.Func)
-			handlerArg = &ir.Ident{Name: handlerName, Type: h.Func.SymType(), Sym: ir.SymRef(h.Func)}
+			h.Func().Name = handlerName
+			h.Func().Lowered.Tag = n.Name
+			h.Func().Lowered.Event = h.Name
+			h.Func().Lowered.Node = id
+			*funcs = append(*funcs, h.Func())
+			handlerArg = &ir.Ident{Name: handlerName, Type: h.Func().SymType(), Sym: ir.SymRef(h.Func())}
 		}
 
 		args := []ir.CallArg{
@@ -477,12 +472,7 @@ func (st *declarativeState) connected(n *ir.NodeInst, event string, node ir.Expr
 		// The platform's connect is for an event the node declares. One it
 		// does not is a spliced component's, its two-way prop's change, which
 		// the component's own body raises and no signal of the node's does.
-		var declared *ir.EventDecl
-		for _, e := range n.Component.In(st.pkg).Events {
-			if e.Name == event {
-				declared = e
-			}
-		}
+		declared := n.Component.In(st.pkg).EventNamed(event)
 		if st.connect == nil || declared == nil {
 			return nil
 		}
@@ -654,7 +644,7 @@ func (st *declarativeState) componentCreateCall(n *ir.NodeInst) *ir.Call {
 		Type: &ir.Type{Kind: ir.TypeComponent, Decl: ir.SymRef(n.Component.In(st.pkg))},
 	}
 	fields := make([]ir.FieldInit, 0, len(n.Props))
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if p.Name == "" {
 			continue
 		}

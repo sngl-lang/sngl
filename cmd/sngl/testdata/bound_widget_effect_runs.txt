@@ -26,8 +26,8 @@ import ui "sngl:ui"
 
 var saves = 0
 
-component keep(:value string) ui.node {
-    effect(on=value, @update(v) { saves += 1 })
+component keep(value ref[string] = "") ui.node {
+    effect(on=*value, @update(v) { saves += 1 })
 }
 
 component app ui.node {
@@ -39,12 +39,12 @@ component app ui.node {
     effect(on=language, @update { updates += 1 })
     effect(on=name, @update { renames += 1 })
     ui.vbox {
-        keep(:value=language)
-        ui.select #pick(:value=language) {
+        keep(value=&language)
+        ui.select #pick(value=&language) {
             ui.choice(label="English", value="English")
             ui.choice(label="Deutsch", value="Deutsch")
         }
-        ui.input #field(:value=name)
+        ui.input #field(value=&name)
     }
 }
 

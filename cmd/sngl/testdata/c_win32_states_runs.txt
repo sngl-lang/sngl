@@ -40,8 +40,8 @@ component main ui.node {
     var off = true
     ui.vbox {
         ui.checkbox #flag(label="flag", checked=on, @change(v) { on = v })
-        ui.checkbox #bound(label="bound", :checked=on)
-        ui.radio #sizes(:value=size, disabled=off) {
+        ui.checkbox #bound(label="bound", checked=&on)
+        ui.radio #sizes(value=&size, disabled=off) {
             ui.choice(label="small", value=1)
             ui.choice(label="large", value=2)
         }
@@ -71,8 +71,8 @@ func testWritesReachTheBox(t test.Test, c main) {
     t.snapshot("untoggled")
     c.toggle.click()
     t.assert(!c.on)
-    t.assert(c.flag.checked)
-    t.assert(!c.bound.checked)
+    t.assert(*c.flag.checked)
+    t.assert(!*c.bound.checked)
     t.snapshot("toggled")
 }
 
@@ -152,7 +152,7 @@ sha256:64e78a1e7042f5bb60762d87b16cf167
   ]
 }
 -- testrun/win32/go/states.sngl/main/2 --
-sha256:823c933b50219bf576ef8f444675a308
+sha256:1b271788006590fd2a0799aac6d5eb03
 {
   "results": [
     {

@@ -1,4 +1,4 @@
-A `:prop=` binding is lowered to an event and a write-back wherever the node
+A `prop=&` binding is lowered to an event and a write-back wherever the node
 stands in the view, a slot's population included. passPropBindings walked a
 node's children, an `if`, a `for` and a fallback-less boundary by hand and
 skipped a population written by name, so an input inside `component top { … }`
@@ -20,7 +20,7 @@ component card(top component() ui.node) ui.node {
 ui.app(title="t") {
     card {
         component top {
-            ui.input(:value=name)
+            ui.input(value=&name)
         }
     }
     ui.text(value="hello {name}")

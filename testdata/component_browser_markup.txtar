@@ -31,23 +31,23 @@ component widgets node {
         text(value="A")
     }
     button #button(text="CLICK")
-    input #input(:value=name)
+    input #input(value=&name)
     checkbox #check(label="ok", checked=true)
     image #image(alt="pic") {
         remote(url="/x.png")
     }
     link #link(text="Home", href="/")
-    select #select(:value=fruit, placeholder="pick") {
+    select #select(value=&fruit, placeholder="pick") {
         choice(label="a", value="a")
         choice(label="b", value="b")
         choice(label="c", value="c")
     }
-    radio #radio(:value=pick) {
+    radio #radio(value=&pick) {
         choice(label="x", value="x")
         choice(label="y", value="y")
     }
-    textarea #area(:value=note, rows=3)
-    tabs #tabs(:selected=sel) {
+    textarea #area(value=&note, rows=3)
+    tabs #tabs(selected=&sel) {
         tab(label="One") {
             text(value="panel")
         }

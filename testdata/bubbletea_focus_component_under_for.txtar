@@ -9,7 +9,7 @@ targets bubbletea
 import . "sngl:ui"
 import . "sngl:test"
 
-component item(label string, @pick()) node {
+component item(label string, pick func() = null) node {
     button #hit(text=label, @click { pick() })
 }
 

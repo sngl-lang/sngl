@@ -16,7 +16,7 @@ import ui "sngl:ui"
 component counter ui.node {
     var title = ""
     var n = 0
-    ui.input #name(:value=title)
+    ui.input #name(value=&title)
     ui.button #add(text="Add", @click {
         if title == "" {
             return

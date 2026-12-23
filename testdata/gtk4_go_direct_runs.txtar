@@ -373,8 +373,7 @@ func _run() int {
 }
 
 func _step() {
-	var __lt0 int = 0
-	if !(C.g_main_context_iteration(nil, C.int(__lt0)) != 0) {
+	if !(C.g_main_context_iteration(nil, C.int(0)) != 0) {
 		C.g_usleep(C.gulong(1000))
 	}
 }
@@ -1290,8 +1289,7 @@ func _windowFor(app **C.GApplication) *C.GtkWidget {
 }
 
 func _closeRequest(win C.gpointer, box C.gpointer) bool {
-	var __lt0 int = 0
-	C.gtk_widget_set_visible((*C.GtkWidget)(unsafe.Pointer(win)), C.int(__lt0))
+	C.gtk_widget_set_visible((*C.GtkWidget)(unsafe.Pointer(win)), C.int(0))
 	_toplevelHidden((*C.GtkWidget)(unsafe.Pointer(box)))
 	t := func(h any) *_ToplevelState {
 		if v, ok := h.(_ToplevelState); ok {

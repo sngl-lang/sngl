@@ -38,7 +38,7 @@ struct entry {
     const func key() => id
 }
 
-component row(title string, left string, current bool, @play) ui.node {
+component row(title string, left string, current bool, play func() = null) ui.node {
     ui.hbox(style={gap=4px}) {
         ui.text(value=left == "" ? title : "{title} · {left}")
         if !current {

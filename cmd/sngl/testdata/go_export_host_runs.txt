@@ -54,7 +54,7 @@ func takeDraft() string {
 
 component form ui.node {
     ui.vbox {
-        ui.input(:value=draft)
+        ui.input(value=&draft)
         ui.text(value="draft {draft}")
     }
 }

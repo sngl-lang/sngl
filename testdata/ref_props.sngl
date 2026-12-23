@@ -1,0 +1,100 @@
+// A two-way prop is a `ref[T]`. `&` binds it to a place, a reference is handed
+// on by name, and a plain value or the default starts a cell of the instance.
+// In the body `*` is the whole value, and a field, a method and an
+// interpolation go through the reference without it.
+
+import "sngl:test"
+import ui "sngl:ui"
+
+struct Task {
+    title string
+    note  option[string]
+}
+
+func raise(n ref[int]) {
+    *n = *n + 10
+}
+
+component counter(count ref[int] = 3) ui.node {
+    ui.text #shown(value="{count}")
+    ui.button #up(text="+", @click { *count += 1 })
+    ui.button #tens(text="+10", @click { raise(count) })
+}
+
+// Hands its own reference on.
+component pair(total ref[int]) ui.node {
+    counter #left(count=total)
+    counter #right(count=total)
+}
+
+component line(task ref[Task]) ui.node {
+    ui.text #title(value="{task.title}: {task.title.length()}")
+    if task.note != null {
+        ui.text #note(value=task.note)
+    }
+    ui.button #rename(text="rename", @click { task.title = "done" })
+}
+
+component picked(name ref[option[string]] = null) ui.node {
+    if *name != null {
+        ui.text #is(value=*name + "!")
+    }
+    ui.button #pick(text="pick", @click { *name = "ann" })
+}
+
+component main ui.node {
+    var n = 1
+    var tasks = [Task{title="a", note=null}, Task{title="bb", note="soon"}]
+    var who option[string] = null
+
+    pair #both(total=&n)
+    counter #seeded(count=n)
+    counter #own
+    for var &t = tasks {
+        line #lines(task=t)
+    }
+    picked #bound(name=&who)
+    ui.text #read(value=*own.count > 3 ? "more" : "three")
+}
+
+func testAReferenceIsHandedOn(t test.Test, c main) {
+    c.both.left.up.click()
+    c.both.right.tens.click()
+    t.assert(c.n == 12)
+    t.assert(c.both.left.shown.value == "12")
+}
+
+func testAValueStartsACellOfItsOwn(t test.Test, c main) {
+    c.seeded.up.click()
+    t.assert(*c.seeded.count == 2)
+    t.assert(c.n == 1)
+}
+
+func testAnOmittedPropStartsAtItsDefault(t test.Test, c main) {
+    t.assert(*c.own.count == 3)
+    t.assert(c.read.value == "three")
+    c.own.up.click()
+    t.assert(*c.own.count == 4)
+    t.assert(c.read.value == "more")
+}
+
+func testALoopReferenceBinds(t test.Test, c main) {
+    t.assert(c.lines[1].title.value == "bb: 2")
+    c.lines[1].rename.click()
+    t.assert(c.tasks[1].title == "done")
+    t.assert(c.tasks[0].title == "a")
+}
+
+func testANullTestNarrowsWhatItRefersTo(t test.Test, c main) {
+    c.bound.pick.click()
+    t.assert(c.who == "ann")
+}
+
+func testAWriteThroughAnID(t test.Test, c main) {
+    *c.own.count = 9
+    t.assert(c.own.shown.value == "9")
+}
+
+ui.app {
+    main
+}

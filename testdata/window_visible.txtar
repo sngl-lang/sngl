@@ -3,7 +3,7 @@ platform's `Toplevel` primitive, and a node at the root of the package body is
 attached to the application, which is what creating a toplevel means there.
 
 `visible` is a two-way prop of the window, and the override binds it through to
-the primitive (`:visible=visible`). `open` and `close` are ordinary methods of
+the primitive (`visible=visible`). `open` and `close` are ordinary methods of
 `ui.window` that assign it, so `details.close()` writes `shown`, which
 `details` binds, and `other.close()` writes the cell the window keeps for the
 prop nothing bound (passImplicitState) -- which `other.visible` reads. The
@@ -30,7 +30,7 @@ var (
 )
 
 component shell ui.surface {
-    ui.window #details(title="Details", :visible=shown, @closed {
+    ui.window #details(title="Details", visible=&shown, @closed {
         closes += 1
     }) {
         ui.text(value="closed {closes} times")
@@ -38,7 +38,7 @@ component shell ui.surface {
             details.close()
         })
         ui.button(text="Other", @click {
-            if other.visible {
+            if *other.visible {
                 other.close()
             } else {
                 other.open()

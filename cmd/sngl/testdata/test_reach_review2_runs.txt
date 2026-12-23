@@ -457,13 +457,11 @@ stdout 'ok   1 tests, 0 failures'
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(n int)) node {
+component step(depth int, hit func(n int) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
-            step #next(depth=depth + 1, @hit(n) {
-                hit()
-            })
+            step #next(depth=depth + 1, hit=hit)
         }
     }
 }
@@ -491,7 +489,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(n int)) node {
+component step(depth int, hit func(n int) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
@@ -525,7 +523,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(n int)) node {
+component step(depth int, hit func(n int) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
@@ -598,22 +596,22 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component box(:count int) node {
+component box(count ref[int] = 0) node {
     text #shown(value="{count}")
 }
 
 func box.twice(b box) int {
-    return b.count * 2
+    return *b.count * 2
 }
 
 func box.reset(b box) {
-    b.count = 0
+    *b.count = 0
 }
 
 component main node {
     var total = 3
     vbox {
-        box #b(:count=total)
+        box #b(count=&total)
         button #go(text="r", @click {
             b.reset()
         })
@@ -679,13 +677,13 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, :count int, @hit(n int)) node {
+component step(depth int, count ref[int] = 0, hit func(n int) = null) node {
     vbox {
         button #b(text="{depth}:{count}", @click {
-            count = count + 1
+            *count = *count + 1
         })
         if depth < 2 {
-            step #next(depth=depth + 1, :count=count)
+            step #next(depth=depth + 1, count=count)
         }
     }
 }
@@ -693,7 +691,7 @@ component step(depth int, :count int, @hit(n int)) node {
 component main node {
     var total = 0
     vbox {
-        step #s(depth=0, :count=total)
+        step #s(depth=0, count=&total)
     }
 }
 
@@ -702,7 +700,7 @@ func testTwoWay(t Test, c main) {
     t.assert(c.total == 1)
     if c.s.next != null {
         c.s.next.b.click()
-        t.assert(c.s.count == 2)
+        t.assert(*c.s.count == 2)
         t.assert(c.total == 2)
     }
 }
@@ -768,7 +766,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(n int)) node {
+component step(depth int, hit func(n int) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
@@ -868,7 +866,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(n int)) node {
+component step(depth int, hit func(n int) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
@@ -919,7 +917,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component outer(@named(s int)) node {
+component outer(named func(s int) = null) node {
     var later func() = func() {}
     vbox {
         button #a(text="a", @click {
@@ -955,20 +953,20 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component box(:count int = 3) node {
+component box(count ref[int] = 3) node {
     text #shown(value="{count}")
 }
 
 func box.twice(b box) int {
-    return b.count * 2
+    return *b.count * 2
 }
 
 func box.reset(b box) {
-    b.count = 0
+    *b.count = 0
 }
 
 func box.bump(b box) {
-    b.count = b.count + 5
+    *b.count = *b.count + 5
 }
 
 component main node {
@@ -982,12 +980,12 @@ component main node {
 
 func testA(t Test, c main) {
     c.b.bump()
-    t.assert(c.b.count == 8)
+    t.assert(*c.b.count == 8)
 }
 
 func testB(t Test, c main) {
     c.go.click()
-    t.assert(c.b.count == 0)
+    t.assert(*c.b.count == 0)
 }
 
 func testC(t Test, c main) {
@@ -1061,7 +1059,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(n int)) node {
+component step(depth int, hit func(n int) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
@@ -1170,7 +1168,7 @@ app {
 import . "sngl:ui"
 import . "sngl:test"
 
-component step(depth int, @hit(xs list[int])) node {
+component step(depth int, hit func(xs list[int]) = null) node {
     vbox {
         text #b(value="{depth}")
         if depth < 2 {
@@ -1322,7 +1320,7 @@ sha256:9eef29fed1c0d082169d46ee85cffd37
   ]
 }
 -- testrun/android/kotlin/chain.sngl/main/1 --
-sha256:9bda0265405a05744c60521fdd26b2dc
+sha256:2ec2e76bed8f9e3c9b19e506652ed8dd
 {
   "results": [
     {
@@ -1444,7 +1442,7 @@ sha256:bfb6bc2d985a8656276e734f4bc224ac
   ]
 }
 -- testrun/android/kotlin/twoway.sngl/main/1 --
-sha256:f95f3199991beada2ba6b4e1f6bd53f3
+sha256:0722450f8e94dcec2763d64ff7b2924e
 {
   "results": [
     {
@@ -1498,7 +1496,7 @@ sha256:50ec39f91262a6a1639e5d40b29c2d21
   ]
 }
 -- testrun/bubbletea/go/chain.sngl/main/1 --
-sha256:a3da564750f16e0bba90e9338cd9f392
+sha256:b05c64bb3e31877a8fa2483d238dd4ac
 {
   "results": [
     {
@@ -1678,7 +1676,7 @@ sha256:3d0c3db90a5547ba3568a7a13d512a3d
   ]
 }
 -- testrun/fyne/go/chain.sngl/main/1 --
-sha256:f7f0cd6a13cf2d0a5717efaa6242908b
+sha256:852fef09da861b536b7095eb77380699
 {
   "results": [
     {

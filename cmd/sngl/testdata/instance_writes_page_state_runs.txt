@@ -69,7 +69,7 @@ component writer(key string) ui.node {
     })
 }
 
-component sign(@retry()) ui.node {
+component sign(retry func() = null) ui.node {
     ui.button #b(text="again", @click { retry() })
 }
 
@@ -133,7 +133,7 @@ func Cache[V].retry(this ref[Cache[V]]) {
     this.round += 1
 }
 
-component cached[T any, V any, F any](key string, fetch func(async.Lifetime) async.Result[T], keep func(T) V, :cache Cache[V]) F {
+component cached[T any, V any, F any](key string, fetch func(async.Lifetime) async.Result[T], keep func(T) V, cache ref[Cache[V]]) F {
     if cache.wanted(key) {
         async.query(
             on = key,
@@ -162,10 +162,10 @@ var names = Cache[int]{answers={}, failures={}, round=0}
 component lookup(kind string, slug string) ui.node {
     var key = "{kind}/{slug}"
 
-    cached(key=key, fetch=func(life async.Lifetime) => lookupCall(slug, life), keep=func(got int) => got, :cache=names)
+    cached(key=key, fetch=func(life async.Lifetime) => lookupCall(slug, life), keep=func(got int) => got, cache=&names)
 }
 
-component sign(@retry()) ui.node {
+component sign(retry func() = null) ui.node {
     ui.button #b(text="again", @click { retry() })
 }
 
@@ -210,7 +210,7 @@ sha256:3677ab03f7e42b18616418b83b9412d9
   ]
 }
 -- testrun/android/kotlin/cache.sngl/page/1 --
-sha256:4031f8ce5d2effd4e5da052ce9c6dc31
+sha256:045709a0977b73360a4c24a0c3db68fe
 {
   "results": [
     {

@@ -27,7 +27,7 @@ func testAnEmitFromADefaultedChildArrives(t Test, c main) {
     t.assert(c.defaulted == 1)
 }
 
-component relay(on bool = true, @fired(value string)) node {
+component relay(on bool = true, fired func(value string) = null) node {
     var seen = 0
 
     if on {

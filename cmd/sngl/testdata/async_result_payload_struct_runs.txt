@@ -93,7 +93,7 @@ func answered(r async.Result[http.Response]) async.Result[string] {
 component page ui.node {
     var on = ""
     var v option[string] = null
-    async.query(on=on, fetch=func(k string, life async.Lifetime) => answered(http.get(url="http://127.0.0.1:47819/status/200", life=life)), :value=v)
+    async.query(on=on, fetch=func(k string, life async.Lifetime) => answered(http.get(url="http://127.0.0.1:47819/status/200", life=life)), value=&v)
     ui.button #go(text="go", @click { on = "a" })
 }
 
@@ -125,7 +125,7 @@ func shown(k string, life async.Lifetime) async.Result[string] {
 component page ui.node {
     var on = ""
     var v option[string] = null
-    async.query(on=on, fetch=shown, :value=v)
+    async.query(on=on, fetch=shown, value=&v)
     ui.button #go(text="go", @click { on = "a" })
 }
 

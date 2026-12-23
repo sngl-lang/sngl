@@ -15,7 +15,7 @@ import (
 // A bubbles model a loop renders -- a text input per row -- is one model per
 // copy. The Model holds them in a map keyed as a cell of the copy is
 // (lower.CopyKey) and builds each the first time View renders it; the copy's
-// value lives in the per-copy cell its `:value` writes back to, which the copy
+// value lives in the per-copy cell its `value` writes back to, which the copy
 // is set from whenever the two differ. Update hands a message to the copy the
 // loop slot's cursor names, found by walking the loop as View counts it, and
 // runs that copy's write-back and handlers there, the loop's variables bound.
@@ -37,7 +37,7 @@ type loopWidget struct {
 	// or write of its per-copy cell; nil for a widget nothing binds.
 	cell ir.Expr
 	// bind is the write-back handler, named after the bound prop.
-	bind *ir.EventHandler
+	bind *ir.Func
 }
 
 // widgetLoops is the loops around each node of stmts, outermost first.
@@ -83,9 +83,9 @@ func newLoopWidget(pkg *ir.Package, n *ir.NodeInst, loops []*ir.For, bindProp st
 	for _, l := range loops {
 		l.KeyRead = true
 	}
-	if h := codegen.NodeHandler(n, bindProp); h != nil && h.Func != nil {
+	if h := n.Handler(bindProp); h != nil {
 		lw.bind = h
-		_ = ir.Walk(h.Func.Block, func(x ir.Node) error {
+		_ = ir.Walk(h.Block, func(x ir.Node) error {
 			switch s := x.(type) {
 			case *ir.LocalVar:
 				if s.Init != nil {
@@ -109,7 +109,7 @@ func newLoopWidget(pkg *ir.Package, n *ir.NodeInst, loops []*ir.For, bindProp st
 		// sets each copy from that var. Without it the copy was never set,
 		// and the Pokédex's moves select drew no choice.
 		if lw.cell == nil {
-			for _, st := range h.Func.Block {
+			for _, st := range h.Block {
 				if as, ok := st.(*ir.Assign); ok && as.Op == ast.AssignSet {
 					if id, ok := as.Target.(*ir.Ident); ok {
 						if _, isVar := id.Sym.In(pkg).(*ir.Var); isVar {
@@ -232,22 +232,22 @@ func walkCopies(b *strings.Builder, w widgetInfo, gc *golang.GoIRContext, indent
 
 // emitCopyHandler writes the handler h of a copy, its parameter bound to the
 // Go expression value.
-func emitCopyHandler(vw *viewWalk, h *ir.EventHandler, value string, info *irAnalysis, gc *golang.GoIRContext) {
-	if h == nil || h.Func == nil {
+func emitCopyHandler(vw *viewWalk, h *ir.Func, value string, info *irAnalysis, gc *golang.GoIRContext) {
+	if h == nil {
 		return
 	}
 	hgc := gc
-	if len(h.Func.Params) > 0 {
-		name := h.Func.Params[0].Name
+	if len(h.Params) > 0 {
+		name := h.Params[0].Name
 		vw.line("%s := %s", name, value)
 		vw.line("_ = %s", name)
 		hgc = gc.WithLocal(name)
 	}
-	for _, l := range handlerLines(hgc, h.Func.Block) {
+	for _, l := range handlerLines(hgc, h.Block) {
 		vw.line("%s", l)
 	}
 	var sync strings.Builder
-	syncMutatedInputs(&sync, h.Func.Block, info)
+	syncMutatedInputs(&sync, h.Block, info)
 	for l := range strings.SplitSeq(strings.TrimRight(sync.String(), "\n"), "\n") {
 		if l = strings.TrimSpace(l); l != "" {
 			vw.line("%s", l)
@@ -283,7 +283,7 @@ func emitLoopWidgetForward(pkg *ir.Package, b *strings.Builder, w widgetInfo, in
 			vw.indent++
 			emitCopyHandler(vw, w.loop.bind, "__v", info, gc)
 			if hasInput {
-				emitCopyHandler(vw, codegen.NodeHandler(w.node, "input"), "__v", info, gc)
+				emitCopyHandler(vw, w.node.Handler("input"), "__v", info, gc)
 			}
 			if marksEdits(w) {
 				vw.line("m.%s[__key] = true", editedField(w))
@@ -294,7 +294,7 @@ func emitLoopWidgetForward(pkg *ir.Package, b *strings.Builder, w widgetInfo, in
 			case hasChange && choosesOnMove(w):
 				vw.line("if __v := %s; __v != __prev {", readOf("w", val.get))
 				vw.indent++
-				emitCopyHandler(vw, codegen.NodeHandler(w.node, "change"), "__v", info, gc)
+				emitCopyHandler(vw, w.node.Handler("change"), "__v", info, gc)
 				vw.indent--
 				vw.line("}")
 			case entersToCommit(w):
@@ -307,9 +307,9 @@ func emitLoopWidgetForward(pkg *ir.Package, b *strings.Builder, w widgetInfo, in
 				vw.line("if __k, ok := msg.(tea.KeyPressMsg); ok && __k.Code == tea.KeyEnter {")
 				vw.indent++
 				if hasChange {
-					emitCopyHandler(vw, codegen.NodeHandler(w.node, "change"), readOf("w", val.get), info, gc)
+					emitCopyHandler(vw, w.node.Handler("change"), readOf("w", val.get), info, gc)
 				}
-				emitCopyHandler(vw, codegen.NodeHandler(w.node, "submit"), "", info, gc)
+				emitCopyHandler(vw, w.node.Handler("submit"), "", info, gc)
 				vw.indent--
 				vw.line("}")
 			}
@@ -329,12 +329,12 @@ func emitCopyEnter(vw *viewWalk, w widgetInfo, info *irAnalysis, gc *golang.GoIR
 		vw.line("if m.%s[__key] {", editedField(w))
 		vw.indent++
 		vw.line("delete(m.%s, __key)", editedField(w))
-		emitCopyHandler(vw, codegen.NodeHandler(w.node, "change"), readOf("w", val.get), info, gc)
+		emitCopyHandler(vw, w.node.Handler("change"), readOf("w", val.get), info, gc)
 		vw.indent--
 		vw.line("}")
 	}
 	if submits(w) {
-		emitCopyHandler(vw, codegen.NodeHandler(w.node, "submit"), "", info, gc)
+		emitCopyHandler(vw, w.node.Handler("submit"), "", info, gc)
 	}
 }
 
@@ -393,7 +393,7 @@ func emitLoopWidgetInvokers(b *strings.Builder, w widgetInfo, info *irAnalysis, 
 				case ev.name == "change" && marksEdits(w):
 					vw.line("delete(m.%s, __key)", editedField(w))
 				}
-				emitCopyHandler(vw, codegen.NodeHandler(w.node, ev.name), "v", info, gc)
+				emitCopyHandler(vw, w.node.Handler(ev.name), "v", info, gc)
 				vw.line("return")
 				vw.indent--
 				vw.line("}")
@@ -435,9 +435,9 @@ func emitLoopSubmitInvokers(b *strings.Builder, w widgetInfo, info *irAnalysis, 
 			vw.indent++
 			if hasChange {
 				vw.line("w := %s", copyCall(w, gc))
-				emitCopyHandler(vw, codegen.NodeHandler(w.node, "change"), readOf("w", val.get), info, gc)
+				emitCopyHandler(vw, w.node.Handler("change"), readOf("w", val.get), info, gc)
 			}
-			emitCopyHandler(vw, codegen.NodeHandler(w.node, "submit"), "", info, gc)
+			emitCopyHandler(vw, w.node.Handler("submit"), "", info, gc)
 			vw.line("return")
 			vw.indent--
 			vw.line("}")

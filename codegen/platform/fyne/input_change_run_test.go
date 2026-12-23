@@ -10,7 +10,7 @@ var last = ""
 app {
     vbox {
         input #box(@change(e) { last = "got " + e })
-        select #pick(@change(e) { last = "sel " + e }) {
+        select #pick(value="", @change(e) { last = "sel " + e }) {
             choice(label="x", value="x")
             choice(label="y", value="y")
         }

@@ -19,7 +19,7 @@ func nodeProps(pkg *ir.Package, n *ir.NodeInst) map[string]ir.Expr {
 		return nil
 	}
 	out := make(map[string]ir.Expr, len(n.Props))
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if p.Name == "" {
 			continue
 		}
@@ -80,12 +80,12 @@ func (g *htmlGen) nodeIsReactive(n *ir.NodeInst) bool {
 	if n == nil {
 		return false
 	}
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if codegen.IRIsReactive(p.Value) {
 			return true
 		}
 	}
-	if len(n.Handlers) > 0 {
+	if n.HasHandlers() {
 		return true
 	}
 	return n.ID != "" && g.shared.readHandles(g.pkg)[n.ID]

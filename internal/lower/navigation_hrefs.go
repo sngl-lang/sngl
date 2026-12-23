@@ -355,9 +355,9 @@ func (h *navHrefs) navLink(n *ir.NodeInst) error {
 
 // setProp replaces the value n's call site writes for name, or adds it.
 func setProp(n *ir.NodeInst, name string, v ir.Expr) {
-	for i := range n.Props {
-		if n.Props[i].Name == name {
-			n.Props[i].Value = v
+	for p := range n.ValueProps() {
+		if p.Name == name {
+			p.Value = v
 			return
 		}
 	}

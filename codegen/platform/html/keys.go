@@ -198,12 +198,8 @@ func unheardKeys(pkg *ir.Package, s ir.Stmt) bool {
 	if t, ok := rawElementTag(pkg, n); !ok || t != keysTag {
 		return false
 	}
-	for _, h := range n.Handlers {
-		if h.Name == "key" && h.Func != nil && len(h.Func.Block) > 0 {
-			return false
-		}
-	}
-	return true
+	h := n.Handler("key")
+	return h == nil || len(h.Block) == 0
 }
 
 // keyEvent is the event a test fires through a window's `#id` for a key.

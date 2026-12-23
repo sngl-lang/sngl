@@ -253,24 +253,24 @@ func renameNodes(pkg *ir.Package, rename func(string) string) {
 			function(x.Func)
 		case *ir.Call:
 			if x.ErrorHandler != nil {
-				function(x.ErrorHandler.Func)
+				function(x.ErrorHandler)
 			}
 		case *ir.ErrorBoundary:
 			if x.Handler != nil {
-				function(x.Handler.Func)
+				function(x.Handler)
 			}
 		case *ir.NodeInst:
 			node(x)
-			for i := range x.Handlers {
-				function(x.Handlers[i].Func)
+			for h := range x.Handlers() {
+				function(h.Func())
 			}
 		}
 		return n, nil
 	}
 	_ = ir.Rewrite(pkg, visit)
 	for _, h := range orphanHandlers(pkg) {
-		function(h.Func)
-		_ = ir.Rewrite(h.Func, visit)
+		function(h)
+		_ = ir.Rewrite(h, visit)
 	}
 	for _, v := range pkg.Vars {
 		variable(v)
@@ -371,13 +371,13 @@ func spelledNames(pkg *ir.Package) *spelled {
 			params(f.Params)
 		}
 	}
-	var caught map[*ir.EventHandler]bool
+	var caught map[*ir.Func]bool
 	var visit func(ir.Node) error
 	visit = func(n ir.Node) error {
 		if h := aliasedHandler(n); h != nil && !caught[h] {
 			caught[h] = true
-			bound(h.Func)
-			_ = ir.Walk(h.Func, visit)
+			bound(h)
+			_ = ir.Walk(h, visit)
 		}
 		switch x := n.(type) {
 		case *ir.Ident:
@@ -393,8 +393,8 @@ func spelledNames(pkg *ir.Package) *spelled {
 			names[x.Key], names[x.Value] = true, true
 		case *ir.NodeInst:
 			names[x.ID] = true
-			for i := range x.Handlers {
-				bound(x.Handlers[i].Func)
+			for h := range x.Handlers() {
+				bound(h.Func())
 			}
 			for _, sc := range x.Slots {
 				if sc != nil {
@@ -408,16 +408,16 @@ func spelledNames(pkg *ir.Package) *spelled {
 				uses[f], out.used[f] = true, true
 			}
 			if x.ErrorHandler != nil {
-				bound(x.ErrorHandler.Func)
+				bound(x.ErrorHandler)
 			}
 		case *ir.ErrorBoundary:
 			if x.Handler != nil {
-				bound(x.Handler.Func)
+				bound(x.Handler)
 			}
 		}
 		return nil
 	}
-	names, uses, caught = out.taken, map[ir.Symbol]bool{}, map[*ir.EventHandler]bool{}
+	names, uses, caught = out.taken, map[ir.Symbol]bool{}, map[*ir.Func]bool{}
 	_ = ir.Walk(pkg.Body, visit)
 	for _, v := range append(append([]*ir.Var{}, pkg.Consts...), pkg.Vars...) {
 		_ = ir.Walk(v.Init, visit)
@@ -429,7 +429,7 @@ func spelledNames(pkg *ir.Package) *spelled {
 		_ = ir.Walk(comp, visit)
 	}
 	for _, f := range pkg.Funcs {
-		names, uses, caught = map[string]bool{}, map[ir.Symbol]bool{}, map[*ir.EventHandler]bool{}
+		names, uses, caught = map[string]bool{}, map[ir.Symbol]bool{}, map[*ir.Func]bool{}
 		bound(f)
 		_ = ir.Walk(f, visit)
 		out.funcs = append(out.funcs, funcSpelled{names: names, uses: uses})
@@ -448,9 +448,6 @@ func memberNames(comp *ir.Component) map[string]bool {
 	}
 	for _, p := range comp.Props {
 		out[p.Name] = true
-	}
-	for _, ev := range comp.Events {
-		out[ev.Name] = true
 	}
 	for _, s := range comp.Slots {
 		out[s.Name] = true

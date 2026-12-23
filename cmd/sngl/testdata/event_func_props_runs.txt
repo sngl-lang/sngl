@@ -1,0 +1,199 @@
+# An event is given a function by name, a handler that stops short, the
+# enclosing component's own event, or nothing, and a required func prop takes
+# each form, on every target. testdata/event_func_props.sngl is the
+# interpreter's half.
+sngl test --platform=none app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=html app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=bubbletea app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=fyne app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=gtk4 app.sngl
+stdout '4 tests, 0 failures'
+
+sngl test --platform=android app.sngl
+stdout '4 tests, 0 failures'
+
+-- app.sngl --
+import test "sngl:test"
+import ui "sngl:ui"
+
+component stepper(change func(n int, up bool) = null, done func() = null) ui.node {
+    var n = 0
+    ui.button #up(text="+", @click {
+        n += 1
+        change(n, true)
+    })
+    ui.button #end(text="end", click=done)
+}
+
+component wrapped(change func(n int, up bool) = null) ui.node {
+    stepper #inner(change=change)
+}
+
+component picker(pick func(n int, s string)) ui.node {
+    ui.button #go(text="go", @click { pick(4, "x") })
+}
+
+component main ui.node {
+    var log = ""
+
+    func note(n int, up bool) {
+        log = "{log}n{n}"
+    }
+
+    func ended() {
+        log = "{log}!"
+    }
+
+    stepper #named(change=note, done=ended)
+    stepper #short(@change(n) { log = "{log}s{n}" })
+    stepper #none(change=null)
+    wrapped #through(@change(n, up) { log = "{log}w{n}" })
+    picker #block(@pick(n) { log = "{log}p{n}" })
+    picker #value(pick=func(n int, s string) { log = "{log}{s}" })
+}
+
+func testByName(t test.Test, c main) {
+    c.named.up.click()
+    c.named.end.click()
+    t.assert(c.log == "n1!")
+}
+
+func testHandlerStopsShort(t test.Test, c main) {
+    c.short.up.click()
+    c.none.up.click()
+    c.none.end.click()
+    t.assert(c.log == "s1")
+}
+
+func testForwardedByName(t test.Test, c main) {
+    c.through.inner.up.click()
+    t.assert(c.log == "w1")
+}
+
+func testRequired(t test.Test, c main) {
+    c.block.go.click()
+    c.value.go.click()
+    t.assert(c.log == "p4x")
+}
+
+ui.app {
+    main
+}
+-- testrun/android/kotlin/app.sngl/main/1 --
+sha256:b87cf24f1f3d839927b5fcf0851600ba
+{
+  "results": [
+    {
+      "Desc": "ByName",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedByName",
+      "Passed": true
+    },
+    {
+      "Desc": "HandlerStopsShort",
+      "Passed": true
+    },
+    {
+      "Desc": "Required",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/main/1 --
+sha256:6a6cd0b9b51c2b0568025448bc722bfc
+{
+  "results": [
+    {
+      "Desc": "ByName",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedByName",
+      "Passed": true
+    },
+    {
+      "Desc": "HandlerStopsShort",
+      "Passed": true
+    },
+    {
+      "Desc": "Required",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/fyne/go/app.sngl/main/1 --
+sha256:8764aefbd469d2cc8e71fb06c99a17ce
+{
+  "results": [
+    {
+      "Desc": "ByName",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedByName",
+      "Passed": true
+    },
+    {
+      "Desc": "HandlerStopsShort",
+      "Passed": true
+    },
+    {
+      "Desc": "Required",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/main/1 --
+sha256:7333cc8a606b88c4d69d4346f7eb4673
+{
+  "results": [
+    {
+      "Desc": "ByName",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedByName",
+      "Passed": true
+    },
+    {
+      "Desc": "HandlerStopsShort",
+      "Passed": true
+    },
+    {
+      "Desc": "Required",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/main/1 --
+sha256:5231f2bef808e9ac30a3b4071f1e0bd7
+{
+  "results": [
+    {
+      "Desc": "ByName",
+      "Passed": true
+    },
+    {
+      "Desc": "ForwardedByName",
+      "Passed": true
+    },
+    {
+      "Desc": "HandlerStopsShort",
+      "Passed": true
+    },
+    {
+      "Desc": "Required",
+      "Passed": true
+    }
+  ]
+}

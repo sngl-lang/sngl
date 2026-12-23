@@ -87,10 +87,10 @@ func copyOf[T any](w struct {
 // A component's prop binds T from the argument's field, and the handler's
 // parameter is that T.
 component show[T any](
-    w struct {
+    w      struct {
         v T
     },
-    @picked(p T),
+    picked func(p T) = null,
 ) node {
     button(text="go", @click {
         picked(w.v)

@@ -14,8 +14,8 @@ func lookup(name string, life async.Lifetime) async.Result[int] {
 }
 
 // A request a page writes with its value unbound, as an OpenAPI import's are.
-component lengthOf(name string, :value option[int] = null, @load(n int)) node {
-    async.query(on=name, fetch=lookup, :value=value, @load(got) { load(got) })
+component lengthOf(name string, value ref[option[int]] = null, load func(n int) = null) node {
+    async.query(on=name, fetch=lookup, value=value, @load(got) { load(got) })
 }
 
 component shelf node {

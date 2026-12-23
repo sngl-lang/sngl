@@ -144,6 +144,8 @@ var passes = []pass{
 	passAsyncProps,
 	passEffectOutsideKeys,
 	passEffect,
+	// After the last pass that splices a body at its call site's values.
+	passSettle,
 	passSlotChildInstances,
 	passInstanceEvents,
 	// After passInstanceEvents, which leaves only the root's raises, and
@@ -658,17 +660,15 @@ func reachableForeignComponents(pkg *ir.Package, local map[*ir.Component]bool, p
 			case *ir.NodeInst:
 				visit(n.Component.In(pkg))
 				walk(n.Children)
-				for _, h := range n.Handlers {
-					if h.Func != nil {
-						walk(h.Func.Block)
-					}
+				for h := range n.Handlers() {
+					walk(h.Func().Block)
 				}
 				for _, name := range ir.SlotNames(n.Slots) {
 					walk(n.Slots[name].Body)
 				}
 			case *ir.ErrorBoundary:
-				if n.Handler != nil && n.Handler.Func != nil {
-					walk(n.Handler.Func.Block)
+				if n.Handler != nil {
+					walk(n.Handler.Block)
 				}
 				for _, b := range ir.ViewBlocks(n) {
 					walk(*b)

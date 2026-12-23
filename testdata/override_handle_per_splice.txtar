@@ -20,9 +20,9 @@ component main ui.node {
     var d option[time.date] = null
 
     ui.vbox {
-        ui.input #first(:value=a)
-        ui.input #second(:value=b)
-        ui.datepicker(:value=d)
+        ui.input #first(value=&a)
+        ui.input #second(value=&b)
+        ui.datepicker(value=&d)
         ui.datepicker()
     }
 }

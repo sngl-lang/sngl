@@ -9,7 +9,7 @@
 sngl generate --platform=android --language=kotlin --opt=main=true --out=app app.sngl
 grep 'class MainActivity : ComponentActivity\(\) \{' app/app/src/main/java/test/sngl/app/MainScreen.kt
 grep 'enableEdgeToEdge\(statusBarStyle = appBarStyle\(\), navigationBarStyle = appBarStyle\(\)\)' app/app/src/main/java/test/sngl/app/MainScreen.kt
-grep 'SnglProcess.start\(self__inst' app/app/src/main/java/test/sngl/app/MainScreen.kt
+grep 'SnglProcess.start\(self\)' app/app/src/main/java/test/sngl/app/MainScreen.kt
 grep -count=1 'AppTheme\(\) \{' app/app/src/main/java/test/sngl/app/MainScreen.kt
 grep 'android:name=".MainActivity"' app/app/src/main/AndroidManifest.xml
 ! exists app/app/src/main/java/test/sngl/app/MainActivity.kt

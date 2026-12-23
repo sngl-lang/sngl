@@ -1,0 +1,35 @@
+// A two-way prop is a `ref[T]` parameter, held to what any parameter is: with
+// no default it is required, its name is the reference, and `*` is what it
+// refers to.
+
+import ui "sngl:ui"
+
+component toggle(on ref[bool], label string = "") ui.node {
+    if on { // ERROR(check) "if condition must be bool, got ref[bool]; write *on for the value it refers to"
+        ui.text(value=label)
+    }
+    ui.button(text="flip", @click {
+        on = true     // ERROR(check) "cannot assign bool to ref[bool]; write *on"
+        on!!          // ERROR(check) "toggle target must be bool, got ref[bool]; write *on"
+        var held = on // ERROR(check) "a declaration holds a value, and this is a ref[bool]; write *on"
+    })
+    // What a one-way prop takes is the value.
+    ui.button(text="off", disabled=on) // ERROR(check) "cannot use ref[bool] as bool for prop \"disabled\" on component button; write *on"
+}
+
+component main ui.node {
+    var lit = false
+    const fixed = true
+
+    ui.vbox {
+        toggle()          // ERROR(check) "missing required prop \"on\" on component toggle"
+        toggle(on=&"yes") // ERROR(check) "cannot take address of non-lvalue expression"
+        toggle(on="yes")  // ERROR(check) "cannot use string as bool for prop \"on\" on component toggle"
+        toggle #t(on=&lit)
+        ui.text(value=t.on ? "on" : "off") // ERROR(check) "ternary condition must be bool, got ref[bool]; write *t.on"
+    }
+}
+
+ui.app {
+    main
+}

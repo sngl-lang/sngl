@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"iter"
 	"slices"
 	"strconv"
 	"strings"
@@ -66,10 +67,12 @@ type NodeInst struct {
 	Crosses   bool            `json:",omitempty"`
 	Name      string          // resolved element/component name
 	Component Ref[*Component] // non-nil for user component; nil for platform element
-	Props     []Arg           // property assignments (positional and named)
-	Handlers  []EventHandler  // inline event handlers
-	Bindings  []PropBinding   // first-class bidi prop bindings; consumed by lowering
-	Children  []Stmt          // type-checked body
+	// Props are the arguments the node was given, positional and named: the
+	// values of its component's props, read through ValueProps, and what it
+	// handles its events with, read through Handlers. The two share names,
+	// since a two-way prop's report is an event of the prop's own name.
+	Props    []Arg
+	Children []Stmt // type-checked body
 	// Slots is the content supplied per named slot; Children go to the rest
 	// slot.
 	Slots map[string]*SlotContent `json:",omitempty"`
@@ -170,9 +173,9 @@ func (n *NodeInst) Prop(name string) Expr {
 	if n == nil {
 		return nil
 	}
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if p.Name == name {
-			return p.Value
+			return p.Read()
 		}
 	}
 	return nil
@@ -189,7 +192,7 @@ func (n *NodeInst) PropValue(p *Prop) Expr {
 	if p.Default != nil {
 		return p.Default
 	}
-	return ZeroExpr(p.Type)
+	return ZeroExpr(p.Holds())
 }
 
 // Binding is what the call site bound the two-way prop name to, or nil where
@@ -198,12 +201,17 @@ func (n *NodeInst) Binding(name string) Expr {
 	if n == nil {
 		return nil
 	}
-	for _, b := range n.Bindings {
-		if b.PropName == name {
-			return b.Target
+	for a := range n.ValueProps() {
+		if t := a.Bound(); t != nil && a.Name == name {
+			return t
 		}
 	}
 	return nil
+}
+
+// HasBindings reports whether the call site binds any two-way prop.
+func (n *NodeInst) HasBindings() bool {
+	return slices.ContainsFunc(n.Props, func(a Arg) bool { return a.Bound() != nil })
 }
 
 // SlotContent is what a call site supplies for one named slot. Params are the
@@ -222,43 +230,181 @@ type SlotContent struct {
 type Arg struct {
 	Name    string // empty for positional
 	NamePos ast.Pos
-	Value   Expr // checked expression
+	// Event says the argument handles one of the component's events, with the
+	// function literal that is its Value.
+	Event bool `json:",omitempty"`
+	// ByName says a handler was given as a function by name, `change=note`,
+	// which it calls (Named): the event is null where that function is.
+	ByName bool `json:",omitempty"`
+	// Value is the checked expression: `&place` where the call site binds a
+	// two-way prop, until passPropBindings makes the binding a handler.
+	Value Expr
 }
 
-// PropBinding is a first-class bidirectional prop binding at a NodeInst call
-// site. PropName names the component's declared :prop; Target is the lvalue
-// in the parent scope to which child mutations hoist. The lowering phase
-// transforms PropBindings into @event+handler pairs so codegen sees normal IR.
-type PropBinding struct {
-	PropName string
-	NamePos  ast.Pos
-	Target   Expr // must satisfy isAssignableTarget in checker
+// Handle is the argument that gives the event name the handler fn.
+func Handle(name string, fn *Func) Arg {
+	return Arg{Name: name, Event: true, Value: &Lambda{Type: fn.SymType(), Func: fn}}
 }
 
-// UnboundProps is each two-way prop of comp that bindings leave unbound.
+// Func is the function literal a gives, nil where it gives something else.
+func (a *Arg) Func() *Func {
+	if l, ok := a.Value.(*Lambda); ok {
+		return l.Func
+	}
+	return nil
+}
+
+// Named is the function a handler given by name calls, one of the enclosing
+// component's own events among them; nil where the handler was written, or
+// names a declaration, which is never null.
+func (a *Arg) Named() Expr {
+	fn := a.Func()
+	if !a.ByName || fn == nil || len(fn.Block) != 1 {
+		return nil
+	}
+	if cs, ok := fn.Block[0].(*CallStmt); ok && cs.Call != nil {
+		return cs.Call.Callee
+	}
+	return nil
+}
+
+// NullTestedEvent is the event e compares with null, and whether e asks that
+// it was given (`change != null`) rather than left out.
+func NullTestedEvent(e Expr) (event *Param, present, ok bool) {
+	b, isBinary := e.(*Binary)
+	if !isBinary || b.Op != ast.BinEq && b.Op != ast.BinNeq {
+		return nil, false, false
+	}
+	x, null := b.Left, b.Right
+	if IsNull(x) {
+		x, null = null, x
+	}
+	id, isIdent := x.(*Ident)
+	if !isIdent || !IsNull(null) {
+		return nil, false, false
+	}
+	p, isParam := id.Sym.Raw.(*Param)
+	if !isParam || !p.Event {
+		return nil, false, false
+	}
+	return p, b.Op == ast.BinNeq, true
+}
+
+// WithFunc is a giving the literal fn in place of its own.
+func (a Arg) WithFunc(fn *Func) Arg {
+	l := *a.Value.(*Lambda)
+	l.Func = fn
+	a.Value = &l
+	return a
+}
+
+// ValueProps is each argument that gives a prop its value.
+func (n *NodeInst) ValueProps() iter.Seq[*Arg] { return n.args(false) }
+
+// Handlers is each argument that handles an event, every one with a Func.
+func (n *NodeInst) Handlers() iter.Seq[*Arg] { return n.args(true) }
+
+func (n *NodeInst) args(event bool) iter.Seq[*Arg] {
+	return func(yield func(*Arg) bool) {
+		for i := range n.Props {
+			if n.Props[i].Event == event && !yield(&n.Props[i]) {
+				return
+			}
+		}
+	}
+}
+
+// Handler is what n handles the event name with, or nil. Nil-safe on the
+// receiver.
+func (n *NodeInst) Handler(name string) *Func {
+	if h := n.HandlerArg(name); h != nil {
+		return h.Func()
+	}
+	return nil
+}
+
+// HandlerArg is the argument that handles the event name, or nil. Nil-safe on
+// the receiver.
+func (n *NodeInst) HandlerArg(name string) *Arg {
+	if n == nil {
+		return nil
+	}
+	for h := range n.Handlers() {
+		if h.Name == name {
+			return h
+		}
+	}
+	return nil
+}
+
+// HasHandlers reports whether n handles any event.
+func (n *NodeInst) HasHandlers() bool {
+	for range n.Handlers() {
+		return true
+	}
+	return false
+}
+
+// HasProp reports whether n gives the prop name a value.
+func (n *NodeInst) HasProp(name string) bool { return n.PropArg(name) != nil }
+
+// PropArg is the argument giving the prop name its value, or nil.
+func (n *NodeInst) PropArg(name string) *Arg {
+	for p := range n.ValueProps() {
+		if p.Name == name {
+			return p
+		}
+	}
+	return nil
+}
+
+// SetValueProps replaces the values n gives its props, leaving its handlers.
+func (n *NodeInst) SetValueProps(props ...Arg) {
+	for h := range n.Handlers() {
+		props = append(props, *h)
+	}
+	n.Props = props
+}
+
+// Bind is the argument that binds a two-way prop to the place target reads.
+func Bind(name string, at ast.Pos, target Expr) Arg {
+	return Arg{Name: name, NamePos: at, Value: &Unary{Type: RefOf(target.ExprType()), Op: ast.UnaryAddr, Operand: target}}
+}
+
+// Bound is the place a binds a two-way prop to, or nil where a gives a value.
+func (a Arg) Bound() Expr {
+	if u, ok := a.Value.(*Unary); ok && u.Op == ast.UnaryAddr {
+		return u.Operand
+	}
+	return nil
+}
+
+// Read is the value a gives its prop: what a binding's place holds, or the
+// expression itself.
+func (a Arg) Read() Expr {
+	if t := a.Bound(); t != nil {
+		return t
+	}
+	return a.Value
+}
+
+// UnboundProps is each two-way prop of comp that n leaves unbound.
 //
 // Such a prop is state of the instance: a cell that starts from the value the
 // call site gave the prop -- a one-way value says where it starts, not what it
 // holds -- or from the prop's default, and that the host's reports write, as
 // if comp had declared a `var` for it. So a checkbox nobody binds keeps what
 // it is clicked to, and a read of `box.checked` reads that cell.
-func UnboundProps(comp *Component, bindings []PropBinding) []*Prop {
+func UnboundProps(comp *Component, n *NodeInst) []*Prop {
 	if comp == nil {
 		return nil
 	}
 	var out []*Prop
-	for _, p := range comp.Props {
-		if !p.Bidirectional || p.Wildcard != "" {
+	for p := range comp.ValueProps() {
+		if !p.TwoWay() || p.Wildcard != "" {
 			continue
 		}
-		bound := false
-		for _, b := range bindings {
-			if b.PropName == p.Name {
-				bound = true
-				break
-			}
-		}
-		if !bound {
+		if n.Binding(p.Name) == nil {
 			out = append(out, p)
 		}
 	}
@@ -316,7 +462,7 @@ type ErrorBoundary struct {
 	// (Freeze): a build copies it before writing it. A copy is not.
 	Frozen  bool `json:"-"`
 	AST     *ast.VisualNode
-	Handler *EventHandler // the @error handler; nil when only Failed was written
+	Handler *Func // the @error handler; nil when only Failed was written
 	// Children is what the boundary renders until it catches, and Failed what
 	// it renders after -- the `failed` slot's population, held to the same
 	// tree as Children.
@@ -364,18 +510,39 @@ type Toggle struct {
 
 func (*Toggle) stmtNode() {}
 
-// Emit is a type-checked event emission. It originates from a bare
-// `event(args)` call statement whose name resolves to a declared event.
-type Emit struct {
-	// Frozen says the node is a checked package's, shared by every build
-	// (Freeze): a build copies it before writing it. A copy is not.
-	Frozen bool `json:"-"`
-	AST    *ast.CallStmt
-	Name   string
-	Args   []CallArg
+// Raise is the statement raising event with args: a call of the parameter the
+// event is.
+func Raise(event *Param, args ...CallArg) *CallStmt {
+	return &CallStmt{Call: &Call{
+		Type:   TypVoid,
+		Callee: &Ident{Name: event.Name, Type: event.Type, Sym: SymRef(event)},
+		Args:   args,
+	}}
 }
 
-func (*Emit) stmtNode() {}
+// Raised is the event n raises, as the parameter it is called through, and the
+// call that raises it; nil where n raises none. Only a statement raises: an
+// event gives nothing back for an expression to read.
+func Raised(n any) (*Param, *Call) {
+	cs, ok := n.(*CallStmt)
+	if !ok || cs.Call == nil {
+		return nil, nil
+	}
+	id, ok := cs.Call.Callee.(*Ident)
+	if !ok {
+		return nil, nil
+	}
+	if p, ok := id.Sym.Raw.(*Param); ok && p.Event {
+		return p, cs.Call
+	}
+	return nil, nil
+}
+
+// Raises reports whether n raises the event named name.
+func Raises(n any, name string) bool {
+	p, _ := Raised(n)
+	return p != nil && p.Name == name
+}
 
 // LocalVar is a local variable declaration with its resolved type.
 type LocalVar struct {
@@ -474,7 +641,7 @@ type If struct {
 	// walk that does not know the field still reads Body as run once. Catch is
 	// an alias -- the handler belongs to a call, a boundary or a window, and
 	// walks reach it there.
-	Catch *EventHandler `json:"-"`
+	Catch *Func `json:"-"`
 	// Finally runs after Body whether Body finished or raised, and a raise
 	// carries on from there: a `try`/`finally`, which no program writes and
 	// a lowering does where state it set must be put back however Body ends

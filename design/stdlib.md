@@ -196,7 +196,7 @@ adding a `lib/` directory with a package comment needs no code change.
 **A parameter documents itself the same way**: a prop, event, slot or function
 parameter written in a list across lines carries the line comments directly
 above it, or with none the comment after it on its line (`ast.CommentDoc`, read
-as `ast.Param.Doc()` and onto `ir.Prop.Doc`, `ir.EventDecl.Doc`,
+as `ast.Param.Doc()` and onto `ir.Prop.Doc`,
 `ir.SlotDecl.Doc` and `ir.Param.Doc`). A comment opening with `TODO` documents
 nothing. `sngl doc`, the docs site, the doc browser and hover all print it
 beside the name, so a declaration's own comment says what the component is and
@@ -919,7 +919,7 @@ naming why (`build.Refused`, `cmd/sngl/testdata/error_sql_target.txt`).
 ## Settings
 
 **A setting is an option var a component binds** (`lib/store/settings/settings.sngl`):
-`settings.kept(name="language", default="English", :value=language)` leaves
+`settings.kept(name="language", default="English", value=&language)` leaves
 the var null until the store answers, loads the stored value, or `default`
 where none is, on mount, and saves from `@update` only what differs from what
 it last loaded or saved (`held`), so loading writes nothing back and a reader

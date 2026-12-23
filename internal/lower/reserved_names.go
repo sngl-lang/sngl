@@ -396,13 +396,13 @@ func (r *reservedRenamer) collect(pkg *ir.Package) {
 	}
 	// What a body declares: locals, loop variables, and the parameters of
 	// the funcs a body holds -- handlers, lambdas, a slot population's.
-	caught := map[*ir.EventHandler]bool{}
+	caught := map[*ir.Func]bool{}
 	var visit func(ir.Node) error
 	visit = func(n ir.Node) error {
 		if h := aliasedHandler(n); h != nil && !caught[h] {
 			caught[h] = true
-			r.fn(h.Func, nil)
-			_ = ir.Walk(h.Func, visit)
+			r.fn(h, nil)
+			_ = ir.Walk(h, visit)
 		}
 		switch x := n.(type) {
 		case *ir.LocalVar:
@@ -416,8 +416,8 @@ func (r *reservedRenamer) collect(pkg *ir.Package) {
 				}
 			}
 		case *ir.NodeInst:
-			for i := range x.Handlers {
-				r.fn(x.Handlers[i].Func, nil)
+			for h := range x.Handlers() {
+				r.fn(h.Func(), nil)
 			}
 			for _, sc := range x.Slots {
 				if sc != nil {
@@ -431,11 +431,11 @@ func (r *reservedRenamer) collect(pkg *ir.Package) {
 		case *ir.Call:
 			r.callArgNames(x)
 			if x.ErrorHandler != nil {
-				r.fn(x.ErrorHandler.Func, nil)
+				r.fn(x.ErrorHandler, nil)
 			}
 		case *ir.ErrorBoundary:
 			if x.Handler != nil {
-				r.fn(x.Handler.Func, nil)
+				r.fn(x.Handler, nil)
 			}
 		}
 		return nil
@@ -608,7 +608,7 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			}
 		case *ir.Call:
 			if x.ErrorHandler != nil {
-				r.funcStrings(x.ErrorHandler.Func, renameLocalRefs)
+				r.funcStrings(x.ErrorHandler, renameLocalRefs)
 			}
 		case *ir.Lambda:
 			r.funcStrings(x.Func, renameLocalRefs)
@@ -642,16 +642,16 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 			if nn, ok := r.comps[x.Component.In(pkg)]; ok && x.Component.In(pkg) != nil {
 				x.Name = nn
 			}
-			for i := range x.Handlers {
-				r.funcStrings(x.Handlers[i].Func, renameLocalRefs)
+			for h := range x.Handlers() {
+				r.funcStrings(h.Func(), renameLocalRefs)
 			}
 		}
 		return n, nil
 	}
 	_ = ir.Rewrite(pkg, visit)
 	for _, h := range orphanHandlers(pkg) {
-		r.funcStrings(h.Func, renameLocalRefs)
-		_ = ir.Rewrite(h.Func, visit)
+		r.funcStrings(h, renameLocalRefs)
+		_ = ir.Rewrite(h, visit)
 	}
 	for _, fn := range pkg.Funcs {
 		r.funcStrings(fn, renameLocalRefs)
@@ -675,8 +675,8 @@ func (r *reservedRenamer) rewrite(pkg *ir.Package) {
 
 // aliasedHandler is the handler a raise caught at n runs, which n does not own
 // and a walk does not follow.
-func aliasedHandler(n ir.Node) *ir.EventHandler {
-	var h *ir.EventHandler
+func aliasedHandler(n ir.Node) *ir.Func {
+	var h *ir.Func
 	switch x := n.(type) {
 	case *ir.Call:
 		if x.ResolvedHandler != x.ErrorHandler {
@@ -685,25 +685,22 @@ func aliasedHandler(n ir.Node) *ir.EventHandler {
 	case *ir.If:
 		h = x.Catch
 	}
-	if h == nil || h.Func == nil {
-		return nil
-	}
 	return h
 }
 
 // orphanHandlers is each handler pkg holds only by such an alias: the
 // boundary that owned it was spliced away (passBoundaryPassthrough), so a
 // walk of pkg reaches its body nowhere.
-func orphanHandlers(pkg *ir.Package) []*ir.EventHandler {
-	owned := map[*ir.EventHandler]bool{}
-	seen := map[*ir.EventHandler]bool{}
-	var aliased []*ir.EventHandler
+func orphanHandlers(pkg *ir.Package) []*ir.Func {
+	owned := map[*ir.Func]bool{}
+	seen := map[*ir.Func]bool{}
+	var aliased []*ir.Func
 	var visit func(ir.Node) error
 	visit = func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			for i := range x.Handlers {
-				owned[&x.Handlers[i]] = true
+			for h := range x.Handlers() {
+				owned[h.Func()] = true
 			}
 		case *ir.ErrorBoundary:
 			owned[x.Handler] = true
@@ -713,12 +710,12 @@ func orphanHandlers(pkg *ir.Package) []*ir.EventHandler {
 		if h := aliasedHandler(n); h != nil && !seen[h] {
 			seen[h] = true
 			aliased = append(aliased, h)
-			_ = ir.Walk(h.Func, visit)
+			_ = ir.Walk(h, visit)
 		}
 		return nil
 	}
 	_ = ir.Walk(pkg, visit)
-	return slices.DeleteFunc(aliased, func(h *ir.EventHandler) bool { return owned[h] })
+	return slices.DeleteFunc(aliased, func(h *ir.Func) bool { return owned[h] })
 }
 
 // testReach reports whether sel selects off a test's own instance.

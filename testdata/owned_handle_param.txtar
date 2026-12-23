@@ -24,13 +24,13 @@ func close(f file) {
 
 func open(fd int) => file{fd=fd}
 
-component toggle(:on bool = false) ui.node {
-    ui.checkbox(label="on", :checked=on)
+component toggle(on ref[bool] = false) ui.node {
+    ui.checkbox(label="on", checked=on)
 }
 
 func toggle.setup(t toggle, f file) {
-    t.on = f.fd > 0
-    t.on = f.fd > 1
+    *t.on = f.fd > 0
+    *t.on = f.fd > 1
 }
 
 component main ui.node {
@@ -38,7 +38,7 @@ component main ui.node {
     var n = 1
 
     ui.vbox {
-        toggle #box(:on=shown)
+        toggle #box(on=&shown)
         ui.button(text="setup", @click {
             box.setup(open(n))
         })

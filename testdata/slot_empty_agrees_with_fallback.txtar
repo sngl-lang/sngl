@@ -761,23 +761,23 @@ func (m *Model) __n0_visible_handler(__visible bool) {
 
 func (m *Model) show_click_handler() {
 	m.b__inst0 = true
-	var __lt3 string
+	var __lt2 string
 	if !m.a__inst0 && !m.b__inst0 {
+		__lt2 = "asks: empty"
+	} else {
+		__lt2 = "asks: full"
+	}
+	m.two.SetText(__lt2)
+	m.__renderSlot1(m.__n7)
+	m.__renderSlot2(m.__n7)
+	m.xs__inst0 = []int{7}
+	var __lt3 string
+	if len(__identified0(m.xs__inst0)) == 0 {
 		__lt3 = "asks: empty"
 	} else {
 		__lt3 = "asks: full"
 	}
-	m.two.SetText(__lt3)
-	m.__renderSlot1(m.__n7)
-	m.__renderSlot2(m.__n7)
-	m.xs__inst0 = []int{7}
-	var __lt4 string
-	if len(__identified0(m.xs__inst0)) == 0 {
-		__lt4 = "asks: empty"
-	} else {
-		__lt4 = "asks: full"
-	}
-	m.loop.SetText(__lt4)
+	m.loop.SetText(__lt3)
 	m.__renderSlot3(m.__n8)
 	m.__renderSlot4(m.__n8)
 }
@@ -866,9 +866,8 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__renderSlot3(m.__n8)
 	m.__renderSlot4(m.__n8)
 	m.__n0.Add(m.__n8)
-	__lt2 := "asks: empty"
 	m.lifetime = widget.NewLabel("")
-	m.lifetime.SetText(__lt2)
+	m.lifetime.SetText("asks: empty")
 	m.__n0.Add(m.lifetime)
 	m.__n9 = fynelayout.NewVBox()
 	m.__n10 = widget.NewLabel("")
@@ -4189,8 +4188,18 @@ func __n1_visible_handler(__visible bool) {
 
 func Show_clicked_handler() {
 	m.b__inst0 = true
-	var __lt3 string
+	var __lt2 string
 	if !m.a__inst0 && !m.b__inst0 {
+		__lt2 = "asks: empty"
+	} else {
+		__lt2 = "asks: full"
+	}
+	cgo.GtkLabelSetLabel((cgo.PGtkLabel)(unsafe.Pointer(m.two)), __lt2)
+	__renderSlot1(m.__n8)
+	__renderSlot2(m.__n8)
+	m.xs__inst0 = []int{7}
+	var __lt3 string
+	if len(__identified0(m.xs__inst0)) == 0 {
 		__lt3 = "asks: empty"
 	} else {
 		__lt3 = "asks: full"
@@ -4308,7 +4317,6 @@ func snglBuild() {
 	__renderSlot3(m.__n9)
 	__renderSlot4(m.__n9)
 	_rtBoxAppend(m.__n1, m.__n9)
-	__lt2 := "asks: empty"
 	m.lifetime = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.lifetime)), __lt2)
 	_applyLook(m.lifetime, Look{})

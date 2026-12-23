@@ -593,18 +593,18 @@ func (st *effectState) copyReportBlock(prefix string, fx *loweredEffect) []ir.St
 // they are run from. Its handlers' `at` and `item` are substituted with two
 // scope vars the drain sets before each call, as the key is for the others.
 func (st *effectState) lowerChanges(n *ir.NodeInst, o *ir.Owner, fx *loweredEffect, key ir.Expr) error {
-	var handlers []*ir.EventHandler
-	for i := range n.Handlers {
-		if _, isChange := changeKinds[n.Handlers[i].Name]; isChange && n.Handlers[i].Func != nil {
-			handlers = append(handlers, &n.Handlers[i])
+	var handlers []*ir.Arg
+	for h := range n.Handlers() {
+		if _, isChange := changeKinds[h.Name]; isChange {
+			handlers = append(handlers, h)
 		}
 	}
 	if len(handlers) == 0 {
 		return nil
 	}
 	pos := ir.NodePos(n)
-	if handlers[0].AST != nil {
-		pos = handlers[0].AST.Pos
+	if handlers[0].NamePos.IsSet() {
+		pos = handlers[0].NamePos
 	}
 	if fx.cell == nil {
 		return fmt.Errorf("%s: an effect's @%s needs `on` to name a var or a field of one on a compiled target; this one is written where the program cannot see the write", pos, handlers[0].Name)
@@ -629,7 +629,7 @@ func (st *effectState) lowerChanges(n *ir.NodeInst, o *ir.Owner, fx *loweredEffe
 	fx.changes = map[string]*ir.Func{}
 	for _, h := range handlers {
 		subst := map[ir.Symbol]*ir.Var{}
-		for i, p := range h.Func.Params {
+		for i, p := range h.Func().Params {
 			switch i {
 			case 0:
 				subst[p] = fx.atVar
@@ -644,7 +644,7 @@ func (st *effectState) lowerChanges(n *ir.NodeInst, o *ir.Owner, fx *loweredEffe
 				}
 			}
 			return e
-		}).stmts(h.Func.Block)
+		}).stmts(h.Func().Block)
 		fn := &ir.Func{Name: fx.prefix + "_" + h.Name, Block: block, Return: ir.TypVoid, Purity: ir.PurityMutates}
 		st.addFunc(o, fn)
 		fx.changes[h.Name] = fn

@@ -27,7 +27,7 @@ grep 'Switch\(checked = state\.checked, onCheckedChange = \{ on ->' out/app/src/
 grep 'checked = on$' out/app/src/main/java/test/sngl/app/MainScreen.kt
 grep 'Text\(text = "Wifi", modifier = Modifier\)' out/app/src/main/java/test/sngl/app/MainScreen.kt
 
-# A two-way `:checked` binding reaches the same callback: the write-back is the
+# A two-way `checked` binding reaches the same callback: the write-back is the
 # binding's, injected into the lambda because the lambda is what reports the
 # change, and it writes the state Compose reported rather than toggling it.
 grep 'Checkbox\(checked = state\.flag, onCheckedChange = \{' out/app/src/main/java/test/sngl/app/MainScreen.kt
@@ -84,7 +84,7 @@ app {
 
     textarea(value=notes, @input(e) { notes = e })
     toggle(checked=flag, label="Wifi")
-    checkbox(:checked=flag, label="Enable")
+    checkbox(checked=&flag, label="Enable")
     modal(open=open, title="Howdy", @close { open = false }) {
         component content {
             text(value="body")

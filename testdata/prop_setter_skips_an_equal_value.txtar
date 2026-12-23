@@ -42,7 +42,7 @@ func depth(l Link) int {
     return d
 }
 
-component row(name string, tags list[string], fact Fact, chain Link, seen map[string, int], @pick()) ui.node {
+component row(name string, tags list[string], fact Fact, chain Link, seen map[string, int], pick func() = null) ui.node {
     ui.vbox {
         ui.text(value="{name} {tags.format()} {fact.kind} {depth(chain)} {seen.length()}")
         ui.button(text="pick", @click { pick() })

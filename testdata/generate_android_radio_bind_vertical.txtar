@@ -1,4 +1,4 @@
-A `:value` binding on radio writes back the option that was clicked. The
+A `value` binding on radio writes back the option that was clicked. The
 override says so itself -- `onClick=func() { value = opt.label; change(opt.label) }` --
 and its write of `value` is the binding's write-back.
 
@@ -26,7 +26,7 @@ import . "sngl:ui"
 
 component main node {
     var pick string = "a"
-    radio(:value=pick) {
+    radio(value=&pick) {
         choice(label="a", value="a")
         choice(label="b", value="b")
     }

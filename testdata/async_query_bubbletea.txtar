@@ -31,7 +31,7 @@ component detail node {
     var loading = false
     var failure option[async.Failure] = null
 
-    async.query #q(on=name, fetch=lookup, :value=length, :pending=loading, :failure=failure)
+    async.query #q(on=name, fetch=lookup, value=&length, pending=&loading, failure=&failure)
 
     text(value=length != null ? "{length}" : "-")
     text(value="{loading}")

@@ -348,7 +348,7 @@ func effectOf(inst *ir.NodeInst, env *Env, key Key) (MountedEffect, bool) {
 		return MountedEffect{}, false
 	}
 	e := MountedEffect{Key: key, Env: env, Context: capturedContext(env)}
-	for _, arg := range inst.Props {
+	for arg := range inst.ValueProps() {
 		if arg.Name != effectKeyProp {
 			continue
 		}
@@ -369,17 +369,17 @@ func effectOf(inst *ir.NodeInst, env *Env, key Key) (MountedEffect, bool) {
 			e.Incomparable = ir.RebuildIncomparable(arg.Value.ExprType()) != ""
 		}
 	}
-	for _, h := range inst.Handlers {
+	for h := range inst.Handlers() {
 		switch h.Name {
 		case ir.EffectMount:
-			e.Mount = h.Func
+			e.Mount = h.Func()
 		case ir.EffectUnmount:
-			e.Unmount = h.Func
+			e.Unmount = h.Func()
 		default:
 			if e.Changes == nil {
 				e.Changes = map[string]*ir.Func{}
 			}
-			e.Changes[h.Name] = h.Func
+			e.Changes[h.Name] = h.Func()
 		}
 	}
 	if e.HasOn && len(e.Changes) > 0 {
@@ -393,7 +393,7 @@ func effectOf(inst *ir.NodeInst, env *Env, key Key) (MountedEffect, bool) {
 const effectKeyProp = ir.EffectOn
 
 func onExpr(inst *ir.NodeInst) ir.Expr {
-	for _, arg := range inst.Props {
+	for arg := range inst.ValueProps() {
 		if arg.Name == effectKeyProp {
 			return arg.Value
 		}

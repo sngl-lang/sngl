@@ -123,7 +123,7 @@ func (sp SlotSplicer) substitute(stmts []Stmt, callsite *NodeInst) []Stmt {
 			n.Failed = sp.substitute(n.Failed, callsite)
 		case *ContextProvider:
 			n.Children = sp.substitute(n.Children, callsite)
-		case *Assign, *LocalVar, *Return, *CallStmt, *Emit, *Toggle, *CanvasRedrawStmt,
+		case *Assign, *LocalVar, *Return, *CallStmt, *Toggle, *CanvasRedrawStmt,
 			*Break, *Continue:
 			// Leaf stmts -- no nested SlotInsts.
 		case *SlotInst:

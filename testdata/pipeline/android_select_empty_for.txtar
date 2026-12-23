@@ -12,7 +12,7 @@ var fruits = [""]
 
 ui.app {
     ui.vbox {
-        ui.select[string] {
+        ui.select[string](value="") {
             for var f = fruits {}
         }
     }

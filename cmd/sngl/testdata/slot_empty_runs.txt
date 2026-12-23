@@ -191,7 +191,7 @@ sha256:40532795abfadbeed49ec998ce15fc53
   ]
 }
 -- testrun/fyne/go/entry.sngl/main/1 --
-sha256:37ab1ff3c710b30f923adc76c6846f98
+sha256:0b671f3e60d207b7c10856053b1eaf54
 {
   "results": [
     {
@@ -201,7 +201,7 @@ sha256:37ab1ff3c710b30f923adc76c6846f98
   ]
 }
 -- testrun/fyne/go/fallback.sngl/main/1 --
-sha256:7b26558cc9d2c881fed91629b017032c
+sha256:22a336da0b761b31f2938b3a637c3b56
 {
   "results": [
     {

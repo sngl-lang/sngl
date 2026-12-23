@@ -114,7 +114,7 @@ component main ui.node {
     var running = true
     ui.vbox {
         ui.textarea #area(rows=3, value=notes, @input(v) { typed = v }, @change(v) { notes = v })
-        ui.select #pick(:value=fruit, @change(v) { picked += 1 }) {
+        ui.select #pick(value=&fruit, @change(v) { picked += 1 }) {
             for var f = Fruit {
                 ui.choice(label="{f}", value=f)
             }
@@ -181,7 +181,7 @@ component main ui.node {
         ui.toolbar {
             ui.button(text="Open", @click { open = !open })
             ui.link #site(text="Site", href="https://example.com", @click { links += 1 })
-            ui.toggle #night(label="Dark", :checked=dark)
+            ui.toggle #night(label="Dark", checked=&dark)
         }
         ui.divider()
         ui.grid(columns=3) {
@@ -201,7 +201,7 @@ component main ui.node {
         ui.card #panel(clickable=true, style={padding=8px}, @click { cards += 1 }) {
             ui.text(value="Card {cards}")
         }
-        ui.radio #sizes(:value=size, direction=ui.Orientation.horizontal) {
+        ui.radio #sizes(value=&size, direction=ui.Orientation.horizontal) {
             ui.choice(label="S", value=1)
             ui.choice(label="M", value=2)
             ui.choice(label="L", value=3)
@@ -265,7 +265,7 @@ component main ui.node {
     var asking = false
     var closes = 0
     ui.vbox {
-        ui.tabs #tabs(:selected=idx, @change(i) { changed = i }) {
+        ui.tabs #tabs(selected=&idx, @change(i) { changed = i }) {
             ui.tab(label="One") {
                 ui.text(value="first panel")
             }
@@ -414,7 +414,7 @@ component main ui.node {
     var day option[time.date] = null
     var seen = "none"
     ui.vbox {
-        ui.table(items=[["Ann", "34"], ["Bob", "27"]], style={height=120px}, selectable=true, sortable=true, :selected=row, @select { picks += 1 }, @sort(col) { sortedBy = col }) {
+        ui.table(items=[["Ann", "34"], ["Bob", "27"]], style={height=120px}, selectable=true, sortable=true, selected=&row, @select { picks += 1 }, @sort(col) { sortedBy = col }) {
             ui.column(title="Name") {
                 component cell(r) {
                     ui.text(value=r[0])
@@ -426,7 +426,7 @@ component main ui.node {
                 }
             }
         }
-        ui.tree(:selected=node, expanded=[0], @expand { expands += 1 }) {
+        ui.tree(selected=&node, expanded=[0], @expand { expands += 1 }) {
             ui.treeItem(label="src") {
                 ui.treeItem(label="main.sngl")
                 ui.treeItem(label="lib") {
@@ -435,7 +435,7 @@ component main ui.node {
             }
             ui.treeItem(label="README")
         }
-        ui.datepicker(:value=day, @change(v) { seen = v == null ? "no day" : "day" })
+        ui.datepicker(value=&day, @change(v) { seen = v == null ? "no day" : "day" })
         ui.text #status(value="row {row} sorted {sortedBy} node {node} seen {seen}")
     }
 }
@@ -533,7 +533,7 @@ func testACanvasPaintsTheFile(t test.Test, c main) {
     t.snapshot("canvas")
 }
 -- testrun/win32/c/controls.sngl/main/1 --
-sha256:93c2f90ea90a3bdcd3278e98a461efaa
+sha256:d419ea075fac64d29893f60b5c403c65
 {
   "results": [
     {
@@ -605,7 +605,7 @@ sha256:e42ed2ba375f13d6591df12c073fe1f0
   }
 }
 -- testrun/win32/c/layout.sngl/main/1 --
-sha256:8892796d7003e2ce10185bc0777f93b8
+sha256:69baeb28b859ce24b92fe216e3366f60
 {
   "results": [
     {
@@ -677,7 +677,7 @@ sha256:fa8ec316dc1aafde52a75e61bd3fc75a
   }
 }
 -- testrun/win32/go/controls.sngl/main/1 --
-sha256:965848b52e6b0757e1f9a1a06093b458
+sha256:a0c4c3f71c5c17389b0b8a3170ba9a65
 {
   "results": [
     {
@@ -739,7 +739,7 @@ sha256:9dccf10d823ab6fdaf88b238c964659a
   ]
 }
 -- testrun/win32/go/layout.sngl/main/1 --
-sha256:cd3484a6acab50c85b1783a6cfccf6d5
+sha256:1733d0cde2a7024c2489e394e0471db9
 {
   "results": [
     {

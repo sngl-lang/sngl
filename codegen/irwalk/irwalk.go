@@ -49,7 +49,7 @@ type Renderer interface {
 	AssignText(n *ir.Assign, target, value string) string
 	ToggleText(n *ir.Toggle, target string) string
 	CallStmtLines(*ir.CallStmt) []string
-	EmitText(n *ir.Emit, argStrs []string) string
+	EmitText(event string, argStrs []string) string
 	LocalVarText(n *ir.LocalVar, initStr string) string
 	ReturnText(n *ir.Return, valueStr string) string
 	// BreakText is a break, naming its Label where the language's switch
@@ -212,13 +212,14 @@ func evalStmtImpl(r Renderer, s ir.Stmt) []string {
 	case *ir.Toggle:
 		return []string{r.ToggleText(n, EvalMutTarget(r, n.Target))}
 	case *ir.CallStmt:
-		return r.CallStmtLines(n)
-	case *ir.Emit:
-		argStrs := make([]string, len(n.Args))
-		for i, a := range n.Args {
-			argStrs[i] = EvalExpr(r, a.Value)
+		if event, raise := ir.Raised(n); event != nil {
+			argStrs := make([]string, len(raise.Args))
+			for i, a := range raise.Args {
+				argStrs[i] = EvalExpr(r, a.Value)
+			}
+			return []string{r.EmitText(event.Name, argStrs)}
 		}
-		return []string{r.EmitText(n, argStrs)}
+		return r.CallStmtLines(n)
 	case *ir.LocalVar:
 		initStr := ""
 		if n.Init != nil {

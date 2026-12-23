@@ -22,7 +22,7 @@ targets bubbletea fyne gtk4 html android
 import . "sngl:test"
 import . "sngl:ui"
 
-component Card(n int, @report(v int)) node {
+component Card(n int, report func(v int) = null) node {
     var hits = 0
 
     vbox {

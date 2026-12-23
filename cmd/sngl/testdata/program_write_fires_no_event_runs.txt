@@ -49,17 +49,17 @@ stdout 'ok   1 tests, 0 failures'
 import . "sngl:test"
 import ui "sngl:ui"
 
-component Mirror(:text string, :on bool, :pick string, @fired()) ui.node {
+component Mirror(text ref[string] = "", on ref[bool] = false, pick ref[string] = "", fired func() = null) ui.node {
     ui.vbox {
-        ui.input(:value=text, @input(v) { fired() }, @change(v) { fired() })
-        ui.textarea(:value=text, @input(v) { fired() }, @change(v) { fired() })
-        ui.checkbox(:checked=on, label="c", @change(c) { fired() })
-        ui.toggle(:checked=on, @change(c) { fired() })
-        ui.radio(:value=pick, @change(v) { fired() }) {
+        ui.input(value=text, @input(v) { fired() }, @change(v) { fired() })
+        ui.textarea(value=text, @input(v) { fired() }, @change(v) { fired() })
+        ui.checkbox(checked=on, label="c", @change(c) { fired() })
+        ui.toggle(checked=on, @change(c) { fired() })
+        ui.radio(value=pick, @change(v) { fired() }) {
             ui.choice(label="a", value="a")
             ui.choice(label="b", value="b")
         }
-        ui.select(:value=pick, @change(v) { fired() }) {
+        ui.select(value=pick, @change(v) { fired() }) {
             ui.choice(label="a", value="a")
             ui.choice(label="b", value="b")
         }
@@ -74,10 +74,10 @@ component main ui.node {
     var changes = 0
 
     ui.vbox {
-        ui.input #field(:value=text, @input(v) { events += 1 }, @change(v) { changes += 1 })
-        ui.textarea #notes(:value=text, @input(v) { events += 1 }, @change(v) { changes += 1 })
-        ui.checkbox #box(:checked=on, label="c", @change(c) { events += 1 })
-        ui.radio(:value=pick, @change(v) { events += 1 }) {
+        ui.input #field(value=&text, @input(v) { events += 1 }, @change(v) { changes += 1 })
+        ui.textarea #notes(value=&text, @input(v) { events += 1 }, @change(v) { changes += 1 })
+        ui.checkbox #box(checked=&on, label="c", @change(c) { events += 1 })
+        ui.radio(value=&pick, @change(v) { events += 1 }) {
             ui.choice(label="a", value="a")
             ui.choice(label="b", value="b")
         }
@@ -87,7 +87,7 @@ component main ui.node {
             pick = "b"
         })
         for var i = [1] {
-            Mirror(:text=text, :on=on, :pick=pick, @fired { events += 1 })
+            Mirror(text=&text, on=&on, pick=&pick, @fired { events += 1 })
         }
     }
 }
@@ -140,7 +140,7 @@ component main ui.node {
     var events = 0
     var changes = 0
 
-    ui.textarea #notes(:value=text, @input(v) { events += 1 }, @change(v) { changes += 1 })
+    ui.textarea #notes(value=&text, @input(v) { events += 1 }, @change(v) { changes += 1 })
 }
 
 func testCommittingFiresChange(t Test, c main) {

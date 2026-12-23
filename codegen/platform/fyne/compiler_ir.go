@@ -1011,7 +1011,7 @@ func harvestNodes(pkg *ir.Package, specs map[string]*fyneSpec, stmts []ir.Stmt) 
 			}
 		case *ir.NodeInst:
 			err = harvestNodes(pkg, specs, n.Children)
-		case *ir.CallStmt, *ir.SlotInst, *ir.Assign, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+		case *ir.CallStmt, *ir.SlotInst, *ir.Assign, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 			*ir.Break, *ir.Continue:
 			// No CreateNode call to harvest.
 		default:

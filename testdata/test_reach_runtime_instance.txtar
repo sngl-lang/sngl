@@ -39,7 +39,7 @@ component badge(label string) node {
     }
 }
 
-component tile(label string, @tapped(n int)) node {
+component tile(label string, tapped func(n int) = null) node {
     var taps = 0
     text #face(value="<{label}:{taps}>")
     button #tap(text="tap", @click {

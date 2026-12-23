@@ -25,24 +25,24 @@ func serve(dir string, listen string)
 #[gen.name("html", language="none")]
 const component site(
     // Display name for the app; the document's title where a window gives none.
-    const name        string,
+    name        const string,
     // Path to a favicon (SVG or PNG), relative to the project dir.
-    const icon        string,
+    icon        const string,
     // Short description, the page's `<meta description>`.
-    const description string,
+    description const string,
     // Semantic version string.
-    const version     string,
+    version     const string,
     // Relative path to a CSS file included in every page.
-    const stylesheet  string,
+    stylesheet  const string,
     // Host:port `sngl run` serves the site on, ":0" when empty.
-    const listen      string,
+    listen      const string,
     // Minify emitted HTML and inline JS via esbuild.
-    const minify      bool,
+    minify      const bool,
     // Disable content-hash filenames for emitted assets.
-    const noCacheBust bool,
+    noCacheBust const bool,
     // Write a source map inline at the end of the page's script.
-    const maps        bool,
-    surfaces          ...component ui.surface,
+    maps        const bool,
+    surfaces    ...component ui.surface,
 ) root {
     // A site is served from the directory it was written to.
     gen.run(@run(dir, args) {
@@ -52,10 +52,10 @@ const component site(
 
 // The generic root on html: a static site of one document. One a server
 // renders is `html.server` in a binary.
-component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
+component ui.app[platform](name, icon, description, version, title, canGoBack, error, back, key, content) {
     var visible = true
     site(name=name, icon=icon, description=description, version=version) {
-        ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+        ui.window(title=title, visible=&visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
             content
         }
     }
@@ -68,16 +68,16 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, @
 #[gen.name("html")]
 component server(
     // HTTP framework (default "net/http").
-    const framework   string,
+    framework   const string,
     // Host:port the server listens on, ":8080" when empty.
-    const listen      string,
+    listen      const string,
     // Relative path to a CSS file included in every page.
-    const stylesheet  string,
+    stylesheet  const string,
     // Minify emitted HTML and inline JS via esbuild.
-    const minify      bool,
+    minify      const bool,
     // Disable content-hash filenames for emitted assets.
-    const noCacheBust bool,
-    surfaces          ...component ui.surface,
+    noCacheBust const bool,
+    surfaces    ...component ui.surface,
 ) build.program {}
 
 // html's options and capabilities: the node a build of this platform reads
@@ -115,36 +115,36 @@ component server(
 #[gen.native("html")]
 component platform(
     // Render in preview mode (iframe-friendly; stable element IDs for live reload).
-    const preview       bool,
+    preview       const bool,
     // Emit a test harness instead of the normal app bundle.
-    const test          bool,
+    test          const bool,
     // Relative path to a CSS file included in every page.
-    const stylesheet    string,
+    stylesheet    const string,
     // Absolute path to the project root. Set automatically by `sngl generate`; used to resolve relative asset paths.
-    const projectDir    string,
+    projectDir    const string,
     // Route mode: target Go package name (default "ui", or "main" when main=true).
-    const package       string,
+    package       const string,
     // Where `sngl generate` writes this target's files, under its --out
     // directory; an absolute path is used as is. Unset writes them to --out
     // itself. `sngl run` and `sngl build` build in a directory of their own
     // and ignore it.
-    const out           string,
+    out           const string,
     // Route mode: emit a main() that calls ListenAndServe.
-    const main          bool,
+    main          const bool,
     // Route mode: HTTP framework (default "net/http").
-    const framework     string,
+    framework     const string,
     // Host:port `sngl run` listens on: the static server's, ":0" when
     // empty, or the route server's, ":8080" when empty.
-    const listen        string,
+    listen        const string,
     // Minify emitted HTML and inline JS via esbuild.
-    const minify        bool,
+    minify        const bool,
     // Disable content-hash filenames for emitted assets; produce stable paths.
-    const noCacheBust   bool,
+    noCacheBust   const bool,
     // Its page script is JavaScript whatever the language, so it reserves
     // JavaScript's words, and beside them what the script introduces: the
     // `state` object a page's vars live in, a factory's `props`, the `String`
     // it redefines, and the browser globals it calls.
-    const reservedNames list[string] = [
+    reservedNames const list[string] = [
         ...js.words,
         "state",
         "props",
@@ -372,38 +372,38 @@ component element(
     #[wildcard("[a-z][a-z0-9]*")]
     attrs map[string, string],
 
-    @click(e ClickEvent),
-    @mousedown(e ClickEvent),
+    click       func(e ClickEvent) = null,
+    mousedown   func(e ClickEvent) = null,
     // A press of any pointer, a finger's as well as a mouse's, which
     // `@mousedown` hears of a finger only once it is lifted.
-    @pointerdown(e ClickEvent),
-    @input(e Event),
-    @change(e Event),
-    @focus(),
-    @blur(e Event),
-    @submit(),
-    @scroll(),
-    @load(),
-    @error(e error),
-    @close(),
-    @select(),
-    @keydown(e KeyEvent),
+    pointerdown func(e ClickEvent) = null,
+    input       func(e Event) = null,
+    change      func(e Event) = null,
+    focus       func() = null,
+    blur        func(e Event) = null,
+    submit      func() = null,
+    scroll      func() = null,
+    load        func() = null,
+    error       func(e error) = null,
+    close       func() = null,
+    select      func() = null,
+    keydown     func(e KeyEvent) = null,
     // Dispatched by `sngl-swipe`, an element the page defines
     // (codegen/platform/html/swipe.go), as a finger or a pen swipes across it.
-    @swipe(e SwipeEvent),
+    swipe       func(e SwipeEvent) = null,
     // Dispatched by `sngl-back`, an element the page defines
     // (codegen/platform/html/back.go), as the browser goes back through the
     // history entry it keeps.
-    @back(),
+    back        func() = null,
     // Dispatched by `sngl-keys`, an element the page defines
     // (codegen/platform/html/keys.go), for each key pressed in the window it is
     // in, before anything there hears it.
-    @key(e KeyPressEvent),
+    key         func(e KeyPressEvent) = null,
     // Dispatched by `sngl-reach-end`, an element the page defines rather than
     // the DOM (codegen/platform/html/reachend.go). Declared because it is
     // camelCase, which the wildcard below refuses, and it is camelCase so a
     // test's `c.list.reachEnd()` names the event the element dispatches.
-    @reachEnd(),
+    reachEnd    func() = null,
 
     // Every other DOM event. The event set is as open as the element set and
     // the attribute set, for the same reason: a standard adds to it. The
@@ -421,7 +421,7 @@ component element(
     // instead would emit `addEventListener("scrollEnd")`, an event nothing
     // fires.
     #[wildcard("[a-z][a-z0-9]*")]
-    @event,
+    event    func() = null,
     children ...component,
 ) ui.node {}
 
@@ -468,7 +468,7 @@ const component ui.spacer[platform](style) {
 // dispatches `reachEnd` as it comes within half the box of showing and as the
 // content resizes while it is there. The box scrolls along its direction by
 // its class, whose rules the page writes beside the element's definition.
-const component ui.scroll[platform](style, direction, @scroll, @scrollEnd, @reachEnd, content) {
+const component ui.scroll[platform](style, direction, scroll, scrollEnd, reachEnd, content) {
     html.div(
         class = "sngl-scroll sngl-scroll-" + string(direction),
         style = css(style),
@@ -498,7 +498,7 @@ const component ui.text[platform](value, style) {
 // attributes the wildcard collects -- an input's `type` -- writes them in the
 // same map, since the wildcard takes the map or the names it matches.
 // Neither is written where `focusable` is the literal `true`.
-const component ui.button[platform](text, disabled, focusable, style, @click, @longPress) {
+const component ui.button[platform](text, disabled, focusable, style, click, longPress) {
     html.button(
         disabled = disabled,
         attrs = focusable ? {} : {"tabindex"="-1"},
@@ -520,7 +520,7 @@ const component ui.button[platform](text, disabled, focusable, style, @click, @l
 // its accessible name and its tooltip. A `filled` one sits on the accent a
 // selected chip is outlined in; a `plain` one has no background. Its class
 // says which, `sngl-icon-button-filled`, for a page's stylesheet.
-const component ui.iconButton[platform](icon, label, variant, disabled, focusable, style, @click) {
+const component ui.iconButton[platform](icon, label, variant, disabled, focusable, style, click) {
     html.button(
         class = "sngl-icon-button sngl-icon-button-" + string(variant),
         innerHTML = "<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"" + _iconPath(icon) + "\"/></svg>",
@@ -574,7 +574,7 @@ const func _iconPath(icon ui.Icon) string {
 // the style, the click and the description, as an `img` role, so the
 // placeholder stands in the same box where there is no source. The page's
 // rules clip the frame, fill it with the picture and fit it by its class.
-const component ui.image[platform](alt, fit, style, @click, src) {
+const component ui.image[platform](alt, fit, style, click, src) {
     html.span(
         class = "sngl-image sngl-image-" + string(fit),
         attrs = {"role"="img", "aria-label"=alt},
@@ -617,9 +617,9 @@ const component shapes.image[platform](width, height, shapes) {
 // does not follow a script's write. The element
 // carries the edit: a var here makes a loop's copy a runtime instance, which
 // a test's trigger does not reach.
-const component ui.input[platform](placeholder, readonly, value, disabled, type, focusable, style, @input, @change, @submit) {
+const component ui.input[platform](placeholder, readonly, value, disabled, type, focusable, style, input, change, submit) {
     html.input #field(
-        value = value,
+        value = *value,
         disabled = disabled,
         readonly = readonly,
         attrs = focusable ? {"type"=string(type), "placeholder"=placeholder} : {"type"=string(type), "placeholder"=placeholder, "tabindex"="-1"},
@@ -630,14 +630,14 @@ const component ui.input[platform](placeholder, readonly, value, disabled, type,
             }
         },
         @input(e) {
-            value = e.currentTarget.value
+            *value = e.currentTarget.value
             markEdited(e.currentTarget)
-            input(value)
+            input(*value)
         },
         @change(e) {
-            if takeEdit(e.currentTarget) || e.currentTarget.value != value {
-                value = e.currentTarget.value
-                change(value)
+            if takeEdit(e.currentTarget) || e.currentTarget.value != *value {
+                *value = e.currentTarget.value
+                change(*value)
             }
         },
         @keydown(e) {
@@ -670,15 +670,15 @@ func takeEdit(t Target) bool
 #[js.native("_snglCommitEdit")]
 func commitEdit(t Target)
 
-const component ui.checkbox[platform](label, checked, disabled, focusable, style, @change) {
+const component ui.checkbox[platform](label, checked, disabled, focusable, style, change) {
     html.label(style=css({display=inlineFlex, alignItems=center, gap=4px, ...style}), @mousedown(e) {
         if !focusable {
             e.preventDefault()
         }
     }) {
-        html.input(checked=checked, disabled=disabled, attrs=focusable ? {"type"="checkbox"} : {"type"="checkbox", "tabindex"="-1"}, @change(e) {
-            checked = e.currentTarget.checked
-            change(checked)
+        html.input(checked=*checked, disabled=disabled, attrs=focusable ? {"type"="checkbox"} : {"type"="checkbox", "tabindex"="-1"}, @change(e) {
+            *checked = e.currentTarget.checked
+            change(*checked)
         }) {}
         html.span(textContent=label) {}
     }
@@ -686,18 +686,18 @@ const component ui.checkbox[platform](label, checked, disabled, focusable, style
 
 // --- Tier 1: Core Input ---
 
-const component ui.radio[platform](value, disabled, direction, style, @change, options) {
+const component ui.radio[platform](value, disabled, direction, style, change, options) {
     // A choice of the option holding `v`, a button's or a test's.
     func pickValue(v T) {
-        if v != value {
-            value = v
+        if v != *value {
+            *value = v
             change(v)
         }
     }
     html.fieldset #group(style=css({display=flex, flexDirection=(direction == ui.Orientation.horizontal ? ui.FlexDirection.row : ui.FlexDirection.column), gap=8px, border="none", padding=0px, ...style})) {
         for var opt = options {
             html.label(style=css({display=inlineFlex, alignItems=center, gap=4px})) {
-                html.input(type="radio", value=opt.label, checked=(opt.value == value), disabled=disabled, @change(e) {
+                html.input(type="radio", value=opt.label, checked=(opt.value == *value), disabled=disabled, @change(e) {
                     var at = ui.choiceLabeled(options, e.currentTarget.value)
                     if at >= 0 {
                         pickValue(options[at].value)
@@ -720,15 +720,15 @@ func ui.radio[T].change[platform](value) {
     }
 }
 
-const component ui.toggle[platform](label, checked, disabled, focusable, style, @change) {
+const component ui.toggle[platform](label, checked, disabled, focusable, style, change) {
     html.label(style=css({display=inlineFlex, alignItems=center, gap=8px, ...style}), @mousedown(e) {
         if !focusable {
             e.preventDefault()
         }
     }) {
-        html.input(checked=checked, disabled=disabled, attrs=focusable ? {"type"="checkbox", "role"="switch"} : {"type"="checkbox", "role"="switch", "tabindex"="-1"}, @change(e) {
-            checked = e.currentTarget.checked
-            change(checked)
+        html.input(checked=*checked, disabled=disabled, attrs=focusable ? {"type"="checkbox", "role"="switch"} : {"type"="checkbox", "role"="switch", "tabindex"="-1"}, @change(e) {
+            *checked = e.currentTarget.checked
+            change(*checked)
         }) {}
         html.span(textContent=label) {}
     }
@@ -740,7 +740,7 @@ const component ui.toggle[platform](label, checked, disabled, focusable, style, 
 // pointer presses it, and a write of `value` meanwhile is dropped
 // (`_snglHoldValue`), so a position the program advances under the finger
 // does not pull the thumb away from it.
-const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, @change) {
+const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, change) {
     html.input(
         value = string(value),
         disabled = disabled,
@@ -758,12 +758,12 @@ const component ui.slider[platform](value, min, max, step, label, disabled, focu
     ) {}
 }
 
-const component ui.select[platform](placeholder, value, disabled, focusable, style, @change, options) {
+const component ui.select[platform](placeholder, value, disabled, focusable, style, change, options) {
     // A choice of the label `l`, the element's or a test's.
     func pickLabel(l string) {
         var at = ui.choiceLabeled(options, l)
-        if at >= 0 && options[at].value != value {
-            value = options[at].value
+        if at >= 0 && options[at].value != *value {
+            *value = options[at].value
             change(options[at].value)
         }
     }
@@ -782,7 +782,7 @@ const component ui.select[platform](placeholder, value, disabled, focusable, sty
             html.option(value="", disabled=true, selected=true, textContent=placeholder)
         }
         for var opt = options {
-            html.option(value=opt.label, selected=(opt.value == value), textContent=opt.label)
+            html.option(value=opt.label, selected=(opt.value == *value), textContent=opt.label)
         }
     }
 }
@@ -794,7 +794,7 @@ func ui.select[T].change[platform](value) {
     sel.fire("change")
 }
 
-const component ui.textarea[platform](placeholder, readonly, value, disabled, rows, focusable, style, @input, @change) {
+const component ui.textarea[platform](placeholder, readonly, value, disabled, rows, focusable, style, input, change) {
     html.textarea(
         disabled = disabled,
         readonly = readonly,
@@ -807,12 +807,12 @@ const component ui.textarea[platform](placeholder, readonly, value, disabled, ro
             }
         },
         @input(e) {
-            value = e.currentTarget.value
-            input(value)
+            *value = e.currentTarget.value
+            input(*value)
         },
         @change(e) {
-            value = e.currentTarget.value
-            change(value)
+            *value = e.currentTarget.value
+            change(*value)
         },
     ) {
     }
@@ -851,7 +851,7 @@ const component ui.badge[platform](value, variant, style) {
     ) {}
 }
 
-const component ui.chip[platform](label, variant, removable, selected, disabled, focusable, style, @click, @remove) {
+const component ui.chip[platform](label, variant, removable, selected, disabled, focusable, style, click, remove) {
     html.span(
         class = "sngl-chip" + (variant != "" ? " sngl-chip-" + variant : "") + (selected ? " sngl-chip-selected" : ""),
         style = css({
@@ -897,7 +897,7 @@ const component ui.spinner[platform](label, style) {
 // `sngl-swipe`, an element the page defines (codegen/platform/html/swipe.go),
 // whose swipe chooses the next tab that way that is not disabled. `underline` marks the selected tab with a rule under it, `pills`
 // with a filled background.
-const component ui.tabs[platform](selected, variant, placement, style, @change, items) {
+const component ui.tabs[platform](selected, variant, placement, style, change, items) {
     html.div(style=css({...style, display=flex, flexDirection=placement == ui.TabsPlacement.bottom ? ui.FlexDirection.columnReverse : ui.FlexDirection.column})) {
         html.div(role="tablist", style=css({display=flex, gap=4px, borderBottom=placement == ui.TabsPlacement.bottom ? "" : "1px solid #ccc"})) {
             for var k, t = items {
@@ -909,28 +909,28 @@ const component ui.tabs[platform](selected, variant, placement, style, @change, 
                         paddingY = 8px,
                         paddingX = 16px,
                         border = "none",
-                        borderBottom = variant == ui.TabsVariant.underline && k == selected ? "2px solid currentColor" : "2px solid transparent",
+                        borderBottom = variant == ui.TabsVariant.underline && k == *selected ? "2px solid currentColor" : "2px solid transparent",
                         borderRadius = variant == ui.TabsVariant.pills ? 16px : 0px,
-                        background = variant == ui.TabsVariant.pills && k == selected ? #00000014 : #00000000,
-                        fontWeight = k == selected ? ui.FontWeight.bold : ui.FontWeight.normal,
+                        background = variant == ui.TabsVariant.pills && k == *selected ? #00000014 : #00000000,
+                        fontWeight = k == *selected ? ui.FontWeight.bold : ui.FontWeight.normal,
                         cursor = "pointer",
                     }),
                     @click {
-                        selected = k
+                        *selected = k
                         change(k)
                     },
                 )
             }
         }
         html.element(tag="sngl-swipe", @swipe(e) {
-            var k = swipedTo(items.map(func(t ui.tab) => t.disabled), selected, e.detail)
-            if k != selected {
-                selected = k
+            var k = swipedTo(items.map(func(t ui.tab) => t.disabled), *selected, e.detail)
+            if k != *selected {
+                *selected = k
                 change(k)
             }
         }) {
             for var k, t = items {
-                html.div(role="tabpanel", hidden=k != selected) {
+                html.div(role="tabpanel", hidden=k != *selected) {
                     t.content
                 }
             }
@@ -948,7 +948,7 @@ const func swipedTo(disabled list[bool], from int, by int) int {
     return k >= 0 && k < disabled.length() ? k : from
 }
 
-const component ui.link[platform](text, href, focusable, style, @click) {
+const component ui.link[platform](text, href, focusable, style, click) {
     html.a(attrs=focusable ? {"href"=href} : {"href"=href, "tabindex"="-1"}, style=css(style), @click { click() }, @mousedown(e) {
         if !focusable {
             e.preventDefault()
@@ -982,10 +982,10 @@ func _historyBack()
 #[gen.renders(surface)]
 #[intrinsic("html:window")]
 component Window(
-    title    string,
-    :visible bool = true,
-    @closed(),
-    content  ...component ui.node,
+    title   string,
+    visible ref[bool] = true,
+    closed  func() = null,
+    content ...component ui.node,
 ) ui.surface
 
 // The window's `@error` is the outermost boundary of what it renders, and
@@ -1017,8 +1017,8 @@ component Window(
 // on Enter and `close` on Escape. Each edit writes `query`. A test's
 // `c.main.search(text)` is what the field does, without the DOM: opened,
 // given the text and submitted.
-const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, favicon, menu, actions) {
-    Window(title=title, :visible=visible, @closed { closed() }) {
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, error, closed, back, key, search, content, favicon, menu, actions) {
+    Window(title=title, visible=visible, @closed { closed() }) {
         if canGoBack || menu.length() > 0 || actions.length() > 0 || searchable {
             html.header(class="sngl-bar", style=css({display=flex, alignItems=center, gap=8px, paddingY=8px, paddingX=12px, borderBottom="1px solid #ddd"})) {
                 if canGoBack {
@@ -1033,14 +1033,14 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
                         )
                     }
                 }
-                if searchable && searching {
-                    html.element(tag="sngl-search", style=css({display=flex, flex=1}), @submit { search(query) }, @close { searching = false }) {
+                if searchable && *searching {
+                    html.element(tag="sngl-search", style=css({display=flex, flex=1}), @submit { search(*query) }, @close { *searching = false }) {
                         html.input(
-                            value = query,
+                            value = *query,
                             attrs = {"type"="search", "placeholder"=searchHint, "aria-label"=searchHint},
                             style = css({flex=1, fontSize=16px, paddingY=4px, paddingX=8px}),
                             @input(e) {
-                                query = e.currentTarget.value
+                                *query = e.currentTarget.value
                             },
                         )
                     }
@@ -1056,7 +1056,7 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
                             textContent = "⌕",
                             style = css({border="none", background=#00000000, fontSize=20px, cursor="pointer"}),
                             @click {
-                                searching = true
+                                *searching = true
                             },
                         )
                     }
@@ -1075,8 +1075,8 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
 }
 
 func ui.window.search[platform](text) {
-    searching = true
-    query = text
+    *searching = true
+    *query = text
     search(text)
 }
 
@@ -1121,7 +1121,7 @@ const component ui.splitview[platform](style, panes) {
 // of `<td>` per item, each holding what its column draws of the item. Every
 // row is mounted, as a list's are here. A sortable heading reports its column,
 // and a selectable row is chosen by a press of it.
-const component ui.table[platform](style, items, selectable, selected, sortable, sortColumn, sortDirection, @select, @sort, @reachEnd, columns) {
+const component ui.table[platform](style, items, selectable, selected, sortable, sortColumn, sortDirection, select, sort, reachEnd, columns) {
     ui.scroll(style=style, @reachEnd { reachEnd() }) {
         html.table(width="100%", style=css({borderCollapse="collapse"})) {
             html.thead {
@@ -1142,10 +1142,10 @@ const component ui.table[platform](style, items, selectable, selected, sortable,
             html.tbody {
                 for var i, item = items {
                     html.tr(
-                        style = css({background=selectable && i == selected ? #0066CC33 : #00000000, cursor=selectable ? "pointer" : ""}),
+                        style = css({background=selectable && i == *selected ? #0066CC33 : #00000000, cursor=selectable ? "pointer" : ""}),
                         @click {
                             if selectable {
-                                selected = i
+                                *selected = i
                                 select()
                             }
                         },
@@ -1330,15 +1330,15 @@ const component ui.toolbar[platform](style, controls) {
 // before the fold that would have settled it.
 // The control reports the date as the text of a "YYYY-MM-DD" field, empty
 // when cleared, so the date is built from it here.
-const component ui.datepicker[platform](value, disabled, style, @change) {
+const component ui.datepicker[platform](value, disabled, style, change) {
     html.input(
         type = "date",
-        value = (value != null ? string(value) : ""),
+        value = (*value != null ? string(*value) : ""),
         disabled = disabled,
         style = css(style),
         @change(e) {
-            value = e.currentTarget.value == "" ? null : time.date(e.currentTarget.value)
-            change(value)
+            *value = e.currentTarget.value == "" ? null : time.date(e.currentTarget.value)
+            change(*value)
         },
     ) {}
 }
@@ -1353,7 +1353,7 @@ const component ui.datepicker[platform](value, disabled, style, @change) {
 // clickable card -- is that control's, and the card does not hear it: the
 // DOM bubbles it up to the card, and a button's click, by mouse or by Enter,
 // clicked the card as well.
-const component ui.card[platform](style, clickable, @click, content) {
+const component ui.card[platform](style, clickable, click, content) {
     html.div(
         attrs = clickable ? {"role"="button", "tabindex"="0"} : {},
         style = css({borderRadius=8px, padding=16px, cursor=clickable ? "pointer" : "auto", ...style}),
@@ -1626,7 +1626,7 @@ func clearInterval(handle int)
 // long as the branch it is written in, so `if enabled` is what makes toggling
 // the gate a mount and an unmount. `on=interval` is the key, because a running
 // schedule is the same schedule for as long as its period is unchanged.
-const component time.timer[platform](interval, enabled, @tick) {
+const component time.timer[platform](interval, enabled, tick) {
     var handle = 0
 
     if enabled {
@@ -1738,7 +1738,7 @@ struct DrawEvent {
 }
 
 #[intrinsic("html:draw")]
-component draw(@draw(e DrawEvent)) shapes.shape
+component draw(draw func(e DrawEvent) = null) shapes.shape
 
 // What a `drawSource` paints a fetched or shipped image with: the context, and
 // the URL its source names.
@@ -1753,9 +1753,9 @@ struct SourceEvent {
 // and clips to it, and `@leave`. The size in their payload is the drawing's.
 #[intrinsic("html:drawSource")]
 component drawSource(
-    @url(e SourceEvent),
-    @enter(e DrawEvent),
-    @leave(e DrawEvent),
+    url    func(e SourceEvent) = null,
+    enter  func(e DrawEvent) = null,
+    leave  func(e DrawEvent) = null,
     source ...component family.one[ui.imageSource],
 ) shapes.shape
 
@@ -1968,7 +1968,7 @@ const component nav.page[platform](params, content) {
 // passes. Its own `@click` runs before the browser follows it, as ui.link's
 // does. A link in a window shown inside the document navigates in place, and
 // renders sngl:ui/nav's own body there instead.
-const component nav.link[platform](to, params, text, style, @click) {
+const component nav.link[platform](to, params, text, style, click) {
     ui.link(href=nav.href(to, params), text=text, style=style, @click {
         click()
     })

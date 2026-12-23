@@ -22,8 +22,8 @@ component shelf ui.node {
     var failure option[async.Failure] = null
     var unread option[int64] = null
 
-    books.shelf #listed(search=search, :value=found, :failure=failure)
-    books.unread #counted(:value=unread)
+    books.shelf #listed(search=search, value=&found, failure=&failure)
+    books.unread #counted(value=&unread)
 
     // Asks both again, after a change to the shelf.
     func changed() {
@@ -33,10 +33,10 @@ component shelf ui.node {
 
     ui.vbox(style={gap=8px, padding=12px}) {
         ui.text #count(value="{unread.or(0)} to read, {found.or([]).length()} shown", style={fontWeight=bold})
-        ui.input #searchBox(placeholder="Search", :value=search)
+        ui.input #searchBox(placeholder="Search", value=&search)
         ui.hbox(style={gap=8px, alignItems=center}) {
-            ui.input #titleBox(placeholder="Title", :value=title)
-            ui.input #authorBox(placeholder="Author", :value=author)
+            ui.input #titleBox(placeholder="Title", value=&title)
+            ui.input #authorBox(placeholder="Author", value=&author)
             ui.button #add(text="Add", disabled=title == "", @click {
                 match var id = books.addBookCall(title=title, author=author, added=time.now()) {
                     ok {

@@ -25,15 +25,15 @@ go.library #lib(package="ui") {
             ui.vbox(style={gap=12px, padding=16px}) {
                 ui.text(value=status, style={fontWeight=bold, fontSize=24px})
                 ui.hbox(style={alignItems=center, gap=8px, textAlign=center}) {
-                    ui.input(placeholder="Buy eggs", :value=newTodo)
+                    ui.input(placeholder="Buy eggs", value=&newTodo)
                     ui.button(text="Add", @click {
                         todos.push(Todo{text=newTodo})
                         newTodo = ""
                     })
                 }
                 ui.vbox(style={gap=4px}) {
-                    for var index, item = todos {
-                        ui.checkbox(checked=item.done, label=item.text, @change { todos[index].done!! })
+                    for var &item = todos {
+                        ui.checkbox(checked=&item.done, label=item.text)
                     }
                 }
                 ui.button(text="Remove", @click { todos.remove(todos.length - 1) }, style={alignItems=center})

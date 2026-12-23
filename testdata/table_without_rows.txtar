@@ -313,7 +313,7 @@ type snglState struct {
 	__inst4_live   map[string]*__child0__inst
 	__rendering2   bool
 	__renderAgain2 bool
-	__n2           cgo.HWND
+	__n1           cgo.HWND
 	__n9           cgo.HWND
 	__n10          cgo.HWND
 	__n7           cgo.HWND
@@ -3168,7 +3168,7 @@ func __renderSlot2(parent cgo.HWND) {
 				__inst4_seen := map[string]int{}
 				if len(m.none__inst0) == 0 {
 				} else {
-					for i, item := range __identified2(m.none__inst0) {
+					for _, item := range __identified2(m.none__inst0) {
 						var __n6 *__child0__inst
 						__key5 := fmt.Sprint(item.Id)
 						var __key5_n int = __inst4_seen[__key5]
@@ -3228,50 +3228,40 @@ func __snglTeardown() {
 	m.__inst2_live = map[string]*__child1__inst{}
 }
 
-func __n2_visible_handler(__visible bool) {
+func __n1_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	cgo.SnglWin32SetVisible(m.__n2, m.visible__inst0)
+	cgo.SnglWin32SetVisible(m.__n1, m.visible__inst0)
 }
 
 func __n9_click_handler() {
 	m.cols__inst0 = append(m.cols__inst0, "c")
 	for _, __inst4_live_uv := range m.__inst4_live {
-		__child0__set___p1(__inst4_live_uv, m.cols__inst0)
+		__child0__set___p0(__inst4_live_uv, m.cols__inst0)
 	}
 	__renderSlot1(m.__n8)
 }
 
-func __child0__new(__p0 int, __p1 []string, __p2 __anon_id_elem_c6a818) *__child0__inst {
-	__self := &__child0__inst{__prop___p0: __p0, __prop___p1: __p1, __prop___p2: __p2, __slot0: []cgo.HWND{}}
-	__lt1 := color.NRGBA{}
-	__self.__n0 = _rtBox(true)
-	_setVertical(__self.__n0, false)
-	_look(__self.__n0, BoxLookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt1), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
-	__child0__renderSlot0(__self, __self.__n0)
-	__self.__root = __self.__n0
+func __child0__new(__p0 []string, __p1 __anon_id_elem_c6a818) *__child0__inst {
+	__self := &__child0__inst{__prop___p0: __p0, __prop___p1: __p1, __slot0: []cgo.HWND{}}
+	__self.__n4 = _rtBox(true)
+	_setVertical(__self.__n4, false)
+	_look(__self.__n4, BoxLookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(color.NRGBA{}), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
+	__child0__renderSlot0(__self, __self.__n4)
+	__self.__root = __self.__n4
 	return __self
 }
 
-func __child0__set___p0(__self *__child0__inst, __v int) {
-	if __self.__prop___p0 == __v {
-		return
-	}
+func __child0__set___p0(__self *__child0__inst, __v []string) {
 	__self.__prop___p0 = __v
-	__lt0 := color.NRGBA{}
-	_look(__self.__n0, BoxLookOf(Style{PaddingY: snglSome(Measurement{Px: 4}), Gap: snglSome(Measurement{Px: 8}), FlexDirection: "unset", AlignItems: "center", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", Background: snglSome(__lt0), BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
+	__child0__renderSlot0(__self, __self.__n4)
 }
 
-func __child0__set___p1(__self *__child0__inst, __v []string) {
-	__self.__prop___p1 = __v
-	__child0__renderSlot0(__self, __self.__n0)
-}
-
-func __child0__set___p2(__self *__child0__inst, __v __anon_id_elem_c6a818) {
-	if __self.__prop___p2 == __v {
+func __child0__set___p1(__self *__child0__inst, __v __anon_id_elem_c6a818) {
+	if __self.__prop___p1 == __v {
 		return
 	}
-	__self.__prop___p2 = __v
-	__child0__renderSlot0(__self, __self.__n0)
+	__self.__prop___p1 = __v
+	__child0__renderSlot0(__self, __self.__n4)
 }
 
 func __child0__renderSlot0(__self *__child0__inst, parent cgo.HWND) {
@@ -3298,16 +3288,16 @@ func __child0__renderSlot0(__self *__child0__inst, parent cgo.HWND) {
 					}
 					return __out
 				}())) {
-					__n3 := _rtBox(true)
-					_setVertical(__n3, true)
-					_look(__n3, BoxLookOf(Style{Flex: snglSome(col.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
+					__n2 := _rtBox(true)
+					_setVertical(__n2, true)
+					_look(__n2, BoxLookOf(Style{Flex: snglSome(col.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, 6))
 					if col.Elem.__id == 0 {
-						__n4 := _rtText()
-						_setText(__n4, __self.__prop___p2.Elem)
-						_look(__n4, cgo.Look{Color: -1, Background: -1})
-						_onClick(__n4, func() {
+						__n3 := _rtText()
+						_setText(__n3, __self.__prop___p1.Elem)
+						_look(__n3, cgo.Look{Color: -1, Background: -1})
+						_onClick(__n3, func() {
 						})
-						_appendTo(__n3, __n4)
+						_appendTo(__n2, __n3)
 					}
 					__place0_i_ref0 := snglSome(__self.__anchor0)
 					if __place0_i < len(__place0_prev) {
@@ -3320,7 +3310,7 @@ func __child0__renderSlot0(__self *__child0__inst, parent cgo.HWND) {
 					} else {
 						_insertTo(parent, __n3, *__place0_i_ref0)
 					}
-					__self.__slot0 = append(__self.__slot0, __n3)
+					__self.__slot0 = append(__self.__slot0, __n2)
 				}
 				for _, __place0_prev_e := range __place0_prev {
 					if slices.Index(__self.__slot0, __place0_prev_e) < 0 {
@@ -3343,12 +3333,12 @@ func __child0__destroy(__self *__child0__inst) {
 
 func __child1__new(__p0 __anon_id_elem_616282) *__child1__inst {
 	__self := &__child1__inst{__prop___p0: __p0}
-	__self.__n1 = _rtText()
-	_setText(__self.__n1, _heading(__self.__prop___p0.Elem.Title, "", "none"))
-	_look(__self.__n1, LookOf(Style{Flex: snglSome(__self.__prop___p0.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
-	_onClick(__self.__n1, func() {
+	__self.__n0 = _rtText()
+	_setText(__self.__n0, _heading(__self.__prop___p0.Elem.Title, "", "none"))
+	_look(__self.__n0, LookOf(Style{Flex: snglSome(__self.__prop___p0.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_onClick(__self.__n0, func() {
 	})
-	__self.__root = __self.__n1
+	__self.__root = __self.__n0
 	return __self
 }
 
@@ -3357,8 +3347,8 @@ func __child1__set___p0(__self *__child1__inst, __v __anon_id_elem_616282) {
 		return
 	}
 	__self.__prop___p0 = __v
-	_setText(__self.__n1, _heading(__self.__prop___p0.Elem.Title, "", "none"))
-	_look(__self.__n1, LookOf(Style{Flex: snglSome(__self.__prop___p0.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
+	_setText(__self.__n0, _heading(__self.__prop___p0.Elem.Title, "", "none"))
+	_look(__self.__n0, LookOf(Style{Flex: snglSome(__self.__prop___p0.Elem.Flex), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}))
 }
 
 func __child1__destroy(__self *__child1__inst) {
@@ -3385,15 +3375,15 @@ func snglInit() {
 }
 
 func snglBuild() {
-	m.__n2 = _rtToplevel()
-	cgo.SetWindowTextW(m.__n2, snglSome(""))
-	cgo.SnglWin32SetVisible(m.__n2, m.visible__inst0)
-	_onVisible(m.__n2, __n2_visible_handler)
+	m.__n1 = _rtToplevel()
+	cgo.SetWindowTextW(m.__n1, snglSome(""))
+	cgo.SnglWin32SetVisible(m.__n1, m.visible__inst0)
+	_onVisible(m.__n1, __n1_visible_handler)
 	m.__n9 = _rtButton()
 	_setText(m.__n9, "more")
 	_look(m.__n9, cgo.Look{Color: -1, Background: -1})
 	_onClick(m.__n9, __n9_click_handler)
-	_appendTo(m.__n2, m.__n9)
+	_appendTo(m.__n1, m.__n9)
 	m.__n10 = _rtScroll()
 	_setScroll(m.__n10, true, false)
 	_look(m.__n10, cgo.Look{Color: -1, Background: -1})
@@ -3411,8 +3401,8 @@ func snglBuild() {
 	_appendTo(m.__n7, m.__n11)
 	__renderSlot2(m.__n7)
 	_appendTo(m.__n10, m.__n7)
-	_appendTo(m.__n2, m.__n10)
-	_attachNode(m.__n2)
+	_appendTo(m.__n1, m.__n10)
+	_attachNode(m.__n1)
 }
 
 func snglTeardown() {

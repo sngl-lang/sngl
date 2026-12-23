@@ -50,14 +50,14 @@ component page ui.node {
             seen.push(k)
             return {ok=k}
         },
-        :value = got,
+        value = &got,
     )
     async.query(
         on = mon,
         fetch = func(m string, life async.Lifetime) async.Result[string] {
             return {ok="form of {m}"}
         },
-        :value = shape,
+        value = &shape,
     )
     ui.text(mon)
 }

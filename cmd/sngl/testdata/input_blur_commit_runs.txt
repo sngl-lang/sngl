@@ -34,7 +34,7 @@ component main ui.node {
 
     ui.vbox {
         ui.input #field(
-            :value = text,
+            value = &text,
             @change(v) {
                 changes += 1
                 order = order + "c"
@@ -43,7 +43,7 @@ component main ui.node {
                 order = order + "s"
             },
         )
-        ui.input #other(:value=away)
+        ui.input #other(value=&away)
         ui.button #set(text="set", @click { text = "abc" })
     }
 }

@@ -27,7 +27,7 @@ component main ui.node {
 
     ui.vbox {
         ui.input #field(
-            :value = text,
+            value = &text,
             @change(v) {
                 changes += 1
                 order = order + "c"
@@ -36,14 +36,14 @@ component main ui.node {
                 order = order + "s"
             },
         )
-        ui.textarea #notes(:value=memo, @change(v) { changes += 1 })
-        ui.input #other(:value=away)
+        ui.textarea #notes(value=&memo, @change(v) { changes += 1 })
+        ui.input #other(value=&away)
         ui.button #set(text="set", @click {
             text = "abc"
             memo = "abc"
         })
         if show {
-            ui.input #leaving(:value=gone, @change(v) { changes += 1 })
+            ui.input #leaving(value=&gone, @change(v) { changes += 1 })
         }
         ui.button #hide(text="hide", @click { show = false })
     }
@@ -132,7 +132,7 @@ component app ui.surface {
     var order = ""
 
     ui.window #main(title="Keys", @key(e, stop) {}) {
-        ui.input #line(:value=text, @change(v) { order = order + "c" }, @submit { order = order + "s" })
+        ui.input #line(value=&text, @change(v) { order = order + "c" }, @submit { order = order + "s" })
     }
 }
 
@@ -145,7 +145,7 @@ func testEnterCommitsAndSubmits(t test.Test, c app) {
     t.assert(c.order == "cs")
 }
 -- testrun/android/kotlin/app.sngl/main/1 --
-sha256:9b8c8fcb6785f8b2027092f282317029
+sha256:e3579818284103c9522a15e04e626226
 {
   "results": [
     {

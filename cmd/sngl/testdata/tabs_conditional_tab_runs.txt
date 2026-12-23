@@ -54,7 +54,7 @@ component panes ui.node {
             queued = true
             tab = 0
         })
-        ui.tabs #strip(:selected=tab) {
+        ui.tabs #strip(selected=&tab) {
             if queued {
                 ui.tab(label="Queue") {
                     ui.text #queue(value="queue")

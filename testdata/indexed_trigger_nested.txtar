@@ -368,7 +368,6 @@ func (m *Model) __focusLoop3_len() int {
 
 func (m *Model) __focusLoop4_len() int {
 	var __focusCount int = 0
-	var __iterIdx0 int = -1
 	for range m.evens {
 		__iterIdx0 += 1
 		__focusCount = __focusCount + 1

@@ -287,10 +287,6 @@ func (w *writesAnalysis) escapes(body ir.Body, match func(ir.Symbol) bool) bool 
 			found = n.Value != nil && bare(n.Value)
 		case *ir.For:
 			found = n.RefElem && n.Iter != nil && rooted(n.Iter)
-		case *ir.Emit:
-			for _, a := range n.Args {
-				found = found || bare(a.Value)
-			}
 		case *ir.ContextProvider:
 			found = n.Value != nil && bare(n.Value)
 		case *ir.ListLit:
@@ -319,8 +315,8 @@ func (w *writesAnalysis) escapes(body ir.Body, match func(ir.Symbol) bool) bool 
 				}
 			}
 		case *ir.NodeInst:
-			for _, p := range n.Props {
-				if p.Value != nil && bare(p.Value) && w.propWrites(n.Component.In(w.pkg), p.Name) {
+			for p := range n.ValueProps() {
+				if p.Value != nil && bare(p.Read()) && w.propWrites(n.Component.In(w.pkg), p.Name) {
 					found = true
 					break
 				}

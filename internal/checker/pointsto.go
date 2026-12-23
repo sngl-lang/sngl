@@ -109,13 +109,13 @@ func (w *pointsToWalker) walkStmt(s ir.Stmt) {
 		// the body is spliced where it is written, and the call through the
 		// prop becomes a call of what the call site handed it.
 		if x.Component.Raw != nil {
-			for _, a := range x.Props {
+			for a := range x.ValueProps() {
 				if !exprIsFuncTyped(a.Value) || x.Component.Raw.Frozen {
 					w.walkExpr(a.Value)
 					continue
 				}
-				for _, p := range x.Component.Raw.Props {
-					if p.Name == a.Name && p.Sym != nil && isFuncType(p.Type) {
+				for p := range x.Component.Raw.ValueProps() {
+					if p.Name == a.Name && p.Sym != nil && isFuncType(p.Holds()) {
 						w.bindRHS(ir.SlotParamKey(p.Sym), a.Value)
 					}
 				}
@@ -123,15 +123,13 @@ func (w *pointsToWalker) walkStmt(s ir.Stmt) {
 			}
 		}
 		w.walkStmts(x.Children)
-		for i := range x.Handlers {
-			if x.Handlers[i].Func != nil {
-				w.walkFunc(x.Handlers[i].Func)
-			}
+		for h := range x.Handlers() {
+			w.walkFunc(h.Func())
 		}
 	case *ir.ErrorBoundary:
 		w.walkStmts(x.Children)
-		if x.Handler != nil && x.Handler.Func != nil {
-			w.walkFunc(x.Handler.Func)
+		if x.Handler != nil {
+			w.walkFunc(x.Handler)
 		}
 	}
 }

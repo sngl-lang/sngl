@@ -20,7 +20,7 @@ component GtkBox(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @destroy(self GtkBox),
+    destroy     func(self GtkBox) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -162,8 +162,8 @@ component GtkButton(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @clicked(self GtkButton),
-    @destroy(self GtkButton),
+    clicked     func(self GtkButton) = null,
+    destroy     func(self GtkButton) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -271,8 +271,8 @@ component GtkCalendar(
     tooltipText string,
     look        Look = Look{},
     #[gen.connects("day-selected")]
-    @daySelected(self GtkCalendar),
-    @destroy(self GtkCalendar),
+    daySelected func(self GtkCalendar) = null,
+    destroy     func(self GtkCalendar) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -340,8 +340,8 @@ component GtkCheckButton(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @toggled(self GtkCheckButton),
-    @destroy(self GtkCheckButton),
+    toggled     func(self GtkCheckButton) = null,
+    destroy     func(self GtkCheckButton) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -427,17 +427,17 @@ func _set_GtkCheckButton_look(self GtkCheckButton, look Look) {
 #[gen.renders(identity)]
 #[marks.intrinsic("gtk4:GtkDropDown")]
 component GtkDropDown(
-    visible     bool,
-    sensitive   bool,
-    hexpand     bool,
-    vexpand     bool,
-    canFocus    bool,
-    tooltipText string,
-    look        Look = Look{},
-    @destroy(self GtkDropDown),
+    visible        bool,
+    sensitive      bool,
+    hexpand        bool,
+    vexpand        bool,
+    canFocus       bool,
+    tooltipText    string,
+    look           Look = Look{},
+    destroy        func(self GtkDropDown) = null,
     #[gen.connects("notify::selected")]
-    @notifySelected(self GtkDropDown),
-    children    ...component ui.node,
+    notifySelected func(self GtkDropDown) = null,
+    children       ...component ui.node,
 ) ui.node
 
 #[c.native("gtk_drop_down_new")]
@@ -508,9 +508,9 @@ component GtkEntry(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @activate(self GtkEntry),
-    @changed(self GtkEntry),
-    @destroy(self GtkEntry),
+    activate    func(self GtkEntry) = null,
+    changed     func(self GtkEntry) = null,
+    destroy     func(self GtkEntry) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -585,7 +585,7 @@ component GtkFrame(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @destroy(self GtkFrame),
+    destroy     func(self GtkFrame) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -661,7 +661,7 @@ component GtkImage(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @destroy(self GtkImage),
+    destroy     func(self GtkImage) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -738,7 +738,7 @@ component GtkLabel(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @destroy(self GtkLabel),
+    destroy     func(self GtkLabel) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -826,8 +826,8 @@ component GtkLinkButton(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @clicked(self GtkLinkButton),
-    @destroy(self GtkLinkButton),
+    clicked     func(self GtkLinkButton) = null,
+    destroy     func(self GtkLinkButton) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -928,8 +928,8 @@ component GtkPopover(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @closed(self GtkPopover),
-    @destroy(self GtkPopover),
+    closed      func(self GtkPopover) = null,
+    destroy     func(self GtkPopover) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -1021,7 +1021,7 @@ component GtkProgressBar(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @destroy(self GtkProgressBar),
+    destroy     func(self GtkProgressBar) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -1122,7 +1122,7 @@ component GtkScrolledWindow(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @destroy(self GtkScrolledWindow),
+    destroy     func(self GtkScrolledWindow) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -1198,7 +1198,7 @@ component GtkSeparator(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @destroy(self GtkSeparator),
+    destroy     func(self GtkSeparator) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -1273,7 +1273,7 @@ component GtkSpinner(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @destroy(self GtkSpinner),
+    destroy     func(self GtkSpinner) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -1348,7 +1348,7 @@ component GtkStack(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @destroy(self GtkStack),
+    destroy     func(self GtkStack) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -1416,18 +1416,18 @@ func _set_GtkStack_look(self GtkStack, look Look) {
 #[gen.renders(identity)]
 #[marks.intrinsic("gtk4:GtkSwitch")]
 component GtkSwitch(
-    active      bool,
-    visible     bool,
-    sensitive   bool,
-    hexpand     bool,
-    vexpand     bool,
-    canFocus    bool,
-    tooltipText string,
-    look        Look = Look{},
-    @destroy(self GtkSwitch),
+    active       bool,
+    visible      bool,
+    sensitive    bool,
+    hexpand      bool,
+    vexpand      bool,
+    canFocus     bool,
+    tooltipText  string,
+    look         Look = Look{},
+    destroy      func(self GtkSwitch) = null,
     #[gen.connects("notify::active")]
-    @notifyActive(self GtkSwitch),
-    children    ...component ui.node,
+    notifyActive func(self GtkSwitch) = null,
+    children     ...component ui.node,
 ) ui.node
 
 #[c.native("gtk_switch_new")]
@@ -1506,7 +1506,7 @@ component GtkWidget(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @destroy(self GtkWidget),
+    destroy     func(self GtkWidget) = null,
     children    ...component ui.node,
 ) ui.node
 
@@ -1563,7 +1563,7 @@ component GtkWindow(
     canFocus    bool,
     tooltipText string,
     look        Look = Look{},
-    @destroy(self GtkWindow),
+    destroy     func(self GtkWindow) = null,
     children    ...component ui.node,
 ) ui.node
 

@@ -14,7 +14,7 @@ import . "sngl:ui"
 component picker node {
     var fruit = "apple"
     text #shown(value="picked: {fruit}")
-    select #s(:value=fruit) {
+    select #s(value=&fruit) {
         choice(label="apple", value="apple")
         choice(label="banana", value="banana")
         choice(label="cherry", value="cherry")

@@ -222,7 +222,7 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 		// gated pass is compensation for something a backend cannot emit, and
 		// there is no backend -- in particular Declarative, whose absence
 		// dissolves the visual tree the interpreter mounts. What still runs is
-		// the desugaring no target does without, such as turning `:value=x`
+		// the desugaring no target does without, such as turning `value=&x`
 		// into a prop and a handler, plus passEffect, which is what
 		// InterpreterFeatures withholds and says why. No platform, so no
 		// override is inlined: a host is asked for `text`, not `Label`.
@@ -268,6 +268,9 @@ func emitTarget(pkg *ir.Package, target Target, evalCache *optimize.EvalCache, o
 	lower.DropEmptyFuncs(tpkg)
 	lower.SettleNames(tpkg, feats, lowerOpts)
 	lower.SnapshotOffloadedReads(tpkg)
+	if err := lower.DropUnreadLocals(tpkg, feats); err != nil {
+		return Result{}, inDir(o.Dir, err)
+	}
 	slog.Info("optimize2", "dir", o.Dir, "lang", target.Lang, "platform", target.Platform, "duration", time.Since(start))
 
 	var fileAssets []codegen.FileAsset
@@ -405,17 +408,17 @@ func bindRootProps(pkg *ir.Package, comp *ir.Component) {
 	}
 	vars := map[ir.Symbol]*ir.Var{}
 	var bound []*ir.Var
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Sym == nil {
 			continue
 		}
 		init := p.Default
 		if init == nil {
-			init = ir.ZeroExpr(p.Type)
+			init = ir.ZeroExpr(p.Holds())
 		} else {
 			init = ir.CloneExprSharingDecls(init)
 		}
-		v := &ir.Var{Type: p.Type, Init: init, IsConst: p.Const}
+		v := &ir.Var{Type: p.Holds(), Init: init, IsConst: p.Const}
 		v.Name = p.Name
 		v.Pkg = comp.Pkg
 		vars[p.Sym] = v
@@ -426,7 +429,7 @@ func bindRootProps(pkg *ir.Package, comp *ir.Component) {
 	}
 	// Ahead of the component's own, whose initializers may read them.
 	comp.Vars = append(bound, comp.Vars...)
-	comp.Props = nil
+	comp.Props = slices.Collect(comp.Events())
 	_ = ir.Walk(comp, func(n ir.Node) error {
 		if id, ok := n.(*ir.Ident); ok && id.Sym.In(pkg) != nil {
 			if v, ok := vars[id.Sym.In(pkg)]; ok {

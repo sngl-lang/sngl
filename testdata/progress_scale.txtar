@@ -245,7 +245,7 @@ type snglState struct {
 	_started       bool
 	__n0           cgo.Widget
 	__n1           cgo.Widget
-	__n3           cgo.Widget
+	__n2           cgo.Widget
 }
 
 var m = &snglState{}

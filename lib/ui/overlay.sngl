@@ -11,7 +11,7 @@ component modal(
     title    string = "",
     closable bool = false,
     size     string = "",
-    @close(),
+    close    func() = null,
     content  option[component],
 ) node
 
@@ -37,7 +37,7 @@ component drawer(
     open    bool = false,
     side    string = "",
     size    string = "",
-    @close(),
+    close   func() = null,
     content option[component],
 ) node
 
@@ -86,7 +86,7 @@ component popover(
     open     bool = false,
     position string = "",
     openOn   string = "",
-    @close(),
+    close    func() = null,
     content  ...component,
 ) node {}
 

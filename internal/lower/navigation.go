@@ -72,7 +72,7 @@ type navStack struct {
 	node    *ir.NodeInst
 	name    string
 	owner   ir.Owner
-	current ir.Expr // the cell: a var of the owner's or what `:current=` bound
+	current ir.Expr // the cell: a var of the owner's or what `current=&` bound
 	history *ir.Var
 	entry   *ir.StructDef
 	pages   []*navPage
@@ -246,9 +246,9 @@ func (nv *navigation) handLoopedParams() {
 			if pg := looped(x.Prop(ir.NavLinkTo)); pg != nil {
 				if p, err := handed(x.Prop(ir.NavLinkParams)); err == nil && p == nil {
 					set := false
-					for i := range x.Props {
-						if x.Props[i].Name == ir.NavLinkParams {
-							x.Props[i].Value, set = pg.start(), true
+					for p := range x.ValueProps() {
+						if p.Name == ir.NavLinkParams {
+							p.Value, set = pg.start(), true
 						}
 					}
 					if !set {
@@ -556,15 +556,15 @@ func (nv *navigation) family(f *ir.Component, args []*ir.Type) *navFamily {
 	for i, tp := range f.TypeParams {
 		bindings[tp.Name] = args[i]
 	}
-	props := make([]*ir.Prop, len(f.Props))
-	for i, p := range f.Props {
+	props := make([]*ir.Prop, 0, len(f.Props))
+	for p := range f.ValueProps() {
 		cp := *p
 		if cp.Type != nil {
 			cp.Type = cp.Type.Substitute(bindings)
 		}
-		props[i] = &cp
-		def.Fields = append(def.Fields, &ir.StructField{Name: p.Name, Type: cp.Type})
-		nv.adoptAnon(cp.Type)
+		props = append(props, &cp)
+		def.Fields = append(def.Fields, &ir.StructField{Name: p.Name, Type: cp.Holds()})
+		nv.adoptAnon(cp.Holds())
 	}
 	nv.pkg.Structs = append(nv.pkg.Structs, def)
 	fam := &navFamily{comp: f, props: props, record: def, typ: &ir.Type{Kind: ir.TypeStruct, Decl: ir.SymRef(def)}}
@@ -606,8 +606,8 @@ func pageArgs(pkg *ir.Package, n *ir.NodeInst) []*ir.Type {
 	out := make([]*ir.Type, len(comp.TypeParams))
 	for i, tp := range comp.TypeParams {
 		out[i] = tp.Default
-		for _, p := range comp.Props {
-			if p.Type == nil || p.Type.Kind != ir.TypeTypeParam || p.Type.ParamName != tp.Name {
+		for p := range comp.ValueProps() {
+			if p.Holds() == nil || p.Holds().Kind != ir.TypeTypeParam || p.Holds().ParamName != tp.Name {
 				continue
 			}
 			if t := typeOf(n.Prop(p.Name)); t != nil {
@@ -1302,8 +1302,8 @@ func (nv *navigation) link(n *ir.NodeInst) (ir.Stmt, error) {
 	_ = ir.Walk(body, func(x ir.Node) error {
 		switch h := x.(type) {
 		case *ir.NodeInst:
-			for i := range h.Handlers {
-				if f := h.Handlers[i].Func; f != nil {
+			for ha := range h.Handlers() {
+				if f := ha.Func(); f != nil {
 					f.Block = rewrite(f.Block)
 				}
 			}
@@ -1526,7 +1526,7 @@ func (nv *navigation) retype() {
 		for _, v := range c.Vars {
 			fix(&v.Type)
 		}
-		for _, p := range c.Props {
+		for p := range c.ValueProps() {
 			fix(&p.Type)
 		}
 		for _, f := range c.Funcs {
@@ -1686,7 +1686,7 @@ const maxInlinePagesDepth = 16
 // name: each as PropValue answers it.
 func pageBindings(c *ir.Component, n *ir.NodeInst) map[string]ir.Expr {
 	out := map[string]ir.Expr{}
-	for _, p := range c.Props {
+	for p := range c.ValueProps() {
 		if v := n.PropValue(p); v != nil {
 			out[p.Name] = v
 		}
@@ -1843,14 +1843,14 @@ func signedFuncs(pkg *ir.Package) []*ir.Func {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			for _, h := range x.Handlers {
-				add(h.Func)
+			for h := range x.Handlers() {
+				add(h.Func())
 			}
 		case *ir.Lambda:
 			add(x.Func)
 		case *ir.ErrorBoundary:
 			if x.Handler != nil {
-				add(x.Handler.Func)
+				add(x.Handler)
 			}
 		}
 		return nil

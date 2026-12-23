@@ -14,7 +14,7 @@ var picked = ""
 
 component Row(name string) {
     var note = ""
-    ui.input(:value=note)
+    ui.input(value=&note)
     ui.text(value="{name}: {note}")
 }
 

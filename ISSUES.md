@@ -9,6 +9,17 @@ reports. Re-checked against d254ab750; what was fixed by then is gone.
 
 ## Compiler and runtime bugs
 
+- **A function value holding null is not null on a compiled target**
+  (*reproduced*). `var cb func(n int) = null` then `cb == null` is true on the
+  interpreter and false on html, bubbletea, fyne, gtk4 and android: each spells
+  null of a func type as a function that does nothing
+  (`ir.IsNullToFuncConv`), so that calling it is safe, and the comparison then
+  meets a function. A null written where the comparison can see it, a call
+  site's `report=null` on a spliced component included, is folded and right;
+  a var, a struct's field and a prop of an instance built at run time are not.
+  The interpreter's half is `testdata/func_null_call.sngl`. Holding a real null
+  means guarding each call through a value that may be one.
+
 ### Break a tutorial program
 
 1. **The persistence program won't build as a Go server for html**
@@ -240,7 +251,7 @@ bubbletea, re-checked against d254ab750.
 
 ## Window search
 
-`ui.window`'s `searchable`, `:searching`, `:query`, `searchHint` and
+`ui.window`'s `searchable`, `searching`, `query`, `searchHint` and
 `@search` (design/windows.md) left these:
 
 - **A test's search presses the button only on android.** Elsewhere
@@ -362,7 +373,7 @@ bubbletea, re-checked against d254ab750.
   which only reads) is refused as having side effects; the suggested fix,
   binding it to a `var`, makes it stop updating.
 - A generic component's type argument is inferred from an empty literal
-  before a two-way prop: `settings.kept(name="todos", default=[], :value=todos)`
+  before a two-way prop: `settings.kept(name="todos", default=[], value=&todos)`
   over `var todos option[list[Todo]]` is "cannot bind :value: … target must be
   assignable"; `settings.kept[list[Todo]](…)` or `default=[Todo{}]` checks.
 - **fyne and gtk4: a push through a two-way prop is lost.** A block built at
@@ -395,7 +406,7 @@ bubbletea, re-checked against d254ab750.
   answers it, and outside a loop html does too.
 - **html: a test's read answered with a spliced library node's bound
   prop is left standing.** `two_way_prop_read_through_id_runs.txt` expects
-  html to fail its first test: `grid` holds `ui.table #t(:selected=sel)`
+  html to fail its first test: `grid` holds `ui.table #t(selected=&sel)`
   beside `ui.text #shown(value="{t.selected}")`, and is built at run time
   under a loop. The optimizer splices the table's body into `grid` (its
   two-way prop is bound), so `t` is the body's `list` and no longer carries
@@ -421,6 +432,14 @@ bubbletea, re-checked against d254ab750.
 
 ## Compiler and runtime bugs
 
+- **A mount effect in a recursion's run-time level cannot write a prop up on
+  html** (*reproduced*). `effect(@mount { *count = 7 })` in the level a
+  recursion makes last, `step(depth=depth + 1, count=count)`, throws
+  "Cannot read properties of undefined (reading '__set_count')": the write
+  reports to a parent whose own instance is still being built, before it is in
+  the parent's list. A write after the mount arrives
+  (`cmd/sngl/testdata/recursion_two_way_runs.txt`), and fyne and android are
+  right either way.
 - **interpreter: a timer gated by what it writes loses its writes beside
   another timer.** `if n < 5 { time.timer(@tick { n += 1 }) }` with a second
   timer mounted fires on schedule, but `n` stays 1: each tick writes into the

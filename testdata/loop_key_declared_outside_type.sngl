@@ -31,13 +31,13 @@ component rows ui.node {
 }
 
 func testACopyFollowsAKeyOfItsOwnPackage(t test.Test, c rows) {
-    t.assert(!c.mine[0].checked)
+    t.assert(!*c.mine[0].checked)
     c.own.remove(0)
-    t.assert(c.mine[0].checked)
+    t.assert(*c.mine[0].checked)
 }
 
 func testACopyFollowsAKeyOnAnImportedType(t test.Test, c rows) {
-    t.assert(!c.theirs[0].checked)
+    t.assert(!*c.theirs[0].checked)
     c.far.remove(0)
-    t.assert(c.theirs[0].checked)
+    t.assert(*c.theirs[0].checked)
 }

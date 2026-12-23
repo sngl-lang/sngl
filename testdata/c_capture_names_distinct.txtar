@@ -15,7 +15,7 @@ var k = 0
 c.main {
     gtk4.app {
         ui.window {
-            ui.tabs(:selected=k) {
+            ui.tabs(selected=&k) {
                 ui.tab(label="A") {
                     ui.text("a")
                 }

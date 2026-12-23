@@ -30,7 +30,7 @@ component strip ui.node {
     var changed = -1
     var extra = false
 
-    ui.tabs #tabs(:selected=idx, style={padding=8px}, @change(i) {
+    ui.tabs #tabs(selected=&idx, style={padding=8px}, @change(i) {
         changed = i
     }) {
         ui.tab(label="One") {

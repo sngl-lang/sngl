@@ -1,4 +1,4 @@
-A datepicker's value is two-way: a pick writes the var `:value` bound, from
+A datepicker's value is two-way: a pick writes the var `value` bound, from
 the date the host reports. testdata/datepicker_two_way.sngl runs that on the
 interpreter; this is the code each target generates for it. Each override
 writes `value` itself, which is the binding's write-back: html builds the date
@@ -17,7 +17,7 @@ component picker node {
     var picked option[time.date] = null
     var changes = 0
     vbox {
-        datepicker #d(:value=picked, @change { changes += 1 })
+        datepicker #d(value=&picked, @change { changes += 1 })
         text(value=picked != null ? string(picked) : "none")
     }
 }

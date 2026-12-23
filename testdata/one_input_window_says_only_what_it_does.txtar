@@ -15,7 +15,7 @@ var name = "World"
 
 ui.app {
     ui.vbox(style={gap=8px, padding=16px}) {
-        ui.input(:value=name)
+        ui.input(value=&name)
         ui.text(value="Hello, {name}", style={fontWeight=bold})
     }
 }

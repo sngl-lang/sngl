@@ -13,7 +13,7 @@ stderr 'android.library: the coordinate, the sha256 and jvm are constants the bu
 import android "sngl:platform/android"
 import ui "sngl:ui"
 
-component needs(const c string) ui.node {
+component needs(c const string) ui.node {
     android.library(coord=c)
     ui.text(value="x")
 }

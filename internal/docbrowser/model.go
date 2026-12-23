@@ -7,82 +7,8 @@ import (
 	"charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"duckfam.us/sngl/docs/lookup"
-	"duckfam.us/sngl/pkg/go/snglcolor"
 	"duckfam.us/sngl/pkg/go/tui"
-	"fmt"
-	"image/color"
 )
-
-func snglSome[T any](v T) *T {
-	return &v
-}
-
-func snglOptEqual[T comparable](p, q *T) bool {
-	if p == nil || q == nil {
-		return p == q
-	}
-	return *p == *q
-}
-
-type Measurement struct {
-	Px  float64
-	Em  float64
-	Rem float64
-}
-
-type Style struct {
-	Padding        *Measurement
-	PaddingTop     *Measurement
-	PaddingRight   *Measurement
-	PaddingBottom  *Measurement
-	PaddingLeft    *Measurement
-	PaddingX       *Measurement
-	PaddingY       *Measurement
-	Margin         *Measurement
-	MarginTop      *Measurement
-	MarginRight    *Measurement
-	MarginBottom   *Measurement
-	MarginLeft     *Measurement
-	MarginX        *Measurement
-	MarginY        *Measurement
-	Gap            *Measurement
-	Width          *Measurement
-	MinWidth       *Measurement
-	Height         *Measurement
-	MaxWidth       *Measurement
-	MaxHeight      *Measurement
-	Flex           *float64
-	FlexDirection  string
-	AlignItems     string
-	JustifyContent string
-	Position       string
-	Top            *Measurement
-	Bottom         *Measurement
-	Left           *Measurement
-	Right          *Measurement
-	ZIndex         *int
-	Color          *color.NRGBA
-	FontSize       *Measurement
-	FontFamily     string
-	FontWeight     string
-	FontStyle      string
-	TextAlign      string
-	MaxLines       *int
-	WhiteSpace     string
-	Background     *color.NRGBA
-	BorderRadius   *Measurement
-	BorderColor    *color.NRGBA
-	BorderWidth    *Measurement
-	Border         string
-	BorderBottom   string
-	BorderLeft     string
-	BorderCollapse string
-	BorderStyle    string
-	Opacity        *float64
-	Cursor         string
-	Display        string
-	ListStyleType  string
-}
 
 // snglStop is a focus stop a click presses: the slot and copy focus moves to,
 // and the key that presses it there, where press says it has one.
@@ -99,11 +25,11 @@ type Model struct {
 
 // modelState is what every copy of a Model shares.
 type modelState struct {
-	path           string
-	ident1         string
-	ident2         string
-	visible__inst0 bool
-	__focusID      int
+	path      string
+	ident1    string
+	ident2    string
+	visible   bool
+	__focusID int
 
 	widget0 textinput.Model
 	widget1 textinput.Model
@@ -119,7 +45,7 @@ func New() Model {
 	m.path = "sngl"
 	m.ident1 = ""
 	m.ident2 = ""
-	m.visible__inst0 = true
+	m.visible = true
 	m.__focusID = 0
 	m.widget0 = textinput.New()
 	m.widget0.Placeholder = "import path"
@@ -153,347 +79,24 @@ func (m Model) entry() lookup.Entry {
 	return lookup.Resolve(m.path, m.ident1, m.ident2)
 }
 
-func BoxLook(s Style, words bool) lipgloss.Style {
-	if func(_a1, _b2 Style) bool {
-		return snglOptEqual(_a1.Padding, _b2.Padding) && snglOptEqual(_a1.PaddingTop, _b2.PaddingTop) && snglOptEqual(_a1.PaddingRight, _b2.PaddingRight) && snglOptEqual(_a1.PaddingBottom, _b2.PaddingBottom) && snglOptEqual(_a1.PaddingLeft, _b2.PaddingLeft) && snglOptEqual(_a1.PaddingX, _b2.PaddingX) && snglOptEqual(_a1.PaddingY, _b2.PaddingY) && snglOptEqual(_a1.Margin, _b2.Margin) && snglOptEqual(_a1.MarginTop, _b2.MarginTop) && snglOptEqual(_a1.MarginRight, _b2.MarginRight) && snglOptEqual(_a1.MarginBottom, _b2.MarginBottom) && snglOptEqual(_a1.MarginLeft, _b2.MarginLeft) && snglOptEqual(_a1.MarginX, _b2.MarginX) && snglOptEqual(_a1.MarginY, _b2.MarginY) && snglOptEqual(_a1.Gap, _b2.Gap) && snglOptEqual(_a1.Width, _b2.Width) && snglOptEqual(_a1.MinWidth, _b2.MinWidth) && snglOptEqual(_a1.Height, _b2.Height) && snglOptEqual(_a1.MaxWidth, _b2.MaxWidth) && snglOptEqual(_a1.MaxHeight, _b2.MaxHeight) && snglOptEqual(_a1.Flex, _b2.Flex) && (_a1.FlexDirection == _b2.FlexDirection) && (_a1.AlignItems == _b2.AlignItems) && (_a1.JustifyContent == _b2.JustifyContent) && (_a1.Position == _b2.Position) && snglOptEqual(_a1.Top, _b2.Top) && snglOptEqual(_a1.Bottom, _b2.Bottom) && snglOptEqual(_a1.Left, _b2.Left) && snglOptEqual(_a1.Right, _b2.Right) && snglOptEqual(_a1.ZIndex, _b2.ZIndex) && snglOptEqual(_a1.Color, _b2.Color) && snglOptEqual(_a1.FontSize, _b2.FontSize) && (_a1.FontFamily == _b2.FontFamily) && (_a1.FontWeight == _b2.FontWeight) && (_a1.FontStyle == _b2.FontStyle) && (_a1.TextAlign == _b2.TextAlign) && snglOptEqual(_a1.MaxLines, _b2.MaxLines) && (_a1.WhiteSpace == _b2.WhiteSpace) && snglOptEqual(_a1.Background, _b2.Background) && snglOptEqual(_a1.BorderRadius, _b2.BorderRadius) && snglOptEqual(_a1.BorderColor, _b2.BorderColor) && snglOptEqual(_a1.BorderWidth, _b2.BorderWidth) && (_a1.Border == _b2.Border) && (_a1.BorderBottom == _b2.BorderBottom) && (_a1.BorderLeft == _b2.BorderLeft) && (_a1.BorderCollapse == _b2.BorderCollapse) && (_a1.BorderStyle == _b2.BorderStyle) && snglOptEqual(_a1.Opacity, _b2.Opacity) && (_a1.Cursor == _b2.Cursor) && (_a1.Display == _b2.Display) && (_a1.ListStyleType == _b2.ListStyleType)
-	}(s, Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}) {
-		return lipgloss.NewStyle()
-	}
-	l := lipgloss.NewStyle()
-	if words && (s.Color != nil) {
-		l = l.Foreground(lipgloss.Color(snglcolor.Hex((*(s.Color)))))
-	}
-	if s.Background != nil {
-		l = l.Background(lipgloss.Color(snglcolor.Hex((*(s.Background)))))
-	}
-	if words && ((s.FontWeight == "bold") || (s.FontWeight == "bolder")) {
-		l = l.Bold(true)
-	}
-	if (words && (s.FontWeight == "lighter")) || ((s.Opacity != nil) && ((*(s.Opacity)) < 1.0)) {
-		l = l.Faint(true)
-	}
-	if words && ((s.FontStyle == "italic") || (s.FontStyle == "oblique")) {
-		l = l.Italic(true)
-	}
-	if (s.TextAlign == "center") || (s.TextAlign == "right") {
-		var __lt0 lipgloss.Position
-		switch s.TextAlign {
-		case "center":
-			__lt0 = lipgloss.Center
-		case "right":
-			__lt0 = lipgloss.Right
-		default:
-			__lt0 = lipgloss.Left
-		}
-		l = l.AlignHorizontal(__lt0)
-	}
-	var __lt2 bool
-	if s.BorderWidth != nil {
-		var __lt1 float64
-		if s.BorderWidth == nil {
-			__lt1 = 0.0
-		} else {
-			__lt1 = ((*(s.BorderWidth)).Px + (16.0 * ((*(s.BorderWidth)).Em + (*(s.BorderWidth)).Rem)))
-		}
-		__lt2 = (__lt1 > 0.0)
-	} else {
-		__lt2 = ((((s.BorderStyle == "solid") || (s.BorderStyle == "dashed")) || (s.BorderStyle == "dotted")) || (s.BorderStyle == "double"))
-	}
-	if __lt2 {
-		var __lt3 lipgloss.Border
-		switch s.BorderStyle {
-		case "double":
-			__lt3 = lipgloss.DoubleBorder()
-		case "dashed", "dotted":
-			__lt3 = tui.DashedBorder()
-		default:
-			var __lt4 lipgloss.Border
-			if s.BorderRadius != nil {
-				__lt4 = lipgloss.RoundedBorder()
-			} else {
-				__lt4 = lipgloss.NormalBorder()
-			}
-			__lt3 = __lt4
-		}
-		l = l.Border(__lt3)
-		if s.BorderColor != nil {
-			l = l.BorderForeground(lipgloss.Color(snglcolor.Hex((*(s.BorderColor)))))
-		}
-	}
-	var __lt6 *Measurement
-	if s.MarginTop != nil {
-		__lt6 = s.MarginTop
-	} else {
-		var __lt5 *Measurement
-		if s.MarginY != nil {
-			__lt5 = s.MarginY
-		} else {
-			__lt5 = s.Margin
-		}
-		__lt6 = __lt5
-	}
-	l = l.MarginTop(int(((PxOf(__lt6) / 16.0) + 0.5)))
-	var __lt8 *Measurement
-	if s.MarginRight != nil {
-		__lt8 = s.MarginRight
-	} else {
-		var __lt7 *Measurement
-		if s.MarginX != nil {
-			__lt7 = s.MarginX
-		} else {
-			__lt7 = s.Margin
-		}
-		__lt8 = __lt7
-	}
-	l = l.MarginRight(int(((PxOf(__lt8) / 8.0) + 0.5)))
-	var __lt10 *Measurement
-	if s.MarginBottom != nil {
-		__lt10 = s.MarginBottom
-	} else {
-		var __lt9 *Measurement
-		if s.MarginY != nil {
-			__lt9 = s.MarginY
-		} else {
-			__lt9 = s.Margin
-		}
-		__lt10 = __lt9
-	}
-	l = l.MarginBottom(int(((PxOf(__lt10) / 16.0) + 0.5)))
-	var __lt12 *Measurement
-	if s.MarginLeft != nil {
-		__lt12 = s.MarginLeft
-	} else {
-		var __lt11 *Measurement
-		if s.MarginX != nil {
-			__lt11 = s.MarginX
-		} else {
-			__lt11 = s.Margin
-		}
-		__lt12 = __lt11
-	}
-	l = l.MarginLeft(int(((PxOf(__lt12) / 8.0) + 0.5)))
-	var __lt14 *Measurement
-	if s.PaddingTop != nil {
-		__lt14 = s.PaddingTop
-	} else {
-		var __lt13 *Measurement
-		if s.PaddingY != nil {
-			__lt13 = s.PaddingY
-		} else {
-			__lt13 = s.Padding
-		}
-		__lt14 = __lt13
-	}
-	l = l.PaddingTop(int(((PxOf(__lt14) / 16.0) + 0.5)))
-	var __lt16 *Measurement
-	if s.PaddingRight != nil {
-		__lt16 = s.PaddingRight
-	} else {
-		var __lt15 *Measurement
-		if s.PaddingX != nil {
-			__lt15 = s.PaddingX
-		} else {
-			__lt15 = s.Padding
-		}
-		__lt16 = __lt15
-	}
-	l = l.PaddingRight(int(((PxOf(__lt16) / 8.0) + 0.5)))
-	var __lt18 *Measurement
-	if s.PaddingBottom != nil {
-		__lt18 = s.PaddingBottom
-	} else {
-		var __lt17 *Measurement
-		if s.PaddingY != nil {
-			__lt17 = s.PaddingY
-		} else {
-			__lt17 = s.Padding
-		}
-		__lt18 = __lt17
-	}
-	l = l.PaddingBottom(int(((PxOf(__lt18) / 16.0) + 0.5)))
-	var __lt20 *Measurement
-	if s.PaddingLeft != nil {
-		__lt20 = s.PaddingLeft
-	} else {
-		var __lt19 *Measurement
-		if s.PaddingX != nil {
-			__lt19 = s.PaddingX
-		} else {
-			__lt19 = s.Padding
-		}
-		__lt20 = __lt19
-	}
-	l = l.PaddingLeft(int(((PxOf(__lt20) / 8.0) + 0.5)))
-	if s.Width != nil {
-		l = l.Width(CellsOf(s.Width))
-	}
-	if s.Height != nil {
-		l = l.Height(RowsOf(s.Height))
-	}
-	if s.MaxWidth != nil {
-		l = l.MaxWidth(CellsOf(s.MaxWidth))
-	}
-	if (s.MaxHeight != nil) || (s.MaxLines != nil) {
-		var __lt21 int
-		if s.MaxLines == nil {
-			__lt21 = 0
-		} else {
-			__lt21 = ((*(s.MaxLines)) + l.GetVerticalFrameSize())
-		}
-		l = l.MaxHeight(LineCap(RowsOf(s.MaxHeight), __lt21))
-	}
-	return l
-}
-
-func PxOf(m__l0 *Measurement) float64 {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	return __lt0
-}
-
-func CellsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 8))
-	}
-	return __lt1
-}
-
-func RowsOf(m__l0 *Measurement) int {
-	var __lt0 float64
-	if m__l0 == nil {
-		__lt0 = 0.0
-	} else {
-		__lt0 = ((*(m__l0)).Px + (16.0 * ((*(m__l0)).Em + (*(m__l0)).Rem)))
-	}
-	var px float64 = __lt0
-	var __lt1 int
-	if px <= 0.0 {
-		__lt1 = 0
-	} else {
-		__lt1 = max(1, (int(px) / 16))
-	}
-	return __lt1
-}
-
-func LineCap(height__l0 int, lines int) int {
-	var __lt1 int
-	if height__l0 == 0 {
-		__lt1 = lines
-	} else {
-		var __lt0 int
-		if lines == 0 {
-			__lt0 = height__l0
-		} else {
-			__lt0 = min(height__l0, lines)
-		}
-		__lt1 = __lt0
-	}
-	return __lt1
-}
-
 func (m *Model) __focusNext() {
 	if m.__focusID == 0 {
 		m.__focusID = 1
-	} else {
-		if m.__focusID == 1 {
-			m.__focusID = 2
-		} else {
-			if m.__focusID == 2 {
-				m.__focusID = 0
-			}
-		}
+	} else if m.__focusID == 1 {
+		m.__focusID = 2
+	} else if m.__focusID == 2 {
+		m.__focusID = 0
 	}
 }
 
 func (m *Model) __focusPrev() {
 	if m.__focusID == 0 {
 		m.__focusID = 2
-	} else {
-		if m.__focusID == 1 {
-			m.__focusID = 0
-		} else {
-			if m.__focusID == 2 {
-				m.__focusID = 1
-			}
-		}
+	} else if m.__focusID == 1 {
+		m.__focusID = 0
+	} else if m.__focusID == 2 {
+		m.__focusID = 1
 	}
-}
-
-func (m Model) Path() string {
-	return m.path
-}
-
-func (m Model) SetPath(v string) Model {
-	m.path = v
-	m.widget0.SetValue(m.path)
-	return m
-}
-
-type setPathMsg struct{ value string }
-
-func SetPathCmd(v string) tea.Cmd {
-	return func() tea.Msg { return setPathMsg{value: v} }
-}
-
-func (m Model) Ident1() string {
-	return m.ident1
-}
-
-func (m Model) SetIdent1(v string) Model {
-	m.ident1 = v
-	m.widget1.SetValue(m.ident1)
-	return m
-}
-
-type setIdent1Msg struct{ value string }
-
-func SetIdent1Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setIdent1Msg{value: v} }
-}
-
-func (m Model) Ident2() string {
-	return m.ident2
-}
-
-func (m Model) SetIdent2(v string) Model {
-	m.ident2 = v
-	m.widget2.SetValue(m.ident2)
-	return m
-}
-
-type setIdent2Msg struct{ value string }
-
-func SetIdent2Cmd(v string) tea.Cmd {
-	return func() tea.Msg { return setIdent2Msg{value: v} }
-}
-
-func (m Model) Visible__inst0() bool {
-	return m.visible__inst0
-}
-
-func (m Model) SetVisible__inst0(v bool) Model {
-	m.visible__inst0 = v
-	return m
-}
-
-type setVisible__inst0Msg struct{ value bool }
-
-func SetVisible__inst0Cmd(v bool) tea.Cmd {
-	return func() tea.Msg { return setVisible__inst0Msg{value: v} }
 }
 
 func (m Model) Init() tea.Cmd {
@@ -503,16 +106,7 @@ func (m Model) Init() tea.Cmd {
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
 	var cmd tea.Cmd
-	_ = cmd
 	switch msg := msg.(type) {
-	case setPathMsg:
-		m = m.SetPath(msg.value)
-	case setIdent1Msg:
-		m = m.SetIdent1(msg.value)
-	case setIdent2Msg:
-		m = m.SetIdent2(msg.value)
-	case setVisible__inst0Msg:
-		m = m.SetVisible__inst0(msg.value)
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
@@ -526,10 +120,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		switch {
 		case msg.Code == 'c' && msg.Mod == tea.ModCtrl:
-			if m.visible__inst0 {
-				m.visible__inst0 = false
+			if m.visible {
+				m.visible = false
 			}
-			if !(m.visible__inst0) {
+			if !m.visible {
 				return m, tea.Quit
 			}
 			return m, nil
@@ -617,36 +211,34 @@ func (m Model) __press(s snglStop) tea.Cmd {
 func (m Model) View() tea.View {
 	m.__clicks.Reset()
 	var content string
-	if m.visible__inst0 {
-		contentLook := BoxLook(Style{Padding: snglSome(Measurement{Px: 1}), FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true)
-		contentW, _ := tui.Inner(contentLook, tui.Avail(m.width), m.height)
+	if m.visible {
 		var contentChildren []string
 		var content_0 string
 		var content_0Children []string
 		var content_0_0 string
-		content_0_0 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(m.widget0.View())
+		content_0_0 = m.widget0.View()
 		content_0_0 = m.__clicks.Mark(snglStop{slot: 0, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_0_0)
 		content_0Children = append(content_0Children, content_0_0)
 		var content_0_1 string
-		content_0_1 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(m.widget1.View())
+		content_0_1 = m.widget1.View()
 		content_0_1 = m.__clicks.Mark(snglStop{slot: 1, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_0_1)
 		content_0Children = append(content_0Children, content_0_1)
 		var content_0_2 string
-		content_0_2 = BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true).Render(m.widget2.View())
+		content_0_2 = m.widget2.View()
 		content_0_2 = m.__clicks.Mark(snglStop{slot: 2, pos: 0, press: false, key: tea.KeyPressMsg{}}, content_0_2)
 		content_0Children = append(content_0Children, content_0_2)
 		content_0 = lipgloss.JoinHorizontal(lipgloss.Top, content_0Children...)
 		contentChildren = append(contentChildren, content_0)
 		var content_1 string
-		if !m.entry().Found && (m.entry().Error != "") {
+		if !m.entry().Found && m.entry().Error != "" {
 			var content_1Children []string
 			var content_1_0 string
-			content_1_0Text := fmt.Sprint("Not found")
-			content_1_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_1_0Text).Render(content_1_0Text)
+			content_1_0Text := "Not found"
+			content_1_0 = tui.Within(lipgloss.NewStyle().Bold(true), tui.Avail(m.width), content_1_0Text).Render(content_1_0Text)
 			content_1Children = append(content_1Children, content_1_0)
 			var content_1_1 string
-			content_1_1Text := fmt.Sprint(m.entry().Error)
-			content_1_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_1_1Text).Render(content_1_1Text)
+			content_1_1Text := m.entry().Error
+			content_1_1 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")), tui.Avail(m.width), content_1_1Text).Render(content_1_1Text)
 			content_1Children = append(content_1Children, content_1_1)
 			content_1 = lipgloss.JoinVertical(lipgloss.Left, content_1Children...)
 		}
@@ -657,36 +249,35 @@ func (m Model) View() tea.View {
 		if m.entry().Kind == "index" {
 			var content_2Children []string
 			var content_2_0 string
-			content_2_0Text := fmt.Sprint(m.entry().Index.Title)
-			content_2_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_0Text).Render(content_2_0Text)
+			content_2_0Text := m.entry().Index.Title
+			content_2_0 = tui.Within(lipgloss.NewStyle().Bold(true), tui.Avail(m.width), content_2_0Text).Render(content_2_0Text)
 			content_2Children = append(content_2Children, content_2_0)
 			var content_2_1 string
-			content_2_1Text := fmt.Sprint(m.entry().Index.Description)
-			content_2_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 170, G: 170, B: 170, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_1Text).Render(content_2_1Text)
+			content_2_1Text := m.entry().Index.Description
+			content_2_1 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#aaaaaa")), tui.Avail(m.width), content_2_1Text).Render(content_2_1Text)
 			content_2Children = append(content_2Children, content_2_1)
 			var content_2_2 string
-			if m.entry().Index.IsNative && (m.entry().Index.NativeImportPath != "") {
-				content_2_2Text := fmt.Sprint(("Import: " + m.entry().Index.NativeImportPath))
-				content_2_2 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontFamily: "monospace", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_2Text).Render(content_2_2Text)
+			if m.entry().Index.IsNative && m.entry().Index.NativeImportPath != "" {
+				content_2_2Text := "Import: " + m.entry().Index.NativeImportPath
+				content_2_2 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")), tui.Avail(m.width), content_2_2Text).Render(content_2_2Text)
 			}
 			if content_2_2 != "" {
 				content_2Children = append(content_2Children, content_2_2)
 			}
 			var content_2_3 string
-			content_2_3Text := fmt.Sprint("")
-			content_2_3 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_3Text).Render(content_2_3Text)
+			content_2_3Text := ""
+			content_2_3 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2_3Text).Render(content_2_3Text)
 			content_2Children = append(content_2Children, content_2_3)
 			var content_2_4 string
-			content_2_4Text := fmt.Sprint("COMPONENTS")
-			content_2_4 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_4Text).Render(content_2_4Text)
+			content_2_4Text := "COMPONENTS"
+			content_2_4 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")).Bold(true), tui.Avail(m.width), content_2_4Text).Render(content_2_4Text)
 			content_2Children = append(content_2Children, content_2_4)
 			var content_2_5 string
 			var content_2_5Items []string
 			for _, c := range m.entry().Index.Components {
-				_ = c
 				var content_2_5Item string
-				content_2_5ItemText := fmt.Sprint(((("  " + c.Name) + " — ") + c.Doc))
-				content_2_5Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_5ItemText).Render(content_2_5ItemText)
+				content_2_5ItemText := "  " + c.Name + " — " + c.Doc
+				content_2_5Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2_5ItemText).Render(content_2_5ItemText)
 				content_2_5Items = append(content_2_5Items, content_2_5Item)
 			}
 			content_2_5 = tui.Spaced(false, lipgloss.Left, 0, content_2_5Items...)
@@ -694,20 +285,19 @@ func (m Model) View() tea.View {
 				content_2Children = append(content_2Children, content_2_5)
 			}
 			var content_2_6 string
-			content_2_6Text := fmt.Sprint("")
-			content_2_6 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_6Text).Render(content_2_6Text)
+			content_2_6Text := ""
+			content_2_6 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2_6Text).Render(content_2_6Text)
 			content_2Children = append(content_2Children, content_2_6)
 			var content_2_7 string
-			content_2_7Text := fmt.Sprint("TYPES")
-			content_2_7 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_7Text).Render(content_2_7Text)
+			content_2_7Text := "TYPES"
+			content_2_7 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")).Bold(true), tui.Avail(m.width), content_2_7Text).Render(content_2_7Text)
 			content_2Children = append(content_2Children, content_2_7)
 			var content_2_8 string
 			var content_2_8Items []string
 			for _, t__r1 := range m.entry().Index.Types {
-				_ = t__r1
 				var content_2_8Item string
-				content_2_8ItemText := fmt.Sprint(((("  " + t__r1.Name) + " — ") + t__r1.Doc))
-				content_2_8Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_8ItemText).Render(content_2_8ItemText)
+				content_2_8ItemText := "  " + t__r1.Name + " — " + t__r1.Doc
+				content_2_8Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2_8ItemText).Render(content_2_8ItemText)
 				content_2_8Items = append(content_2_8Items, content_2_8Item)
 			}
 			content_2_8 = tui.Spaced(false, lipgloss.Left, 0, content_2_8Items...)
@@ -715,20 +305,19 @@ func (m Model) View() tea.View {
 				content_2Children = append(content_2Children, content_2_8)
 			}
 			var content_2_9 string
-			content_2_9Text := fmt.Sprint("")
-			content_2_9 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_9Text).Render(content_2_9Text)
+			content_2_9Text := ""
+			content_2_9 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2_9Text).Render(content_2_9Text)
 			content_2Children = append(content_2Children, content_2_9)
 			var content_2_10 string
-			content_2_10Text := fmt.Sprint("ENUMS")
-			content_2_10 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_10Text).Render(content_2_10Text)
+			content_2_10Text := "ENUMS"
+			content_2_10 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")).Bold(true), tui.Avail(m.width), content_2_10Text).Render(content_2_10Text)
 			content_2Children = append(content_2Children, content_2_10)
 			var content_2_11 string
 			var content_2_11Items []string
 			for _, e := range m.entry().Index.Enums {
-				_ = e
 				var content_2_11Item string
-				content_2_11ItemText := fmt.Sprint(((("  " + e.Name) + " — ") + e.Doc))
-				content_2_11Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_11ItemText).Render(content_2_11ItemText)
+				content_2_11ItemText := "  " + e.Name + " — " + e.Doc
+				content_2_11Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2_11ItemText).Render(content_2_11ItemText)
 				content_2_11Items = append(content_2_11Items, content_2_11Item)
 			}
 			content_2_11 = tui.Spaced(false, lipgloss.Left, 0, content_2_11Items...)
@@ -736,20 +325,19 @@ func (m Model) View() tea.View {
 				content_2Children = append(content_2Children, content_2_11)
 			}
 			var content_2_12 string
-			content_2_12Text := fmt.Sprint("")
-			content_2_12 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_12Text).Render(content_2_12Text)
+			content_2_12Text := ""
+			content_2_12 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2_12Text).Render(content_2_12Text)
 			content_2Children = append(content_2Children, content_2_12)
 			var content_2_13 string
-			content_2_13Text := fmt.Sprint("FUNCTIONS")
-			content_2_13 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_13Text).Render(content_2_13Text)
+			content_2_13Text := "FUNCTIONS"
+			content_2_13 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")).Bold(true), tui.Avail(m.width), content_2_13Text).Render(content_2_13Text)
 			content_2Children = append(content_2Children, content_2_13)
 			var content_2_14 string
 			var content_2_14Items []string
 			for _, f := range m.entry().Index.Functions {
-				_ = f
 				var content_2_14Item string
-				content_2_14ItemText := fmt.Sprint(((("  " + f.Name) + " — ") + f.Doc))
-				content_2_14Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_14ItemText).Render(content_2_14ItemText)
+				content_2_14ItemText := "  " + f.Name + " — " + f.Doc
+				content_2_14Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2_14ItemText).Render(content_2_14ItemText)
 				content_2_14Items = append(content_2_14Items, content_2_14Item)
 			}
 			content_2_14 = tui.Spaced(false, lipgloss.Left, 0, content_2_14Items...)
@@ -757,20 +345,19 @@ func (m Model) View() tea.View {
 				content_2Children = append(content_2Children, content_2_14)
 			}
 			var content_2_15 string
-			content_2_15Text := fmt.Sprint("")
-			content_2_15 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_15Text).Render(content_2_15Text)
+			content_2_15Text := ""
+			content_2_15 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2_15Text).Render(content_2_15Text)
 			content_2Children = append(content_2Children, content_2_15)
 			var content_2_16 string
-			content_2_16Text := fmt.Sprint("CONSTANTS")
-			content_2_16 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_16Text).Render(content_2_16Text)
+			content_2_16Text := "CONSTANTS"
+			content_2_16 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")).Bold(true), tui.Avail(m.width), content_2_16Text).Render(content_2_16Text)
 			content_2Children = append(content_2Children, content_2_16)
 			var content_2_17 string
 			var content_2_17Items []string
 			for _, c := range m.entry().Index.Constants {
-				_ = c
 				var content_2_17Item string
-				content_2_17ItemText := fmt.Sprint(((("  " + c.Name) + " — ") + c.Doc))
-				content_2_17Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_17ItemText).Render(content_2_17ItemText)
+				content_2_17ItemText := "  " + c.Name + " — " + c.Doc
+				content_2_17Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2_17ItemText).Render(content_2_17ItemText)
 				content_2_17Items = append(content_2_17Items, content_2_17Item)
 			}
 			content_2_17 = tui.Spaced(false, lipgloss.Left, 0, content_2_17Items...)
@@ -778,20 +365,19 @@ func (m Model) View() tea.View {
 				content_2Children = append(content_2Children, content_2_17)
 			}
 			var content_2_18 string
-			content_2_18Text := fmt.Sprint("")
-			content_2_18 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_18Text).Render(content_2_18Text)
+			content_2_18Text := ""
+			content_2_18 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2_18Text).Render(content_2_18Text)
 			content_2Children = append(content_2Children, content_2_18)
 			var content_2_19 string
-			content_2_19Text := fmt.Sprint("DATA")
-			content_2_19 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_19Text).Render(content_2_19Text)
+			content_2_19Text := "DATA"
+			content_2_19 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")).Bold(true), tui.Avail(m.width), content_2_19Text).Render(content_2_19Text)
 			content_2Children = append(content_2Children, content_2_19)
 			var content_2_20 string
 			var content_2_20Items []string
 			for _, d := range m.entry().Index.Data {
-				_ = d
 				var content_2_20Item string
-				content_2_20ItemText := fmt.Sprint(((("  " + d.Name) + " — ") + d.Doc))
-				content_2_20Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_2_20ItemText).Render(content_2_20ItemText)
+				content_2_20ItemText := "  " + d.Name + " — " + d.Doc
+				content_2_20Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_2_20ItemText).Render(content_2_20ItemText)
 				content_2_20Items = append(content_2_20Items, content_2_20Item)
 			}
 			content_2_20 = tui.Spaced(false, lipgloss.Left, 0, content_2_20Items...)
@@ -807,24 +393,23 @@ func (m Model) View() tea.View {
 		if m.entry().Kind == "component" {
 			var content_3Children []string
 			var content_3_0 string
-			content_3_0Text := fmt.Sprint(m.entry().ComponentDoc.Name)
-			content_3_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_3_0Text).Render(content_3_0Text)
+			content_3_0Text := m.entry().ComponentDoc.Name
+			content_3_0 = tui.Within(lipgloss.NewStyle().Bold(true), tui.Avail(m.width), content_3_0Text).Render(content_3_0Text)
 			content_3Children = append(content_3Children, content_3_0)
 			var content_3_1 string
-			content_3_1Text := fmt.Sprint(m.entry().ComponentDoc.Doc)
-			content_3_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_3_1Text).Render(content_3_1Text)
+			content_3_1Text := m.entry().ComponentDoc.Doc
+			content_3_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_3_1Text).Render(content_3_1Text)
 			content_3Children = append(content_3Children, content_3_1)
 			var content_3_2 string
-			content_3_2Text := fmt.Sprint("PROPS")
-			content_3_2 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_3_2Text).Render(content_3_2Text)
+			content_3_2Text := "PROPS"
+			content_3_2 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")).Bold(true), tui.Avail(m.width), content_3_2Text).Render(content_3_2Text)
 			content_3Children = append(content_3Children, content_3_2)
 			var content_3_3 string
 			var content_3_3Items []string
 			for _, p := range m.entry().ComponentDoc.Props {
-				_ = p
 				var content_3_3Item string
-				content_3_3ItemText := fmt.Sprint(((((("  " + p.Name) + "  ") + p.Type) + "  ") + p.Doc))
-				content_3_3Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_3_3ItemText).Render(content_3_3ItemText)
+				content_3_3ItemText := "  " + p.Name + "  " + p.Type + "  " + p.Doc
+				content_3_3Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_3_3ItemText).Render(content_3_3ItemText)
 				content_3_3Items = append(content_3_3Items, content_3_3Item)
 			}
 			content_3_3 = tui.Spaced(false, lipgloss.Left, 0, content_3_3Items...)
@@ -832,16 +417,15 @@ func (m Model) View() tea.View {
 				content_3Children = append(content_3Children, content_3_3)
 			}
 			var content_3_4 string
-			content_3_4Text := fmt.Sprint("SLOTS")
-			content_3_4 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_3_4Text).Render(content_3_4Text)
+			content_3_4Text := "SLOTS"
+			content_3_4 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")).Bold(true), tui.Avail(m.width), content_3_4Text).Render(content_3_4Text)
 			content_3Children = append(content_3Children, content_3_4)
 			var content_3_5 string
 			var content_3_5Items []string
 			for _, sl := range m.entry().ComponentDoc.Slots {
-				_ = sl
 				var content_3_5Item string
-				content_3_5ItemText := fmt.Sprint(((((("  " + sl.Name) + "  ") + sl.Type) + "  ") + sl.Doc))
-				content_3_5Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_3_5ItemText).Render(content_3_5ItemText)
+				content_3_5ItemText := "  " + sl.Name + "  " + sl.Type + "  " + sl.Doc
+				content_3_5Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_3_5ItemText).Render(content_3_5ItemText)
 				content_3_5Items = append(content_3_5Items, content_3_5Item)
 			}
 			content_3_5 = tui.Spaced(false, lipgloss.Left, 0, content_3_5Items...)
@@ -849,16 +433,15 @@ func (m Model) View() tea.View {
 				content_3Children = append(content_3Children, content_3_5)
 			}
 			var content_3_6 string
-			content_3_6Text := fmt.Sprint("EVENTS")
-			content_3_6 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_3_6Text).Render(content_3_6Text)
+			content_3_6Text := "EVENTS"
+			content_3_6 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")).Bold(true), tui.Avail(m.width), content_3_6Text).Render(content_3_6Text)
 			content_3Children = append(content_3Children, content_3_6)
 			var content_3_7 string
 			var content_3_7Items []string
 			for _, e := range m.entry().ComponentDoc.Events {
-				_ = e
 				var content_3_7Item string
-				content_3_7ItemText := fmt.Sprint(((((("  @" + e.Name) + "  ") + e.Payload) + "  ") + e.Doc))
-				content_3_7Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_3_7ItemText).Render(content_3_7ItemText)
+				content_3_7ItemText := "  @" + e.Name + "  " + e.Payload + "  " + e.Doc
+				content_3_7Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_3_7ItemText).Render(content_3_7ItemText)
 				content_3_7Items = append(content_3_7Items, content_3_7Item)
 			}
 			content_3_7 = tui.Spaced(false, lipgloss.Left, 0, content_3_7Items...)
@@ -874,24 +457,23 @@ func (m Model) View() tea.View {
 		if m.entry().Kind == "type" {
 			var content_4Children []string
 			var content_4_0 string
-			content_4_0Text := fmt.Sprint(m.entry().TypeDoc.Name)
-			content_4_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_4_0Text).Render(content_4_0Text)
+			content_4_0Text := m.entry().TypeDoc.Name
+			content_4_0 = tui.Within(lipgloss.NewStyle().Bold(true), tui.Avail(m.width), content_4_0Text).Render(content_4_0Text)
 			content_4Children = append(content_4Children, content_4_0)
 			var content_4_1 string
-			content_4_1Text := fmt.Sprint(m.entry().TypeDoc.Doc)
-			content_4_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_4_1Text).Render(content_4_1Text)
+			content_4_1Text := m.entry().TypeDoc.Doc
+			content_4_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_4_1Text).Render(content_4_1Text)
 			content_4Children = append(content_4Children, content_4_1)
 			var content_4_2 string
-			content_4_2Text := fmt.Sprint("FIELDS")
-			content_4_2 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_4_2Text).Render(content_4_2Text)
+			content_4_2Text := "FIELDS"
+			content_4_2 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")).Bold(true), tui.Avail(m.width), content_4_2Text).Render(content_4_2Text)
 			content_4Children = append(content_4Children, content_4_2)
 			var content_4_3 string
 			var content_4_3Items []string
 			for _, f := range m.entry().TypeDoc.Fields {
-				_ = f
 				var content_4_3Item string
-				content_4_3ItemText := fmt.Sprint(((("  " + f.Name) + "  ") + f.Type))
-				content_4_3Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_4_3ItemText).Render(content_4_3ItemText)
+				content_4_3ItemText := "  " + f.Name + "  " + f.Type
+				content_4_3Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_4_3ItemText).Render(content_4_3ItemText)
 				content_4_3Items = append(content_4_3Items, content_4_3Item)
 			}
 			content_4_3 = tui.Spaced(false, lipgloss.Left, 0, content_4_3Items...)
@@ -899,16 +481,15 @@ func (m Model) View() tea.View {
 				content_4Children = append(content_4Children, content_4_3)
 			}
 			var content_4_4 string
-			content_4_4Text := fmt.Sprint("METHODS")
-			content_4_4 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_4_4Text).Render(content_4_4Text)
+			content_4_4Text := "METHODS"
+			content_4_4 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")).Bold(true), tui.Avail(m.width), content_4_4Text).Render(content_4_4Text)
 			content_4Children = append(content_4Children, content_4_4)
 			var content_4_5 string
 			var content_4_5Items []string
 			for _, m__r5 := range m.entry().TypeDoc.Methods {
-				_ = m__r5
 				var content_4_5Item string
-				content_4_5ItemText := fmt.Sprint(((("  ." + m__r5.Short) + "  ") + m__r5.Doc))
-				content_4_5Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_4_5ItemText).Render(content_4_5ItemText)
+				content_4_5ItemText := "  ." + m__r5.Short + "  " + m__r5.Doc
+				content_4_5Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_4_5ItemText).Render(content_4_5ItemText)
 				content_4_5Items = append(content_4_5Items, content_4_5Item)
 			}
 			content_4_5 = tui.Spaced(false, lipgloss.Left, 0, content_4_5Items...)
@@ -924,20 +505,19 @@ func (m Model) View() tea.View {
 		if m.entry().Kind == "enum" {
 			var content_5Children []string
 			var content_5_0 string
-			content_5_0Text := fmt.Sprint(m.entry().EnumDoc.Name)
-			content_5_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_5_0Text).Render(content_5_0Text)
+			content_5_0Text := m.entry().EnumDoc.Name
+			content_5_0 = tui.Within(lipgloss.NewStyle().Bold(true), tui.Avail(m.width), content_5_0Text).Render(content_5_0Text)
 			content_5Children = append(content_5Children, content_5_0)
 			var content_5_1 string
-			content_5_1Text := fmt.Sprint(m.entry().EnumDoc.Doc)
-			content_5_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_5_1Text).Render(content_5_1Text)
+			content_5_1Text := m.entry().EnumDoc.Doc
+			content_5_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_5_1Text).Render(content_5_1Text)
 			content_5Children = append(content_5Children, content_5_1)
 			var content_5_2 string
 			var content_5_2Items []string
 			for _, m__r7 := range m.entry().EnumDoc.Members {
-				_ = m__r7
 				var content_5_2Item string
-				content_5_2ItemText := fmt.Sprint(("  • " + m__r7.Name))
-				content_5_2Item = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_5_2ItemText).Render(content_5_2ItemText)
+				content_5_2ItemText := "  • " + m__r7.Name
+				content_5_2Item = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_5_2ItemText).Render(content_5_2ItemText)
 				content_5_2Items = append(content_5_2Items, content_5_2Item)
 			}
 			content_5_2 = tui.Spaced(false, lipgloss.Left, 0, content_5_2Items...)
@@ -953,16 +533,16 @@ func (m Model) View() tea.View {
 		if m.entry().Kind == "func" {
 			var content_6Children []string
 			var content_6_0 string
-			content_6_0Text := fmt.Sprint(m.entry().FuncDoc.Name)
-			content_6_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_6_0Text).Render(content_6_0Text)
+			content_6_0Text := m.entry().FuncDoc.Name
+			content_6_0 = tui.Within(lipgloss.NewStyle().Bold(true), tui.Avail(m.width), content_6_0Text).Render(content_6_0Text)
 			content_6Children = append(content_6Children, content_6_0)
 			var content_6_1 string
-			content_6_1Text := fmt.Sprint(m.entry().FuncDoc.Signature)
-			content_6_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontFamily: "monospace", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_6_1Text).Render(content_6_1Text)
+			content_6_1Text := m.entry().FuncDoc.Signature
+			content_6_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_6_1Text).Render(content_6_1Text)
 			content_6Children = append(content_6Children, content_6_1)
 			var content_6_2 string
-			content_6_2Text := fmt.Sprint(m.entry().FuncDoc.Doc)
-			content_6_2 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_6_2Text).Render(content_6_2Text)
+			content_6_2Text := m.entry().FuncDoc.Doc
+			content_6_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_6_2Text).Render(content_6_2Text)
 			content_6Children = append(content_6Children, content_6_2)
 			content_6 = lipgloss.JoinVertical(lipgloss.Left, content_6Children...)
 		}
@@ -973,16 +553,16 @@ func (m Model) View() tea.View {
 		if m.entry().Kind == "value" {
 			var content_7Children []string
 			var content_7_0 string
-			content_7_0Text := fmt.Sprint(m.entry().ValueDoc.Name)
-			content_7_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_7_0Text).Render(content_7_0Text)
+			content_7_0Text := m.entry().ValueDoc.Name
+			content_7_0 = tui.Within(lipgloss.NewStyle().Bold(true), tui.Avail(m.width), content_7_0Text).Render(content_7_0Text)
 			content_7Children = append(content_7Children, content_7_0)
 			var content_7_1 string
-			content_7_1Text := fmt.Sprint(m.entry().ValueDoc.Type)
-			content_7_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", Color: snglSome(color.NRGBA{R: 136, G: 136, B: 136, A: 255}), FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_7_1Text).Render(content_7_1Text)
+			content_7_1Text := m.entry().ValueDoc.Type
+			content_7_1 = tui.Within(lipgloss.NewStyle().Foreground(lipgloss.Color("#888888")), tui.Avail(m.width), content_7_1Text).Render(content_7_1Text)
 			content_7Children = append(content_7Children, content_7_1)
 			var content_7_2 string
-			content_7_2Text := fmt.Sprint(m.entry().ValueDoc.Doc)
-			content_7_2 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_7_2Text).Render(content_7_2Text)
+			content_7_2Text := m.entry().ValueDoc.Doc
+			content_7_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_7_2Text).Render(content_7_2Text)
 			content_7Children = append(content_7Children, content_7_2)
 			content_7 = lipgloss.JoinVertical(lipgloss.Left, content_7Children...)
 		}
@@ -993,16 +573,16 @@ func (m Model) View() tea.View {
 		if m.entry().Kind == "prop" {
 			var content_8Children []string
 			var content_8_0 string
-			content_8_0Text := fmt.Sprint(((m.entry().PropDoc.ComponentName + ".") + m.entry().PropDoc.Name))
-			content_8_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_8_0Text).Render(content_8_0Text)
+			content_8_0Text := m.entry().PropDoc.ComponentName + "." + m.entry().PropDoc.Name
+			content_8_0 = tui.Within(lipgloss.NewStyle().Bold(true), tui.Avail(m.width), content_8_0Text).Render(content_8_0Text)
 			content_8Children = append(content_8Children, content_8_0)
 			var content_8_1 string
-			content_8_1Text := fmt.Sprint(m.entry().PropDoc.Type)
-			content_8_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_8_1Text).Render(content_8_1Text)
+			content_8_1Text := m.entry().PropDoc.Type
+			content_8_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_8_1Text).Render(content_8_1Text)
 			content_8Children = append(content_8Children, content_8_1)
 			var content_8_2 string
-			content_8_2Text := fmt.Sprint(m.entry().PropDoc.Doc)
-			content_8_2 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_8_2Text).Render(content_8_2Text)
+			content_8_2Text := m.entry().PropDoc.Doc
+			content_8_2 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_8_2Text).Render(content_8_2Text)
 			content_8Children = append(content_8Children, content_8_2)
 			content_8 = lipgloss.JoinVertical(lipgloss.Left, content_8Children...)
 		}
@@ -1013,12 +593,12 @@ func (m Model) View() tea.View {
 		if m.entry().Kind == "field" {
 			var content_9Children []string
 			var content_9_0 string
-			content_9_0Text := fmt.Sprint(((m.entry().FieldDoc.Type + ".") + m.entry().FieldDoc.Name))
-			content_9_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_9_0Text).Render(content_9_0Text)
+			content_9_0Text := m.entry().FieldDoc.Type + "." + m.entry().FieldDoc.Name
+			content_9_0 = tui.Within(lipgloss.NewStyle().Bold(true), tui.Avail(m.width), content_9_0Text).Render(content_9_0Text)
 			content_9Children = append(content_9Children, content_9_0)
 			var content_9_1 string
-			content_9_1Text := fmt.Sprint(m.entry().FieldDoc.Expr)
-			content_9_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_9_1Text).Render(content_9_1Text)
+			content_9_1Text := m.entry().FieldDoc.Expr
+			content_9_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_9_1Text).Render(content_9_1Text)
 			content_9Children = append(content_9Children, content_9_1)
 			content_9 = lipgloss.JoinVertical(lipgloss.Left, content_9Children...)
 		}
@@ -1029,12 +609,12 @@ func (m Model) View() tea.View {
 		if m.entry().Kind == "member" {
 			var content_10Children []string
 			var content_10_0 string
-			content_10_0Text := fmt.Sprint(((m.entry().MemberDoc.EnumName + ".") + m.entry().MemberDoc.Name))
-			content_10_0 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "bold", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_10_0Text).Render(content_10_0Text)
+			content_10_0Text := m.entry().MemberDoc.EnumName + "." + m.entry().MemberDoc.Name
+			content_10_0 = tui.Within(lipgloss.NewStyle().Bold(true), tui.Avail(m.width), content_10_0Text).Render(content_10_0Text)
 			content_10Children = append(content_10Children, content_10_0)
 			var content_10_1 string
-			content_10_1Text := fmt.Sprint(m.entry().MemberDoc.Doc)
-			content_10_1 = tui.Within(BoxLook(Style{FlexDirection: "unset", AlignItems: "unset", JustifyContent: "unset", Position: "unset", FontWeight: "unset", FontStyle: "unset", TextAlign: "unset", WhiteSpace: "unset", BorderStyle: "unset", Display: "unset", ListStyleType: "unset"}, true), contentW, content_10_1Text).Render(content_10_1Text)
+			content_10_1Text := m.entry().MemberDoc.Doc
+			content_10_1 = tui.Within(lipgloss.NewStyle(), tui.Avail(m.width), content_10_1Text).Render(content_10_1Text)
 			content_10Children = append(content_10Children, content_10_1)
 			content_10 = lipgloss.JoinVertical(lipgloss.Left, content_10Children...)
 		}
@@ -1042,7 +622,6 @@ func (m Model) View() tea.View {
 			contentChildren = append(contentChildren, content_10)
 		}
 		content = lipgloss.JoinVertical(lipgloss.Left, contentChildren...)
-		content = tui.Paint(contentLook, content)
 	}
 	content = m.__clicks.Scan(content, 0, 0)
 	v := tea.NewView(content)

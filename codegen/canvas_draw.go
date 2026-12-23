@@ -214,7 +214,7 @@ func collectCanvases(stmts []ir.Stmt, out *[]Canvas) {
 
 // nodeEnumProp is an enum-valued prop as the member name, or "" when absent.
 func nodeEnumProp(pkg *ir.Package, n *ir.NodeInst, name string) string {
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if p.Name != name {
 			continue
 		}
@@ -239,11 +239,11 @@ func enumMemberAt(pkg *ir.Package, n *ir.NodeInst, name string, lit *ir.Literal)
 	if n.Component.In(pkg) == nil || lit.Type == nil || lit.Type.Kind != ir.TypeInt {
 		return "", false
 	}
-	for _, p := range n.Component.In(pkg).Props {
-		if p.Name != name || p.Type == nil || p.Type.Kind != ir.TypeEnum {
+	for p := range n.Component.In(pkg).ValueProps() {
+		if p.Name != name || p.Holds() == nil || p.Holds().Kind != ir.TypeEnum {
 			continue
 		}
-		ed, ok := p.Type.Decl.In(pkg).(*ir.EnumDef)
+		ed, ok := p.Holds().Decl.In(pkg).(*ir.EnumDef)
 		i, err := strconv.Atoi(lit.Value)
 		if !ok || err != nil || i < 0 || i >= len(ed.Members) {
 			return "", false

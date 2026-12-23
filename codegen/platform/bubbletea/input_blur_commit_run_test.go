@@ -12,11 +12,11 @@ ui.app {
     var committed = ""
 
     ui.vbox {
-        ui.input(:value=memo, @change(v) {
+        ui.input(value=&memo, @change(v) {
             changes += 1
             committed = v
         })
-        ui.input(:value=away)
+        ui.input(value=&away)
     }
 }
 `

@@ -42,14 +42,14 @@ component main ui.node {
     ui.button #load(text="load", @click { ready = true })
     ui.button #drop(text="drop", @click { about = false })
     if ready {
-        ui.tabs #tabs(:selected=tab) {
+        ui.tabs #tabs(selected=&tab) {
             if about {
                 ui.tab(label="About") {
                     ui.text #flavor(value=note)
                 }
             }
             ui.tab(label="Kinds") {
-                ui.select(:value=kind) {
+                ui.select(value=&kind) {
                     ui.choice(label="Red", value="Red")
                     ui.choice(label="Green", value="Green")
                 }

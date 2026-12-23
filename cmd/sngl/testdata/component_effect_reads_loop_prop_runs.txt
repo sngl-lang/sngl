@@ -34,8 +34,8 @@ component greeter(name string) ui.node {
     ui.text(value=name)
 }
 
-component counter(name string, :value int) ui.node {
-    effect(on=value, @update(v) { log.push("{name}={v}") })
+component counter(name string, value ref[int] = 0) ui.node {
+    effect(on=*value, @update(v) { log.push("{name}={v}") })
     ui.text(value=name)
 }
 
@@ -59,7 +59,7 @@ component rows ui.node {
 
     ui.vbox {
         for var &row = rows {
-            counter(name=row.name, :value=row.n)
+            counter(name=row.name, value=&row.n)
         }
     }
 }

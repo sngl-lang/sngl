@@ -12,7 +12,7 @@ import . "sngl:test"
 // var propagates to the checkbox.
 component main node {
     var on = false
-    checkbox(:checked=on, label="Enable")
+    checkbox(checked=&on, label="Enable")
 }
 
 func testCheckboxToggles(t Test, c main) {

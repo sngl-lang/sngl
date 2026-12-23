@@ -145,16 +145,7 @@ func _iconGlyph(icon string) string {
 }
 
 func (m *Model) __focusShown() bool {
-	if m.__focusID == 0 {
-		return true
-	}
-	if m.__focusID == 1 {
-		return true
-	}
 	if m.__focusID == 2 {
-		return false
-	}
-	if m.__focusID == 3 {
 		return false
 	}
 	return true
@@ -192,16 +183,10 @@ func (m *Model) __focusNext() {
 	if !m.__focusShown() {
 		m.__focusStepNext()
 	}
-	if !m.__focusShown() {
-		m.__focusStepNext()
-	}
 }
 
 func (m *Model) __focusPrev() {
 	m.__focusStepPrev()
-	if !m.__focusShown() {
-		m.__focusStepPrev()
-	}
 	if !m.__focusShown() {
 		m.__focusStepPrev()
 	}

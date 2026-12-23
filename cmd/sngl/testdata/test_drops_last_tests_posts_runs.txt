@@ -47,7 +47,7 @@ component page ui.node {
     var answered = 0
     var spun = 0
 
-    async.query(on="one", fetch=lookup, :value=answer)
+    async.query(on="one", fetch=lookup, value=&answer)
     if asking {
         for var i = seq.count(20) {
             async.query(on="{i}", fetch=lookup, @load(got) {

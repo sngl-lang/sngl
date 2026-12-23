@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"duckfam.us/sngl/ast"
+	"duckfam.us/sngl/internal/lower"
 	"duckfam.us/sngl/ir"
 )
 
@@ -156,7 +157,7 @@ func (r *reducer) run(stmts []ir.Stmt) (ret ir.Expr, ok bool) {
 		case *ir.Return:
 			return r.value(n.Value), true
 		case *ir.If:
-			cond, settled := boolLiteral(r.value(n.Cond))
+			cond, settled := lower.BoolLiteral(r.value(n.Cond))
 			if !settled {
 				return nil, false
 			}

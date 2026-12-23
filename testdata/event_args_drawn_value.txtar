@@ -26,14 +26,14 @@ struct entry {
     n int
 }
 
-component row(n int, @pick(at int)) ui.node {
+component row(n int, pick func(at int) = null) ui.node {
     ui.button #hit(text="{n}", @click { pick(n) })
 }
 
 // Android draws the row with a host widget and no context of its own, as the
 // Cog Feed's queue row does, so nothing keeps the override from being spliced
 // into each copy.
-component row[android.platform](n, @pick) {
+component row[android.platform](n, pick) {
     android.Button #hit(
         onClick = func() { pick(n) },
         modifier = android.modifier,

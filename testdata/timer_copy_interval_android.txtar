@@ -19,7 +19,7 @@ import ui "sngl:ui"
 component main ui.node {
     var idx = 0
     var ticks = [0, 0]
-    ui.tabs(:selected=idx) {
+    ui.tabs(selected=&idx) {
         ui.tab(label="One") {
             for var i, n = ticks {
                 time.timer(interval=20ms, @tick {

@@ -55,7 +55,7 @@ component main ui.node {
     var day option[time.date] = null
     var seen = "none"
     ui.vbox {
-        ui.select #pick(:value=fruit, @change(v) { picks += 1 }) {
+        ui.select #pick(value=&fruit, @change(v) { picks += 1 }) {
             for var f = fruits {
                 ui.choice(label=f, value=f)
             }
@@ -64,7 +64,7 @@ component main ui.node {
             on = v
             flips += 1
         })
-        ui.tabs #tabs(:selected=idx, @change(i) { changed = i }) {
+        ui.tabs #tabs(selected=&idx, @change(i) { changed = i }) {
             ui.tab(label="One") {
                 ui.text(value="first")
             }
@@ -72,13 +72,13 @@ component main ui.node {
                 ui.text(value="second")
             }
         }
-        ui.tree(:selected=node, expanded=[0]) {
+        ui.tree(selected=&node, expanded=[0]) {
             ui.treeItem(label="src") {
                 ui.treeItem(label="main.sngl")
             }
             ui.treeItem(label="README")
         }
-        ui.datepicker(:value=day, @change(v) { seen = v == null ? "no day" : "day" })
+        ui.datepicker(value=&day, @change(v) { seen = v == null ? "no day" : "day" })
         ui.text #status(value="{fruit} {on} {idx} {node}")
     }
 }
@@ -317,7 +317,7 @@ sha256:cb3d055c35461d446076f3685de8399d
   ]
 }
 -- testrun/win32/go/app.sngl/main/3 --
-sha256:999b0f1b948064e2091f1372dc487d3e
+sha256:738826c719747f756c3a2b5c19ef1b6a
 {
   "results": [
     {

@@ -39,7 +39,7 @@ component detail node {
     var name = "apricot"
     var length option[int] = null
     var loading = false
-    async.query(on=name, fetch=lookup, :value=length, :pending=loading)
+    async.query(on=name, fetch=lookup, value=&length, pending=&loading)
     button #fig(text="fig", @click { name = "fig" })
     button #slow(text="slow", @click { name = "slow" })
 }
@@ -48,7 +48,7 @@ component dropped node {
     var shown = true
     var answer option[int] = null
     if shown {
-        async.query(on="slow", fetch=lookup, :value=answer)
+        async.query(on="slow", fetch=lookup, value=&answer)
     }
     button #hide(text="hide", @click { shown = false })
 }
@@ -70,7 +70,7 @@ func testLatestWins(t Test, c detail) {
 
 component row(name string) node {
     var length option[int] = null
-    async.query(on=name, fetch=lookup, :value=length)
+    async.query(on=name, fetch=lookup, value=&length)
     button #pick(text=name, @click { picked = length != null ? length : -1 })
 }
 
@@ -104,7 +104,7 @@ func quick(name string, life async.Lifetime) async.Result[int] {
 
 component quickRow(name string) node {
     var length option[int] = null
-    async.query(on=name, fetch=quick, :value=length)
+    async.query(on=name, fetch=quick, value=&length)
     button #pick(text=name, @click { picked = length != null ? length : -1 })
 }
 

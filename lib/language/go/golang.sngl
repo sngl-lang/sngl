@@ -171,25 +171,25 @@ enum Cgo {
 component language(
     // Go toolchain version emitted in generated go.mod files. Unset takes the
     // host's own go.mod line, and 1.23 where there is none.
-    const goVersion     string,
+    goVersion     const string,
     // Extra text appended verbatim to temp module go.mod files written by
     // platform test runners. Typical use: a `replace
     // duckfam.us/sngl => /path/to/repo` directive so generated
     // code that imports SNGL runtime packages (pkg/go/i18n, …) resolves
     // locally instead of via the public proxy.
-    const goModExtra    string,
+    goModExtra    const string,
     // How Go calls C.
-    const cgo           Cgo = Cgo.wrapper,
+    cgo           const Cgo = Cgo.wrapper,
     // Names a program's declaration is renamed away from in generated Go: Go's
     // keywords and predeclared identifiers, and what every Go target's code
     // declares beside a program's.
-    const reservedWords list[string] = [
+    reservedWords const list[string] = [
         ...keywords,
         ...predeclared,
         ...imports,
         ...emitted,
     ],
-    const platforms     ...component build.platform,
+    platforms     const ...component build.platform,
 ) build.language
 
 // An executable a Go build writes: a root of a file, holding the host that
@@ -203,24 +203,24 @@ component language(
 #[gen.name("go")]
 const component main(
     // Display name for the app, and the binary's own.
-    const name        string,
+    name        const string,
     // Path to a launcher icon (SVG or PNG), relative to the project dir.
-    const icon        string,
+    icon        const string,
     // Short description of the app.
-    const description string,
+    description const string,
     // Semantic version string.
-    const version     string,
+    version     const string,
     // Emit `//line` directives naming the SNGL source.
-    const maps        bool,
+    maps        const bool,
     // Emit Go tests beside the application code.
-    const test        bool,
+    test        const bool,
     // Go toolchain version emitted in the generated go.mod.
-    const goVersion   string,
+    goVersion   const string,
     // Extra text appended verbatim to the generated go.mod.
-    const goModExtra  string,
+    goModExtra  const string,
     // How Go calls C.
-    const cgo         Cgo = Cgo.wrapper,
-    programs          ...component build.program,
+    cgo         const Cgo = Cgo.wrapper,
+    programs    ...component build.program,
 ) root {
     gen.run(@run(dir, args) {
         var cmd = [buildModule(dir, dir + ".app", goVersion, goModExtra)]
@@ -246,18 +246,18 @@ const component main(
 #[gen.name("go", library=true)]
 component library(
     // The Go package the generated code declares.
-    const package    string,
+    package    const string,
     // Emit `//line` directives naming the SNGL source.
-    const maps       bool,
+    maps       const bool,
     // Emit Go tests beside the application code.
-    const test       bool,
+    test       const bool,
     // Go toolchain version emitted in the generated go.mod.
-    const goVersion  string,
+    goVersion  const string,
     // Extra text appended verbatim to the generated go.mod.
-    const goModExtra string,
+    goModExtra const string,
     // How Go calls C.
-    const cgo        Cgo = Cgo.wrapper,
-    programs         ...component build.program,
+    cgo        const Cgo = Cgo.wrapper,
+    programs   ...component build.program,
 ) root {}
 
 // Builds the module the build wrote to dir into the binary out, and returns
@@ -463,7 +463,7 @@ struct DrawEvent {
 }
 
 #[marks.intrinsic("go:draw")]
-component draw(@draw(e DrawEvent)) shapes.shape
+component draw(draw func(e DrawEvent) = null) shapes.shape
 
 // What a `drawSource` paints a carried or fetched image with: the context, and
 // the URL its source names.
@@ -478,9 +478,9 @@ struct SourceEvent {
 // and clips to it, and `@leave`. The size in their payload is the drawing's.
 #[marks.intrinsic("go:drawSource")]
 component drawSource(
-    @url(e SourceEvent),
-    @enter(e DrawEvent),
-    @leave(e DrawEvent),
+    url    func(e SourceEvent) = null,
+    enter  func(e DrawEvent) = null,
+    leave  func(e DrawEvent) = null,
     source ...component family.one[ui.imageSource],
 ) shapes.shape
 

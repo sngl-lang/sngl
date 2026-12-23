@@ -103,7 +103,7 @@ body { font-family: system-ui, sans-serif; }
     <img id="__n1" data-sngl-id="__n1" alt=""/>
   </span>
   <div style="display:flex;flex-direction:column" data-sngl-id="avatar">
-    <span data-sngl-slot="0" style="display:contents"></span>
+    <span style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;text-align:center;background-color:#cccccc;border-radius:20px">JD</span>
   </div>
   <button id="$4" data-sngl-id="grow">
     <span>grow</span>
@@ -149,52 +149,11 @@ window.__sngl_boot = () => {
   if (typeof window !== "undefined") {
     Object.assign(window, { red });
   }
-  var __slot0 = [];
-  var __rendering0 = false;
-  var __renderAgain0 = false;
   function _canvasDraw0(ctx) {
     ctx.save();
     ctx.fillStyle = "rgba(255,0,0,1)";
     ctx.fillRect(0, 0, state.w__inst0, 20);
     ctx.restore();
-  }
-  function __renderSlot0(parent) {
-    if (__rendering0) {
-      __renderAgain0 = true;
-    } else {
-      __rendering0 = true;
-      __renderAgain0 = true;
-      try {
-        while (__renderAgain0) {
-          __renderAgain0 = false;
-          let __place0_prev = __slot0;
-          let __place0_i = 0;
-          __slot0 = [];
-          let __n2 = document.createElement("span");
-          __n2.textContent = "JD";
-          __n2.setAttribute("style", "display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;text-align:center;background-color:#cccccc;border-radius:20px");
-          __n2.addEventListener("click", () => {
-          });
-          let __place0_i_ref0 = null;
-          if (__place0_i < __place0_prev.length) {
-            __place0_i_ref0 = __place0_prev[__place0_i];
-          }
-          if (__place0_i_ref0 === __n2) {
-            __place0_i = __place0_i + 1;
-          } else {
-            parent.insertBefore(__n2, __place0_i_ref0);
-          }
-          __slot0.push(__n2);
-          for (const __place0_prev_e of __place0_prev) {
-            if (__slot0.indexOf(__place0_prev_e) < 0) {
-              parent.removeChild(__place0_prev_e);
-            }
-          }
-        }
-      } finally {
-        __rendering0 = false;
-      }
-    }
   }
   function _snglImageDraw(el, w, h, draw) {
     const c = el._snglCanvas || (el._snglCanvas = document.createElement("canvas"));
@@ -243,8 +202,6 @@ window.__sngl_boot = () => {
   var $4 = document.getElementById("$4");
   var $7 = document.getElementById("$7");
   var __n1 = document.querySelector('[data-sngl-id="__n1"]');
-  var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
-  __renderSlot0(__slotAnchor_0);
   $4.addEventListener("click", function() {
     state.w__inst0 = state.w__inst0 + 5;
     state.url__inst0 = "/b.png";
@@ -261,7 +218,7 @@ window.__sngl_boot = () => {
 </script>
 </body></html>
 -- run/none/html --
-pass sha256:2cf2c7e219f2c491553f000342a79a24
+pass sha256:a0489269787a13e1a1bb9f0442967de1
 -- testrun/html/none/component_browser_paint.sngl/lengths/1 --
 sha256:724b7dfaf2714b0eee8b21e2d0af230d
 {
@@ -273,7 +230,7 @@ sha256:724b7dfaf2714b0eee8b21e2d0af230d
   ]
 }
 -- testrun/html/none/component_browser_paint.sngl/sources/1 --
-sha256:5b95970bff60a20cd281b13ffb01e6f1
+sha256:c544865fd7fc8b4b8a6bf46dcf7876a8
 {
   "results": [
     {

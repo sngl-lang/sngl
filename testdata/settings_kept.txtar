@@ -13,8 +13,8 @@ var language option[string] = null
 var count option[int] = null
 
 component prefs ui.node {
-    settings.kept(name="language", default="English", :value=language)
-    settings.kept(name="count", default=1, :value=count)
+    settings.kept(name="language", default="English", value=&language)
+    settings.kept(name="count", default=1, value=&count)
 }
 
 component app ui.node {

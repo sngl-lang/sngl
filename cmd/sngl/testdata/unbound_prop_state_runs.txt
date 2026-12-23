@@ -75,7 +75,7 @@ component main node {
     var items = ["a", "b"]
     vbox {
         checkbox #box(label="alone")
-        text #shown(value=box.checked ? "on" : "off")
+        text #shown(value=*box.checked ? "on" : "off")
         checkbox #start(checked=true, label="starts on")
         for var it = items {
             checkbox #row(label=it)
@@ -84,20 +84,20 @@ component main node {
 }
 
 func testReadOffTheHandle(t Test, c main) {
-    t.assert(c.box.checked == false)
+    t.assert(*c.box.checked == false)
     t.assert(c.shown.value == "off")
     c.box.change(true)
-    t.assert(c.box.checked == true)
+    t.assert(*c.box.checked == true)
     t.assert(c.shown.value == "on")
-    t.assert(c.start.checked == true)
+    t.assert(*c.start.checked == true)
     c.start.change(false)
-    t.assert(c.start.checked == false)
+    t.assert(*c.start.checked == false)
 }
 
 func testEachRowKeepsItsOwn(t Test, c main) {
     c.row[1].change(true)
-    t.assert(c.row[0].checked == false)
-    t.assert(c.row[1].checked == true)
+    t.assert(*c.row[0].checked == false)
+    t.assert(*c.row[1].checked == true)
 }
 
 app {

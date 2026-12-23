@@ -469,6 +469,9 @@ func prepareForLaunch(pkg *ir.Package, cfg Config, root string) ([]codegen.FileA
 	if err := optimize.Optimize(pkg, optCfg); err != nil {
 		return nil, fmt.Errorf("optimize for tests: %w", err)
 	}
+	if err := lower.DropUnreadLocals(pkg, feats); err != nil {
+		return nil, fmt.Errorf("lower for tests: %w", err)
+	}
 	var assets []codegen.FileAsset
 	for _, fa := range optCfg.FileAssets {
 		assets = append(assets, codegen.FileAsset{SrcPath: fa.SrcPath, OutPath: fa.OutPath, Data: fa.Data})

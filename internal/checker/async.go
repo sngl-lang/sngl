@@ -115,10 +115,6 @@ func collectLambdaFuncs(stmts []ir.Stmt, out *[]*ir.Func, seen map[*ir.Func]bool
 		case *ir.For:
 			collectLambdasInExpr(x.Iter, out, seen)
 			collectLambdaFuncs(x.Body, out, seen)
-		case *ir.Emit:
-			for _, a := range x.Args {
-				collectLambdasInExpr(a.Value, out, seen)
-			}
 		}
 	}
 }

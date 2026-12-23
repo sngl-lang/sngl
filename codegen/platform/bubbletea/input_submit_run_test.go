@@ -9,7 +9,7 @@ ui.app {
     var text = ""
     var order = ""
 
-    ui.input(:value=text, @change(v) { order = order + "c" }, @submit { order = order + "s" })
+    ui.input(value=&text, @change(v) { order = order + "c" }, @submit { order = order + "s" })
 }
 `
 

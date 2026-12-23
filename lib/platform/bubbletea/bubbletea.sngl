@@ -15,20 +15,20 @@ import gen "sngl:x/gen"
 #[gen.name("bubbletea")]
 component program(
     // Emit companion test files.
-    const tests         bool,
+    tests         const bool,
     // The names its generated code keeps from the program's, in place of the
     // platform's own list.
-    const reservedNames list[string],
-    surfaces            ...component ui.surface,
+    reservedNames const list[string],
+    surfaces      ...component ui.surface,
 ) build.program {}
 
 // The generic root on bubbletea: a Go binary running this platform, drawing
 // one window.
-component ui.app[platform](name, icon, description, version, title, canGoBack, @error, @back, @key, content) {
+component ui.app[platform](name, icon, description, version, title, canGoBack, error, back, key, content) {
     var visible = true
     go.main(name=name, icon=icon, description=description, version=version) {
         program {
-            ui.window(title=title, :visible=visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
+            ui.window(title=title, visible=&visible, canGoBack=canGoBack, @error(e) { error(e) }, @back { back() }, @key(e, stop) { key(e, stop) }) {
                 content
             }
         }
@@ -49,22 +49,22 @@ component ui.app[platform](name, icon, description, version, title, canGoBack, @
 #[gen.native("bubbletea")]
 component platform(
     // Go package name for the generated files.
-    const package       string,
+    package       const string,
     // Where `sngl generate` writes this target's files, under its --out
     // directory; an absolute path is used as is. Unset writes them to --out
     // itself. `sngl run` and `sngl build` build in a directory of their own
     // and ignore it.
-    const out           string,
+    out           const string,
     // Emit a standalone main() or a library-style module.
-    const main          bool,
+    main          const bool,
     // Emit companion test files (default: true; set "false" to skip).
-    const tests         bool,
+    tests         const bool,
     // What its generated code introduces beside a program's names: the packages
     // it imports, the Model's own fields and the getters and setters a var
     // named `view`, `update`, `init` or `terminalSize` would collide with, and
     // the locals Update and View declare around the handler and view code they
     // hold.
-    const reservedNames list[string] = [
+    reservedNames const list[string] = [
         "tea",
         "lipgloss",
         "textinput",
@@ -160,7 +160,7 @@ struct Event {
 #[gen.renders(identity)]
 #[intrinsic("bubbletea:Layout")]
 component Layout(
-    const join JoinDir,
+    join       const JoinDir,
     look       Look,
     // Whether look draws anything (drawsBox): a Layout whose Style asks for
     // only a gap, a flex or where its children sit hands on the block it
@@ -190,41 +190,41 @@ component Layout(
     scroll     int = -1,
     // The end of a scrolling box's content coming within half a viewport of
     // being shown, as ui.scroll's `@reachEnd` says.
-    @reachEnd(),
+    reachEnd   func() = null,
     children   ...component,
 ) ui.node
 
 #[gen.renders(identity)]
 #[intrinsic("bubbletea:Styled")]
 component Styled(
-    content      string,
-    focus        Focus,
-    const events list[Event],
-    look         Look,
-    fit          Fit,
-    grow         float,
+    content string,
+    focus   Focus,
+    events  const list[Event],
+    look    Look,
+    fit     Fit,
+    grow    float,
     // Fired by the key an `events` record maps "change" to. A key press
     // carries nothing, so the override says here what the press reports.
-    @change,
+    change  func() = null,
     // Fired by the key an `events` record maps "click" to, for a Styled an
     // override writes beneath its root, which a call site's `@click` does
     // not land on.
-    @click(),
+    click   func() = null,
 ) ui.node
 
 #[gen.renders(identity)]
 #[intrinsic("bubbletea:Widget")]
 component Widget(
-    const model  Model,
-    focus        Focus,
-    const binds  list[Bind],
+    model       const Model,
+    focus       Focus,
+    binds       const list[Bind],
     // The key a click on the widget presses, as a Styled's: a select's opens
     // it. A widget given none, a text field, is only focused by one.
-    const events list[Event] = [],
-    placeholder  string,
-    look         Look,
-    fit          Fit,
-    grow         float,
+    events      const list[Event] = [],
+    placeholder string,
+    look        Look,
+    fit         Fit,
+    grow        float,
 
     // Operands for the `$\{name\}` tokens in this widget's Model strings. A
     // token names one of these props, so the set grows with the templates
@@ -237,9 +237,9 @@ component Widget(
     max     float,
     // The label a tui.Select holds, which a select's override converts to
     // and from its value: the widget knows its choices by label.
-    :choice string = "",
+    choice  ref[string] = "",
     // A choice made, by its label.
-    @change(value string),
+    change  func(value string) = null,
 ) ui.node
 
 #[gen.renders(identity)]
@@ -279,9 +279,9 @@ component Screen(
     visible   bool = true,
     title     string = "",
     canGoBack bool = false,
-    @closed(),
-    @back(),
-    @key(e ui.KeyPress, stop func()),
+    closed    func() = null,
+    back      func() = null,
+    key       func(e ui.KeyPress, stop func()) = null,
     content   ...component ui.node,
 ) ui.surface
 
@@ -295,12 +295,12 @@ component Screen(
 // the line holds and `hint` its placeholder.
 #[intrinsic("bubbletea:SearchLine")]
 component SearchLine(
-    searching bool,
-    query     string,
-    hint      string,
-    @searchOpen(open bool),
-    @searchInput(text string),
-    @search(text string),
+    searching   bool,
+    query       string,
+    hint        string,
+    searchOpen  func(open bool) = null,
+    searchInput func(text string) = null,
+    search      func(text string) = null,
 ) ui.node
 
 // The window's `@error` is the outermost boundary of what it renders, and
@@ -308,13 +308,13 @@ component SearchLine(
 // the search line does: opened, given the text and submitted; its keys are
 // how a test reaches the line itself. Its search state is named only under
 // `if searchable`, so a window that is not keeps no cell for it.
-const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, @error, @closed, @back, @key, @search, content, actions) {
-    Screen(visible=visible, title=title, canGoBack=canGoBack, @back { back() }, @key(e, stop) { key(e, stop) }, @closed {
-        visible = false
+const component ui.window[platform](title, visible, canGoBack, searchable, searching, query, searchHint, error, closed, back, key, search, content, actions) {
+    Screen(visible=*visible, title=title, canGoBack=canGoBack, @back { back() }, @key(e, stop) { key(e, stop) }, @closed {
+        *visible = false
         closed()
     }) {
         if searchable {
-            SearchLine(searching=searching, query=query, hint=searchHint, @searchOpen(open) { searching = open }, @searchInput(text) { query = text }, @search(text) { search(text) })
+            SearchLine(searching=*searching, query=*query, hint=searchHint, @searchOpen(open) { *searching = open }, @searchInput(text) { *query = text }, @search(text) { search(text) })
         }
         if actions.length() > 0 {
             ui.hbox(style={gap=4px, justifyContent=end}) {
@@ -330,8 +330,8 @@ const component ui.window[platform](title, visible, canGoBack, searchable, searc
 }
 
 func ui.window.search[platform](text) {
-    searching = true
-    query = text
+    *searching = true
+    *query = text
     search(text)
 }
 
@@ -368,7 +368,7 @@ const component ui.spacer[platform](style) {
 // A scroll is a box cut to the extent it is given, which the wheel over it
 // scrolls -- a drag is the terminal's, which selects text -- and PgUp and
 // PgDn page while focus is in it.
-const component ui.scroll[platform](style, direction, @reachEnd, content) {
+const component ui.scroll[platform](style, direction, reachEnd, content) {
     Layout(
         join = JoinDir.vertical,
         look = lookOf(style),
@@ -451,7 +451,7 @@ const func _iconGlyph(icon ui.Icon) string {
 // bar is joined over the panels' box, its bottom edge carried on to that box's
 // right edge: both grow across a row, a Layout having no stretch. Every panel
 // is drawn in the box and all but the selected one hidden.
-const component ui.tabs[platform](selected, variant, style, @change, items) {
+const component ui.tabs[platform](selected, variant, style, change, items) {
     Layout(join=JoinDir.vertical, look=lookOf(style), boxed=drawsBox(style), fit=fitOf(style.whiteSpace, style.display), grow=growOf(style.flex, style.display)) {
         Layout(join=JoinDir.horizontal, look=newStyle(), boxed=false) {
             for var k, t = items {
@@ -459,9 +459,9 @@ const component ui.tabs[platform](selected, variant, style, @change, items) {
                     content = t.label,
                     focus = Focus{enabled=!t.disabled},
                     events = [Event{on="click", key="enter"}],
-                    look = tabLook(k == selected, k == 0, t.disabled, string(variant)),
+                    look = tabLook(k == *selected, k == 0, t.disabled, string(variant)),
                     @click {
-                        selected = k
+                        *selected = k
                         change(k)
                     },
                 ) {}
@@ -473,7 +473,7 @@ const component ui.tabs[platform](selected, variant, style, @change, items) {
         Layout(join=JoinDir.horizontal, look=newStyle(), boxed=false) {
             Layout(join=JoinDir.vertical, look=tabPanel(string(variant)), grow=1.0) {
                 for var k, t = items {
-                    Layout(join=JoinDir.vertical, look=newStyle(), boxed=false, fit=Fit{hidden=k != selected}) {
+                    Layout(join=JoinDir.vertical, look=newStyle(), boxed=false, fit=Fit{hidden=k != *selected}) {
                         t.content
                     }
                 }
@@ -533,17 +533,17 @@ const component ui.input[platform](placeholder, focusable, style) {
     ) {}
 }
 
-const component ui.checkbox[platform](label, checked, focusable, style, @change) {
+const component ui.checkbox[platform](label, checked, focusable, style, change) {
     Styled(
-        content = (checked ? "[x]" : "[ ]") + (label == "" ? "" : " " + label),
+        content = (*checked ? "[x]" : "[ ]") + (label == "" ? "" : " " + label),
         focus = Focus{enabled=style.display != ui.Display.none, tab=focusable},
         events = [Event{on="change", key="space"}],
         look = lookOf(style),
         fit = fitOf(style.whiteSpace, style.display),
         grow = growOf(style.flex, style.display),
         @change {
-            checked = !checked
-            change(checked)
+            *checked = !*checked
+            change(*checked)
         },
     ) {}
 }
@@ -553,11 +553,11 @@ const component ui.checkbox[platform](label, checked, focusable, style, @change)
 // A radio is a row per choice, `(•)` beside the one holding `value` and
 // `( )` beside the rest, along `direction`; each is focused and chosen as a
 // checkbox is, with space.
-const component ui.radio[platform](value, disabled, direction, style, @change, options) {
+const component ui.radio[platform](value, disabled, direction, style, change, options) {
     // A choice of the option holding `v`, a row's or a test's.
     func pickValue(v T) {
-        if v != value {
-            value = v
+        if v != *value {
+            *value = v
             change(v)
         }
     }
@@ -566,7 +566,7 @@ const component ui.radio[platform](value, disabled, direction, style, @change, o
         Layout(join=JoinDir.horizontal, look=lookOf(style), boxed=drawsBox(style), fit=fitOf(style.whiteSpace, style.display), grow=growOf(style.flex, style.display), align=crossOf(style.alignItems), justify=justifyOf(style.justifyContent), spacing=spaceOf(style.gap, false)) {
             for var opt = options {
                 Styled(
-                    content = (opt.value == value ? "(•) " : "( ) ") + opt.label,
+                    content = (opt.value == *value ? "(•) " : "( ) ") + opt.label,
                     focus = Focus{enabled=!disabled && style.display != ui.Display.none, tab=true},
                     events = [Event{on="change", key="space"}],
                     @change { pickValue(opt.value) },
@@ -577,7 +577,7 @@ const component ui.radio[platform](value, disabled, direction, style, @change, o
         Layout(join=JoinDir.vertical, look=lookOf(style), boxed=drawsBox(style), fit=fitOf(style.whiteSpace, style.display), grow=growOf(style.flex, style.display), align=crossOf(style.alignItems), justify=justifyOf(style.justifyContent), spacing=spaceOf(style.gap, false)) {
             for var opt = options {
                 Styled(
-                    content = (opt.value == value ? "(•) " : "( ) ") + opt.label,
+                    content = (opt.value == *value ? "(•) " : "( ) ") + opt.label,
                     focus = Focus{enabled=!disabled && style.display != ui.Display.none, tab=true},
                     events = [Event{on="change", key="space"}],
                     @change { pickValue(opt.value) },
@@ -592,7 +592,7 @@ func ui.radio[T].change[platform](value) {
     pickValue(value)
 }
 
-const component ui.toggle[platform](label, checked, focusable, style, @change) {
+const component ui.toggle[platform](label, checked, focusable, style, change) {
     Styled(
         content = label,
         focus = Focus{enabled=style.display != ui.Display.none, tab=focusable},
@@ -601,8 +601,8 @@ const component ui.toggle[platform](label, checked, focusable, style, @change) {
         fit = fitOf(style.whiteSpace, style.display),
         grow = growOf(style.flex, style.display),
         @change {
-            checked = !checked
-            change(checked)
+            *checked = !*checked
+            change(*checked)
         },
     ) {}
 }
@@ -615,7 +615,7 @@ const component ui.toggle[platform](label, checked, focusable, style, @change) {
 // before it hands it on: handed on as the expression, it is spliced into the
 // call site's handler and computed again after that handler writes what
 // `value` reads.
-const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, @change) {
+const component ui.slider[platform](value, min, max, step, label, disabled, focusable, style, change) {
     Styled(
         content = (label != "" ? label + " " : "") + _sliderBar(value, min, max, 20),
         focus = Focus{enabled=!disabled && style.display != ui.Display.none, tab=focusable},
@@ -664,15 +664,15 @@ const func _sliderStep(value float, min float, max float, step float, dir float)
 // it starts. The widget knows its choices by label, so the override holds the
 // label it shows: the program's value is written to it, and a choice of a
 // label writes the value of the choice labeled so.
-component ui.select[platform](value, focusable, style, @change, options) {
-    var label = ui.choiceLabel(options, value)
+component ui.select[platform](value, focusable, style, change, options) {
+    var label = ui.choiceLabel(options, *value)
     // A choice of the label `l`, the widget's or a test's: the widget shows
     // it, and the value of the choice labeled so is the program's.
     func choose(l string) {
         label = l
         var at = ui.choiceLabeled(options, l)
-        if at >= 0 && options[at].value != value {
-            value = options[at].value
+        if at >= 0 && options[at].value != *value {
+            *value = options[at].value
             change(options[at].value)
         }
     }
@@ -688,15 +688,15 @@ component ui.select[platform](value, focusable, style, @change, options) {
         events = [Event{on="open", key="enter"}],
         binds = [Bind{prop="choice", get=".Value()", set=".SetValue"}],
         options = options.map(func(o) => o.label),
-        :choice = label,
+        choice = &label,
         look = lookOf(style),
         fit = fitOf(style.whiteSpace, style.display),
         grow = growOf(style.flex, style.display),
         @change(l) { choose(l) },
     ) {}
     // After the widget, which the call site's `#id` names.
-    effect(on={v=value, labels=options.map(func(o) => o.label).format("\n")}, @mount {
-        label = ui.choiceLabel(options, value)
+    effect(on={v=*value, labels=options.map(func(o) => o.label).format("\n")}, @mount {
+        label = ui.choiceLabel(options, *value)
     })
 }
 
@@ -811,7 +811,7 @@ const component ui.divider[platform](style) {
 // A card is a dark surface, as Material's filled card is. A clickable one is
 // a stop, marked `>` at its left while focused and blank otherwise, and a
 // click anywhere on it presses it.
-const component ui.card[platform](style, clickable, @click, content) {
+const component ui.card[platform](style, clickable, click, content) {
     Layout(join=JoinDir.horizontal, look=cardLook(lookOf(style)), fit=fitOf(style.whiteSpace, style.display), grow=growOf(style.flex, style.display), press=clickable) {
         if clickable {
             Styled(
@@ -970,10 +970,10 @@ const component ui.toolbar[platform](style, controls) {
 component Timer[F any](
     interval time.duration,
     enabled  bool,
-    @tick,
+    tick     func() = null,
 ) F
 
-const component time.timer[platform](interval, enabled, @tick) {
+const component time.timer[platform](interval, enabled, tick) {
     Timer(interval=interval, enabled=enabled, @tick { tick() }) {}
 }
 

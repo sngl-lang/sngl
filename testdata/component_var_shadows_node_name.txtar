@@ -180,14 +180,10 @@ import (
 type Model struct {
 	progress__inst0 float64
 	visible__inst0  bool
-	__slot0         []fyne.CanvasObject
-	__slot0_at      fyne.CanvasObject
-	__inst0_live    []*__child0Instance
-	__rendering0    bool
-	__renderAgain0  bool
 
-	__n1    *fynelayout.Toplevel
-	__n5    *fyne.Container
+	__n0    *fynelayout.Toplevel
+	__n3    *fyne.Container
+	__n1    *widget.Label
 	__n2    *widget.Label
 	__built bool
 }
@@ -197,11 +193,6 @@ func New() *Model {
 	m := &Model{}
 	m.progress__inst0 = 0.25
 	m.visible__inst0 = true
-	m.__slot0 = nil
-	m.__slot0_at = nil
-	m.__inst0_live = []*__child0Instance{}
-	m.__rendering0 = false
-	m.__renderAgain0 = false
 	return m
 }
 
@@ -262,7 +253,7 @@ func (m *Model) __n1_closed_handler() {
 
 func (m *Model) __n1_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
-	m.__n1.SetVisible(m.visible__inst0)
+	m.__n0.SetVisible(m.visible__inst0)
 }
 
 func (m *Model) Progress__inst0() float64 {
@@ -284,21 +275,23 @@ func (m *Model) SetVisible__inst0(v bool) {
 // BuildUI creates the widget tree and returns the first window's content.
 func (m *Model) BuildUI() fyne.CanvasObject {
 	if m.__built {
-		return m.__n1.Container
+		return m.__n0.Container
 	}
 	m.__built = true
-	m.__n1 = fynelayout.NewToplevel()
-	m.__n1.SetVisible(m.visible__inst0)
-	m.__n1.OnClosed = m.__n1_closed_handler
-	m.__n1.OnVisible = m.__n1_visible_handler
-	m.__n5 = fynelayout.NewVBox()
-	m.__renderSlot0(m.__n5)
+	m.__n0 = fynelayout.NewToplevel()
+	m.__n0.SetVisible(m.visible__inst0)
+	m.__n0.OnClosed = m.__n0_closed_handler
+	m.__n0.OnVisible = m.__n0_visible_handler
+	m.__n3 = fynelayout.NewVBox()
+	m.__n1 = widget.NewLabel("")
+	m.__n1.SetText(fmt.Sprint(m.progress__inst0))
+	m.__n3.Add(m.__n1)
 	m.__n2 = widget.NewLabel("")
 	m.__n2.SetText(fmt.Sprint(m.progress__inst0))
-	m.__n5.Add(m.__n2)
-	m.__n1.Add(m.__n5)
-	fynelayout.AppAttach(m.__n1)
-	return m.__n1.Container
+	m.__n3.Add(m.__n2)
+	m.__n0.Add(m.__n3)
+	fynelayout.AppAttach(m.__n0)
+	return m.__n0.Container
 }
 
 // __child0Instance is one live instance of the __child0 component.
@@ -351,14 +344,6 @@ import (
 	"unicode/utf8"
 	"unsafe"
 )
-
-func snglSome[T any](v T) *T {
-	return &v
-}
-
-func snglOptEq[T comparable](p *T, v T) bool {
-	return p != nil && *p == v
-}
 
 type _sizeRequest__result struct {
 	Out1 int
@@ -545,13 +530,9 @@ type snglState struct {
 	_heard          _HeardState
 	_holding        bool
 	_started        bool
-	__slot0         []cgo.Widget
-	__anchor0       cgo.Widget
-	__inst1_live    []*__child0__inst
-	__rendering0    bool
-	__renderAgain0  bool
+	__n0            cgo.Widget
+	__n3            cgo.Widget
 	__n1            cgo.Widget
-	__n5            cgo.Widget
 	__n2            cgo.Widget
 }
 
@@ -3303,7 +3284,7 @@ func __n1_key_handler() {
 	_rtKeyHeld(4)
 }
 
-func __n1_visible_handler(__visible bool) {
+func __n0_visible_handler(__visible bool) {
 	m.visible__inst0 = __visible
 	_rtToplevelSetVisible(m.__n1, m.visible__inst0)
 }
@@ -3340,10 +3321,6 @@ func snglInit() {
 	}}
 	m._holding = false
 	m._started = false
-	m.__slot0 = []cgo.Widget{}
-	m.__inst1_live = []*__child0__inst{}
-	m.__rendering0 = false
-	m.__renderAgain0 = false
 }
 
 func snglBuild() {
@@ -3359,13 +3336,12 @@ func snglBuild() {
 	m.__n2 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n2)), fmt.Sprint(m.progress__inst0))
 	_applyLook(m.__n2, Look{})
-	_rtBoxAppend(m.__n5, m.__n2)
-	_rtBoxAppend(m.__n1, m.__n5)
-	_appAttach(m.__n1)
+	_rtBoxAppend(m.__n3, m.__n2)
+	_rtBoxAppend(m.__n0, m.__n3)
+	_appAttach(m.__n0)
 }
 
 func snglTeardown() {
-	__snglTeardown()
 }
 
 func snglEntryMain(build func()) int {
@@ -3685,8 +3661,9 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n5" data-sngl-id="__n5" style="display:flex;flex-direction:column">
-  <span data-sngl-slot="0" style="display:contents"></span>
+<div style="display:flex;flex-direction:column">
+  <progress id="__n1" data-sngl-id="__n1" max="1">
+  </progress>
   <span id="__n2" data-sngl-id="__n2">
   </span>
 </div>
@@ -3783,13 +3760,11 @@ body { font-family: system-ui, sans-serif; }
     }
   }
   var __n2 = document.querySelector('[data-sngl-id="__n2"]');
-  var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
-  __renderSlot0(__slotAnchor_0);
   function __sngl_init() {
+    __n1.value = String(state.progress__inst0);
     __n2.textContent = String(state.progress__inst0);
   }
   __sngl_init();
-  window.addEventListener("pagehide", __snglTeardown);
 })();
 </script>
 </body></html>

@@ -43,8 +43,8 @@ func lowerBoundaryPassthrough(pkg *ir.Package, _ Features, _ Options) error {
 	_ = ir.Walk(pkg, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			for i := range x.Handlers {
-				if f := x.Handlers[i].Func; f != nil {
+			for h := range x.Handlers() {
+				if f := h.Func(); f != nil {
 					funcs[f] = true
 				}
 			}

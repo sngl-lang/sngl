@@ -10,7 +10,7 @@ signal fired on, Compose's `onCheckedChange` argument, and on bubbletea the
 override's own `!checked`.
 
 The override writes `checked` from that same value before it hands it on, and
-the write is the bound `:checked`'s write-back, so the binding reads what the
+the write is the bound `checked`'s write-back, so the binding reads what the
 host reported rather than toggling. A toggle assumed the event fires once per
 user flip, and fyne's `SetChecked` inside the box's own `OnChanged` fired it
 again, flipping the bound var back and forth until the stack ran out.
@@ -46,7 +46,7 @@ component main node {
     var lit = false
     var seen = "none"
     vbox {
-        checkbox #box(:checked=on, label="a", @change(e) { seen = "box {e} {on}" })
+        checkbox #box(checked=&on, label="a", @change(e) { seen = "box {e} {on}" })
         toggle #sw(checked=lit, label="b", @change(e) {
             lit = e
             seen = "sw {e}"

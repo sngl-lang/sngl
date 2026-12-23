@@ -87,12 +87,12 @@ component shell ui.surface {
 
     ui.window(title="t") {
         ui.vbox {
-            ui.select #drop(:value=pick) {
+            ui.select #drop(value=&pick) {
                 ui.choice(label="a", value="a")
                 ui.choice(label="b", value="b")
                 ui.choice(label="c", value="c")
             }
-            ui.datepicker #cal(:value=day)
+            ui.datepicker #cal(value=&day)
             ui.checkbox #check(label="c", checked=true)
             ui.toggle #flip(checked=false)
             ui.input #entry(value="hello")

@@ -337,7 +337,7 @@ import ui "sngl:ui"
 struct Service {}
 
 #[android.component(service)]
-component tuner(@tuned()) ui.node {
+component tuner(tuned func() = null) ui.node {
     #[kt.self]
     var self Service
 }

@@ -6,7 +6,7 @@ import ui "sngl:ui"
 
 var count = 0
 
-component rows(items list[string], const row component(item string) ui.node) ui.node {
+component rows(items list[string], row const component(item string) ui.node) ui.node {
     ui.vbox {
         for var it = items {
             row(it)
@@ -14,7 +14,7 @@ component rows(items list[string], const row component(item string) ui.node) ui.
     }
 }
 
-component card(caption string, const children ...component) ui.node {
+component card(caption string, children const ...component) ui.node {
     ui.vbox {
         ui.text(value=caption)
         children

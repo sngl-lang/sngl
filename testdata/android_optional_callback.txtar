@@ -14,7 +14,7 @@ component Box(
     onCheckedChange option[func(bool)] = null,
 ) ui.node
 
-component pick(@change(on bool)) ui.node {
+component pick(change func(on bool) = null) ui.node {
     Box(checked=false, onCheckedChange=change)
 }
 

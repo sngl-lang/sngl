@@ -16,16 +16,16 @@ import ui "sngl:ui"
 
 component card(label string, content ...component ui.node) card
 
-component deck(:shown int, cards ...component card) ui.node {
+component deck(shown ref[int] = 0, cards ...component card) ui.node {
     ui.hbox {
         for var k, c = cards {
             ui.button(text=c.label, @click {
-                shown = k
+                *shown = k
             })
         }
     }
     for var k, c = cards {
-        if k == shown {
+        if k == *shown {
             c.content
         }
     }
@@ -34,7 +34,7 @@ component deck(:shown int, cards ...component card) ui.node {
 ui.app {
     var shown = 0
     var hits = 0
-    deck(:shown=shown) {
+    deck(shown=&shown) {
         card(label="one") {
             ui.text(value="first")
         }

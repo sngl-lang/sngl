@@ -71,7 +71,7 @@ component strip ui.node {
     var idx = 0
     var changed = -1
 
-    ui.tabs #tabs(:selected=idx, @change(i) {
+    ui.tabs #tabs(selected=&idx, @change(i) {
         changed = i
     }) {
         ui.tab(label="One") {
@@ -90,7 +90,7 @@ component grows ui.node {
     var idx = 0
     var extra = false
 
-    ui.tabs #tabs(:selected=idx) {
+    ui.tabs #tabs(selected=&idx) {
         ui.tab(label="One") {
             ui.text(value="first panel")
         }
@@ -105,7 +105,7 @@ component grows ui.node {
 component pills ui.node {
     var idx = 0
 
-    ui.tabs(:selected=idx, variant=ui.TabsVariant.pills) {
+    ui.tabs(selected=&idx, variant=ui.TabsVariant.pills) {
         ui.tab(label="One") {
             ui.text(value="first panel")
         }

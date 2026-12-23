@@ -23,7 +23,7 @@ targets bubbletea fyne gtk4 html android
 import . "sngl:ui"
 import . "sngl:test"
 
-component Watch(tag string, @seen(v string)) node {
+component Watch(tag string, seen func(v string) = null) node {
     var n = 0
 
     vbox {

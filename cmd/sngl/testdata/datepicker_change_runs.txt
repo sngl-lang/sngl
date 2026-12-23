@@ -1,5 +1,5 @@
 # A test drives a datepicker on every target: `c.d.change(day)`
-# commits a date, which the `:value` binding writes back.
+# commits a date, which the `value` binding writes back.
 #
 # Each target's datepicker is an input with a value a test can put there:
 # html's date input, gtk4's GtkCalendar (the invoker selects the day, then
@@ -43,7 +43,7 @@ import time "sngl:time"
 
 component picker node {
     var picked option[time.date] = null
-    datepicker #d(:value=picked)
+    datepicker #d(value=&picked)
 }
 
 func testPick(t Test, c picker) {

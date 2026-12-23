@@ -41,13 +41,13 @@ func runWith(f func(int)) {
     f(7)
 }
 
-component direct(@fired) node {
+component direct(fired func() = null) node {
     effect(@mount {
         run(fired)
     })
 }
 
-component wrapped(@fired) node {
+component wrapped(fired func() = null) node {
     effect(@mount {
         run(func() {
             fired()
@@ -55,7 +55,7 @@ component wrapped(@fired) node {
     })
 }
 
-component carries(@fired(v int)) node {
+component carries(fired func(v int) = null) node {
     effect(@mount {
         runWith(fired)
     })

@@ -12,7 +12,7 @@ import . "sngl:test"
 // label changes the chosen node.
 component main node {
     var sel = ""
-    tree(:selected=sel) {
+    tree(selected=&sel) {
         treeItem(label="Documents") {
             treeItem(label="Taxes")
         }

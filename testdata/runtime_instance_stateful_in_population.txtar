@@ -20,7 +20,7 @@ targets bubbletea fyne gtk4 html android
 import . "sngl:test"
 import . "sngl:ui"
 
-component Counter(tag string, @seen(v string)) node {
+component Counter(tag string, seen func(v string) = null) node {
     var n = 0
 
     vbox {

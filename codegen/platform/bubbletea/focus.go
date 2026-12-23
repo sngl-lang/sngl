@@ -96,8 +96,8 @@ func nodeKeyHandler(pkg *ir.Package, n *ir.NodeInst, guard string) ([]ir.Stmt, b
 		if teaKeyGuard(ev.Key) != guard {
 			continue
 		}
-		if h := codegen.NodeHandler(n, ev.On); h != nil && h.Func != nil {
-			return h.Func.Block, true
+		if h := n.Handler(ev.On); h != nil {
+			return h.Block, true
 		}
 	}
 	return nil, false

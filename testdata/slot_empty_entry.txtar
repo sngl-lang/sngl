@@ -326,13 +326,13 @@ func (m *Model) __n0_visible_handler(__visible bool) {
 
 func (m *Model) show_click_handler() {
 	m.shown__inst0 = true
-	var __lt2 string
+	var __lt1 string
 	if !m.shown__inst0 {
-		__lt2 = "boxed empty"
+		__lt1 = "boxed empty"
 	} else {
-		__lt2 = "boxed full"
+		__lt1 = "boxed full"
 	}
-	m.__n1.SetText(__lt2)
+	m.__n1.SetText(__lt1)
 	m.__renderSlot0(m.__n0.Container)
 }
 
@@ -369,21 +369,20 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0.SetVisible(m.visible__inst0)
 	m.__n0.OnClosed = m.__n0_closed_handler
 	m.__n0.OnVisible = m.__n0_visible_handler
-	__lt0 := "boxed full"
 	m.__n3 = widget.NewLabel("")
-	m.__n3.SetText(__lt0)
+	m.__n3.SetText("boxed full")
 	m.__n0.Add(m.__n3)
 	m.__n4 = widget.NewLabel("")
 	m.__n4.SetText("inner")
 	m.__n0.Add(m.__n4)
-	var __lt1 string
+	var __lt0 string
 	if !m.shown__inst0 {
-		__lt1 = "boxed empty"
+		__lt0 = "boxed empty"
 	} else {
-		__lt1 = "boxed full"
+		__lt0 = "boxed full"
 	}
 	m.__n1 = widget.NewLabel("")
-	m.__n1.SetText(__lt1)
+	m.__n1.SetText(__lt0)
 	m.__n0.Add(m.__n1)
 	m.__renderSlot0(m.__n0.Container)
 	m.show = fynelayout.NewButton("", nil)
@@ -3490,11 +3489,11 @@ func __n0_visible_handler(__visible bool) {
 
 func Show_clicked_handler() {
 	m.shown__inst0 = true
-	var __lt2 string
+	var __lt1 string
 	if !m.shown__inst0 {
-		__lt2 = "boxed empty"
+		__lt1 = "boxed empty"
 	} else {
-		__lt2 = "boxed full"
+		__lt1 = "boxed full"
 	}
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n1)), __lt2)
 	__renderSlot0(m.__n0)
@@ -3520,7 +3519,6 @@ func snglBuild() {
 	_rtToplevelSetVisible(m.__n0, m.visible__inst0)
 	cgo.GObjectSetDataFull(cgo.Object(unsafe.Pointer(m.__n0)), "sngl-key", _KeyState{Run: __n0_key_handler})
 	_rtToplevelOnVisible(m.__n0, __n0_visible_handler)
-	__lt0 := "boxed full"
 	m.__n3 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n3)), __lt0)
 	_applyLook(m.__n3, Look{})
@@ -3529,11 +3527,11 @@ func snglBuild() {
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n4)), "inner")
 	_applyLook(m.__n4, Look{})
 	_rtBoxAppend(m.__n0, m.__n4)
-	var __lt1 string
+	var __lt0 string
 	if !m.shown__inst0 {
-		__lt1 = "boxed empty"
+		__lt0 = "boxed empty"
 	} else {
-		__lt1 = "boxed full"
+		__lt0 = "boxed full"
 	}
 	m.__n1 = _rtTextNew()
 	cgo.GtkLabelSetLabel(cgo.PGtkLabel(unsafe.Pointer(m.__n1)), __lt1)

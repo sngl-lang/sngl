@@ -26,12 +26,12 @@ stdout '^ok +1 tests, 0 failures$'
 import test "sngl:test"
 import ui "sngl:ui"
 
-component chip(label string, @tap()) ui.node {
+component chip(label string, tap func() = null) ui.node {
     ui.button(text=label, @click { tap() })
 }
 
 // The inner loop walks what the outer one bound.
-component grid(@open(name string)) ui.node {
+component grid(open func(name string) = null) ui.node {
     var cells = [["a", "b"], ["c", "d"]]
 
     ui.vbox {

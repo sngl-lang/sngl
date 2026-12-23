@@ -19,8 +19,8 @@ component attrs(
 // is bound under the name it was written with, so the names stay distinct
 // without a map to hold them.
 component surface(
-    @click(),
-    #[wildcard("on[A-Z][A-Za-z]*")] @event,
+    click func() = null,
+    #[wildcard("on[A-Z][A-Za-z]*")] event func() = null,
 ) node {
     text(value="x")
 }

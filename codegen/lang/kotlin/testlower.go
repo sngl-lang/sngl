@@ -92,6 +92,13 @@ func lowerTestStmt(s ir.Stmt, surf TestSurface, compRecvs map[string]bool, ctxCo
 		if line, ok := lowerInstanceRead(n.Call, surf, compRecvs); ok {
 			return []string{"composeTestRule.runOnUiThread {", "    " + line, "}", testIdleLine}
 		}
+		// The function a call site gave a func prop, called where the test
+		// calls the prop: it writes the program's state, as a handler does.
+		if n.Call != nil {
+			if _, ok := n.Call.Callee.(*ir.Lambda); ok {
+				return []string{"composeTestRule.runOnUiThread {", "    " + lowerTestExpr(n.Call, surf, compRecvs), "}", testIdleLine}
+			}
+		}
 		if c := n.Call; ir.IsTestMethodCall(c) {
 			if lines, ok := lowerTestSetContext(surf.Pkg, c, ctxCounts); ok {
 				return lines

@@ -30,13 +30,13 @@ component main node {
     var seen = "none"
     var clicks = 0
     vbox {
-        checkbox #box(:checked=on, label="a", @change(checked) { seen = "box {checked} {on}" })
+        checkbox #box(checked=&on, label="a", @change(checked) { seen = "box {checked} {on}" })
         toggle #sw(checked=lit, label="b", @change(checked) {
             lit = checked
             seen = "sw {checked}"
         })
-        input #field(:value=name, @input(value) { seen = "input {value} {name}" })
-        datepicker #day(:value=picked, @change(value) { seen = value == null ? "no day" : "day" })
+        input #field(value=&name, @input(value) { seen = "input {value} {name}" })
+        datepicker #day(value=&picked, @change(value) { seen = value == null ? "no day" : "day" })
         button #press(text="go", @click { clicks += 1 })
         text(value=seen)
     }

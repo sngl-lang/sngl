@@ -747,7 +747,7 @@ func (l *contextLowerer) visit(n ir.Node, s ir.DynScope) (ir.Node, error) {
 				// A copy per call: passSlotChildInstances repoints a read it
 				// lifts in place, and one node shared by two lifted bodies
 				// left the second reading the first's prop.
-				if !hasArgNamed(x.Props, paramName) {
+				if !x.HasProp(paramName) {
 					v, _, _ := s.Lookup(ctx)
 					x.Props = append(x.Props, ir.Arg{Name: paramName, Value: ir.CloneExprSharingDecls(v)})
 				}
@@ -926,17 +926,6 @@ func funcValueUnder(pkg *ir.Package, id *ir.Ident, fn *ir.Func, s ir.DynScope, p
 	return &ir.Lambda{Type: id.Type, Func: wrapper}
 }
 
-// hasArgNamed reports whether props already contains a named arg with the
-// given name.
-func hasArgNamed(props []ir.Arg, name string) bool {
-	for _, a := range props {
-		if a.Name == name {
-			return true
-		}
-	}
-	return false
-}
-
 // hasCallArgNamed reports whether args already contains a named arg with
 // the given name.
 func hasCallArgNamed(args []ir.CallArg, name string) bool {
@@ -958,20 +947,17 @@ func hasCallArgNamed(args []ir.CallArg, name string) bool {
 // miss writes one.
 //
 // Only a value that is safe to evaluate at every read (substitutable).
-func providedContextVars(pkg *ir.Package, comp *ir.Component, args []ir.Arg) map[*ir.Var]ir.Expr {
+func providedContextVars(pkg *ir.Package, comp *ir.Component, n *ir.NodeInst) map[*ir.Var]ir.Expr {
 	var out map[*ir.Var]ir.Expr
 	for _, v := range comp.Vars {
 		if !v.Synthesized || !strings.HasPrefix(v.Name, "__ctx_") {
 			continue
 		}
-		for _, arg := range args {
-			if arg.Name == v.Name && substitutable(pkg, v, arg.Value) {
-				if out == nil {
-					out = map[*ir.Var]ir.Expr{}
-				}
-				out[v] = arg.Value
-				break
+		if arg := n.PropArg(v.Name); arg != nil && substitutable(pkg, v, arg.Value) {
+			if out == nil {
+				out = map[*ir.Var]ir.Expr{}
 			}
+			out[v] = arg.Value
 		}
 	}
 	return out

@@ -101,7 +101,7 @@ func (env *Env) host(h *handles, n *Node, p *ir.NodeProtocol) error {
 
 // connectsAs is event under the name its host raises it by.
 func connectsAs(comp *ir.Component, event string) string {
-	for _, e := range comp.Events {
+	for e := range comp.Events() {
 		if e.Name == event && e.Connects != "" {
 			return e.Connects
 		}

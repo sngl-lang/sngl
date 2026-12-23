@@ -120,13 +120,13 @@ func propRenames(pkg *ir.Package, comp *ir.Component, node *ir.NodeInst) map[str
 		return nil
 	}
 	own := map[ir.Symbol]string{}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p.Sym != nil {
 			own[p.Sym] = p.Name
 		}
 	}
 	out := map[string]string{}
-	for _, arg := range node.Props {
+	for arg := range node.ValueProps() {
 		id, ok := arg.Value.(*ir.Ident)
 		if !ok || id.Sym.In(pkg) == nil {
 			continue
@@ -240,7 +240,7 @@ func fynePrimitiveNodes(pkg *ir.Package, stmts []ir.Stmt) []*ir.NodeInst {
 // here they are read straight off the checked node.
 func nodeProps(n *ir.NodeInst) map[string]ir.Expr {
 	out := map[string]ir.Expr{}
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		out[p.Name] = p.Value
 	}
 	return out

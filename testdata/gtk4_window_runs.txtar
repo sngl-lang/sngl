@@ -59,7 +59,7 @@ time.timer(interval=100ms, @tick {
 })
 
 component shell ui.surface {
-    ui.window(title=title, :visible=shown, @closed { closed += 1 }) {
+    ui.window(title=title, visible=&shown, @closed { closed += 1 }) {
         ui.text(value="first")
     }
     ui.window(title="Other") {

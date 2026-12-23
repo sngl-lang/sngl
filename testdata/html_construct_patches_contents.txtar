@@ -36,7 +36,7 @@ component seeded(#[macro.construct] start int) ui.node {
 ui.app(title="construct") {
     ui.button(text="big", @click { big = !big })
     html.element(tag=big ? "section" : "div") {
-        ui.input(:value=name)
+        ui.input(value=&name)
         ui.text(value=name)
     }
     ui.button(text="flip", @click { numbered = !numbered })
@@ -52,7 +52,7 @@ ui.app(title="construct") {
     if big {
         ui.vbox {
             seeded(start=k)
-            ui.input(:value=name)
+            ui.input(value=&name)
         }
     }
 }

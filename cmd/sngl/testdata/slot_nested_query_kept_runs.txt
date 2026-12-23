@@ -51,7 +51,7 @@ component page ui.node {
     var loads = 0
     var kind = "Red"
 
-    ui.tabs #tabs(:selected=tab) {
+    ui.tabs #tabs(selected=&tab) {
         ui.tab(label="First") {
             ui.text(value="first")
         }
@@ -60,7 +60,7 @@ component page ui.node {
                 for var title = ["dune", "war and peace"] {
                     async.query(on=title, fetch=func(t string, life async.Lifetime) => fetchBook(t), @load(got) { loads += 1 })
                 }
-                ui.select #pick(:value=kind) {
+                ui.select #pick(value=&kind) {
                     ui.choice(label="Red", value="Red")
                     ui.choice(label="Green", value="Green")
                 }

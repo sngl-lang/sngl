@@ -304,14 +304,14 @@ func constructProps(pkg *ir.Package, n *ir.NodeInst) []*ir.Arg {
 		return nil
 	}
 	var out []*ir.Arg
-	for i, p := range n.Props {
+	for p := range n.ValueProps() {
 		if p.Name == "" || !propIsConstruct(n.Component.In(pkg), p.Name) {
 			continue
 		}
 		if _, ok := p.Value.(*ir.Literal); ok {
 			continue
 		}
-		out = append(out, &n.Props[i])
+		out = append(out, p)
 	}
 	return out
 }
@@ -323,7 +323,7 @@ func propIsConst(comp *ir.Component, prop string) bool {
 	if comp == nil {
 		return false
 	}
-	for _, p := range comp.Props {
+	for p := range comp.ValueProps() {
 		if p != nil && p.Name == prop {
 			return p.Const
 		}
@@ -333,26 +333,14 @@ func propIsConst(comp *ir.Component, prop string) bool {
 
 // propIsConstruct reports whether comp declared prop with #[construct].
 func propIsConstruct(comp *ir.Component, prop string) bool {
-	if comp == nil {
-		return false
-	}
-	for _, p := range comp.Props {
-		if p != nil && p.Name == prop {
-			return p.Construct
-		}
-	}
-	return false
+	p := comp.PropNamed(prop)
+	return p != nil && p.Construct
 }
 
 // propValueType is the declared type of one of comp's props.
 func propValueType(comp *ir.Component, prop string) *ir.Type {
-	if comp == nil {
-		return nil
-	}
-	for _, p := range comp.Props {
-		if p != nil && p.Name == prop {
-			return p.Type
-		}
+	if p := comp.PropNamed(prop); p != nil {
+		return p.Holds()
 	}
 	return nil
 }
@@ -539,8 +527,8 @@ func (st *reactivityState) reuseOrCreate(si *slotInstance, n *ir.NodeInst, declS
 	// loop variable it was written under ran the closure the last render
 	// handed it, for the last key, when the mount answered at once.
 	reuse := []ir.Stmt{&ir.Assign{Target: curRef(), Op: ast.AssignSet, Value: held()}}
-	props := slices.Clone(n.Props)
-	slices.SortStableFunc(props, func(a, b ir.Arg) int {
+	props := slices.Collect(n.ValueProps())
+	slices.SortStableFunc(props, func(a, b *ir.Arg) int {
 		return boolOrder(!isFuncValued(a)) - boolOrder(!isFuncValued(b))
 	})
 	for _, p := range props {
@@ -638,7 +626,7 @@ func (st *reactivityState) reuseOrCreate(si *slotInstance, n *ir.NodeInst, declS
 }
 
 // isFuncValued reports whether a prop is handed a function: a handler.
-func isFuncValued(a ir.Arg) bool {
+func isFuncValued(a *ir.Arg) bool {
 	t := a.Value.ExprType()
 	return t != nil && t.Kind == ir.TypeFunc
 }
@@ -751,7 +739,7 @@ func (st *reactivityState) recreateStatic(n *ir.NodeInst, declSt *declarativeSta
 	// the way every other updater expression is: inside a lifted body a read
 	// of a captured cell goes through the state struct.
 	built := &ir.NodeInst{ID: n.ID, Component: ir.RefTo(n.Component.In(st.pkg))}
-	for _, p := range n.Props {
+	for p := range n.ValueProps() {
 		if p.Name == "" {
 			continue
 		}

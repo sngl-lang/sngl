@@ -32,7 +32,7 @@ import ui "sngl:ui"
 
 component block build.family
 
-component text(full string, color string = "", @click(button int)) block
+component text(full string, color string = "", click func(button int) = null) block
 
 component labeled(label string, n int) block {
     text(full="{label}={n}")
@@ -116,7 +116,7 @@ component block[go.language] {
     )
 }
 
-component text[go.language](full, color, @click) {
+component text[go.language](full, color, click) {
     gen.node(value=Entry{full=full, color=color, click=click})
 }
 

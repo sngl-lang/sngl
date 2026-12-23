@@ -16,9 +16,9 @@ targets fyne
 -- app.sngl --
 import ui "sngl:ui"
 
-component Pick(:pick string) ui.node {
+component Pick(pick ref[string] = "") ui.node {
     ui.vbox {
-        ui.select(:value=pick) {
+        ui.select(value=pick) {
             ui.choice(label="a", value="a")
         }
         ui.text(value=string([1, 2].map(func(n int) => n * 2).length()))
@@ -29,7 +29,7 @@ var pick = "a"
 
 ui.app {
     for var i = [1] {
-        Pick(:pick=pick)
+        Pick(pick=&pick)
     }
 }
 -- out/go/fyne/model.go --

@@ -191,18 +191,14 @@ type Model struct {
 	__slot0_at     fyne.CanvasObject
 	__rendering0   bool
 	__renderAgain0 bool
-	__slot1        []fyne.CanvasObject
-	__slot1_at     fyne.CanvasObject
-	__rendering1   bool
-	__renderAgain1 bool
-	__slot2        []fyne.CanvasObject
-	__slot2_at     fyne.CanvasObject
-	__rendering2   bool
-	__renderAgain2 bool
 
-	__n0    *fynelayout.Toplevel
-	__n8    *fyne.Container
-	__built bool
+	__n0      *fynelayout.Toplevel
+	__n4      *fyne.Container
+	__n5      *widget.Label
+	__n5__box *fynelayout.Box
+	__n6      *widget.Label
+	__n6__box *fynelayout.Box
+	__built   bool
 }
 
 // New creates a Model with default values.
@@ -214,14 +210,6 @@ func New() *Model {
 	m.__slot0_at = nil
 	m.__rendering0 = false
 	m.__renderAgain0 = false
-	m.__slot1 = nil
-	m.__slot1_at = nil
-	m.__rendering1 = false
-	m.__renderAgain1 = false
-	m.__slot2 = nil
-	m.__slot2_at = nil
-	m.__rendering2 = false
-	m.__renderAgain2 = false
 	return m
 }
 
@@ -284,17 +272,17 @@ func (m *Model) __renderSlot1(__parent *fyne.Container) {
 					__n4__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Radius: 4.0})
 					__n4.OnTapped = func() {
 					}
-					__n4.OnLoad = func() {
+					__n2.OnLoad = func() {
 					}
-					__n4.OnError = func(m__l0 string) {
+					__n2.OnError = func(m__l0 string) {
 						m.failed__inst1 = true
-						m.__renderSlot1(m.__n8)
+						m.__renderSlot0(m.__n4)
 					}
-					__n5 := fynelayout.NewImageSource()
-					__n5.SetURL("https://example.com/a.png")
-					__n4.Add(__n5)
-					fynelayout.InsertBefore(__parent, m.__slot1_at, __n4__box)
-					m.__slot1 = append(m.__slot1, __n4__box)
+					__n3 := fynelayout.NewImageSource()
+					__n3.SetURL("https://example.com/a.png")
+					__n2.Add(__n3)
+					fynelayout.InsertBefore(__parent, m.__slot0_at, __n2__box)
+					m.__slot0 = append(m.__slot0, __n2__box)
 				}
 			}
 		}()
@@ -337,6 +325,12 @@ func (m *Model) __n0_visible_handler(__visible bool) {
 	m.__n0.SetVisible(m.visible__inst0)
 }
 
+func (m *Model) __n5_click_handler() {
+}
+
+func (m *Model) __n6_click_handler() {
+}
+
 func (m *Model) Visible__inst0() bool {
 	return m.visible__inst0
 }
@@ -363,11 +357,19 @@ func (m *Model) BuildUI() fyne.CanvasObject {
 	m.__n0.SetVisible(m.visible__inst0)
 	m.__n0.OnClosed = m.__n0_closed_handler
 	m.__n0.OnVisible = m.__n0_visible_handler
-	m.__n8 = fynelayout.NewHBox()
-	m.__renderSlot0(m.__n8)
-	m.__renderSlot1(m.__n8)
-	m.__renderSlot2(m.__n8)
-	m.__n0.Add(m.__n8)
+	m.__n4 = fynelayout.NewHBox()
+	m.__n5 = widget.NewLabel("")
+	m.__n5__box = fynelayout.NewBox(m.__n5)
+	m.__n5.SetText("JD")
+	m.__n5__box.SetLook(fynelayout.Look{Width: 40.0, Height: 40.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Stroke: color.NRGBA{}, Radius: 20.0, TextColor: color.NRGBA{}, TextAlign: 2})
+	m.__n4.Add(m.__n5__box)
+	m.__renderSlot0(m.__n4)
+	m.__n6 = widget.NewLabel("")
+	m.__n6__box = fynelayout.NewBox(m.__n6)
+	m.__n6.SetText("XY")
+	m.__n6__box.SetLook(fynelayout.Look{Width: 64.0, Height: 64.0, Cross: 2, Justify: 1, Fill: color.NRGBA{R: 204, G: 204, B: 204, A: 255}, Stroke: color.NRGBA{}, Radius: 32.0, TextColor: color.NRGBA{}, TextAlign: 2})
+	m.__n4.Add(m.__n6__box)
+	m.__n0.Add(m.__n4)
 	fynelayout.AppAttach(m.__n0)
 	return m.__n0.Container
 }
@@ -822,10 +824,10 @@ body { font-family: system-ui, sans-serif; }
   </style>
 </head><body>
 
-<div id="__n8" data-sngl-id="__n8" style="display:flex;flex-direction:row">
+<div id="__n4" data-sngl-id="__n4" style="display:flex;flex-direction:row">
+  <span style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;text-align:center;background-color:#cccccc;border-radius:20px">JD</span>
   <span data-sngl-slot="0" style="display:contents"></span>
-  <span data-sngl-slot="1" style="display:contents"></span>
-  <span data-sngl-slot="2" style="display:contents"></span>
+  <span style="display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;text-align:center;background-color:#cccccc;border-radius:32px">XY</span>
 </div>
 <style>
 .sngl-image { overflow: hidden; }
@@ -843,12 +845,6 @@ body { font-family: system-ui, sans-serif; }
   var __slot0 = [];
   var __rendering0 = false;
   var __renderAgain0 = false;
-  var __slot1 = [];
-  var __rendering1 = false;
-  var __renderAgain1 = false;
-  var __slot2 = [];
-  var __rendering2 = false;
-  var __renderAgain2 = false;
   function __renderSlot0(parent) {
     if (__rendering0) {
       __renderAgain0 = true;
@@ -861,21 +857,49 @@ body { font-family: system-ui, sans-serif; }
           let __place0_prev = __slot0;
           let __place0_i = 0;
           __slot0 = [];
-          let __n1 = document.createElement("span");
-          __n1.textContent = "JD";
-          __n1.setAttribute("style", "display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;text-align:center;background-color:#cccccc;border-radius:20px");
-          __n1.addEventListener("click", () => {
-          });
-          let __place0_i_ref0 = null;
-          if (__place0_i < __place0_prev.length) {
-            __place0_i_ref0 = __place0_prev[__place0_i];
-          }
-          if (__place0_i_ref0 === __n1) {
-            __place0_i = __place0_i + 1;
+          if (state.failed__inst1) {
+            let __n1 = document.createElement("span");
+            __n1.textContent = "AB";
+            __n1.setAttribute("style", "display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;text-align:center;background-color:#cccccc;border-radius:4px");
+            __n1.addEventListener("click", () => {
+            });
+            let __place0_i_ref0 = null;
+            if (__place0_i < __place0_prev.length) {
+              __place0_i_ref0 = __place0_prev[__place0_i];
+            }
+            if (__place0_i_ref0 === __n1) {
+              __place0_i = __place0_i + 1;
+            } else {
+              parent.insertBefore(__n1, __place0_i_ref0);
+            }
+            __slot0.push(__n1);
           } else {
-            parent.insertBefore(__n1, __place0_i_ref0);
+            let __n2 = document.createElement("span");
+            __n2.setAttribute("class", "sngl-image sngl-image-cover");
+            __n2.setAttribute("role", "img");
+            __n2.setAttribute("aria-label", "");
+            __n2.setAttribute("style", "display:inline-block;width:40px;height:40px;border-radius:4px");
+            __n2.addEventListener("click", () => {
+            });
+            __n2.addEventListener("error", (e) => {
+              state.failed__inst1 = true;
+              __renderSlot0(__slotAnchor_0);
+            });
+            let __n3 = document.createElement("img");
+            __n3.setAttribute("alt", "");
+            __n3.src = "https://example.com/a.png";
+            __n2.appendChild(__n3);
+            let __place0_i_ref1 = null;
+            if (__place0_i < __place0_prev.length) {
+              __place0_i_ref1 = __place0_prev[__place0_i];
+            }
+            if (__place0_i_ref1 === __n2) {
+              __place0_i = __place0_i + 1;
+            } else {
+              parent.insertBefore(__n2, __place0_i_ref1);
+            }
+            __slot0.push(__n2);
           }
-          __slot0.push(__n1);
           for (const __place0_prev_e of __place0_prev) {
             if (__slot0.indexOf(__place0_prev_e) < 0) {
               parent.removeChild(__place0_prev_e);
@@ -887,116 +911,8 @@ body { font-family: system-ui, sans-serif; }
       }
     }
   }
-  function __renderSlot1(parent) {
-    if (__rendering1) {
-      __renderAgain1 = true;
-    } else {
-      __rendering1 = true;
-      __renderAgain1 = true;
-      try {
-        while (__renderAgain1) {
-          __renderAgain1 = false;
-          let __place1_prev = __slot1;
-          let __place1_i = 0;
-          __slot1 = [];
-          if (state.failed__inst1) {
-            let __n3 = document.createElement("span");
-            __n3.textContent = "AB";
-            __n3.setAttribute("style", "display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;text-align:center;background-color:#cccccc;border-radius:4px");
-            __n3.addEventListener("click", () => {
-            });
-            let __place1_i_ref0 = null;
-            if (__place1_i < __place1_prev.length) {
-              __place1_i_ref0 = __place1_prev[__place1_i];
-            }
-            if (__place1_i_ref0 === __n3) {
-              __place1_i = __place1_i + 1;
-            } else {
-              parent.insertBefore(__n3, __place1_i_ref0);
-            }
-            __slot1.push(__n3);
-          } else {
-            let __n4 = document.createElement("span");
-            __n4.setAttribute("class", "sngl-image sngl-image-cover");
-            __n4.setAttribute("role", "img");
-            __n4.setAttribute("aria-label", "");
-            __n4.setAttribute("style", "display:inline-block;width:40px;height:40px;border-radius:4px");
-            __n4.addEventListener("click", () => {
-            });
-            __n4.addEventListener("error", (e) => {
-              state.failed__inst1 = true;
-              __renderSlot1(__slotAnchor_1);
-            });
-            let __n5 = document.createElement("img");
-            __n5.setAttribute("alt", "");
-            __n5.src = "https://example.com/a.png";
-            __n4.appendChild(__n5);
-            let __place1_i_ref1 = null;
-            if (__place1_i < __place1_prev.length) {
-              __place1_i_ref1 = __place1_prev[__place1_i];
-            }
-            if (__place1_i_ref1 === __n4) {
-              __place1_i = __place1_i + 1;
-            } else {
-              parent.insertBefore(__n4, __place1_i_ref1);
-            }
-            __slot1.push(__n4);
-          }
-          for (const __place1_prev_e of __place1_prev) {
-            if (__slot1.indexOf(__place1_prev_e) < 0) {
-              parent.removeChild(__place1_prev_e);
-            }
-          }
-        }
-      } finally {
-        __rendering1 = false;
-      }
-    }
-  }
-  function __renderSlot2(parent) {
-    if (__rendering2) {
-      __renderAgain2 = true;
-    } else {
-      __rendering2 = true;
-      __renderAgain2 = true;
-      try {
-        while (__renderAgain2) {
-          __renderAgain2 = false;
-          let __place2_prev = __slot2;
-          let __place2_i = 0;
-          __slot2 = [];
-          let __n6 = document.createElement("span");
-          __n6.textContent = "XY";
-          __n6.setAttribute("style", "display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;text-align:center;background-color:#cccccc;border-radius:32px");
-          __n6.addEventListener("click", () => {
-          });
-          let __place2_i_ref0 = null;
-          if (__place2_i < __place2_prev.length) {
-            __place2_i_ref0 = __place2_prev[__place2_i];
-          }
-          if (__place2_i_ref0 === __n6) {
-            __place2_i = __place2_i + 1;
-          } else {
-            parent.insertBefore(__n6, __place2_i_ref0);
-          }
-          __slot2.push(__n6);
-          for (const __place2_prev_e of __place2_prev) {
-            if (__slot2.indexOf(__place2_prev_e) < 0) {
-              parent.removeChild(__place2_prev_e);
-            }
-          }
-        }
-      } finally {
-        __rendering2 = false;
-      }
-    }
-  }
   var __slotAnchor_0 = document.querySelector('[data-sngl-slot="0"]');
   __renderSlot0(__slotAnchor_0);
-  var __slotAnchor_1 = document.querySelector('[data-sngl-slot="1"]');
-  __renderSlot1(__slotAnchor_1);
-  var __slotAnchor_2 = document.querySelector('[data-sngl-slot="2"]');
-  __renderSlot2(__slotAnchor_2);
 })();
 </script>
 </body></html>
@@ -1007,4 +923,4 @@ pass sha256:8fd6b7d4bb7133aab236a3a85924f331
 -- run/kotlin/android --
 pass sha256:dc8cc5685f07c750a592e8345cd91501
 -- run/none/html --
-pass sha256:1f62cf72594af3c849ee382292de958f
+pass sha256:7c1ee6f97a02c66302cf3235cfd93b3b

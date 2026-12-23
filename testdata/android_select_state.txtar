@@ -21,17 +21,17 @@ var one = ""
 
 ui.app {
     ui.vbox {
-        ui.select(:value=one) {
+        ui.select(value=&one) {
             ui.choice(label="x", value="x")
         }
         for var i, r = rows {
-            ui.select(placeholder=r, @change(v) { picks[i] = v }) {
+            ui.select(value="", placeholder=r, @change(v) { picks[i] = v }) {
                 ui.choice(label="x", value="x")
                 ui.choice(label="y", value="y")
             }
         }
         if shown {
-            ui.select(:value=one) {
+            ui.select(value=&one) {
                 ui.choice(label="z", value="z")
             }
         }
@@ -409,7 +409,7 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
             }
             for ((i, r) in __identified0(state.rows).withIndex()) {
                 key(r.id) {
-                    __select_state0(placeholder = r.elem, options = listOf(Choice__record__string(label = "x", value = "x"), Choice__record__string(label = "y", value = "y")), __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, onChange = { v ->
+                    __select_state0(__start_value = "", placeholder = r.elem, options = listOf(Choice__record__string(label = "x", value = "x"), Choice__record__string(label = "y", value = "y")), __ctx_flexShare = { w: Float -> Modifier.weight(w).fillMaxWidth().snglFlexed() }, onChange = { v ->
                         state.picks[i] = v
                     })
                 }

@@ -46,7 +46,7 @@ component page ui.node {
         return ["{kind}-a", "{kind}-b"].map(func(w string) => seen.get(w, w))
     }
 
-    ui.tabs #tabs(:selected=tab) {
+    ui.tabs #tabs(selected=&tab) {
         ui.tab(label="First") {
             ui.text(value="first")
         }
@@ -55,7 +55,7 @@ component page ui.node {
                 for var w = ["{kind}-a", "{kind}-b"] {
                     async.query(on=w, fetch=lookUp, @load(got) { seen[string.replace(got, "!", "")] = got })
                 }
-                ui.select #pick(:value=kind) {
+                ui.select #pick(value=&kind) {
                     for var k = kinds() {
                         ui.choice(label=k, value=k)
                     }

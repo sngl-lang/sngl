@@ -9,10 +9,10 @@ import (
 )
 
 // passRefLoop lowers `for var &t = list` / `for var i, &t = list` element references.
-// The checker types the &-bound element var as ref[T] and wraps its reads in
-// Unary{Deref}. This pass replaces every reference to that element var with
-// indexed list access (`list[idx]`), so reads index the live element and
-// writes update it in place under value semantics. The loop is then desugared
+// The checker types the &-bound element var as ref[T]. This pass replaces what
+// it refers to, `*t`, with indexed list access (`list[idx]`), so reads index the
+// live element and writes update it in place under value semantics, and `t`
+// itself, handed to a function that takes a ref, with `&list[idx]`. The loop is then desugared
 // into an ordinary two-var loop over indices — For.Key is the index (the user's
 // own binding, or a synthesized name) and For.Value is "_" — so no ref-specific
 // path reaches codegen.
@@ -65,7 +65,7 @@ func (st *refLoopState) stmts(ss []ir.Stmt) {
 
 func (st *refLoopState) stmt(s ir.Stmt) {
 	switch n := s.(type) {
-	case *ir.Assign, *ir.Toggle, *ir.CallStmt, *ir.Return, *ir.LocalVar, *ir.Emit, *ir.CanvasRedrawStmt,
+	case *ir.Assign, *ir.Toggle, *ir.CallStmt, *ir.Return, *ir.LocalVar, *ir.CanvasRedrawStmt,
 		*ir.Break, *ir.Continue:
 		// Leaf statements: no nested loops to descend into. The element
 		// rewrite for an enclosing &-loop already visited these via lowerFor.
@@ -86,14 +86,12 @@ func (st *refLoopState) stmt(s ir.Stmt) {
 	}
 	switch n := s.(type) {
 	case *ir.NodeInst:
-		for _, h := range n.Handlers {
-			if h.Func != nil {
-				st.stmts(h.Func.Block)
-			}
+		for h := range n.Handlers() {
+			st.stmts(h.Func().Block)
 		}
 	case *ir.ErrorBoundary:
-		if n.Handler != nil && n.Handler.Func != nil {
-			st.stmts(n.Handler.Func.Block)
+		if n.Handler != nil {
+			st.stmts(n.Handler.Block)
 		}
 	}
 }
@@ -162,8 +160,7 @@ func (r *refLoopRewriter) indexAccess() ir.Expr {
 	}
 }
 
-// matchesElem reports whether e is a reference to the &-bound element var,
-// either bare (`t`) or dereffed (`*t`, as the checker emits for ref reads).
+// matchesElem reports whether e names the &-bound element var.
 func (r *refLoopRewriter) matchesElem(e ir.Expr) bool {
 	id, ok := e.(*ir.Ident)
 	if !ok {
@@ -183,9 +180,9 @@ func (r *refLoopRewriter) expr(e ir.Expr) ir.Expr {
 	if u, ok := e.(*ir.Unary); ok && u.Op == ast.UnaryDeref && r.matchesElem(u.Operand) {
 		return r.indexAccess()
 	}
-	// Bare `t` → iter[idx] (defensive; reads normally arrive dereffed).
+	// `t` itself, a ref handed on → &iter[idx].
 	if r.matchesElem(e) {
-		return r.indexAccess()
+		return &ir.Unary{Type: ir.RefOf(r.elemType), Op: ast.UnaryAddr, Operand: r.indexAccess()}
 	}
 	switch x := e.(type) {
 	case *ir.Literal, *ir.Ident, *ir.ContextRead, *ir.SlotEmpty:
@@ -269,10 +266,6 @@ func (r *refLoopRewriter) stmt(s ir.Stmt) ir.Stmt {
 		if n.Call != nil {
 			n.Call = r.expr(n.Call).(*ir.Call)
 		}
-	case *ir.Emit:
-		for i := range n.Args {
-			n.Args[i].Value = r.expr(n.Args[i].Value)
-		}
 	case *ir.If:
 		n.Cond = r.expr(n.Cond)
 		r.stmtSlice(n.Body)
@@ -295,18 +288,16 @@ func (r *refLoopRewriter) stmt(s ir.Stmt) ir.Stmt {
 		r.stmtSlice(n.Body)
 		r.stmtSlice(n.Else)
 	case *ir.NodeInst:
-		for i := range n.Props {
-			n.Props[i].Value = r.expr(n.Props[i].Value)
+		for p := range n.ValueProps() {
+			p.Value = r.expr(p.Value)
 		}
 		n.Key = r.expr(n.Key)
 		r.stmtSlice(n.Children)
 		for _, name := range ir.SlotNames(n.Slots) {
 			r.stmtSlice(n.Slots[name].Body)
 		}
-		for _, h := range n.Handlers {
-			if h.Func != nil {
-				r.stmtSlice(h.Func.Block)
-			}
+		for h := range n.Handlers() {
+			r.stmtSlice(h.Func().Block)
 		}
 	case *ir.SlotInst:
 		for i := range n.Args {
@@ -319,8 +310,8 @@ func (r *refLoopRewriter) stmt(s ir.Stmt) ir.Stmt {
 	case *ir.ErrorBoundary:
 		r.stmtSlice(n.Children)
 		r.stmtSlice(n.Failed)
-		if n.Handler != nil && n.Handler.Func != nil {
-			r.stmtSlice(n.Handler.Func.Block)
+		if n.Handler != nil {
+			r.stmtSlice(n.Handler.Block)
 		}
 	case *ir.ContextProvider:
 		n.Value = r.expr(n.Value)

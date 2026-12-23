@@ -11,11 +11,11 @@ component grant build.family
 // it was granted, so the directory reused for another project is asked about
 // again; `sha256` is the content a fetched package was granted for, so a
 // changed one is.
-component allow(const origin string, const module string = "", const sha256 string = "", const grants ...component grant) root {}
+component allow(origin const string, module const string = "", sha256 const string = "", grants const ...component grant) root {}
 
 // What every project may do: contact the hosts named, and nothing else. Any
 // other grant names the code it trusts, in an `allow`.
-component everywhere(const grants ...component grant) root {}
+component everywhere(grants const ...component grant) root {}
 
 // Build and run the package's pure functions at compile time: an evaluated Go
 // or JavaScript package. Total, since native code reaches anything.
@@ -23,19 +23,19 @@ component eval() grant {}
 
 // Run a command whose arguments begin with `prefix`, where the call banned at
 // least `banFlags`.
-component command(const prefix list[string], const banFlags list[string] = []) grant {}
+component command(prefix const list[string], banFlags const list[string] = []) grant {}
 
 // Read the environment variable `name`.
-component env(const name string) grant {}
+component env(name const string) grant {}
 
 // Read the file at `path`, outside the import root.
-component file(const path string) grant {}
+component file(path const string) grant {}
 
 // Read the directory at `path`, and everything below it, outside the import
 // root.
-component dir(const path string) grant {}
+component dir(path const string) grant {}
 
 // Contact `host` over the network: a git: or http: import fetching what is
 // not yet in the cache. `*.example.com` names every host below example.com,
 // and not example.com itself.
-component net(const host string) grant {}
+component net(host const string) grant {}

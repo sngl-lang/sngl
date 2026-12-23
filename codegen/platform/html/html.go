@@ -1220,10 +1220,8 @@ func prewalkOrder(pkg *ir.Package, out []*ir.NodeInst, stmts []ir.Stmt) []*ir.No
 			}
 			out = append(out, n)
 			visitStmts(n.Children)
-			for _, h := range n.Handlers {
-				if h.Func != nil {
-					visitStmts(h.Func.Block)
-				}
+			for h := range n.Handlers() {
+				visitStmts(h.Func().Block)
 			}
 		case *ir.If, *ir.For, *ir.Match:
 			for _, b := range ir.TransparentBlocks(n) {
@@ -1233,7 +1231,7 @@ func prewalkOrder(pkg *ir.Package, out []*ir.NodeInst, stmts []ir.Stmt) []*ir.No
 			visitStmts(n.Children)
 		case *ir.ErrorBoundary:
 			visitStmts(n.Children)
-		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+		case *ir.Assign, *ir.CallStmt, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 			*ir.Break, *ir.Continue:
 		default:
 			panic(fmt.Sprintf("html.prewalkOrder: unhandled ir.Stmt %T", n))
@@ -1345,8 +1343,8 @@ func retargetSlotCalls(pkg *ir.Package, root any, only map[*ir.Func]bool) {
 // edit the page needs made in every handler would miss this one.
 func walkThroughCatch(root any, visit func(ir.Node) error) error {
 	return ir.Walk(root, func(node ir.Node) error {
-		if ifs, ok := node.(*ir.If); ok && ifs.Catch != nil && ifs.Catch.Func != nil {
-			if err := walkThroughCatch(ifs.Catch.Func.Block, visit); err != nil {
+		if ifs, ok := node.(*ir.If); ok && ifs.Catch != nil {
+			if err := walkThroughCatch(ifs.Catch.Block, visit); err != nil {
 				return err
 			}
 		}
@@ -1691,7 +1689,7 @@ func (g *htmlGen) renderIRStmt(b *strings.Builder, s ir.Stmt, depth int) {
 		for _, child := range n.Body {
 			g.renderIRStmt(b, child, depth)
 		}
-	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Emit, *ir.Toggle, *ir.CanvasRedrawStmt,
+	case *ir.Assign, *ir.LocalVar, *ir.Return, *ir.Toggle, *ir.CanvasRedrawStmt,
 		*ir.Break, *ir.Continue:
 	default:
 		panic(fmt.Sprintf("html.renderIRStmt: unhandled ir.Stmt %T", n))
@@ -2333,16 +2331,12 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 	// A raw element's event name is the DOM event name, and every event
 	// registers the same way: whether the listener takes an argument is the
 	// handler's parameter list to answer, not the event name's.
-	for i := range n.Handlers {
-		h := &n.Handlers[i]
-		if h.Func == nil {
-			continue
-		}
+	for h := range n.Handlers() {
 		event := domEventName(decl, h.Name)
 		if event == "" {
 			continue
 		}
-		if len(h.Func.Block) == 0 && g.testMode {
+		if len(h.Func().Block) == 0 && g.testMode {
 			if g.triggered == nil {
 				g.triggered = codegen.TriggeredEvents(g.pkg)
 			}
@@ -2351,7 +2345,7 @@ func (g *htmlGen) renderRawElementIR(b *strings.Builder, n *ir.NodeInst, depth i
 			}
 			continue
 		}
-		g.addEventHandler(id, event, h.Func)
+		g.addEventHandler(id, event, h.Func())
 	}
 }
 
@@ -3402,10 +3396,6 @@ func walkStmtExprs(s ir.Stmt, walk func(ir.Expr)) {
 		for _, c := range n.Else {
 			walkStmtExprs(c, walk)
 		}
-	case *ir.Emit:
-		for _, a := range n.Args {
-			walk(a.Value)
-		}
 	case *ir.Toggle:
 		walk(n.Target)
 	}
@@ -3679,14 +3669,10 @@ func (g *htmlGen) collectLoweredRefs(s ir.Stmt) {
 	case *ir.LocalVar:
 		g.loweredLocals[n.Name] = true
 		walkExpr(n.Init)
-	case *ir.Emit:
-		for _, a := range n.Args {
-			walkExpr(a.Value)
-		}
 	case *ir.Toggle:
 		walkExpr(n.Target)
 	case *ir.NodeInst:
-		for _, p := range n.Props {
+		for p := range n.ValueProps() {
 			walkExpr(p.Value)
 		}
 		for _, c := range n.Children {
@@ -4355,21 +4341,20 @@ func (g *htmlGen) renderDialog(b *strings.Builder, n *ir.NodeInst, depth int) {
 			requires: requires,
 		})
 	}
-	var visible, closed *ir.EventHandler
-	for i := range n.Handlers {
-		h := &n.Handlers[i]
+	var visible, closed *ir.Func
+	for h := range n.Handlers() {
 		switch {
 		case h.Name == "visible" && visible == nil:
-			visible = h
+			visible = h.Func()
 		case h.Name == "closed" && closed == nil:
-			closed = h
+			closed = h.Func()
 		}
 	}
 	var block []ir.Stmt
-	if visible != nil && visible.Func != nil {
-		hidden := ir.CloneStmtsSharingDecls(visible.Func.Block)
-		if len(visible.Func.Params) > 0 {
-			p := visible.Func.Params[0]
+	if visible != nil {
+		hidden := ir.CloneStmtsSharingDecls(visible.Block)
+		if len(visible.Params) > 0 {
+			p := visible.Params[0]
 			_ = ir.RewriteExprs(hidden, func(e ir.Expr) (ir.Expr, error) {
 				if id, ok := e.(*ir.Ident); ok && id.Sym.In(g.pkg) == ir.Symbol(p) {
 					return &ir.Literal{Type: ir.TypBool, Value: "false"}, nil
@@ -4379,8 +4364,8 @@ func (g *htmlGen) renderDialog(b *strings.Builder, n *ir.NodeInst, depth int) {
 		}
 		block = append(block, hidden...)
 	}
-	if closed != nil && closed.Func != nil {
-		block = append(block, closed.Func.Block...)
+	if closed != nil {
+		block = append(block, closed.Block...)
 	}
 	g.addEventHandler(close, "click", &ir.Func{Block: block})
 }
@@ -4432,14 +4417,14 @@ func scriptFuncs(root any) []*ir.Func {
 	_ = walkThroughCatch(root, func(n ir.Node) error {
 		switch x := n.(type) {
 		case *ir.NodeInst:
-			for i := range x.Handlers {
-				add(x.Handlers[i].Func)
+			for h := range x.Handlers() {
+				add(h.Func())
 			}
 		case *ir.Lambda:
 			add(x.Func)
 		case *ir.If:
 			if x.Catch != nil {
-				add(x.Catch.Func)
+				add(x.Catch)
 			}
 		}
 		return nil

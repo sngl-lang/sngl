@@ -19,7 +19,7 @@ targets bubbletea fyne html android
 -- app.sngl --
 import ui "sngl:ui"
 
-component Picker(@picked(v int)) ui.node {
+component Picker(picked func(v int) = null) ui.node {
     ui.hbox {
         for var i = [1, 2, 3] {
             ui.button(text="p{i}", @click { picked(i) })
@@ -27,7 +27,7 @@ component Picker(@picked(v int)) ui.node {
     }
 }
 
-component Stepper(@changed(v int)) ui.node {
+component Stepper(changed func(v int) = null) ui.node {
     ui.hbox {
         ui.button(text="inc", @click { changed(5) })
     }

@@ -198,13 +198,13 @@ func buildSchemaRegistry(pkg *ir.Package, docs []*ast.Document) SchemaRegistry {
 			Slots:     slotSchemas(comp),
 			Children:  comp.ChildrenType,
 		}
-		for _, p := range comp.Props {
+		for p := range comp.ValueProps() {
 			schema.Props[p.Name] = PropSchema{
 				Type: *p.Type,
 				Doc:  p.Doc,
 			}
 		}
-		for _, e := range comp.Events {
+		for e := range comp.Events() {
 			schema.Events[e.Name] = EventSignature(e)
 			if e.Doc != "" {
 				schema.EventDocs[e.Name] = e.Doc
@@ -227,11 +227,7 @@ func slotSchemas(comp *ir.Component) []SlotSchema {
 		return out
 	}
 	var out []SlotSchema
-	for _, p := range comp.AST.Props.Props {
-		pd, ok := p.(ast.Param)
-		if !ok {
-			continue
-		}
+	for _, pd := range comp.AST.Props.Props {
 		if _, rest, isSlot := ast.SlotType(pd.Type); isSlot {
 			out = append(out, SlotSchema{Name: pd.Name, Type: pd.Type, Rest: rest, Doc: pd.Doc()})
 		}
@@ -564,9 +560,9 @@ func DeclDoc(stmts []ast.Stmt, declLine int) string {
 
 // EventSignature is how an event's parameters read in documentation, hover
 // and completion: the list it declares them with, `(e ChangeEvent)`.
-func EventSignature(e *ir.EventDecl) string {
-	parts := make([]string, len(e.Params))
-	for i, p := range e.Params {
+func EventSignature(e *ir.Prop) string {
+	parts := make([]string, len(e.Params()))
+	for i, p := range e.Params() {
 		parts[i] = p.Type.String()
 		if p.Name != "" {
 			parts[i] = p.Name + " " + parts[i]

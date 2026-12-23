@@ -6,7 +6,7 @@ import (
 )
 
 // TestTwoWayBindingUsesEventTargetValue guards two regressions in the hello
-// example: (1) the `:value=name` two-way binding's write-back, which html's
+// example: (1) the `value=&name` two-way binding's write-back, which html's
 // input override makes from the DOM event, must read the element's value via
 // `e.currentTarget.value`, not a bare `e.value` (which is undefined — typing
 // set the bound var to undefined); (2) the initial state
@@ -18,7 +18,7 @@ import . "sngl:ui"
 app {
     var name = "World"
     text(value="Hello, {name}!")
-    input(:value=name, placeholder="Enter your name")
+    input(value=&name, placeholder="Enter your name")
 }
 `
 	out := generateMainPage(t, src)

@@ -26,7 +26,7 @@ component panel(title string, content ...component) {
 
 ui.app {
     panel(title="Hello") {
-        ui.input(:value=text1)
+        ui.input(value=&text1)
         ui.button(text="Toggle", @click {
             open = !open
             items = [...items, "c"]

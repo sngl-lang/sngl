@@ -59,7 +59,7 @@ time.timer(interval=200ms, @tick {
 })
 
 ui.app(name="Kept") {
-    settings.kept(name="count", default=0, :value=count)
+    settings.kept(name="count", default=0, value=&count)
     ui.text(value=count != null ? "{count}" : "")
 }
 -- c.sngl --
@@ -99,7 +99,7 @@ time.timer(interval=200ms, @tick {
 c.main #keptc(name="KeptC") {
     gtk4.app {
         ui.window {
-            settings.kept(name="count", default=0, :value=count)
+            settings.kept(name="count", default=0, value=&count)
             ui.text(value=count != null ? "{count}" : "")
         }
     }

@@ -1,5 +1,5 @@
 # A two-way prop the call site binds, read through the node's `#id`, reads
-# what it is bound to: `t.selected` under `:selected=sel` is `sel` (propHolds
+# what it is bound to: `t.selected` under `selected=&sel` is `sel` (propHolds
 # on the targets, readThroughHandle in the interpreter). A handler reads the
 # value its report wrote, which the interpreter read off the handle as the
 # node last rendered it. A table under two loops, reached from the test
@@ -28,7 +28,7 @@ import ui "sngl:ui"
 component grid(cells list[string]) ui.node {
     var sel = 0
 
-    ui.table #t(items=cells.filter(func(c string) => c != ""), selectable=true, :selected=sel) {
+    ui.table #t(items=cells.filter(func(c string) => c != ""), selectable=true, selected=&sel) {
         ui.column(title="name") {
             component cell(e) {
                 ui.text(value=e)
@@ -57,8 +57,8 @@ component fields ui.node {
     var heard = "none"
     var typed = "none"
 
-    ui.input #f(:value=name, @input { typed = f.value })
-    ui.checkbox #box(label="on", :checked=on, @change { heard = "{box.checked}" })
+    ui.input #f(value=&name, @input { typed = *f.value })
+    ui.checkbox #box(label="on", checked=&on, @change { heard = "{box.checked}" })
     ui.text #seen(value="{f.value} {box.checked}")
     ui.text #handled(value="{heard} {typed}")
     ui.button #set(text="set", @click {

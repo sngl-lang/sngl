@@ -29,7 +29,7 @@ component shelf ui.node {
     var idx = 0
     var rows = [1, 2]
 
-    ui.tabs #strip(:selected=idx) {
+    ui.tabs #strip(selected=&idx) {
         ui.tab(label="One") {
             ui.text #joined(value=rows.map(func(r int) => "<{r}>").format(""))
         }
