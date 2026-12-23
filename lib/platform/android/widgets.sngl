@@ -184,7 +184,7 @@ const component ui.text[platform](value, selectable, style) {
             Text(
                 text = value,
                 modifier = modifier,
-                style = textStyle(localTextStyle, style),
+                style = textStyle(style),
                 overflow = clampOverflow(style.maxLines),
                 softWrap = softWrapOf(style.whiteSpace),
                 maxLines = linesOf(style.maxLines),
@@ -194,7 +194,7 @@ const component ui.text[platform](value, selectable, style) {
         Text(
             text = value,
             modifier = modifierOf(style, flexShare),
-            style = textStyle(localTextStyle, style),
+            style = textStyle(style),
             overflow = clampOverflow(style.maxLines),
             softWrap = softWrapOf(style.whiteSpace),
             maxLines = linesOf(style.maxLines),
@@ -668,7 +668,7 @@ const component ui.link[platform](text, href, disabled, focusable, style, click)
         text = text,
         href = href,
         enabled = !disabled,
-        style = textStyle(localTextStyle, style),
+        style = textStyle(style),
         color = primaryColor,
         modifier = focusOf(modifierOf(style, flexShare), focusable),
         onClick = func() { click() },

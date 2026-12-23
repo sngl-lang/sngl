@@ -305,7 +305,7 @@ const func typeset(s ui.Style) bool {
     return s.color != null || s.fontSize != null || s.fontWeight != ui.FontWeight.unset || s.fontStyle != ui.FontStyle.unset || s.fontFamily != "" || s.textAlign != ui.TextAlign.unset
 }
 
-const func textStyle(base TextStyle, s ui.Style) TextStyle {
+const func textStyle(s ui.Style, base TextStyle = localTextStyle) TextStyle {
     return !typeset(s) ? base : mergeTextStyle(base, textStyleOf(
         color = colorOf(s.color),
         fontSize = fontSizeOf(s.fontSize),

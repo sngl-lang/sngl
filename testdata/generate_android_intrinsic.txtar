@@ -62,7 +62,6 @@ import androidx.activity.ComponentActivity
 import android.content.Context
 import androidx.activity.compose.setContent
 import android.app.Application
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
@@ -79,26 +78,26 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.foundation.layout.Box
 import androidx.activity.enableEdgeToEdge
 import test.sngl.app.ui.theme.appBarStyle
 
-class MainScreenState {
-    var visible__inst0 by mutableStateOf(true)
-    var __live_self__inst1: ComponentActivity? = null
-    val self__inst1: ComponentActivity get() = __live_self__inst1 ?: throw IllegalStateException("activity.self: no MainActivity is alive")
-    fun created__inst0(saved: android.os.Bundle?) {
-        edgeToEdge(self__inst1)
-        SnglProcess.start(self__inst1)
+internal class MainScreenState {
+    var visible by mutableStateOf(true)
+    var __live_self: ComponentActivity? = null
+    val self: ComponentActivity get() = __live_self ?: throw IllegalStateException("activity.self: no MainActivity is alive")
+    fun created(saved: android.os.Bundle?) {
+        edgeToEdge(self)
+        SnglProcess.start(self)
     }
 }
 
-object SnglProcess {
+internal object SnglProcess {
     lateinit var context: Context
     lateinit var state: MainScreenState
 
@@ -118,8 +117,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(p0: android.os.Bundle?) {
         super.onCreate(p0)
         val state = SnglProcess.started(this)
-        state.__live_self__inst1 = this
-        state.created__inst0(p0)
+        state.__live_self = this
+        state.created(p0)
         setContent {
             AppTheme() {
                 MainScreen()
@@ -130,33 +129,31 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         val state = SnglProcess.started(this)
-        if (state.__live_self__inst1 === this) state.__live_self__inst1 = null
+        if (state.__live_self === this) state.__live_self = null
     }
 }
 
 class SnglApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        SnglProcess.context = applicationContext
         SnglProcess.start(this)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
+internal fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current)) {
     LaunchedEffect(Unit) {
-        if (!(state.visible__inst0)) {
-            state.visible__inst0 = true
+        if (!state.visible) {
+            state.visible = true
         }
     }
     val __closing = LocalContext.current as? Activity
-    LaunchedEffect(state.visible__inst0) {
-        if (!(state.visible__inst0)) {
+    LaunchedEffect(state.visible) {
+        if (!state.visible) {
             __closing?.finish()
         }
     }
-    if (state.visible__inst0) {
+    if (state.visible) {
         val __activity = LocalContext.current as? Activity
         BackHandler {
             if (__activity?.isTaskRoot != false) {
@@ -165,19 +162,19 @@ fun MainScreen(state: MainScreenState = SnglProcess.started(LocalContext.current
                 __activity.finish()
             }
         }
-        Column(modifier = Modifier.then(Modifier.fillMaxSize()).safeDrawingPadding()) {
+        Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             Row(modifier = Modifier.testTag("bar").then(Modifier.padding(Dp(4.0f), Dp(4.0f), Dp(4.0f), Dp(4.0f)))) {
                 Spacer(modifier = Modifier.height(Dp(8.0f)))
-                Text(text = "hi", modifier = Modifier.padding(Dp(1.0f), Dp(1.0f), Dp(1.0f), Dp(1.0f)), style = TextStyle(color = androidx.compose.ui.graphics.Color.Unspecified, fontSize = TextUnit(20.0f, TextUnitType.Sp), fontWeight = null, fontStyle = null, fontFamily = null, textAlign = TextAlign.Unspecified))
+                Text(text = "hi", modifier = Modifier.padding(Dp(1.0f), Dp(1.0f), Dp(1.0f), Dp(1.0f)), style = LocalTextStyle.current.merge(TextStyle(fontSize = TextUnit(20.0f, TextUnitType.Sp))))
             }
             Row(modifier = Modifier.padding(Dp(2.0f), Dp(2.0f), Dp(2.0f), Dp(2.0f)).snglFlexible(true)) {
-                Text(text = "wrapped", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                Text(text = "wrapped")
             }
-            SnglScroll(modifier = Modifier, direction = "vertical", onReachEnd = {}) {
-                Text(text = "scrolled", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+            SnglScroll(direction = "vertical", onReachEnd = {}) {
+                Text(text = "scrolled")
             }
             Box(modifier = Modifier.padding(Dp(3.0f), Dp(3.0f), Dp(3.0f), Dp(3.0f))) {
-                Text(text = "layered", modifier = Modifier, style = LocalTextStyle.current.merge(TextStyle.Default))
+                Text(text = "layered")
             }
         }
     }
@@ -339,7 +336,7 @@ import androidx.compose.ui.layout.onSizeChanged
 // the scroll, where it is the whole of it rather than the viewport.
 @Composable
 fun SnglScroll(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     direction: String = "vertical",
     onReachEnd: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
@@ -362,4 +359,4 @@ fun SnglScroll(
     Column(scrolled.onSizeChanged { extent = if (sideways) it.width else it.height }.snglFlexible(false), content = content)
 }
 -- run/kotlin/android --
-pass sha256:c447c2b8aca39f7f74b47519864e82be
+pass sha256:85bd1cc9c12d3a09fa28ef9585a38d1f
