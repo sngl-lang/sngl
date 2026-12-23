@@ -114,3 +114,153 @@ c.main #cgtk4 { gtk4.app { ui.window { page } } }
 struct Row {
     v unit { m int8, k = 10m } = 2k
 }
+-- testrun/android/kotlin/app.sngl/page/1 --
+sha256:4abf130e848ec0821994cf9279bd3378
+{
+  "results": [
+    {
+      "Desc": "Matched",
+      "Passed": true
+    },
+    {
+      "Desc": "Placed",
+      "Passed": true
+    },
+    {
+      "Desc": "Scaled",
+      "Passed": true
+    },
+    {
+      "Desc": "Singles",
+      "Passed": true
+    },
+    {
+      "Desc": "Widths",
+      "Passed": true
+    },
+    {
+      "Desc": "Zeros",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/bubbletea/go/app.sngl/page/1 --
+sha256:a5611f24037cbf317bf81ce01810ab18
+{
+  "results": [
+    {
+      "Desc": "Matched",
+      "Passed": true
+    },
+    {
+      "Desc": "Placed",
+      "Passed": true
+    },
+    {
+      "Desc": "Scaled",
+      "Passed": true
+    },
+    {
+      "Desc": "Singles",
+      "Passed": true
+    },
+    {
+      "Desc": "Widths",
+      "Passed": true
+    },
+    {
+      "Desc": "Zeros",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/c/app.sngl/page/1 --
+sha256:6aa669fb5fe285d72a74a8ef2ac24bbb
+{
+  "results": [
+    {
+      "Desc": "Zeros",
+      "Passed": true
+    },
+    {
+      "Desc": "Scaled",
+      "Passed": true
+    },
+    {
+      "Desc": "Widths",
+      "Passed": true
+    },
+    {
+      "Desc": "Singles",
+      "Passed": true
+    },
+    {
+      "Desc": "Matched",
+      "Passed": true
+    },
+    {
+      "Desc": "Placed",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/gtk4/go/app.sngl/page/1 --
+sha256:8abc1a59a1d1c0ee7cf76f017c818cf5
+{
+  "results": [
+    {
+      "Desc": "Matched",
+      "Passed": true
+    },
+    {
+      "Desc": "Placed",
+      "Passed": true
+    },
+    {
+      "Desc": "Scaled",
+      "Passed": true
+    },
+    {
+      "Desc": "Singles",
+      "Passed": true
+    },
+    {
+      "Desc": "Widths",
+      "Passed": true
+    },
+    {
+      "Desc": "Zeros",
+      "Passed": true
+    }
+  ]
+}
+-- testrun/html/none/app.sngl/page/1 --
+sha256:5d37d3f8fc327240a31ccf4230a9e354
+{
+  "results": [
+    {
+      "Desc": "Matched",
+      "Passed": true
+    },
+    {
+      "Desc": "Placed",
+      "Passed": true
+    },
+    {
+      "Desc": "Scaled",
+      "Passed": true
+    },
+    {
+      "Desc": "Singles",
+      "Passed": true
+    },
+    {
+      "Desc": "Widths",
+      "Passed": true
+    },
+    {
+      "Desc": "Zeros",
+      "Passed": true
+    }
+  ]
+}

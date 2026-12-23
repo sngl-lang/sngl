@@ -829,8 +829,8 @@ body { font-family: system-ui, sans-serif; }
   var __n4 = document.querySelector('[data-sngl-id="__n4"]');
   var __n5 = document.querySelector('[data-sngl-id="__n5"]');
   function __sngl_init() {
-    __n1.textContent = "mix " + ((__u) => [[__u.px, "px"], [__u.em, "em"], [__u.rem, "rem"]].filter((t) => t[0] !== 0).map((t) => String(t[0]) + t[1]).join(" + ") || "0px")(state.mix__inst0);
-    __n2.textContent = "reduced " + ((__u) => [[__u.px, "px"], [__u.em, "em"], [__u.rem, "rem"]].filter((t) => t[0] !== 0).map((t) => String(t[0]) + t[1]).join(" + ") || "0px")(state.reduced__inst0);
+    __n1.textContent = "mix " + ((__u) => [[__u.px, "px"], [__u.em, "em"], [__u.rem, "rem"]].filter((t) => t[0] != 0).map((t) => String(t[0]) + t[1]).join(" + ") || "0px")(state.mix__inst0);
+    __n2.textContent = "reduced " + ((__u) => [[__u.px, "px"], [__u.em, "em"], [__u.rem, "rem"]].filter((t) => t[0] != 0).map((t) => String(t[0]) + t[1]).join(" + ") || "0px")(state.reduced__inst0);
     __n3.textContent = "ticks " + (String(state.ticks__inst0) + "tk");
     __n4.textContent = "half " + (String(state.half__inst0) + "ms");
     __n5.textContent = "over " + (String(state.over__inst0) + "ms");
@@ -844,4 +844,4 @@ pass sha256:0e66b817dc6464aae252d58911c26868
 -- run/kotlin/android --
 pass sha256:35409bbf5a3c7e790f8d4b3fadbc4c3a
 -- run/none/html --
-pass sha256:137d13a2b6e571346941e62341caa698
+pass sha256:72720590854e64838ecfe2e284f2753a

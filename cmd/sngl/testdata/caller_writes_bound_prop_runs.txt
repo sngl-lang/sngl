@@ -113,7 +113,7 @@ sha256:b436fb3347a7285d8c068c92db1a8b52
   ]
 }
 -- testrun/gtk4/c/f3.sngl/page/1 --
-sha256:d277032cc786c1713ebdb51e67df0530
+sha256:bbe6a832bb7b092694e4c2b25ff1ea5c
 {
   "results": [
     {
