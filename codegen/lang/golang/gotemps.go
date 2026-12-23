@@ -843,46 +843,131 @@ func settleHasKey(s *ast.IfStmt) {
 
 const hasKeyVar = "__ok"
 
-// settleCalled writes the body of a one-expression function literal called on
-// the spot in the place of the call, where its arguments are locals.
-func settleCalled(call *ast.CallExpr) ast.Expr {
-	fn, ok := call.Fun.(*ast.FuncLit)
-	if !ok || len(call.Args) != 1 || len(fn.Body.List) != 1 || fn.Type.Results == nil || len(fn.Type.Results.List) != 1 {
-		return nil
+// settlePerItem writes the function literal a mapping or filtering loop calls on
+// each element (list.map and list.filter in intrinsics.go) as the loop's own
+// body, the element named as the literal's parameter is.
+func settlePerItem(file *token.File, loop *ast.RangeStmt) {
+	item, ok := loop.Value.(*ast.Ident)
+	if !ok || item.Name != "__item" || len(loop.Body.List) != 1 {
+		return
 	}
-	ret, ok := fn.Body.List[0].(*ast.ReturnStmt)
-	if !ok || len(ret.Results) != 1 || len(fn.Type.Params.List) != 1 || len(fn.Type.Params.List[0].Names) != 1 {
-		return nil
-	}
-	arg, ok := call.Args[0].(*ast.Ident)
-	param := fn.Type.Params.List[0].Names[0].Name
-	body := ret.Results[0]
-	if !ok || !strings.HasPrefix(arg.Name, "__item") || !hasOwnType(body, fn.Type.Results.List[0].Type) || mentions(body, param) == 0 {
-		return nil
-	}
-	plain := true
-	ast.Inspect(body, func(n ast.Node) bool {
-		switch n := n.(type) {
-		case *ast.FuncLit, *ast.TypeAssertExpr, *ast.KeyValueExpr:
-			plain = false
-		case *ast.SelectorExpr:
-			plain = plain && n.Sel.Name != param
-		case *ast.UnaryExpr:
-			plain = plain && n.Op != token.AND
+	switch s := loop.Body.List[0].(type) {
+	case *ast.AssignStmt:
+		fn, param := calledOnItem(s.Rhs[0])
+		if fn == nil || !assignReturns(fn.Body, s.Lhs[0]) {
+			return
 		}
-		return plain
-	})
-	if !plain || param != arg.Name && mentions(body, arg.Name) > 0 {
-		return nil
+		body := fn.Body.List
+		joinLines(file, loop.Body.Lbrace, body[0].Pos())
+		joinLines(file, body[len(body)-1].End(), loop.Body.Rbrace)
+		loop.Body.List = body
+		item.Name = param
+	case *ast.IfStmt:
+		fn, param := calledOnItem(s.Cond)
+		if fn == nil {
+			return
+		}
+		ret, ok := fn.Body.List[0].(*ast.ReturnStmt)
+		if !ok || len(ret.Results) != 1 {
+			return
+		}
+		joinLines(file, loop.Body.Lbrace, ret.Results[0].Pos())
+		joinLines(file, ret.Results[0].End(), s.Body.Lbrace)
+		s.Cond = ret.Results[0]
+		rename(s.Body, item.Name, &ast.Ident{Name: param})
+		item.Name = param
 	}
-	ast.Inspect(body, func(n ast.Node) bool {
-		if id, ok := n.(*ast.Ident); ok && id.Name == param {
-			id.Name = arg.Name
+	if mentions(loop.Body, item.Name) == 0 {
+		loop.Value = nil
+	}
+}
+
+// calledOnItem is the function literal e calls on a loop's element, and the
+// name it gives it.
+func calledOnItem(e ast.Expr) (*ast.FuncLit, string) {
+	call, ok := e.(*ast.CallExpr)
+	if !ok || len(call.Args) != 1 || !isNamed(call.Args[0], "__item") {
+		return nil, ""
+	}
+	fn, ok := call.Fun.(*ast.FuncLit)
+	if !ok || len(fn.Body.List) == 0 || len(fn.Type.Params.List) != 1 || len(fn.Type.Params.List[0].Names) != 1 {
+		return nil, ""
+	}
+	return fn, fn.Type.Params.List[0].Names[0].Name
+}
+
+// assignReturns makes each return in block an assignment to to, going on to the
+// next element where more follows, and reports false, leaving block as it was,
+// where one is inside a loop of its own.
+func assignReturns(block *ast.BlockStmt, to ast.Expr) bool {
+	nested := false
+	ast.Inspect(block, func(n ast.Node) bool {
+		switch n := n.(type) {
+		case *ast.FuncLit:
+			return false
+		case *ast.ForStmt:
+			nested = nested || returnsIn(n.Body)
+		case *ast.RangeStmt:
+			nested = nested || returnsIn(n.Body)
 		}
 		return true
 	})
-	if _, ok := body.(*ast.BinaryExpr); ok {
-		return &ast.ParenExpr{Lparen: body.Pos(), X: body, Rparen: body.End()}
+	if nested {
+		return false
 	}
-	return body
+	var settle func(list []ast.Stmt, last bool) []ast.Stmt
+	settle = func(list []ast.Stmt, last bool) []ast.Stmt {
+		var out []ast.Stmt
+		for i, s := range list {
+			ends := last && i == len(list)-1
+			switch s := s.(type) {
+			case *ast.ReturnStmt:
+				out = append(out, &ast.AssignStmt{Lhs: []ast.Expr{&ast.IndexExpr{
+					X:     at(to.(*ast.IndexExpr).X, s.Pos()),
+					Index: at(to.(*ast.IndexExpr).Index, s.Pos()),
+				}}, TokPos: s.Pos(), Tok: token.ASSIGN, Rhs: s.Results})
+				if !ends {
+					out = append(out, &ast.BranchStmt{TokPos: s.End(), Tok: token.CONTINUE})
+				}
+				continue
+			case *ast.IfStmt:
+				for branch := s; branch != nil; {
+					branch.Body.List = settle(branch.Body.List, ends)
+					next, _ := branch.Else.(*ast.IfStmt)
+					if tail, ok := branch.Else.(*ast.BlockStmt); ok {
+						tail.List = settle(tail.List, ends)
+					}
+					branch = next
+				}
+			case *ast.BlockStmt:
+				s.List = settle(s.List, ends)
+			case *ast.SwitchStmt:
+				for _, c := range s.Body.List {
+					c.(*ast.CaseClause).Body = settle(c.(*ast.CaseClause).Body, ends)
+				}
+			case *ast.TypeSwitchStmt:
+				for _, c := range s.Body.List {
+					c.(*ast.CaseClause).Body = settle(c.(*ast.CaseClause).Body, ends)
+				}
+			}
+			out = append(out, s)
+		}
+		return out
+	}
+	block.List = settle(block.List, true)
+	return true
+}
+
+func returnsIn(block *ast.BlockStmt) bool {
+	found := false
+	ast.Inspect(block, func(n ast.Node) bool {
+		switch n.(type) {
+		case *ast.FuncLit:
+			return false
+		case *ast.ReturnStmt:
+			found = true
+		}
+		return !found
+	})
+	return found
 }

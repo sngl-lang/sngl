@@ -222,8 +222,8 @@ A value fixed at compile time is folded, and logic nothing reaches is shaken.
 - [X] Ternaries become `__ltN` temp chains; spliced const funcs leave 12-line nests
   (`side(s.margin, s.marginY, s.marginTop)` in fyne `LookOf`, `internal/lower/ternary.go`).
   `cmp.Or` has `??`'s semantics for Go option pointers.
-- [ ] Inline a plain-expression lambda instead of an IIFE per element: 38 sites in fyne;
-  JS `stop()` becomes `(() => { e.preventDefault(); })();` (done; the 38 in fyne are not).
+- [X] Inline a plain-expression lambda instead of an IIFE per element: 38 sites in fyne;
+  JS `stop()` becomes `(() => { e.preventDefault(); })();`.
 - [X] Go `map.get` with the zero default is a closure, 1104 in bubbletea pokedex; emit
   `m[k]` (`codegen/lang/golang/intrinsics.go:224-227`).
 - [X] Go `fmt.Sprint` around a string, 578 in pokedex (`codegen/platform/bubbletea/view_ir.go:846,1656,1659`,

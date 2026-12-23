@@ -69,10 +69,8 @@ func simplify(file *token.File, f *ast.File, importCmp func() bool) {
 			}
 		case *ast.CompositeLit:
 			elideElementTypes(n)
-		case *ast.CallExpr:
-			if e := settleCalled(n); e != nil {
-				c.Replace(e)
-			}
+		case *ast.RangeStmt:
+			settlePerItem(file, n)
 		case *ast.BlockStmt:
 			n.List = dropSilencers(file, c.Parent(), n)
 			settleChosen(file, n, resultsOf(c.Parent()), locals)

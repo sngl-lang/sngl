@@ -51,7 +51,7 @@ func testALiteralInATestLiftsItsBranches(t test.Test, c compass) {
     t.assert(c.headings.map(func(h string) => short(h)).format("") == "NS?")
 }
 -- testrun/android/kotlin/app.sngl/compass/1 --
-sha256:5d72cb75fd40cc4f3b2e30c3766aa1d1
+sha256:b682cb991222a7c8bb54060584e19165
 {
   "results": [
     {
@@ -65,7 +65,7 @@ sha256:5d72cb75fd40cc4f3b2e30c3766aa1d1
   ]
 }
 -- testrun/bubbletea/go/app.sngl/compass/1 --
-sha256:f6ebc55852c612e0ecd0949fec32e5ca
+sha256:bc803f83239e1a25495af4abeb53843b
 {
   "results": [
     {
@@ -79,7 +79,7 @@ sha256:f6ebc55852c612e0ecd0949fec32e5ca
   ]
 }
 -- testrun/fyne/go/app.sngl/compass/1 --
-sha256:0d0515881e61f22fedb29fe6bf79d52e
+sha256:0686ddab8e87d7a9e9c6cf325776da89
 {
   "results": [
     {
@@ -93,7 +93,7 @@ sha256:0d0515881e61f22fedb29fe6bf79d52e
   ]
 }
 -- testrun/gtk4/go/app.sngl/compass/1 --
-sha256:2c6905673cd105d2921c8032301b3f5f
+sha256:758a3230e389230664a35a93cd1a25ee
 {
   "results": [
     {

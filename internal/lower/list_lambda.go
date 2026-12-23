@@ -2,6 +2,7 @@ package lower
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 
 	"duckfam.us/sngl/ast"
@@ -15,6 +16,10 @@ import (
 // type-erased lambdas (today: Go) withhold Features.ListLambdas; other
 // languages with native filter/map (JS Array, Kotlin Iterable) leave
 // the builtin alone.
+//
+// A literal's body is written in the loop, each value it returns pushed, where
+// it holds no lambda of its own, writes no parameter and returns from no loop
+// inside it; `calls it` below is what is left.
 //
 // Each lifted call hoists three statements before the using statement:
 //
@@ -444,7 +449,6 @@ func (st *listLambdaState) liftListLambda(n *ir.Call) ([]ir.Stmt, ir.Expr) {
 	outListT := ir.ListOf(outElemT)
 
 	tempName := st.freshList()
-	itemName := st.freshItem()
 
 	// var __list<N> list[T] = []
 	tempSym := &ir.Var{Name: tempName, Type: outListT, Synthesized: true}
@@ -456,14 +460,16 @@ func (st *listLambdaState) liftListLambda(n *ir.Call) ([]ir.Stmt, ir.Expr) {
 	}
 
 	// Ident{__item<N>} typed as elemT for use in lambda call + push.
-	itemSym := &ir.LoopVar{Name: itemName, Type: elemT}
-	itemIdent := &ir.Ident{Name: itemName, Type: elemT, Sym: ir.SymRef(itemSym), Synthesized: true}
+	itemSym := &ir.LoopVar{Name: st.freshItem(), Type: elemT}
+	itemIdent := func() *ir.Ident {
+		return &ir.Ident{Name: itemSym.Name, Type: elemT, Sym: ir.SymRef(itemSym), Synthesized: true}
+	}
 
 	// Call to the user's lambda: (f)(item<N>)
 	lambdaCall := &ir.Call{
 		Type:   funcReturnType(fn),
 		Callee: fn,
-		Args:   []ir.CallArg{{Value: itemIdent}},
+		Args:   []ir.CallArg{{Value: itemIdent()}},
 	}
 	// A named function handed over is called by name: as a callee expression
 	// the Go emitters spell a package function as a Model field. A component
@@ -489,7 +495,9 @@ func (st *listLambdaState) liftListLambda(n *ir.Call) ([]ir.Stmt, ir.Expr) {
 	// renders the intrinsic as the assignment itself and wrapping it in an
 	// Assign double-emitted the `=`.
 	pushFn := ir.IntrinsicMethod("push", "list.push", outListT, nil)
-	tempIdent := &ir.Ident{Name: tempName, Type: outListT, Sym: ir.SymRef(tempSym), Synthesized: true}
+	tempIdent := func() *ir.Ident {
+		return &ir.Ident{Name: tempName, Type: outListT, Sym: ir.SymRef(tempSym), Synthesized: true}
+	}
 
 	pushStmt := func(pushed ir.Expr) ir.Stmt {
 		return &ir.CallStmt{
@@ -497,37 +505,116 @@ func (st *listLambdaState) liftListLambda(n *ir.Call) ([]ir.Stmt, ir.Expr) {
 				Type: ir.TypVoid,
 				Func: ir.RefTo(pushFn),
 				Args: []ir.CallArg{
-					{Value: tempIdent},
+					{Value: tempIdent()},
 					{Value: pushed},
 				},
 			},
 		}
 	}
 
-	var loopBody []ir.Stmt
+	var perItem func(result ir.Expr) ir.Stmt
 	switch n.Func.In(st.pkg).Name {
 	case "filter":
 		// if (f)(item<N>) { __list<N>.push(item<N>) }
-		loopBody = []ir.Stmt{
-			&ir.If{
-				Cond: lambdaCall,
-				Body: []ir.Stmt{pushStmt(itemIdent)},
-			},
+		perItem = func(result ir.Expr) ir.Stmt {
+			return &ir.If{Cond: result, Body: []ir.Stmt{pushStmt(itemIdent())}}
 		}
 	case "map":
 		// __list<N>.push((f)(item<N>))
-		loopBody = []ir.Stmt{pushStmt(lambdaCall)}
+		perItem = pushStmt
+	}
+	loopBody, spliced := st.splicedLambda(fn, itemSym, perItem)
+	if !spliced {
+		loopBody = []ir.Stmt{perItem(lambdaCall)}
 	}
 
 	loop := &ir.For{
-		Key:      itemName,
+		Key:      itemSym.Name,
 		KeySym:   itemSym,
 		Iter:     xs,
 		ElemType: elemT,
 		Body:     loopBody,
 	}
 
-	return []ir.Stmt{declStmt, loop}, tempIdent
+	return []ir.Stmt{declStmt, loop}, tempIdent()
+}
+
+// splicedLambda is the body of the lambda fn run on item, each value it
+// returns handed to perItem, and false where fn is no lambda or has to stay
+// one. item takes the parameter's name.
+func (st *listLambdaState) splicedLambda(fn ir.Expr, item *ir.LoopVar, perItem func(ir.Expr) ir.Stmt) ([]ir.Stmt, bool) {
+	lam, ok := fn.(*ir.Lambda)
+	if !ok || lam.Func == nil || len(lam.Func.Params) != 1 || lam.Func.Params[0].Name == "" {
+		return nil, false
+	}
+	param := lam.Func.Params[0]
+	var reads []*ir.Ident
+	keeps := false
+	for _, s := range lam.Func.Block {
+		_ = ir.Walk(s, func(n ir.Node) error {
+			switch n := n.(type) {
+			case *ir.Lambda:
+				keeps = true
+				return ir.SkipAll
+			case *ir.Call:
+				keeps = keeps || len(n.Args) > 0 && mutatesReceiver(n.Func.In(st.pkg)) && exprRoot(st.pkg, n.Args[0].Value) == ir.Symbol(param)
+			case *ir.Assign:
+				keeps = keeps || exprRoot(st.pkg, n.Target) == ir.Symbol(param)
+			case *ir.Ident:
+				if n.Sym.In(st.pkg) == ir.Symbol(param) {
+					reads = append(reads, n)
+				}
+			}
+			return nil
+		})
+	}
+	if keeps {
+		return nil, false
+	}
+	was := item.Name
+	item.Name = param.Name
+	body, ok := returnsTo(lam.Func.Block, perItem)
+	if !ok {
+		item.Name = was
+		return nil, false
+	}
+	for _, id := range reads {
+		id.Sym = ir.SymRef(item)
+	}
+	return body, true
+}
+
+// returnsTo is stmts with each value returned handed to use instead, and false
+// where one is returned from anywhere but the end of a branch.
+func returnsTo(stmts []ir.Stmt, use func(ir.Expr) ir.Stmt) ([]ir.Stmt, bool) {
+	for i, s := range stmts {
+		if r, ok := s.(*ir.Return); ok {
+			return append(slices.Clone(stmts[:i]), use(r.Value)), r.Value != nil
+		}
+		if !returns([]ir.Stmt{s}) {
+			continue
+		}
+		branch, ok := s.(*ir.If)
+		if !ok || branch.Catch != nil || branch.Finally != nil {
+			return nil, false
+		}
+		rest := branch.Else
+		if len(rest) == 0 {
+			rest = stmts[i+1:]
+		} else if i+1 < len(stmts) {
+			return nil, false
+		}
+		then, ok := returnsTo(branch.Body, use)
+		if !ok {
+			return nil, false
+		}
+		other, ok := returnsTo(rest, use)
+		if !ok {
+			return nil, false
+		}
+		return append(slices.Clone(stmts[:i]), &ir.If{Cond: branch.Cond, Body: then, Else: other}), true
+	}
+	return nil, false
 }
 
 // funcReturnType is the result of a function-valued expression: a lambda's

@@ -564,7 +564,13 @@ came from `passNoListLambdas`, which makes `xs.map(func(x) => …)` a loop calli
 the literal in place: the literal is then a call's `Callee`, which
 `transformExpr` never visited, so a ternary or a match in it reached the Go
 emitters from a test body or a prop
-(`cmd/sngl/testdata/list_lambda_branch_runs.txt`). The loop it makes of a call
+(`cmd/sngl/testdata/list_lambda_branch_runs.txt`). Most literals are no longer
+called at all: the pass writes the body in the loop, each value it returns
+pushed, so an element costs no closure and reads as the loop someone would
+write. One holding a lambda of its own, assigning its parameter or returning
+from a loop inside it still is a call. A list built outside a statement list is
+the same loop, written by Go's `simplify` in the closure that holds it
+(`testdata/go_mapped_elements.txtar`). The loop the pass makes of a call
 in a ternary's branch, a match's arm or the right side of `&&` or `||` is
 written in that branch, its value a temp each branch sets: ahead of the
 expression, `b != null ? b.items.map(f) : []` read `b.items` with `b` null
